@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Find a customer for a calendar event",
+  "changes": [
+    "If a customer search is incomplete, you can retry or choose a match already shown. New searches clear the previous results.",
+    "On iOS and Android, events now show the linked customer’s name when the CRM record is available."
+  ]
+}

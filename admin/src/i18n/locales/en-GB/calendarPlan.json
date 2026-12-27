@@ -290,6 +290,7 @@
     "one": "Customer",
     "gone": "A customer who is no longer there",
     "find": "Find a customer",
+    "failed": "Some customer results couldn’t be loaded.",
     "none": "No customer by that name."
   },
   "bookable": {

@@ -332,6 +332,7 @@
     "one": "Zákazník",
     "gone": "Zákazník, který tu už není",
     "find": "Najít zákazníka",
+    "failed": "Některé výsledky hledání zákazníků se nepodařilo načíst.",
     "none": "Zákazník s tímto názvem neexistuje."
   },
   "bookable": {

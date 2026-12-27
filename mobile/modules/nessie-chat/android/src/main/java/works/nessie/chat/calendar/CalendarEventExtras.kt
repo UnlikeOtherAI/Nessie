@@ -3,7 +3,7 @@ package works.nessie.chat
 import androidx.compose.runtime.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
-import org.json.JSONObject
+import kotlinx.coroutines.withContext
 import java.text.DateFormatSymbols
 import works.nessie.ui.*
 
@@ -83,37 +83,44 @@ private fun Linked(
 @Composable
 private fun CustomerSearch(session: PageSession, pick: (PlanCustomer) -> Unit) {
     var text by remember { mutableStateOf("") }
-    var found by remember { mutableStateOf<List<JSONObject>?>(null) }
-    var failed by remember { mutableStateOf(false) }
     val query = text.trim()
-    LaunchedEffect(query) {
-        found = null
-        failed = false
+    var attempt by remember(query) { mutableIntStateOf(0) }
+    var results by remember(query, attempt) { mutableStateOf<PlanCustomerResults?>(null) }
+    LaunchedEffect(query, attempt) {
         if (query.length < 2) return@LaunchedEffect
         delay(250)
-        try {
-            found = listOf("businesses", "contacts").flatMap { kind ->
-                session.get(clientsQuery("/api/v1/comms/crm-records/$kind", mapOf("query" to query, "limit" to "8"))).rows("records")
+        val next = PlanCustomerResults()
+        for (kind in listOf("businesses", "contacts")) {
+            if (!session.active()) return@LaunchedEffect
+            val path = clientsQuery("/api/v1/comms/crm-records/$kind", mapOf("query" to query, "limit" to "8"))
+            try {
+                next.include(if (attempt == 0) session.get(path) else withContext(PageReadMode(forceNetwork = true)) {
+                    session.get(path)
+                })
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                next.failed = true
             }
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-            failed = session.active()
         }
+        if (session.active()) results = next
     }
     NessiePageMargin { NessieSearchField(text, { text = it }, placeholder = session.plan("customer.find")) }
-    val shown = found
-    when {
-        query.length < 2 -> Unit
-        failed -> NessieErrorState(session.plan("error"), layout = NessieStateLayout.Inline)
-        shown == null -> NessieSpinner(label = session.plan("loading"))
-        shown.isEmpty() -> NessieEmptyState(session.plan("customer.none"), icon = NessieIconName.Search)
-        else -> NessieSection {
-            shown.forEach { row ->
-                NessieListRow(row.text("displayName"), leading = NessieRowLeading.Icon(NessieIconName.Contacts), onClick = {
-                    pick(PlanCustomer(row.text("provider"), row.text("teamId"), row.text("objectId"), row.id))
-                })
-            }
+    if (query.length < 2) return
+    val shown = results
+    if (shown == null) {
+        NessieSpinner(label = session.plan("loading"))
+        return
+    }
+    if (shown.failed) {
+        NessieErrorState(session.plan("customer.failed"), layout = NessieStateLayout.Inline, onRetry = { attempt++ })
+    } else if (shown.matches.isEmpty()) {
+        NessieEmptyState(session.plan("customer.none"), icon = NessieIconName.Search)
+    }
+    if (shown.matches.isNotEmpty()) NessieSection {
+        shown.matches.forEach { match ->
+            NessieListRow(match.name, leading = NessieRowLeading.Icon(NessieIconName.Contacts),
+                onClick = { pick(match.customer) })
         }
     }
 }

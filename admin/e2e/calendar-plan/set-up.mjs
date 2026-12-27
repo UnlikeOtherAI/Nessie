@@ -3,6 +3,7 @@
 // change a team calendar.
 import assert from 'node:assert/strict'
 import { en, say, until } from './browser.mjs'
+import { checkCustomerSearch } from './customer-search.mjs'
 
 export const setUp = async ({ check, kit, prisma, session, world }) => {
   const { close, page } = await kit.open({ token: session.token, width: 1280 })
@@ -48,6 +49,8 @@ export const setUp = async ({ check, kit, prisma, session, world }) => {
   const planning = page.getByRole('dialog', { name: en.new.shift })
   await planning.waitFor()
   assert.equal(await planning.locator('#cal-event-place option:checked').textContent(), 'Harbour Street 14')
+  await checkCustomerSearch(page, planning, session.teamId)
+  check('Customer search drops old matches, retries an unavailable CRM and opens the chosen record')
   await page.keyboard.press('Escape')
   await planning.waitFor({ state: 'detached' })
   await page.locator('.cal-planned').getByText('Install the kitchen').first().click()
