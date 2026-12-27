@@ -66,7 +66,9 @@ ENV TURBO_CONCURRENCY=$TURBO_CONCURRENCY
 ARG TURBO_API=""
 ARG TURBO_TEAM=""
 ARG SKIP_DOCKER_LINT=false
-RUN --mount=type=secret,id=turbo_token \
+# The T3 engine installs its own frozen dependencies during the Turbo build.
+RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
+  --mount=type=secret,id=turbo_token \
   if [ -n "$TURBO_API" ] && [ -s /run/secrets/turbo_token ]; then \
     export TURBO_TOKEN="$(cat /run/secrets/turbo_token)"; \
   else \
