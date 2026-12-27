@@ -307,6 +307,7 @@ extension ChatConversation {
   }
   func startJump(_ id: String) {
     foldedDays = []
+    highlight = nil
     jumpSerial += 1
     jumpRequest = JumpRequest(id: id, serial: jumpSerial)
   }
@@ -316,25 +317,29 @@ extension ChatConversation {
     defer { if jumpRequest == request { jumpRequest = nil } }
     var pages = 0
     var resolved = false
-    while !Task.isCancelled {
+    while request.isCurrent(jumpRequest) {
       if let found = displayRows.first(where: { $0.id == request.id }) {
         if found.isDeleted {
           error = L("This message is no longer available to you.")
           return
         }
         await Task.yield()
+        guard request.isCurrent(jumpRequest) else { return }
         scroll.scrollTo(request.id, anchor: .center)
         try? await Task.sleep(nanoseconds: 150_000_000)
+        guard request.isCurrent(jumpRequest) else { return }
         scroll.scrollTo(request.id, anchor: .center)
         highlight = request.id
         try? await Task.sleep(nanoseconds: 5_000_000_000)
-        if highlight == request.id { highlight = nil }
+        if jumpRequest == request { highlight = nil }
         return
       }
       if !resolved {
         resolved = true
         // A reply sits in its root's conversation, not in the channel's feed.
-        if let message = try? await api.get(base + "/messages/" + request.id)["message"], message != .null {
+        let message = try? await api.get(base + "/messages/" + request.id)["message"]
+        guard request.isCurrent(jumpRequest) else { return }
+        if let message, message != .null {
           let owner = message["rootMessageId"].text
           if !owner.isEmpty, owner != root {
             navigate(roomPath + "/replies/" + owner + "?message=" + request.id)
@@ -348,6 +353,7 @@ extension ChatConversation {
       }
       pages += 1
       await store.loadOlder()
+      guard request.isCurrent(jumpRequest) else { return }
       if store.olderFailed {
         error = L("Could not load this message.")
         return
@@ -381,13 +387,17 @@ extension ChatConversation {
       return
     }
     let scrollToUnread = root == nil && unreadAnchor != nil
+    let initial = jumpSerial
     await Task.yield()
+    guard !Task.isCancelled, jumpSerial == initial else { return }
     if scrollToUnread { scroll.scrollTo("unread", anchor: .top) } else { scroll.scrollTo("end", anchor: .bottom) }
     // Rows below the first screen have only estimated heights until they are drawn.
     try? await Task.sleep(nanoseconds: 120_000_000)
+    guard !Task.isCancelled, jumpSerial == initial else { return }
     if scrollToUnread { scroll.scrollTo("unread", anchor: .top) } else { scroll.scrollTo("end", anchor: .bottom) }
     if !scrollToUnread {
       try? await Task.sleep(nanoseconds: 200_000_000)
+      guard !Task.isCancelled, jumpSerial == initial else { return }
       if end.isShown { scroll.scrollTo("end", anchor: .bottom) }
     }
   }

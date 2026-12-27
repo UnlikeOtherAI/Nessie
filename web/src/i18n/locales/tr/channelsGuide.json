@@ -73,7 +73,8 @@
     "title": "Bir mesajı düzenleyin ya da silin",
     "text": [
       "İşlemlerini görmek için bir mesajın üzerine gelin ya da dokunmatik ekranda menüsünü açın. Ayrıca <strong>Mesajı kopyala</strong>, <strong>Mesajın bağlantısını kopyala</strong> ve üyeyseniz <strong>Okunmadı olarak işaretle</strong> seçeneklerini kullanabilirsiniz.",
-      "Bir mesajı okunmadı olarak işaretlerseniz sohbet açıkken yeni mesajlar gelse bile bu işaret korunur."
+      "Bir mesajı okunmadı olarak işaretlerseniz sohbet açıkken yeni mesajlar gelse bile bu işaret korunur.",
+      "Mesaj bağlantısı sohbeti açar ve mesajı vurgular. Yükleme sırasında başka bir bağlantı açarsanız Nessie sizi en son seçtiğiniz mesaja götürür."
     ],
     "steps": [
       "Kendi mesajınızda <strong>Mesajı düzenle</strong>’ye basın.",

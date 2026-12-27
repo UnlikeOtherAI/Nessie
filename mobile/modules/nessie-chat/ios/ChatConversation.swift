@@ -2,10 +2,6 @@ import NessieUI
 import SwiftUI
 
 struct NamedSheet: Identifiable { let id: String }
-struct JumpRequest: Equatable {
-  let id: String
-  let serial: Int
-}
 /// What shows that someone else has answered since this person sent a message.
 struct Liveness: Equatable {
   var foreign = ""

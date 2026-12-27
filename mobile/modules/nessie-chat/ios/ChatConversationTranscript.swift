@@ -133,9 +133,14 @@ extension ChatConversation {
         if let request = jumpRequest { await performJump(request, scroll) }
       }
       .task(id: targetMessage) {
-        guard positioned, let target = targetMessage, handledTarget != target else { return }
-        handledTarget = target
-        startJump(target)
+        guard positioned, handledTarget != targetMessage else { return }
+        handledTarget = targetMessage
+        if let targetMessage {
+          startJump(targetMessage)
+        } else {
+          jumpRequest = nil
+          highlight = nil
+        }
       }
       .onChange(of: live.runs.map { $0.text.count + $0.thoughts.count }) { _, _ in
         if end.isShown { scroll.scrollTo("end", anchor: .bottom) }

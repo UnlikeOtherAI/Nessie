@@ -73,7 +73,8 @@
     "title": "Een bericht bewerken of verwijderen",
     "text": [
       "Wijs een bericht aan om de acties ervan te zien, of open het menu op een touchscreen. Je kunt ook <strong>Bericht kopiëren</strong>, <strong>Link naar bericht kopiëren</strong> gebruiken en, als je lid bent, <strong>Markeren als ongelezen</strong>.",
-      "Als je een bericht als ongelezen markeert, blijft het ongelezen wanneer er nieuwe berichten binnenkomen terwijl je het gesprek open hebt."
+      "Als je een bericht als ongelezen markeert, blijft het ongelezen wanneer er nieuwe berichten binnenkomen terwijl je het gesprek open hebt.",
+      "Een berichtlink opent het gesprek en markeert het bericht. Open je tijdens het laden een andere link, dan brengt Nessie je naar het bericht dat je als laatste hebt gekozen."
     ],
     "steps": [
       "Druk bij je eigen bericht op <strong>Bericht bewerken</strong>.",

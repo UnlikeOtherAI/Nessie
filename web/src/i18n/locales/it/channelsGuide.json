@@ -73,7 +73,8 @@
     "title": "Modifica o elimina un messaggio",
     "text": [
       "Passa sopra un messaggio per vederne le azioni, o apri il suo menu su uno schermo touch. Puoi anche <strong>Copia messaggio</strong>, <strong>Copia il link al messaggio</strong> e, se sei membro, <strong>Segna come non letto</strong>.",
-      "Se contrassegni un messaggio come non letto, rimane tale quando arrivano nuovi messaggi mentre hai la conversazione aperta."
+      "Se contrassegni un messaggio come non letto, rimane tale quando arrivano nuovi messaggi mentre hai la conversazione aperta.",
+      "Il link a un messaggio apre la conversazione ed evidenzia il messaggio. Se apri un altro link durante il caricamento, Nessie ti porta all’ultimo messaggio che hai scelto."
     ],
     "steps": [
       "Sul tuo messaggio, premi <strong>Modifica messaggio</strong>.",

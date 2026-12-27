@@ -73,7 +73,8 @@
     "title": "Rediger eller slett en melding",
     "text": [
       "Pek på en melding for å se handlingene, eller åpne menyen på en berøringsskjerm. Du kan også <strong>Kopier melding</strong>, <strong>Kopier lenke til melding</strong> og, hvis du er medlem, <strong>Merk som ulest</strong>.",
-      "Hvis du merker en melding som ulest, forblir den ulest når det kommer nye meldinger mens du har samtalen åpen."
+      "Hvis du merker en melding som ulest, forblir den ulest når det kommer nye meldinger mens du har samtalen åpen.",
+      "En meldingslenke åpner samtalen og fremhever meldingen. Hvis du åpner en annen lenke mens meldingen lastes inn, går Nessie til den siste meldingen du valgte."
     ],
     "steps": [
       "På din egen melding trykker du på <strong>Rediger melding</strong>.",

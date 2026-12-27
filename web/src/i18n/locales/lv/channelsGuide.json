@@ -73,7 +73,8 @@
     "title": "Rediģēt vai dzēst ziņojumu",
     "text": [
       "Novietojiet rādītāju uz ziņojuma, lai redzētu tā darbības, vai skārienekrānā atveriet tā izvēlni. Varat arī <strong>Kopēt ziņojumu</strong>, <strong>Kopēt saiti uz ziņojumu</strong> un, ja esat dalībnieks, <strong>Atzīmēt kā nelasītu</strong>.",
-      "Ja atzīmējat ziņu kā nelasītu, tā paliek nelasīta arī tad, kad atvērtajā sarunā pienāk jaunas ziņas."
+      "Ja atzīmējat ziņu kā nelasītu, tā paliek nelasīta arī tad, kad atvērtajā sarunā pienāk jaunas ziņas.",
+      "Ziņas saite atver sarunu un izceļ ziņu. Ja ielādes laikā atvērsiet citu saiti, Nessie parādīs pēdējo jūsu izvēlēto ziņu."
     ],
     "steps": [
       "Savā ziņojumā nospiediet <strong>Rediģēt ziņojumu</strong>.",

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
 import { channels, createSidebarMenuFixtures, ids } from './fixtures.mjs'
 
 // Real Channels shell and navigation. Hold the requests at the HTTP boundary
@@ -92,6 +93,11 @@ export const verifyMessageSearch = async (browser) => {
     await input.fill('notes')
     await notes.click()
     await page.locator('[data-message-id="' + reply.id + '"].admin-msg-highlight').waitFor()
+    await page.goBack()
+    await page.waitForURL(url => url.pathname === conversation)
+    await waitForStackSettled(page)
+    await page.locator('[data-message-id="' + root.id + '"]').waitFor()
+    assert.equal(await page.locator('.admin-msg-highlight').count(), 0, 'Back must not replay the previous search')
   } finally {
     releaseLookup()
     releaseSearch()

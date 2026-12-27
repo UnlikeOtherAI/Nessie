@@ -73,7 +73,8 @@
     "title": "Edit atau hapus pesan",
     "text": [
       "Arahkan kursor ke pesan untuk melihat tindakannya, atau buka menunya di layar sentuh. Anda juga dapat <strong>Salin pesan</strong>, <strong>Salin tautan ke pesan</strong> dan, jika Anda anggota, <strong>Tandai belum dibaca</strong>.",
-      "Jika Anda menandai pesan sebagai belum dibaca, tanda itu tetap ada saat pesan baru masuk selama percakapan masih terbuka."
+      "Jika Anda menandai pesan sebagai belum dibaca, tanda itu tetap ada saat pesan baru masuk selama percakapan masih terbuka.",
+      "Tautan pesan membuka percakapan dan menyorot pesan tersebut. Jika Anda membuka tautan lain saat pesan dimuat, Nessie akan membawa Anda ke pesan yang terakhir Anda pilih."
     ],
     "steps": [
       "Pada pesan Anda sendiri, tekan <strong>Edit pesan</strong>.",

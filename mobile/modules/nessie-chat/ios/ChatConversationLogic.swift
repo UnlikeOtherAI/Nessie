@@ -1,6 +1,15 @@
 import CoreGraphics
 import Foundation
 
+struct JumpRequest: Equatable {
+  let id: String
+  let serial: Int
+
+  func isCurrent(_ selection: JumpRequest?) -> Bool {
+    !Task.isCancelled && self == selection
+  }
+}
+
 enum ChatTranscriptRead {
   static func latest(_ rows: [ChatValue], parent: ChatValue?, root: String?) -> String? {
     if let root, parent?.id != root || parent?["restricted"].yes == true { return nil }

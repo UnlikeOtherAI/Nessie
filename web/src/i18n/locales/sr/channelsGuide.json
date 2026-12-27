@@ -73,7 +73,8 @@
     "title": "Izmenite ili obrišite poruku",
     "text": [
       "Postavite pokazivač na poruku da vidite njene radnje, ili otvorite njen meni na ekranu osetljivom na dodir. Takođe možete <strong>Kopiraj poruku</strong>, <strong>Kopiraj link do poruke</strong> i, ako ste član, <strong>Označi kao nepročitano</strong>.",
-      "Ako poruku označite kao nepročitanu, ona ostaje nepročitana kada stignu nove poruke dok je razgovor otvoren."
+      "Ako poruku označite kao nepročitanu, ona ostaje nepročitana kada stignu nove poruke dok je razgovor otvoren.",
+      "Veza do poruke otvara razgovor i ističe poruku. Ako tokom učitavanja otvorite drugu vezu, Nessie vas vodi do poslednje poruke koju ste izabrali."
     ],
     "steps": [
       "Na svojoj poruci pritisnite <strong>Izmeni poruku</strong>.",

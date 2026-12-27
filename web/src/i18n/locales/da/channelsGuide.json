@@ -73,7 +73,8 @@
     "title": "Rediger eller slet en besked",
     "text": [
       "Peg på en besked for at se dens handlinger, eller åbn dens menu på en berøringsskærm. Du kan også <strong>Kopiér besked</strong>, <strong>Kopiér link til besked</strong> og, hvis du er medlem, <strong>Markér som ulæst</strong>.",
-      "Hvis du markerer en besked som ulæst, forbliver den ulæst, når der kommer nye beskeder, mens du har samtalen åben."
+      "Hvis du markerer en besked som ulæst, forbliver den ulæst, når der kommer nye beskeder, mens du har samtalen åben.",
+      "Et link til en besked åbner samtalen og fremhæver beskeden. Hvis du åbner et andet link under indlæsningen, går Nessie til den besked, du valgte sidst."
     ],
     "steps": [
       "På din egen besked trykker du på <strong>Rediger besked</strong>.",
