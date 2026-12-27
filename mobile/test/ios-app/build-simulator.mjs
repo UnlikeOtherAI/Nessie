@@ -7,7 +7,7 @@
 //   node mobile/test/ios-app/build-simulator.mjs   writes .artifacts/ios-app/Nessie.app.zip
 //                                                  or .artifacts/ios-app/NessieFamily.app.zip
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -45,8 +45,6 @@ const run = (command, args, cwd) => {
 mkdirSync(out, { recursive: true })
 run('pnpm', ['exec', 'expo', 'prebuild', '--clean', '--platform', 'ios', '--no-install'], mobile)
 run('pod', ['install'], join(mobile, 'ios'))
-// The compiler writes its folder's full path into its module cache and refuses the cache in a build job's next folder.
-rmSync(join(out, 'derived/ModuleCache.noindex'), { recursive: true, force: true })
 // Ad-hoc signing stays on: an unsigned app cannot open the Keychain, where the sign-in is stored.
 run('xcodebuild', ['-workspace', `${name}.xcworkspace`, '-scheme', name, '-configuration', 'Release',
   '-destination', 'generic/platform=iOS Simulator', '-derivedDataPath', join(out, 'derived'), '-jobs', '2', '-quiet',
