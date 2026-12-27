@@ -231,7 +231,7 @@
         "Para um estado comum, carregue em <strong>Em reunião</strong>, <strong>Doente</strong> ou <strong>Férias</strong>, ao lado de <strong>Adição rápida</strong>. Se já tiver guardado esse estado, a Nessie ativa-o. Se a lista não carregar, escolha primeiro <strong>Tentar novamente</strong>.",
         "Para um estado seu, carregue em <strong>Novo estado</strong>, escolha um <strong>Ícone</strong>, escreva uma <strong>Etiqueta</strong> e carregue em <strong>Acrescentar estado</strong>.",
         "Na página do estado, escolha <strong>Limpar automaticamente</strong>: <strong>Nunca</strong>, ou uma hora entre 15 minutos e 24 horas. Um novo estado fica definido para ser limpo ao fim de 1 hora.",
-        "Ative <strong>Ativa</strong> para o mostrar."
+        "Na Web, ative a <strong>Ativação manual</strong>. A sua escolha tem prioridade sobre o horário até a remover ou expirar."
       ],
       "after": [
         "Só pode estar ativo um estado de cada vez. Os seus estados também aparecem na lista do menu da conta: selecione um para o mostrar, ou use <strong>Limpar estado</strong> para o remover."

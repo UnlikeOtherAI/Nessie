@@ -231,7 +231,7 @@
         "For a common one, press <strong>In a meeting</strong>, <strong>Sick</strong> or <strong>Holiday</strong> beside <strong>Quick add</strong>. Nessie turns on the matching status if you already have one. If the list fails to load, choose <strong>Retry</strong> first.",
         "For your own, press <strong>New status</strong>, choose an <strong>Icon</strong>, type a <strong>Label</strong> and press <strong>Add status</strong>.",
         "On the status’s page, choose <strong>Clear automatically</strong>: <strong>Never</strong>, or a time from 15 minutes to 24 hours. A new status is set to clear after 1 hour.",
-        "Turn on <strong>Active</strong> to show it."
+        "On the web, turn on <strong>Manual activation</strong>. Your choice takes priority over a schedule until you clear it or it expires."
       ],
       "after": [
         "Only one status can be switched on at a time. Your statuses are also listed in the account menu: select one to show it, or use <strong>Clear status</strong> to remove it."

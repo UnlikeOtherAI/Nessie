@@ -1,37 +1,22 @@
-import type {
-  Prisma,
-  PrismaClient,
-  UserStatus,
-  UserStatusRule,
-  UserStatusSchedule,
-} from '@prisma/client'
-import {
-  parseAgentId,
-  parseChannelId,
-  parseOrganizationId,
-  parseProjectId,
-  parseUserId,
-} from '@nessie/schemas'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { buildVisibleAgentWhere } from '@nessie/db'
 import type {
   CreateUserStatusBody,
   CreateUserStatusScheduleBody,
   UpdateUserStatusBody,
   UpdateUserStatusScheduleBody,
-  UserActiveStatus,
   UserStatusRecord,
 } from '../contracts/users-presence.js'
-import { isScheduleActive } from './user-status-schedules.js'
+import {
+  isManualStatusActive, mapStatus, mapStatuses, resolveActiveStatus, type StatusWithRelations,
+} from './user-status-records.js'
+
+export { resolveActiveStatus, type StatusWithRelations }
 
 const statusInclude = {
   schedules: { orderBy: { createdAt: 'asc' } },
   rules: { orderBy: [{ priority: 'asc' }, { createdAt: 'asc' }] },
 } satisfies Prisma.UserStatusInclude
-
-export type StatusWithRelations = UserStatus & {
-  schedules: UserStatusSchedule[]
-  rules: UserStatusRule[]
-}
 
 type StatusOwner = {
   organizationId: string
@@ -87,70 +72,8 @@ const normalizeTimezone = (value: string | undefined): string => {
   return timezone
 }
 
-const isManualStatusActive = (status: StatusWithRelations, now: Date): boolean =>
-  status.isActive && (!status.manualExpiresAt || status.manualExpiresAt > now)
-
-const isStatusActiveNow = (status: StatusWithRelations, now = new Date()): boolean =>
-  isManualStatusActive(status, now) || status.schedules.some((schedule) => isScheduleActive(schedule, now))
-
 const expirationFromNow = (minutes: number | null, now = new Date()): Date | null =>
   minutes === null ? null : new Date(now.getTime() + minutes * 60_000)
-
-const mapStatus = (status: StatusWithRelations, now = new Date()): UserStatusRecord => ({
-  id: status.id,
-  organizationId: parseOrganizationId(status.organizationId),
-  userId: parseUserId(status.userId),
-  label: status.label,
-  emoji: status.emoji,
-  isActive: isManualStatusActive(status, now),
-  activeNow: isStatusActiveNow(status, now),
-  clearAfterMinutes: status.clearAfterMinutes,
-  manualExpiresAt: status.manualExpiresAt?.toISOString() ?? null,
-  agentEnabled: status.agentEnabled,
-  agentInstructions: status.agentInstructions,
-  schedules: status.schedules.map((schedule) => ({
-    id: schedule.id,
-    statusId: schedule.statusId,
-    kind: schedule.kind,
-    label: schedule.label,
-    enabled: schedule.enabled,
-    startsAt: schedule.startsAt?.toISOString() ?? null,
-    endsAt: schedule.endsAt?.toISOString() ?? null,
-    dayOfWeek: schedule.dayOfWeek,
-    startTime: schedule.startTime,
-    endTime: schedule.endTime,
-    timezone: schedule.timezone,
-    createdAt: schedule.createdAt.toISOString(),
-    updatedAt: schedule.updatedAt.toISOString(),
-  })),
-  rules: status.rules.map((rule) => ({
-    id: rule.id,
-    statusId: rule.statusId,
-    scope: rule.scope,
-    channelId: rule.channelId ? parseChannelId(rule.channelId) : null,
-    projectId: rule.projectId ? parseProjectId(rule.projectId) : null,
-    agentId: rule.agentId ? parseAgentId(rule.agentId) : null,
-    agentEnabled: rule.agentEnabled,
-    instructions: rule.instructions,
-    priority: rule.priority,
-    createdAt: rule.createdAt.toISOString(),
-    updatedAt: rule.updatedAt.toISOString(),
-  })),
-  createdAt: status.createdAt.toISOString(),
-  updatedAt: status.updatedAt.toISOString(),
-})
-
-export const resolveActiveStatus = (
-  statuses: StatusWithRelations[],
-  now = new Date(),
-): UserActiveStatus | null => {
-  const status =
-    statuses.find((entry) => isManualStatusActive(entry, now)) ??
-    statuses.find((entry) => entry.schedules.some((schedule) => isScheduleActive(schedule, now)))
-  return status && isStatusActiveNow(status, now)
-    ? { id: status.id, label: status.label, emoji: status.emoji, activeNow: true }
-    : null
-}
 
 const ensureStatus = async (
   prisma: PrismaClient,
@@ -252,9 +175,9 @@ export const listUserStatuses = async (
   const statuses = await prisma.userStatus.findMany({
     where: { organizationId: owner.organizationId, userId: owner.userId },
     include: statusInclude,
-    orderBy: { createdAt: 'asc' },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
   })
-  return statuses.map((status) => mapStatus(status))
+  return mapStatuses(statuses)
 }
 
 export const createUserStatus = async (
@@ -277,11 +200,30 @@ export const createUserStatus = async (
   return mapStatus(status)
 }
 
+// A running schedule can be superseded by a manual choice or an earlier
+// schedule. Only a scheduled candidate needs a second read on the single-row
+// routes. The list resolves the whole set once, with no extra reads.
+const statusResponse = async (prisma: PrismaClient, status: StatusWithRelations): Promise<UserStatusRecord> => {
+  const now = new Date()
+  const record = mapStatus(status, now)
+  if (!record.activeNow || record.isActive) return record
+  const others = await prisma.userStatus.findMany({
+    where: {
+      organizationId: status.organizationId, userId: status.userId, id: { not: status.id },
+      OR: [{ isActive: true }, { schedules: { some: { enabled: true } } }],
+    },
+    select: {
+      id: true, label: true, emoji: true, createdAt: true, isActive: true, manualExpiresAt: true, schedules: true,
+    },
+  })
+  return { ...record, activeNow: resolveActiveStatus([status, ...others], now)?.id === status.id }
+}
+
 export const getUserStatus = async (
   prisma: PrismaClient,
   owner: StatusOwner,
   statusId: string,
-): Promise<UserStatusRecord> => mapStatus(await ensureStatus(prisma, owner, statusId))
+): Promise<UserStatusRecord> => statusResponse(prisma, await ensureStatus(prisma, owner, statusId))
 
 export const updateUserStatus = async (
   prisma: PrismaClient,
@@ -310,7 +252,7 @@ export const updateUserStatus = async (
     },
     include: statusInclude,
   })
-  return mapStatus(status)
+  return statusResponse(prisma, status)
 }
 
 export const deleteUserStatus = async (

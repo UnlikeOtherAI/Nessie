@@ -1,18 +1,21 @@
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
+import { BrowserRouter, MemoryRouter, Route, Routes } from 'react-router-dom'
 import {
   AutomaticMembershipRulesPanel,
 } from '../../src/components/features/settings/AutomaticMembershipRulesPanel'
 import { CreateSecretDialog } from '../../src/components/features/settings/CreateSecretDialog'
 import { CreateTeamDialog } from '../../src/layouts/admin-shell/CreateTeamDialog'
+import { StatusSection } from '../../src/layouts/admin-shell/user-menu/StatusSection'
+import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { BootstrapPage } from '../../src/pages/BootstrapPage'
 import { LoginPage } from '../../src/pages/LoginPage'
 import { TelephoneProfileSection } from '../../src/pages/settings/TelephoneProfileSection'
 import { ApnsCard } from '../../src/pages/settings/push/ApnsCard'
 import { FcmCard } from '../../src/pages/settings/push/FcmCard'
 import { StatusesPage, StatusesSection } from '../../src/pages/settings/StatusesPage'
+import { StatusDetailPage } from '../../src/pages/settings/StatusDetailPage'
 import { CreateStatusDialog } from '../../src/pages/settings/statuses/CreateStatusDialog'
 import { StatusScheduleForm } from '../../src/pages/settings/statuses/StatusScheduleForm'
 import type { UserStatusRecord } from '../../src/lib/api-client'
@@ -55,6 +58,14 @@ const status: UserStatusRecord = {
 const statusPath = '/api/v1/identity/statuses'
 const statusList = { reads: 0, writes: [] as string[], active: false }
 const readStatuses = () => {
+  if (surface === 'status-visibility') return [{
+    ...status, activeNow: true, isActive: statusList.active,
+    schedules: [{
+      id: '78000000-0000-4000-8000-000000000005', statusId: status.id, kind: 'date_range', enabled: true,
+      label: 'Studio days', timezone: 'UTC', startsAt: status.createdAt, endsAt: '2099-01-01T00:00:00.000Z',
+      startTime: null, endTime: null, dayOfWeek: null, createdAt: status.createdAt, updatedAt: status.updatedAt,
+    }],
+  }] satisfies UserStatusRecord[]
   if (surface !== 'status-list' || params.get('list') === 'empty') return []
   statusList.reads += 1
   // First load and the refresh after activating an existing preset both fail once.
@@ -77,7 +88,7 @@ const api = {
   getPage: async () => ({ data: [], meta: { hasMore: false, nextCursor: null, total: 0 } }),
   post: async (path: string, body?: unknown) => {
     calls.push({ body, path })
-    if (surface === 'status-list') {
+    if (surface === 'status-list' || surface === 'status-visibility') {
       statusList.writes.push(path)
       if (path === `${statusPath}/${ids.status}/activate`) statusList.active = true
     }
@@ -86,7 +97,14 @@ const api = {
   postPage: async () => ({ data: [], meta: { hasMore: false, nextCursor: null, total: 0 } }),
   put: async (path: string, body?: unknown) => { calls.push({ body, path }); return {} },
   patch: async (path: string, body?: unknown) => { calls.push({ body, path }); return {} },
-  delete: async (path: string) => { calls.push({ path }); return {} },
+  delete: async (path: string) => {
+    calls.push({ path })
+    if (path === `${statusPath}/active`) {
+      statusList.writes.push(path)
+      statusList.active = false
+    }
+    return {}
+  },
 } as unknown as ApiClient
 
 const session = {
@@ -143,7 +161,14 @@ createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <ApiClientProvider client={api}>
       <AuthSessionContext.Provider value={session}>
-        <BrowserRouter><LocalizationProvider><Screen /></LocalizationProvider></BrowserRouter>
+        {surface === 'status-visibility' ? (
+          <MemoryRouter initialEntries={[`/settings/status/${ids.status}`]}>
+            <LocalBackProvider><LocalizationProvider>
+              <aside><StatusSection onClose={() => undefined} /></aside>
+              <Routes><Route path="/settings/status/:statusId" element={<StatusDetailPage />} /></Routes>
+            </LocalizationProvider></LocalBackProvider>
+          </MemoryRouter>
+        ) : <BrowserRouter><LocalizationProvider><Screen /></LocalizationProvider></BrowserRouter>}
       </AuthSessionContext.Provider>
     </ApiClientProvider>
   </QueryClientProvider>,

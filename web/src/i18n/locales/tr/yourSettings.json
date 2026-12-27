@@ -231,7 +231,7 @@
         "Yaygın bir durum için <strong>Hızlı ekle</strong> altındaki <strong>Toplantıda</strong>, <strong>Hastayım</strong> veya <strong>Tatilde</strong> düğmesine basın. Bu durumu daha önce kaydettiyseniz Nessie onu etkinleştirir. Liste yüklenmezse önce <strong>Yeniden dene</strong> seçeneğini belirleyin.",
         "Kendi durumunuz için <strong>Yeni durum</strong> düğmesine basın, bir <strong>Simge</strong> seçin, bir <strong>Etiket</strong> yazın ve <strong>Durum ekle</strong> düğmesine basın.",
         "Durumun sayfasında <strong>Otomatik olarak temizle</strong> seçeneğini seçin: <strong>Asla</strong> ya da 15 dakika ile 24 saat arasında bir süre. Yeni bir durum, 1 saat sonra temizlenecek şekilde ayarlanır.",
-        "Göstermek için <strong>Aktif</strong> seçeneğini açın."
+        "Web’de <strong>Elle etkinleştirme</strong> seçeneğini açın. Seçiminiz, siz kaldırana veya süresi dolana kadar zamanlamadan önceliklidir."
       ],
       "after": [
         "Aynı anda yalnızca bir durum açık olabilir. Durumlarınız hesap menüsünde de listelenir: göstermek için birini seçin veya kaldırmak için <strong>Durumu temizle</strong> seçeneğini kullanın."

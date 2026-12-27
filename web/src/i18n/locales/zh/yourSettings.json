@@ -231,7 +231,7 @@
         "如需常用状态，请在<strong>快速添加</strong>旁点按<strong>开会中</strong>、<strong>病假</strong>或<strong>休假</strong>。如果之前已保存相同的状态，Nessie 会直接启用它。如果列表加载失败，请先选择<strong>Retry</strong>。",
         "如需自定义状态，请点按<strong>新建状态</strong>，选择<strong>图标</strong>，输入<strong>标签</strong>，然后点按<strong>添加状态</strong>。",
         "在该状态的页面上，选择<strong>自动清除</strong>：<strong>从不</strong>，或 15 分钟至 24 小时之间的某个时间。新状态默认设为 1 小时后自动清除。",
-        "开启<strong>生效中</strong>即可显示该状态。"
+        "在网页版中开启<strong>手动启用</strong>。你手动选择的状态优先于定时状态，直到你将其清除或它自动到期。"
       ],
       "after": [
         "同一时间只能开启一个状态。你的状态也会列在账户菜单中：选择某个状态即可显示它，或使用<strong>清除状态</strong>将其移除。"

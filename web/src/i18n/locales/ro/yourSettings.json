@@ -231,7 +231,7 @@
         "Pentru una obișnuită, apăsați <strong>În ședință</strong>, <strong>Bolnav</strong> sau <strong>Concediu</strong> lângă <strong>Adăugare rapidă</strong>. Dacă ați salvat deja această stare, Nessie o activează. Dacă lista nu se încarcă, alegeți mai întâi <strong>Reîncercați</strong>.",
         "Pentru una a dvs., apăsați <strong>Stare nouă</strong>, alegeți o <strong>Pictogramă</strong>, scrieți o <strong>Etichetă</strong> și apăsați <strong>Adaugă starea</strong>.",
         "Pe pagina stării, alegeți <strong>Șterge automat</strong>: <strong>Niciodată</strong> sau un interval de la 15 minute la 24 de ore. O stare nouă este setată să se șteargă după 1 oră.",
-        "Activați <strong>Activă</strong> ca s-o afișați."
+        "Pe web, porniți <strong>Activarea manuală</strong>. Alegerea dvs. are prioritate față de program până când o anulați sau expiră."
       ],
       "after": [
         "Doar o stare poate fi activată deodată. Stările dvs. sunt listate și în meniul contului: selectați una ca s-o afișați sau folosiți <strong>Șterge starea</strong> ca s-o eliminați."

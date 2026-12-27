@@ -61,6 +61,21 @@ must not offer Quick add against an unknown list. Retry, choose In a meeting
 and check that the existing status is activated once. The refused refresh
 keeps the row and disables changes until Retry succeeds. Compare `&list=empty`.
 
+Run the same journey with `--surface=status-visibility`. A running schedule
+shows Active now while Manual activation is off. The account menu allows
+Clear status only after a manual activation. Clearing it leaves the schedule
+running. Check the same transition on iOS and Android with the local Account
+fixture (`ANDROID_CHANNELS_FIXTURE=1`, `ANDROID_WORK_FIXTURE=1`,
+`ANDROID_WORK_SCHEDULED_STATUS=1`). Open the In the studio detail from
+Settings to activate it manually, then clear that choice from Account.
+The scheduled row must stay checked and must not send another clear.
+
+In `GET /api/v1/identity/statuses`, `isActive` means an unexpired manual
+choice. Only the status shown in presence has `activeNow`. A manual choice
+wins over running schedules. When schedules overlap, the earliest created
+status wins, with its ID breaking ties. `api/test/user-statuses.test.ts`
+compares list, individual read and presence across expiry and input order.
+
 Run `node admin/e2e/form-validation-settings/run.mjs --surface=status-schedule`
 to check the web weekly picker in Los Angeles time. Monday through Friday
 must correspond to days 1 through 5. When the fixture refuses Wednesday once,

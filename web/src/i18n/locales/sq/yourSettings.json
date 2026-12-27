@@ -231,7 +231,7 @@
         "Për një status të zakonshëm, shtypni <strong>Në takim</strong>, <strong>I sëmurë</strong> ose <strong>Pushim</strong> pranë <strong>Shtim i shpejtë</strong>. Nëse e keni ruajtur më parë këtë status, Nessie e aktivizon. Nëse lista nuk ngarkohet, zgjidhni fillimisht <strong>Provo përsëri</strong>.",
         "Për një status tuajin, shtypni <strong>Status i ri</strong>, zgjidhni një <strong>Ikonë</strong>, shkruani një <strong>Etiketë</strong> dhe shtypni <strong>Shto statusin</strong>.",
         "Te faqja e statusit, zgjidhni <strong>Pastro automatikisht</strong>: <strong>Kurrë</strong>, ose një kohë nga 15 minuta deri në 24 orë. Një status i ri caktohet të pastrohet pas 1 ore.",
-        "Ndizni <strong>Aktiv</strong> për ta shfaqur."
+        "Në ueb aktivizoni <strong>Aktivizimin manual</strong>. Zgjedhja juaj ka përparësi ndaj orarit derisa ta hiqni ose të skadojë."
       ],
       "after": [
         "Vetëm një status mund të jetë i ndezur në çdo kohë. Statuset tuaja listohen edhe në menynë e llogarisë: zgjidhni një për ta shfaqur, ose përdorni <strong>Pastro statusin</strong> për ta hequr."

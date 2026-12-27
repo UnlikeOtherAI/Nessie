@@ -174,12 +174,13 @@ export const StatusDetailPage = () => {
           </div>
           <SettingsRow
             layout="compact-action"
-            title={status.activeNow ? t('statuses.currentlyVisible') : t('statuses.notCurrentlyVisible')}
+            title={t('statuses.activeManual')}
+            description={status.activeNow ? t('statuses.currentlyVisible') : t('statuses.notCurrentlyVisible')}
           >
             <Switch
-              checked={status.activeNow}
-              disabled={activateStatus.isPending || clearActiveStatus.isPending}
-              label={t('statuses.setActive')}
+              checked={status.isActive}
+              disabled={statuses.isFetching || activateStatus.isPending || clearActiveStatus.isPending}
+              label={t('statuses.activeManual')}
               onChange={(next) => (next ? activateStatus.mutate(status.id) : clearActiveStatus.mutate())}
             />
           </SettingsRow>

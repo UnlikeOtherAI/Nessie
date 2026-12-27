@@ -12,19 +12,20 @@ import { useTranslation } from 'react-i18next'
 // statuses (tap to activate); the active one carries its clear action beside
 // its pill. With no statuses yet it collapses to a single set-up link.
 export const StatusSection = ({ onClose }: { onClose: () => void }) => {
-  const { data: statuses = [] } = useStatuses()
+  const statusList = useStatuses()
+  const statuses = statusList.data ?? []
   const { t } = useTranslation('accountMenu')
   const activate = useActivateStatus()
   const clear = useClearActiveStatus()
 
   const activeStatus = statuses.find((status) => status.activeNow)
-  const pending = activate.isPending || clear.isPending
+  const pending = statusList.isFetching || activate.isPending || clear.isPending
 
   if (statuses.length === 0) {
     return (
       <Link className="admin-account-menu-row" onClick={onClose} to="/settings/status">
         <SquarePen aria-hidden="true" strokeWidth={2} />
-        <span>{t('setUpStatus')}</span>
+        <span>{t(statusList.isSuccess ? 'setUpStatus' : 'editStatuses')}</span>
       </Link>
     )
   }
@@ -51,8 +52,7 @@ export const StatusSection = ({ onClose }: { onClose: () => void }) => {
             </span>
           )
 
-          // The active row is not itself a control: its one action is the
-          // clear button, which cannot nest inside a row button.
+          // Clear affects only a manual choice. An active schedule keeps running.
           if (status.id === activeStatus?.id) {
             return (
               <div className="admin-account-menu-row admin-account-menu-row-static" key={status.id}>
@@ -60,7 +60,7 @@ export const StatusSection = ({ onClose }: { onClose: () => void }) => {
                 <Pill radius="chip" size="sm" tone="success">
                   {t('active')}
                 </Pill>
-                <button
+                {status.isActive ? <button
                   aria-label={t('clearStatus')}
                   className="admin-account-menu-row-action"
                   disabled={pending}
@@ -69,7 +69,7 @@ export const StatusSection = ({ onClose }: { onClose: () => void }) => {
                   type="button"
                 >
                   <CircleX aria-hidden="true" strokeWidth={2} />
-                </button>
+                </button> : null}
               </div>
             )
           }

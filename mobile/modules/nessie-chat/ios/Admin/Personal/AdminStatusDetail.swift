@@ -47,20 +47,20 @@ struct AdminStatusDetail: View {
 
   @ViewBuilder private func content(_ status: ChatValue) -> some View {
     let title = [status["emoji"].text, status["label"].text].filter { !$0.isEmpty }.joined(separator: " ")
-    let active = status["activeNow"].yes
+    let manual = status["isActive"].yes
     NessieSection {
       NessieListRow(
         title,
-        subtitle: active
+        subtitle: status["activeNow"].yes
           ? adminText("settings.statuses.currentlyVisible") : adminText("settings.statuses.notCurrentlyVisible"),
         accessory: .chevron
       ) { editing = true }
     }
     NessieButtonRow {
       NessieButton(
-        active ? adminText("settings.statuses.clearActive") : adminText("settings.statuses.activate"),
+        manual ? adminText("settings.statuses.clearActive") : adminText("settings.statuses.activate"),
         isLoading: runner.busy == "active"
-      ) { toggle(active) }
+      ) { toggle(manual) }
     }
     .nessiePageMargin()
     duration(status["clearAfterMinutes"].count)

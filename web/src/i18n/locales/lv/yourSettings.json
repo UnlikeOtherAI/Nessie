@@ -231,7 +231,7 @@
         "Bieži lietotam statusam nospiediet <strong>Sanāksmē</strong>, <strong>Slims</strong> vai <strong>Brīvdiena</strong> blakus <strong>Ātri pievienot</strong>. Ja jau saglabājāt šo statusu, Nessie to ieslēdz. Ja saraksts netiek ielādēts, vispirms izvēlieties <strong>Retry</strong>.",
         "Savam statusam nospiediet <strong>Jauns statuss</strong>, izvēlieties <strong>Ikonu</strong>, ierakstiet <strong>Etiķeti</strong> un nospiediet <strong>Pievienot statusu</strong>.",
         "Statusa lapā izvēlieties <strong>Notīrīt automātiski</strong>: <strong>Nekad</strong> vai laiku no 15 minūtēm līdz 24 stundām. Jauns statuss tiek iestatīts uz notīrīšanu pēc 1 stundas.",
-        "Ieslēdziet <strong>Aktīvs</strong>, lai to parādītu."
+        "Tīmeklī ieslēdziet <strong>Manuālo aktivizēšanu</strong>. Jūsu izvēlei ir priekšroka pār grafiku, līdz to atceļat vai beidzas tās termiņš."
       ],
       "after": [
         "Vienlaikus var būt ieslēgts tikai viens statuss. Jūsu statusi ir uzskaitīti arī konta izvēlnē: atlasiet vienu, lai to parādītu, vai izmantojiet <strong>Notīrīt statusu</strong>, lai to noņemtu."

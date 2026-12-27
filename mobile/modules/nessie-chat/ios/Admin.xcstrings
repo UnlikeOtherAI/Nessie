@@ -308424,13 +308424,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jen ruční zapnutí"
+            "value": "Ruční zapnutí"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nur manuell aktiviert"
+            "value": "Manuelle Aktivierung"
           }
         },
         "en-GB": {
@@ -308454,7 +308454,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activation manuelle uniquement"
+            "value": "Activation manuelle"
           }
         },
         "it": {

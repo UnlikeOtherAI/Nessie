@@ -231,7 +231,7 @@
         "Gyakori állapothoz nyomja meg a <strong>Gyors hozzáadás</strong> melletti <strong>Értekezleten</strong>, <strong>Beteg</strong> vagy <strong>Szabadság</strong> gombot. Ha már mentette ezt az állapotot, a Nessie bekapcsolja. Ha a lista nem töltődik be, először válassza az <strong>Újra</strong> lehetőséget.",
         "Saját állapothoz nyomja meg az <strong>Új állapot</strong> gombot, válasszon <strong>Ikont</strong>, írja be a <strong>Címkét</strong>, majd nyomja meg az <strong>Állapot hozzáadása</strong> gombot.",
         "Az állapot oldalán válassza az <strong>Automatikus törlés</strong> lehetőséget: <strong>Soha</strong>, vagy egy időpont 15 perctől 24 óráig. Egy új állapot alapértelmezés szerint 1 óra múlva törlődik.",
-        "Az állapot megjelenítéséhez kapcsolja be az <strong>Aktív</strong> opciót."
+        "A weben kapcsolja be a <strong>Kézi aktiválás</strong> lehetőséget. A választott állapot az ütemezéstől függetlenül érvényes, amíg nem törli vagy le nem jár."
       ],
       "after": [
         "Egyszerre csak egy állapot lehet bekapcsolva. Az állapotai a fiókmenüben is megjelennek: válasszon egyet a megjelenítéséhez, vagy használja a <strong>Állapot törlése</strong> lehetőséget az eltávolításhoz."

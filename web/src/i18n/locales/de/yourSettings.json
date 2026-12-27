@@ -231,7 +231,7 @@
         "Für einen häufigen Status wählen Sie neben <strong>Schnell hinzufügen</strong> <strong>In einer Besprechung</strong>, <strong>Krank</strong> oder <strong>Urlaub</strong>. Wenn Sie diesen Status bereits gespeichert haben, aktiviert Nessie ihn. Falls die Liste nicht geladen wird, wählen Sie zuerst <strong>Erneut versuchen</strong>.",
         "Für einen eigenen Status wählen Sie <strong>Neuer Status</strong>, wählen ein <strong>Symbol</strong>, tippen eine <strong>Bezeichnung</strong> ein und wählen <strong>Status hinzufügen</strong>.",
         "Wählen Sie auf der Seite des Status unter <strong>Automatisch beenden</strong>: <strong>Nie</strong> oder eine Zeit von 15 Minuten bis 24 Stunden. Ein neuer Status wird so eingestellt, dass er nach 1 Stunde endet.",
-        "Schalten Sie <strong>Aktiv</strong> ein, um ihn anzuzeigen."
+        "Schalten Sie in der Web-App <strong>Manuelle Aktivierung</strong> ein. Ihre Auswahl hat Vorrang vor dem Zeitplan, bis Sie sie aufheben oder sie abläuft."
       ],
       "after": [
         "Es kann immer nur ein Status eingeschaltet sein. Ihre Status sind auch im Kontomenü aufgelistet: Wählen Sie einen aus, um ihn anzuzeigen, oder verwenden Sie <strong>Status löschen</strong>, um ihn zu entfernen."

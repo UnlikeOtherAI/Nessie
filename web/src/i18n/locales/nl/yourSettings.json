@@ -231,7 +231,7 @@
         "Voor een veelgebruikte status tik je naast <strong>Snel toevoegen</strong> op <strong>In vergadering</strong>, <strong>Ziek</strong> of <strong>Vakantie</strong>. Als je deze status al hebt opgeslagen, schakelt Nessie hem in. Als de lijst niet wordt geladen, kies je eerst <strong>Opnieuw proberen</strong>.",
         "Voor een eigen status tik je op <strong>Nieuwe status</strong>, kies je een <strong>Icoon</strong>, typ je een <strong>Label</strong> en tik je op <strong>Status toevoegen</strong>.",
         "Kies op de pagina van de status bij <strong>Automatisch wissen</strong>: <strong>Nooit</strong>, of een tijd van 15 minuten tot 24 uur. Een nieuwe status wordt ingesteld om na 1 uur te worden gewist.",
-        "Zet <strong>Actief</strong> aan om hem te tonen."
+        "Schakel op het web <strong>Handmatige activering</strong> in. Je keuze gaat voor op het schema totdat je de keuze wist of deze verloopt."
       ],
       "after": [
         "Er kan maar één status tegelijk aan staan. Je statussen staan ook in het accountmenu: selecteer er een om hem te tonen, of gebruik <strong>Status wissen</strong> om hem te verwijderen."

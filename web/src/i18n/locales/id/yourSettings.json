@@ -231,7 +231,7 @@
         "Untuk status yang umum, tekan <strong>Sedang rapat</strong>, <strong>Sakit</strong>, atau <strong>Libur</strong> di samping <strong>Tambah cepat</strong>. Jika Anda sudah menyimpan status itu, Nessie mengaktifkannya. Jika daftar gagal dimuat, pilih <strong>Coba lagi</strong> terlebih dahulu.",
         "Untuk status Anda sendiri, tekan <strong>Status baru</strong>, pilih <strong>Ikon</strong>, ketik <strong>Label</strong>, lalu tekan <strong>Tambah status</strong>.",
         "Di halaman status, pilih <strong>Hapus otomatis</strong>: <strong>Tidak pernah</strong>, atau waktu dari 15 menit sampai 24 jam. Status baru diatur untuk dihapus setelah 1 jam.",
-        "Nyalakan <strong>Aktif</strong> untuk menampilkannya."
+        "Di web, nyalakan <strong>Aktivasi manual</strong>. Pilihan Anda didahulukan dari jadwal sampai Anda menghapusnya atau masa berlakunya habis."
       ],
       "after": [
         "Hanya satu status yang bisa dinyalakan dalam satu waktu. Status Anda juga tercantum di menu akun: pilih salah satu untuk menampilkannya, atau gunakan <strong>Hapus status</strong> untuk menghapusnya."

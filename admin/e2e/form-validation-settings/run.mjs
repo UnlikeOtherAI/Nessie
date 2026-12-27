@@ -7,7 +7,7 @@ import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigat
 
 const surfaces = [
   'login', 'bootstrap', 'automatic', 'secrets', 'telephone', 'apns', 'fcm',
-  'status-create', 'status-list', 'status-schedule', 'team-create',
+  'status-create', 'status-list', 'status-visibility', 'status-schedule', 'team-create',
 ]
 const selected = process.argv.find((arg) => arg.startsWith('--surface='))?.slice('--surface='.length)
 if (selected && !surfaces.includes(selected)) throw new Error(`Unknown form validation surface: ${selected}`)
@@ -177,6 +177,26 @@ try {
         await empty.waitFor()
         assert.equal(await preset.isEnabled(), true)
         assert.equal(await retry.count(), 0)
+      } else if (surface === 'status-visibility') {
+        const toggle = page.getByRole('switch', { name: 'Manual activation', exact: true })
+        const clear = page.locator('aside').getByRole('button', { name: 'Clear status' })
+        const visible = page.getByText('Active now', { exact: true })
+        await visible.waitFor()
+        await page.locator('aside').getByText('Active', { exact: true }).waitFor()
+        assert.equal(await clear.count(), 0)
+        assert.equal(await toggle.isChecked(), false)
+        await capture(page, surface, 'scheduled', width)
+        await toggle.click()
+        await clear.waitFor()
+        assert.equal(await toggle.isChecked(), true)
+        await clear.click()
+        await clear.waitFor({ state: 'detached' })
+        assert.equal(await toggle.isChecked(), false)
+        assert.equal(await visible.isVisible(), true)
+        assert.deepEqual(await page.evaluate(() => window.formValidationFixture.statusList.writes), [
+          '/api/v1/identity/statuses/78000000-0000-4000-8000-000000000004/activate',
+          '/api/v1/identity/statuses/active',
+        ])
       } else if (surface === 'status-create') {
         if (!baseline) await page.getByRole('button', { name: 'Add status', exact: true }).click()
         await expectError(page.getByRole('dialog'), 'Enter a status name.')
