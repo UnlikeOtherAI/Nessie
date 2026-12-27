@@ -449,6 +449,7 @@
         "V aplikacijah za telefon se odpre meni za deljenje, kjer izberete, kam shraniti ali poslati datoteko. V brskalniku gre datoteka skozi prenose brskalnika."
       ],
       "after": [
+        "Če prenos v brskalniku ne uspe, pustite datoteko odprto in znova pritisnite <strong>Prenesi</strong>.",
         "Aplikacije za telefon naenkrat prenesejo največ 60 MiB. Za več uporabite brskalnik."
       ]
     },

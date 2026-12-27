@@ -449,6 +449,7 @@
         "En las apps para teléfono se abre el menú de compartir, donde eliges dónde guardar o enviar el archivo. En un navegador, el archivo pasa por las descargas del navegador."
       ],
       "after": [
+        "Si falla la descarga en el navegador, deja el archivo abierto y vuelve a pulsar <strong>Descargar</strong>.",
         "Las apps para teléfono descargan hasta 60 MiB de una vez. Para más, usa un navegador."
       ]
     },

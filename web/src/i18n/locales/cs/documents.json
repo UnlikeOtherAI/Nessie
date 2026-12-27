@@ -449,6 +449,7 @@
         "V aplikacích pro telefony se otevře nabídka sdílení, kde vyberete, kam soubor uložit nebo odeslat. V prohlížeči soubor projde stahováním prohlížeče."
       ],
       "after": [
+        "Pokud se stažení v prohlížeči nezdaří, v otevřeném souboru znovu stiskněte <strong>Stáhnout</strong>.",
         "Aplikace pro telefony stáhnou nejvýše 60 MiB najednou. Na víc použijte prohlížeč."
       ]
     },

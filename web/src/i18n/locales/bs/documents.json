@@ -449,6 +449,7 @@
         "U aplikacijama za telefon otvara se meni za dijeljenje u kojem birate gdje sačuvati ili poslati datoteku. U pregledniku datoteka ide kroz preuzimanja preglednika."
       ],
       "after": [
+        "Ako preuzimanje u pregledniku ne uspije, ponovo pritisnite <strong>Preuzmi</strong> dok je datoteka otvorena.",
         "Aplikacije za telefon odjednom preuzimaju do 60 MiB. Za više koristite preglednik."
       ]
     },

@@ -449,6 +449,7 @@
         "A telefonos alkalmazásokban megnyílik a megosztási menü, ahol kiválaszthatja, hova mentse vagy küldje a fájlt. Böngészőben a fájl a böngésző letöltései között jelenik meg."
       ],
       "after": [
+        "Ha a letöltés nem sikerül a böngészőben, hagyja nyitva a fájlt, és nyomja meg újra a <strong>Letöltés</strong> gombot.",
         "A telefonos alkalmazások egyszerre legfeljebb 60 MiB-ot töltenek le. Nagyobbhoz használjon böngészőt."
       ]
     },

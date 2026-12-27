@@ -449,6 +449,7 @@
         "I telefonapps åbnes delingsmenuen, hvor du vælger, hvor filen skal gemmes eller sendes hen. I en browser går filen gennem browserens downloads."
       ],
       "after": [
+        "Hvis overførslen i browseren mislykkes, skal du trykke på <strong>Download</strong> igen, mens filen er åben.",
         "Telefonapps henter op til 60 MiB ad gangen. Brug en browser til mere."
       ]
     },

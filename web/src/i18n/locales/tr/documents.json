@@ -449,6 +449,7 @@
         "Telefon uygulamalarında paylaşım menüsü açılır; dosyayı nereye kaydedeceğinizi veya göndereceğinizi seçersiniz. Tarayıcıda dosya, tarayıcınızın indirilenlerine kaydedilir."
       ],
       "after": [
+        "Tarayıcıda indirme başarısız olursa dosyayı açık tutun ve <strong>İndir</strong> düğmesine tekrar basın.",
         "Telefon uygulamaları tek seferde en fazla 60 MiB indirir. Fazlası için tarayıcı kullanın."
       ]
     },

@@ -449,6 +449,7 @@
         "Dans les applications mobiles, le menu de partage s’ouvre : choisissez où enregistrer ou envoyer le fichier. Dans un navigateur, le fichier passe par les téléchargements de votre navigateur."
       ],
       "after": [
+        "Si le téléchargement échoue dans votre navigateur, laissez le fichier ouvert et cliquez à nouveau sur <strong>Télécharger</strong>.",
         "Les applications mobiles téléchargent jusqu’à 60 Mio à la fois. Au-delà, utilisez un navigateur."
       ]
     },

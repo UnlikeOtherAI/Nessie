@@ -449,6 +449,7 @@
         "În aplicațiile pentru telefon se deschide meniul de partajare, unde alegeți unde salvați sau trimiteți fișierul. Într-un browser, fișierul trece prin descărcările browserului dvs."
       ],
       "after": [
+        "Dacă descărcarea în browser eșuează, lăsați fișierul deschis și apăsați din nou pe <strong>Download</strong>.",
         "Aplicațiile pentru telefon descarcă cel mult 60 MiB odată. Pentru mai mult, folosiți un browser."
       ]
     },

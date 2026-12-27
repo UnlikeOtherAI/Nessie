@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry a failed download in Docs",
+  "changes": [
+    "If a download fails in the web file viewer, Docs now shows an error above the preview. Press Download again without reopening the file."
+  ]
+}

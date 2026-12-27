@@ -3,12 +3,13 @@ import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
-import { downloadAuthedPath } from '../../../lib/uploads'
+import { useViewerDownload } from '../../../hooks/useViewerDownload'
 import { useAuthedObjectUrlStateFromPath } from '../../../hooks/useAuthedFile'
 import { useCollaborationPresence } from '../../shared/presence/useCollaborationPresence'
 import { versionDownloadPath } from '../../../facades/knowledge/file-hooks'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
 import { EmptyState } from '../../shared/EmptyState'
+import { FormError } from '../../shared/FormActions'
 import { PresenceStrip, hasPresenceToShow } from '../../shared/presence/PresenceStrip'
 import { DocumentPresenceMarks } from './presence/DocumentPresenceMarks'
 import { useDocumentAnchor } from './presence/useDocumentAnchor'
@@ -141,6 +142,11 @@ export const FileNodeViewer = ({
   // keep the server type (<img> can't execute scripts); text renders as a <pre>.
   const previewMime = previewKind === 'pdf' ? 'application/pdf' : undefined
   const downloadPath = version ? versionDownloadPath(page.id, version.id, version.draftRevision) : null
+  const { downloading, downloadError, handleDownload } = useViewerDownload(downloadPath, page.title, token)
+  const downloadProps = {
+    disabled: !downloadPath || downloading, icon: 'download',
+    label: downloading ? commonT('attachment.downloading') : t('download'), onSelect: handleDownload,
+  } as const
   // Image/PDF preview via an object URL; text/config render as plain text (a
   // <pre>, never an iframe — so the file's bytes can't run scripts). Binaries
   // stay download-only.
@@ -158,9 +164,9 @@ export const FileNodeViewer = ({
   const previewUrl = preview.url
   const unavailablePreview = (message = t('noInlinePreview')) => (
     <EmptyState className="text-center" action={
-      <button className="admin-button admin-button-secondary min-h-11"
-        onClick={() => downloadPath && void downloadAuthedPath(downloadPath, page.title, token)} type="button">
-        {t('download')}
+      <button className="admin-button admin-button-secondary min-h-11" disabled={downloadProps.disabled}
+        onClick={handleDownload} type="button">
+        {downloadProps.label}
       </button>
     }>{message}</EmptyState>
   )
@@ -260,11 +266,8 @@ export const FileNodeViewer = ({
         } satisfies PageHeaderAction]
       : []),
     {
-      disabled: !downloadPath,
-      icon: 'download',
       id: 'download',
-      label: t('download'),
-      onSelect: () => downloadPath && void downloadAuthedPath(downloadPath, page.title, token),
+      ...downloadProps,
       primary: !(canWrite && markdownPreview && downloadPath && onSaveMarkdown),
       priority: 100,
     },
@@ -281,14 +284,14 @@ export const FileNodeViewer = ({
     ...(canWrite
       ? [{ icon: 'upload', id: 'upload-version', label: t('uploadNewVersion'), onSelect: onUploadVersion } as const]
       : []),
-    { icon: 'download', id: 'download', label: t('download'),
-      onSelect: () => downloadPath && void downloadAuthedPath(downloadPath, page.title, token) },
+    { id: 'download', ...downloadProps },
   ]
 
   return (
     <KnowledgePane
-        shareDocument={page ?? undefined}
+      shareDocument={page ?? undefined}
       actions={studio ? studioActions : undefined}
+      below={downloadError ? <FormError>{commonT(downloadError)}</FormError> : undefined}
       menu={studio ? studioMenu : undefined}
       bottomActionLabel={t('fileActions')}
       bottomActions={studio ? undefined : detailActions}

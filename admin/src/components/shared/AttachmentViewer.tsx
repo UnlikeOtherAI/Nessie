@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { attachmentPath, downloadAuthedPath, saveDownloadBlob, type AttachmentRecord } from '../../lib/uploads'
-import { readTeamContentContext, subscribeTeamContent } from '../../lib/team-content-context'
+import { attachmentPath, type AttachmentRecord } from '../../lib/uploads'
+import { subscribeTeamContent } from '../../lib/team-content-context'
 import { useAuthedObjectUrlStateFromPath } from '../../hooks/useAuthedFile'
+import { useViewerDownload } from '../../hooks/useViewerDownload'
 import { OverlayPortal } from '../overlays/OverlayPortal'
 import { useOverlay } from '../overlays/useOverlay'
 import { StreamingMediaPreview } from './StreamingMediaPreview'
@@ -80,13 +81,12 @@ export const AttachmentViewer = ({
     onClose: close,
     open: true,
   })
-  const [downloading, setDownloading] = useState(false)
-  const [downloadError, setDownloadError] = useState<string | null>(null)
-  const [sourceContext] = useState(readTeamContentContext)
-
   const kind = attachmentPreviewKind(attachment)
   const text = kind === 'text'
   const path = attachment.downloadPath ?? attachmentPath(attachment.id)
+  const { downloading, downloadError, handleDownload } = useViewerDownload(
+    attachment.localBlob ?? path, attachment.filename, token,
+  )
   const [previewAttempt, setPreviewAttempt] = useState(0)
 
   // Nothing in the admin locks scroll, so the viewer does it itself: without
@@ -98,19 +98,6 @@ export const AttachmentViewer = ({
       document.body.style.overflow = previous
     }
   }, [])
-
-  const handleDownload = () => {
-    setDownloadError(null)
-    setDownloading(true)
-    void (attachment.localBlob ? saveDownloadBlob(attachment.localBlob, attachment.filename, sourceContext)
-      : downloadAuthedPath(path, attachment.filename, token))
-      .catch((error: unknown) => {
-        const code = error && typeof error === 'object' && 'code' in error ? error.code : null
-        setDownloadError(code === 'unsupported' ? 'attachment.downloadUnsupported'
-          : code === 'too-large' ? 'attachment.downloadTooLarge' : 'attachment.downloadFailed')
-      })
-      .finally(() => setDownloading(false))
-  }
 
   const unavailablePreview = (message = t('attachment.previewUnsupported')) => (
     <div className="w-full py-12 text-center text-sm text-[color:var(--tx2)]">

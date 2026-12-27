@@ -449,6 +449,7 @@
         "Fl-apps tal-mowbajl jinfetaħ il-menu tal-qsim, fejn tagħżel fejn issalva jew tibgħat il-fajl. F’browser, il-fajl jgħaddi mit-tniżżil tal-browser tiegħek."
       ],
       "after": [
+        "Jekk it-tniżżil fil-browser ma jirnexxix, ħalli l-fajl miftuħ u agħfas <strong>Niżżel</strong> mill-ġdid.",
         "L-apps tal-mowbajl iniżżlu sa 60 MiB f’daqqa. Għal aktar, uża browser."
       ]
     },

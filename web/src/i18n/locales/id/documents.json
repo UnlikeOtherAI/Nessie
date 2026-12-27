@@ -449,6 +449,7 @@
         "Di aplikasi ponsel, menu berbagi terbuka, tempat Anda memilih ke mana berkas disimpan atau dikirim. Di browser, file masuk melalui unduhan browser Anda."
       ],
       "after": [
+        "Jika unduhan di peramban gagal, biarkan file tetap terbuka dan tekan <strong>Unduh</strong> lagi.",
         "Aplikasi ponsel mengunduh hingga 60 MiB sekaligus. Untuk lebih besar, gunakan peramban."
       ]
     },

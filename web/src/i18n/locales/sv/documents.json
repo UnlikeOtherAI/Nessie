@@ -449,6 +449,7 @@
         "I mobilapparna öppnas delningsmenyn, där du väljer var filen ska sparas eller skickas. I en webbläsare går filen via webbläsarens nedladdningar."
       ],
       "after": [
+        "Om hämtningen i webbläsaren misslyckas låter du filen vara öppen och trycker på <strong>Ladda ner</strong> igen.",
         "Mobilapparna hämtar upp till 60 MiB åt gången. Använd en webbläsare för mer."
       ]
     },

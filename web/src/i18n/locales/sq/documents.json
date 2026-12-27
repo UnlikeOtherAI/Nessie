@@ -449,6 +449,7 @@
         "Në aplikacionet për telefon hapet menyja e ndarjes, ku zgjidhni ku ta ruani ose ta dërgoni skedarin. Në shfletues, skedari kalon përmes shkarkimeve të shfletuesit tuaj."
       ],
       "after": [
+        "Nëse shkarkimi në shfletues dështon, mbajeni skedarin hapur dhe shtypni sërish <strong>Shkarko</strong>.",
         "Aplikacionet për telefon shkarkojnë deri në 60 MiB njëherësh. Për më shumë, përdorni një shfletues."
       ]
     },
