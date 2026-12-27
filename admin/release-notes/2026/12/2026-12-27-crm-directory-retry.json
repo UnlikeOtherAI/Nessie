@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry a CRM directory search",
+  "changes": [
+    "If a customer directory cannot load, you can retry without losing your search. A link to a missing record type now tells you the type is unknown."
+  ]
+}
