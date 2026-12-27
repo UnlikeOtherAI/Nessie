@@ -45,7 +45,7 @@
       }
     ],
     "after": [
-      "In-nies li jiddirigħu n-Nessie jagħżlu l-mudell wara kull livell u kemm jaħseb. Meta jibdluh, l-aġenti jużaw il-mudell il-ġdid mill-mexxija li jmiss tagħhom.",
+      "In-nies li jiddirigħu n-Nessie jagħżlu l-mudell wara kull livell u kemm jaħseb. Meta jibdluh, l-aġenti jużaw il-mudell il-ġdid mill-mexxija li jmiss tagħhom. Meta tissettja l-livelli, il-qarrej tal-iskrin jaqra l-isem tal-fornitur ta’ kull mudell fil-lista.",
       "Aġent wieħed jista’ jiġi stabbilit biex jaħseb aktar jew inqas mil-livell tiegħu. Ara <thinking>Ħsieb</thinking>.",
       "Livell li juri <strong>Mhux offrut hawn.</strong> ma jistax jintgħażel: m’hemm ebda mudell issettjat għalih fejn jaħdmu l-mudelli tat-tim tiegħek, jew amministratur tfih."
     ]

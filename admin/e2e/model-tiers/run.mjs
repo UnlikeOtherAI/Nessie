@@ -26,7 +26,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  * At 1280 and 390 px. Pure fixture: no API, no database.
  */
 
-const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/model-tiers')
+const screenshots = resolve(process.env.NESSIE_MODEL_TIERS_ARTIFACTS_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots'), 'model-tiers')
 const shots = []
 const shoot = async (target, name) => {
   // A selection pill or a popover is still sliding in for a moment after it is drawn.
@@ -100,6 +100,27 @@ try {
     const global = anywhere.getByTestId('tier-plan-global')
     await modelField(global.getByTestId('tier-plan-global-tier-ultra')).click()
     await anywhere.getByRole('listbox').getByText('Phi-5', { exact: false }).first().waitFor()
+    await anywhere.keyboard.press('Escape')
+
+    // Each provider offers the same display name and model id. The option
+    // itself must be unambiguous when moving past the provider headings.
+    const low = global.getByRole('combobox', { name: 'Choose a model · Low', exact: true })
+    await low.click()
+    const choicesByProvider = anywhere.getByRole('listbox')
+    const haiku = (provider) => choicesByProvider.getByRole('option', {
+      name: `Claude Haiku 5.5 · ${provider} · claude-haiku-5-5`, exact: true,
+    })
+    for (const provider of ['Anthropic', 'Anthropic (United States)', 'Amazon Bedrock']) {
+      await haiku(provider).waitFor()
+    }
+    await haiku('Amazon Bedrock').click()
+    await countWrites(anywhere, 1)
+    const chosen = (await writesOf(anywhere))[0].body.value.ladders.global.find((entry) => entry.tier === 'low')
+    assert.equal(chosen.model, 'claude-haiku-5-5')
+    assert.equal(chosen.provider, 'bedrock-eu')
+    const description = await low.getAttribute('aria-describedby')
+    assert.ok(description)
+    assert.match(await anywhere.locator(`#${description}`).innerText(), /Amazon Bedrock/)
     await anywhere.close()
 
     // Admin › AI models, wired: a place for the organisation, asked first, then sent.

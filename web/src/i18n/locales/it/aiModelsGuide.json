@@ -45,7 +45,7 @@
       }
     ],
     "after": [
-      "Le persone che gestiscono Nessie scelgono il modello dietro ogni livello e quanto ragiona. Quando lo cambiano, gli agenti usano il nuovo modello dalla prossima esecuzione.",
+      "Le persone che gestiscono Nessie scelgono il modello dietro ogni livello e quanto ragiona. Quando lo cambiano, gli agenti usano il nuovo modello dalla prossima esecuzione. Quando configuri i livelli, il lettore di schermo indica il fornitore di ogni modello nell’elenco.",
       "Un agente può essere impostato per ragionare più o meno di quanto faccia il suo livello. Vedi <thinking>Ragionamento</thinking>.",
       "Un livello che mostra <strong>Non offerto qui.</strong> non può essere scelto: non c’è nessun modello configurato per esso dove girano i modelli del tuo team, oppure un amministratore lo ha disattivato."
     ]

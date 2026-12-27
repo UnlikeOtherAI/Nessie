@@ -45,7 +45,7 @@
       }
     ],
     "after": [
-      "De mensen die Nessie beheren kiezen het model achter elk niveau en hoeveel het nadenkt. Wanneer zij dat wijzigen, gebruiken agents het nieuwe model vanaf hun volgende run.",
+      "De mensen die Nessie beheren kiezen het model achter elk niveau en hoeveel het nadenkt. Wanneer zij dat wijzigen, gebruiken agents het nieuwe model vanaf hun volgende run. Bij het instellen van de niveaus leest de schermlezer voor elk model in de lijst de naam van de aanbieder voor.",
       "Eén agent kan zo worden ingesteld dat hij meer of minder nadenkt dan zijn niveau. Zie <thinking>Nadenken</thinking>.",
       "Een niveau dat <strong>Hier niet aangeboden.</strong> toont, kun je niet kiezen: er is geen model voor ingesteld op de plek waar de modellen van je team draaien, of een beheerder heeft het uitgeschakeld."
     ]

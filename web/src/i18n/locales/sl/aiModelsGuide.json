@@ -45,7 +45,7 @@
       }
     ],
     "after": [
-      "Ljudje, ki upravljajo Nessie, izberejo model za vsako raven in to, koliko razmišlja. Ko ga spremenijo, agenti uporabijo novi model od svojega naslednjega zagona.",
+      "Ljudje, ki upravljajo Nessie, izberejo model za vsako raven in to, koliko razmišlja. Ko ga spremenijo, agenti uporabijo novi model od svojega naslednjega zagona. Pri nastavljanju ravni bralnik zaslona prebere ime ponudnika vsakega modela na seznamu.",
       "Enega agenta lahko nastavite, da razmišlja bolj ali manj, kot določa njegova raven. Glejte <thinking>Razmišljanje</thinking>.",
       "Raven, ki kaže <strong>Tukaj ni na voljo.</strong>, ni mogoče izbrati: za njo na mestih, kjer tečejo modeli vaše ekipe, ni nastavljen noben model, ali pa jo je skrbnik izklopil."
     ]

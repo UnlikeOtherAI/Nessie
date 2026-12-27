@@ -45,7 +45,7 @@
       }
     ],
     "after": [
-      "Tie, kas valdo Nessie, pasirenka modelį kiekvienam lygiui ir tai, kiek jis mąsto. Kai jį pakeičia, agentai naudoja naują modelį nuo kito vykdymo.",
+      "Tie, kas valdo Nessie, pasirenka modelį kiekvienam lygiui ir tai, kiek jis mąsto. Kai jį pakeičia, agentai naudoja naują modelį nuo kito vykdymo. Nustatant lygius, ekrano skaitytuvas perskaito kiekvieno sąraše esančio modelio teikėjo pavadinimą.",
       "Vienas agentas gali būti nustatytas mąstyti daugiau ar mažiau nei jo lygis. Žr. <thinking>Mąstymas</thinking>.",
       "Lygis, kuriame rodoma <strong>Čia nesiūloma.</strong>, negali būti pasirinktas: jam nėra nustatyto modelio ten, kur veikia jūsų komandos modeliai, arba administratorius jį išjungė."
     ]

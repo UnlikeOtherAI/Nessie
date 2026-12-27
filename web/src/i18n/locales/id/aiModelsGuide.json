@@ -45,7 +45,7 @@
       }
     ],
     "after": [
-      "Orang yang menjalankan Nessie memilih model di balik setiap tingkat dan seberapa banyak ia berpikir. Ketika mereka mengubahnya, agen memakai model baru mulai dari proses berikutnya.",
+      "Orang yang menjalankan Nessie memilih model di balik setiap tingkat dan seberapa banyak ia berpikir. Ketika mereka mengubahnya, agen memakai model baru mulai dari proses berikutnya. Saat Anda mengatur tingkat, pembaca layar menyebutkan penyedia setiap model dalam daftar.",
       "Satu agen dapat diatur untuk berpikir lebih banyak atau lebih sedikit daripada tingkatnya. Lihat <thinking>Berpikir</thinking>.",
       "Tingkat yang menampilkan <strong>Tidak tersedia di sini.</strong> tidak dapat dipilih: tidak ada model yang disiapkan untuknya di tempat model tim Anda berjalan, atau admin telah mematikannya."
     ]

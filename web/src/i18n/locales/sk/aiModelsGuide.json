@@ -45,7 +45,7 @@
       }
     ],
     "after": [
-      "Ľudia, ktorí spravujú Nessie, vyberajú model za každou úrovňou a to, koľko premýšľa. Keď ho zmenia, agenti používajú nový model od svojho ďalšieho behu.",
+      "Ľudia, ktorí spravujú Nessie, vyberajú model za každou úrovňou a to, koľko premýšľa. Keď ho zmenia, agenti používajú nový model od svojho ďalšieho behu. Pri nastavovaní úrovní čítačka obrazovky oznámi aj poskytovateľa každého modelu v zozname.",
       "Jeden agent môže byť nastavený na viac alebo menej premýšľania, než má jeho úroveň. Pozrite si <thinking>Premýšľanie</thinking>.",
       "Úroveň, ktorá zobrazuje <strong>Tu nedostupné.</strong>, sa nedá vybrať: pre ňu nie je nastavený žiadny model tam, kde bežia modely vášho tímu, alebo ju správca vypol."
     ]

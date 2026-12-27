@@ -45,7 +45,7 @@
       }
     ],
     "after": [
-      "Njerëzit që e menaxhojnë Nessie-n zgjedhin modelin pas çdo niveli dhe sa shumë mendon ai. Kur e ndryshojnë, agjentët përdorin modelin e ri nga ekzekutimi i tyre i radhës.",
+      "Njerëzit që e menaxhojnë Nessie-n zgjedhin modelin pas çdo niveli dhe sa shumë mendon ai. Kur e ndryshojnë, agjentët përdorin modelin e ri nga ekzekutimi i tyre i radhës. Kur konfiguron nivelet, lexuesi i ekranit njofton emrin e ofruesit për çdo model në listë.",
       "Një agjent mund të vendoset të mendojë më shumë ose më pak se niveli i tij. Shihni <thinking>Të menduarit</thinking>.",
       "Një nivel që shfaq <strong>Nuk ofrohet këtu.</strong> nuk mund të zgjidhet: nuk ka model të konfiguruar për të aty ku punojnë modelet e ekipit tuaj, ose një administrator e ka çaktivizuar."
     ]

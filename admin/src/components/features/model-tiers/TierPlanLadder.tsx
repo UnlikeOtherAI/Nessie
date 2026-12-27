@@ -111,6 +111,7 @@ export const TierPlanLadder = ({ choices, idPrefix, ladder, onChange, renderExtr
           const tier = AGENT_MODEL_TIERS[index]
           if (!tier) return null
           const name = modelTierName(tier, tiersT)
+          const modelId = `${idPrefix}-model-${tier}`
           const offered = draft.pair ? options.find((option) => samePair(option, draft.pair)) ?? null : null
           const unavailable = draft.pair !== null && choices !== null && offered === null
           const value = draft.pair ? offered ?? standIn(draft.pair) : null
@@ -139,9 +140,11 @@ export const TierPlanLadder = ({ choices, idPrefix, ladder, onChange, renderExtr
 
               <div className="col-span-2 min-w-0 @3xl:order-2 @3xl:col-span-1">
                 <ModelCombobox
+                  ariaLabel={`${t('plan.chooseModel')} · ${name}`}
+                  {...(offered || unavailable ? { ariaDescribedBy: `${modelId}-detail` } : {})}
                   disabled={choices === null}
                   emptyLabel={t('plan.noModelMatches')}
-                  id={`${idPrefix}-model-${tier}`}
+                  id={modelId}
                   onSelect={(option) => onChange(tier, {
                     ...draft,
                     pair: { model: option.model, provider: option.provider },
@@ -211,7 +214,7 @@ export const TierPlanLadder = ({ choices, idPrefix, ladder, onChange, renderExtr
                 <p className="text-xs leading-5 text-[color:var(--tx3)]">{modelTierDescription(tier, tiersT)}</p>
                 {/* The exact model, its provider and where it is hosted: the field above shows the name alone. */}
                 {offered ? (
-                  <p className="break-all text-xs leading-5 text-[color:var(--tx3)]">
+                  <p className="break-all text-xs leading-5 text-[color:var(--tx3)]" id={`${modelId}-detail`}>
                     {[
                       offered.model,
                       offered.providerDisplayName,
@@ -220,7 +223,7 @@ export const TierPlanLadder = ({ choices, idPrefix, ladder, onChange, renderExtr
                   </p>
                 ) : null}
                 {unavailable ? (
-                  <p className="text-xs text-[color:var(--warning-text)]" role="status">
+                  <p className="text-xs text-[color:var(--warning-text)]" id={`${modelId}-detail`} role="status">
                     {t('plan.modelUnavailable', { model: value?.displayName ?? '', name })}
                   </p>
                 ) : null}

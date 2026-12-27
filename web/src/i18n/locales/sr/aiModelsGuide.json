@@ -45,7 +45,7 @@
       }
     ],
     "after": [
-      "Ljudi koji vode Nessie biraju model iza svakog nivoa i koliko on razmišlja. Kada ga promene, agenti koriste novi model od sledećeg pokretanja.",
+      "Ljudi koji vode Nessie biraju model iza svakog nivoa i koliko on razmišlja. Kada ga promene, agenti koriste novi model od sledećeg pokretanja. Pri podešavanju nivoa čitač ekrana izgovara ime dobavljača svakog modela na listi.",
       "Jedan agent može da bude podešen da razmišlja više ili manje nego što njegov nivo predviđa. Pogledajte <thinking>Razmišljanje</thinking>.",
       "Nivo koji prikazuje <strong>Ovde nije ponuđeno.</strong> ne može da se izabere: za njega nije podešen model tamo gde rade modeli vašeg tima, ili ga je administrator isključio."
     ]

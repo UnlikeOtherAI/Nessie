@@ -27,7 +27,7 @@
       { "term": "Ultra", "meaning": "The most capable model at its highest effort. The slowest and most expensive." }
     ],
     "after": [
-      "The people who run Nessie choose the model behind each level and how much it thinks. When they change it, agents use the new model from their next run.",
+      "The people who run Nessie choose the model behind each level and how much it thinks. When they change it, agents use the new model from their next run. When you set up levels, a screen reader announces the provider for each model in the list.",
       "One agent can be set to think more or less than its level does. See <thinking>Thinking</thinking>.",
       "A level that shows <strong>Not offered here.</strong> cannot be picked: no model is set up for it where your team’s models run, or an admin has switched it off."
     ]

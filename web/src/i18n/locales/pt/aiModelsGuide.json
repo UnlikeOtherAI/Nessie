@@ -45,7 +45,7 @@
       }
     ],
     "after": [
-      "As pessoas que gerem o Nessie escolhem o modelo por trás de cada nível e quanto ele pensa. Quando o alteram, os agentes usam o novo modelo a partir da execução seguinte.",
+      "As pessoas que gerem o Nessie escolhem o modelo por trás de cada nível e quanto ele pensa. Quando o alteram, os agentes usam o novo modelo a partir da execução seguinte. Ao configurar os níveis, o leitor de ecrã anuncia o fornecedor de cada modelo da lista.",
       "Um agente pode ser configurado para pensar mais ou menos do que o seu nível. Veja <thinking>Raciocínio</thinking>.",
       "Um nível que mostra <strong>Não disponível aqui.</strong> não pode ser escolhido: não há nenhum modelo configurado para ele onde correm os modelos da sua equipa, ou um administrador o desligou."
     ]
