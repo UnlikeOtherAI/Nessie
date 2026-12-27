@@ -216,12 +216,17 @@ export const listBoardTasksForUser = async (
   const [{ tasks, truncated }, home, taskVisibility] = await Promise.all([
     listBoardTasks(prisma, board, { ...options,
       ...(canonical ? { accessibleProjectIds: canonical } : {}) }),
-    prisma.project.findUnique({ where: { id: board.projectId }, select: { archivedAt: true } }),
+    // A managed projection can also contain another project's tickets.
+    board.managedSourceId
+      ? prisma.project.findUnique({ where: { id: board.projectId }, select: { archivedAt: true } })
+      : null,
     projectTaskVisibilityFor(prisma, projectViewer),
   ])
   for (const task of tasks) {
-    if (editable) task.viewerCanEdit = editable.some(row => row.projectId === task.projectId && row.edit)
-    if (home?.archivedAt) task.viewerCanEdit = false
+    if (board.archivedAt || home?.archivedAt
+      || (editable && !editable.some(row => row.projectId === task.projectId && row.edit))) {
+      task.viewerCanEdit = false
+    }
   }
   const isReadable = await preloadTaskReadability(prisma, viewer, tasks)
   const readable = await Promise.all(tasks.map(isReadable))
@@ -321,16 +326,12 @@ export const getTaskDetail = async (
     organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId,
     sourceActor: visibility?.sourceActor,
   }
-  const [project, placement, dependencies] = await Promise.all([
-    task.projectId
-      ? prisma.project.findUnique({ where: { id: task.projectId }, select: { archivedAt: true } })
-      : Promise.resolve(null),
+  const [placement, dependencies] = await Promise.all([
     describeTaskPlacement(prisma, task, viewer),
     readTaskDependenciesFor(prisma, task.id, viewer, visibility),
   ])
   return {
     ...task,
-    viewerCanEdit: task.viewerCanEdit && !project?.archivedAt,
     ...placement,
     ...dependencies,
   }

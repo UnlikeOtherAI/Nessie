@@ -92,8 +92,10 @@ export const taskTypeSummarySelect = {
 } satisfies Prisma.TaskTypeSelect
 
 export const projectTaskInclude = {
-  project: { select: { abbreviation: true, liveVerificationRequired: true, liveVerificationTarget: true,
+  project: { select: { abbreviation: true, archivedAt: true, liveVerificationRequired: true, liveVerificationTarget: true,
     liveVerificationTargetRevision: true } },
+  // Archiving a default board first pins its implicit tickets to that board.
+  board: { select: { archivedAt: true } },
   assignee: { select: { displayName: true } },
   assigneeAgent: { select: { name: true } },
   owner: { select: { displayName: true } },
@@ -156,13 +158,9 @@ export const mapTaskTypeSummary = (
 export type ProjectTaskMapContext = {
   attachmentCount?: number
   /**
-   * Defaults to `true`, and that default is the rule, not a guess: every door
-   * that returns a task today — the task list and detail, the board read, the
-   * search, the PA's ticket tools — gates on the same visibility the task
-   * mutation routes (`requireTaskAccess`) gate on, so a viewer holding a
-   * record may change it. A read door that ever shows a task to somebody who
-   * may not change it (an organisation member reading a public project they
-   * are not in) must pass `false`.
+   * An editor can only change tickets in active projects and boards. Callers
+   * showing an otherwise editable ticket to a read-only viewer must also
+   * restrict that viewer's edit flag.
    */
   viewerCanEdit?: boolean
 }
@@ -184,8 +182,8 @@ export const countTaskAttachments = async (
 }
 
 /**
- * Map one row with no extra context (`attachmentCount` 0, `viewerCanEdit`
- * true). Single-argument so it stays safe to pass straight to `Array#map`.
+ * Map one row with no attachment count or extra viewer restrictions.
+ * Single-argument so it stays safe to pass straight to `Array#map`.
  */
 export const mapProjectTask = (task: TaskWithPeople): ProjectTaskRecord =>
   mapProjectTaskWithContext(task, {})
@@ -264,7 +262,7 @@ export const mapProjectTaskWithContext = (
   // A fake that never selected the relation reads as a ticket with no evals.
   liveVerificationState: taskVerificationState(task),
   evalProgress: taskEvalProgress(task.evals ?? []),
-  viewerCanEdit: context.viewerCanEdit ?? true,
+  viewerCanEdit: !task.project?.archivedAt && !task.board?.archivedAt && (context.viewerCanEdit ?? true),
   createdAt: task.createdAt.toISOString(),
   updatedAt: task.updatedAt.toISOString(),
 })
