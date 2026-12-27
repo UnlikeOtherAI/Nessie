@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See which spreadsheet cells changed",
+  "changes": [
+    "Find and replace now stays open after a replacement. It shows how many cells changed and names cells where the replacement would break a formula."
+  ]
+}

@@ -218,17 +218,17 @@ export const FindReplacePopover = ({
         ) : null}
 
         {replaceResult ? (
-          <Notice size="sm" tone={replaceResult.refusals.length > 0 ? 'warning' : 'success'}>
-            {replaceResult.refusals.length > 0
+          <Notice size="sm" tone={replaceResult.refused.length > 0 ? 'warning' : 'success'}>
+            {replaceResult.refused.length > 0
               ? t('replaceResultWithRefusals', {
-                  replaced: replaceResult.replaced,
-                  refused: replaceResult.refusals.length,
-                  details: replaceResult.refusals
+                  replaced: replaceResult.applied,
+                  refused: replaceResult.refused.length,
+                  details: replaceResult.refused
                     .slice(0, 3)
-                    .map((refusal) => `${refusal.a1} (${refusal.reason})`)
+                    .map((refusal) => `${refusal.sheetName}!${refusal.a1}`)
                     .join(', '),
                 })
-              : t('replaceResultSuccess', { replaced: replaceResult.replaced })}
+              : t('replaceResultSuccess', { replaced: replaceResult.applied })}
           </Notice>
         ) : null}
 

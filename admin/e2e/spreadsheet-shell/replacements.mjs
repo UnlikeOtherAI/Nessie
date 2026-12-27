@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict'
+
+export const checkReplacements = async (page, url) => {
+  await page.goto(`${url}?open=1&unfiltered=1`)
+  await page.locator('.ic-worksheet-sheet-canvas').waitFor()
+  const actions = page.getByRole('toolbar', { name: 'Spreadsheet actions', exact: true })
+  await actions.getByRole('button', { name: 'Find and replace (⌘F)', exact: true }).click()
+  const panel = page.getByTestId('spreadsheet-find-popover')
+  const find = panel.getByLabel('Find', { exact: true })
+  const replacement = panel.getByLabel('Replace with', { exact: true })
+  const all = panel.getByRole('button', { name: 'Replace all', exact: true })
+  const writes = () => page.evaluate(() => window.__spreadsheetShell.replacements)
+  await find.fill('North')
+  await panel.getByText('Sheet1 · A2 — North', { exact: true }).waitFor()
+  await replacement.fill('Northern')
+  await all.click()
+  await panel.getByText('Replaced 1.', { exact: true }).waitFor()
+  const posted = await writes()
+  assert.equal(posted.length, 1)
+  assert.deepEqual(posted[0], {
+    all: true, inFormulas: false, matchCase: false, query: 'North', regex: false,
+    replacement: 'Northern', scope: 'sheet', sheet: 0, wholeCell: false,
+  })
+  await find.fill('SUM')
+  await panel.getByTestId('spreadsheet-find-count').filter({ hasText: /^0$/ }).waitFor()
+  assert.equal(await all.isDisabled(), true)
+  await panel.getByRole('checkbox', { name: 'Also search within formulas', exact: true }).check()
+  await panel.getByText('Sheet1 · B6 — =SUM(B2:B5)', { exact: true }).waitFor()
+  await replacement.fill('SUM(((')
+  await all.click()
+  await panel.getByText('Replaced 0; 1 refused — Sheet1!B6.', { exact: true }).waitFor()
+  assert.equal(await panel.getByText('Replaced 1.', { exact: true }).count(), 0)
+  assert.equal(await replacement.inputValue(), 'SUM(((')
+  const results = await writes()
+  assert.equal(results.length, 2)
+  assert.deepEqual(results[1], { ...posted[0], query: 'SUM', replacement: 'SUM(((', inFormulas: true })
+  await page.keyboard.press('Escape')
+  await panel.waitFor({ state: 'detached' })
+  await page.locator('.ic-worksheet-sheet-canvas').waitFor()
+}

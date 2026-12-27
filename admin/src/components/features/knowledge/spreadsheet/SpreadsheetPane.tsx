@@ -426,7 +426,7 @@ export const SpreadsheetPane = ({
         onReplace={(input) => {
           setReplaceResult(undefined)
           replace.mutate(
-            { ...toReplaceInput(input), selection, sheet },
+            { ...toReplaceInput(input), selection: input.all && input.scope !== 'range' ? undefined : selection, sheet },
             { onError: onActionError(t('replace')), onSuccess: setReplaceResult },
           )
         }}
