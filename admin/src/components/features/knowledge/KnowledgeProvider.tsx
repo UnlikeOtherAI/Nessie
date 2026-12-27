@@ -31,6 +31,7 @@ import {
   type KnowledgeEditorState,
   type KnowledgeSelectedRoot,
   type KnowledgeVirtualKind,
+  type SpaceSettingsTarget,
 } from './useKnowledgeNavigation'
 
 export type { KnowledgeEditorState } from './useKnowledgeNavigation'
@@ -94,10 +95,10 @@ type KnowledgeContextValue = {
     visibility?: KnowledgeSpaceRecord['visibility'],
   ) => Promise<KnowledgeSpaceRecord>
   createSpacePending: boolean
-  spaceSettingsOpen: boolean
-  openSpaceSettings: () => void
+  spaceSettings: SpaceSettingsTarget | null
+  openSpaceSettings: (target: SpaceSettingsTarget) => void
   closeSpaceSettings: () => void
-  updateSpace: (input: Omit<UpdateSpaceInput, 'spaceId'>) => Promise<void>
+  updateSpace: (input: UpdateSpaceInput) => Promise<void>
   pages: KnowledgePageRecord[]
   // The selected space's page list fetch — surfaced so the filesystem browser
   // can show a real loading/error+Retry state instead of treating a failed
@@ -217,7 +218,7 @@ export const KnowledgeProvider = ({
     pagePath,
     selectedSpaceId,
     setSelectedSpaceId,
-    spaceSettingsOpen,
+    spaceSettings,
   } = navigation
   // A retained directory can still hold the previous selection during Back or an item jump.
   const inDirectory = !spaceId && !projectId
@@ -410,7 +411,7 @@ export const KnowledgeProvider = ({
     selectProductView: navigation.selectProductView,
     createSpace: mutations.createSpace,
     createSpacePending: mutations.createSpacePending,
-    spaceSettingsOpen,
+    spaceSettings,
     openSpaceSettings: navigation.openSpaceSettings,
     closeSpaceSettings: navigation.closeSpaceSettings,
     updateSpace: mutations.updateSpace,
@@ -478,7 +479,7 @@ export const KnowledgeProvider = ({
     spacePagination,
     spaceQuery.isError,
     spaceQuery.isSuccess,
-    spaceSettingsOpen,
+    spaceSettings,
     spaces,
     spaceReadPending,
     spacesQuery.query.isError,

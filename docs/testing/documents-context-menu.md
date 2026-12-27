@@ -8,6 +8,13 @@ on a top-level folder (My Documents, a project, an agent, a space) opens it as
 pressing its row does. The menu items and their rules are in
 [menus and dialogs](../plans/2026-09-16-documents-finder-ui/menus-and-dialogs.md#2-the-menus).
 
+Keep a personal folder open. In the tree, right-click a different space and
+choose **Sharing & settings…**. Check its name, description and access
+controls against that space's permissions. The desktop fixture allows writes
+to Shared Documents without access administration. Edit its description,
+then try **Rename** and F2. Verify the name field gets focus, both PATCHes
+address Shared Documents and the original folder stays open after closing.
+
 From **Get Info**, choose **Share**. Check the document title and the controls
 for that item's actual home. A personal document opens the person picker.
 A project document lists the project's members. On a ticket folder, check

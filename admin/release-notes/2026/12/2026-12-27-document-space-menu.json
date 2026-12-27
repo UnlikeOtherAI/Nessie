@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Edit the space you chose in the Docs tree",
+  "changes": [
+    "Sharing & settings now opens and saves the space whose menu you used, even while another folder is open. Rename and F2 take you straight to that space’s name."
+  ]
+}

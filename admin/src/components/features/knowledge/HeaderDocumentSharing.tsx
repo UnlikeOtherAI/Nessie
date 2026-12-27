@@ -29,6 +29,6 @@ export const HeaderDocumentSharing = ({ page, onClose }: { page: ShareableDocume
       ? () => void navigate(projectSettingsPath(access.projectId, 'people')) : undefined}
     onSpaceSettings={knowledge?.selectedSpace?.id === page.spaceId ? () => {
       onClose()
-      knowledge.openSpaceSettings()
+      knowledge.openSpaceSettings({ spaceId: page.spaceId })
     } : undefined} />
 }

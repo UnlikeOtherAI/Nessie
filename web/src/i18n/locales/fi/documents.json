@@ -85,7 +85,7 @@
     "spaceSettings": {
       "title": "Vaihda, kuka on tilassa",
       "text": [
-        "Avaa tila ja paina <strong>Jakaminen ja asetukset</strong> (työkalupalkin liukusäätönappi), tai valitse <strong>Jakaminen ja asetukset…</strong> sen valikosta. Siellä voit vaihtaa sen nimen, kuvauksen ja näkyvyyden, lisätä tai poistaa <strong>Käyttöoikeuden omaavat henkilöt</strong> ja <strong>Käyttöoikeuden omaavat agentit</strong>, ja kytkeä päälle <strong>Rajoita muokkausta</strong>, jotta vain luettelemasi henkilöt voivat muuttaa mitään; kaikki muut voivat yhä lukea. Jokainen muutos tallentuu, kun teet sen."
+        "Avaa tila ja paina <strong>Jakaminen ja asetukset</strong> (työkalupalkin liukusäätönappi), tai valitse <strong>Jakaminen ja asetukset…</strong> sen valikosta. Siellä voit vaihtaa sen nimen, kuvauksen ja näkyvyyden, lisätä tai poistaa <strong>Käyttöoikeuden omaavat henkilöt</strong> ja <strong>Käyttöoikeuden omaavat agentit</strong>, ja kytkeä päälle <strong>Rajoita muokkausta</strong>, jotta vain luettelemasi henkilöt voivat muuttaa mitään; kaikki muut voivat yhä lukea. Jokainen muutos tallentuu, kun teet sen. Puunäkymässä muutokset koskevat tilaa, jonka valikon avasit, vaikka selaisit toista tilaa."
       ]
     },
     "create": {

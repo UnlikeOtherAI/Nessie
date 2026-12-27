@@ -85,7 +85,7 @@
     "spaceSettings": {
       "title": "Mainiet, kas ir telpā",
       "text": [
-        "Atveriet telpu un nospiediet <strong>Kopīgošana &amp; iestatījumi</strong> (rīkjoslas slīdņu poga) vai izvēlieties <strong>Kopīgošana &amp; iestatījumi…</strong> no tās izvēlnes. Tur mainiet tās nosaukumu, aprakstu un redzamību, pievienojat vai noņemat <strong>Personas ar piekļuvi</strong> un <strong>Aģentus ar piekļuvi</strong>, un ieslēdzat <strong>Ierobežot rediģēšanu</strong>, lai tikai uzskaitītās personas varētu mainīt kaut ko; visi pārējie joprojām var lasīt. Katra izmaiņa tiek saglabāta, tiklīdz to veicat."
+        "Atveriet telpu un nospiediet <strong>Kopīgošana &amp; iestatījumi</strong> (rīkjoslas slīdņu poga) vai izvēlieties <strong>Kopīgošana &amp; iestatījumi…</strong> no tās izvēlnes. Tur mainiet tās nosaukumu, aprakstu un redzamību, pievienojat vai noņemat <strong>Personas ar piekļuvi</strong> un <strong>Aģentus ar piekļuvi</strong>, un ieslēdzat <strong>Ierobežot rediģēšanu</strong>, lai tikai uzskaitītās personas varētu mainīt kaut ko; visi pārējie joprojām var lasīt. Katra izmaiņa tiek saglabāta, tiklīdz to veicat. Koka skatā izmaiņas attiecas uz telpu, kuras izvēlni atvērāt, pat ja pašlaik pārlūkojat citu telpu."
       ]
     },
     "create": {

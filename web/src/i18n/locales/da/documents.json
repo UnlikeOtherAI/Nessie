@@ -85,7 +85,7 @@
     "spaceSettings": {
       "title": "Skift hvem der er i et område",
       "text": [
-        "Åbn området, og tryk på <strong>Deling &amp; indstillinger</strong> (skyderknappen i værktøjslinjen), eller vælg <strong>Deling &amp; indstillinger…</strong> fra dens menu. Der ændrer du navn, beskrivelse og synlighed, tilføjer eller fjerner <strong>Personer med adgang</strong> og <strong>Agenter med adgang</strong>, og slår <strong>Begræns redigering</strong> til, så kun de personer, du lister, kan ændre noget; alle andre kan stadig læse. Hver ændring gemmes, når du foretager den."
+        "Åbn området, og tryk på <strong>Deling &amp; indstillinger</strong> (skyderknappen i værktøjslinjen), eller vælg <strong>Deling &amp; indstillinger…</strong> fra dens menu. Der ændrer du navn, beskrivelse og synlighed, tilføjer eller fjerner <strong>Personer med adgang</strong> og <strong>Agenter med adgang</strong>, og slår <strong>Begræns redigering</strong> til, så kun de personer, du lister, kan ændre noget; alle andre kan stadig læse. Hver ændring gemmes, når du foretager den. I træet gælder ændringerne det område, hvis menu du har åbnet, også når du ser på et andet område."
       ]
     },
     "create": {

@@ -85,13 +85,10 @@ export const useKnowledgeMutations = ({
     selectSpace,
   ])
 
-  const updateSpace = useCallback(async (
-    input: Omit<UpdateSpaceInput, 'spaceId'>,
-  ): Promise<void> => {
-    if (!selectedSpaceId) return
-    // Each setting saves on its own; the dialog stays open until it is closed.
-    await updateSpaceMutation.mutateAsync({ spaceId: selectedSpaceId, ...input })
-  }, [selectedSpaceId, updateSpaceMutation])
+  // A tree menu can edit a different space without leaving the open document.
+  const updateSpace = useCallback(async (input: UpdateSpaceInput): Promise<void> => {
+    await updateSpaceMutation.mutateAsync(input)
+  }, [updateSpaceMutation])
 
   const savePage = useCallback(async (
     input: SavePageInput, publish = false, attempt?: PageSaveAttempt,

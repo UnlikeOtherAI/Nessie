@@ -85,7 +85,7 @@
     "spaceSettings": {
       "title": "Promijenite tko je u prostoru",
       "text": [
-        "Otvorite prostor i pritisnite <strong>Dijeljenje &amp; postavke</strong> (gumb s klizačima na alatnoj traci) ili odaberite <strong>Dijeljenje &amp; postavke…</strong> iz njegova izbornika. Tamo mijenjate njegov naziv, opis i vidljivost, dodajete ili uklanjate <strong>Osobe s pristupom</strong> i <strong>Agenti s pristupom</strong>, te uključujete <strong>Ograniči uređivanje</strong> da samo osobe koje navedete mogu nešto mijenjati; svi ostali i dalje mogu čitati. Svaka promjena sprema se čim je napravite."
+        "Otvorite prostor i pritisnite <strong>Dijeljenje &amp; postavke</strong> (gumb s klizačima na alatnoj traci) ili odaberite <strong>Dijeljenje &amp; postavke…</strong> iz njegova izbornika. Tamo mijenjate njegov naziv, opis i vidljivost, dodajete ili uklanjate <strong>Osobe s pristupom</strong> i <strong>Agenti s pristupom</strong>, te uključujete <strong>Ograniči uređivanje</strong> da samo osobe koje navedete mogu nešto mijenjati; svi ostali i dalje mogu čitati. Svaka promjena sprema se čim je napravite. U stablu se promjene primjenjuju na prostor čiji ste izbornik otvorili, čak i ako pregledavate drugi prostor."
       ]
     },
     "create": {

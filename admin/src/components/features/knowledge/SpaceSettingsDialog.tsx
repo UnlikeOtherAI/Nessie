@@ -12,10 +12,12 @@ import { Dialog } from '../../shared/Dialog'
 import { FormActions } from '../../shared/FormActions'
 import { FormField } from '../../shared/FormField'
 import { Input, Textarea } from '../../shared/FormControls'
+import { QueryState } from '../../shared/QueryState'
 import { SaveStatus } from '../../shared/SaveStatus'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { Switch } from '../../primitives/Switch'
-import type { KnowledgeSpaceRecord } from '../../../facades/knowledge/hooks'
+import { useKnowledgeSpace, type KnowledgeSpaceRecord, type UpdateSpaceInput } from '../../../facades/knowledge/hooks'
+import type { SpaceSettingsTarget } from './useKnowledgeNavigation'
 import {
   MemberChecklist,
   type KnowledgeMemberOption,
@@ -32,12 +34,46 @@ type SpaceChange = {
 
 type SpaceSettingsDialogProps = {
   canManageAccess: boolean
+  focusName?: boolean
   onClose: () => void
   /** Writes the fields that changed; rejects with the server's refusal. */
   onSave: (input: SpaceChange) => Promise<void>
   open: boolean
   projectRootName?: string
   space: KnowledgeSpaceRecord
+}
+
+/** A root row can open settings while another document is still on screen.
+ * Only the space named by that row can supply the form and accept its saves. */
+export const SpaceSettingsForTarget = ({
+  canManageSpace = true, onClose, onSave, projectRootName, selectedSpace, target,
+}: {
+  canManageSpace?: boolean
+  onClose: () => void
+  onSave: (input: UpdateSpaceInput) => Promise<void>
+  projectRootName?: string
+  selectedSpace: KnowledgeSpaceRecord | null
+  target: SpaceSettingsTarget
+}) => {
+  const { t } = useTranslation('knowledgeContent')
+  const { t: finder } = useTranslation('knowledgeFinder')
+  const matches = (record: KnowledgeSpaceRecord | undefined | null): record is KnowledgeSpaceRecord =>
+    record?.id === target.spaceId && Boolean(record.canManageAccess || (canManageSpace && record.canWrite))
+  const current = matches(selectedSpace) ? selectedSpace : null
+  const query = useKnowledgeSpace(current ? undefined : target.spaceId)
+  const space = current ?? (matches(query.data) && !query.isSaved && !query.isError ? query.data : null)
+  if (!space) return (
+    <Dialog largeClose onClose={onClose} open title={t('spaceSettings')}>
+      <QueryState errorLabel={finder('couldNotLoadYourDocumentSpaces')} loadingLabel={t('loading')}
+        query={{ isLoading: query.isFetching, isError: !query.isFetching, refetch: query.refetch }}>
+        {() => null}
+      </QueryState>
+    </Dialog>
+  )
+  return <SpaceSettingsDialog canManageAccess={Boolean(space.canManageAccess)} focusName={target.focusName}
+    onClose={onClose} onSave={change => onSave({ ...change, spaceId: target.spaceId })} open
+    projectRootName={current ? projectRootName : undefined}
+    space={space} />
 }
 
 /**
@@ -53,6 +89,7 @@ type SpaceSettingsDialogProps = {
  */
 export const SpaceSettingsDialog = ({
   canManageAccess,
+  focusName,
   onClose,
   onSave,
   open,
@@ -95,6 +132,7 @@ export const SpaceSettingsDialog = ({
   ])
 
   const [name, setName] = useState(space.name)
+  const nameInput = useRef<HTMLInputElement>(null)
   const [description, setDescription] = useState(space.description ?? '')
   const [memberAgentIds, setMemberAgentIds] = useState<string[]>(space.memberAgentIds)
   const [memberUserIds, setMemberUserIds] = useState<string[]>(space.memberUserIds)
@@ -144,7 +182,8 @@ export const SpaceSettingsDialog = ({
     ? Array.from(new Set([...ids, me.user.id])) : ids)
 
   return (
-    <Dialog onClose={onClose} open={open} title={projectRootName ? t('projectFolderSettings', { name: projectRootName }) : t('spaceSettings')}>
+    <Dialog initialFocusRef={focusName ? nameInput : undefined} onClose={onClose} open={open}
+      title={projectRootName ? t('projectFolderSettings', { name: projectRootName }) : t('spaceSettings')}>
       <div className="grid gap-4">
         <FormField
           error={!projectRootName && !name.trim() ? t('spaceNameRequired') : undefined}
@@ -159,7 +198,9 @@ export const SpaceSettingsDialog = ({
               setFormError(null)
             }}
             onKeyDown={(event) => { if (event.key === 'Enter') commitName() }}
+            onFocus={focusName ? event => event.currentTarget.select() : undefined}
             readOnly={Boolean(projectRootName)}
+            ref={nameInput}
             value={projectRootName ?? name}
           />
           {projectRootName ? (
