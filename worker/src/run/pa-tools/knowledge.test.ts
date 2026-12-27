@@ -304,7 +304,10 @@ test('a bare kb_list catalogue leaves a following shared-channel reply unrestric
 test('a delegated bare kb_list catalogue includes the acting user\'s My Docs', async () => {
   const listCalls: Array<{ where: Record<string, unknown> }> = []
   const prisma = buildFakePrisma({
-    onListSpaces: (args) => listCalls.push(args),
+    onListSpaces: (args) => {
+      // Disclosure also looks up private space IDs. Only the catalogue reads a page.
+      if ('take' in args) listCalls.push(args)
+    },
     space: buildSpaceRow({ userId: 'user-1', visibility: 'private' }),
   })
   const context = makeContext(prisma, {
@@ -319,6 +322,7 @@ test('a delegated bare kb_list catalogue includes the acting user\'s My Docs', a
   const result = await runKbListTool(context, {})
 
   assert.match(result.outputPreview, /Engineering/)
+  assert.equal(listCalls.length, 1)
   const filters = listCalls[0]?.where?.AND
   assert.ok(Array.isArray(filters))
   assert.equal(filters.length, 1)
