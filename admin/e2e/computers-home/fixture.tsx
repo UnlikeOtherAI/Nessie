@@ -38,7 +38,7 @@ import { AuthSessionContext, type AuthSessionContextValue } from '../../src/prov
  *   add=1&step=installed|code|enter|testing|connected|share
  *        &connect=waiting|slow|online|cancelled&how=1&code=bad
  *        &hold=desktop|lookup|share   pause until resume-computer-setup (first sharing save fails)
- *   page=computer&tab=overview|agents|people|sessions|activity&access=yours|team
+ *   screen=computer&tab=overview|agents|people|sessions|activity&access=yours|team
  *        &owner=unconfirmed   the owner is asked to confirm a computer with no live owner proof
  *   theme=<id>            a built-in theme; the product default, nessie, when absent
  *   sharing=1             read/write the per-computer access controls through mocked API routes
@@ -220,7 +220,8 @@ const Fixture = () => {
     shares: { folders: ['nessie', 'shared'], programs: ['git *', 'pnpm *', 'node *'] },
     state: (['slow', 'online', 'cancelled'] as const).find((value) => value === params.get('connect')) ?? 'waiting',
   }
-  const page = params.get('page')
+  // The session filter owns and clears "page" for pagination. Accept old fixture links on entry.
+  const [detail] = useState(() => params.get('screen') === 'computer' || params.get('page') === 'computer')
   const baseComputer = params.get('access') === 'team' ? teamMachine : studioMac
   const computer = unavailable ? { ...baseComputer, sessions: baseComputer.sessions.map(session => ({ ...session,
     ticket: session.ticket ? { ...session.ticket, author: null } : null })) } : baseComputer
@@ -232,7 +233,7 @@ const Fixture = () => {
           pathname="/admin/computers" />
       </div>
       <main className="flex min-h-screen min-w-0 flex-1 flex-col">
-        {page === 'computer' ? (
+        {detail ? (
           <ComputerPage actions={noActions} computer={computer} now={NOW} onBack={() => undefined}
             slots={{ notice: <ComputerOwnerConfirmation executorId={computer.id} /> }}
             teamName={TEAM} users={USERS} />
@@ -304,6 +305,9 @@ window.fetch = async (input, init) => {
   if (pathname === '/api/v1/executors/dev/machines/t3-sessions') return Response.json({ data: [] })
   if (pathname === '/api/v1/executors/executor-sessions/catalog') {
     const source = searchParams.get('source')
+    if (source === 'codex') return Response.json({ data: { sections: [
+      { source, availability: 'reported', nextCursor: null, rows: [] },
+    ] } })
     const checkout = studioMac.sessions.find(row => row.id === CHECKOUT_SESSION)!
     const show = new URLSearchParams(window.location.search).get('access') !== 'team'
       && searchParams.get('executorId') === studioMac.id && (source === 'all' || source === 'claude')

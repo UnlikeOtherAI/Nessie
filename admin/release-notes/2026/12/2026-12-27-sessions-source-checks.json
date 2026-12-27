@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Check source filters on one computer",
+  "changes": [
+    "Keep the mock computer open while changing session sources. Check that the filter survives a reload and that clearing it restores the linked ticket."
+  ]
+}

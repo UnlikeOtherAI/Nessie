@@ -25,8 +25,11 @@ e2e/screenshots/executor-detail/.
 
 `test:e2e:executor-coding-sessions` and `test:e2e:executor-lease` drive the
 same page's Sessions tab (Close, Watch, ticket work, Apps in use and End);
-`test:e2e:computers-home` draws it over its model with `?page=computer`, for an
+`test:e2e:computers-home` draws it over its model with `?screen=computer`, for an
 administrator and for a reader who may only use the computer (`access=team`).
+In Sessions, filter to Codex, reload the empty result, then choose Claude and All.
+The linked ticket reappears on the same computer. The catalogue reserves `page`
+for pagination and clears it when the source changes.
 `admin/test/computer-page-data.test.ts` pins how API answers become the
 page's model.
 

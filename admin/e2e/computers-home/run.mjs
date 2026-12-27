@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { checkSessionFilter } from './session-filter.mjs'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
@@ -38,19 +39,19 @@ const SCREENS = [
     query: 'state=first&add=1&step=testing&connect=cancelled' },
   { headline: 'Computer connected', name: 'add-5-connected', query: 'state=first&add=1&step=connected&connect=online' },
   { headline: 'Share Studio Mac', name: 'add-6-share', query: 'state=first&add=1&step=share&connect=online' },
-  { headline: 'Set on Studio Mac', name: 'computer-overview', query: 'page=computer&tab=overview' },
-  { headline: 'Agents that may use it', name: 'computer-agents', query: 'page=computer&tab=agents' },
-  { headline: 'Who can use it', name: 'computer-people', query: 'page=computer&tab=people' },
-  { headline: 'Fix the checkout form validation', name: 'computer-sessions', query: 'page=computer&tab=sessions' },
-  { headline: 'Waiting for your approval', name: 'computer-activity', query: 'page=computer&tab=activity' },
+  { headline: 'Set on Studio Mac', name: 'computer-overview', query: 'screen=computer&tab=overview' },
+  { headline: 'Agents that may use it', name: 'computer-agents', query: 'screen=computer&tab=agents' },
+  { headline: 'Who can use it', name: 'computer-people', query: 'screen=computer&tab=people' },
+  { headline: 'Fix the checkout form validation', name: 'computer-sessions', query: 'screen=computer&tab=sessions' },
+  { headline: 'Waiting for your approval', name: 'computer-activity', query: 'screen=computer&tab=activity' },
   // A computer paired before owner proofs were captured, read by its owner.
   { headline: 'Confirm it’s mine', name: 'computer-owner-confirmation',
-    query: 'page=computer&tab=overview&owner=unconfirmed' },
+    query: 'screen=computer&tab=overview&owner=unconfirmed' },
   // A reader who may use a colleague's computer but not administer it.
   { headline: 'Only its administrators can see', name: 'computer-overview-user',
-    query: 'page=computer&tab=overview&access=team' },
+    query: 'screen=computer&tab=overview&access=team' },
   { headline: 'Only its administrators can see', name: 'computer-people-user',
-    query: 'page=computer&tab=people&access=team' },
+    query: 'screen=computer&tab=people&access=team' },
 ]
 await assertFreshServersAvailable()
 const admin = await startAdmin({ reuseExisting: false })
@@ -89,7 +90,7 @@ try {
         assert.equal(await ticket.getAttribute('href'), '/projects/website/board?task=t1')
       }
       await page.waitForTimeout(250)
-      if (width === 1280 && !screen.query.includes('add=1') && !screen.query.includes('page=computer')
+      if (width === 1280 && !screen.query.includes('add=1') && !screen.query.includes('screen=computer')
         && !screen.query.includes('help=0')) {
         const [heading, rail] = await Promise.all([
           page.locator('main h1').first().boundingBox(), page.getByTestId('help-rail').boundingBox(),
@@ -115,10 +116,11 @@ try {
       }
       await page.screenshot({ animations: 'disabled', fullPage: !screen.query.includes('add=1'),
         path: resolve(output, `${screen.name}-${width}.png`) })
+      if (screen.name === 'computer-sessions') await checkSessionFilter(page, STUDIO)
     }
     // Confirming posts once and the notice leaves with the answer.
     confirmed = false
-    await page.goto(`${ADMIN_URL}/e2e/computers-home/index.html?page=computer&tab=overview&owner=unconfirmed`,
+    await page.goto(`${ADMIN_URL}/e2e/computers-home/index.html?screen=computer&tab=overview&owner=unconfirmed`,
       { timeout: 90_000 })
     const notice = page.getByTestId('computer-owner-confirmation')
     await notice.getByRole('button', { name: 'Confirm it’s mine' }).click()
