@@ -12,8 +12,21 @@ export const verifyCreationRecovery = async ({ page, open, shot, waitFor, creati
   }
   const saved = () => page.getByRole('button', { name: 'New recovery document', exact: true }).waitFor()
   await begin()
-  await title.fill('Original submitted document')
+  const existingCreates = creation.state.counts.creates
+  const titleAlert = page.getByText('Shorten the title to 240 characters or fewer.', { exact: true })
+  const comment = page.getByRole('textbox', { name: 'Change comment', exact: true })
+  assert.equal(await comment.getAttribute('maxlength'), '1000')
+  await title.fill('A'.repeat(241))
   await page.locator('[contenteditable=true]').fill('Original body words')
+  await publish.click()
+  await titleAlert.waitFor()
+  assert.equal(await title.getAttribute('aria-invalid'), 'true')
+  assert.equal(creation.state.counts.creates, existingCreates)
+  await title.fill('A'.repeat(240))
+  await titleAlert.waitFor({ state: 'detached' })
+  assert.equal(await title.getAttribute('aria-invalid'), null)
+  assert.equal(await page.locator('[contenteditable=true]').innerText(), 'Original body words')
+  await title.fill('Original submitted document')
   const before = { ...creation.state.counts }
   creation.state.lose = 'create'
   await publish.click()

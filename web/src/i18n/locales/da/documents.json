@@ -104,7 +104,7 @@
       "title": "Skriv og publicér et dokument",
       "steps": [
         "Åbn dokumentet, og tryk på <strong>Redigér</strong>. Skærmlæsere genkender den gemte tekst som et dokument og under redigering som et tekstfelt.",
-        "Skriv. I et dokument, der allerede findes, gemmes dine ændringer, mens du skriver.",
+        "Skriv. I et dokument, der allerede findes, gemmes dine ændringer, mens du skriver. Angiv en titel på 1 til 240 tegn, før du afslutter redigeringen. En versionskommentar kan indeholde op til 1.000 tegn.",
         "Tryk på <strong>Publicér</strong>, når det er klar til andre, eller behold det som kladde. Tryk på <strong>Færdig</strong> for at stoppe redigeringen."
       ],
       "items": [

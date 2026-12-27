@@ -5,7 +5,7 @@ import { useAutosaveKnowledgePage, type KnowledgePageRecord } from '../../../fac
 import { knowledgeKeys } from '../../../facades/knowledge/keys'
 import { AUTOSAVE_REST_MS, useAutosave } from '../../../hooks/useAutosave'
 import { useCollaborationPresence } from '../../shared/presence/useCollaborationPresence'
-import { splitLabels, type PageFormValues } from './PageEditorForm'
+import { documentTitleIssue, splitLabels, type PageFormValues } from './PageEditorForm'
 import { useDocumentAnchor } from './presence/useDocumentAnchor'
 import { isKnowledgeConflict } from './useVersionedAutosave'
 
@@ -73,7 +73,7 @@ export const usePageAutosave = ({ labelsEditable, page, summaryOf }: {
 
   const send = useCallback(async (patch: PageAutosavePatch) => {
     const { title, body: text, labels } = patch.values
-    if (!title.trim()) return
+    if (documentTitleIssue(title)) return false
     const saved = await autosavePage.mutateAsync({
       pageId: page.id,
       revision: revision.current,
@@ -86,6 +86,7 @@ export const usePageAutosave = ({ labelsEditable, page, summaryOf }: {
     })
     revision.current = saved.revision
     patch.then?.(saved)
+    return true
   }, [autosavePage, labelsEditable, page.id, page.kind, summaryOf])
   const { clearPending, flush, retry, save, saveAfterRest, state } =
     useAutosave<PageAutosavePatch>(send, (_patch, error) => {
@@ -116,8 +117,9 @@ export const usePageAutosave = ({ labelsEditable, page, summaryOf }: {
     setValues(next)
     setConflict(false)
     if (Object.keys(patch).every((key) => key === 'labelInput')) return
-    if (!next.title.trim()) {
-      setTitleError(t('titleRequired'))
+    const issue = documentTitleIssue(next.title)
+    if (issue) {
+      setTitleError(t(issue))
       return
     }
     setTitleError(undefined)

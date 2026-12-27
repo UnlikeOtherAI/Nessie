@@ -104,7 +104,7 @@
       "title": "Napíšte a zverejnite dokument",
       "steps": [
         "Otvorte dokument a stlačte <strong>Upraviť</strong>. Čítačky obrazovky rozpoznajú uložený text ako dokument a editor ako textové pole.",
-        "Píšte. V existujúcom dokumente sa vaše zmeny ukladajú počas písania.",
+        "Píšte. V existujúcom dokumente sa vaše zmeny ukladajú počas písania. Pred dokončením úprav zadajte názov s dĺžkou 1 až 240 znakov. Komentár k verzii môže mať až 1 000 znakov.",
         "Stlačte <strong>Zverejniť</strong>, keď je pripravený pre ostatných, alebo ho nechajte ako koncept. Stlačte <strong>Hotovo</strong>, aby ste prestali upravovať."
       ],
       "items": [

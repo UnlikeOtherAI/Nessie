@@ -104,7 +104,7 @@
       "title": "Napišite i objavite dokument",
       "steps": [
         "Otvorite dokument i pritisnite <strong>Uredi</strong>. Čitači ekrana predstavljaju sačuvani tekst kao dokument, a tokom uređivanja kao tekstualno polje.",
-        "Pišite. U postojećem dokumentu vaše izmjene se čuvaju dok kucate.",
+        "Pišite. U postojećem dokumentu vaše izmjene se čuvaju dok kucate. Prije završetka uređivanja unesite naslov od 1 do 240 znakova. Komentar verzije može sadržavati do 1.000 znakova.",
         "Pritisnite <strong>Objavi</strong> kad je spreman za druge, ili ga zadržite kao nacrt. Pritisnite <strong>Gotovo</strong> da prestanete uređivati."
       ],
       "items": [

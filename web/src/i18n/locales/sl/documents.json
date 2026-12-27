@@ -104,7 +104,7 @@
       "title": "Napišite in objavite dokument",
       "steps": [
         "Odprite dokument in pritisnite <strong>Uredi</strong>. Bralniki zaslona prepoznajo shranjeno besedilo kot dokument, urejevalnik pa kot besedilno polje.",
-        "Pišite. V obstoječem dokumentu se vaše spremembe shranijo sproti, medtem ko tipkate.",
+        "Pišite. V obstoječem dokumentu se vaše spremembe shranijo sproti, medtem ko tipkate. Preden končate urejanje, vnesite naslov z 1 do 240 znaki. Komentar različice lahko vsebuje do 1.000 znakov.",
         "Pritisnite <strong>Objavi</strong>, ko je pripravljen za druge, ali ga pustite kot osnutek. Pritisnite <strong>Končano</strong>, da prenehate urejati."
       ],
       "items": [

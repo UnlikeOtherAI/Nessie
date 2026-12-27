@@ -118,6 +118,7 @@
   "commentByActions": "Komentář od uživatele {{name}} — akce",
   "spreadsheetEditorNotice": "Spreadsheet se upravuje v mřížce, ne v editoru stránky.",
   "titleRequired": "Zadejte název dokumentu.",
+  "titleTooLong": "Zkraťte název na nejvýše 240 znaků.",
   "saveError": "Dokument se nepodařilo uložit.",
   "cancel": "Zrušit",
   "saving": "Ukládání…",

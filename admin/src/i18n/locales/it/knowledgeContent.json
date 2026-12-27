@@ -118,6 +118,7 @@
   "commentByActions": "Commento di {{name}} — azioni",
   "spreadsheetEditorNotice": "Uno spreadsheet si modifica nella griglia, non nell’editor della pagina.",
   "titleRequired": "Assegna un titolo a questo documento.",
+  "titleTooLong": "Riduci il titolo a un massimo di 240 caratteri.",
   "saveError": "Impossibile salvare il documento.",
   "cancel": "Annulla",
   "saving": "Salvataggio…",

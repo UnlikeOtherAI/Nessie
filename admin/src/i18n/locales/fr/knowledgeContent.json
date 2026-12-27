@@ -118,6 +118,7 @@
   "commentByActions": "Commentaire de {{name}} — actions",
   "spreadsheetEditorNotice": "Un spreadsheet se modifie dans sa grille, pas dans l’éditeur de page.",
   "titleRequired": "Donnez un titre à ce document.",
+  "titleTooLong": "Limitez le titre à 240 caractères.",
   "saveError": "Impossible d’enregistrer ce document.",
   "cancel": "Annuler",
   "saving": "Enregistrement…",

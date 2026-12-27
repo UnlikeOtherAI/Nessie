@@ -118,6 +118,7 @@
   "commentByActions": "Comment by {{name}} — actions",
   "spreadsheetEditorNotice": "A spreadsheet is edited in its grid, not in the page editor.",
   "titleRequired": "Give this document a title.",
+  "titleTooLong": "Shorten the title to 240 characters or fewer.",
   "saveError": "Unable to save this document.",
   "cancel": "Cancel",
   "saving": "Saving…",

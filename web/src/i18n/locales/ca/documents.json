@@ -104,7 +104,7 @@
       "title": "Escriu i publica un document",
       "steps": [
         "Obre el document i prem <strong>Edita</strong>. Els lectors de pantalla identifiquen el text desat com un document i, en editar-lo, com un camp de text.",
-        "Escriu. En un document que ja existeix, els canvis es desen mentre escrius.",
+        "Escriu. En un document que ja existeix, els canvis es desen mentre escrius. Abans d’acabar l’edició, escriu un títol d’entre 1 i 240 caràcters. El comentari de la versió pot tenir fins a 1.000 caràcters.",
         "Prem <strong>Publica</strong> quan estigui a punt perquè ho vegin els altres, o deixa'l com a esborrany. Prem <strong>Fet</strong> per deixar d'editar."
       ],
       "items": [

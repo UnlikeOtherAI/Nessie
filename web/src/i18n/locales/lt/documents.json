@@ -104,7 +104,7 @@
       "title": "Rašykite ir skelbkite dokumentą",
       "steps": [
         "Atidarykite dokumentą ir paspauskite <strong>Redaguoti</strong>. Ekrano skaitytuvai įrašytą tekstą atpažįsta kaip dokumentą, o rengyklę – kaip teksto lauką.",
-        "Rašykite. Jau esančiame dokumente pakeitimai išsaugomi, kai rašote.",
+        "Rašykite. Jau esančiame dokumente pakeitimai išsaugomi, kai rašote. Prieš baigdami redaguoti įveskite pavadinimą iš 1–240 ženklų. Versijos komentare gali būti iki 1 000 ženklų.",
         "Paspauskite <strong>Skelbti</strong>, kai jis paruoštas kitiems, arba palikite kaip juodraštį. Paspauskite <strong>Atlikta</strong>, kad baigtumėte redaguoti."
       ],
       "items": [

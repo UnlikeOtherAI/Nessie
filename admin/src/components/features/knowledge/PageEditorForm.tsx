@@ -19,6 +19,14 @@ export type PageFormValues = {
   title: string
 }
 
+// Both knowledge page write contracts validate the trimmed title and comment.
+export const DOCUMENT_COMMENT_LIMIT = 1000
+export const documentTitleIssue = (title: string): 'titleRequired' | 'titleTooLong' | undefined => {
+  const trimmed = title.trim()
+  if (!trimmed) return 'titleRequired'
+  return trimmed.length > 240 ? 'titleTooLong' : undefined
+}
+
 type ParentOption = { depth: number; page: KnowledgePageRecord }
 
 const parentOptions = (pages: KnowledgePageRecord[]): ParentOption[] => {
@@ -283,6 +291,7 @@ export const PageEditorForm = ({
             <input
               aria-label={t('changeComment')}
               className="min-w-0 flex-1 border-none bg-transparent py-2 text-sm text-[color:var(--tx)] outline-none placeholder:text-[color:var(--tx3)]"
+              maxLength={DOCUMENT_COMMENT_LIMIT}
               onChange={(event) => onChange({ changeComment: event.target.value })}
               placeholder={t('changeCommentPlaceholder')}
               value={changeComment}
