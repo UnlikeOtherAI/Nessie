@@ -281,6 +281,13 @@ enum ChatComposerLimits {
   /// else leaves the attempt in place, with its key and its audience, and the composer offers the same request
   /// again; a refusal that someone can act on (a sign-in, an access) is said without settling it.
   private func settle(_ failure: Error, _ attempt: ChatSendAttempt, mayHaveBeenAccepted: Bool) {
+    if draft.releaseUnsentOpening(attempt.clientMessageId) {
+      draft.flush()
+      if !(failure is CancellationError), api.isActive {
+        error = (failure as? ChatFailure)?.message ?? L("Could not start a conversation. Please try again.")
+      }
+      return
+    }
     guard !(failure is CancellationError), api.isActive, draft.attempt?.clientMessageId == attempt.clientMessageId
     else { return }
     switch ChatSendReconciliation.settlement(

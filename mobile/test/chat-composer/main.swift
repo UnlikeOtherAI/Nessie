@@ -194,7 +194,18 @@ newMessage.busyFiles = 1
 newMessage.changeAddress { $0.people[other] = "Taylor" }
 check(newMessage.address == originalAddress, "the address cannot change while a paste uploads")
 newMessage.busyFiles = 0
+newMessage.attempt = first
+newMessage.flush()
+let interrupted = ChatComposerDraft()
+interrupted.restore(from: store, destination: composeDestination)
+check(!interrupted.locked && interrupted.text == first.content && interrupted.address == originalAddress,
+  "interrupted room lookup restores an editable draft with the same address")
+check(!newMessage.releaseUnsentOpening("other"), "an older lookup cannot settle a newer attempt")
+check(newMessage.releaseUnsentOpening(first.clientMessageId), "a failed room lookup unlocks the draft")
+newMessage.attempt = attempt(requested: true)
+check(!newMessage.releaseUnsentOpening(first.clientMessageId), "a possible post stays locked")
 newMessage.attempt = opening
+check(!newMessage.releaseUnsentOpening(opening.clientMessageId), "a resolved thread stays with its retry")
 newMessage.changeAddress { $0.people.removeAll() }
 newMessage.flush()
 let reopened = ChatComposerDraft()

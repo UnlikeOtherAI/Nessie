@@ -51,6 +51,12 @@ warning clears as soon as you choose Taylor. Removing Taylor and trying again
 brings the warning back. Selecting Taylor again keeps the draft and makes no
 conversation or message request until you send.
 
+Open the same fixture with `?failStart=1`. Select Taylor and send a draft.
+The first room lookup fails before any message is posted. The address and
+text must remain editable after the error and after reopening New message.
+The next lookup succeeds. A lost response to the message itself must still
+lock the address and offer the original send for retry.
+
 Phone and desktop screenshots are saved under
 `NESSIE_COMPOSER_RECOVERY_ARTIFACTS_DIR` when set; use an evidence directory
 outside a disposable worktree.
