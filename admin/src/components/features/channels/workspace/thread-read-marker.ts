@@ -1,3 +1,16 @@
+type ReadRow = { id: string; deletedAt?: string | null; restricted?: boolean; role: string }
+
+// A reply acknowledgement names a specific readable row. A tombstone can
+// still own replies, but it cannot itself be the cursor sent to /read.
+export const latestReadableMessageId = (messages: readonly ReadRow[], rootMessageId?: string) => {
+  if (rootMessageId && (messages[0]?.id !== rootMessageId || messages[0].restricted)) return undefined
+  for (let index = messages.length - 1; index >= 0; index--) {
+    const row = messages[index]
+    if (row && !row.deletedAt && !row.restricted && row.role !== 'system') return row.id
+  }
+  return undefined
+}
+
 export const shouldMarkThreadRead = (input: {
   enabled: boolean
   lastReadMarker: string | null

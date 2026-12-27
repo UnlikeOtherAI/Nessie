@@ -72,7 +72,8 @@
   "change": {
     "title": "Uredite ali izbrišite sporočilo",
     "text": [
-      "Nad sporočilom se prikažejo dejanja, na zaslonu na dotik pa odprete njegov meni. Lahko tudi <strong>Kopiraj sporočilo</strong>, <strong>Kopiraj povezavo do sporočila</strong> in, če ste član, <strong>Označi kot neprebrano</strong>."
+      "Nad sporočilom se prikažejo dejanja, na zaslonu na dotik pa odprete njegov meni. Lahko tudi <strong>Kopiraj sporočilo</strong>, <strong>Kopiraj povezavo do sporočila</strong> in, če ste član, <strong>Označi kot neprebrano</strong>.",
+      "Če sporočilo označite kot neprebrano, ostane neprebrano tudi takrat, ko v odprti pogovor prispejo nova sporočila."
     ],
     "steps": [
       "Pri svojem sporočilu pritisnite <strong>Uredi sporočilo</strong>.",

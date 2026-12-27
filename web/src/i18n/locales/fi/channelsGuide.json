@@ -72,7 +72,8 @@
   "change": {
     "title": "Muokkaa tai poista viesti",
     "text": [
-      "Vie hiiri viestin päälle nähdäksesi sen toiminnot, tai avaa sen valikko kosketusnäytöllä. Voit myös <strong>Kopioi viesti</strong>, <strong>Kopioi linkki viestiin</strong> ja, jos olet jäsen, <strong>Merkitse lukemattomaksi</strong>."
+      "Vie hiiri viestin päälle nähdäksesi sen toiminnot, tai avaa sen valikko kosketusnäytöllä. Voit myös <strong>Kopioi viesti</strong>, <strong>Kopioi linkki viestiin</strong> ja, jos olet jäsen, <strong>Merkitse lukemattomaksi</strong>.",
+      "Jos merkitset viestin lukemattomaksi, se pysyy lukemattomana, kun avoinna olevaan keskusteluun saapuu uusia viestejä."
     ],
     "steps": [
       "Omasta viestistäsi paina <strong>Muokkaa viestiä</strong>.",

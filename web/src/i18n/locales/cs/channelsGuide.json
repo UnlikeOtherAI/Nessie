@@ -72,7 +72,8 @@
   "change": {
     "title": "Úprava nebo smazání zprávy",
     "text": [
-      "Ukažte na zprávu a uvidíte její akce, na dotykové obrazovce otevřete její nabídku. Můžete také <strong>Kopírovat zprávu</strong>, <strong>Kopírovat odkaz na zprávu</strong> a pokud jste členem, <strong>Označit jako nepřečtené</strong>."
+      "Ukažte na zprávu a uvidíte její akce, na dotykové obrazovce otevřete její nabídku. Můžete také <strong>Kopírovat zprávu</strong>, <strong>Kopírovat odkaz na zprávu</strong> a pokud jste členem, <strong>Označit jako nepřečtené</strong>.",
+      "Pokud zprávu označíte jako nepřečtenou, zůstane tak označená, i když do otevřené konverzace přijdou nové zprávy."
     ],
     "steps": [
       "U své vlastní zprávy stiskněte <strong>Upravit zprávu</strong>.",

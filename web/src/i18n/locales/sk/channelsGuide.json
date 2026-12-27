@@ -72,7 +72,8 @@
   "change": {
     "title": "Úprava alebo odstránenie správy",
     "text": [
-      "Ukážte na správu, aby sa zobrazili jej akcie, alebo na dotykovej obrazovke otvorte jej ponuku. Môžete tiež <strong>Kopírovať správu</strong>, <strong>Kopírovať odkaz na správu</strong> a ak ste členom, <strong>Označiť ako neprečítané</strong>."
+      "Ukážte na správu, aby sa zobrazili jej akcie, alebo na dotykovej obrazovke otvorte jej ponuku. Môžete tiež <strong>Kopírovať správu</strong>, <strong>Kopírovať odkaz na správu</strong> a ak ste členom, <strong>Označiť ako neprečítané</strong>.",
+      "Ak správu označíte ako neprečítanú, zostane tak označená, aj keď do otvorenej konverzácie prídu nové správy."
     ],
     "steps": [
       "Pri vlastnej správe stlačte <strong>Upraviť správu</strong>.",

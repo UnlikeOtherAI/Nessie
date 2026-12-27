@@ -72,7 +72,8 @@
   "change": {
     "title": "Redigera eller ta bort ett meddelande",
     "text": [
-      "Peka på ett meddelande för att se dess åtgärder, eller öppna dess meny på en pekskärm. Du kan också <strong>Kopiera meddelande</strong>, <strong>Kopiera länk till meddelande</strong> och, om du är medlem, <strong>Markera som oläst</strong>."
+      "Peka på ett meddelande för att se dess åtgärder, eller öppna dess meny på en pekskärm. Du kan också <strong>Kopiera meddelande</strong>, <strong>Kopiera länk till meddelande</strong> och, om du är medlem, <strong>Markera som oläst</strong>.",
+      "Om du markerar ett meddelande som oläst förblir det oläst när nya meddelanden kommer medan du har konversationen öppen."
     ],
     "steps": [
       "På ditt eget meddelande, tryck på <strong>Redigera meddelande</strong>.",

@@ -164,6 +164,7 @@ struct ChatConversation: View {
   var parent: ChatValue? { store.parent }
   var cursor: String? { store.cursor }
   @State var lastAcknowledgedMessage: String?
+  @State var preserveUnreadMarks = false
   /// The first message this person had not seen when they opened the conversation.
   @State var unreadAnchor: String?
   @State var unreadResolved = false

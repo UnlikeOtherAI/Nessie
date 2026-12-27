@@ -72,7 +72,8 @@
   "change": {
     "title": "Uredite ili obrišite poruku",
     "text": [
-      "Pokažite na poruku da vidite njezine radnje, ili otvorite njezin izbornik na zaslonu osjetljivom na dodir. Možete i <strong>Kopiraj poruku</strong>, <strong>Kopiraj poveznicu na poruku</strong> i, ako ste član, <strong>Označi kao nepročitano</strong>."
+      "Pokažite na poruku da vidite njezine radnje, ili otvorite njezin izbornik na zaslonu osjetljivom na dodir. Možete i <strong>Kopiraj poruku</strong>, <strong>Kopiraj poveznicu na poruku</strong> i, ako ste član, <strong>Označi kao nepročitano</strong>.",
+      "Ako poruku označite kao nepročitanu, ona ostaje nepročitana kad stignu nove poruke dok je razgovor otvoren."
     ],
     "steps": [
       "Na vlastitoj poruci pritisnite <strong>Uredi poruku</strong>.",

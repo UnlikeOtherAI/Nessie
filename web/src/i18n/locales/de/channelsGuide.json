@@ -72,7 +72,8 @@
   "change": {
     "title": "Eine Nachricht bearbeiten oder löschen",
     "text": [
-      "Zeigen Sie auf eine Nachricht, um ihre Aktionen zu sehen, oder öffnen Sie ihr Menü auf einem Touchscreen. Außerdem können Sie <strong>Nachricht kopieren</strong>, <strong>Link zur Nachricht kopieren</strong> und, wenn Sie Mitglied sind, <strong>Als ungelesen markieren</strong>."
+      "Zeigen Sie auf eine Nachricht, um ihre Aktionen zu sehen, oder öffnen Sie ihr Menü auf einem Touchscreen. Außerdem können Sie <strong>Nachricht kopieren</strong>, <strong>Link zur Nachricht kopieren</strong> und, wenn Sie Mitglied sind, <strong>Als ungelesen markieren</strong>.",
+      "Wenn Sie eine Nachricht als ungelesen markieren, bleibt sie auch dann ungelesen, wenn in der geöffneten Unterhaltung neue Nachrichten eintreffen."
     ],
     "steps": [
       "Drücken Sie bei Ihrer eigenen Nachricht auf <strong>Nachricht bearbeiten</strong>.",

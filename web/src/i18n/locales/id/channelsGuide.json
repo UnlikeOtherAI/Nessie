@@ -72,7 +72,8 @@
   "change": {
     "title": "Edit atau hapus pesan",
     "text": [
-      "Arahkan kursor ke pesan untuk melihat tindakannya, atau buka menunya di layar sentuh. Anda juga dapat <strong>Salin pesan</strong>, <strong>Salin tautan ke pesan</strong> dan, jika Anda anggota, <strong>Tandai belum dibaca</strong>."
+      "Arahkan kursor ke pesan untuk melihat tindakannya, atau buka menunya di layar sentuh. Anda juga dapat <strong>Salin pesan</strong>, <strong>Salin tautan ke pesan</strong> dan, jika Anda anggota, <strong>Tandai belum dibaca</strong>.",
+      "Jika Anda menandai pesan sebagai belum dibaca, tanda itu tetap ada saat pesan baru masuk selama percakapan masih terbuka."
     ],
     "steps": [
       "Pada pesan Anda sendiri, tekan <strong>Edit pesan</strong>.",

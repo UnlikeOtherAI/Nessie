@@ -1,6 +1,29 @@
 import CoreGraphics
 import Foundation
 
+enum ChatTranscriptRead {
+  static func latest(_ rows: [ChatValue], parent: ChatValue?, root: String?) -> String? {
+    if let root, parent?.id != root || parent?["restricted"].yes == true { return nil }
+    func readable(_ row: ChatValue) -> Bool {
+      !row["requiresConfirmation"].yes && !row["restricted"].yes
+        && row["deletedAt"].text.isEmpty && row["role"].text != "system"
+    }
+    if let row = rows.last(where: readable) { return row.id }
+    if let parent, readable(parent) { return root }
+    return nil
+  }
+
+  static func body(root: String?, latest: String, continuing: Bool) -> [String: Any] {
+    var body: [String: Any] = [:]
+    if let root {
+      body["rootMessageId"] = root
+      body["lastReadMessageId"] = latest
+    }
+    if continuing { body["preserveUnreadMarks"] = true }
+    return body
+  }
+}
+
 /// Normalized thought-log chunk across `/thinking` snapshots and live SSE deltas.
 struct ChatThoughtLogEntry: Equatable, Hashable, Identifiable {
   let id: String

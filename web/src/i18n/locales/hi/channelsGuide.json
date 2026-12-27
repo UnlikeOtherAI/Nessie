@@ -72,7 +72,8 @@
   "change": {
     "title": "संदेश बदलें या हटाएँ",
     "text": [
-      "कार्रवाइयाँ देखने के लिए संदेश पर कर्सर ले जाएँ, या टच स्क्रीन पर उसका मेन्यू खोलें। आप <strong>Copy message</strong>, <strong>Copy link to message</strong> भी कर सकते हैं और, अगर आप सदस्य हैं, <strong>Mark as unread</strong> भी।"
+      "कार्रवाइयाँ देखने के लिए संदेश पर कर्सर ले जाएँ, या टच स्क्रीन पर उसका मेन्यू खोलें। आप <strong>Copy message</strong>, <strong>Copy link to message</strong> भी कर सकते हैं और, अगर आप सदस्य हैं, <strong>Mark as unread</strong> भी।",
+      "अगर आप किसी संदेश को अपठित चिह्नित करते हैं, तो बातचीत खुली रहने के दौरान नए संदेश आने पर भी वह अपठित रहता है।"
     ],
     "steps": [
       "अपने संदेश पर <strong>Edit message</strong> दबाएँ।",

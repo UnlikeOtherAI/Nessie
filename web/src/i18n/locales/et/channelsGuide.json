@@ -72,7 +72,8 @@
   "change": {
     "title": "Muuda või kustuta sõnum",
     "text": [
-      "Sõnumi tegevuste nägemiseks osuta sellele või puuteekraanil ava selle menüü. Samuti saad <strong>Kopeeri sõnum</strong>, <strong>Kopeeri sõnumi link</strong> ja, kui oled liige, <strong>Märgi lugemata</strong>."
+      "Sõnumi tegevuste nägemiseks osuta sellele või puuteekraanil ava selle menüü. Samuti saad <strong>Kopeeri sõnum</strong>, <strong>Kopeeri sõnumi link</strong> ja, kui oled liige, <strong>Märgi lugemata</strong>.",
+      "Kui märgid sõnumi lugemata sõnumiks, jääb see lugemata ka siis, kui avatud vestlusse saabub uusi sõnumeid."
     ],
     "steps": [
       "Oma sõnumil vajuta <strong>Muuda sõnumit</strong>.",
