@@ -34,7 +34,7 @@
       "<strong>İş akışı oluştur</strong> seçeneğini seçin. Bundan sonra iş akışı, siz değiştirdikçe kendini kaydeder. Düzenleyiciden çıktığınızda Nessie bekleyen değişiklikleri gönderir. Kaydederken bağlantı kesilirse iş akışını çalıştırmadan yeniden kaydetmeyi deneyebilirsiniz."
     ],
     "items": [
-      "<strong>Bağlantılar:</strong> bir adımın çıktısından bir sonraki adıma sürükleyin. Her adım tek bir zincirin parçası olmalıdır. Bir adımın bir çıkış bağlantısı vardır; yalnızca bir sınıflandırıcı her sonuç için bir tane taşır. Dallar yeniden birleşemez ve zincir döngüye giremez.",
+      "<strong>Bağlantılar:</strong> bir adımın çıktısından bir sonraki adıma sürükleyin. Her adım tek bir zincirin parçası olmalıdır. Bir adımın bir çıkış bağlantısı vardır; yalnızca bir sınıflandırıcı her sonuç için bir tane taşır. Dallar yeniden birleşemez ve zincir döngüye giremez. Puanlamada ilk aralık her zaman 0’dan başlar. Bir aralık eklediğinizde yeni bir başlangıç değerine yer olan son aralık bölünür.",
       "<strong>Gezinme:</strong> <strong>Seç (V)</strong> adımları sürükler, <strong>Gezin (H)</strong> tuvali sürükler. <strong>Tüm adımları göster</strong> bütün iş akışını ekrana sığdırır.",
       "<strong>Adım kaldırma:</strong> adımı seçin ve <strong>Adımı kaldır</strong> seçeneğini seçin ya da Delete tuşuna basın. Geri alma olmadığı için Nessie önce sorar.",
       "<strong>Telefon uygulamalarında:</strong> bir adımı taşımak için sürükleyin. İki adımı bağlamak için ilk adımın çıkışına dokunun ve listeden sonrakini seçin."

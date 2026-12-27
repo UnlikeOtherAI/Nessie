@@ -34,7 +34,7 @@
       "Escolha <strong>Criar fluxo de trabalho</strong>. A partir daí, o fluxo de trabalho guarda-se sozinho à medida que o altera. Ao sair do editor, a Nessie envia as alterações pendentes. Se a ligação for interrompida ao guardar, tente novamente para guardar sem executar o fluxo de trabalho."
     ],
     "items": [
-      "<strong>Ligações:</strong> arraste da saída de um passo até ao passo seguinte. Cada passo tem de fazer parte de uma única cadeia. Um passo tem uma ligação de saída, exceto um classificador, que tem uma para cada resultado. Os ramos não se podem voltar a juntar e a cadeia não pode fazer ciclos.",
+      "<strong>Ligações:</strong> arraste da saída de um passo até ao passo seguinte. Cada passo tem de fazer parte de uma única cadeia. Um passo tem uma ligação de saída, exceto um classificador, que tem uma para cada resultado. Os ramos não se podem voltar a juntar e a cadeia não pode fazer ciclos. Nas pontuações, o primeiro intervalo começa sempre em 0. Ao adicionar um intervalo, divide-se o último que admite outro valor inicial.",
       "<strong>Deslocar-se:</strong> <strong>Selecionar (V)</strong> arrasta os passos e <strong>Mover a vista (H)</strong> arrasta a área de desenho. <strong>Mostrar todos os passos</strong> ajusta o fluxo de trabalho inteiro ao ecrã.",
       "<strong>Remover um passo:</strong> selecione-o e escolha <strong>Remover passo</strong>, ou carregue em Delete. O Nessie pergunta primeiro, porque não há como anular.",
       "<strong>Nas aplicações para telemóvel:</strong> arraste um passo para o mover. Para ligar dois passos, toque na saída do primeiro e escolha o seguinte na lista."

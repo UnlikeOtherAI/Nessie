@@ -34,7 +34,7 @@
       "Välj <strong>Skapa arbetsflöde</strong>. Från och med då sparar arbetsflödet sig självt när du ändrar det. När du lämnar redigeraren skickar Nessie eventuella väntande ändringar. Om anslutningen bryts när du sparar kan du försöka spara igen utan att starta arbetsflödet."
     ],
     "items": [
-      "<strong>Kopplingar:</strong> dra från ett steg utgång till nästa steg. Varje steg måste vara en del av en kedja. Ett steg har en koppling ut, utom en klassificerare, som har en för varje utfall. Grenar kan inte förenas igen och kedjan kan inte gå i loop.",
+      "<strong>Kopplingar:</strong> dra från ett steg utgång till nästa steg. Varje steg måste vara en del av en kedja. Ett steg har en koppling ut, utom en klassificerare, som har en för varje utfall. Grenar kan inte förenas igen och kedjan kan inte gå i loop. Vid poängsättning börjar det första intervallet alltid på 0. När du lägger till ett intervall delas det sista som har plats för ett nytt startvärde.",
       "<strong>Flytta runt:</strong> <strong>Markera (V)</strong> drar steg och <strong>Flytta runt (H)</strong> drar arbetsytan. <strong>Visa alla steg</strong> anpassar hela arbetsflödet till skärmen.",
       "<strong>Ta bort ett steg:</strong> markera det och välj <strong>Ta bort steg</strong>, eller tryck på Delete. Nessie frågar först, eftersom det inte finns någon ångra.",
       "<strong>I telefonens appar:</strong> dra ett steg för att flytta det. För att koppla ihop två steg, tryck på det första stegets utgång och välj nästa i listan."

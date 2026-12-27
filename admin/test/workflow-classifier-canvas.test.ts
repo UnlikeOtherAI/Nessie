@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { WorkflowClassifierConfigSchema } from '@nessie/schemas'
 
 import { buildWorkflowPreviewGraph } from '../src/components/features/workflows/WorkflowTemplatePreviewCanvas'
 import type { WorkflowTemplateRecord } from '../src/lib/api-client'
@@ -8,9 +9,11 @@ import {
   getWorkflowUpstreamNodes,
 } from '../src/lib/workflow-designer/canvas-structure'
 import {
+  addClassifierBand,
   buildClassifierPreset,
   classifierConfigProblems,
   pruneClassifierConnections,
+  removeClassifierBand,
   switchClassifierKindPatch,
 } from '../src/lib/workflow-designer/classifier'
 import {
@@ -287,6 +290,33 @@ test('the inspector says what the save would refuse', () => {
     kind: 'score', instructions: 'Rate', levels: ['low', ''],
     bands: [{ id: 'a', label: 'A', from: 0 }, { id: 'b', label: 'B', from: 0 }],
   }).includes('bandOrder'))
+})
+
+test('editing score ranges keeps the first start fixed and all remaining paths intact', () => {
+  const bands = [
+    { id: 'later', label: 'Later', from: 0 },
+    { id: 'today', label: 'Today', from: 40 },
+    { id: 'now', label: 'Now', from: 99 },
+  ]
+  const score = { kind: 'score', instructions: 'Rate urgency', levels: ['Can wait', 'Urgent'], stopOutcomes: ['now'] }
+  const remaining = removeClassifierBand(bands, 0)
+  assert.deepEqual(remaining, [{ id: 'today', label: 'Today', from: 0 }, bands[2]])
+  assert.equal(bands[1]!.from, 40)
+  assert.deepEqual(removeClassifierBand(bands, 1), [bands[0], bands[2]])
+  assert.deepEqual(removeClassifierBand(bands, 2), bands.slice(0, 2))
+  let expanded = remaining
+  for (let size = 3; size <= 8; size += 1) {
+    expanded = addClassifierBand(expanded, `Band ${size}`)
+    assert.equal(expanded.length, size)
+    const config = { ...score, bands: expanded }
+    assert.deepEqual(classifierConfigProblems(config), [])
+    WorkflowClassifierConfigSchema.parse(config)
+    assert.deepEqual(expanded.filter(band => !band.id.startsWith('band-')), remaining)
+  }
+  assert.deepEqual(expanded.map(band => band.from), [0, 50, 75, 87, 93, 96, 98, 99])
+  const connections = [edge('c', 'a', 'later'), edge('c', 'b', 'today')]
+  const updated = classifier('c', { ...score, bands: expanded })
+  assert.deepEqual(pruneClassifierConnections([updated, tool('a'), tool('b')], connections), [connections[1]])
 })
 
 test('a preview draws a classifier workflow as the tree it runs', () => {
