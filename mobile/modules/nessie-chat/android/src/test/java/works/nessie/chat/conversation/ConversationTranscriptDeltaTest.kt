@@ -69,7 +69,7 @@ class ConversationTranscriptDeltaTest {
         assertNull(state.latestReadable("other"))
         assertFalse(state.beginRead("root", "seen").has("preserveUnreadMarks"))
         val next = state.beginRead("root", "new")
-        assertTrue(next.getBoolean("preserveUnreadMarks"))
+        assertEquals(true, next.get("preserveUnreadMarks"))
         assertEquals("root", next.text("rootMessageId"))
         assertEquals("new", next.text("lastReadMessageId"))
         state.withdraw()
