@@ -99,7 +99,7 @@ export const SpaceSettingsDialog = ({
   const { t } = useTranslation('knowledgeContent')
   const me = useOptionalAuthSession()?.me ?? null
   const isUoaSession = me?.auth.providerType === 'uoa'
-  const agentsQuery = useAgents()
+  const agentsQuery = useAgents({ enabled: open && canManageAccess })
   const usersQuery = useUsers(open && canManageAccess && !isUoaSession)
   const teamMembersQuery = useTeamMembers(open && canManageAccess && isUoaSession)
   const userOptions: KnowledgeMemberOption[] = isUoaSession
@@ -275,22 +275,24 @@ export const SpaceSettingsDialog = ({
             <div className="grid gap-1.5">
               <SectionLabel size="sm">{t('peopleWithAccess')}</SectionLabel>
               <MemberChecklist
-                emptyLabel={t('noPeopleAvailable')}
+                directory="people"
                 members={userOptions}
                 onChange={(ids) => choose({ memberUserIds: withMe(ids) })}
+                query={isUoaSession ? teamMembersQuery : usersQuery}
                 selectedIds={memberUserIds}
               />
             </div>
             <div className="grid gap-1.5">
               <SectionLabel size="sm">{t('agentsWithAccess')}</SectionLabel>
               <MemberChecklist
-                emptyLabel={t('noAgentsAvailable')}
+                directory="agents"
                 members={(agentsQuery.data ?? []).map((agent) => ({
                   agentVisibility: agent.visibility,
                   id: agent.id,
                   label: agent.name,
                 }))}
                 onChange={(ids) => choose({ memberAgentIds: ids })}
+                query={agentsQuery}
                 selectedIds={memberAgentIds}
               />
             </div>

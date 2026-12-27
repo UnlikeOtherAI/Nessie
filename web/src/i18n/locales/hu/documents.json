@@ -87,7 +87,7 @@
       "title": "Ki van egy térben, megváltoztatása",
       "text": [
         "Nyissa meg a teret, és nyomja meg a <strong>Megosztás &amp; beállítások</strong> gombot (az eszköztárban a csúszkás gomb), vagy válassza a <strong>Megosztás &amp; beállítások…</strong> lehetőséget a menüjéből. Itt megváltoztathatja a nevét, leírását és láthatóságát, hozzáadhat vagy eltávolíthat <strong>Hozzáféréssel rendelkező személyeket</strong> és <strong>Hozzáféréssel rendelkező ügynököket</strong>, és bekapcsolhatja a <strong>Szerkesztés korlátozása</strong> lehetőséget, hogy csak a felsorolt személyek módosíthassanak bármit; mindenki más továbbra is olvashat. Minden módosítás azonnal mentődik. A fanézetben a módosítások arra a térre vonatkoznak, amelynek a menüjét megnyitotta, akkor is, ha épp egy másik térben böngészik.",
-        "Ha a hozzáférés módosítása sikertelen, visszaáll a korábbi beállítás. Újra megpróbálhatja ugyanazt a módosítást.",
+        "Ha a hozzáférés módosítása sikertelen, visszaáll a korábbi beállítás. Újra megpróbálhatja ugyanazt a módosítást. Ha a személyek vagy az ügynökök listája nem töltődik be, külön is újratöltheti az adott listát.",
         "Ha szerkesztheti a teret, válassza a menüjében a <strong>Törlés</strong> lehetőséget. Megerősítés előtt ellenőrizze a mappa nevét. A tér és a teljes tartalma eltűnik a Dokumentumok közül mindenkinél, akinek volt hozzáférése."
       ]
     },

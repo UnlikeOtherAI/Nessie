@@ -87,7 +87,7 @@
       "title": "Change who is in a space",
       "text": [
         "Open the space and press <strong>Sharing &amp; settings</strong> (the sliders button in the toolbar), or choose <strong>Sharing &amp; settings…</strong> from its menu. There you change its name, description and visibility, add or remove <strong>People with access</strong> and <strong>Agents with access</strong>, and switch on <strong>Restrict editing</strong> so only the people you list can change anything; everyone else can still read. Each change is saved as you make it. In the tree, changes apply to the space whose menu you opened, even while you browse another space.",
-        "If an access change fails, the previous setting returns. You can retry the same change.",
+        "If an access change fails, the previous setting returns. You can retry the same change. If the list of people or agents fails to load, you can reload just that list.",
         "If you can edit a space, choose <strong>Delete</strong> from its menu. Check the folder name before you confirm. The space and everything in it will disappear from Documents for everyone who had access."
       ]
     },

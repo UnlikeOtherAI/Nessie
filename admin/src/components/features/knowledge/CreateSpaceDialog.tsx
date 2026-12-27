@@ -46,7 +46,7 @@ export const CreateSpaceDialog = ({
   const projects = useProjects(open && visibility === 'project')
   const chosen = selectableProjects(projects).find(project => project.id === projectId)
   const [formError, setFormError] = useState<string | undefined>()
-  const agentsQuery = useAgents()
+  const agentsQuery = useAgents({ enabled: open })
 
   const handleClose = () => {
     setName('')
@@ -122,13 +122,14 @@ export const CreateSpaceDialog = ({
 
         <FormField label={t('agents')}>
           <MemberChecklist
-            emptyLabel={t('noAgentsAvailable')}
+            directory="agents"
             members={(agentsQuery.data ?? []).map((agent) => ({
               agentVisibility: agent.visibility,
               id: agent.id,
               label: agent.name,
             }))}
             onChange={setMemberAgentIds}
+            query={agentsQuery}
             selectedIds={memberAgentIds}
           />
         </FormField>

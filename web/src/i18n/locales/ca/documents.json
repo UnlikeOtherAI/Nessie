@@ -87,7 +87,7 @@
       "title": "Canvia qui és en un espai",
       "text": [
         "Obre l'espai i prem <strong>Compartició &amp; configuració</strong> (el botó de controls de la barra d'eines), o tria <strong>Compartició &amp; configuració…</strong> des del seu menú. Allà canvies el nom, la descripció i la visibilitat, afegeixes o treus les <strong>Persones amb accés</strong> i els <strong>Agents amb accés</strong>, i actives <strong>Restringeix l'edició</strong> perquè només les persones que enumeris puguin canviar res; la resta pot continuar llegint. Cada canvi es desa a mesura que el fas. A l’arbre, els canvis s’apliquen a l’espai del qual has obert el menú, encara que n’estiguis consultant un altre.",
-        "Si falla un canvi d’accés, es recupera la configuració anterior. Pots tornar a provar d’aplicar el mateix canvi.",
+        "Si falla un canvi d’accés, es recupera la configuració anterior. Pots tornar a provar d’aplicar el mateix canvi. Si no es carrega la llista de persones o d’agents, pots tornar a carregar només aquella llista.",
         "Si pots editar un espai, tria <strong>Suprimeix</strong> al menú de l’espai. Comprova el nom de la carpeta abans de confirmar. L’espai i tot el contingut desapareixeran de Documents per a tothom que hi tenia accés."
       ]
     },

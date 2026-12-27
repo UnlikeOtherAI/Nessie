@@ -87,7 +87,7 @@
       "title": "Promijenite ko je u prostoru",
       "text": [
         "Otvorite prostor i pritisnite <strong>Dijeljenje &amp; postavke</strong> (dugme s klizačima na traci s alatima), ili izaberite <strong>Dijeljenje &amp; postavke…</strong> iz njegovog menija. Tu mijenjate njegov naziv, opis i vidljivost, dodajete ili uklanjate <strong>Osobe s pristupom</strong> i <strong>Agente s pristupom</strong>, i uključujete <strong>Ograniči uređivanje</strong> tako da samo navedene osobe mogu nešto mijenjati; svi ostali i dalje mogu čitati. Svaka izmjena se čuva čim je napravite. U stablu se promjene primjenjuju na prostor čiji ste meni otvorili, čak i dok pregledate drugi prostor.",
-        "Ako promjena pristupa ne uspije, vraća se prethodna postavka. Možete ponovo pokušati primijeniti istu promjenu.",
+        "Ako promjena pristupa ne uspije, vraća se prethodna postavka. Možete ponovo pokušati primijeniti istu promjenu. Ako se lista osoba ili agenata ne učita, možete ponovo učitati samo tu listu.",
         "Ako možete uređivati prostor, u njegovom meniju odaberite <strong>Izbriši</strong>. Prije potvrde provjerite naziv fascikle. Prostor i sav njegov sadržaj nestat će iz Dokumenata svima koji su imali pristup."
       ]
     },

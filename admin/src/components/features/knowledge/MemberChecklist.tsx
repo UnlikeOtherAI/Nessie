@@ -1,8 +1,10 @@
 import type { AgentVisibility } from '@nessie/schemas'
+import { useTranslation } from 'react-i18next'
 
 import { AgentVisibilityPill } from '../../shared/AgentVisibilityPill'
 import { Checkbox } from '../../primitives/Checkbox'
 import { EmptyState } from '../../shared/EmptyState'
+import { QueryState, type QueryStateProps } from '../../shared/QueryState'
 
 export type KnowledgeMemberOption = {
   agentVisibility?: AgentVisibility
@@ -11,29 +13,47 @@ export type KnowledgeMemberOption = {
 }
 
 type MemberChecklistProps = {
-  emptyLabel: string
+  directory: 'agents' | 'people'
   members: KnowledgeMemberOption[]
   onChange: (ids: string[]) => void
+  query: QueryStateProps['query']
   selectedIds: string[]
 }
 
 /** Shared checkbox list for either human or agent KnowledgeSpaceMember rows. */
 export const MemberChecklist = ({
-  emptyLabel,
+  directory,
+  query,
+  ...choices
+}: MemberChecklistProps) => {
+  const { t } = useTranslation('knowledgeContent')
+  const agents = directory === 'agents'
+  return (
+    <QueryState
+      className="py-2"
+      errorLabel={agents ? t('spaceAgentsLoadError') : t('spacePeopleLoadError')}
+      loadingLabel={agents ? t('spaceAgentsLoading') : t('spacePeopleLoading')}
+      query={query}
+      retryLabel={agents ? t('spaceAgentsRetry') : t('spacePeopleRetry')}
+    >
+      {() => choices.members.length === 0
+        ? <EmptyState>{agents ? t('noAgentsAvailable') : t('noPeopleAvailable')}</EmptyState>
+        : <MemberChoices {...choices} />}
+    </QueryState>
+  )
+}
+
+const MemberChoices = ({
   members,
   onChange,
   selectedIds,
-}: MemberChecklistProps) => {
+}: Pick<MemberChecklistProps, 'members' | 'onChange' | 'selectedIds'>) => {
   const selected = new Set(selectedIds)
   const toggle = (id: string, checked: boolean) => {
     const next = new Set(selected)
     if (checked) next.add(id)
     else next.delete(id)
     onChange(Array.from(next))
-  }
-
-  if (members.length === 0) {
-    return <EmptyState>{emptyLabel}</EmptyState>
   }
 
   return (

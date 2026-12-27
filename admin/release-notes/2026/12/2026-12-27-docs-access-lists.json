@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Reload the people or agents in a document space",
+  "changes": [
+    "If a list fails to load in Sharing & settings, you can reload it without closing the dialog. The same option is available for agents when you create a space."
+  ]
+}
