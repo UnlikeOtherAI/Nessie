@@ -20,7 +20,7 @@ try {
     page.on('console', message => { if (message.type() === 'error') console.error(message.text().slice(0, 300)) })
     page.setDefaultTimeout(45_000)
     const url = ADMIN_URL + '/e2e/release-audiences/index.html'
-    await page.route('**/.nessie-native-admin/release-history.json', (route) => route.fulfill({
+    if (process.argv.includes('--before')) await page.route('**/.nessie-native-admin/release-history.json', (route) => route.fulfill({
       json: { schema: 1, releases: [{ schema: 1, version: 'a'.repeat(64), releaseVersion: '2.4.0' }] },
     }))
     await page.goto(url)
@@ -32,6 +32,20 @@ try {
       await page.close()
       continue
     }
+    const publicNote = page.getByRole('heading', { name: 'Find board labels', exact: true })
+    const version = page.getByText('2.4.0', { exact: true })
+    const retry = page.getByRole('button', { name: 'Try again', exact: true })
+    await version.click()
+    await publicNote.waitFor()
+    await version.click()
+    await publicNote.waitFor({ state: 'detached' })
+    await page.goto(url + '?retry')
+    await retry.click()
+    await version.click()
+    await retry.click()
+    await publicNote.waitFor()
+    assert.equal(await tab.count(), 0)
+    assert.equal(await page.getByText('Database maintenance').count(), 0)
     await page.goto(url + '?operator')
     await tab.click()
     const privateNote = page.getByText('Database maintenance')
@@ -46,6 +60,9 @@ try {
     await tab.waitFor({ state: 'detached' })
     assert.equal(await privateNote.count(), 0)
     await page.getByText('2.4.0').waitFor()
+    await version.click()
+    await publicNote.waitFor()
+    assert.equal(await privateNote.count(), 0)
     await page.close()
   }
   console.log('News audience checks passed at phone and desktop widths.')

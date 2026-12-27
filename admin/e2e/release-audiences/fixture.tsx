@@ -5,7 +5,8 @@ import { MemoryRouter } from 'react-router-dom'
 import { NewsReader } from '../../src/components/features/announcements/NewsReader'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import { activateTeamContent } from '../../src/lib/team-content-context'
-import { initializeLocalization } from '../../src/i18n/i18n'
+import { loadEnglishCatalogues } from '../support/english-catalogues'
+import { installPublicRelease } from './public-release'
 import '../../src/styles.css'
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -29,7 +30,8 @@ const client = {
   },
 } as unknown as ApiClient
 Object.assign(window, { revokeNotes: () => { allowed = false; return queryClient.invalidateQueries() } })
-void initializeLocalization().then(() => createRoot(document.getElementById('root')!).render(
+await Promise.all([loadEnglishCatalogues(), installPublicRelease(params.has('retry'))])
+createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <AuthSessionContext.Provider value={auth}>
       <ApiClientProvider client={client}>
@@ -39,4 +41,4 @@ void initializeLocalization().then(() => createRoot(document.getElementById('roo
       </ApiClientProvider>
     </AuthSessionContext.Provider>
   </QueryClientProvider>,
-))
+)
