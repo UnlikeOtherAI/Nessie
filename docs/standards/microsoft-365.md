@@ -189,3 +189,6 @@ Microsoft. The local headless `test:e2e:microsoft-permissions`
 journey draws the Microsoft 365 page and its picker, an account's Permissions,
 Apps searched for Microsoft and the in-chat cards over a fixture, at 1440 and
 390 wide; `MS_E2E_MODE=before` photographs the same states on a base checkout.
+The first desktop visit holds the synthetic session response and checks that
+the picker waits for the selected team. The runner then checks the exact
+permissions sent to the local consent page for both a new and an existing account.
