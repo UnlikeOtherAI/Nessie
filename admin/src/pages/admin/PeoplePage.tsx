@@ -29,7 +29,6 @@ const LocalPeopleRoster = lazyDoorway(() => import('./LocalPeopleRoster').then((
  */
 export function usePeoplePage() {
   const { t } = useTranslation('operations')
-  const { t: common } = useTranslation('common')
   const { t: settingsT } = useTranslation('settings')
   const { me } = useAuthSession()
   const isOrganizationAdmin = useIsOrganizationAdmin()
@@ -52,6 +51,7 @@ export function usePeoplePage() {
 }
 
 export const PeoplePage = () => {
+  const { t: common } = useTranslation('common')
   const { t, settingsT, me, organization, teams, teamId, settled, bound, organisation, record, team } = usePeoplePage()
   const host: SettingsTabHostProps = { eyebrow: t('adminPages.organisation'), title: t('adminPages.people') }
 
