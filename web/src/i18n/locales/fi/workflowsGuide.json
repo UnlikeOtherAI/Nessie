@@ -28,7 +28,7 @@
     "steps": [
       "Avaa <strong>Ylläpito</strong> → <strong>Automaatiot</strong> → <strong>Työnkulut</strong> ja valitse <strong>Uusi työnkulku</strong>.",
       "Anna sille nimi kentässä yläreunassa.",
-      "Lisää ensimmäinen vaihe piirtoalueen vasemman reunan ruuduista tai napsauta piirtoaluetta hiiren oikealla painikkeella. Kosketusnäytöllä paina ja pidä painettuna. Työnkulku alkaa yleensä liipaisinvaiheella.",
+      "Lisää ensimmäinen vaihe piirtoalueen vasemman reunan ruuduista tai napsauta piirtoaluetta hiiren oikealla painikkeella. Kosketusnäytöllä paina ja pidä painettuna. Aloita työnkulku liipaisimella valitsemalla ensin <strong>Triggerit</strong> ja sitten liipaisimen tyyppi.",
       "Lisää seuraava vaihe edellisen vaiheen ulostulon <strong>+</strong>-merkillä. Uusi vaihe sijoitetaan sen jälkeen ja yhdistetään.",
       "Valitse vaihe avataksesi <strong>Vaiheen asetukset</strong>. Anna sille <strong>Nimi</strong> ja täytä sen lajin kentät.",
       "Valitse <strong>Luo työnkulku</strong>. Tästä eteenpäin työnkulku tallentuu itsestään, kun muutat sitä."

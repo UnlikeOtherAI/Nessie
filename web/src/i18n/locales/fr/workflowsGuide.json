@@ -28,7 +28,7 @@
     "steps": [
       "Ouvrez <strong>Admin</strong> → <strong>Automatisations</strong> → <strong>Flux de travail</strong> et choisissez <strong>Nouveau workflow</strong>.",
       "Donnez-lui un nom dans le champ en haut.",
-      "Ajoutez la première étape à partir des vignettes à gauche du canevas, ou faites un clic droit sur le canevas. Sur un écran tactile, appuyez longuement. Un workflow commence en général par une étape de déclenchement.",
+      "Ajoutez la première étape à partir des vignettes à gauche du canevas, ou faites un clic droit sur le canevas. Sur un écran tactile, appuyez longuement. Pour commencer par un déclencheur, choisissez <strong>Déclencheurs</strong>, puis le type de déclencheur.",
       "Ajoutez l’étape suivante avec le <strong>+</strong> de la sortie de l’étape précédente. La nouvelle étape est placée après elle et reliée.",
       "Sélectionnez une étape pour ouvrir les <strong>Réglages de l’étape</strong>. Donnez-lui un <strong>Nom</strong> et remplissez les champs de son type.",
       "Choisissez <strong>Créer le workflow</strong>. Ensuite, le workflow s’enregistre automatiquement à mesure que vous le modifiez."

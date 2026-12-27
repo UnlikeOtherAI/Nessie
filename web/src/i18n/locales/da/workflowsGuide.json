@@ -28,7 +28,7 @@
     "steps": [
       "Åbn <strong>Admin</strong> → <strong>Automatiseringer</strong> → <strong>Arbejdsgange</strong>, og vælg <strong>Ny arbejdsgang</strong>.",
       "Giv den et navn i feltet øverst.",
-      "Tilføj det første trin fra flisene til venstre på lærredet, eller højreklik på lærredet. På en berøringsskærm, tryk og hold. En arbejdsgang starter normalt med et triggertrin.",
+      "Tilføj det første trin fra flisene til venstre på lærredet, eller højreklik på lærredet. På en berøringsskærm, tryk og hold. Hvis du vil starte med en trigger, skal du vælge <strong>Triggere</strong> og derefter triggertypen.",
       "Tilføj det næste trin med <strong>+</strong> på det foregående trins output. Det nye trin placeres efter det og forbindes.",
       "Vælg et trin for at åbne <strong>Trinindstillinger</strong>. Giv det et <strong>Navn</strong>, og udfyld felterne for dets type.",
       "Vælg <strong>Opret arbejdsgang</strong>. Fra da af gemmer arbejdsgangen sig selv, mens du ændrer den."

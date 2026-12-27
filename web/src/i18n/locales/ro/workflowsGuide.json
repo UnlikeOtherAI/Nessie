@@ -28,7 +28,7 @@
     "steps": [
       "Deschideți <strong>Admin</strong> → <strong>Automatizări</strong> → <strong>Fluxuri de lucru</strong> și alegeți <strong>Flux de lucru nou</strong>.",
       "Dați-i un nume în câmpul de sus.",
-      "Adăugați primul pas din pătrățelele din stânga pânzei sau faceți clic dreapta pe pânză. Pe un ecran tactil, apăsați și țineți apăsat. Un flux de lucru începe de obicei cu un pas de declanșare.",
+      "Adăugați primul pas din pătrățelele din stânga pânzei sau faceți clic dreapta pe pânză. Pe un ecran tactil, apăsați și țineți apăsat. Pentru a începe cu un declanșator, alegeți <strong>Declanșatoare</strong>, apoi selectați tipul de declanșator.",
       "Adăugați pasul următor cu <strong>+</strong> de la ieșirea pasului anterior. Pasul nou este așezat după el și legat.",
       "Selectați un pas ca să deschideți <strong>Setările pasului</strong>. Dați-i un <strong>Nume</strong> și completați câmpurile pentru tipul lui.",
       "Alegeți <strong>Creați fluxul de lucru</strong>. De acum înainte, fluxul se salvează singur pe măsură ce îl schimbați."

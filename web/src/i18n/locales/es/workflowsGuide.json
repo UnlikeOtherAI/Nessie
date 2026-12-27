@@ -28,7 +28,7 @@
     "steps": [
       "Abre <strong>Admin</strong> → <strong>Automatizaciones</strong> → <strong>Flujos de trabajo</strong> y elige <strong>Nuevo workflow</strong>.",
       "Ponle un nombre en el campo de arriba.",
-      "Añade el primer paso desde las fichas de la izquierda del lienzo, o haz clic derecho en el lienzo. En una pantalla táctil, mantén pulsado. Un flujo de trabajo normalmente empieza con un paso de disparador.",
+      "Añade el primer paso desde las fichas de la izquierda del lienzo, o haz clic derecho en el lienzo. En una pantalla táctil, mantén pulsado. Para empezar con un activador, elige <strong>Activadores</strong> y luego el tipo de activador.",
       "Añade el siguiente paso con el <strong>+</strong> de la salida del paso anterior. El nuevo paso se coloca después y queda conectado.",
       "Selecciona un paso para abrir <strong>Ajustes del paso</strong>. Ponle un <strong>Nombre</strong> y rellena los campos de su tipo.",
       "Elige <strong>Crear workflow</strong>. A partir de entonces, el flujo de trabajo se guarda solo a medida que lo cambias."

@@ -28,7 +28,7 @@
     "steps": [
       "Buka <strong>Admin</strong> → <strong>Otomatisasi</strong> → <strong>Alur kerja</strong> lalu pilih <strong>Alur kerja baru</strong>.",
       "Beri nama di kolom di bagian atas.",
-      "Tambahkan langkah pertama dari kotak di sebelah kiri kanvas, atau klik kanan kanvas. Di layar sentuh, tekan dan tahan. Alur kerja biasanya dimulai dengan langkah pemicu.",
+      "Tambahkan langkah pertama dari kotak di sebelah kiri kanvas, atau klik kanan kanvas. Di layar sentuh, tekan dan tahan. Untuk memulai dengan pemicu, pilih <strong>Pemicu</strong>, lalu pilih jenis pemicu.",
       "Tambahkan langkah berikutnya dengan <strong>+</strong> pada keluaran langkah sebelumnya. Langkah baru diletakkan setelahnya dan terhubung.",
       "Pilih sebuah langkah untuk membuka <strong>Pengaturan langkah</strong>. Beri <strong>Nama</strong> dan isi kolom sesuai jenisnya.",
       "Pilih <strong>Buat alur kerja</strong>. Sejak itu alur kerja menyimpan sendiri setiap kali Anda mengubahnya."

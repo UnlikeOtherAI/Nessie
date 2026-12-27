@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Workflow menus show each trigger name once",
+  "changes": [
+    "The Triggers menu no longer repeats each choice on a second line or reads its name twice to screen readers."
+  ]
+}

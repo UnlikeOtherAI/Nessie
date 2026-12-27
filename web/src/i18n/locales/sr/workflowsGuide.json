@@ -28,7 +28,7 @@
     "steps": [
       "Otvorite <strong>Admin</strong> → <strong>Automatizacije</strong> → <strong>Tokovi rada</strong> i izaberite <strong>Novi tok rada</strong>.",
       "Dajte mu naziv u polju na vrhu.",
-      "Dodajte prvi korak iz pločica levo od platna ili kliknite desnim tasterom na platno. Na ekranu osetljivom na dodir, držite prst pritisnut. Tok rada obično počinje korakom okidača.",
+      "Dodajte prvi korak iz pločica levo od platna ili kliknite desnim tasterom na platno. Na ekranu osetljivom na dodir, držite prst pritisnut. Da biste počeli okidačem, izaberite <strong>Okidači</strong>, pa zatim vrstu okidača.",
       "Dodajte sledeći korak dugmetom <strong>+</strong> na izlazu prethodnog koraka. Novi korak se postavlja posle njega i povezuje se.",
       "Izaberite korak da otvorite <strong>Podešavanja koraka</strong>. Dajte mu <strong>Naziv</strong> i popunite polja za njegovu vrstu.",
       "Izaberite <strong>Napravi tok rada</strong>. Od tada se tok rada čuva sam dok ga menjate."
