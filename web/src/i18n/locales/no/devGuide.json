@@ -10,7 +10,8 @@
       "Åpne <strong>Dev</strong> i hovedsidemenyen, under <strong>Prosjekter</strong>. Den åpnes på <strong>Arbeid</strong>.",
       "Dev-menyen har seks sider, <strong>Arbeid</strong>, <strong>Maskiner</strong>, <strong>Builderella</strong>, <strong>Feilende CI</strong>, <strong>DeepTest</strong> og <strong>Modellpreferanser</strong>, deretter <strong>Trenger deg</strong> og <strong>Oppgaver under arbeid</strong> med én rad per oppgave. Dine T3 Code-økter ligger under <strong>T3 Sessions</strong> etter dem. Trykk på den for å åpne eller lukke listen.",
       "På en telefon åpnes Dev på menyen. Velg <strong>Arbeid</strong> eller en sak derfra.",
-      "En maskins egen side åpnes fra raden i <strong>Maskiner</strong>. Den har fanene <strong>Overvåking</strong>, <strong>Datamaskinøkter</strong> og <strong>Tilgjengelighet</strong>, og <strong>Sett alt arbeid på pause</strong> øverst. <strong>Overvåking</strong> viser en graf over bruken av prosessor og grafikk de siste 60 sekundene; i telefon- og nettbrettappene kan du ta på grafen for å lese av et bestemt tidspunkt."
+      "En maskins egen side åpnes fra raden i <strong>Maskiner</strong>. Den har fanene <strong>Overvåking</strong>, <strong>Datamaskinøkter</strong> og <strong>Tilgjengelighet</strong>, og <strong>Sett alt arbeid på pause</strong> øverst. <strong>Overvåking</strong> viser en graf over bruken av prosessor og grafikk de siste 60 sekundene; i telefon- og nettbrettappene kan du ta på grafen for å lese av et bestemt tidspunkt.",
+      "Hvis en lenke til en datamaskin ikke virker, går du tilbake til listen over maskiner og velger den der."
     ]
   },
   "before": {

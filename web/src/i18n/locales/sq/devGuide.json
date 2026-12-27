@@ -10,7 +10,8 @@
       "Hapni <strong>Dev</strong> në shiritin kryesor anësor, poshtë <strong>Projektet</strong>. Hapet te <strong>Puna</strong>.",
       "Menyja e Dev ka gjashtë faqe: <strong>Puna</strong>, <strong>Makinat</strong>, <strong>Builderella</strong>, <strong>CI që dështon</strong>, <strong>DeepTest</strong> dhe <strong>Preferencat e modeleve</strong>. Më pas vijnë <strong>Ka nevojë për ju</strong> dhe <strong>Tiketa në punë</strong>, me një rresht për çdo tiketë. Seancat tuaja të T3 Code janë nën <strong>T3 Sessions</strong>; shtypeni për të hapur ose mbyllur listën.",
       "Në telefon, Dev hapet te menuja e vet. Zgjidhni aty <strong>Puna</strong> ose një biletë.",
-      "Faqja e një makine hapet nga rreshti i saj te <strong>Makinat</strong>. Ka skedat <strong>Monitorimi</strong>, <strong>Seancat e kompjuterit</strong> dhe <strong>Disponueshmëria</strong>, si dhe <strong>Pauzo gjithë punën</strong> në krye. <strong>Monitorimi</strong> tregon në grafik përdorimin e procesorit dhe të kartës grafike gjatë 60 sekondave të fundit; në aplikacionet për telefon e tablet, prekni grafikun për të lexuar një çast të caktuar."
+      "Faqja e një makine hapet nga rreshti i saj te <strong>Makinat</strong>. Ka skedat <strong>Monitorimi</strong>, <strong>Seancat e kompjuterit</strong> dhe <strong>Disponueshmëria</strong>, si dhe <strong>Pauzo gjithë punën</strong> në krye. <strong>Monitorimi</strong> tregon në grafik përdorimin e procesorit dhe të kartës grafike gjatë 60 sekondave të fundit; në aplikacionet për telefon e tablet, prekni grafikun për të lexuar një çast të caktuar.",
+      "Nëse lidhja për një kompjuter nuk funksionon, kthehuni te lista e makinerive dhe zgjidhni kompjuterin atje."
     ]
   },
   "before": {

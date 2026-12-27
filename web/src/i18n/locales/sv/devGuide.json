@@ -10,7 +10,8 @@
       "Öppna <strong>Dev</strong> i huvudsidofältet, under <strong>Projekt</strong>. Den öppnas på <strong>Arbete</strong>.",
       "Devs meny har sex sidor: <strong>Arbete</strong>, <strong>Maskiner</strong>, <strong>Builderella</strong>, <strong>Misslyckad CI</strong>, <strong>DeepTest</strong> och <strong>Modellinställningar</strong>. Sedan kommer <strong>Behöver dig</strong> och <strong>Ärenden som pågår</strong> med en rad per ärende. Dina T3 Code-sessioner finns under <strong>T3 Sessions</strong> efter dem. Tryck på den för att öppna eller stänga listan.",
       "På en telefon öppnas Dev på sin meny. Välj <strong>Arbete</strong> eller ett ärende därifrån.",
-      "En maskins egen sida öppnas från dess rad under <strong>Maskiner</strong>. Den har flikarna <strong>Övervakning</strong>, <strong>Datorsessioner</strong> och <strong>Tillgänglighet</strong>, och <strong>Pausa allt arbete</strong> längst upp. <strong>Övervakning</strong> visar i ett diagram hur processorn och grafiken har använts de senaste 60 sekunderna; i telefon- och surfplatteapparna kan du trycka på diagrammet för att läsa av ett visst ögonblick."
+      "En maskins egen sida öppnas från dess rad under <strong>Maskiner</strong>. Den har flikarna <strong>Övervakning</strong>, <strong>Datorsessioner</strong> och <strong>Tillgänglighet</strong>, och <strong>Pausa allt arbete</strong> längst upp. <strong>Övervakning</strong> visar i ett diagram hur processorn och grafiken har använts de senaste 60 sekunderna; i telefon- och surfplatteapparna kan du trycka på diagrammet för att läsa av ett visst ögonblick.",
+      "Om en länk till en dator inte fungerar går du tillbaka till listan över maskiner och väljer datorn där."
     ]
   },
   "before": {

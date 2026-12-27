@@ -10,7 +10,8 @@
       "Odprite <strong>Dev</strong> v glavni stranski vrstici, pod <strong>Projekti</strong>. Odpre se na strani <strong>Delo</strong>.",
       "Dev-jev meni ima šest strani, <strong>Delo</strong>, <strong>Naprave</strong>, <strong>Builderella</strong>, <strong>Neuspešni CI</strong>, <strong>DeepTest</strong> in <strong>Nastavitve modelov</strong>, nato <strong>Potrebuje vas</strong> in <strong>Naloge v teku</strong> z eno vrstico za vsako nalogo. Vaše seje T3 Code so pod <strong>T3 Sessions</strong> za njimi; pritisnite jo, da seznam odprete ali zaprete.",
       "Na telefonu se Dev odpre v svojem meniju. Tam izberite <strong>Delo</strong> ali nalogo.",
-      "Stran posamezne naprave odprete iz njene vrstice na strani <strong>Naprave</strong>. Ima zavihke <strong>Nadzor</strong>, <strong>Seje računalnika</strong> in <strong>Razpoložljivost</strong>, na vrhu pa <strong>Začasno ustavi vse delo</strong>. <strong>Nadzor</strong> na grafikonu prikazuje obremenitev procesorja in grafike v zadnjih 60 sekundah; v aplikacijah za telefon in tablico se dotaknite grafikona, da odčitate izbrani trenutek."
+      "Stran posamezne naprave odprete iz njene vrstice na strani <strong>Naprave</strong>. Ima zavihke <strong>Nadzor</strong>, <strong>Seje računalnika</strong> in <strong>Razpoložljivost</strong>, na vrhu pa <strong>Začasno ustavi vse delo</strong>. <strong>Nadzor</strong> na grafikonu prikazuje obremenitev procesorja in grafike v zadnjih 60 sekundah; v aplikacijah za telefon in tablico se dotaknite grafikona, da odčitate izbrani trenutek.",
+      "Če povezava do računalnika ne deluje, se vrnite na seznam naprav in tam izberite računalnik."
     ]
   },
   "before": {

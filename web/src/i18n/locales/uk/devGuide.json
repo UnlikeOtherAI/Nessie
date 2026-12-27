@@ -10,7 +10,8 @@
       "Відкрийте <strong>Dev</strong> у головній бічній панелі, під <strong>Projects</strong> (Проєкти). Розділ відкривається на <strong>Work</strong> (Робота).",
       "Меню Dev має шість сторінок: <strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> і <strong>Model preferences</strong>, а далі <strong>Needs you</strong> і <strong>Tickets in progress</strong> з одним рядком на тікет. Ваші сесії T3 Code розташовані під <strong>T3 Sessions</strong> після них; натисніть його, щоб відкрити або закрити список.",
       "На телефоні Dev відкривається з меню. Виберіть там <strong>Work</strong> або завдання.",
-      "Сторінка машини відкривається з її рядка в <strong>Machines</strong>. На ній є вкладки <strong>Monitor</strong> (Монітор), <strong>Computer sessions</strong> (Сеанси комп’ютера) і <strong>Availability</strong> (Доступність), а вгорі — <strong>Pause all work</strong> (Призупинити всю роботу). <strong>Monitor</strong> показує на графіку навантаження процесора й відеокарти за останні 60 секунд; у застосунках для телефона й планшета торкніться графіка, щоб побачити значення в певний момент."
+      "Сторінка машини відкривається з її рядка в <strong>Machines</strong>. На ній є вкладки <strong>Monitor</strong> (Монітор), <strong>Computer sessions</strong> (Сеанси комп’ютера) і <strong>Availability</strong> (Доступність), а вгорі — <strong>Pause all work</strong> (Призупинити всю роботу). <strong>Monitor</strong> показує на графіку навантаження процесора й відеокарти за останні 60 секунд; у застосунках для телефона й планшета торкніться графіка, щоб побачити значення в певний момент.",
+      "Якщо посилання на комп’ютер не працює, поверніться до списку машин і виберіть комп’ютер там."
     ]
   },
   "before": {

@@ -10,7 +10,8 @@
       "मुख्य साइडबार में <strong>Projects</strong> (प्रोजेक्ट) के नीचे <strong>Dev</strong> खोलें। यह <strong>Work</strong> (काम) पर खुलता है।",
       "Dev के मेन्यू में छह पेज हैं: <strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> और <strong>Model preferences</strong>। उनके बाद <strong>आपकी ज़रूरत है</strong> और <strong>Tickets in progress</strong> हैं, जिनमें हर ticket की एक पंक्ति है। आपके T3 Code सेशन इनके बाद <strong>T3 Sessions</strong> के अंतर्गत हैं। सूची खोलने या बंद करने के लिए इसे दबाएँ।",
       "फ़ोन पर Dev अपने मेनू पर खुलता है। वहाँ से <strong>Work</strong> या कोई टिकट चुनें।",
-      "मशीन का अपना पेज <strong>Machines</strong> में उसकी पंक्ति से खुलता है। उसमें <strong>Monitor</strong> (निगरानी), <strong>Computer sessions</strong> (कंप्यूटर सेशन) और <strong>Availability</strong> (उपलब्धता) टैब हैं, और ऊपर <strong>Pause all work</strong> (सारा काम रोकें)। <strong>Monitor</strong> पिछले 60 सेकंड में प्रोसेसर और ग्राफ़िक्स का उपयोग चार्ट में दिखाता है; फ़ोन और टैबलेट ऐप्स में किसी पल का मान देखने के लिए चार्ट को छुएँ।"
+      "मशीन का अपना पेज <strong>Machines</strong> में उसकी पंक्ति से खुलता है। उसमें <strong>Monitor</strong> (निगरानी), <strong>Computer sessions</strong> (कंप्यूटर सेशन) और <strong>Availability</strong> (उपलब्धता) टैब हैं, और ऊपर <strong>Pause all work</strong> (सारा काम रोकें)। <strong>Monitor</strong> पिछले 60 सेकंड में प्रोसेसर और ग्राफ़िक्स का उपयोग चार्ट में दिखाता है; फ़ोन और टैबलेट ऐप्स में किसी पल का मान देखने के लिए चार्ट को छुएँ।",
+      "अगर किसी कंप्यूटर का लिंक काम नहीं करता है, तो मशीनों की सूची पर वापस जाएँ और वहाँ से कंप्यूटर चुनें।"
     ]
   },
   "before": {
