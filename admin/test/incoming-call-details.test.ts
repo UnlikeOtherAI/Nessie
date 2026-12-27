@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 import { agentMessageDisplayText } from '../src/i18n/agent-failure-notice.js'
-import { parseChannelId } from '@nessie/schemas'
+import { parseChannelId, parseUserId } from '@nessie/schemas'
 import { ApiClientError } from '@nessie/client-core'
 import { QueryClient } from '@tanstack/react-query'
 import { readChannelCall, refreshChannelCall } from '../src/facades/calls/active-call-cache.js'
@@ -11,7 +11,7 @@ import {
   callResponseFailure, mapAcceptResponse, presentStartCallFailure, startCallFailureCode,
 } from '../src/facades/calls/call-presentation.js'
 import {
-  hasRingingInvite, initialIncomingCallState, liveIncomingCalls, liveInvitation, reduceIncomingCallEvent,
+  hasRingingInvite, initialIncomingCallState, liveIncomingCalls, liveInvitation, meetingHasEnded, reduceIncomingCallEvent,
 } from '../src/facades/calls/incoming-call-reducer.js'
 import { readIncomingCallDetails } from '../src/facades/calls/incoming-call-details.js'
 
@@ -97,6 +97,24 @@ test('a notification or retry expires even without a live ring or a later stream
   const cancelled = reduceIncomingCallEvent(state, { currentUserId: userId, eventId: '3', now,
     event: { event: 'call.updated', data: { ...signal, revision: 5, status: 'cancelled' } } })
   assert.equal(liveInvitation(cancelled, incoming, now), null)
+})
+
+test('an answer can offer Join until the meeting itself ends, including after a late response', async () => {
+  const incoming = await readIncomingCallDetails(signal, userId, async () => call, () => now)
+  assert.ok(incoming)
+  const answered = { event: 'call.invite.updated' as const,
+    data: { callId: incoming.callId, userId: parseUserId(userId), revision: 5, state: 'accepted' as const } }
+  let state = reduceIncomingCallEvent(initialIncomingCallState(), { currentUserId: userId, now,
+    eventId: '1', event: answered })
+  assert.equal(liveInvitation(state, incoming, now), null)
+  assert.equal(meetingHasEnded(state, incoming), false)
+  state = reduceIncomingCallEvent(state, { currentUserId: userId, now, eventId: '2',
+    event: { event: 'call.updated', data: { ...signal, revision: 6, status: 'ended' } } })
+  state = reduceIncomingCallEvent(state, { currentUserId: userId, now, eventId: '3',
+    event: { ...answered, data: { ...answered.data, revision: 6 } } })
+  assert.equal(meetingHasEnded(state, incoming), true)
+  assert.equal(meetingHasEnded(state, { ...incoming, revision: 7 }), false)
+  assert.equal(meetingHasEnded(state, { ...incoming, callId: '55555555-5555-4555-8555-555555555555' }), false)
 })
 
 test('a second verified invitation cannot silence the first and survives its dismissal', async () => {

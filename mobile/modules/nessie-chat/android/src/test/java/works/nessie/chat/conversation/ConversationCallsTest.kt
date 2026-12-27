@@ -5,6 +5,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ConversationCallsTest {
+    @Test fun answeringEndsTheRingButOnlyTheMeetingEndingRetiresJoin() {
+        val call = IncomingCall("first", "design", "Design", "ada", "Ada", "https://meet.example/a", 100L, 4)
+        assertFalse(IncomingCallEnd(5, null).meetingHasEnded(call))
+        assertTrue(IncomingCallEnd(6, 6).meetingHasEnded(call))
+        assertFalse(IncomingCallEnd(6, 6).meetingHasEnded(call.copy(revision = 7)))
+    }
+
     @Test fun aSecondInvitationDoesNotSilenceTheFirstOrLoseItsOwnRingtone() {
         val first = IncomingCall("first", "design", "Design", "ada", "Ada", "https://meet.example/a", 100L, 1)
         val next = first.copy(callId = "second", channelId = "research", channelName = "Research", expiresAt = 150L)

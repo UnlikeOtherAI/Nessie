@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Close the invitation when a meeting ends",
+  "changes": [
+    "If a meeting ends after you answer, its Join link disappears and you can answer the next call straight away."
+  ]
+}

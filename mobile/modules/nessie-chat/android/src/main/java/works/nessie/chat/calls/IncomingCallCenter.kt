@@ -81,6 +81,11 @@ internal enum class IncomingCallPresentation {
 internal fun hasRingingInvite(live: List<IncomingCall>, shown: IncomingCall?) =
     shown != null && live.any { it.callId == shown.callId && it.channelId == shown.channelId }
 
+/** The invitation stops ringing on an answer. Join remains available until the meeting ends. */
+internal data class IncomingCallEnd(val revision: Int, val meetingRevision: Int?) {
+    fun meetingHasEnded(call: IncomingCall) = call.revision <= (meetingRevision ?: -1)
+}
+
 private class PendingCallAnswer(val callId: String)
 
 /**
@@ -115,7 +120,7 @@ internal object IncomingCalls {
 
     private val calls = linkedMapOf<String, IncomingCall>()
     /** A call that ended for this person, with the revision it ended at: an older ring cannot revive it. */
-    private val tombstones = mutableMapOf<String, Int>()
+    private val tombstones = mutableMapOf<String, IncomingCallEnd>()
     private val lastEventIds = mutableMapOf<String, Long>()
     private val dismissed = mutableSetOf<String>()
     private var deepLinked: IncomingCall? = null
@@ -222,7 +227,7 @@ internal object IncomingCalls {
             value.text("state") in terminalInvites) {
             end(value.text("callId"), revision)
         } else if (name == "call.updated" && value.text("status") in terminalCalls) {
-            end(value.text("callId"), revision)
+            end(value.text("callId"), revision, meetingEnded = true)
         } else return
         refresh()
     }
@@ -230,7 +235,7 @@ internal object IncomingCalls {
     /** Delivery is only a hint. Every ring, a replayed one too, is read again through this recipient's
      * session. A read that fails is asked twice more before it is given up. */
     private suspend fun ring(signal: IncomingCall.Signal, session: PageSession, attempt: Int) {
-        if (tombstones[signal.callId]?.let { signal.revision <= it } == true) return
+        if (tombstones[signal.callId]?.let { signal.revision <= it.revision } == true) return
         val record = try {
             read(session, signal.channelId)
         } catch (cancelled: CancellationException) {
@@ -245,7 +250,7 @@ internal object IncomingCalls {
         val call = IncomingCall.read(record, signal, session.route.user, now) ?: return
         val current = calls[call.callId]
         if (call.expiresAt > now && (current == null || call.revision >= current.revision) &&
-            tombstones[call.callId]?.let { call.revision > it } != false) {
+            tombstones[call.callId]?.let { call.revision > it.revision } != false) {
             calls[call.callId] = call
         }
         refresh()
@@ -258,9 +263,10 @@ internal object IncomingCalls {
     }
 
     /** The call ended for this person: cancelled, or answered somewhere else. */
-    private fun end(callId: String, revision: Int) {
-        if (revision >= (tombstones[callId] ?: -1) && revision >= (calls[callId]?.revision ?: -1)) {
-            tombstones[callId] = revision
+    private fun end(callId: String, revision: Int, meetingEnded: Boolean = false) {
+        val previous = tombstones[callId]
+        if (revision >= (previous?.revision ?: -1) && revision >= (calls[callId]?.revision ?: -1)) {
+            tombstones[callId] = IncomingCallEnd(revision, if (meetingEnded) revision else previous?.meetingRevision)
             calls.remove(callId)
         }
     }
@@ -269,14 +275,14 @@ internal object IncomingCalls {
     fun tick() = refresh()
 
     private fun liveInvitation(call: IncomingCall) =
-        call.expiresAt > now && call.revision > (tombstones[call.callId] ?: -1)
+        call.expiresAt > now && call.revision > (tombstones[call.callId]?.revision ?: -1)
 
     private fun refresh() {
         now = System.currentTimeMillis()
         deepLinked = deepLinked?.takeIf(::liveInvitation)
         presented = presented?.takeUnless { (call, result) ->
-            (result == IncomingCallPresentation.Retry || result == IncomingCallPresentation.RetryDecline) &&
-                !liveInvitation(call)
+            val retry = result == IncomingCallPresentation.Retry || result == IncomingCallPresentation.RetryDecline
+            tombstones[call.callId]?.meetingHasEnded(call) == true || (retry && !liveInvitation(call))
         }
         val live = calls.values.filter(::liveInvitation).sortedBy { it.expiresAt }
         val shown = presented?.first ?: deepLinked ?: live.firstOrNull { it.callId !in dismissed }

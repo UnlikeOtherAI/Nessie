@@ -42,7 +42,7 @@
       "Nospiediet <strong>Pieņemt</strong>, lai atvērtu sapulci, vai <strong>Noraidīt</strong>, lai pateiktu, ka nepievienosieties."
     ],
     "after": [
-      "Ja zvans beidzas, kamēr Nessie saglabā jūsu atbildi, varat uzreiz atbildēt uz nākamo zvanu.",
+      "Ja zvans beidzas, kamēr Nessie saglabā jūsu atbildi, varat uzreiz atbildēt uz nākamo zvanu. Kad sapulce beidzas, pievienošanās saite pazūd.",
       "Zvana signāls klusē fokusa režīmā un klusajās stundās. Ja zvans jau ir atvērts, logs to norāda, un jūs joprojām varat pievienoties pa saiti. Ja atbilde netika reģistrēta, vēlreiz nospiediet to pašu pogu, kamēr uzaicinājums ir spēkā."
     ]
   },

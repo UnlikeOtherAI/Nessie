@@ -30,7 +30,7 @@ const streamServer = createServer((request, response) => {
   const event = { type: 'event', event: 'call.incoming', ts: new Date().toISOString(),
     data: { callId, channelId, revision: 1 } }
   response.write(`id: 17\nevent: call.incoming\ndata: ${JSON.stringify(event)}\n\n`)
-  if (mode === 'overlap') advanceQueue = () => {
+  if (mode === 'overlap' || mode === 'after-answer') advanceQueue = () => {
     response.write(`id: 18\nevent: call.incoming\ndata: ${JSON.stringify({
       ...event, data: { callId: secondCall, channelId: secondChannel, revision: 1 },
     })}\n\n`)
@@ -53,8 +53,9 @@ assert.equal(await fetch(`${API_URL}/health`).then(response => response.text()),
 try {
   await warmAdmin(browser, '/admin/organisation?tab=profile')
   for (const width of [390, 1280]) {
-    for (const mode of ['live', 'overlap', 'unavailable', 'cancel-race']) {
+    for (const mode of ['live', 'overlap', 'after-answer', 'unavailable', 'cancel-race']) {
       console.log(`${width}: ${mode}`)
+      const queued = mode === 'overlap' || mode === 'after-answer'
       const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
       await context.addInitScript(() => localStorage.setItem('nessie.admin.token', 'call-recipient-fixture'))
       const base = administrationFixture('owner', { source: 'provider' })
@@ -68,7 +69,7 @@ try {
         if (path === '/api/v1/messaging/events/stream') return route.continue({
           url: `${API_URL}/api/v1/messaging/events/stream?mode=${mode}`,
         })
-        const second = mode === 'overlap' && path === `/api/v1/messaging/channels/${secondChannel}/call`
+        const second = queued && path === `/api/v1/messaging/channels/${secondChannel}/call`
         if (second || path === `/api/v1/messaging/channels/${channelId}/call`) {
           reads++
           if (mode === 'unavailable') return route.fulfill({ status: 503,
@@ -81,12 +82,14 @@ try {
             ringExpiresAt: new Date(Date.now() + 600_000).toISOString(), endedAt: null, revision: 1,
             participants: [], invites: [{ userId: ids.user, displayName: null, state: 'ringing', respondedAt: null }] } } })
         }
-        if (mode === 'overlap' && path === `/api/v1/messaging/calls/${secondCall}/decline`) {
+        if (queued && path === `/api/v1/messaging/calls/${secondCall}/decline`) {
           actions++
           return route.fulfill({ json: { data: {} } })
         }
         if (path === `/api/v1/messaging/calls/${callId}/decline`) {
           actions++
+          if (mode === 'after-answer') return route.fulfill({ status: 409,
+            json: { error: { code: 'CALL_NO_LONGER_RINGING', message: 'Invitation closed' } } })
           if (actions === 1) {
             await pendingDecline
             return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Unavailable' } } })
@@ -103,7 +106,18 @@ try {
       await page.goto(`${adminUrl}/admin/organisation?tab=profile`, { waitUntil: 'domcontentloaded', timeout: 120_000 })
       await read
       await page.waitForFunction(() => document.readyState === 'complete')
-      if (mode === 'overlap') {
+      if (mode === 'after-answer') {
+        const dialog = page.getByRole('dialog', { name: 'Incoming call', exact: true })
+        await dialog.getByRole('button', { name: 'Decline', exact: true }).click()
+        const missed = page.getByRole('dialog', { name: 'Call missed', exact: true })
+        await missed.getByRole('link', { name: 'Join call', exact: true }).waitFor()
+        advanceQueue()
+        await missed.waitFor({ state: 'hidden' })
+        await dialog.getByText(/Research/).waitFor()
+        await dialog.getByRole('button', { name: 'Decline', exact: true }).click()
+        await dialog.waitFor({ state: 'hidden' })
+        assert.equal(actions, 2)
+      } else if (mode === 'overlap') {
         const dialog = page.getByRole('dialog', { name: 'Incoming call', exact: true })
         await dialog.getByText(/Design/).waitFor()
         const decline = dialog.getByRole('button', { name: 'Decline', exact: true })

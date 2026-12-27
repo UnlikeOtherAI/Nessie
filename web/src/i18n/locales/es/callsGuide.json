@@ -42,7 +42,7 @@
       "Pulsa <strong>Aceptar</strong> para abrir la reunión, o <strong>Rechazar</strong> para indicar que no te unirás."
     ],
     "after": [
-      "Si una llamada termina mientras Nessie guarda tu respuesta, puedes contestar la siguiente de inmediato.",
+      "Si una llamada termina mientras Nessie guarda tu respuesta, puedes contestar la siguiente de inmediato. El enlace para unirte desaparece cuando termina la reunión.",
       "El tono de llamada no suena durante el modo Concentración ni en las horas de silencio. Si la llamada ya está abierta, la ventana lo indica y aun así puedes unirte desde el enlace. Si no se registra tu respuesta, pulsa de nuevo el mismo botón antes de que caduque la invitación."
     ]
   },
