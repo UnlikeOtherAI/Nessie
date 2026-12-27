@@ -73,7 +73,8 @@
     "title": "Editați sau ștergeți un mesaj",
     "text": [
       "Treceți cu cursorul peste un mesaj ca să-i vedeți acțiunile sau deschideți meniul lui pe un ecran tactil. Puteți și să <strong>Copiați mesajul</strong>, <strong>Copiați linkul către mesaj</strong> și, dacă sunteți membru, <strong>Marcați ca necitit</strong>.",
-      "Dacă marchezi un mesaj ca necitit, acesta rămâne necitit când sosesc mesaje noi cât timp ai conversația deschisă."
+      "Dacă marchezi un mesaj ca necitit, acesta rămâne necitit când sosesc mesaje noi cât timp ai conversația deschisă.",
+      "Linkul către un mesaj deschide conversația și evidențiază mesajul. Dacă deschizi alt link în timpul încărcării, Nessie te duce la ultimul mesaj ales."
     ],
     "steps": [
       "La propriul mesaj, apăsați <strong>Editați mesajul</strong>.",

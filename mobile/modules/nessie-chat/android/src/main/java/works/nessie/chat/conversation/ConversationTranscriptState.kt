@@ -13,6 +13,12 @@ internal fun JSONObject.transcriptTime(): String {
     return start.ifEmpty { text("createdAt") }
 }
 
+/** Repeated selections of the same message each own a fresh highlight. */
+internal data class TranscriptJump(val id: String, val serial: Int = 0) {
+    fun select(next: String) = TranscriptJump(next, serial + 1)
+    fun indexIn(rows: List<JSONObject>) = rows.indexOfFirst { it.id == id && it.text("deletedAt").isEmpty() }
+}
+
 internal fun JSONObject.sameExchange(other: JSONObject): Boolean =
     text("steeringRequesterUserId").isNotEmpty() && text("steeringRequesterUserId") == other.text("steeringRequesterUserId") &&
         text("agentId") == other.text("agentId") && text("rootMessageId") == other.text("rootMessageId")

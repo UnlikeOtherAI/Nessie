@@ -73,7 +73,8 @@
     "title": "Redaguokite arba ištrinkite žinutę",
     "text": [
       "Užveskite pelę ant žinutės, kad pamatytumėte jos veiksmus, arba jutiklinio ekrano atveju atidarykite jos meniu. Taip pat galite <strong>Kopijuoti žinutę</strong>, <strong>Kopijuoti nuorodą į žinutę</strong> ir, jei esate narys, <strong>Pažymėti kaip neperskaitytą</strong>.",
-      "Jei pažymėsite žinutę kaip neskaitytą, ji liks neskaityta ir tada, kai į atvertą pokalbį ateis naujų žinučių."
+      "Jei pažymėsite žinutę kaip neskaitytą, ji liks neskaityta ir tada, kai į atvertą pokalbį ateis naujų žinučių.",
+      "Žinutės nuoroda atveria pokalbį ir paryškina žinutę. Jei įkeliant atversite kitą nuorodą, „Nessie“ parodys paskutinę jūsų pasirinktą žinutę."
     ],
     "steps": [
       "Savo žinutėje paspauskite <strong>Redaguoti žinutę</strong>.",

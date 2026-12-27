@@ -73,7 +73,8 @@
     "title": "Uredite ali izbrišite sporočilo",
     "text": [
       "Nad sporočilom se prikažejo dejanja, na zaslonu na dotik pa odprete njegov meni. Lahko tudi <strong>Kopiraj sporočilo</strong>, <strong>Kopiraj povezavo do sporočila</strong> in, če ste član, <strong>Označi kot neprebrano</strong>.",
-      "Če sporočilo označite kot neprebrano, ostane neprebrano tudi takrat, ko v odprti pogovor prispejo nova sporočila."
+      "Če sporočilo označite kot neprebrano, ostane neprebrano tudi takrat, ko v odprti pogovor prispejo nova sporočila.",
+      "Povezava do sporočila odpre pogovor in označi sporočilo. Če med nalaganjem odprete drugo povezavo, vas Nessie popelje do nazadnje izbranega sporočila."
     ],
     "steps": [
       "Pri svojem sporočilu pritisnite <strong>Uredi sporočilo</strong>.",

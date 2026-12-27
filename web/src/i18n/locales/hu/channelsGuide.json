@@ -73,7 +73,8 @@
     "title": "Üzenet szerkesztése vagy törlése",
     "text": [
       "Vigye az egeret egy üzenet fölé a műveletek megjelenítéséhez, vagy érintőképernyőn nyissa meg a menüjét. Másolhatja a <strong>Üzenet másolása</strong> és az <strong>Üzenet hivatkozásának másolása</strong> műveletet is, valamint tagként megjelölheti <strong>Olvasatlanként</strong>.",
-      "Ha olvasatlannak jelölsz egy üzenetet, az akkor is olvasatlan marad, ha új üzenetek érkeznek a megnyitott beszélgetésbe."
+      "Ha olvasatlannak jelölsz egy üzenetet, az akkor is olvasatlan marad, ha új üzenetek érkeznek a megnyitott beszélgetésbe.",
+      "Az üzenetre mutató hivatkozás megnyitja a beszélgetést, és kiemeli az üzenetet. Ha betöltés közben másik hivatkozást nyitsz meg, a Nessie a legutóbb kiválasztott üzenethez visz."
     ],
     "steps": [
       "A saját üzenetén nyomja meg az <strong>Üzenet szerkesztése</strong> gombot.",

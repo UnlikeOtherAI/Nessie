@@ -73,7 +73,8 @@
     "title": "Editar ou eliminar uma mensagem",
     "text": [
       "Aponte para uma mensagem para ver as suas ações, ou abra o menu dela num ecrã tátil. Também pode <strong>Copiar mensagem</strong>, <strong>Copiar ligação para a mensagem</strong> e, se for membro, <strong>Marcar como não lida</strong>.",
-      "Se marcar uma mensagem como não lida, ela continuará por ler quando chegarem novas mensagens enquanto tiver a conversa aberta."
+      "Se marcar uma mensagem como não lida, ela continuará por ler quando chegarem novas mensagens enquanto tiver a conversa aberta.",
+      "A ligação para uma mensagem abre a conversa e realça a mensagem. Se abrir outra ligação durante o carregamento, a Nessie leva-o à última mensagem que escolheu."
     ],
     "steps": [
       "Na sua própria mensagem, carregue em <strong>Editar mensagem</strong>.",

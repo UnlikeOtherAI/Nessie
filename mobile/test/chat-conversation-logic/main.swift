@@ -7,6 +7,11 @@ enum ChatConversationLogicTests {
     testThoughtMergingAndBlocks()
     testScrollMath()
     testTranscriptRead()
+    let request = JumpRequest(id: "earlier", serial: 1)
+    precondition(request.isCurrent(request))
+    precondition(!request.isCurrent(nil))
+    precondition(!request.isCurrent(JumpRequest(id: "later", serial: 2)))
+    precondition(!request.isCurrent(JumpRequest(id: "earlier", serial: 3)))
     let steer = ChatValue.object(["role": .string("user"), "createdAt": .string("03")])
     let reply = ChatValue.object([
       "role": .string("assistant"), "createdAt": .string("04"), "metadata": .object(["replyStartedAt": .string("02")])

@@ -13,6 +13,15 @@ class ConversationTranscriptDeltaTest {
             .put("content", content)
             .apply(extra)
 
+    @Test fun aNewSelectionOwnsItsHighlightAndADeletedTargetIsUnavailable() {
+        val rows = listOf(msg("one", "01", "Earlier"), msg("two", "02", "") { put("deletedAt", "03") })
+        val earlier = TranscriptJump("two").select("one")
+        assertEquals(0, earlier.indexIn(rows))
+        assertNotEquals(earlier, earlier.select("one"))
+        assertEquals(-1, earlier.select("two").indexIn(rows))
+        assertEquals(-1, earlier.select("absent").indexIn(rows))
+    }
+
     @Test fun newMessagesStillAdvanceReadStateWithoutClearingManualMarks() {
         val state = ConversationTranscriptState()
         state.parent = msg("root", "01", "") { put("deletedAt", "05") }

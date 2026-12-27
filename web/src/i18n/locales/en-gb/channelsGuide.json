@@ -73,7 +73,8 @@
     "title": "Edit or delete a message",
     "text": [
       "Point at a message to see its actions, or open its menu on a touch screen. You can also <strong>Copy message</strong>, <strong>Copy link to message</strong> and, if you are a member, <strong>Mark as unread</strong>.",
-      "If you mark a message as unread, it stays unread when new messages arrive while you have the conversation open."
+      "If you mark a message as unread, it stays unread when new messages arrive while you have the conversation open.",
+      "A message link opens the conversation and highlights the message. If you follow another link while it loads, Nessie takes you to the last message you chose."
     ],
     "steps": [
       "On your own message, press <strong>Edit message</strong>.",

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Stay on the message you just chose",
+  "changes": [
+    "If you follow another message link while the first one is loading, Nessie follows your latest choice.",
+    "On the web, going back from a copied link or switching conversations no longer repeats an earlier alert."
+  ]
+}

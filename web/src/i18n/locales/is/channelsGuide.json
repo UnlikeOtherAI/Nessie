@@ -73,7 +73,8 @@
     "title": "Breyttu eða eyddu skilaboði",
     "text": [
       "Bentu á skilaboð til að sjá aðgerðir þess, eða opnaðu valmyndina þess á snertiskjá. Þú getur líka <strong>Afrita skilaboð</strong>, <strong>Afrita tengil á skilaboð</strong> og, ef þú ert meðlimur, <strong>Merkja sem ólesið</strong>.",
-      "Ef þú merkir skilaboð sem ólesin haldast þau ólesin þegar ný skilaboð berast á meðan samtalið er opið."
+      "Ef þú merkir skilaboð sem ólesin haldast þau ólesin þegar ný skilaboð berast á meðan samtalið er opið.",
+      "Tengill á skilaboð opnar samtalið og auðkennir skilaboðin. Ef þú opnar annan tengil meðan skilaboðin hlaðast fer Nessie að skilaboðunum sem þú valdir síðast."
     ],
     "steps": [
       "Á þínu eigin skilaboði skaltu ýta á <strong>Breyta skilaboði</strong>.",
