@@ -81,7 +81,8 @@
       "Å ansette gir ingenting utover det kortet viser. Research, kundedata og resten av <strong>Kom i gang</strong> gis av de personene som alltid gir dem.",
       "Den leser salgsmetoden sin i starten av hver oppgave. Trekkes metoden tilbake, kan den ikke starte en oppgave før den er publisert igjen.",
       "En agent som Nessie leverer, kan komme med egne underagenter. Kortet viser hvor mange, og når du ansetter agenten, opprettes alle sammen, allerede koblet til den. Du finner dem under agentens fane <strong>Underagenter</strong>.",
-      "En agent kan komme med notater for å komme i gang. Når den gjør det, åpnes samtalen med den så snart du ansetter den, og den går gjennom dem med deg: hva som skal kobles til, og hvilke planer som skal settes opp. Den setter bare opp en plan etter at du har godtatt det. Begge notatene blir liggende i dens dokumenter som <strong>INSTALL.md</strong> og <strong>IMPORT.md</strong>."
+      "En agent kan komme med notater for å komme i gang. Når den gjør det, åpnes samtalen med den så snart du ansetter den, og den går gjennom dem med deg: hva som skal kobles til, og hvilke planer som skal settes opp. Den setter bare opp en plan etter at du har godtatt det. Begge notatene blir liggende i dens dokumenter som <strong>INSTALL.md</strong> og <strong>IMPORT.md</strong>.",
+      "En mal kan begrense de innebygde verktøyene etter kategori. Begrensningene gjelder også når malen inneholder verktøy fra apper."
     ],
     "access": {
       "title": "Hva en ansatt agent ber om",

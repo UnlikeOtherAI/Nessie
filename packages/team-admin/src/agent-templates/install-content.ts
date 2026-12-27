@@ -43,10 +43,11 @@ export const packageToolPolicy = async (
   place: { organizationId: string; teamId: string | null },
   member: AgentPackageAgent,
 ): Promise<Record<string, boolean> | undefined> => {
-  if (!member.tools && !member.apps) {
-    return member.toolCategories ? toolPolicyKeepingCategories(member.toolCategories) : undefined
-  }
-  const switched: Record<string, boolean> = {}
+  if (!member.tools && !member.toolCategories && !member.apps) return undefined
+  // Categories and individual switches are alternative ways to select builtins.
+  // A connected-app selection can accompany either, including an empty list.
+  const switched: Record<string, boolean> = member.toolCategories
+    ? toolPolicyKeepingCategories(member.toolCategories) : {}
   for (const id of member.tools?.off ?? []) if (ORDINARY_BUILTINS.has(id)) switched[id] = false
   for (const id of member.tools?.on ?? []) if (ORDINARY_BUILTINS.has(id)) switched[id] = true
   const policy = await stripProtectedExplicitToolPolicy(prisma, switched)

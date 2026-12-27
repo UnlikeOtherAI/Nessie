@@ -81,7 +81,8 @@
       "Najatie nepovolí nič viac, než uvádza karta. Výskum, záznamy klientov a zvyšok časti <strong>Začíname</strong> povoľujú ľudia, ktorí ich povoľujú vždy.",
       "Obchodnú metódu číta na začiatku každej úlohy. Ak je metóda stiahnutá, nemôže začať žiadnu úlohu, kým sa znova nezverejní.",
       "Agent od Nessie môže prísť s vlastnými podagentmi. Jeho karta hovorí, koľko ich je, a jeho najatím sa vytvoria všetci, hneď s ním prepojení. Nájdete ich na karte <strong>Podagenti</strong> agenta.",
-      "Agent môže prísť s poznámkami na začiatok. Keď ich má, vaša konverzácia s ním sa otvorí hneď po jeho najatí a prejde s vami cez ne: čo pripojiť a aké plány nastaviť. Plán nastaví, až keď súhlasíte. Obe poznámky zostanú v jeho dokumentoch ako <strong>INSTALL.md</strong> a <strong>IMPORT.md</strong>."
+      "Agent môže prísť s poznámkami na začiatok. Keď ich má, vaša konverzácia s ním sa otvorí hneď po jeho najatí a prejde s vami cez ne: čo pripojiť a aké plány nastaviť. Plán nastaví, až keď súhlasíte. Obe poznámky zostanú v jeho dokumentoch ako <strong>INSTALL.md</strong> a <strong>IMPORT.md</strong>.",
+      "Šablóna môže obmedziť vstavané nástroje podľa kategórií. Obmedzenia platia aj vtedy, keď šablóna uvádza aj nástroje aplikácií."
     ],
     "access": {
       "title": "Čo si najatý agent vyžiada",

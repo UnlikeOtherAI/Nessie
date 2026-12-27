@@ -81,7 +81,8 @@
       "Ráðning veitir ekkert umfram það sem spjaldið telur upp. Rannsóknir, viðskiptavinaskrár og afganginn af <strong>Fyrstu skref</strong> veita þeir sem alltaf veita þau.",
       "Hann les söluaðferð sína í upphafi hvers verkefnis. Sé aðferðin dregin til baka getur hann ekki hafið verkefni fyrr en hún er gefin út aftur.",
       "Umboðsmaður sem Nessie býður getur komið með eigin undirmenn. Spjaldið hans segir hve margir þeir eru og þegar hann er ráðinn eru þeir allir búnir til, þegar tengdir honum. Þú finnur þá í flipanum <strong>Undirmenn</strong> hjá umboðsmanninum.",
-      "Umboðsmaður getur fylgt með leiðbeiningum um að koma sér af stað. Þegar svo er, opnast samtalið við hann um leið og þú ræður hann, og hann fer í gegnum þær með þér: hvað á að tengja og hvaða tímaáætlanir á að setja upp. Hann setur aðeins upp tímaáætlun eftir að þú hefur samþykkt hana. Báðar leiðbeiningarnar haldast í skjölum hans sem <strong>INSTALL.md</strong> og <strong>IMPORT.md</strong>."
+      "Umboðsmaður getur fylgt með leiðbeiningum um að koma sér af stað. Þegar svo er, opnast samtalið við hann um leið og þú ræður hann, og hann fer í gegnum þær með þér: hvað á að tengja og hvaða tímaáætlanir á að setja upp. Hann setur aðeins upp tímaáætlun eftir að þú hefur samþykkt hana. Báðar leiðbeiningarnar haldast í skjölum hans sem <strong>INSTALL.md</strong> og <strong>IMPORT.md</strong>.",
+      "Sniðmát getur takmarkað innbyggð verkfæri eftir flokkum. Takmarkanirnar gilda líka þegar verkfæri úr forritum eru talin upp í sniðmátinu."
     ],
     "access": {
       "title": "Það sem ráðinn umboðsmaður biður um",

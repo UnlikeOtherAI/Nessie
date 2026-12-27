@@ -111,7 +111,7 @@ private struct TemplateMemberForm: View {
 
   private var package: ChatValue { detail["draft"] }
   private var lead: Bool { member != nil && member?.id == package["lead"].text }
-  private var exactTools: Bool { (member?["tools"] ?? .null) != .null || (member?["apps"] ?? .null) != .null }
+  private var exactTools: Bool { (member?["tools"] ?? .null) != .null }
   private var exactSkills: Bool { (member?["skillPolicy"] ?? .null) != .null }
 
   private var coordinators: [ChatValue] {

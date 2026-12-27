@@ -49,7 +49,7 @@ export const TemplateAgentForm = ({ detail, memberId, onDone }: {
   const [personality, setPersonality] = useState(existing?.personality ?? '')
   const [level, setLevel] = useState<AgentPackageLevel | ''>(existing?.level ?? (existing ? '' : 'lowest'))
   // Tools and skills that came switched one by one are kept as they came; the simpler choices below replace neither.
-  const exactTools = Boolean(existing?.tools || existing?.apps)
+  const exactTools = Boolean(existing?.tools)
   const exactSkills = Boolean(existing?.skillPolicy)
   const [limitTools, setLimitTools] = useState(Boolean(existing?.toolCategories))
   const [categories, setCategories] = useState<readonly ToolCategoryId[]>(existing?.toolCategories ?? [])

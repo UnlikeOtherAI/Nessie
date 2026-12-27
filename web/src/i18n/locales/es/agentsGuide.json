@@ -81,7 +81,8 @@
       "Contratar no concede nada más allá de lo que indica su tarjeta. La investigación, los registros de clientes y el resto de <strong>Primeros pasos</strong> los conceden las personas que siempre los conceden.",
       "Lee su método de ventas al empezar cada tarea. Si se retira el método, no puede empezar ninguna tarea hasta que se vuelva a publicar.",
       "Un agente que ofrece Nessie puede venir con subagentes propios. Su tarjeta dice cuántos son, y al contratarlo se crean todos, ya conectados con él. Los encuentras en la pestaña <strong>Subagentes</strong> del agente.",
-      "Un agente puede venir con notas para empezar. Si es así, tu conversación con él se abre en cuanto lo contratas, y él las repasa contigo: qué conectar y qué programaciones configurar. Solo configura una programación cuando estés de acuerdo. Ambas notas se guardan en sus documentos como <strong>INSTALL.md</strong> e <strong>IMPORT.md</strong>."
+      "Un agente puede venir con notas para empezar. Si es así, tu conversación con él se abre en cuanto lo contratas, y él las repasa contigo: qué conectar y qué programaciones configurar. Solo configura una programación cuando estés de acuerdo. Ambas notas se guardan en sus documentos como <strong>INSTALL.md</strong> e <strong>IMPORT.md</strong>.",
+      "Una plantilla puede limitar las herramientas integradas por categoría. Los límites se mantienen aunque la plantilla también incluya herramientas de aplicaciones."
     ],
     "access": {
       "title": "Lo que pide un agente contratado",

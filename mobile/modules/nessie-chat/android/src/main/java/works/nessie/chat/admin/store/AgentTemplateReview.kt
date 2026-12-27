@@ -69,7 +69,7 @@ private fun AdminSession.agentTemplateTeamLines(draft: JSONObject, agent: JSONOb
 }
 
 private fun AdminSession.agentTemplateTeamTools(agent: JSONObject): String {
-    if (!agent.isNull("tools") || !agent.isNull("apps")) return adminText("agentStore.templates.team.toolsExact")
+    if (!agent.isNull("tools")) return adminText("agentStore.templates.team.toolsExact")
     val categories = agent.optJSONArray("toolCategories")
         ?: return adminText("agentStore.templates.team.toolsOrdinary")
     val count = categories.length()

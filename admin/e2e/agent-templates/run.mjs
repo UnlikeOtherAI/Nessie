@@ -48,8 +48,46 @@ const openTab = (page, name) => clickTab(page, 'Parts of this template', name)
 const DESKTOP = { height: 900, width: 1280 }
 const PHONE = { height: 844, width: 390 }
 
+const checkCategoryEdits = async (viewport) => {
+  const page = await open(viewport, `${LIST}/researcher`, { tools: 'apps' })
+  const edit = page.getByRole('button', { name: 'Open: Researcher', exact: true })
+  const form = page.getByTestId('template-agent-form')
+  const category = (name) => form.getByRole('checkbox', { name, exact: true })
+  const web = category('Web & research')
+  const browserCategory = category('Browser')
+  const finish = (name) => form.getByRole('button', { name, exact: true }).click()
+  await edit.click()
+  assert.ok(await web.isChecked() && await browserCategory.isChecked())
+  await form.getByTestId('template-agent-exact-tools').getByText('Tools switched on or off').click()
+  await form.getByText('Help desk (1)', { exact: false }).waitFor()
+  await form.getByLabel('Job').fill('Checks the sources')
+  await finish('Save')
+  await edit.click()
+  assert.equal(await form.getByLabel('Job').inputValue(), 'Checks the sources')
+  assert.ok(await browserCategory.isChecked())
+  await browserCategory.uncheck()
+  await finish('Cancel')
+  await edit.click()
+  assert.ok(await browserCategory.isChecked(), 'cancelled changes must not alter the saved selection')
+  await browserCategory.uncheck()
+  await finish('Save')
+  await edit.click()
+  assert.ok(await web.isChecked())
+  assert.equal(await browserCategory.isChecked(), false)
+  const writes = (await calls(page)).filter((call) => call.method === 'PUT')
+  assert.deepEqual(writes.map(({ body }) => body.revision), [1, 2])
+  assert.deepEqual(writes.map(({ body }) => body.package.agents[0].toolCategories), [['web', 'browser'], ['web']])
+  for (const { body } of writes) {
+    assert.deepEqual(body.package.agents[0].apps, [
+      { catalogueKey: 'helpdesk', name: 'Help desk', toolIds: ['read_ticket'] },
+    ])
+  }
+  await page.close()
+}
+
 try {
   await mkdir(screenshots, { recursive: true })
+  for (const viewport of [DESKTOP, PHONE]) await checkCategoryEdits(viewport)
 
   // The list: built-ins are always there, and only a template with news says so.
   const page = await open(DESKTOP, LIST)

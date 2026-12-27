@@ -72,7 +72,7 @@ struct AgentTemplateTeam: View {
   }
 
   private func tools(_ agent: ChatValue) -> String {
-    if agent["tools"] != .null || agent["apps"] != .null {
+    if agent["tools"] != .null {
       return adminText("agentStore.templates.team.toolsExact")
     }
     guard agent["toolCategories"] != .null else { return adminText("agentStore.templates.team.toolsOrdinary") }

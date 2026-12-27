@@ -179,6 +179,29 @@ test('member edits keep imported settings and exact tools and update the origina
   assert.equal(validateTemplatePackage(next).problems, undefined)
 })
 
+test('a tool category limit survives an app selection, an unrelated edit and reopening the package', () => {
+  for (const apps of [[], [{ catalogueKey: 'helpdesk', name: 'Help desk', toolIds: ['read_ticket'] }]]) {
+    const pkg = team()
+    const lead = pkg.agents[0]!
+    lead.apps = apps
+    lead.toolCategories = ['web']
+    const change = {
+      name: 'Lead', role: 'Updated job', instructions: lead.instructions, personality: '', level: '' as const,
+      skill: '', pageSkills: '', limitTools: true, handedBy: [],
+    }
+    const saved = AgentPackageSchema.parse(packageWithMember(pkg, lead, { ...change, categories: ['web'] }))
+    const reopened = saved.agents[0]!
+    assert.deepEqual(reopened.toolCategories, ['web'])
+    assert.deepEqual(reopened.apps, apps)
+    const empty = packageWithMember(saved, reopened, { ...change, categories: [] }).agents[0]!
+    assert.deepEqual(empty.toolCategories, [], 'choosing no category still limits builtins')
+    assert.deepEqual(empty.apps, apps)
+    const unlimited = packageWithMember(saved, reopened, { ...change, categories: [], limitTools: false })
+    assert.equal(unlimited.agents[0]?.toolCategories, undefined)
+    assert.deepEqual(unlimited.agents[0]?.apps, apps)
+  }
+})
+
 test('adding an agent never overwrites a namesake or saves an unreachable team member', () => {
   const pkg = team()
   const next = packageWithMember(pkg, undefined, {

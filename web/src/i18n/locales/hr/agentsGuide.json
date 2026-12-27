@@ -81,7 +81,8 @@
       "Angažiranje ne daje ništa osim onoga što kartica navodi. Istraživanje, zapise o klijentima i ostatak odjeljka <strong>Prvi koraci</strong> daju osobe koje ih uvijek daju.",
       "Prodajnu metodu čita na početku svakog zadatka. Ako je metoda povučena, ne može započeti nijedan zadatak dok se ponovno ne objavi.",
       "Agent kojeg pruža Nessie može doći s vlastitim podagentima. Njegova kartica kaže koliko ih je, a unajmljivanjem se svi stvaraju, već povezani s njim. Pronaći ćete ih na njegovoj kartici <strong>Podagenti</strong>.",
-      "Agent može doći s bilješkama za početak rada. Kad ih ima, vaš razgovor s njim otvara se čim ga unajmite, a on prolazi kroz njih s vama: što povezati i koje rasporede postaviti. Raspored postavlja tek nakon što pristanete. Obje bilješke ostaju u njegovim dokumentima kao <strong>INSTALL.md</strong> i <strong>IMPORT.md</strong>."
+      "Agent može doći s bilješkama za početak rada. Kad ih ima, vaš razgovor s njim otvara se čim ga unajmite, a on prolazi kroz njih s vama: što povezati i koje rasporede postaviti. Raspored postavlja tek nakon što pristanete. Obje bilješke ostaju u njegovim dokumentima kao <strong>INSTALL.md</strong> i <strong>IMPORT.md</strong>.",
+      "Predložak može ograničiti ugrađene alate po kategorijama. Ograničenja vrijede i kad predložak navodi alate iz aplikacija."
     ],
     "access": {
       "title": "Što angažirani agent traži",
