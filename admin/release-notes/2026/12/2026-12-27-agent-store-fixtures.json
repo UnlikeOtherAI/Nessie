@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Agent Store browser checks can open listings again",
+  "changes": [
+    "The sample store loads translated labels and serves the current listing, contents, install plan and app detail addresses. Checks open both a team listing and a public listing."
+  ]
+}

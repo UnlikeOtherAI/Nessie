@@ -19,7 +19,7 @@ import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { useTeamContentContext } from '../../src/providers/useTeamContentContext'
-import { requestUrl } from '../support/request-url'
+import { installAgentFixtureFetch } from '../support/agent-fixture-fetch'
 import { AGENT_NEW } from './fixture-data'
 import { fixtureClient } from './fixture-server'
 import { NavigationAgentDestination } from '../support/NavigationAgentDestination'
@@ -51,8 +51,7 @@ const role = params.get('role') ?? 'member'
 
 window.localStorage.setItem('nessie.admin.token', 'agent-store-e2e')
 window.localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ token: 'agent-store-e2e', mode: 'imported' }))
-window.fetch = async (input) => {
-  const url = new URL(requestUrl(input), window.location.origin)
+installAgentFixtureFetch(async (url) => {
   if (url.pathname === '/api/auth/me') {
     return Response.json({ data: {
       auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
@@ -73,7 +72,7 @@ window.fetch = async (input) => {
     } })
   }
   return Response.json({ data: [] })
-}
+})
 
 /** A doorway followed out of the screens under test lands here, and says where it went. */
 const LeftTo = () => {

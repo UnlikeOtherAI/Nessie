@@ -24,6 +24,9 @@ import {
   PUBLISHABLE_AGENTS,
   REFUND_ITEMS,
   REFUND_PLAN,
+  WRITER_DETAIL,
+  WRITER_ITEMS,
+  WRITER_PLAN,
   manageOf,
   refundDetail,
 } from './fixture-data'
@@ -120,6 +123,7 @@ const answerList = (search: URLSearchParams): AgentStoreListResponse => {
 }
 
 const answerDetail = (slug: string): AgentListingDetail => {
+  if (slug === WRITER_DETAIL.slug) return WRITER_DETAIL
   if (slug !== 'refund-desk') {
     throw new ApiClientError('Not found', 'AGENT_STORE_LISTING_NOT_FOUND', 404)
   }
@@ -208,14 +212,14 @@ const addedAgentStore = (): AgentStorePublication => {
 
 const get = async (path: string): Promise<unknown> => {
   const url = new URL(path, location.origin)
-  const segments = url.pathname.split('/').filter(Boolean)
   if (url.pathname === `/api/v1/agents/${AGENT_NEW}/store`) return addedAgentStore()
   const published = answerPublishGet(url.pathname)
   if (published !== null) return published
   const reviewed = answerReviewGet(url.pathname, url.searchParams)
   if (reviewed !== null) return reviewed
   if (url.pathname === '/api/v1/integrations/apps') return answerApps(url.searchParams)
-  if (segments[1] === 'apps' && segments[2]) return answerAppDetail(decodeURIComponent(segments[2]))
+  const app = /^\/api\/v1\/integrations\/apps\/([^/]+)$/.exec(url.pathname)
+  if (app?.[1]) return answerAppDetail(decodeURIComponent(app[1]))
   if (url.pathname === '/api/v1/agents/models') return MODEL_OPTIONS
   if (url.pathname === '/api/v1/inference/tiers') return MODEL_TIERS
   if (url.pathname === '/api/v1/agents/agent-store/listings') return answerList(url.searchParams)
@@ -223,15 +227,23 @@ const get = async (path: string): Promise<unknown> => {
   if (url.pathname === '/api/v1/agents/agent-store/mine') return { listings: MINE_ROWS }
   if (url.pathname === '/api/v1/agents/agent-store/publishable-agents') return { agents: PUBLISHABLE_AGENTS }
   // /api/v1/agents/agent-store/listings/:slug[/items[/:itemId] | /install-plan]
-  if (segments[1] === 'agent-store' && segments[2] === 'listings' && segments[3]) {
-    const slug = decodeURIComponent(segments[3])
-    if (segments.length === 4) return answerDetail(slug)
-    if (segments[4] === 'install-plan') return new URLSearchParams(location.search).get('modelMissing') === '1'
-      ? { ...REFUND_PLAN, modelHint: null, modelTier: null }
-      : REFUND_PLAN
-    if (segments[4] === 'items' && segments.length === 5) return { items: REFUND_ITEMS }
-    if (segments[4] === 'items' && segments[5]) {
-      const item = decodeURIComponent(segments[5])
+  const [, slug, resource, itemId] =
+    /^\/api\/v1\/agents\/agent-store\/listings\/([^/]+)(?:\/(install-plan|items)(?:\/([^/]+))?)?$/.exec(url.pathname) ?? []
+  if (slug) {
+    const detail = answerDetail(decodeURIComponent(slug))
+    if (!resource) return detail
+    const writer = detail.slug === WRITER_DETAIL.slug
+    if (resource === 'install-plan' && !itemId) {
+      const plan = writer ? WRITER_PLAN : REFUND_PLAN
+      return params.get('modelMissing') === '1' ? { ...plan, modelHint: null, modelTier: null } : plan
+    }
+    if (resource === 'items') {
+      const items = writer ? WRITER_ITEMS : REFUND_ITEMS
+      if (!itemId) return { items }
+      const item = decodeURIComponent(itemId)
+      if (!items.some(entry => entry.id === item)) {
+        throw new ApiClientError('Not found', 'AGENT_STORE_LISTING_NOT_FOUND', 404)
+      }
       return { id: item, text: ITEM_TEXT[item] ?? `The text of ${item}.` }
     }
   }
@@ -257,7 +269,8 @@ const write = (method: string) => async (path: string, body?: unknown): Promise<
     return { afterImport: false, agentId: HIRED_SALES_DIRECTOR, created, name: 'Sales Director',
       setup: { items: [], recruitKey: 'sales-director' }, subAgentCount: 0 } satisfies NessieRecruitHired
   }
-  if (method === 'POST' && path === '/api/v1/agents/agent-store/listings/refund-desk/install') {
+  if (method === 'POST' && (path === '/api/v1/agents/agent-store/listings/refund-desk/install'
+    || path === `/api/v1/agents/agent-store/listings/${WRITER_DETAIL.slug}/install`)) {
     if (fixtureState.failInstall) {
       throw new ApiClientError('Choice invalid', 'AGENT_STORE_INSTALL_CHOICE_INVALID', 409)
     }
