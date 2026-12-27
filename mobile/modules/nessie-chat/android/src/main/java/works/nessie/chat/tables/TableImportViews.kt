@@ -144,7 +144,10 @@ private fun TableImportSteps(
                 )
             }
         }
-        is TableImportStage.Review -> TableImportReview(session, model, stage.proposal)
+        // Reading replaces the review. Keep the preview job alive in the sheet's scope.
+        is TableImportStage.Review -> TableImportReview(session, model, stage.proposal) { first ->
+            scope.launch { model.setFirstRowIsHeadings(first) }
+        }
         is TableImportStage.Progress -> TableImportProgress(session, model, stage.imported, open)
     }
 }

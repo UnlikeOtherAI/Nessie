@@ -68,7 +68,7 @@ export const ImportColumnsStep = ({ maxRows, onHeadings, onStarted, proposal, so
         {t('import.columns.title')}
       </h2>
       <ImportReadLine proposal={proposal} />
-      <ImportHeadingsSwitch checked={proposal.firstRowIsHeadings} onChange={onHeadings} />
+      <ImportHeadingsSwitch checked={proposal.firstRowIsHeadings} disabled={start.isPending} onChange={onHeadings} />
       <ImportColumnTools find={find} included={included} onFind={setFind} total={drafts.length}>
         <button className="admin-button admin-button-secondary" onClick={() => includeEvery(true)} type="button">
           {t('import.columns.includeAll')}

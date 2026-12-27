@@ -92,6 +92,14 @@ setting should carry over. Check the preview bodies and zero uploads or starts.
 Repeat the sheet failure and switch on iOS and Android with a temporary
 preview failure and a different file in Documents.
 
+In both import modes, switch the first row between headings and data with
+a delayed preview. The review must return with the correct row count,
+including on Android. For a new table, choose Include none and press Import.
+Check the instruction to choose a column and zero starts. Include all clears
+the warning. Hold the start response and verify that the headings switch is
+locked through setup retries. Release it and check that the reviewed mapping
+reaches progress once. On a refused start, confirm the switch works again.
+
 - It starts the admin's Vite dev server, or reuses one already on the admin
   port; set a free `NAV_E2E_ADMIN_PORT` to keep it off another worktree's.
 - A built preview (`NAV_E2E_ADMIN_MODE=preview`) needs
