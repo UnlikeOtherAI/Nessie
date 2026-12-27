@@ -20,7 +20,7 @@ try {
         const page = await context.newPage()
         await page.goto(`${ADMIN_URL}/e2e/app-store-purchases/index.html?shell=web&authority=${authority}`)
         const notice = page.getByTestId('billing-recovery')
-        await notice.getByText('We’ve run out of tokens, so we can’t process AI requests right now. Please top up to continue.',
+        await notice.getByText('We’ve run out of tokens. AI requests can resume once a billing manager adds credits.',
           { exact: true }).waitFor()
         if (authority === 'org-admin') {
           assert.equal(await notice.getByRole('link', { name: 'Go to billing', exact: true }).getAttribute('href'),

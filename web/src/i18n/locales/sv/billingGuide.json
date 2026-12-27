@@ -41,6 +41,7 @@
     "title": "Förbetald användning",
     "text": [
       "Poäng betalar för mätbart arbete som AI och molnwebbläsare. Kontrollera <strong>Poängsaldo</strong> innan du startar betalt arbete. Telefonnummer har en separat prenumeration. Dina egna leverantörskonton och lokala modeller har sin egen finansiering.",
+      "När alla token har använts kan en faktureringsansvarig fylla på med krediter. I versionerna från App Store kan den faktureringsansvariga kontakta supporten via meddelandet i chatten.",
       "När poängen tar slut pausas arbete som kräver poäng. Använd <strong>Be om poäng</strong> där det erbjuds för att meddela en faktureringsansvarig, eller kontakta teamadministratören. När poäng finns tillgängliga försöker du själv igen."
     ]
   },

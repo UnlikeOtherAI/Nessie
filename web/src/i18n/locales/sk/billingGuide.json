@@ -41,6 +41,7 @@
     "title": "Predplatená spotreba",
     "text": [
       "Kredity platia meranú prácu, napríklad AI a cloudové prehliadače. Pred začatím platenej práce skontrolujte <strong>Zostatok kreditov</strong>. Telefónne čísla majú samostatné predplatné. Vaše účty poskytovateľov a miestne modely majú vlastné financovanie.",
+      "Keď sa minú tokeny, správca fakturácie môže doplniť kredity. Vo verziách z App Storu môže kontaktovať podporu priamo z upozornenia v čete.",
       "Keď sa kredity minú, práca, ktorá ich potrebuje, sa pozastaví. Ak sa ponúka možnosť <strong>Požiadať o kredity</strong>, použite ju na upozornenie správcu fakturácie alebo kontaktujte správcu tímu. Keď budú kredity dostupné, akciu zopakujte sami."
     ]
   },

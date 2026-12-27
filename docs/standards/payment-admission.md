@@ -105,12 +105,13 @@ disclose a declined card, arrears, balance or financial details to them. Empty
 credits are the stated exception below.
 
 An AI or other paid request refused for empty credits shows one message to
-everyone, decided by the owner on 15 November 2026: the organisation has run
-out of tokens and needs a top-up. Only organisation owners and admins (UOA's
-`organisation_manager` billing access) also get a button to Credits and
-billing, because only they can top up there. Everyone else, team-only admins
-included, reads one more line asking them to contact their team admin, with no
-billing link: for them it would be dead. `BillingRecoveryNotice` is that one
+everyone, as decided by the owner on 15 November 2026. It says the organisation
+has run out of tokens and a billing manager needs to add credits. Only
+organisation owners and admins (UOA's `organisation_manager` billing access)
+get a link to Credits and billing where purchases are available. The iOS and
+Mac App Store versions offer those managers Contact support instead. Everyone
+else, team-only admins included, reads one more line asking them to contact
+their team admin, with no billing link. `BillingRecoveryNotice` is that one
 message wherever a credit refusal appears (the Designer, agent chats, the
 embedded helper); a refused SMS keeps its own wording and request button.
 The Designer answers on an already-open event stream, so it logs its failures

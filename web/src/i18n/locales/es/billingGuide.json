@@ -41,6 +41,7 @@
     "title": "Uso prepagado",
     "text": [
       "Los créditos pagan el trabajo medido, como la IA y los navegadores en la nube. Comprueba el <strong>Saldo de créditos</strong> antes de iniciar un trabajo de pago. Los números de teléfono tienen una suscripción independiente. Tus propias cuentas de proveedores y modelos locales conservan su propia financiación.",
+      "Cuando se agotan los tokens, un responsable de facturación puede añadir saldo. En las versiones del App Store, puede contactar con el equipo de soporte desde el aviso del chat.",
       "Cuando se agotan los créditos, se pausa el trabajo que los necesita. Usa <strong>Solicitar créditos</strong>, si aparece, para avisar a un responsable de facturación o contacta con el administrador de tu equipo. Cuando haya créditos disponibles, vuelve a intentar la acción."
     ]
   },

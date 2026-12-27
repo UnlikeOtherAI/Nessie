@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See who can restore AI access",
+  "changes": [
+    "When tokens run out, the notice explains that a billing manager can add credits. It no longer asks everyone to pay, including people who can only contact support or a team admin."
+  ]
+}

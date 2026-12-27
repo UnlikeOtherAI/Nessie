@@ -41,6 +41,7 @@
     "title": "Forudbetalt forbrug",
     "text": [
       "Kreditter betaler for målt arbejde som AI og cloudbrowsere. Kontrollér <strong>Kreditsaldo</strong>, før du starter betalingspligtigt arbejde. Telefonnumre har et separat abonnement. Dine egne leverandørkonti og lokale modeller har deres egen finansiering.",
+      "Når der ikke er flere tokens, kan en faktureringsansvarlig tilføje kreditter. I versioner fra App Store kan den faktureringsansvarlige kontakte support via beskeden i chatten.",
       "Når kreditterne slipper op, sættes arbejde, der kræver kreditter, på pause. Brug <strong>Bed om kreditter</strong>, når det tilbydes, for at underrette en faktureringsansvarlig, eller kontakt din teamadministrator. Når kreditterne er tilgængelige, skal du selv prøve handlingen igen."
     ]
   },

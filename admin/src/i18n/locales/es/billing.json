@@ -311,7 +311,7 @@
     }
   },
   "recovery": {
-    "creditsExhausted": "Nos hemos quedado sin tokens, así que ahora no podemos procesar solicitudes de IA. Recarga saldo para continuar.",
+    "creditsExhausted": "Nos hemos quedado sin tokens. Podremos volver a procesar solicitudes de IA cuando un responsable de facturación añada saldo.",
     "manage": "Ir a facturación",
     "member": "Ponte en contacto con el administrador de tu equipo para resolverlo.",
     "unavailable": "No podemos comprobar el acceso a facturación ahora.",

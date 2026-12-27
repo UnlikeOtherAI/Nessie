@@ -311,7 +311,7 @@
     }
   },
   "recovery": {
-    "creditsExhausted": "We’ve run out of tokens, so we can’t process AI requests right now. Please top up to continue.",
+    "creditsExhausted": "We’ve run out of tokens. AI requests can resume once a billing manager adds credits.",
     "manage": "Go to billing",
     "member": "Please contact your team admin to resolve the issue.",
     "unavailable": "We can’t check billing access right now.",

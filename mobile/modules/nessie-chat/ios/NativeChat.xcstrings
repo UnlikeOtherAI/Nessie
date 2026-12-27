@@ -109970,55 +109970,55 @@
         }
       }
     },
-    "We’ve run out of tokens, so we can’t process AI requests right now. Please top up to continue.": {
+    "We’ve run out of tokens. AI requests can resume once a billing manager adds credits.": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Došly nám tokeny, takže teď nemůžeme zpracovat požadavky na AI. Pro pokračování prosím doplňte kredity."
+            "value": "Došly nám tokeny. Požadavky na AI můžeme znovu zpracovat, jakmile správce fakturace doplní kredity."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uns sind die Tokens ausgegangen, deshalb können wir gerade keine KI-Anfragen bearbeiten. Bitte lade Guthaben auf, um weiterzumachen."
+            "value": "Uns sind die Tokens ausgegangen. Sobald die für die Abrechnung zuständige Person Guthaben auflädt, können wir wieder KI-Anfragen bearbeiten."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "We’ve run out of tokens, so we can’t process AI requests right now. Please top up to continue."
+            "value": "We’ve run out of tokens. AI requests can resume once a billing manager adds credits."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "We’ve run out of tokens, so we can’t process AI requests right now. Please top up to continue."
+            "value": "We’ve run out of tokens. AI requests can resume once a billing manager adds credits."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "We’ve run out of tokens, so we can’t process AI requests right now. Please top up to continue."
+            "value": "We’ve run out of tokens. AI requests can resume once a billing manager adds credits."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nos hemos quedado sin tokens, así que ahora no podemos procesar solicitudes de IA. Recarga saldo para continuar."
+            "value": "Nos hemos quedado sin tokens. Podremos volver a procesar solicitudes de IA cuando un responsable de facturación añada saldo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nous n’avons plus de tokens, nous ne pouvons donc pas traiter les demandes d’IA pour le moment. Veuillez recharger pour continuer."
+            "value": "Nous n’avons plus de tokens. Nous pourrons à nouveau traiter les demandes d’IA dès qu’un responsable de la facturation aura ajouté des crédits."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abbiamo esaurito i token, quindi al momento non possiamo elaborare richieste di IA. Ricarica il credito per continuare."
+            "value": "Abbiamo esaurito i token. Potremo riprendere a elaborare le richieste di IA quando un responsabile della fatturazione aggiungerà crediti."
           }
         }
       }
