@@ -1,6 +1,7 @@
 import { readProgress, persistProgress } from './workflow-progress.js'
 import { classifyTicketQuestions } from '../run/dev-ticket-question-classifier.js'
-import { coordinationSession, ensureQuestionQueue, recordCoordinationObservations } from '../run/dev-ticket-coordination.js'
+import { coordinationSession, endChildNotices, ensureQuestionQueue,
+  recordCoordinationObservations } from '../run/dev-ticket-coordination.js'
 import { checkQueuedContribution, deliverTicketCoordination } from '../run/dev-ticket-coordination-delivery.js'
 import { notifyTicketDecisions } from '../run/dev-ticket-coordination-notice.js'
 import type { DecisionModelClient, EncryptionKeyRingInput, HumanAuthorityAdmission, PgRealtimeTransport } from '@nessie/runtime'
@@ -8,7 +9,7 @@ import { retrySetupCards } from '../run/execute/approval-suspend.js'
 import { followSession } from '../run/dev-ticket-follow.js'
 import { followThreadConfig } from '../run/dev-ticket-config.js'
 import { followHandedOffSession } from '../run/dev-ticket-handoff.js'
-import { currentWriter, readWriter, recordThreadEvidence } from '../run/dev-ticket-writer.js'
+import { currentWriter, readWriter, recordThreadEvidence, threadEvidence } from '../run/dev-ticket-writer.js'
 import { ticketWorkspaces, type WorkspaceReader } from '../run/dev-ticket-workspace.js'
 import { reconcileTicketImports } from './ticket-import-settlement.js'
 import { reconcileTicketWriters } from './dev-ticket-reconcile.js'
@@ -176,7 +177,24 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   }
   const page = await ticketTimeline(db, link, raw)
   const { thread } = page
-  if (!unresolved && writer && (thread.latestRunId ?? null) !== writer.lastRunId) return
+  const fence = { id, threadId: link.threadId, turnKey: link.turnKey, requestCheckAt: link.requestCheckAt,
+    updatedAt: link.updatedAt }
+  if (!unresolved && writer && (thread.latestRunId ?? null) !== writer.lastRunId) {
+    // A coordinated or workflow writer cannot adopt an outside turn. It can
+    // still retire the former turn's notice without reading the new activity.
+    if (coordinated && thread.latestRunId && writer.lastRunId) {
+      threadEvidence(writer, page)
+      await db.$transaction(async tx => {
+        await lockTicketDeliveryTrigger(tx, triggerId)
+        await lockTicketForWork(tx, taskId)
+        const fresh = await permitted(tx, link, candidate)
+        if (!fresh || fresh.launchRevision !== current.launchRevision) return
+        await currentWriter(tx, writer, link, routes, true)
+        if (await tx.devThreadLink.count({ where: fence })) await endChildNotices(tx, writer.id, 'closed')
+      })
+    }
+    return
+  }
   const closed = thread.settled || thread.archived
   const awaiting = !unresolved && writer?.lastRunId && thread.activeRunId === writer.lastRunId
     && !closed && thread.pendingRequestCount > 0 && page.activeTurnVisible
@@ -205,8 +223,6 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     : undefined
   if (unresolved) requestIds.splice(0, requestIds.length, 'import:' + unresolved)
   if (finished && writer) requestIds.push('turn:' + writer.lastRunId)
-  const fence = { id, threadId: link.threadId, turnKey: link.turnKey, requestCheckAt: link.requestCheckAt,
-    updatedAt: link.updatedAt }
   await db.$transaction(async tx => {
     if (approvalKeys.size || requestIds.length || coordinated || progress) {
       await lockTicketDeliveryTrigger(tx, triggerId)

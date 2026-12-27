@@ -13,6 +13,7 @@ import { returnDelegationResults } from '../../src/run/delegation/return.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { readWriter } from '../../src/run/dev-ticket-writer.js'
 import { coordinationFixture, type Parent } from './dev-ticket-coordination-fixture.js'
+import { registerReviewerApprovalTests } from './dev-ticket-reviewer-approvals.js'
 import { registerTicketRepairTests } from './dev-ticket-review-regressions.js'
 import { fixtureStart } from './dev-ticket-writer.js'
 import type { TicketWorkSeed } from './ticket-work-fixture.js'
@@ -289,7 +290,8 @@ async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWorkSeed) 
   assert.doesNotMatch(JSON.stringify([card.content, card.metadata]), /protected prompt text|reviewer|secret_request/)
   const writer = await readWriter(f.prisma, f.sessionId)
   assert.ok(writer?.sessionId)
-  assert.ok(card.content.includes('[T3 Code](/dev/t3/' + writer.machineId + '/' + writer.sessionId + ')'))
+  assert.equal(await f.prisma.executorT3SessionFeed.count({ where: { executorId: writer.machineId } }), 0)
+  assert.ok(card.content.includes('[T3 Code](https://app.t3.codes/threads/fixture%3Aremote/' + writer.sessionId + ')'))
   assert.ok(!card.content.includes('t3-thread:'))
   const delivered = async () => {
     const status = await f.tool({ action: 'status' })
@@ -433,35 +435,7 @@ export function registerTicketSpecialistTests(fixture: () => { ctx: Parent; seed
     const { ctx, seed } = fixture()
     await checkTicketSpecialistRefusals(ctx, seed)
   })
-  it('routes a delegated approval privately for an ordinary writer with no parent questions', async () => {
-    const { ctx, seed } = fixture()
-    const f = await coordinationFixture(ctx, seed, 'ordinary')
-    assert.equal((await f.query()).length, 0)
-    f.remote.child = true
-    f.remote.link = 'https://t3.example/parent'
-    await Promise.all([f.check(), f.check()])
-    await f.check()
-    const rows = await f.query()
-    assert.equal(rows.filter(row => row.kind === 'questions').length, 1)
-    assert.equal(rows.filter(row => row.verdict === 'approval').length, 1)
-    const child = rows.find(row => row.verdict === 'approval')!
-    assert.ok(child.approvalId)
-    const notice = await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: child.approvalId } })
-    assert.equal((notice.context as { openUrl: string }).openUrl, f.remote.link, 'use the first committed snapshot')
-    assert.equal(await f.prisma.userAlert.count({ where: { userId: seed.editorId,
-      approvalRequestId: child.approvalId } }), 1)
-    assert.equal(f.sentAnswers.size, 0)
-    assert.equal(f.classificationInputs.length, 0)
-    f.remote.childOrigin = f.remote.latest!
-    f.remote.child = false
-    f.finish()
-    await f.send('Review the next revision')
-    f.remote.child = true
-    await f.check()
-    assert.equal((await f.query()).filter(row => row.verdict === 'approval').length, 1)
-    const expired = await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: child.approvalId } })
-    assert.equal(expired.status, 'expired', 'a pending child does not carry its card into the next turn')
-  })
+  registerReviewerApprovalTests(fixture)
   it('answers an ordinary writer after a model switch without enabling specialists', async () => {
     const { ctx, seed } = fixture()
     const f = await coordinationFixture(ctx, seed, 'ordinary')

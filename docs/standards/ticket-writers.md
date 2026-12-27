@@ -100,16 +100,20 @@ Reservation txn checks active assignment+run, team, canonical host, numeric repo
 ### Delegated approvals
 
 During a visible ticket turn or while its delegated work is still running, check up to eight direct subagents among the newest 100 running or waiting
-project sessions. Require T3's pending subagent task to name the child and the visible parent run that started it.
+project sessions. When the parent is waiting, require T3's pending subagent task to name the child and the visible
+parent run that started it. T3 omits this list during an active run. For a blocking delegation, fetch the exact
+local activity item on the parent before reading the child. Its run must match the visible active run, and its
+item ID, subagent node and child thread must carry the same encoded delegation command ID.
 Withhold approvals if that proof is missing, ambiguous or points to an earlier turn.
 A pending approval on the child's active turn wakes the assigned ticket agent once, even when
 the parent reports no requests. The wake contains only the parent session reference. Commands, child titles and
 secrets stay in T3. The question queue groups these approvals by writer and parent turn. It routes one private
 card to the eligible T3 connection owner using the existing coding decision alert. The card uses the latest saved
-web link or the Computer's T3 session in Dev. This works on ordinary writers too. An acknowledgement never runs a command.
+web link or T3's hosted link for the bound environment and parent thread. Both ordinary and coordinated writers
+can reach the owner with the personal session feed disabled. An acknowledgement never runs a command.
 Check `privateCardDelivered` in `dev_thread_coordinate` status. Only a message linked to the owner's alert
 confirms delivery. A request ID alone leaves delivery unconfirmed. A finished or superseded turn closes any
-pending card. An inconclusive scan leaves it open.
+pending card, even if a coordinated writer cannot follow the new run. An inconclusive scan leaves it open.
 
 The ticket agent can recheck with `dev_thread_read` (machine-only). A positive observation returns
 `childApprovalPending: true` and a notice. The same visibility check applies on reads and wakes.

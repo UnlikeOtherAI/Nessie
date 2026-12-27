@@ -26,13 +26,22 @@ const decisionNotice = {
 type NoticeDeps = { prisma: PrismaClient; realtimeTransport?: PgRealtimeTransport; childApproval: boolean;
   humanAuthority?: HumanAuthorityAdmission }
 
-// General chat accepts web URLs and app paths. For a custom T3 scheme, use the
-// owner's existing Dev route, built only from the confirmed Computer and thread.
-function cardTarget(link: DevThreadLink, machineId: string) {
+// T3's hosted route opens in its own clients without enabling Nessie's personal
+// session feed. T3 IDs may contain literal percent escapes, so encode each once.
+const hostedSegment = (id: string) => encodeURIComponent(id)
+  .replace(/[.!~*'()]/gu, char => '%' + char.charCodeAt(0).toString(16).toUpperCase())
+
+async function cardTarget(prisma: PrismaClient, link: DevThreadLink, writer: TicketWriter, client?: DevT3Client) {
   const url = publicThreadUrl(link.openUrl ?? undefined)
   if (url?.startsWith('https://') && url.length <= 2048) return url.replaceAll('(', '%28').replaceAll(')', '%29')
-  if (!link.threadId || !/^[\w:.-]+$/u.test(link.threadId) || ['.', '..'].includes(link.threadId)) return null
-  return '/dev/t3/' + encodeURIComponent(machineId) + '/' + encodeURIComponent(link.threadId)
+  if (!link.threadId || ['.', '..'].includes(link.threadId)) return null
+  const env = await prisma.devEnvironment.findFirstOrThrow({ where: { id: link.environmentId,
+    organizationId: writer.organizationId, teamId: writer.teamId, machineId: writer.machineId,
+    instanceId: writer.intent.instanceId }, select: { remoteEnvironmentId: true } })
+  const environment = env.remoteEnvironmentId ?? (await client?.environment().catch(() => null))?.environmentId
+  if (!environment || ['.', '..'].includes(environment)) return null
+  const hosted = 'https://app.t3.codes/threads/' + hostedSegment(environment) + '/' + hostedSegment(link.threadId)
+  return hosted.length <= 2048 ? hosted : null
 }
 
 /** The protected question remains in T3. The durable card asks only the current eligible person to act there. */
@@ -57,8 +66,8 @@ export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWrit
     taskId: writer.taskId, threadId: writer.sessionId, agentId: prior.agentId, environmentId: prior.environmentId,
     credentialDigest: prior.credentialDigest, turnKey: prior.turnKey,
   } })
-  const target = cardTarget(link, writer.machineId)
   const work = await validateCoordinator(prisma, session, link)
+  const target = await cardTarget(prisma, link, writer, client)
   for (const item of items) {
     const scopeDecision = item.verdict === 'scope'
     const connection = await prisma.mcpServerInstance.findFirstOrThrow({ where: {
@@ -90,7 +99,7 @@ export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWrit
       action: APPROVAL_ACTIONS.ticketCodingDecision, reason: decisionNotice[locale ?? 'en-GB'],
       taskId: writer.taskId, projectId: writer.projectId, teamId: writer.teamId, channelId: null,
       context: { sessionId: link.id, itemId: item.id, kind: item.verdict,
-        ...(link.openUrl ? { openUrl: link.openUrl } : {}) },
+        ...(target ? { openUrl: target } : {}) },
       findExisting: tx => tx.approvalRequest.findFirst({ where: { teamId: writer.teamId,
         action: APPROVAL_ACTIONS.ticketCodingDecision,
         organizationId: writer.organizationId, requiredApproverUserId: userId,
@@ -109,7 +118,7 @@ export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWrit
     if (approval.status !== 'pending') continue
     await createApprovalUserAlerts(prisma, { approvalId: approval.id, requiredApproverUserId: userId,
       actorAgentId: link.agentId, organizationId: writer.organizationId })
-    if (!deps.realtimeTransport) continue
+    if (!deps.realtimeTransport || !target && item.key.startsWith(childNoticePrefix)) continue
     const original = HumanAuthorizationOriginSchema.safeParse(work.ownerOrigin).data
     const origin = original?.userId === userId ? original : pairedOrigin
     const ownerGrant = deps.humanAuthority && origin?.userId === userId && origin.uoaIdentity

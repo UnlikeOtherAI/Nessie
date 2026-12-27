@@ -3,7 +3,7 @@ import type { GitHubRepository } from './github-repository.js'
 import { isT3GroupAction, t3OrganizeCall, T3ThreadGroupSchema, T3ThreadOrganizeSchema, t3RemoteMatches,
   type T3ThreadGroup, type T3ThreadOrganize } from '@nessie/schemas'
 import { randomUUID } from 'node:crypto'
-import { approvalKeys, backgroundActivity, childOfTurn } from './dev-t3-subagents.js'
+import { backgroundActivity, verifiedApprovalKeys } from './dev-t3-subagents.js'
 import type { McpToolResult } from '@nessie/mcp-client'
 import { isRejectedMcpCredential } from './mcp-credential-health.js'
 import { safeDevT3Field } from './dev-t3-fields.js'
@@ -80,6 +80,7 @@ export function t3TurnBusy(value: ThreadActivity) {
 }
 
 const timeline = z.object({
+  subagentId: itemId.nullish(),
   itemId, messageId: itemId.nullish(), runId: id.nullish(), sourceThreadId: id, position, visibility: z.enum(['local', 'inherited', 'synthetic']),
   creationSource: z.string().nullish(), createdBy: z.string().nullish(),
   type: z.string(), status: z.enum(['idle', 'pending', 'running', 'waiting', 'completed', 'failed',
@@ -284,7 +285,7 @@ export class DevT3Client {
   // T3 does not count approvals from delegated reviewers in the parent request count.
   // Only opaque deduplication keys leave this client.
   async childApprovalKeys(parent: z.infer<typeof thread>) {
-    if (!parent.childOrigins?.size) return []
+    if (!parent.childOrigins?.size && !parent.activeRunId) return []
     const { projectId } = parent
     let cursor = 0
     const listed: z.infer<typeof outputs.t3_thread_list>['threads'] = []
@@ -296,22 +297,18 @@ export class DevT3Client {
       if (page.nextCursor === null || page.nextCursor <= cursor || !page.threads.length) break
       cursor = page.nextCursor
     }
-    const children = listed.filter(t => childOfTurn(parent, t)).slice(0, 8)
-    return (await Promise.all(children.map(async child => {
-      const { thread: t, items } = await this.read(child.threadId, { limit: 100 }, 50, 5000)
-      if (!childOfTurn(parent, t) || !t.pendingRequestCount || t.archived || t.settled || t.movedTo) return []
-      return approvalKeys(t, items)
-    }).map(request => request.catch(() => [])))).flat()
+    return verifiedApprovalKeys(this, parent, listed)
   }
 
   async read(threadId: string,
-    args: { limit: number; beforePosition?: number; afterPosition?: number; messages?: boolean },
+    args: { limit: number; beforePosition?: number; afterPosition?: number; messages?: boolean; itemId?: string },
     maxCharsPerItem = 20_000, timeoutMs?: number) {
     // The T3 transport only supports afterPosition. For a backwards read,
     // retain a bounded tail while walking forwards, including redacted positions.
     const backwards = args.beforePosition !== undefined
     const read = (after?: number) => this.request('t3_thread_read', {
-      threadId, view: args.messages ? 'messages' : 'activity', maxCharsPerItem, runLimit: 50, limit: backwards ? 100 : args.limit,
+      threadId, view: args.messages ? 'messages' : 'activity', maxCharsPerItem, limit: backwards ? 100 : args.limit,
+      ...(args.itemId ? { itemId: args.itemId } : { runLimit: 50 }),
       ...(after === undefined ? {} : { afterPosition: after }),
     }, outputs.t3_thread_read, timeoutMs)
     let page = await read(args.afterPosition)

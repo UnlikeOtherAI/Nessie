@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { it } from 'node:test'
+import { readWriter } from '../../src/run/dev-ticket-writer.js'
+import { coordinationFixture, type Parent } from './dev-ticket-coordination-fixture.js'
+import type { TicketWorkSeed } from './ticket-work-fixture.js'
+
+export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed: TicketWorkSeed }) {
+  it('routes a delegated approval privately for an ordinary writer with no parent questions', async () => {
+    const { ctx, seed } = fixture()
+    const f = await coordinationFixture(ctx, seed, 'ordinary')
+    assert.equal((await f.query()).length, 0)
+    f.remote.child = true
+    f.remote.link = 'https://t3.example/parent'
+    await Promise.all([f.check(), f.check()])
+    await f.check()
+    const rows = await f.query()
+    assert.equal(rows.filter(row => row.kind === 'questions').length, 1)
+    assert.equal(rows.filter(row => row.verdict === 'approval').length, 1)
+    const child = rows.find(row => row.verdict === 'approval')!
+    assert.ok(child.approvalId)
+    const notice = await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: child.approvalId } })
+    assert.equal((notice.context as { openUrl: string }).openUrl, f.remote.link, 'use the first committed snapshot')
+    assert.equal(await f.prisma.userAlert.count({ where: { userId: seed.editorId,
+      approvalRequestId: child.approvalId } }), 1)
+    assert.equal(f.sentAnswers.size, 0)
+    assert.equal(f.classificationInputs.length, 0)
+    f.remote.childOrigin = f.remote.latest!
+    f.remote.child = false
+    f.finish()
+    await f.send('Review the next revision')
+    f.remote.child = true
+    await f.check()
+    assert.equal((await f.query()).filter(row => row.verdict === 'approval').length, 1)
+    const expired = await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: child.approvalId } })
+    assert.equal(expired.status, 'expired', 'a pending child does not carry its card into the next turn')
+  })
+
+  it('expires a coordinated notice when the parent enters a turn Nessie cannot follow', async () => {
+    const { ctx, seed } = fixture()
+    const f = await coordinationFixture(ctx, seed, 'backend')
+    const architect = await f.assign('architect')
+    const tester = await f.assign('tester')
+    await architect.finish('Reviewed design')
+    await tester.finish('Acceptance criteria')
+    await f.release(architect.item.id)
+    await f.release(tester.item.id)
+    await f.check()
+    const original = f.remote.latest
+    assert.ok(original)
+    f.remote.child = true
+    f.remote.runless = true
+    await f.check()
+    assert.ok(!(await f.query()).some(row => row.verdict === 'approval'),
+      'a native child with no proof must stay private')
+    f.remote.runless = false
+    await f.check()
+    const child = (await f.query()).find(row => row.verdict === 'approval')
+    assert.ok(child?.approvalId)
+    f.remote.childOrigin = original
+    f.remote.latest = randomUUID()
+    const before = await f.wakes()
+    await f.check()
+    assert.equal((await readWriter(f.prisma, f.sessionId))?.lastRunId, original)
+    assert.equal(await f.wakes(), before)
+    assert.equal((await f.query()).find(row => row.id === child.id)?.status, 'closed')
+    const request = await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: child.approvalId } })
+    assert.equal(request.status, 'expired')
+  })
+}

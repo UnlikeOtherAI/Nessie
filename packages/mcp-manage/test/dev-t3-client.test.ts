@@ -341,6 +341,10 @@ test('child approval scan follows short pages and emits only verified, local pen
   let latestRunId = 'first'
   let origin: string | undefined = latestRunId
   let conflicting = false
+  let blocking = false
+  let node = 'node:delegated-task:command%3Aone'
+  const delegation = 'turn-item:delegated-task:command%3Aone'
+  const lookups: unknown[] = []
   const client = new DevT3Client(async (tool, args) => {
     if (tool === 't3_thread_list') {
       assert.equal(args.includeSubagents, true)
@@ -353,22 +357,27 @@ test('child approval scan follows short pages and emits only verified, local pen
     }
     assert.equal(tool, 't3_thread_read')
     const threadId = String(args.threadId)
+    if (threadId === 'parent' && args.itemId) lookups.push(args.itemId)
     if (threadId === 'parent') return { isError: false, content: [], structuredContent: {
-      thread: { threadId, projectId: 'app', title: 'Parent', status: 'running', activeRunId: latestRunId,
+      thread: { threadId, projectId: 'app', title: 'Parent', status: blocking ? 'running' : 'waiting',
+        activeRunId: blocking ? latestRunId : null,
         latestRunId, pendingRequestCount: 0, archived: false, settled: false,
         providerInstanceId: 'codex', model: 'model', updatedAt: at,
-        pendingBackgroundTasks: ['reviewer', 'different-parent', 'fork'].flatMap(childThreadId => [
-          { kind: 'subagent', childThreadId, runId: origin, description: 'Private reviewer' },
-          ...(conflicting ? [{ kind: 'subagent', childThreadId, runId: 'private' }] : []),
+        pendingBackgroundTasks: blocking ? undefined : ['reviewer', 'different-parent', 'fork'].flatMap(childId => [
+          { kind: 'subagent', childThreadId: childId, runId: origin, description: 'Private reviewer' },
+          ...(conflicting ? [{ kind: 'subagent', childThreadId: childId, runId: 'private' }] : []),
         ]) },
-      items: [], hasMore: false, nextPosition: null,
+      items: args.itemId === delegation ? [{ sourceThreadId: threadId, visibility: 'local', itemId: delegation,
+        subagentId: node, type: 'subagent', runId: origin, position: 5, status: 'running',
+        title: null, text: null, textTruncated: false, updatedAt: at }] : [],
+      hasMore: false, nextPosition: null,
     } }
     seen.push(threadId)
     const item = { sourceThreadId: threadId, visibility: 'local', itemId: 'approval', type: 'approval_request',
       runId: 'current', position: 0, status: 'waiting', title: null, text: 'Private command',
       textTruncated: false, updatedAt: at }
     return { isError: false, content: [], structuredContent: {
-      thread: { ...child, threadId, parentThreadId: threadId === 'reviewer' ? 'parent' : 'other',
+      thread: { ...child, threadId, parentThreadId: threadId === child.threadId ? 'parent' : 'other',
         status: 'running', activeRunId: 'current', pendingRequestCount: 2, archived: false, settled: false,
         providerInstanceId: 'codex', model: 'model', updatedAt: at },
       nextPosition: null, hasMore: false, items: [item,
@@ -393,4 +402,16 @@ test('child approval scan follows short pages and emits only verified, local pen
   conflicting = true
   assert.deepEqual(await scan(), [], 'conflicting parent evidence')
   assert.deepEqual(seen, [], 'do not read a child from another or unknown turn')
+  blocking = true
+  child.threadId = 'thread:delegated-task:command%3Aone'
+  origin = 'first'
+  assert.deepEqual(await scan(), [], 'a blocking delegation from an older turn stays private')
+  assert.deepEqual(lookups, [delegation], 'request the exact activity even if it left the latest page')
+  origin = latestRunId
+  node = 'node:delegated-task:command%3Atwo'
+  assert.deepEqual(await scan(), [], 'the delegated node must match the child')
+  assert.deepEqual(seen, [])
+  node = 'node:delegated-task:command%3Aone'
+  assert.equal((await scan()).length, 1, 'a matching active delegation needs no pending task projection')
+  assert.deepEqual(seen, [child.threadId])
 })
