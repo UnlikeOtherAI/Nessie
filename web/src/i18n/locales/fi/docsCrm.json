@@ -40,7 +40,7 @@
   "lists": {
     "title": "Ryhmittele ihmiset listoihin",
     "text": [
-      "Lista on nimetty kontaktiryhmä yhteen tarkoitukseen, kuten työpajan vieraat tai soittolista. Kontakti voi kuulua useisiin listoihin, ja kaikki tiimissäsi näkevät ne. Paina <strong>Kontaktit</strong>-kohdan vieressä <strong>+</strong> › <strong>Uusi lista</strong>, anna sille <strong>Nimi</strong> ja paina <strong>Luo lista</strong>. Lisää ihmisiä <strong>Lisää listaan</strong> -painikkeella heidän rivillään.",
+      "Lista on nimetty kontaktiryhmä yhteen tarkoitukseen, kuten työpajan vieraat tai soittolista. Kontakti voi kuulua useisiin listoihin, ja kaikki tiimissäsi näkevät ne. Paina <strong>Kontaktit</strong>-kohdan vieressä <strong>+</strong> › <strong>Uusi lista</strong>, anna sille <strong>Nimi</strong> ja paina <strong>Luo lista</strong>. Lisää ihmisiä <strong>Lisää listaan</strong> -painikkeella heidän rivillään. Voit muuttaa luettelon nimeä valitsemalla sen verkkoversiossa. Tallenna painamalla Enter tai peruuta painamalla Esc.",
       "Listan sivulla aloitat <newsletters>uutiskirjeen</newsletters> tai <outreach>tavoitteluerän</outreach> lähettämisen siihen. Listan poistaminen säilyttää kaikki siinä olleet kontaktina."
     ]
   },

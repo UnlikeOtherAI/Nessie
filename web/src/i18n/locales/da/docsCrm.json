@@ -40,7 +40,7 @@
   "lists": {
     "title": "Saml personer i lister",
     "text": [
-      "En liste er en navngiven gruppe kontakter til ét formål, fx workshop-gæster eller en ringeliste. En kontakt kan være på flere lister, og alle i dit team ser dem. Tryk på <strong>+</strong> ved siden af <strong>Kontakter</strong> › <strong>Ny liste</strong>, giv den et <strong>Navn</strong>, og tryk på <strong>Opret liste</strong>. Tilføj personer med <strong>Tilføj til liste</strong> på deres rækker.",
+      "En liste er en navngiven gruppe kontakter til ét formål, fx workshop-gæster eller en ringeliste. En kontakt kan være på flere lister, og alle i dit team ser dem. Tryk på <strong>+</strong> ved siden af <strong>Kontakter</strong> › <strong>Ny liste</strong>, giv den et <strong>Navn</strong>, og tryk på <strong>Opret liste</strong>. Tilføj personer med <strong>Tilføj til liste</strong> på deres rækker. På nettet kan du vælge listens navn for at ændre det. Tryk på Enter for at gemme eller Esc for at annullere.",
       "En listes side er, hvor du starter et <newsletters>nyhedsbrev</newsletters> eller en <outreach>outreach-batch</outreach> til den. Sletter du en liste, bliver alle i den som kontakter."
     ]
   },

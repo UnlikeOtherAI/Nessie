@@ -40,7 +40,7 @@
   "lists": {
     "title": "Grupper personer i lister",
     "text": [
-      "En liste er en navngitt gruppe kontakter til ett formål, for eksempel gjester på et verksted eller en ringeliste. En kontakt kan være i flere lister, og alle i teamet ditt ser dem. Trykk på <strong>+</strong> ved siden av <strong>Kontakter</strong> › <strong>Ny liste</strong>, gi den et <strong>Navn</strong> og trykk på <strong>Opprett liste</strong>. Legg til personer med <strong>Legg til i liste</strong> på radene deres.",
+      "En liste er en navngitt gruppe kontakter til ett formål, for eksempel gjester på et verksted eller en ringeliste. En kontakt kan være i flere lister, og alle i teamet ditt ser dem. Trykk på <strong>+</strong> ved siden av <strong>Kontakter</strong> › <strong>Ny liste</strong>, gi den et <strong>Navn</strong> og trykk på <strong>Opprett liste</strong>. Legg til personer med <strong>Legg til i liste</strong> på radene deres. På nettet velger du navnet på listen for å endre det. Trykk på Enter for å lagre eller Esc for å avbryte.",
       "Listens side er der du starter et <newsletters>nyhetsbrev</newsletters> eller en <outreach>utsendelse</outreach> til den. Å slette en liste beholder alle i den som kontakter."
     ]
   },

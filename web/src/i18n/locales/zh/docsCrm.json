@@ -40,7 +40,7 @@
   "lists": {
     "title": "将人员分组到列表中",
     "text": [
-      "列表是为某一目的而设的一组命名联系人，例如研讨会嘉宾或电话拨打清单。一位联系人可以同时属于多个列表，团队中的每个人都能看到它们。请按下<strong>联系人</strong>旁边的 <strong>+</strong> › <strong>新建列表</strong>，为其填写<strong>名称</strong>，然后按下<strong>创建列表</strong>。在每个人所在的行上使用<strong>添加到列表</strong>即可添加人员。",
+      "列表是为某一目的而设的一组命名联系人，例如研讨会嘉宾或电话拨打清单。一位联系人可以同时属于多个列表，团队中的每个人都能看到它们。请按下<strong>联系人</strong>旁边的 <strong>+</strong> › <strong>新建列表</strong>，为其填写<strong>名称</strong>，然后按下<strong>创建列表</strong>。在每个人所在的行上使用<strong>添加到列表</strong>即可添加人员。在网页版中，选择列表名称即可编辑。按 Enter 保存，按 Esc 取消。",
       "在列表的页面上，你可以开始向该列表发送<newsletters>新闻简报</newsletters>或<outreach>外展批次</outreach>。删除列表时，其中的每个人仍会保留为联系人。"
     ]
   },

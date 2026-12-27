@@ -40,7 +40,7 @@
   "lists": {
     "title": "Grupišite ljude u liste",
     "text": [
-      "Lista je imenovana grupa kontakata za jednu svrhu, na primer gosti radionice ili spisak za pozive. Kontakt može biti u više lista, a svi u vašem timu ih vide. Pritisnite <strong>+</strong> pored <strong>Kontakti</strong> › <strong>Nova lista</strong>, dajte joj <strong>Naziv</strong> i pritisnite <strong>Napravi listu</strong>. Dodajte ljude preko <strong>Dodaj u listu</strong> na njihovim redovima.",
+      "Lista je imenovana grupa kontakata za jednu svrhu, na primer gosti radionice ili spisak za pozive. Kontakt može biti u više lista, a svi u vašem timu ih vide. Pritisnite <strong>+</strong> pored <strong>Kontakti</strong> › <strong>Nova lista</strong>, dajte joj <strong>Naziv</strong> i pritisnite <strong>Napravi listu</strong>. Dodajte ljude preko <strong>Dodaj u listu</strong> na njihovim redovima. Na vebu izaberite naziv liste da biste ga promenili. Pritisnite Enter da biste sačuvali izmenu ili Esc da biste odustali.",
       "Stranica liste je mesto na kome pokrećete <newsletters>bilten</newsletters> ili <outreach>seriju masovnih poruka</outreach> za nju. Brisanje liste zadržava sve u njoj kao kontakte."
     ]
   },

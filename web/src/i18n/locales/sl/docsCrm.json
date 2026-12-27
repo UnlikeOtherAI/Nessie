@@ -40,7 +40,7 @@
   "lists": {
     "title": "Razvrstite ljudi v sezname",
     "text": [
-      "Seznam je poimenovana skupina stikov za en namen, na primer gostje delavnice ali seznam za klice. Stik je lahko na več seznamih, vsi v ekipi pa jih vidijo. Pritisnite <strong>+</strong> ob <strong>Stiki</strong> › <strong>Nov seznam</strong>, dajte mu <strong>Ime</strong> in pritisnite <strong>Ustvari seznam</strong>. Ljudi dodajte z <strong>Dodaj na seznam</strong> v njihovih vrsticah.",
+      "Seznam je poimenovana skupina stikov za en namen, na primer gostje delavnice ali seznam za klice. Stik je lahko na več seznamih, vsi v ekipi pa jih vidijo. Pritisnite <strong>+</strong> ob <strong>Stiki</strong> › <strong>Nov seznam</strong>, dajte mu <strong>Ime</strong> in pritisnite <strong>Ustvari seznam</strong>. Ljudi dodajte z <strong>Dodaj na seznam</strong> v njihovih vrsticah. V spletni različici izberite ime seznama, da ga spremenite. Za shranjevanje pritisnite Enter, za preklic pa Esc.",
       "Na strani seznama začnete <newsletters>e-novico</newsletters> ali <outreach>serijo obveščanja</outreach> zanj. Brisanje seznama ohrani vse v njem kot stike."
     ]
   },

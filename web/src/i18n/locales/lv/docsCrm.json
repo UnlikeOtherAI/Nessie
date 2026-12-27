@@ -40,7 +40,7 @@
   "lists": {
     "title": "Grupējiet personas sarakstos",
     "text": [
-      "Saraksts ir nosaukta kontaktu grupa vienam nolūkam, piemēram, semināra viesiem vai zvanu lapai. Kontakts var būt vairākos sarakstos, un to redz visa jūsu komanda. Nospiediet <strong>+</strong> blakus <strong>Kontakti</strong> › <strong>Jauns saraksts</strong>, dodiet tam <strong>Nosaukumu</strong> un nospiediet <strong>Izveidot sarakstu</strong>. Pievienojiet personas ar <strong>Pievienot sarakstam</strong> viņu rindās.",
+      "Saraksts ir nosaukta kontaktu grupa vienam nolūkam, piemēram, semināra viesiem vai zvanu lapai. Kontakts var būt vairākos sarakstos, un to redz visa jūsu komanda. Nospiediet <strong>+</strong> blakus <strong>Kontakti</strong> › <strong>Jauns saraksts</strong>, dodiet tam <strong>Nosaukumu</strong> un nospiediet <strong>Izveidot sarakstu</strong>. Pievienojiet personas ar <strong>Pievienot sarakstam</strong> viņu rindās. Tīmekļa versijā atlasiet saraksta nosaukumu, lai to mainītu. Nospiediet Enter, lai saglabātu, vai Esc, lai atceltu.",
       "Saraksta lapa ir vieta, kur sākt <newsletters>jaunumu vēstuli</newsletters> vai <outreach>sazināšanās izsūtni</outreach> tam. Saraksta dzēšana atstāj visus tajā kā kontaktus."
     ]
   },

@@ -40,7 +40,7 @@
   "lists": {
     "title": "Personen in Listen gruppieren",
     "text": [
-      "Eine Liste ist eine benannte Gruppe von Kontakten für einen bestimmten Zweck, etwa Workshop-Gäste oder eine Anrufliste. Ein Kontakt kann in mehreren Listen stehen, und alle im Team sehen sie. Drücken Sie neben <strong>Kontakte</strong> › <strong>Neue Liste</strong> auf <strong>+</strong>, geben Sie einen <strong>Namen</strong> ein und drücken Sie <strong>Liste erstellen</strong>. Personen fügen Sie über <strong>Zur Liste hinzufügen</strong> in ihren Zeilen hinzu.",
+      "Eine Liste ist eine benannte Gruppe von Kontakten für einen bestimmten Zweck, etwa Workshop-Gäste oder eine Anrufliste. Ein Kontakt kann in mehreren Listen stehen, und alle im Team sehen sie. Drücken Sie neben <strong>Kontakte</strong> › <strong>Neue Liste</strong> auf <strong>+</strong>, geben Sie einen <strong>Namen</strong> ein und drücken Sie <strong>Liste erstellen</strong>. Personen fügen Sie über <strong>Zur Liste hinzufügen</strong> in ihren Zeilen hinzu. Wählen Sie im Browser den Listennamen aus, um ihn zu ändern. Mit der Eingabetaste speichern Sie die Änderung, mit Esc brechen Sie ab.",
       "Auf der Seite einer Liste starten Sie einen <newsletters>Newsletter</newsletters> oder einen <outreach>Outreach-Stapel</outreach> für sie. Beim Löschen einer Liste bleibt jeder darin als Kontakt erhalten."
     ]
   },

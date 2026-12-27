@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Renaming a contact list stays with that list",
+  "changes": [
+    "On the web, you can open another contact list while a name is saving. Pending edits and the option to retry a failed rename stay with the original list."
+  ]
+}

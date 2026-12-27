@@ -40,7 +40,7 @@
   "lists": {
     "title": "Rühmita inimesed loenditesse",
     "text": [
-      "Loend on nimega kontaktide rühm ühe eesmärgi jaoks, näiteks töötoa külalised või helistamisleht. Kontakt võib olla mitmes loendis ja kõik sinu meeskonnas näevad neid. Vajuta <strong>Kontaktide</strong> kõrval <strong>+</strong> › <strong>Uus loend</strong>, anna sellele <strong>Nimi</strong> ja vajuta <strong>Loo loend</strong>. Lisa inimesi nende ridade nupuga <strong>Lisa loendisse</strong>.",
+      "Loend on nimega kontaktide rühm ühe eesmärgi jaoks, näiteks töötoa külalised või helistamisleht. Kontakt võib olla mitmes loendis ja kõik sinu meeskonnas näevad neid. Vajuta <strong>Kontaktide</strong> kõrval <strong>+</strong> › <strong>Uus loend</strong>, anna sellele <strong>Nimi</strong> ja vajuta <strong>Loo loend</strong>. Lisa inimesi nende ridade nupuga <strong>Lisa loendisse</strong>. Vali veebis loendi nimi, et seda muuta. Salvestamiseks vajuta Enter, tühistamiseks Esc.",
       "Loendi lehel alustad selle <newsletters>uudiskirja</newsletters> või <outreach>väljuva sõnumi partii</outreach> saatmist. Loendi kustutamine jätab kõik selles olnud inimesed kontaktidena alles."
     ]
   },
