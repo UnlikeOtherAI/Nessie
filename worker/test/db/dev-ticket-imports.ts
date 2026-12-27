@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { Prisma } from '@prisma/client'
 import { setAgentToolPolicyForRegistryEntry, type devT3Connection } from '@nessie/mcp-manage'
+import { describeWakeEvent } from '../../src/control/ticket-work-events.js'
 import { checkTicketSession } from '../../src/control/ticket-session-check.js'
 import { settleTicketImport } from '../../src/control/ticket-import-settlement.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
@@ -83,15 +84,31 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
     pullRequestUrl: writerPullRequestUrl({ ...original, prNumber: 18 }) } })
   const settle = () => settleTicketImport(db, sessionId, ctx.mcpSecrets!.resolver, encryption, connect, routes)
   assert.equal(await settle(), false, 'ambiguous copies')
-  const chosen = (await inspect()).candidates.find(c => c.threadId === first.threadId)!
-  const pinned = await runDevThread('dev_thread_recover', { sessionId, importToken: chosen.importToken }, ctx, connect, routes)
-  assert.ok('readOnly' in pinned && pinned.readOnly)
-  assert.equal((await readWriter(db, sessionId))?.sessionId, source.threadId)
   const where = { id: original.taskId }
   const { status } = await db.task.findUniqueOrThrow({ where })
   await db.task.update({ where, data: { status: 'review' } })
   const check = () => checkTicketSession(db, original)
   assert.equal(await checkTicketSession(db, { ...original, taskId: original.workId }), '')
+  assert.equal(await check(), '', 'no evidence for a unique import')
+  host.threads.delete(second.threadId)
+  first.pending = 1
+  assert.equal(await settle(), false)
+  assert.match(await check(), /import receipt/, 'unpinned busy copy')
+  const reminder = await db.agentReminder.create({ data: { agentId: original.agentId, workId: original.workId,
+    threadId: ctx.run.threadId, note: 'Check delivery', dueAt: at, status: 'fired' } })
+  const wake = await describeWakeEvent(db, { organizationId: original.organizationId, projectId: original.projectId,
+    taskId: original.taskId, at, reason: 'reminder', source: { kind: 'reminder', reminderId: reminder.id },
+    untrusted: false, machineLess: false })
+  assert.match(wake.text, /import receipt/)
+  await db.$executeRaw`UPDATE dev_ticket_writers SET intent = intent ||
+    jsonb_build_object('unsettledImportAt', '2000-01-01T00:00:00.000Z') WHERE id = ${sessionId}::uuid`
+  assert.equal(await check(), '', 'expired observation')
+  first.pending = 0
+  host.threads.set(second.threadId, second)
+  const chosen = (await inspect()).candidates.find(c => c.threadId === first.threadId)!
+  const pinned = await runDevThread('dev_thread_recover', { sessionId, importToken: chosen.importToken }, ctx, connect, routes)
+  assert.ok('readOnly' in pinned && pinned.readOnly)
+  assert.equal((await readWriter(db, sessionId))?.sessionId, source.threadId)
   first.pending = 2
   assert.equal(await settle(), false)
   assert.match(await check(), /import receipt/)
