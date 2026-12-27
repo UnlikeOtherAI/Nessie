@@ -61,7 +61,7 @@ export const TaskLabelsField = ({
   value,
 }: TaskLabelsFieldProps) => {
   const { t } = useTranslation('projects')
-  // The board's list is read when the field is first entered, not when the
+  // The board's list is read when the picker first opens, not when the
   // dialog opens: a ticket's own pills are named by `taskLabels`, so a dialog
   // that is only read never asks for it. A list already cached still shows.
   const [entered, setEntered] = useState(false)
@@ -97,22 +97,24 @@ export const TaskLabelsField = ({
   // No board yet reads as loading: the list it would show is not known. Once
   // entered, the field stays enabled while the list loads, so focus is kept.
   const waiting = !boardId
-  const loading = waiting || (entered && labelsQuery.isLoading)
+  const loading = waiting || (entered && labelsQuery.isPending)
+  const unavailable = labelsQuery.isError ? t('taskLabels.loadError') : t('taskLabels.loading')
   const inputId = `task-labels-${projectId}`
 
   return (
-    <div className="grid gap-1.5" onFocusCapture={() => setEntered(true)}>
+    <div className="grid gap-1.5">
       <FieldLabel htmlFor={inputId}>{t('taskLabels.title')}</FieldLabel>
       <TokenInput
         ariaLabel={t('taskLabels.title')}
         createLabel={(text) => t('taskLabels.create', { name: text })}
         disabled={disabled || waiting}
+        emptyMessage={labelsQuery.isSuccess ? undefined : unavailable}
         footer={boardId
           ? <Link onClick={onLeave} to={`/projects/${projectId}/boards/${boardId}/settings?tab=labels`}>{t('taskLabels.manage')}</Link>
           : undefined}
         id={inputId}
         onAdd={(id) => onChange(value.includes(id) ? value : [...value, id])}
-        onCreate={async (text) => {
+        onCreate={labelsQuery.isSuccess ? async (text) => {
           // The field shows a rejection under its list; this makes it a sentence.
           try {
             const created = await createLabel.mutateAsync({
@@ -124,7 +126,8 @@ export const TaskLabelsField = ({
           } catch (cause) {
             throw new Error(formErrorMessage(cause, t('taskLabels.createError')))
           }
-        }}
+        } : undefined}
+        onOpen={() => setEntered(true)}
         onRemove={(id) => onChange(value.filter((entry) => entry !== id))}
         options={options}
         placeholder={loading ? t('taskLabels.loading') : t('taskLabels.add')}
@@ -149,8 +152,8 @@ export const TaskLabelsField = ({
         }}
         tokens={tokens}
       />
-      {entered && labelsQuery.isError ? (
-        <Notice size="sm" tone="danger">
+      {labelsQuery.isError ? (
+        <Notice role="alert" size="sm" tone="danger">
           {t('taskLabels.loadError')}{' '}
           <button className="underline" onClick={() => void labelsQuery.refetch()} type="button">
             {t('taskLabels.retry')}

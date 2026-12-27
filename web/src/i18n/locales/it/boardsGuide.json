@@ -202,7 +202,7 @@
   "labels": {
     "title": "Etichette",
     "text": [
-      "Le etichette sono tag per ordinare i ticket: un negozio, un cliente, un team. Appartengono alla bacheca. Aggiungile da un ticket, oppure in <strong>Impostazioni bacheca…</strong> → <strong>Etichette</strong> con <strong>Nuova etichetta</strong>, dove ciascuna può essere rinominata, ricolorata o eliminata."
+      "Le etichette sono tag per ordinare i ticket: un negozio, un cliente, un team. Appartengono alla bacheca. Aggiungile da un ticket, oppure in <strong>Impostazioni bacheca…</strong> → <strong>Etichette</strong> con <strong>Nuova etichetta</strong>, dove ciascuna può essere rinominata, ricolorata o eliminata. In un ticket sul web, digita parte del nome per cercare tra le etichette della bacheca prima di crearne una nuova."
     ]
   },
   "fields": {

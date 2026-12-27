@@ -53,8 +53,15 @@ test('pressing Enter in TaskLabelsField creates and selects the label without su
   })
 
   const posts: Array<{ body: unknown; path: string }> = []
+  const reads: string[] = []
+  let finishRead!: () => void
+  const ready = new Promise<void>(resolve => { finishRead = resolve })
   const api = {
-    get: async () => ({ labels: [] }),
+    get: async (path: string) => {
+      reads.push(path)
+      await ready
+      return { labels: [{ id: 'existing', name: 'QA checkout milestone', color: '#3b82f6', external: false }] }
+    },
     post: async (path: string, body: unknown) => {
       posts.push({ body, path })
       return {
@@ -112,12 +119,30 @@ test('pressing Enter in TaskLabelsField creates and selects the label without su
   const input = host.querySelector<HTMLInputElement>('input[role="combobox"]')
   assert.ok(input, 'Labels combobox renders')
 
+  const valueSetter = Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value')?.set
+  assert.ok(valueSetter)
+  // Autofill can deliver input without a preceding focus event. The list
+  // opens immediately, but Enter must wait for the board's actual labels.
+  assert.deepEqual(reads, [])
+  await act(async () => {
+    valueSetter.call(input, 'Mile')
+    input.dispatchEvent(new dom.window.Event('input', { bubbles: true }))
+  })
+  assert.deepEqual(reads, [`/api/v1/tasks/projects/${projectId}/boards/${boardId}/labels`])
+  const options = () => Array.from(dom.window.document.querySelectorAll('[role="option"]'), row => row.textContent)
+  assert.deepEqual(options(), [])
+  await act(async () => {
+    input.dispatchEvent(new dom.window.KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Enter' }))
+  })
+  assert.equal(posts.length, 0)
+  await act(async () => {
+    finishRead()
+    await new Promise(resolve => setTimeout(resolve, 20))
+  })
+  assert.equal(options()[0]?.trim(), 'QA checkout milestone')
   await act(async () => {
     input.dispatchEvent(new dom.window.FocusEvent('focusin', { bubbles: true }))
   })
-
-  const valueSetter = Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value')?.set
-  assert.ok(valueSetter)
   await act(async () => {
     valueSetter.call(input, 'qa-h2')
     input.dispatchEvent(new dom.window.Event('input', { bubbles: true }))

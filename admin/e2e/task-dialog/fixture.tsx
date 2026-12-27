@@ -247,7 +247,13 @@ const get = async (path: string) => {
     return structuredClone(params.has('archivedResearch') ? [board] : [board, otherBoard])
   }
   if (route === `/api/v1/tasks/projects/${PROJECT}/labels`) return { labels: [...labels, ...otherBoardLabels] }
-  if (route === `/api/v1/tasks/projects/${PROJECT}/boards/${BOARD}/labels`) return { labels }
+  if (route === `/api/v1/tasks/projects/${PROJECT}/boards/${BOARD}/labels`) {
+    if (params.get('labels') === 'retry') {
+      params.delete('labels')
+      throw new ApiClientError('Board labels unavailable', 'UNAVAILABLE', 503)
+    }
+    return { labels }
+  }
   if (route === `/api/v1/tasks/projects/${PROJECT}/boards/${OTHER_BOARD}/labels`) return { labels: otherBoardLabels }
   if (route === `/api/v1/tasks/projects/${PROJECT}/sources`) return []
   if (route === `/api/v1/tasks/projects/${PROJECT}/sources/${SOURCE}`) {

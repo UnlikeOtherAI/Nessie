@@ -17,6 +17,7 @@ import { runCreateImageProof } from './create-images.mjs'
 import { runTitleValidationProofs } from './title-validation.mjs'
 import { assertWorkThread } from './work-thread.mjs'
 import { checkDraftDestination, checkSiblingDestination, destinationKey, taskDialogProfile } from './ticket-destination.mjs'
+import { checkLabelRecovery } from './label-recovery.mjs'
 
 /**
  * The ticket dialog, rendered (docs/plans/2026-09-21-ticket-comments-
@@ -632,6 +633,7 @@ const run = async () => {
     await again.screenshot({ path: shot('33-ticket-single-board.png') })
     await again.close()
     await checkDraftDestination(open, desktop, BOARD, OTHER_BOARD)
+    await checkLabelRecovery(open, desktop)
   }
 
   // 34 — Ticket on a phone: where it goes, first in the meta group.
