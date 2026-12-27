@@ -3,7 +3,7 @@ import { DocumentLinksNavigation, TaskDialogRouter } from './document-links-navi
 import { BackProbe } from './back-fixture'
 import { createFixtureComment, createFixtureComments } from './comments-fixture'
 import { applyDelegatedFixture } from './delegated-fixture'
-import { applyOverflowFixture } from './overflow-fixture'
+import { COMMENT_IMAGE_ID, createFixtureAttachments, IMAGE_ID, type RemoverId } from './attachments-fixture'
 import { AgentDocumentFixture } from './document-fixture'
 import { createChecklistFixture } from './checklist-fixture'
 import { createEvalsFixture } from './evals-fixture'
@@ -15,7 +15,10 @@ import { SortableContext } from '@dnd-kit/sortable'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { Route, Routes } from 'react-router-dom'
-import { BoardColumnRecordSchema, type TaskAttachmentRecord, type TaskLabelRecord, type TaskRecord } from '@nessie/schemas'
+import {
+  BoardColumnRecordSchema, TaskDependenciesRecordSchema, TicketActivityPageSchema,
+  type TaskAttachmentRecord, type TaskLabelRecord, type TaskRecord,
+} from '@nessie/schemas'
 
 import { KanbanCard } from '../../src/components/features/projects/kanban/KanbanCard'
 import { TaskDialog } from '../../src/components/features/projects/kanban/TaskDialog'
@@ -73,15 +76,7 @@ const SOURCE = '10000000-0000-4000-8000-000000000007'
 const PERSON = '20000000-0000-4000-8000-000000000001' as NonNullable<TaskRecord['assigneeUserId']>
 const COLLEAGUE = '20000000-0000-4000-8000-000000000002'
 const AGENT = '30000000-0000-4000-8000-000000000001' as NonNullable<TaskRecord['assigneeAgentId']>
-const IMAGE_ID = '40000000-0000-4000-8000-000000000001'
-const PDF_ID = '40000000-0000-4000-8000-000000000002'
-const LINK_ID = '40000000-0000-4000-8000-000000000003'
-const FAILED_ID = '40000000-0000-4000-8000-000000000004'
-const REMOVED_ID = '40000000-0000-4000-8000-000000000005'
-const COMMENT_IMAGE_ID = '40000000-0000-4000-8000-000000000006'
 const T0 = '2026-09-20T09:00:00.000Z'
-type RemoverId = NonNullable<NonNullable<TaskAttachmentRecord['removed']>['byUserId']>
-
 const mirrored = scenario === 'details' || scenario === 'mirrored-readonly'
 const writeMode = scenario === 'mirrored-readonly' ? 'read_only' : 'read_write'
 
@@ -173,72 +168,11 @@ const task: TaskRecord = {
   viewerCanEdit: scenario !== 'viewer',
 } as unknown as TaskRecord
 
-const attachment = (
-  id: string,
-  filename: string,
-  mime: string,
-  extra: Partial<TaskAttachmentRecord> = {},
-): TaskAttachmentRecord => ({
-  commentId: null,
-  createdAt: T0,
-  downloadPath: `/api/attachments/${id}`,
-  external: null,
-  filename,
-  hasThumbnail: false,
-  height: null,
-  id,
-  inline: false,
-  kind: mime.startsWith('image/') ? 'image' : 'file',
-  mime,
-  removed: null,
-  sizeBytes: '48213',
-  taskId: TASK,
-  thumbnailPath: null,
-  uploaderUserId: PERSON,
-  width: null,
-  ...extra,
+const files = createFixtureAttachments({
+  task, at: T0, personId: PERSON, sourceId: SOURCE, colleagueId: COLLEAGUE, mirrored, params,
 })
-
-let attachments: TaskAttachmentRecord[] = [
-  attachment(IMAGE_ID, 'profile.png', 'image/png', {
-    hasThumbnail: true, height: 180, inline: true, sizeBytes: '184320',
-    thumbnailPath: `/api/attachments/${IMAGE_ID}/thumbnail`, width: 320,
-  }),
-  attachment(LINK_ID, 'Design spec', 'text/uri-list', {
-    downloadPath: 'https://www.figma.com/file/abc/checkout',
-    external: {
-      externalUrl: 'https://www.figma.com/file/abc/checkout', provider: 'linear', sourceId: SOURCE,
-      status: 'link', title: 'Checkout redesign — Figma',
-    },
-    sizeBytes: '0', uploaderUserId: null,
-  }),
-  attachment(FAILED_ID, 'trace.har', 'application/json', {
-    downloadPath: 'https://uploads.linear.app/abc/trace.har',
-    external: {
-      externalUrl: 'https://uploads.linear.app/abc/trace.har', provider: 'linear', sourceId: SOURCE,
-      status: 'failed', title: 'trace.har',
-    },
-    sizeBytes: '0', uploaderUserId: null,
-  }),
-]
-if (!mirrored) attachments = [attachments[0]!, attachment(PDF_ID, 'requirements.pdf', 'application/pdf')]
-applyOverflowFixture(task, attachments, params.get('overflow') === '1', params.get('unsafeIssue'))
-// A file a colleague marked removed two hours ago, with a reason: still here,
-// still downloadable, and not counted on the card.
-attachments = [
-  ...attachments,
-  attachment(REMOVED_ID, 'checkout-v1.pdf', 'application/pdf', {
-    createdAt: '2026-09-19T15:00:00.000Z',
-    removed: {
-      at: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-      byAgentId: null,
-      byUserId: COLLEAGUE as RemoverId,
-      reason: 'Superseded by v2',
-    },
-    sizeBytes: '96256',
-  }),
-]
-
+const { attachment } = files
+let { attachments } = files
 let comments = createFixtureComments({ taskId: TASK, sourceId: SOURCE, agentId: AGENT, userId: PERSON,
   at: T0, imageId: COMMENT_IMAGE_ID, scenario, mirrored, attachment })
 
@@ -319,6 +253,14 @@ const get = async (path: string) => {
   }
   if (route === `/api/v1/tasks/${TASK}/comments`) return { comments, nextCursor: null, total: comments.length }
   if (route === `/api/v1/tasks/${TASK}/attachments`) return { attachments }
+  if (route === `/api/v1/tasks/${TASK}/dependencies`) {
+    return TaskDependenciesRecordSchema.parse({ taskId: TASK, dependencies: [], blocking: [] })
+  }
+  if (route === `/api/v1/tasks/${TASK}/activity`) {
+    return TicketActivityPageSchema.parse({
+      entries: [], more: false, next: null, end: 'history', retention: { kind: 'with_thing' },
+    })
+  }
   if (route === `/api/v1/knowledge/tasks/${TASK}/pages`) return documentsFixture.get()
   if (route === `/api/v1/tasks/${TASK}/work`) return ticketWorkFor(WORK_STATE)
   return []
