@@ -45,7 +45,7 @@
       }
     ],
     "after": [
-      "Las personas que gestionan Nessie eligen el modelo que hay detrás de cada nivel y cuánto razona. Cuando lo cambian, los agentes usan el modelo nuevo desde su siguiente ejecución. Al configurar los niveles, el lector de pantalla anuncia el proveedor de cada modelo de la lista.",
+      "Las personas que gestionan Nessie eligen el modelo que hay detrás de cada nivel y cuánto razona. Cuando lo cambian, los agentes usan el modelo nuevo desde su siguiente ejecución. Al configurar los niveles, el lector de pantalla anuncia el proveedor de cada modelo de la lista. En la web, selecciona el nombre del modelo y escribe lo que buscas. Pulsa Esc para conservar el modelo actual.",
       "Un agente puede configurarse para razonar más o menos que su nivel. Consulta <thinking>Razonamiento</thinking>.",
       "Un nivel que muestra <strong>No se ofrece aquí.</strong> no se puede elegir: no hay ningún modelo configurado para él donde funcionan los modelos de tu equipo, o un administrador lo ha desactivado."
     ]

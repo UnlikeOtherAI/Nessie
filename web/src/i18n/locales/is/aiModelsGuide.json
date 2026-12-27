@@ -45,7 +45,7 @@
       }
     ],
     "after": [
-      "Fólkið sem keyrir Nessie velur líkanið á bak við hvert stig og hversu mikið það hugsar. Þegar þau breyta því nota umboðsmenn nýja líkanið frá næstu keyrslu. Þegar þú stillir stigin les skjálesarinn upp nafn þjónustuveitunnar fyrir hvert líkan á listanum.",
+      "Fólkið sem keyrir Nessie velur líkanið á bak við hvert stig og hversu mikið það hugsar. Þegar þau breyta því nota umboðsmenn nýja líkanið frá næstu keyrslu. Þegar þú stillir stigin les skjálesarinn upp nafn þjónustuveitunnar fyrir hvert líkan á listanum. Á vefnum skaltu velja heiti líkansins og slá inn leitarorð. Ýttu á Esc til að halda núverandi líkani.",
       "Hægt er að stilla einn umboðsmann til að hugsa meira eða minna en stig hans gerir. Sjá <thinking>Hugsun</thinking>.",
       "Stig sem sýnir <strong>Ekki í boði hér.</strong> er ekki hægt að velja: ekkert líkan er sett upp fyrir það þar sem líkön teymisins þíns keyra, eða stjórnandi hefur slökkt á því."
     ]

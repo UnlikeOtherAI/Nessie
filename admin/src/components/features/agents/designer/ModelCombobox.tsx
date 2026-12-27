@@ -101,12 +101,6 @@ export const ModelCombobox = ({
       ?.scrollIntoView({ block: 'nearest' })
   }, [activeIndex, open])
 
-  // A search typed over the model name in the field arrives as the whole name
-  // plus the keystroke; `readTypedQuery` is what pulls the person's own text
-  // back out of it.
-  const typedQuery = (next: string): string =>
-    query === null ? readTypedQuery(valueLabel, next) : next
-
   const openList = () => {
     if (disabled) return
     setQuery(null)
@@ -179,7 +173,9 @@ export const ModelCombobox = ({
         disabled={disabled}
         id={id}
         onChange={(event) => {
-          setQuery(typedQuery(event.target.value))
+          const edit = event.nativeEvent instanceof InputEvent ? event.nativeEvent : undefined
+          const next = event.target.value
+          setQuery(query === null ? readTypedQuery(valueLabel, next, edit) : next)
           setActiveIndex(0)
           setOpen(true)
         }}

@@ -106,7 +106,16 @@ try {
     // itself must be unambiguous when moving past the provider headings.
     const low = global.getByRole('combobox', { name: 'Choose a model · Low', exact: true })
     await low.click()
+    await low.fill('Terra')
+    assert.equal(await low.inputValue(), 'Terra', 'a shorter replacement searches immediately')
     const choicesByProvider = anywhere.getByRole('listbox')
+    await choicesByProvider.getByRole('option', { name: /GPT-6.1 Terra/ }).first().waitFor()
+    assert.equal(await choicesByProvider.getByRole('option', { name: /Claude Haiku/ }).count(), 0)
+    await low.press('Escape')
+    assert.equal(await low.inputValue(), 'Claude Haiku 5.5', 'closing the search keeps the selected model')
+    assert.deepEqual(await writesOf(anywhere), [])
+    await low.fill('Claude')
+    assert.equal(await low.inputValue(), 'Claude', 'replacing the name with its prefix is a search too')
     const haiku = (provider) => choicesByProvider.getByRole('option', {
       name: `Claude Haiku 5.5 · ${provider} · claude-haiku-5-5`, exact: true,
     })

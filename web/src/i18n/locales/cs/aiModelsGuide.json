@@ -45,7 +45,7 @@
       }
     ],
     "after": [
-      "Lidé, kteří provozují Nessie, vybírají model za každou úrovní a to, kolik přemýšlí. Když ho změní, agenti použijí nový model od svého dalšího běhu. Při nastavování úrovní čtečka obrazovky oznámí u každého modelu v seznamu také poskytovatele.",
+      "Lidé, kteří provozují Nessie, vybírají model za každou úrovní a to, kolik přemýšlí. Když ho změní, agenti použijí nový model od svého dalšího běhu. Při nastavování úrovní čtečka obrazovky oznámí u každého modelu v seznamu také poskytovatele. Na webu označte název modelu a zadejte hledaný výraz. Klávesou Esc ponecháte současný model.",
       "Jednoho agenta lze nastavit tak, aby přemýšlel víc nebo méně, než určuje jeho úroveň. Viz <thinking>Přemýšlení</thinking>.",
       "Úroveň, u které se ukazuje <strong>Zde se nenabízí.</strong>, nelze zvolit: pro ni není nastaven žádný model tam, kde běží modely vašeho týmu, nebo ji správce vypnul."
     ]

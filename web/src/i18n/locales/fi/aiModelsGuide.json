@@ -45,7 +45,7 @@
       }
     ],
     "after": [
-      "Nessieä ylläpitävät ihmiset valitsevat kunkin tason takana olevan mallin ja sen, kuinka paljon se pohtii. Kun he vaihtavat sen, agentit käyttävät uutta mallia seuraavasta ajostaan alkaen. Kun määrität tasoja, ruudunlukija kertoo jokaisen luettelossa olevan mallin tarjoajan.",
+      "Nessieä ylläpitävät ihmiset valitsevat kunkin tason takana olevan mallin ja sen, kuinka paljon se pohtii. Kun he vaihtavat sen, agentit käyttävät uutta mallia seuraavasta ajostaan alkaen. Kun määrität tasoja, ruudunlukija kertoo jokaisen luettelossa olevan mallin tarjoajan. Valitse verkkoversiossa mallin nimi ja kirjoita hakusana. Säilytä nykyinen malli painamalla Esc.",
       "Yhden agentin voi asettaa pohtimaan enemmän tai vähemmän kuin sen taso tekee. Katso <thinking>Ajattelu</thinking>.",
       "Tasoa, jossa lukee <strong>Ei tarjolla täällä.</strong>, ei voi valita: sille ei ole määritetty mallia siellä, missä tiimisi mallit toimivat, tai ylläpitäjä on kytkenyt sen pois."
     ]
