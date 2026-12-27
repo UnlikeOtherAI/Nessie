@@ -12,6 +12,11 @@ export const useStatuses = () =>
     queryKey: statusKeys.all,
   })
 
+// Clear removes the current manual selection, which may have changed since
+// the cached row was read. All entry points wait for the refreshed list.
+export const canChangeActiveStatus = (query: ReturnType<typeof useStatuses>) =>
+  query.isSuccess && query.fetchStatus === 'idle'
+
 export const useCreateStatus = () =>
   useApiMutation<UserStatusRecord, {
     agentEnabled?: boolean

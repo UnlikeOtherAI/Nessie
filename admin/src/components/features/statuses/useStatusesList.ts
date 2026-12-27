@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { createListPageStore } from '../../shared/list-page-state'
 import { useClientPagination } from '../../../facades/pagination/useClientPagination'
 import {
-  useActivateStatus, useClearActiveStatus, useCreateStatus, useStatuses,
+  canChangeActiveStatus, useActivateStatus, useClearActiveStatus, useCreateStatus, useStatuses,
 } from '../../../facades/statuses/hooks'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { usePersonalSettingsPath } from '../../../navigation/usePersonalSettingsPath'
@@ -24,7 +24,7 @@ export function useStatusesList() {
   const pagination = useClientPagination(statusRows, 'statuses', statusesListStore)
   // Quick add reuses a matching status. Wait for the read after a write too,
   // or the previous list can make the same preset look new a second time.
-  const busy = !statuses.isSuccess || statuses.fetchStatus !== 'idle'
+  const busy = !canChangeActiveStatus(statuses)
     || createStatus.isPending || activateStatus.isPending || clearActiveStatus.isPending
 
   const quickAdd = async (emoji: string, label: string) => {

@@ -76,6 +76,12 @@ fixture (`ANDROID_CHANNELS_FIXTURE=1`, `ANDROID_WORK_FIXTURE=1`,
 Settings to activate it manually, then clear that choice from Account.
 The scheduled row must stay checked and must not send another clear.
 
+On the web, add `&refresh=refuse` and choose Clear status in the mock account
+menu. The clear succeeds, then the list fails to refresh. The account menu
+keeps Edit statuses but hides the stale selection. Retry on the detail page
+must restore the scheduled status with Manual activation off. Check for a
+single clear request.
+
 In `GET /api/v1/identity/statuses`, `isActive` means an unexpired manual
 choice. Only the status shown in presence has `activeNow`. A manual choice
 wins over running schedules. When schedules overlap, the earliest created

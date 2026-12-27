@@ -197,6 +197,19 @@ try {
           '/api/v1/identity/statuses/78000000-0000-4000-8000-000000000004/activate',
           '/api/v1/identity/statuses/active',
         ])
+        await page.goto(`${page.url()}&refresh=refuse`)
+        await clear.click()
+        await page.getByText('Could not load statuses.').waitFor()
+        assert.equal(await clear.count(), 0)
+        assert.equal(await toggle.count(), 0)
+        assert.equal(await page.locator('aside').getByText('Active', { exact: true }).count(), 0)
+        await page.getByRole('button', { name: 'Retry', exact: true }).click()
+        await toggle.waitFor()
+        assert.equal(await toggle.isChecked(), false)
+        assert.equal(await visible.isVisible(), true)
+        assert.equal(await clear.count(), 0)
+        assert.deepEqual(await page.evaluate(() => window.formValidationFixture.statusList.writes),
+          ['/api/v1/identity/statuses/active'])
       } else if (surface === 'status-edit') {
         const address = page.url()
         const name = page.getByRole('textbox', { name: 'Status label', exact: true })

@@ -228,7 +228,7 @@
       ],
       "steps": [
         "Otvorite izbornik svog računa i odaberite <strong>Postavi status</strong>, ili <strong>Uredi statuse</strong> kada ga imate. Također možete otvoriti <strong>Vaše postavke</strong> → <strong>Status</strong>.",
-        "Za uobičajeni status pritisnite <strong>Na sastanku</strong>, <strong>Bolovanje</strong> ili <strong>Godišnji odmor</strong> pokraj <strong>Brzo dodavanje</strong>. Ako ste taj status već spremili, Nessie ga uključuje. Ako se popis ne učita, prvo odaberite <strong>Pokušaj ponovno</strong>.",
+        "Za uobičajeni status pritisnite <strong>Na sastanku</strong>, <strong>Bolovanje</strong> ili <strong>Godišnji odmor</strong> pokraj <strong>Brzo dodavanje</strong>. Ako ste taj status već spremili, Nessie ga uključuje. Ako se popis ne učita ili ne osvježi, prvo odaberite <strong>Pokušaj ponovno</strong>.",
         "Za vlastiti status pritisnite <strong>Novi status</strong>, odaberite <strong>Ikonu</strong>, upišite <strong>Oznaku</strong> i pritisnite <strong>Dodaj status</strong>.",
         "Na stranici statusa odaberite <strong>Automatski poništi</strong>: <strong>Nikad</strong> ili vrijeme od 15 minuta do 24 sata. Novi status je postavljen da se poništi nakon 1 sata. Ako se izmjena na webu ne spremi, odaberite <strong>Pokušaj ponovno</strong>.",
         "Na webu uključite <strong>Ručnu aktivaciju</strong>. Vaš odabir ima prednost pred rasporedom dok ga ne uklonite ili ne istekne."

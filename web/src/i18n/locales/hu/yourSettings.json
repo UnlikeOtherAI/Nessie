@@ -228,7 +228,7 @@
       ],
       "steps": [
         "Nyissa meg a fiókmenüt, és válassza az <strong>Állapot beállítása</strong> lehetőséget, vagy ha már van állapota, az <strong>Állapotok szerkesztése</strong> lehetőséget. Megnyithatja az <strong>Az Ön beállításai</strong> → <strong>Állapot</strong> részt is.",
-        "Gyakori állapothoz nyomja meg a <strong>Gyors hozzáadás</strong> melletti <strong>Értekezleten</strong>, <strong>Beteg</strong> vagy <strong>Szabadság</strong> gombot. Ha már mentette ezt az állapotot, a Nessie bekapcsolja. Ha a lista nem töltődik be, először válassza az <strong>Újra</strong> lehetőséget.",
+        "Gyakori állapothoz nyomja meg a <strong>Gyors hozzáadás</strong> melletti <strong>Értekezleten</strong>, <strong>Beteg</strong> vagy <strong>Szabadság</strong> gombot. Ha már mentette ezt az állapotot, a Nessie bekapcsolja. Ha a lista nem töltődik be vagy nem frissül, először válassza az <strong>Újra</strong> lehetőséget.",
         "Saját állapothoz nyomja meg az <strong>Új állapot</strong> gombot, válasszon <strong>Ikont</strong>, írja be a <strong>Címkét</strong>, majd nyomja meg az <strong>Állapot hozzáadása</strong> gombot.",
         "Az állapot oldalán válassza az <strong>Automatikus törlés</strong> lehetőséget: <strong>Soha</strong>, vagy egy időpont 15 perctől 24 óráig. Egy új állapot alapértelmezés szerint 1 óra múlva törlődik. Ha a weben nem sikerül menteni egy módosítást, válaszd az <strong>Újra</strong> lehetőséget.",
         "A weben kapcsolja be a <strong>Kézi aktiválás</strong> lehetőséget. A választott állapot az ütemezéstől függetlenül érvényes, amíg nem törli vagy le nem jár."

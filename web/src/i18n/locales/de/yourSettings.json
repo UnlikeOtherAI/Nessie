@@ -228,9 +228,9 @@
       ],
       "steps": [
         "Öffnen Sie Ihr Kontomenü und wählen Sie <strong>Status einrichten</strong>, oder <strong>Status bearbeiten</strong>, sobald Sie einen haben. Sie können auch <strong>Ihre Einstellungen</strong> → <strong>Status</strong> öffnen.",
-        "Für einen häufigen Status wählen Sie neben <strong>Schnell hinzufügen</strong> <strong>In einer Besprechung</strong>, <strong>Krank</strong> oder <strong>Urlaub</strong>. Wenn Sie diesen Status bereits gespeichert haben, aktiviert Nessie ihn. Falls die Liste nicht geladen wird, wählen Sie zuerst <strong>Erneut versuchen</strong>.",
+        "Für einen häufigen Status wählen Sie neben <strong>Schnell hinzufügen</strong> <strong>In einer Besprechung</strong>, <strong>Krank</strong> oder <strong>Urlaub</strong>. Wenn Sie diesen Status bereits gespeichert haben, aktiviert Nessie ihn. Falls die Liste nicht geladen oder aktualisiert wird, wählen Sie zuerst <strong>Erneut versuchen</strong>.",
         "Für einen eigenen Status wählen Sie <strong>Neuer Status</strong>, wählen ein <strong>Symbol</strong>, tippen eine <strong>Bezeichnung</strong> ein und wählen <strong>Status hinzufügen</strong>.",
-        "Wählen Sie auf der Seite des Status unter <strong>Automatisch beenden</strong>: <strong>Nie</strong> oder eine Zeit von 15 Minuten bis 24 Stunden. Ein neuer Status wird so eingestellt, dass er nach 1 Stunde endet. Wenn sich eine Änderung im Web nicht speichern lässt, wähle <strong>Erneut versuchen</strong>.",
+        "Wählen Sie auf der Seite des Status unter <strong>Automatisch beenden</strong>: <strong>Nie</strong> oder eine Zeit von 15 Minuten bis 24 Stunden. Ein neuer Status wird so eingestellt, dass er nach 1 Stunde endet. Wenn sich eine Änderung im Web nicht speichern lässt, wählen Sie <strong>Erneut versuchen</strong>.",
         "Schalten Sie in der Web-App <strong>Manuelle Aktivierung</strong> ein. Ihre Auswahl hat Vorrang vor dem Zeitplan, bis Sie sie aufheben oder sie abläuft."
       ],
       "after": [

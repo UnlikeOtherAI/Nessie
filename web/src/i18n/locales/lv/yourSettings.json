@@ -228,9 +228,9 @@
       ],
       "steps": [
         "Atveriet konta izvēlni un izvēlieties <strong>Iestatīt statusu</strong>, vai <strong>Rediģēt statusus</strong>, kad jau ir viens. Varat arī atvērt <strong>Jūsu iestatījumi</strong> → <strong>Statuss</strong>.",
-        "Bieži lietotam statusam nospiediet <strong>Sanāksmē</strong>, <strong>Slims</strong> vai <strong>Brīvdiena</strong> blakus <strong>Ātri pievienot</strong>. Ja jau saglabājāt šo statusu, Nessie to ieslēdz. Ja saraksts netiek ielādēts, vispirms izvēlieties <strong>Retry</strong>.",
+        "Bieži lietotam statusam nospiediet <strong>Sanāksmē</strong>, <strong>Slims</strong> vai <strong>Brīvdiena</strong> blakus <strong>Ātri pievienot</strong>. Ja jau saglabājāt šo statusu, Nessie to ieslēdz. Ja saraksts netiek ielādēts vai atsvaidzināts, vispirms izvēlieties <strong>Mēģināt vēlreiz</strong>.",
         "Savam statusam nospiediet <strong>Jauns statuss</strong>, izvēlieties <strong>Ikonu</strong>, ierakstiet <strong>Etiķeti</strong> un nospiediet <strong>Pievienot statusu</strong>.",
-        "Statusa lapā izvēlieties <strong>Notīrīt automātiski</strong>: <strong>Nekad</strong> vai laiku no 15 minūtēm līdz 24 stundām. Jauns statuss tiek iestatīts uz notīrīšanu pēc 1 stundas. Ja tīmekļa versijā neizdodas saglabāt izmaiņas, izvēlies <strong>Retry</strong>.",
+        "Statusa lapā izvēlieties <strong>Notīrīt automātiski</strong>: <strong>Nekad</strong> vai laiku no 15 minūtēm līdz 24 stundām. Jauns statuss tiek iestatīts uz notīrīšanu pēc 1 stundas. Ja tīmekļa versijā neizdodas saglabāt izmaiņas, izvēlies <strong>Mēģināt vēlreiz</strong>.",
         "Tīmeklī ieslēdziet <strong>Manuālo aktivizēšanu</strong>. Jūsu izvēlei ir priekšroka pār grafiku, līdz to atceļat vai beidzas tās termiņš."
       ],
       "after": [

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Check your status after clearing it",
+  "changes": [
+    "If your statuses fail to refresh on the web, the account menu hides the old choice. Select Retry on the status page to see what is active without clearing it again."
+  ]
+}
