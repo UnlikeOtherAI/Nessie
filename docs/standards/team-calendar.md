@@ -76,6 +76,16 @@ Titled events carry: `online` (Meet/Teams/URL place; non-link place = in person)
 
 ## A meeting for a group
 
+Opening **Schedule a meeting**, a free block or a meeting link checks
+`GET /api/v1/comms/calendar/meetings/access` before showing the form. The
+private response contains only the organiser's `refusal`, or `null` for one
+eligible account. It uses the same selected-team `calendar.write` selector as
+creation without opening credentials or contacting providers. It never uses
+the rows on screen, sharing choices, calendar read status or calendars kept
+in Nessie. An extra read-only account is fine. A failed check offers Retry
+with the original time and guests. Connected accounts is the place to fix
+setup. Creating still checks access again.
+
 - Finder: `findCommonFreeTime` (`@nessie/schemas` `free-time.ts`) — shared by UI "Free for all" and agent tool. Returns stretches where checkable people are inside working hours and free, plus checked, `unknown` (never counted free), and unset-hours lists. Fallback hours: reader's (UI) / asker's (agent) / any hour (neither).
 - Creator: `createCalendarEvent` (`@nessie/team-admin` `calendar-meeting.ts`) → `POST /api/v1/comms/calendar/meetings` (`team-calendar-meetings.ts`) and agent `calendar_event_create`. Writes **organiser's own calendar only** (Google/MS sends invites). Guests via `useTeamGuestAddresses` (deduped, organiser excluded).
 - Errors: `409 CALENDAR_NOT_WRITABLE` with `details.reason`: `not_connected | needs_permission | needs_reauthorization | ambiguous`; `502 CALENDAR_UNAVAILABLE` (never retried — meeting may exist).

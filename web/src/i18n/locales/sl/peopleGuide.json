@@ -204,7 +204,7 @@
         "Izberite <strong>Dan</strong>, <strong>Teden</strong> ali <strong>Mesec</strong>. Mesečni pogled prikazuje, kako zaseden je vsak dan in kdo je odsoten. Pritisnite dan, da vidite njegove ure. Pritisnite <strong>Vsi</strong>, da izberete osebe, ki jih želite prikazati, ali pritisnite ime, da vidite teden te osebe.",
         "Pod <strong>Nastavitve</strong> preverite <strong>Vaš delovni čas</strong>. Privzeto je od ponedeljka do petka, od 9.00 do 17.00: spremenite ure ali odznačite dan, ko ne delate. Dopust dodajte pod <strong>Odsotnost</strong>. Delovni čas velja v vašem časovnem pasu.",
         "Izberite, kako dolg je sestanek: <strong>30 min</strong>, <strong>1 h</strong> ali <strong>2 h</strong>, nato pritisnite zelen blok pod <strong>Prosti za vse</strong> ali pritisnite <strong>Načrtuj sestanek</strong>.",
-        "Sestanku dajte naslov, preverite goste in pritisnite <strong>Ustvari in povabi</strong>. Sestanek se doda vašemu koledarju, vaš koledar pa pošlje povabila."
+        "Za načrtovanje sestanka dovolite spremembe v samo enem Googlovem ali Outlookovem koledarju v tej ekipi. Če morate kaj nastaviti, vam Nessie pred vnosom podrobnosti pokaže, kaj storiti. Sestanku dajte naslov, preverite goste in pritisnite <strong>Ustvari in povabi</strong>. Sestanek se doda vašemu koledarju, vaš koledar pa pošlje povabila."
       ],
       "after": [
         "Vrstica, ki pravi <strong>Ni povezanega koledarja</strong>, <strong>Koledarja trenutno ni mogoče prebrati</strong> ali <strong>Ekipi ne prikazuje ničesar iz svojega koledarja</strong>, se nikoli ne šteje kot prosta. Tako osebo lahko še vedno povabite.",

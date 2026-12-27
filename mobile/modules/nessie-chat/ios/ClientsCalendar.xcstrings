@@ -5956,49 +5956,49 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abyste odsud mohli naplánovat schůzku, připojte kalendář."
+            "value": "Pokud chcete naplánovat schůzku, připojte Kalendář Google nebo Outlook a povolte změny."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verbinden Sie einen Kalender, um von hier aus einen Termin zu planen."
+            "value": "Verbinden Sie Google Kalender oder Outlook und erlauben Sie Änderungen, um eine Besprechung zu planen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect a calendar to schedule a meeting from here."
+            "value": "Connect Google Calendar or Outlook and allow changes to schedule a meeting."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect a calendar to schedule a meeting from here."
+            "value": "Connect Google Calendar or Outlook and allow changes to schedule a meeting."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect a calendar to schedule a meeting from here."
+            "value": "Connect Google Calendar or Outlook and allow changes to schedule a meeting."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conecta un calendario para programar una reunión desde aquí."
+            "value": "Conecta Google Calendar u Outlook y permite cambios para programar una reunión."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connectez un calendrier pour planifier une réunion d’ici."
+            "value": "Pour planifier une réunion, connectez Google Agenda ou Outlook et autorisez les modifications."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Collega un calendario per pianificare una riunione da qui."
+            "value": "Per pianificare una riunione, collega Google Calendar o Outlook e consenti le modifiche."
           }
         }
       }
@@ -6008,49 +6008,49 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Váš kalendář je připojený jen pro čtení. Nejdřív v něm povolte změny."
+            "value": "K naplánování schůzky potřebuje Nessie oprávnění měnit váš kalendář Google nebo Outlook."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ihr Kalender ist nur zum Lesen verbunden. Erlauben Sie zuerst Änderungen."
+            "value": "Um eine Besprechung zu planen, benötigt Nessie die Berechtigung, Ihren Google- oder Outlook-Kalender zu ändern."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your calendar is connected for reading only. Allow changes to it first."
+            "value": "To schedule a meeting, Nessie needs permission to change your Google or Outlook calendar."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your calendar is connected for reading only. Allow changes to it first."
+            "value": "To schedule a meeting, Nessie needs permission to change your Google or Outlook calendar."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your calendar is connected for reading only. Allow changes to it first."
+            "value": "To schedule a meeting, Nessie needs permission to change your Google or Outlook calendar."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu calendario está conectado solo para lectura. Permite primero los cambios."
+            "value": "Para programar una reunión, Nessie necesita permiso para modificar tu calendario de Google o de Outlook."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre calendrier est connecté en lecture seule. Autorisez d’abord les modifications."
+            "value": "Pour planifier une réunion, Nessie a besoin de votre autorisation pour modifier votre calendrier Google ou Outlook."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il tuo calendario è collegato in sola lettura. Consenti prima le modifiche."
+            "value": "Per pianificare una riunione, Nessie deve avere il permesso di modificare il tuo calendario Google o Outlook."
           }
         }
       }
@@ -6112,49 +6112,49 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Máte připojených víc kalendářů. Odpojte ten, který nechcete, a zkuste to znovu."
+            "value": "Změny jsou povolené u více kalendářů. Nechte je v tomto týmu povolené jen u jednoho kalendáře Google nebo Outlook."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sie haben mehr als einen Kalender verbunden. Trennen Sie den, den Sie nicht möchten, und versuchen Sie es erneut."
+            "value": "Mehrere Kalender lassen Änderungen zu. Erlauben Sie Änderungen in diesem Team nur für einen Google- oder Outlook-Kalender."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You have more than one calendar connected. Disconnect the one you do not want, then try again."
+            "value": "More than one calendar allows changes. Leave changes enabled on just one Google or Outlook calendar in this team."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "You have more than one calendar connected. Disconnect the one you do not want, then try again."
+            "value": "More than one calendar allows changes. Leave changes enabled on just one Google or Outlook calendar in this team."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "You have more than one calendar connected. Disconnect the one you do not want, then try again."
+            "value": "More than one calendar allows changes. Leave changes enabled on just one Google or Outlook calendar in this team."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tienes más de un calendario conectado. Desconecta el que no quieras y vuelve a intentarlo."
+            "value": "Hay varios calendarios que permiten cambios. En este equipo, deja los cambios habilitados en un solo calendario de Google o de Outlook."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous avez plusieurs calendriers connectés. Déconnectez celui dont vous ne voulez pas, puis réessayez."
+            "value": "Plusieurs calendriers autorisent les modifications. Dans cette équipe, ne les autorisez que pour un seul calendrier Google ou Outlook."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hai più di un calendario collegato. Scollega quello che non vuoi, poi riprova."
+            "value": "Più calendari consentono modifiche. In questo team lascia attive le modifiche per un solo calendario Google o Outlook."
           }
         }
       }
@@ -6623,6 +6623,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quanto è piena la giornata"
+          }
+        }
+      }
+    },
+    "schedule.accessFailed": {
+      "localizations": {
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie couldn’t check whether you can schedule a meeting."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie couldn’t check whether you can schedule a meeting."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie se nepodařilo ověřit, jestli můžete naplánovat schůzku."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie konnte nicht prüfen, ob Sie eine Besprechung planen können."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie no ha podido comprobar si puedes programar una reunión."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie n’a pas pu vérifier si vous pouvez planifier une réunion."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie non ha potuto verificare se puoi pianificare una riunione."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie couldn’t check whether you can schedule a meeting."
           }
         }
       }

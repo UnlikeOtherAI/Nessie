@@ -18,6 +18,25 @@ func calendarPerson(_ person: ChatValue) -> String {
   return person.label.isEmpty ? calendarText("unknownUser") : person.label
 }
 
+/// A meeting needs the reader's own write access, even when their calendar is absent from the week.
+enum CalendarMeetingAccess: Equatable {
+  case checking, ready, setup(String), failed
+
+  static func refusal(_ reason: String) -> String? {
+    ["not_connected", "needs_permission", "needs_reauthorization", "ambiguous"].contains(reason) ? reason : nil
+  }
+
+  init(_ answer: ChatValue) {
+    guard case .object(let fields) = answer, let value = fields["refusal"] else {
+      self = .failed
+      return
+    }
+    if value == .null { self = .ready }
+    else if let reason = Self.refusal(value.text) { self = .setup(reason) }
+    else { self = .failed }
+  }
+}
+
 enum ClientsCalendarClock {
   static var local: Calendar {
     var calendar = Calendar(identifier: .gregorian)

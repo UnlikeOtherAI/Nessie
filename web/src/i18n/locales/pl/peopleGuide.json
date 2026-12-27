@@ -204,7 +204,7 @@
         "Wybierz <strong>Dzień</strong>, <strong>Tydzień</strong> lub <strong>Miesiąc</strong>. Widok miesiąca pokazuje, jak zajęty jest każdy dzień i kto jest nieobecny. Naciśnij dzień, aby zobaczyć jego godziny. Naciśnij <strong>Wszyscy</strong>, aby wybrać osoby do pokazania, albo naciśnij imię, aby zobaczyć tydzień tej osoby.",
         "W sekcji <strong>Ustawienia</strong> sprawdź <strong>Twoje godziny pracy</strong>. Domyślnie są to poniedziałek–piątek, 09:00–17:00: zmień godziny albo odznacz dzień, w który nie pracujesz. Dni wolne dodasz w sekcji <strong>Nieobecności</strong>. Godziny pracy są w Twojej strefie czasowej.",
         "Wybierz długość spotkania: <strong>30 min</strong>, <strong>1 h</strong> lub <strong>2 h</strong>, a potem naciśnij zielony blok w <strong>Wolny dla wszystkich</strong> albo naciśnij <strong>Zaplanuj spotkanie</strong>.",
-        "Nadaj spotkaniu tytuł, sprawdź gości i naciśnij <strong>Utwórz i zaproś</strong>. Spotkanie trafia do twojego kalendarza, a twój kalendarz wysyła zaproszenia."
+        "Aby zaplanować spotkanie, zezwól na zmiany w dokładnie jednym kalendarzu Google lub Outlook w tym zespole. Jeśli trzeba coś skonfigurować, Nessie pokaże Ci, co zrobić, zanim wpiszesz szczegóły spotkania. Nadaj spotkaniu tytuł, sprawdź gości i naciśnij <strong>Utwórz i zaproś</strong>. Spotkanie trafia do twojego kalendarza, a twój kalendarz wysyła zaproszenia."
       ],
       "after": [
         "Wiersz z napisem <strong>Nie połączono kalendarza</strong>, <strong>Kalendarza nie można teraz odczytać</strong> albo <strong>Nie pokazuje zespołowi nic ze swojego kalendarza</strong> nigdy nie jest liczony jako wolny. Nadal możesz zaprosić tę osobę.",

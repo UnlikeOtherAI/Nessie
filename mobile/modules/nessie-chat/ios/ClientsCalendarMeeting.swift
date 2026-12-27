@@ -30,6 +30,8 @@ struct ClientsCalendarMeeting: View {
   @State private var refusal: String?
   @State private var busy = false
   @State private var loadingGuests: Bool
+  @State private var access: CalendarMeetingAccess = .checking
+  @State private var attempt = 0
 
   init(
     api: ChatAPI, draft: ClientsCalendarMeetingDraft, people: [ChatValue], close: @escaping (Int?) -> Void,
@@ -67,23 +69,45 @@ struct ClientsCalendarMeeting: View {
   var body: some View {
     NessieSheetScaffold(
       calendarText("schedule.title"),
-      confirm: NessieSheetAction(
+      confirm: access == .ready ? NessieSheetAction(
         calendarText("schedule.create"), disabled: loadingGuests || said.isEmpty || end <= start, isLoading: busy,
-        action: create),
+        action: create) : nil,
       onClose: { if !busy { close(nil) } },
-      content: { fields.disabled(busy) })
+      content: {
+        switch access {
+        case .checking: NessieSpinner(calendarText("schedule.title"))
+        case .failed: NessieErrorState(calendarText("schedule.accessFailed")) { attempt += 1 }
+        case .setup(let reason): setup(reason)
+        case .ready: fields.disabled(busy)
+        }
+      })
       .interactiveDismissDisabled(busy || !said.isEmpty)
-      .task { if loadingGuests { await loadGuests() } }
+      .task(id: attempt) { await checkAccess() }
+  }
+
+  @MainActor private func checkAccess() async {
+    guard access != .ready else { return }
+    access = .checking
+    do {
+      let answer = try await api.get("/api/v1/comms/calendar/meetings/access", forceNetwork: true)
+      guard api.isActive, !Task.isCancelled else { return }
+      access = CalendarMeetingAccess(answer)
+      if access == .ready && loadingGuests { await loadGuests() }
+    } catch {
+      if api.isActive && !Task.isCancelled { access = .failed }
+    }
+  }
+
+  private func setup(_ reason: String) -> some View {
+    NessieNotice(calendarText("schedule.refusal." + reason), tone: .warning) {
+      NessieButton(calendarText("schedule.openAccounts"), size: .compact, action: accounts)
+    }
+    .nessiePageMargin()
   }
 
   @ViewBuilder private var fields: some View {
     if let problem { NessieErrorState(problem, layout: .inline) }
-    if let refusal {
-      NessieNotice(calendarText("schedule.refusal." + refusal), tone: .warning) {
-        NessieButton(calendarText("schedule.openAccounts"), size: .compact, action: accounts)
-      }
-      .nessiePageMargin()
-    }
+    if let refusal { setup(refusal) }
     NessieFormField(calendarText("nessie.event.title"), isRequired: true) {
       NessieTextField(calendarText("nessie.event.title"), text: $title)
     }
@@ -109,7 +133,7 @@ struct ClientsCalendarMeeting: View {
     } else if !missing.isEmpty, guestText == nil {
       NessieNotice(calendarText("schedule.noAddress", ["names": missing.joined(separator: ", ")])).nessiePageMargin()
     }
-    PlanNote(calendarText("schedule.howItWorks"))
+    if refusal == nil { PlanNote(calendarText("schedule.howItWorks")) }
   }
 
   @MainActor private func loadGuests() async {
@@ -139,7 +163,7 @@ struct ClientsCalendarMeeting: View {
   }
 
   private func create() {
-    guard !busy else { return }
+    guard access == .ready, !busy else { return }
     problem = nil
     refusal = nil
     guard guests.count <= Self.mostGuests, guests.allSatisfy(MailAddressParser.isValidEmail) else {
@@ -159,9 +183,8 @@ struct ClientsCalendarMeeting: View {
       } catch {
         guard api.isActive, !Task.isCancelled else { return }
         if let failure = error as? ChatFailure, failure.code == "CALENDAR_NOT_WRITABLE",
-          ["not_connected", "needs_permission", "needs_reauthorization", "ambiguous"]
-            .contains(failure.details["reason"].text) {
-          refusal = failure.details["reason"].text
+          let reason = CalendarMeetingAccess.refusal(failure.details["reason"].text) {
+          refusal = reason
         } else {
           problem = calendarText("schedule.failed")
         }

@@ -1,9 +1,9 @@
 import type { FastifyInstance } from 'fastify'
-import { MeetingCreateSchema } from '@nessie/schemas'
+import { MeetingAccessSchema, MeetingCreateSchema } from '@nessie/schemas'
 import type { TeamCalendarWeekDeps } from '@nessie/team-admin'
 
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { scheduleMeetingForPerson } from '../services/team-calendar.js'
+import { createApiResponse, parseInput, parseOutput, sendApiError } from '../lib/api.js'
+import { readMeetingAccess, scheduleMeetingForPerson } from '../services/team-calendar.js'
 import { publishDirectoryChange } from '../realtime/publish-invalidation.js'
 import type { RouteDeps } from './types.js'
 
@@ -19,6 +19,19 @@ export const registerTeamCalendarMeetingRoutes = (
   deps: RouteDeps,
   options: { fetch?: TeamCalendarWeekDeps['fetch'] } = {},
 ): void => {
+  app.get('/api/v1/comms/calendar/meetings/access', async (request, reply) => {
+    const actorContext = deps.requireActorContext(request, reply)
+    if (!actorContext) return reply
+    if (!deps.requireUserActor(actorContext, reply)) return reply
+    reply.header('cache-control', 'private, no-store')
+    const access = await readMeetingAccess(deps.prisma, actorContext)
+    if (!access) {
+      sendApiError(reply, 409, 'TEAM_REQUIRED', 'Choose a team to schedule a meeting.')
+      return reply
+    }
+    return createApiResponse(parseOutput(MeetingAccessSchema, access))
+  })
+
   app.post('/api/v1/comms/calendar/meetings', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext) return reply

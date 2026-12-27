@@ -40,6 +40,12 @@ func entry(_ event: ChatValue) -> PlanEntry {
   guard let entry = CalendarPlan.entry(event, user: "me", now: now) else { exit(1) }
   return entry
 }
+expectEqual(CalendarMeetingAccess(json("{'refusal':null}")), .ready)
+for reason in ["not_connected", "needs_permission", "needs_reauthorization", "ambiguous"] {
+  expectEqual(CalendarMeetingAccess(json("{'refusal':'\(reason)'}")), .setup(reason))
+}
+expectEqual(CalendarMeetingAccess(json("{'calendar':'connected'}")), .failed)
+expectEqual(CalendarMeetingAccess(json("{'refusal':'other'}")), .failed)
 let hours = json("{'timeZone':'\(TimeZone.current.identifier)','days':{" + ClientsCalendarClock.weekdays.map {
   "'\($0)':" + (["sat", "sun"].contains($0) ? "null" : "{'start':'09:00','end':'17:00'}")
 }.joined(separator: ",") + "}}")

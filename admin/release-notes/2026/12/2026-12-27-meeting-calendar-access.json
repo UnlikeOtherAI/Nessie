@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Check your calendar before entering meeting details",
+  "changes": [
+    "Schedule a meeting now tells you up front if you need to connect Google Calendar or Outlook, allow changes, sign in again or resolve a choice between calendars. Open Connected accounts from the message to fix it."
+  ]
+}

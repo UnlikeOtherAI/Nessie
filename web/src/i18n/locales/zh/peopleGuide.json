@@ -204,7 +204,7 @@
         "选择<strong>日</strong>、<strong>周</strong>或<strong>月</strong>。月视图显示每天的忙碌程度以及谁不在。点按某一天可查看当天的时段。点按<strong>所有人</strong>选择要显示的人员，或点按某个姓名查看该人员的一周安排。",
         "在<strong>设置</strong>下检查<strong>你的工作时间</strong>。默认为周一至周五，09:00 至 17:00：你可以更改时间，或取消勾选你不工作的某一天。在<strong>休假</strong>下添加假期。工作时间按你的时区计算。",
         "选择会议时长：<strong>30 分钟</strong>、<strong>1 小时</strong>或<strong>2 小时</strong>，然后点按<strong>全员空闲</strong>中的一个绿色块，或点按<strong>安排会议</strong>。",
-        "为会议填写标题，检查参会人，然后点按<strong>创建并邀请</strong>。会议会添加到你自己的日历中，并由你的日历发送邀请。"
+        "要安排会议，请在此团队中只允许 Nessie 修改一个 Google 或 Outlook 日历。如需设置，Nessie 会在你填写会议详情前告诉你该怎么做。为会议填写标题，检查参会人，然后点按<strong>创建并邀请</strong>。会议会添加到你自己的日历中，并由你的日历发送邀请。"
       ],
       "after": [
         "显示<strong>未连接日历</strong>、<strong>目前无法读取日历</strong>或<strong>不向团队显示其日历的任何内容</strong>的行，永远不会被计为空闲。你仍然可以邀请该人员。",

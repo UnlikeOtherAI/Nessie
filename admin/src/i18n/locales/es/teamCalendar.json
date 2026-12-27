@@ -151,11 +151,12 @@
     "createdInvited_other": "La reunión está en tu calendario y se invitó a {{count}} invitados.",
     "openAccounts": "Abrir Cuentas conectadas",
     "refusal": {
-      "not_connected": "Conecta un calendario para programar una reunión desde aquí.",
-      "needs_permission": "Tu calendario está conectado solo para lectura. Permite primero los cambios.",
+      "not_connected": "Conecta Google Calendar u Outlook y permite cambios para programar una reunión.",
+      "needs_permission": "Para programar una reunión, Nessie necesita permiso para modificar tu calendario de Google o de Outlook.",
       "needs_reauthorization": "Tienes que volver a iniciar sesión en tu calendario.",
-      "ambiguous": "Tienes más de un calendario conectado. Desconecta el que no quieras y vuelve a intentarlo."
-    }
+      "ambiguous": "Hay varios calendarios que permiten cambios. En este equipo, deja los cambios habilitados en un solo calendario de Google o de Outlook."
+    },
+    "accessFailed": "Nessie no ha podido comprobar si puedes programar una reunión."
   },
   "help": {
     "shows": {
@@ -172,7 +173,7 @@
       "step2": "Elige <strong>Día</strong>, <strong>Semana</strong> o <strong>Mes</strong>. El mes muestra lo ocupado que está cada día y quién está ausente: pulsa un día para ver sus horas. Pulsa <strong>Todos</strong> para elegir a quién mostrar, o pulsa un nombre para ver la semana de esa persona.",
       "step3": "En <strong>Configurar</strong>, revisa <strong>Tu horario de trabajo</strong>. Empieza de lunes a viernes, de 9:00 a 17:00: cambia las horas o desmarca un día en que no trabajes. Añade las vacaciones en <strong>Ausencias</strong>. El horario de trabajo está en tu zona horaria.",
       "step4": "Elige cuánto dura la reunión, <strong>30 min</strong>, <strong>1 h</strong> o <strong>2 h</strong>, y luego pulsa un bloque verde en <strong>Libre para todos</strong> o pulsa <strong>Programar una reunión</strong>.",
-      "step5": "Ponle un título a la reunión, revisa los invitados y pulsa <strong>Crear e invitar</strong>. La reunión se añade a tu propio calendario, y tu calendario envía las invitaciones."
+      "step5": "Para programar una reunión, permite cambios en un único calendario de Google o de Outlook en este equipo. Si falta algún ajuste, Nessie te indica qué hacer antes de que introduzcas los datos de la reunión. Ponle un título a la reunión, revisa los invitados y pulsa <strong>Crear e invitar</strong>. La reunión se añade a tu propio calendario, y tu calendario envía las invitaciones."
     },
     "unknown": {
       "title": "Nunca cuenta como libre",

@@ -151,11 +151,12 @@
     "createdInvited_other": "La riunione è nel tuo calendario e sono stati invitati {{count}} invitati.",
     "openAccounts": "Apri Account collegati",
     "refusal": {
-      "not_connected": "Collega un calendario per pianificare una riunione da qui.",
-      "needs_permission": "Il tuo calendario è collegato in sola lettura. Consenti prima le modifiche.",
+      "not_connected": "Per pianificare una riunione, collega Google Calendar o Outlook e consenti le modifiche.",
+      "needs_permission": "Per pianificare una riunione, Nessie deve avere il permesso di modificare il tuo calendario Google o Outlook.",
       "needs_reauthorization": "Devi accedere di nuovo al tuo calendario.",
-      "ambiguous": "Hai più di un calendario collegato. Scollega quello che non vuoi, poi riprova."
-    }
+      "ambiguous": "Più calendari consentono modifiche. In questo team lascia attive le modifiche per un solo calendario Google o Outlook."
+    },
+    "accessFailed": "Nessie non ha potuto verificare se puoi pianificare una riunione."
   },
   "help": {
     "shows": {
@@ -172,7 +173,7 @@
       "step2": "Scegli <strong>Giorno</strong>, <strong>Settimana</strong> o <strong>Mese</strong>. Il mese mostra quanto è piena ogni giornata e chi è assente: premi un giorno per vederne gli orari. Premi <strong>Tutti</strong> per scegliere le persone da mostrare, oppure premi un nome per vedere la settimana di quella persona.",
       "step3": "Nella scheda <strong>Configura</strong> controlla <strong>Il tuo orario di lavoro</strong>. È impostato di base dal lunedì al venerdì, dalle 9:00 alle 17:00: cambia gli orari oppure togli il segno da un giorno in cui non lavori. Aggiungi le ferie in <strong>Assenze</strong>. L’orario di lavoro è nel tuo fuso orario.",
       "step4": "Scegli la durata della riunione, <strong>30 min</strong>, <strong>1 h</strong> o <strong>2 h</strong>, poi premi un blocco verde in <strong>Liberi tutti</strong> oppure premi <strong>Pianifica una riunione</strong>.",
-      "step5": "Dai un titolo alla riunione, controlla gli invitati e premi <strong>Crea e invita</strong>. La riunione viene aggiunta al tuo calendario, ed è il tuo calendario a inviare gli inviti."
+      "step5": "Per pianificare una riunione, consenti le modifiche a un solo calendario Google o Outlook in questo team. Se manca qualche impostazione, Nessie ti indica cosa fare prima che tu inserisca i dettagli. Dai un titolo alla riunione, controlla gli invitati e premi <strong>Crea e invita</strong>. La riunione viene aggiunta al tuo calendario, ed è il tuo calendario a inviare gli inviti."
     },
     "unknown": {
       "title": "Mai contato come libero",
