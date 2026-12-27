@@ -9,13 +9,13 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useSaveAgentTemplate } from '../../../facades/agent-templates/hooks'
-import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { claimError } from '../../../lib/claimed-errors'
 import { Checkbox } from '../../primitives/Checkbox'
 import { Input, Select, Textarea } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
 import { Section } from '../../shared/PageBody'
 import { listingMatches, templateListing } from './template-offer'
-import { TemplateProblems } from './TemplateDialogs'
+import { TemplateOfferSave } from './TemplateOfferSave'
 
 /**
  * What a person reads before hiring or adding the template, and who it is
@@ -39,15 +39,15 @@ export const TemplateListingTab = ({ detail }: { detail: AgentTemplateDetail }) 
   const ageInvalid = age !== null && (!Number.isInteger(age) || age < 1 || age > 120)
   const complete = summary.trim().length > 0 && (store || purpose.trim().length > 0) && !ageInvalid
   const fields = { teamInterface, age, offeredTo, summary, purpose, setupSteps }
-  const saved = save.isSuccess && save.data.revision === detail.revision && listingMatches(draft, fields)
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
+    if (save.isPending) return
     setAttempted(true)
     if (!complete) return
     const next = templateListing(draft, fields)
     const parsed = AgentPackageSchema.safeParse(next)
-    if (parsed.success) save.mutate({ package: parsed.data, revision: detail.revision })
+    if (parsed.success) save.mutate({ package: parsed.data, revision: detail.revision }, { onError: claimError })
   }
 
   return (
@@ -97,17 +97,7 @@ export const TemplateListingTab = ({ detail }: { detail: AgentTemplateDetail }) 
             </fieldset>
           </>
         ) : null}
-        {save.isError ? (
-          <TemplateProblems error={save.error} message={formErrorMessage(save.error, t('templates.saveFailed'))} />
-        ) : null}
-        <div className="flex flex-wrap items-center gap-3">
-          <button className="admin-button admin-button-primary" disabled={save.isPending} type="submit">
-            {save.isPending ? t('templates.saving') : t('templates.save')}
-          </button>
-          {saved ? (
-            <span className="text-sm text-[color:var(--tx2)]" role="status">{t('templates.saved')}</span>
-          ) : null}
-        </div>
+        <TemplateOfferSave matches={listingMatches(draft, fields)} revision={detail.revision} save={save} />
       </form>
     </Section>
   )

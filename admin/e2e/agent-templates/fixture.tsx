@@ -21,6 +21,7 @@ import { AgentTemplatePage } from '../../src/pages/admin/AgentTemplatePage'
 import { AgentTemplatesPage } from '../../src/pages/admin/AgentTemplatesPage'
 import { AgentPackageDownload } from '../../src/components/features/agents/page/AgentPackageDownload'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import { createAdminQueryClient } from '../../src/providers/QueryProvider'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { useTeamContentContext } from '../../src/providers/useTeamContentContext'
 import { installAgentFixtureFetch } from '../support/agent-fixture-fetch'
@@ -42,6 +43,8 @@ const params = new URLSearchParams(location.search)
 const superAdmin = params.get('superAdmin') !== '0'
 const checkVerdict = params.get('check') ?? 'clean'
 const uploadMood = params.get('upload') ?? 'ok'
+const holdSaves = params.get('save') === 'held'
+let settleSave: ((accepted: boolean) => void) | undefined
 
 const agent = (id: string, name: string, role: string, extra: Record<string, unknown> = {}) => ({
   id, instructions: `You are the ${name}.\n\nYour job: ${role}. Report back to the agent that handed you the work `
@@ -255,8 +258,16 @@ const route = (method: string, path: string, body?: unknown): unknown => {
   }
   if (method === 'PUT') {
     const input = body as { package: AgentPackage; revision: number }
-    writeDraft(key, AgentPackageSchema.parse(input.package), input.revision)
-    return detailOf(key)
+    const commit = () => {
+      writeDraft(key, AgentPackageSchema.parse(input.package), input.revision)
+      return detailOf(key)
+    }
+    if (!holdSaves) return commit()
+    return new Promise<boolean>((resolve) => { settleSave = resolve }).then((accepted) => {
+      settleSave = undefined
+      if (!accepted) throw new ApiClientError('The notes could not be saved.', 'FIXTURE', 400)
+      return commit()
+    })
   }
   if (method === 'DELETE') {
     rows.delete(key)
@@ -369,7 +380,8 @@ Object.assign(window, { __agentTemplatesRouter: router })
 
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Agent templates fixture root is missing.')
-const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+const queryClient = holdSaves ? createAdminQueryClient() : new QueryClient()
+queryClient.setDefaultOptions({ queries: { retry: false } })
 
 await initializeLocalization()
 document.documentElement.lang = i18n.language
@@ -379,6 +391,12 @@ createRoot(root).render(
       <ApiClientProvider client={fixtureClient}>
         <WhenSignedIn>
           <ToastProvider>
+            {holdSaves && (
+              <div className="flex gap-3">
+                <button onClick={() => settleSave?.(false)} type="button">Refuse save</button>
+                <button onClick={() => settleSave?.(true)} type="button">Complete save</button>
+              </div>
+            )}
             <RouterProvider router={router} />
           </ToastProvider>
         </WhenSignedIn>

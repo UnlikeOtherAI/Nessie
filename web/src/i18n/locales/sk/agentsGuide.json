@@ -83,7 +83,7 @@
       "Agent od Nessie môže prísť s vlastnými podagentmi. Jeho karta hovorí, koľko ich je, a jeho najatím sa vytvoria všetci, hneď s ním prepojení. Nájdete ich na karte <strong>Podagenti</strong> agenta.",
       "Agent môže prísť s poznámkami na začiatok. Keď ich má, vaša konverzácia s ním sa otvorí hneď po jeho najatí a prejde s vami cez ne: čo pripojiť a aké plány nastaviť. Plán nastaví, až keď súhlasíte. Obe poznámky zostanú v jeho dokumentoch ako <strong>INSTALL.md</strong> a <strong>IMPORT.md</strong>.",
       "Šablóna môže obmedziť vstavané nástroje podľa kategórií. Obmedzenia platia aj vtedy, keď šablóna uvádza aj nástroje aplikácií.",
-      "Pri úprave šablóny agenta uložte zmeny pred prechodom na inú kartu. Zverejnia sa iba uložené zmeny."
+      "Pri úprave šablóny agenta uložte zmeny pred prechodom na inú kartu. Zverejnia sa iba uložené zmeny. Pred ďalšími úpravami počkajte na potvrdenie, že sa obe poznámky uložili."
     ],
     "access": {
       "title": "Čo si najatý agent vyžiada",

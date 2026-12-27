@@ -75,6 +75,9 @@ Rule in `agent-templates/catalogue.ts` (shelf, Sub-agents tab, hires, tools): **
   confirmation applies only while the fields still match the saved revision.
   Reopening either tab loads the working copy. Saving one tab must never
   include unsubmitted edits from the other.
+- While a notes save is pending, both note fields wait for its result. Success
+  loads the saved revision and confirms it in the active notes tab. Failure
+  keeps both edits available for correction and retry on the same revision.
 - Unchanged built-in name/summary keep app translations; edited text uses written value (`listing` / `appCopy`).
 - Unreadable stored package treated as absent. Already-hired agents never auto-update (lead's setup list tracks current offered template).
 
