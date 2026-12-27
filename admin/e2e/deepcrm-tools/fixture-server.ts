@@ -2,6 +2,7 @@ import type { AgentState, FixtureCall, Row, TeamState } from './fixture-state'
 export type { FixtureCall } from './fixture-state'
 import { ApiClientError, type ApiClient } from '@nessie/client-core'
 import {
+  AgentClientsChannelsSchema,
   AppDetailRecordSchema,
   DeepCrmAgentToolsResponseSchema,
   DeepCrmToolGroupsResponseSchema,
@@ -385,7 +386,16 @@ const read = (rawPath: string): unknown => {
   if (path === '/api/v1/agents') return [agentRecordFor(AGENT), agentRecordFor(OUTREACH_AGENT)]
   if (path.startsWith('/api/v1/agents/')) return agentRecordFor(path.split('/')[4] ?? '')
   if (path === '/api/v1/messaging/personal-assistant') return agentRecordFor(PA)
-  if (path === '/api/v1/comms/agent-email/config') return { available: false, reason: 'Not set up here.' }
+  if (rawPath === '/api/v1/comms/agent-email/config') return { available: false }
+  // Access reads mail even when the server has no email configured. No
+  // fixture agent has an existing mailbox, so the API allocates nothing.
+  for (const [id, agent] of agents) {
+    const base = `/api/v1/comms/agents/${id}`
+    if (rawPath === `${base}/mailbox`) throw new ApiClientError('Mailbox not found.', 'NOT_FOUND', 404)
+    if (!agent.record.systemManaged && rawPath === `${base}/clients-channels`) {
+      return AgentClientsChannelsSchema.parse({ channels: [] })
+    }
+  }
   if (path === '/api/v1/integrations/apps/deep-crm') return deepCrmApp()
   if (path === THOUGHT_LOG_PATH) return thoughtLog()
   if (path.startsWith('/api/v1/workflows/approvals/')) {

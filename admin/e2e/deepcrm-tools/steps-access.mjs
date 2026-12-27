@@ -14,6 +14,20 @@ const AGENT = '70000000-0000-4000-8000-000000000020'
 const SALES = '70000000-0000-4000-8000-000000000002'
 const SUPPORT = '70000000-0000-4000-8000-000000000003'
 
+const checkCommunications = async (page, { builtIn = false } = {}) => {
+  await page.getByText('Email is not available here yet.', { exact: true }).waitFor()
+  assert.equal(await page.getByTestId('agent-email-controls').count(), 0)
+  const empty = page.getByTestId('agent-clients-channels-empty')
+  if (builtIn) {
+    assert.equal(await empty.count(), 0)
+    assert.equal(await page.getByTestId('agent-clients-channels').count(), 0)
+  } else {
+    const channels = empty.getByRole('link', { name: 'Open Channels', exact: true })
+    await channels.waitFor()
+    assert.equal(await channels.getAttribute('href'), '/comms/accounts')
+  }
+}
+
 // DeepCRM's eight groups, in DeepCRM's order, with what the Sales Assistant holds at rest.
 const GROUPS_AT_REST = [
   ['Schema', '1/18', 'mixed'],
@@ -59,6 +73,7 @@ export const accessOwner = async (browser, viewport) => {
   const { close, page } = await openScenario(browser, viewport, 'scenario=access&viewer=owner')
   const header = sectionHeader(page)
   await header.waitFor()
+  await checkCommunications(page)
   assert.equal(await header.getAttribute('aria-expanded'), 'false', 'the DeepCRM section is closed at rest')
   assert.match(await sectionRow(page).innerText(), /DeepCRM[\s\S]*12\/75 enabled/,
     'the closed section says what the agent holds')
@@ -233,6 +248,7 @@ export const accessReadOnlyAndAssistant = async (browser, viewport) => {
   {
     const { close, page } = await openScenario(browser, viewport, 'scenario=access&viewer=member&agent=outreach')
     await sectionHeader(page).waitFor()
+    await checkCommunications(page)
     await page.getByText('The tools and connected apps this agent may use. Only someone who manages it can '
       + 'change them.', { exact: true }).waitFor()
     assert.equal(await page.getByRole('button', { name: 'Save changes' }).count(), 0, 'nothing to save')
@@ -247,6 +263,7 @@ export const accessReadOnlyAndAssistant = async (browser, viewport) => {
   }
   {
     const { close, page } = await openScenario(browser, viewport, 'scenario=access&viewer=owner&agent=pa')
+    await checkCommunications(page, { builtIn: true })
     const tools = page.getByTestId('personal-assistant-tools')
     await tools.getByText('It also holds every DeepCRM tool of each team whose CRM is DeepCRM.', { exact: false })
       .waitFor()
