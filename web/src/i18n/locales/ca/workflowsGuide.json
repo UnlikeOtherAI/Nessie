@@ -40,7 +40,7 @@
       "<strong>A les aplicacions de telèfon:</strong> arrossega un pas per moure’l. Per connectar dos passos, toca la sortida del primer i tria el següent de la llista."
     ],
     "after": [
-      "Si algú altre desa el mateix flux de treball mentre l’edites, la capçalera diu <strong>Algú més ha desat aquest flux de treball; el teu llenç es conserva</strong>. Tria <strong>Mantén el meu</strong> per desar el teu, o <strong>Pren el seu</strong> per carregar el d’aquella persona. Si un flux de treball desat no es carrega, torna-ho a provar per veure’n els passos.",
+      "Si algú altre desa el mateix flux de treball mentre l’edites, la capçalera diu <strong>Algú més ha desat aquest flux de treball; el teu llenç es conserva</strong>. Tria <strong>Mantén el meu</strong> per desar el teu, o <strong>Pren el seu</strong> per carregar el d’aquella persona. L’avís mostra les dues opcions. Si conserves els teus canvis, substituiran la versió més recent. Si un flux de treball desat no es carrega, torna-ho a provar per veure’n els passos.",
       "També pots demanar al teu Assistent personal que n’esbossi un flux de treball i després obrir-lo aquí."
     ]
   },

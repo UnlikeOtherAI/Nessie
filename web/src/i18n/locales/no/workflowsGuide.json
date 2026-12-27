@@ -40,7 +40,7 @@
       "<strong>I telefonappene:</strong> dra et steg for å flytte det. For å koble to steg, trykk på utgangen til det første og velg det neste fra listen."
     ],
     "after": [
-      "Hvis noen andre lagrer den samme arbeidsflyten mens du redigerer, sier overskriften <strong>Noen andre lagret denne arbeidsflyten — lerretet ditt beholdes</strong>. Velg <strong>Behold mitt</strong> for å lagre ditt, eller <strong>Ta deres</strong> for å laste inn deres. Hvis en lagret arbeidsflyt ikke lastes inn, kan du prøve på nytt for å se trinnene.",
+      "Hvis noen andre lagrer den samme arbeidsflyten mens du redigerer, sier overskriften <strong>Noen andre lagret denne arbeidsflyten — lerretet ditt beholdes</strong>. Velg <strong>Behold mitt</strong> for å lagre ditt, eller <strong>Ta deres</strong> for å laste inn deres. Advarselen viser begge valgene. Hvis du beholder endringene dine, overskriver du den nyere versjonen. Hvis en lagret arbeidsflyt ikke lastes inn, kan du prøve på nytt for å se trinnene.",
       "Du kan også be din personlige assistent utkaste en arbeidsflyt og deretter åpne den her."
     ]
   },
