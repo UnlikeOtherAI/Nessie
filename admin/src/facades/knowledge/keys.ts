@@ -114,7 +114,8 @@ export const knowledgeKeys = {
   workbookPreview: (pageId: string | undefined, versionId: string | undefined, draftRevision: number | undefined,
     sheet: string | undefined, firstRow: number, limit: number) =>
     ['knowledge-page', pageId ?? 'none', 'workbook', versionId ?? 'none', draftRevision ?? 0,
-      sheet ?? 'first', firstRow, limit] as const,
+      // An omitted worksheet means the first by position. "first" is also a valid worksheet name.
+      sheet ?? null, firstRow, limit] as const,
   storageUsage: (scopeType: string, scopeId?: string) =>
     ['knowledge-storage-usage', scopeType, scopeId ?? 'self'] as const,
   versions,

@@ -11,16 +11,19 @@ const ids = { page: '10000000-0000-4000-8000-000000000020', space: '10000000-000
   version: '10000000-0000-4000-8000-000000000022', progress: '10000000-0000-4000-8000-000000000023',
   otherSpace: '10000000-0000-4000-8000-000000000024', otherProgress: '10000000-0000-4000-8000-000000000025' }
 const scene = new URLSearchParams(location.search).get('scene') ?? 'unlinked'
-let linked = ['linked', 'link-switch', 'unavailable', 'download-pending', 'download-error'].includes(scene)
+let linked = ['linked', 'link-switch', 'named-first', 'unavailable', 'download-pending', 'download-error'].includes(scene)
 let revision = linked ? 1 : 0
 let target = ids.progress
 let failures = scene === 'error' ? 1 : 0
 let linkFailures = scene === 'link-error' || scene === 'link-switch' ? 1 : 0
 const writes: unknown[] = []
+const worksheets: (string | null)[] = []
 let release: (() => void) | undefined
 const firstWrite = scene === 'link-switch' && new URLSearchParams(location.search).has('hold')
   ? new Promise<void>(resolve => { release = resolve }) : undefined
-if (scene === 'link-switch') Object.assign(window, { workbookFixture: { writes, release: () => release?.() } })
+if (scene === 'link-switch' || scene === 'named-first') {
+  Object.assign(window, { workbookFixture: { writes, worksheets, release: () => release?.() } })
+}
 const now = '2026-10-25T20:00:00Z'
 const page = () => ({ id: ids.page, spaceId: ids.space, title: 'Hospitality companies.xlsx',
   summary: null, kind: 'file', documentRole: 'knowledge', parentPageId: null, position: 0, status: 'published',
@@ -39,17 +42,19 @@ const space = { id: ids.space, name: 'Sales', description: null, metadata: null,
   createdAt: now, updatedAt: now, visibility: 'organization', sensitivityTier: 'normal', canWrite: true }
 const otherSpace = { ...space, id: ids.otherSpace, name: 'Operations' }
 const spaces = scene === 'link-switch' ? [space, otherSpace] : [space]
-const ledger = (id: string, spaceId: string, title: string) => ({
+const ledger = (id: string, spaceId: string, title: string, versionId: string) => ({
   ...page(), id, spaceId, title, kind: 'spreadsheet', metadata: {},
-  latestVersion: { ...page().latestVersion, id, pageId: id, attachmentId: null },
+  latestVersion: { ...page().latestVersion, id: versionId, pageId: id, attachmentId: versionId },
 })
-const progressPage = ledger(ids.progress, ids.space, 'Sales research progress')
-const otherProgress = ledger(ids.otherProgress, ids.otherSpace, 'Operations research progress')
+const progressPage = ledger(ids.progress, ids.space, 'Sales research progress', '10000000-0000-4000-8000-000000000026')
+const otherProgress = ledger(ids.otherProgress, ids.otherSpace, 'Operations research progress',
+  '10000000-0000-4000-8000-000000000027')
 
 const response = (path: string) => {
   if (path.includes('/workbook?')) {
     if (failures-- > 0) throw new ApiClientError('Temporary preview refusal', 'WORKBOOK_PREVIEW_FAILED', 503)
     const query = new URLSearchParams(path.split('?')[1])
+    worksheets.push(query.get('sheet'))
     const sheet = query.get('sheet') ?? 'outlets'
     const first = Number(query.get('firstRow') ?? 1)
     const limit = Number(query.get('limit') ?? 25)
@@ -60,7 +65,8 @@ const response = (path: string) => {
       const number = first + index
       return { number, cells: Array.from({ length: width }, (_, column) => number === 1
         ? column === 0 ? 'sharpgrid_id' : column === 1 ? 'premise_name' : `column_${column + 1}`
-        : column === 0 ? `CZ_${number}` : column === 1 ? `Hospitality company ${number}` : `Value ${column + 1}`),
+        : column === 0 ? (sheet === 'first' ? `Branch ${number}` : `CZ_${number}`)
+          : column === 1 ? `Hospitality company ${number}` : `Value ${column + 1}`),
       ...(linked && number > 1 && sheet === 'outlets' && scene !== 'unavailable' ? { progress: {
         status: number === 3 ? 'Completed' : 'Not started', fields: number === 3 ? {
           'CRM record URL': 'https://crm.example.test/company-3',
@@ -69,6 +75,7 @@ const response = (path: string) => {
       } } : {}) }
     })
     return { sheet, sheets: [{ name: 'outlets', rows: 73580, columns: 147 },
+      ...(scene === 'named-first' ? [{ name: 'first', rows: 3, columns: 2 }] : []),
       { name: 'Documentation', rows: 3, columns: 2 }, { name: 'Empty', rows: null, columns: null }],
     rows, hasMore: first + limit <= count, keyColumn: sheet === 'outlets' ? 0 : undefined,
     progress: linked && sheet === 'outlets' ? scene === 'unavailable' ? { state: 'unavailable' } : {

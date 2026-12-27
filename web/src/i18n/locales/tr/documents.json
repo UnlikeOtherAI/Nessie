@@ -179,7 +179,7 @@
       "steps": [
         "Dosyayı işleyen bir toplu iş kurmak için <strong>Satırları işle</strong> düğmesine basın. Bkz. <taskSets>toplu işler</taskSets>.",
         "<strong>İlerleme spreadsheet'i bağla</strong> düğmesine basın ve ajanlarınızın araştırmalarını kaydettiği spreadsheet'i seçin. İlk çalışma sayfasında <strong>Kaynak satır</strong> ve <strong>Araştırma durumu</strong> sütunları olmalı ve kayıtlı bir sürümü bulunmalıdır. Dosyayı düzenleme izniniz olmalı. Web uygulamasında alan değiştirirseniz bağlantı kurmadan önce yeni alandan bir e-tablo seçin.",
-        "En son kaydedilmiş sürümü okumak için <strong>İlerlemeyi yenile</strong> düğmesine basın. Önizleme her satırın yanında durumu gösterir."
+        "En son kaydedilmiş sürümü okumak için <strong>İlerlemeyi yenile</strong> düğmesine basın. Önizleme her satırın yanında durumu gösterir. İlerleme yalnızca bağladığınız çalışma sayfasında görünür."
       ],
       "items": [
         "<strong>Kaynak satır</strong>, özgün Excel dosyasındaki satır numarasıdır; başlık 1. satır sayılır.",

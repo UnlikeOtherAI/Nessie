@@ -179,7 +179,7 @@
       "steps": [
         "Prima <strong>Processar linhas</strong> para criar uma tarefa em lote que percorre o ficheiro. Veja <taskSets>tarefas em lote</taskSets>.",
         "Prima <strong>Ligar spreadsheet de progresso</strong> e escolha o spreadsheet onde os seus agentes registam a pesquisa. A primeira folha dele precisa das colunas <strong>Linha de origem</strong> e <strong>Estado da pesquisa</strong>, e precisa de uma versão guardada. Precisa de permissão de edição do ficheiro. Se mudar de espaço na aplicação web, escolha uma folha de cálculo do novo espaço antes de a ligar.",
-        "Prima <strong>Atualizar progresso</strong> para ler a versão guardada mais recente. A pré-visualização mostra o estado ao lado de cada linha."
+        "Prima <strong>Atualizar progresso</strong> para ler a versão guardada mais recente. A pré-visualização mostra o estado ao lado de cada linha. O progresso só aparece na folha de cálculo que ligou."
       ],
       "items": [
         "<strong>Linha de origem</strong> é o número da linha no ficheiro Excel original, contando o cabeçalho como linha 1.",

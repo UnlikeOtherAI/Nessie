@@ -179,7 +179,7 @@
       "steps": [
         "Premi <strong>Elabora righe</strong> per impostare un processo batch che lavora sul file. Vedi <taskSets>processi batch</taskSets>.",
         "Premi <strong>Collega lo spreadsheet di avanzamento</strong> e scegli lo spreadsheet in cui i tuoi agenti registrano le loro ricerche. Il suo primo foglio di lavoro richiede le colonne <strong>Riga di origine</strong> e <strong>Stato della ricerca</strong>, e richiede una versione salvata. Ti serve il permesso di modificare il file. Sul web, se cambi spazio, scegli un foglio di calcolo del nuovo spazio prima di collegarlo.",
-        "Premi <strong>Aggiorna avanzamento</strong> per leggere l’ultima versione salvata. L’anteprima mostra lo stato accanto a ogni riga."
+        "Premi <strong>Aggiorna avanzamento</strong> per leggere l’ultima versione salvata. L’anteprima mostra lo stato accanto a ogni riga. L’avanzamento è visibile solo nel foglio di lavoro che hai collegato."
       ],
       "items": [
         "<strong>Riga di origine</strong> è il numero di riga nel file Excel originale, contando l’intestazione come riga 1.",

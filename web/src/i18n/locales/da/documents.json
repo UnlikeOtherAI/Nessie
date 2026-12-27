@@ -179,7 +179,7 @@
       "steps": [
         "Tryk på <strong>Behandl rækker</strong> for at opsætte et batchjob, der arbejder sig gennem filen. Se <taskSets>batchjobs</taskSets>.",
         "Tryk på <strong>Forbind fremskridtsregneark</strong>, og vælg det regneark, hvor dine agenter noterer deres research. Dets første ark skal have kolonnerne <strong>Kilderække</strong> og <strong>Research-status</strong>, og det skal have en gemt version. Du skal have tilladelse til at redigere filen. Hvis du skifter område i webappen, skal du vælge et regneark i det nye område, før du tilknytter det.",
-        "Tryk på <strong>Opdatér fremskridt</strong> for at læse den seneste gemte version. Forhåndsvisningen viser status ved siden af hver række."
+        "Tryk på <strong>Opdatér fremskridt</strong> for at læse den seneste gemte version. Forhåndsvisningen viser status ved siden af hver række. Status vises kun på det ark, du har tilknyttet."
       ],
       "items": [
         "<strong>Kilderække</strong> er rækkenummeret i den oprindelige Excel-fil, hvor overskriftsrækken tæller som række 1.",
