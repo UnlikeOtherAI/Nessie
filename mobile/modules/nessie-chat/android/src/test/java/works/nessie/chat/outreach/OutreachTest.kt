@@ -17,6 +17,7 @@ class OutreachTest {
         rows.add(draft("new"))
         assertEquals(listOf("ready" to 3), confirmed)
         assertEquals(listOf("ready" to 4, "new" to 3), outboxSendAllVersions(rows))
+        assertEquals(listOf("first" to 0), outboxSendAllVersions(listOf(draft("first").put("revision", 0))))
         assertEquals(500, outboxSendAllVersions(List(501) { draft(it.toString()) }).size)
     }
 
