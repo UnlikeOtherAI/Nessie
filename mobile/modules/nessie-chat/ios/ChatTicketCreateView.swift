@@ -15,6 +15,7 @@ import SwiftUI
   @State private var boards: [ChatValue]?
   @State private var projectsFailed = false
   @State private var boardsFailed = false
+  @State private var boardRead = 0
   @State private var projectID = ""
   @State private var boardID = ""
   @State private var store: TicketStore?
@@ -44,7 +45,8 @@ import SwiftUI
   }
 
   private var canCreate: Bool {
-    !busy && !loadingImage && ready && store != nil
+    !busy && !loadingImage && ready && !projectsFailed && !boardsFailed
+      && store?.projectID == projectID && store?.boardID == boardID
       && !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
   }
 
@@ -55,7 +57,7 @@ import SwiftUI
       onClose: { if !busy { cancel() } }
     ) {
       if projectsFailed {
-        NessieErrorState(projectsText("common.forms.actionFailed")) { Task { await loadProjects() } }
+        NessieErrorState(projectsText("directory.error")) { Task { await loadProjects() } }
       } else if let projects {
         if projects.isEmpty {
           NessieNotice(projectsText("taskDialog.noWritableDestination"), tone: .warning).nessiePageMargin()
@@ -73,7 +75,7 @@ import SwiftUI
       restore()
       await loadProjects()
     }
-    .task(id: projectID) { await loadBoards() }
+    .task(id: "\(projectID)/\(boardRead)") { await loadBoards() }
     .task(id: projectID + "/" + boardID) { await makeStore() }
     .onChange(of: draft) { _, next in
       if restored { draftFile.write(next) }
@@ -85,14 +87,20 @@ import SwiftUI
 
   @ViewBuilder private func fields(_ projects: [ChatValue]) -> some View {
     if let problem { NessieNotice(problem, tone: .danger).nessiePageMargin() }
-    NessieFormField(projectsText("taskDialog.project"), isRequired: true,
-                    error: boardsFailed ? projectsText("taskDialog.boardsLoadError") : nil) {
+    NessieFormField(projectsText("taskDialog.project"), isRequired: true) {
       NessieSelect(
         projectsText("taskDialog.project"), selection: projectBinding,
         options: projects.map { NessieOption($0.id, $0["name"].text) })
     }
+    .disabled(busy)
     .nessiePageMargin()
-    if let boards, boards.count > 1 {
+    if boardsFailed {
+      NessieErrorState(projectsText("taskDialog.boardsLoadError"), layout: .inline) {
+        boardsFailed = false
+        boardRead += 1
+      }
+      .nessiePageMargin()
+    } else if let boards, boards.count > 1 {
       NessieFormField(projectsText("taskDialog.board"), isRequired: true) {
         NessieSelect(
           projectsText("taskDialog.board"), selection: boardBinding,
@@ -101,6 +109,7 @@ import SwiftUI
               .joined(separator: " "))
           })
       }
+      .disabled(busy)
       .nessiePageMargin()
     }
     NessieFormField(ticketsText("taskDialog.title"), isRequired: true) {
@@ -133,6 +142,7 @@ import SwiftUI
         guard let next, next != projectID else { return }
         store = nil
         boards = nil
+        boardsFailed = false
         boardID = ""
         ready = false
         projectID = next
@@ -191,18 +201,19 @@ import SwiftUI
   /// The remembered board while it is live, else the project's default board (`resolveTicketBoardId`).
   private func loadBoards() async {
     guard !projectID.isEmpty else { return }
+    let requested = projectID
     boardsFailed = false
     do {
-      let path = "/api/v1/tasks/projects/" + ClientsLink.segment(projectID) + "/boards"
+      let path = "/api/v1/tasks/projects/" + ClientsLink.segment(requested) + "/boards"
       let all = try await api.get(path, forceNetwork: true).items
-      guard !Task.isCancelled else { return }
+      guard !Task.isCancelled, requested == projectID else { return }
       let live = all.filter { $0["managedSourceId"] == .null }
       boards = live
       let kept = remembered["projectId"] == projectID ? remembered["boardId"] ?? "" : ""
       boardID = live.first { $0.id == kept }?.id ?? live.first { $0["isDefault"].yes }?.id
         ?? live.first?.id ?? ""
     } catch {
-      guard !(error is CancellationError) else { return }
+      guard !Task.isCancelled, requested == projectID, !(error is CancellationError) else { return }
       boardsFailed = true
     }
   }

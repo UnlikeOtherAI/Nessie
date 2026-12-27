@@ -1,20 +1,16 @@
 import { useTranslation } from 'react-i18next'
-import type { BoardRecord } from '../../../../facades/boards/hooks'
+import type { useTicketDestination } from '../../../../facades/boards/ticket-destination-hooks'
+import { Button } from '../../../primitives/Button'
 import { Notice } from '../../../primitives/Notice'
 import { FormField } from '../../../shared/FormField'
 import { Select } from '../../../shared/FormControls'
 import { projectBoardName } from '../../../../facades/boards/board-name-presentation'
 
 type TaskDestinationFieldsProps = {
-  boardId: string | null
-  boards: readonly BoardRecord[]
-  boardsFailed: boolean
+  destination: ReturnType<typeof useTicketDestination>
   disabled: boolean
   onBoardChange: (boardId: string) => void
   onProjectChange: (projectId: string) => void
-  projectId: string | null
-  projects: readonly { id: string; name: string }[]
-  projectsLoaded?: boolean
 }
 
 /**
@@ -24,17 +20,24 @@ type TaskDestinationFieldsProps = {
  * names no decision, and the ticket lands on that board either way.
  */
 export const TaskDestinationFields = ({
-  boardId,
-  boards,
-  boardsFailed,
+  destination,
   disabled,
   onBoardChange,
   onProjectChange,
-  projectId,
-  projects,
-  projectsLoaded = false,
 }: TaskDestinationFieldsProps) => {
   const { t } = useTranslation('projects')
+  const { boardId, boards, failure, projectId, projects, projectsLoaded } = destination
+  const recovery = failure ? (
+    <Notice role="alert" size="sm" tone="danger">
+      <div className="flex flex-wrap items-center gap-2">
+        {failure.projects ? t('directory.error') : t('taskDialog.boardsLoadError')}
+        <Button compact disabled={disabled || failure.retrying} onClick={failure.retry} type="button">
+          {t('retry', { ns: 'common' })}
+        </Button>
+      </div>
+    </Notice>
+  ) : null
+  if (failure?.projects) return recovery
   if (projectsLoaded && projects.length === 0) {
     return (
       <Notice role="status" size="sm" tone="warning">
@@ -44,15 +47,9 @@ export const TaskDestinationFields = ({
   }
   return (
     <>
-      {/* Create waits for the project's boards; when they cannot be read the
-          field says why, rather than leaving a disabled button unexplained. */}
-      <FormField
-        error={boardsFailed ? t('taskDialog.boardsLoadError') : undefined}
-        label={t('taskDialog.project')}
-        required
-      >
+      <FormField label={t('taskDialog.project')} required>
         <Select
-          disabled={disabled}
+          disabled={disabled || !projectsLoaded}
           onChange={(event) => onProjectChange(event.target.value)}
           value={projectId ?? ''}
         >
@@ -63,6 +60,7 @@ export const TaskDestinationFields = ({
           ))}
         </Select>
       </FormField>
+      {recovery}
 
       {boards.length > 1 ? (
         <FormField label={t('taskDialog.board')} required>

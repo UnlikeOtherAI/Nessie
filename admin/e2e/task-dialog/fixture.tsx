@@ -231,6 +231,12 @@ const get = async (path: string) => {
   const url = new URL(path, location.origin)
   const route = url.pathname
   if (params.get('fail') === route) throw new ApiClientError('Unavailable', 'INTERNAL', 500)
+  const missing = params.get('destination')
+  if ((missing === 'projects' && route === '/api/v1/tasks/projects')
+    || (missing === 'boards' && route === `/api/v1/tasks/projects/${PROJECT}/boards`)) {
+    params.delete('destination')
+    throw new ApiClientError('Destination unavailable', 'UNAVAILABLE', 503)
+  }
   if (documentLinksFixture.handles(route)) return documentLinksFixture.get(route)
   if (checklistFixture.handles(route)) return checklistFixture.get()
   if (evalsFixture.handles(route)) return evalsFixture.get()

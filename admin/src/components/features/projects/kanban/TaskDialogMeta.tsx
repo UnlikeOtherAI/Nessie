@@ -153,9 +153,7 @@ export const TaskDialogMeta = ({
           labels and the project's fields. */}
       {pickDestination ? (
         <TaskDestinationFields
-          boardId={destination.boardId}
-          boards={destination.boards}
-          boardsFailed={destination.boardsFailed}
+          destination={destination}
           disabled={pending}
           // Another board's labels and type would be refused there
           // (LABEL_NOT_ON_BOARD, TYPE_NOT_ON_BOARD), so a new destination
@@ -168,9 +166,6 @@ export const TaskDialogMeta = ({
             destination.selectProject(nextProjectId)
             patchDraft({ fieldValues: {}, labelIds: [], parentTaskId: null, typeId: null })
           }}
-          projectId={destination.projectId}
-          projects={destination.projects}
-          projectsLoaded={destination.projectsLoaded}
         />
       ) : null}
 

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry loading a ticket’s project or board",
+  "changes": [
+    "If a project or board list fails to load while you’re creating a ticket, retry from the form. Your draft stays available and Create waits for a destination."
+  ]
+}

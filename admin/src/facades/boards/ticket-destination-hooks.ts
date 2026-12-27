@@ -31,10 +31,11 @@ export const useTicketDestination = (enabled: boolean) => {
 
   const projectsQuery = useProjects(enabled)
   const projects = writableTicketProjects(projectsQuery.data ?? [])
-  const projectId = resolveTicketProjectId(remembered, projects)
+  const projectId = projectsQuery.isSuccess ? resolveTicketProjectId(remembered, projects) : null
   const boardsQuery = useProjectBoards(enabled ? projectId ?? undefined : undefined)
-  const boards = (boardsQuery.data ?? []).filter(board => !board.managedSourceId)
+  const boards = boardsQuery.isSuccess ? boardsQuery.data.filter(board => !board.managedSourceId) : []
   const boardId = boardsQuery.isSuccess ? resolveTicketBoardId(remembered, projectId, boards) : null
+  const failed = projectsQuery.isError ? projectsQuery : boardsQuery.isError ? boardsQuery : null
 
   const remember = useCallback((next: TicketDestination) => {
     setStored({ key: storageKey, value: next })
@@ -44,8 +45,12 @@ export const useTicketDestination = (enabled: boolean) => {
   return {
     boardId,
     boards,
-    /** The chosen project's boards could not be read, so nothing can be created there yet. */
-    boardsFailed: boardsQuery.isError,
+    /** Keep the draft and retry only the missing destination read. */
+    failure: failed && {
+      projects: projectsQuery.isError,
+      retry: () => void failed.refetch(),
+      retrying: failed.isFetching,
+    },
     projectId,
     projects,
     projectsLoaded: projectsQuery.isSuccess,
