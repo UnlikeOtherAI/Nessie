@@ -113,6 +113,7 @@ For a platform-created hourly check, the worker can record the check and schedul
 the next one without inference. This requires a single writer with a fresh status,
 a recent completed action or response on the current visible turn and no PR,
 unresolved request, thread wait, move, send or shared blocker. A timestamp change
-alone cannot defer the agent. A released writer remains readable under the
+alone cannot defer the agent. A queued turn or an unlinked PR observed in T3
+invalidates the previous activity evidence. A released writer remains readable under the
 current ticket grant for checking missing settlement receipts.
 A reminder explicitly requested by the agent always fires, even with identical text.

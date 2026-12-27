@@ -39,6 +39,25 @@ type Parent = { projectId: string; threadId: string; latestRunId?: string | null
   activeRunId?: string | null; pendingBackgroundTasks?: boolean | null }
 type Child = z.infer<typeof childRef>
 
+export async function listReviewers(projectId: string,
+  read: (cursor: number, limit: number) => Promise<z.infer<typeof reviewerList>>, incomplete?: () => void) {
+  const listed: (Child | null)[] = []
+  let cursor = 0
+  while (listed.length < 100 && cursor < 100) {
+    const page = await read(cursor, 100 - listed.length)
+    if (page.projectId !== projectId) {
+      incomplete?.()
+      return []
+    }
+    listed.push(...page.threads)
+    if (page.nextCursor === null) return listed
+    if (page.nextCursor <= cursor || !page.threads.length) break
+    cursor = page.nextCursor
+  }
+  incomplete?.()
+  return listed
+}
+
 function directChild(parent: Parent, child: Child) {
   return child.projectId === parent.projectId && child.parentThreadId === parent.threadId
     && child.relationshipToParent === 'subagent'
@@ -67,19 +86,31 @@ async function activeOrigin(read: ReadActivity, parent: Parent, child: Child) {
     && ['running', 'waiting', 'pending'].includes(item.status)
 }
 
-export async function verifiedApprovalKeys(parent: Parent, listed: (Child | null)[], read: ReadActivity) {
+export async function verifiedApprovalKeys(parent: Parent, listed: (Child | null)[], read: ReadActivity,
+  incomplete?: () => void) {
   // A queued run has no authority over approvals in the active run.
-  if (parent.activeRunId && parent.latestRunId !== parent.activeRunId && parent.pendingBackgroundTasks) return []
+  if (parent.activeRunId && parent.latestRunId !== parent.activeRunId && parent.pendingBackgroundTasks) {
+    incomplete?.()
+    return []
+  }
   const origins = parent.childOrigins
   const matching = listed.filter((c): c is Child => !!c && directChild(parent, c) && (origins
-    ? origins.has(fingerprint([c.threadId, parent.latestRunId])) : c.threadId.startsWith(threadPrefix))).slice(0, 8)
-  return (await Promise.all(matching.map(async child => {
+    ? origins.has(fingerprint([c.threadId, parent.latestRunId])) : c.threadId.startsWith(threadPrefix)))
+  if (matching.length > 8 || listed.includes(null)) incomplete?.()
+  return (await Promise.all(matching.slice(0, 8).map(async child => {
     if (!origins && !await activeOrigin(read, parent, child)) return []
     const { thread: t, items } = await read(child.threadId)
-    if (t.threadId !== child.threadId || !directChild(parent, t) || !t.pendingRequestCount
-      || t.archived || t.settled) return []
+    if (t.threadId !== child.threadId || !directChild(parent, t)) {
+      incomplete?.()
+      return []
+    }
+    if (!t.pendingRequestCount || t.archived || t.settled) return []
     return approvalKeys(t, items)
-  }).map(request => request.catch(() => [])))).flat()
+  }).map(request => request.catch(() => {
+    // Preserve positive results from other children without acknowledging an incomplete scan.
+    incomplete?.()
+    return []
+  })))).flat()
 }
 
 type ApprovalItem = { type: string; runId?: string | null; sourceThreadId: string; visibility: string

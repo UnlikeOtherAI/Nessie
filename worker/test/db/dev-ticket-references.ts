@@ -111,10 +111,17 @@ export function referenceTests(fixture: () => { ctx: Parent; seed: TicketWorkSee
     assert.equal(await rearmProgressingSession(prisma, scope, check.id, now), false, 'a different turn')
     await prisma.devTicketWriter.update({ where: { id: sessionId }, data: { lastRunId } })
     f.remote.blocked = true
+    f.remote.queued = randomUUID()
     await f.check()
-    assert.equal(await rearmProgressingSession(prisma, scope, check.id, now), false, 'waiting on another thread')
+    assert.equal(await rearmProgressingSession(prisma, scope, check.id, now), false, 'queued while waiting')
+    f.remote.queued = null
     f.remote.blocked = false
     f.remote.position = 6
+    f.remote.openPr = true
+    await f.check()
+    assert.equal(await rearmProgressingSession(prisma, scope, check.id, now), false, 'unlinked open PR')
+    f.remote.openPr = false
+    f.remote.position = 7
     await f.check()
     await Promise.all([1, 2].map(() => fireTicketWorkReminder(prisma, check.id, { now })))
     assert.equal(await f.wakes(), before)
@@ -182,12 +189,30 @@ export function referenceTests(fixture: () => { ctx: Parent; seed: TicketWorkSee
     assert.ok((await prisma.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })).requestHintAt)
     const retry = await claimDevThreadChecks(prisma, new Date(+now + 11_000), f.work.id)
     assert.deepEqual(retry.map(row => row.id), [sessionId])
-    await f.check()
     const readLink = () => prisma.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })
+    f.remote.failChild = true
+    await f.check()
+    assert.ok((await readLink()).requestHintAt, 'an incomplete reviewer read is not a negative observation')
+    assert.equal(await f.wakes(), before)
+    f.remote.failChild = false
+    f.remote.noCard = true
+    await f.check()
+    assert.ok((await readLink()).requestHintAt, 'an approval ID alone is not a private delivery receipt')
+    assert.equal(await f.wakes(), before + 1)
+    f.remote.noCard = false
+    await f.check()
     assert.equal((await readLink()).requestHintAt, null)
     assert.deepEqual((await beat(3, true)).t3TicketWatch, hint)
     assert.deepEqual((await claim()).map(row => row.id), [sessionId])
+    f.remote.beforeChildRead = async () => {
+      f.remote.beforeChildRead = undefined
+      await beat(4, true)
+    }
     await f.check()
+    assert.ok((await readLink()).requestHintAt, 'the newer hint survives the older observation')
+    assert.deepEqual((await claim()).map(row => row.id), [sessionId])
+    await f.check()
+    assert.equal((await readLink()).requestHintAt, null)
     assert.equal(await f.wakes(), before + 1)
     const alerts = (await f.query()).filter(item => item.verdict === 'approval')
     assert.equal(alerts.length, 1)
@@ -195,7 +220,7 @@ export function referenceTests(fixture: () => { ctx: Parent; seed: TicketWorkSee
     assert.ok(id)
     assert.equal(await prisma.userAlert.count({ where: { approvalRequestId: id, userId: seed.editorId,
       messageId: { not: null } } }), 1)
-    assert.equal((await beat(4, true, true)).t3TicketWatch, undefined)
+    assert.equal((await beat(5, true, true)).t3TicketWatch, undefined)
     assert.deepEqual(await claim(), [])
     assert.equal(f.sentAnswers.size + f.classificationInputs.length, 0)
   })

@@ -67,9 +67,10 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     updatedAt: null as string | null, background: false, blocked: false, hasMore: false,
     position: null as number | null,
     childLists: 0, child: false, hideChild: false, runless: false, lost: false, link: undefined as string | undefined,
-    activity: false, failRead: false,
+    activity: false, failRead: false, failChild: false, noCard: false, openPr: false,
     childOrigin: undefined as string | undefined,
     protectedType: 'secret_request' as 'secret_request' | 'approval_request',
+    beforeChildRead: undefined as undefined | (() => Promise<void>),
     beforeClassification: undefined as undefined | (() => Promise<void>),
     question: null as string | null, protectedItem: null as string | null,
     classification: 'engineering' as 'engineering' | 'scope' | 'spend' | 'unknown' | 'error',
@@ -120,6 +121,10 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
       return response({ projectId: 'demo', nextCursor: null,
         threads: remote.child && !remote.hideChild ? [child, { ...child, threadId: 'fork', relationshipToParent: 'fork' }] : [] })
     }
+    if (name === 't3_thread_read' && args.threadId === child.threadId) {
+      if (remote.failChild) throw new Error('Reviewer read interrupted')
+      await remote.beforeChildRead?.()
+    }
     if (name === 't3_thread_read' && args.threadId === child.threadId) return response({
       thread: { ...child, status: 'running', archived: false, settled: false, pendingRequestCount: 2,
         activeRunId: remote.runless ? null : 'review', providerInstanceId: 'codex', model: 'fixture', updatedAt: at },
@@ -134,6 +139,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     if (name === 't3_thread_read') return response({
       thread: { threadId, projectId: 'demo', title: 'Coordinated writer', archived: remote.archived, settled: false,
         blockedOnThreadWait: remote.blocked, link: remote.link,
+        pullRequests: remote.openPr ? [{ url: 'https://github.com/example/demo/pull/10', state: 'open' }] : [],
         // A background command interrupts the quiet interval without proving a reviewer exists.
         pendingBackgroundTasks: [
           ...(remote.background ? [{ kind: 'command', taskId: 'background-command' }] : []),
@@ -234,7 +240,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
   const check = (humanAuthority?: HumanAuthorityAdmission, real = false) => checkDevThreadRequest(prisma,
     { id: sessionId, workId: work.id, instanceId: env.instanceId!, triggerId },
     parent.mcpSecrets!.resolver, real ? createTicketWorkSeam(prisma, humanAuthority) : update(), connect, routes,
-    { ring, humanAuthority, classifier, realtimeTransport: ctx.realtimeTransport })
+    { ring, humanAuthority, classifier, realtimeTransport: remote.noCard ? undefined : ctx.realtimeTransport })
   const tool = (args: Record<string, unknown>) => runDevThread('dev_thread_coordinate', { ...args, sessionId }, ctx, connect, routes)
   const assign = async (role: string, model = role === 'design' ? 'claude-fable-5' : 'fixture-model',
     sourceDelegationIds?: string[]) => {

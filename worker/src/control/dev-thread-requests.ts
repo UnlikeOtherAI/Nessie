@@ -3,7 +3,7 @@ import { classifyTicketQuestions } from '../run/dev-ticket-question-classifier.j
 import { coordinationSession, endChildNotices, ensureQuestionQueue,
   protectedRequests, recordCoordinationObservations } from '../run/dev-ticket-coordination.js'
 import { checkQueuedContribution, deliverTicketCoordination } from '../run/dev-ticket-coordination-delivery.js'
-import { notifyTicketDecisions } from '../run/dev-ticket-coordination-notice.js'
+import { missingPrivateNotice, notifyTicketDecisions } from '../run/dev-ticket-coordination-notice.js'
 import type { DecisionModelClient, EncryptionKeyRingInput, HumanAuthorityAdmission, PgRealtimeTransport } from '@nessie/runtime'
 import { retrySetupCards } from '../run/execute/approval-suspend.js'
 import { followSession } from '../run/dev-ticket-follow.js'
@@ -185,6 +185,14 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   const fence = { id, threadId: link.threadId, turnKey: link.turnKey, requestCheckAt: link.requestCheckAt,
     updatedAt: link.updatedAt }
   const queued = !!writer && !unresolved && queuedBehindWriter(page, writer.lastRunId)
+  // A queued follow-up can hide a wait on the active run. Even a snapshot
+  // that we cannot adopt must disqualify the last healthy check.
+  if (writer?.lastRunId && (queued || thread.latestRunId !== writer.lastRunId || unresolved
+    || thread.pullRequests?.length)) {
+    await db.$executeRaw`UPDATE workflow_progress_cursors p SET activity_at = NULL FROM dev_thread_links l
+      WHERE l.id = ${id}::uuid AND p.writer_id = l.id AND p.turn = ${writer.lastRunId}
+        AND l.request_check_at IS NOT DISTINCT FROM ${link.requestCheckAt} AND p.activity_at IS NOT NULL`
+  }
   if (!unresolved && writer && !queued && (thread.latestRunId ?? null) !== writer.lastRunId) {
     // A coordinated or workflow writer cannot adopt an outside turn. It can
     // still retire the former turn's notice without reading the new activity.
@@ -205,7 +213,9 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   }
   const closed = thread.settled || thread.archived
   const awaiting = !unresolved && writer && activeTicketTurn(page, writer.lastRunId) && thread.pendingRequestCount > 0
-  const approvals = writer && !unresolved ? await ticketChildApprovals(client, page, writer.lastRunId) : []
+  let incomplete = false
+  const approvals = writer && !unresolved
+    ? await ticketChildApprovals(client, page, writer.lastRunId, () => { incomplete = true }) : []
   const childApproval = approvals.length > 0
   if (queued && !childApproval && !awaiting) return
   if ((awaiting || childApproval) && writer && !coordinated) {
@@ -341,7 +351,8 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   if (!unresolved && (childApproval || !raw.hasMore)) await drain(childApproval)
   // Compare the lease and the signal. A crash, a partial or failed read, or a
   // new request during this check leaves a durable retry for the normal sweep.
-  if (link.requestHintAt && observedSignal && !deliveryPending && !unresolved && !raw.hasMore) {
+  if (link.requestHintAt && observedSignal && !incomplete && !deliveryPending && !unresolved && !raw.hasMore) {
+    if (writer && await missingPrivateNotice(db, writer)) return
     await db.$executeRaw`UPDATE dev_thread_links SET request_hint_at = NULL
       WHERE id = ${id}::uuid AND thread_id = ${link.threadId}
         AND request_hint_at = ${link.requestHintAt} AND request_check_at IS NOT DISTINCT FROM ${link.requestCheckAt}`

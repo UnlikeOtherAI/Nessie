@@ -3,7 +3,7 @@ import type { GitHubRepository } from './github-repository.js'
 import { isT3GroupAction, t3OrganizeCall, T3ThreadGroupSchema, T3ThreadOrganizeSchema, t3RemoteMatches,
   type T3ThreadGroup, type T3ThreadOrganize } from '@nessie/schemas'
 import { randomUUID } from 'node:crypto'
-import { backgroundActivity, reviewerActivity, reviewerList, verifiedApprovalKeys } from './dev-t3-subagents.js'
+import { backgroundActivity, listReviewers, reviewerActivity, reviewerList, verifiedApprovalKeys } from './dev-t3-subagents.js'
 import type { McpToolResult } from '@nessie/mcp-client'
 import { isRejectedMcpCredential } from './mcp-credential-health.js'
 import { safeDevT3Field } from './dev-t3-fields.js'
@@ -287,22 +287,14 @@ export class DevT3Client {
 
   // T3 does not count approvals from delegated reviewers in the parent request count.
   // Only opaque deduplication keys leave this client.
-  async childApprovalKeys(parent: z.infer<typeof thread>) {
+  async childApprovalKeys(parent: z.infer<typeof thread>, incomplete?: () => void) {
     if (!parent.childOrigins?.size && !parent.activeRunId) return []
-    const { projectId } = parent
-    let cursor = 0
-    const listed: z.infer<typeof reviewerList>['threads'] = []
-    while (listed.length < 100 && cursor < 100) {
-      const page = await this.request('t3_thread_list', { projectId, settled: false, includeSubagents: true,
-        statuses: ['running', 'waiting'], cursor, limit: 100 - listed.length }, reviewerList, 5000)
-      if (page.projectId !== projectId) return []
-      listed.push(...page.threads)
-      if (page.nextCursor === null || page.nextCursor <= cursor || !page.threads.length) break
-      cursor = page.nextCursor
-    }
+    const listed = await listReviewers(parent.projectId, (cursor, limit) => this.request('t3_thread_list', {
+      projectId: parent.projectId, settled: false, includeSubagents: true, statuses: ['running', 'waiting'], cursor, limit,
+    }, reviewerList, 5000), incomplete)
     return verifiedApprovalKeys(parent, listed, (threadId, itemId) => this.request('t3_thread_read', {
       threadId, view: 'activity', maxCharsPerItem: 50, runLimit: 1, ...(itemId ? { itemId, limit: 1 } : { limit: 100 }),
-    }, reviewerActivity, 5000))
+    }, reviewerActivity, 5000), incomplete)
   }
 
   async read(threadId: string,

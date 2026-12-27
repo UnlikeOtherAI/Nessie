@@ -251,7 +251,7 @@ export const renderTicketWorkKickoff = (
   facts: TicketWorkKickoffFacts,
   events: readonly TicketWorkKickoffEvent[],
 ): string => [
-  ...ticketKickoffReasons(events),
+  ...(facts.work.status === 'parked' ? [] : ticketKickoffReasons(events)),
   '',
   ...stateBlock(facts),
   '',

@@ -131,13 +131,16 @@ export function activeTicketTurn(page: Awaited<ReturnType<typeof ticketTimeline>
 // A zero parent count says nothing about delegated reviewers. Use the same visibility
 // fence on agent reads and event delivery. A bounded scan can prove presence only.
 export async function ticketChildApprovals(client: DevT3Client, page: Awaited<ReturnType<typeof ticketTimeline>>,
-  lastRunId: string | null) {
+  lastRunId: string | null, incomplete?: () => void) {
   const t = page.thread
   if (!lastRunId || t.archived || t.settled || t.movedTo
     || (t.latestRunId !== lastRunId && !queuedBehindWriter(page, lastRunId))) return []
   const supervising = t.activeRunId ? page.activeTurnVisible && t.activeRunId === lastRunId
     : page.latestTurnVisible && (t.pendingBackgroundTasks || t.blockedOnThreadWait)
-  return supervising ? client.childApprovalKeys(t).catch(() => []) : []
+  return supervising ? client.childApprovalKeys(t, incomplete).catch(() => {
+    incomplete?.()
+    return []
+  }) : []
 }
 
 const isRequestActivity = (type: string) => ['approval_request', 'user_input_request', 'secret_request'].includes(type)

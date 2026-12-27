@@ -1,4 +1,5 @@
-import { APPROVAL_ACTIONS, redactDetectedSecrets } from '@nessie/schemas'
+import { deliveredDecisionCards } from './dev-ticket-coordination-notice.js'
+import { redactDetectedSecrets } from '@nessie/schemas'
 import { type Prisma, type DevThreadLink } from '@prisma/client'
 import { activeTicketTurn, ticketTimeline, isTicketAudienceLineage, ticketAudienceLineage, t3TurnBusy, type DevT3Client } from '@nessie/mcp-manage'
 import { z } from 'zod'
@@ -94,18 +95,7 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
     }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: child ? 49 : 50, select })
     if (child) items.unshift(child)
     const pending = items.filter(i => i.kind === 'question' && i.status === 'human' && i.runId === writer.lastRunId)
-    const cards = pending.length ? await prisma.approvalRequest.findMany({ where: {
-      id: { in: pending.flatMap(i => i.approvalId ? [i.approvalId] : []) },
-      organizationId: scope.organizationId, teamId: scope.teamId, projectId: scope.projectId,
-      taskId: writer.taskId, action: APPROVAL_ACTIONS.ticketCodingDecision,
-    }, select: { id: true, context: true, requiredApproverUserId: true, userAlerts: { where: {
-      organizationId: scope.organizationId, messageId: { not: null },
-    }, select: { userId: true } } } }) : []
-    const delivered = new Set(cards.flatMap(card => {
-      const id = z.object({ itemId: z.string() }).safeParse(card.context).data?.itemId
-      return id && pending.some(i => i.id === id && i.approvalId === card.id)
-        && card.userAlerts.some(a => a.userId === card.requiredApproverUserId) ? [id] : []
-    }))
+    const delivered = await deliveredDecisionCards(prisma, writer, pending)
     const delegations = await prisma.agentDelegation.findMany({ where: {
       id: { in: items.flatMap(item => item.delegationId ? [item.delegationId] : []) },
       coordinatorAgentId: ctx.agentId, returnThreadId: work.threadId, organizationId: scope.organizationId,
