@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Check agent tool access after a partial save",
+  "changes": [
+    "Regression checks cover a successful grant followed by a refusal, the remaining changes on the next attempt, locked tools and the saved state when reopening Access."
+  ]
+}
