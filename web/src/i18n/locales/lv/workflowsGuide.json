@@ -27,7 +27,7 @@
     "title": "Uzzīmēt darbplūsmu",
     "steps": [
       "Atveriet <strong>Admin</strong> → <strong>Automatizācija</strong> → <strong>Darbplūsmas</strong> un izvēlieties <strong>Jauna darbplūsma</strong>.",
-      "Augšā esošajā laukā piešķiriet tai nosaukumu.",
+      "Augšā esošajā laukā piešķiriet tai nosaukumu. Ja iziesiet pirms darbplūsmas izveides, tajā pašā komandā un pārlūkprogrammā vēlreiz atveriet jaunu darbplūsmu, lai atjaunotu melnrakstu.",
       "Pirmo soli pievienojiet no kārtiņām audekla kreisajā pusē vai ar peles labo pogu noklikšķiniet uz audekla. Skārienekrānā turiet pirkstu. Lai sāktu ar trigeri, atlasiet <strong>Trigeri</strong> un pēc tam trigera veidu.",
       "Nākamo soli pievienojiet ar <strong>+</strong> pie iepriekšējā soļa izejas. Jaunais solis tiek novietots aiz tā un savienots.",
       "Atlasiet soli, lai atvērtu <strong>Soļa iestatījumus</strong>. Piešķiriet tam <strong>Nosaukumu</strong> un aizpildiet tā veida laukus.",

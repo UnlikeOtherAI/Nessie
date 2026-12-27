@@ -27,7 +27,7 @@
     "title": "Rita ett arbetsflöde",
     "steps": [
       "Öppna <strong>Admin</strong> → <strong>Automatiseringar</strong> → <strong>Arbetsflöden</strong> och välj <strong>Nytt arbetsflöde</strong>.",
-      "Ge det ett namn i fältet överst.",
+      "Ge det ett namn i fältet överst. Om du lämnar sidan innan du har skapat arbetsflödet kan du återställa utkastet genom att öppna ett nytt arbetsflöde igen i samma team och webbläsare.",
       "Lägg till det första steget från brickorna till vänster på arbetsytan, eller högerklicka på arbetsytan. På en pekskärm, tryck och håll kvar. Om du vill börja med en utlösare väljer du <strong>Utlösare</strong> och sedan typ av utlösare.",
       "Lägg till nästa steg med <strong>+</strong> på föregående steg utgång. Det nya steget placeras efter det och kopplas ihop med det.",
       "Markera ett steg för att öppna <strong>Steginställningar</strong>. Ge det ett <strong>Namn</strong> och fyll i fälten för dess typ.",

@@ -27,7 +27,7 @@
     "title": "Gambar alur kerja",
     "steps": [
       "Buka <strong>Admin</strong> → <strong>Otomatisasi</strong> → <strong>Alur kerja</strong> lalu pilih <strong>Alur kerja baru</strong>.",
-      "Beri nama di kolom di bagian atas.",
+      "Beri nama di kolom di bagian atas. Jika Anda keluar sebelum membuat alur kerja, buka kembali alur kerja baru di tim dan peramban yang sama untuk memulihkan draf.",
       "Tambahkan langkah pertama dari kotak di sebelah kiri kanvas, atau klik kanan kanvas. Di layar sentuh, tekan dan tahan. Untuk memulai dengan pemicu, pilih <strong>Pemicu</strong>, lalu pilih jenis pemicu.",
       "Tambahkan langkah berikutnya dengan <strong>+</strong> pada keluaran langkah sebelumnya. Langkah baru diletakkan setelahnya dan terhubung.",
       "Pilih sebuah langkah untuk membuka <strong>Pengaturan langkah</strong>. Beri <strong>Nama</strong> dan isi kolom sesuai jenisnya.",

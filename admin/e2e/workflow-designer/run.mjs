@@ -1,4 +1,5 @@
 import { exerciseTouchAndV2 } from './touch-and-v2.mjs'
+import { checkNewWorkflowDraft } from './draft-recovery.mjs'
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -462,6 +463,7 @@ try {
     await page.waitForFunction(() => document.querySelectorAll('[data-workflow-node-id]:not([data-workflow-handle-kind])').length === 1)
     assert.equal(await page.getByText('No steps yet').count(), 0)
     await page.getByTestId('workflow-step-settings').waitFor()
+    await checkNewWorkflowDraft(page)
     assert.deepEqual(errors, [])
     await page.close()
   }

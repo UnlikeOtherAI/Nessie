@@ -27,7 +27,7 @@
     "title": "Desenați un flux de lucru",
     "steps": [
       "Deschideți <strong>Admin</strong> → <strong>Automatizări</strong> → <strong>Fluxuri de lucru</strong> și alegeți <strong>Flux de lucru nou</strong>.",
-      "Dați-i un nume în câmpul de sus.",
+      "Dați-i un nume în câmpul de sus. Dacă ieși înainte de a crea fluxul de lucru, deschide din nou un flux nou în aceeași echipă și în același browser pentru a recupera ciorna.",
       "Adăugați primul pas din pătrățelele din stânga pânzei sau faceți clic dreapta pe pânză. Pe un ecran tactil, apăsați și țineți apăsat. Pentru a începe cu un declanșator, alegeți <strong>Declanșatoare</strong>, apoi selectați tipul de declanșator.",
       "Adăugați pasul următor cu <strong>+</strong> de la ieșirea pasului anterior. Pasul nou este așezat după el și legat.",
       "Selectați un pas ca să deschideți <strong>Setările pasului</strong>. Dați-i un <strong>Nume</strong> și completați câmpurile pentru tipul lui.",

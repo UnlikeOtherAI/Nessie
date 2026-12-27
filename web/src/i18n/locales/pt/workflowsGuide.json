@@ -27,7 +27,7 @@
     "title": "Desenhar um fluxo de trabalho",
     "steps": [
       "Abra <strong>Admin</strong> → <strong>Automatizações</strong> → <strong>Fluxos de trabalho</strong> e escolha <strong>Novo fluxo de trabalho</strong>.",
-      "Dê-lhe um nome no campo do topo.",
+      "Dê-lhe um nome no campo do topo. Se sair antes de criar o fluxo de trabalho, volte a abrir um novo fluxo na mesma equipa e no mesmo navegador para recuperar o rascunho.",
       "Acrescente o primeiro passo a partir dos blocos à esquerda da área de desenho, ou clique com o botão direito na área. Num ecrã tátil, carregue e mantenha. Para começar com um gatilho, escolha <strong>Gatilhos</strong> e depois o tipo de gatilho.",
       "Acrescente o passo seguinte com o <strong>+</strong> na saída do passo anterior. O novo passo fica colocado a seguir e ligado.",
       "Selecione um passo para abrir as <strong>Definições do passo</strong>. Dê-lhe um <strong>Nome</strong> e preencha os campos do seu tipo.",
