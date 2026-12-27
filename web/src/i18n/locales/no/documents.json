@@ -111,7 +111,7 @@
         "Du kan publisere vanlige dokumenter fra Dokumenter for en agent du eier, i tråd med organisasjonens godkjenningsregler. I samtalen åpner du godkjenningskortet for å se om den gjennomgåtte versjonen ble publisert. Hvis dokumentet er endret, eller tilgangen din er avsluttet, forklarer kortet hvorfor publiseringen stoppet. Kontroller dokumentet og tilgangen din før du ber om en ny gjennomgang.",
         "<strong>Utkast.</strong> Et dokument merket <strong>Utkast</strong> er ikke publisert ennå. Søk finner det først når det er publisert. Endringer lagres i det samme utkastet frem til det publiseres.",
         "<strong>Etiketter.</strong> Skriv etiketter under teksten; et komma eller mellomrom gjør hver til en merkelapp du kan finne dokumenter etter.",
-        "<strong>Lenker mellom dokumenter.</strong> Skriv <strong>[[</strong> og begynnelsen på en tittel for å lenke til et annet dokument. Finnes det ikke ennå, tilbyr Nessie å opprette det. Et dokument lister dokumentene som lenker til det, under <strong>Lenket fra</strong>.",
+        "<strong>Lenker mellom dokumenter.</strong> Skriv <strong>[[</strong> og begynnelsen på en tittel for å lenke til et annet dokument. Finnes det ikke ennå, tilbyr Nessie å opprette det. Et dokument lister dokumentene som lenker til det, under <strong>Lenket fra</strong>. Trykk på Esc for å lukke forslagene og beholde teksten du skrev.",
         "<strong>Sideassistent.</strong> Knappen <strong>Sideassistent</strong> øverst til høyre åpner en agent ved siden av dokumentet. Den leser dokumentet du er på og kan redigere det for deg, gjennom den samme Rediger og lagre som du bruker."
       ]
     },

@@ -111,7 +111,7 @@
         "Běžné dokumenty v části Dokumenty agenta, kterého vlastníte, můžete publikovat podle pravidel schvalování vaší organizace. V konverzaci otevřete kartu schválení a zjistěte, zda byla posouzená verze publikována. Pokud se dokument změnil nebo váš přístup skončil, karta vysvětlí, proč se publikování zastavilo. Před žádostí o nové posouzení zkontrolujte dokument a svůj přístup.",
         "<strong>Koncepty.</strong> Dokument označený <strong>Koncept</strong> ještě není zveřejněn. Hledání ho najde, až bude. Změny se až do zveřejnění ukládají do stejného konceptu.",
         "<strong>Štítky.</strong> Štítky píšete pod text; čárka nebo mezera promění každý z nich v značku, podle které můžete dokumenty najít.",
-        "<strong>Odkazy mezi dokumenty.</strong> Napište <strong>[[</strong> a začátek názvu a odkážete na jiný dokument. Pokud ještě neexistuje, Nessie nabídne jeho vytvoření. Dokument vypisuje dokumenty, které na něj odkazují, pod <strong>Odkazováno z</strong>.",
+        "<strong>Odkazy mezi dokumenty.</strong> Napište <strong>[[</strong> a začátek názvu a odkážete na jiný dokument. Pokud ještě neexistuje, Nessie nabídne jeho vytvoření. Dokument vypisuje dokumenty, které na něj odkazují, pod <strong>Odkazováno z</strong>. Klávesou Esc zavřete návrhy a ponecháte zadaný text.",
         "<strong>Pomocník stránky.</strong> Tlačítko <strong>Pomocník stránky</strong> vpravo nahoře otevře agenta vedle dokumentu. Čte dokument, na kterém jste, a může ho za vás upravit přes stejné Upravit a uložit, které používáte vy."
       ]
     },

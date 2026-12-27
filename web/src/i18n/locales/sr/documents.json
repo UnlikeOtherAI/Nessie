@@ -111,7 +111,7 @@
         "Redovne dokumente možete objaviti iz oblasti Dokumenti agenta čiji ste vlasnik, u skladu sa pravilima odobravanja vaše organizacije. U razgovoru otvorite karticu odobrenja da vidite da li je pregledana verzija objavljena. Ako se dokument promenio ili vam je pristup prestao, kartica objašnjava zašto je objavljivanje stalo. Pre traženja novog pregleda proverite dokument i svoj pristup.",
         "<strong>Nacrti.</strong> Dokument označen sa <strong>Nacrt</strong> još nije objavljen. Pretraga ga nalazi tek kada bude objavljen. Izmene se čuvaju u istom nacrtu sve do objavljivanja.",
         "<strong>Oznake.</strong> Ukucajte oznake ispod teksta; zarez ili razmak pretvara svaku u etiketu po kojoj možete tražiti dokumente.",
-        "<strong>Veze između dokumenata.</strong> Ukucajte <strong>[[</strong> i početak naslova da povežete drugi dokument. Ako ne postoji, Nessie nudi da ga napravi. Dokument navodi dokumente koji vode do njega pod <strong>Povezano iz</strong>.",
+        "<strong>Veze između dokumenata.</strong> Ukucajte <strong>[[</strong> i početak naslova da povežete drugi dokument. Ako ne postoji, Nessie nudi da ga napravi. Dokument navodi dokumente koji vode do njega pod <strong>Povezano iz</strong>. Pritisnite Esc da zatvorite predloge i zadržite uneti tekst.",
         "<strong>Asistent stranice.</strong> Dugme <strong>Asistent stranice</strong> u gornjem desnom uglu otvara agenta pored dokumenta. Čita dokument na kome ste i može ga menjati umesto vas, preko istog Izmeni i sačuvaj koji koristite vi."
       ]
     },

@@ -111,7 +111,7 @@
         "Mund të publikosh dokumente të zakonshme nga seksioni Dokumentet i një agjenti që zotëron, sipas rregullave të miratimit të organizatës sate. Në bisedë, hap kartën e miratimit për të parë nëse versioni i rishikuar është publikuar. Nëse dokumenti ka ndryshuar ose qasja jote ka mbaruar, karta shpjegon pse u ndal publikimi. Kontrollo dokumentin dhe qasjen tënde përpara se të kërkosh një rishikim të ri.",
         "<strong>Draftet.</strong> Një dokument i shënuar <strong>Draft</strong> nuk është publikuar ende. Kërkimi e gjen vetëm kur të jetë. Ndryshimet ruhen në të njëjtin draft deri në publikim.",
         "<strong>Etiketat.</strong> Shkruani etiketat nën tekst; një presje ose hapësirë e kthen çdo etiketë në një shenjë me të cilën mund të gjeni dokumente.",
-        "<strong>Lidhjet mes dokumenteve.</strong> Shkruani <strong>[[</strong> dhe fillimin e një titulli për të lidhur një dokument tjetër. Nëse nuk ekziston ende, Nessie ju ofron ta krijojë. Një dokument liston dokumentet që lidhen me të nën <strong>Lidhur nga</strong>.",
+        "<strong>Lidhjet mes dokumenteve.</strong> Shkruani <strong>[[</strong> dhe fillimin e një titulli për të lidhur një dokument tjetër. Nëse nuk ekziston ende, Nessie ju ofron ta krijojë. Një dokument liston dokumentet që lidhen me të nën <strong>Lidhur nga</strong>. Shtypni Esc për të mbyllur sugjerimet dhe për të ruajtur tekstin që shkruat.",
         "<strong>Asistenti i faqes.</strong> Butoni <strong>Asistenti i faqes</strong> në krye djathtas hap një agjent pranë dokumentit. Ai lexon dokumentin ku jeni dhe mund ta redaktojë për ju, përmes të njëjtit Redakto dhe Ruaj që përdorni ju."
       ]
     },

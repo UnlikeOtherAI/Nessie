@@ -111,7 +111,7 @@
         "Możesz publikować zwykłe dokumenty z sekcji Dokumenty należącego do Ciebie agenta zgodnie z zasadami zatwierdzania w Twojej organizacji. W rozmowie otwórz kartę zatwierdzenia, aby sprawdzić, czy przejrzana wersja została opublikowana. Jeśli dokument się zmienił albo twój dostęp wygasł, karta wyjaśnia, dlaczego publikacja została wstrzymana. Zanim poprosisz o nowy przegląd, sprawdź dokument i swój dostęp.",
         "<strong>Szkice.</strong> Dokument oznaczony jako <strong>Szkic</strong> nie jest jeszcze opublikowany. Wyszukiwarka znajdzie go dopiero po publikacji. Zmiany zapisują się w tym samym szkicu aż do jego opublikowania.",
         "<strong>Etykiety.</strong> Wpisz etykiety pod tekstem; przecinek lub spacja zamienia każdą w znacznik, po którym znajdziesz dokumenty.",
-        "<strong>Linki między dokumentami.</strong> Wpisz <strong>[[</strong> i początek tytułu, by podlinkować inny dokument. Jeśli jeszcze nie istnieje, Nessie proponuje jego utworzenie. Dokument wymienia dokumenty, które do niego linkują, w sekcji <strong>Linkowane z</strong>.",
+        "<strong>Linki między dokumentami.</strong> Wpisz <strong>[[</strong> i początek tytułu, by podlinkować inny dokument. Jeśli jeszcze nie istnieje, Nessie proponuje jego utworzenie. Dokument wymienia dokumenty, które do niego linkują, w sekcji <strong>Linkowane z</strong>. Naciśnij Esc, aby zamknąć sugestie i zachować wpisany tekst.",
         "<strong>Asystent strony.</strong> Przycisk <strong>Asystent strony</strong> w prawym górnym rogu otwiera agenta obok dokumentu. Czyta dokument, na którym jesteś, i może go za ciebie edytować, tą samą drogą Edytuj i zapisz, której ty używasz."
       ]
     },

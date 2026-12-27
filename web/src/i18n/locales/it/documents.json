@@ -111,7 +111,7 @@
         "Puoi pubblicare documenti ordinari dalla sezione Documenti di un agente di cui sei proprietario, secondo le regole di approvazione della tua organizzazione. Nella conversazione, apri la scheda di approvazione per vedere se è stata pubblicata la versione revisionata. Se il documento è cambiato o il tuo accesso è terminato, la scheda spiega perché la pubblicazione si è fermata. Controlla il documento e il tuo accesso prima di chiedere una nuova revisione.",
         "<strong>Bozze.</strong> Un documento contrassegnato come <strong>Bozza</strong> non è ancora pubblicato. La ricerca lo trova solo una volta pubblicato. Le modifiche vengono salvate nella stessa bozza fino alla pubblicazione.",
         "<strong>Etichette.</strong> Digita le etichette sotto il testo; una virgola o uno spazio trasforma ciascuna in un tag con cui puoi trovare i documenti.",
-        "<strong>Link tra documenti.</strong> Digita <strong>[[</strong> e l’inizio di un titolo per collegare un altro documento. Se non esiste ancora, Nessie propone di crearlo. Un documento elenca i documenti che lo collegano sotto <strong>Collegato da</strong>.",
+        "<strong>Link tra documenti.</strong> Digita <strong>[[</strong> e l’inizio di un titolo per collegare un altro documento. Se non esiste ancora, Nessie propone di crearlo. Un documento elenca i documenti che lo collegano sotto <strong>Collegato da</strong>. Premi Esc per chiudere i suggerimenti e mantenere il testo digitato.",
         "<strong>Assistente della pagina.</strong> Il pulsante <strong>Assistente della pagina</strong> in alto a destra apre un agente accanto al documento. Legge il documento su cui sei e può modificarlo per te, tramite le stesse modifiche e il salvataggio che usi tu."
       ]
     },

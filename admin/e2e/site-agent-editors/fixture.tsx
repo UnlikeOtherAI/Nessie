@@ -23,6 +23,14 @@ const tools = createPageTools({ document, epoch: () => epoch, roots: () => [docu
   back: () => undefined, showHelp: () => false,
   onCapabilitiesChanged: () => { epoch = crypto.randomUUID(); retirements++ },
 })
+const search = async (path: string, body: { query?: string }) => {
+  if (path !== '/api/v1/knowledge/search' || body.query !== 'Plan') return []
+  return [{
+    page: { id: 'aa000000-0000-4000-8000-000000000001', spaceId: 'aa000000-0000-4000-8000-000000000002',
+      title: 'Planning notes', summary: null },
+    snippet: 'Planning notes',
+  }]
+}
 const Fixture = () => {
   const [markdown, setMarkdown] = useState('PRIVATE_MARKDOWN_ORIGINAL')
   const [documentBody, setDocumentBody] = useState('<p>PRIVATE_DOCUMENT_ORIGINAL</p>')
@@ -52,7 +60,7 @@ const Fixture = () => {
 const root = createRoot(document.getElementById('root')!)
 root.render(<I18nextProvider i18n={localization}>
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })}>
-    <ApiClientProvider client={{ get: async () => [], post: async () => [] } as unknown as ApiClient}>
+    <ApiClientProvider client={{ get: async () => [], post: search } as unknown as ApiClient}>
       <Fixture />
     </ApiClientProvider>
   </QueryClientProvider>
