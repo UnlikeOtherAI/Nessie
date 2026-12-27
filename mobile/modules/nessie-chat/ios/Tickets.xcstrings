@@ -13464,6 +13464,59 @@
         }
       }
     },
+    "taskDialog.createUnconfirmed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We couldn’t confirm whether the ticket was created. Check the board before trying again."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We couldn’t confirm whether the ticket was created. Check the board before trying again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We couldn’t confirm whether the ticket was created. Check the board before trying again."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nepodařilo se ověřit, zda se úkol vytvořil. Než to zkusíte znovu, zkontrolujte nástěnku."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wir konnten nicht bestätigen, ob das Ticket erstellt wurde. Prüfe das Board, bevor du es erneut versuchst."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hemos podido confirmar si se creó la tarea. Comprueba el tablero antes de volver a intentarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de confirmer la création du ticket. Vérifiez le tableau avant de réessayer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile confermare la creazione del ticket. Controlla la bacheca prima di riprovare."
+          }
+        }
+      }
+    },
     "taskDialog.unknownError": {
       "extractionState": "manual",
       "localizations": {

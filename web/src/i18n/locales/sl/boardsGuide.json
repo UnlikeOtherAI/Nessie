@@ -93,7 +93,7 @@
       "Izberite <strong>Ustvari nalogo</strong>. Naloga se pojavi v prvem stolpcu table."
     ],
     "after": [
-      "Če zaprete pogovorno okno, preden ustvarite nalogo, vaš osnutek shranjen za naslednjič."
+      "Če zaprete pogovorno okno, preden ustvarite nalogo, vaš osnutek shranjen za naslednjič. Če Nessie ne more potrditi, ali je bila naloga ustvarjena, pred ponovnim poskusom preverite tablo, da ne ustvarite dvojnika."
     ]
   },
   "ticketNumbers": {

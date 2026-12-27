@@ -75,7 +75,7 @@ internal suspend fun TicketStore.saveText(title: String, detail: String, points:
         if (kept.length() > 0) body.put("fieldValues", kept)
     }
     if (boardId.isNotEmpty()) body.put("boardId", boardId)
-    return session.post("/api/v1/tasks", body).id.ifEmpty { null }
+    return confirmedTicketId { session.post("/api/v1/tasks", body).id }
 }
 
 /** Nothing, or an empty string or array: a field left blank. */

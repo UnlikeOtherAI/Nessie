@@ -297,6 +297,7 @@
     "emptyAfter": "a vytvořte první prostor projektu."
   },
   "taskDialog": {
+    "createUnconfirmed": "Nepodařilo se ověřit, zda se úkol vytvořil. Než to zkusíte znovu, zkontrolujte nástěnku.",
     "unknownError": "Došlo k neočekávané chybě.",
     "updateStatusError": "Stav se nepodařilo změnit.",
     "unarchiveError": "Úkol se nepodařilo obnovit z archivu.",

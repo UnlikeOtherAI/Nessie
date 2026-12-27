@@ -93,7 +93,7 @@
       "Izaberite <strong>Kreiraj zadatak</strong>. Tiket se pojavljuje u prvoj koloni table."
     ],
     "after": [
-      "Ako zatvorite dijalog prije nego što kreirate tiket, vaš nacrt se čuva za sljedeći put."
+      "Ako zatvorite dijalog prije nego što kreirate tiket, vaš nacrt se čuva za sljedeći put. Ako Nessie ne može potvrditi da je tiket kreiran, provjerite tablu prije novog pokušaja da ne napravite duplikat."
     ]
   },
   "ticketNumbers": {

@@ -93,7 +93,7 @@
       "Zvolte <strong>Vytvořit úkol</strong>. Úkol se objeví v prvním sloupci nástěnky."
     ],
     "after": [
-      "Pokud dialog zavřete dřív, než úkol vytvoříte, váš koncept se uchová pro příště."
+      "Pokud dialog zavřete dřív, než úkol vytvoříte, váš koncept se uchová pro příště. Pokud Nessie nemůže potvrdit vytvoření úkolu, zkontrolujte před dalším pokusem nástěnku, abyste úkol nevytvořili dvakrát."
     ]
   },
   "ticketNumbers": {

@@ -93,7 +93,7 @@
       "<strong>Görev oluştur</strong>’u seçin. Görev panonun ilk sütununda görünür."
     ],
     "after": [
-      "Görevi oluşturmadan iletişim kutusunu kapatırsanız, taslağınız bir sonraki sefer için saklanır."
+      "Görevi oluşturmadan iletişim kutusunu kapatırsanız, taslağınız bir sonraki sefer için saklanır. Nessie görevin oluşturulduğunu doğrulayamazsa aynı görevi iki kez oluşturmamak için yeniden denemeden önce panoyu kontrol edin."
     ]
   },
   "ticketNumbers": {

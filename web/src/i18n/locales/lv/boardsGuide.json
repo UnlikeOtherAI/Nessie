@@ -93,7 +93,7 @@
       "Izvēlieties <strong>Izveidot uzdevumu</strong>. Uzdevums parādās dēļa pirmajā kolonnā."
     ],
     "after": [
-      "Ja aizverat dialoglodziņu, pirms uzdevuma izveides, jūsu melnraksts tiek saglabāts nākamreiz."
+      "Ja aizverat dialoglodziņu, pirms uzdevuma izveides, jūsu melnraksts tiek saglabāts nākamreiz. Ja Nessie nevar apstiprināt, vai uzdevums ir izveidots, pirms atkārtota mēģinājuma pārbaudiet dēli, lai neizveidotu dublikātu."
     ]
   },
   "ticketNumbers": {

@@ -297,6 +297,7 @@
     "emptyAfter": "pour créer le premier espace de ce projet."
   },
   "taskDialog": {
+    "createUnconfirmed": "Impossible de confirmer la création du ticket. Vérifiez le tableau avant de réessayer.",
     "unknownError": "Une erreur est survenue.",
     "updateStatusError": "Impossible de modifier le statut.",
     "unarchiveError": "Impossible de restaurer la tâche de l’archive.",

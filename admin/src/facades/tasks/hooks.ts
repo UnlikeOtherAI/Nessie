@@ -14,6 +14,7 @@ import { useMutation } from '../../providers/useContentMutation'
 import { iterationKeys } from '../iterations/keys'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { followTicketWorkAfterMove } from '../ticket-work/hooks'
+import { createTask, taskCreationUnconfirmed, type CreateTaskInput } from './create'
 import { taskKeys } from './keys'
 import {
   patchOptimisticTaskStatus,
@@ -31,23 +32,7 @@ export type AssignableUser = {
   colour?: PersonColour | null
 }
 
-export type CreateTaskInput = {
-  title: string
-  purpose?: string
-  detail?: string
-  projectId?: string
-  boardId?: string
-  iterationId?: string
-  storyPoints?: number
-  priority?: TaskPriority
-  dueDate?: string | null
-  assigneeUserId?: string
-  assigneeAgentId?: string
-  labelIds?: string[]
-  typeId?: string
-  parentTaskId?: string
-  attachmentIds?: string[]
-}
+export type { CreateTaskInput } from './create'
 
 export type UpdateTaskInput = {
   id: string
@@ -90,9 +75,12 @@ export const useTaskAssignees = (options?: { enabled?: boolean }) =>
 export const useCreateTask = () =>
   useApiMutation({
     mutationFn: (api, input: CreateTaskInput) =>
-      observeProductOperation('task_create', () => api.post<TaskRecord>('/api/v1/tasks', input)),
-    invalidate: (_task, input) =>
-      input.parentTaskId ? [taskKeys.all, taskKeys.presented(input.parentTaskId)] : [taskKeys.all],
+      observeProductOperation('task_create', () => createTask(api, input)),
+    retry: false,
+    invalidateOnSettled: (_task, error, input) => {
+      if (error && !taskCreationUnconfirmed(error)) return []
+      return input.parentTaskId ? [taskKeys.all, taskKeys.presented(input.parentTaskId)] : [taskKeys.all]
+    },
   })
 
 export const useUpdateTask = () =>

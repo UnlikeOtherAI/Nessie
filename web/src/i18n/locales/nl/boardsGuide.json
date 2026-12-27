@@ -93,7 +93,7 @@
       "Kies <strong>Taak aanmaken</strong>. Het ticket verschijnt in de eerste kolom van het bord."
     ],
     "after": [
-      "Als je het venster sluit voordat je het ticket aanmaakt, wordt je concept voor de volgende keer bewaard."
+      "Als je het venster sluit voordat je het ticket aanmaakt, wordt je concept voor de volgende keer bewaard. Als Nessie niet kan bevestigen dat het ticket is aangemaakt, controleer dan eerst het bord voordat je het opnieuw probeert om een dubbel ticket te voorkomen."
     ]
   },
   "ticketNumbers": {

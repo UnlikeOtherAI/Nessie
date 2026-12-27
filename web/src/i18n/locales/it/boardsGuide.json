@@ -93,7 +93,7 @@
       "Scegli <strong>Crea attività</strong>. Il ticket compare nella prima colonna della bacheca."
     ],
     "after": [
-      "Se chiudi la finestra prima di creare il ticket, la tua bozza viene conservata per la prossima volta."
+      "Se chiudi la finestra prima di creare il ticket, la tua bozza viene conservata per la prossima volta. Se Nessie non può confermare la creazione del ticket, controlla la bacheca prima di riprovare per evitare duplicati."
     ]
   },
   "ticketNumbers": {

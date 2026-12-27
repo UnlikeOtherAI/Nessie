@@ -93,7 +93,7 @@
       "Válassza a <strong>Feladat létrehozása</strong> lehetőséget. A jegy a tábla első oszlopában jelenik meg."
     ],
     "after": [
-      "Ha a jegy létrehozása előtt bezárja a párbeszédablakot, a piszkozata megmarad a következő alkalomra."
+      "Ha a jegy létrehozása előtt bezárja a párbeszédablakot, a piszkozata megmarad a következő alkalomra. Ha a Nessie nem tudja megerősíteni a jegy létrehozását, újabb próbálkozás előtt ellenőrizd a táblát, nehogy kétszer hozd létre a jegyet."
     ]
   },
   "ticketNumbers": {

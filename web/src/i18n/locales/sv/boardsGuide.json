@@ -93,7 +93,7 @@
       "Välj <strong>Skapa uppgift</strong>. Ärendet visas i tavlans första kolumn."
     ],
     "after": [
-      "Om du stänger dialogen innan du skapar ärendet sparas ditt utkast till nästa gång."
+      "Om du stänger dialogen innan du skapar ärendet sparas ditt utkast till nästa gång. Om Nessie inte kan bekräfta att ärendet har skapats kontrollerar du tavlan innan du försöker igen för att undvika dubbletter."
     ]
   },
   "ticketNumbers": {

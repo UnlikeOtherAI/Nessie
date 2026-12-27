@@ -297,6 +297,7 @@
     "emptyAfter": "para crear el primer espacio de este proyecto."
   },
   "taskDialog": {
+    "createUnconfirmed": "No hemos podido confirmar si se creó la tarea. Comprueba el tablero antes de volver a intentarlo.",
     "unknownError": "Se produjo un error.",
     "updateStatusError": "No se pudo actualizar el estado.",
     "unarchiveError": "No se pudo restaurar la tarea del archivo.",

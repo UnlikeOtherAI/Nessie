@@ -93,7 +93,7 @@
       "Vælg <strong>Opret opgave</strong>. Ticketet vises i tavlens første kolonne."
     ],
     "after": [
-      "Lukker du dialogen, før ticketet er oprettet, gemmes dit udkast til næste gang."
+      "Lukker du dialogen, før ticketet er oprettet, gemmes dit udkast til næste gang. Hvis Nessie ikke kan bekræfte, at dit ticket er oprettet, skal du tjekke tavlen, før du prøver igen, så du undgår dubletter."
     ]
   },
   "ticketNumbers": {

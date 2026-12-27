@@ -11,7 +11,7 @@ extension TicketStore {
   /// One write while the sheet shows it busy. A refusal is said on the sheet's line, and the fields
   /// go on showing what the ticket holds. False when it was refused or another write is still running.
   @discardableResult
-  func write(_ fallback: String, _ work: () async throws -> Void) async -> Bool {
+  func write(_ fallback: String, unconfirmed: String? = nil, _ work: () async throws -> Void) async -> Bool {
     guard !writing else { return false }
     writing = true
     refusal = nil
@@ -23,7 +23,12 @@ extension TicketStore {
       return true
     } catch {
       guard api.isActive, !(error is CancellationError) else { return false }
-      refusal = TicketRefusal.message(error, fallback: fallback)
+      let failure = error as? ChatFailure
+      if let unconfirmed, failure?.refusedDefinitively != true, failure?.code != "UOA_AUTHORIZATION_UNAVAILABLE" {
+        refusal = unconfirmed
+      } else {
+        refusal = TicketRefusal.message(error, fallback: fallback)
+      }
       return false
     }
   }
@@ -56,8 +61,9 @@ extension TicketStore {
       mergeDraft(into: &body)
       if !boardID.isEmpty { body["boardId"] = boardID }
       var created: String?
-      let saved = await write(fallback) {
+      let saved = await write(fallback, unconfirmed: ticketsText("taskDialog.createUnconfirmed")) {
         let record = try await api.get("/api/v1/tasks", "POST", body)
+        guard UUID(uuidString: record.id) != nil else { throw URLError(.badServerResponse) }
         created = record.id
       }
       return saved ? created : nil
