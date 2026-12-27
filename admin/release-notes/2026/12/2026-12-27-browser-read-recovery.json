@@ -3,6 +3,6 @@
   "audience": "system",
   "title": "Retry a browser list that didn’t load",
   "changes": [
-    "In Connected accounts and the conversation browser picker, a failed read now offers Retry. Nessie waits for a successful check before suggesting that you connect a browser."
+    "In Connected accounts and the conversation browser picker, Retry stays available when a list fails to load. Other lists keep updating. Nessie waits for a successful check before suggesting that you connect a browser."
   ]
 }

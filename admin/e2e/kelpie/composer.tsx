@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { KelpieAccountDevice, KelpieJobSummary } from '@nessie/schemas'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
@@ -43,7 +43,7 @@ export const KelpieComposerFixture = ({ devices, jobs }: {
     if (!path.startsWith('/api/v1/integrations/kelpie/devices')) return jobs
     if (fail.current) {
       fail.current = false
-      throw new Error('Browser read refused')
+      throw new ApiClientError('Browser read refused', 'FORBIDDEN', 403)
     }
     return devices
   },

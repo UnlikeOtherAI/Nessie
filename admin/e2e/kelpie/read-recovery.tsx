@@ -1,17 +1,16 @@
 import { useEffect, useState } from 'react'
-import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { KelpieAccountDevice, KelpieJobSummary } from '@nessie/schemas'
 import { KelpiePanel } from '../../src/components/features/kelpie/KelpiePanel'
 
-/** Background queries don't poll. Keep that condition until this fixture
- * unmounts so only a manual Retry can recover a failed read. */
+/** Background cases count manual requests. The foreground case also exercises polling. */
 export const BrowserReadFixture = ({ devices, jobs, state }: {
   devices: KelpieAccountDevice[]; jobs: KelpieJobSummary[]; state: 'error' | 'devices-error' | 'jobs-error'
 }) => {
   const [queries] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }))
   useEffect(() => {
-    focusManager.setFocused(false)
+    focusManager.setFocused(new URLSearchParams(location.search).has('foreground'))
     return () => focusManager.setFocused(undefined)
   }, [])
   const [api] = useState(() => {
@@ -23,7 +22,7 @@ export const BrowserReadFixture = ({ devices, jobs, state }: {
       reads[name]++
       document.documentElement.dataset[name] = String(reads[name])
       if ((state === 'error' || state === name + '-error') && reads[name] === 1) {
-        throw new Error('Browser read refused')
+        throw new ApiClientError('Browser read refused', 'FORBIDDEN', 403)
       }
       if (state === 'error') return []
       return name === 'devices' ? devices : jobs

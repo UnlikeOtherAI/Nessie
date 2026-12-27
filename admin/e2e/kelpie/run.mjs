@@ -101,6 +101,19 @@ try {
       }
       await page.screenshot({ path: resolve(screenshots, `${state}-${width}.png`), fullPage: true })
     }
+    // A failing device read must leave Retry in place while healthy activity still refreshes.
+    await page.goto(`${ADMIN_URL}/e2e/kelpie/index.html?state=devices-error&foreground=1`)
+    const home = page.getByRole('region', { name: 'Your browsers', exact: true })
+    const retry = home.getByRole('button', { name: 'Retry', exact: true })
+    await retry.waitFor()
+    await retry.focus()
+    await page.waitForFunction(() => Number(document.documentElement.dataset.jobs) >= 2)
+    assert.equal(await page.locator('html').getAttribute('data-devices'), '1')
+    assert.equal(await retry.evaluate(button => button === document.activeElement), true)
+    await retry.click()
+    await home.getByRole('button', { name: 'Disconnect Studio Mac', exact: true }).waitFor()
+    await page.waitForFunction(() => Number(document.documentElement.dataset.devices) >= 3)
+    assert.equal(await retry.count(), 0)
     assert.deepEqual(errors, [])
     await context.close()
   }
