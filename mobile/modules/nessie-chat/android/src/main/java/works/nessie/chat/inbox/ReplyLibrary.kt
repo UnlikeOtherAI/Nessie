@@ -52,7 +52,7 @@ internal fun InboxTemplatePicker(
     }
     NessieSheet(session.inbox("templates.composer.insert"), true, close) {
         if (read.failed) NessieErrorState(session.inbox("tickets.retry"), onRetry = actions::refresh)
-        else if (read.loading) NessieSpinner(label = session.copy("Loading…"))
+        else if (read.initialLoading) NessieSpinner(label = session.copy("Loading…"))
         else if (read.value.isNullOrEmpty()) {
             PageNote(session.inbox("templates.composer.empty", "channel" to session.inbox("providers.$provider")))
             PageButton(session.inbox("templates.composer.manage")) { close(); session.open("/comms/outreach?tab=templates") }
@@ -83,7 +83,7 @@ internal fun InboxSavedPicker(session: PageSession, draft: String, close: () -> 
     var writing by remember(space?.id) { mutableStateOf(false) }
     val enabled = actions.busy == null
     NessieSheet(session.inbox("composer.savedReplies"), true, { if (enabled) close() }) {
-        if (read.loading) NessieSpinner(label = session.copy("Loading…"))
+        if (read.initialLoading) NessieSpinner(label = session.copy("Loading…"))
         else if (read.failed) NessieErrorState(session.inbox("saved.picker.unavailable"), onRetry = actions::refresh)
         else if (space == null) {
             NessieEmptyState(session.inbox("saved.noSpaces"))
@@ -135,7 +135,7 @@ private fun SavedReplySearch(session: PageSession, space: String, actions: PageA
             it.obj("publishedVersion").text("body").isNotBlank() }
     val next = pages.value?.obj("meta")?.text("nextCursor").orEmpty()
     NessieSearchField(query, { query = it }, placeholder = session.inbox("saved.search"))
-    if (pages.loading) NessieSpinner(label = session.copy("Loading…"))
+    if (pages.initialLoading) NessieSpinner(label = session.copy("Loading…"))
     else if (pages.failed) NessieErrorState(session.inbox("saved.picker.unavailable"), onRetry = actions::refresh)
     else if (hits.isEmpty()) NessieEmptyState(session.inbox("saved.picker.empty"))
     hits.forEach { hit ->

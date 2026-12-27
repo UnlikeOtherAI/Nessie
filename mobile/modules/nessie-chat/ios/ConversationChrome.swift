@@ -33,6 +33,24 @@ struct ConversationChrome<Content: View>: View {
   @ViewBuilder let content: () -> Content
   @State private var requested = "messages"
 
+  @State private var availability: ChatValue = .null
+  @State private var availabilityScope: [String] = []
+  @State private var availabilityExpired = false
+
+  private var reading: ChatAgentAvailability? {
+    guard let agent = context.directAgent, context.channel["type"].text == "dm",
+      !context.channel["isGroupDm"].yes else { return nil }
+    let reading = ChatAgentAvailability(agent: agent, privateRoom: true)
+    return reading.applies ? reading : nil
+  }
+
+  private var scope: [String] { [api.generation, context.channel.id, reading?.agent.id ?? ""] }
+  private var value: ChatValue { availabilityScope == scope ? availability : .null }
+  private var needsRecord: Bool {
+    context.directAgent != nil && !context.thread.isEmpty
+      && context.thread != context.channel["defaultThreadId"].text && direct == nil
+  }
+
   private var direct: DirectConversation? { context.direct(controller.extras) }
   private var dashboard: Bool { !context.channel["dashboardId"].text.isEmpty }
   private var isThread: Bool { ChatPath.parts(path).count == 4 }
@@ -87,7 +105,7 @@ struct ConversationChrome<Content: View>: View {
   }
 
   private func select(_ id: String) {
-    guard controller.current(api, path), tabs.contains(where: { $0.id == id }) else { return }
+    guard !needsRecord, controller.current(api, path), tabs.contains(where: { $0.id == id }) else { return }
     if id == "conversations" {
       if isThread { navigate("/channels/" + context.channel.id) }
       return
@@ -152,10 +170,9 @@ struct ConversationChrome<Content: View>: View {
   }
 
   @ViewBuilder private var notices: some View {
-    if let agent = context.directAgent, context.channel["type"].text == "dm", !context.channel["isGroupDm"].yes {
-      ChatAgentAvailabilityView(
-        api: api, agent: agent, privateRoom: true, ownsRoom: context.channel["dmUserId"].text == api.userID,
-        navigate: navigate)
+    if reading != nil, context.channel["dmUserId"].text == api.userID,
+      value["inference"]["provider"].text == "executor/chatgpt" {
+      ChatAgentPlanUsage(source: value["inference"], navigate: navigate)
     }
     if let press = controller.move {
       switch press.status {
@@ -192,14 +209,45 @@ struct ConversationChrome<Content: View>: View {
       NessieTabStrip(
         selection: Binding(get: { selection }, set: select),
         tabs: tabs.map { NessieTab($0.id, $0.label) })
-      notices
-      ZStack {
-        content()
-          .opacity(selection == "messages" ? 1 : 0)
-          .allowsHitTesting(selection == "messages")
-          .accessibilityHidden(selection != "messages")
-        if selection != "messages" { panel.background(palette.surface) }
+        .disabled(needsRecord)
+      if !needsRecord { notices }
+      ZStack(alignment: .top) {
+        if needsRecord {
+          if controller.recordResolved {
+            NessieErrorState(L("Conversation unavailable")) { Task { await controller.load() } }
+          } else {
+            NessieSpinner(L("Loading…"))
+          }
+        } else {
+          content()
+            .opacity(selection == "messages" ? 1 : 0)
+            .allowsHitTesting(selection == "messages")
+            .accessibilityHidden(selection != "messages")
+          if selection != "messages" { panel.background(palette.surface) }
+        }
       }
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+      .environment(\.chatAgentStatus, reading.flatMap {
+        ChatAgentStatus($0, value: availabilityExpired ? .null : value)
+      })
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    .task(id: scope + [api.owner, String(needsRecord)]) {
+      guard !needsRecord, let reading else { return }
+      while !Task.isCancelled && api.isActive {
+        let result = try? await api.get("/api/v1/agents/" + reading.agent.id + "/availability")
+        guard !Task.isCancelled, api.isActive else { return }
+        availabilityScope = scope
+        availabilityExpired = false
+        availability = result ?? .null
+        do { try await Task.sleep(for: .seconds(30)) } catch { return }
+      }
+    }
+    .task(id: scope + [value["validUntil"].text]) {
+      // An old answer must stop showing green even when the next poll stalls.
+      guard let until = chatDate(value["validUntil"].text), until > Date() else { return }
+      do { try await Task.sleep(for: .seconds(until.timeIntervalSinceNow)) } catch { return }
+      availabilityExpired = true
     }
     .onChange(of: path, initial: true) { _, next in
       requested = ChatPath.tab(next) ?? "messages"

@@ -39,7 +39,7 @@
   "talk": {
     "title": "4. Habla con el agente",
     "steps": [
-      "Pulsa <strong>Abrir conversación</strong> en la página del agente. Un punto verde junto al nombre del agente, arriba, dice <strong>Modelo local en línea</strong> cuando pasas el cursor sobre él.",
+      "Pulsa <strong>Abrir conversación</strong> en la página del agente. Un punto verde junto al nombre del agente, arriba, dice <strong>Modelo local en línea</strong> cuando pasas el cursor sobre él. En la aplicación móvil, el punto sobre la imagen del agente indica el estado del modelo local. El verde significa que está conectado, el rojo que está desconectado y el gris que se desconoce su estado.",
       "Escribe «Escribe una frase corta para la pizarra sobre la tarta de zanahoria de hoy, a 3 £ la porción.» y envíalo. El agente responde. La primera respuesta puede tardar más mientras se carga el modelo."
     ]
   },

@@ -39,7 +39,7 @@
   "talk": {
     "title": "4. Räägi agendiga",
     "steps": [
-      "Vajuta agendi lehel nuppu <strong>Ava vestlus</strong>. Roheline täpp agendi nime kõrval üleval ütleb <strong>Kohalik mudel võrgus</strong>, kui sellele osutad.",
+      "Vajuta agendi lehel nuppu <strong>Ava vestlus</strong>. Roheline täpp agendi nime kõrval üleval ütleb <strong>Kohalik mudel võrgus</strong>, kui sellele osutad. Mobiilirakenduses näitab punkt agendi pildil kohaliku mudeli olekut. Roheline tähendab, et mudel on võrgus, punane, et see on võrguühenduseta, ja hall, et olek pole teada.",
       "Kirjuta „Kirjuta lühike lauajoon tänase porgandikoogi kohta, £3 viil.“ ja saada see. Agent vastab. Esimene vastus võib kauem aega võtta, kuni mudel laadib."
     ]
   },

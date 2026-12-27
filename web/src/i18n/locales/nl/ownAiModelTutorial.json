@@ -39,7 +39,7 @@
   "talk": {
     "title": "4. Praat met de agent",
     "steps": [
-      "Druk op <strong>Gesprek openen</strong> op de pagina van de agent. Een groene stip naast de naam van de agent bovenaan zegt <strong>Lokaal model online</strong> wanneer je er met de muis naartoe gaat.",
+      "Druk op <strong>Gesprek openen</strong> op de pagina van de agent. Een groene stip naast de naam van de agent bovenaan zegt <strong>Lokaal model online</strong> wanneer je er met de muis naartoe gaat. In de mobiele app geeft de stip op de foto van de agent de status van het lokale model aan. Groen betekent online, rood offline en grijs dat de status onbekend is.",
       "Typ “Schrijf een korte krijtbordregel voor de worteltaart van vandaag, £3 per punt.” en stuur het. De agent antwoordt. Het eerste antwoord kan langer duren terwijl het model laadt."
     ]
   },

@@ -8,21 +8,26 @@ import SwiftUI
   @Published private(set) var hasMore = false
   @Published private(set) var loading = false
   @Published private(set) var failed = false
-  private var depth = 1
+  private var inFlight = false
+  private var depth = 0
   private var key = ""
 
   func load(api: ChatAPI, agent: String, search: String, deeper: Bool = false) async {
     if key != agent + "\n" + search {
       key = agent + "\n" + search
       rows = []
-      depth = 1
+      depth = 0
       hasMore = false
     }
-    guard !loading else { return }
-    loading = true
+    guard !inFlight else { return }
+    inFlight = true
+    loading = depth == 0 || deeper
     failed = false
-    defer { loading = false }
-    let wanted = depth + (deeper ? 1 : 0)
+    defer {
+      loading = false
+      inFlight = false
+    }
+    let wanted = max(1, depth + (deeper ? 1 : 0))
     do {
       var next = ""
       var read: [ChatValue] = []

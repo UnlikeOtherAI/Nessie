@@ -37,9 +37,9 @@ final class ChatTranscriptStore: ObservableObject {
   private var memoryObservers: [NSObjectProtocol] = []
 
   init(
-    api: ChatAPI, thread: String, root: String?, remember: Bool, seed: ChatTranscriptPage?, fresh: Bool = false
+    api: ChatAPI, thread: String, root: String?, remember: Bool, seed: ChatTranscriptPage?
   ) {
-    self.api = api; self.fresh = fresh; self.thread = thread; self.root = root; self.remember = remember
+    self.api = api; self.fresh = false; self.thread = thread; self.root = root; self.remember = remember
     rows = seed?.messages ?? []; parent = seed?.parent; cursor = seed?.cursor; deltaSyncAt = seed?.syncAt
     phase = seed == nil ? .loading : .ready
     memoryObservers = [
@@ -79,7 +79,6 @@ final class ChatTranscriptStore: ObservableObject {
     stop()
     api = next
     applied = requested
-    requestRefresh()
   }
 
   static func merged(_ first: [ChatValue], _ second: [ChatValue]) -> [ChatValue] {
@@ -132,7 +131,7 @@ final class ChatTranscriptStore: ObservableObject {
     let request = requested
     let origin = api
     do {
-      if !fullResync, let syncAt = deltaSyncAt, !rows.isEmpty {
+      if !fullResync, let syncAt = deltaSyncAt, !syncAt.isEmpty {
         let oldest = rows.first?["createdAt"].text
         let delta = try await ChatTranscriptPage.readDelta(
           api, thread: thread, root: root, updatedSince: syncAt, fromCreatedAt: oldest
@@ -161,7 +160,9 @@ final class ChatTranscriptStore: ObservableObject {
       if origin !== api || Task.isCancelled || error is CancellationError { throw error }
       let status = (error as? ChatFailure)?.status ?? 0
       if status == 403 || status == 404 || status == 410 {
+        ChatSeeds.shared.forgetTranscript(api.generation, thread: thread, root: root)
         rows = []
+        fresh = false
         parent = nil
         cursor = nil
         deltaSyncAt = nil

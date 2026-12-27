@@ -54,7 +54,7 @@ struct ChatTranscriptPage {
 
   static func cached(_ api: ChatAPI, thread: String, root: String?) -> Self? {
     let path = messagesPath(thread: thread, root: root)
-    guard let record = ChatReadCache.shared.record(scope: api.cacheScope, path: path) else { return nil }
+    guard let record = api.cachedRecord(path: path, method: "GET", body: nil) else { return nil }
     let result = record.value
     var ids = Set<String>()
     let messages = result["data"].items.filter { ids.insert($0.id).inserted }.sorted {
@@ -143,19 +143,12 @@ struct ChatConversation: View {
     self.directAgentID = directAgentID
     self.activityOnly = activityOnly
     self.conversationChanged = conversationChanged
-    var seed: ChatTranscriptPage?
-    var seedIsFresh = false
-    if let page = api.preparedTranscript, page.thread == thread, page.root == root {
-      seed = page
-      seedIsFresh = true
-    } else if !inline, let page = ChatSeeds.shared.transcript(api.generation, thread: thread, root: root)
-      ?? ChatTranscriptPage.cached(api, thread: thread, root: root) {
-      // The messages from the last visit or disk cache show at once; the delta read updates them.
-      seed = page
-    }
+    let seed = inline ? nil : ChatSeeds.shared.transcript(api.generation, thread: thread, root: root)
+      ?? ChatTranscriptPage.cached(api, thread: thread, root: root)
+    _revealed = State(initialValue: seed != nil)
     _store = StateObject(
       wrappedValue: ChatTranscriptStore(
-        api: api, thread: thread, root: root, remember: !inline, seed: seed, fresh: seedIsFresh))
+        api: api, thread: thread, root: root, remember: !inline, seed: seed))
     _live = StateObject(wrappedValue: ChatLiveState())
   }
   @StateObject var store: ChatTranscriptStore
@@ -167,7 +160,11 @@ struct ChatConversation: View {
   /// The first message this person had not seen when they opened the conversation.
   @State var unreadAnchor: String?
   @State var unreadResolved = false
+  @Environment(\.accessibilityReduceMotion) var reduceMotion
+  @Environment(\.chatAgentStatus) var agentStatus
+  @State var revealed: Bool
   @State var positioned = false
+  @State var lastFollowedID: String?
   @State var end = ChatTranscriptEnd()
   @State var highlight: String?
   @State var foldedDays: Set<String> = []
@@ -233,6 +230,7 @@ struct ChatConversation: View {
     let portrait = Button(action: open) {
       ChatAuthorAvatar(api: api, identity: who, size: 34)
     }.buttonStyle(.plain).accessibilityLabel(String(format: L("Open %@"), display))
+      .accessibilityValue(agentStatus?.agentID == who.agentID ? agentStatus?.label ?? "" : "")
     let readable = !m["restricted"].yes && m["deletedAt"] == .null
     let agent = m["role"].text == "assistant" && channel["type"].text != "dm"
     let tag = who.webhook ? L("webhook") : (agent ? L("agent") : (who.guest ? L("guest") : nil))

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Return to a conversation without losing your place",
+  "changes": [
+    "A dot on the agent’s picture shows whether its local model is available. Green means online, red means offline and grey means the status is unknown.",
+    "Cached conversations open immediately. When you go back, the conversation list stays visible while it checks for changes.",
+    "Lists in Clients, Docs and Channels keep their rows in place during background updates."
+  ]
+}

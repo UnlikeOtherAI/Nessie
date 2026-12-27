@@ -39,7 +39,7 @@
   "talk": {
     "title": "4. Parleu amb l’agent",
     "steps": [
-      "Premeu <strong>Obre la conversa</strong> a la pàgina de l’agent. Un punt verd al costat del nom de l’agent a la part superior diu <strong>Model local en línia</strong> quan hi apunteu.",
+      "Premeu <strong>Obre la conversa</strong> a la pàgina de l’agent. Un punt verd al costat del nom de l’agent a la part superior diu <strong>Model local en línia</strong> quan hi apunteu. A l’aplicació mòbil, el punt de la imatge de l’agent indica l’estat del model local. El verd vol dir que està connectat, el vermell que està desconnectat i el gris que se’n desconeix l’estat.",
       "Escriviu “Escriu una línia curta per a la pissarra d’avui, el pastís de pastanaga, £3 la porció.” i envieu-la. L’agent respon. La primera resposta pot trigar més mentre el model es carrega."
     ]
   },

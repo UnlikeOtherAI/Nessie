@@ -14,7 +14,6 @@ final class ChatAPI: ObservableObject {
   @Published var accounts: [ChatValue] = []
   private var preparation: Task<ChatDirectory, Error>?
   private(set) var preparedDirectory: ChatDirectory?
-  private(set) var preparedTranscript: ChatTranscriptPage?
   var isActive: Bool { credentialLock.withLock { !token.isEmpty } }
   var preparationProblem: String?
   var cachedHome: ChannelsHomeData?
@@ -158,15 +157,12 @@ final class ChatAPI: ObservableObject {
       credentialRevision += 1
     }
   }
-  /// `transcript: false` when the page is already on screen and its conversation reads its own messages.
-  @MainActor func preparePage(transcript: Bool = true) async throws -> ChatDirectory {
+  /// Publish the directory as soon as it is ready. Only the admitted transcript reads messages.
+  @MainActor func preparePage() async throws -> ChatDirectory {
     if let preparedDirectory { return preparedDirectory }
     if let preparation { return try await preparation.value }
     let task = Task { () throws -> ChatDirectory in
       let directory = try await ChatDirectory.read(self)
-      if transcript, let target = directory.transcript(at: path) {
-        preparedTranscript = try await ChatTranscriptPage.read(self, thread: target.thread, root: target.root)
-      }
       try Task.checkCancellation()
       preparedDirectory = directory
       return directory
@@ -191,7 +187,6 @@ final class ChatAPI: ObservableObject {
   /// Releases transient prepared payloads when backgrounded or under memory pressure.
   func trimMemory() {
     preparedDirectory = nil
-    preparedTranscript = nil
     cachedHome = nil
   }
 
@@ -199,7 +194,6 @@ final class ChatAPI: ObservableObject {
     preparation?.cancel()
     preparation = nil
     preparedDirectory = nil
-    preparedTranscript = nil
     accounts = []
     for page in children.allObjects { page.retire() }
     children.removeAllObjects()

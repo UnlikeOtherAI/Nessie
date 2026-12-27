@@ -24,9 +24,10 @@ struct ChatInbox: View {
   @State private var markingAllRead = false
   /// Later pages are loaded; a refresh of the first would drop them.
   @State private var extended = false
+  @State private var loadedPath: String?
   @Environment(\.scenePhase) private var scenePhase
 
-  @MainActor private func load(_ append: Bool = false) async {
+  @MainActor private func load(_ append: Bool = false, returning: Bool = false) async {
     guard !append || (!loadingMore && cursor != nil) else { return }
     if append { loadingMore = true }
     defer { if append { loadingMore = false } }
@@ -40,6 +41,7 @@ struct ChatInbox: View {
     if append, let cursor { query.append(.init(name: "cursor", value: cursor)) }
     if !query.isEmpty { target.queryItems = query }
     guard let path = target.string else { return }
+    if returning && extended && path == loadedPath { return }
     do {
       let result = try await api.get(path)
       try Task.checkCancellation()
@@ -51,9 +53,17 @@ struct ChatInbox: View {
       cursor = result["hasMore"].yes && !result["nextCursor"].text.isEmpty
         ? result["nextCursor"].text : nil
       problem = nil
+      if !append { loadedPath = path }
       loaded = true
       extended = append
     } catch where !Task.isCancelled && unreadFilter == unread && filterChannel == channelID {
+      if (error as? ChatFailure)?.refusedDefinitively == true {
+        items = []
+        cursor = nil
+        extended = false
+        loaded = false
+        loadedPath = nil
+      }
       problem = error.localizedDescription
     } catch {}
   }
@@ -203,7 +213,8 @@ struct ChatInbox: View {
     .listRowSeparatorTint(palette.divider)
     .scrollContentBackground(.hidden)
     .background(palette.surface)
-    .task(id: [api.owner, channelID ?? "", String(unread)]) { await load() }.refreshable { await load() }
+    .task(id: [api.owner, channelID ?? "", String(unread)]) { await load(returning: true) }
+    .refreshable { await load() }
     .followsPersonEvents(api, unreadMessages ? PersonEventNames.unreadMessages : PersonEventNames.threads) {
       if loaded && !extended { await load() }
     }

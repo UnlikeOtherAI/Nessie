@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Return to a conversation without losing your place",
+  "changes": [
+    "Conversation tabs stay at the top while messages load. New conversations slide into view in 0.2 seconds.",
+    "A dot on the agent’s picture shows whether its local model is available. Green means online, red means offline and grey means the status is unknown.",
+    "Cached conversations open immediately. When you go back, the conversation list stays visible while it checks for changes.",
+    "Going back to Threads keeps the pages you already opened."
+  ]
+}
