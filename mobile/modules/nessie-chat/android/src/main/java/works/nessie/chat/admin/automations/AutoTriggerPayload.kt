@@ -141,10 +141,9 @@ internal data class AutoTriggerForm(
 
         private fun parsed(raw: AutoValue?): Date? = Auto.filled(raw?.text)?.let { parseTime(it) }
 
-        fun of(trigger: AutoValue, channels: List<AutoValue>): AutoTriggerForm {
+        fun of(trigger: AutoValue): AutoTriggerForm {
             val config = trigger["config"]
             val type = trigger["type"].text
-            val room = trigger["targetChannelId"].text
             val named = if (type == "event") config["event"].text else ""
             val fresh = AutoTriggerForm()
             return AutoTriggerForm(
@@ -155,7 +154,7 @@ internal data class AutoTriggerForm(
                 workflow = trigger["agentId"].text.isEmpty(),
                 agentId = trigger["agentId"].text,
                 installationId = trigger["workflowInstallationId"].text,
-                channelId = if (channels.any { it.id == room }) room else "",
+                channelId = trigger["targetChannelId"].text,
                 type = type,
                 repeats = config["cron"].text.isNotBlank(),
                 nextRun = parsed(trigger["nextRunAt"]),

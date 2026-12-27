@@ -53,6 +53,8 @@ export type TriggerFormState = {
   /** Optional end of a recurring schedule; empty means "runs until paused". */
   until: string
   targetChannelId: string
+  /** Only an explicit channel choice can move a saved trigger's deliveries. */
+  channelEdit?: number
   targetKind: TriggerTargetKind
   triggerType: AgentTriggerRecord['type']
   workflowInstallationId: string
@@ -236,16 +238,12 @@ export const getDefaultCreateState = (
   }
 }
 
-export const getEditState = (
-  trigger: AgentTriggerRecord,
-  channels: ChannelRecord[],
-): TriggerFormState => {
+export const getEditState = (trigger: AgentTriggerRecord): TriggerFormState => {
   const config =
     trigger.config && typeof trigger.config === 'object' && !Array.isArray(trigger.config)
       ? trigger.config
       : {}
   const hasCron = typeof config.cron === 'string' && config.cron.trim().length > 0
-  const boundChannelIds = new Set<string>(channels.map((candidate) => candidate.id))
 
   return {
     name: trigger.name ?? '',
@@ -255,10 +253,7 @@ export const getEditState = (
     targetKind: trigger.agentId ? 'agent' : 'workflow',
     agentId: trigger.agentId ?? '',
     workflowInstallationId: trigger.workflowInstallationId ?? '',
-    targetChannelId:
-      trigger.targetChannelId && boundChannelIds.has(trigger.targetChannelId)
-        ? trigger.targetChannelId
-        : '',
+    targetChannelId: trigger.targetChannelId ?? '',
     triggerType: trigger.type,
     scheduleMode: hasCron ? 'cron' : 'once',
     nextRunAt: toDatetimeLocalValue(trigger.nextRunAt),

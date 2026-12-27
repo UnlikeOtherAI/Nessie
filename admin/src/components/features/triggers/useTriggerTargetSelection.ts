@@ -2,12 +2,14 @@ import { useEffect, type Dispatch, type SetStateAction } from 'react'
 import type { AgentRecord, ChannelRecord, WorkflowInstallationRecord } from '../../../lib/api-client'
 import type { TriggerFormState, TriggerTargetPin } from './trigger-config'
 
-/** Keep a trigger draft on an available target and one of that target's channels. */
+/** Only a new trigger may default to the first available target or channel.
+ * Changing a saved destination moves future deliveries and must be an explicit choice. */
 export const useTriggerTargetSelection = ({
-  agentChannels, eligibleAgents, form, selectedAgent, selectedWorkflowInstallation,
+  agentChannels, creating, eligibleAgents, form, selectedAgent, selectedWorkflowInstallation,
   setForm, targetPin, workflowInstallations,
 }: {
   agentChannels: ChannelRecord[]
+  creating: boolean
   eligibleAgents: AgentRecord[]
   form: TriggerFormState
   selectedAgent: AgentRecord | undefined
@@ -17,7 +19,7 @@ export const useTriggerTargetSelection = ({
   workflowInstallations: WorkflowInstallationRecord[]
 }) => {
   useEffect(() => {
-    if (form.targetKind !== 'agent') {
+    if (!creating || form.targetKind !== 'agent') {
       return
     }
 
@@ -47,6 +49,7 @@ export const useTriggerTargetSelection = ({
     }
   }, [
     agentChannels,
+    creating,
     eligibleAgents,
     form.targetChannelId,
     form.targetKind,
@@ -57,6 +60,7 @@ export const useTriggerTargetSelection = ({
 
   useEffect(() => {
     if (
+      !creating ||
       form.targetKind !== 'workflow' ||
       selectedWorkflowInstallation ||
       workflowInstallations.length === 0 ||
@@ -69,6 +73,7 @@ export const useTriggerTargetSelection = ({
       ...current,
       workflowInstallationId: workflowInstallations[0]?.id ?? '',
     }))
-  }, [form.targetKind, selectedWorkflowInstallation, setForm, targetPin?.workflowInstallationId, workflowInstallations])
+  }, [creating, form.targetKind, selectedWorkflowInstallation, setForm, targetPin?.workflowInstallationId,
+    workflowInstallations])
 
 }

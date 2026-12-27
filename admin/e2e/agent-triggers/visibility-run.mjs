@@ -280,7 +280,33 @@ const untrusted = async (browser, { name, options }) => {
   await context.close()
 }
 
-const admin = await startAdmin({ reuseExisting: false })
+const missingDestination = async (browser, { name, options }) => {
+  const { context, errors, page } = await openPage(browser, options, 'visibility&destination=missing')
+  try {
+    const row = page.getByTestId('agent-trigger-row').filter({ hasText: 'Deploy finished' })
+    await row.getByRole('button', { name: 'Edit', exact: true }).click()
+    const dialog = page.getByRole('dialog', { name: 'Edit trigger', exact: true })
+    const channel = dialog.locator('#trigger-channel')
+    assert.equal(await channel.locator('option:checked').innerText(), 'Unavailable channel')
+    const description = dialog.locator('#trigger-description')
+    await description.fill('A change to the notes only')
+    await description.blur()
+    const [notes] = await savedEdits(page, TEAM_TRIGGER, 1)
+    assert.equal(notes.targetChannelId, undefined, `${name}: editing notes must not move the trigger`)
+    const engineering = '60000000-0000-4000-8000-000000000002'
+    await channel.selectOption(engineering)
+    const [, moved] = await savedEdits(page, TEAM_TRIGGER, 2)
+    assert.equal(moved.targetChannelId, engineering)
+    await description.fill('With a new destination')
+    await description.blur()
+    const [, , after] = await savedEdits(page, TEAM_TRIGGER, 3)
+    assert.equal(after.targetChannelId, undefined)
+    assert.equal(await channel.inputValue(), engineering)
+    assert.deepEqual(errors, [])
+  } finally { await context.close() }
+}
+
+const admin = await startAdmin({ reuseExisting: process.env.NESSIE_AGENT_TRIGGERS_REUSE_SERVER === '1' })
 const browser = await launchBrowser()
 try {
   await mkdir(SHOTS, { recursive: true })
@@ -291,6 +317,7 @@ try {
     await notAsked(browser, viewport, 'pa', 'the Personal Assistant')
     await notAsked(browser, viewport, 'agent&private=1', 'a private agent')
     await panel(browser, viewport)
+    await missingDestination(browser, viewport)
     await signed(browser, viewport)
     await completed(browser, viewport)
   }

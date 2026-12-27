@@ -67,7 +67,7 @@ internal class AutoTriggerModel(
     fun begin() {
         if (!registry.loaded || ready) return
         val saved = trigger
-        form = if (saved != null) AutoTriggerForm.of(saved, registry.channels) else {
+        form = if (saved != null) AutoTriggerForm.of(saved) else {
             val document = target?.document
             val placed = registry.installations.isNotEmpty()
             AutoTriggerForm(

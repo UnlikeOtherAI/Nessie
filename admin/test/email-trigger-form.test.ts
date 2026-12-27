@@ -16,7 +16,7 @@ test('legacy email presentation never replaces its filter or adopts canonical se
   assert.equal(canRunTriggerNow(trigger), false, 'Email received needs a real provider arrival, never Run now')
   assert.deepEqual(state, { replyBehavior: 'review', legacy: true, legacyAccountId: account,
     account: { id: account, kind: 'mailbox' } })
-  const form = getEditState(trigger, [])
+  const form = getEditState(trigger)
   const result = buildSubmitPayload({ ...form, prompt: 'A deliberate new instruction.', internalEvent: undefined }, 'edit', trigger)
   assert.ok('payload' in result)
   assert.deepEqual(result.payload.config?.filter, trigger.config.filter)

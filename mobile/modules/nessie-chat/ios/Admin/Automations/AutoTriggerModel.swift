@@ -66,7 +66,7 @@ import SwiftUI
   func begin() {
     guard registry.loaded, !ready else { return }
     if let trigger {
-      form = AutoTriggerForm(trigger, channels: registry.channels)
+      form = AutoTriggerForm(trigger)
     } else {
       form = AutoTriggerForm()
       form.workflow = target.map { $0.agentID.isEmpty } ?? !registry.installations.isEmpty
@@ -278,7 +278,7 @@ import SwiftUI
       next.agentID = Self.first(eligibleAgents)
     }
     if next != form { form = next }
-    if !form.workflow, !channels.contains(where: { $0.id == form.channelID }) {
+    if creating, !form.workflow, !channels.contains(where: { $0.id == form.channelID }) {
       form.channelID = channels.first?.id ?? ""
     }
     settleTicket()

@@ -200,8 +200,11 @@ private fun AutoLines.room(model: AutoTriggerModel) {
         model.privateTicket -> adminText("triggers.meta.privateHomeUnavailable")
         else -> adminText("triggers.meta.addAgentToPublicChannel")
     }
-    select("channel", adminText("triggers.meta.channel"), model.form.channelId,
-        model.channels.map { it.id to AutoTriggerRegistry.channelName(it) }, empty) { id ->
+    val choices = model.channels.map { it.id to AutoTriggerRegistry.channelName(it) }.toMutableList()
+    if (!model.creating && choices.none { it.first == model.form.channelId }) {
+        choices.add(0, model.form.channelId to adminText("workflows.unavailableChannel"))
+    }
+    select("channel", adminText("triggers.meta.channel"), model.form.channelId, choices, empty) { id ->
         model.change { it.copy(channelId = id) }
     }
     val event = model.event

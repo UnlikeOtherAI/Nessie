@@ -78,7 +78,9 @@ export const useTriggerEditor = ({
   const { t } = useTranslation('triggers')
   const { t: agentText } = useTranslation('agents')
   const nameInputRef = useRef<HTMLInputElement>(null)
-  const [savedEdit, setSavedEdit] = useState<{ record: AgentTriggerRecord; firstRunEdit?: number }>()
+  const [savedEdit, setSavedEdit] = useState<{
+    record: AgentTriggerRecord; firstRunEdit?: number; channelEdit?: number
+  }>()
   const lastSaved = useRef<typeof savedEdit>(undefined)
   const [webhookReconnect, setWebhookReconnect] = useState<'signed' | 'bearer' | null>(null)
   const [replacementSecret, setReplacementSecret] = useState('')
@@ -122,10 +124,7 @@ export const useTriggerEditor = ({
   const conversation = triggerConversationChoice(placement, form.postHere === true)
 
   const selectedWorkflowInstallation = useMemo(
-    () =>
-      workflowInstallations.find(
-        (candidate) => candidate.id === form.workflowInstallationId,
-      ),
+    () => workflowInstallations.find(candidate => candidate.id === form.workflowInstallationId),
     [form.workflowInstallationId, workflowInstallations],
   )
 
@@ -161,8 +160,8 @@ export const useTriggerEditor = ({
     setWebhookReconnect(null)
   }, [open, trigger?.id])
 
-  useTriggerTargetSelection({ agentChannels, eligibleAgents, form, selectedAgent, selectedWorkflowInstallation,
-    setForm, targetPin, workflowInstallations })
+  useTriggerTargetSelection({ agentChannels, creating: mode === 'create', eligibleAgents, form, selectedAgent,
+    selectedWorkflowInstallation, setForm, targetPin, workflowInstallations })
 
   // Existing email edits preserve their saved source and filter.
   const payloadFor = (current: TriggerFormState, saved = trigger, secret = webhookSigningSecret) =>
@@ -213,12 +212,12 @@ export const useTriggerEditor = ({
         ...(payload.visibility !== saved.visibility && payload.visibility ? { visibility: payload.visibility } : {}),
         ...(replacingSignature && signingSecret ? { webhookSigningSecret: signingSecret } : {}),
         ...(saved.agentId && current.targetChannelId && current.targetChannelId !== saved.targetChannelId
-          && eventChannel !== 'event_owned'
+          && (current.channelEdit ?? 0) > (lastSaved.current?.channelEdit ?? 0) && eventChannel !== 'event_owned'
           ? { targetChannelId: current.targetChannelId }
           : {}),
       })
       if (updated.id === saved.id) {
-        lastSaved.current = { record: updated, firstRunEdit: current.firstRunEdit }
+        lastSaved.current = { record: updated, firstRunEdit: current.firstRunEdit, channelEdit: current.channelEdit }
         setSavedEdit(lastSaved.current)
         if (convertingWebhook && updated.visibility === 'private') {
           setReplacementSecret('')
