@@ -180,7 +180,7 @@ export const installNewsletterApi = (scenario: ReadonlySet<Scenario>): void => {
   // Let a linked New campaign dialog open before the list, then answer as the name is typed.
   const campaignsReady = scenario.has('late-campaigns')
     ? new Promise<void>((resolve) => window.addEventListener('input', () => resolve(), { once: true })) : null
-  let holdDesign = scenario.has('saving-design')
+  let holdSetup = scenario.has('saving-design') || scenario.has('refuse-setup')
   let holdContent = scenario.has('saving-content')
   let refuseLists = scenario.has('retry-lists')
   window.fetch = async (input, init) => {
@@ -198,11 +198,12 @@ export const installNewsletterApi = (scenario: ReadonlySet<Scenario>): void => {
       await new Promise<void>(resolve => window.addEventListener('input', () => resolve(), { once: true }))
       return json({ code: 'UNAVAILABLE', message: 'Contact lists unavailable.' }, 503)
     }
-    if (holdDesign && method === 'PATCH' && url.pathname.startsWith(`${ROOT}/campaigns/`)) {
-      holdDesign = false
+    if (holdSetup && method === 'PATCH' && url.pathname.startsWith(`${ROOT}/campaigns/`)) {
+      holdSetup = false
       document.documentElement.dataset.savingDesign = 'true'
       await new Promise<void>((resolve) => window.addEventListener('newsletter:save-design', () => resolve(), { once: true }))
       delete document.documentElement.dataset.savingDesign
+      if (scenario.has('refuse-setup')) return json({ code: 'INTERNAL_ERROR', message: 'Setup save refused.' }, 500)
     }
     if (holdContent && method === 'PUT' && url.pathname.startsWith(`${ROOT}/campaigns/`) && url.pathname.endsWith('/content')) {
       holdContent = false

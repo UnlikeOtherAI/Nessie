@@ -76,6 +76,12 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
   const unschedule = useUnscheduleNewsletterCampaign()
   const test = useSendNewsletterTest()
   const update = useUpdateNewsletterCampaign()
+  // The delivery endpoints send the stored campaign. A text edit can still be
+  // waiting for blur or remain in the field after a refused write.
+  const [fromNameDirty, setFromNameDirty] = useState(false)
+  const [subjectDirty, setSubjectDirty] = useState(false)
+  const [previewTextDirty, setPreviewTextDirty] = useState(false)
+  const unsaved = fromNameDirty || subjectDirty || previewTextDirty || update.isPending
   // The team's name for the campaign is renamed by pressing it; the subject is a row below.
   const title = useTitleRename(campaign.name, (name) => update.mutateAsync({ id: campaign.id, patch: { name } }))
   const [dialog, setDialog] = useState<Open>(null)
@@ -88,7 +94,7 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
     isLoading: lists.isLoading || senders.isLoading || agents.isLoading || settings.isLoading,
     refetch: () => Promise.all([lists.refetch(), senders.refetch(), agents.refetch(), settings.refetch()]),
   }
-  const supported = lists.data !== undefined && senders.data !== undefined && agents.data !== undefined
+  const supported = !support.isError && lists.data !== undefined && senders.data !== undefined && agents.data !== undefined
     && settings.data !== undefined
   const list = lists.data?.find((row) => row.id === campaign.listId) ?? null
   const scheduled = campaign.status === 'scheduled'
@@ -96,9 +102,9 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
   const missing = newsletterMissingSteps(
     supported && !list && !campaign.resend ? { ...campaign, listId: null } : campaign,
   )
-  const ready = supported && missing.length === 0
+  const ready = supported && !unsaved && missing.length === 0
   // A test goes to the person asking, so it needs everything but a list.
-  const testable = newsletterMissingSteps(campaign).every((step) => step === 'recipients')
+  const testable = !unsaved && newsletterMissingSteps(campaign).every((step) => step === 'recipients')
   // Every footer carries the team's postal address; without one the email still goes, so this is a note, not a step.
   const noAddress = settings.data !== undefined && !settings.data.postalAddress.trim()
   const subject = {
@@ -182,8 +188,12 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
                   missing={missing}
                   // An email not begun is started from something first; one begun opens in the builder.
                   onEditContent={campaign.hasContent ? onEditContent : () => setDialog('start')}
+                  onFromNameDirty={setFromNameDirty}
                   onPreview={() => setDialog('preview')}
+                  onPreviewTextDirty={setPreviewTextDirty}
+                  onSubjectDirty={setSubjectDirty}
                   pictureUrl={pictureUrl}
+                  save={(patch) => update.mutateAsync({ id: campaign.id, patch })}
                   senders={senders.data ?? []}
                 />
               )}
@@ -199,10 +209,11 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
             <div className={`flex flex-wrap items-center justify-between gap-3 py-3 ${notice ? '' : 'border-t border-[color:var(--sep)]'}`}>
               <span className="text-sm text-[color:var(--tx2)]">
                 {scheduled ? t('setup.readyScheduled')
-                  : !supported ? ''
-                    : missing.length > 0 ? t('setup.notReady', { steps: missing.map((step) => t(`setup.steps.${step}`)).join(', ') })
-                      : campaign.resend ? t('setup.readyResend')
-                        : t('setup.ready', { count: list?.count ?? 0, list: list?.name ?? '' })}
+                  : update.isPending ? <SaveStatus state="saving" />
+                    : !supported || unsaved ? ''
+                      : missing.length > 0 ? t('setup.notReady', { steps: missing.map((step) => t(`setup.steps.${step}`)).join(', ') })
+                        : campaign.resend ? t('setup.readyResend')
+                          : t('setup.ready', { count: list?.count ?? 0, list: list?.name ?? '' })}
               </span>
               <div className="flex flex-wrap items-center gap-2">
                 <Button disabled={!testable || test.isPending} onClick={sendTest}>{t('setup.sendTest')}</Button>

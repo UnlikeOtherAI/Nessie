@@ -78,7 +78,7 @@
       "La pagina della campagna elenca ciò che manca sotto <strong>Controlla prima di inviare</strong>. Scegli l’indirizzo <strong>Da</strong>, compila accanto il <strong>Nome</strong> del mittente, e scrivi l’<strong>Oggetto</strong> e il <strong>Testo di anteprima</strong>. <strong>Invia…</strong> resta non disponibile finché il nome non è compilato.",
       "Premi <strong>Scrivi l’email</strong>. Si apre l’editor.",
       "Aggiungi blocchi dall’elenco a sinistra e imposta caratteri e colori in <strong>Stile dell’email</strong>. Si salva man mano. Premi <strong>Fatto</strong> per tornare indietro. Se il salvataggio non riesce, l’editor resta aperto per consentirti di riprovare.",
-      "Premi <strong>Invia una prova alla mia casella</strong> e leggila come la leggerà un destinatario.",
+      "Attendi che le modifiche vengano salvate prima di inviare una prova, inviare la newsletter o programmarne l’invio. Se il salvataggio non riesce, riprova o annulla la modifica. Premi <strong>Invia una prova alla mia casella</strong> e leggila come la leggerà un destinatario.",
       "Premi <strong>Invia…</strong>. Nessie legge l’elenco e ti dice chi viene escluso e perché. Premi <strong>Invia a … persone</strong>, oppure usa <strong>Pianifica…</strong> per scegliere un orario."
     ],
     "after": [

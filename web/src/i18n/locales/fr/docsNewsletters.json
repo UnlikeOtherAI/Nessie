@@ -78,7 +78,7 @@
       "La page de la campagne liste ce qui manque encore sous <strong>Vérifier avant l’envoi</strong>. Choisissez l’adresse <strong>De</strong>, renseignez le <strong>Nom</strong> de l’expéditeur à côté, puis rédigez l’<strong>Objet</strong> et le <strong>Texte d’aperçu</strong>. <strong>Envoyer…</strong> reste indisponible tant que le nom n’est pas renseigné.",
       "Appuyez sur <strong>Rédiger l’e-mail</strong>. L’éditeur s’ouvre.",
       "Ajoutez des blocs depuis la liste de gauche et réglez les polices et les couleurs sous <strong>Style de l’e-mail</strong>. Il s’enregistre au fur et à mesure. Appuyez sur <strong>Terminé</strong> pour revenir en arrière. Si l’enregistrement échoue, l’éditeur reste ouvert pour que vous puissiez réessayer.",
-      "Appuyez sur <strong>Envoyer un test dans ma boîte</strong> et lisez-le comme le fera un destinataire.",
+      "Attendez que les modifications soient enregistrées avant d’envoyer un test, d’envoyer la newsletter ou de programmer son envoi. Si l’enregistrement échoue, réessayez ou annulez la modification. Appuyez sur <strong>Envoyer un test dans ma boîte</strong> et lisez-le comme le fera un destinataire.",
       "Appuyez sur <strong>Envoyer…</strong>. Nessie lit la liste et vous indique qui est laissé de côté, et pourquoi. Appuyez sur <strong>Envoyer à … personnes</strong>, ou utilisez <strong>Planifier…</strong> pour choisir une heure."
     ],
     "after": [

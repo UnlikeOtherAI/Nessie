@@ -78,7 +78,7 @@
       "Halaman kampanye mencantumkan apa yang masih diperlukan di bawah <strong>Periksa sebelum mengirim</strong>. Pilih alamat <strong>Dari</strong>, isi <strong>Nama</strong> pengirim di sebelahnya, dan tulis <strong>Subjek</strong> serta <strong>Teks pratinjau</strong>. <strong>Kirim…</strong> tetap tidak tersedia sampai nama diisi.",
       "Tekan <strong>Tulis emailnya</strong>. Penyusun terbuka.",
       "Tambahkan blok dari daftar di sebelah kiri dan atur font serta warna di bawah <strong>Gaya email</strong>. Ia tersimpan saat Anda bekerja. Tekan <strong>Selesai</strong> untuk kembali. Jika perubahan gagal disimpan, editor tetap terbuka agar Anda dapat mencoba lagi.",
-      "Tekan <strong>Kirim uji coba ke kotak masuk saya</strong> dan bacalah seperti yang akan dibaca penerima.",
+      "Tunggu hingga perubahan tersimpan sebelum mengirim email uji coba, mengirim buletin, atau menjadwalkan pengirimannya. Jika gagal menyimpan, coba lagi atau urungkan perubahan. Tekan <strong>Kirim uji coba ke kotak masuk saya</strong> dan bacalah seperti yang akan dibaca penerima.",
       "Tekan <strong>Kirim…</strong>. Nessie membaca daftarnya dan memberi tahu Anda siapa yang dikecualikan dan mengapa. Tekan <strong>Kirim ke … orang</strong>, atau gunakan <strong>Jadwalkan…</strong> untuk memilih waktu."
     ],
     "after": [
