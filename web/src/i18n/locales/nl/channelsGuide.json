@@ -60,7 +60,7 @@
       "Druk op Enter om te versturen, of druk op <strong>Bericht versturen</strong>. Shift en Enter samen maken een nieuwe regel."
     ],
     "items": [
-      "<strong>Iemand noemen.</strong> Typ @ en kies een persoon of een agent. Gebruik de pijltjestoetsen omhoog en omlaag om door de lijst te bewegen, Enter of Tab om te kiezen, en Escape om te sluiten. Zie <mention>wat er gebeurt als zij niet in het kanaal zitten</mention>.",
+      "<strong>Iemand noemen.</strong> Typ @ en kies een persoon of een agent. Gebruik de pijltjestoetsen omhoog en omlaag om door de lijst te bewegen, Enter of Tab om te kiezen, en Escape om te sluiten. Zie <mention>wat er gebeurt als zij niet in het kanaal zitten</mention>. Meteen nadat je een bericht hebt verzonden, kun je @ typen om te kiezen wie je in het volgende bericht wilt vermelden.",
       "<strong>Een kanaal noemen.</strong> Typ # en kies een kanaal.",
       "<strong>Bestanden toevoegen.</strong> Druk op <strong>Bestanden bijvoegen</strong>, sleep bestanden naar het gesprek of plak een schermafbeelding. Op het web kun je een lange tekst die je plakt als bestand versturen. Wat je al had getypt, blijft in het berichtvak staan. Tijdens het uploaden van het bestand kun je het verzenden annuleren.",
       "<strong>Reageren.</strong> Druk bij een bericht op <strong>Emoji-reactie toevoegen</strong>. Druk op een reactie onder het bericht om je eigen reactie toe te voegen of weer weg te halen."

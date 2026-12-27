@@ -151,15 +151,13 @@ export const MentionInput = forwardRef<MentionInputHandle, Props>(
       item?.scrollIntoView({ block: 'nearest' })
     }, [selectedIdx])
 
-    // The blur-close delay (below) is a plain event-handler timer, not an
-    // effect's own — this is the one thing that owns its lifetime and clears
-    // it on unmount so a blur just before unmount can't fire into disposed
-    // state.
-    useEffect(() => {
-      return () => {
-        if (blurTimeoutRef.current) clearTimeout(blurTimeoutRef.current)
-      }
+    // A send briefly makes the composer inert. Its blur must not close a
+    // suggestion list opened after the editor regains focus.
+    const cancelBlurClose = useCallback(() => {
+      if (blurTimeoutRef.current !== null) clearTimeout(blurTimeoutRef.current)
+      blurTimeoutRef.current = null
     }, [])
+    useEffect(() => cancelBlurClose, [cancelBlurClose])
 
     const showPopup = mentionContext !== null && filtered.length > 0
 
@@ -397,10 +395,12 @@ export const MentionInput = forwardRef<MentionInputHandle, Props>(
           onCompositionStart={() => {
             composingRef.current = true
           }}
+          onFocus={cancelBlurClose}
           onBlur={() => {
             rememberCaret()
-            // Delay so mouseDown on popup fires first
-            if (blurTimeoutRef.current) clearTimeout(blurTimeoutRef.current)
+            cancelBlurClose()
+            // Allow the suggestion's pointer event to finish before closing.
+            if (!mentionContext) return
             blurTimeoutRef.current = setTimeout(() => setMentionContext(null), 150)
           }}
           onInput={() => {
