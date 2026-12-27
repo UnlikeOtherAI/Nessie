@@ -144,3 +144,10 @@ project sidebar also reads an unlocked, empty DeepTest project list.
 Only a GET without query parameters matches that fixture route. Unknown
 documents, broader relationship queries and attempts to overwrite the
 chosen time zone must still fail the unexpected-request check.
+
+In the document-reader journey, tap citation 12 in the first paragraph at
+390 px and click it at 1280 px. The phone’s Sources dialog and the desktop
+sidebar must each show only the laundry guide, with the exact URL as both
+the link name and destination. Check that the link is reachable within the
+viewport without opening the external site. Close the sheet before checking
+the last reference in the report.
