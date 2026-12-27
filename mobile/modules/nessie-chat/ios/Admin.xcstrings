@@ -299053,6 +299053,630 @@
         }
       }
     },
+    "settings.productUsage.choice": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share product counts"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sdílet počty použití"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nutzungszahlen teilen"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share product counts"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share product counts"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir recuentos de uso"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partager les comptages d’utilisation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condividi i conteggi di utilizzo"
+          }
+        }
+      }
+    },
+    "settings.productUsage.detailsTitle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What is counted"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co se počítá"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was gezählt wird"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What is counted"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What is counted"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué se cuenta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qui est compté"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Che cosa viene contato"
+          }
+        }
+      }
+    },
+    "settings.productUsage.off": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off. Nothing is sent until you turn this on."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vypnuto. Dokud tuto možnost nezapnete, nic se neodesílá."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus. Erst nach dem Einschalten wird etwas gesendet."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off. Nothing is sent until you turn this on."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off. Nothing is sent until you turn this on."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivado. No se envía nada hasta que lo actives."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivé. Rien n’est envoyé avant votre activation."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattivato. Non viene inviato nulla finché non lo attivi."
+          }
+        }
+      }
+    },
+    "settings.productUsage.on": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On for this browser or app. Changes save immediately."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapnuto pro tento prohlížeč nebo aplikaci. Změny se ukládají ihned."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für diesen Browser oder diese App aktiviert. Änderungen werden sofort gespeichert."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On for this browser or app. Changes save immediately."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On for this browser or app. Changes save immediately."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activado para este navegador o aplicación. Los cambios se guardan al instante."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activé pour ce navigateur ou cette application. Les changements sont enregistrés immédiatement."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attivo per questo browser o questa app. Le modifiche vengono salvate subito."
+          }
+        }
+      }
+    },
+    "settings.productUsage.phoneDetails": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie counts how often you open the app and its sections and how long you’re active. Totals include the platform and approximate country. A date saved only on this device helps estimate how often you return."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie počítá, kolikrát otevřete aplikaci a její části a jak dlouho je používáte. Souhrny zahrnují platformu a přibližnou zemi. Datum uložené jen v tomto zařízení pomáhá určit, jak často se vracíte."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie zählt, wie oft Sie die App und ihre Bereiche öffnen und wie lange Sie aktiv sind. Die Statistik enthält die Plattform und das ungefähre Land. Ein nur auf diesem Gerät gespeichertes Datum hilft zu ermitteln, wie oft Sie zurückkehren."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie counts how often you open the app and its sections and how long you’re active. Totals include the platform and approximate country. A date saved only on this device helps estimate how often you return."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie counts how often you open the app and its sections and how long you’re active. Totals include the platform and approximate country. A date saved only on this device helps estimate how often you return."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie cuenta cuántas veces abres la aplicación y sus secciones y cuánto tiempo estás activo. Los totales incluyen la plataforma y el país aproximado. Una fecha guardada solo en este dispositivo ayuda a estimar con qué frecuencia vuelves."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie compte les ouvertures de l’application et de ses rubriques ainsi que la durée d’activité. Les totaux incluent la plateforme et le pays estimé. Une date enregistrée uniquement sur cet appareil permet d’estimer à quelle fréquence vous revenez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie conta quante volte apri l’app e le sue sezioni e quanto tempo le usi. I totali includono la piattaforma e il Paese stimato. Una data salvata solo su questo dispositivo aiuta a stimare la frequenza con cui torni."
+          }
+        }
+      }
+    },
+    "settings.productUsage.privacy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No names, account or device identifiers, message text, document titles, URLs or precise location. UnlikeOtherAI uses the connection IP briefly to find the country, then discards it. Google receives daily totals only."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Žádná jména, identifikátory účtů nebo zařízení, texty zpráv, názvy dokumentů, URL ani přesná poloha. UnlikeOtherAI krátce použije IP spojení k určení země a poté ji zahodí. Google dostává pouze denní součty."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Namen, Konto- oder Gerätekennungen, Nachrichtentexte, Dokumenttitel, URLs oder genauen Standorte. UnlikeOtherAI nutzt die Verbindungs-IP kurz zur Länderbestimmung und verwirft sie dann. Google erhält nur Tagessummen."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No names, account or device identifiers, message text, document titles, URLs or precise location. UnlikeOtherAI uses the connection IP briefly to find the country, then discards it. Google receives daily totals only."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No names, account or device identifiers, message text, document titles, URLs or precise location. UnlikeOtherAI uses the connection IP briefly to find the country, then discards it. Google receives daily totals only."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin nombres, identificadores de cuentas o dispositivos, texto de mensajes, títulos de documentos, URL ni ubicación precisa. UnlikeOtherAI usa brevemente la IP de conexión para obtener el país y luego la descarta. Google recibe solo totales diarios."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun nom, identifiant de compte ou d’appareil, texte de message, titre de document, URL ou position précise. UnlikeOtherAI utilise brièvement l’IP de connexion pour déterminer le pays, puis l’efface. Google ne reçoit que des totaux quotidiens."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun nome, identificatore di account o dispositivo, testo di messaggi, titolo di documenti, URL o posizione precisa. UnlikeOtherAI usa brevemente l’IP della connessione per ricavare il paese, poi lo elimina. Google riceve solo totali giornalieri."
+          }
+        }
+      }
+    },
+    "settings.productUsage.privacyTitle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What stays private"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co zůstává soukromé"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was privat bleibt"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What stays private"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What stays private"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué permanece privado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qui reste privé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Che cosa resta privato"
+          }
+        }
+      }
+    },
+    "settings.productUsage.retention": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unsent counts stay in memory for up to ten minutes. Turning off clears them and the local date. Daily totals stay with UnlikeOtherAI for 395 days; Google event data for two months. Google aggregate reports may remain longer. Already combined totals cannot be removed for one person."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neodeslané počty zůstávají v paměti nejvýše deset minut. Vypnutí je smaže spolu s místním datem. UnlikeOtherAI uchovává denní součty 395 dní, Google údaje o událostech dva měsíce. Souhrnné přehledy Google mohou zůstat déle. Již spojené součty nelze smazat pro jednotlivce."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ungesendete Zählwerte bleiben höchstens zehn Minuten im Arbeitsspeicher. Ausschalten löscht sie und das lokale Datum. UnlikeOtherAI speichert Tagessummen 395 Tage, Google Ereignisdaten zwei Monate. Zusammengefasste Google-Berichte können länger bestehen bleiben. Bereits zusammengefasste Summen lassen sich nicht für einzelne Personen entfernen."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unsent counts stay in memory for up to ten minutes. Turning off clears them and the local date. Daily totals stay with UnlikeOtherAI for 395 days; Google event data for two months. Google aggregate reports may remain longer. Already combined totals cannot be removed for one person."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unsent counts stay in memory for up to ten minutes. Turning off clears them and the local date. Daily totals stay with UnlikeOtherAI for 395 days; Google event data for two months. Google aggregate reports may remain longer. Already combined totals cannot be removed for one person."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los recuentos sin enviar permanecen en memoria hasta diez minutos. Desactivar los borra junto con la fecha local. UnlikeOtherAI conserva los totales diarios durante 395 días y Google los datos de eventos durante dos meses. Los informes agregados de Google pueden durar más. Los totales ya combinados no se pueden eliminar para una sola persona."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les comptages non envoyés restent en mémoire dix minutes au maximum. La désactivation les efface ainsi que la date locale. UnlikeOtherAI conserve les totaux quotidiens 395 jours et Google les données d’événements deux mois. Les rapports agrégés de Google peuvent rester plus longtemps. Les totaux déjà regroupés ne peuvent pas être retirés pour une seule personne."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I conteggi non inviati restano in memoria per un massimo di dieci minuti. Disattivare li elimina insieme alla data locale. UnlikeOtherAI conserva i totali giornalieri per 395 giorni, Google i dati degli eventi per due mesi. I report aggregati di Google possono restare più a lungo. I totali già combinati non possono essere rimossi per una singola persona."
+          }
+        }
+      }
+    },
+    "settings.productUsage.retentionTitle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storage and turning off"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ukládání a vypnutí"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speicherung und Ausschalten"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storage and turning off"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storage and turning off"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Almacenamiento y desactivación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conservation et désactivation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conservazione e disattivazione"
+          }
+        }
+      }
+    },
+    "settings.productUsage.saveError": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your choice could not be saved. Counts are off now, but the previous choice may return after a restart. Save Off before closing."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volbu se nepodařilo uložit. Počítání je teď vypnuté, ale po restartu se může vrátit předchozí volba. Před zavřením uložte vypnutí."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Auswahl konnte nicht gespeichert werden. Die Zählung ist jetzt aus, nach einem Neustart kann jedoch die vorherige Auswahl gelten. Speichern Sie Aus vor dem Schließen."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your choice could not be saved. Counts are off now, but the previous choice may return after a restart. Save Off before closing."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your choice could not be saved. Counts are off now, but the previous choice may return after a restart. Save Off before closing."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar tu elección. Los recuentos están desactivados ahora, pero puede volver la elección anterior al reiniciar. Guarda la desactivación antes de cerrar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre choix n’a pas pu être enregistré. Les comptages sont désactivés maintenant, mais le choix précédent peut revenir au redémarrage. Enregistrez la désactivation avant de fermer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile salvare la scelta. I conteggi sono disattivati ora, ma al riavvio potrebbe tornare la scelta precedente. Salva la disattivazione prima di chiudere."
+          }
+        }
+      }
+    },
+    "settings.productUsage.saveOff": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save Off again"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Znovu uložit vypnutí"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus erneut speichern"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save Off again"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save Off again"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar desactivación de nuevo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réenregistrer la désactivation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salva di nuovo la disattivazione"
+          }
+        }
+      }
+    },
+    "settings.productUsage.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help improve Nessie"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomozte zlepšit Nessie"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessie verbessern helfen"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help improve Nessie"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help improve Nessie"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayuda a mejorar Nessie"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aidez à améliorer Nessie"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aiuta a migliorare Nessie"
+          }
+        }
+      }
+    },
     "settings.profile.organisation": {
       "localizations": {
         "en": {

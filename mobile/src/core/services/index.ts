@@ -76,7 +76,7 @@ export type ShellSlots = {
   SignedOut: ComponentType<SignedOutProps> | null
   /** Mounted with the shell; `open` shows it. Null: nothing opens. The account sheet lists accounts, not teams. */
   TeamPicker: ComponentType<TeamPickerProps> | null
-  /** Turns focus mode on or off, or takes the language or the text size chosen. Null: nothing changes. */
+  /** Personal settings and this device's sharing choice. Null: nothing changes. */
   change: ((core: AppCore, setting: Setting, value: string) => void) | null
   /**
    * The server wants a new proof in the system browser before this team opens. Ends when the browser has

@@ -478,9 +478,10 @@
         "La baza paginii <strong>Profil</strong>, unde Nessie-ul dvs. colectează numărătoarea produsului, <strong>Ajutați la îmbunătățirea Nessie</strong> are un singur comutator: <strong>Trimite numărătoarea produsului</strong>. Este activat implicit și se aplică browserului sau aplicației pe care o folosiți."
       ],
       "items": [
-        "Se numără: secțiunile deschise, timpul activ, trimiterile de mesaje reușite sau eșuate, crearea de sarcini și documente, platforma și țara aproximativă.",
+        "Nessie numără deschiderile secțiunilor și măsoară timpul de activitate în funcție de platformă și țara estimată. Pe web și în aplicația pentru calculator numără și încercările reușite și nereușite de a trimite mesaje și de a crea sarcini și documente.",
         "Nu sunt incluse: nume, identificatori de cont sau de dispozitiv, textul mesajelor, titlurile documentelor, adresele paginilor sau locația precisă.",
-        "Dezactivarea șterge numărătoarea care nu a fost trimisă încă. Totalurile zilnice deja combinate nu pot fi eliminate pentru o singură persoană."
+        "Dezactivarea șterge numărătoarea care nu a fost trimisă încă. Totalurile zilnice deja combinate nu pot fi eliminate pentru o singură persoană.",
+        "Dacă alegerea nu se salvează, partajarea rămâne dezactivată chiar dacă schimbi echipa. Încearcă din nou să salvezi dezactivarea înainte de a închide aplicația sau fila."
       ]
     }
   }

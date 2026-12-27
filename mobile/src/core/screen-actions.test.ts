@@ -147,6 +147,19 @@ test('the account sheet still answers when the accounts cannot be read', async (
   assert.deepEqual(messages(), ['locked'])
 })
 
+test('a closed Profile cannot change sharing after Back, and the reopened switch works', () => {
+  const { ask, top, did } = setUp()
+  ask('navigate', '/settings/profile')
+  const profile = top()
+  ask('product-counts', 'off')
+  ask('back')
+  ask('product-counts', 'on', profile)
+  ask('navigate', '/settings/profile')
+  assert.notEqual(top(), profile)
+  ask('product-counts', 'on')
+  assert.deepEqual(did, ['product-counts off', 'product-counts on'])
+})
+
 test('requests for the app itself reach their owner, and one nobody answers is reported', () => {
   const { ask, did, messages } = setUp()
   ask('switch-team', 'team-2')

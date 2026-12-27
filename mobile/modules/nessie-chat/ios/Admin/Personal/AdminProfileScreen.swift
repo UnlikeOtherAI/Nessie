@@ -21,6 +21,7 @@ struct AdminProfileScreen: View {
       links
       if !viewer.isGuest && viewer.isUOA { AdminProfileTelephone(session: session, runner: runner) }
       if viewer.writesToClients { AdminProfileSignature(session: session) }
+      AdminProfileUsage(session: session)
       NessieButtonRow {
         NessieButton(adminText("settings.profile.signOut"), icon: .signOut) { session.signOut() }
       }
@@ -98,6 +99,43 @@ struct AdminProfileScreen: View {
     provider = providers?.items.first { $0["providerId"].text == viewer.authProviderID } ?? .null
     statuses = list?.items ?? []
     portrait = picture
+  }
+}
+
+private struct AdminProfileUsage: View {
+  let session: AdminSession
+  @EnvironmentObject private var palette: ChatPalette
+
+  var body: some View {
+    if let choice = palette.values["productCounts"], !choice.isEmpty {
+      let enabled = choice == "on" || choice == "saving-on"
+      let saving = choice == "saving-on" || choice == "saving-off"
+      let status = enabled ? adminText("settings.productUsage.on") : adminText("settings.productUsage.off")
+      NessieSection(adminText("settings.productUsage.title")) {
+        NessieSwitchRow(
+          adminText("settings.productUsage.choice"), detail: saving ? adminText("common.saving") : status,
+          isOn: Binding(get: { enabled }, set: save), isBusy: saving)
+        AdvancedFold(adminText("settings.productUsage.detailsTitle")) {
+          AdminPersonalHint(text: adminText("settings.productUsage.phoneDetails"))
+        }
+        AdvancedFold(adminText("settings.productUsage.privacyTitle")) {
+          AdminPersonalHint(text: adminText("settings.productUsage.privacy"))
+        }
+        AdvancedFold(adminText("settings.productUsage.retentionTitle")) {
+          AdminPersonalHint(text: adminText("settings.productUsage.retention"))
+        }
+      }
+      if choice == "failed" {
+        NessieNotice(adminText("settings.productUsage.saveError"), tone: .danger) {
+          NessieButton(adminText("settings.productUsage.saveOff")) { save(false) }
+        }
+        .nessiePageMargin()
+      }
+    }
+  }
+
+  private func save(_ enabled: Bool) {
+    if session.active { session.action("product-counts", enabled ? "on" : "off") }
   }
 }
 

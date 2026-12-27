@@ -478,9 +478,10 @@
         "At the bottom of <strong>Profile</strong>, where your Nessie collects product counts, <strong>Help improve Nessie</strong> has one switch: <strong>Share product counts</strong>. It is on by default and applies to the browser or app you are using."
       ],
       "items": [
-        "Counted: areas opened, active time, completed or failed message sends, task and document creation, platform and approximate country.",
+        "Nessie counts section opens and active time, grouped by platform and approximate country. On the web and desktop, it also counts successful and failed attempts to send messages and create tasks and documents.",
         "Not included: names, account or device identifiers, message text, document titles, addresses of pages or precise location.",
-        "Turning it off clears the counts not yet sent. Daily totals already combined cannot be removed for one person."
+        "Turning it off clears the counts not yet sent. Daily totals already combined cannot be removed for one person.",
+        "If your choice fails to save, sharing stays off even if you switch teams. Choose “Save Off again” before closing the app or tab."
       ]
     }
   }

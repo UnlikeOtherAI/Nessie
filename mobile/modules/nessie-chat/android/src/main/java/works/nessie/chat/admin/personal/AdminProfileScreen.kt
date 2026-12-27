@@ -63,6 +63,7 @@ internal fun AdminProfileScreen(session: AdminSession) {
         }
         if (!viewer.isGuest && viewer.isUoa) AdminProfileTelephone(session, actions.version)
         if (viewer.writesToClients) AdminProfileSignature(session)
+        AdminProfileUsage(session)
         AdminPersonalButtons {
             NessieButton(
                 session.adminText("settings.profile.signOut"), { session.signOut() },
@@ -81,6 +82,35 @@ internal fun AdminProfileScreen(session: AdminSession) {
         { sheet = null }, size = NessieSheetSize.Large,
     ) {
         AdminProfilePersonSettings(session)
+    }
+}
+
+@Composable
+private fun AdminProfileUsage(session: AdminSession) {
+    val choice = LocalPagePalette.current["productCounts"].orEmpty()
+    if (choice.isEmpty()) return
+    val enabled = choice == "on" || choice == "saving-on"
+    val saving = choice == "saving-on" || choice == "saving-off"
+    val status = if (enabled) "settings.productUsage.on" else "settings.productUsage.off"
+    fun save(on: Boolean) = session.page.emit("product-counts", if (on) "on" else "off")
+    NessieSection(title = session.adminText("settings.productUsage.title")) {
+        NessieSwitchRow(
+            session.adminText("settings.productUsage.choice"), enabled, ::save,
+            detail = session.adminText(if (saving) "common.saving" else status), isBusy = saving)
+        AdvancedFold(session.adminText("settings.productUsage.detailsTitle")) {
+            AdminPersonalHint(session.adminText("settings.productUsage.phoneDetails"))
+        }
+        AdvancedFold(session.adminText("settings.productUsage.privacyTitle")) {
+            AdminPersonalHint(session.adminText("settings.productUsage.privacy"))
+        }
+        AdvancedFold(session.adminText("settings.productUsage.retentionTitle")) {
+            AdminPersonalHint(session.adminText("settings.productUsage.retention"))
+        }
+    }
+    if (choice == "failed") {
+        NessieNotice(session.adminText("settings.productUsage.saveError"), tone = NessieTone.Danger) {
+            NessieButton(session.adminText("settings.productUsage.saveOff"), { save(false) })
+        }
     }
 }
 

@@ -478,9 +478,10 @@
         "Al final de <strong>Perfil</strong>, donde tu Nessie recoge recuentos de uso del producto, <strong>Ayuda a mejorar Nessie</strong> tiene un solo interruptor: <strong>Compartir recuentos de uso</strong>. Está activado por defecto y se aplica al navegador o a la aplicación que estés usando."
       ],
       "items": [
-        "Se cuentan: las áreas abiertas, el tiempo activo, los envíos de mensajes completados o fallidos, la creación de tareas y documentos, la plataforma y el país aproximado.",
+        "Nessie cuenta cuántas veces abres cada sección y el tiempo de actividad, por plataforma y país aproximado. En la web y en la aplicación de escritorio, también cuenta los intentos de enviar mensajes y crear tareas y documentos, tanto si se completan como si fallan.",
         "No se incluyen: nombres, identificadores de cuenta o de dispositivo, texto de los mensajes, títulos de documentos, direcciones de páginas ni ubicación precisa.",
-        "Al desactivarlo se borran los recuentos que aún no se han enviado. Los totales diarios ya combinados no se pueden eliminar para una sola persona."
+        "Al desactivarlo se borran los recuentos que aún no se han enviado. Los totales diarios ya combinados no se pueden eliminar para una sola persona.",
+        "Si no se puede guardar tu elección, el uso compartido sigue desactivado aunque cambies de equipo. Selecciona «Guardar desactivación de nuevo» antes de cerrar la aplicación o la pestaña."
       ]
     }
   }

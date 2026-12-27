@@ -478,9 +478,10 @@
         "<strong>Profila</strong> apakšā, kur jūsu Nessie apkopo produkta skaitļus, <strong>Palīdzēt uzlabot Nessie</strong> ir viens slēdzis: <strong>Kopīgot produkta skaitļus</strong>. Tas pēc noklusējuma ir ieslēgts un attiecas uz pārlūkprogrammu vai lietotni, ko lietojat."
       ],
       "items": [
-        "Tiek skaitīts: atvērtās sadaļas, aktīvais laiks, pabeigtās vai neizdevušās ziņu nosūtīšanas, uzdevumu un dokumentu izveide, platforma un aptuvenā valsts.",
+        "Nessie apkopo sadaļu atvēršanas reižu skaitu un aktivitātes laiku pēc platformas un aptuvenās valsts. Tīmeklī un datora lietotnē tiek skaitīti arī veiksmīgie un neveiksmīgie mēģinājumi nosūtīt ziņas un izveidot uzdevumus un dokumentus.",
         "Netiek iekļauts: vārdi, konta vai ierīces identifikatori, ziņu teksts, dokumentu nosaukumi, lapu adreses vai precīza atrašanās vieta.",
-        "Izslēdzot, tiek notīrīti skaitļi, kas vēl nav nosūtīti. Dienas kopsummas, kas jau ir apvienotas, vienai personai nevar noņemt."
+        "Izslēdzot, tiek notīrīti skaitļi, kas vēl nav nosūtīti. Dienas kopsummas, kas jau ir apvienotas, vienai personai nevar noņemt.",
+        "Ja izvēli neizdodas saglabāt, kopīgošana paliek izslēgta arī pēc komandas maiņas. Pirms lietotnes vai cilnes aizvēršanas mēģiniet vēlreiz saglabāt izslēgto iestatījumu."
       ]
     }
   }

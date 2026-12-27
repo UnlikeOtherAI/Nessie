@@ -478,9 +478,10 @@
         "Längst ner under <strong>Profil</strong>, där din Nessie samlar produktstatistik, finns <strong>Hjälp till att förbättra Nessie</strong> med en omkopplare: <strong>Dela produktstatistik</strong>. Den är på som standard och gäller för webbläsaren eller appen du använder."
       ],
       "items": [
-        "Räknas: öppnade områden, aktiv tid, slutförda eller misslyckade meddelandeutskick, skapande av uppgifter och dokument, plattform och ungefärligt land.",
+        "Nessie räknar hur ofta du öppnar olika avsnitt och mäter aktiv tid per plattform och uppskattat land. På webben och i datorappen räknas även lyckade och misslyckade försök att skicka meddelanden och skapa uppgifter och dokument.",
         "Ingår inte: namn, konto- eller enhetsidentifierare, meddelandetext, dokumenttitlar, sidadresser eller exakt plats.",
-        "Att stänga av den rensar de räkningar som inte har skickats än. Dagliga summor som redan har slagits ihop kan inte tas bort för en enskild person."
+        "Att stänga av den rensar de räkningar som inte har skickats än. Dagliga summor som redan har slagits ihop kan inte tas bort för en enskild person.",
+        "Om det inte går att spara ditt val förblir delningen avstängd även om du byter team. Försök spara inställningen Av igen innan du stänger appen eller fliken."
       ]
     }
   }

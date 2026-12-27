@@ -478,9 +478,10 @@
         "Di bagian bawah <strong>Profil</strong>, tempat Nessie Anda mengumpulkan jumlah penggunaan produk, <strong>Bantu tingkatkan Nessie</strong> memiliki satu sakelar: <strong>Bagikan jumlah produk</strong>. Sakelar ini menyala secara default dan berlaku untuk browser atau aplikasi yang sedang Anda pakai."
       ],
       "items": [
-        "Dihitung: area yang dibuka, waktu aktif, pengiriman pesan yang berhasil atau gagal, pembuatan tugas dan dokumen, platform, dan perkiraan negara.",
+        "Nessie menghitung berapa kali bagian dibuka dan waktu aktif menurut platform dan perkiraan negara. Di web dan aplikasi desktop, Nessie juga menghitung upaya yang berhasil maupun gagal untuk mengirim pesan serta membuat tugas dan dokumen.",
         "Tidak disertakan: nama, pengenal akun atau perangkat, isi pesan, judul dokumen, alamat halaman, atau lokasi yang tepat.",
-        "Mematikannya menghapus jumlah yang belum terkirim. Total harian yang sudah digabung tidak dapat dihapus untuk satu orang."
+        "Mematikannya menghapus jumlah yang belum terkirim. Total harian yang sudah digabung tidak dapat dihapus untuk satu orang.",
+        "Jika pilihan Anda gagal disimpan, berbagi tetap nonaktif meskipun Anda berganti tim. Coba simpan lagi pengaturan nonaktif sebelum menutup aplikasi atau tab."
       ]
     }
   }

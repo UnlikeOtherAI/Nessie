@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Control product counts from your profile on phones and tablets",
+  "changes": [
+    "In Your settings → Profile, you can now turn Share product counts on or off on iPhone, iPad and Android.",
+    "If your choice fails to save, sharing stays off even when you switch teams. Choose Save Off again before closing the app or tab."
+  ]
+}

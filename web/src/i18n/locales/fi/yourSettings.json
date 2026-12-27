@@ -478,9 +478,10 @@
         "<strong>Profiilin</strong> alareunassa, jossa Nessie kerää tuotemääriä, kohdassa <strong>Auta parantamaan Nessietä</strong> on yksi kytkin: <strong>Jaa tuotemäärät</strong>. Se on oletuksena päällä ja koskee käyttämääsi selainta tai sovellusta."
       ],
       "items": [
-        "Lasketaan: avatut alueet, aktiivinen aika, onnistuneet tai epäonnistuneet viestilähetykset, tehtävien ja asiakirjojen luominen, alusta ja likimääräinen maa.",
+        "Nessie laskee osioiden avauskerrat ja aktiivisen ajan alustan ja arvioidun maan mukaan. Verkossa ja työpöytäsovelluksessa Nessie laskee myös onnistuneet ja epäonnistuneet viestien lähetykset sekä tehtävien ja asiakirjojen luontiyritykset.",
         "Ei mukana: nimet, tili- tai laitetunnisteet, viestien teksti, asiakirjojen otsikot, sivujen osoitteet tai tarkka sijainti.",
-        "Kytkemisen pois päältä tyhjentää lähettämättömät määrät. Jo yhdistettyjä päivittäisiä summia ei voi poistaa yhdeltä henkilöltä."
+        "Kytkemisen pois päältä tyhjentää lähettämättömät määrät. Jo yhdistettyjä päivittäisiä summia ei voi poistaa yhdeltä henkilöltä.",
+        "Jos valintasi tallennus epäonnistuu, jakaminen pysyy pois käytöstä, vaikka vaihtaisit tiimiä. Yritä tallentaa asetus uudelleen ennen kuin suljet sovelluksen tai välilehden."
       ]
     }
   }

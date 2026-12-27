@@ -478,9 +478,10 @@
         "Apačioje <strong>Profilis</strong>, kur jūsų Nessie renka produkto skaičius, <strong>Padėkite tobulinti Nessie</strong> turi vieną jungiklį: <strong>Dalytis produkto skaičiais</strong>. Jis įjungtas pagal numatytuosius nustatymus ir galioja naršyklei ar programai, kurią naudojate."
       ],
       "items": [
-        "Skaičiuojama: atidarytos sritys, aktyvus laikas, užbaigti ar nepavykę žinučių siuntimai, užduočių ir dokumentų kūrimas, platforma ir apytikslė šalis.",
+        "„Nessie“ skaičiuoja, kiek kartų atvertos skiltys ir kiek laiko buvote aktyvūs, pagal platformą ir numanomą šalį. Naršyklėje ir kompiuterio programoje taip pat skaičiuojami sėkmingi ir nesėkmingi bandymai siųsti žinutes, kurti užduotis ir dokumentus.",
         "Neįtraukiama: vardai, paskyros ar įrenginių identifikatoriai, žinučių tekstas, dokumentų pavadinimai, puslapių adresai ar tiksli vieta.",
-        "Jį išjungus, išvalomi dar neišsiųsti skaičiai. Jau apibendrintų dienos sumų vienam asmeniui pašalinti negalima."
+        "Jį išjungus, išvalomi dar neišsiųsti skaičiai. Jau apibendrintų dienos sumų vienam asmeniui pašalinti negalima.",
+        "Jei pasirinkimo nepavyksta išsaugoti, bendrinimas lieka išjungtas net ir pakeitus komandą. Prieš užverdami programą ar kortelę dar kartą pabandykite išsaugoti išjungtą nuostatą."
       ]
     }
   }

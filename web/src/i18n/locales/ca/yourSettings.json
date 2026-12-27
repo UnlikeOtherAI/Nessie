@@ -478,9 +478,10 @@
         "A la part inferior de <strong>Perfil</strong>, on Nessie recull els recomptes de producte, <strong>Ajuda a millorar Nessie</strong> té un sol interruptor: <strong>Comparteix els recomptes del producte</strong>. Està activat per defecte i s’aplica al navegador o a l’aplicació que uses."
       ],
       "items": [
-        "Es compten: les àrees obertes, el temps actiu, els enviaments de missatges completats o fallits, la creació de tasques i documents, la plataforma i el país aproximat.",
+        "Nessie compta les obertures de seccions, el temps d’activitat, la plataforma i el país aproximat. Al web i a l’aplicació d’escriptori també compta els intents d’enviar missatges i de crear tasques i documents, i si han tingut èxit.",
         "No s’inclouen: noms, identificadors de compte o de dispositiu, el text dels missatges, els títols dels documents, les adreces de les pàgines ni la ubicació precisa.",
-        "Desactivar-ho esborra els recomptes que encara no s’han enviat. Els totals diaris ja combinats no es poden eliminar per a una sola persona."
+        "Desactivar-ho esborra els recomptes que encara no s’han enviat. Els totals diaris ja combinats no es poden eliminar per a una sola persona.",
+        "Si no es pot desar la teva tria, la compartició continua desactivada encara que canviïs d’equip. Torna a provar de desar la desactivació abans de tancar l’aplicació o la pestanya."
       ]
     }
   }

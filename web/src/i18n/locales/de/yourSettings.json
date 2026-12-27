@@ -478,9 +478,10 @@
         "Unten unter <strong>Profil</strong>, wo Ihr Nessie Produktzahlen erfasst, hat <strong>Nessie verbessern helfen</strong> einen Schalter: <strong>Nutzungszahlen teilen</strong>. Er ist standardmäßig eingeschaltet und gilt für den Browser oder die App, die Sie gerade verwenden."
       ],
       "items": [
-        "Gezählt werden: geöffnete Bereiche, aktive Zeit, abgeschlossene oder fehlgeschlagene Nachrichtenversände, Erstellung von Aufgaben und Dokumenten, Plattform und ungefähres Land.",
+        "Nessie erfasst, wie oft Sie Bereiche öffnen, die aktive Zeit, die Plattform und das geschätzte Land. Im Web und in der Desktop-App zählt Nessie auch erfolgreiche und fehlgeschlagene Versuche, Nachrichten zu senden und Aufgaben und Dokumente zu erstellen.",
         "Nicht enthalten: Namen, Konto- oder Gerätekennungen, Nachrichtentext, Dokumenttitel, Seitenadressen oder genaue Standortdaten.",
-        "Wenn Sie es ausschalten, werden die noch nicht gesendeten Zählungen gelöscht. Tagessummen, die bereits zusammengefasst sind, lassen sich für eine Person nicht entfernen."
+        "Wenn Sie es ausschalten, werden die noch nicht gesendeten Zählungen gelöscht. Tagessummen, die bereits zusammengefasst sind, lassen sich für eine Person nicht entfernen.",
+        "Wenn sich Ihre Auswahl nicht speichern lässt, bleibt die Freigabe auch beim Teamwechsel ausgeschaltet. Versuchen Sie vor dem Schließen der App oder des Tabs erneut, die Einstellung „Aus“ zu speichern."
       ]
     }
   }

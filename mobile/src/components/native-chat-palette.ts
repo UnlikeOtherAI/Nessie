@@ -30,6 +30,7 @@ export const nativeChatPalette = (theme: NativeShellPresentation, bottom: number
     presence: theme.nativeAccount.presence, statusEmoji: theme.nativeAccount.statusEmoji ?? '',
     unreadNews: String(theme.unreadNews), unreadAlerts: String(theme.unreadAlerts),
     billingReminder: theme.billingReminder, billingHold: theme.billingHold,
+    productCounts: theme.productCounts,
     focus: String(theme.nativeAccount.focusModeEnabled),
     clearance: String(bottom), language: locale, textSize: theme.textSize ?? 'medium',
     ...familyPalette(theme.family),

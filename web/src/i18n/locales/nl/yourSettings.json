@@ -478,9 +478,10 @@
         "Onderaan <strong>Profiel</strong>, waar je Nessie productaantallen verzamelt, staat één schakelaar onder <strong>Help Nessie te verbeteren</strong>: <strong>Productaantallen delen</strong>. Die staat standaard aan en geldt voor de browser of app die je gebruikt."
       ],
       "items": [
-        "Geteld worden: geopende onderdelen, actieve tijd, voltooide of mislukte verzonden berichten, aanmaken van taken en documenten, platform en ongeveer land.",
+        "Nessie telt hoe vaak je onderdelen opent en hoe lang je actief bent, per platform en geschat land. Op het web en in de desktopapp telt Nessie ook geslaagde en mislukte pogingen om berichten te verzenden en taken en documenten te maken.",
         "Niet opgenomen: namen, account- of apparaatidentificaties, berichttekst, documenttitels, paginaadressen of nauwkeurige locatie.",
-        "Uitschakelen wist de aantallen die nog niet zijn verstuurd. Dagtotalen die al zijn samengevoegd, kunnen niet voor één persoon worden verwijderd."
+        "Uitschakelen wist de aantallen die nog niet zijn verstuurd. Dagtotalen die al zijn samengevoegd, kunnen niet voor één persoon worden verwijderd.",
+        "Als je keuze niet kan worden opgeslagen, blijft delen uit, ook als je van team wisselt. Probeer de uitgeschakelde instelling opnieuw op te slaan voordat je de app of het tabblad sluit."
       ]
     }
   }

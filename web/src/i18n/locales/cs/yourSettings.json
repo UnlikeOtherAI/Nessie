@@ -478,9 +478,10 @@
         "Ve spodní části <strong>Profil</strong>, kde váš Nessie sbírá počty použití produktu, je v části <strong>Pomozte zlepšit Nessie</strong> jeden přepínač: <strong>Sdílet počty použití</strong>. Je ve výchozím nastavení zapnutý a platí pro prohlížeč nebo aplikaci, kterou používáte."
       ],
       "items": [
-        "Počítá se: otevřené oblasti, čas aktivity, dokončené nebo neúspěšné odeslání zpráv, vytvoření úkolů a dokumentů, platforma a přibližná země.",
+        "Nessie zaznamenává počet otevření jednotlivých částí aplikace, dobu aktivity, platformu a odhad země. Na webu a v aplikaci pro počítače počítá také úspěšné a neúspěšné pokusy o odeslání zpráv a vytvoření úkolů a dokumentů.",
         "Nezahrnuje se: jména, identifikátory účtu nebo zařízení, text zpráv, názvy dokumentů, adresy stránek ani přesná poloha.",
-        "Vypnutí vymaže počty, které ještě nebyly odeslány. Denní součty, které už jsou spojené, nelze odstranit pro jednu osobu."
+        "Vypnutí vymaže počty, které ještě nebyly odeslány. Denní součty, které už jsou spojené, nelze odstranit pro jednu osobu.",
+        "Pokud se volbu nepodaří uložit, sdílení zůstane vypnuté i při změně týmu. Než aplikaci nebo kartu zavřete, zkuste vypnutí uložit znovu."
       ]
     }
   }

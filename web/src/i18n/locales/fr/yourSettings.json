@@ -478,9 +478,10 @@
         "En bas de <strong>Profil</strong>, là où votre Nessie recueille des comptages d’utilisation, <strong>Aidez à améliorer Nessie</strong> comporte un seul commutateur : <strong>Partager les comptages d’utilisation</strong>. Il est activé par défaut et s’applique au navigateur ou à l’application que vous utilisez."
       ],
       "items": [
-        "Comptés : les espaces ouverts, le temps d’activité, les envois de messages réussis ou échoués, la création de tâches et de documents, la plateforme et le pays approximatif.",
+        "Nessie comptabilise les ouvertures de rubriques et le temps d’activité par plateforme et par pays estimé. Sur le Web et dans l’application de bureau, Nessie compte aussi les tentatives réussies ou non d’envoi de messages et de création de tâches et de documents.",
         "Non inclus : les noms, les identifiants de compte ou d’appareil, le texte des messages, les titres des documents, les adresses des pages ou la localisation précise.",
-        "Le désactiver efface les comptages non encore envoyés. Les totaux quotidiens déjà regroupés ne peuvent pas être supprimés pour une seule personne."
+        "Le désactiver efface les comptages non encore envoyés. Les totaux quotidiens déjà regroupés ne peuvent pas être supprimés pour une seule personne.",
+        "Si votre choix ne peut pas être enregistré, le partage reste désactivé même si vous changez d’équipe. Réessayez d’enregistrer la désactivation avant de fermer l’application ou l’onglet."
       ]
     }
   }

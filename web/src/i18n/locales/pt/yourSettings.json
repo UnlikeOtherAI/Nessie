@@ -478,9 +478,10 @@
         "No fundo do <strong>Perfil</strong>, onde o seu Nessie recolhe contagens de produto, <strong>Ajude a melhorar o Nessie</strong> tem um único interruptor: <strong>Partilhar contagens do produto</strong>. Está ativo por predefinição e aplica-se ao navegador ou à aplicação que está a usar."
       ],
       "items": [
-        "Contado: áreas abertas, tempo ativo, envios de mensagens concluídos ou falhados, criação de tarefas e documentos, plataforma e país aproximado.",
+        "A Nessie contabiliza as aberturas das secções e o tempo de atividade por plataforma e país estimado. Na Web e na aplicação para computador, contabiliza também as tentativas com e sem sucesso de enviar mensagens e criar tarefas e documentos.",
         "Não incluído: nomes, identificadores de conta ou de dispositivo, texto das mensagens, títulos de documentos, endereços de páginas ou localização precisa.",
-        "Desligá-lo apaga as contagens ainda não enviadas. Os totais diários já combinados não podem ser removidos para uma só pessoa."
+        "Desligá-lo apaga as contagens ainda não enviadas. Os totais diários já combinados não podem ser removidos para uma só pessoa.",
+        "Se não for possível guardar a sua escolha, a partilha continua desativada mesmo que mude de equipa. Tente guardar novamente a desativação antes de fechar a aplicação ou o separador."
       ]
     }
   }

@@ -478,9 +478,10 @@
         "<strong>Profil</strong>'in altında, Nessie'nizin ürün sayımlarını topladığı yerde, <strong>Nessie'yi geliştirmeye yardım edin</strong> bölümünde tek bir anahtar vardır: <strong>Ürün sayımlarını paylaş</strong>. Varsayılan olarak açıktır ve kullandığınız tarayıcıya veya uygulamaya uygulanır."
       ],
       "items": [
-        "Sayılanlar: açılan alanlar, etkin süre, tamamlanan veya başarısız olan ileti gönderimleri, görev ve belge oluşturma, platform ve yaklaşık ülke.",
+        "Nessie, bölümlerin kaç kez açıldığını ve etkin süreyi platforma ve tahmini ülkeye göre kaydeder. Web ve masaüstü uygulamalarında mesaj gönderme, görev ve belge oluşturma girişimlerinin kaçının başarılı, kaçının başarısız olduğunu da sayar.",
         "Dahil edilmeyenler: adlar, hesap veya cihaz tanımlayıcıları, ileti metni, belge başlıkları, sayfa adresleri veya kesin konum.",
-        "Kapatmak, henüz gönderilmemiş sayımları temizler. Zaten birleştirilmiş günlük toplamlar bir kişi için kaldırılamaz."
+        "Kapatmak, henüz gönderilmemiş sayımları temizler. Zaten birleştirilmiş günlük toplamlar bir kişi için kaldırılamaz.",
+        "Seçiminiz kaydedilemezse ekip değiştirseniz bile paylaşım kapalı kalır. Uygulamayı veya sekmeyi kapatmadan önce kapalı ayarını yeniden kaydetmeyi deneyin."
       ]
     }
   }
