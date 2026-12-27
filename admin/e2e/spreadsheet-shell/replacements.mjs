@@ -35,6 +35,7 @@ export const checkReplacements = async (page, url) => {
   assert.equal(await all.isDisabled(), true, 'a previous match must never remain actionable during search')
   await panel.getByTestId('spreadsheet-find-count').filter({ hasText: /^0$/ }).waitFor()
   assert.equal(await all.isDisabled(), true)
+  assert.equal(await panel.getByText('Replaced 1.', { exact: true }).count(), 0)
   await panel.getByRole('checkbox', { name: 'Also search within formulas', exact: true }).check()
   await panel.getByText('Sheet1 · B6 — =SUM(B2:B5)', { exact: true }).waitFor()
   await replacement.fill('SUM(((')

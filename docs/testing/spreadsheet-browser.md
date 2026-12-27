@@ -63,6 +63,12 @@ In the unfiltered shell, search for `North[` with regular expressions on.
 The alert must explain the incomplete pattern. Both replacement buttons
 stay disabled, then switching regular expressions off clears the alert.
 Successful and partly refused replacements must announce a status.
+Changing the search must clear that status before the next replacement.
+On iOS and Android, step to a match and change the term, scope or a search
+option with reads delayed. The old cell highlight must clear immediately.
+Previous, Next and both replacement actions stay disabled until fresh matches
+arrive. Changing only the replacement keeps the current match. Test with
+`mobile/test/docs-native/run.mjs` and the Android `DocsSheetFindTest`.
 
 The desktop large-snapshot case finds `Unlabelled entry` in GW21 with
 column A blank. It distinguishes exactly 200 matches from 200+ before

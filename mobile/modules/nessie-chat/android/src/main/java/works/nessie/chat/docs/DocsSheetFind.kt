@@ -39,6 +39,7 @@ internal data class DocsSheetFind(
     val isReplacing: Boolean = false,
     val query: DocsSheetQuery = DocsSheetQuery(),
     val replacement: String = "",
+    val waiting: Boolean = false,
     val matches: List<DocsSheetMatch> = emptyList(),
     val isTruncated: Boolean = false,
     val place: Int? = null,
@@ -53,7 +54,13 @@ internal data class DocsSheetFind(
     fun marks(cell: NessieSheetCell, sheet: Int): Boolean =
         isOpen && marked.isNotEmpty() && DocsSheetMatch(sheet, cell) in marked
 
-    fun asking(next: DocsSheetQuery): DocsSheetFind = copy(query = next, result = null)
+    fun asking(next: DocsSheetQuery): DocsSheetFind = if (next == query) this else copy(query = next).invalidate()
+
+    /** The next query may be broader. No current cell belongs to it until the search returns. */
+    fun invalidate(): DocsSheetFind = copy(
+        matches = emptyList(), place = null, isInvalid = false, isTruncated = false, result = null,
+        waiting = query.words.isNotEmpty(),
+    )
 }
 
 private const val FOUND_LIMIT = "200"
@@ -82,13 +89,14 @@ internal suspend fun DocsSheetSession.search() {
         }
         find = find.copy(
             matches = matches, isTruncated = found.optBoolean("truncated"), place = null, isInvalid = false,
+            waiting = false,
         )
     } catch (error: CancellationException) {
         throw error
     } catch (error: Exception) {
         if (asked != find.query) return
         val isInvalid = asked.isPattern && error.refusalStatus == 400
-        find = find.copy(matches = emptyList(), place = null, isInvalid = isInvalid)
+        find = find.copy(matches = emptyList(), place = null, isInvalid = isInvalid, waiting = false)
         if (!isInvalid) refusal = page.sheets("needsConnection")
     }
 }
@@ -107,6 +115,9 @@ internal fun DocsSheetSession.step(direction: Int) {
 
 /** Replaces the result that is shown, or every one of them. */
 internal fun DocsSheetSession.replace(all: Boolean) {
+    if (!canWrite || isMoving || !find.isOpen || find.matches.isEmpty()) return
+    val requestedSheet = sheet
+    val replacement = find.replacement
     val match = find.place?.let { find.matches.getOrNull(it) }
     if (!all && match == null) {
         step(1)
@@ -120,12 +131,17 @@ internal fun DocsSheetSession.replace(all: Boolean) {
         .put("wholeCell", asked.wholeCell).put("regex", asked.isPattern).put("inFormulas", asked.inFormulas)
         .put("selection", DocsSheetRules.json(range))
     work({ page.post(path.base + "replace", body) }) { answer ->
-        val result = DocsSheetReplacement(
-            applied = answer.getInt("applied"),
-            refused = answer.rows("refused").map { it.text("sheetName") + "!" + it.text("a1") },
-            truncated = answer.optBoolean("truncated"),
-        ).message { key, values -> page.sheets(key, *values.toList().toTypedArray()) }
-        find = find.copy(result = result)
+        if (!find.isOpen) return@work
+        val sameSearch = find.query == asked && (asked.scope == DocsSheetScope.Workbook || sheet == requestedSheet)
+        find = find.invalidate()
+        if (sameSearch && find.replacement == replacement) {
+            val result = DocsSheetReplacement(
+                applied = answer.getInt("applied"),
+                refused = answer.rows("refused").map { it.text("sheetName") + "!" + it.text("a1") },
+                truncated = answer.optBoolean("truncated"),
+            ).message { key, values -> page.sheets(key, *values.toList().toTypedArray()) }
+            find = find.copy(result = result)
+        }
         reader.launch { search() }
     }
 }
@@ -168,13 +184,13 @@ internal fun DocsSheetFindBar(sheet: DocsSheetSession) {
                 size = NessieButtonSize.Compact,
             )
         }
-        if (find.isReplacing) {
+        if (find.isReplacing && sheet.canWrite) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 NessieTextField(
-                    find.replacement, { sheet.find = sheet.find.copy(replacement = it) },
+                    find.replacement, { sheet.find = sheet.find.copy(replacement = it, result = null) },
                     session.sheets("find.replaceWith"), Modifier.weight(1f),
                 )
                 NessieButton(
@@ -199,7 +215,7 @@ internal fun DocsSheetFindBar(sheet: DocsSheetSession) {
 private fun docsSheetFindStatus(session: PageSession, find: DocsSheetFind): String? {
     if (find.isInvalid) return session.sheets("find.invalid")
     if (find.result != null) return find.result
-    if (find.query.words.isEmpty()) return null
+    if (find.query.words.isEmpty() || find.waiting) return null
     if (find.matches.isEmpty()) return session.sheets("find.none")
     val total = find.matches.size.toString() + if (find.isTruncated) "+" else ""
     val place = find.place ?: return session.sheets("find.total", "total" to total)

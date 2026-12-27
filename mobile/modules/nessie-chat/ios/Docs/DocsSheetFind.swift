@@ -1,49 +1,6 @@
 import NessieUI
 import SwiftUI
 
-/// One cell that holds what was searched for.
-struct DocsSheetMatch: Hashable {
-  let sheet: Int
-  let cell: NessieSheetCell
-}
-
-/// What is searched for, how, and what was found. The same search lives in docs/DocsSheetFind.kt.
-struct DocsSheetFind: Equatable {
-  enum Scope: String, CaseIterable { case sheet, workbook, range }
-
-  var isOpen = false
-  var isReplacing = false
-  var query = ""
-  var replacement = ""
-  var scope = Scope.sheet
-  /// The cells that were selected when "specific range" was chosen. Stepping moves the selection, not this.
-  var range: NessieSheetRange?
-  var matchCase = false
-  var wholeCell = false
-  var isPattern = false
-  var inFormulas = false
-
-  var matches: [DocsSheetMatch] = [] { didSet { marked = Set(matches) } }
-  /// The same matches, for the grid, which asks about every cell it draws.
-  private var marked: Set<DocsSheetMatch> = []
-  var isTruncated = false
-  var place: Int?
-  /// Why nothing was searched: a pattern that is not finished.
-  var isInvalid = false
-  /// What the last replacement did.
-  var result: String?
-
-  /// What a new search depends on.
-  var asked: [String] {
-    [query, scope.rawValue, range?.name ?? "", String(matchCase), String(wholeCell), String(isPattern),
-     String(inFormulas)]
-  }
-
-  func marks(_ cell: NessieSheetCell, in sheet: Int) -> Bool {
-    isOpen && !marked.isEmpty && marked.contains(DocsSheetMatch(sheet: sheet, cell: cell))
-  }
-}
-
 extension DocsSheetSession {
   func search() async {
     guard find.isOpen, let api else { return }
@@ -95,6 +52,10 @@ extension DocsSheetSession {
 
   /// Replaces the result that is shown, or every one of them.
   func replace(all: Bool) {
+    guard canWrite, !isMoving, find.isOpen, !find.matches.isEmpty else { return }
+    let asked = find.asked
+    let requestedSheet = sheet
+    let replacement = find.replacement
     let match = find.place.map { find.matches[$0] }
     guard all || match != nil else {
       step(by: 1)
@@ -112,11 +73,16 @@ extension DocsSheetSession {
     work { api, path in
       try await api.get(path.base + "replace", "POST", body)
     } then: { answer in
-      self.find.result = DocsSheetReplacement(
-        applied: answer["applied"].count,
-        refused: answer["refused"].items.map { $0["sheetName"].text + "!" + $0["a1"].text },
-        truncated: answer["truncated"].yes
-      ).message(sheetsText)
+      guard self.find.isOpen else { return }
+      let sameSearch = self.find.asked == asked && (self.find.scope == .workbook || self.sheet == requestedSheet)
+      self.find.invalidate()
+      if sameSearch && self.find.replacement == replacement {
+        self.find.result = DocsSheetReplacement(
+          applied: answer["applied"].count,
+          refused: answer["refused"].items.map { $0["sheetName"].text + "!" + $0["a1"].text },
+          truncated: answer["truncated"].yes
+        ).message(sheetsText)
+      }
       Task { await self.search() }
     }
   }
@@ -139,7 +105,7 @@ struct DocsSheetFindBar: View {
           .frame(minWidth: NessieSize.touchTarget, minHeight: NessieSize.touchTarget)
         NessieIconButton(.close, label: sheetsText("close"), size: .compact) { session.find = DocsSheetFind() }
       }
-      if find.isReplacing {
+      if find.isReplacing && session.canWrite {
         HStack(spacing: NessieSpace.s8) {
           NessieTextField(sheetsText("find.replaceWith"), text: $session.find.replacement)
           NessieButton(sheetsText("find.replace"), size: .compact) { session.replace(all: false) }
@@ -161,7 +127,7 @@ struct DocsSheetFindBar: View {
     let find = session.find
     if find.isInvalid { return sheetsText("find.invalid") }
     if let result = find.result { return result }
-    guard !find.query.isEmpty else { return nil }
+    guard !find.query.isEmpty, !find.waiting else { return nil }
     if find.matches.isEmpty { return sheetsText("find.none") }
     let total = String(find.matches.count) + (find.isTruncated ? "+" : "")
     return find.place.map { sheetsText("find.place", ["place": String($0 + 1), "total": total]) }
