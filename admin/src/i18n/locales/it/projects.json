@@ -623,6 +623,7 @@
     "createError": "Impossibile creare l’etichetta",
     "loading": "Caricamento etichette…",
     "add": "Aggiungi etichette",
+    "unavailable": "Etichetta non disponibile",
     "loadError": "Impossibile caricare le etichette.",
     "retry": "Riprova"
   },

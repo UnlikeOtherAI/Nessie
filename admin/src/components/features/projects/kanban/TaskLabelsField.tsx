@@ -85,7 +85,11 @@ export const TaskLabelsField = ({
 
   const tokens = value.flatMap((id) => {
     const label = byId.get(id)
-    return label ? [{ id, label: label.name, removable: !locked(label) }] : []
+    if (label) return [{ id, label: label.name, removable: !locked(label) }]
+    // A restored draft can outlive a label. Never submit an invisible choice
+    // the person cannot remove, or infer deletion from an unfinished read.
+    if (!boardId || labelsQuery.isPending) return []
+    return [{ id, label: t('taskLabels.unavailable'), removable: !readOnlySourceName }]
   })
   const options = labels.map((label) => ({
     disabled: locked(label) || undefined,
@@ -113,6 +117,7 @@ export const TaskLabelsField = ({
           ? <Link onClick={onLeave} to={`/projects/${projectId}/boards/${boardId}/settings?tab=labels`}>{t('taskLabels.manage')}</Link>
           : undefined}
         id={inputId}
+        key={boardId}
         onAdd={(id) => onChange(value.includes(id) ? value : [...value, id])}
         onCreate={labelsQuery.isSuccess ? async (text) => {
           // The field shows a rejection under its list; this makes it a sentence.

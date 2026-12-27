@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Remove unavailable labels from a ticket draft",
+  "changes": [
+    "If a saved label is no longer on the board, you can now see and remove it before creating the ticket.",
+    "On the web, switching boards while a label is being created keeps the new label on its original board."
+  ]
+}

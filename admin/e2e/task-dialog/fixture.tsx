@@ -260,7 +260,9 @@ const get = async (path: string) => {
     }
     return { labels }
   }
-  if (route === `/api/v1/tasks/projects/${PROJECT}/boards/${OTHER_BOARD}/labels`) return { labels: otherBoardLabels }
+  if (route === `/api/v1/tasks/projects/${PROJECT}/boards/${OTHER_BOARD}/labels`) {
+    return { labels: params.has('retiredInterview') ? otherBoardLabels.slice(0, 1) : otherBoardLabels }
+  }
   if (route === `/api/v1/tasks/projects/${PROJECT}/sources`) return []
   if (route === `/api/v1/tasks/projects/${PROJECT}/sources/${SOURCE}`) {
     return { connectionOwnerDisplayName: 'Ondřej Rafaj', id: SOURCE, provider: 'linear', writeMode }

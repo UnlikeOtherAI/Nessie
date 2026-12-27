@@ -623,6 +623,7 @@
     "createError": "Impossible de créer le libellé",
     "loading": "Chargement des libellés…",
     "add": "Ajouter des libellés",
+    "unavailable": "Libellé indisponible",
     "loadError": "Impossible de charger les libellés.",
     "retry": "Réessayer"
   },
