@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "The ticket agent can settle verified imported sessions",
+  "changes": ["After a merge, the agent can select a finished copy for settlement without gaining access to private messages.",
+    "A delegated reviewer waiting for approval can now alert the ticket agent even when its parent shows no pending requests."]
+}

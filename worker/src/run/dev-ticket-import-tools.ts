@@ -1,3 +1,4 @@
+import { mergedWriterTarget } from '../control/ticket-merge-reconciliation.js'
 import { publicThreadUrl } from '@nessie/mcp-manage'
 import { redactDetectedSecrets } from '@nessie/schemas'
 import { authorizeDevThread, hasDevTicketLaunchTool } from './dev-thread-authority.js'
@@ -39,6 +40,14 @@ async function contents(c: Candidate) {
 }
 
 export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Discovery, token?: string) {
+  const receipt = deps.writer.intent.importSettlement
+  if (receipt && receipt.token === deps.writer.intent.importAttempt?.token && (!token || token === receipt.token)) {
+    const target = await mergedWriterTarget(deps.db, deps.writer, deps.link, true)
+    if (target?.triggerId === deps.triggerId && target.sha === receipt.sha) {
+      return { sessionId: deps.writer.id, candidates: [], incomplete: false, status: 'settled',
+        notice: 'Settlement was confirmed for the selected import at this merge.' }
+    }
+  }
   const scan = await discoverImports(deps)
   const chosen = selectImport(scan, token ?? deps.writer.intent.importToken)
   const candidates = []
@@ -55,16 +64,19 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
   }
   return { sessionId: deps.writer.id, candidates, incomplete: scan.incomplete,
     status: !chosen ? candidates.length ? 'ambiguous' : 'unavailable' : !idle(chosen.page.thread) ? 'busy' : 'verified',
-    notice: chosen ? 'Read only. Handle outstanding requests in T3 Code. Never start a duplicate writer.'
+    notice: chosen ? 'Read only. Use settleOnly for an idle verified copy after merge. Never duplicate a writer.'
       : candidates.length ? 'Inspect a verified copy by importToken. Confirm the intended destination before relinking.' : retry }
 }
 
-export async function relinkImport(ctx: BuiltinToolRuntimeContext, deps: Discovery, token: string) {
+export async function relinkImport(ctx: BuiltinToolRuntimeContext, deps: Discovery, token: string, settleOnly = false) {
   if (!hasDevTicketLaunchTool(ctx.resolvedBuiltinToolIds)) throw new Error('Ticket launch authority is required for recovery.')
   const { writer, db } = deps
   const c = selectImport(await discoverImports(deps), token)
   if (!c || !idle(c.page.thread) || c.page.thread.settled) throw new Error(retry)
   await authorize(ctx, deps, c)
+  if (settleOnly && (!writer.withdrawnAt || !writer.releasedAt || !c.source.settled || !c.source.archived)) {
+    throw new Error('Only released, merged writers with a settled original can select cleanup.')
+  }
   if (!writer.withdrawnAt) {
     const moved = await followHandedOffSession({ ...deps, token })
     if (!moved) throw new Error(retry)
@@ -73,12 +85,17 @@ export async function relinkImport(ctx: BuiltinToolRuntimeContext, deps: Discove
   // A released writer stays released. Pin the verified copy for reading and merge cleanup only.
   await db.$transaction(async tx => {
     await confirmImport(tx, deps, c, true)
+    const target = settleOnly ? await mergedWriterTarget(tx, writer, deps.link, true) : null
+    if (settleOnly && (!target || target.triggerId !== deps.triggerId)) throw new Error(retry)
+    const selection = { importToken: token, ...(target ? { importCleanup: { token, sha: target.sha } } : {}) }
     const changed = await tx.$executeRaw`UPDATE dev_ticket_writers SET checked_at = NULL,
-      intent = intent || jsonb_build_object('importToken', ${token}::text)
+      intent = (intent - 'importCleanup') || ${JSON.stringify(selection)}::jsonb
       WHERE id = ${writer.id}::uuid AND released_at IS NOT NULL AND withdrawn_at IS NOT NULL
+        AND intent->'importCleanup' IS NOT DISTINCT FROM ${writer.intent.importCleanup
+          ? JSON.stringify(writer.intent.importCleanup) : null}::jsonb
         AND NOT (intent ? 'importAttempt' OR intent ? 'importSettlement')
         AND intent->>'importToken' IS NOT DISTINCT FROM ${writer.intent.importToken ?? null}::text`
     if (!changed) throw new Error(retry)
   }, { timeout: 30_000 })
-  return { sessionId: writer.id, environmentId: c.env.id, readOnly: true }
+  return { sessionId: writer.id, environmentId: c.env.id, readOnly: true, cleanupRequested: settleOnly }
 }

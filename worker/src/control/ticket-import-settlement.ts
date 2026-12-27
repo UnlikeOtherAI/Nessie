@@ -25,7 +25,10 @@ export async function settleTicketImport(db: PrismaClient, id: string, resolver:
   const chosen = selectImport(await discoverImports(deps), prior?.token ?? writer.intent.importToken)
   if (!chosen || !chosen.source.archived || !chosen.source.settled) return false
   const { thread } = chosen.page
-  if (!idle(thread) || !chosen.proof.visible.has(thread.latestRunId!)) {
+  // The assigned agent can select this exact idle copy for settlement without inheriting its private turns.
+  const cleanup = writer.intent.importCleanup
+  const selected = cleanup?.token === chosen.token && cleanup.sha === sha && writer.intent.importToken === chosen.token
+  if (!idle(thread) || (!selected && !chosen.proof.visible.has(thread.latestRunId!))) {
     // The reminder needs only the time of a verified discrepancy. Never retain a private turn or route.
     if (!thread.settled) await db.$executeRaw`UPDATE dev_ticket_writers
       SET intent = intent || jsonb_build_object('unsettledImportAt', ${new Date().toISOString()}::text)
@@ -47,6 +50,7 @@ export async function settleTicketImport(db: PrismaClient, id: string, resolver:
       const saved = await tx.$executeRaw`UPDATE dev_ticket_writers
         SET intent = intent || jsonb_build_object('importAttempt', ${JSON.stringify(attempt)}::jsonb)
         WHERE id = ${id}::uuid AND NOT (intent ? 'importAttempt' OR intent ? 'importSettlement')
+          AND intent->'importCleanup' IS NOT DISTINCT FROM ${cleanup ? JSON.stringify(cleanup) : null}::jsonb
           AND intent->>'importToken' IS NOT DISTINCT FROM ${writer.intent.importToken ?? null}::text`
       return saved === 1
     }

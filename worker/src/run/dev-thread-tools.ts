@@ -42,7 +42,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
   if (name === 'dev_thread_provision') return provisionDecision(ctx, args)
   if (!mcpSecrets) throw new Error('T3 Code connections are unavailable.')
   const token = z.string().regex(/^[a-f0-9]{64}$/)
-  const relink = linkArgs.extend({ importToken: token }).safeParse(args)
+  const relink = linkArgs.extend({ importToken: token, settleOnly: z.literal(true).optional() }).safeParse(args)
   if (name === 'dev_thread_recover' && !relink.success) return recoverTicketThread(ctx, args, connect, readRoutes)
   if (name === 'dev_thread_start') return launchTicketThread(ctx, args, connect, readRoutes)
   const { sessionId } = linkArgs.strip().parse(args)
@@ -84,7 +84,9 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       route: await currentWorkspace(prisma, writer, link, readRoutes), triggerId: auth.triggerId,
       ownerUserId: auth.ownerUserId, encryption: ctx.executorCommandEncryptionSecret }
     ctx.consumedSources.addHostOutputScope(launchConversationScope(ctx.channel.id))
-    if (name === 'dev_thread_recover' && relink.success) return relinkImport(ctx, deps, relink.data.importToken)
+    if (name === 'dev_thread_recover' && relink.success) {
+      return relinkImport(ctx, deps, relink.data.importToken, relink.data.settleOnly)
+    }
     return inspectImports(ctx, deps, inspect.data?.importToken)
   }
   const coordinated = writer && await coordinationSession(prisma, writer)

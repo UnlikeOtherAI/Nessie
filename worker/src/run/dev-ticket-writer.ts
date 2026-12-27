@@ -10,6 +10,7 @@ export class WriterWithdrawn extends Error {}
 type Db = Prisma.TransactionClient
 export type LaunchIntent = {
   importToken?: string
+  importCleanup?: { token: string; sha: string }
   importAttempt?: { token: string; threadId: string; environmentId: string }
   importSettlement?: { token: string; sha: string }
   threadTitle?: string

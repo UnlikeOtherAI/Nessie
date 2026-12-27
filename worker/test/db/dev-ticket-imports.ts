@@ -116,10 +116,27 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   first.background = true
   assert.equal(await settle(), false)
   first.background = false
+  first.items.push({ type: 'user_message', runId: 'later', text: 'withheld private input' },
+    { type: 'assistant_message', runId: 'later', text: 'withheld private reply' })
+  first.latestRunId = 'later'
+  const selected = (await inspect()).candidates.find(c => c.threadId === first.threadId)!
+  const cleanup = (importToken: string) => runDevThread('dev_thread_recover',
+    { sessionId, importToken, settleOnly: true }, ctx, connect, routes)
+  await assert.rejects(cleanup(chosen.importToken), /Do not launch/)
+  await runDevThread('dev_thread_recover', { sessionId, importToken: selected.importToken }, ctx, connect, routes)
+  assert.equal(await settle(), false, 'read-only pin cannot settle a private follow-up')
+  assert.ok(!JSON.stringify(await inspect(selected.importToken)).includes('withheld private'))
+  const requested = await cleanup(selected.importToken)
+  assert.ok('cleanupRequested' in requested && requested.cleanupRequested)
+  assert.ok(!JSON.stringify(await inspect(selected.importToken)).includes('withheld private'))
+  first.pending = 1
+  assert.equal(await settle(), false, 'a pending card blocks selected cleanup')
+  first.pending = 0
   first.loseSettle = true
   assert.equal(await settle(), true)
   assert.equal(await check(), '')
   await db.task.update({ where, data: { status } })
+  assert.equal((await inspect(selected.importToken)).status, 'settled')
   assert.equal(first.settled, true)
   assert.equal(second.settled, false)
   await db.$executeRaw`UPDATE dev_ticket_writers SET intent = intent - 'importSettlement' WHERE id = ${sessionId}::uuid`
