@@ -4,10 +4,10 @@ import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
+import { activateTeamContent } from '../../src/lib/team-content-context'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { AlertsPage } from '../../src/pages/AlertsPage'
-import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
-import { installTriggerPageSession } from '../agent-triggers/trigger-page'
+import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import '../../src/styles.css'
 
 // Every other alert is already read. A cursor from the wrong list would skip
@@ -49,7 +49,15 @@ const client = {
   },
 } as unknown as ApiClient
 
-installTriggerPageSession('author')
+// The real shell mounts the page inside an admitted team. Restoring a new
+// session after mount would retire the page's pending redirects and write
+// the fixture account into the local app's storage.
+const context = { organizationId: uuid(2), teamId: uuid(3) }
+const user = { id: uuid(4), displayName: 'Alerts reader', roleIds: ['member'] }
+activateTeamContent({ apiOrigin: location.origin, userId: user.id, ...context })
+const session = {
+  token: null, me: { context, user, auth: { providerType: 'local-bootstrap' } },
+} as unknown as AuthSessionContextValue
 const router = createMemoryRouter([
   { path: '/alerts', element: <LocalBackProvider><PhoneNavigationProvider>
     <main className="h-dvh"><AlertsPage /></main>
@@ -61,8 +69,8 @@ document.documentElement.dataset.theme = 'nebula'
 await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-    <AuthSessionProvider>
+    <AuthSessionContext.Provider value={session}>
       <ApiClientProvider client={client}><RouterProvider router={router} /></ApiClientProvider>
-    </AuthSessionProvider>
+    </AuthSessionContext.Provider>
   </QueryClientProvider>,
 )
