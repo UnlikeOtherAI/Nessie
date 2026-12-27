@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Pošta",
-          "covers": "Pripojené poštové schránky: hľadanie, čítanie, triedenie, koncepty, odoslanie s možnosťou vrátenia a zaradenie pošty do Nessie."
+          "covers": "Pripojené poštové schránky: hľadanie, čítanie, triedenie, koncepty, odoslanie s možnosťou vrátenia a zaradenie pošty do Nessie. Priložte miestne súbory alebo dokumenty, ktoré môžete v tomto tíme čítať. Cez IMAP odošlite správu priamo bez uloženia konceptu."
         },
         "channelsInbox": {
           "title": "Doručená pošta kanálov",

@@ -1,3 +1,4 @@
+import { registerMailUpload } from './mcp-mail-upload.js'
 import { canUseTeamSection, isSelectedTeam } from '@nessie/db'
 import { readMemberSupervision } from '@nessie/team-admin'
 import { SPREADSHEET_IMPORT_LIMITS } from '@nessie/knowledge'
@@ -121,6 +122,7 @@ export const registerMcpEndpointRoutes = (
   // deployment lists the placebo or answers with it.
   const skillEval = skillEvalEnabled(deps.config.mode)
   const sitePages = createSitePagesRuntime(deps)
+  registerMailUpload(app, deps, authority)
   const mailFor = createMailRuntime(deps, metric => app.log.info(metric, 'Mailbox MCP read'))
   // The Calendar page's own functions; a provider failure is logged by its cause's name only.
   const calendar = createMcpCalendarRuntime(deps, {
@@ -249,7 +251,8 @@ export const registerMcpEndpointRoutes = (
           if (!admitted.ok) return null
           if (checkBillingAccess && !await checkBillingAccess(admitted.actorContext, request.log)) return null
           return { actorContext: admitted.actorContext, inheritanceEnabled }
-        }, disconnected.signal),
+        }, disconnected.signal, deps.config.mode === 'local' && !deps.config.api.publicUrl
+          ? request.port ?? undefined : undefined),
         adminOrigin: resolveAdminOrigin(deps.config),
         teamUrl: teamUrlFor(deps, teamActor),
         personDisplays: deps.personDisplays, humanAuthority: deps.humanAuthority,

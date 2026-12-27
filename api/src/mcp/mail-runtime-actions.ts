@@ -1,7 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { Readable } from 'node:stream'
 import { isSelectedTeam } from '@nessie/db'
-import { attributionFromActorContext } from '@nessie/runtime'
 import {
   MESSAGE_UPLOAD_MAX_BYTES,
   type AuthorizedActionContext,
@@ -25,6 +23,7 @@ import {
   invalidateConnectedMailSummary,
   publishMailAccountUpdated,
 } from '../services/connected-mail-summary-cache.js'
+import { storeMessageUpload } from '../services/message-upload.js'
 import { loadMailSendFiles } from '../services/mail-send-files.js'
 import { readInviteConflicts, type InviteConflict } from '../services/mail-invite-conflicts.js'
 import type { GrantedMailbox } from '../services/mcp-agent/mailbox-grants.js'
@@ -102,20 +101,14 @@ export const createMailRuntimeActions = (
       throw new ConnectedMailError('RESPONSE_TOO_LARGE')
     }
     const contentType = input.contentType ?? 'application/octet-stream'
-    const { attachment } = await deps.fileService.store({
-      attribution: attributionFromActorContext(context),
-      organizationId: actor.organizationId,
-      uploaderId: actor.userId,
-      filename: input.filename.slice(0, 240),
-      mime: contentType,
-      body: Readable.from([bytes]),
-      scope: { teamId: actor.teamId },
+    const attachment = await storeMessageUpload(deps, context, {
+      filename: input.filename, mime: contentType, bytes, source: 'mcp.mail.inline', startedAt: Date.now(),
     })
     return {
       attachmentId: attachment.id,
       filename: attachment.filename,
       contentType: attachment.mime,
-      sizeBytes: bytes.byteLength,
+      sizeBytes: Number(attachment.sizeBytes),
     }
   },
 

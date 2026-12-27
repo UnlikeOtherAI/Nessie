@@ -291,6 +291,13 @@ export const verifyAgentAccessCredential = async (
   targetTeamId?: string,
 ): Promise<AgentCredentialVerification> => {
   const state = await readAgentCredentialState(prisma, { tokenHash: hashAgentCredential(token) })
+  return authorizeAgentCredentialState(prisma, state, authorize, grantDeps, targetTeamId)
+}
+
+export const authorizeAgentCredentialState = async (
+  prisma: PrismaClient, state: CredentialState, authorize = authorizeUoaRequest,
+  grantDeps?: AgentGrantDeps, targetTeamId?: string,
+): Promise<AgentCredentialVerification> => {
   if (!state.ok) return state
   const { credential } = state
   const authority = await readDelegatedCredentialAuthority(prisma, {

@@ -85,3 +85,26 @@
 | `PUT /api/v1/identity/accounts/mailbox:<id>/agents/:agentId` | Account manager | `setMailboxAgentAccess` under `loadManageableMailboxConnection`. |
 | `GET /api/v1/comms/mail/accounts/:source/:accountId/threads/:threadId/messages/:messageId/attachments/:attachmentIndex` | Live account reader | Rechecks entitlement, membership, `UIDVALIDITY`; ≤25 MiB, private no-store, attachment disposition. |
 | `GET /api/v1/messaging/search` (`mail_thread`) | Signed-in user (no paired) | 3.5s/account in 4s deadline; `searched` / `timed_out` / `unavailable` / `not_connected`. |
+
+### File uploads from paired programs
+
+This is a machine-only input to the same send pipeline as the Mail composer. A program with
+`mail_write` calls `nessie_mail_file_upload` in the sending team with `filename`, `sizeBytes`,
+`contentType` and optionally the file's hex SHA-256 as `sha256`. For example, for a PDF pass
+`{"filename":"report.pdf","contentType":"application/pdf","sizeBytes":2300000}`.
+
+PUT the raw bytes to the returned `uploadUrl` with both returned headers and the exact
+Content-Length. Keep the Authorization header private and do not follow redirects.
+The ticket expires after five minutes and admits one body. Request another ticket after
+a failed transfer. This avoids an outbound URL fetch and keeps file bytes out of tool
+arguments. The API checks live access again and stores the upload through FileService.
+Small files can still use `text` or `contentBase64` instead of `sizeBytes`.
+
+Use the PUT response's `attachmentId` in `nessie_mail_send.attachmentIds` with `mail_send`.
+For Documents use `documentIds` with `documents_read`. Only readable versions in this
+team qualify, even if the person belongs to both teams. A document ID from another team
+cannot be used. If authorised to share a separate local copy, upload it in the sending team.
+Across all sources Nessie accepts 10 files and 25 MiB combined. Provider or recipient
+message limits may be lower, especially after MIME encoding. Gmail and Microsoft 365
+support drafts. Add attachments before sending a draft. For IMAP/SMTP use direct compose
+with recipients, subject, body and files. Uploading a file never sends mail.

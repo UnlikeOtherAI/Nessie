@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "E-mail",
-          "covers": "Gekoppelde mailboxen: zoeken, lezen, ordenen, concepten maken, versturen met ongedaan maken, en mail in Nessie opslaan."
+          "covers": "Gekoppelde mailboxen: zoeken, lezen, ordenen, concepten maken, versturen met ongedaan maken, en mail in Nessie opslaan. Voeg lokale bestanden toe of documenten die je in dit team mag lezen. Verstuur bij IMAP direct zonder een concept op te slaan."
         },
         "channelsInbox": {
           "title": "Postvak kanalen",

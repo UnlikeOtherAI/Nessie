@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Post",
-          "covers": "Ühendatud postkastid: otsing, lugemine, korrastamine, mustandid, saatmine tagasivõtmisega ning kirjade salvestamine Nessie'sse."
+          "covers": "Ühendatud postkastid: otsing, lugemine, korrastamine, mustandid, saatmine tagasivõtmisega ning kirjade salvestamine Nessie'sse. Lisa kohalikud failid või dokumendid, mida saad selles tiimis lugeda. IMAP-i puhul saada otse ilma mustandit salvestamata."
         },
         "channelsInbox": {
           "title": "Kanalite postkast",

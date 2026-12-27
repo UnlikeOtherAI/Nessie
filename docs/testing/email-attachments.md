@@ -2,8 +2,13 @@
 
 The supported send transports are Gmail, connected SMTP/IMAP (personal and
 team mailboxes, including Clients), and hosted agent mail through SESv2.
-Microsoft OAuth currently supplies intake, not an independent send transport;
-Microsoft mailboxes connected through SMTP use the same attachment sender.
+Microsoft 365 sends through Graph. Files below 3 MiB use fileAttachment,
+larger files use an upload session. SMTP checks the encoded message against
+the authenticated server's advertised SIZE before submitting the envelope.
+
+Run `api/test/mcp-mail-upload-postgres.test.ts` with DATABASE_URL to exercise the
+paired MCP write runner, binary PUT, byte-for-byte readback, replay, checksum and
+credential revocation. The fixture uses synthetic bytes and sends no email.
 Incoming attachment display is outside this change.
 
 Run the focused `test:email-attachments` Turbo task with `DATABASE_URL` exported

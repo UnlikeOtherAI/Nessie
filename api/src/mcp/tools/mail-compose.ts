@@ -1,3 +1,4 @@
+import { EmailAttachmentError } from '@nessie/runtime'
 import { EmailRecipientSchema } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -13,6 +14,21 @@ import {
   resolveSealedThread,
   withMailOp,
 } from './mail-shared.js'
+
+const imapDraftError = {
+  code: 'unsupported',
+  error: 'IMAP/SMTP has no saved drafts. Use nessie_mail_send with to, subject, body and optional attachmentIds or documentIds.',
+}
+
+const composeFailure = (error: unknown, fallback: string) => {
+  if (error instanceof EmailAttachmentError) {
+    return { code: error.code, error: error.code === 'ATTACHMENTS_TOO_LARGE'
+      ? 'Attachments exceed 25 MiB combined. Remove files or reduce their size.'
+      : 'Choose up to 10 distinct, readable files in the sending team. Files from other teams cannot be attached.' }
+  }
+  const code = mailFailureCode(error)
+  return { code, error: code === 'too_large' ? 'The encoded message exceeds the mailbox limit. Reduce the files.' : fallback }
+}
 
 const recipients = z.array(EmailRecipientSchema).min(1).max(50)
 const optionalRecipients = z.array(EmailRecipientSchema).max(50).optional()
@@ -116,6 +132,7 @@ export const mailComposeTools = (): McpToolDefinition[] => [
           }
           const grant = (await mail.grants()).find(row => row.grantId === input.mailboxId)
           if (!grant) return MAIL_UNAVAILABLE
+          if (grant.source === 'mailbox') return imapDraftError
           try {
             const result = await mail.run(grant, signal =>
               mail.actions!.getDraft(grant, input.draftId as string, signal))
@@ -134,6 +151,7 @@ export const mailComposeTools = (): McpToolDefinition[] => [
         if (typeof input.mailboxId === 'string' && !remaining.some(row => row.grantId === input.mailboxId)) {
           return MAIL_UNAVAILABLE
         }
+        if (remaining.some(row => row.grantId === input.mailboxId && row.source === 'mailbox')) return imapDraftError
         return { drafts: await mail.actions.listDrafts(remaining, input.mailboxId as string | undefined) }
       })
     },
@@ -146,7 +164,8 @@ export const mailComposeTools = (): McpToolDefinition[] => [
     description:
       'Create, update or discard a persistent Gmail or Microsoft 365 draft (`action`: create, update or discard). '
       + 'create/update take to, subject, body and optional attachments/reply metadata (update also takes draftId); '
-      + 'discard takes mailboxId and draftId and uses the delete runner.',
+      + 'For Microsoft 365, omit file lists to keep existing files or supply the full replacement list. '
+      + 'IMAP has no drafts. Use nessie_mail_send directly. discard takes mailboxId and draftId.',
     inputSchema: {
       action: DraftActionSchema,
       ...optionalComposeFields,
@@ -170,6 +189,7 @@ export const mailComposeTools = (): McpToolDefinition[] => [
         const grant = grants.find(row => row.grantId === input.mailboxId)
         if (!grant) return MAIL_UNAVAILABLE
 
+        if (grant.source === 'mailbox') return imapDraftError
         if (parsedAction === 'discard') {
           if (typeof input.draftId !== 'string') {
             return { code: 'VALIDATION_ERROR', error: 'Provide draftId to discard a draft.' }
@@ -208,10 +228,8 @@ export const mailComposeTools = (): McpToolDefinition[] => [
           if (!remaining?.some(row => row.grantId === grant.grantId)) return MAIL_UNAVAILABLE
           return result
         } catch (error) {
-          return {
-            code: mailFailureCode(error),
-            error: parsedAction === 'create' ? 'Mail draft could not be created.' : 'Mail draft could not be updated.',
-          }
+          return composeFailure(error, parsedAction === 'create'
+            ? 'Mail draft could not be created.' : 'Mail draft could not be updated.')
         }
       })
     },
@@ -223,7 +241,9 @@ export const mailComposeTools = (): McpToolDefinition[] => [
     openWorld: true,
     description:
       'Send either a prepared draftId or a direct compose payload through Nessie’s universal 15-second Undo Send '
-      + 'hold across Gmail, Microsoft 365, and IMAP/SMTP. Returns actionId, sendAfter, and undoUrl.',
+      + 'hold across Gmail, Microsoft 365, and IMAP/SMTP (direct only). Direct sends accept attachmentIds '
+      + 'from nessie_mail_file_upload and readable documentIds from this team only (10 files, 25 MiB total). '
+      + 'Update a draft before sending to change its attachments.',
     inputSchema: {
       ...optionalComposeFields,
       draftId: z.string().uuid().optional(),
@@ -241,6 +261,10 @@ export const mailComposeTools = (): McpToolDefinition[] => [
           return { code: 'CAPABILITY_UNSUPPORTED', error: 'This mailbox does not allow sending mail.' }
         }
         if (typeof input.draftId === 'string') {
+          if (grant.source === 'mailbox') return imapDraftError
+          if ([input.attachmentIds, input.documentIds, input.forwardedAttachments].some(v => Array.isArray(v) && v.length)) {
+            return { code: 'VALIDATION_ERROR', error: 'Add files with nessie_mail_draft_write before sending a draft.' }
+          }
           try {
             const sent = await mail.run(grant, signal => mail.actions!.send(grant, {
               draftId: input.draftId as string,
@@ -250,7 +274,7 @@ export const mailComposeTools = (): McpToolDefinition[] => [
             if (!remaining?.some(row => row.grantId === grant.grantId)) return MAIL_UNAVAILABLE
             return sent
           } catch (error) {
-            return { code: mailFailureCode(error), error: 'Mail could not be queued for sending.' }
+            return composeFailure(error, 'Mail could not be queued for sending.')
           }
         }
         if (!Array.isArray(input.to) || input.to.length === 0 || typeof input.subject !== 'string'
@@ -265,7 +289,7 @@ export const mailComposeTools = (): McpToolDefinition[] => [
           if (!remaining?.some(row => row.grantId === grant.grantId)) return MAIL_UNAVAILABLE
           return sent
         } catch (error) {
-          return { code: mailFailureCode(error), error: 'Mail could not be queued for sending.' }
+          return composeFailure(error, 'Mail could not be queued for sending.')
         }
       })
     },

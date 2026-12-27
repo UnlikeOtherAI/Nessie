@@ -42,9 +42,14 @@ const actorContext = (): AuthorizedActionContext => ({
 
 test('loadMailSendFiles resolves Knowledge markdown documents and refuses cross-team docs', async () => {
   let spaceProjectId = PROJECT_ID
+  let owner = ORG_ID
+  let kind = 'document'
+  const pdf = Buffer.from([37, 80, 68, 70, 0, 255])
   const deps = {
     prisma: {
       ...knowledgeTeamRows,
+      attachment: { findMany: async () => [{ id: 'pdf', filename: 'report.pdf', mime: 'application/pdf',
+        sizeBytes: BigInt(pdf.length) }] },
       organization: { findUnique: async () => ({ externalOrgId: null }) },
       organizationMember: { findFirst: async () => ({ role: 'member' }) },
       team: { findUnique: async () => ({ id: TEAM_ID, projectId: PROJECT_ID, organizationId: ORG_ID }) },
@@ -52,20 +57,20 @@ test('loadMailSendFiles resolves Knowledge markdown documents and refuses cross-
       projectMember: { findMany: async () => [] },
       guestSetup: { count: async () => 0 },
     } as unknown as PrismaClient,
-    fileService: { openStream: async () => null },
+    fileService: { openStream: async () => ({ stream: Readable.from([pdf]) }) },
     knowledgeProvider: {
       getPage: async (_orgId: string, pageId: string) => ({
         id: pageId,
         spaceId: PRIVATE_SPACE_ID,
         title: 'Pricing Sheet',
-        kind: 'document',
-        organizationId: ORG_ID,
+        kind,
+        organizationId: owner,
         projectId: PROJECT_ID,
         teamId: TEAM_ID,
         userId: USER_ID,
         visibility: 'private',
         deletedAt: null,
-        latestVersion: { basisScopes: [], disclosureSources: [], id: 'v1', pageId, versionNumber: 1, body: '# Quote\n$100', attachmentId: null, authorId: USER_ID, authorType: 'user', trust: 'user_authored', origin: 'user_authored', createdAt: new Date().toISOString() },
+        latestVersion: { basisScopes: [], disclosureSources: [], id: 'v1', pageId, versionNumber: 1, body: '# Quote\n$100', attachmentId: kind === 'file' ? 'pdf' : null, authorId: USER_ID, authorType: 'user', trust: 'user_authored', origin: 'user_authored', createdAt: new Date().toISOString() },
         publishedVersion: null,
         publishedVersionId: null,
       }),
@@ -98,6 +103,15 @@ test('loadMailSendFiles resolves Knowledge markdown documents and refuses cross-
   assert.equal(files.length, 1)
   assert.equal(files[0]!.filename, 'Pricing Sheet.md')
   assert.equal(files[0]!.bytes.toString('utf8'), '# Quote\n$100')
+  kind = 'file'
+  const selection = { documentIds: ['aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'] }
+  const [file] = await loadMailSendFiles(deps as never, actorContext(), selection)
+  assert.equal(file?.filename, 'report.pdf')
+  assert.equal(file?.mime, 'application/pdf')
+  assert.deepEqual(file?.bytes, pdf)
+  owner = OTHER_USER_ID
+  await assert.rejects(loadMailSendFiles(deps as never, actorContext(), selection), /ATTACHMENTS_UNAVAILABLE/)
+  owner = ORG_ID
   spaceProjectId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
   await assert.rejects(loadMailSendFiles(deps as never, actorContext(), {
     documentIds: ['aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'],

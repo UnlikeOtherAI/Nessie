@@ -87,6 +87,10 @@ export const transmitClaimedMailboxSend = async (
       await markMailboxNeedsReauthorization(prisma, connection.id, connection)
       throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
     }
+    if (error instanceof SmtpError && error.kind === 'size') {
+      await release()
+      throw new ConnectedMailError('RESPONSE_TOO_LARGE', action.id)
+    }
     if (isDeterministicPreDataRejection(error)) {
       await release()
       throw new ConnectedMailError('DELIVERY_REJECTED', action.id)

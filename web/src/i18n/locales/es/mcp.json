@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Correo",
-          "covers": "Buzones conectados: buscar, leer, organizar, redactar, enviar con opción de deshacer y archivar correo en Nessie."
+          "covers": "Buzones conectados: buscar, leer, organizar, redactar, enviar con opción de deshacer y archivar correo en Nessie. Adjunta archivos locales o documentos que puedas leer en este equipo. Con IMAP, envía directamente sin guardar un borrador."
         },
         "channelsInbox": {
           "title": "Bandeja de canales",

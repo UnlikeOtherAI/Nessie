@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Correio",
-          "covers": "Caixas de correio ligadas: pesquisar, ler, organizar, redigir, enviar com anulação e arquivar o correio na Nessie."
+          "covers": "Caixas de correio ligadas: pesquisar, ler, organizar, redigir, enviar com anulação e arquivar o correio na Nessie. Anexe ficheiros locais ou documentos que possa ler nesta equipa. Com IMAP, envie diretamente sem guardar um rascunho."
         },
         "channelsInbox": {
           "title": "Caixa de entrada dos canais",

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Attach local files to mail from connected programs",
+  "changes": [
+    "A connected program can upload a file directly and attach it to an email without copying its contents into the conversation.",
+    "Mail now tells connected programs which accounts support drafts. For IMAP accounts, send the message and attachments together."
+  ]
+}

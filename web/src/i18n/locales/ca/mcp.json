@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Correu",
-          "covers": "Correus connectats: cercar, llegir, organitzar, redactar, enviar amb opció de desfer, i arxivar el correu a Nessie."
+          "covers": "Correus connectats: cercar, llegir, organitzar, redactar, enviar amb opció de desfer, i arxivar el correu a Nessie. Adjunteu fitxers locals o documents que pugueu llegir en aquest equip. Amb IMAP, envieu directament sense esborrany."
         },
         "channelsInbox": {
           "title": "Safata de canals",
