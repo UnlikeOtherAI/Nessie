@@ -207,6 +207,7 @@ private struct MailDoorwayCard: View {
 
 /// Started-work acknowledgement rendered natively from `/api/v1/tasks?ids=` and `/api/v1/tasks/:id/work`.
 private struct TicketWorkStartedCard: View {
+  @Environment(\.nessieStrings) private var strings
   @EnvironmentObject private var palette: ChatPalette
   let card: ChatCardContext
   @State private var task: ChatValue?
@@ -292,7 +293,11 @@ private struct TicketWorkStartedCard: View {
         }
       }
       if let task {
-        NessieDisclosure(ticketsText("common.activity.title"), isExpanded: $expanded) {
+        NessieLink(ticketsText("common.activity.title"), icon: expanded ? .chevronDown : .chevronRight) {
+          expanded.toggle()
+        }
+        .accessibilityHint(expanded ? strings.hide : strings.show)
+        if expanded {
           CardTicketHistory(api: card.api, projectID: task["projectId"].text, taskID: taskID).id(taskID)
         }
       }

@@ -137,7 +137,7 @@
   },
   "ticketWork": {
     "title": "Lavoro sui ticket",
-    "intro": "In <strong>In corso</strong> ogni progetto ha una conversazione. Le schede dei ticket mostrano i progressi senza avvisi né indicatori di messaggi non letti.",
+    "intro": "In <strong>In corso</strong> ogni progetto ha una conversazione. Le schede dei ticket mostrano i progressi senza avvisi né indicatori di messaggi non letti. Quando il ticket cambia, la stessa scheda si sposta sotto l’ultimo messaggio. 👀 indica che l’agente sta lavorando al ticket.",
     "items": [
       "La scheda va al proprietario dell’agente se l’agente è privato, e alla persona che ha avviato il lavoro se è condiviso, purché possa aprire il progetto. Il lavoro che un agente condiviso prende da sé non riceve una scheda: resta nel canale del progetto e sul ticket.",
       "Espandi l’attività della scheda per vedere prima i commenti e le modifiche più recenti. Le domande continuano ad arrivare come risposte.",

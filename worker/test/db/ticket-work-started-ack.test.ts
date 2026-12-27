@@ -10,6 +10,7 @@ import { persistAgentNoticeMessage } from '@nessie/team-admin/agent-notice-messa
 import { ticketWorkCardMessageId } from '@nessie/team-admin/ticket-work-conversation'
 
 import { acknowledgeTicketWorkStarted, ticketWorkStartedText } from '../../src/control/ticket-work-started-ack.js'
+import { refreshTicketProgress, TICKET_PROGRESS_REFRESH_TOPIC } from '../../src/control/ticket-progress-refresh.js'
 import { publishScheduledMessage } from '../../src/control/scheduled-message.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { loadConversation } from '../../src/run/execute/prompt.js'
@@ -100,7 +101,35 @@ runDatabaseTest('a board editor\'s move starts work and the agent tells them so 
     basis: [], privateSources: [], push: 'none' }))
   assert.deepEqual(await published(later), ['message.new'])
   assert.equal(await unread(), 1)
-  await prisma.message.delete({ where: { id: later } })
+  // The diary event, not a new message, brings the same card to the bottom.
+  const event = await prisma.taskEvent.create({ data: {
+    taskId: task.id, eventType: 'status_changed', payload: { by: s.editorId, status: 'review' },
+  } })
+  const refresh = await prisma.queueJob.findFirstOrThrow({ where: { topic: TICKET_PROGRESS_REFRESH_TOPIC,
+    payload: { path: ['eventId'], equals: event.id } } })
+  const events: string[] = []
+  const deliver = () => refreshTicketProgress(prisma, {
+    publishWs: async (_scopes, envelope) => { events.push(envelope.event) },
+  }, refresh.payload)
+  await deliver()
+  assert.deepEqual(events, ['message.updated'])
+  const order = async () => (await dmMessages(prisma, dm.id)).map(message => message.id)
+  assert.deepEqual(await order(), [later, ack.id])
+  assert.equal(await unread(), 1)
+  const last = await prisma.message.create({ data: { threadId: ack.threadId, role: 'user',
+    userId: s.editorId, content: 'What happens next?' } })
+  await deliver()
+  assert.deepEqual(await order(), [later, ack.id, last.id], 'a replay cannot move a card past a newer message')
+  const comment = await prisma.taskEvent.create({ data: {
+    taskId: task.id, eventType: 'comment_added', payload: { by: s.editorId, commentId: randomUUID() },
+  } })
+  await refreshTicketProgress(prisma, { publishWs: async () => {} }, { eventId: comment.id })
+  await deliver()
+  assert.deepEqual(await order(), [later, last.id, ack.id], 'a second update reuses the same card')
+  assert.equal(await unread(), 1)
+  assert.equal(await prisma.queueJob.count({ where: { topic: 'push.dispatch',
+    payload: { path: ['messageId'], equals: ack.id } } }), 0)
+  await prisma.message.deleteMany({ where: { id: { in: [later, last.id] } } })
 
   // The same job again, or a second drain, adds nothing.
   assert.equal(await acknowledgeTicketWorkStarted(prisma, { organizationId: s.organizationId, workId: work.id }),

@@ -137,7 +137,7 @@
   },
   "ticketWork": {
     "title": "Görev çalışmaları",
-    "intro": "<strong>Devam edenler</strong> bölümünde her projenin bir sohbeti vardır. Talep kartları, bildirim veya okunmamış mesaj rozeti oluşturmadan ilerlemeyi gösterir.",
+    "intro": "<strong>Devam edenler</strong> bölümünde her projenin bir sohbeti vardır. Talep kartları, bildirim veya okunmamış mesaj rozeti oluşturmadan ilerlemeyi gösterir. Talep değiştiğinde aynı kart en son mesajın altına taşınır. 👀, ajanın talep üzerinde çalıştığını gösterir.",
     "items": [
       "Kart, ajan özelse ajanın sahibine, paylaşılan bir ajansa işi başlatan kişiye gider; yeter ki o kişi projeyi açabilsin. Paylaşılan bir ajanın kendiliğinden üstlendiği işin kartı olmaz: iş projenin kanalında ve görevde kalır.",
       "Yorumları ve değişiklikleri en yeniden en eskiye görmek için karttaki etkinliği genişletin. Sorular hâlâ yanıt olarak gelir.",

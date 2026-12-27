@@ -36,7 +36,8 @@ const render = async (input: {
       if (path.endsWith('/activity?timeline=1')) return {
         end: 'history', next: null, more: false, retention: { kind: 'with_thing' },
         entries: ['New finding', 'First check'].map((comment, i) => ({
-          id: randomUUID(), kind: 'comment_added', actor: { kind: 'system' }, comment,
+          id: randomUUID(), kind: 'comment_added', comment,
+          actor: { kind: 'agent', agentId: randomUUID(), name: i === 0 ? 'CTO' : 'QA' },
           at: new Date(1790000000000 - i * 1000).toISOString(), from: null, to: null, added: [], removed: [],
         })),
       }
@@ -134,10 +135,15 @@ test('a progress card reads its newest-first timeline only while expanded', asyn
   try {
     const toggle = () => view.container.querySelector<HTMLButtonElement>('button[aria-expanded]')!
     await view.waitFor(() => !!toggle())
+    assert.ok(!toggle().classList.contains('admin-button'))
+    assert.equal(toggle().getAttribute('aria-expanded'), 'false')
     assert.deepEqual(view.reads, ['/api/v1/tasks?ids=' + taskId])
     await view.act(async () => toggle().click())
     await view.waitFor(() => view.container.querySelectorAll('[data-activity-kind]').length === 2)
+    assert.equal(toggle().getAttribute('aria-expanded'), 'true')
     const entries = [...view.container.querySelectorAll('[data-activity-kind]')]
+    assert.match(entries[0]!.textContent!, /CTO added a comment/)
+    assert.match(entries[1]!.textContent!, /QA added a comment/)
     assert.match(entries[0]!.textContent!, /New finding/)
     assert.match(entries[1]!.textContent!, /First check/)
     await view.act(async () => toggle().click())

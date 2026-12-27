@@ -7,6 +7,7 @@ import { releaseRunCloudBrowsers } from '../browser-cloud/release-hook.js'
 import { clearCrashCheckpoint, clearCrashCheckpointForUnheldRun } from './crash-checkpoint.js'
 import { clearRunToolEffects } from './tool-effect-ledger.js'
 import { settleClientsServiceRunEnd } from './clients-service-setup.js'
+import { syncTicketWorking } from './ticket-working-marker.js'
 import { clearWorking, workingMessageIdForTrigger } from './working-marker.js'
 
 type CleanupMode = 'best-effort' | 'required'
@@ -94,11 +95,12 @@ export const cleanupTerminalRun = async (
   await runCleanup(input.mode, 'finish terminal cleanup', runId, async () => {
     const run = await prisma.run.findUnique({
       select: {
-        agentId: true, principalUserId: true, status: true, threadId: true, triggerMessageId: true,
+        agentId: true, principalUserId: true, status: true, threadId: true, triggerMessageId: true, ticketWorkId: true,
         triggerMessage: { select: { role: true, metadata: true } },
       },
       where: { id: runId },
     })
+    if (run?.ticketWorkId) await syncTicketWorking(prisma, transport, run.ticketWorkId)
     if (run) await dropUnreadThoughtSteers(prisma, runId, { mode: input.mode, status: run.status })
     await releaseAgentTodosForTerminalRun(prisma, runId)
     await releaseRunCloudBrowsers(runId)

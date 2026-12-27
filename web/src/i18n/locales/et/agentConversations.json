@@ -137,7 +137,7 @@
   },
   "ticketWork": {
     "title": "Piletitöö",
-    "intro": "Jaotises <strong>Käimasolevad</strong> on igal projektil oma vestlus. Ülesandekaardid näitavad edenemist ilma teavituste ja lugemata sõnumite märkideta.",
+    "intro": "Jaotises <strong>Käimasolevad</strong> on igal projektil oma vestlus. Ülesandekaardid näitavad edenemist ilma teavituste ja lugemata sõnumite märkideta. Kui ülesanne muutub, liigub sama kaart viimase sõnumi alla. 👀 tähendab, et agent töötab ülesandega.",
     "items": [
       "Kaart läheb privaatse agendi puhul omanikule ja jagatud agendi puhul inimesele, kes töö alustas, kui ta saab projekti avada. Töö, mille jagatud agent ise ette võtab, kaarti ei saa: see jääb projekti kanalisse ja piletile.",
       "Ava kaardil tegevuste loend, et näha kommentaare ja muudatusi, uusimad eespool. Küsimused tulevad endiselt vastustena.",

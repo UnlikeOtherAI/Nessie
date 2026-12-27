@@ -44,7 +44,7 @@ export type ActivityQuery = z.infer<typeof ActivityQuerySchema>
  */
 export const ActivityActorSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('user'), userId: UserIdSchema }),
-  z.object({ kind: z.literal('agent'), agentId: AgentIdSchema }),
+  z.object({ kind: z.literal('agent'), agentId: AgentIdSchema, name: z.string().optional() }),
   z.object({ kind: z.literal('delegated'), owner: DelegatedTicketOwnerSchema }).strict(),
   /** A connected board's sync made the change. */
   z.object({ kind: z.literal('source') }).strict(),

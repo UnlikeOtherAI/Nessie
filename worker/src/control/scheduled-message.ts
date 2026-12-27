@@ -14,7 +14,9 @@ const ScheduledMessageSchema = z.object({
 })
 export type ScheduledMessage = z.infer<typeof ScheduledMessageSchema>
 export { SCHEDULED_MESSAGE_PUBLISH_TOPIC }
-export const ScheduledMessagePublishJobSchema = z.object({ messageId: z.string().uuid() })
+export const ScheduledMessagePublishJobSchema = z.object({
+  messageId: z.string().uuid(), boundWorkId: z.string().uuid().optional(),
+})
 
 export const readScheduledMessage = (config: unknown): ScheduledMessage | null => {
   if (!isJsonRecord(config) || config['scheduledMessage'] === undefined) return null
@@ -79,9 +81,9 @@ export const deliverScheduledMessage = async (
  * them (`deepwater-announce.ts`, the run executor's rule).
  */
 export const publishScheduledMessage = async (
-  prisma: PrismaClient, publisher: MessageEnvelopePublisher, messageId: string,
+  prisma: PrismaClient, publisher: MessageEnvelopePublisher, messageId: string, boundWorkId?: string,
 ): Promise<void> => {
-  const key = `scheduled-message:${messageId}`
+  const key = boundWorkId ? `ticket-bound:${messageId}:${boundWorkId}` : `scheduled-message:${messageId}`
   // A queue acknowledgement may be lost after the replay event committed.
   // Do not rebuild its immutable payload from a message somebody since edited.
   if (await prisma.realtimeEvent.findUnique({ where: { idempotencyKey: key }, select: { id: true } })) return
@@ -95,8 +97,10 @@ export const publishScheduledMessage = async (
   if (!message || message.deletedAt || message.thread.channel.deletedAt) return
   const scopes = [{ kind: 'channel' as const, channelId: parseChannelId(message.thread.channelId) }]
   const root = message.rootMessage
+  const card = readTicketProgress(message.metadata)
+  if (boundWorkId && (card?.schemaVersion !== 1 || card.workId !== boundWorkId)) return
   // A content-free refresh reaches open transcripts without a new-message toast.
-  if (!root && message.role === 'assistant' && readTicketProgress(message.metadata)) {
+  if (!root && message.role === 'assistant' && card) {
     await publisher.publishWs(scopes, {
       event: 'message.updated', idempotencyKey: key,
       data: { messageId, threadId: parseThreadId(message.threadId), restricted: true,
@@ -110,7 +114,7 @@ export const publishScheduledMessage = async (
   }, { idempotencyKey: key, timestamp: message.createdAt.toISOString() })
   // A ticket card or a scheduled message may be the first thing said in a bound or report conversation of an
   // agent DM, which lists it from then on. Content-free, so a restricted message announces it too.
-  if (!root) {
+  if (!root && !boundWorkId) {
     await announceFirstVisibleMessage(prisma, publisher, { threadId: message.threadId, since: message.createdAt })
   }
   if (!root || message.basisScopes.length > 0) return

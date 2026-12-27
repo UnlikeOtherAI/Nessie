@@ -1,6 +1,9 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import kotlinx.coroutines.delay
 import org.json.JSONObject
 import works.nessie.ui.*
@@ -59,7 +62,14 @@ internal fun CardStartedWork(card: ConversationCard, pointer: JSONObject) {
                 cardJson("channelId" to thread.text("channelId"), "threadId" to thread.id)))
         }
         var expanded by remember(card.session.route.owner, id) { mutableStateOf(false) }
-        NessieDisclosure(card.session.ticket("common.activity.title"), expanded, { expanded = it }) {
+        val strings = LocalNessieStrings.current
+        NessieLink(
+            card.session.ticket("common.activity.title"),
+            onClick = { expanded = !expanded },
+            modifier = Modifier.semantics { stateDescription = if (expanded) strings.hide else strings.show },
+            icon = if (expanded) NessieIconName.ChevronDown else NessieIconName.ChevronRight,
+        )
+        if (expanded) {
             val store = remember(card.session.route.owner, id) {
                 TicketStore(card.session, actions, task.text("projectId"), null, id, false, chatTimeline = true)
             }

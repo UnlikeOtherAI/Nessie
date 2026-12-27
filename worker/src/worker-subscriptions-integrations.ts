@@ -84,6 +84,7 @@ import { dispatchBoardResearch } from './control/board-research-dispatch.js'
 import { dispatchBoardResearchHandoff } from './control/board-research-handoff.js'
 import { dispatchTicketThreadMessage } from './control/ticket-thread-message-dispatch.js'
 import { dispatchTicketWorkSession } from './control/ticket-work-session-wake.js'
+import { syncTicketWorking } from './run/execute/ticket-working-marker.js'
 import { acknowledgeTicketWorkStarted } from './control/ticket-work-started-ack.js'
 import { postTicketWorkNews, prepareTicketCardRecipient } from '@nessie/team-admin/ticket-work-conversation'
 import { repositoryFeedbackDependencies, sweepRepositoryFeedback } from './control/repository-feedback.js'
@@ -275,7 +276,9 @@ subscribe(
 subscribe(
   TICKET_WORK_STARTED_ACK_TOPIC,
   async (job) => {
-    await acknowledgeTicketWorkStarted(prisma, TicketWorkStartedAckJobPayloadSchema.parse(job.payload))
+    const payload = TicketWorkStartedAckJobPayloadSchema.parse(job.payload)
+    const status = await acknowledgeTicketWorkStarted(prisma, payload)
+    if (status !== 'skipped') await syncTicketWorking(prisma, realtimeTransport, payload.workId)
   },
   { signal: abortSignal },
 )
@@ -287,7 +290,8 @@ subscribe(
   async (job) => {
     const payload = TicketWorkNewsJobPayloadSchema.parse(job.payload)
     const recipient = await prepareTicketCardRecipient(prisma, payload)
-    await prisma.$transaction((tx) => postTicketWorkNews(tx, { ...payload, push: 'normal', recipient }))
+    const status = await prisma.$transaction((tx) => postTicketWorkNews(tx, { ...payload, push: 'normal', recipient }))
+    if (status === 'posted') await syncTicketWorking(prisma, realtimeTransport, payload.workId)
   },
   { signal: abortSignal },
 )

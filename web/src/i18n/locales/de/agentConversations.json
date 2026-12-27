@@ -137,7 +137,7 @@
   },
   "ticketWork": {
     "title": "Ticketarbeit",
-    "intro": "Unter <strong>Laufend</strong> hat jedes Projekt eine Unterhaltung. Ticketkarten zeigen den Fortschritt ohne Benachrichtigung oder Ungelesen-Markierung.",
+    "intro": "Unter <strong>Laufend</strong> hat jedes Projekt eine Unterhaltung. Ticketkarten zeigen den Fortschritt ohne Benachrichtigung oder Ungelesen-Markierung. Wenn sich das Ticket ändert, verschiebt sich dieselbe Karte unter die letzte Nachricht. 👀 zeigt an, dass der Agent am Ticket arbeitet.",
     "items": [
       "Bei einem privaten Agenten geht die Karte an seinen Besitzer, bei einem geteilten Agenten an die Person, die die Arbeit gestartet hat, sofern sie das Projekt öffnen kann. Arbeit, die ein geteilter Agent von sich aus aufnimmt, bekommt keine Karte: Sie bleibt im Kanal des Projekts und am Ticket.",
       "Klappe die Aktivität auf der Karte auf. Die neuesten Kommentare und Änderungen stehen oben. Fragen kommen weiterhin als Antworten an.",

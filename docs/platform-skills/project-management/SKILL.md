@@ -13,8 +13,9 @@ documents.
 ## Reporting ticket progress
 
 Record meaningful progress once on the ticket. A comment, checklist update
-or status change is enough. Nessie shows the ticket and its newest changes
-in a quiet chat card. Never send a second progress message, mention, DM or
+or status change is enough. Nessie automatically moves the same quiet card
+below the latest message and shows 👀 while you work. Never post, move or
+refresh the card yourself. Never send a second progress message, mention, DM or
 card. If nothing changed, leave the ticket alone. For routine progress
 finish with just ✅.
 
@@ -191,12 +192,16 @@ checklist, and `nessie_task_dependency_list` and
 
 ## Final chat response
 
-For a routine ticket update, output exactly one character, ✅, and stop.
-Examples of complete responses follow.
+Answer the person's question if they asked one. For example, if asked
+which browser was tested, name the browser you actually tested. If asked
+why something failed, explain the actual cause. Use words, not an emoji,
+for any request for information.
+
+If no one asked for information, send no update. For routine work your
+entire final output is ✅. Examples of complete responses follow.
 
 - Automatic check recorded in a comment → ✅
 - Status or checklist changed → ✅
 - Still waiting, no change → ✅
-- A person asked why the test failed → The redirect dropped the return path.
 
 Never add a ticket number, summary or explanation after ✅.

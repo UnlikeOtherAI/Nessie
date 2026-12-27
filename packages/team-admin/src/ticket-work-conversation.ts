@@ -5,7 +5,7 @@
  * reconcile that brings existing work over.
  */
 export {
-  ensureTicketWorkCard, lockTicketWorkCard, ticketTitleSpan, ticketWorkCardMessageId, ticketWorkStartedText,
+  ensureTicketWorkCard, lockProgressCard, lockTicketWorkCard, ticketTitleSpan, ticketWorkCardMessageId, ticketWorkStartedText,
   type TicketWorkCardOutcome, type TicketWorkCardRefusal,
 } from './ticket-work-card.js'
 export { prepareTicketCardRecipient, ticketWorkCardRoom, type TicketWorkCardRoom } from './ticket-work-card-room.js'

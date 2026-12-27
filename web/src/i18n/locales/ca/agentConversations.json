@@ -137,7 +137,7 @@
   },
   "ticketWork": {
     "title": "Feina en tiquets",
-    "intro": "A <strong>En curs</strong>, cada projecte té una conversa. Les targetes dels tiquets mostren el progrés sense avisos ni indicadors de missatges no llegits.",
+    "intro": "A <strong>En curs</strong>, cada projecte té una conversa. Les targetes dels tiquets mostren el progrés sense avisos ni indicadors de missatges no llegits. Quan canvia el tiquet, la mateixa targeta es mou sota l’últim missatge. 👀 indica que l’agent treballa en el tiquet.",
     "items": [
       "La targeta va al propietari de l’agent si és privat, i a la persona que va iniciar la feina si l’agent és compartit, sempre que pugui obrir el projecte. La feina que un agent compartit agafa pel seu compte no té targeta: es queda al canal del projecte i al tiquet.",
       "Desplega l’activitat a la targeta per veure els comentaris i els canvis més recents al capdamunt. Les preguntes continuen arribant com a respostes.",

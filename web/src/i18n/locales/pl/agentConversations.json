@@ -137,7 +137,7 @@
   },
   "ticketWork": {
     "title": "Praca nad zgłoszeniami",
-    "intro": "W sekcji <strong>Bieżące</strong> każdy projekt ma własną rozmowę. Karty zgłoszeń pokazują postęp bez powiadomień i oznaczeń nieprzeczytanych wiadomości.",
+    "intro": "W sekcji <strong>Bieżące</strong> każdy projekt ma własną rozmowę. Karty zgłoszeń pokazują postęp bez powiadomień i oznaczeń nieprzeczytanych wiadomości. Po zmianie zgłoszenia ta sama karta przesuwa się pod najnowszą wiadomość. 👀 oznacza, że agent pracuje nad zgłoszeniem.",
     "items": [
       "Karta trafia do właściciela w przypadku prywatnego agenta, a do osoby, która rozpoczęła pracę, w przypadku współdzielonego agenta, o ile może otworzyć projekt. Praca, którą współdzielony agent podejmie sam, nie dostaje karty: zostaje w kanale projektu i w zgłoszeniu.",
       "Rozwiń aktywność na karcie, aby zobaczyć komentarze i zmiany od najnowszych. Pytania nadal przychodzą jako odpowiedzi.",

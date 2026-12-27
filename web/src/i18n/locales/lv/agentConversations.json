@@ -137,7 +137,7 @@
   },
   "ticketWork": {
     "title": "Darbs pie uzdevumiem",
-    "intro": "Sadaļā <strong>Notiekošie</strong> katram projektam ir saruna. Uzdevumu kartītes rāda progresu bez paziņojumiem vai nelasītu ziņu atzīmēm.",
+    "intro": "Sadaļā <strong>Notiekošie</strong> katram projektam ir saruna. Uzdevumu kartītes rāda progresu bez paziņojumiem vai nelasītu ziņu atzīmēm. Kad uzdevums mainās, tā pati kartīte tiek pārvietota zem jaunākā ziņojuma. 👀 nozīmē, ka aģents strādā pie uzdevuma.",
     "items": [
       "Kartīte nonāk pie īpašnieka, ja aģents ir privāts, un pie personas, kas darbu sāka, ja aģents ir koplietots, ja tā var atvērt projektu. Darbs, ko koplietots aģents uzņemas pats, kartīti nesaņem: tas paliek projekta kanālā un pie uzdevuma.",
       "Izvērsiet aktivitātes kartītē, lai redzētu komentārus un izmaiņas, sākot ar jaunākajiem. Jautājumi joprojām pienāk kā atbildes.",

@@ -137,7 +137,7 @@
   },
   "ticketWork": {
     "title": "Pekerjaan tiket",
-    "intro": "Di bagian <strong>Berlangsung</strong>, setiap proyek memiliki percakapan. Kartu tiket menampilkan progres tanpa peringatan atau penanda pesan belum dibaca.",
+    "intro": "Di bagian <strong>Berlangsung</strong>, setiap proyek memiliki percakapan. Kartu tiket menampilkan progres tanpa peringatan atau penanda pesan belum dibaca. Saat tiket berubah, kartu yang sama berpindah ke bawah pesan terbaru. 👀 berarti agen sedang mengerjakan tiket.",
     "items": [
       "Kartu dikirim ke pemilik agen untuk agen pribadi, dan ke orang yang memulai pekerjaan untuk agen bersama, selama orang itu bisa membuka proyek. Pekerjaan yang diambil agen bersama atas inisiatif sendiri tidak mendapat kartu: pekerjaan itu tetap di kanal proyek dan di tiket.",
       "Buka aktivitas pada kartu untuk melihat komentar dan perubahan, mulai dari yang terbaru. Pertanyaan tetap masuk sebagai balasan.",

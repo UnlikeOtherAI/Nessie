@@ -102,6 +102,10 @@ runDatabaseTest('the route projects a private agent as its owner and never names
   assert.deepEqual(page.entries[0]!.actor, { kind: 'delegated', owner: { userId: h.ids.secondMemberId, name: 'second' } })
   assert.equal(response.body.includes(privateAgent.id), false, 'the private agent is never named to another member')
 
+  const timeline = await h.app.inject({ method: 'GET', url: `/api/v1/tasks/${h.ids.taskId}/activity?timeline=1` })
+  assert.deepEqual(TicketActivityPageSchema.parse(timeline.json().data).entries[0]?.actor, page.entries[0]!.actor)
+  assert.ok(!timeline.body.includes(privateAgent.name) && !timeline.body.includes(privateAgent.id))
+
   // A change about a comment that is no longer on the ticket ends the history there.
   await prisma.taskComment.delete({ where: { id: comment.id } })
   const stopped = TicketActivityPageSchema.parse((await h.app.inject({ method: 'GET',

@@ -137,7 +137,7 @@
   },
   "ticketWork": {
     "title": "Rad na tiketima",
-    "intro": "U odjeljku <strong>U toku</strong> svaki projekat ima razgovor. Kartice tiketa prikazuju napredak bez upozorenja i oznaka za nepročitane poruke.",
+    "intro": "U odjeljku <strong>U toku</strong> svaki projekat ima razgovor. Kartice tiketa prikazuju napredak bez upozorenja i oznaka za nepročitane poruke. Kada se zadatak promijeni, ista kartica se pomjera ispod posljednje poruke. 👀 znači da agent radi na tiketu.",
     "items": [
       "Kod privatnog agenta kartica ide vlasniku, a kod dijeljenog agenta osobi koja je pokrenula rad, ako može otvoriti projekat. Rad koji dijeljeni agent preuzme sam ne dobija karticu: ostaje u kanalu projekta i na tiketu.",
       "Proširite aktivnost na kartici za komentare i promjene, od najnovijih. Pitanja i dalje stižu kao odgovori.",

@@ -3,7 +3,7 @@ import type { TestContext } from 'node:test'
 import { randomUUID } from 'node:crypto'
 
 import type { MockScenario } from '@nessie/mock-llm'
-import { TICKET_PROGRESS_RULE,
+import { RunCompletionFollowupJobPayloadSchema, TICKET_PROGRESS_RULE,
   readPostedByRunId, readTaskListPresentation, RunExecuteJobPayloadSchema, TICKET_WORK_PURPOSE,
   TICKET_WORK_THREAD_MESSAGE_TOPIC } from '@nessie/schemas'
 
@@ -41,7 +41,11 @@ const startHarness = async (t: TestContext) => {
   })
   const cleanup: Array<() => Promise<unknown>> = [() => server.close()]
   t.after(async () => {
-    for (const close of cleanup) await close()
+    const errors: unknown[] = []
+    for (const close of cleanup) {
+      try { await close() } catch (error) { errors.push(error) }
+    }
+    if (errors.length) throw new AggregateError(errors, 'Could not release ticket fixture')
   })
   process.env['NESSIE_MODEL_BASE_URL'] = `${server.url}/v1`
   const harnessModule = await import('../../test-harness/pipeline.js')
@@ -71,6 +75,10 @@ runDatabaseTest('a ticket.work run comments, presents its ticket, and receives a
     where: { topic: 'run.execute', payload: { path: ['runId'], equals: run.id } },
   })
 
+  const card = await prisma.message.findFirstOrThrow({ where: {
+    metadata: { path: ['ticketWorkStarted', 'workId'], equals: work.id },
+  } })
+  const published = t.mock.method(pipeline.deps.realtimeTransport, 'publishSse')
   scenario = harness.parseScenario({
     name: 'ticket-work-comment',
     turns: [
@@ -101,6 +109,21 @@ runDatabaseTest('a ticket.work run comments, presents its ticket, and receives a
   )
 
   assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: run.id } })).status, 'completed')
+  const { executeRunCompletionFollowup } = await import('../../src/run/execute/completion-followup.js')
+  const finish = async (runId: string) => {
+    const followup = await prisma.queueJob.findUniqueOrThrow({
+      where: { idempotencyKey: `run-completion-followup:${runId}` },
+    })
+    await executeRunCompletionFollowup(pipeline.deps, RunCompletionFollowupJobPayloadSchema.parse(followup.payload))
+  }
+  await finish(run.id)
+  const markers = published.mock.calls.flatMap(({ arguments: [thread, topic, body] }) => {
+    if (thread !== card.threadId || topic !== 'message.reaction') return []
+    const event = body as { messageId: string; emoji: string; mutation: { operation: string } }
+    return event.messageId === card.id && event.emoji === '👀' ? [event.mutation.operation] : []
+  })
+  assert.deepEqual(markers, ['upsert', 'remove'])
+  assert.equal(await prisma.messageReaction.count({ where: { messageId: card.id, emoji: '👀' } }), 0)
   // The comment is the agent's, and the history names the agent and its run.
   const comment = await prisma.taskComment.findFirstOrThrow({ where: { taskId: task.id } })
   assert.deepEqual([comment.authorAgentId, comment.authorUserId], [s.agentId, null])
@@ -116,7 +139,9 @@ runDatabaseTest('a ticket.work run comments, presents its ticket, and receives a
   const { readTicketActivity } = await import('@nessie/team-admin')
   const reader = { organizationId: s.organizationId, teamId: s.teamId, userId: s.editorId, isOrganizationAdmin: false }
   const timeline = await readTicketActivity(prisma, reader, task.id, { limit: 20 }, { timeline: true })
-  assert.equal(timeline.entries.find(row => row.kind === 'comment_added')?.comment, comment.body)
+  const entry = timeline.entries.find(row => row.kind === 'comment_added')
+  assert.equal(entry?.comment, comment.body)
+  assert.deepEqual(entry?.actor, { kind: 'agent', agentId: s.agentId, name: s.agentName })
   assert.ok(timeline.entries.some(row => row.work?.eventType === 'work_started'))
   assert.deepEqual(timeline.entries.map(row => row.at), timeline.entries.map(row => row.at).sort().reverse())
   const plain = await readTicketActivity(prisma, reader, task.id, { limit: 20 })
@@ -176,6 +201,7 @@ runDatabaseTest('a ticket.work run comments, presents its ticket, and receives a
   scenario = harness.parseScenario({ name: 'ticket-work-explanation',
     turns: Array.from({ length: priorAnswers + 1 }, () => ({ latencyMs: 0, text: answer })) })
   await harness.runJob.executeRunJob(pipeline.deps, follow, { attempt: 1, maxAttempts: 3 })
+  await finish(follow.runId)
   const explanation = await prisma.message.findFirstOrThrow({ where: {
     role: 'assistant', agentId: s.agentId, threadId: work.threadId, rootMessageId: payload.rootMessageId, content: answer,
   } })
