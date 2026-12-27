@@ -2,11 +2,18 @@ import assert from 'node:assert/strict'
 
 export const trackLabelFocus = input => input.evaluate(node => {
   const identify = el => el && [el.tagName, el.getAttribute?.('role'), el.id, el.className]
+  const field = node.closest('.admin-token-input-wrap')
+  const form = node.form
+  const dialog = node.closest('[role="dialog"]')
   const events = []
   const record = event => events.push([event.type, identify(event.target), identify(event.relatedTarget)])
   document.addEventListener('focusin', record, true)
   document.addEventListener('focusout', record, true)
-  window.labelFocus = () => ({ events, original: node.isConnected, active: identify(document.activeElement) })
+  window.labelFocus = () => ({
+    events, original: node.isConnected, active: identify(document.activeElement),
+    field: field?.isConnected, form: form?.isConnected, dialog: dialog?.isConnected,
+    boards: window.taskDialogCalls.filter(call => call.method === 'GET' && call.path.endsWith('/boards')).length,
+  })
   return document.activeElement === node
 })
 

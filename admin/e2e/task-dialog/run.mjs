@@ -461,8 +461,10 @@ const run = async () => {
     assert.equal(created?.body?.name, 'perf')
     assert.match(String(created?.body?.color), /^#[0-9a-f]{6}$/)
     assert.equal(await input.inputValue(), '', 'the text cleared')
+    const focus = await page.evaluate(() => window.labelFocus())
     assert.ok(await input.evaluate((node) => node === document.activeElement),
-      `focus stays in the field: ${JSON.stringify(await page.evaluate(() => window.labelFocus()))}`)
+      `focus stays in the field: ${JSON.stringify(focus)}`)
+    assert.ok(focus.original, `creating a label keeps the original input: ${JSON.stringify(focus)}`)
     await page.keyboard.type('Backend')
     assert.equal(await input.inputValue(), 'Backend', 'continue typing without refocusing')
     await list.getByRole('option', { name: 'Backend', exact: true }).waitFor()
