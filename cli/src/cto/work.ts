@@ -8,7 +8,8 @@ import { ticket, writers } from './project.js'
 type Challenge = { nonce: string; proof: string; expires: number }
 type Preview = { title: string; purpose: string; detail: string; agent: string; rule: string
   evals: { title: string; description: string; checkedAt: string | null }[] }
-type Goal = { owner: { kind: string; id: string }; state: string; revision: number; canResume: boolean; objective: string }
+type Goal = { owner: { kind: string; id: string }; state: string; revision: number; canResume: boolean
+  objective: string }
 
 const digest = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex')
 
@@ -17,7 +18,9 @@ const digest = (value: unknown) => createHash('sha256').update(JSON.stringify(va
 export async function start(scope: Context, id: string, trigger: string, confirm?: string) {
   const path = `v1/tasks/${id}/work/start/${trigger}`
   const root = join(homedir(), '.nessie', 'cto-previews')
-  const key = (challenge: Challenge) => digest([scope.api.origin, scope.user, scope.team, scope.project, id, trigger, challenge])
+  const key = (challenge: Challenge) => digest([
+    scope.api.origin, scope.user, scope.team, scope.project, id, trigger, challenge,
+  ])
   const current = await ticket(scope, id)
   if (confirm) {
     check(/^[0-9a-f]{64}$/.test(confirm), 'Supply the review ID from start --dry-run.')
@@ -64,8 +67,9 @@ export async function receipt(scope: Context, id: string, event: string) {
   const record = row.records.find(r => r.startedByEventId === event)
   if (!record) return { event, verified: false, state: 'unverified', lastSkip: row.lastSkip,
     next: 'Check ticket history and permissions. Do not issue another start.' }
-  const sessions = (await writers(scope)).filter(w => w.taskId === id)
-    .flatMap(w => w.sessions.filter(s => s.workId === record.id))
+  const visible = await writers(scope).catch(() => null)
+  const sessions = visible?.filter(w => w.taskId === id)
+    .flatMap(w => w.sessions.filter(s => s.workId === record.id)) ?? null
   return { event, verified: true, state: 'picked_up', record, sessions,
-    writerActive: sessions.some(s => s.active && s.state === 'working') }
+    writerActive: sessions?.length ? sessions.some(s => s.active && s.state === 'working') : null }
 }

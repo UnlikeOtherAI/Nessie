@@ -1,7 +1,8 @@
 import { check, pages, type Context } from './api.js'
 import { computers, run } from './computers.js'
 
-type PersonGrant = { agentId: string; name: string; assigned: boolean; manageDevWork: boolean; allowedOperationKeys: string[] }
+type ComputerGrant = { agentId: string; name: string; assigned: boolean; manageDevWork: boolean
+  allowedOperationKeys: string[] }
 type Environment = { id: string; machineId: string | null; state: string; agents: { id: string; name: string }[] }
 type Capacity = { id: string; now: { sessions: { available: boolean; reason: string | null } } }
 type Description = { executorId: string; apiBaseUrl: string; paused: boolean; mcpPolicy: { mode: string }
@@ -26,8 +27,8 @@ export async function doctor(scope: Context, id: string, agent: string, local: b
   check(machine, 'Computer unavailable in this team.')
   check(!local || machine.owner, 'Only the pairing owner may check local settings.')
   const { api } = scope
-  const stored = await pages<PersonGrant>(async suffix => {
-    const { data, meta } = await api.page<PersonGrant[]>('v1/executors/' + id + '/agents?limit=100' + suffix)
+  const stored = await pages<ComputerGrant>(async suffix => {
+    const { data, meta } = await api.page<ComputerGrant[]>('v1/executors/' + id + '/agents?limit=100' + suffix)
     check(meta && (!meta.hasMore || meta.nextCursor))
     return { rows: data, next: meta.hasMore ? meta.nextCursor : null }
   }).catch(() => null)
@@ -39,7 +40,7 @@ export async function doctor(scope: Context, id: string, agent: string, local: b
     ? await api.read<{ id: string }[]>(dev + 'machines/t3-connect').catch(() => null) : null
   const reported = connect?.some(m => m.id === id) ?? null
   const environments = envs?.environments.filter(e => e.machineId === id).map(e => ({
-    id: e.id, state: e.state, agentGranted: e.agents.some(a => a.id === agent),
+    id: e.id, state: e.state, agentGrant: e.agents.some(a => a.id === agent) ? 'granted' : 'not_visible',
     visibleTicketGrants: e.agents.map(a => ({ id: a.id, name: a.name, otherAgent: a.id !== agent })),
     possiblyTruncated: e.agents.length >= 50,
   })) ?? null

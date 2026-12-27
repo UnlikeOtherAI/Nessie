@@ -91,7 +91,8 @@ export async function reconnect(scope: Context, id: string, apply: boolean, enab
   const dir = join(homedir(), '.local', 'state', 'nessie-executor', id)
   const identity = JSON.parse(await execute('nessie-computer', ['team-names', '--state-dir', dir, '--json']))
   const local = identity.teams?.[0]
-  check(identity.teams?.length === 1 && local?.executorId === id && new URL(local.apiBaseUrl).origin === scope.api.origin,
+  check(identity.teams?.length === 1 && local?.executorId === id
+    && new URL(local.apiBaseUrl).origin === scope.api.origin,
     'Existing local pairing does not match this server and Computer.')
   if (enable) await execute('nessie-computer', ['enable', id, '--yes'])
   else if (linux) await execute('systemctl', ['--user', 'start', 'nessie-executor@' + id + '.service'])

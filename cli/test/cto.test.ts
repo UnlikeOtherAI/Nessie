@@ -9,6 +9,7 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { reconnect } from '../src/cto/computers.js'
 import { doctor } from '../src/cto/doctor.js'
+import { nessieOrigin } from '../src/nessie-http.js'
 import type { Context } from '../src/cto/api.js'
 
 const team = randomUUID(), project = randomUUID(), organization = randomUUID(), user = randomUUID()
@@ -18,6 +19,14 @@ const computer = randomUUID(), event = randomUUID(), message = randomUUID(), sec
 const target = ['--team', team, '--project', project]
 const pair = ['--team', team, '--computer', computer]
 const start = ['start', ...target, '--ticket', task, '--trigger', trigger]
+test('only Nessie Cloud and literal development loopback origins are admitted', () => {
+  assert.equal(nessieOrigin(), 'https://api.nessie.works')
+  assert.equal(nessieOrigin('http://127.0.0.1:5454/'), 'http://127.0.0.1:5454')
+  for (const origin of ['https://example.test', 'http://localhost', 'http://api.nessie.works',
+    'https://api.nessie.works.example.test', 'https://api.nessie.works/elsewhere']) {
+    assert.throws(() => nessieOrigin(origin))
+  }
+})
 const testApi = async () => {
   const home = await mkdtemp(join(tmpdir(), 'nessie-cto-'))
   const calls: string[] = []
@@ -86,6 +95,11 @@ const testApi = async () => {
       { id: task, machineId: null, state: 'connected', agents: [{ id: user }] },
     ] })
     if (path === 'v1/executors/dev/machines/t3-connect') return ok([])
+    if (path.endsWith('/t3-sessions/redirect')) {
+      res.writeHead(307, { location: '/api/never-follow' })
+      res.end()
+      return
+    }
     if (path === 'v1/executors/dev/machines/t3-sessions?executorId=' + computer) return ok([{ executorId: computer,
       snapshot: { rows: [{ id: thread, running: false, status: 'input' }] } }])
     if (path === 'v1/executors/' + computer + '/t3-sessions/' + thread) return ok({ threadId: thread,
@@ -163,7 +177,7 @@ test('pending even after completion, private payload omitted and Windows require
   assert.equal(report.storedComputerGrants.length, 2)
   assert.equal(report.environments.length, 1)
   assert.equal(report.environments[0].visibleTicketGrants[0].otherAgent, true)
-  assert.equal(report.environments[0].agentGranted, true)
+  assert.equal(report.environments[0].agentGrant, 'granted')
   assert.equal(report.t3ConnectReported, false)
   assert.equal(report.capacity, null)
   assert.equal((await cli(['sessions', ...pair]))[0].threads[0].status, 'input')
@@ -171,6 +185,8 @@ test('pending even after completion, private payload omitted and Windows require
   assert.equal(q.pending.length, 2)
   assert.deepEqual(q.pending[0].questions, ['Which board?'])
   await cli(['questions', ...pair, '--thread', 'missing'], 1)
+  await cli(['questions', ...pair, '--thread', 'redirect'], 1)
+  assert.ok(!calls.includes('GET never-follow'))
   assert.match((await cli(['reconnect', ...pair, '--yes'], 2)).next, /interactively/)
   assert.ok(calls.every(call => call.startsWith('GET')))
 })

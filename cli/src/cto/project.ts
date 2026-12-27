@@ -116,7 +116,8 @@ export async function backlog(scope: Context, board?: string) {
       const row = await ticket(scope, task.id)
       if (row.board !== b.id || b.managed) row.reasons.push('board_changed_or_managed')
       if (work.some(w => w.taskId === row.id)) row.reasons.push('open_dev_work')
-      rows.push({ ...row, ready: !row.reasons.length, startable: !row.reasons.length && row.canEdit && !!row.triggers.length })
+      const ready = !row.reasons.length
+      rows.push({ ...row, ready, startable: ready && row.canEdit && !!row.triggers.length })
     }
   }
   return { tickets: rows, ready: rows.filter(t => t.ready).map(t => t.id),

@@ -25,7 +25,7 @@ type Command = keyof typeof usage
 const teamOnly = ['computers', 'doctor', 'sessions', 'questions', 'reconnect']
 const help = [
   'nessie cto COMMAND [--json]',
-  'Use NESSIE_CTO_SESSION from a person sign-in and NESSIE_CTO_API for a self-hosted origin.',
+  'Use NESSIE_CTO_SESSION from a person sign-in and NESSIE_CTO_API for a loopback fixture.',
   'context shows the selected team. Other commands require --team ID.',
   'Project commands also require --project ID. All Nessie IDs are UUIDs.',
   ...Object.entries(usage).map(([name, flags]) =>

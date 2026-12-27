@@ -1,5 +1,4 @@
-import { request as http } from 'node:http'
-import { request as https } from 'node:https'
+import { nessieHttp, nessieOrigin } from '../nessie-http.js'
 
 export class Refusal extends Error {}
 
@@ -21,11 +20,8 @@ export class Api {
   readonly origin: string
   #token: string
   constructor() {
-    const url = new URL(process.env.NESSIE_CTO_API ?? 'https://api.nessie.works')
-    check(!url.username && !url.password && url.href === url.origin + '/'
-      && (url.protocol === 'https:' || (url.protocol === 'http:' && ['127.0.0.1', '[::1]'].includes(url.hostname))),
-    'Set NESSIE_CTO_API to a trusted HTTPS origin or a loopback fixture.')
-    this.origin = url.origin
+    try { this.origin = nessieOrigin(process.env.NESSIE_CTO_API) }
+    catch { throw new Refusal('Use Nessie Cloud or a literal HTTP loopback origin for NESSIE_CTO_API.') }
     this.#token = process.env.NESSIE_CTO_SESSION?.trim() ?? ''
     delete process.env.NESSIE_CTO_SESSION
     check(this.#token, 'Supply a current Nessie person session via NESSIE_CTO_SESSION.')
@@ -35,31 +31,23 @@ export class Api {
 
   async page<T>(path: string, body?: object): Promise<Page<T>> {
     const url = new URL('/api/' + path, this.origin)
-    const transport = url.protocol === 'https:' ? https : http
-    const response = await new Promise<import('node:http').IncomingMessage>((resolve, reject) => {
-      const req = transport(url, {
-        method: body ? 'POST' : 'GET', signal: AbortSignal.timeout(30_000),
-        headers: { authorization: 'Bearer ' + this.#token, accept: 'application/json',
-          ...(body ? { 'content-type': 'application/json' } : {}) },
-      }, resolve)
-      req.on('error', reject)
-      req.end(body ? JSON.stringify(body) : undefined)
-    })
-    const status = response.statusCode ?? 0
-    if (status < 200 || status >= 300) {
-      response.destroy()
+    const response = await nessieHttp(url, 30_000, this.#token, body)
+    const status = response.status
+    if (!response.ok) {
+      await response.body?.cancel()
       const hint = status === 401 ? 'Renew the person session.'
         : status === 409 ? 'State changed. Inspect again before acting.'
         : 'Check the selected team, permissions and current state.'
       throw new Refusal(`Nessie refused the request (HTTP ${status}). ${hint}`)
     }
+    check(response.body)
+    const decoder = new TextDecoder()
     let data = ''
-    response.setEncoding('utf8')
-    for await (const chunk of response) {
-      data += chunk
+    for await (const chunk of response.body) {
+      data += decoder.decode(chunk, { stream: true })
       check(data.length <= 32_000_000, 'Nessie response exceeded the size limit.')
     }
-    const result = JSON.parse(data) as Page<T>
+    const result = JSON.parse(data + decoder.decode()) as Page<T>
     check(result?.data != null)
     return result
   }
@@ -79,6 +67,7 @@ export async function context(api: Api, team?: string, project?: string) {
   check(!team || selected === team, 'The session has a different selected team. Sign in to the requested team.')
   const scope = { api, user: uuid(me.user.id), team: selected, organization: uuid(me.context.organizationId),
     project: project ?? '' }
+  if (team && !project) return { scope, projects: [] }
   const projects = (await api.read<Project[]>('v1/tasks/projects'))
     .filter(p => p.organizationId === scope.organization && (!p.teamId || p.teamId === selected) && !p.archivedAt)
     .map(({ id, name, abbreviation, viewerCanWrite }) => ({ id, name, abbreviation, viewerCanWrite }))

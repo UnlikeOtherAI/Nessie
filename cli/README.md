@@ -9,9 +9,9 @@ Use a current **person session** issued by the normal Nessie sign-in flow for
 your selected team. Have the trusted sign-in client or secret manager inject
 the bearer value in `NESSIE_CTO_SESSION` for this process. The CLI does not
 read browser profiles, refresh credentials or switch teams. A paired agent
-credential cannot authorize Run now. For a self-hosted deployment set
-`NESSIE_CTO_API` to its trusted HTTPS origin before injecting the session.
-The default is `https://api.nessie.works`. Only loopback fixtures may use HTTP.
+credential cannot authorize Run now. The default API is `https://api.nessie.works`. For local deployments or tests,
+set `NESSIE_CTO_API` to an HTTP loopback origin such as `http://127.0.0.1:5454`
+and use a session issued by that instance. Other origins are refused.
 Do not put credentials in arguments, source, shell history or logs.
 
 ### Find the work

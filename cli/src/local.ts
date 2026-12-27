@@ -13,6 +13,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { createRequire } from 'node:module'
+import { nessieHttp } from './nessie-http.js'
 import { CliExpectedError } from './expected-error.js'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -309,7 +310,7 @@ export const waitForHttp = async (url: string, service?: ServiceEntry, timeoutMs
   for (let remaining = deadline - Date.now(); remaining > 0; remaining = deadline - Date.now()) {
     if (service && !isProcessAlive(service.pid)) throw new CliExpectedError(`Service exited during startup. See ${service.logFile}`)
     try {
-      const response = await fetch(url, { signal: AbortSignal.timeout(remaining) })
+      const response = await nessieHttp(new URL(url), remaining)
       if (response.ok || response.status === 401) {
         return
       }
