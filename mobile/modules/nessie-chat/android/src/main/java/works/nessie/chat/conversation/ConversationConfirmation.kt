@@ -181,8 +181,9 @@ private fun ConfirmationStatus(
                 val failedCount = outstanding.count {
                     !it.isNull("reminderError") && !it.optBoolean("reminderSent")
                 }
+                val pending = outstanding.count { it.optBoolean("reminderPending") }
                 NessieText(listOf(t("Reminders:"), "$sent", t("sent"), "$failedCount", t("failed"),
-                    "${outstanding.size - sent - failedCount}", t("pending")).joinToString(" "),
+                    "$pending", t("pending")).joinToString(" "),
                     role = NessieTextRole.Caption, color = NessieColorRole.InkMuted)
                 val remindable = outstanding.any {
                     !it.optBoolean("reminderSent") && !it.optBoolean("reminderPending")

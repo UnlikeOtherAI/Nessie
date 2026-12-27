@@ -141,9 +141,9 @@
     ],
     "items": [
       "<strong>Povinné oznámenia správcov</strong> posiela upozornenie pri každom príspevku správcu každej aktívnej osobe v tíme kanála, okrem hostí a autora. Stlmenie kanála ich nevypne a kanál musí zostať verejný.",
-      "Čitatelia stlačia <strong>Potvrdiť</strong>. Odpovede sú vypnuté pri oznámení, ktoré vyžaduje potvrdenie.",
+      "Čitatelia stlačia <strong>Potvrdiť</strong>. Odpovede sú vypnuté pri oznámení, ktoré vyžaduje potvrdenie. Ak sa stav potvrdenia nenačíta, skúste to znova priamo v oznámení.",
       "Autor a ďalší správcovia oznámení stlačia <strong>Zobraziť potvrdenia</strong>, aby videli, kto oznámenie potvrdil, kto ho videl bez potvrdenia a kto ho ešte nevidel.",
-      "Správca, ktorý oznámenie zverejnil, môže stlačiť <strong>Pripomenúť nepotvrdeným</strong>."
+      "Správca, ktorý oznámenie zverejnil, môže stlačiť <strong>Pripomenúť nepotvrdeným</strong>. Medzi čakajúce sa počítajú len pripomienky v rade na odoslanie."
     ],
     "after": [
       "Zoznam ľudí, ktorí majú potvrdiť oznámenie, sa pri zverejnení uzamkne a vy v ňom nie ste. Pri zdieľanom kanáli je to organizácia; pri kanáli projektu je to tím. Títo ľudia sa nemusia pripájať ku kanálu."

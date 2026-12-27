@@ -240,7 +240,7 @@ struct ChatConfirmationControl: View {
     let people = outstanding
     let sentCount = people.filter { $0["reminderSent"].yes }.count
     let failedCount = people.filter { $0["reminderError"] != .null && !$0["reminderSent"].yes }.count
-    let pending = people.count - sentCount - failedCount
+    let pending = people.filter { $0["reminderPending"].yes }.count
     let words = [L("Reminders:"), String(sentCount), L("sent"), String(failedCount), L("failed"),
                  String(pending), L("pending")]
     return Text(verbatim: words.joined(separator: " ")).font(.caption).foregroundStyle(palette.textMuted)

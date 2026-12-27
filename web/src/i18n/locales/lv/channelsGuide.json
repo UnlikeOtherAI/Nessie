@@ -141,9 +141,9 @@
     ],
     "items": [
       "<strong>Obligātie administratora paziņojumi</strong> nosūta brīdinājumu par katru administratora ziņu katrai aktīvajai personai kanāla komandā, izņemot viesus un autoru. Kanāla apklusināšana šos neizslēdz, un kanālam jābūt publiskam.",
-      "Lasītāji nospiež <strong>Apstiprināt saņemšanu</strong>. Atbildes ir izslēgtas paziņojumam, kuram nepieciešams apstiprinājums.",
+      "Lasītāji nospiež <strong>Apstiprināt saņemšanu</strong>. Atbildes ir izslēgtas paziņojumam, kuram nepieciešams apstiprinājums. Ja apstiprinājuma statusu neizdodas ielādēt, mēģiniet vēlreiz pašā paziņojumā.",
       "Autors un citi paziņojumu administratori nospiež <strong>Skatīt apstiprinājumus</strong>, lai redzētu, kas ir apstiprinājis, kas to ir redzējis, bet nav apstiprinājis, un kas to nav redzējis.",
-      "Administrators, kas to publicēja, var nospiest <strong>Atgādināt neapstiprinātajiem</strong>."
+      "Administrators, kas to publicēja, var nospiest <strong>Atgādināt neapstiprinātajiem</strong>. Gaidīšanas statusā ieskaita tikai tos atgādinājumus, kas ir nosūtīšanas rindā."
     ],
     "after": [
       "Cilvēku saraksts, kuriem jālūdz apstiprināt, tiek fiksēts, kad publicējat, un jūs tajā neesat iekļauts. Koplietotam kanālam tā ir organizācija; projekta kanālam tā ir komanda. Viņiem nav jāpievienojas kanālam."

@@ -141,9 +141,9 @@
     ],
     "items": [
       "<strong>Obvezna obvestila skrbnika</strong> pošlje opozorilo za vsako objavo skrbnika vsaki aktivni osebi v ekipi kanala, razen gostom in avtorju. Izklop zvoka kanala tega ne ustavi, kanal pa mora ostati javen.",
-      "Bralci pritisnejo <strong>Potrdi prejem</strong>. Odgovori so izklopljeni pri obvestilu, ki zahteva potrditev.",
+      "Bralci pritisnejo <strong>Potrdi prejem</strong>. Odgovori so izklopljeni pri obvestilu, ki zahteva potrditev. Če se stanje potrditve ne naloži, poskusite znova v samem obvestilu.",
       "Avtor in drugi skrbniki objav pritisnejo <strong>Poglej potrditve</strong>, da vidijo, kdo je potrdil, kdo je obvestilo videl, a ga ni potrdil, in kdo ga še ni videl.",
-      "Skrbnik, ki je objavo objavil, lahko pritisne <strong>Opomni nepotrjene</strong>."
+      "Skrbnik, ki je objavo objavil, lahko pritisne <strong>Opomni nepotrjene</strong>. Kot čakajoči se štejejo le opomniki v čakalni vrsti za pošiljanje."
     ],
     "after": [
       "Seznam ljudi, ki jih prosimo za potrditev, je ob objavi fiksen in vas ne vključuje. Za deljeni kanal je to organizacija, za projektni kanal pa ekipa. Ti ljudje se ne smejo pridružiti kanalu."

@@ -141,9 +141,9 @@
     ],
     "items": [
       "<strong>Annonces administratives obligatoires</strong> envoie une alerte pour chaque message d’administrateur à chaque personne active de l’équipe du canal, sauf les invités et l’auteur. Couper le son du canal ne les désactive pas, et le canal doit rester public.",
-      "Les lecteurs appuient sur <strong>Confirmer</strong>. Les réponses sont désactivées sur une annonce qui demande une confirmation.",
+      "Les lecteurs appuient sur <strong>Confirmer</strong>. Les réponses sont désactivées sur une annonce qui demande une confirmation. Si l’état de votre confirmation ne s’affiche pas, appuyez sur Réessayer dans l’annonce.",
       "L’auteur et les autres administrateurs des annonces appuient sur <strong>Voir les confirmations</strong> pour voir qui a confirmé, qui l’a vue sans confirmer et qui ne l’a pas vue.",
-      "L’administrateur qui l’a publiée peut appuyer sur <strong>Relancer les personnes sans confirmation</strong>."
+      "L’administrateur qui l’a publiée peut appuyer sur <strong>Relancer les personnes sans confirmation</strong>. Seuls les rappels en file d’envoi sont comptés comme étant en attente."
     ],
     "after": [
       "La liste des personnes invitées à confirmer est figée au moment de la publication, et vous en êtes exclu. Pour un canal partagé, il s’agit de l’organisation ; pour un canal de projet, de l’équipe. Elles n’ont pas besoin de rejoindre le canal."

@@ -64,7 +64,8 @@ Live progress is no alert: it writes no `UserAlert` row and has its own delivery
 
 - Public standard channel with `mandatoryAnnouncements` (org/exact-team admin) or confirmation-required read-only post: freezes the channel's team audience in `AnnouncementDelivery` (author and guests excluded; `announcement-audience.ts`). UOA keyed by subject; bell row (`announcement:<message>`) materialises on first read post-login (queries only missing rows). No channel join required.
 - `UserAlert.isAnnouncement` marks row (wire kind stays `mention`). 1 row/message/recipient covers direct mention too. Membership rechecked on read + push. Mute & mention/message prefs do not suppress push (global off, focus, quiet hours, dead endpoint still do).
-- `AnnouncementDelivery.seenAt` = foreground viewport; `acknowledgedAt` = button press (also sets `seenAt`). Author + current admins view status and send manual DM reminder to unacknowledged eligible people (idempotent via `reminderMessageId`).
+- `AnnouncementDelivery.seenAt` = foreground viewport. Pressing Acknowledge sets both `acknowledgedAt` and `seenAt`. If the recipient's receipt cannot load, Retry fetches it again before either action is available.
+- The author and current admins can view status. Only the posting admin, while still a channel member, can request a DM reminder for unconfirmed recipients. Count only `reminderPending` rows among those recipients as pending. Someone who has never been sent or queued a reminder contributes to none of the reminder totals.
 
 ## Agent Store review alerts
 
