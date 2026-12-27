@@ -343,6 +343,8 @@ They run locally on request, never in GitHub Actions; the rules are in
 - **Channel settings recovery.** In channel-decisions, refuse a Topic save, then
   change visibility. The room must still hold its previous topic and offer Retry.
   Retry sends only the edited topic. Correcting it instead retires the old retry.
+  Repeat with Description and Read-only for members. Check that retrying the
+  description leaves the saved posting permission alone.
   On iOS refresh the room while editing and edit again while Save is in flight.
   On Android the sheet fields stay disabled during Save. Both send only changed fields.
 - **Channel People recovery.** The channel-decisions fixture accepts `?people=directory`

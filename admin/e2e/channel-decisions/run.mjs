@@ -228,6 +228,23 @@ try {
 
   // The announcement switches save as they are pressed, and send only themselves.
   const readOnly = page.getByRole('switch', { name: 'Read-only for members', exact: true })
+  const descriptionField = page.getByLabel('Description', { exact: true })
+  const descriptionText = 'Místo pro podklady k rozhodnutím.'
+  await page.evaluate(() => window.__channelDecisionsFixture.failNextSave())
+  await descriptionField.fill(descriptionText)
+  await descriptionField.blur()
+  await retry.waitFor()
+  await saveAndLand(page, readOnly)
+  await retry.waitFor()
+  assert.equal(await descriptionField.inputValue(), descriptionText)
+  assert.deepEqual(await page.evaluate(() => window.__channelDecisionsFixture.writes.at(-1)),
+    { adminOnlyPosting: true }, 'the announcement switch cannot retry a description')
+  assert.equal(await page.evaluate(() => window.__channelDecisionsFixture.saved().description), 'Keep useful context.')
+  await saveAndLand(page, retry)
+  assert.deepEqual(await page.evaluate(() => window.__channelDecisionsFixture.writes.at(-1)),
+    { description: descriptionText }, 'retrying the description leaves posting permissions alone')
+  await saveAndLand(page, readOnly)
+  await retry.waitFor({ state: 'hidden' })
   await page.evaluate(() => window.__channelDecisionsFixture.failNextSave())
   await readOnly.click()
   // The fixture's refusal is no API error, so the form says its own words.
