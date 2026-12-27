@@ -1,5 +1,5 @@
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { createRoot } from 'react-dom/client'
@@ -8,6 +8,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { AgentIdentityBlock } from '../../src/components/features/agents/AgentIdentityBlock'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import { useAgentLivenessHint } from '../../src/components/features/channels/useAgentLivenessHint'
+import { createAdminQueryClient } from '../../src/providers/QueryProvider'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { ChannelComposer } from '../../src/components/features/channels/ChannelComposer'
 import { NO_MENTION_INVITE } from '../../src/components/features/channels/useMentionInviteGate'
@@ -119,7 +120,9 @@ if (!('__runStopIntercepted' in window)) {
   })
 }
 const client = createApiClient({ baseUrl: '', token: session.token })
-const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+// Run the shell's default mutation toast alongside each control's own feedback.
+const queries = createAdminQueryClient()
+queries.setDefaultOptions({ queries: { retry: false } })
 
 const LivenessFixture = () => {
   const [messages, setMessages] = useState<ThreadMessageRecord[]>([])

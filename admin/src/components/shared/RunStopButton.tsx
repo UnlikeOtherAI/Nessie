@@ -2,6 +2,7 @@ import { useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useCancelRun, usePauseRun } from '../../facades/runs/hooks'
+import { claimError } from '../../lib/claimed-errors'
 
 type RunControlProps = {
   agentName: string
@@ -70,7 +71,10 @@ const RunControlButton = ({ agentName, kind, runId }: RunControlProps & { kind: 
     event.stopPropagation()
     if (pending) return
     setState('pending')
-    const onError = () => setState('failed')
+    const onError = (error: Error) => {
+      claimError(error)
+      setState('failed')
+    }
     if (kind === 'pause') pauseRun.mutate(runId, { onError })
     else cancelRun.mutate(runId, { onError })
   }
