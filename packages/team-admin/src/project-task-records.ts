@@ -92,8 +92,12 @@ export const taskTypeSummarySelect = {
 } satisfies Prisma.TaskTypeSelect
 
 export const projectTaskInclude = {
-  project: { select: { abbreviation: true, archivedAt: true, liveVerificationRequired: true, liveVerificationTarget: true,
-    liveVerificationTargetRevision: true } },
+  project: {
+    select: {
+      abbreviation: true, archivedAt: true, liveVerificationRequired: true,
+      liveVerificationTarget: true, liveVerificationTargetRevision: true,
+    },
+  },
   // Archiving a default board first pins its implicit tickets to that board.
   board: { select: { archivedAt: true } },
   assignee: { select: { displayName: true } },

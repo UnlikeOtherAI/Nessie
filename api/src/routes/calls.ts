@@ -200,7 +200,8 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       })
       const call = CallRecordSchema.parse(project(result.call))
       const state = action === 'cancel' ? 'cancelled' : 'ringing'
-      await publishTransition(call.id, call.invites.filter(invite => invite.state === state).map(invite => invite.userId))
+      const recipients = call.invites.filter(invite => invite.state === state).map(invite => invite.userId)
+      await publishTransition(call.id, recipients)
       return createApiResponse(call)
     } catch (error) {
       if (error instanceof CallStateError) {

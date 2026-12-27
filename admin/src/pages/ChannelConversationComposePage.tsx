@@ -295,8 +295,7 @@ export const ChannelConversationComposePage = () => {
         sendAttempt: attempt,
       })
     },
-    [attachments, draft.draft, interceptSecret, recipients,
-      restoreText, runAttempt, setMessage, setOversizePaste, t],
+    [attachments, draft.draft, interceptSecret, recipients, restoreText, runAttempt, setMessage, setOversizePaste],
   )
 
   // Saved to the vault: the masked text starts the conversation like any
