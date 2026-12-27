@@ -13,6 +13,8 @@ without expecting the inline error. The current-team People baseline is
 Run focused `@nessie/admin` UI tests locally, and `pnpm lint:translations` for
 the error copy. See [the design system](../../standards/design-system.md).
 
+Use **Invite by email** in the invitation method strip or, when it collapses,
+in **How to add someone**. Both layouts must open the same email field.
 The member roster journey (`node admin/e2e/member-management/run.mjs`) checks
 read-only team and organisation rows and their empty states. In both scopes,
 `?fail=second-role` accepts Admin, refuses the return to Member once and then

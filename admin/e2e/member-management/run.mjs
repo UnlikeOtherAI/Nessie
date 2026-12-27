@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { chooseInviteByEmail } from './invite-by-email.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 
@@ -55,6 +56,30 @@ try {
       await settled()
       return card
     }
+    // Returning to the opening role is a real change. Refuse it once after
+    // accepting Admin, then retry without closing the editor.
+    for (const scope of ['team', 'organization']) {
+      await open(`?scope=${scope}&fail=second-role`)
+      await member().click()
+      const detail = page.getByRole('dialog')
+      const field = detail.getByLabel(scope === 'team' ? 'Role' : 'Organisation role', { exact: true })
+      const saved = detail.getByRole('status').filter({ hasText: 'Saved' })
+      await field.selectOption('admin')
+      await saved.waitFor()
+      await field.selectOption('member')
+      const retry = detail.getByRole('button', { name: 'Retry', exact: true })
+      await retry.waitFor()
+      assert.equal(await field.inputValue(), 'admin', 'restore the latest accepted role')
+      await retry.click()
+      await saved.waitFor()
+      assert.equal(await field.inputValue(), 'member')
+      assert.deepEqual((await calls(page)).filter((call) => call.path.endsWith('/subject-jakub/role'))
+        .map((call) => call.body.role), ['admin', 'member', 'member'])
+      await close()
+      await member().click()
+      assert.equal(await field.inputValue(), 'member')
+    }
+
     // An agent can open the same empty form, never submit it.
     await page.goto(`${ADMIN_URL}/e2e/member-management/index.html?invite=1`)
     await page.getByLabel('Search your organisation', { exact: true }).waitFor()
@@ -166,7 +191,7 @@ try {
       await open(`?scope=${scope}`)
       await page.getByRole('button', { name: 'Invite people', exact: true }).click()
       assert.equal(await page.getByText('Set up automatic team access', { exact: true }).count(), 0)
-      if (scope === 'team') await page.getByRole('tab', { name: 'Invite by email', exact: true }).click()
+      if (scope === 'team') await chooseInviteByEmail(page)
       else {
         await page.getByText('Invite someone to Design by email.', { exact: true }).waitFor()
         assert.equal(await page.getByRole('checkbox').count(), 0)
@@ -189,7 +214,7 @@ try {
       // behaviour; the fixture retains one actionable pending row.
       await page.getByRole('button', { name: 'Invite people', exact: true }).click()
       assert.equal(await page.getByText('Set up automatic team access', { exact: true }).count(), 0)
-      if (scope === 'team') await page.getByRole('tab', { name: 'Invite by email', exact: true }).click()
+      if (scope === 'team') await chooseInviteByEmail(page)
       await page.locator('#invite-email').fill('new@example.test')
       await page.getByRole('button', { name: 'Send invitation', exact: true }).last().click()
       await dialogClosed()
@@ -312,30 +337,6 @@ try {
     await member().click()
     assert.equal(await page.getByRole('dialog').getByRole('button', { name: 'Retry' }).count(), 0)
 
-    // Returning to the opening role is a real change. Refuse it once after
-    // accepting Admin, then retry without closing the editor.
-    for (const scope of ['team', 'organization']) {
-      await open(`?scope=${scope}&fail=second-role`)
-      await member().click()
-      const detail = page.getByRole('dialog')
-      const field = detail.getByLabel(scope === 'team' ? 'Role' : 'Organisation role', { exact: true })
-      const saved = detail.getByRole('status').filter({ hasText: 'Saved' })
-      await field.selectOption('admin')
-      await saved.waitFor()
-      await field.selectOption('member')
-      const retry = detail.getByRole('button', { name: 'Retry', exact: true })
-      await retry.waitFor()
-      assert.equal(await field.inputValue(), 'admin', 'restore the latest accepted role')
-      await retry.click()
-      await saved.waitFor()
-      assert.equal(await field.inputValue(), 'member')
-      assert.deepEqual((await calls(page)).filter((call) => call.path.endsWith('/subject-jakub/role'))
-        .map((call) => call.body.role), ['admin', 'member', 'member'])
-      await close()
-      await member().click()
-      assert.equal(await field.inputValue(), 'member')
-    }
-
     await open('?slow=1')
     await member().click()
     await page.getByLabel('Role', { exact: true }).selectOption('admin')
@@ -346,7 +347,7 @@ try {
 
     await open('?fail=invite')
     await page.getByRole('button', { name: 'Invite people', exact: true }).click()
-    await page.getByRole('tab', { name: 'Invite by email', exact: true }).click()
+    await chooseInviteByEmail(page)
     await page.locator('#invite-email').fill('draft@example.test')
     await page.getByRole('button', { name: 'Send invitation', exact: true }).last().click()
     // The refusal is said in the shared words for a 403, as a role refusal is.
@@ -380,7 +381,7 @@ try {
     await roleSent('/subject-jakub/role', 'admin', SALES_ID)
     await close()
     await page.getByRole('button', { name: 'Invite people', exact: true }).click()
-    await page.getByRole('tab', { name: 'Invite by email', exact: true }).click()
+    await chooseInviteByEmail(page)
     await page.locator('#invite-email').fill('sales@example.test')
     await page.getByRole('button', { name: 'Send invitation', exact: true }).last().click()
     await dialogClosed()

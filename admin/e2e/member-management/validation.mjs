@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { chooseInviteByEmail } from './invite-by-email.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 
@@ -50,7 +51,7 @@ try {
 
     await page.goto(`${ADMIN_URL}/e2e/member-management/index.html`)
     await page.getByRole('button', { name: 'Invite people', exact: true }).click()
-    await page.getByRole('tab', { name: 'Invite by email', exact: true }).click()
+    await chooseInviteByEmail(page)
     await verifyEmail(page, page.getByRole('dialog'), width, 'team')
 
     await page.goto(`${ADMIN_URL}/e2e/member-management/index.html?scope=organization`)
