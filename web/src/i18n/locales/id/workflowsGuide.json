@@ -30,7 +30,7 @@
       "Beri nama di kolom di bagian atas. Jika Anda keluar sebelum membuat alur kerja, buka kembali alur kerja baru di tim dan peramban yang sama untuk memulihkan draf.",
       "Tambahkan langkah pertama dari kotak di sebelah kiri kanvas, atau klik kanan kanvas. Di layar sentuh, tekan dan tahan. Untuk memulai dengan pemicu, pilih <strong>Pemicu</strong>, lalu pilih jenis pemicu.",
       "Tambahkan langkah berikutnya dengan <strong>+</strong> pada keluaran langkah sebelumnya. Langkah baru diletakkan setelahnya dan terhubung.",
-      "Pilih sebuah langkah untuk membuka <strong>Pengaturan langkah</strong>. Beri <strong>Nama</strong> dan isi kolom sesuai jenisnya.",
+      "Pilih sebuah langkah untuk membuka <strong>Pengaturan langkah</strong>. Beri <strong>Nama</strong> dan isi kolom sesuai jenisnya. Saat mengedit gerbang, gunakan nomor kondisi untuk mengenali hasil dan tombol hapus yang terkait.",
       "Pilih <strong>Buat alur kerja</strong>. Sejak itu alur kerja menyimpan sendiri setiap kali Anda mengubahnya. Saat Anda keluar dari editor, Nessie mengirim semua perubahan yang tertunda. Jika koneksi terputus saat menyimpan, pilih Coba lagi untuk menyimpan tanpa menjalankan alur kerja."
     ],
     "items": [

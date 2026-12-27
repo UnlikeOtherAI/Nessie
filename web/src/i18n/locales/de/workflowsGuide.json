@@ -30,7 +30,7 @@
       "Geben Sie ihm im Feld oben einen Namen. Wenn du die Seite vor dem Erstellen verlässt, öffne im selben Team und Browser erneut einen neuen Workflow, um deinen Entwurf wieder aufzurufen.",
       "Fügen Sie den ersten Schritt über die Kacheln links auf der Zeichenfläche hinzu oder klicken Sie mit der rechten Maustaste auf die Zeichenfläche. Auf einem Touchscreen halten Sie gedrückt. Um mit einem Auslöser zu beginnen, wählen Sie <strong>Auslöser</strong> und dann den gewünschten Typ.",
       "Fügen Sie den nächsten Schritt über das <strong>+</strong> am Ausgang des vorherigen Schritts hinzu. Der neue Schritt wird danach platziert und verbunden.",
-      "Wählen Sie einen Schritt aus, um die <strong>Schritt-Einstellungen</strong> zu öffnen. Geben Sie ihm einen <strong>Namen</strong> und füllen Sie die Felder für seine Art aus.",
+      "Wählen Sie einen Schritt aus, um die <strong>Schritt-Einstellungen</strong> zu öffnen. Geben Sie ihm einen <strong>Namen</strong> und füllen Sie die Felder für seine Art aus. An der Nummer einer JMESPath-Bedingung erkennen Sie das zugehörige Ergebnis und die Schaltfläche zum Entfernen.",
       "Wählen Sie <strong>Workflow erstellen</strong>. Von da an speichert sich der Workflow beim Ändern selbst. Wenn du den Editor verlässt, sendet Nessie alle noch ausstehenden Änderungen. Wenn die Verbindung beim Speichern abbricht, kannst du erneut speichern, ohne den Workflow zu starten."
     ],
     "items": [

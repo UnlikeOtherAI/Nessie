@@ -30,7 +30,7 @@
       "Anna sellele nimi ülal olevas väljas. Kui lahkud enne töövoo loomist, ava samas tiimis ja brauseris uuesti uus töövoog, et mustand taastada.",
       "Lisa esimene samm lõuendi vasakul olevatelt plaatidelt või paremklõpsa lõuendil. Puuteekraanil vajuta ja hoia all. Päästikuga alustamiseks vali <strong>Päästikud</strong> ja seejärel päästiku tüüp.",
       "Lisa järgmine samm eelmise sammu väljundi <strong>+</strong>-nupuga. Uus samm asetatakse selle järele ja ühendatakse.",
-      "Samm avamiseks vali see, et avada <strong>Sammu seaded</strong>. Anna sellele <strong>Nimi</strong> ja täida selle liigi väljad.",
+      "Samm avamiseks vali see, et avada <strong>Sammu seaded</strong>. Anna sellele <strong>Nimi</strong> ja täida selle liigi väljad. Otsustussammu muutmisel näitab tingimuse number, milline tulemus ja eemaldamisnupp selle juurde kuuluvad.",
       "Vali <strong>Loo töövoog</strong>. Edaspidi salvestab töövoog end ise, kui seda muudad. Redaktorist lahkudes saadab Nessie kõik ootel muudatused. Kui ühendus salvestamise ajal katkeb, proovi uuesti. Töövoogu ei käivitata."
     ],
     "items": [

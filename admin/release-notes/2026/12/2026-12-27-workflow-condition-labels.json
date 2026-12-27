@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Workflow gates identify each condition",
+  "changes": [
+    "The condition, its outcome and its remove button share a number. Screen readers can now tell you which condition you are about to remove.",
+    "After removal in a browser, keyboard focus moves to the button for adding a condition."
+  ]
+}

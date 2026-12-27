@@ -132,15 +132,18 @@ struct AutoPlanInspector: View {
     let cases = node["cases"].items
     var items: [AutoItem] = []
     for (index, entry) in cases.enumerated() {
+      let number = ["number": String(index + 1)]
       for key in ["match", "outcome"] {
-        items.append(.field(key + "-" + String(index), AutoPlanStarters.kindWord(key), AutoField(
+        let label = key == "match" ? "workflows.editorV2.condition" : "workflows.editorV2.conditionOutcome"
+        items.append(.field(key + "-" + String(index), adminText(label, number), AutoField(
           value: entry[key].text, verbatim: true, change: { text in
             var next = cases
             next[index] = Auto.setting(entry, key, .string(text))
             patch(["cases": .array(next)])
           })))
       }
-      items.append(.button("case-" + String(index), adminText("workflows.v2.remove"), danger: true) {
+      let remove = adminText("workflows.editorV2.removeCondition", number)
+      items.append(.button("case-" + String(index), remove, danger: true) {
         var next = cases
         next.remove(at: index)
         patch(["cases": .array(next)])
