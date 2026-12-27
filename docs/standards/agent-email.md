@@ -147,6 +147,11 @@ Retry. This reads the request again without submitting a decision. The card
 withholds the email, the accompanying message and all decision controls until
 the read succeeds. An expired request stays closed on retry.
 
+On a Gmail draft card, approving with a rule first saves the rule, then
+approves the current draft. Both steps share one busy state across the
+duration picker and all answers on web, iOS and Android. A refused rule
+leaves the request unanswered and restores the controls.
+
 Attachment selection is frozen in the same server-only draft as recipients and body. Approval and replay compare exact IDs, filenames, MIME types and SHA-256 digests; SES checks the durable manifest and the accounted snapshot bytes. The original email source generations and current mailbox grant are checked before preparation and again immediately before sending. Disable or retirement also cancels known-unsubmitted preparation rows, so re-enabling cannot revive them. Snapshot storage interruptions retry the durable job without duplicating copies, proofs, or sends.
 
 ## Every agent email is reviewed

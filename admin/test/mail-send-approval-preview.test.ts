@@ -35,7 +35,9 @@ test('both private mail-send approvals use one frozen-draft preview contract', (
   assert.match(gate, /<MailboxSendApprovalPreview draft=\{mailDraft\.data\}/)
   // There is no second surface to keep in step any more: an approval is
   // answered on its card, so the frozen draft has exactly one renderer.
-  assert.match(gate, /disabled=\{resolve\.isPending \|\| !canApprove\}/)
+  assert.match(gate, /const deciding = grant\.isPending \|\| resolve\.isPending/)
+  assert.match(gate, /data-testid="approval-gate-approve"\s+disabled=\{deciding \|\| !canApprove\}/)
+  assert.match(gate, /data-testid="approval-gate-cancel"\s+disabled=\{deciding\}/)
   // An email is sent by the button that says so; anything else is approved.
   assert.match(gate, /t\(isMailSend \? 'child\.approvalGate\.send' : 'child\.approvalGate\.approve'\)/)
   assert.match(hooks, /active: boolean/)

@@ -8,6 +8,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 
 import { AgentsList } from '../../src/components/features/agents/AgentsList'
 import { ApprovalGate } from '../../src/components/features/channels/ApprovalGate'
+import { GmailApprovalFixture } from './gmail-approval'
 
 import { AgentAboutTab } from '../../src/components/features/agents/page/AgentAboutTab'
 import { AgentAdvancedTab } from '../../src/components/features/agents/page/AgentAdvancedTab'
@@ -116,6 +117,7 @@ const entry = (() => {
 })()
 
 const routeDefinitions = [
+  { element: framed(<GmailApprovalFixture />), path: '/gmail-approval' },
   { element: framed(<ApprovalGate metadata={{ approvalGate: TEMPLATE_GATE }} />), path: '/template-approval' },
   { element: framed(<ApprovalGate metadata={{ approvalGate: MAIL_GATE }} messageContent="Private mail preamble" />),
     path: '/mail-approval' },

@@ -6,20 +6,18 @@ import { Suspense, type ReactNode } from 'react'
 import { Button } from '../../primitives/Button'
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { claimError } from '../../../lib/claimed-errors'
 import { lazyDoorway } from '../../../hooks/lazy-doorway'
 
 import { ApiClientError } from '@nessie/client-core'
-import { APPROVAL_ACTIONS, ApprovalGateMetadataSchema } from '@nessie/schemas'
+import { APPROVAL_ACTIONS, ApprovalGateMetadataSchema, type ApprovalGateMetadata } from '@nessie/schemas'
 
 import {
   useApprovalPresentation,
   useMailSendApprovalDraft,
   useResolveApproval,
 } from '../../../facades/approvals/hooks'
-import {
-  useGrantFromApproval,
-  type ApprovalDuration,
-} from '../../../facades/approvals/gate-hooks'
+import { useGrantFromApproval, type ApprovalDuration } from '../../../facades/approvals/gate-hooks'
 import { useToasts } from '../../../providers/ToastProvider'
 import { ApprovalDecisionLine } from './ApprovalDecisionLine'
 import { answeredSendLine } from '../../../facades/approvals/presentation'
@@ -27,7 +25,6 @@ import { MailboxSendApprovalPreview } from './MailboxSendApprovalPreview'
 import { AdvertisingApprovalTerms } from './AdvertisingApprovalTerms'
 import { TicketPublicationApprovalPreview } from './TicketPublicationApprovalPreview'
 import { useTicketPublicationReview } from './useTicketPublicationReview'
-import type { ApprovalGateMetadata } from '@nessie/schemas'
 import { ActorName, useActorNames } from '../../shared/ActorName'
 import { ChatCardShell } from '../../shared/ChatCardShell'
 
@@ -143,6 +140,7 @@ export const ApprovalGate = ({
   const resolve = useResolveApproval()
   const { pushToast } = useToasts()
   const grant = useGrantFromApproval()
+  const deciding = grant.isPending || resolve.isPending
   const [duration, setDuration] = useTranscriptRowState<ApprovalDuration>('approval:duration', '30d')
   const [showDetails, setShowDetails] = useTranscriptRowState('approval:details', false)
   const navigate = useOpenRoute()
@@ -259,11 +257,13 @@ export const ApprovalGate = ({
   const resolvedAsker = approval.data?.agentId ? resolveActor('agent', approval.data.agentId) : null
   const asker = resolvedAsker?.named ? resolvedAsker : null
   const submit = (resolution: Resolution) => {
+    if (deciding) return
     if (resolution === 'approved' && isTicketPublication && !review.canSubmit()) return
     resolve.mutate(
       { id: gate.approvalId, resolution },
       {
         onError: (error) => {
+          claimError(error)
           if (error instanceof ApiClientError && error.code === 'DOCUMENT_REVIEW_REQUIRED') {
             pushToast({ title: t('child.approvalGate.statusExpired'), body: t('child.approvalGate.document.review_required') })
             return
@@ -409,7 +409,7 @@ export const ApprovalGate = ({
           <button
             className="admin-button admin-button-primary"
             data-testid="approval-gate-approve"
-            disabled={resolve.isPending || !canApprove}
+            disabled={deciding || !canApprove}
             onClick={() => submit('approved')}
             type="button"
           >
@@ -418,7 +418,7 @@ export const ApprovalGate = ({
           <button
             className="admin-button admin-button-secondary"
             data-testid="approval-gate-cancel"
-            disabled={resolve.isPending}
+            disabled={deciding}
             onClick={() => submit('rejected')}
             type="button"
           >
@@ -440,10 +440,8 @@ export const ApprovalGate = ({
             <select
               aria-label={t('child.approvalGate.durationAria')}
               className="admin-select rounded border border-[color:var(--sep)] bg-[color:var(--panel)] px-1.5 py-0.5 text-[11px] text-[color:var(--tx)]"
-              disabled={!canApprove || grant.isPending || resolve.isPending}
-              onChange={(event) =>
-                setDuration(event.target.value as ApprovalDuration)
-              }
+              disabled={deciding || !canApprove}
+              onChange={(event) => setDuration(event.target.value as ApprovalDuration)}
               value={duration}
             >
               {DURATIONS.map((entry) => (
@@ -455,16 +453,18 @@ export const ApprovalGate = ({
             <button
               className="admin-button admin-button-secondary"
               data-testid="approval-gate-always"
-              disabled={!canApprove || grant.isPending || resolve.isPending}
+              disabled={deciding || !canApprove}
               onClick={() => {
                 grant.mutate(
                   { approvalId: gate.approvalId, duration, mode: 'always' },
                   {
-                    onError: (error) =>
+                    onError: (error) => {
+                      claimError(error)
                       pushToast({
                         body: formErrorMessage(error, t('child.approvalGate.saveRuleError')),
                         title: t('child.approvalGate.saveRuleError'),
-                      }),
+                      })
+                    },
                     onSuccess: () => {
                       resolve.mutate(
                         { id: gate.approvalId, resolution: 'approved' },

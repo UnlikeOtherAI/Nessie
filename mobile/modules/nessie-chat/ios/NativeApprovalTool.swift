@@ -10,12 +10,13 @@ struct NativeToolApproval: View {
   var conversationPath: String?
   @State private var draft: NativeMailDraft?
   @State private var draftFailed = false
+  @State private var savingGmailRule = false
   @State private var resolverName = ""
 
   private var gate: ChatValue { env.gate }
   private var context: ChatValue { env.context }
   private var canApprove: Bool {
-    guard env.active, !env.busy, !setup || !setupQuestion.isEmpty else { return false }
+    guard env.active, !env.busy, !savingGmailRule, !setup || !setupQuestion.isEmpty else { return false }
     guard let mail else { return true }
     return draft.map(mail.sendable) ?? false
   }
@@ -135,11 +136,13 @@ struct NativeToolApproval: View {
           NativeCardButton(title: L(yes), prominent: true, disabled: !canApprove) {
             env.decide("approved", nil, nil)
           }
-          NativeCardButton(title: L(setup ? "No" : "Cancel"), disabled: env.busy) { env.decide("rejected", nil, nil) }
-          if env.busy { ProgressView() }
+          NativeCardButton(title: L(setup ? "No" : "Cancel"), disabled: env.busy || savingGmailRule) {
+            env.decide("rejected", nil, nil)
+          }
+          if env.busy || savingGmailRule { ProgressView() }
         }
         if gate["toolName"].text == "gmail_draft_send", mail != nil, draft != nil {
-          NativeGmailStopAsking(env: env, canApprove: canApprove)
+          NativeGmailStopAsking(env: env, canApprove: canApprove, saving: $savingGmailRule)
         }
       }
     }
