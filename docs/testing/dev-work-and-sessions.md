@@ -25,7 +25,9 @@ the T3 transport is simulated in the database tests.
   NES-408, confirm the merged event and read-only placement, then open
   Finish ticket links and check the closed thread. The fixture contract test
   follows every listed ticket to its detail, placement and T3 logs and checks
-  that moving one ticket leaves the others alone. On Work, check Retry after
+  that moving one ticket leaves the others alone. Wait for the Dev sidebar’s
+  session catalogue to mount, even when hidden on a phone. It refreshes a
+  successful T3 snapshot on mount. On Work, check Retry after
   a refused Codex read (`sessions=reported`), a failed T3 read alongside a
   loaded Codex row (`sessions=local`) and a refused second page (`sessions=page`).
   Keep loaded rows visible and never show an empty result for a failed read.

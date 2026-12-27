@@ -8,6 +8,10 @@ export const checkSessionRecovery = async (page, admin) => {
   for (const scenario of ['reported', 'local', 'page']) {
     const path = scenario === 'local' ? '/dev/work' : '/dev/work?source=codex'
     await page.goto(`${admin}/e2e/dev-work/index.html?sessions=${scenario}&path=${encodeURIComponent(path)}`)
+    // The lazy sidebar subscribes to Work's T3 query even when hidden on a phone.
+    // Mount it while the read is still refused. A new observer after success
+    // refreshes the snapshot on mount, independently of the Retry click.
+    await page.locator('[data-session-catalog="sidebar"]').waitFor({ state: 'attached' })
     if (scenario === 'page') await more.click()
     await alert.waitFor()
     assert.equal(await catalog.getByText('Nothing is running on the computers you can reach.').count(), 0)
