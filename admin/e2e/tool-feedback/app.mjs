@@ -56,7 +56,7 @@ export const verifyApp = async (directory) => {
       page.on('pageerror', (error) => errors.push(error.message))
       page.setDefaultTimeout(60_000)
       console.log('Opening actual app',width)
-      await page.goto(`${ADMIN_URL}/admin/advanced/tools`, { timeout: 180_000, waitUntil: 'domcontentloaded' })
+      await page.goto(`${ADMIN_URL}/admin/advanced/super-users`, { timeout: 180_000, waitUntil: 'domcontentloaded' })
       await page.getByRole('link', { name: 'System tool feedback', exact: true }).first().click().catch(async(error)=>{
         await page.screenshot({path:resolve(directory,`app-failure-${width}.png`),fullPage:true})
         console.log('App failure',errors,await page.locator('body').innerText()); throw error

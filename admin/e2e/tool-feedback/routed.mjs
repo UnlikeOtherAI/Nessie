@@ -23,7 +23,7 @@ try {
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
-    const open = async (at = '/admin/advanced/tools', extra = {}) => {
+    const open = async (at = '/admin/advanced/super-users', extra = {}) => {
       await page.goto(`${ADMIN_URL}/e2e/tool-feedback/routed.html?${new URLSearchParams({ at, ...extra })}`)
     }
     const shoot = async (name) => {
@@ -60,16 +60,18 @@ try {
     await page.getByRole('button', { name: 'Open report: Connection procedure issue 26', exact: true }).waitFor()
     assert.equal(await page.getByRole('button', { name: /^Open report:/ }).count(), 1)
     await shoot('filtered')
-    await open(path)
+    await open(`${path}?limit=10`)
     await page.getByRole('button', { name: /^Open report:/ }).first().waitFor()
     await shoot('paged')
     await page.getByRole('button', { name: /Next page/ }).click()
     await page.waitForFunction(() => window.__feedbackCalls.some((call) => call.includes('page=2')))
-    await page.getByRole('button', { name: 'Open report: App connection instructions did not name the next step', exact: true }).click()
-    await page.getByTestId('tool-feedback-detail').waitFor()
+    const pageTwoReport = 'Connection procedure issue 16'
+    await page.getByRole('button', { name: `Open report: ${pageTwoReport}`, exact: true }).click()
+    await page.getByTestId('tool-feedback-detail').getByRole('heading', { name: pageTwoReport }).waitFor()
     // The isolated router has no shell Back publisher; actual-app checks click the real control.
     await page.evaluate(() => window.__feedbackRouter.navigate(-1))
-    await page.getByTestId('tool-feedback-list').waitFor()
+    await page.getByRole('button', { name: `Open report: ${pageTwoReport}`, exact: true }).waitFor()
+    assert.equal(new URLSearchParams((await address(page)).search).get('page'), '2')
     await shoot('back')
     for (const role of ['owner', 'admin', 'member']) {
       for (const at of [path, `${path}/70000000-0000-4000-8000-000000000001`]) {
