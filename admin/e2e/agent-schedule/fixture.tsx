@@ -30,6 +30,7 @@ import '../../src/styles.css'
  *   ?scenario=conversation  an agent conversation's Triggers tab (one thread)
  *   ?scenario=automations   Automations › Schedules and triggers (`&status=done` for its Done filter)
  *   ?scenario=trigger-page  a done one-off's own page (`&made=editor` for one the editor made)
+ *   &actions=retry          use a live schedule, hold Run now, and refuse the first Pause
  *
  * `&viewer=author` signs in a member instead of an owner. The transport
  * answers both the split reads (`?state=live`, `/triggers/done`) and the whole
@@ -110,7 +111,8 @@ const liveRows = scenario === 'empty' || scenario === 'member' ? [] : LIVE
 const doneRows = SHOWS_FEW.includes(scenario) ? FEW : scenario === 'paged' ? MANY : []
 const everyRow = [...liveRows, ...doneRows.map((row) => row.trigger)]
 // The done one-off whose page `trigger-page` opens: the agent's own, or the editor's.
-const OPENED = FEW[params.get('made') === 'editor' ? 1 : 0]!.trigger
+const retryActions = params.get('actions') === 'retry'
+const OPENED = retryActions ? LIVE[1]! : FEW[params.get('made') === 'editor' ? 1 : 0]!.trigger
 
 const activity = liveRows.map((row, index) => ({
   lastFinishedAt: row.lastFiredAt ?? null,
@@ -120,7 +122,10 @@ const activity = liveRows.map((row, index) => ({
   triggerId: row.id,
 }))
 
-const fixture = { location: '' as string, posted: [] as { body: unknown; path: string }[], reads: [] as string[] }
+let releaseFire: () => void
+const fireGate = new Promise<void>((resolve) => { releaseFire = resolve })
+const fixture = { location: '' as string, posted: [] as { body: unknown; path: string }[], reads: [] as string[],
+  releaseFire: () => releaseFire() }
 ;(window as unknown as { __agentScheduleFixture: typeof fixture }).__agentScheduleFixture = fixture
 
 const get = async (path: string) => {
@@ -157,7 +162,7 @@ const get = async (path: string) => {
 
 const client = {
   delete: async () => ({ ok: true }),
-  get,
+  get: retryActions ? async (path: string) => structuredClone(await get(path)) : get,
   // What `GET /api/v1/workflows/agents/:agentId/triggers/done` answers: a bounded page, newest first, with a total.
   getPage: async (path: string) => {
     fixture.reads.push(path)
@@ -193,6 +198,13 @@ const client = {
   patch: async () => ({ ok: true }),
   post: async (path: string, body: unknown) => {
     fixture.posted.push({ body, path })
+    if (retryActions && path.endsWith('/fire')) await fireGate
+    if (retryActions && path.endsWith('/pause')) {
+      if (fixture.posted.filter(entry => entry.path === path).length === 1) throw new Error('Pause refused')
+      const row = liveRows.find(entry => path.endsWith(`/${entry.id}/pause`))!
+      Object.assign(row, { enabled: false, status: 'paused' })
+      return row
+    }
     // Opening the conversation with the agent answers its channel.
     return { id: CHANNEL_ID, ok: true }
   },

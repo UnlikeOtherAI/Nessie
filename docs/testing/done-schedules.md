@@ -60,6 +60,11 @@ It then follows each doorway: a done row to the trigger's page, **Ask … for a
 new schedule** to the conversation with the agent, and **Add a trigger
 yourself** to the editor. No state of the tab shows a primary button.
 
+With `&actions=retry`, the live list and the trigger page hold the first
+**Run now** request open. A second press must not create another delivery.
+Other rows stay usable. The first **Pause** fails on purpose and the second
+must clear the error and show **Turned off**.
+
 The two other screens that word a trigger's state are driven too, over the
 same data: **Automations › Schedules and triggers** (a done one-off reads Done
 with when it last ran and no next run; `?status=done` asks the server for done

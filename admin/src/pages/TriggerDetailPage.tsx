@@ -7,7 +7,7 @@ import { PaginationFooter } from '../components/shared/PaginationFooter'
 import { TriggerDeliveryTable } from '../components/features/triggers/TriggerDeliveryTable'
 import { useTriggerDeliveries } from '../facades/triggers/hooks'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 import { ApiClientError } from '@nessie/client-core'
@@ -46,6 +46,7 @@ import { useDeleteTrigger, useFireTrigger, usePauseTrigger, useReauthorizeTrigge
  */
 export function useTriggerDetail(triggerId: string | undefined) {
   const { t } = useTranslation('triggers')
+  const { t: agentText } = useTranslation('agents')
   const { t: shell } = useTranslation('shell')
   const navigate = useOpenRoute()
   const isOrganizationAdmin = useIsOrganizationAdmin()
@@ -65,14 +66,6 @@ export function useTriggerDetail(triggerId: string | undefined) {
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
   const [needsTakeOver, setNeedsTakeOver] = useState(false)
-
-  // Reset transient state when the screen swaps to another trigger.
-  useEffect(() => {
-    setEditorOpen(false)
-    setConfirmDeleteOpen(false)
-    setActionError(null)
-    setNeedsTakeOver(false)
-  }, [triggerId])
 
   const canOpenList = useSectionFeatures().enabled('admin')
   const backToChannels = useBack('/channels')
@@ -151,6 +144,13 @@ export function useTriggerDetail(triggerId: string | undefined) {
     })
   }
 
+  const pause = () => {
+    setActionError(null)
+    pauseTrigger.mutate(trigger.id, {
+      onError: (error) => setActionError(formErrorMessage(error, agentText('triggers.pauseFailed'))),
+    })
+  }
+
   const resume = () => {
     setActionError(null)
     resumeTrigger.mutate(trigger.id, {
@@ -189,7 +189,7 @@ export function useTriggerDetail(triggerId: string | undefined) {
         ? [{
         id: 'pause-trigger',
         label: t('detail.pause'),
-        onSelect: () => pauseTrigger.mutate(trigger.id),
+        onSelect: pause,
         priority: 60,
         } satisfies PageHeaderAction]
         : []),
@@ -211,17 +211,23 @@ export function useTriggerDetail(triggerId: string | undefined) {
     } satisfies PageHeaderAction] : []),
   ]
 
-  return { t, trigger, triggerQuery, isOrganizationAdmin, backLabel, backToList, actions, title,
+  const busy = pauseTrigger.isPending || resumeTrigger.isPending || reauthorizeTrigger.isPending
+    || fireTrigger.isPending || deleteTrigger.isPending
+  return { t, trigger, triggerQuery, isOrganizationAdmin, backLabel, backToList, title, busy,
+    actions: busy ? actions.map(action => ({ ...action, disabled: true })) : actions,
     feedbackOnly, manualStart,
-    status, typeLabel, healthMessage, needsTakeOver, canTakeOver, reauthorizeTrigger, reauthorize, fireTrigger,
+    status, typeLabel, healthMessage, needsTakeOver, canTakeOver, reauthorize, fireTrigger,
     actionError, readOnly, registry, history, agents, channels, setEditorOpen, editorOpen, workflowInstallations,
-    workflowTemplates, source, setConfirmDeleteOpen, confirmDeleteOpen, remove, deleteTrigger,
-    busy: pauseTrigger.isPending || resumeTrigger.isPending || reauthorizeTrigger.isPending
-      || fireTrigger.isPending || deleteTrigger.isPending } as const
+    workflowTemplates, source, setConfirmDeleteOpen, confirmDeleteOpen, remove, deleteTrigger } as const
 }
 
 export const TriggerDetailPage = () => {
   const { triggerId } = useParams<{ triggerId?: string }>()
+  // Pending requests and their results belong only to the trigger that started them.
+  return <TriggerScreen key={triggerId} triggerId={triggerId} />
+}
+
+const TriggerScreen = ({ triggerId }: { triggerId: string | undefined }) => {
   const state = useTriggerDetail(triggerId)
   if (!state.trigger) {
     const { t, triggerQuery, isOrganizationAdmin, backLabel, backToList } = state
@@ -247,7 +253,7 @@ export const TriggerDetailPage = () => {
   }
 
   const { t, trigger, isOrganizationAdmin, backLabel, backToList, actions, title, feedbackOnly, manualStart,
-    status, typeLabel, healthMessage, needsTakeOver, canTakeOver, reauthorizeTrigger, reauthorize, fireTrigger,
+    status, typeLabel, healthMessage, needsTakeOver, canTakeOver, reauthorize, fireTrigger,
     actionError, readOnly, registry, history, agents, channels, setEditorOpen, editorOpen, workflowInstallations,
     workflowTemplates, source, setConfirmDeleteOpen, confirmDeleteOpen, remove, deleteTrigger } = state
   return (
@@ -290,7 +296,7 @@ export const TriggerDetailPage = () => {
               {needsTakeOver && canTakeOver ? (
                 <button
                   className="admin-button admin-button-secondary mt-2"
-                  disabled={reauthorizeTrigger.isPending}
+                  disabled={state.busy}
                   onClick={() => reauthorize(true)}
                   type="button"
                 >
@@ -301,12 +307,12 @@ export const TriggerDetailPage = () => {
           ) : null}
 
           {fireTrigger.isSuccess && !fireTrigger.isPending ? (
-            <Notice className="max-w-3xl" radius="lg" size="sm" tone="success">
+            <Notice className="max-w-3xl" radius="lg" role="status" size="sm" tone="success">
               {t('detail.fired')}
             </Notice>
           ) : null}
           {actionError ? (
-            <Notice className="max-w-3xl" radius="lg" size="sm" tone="danger">
+            <Notice className="max-w-3xl" radius="lg" role="alert" size="sm" tone="danger">
               {actionError}
             </Notice>
           ) : null}

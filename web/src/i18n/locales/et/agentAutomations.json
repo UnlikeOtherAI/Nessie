@@ -100,7 +100,7 @@
   "manage": {
     "title": "Käivita, peata või paranda päästik",
     "items": [
-      "<strong>Käivita kohe</strong> käivitab selle kohe. Vajuta päästiku nime, et avada tema leht, kus käivitus ilmub jaotisse <strong>Viimased edastused</strong>.",
+      "<strong>Käivita kohe</strong> käivitab selle kohe. Vajuta päästiku nime, et avada tema leht, kus käivitus ilmub jaotisse <strong>Viimased edastused</strong>. Taotluse töötlemise ajal ei saa nuppu uuesti vajutada.",
       "<strong>Peata</strong> seiskab päästiku, kuni vajutad <strong>Jätka</strong>. <strong>Muuda</strong> võimaldab seda muuta. Dokumendipäästiku peatamisel ei käivitu järjekorras olevad ülevaatused. Kui ajakava jõuab määratud lõpuajani, võib viimane kavandatud käivitus siiski toimuda.",
       "Ühekordne ajastus liigub pärast oma aja möödumist jaotisse <strong>Lõpetatud</strong>: üks rida, millal see käivitus ja kuidas lõppes. Vajuta reale, et seda avada. Et see uuesti käivitada, vajuta tema lehel <strong>Muuda</strong> ja anna uus aeg; siis läheb see tagasi aktiivsete ajastuste hulka.",
       "Agendi vahekaardil <strong>Päästikud</strong> kuvatakse aktiivsed päästikud alati kõik, lõpetatutest eespool. Lõpetatute loend on lehekülgedel; lehtede vahetamine on all. Jaotises <strong>Automaatika</strong> näitab filter <strong>Lõpetatud</strong> lõpetatud päästikuid, millele sul on ligipääs.",
