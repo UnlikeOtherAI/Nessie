@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
+import { QueryClient } from '@tanstack/react-query'
 import { decodeExecutorT3LaneReply, encodeExecutorT3LaneReply, T3_SOURCE_COMMIT } from '@nessie/schemas/t3-session'
 import { T3CatalogPageSchema, decodeT3CatalogReply, type T3CatalogPage } from '@nessie/schemas/t3-session/catalog'
 import { buildThreadListV2Items, buildArchivedThreadGroups, Shell, SourceContracts as C }
   from '@nessie/t3-session-source/client'
-import { joinT3CatalogPages } from '../src/lib/t3-catalog-pages'
+import { joinT3CatalogPages, nextT3CatalogCursor } from '../src/lib/t3-catalog-pages'
 import { sessionCatalogPath } from '../src/lib/session-catalog'
 
 // Original-codec fixtures only. These cannot prove native/source/UOA admission.
@@ -33,6 +34,45 @@ const page = (ids: string[], overrides: Record<string, unknown>[] = []): T3Catal
     fence: 'a'.repeat(64), snapshotSequence: 42, reply: encodeExecutorT3LaneReply(reply),
     identities: ids.map(threadId => ({ threadId, sessionId: randomUUID() })), nextCursor: null })
 }
+
+test('a repeated or cyclic continuation preserves the final valid rows and bounds refresh reads', async () => {
+  const a = 'exact/cursor+原文'
+  const b = 'exact/cursor+原文/2'
+  const client = new QueryClient()
+  try {
+    // The initial chain ends in a longer cycle. A refresh of the same query
+    // loops sooner, so only its two valid pages should be read this time.
+    for (const expected of [[undefined, a, b], [undefined, a]]) {
+      const calls: (string | undefined)[] = []
+      const result = await client.fetchInfiniteQuery({
+        queryKey: ['t3-catalog-test', environmentId],
+        initialPageParam: undefined as string | undefined,
+        pages: 8,
+        queryFn: async ({ pageParam }) => {
+          calls.push(pageParam)
+          return { ...page(['thread-' + calls.length]), nextCursor: expected[calls.length] ?? a }
+        },
+        getNextPageParam: (last, _pages, _lastParam, requested) => nextT3CatalogCursor('active', last, requested),
+      })
+      assert.deepEqual(calls, expected)
+      assert.deepEqual(result.pageParams, expected)
+      const joined = joinT3CatalogPages(result.pages)
+      assert.ok(joined.state === 'available')
+      assert.deepEqual(joined.threads.map(thread => thread.id), expected.map((_, index) => 'thread-' + (index + 1)))
+    }
+  } finally { client.clear() }
+})
+
+test('only an active, available T3 page can offer a usable continuation', () => {
+  const current = page(['root'])
+  for (const nextCursor of [null, '', 'x'.repeat(4097)]) {
+    assert.equal(nextT3CatalogCursor('active', { ...current, nextCursor }, [undefined]), undefined)
+  }
+  for (const view of ['archive', 'family'] as const) {
+    assert.equal(nextT3CatalogCursor(view, { ...current, nextCursor: 'older' }, [undefined]), undefined)
+  }
+  assert.equal(nextT3CatalogCursor('active', { state: 'denied' }, [undefined]), undefined)
+})
 
 test('more than 5000 original rows and timestamp ties remain independently reachable', () => {
   const ids = Array.from({ length: 5101 }, (_, index) => `original/${String(index).padStart(6, '0')}`)

@@ -1,4 +1,5 @@
-import { nativeSessionCatalogKey, type ExecutorSessionCatalog, type NativeSessionCatalogRow } from '@nessie/schemas'
+import { ExecutorSessionCatalogQuerySchema, nativeSessionCatalogKey, type ExecutorSessionCatalog,
+  type NativeSessionCatalogRow, type NativeSessionSource } from '@nessie/schemas'
 
 /** Append within each source's order. No cross-app chronology or alias collapse. */
 export const mergeSessionCatalogPages = (pages: readonly ExecutorSessionCatalog[]): ExecutorSessionCatalog['sections'] => {
@@ -14,6 +15,22 @@ export const mergeSessionCatalogPages = (pages: readonly ExecutorSessionCatalog[
     sections.set(section.source, { ...section, rows: [...rows.values()] })
   }
   return [...sections.values()]
+}
+
+type ReportedPage = { source: NativeSessionSource; cursor: string }
+const cursorSchema = ExecutorSessionCatalogQuerySchema.innerType().shape.cursor.unwrap()
+
+/** A repeated cursor ends just its source. Another application can still
+ * have older sessions, even when it uses the same opaque cursor. */
+export function nextSessionCatalogPage(pages: readonly ExecutorSessionCatalog[],
+  requested: readonly (ReportedPage | undefined)[]): ReportedPage | undefined {
+  for (const section of mergeSessionCatalogPages(pages)) {
+    if (section.availability !== 'reported') continue
+    const { source, nextCursor: cursor } = section
+    if (!cursor || !cursorSchema.safeParse(cursor).success) continue
+    if (!requested.some(param => param?.source === source && param.cursor === cursor)) return { source, cursor }
+  }
+  return undefined
 }
 
 /** Keep the existing detail route; the source is explicit and survives reload. */
