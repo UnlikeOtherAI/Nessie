@@ -295,6 +295,7 @@
   "couldNotLoadAgentDocuments": "Dokumenty agenta se nepodařilo načíst.",
   "cannotAddFilesHere": "Sem nelze přidávat soubory",
   "linkCopied": "Odkaz zkopírován",
+  "linkCopyFailed": "Odkaz se nepodařilo zkopírovat.",
   "couldNotRemoveThat": "Tuto položku se nepodařilo odebrat",
   "couldNotStartIndexing": "Indexování se nepodařilo spustit",
   "indexingAgain": "Indexuje se znovu…",

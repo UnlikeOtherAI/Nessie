@@ -327,7 +327,7 @@
     "links": {
       "title": "Skicka en länk",
       "text": [
-        "<strong>Kopiera länk</strong> i ett dokuments meny kopierar dess adress. <strong>Dela länk</strong> överst i ett öppet dokument gör detsamma, och i en telefon öppnas telefonens egen delningsmeny. Mottagaren måste logga in och redan ha åtkomst."
+        "<strong>Kopiera länk</strong> i ett dokuments meny kopierar dess adress. <strong>Dela länk</strong> överst i ett öppet dokument gör detsamma, och i en telefon öppnas telefonens egen delningsmeny. Mottagaren måste logga in och redan ha åtkomst. Vänta tills du får en bekräftelse på att länken har kopierats innan du klistrar in den."
       ]
     },
     "publicLinks": {

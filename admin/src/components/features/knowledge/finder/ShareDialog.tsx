@@ -1,5 +1,5 @@
 import { userDisplayLabel } from '../../../../lib/user-display-label'
-import { pageLink } from '../../../../lib/document-link'
+import { copyDocumentLink } from '../../../../lib/document-link'
 import { useRef, useState } from 'react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import { useTranslation } from 'react-i18next'
@@ -170,12 +170,9 @@ export const ShareDialog = ({
   const [internalCopy, setInternalCopy] = useState<'copied' | 'failed' | null>(null)
   const copyInternal = async () => {
     if (!spaceId) return
-    try {
-      await navigator.clipboard.writeText(pageLink(spaceId, pageId, subjectKind === 'folder'))
-      setInternalCopy('copied')
-    } catch {
-      setInternalCopy('failed')
-    }
+    setInternalCopy(null)
+    const copied = await copyDocumentLink(spaceId, pageId, subjectKind === 'folder')
+    setInternalCopy(copied ? 'copied' : 'failed')
   }
 
   const people: PersonOption[] = isUoaSession
@@ -236,7 +233,7 @@ export const ShareDialog = ({
     </button>
   ) : null
   const internalCopied = internalCopy ? <p className="text-sm" role="status">
-    {documentsT(internalCopy === 'copied' ? 'shareLinkCopied' : 'shareLinkFailed')}
+    {internalCopy === 'copied' ? documentsT('shareLinkCopied') : t('linkCopyFailed')}
   </p> : null
 
   return (

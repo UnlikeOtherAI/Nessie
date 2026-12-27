@@ -327,7 +327,7 @@
     "links": {
       "title": "Enviar uma ligação",
       "text": [
-        "<strong>Copiar ligação</strong> no menu de um documento copia o seu endereço. <strong>Partilhar ligação</strong> no topo de um documento aberto faz o mesmo, e num telemóvel abre a folha de partilha do próprio telemóvel. O destinatário precisa de iniciar sessão e já ter acesso."
+        "<strong>Copiar ligação</strong> no menu de um documento copia o seu endereço. <strong>Partilhar ligação</strong> no topo de um documento aberto faz o mesmo, e num telemóvel abre a folha de partilha do próprio telemóvel. O destinatário precisa de iniciar sessão e já ter acesso. Aguarde a confirmação de que a ligação foi copiada antes de a colar."
       ]
     },
     "publicLinks": {

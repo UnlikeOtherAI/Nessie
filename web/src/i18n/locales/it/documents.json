@@ -327,7 +327,7 @@
     "links": {
       "title": "Inviare un link",
       "text": [
-        "<strong>Copia link</strong> nel menu di un documento copia il suo indirizzo. <strong>Condividi link</strong>, in alto in un documento aperto, fa lo stesso e su un telefono apre il foglio di condivisione del telefono. Il destinatario deve accedere e avere già l’accesso."
+        "<strong>Copia link</strong> nel menu di un documento copia il suo indirizzo. <strong>Condividi link</strong>, in alto in un documento aperto, fa lo stesso e su un telefono apre il foglio di condivisione del telefono. Il destinatario deve accedere e avere già l’accesso. Attendi il messaggio «Link copiato» prima di incollare l’indirizzo."
       ]
     },
     "publicLinks": {

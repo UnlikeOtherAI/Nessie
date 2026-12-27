@@ -327,7 +327,7 @@
     "links": {
       "title": "Einen Link senden",
       "text": [
-        "<strong>Link kopieren</strong> im Menü eines Dokuments kopiert seine Adresse. <strong>Link teilen</strong> oben in einem geöffneten Dokument tut dasselbe, und auf einem Telefon öffnet es das Teilen-Fenster des Telefons. Die empfangende Person muss sich anmelden und bereits Zugriff haben."
+        "<strong>Link kopieren</strong> im Menü eines Dokuments kopiert seine Adresse. <strong>Link teilen</strong> oben in einem geöffneten Dokument tut dasselbe, und auf einem Telefon öffnet es das Teilen-Fenster des Telefons. Die empfangende Person muss sich anmelden und bereits Zugriff haben. Warten Sie vor dem Einfügen auf die Bestätigung, dass der Link kopiert wurde."
       ]
     },
     "publicLinks": {

@@ -327,7 +327,7 @@
     "links": {
       "title": "Pošaljite link",
       "text": [
-        "<strong>Kopiraj link</strong> u meniju dokumenta kopira njegovu adresu. <strong>Podijeli link</strong> pri vrhu otvorenog dokumenta radi isto, a na telefonu otvara vlastiti meni za dijeljenje telefona. Primalac se mora prijaviti i već imati pristup."
+        "<strong>Kopiraj link</strong> u meniju dokumenta kopira njegovu adresu. <strong>Podijeli link</strong> pri vrhu otvorenog dokumenta radi isto, a na telefonu otvara vlastiti meni za dijeljenje telefona. Primalac se mora prijaviti i već imati pristup. Prije lijepljenja linka pričekajte potvrdu da je kopiran."
       ]
     },
     "publicLinks": {

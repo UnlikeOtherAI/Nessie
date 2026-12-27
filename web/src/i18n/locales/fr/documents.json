@@ -327,7 +327,7 @@
     "links": {
       "title": "Envoyer un lien",
       "text": [
-        "<strong>Copier le lien</strong> dans le menu d’un document copie son adresse. <strong>Partager le lien</strong>, en haut d’un document ouvert, fait de même, et sur un téléphone il ouvre la feuille de partage du téléphone. Le destinataire doit se connecter et déjà avoir accès."
+        "<strong>Copier le lien</strong> dans le menu d’un document copie son adresse. <strong>Partager le lien</strong>, en haut d’un document ouvert, fait de même, et sur un téléphone il ouvre la feuille de partage du téléphone. Le destinataire doit se connecter et déjà avoir accès. Attendez le message « Lien copié » avant de coller l’adresse."
       ]
     },
     "publicLinks": {

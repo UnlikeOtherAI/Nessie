@@ -295,6 +295,7 @@
   "couldNotLoadAgentDocuments": "Couldn’t load agent documents.",
   "cannotAddFilesHere": "You can’t add files here",
   "linkCopied": "Link copied",
+  "linkCopyFailed": "Couldn’t copy the link.",
   "couldNotRemoveThat": "Couldn’t remove that",
   "couldNotStartIndexing": "Couldn’t start indexing",
   "indexingAgain": "Indexing again…",

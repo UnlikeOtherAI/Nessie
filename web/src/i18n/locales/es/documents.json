@@ -327,7 +327,7 @@
     "links": {
       "title": "Envía un enlace",
       "text": [
-        "<strong>Copiar enlace</strong> en el menú de un documento copia su dirección. <strong>Compartir enlace</strong>, arriba de un documento abierto, hace lo mismo, y en un teléfono abre la hoja de compartir del propio teléfono. La persona destinataria necesita iniciar sesión y ya tener acceso."
+        "<strong>Copiar enlace</strong> en el menú de un documento copia su dirección. <strong>Compartir enlace</strong>, arriba de un documento abierto, hace lo mismo, y en un teléfono abre la hoja de compartir del propio teléfono. La persona destinataria necesita iniciar sesión y ya tener acceso. Espera a que aparezca «Enlace copiado» antes de pegar la dirección."
       ]
     },
     "publicLinks": {

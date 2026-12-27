@@ -327,7 +327,7 @@
     "links": {
       "title": "Envia un enllaç",
       "text": [
-        "<strong>Copia l’enllaç</strong> al menú d’un document copia la seva adreça. <strong>Comparteix l’enllaç</strong>, a dalt d’un document obert, fa el mateix, i en un telèfon obre la fulla de compartició del propi telèfon. El destinatari ha d’iniciar sessió i ja ha de tenir accés."
+        "<strong>Copia l’enllaç</strong> al menú d’un document copia la seva adreça. <strong>Comparteix l’enllaç</strong>, a dalt d’un document obert, fa el mateix, i en un telèfon obre la fulla de compartició del propi telèfon. El destinatari ha d’iniciar sessió i ja ha de tenir accés. Abans d’enganxar l’enllaç, espera que es confirmi que s’ha copiat."
       ]
     },
     "publicLinks": {

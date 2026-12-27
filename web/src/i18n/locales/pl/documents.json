@@ -327,7 +327,7 @@
     "links": {
       "title": "Wyślij link",
       "text": [
-        "<strong>Kopiuj link</strong> w menu dokumentu kopiuje jego adres. <strong>Udostępnij link</strong> na górze otwartego dokumentu robi to samo, a na telefonie otwiera systemowe okno udostępniania. Odbiorca musi się zalogować i mieć już dostęp."
+        "<strong>Kopiuj link</strong> w menu dokumentu kopiuje jego adres. <strong>Udostępnij link</strong> na górze otwartego dokumentu robi to samo, a na telefonie otwiera systemowe okno udostępniania. Odbiorca musi się zalogować i mieć już dostęp. Przed wklejeniem linku poczekaj na potwierdzenie, że został skopiowany."
       ]
     },
     "publicLinks": {

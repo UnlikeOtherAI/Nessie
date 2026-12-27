@@ -327,7 +327,7 @@
     "links": {
       "title": "Bir bağlantı gönderin",
       "text": [
-        "Bir belgenin menüsündeki <strong>Bağlantıyı kopyala</strong>, adresini kopyalar. Açık bir belgenin üstündeki <strong>Bağlantıyı paylaş</strong> aynısını yapar; telefonda ise telefonun kendi paylaşım sayfasını açar. Alıcının oturum açması ve belgeye zaten erişimi olması gerekir."
+        "Bir belgenin menüsündeki <strong>Bağlantıyı kopyala</strong>, adresini kopyalar. Açık bir belgenin üstündeki <strong>Bağlantıyı paylaş</strong> aynısını yapar; telefonda ise telefonun kendi paylaşım sayfasını açar. Alıcının oturum açması ve belgeye zaten erişimi olması gerekir. Bağlantıyı yapıştırmadan önce kopyalandığına dair onayı bekleyin."
       ]
     },
     "publicLinks": {

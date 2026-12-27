@@ -327,7 +327,7 @@
     "links": {
       "title": "Hivatkozás küldése",
       "text": [
-        "A dokumentum menüjében a <strong>Hivatkozás másolása</strong> a címét másolja. A megnyitott dokumentum tetején lévő <strong>Hivatkozás megosztása</strong> ugyanezt teszi, telefonon pedig a telefon saját megosztási lapját nyitja meg. A címzettnek be kell jelentkeznie, és már rendelkeznie kell hozzáféréssel."
+        "A dokumentum menüjében a <strong>Hivatkozás másolása</strong> a címét másolja. A megnyitott dokumentum tetején lévő <strong>Hivatkozás megosztása</strong> ugyanezt teszi, telefonon pedig a telefon saját megosztási lapját nyitja meg. A címzettnek be kell jelentkeznie, és már rendelkeznie kell hozzáféréssel. A beillesztés előtt várja meg a hivatkozás másolásának visszaigazolását."
       ]
     },
     "publicLinks": {

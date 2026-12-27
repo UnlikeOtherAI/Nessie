@@ -100,6 +100,34 @@ const rowMenu = async (page, scope, name) => {
 
 const dialogNamed = (page, name) => page.getByRole('dialog', { name, exact: true })
 
+const checkCopyLink = async (page, surface) => {
+  // Keep the system clipboard untouched, even on success.
+  await page.evaluate(() => {
+    window.documentCopies = []
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      writeText: async value => {
+        window.documentCopies.push(value)
+        if (window.documentCopies.length === 1) throw new DOMException('Denied', 'NotAllowedError')
+      },
+    } })
+  })
+  const copy = async () => {
+    const menu = await rowMenu(page, surface, 'Markdown notes')
+    await menu.getByRole('menuitem', { name: 'Copy link', exact: true }).click()
+  }
+  const copied = page.getByText('Link copied', { exact: true })
+  await copy()
+  await page.getByText('Couldn’t copy the link.', { exact: true }).waitFor()
+  assert.equal(await copied.count(), 0)
+  await copy()
+  await copied.waitFor()
+  const addresses = await page.evaluate(() => window.documentCopies)
+  assert.equal(addresses.length, 2)
+  assert.equal(addresses[0], addresses[1])
+  assert.equal(new URL(addresses[1]).searchParams.get('pageId'), plainId)
+  assert.ok(new URL(addresses[1]).pathname.endsWith(`/knowledge-base/spaces/${spaceId}`))
+}
+
 const shareFromInfo = async (page, menu, project) => {
   await menu.getByRole('menuitem', { name: /^Get Info/ }).click()
   const details = dialogNamed(page, 'Markdown notes')
@@ -156,6 +184,7 @@ try {
     assert.ok(items.some(label => label.startsWith('Delete')), `document menu offers Delete: ${items}`)
     await page.screenshot({ path: shot('document-menu'), animations: 'disabled' })
     await shareFromInfo(page, menu, false)
+    await checkCopyLink(page, surface)
     menu = await rowMenu(page, surface, 'Markdown notes')
     if (width === 1280) {
       await page.keyboard.press('Escape')

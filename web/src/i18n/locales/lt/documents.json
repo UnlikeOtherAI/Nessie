@@ -327,7 +327,7 @@
     "links": {
       "title": "Siųskite nuorodą",
       "text": [
-        "<strong>Kopijuoti nuorodą</strong> dokumento meniu nukopijuoja jo adresą. <strong>Bendrinti nuorodą</strong> atidaryto dokumento viršuje daro tą patį, o telefone atidaro telefono bendrinimo langą. Gavėjas turi prisijungti ir jau turėti prieigą."
+        "<strong>Kopijuoti nuorodą</strong> dokumento meniu nukopijuoja jo adresą. <strong>Bendrinti nuorodą</strong> atidaryto dokumento viršuje daro tą patį, o telefone atidaro telefono bendrinimo langą. Gavėjas turi prisijungti ir jau turėti prieigą. Prieš įklijuodami nuorodą palaukite patvirtinimo, kad ji nukopijuota."
       ]
     },
     "publicLinks": {

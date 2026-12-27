@@ -13,6 +13,11 @@ for that item's actual home. A personal document opens the person picker.
 A project document lists the project's members. On a ticket folder, check
 that **Open the ticket this folder belongs to** opens that ticket in its project.
 
+For **Copy link**, the journey uses a simulated clipboard. It rejects the
+first write and accepts the second for the same document. Check that only the
+accepted write produces a success message and that the address names the
+document and its space.
+
 **Move to…** opens the shared folder picker, drawn as the Documents menu draws
 its tree: My Documents, then Projects, Agents and Spaces under their headings,
 with the menu's pictures and names and folders that open and close. One root
