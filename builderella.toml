@@ -39,7 +39,7 @@ description = "Repository lint rules and workspace package lint"
 hosts = ["any"]
 cpu = 2
 memory = "6GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-node-modules-fixed", path = "node_modules", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   ".github",
   ".gitignore",
@@ -91,7 +91,7 @@ run = "git add --intent-to-add -- . ':(exclude)executor'"
 [[recipes.lint.steps]]
 name = "install"
 needs = ["files"]
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.lint.steps]]
 name = "prisma"
@@ -1742,8 +1742,9 @@ requires = ["docker", "node>=22", "pnpm"]
 hosts = ["any"]
 cpu = 2
 memory = "8GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-node-modules-fixed", path = "node_modules", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
+  "scripts/builderella-install.mjs",
   "scripts/agent-permissions/suite-database.mjs",
   "package.json",
   "pnpm-lock.yaml",
@@ -1791,7 +1792,7 @@ NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-m
 
 [[recipes.worker-test-db-sessions.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.worker-test-db-sessions.steps]]
 name = "prisma"
@@ -3080,7 +3081,7 @@ requires = ["docker", "node>=22", "pnpm"]
 hosts = ["any"]
 cpu = 4
 memory = "12GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-node-modules-fixed", path = "node_modules", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -3112,6 +3113,7 @@ inputs = [
   "packages",
   "docs/platform-skills",
   "docs/plans/2026-11-17-supported-apps",
+  "scripts/builderella-install.mjs",
   "scripts/dev-t3-db.mjs",
   "scripts/agent-permissions/suite-database.mjs",
   "api/package.json",
@@ -3131,7 +3133,7 @@ NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-m
 
 [[recipes.dev-t3-db.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.dev-t3-db.steps]]
 name = "prisma"

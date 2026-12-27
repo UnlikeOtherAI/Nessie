@@ -86,6 +86,7 @@
 - `@prisma/client` `6.19.3` is patched: looking up `prisma.<model>.findUnique|findFirst|create|update|upsert|delete` rebuilt the model's field map with one object copy per field (1.8 ms of CPU for Organization), which kept the production API's thread busy. The patch keeps one map per model. On a Prisma upgrade regenerate or drop it; `packages/db/test/prisma-delegate-lookup.test.ts` fails when it is missing.
 - Claude Agent SDK `0.3.316` pins patched Zod `4.6.7` directly (peer removed) so executor stays on Zod 3; verify with `pnpm --filter @nessie/executor-protocol test:t3-session-contracts` after building protocol.
 - Retain `childConcurrency: 1` in `pnpm-workspace.yaml` while on affected pnpm 10 (prevents `ERR_PNPM_ENOENT` rename race from concurrent patching + hoisted copy, pnpm #13627 / #13646).
+- Builderella recipes that share `pnpm-node-modules-fixed` use `scripts/builderella-install.mjs` for the full frozen workspace install. On Windows, pnpm records the absolute virtual-store path, so the script points it at the fixed cache slot. Keep filtered installs in a separate cache.
 
 ## Lint gates and generation ordering
 
