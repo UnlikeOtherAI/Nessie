@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { chooseInviteByEmail } from './invite-by-email.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { checkFixtureStorage, markFixtureStorage } from '../support/fixture-storage.mjs'
 
 const output = resolve(REPO_ROOT, 'e2e/screenshots/member-management')
 // The fixture's teams: the working team a team roster shows by default, and
@@ -18,10 +19,11 @@ const tab = (page, label) => page.getByRole('tab', { name: label, exact: true })
 try {
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ locale: 'en-GB', viewport: { width, height: 844 }, hasTouch: width === 390 })
-    // The fixture has no signed-in account; a 401 is the real anonymous session result.
+    // All viewers live in the fixture. Never use the host application's sign-in.
     await context.route('**/api/auth/me', (route) => route.fulfill({ status: 401 }))
     await context.route('**/api/auth/refresh', (route) => route.fulfill({ status: 401 }))
     const page = await context.newPage()
+    await markFixtureStorage(page)
     // The dev server compiles on demand; a cold page on a busy machine outlasts the default.
     page.setDefaultNavigationTimeout(180_000)
     const errors = []
@@ -29,6 +31,7 @@ try {
     const open = async (params = '') => {
       await page.goto(`${ADMIN_URL}/e2e/member-management/index.html${params}`)
       await page.getByRole('heading', { name: 'Members', exact: true }).waitFor()
+      await checkFixtureStorage(page)
     }
     const member = () => page.getByRole('button', { name: 'Open Jakub Rafaj', exact: true })
     for (const [fail, message] of [

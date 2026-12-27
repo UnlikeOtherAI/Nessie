@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { checkFixtureStorage, markFixtureStorage } from '../support/fixture-storage.mjs'
 
 // The iOS wrapper ends its WebView at the keyboard's top edge. Unlike Safari's
 // visual-viewport resize, this changes the layout viewport and media queries.
@@ -14,22 +15,17 @@ export const composeKeyboardCase = async (browser, shot) => {
       window.ReactNativeWebView = { postMessage() {} }
     }, formFactor)
     await context.route('**/api/**', (route) => {
-      if (new URL(route.request().url()).pathname === '/api/auth/me') {
-        return route.fulfill({ json: { data: {
-          context: { organizationId: 'org', projectId: 'project', teamId: 'team' },
-          memberships: [],
-          user: { id: 'viewer', displayName: 'Keyboard tester', roleIds: ['owner'], superAdmin: false },
-        } } })
-      }
       return route.fulfill({ status: 404, json: { error: { message: 'not in fixture' } } })
     })
     try {
       const page = await context.newPage()
+      await markFixtureStorage(page)
       const errors = []
       page.on('pageerror', (error) => errors.push(String(error)))
       await page.goto(`${ADMIN_URL}/e2e/overlay-layer/index.html?start=compose`)
       const editor = page.locator('.mention-editor:visible')
       await editor.waitFor()
+      await checkFixtureStorage(page)
       await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'))
       await editor.tap()
       await page.waitForFunction(() => document.activeElement?.matches('.mention-editor'))

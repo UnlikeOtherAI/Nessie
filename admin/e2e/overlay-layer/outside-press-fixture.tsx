@@ -1,6 +1,7 @@
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import { AuthSessionContext } from '../../src/providers/auth-session-context'
+import { installFixtureSession } from '../support/fixture-session'
 import { TopBarSearch } from '../../src/layouts/admin-shell/TopBarSearch'
 import { useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -77,6 +78,7 @@ const Fixture = () => {
     </Dialog>
   </main>
 }
+const session = installFixtureSession(null)
 await initializeLocalization()
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const client = {
@@ -85,9 +87,9 @@ const client = {
   getPage: async () => ({ data: [], pagination: { nextCursor: null } }),
 } as unknown as ApiClient
 createRoot(document.getElementById('root')!).render(
-  <QueryClientProvider client={queryClient}><AuthSessionProvider><ApiClientProvider client={client}>
+  <QueryClientProvider client={queryClient}><AuthSessionContext.Provider value={session}><ApiClientProvider client={client}>
     <MemoryRouter><LocalBackProvider><TransientMenuProvider>
       <Fixture />
     </TransientMenuProvider></LocalBackProvider></MemoryRouter>
-  </ApiClientProvider></AuthSessionProvider></QueryClientProvider>,
+  </ApiClientProvider></AuthSessionContext.Provider></QueryClientProvider>,
 )

@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkFixtureStorage, markFixtureStorage } from '../support/fixture-storage.mjs'
 import { verifyMandatoryApps } from './mandatory.mjs'
 import { verifyBoardSourcePicker } from './board-source.mjs'
 
@@ -20,22 +21,18 @@ const recoveryFailureScreenshotPath = resolve(screenshots, 'account-recovery-fai
 // catalogue in this fresh context must leave browser sign-in untouched.
 const checkFixtureIsolation = async (page) => {
   const base = `${ADMIN_URL}/e2e/app-connect-scope/`
-  const check = async () => {
-    assert.deepEqual(await page.evaluate(() =>
-      ['token', 'token-mode', 'session-snapshot', 'account-slot'].filter(key =>
-        Object.hasOwn(localStorage, 'nessie.admin.' + key))), [])
-  }
+  await markFixtureStorage(page)
   await page.goto(base + 'index.html?view=offer&connector=odoo')
   await page.getByRole('button', { name: 'Connect GitHub', exact: true }).waitFor()
   await page.getByTestId('app-setup-other-apps').click()
   await page.getByRole('button', { name: 'Connect RepoReader fixture', exact: true }).waitFor()
-  await check()
+  await checkFixtureStorage(page)
   await page.goto(base + 'index.html?view=builtin&connector=odoo')
   await page.getByTestId('app-setup-open-integration').waitFor()
-  await check()
+  await checkFixtureStorage(page)
   await page.goto(base + 'catalogue.html')
   await page.getByRole('textbox', { name: 'Search apps', exact: true }).waitFor()
-  await check()
+  await checkFixtureStorage(page)
 }
 
 const admin = await startAdmin({ reuseExisting: false, env: { NESSIE_APP_CONNECT_SCOPE_E2E_FIXTURE: '1' } })

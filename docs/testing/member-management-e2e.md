@@ -1,5 +1,13 @@
 # Member management browser evaluation
 
+The member, overlay and app connection fixtures share the Admin origin.
+Keep their viewers in memory and their API calls inside the fixture.
+In fresh browser contexts the runners check that unrelated preferences
+and drafts survive, and that the fixture creates no browser sign-in.
+Exercise the signed-out roster, the signed-in roster and both invitation
+directories. Also check New message with the keyboard open and the
+outside-press menu. Never seed an account to run these cases.
+
 In `/e2e/form-validation-settings/index.html?surface=automatic`, submit
 an empty email domain. Check that the field is required and no request
 is made. Submit `non-domain`, an email address, `co.uk` and a personal

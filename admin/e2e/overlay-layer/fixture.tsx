@@ -12,7 +12,7 @@ import {
   useOutlet,
   useSearchParams,
 } from 'react-router-dom'
-import { ChannelRecordSchema, type TaskLabelRecord, type TaskRecord } from '@nessie/schemas'
+import { ChannelRecordSchema, MeResponseSchema, type TaskLabelRecord, type TaskRecord } from '@nessie/schemas'
 
 import { TaskDialog } from '../../src/components/features/projects/kanban/TaskDialog'
 import { Dialog } from '../../src/components/shared/Dialog'
@@ -28,7 +28,8 @@ import { BoardSettingsPage } from '../../src/pages/project/BoardSettingsPage'
 import { ChannelConversationComposePage } from '../../src/pages/ChannelConversationComposePage'
 import { useConversationDetails } from '../../src/components/features/channels/workspace/useConversationDetails'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
-import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import { AuthSessionContext } from '../../src/providers/auth-session-context'
+import { installFixtureSession } from '../support/fixture-session'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { KeyboardConversation } from './KeyboardConversation'
 import '../../src/styles.css'
@@ -60,13 +61,6 @@ import '../../src/styles.css'
 
 const params = new URLSearchParams(location.search)
 const start = params.get('start') ?? 'board'
-try {
-  window.localStorage.clear()
-  window.sessionStorage.clear()
-  if (start === 'compose') window.localStorage.setItem('nessie.admin.token', 'overlay-fixture')
-} catch {
-  // A draft left by a previous run would change what the dialog shows.
-}
 
 const ORG = '10000000-0000-4000-8000-000000000001'
 const PROJECT = '10000000-0000-4000-8000-000000000002'
@@ -76,6 +70,16 @@ const TASK = '10000000-0000-4000-8000-000000000006'
 const PERSON = '20000000-0000-4000-8000-000000000001'
 const CHANNEL = '30000000-0000-4000-8000-000000000001'
 const T0 = '2026-09-20T09:00:00.000Z'
+// Only New message needs a viewer. Its draft is scoped to this synthetic
+// team. Keep every other draft and the host application's sign-in intact.
+const session = installFixtureSession(start === 'compose' ? MeResponseSchema.parse({
+  auth: { providerType: 'local-bootstrap', providerId: 'local', autoRedirectToSso: false },
+  session: { sessionId: 'overlay-layer-compose', issuedAt: T0 },
+  context: { organizationId: ORG, projectId: PROJECT, teamId: '30000000-0000-4000-8000-000000000003',
+    bootstrapMode: false },
+  memberships: [],
+  user: { id: '20000000-0000-4000-8000-000000000002', email: null, displayName: 'Keyboard tester', roleIds: ['owner'] },
+}) : null)
 const SETTINGS = `/projects/${PROJECT}/boards/${BOARD}/settings?tab=labels`
 
 // The fixture's own document is the stack's first route. Replaced before the
@@ -355,7 +359,7 @@ const Shell = () => {
 await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
-    <AuthSessionProvider>
+    <AuthSessionContext.Provider value={session}>
       <ApiClientProvider client={client}>
         <AgentIdentityProvider>
           <BrowserRouter>
@@ -379,6 +383,6 @@ createRoot(document.getElementById('root')!).render(
           </BrowserRouter>
         </AgentIdentityProvider>
       </ApiClientProvider>
-    </AuthSessionProvider>
+    </AuthSessionContext.Provider>
   </QueryClientProvider>,
 )

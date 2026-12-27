@@ -4,10 +4,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { PropsWithChildren } from 'react'
 import { BrowserRouter } from 'react-router-dom'
 
-import { activateTeamContent } from '../../src/lib/team-content-context'
-import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
+import { AuthSessionContext } from '../../src/providers/auth-session-context'
 import { ToastProvider } from '../../src/providers/ToastProvider'
-import { requestUrl } from '../support/request-url'
+import { installFixtureSession } from '../support/fixture-session'
 
 export const viewerId = '88888888-8888-4888-8888-888888888888'
 const boardPicker = new URLSearchParams(window.location.search).get('view') === 'board-source'
@@ -22,22 +21,7 @@ const me = MeResponseSchema.parse({
     id: viewerId, roleIds: [boardPicker ? 'member' : 'owner'] },
 })
 
-// Admit only this document's synthetic team before the first dialog or toast
-// mounts. The real session provider would also reconcile and persist sign-in.
-activateTeamContent({ apiOrigin: location.origin, userId: viewerId,
-  organizationId: me.context.organizationId, teamId: me.context.teamId })
-const session = {
-  me, sessionState: 'authenticated', startupSettled: true, token: null,
-  readCurrentToken: () => null, readCurrentUserId: () => viewerId,
-} as AuthSessionContextValue
-
-const nativeFetch = window.fetch.bind(window)
-window.fetch = async (input, init) => {
-  const url = new URL(requestUrl(input), window.location.origin)
-  if (!url.pathname.startsWith('/api/')) return nativeFetch(input, init)
-  if (url.pathname === '/api/auth/me') return Response.json({ data: me })
-  return Response.json({ data: [] })
-}
+const session = installFixtureSession(me)
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 type SessionProps = PropsWithChildren<{ client: ApiClient }>
