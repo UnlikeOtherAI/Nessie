@@ -20,7 +20,7 @@ const { createProjectShortcutFixtures, ids } = projectShortcuts
   ? await import('../../../admin/e2e/navigation/project-shortcut-fixtures.mjs') : {}
 const adminFixture = process.env.ADMIN_NATIVE_FIXTURE === '1'
 const fixtures = adminFixture
-  ? (await import('../../../admin/e2e/navigation/native-admin-fixtures.mjs')).createNativeAdminFixtures()
+  ? (await import('./native-admin-fixtures.mjs')).createNativeAdminFixtures()
   : dev ? (await import('../dev-native/fixture.mjs')).createNativeDevFixture()
   : clients ? createNativeClientsFixture()
   : projectIcons ? await (await import('../../../admin/e2e/appearance/project-icons-fixture.mjs')).createProjectIconsFixture()
