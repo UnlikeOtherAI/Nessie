@@ -126,7 +126,7 @@
       "<strong>Commenti</strong>: scrivi nella casella in basso e scegli <strong>Pubblica</strong>. <strong>Allega</strong> aggiunge un file, come documento o come allegato. I tuoi commenti possono essere modificati o eliminati dal loro menu.",
       "<strong>Allegati</strong>: <strong>Carica file</strong>, oppure trascina i file nell’elenco. Rimuovere un file lo contrassegna come rimosso, con il tuo nome e un motivo facoltativo; può comunque essere scaricato. Seleziona un file per vederne l’anteprima; audio e video si riproducono lì.",
       "<strong>Documenti</strong>: collega un documento o una cartella dai Docs del progetto, carica un file, oppure avvia una <strong>Nuova nota</strong> o un <strong>Nuovo spreadsheet</strong> che appartiene al ticket. Scegli un documento collegato per aprirlo in Documenti, dove si può scaricare un file. Ogni documento collegato elenca poi il ticket sotto <strong>Ticket collegati</strong>.",
-      "<strong>Etichette</strong>: scegline di esistenti, oppure digita un nuovo nome e crealo. <strong>Gestisci etichette…</strong> apre le impostazioni delle etichette della bacheca.",
+      "<strong>Etichette</strong>: scegline di esistenti, oppure digita un nuovo nome e crealo. <strong>Gestisci etichette…</strong> apre le impostazioni delle etichette della bacheca. Nei ticket provenienti da una fonte di sola lettura puoi modificare solo le etichette di Nessie.",
       "<strong>Attività</strong>: la terza scheda del ticket elenca cosa è cambiato e chi l'ha cambiato, dal più recente, finché il ticket esiste. Se una modifica nomina qualcosa che non può più aprire, l'elenco si ferma lì e lo dice."
     ]
   },

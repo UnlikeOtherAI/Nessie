@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import type { TaskLabelSummary } from '@nessie/schemas'
+import type { TaskExternalLinkRecord, TaskLabelRecord, TaskLabelSummary } from '@nessie/schemas'
 import { FieldLabel } from '../../../primitives/FieldLabel'
 import { LabelPill } from '../../../primitives/LabelPill'
 import { Notice } from '../../../primitives/Notice'
 import { TokenInput } from '../../../shared/TokenInput'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
+import { PROVIDER_LABEL } from '../../../../facades/board-sources/hooks'
 import {
   nextLabelColor,
   useBoardLabels,
@@ -30,11 +31,8 @@ type TaskLabelsFieldProps = {
    */
   onLeave?: () => void
   projectId: string
-  /**
-   * The provider's name when the ticket mirrors a source read-only: its own
-   * labels are then locked here, because the source would put them back.
-   */
-  readOnlySourceName?: string | null
+  /** The ticket's source determines which external labels it can change. */
+  source?: Pick<TaskExternalLinkRecord, 'sourceId' | 'provider' | 'writeMode'> | null
   /** The task's labels as the server last sent them — names for ids the list has not loaded. */
   taskLabels?: TaskLabelSummary[]
   value: string[]
@@ -56,7 +54,7 @@ export const TaskLabelsField = ({
   onChange,
   onLeave,
   projectId,
-  readOnlySourceName,
+  source,
   taskLabels = [],
   value,
 }: TaskLabelsFieldProps) => {
@@ -80,23 +78,30 @@ export const TaskLabelsField = ({
     return map
   }, [labels, taskLabels])
 
-  const lockedTitle = readOnlySourceName ? t('taskLabels.ownedBy', { provider: readOnlySourceName }) : undefined
-  const locked = (label: TaskLabelSummary | undefined) => Boolean(readOnlySourceName && label?.external)
+  const lockTitle = (label?: TaskLabelSummary & Partial<Pick<TaskLabelRecord, 'source'>>) => {
+    if (!source || !label?.external) return undefined
+    if (label.source && label.source.sourceId !== source.sourceId) {
+      // A different source's label cannot be added, even on a writable mirror.
+      // An old assignment may still be removed to repair the set.
+      if (value.includes(label.id)) return undefined
+      return t('taskLabels.ownedBy', { provider: PROVIDER_LABEL[label.source.provider] })
+    }
+    if (source.writeMode === 'read_only') return t('taskLabels.ownedBy', { provider: PROVIDER_LABEL[source.provider] })
+    return undefined
+  }
 
   const tokens = value.flatMap((id) => {
     const label = byId.get(id)
-    if (label) return [{ id, label: label.name, removable: !locked(label) }]
+    if (label) return [{ id, label: label.name, removable: !lockTitle(label) }]
     // A restored draft can outlive a label. Never submit an invisible choice
     // the person cannot remove, or infer deletion from an unfinished read.
     if (!boardId || labelsQuery.isPending) return []
-    return [{ id, label: t('taskLabels.unavailable'), removable: !readOnlySourceName }]
+    return [{ id, label: t('taskLabels.unavailable'), removable: source?.writeMode !== 'read_only' }]
   })
-  const options = labels.map((label) => ({
-    disabled: locked(label) || undefined,
-    id: label.id,
-    label: label.name,
-    title: locked(label) ? lockedTitle : undefined,
-  }))
+  const options = labels.map((label) => {
+    const title = lockTitle(label)
+    return { disabled: title ? true : undefined, id: label.id, label: label.name, title }
+  })
 
   // No board yet reads as loading: the list it would show is not known. Once
   // entered, the field stays enabled while the list loads, so focus is kept.
@@ -120,17 +125,17 @@ export const TaskLabelsField = ({
         key={boardId}
         onAdd={(id) => onChange(value.includes(id) ? value : [...value, id])}
         onCreate={labelsQuery.isSuccess ? async (text) => {
-          // The field shows a rejection under its list; this makes it a sentence.
-          try {
-            const created = await createLabel.mutateAsync({
-              adoptExisting: true,
-              color: nextLabelColor(labels.length),
-              name: text.trim(),
-            })
-            return { id: created.id }
-          } catch (cause) {
+          const created = await createLabel.mutateAsync({
+            adoptExisting: true,
+            color: nextLabelColor(labels.length),
+            name: text.trim(),
+          }).catch((cause: unknown) => {
             throw new Error(formErrorMessage(cause, t('taskLabels.createError')))
-          }
+          })
+          // A concurrent import can win the name and be returned by adoptExisting.
+          const reason = lockTitle(created)
+          if (reason) throw new Error(reason)
+          return { id: created.id }
         } : undefined}
         onOpen={() => setEntered(true)}
         onRemove={(id) => onChange(value.filter((entry) => entry !== id))}
@@ -151,7 +156,7 @@ export const TaskLabelsField = ({
               name={token.label}
               onRemove={remove}
               size="sm"
-              title={locked(label) ? lockedTitle : undefined}
+              title={lockTitle(label)}
             />
           )
         }}

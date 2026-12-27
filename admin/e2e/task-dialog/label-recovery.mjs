@@ -95,3 +95,34 @@ export const checkLabelRecovery = async (open, context) => {
   assert.deepEqual(calls.map(call => call.method), ['GET', 'GET'], 'Enter never posted a duplicate')
   await page.close()
 }
+
+export const checkSourceLabels = async (open, context) => {
+  for (const scenario of ['mirrored-readonly', 'details']) {
+    const page = await open(context, `scenario=${scenario}&labels=foreign`)
+    const dialog = page.getByRole('dialog', { name: 'Task details' })
+    const { input, list } = await openTicketLabels(page, dialog)
+    const option = name => list.getByRole('option', { name, exact: true })
+    const readOnly = scenario === 'mirrored-readonly'
+    assert.equal(await option('Bug').getAttribute('aria-disabled'), readOnly ? 'true' : null)
+    assert.equal(await option('Backend').getAttribute('aria-disabled'), null)
+    assert.equal(await option('Customer').getAttribute('aria-disabled'), 'true')
+    assert.equal(await option('Customer').getAttribute('title'), 'Jira owns this label')
+    await input.fill('Customer')
+    await input.press('Enter')
+    assert.equal(await option('Customer').getAttribute('aria-selected'), 'false')
+    await input.fill('Late import')
+    await option('Create label “Late import”').waitFor()
+    await input.press('Enter')
+    await page.getByRole('alert').filter({ hasText: 'Jira owns this label' }).waitFor()
+    assert.equal(await option('Late import').getAttribute('aria-disabled'), 'true')
+    await input.fill('Backend')
+    await input.press('Enter')
+    await dialog.getByRole('button', { name: 'Remove Backend' }).waitFor()
+    await page.waitForFunction(() => window.taskDialogCalls.some(call => call.method === 'PATCH' && call.body?.labelIds))
+    const updates = await page.evaluate(() => window.taskDialogCalls
+      .filter(call => call.method === 'PATCH' && call.body?.labelIds).map(call => call.body.labelIds))
+    const expected = [1, 2, 3, 4, 5].map(n => `50000000-0000-4000-8000-00000000000${n}`)
+    assert.deepEqual(updates, [expected], 'only the local choice changed, keeping both source labels')
+    await page.close()
+  }
+}

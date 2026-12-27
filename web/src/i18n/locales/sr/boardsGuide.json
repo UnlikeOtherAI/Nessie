@@ -126,7 +126,7 @@
       "<strong>Komentari</strong>: pišite u polje na dnu i izaberite <strong>Objavi</strong>. <strong>Priloži</strong> dodaje fajl, kao dokument ili kao prilog. Svoje komentare možete izmeniti ili obrisati iz njihovog menija.",
       "<strong>Prilozi</strong>: <strong>Otpremi fajl</strong>, ili prevucite fajlove na spisak. Uklanjanje fajla ga označava kao uklonjenog, sa vašim imenom i opcionim razlogom; i dalje se može preuzeti. Izaberite fajl da ga pregledate; zvuk i video se puštaju u pregledu.",
       "<strong>Dokumenti</strong>: povežite dokument ili fasciklu iz Dokumenata projekta, otpremite fajl, ili pokrenite <strong>Nova beleška</strong> ili <strong>Novi spreadsheet</strong> koji pripada zadatku. Izaberite povezani dokument da se otvori u Dokumentima, gde se fajl može preuzeti. Svaki povezani dokument zatim navodi zadatak pod <strong>Povezani zadaci</strong>.",
-      "<strong>Oznake</strong>: izaberite postojeće ili ukucajte novo ime i napravite ga. <strong>Upravljaj oznakama…</strong> otvara podešavanja oznaka table.",
+      "<strong>Oznake</strong>: izaberite postojeće ili ukucajte novo ime i napravite ga. <strong>Upravljaj oznakama…</strong> otvara podešavanja oznaka table. На задацима из извора само за читање можете мењати само ознаке из апликације Nessie.",
       "<strong>Aktivnost</strong>: treća kartica zadatka navodi šta je na njemu promenjeno, najnovije prvo, i ko je promenio, dokle god zadatak postoji. Ako promena pominje nešto što više ne možete da otvorite, spisak se tu zaustavlja i to kaže."
     ]
   },

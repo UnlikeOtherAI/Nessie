@@ -1,3 +1,4 @@
+import { createFixtureLabels } from './labels-fixture'
 import { createDocumentLinksFixture } from './document-links-fixture'
 import { DocumentLinksNavigation, TaskDialogRouter } from './document-links-navigation'
 import { BackProbe } from './back-fixture'
@@ -78,35 +79,12 @@ const T0 = '2026-09-20T09:00:00.000Z'
 const mirrored = scenario === 'details' || scenario === 'mirrored-readonly'
 const writeMode = scenario === 'mirrored-readonly' ? 'read_only' : 'read_write'
 
-const label = (n: number, name: string, color: string, external = false, boardId = BOARD): TaskLabelRecord => ({
-  boardId,
-  color,
-  createdAt: T0,
-  external,
-  id: `50000000-0000-4000-8000-00000000000${n}`,
-  name,
-  projectId: PROJECT,
-  source: external ? { externalId: `lin-${n}`, provider: 'linear', sourceId: SOURCE } : null,
-  taskCount: [12, 3, 1, 0, 5, 2, 0][n - 1] ?? 0,
-  updatedAt: T0,
-})
-
-// Settings shows the source-owned case too: the name is Linear's, the colour Nessie's.
-const sourceOwned = mirrored || scenario === 'settings'
-let labels: TaskLabelRecord[] = [
-  label(1, 'Bug', '#ef4444', sourceOwned),
-  label(2, 'Frontend', '#3b82f6', sourceOwned),
-  label(3, 'Performance', '#f97316'),
-  label(4, 'Design', '#8b5cf6'),
-  label(5, 'Backend', '#22c55e'),
-  label(6, 'Needs review', '#eab308'),
-  label(7, 'Customer', '#ec4899'),
-]
-// Another board's vocabulary: listed project-wide, never on this ticket.
-const otherBoardLabels: TaskLabelRecord[] = [
-  label(8, 'Research', '#14b8a6', false, OTHER_BOARD),
-  label(9, 'Interview', '#64748b', false, OTHER_BOARD),
-]
+const foreign = params.get('labels') === 'foreign'
+const labelFixture = createFixtureLabels(
+  PROJECT, BOARD, OTHER_BOARD, SOURCE, T0, mirrored || scenario === 'settings', foreign,
+)
+let labels = labelFixture.labels
+const { otherBoardLabels } = labelFixture
 const summary = (record: TaskLabelRecord) =>
   ({ color: record.color, external: record.external, id: record.id, name: record.name })
 
@@ -299,6 +277,7 @@ const mutate = (method: string) => async (path: string, body?: Record<string, un
       await new Promise<void>(resolve => { Object.assign(window, { releaseLabel: () => resolve() }) })
     }
     const name = String(body?.name)
+    if (foreign && name === 'Late import') labels = [...labels, labelFixture.imported(name, 0)]
     const existing = labels.find((entry) => entry.name.toLowerCase() === name.toLowerCase())
     if (existing) {
       throw new ApiClientError('A label with this name exists', 'LABEL_NAME_TAKEN', 409, { label: existing })

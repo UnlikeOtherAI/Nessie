@@ -92,13 +92,18 @@ internal fun ticketFileSize(context: android.content.Context, bytes: Long): Stri
  */
 @Composable
 internal fun TicketMarkRow(
-    title: String, selected: Boolean, onClick: () -> Unit, mark: @Composable () -> Unit,
+    title: String, selected: Boolean, onClick: () -> Unit, lockReason: String? = null, mark: @Composable () -> Unit,
 ) {
-    NessiePressable(onClick, isSelected = selected) {
+    NessiePressable(onClick, isSelected = selected, enabled = lockReason == null) {
         NessieRowLayout(
             leading = { mark() },
             trailing = { if (selected) NessieSelectionMark(NessieChoiceKind.Multiple, isOn = true) },
-        ) { NessieText(title) }
+        ) {
+            NessieText(title)
+            if (lockReason != null) {
+                NessieText(lockReason, role = NessieTextRole.Caption, color = NessieColorRole.InkMuted)
+            }
+        }
     }
 }
 
@@ -211,6 +216,7 @@ internal fun TicketOptionResults(
     session: PageSession, actions: PageActions, options: List<JSONObject>, chosen: Set<String>,
     toggle: (String) -> Unit, emptyTitle: String,
     create: (suspend (String) -> Unit)? = null,
+    lockReason: (JSONObject) -> String? = { null },
     mark: @Composable (JSONObject) -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
@@ -235,9 +241,9 @@ internal fun TicketOptionResults(
             }
         }
         options.filter { search.matches(it.directoryName) }.forEach { option ->
-            TicketMarkRow(option.directoryName, option.id in chosen, { toggle(option.id) }) {
-                mark(option)
-            }
+            TicketMarkRow(
+                option.directoryName, option.id in chosen, { toggle(option.id) }, lockReason(option),
+            ) { mark(option) }
         }
     }
 }
