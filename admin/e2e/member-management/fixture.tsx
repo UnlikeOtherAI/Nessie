@@ -1,11 +1,10 @@
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
-import type { PropsWithChildren } from 'react'
 import { SectionFeatureGate } from '../../src/layouts/admin-shell/SectionFeatureGate'
 import { useMainNavigation } from '../../src/navigation/useMainNavigation'
 import { BrowserRouter, Link, useLocation } from 'react-router-dom'
-import { configurableTeamSections, type TeamSectionPolicy } from '@nessie/schemas'
+import { configurableTeamSections, MeResponseSchema, type TeamSectionPolicy } from '@nessie/schemas'
 import type {
   AutomaticMembershipResponse,
   TeamMemberRecord,
@@ -17,7 +16,8 @@ import { MembersRosterPanel } from '../../src/components/features/settings/Membe
 import { PeoplePage } from '../../src/pages/admin/PeoplePage'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { AlertsBell } from '../../src/layouts/admin-shell/AlertsBell'
-import { AuthSessionProvider, useAuthSession } from '../../src/providers/AuthSessionProvider'
+import { AuthSessionContext } from '../../src/providers/auth-session-context'
+import { installFixtureSession } from '../support/fixture-session'
 import { FocusModeProvider } from '../../src/providers/FocusModeProvider'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import '../../src/styles.css'
@@ -25,10 +25,6 @@ import '../../src/providers/notifications.css'
 
 const params = new URLSearchParams(location.search)
 
-const SessionReady = ({ children }: PropsWithChildren) => {
-  const { sessionState } = useAuthSession()
-  return sessionState === 'loading' ? null : children
-}
 const MemberNavigation = () => {
   const entries = useMainNavigation()
   const { pathname } = useLocation()
@@ -51,44 +47,33 @@ const SALES_RULE_ID = '10000000-0000-4000-8000-000000000020'
 // it is handed no team, so its invitation form sends to the working team the
 // session names — Design, from the sign-in provider's directory (`?uoaActive`)
 // or from the person's own memberships.
-const TOKEN_KEY = 'nessie.admin.token'
 const automaticAccess = params.has('signedIn') || params.has('uoaActive')
-if (automaticAccess || scope === 'organization') {
-  const me = {
-    auth: { autoRedirectToSso: false, providerId: 'uoa',
-      providerType: params.has('uoaActive') ? 'uoa' as const : 'local-bootstrap' as const },
-    context: {
-      ...(params.has('memberView') ? { allowedSections: ['dev', 'comms'] } : {}),
-      bootstrapMode: false,
-      organizationId: '10000000-0000-4000-8000-000000000021',
-      projectId: '10000000-0000-4000-8000-000000000022',
-      teamId: DESIGN_ID,
-    },
-    features: { automaticMembership: automaticAccess },
-    ...(params.has('uoaActive') ? { uoaTeams: [{ active: true,
-      label: 'Design', organizationId: '10000000-0000-4000-8000-000000000021',
-      teamId: 'uoa-design-team' }] } : {}),
-    ...(scope === 'organization' && !params.has('uoaActive') ? { memberships: [{
-      organizationId: '10000000-0000-4000-8000-000000000021', organizationName: 'Parity',
-      projects: [{ projectId: '10000000-0000-4000-8000-000000000022', projectName: 'General',
-        teams: [{ teamId: DESIGN_ID, teamName: 'Design' }] }],
-    }] } : {}),
-    session: { issuedAt: '2026-09-12T10:00:00.000Z', sessionId: 'member-management-e2e' },
-    user: {
-      displayName: 'Ada Admin', email: 'ada@example.test', id: '10000000-0000-4000-8000-000000000023',
-      roleIds: ['member'], superAdmin: false,
-    },
-  }
-  const networkFetch = window.fetch.bind(window)
-  window.localStorage.setItem(TOKEN_KEY, 'member-management-e2e')
-  window.fetch = async (input, init) => {
-    const url = new URL(input instanceof Request ? input.url : String(input), location.origin)
-    if (url.pathname === '/api/auth/me') return Response.json({ data: me })
-    return networkFetch(input, init)
-  }
-} else {
-  window.localStorage.removeItem(TOKEN_KEY)
-}
+const me = automaticAccess || scope === 'organization' ? MeResponseSchema.parse({
+  auth: { autoRedirectToSso: false, providerId: 'uoa',
+    providerType: params.has('uoaActive') ? 'uoa' as const : 'local-bootstrap' as const },
+  context: {
+    ...(params.has('memberView') ? { allowedSections: ['dev', 'comms'] } : {}),
+    bootstrapMode: false,
+    organizationId: '10000000-0000-4000-8000-000000000021',
+    projectId: '10000000-0000-4000-8000-000000000022',
+    teamId: DESIGN_ID,
+  },
+  features: { automaticMembership: automaticAccess },
+  ...(params.has('uoaActive') ? { uoaTeams: [{ active: true,
+    label: 'Design', organizationId: '10000000-0000-4000-8000-000000000021',
+    teamId: 'uoa-design-team' }] } : {}),
+  ...(scope === 'organization' && !params.has('uoaActive') ? { memberships: [{
+    organizationId: '10000000-0000-4000-8000-000000000021', organizationName: 'Parity', role: 'member',
+    projects: [{ projectId: '10000000-0000-4000-8000-000000000022', projectName: 'General',
+      teams: [{ teamId: DESIGN_ID, teamName: 'Design' }] }],
+  }] } : {}),
+  session: { issuedAt: '2026-09-12T10:00:00.000Z', sessionId: 'member-management-e2e' },
+  user: {
+    displayName: 'Ada Admin', email: 'ada@example.test', id: '10000000-0000-4000-8000-000000000023',
+    roleIds: ['member'], superAdmin: false,
+  },
+}) : null
+const session = installFixtureSession(me)
 const team = params.has('otherTeam')
   ? { id: SALES_ID, name: 'Sales', workingTeam: false }
   : { id: DESIGN_ID, name: 'Design', workingTeam: true }
@@ -191,6 +176,7 @@ const sectionPolicy = (url: URL) => ({ defaults: [...sectionDefaults],
   overrides: memberOverrides.get(url.searchParams.get('subject') ?? '') ?? {} })
 
 const getPage = async (path: string) => {
+  if (path === '/api/auth/me') return me
   calls.push({ method: 'GET', path })
   const url = new URL(path, location.origin)
   if (peoplePage && (path === '/api/v1/identity/organizations/current' || path === '/api/v1/identity/teams')) {
@@ -315,9 +301,9 @@ document.documentElement.dataset.theme = 'sandstone'
 await initializeLocalization()
 createRoot(root).render(
   <QueryClientProvider client={queryClient}>
-    <AuthSessionProvider><ApiClientProvider client={client}><FocusModeProvider><BrowserRouter>
+    <AuthSessionContext.Provider value={session}><ApiClientProvider client={client}><FocusModeProvider><BrowserRouter>
       {/* The shell's toast surface, which the roster's confirmations go through. */}
-      <SessionReady><ToastProvider>
+      <ToastProvider>
         {params.has('memberView') ? <MemberNavigation /> : <main className="h-screen bg-[color:var(--main)] text-[color:var(--tx)]">
           {peoplePage ? <PeoplePage /> : <>
             <div className="flex justify-end p-3"><AlertsBell /></div>
@@ -325,7 +311,7 @@ createRoot(root).render(
             <MembersRosterPanel organisation={scope === 'organization'} {...(scope === 'team' ? { team } : {})} />
           </>}
         </main>}
-      </ToastProvider></SessionReady>
-    </BrowserRouter></FocusModeProvider></ApiClientProvider></AuthSessionProvider>
+      </ToastProvider>
+    </BrowserRouter></FocusModeProvider></ApiClientProvider></AuthSessionContext.Provider>
   </QueryClientProvider>,
 )
