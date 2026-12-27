@@ -283,15 +283,18 @@ export function useWorkflowV2() {
   const diagram = units ? unitDiagram(units.plan, t('v2.workUnit')) : pinned?.graph ?? graph
   const diagramDisabled = !canManage || !!pinned || busy || isTicket && !plan
   const status = message || (!busy && needsSave ? t('editorV2.saveBeforePublish') : '')
-  return { t, canManage, canPublish, mode, chooseMode, isTicket, busy, draft, setDraft, starter, starterTitle, perform, switchTo,
+  return { t, canManage, canPublish, mode, chooseMode, isTicket, busy, draft, setDraft,
+    starter, starterTitle, perform, switchTo,
     items, pinned, published, installation, selected, chooseInstallation, graph, binding, setBinding,
     advanced, setAdvanced, runId, chooseRun, ticketId, chooseTicket, loadPlan, showUnits, setShowUnits, plan,
-    save, issue, execution, closeRun, message: status, units, preview, revisions, changeDiagram, diagram, diagramDisabled,
+    save, issue, execution, closeRun, message: status, units, preview, revisions,
+    changeDiagram, diagram, diagramDisabled,
     publishDraft, install, start, accept, revoke, bind, refreshRun, loadRevision, control, decide, initialise }
 }
 
 export function WorkflowV2Page() {
-  const { t, canManage, canPublish, mode, chooseMode, isTicket, busy, draft, setDraft, starter, starterTitle, perform, switchTo,
+  const { t, canManage, canPublish, mode, chooseMode, isTicket, busy, draft, setDraft,
+    starter, starterTitle, perform, switchTo,
     items, pinned, published, installation, selected, chooseInstallation, graph, binding, setBinding,
     advanced, setAdvanced, runId, chooseRun, ticketId, chooseTicket, loadPlan, showUnits, setShowUnits, plan,
     save, issue, execution, closeRun, message, units, preview, revisions, changeDiagram, diagram, diagramDisabled,
