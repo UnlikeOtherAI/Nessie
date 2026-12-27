@@ -174,3 +174,8 @@ installer; ownership and authority of the source never travel.
 
 Agent rename, creation and cloning notifications and the admin's targeted
 one-agent cache update follow [live directory rows](live-directory.md).
+
+The browser check in `admin/e2e/agent-sharing/run.mjs` uses a synthetic
+owner. The saved agent keeps its visibility while a transfer or claim
+refreshes the owner from the detail read. The `?scenario=create` draft
+exercises Private and Shared before creation without writing an agent.
