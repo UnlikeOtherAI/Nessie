@@ -174,7 +174,7 @@
       "U každého výsledku nastavte <strong>Další akce</strong> na <strong>Bez další práce</strong>, nebo požádejte agenta, a popište <strong>Práce pro agenta</strong>. Alespoň jeden výsledek každého rozhodnutí musí nedělat nic. Kanál musí mít agenta, než mu něco zadáte."
     ],
     "after": [
-      "Nastavení se ukládá hned, jak ho měníte. Vypnutí Jev uchová vaše volby na později. Další práce běží s přístupem člověka, který nastavení naposledy uložil, schválení stále platí a práce se zastaví, pokud tento člověk přístup ztratí. Váš osobní asistent může tato nastavení také číst a měnit za vás."
+      "Na webu se změny ukládají automaticky. V mobilní aplikaci nejprve zadejte pokyny a po úpravách klepněte na Uložit. Vypnutí Jev uchová vaše volby na později. Další práce běží s přístupem člověka, který nastavení naposledy uložil, schválení stále platí a práce se zastaví, pokud tento člověk přístup ztratí. Váš osobní asistent může tato nastavení také číst a měnit za vás."
     ]
   },
   "automations": {

@@ -7,9 +7,25 @@ import works.nessie.ui.*
 import kotlin.math.roundToInt
 
 private data class Acknowledgement(val emoji: String, val description: String)
-private data class DecisionOption(
+internal data class DecisionOption(
     val id: String, val description: String = "", val agent: String = "", val instructions: String = "",
-)
+    val principalUserId: String = "",
+) {
+    constructor(option: JSONObject) : this(
+        option.id, option.text("description"), option.obj("followUp").text("agentId"),
+        option.obj("followUp").text("instructions"), option.obj("followUp").text("principalUserId"),
+    )
+
+    fun selectAgent(next: String) = if (next == agent) this else copy(agent = next, principalUserId = "")
+
+    fun serialize(): JSONObject = JSONObject().put("id", id.trim()).put("description", description.trim()).apply {
+        if (agent.isNotBlank()) {
+            val work = JSONObject().put("agentId", agent).put("instructions", instructions.trim())
+            if (principalUserId.isNotBlank()) work.put("principalUserId", principalUserId)
+            put("followUp", work)
+        }
+    }
+}
 private data class DecisionQuestion(val id: String, val instructions: String, val options: List<DecisionOption>)
 
 private class PolicyEditor(source: JSONObject) {
@@ -18,10 +34,7 @@ private class PolicyEditor(source: JSONObject) {
     var confidence by mutableIntStateOf((source.optDouble("minimumProbability", 0.8) * 100).roundToInt().coerceIn(0, 100))
     var reactions by mutableStateOf(source.rows("reactions").map { Acknowledgement(it.text("emoji"), it.text("description")) })
     var questions by mutableStateOf(source.rows("questions").map { q ->
-        DecisionQuestion(q.id, q.text("instructions"), q.rows("options").map { option ->
-            val work = option.obj("followUp")
-            DecisionOption(option.id, option.text("description"), work.text("agentId"), work.text("instructions"))
-        })
+        DecisionQuestion(q.id, q.text("instructions"), q.rows("options").map { DecisionOption(it) })
     })
     fun serialize(): JSONObject {
         val body = JSONObject().put("version", 1).put("enabled", enabled).put("instructions", guidance.trim())
@@ -31,12 +44,7 @@ private class PolicyEditor(source: JSONObject) {
         }))
         body.put("questions", JSONArray(questions.map { q ->
             JSONObject().put("id", q.id.trim()).put("instructions", q.instructions.trim())
-                .put("options", JSONArray(q.options.map { o ->
-                    JSONObject().put("id", o.id.trim()).put("description", o.description.trim()).apply {
-                        if (o.agent.isNotBlank()) put("followUp", JSONObject().put("agentId", o.agent)
-                            .put("instructions", o.instructions.trim()))
-                    }
-                }))
+                .put("options", JSONArray(q.options.map { it.serialize() }))
         }))
         return body
     }
@@ -125,7 +133,7 @@ internal fun ConversationPolicy(
                 input("Option ID", option.id, 64) { replace(option.copy(id = it)) }
                 input("Description", option.description, 1000) { replace(option.copy(description = it)) }
                 NessieFormField(t("Follow-up agent")) {
-                    NessieSelect(t("Follow-up agent"), option.agent, { replace(option.copy(agent = it)) },
+                    NessieSelect(t("Follow-up agent"), option.agent, { replace(option.selectAgent(it)) },
                         options, enabled = mutable)
                 }
                 if (option.agent.isNotBlank()) input("Follow-up instructions", option.instructions, 4000) {

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Keep the assigned Personal Assistant when editing channel decisions",
+  "changes": [
+    "Changing an outcome or its instructions keeps the same Personal Assistant assigned to follow-up work."
+  ]
+}

@@ -174,7 +174,7 @@
       "Za svaki ishod postavite <strong>Sljedeća radnja</strong> na <strong>Nema daljnjeg posla</strong> ili zatražite agenta, i opišite <strong>Posao za agenta</strong>. Najmanje jedan ishod svake odluke mora ne raditi ništa. Kanal mora imati agenta prije nego ga zatražite."
     ],
     "after": [
-      "Postavke se čuvaju čim ih promijenite. Isključivanje Jeva čuva vaše izbore za kasnije. Naknadni posao radi s pristupom osobe koja je zadnja sačuvala postavke, odobrenja se i dalje primjenjuju, i prestaje ako ta osoba izgubi pristup. Vaš Personal Assistant također može čitati i mijenjati ove postavke za vas."
+      "Na webu se izmjene čuvaju automatski. Na mobilnom uređaju prvo unesite upute, a nakon uređivanja dodirnite Sačuvaj. Isključivanje Jeva čuva vaše izbore za kasnije. Naknadni posao radi s pristupom osobe koja je zadnja sačuvala postavke, odobrenja se i dalje primjenjuju, i prestaje ako ta osoba izgubi pristup. Vaš Personal Assistant također može čitati i mijenjati ove postavke za vas."
     ]
   },
   "automations": {

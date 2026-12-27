@@ -174,7 +174,7 @@
       "For each outcome, set <strong>Next action</strong> to <strong>No further work</strong> or ask an agent, and describe the <strong>Work for the agent</strong>. At least one outcome of each decision must do nothing. The channel needs an agent before you can ask one."
     ],
     "after": [
-      "Settings save as you change them. Turning Jev off keeps your choices for later. Follow-up work runs with the access of the person who last saved the settings, approvals still apply, and it stops if that person loses access. Your Personal Assistant can also read and change these settings for you."
+      "On the web, changes save automatically. On mobile, enter the guidance first and tap Save after editing. Turning Jev off keeps your choices for later. Follow-up work runs with the access of the person who last saved the settings, approvals still apply, and it stops if that person loses access. Your Personal Assistant can also read and change these settings for you."
     ]
   },
   "automations": {

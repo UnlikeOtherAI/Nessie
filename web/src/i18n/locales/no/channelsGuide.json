@@ -174,7 +174,7 @@
       "For hvert utfall setter du <strong>Neste handling</strong> til <strong>Ingen videre arbeid</strong> eller til å be en agent, og beskriver <strong>Arbeid for agenten</strong>. Minst ett utfall i hver beslutning må ikke gjøre noe. Kanalen trenger en agent før du kan be om noe."
     ],
     "after": [
-      "Innstillingene lagres etter hvert som du endrer dem. Når du slår av Jev, beholdes valgene dine til senere. Oppfølgingsarbeid kjøres med tilgangen til personen som sist lagret innstillingene, godkjenninger gjelder fortsatt, og det stopper hvis den personen mister tilgangen. Din personlige assistent kan også lese og endre disse innstillingene for deg."
+      "På nettet lagres endringene automatisk. På mobilen skriver du først inn veiledningen og trykker på Lagre etter redigering. Når du slår av Jev, beholdes valgene dine til senere. Oppfølgingsarbeid kjøres med tilgangen til personen som sist lagret innstillingene, godkjenninger gjelder fortsatt, og det stopper hvis den personen mister tilgangen. Din personlige assistent kan også lese og endre disse innstillingene for deg."
     ]
   },
   "automations": {

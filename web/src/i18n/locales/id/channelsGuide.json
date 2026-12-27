@@ -174,7 +174,7 @@
       "Untuk setiap hasil, atur <strong>Tindakan berikutnya</strong> ke <strong>Tidak ada pekerjaan lanjutan</strong> atau minta agen, lalu jelaskan <strong>Pekerjaan untuk agen</strong>. Setidaknya satu hasil dari setiap keputusan harus tidak melakukan apa pun. Kanal memerlukan agen sebelum Anda dapat memintanya."
     ],
     "after": [
-      "Pengaturan disimpan saat Anda mengubahnya. Mematikan Jev tetap menyimpan pilihan Anda untuk nanti. Pekerjaan tindak lanjut berjalan dengan akses orang yang terakhir menyimpan pengaturan, persetujuan tetap berlaku, dan pekerjaan itu berhenti jika orang tersebut kehilangan akses. Asisten Pribadi Anda juga dapat membaca dan mengubah pengaturan ini untuk Anda."
+      "Di web, perubahan tersimpan secara otomatis. Di perangkat seluler, masukkan panduan terlebih dahulu dan ketuk Simpan setelah selesai mengedit. Mematikan Jev tetap menyimpan pilihan Anda untuk nanti. Pekerjaan tindak lanjut berjalan dengan akses orang yang terakhir menyimpan pengaturan, persetujuan tetap berlaku, dan pekerjaan itu berhenti jika orang tersebut kehilangan akses. Asisten Pribadi Anda juga dapat membaca dan mengubah pengaturan ini untuk Anda."
     ]
   },
   "automations": {

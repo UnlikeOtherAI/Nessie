@@ -174,7 +174,7 @@
       "Para cada resultado, pon la <strong>Siguiente acción</strong> en <strong>No requiere más trabajo</strong> o en pedir a un agente, y describe la <strong>Tarea para el agente</strong>. Al menos un resultado de cada decisión debe no hacer nada. El canal necesita un agente antes de que puedas pedirle algo."
     ],
     "after": [
-      "Los ajustes se guardan a medida que los cambias. Si desactivas Jev, tus opciones se conservan para más adelante. El trabajo de seguimiento se ejecuta con el acceso de la persona que guardó los ajustes por última vez, las aprobaciones siguen aplicándose, y se detiene si esa persona pierde el acceso. Tu asistente personal también puede leer y cambiar estos ajustes por ti."
+      "En la web, los cambios se guardan automáticamente. En el móvil, escribe primero las instrucciones y toca Guardar al terminar de editar. Si desactivas Jev, tus opciones se conservan para más adelante. El trabajo de seguimiento se ejecuta con el acceso de la persona que guardó los ajustes por última vez, las aprobaciones siguen aplicándose, y se detiene si esa persona pierde el acceso. Tu asistente personal también puede leer y cambiar estos ajustes por ti."
     ]
   },
   "automations": {

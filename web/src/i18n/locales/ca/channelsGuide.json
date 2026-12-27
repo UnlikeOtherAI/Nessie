@@ -174,7 +174,7 @@
       "Per a cada resultat, defineix la <strong>Següent acció</strong> com a <strong>Sense més feina</strong> o demana-la a un agent, i descriu la <strong>Feina per a l’agent</strong>. Almenys un resultat de cada decisió ha de no fer res. El canal necessita un agent abans que en puguis demanar cap."
     ],
     "after": [
-      "La configuració es desa a mesura que la canvies. Desactivar Jev conserva les teves opcions per més endavant. La feina de seguiment s’executa amb l’accés de la persona que va desar la configuració per últim cop, les aprovacions continuen aplicant-se, i s’atura si aquella persona perd l’accés. El teu Assistent personal també pot llegir i canviar aquesta configuració per a tu."
+      "Al web, els canvis es desen automàticament. Al mòbil, escriu primer les instruccions i toca Desa quan acabis d’editar. Desactivar Jev conserva les teves opcions per més endavant. La feina de seguiment s’executa amb l’accés de la persona que va desar la configuració per últim cop, les aprovacions continuen aplicant-se, i s’atura si aquella persona perd l’accés. El teu Assistent personal també pot llegir i canviar aquesta configuració per a tu."
     ]
   },
   "automations": {

@@ -174,7 +174,7 @@
       "Pri vsakem izidu nastavite <strong>Naslednje dejanje</strong> na <strong>Brez nadaljnjega dela</strong> ali na prošnjo agentu in opišite <strong>Delo za agenta</strong>. Vsaj en izid vsake odločitve mora ne storiti ničesar. Kanal potrebuje agenta, preden ga lahko prosite za delo."
     ],
     "after": [
-      "Nastavitve se shranijo, ko jih spreminjate. Izklop Jev ohrani vaše izbire za pozneje. Naknadna opravila se izvajajo z dostopom osebe, ki je nazadnje shranila nastavitve, odobritve še vedno veljajo, in se ustavijo, če ta oseba izgubi dostop. Vaš osebni pomočnik lahko te nastavitve tudi bere in spreminja namesto vas."
+      "V spletni različici se spremembe shranijo samodejno. V mobilni aplikaciji najprej vnesite navodila in po urejanju tapnite Shrani. Izklop Jev ohrani vaše izbire za pozneje. Naknadna opravila se izvajajo z dostopom osebe, ki je nazadnje shranila nastavitve, odobritve še vedno veljajo, in se ustavijo, če ta oseba izgubi dostop. Vaš osebni pomočnik lahko te nastavitve tudi bere in spreminja namesto vas."
     ]
   },
   "automations": {

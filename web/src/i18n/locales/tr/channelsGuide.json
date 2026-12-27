@@ -174,7 +174,7 @@
       "Her sonuç için <strong>Sonraki işlem</strong> seçeneğini <strong>Başka iş yok</strong> olarak ya da bir ajana iş verecek şekilde ayarlayın ve <strong>Ajan için iş</strong> alanını açıklayın. Her kararın en az bir sonucu hiçbir şey yapmamalıdır. Bir ajana iş vermeden önce kanalın bir ajana ihtiyacı vardır."
     ],
     "after": [
-      "Ayarlar değiştirdiğiniz anda kaydedilir. Jev’i kapatmak seçimlerinizi sonraya saklar. Takip işi, ayarları en son kaydeden kişinin erişimiyle çalışır; onaylar yine geçerlidir ve o kişi erişimini kaybederse durur. Kişisel Asistanınız da bu ayarları sizin için okuyabilir ve değiştirebilir."
+      "Web sürümünde değişiklikler otomatik olarak kaydedilir. Mobil cihazda önce yönergeleri girin ve düzenlemeyi bitirince Kaydet’e dokunun. Jev’i kapatmak seçimlerinizi sonraya saklar. Takip işi, ayarları en son kaydeden kişinin erişimiyle çalışır; onaylar yine geçerlidir ve o kişi erişimini kaybederse durur. Kişisel Asistanınız da bu ayarları sizin için okuyabilir ve değiştirebilir."
     ]
   },
   "automations": {
