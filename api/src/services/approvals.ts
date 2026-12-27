@@ -307,6 +307,9 @@ export const resolveApprovalRequest = async (
           return { count: 0 }
         })
         : await claimResolution(prisma)
+  if ('expired' in claim) return {
+    error: claim.error, approval: mapApprovalRequest(claim.expired), expiredNow: true,
+  }
   if ('error' in claim) return { error: claim.error, approval: mapApprovalRequest(approval) }
 
   if (claim.count === 0) {

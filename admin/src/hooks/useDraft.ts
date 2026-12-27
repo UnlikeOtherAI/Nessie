@@ -1,3 +1,4 @@
+import { editorRecovery } from '../lib/editor-recovery'
 import { readStored, removeStored, writeStored } from '../lib/draft-storage'
 import { isCurrentTeamContent, readTeamContentContext, scopedContentStorageKey } from '../lib/team-content-context'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -29,7 +30,7 @@ const DEFAULT_LOCAL_DEBOUNCE_MS = 300
 const DEFAULT_SERVER_DEBOUNCE_MS = 2000
 
 export type DraftLocalOptions = {
-  /** A successful save must not remove different words left by another tab. */
+  /** Keep concurrent local recovery buffers independent across saves, timers and page exits. */
   protectOtherTabs?: boolean
   debounceMs?: number
 }
@@ -157,13 +158,11 @@ export const useDraft = <T,>(
     }
   }
 
-  const removeOwnDraft = useCallback((targetKey: string) => {
-    if (optionsRef.current.local?.protectOtherTabs) {
-      const current = readStored(targetKey)
-      if (current !== null && signatureOf(current) !== storedSignatureRef.current) return true
-    }
-    return removeStored(targetKey)
-  }, [])
+  const [recovery] = useState(editorRecovery)
+  const readLocal = useCallback((targetKey: string) => optionsRef.current.local?.protectOtherTabs
+    ? recovery.read(targetKey) : readStored(targetKey), [recovery])
+  const removeOwnDraft = useCallback((targetKey: string) => optionsRef.current.local?.protectOtherTabs
+    ? recovery.forget(targetKey) : removeStored(targetKey), [recovery])
 
   // Writes the buffer under whichever key it belongs to. Signature-diffed, so
   // a re-render that changes nothing never touches storage.
@@ -181,10 +180,11 @@ export const useDraft = <T,>(
       storedSignatureRef.current = signature
       return true
     }
-    if (!writeStored(targetKey, value)) return false
+    const write = optionsRef.current.local?.protectOtherTabs ? recovery.write : writeStored
+    if (!write(targetKey, value)) return false
     storedSignatureRef.current = signature
     return true
-  }, [isDraftEmpty, removeOwnDraft])
+  }, [isDraftEmpty, recovery, removeOwnDraft])
 
   const sendToServer = useCallback(
     async (value: T, mode: 'auto' | 'flush'): Promise<void> => {
@@ -231,7 +231,7 @@ export const useDraft = <T,>(
     persistLocal(keyRef.current, draftRef.current)
     keyRef.current = key
 
-    const stored = key ? readStored(key) : null
+    const stored = key ? readLocal(key) : null
     const reviver = optionsRef.current.revive
     const hydrated = stored === null
       ? null
@@ -247,7 +247,7 @@ export const useDraft = <T,>(
     setRestored(hydrated !== null)
     setRevision((current) => current + 1)
     setSaveError(null)
-  }, [key, persistLocal])
+  }, [key, persistLocal, readLocal])
 
   // First mount: restore a present draft. It reads `keyRef` rather than `key`
   // so a later key change cannot re-run it — the key-change effect above owns
@@ -257,7 +257,7 @@ export const useDraft = <T,>(
     if (!mountKey) {
       return
     }
-    const stored = readStored(mountKey)
+    const stored = readLocal(mountKey)
     if (stored === null) {
       return
     }
@@ -278,7 +278,7 @@ export const useDraft = <T,>(
     setRevision((current) => current + 1)
     // Mount-only: `isDraftEmpty` is a stable callback, so this list never
     // changes and the key-change effect above owns every later switch.
-  }, [isDraftEmpty])
+  }, [isDraftEmpty, readLocal])
 
   const scheduleLanes = useCallback(
     () => {

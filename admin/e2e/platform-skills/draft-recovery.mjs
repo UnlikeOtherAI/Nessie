@@ -62,13 +62,29 @@ export const verifyDraftRecovery = async ({ page, state, id, home, open, row, vi
       const second = visible(other.getByRole('textbox', { name: 'Markdown source', exact: true }))
       await second.waitFor()
       await source.fill('First tab save')
-      await waitStored('First tab save')
-      await second.fill(unsaved)
-      await waitStored(unsaved)
+      // Submit before the debounce. Force the second tab, then the saving
+      // tab to persist while the network reply is held in the transport.
+      state.holdPageWrite = true
+      state.heldPageWrite = false
       await action('Save version')
+      const deadline = Date.now() + 20_000
+      while (!state.heldPageWrite) {
+        assert(Date.now() < deadline, 'The first save reached the server')
+        await new Promise(resolve => setTimeout(resolve, 20))
+      }
+      await second.fill(unsaved)
+      await other.evaluate(() => window.dispatchEvent(new Event('pagehide')))
+      await waitStored(unsaved)
+      await page.evaluate(() => window.dispatchEvent(new Event('pagehide')))
+      await waitStored('First tab save')
+      await waitStored(unsaved)
+      state.holdPageWrite = false
+      state.releasePageWrite?.()
       await visible(page.getByText('Version saved. Publish the skill when ready.', { exact: true })).waitFor()
       assert.equal(doc.latestVersion.body, 'First tab save')
     } finally {
+      state.holdPageWrite = false
+      state.releasePageWrite?.()
       await other.close()
     }
     await page.goto(editorUrl)

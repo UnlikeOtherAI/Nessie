@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { prepareActorHumanAuthority, type HumanAuthorityAdmission, type HumanAuthorityReceipt } from '@nessie/runtime'
+import { waitForBlockedWriter } from './agent-core-fixture.js'
 import { mcpUoaFixture } from './support/mcp-uoa-fixture.js'
 import { boardCallFixture } from './mcp-board-create-fixture.js'
 import { resolveApprovalRequest } from '../src/services/approvals.js'
@@ -104,6 +105,11 @@ dbTest('a paired platform operator saves one working copy, checks it and publish
     await credentials.update({ where, data: { scopes: ['agents_read', 'approvals_read'] } })
     await blocked(call(context, 'publish', pin(pending)), 403)
     await credentials.update({ where, data: { scopes: saved.scopes } })
+    const events: { scopes: unknown; event: string; data: unknown }[] = []
+    context.realtime = { publishWs: async (targets, event) => {
+      events.push({ scopes: targets, event: event.event, data: event.data })
+      return {} as never
+    } }
     const request = () => call(context, 'publish', pin(pending)) as Promise<{
       status: string; approvalId: string; published: boolean
     }>
@@ -114,15 +120,22 @@ dbTest('a paired platform operator saves one working copy, checks it and publish
     assert.equal((await read()).publishedReleaseId, null)
     const approvalId = first.approvalId
     const originalCard = await assertPublicationCard(prisma, approvalId, owner.id)
+    const alert = await prisma.userAlert.findFirstOrThrow({ where: { approvalRequestId: approvalId } })
+    const message = await prisma.message.findUniqueOrThrow({ where: { id: originalCard } })
+    assert.deepEqual(events, [{ scopes: [{ kind: 'channel', channelId: alert.channelId }],
+      event: 'message.new', data: { channelId: alert.channelId, threadId: message.threadId,
+        messageId: originalCard, restricted: true, role: 'assistant' } }])
     const dropAlert = () => prisma.userAlert.deleteMany({ where: { approvalRequestId: approvalId } })
     await dropAlert()
     assert.equal((await request()).approvalId, approvalId)
     assert.equal(await assertPublicationCard(prisma, approvalId, owner.id), originalCard)
+    assert.equal(events.length, 1, 'Repairing the alert pointer does not announce a duplicate card')
     // Simulate the gap between committing the pending request and creating the first alert.
     await dropAlert()
     await prisma.message.delete({ where: { id: originalCard } })
     const retries = await Promise.all([request(), request()])
     assert.ok(retries.every(r => r.approvalId === approvalId))
+    assert.equal(events.length, 2, 'Concurrent recovery announces the replacement only once')
     assert.notEqual(await assertPublicationCard(prisma, approvalId, owner.id), originalCard)
     assert.equal(await prisma.message.count({ where: { metadata: {
       path: ['approvalGate', 'approvalId'], equals: approvalId } } }), 1)
@@ -180,7 +193,9 @@ dbTest('a paired platform operator saves one working copy, checks it and publish
     const renamed = await call(context, 'publish', pin(waiting)) as { approvalId: string }
     await rename(slug + ' changed')
     const rejected = await resolveApprovalRequest(prisma, renamed.approvalId, actor, 'approved')
-    assert.ok(rejected && 'error' in rejected && rejected.error === 'PUBLICATION_CHANGED')
+    assert.ok(rejected && 'error' in rejected && rejected.error === 'PLATFORM_SKILL_CHANGED')
+    assert.ok('expiredNow' in rejected && rejected.expiredNow)
+    assert.equal(rejected.approval.status, 'expired')
     assert.equal((await read()).publishedReleaseId, live.publishedReleaseId)
     await rename(slug)
     const pendingApproval = await call(context, 'publish', pin(waiting)) as { approvalId: string }
@@ -189,7 +204,9 @@ dbTest('a paired platform operator saves one working copy, checks it and publish
       revision: next.page.pageRevision, body: 'Another editor.' })
     assert.notEqual(different.latestVersion?.id, next.page.versionId)
     const stale = await resolveApprovalRequest(prisma, pendingApproval.approvalId, actor, 'approved')
-    assert.ok(stale && 'error' in stale && stale.error === 'PUBLICATION_CHANGED')
+    assert.ok(stale && 'error' in stale && stale.error === 'PLATFORM_SKILL_CHANGED')
+    assert.ok('expiredNow' in stale && stale.expiredNow)
+    assert.equal(stale.approval.status, 'expired')
     assert.equal((await read()).publishedReleaseId, live.publishedReleaseId)
     await save(await read(), 'Back with the first editor.')
     assert.equal(await prisma.platformSkillVersion.count({ where: { pageId: page.id, activeDraft: true } }), 1)
@@ -260,8 +277,12 @@ dbTest('a standing UOA connection publishes from the selected team only with liv
       uoaIdentity: { ...selected, assuranceCredentialId: randomUUID() } },
   }))).actorContext!
   // An obsolete, separately approved team grant must not shadow the standing grant.
+  const old = await prisma.uoaAssuranceCredential.create({ data: {
+    ...proof, id: randomUUID(), assuranceId: randomUUID(), teamId: externalTeamId,
+    kind: 'agent_grant', agentGrantRequestId: randomUUID(), revokedAt: new Date(),
+  } })
   await prisma.agentAccessCredentialTeam.create({ data: { credentialId: agentCredentialId,
-    teamId: team.id, projectId: project.id, uoaIdentity: { ...selected, assuranceCredentialId: randomUUID() } } })
+    teamId: team.id, projectId: project.id, uoaIdentity: { ...selected, assuranceCredentialId: old.id } } })
   const slug = 'selected-' + randomUUID().slice(0, 8)
   const skill = await createPlatformSkill(prisma, user.id, {
     slug, name: 'Selected guidance', category: 'Authoring', description: 'Use in the selected workspace.',
@@ -278,13 +299,29 @@ dbTest('a standing UOA connection publishes from the selected team only with liv
       data: { state: 'clean', completedAt: new Date(), model: 'fixture' } })
     const { approvalId } = await call(context, 'publish', pin(checked)) as { approvalId: string }
     await assertPublicationCard(prisma, approvalId, user.id)
-    const decide = () => resolveApprovalRequest(prisma, approvalId, operator, 'approved')
+    const decide = (value: 'approved' | 'rejected' = 'approved') =>
+      resolveApprovalRequest(prisma, approvalId, operator, value)
     const custody = (revokedAt: Date | null) => prisma.uoaAssuranceCredential.update({
       where: { id: proof.id }, data: { revokedAt } })
     expired = true
+    const rejected = await decide('rejected')
+    assert.ok(rejected && 'error' in rejected && rejected.error === 'APPROVER_REQUIRED')
     const signedOut = await decide()
     assert.ok(signedOut && 'error' in signedOut && signedOut.error === 'APPROVER_REQUIRED')
     assert.equal(await prisma.platformSkillRelease.count({ where: { skillId } }), 0)
+    expired = false
+    let pending: ReturnType<typeof decide> | undefined
+    await prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM users WHERE id = ${user.id}::uuid FOR UPDATE`
+      pending = decide()
+      await waitForBlockedWriter(tx)
+      expired = true
+    })
+    const late = await pending!
+    assert.ok(late && 'error' in late && late.error === 'APPROVER_REQUIRED')
+    assert.equal(await prisma.platformSkillRelease.count({ where: { skillId } }), 0)
+    assert.equal((await prisma.approvalRequest.findUniqueOrThrow({ where: { id: approvalId } })).status, 'pending')
+    await assertPublicationCard(prisma, approvalId, user.id)
     expired = false
     await custody(new Date())
     const revoked = await decide()
@@ -298,6 +335,7 @@ dbTest('a standing UOA connection publishes from the selected team only with liv
     await prisma.catalogContentReview.deleteMany({ where: { subjectId: skillId } })
     await prisma.platformSkillAudit.deleteMany({ where: { skillId } })
     await prisma.platformSkill.delete({ where: { id: skillId } })
+    await prisma.uoaAssuranceCredential.delete({ where: { id: old.id } })
   }
 })
 

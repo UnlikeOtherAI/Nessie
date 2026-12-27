@@ -1,7 +1,7 @@
 import { selectedTeamIdOf } from '@nessie/db'
 import { PlatformSkillError, reviewPlatformSkillPublication } from '@nessie/knowledge'
-import { createApprovalUserAlerts } from '@nessie/runtime'
-import { APPROVAL_ACTIONS, UiLanguageSchema, type UiLanguage } from '@nessie/schemas'
+import { createApprovalUserAlerts, publishMessageEnvelope } from '@nessie/runtime'
+import { APPROVAL_ACTIONS, parseChannelId, UiLanguageSchema, type UiLanguage } from '@nessie/schemas'
 import { createApprovalRequestOnce, postApprovalCards, resolveApprovalCardTargets } from '@nessie/team-admin'
 import type { Prisma } from '@prisma/client'
 import { publicationPins } from '../../services/platform-skill-publication.js'
@@ -51,7 +51,7 @@ export async function requestSkillPublication(context: McpToolContext, raw: Reco
     matches: () => false,
   })
   const approvalId = approval.id
-  const privateCardDelivered = await prisma.$transaction(async tx => {
+  const delivered = await prisma.$transaction(async tx => {
     const [request] = await tx.$queryRaw<{ status: string }[]>`SELECT status FROM approval_requests
       WHERE id = ${approvalId}::uuid FOR UPDATE`
     if (request?.status !== 'pending') return false
@@ -78,8 +78,18 @@ export async function requestSkillPublication(context: McpToolContext, raw: Reco
     if (!card) return false
     await tx.userAlert.update({ where: { id: alert.id },
       data: { channelId: card.channelId, messageId: card.messageId } })
-    return true
+    return previous ? true : { ...target, messageId: card.messageId }
   })
+  // Only the named person's conversation can announce this card. The
+  // committed card + alert still work if the live transport is down.
+  if (context.realtime && typeof delivered === 'object') {
+    await publishMessageEnvelope(context.realtime,
+      [{ kind: 'channel', channelId: parseChannelId(delivered.channelId) }],
+      { channelId: delivered.channelId, threadId: delivered.threadId,
+        message: { id: delivered.messageId, content: '', role: 'assistant', restricted: true } },
+      { idempotencyKey: 'skill-approval:' + delivered.messageId }).catch(() => undefined)
+  }
+  const privateCardDelivered = !!delivered
   return { status: 'awaiting_approval', published: false, approvalId, skillId, revision,
     digest: pins.digest, privateCardDelivered, message: 'Only the signed-in operator can publish this checked version. '
       + 'Read the published release after their decision.' }

@@ -1,4 +1,4 @@
-import { canUseTeamSection, selectedTeamIdOf } from '@nessie/db'
+import { canUseTeamSection, selectedTeamIdOf, updateApprovalCardsStatus } from '@nessie/db'
 import { applyPlatformSkillPublication, PlatformSkillError } from '@nessie/knowledge'
 import { CatalogContentReviewError, consumeActorHumanAuthority } from '@nessie/runtime'
 import { APPROVAL_ACTIONS, AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
@@ -14,17 +14,20 @@ export const publicationPins = z.object({ skillId: id, revision: z.number().int(
   digest: z.string().regex(/^[0-9a-f]{64}$/), reviewId: id, publishedReleaseId: id.nullable() }).strict()
 
 const denied = { error: 'APPROVER_REQUIRED' as const }
-const changed = { error: 'PUBLICATION_CHANGED' as const }
+async function currentOperator(tx: Prisma.TransactionClient, actor: AuthorizedActionContext) {
+  const admission = await consumeActorHumanAuthority(tx, actor)
+  if (admission.status !== 'allowed') return null
+  const person = pairedApprovalActorWithRoles(actor, admission)
+  return person && await canUseTeamSection(tx, person, 'admin') ? person : null
+}
 
 // Recheck the requester's stored grant independently of the signed-in person's
 // current authority. In particular, a paired app may not decide its own request.
 async function currentGrant(tx: Prisma.TransactionClient, actor: AuthorizedActionContext, request: ApprovalRequest) {
   const { agentAccessCredentialId: credentialId, projectId, teamId } = request
   if (!credentialId || !projectId || !teamId) return false
-  const admission = await consumeActorHumanAuthority(tx, actor)
-  if (admission.status !== 'allowed') return false
-  const operator = pairedApprovalActorWithRoles(actor, admission)
-  if (!operator || !await canUseTeamSection(tx, operator, 'admin')) return false
+  const operator = await currentOperator(tx, actor)
+  if (!operator) return false
   await tx.$queryRaw`SELECT id FROM agent_access_credentials WHERE id = ${credentialId}::uuid FOR SHARE`
   await tx.$queryRaw`SELECT team_id FROM agent_access_credential_teams WHERE credential_id = ${credentialId}::uuid
     AND team_id = ${teamId}::uuid FOR SHARE`
@@ -47,11 +50,7 @@ async function currentGrant(tx: Prisma.TransactionClient, actor: AuthorizedActio
       actionContext: { ...operator.actionContext, agentCredentialId: credentialId, uoaIdentity: proof } })
     if (!requester.success) continue
     const live = await recheckAgentTeamAccess(tx, requester.data, 'approvals_write', 'agents_write')
-    if (live && await canUseTeamSection(tx, live, 'admin')) {
-      // Credential or team locks may themselves have waited past sign-in expiry.
-      const fresh = await consumeActorHumanAuthority(tx, actor)
-      return fresh.status === 'allowed' && !!pairedApprovalActorWithRoles(actor, fresh)
-    }
+    if (live && await canUseTeamSection(tx, live, 'admin')) return true
   }
   return false
 }
@@ -81,23 +80,35 @@ export async function decideSkillPublication(prisma: PrismaClient, row: Approval
       }
       const result = await tx.approvalRequest.updateMany({ where: { ...where, expiresAt: { gt: new Date() } },
         data: { ...data, effectRetryAt: null, effectCompletedAt: new Date() } })
-      if (!result.count || data.status !== 'approved') return result
-      const published = await applyPlatformSkillPublication(tx, actor.actor.actorId, skillId, revision,
-        { ...pins, recheck: async current => {
-          if (!await currentGrant(current, actor, row)) throw new PlatformSkillError(403, 'Access changed.')
-          if (row.expiresAt <= new Date()) throw new PlatformSkillError(409, 'Request expired.')
-        } })
-      await tx.approvalRequest.update({ where: { id: row.id },
-        data: { context: { ...parsed.data, releasedId: published.releaseId } } })
+      if (!result.count) return result
+      if (data.status !== 'approved' && data.status !== 'rejected') throw new PlatformSkillError(403, 'Invalid decision.')
+      if (data.status === 'approved') {
+        const published = await applyPlatformSkillPublication(tx, actor.actor.actorId, skillId, revision,
+          { ...pins, recheck: async current => {
+            if (!await currentGrant(current, actor, row)) throw new PlatformSkillError(403, 'Access changed.')
+          } })
+        await tx.approvalRequest.update({ where: { id: row.id },
+          data: { context: { ...parsed.data, releasedId: published.releaseId } } })
+      }
+      await updateApprovalCardsStatus(tx, { approvalId: row.id, status: data.status })
+      // Even the final user, page or card write may wait past the operator's
+      // admission. A refusal rolls the claim, card and any release back together.
+      if (!await currentOperator(tx, actor)) throw new PlatformSkillError(403, 'Sign in again.')
+      if (row.expiresAt <= new Date()) throw new PlatformSkillError(409, 'Request expired.')
       return result
     })
   } catch (error) {
     if (error instanceof PlatformSkillError || error instanceof CatalogContentReviewError) {
       if (error.status === 403) return denied
       if (error.status === 409 || error.status === 404) {
-        await prisma.approvalRequest.updateMany({ where: { id: row.id, status: 'pending' },
-          data: { status: 'expired', resolvedAt: new Date() } })
-        return changed
+        return prisma.$transaction(async tx => {
+          const result = await tx.approvalRequest.updateMany({ where: { id: row.id, status: 'pending' },
+            data: { status: 'expired', resolvedAt: new Date() } })
+          if (!result.count) return result
+          await updateApprovalCardsStatus(tx, { approvalId: row.id, status: 'expired' })
+          const expired = await tx.approvalRequest.findUniqueOrThrow({ where: { id: row.id } })
+          return { error: 'PLATFORM_SKILL_CHANGED' as const, expired }
+        })
       }
     }
     throw error
