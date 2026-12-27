@@ -96,7 +96,7 @@
       "steps": [
         "Organisatsiooni administraatorina sisestage oma organisatsiooni hallatav meilidomeen, näiteks example.com. Valige <strong>Lisa domeen</strong>.",
         "Lisa Nessie antud TXT-kirje oma DNS-i. Vajuta <strong>Check DNS now</strong> ja kontrolli seejärel uuesti vähemalt kümne minuti pärast.",
-        "Vali <strong>Teams to add people to</strong>. Lülita sisse <strong>Add people from [domain] automatically</strong> ja kinnita valikuga <strong>Turn on and add people</strong>."
+        "Vali <strong>Teams to add people to</strong>. Lülita sisse <strong>Add people from [domain] automatically</strong> ja kinnita valikuga <strong>Turn on and add people</strong>. Kui valitud tiimid muutuvad ja kinnitusaken sulgub, vaata tiimid enne uut katset üle."
       ],
       "after": [
         "Inimesed liituvad valitud meeskondade liikmetena. Sobivad olemasolevad liikmed lisatakse taustal, kui selle sisse lülitad. Reegli peatamine peatab uute inimeste lisamise. Juba liitunud inimesed säilitavad juurdepääsu."

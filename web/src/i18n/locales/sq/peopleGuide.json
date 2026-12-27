@@ -96,7 +96,7 @@
       "steps": [
         "Si administrator i organizatës, vendosni një domen emaili që kontrollohet nga organizata juaj, si example.com. Zgjidhni <strong>Shto një domen</strong>.",
         "Shtoni regjistrimin TXT që ju jep Nessie në DNS-në tuaj. Shtypni <strong>Kontrollo DNS tani</strong>, pastaj kontrollojeni përsëri të paktën dhjetë minuta më vonë.",
-        "Zgjidhni <strong>Ekipet ku të shtohen personat</strong>. Aktivizoni <strong>Shto automatikisht persona nga [domain]</strong> dhe konfirmoni me <strong>Aktivizo dhe shto persona</strong>."
+        "Zgjidhni <strong>Ekipet ku të shtohen personat</strong>. Aktivizoni <strong>Shto automatikisht persona nga [domain]</strong> dhe konfirmoni me <strong>Aktivizo dhe shto persona</strong>. Nëse ndryshon përzgjedhja e ekipeve dhe dritarja e konfirmimit mbyllet, kontrolloni ekipet para se të provoni përsëri."
       ],
       "after": [
         "Personat bashkohen si anëtarë të ekipeve të zgjedhura. Anëtarët ekzistues që përputhen shtohen në sfond kur e aktivizoni. Pezullimi i rregullit ndalon shtimin e personave të rinj. Personat që u bashkuan tashmë e ruajnë qasjen."

@@ -37,7 +37,7 @@ private class Access(
 internal fun OrgAutomaticMembership(session: AdminSession, team: OrgTeamRef?, highlighted: String?) {
     val action = rememberOrgAction()
     OrgLoaded(session, team?.let { TEAM_ACCESS + it.query() } ?: ORGANISATION_ACCESS,
-        session.adminText("settings.automaticMembership.loadFailed"), poll = { answer ->
+        session.adminText("settings.automaticMembership.loadFailed"), discardOnFailure = true, poll = { answer ->
             POLL_MS.takeIf {
                 answer.obj("data").rows("domains").any { moving(it.obj("reconciliation")) }
             }
@@ -69,7 +69,7 @@ private fun moving(run: JSONObject) = run.text("status") == "queued" || run.text
 @Composable
 private fun Provisioning(access: Access, enabled: Boolean) {
     val session = access.session
-    var pausing by remember { mutableStateOf(false) }
+    var pausing by remember(enabled) { mutableStateOf(false) }
     val set = { on: Boolean ->
         access.change { session.put("$ORGANISATION_ACCESS/enabled", orgBody("enabled" to on)) }
     }
@@ -120,8 +120,9 @@ private fun Domain(access: Access, domain: JSONObject, teams: List<JSONObject>) 
     val status = domain.text("status")
     val rules = domain.rows("rules")
     val path = ORGANISATION_ACCESS + "/domains/" + segment(domain.id)
-    var activating by remember { mutableStateOf(false) }
-    var removing by remember { mutableStateOf(false) }
+    val targets = rules.map { listOf(it.id, it.text("teamId"), it.text("teamName"), it.optBoolean("enabled")) }
+    var activating by remember(access.manages, name, status, targets) { mutableStateOf(false) }
+    var removing by remember(access.manages, name, status, targets) { mutableStateOf(false) }
     val set = { next: String -> access.change { session.patch(path, orgBody("status" to next)) } }
     Repairs(access, name, rules.filter { it.text("health") == "needs_reauthorization" })
     NessieSection(title = name, footer = if (status != "suspended") null

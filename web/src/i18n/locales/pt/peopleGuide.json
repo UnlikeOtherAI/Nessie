@@ -96,7 +96,7 @@
       "steps": [
         "Como administrador da organização, introduza um domínio de email que a organização controle, como example.com. Selecione <strong>Adicionar um domínio</strong>.",
         "Adicione o registro TXT fornecido pelo Nessie ao seu DNS. Pressione <strong>Verificar DNS agora</strong> e verifique novamente pelo menos dez minutos depois.",
-        "Escolha <strong>Equipes às quais adicionar pessoas</strong>. Ative <strong>Adicionar automaticamente pessoas de [domínio]</strong> e confirme com <strong>Ativar e adicionar pessoas</strong>."
+        "Escolha <strong>Equipes às quais adicionar pessoas</strong>. Ative <strong>Adicionar automaticamente pessoas de [domínio]</strong> e confirme com <strong>Ativar e adicionar pessoas</strong>. Se a seleção de equipes mudar e a janela de confirmação fechar, verifique as equipes antes de tentar novamente."
       ],
       "after": [
         "As pessoas entram como membros das equipes escolhidas. Os membros existentes que corresponderem são adicionados em segundo plano quando você ativa a opção. Pausar a regra impede a adição de novas pessoas. Quem já entrou mantém o acesso."

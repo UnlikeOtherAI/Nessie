@@ -96,7 +96,7 @@
       "steps": [
         "بصفتك مشرفًا على المؤسسة، أدخل نطاق البريد الإلكتروني الذي تتحكم فيه مؤسستك، مثل example.com، ثم اختر <strong>إضافة نطاق</strong>.",
         "أضف سجل TXT الذي يمنيه Nessie إلى DNS الخاص بك. اضغط <strong>Check DNS now</strong>، ثم تحقق مرة أخرى بعد عشر دقائق على الأقل.",
-        "اختر <strong>Teams to add people to</strong>. فعّل <strong>Add people from [domain] automatically</strong> وأكد باستخدام <strong>Turn on and add people</strong>."
+        "اختر <strong>Teams to add people to</strong>. فعّل <strong>Add people from [domain] automatically</strong> وأكد باستخدام <strong>Turn on and add people</strong>. إذا تغيّرت الفرق المحددة وأُغلقت نافذة التأكيد، فراجع الفرق قبل إعادة المحاولة."
       ],
       "after": [
         "الأشخاص ينضمون كأعضاء في الفرق المختارة. تُضاف الأعضاء الحاليون المطابقة في الخلفية عند تفعيلها. إيقاف القاعدة يوقف إضافة أشخاص جدد. الأشخاص الذين انضموا بالفعل يحتفظون بوصولهم."

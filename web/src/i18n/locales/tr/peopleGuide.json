@@ -96,7 +96,7 @@
       "steps": [
         "Kuruluş yöneticisi olarak kuruluşunuzun denetlediği bir e-posta alan adı girin (örneğin example.com). <strong>Alan adı ekle</strong>’yi seçin.",
         "Ekleyin TXT record Nessie gives siz içiçinde sizin DNS. Basın <strong>Kontrol edin DNS now</strong>, then check again at least ten minutes later.",
-        "Seçiçinde <strong>Teams içiçinde ekle kişiler içiçinde</strong>. Açın <strong>Ekleyin kişiler şuradan [domain] automatically</strong> ve confirm ile <strong>Açın ve ekle kişiler</strong>."
+        "Seçiçinde <strong>Teams içiçinde ekle kişiler içiçinde</strong>. Açın <strong>Ekleyin kişiler şuradan [domain] automatically</strong> ve confirm ile <strong>Açın ve ekle kişiler</strong>. Seçili ekipler değişir ve onay penceresi kapanırsa tekrar denemeden önce ekipleri kontrol edin."
       ],
       "after": [
         "kişiler join as members of chosen teams. Existing members who match olur added içinde background when siz turn it üzerinde. Pausing rule stops yeni kişiler olur added. kişiler who already joined keep their erişim."

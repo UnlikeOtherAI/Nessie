@@ -96,7 +96,7 @@
       "steps": [
         "Geben Sie als Administrator Ihrer Organisation eine E-Mail-Domain ein, die Ihre Organisation verwaltet, etwa example.com. Wählen Sie <strong>Domain hinzufügen</strong>.",
         "Fügen Sie den von Nessie bereitgestellten TXT-Eintrag zu Ihrem DNS hinzu. Wählen Sie <strong>DNS jetzt prüfen</strong> und prüfen Sie es frühestens zehn Minuten später erneut.",
-        "Wählen Sie <strong>Teams, zu denen Personen hinzugefügt werden sollen</strong>. Aktivieren Sie <strong>Personen von [domain] automatisch hinzufügen</strong> und bestätigen Sie mit <strong>Aktivieren und Personen hinzufügen</strong>."
+        "Wählen Sie <strong>Teams, zu denen Personen hinzugefügt werden sollen</strong>. Aktivieren Sie <strong>Personen von [domain] automatisch hinzufügen</strong> und bestätigen Sie mit <strong>Aktivieren und Personen hinzufügen</strong>. Wenn sich die Teamauswahl ändert und das Bestätigungsfenster schließt, prüfe die Teams und versuche es erneut."
       ],
       "after": [
         "Personen treten den ausgewählten Teams als Mitglieder bei. Bereits vorhandene Mitglieder, die die Kriterien erfüllen, werden beim Aktivieren im Hintergrund hinzugefügt. Wenn Sie die Regel pausieren, werden keine neuen Personen hinzugefügt. Bereits beigetretene Personen behalten ihren Zugriff."

@@ -96,7 +96,7 @@
       "steps": [
         "Kirjoita organisaation ylläpitäjänä organisaatiosi hallinnoima sähköpostin verkkotunnus, esimerkiksi example.com. Valitse <strong>Lisää verkkotunnus</strong>.",
         "Lisää Nessien antama TXT-tietue DNS:ään. Paina <strong>Tarkista DNS nyt</strong> ja tarkista sitten uudelleen vähintään kymmenen minuutin kuluttua.",
-        "Valitse <strong>Tiimit, joihin voit lisätä ihmisiä</strong>. Ota käyttöön <strong>Lisää ihmisiä verkkotunnuksesta [domain] automaattisesti</strong> ja vahvista valitsemalla <strong>Ota käyttöön ja lisää ihmisiä</strong>."
+        "Valitse <strong>Tiimit, joihin voit lisätä ihmisiä</strong>. Ota käyttöön <strong>Lisää ihmisiä verkkotunnuksesta [domain] automaattisesti</strong> ja vahvista valitsemalla <strong>Ota käyttöön ja lisää ihmisiä</strong>. Jos tiimivalinta muuttuu ja vahvistusikkuna sulkeutuu, tarkista tiimit ennen kuin yrität uudelleen."
       ],
       "after": [
         "Ihmiset liittyvät valittujen ryhmien jäseniksi. Vastaavat jäsenet lisätään taustalle, kun otat sen käyttöön. Säännön keskeyttäminen estää uusien ihmisten lisäämisen. Ihmiset, jotka ovat jo liittyneet, säilyttävät pääsynsä."

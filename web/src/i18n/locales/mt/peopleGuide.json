@@ -96,7 +96,7 @@
       "steps": [
         "Bħala amministratur tal-organizzazzjoni, daħħal dominju tal-email li tikkontrolla l-organizzazzjoni tiegħek, bħal example.com. Agħżel <strong>Żid dominju</strong>.",
         "Żid ir-rekord TXT li tagħtik Nessie mad-DNS tiegħek. Agħfas <strong>Iċċekkja d-DNS issa</strong>, imbagħad erġa’ ċċekkja mill-inqas għaxar minuti wara.",
-        "Agħżel <strong>Timijiet fejn iżżid in-nies</strong>. Ixgħel <strong>Żid in-nies minn [domain] awtomatikament</strong> u kkonferma b’<strong>Ixgħel u żid in-nies</strong>."
+        "Agħżel <strong>Timijiet fejn iżżid in-nies</strong>. Ixgħel <strong>Żid in-nies minn [domain] awtomatikament</strong> u kkonferma b’<strong>Ixgħel u żid in-nies</strong>. Jekk l-għażla tat-timijiet tinbidel u tingħalaq it-tieqa tal-konferma, iċċekkja t-timijiet qabel terġa’ tipprova."
       ],
       "after": [
         "In-nies jingħaqdu bħala membri tat-timijiet magħżula. Membri eżistenti li jaqblu jiżdiedu fl-isfond meta tixgħelha. Il-pawża tar-regola twaqqaf iż-żieda ta’ nies ġodda. Nies li diġà ngħaqdu jżommu l-aċċess tagħhom."

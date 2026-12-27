@@ -40,6 +40,50 @@ const noMutation = async (page) => {
       '/api/v1/comms/voice/telephone/calls', '/api/v1/identity/statuses'].includes(call.path))), [])
 }
 
+async function checkAccessReview(page) {
+  await page.goto(`${ADMIN_URL}/e2e/form-validation-settings/index.html?surface=automatic&review=1`)
+  const refresh = (state) => page.evaluate(next => window.formValidationFixture.refreshAccess(next), state)
+  const activate = page.getByRole('switch', { name: 'Add people from studio.example.test automatically', exact: true })
+  const pause = page.getByRole('switch', { name: 'Add people automatically', exact: true })
+  const dialog = page.getByRole('dialog')
+  const confirm = dialog.getByRole('button', { name: 'Turn on and add people', exact: true })
+  await activate.click()
+  await dialog.getByText(/as members of Design\./).waitFor()
+  await refresh('progress')
+  await confirm.waitFor()
+  await refresh('studio')
+  await dialog.waitFor({ state: 'hidden' })
+  await activate.click()
+  await dialog.getByText(/as members of Studio\./).waitFor()
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await dialog.waitFor({ state: 'hidden' })
+
+  await pause.click()
+  await dialog.getByRole('button', { name: 'Pause adding people', exact: true }).waitFor()
+  await refresh('paused')
+  await dialog.waitFor({ state: 'hidden' })
+  assert.equal(await pause.getAttribute('aria-checked'), 'false')
+
+  await page.getByRole('button', { name: 'Remove domain', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Remove domain', exact: true }).waitFor()
+  await refresh('refused')
+  await dialog.waitFor({ state: 'hidden' })
+  await page.getByRole('button', { name: 'Retry', exact: true }).click()
+  await activate.waitFor()
+  assert.equal(await dialog.count(), 0)
+  await noMutation(page)
+
+  await activate.click()
+  await dialog.getByText(/as members of Design\./).waitFor()
+  await confirm.click()
+  await dialog.waitFor({ state: 'hidden' })
+  assert.deepEqual(await page.evaluate(() => window.formValidationFixture.calls.filter(call =>
+    call.path.includes('/automatic-membership/'))), [{
+    path: '/api/v1/identity/organization/automatic-membership/domains/78000000-0000-4000-8000-000000000007',
+    body: { status: 'active' },
+  }])
+}
+
 try {
   for (const surface of surfaces.filter((name) => !selected || selected === name)) {
     for (const [width, height] of [[1280, 800], [390, 844]]) {
@@ -131,6 +175,7 @@ try {
           const writes = await page.evaluate(() => window.formValidationFixture.calls
             .filter(call => call.path.endsWith('/automatic-membership/domains')).map(call => call.body.domain))
           assert.deepEqual(writes, ['non-domain', 'person@example.test', 'co.uk', 'gmail.com', 'Studio.Example.test'])
+          await checkAccessReview(page)
         }
       } else if (surface === 'secrets') {
         const key = page.getByRole('dialog').locator('input').nth(0)

@@ -96,7 +96,7 @@
       "steps": [
         "Як адміністратор організації введіть поштовий домен, яким вона керує, наприклад example.com. Виберіть <strong>Додати домен</strong>.",
         "Додайте TXT-запис, який надає Nessie, до свого DNS. Натисніть <strong>Check DNS now</strong>, а потім перевірте ще раз щонайменше через десять хвилин.",
-        "Виберіть <strong>Teams to add people to</strong>. Увімкніть <strong>Add people from [domain] automatically</strong> і підтвердьте кнопкою <strong>Turn on and add people</strong>."
+        "Виберіть <strong>Teams to add people to</strong>. Увімкніть <strong>Add people from [domain] automatically</strong> і підтвердьте кнопкою <strong>Turn on and add people</strong>. Якщо список вибраних команд змінився й вікно підтвердження закрилося, перевірте команди та спробуйте ще раз."
       ],
       "after": [
         "Люди приєднуються як учасники вибраних команд. Наявні учасники, які відповідають умові, додаються у фоновому режимі після ввімкнення. Призупинення правила зупиняє додавання нових людей. Ті, хто вже приєднався, зберігають доступ."

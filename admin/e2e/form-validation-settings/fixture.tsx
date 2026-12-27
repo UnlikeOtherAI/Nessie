@@ -12,6 +12,7 @@ import {
 import { CreateSecretDialog } from '../../src/components/features/settings/CreateSecretDialog'
 import { CreateTeamDialog } from '../../src/layouts/admin-shell/CreateTeamDialog'
 import { StatusSection } from '../../src/layouts/admin-shell/user-menu/StatusSection'
+import { automaticMembershipKeys } from '../../src/facades/automatic-membership/keys'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { BootstrapPage } from '../../src/pages/BootstrapPage'
 import { LoginPage } from '../../src/pages/LoginPage'
@@ -44,6 +45,30 @@ const surface = params.get('surface') ?? 'secrets'
 const calls: Array<{ body?: unknown; path: string }> = []
 const automaticPath = '/api/v1/identity/organization/automatic-membership'
 const domains: AutomaticMembershipDomainRecord[] = []
+type Review = 'design' | 'progress' | 'studio' | 'paused' | 'refused'
+let review: Review | null = params.has('review') ? 'design' : null
+const readAutomatic = () => {
+  if (review === 'refused') {
+    review = 'design'
+    throw new ApiClientError('Read refused', 'FORBIDDEN', 403)
+  }
+  const design = { id: ids.team, name: 'Design' }
+  const studio = { id: '78000000-0000-4000-8000-000000000006', name: 'Studio' }
+  const team = review === 'studio' ? studio : design
+  const verified: AutomaticMembershipDomainRecord = {
+    id: '78000000-0000-4000-8000-000000000007', domain: 'studio.example.test', status: 'verified',
+    recordName: domainVerificationRecordName('studio.example.test'), challengeExpiresAt: '2027-01-01T00:00:00.000Z',
+    rules: [{
+      id: '78000000-0000-4000-8000-000000000008', teamId: team.id, teamName: team.name, enabled: true,
+      createdScope: 'organization', health: 'ok', manageable: true, grantedCount: review === 'progress' ? 1 : 0,
+    }],
+  }
+  return {
+    domains: review ? [verified] : [...domains], teamOptions: review ? [design, studio] : [],
+    permissions: { manageDomains: true, manageReconciliation: true, manageRules: true },
+    provisioningEnabled: review !== 'paused',
+  }
+}
 const addDomain = (body: unknown) => {
   const input = (body as { domain: string }).domain
   const classified = classifyEmailDomain(input, domain => domain === 'co.uk')
@@ -114,10 +139,7 @@ const scheduled = () => ({ ...status, schedules: [...weekly] } satisfies UserSta
 const api = {
   get: async (path: string) => {
     calls.push({ path })
-    if (path === automaticPath) return {
-      domains: [...domains], permissions: { manageDomains: true, manageReconciliation: true, manageRules: true },
-      provisioningEnabled: true, teamOptions: [],
-    }
+    if (path === automaticPath) return readAutomatic()
     if (path === '/api/v1/comms/voice/telephone/profile') return { canVerify: true, phone: null }
     if (path === '/api/v1/comms/voice/telephone/calls') return { calls: [] }
     if (path === statusPath && removeDays) {
@@ -221,10 +243,14 @@ const Screen = () => {
   return <p>Unknown fixture surface: {surface}</p>
 }
 
-Object.assign(window, { formValidationFixture: { calls, statusList, removals } })
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
 })
+const refreshAccess = (next: Review) => {
+  review = next
+  return queryClient.invalidateQueries({ queryKey: automaticMembershipKeys.all })
+}
+Object.assign(window, { formValidationFixture: { calls, statusList, removals, refreshAccess } })
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <ApiClientProvider client={api}>

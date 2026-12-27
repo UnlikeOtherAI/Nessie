@@ -96,7 +96,7 @@
       "steps": [
         "Kā organizācijas administrators ievadiet organizācijas pārvaldītu e-pasta domēnu, piemēram, example.com. Izvēlieties <strong>Pievienot domēnu</strong>.",
         "Pievienojiet Nessie piešķirto TXT ierakstu savam DNS. Nospiediet <strong>Check DNS now</strong> un pēc tam pārbaudiet vēlreiz vismaz pēc desmit minūtēm.",
-        "Izvēlieties <strong>Teams to add people to</strong>. Ieslēdziet <strong>Add people from [domain] automatically</strong> un apstipriniet ar <strong>Turn on and add people</strong>."
+        "Izvēlieties <strong>Teams to add people to</strong>. Ieslēdziet <strong>Add people from [domain] automatically</strong> un apstipriniet ar <strong>Turn on and add people</strong>. Ja mainās atlasītās komandas un apstiprinājuma logs aizveras, pirms atkārtota mēģinājuma pārbaudiet komandas."
       ],
       "after": [
         "Cilvēki pievienojas kā atlasīto komandu dalībnieki. Esošie atbilstošie dalībnieki fonā tiek pievienoti, kad to ieslēdzat. Noteikuma apturēšana pārtrauc jaunu cilvēku pievienošanu. Cilvēki, kas jau pievienojušies, saglabā piekļuvi."

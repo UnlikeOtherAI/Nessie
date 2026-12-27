@@ -96,7 +96,7 @@
       "steps": [
         "As an organization administrator, enter an email domain your organization controls, such as example.com. Select <strong>Add a domain</strong>.",
         "Add the TXT record Nessie gives you to your DNS. Press <strong>Check DNS now</strong>, then check again at least ten minutes later.",
-        "Choose <strong>Teams to add people to</strong>. Turn on <strong>Add people from [domain] automatically</strong> and confirm with <strong>Turn on and add people</strong>."
+        "Choose <strong>Teams to add people to</strong>. Turn on <strong>Add people from [domain] automatically</strong> and confirm with <strong>Turn on and add people</strong>. If the selected teams change and the confirmation closes, check the teams before trying again."
       ],
       "after": [
         "People join as members of the chosen teams. Existing members who match are added in the background when you turn it on. Pausing the rule stops new people being added. People who already joined keep their access."

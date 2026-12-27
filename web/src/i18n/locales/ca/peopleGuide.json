@@ -96,7 +96,7 @@
       "steps": [
         "Com a administrador de l’organització, introduïu un domini de correu que controleu, com ara example.com. Trieu <strong>Afegeix un domini</strong>.",
         "Afegeix el registre TXT que et dona Nessie al DNS. Prem <strong>Comprova el DNS ara</strong> i torna-ho a comprovar almenys deu minuts més tard.",
-        "Tria <strong>Equips als quals afegir persones</strong>. Activa <strong>Afegeix automàticament persones de [domini]</strong> i confirma amb <strong>Activa i afegeix persones</strong>."
+        "Tria <strong>Equips als quals afegir persones</strong>. Activa <strong>Afegeix automàticament persones de [domini]</strong> i confirma amb <strong>Activa i afegeix persones</strong>. Si canvia la selecció d’equips i es tanca la finestra de confirmació, revisa els equips abans de tornar-ho a provar."
       ],
       "after": [
         "Les persones s’uneixen com a membres dels equips triats. Els membres existents que coincideixin s’hi afegeixen en segon pla quan ho actives. Posar la regla en pausa impedeix afegir persones noves. Les persones que ja s’hi han unit conserven l’accés."

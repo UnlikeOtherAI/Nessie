@@ -190,6 +190,8 @@ struct OrgLoaded<Content: View>: View {
   let session: AdminSession
   let path: String
   var failure: String?
+  /// Pages that edit access must lose their controls when a refresh fails.
+  var discardOnFailure = false
   /// Seconds until the next silent read, for an answer that is still moving.
   var poll: (ChatValue) -> Double? = { _ in nil }
   /// Copy for a refusal this page explains itself.
@@ -227,6 +229,7 @@ struct OrgLoaded<Content: View>: View {
         return
       } catch {
         guard !Task.isCancelled else { return }
+        if discardOnFailure { answer = nil }
         problem = (error as? ChatFailure).flatMap(refusal) ?? failure ?? session.errorMessage(error)
         return
       }

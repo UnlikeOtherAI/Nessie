@@ -96,7 +96,7 @@
       "steps": [
         "Sem stjórnandi skaltu slá inn tölvupóstlén sem stofnunin þín stjórnar, til dæmis example.com. Veldu <strong>Bæta við léni</strong>.",
         "Bættu TXT-færslunni sem Nessie gefur þér við DNS-ið þitt. Ýttu á <strong>Check DNS now</strong> og athugaðu síðan aftur að minnsta kosti tíu mínútum síðar.",
-        "Veldu <strong>Teams to add people to</strong>. Kveiktu á <strong>Add people from [domain] automatically</strong> og staðfestu með <strong>Turn on and add people</strong>."
+        "Veldu <strong>Teams to add people to</strong>. Kveiktu á <strong>Add people from [domain] automatically</strong> og staðfestu með <strong>Turn on and add people</strong>. Ef val á teymum breytist og staðfestingarglugginn lokast skaltu fara yfir teymin áður en þú reynir aftur."
       ],
       "after": [
         "Fólk gengur í valin teymi sem meðlimir. Núverandi meðlimir sem passa bætast við í bakgrunni þegar þú kveikir á þessu. Ef reglan er sett í bið hættir nýju fólki að vera bætt við. Fólk sem þegar hefur gengið í heldur aðgangi sínum."

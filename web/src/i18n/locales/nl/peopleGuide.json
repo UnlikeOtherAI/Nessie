@@ -96,7 +96,7 @@
       "steps": [
         "Voer als beheerder een e-maildomein in dat je organisatie beheert, bijvoorbeeld example.com. Kies <strong>Domein toevoegen</strong>.",
         "Voeg het TXT-record dat Nessie geeft toe aan je DNS. Druk op <strong>DNS nu controleren</strong> en controleer minstens tien minuten later opnieuw.",
-        "Kies <strong>Teams waaraan mensen worden toegevoegd</strong>. Schakel <strong>Mensen van [domain] automatisch toevoegen</strong> in en bevestig met <strong>Inschakelen en mensen toevoegen</strong>."
+        "Kies <strong>Teams waaraan mensen worden toegevoegd</strong>. Schakel <strong>Mensen van [domain] automatisch toevoegen</strong> in en bevestig met <strong>Inschakelen en mensen toevoegen</strong>. Als de teamselectie verandert en het bevestigingsvenster sluit, controleer dan de teams voordat je het opnieuw probeert."
       ],
       "after": [
         "Mensen worden lid van de gekozen teams. Bestaande leden die overeenkomen, worden na inschakelen op de achtergrond toegevoegd. Pauzeren van de regel stopt het toevoegen van nieuwe mensen. Mensen die al lid zijn, behouden hun toegang."

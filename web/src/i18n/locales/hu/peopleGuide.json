@@ -96,7 +96,7 @@
       "steps": [
         "Szervezeti rendszergazdaként adjon meg egy, a szervezete által kezelt e-mail-tartományt, például example.com. Válassza a <strong>Tartomány hozzáadása</strong> lehetőséget.",
         "Add hozzá a Nessie által megadott TXT-rekordot a DNS-edhez. Nyomd meg a <strong>DNS ellenőrzése most</strong> gombot, majd legalább tíz perccel később ellenőrizd újra.",
-        "Válaszd ki a <strong>Csapatok, amelyekhez személyeket adunk</strong> lehetőséget. Kapcsold be a <strong>Személyek automatikus hozzáadása a [domain] tartományból</strong> beállítást, majd erősítsd meg a <strong>Bekapcsolás és személyek hozzáadása</strong> gombbal."
+        "Válaszd ki a <strong>Csapatok, amelyekhez személyeket adunk</strong> lehetőséget. Kapcsold be a <strong>Személyek automatikus hozzáadása a [domain] tartományból</strong> beállítást, majd erősítsd meg a <strong>Bekapcsolás és személyek hozzáadása</strong> gombbal. Ha a kijelölt csapatok megváltoznak, és a megerősítő ablak bezárul, ellenőrizd a csapatokat, mielőtt újra próbálkozol."
       ],
       "after": [
         "A személyek a kiválasztott csapatok tagjaiként csatlakoznak. A bekapcsoláskor egyező meglévő tagokat a háttérben adja hozzá a rendszer. A szabály szüneteltetése megakadályozza új személyek hozzáadását. A már csatlakozott személyek megtartják hozzáférésüket."
