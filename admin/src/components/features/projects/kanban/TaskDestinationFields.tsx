@@ -26,13 +26,14 @@ export const TaskDestinationFields = ({
   onProjectChange,
 }: TaskDestinationFieldsProps) => {
   const { t } = useTranslation('projects')
+  const { t: commonT } = useTranslation('common')
   const { boardId, boards, failure, projectId, projects, projectsLoaded } = destination
   const recovery = failure ? (
     <Notice role="alert" size="sm" tone="danger">
       <div className="flex flex-wrap items-center gap-2">
         {failure.projects ? t('directory.error') : t('taskDialog.boardsLoadError')}
         <Button compact disabled={disabled || failure.retrying} onClick={failure.retry} type="button">
-          {t('retry', { ns: 'common' })}
+          {commonT('retry')}
         </Button>
       </div>
     </Notice>
