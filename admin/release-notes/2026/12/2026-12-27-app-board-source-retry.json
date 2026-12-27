@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry missing board choices in Apps",
+  "changes": [
+    "When you choose a board for an app, you can retry a failed project list, access check or board list. Boards from other available projects stay in the picker."
+  ]
+}

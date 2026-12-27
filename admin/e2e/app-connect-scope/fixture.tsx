@@ -6,11 +6,11 @@ import {
   type AppConnectionSummaryRecord, type AppDetailRecord, type AppSetupCardPresenter,
   type AppSummaryRecord, type ConnectionField,
 } from '@nessie/schemas'
-import { ApiClientError } from '@nessie/client-core'
-import type { ApiClient } from '@nessie/client-core'
+import { ApiClientError, type ApiClient } from '@nessie/client-core'
 import { Route, Routes } from 'react-router-dom'
 import { NESSIE_APPS, nessieAppsPage, newAppTools, type FixtureConnector } from './nessie-apps-fixture'
 import { FixtureSession } from './FixtureSession'
+import { BoardSourceFixture } from './BoardSourceFixture'
 import { mandatoryFixture } from './mandatory-fixture'
 import { MandatoryActionsDialog } from '../../src/components/features/apps/MandatoryActionsDialog'
 
@@ -496,4 +496,4 @@ const Fixture = () => {
 await initializeLocalization()
 // `?view=slack-page`: the Slack page itself, at its own address.
 if (connectorView === 'slack-page') history.replaceState(null, '', `/admin/apps/integrations/slack${location.search}`)
-createRoot(root).render(<Fixture />)
+createRoot(root).render(connectorView === 'board-source' ? <BoardSourceFixture /> : <Fixture />)

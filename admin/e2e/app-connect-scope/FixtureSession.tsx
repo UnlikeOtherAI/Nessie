@@ -8,6 +8,8 @@ import { ToastProvider } from '../../src/providers/ToastProvider'
 import { useTeamContentContext } from '../../src/providers/useTeamContentContext'
 import { requestUrl } from '../support/request-url'
 
+export const viewerId = '88888888-8888-4888-8888-888888888888'
+const boardPicker = new URLSearchParams(window.location.search).get('view') === 'board-source'
 window.localStorage.setItem('nessie.admin.token', 'app-connect-scope-e2e')
 const nativeFetch = window.fetch.bind(window)
 window.fetch = async (input, init) => {
@@ -17,7 +19,8 @@ window.fetch = async (input, init) => {
     auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
     context: { bootstrapMode: false, organizationId: '77777777-7777-4777-8777-777777777777', projectId: null, teamId: '55555555-5555-4555-8555-555555555555' },
     session: { issuedAt: '2026-09-09T00:00:00.000Z', sessionId: 'app-connect-scope-e2e' },
-    user: { displayName: 'Fixture owner', email: 'fixture@example.test', id: '88888888-8888-4888-8888-888888888888', roleIds: ['owner'], superAdmin: false },
+    user: { displayName: boardPicker ? 'Fixture member' : 'Fixture owner', email: 'fixture@example.test',
+      id: viewerId, roleIds: [boardPicker ? 'member' : 'owner'], superAdmin: false },
   } })
   return Response.json({ data: [] })
 }
