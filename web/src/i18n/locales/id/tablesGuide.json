@@ -142,7 +142,7 @@
       "items": [
         "Tabel dimiliki seluruh tim kecuali Anda membatasinya ke sebuah proyek. Dalam hal itu, siapa pun yang dapat melihat proyek tersebut dapat melihatnya: semua anggota tim untuk proyek publik, anggota proyek beserta pemilik dan admin organisasi untuk proyek yang dilindungi.",
         "Siapa pun yang dapat melihat tabel dapat mengubah barisnya dan kolomnya. Riwayat dan urungkan adalah jaring pengamannya.",
-        "Untuk mengubah siapa yang dapat melihat tabel, buka menu <strong>Lainnya</strong> tabel, pilih <strong>Pengaturan tabel</strong>, lalu ubah <strong>Siapa yang dapat melihat dan mengubahnya</strong>. Membuka tabel proyek untuk seluruh tim hanya ditawarkan kepada orang yang dapat mengubah proyek tersebut, dan hanya orang yang dapat melakukannya, bukan agen.",
+        "Untuk mengubah siapa yang dapat melihat tabel, buka menu <strong>Lainnya</strong> tabel, pilih <strong>Pengaturan tabel</strong>, lalu ubah <strong>Siapa yang dapat melihat dan mengubahnya</strong>. Membuka tabel proyek untuk seluruh tim hanya ditawarkan kepada orang yang dapat mengubah proyek tersebut, dan hanya orang yang dapat melakukannya, bukan agen. Untuk membatasi akses ke satu proyek, pilih namanya dari daftar. Membuka daftar saja tidak mengubah akses.",
         "Tabel yang tidak dapat dilihat seseorang tidak muncul di daftarnya. Tim tidak pernah melihat tabel tim lain."
       ]
     },

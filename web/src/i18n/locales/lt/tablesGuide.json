@@ -142,7 +142,7 @@
       "items": [
         "Lentelė priklauso visai komandai, nebent ją apribojote projektu. Tada ją mato tie, kas gali matyti projektą: visi komandos nariai viešam projektui, o apsaugotam – projekto nariai ir organizacijos savininkai bei administratoriai.",
         "Kas gali matyti lentelę, gali keisti jos eilutes ir stulpelius. Istorija ir grįžimas atgal – tai saugos tinklas.",
-        "Norėdami pakeisti, kas gali matyti lentelę, atidarykite jos meniu <strong>Daugiau</strong>, pasirinkite <strong>Lentelės nustatymai</strong> ir pakeiskite <strong>Kas gali matyti ir keisti</strong>. Projekto lentelę visai komandai atverti siūloma tik tam, kas gali keisti tą projektą, ir tik asmeniui, niekada agentui.",
+        "Norėdami pakeisti, kas gali matyti lentelę, atidarykite jos meniu <strong>Daugiau</strong>, pasirinkite <strong>Lentelės nustatymai</strong> ir pakeiskite <strong>Kas gali matyti ir keisti</strong>. Projekto lentelę visai komandai atverti siūloma tik tam, kas gali keisti tą projektą, ir tik asmeniui, niekada agentui. Norėdami apriboti prieigą iki vieno projekto, sąraše pasirinkite jo pavadinimą. Vien atvėrus sąrašą prieiga nesikeičia.",
         "Lentelė, kurios kas nors negali matyti, jo sąraše nerodoma. Komandos niekada nemato kitų komandų lentelių."
       ]
     },

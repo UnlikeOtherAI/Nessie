@@ -142,7 +142,7 @@
       "items": [
         "Bir tablo, onu bir projeyle sınırlamadığınız sürece tüm ekibe aittir. O zaman o projeyi görebilen kişi onu görür: herkese açık bir proje için ekibin herkesi, korumalı bir proje için ise projenin üyeleri ve kuruluşun sahipleri ile yöneticileri.",
         "Bir tabloyu görebilen herkes satırlarını ve sütunlarını değiştirebilir. Geçmiş ve geri alma emniyet ağıdır.",
-        "Bir tablonun kimler tarafından görülebileceğini değiştirmek için <strong>Daha fazla</strong> menüsünü açın, <strong>Tablo ayarları</strong>’nı seçin ve <strong>Kimler görebilir ve değiştirebilir</strong>’i değiştirin. Bir projenin tablosunu tüm ekibe açmak yalnızca o projeyi değiştirebilen kişiye önerilir ve yalnızca bir kişi yapabilir, asla bir ajan değil.",
+        "Bir tablonun kimler tarafından görülebileceğini değiştirmek için <strong>Daha fazla</strong> menüsünü açın, <strong>Tablo ayarları</strong>’nı seçin ve <strong>Kimler görebilir ve değiştirebilir</strong>’i değiştirin. Bir projenin tablosunu tüm ekibe açmak yalnızca o projeyi değiştirebilen kişiye önerilir ve yalnızca bir kişi yapabilir, asla bir ajan değil. Erişimi tek bir projeyle sınırlamak için listeden proje adını seçin. Listeyi açmak erişimi değiştirmez.",
         "Birinin göremediği bir tablo onun listesinde görünmez. Ekipler birbirlerinin tablolarını asla görmez."
       ]
     },

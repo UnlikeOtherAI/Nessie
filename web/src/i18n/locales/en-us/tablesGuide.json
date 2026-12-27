@@ -142,7 +142,7 @@
       "items": [
         "A table belongs to the whole team unless you limit it to a project. Then whoever can see that project can see it: everyone in the team for a public project, the project's members and the organization's owners and admins for a protected one.",
         "Anyone who can see a table can change its rows and its columns. History and undo are the safety net.",
-        "To change who can see a table, open its <strong>More</strong> menu, choose <strong>Table settings</strong> and change <strong>Who can see and change it</strong>. Opening a project's table to the whole team is offered only to someone who can change that project, and only a person can do it, never an agent.",
+        "To change who can see a table, open its <strong>More</strong> menu, choose <strong>Table settings</strong> and change <strong>Who can see and change it</strong>. Opening a project's table to the whole team is offered only to someone who can change that project, and only a person can do it, never an agent. To limit access to one project, choose its name from the list. Opening the list leaves access unchanged.",
         "A table someone cannot see does not appear in their list. Teams never see each other's tables."
       ]
     },

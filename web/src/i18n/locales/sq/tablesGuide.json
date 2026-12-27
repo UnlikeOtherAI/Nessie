@@ -142,7 +142,7 @@
       "items": [
         "Një tabelë i përket gjithë ekipit, përveç nëse e kufizoni në një projekt. Atëherë e sheh kushdo që mund ta shohë atë projekt: gjithë ekipi për një projekt publik; anëtarët e projektit dhe pronarët dhe administratorët e organizatës për një projekt të mbrojtur.",
         "Kushdo që mund ta shohë një tabelë mund t’i ndryshojë rreshtat dhe kolonat e saj. Historiku dhe zhbërja janë rrjeta sigurie.",
-        "Për të ndryshuar kush mund ta shohë një tabelë, hapni menunë e saj <strong>Më shumë</strong>, zgjidhni <strong>Cilësimet e tabelës</strong> dhe ndryshoni <strong>Kush e sheh dhe e ndryshon</strong>. Hapja e tabelës së një projekti për gjithë ekipin i ofrohet vetëm atij që mund ta ndryshojë atë projekt, dhe vetëm një personi, kurrë një agjenti.",
+        "Për të ndryshuar kush mund ta shohë një tabelë, hapni menunë e saj <strong>Më shumë</strong>, zgjidhni <strong>Cilësimet e tabelës</strong> dhe ndryshoni <strong>Kush e sheh dhe e ndryshon</strong>. Hapja e tabelës së një projekti për gjithë ekipin i ofrohet vetëm atij që mund ta ndryshojë atë projekt, dhe vetëm një personi, kurrë një agjenti. Për të kufizuar qasjen në një projekt, zgjidhni emrin e tij nga lista. Hapja e listës nuk e ndryshon qasjen.",
         "Një tabelë që dikush nuk mund ta shohë nuk shfaqet në listën e tij. Ekipet kurrë nuk shohin tabelat e njëri-tjetrit."
       ]
     },

@@ -19,9 +19,6 @@ type TableSettingsDialogProps = {
   open: boolean
 }
 
-const audienceOf = (projectId: string | null): TableAudience =>
-  projectId ? { kind: 'project', projectId } : { kind: 'team' }
-
 export const TableSettingsDialog = ({ detail, onClose, onDelete, open }: TableSettingsDialogProps) => {
   const { t } = useTranslation('tables')
   const team = useSessionTeam()
@@ -31,7 +28,11 @@ export const TableSettingsDialog = ({ detail, onClose, onDelete, open }: TableSe
   const [name, setName] = useState(table.name)
   const [description, setDescription] = useState(table.description)
   const [widening, setWidening] = useState(false)
-  const audience = audienceOf(table.projectId)
+  // Opening the picker is not a change of access. The current team retains
+  // access until the person actually chooses a project.
+  const [choosingProject, setChoosingProject] = useState(false)
+  const audience: TableAudience = table.projectId || choosingProject
+    ? { kind: 'project', projectId: table.projectId } : { kind: 'team' }
 
   const saveName = () => {
     const trimmed = name.trim()
@@ -40,10 +41,15 @@ export const TableSettingsDialog = ({ detail, onClose, onDelete, open }: TableSe
   }
   const changeAudience = (next: TableAudience) => {
     if (next.kind === 'team') {
+      setChoosingProject(false)
       if (table.projectId) setWidening(true)
       return
     }
-    if (next.projectId && next.projectId !== table.projectId) autosave.save({ projectId: next.projectId })
+    if (!next.projectId) {
+      setChoosingProject(true)
+      return
+    }
+    if (next.projectId !== table.projectId) autosave.save({ projectId: next.projectId })
   }
 
   return (

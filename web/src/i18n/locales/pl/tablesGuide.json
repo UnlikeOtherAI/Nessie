@@ -142,7 +142,7 @@
       "items": [
         "Tabela należy do całego zespołu, chyba że ograniczysz ją do projektu. Wtedy widzi ją każdy, kto widzi ten projekt: cały zespół przy projekcie publicznym, członkowie projektu oraz właściciele i administratorzy organizacji przy chronionym.",
         "Każdy, kto widzi tabelę, może też zmieniać jej wiersze i kolumny. Historia i cofanie to siatka bezpieczeństwa.",
-        "Aby zmienić, kto widzi tabelę, otwórz jej menu <strong>Więcej</strong>, wybierz <strong>Ustawienia tabeli</strong> i zmień <strong>Kto może ją widzieć i zmieniać</strong>. Otwarcie tabeli projektu dla całego zespołu jest proponowane tylko osobie, która może zmieniać ten projekt, i tylko człowiek może to zrobić, nigdy agent.",
+        "Aby zmienić, kto widzi tabelę, otwórz jej menu <strong>Więcej</strong>, wybierz <strong>Ustawienia tabeli</strong> i zmień <strong>Kto może ją widzieć i zmieniać</strong>. Otwarcie tabeli projektu dla całego zespołu jest proponowane tylko osobie, która może zmieniać ten projekt, i tylko człowiek może to zrobić, nigdy agent. Aby ograniczyć dostęp do jednego projektu, wybierz jego nazwę z listy. Samo otwarcie listy nie zmienia dostępu.",
         "Tabela, której ktoś nie może zobaczyć, nie pojawia się na jego liście. Zespoły nigdy nie widzą tabel innych zespołów."
       ]
     },

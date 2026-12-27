@@ -142,7 +142,7 @@
       "items": [
         "Een tabel hoort bij het hele team, tenzij je hem tot een project beperkt. Dan ziet hem iedereen die het project kan zien: iedereen in het team bij een openbaar project, en de projectleden en de eigenaren en beheerders van de organisatie bij een beschermd project.",
         "Wie een tabel kan zien, kan de rijen en kolommen wijzigen. Geschiedenis en ongedaan maken zijn het vangnet.",
-        "Om te wijzigen wie een tabel kan zien, open je het menu <strong>Meer</strong>, kies je <strong>Tabelinstellingen</strong> en wijzig je <strong>Wie kan het zien en wijzigen</strong>. Een projecttabel voor het hele team openzetten wordt alleen aangeboden aan iemand die dat project kan wijzigen, en alleen aan een persoon, nooit aan een agent.",
+        "Om te wijzigen wie een tabel kan zien, open je het menu <strong>Meer</strong>, kies je <strong>Tabelinstellingen</strong> en wijzig je <strong>Wie kan het zien en wijzigen</strong>. Een projecttabel voor het hele team openzetten wordt alleen aangeboden aan iemand die dat project kan wijzigen, en alleen aan een persoon, nooit aan een agent. Kies de projectnaam in de lijst om de toegang tot één project te beperken. Alleen de lijst openen verandert de toegang niet.",
         "Een tabel die iemand niet kan zien, verschijnt niet in zijn lijst. Teams zien nooit de tabellen van andere teams."
       ]
     },

@@ -142,7 +142,7 @@
       "items": [
         "A tábla az egész csapaté, hacsak nem korlátozta egy projektre. Ekkor azt láthatja mindenki, aki az adott projektet láthatja: nyilvános projektnél a csapat minden tagja, védettnél a projekt tagjai és a szervezet tulajdonosai és adminisztrátorai.",
         "Aki láthatja a táblát, az sorait és oszlopait is módosíthatja. Az előzmények és a visszavonás a biztonsági háló.",
-        "Annak módosításához, hogy ki láthatja a táblát, nyissa meg a tábla <strong>Továbbiak</strong> menüjét, válassza a <strong>Tábla beállításai</strong> lehetőséget, és módosítsa a <strong>Ki láthatja és módosíthatja</strong> beállítást. Egy projekt tábláját az egész csapatnak csak az a személy nyithatja meg, aki az adott projektet módosíthatja, és ezt csak személy teheti meg, soha nem ügynök.",
+        "Annak módosításához, hogy ki láthatja a táblát, nyissa meg a tábla <strong>Továbbiak</strong> menüjét, válassza a <strong>Tábla beállításai</strong> lehetőséget, és módosítsa a <strong>Ki láthatja és módosíthatja</strong> beállítást. Egy projekt tábláját az egész csapatnak csak az a személy nyithatja meg, aki az adott projektet módosíthatja, és ezt csak személy teheti meg, soha nem ügynök. Ha egy projektre szeretné korlátozni a hozzáférést, válassza ki a nevét a listából. A lista megnyitása nem változtat a hozzáférésen.",
         "Az a tábla, amelyet valaki nem láthat, nem jelenik meg a listájában. A csapatok soha nem látják egymás tábláit."
       ]
     },

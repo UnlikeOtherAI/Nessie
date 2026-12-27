@@ -142,7 +142,7 @@
       "items": [
         "O tabelă aparține întregii echipe, dacă nu o limitați la un proiect. Atunci o vede oricine poate vedea proiectul: toți din echipă pentru un proiect public, iar membrii proiectului și proprietarii și administratorii organizației pentru unul protejat.",
         "Oricine poate vedea o tabelă poate modifica rândurile și coloanele ei. Istoricul și anularea sunt plasa de siguranță.",
-        "Ca să schimbați cine poate vedea o tabelă, deschideți meniul ei <strong>Mai multe</strong>, alegeți <strong>Setările tabelei</strong> și schimbați <strong>Cine poate vedea și modifica</strong>. Deschiderea unei tabele de proiect pentru toată echipa este oferită doar celui care poate modifica acel proiect, și doar unei persoane, niciodată unui agent.",
+        "Ca să schimbați cine poate vedea o tabelă, deschideți meniul ei <strong>Mai multe</strong>, alegeți <strong>Setările tabelei</strong> și schimbați <strong>Cine poate vedea și modifica</strong>. Deschiderea unei tabele de proiect pentru toată echipa este oferită doar celui care poate modifica acel proiect, și doar unei persoane, niciodată unui agent. Pentru a limita accesul la un singur proiect, alege-i numele din listă. Deschiderea listei nu schimbă accesul.",
         "O tabelă pe care cineva nu o poate vedea nu apare în lista lui. Echipele nu văd niciodată tabelele altor echipe."
       ]
     },

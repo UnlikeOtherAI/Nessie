@@ -81,6 +81,8 @@ Sole gate: `tableAccess` (`packages/team-data/src/access.ts`). Read = write. Unr
 |Empty bin (`POST /api/v1/tables/bin/empty`)|`requireOrgAdmin` (sole irreversible act)|
 |Agent (`worker/src/run/pa-tools/table-viewer.ts`)|Live person = person's access in run team; unattended = team + room's project. Recorded as agent + run. Category `tables` (withheld from customer/visitor/untrusted wakes)|
 
+In the web picker, **Only one project** asks for a project. Opening that choice sends no update. New tables and imports need a project selection before submission. Table settings saves the selected project immediately. A project supplied by the route remains selected when the form opens.
+
 Tests: `packages/team-data/test/history-access-db.test.ts`, `api/test/tables-routes-db.test.ts`, `worker/src/run/pa-tools/table-tools.test.ts`.
 
 ## A read stamps the table's audience; a write is a publication to it

@@ -142,7 +142,7 @@
       "items": [
         "Tabela pripada celotni ekipi, razen če jo omejite na projekt. Potem jo vidi, kdor lahko vidi ta projekt: vsa ekipa pri javnem projektu, člani projekta ter lastniki in skrbniki organizacije pri zaščitenem.",
         "Kdor lahko vidi tabelo, lahko spreminja tudi njene vrstice in stolpce. Zgodovina in razveljavitev sta varnostna mreža.",
-        "Če želite spremeniti, kdo lahko vidi tabelo, odprite njen meni <strong>Več</strong>, izberite <strong>Nastavitve tabele</strong> in spremenite <strong>Kdo jo lahko vidi in spreminja</strong>. Odprtje tabele projekta vsej ekipi se ponudi samo osebi, ki lahko spreminja ta projekt, in to lahko naredi samo človek, nikoli agent.",
+        "Če želite spremeniti, kdo lahko vidi tabelo, odprite njen meni <strong>Več</strong>, izberite <strong>Nastavitve tabele</strong> in spremenite <strong>Kdo jo lahko vidi in spreminja</strong>. Odprtje tabele projekta vsej ekipi se ponudi samo osebi, ki lahko spreminja ta projekt, in to lahko naredi samo človek, nikoli agent. Če želite dostop omejiti na en projekt, na seznamu izberite njegovo ime. Če seznam samo odprete, se dostop ne spremeni.",
         "Tabela, ki je nekdo ne more videti, se v njegovem seznamu ne prikaže. Ekipe nikoli ne vidijo tabel drugih ekip."
       ]
     },

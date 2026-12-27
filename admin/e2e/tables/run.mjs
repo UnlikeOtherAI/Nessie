@@ -348,6 +348,10 @@ const listJourneys = async (page) => {
   await create('list=first&create=ok')
   await page.locator('main[data-fixture-path="/knowledge-base/tables/7b000000-0000-4000-8000-000000000007"]').waitFor()
   await see(page, 'Harbour stalls')
+  await see(page, 'No rows yet.')
+  for (const name of ['Name', 'Notes', 'Done']) {
+    await page.getByRole('button', { name: `Options for the column ${name}`, exact: true }).waitFor()
+  }
   // While the database is being made the list waits in words and tries again by itself.
   await create('list=first&create=preparing')
   await see(page, 'Getting Tables ready for your team…')
@@ -365,11 +369,30 @@ const listJourneys = async (page) => {
   // ChoiceGroup lays a real radio over the whole card, including its label.
   const dialog = page.getByRole('dialog')
   await dialog.getByText('Only one project', { exact: true }).waitFor()
-  await dialog.getByRole('radio', {
+  const onlyProject = dialog.getByRole('radio', {
     exact: true, name: 'Only one project Only people in that project, and their agents.',
-  }).check()
+  })
+  await onlyProject.check()
   // The field's name carries the required mark after it.
-  await page.getByRole('combobox', { name: /^Project\b/ }).waitFor()
+  const project = dialog.getByRole('combobox', { name: /^Project\b/ })
+  await project.waitFor()
+  assert.equal(await project.inputValue(), '')
+  await dialog.getByLabel('Name').fill('Quayside')
+  await dialog.getByRole('button', { name: 'Create table' }).click()
+  await dialog.getByText('Required', { exact: true }).waitFor()
+  assert.equal(await page.evaluate(() => window.tablesFixture.creates()), 0)
+  // Opening the same picker in settings must not silently save the first project.
+  await page.goto(`${FIXTURE}?page=table&open=More`)
+  await page.getByRole('menuitem', { name: 'Table settings' }).click()
+  await onlyProject.check()
+  await project.getByRole('option', { name: 'Riverside events' }).waitFor({ state: 'attached' })
+  assert.equal(await project.inputValue(), '')
+  assert.deepEqual(await page.evaluate(() => window.tablesFixture.updates()), [])
+  await project.selectOption({ label: 'Riverside events' })
+  await page.waitForFunction(() => window.tablesFixture.updates().length > 0)
+  assert.deepEqual(await page.evaluate(() => window.tablesFixture.updates()), [
+    { projectId: '7a000000-0000-4000-8000-0000000000e1' },
+  ])
   // Widening a project's table to the whole team is said first.
   await page.goto(`${FIXTURE}?page=table&tableId=plain&open=More`)
   await page.getByRole('menuitem', { name: 'Table settings' }).click()

@@ -1,5 +1,5 @@
 import {
-  TABLE_DEFAULT_LIMITS, type TableColumn, type TableColumnDefinition, type TableColumnUpdate, type TableCreateRequest,
+  TABLE_DEFAULT_LIMITS, TableColumnSchema, type TableColumn, type TableColumnDefinition, type TableColumnUpdate, type TableCreateRequest,
   type TableDetailResponse, type TableListItem, type TableListResponse, type TableQuery, type TableUpdateRequest,
   type TableViewUpdateRequest, type TableWriteRowsRequest,
 } from '@nessie/schemas'
@@ -68,6 +68,7 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
     return current
   }
   let creates = 0
+  const updates: TableUpdateRequest[] = []
   const query = installQueryApi(switches.query)
   const transfer = installTransferApi(switches.transfer, (table) => tables.set(table.id, table))
   // Scout, at work: each announced change ticks Researched on one Venues row first.
@@ -106,6 +107,10 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
         description: request.description ?? '', rows: 0, columns: request.columns?.length ?? 0, by: ASHA, minutes: 0,
         project: request.projectId ? PROJECTS.find((project) => project.id === request.projectId) ?? null : null })
       tables.set(created.id, created)
+      const columns = (request.columns ?? []).map((definition, index) =>
+        TableColumnSchema.parse(servedColumn(definition, index + 1)))
+      details.set(created.id, detailOf(created, { columns }))
+      grids.set(created.id, installGridApi(switches.grid, []))
       return ok(detail(created.id))
     }
     if (path === '/api/v1/tables/bin' && method === 'GET') {
@@ -129,6 +134,7 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
       if (rest === '' && method === 'GET') return ok(current)
       if (rest === '' && method === 'PATCH') {
         const update = body as TableUpdateRequest
+        updates.push(update)
         const project = update.projectId === undefined ? table.project
           : PROJECTS.find((candidate) => candidate.id === update.projectId) ?? null
         tables.set(table.id, { ...table, ...(update.name ? { name: update.name } : {}),
@@ -222,6 +228,7 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
   }) as typeof window.fetch
   return {
     creates: () => creates,
+    updates: () => updates,
     transfer,
     /** The row writes the grid sent to a table, oldest first, for a journey to check. */
     writes: (tableId: string) => grids.get(tableId)?.writes ?? [],

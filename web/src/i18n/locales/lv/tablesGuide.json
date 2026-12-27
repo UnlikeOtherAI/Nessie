@@ -142,7 +142,7 @@
       "items": [
         "Tabula pieder visai komandai, ja vien to neierobežojat ar projektu. Tad to redz ikviens, kas var redzēt projektu: visi komandā publiskam projektam, bet projekta dalībnieki un organizācijas īpašnieki un administratori – aizsargātam.",
         "Ikviens, kas var redzēt tabulu, var mainīt tās rindas un kolonnas. Vēsture un atsaukšana ir drošības tīkls.",
-        "Lai mainītu, kas var redzēt tabulu, atveriet tās izvēlni <strong>Vairāk</strong>, izvēlieties <strong>Tabulas iestatījumi</strong> un mainiet <strong>Kas var redzēt un mainīt</strong>. Projekta tabulas atvēršana visai komandai tiek piedāvāta tikai tam, kas var mainīt šo projektu, un tikai personai, nevis aģentam.",
+        "Lai mainītu, kas var redzēt tabulu, atveriet tās izvēlni <strong>Vairāk</strong>, izvēlieties <strong>Tabulas iestatījumi</strong> un mainiet <strong>Kas var redzēt un mainīt</strong>. Projekta tabulas atvēršana visai komandai tiek piedāvāta tikai tam, kas var mainīt šo projektu, un tikai personai, nevis aģentam. Lai ierobežotu piekļuvi vienam projektam, sarakstā izvēlieties tā nosaukumu. Atverot sarakstu, piekļuve nemainās.",
         "Tabula, ko kāds nevar redzēt, viņa sarakstā neparādās. Komandas nekad neredz citu komandu tabulas."
       ]
     },
