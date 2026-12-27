@@ -189,7 +189,8 @@
       "after": [
         "Nessie atzīmē to, kas ir vērts uzmanības: cilvēks divās maiņās vienlaikus, prombūtnē vai ārpus darba laika, pārāk īss brauciens, pārāk maz atpūtas, furgons izmantots divreiz vai pārāk maz cilvēku. Nessie brīdina, bet nekad neaptur.",
         "Tam, kas plānoja maiņu, paziņo, kad kāds no tās dalībniekiem nevar piedalīties. Ja maiņai vēl vajadzīgi cilvēki, jebkurš komandas dalībnieks var nospiest <strong>Uzņemties šo maiņu</strong>.",
-        "Tas, kas ieplānots projektam, uzdevumam vai klientam, uzskaitīts arī tā atsevišķajā lapā, sadaļā <strong>Ieplānots</strong>."
+        "Tas, kas ieplānots projektam, uzdevumam vai klientam, uzskaitīts arī tā atsevišķajā lapā, sadaļā <strong>Ieplānots</strong>.",
+        "Dienas skatā ar bultiņām var pāriet par vienu dienu uz priekšu vai atpakaļ. Tiek publicēti tikai šīs dienas melnraksti. Ja vieta ir saglabāta, bet maiņa nav, atstājiet saglabāto vietu atlasītu un mēģiniet vēlreiz."
       ]
     },
     "calendar": {

@@ -45,8 +45,14 @@ export const phone = async ({ check, kit, prisma, session, world }) => {
     }
     check('390 px: her day, week, month and list fit a phone, with a strip of days to press')
 
-    await kit.goto(page, `/calendar?tab=shifts&day=${MONDAY}`)
+    await kit.goto(page, `/calendar?tab=shifts&view=week&day=${MONDAY}`)
     await page.locator('.cal-cards .cal-shift').first().waitFor()
+    assert.equal(await page.locator('.cal-planbar-drafts').count(), 0, 'Monday cannot publish Thursday’s drafts')
+    await page.getByRole('button', { name: en.step.day.on, exact: true }).tap()
+    await page.waitForURL(url => url.searchParams.get('day') === DAY.tue)
+    await page.getByRole('button', { name: en.step.day.back, exact: true }).tap()
+    await page.waitForURL(url => url.searchParams.get('day') === MONDAY)
+    check('390 px: a weekly Shifts link opens a day and the arrows move one day at a time')
     await kit.fits(page, 'shifts on a phone')
     await kit.pressable(page, '.cal-toolbar, .cal-planbar, .cal-cards', 'shifts on a phone')
     await kit.shot(page, '390-shifts-day')

@@ -189,7 +189,8 @@
       "after": [
         "Nessie markerar det som är värt en titt: någon på två pass samtidigt, borta eller utanför sin arbetstid, en körning som är för kort, för lite vila, ett fordon taget två gånger eller för få personer. Den varnar dig och stoppar dig aldrig.",
         "Den som planerade ett pass får veta när någon på det inte kan göra det. Om ett pass fortfarande behöver folk kan vem som helst i teamet trycka på <strong>Ta det här passet</strong>.",
-        "Det som är planerat för ett projekt, en ticket eller en kund visas också på dess egen sida, under <strong>Planerat</strong>."
+        "Det som är planerat för ett projekt, en ticket eller en kund visas också på dess egen sida, under <strong>Planerat</strong>.",
+        "I dagsvyn flyttar pilarna datumet en dag i taget. Bara utkasten för den dagen publiceras. Om platsen har sparats men inte arbetspasset låter du den sparade platsen vara vald och försöker igen."
       ]
     },
     "calendar": {

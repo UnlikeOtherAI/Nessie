@@ -189,7 +189,8 @@
       "after": [
         "Nessie označí, co stojí za pozornost: někdo na dvou směnách naráz, pryč nebo mimo pracovní dobu, cesta, která je moc krátká, málo odpočinku, dodávka rezervovaná dvakrát, nebo málo lidí. Upozorní vás a nikdy vás nezastaví.",
         "Ten, kdo směnu naplánoval, se dozví, když na ní někdo nemůže. Pokud směně ještě chybí lidé, může kdokoli v týmu stisknout <strong>Převzít tuto směnu</strong>.",
-        "Co je naplánováno pro projekt, úkol nebo zákazníka, je také na jeho vlastní stránce, v části <strong>Naplánováno</strong>."
+        "Co je naplánováno pro projekt, úkol nebo zákazníka, je také na jeho vlastní stránce, v části <strong>Naplánováno</strong>.",
+        "V denním zobrazení se šipkami posunete o jeden den. Zveřejní se jen koncepty na daný den. Pokud se místo uloží, ale směna ne, nechte uložené místo vybrané a zkuste to znovu."
       ]
     },
     "calendar": {

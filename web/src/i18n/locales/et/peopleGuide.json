@@ -189,7 +189,8 @@
       "after": [
         "Nessie märgib, mida tasub vaadata: keegi on kahes vahetuses korraga, on eemal või väljaspool tööaega, sõit on liiga lühike, liiga vähe puhkust, sama kaubik on võetud kaks korda või liiga vähe inimesi. See hoiatab sind ega peata kunagi.",
         "Vahetuse planeerijale antakse teada, kui keegi vahetuses ei saa seda teha. Kui vahetus vajab veel inimesi, võib iga meeskonnaliige vajutada <strong>Võta see vahetus</strong>.",
-        "Projekti, tiketi või kliendi jaoks planeeritu on loetletud ka selle oma lehel jaotises <strong>Planeeritud</strong>."
+        "Projekti, tiketi või kliendi jaoks planeeritu on loetletud ka selle oma lehel jaotises <strong>Planeeritud</strong>.",
+        "Päevavaates liigute nooltega ühe päeva kaupa. Avaldatakse ainult selle päeva mustandid. Kui koht salvestati, aga vahetus jäi salvestamata, jätke salvestatud koht valituks ja proovige uuesti."
       ]
     },
     "calendar": {

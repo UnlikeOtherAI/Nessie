@@ -189,7 +189,8 @@
       "after": [
         "Nessie obeležava ono što vredi pogledati: neko na dve smene istovremeno, odsutan ili van radnog vremena, putovanje koje je prekratko, premalo odmora, kombi zauzet dva puta ili premalo ljudi. Upozori vas i nikada vas ne zaustavlja.",
         "Onaj ko je planirao smenu dobija obaveštenje kada neko na njoj ne može da je obavi. Ako smeni još trebaju ljudi, bilo ko u timu može da pritisne <strong>Preuzmi ovu smenu</strong>.",
-        "Ono što je isplanirano za projekat, zadatak ili klijenta prikazuje se i na njegovoj stranici, pod <strong>Planirano</strong>."
+        "Ono što je isplanirano za projekat, zadatak ili klijenta prikazuje se i na njegovoj stranici, pod <strong>Planirano</strong>.",
+        "U dnevnom prikazu strelice pomeraju datum za jedan dan. Objavljuju se samo nacrti za taj dan. Ako je mesto sačuvano, a smena nije, ostavite sačuvano mesto izabrano i pokušajte ponovo."
       ]
     },
     "calendar": {

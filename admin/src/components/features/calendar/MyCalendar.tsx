@@ -139,7 +139,7 @@ export const MyCalendar = ({ onNew }: { onNew: (start: EventStart) => void }) =>
   return (
     <DndContext {...drag.context}>
       <div className="cal" data-layout={single ? 'single' : 'split'} ref={root}>
-        <CalendarDates plan={plan} views={PLAN_VIEWS} words={words} />
+        <CalendarDates plan={plan} words={words} />
         <OwnCalendarStep self={self} />
         {single && view === 'day' ? <DayStrip marked={marked} plan={plan} words={words} /> : null}
         <CalendarProblem query={week}>

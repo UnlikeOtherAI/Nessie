@@ -113,6 +113,20 @@ export const refused = async ({ check, kit, prisma, session, world }) => {
   assert.equal((await prisma.nessieCalendarEvent.findUnique({ where: { id: world.events.worktop.id } })).draft, true)
   await kit.goto(page, `/calendar?tab=shifts&day=${DAY.thu}`)
   const publish = page.getByRole('button', { name: say(en.publish.publish_other, { count: 3 }), exact: true })
+  await publish.waitFor()
+  const nextWeek = page.getByRole('button', { name: en.step.week.on, exact: true })
+  const { promise: resumed, resolve: release } = Promise.withResolvers()
+  await page.route('**/api/v1/comms/calendar/schedule?*', async route => {
+    await resumed
+    await route.fallback()
+  }, { times: 1 })
+  try {
+    const held = page.waitForRequest('**/api/v1/comms/calendar/schedule?*')
+    await nextWeek.click()
+    await held
+    assert.equal(await publish.count(), 0, 'the previous week cannot be published while the next one loads')
+  } finally { release() }
+  await press(page, en.step.week.back)
   await publish.click()
   await beside(page.locator('.cal-planbar'), 'publishing again')
   refusing = false
@@ -120,5 +134,28 @@ export const refused = async ({ check, kit, prisma, session, world }) => {
   await page.locator('.cal-planbar-drafts').waitFor({ state: 'detached' })
   assert.equal(await page.getByText(en.problem.failed).count(), 0, 'the message is gone')
   check('1280 px: pressed again when the server answers, it saves and the message goes')
+
+  // Keep the place successfully, then refuse only the shift. A retry must reuse that place.
+  await page.route('**/api/v1/comms/calendars/*/events', route => route.fulfill({
+    status: 409, json: { error: { code: 'CONFLICT', message: 'refused by the journey' } },
+  }), { times: 1 })
+  await press(page, en.new.shift)
+  const shift = page.getByRole('dialog', { name: en.new.shift })
+  const title = 'Measure the workshop'
+  const name = 'East workshop'
+  await shift.locator('#cal-event-title').fill(title)
+  await shift.locator('#cal-event-place-written').fill(name)
+  await shift.getByRole('checkbox', { name: en.place.keep }).check()
+  await press(shift, en.save.draft)
+  await shift.getByRole('alert').filter({ hasText: en.problem.failed }).waitFor()
+  assert.equal(await shift.locator('#cal-event-place option:checked').textContent(), name)
+  const placeId = await shift.locator('#cal-event-place').inputValue()
+  await press(shift, en.save.draft)
+  await shift.waitFor({ state: 'detached' })
+  const teamId = session.teamId
+  assert.equal(await prisma.nessieCalendarPlace.count({ where: { teamId, name } }), 1)
+  const saved = await prisma.nessieCalendarEvent.findFirstOrThrow({ where: { teamId, title } })
+  assert.equal(saved.placeId, placeId)
+  check('1280 px: a shift refused after its place was saved uses that same place on retry')
   await close()
 }

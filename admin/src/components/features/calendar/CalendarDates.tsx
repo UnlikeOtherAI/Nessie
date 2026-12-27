@@ -12,15 +12,14 @@ import type { CalendarWords } from './useCalendarWords'
  * The dates row every part of the Calendar opens with: back, the days shown,
  * on, today, and how much time to see at once.
  */
-export const CalendarDates = <V extends PlanView>({ plan, views, words, children }: {
+export const CalendarDates = <V extends PlanView>({ plan, words, children }: {
   plan: CalendarPlan<V>
-  views: readonly V[]
   words: CalendarWords
   /** The part's own controls, after the views. */
   children?: ReactNode
 }) => {
   const { t } = useTranslation('calendarPlan')
-  const { view } = plan
+  const { view, views } = plan
   return (
     <div className="cal-toolbar">
       <div className="cal-dates">

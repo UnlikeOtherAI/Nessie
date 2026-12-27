@@ -26,10 +26,13 @@ import { detailInOwnDays, linkedInOwnDays, scheduleInOwnDays } from './own-days'
 const EVENTS = '/api/v1/comms/calendars/events'
 const changed = [teamCalendarKeys.all] as const
 
-export const useCalendarSchedule = (teamId: string | null, from: string, to: string, enabled = true) =>
+export const useCalendarSchedule = (teamId: string | null, from: string, to: string, {
+  enabled = true, keepPrevious = false,
+}: { enabled?: boolean; keepPrevious?: boolean } = {}) =>
   useApiQuery<CalendarSchedule>({
     enabled: enabled && Boolean(teamId),
-    keepPrevious: true,
+    // Shifts can publish every draft in the returned range. Never offer the old range under new dates.
+    keepPrevious,
     path: withQueryParams('/api/v1/comms/calendar/schedule', { from, to }),
     queryKey: teamCalendarKeys.schedule(teamId, from, to),
     select: scheduleInOwnDays,
@@ -45,7 +48,7 @@ export const usePlanningSetup = (teamId: string | null, enabled = true) => {
   from.setHours(0, 0, 0, 0)
   const to = new Date(from)
   to.setDate(to.getDate() + 1)
-  return useCalendarSchedule(teamId, from.toISOString(), to.toISOString(), enabled)
+  return useCalendarSchedule(teamId, from.toISOString(), to.toISOString(), { enabled })
 }
 
 export const useCalendarEvent = (teamId: string | null, eventId: string) =>

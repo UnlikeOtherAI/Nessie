@@ -189,7 +189,8 @@
       "after": [
         "A Nessie jelzi, ami figyelmet érdemel: valaki két műszakban van egyszerre, távol van, vagy munkaidején kívül esik, az út túl rövid, túl kevés a pihenő, a furgont kétszer foglalták le, vagy túl kevés az ember. Figyelmeztet, de sosem állítja meg.",
         "Aki a műszakot tervezte, értesítést kap, ha valaki nem tud részt venni rajta. Ha egy műszakhoz még kellenek emberek, a csapat bármely tagja megnyomhatja a <strong>Vállalom ezt a műszakot</strong> gombot.",
-        "Ami egy projekthez, feladathoz vagy ügyfélhez van tervezve, az annak saját oldalán is megjelenik, a <strong>Tervezve</strong> rész alatt."
+        "Ami egy projekthez, feladathoz vagy ügyfélhez van tervezve, az annak saját oldalán is megjelenik, a <strong>Tervezve</strong> rész alatt.",
+        "A napi nézetben a nyilakkal egy napot léphet előre vagy hátra. Csak az adott nap piszkozatai kerülnek közzétételre. Ha a helyszínt sikerült menteni, de a műszakot nem, hagyja kijelölve a mentett helyszínt, és próbálja újra."
       ]
     },
     "calendar": {
