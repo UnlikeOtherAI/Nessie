@@ -48,6 +48,10 @@ export type ChatModule = {
   takeScreenshot(generation: string): Promise<boolean>
   /** Android asks for the text of a team recording here. iOS asks the server itself. */
   transcribeTeamSegment?(id: string, pcm: string): Promise<string>
+  /** Pure-OkHttp WebSocket bridge on Android so ActivityFeed avoids RN WebSocketModule/CookieManager. */
+  socketOpen?(id: string, url: string): void
+  socketSend?(id: string, data: string): void
+  socketClose?(id: string): void
   addListener(event: 'onMore', listener: (event: NativeMoreEvent) => void): { remove(): void }
   addListener(event: 'onCreation', listener: (event: NativeChatAction) => void): { remove(): void }
   addListener(event: 'onStatusInk', listener: () => void): { remove(): void }
@@ -57,6 +61,9 @@ export type ChatModule = {
   /** The device was shaken, and what is on screen may be photographed. */
   addListener(event: 'onShake', listener: () => void): { remove(): void }
   addListener(event: 'onDrawing', listener: (message: { id: string; request: string }) => void): { remove(): void }
+  addListener(event: 'onSocket', listener: (message: { id: string; type: string; data?: string }) => void): {
+    remove(): void
+  }
 }
 export type NativeMoreEvent =
   | { type: 'select'; id: string }

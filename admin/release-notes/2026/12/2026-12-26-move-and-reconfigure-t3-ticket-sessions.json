@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Ticket agents can switch T3 providers and move sessions between Computers",
+  "changes": [
+    "Added dev_thread_configure (backed by T3 Code's native t3_thread_configure) so the CTO agent can switch an idle ticket session's provider, model, or effort to any live option available on that Computer.",
+    "Added dev_thread_move so the CTO agent can move an active ticket session to another granted Computer with the required provider or capacity while keeping the same session ID, branch, and linked pull request.",
+    "Nessie now automatically follows a ticket session that switches its own provider/model via t3_thread_configure or moves itself to another granted Computer via t3_thread_handoff across reads, sends, wake sweeps, and pull request feedback delivery.",
+    "Surfaced stored T3 environment IDs (t3EnvironmentId) in dev_machines when available and updated the t3-mcp and implement CTO skills."
+  ]
+}

@@ -23,6 +23,8 @@ class NessieImmersiveModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("NessieImmersive")
 
+    OnCreate { NessieMemoryTrim.configureScudo() }
+
     Function("isSupported") { true }
 
     // The window belongs to the UI thread; `Queues.MAIN` is what lets the

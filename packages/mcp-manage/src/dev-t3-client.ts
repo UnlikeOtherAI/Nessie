@@ -97,6 +97,9 @@ const outputs = {
     executedEffort: id.nullish().catch(undefined) }),
   t3_thread_send: z.object({ threadId: id, runId: id, messageId: id, status: runStatus,
     delivery: z.enum(['started', 'queued', 'steered', 'restarted']) }),
+  t3_thread_configure: z.object({ threadId: id,
+    modelSelection: z.object({ instanceId: id, model: id, options: selectionOptions.optional() }),
+    runtimeMode: z.string().optional(), interactionMode: z.string().optional() }),
   t3_thread_read: z.object({ thread, recentRuns: z.array(z.object({
     runId: id, status: runStatus, startedAt: z.string().datetime().nullable(),
     providerInstanceId: id, model: id, effort: id.nullish(),
@@ -197,6 +200,8 @@ export class DevT3Client {
       if (code && (name === 't3_thread_launch' && refusals.has(code)
         || name === 't3_thread_send' && ['thread_not_sendable', 'thread_not_found'].includes(code)
         || name === 't3_thread_read' && code === 'thread_not_found'
+        || name === 't3_thread_configure'
+          && (refusals.has(code) || ['thread_not_found', 'thread_not_writable', 'thread_not_sendable'].includes(code))
         || (name === 't3_thread_organize' || name === 't3_thread_group')
           && (refusals.has(code) || ['thread_not_found', 'thread_not_writable', 'groups_disabled'].includes(code)))) {
         throw new DevT3Refusal(code)
@@ -305,6 +310,26 @@ export class DevT3Client {
     return result
   }
 
+  async configure(threadId: string, modelSelection?: {
+    instanceId: string; model: string; options?: { id: string; value: string | boolean }[]
+  }) {
+    const options = modelSelection?.options?.length
+      ? Object.fromEntries(modelSelection.options.map(option => [option.id, option.value]))
+      : undefined
+    const result = await this.request('t3_thread_configure', {
+      threadId,
+      ...(modelSelection ? {
+        modelSelection: {
+          instanceId: modelSelection.instanceId,
+          model: modelSelection.model,
+          ...(options ? { options } : {}),
+        },
+      } : {}),
+    }, outputs.t3_thread_configure)
+    if (result.threadId !== threadId) throw new DevT3Error('invalid_response')
+    return { ...result, modelSelection: { ...result.modelSelection, options: result.modelSelection.options ?? [] } }
+  }
+
   async pendingQuestions(threadId: string) {
     const result = await this.request('t3_pending_request', { action: 'list', threadId },
       z.object({ requestIds: z.array(itemId).max(100) }))
@@ -381,6 +406,40 @@ export class DevT3Client {
     for (const { threadId, projectId: owner } of page.threads) {
       if (owner !== projectId) continue
       if ((await this.read(threadId, { limit: 1 }, 50)).thread.branch === branch) matches.push(threadId)
+    }
+    return matches.length === 1 ? matches[0]! : null
+  }
+
+  /** A unique live thread on this issued branch (e.g. after `t3_thread_handoff`). Fails closed on ambiguity. */
+  async findBranch(projectId: string, branch: string, excludeThreadId?: string) {
+    const listed: string[] = []
+    let cursor = 0
+    let truncated = false
+    while (listed.length < 200) {
+      const page = await this.request('t3_thread_list', { projectId, settled: false, cursor,
+        limit: Math.min(50, 200 - listed.length) }, outputs.t3_thread_list)
+      if (page.projectId !== projectId) return null
+      for (const row of page.threads) {
+        if (row.projectId === projectId && row.threadId !== excludeThreadId) listed.push(row.threadId)
+      }
+      if (page.nextCursor === null) { truncated = false; break }
+      if (!page.threads.length || page.nextCursor <= cursor) throw new DevT3Error('invalid_response')
+      cursor = page.nextCursor
+      truncated = true
+    }
+    if (truncated) return null
+    const matches: Awaited<ReturnType<DevT3Client['read']>>[] = []
+    for (const threadId of listed) {
+      const read = await this.read(threadId, { limit: 1 }, 50).catch(error => {
+        if (error instanceof DevT3Refusal && error.code === 'thread_not_found') return null
+        throw error
+      })
+      if (!read) continue
+      const { thread: item } = read
+      if (!item.archived && !item.settled && !item.readOnly && item.projectId === projectId && item.branch === branch) {
+        matches.push(read)
+        if (matches.length > 1) return null
+      }
     }
     return matches.length === 1 ? matches[0]! : null
   }

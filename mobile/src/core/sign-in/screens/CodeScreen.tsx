@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import {
   NessieBottomBar, NessieButton, NessieFormField, NessiePageHeader, NessiePageMargin, NessieTextField,
-} from '@nessie/mobile-ui'
+} from '@nessie/mobile-ui/shell'
 import { parseSessionDebugImport, SessionDebugImportError } from '../../../../../admin/src/lib/session-debug-code'
 import { ADMIN_URL } from '../../../app-variant'
 import { problemText, signInCopy } from '../copy'

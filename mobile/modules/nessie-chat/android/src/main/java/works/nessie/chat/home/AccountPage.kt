@@ -10,13 +10,32 @@ import works.nessie.ui.*
 
 /** Only the signed-in account directory may supply an external HTTPS photo.
  * Embedded shell and transcript pictures continue to be data only. */
+internal object AvatarBitmapCache {
+    private const val MAX_BYTES = 2 * 1024 * 1024
+    private val cache = object : android.util.LruCache<String, androidx.compose.ui.graphics.ImageBitmap>(MAX_BYTES) {
+        override fun sizeOf(key: String, value: androidx.compose.ui.graphics.ImageBitmap) =
+            (value.width * value.height * 4).coerceAtLeast(1)
+    }
+
+    fun get(key: String): androidx.compose.ui.graphics.ImageBitmap? = cache.get(key)
+    fun put(key: String, bitmap: androidx.compose.ui.graphics.ImageBitmap) { cache.put(key, bitmap) }
+    fun clear() { cache.evictAll() }
+}
+
 @Composable
 internal fun menuPicture(value: String, account: Boolean = false): BitmapPainter? {
     val public = account && value.startsWith("https://")
     if (!public && !value.startsWith("data:image/")) return null
-    return key(value, public) {
+    val cacheKey = if (public) value else value.hashCode().toString() + ":" + value.length
+    val cached = AvatarBitmapCache.get(cacheKey)
+    if (cached != null) return remember(cached) { BitmapPainter(cached) }
+    return key(cacheKey, public) {
         produceState<BitmapPainter?>(null) {
-            this.value = readingImage(value, public, 160)?.let { BitmapPainter(it) }
+            val decoded = readingImage(value, public, 128)
+            if (decoded != null) {
+                AvatarBitmapCache.put(cacheKey, decoded)
+                this.value = BitmapPainter(decoded)
+            }
         }.value
     }
 }

@@ -127,7 +127,7 @@ Returns `DevUseNow` w/ first code + next change (executor row lock at delivery; 
 | `dev_thread_start`, `dev_thread_recover` | Launch (commits receipt pre-dispatch as `clientRequestId`) / recover by ticket+env+key |
 | `dev_thread_review`, `dev_thread_publish`, `dev_thread_provision` | Separate PR-head review for a delivery policy or workflow / reconcile branch and PR / owner setup approval. In ordinary ticket work, the session starts its own reviewer ([one session per ticket](ticket-writers.md#one-session-per-ticket)). |
 | `dev_thread_coordinate` | Coordinate specialists; answer/escalate eligible questions |
-| `dev_thread_send`, `dev_thread_interrupt`, `dev_thread_read`, `dev_thread_wait` | Message / interrupt / read log / wait ≤30 s |
+| `dev_thread_send`, `dev_thread_configure`, `dev_thread_move`, `dev_thread_interrupt`, `dev_thread_read`, `dev_thread_wait` | Message / switch provider or model via `t3_thread_configure` / move stock session to another Computer / interrupt / read log / wait ≤30 s |
 | `dev_machines` / `dev_t3_readiness` | Capacity + granted envs/projects + pin / dry-run selection check |
 | `dev_pause` / `dev_resume` | Pause / resume |
 

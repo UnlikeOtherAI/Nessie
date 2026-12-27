@@ -61,23 +61,27 @@ internal class BrowserCanvas(
 
     /** Holds the socket open while the screen shows a live session; it ends with the caller's coroutine. */
     suspend fun run(closed: suspend () -> Unit) {
-        while (session.active()) {
-            var code = 0
-            val opened = succeeded {
-                session.browserCanvas(if (watch) "$path/canvas?watch=1" else "$path/canvas") { name, data ->
-                    if (name == "frame") frame(data) else code = data.toIntOrNull() ?: 0
+        try {
+            while (session.active()) {
+                var code = 0
+                val opened = succeeded {
+                    session.browserCanvas(if (watch) "$path/canvas?watch=1" else "$path/canvas") { name, data ->
+                        if (name == "frame") frame(data) else code = data.toIntOrNull() ?: 0
+                    }
                 }
+                if (!opened) code = 0
+                connected = false
+                tabs = emptyList()
+                // Anything but a clean close may have lost a gesture: the person resumes on a fresh connection.
+                if (code != 1000) inputStopped = true
+                preview()
+                closed()
+                // Refused: access or the control lease changed, and only the person's own retry asks again.
+                if (code == 4003) return
+                delay(2000)
             }
-            if (!opened) code = 0
-            connected = false
-            tabs = emptyList()
-            // Anything but a clean close may have lost a gesture: the person resumes on a fresh connection.
-            if (code != 1000) inputStopped = true
-            preview()
-            closed()
-            // Refused: access or the control lease changed, and only the person's own retry asks again.
-            if (code == 4003) return
-            delay(2000)
+        } finally {
+            picture = null
         }
     }
 
