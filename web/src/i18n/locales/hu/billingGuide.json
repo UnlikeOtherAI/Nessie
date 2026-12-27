@@ -41,6 +41,7 @@
     "title": "Előre fizetett használat",
     "text": [
       "A jóváírások mérhető munkát, például MI-használatot és felhőböngészőket fizetnek. Fizetős munka megkezdése előtt ellenőrizd a <strong>Jóváírás-egyenleg</strong> értékét. A telefonszámok külön előfizetéshez tartoznak. A saját szolgáltatói fiókjaid és helyi modelljeid saját finanszírozást használnak.",
+      "Ha elfogynak a tokenek, a számlázásért felelős személy krediteket adhat hozzá. Az App Store-ból letöltött verziókban a csevegésben megjelenő értesítésből elérheti az ügyfélszolgálatot.",
       "Ha elfogynak a jóváírások, a jóváírást igénylő munka szünetel. Ahol felajánlja a rendszer, használd a <strong>Jóváírás kérése</strong> lehetőséget a számlázási kezelő értesítéséhez, vagy keresd meg a csapat adminisztrátorát. Amint újra van jóváírás, próbáld meg magad újra a műveletet."
     ]
   },

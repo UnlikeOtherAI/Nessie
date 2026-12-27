@@ -163,7 +163,7 @@ struct ChatCreditRecoveryNotice: View {
 
   var body: some View {
     NessieNotice(
-      L("We’ve run out of tokens, so we can’t process AI requests right now. Please top up to continue."),
+      L("We’ve run out of tokens. AI requests can resume once a billing manager adds credits."),
       tone: .warning
     ) {
       switch access {

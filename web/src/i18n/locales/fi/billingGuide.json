@@ -41,6 +41,7 @@
     "title": "Ennakkoon maksettu käyttö",
     "text": [
       "Krediitillä maksetaan mittarityöt, kuten tekoäly ja pilviselaimet. Tarkista <strong>Luottosaldo</strong> ennen palkkatyön aloittamista. Puhelinnumeroilla on erillinen liittymä. Omat palveluntarjoajatilit ja paikalliset mallit pitävät oman rahoituksensa.",
+      "Kun tokenit loppuvat, laskutuksesta vastaava henkilö voi lisätä saldoa. App Storesta ladatuissa versioissa hän voi ottaa yhteyttä tukeen keskustelun ilmoituksesta.",
       "Kun opintopisteet loppuvat, opintopisteitä vaativat työt keskeytyvät. Käytä <strong>Pyydä hyvitystä</strong>, jos sitä tarjotaan, jos haluat ilmoittaa laskutusvastaavalle, tai ota yhteyttä tiimisi järjestelmänvalvojaan. Kun krediittejä on saatavilla, yritä toimintoa itse uudelleen."
     ]
   },

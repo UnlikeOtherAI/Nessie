@@ -311,7 +311,7 @@
     }
   },
   "recovery": {
-    "creditsExhausted": "Abbiamo esaurito i token, quindi al momento non possiamo elaborare richieste di IA. Ricarica il credito per continuare.",
+    "creditsExhausted": "Abbiamo esaurito i token. Potremo riprendere a elaborare le richieste di IA quando un responsabile della fatturazione aggiungerà crediti.",
     "manage": "Vai alla fatturazione",
     "member": "Contatta l’amministratore del tuo team per risolvere il problema.",
     "unavailable": "Al momento non possiamo verificare l’accesso alla fatturazione.",

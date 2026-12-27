@@ -47,6 +47,13 @@ try {
     await page.getByText('Cancel private research', { exact: true }).waitFor()
     const visible = await page.locator('main').innerText()
     if (!before) {
+      const notice = page.getByTestId('billing-recovery')
+      await notice.getByText('We’ve run out of tokens. AI requests can resume once a billing manager adds credits.',
+        { exact: true }).waitFor()
+      const next = notice.getByRole('link', { name: sells ? 'Go to billing' : 'Contact support', exact: true })
+      assert.equal(await next.getAttribute('href'), sells ? '/admin/billing' : 'mailto:support@nessie.works')
+      assert.equal(await notice.getByRole('link').count(), 1)
+      assert.equal(await notice.getByRole('button').count(), 0)
       for (const text of kept) assert.ok(visible.includes(text), `${shell} shows ${text}`)
       for (const text of purchases) {
         assert.equal(visible.includes(text), sells, `${shell} ${sells ? 'shows' : 'hides'} ${text}`)

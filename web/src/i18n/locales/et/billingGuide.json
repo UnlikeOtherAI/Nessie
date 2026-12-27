@@ -41,6 +41,7 @@
     "title": "Ettemakstud kasutus",
     "text": [
       "Krediidid tasuvad mõõdetud töö eest, näiteks AI ja pilvebrauserid. Enne tasulise töö alustamist kontrolli <strong>Credit balance</strong>-i. Telefoninumbritele kehtib eraldi tellimus. Sinu enda teenusepakkujakontod ja kohalikud mudelid kasutavad oma rahastust.",
+      "Kui tokenid saavad otsa, saab arvelduse eest vastutav isik krediiti lisada. App Store’i versioonides saab ta vestluse teate kaudu kasutajatoega ühendust võtta.",
       "Kui krediidid otsa saavad, peatub krediite vajav töö. Kasuta võimaluse korral valikut <strong>Ask for credits</strong>, et teavitada arveldushaldurit, või võta ühendust meeskonna administraatoriga. Kui krediite on saadaval, korda toimingut ise."
     ]
   },

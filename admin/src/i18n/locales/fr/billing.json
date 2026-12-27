@@ -311,7 +311,7 @@
     }
   },
   "recovery": {
-    "creditsExhausted": "Nous n’avons plus de tokens, nous ne pouvons donc pas traiter les demandes d’IA pour le moment. Veuillez recharger pour continuer.",
+    "creditsExhausted": "Nous n’avons plus de tokens. Nous pourrons à nouveau traiter les demandes d’IA dès qu’un responsable de la facturation aura ajouté des crédits.",
     "manage": "Aller à la facturation",
     "member": "Veuillez contacter l’administrateur de votre équipe pour résoudre le problème.",
     "unavailable": "Impossible de vérifier l’accès à la facturation pour le moment.",

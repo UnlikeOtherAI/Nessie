@@ -41,6 +41,7 @@
     "title": "Prepaid usage",
     "text": [
       "Credits pay for metered work such as AI and cloud browsers. Check <strong>Credit balance</strong> before starting paid work. Telephone numbers have a separate subscription. Your own provider accounts and local models keep their own funding.",
+      "When tokens run out, a billing manager can add credits. In App Store versions, billing managers can contact support from the notice in chat.",
       "When credits run out, work that needs credits pauses. Use <strong>Ask for credits</strong> where offered to notify a billing manager, or contact your team admin. Once credits are available, retry the action yourself."
     ]
   },
