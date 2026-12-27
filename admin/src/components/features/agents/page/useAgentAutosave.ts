@@ -310,7 +310,8 @@ export const useAgentAutosave = ({
     beforeProposal.current = { ...pick(latest.current.state, storedKeys(field)), ...beforeProposal.current }
     setProposed((current) => (current.includes(field) ? current : [...current, field]))
   }
-  const proposal = proposed.filter((field) => storedKeys(field).some((key) => state[key] !== beforeProposal.current[key]))
+  const proposal = proposed.filter((field) =>
+    storedKeys(field).some((key) => state[key] !== beforeProposal.current[key]))
 
   /** The assistant's hands on the form: everything it writes waits for Apply. */
   const assistantActions: AgentDesignerActions = !enabled || modelOnly ? actions : {

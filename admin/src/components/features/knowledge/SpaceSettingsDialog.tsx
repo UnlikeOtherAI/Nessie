@@ -269,7 +269,9 @@ export const SpaceSettingsDialog = ({
               <Switch
                 checked={writeRestricted}
                 label={t('restrictEditing')}
-                onChange={(checked) => choose({ memberUserIds: withMe(memberUserIds, checked), writeRestricted: checked })}
+                onChange={(checked) => choose({
+                  memberUserIds: withMe(memberUserIds, checked), writeRestricted: checked,
+                })}
               />
             </div>
             <div className="grid gap-1.5">

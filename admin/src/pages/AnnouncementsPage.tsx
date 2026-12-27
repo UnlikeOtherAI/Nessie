@@ -94,7 +94,8 @@ export const AnnouncementsPage = () => {
               <DataTable
                 columns={[
                   { key: 'title', header: t('header'), render: (article) => article.title },
-                  { key: 'status', header: t('published'), render: (article) => article.publishedAt ? t('published') : t('draft') },
+                  { key: 'status', header: t('published'),
+                    render: (article) => article.publishedAt ? t('published') : t('draft') },
                 ]}
                 empty={t('noArticles')} expandable={false} label={t('articles')}
                 onRowClick={(article) => { setCreating(false); setSelectedId(article.id); setSavedMessage(null) }}

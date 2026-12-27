@@ -101,7 +101,8 @@ export const PairedAgentDetail = ({ credential, ownCredential = false }: PairedA
                 { home: homeTeamName, team: currentName })
               : t('pairedAgents.manageTeams')}</p>
             {home ? <AuthorizeProgramTeams all={all} currentTeam={currentName} otherTeamCount={otherTeamCount}
-              selectedSummary={credential.teams?.map(team => team.name).join(', ')} showHeading={false} onChange={setAll} /> : null}
+              selectedSummary={credential.teams?.map(team => team.name).join(', ')}
+              showHeading={false} onChange={setAll} /> : null}
           </>}
           {!connected && hasMailScope(credential.scopes) ? <MailboxChoices onSelectedChange={setMailboxes}
             selected={mailboxes} requestKey={selectionKey} /> : null}
@@ -110,7 +111,8 @@ export const PairedAgentDetail = ({ credential, ownCredential = false }: PairedA
           disabled={expand.isPending} onClick={() => {
             setActionError(null)
             expand.mutate({
-              credentialId: credential.id, teamId: currentId, mode: !credential.allTeams && home && all ? 'all' : 'current',
+              credentialId: credential.id, teamId: currentId,
+              mode: !credential.allTeams && home && all ? 'all' : 'current',
               ...(!connected && mailboxes.length ? { mailboxSelections: mailboxes } : {}),
             }, { onError: error => setActionError(decisionError(error)) })
           }} type="button">{credential.allTeams ? t('pairedAgents.approveTeamSeparately', { team: currentName })

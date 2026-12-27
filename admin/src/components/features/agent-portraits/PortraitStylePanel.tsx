@@ -85,7 +85,9 @@ const customWords = (style: AgentAvatarStyle): string => (style.preset === 'cust
  */
 export const usePortraitChoice = ({
   canManage, level, onLevelChange, onOrganisationChange, organisation, owner,
-}: Pick<PortraitStylePanelProps, 'canManage' | 'level' | 'onLevelChange' | 'onOrganisationChange' | 'organisation' | 'owner'>) => {
+}: Pick<PortraitStylePanelProps,
+  'canManage' | 'level' | 'onLevelChange' | 'onOrganisationChange' | 'organisation' | 'owner'
+>) => {
   const { t } = useTranslation('settings')
   const style = level?.style ?? null
   const styleKey = style ? JSON.stringify(style) : 'none'
@@ -154,7 +156,8 @@ export const usePortraitChoice = ({
 }
 
 export const PortraitStylePanel = ({
-  canManage, contacts, failed, level, onLevelChange, onOrganisationChange, onRetry, organisation, owner, redraw, retrying,
+  canManage, contacts, failed, level, onLevelChange, onOrganisationChange, onRetry,
+  organisation, owner, redraw, retrying,
 }: PortraitStylePanelProps) => {
   const { t, style, choose, customOpen, draft, describe, autosave,
     teamName, inherits, locked, lockReason, canFollow, follow } = usePortraitChoice({

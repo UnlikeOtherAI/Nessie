@@ -1,4 +1,10 @@
-type ReadRow = { id: string; deletedAt?: string | null; restricted?: boolean; role: string; rootMessageId?: string | null }
+type ReadRow = {
+  id: string
+  deletedAt?: string | null
+  restricted?: boolean
+  role: string
+  rootMessageId?: string | null
+}
 
 // A reply acknowledgement names a specific readable row. A tombstone can
 // still own replies, but it cannot itself be the cursor sent to /read.

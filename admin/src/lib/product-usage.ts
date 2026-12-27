@@ -75,7 +75,8 @@ export class ProductUsage {
 
   constructor(private readonly options: UsageOptions) {
     this.state = {
-      available: USAGE_ENDPOINTS.some(value => value === options.endpoint), enabled: false, saveError: false, saving: null,
+      available: USAGE_ENDPOINTS.some(value => value === options.endpoint),
+      enabled: false, saveError: false, saving: null,
     }
     this.lastTick = options.now()
   }

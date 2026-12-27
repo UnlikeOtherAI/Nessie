@@ -359,7 +359,8 @@ export const useChannelComposer = ({
       }
     },
     [activeChannel, addressedAgentId, attachments, clearDraft, deliver, deliverDirectCopies, draft, draftKey,
-      interceptSecret, finishAttempt, oversize?.fromEditor, sendMessage, getSendExtras, subject, setDraft, requiresConfirmation,
+      interceptSecret, finishAttempt, oversize?.fromEditor, sendMessage, getSendExtras,
+      subject, setDraft, requiresConfirmation,
       recordPendingInvites, setOptimisticMessages, setOversizePaste, t],
   )
 

@@ -8,11 +8,15 @@ type ListingFields = {
 export function listingMatches(draft: AgentPackage, fields: ListingFields): boolean {
   if (draft.summary !== fields.summary.trim()) return false
   if (draft.placement !== 'store') return draft.purpose === fields.purpose.trim()
-  return draft.interface === fields.teamInterface && draft.minimumAge === fields.age && draft.offeredTo === fields.offeredTo
-    && AGENT_PACKAGE_SETUP_STEPS.every((step) => (draft.setupSteps ?? []).includes(step) === fields.setupSteps.includes(step))
+  const savedSteps = draft.setupSteps ?? []
+  return draft.interface === fields.teamInterface
+    && draft.minimumAge === fields.age
+    && draft.offeredTo === fields.offeredTo
+    && AGENT_PACKAGE_SETUP_STEPS.every((step) => savedSteps.includes(step) === fields.setupSteps.includes(step))
 }
 
-export function templateListing(draft: AgentPackage, { teamInterface, age, offeredTo, summary, purpose, setupSteps }: ListingFields): AgentPackage {
+export function templateListing(draft: AgentPackage, fields: ListingFields): AgentPackage {
+  const { teamInterface, age, offeredTo, summary, purpose, setupSteps } = fields
   const store = draft.placement === 'store'
   const next: AgentPackage = {
     ...draft, interface: teamInterface, minimumAge: age, offeredTo, summary: summary.trim(),
