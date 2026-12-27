@@ -9,6 +9,34 @@ export type GridCell = { row: number; col: number }
 /** A block of cells from one corner to the other, as Shift and the arrows stretch it. */
 export type GridRange = { anchor: GridCell; focus: GridCell }
 
+type Entries = readonly { id: string }[]
+export type GridSelection = { range: GridRange; rows: Entries; columns: Entries }
+
+/** A range may move intact. Never expand, shrink or reorder a pending clear or paste. */
+const spanOffset = (before: Entries, after: Entries, start: number, count: number) => {
+  const first = before[start]?.id
+  if (first === undefined || start + count > before.length) return null
+  if (before === after) return 0
+  const next = after[start]?.id === first ? start : after.findIndex(entry => entry.id === first)
+  if (next < 0) return null
+  for (let i = 1; i < count; i += 1) {
+    if (after[next + i]?.id !== before[start + i]?.id) return null
+  }
+  return next - start
+}
+
+/** Preserve the anchor and direction of a selection across a live refresh. */
+export const followGridRange = (selection: GridSelection, rows: Entries, columns: Entries): GridRange | null => {
+  const { range } = selection
+  const box = rangeBox(range)
+  const vertical = spanOffset(selection.rows, rows, box.top, box.rows)
+  const horizontal = spanOffset(selection.columns, columns, box.left, box.cols)
+  if (vertical === null || horizontal === null) return null
+  if (!vertical && !horizontal) return range
+  const shift = (cell: GridCell) => ({ row: cell.row + vertical, col: cell.col + horizontal })
+  return { anchor: shift(range.anchor), focus: shift(range.focus) }
+}
+
 export type GridBounds = { rows: number; cols: number }
 
 export type GridKey = {

@@ -11,6 +11,7 @@ const change = (id, name, ifVersion) => ({ id, values: { name }, ifVersion })
 export async function checkLiveEdits(page, fixture, table) {
   const cell = index => page.locator(`[role="gridcell"][data-row="${index}"][data-col="0"]`)
   const field = index => cell(index).getByTestId('cell-editor').locator('input')
+  const grid = page.getByRole('grid', { name: 'Rows of Venues', exact: true })
   const open = async (index, name) => {
     await cell(index).dblclick()
     await field(index).fill(name)
@@ -34,7 +35,25 @@ export async function checkLiveEdits(page, fixture, table) {
   await editElsewhere(page, 'r-2', null)
   await cell(1).getByText('Ropewalk Hall', { exact: true }).waitFor()
   assert.equal(await page.getByTestId('cell-editor').count(), 0)
-  await page.getByRole('grid', { name: 'Rows of Venues', exact: true }).press('Delete')
+  await grid.press('Delete')
+  assert.deepEqual(await changes(page, table), [])
+
+  // A block follows the original records together. Losing an interior row
+  // clears the selection even when both ends still exist.
+  await page.goto(`${fixture}?page=table`)
+  const selected = grid.locator('[role="gridcell"][aria-selected="true"]')
+  await cell(1).click()
+  await grid.press('Shift+ArrowDown')
+  await grid.press('Shift+ArrowDown')
+  const names = ['Gull & Lantern', 'Ropewalk Hall', 'The Tidemark']
+  assert.deepEqual(await selected.allInnerTexts(), names)
+  await editElsewhere(page, 'r-1', null)
+  await cell(0).getByText('Gull & Lantern', { exact: true }).waitFor()
+  assert.deepEqual(await selected.allInnerTexts(), names)
+  await editElsewhere(page, 'r-3', null)
+  await cell(1).getByText('The Tidemark', { exact: true }).waitFor()
+  assert.equal(await selected.count(), 0)
+  await grid.press('Delete')
   assert.deepEqual(await changes(page, table), [])
 
   // The read arrives while the editor is open. Only Use mine can overwrite it.
