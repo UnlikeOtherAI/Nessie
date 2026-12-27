@@ -12,10 +12,60 @@ import {
 import { createUoaHumanAdmission } from '@nessie/runtime'
 import { registerCallRoutes } from '../src/routes/calls.js'
 import type { RouteDeps } from '../src/routes/types.js'
+import { acceptCallInvite } from '../src/services/calls.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 const AUTH_SECRET = 'call-action-response-test-secret'
 const jitsi = { callLink: { env: { NESSIE_JITSI_DOMAIN: 'meet.example.test' } } }
+
+runDatabaseTest('delayed End cannot end a replacement meeting in the same channel', async t => {
+  const prisma = new PrismaClient()
+  const app = Fastify({ logger: false })
+  const org = await prisma.organization.create({ data: { name: `end-call-${randomUUID()}` } })
+  const caller = await prisma.user.create({ data: { displayName: 'Caller', email: `${randomUUID()}@example.test` } })
+  const guest = await prisma.user.create({ data: { displayName: 'Guest', email: `${randomUUID()}@example.test` } })
+  const ids = [caller.id, guest.id]
+  t.after(async () => {
+    await app.close()
+    await prisma.$executeRaw`DELETE FROM queue_jobs WHERE payload->>'callId' IN
+      (SELECT id::text FROM calls WHERE channel_id IN (SELECT id FROM channels WHERE organization_id = ${org.id}::uuid))`
+    await prisma.organization.delete({ where: { id: org.id } })
+    await prisma.user.deleteMany({ where: { id: { in: ids } } })
+    await prisma.$disconnect()
+  })
+  const project = await prisma.project.create({ data: { name: 'project', organizationId: org.id } })
+  const team = await prisma.team.create({ data: { name: 'team', projectId: project.id, callProvider: 'jitsi' } })
+  await prisma.organizationMember.createMany({ data: ids.map(userId => ({ organizationId: org.id, userId })) })
+  await prisma.teamMember.createMany({ data: ids.map(userId => ({ teamId: team.id, userId })) })
+  const channel = await prisma.channel.create({ data: {
+    label: 'calls', slug: 'calls', organizationId: org.id, projectId: project.id, teamId: team.id,
+    members: { create: ids.map(userId => ({ userId })) },
+  } })
+  const tenant = { organizationId: org.id, teamId: team.id }
+  registerCallRoutes(app, {
+    prisma, personDisplays: { resolve: async () => [] },
+    realtimeHub: { publishWs: async () => undefined },
+    getChannelIfMember: async (user: string, organization: string, room: string, selected: string) =>
+      user === caller.id && organization === org.id && room === channel.id && selected === team.id ? channel : null,
+    requireActorContext: () => ({
+      actor: { actorId: caller.id, actorType: 'user' }, tenant, actionContext: { requestId: randomUUID() },
+    }),
+  } as unknown as RouteDeps)
+  const start = async () => {
+    const call = await startCallForUser(prisma, { actingUserId: caller.id, channelId: channel.id }, jitsi)
+    await acceptCallInvite(prisma, call.id, guest.id, { ...tenant, userId: guest.id })
+    return call.id
+  }
+  const end = (id: string) => app.inject({ method: 'POST', url: `/api/v1/messaging/calls/${id}/end`, payload: {} })
+  const first = await start()
+  assert.equal((await end(first)).statusCode, 200)
+  const second = await start()
+  const delayed = await end(first)
+  assert.equal(delayed.statusCode, 409)
+  assert.equal(delayed.json<{ error: { code: string } }>().error.code, 'CALL_NOT_ACTIVE')
+  assert.equal((await prisma.call.findUniqueOrThrow({ where: { id: second } })).status, 'active')
+  assert.equal((await end(second)).statusCode, 200)
+})
 
 runDatabaseTest('Web Push response tokens stay valid for another ringing invitee and remain single-use', async (t) => {
   const prisma = new PrismaClient()

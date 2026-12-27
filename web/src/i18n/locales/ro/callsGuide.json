@@ -29,7 +29,7 @@
     "items": [
       "<strong>Răspunsuri</strong> arată fiecare persoană ca <strong>Se așteaptă răspunsul</strong>, <strong>Acceptată</strong>, <strong>Refuzată</strong>, <strong>Pierdut</strong> sau <strong>Cancelled</strong>.",
       "<strong>Anulați apelul</strong> oprește sunatul înainte ca cineva să se fi alăturat. <strong>Încheie apelul</strong> termină un apel aflat în desfășurare. Dacă închideți doar fereastra, apelul continuă. Dacă ați inițiat sau ați acceptat apelul, apăsați butonul de apel din partea de sus a conversației pentru a redeschide comenzile.",
-      "Un canal are câte un singur apel odată. Dacă unul rulează deja, <strong>Apel deja în desfășurare</strong> oferă <strong>Alăturați-vă apelului existent</strong>."
+      "Un canal are câte un singur apel odată. Dacă unul rulează deja, <strong>Apel deja în desfășurare</strong> oferă <strong>Alăturați-vă apelului existent</strong>. Dacă solicitarea de încheiere a unui apel ajunge târziu, nu va întrerupe apelul următor."
     ]
   },
   "answer": {

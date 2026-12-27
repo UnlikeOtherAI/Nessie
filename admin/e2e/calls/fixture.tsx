@@ -66,10 +66,18 @@ const startClient = {
     if (finishes > 1 && !live) await new Promise(resolve => window.setTimeout(resolve, 15_000))
     return live
   },
-  delete: async () => finish('ended'),
   post: async (path: string) => {
-    if (path.endsWith('/cancel')) return finish('cancelled')
-    if (scenario === 'start-cancel' || scenario === 'start-end') {
+    if (path === `/api/v1/messaging/calls/${call.id}/cancel`) return finish('cancelled')
+    if (scenario === 'start-replaced' && path === `/api/v1/messaging/calls/${call.id}/end`) {
+      live = {
+        ...call, id: '88888888-8888-4888-8888-888888888888', status: 'active',
+        meetingUri: 'https://meet.example/replacement',
+      }
+      throw new ApiClientError('Call is no longer active', 'CALL_NOT_ACTIVE', 409)
+    }
+    if (path === `/api/v1/messaging/calls/${call.id}/end`) return finish('ended')
+    if (path !== `/api/v1/messaging/channels/${call.channelId}/call`) throw new Error('Unexpected meeting target')
+    if (scenario === 'start-cancel' || scenario === 'start-end' || scenario === 'start-replaced') {
       live = { ...call, status: scenario === 'start-cancel' ? 'ringing' : 'active' }
       return live
     }

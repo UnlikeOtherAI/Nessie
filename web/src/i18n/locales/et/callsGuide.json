@@ -29,7 +29,7 @@
     "items": [
       "<strong>Vastused</strong> näitab iga inimest kui <strong>Ootab vastust</strong>, <strong>Vastu võetud</strong>, <strong>Keeldus</strong>, <strong>Vastamata</strong> või <strong>Tühistatud</strong>.",
       "<strong>Tühista kõne</strong> peatab helisemise enne, kui keegi on liitunud. <strong>Lõpeta kõne</strong> lõpetab käimasoleva kõne. Pelgalt akna sulgemine ei lõpeta kõnet. Kui alustasid kõnet või võtsid selle vastu, vajuta juhtnuppude uuesti kuvamiseks vestluse päises kõnenuppu.",
-      "Kanalis on korraga üks kõne. Kui see juba käib, pakub <strong>Kõne on juba käimas</strong> valikut <strong>Liitu olemasoleva kõnega</strong>."
+      "Kanalis on korraga üks kõne. Kui see juba käib, pakub <strong>Kõne on juba käimas</strong> valikut <strong>Liitu olemasoleva kõnega</strong>. Kui kõne lõpetamise taotlus hilineb, ei katkesta see järgmist kõnet."
     ]
   },
   "answer": {

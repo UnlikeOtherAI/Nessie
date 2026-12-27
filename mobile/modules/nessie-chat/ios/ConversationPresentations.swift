@@ -66,9 +66,9 @@ struct ConversationPresentations: ViewModifier {
       switch sheet {
       case .people:
         ConversationPeopleSheet(api: api, context: context) { Task { await controller.load() } }
-      case .call:
+      case .call(let callID):
         ConversationCallerSheet(
-          controller: controller, channel: context.channel.label,
+          controller: controller, callID: callID, channel: context.channel.label,
           openSetting: context.canManageCallSettings ? { controller.navigate("/admin/teams") } : nil)
       case .reminders:
         ConversationRemindersSheet(api: api, thread: context.thread) { controller.setHasReminders($0) }

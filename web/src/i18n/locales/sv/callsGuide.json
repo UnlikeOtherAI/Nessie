@@ -29,7 +29,7 @@
     "items": [
       "<strong>Svar</strong> visar varje person som <strong>Väntar på svar</strong>, <strong>Accepterad</strong>, <strong>Avböjd</strong>, <strong>Missad</strong> eller <strong>Avbrutet</strong>.",
       "<strong>Avbryt samtal</strong> stoppar ringningen innan någon har gått med. <strong>Avsluta samtal</strong> avslutar ett samtal som pågår. Om du bara stänger fönstret fortsätter samtalet. Om du startade eller besvarade samtalet kan du öppna kontrollerna igen med samtalsknappen högst upp i chatten.",
-      "En kanal har bara ett samtal åt gången. Om ett redan pågår erbjuder <strong>Samtal pågår redan</strong> <strong>Gå med i det pågående samtalet</strong>."
+      "En kanal har bara ett samtal åt gången. Om ett redan pågår erbjuder <strong>Samtal pågår redan</strong> <strong>Gå med i det pågående samtalet</strong>. Om en begäran om att avsluta ett samtal kommer fram för sent avbryts inte nästa samtal."
     ]
   },
   "answer": {

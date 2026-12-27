@@ -29,7 +29,7 @@
     "items": [
       "<strong>Antworten</strong> zeigt jede Person als <strong>Wartet auf Antwort</strong>, <strong>Angenommen</strong>, <strong>Abgelehnt</strong>, <strong>Verpasst</strong> oder <strong>Abgebrochen</strong>.",
       "<strong>Anruf abbrechen</strong> stoppt das Klingeln, bevor jemand beigetreten ist. <strong>Anruf beenden</strong> beendet einen laufenden Anruf. Wenn Sie nur das Fenster schließen, läuft der Anruf weiter. Wenn Sie den Anruf gestartet oder angenommen haben, öffnen Sie die Steuerelemente erneut über die Anruftaste oben im Chat.",
-      "Ein Kanal hat jeweils nur einen Anruf. Läuft bereits einer, bietet <strong>Anruf läuft bereits</strong> <strong>Bestehendem Anruf beitreten</strong> an."
+      "Ein Kanal hat jeweils nur einen Anruf. Läuft bereits einer, bietet <strong>Anruf läuft bereits</strong> <strong>Bestehendem Anruf beitreten</strong> an. Kommt die Anfrage zum Beenden eines Anrufs verspätet an, läuft der nächste Anruf ungestört weiter."
     ]
   },
   "answer": {

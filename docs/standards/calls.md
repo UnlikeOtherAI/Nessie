@@ -56,6 +56,11 @@ Closing the caller window leaves the live call available. The conversation
 header reopens the controls for the caller and for anyone who accepted an
 active call. Only the caller can cancel ringing. The caller or an accepted
 invitee can end an active call. The banner opens the meeting directly.
+The web, iOS and Android send `POST /api/v1/messaging/calls/:callId/end`
+for the meeting in the open controls. A delayed request or retry for an ended
+meeting returns `409 CALL_NOT_ACTIVE` and leaves a replacement untouched.
+The channel-level DELETE remains for older clients. Updated clients never
+fall back to it because it targets whichever meeting is live on arrival.
 On the web, a successful cancellation, end or terminal event removes the matching Join
 target immediately, before a fresh channel read. A late result for another
 call or an earlier revision cannot retire a newer meeting.

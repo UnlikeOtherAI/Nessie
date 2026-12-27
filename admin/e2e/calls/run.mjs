@@ -150,6 +150,16 @@ try {
       await start.waitFor({ timeout: 3000 })
       assert.equal(await page.getByRole('link', { name: 'Join', exact: true }).count(), 0)
     }
+    await page.goto(`${adminUrl}/e2e/calls/index.html?scenario=start-replaced`)
+    await page.getByRole('button', { name: 'Start a call' }).click()
+    await dialog.getByRole('button', { name: 'End call', exact: true }).click()
+    await dialog.waitFor({ state: 'hidden', timeout: 3000 })
+    const replacement = page.getByRole('link', { name: 'Join', exact: true })
+    assert.equal(await replacement.getAttribute('href'), 'https://meet.example/replacement')
+    await page.getByRole('button', { name: 'Join call', exact: true }).click()
+    assert.equal(await dialog.getByRole('link', { name: 'Join call' }).getAttribute('href'),
+      'https://meet.example/replacement')
+    assert.equal(await dialog.getByRole('alert').count(), 0)
     await page.goto(`${adminUrl}/e2e/calls/index.html?scenario=start-accepted`)
     await page.getByRole('button', { name: 'Join call', exact: true }).click()
     await dialog.getByRole('button', { name: 'End call', exact: true }).waitFor()

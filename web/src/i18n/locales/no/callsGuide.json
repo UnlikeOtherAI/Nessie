@@ -29,7 +29,7 @@
     "items": [
       "<strong>Svar</strong> viser hver person som <strong>Venter på svar</strong>, <strong>Godtatt</strong>, <strong>Avslått</strong>, <strong>Ubesvart</strong> eller <strong>Avbrutt</strong>.",
       "<strong>Avbryt samtale</strong> stopper ringingen før noen har blitt med. <strong>Avslutt samtale</strong> avslutter en samtale som pågår. Hvis du bare lukker vinduet, fortsetter samtalen. Hvis du startet eller besvarte samtalen, kan du åpne kontrollene igjen med ringeknappen øverst i chatten.",
-      "En kanal har bare én samtale om gangen. Hvis en allerede pågår, tilbyr <strong>Samtale pågår allerede</strong> <strong>Bli med i den eksisterende samtalen</strong>."
+      "En kanal har bare én samtale om gangen. Hvis en allerede pågår, tilbyr <strong>Samtale pågår allerede</strong> <strong>Bli med i den eksisterende samtalen</strong>. Hvis en forespørsel om å avslutte en samtale kommer for sent, avbryter den ikke den neste samtalen."
     ]
   },
   "answer": {
