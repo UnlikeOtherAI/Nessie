@@ -184,8 +184,9 @@ extension AutoTriggerModel {
         guard let self, next != visibility else { return }
         change { $0.visibility = next }
       })
-      items.append(.notice(
-        "access", own ? adminText("triggers.visibility.privateHelp") : adminText("triggers.visibility.teamHelp")))
+      let teamHelp = form.type == "manual"
+        ? adminText("triggers.visibility.teamManualHelp") : adminText("triggers.visibility.teamHelp")
+      items.append(.notice("access", own ? adminText("triggers.visibility.privateHelp") : teamHelp))
     }
     return items
   }

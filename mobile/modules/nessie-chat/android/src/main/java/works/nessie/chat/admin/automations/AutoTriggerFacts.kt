@@ -134,6 +134,7 @@ private class AutoFactRows(
             !config["untrustedInput"].isNull -> adminText("triggers.intake.scope")
             !config["sentry"].isNull -> adminText("triggers.visibility.sentryFact")
             trigger["visibility"].text == "private" -> adminText("triggers.visibility.privateFact")
+            type == "manual" -> adminText("triggers.visibility.teamManualFact")
             !readOnly && AutoTriggerState.canRun(trigger) -> adminText("triggers.visibility.teamRunNowFact")
             else -> adminText("triggers.visibility.teamFact")
         })

@@ -13,7 +13,8 @@ import type { TriggerVisibility } from './trigger-visibility'
  * the choice says both for the option that is picked, so nobody has to open
  * the other one to learn what they are giving the agent.
  */
-export const TriggerVisibilityField = ({ onChange, value }: {
+export const TriggerVisibilityField = ({ manual, onChange, value }: {
+  manual: boolean
   onChange: (visibility: TriggerVisibility) => void
   value: TriggerVisibility
 }) => {
@@ -36,7 +37,8 @@ export const TriggerVisibilityField = ({ onChange, value }: {
         value={value}
       />
       <p aria-live="polite" className="text-xs leading-5 text-[color:var(--tx3)]" id={helpId}>
-        {t(value === 'private' ? 'visibility.privateHelp' : 'visibility.teamHelp')}
+        {t(value === 'private' ? 'visibility.privateHelp'
+          : manual ? 'visibility.teamManualHelp' : 'visibility.teamHelp')}
       </p>
     </div>
   )

@@ -30,7 +30,7 @@
       "<strong>Promena zadatka</strong> — kada osoba dodeli zadatak agentu ili ga prebaci u kolonu za početak rada. Svaki zadatak dobija sopstvenu nit rada. Njegova kartica <strong>Rad je započet</strong> i novosti idu u razgovor projekta: vlasniku kod privatnog agenta ili osobi koja je pokrenula rad kod deljenog agenta.",
       "<strong>Promena dokumenta</strong> — kada osoba sačuva projektni dokument koji agent prati. Promenu pregleda u niti.",
       "<strong>Primljen imejl</strong> — kada imejl stigne u sanduče: <strong>Pregledaj imejl</strong>, <strong>Pripremi odgovor</strong> ili <strong>Odgovori automatski</strong>.",
-      "<strong>Ručno</strong> — samo kada neko pritisne <strong>Pokreni odmah</strong>."
+      "<strong>Ručno</strong> — samo kada neko pritisne <strong>Pokreni odmah</strong>. Okidač za ceo tim koristi ovlašćenja agenta u timu. Privatni okidač koristi vaša ovlašćenja."
     ]
   },
   "ticketTriggerStatus": {

@@ -30,7 +30,7 @@
       "<strong>Užduoties pokytis</strong> — kai asmuo priskiria užduotį agentui arba perkelia ją į darbo pradžios stulpelį. Kiekviena užduotis gauna savo darbo giją. Jos kortelė <strong>Darbas pradėtas</strong> ir naujienos keliauja į projekto pokalbį: savininko, jei agentas privatus, arba asmens, kuris pradėjo darbą, jei agentas bendrinamas.",
       "<strong>Dokumento pokytis</strong> — po to, kai žmogus išsaugo projekto dokumentą, kurį agentas stebi. Agentas peržiūri pakeitimą gijoje.",
       "<strong>Gautas el. laiškas</strong> — kai į pašto dėžutę ateina laiškas: <strong>Peržiūrėti laišką</strong>, <strong>Parengti atsakymą</strong> arba <strong>Atsakyti automatiškai</strong>.",
-      "<strong>Rankinis</strong> — tik tada, kai kas nors paspaudžia <strong>Paleisti dabar</strong>."
+      "<strong>Rankinis</strong> — tik tada, kai kas nors paspaudžia <strong>Paleisti dabar</strong>. Visai komandai skirtas paleidiklis naudoja agento teises komandoje. Privatus paleidiklis naudoja jūsų teises."
     ]
   },
   "ticketTriggerStatus": {

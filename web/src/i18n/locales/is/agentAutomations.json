@@ -30,7 +30,7 @@
       "<strong>Breyting á verkmiða</strong> — þegar einhver úthlutar verkmiða til umboðsmannsins eða færir hann í dálk þar sem vinna hefst. Hver verkmiði fær sinn eigin vinnuþráð. Spjaldið <strong>Vinna hafin</strong> og fréttir af honum fara í samtal á hvert verkefni: samtal eigandans hjá einkaumboðsmanni, eða samtal þess sem hóf vinnuna hjá sameiginlegum umboðsmanni.",
       "<strong>Breyting á skjali</strong> — eftir að einhver vistar verkefnaskjal sem umboðsmaðurinn fylgist með. Hann yfirfer breytinguna í þræði.",
       "<strong>Tölvupóstur móttekinn</strong> — þegar póstur berst í pósthólf: <strong>Yfirfara tölvupóst</strong>, <strong>Undirbúa svar</strong> eða <strong>Svara sjálfkrafa</strong>.",
-      "<strong>Handvirk</strong> — aðeins þegar einhver ýtir á <strong>Keyra núna</strong>."
+      "<strong>Handvirk</strong> — aðeins þegar einhver ýtir á <strong>Keyra núna</strong>. Kveikja fyrir allt teymið notar aðgangsheimildir fulltrúans í teyminu. Einkakveikja notar þínar aðgangsheimildir."
     ]
   },
   "ticketTriggerStatus": {

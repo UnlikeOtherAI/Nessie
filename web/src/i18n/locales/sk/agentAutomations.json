@@ -30,7 +30,7 @@
       "<strong>Zmena tiketu</strong> — keď človek priradí tiket agentovi alebo ho presunie do stĺpca na začatie práce. Každý tiket dostane vlastné vlákno práce. Jeho karta <strong>Práca začatá</strong> a novinky idú do konverzácie projektu: vlastníka pri súkromnom agentovi alebo toho, kto prácu spustil, pri zdieľanom agentovi.",
       "<strong>Zmena dokumentu</strong> — po uložení projektového dokumentu, ktorý agent sleduje. Zmenu preskúma vo vlákne.",
       "<strong>Prijatý e-mail</strong> — keď príde pošta do schránky: <strong>Skontrolovať e-mail</strong>, <strong>Pripraviť odpoveď</strong> alebo <strong>Odpovedať automaticky</strong>.",
-      "<strong>Manuálne</strong> — iba keď niekto stlačí <strong>Spustiť teraz</strong>."
+      "<strong>Manuálne</strong> — iba keď niekto stlačí <strong>Spustiť teraz</strong>. Spúšťač pre celý tím používa oprávnenia agenta v tíme. Súkromný spúšťač používa vaše oprávnenia."
     ]
   },
   "ticketTriggerStatus": {

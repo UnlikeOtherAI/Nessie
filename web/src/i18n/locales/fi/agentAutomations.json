@@ -30,7 +30,7 @@
       "<strong>Tiketin muutos</strong> — kun henkilö antaa tiketin agentille tai siirtää sen aloitustyön sarakkeeseen. Jokaisella tiketillä on oma työketjunsa. Sen <strong>Työ aloitettu</strong> -kortti ja uutiset menevät yhteen keskusteluun projektia kohden: yksityisellä agentilla omistajan keskusteluun, jaetulla agentilla työn aloittaneen keskusteluun.",
       "<strong>Dokumentin muutos</strong> — kun henkilö tallentaa projektidokumentin, jota agentti seuraa. Agentti tarkastelee muutosta ketjussa.",
       "<strong>Saapunut sähköposti</strong> — kun postilaatikkoon saapuu viesti: <strong>Tarkista sähköposti</strong>, <strong>Valmistele vastaus</strong> tai <strong>Vastaa automaattisesti</strong>.",
-      "<strong>Manuaalinen</strong> — vain kun joku painaa <strong>Suorita nyt</strong> -painiketta."
+      "<strong>Manuaalinen</strong> — vain kun joku painaa <strong>Suorita nyt</strong> -painiketta. Koko tiimin käynnistin käyttää agentin oikeuksia tiimissä. Yksityinen käynnistin käyttää sinun oikeuksiasi."
     ]
   },
   "ticketTriggerStatus": {

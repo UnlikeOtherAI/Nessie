@@ -30,7 +30,7 @@
       "<strong>Modification de ticket</strong> — quand une personne attribue un ticket à l’agent ou le place dans une colonne de début de travail. Chaque ticket reçoit son propre fil de travail. Sa carte <strong>Travail démarré</strong> et ses nouvelles vont dans une conversation consacrée au projet : celle du propriétaire pour un agent privé, ou celle de la personne qui a lancé le travail pour un agent partagé.",
       "<strong>Modification de document</strong> — après l’enregistrement, par une personne, d’un document du projet que l’agent surveille. Il examine le changement dans un fil.",
       "<strong>E-mail reçu</strong> — lorsqu’un message arrive dans une boîte : <strong>Examiner l’e-mail</strong>, <strong>Préparer une réponse</strong> ou <strong>Répondre automatiquement</strong>.",
-      "<strong>Manuel</strong> — uniquement lorsque quelqu’un appuie sur <strong>Exécuter maintenant</strong>."
+      "<strong>Manuel</strong> — uniquement lorsque quelqu’un appuie sur <strong>Exécuter maintenant</strong>. Un déclencheur pour toute l’équipe utilise les droits de l’agent dans l’équipe. Un déclencheur privé utilise vos droits."
     ]
   },
   "ticketTriggerStatus": {

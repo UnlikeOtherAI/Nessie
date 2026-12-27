@@ -30,7 +30,7 @@
       "<strong>Promjena tiketa</strong> — kad osoba dodijeli tiket agentu ili ga pomjeri u kolonu za početak rada. Svaki tiket dobija vlastitu nit rada. Njegova kartica <strong>Rad je započet</strong> i novosti idu u razgovor projekta: vlasniku kod privatnog agenta ili osobi koja je pokrenula rad kod dijeljenog agenta.",
       "<strong>Promjena dokumenta</strong> — nakon što osoba sačuva projektni dokument koji agent prati. Agent pregleda promjenu u niti.",
       "<strong>Primljena e-pošta</strong> — kad pošta stigne u sanduče: <strong>Pregledaj e-poštu</strong>, <strong>Pripremi odgovor</strong> ili <strong>Automatski odgovori</strong>.",
-      "<strong>Ručno</strong> — samo kad neko pritisne <strong>Pokreni sada</strong>."
+      "<strong>Ručno</strong> — samo kad neko pritisne <strong>Pokreni sada</strong>. Okidač za cijeli tim koristi ovlaštenja agenta u timu. Privatni okidač koristi vaša ovlaštenja."
     ]
   },
   "ticketTriggerStatus": {

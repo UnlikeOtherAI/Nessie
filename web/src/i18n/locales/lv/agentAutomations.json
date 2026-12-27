@@ -30,7 +30,7 @@
       "<strong>Uzdevuma izmaiņa</strong> — kad persona piešķir uzdevumu aģentam vai pārvieto to kolonnā darba sākšanai. Katram uzdevumam ir savs darba pavediens. Tā kartīte <strong>Darbs sākts</strong> un jaunumi nonāk projekta sarunā: īpašnieka, ja aģents ir privāts, vai personas, kas darbu sāka, ja aģents ir koplietots.",
       "<strong>Dokumenta izmaiņa</strong> — pēc tam, kad persona saglabā projekta dokumentu, ko aģents vēro. Aģents pārskata izmaiņu pavedienā.",
       "<strong>Saņemts e-pasts</strong> — kad pastkastē ienāk pasts: <strong>Pārskatīt e-pastu</strong>, <strong>Sagatavot atbildi</strong> vai <strong>Atbildēt automātiski</strong>.",
-      "<strong>Manuāls</strong> — tikai tad, kad kāds nospiež <strong>Palaist tagad</strong>."
+      "<strong>Manuāls</strong> — tikai tad, kad kāds nospiež <strong>Palaist tagad</strong>. Visai komandai paredzēts aktivizētājs izmanto aģenta tiesības komandā. Privāts aktivizētājs izmanto jūsu tiesības."
     ]
   },
   "ticketTriggerStatus": {

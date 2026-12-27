@@ -30,7 +30,7 @@
       "<strong>Ärendeändring</strong> — när en person tilldelar ett ärende till agenten eller flyttar det till en kolumn som startar arbetet. Varje ärende får sin egen arbetstråd. Kortet <strong>Arbete påbörjat</strong> och nyheterna om ärendet kommer i en konversation per projekt: ägarens för en privat agent, eller den som startade arbetet för en delad agent.",
       "<strong>Dokumentändring</strong> — efter att en person sparat ett projektdokument som agenten bevakar. Den granskar ändringen i en tråd.",
       "<strong>E-post mottagen</strong> — när post kommer in i en postlåda: <strong>Granska e-post</strong>, <strong>Förbered ett svar</strong> eller <strong>Svara automatiskt</strong>.",
-      "<strong>Manuell</strong> — bara när någon trycker på <strong>Kör nu</strong>."
+      "<strong>Manuell</strong> — bara när någon trycker på <strong>Kör nu</strong>. En utlösare för hela teamet använder agentens behörigheter i teamet. En privat utlösare använder dina behörigheter."
     ]
   },
   "ticketTriggerStatus": {

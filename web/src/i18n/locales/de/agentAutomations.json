@@ -30,7 +30,7 @@
       "<strong>Ticketänderung</strong> – wenn eine Person einem Agenten ein Ticket zuweist oder es in eine Spalte für den Arbeitsbeginn verschiebt. Jedes Ticket erhält seinen eigenen Arbeits-Thread. Seine Karte <strong>Arbeit begonnen</strong> und seine Neuigkeiten kommen in eine Unterhaltung für das Projekt: bei einem privaten Agenten in die des Besitzers, bei einem geteilten Agenten in die der Person, die die Arbeit gestartet hat.",
       "<strong>Dokumentänderung</strong> – nachdem eine Person ein Projektdokument gespeichert hat, das der Agent beobachtet. Er prüft die Änderung in einem Faden.",
       "<strong>E-Mail eingegangen</strong> – wenn in einem Postfach Post eintrifft: <strong>E-Mail prüfen</strong>, <strong>Antwort vorbereiten</strong> oder <strong>Automatisch antworten</strong>.",
-      "<strong>Manuell</strong> – nur wenn jemand <strong>Jetzt starten</strong> drückt."
+      "<strong>Manuell</strong> – nur wenn jemand <strong>Jetzt starten</strong> drückt. Ein teamweiter Auslöser nutzt die Rechte des Agenten im Team. Ein privater Auslöser nutzt Ihre Rechte."
     ]
   },
   "ticketTriggerStatus": {

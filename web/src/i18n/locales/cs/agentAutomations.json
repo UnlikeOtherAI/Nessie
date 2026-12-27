@@ -30,7 +30,7 @@
       "<strong>Změna úkolu</strong> — když člověk přiřadí úkol agentovi nebo ho přesune do sloupce pro zahájení práce. Každý úkol dostane vlastní vlákno práce. Jeho karta <strong>Práce zahájena</strong> a novinky jdou do konverzace projektu: u soukromého agenta do konverzace vlastníka, u sdíleného agenta do konverzace toho, kdo práci spustil.",
       "<strong>Změna dokumentu</strong> — poté, co člověk uloží projektový dokument, který agent sleduje. Agent změnu zkontroluje ve vlákně.",
       "<strong>E-mail dorazil</strong> — když dorazí pošta do schránky: <strong>Zkontrolovat e-mail</strong>, <strong>Připravit odpověď</strong> nebo <strong>Odpovědět automaticky</strong>.",
-      "<strong>Ruční</strong> — pouze když někdo stiskne <strong>Spustit nyní</strong>."
+      "<strong>Ruční</strong> — pouze když někdo stiskne <strong>Spustit nyní</strong>. Spouštěč pro celý tým používá oprávnění agenta v týmu. Soukromý spouštěč používá vaše oprávnění."
     ]
   },
   "ticketTriggerStatus": {

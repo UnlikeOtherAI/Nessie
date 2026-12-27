@@ -66,7 +66,8 @@ export function useTriggerFacts({ canManage = false, registry, trigger }: Trigge
   const ticketPath = source && buildEntityPath('ticket', { projectId: source.projectId, id: source.ticketId })
   const signals = (values: readonly (typeof REPOSITORY_SIGNALS)[number][]) =>
     values.map(signal => t(`repository.${signal}`)).join(', ') || '—'
-  const teamFact = canManage && canRunTriggerNow(trigger) ? 'visibility.teamRunNowFact' : 'visibility.teamFact'
+  const teamFact = trigger.type === 'manual' ? 'visibility.teamManualFact'
+    : canManage && canRunTriggerNow(trigger) ? 'visibility.teamRunNowFact' : 'visibility.teamFact'
   const visibilityFact = intake ? 'intake.scope' : sentry ? 'visibility.sentryFact'
     : trigger.visibility === 'private' ? 'visibility.privateFact' : teamFact
   const agent = registry.agentsById.get(trigger.agentId ?? '')

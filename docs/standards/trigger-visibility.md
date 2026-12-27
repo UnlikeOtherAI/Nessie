@@ -31,6 +31,11 @@
 
 ## Firing and Run now
 
+For a team-wide manual trigger, the editor and detail page describe the
+agent’s team access when someone presses **Run now**. The same rule applies
+while paused, although the button is unavailable. Private triggers still
+describe the owner’s access. Web, iOS and Android share these strings.
+
 - `resolveTriggerExecutionOrigin`: private re-proves owner org/team/UOA authority + channel membership at dispatch & start (`assertTriggerRunAdmission`). Team-wide schedule checks payer standing at dispatch (lost → `needs_reauthorization`; owner/admin fixes via **Reauthorize** / **Take over and reauthorize**, updating payer only). Team-wide webhook/event check payer standing at dispatch + startup (`prepareConfiguredMachineAuthority`).
 - Cron: wholly missed occurrence skips when later occurrence due (admitted occurrence recovers once under current authority). Overdue interval schedules next from dispatch time. Open event keeps original acceptance time; visibility change disqualifies queued events; per-trigger receipt key isolates failures.
 - **Run now** (`POST /api/v1/workflows/triggers/:triggerId/fire`): checks live access to trigger/target/agent; idempotency key reuses occurrence. Team-wide ordinary rule writes server `manualAuthority` (`invokerOrigin.userId`, hosted `invokerOrigin.uoaIdentity.subject`, org/team, `agentId`, `configuredByUserId`, `authorizerOrigin`; client cannot supply; shared `triggerDeliveryId`). Worker checks agent project vs org/team, locks destination + binding; moving project, unbinding, or revoking invoke stops execution. Busy convo drains trigger deliveries individually (ordinary turns still batch FIFO).

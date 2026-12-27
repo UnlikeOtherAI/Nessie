@@ -432849,6 +432849,110 @@
         }
       }
     },
+    "triggers.visibility.teamManualFact": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Team-wide. Run now uses the agent’s access in this team."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro celý tým. Volba Spustit nyní použije oprávnění agenta v tomto týmu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teamweit. „Jetzt starten“ verwendet die Rechte des Agenten in diesem Team."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Team-wide. Run now uses the agent’s access in this team."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Team-wide. Run now uses the agent’s access in this team."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para todo el equipo. «Ejecutar ahora» usa los permisos del agente en este equipo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour toute l’équipe. Le bouton « Exécuter » utilise les droits de l’agent dans cette équipe."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per tutto il team. «Esegui ora» usa i permessi dell’agente in questo team."
+          }
+        }
+      }
+    },
+    "triggers.visibility.teamManualHelp": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organisation owners and admins with access to this agent can see this trigger. Run now uses the agent’s access in this team."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento spouštěč vidí vlastníci a správci organizace s přístupem k agentovi. Volba Spustit nyní použije oprávnění agenta v tomto týmu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inhaber und Administratoren der Organisation mit Zugriff auf den Agenten sehen diesen Auslöser. „Jetzt starten“ verwendet die Rechte des Agenten in diesem Team."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organisation owners and admins with access to this agent can see this trigger. Run now uses the agent’s access in this team."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organization owners and admins with access to this agent can see this trigger. Run now uses the agent’s access in this team."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los propietarios y administradores de la organización con acceso al agente ven este activador. «Ejecutar ahora» usa los permisos del agente en este equipo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les propriétaires et administrateurs de l’organisation qui ont accès à cet agent voient ce déclencheur. Le bouton « Exécuter » utilise les droits de l’agent dans cette équipe."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I proprietari e gli amministratori dell’organizzazione con accesso all’agente vedono questo trigger. «Esegui ora» usa i permessi dell’agente in questo team."
+          }
+        }
+      }
+    },
     "triggers.visibility.teamRunNowFact": {
       "localizations": {
         "en": {
