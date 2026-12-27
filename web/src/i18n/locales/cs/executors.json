@@ -251,11 +251,11 @@
   "computers": {
     "title": "Najděte své počítače",
     "text": [
-      "Vyberte svůj tým a otevřete <strong>Administrace</strong> › <strong>Počítače</strong> nebo otevřete nabídku avatara a zvolte <strong>Vaše nastavení</strong> › <strong>Vaše počítače</strong>. Pokud jste počítač nepřipojili, otevře se karta instalace. Výběrem <strong>Počítače</strong> zobrazíte zařízení, která s vámi už byla sdílena.",
+      "Vyberte svůj tým a otevřete <strong>Administrace</strong> › <strong>Počítače</strong> nebo otevřete nabídku avatara a zvolte <strong>Vaše nastavení</strong> › <strong>Vaše počítače</strong>. Počítače, které s vámi ostatní sdílejí, najdete nad postupem nastavení. Pokud se seznam nenačte, zvolte <strong>Zkusit znovu</strong>.",
       "Seznam zobrazuje stav každého počítače, kdy byl naposledy zaznamenán, jak ho můžete používat a kolik relací můžete otevřít. <strong>Vaše</strong> označuje počítač, který jste připojili. U sdíleného počítače se zobrazuje jeho vlastník, tým nebo projekt, pokud k těmto údajům máte přístup."
     ],
     "items": [
-      "Otevřete řádek pro <strong>Přehled</strong>, stav připojení počítače a přehled jeho možností. Pomocí <strong>Relace</strong> v záhlaví najdete relace napříč svými počítači.",
+      "Otevřete řádek počítače. Na kartě <strong>Přehled</strong> uvidíte stav připojení a možnosti počítače. Všechny relace najdete na stránce se seznamem pod položkou <strong>Relace počítačů</strong>.",
       "U počítačů projektu otevřete v daném projektu <strong>Nastavení</strong> › <strong>Počítače</strong>. Pokud místní změna složky vyžaduje schválení, použijte nad seznamem <strong>Zkontrolovat úpravy</strong>.",
       "<strong>Online</strong> znamená, že je počítač připojený. Na stránce počítače zkontrolujte <strong>Lidé</strong> a <strong>Agenti</strong> a ověřte přístup. Pokud je počítač <strong>Offline</strong> nebo <strong>Vypnuto</strong>, postupujte podle <recovery>Jak dostat počítač znovu online</recovery>.",
       "Pokud je seznam relací prázdný, požádejte agenta s přístupem k počítači, aby relaci spustil. Pokud Nessie čeká na T3 Code, nechte T3 Code i Nessie Computer spuštěné."

@@ -251,11 +251,11 @@
   "computers": {
     "title": "Temukan komputer Anda",
     "text": [
-      "Pilih tim Anda, lalu buka <strong>Admin</strong> › <strong>Komputer</strong> atau buka menu avatar dan pilih <strong>Pengaturan Anda</strong> › <strong>Komputer Anda</strong>. Jika Anda belum menghubungkan komputer, Anda akan masuk ke tab instalasi. Pilih <strong>Komputer</strong> untuk melihat mesin yang sudah dibagikan dengan Anda.",
+      "Pilih tim Anda, lalu buka <strong>Admin</strong> › <strong>Komputer</strong> atau buka menu avatar dan pilih <strong>Pengaturan Anda</strong> › <strong>Komputer Anda</strong>. Komputer yang dibagikan kepada Anda muncul di atas langkah penyiapan. Jika daftar gagal dimuat, pilih <strong>Coba lagi</strong>.",
       "Daftar menampilkan status setiap komputer, kapan terakhir terlihat, cara Anda dapat menggunakannya, dan berapa banyak sesi yang dapat dibuka. <strong>Milik Anda</strong> mengidentifikasi mesin yang Anda hubungkan. Komputer bersama menyebutkan pemilik, tim, atau proyek tempat Anda memiliki akses ke informasi tersebut."
     ],
     "items": [
-      "Buka baris untuk melihat <strong>Ikhtisar</strong>, status koneksi komputer, dan hal yang dapat dilakukannya. Gunakan <strong>Sesi</strong> di tajuk untuk menemukan sesi di seluruh komputer Anda.",
+      "Buka satu baris untuk melihat status koneksi dan kemampuan komputer di <strong>Ikhtisar</strong>. Pilih <strong>Sesi komputer</strong> di halaman daftar untuk melihat sesi di semua komputer.",
       "Untuk komputer sebuah proyek, buka <strong>Pengaturan</strong> › <strong>Komputer</strong> proyek tersebut. Jika perubahan folder lokal memerlukan persetujuan Anda, gunakan <strong>Tinjau editan</strong> di atas daftar.",
       "<strong>Online</strong> berarti mesin terhubung. Periksa <strong>Orang</strong> dan <strong>Agen</strong> di halaman komputer untuk akses. Jika mesin <strong>Offline</strong> atau <strong>Dimatikan</strong>, ikuti <recovery>Bangunkan komputer kembali online</recovery>.",
       "Jika daftar sesi kosong, minta agen yang memiliki akses ke komputer untuk memulai sesi. Jika Nessie menunggu T3 Code, biarkan T3 Code dan Nessie Computer tetap berjalan."

@@ -251,11 +251,11 @@
   "computers": {
     "title": "Trouvez vos ordinateurs",
     "text": [
-      "Sélectionnez votre équipe, puis ouvrez <strong>Admin</strong> › <strong>Ordinateurs</strong> ou ouvrez votre menu d’avatar et choisissez <strong>Paramètres</strong> › <strong>Vos ordinateurs</strong>. Si vous n’avez pas connecté d’ordinateur, vous arrivez sur l’onglet d’installation. Choisissez <strong>Ordinateurs</strong> pour voir les machines déjà partagées avec vous.",
+      "Sélectionnez votre équipe, puis ouvrez <strong>Admin</strong> › <strong>Ordinateurs</strong> ou ouvrez votre menu d’avatar et choisissez <strong>Paramètres</strong> › <strong>Vos ordinateurs</strong>. Les ordinateurs partagés avec vous apparaissent au-dessus des étapes de configuration. Si la liste ne se charge pas, choisissez <strong>Réessayer</strong>.",
       "La liste montre le statut de chaque ordinateur, sa dernière apparition, comment vous pouvez l’utiliser et combien de sessions vous pouvez ouvrir. <strong>Vos</strong> identifie une machine que vous avez connectée. Un ordinateur partagé nomme son propriétaire, son équipe ou son projet là où vous avez accès à cette information."
     ],
     "items": [
-      "Ouvrez une ligne pour <strong>Vue d’ensemble</strong>, le statut de connexion de l’ordinateur et ce qu’il peut faire. Utilisez <strong>Sessions</strong> dans l’en-tête pour trouver les sessions sur vos ordinateurs.",
+      "Ouvrez une ligne pour consulter l’état de la connexion et les fonctions de l’ordinateur dans <strong>Vue d’ensemble</strong>. Sur la page de la liste, choisissez <strong>Sessions des ordinateurs</strong> pour voir toutes les sessions.",
       "Pour les ordinateurs d’un projet, ouvrez <strong>Paramètres</strong> › <strong>Ordinateurs</strong> de ce projet. Si une modification de dossier local nécessite votre approbation, utilisez <strong>Examiner les modifications</strong> au-dessus de la liste.",
       "<strong>En ligne</strong> signifie que la machine est connectée. Vérifiez <strong>Personnes</strong> et <strong>Agents</strong> sur la page de l’ordinateur pour l’accès. Si la machine est <strong>Hors ligne</strong> ou <strong>Éteinte</strong>, suivez <recovery>Ramener un ordinateur en ligne</recovery>.",
       "Si la liste des sessions est vide, demandez à un agent qui a accès à l’ordinateur de démarrer une session. Si Nessie attend T3 Code, laissez T3 Code et Nessie Computer en cours d’exécution."

@@ -251,11 +251,11 @@
   "computers": {
     "title": "Atrodiet savus datorus",
     "text": [
-      "Atlasiet komandu un pēc tam atveriet <strong>Admin</strong> › <strong>Computers</strong> vai atveriet avatāra izvēlni un izvēlieties <strong>Your settings</strong> › <strong>Your computers</strong>. Ja datoru vēl neesat pievienojis, nonāksiet instalēšanas cilnē. Izvēlieties <strong>Computers</strong>, lai redzētu ar jums kopīgotās mašīnas.",
+      "Atlasiet komandu un pēc tam atveriet <strong>Admin</strong> › <strong>Computers</strong> vai atveriet avatāra izvēlni un izvēlieties <strong>Your settings</strong> › <strong>Your computers</strong>. Datori, kurus citi ar jums kopīgojuši, redzami virs iestatīšanas norādījumiem. Ja saraksts netiek ielādēts, izvēlieties <strong>Retry</strong>.",
       "Sarakstā redzams katra datora statuss, pēdējās redzēšanas laiks, kā to varat izmantot un cik sesiju varat atvērt. <strong>Yours</strong> norāda jūsu pievienotu mašīnu. Koplietotā datorā redzams tā īpašnieks, komanda vai projekts, ja jums ir piekļuve šai informācijai."
     ],
     "items": [
-      "Atveriet rindu, lai redzētu <strong>Overview</strong>, datora savienojuma statusu un tā iespējas. Izmantojiet galvenes <strong>Sessions</strong>, lai atrastu sesijas visos savos datoros.",
+      "Atveriet rindu, lai sadaļā <strong>Overview</strong> skatītu savienojuma statusu un datora iespējas. Lai redzētu sesijas visos datoros, saraksta lapā izvēlieties <strong>Computer sessions</strong>.",
       "Projekta datoriem atveriet šī projekta <strong>Settings</strong> › <strong>Computers</strong>. Ja lokālās mapes maiņai nepieciešams jūsu apstiprinājums, virs saraksta izmantojiet <strong>Review edits</strong>.",
       "<strong>Online</strong> nozīmē, ka mašīna ir savienota. Datora lapā pārbaudiet <strong>People</strong> un <strong>Agents</strong>, lai redzētu piekļuvi. Ja mašīna ir <strong>Offline</strong> vai <strong>Turned off</strong>, izpildiet <recovery>Atgrieziet datoru tiešsaistē</recovery>.",
       "Ja sesiju saraksts ir tukšs, lūdziet aģentam, kuram ir piekļuve datoram, sākt sesiju. Ja Nessie gaida T3 Code, atstājiet T3 Code un Nessie Computer ieslēgtus."

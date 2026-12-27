@@ -251,11 +251,11 @@
   "computers": {
     "title": "Bulun sizin computers",
     "text": [
-      "Seçiçinde sizin ekip, then open <strong>yönetici</strong> › <strong>Computers</strong> veya open sizin avatar menu ve choose <strong>Sizin ayarlar</strong> › <strong>Sizin computers</strong>. Eğer siz haven’t connected bir computer, siz’ll land üzerinde install tab. Seçiçinde <strong>Computers</strong> içiçinde gör machines already paylaşılan ile siz.",
+      "Ekibinizi seçin ve <strong>Yönetim</strong> › <strong>Bilgisayarlar</strong> bölümünü açın veya avatar menüsünden <strong>Ayarlarınız</strong> › <strong>Bilgisayarlarınız</strong> seçeneğini belirleyin. Sizinle paylaşılan bilgisayarlar kurulum adımlarının üstünde görünür. Liste yüklenmezse <strong>Yeniden dene</strong> seçeneğini belirleyin.",
       "The list shows each computer’s durum, when it olur last seen, how siz ebilir use it ve how many sessions siz ebilir open. <strong>Yours</strong> identifies bir machine siz connected. A paylaşılan computer names its sahip, ekip veya proje where siz have erişim içiçinde that information."
     ],
     "items": [
-      "Açın bir row for <strong>Overview</strong>, computer’s connection durum ve what it ebilir do. Kullanın <strong>Sessions</strong> içinde header içiçinde find sessions across sizin computers.",
+      "Bir satırı açarak <strong>Genel bakış</strong> bölümünde bilgisayarın bağlantı durumunu ve özelliklerini görebilirsiniz. Tüm oturumları görmek için liste sayfasında <strong>Bilgisayar oturumları</strong> seçeneğini belirleyin.",
       "İçiçinde bir proje’s computers, open that proje’s <strong>ayarlar</strong> › <strong>Computers</strong>. Eğer bir local folder change needs sizin approval, use <strong>Review edits</strong> above list.",
       "<strong>Online</strong> means machine olur connected. Kontrol edin <strong>kişiler</strong> ve <strong>ajanlar</strong> üzerinde computer’s sayfa for erişim. Eğer machine olur <strong>Offline</strong> veya <strong>Turned off</strong>, follow <recovery>Get bir computer back online</recovery>.",
       "Oturum listesi boşsa bilgisayara erişimi olan bir ajandan oturum başlatmasını isteyin. Nessie, T3 Code’u bekliyorsa T3 Code ve Nessie Computer’ı çalışır durumda tutun."

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useScrollMemory } from '../../../../hooks/useScrollMemory'
+import { Button } from '../../../primitives/Button'
 import { Icon } from '../../../primitives/icons'
 import { Notice } from '../../../primitives/Notice'
 import { HelpRailLayout, useHelpRail } from '../../../shared/HelpRail'
@@ -29,6 +30,8 @@ export type ComputersHomeProps = {
   onConnectThisComputer?: () => void
   onOpenComputer: (id: string) => void
   onPrewarmComputer: (id: string) => void
+  /** Present when the current list page failed, including a refresh of cached rows. */
+  onRetryList?: () => void
   onReviewDrafts: () => void
   /** Remembers how far the page was scrolled when a person comes back to it. */
   scrollKey?: string
@@ -50,8 +53,8 @@ export type ComputersHomeProps = {
  */
 export const ComputersHome = ({
   data, footer, initialHelpOpen, loading = false, manifest, nessieAddress, now = Date.now(), onAddComputer,
-  onConnectThisComputer, onOpenComputer, onPrewarmComputer, onReviewDrafts, scrollKey, sessionsHref, shell, teamName,
-  teamId, title,
+  onConnectThisComputer, onOpenComputer, onPrewarmComputer, onRetryList, onReviewDrafts, scrollKey, sessionsHref,
+  shell, teamName, teamId, title,
 }: ComputersHomeProps) => {
   const { t } = useTranslation('computersHome')
   const { t: te } = useTranslation('executors')
@@ -64,7 +67,7 @@ export const ComputersHome = ({
   const hasComputers = data.computers.length > 0
   // The steps stand in for the table until this person has a computer of
   // their own, and follow a list that is only other people's.
-  const showGuide = !loading && (!hasComputers || data.firstTime)
+  const showGuide = !loading && !onRetryList && (!hasComputers || data.firstTime)
   return (
     <HelpRailLayout
       onOpen={() => help.setOpen(true)} onClose={() => help.setOpen(false)}
@@ -97,6 +100,12 @@ export const ComputersHome = ({
                   </span>
                 </Notice>
               ) : null}
+              {onRetryList ? (
+                <Notice role="alert" tone="danger" className="flex flex-wrap items-center justify-between gap-3">
+                  {t('projectSettings.computers.loadError', { ns: 'projects' })}
+                  <Button onClick={onRetryList}>{t('retry', { ns: 'common' })}</Button>
+                </Notice>
+              ) : null}
               {hasComputers || loading ? (
                 <ComputersTable
                   computers={data.computers}
@@ -109,7 +118,7 @@ export const ComputersHome = ({
                   teamId={teamId}
                 />
               ) : null}
-              {hasComputers && data.firstTime ? (
+              {hasComputers && showGuide ? (
                 <p className="text-sm text-[color:var(--tx2)]">{t('othersSetUp')}</p>
               ) : null}
               {showGuide ? (

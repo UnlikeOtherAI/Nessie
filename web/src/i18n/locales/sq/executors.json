@@ -251,11 +251,11 @@
   "computers": {
     "title": "Gjeni kompjuterët tuaj",
     "text": [
-      "Zgjidhni ekipin tuaj, pastaj hapni <strong>Administrimi</strong> › <strong>Kompjuterët</strong> ose hapni menynë e avatarit dhe zgjidhni <strong>Cilësimet tuaja</strong> › <strong>Kompjuterët tuaj</strong>. Nëse nuk keni lidhur një kompjuter, do të kaloni te skeda e instalimit. Zgjidhni <strong>Kompjuterët</strong> për të parë makinat e ndara tashmë me ju.",
+      "Zgjidhni ekipin tuaj, pastaj hapni <strong>Administrimi</strong> › <strong>Kompjuterët</strong> ose hapni menynë e avatarit dhe zgjidhni <strong>Cilësimet tuaja</strong> › <strong>Kompjuterët tuaj</strong>. Kompjuterët që të tjerët kanë ndarë me ju shfaqen mbi hapat e konfigurimit. Nëse lista nuk ngarkohet, zgjidhni <strong>Provo përsëri</strong>.",
       "Lista tregon statusin e çdo kompjuteri, kur u pa për herë të fundit, si mund ta përdorni dhe sa seanca mund të hapni. <strong>Të tutë</strong> identifikon një makinë që e lidhët ju. Një kompjuter i përbashkët emërton pronarin, ekipin ose projektin ku keni qasje në atë informacion."
     ],
     "items": [
-      "Hapni një rresht për <strong>Përmbledhjen</strong>, statusin e lidhjes së kompjuterit dhe çfarë mund të bëjë. Përdorni <strong>Seancat</strong> në krye për të gjetur seanca nëpër kompjuterët tuaj.",
+      "Hapni një rresht për të parë gjendjen e lidhjes dhe funksionet e kompjuterit te <strong>Përmbledhja</strong>. Për të parë të gjitha seancat, zgjidhni <strong>Seancat e kompjuterëve</strong> në faqen e listës.",
       "Për kompjuterët e një projekti, hapni <strong>Cilësimet</strong> › <strong>Kompjuterët</strong> e atij projekti. Nëse një ndryshim i dosjes lokale kërkon miratimin tuaj, përdorni <strong>Rishiko redaktimet</strong> mbi listë.",
       "<strong>Në linjë</strong> do të thotë se makina është e lidhur. Kontrolloni <strong>Personat</strong> dhe <strong>Agjentët</strong> në faqen e kompjuterit për qasje. Nëse makina është <strong>Jashtë linje</strong> ose <strong>E çaktivizuar</strong>, ndiqni <recovery>Ktheni një kompjuter në linjë</recovery>.",
       "Nëse lista e seancave është bosh, kërkojini një agjenti që ka qasje në kompjuter të nisë një seancë. Nëse Nessie po pret T3 Code, lërini T3 Code dhe Nessie Computer në punë."

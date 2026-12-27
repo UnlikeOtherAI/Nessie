@@ -251,11 +251,11 @@
   "computers": {
     "title": "Je computers vinden",
     "text": [
-      "Selecteer je team en open <strong>Admin</strong> › <strong>Computers</strong>, of open je avatarmenu en kies <strong>Je instellingen</strong> › <strong>Je computers</strong>. Heb je geen computer verbonden, dan kom je op het installatietabblad. Kies <strong>Computers</strong> om machines te zien die al met jou zijn gedeeld.",
+      "Selecteer je team en open <strong>Admin</strong> › <strong>Computers</strong>, of open je avatarmenu en kies <strong>Je instellingen</strong> › <strong>Je computers</strong>. Computers die anderen met je hebben gedeeld, staan boven de installatiestappen. Kies <strong>Opnieuw proberen</strong> als de lijst niet wordt geladen.",
       "De lijst toont de status van elke computer, wanneer die voor het laatst is gezien, hoe je hem kunt gebruiken en hoeveel sessies je kunt openen. <strong>Van jou</strong> markeert een machine die je hebt verbonden. Een gedeelde computer vermeldt de eigenaar, het team of project waarvan je toegang hebt tot die informatie."
     ],
     "items": [
-      "Open een rij voor <strong>Overzicht</strong>, de verbindingsstatus van de computer en wat hij kan. Gebruik <strong>Sessies</strong> in de kop om sessies op al je computers te vinden.",
+      "Open een rij om de verbindingsstatus en mogelijkheden van de computer te bekijken onder <strong>Overzicht</strong>. Kies <strong>Computersessies</strong> op de lijstpagina voor de sessies op al je computers.",
       "Open voor de computers van een project <strong>Instellingen</strong> › <strong>Computers</strong> van dat project. Moet een wijziging van een lokale map door jou worden goedgekeurd, gebruik dan <strong>Bewerkingen controleren</strong> boven de lijst.",
       "<strong>Online</strong> betekent dat de machine is verbonden. Controleer <strong>Mensen</strong> en <strong>Agents</strong> op de computerpagina voor toegang. Is de machine <strong>Offline</strong> of <strong>Uitgeschakeld</strong>, volg dan <recovery>Een computer weer online krijgen</recovery>.",
       "Als de lijst met sessies leeg is, vraag dan een agent met toegang tot de computer om een sessie te starten. Als Nessie op T3 Code wacht, laat je T3 Code en Nessie Computer draaien."

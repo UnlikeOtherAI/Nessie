@@ -251,11 +251,11 @@
   "computers": {
     "title": "Troba els teus ordinadors",
     "text": [
-      "Selecciona l’equip i obre <strong>Admin</strong> › <strong>Ordinadors</strong>, o obre el menú del teu avatar i tria <strong>La teva configuració</strong> › <strong>Els teus ordinadors</strong>. Si no has connectat cap ordinador, aniràs a la pestanya d’instal·lació. Tria <strong>Ordinadors</strong> per veure les màquines que ja s’han compartit amb tu.",
+      "Selecciona l’equip i obre <strong>Admin</strong> › <strong>Ordinadors</strong>, o obre el menú del teu avatar i tria <strong>La teva configuració</strong> › <strong>Els teus ordinadors</strong>. Els ordinadors que altres persones han compartit amb tu apareixen a sobre dels passos de configuració. Si la llista no es carrega, tria <strong>Torna-ho a provar</strong>.",
       "La llista mostra l’estat de cada ordinador, quan s’ha vist per última vegada, com el pots fer servir i quantes sessions hi pots obrir. <strong>Teus</strong> identifica una màquina que has connectat tu. Un ordinador compartit indica el seu propietari, l’equip o el projecte on tens accés a aquesta informació."
     ],
     "items": [
-      "Obre una fila per veure <strong>Informació general</strong>, l’estat de connexió de l’ordinador i què pot fer. Fes servir <strong>Sessions</strong> a la capçalera per trobar sessions en tots els teus ordinadors.",
+      "Obre una fila per veure la connexió i les funcions de l’ordinador a <strong>Informació general</strong>. Per veure totes les sessions, tria <strong>Sessions dels ordinadors</strong> a la pàgina de la llista.",
       "Per als ordinadors d’un projecte, obre <strong>Configuració</strong> › <strong>Ordinadors</strong> del projecte. Si un canvi de carpeta local necessita la teva aprovació, fes servir <strong>Revisa els canvis</strong> damunt de la llista.",
       "<strong>En línia</strong> vol dir que la màquina està connectada. Comprova <strong>Persones</strong> i <strong>Agents</strong> a la pàgina de l’ordinador per consultar l’accés. Si la màquina està <strong>Fora de línia</strong> o <strong>Apagada</strong>, segueix <recovery>Torna a posar un ordinador en línia</recovery>.",
       "Si la llista de sessions és buida, demaneu a un agent amb accés a l’ordinador que n’iniciï una. Si Nessie espera T3 Code, manteniu oberts T3 Code i Nessie Computer."
