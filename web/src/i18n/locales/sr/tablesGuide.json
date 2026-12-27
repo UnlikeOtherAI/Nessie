@@ -58,7 +58,7 @@
         "<strong>Redovi.</strong> <strong>Dodaj red</strong> dodaje red i stavlja kursor u njegovu prvu ćeliju. Označite redove u levoj margini da ih obrišete ili izvezete zajedno.",
         "<strong>Kolone.</strong> <strong>+</strong> na kraju zaglavlja dodaje kolonu. Meni svake kolone sortira, filtrira, sakriva, ubacuje kolonu pored nje, menja je ili uklanja. Prevucite zaglavlje da pomerite kolonu, ili njenu ivicu da je proširite.",
         "<strong>Tipovi.</strong> Kolona je Tekst, Dugi tekst, Broj, Ceo broj, Da/Ne, Datum, Datum i vreme, Izbor, Imejl, Veza ili Telefon. <strong>Ne može biti prazno</strong> i <strong>Bez duplikata</strong> su dva prekidača u podešavanjima kolone.",
-        "<strong>Vrednost koja ne odgovara</strong> ostavlja ćeliju otvorenom sa razlogom ispod, na primer „To nije broj.“",
+        "<strong>Vrednost koja ne odgovara</strong> ostavlja ćeliju otvorenom sa razlogom ispod, na primer „To nije broj.“ Na telefonu ispravite vrednost u istom polju, pa dodirnite drugo polje da biste je sačuvali.",
         "<strong>Promena tipa kolone</strong> prvo kaže da li se svaka vrednost pretvara, ili koliko će biti ispražnjeno, uz <strong>Prikaži ove redove</strong> da ih pogledate.",
         "<strong>Neko drugi je ranije promenio red.</strong> Ćelija prikazuje najnoviju vrednost, a poruka kaže ko ju je promenio. <strong>Koristi moje</strong> vraća vašu vrednost."
       ]

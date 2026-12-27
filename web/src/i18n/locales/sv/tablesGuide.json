@@ -58,7 +58,7 @@
         "<strong>Rader.</strong> <strong>Lägg till rad</strong> lägger till en rad och placerar markören i dess första cell. Bocka i rader i kanten till vänster för att ta bort eller exportera dem tillsammans.",
         "<strong>Kolumner.</strong> <strong>+</strong> i slutet av rubriken lägger till en kolumn. Varje kolumns meny sorterar, filtrerar, döljer, infogar en kolumn bredvid, redigerar den eller tar bort den. Dra en rubrik för att flytta en kolumn, eller dess kant för att göra den bredare.",
         "<strong>Typer.</strong> En kolumn är Text, Lång text, Tal, Heltal, Ja/Nej, Datum, Datum och tid, Val, E-post, Länk eller Telefon. <strong>Får inte vara tom</strong> och <strong>Inga dubbletter</strong> är två reglage i kolumnens inställningar.",
-        "<strong>Ett värde som inte passar</strong> håller cellen öppen med skälet under, till exempel ”Det är inte ett tal.”",
+        "<strong>Ett värde som inte passar</strong> håller cellen öppen med skälet under, till exempel ”Det är inte ett tal.” På telefonen rättar du värdet i samma fält och trycker sedan på ett annat fält för att spara det.",
         "<strong>Att ändra en kolumns typ</strong> visar först om varje värde kan konverteras, eller hur många som skulle tömmas, med <strong>Visa dessa rader</strong> för att titta på dem.",
         "<strong>Någon annan ändrade raden först.</strong> Cellen visar det senaste värdet och ett meddelande anger vem som ändrade det. <strong>Använd mitt</strong> sätter tillbaka ditt värde."
       ]

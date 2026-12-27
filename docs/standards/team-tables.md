@@ -25,6 +25,7 @@
 - `admin/src/components/features/tables/grid/`: `useOptimisticCells` overlays edits (`cell-overlay.ts`) until row version matches or save fails (conflict shows server value + **Use mine**).
 - `useRowWrites` serializes writes tracking accepted versions; `useWriteTableRows(tableId, { refresh: false })` triggers single `refreshAfterRowWrites` on drain. Mutation key `tableKeys.write(tableId)` defers inbound `table.changed` in-flight & ignores own `seq`.
 - Refusal reopens cell w/ typed value + reason (toast if editing elsewhere). Yes/No cells always render centered checkbox (empty = No/unset).
+- In the web row editor, pending saves use the same overlay as the grid. A rejected text entry stays in its field for correction. A later edit takes precedence over an earlier save's response. Presses inside the grid editor leave focus with its control.
 - Tests: `admin/test/tables-grid-overlay.test.ts`, `admin/test/tables-grid-cells.test.ts`.
 
 ### In the iPad, iPhone and Android apps

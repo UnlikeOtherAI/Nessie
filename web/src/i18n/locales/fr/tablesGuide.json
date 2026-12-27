@@ -58,7 +58,7 @@
         "<strong>Lignes.</strong> <strong>Ajouter une ligne</strong> ajoute une ligne et place le curseur dans sa première cellule. Cochez des lignes dans la marge de gauche pour les supprimer ou les exporter ensemble.",
         "<strong>Colonnes.</strong> Le <strong>+</strong> au bout de l’en-tête ajoute une colonne. Le menu de chaque colonne trie, filtre, masque, insère une colonne à côté, la modifie ou la supprime. Faites glisser un en-tête pour déplacer une colonne, ou son bord pour l’élargir.",
         "<strong>Types.</strong> Une colonne est Texte, Texte long, Nombre, Nombre entier, Oui/Non, Date, Date et heure, Choix, E-mail, Lien ou Téléphone. <strong>Ne peut pas être vide</strong> et <strong>Pas de doublons</strong> sont deux interrupteurs dans les paramètres de la colonne.",
-        "<strong>Une valeur qui ne convient pas</strong> laisse la cellule ouverte avec la raison dessous, par exemple « Ce n’est pas un nombre. »",
+        "<strong>Une valeur qui ne convient pas</strong> laisse la cellule ouverte avec la raison dessous, par exemple « Ce n’est pas un nombre. » Sur un téléphone, corrigez la valeur dans le même champ, puis touchez un autre champ pour l’enregistrer.",
         "<strong>Changer le type d’une colonne</strong> vous indique d’abord si chaque valeur se convertit, ou combien seraient vidées ; <strong>Afficher ces lignes</strong> permet de les voir.",
         "<strong>Quelqu’un d’autre a modifié la ligne en premier.</strong> La cellule affiche la dernière valeur et un message indique qui l’a changée. <strong>Garder la mienne</strong> remet votre valeur."
       ]

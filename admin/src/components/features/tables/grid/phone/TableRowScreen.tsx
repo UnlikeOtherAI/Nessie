@@ -12,6 +12,7 @@ import { TablesMark } from '../../TablesIcon'
 import { useTablesPaths } from '../../paths'
 import { formatCount } from '../../present'
 import { liveColumns } from '../column-types'
+import { useOptimisticCells } from '../useOptimisticCells'
 import { useRowWrites } from '../useRowWrites'
 import { rowSummary } from './TableRowList'
 import { RowField } from './RowField'
@@ -34,7 +35,8 @@ const RowBody = ({ detail, rowId }: { detail: TableDetailResponse; rowId: string
   const read = useTableQuery(detail.table.id, query)
   const writes = useRowWrites(detail)
   const remove = useWriteTableRows(detail.table.id)
-  const row = read.data?.mode === 'records' ? read.data.rows[0] : undefined
+  const cells = useOptimisticCells(read.data?.mode === 'records' ? read.data.rows : [], writes)
+  const row = cells.rows[0]
   const title = row ? rowSummary(row, columns, locale, yesNo).title || t('phone.untitled') : ''
 
   const deleteRow = () => {
@@ -68,7 +70,7 @@ const RowBody = ({ detail, rowId }: { detail: TableDetailResponse; rowId: string
           <div className="grid gap-5">
             {columns.map((column) => (
               <RowField canEdit={detail.access.canEdit} column={column} key={column.id} locale={locale} row={row}
-                save={writes.saveCell} yesNo={yesNo} />
+                save={cells.save} yesNo={yesNo} />
             ))}
           </div>
         ) : null}
@@ -83,7 +85,7 @@ const RowBody = ({ detail, rowId }: { detail: TableDetailResponse; rowId: string
  */
 export const TableRowScreen = ({ rowId, tableId }: { rowId: string; tableId: string }) => {
   const table = useTable(tableId)
-  if (table.data) return <RowBody detail={table.data} rowId={rowId} />
+  if (table.data) return <RowBody detail={table.data} key={`${tableId}:${rowId}`} rowId={rowId} />
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader leading={<TablesMark />} title="" />

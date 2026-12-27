@@ -58,7 +58,7 @@
         "<strong>Wiersze.</strong> <strong>Dodaj wiersz</strong> dodaje wiersz i ustawia kursor w jego pierwszej komórce. Zaznacz wiersze w lewym marginesie, aby je razem usunąć lub wyeksportować.",
         "<strong>Kolumny.</strong> <strong>+</strong> na końcu nagłówka dodaje kolumnę. Menu każdej kolumny sortuje, filtruje, ukrywa, wstawia kolumnę obok, edytuje ją lub usuwa. Przeciągnij nagłówek, aby przenieść kolumnę, albo jej krawędź, aby ją poszerzyć.",
         "<strong>Typy.</strong> Kolumna to Tekst, Długi tekst, Liczba, Liczba całkowita, Tak/Nie, Data, Data i godzina, Wybór, E-mail, Link lub Telefon. <strong>Nie może być pusta</strong> i <strong>Bez duplikatów</strong> to dwa przełączniki w ustawieniach kolumny.",
-        "<strong>Wartość, która nie pasuje,</strong> zostawia komórkę otwartą z powodem pod spodem, na przykład „To nie jest liczba.”",
+        "<strong>Wartość, która nie pasuje,</strong> zostawia komórkę otwartą z powodem pod spodem, na przykład „To nie jest liczba.” Na telefonie popraw wartość w tym samym polu, a następnie dotknij innego pola, aby ją zapisać.",
         "<strong>Zmiana typu kolumny</strong> najpierw informuje, czy każda wartość się przekonwertuje, czy ile zostanie wyczyszczonych; przyciskiem <strong>Pokaż te wiersze</strong> możesz je zobaczyć.",
         "<strong>Ktoś inny zmienił wiersz wcześniej.</strong> Komórka pokazuje najnowszą wartość, a komunikat mówi, kto ją zmienił. <strong>Użyj mojej</strong> przywraca twoją wartość."
       ]

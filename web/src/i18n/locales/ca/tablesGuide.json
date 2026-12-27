@@ -58,7 +58,7 @@
         "<strong>Files.</strong> <strong>Afegeix fila</strong> afegeix una fila i posa el cursor a la primera cel·la. Marca files al marge esquerre per esborrar-les o exportar-les juntes.",
         "<strong>Columnes.</strong> El <strong>+</strong> al final de la capçalera afegeix una columna. El menú de cada columna ordena, filtra, amaga, insereix una columna al costat, l'edita o l'elimina. Arrossega una capçalera per moure una columna, o la seva vora per ampliar-la.",
         "<strong>Tipus.</strong> Una columna és Text, Text llarg, Número, Número enter, Sí/No, Data, Data i hora, Opció, Correu, Enllaç o Telèfon. <strong>No pot estar buida</strong> i <strong>Sense duplicats</strong> són dos interruptors a la configuració de la columna.",
-        "<strong>Un valor que no encaixa</strong> deixa la cel·la oberta amb el motiu a sota, per exemple «Això no és un número».",
+        "<strong>Un valor que no encaixa</strong> deixa la cel·la oberta amb el motiu a sota, per exemple «Això no és un número». Al telèfon, corregiu el valor al mateix camp i toqueu un altre camp per desar-lo.",
         "<strong>Canviar el tipus d'una columna</strong> primer t'indica si tots els valors es poden convertir, o quants es buidarien, amb <strong>Mostra aquestes files</strong> per veure'ls.",
         "<strong>Algú altre ha canviat la fila primer.</strong> La cel·la mostra l'últim valor i un missatge diu qui l'ha canviat. <strong>Fes servir la meva</strong> torna a posar el teu valor."
       ]

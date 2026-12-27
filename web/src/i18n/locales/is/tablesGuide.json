@@ -58,7 +58,7 @@
         "<strong>Raðir.</strong> <strong>Bæta við röð</strong> bætir við röð og setur bendilinn í fyrsta reit hennar. Hakaðu við raðir í vinstri dálkinum til að eyða þeim eða flytja út saman.",
         "<strong>Dálkar.</strong> <strong>+</strong> í enda hausins bætir við dálki. Valmynd hvers dálks raðar, síar, felur, setur inn dálk við hliðina á honum, breytir honum eða fjarlægir hann. Dragðu hausinn til að færa dálk, eða jaðarinn til að gera hann breiðari.",
         "<strong>Gerðir.</strong> Dálkur er Texti, Langur texti, Tala, Heiltala, Já/Nei, Dagsetning, Dagsetning og tími, Val, Netfang, Tengill eða Sími. <strong>Má ekki vera tómur</strong> og <strong>Engin tvítök</strong> eru tveir rofar í stillingum dálksins.",
-        "<strong>Gildi sem passar ekki</strong> heldur reitnum opnum með ástæðunni fyrir neðan, til dæmis „Þetta er ekki tala.“",
+        "<strong>Gildi sem passar ekki</strong> heldur reitnum opnum með ástæðunni fyrir neðan, til dæmis „Þetta er ekki tala.“ Í símanum skaltu leiðrétta gildið í sama reit og pikka svo á annan reit til að vista það.",
         "<strong>Að breyta gerð dálks</strong> segir þér fyrst hvort hvert gildi umbreytist, eða hversu mörg yrðu tæmd, með <strong>Sýna þessar raðir</strong> til að skoða þær.",
         "<strong>Einhver annar breytti röðinni fyrst.</strong> Reiturinn sýnir nýjasta gildið og skilaboð segja hver breytti því. <strong>Nota mitt</strong> setur þitt gildi aftur inn."
       ]

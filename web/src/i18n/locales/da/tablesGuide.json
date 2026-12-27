@@ -58,7 +58,7 @@
         "<strong>Rækker.</strong> <strong>Tilføj række</strong> tilføjer en række og sætter markøren i dens første celle. Markér rækker i venstre margen for at slette eller eksportere dem samlet.",
         "<strong>Kolonner.</strong> <strong>+</strong> i slutningen af overskriften tilføjer en kolonne. Hver kolonnes menu sorterer, filtrerer, skjuler, indsætter en kolonne ved siden af, redigerer den eller fjerner den. Træk i en overskrift for at flytte en kolonne, eller i dens kant for at gøre den bredere.",
         "<strong>Typer.</strong> En kolonne er Tekst, Lang tekst, Tal, Heltal, Ja/Nej, Dato, Dato og tid, Valg, E-mail, Link eller Telefon. <strong>Kan ikke være tom</strong> og <strong>Ingen dubletter</strong> er to kontakter i kolonnens indstillinger.",
-        "<strong>En værdi, der ikke passer</strong>, holder cellen åben med årsagen under sig, for eksempel «Det er ikke et tal».",
+        "<strong>En værdi, der ikke passer</strong>, holder cellen åben med årsagen under sig, for eksempel «Det er ikke et tal». På telefonen kan du rette værdien i samme felt og trykke på et andet felt for at gemme den.",
         "<strong>Ændring af en kolonnes type</strong> fortæller dig først, om alle værdier kan konverteres, eller hvor mange der ville blive tømt, med <strong>Vis disse rækker</strong> for at se dem.",
         "<strong>En anden ændrede rækken først.</strong> Cellen viser den seneste værdi, og en besked siger, hvem der ændrede den. <strong>Brug min</strong> sætter din værdi tilbage."
       ]
