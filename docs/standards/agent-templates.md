@@ -135,3 +135,6 @@ Export editor; non-text document files (PDF, image, spreadsheet); inline editing
 - `admin/test/agent-template-view.test.ts` (UI state/edits)
 
 Command: `DATABASE_URL=… pnpm exec turbo run test:agent-templates --filter=@nessie/team-admin --filter=@nessie/api --concurrency=1`. E2E: local headless `test:e2e:agent-templates`.
+Set `NESSIE_AGENT_TEMPLATES_REUSE_SERVER=1` to use the shared admin serving
+the revision under test. The fixture loads local translations and handles all
+template reads, edits, checks, package transfers and publication in memory.
