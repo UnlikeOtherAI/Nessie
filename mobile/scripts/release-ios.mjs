@@ -20,6 +20,7 @@ const app = JSON.parse(readFileSync(join(mobile, 'app.json'), 'utf8')).expo
 const { ascAppId } = JSON.parse(readFileSync(join(mobile, 'eas.json'), 'utf8')).submit.production.ios
 const { appleTeamId: team, bundleIdentifier: bundle, buildNumber } = app.ios
 const keyboard = `${bundle}.dictation-keyboard`
+const liveProgress = `${bundle}.live-progress`
 
 const need = name => {
   const value = process.env[name]
@@ -63,7 +64,10 @@ function build() {
   const given = process.env.NESSIE_GOOGLE_SERVICE_INFO_BASE64
   if (given) writeFileSync(services, Buffer.from(given, 'base64'))
   if (!existsSync(services)) throw new Error('Put GoogleService-Info.plist in mobile/')
-  const profiles = { [bundle]: need('NESSIE_IOS_PROFILE'), [keyboard]: need('NESSIE_IOS_KEYBOARD_PROFILE') }
+  const profiles = {
+    [bundle]: need('NESSIE_IOS_PROFILE'), [keyboard]: need('NESSIE_IOS_KEYBOARD_PROFILE'),
+    [liveProgress]: need('NESSIE_IOS_LIVE_PROGRESS_PROFILE'),
+  }
   rmSync(archive, { recursive: true, force: true })
   rmSync(join(out, 'export'), { recursive: true, force: true })
   mkdirSync(out, { recursive: true })

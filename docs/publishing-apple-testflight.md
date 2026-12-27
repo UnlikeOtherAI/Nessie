@@ -162,7 +162,7 @@ The first step also runs on the fleet, as `bella submit mobile-ios-release` with
 | Variable | What it is |
 | --- | --- |
 | `APP_STORE_CONNECT_API_KEY_ID`, `APP_STORE_CONNECT_API_ISSUER_ID`, `APP_STORE_CONNECT_API_KEY_PATH` | The team API key |
-| `NESSIE_IOS_PROFILE`, `NESSIE_IOS_KEYBOARD_PROFILE` | Names of the installed App Store profiles of the app and of its keyboard |
+| `NESSIE_IOS_PROFILE`, `NESSIE_IOS_KEYBOARD_PROFILE`, `NESSIE_IOS_LIVE_PROGRESS_PROFILE` | Names of the installed App Store profiles of the app, its keyboard and its live progress widget (App ID `com.unlikeotherai.nessie.live-progress`) |
 | `EXPO_PUBLIC_SENTRY_DSN` | Where the app reports its crashes |
 | `NESSIE_IOS_BETA_GROUP` | The testers' group; Nessie Internal unless set |
 
