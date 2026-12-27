@@ -8,9 +8,11 @@ struct AdvancedSkillDraft: ResearchDraftContent, Equatable {
   var comment = ""
   /// The folder it belongs in; empty for the skill itself.
   var parent: String
+  var baseRevision: Int?
+  var recoveredText: String?
 
-  var words: [String] { [title, body, comment] }
-  var isEmpty: Bool { title.isEmpty && body.isEmpty && comment.isEmpty }
+  var words: [String] { [title, body, comment, recoveredText ?? ""] }
+  var isEmpty: Bool { words.allSatisfy { $0.isEmpty } }
 }
 
 /// What the editor is open on: an existing page, or a new document in a folder.
@@ -20,7 +22,7 @@ struct AdvancedSkillEdit {
   var title = "instructions.md"
 }
 
-/// Writes one document, or renames and moves a folder. Every save of a document is a new version.
+/// Writes one document, or renames and moves a folder. A restored edit keeps its original page revision.
 struct AdvancedSkillEditor: View {
   let session: AdminSession
   let skill: ChatValue
@@ -45,7 +47,7 @@ struct AdvancedSkillEditor: View {
     self.done = done
     original = AdvancedSkillDraft(
       title: edit.page?["title"].text ?? edit.title, body: edit.page?["latestVersion"]["body"].text ?? "",
-      parent: edit.page?["parentPageId"].text ?? edit.folder)
+      parent: edit.page?["parentPageId"].text ?? edit.folder, baseRevision: edit.page.map(AdvancedSkill.revision))
     _draft = State(initialValue: original)
   }
 
@@ -67,11 +69,23 @@ struct AdvancedSkillEditor: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: NessieSpace.s16) {
-      fields.disabled(busy)
+      if let recovered = draft.recoveredText {
+        AdvancedLongInput(label: adminText("platformSkills.recoveredText"), text: .constant(recovered))
+      }
+      fields.disabled(busy || !restored)
       AdvancedOutcome(actions: actions)
-      AdvancedButton(
-        edit.page == nil ? adminText("knowledgeContent.save") : adminText("knowledgeContent.saveVersion"),
-        variant: .primary, loading: busy, action: save)
+      if draft.baseRevision != original.baseRevision {
+        AdvancedNotice(adminText("platformSkills.conflict"), tone: .warning)
+        AdvancedButton(adminText("platformSkills.reloadLatest"), disabled: busy) {
+          let edits = draft.words.filter { !$0.isEmpty }.joined(separator: "\n\n")
+          draft = original
+          draft.recoveredText = edits
+        }
+      } else {
+        AdvancedButton(
+          edit.page == nil ? adminText("knowledgeContent.save") : adminText("knowledgeContent.saveVersion"),
+          variant: .primary, loading: busy, disabled: !restored, action: save)
+      }
     }
     .task(id: draft) {
       guard restored else {
@@ -125,7 +139,10 @@ struct AdvancedSkillEditor: View {
       input["body"] = draft.body
       if let comment = draft.comment.advancedTrimmed.advancedFilled { input["changeComment"] = comment }
     }
-    if let page = edit.page { input["revision"] = AdvancedSkill.revision(page) } else { input["kind"] = "document" }
+    if edit.page != nil {
+      guard let revision = draft.baseRevision, revision == original.baseRevision else { return }
+      input["revision"] = revision
+    } else { input["kind"] = "document" }
     let body = input
     actions.run("save", recover: { AdvancedSkill.refused($0) }) {
       let written: ChatValue

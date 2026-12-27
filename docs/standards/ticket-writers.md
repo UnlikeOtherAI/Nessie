@@ -139,6 +139,13 @@ status and private approval delivery. They introduce no separate user controls.
   with another ticket for status only. Both assignments must be active under the same
   team agent, project, board, channel, trigger and authorizer. Assignment changes
   invalidate the reference. No copied turns, grant, duplicate billing or second writer.
+- For released PR sessions the owning inventory returns `checkImports`. Inspect the
+  original with `imports: true`. The sweep also checks sessions created before this
+  feature. It records an opaque association for a uniquely verified outstanding copy,
+  even while that copy is busy. A fresh authorized inspection shows `previouslyLinked`
+  on the same copy. The association survives turn changes but cannot select a copy,
+  prove settlement, reveal a route or substitute for a fresh `importRef`. Ticket
+  links help people find the session. They never prove identity or control.
 - The Computer can monitor up to 64 registered parent threads independently of the
   personal feed. A new request sends the parent ID on a signed heartbeat. The API
   verifies the pairing, epoch, endpoint, assignment, grant and repository, advances only a

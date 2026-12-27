@@ -116,6 +116,7 @@
   "readAtStartSkill": "Zu Beginn jeder Aufgabe lesen: {{skill}}",
   "addedByNessie": "Von Nessie hinzugefügt",
   "agentConflict": "Jemand anderes hat diese Fähigkeiten geändert. Die Schalter zeigen jetzt den gespeicherten Stand.",
+  "recoveredText": "Ihre Änderungen vor dem Neuladen",
   "reloadLatest": "Aktuelle Version laden",
   "creating": "Wird erstellt…",
   "detailRequired": "Eine Fähigkeit braucht einen Namen und eine Beschreibung."

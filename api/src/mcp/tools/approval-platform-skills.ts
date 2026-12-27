@@ -90,7 +90,8 @@ async function publishSkill(context: McpToolContext, raw: Record<string, unknown
   const { skillId, revision, ...pins } = decision.parse(raw)
   const result = await publishPlatformSkill(context.prisma, context.actorContext.actor.actorId, skillId, revision,
     { ...pins, recheck: admit(context, true) })
-  return { skillId, published: true, publishedReleaseId: result.releaseId, digest: pins.digest, reviewId: pins.reviewId }
+  return { skillId, published: true, publishedReleaseId: result.releaseId,
+    digest: pins.digest, reviewId: pins.reviewId }
 }
 
 type WithPerson = (context: McpToolContext, name: string,

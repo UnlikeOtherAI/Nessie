@@ -116,6 +116,7 @@
   "readAtStartSkill": "Leggerla all’inizio di ogni attività: {{skill}}",
   "addedByNessie": "Aggiunta da Nessie",
   "agentConflict": "Qualcun altro ha modificato queste competenze. Gli interruttori ora mostrano ciò che è salvato.",
+  "recoveredText": "Le tue modifiche prima di ricaricare",
   "reloadLatest": "Ricarica l’ultima versione",
   "creating": "Creazione…",
   "detailRequired": "Una competenza ha bisogno di un nome e di una descrizione."

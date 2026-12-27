@@ -12,6 +12,7 @@ import { ProviderMessageSchema, redactDetectedSecrets } from '@nessie/schemas'
 import { readWriter } from '../../src/run/dev-ticket-writer.js'
 import { digest, type WorkspaceReader } from '../../src/run/dev-ticket-workspace.js'
 import { writerPullRequestUrl } from '../../src/run/repository-feedback-changes.js'
+import { ticketReferences } from '../../src/run/dev-ticket-references.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import type { createMockHost, MockThread } from './dev-ticket-migration-host.js'
 
@@ -166,6 +167,7 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
     pullRequestUrl: writerPullRequestUrl({ ...original, prNumber: 18 }) } })
   const settle = () => settleTicketImport(db, sessionId, ctx.mcpSecrets!.resolver, encryption, connect, routes)
   assert.equal(await settle(), false, 'ambiguous copies')
+  assert.equal((await readWriter(db, sessionId))?.intent.importBinding, undefined)
   const where = { id: original.taskId }
   const { status } = await db.task.findUniqueOrThrow({ where })
   await db.task.update({ where, data: { status: 'review' } })
@@ -181,6 +183,14 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   first.pending = 1
   assert.equal(await settle(), false)
   assert.match(await check(), /import receipt/, 'unpinned busy copy')
+  const legacyCopy = (await readWriter(db, sessionId))!.intent
+  assert.match(legacyCopy.importBinding!, /^[0-9a-f]{64}$/)
+  assert.equal(legacyCopy.importToken, undefined, 'a historical association is not a decision')
+  assert.equal(legacyCopy.importAttempt, undefined)
+  const inventory = await ticketReferences(ctx, { references: true })
+  assert.ok(inventory.sessions.some(s => s.sessionId === sessionId && s.checkImports))
+  assert.ok(!JSON.stringify(inventory).includes(first.threadId))
+  assert.ok((await inspect()).candidates.some(c => c.threadId === first.threadId && c.previouslyLinked))
   const reminder = await db.agentReminder.create({ data: { agentId: original.agentId, workId: original.workId,
     threadId: ctx.run.threadId, note: 'Check delivery', dueAt: at, firedAt: at, status: 'fired' } })
   const wake = await describeWakeEvent(db, { organizationId: original.organizationId, projectId: original.projectId,
@@ -195,6 +205,9 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   host.threads.set(second.threadId, second)
   const observation = await inspect()
   const chosen = observation.candidates.find(c => c.threadId === first.threadId)!
+  assert.equal(chosen.previouslyLinked, true)
+  assert.equal(observation.candidates.find(c => c.threadId === second.threadId)?.previouslyLinked, false)
+  assert.ok(!JSON.stringify(observation).includes(legacyCopy.importBinding!))
   assert.match(chosen.importRef, /^[a-f0-9]{8}-[a-f0-9]{4}-8[a-f0-9]{3}-a[a-f0-9]{3}-[a-f0-9]{12}$/)
   const modelOutput = (value: unknown) => redactDetectedSecrets(truncateToolResult(JSON.stringify(value)))
   const visible = JSON.parse(modelOutput(observation)) as typeof observation

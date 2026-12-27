@@ -116,6 +116,7 @@
   "readAtStartSkill": "La lire au début de chaque tâche: {{skill}}",
   "addedByNessie": "Ajoutée par Nessie",
   "agentConflict": "Quelqu’un d’autre a modifié ces compétences. Les interrupteurs affichent maintenant ce qui est enregistré.",
+  "recoveredText": "Vos modifications avant le rechargement",
   "reloadLatest": "Recharger la dernière version",
   "creating": "Création…",
   "detailRequired": "Une compétence doit avoir un nom et une description."

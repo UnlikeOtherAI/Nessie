@@ -9,6 +9,7 @@ export class WriterWithdrawn extends Error {}
 
 type Db = Prisma.TransactionClient
 export type LaunchIntent = {
+  importBinding?: string
   importWatch?: Record<string, string>
   importToken?: string
   importCleanup?: { token: string; sha: string; pulls: string }

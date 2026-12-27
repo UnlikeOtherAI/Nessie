@@ -116,6 +116,7 @@
   "readAtStartSkill": "Read it at the start of every task: {{skill}}",
   "addedByNessie": "Added by Nessie",
   "agentConflict": "Someone else changed these skills. The switches now show what is saved.",
+  "recoveredText": "Your edits before reloading",
   "reloadLatest": "Reload latest",
   "creating": "Creating…",
   "detailRequired": "A skill needs a name and a description."

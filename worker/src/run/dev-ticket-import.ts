@@ -147,6 +147,14 @@ export async function observeActiveImports(deps: Discovery) {
   return { ...scan, held }
 }
 
+// Historical association only. A new turn changes the action reference, but does
+// not turn the same physical import into a new writer or confer any authority.
+export function importBinding(writer: TicketWriter, candidate: Candidate) {
+  const { thread } = candidate.page
+  return digest(['ticket-import-v1', writer.workId, writer.id, writer.sessionId,
+    candidate.env.remoteEnvironmentId, thread.projectId, thread.threadId])
+}
+
 export type Scan = Awaited<ReturnType<typeof discoverImports>>
 export function selectImport(scan: Scan, token?: string) {
   const matches = token ? scan.candidates.filter(c => c.token === token) : scan.candidates

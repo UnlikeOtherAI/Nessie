@@ -116,6 +116,7 @@
   "readAtStartSkill": "Přečíst ji na začátku každého úkolu: {{skill}}",
   "addedByNessie": "Přidala Nessie",
   "agentConflict": "Tyto dovednosti mezitím změnil někdo jiný. Přepínače teď ukazují, co je uloženo.",
+  "recoveredText": "Vaše úpravy před opětovným načtením",
   "reloadLatest": "Načíst aktuální verzi",
   "creating": "Vytváření…",
   "detailRequired": "Dovednost potřebuje název i popis."

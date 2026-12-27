@@ -3,7 +3,7 @@ import { publicThreadUrl } from '@nessie/mcp-manage'
 import { redactDetectedSecrets } from '@nessie/schemas'
 import { authorizeDevThread, hasDevTicketLaunchTool } from './dev-thread-authority.js'
 import { followHandedOffSession } from './dev-ticket-handoff.js'
-import { confirmImport, discoverImports, selectImport, type Candidate, type Discovery,
+import { confirmImport, discoverImports, importBinding, selectImport, type Candidate, type Discovery,
   type Scan } from './dev-ticket-import.js'
 import { z } from 'zod'
 import { publisher } from './dev-ticket-pull-request.js'
@@ -104,7 +104,9 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
     }
     await authorize(ctx, deps, c)
     const otherPullRequest = deps.writer.releasedAt ? await otherWork(deps, c).catch(() => true) : undefined
-    candidates.push({ otherPullRequest, environmentId: c.env.id, threadId: t.threadId, link: publicThreadUrl(t.link),
+    const previouslyLinked = deps.writer.intent.importBinding === importBinding(deps.writer, c)
+    candidates.push({ previouslyLinked, otherPullRequest, environmentId: c.env.id, threadId: t.threadId,
+      link: publicThreadUrl(t.link),
       importRef: importReference(c.token), busy: !idle(t), settled: t.settled,
       pending: t.pendingRequestCount, ...detail })
   }

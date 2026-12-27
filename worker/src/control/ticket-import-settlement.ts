@@ -3,7 +3,7 @@ import { lockT3WriterRows } from '@nessie/executor-manage'
 import { devT3Connection, type SecretResolver } from '@nessie/mcp-manage'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
-import { confirmImport, discoverImports, selectImport } from '../run/dev-ticket-import.js'
+import { confirmImport, discoverImports, importBinding, selectImport } from '../run/dev-ticket-import.js'
 import { idle, pullLinks } from '../run/dev-ticket-import-proof.js'
 import { currentWorkspace, readWriter } from '../run/dev-ticket-writer.js'
 import { ticketWorkspaces, type WorkspaceReader } from '../run/dev-ticket-workspace.js'
@@ -34,11 +34,19 @@ export async function settleTicketImport(db: PrismaClient, id: string, resolver:
     || (!selected && !chosen.proof.visible.has(thread.latestRunId!))
     || await otherWork(deps, chosen).catch(() => true))
   if (!idle(thread) || blocked) {
-    // The reminder needs only the time of a verified discrepancy. Never retain a private turn or route.
-    if (!thread.settled) await db.$executeRaw`UPDATE dev_ticket_writers
-      SET intent = intent || jsonb_build_object('unsettledImportAt', ${new Date().toISOString()}::text)
+    // Index a verified legacy copy even while requests, other PRs or private turns block settlement.
+    // Never promote the index to an action pin. The separate timestamp still expires after one hour.
+    if (thread.settled) return false
+    const binding = importBinding(writer, chosen)
+    if (binding !== writer.intent.importBinding && (await confirmImport(db, deps, chosen, false)).settled) return false
+    await db.$executeRaw`UPDATE dev_ticket_writers
+      SET intent = intent || jsonb_build_object('unsettledImportAt', ${new Date().toISOString()}::text,
+        'importBinding', ${binding}::text)
       WHERE id = ${id}::uuid AND released_at IS NOT NULL AND withdrawn_at IS NOT NULL
+        AND work_id = ${writer.workId}::uuid AND session_id = ${writer.sessionId}
         AND feedback_state->>'settledMerge' = ${sha} AND NOT intent ? 'importSettlement'
+        AND intent->>'importBinding' IS NOT DISTINCT FROM ${writer.intent.importBinding ?? null}::text
+        AND intent->'importAttempt' IS NOT DISTINCT FROM ${prior ? JSON.stringify(prior) : null}::jsonb
         AND intent->>'importToken' IS NOT DISTINCT FROM ${writer.intent.importToken ?? null}::text`
     return false
   }

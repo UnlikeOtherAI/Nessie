@@ -225,6 +225,7 @@ const PlatformSkillsWorkspace = () => {
       {editing ? <QueryState errorLabel={t('loadError')} loadingLabel={t('loading')}
         query={pageId ? pageQuery : skillQuery}>{() => <PageEditor bodyFormat="markdown" createAction="save"
           draftIdentity={editorDraftIdentity}
+          revisionGuard={{ changed: t('conflict'), reload: t('reloadLatest'), recovered: t('recoveredText') }}
           editorTitle={page?.kind === 'folder' ? t('editFolder') : undefined}
           errorMessage={message} submissionError={error}
           initialTitle={params.get('title') ?? 'instructions.md'} labelsEditable={false}
