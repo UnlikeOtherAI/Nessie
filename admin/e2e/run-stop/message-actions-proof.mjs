@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
 
-const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/message-actions')
 const message = {
   content: 'Reply anchor', createdAt: '2026-09-29T10:00:00Z',
   id: '50000000-0000-4000-8000-000000000002', role: 'user',
@@ -86,7 +85,7 @@ const verifyIconActions = async (row) => {
   }
 }
 
-export const verifyMessageActions = async (browser) => {
+export const verifyMessageActions = async (browser, screenshots) => {
   await mkdir(screenshots, { recursive: true })
   for (const width of [320, 390, 768]) {
     const { context, errors, first, page, second } = await open(browser, {

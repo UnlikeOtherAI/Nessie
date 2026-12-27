@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Run controls use the current conversation feed in browser checks",
+  "changes": [
+    "The run and reaction fixtures load again. They check how live replies sit beside Pause and Stop and open the selected run’s thought process."
+  ]
+}

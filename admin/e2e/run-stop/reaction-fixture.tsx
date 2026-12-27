@@ -3,8 +3,7 @@ import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/reac
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { ReactionPills } from '../../src/components/features/channels/ReactionPills'
-import { useThoughtProcessDialog } from '../../src/components/features/channels/useThoughtProcessDialog'
-import { ChannelLiveStreamTail } from '../../src/components/features/channels/ChannelLiveStreamTail'
+import { LiveRunFeed } from './LiveRunFeed'
 import { useThreadMessage, useThreadMessages, useThreadReplies, useThreadStream } from '../../src/facades/threads/hooks'
 import { threadKeys } from '../../src/facades/threads/keys'
 import { AuthSessionProvider, useAuthSession } from '../../src/providers/AuthSessionProvider'
@@ -34,8 +33,6 @@ const Feedback = () => {
   const replies = useThreadReplies(THREAD, ROOT)
   const root = useThreadMessage(THREAD, ROOT)
   const { pendingMessages } = useThreadStream(THREAD)
-  const identity = () => ({ agent: { id: AGENT, name: 'Morning Joke', role: 'Jokes' }, name: 'Morning Joke' })
-  const { openThoughtProcess, thoughtProcessDialog } = useThoughtProcessDialog(pendingMessages, identity, THREAD, token)
   return <main className="min-h-screen bg-[var(--bg)] p-6 text-[var(--tx)]">
     <h1>Live reaction feedback</h1>
     <button onClick={() => {
@@ -50,13 +47,11 @@ const Feedback = () => {
       <section aria-label="Reply panel" className="rounded border p-3">
         <div data-testid="root">{root.data ? <Message message={root.data.message} /> : null}</div>
         <div data-testid="replies">{(replies.data ?? []).map((message) => <Message key={message.id} message={message} />)}</div>
-        <ChannelLiveStreamTail isDedicatedAgentConversation={false} onOpenThoughtProcess={openThoughtProcess}
-          pendingMessages={pendingMessages} renderContent={(text) => text} token={token} thinkingSurface="thread"
-          resolveAgentIdentity={identity} />
+        <LiveRunFeed agents={[{ id: AGENT, name: 'Morning Joke', role: 'Jokes' }]}
+          pending={pendingMessages} surface="thread" threadId={THREAD} token={token} />
       </section>
     </div>
     <MessageActionsFixture />
-    {thoughtProcessDialog}
   </main>
 }
 

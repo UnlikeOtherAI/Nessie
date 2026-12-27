@@ -61,6 +61,8 @@ Routes: `api/src/routes/runs.ts`, `api/src/services/runs.ts` (`Run.triggerMessag
 
 Stop UI (`admin/src/components/shared/RunStopButton.tsx`, `useCancelRun`) draws only for live `currentRunId` (`stream.start`→`stream.done`; `pending`, `running`, `waiting_approval`, `waiting_input`); Continue UI (`admin/src/components/features/channels/RunStopContinue.tsx`, `useContinueRun`). Gate: `pnpm --filter @nessie/admin test:e2e:run-stop`.
 
+The run-stop and working-composer browser checks use the current conversation feed. Set `NESSIE_RUN_STOP_REUSE_SERVER=1` to use a shared admin serving the revision under test and `NESSIE_RUN_STOP_ARTIFACTS_DIR` to write all screenshots outside the checkout. The runner supplies the API responses, including the run controls and the thought process.
+
 ## Deep.Agent compaction
 
 - Consumes commit-pinned pure `runContextCompaction` from `@deep/agent` (machine-only; public git dep per [build-and-release.md](build-and-release.md#public-git-dependencies)); Nessie owns utility inference (team Low tier via `worker/src/run/execute/utility-model.ts`, or run model on personal plan), invocation sink, checkpoint persistence, and disclosure basis. No lifetime compaction cap. Context window selection → [working-context.md](working-context.md#which-context-window-a-run-plans-with).
