@@ -44,6 +44,11 @@ lookup and after posting. The first case keeps the draft editable without
 sending. The second retires the accepted message. Neither case should
 navigate back to the conversation.
 
+For suggested questions, hide Messages during the lookup, then return and
+choose another suggestion. Only the second lookup may post. Switch agents
+before its response arrives and check that the new page keeps its own URL,
+busy state and errors. A question sent without leaving opens its conversation.
+
 ## Browser handoff gate
 
 Run `pnpm --filter @nessie/admin test:e2e:composer-send-recovery` locally and

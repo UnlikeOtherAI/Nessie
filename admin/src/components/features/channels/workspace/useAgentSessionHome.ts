@@ -16,6 +16,7 @@ import { claimError } from '../../../../lib/claimed-errors'
 import { newChannelConversationMessageId } from '../channel-conversation-draft'
 import { MessageNotSentError, type ComposerDelivery } from '../composer-delivery'
 import { agentHomeComposerDraftKey } from '../composer-draft'
+import { useChannelVisit } from '../useChannelVisit'
 
 /** What a first message carries: whatever any message can, under its own key. */
 type FirstMessage = Omit<ComposerDelivery, 'threadId' | 'rememberThread'>
@@ -71,6 +72,7 @@ export const useAgentSessionHome = (input: {
   activeChannel: ChannelRecord | null
   conversationAgent: AgentRecord | null
   holdsConversations: boolean
+  messagesVisible: boolean
   threadRoute: boolean
 }): AgentSessionHomeState | null => {
   const { t } = useTranslation('agentConversations')
@@ -79,13 +81,15 @@ export const useAgentSessionHome = (input: {
   const { mutateAsync: startConversation } = useStartAgentConversation()
   const { mutateAsync: sendMessage } = useSendMessageToThread()
   const conversationStart = useSetConversationStart()
-  const [asking, setAsking] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [startWithLatestError, setStartWithLatestError] = useState<string | null>(null)
+  const [asking, setAsking] = useState<symbol | null>(null)
+  const [failure, setFailure] = useState<{ visit: symbol; message: string } | null>(null)
+  const [preferenceFailure, setPreferenceFailure] = useState<{ visit: symbol; message: string } | null>(null)
   const { activeChannel, conversationAgent } = input
   const agentId = conversationAgent?.id
   const channelId = activeChannel?.id
   const startFailed = t('panel.startFailed')
+  const visible = input.messagesVisible && !input.threadRoute && activeChannel?.type === 'dm' && !!agentId
+  const visit = useChannelVisit(visible ? JSON.stringify([channelId, agentId]) : null)
 
   // Opens the conversation, then says the message in it. `opened` hears a
   // conversation this call started before the message is sent, so a retry of
@@ -94,7 +98,7 @@ export const useAgentSessionHome = (input: {
     message: FirstMessage,
     known: { threadId?: string; opened?: (threadId: string) => Promise<void> } = {},
   ): Promise<string> => {
-    if (!agentId || !channelId) throw new MessageNotSentError(startFailed)
+    if (!agentId || !channelId || !visible || !visit.isOpen()) throw new MessageNotSentError(startFailed)
     let threadId = known.threadId
     let conversation: AgentConversationRecord | undefined
     if (!threadId) {
@@ -106,6 +110,8 @@ export const useAgentSessionHome = (input: {
         // Nothing was said anywhere, so there is nothing to replay.
         throw new MessageNotSentError(formErrorMessage(cause, startFailed))
       }
+      // A suggestion has no composer to cancel its lookup when the reader leaves.
+      if (!visit.isOpen()) throw new MessageNotSentError()
       await known.opened?.(threadId)
     }
     try {
@@ -117,14 +123,14 @@ export const useAgentSessionHome = (input: {
       throw cause
     }
     return conversationPath({ channel: { id: channelId }, id: threadId })
-  }, [agentId, channelId, sendMessage, startConversation, startFailed])
+  }, [agentId, channelId, sendMessage, startConversation, startFailed, visible, visit])
 
   const deliver = useCallback(async (attempt: ComposerDelivery) => {
     const { rememberThread, threadId, ...message } = attempt
     const path = await open(message, { opened: rememberThread, ...(threadId ? { threadId } : {}) })
     // The person was typing: the caret is in the conversation's box on arrival.
-    return () => void navigate(path, { state: focusComposerState() })
-  }, [navigate, open])
+    return () => { if (visit.isOpen()) void navigate(path, { state: focusComposerState() }) }
+  }, [navigate, open, visit])
 
   if (input.threadRoute || activeChannel?.type !== 'dm' || !conversationAgent) return null
 
@@ -132,35 +138,42 @@ export const useAgentSessionHome = (input: {
     agent: conversationAgent,
     channelId: activeChannel.id,
     holdsConversations: input.holdsConversations,
-    busy: asking,
-    error,
+    busy: asking === visit.id,
+    error: failure?.visit === visit.id ? failure.message : null,
     onAsk: (question: string) => {
-      if (asking) return
-      setError(null)
-      setAsking(true)
+      if (asking === visit.id || !visible || !visit.isOpen()) return
+      setFailure(null)
+      setAsking(visit.id)
       open({
         ...nativeBrowserContext(subject),
         agentMentions: [], attachmentIds: [], clientMessageId: newChannelConversationMessageId(), content: question,
       })
-        .then((path) => void navigate(path))
-        .catch((cause: unknown) => setError(cause instanceof MessageNotSentError
-          ? cause.message : formErrorMessage(cause, startFailed)))
-        .finally(() => setAsking(false))
+        .then((path) => { if (visit.isOpen()) void navigate(path) })
+        .catch((cause: unknown) => {
+          if (visit.isOpen()) setFailure({
+            visit: visit.id,
+            message: cause instanceof MessageNotSentError ? cause.message : formErrorMessage(cause, startFailed),
+          })
+        })
+        .finally(() => { if (visit.isOpen()) setAsking(null) })
     },
     deliver,
     draftKey: agentHomeComposerDraftKey(activeChannel.id),
     startWithLatest: {
       checked: activeChannel.startWithLatestConversation === true,
-      error: startWithLatestError,
-      pending: conversationStart.isPending,
+      error: preferenceFailure?.visit === visit.id ? preferenceFailure.message : null,
+      pending: conversationStart.isPending && conversationStart.variables.channelId === channelId,
       onChange: (next: boolean) => {
-        setStartWithLatestError(null)
+        setPreferenceFailure(null)
         conversationStart.mutate(
           { channelId: activeChannel.id, startWithLatestConversation: next },
           {
-            onError: (cause: unknown) => setStartWithLatestError(
-              formErrorMessage(cause, t('home.startWithLatestFailed')),
-            ),
+            onError: (cause: unknown) => {
+              if (visit.isOpen()) setPreferenceFailure({
+                visit: visit.id,
+                message: formErrorMessage(cause, t('home.startWithLatestFailed')),
+              })
+            },
           },
         )
       },
