@@ -99,6 +99,7 @@
     "export": "Esporta selezionate",
     "clear": "Annulla selezione",
     "undo": "Annulla",
+    "partialRestore": "Ripristino completato per {{restored}} righe su {{requested}}.",
     "askBody": "Sono conservate per 30 giorni e si possono ripristinare dalla Cronologia.",
     "keep": "Mantieni",
     "cannotDeleteAll": "Queste righe non si possono eliminare tutte insieme. Restringi il filtro e riprova.",

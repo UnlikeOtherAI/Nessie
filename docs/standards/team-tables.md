@@ -121,6 +121,7 @@ Tests: `packages/team-data/test/tables-columns-db.test.ts`, `packages/team-data/
 ## Undo and history
 
 - 30d soft deletes (collision suffix `seats_2`): rows `_deleted_at`, columns `removed_at` (physical kept), tables `deleted_at`.
+- Delete and Restore by ID can refuse individual rows in a successful response. Undo targets only IDs this delete accepted. On partial recovery, show the restored count and the reason a row was refused. Reserve the History success message for full recovery.
 - `updateWhere`/`deleteWhere` require `expectedCount` (mismatch returns real count). `update` `ifVersion` conflict returns current row + editor. `idempotencyKey` dedupes 24h per actor.
 - Data writes append `td.changes` in same tx (`user:<id>`/`agent:<id>`/`system` + run); view edits log nothing.
 - Hourly `team-data.purge` (`worker/src/control/team-data-purge-sweep.ts`, sweep lock): ≤1/20h/team DB, purges >30d deleted + >24h idempotency.

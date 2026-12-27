@@ -70,9 +70,11 @@ export const deleteRequests = (input: {
   return requests
 }
 
+type RestoreRows = Extract<TableWriteRowsRequest, { mode: 'restore' }>
+
 /** Putting deleted rows back, for Undo: by id, in calls of at most 500. */
-export const restoreRequests = (tableKey: string, ids: readonly string[]): TableWriteRowsRequest[] => {
-  const requests: TableWriteRowsRequest[] = []
+export const restoreRequests = (tableKey: string, ids: readonly string[]): RestoreRows[] => {
+  const requests: RestoreRows[] = []
   for (let start = 0; start < ids.length; start += TABLE_FIXED_LIMITS.maxRowsPerWrite) {
     const end = start + TABLE_FIXED_LIMITS.maxRowsPerWrite
     requests.push({ table: tableKey, mode: 'restore', ids: ids.slice(start, end) })

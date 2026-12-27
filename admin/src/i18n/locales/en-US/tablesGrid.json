@@ -139,6 +139,7 @@
     "deleted_one": "{{formatted}} row deleted.",
     "deleted_other": "{{formatted}} rows deleted.",
     "undo": "Undo",
+    "partialRestore": "Restored {{restored}} of {{requested}}.",
     "askTitle_one": "Delete {{formatted}} row?",
     "askTitle_other": "Delete {{formatted}} rows?",
     "askBody": "They are kept for 30 days and can be restored from History.",

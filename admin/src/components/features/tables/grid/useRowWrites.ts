@@ -1,13 +1,13 @@
 import { useCallback, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { ApiClientError } from '@nessie/client-core'
 import {
   TABLE_FIXED_LIMITS, type TableCellValue, type TableDetailResponse, type TableRow, type TableRowOutcome,
 } from '@nessie/schemas'
 import { useToasts } from '../../../../providers/ToastProvider'
 import { refreshAfterRowWrites, tableRefusalMessage, useWriteTableRows } from '../api'
 import { actorName, formatCount } from '../present'
+import { refusalSentence } from '../refusals'
 import type { GridColumn } from './column-types'
 import { outcomeRefusalSentence } from './value-refusals'
 
@@ -116,8 +116,7 @@ export const useRowWrites = (detail: TableDetailResponse) => {
       if (outcome?.status === 'accepted' && outcome.id && outcome.version) {
         return { id: outcome.id, version: outcome.version, values: {} }
       }
-      const code = outcome?.error?.code
-      pushToast({ title: code ? tableRefusalMessageForCode(code) : t('save.noAnswer'), body: '' })
+      pushToast({ title: outcome?.error ? refusalSentence(outcome.error) : t('save.noAnswer'), body: '' })
       return null
     } catch (error) {
       pushToast({ title: tableRefusalMessage(error), body: '' })
@@ -156,7 +155,3 @@ export const useRowWrites = (detail: TableDetailResponse) => {
 
   return { saveCell, saveBlock, addRow, write }
 }
-
-/** A refusal's sentence by its code alone, for an outcome that names no column the grid can point at. */
-const tableRefusalMessageForCode = (code: string): string =>
-  tableRefusalMessage(new ApiClientError(code, code, 422))

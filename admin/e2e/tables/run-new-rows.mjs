@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { undoDeletedRow } from './run-row-removal.mjs'
 
 const tableId = '7b000000-0000-4000-8000-000000000007'
 
@@ -80,7 +81,7 @@ export const checkNewTableRows = async page => {
   await page.getByText('1 row deleted.', { exact: true }).waitFor()
   await cell(2, 0).waitFor({ state: 'detached' })
   assert.equal(await page.getByRole('gridcell').getByRole('checkbox', { name: 'Done', exact: true }).count(), 2)
-  await page.getByRole('button', { name: 'Undo', exact: true }).click()
+  await undoDeletedRow(page).click()
   await done.waitFor()
   assert.equal(await done.isChecked(), true, 'Undo restores the saved value rather than an empty placeholder')
   const changes = (await writes()).slice(6)

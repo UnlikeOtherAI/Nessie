@@ -99,6 +99,7 @@
     "export": "Exportar selección",
     "clear": "Borrar selección",
     "undo": "Deshacer",
+    "partialRestore": "Se han restaurado {{restored}} de {{requested}}.",
     "askBody": "Se guardan 30 días y se pueden restaurar desde el Historial.",
     "keep": "Conservar",
     "cannotDeleteAll": "Estas filas no se pueden eliminar de una vez. Acota el filtro y vuelve a intentarlo.",

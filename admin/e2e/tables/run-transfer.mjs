@@ -213,6 +213,24 @@ const historyJourney = async (page, output, width) => {
   await page.goto(`${fixture}?page=table&history=full&open=More&then=History`)
   await page.getByRole('button', { name: 'The Copper Kettle', exact: true }).click()
   await page.locator(`main[data-fixture-path="/knowledge-base/tables/${VENUES}/rows/r-1"]`).waitFor()
+  for (const write of ['restoreConflict', 'ok']) {
+    await page.goto(`${fixture}?page=table&history=full&write=${write}&open=More&then=History`)
+    await page.getByTestId('history-entry').filter({ hasText: 'Scout deleted 14 rows' })
+      .getByRole('button', { name: 'Restore', exact: true }).click()
+    if (write === 'restoreConflict') {
+      await page.getByText('Restored 13 of 14.', { exact: true }).waitFor()
+      await page.getByText('Another row already has this value.', { exact: true }).waitFor()
+      assert.equal(await page.getByText('Restored.', { exact: true }).count(), 0)
+    } else {
+      await page.getByText('Restored.', { exact: true }).waitFor()
+    }
+    const requests = await page.evaluate(id => window.tablesFixture.writes(id), VENUES)
+    assert.deepEqual(requests, [{ mode: 'restore', table: 'venues',
+      ids: Array.from({ length: 14 }, (_, index) => `deleted-venue-${index + 1}`) }])
+    const restored = await page.evaluate(([id, ids]) =>
+      ids.filter(rowId => window.tablesFixture.row(id, rowId)), [VENUES, requests[0].ids])
+    assert.deepEqual(restored, requests[0].ids.slice(write === 'restoreConflict' ? 1 : 0))
+  }
 }
 
 /** Switched off, the section's routes are not found and the card shows nothing. */
