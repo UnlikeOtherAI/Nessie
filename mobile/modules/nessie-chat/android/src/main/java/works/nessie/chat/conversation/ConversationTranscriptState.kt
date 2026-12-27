@@ -90,11 +90,13 @@ internal class ConversationTranscriptState {
         documents = emptyMap()
         chunks.clear()
         acknowledged = ""
+        deltaSyncAt = ""
         ready = false
         failed = true
         withdrawn = true
     }
 
+    var seeded = false
     var ready by mutableStateOf(false)
     var failed by mutableStateOf(false)
     var older by mutableStateOf(false)

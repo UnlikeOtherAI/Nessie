@@ -9,6 +9,27 @@ import org.junit.Test
 class PageReadTest {
     private val current = Read(value = "previous", loading = false)
 
+    @Test fun onlyAnUnseededReadShowsTheLoadingState() {
+        assertTrue(Read<String>().initialLoading)
+        assertFalse(current.copy(loading = true).initialLoading)
+        assertFalse(Read(value = emptyList<String>()).initialLoading)
+        assertFalse(Read<String>(loading = false, failed = true).initialLoading)
+    }
+
+    @Test fun anEmptyTranscriptRetainsItsDeltaCursorAndCannotReturnAfterWithdrawal() {
+        val state = ConversationTranscriptState()
+        val cached = TranscriptSeed(emptyList(), null, "", "2026-12-25T12:00:00Z")
+        cached.applyTo(state)
+        assertTrue(state.ready && state.seeded)
+        assertFalse(state.confirmed)
+        assertEquals(cached.syncAt, state.deltaSyncAt)
+        state.withdraw()
+        cached.applyTo(state)
+        assertTrue(state.withdrawn)
+        assertFalse(state.ready)
+        assertEquals("", state.deltaSyncAt)
+    }
+
     @Test fun financeSettingsUseFinanceRatherThanAdminPage() {
         val page = PageRoute("owner", "/admin/agents", "team", "user", "org", 1)
         assertTrue(page.isAdminPage)

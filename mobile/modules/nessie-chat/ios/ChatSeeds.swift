@@ -62,6 +62,14 @@ final class ChatSeeds: @unchecked Sendable {
     return read { $0[generation]?.transcripts[id] }
   }
 
+  func forgetTranscript(_ generation: String, thread: String, root: String?) {
+    let id = key(thread, root)
+    write(generation) { entry in
+      entry.transcripts.removeValue(forKey: id)
+      entry.recent.removeAll { $0 == id }
+    }
+  }
+
   func remember(_ page: ChatTranscriptPage, generation: String) {
     let id = key(page.thread, page.root)
     write(generation) { entry in

@@ -195,7 +195,7 @@ private fun NewMessage(session: PageSession) {
             }
         }
         NessieSearchField(query, { query = it }, Modifier.padding(horizontal = NessieSpace.s16))
-        if (contacts.loading) NessieSpinner(label = t("Loading…"))
+        if (contacts.initialLoading) NessieSpinner(label = t("Loading…"))
         if (contacts.failed) NessieErrorState(failure, onRetry = actions::refresh)
         if (contacts.value != null && search.isEmpty()) PageNote(t("No matching people or agents."))
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }

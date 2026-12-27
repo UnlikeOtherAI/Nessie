@@ -60,6 +60,7 @@ struct ChatIdentity: Hashable {
 }
 
 struct ChatAuthorAvatar: View {
+  @Environment(\.chatAgentStatus) private var status
   @EnvironmentObject private var palette: ChatPalette
   let api: ChatAPI
   let identity: ChatIdentity
@@ -88,6 +89,12 @@ struct ChatAuthorAvatar: View {
       foreground: identity.isAgent && !identity.background.isEmpty ? nil : own ?? palette.text, round: isDisc
     )
     .environment(\.chatAPI, api)
+    .overlay(alignment: .bottomTrailing) {
+      if identity.isAgent, let status, status.agentID == identity.agentID {
+        NessieDot(status.tone, label: status.label)
+          .padding(NessieSpace.s2).background(palette.surface, in: Circle())
+      }
+    }
   }
 }
 

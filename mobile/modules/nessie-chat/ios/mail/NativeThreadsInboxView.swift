@@ -25,6 +25,7 @@ struct NativeThreadsInboxView: View {
   @State private var directory: ChatDirectory?
   /// Rows from later pages are on screen, so reading the first page again must not replace them.
   @State private var paged = false
+  @State private var loadedFilter: Bool?
   @State private var visible = false
   @Environment(\.scenePhase) private var scenePhase
 
@@ -48,7 +49,11 @@ struct NativeThreadsInboxView: View {
         }
       }
     }
-    .task(id: unreadOnly) { await load(append: false) }
+    .task(id: unreadOnly) {
+      let returning = loadedFilter == unreadOnly
+      if returning && paged { return }
+      await load(append: false, quiet: returning)
+    }
     .task { await loadDirectory() }
     .task(id: [String(unreadOnly), scenePhase == .active ? "active" : "inactive", String(visible)]) {
       while visible, scenePhase == .active, !Task.isCancelled {
@@ -181,8 +186,7 @@ struct NativeThreadsInboxView: View {
 
   private func load(append: Bool, quiet: Bool = false) async {
     guard api.isActive, !append || (!loadingMore && cursor != nil) else { return }
-    if append { loadingMore = true } else if !quiet { loading = true }
-    defer { if append { loadingMore = false } else if !quiet { loading = false } }
+    let filter = unreadOnly
     var components = URLComponents()
     components.path = "/api/v1/messaging/channels/inbox/threads"
     var query: [URLQueryItem] = []
@@ -190,21 +194,47 @@ struct NativeThreadsInboxView: View {
     if append, let cursor { query.append(URLQueryItem(name: "cursor", value: cursor)) }
     if !query.isEmpty { components.queryItems = query }
     guard let path = components.string else { return }
+    if !append && loadedFilter != filter {
+      items = []
+      unreadTotal = 0
+      cursor = nil
+      paged = false
+      loadedFilter = nil
+      if let cached = api.cachedGet(path) { apply(cached, append: false) }
+    }
+    if append { loadingMore = true } else if loadedFilter == nil { loading = true }
+    defer { if append { loadingMore = false } else { loading = false } }
     do {
       let data = try await api.get(path, forceNetwork: quiet)
-      guard !Task.isCancelled else { return }
-      var seen = Set<String>()
-      let combined = (append ? items : []) + data["items"].items
-      items = combined.filter { seen.insert($0["rootMessageId"].text).inserted }
-      unreadTotal = data["unreadTotal"].count
-      let next = data["nextCursor"].text
-      cursor = data["hasMore"].yes && !next.isEmpty ? next : nil
-      paged = append
-      error = nil
+      guard !Task.isCancelled, api.isActive, filter == unreadOnly else { return }
+      apply(data, append: append)
     } catch is CancellationError {
     } catch {
-      if !quiet { self.error = chatFormRefusal(error, fallback: L("Something went wrong. Try again.")) }
+      guard !Task.isCancelled, api.isActive, filter == unreadOnly else { return }
+      if (error as? ChatFailure)?.refusedDefinitively == true {
+        items = []
+        unreadTotal = 0
+        cursor = nil
+        paged = false
+        loadedFilter = nil
+      }
+      if !quiet || loadedFilter == nil {
+        self.error = chatFormRefusal(error, fallback: L("Something went wrong. Try again."))
+      }
     }
+  }
+
+  private func apply(_ data: ChatValue, append: Bool) {
+    var seen = Set<String>()
+    let combined = (append ? items : []) + data["items"].items
+    let nextItems = combined.filter { seen.insert($0["rootMessageId"].text).inserted }
+    if items != nextItems { items = nextItems }
+    unreadTotal = data["unreadTotal"].count
+    let next = data["nextCursor"].text
+    cursor = data["hasMore"].yes && !next.isEmpty ? next : nil
+    paged = append
+    loadedFilter = unreadOnly
+    error = nil
   }
 
   private func markThreadRead(_ item: ChatValue) async {

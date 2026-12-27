@@ -211,7 +211,7 @@ internal fun ConversationPage(session: PageSession) {
         } == true)
     }
     val waitingForAgent = address.thread.isEmpty() && channel?.text("type") == "dm" &&
-        (directory.loading || assistant.loading)
+        (directory.initialLoading || assistant.initialLoading)
     val fullTranscript = channel != null && !waitingForAgent && !info && !search && !files && !tools &&
         route.thread.isNotEmpty()
     val list = rememberLazyListState()
@@ -250,6 +250,10 @@ internal fun ConversationPage(session: PageSession) {
     val reminders = rememberReminderDoorway(session, route, route.thread.isNotEmpty() && !agentHome &&
         channel != null && channel.text("systemChannelType").isEmpty() &&
         (channel.text("type") == "dm" || channel.optBoolean("viewerIsMember")))
+    val availability = if (channel != null && !info && !search && !files && !tools && !restricted && !waitingForAgent &&
+        agent != null && channel.text("type") == "dm" && !channel.optBoolean("isGroupDm")) {
+        rememberAgentAvailability(session, agent, privateRoom = true)
+    } else null
     NessieScreen(
         scrolls = !fullTranscript || tab != "messages" || agentHome,
         topBar = {
@@ -294,9 +298,10 @@ internal fun ConversationPage(session: PageSession) {
         if (channel != null && !info && !search && !files && !tools && !restricted && !waitingForAgent) {
             ChatSupervisionNotice(session, channel.text("id"), family)
             if (route.root.isEmpty()) ConversationAnnouncementNote(copy, channel)
-            if (route.root.isEmpty() && agent != null && channel.text("type") == "dm") {
-                ConversationAgentAvailability(session, agent, !channel.optBoolean("isGroupDm"),
-                    ownsRoom = !channel.optBoolean("isGroupDm") && channel.text("dmUserId") == session.route.user)
+            val inference = availability?.value?.optJSONObject("inference")
+            if (route.root.isEmpty() && channel.text("dmUserId") == session.route.user &&
+                inference != null && inference.text("provider") == "executor/chatgpt") {
+                ConversationPlanUsage(session, inference)
             }
             call.running?.let { ConversationCallBanner(session, it) }
         }
@@ -350,7 +355,10 @@ internal fun ConversationPage(session: PageSession) {
                         // The conversation's live browser lies over the messages and never over the composer.
                         Box(Modifier.fillMaxSize()) {
                             Column(Modifier.fillMaxSize()) {
-                                CompositionLocalProvider(LocalTranscriptPictures provides portraits) {
+                                CompositionLocalProvider(
+                                    LocalTranscriptPictures provides portraits,
+                                    LocalAgentAvailability provides availability,
+                                ) {
                                     ConversationTranscript(
                                         session, route, if (canWrite) channel else
                                             JSONObject(channel.toString()).put("viewerCanPost", false),

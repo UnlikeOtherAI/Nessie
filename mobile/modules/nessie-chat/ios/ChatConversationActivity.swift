@@ -161,7 +161,10 @@ extension ChatConversation {
     }
   }
   @MainActor func observeChannelEvents() async {
+    var firstConnection = true
     await api.followChannels(after: channelEventID, connected: {
+      // The initial directory and transcript reads are already running on entry.
+      if firstConnection { firstConnection = false; return }
       store.requestRefresh()
       if directAgentID != nil && root == nil { conversationChanged(true) }
     }) { event, id, data in
@@ -395,6 +398,7 @@ extension ChatConversation {
     let mine = last["userId"].text == api.userID
     guard end.isShown || mine else { return }
     await Task.yield()
+    guard !Task.isCancelled, api.isActive, rows.last?.id == last.id else { return }
     scroll.scrollTo("end", anchor: .bottom)
   }
 }
