@@ -244,7 +244,8 @@
         "Stiskněte <strong>Přidat plán</strong>."
       ],
       "after": [
-        "Stav se zapne sám v naplánovaný čas. Ruční vypnutí neukončí běžící plán."
+        "Stav se zapne sám v naplánovaný čas. Ruční vypnutí neukončí běžící plán.",
+        "Pokud se uloží jen některé dny, zkuste to znovu. Nessie už uložené dny přeskočí."
       ]
     },
     "availability": {

@@ -20,6 +20,11 @@ changes during a pending save, and retry after refusal. An upload or
 publication failure after creation must reuse the draft ID. The browser
 journey intercepts image uploads and the fixture records each write locally.
 
+Run `node admin/e2e/form-validation-settings/run.mjs --surface=status-schedule`
+to check the web weekly picker in Los Angeles time. Monday through Friday
+must correspond to days 1 through 5. When the fixture refuses Wednesday once,
+retrying must send Wednesday through Friday only, as on iOS and Android.
+
 The Comms mailbox validation journey uses the real connection dialog and its
 mocked API at 1280px and 390px. Run
 `pnpm --filter @nessie/admin test:e2e:comms-validation`; set

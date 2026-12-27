@@ -244,7 +244,8 @@
         "Shtypni <strong>Shto orar</strong>."
       ],
       "after": [
-        "Statusi ndizet vetë në orën e planifikuar. Fikja me dorë nuk e ndalon një orar që po ekzekutohet."
+        "Statusi ndizet vetë në orën e planifikuar. Fikja me dorë nuk e ndalon një orar që po ekzekutohet.",
+        "Nëse ruhen vetëm disa ditë, provoni përsëri. Nessie do t’i anashkalojë ditët e ruajtura tashmë."
       ]
     },
     "availability": {

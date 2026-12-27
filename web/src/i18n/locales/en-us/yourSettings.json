@@ -244,7 +244,8 @@
         "Press <strong>Add schedule</strong>."
       ],
       "after": [
-        "The status turns itself on at the scheduled time. Switching it off by hand does not stop a schedule that is running."
+        "The status turns itself on at the scheduled time. Switching it off by hand does not stop a schedule that is running.",
+        "If only some days are saved, try again. Nessie skips the days it already saved."
       ]
     },
     "availability": {

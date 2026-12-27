@@ -244,7 +244,8 @@
         "Nyomja meg az <strong>Ütemezés hozzáadása</strong> gombot."
       ],
       "after": [
-        "Az állapot az ütemezett időpontban magától bekapcsol. Ha kézzel kikapcsolja, az nem állítja le a futó ütemezést."
+        "Az állapot az ütemezett időpontban magától bekapcsol. Ha kézzel kikapcsolja, az nem állítja le a futó ütemezést.",
+        "Ha csak néhány napot sikerült menteni, próbálkozz újra. A Nessie kihagyja a már mentett napokat."
       ]
     },
     "availability": {

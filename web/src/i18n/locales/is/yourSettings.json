@@ -244,7 +244,8 @@
         "Ýttu á <strong>Bæta við áætlun</strong>."
       ],
       "after": [
-        "Staðan kveikist sjálf á áætluðum tíma. Ef þú slekkur á henni handvirkt stöðvast ekki áætlun sem er í gangi."
+        "Staðan kveikist sjálf á áætluðum tíma. Ef þú slekkur á henni handvirkt stöðvast ekki áætlun sem er í gangi.",
+        "Ef aðeins sumir dagar vistast skaltu reyna aftur. Nessie sleppir dögum sem þegar hafa verið vistaðir."
       ]
     },
     "availability": {

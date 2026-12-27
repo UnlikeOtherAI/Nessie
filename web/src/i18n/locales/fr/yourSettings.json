@@ -244,7 +244,8 @@
         "Appuyez sur <strong>Ajouter le planning</strong>."
       ],
       "after": [
-        "Le statut s’active automatiquement à l’heure prévue. Le désactiver à la main n’arrête pas un planning en cours."
+        "Le statut s’active automatiquement à l’heure prévue. Le désactiver à la main n’arrête pas un planning en cours.",
+        "Si seuls certains jours sont enregistrés, réessayez. Nessie ignore les jours déjà enregistrés."
       ]
     },
     "availability": {

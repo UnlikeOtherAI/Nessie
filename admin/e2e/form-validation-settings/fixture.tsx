@@ -86,7 +86,17 @@ const session = {
   switchContext: async () => undefined, switchUoaTeam: async () => undefined, token: null,
 } as never
 
-const scheduleMutation = { isPending: false, mutateAsync: async () => status }
+const partialSchedule = new URLSearchParams(location.search).get('schedule') === 'partial'
+let scheduleAttempts = 0
+const scheduleMutation = {
+  isPending: false,
+  mutateAsync: async (body: unknown) => {
+    calls.push({ body, path: 'schedule' })
+    scheduleAttempts += 1
+    if (partialSchedule && scheduleAttempts === 3) throw new Error('Day refused')
+    return status
+  },
+}
 const Screen = () => {
   if (surface === 'login') return <ThemeProvider><LoginPage /></ThemeProvider>
   if (surface === 'bootstrap') return <BootstrapPage />

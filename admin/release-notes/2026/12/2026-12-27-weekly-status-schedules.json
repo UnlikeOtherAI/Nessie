@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Weekly status schedules show the right days",
+  "changes": [
+    "The web app now shows the correct weekday names in time zones west of UTC.",
+    "If only part of a weekly schedule saves, try again to add the remaining days without duplicating the ones already saved."
+  ]
+}

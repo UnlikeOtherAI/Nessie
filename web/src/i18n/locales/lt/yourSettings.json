@@ -244,7 +244,8 @@
         "Paspauskite <strong>Pridėti tvarkaraštį</strong>."
       ],
       "after": [
-        "Būsena įsijungia pati suplanuotu laiku. Rankiniu būdu ją išjungus, veikiantis tvarkaraštis nesustoja."
+        "Būsena įsijungia pati suplanuotu laiku. Rankiniu būdu ją išjungus, veikiantis tvarkaraštis nesustoja.",
+        "Jei išsaugotos tik kelios dienos, bandykite dar kartą. „Nessie“ praleis jau išsaugotas dienas."
       ]
     },
     "availability": {

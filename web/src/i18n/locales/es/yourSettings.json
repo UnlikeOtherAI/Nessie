@@ -244,7 +244,8 @@
         "Pulsa <strong>Añadir horario</strong>."
       ],
       "after": [
-        "El estado se activa solo a la hora programada. Desactivarlo a mano no detiene un horario que está en curso."
+        "El estado se activa solo a la hora programada. Desactivarlo a mano no detiene un horario que está en curso.",
+        "Si solo se guardan algunos días, vuelve a intentarlo. Nessie omitirá los días que ya se hayan guardado."
       ]
     },
     "availability": {
