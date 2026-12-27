@@ -36,6 +36,8 @@
   "peopleToShareWith": "People to share with",
   "hasAccess": "Has access",
   "onlyYouSoFar": "Only you, so far.",
+  "accessLoadFailed": "Couldn’t check who has access.",
+  "accessChangeFailed": "Couldn’t change access. Try again.",
   "dismiss": "Dismiss",
   "waiting": "Waiting",
   "uploadsLeaveWarning": "Uploads are still running. Leave and cancel them?",

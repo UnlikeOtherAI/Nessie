@@ -290,8 +290,8 @@
       "title": "Een document uit Mijn documenten delen",
       "steps": [
         "Klik met de rechtermuisknop op het document, bestand of de map en kies <strong>Delen</strong>.",
+        "Kies <strong>Kan bekijken</strong> om hen het te laten lezen en downloaden, of <strong>Kan bewerken</strong> om hen het ook te laten wijzigen. Als de lijst met personen die toegang hebben niet wordt geladen, klik je op Opnieuw proberen. De gekozen persoon krijgt meteen toegang.",
         "Kies een persoon onder <strong>Een persoon toevoegen…</strong>.",
-        "Kies <strong>Kan bekijken</strong> om hen het te laten lezen en downloaden, of <strong>Kan bewerken</strong> om hen het ook te laten wijzigen.",
         "Druk op <strong>Gereed</strong>. Ze zien het meteen onder <strong>Gedeeld met mij</strong>; niemand hoeft het goed te keuren."
       ],
       "after": [

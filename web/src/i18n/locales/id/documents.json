@@ -290,8 +290,8 @@
       "title": "Bagikan dokumen dari Dokumen Saya",
       "steps": [
         "Klik kanan dokumen, berkas, atau folder dan pilih <strong>Bagikan</strong>.",
+        "Pilih <strong>Dapat melihat</strong> agar mereka dapat membaca dan mengunduhnya, atau <strong>Dapat menyunting</strong> agar mereka juga dapat mengubahnya. Jika daftar orang yang memiliki akses gagal dimuat, tekan Coba lagi. Orang yang dipilih langsung mendapat akses.",
         "Pilih seseorang di <strong>Tambahkan seseorang…</strong>.",
-        "Pilih <strong>Dapat melihat</strong> agar mereka dapat membaca dan mengunduhnya, atau <strong>Dapat menyunting</strong> agar mereka juga dapat mengubahnya.",
         "Tekan <strong>Selesai</strong>. Mereka langsung melihatnya di <strong>Dibagikan kepada saya</strong>; tidak ada yang perlu menyetujuinya."
       ],
       "after": [

@@ -290,8 +290,8 @@
       "title": "Deildu skjali úr Skjölunum mínum",
       "steps": [
         "Hægrismelltu á skjalið, skrána eða möppuna og veldu <strong>Deila</strong>.",
+        "Veldu <strong>Getur skoðað</strong> til að leyfa henni að lesa og sækja það, eða <strong>Getur breytt</strong> til að leyfa henni að breyta því líka. Ef listinn yfir þá sem hafa aðgang hleðst ekki skaltu velja Reyna aftur. Sá sem þú velur fær aðgang strax.",
         "Veldu manneskju undir <strong>Bæta við manneskju…</strong>.",
-        "Veldu <strong>Getur skoðað</strong> til að leyfa henni að lesa og sækja það, eða <strong>Getur breytt</strong> til að leyfa henni að breyta því líka.",
         "Ýttu á <strong>Lokið</strong>. Hún sér það strax undir <strong>Deilt með mér</strong>; enginn þarf að samþykkja það."
       ],
       "after": [

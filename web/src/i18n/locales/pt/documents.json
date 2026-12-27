@@ -290,8 +290,8 @@
       "title": "Partilhar um documento de Os meus documentos",
       "steps": [
         "Clique com o botão direito no documento, ficheiro ou pasta e escolha <strong>Partilhar</strong>.",
+        "Escolha <strong>Pode ver</strong> para a deixar ler e transferir, ou <strong>Pode editar</strong> para a deixar também alterar. Se a lista de pessoas com acesso não carregar, prima Tentar novamente. A pessoa obtém acesso assim que a selecionar.",
         "Escolha uma pessoa em <strong>Adicionar uma pessoa…</strong>.",
-        "Escolha <strong>Pode ver</strong> para a deixar ler e transferir, ou <strong>Pode editar</strong> para a deixar também alterar.",
         "Carregue em <strong>Concluído</strong>. Vê-o de imediato em <strong>Partilhados comigo</strong>; ninguém tem de o aprovar."
       ],
       "after": [

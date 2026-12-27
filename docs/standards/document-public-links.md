@@ -48,6 +48,7 @@ Keep the token out of logs, telemetry and error reports. The API redacts it from
 
 ## Admin surfaces
 
+- In **My Documents**, **Share** checks the selected page's direct grants and link status before saying only the owner has access. A failed access list offers **Retry**. Choose the access level first. Choosing a person grants access immediately, so the picker stays disabled while the people or grants are unknown and while a change is pending.
 - In **Documents**, a row marked **Shared by link** opens the ordinary document. Its **Sharing…** dialog, the same dialog from the Finder and from the open document's header, is the place to view or change public access and copy the public URL; turning the switch off stops sharing. The ordinary **Copy link** and **Share link** actions use the signed-in document address.
 - **Security › Document sharing** holds the organisation and team settings and lists the selected team's unrevoked links with who shared them and when. The list gives the reason a link is unavailable in `notOpening` (`policy`, `sensitivity` or `owner`). **Stop sharing** revokes the token from this list. The list response omits public URLs.
 - The management routes are `GET`, `POST` and `DELETE /api/v1/knowledge/pages/:pageId/public-link` plus the administrator's `GET /api/v1/knowledge/public-links`. The row badge uses `sharedByLink`. Composer sharing notices use the live [email media check](email-media.md#live-check-and-link-preview).

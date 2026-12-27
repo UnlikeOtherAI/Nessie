@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Check who can open a document before sharing it",
+  "changes": [
+    "If the access list fails to load, Share now offers Retry instead of saying only you have access.",
+    "In My Documents on the web, choose Can view or Can edit before adding a person. Picking a name gives them access immediately."
+  ]
+}

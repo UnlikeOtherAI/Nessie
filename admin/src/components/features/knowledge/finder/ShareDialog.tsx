@@ -6,7 +6,8 @@ import { useTranslation } from 'react-i18next'
 import type { KnowledgePageShareAccess, KnowledgePageShareRecord } from '@nessie/schemas'
 import { DocumentPublicLinkSection, publicLinkOpens, sharedAsWebPage } from '../DocumentPublicLinkSection'
 import { useDocumentPublicLink } from '../../../../facades/knowledge/public-links'
-import { toFormErrors } from '../../../../facades/forms/form-errors'
+import { formErrorMessage } from '../../../../facades/forms/form-errors'
+import { claimError } from '../../../../lib/claimed-errors'
 import { useUsers } from '../../../../facades/users/hooks'
 import { useTeamMembers } from '../../../../facades/users/team-members'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
@@ -15,6 +16,7 @@ import { Dialog } from '../../../shared/Dialog'
 import { FormError } from '../../../shared/FormActions'
 import { Popover } from '../../../overlays/Popover'
 import { PersonPicker, type PersonOption } from '../../../shared/PersonPicker'
+import { QueryState } from '../../../shared/QueryState'
 import { SectionLabel } from '../../../primitives/SectionLabel'
 import { UserAvatar } from '../../../shared/UserAvatar'
 import {
@@ -58,12 +60,14 @@ const levelOptions = (translate: (key: string) => string) => [
 
 /** One grantee: who they are, and the level button that changes or revokes it. */
 const ShareRow = ({
+  disabled,
   name,
   onRemove,
   onSetAccess,
   share,
   token,
 }: {
+  disabled: boolean
   name: string
   onRemove: () => void
   onSetAccess: (access: KnowledgePageShareAccess) => void
@@ -80,6 +84,7 @@ const ShareRow = ({
       <span className="min-w-0 flex-1 truncate text-sm text-[color:var(--tx)]">{name}</span>
       <button
         aria-haspopup="menu"
+        disabled={disabled}
         className="flex items-center gap-1 rounded px-2 py-1 text-[color:var(--tx2)] hover:bg-[color:var(--overlay-weak)]"
         onClick={() => setOpen((value) => !value)}
         ref={buttonRef}
@@ -96,7 +101,7 @@ const ShareRow = ({
         label={t('accessFor', { name })}
         layer="modal"
         onClose={() => setOpen(false)}
-        open={open}
+        open={open && !disabled}
         placement="bottom-end"
         role="menu"
       >
@@ -151,6 +156,7 @@ export const ShareDialog = ({
   const isUoaSession = me?.auth.providerType === 'uoa'
   const usersQuery = useUsers(open && !isUoaSession)
   const teamMembersQuery = useTeamMembers(open && isUoaSession)
+  const directory = isUoaSession ? teamMembersQuery : usersQuery
   const sharesQuery = usePageShares(pageId, open)
   const publicLink = useDocumentPublicLink(open ? pageId : undefined)
   const addShare = useAddPageShare()
@@ -178,21 +184,48 @@ export const ShareDialog = ({
       : []))
     : (usersQuery.data ?? []).map((user) => ({ id: user.id, name: userDisplayLabel(user.displayName) }))
 
+  // Adding an existing grantee can change their access. Wait for this page's
+  // current list before offering names, including after a grant is updated.
+  const accessRead = {
+    isLoading: directory.isPending || sharesQuery.isPending,
+    isError: directory.isError || sharesQuery.isError,
+    refetch: () => {
+      if (directory.isError) void directory.refetch()
+      if (sharesQuery.isError) void sharesQuery.refetch()
+    },
+  }
+  const busy = accessRead.isLoading || accessRead.isError || sharesQuery.isFetching
+    || addShare.isPending || setAccess.isPending || removeShare.isPending
   const shares = sharesQuery.data ?? []
   const nameFor = (userId: string): string =>
     people.find((person) => person.id === userId)?.name ?? 'Someone'
 
   const granted = new Set(shares.map((share) => share.granteeUserId))
-  const options = people.filter((person) => person.id !== me?.user.id && !granted.has(person.id))
+  const options = busy ? [] : people.filter((person) => person.id !== me?.user.id && !granted.has(person.id))
 
+  const onError = (error: unknown) => {
+    claimError(error)
+    setFormError(formErrorMessage(error, t('accessChangeFailed')))
+  }
   const add = (person: PersonOption) => {
+    if (busy) return
     setFormError(undefined)
-    addShare.mutate(
-      { access: level, granteeUserId: person.id, pageId, spaceId },
-      { onError: (error) => setFormError(toFormErrors(error).formError ?? 'Couldn’t share this.') },
-    )
+    addShare.mutate({ access: level, granteeUserId: person.id, pageId, spaceId }, { onError })
+  }
+  const change = (granteeUserId: string, access: KnowledgePageShareAccess | null) => {
+    if (busy) return
+    setFormError(undefined)
+    const target = { granteeUserId, pageId, spaceId }
+    if (access === null) removeShare.mutate(target, { onError })
+    else setAccess.mutate({ ...target, access }, { onError })
   }
 
+  const linkKnown = publicLink.isSuccess && !publicLink.isFetching
+  const linkOpen = linkKnown && publicLinkOpens(publicLink.data)
+  const onlyOwner = !shares.length && publicLink.data?.link?.download?.mode !== 'email'
+  const summary = !linkKnown || busy ? null
+    : onlyOwner ? (linkOpen ? documentsT('publicLinks.youAndLink') : t('onlyYouSoFar'))
+      : linkOpen ? documentsT('publicLinks.alsoPublic') : null
   const webPage = sharedAsWebPage(subjectKind, title)
   const byLink = open ? <DocumentPublicLinkSection first={webPage} key={pageId} kind={subjectKind} pageId={pageId}
     read={publicLink} /> : null
@@ -215,63 +248,53 @@ export const ShareDialog = ({
         </p>
 
         <div className="grid gap-2">
-          <PersonPicker
-            label={t('peopleToShareWith')}
-            layer="modal"
-            onSelect={add}
-            options={options}
-            placeholder={t('addPerson')}
-          />
           <ChoiceGroup
             label={t('shareAccess')}
             onChange={setLevel}
             options={levelOptions(t)}
             value={level}
           />
+          <PersonPicker
+            disabled={busy}
+            label={t('peopleToShareWith')}
+            layer="modal"
+            onSelect={add}
+            options={options}
+            placeholder={t('addPerson')}
+          />
           <FormError>{formError}</FormError>
         </div>
 
         <div className="grid gap-1.5">
           <SectionLabel size="sm">{t('hasAccess')}</SectionLabel>
-          <ul>
-            <li className="flex items-center gap-2 py-1">
-              <UserAvatar
-                displayName={me?.user.displayName ?? 'You'}
-                size={20}
-                token={token}
-                userId={me?.user.id}
-              />
-              <span className="min-w-0 flex-1 truncate text-sm text-[color:var(--tx)]">
-                {`${me?.user.displayName ?? 'You'} — ${t('owner')}`}
-              </span>
-            </li>
-            {shares.map((share) => (
-              <ShareRow
-                key={share.granteeUserId}
-                name={nameFor(share.granteeUserId)}
-                onRemove={() => removeShare.mutate({
-                  granteeUserId: share.granteeUserId,
-                  pageId,
-                  spaceId,
-                })}
-                onSetAccess={(access) => setAccess.mutate({
-                  access,
-                  granteeUserId: share.granteeUserId,
-                  pageId,
-                  spaceId,
-                })}
-                share={share}
-                token={token}
-              />
-            ))}
-          </ul>
-          {shares.length === 0 && publicLink.data?.link?.download?.mode !== 'email' ? (
-            <p className="text-sm text-[color:var(--tx3)]">
-              {publicLinkOpens(publicLink.data) ? documentsT('publicLinks.youAndLink') : t('onlyYouSoFar')}
-            </p>
-          ) : publicLinkOpens(publicLink.data) ? (
-            <p className="text-sm text-[color:var(--tx3)]">{documentsT('publicLinks.alsoPublic')}</p>
-          ) : null}
+          <QueryState className="py-2" errorLabel={t('accessLoadFailed')} loadingLabel={t('readingMembers')}
+            query={accessRead}>
+            {() => <ul>
+              <li className="flex items-center gap-2 py-1">
+                <UserAvatar
+                  displayName={me?.user.displayName ?? 'You'}
+                  size={20}
+                  token={token}
+                  userId={me?.user.id}
+                />
+                <span className="min-w-0 flex-1 truncate text-sm text-[color:var(--tx)]">
+                  {`${me?.user.displayName ?? 'You'} — ${t('owner')}`}
+                </span>
+              </li>
+              {shares.map((share) => (
+                <ShareRow
+                  disabled={busy}
+                  key={share.granteeUserId}
+                  name={nameFor(share.granteeUserId)}
+                  onRemove={() => change(share.granteeUserId, null)}
+                  onSetAccess={(access) => change(share.granteeUserId, access)}
+                  share={share}
+                  token={token}
+                />
+              ))}
+            </ul>}
+          </QueryState>
+          {summary ? <p className="text-sm text-[color:var(--tx3)]">{summary}</p> : null}
           {webPage ? <>{copyInternalLink}{internalCopied}</> : null}
         </div>
 

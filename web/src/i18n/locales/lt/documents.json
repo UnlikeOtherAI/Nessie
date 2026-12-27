@@ -290,8 +290,8 @@
       "title": "Bendrinkite dokumentą iš Mano dokumentų",
       "steps": [
         "Spustelėkite dešiniuoju pelės mygtuku dokumentą, failą ar aplanką ir pasirinkite <strong>Bendrinti</strong>.",
+        "Pasirinkite <strong>Gali peržiūrėti</strong>, kad jis galėtų skaityti ir atsisiųsti, arba <strong>Gali redaguoti</strong>, kad galėtų ir keisti. Jei nepavyksta įkelti prieigą turinčių žmonių sąrašo, spauskite „Bandyti dar kartą“. Pasirinktas asmuo iškart gauna prieigą.",
         "Pasirinkite asmenį skiltyje <strong>Pridėti asmenį…</strong>.",
-        "Pasirinkite <strong>Gali peržiūrėti</strong>, kad jis galėtų skaityti ir atsisiųsti, arba <strong>Gali redaguoti</strong>, kad galėtų ir keisti.",
         "Paspauskite <strong>Atlikta</strong>. Jie iš karto mato jį skiltyje <strong>Bendrinami su manimi</strong>; niekam nereikia to patvirtinti."
       ],
       "after": [

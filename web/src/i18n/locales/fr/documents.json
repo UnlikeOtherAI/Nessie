@@ -290,8 +290,8 @@
       "title": "Partager un document depuis Mes Documents",
       "steps": [
         "Faites un clic droit sur le document, le fichier ou le dossier et choisissez <strong>Partager</strong>.",
+        "Choisissez <strong>Peut voir</strong> pour lui permettre de le lire et de le télécharger, ou <strong>Peut modifier</strong> pour lui permettre aussi de le changer. Si la liste des personnes ayant accès ne se charge pas, cliquez sur Réessayer. La personne obtient l’accès dès que vous la sélectionnez.",
         "Choisissez une personne dans <strong>Ajouter une personne…</strong>.",
-        "Choisissez <strong>Peut voir</strong> pour lui permettre de le lire et de le télécharger, ou <strong>Peut modifier</strong> pour lui permettre aussi de le changer.",
         "Appuyez sur <strong>Terminé</strong>. La personne le voit aussitôt sous <strong>Partagés avec moi</strong> ; personne n’a besoin de l’approuver."
       ],
       "after": [

@@ -36,6 +36,8 @@
   "peopleToShareWith": "Lidé, se kterými sdílet",
   "hasAccess": "Má přístup",
   "onlyYouSoFar": "Zatím jen vy.",
+  "accessLoadFailed": "Nepodařilo se ověřit, kdo má přístup.",
+  "accessChangeFailed": "Přístup se nepodařilo změnit. Zkuste to znovu.",
   "dismiss": "Zavřít",
   "waiting": "Čeká",
   "uploadsLeaveWarning": "Nahrávání stále probíhá. Odejít a zrušit ho?",

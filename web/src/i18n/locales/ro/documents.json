@@ -290,8 +290,8 @@
       "title": "Partajați un document din Documentele mele",
       "steps": [
         "Faceți clic dreapta pe document, fișier sau dosar și alegeți <strong>Partajare</strong>.",
+        "Alegeți <strong>Poate vedea</strong> ca să poată să-l citească și să-l descarce, sau <strong>Poate edita</strong> ca să-l poată modifica și el. Dacă lista persoanelor cu acces nu se încarcă, apăsați pe Reîncercați. Persoana primește acces imediat ce o selectați.",
         "Alegeți o persoană în <strong>Adăugați o persoană…</strong>.",
-        "Alegeți <strong>Poate vedea</strong> ca să poată să-l citească și să-l descarce, sau <strong>Poate edita</strong> ca să-l poată modifica și el.",
         "Apăsați <strong>Gata</strong>. Îl văd imediat sub <strong>Partajate cu mine</strong>; nimeni nu trebuie să-l aprobe."
       ],
       "after": [

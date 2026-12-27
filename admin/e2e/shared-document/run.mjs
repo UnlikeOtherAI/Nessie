@@ -8,7 +8,7 @@ import {
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_PORT, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
-import { API_ORIGIN, ORGANIZATION, PAGE, TEAM, TEAM_NAME, TITLE } from './fixtures.ts'
+import { API_ORIGIN, GRANTEE, ORGANIZATION, PAGE, TEAM, TEAM_NAME, TITLE } from './fixtures.ts'
 import { video } from './media.mjs'
 import { fixtureFiles, mockSharedDocuments, originalDownloadName } from './mock-api.mjs'
 
@@ -300,6 +300,11 @@ try {
     for (const audience of ['personal', 'team']) {
       await visit(admin, adminFixture(`/fixture/${audience}`))
       await see(admin, 'Shared by link')
+      if (audience === 'personal') {
+        await admin.route(`**/api/v1/knowledge/pages/${PAGE}/shares`, route =>
+          route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Unavailable' } } }),
+        { times: 1 })
+      }
       if (audience === 'team') {
         await admin.getByRole('button', { name: 'Get Info', exact: true }).click()
         await see(admin, 'Everyone on the team can see this, and so can anyone with the link.')
@@ -308,9 +313,40 @@ try {
       await shareAction(admin).click()
       const modal = admin.getByRole('dialog')
       await checked(modal.getByRole('switch', { name: switchName }), true)
+      if (audience === 'personal') {
+        const add = modal.getByRole('button', { name: 'Add a person…', exact: true })
+        await modal.getByText('Couldn’t check who has access.').waitFor()
+        assert.equal(await add.isDisabled(), true)
+        assert.equal(await modal.getByText(/Only you/).count(), 0)
+        await modal.getByRole('button', { name: 'Retry', exact: true }).click()
+        await see(admin, 'Only you, and anyone with the link.')
+        assert.equal(await add.isEnabled(), true)
+      }
       await see(admin, audience === 'personal' ? 'Only you, and anyone with the link.'
         : 'Everyone on the team can see this, and so can anyone with the link.')
       await shot(admin, `share-finder-${audience}`)
+      if (audience === 'personal') {
+        await modal.getByRole('radio', { name: 'Can edit', exact: true }).click()
+        await modal.getByRole('button', { name: 'Add a person…', exact: true }).click()
+        await admin.getByRole('listbox', { name: 'People to share with' })
+          .getByRole('button', { name: 'Sam Patel', exact: true }).click()
+        const row = modal.getByTestId('share-row').filter({ hasText: 'Sam Patel' })
+        await row.getByRole('button', { name: 'Can edit', exact: true }).click()
+        await admin.getByRole('menuitemradio', { name: 'Can view', exact: true }).click()
+        const access = row.getByRole('button', { name: 'Can view', exact: true })
+        await access.click()
+        await admin.route(`**/api/v1/knowledge/pages/${PAGE}/shares/${GRANTEE}`, route =>
+          route.fulfill({ status: 409, json: { error: { code: 'CONFLICT', message: 'Conflict' } } }),
+        { times: 1 })
+        const remove = admin.getByRole('menuitem', { name: 'Remove', exact: true })
+        await remove.click()
+        await see(admin, 'Couldn’t change access. Try again.')
+        await access.click()
+        await remove.click()
+        await row.waitFor({ state: 'detached' })
+        await see(admin, 'Only you, and anyone with the link.')
+        assert.equal(await modal.getByText('Couldn’t change access. Try again.').count(), 0)
+      }
     }
     api.setAudience('read-only')
     await openDocument()

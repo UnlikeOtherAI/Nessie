@@ -36,6 +36,8 @@
   "peopleToShareWith": "Personnes avec qui partager",
   "hasAccess": "A accès",
   "onlyYouSoFar": "Vous seul pour le moment.",
+  "accessLoadFailed": "Impossible de vérifier qui a accès à cet élément.",
+  "accessChangeFailed": "Impossible de modifier l’accès. Réessayez.",
   "dismiss": "Fermer",
   "waiting": "En attente",
   "uploadsLeaveWarning": "Des fichiers sont encore en cours d’envoi. Quitter et annuler ?",

@@ -290,8 +290,8 @@
       "title": "Belgelerim’den bir belgeyi paylaşın",
       "steps": [
         "Belgeye, dosyaya ya da klasöre sağ tıklayın ve <strong>Paylaş</strong> seçeneğini seçin.",
+        "Okuyup indirebilmesi için <strong>Görüntüleyebilir</strong>’i, değiştirebilmesi için de <strong>Düzenleyebilir</strong>’i seçin. Erişimi olan kişilerin listesi yüklenmezse Tekrar dene’ye basın. Seçtiğiniz kişi hemen erişim kazanır.",
         "<strong>Bir kişi ekle…</strong> altından bir kişi seçin.",
-        "Okuyup indirebilmesi için <strong>Görüntüleyebilir</strong>’i, değiştirebilmesi için de <strong>Düzenleyebilir</strong>’i seçin.",
         "<strong>Bitti</strong>’ye basın. Kişi, <strong>Benimle paylaşılan</strong> altında hemen görür; kimsenin onaylaması gerekmez."
       ],
       "after": [

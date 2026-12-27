@@ -290,8 +290,8 @@
       "title": "Podijelite dokument iz My Documents",
       "steps": [
         "Desnom tipkom miša kliknite dokument, datoteku ili mapu i odaberite <strong>Dijeli</strong>.",
+        "Odaberite <strong>Može pregledavati</strong> da im dopustite čitanje i preuzimanje, ili <strong>Može uređivati</strong> da mogu i mijenjati. Ako se popis osoba s pristupom ne učita, pritisnite „Pokušaj ponovno”. Odabrana osoba odmah dobiva pristup.",
         "Odaberite osobu pod <strong>Dodaj osobu…</strong>.",
-        "Odaberite <strong>Može pregledavati</strong> da im dopustite čitanje i preuzimanje, ili <strong>Može uređivati</strong> da mogu i mijenjati.",
         "Pritisnite <strong>Gotovo</strong>. Odmah ga vide pod <strong>Podijeljeno sa mnom</strong>; nitko ga ne mora odobriti."
       ],
       "after": [
