@@ -46,6 +46,8 @@
   "back": "Zurück zu Computer",
   "fallbackTitle": "Computer",
   "loading": "Computer wird geladen…",
+  "agentsLoadFailed": "Die Zugriffsrechte der Agenten konnten nicht geladen werden.",
+  "sharingLoadFailed": "Die Freigabeeinstellungen konnten nicht geladen werden.",
   "loadFailed": "Dieser Computer konnte nicht geladen werden.",
   "staleBuild": "Diese Nessie-Version ist älter als der Server, mit dem sie spricht, und kann diesen Computer deshalb nicht lesen. Aktualisieren oder installieren Sie Nessie Desktop neu.",
   "missing": "Dieser Computer wurde nicht gefunden, oder Sie können ihn nicht mehr sehen.",

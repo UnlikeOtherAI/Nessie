@@ -270,7 +270,7 @@
       "Otevřete počítač z <strong>Počítače</strong>.",
       "Chcete-li ho přejmenovat, klepněte na název nahoře na stránce, napište nový název a potvrďte. Přejmenovat ho mohou jen správci počítače.",
       "Přečtěte si <strong>Právě teď</strong> na kartě <strong>Přehled</strong>: stav počítače a počet běžících relací. <strong>Zobrazit relace</strong> je otevře.",
-      "Přečtěte si <strong>Nastaveno v Nessie</strong>, kde uvidíte název, <strong>Agenti, kteří ho smějí používat</strong> a <strong>Kdo ho může používat</strong>. Správci je mohou změnit tlačítky <strong>Vybrat agenty</strong> a <strong>Změnit</strong>.",
+      "Přečtěte si <strong>Nastaveno v Nessie</strong>, kde uvidíte název, <strong>Agenti, kteří ho smějí používat</strong> a <strong>Kdo ho může používat</strong>. Správci je mohou změnit tlačítky <strong>Vybrat agenty</strong> a <strong>Změnit</strong>. Pokud se nastavení přístupu nenačte, vyberte <strong>Zkusit znovu</strong>. Uvidíte, které změny se uložily.",
       "Přečtěte si část s nadpisem <strong>Nastaveno na</strong> a názvem počítače, kde je vidět, co bylo povoleno přímo na stroji: <strong>Složky, které agenti smějí číst</strong>, <strong>Programy, které agenti smějí spouštět (nástroje příkazové řádky)</strong>, <strong>Aplikace, které agenti smějí používat</strong> a <strong>AI, která běží na tomto počítači</strong>. Tyto údaje měníte v Nessie Computer na daném počítači, ne v Nessie, a seznamy vidí jen správci počítače."
     ],
     "after": [

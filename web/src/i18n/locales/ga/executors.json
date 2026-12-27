@@ -251,11 +251,11 @@
   "computers": {
     "title": "Aimsigh do ríomhairí",
     "text": [
-      "Roghnaigh d’fhoireann, ansin oscail <strong>Admin</strong> › <strong>Computers</strong> nó oscail roghchlár d’avatar agus roghnaigh <strong>Your settings</strong> › <strong>Your computers</strong>. Tá na ríomhairí a roinneadh leat os cionn na dtreoracha socraithe. Mura lódálann an liosta, roghnaigh <strong>Retry</strong>.",
+      "Roghnaigh d’fhoireann, ansin oscail <strong>Admin</strong> › <strong>Computers</strong> nó oscail roghchlár d’avatar agus roghnaigh <strong>Your settings</strong> › <strong>Your computers</strong>. Tá na ríomhairí a roinneadh leat os cionn na dtreoracha socraithe. Mura lódálann an liosta, roghnaigh <strong>Bain triail eile as</strong>.",
       "Taispeánann an liosta stádas gach ríomhaire, cathain a chonacthas an uair dheireanach é, conas is féidir leat é a úsáid agus cé mhéad seisiún is féidir leat a oscailt. Aithníonn <strong>Yours</strong> meaisín a cheangail tú. Ainmníonn ríomhaire comhroinnte a úinéir, foireann nó tionscadal nuair a bhfuil rochtain agat ar an eolas sin."
     ],
     "items": [
-      "Oscail ró chun stádas an naisc agus cumais an ríomhaire a fheiceáil faoi <strong>Overview</strong>. Roghnaigh <strong>Computer sessions</strong> ar leathanach an liosta chun seisiúin na ríomhairí go léir a fheiceáil. Mura lódálann na chéad seisiúin eile, roghnaigh <strong>Retry</strong> chun an leathanach atá ar iarraidh a lódáil.",
+      "Oscail ró chun stádas an naisc agus cumais an ríomhaire a fheiceáil faoi <strong>Overview</strong>. Roghnaigh <strong>Computer sessions</strong> ar leathanach an liosta chun seisiúin na ríomhairí go léir a fheiceáil. Mura lódálann na chéad seisiúin eile, roghnaigh <strong>Bain triail eile as</strong> chun an leathanach atá ar iarraidh a lódáil.",
       "Maidir le ríomhairí tionscadail, oscail <strong>Settings</strong> › <strong>Computers</strong> an tionscadail sin. Má theastaíonn do chead ó athrú fillteáin áitiúil, úsáid <strong>Review edits</strong> os cionn an liosta.",
       "Ciallaíonn <strong>Online</strong> go bhfuil an meaisín ceangailte. Seiceáil <strong>People</strong> agus <strong>Agents</strong> ar leathanach an ríomhaire le haghaidh rochtana. Má tá an meaisín <strong>Offline</strong> nó <strong>Turned off</strong>, lean <recovery>Athchuir ríomhaire ar líne</recovery>.",
       "Má tá liosta na seisiún folamh, iarr ar ghníomhaire a bhfuil rochtain aige ar an ríomhaire seisiún a thosú. Má tá Nessie ag fanacht le T3 Code, coinnigh T3 Code agus Nessie Computer ar siúl."
@@ -270,7 +270,7 @@
       "Oscail an ríomhaire ó <strong>Computers</strong>.",
       "Chun é a athainmniú, brúigh an t-ainm ag barr an leathanaigh, clóscríobh an t-ainm nua agus deimhnigh. Ní féidir ach le riarthóirí an ríomhaire é a athainmniú.",
       "Léigh <strong>Right now</strong> ar chluaisín an <strong>Forbhreathnú</strong>: stádas an ríomhaire agus cé mhéad seisiún atá ag rith. Osclaíonn <strong>See sessions</strong> iad.",
-      "Léigh <strong>Set in Nessie</strong> chun an t-ainm, <strong>Gníomhairí ar féidir leo é a úsáid</strong> agus <strong>Cé is féidir leo é a úsáid</strong> a fheiceáil. Is féidir le riarthóirí iad a athrú le <strong>Choose agents</strong> agus <strong>Change</strong>.",
+      "Léigh <strong>Set in Nessie</strong> chun an t-ainm, <strong>Gníomhairí ar féidir leo é a úsáid</strong> agus <strong>Cé is féidir leo é a úsáid</strong> a fheiceáil. Is féidir le riarthóirí iad a athrú le <strong>Choose agents</strong> agus <strong>Change</strong>. Mura lódálann na socruithe rochtana, roghnaigh <strong>Bain triail eile as</strong> chun na hathruithe a sábháladh a fheiceáil.",
       "Léigh an chuid faoin teideal <strong>Set on</strong> agus ainm an ríomhaire chun an méid a ceadaíodh ar an meaisín féin a fheiceáil: <strong>Fillteáin a bhfuil cead ag gníomhairí iad a léamh</strong>, <strong>Cláir a bhfuil cead ag gníomhairí iad a rith (uirlisí líne ordaithe)</strong>, <strong>Aipeanna a bhfuil cead ag gníomhairí iad a úsáid</strong> agus <strong>AI a rithfidh ar an ríomhaire seo</strong>. Athraíonn tú iad seo in Nessie Computer ar an meaisín sin, ní in Nessie, agus ní fheiceann ach riarthóirí an ríomhaire na liostaí."
     ],
     "after": [

@@ -270,7 +270,7 @@
       "Otvorte počítač v časti <strong>Počítače</strong>.",
       "Ak ho chcete premenovať, stlačte názov hore na stránke, napíšte nový názov a potvrďte ho. Premenovať ho môžu iba správcovia počítača.",
       "Na karte <strong>Prehľad</strong> si prečítajte <strong>Práve teraz</strong>: stav počítača a počet bežiacich sedení. <strong>Zobraziť sedenia</strong> ich otvorí.",
-      "Prečítajte si <strong>Nastavené v Nessie</strong>, kde uvidíte názov, <strong>Agenti, ktorí ho môžu používať</strong> a <strong>Kto ho môže používať</strong>. Správcovia ich môžu zmeniť tlačidlami <strong>Vybrať agentov</strong> a <strong>Zmeniť</strong>.",
+      "Prečítajte si <strong>Nastavené v Nessie</strong>, kde uvidíte názov, <strong>Agenti, ktorí ho môžu používať</strong> a <strong>Kto ho môže používať</strong>. Správcovia ich môžu zmeniť tlačidlami <strong>Vybrať agentov</strong> a <strong>Zmeniť</strong>. Ak sa nastavenia prístupu nenačítajú, vyberte <strong>Skúsiť znova</strong> a skontrolujte, ktoré zmeny sa uložili.",
       "Prečítajte si časť s nadpisom <strong>Nastavené na</strong> a za ním názov počítača, kde je uvedené, čo bolo povolené priamo na stroji: <strong>Priečinky, ktoré môžu agenti čítať</strong>, <strong>Programy, ktoré môžu agenti spúšťať (nástroje príkazového riadka)</strong>, <strong>Aplikácie, ktoré môžu agenti používať</strong> a <strong>AI, ktorá beží na tomto počítači</strong>. Tieto nastavenia meníte v Nessie Computer na danom stroji, nie v Nessie, a zoznamy vidia iba správcovia počítača."
     ],
     "after": [

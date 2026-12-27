@@ -270,7 +270,7 @@
       "Iftaħ il-kompjuter minn <strong>Kompjuters</strong>.",
       "Biex issemmih mill-ġdid, ikklikkja l-isem fil-quċċata tal-paġna, ikteb l-isem il-ġdid u ikkonferma. Amministraturi tal-kompjuter biss jistgħu jissemmuh mill-ġdid.",
       "Aqra <strong>Issa stess</strong> fuq it-tab <strong>Ħarsa ġenerali</strong>: l-istatus tal-kompjuter u kemm sessjonijiet qed jaħdmu. <strong>Ara s-sessjonijiet</strong> jiftaħhom.",
-      "Aqra <strong>Issettjat f’Nessie</strong> biex tara l-isem, <strong>Aġenti li jistgħu jużawh</strong> u <strong>Min jista’ jużah</strong>. L-amministraturi jistgħu jbiddlu dawn bl-<strong>Agħżel l-aġenti</strong> u <strong>Ibdel</strong>.",
+      "Aqra <strong>Issettjat f’Nessie</strong> biex tara l-isem, <strong>Aġenti li jistgħu jużawh</strong> u <strong>Min jista’ jużah</strong>. L-amministraturi jistgħu jbiddlu dawn bl-<strong>Agħżel l-aġenti</strong> u <strong>Ibdel</strong>. Jekk is-settings tal-aċċess ma jitgħabbewx, agħżel <strong>Erġa’ pprova</strong> biex tara liema bidliet ġew issejvjati.",
       "Aqra t-taqsima intitolata <strong>Issettjat fuq</strong> segwita mill-isem tal-kompjuter għal dak li tħalla fuq il-magna nnifisha: <strong>Folders li l-aġenti jistgħu jaqraw</strong>, <strong>Programmi li l-aġenti jistgħu jmexxu (għodod tal-command line)</strong>, <strong>Apps li l-aġenti jistgħu jużaw</strong> u <strong>IA li taħdem fuq dan il-kompjuter</strong>. Dawn tbiddilhom f’Nessie Computer fuq dik il-magna, mhux f’Nessie, u l-listi jarahom biss l-amministraturi tal-kompjuter."
     ],
     "after": [

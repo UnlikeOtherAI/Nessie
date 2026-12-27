@@ -46,6 +46,8 @@
   "back": "Torna a Computer",
   "fallbackTitle": "Computer",
   "loading": "Caricamento del computer…",
+  "agentsLoadFailed": "Impossibile caricare le autorizzazioni degli agenti.",
+  "sharingLoadFailed": "Impossibile caricare le impostazioni di condivisione.",
   "loadFailed": "Impossibile caricare questo computer.",
   "staleBuild": "Questa versione di Nessie è più vecchia del server con cui comunica, quindi non riesce a leggere questo computer. Aggiorna o reinstalla Nessie Desktop.",
   "missing": "Questo computer non è stato trovato, oppure non puoi più vederlo.",

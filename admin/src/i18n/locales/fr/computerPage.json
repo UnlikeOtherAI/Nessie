@@ -46,6 +46,8 @@
   "back": "Retour aux Ordinateurs",
   "fallbackTitle": "Ordinateur",
   "loading": "Chargement de l’ordinateur…",
+  "agentsLoadFailed": "Impossible de charger les droits d’accès des agents.",
+  "sharingLoadFailed": "Impossible de charger les paramètres de partage.",
   "loadFailed": "Impossible de charger cet ordinateur.",
   "staleBuild": "Cette version de Nessie est plus ancienne que le serveur auquel elle s’adresse et ne peut donc pas lire cet ordinateur. Mettez à jour ou réinstallez Nessie Desktop.",
   "missing": "Cet ordinateur est introuvable, ou vous ne pouvez plus le voir.",

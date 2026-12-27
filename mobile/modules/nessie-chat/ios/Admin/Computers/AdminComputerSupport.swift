@@ -102,6 +102,7 @@ struct AdminComputerLoad<Value, Content: View>: View {
   let id: String
   var every: Duration?
   var failure: String = adminText("common.forms.actionFailed")
+  var retainOnFailure = true
   let load: @MainActor () async throws -> Value
   @ViewBuilder let content: (Value) -> Content
   @State private var value: Value?
@@ -138,6 +139,7 @@ struct AdminComputerLoad<Value, Content: View>: View {
         return
       } catch {
         if Task.isCancelled { return }
+        if !retainOnFailure { value = nil }
         failed = true
       }
       guard let every else { return }

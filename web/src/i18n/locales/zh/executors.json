@@ -251,11 +251,11 @@
   "computers": {
     "title": "查找你的计算机",
     "text": [
-      "选择团队，然后打开 <strong>Admin</strong> › <strong>Computers</strong>，或打开头像菜单并选择 <strong>Your settings</strong> › <strong>Your computers</strong>。他人与你共享的计算机会显示在设置步骤上方。如果列表加载失败，请选择<strong>Retry</strong>。",
+      "选择团队，然后打开 <strong>Admin</strong> › <strong>Computers</strong>，或打开头像菜单并选择 <strong>Your settings</strong> › <strong>Your computers</strong>。他人与你共享的计算机会显示在设置步骤上方。如果列表加载失败，请选择<strong>重试</strong>。",
       "列表显示每台计算机的状态、上次出现时间、你可以如何使用它，以及可以打开的会话数量。<strong>Yours</strong> 表示你连接的计算机。共享计算机会显示其所有者、团队或项目名称，前提是你有权查看这些信息。"
     ],
     "items": [
-      "打开一行，在 <strong>Overview</strong> 中查看计算机的连接状态和功能。要查看所有计算机上的会话，请在列表页选择 <strong>Computer sessions</strong>。如果后续会话加载失败，请选择<strong>Retry</strong>重新加载缺失的那一页。",
+      "打开一行，在 <strong>Overview</strong> 中查看计算机的连接状态和功能。要查看所有计算机上的会话，请在列表页选择 <strong>Computer sessions</strong>。如果后续会话加载失败，请选择<strong>重试</strong>重新加载缺失的那一页。",
       "对于项目的计算机，打开该项目的 <strong>Settings</strong> › <strong>Computers</strong>。如果本地文件夹更改需要你批准，请在列表上方使用 <strong>Review edits</strong>。",
       "<strong>Online</strong> 表示计算机已连接。在计算机页面查看 <strong>People</strong> 和 <strong>Agents</strong> 以了解访问权限。如果计算机为 <strong>Offline</strong> 或 <strong>Turned off</strong>，请参阅 <recovery>Get a computer back online</recovery>。",
       "如果会话列表为空，请让有权访问该计算机的智能体启动会话。如果 Nessie 正在等待 T3 Code，请保持 T3 Code 和 Nessie Computer 运行。"
@@ -270,7 +270,7 @@
       "在<strong>电脑</strong>中打开该计算机。",
       "要重命名，请点击页面顶部的名称，输入新名称并确认。只有该计算机的管理员可以重命名。",
       "在<strong>概览</strong>标签页阅读<strong>当前状态</strong>：计算机的状态以及正在运行的 Session 数量。点击<strong>查看 Sessions</strong>可以打开它们。",
-      "阅读<strong>在 Nessie 中设置</strong>，查看名称、<strong>可使用它的智能体</strong>和<strong>谁可以使用它</strong>。管理员可以通过<strong>选择智能体</strong>和<strong>更改</strong>进行修改。",
+      "阅读<strong>在 Nessie 中设置</strong>，查看名称、<strong>可使用它的智能体</strong>和<strong>谁可以使用它</strong>。管理员可以通过<strong>选择智能体</strong>和<strong>更改</strong>进行修改。如果无法加载访问设置，请选择<strong>重试</strong>，查看哪些更改已保存。",
       "阅读标题为<strong>在该计算机名称上设置</strong>的部分，了解计算机本身允许的内容：<strong>智能体可读取的文件夹</strong>、<strong>智能体可运行的程序（命令行工具）</strong>、<strong>智能体可使用的应用</strong>，以及<strong>在此计算机上运行的 AI</strong>。这些设置需要在该机器上的 Nessie Computer 中更改，而不是在 Nessie 中；只有该计算机的管理员能看到这些列表。"
     ],
     "after": [

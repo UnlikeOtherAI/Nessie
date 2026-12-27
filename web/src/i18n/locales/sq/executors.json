@@ -270,7 +270,7 @@
       "Hapni kompjuterin nga <strong>Kompjuterët</strong>.",
       "Për ta riemërtuar, shtypni emrin në krye të faqes, shkruani emrin e ri dhe konfirmoni. Vetëm administratorët e kompjuterit mund ta riemërtojnë.",
       "Lexoni <strong>Tani</strong> te skeda <strong>Përmbledhja</strong>: statusin e kompjuterit dhe sa seanca janë duke u ekzekutuar. <strong>Shiko seancat</strong> i hap ato.",
-      "Lexoni <strong>Vendosur në Nessie</strong> për të parë emrin, <strong>Agjentët që mund ta përdorin</strong> dhe <strong>Kush mund ta përdorë</strong>. Administratorët mund t’i ndryshojnë me <strong>Zgjidh agjentët</strong> dhe <strong>Ndrysho</strong>.",
+      "Lexoni <strong>Vendosur në Nessie</strong> për të parë emrin, <strong>Agjentët që mund ta përdorin</strong> dhe <strong>Kush mund ta përdorë</strong>. Administratorët mund t’i ndryshojnë me <strong>Zgjidh agjentët</strong> dhe <strong>Ndrysho</strong>. Nëse cilësimet e qasjes nuk ngarkohen, zgjidhni <strong>Provo përsëri</strong> për të parë cilat ndryshime u ruajtën.",
       "Lexoni pjesën me titullin <strong>Vendosur në</strong> e ndjekur nga emri i kompjuterit për atë që është lejuar në vetë makinën: <strong>Dosjet që agjentët mund t’i lexojnë</strong>, <strong>Programet që agjentët mund t’i ekzekutojnë (mjete me rresht komandash)</strong>, <strong>Aplikacionet që agjentët mund t’i përdorin</strong> dhe <strong>IA që vepron në këtë kompjuter</strong>. Këto i ndryshoni në Nessie Computer në atë makinë, jo në Nessie, dhe vetëm administratorët e kompjuterit i shohin listat."
     ],
     "after": [

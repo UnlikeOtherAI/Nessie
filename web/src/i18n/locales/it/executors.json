@@ -270,7 +270,7 @@
       "Apri il computer da <strong>Computer</strong>.",
       "Per rinominarlo, premi il nome in alto nella pagina, scrivi il nuovo nome e conferma. Solo gli amministratori del computer possono rinominarlo.",
       "Leggi <strong>In questo momento</strong> nella scheda <strong>Panoramica</strong>: lo stato del computer e quante sessioni sono in esecuzione. <strong>Vedi le sessioni</strong> le apre.",
-      "Leggi <strong>Impostato in Nessie</strong> per vedere il nome, <strong>Agenti che possono usarlo</strong> e <strong>Chi può usarlo</strong>. Gli amministratori possono cambiarli con <strong>Scegli gli agenti</strong> e <strong>Cambia</strong>.",
+      "Leggi <strong>Impostato in Nessie</strong> per vedere il nome, <strong>Agenti che possono usarlo</strong> e <strong>Chi può usarlo</strong>. Gli amministratori possono cambiarli con <strong>Scegli gli agenti</strong> e <strong>Cambia</strong>. Se le impostazioni di accesso non si caricano, scegli <strong>Riprova</strong> per vedere quali modifiche sono state salvate.",
       "Leggi la parte intitolata <strong>Impostato su</strong> seguita dal nome del computer, per ciò che è consentito sulla macchina stessa: <strong>Cartelle che gli agenti possono leggere</strong>, <strong>Programmi che gli agenti possono eseguire (strumenti da riga di comando)</strong>, <strong>App che gli agenti possono usare</strong> e <strong>IA in esecuzione su questo computer</strong>. Queste voci le modifichi in Nessie Computer su quella macchina, non in Nessie, e solo gli amministratori del computer vedono gli elenchi."
     ],
     "after": [

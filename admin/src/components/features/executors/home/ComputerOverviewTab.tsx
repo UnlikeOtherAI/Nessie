@@ -11,6 +11,7 @@ import { presenceIsConnected } from './computers-home-model'
 import { OpenNessieComputer } from './OpenNessieComputer'
 
 type ComputerOverviewTabProps = {
+  accessStates: { agents?: ReactNode; people?: ReactNode }
   actions: ComputerPageActions
   /** Its local apps' own status, which reads its own data. */
   children?: ReactNode
@@ -65,7 +66,7 @@ export const useComputerOverview = ({ computer, teamName }: Pick<ComputerOvervie
 }
 
 export const ComputerOverviewTab = ({
-  actions, children, computer, now, onShowTab, teamName,
+  accessStates, actions, children, computer, now, onShowTab, teamName,
 }: ComputerOverviewTabProps) => {
   const { t, words, status, allowed, canManage, sharing, nothingAllowed, sharedWith, projects, syncRequest } =
     useComputerOverview({ computer, teamName })
@@ -108,14 +109,14 @@ export const ComputerOverviewTab = ({
               <strong className="text-[color:var(--tx)]">{t('overview.name')}</strong> {computer.name}.
               {canManage && actions.onRename ? <> {t('overview.renameHint')}</> : null}
             </li>
-            {canManage ? (
+            {accessStates.agents ? <li>{accessStates.agents}</li> : canManage ? (
               <li>
                 <strong className="text-[color:var(--tx)]">{t('overview.agents')}</strong>{' '}
                 {computer.agents.length ? computer.agents.join(', ') : t('overview.agentsNone')}.{' '}
                 <button className={LINK} onClick={() => onShowTab('agents')} type="button">{t('overview.chooseAgents')}</button>
               </li>
             ) : null}
-            {sharing ? (
+            {accessStates.people ? <li>{accessStates.people}</li> : sharing ? (
               <li>
                 <strong className="text-[color:var(--tx)]">{t('overview.who')}</strong> {sharedWith}{projects}.{' '}
                 <button className={LINK} onClick={() => onShowTab('people')} type="button">{t('overview.change')}</button>

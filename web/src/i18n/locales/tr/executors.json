@@ -270,7 +270,7 @@
       "<strong>Bilgisayarlar</strong> bölümünden bilgisayarı açın.",
       "Adını değiştirmek için sayfanın üstündeki ada basın, yeni adı yazın ve onaylayın. Bilgisayarı yalnızca yöneticileri yeniden adlandırabilir.",
       "<strong>Genel bakış</strong> sekmesinde <strong>Şu an</strong> bölümünü okuyun: bilgisayarın durumu ve çalışan oturum sayısı. <strong>Oturumları gör</strong> onları açar.",
-      "<strong>Nessie’de ayarlanan</strong> bölümünde adı, <strong>Kullanabilecek ajanlar</strong> ve <strong>Kimler kullanabilir</strong> alanlarını okuyun. Yöneticiler bunları <strong>Ajanları seç</strong> ve <strong>Değiştirin</strong> ile değiştirebilir.",
+      "<strong>Nessie’de ayarlanan</strong> bölümünde adı, <strong>Kullanabilecek ajanlar</strong> ve <strong>Kimler kullanabilir</strong> alanlarını okuyun. Yöneticiler bunları <strong>Ajanları seç</strong> ve <strong>Değiştirin</strong> ile değiştirebilir. Erişim ayarları yüklenmezse hangi değişikliklerin kaydedildiğini görmek için <strong>Yeniden dene</strong> seçeneğini belirleyin.",
       "<strong>Bilgisayarda ayarlanan</strong> bölümünü okuyun. Bu bölüm makinenin kendisinde neye izin verildiğini gösterir: <strong>Ajanların okuyabileceği klasörler</strong>, <strong>Ajanların çalıştırabileceği programlar (komut satırı araçları)</strong>, <strong>Ajanların kullanabileceği uygulamalar</strong> ve <strong>Bu bilgisayarda çalışan yapay zekâ</strong>. Bunları Nessie’de değil, o makinedeki Nessie Computer’da değiştirirsiniz. Listeleri yalnızca bilgisayarın yöneticileri görür."
     ],
     "after": [

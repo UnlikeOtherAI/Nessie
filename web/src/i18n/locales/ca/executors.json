@@ -270,7 +270,7 @@
       "Obre l’ordinador des de <strong>Ordinadors</strong>.",
       "Per reanomenar-lo, prem el nom a la part superior de la pàgina, escriu el nou nom i confirma. Només els administradors de l’ordinador el poden reanomenar.",
       "Llegeix <strong>Ara mateix</strong> a la pestanya <strong>Visió general</strong>: l’estat de l’ordinador i quantes sessions s’estan executant. <strong>Veure sessions</strong> les obre.",
-      "Llegeix <strong>Definit a Nessie</strong> per veure el nom, <strong>Agents que el poden usar</strong> i <strong>Qui el pot usar</strong>. Els administradors ho poden canviar amb <strong>Tria agents</strong> i <strong>Canvia</strong>.",
+      "Llegeix <strong>Definit a Nessie</strong> per veure el nom, <strong>Agents que el poden usar</strong> i <strong>Qui el pot usar</strong>. Els administradors ho poden canviar amb <strong>Tria agents</strong> i <strong>Canvia</strong>. Si no es carrega la configuració d’accés, tria <strong>Torna-ho a provar</strong> per veure quins canvis s’han desat.",
       "Llegeix l’apartat encapçalat per <strong>Definit a</strong> seguit del nom de l’ordinador per saber què s’ha permès a la mateixa màquina: <strong>Carpetes que els agents poden llegir</strong>, <strong>Programes que els agents poden executar (eines de línia d’ordres)</strong>, <strong>Aplicacions que els agents poden usar</strong> i <strong>IA que s’executa en aquest ordinador</strong>. Ho canvies a Nessie Computer en aquella màquina, no a Nessie, i només els administradors de l’ordinador veuen les llistes."
     ],
     "after": [

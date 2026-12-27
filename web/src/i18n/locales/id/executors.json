@@ -270,7 +270,7 @@
       "Buka komputer dari <strong>Komputer</strong>.",
       "Untuk mengganti namanya, tekan nama di bagian atas halaman, ketik nama baru, lalu konfirmasi. Hanya admin komputer yang dapat mengganti namanya.",
       "Baca <strong>Saat ini</strong> di tab <strong>Ikhtisar</strong>: status komputer dan berapa banyak sesi yang berjalan. <strong>Lihat sesi</strong> membuka sesi-sesi itu.",
-      "Baca <strong>Diatur di Nessie</strong> untuk melihat nama, <strong>Agen yang boleh memakainya</strong>, dan <strong>Siapa yang dapat memakainya</strong>. Admin dapat mengubahnya dengan <strong>Pilih agen</strong> dan <strong>Ubah</strong>.",
+      "Baca <strong>Diatur di Nessie</strong> untuk melihat nama, <strong>Agen yang boleh memakainya</strong>, dan <strong>Siapa yang dapat memakainya</strong>. Admin dapat mengubahnya dengan <strong>Pilih agen</strong> dan <strong>Ubah</strong>. Jika pengaturan akses gagal dimuat, pilih <strong>Coba lagi</strong> untuk melihat perubahan yang tersimpan.",
       "Baca bagian dengan judul <strong>Diatur di</strong> diikuti nama komputer untuk melihat apa yang diizinkan di mesin itu sendiri: <strong>Folder yang boleh dibaca agen</strong>, <strong>Program yang boleh dijalankan agen (alat baris perintah)</strong>, <strong>Aplikasi yang boleh dipakai agen</strong>, dan <strong>AI yang berjalan di komputer ini</strong>. Anda mengubah ini di Nessie Computer pada mesin tersebut, bukan di Nessie, dan hanya admin komputer yang melihat daftarnya."
     ],
     "after": [

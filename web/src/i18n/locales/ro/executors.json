@@ -270,7 +270,7 @@
       "Deschideți computerul din <strong>Computere</strong>.",
       "Ca să-l redenumiți, apăsați numele din partea de sus a paginii, scrieți noul nume și confirmați. Doar administratorii computerului îl pot redenumi.",
       "Citiți <strong>Chiar acum</strong> din fila <strong>Prezentare generală</strong>: starea computerului și câte sesiuni rulează. <strong>Vezi sesiunile</strong> le deschide.",
-      "Citiți <strong>Setat în Nessie</strong> ca să vedeți numele, <strong>Agenții care îl pot folosi</strong> și <strong>Cine îl poate folosi</strong>. Administratorii le pot schimba cu <strong>Alegeți agenții</strong> și <strong>Change</strong>.",
+      "Citiți <strong>Setat în Nessie</strong> ca să vedeți numele, <strong>Agenții care îl pot folosi</strong> și <strong>Cine îl poate folosi</strong>. Administratorii le pot schimba cu <strong>Alegeți agenții</strong> și <strong>Change</strong>. Dacă setările de acces nu se încarcă, selectați <strong>Reîncercați</strong> pentru a vedea ce modificări s-au salvat.",
       "Citiți partea cu titlul <strong>Setat pe</strong>, urmat de numele computerului, pentru ce a fost permis pe aparatul însuși: <strong>Dosare pe care agenții le pot citi</strong>, <strong>Programe pe care agenții le pot rula (instrumente din linia de comandă)</strong>, <strong>Aplicații pe care agenții le pot folosi</strong> și <strong>AI care rulează pe acest computer</strong>. Acestea se schimbă în Nessie Computer de pe aparatul respectiv, nu în Nessie, iar listele le văd doar administratorii computerului."
     ],
     "after": [

@@ -15,7 +15,7 @@ import '../../src/styles.css'
 const params = new URLSearchParams(window.location.search)
 if (params.get('sample') === '1') {
   const { createComputerAnswers } = await import('./answers.mjs')
-  const { answer } = createComputerAnswers()
+  const { answer } = createComputerAnswers({ readFailure: params.get('readFailure') ?? '' })
   const assets = window.fetch.bind(window)
   window.fetch = async (input, init) => {
     const url = new URL(input instanceof Request ? input.url : input, window.location.origin)

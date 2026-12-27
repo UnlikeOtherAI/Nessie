@@ -270,7 +270,7 @@
       "Åbn computeren under <strong>Computere</strong>.",
       "Hvis du vil omdøbe den, trykker du på navnet øverst på siden, skriver det nye navn og bekræfter. Kun computerens administratorer kan omdøbe den.",
       "Læs <strong>Lige nu</strong> på fanen <strong>Oversigt</strong>: computerens status og hvor mange sessioner der kører. <strong>Se sessioner</strong> åbner dem.",
-      "Læs <strong>Angivet i Nessie</strong> for at se navnet, <strong>Agenter, der må bruge den</strong> og <strong>Hvem der kan bruge den</strong>. Administratorer kan ændre dem med <strong>Vælg agenter</strong> og <strong>Skift</strong>.",
+      "Læs <strong>Angivet i Nessie</strong> for at se navnet, <strong>Agenter, der må bruge den</strong> og <strong>Hvem der kan bruge den</strong>. Administratorer kan ændre dem med <strong>Vælg agenter</strong> og <strong>Skift</strong>. Hvis adgangsindstillingerne ikke indlæses, skal du vælge <strong>Prøv igen</strong> for at se, hvilke ændringer der blev gemt.",
       "Læs afsnittet med overskriften <strong>Angivet på</strong> efterfulgt af computerens navn for det, der er tilladt på selve maskinen: <strong>Mapper agenter må læse</strong>, <strong>Programmer agenter må køre (kommandolinjeværktøjer)</strong>, <strong>Apps agenter må bruge</strong> og <strong>AI, der kører på denne computer</strong>. Du ændrer dem i Nessie Computer på den pågældende maskine, ikke i Nessie, og det er kun computerens administratorer, der ser listerne."
     ],
     "after": [
