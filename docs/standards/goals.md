@@ -37,6 +37,11 @@ and standing authority. Board review parking means waiting for review, while a
 user pause is a distinct suspension. Reopening a completed ticket is a new
 bounded assignment, never an implicit resurrection or reset of unfinished work.
 
+On the web, the ticket activation button and goal card each report failures
+inline. A revision conflict refreshes the affected goal and leaves the next
+action to the reader. The shell must not add a second error notification
+during that refresh.
+
 The Set goal composer action marks the exact authenticated human source
 message. An idempotent send retry retains that marker; reusing its send key
 with a different intent or another human/agent source is refused. The worker

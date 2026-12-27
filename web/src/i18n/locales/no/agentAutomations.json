@@ -100,7 +100,7 @@
   "manage": {
     "title": "Kjør, pause eller rett en utløser",
     "items": [
-      "<strong>Kjør nå</strong> starter den med en gang. Trykk på utløserens navn for å åpne siden, der kjøringen vises under <strong>Nylige leveranser</strong>. Du kan ikke trykke på knappen igjen mens forespørselen behandles.",
+      "<strong>Kjør nå</strong> starter den med en gang. Trykk på utløserens navn for å åpne siden, der kjøringen vises under <strong>Nylige leveranser</strong>. Du kan ikke trykke på knappen igjen mens forespørselen behandles. På utløsersiden ser du resultatet av den siste handlingen din.",
       "<strong>Pause</strong> stopper den til du trykker på <strong>Fortsett</strong>. <strong>Rediger</strong> endrer den. Når du setter en dokumentutløser på pause, starter ingen gjennomganger som ligger i kø. Når en tidsplan når den fastsatte sluttiden, kan den siste planlagte kjøringen fortsatt gjennomføres. Hvis den lagrede kanalen ikke er tilgjengelig, forblir den valgt til du velger en annen kanal.",
       "En plan som er satt til å kjøre én gang, flyttes under <strong>Ferdig</strong> når tidspunktet er passert: én linje med når den kjørte og hvordan den endte. Trykk på linjen for å åpne den. For å kjøre den igjen, trykk på <strong>Rediger</strong> på siden og gi den et nytt tidspunkt; den havner da blant de aktive planene igjen.",
       "På en agents fane <strong>Utløsere</strong> vises alltid alle aktive utløsere, over de ferdige. Listen over ferdige er delt i sider; bytt side nederst. Under <strong>Automatisering</strong> viser filteret <strong>Ferdig</strong> de ferdige utløserne du har tilgang til.",

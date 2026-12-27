@@ -70,8 +70,10 @@ yourself** to the editor. No state of the tab shows a primary button.
 
 With `&actions=retry`, the live list and the trigger page hold the first
 **Run now** request open. A second press must not create another delivery.
-Other rows stay usable. The first **Pause** fails on purpose and the second
-must clear the error and show **Turned off**.
+Other rows stay usable. The first **Pause** fails on purpose. The page
+must replace the earlier **Run now** confirmation with the error. Both
+the row and the page show a single inline error without a duplicate toast.
+The second **Pause** must clear the error and show **Turned off**.
 
 In **Add a trigger yourself**, submitting a blank name must focus the name
 field and show its inline error without saving. Edit **Disk space watch**

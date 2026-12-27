@@ -1,6 +1,6 @@
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { EmailTriggerSetupOptionsSchema } from '@nessie/schemas'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { lazy, Suspense, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-dom'
@@ -14,6 +14,8 @@ import type { AgentRecord, AgentTriggerRecord } from '../../src/lib/api-client'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import { createAdminQueryClient } from '../../src/providers/QueryProvider'
+import { ToastProvider } from '../../src/providers/ToastProvider'
 import { installTriggerPageSession } from '../agent-triggers/trigger-page'
 import { emailTriggerOptions } from '../agent-triggers/email-trigger-options'
 import '../../src/styles.css'
@@ -285,7 +287,9 @@ const Scenario = () => {
 
 const shell = (body: ReactNode) => (
   <LocalBackProvider>
-    <div data-ready="true" style={{ background: 'var(--main)', minHeight: '100vh' }}>{body}</div>
+    <ToastProvider>
+      <div data-ready="true" style={{ background: 'var(--main)', minHeight: '100vh' }}>{body}</div>
+    </ToastProvider>
   </LocalBackProvider>
 )
 
@@ -315,8 +319,10 @@ const router = createMemoryRouter([
 })
 
 await initializeLocalization()
+const queries = createAdminQueryClient()
+queries.setDefaultOptions({ queries: { retry: false } })
 createRoot(document.getElementById('root')!).render(
-  <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+  <QueryClientProvider client={queries}>
     <AuthSessionProvider>
       <ApiClientProvider client={client}>
         <AgentIdentityProvider>

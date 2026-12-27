@@ -439,6 +439,8 @@ const actionRecovery = async (browser, viewport) => {
       }
       await page.evaluate(() => window.__agentScheduleFixture.releaseFire())
       await button('Run now').waitFor()
+      const fired = page.getByText(/^Trigger fired/)
+      if (detail) await fired.waitFor()
       assert.equal((await state(page)).posted.filter(entry => entry.path.endsWith('/fire')).length, 1)
       // The narrow header may move Pause to its overflow menu.
       const pressPause = async () => {
@@ -449,10 +451,12 @@ const actionRecovery = async (browser, viewport) => {
       await pressPause()
       const failure = scope.getByRole('alert').filter({ hasText: 'It could not be turned off.' })
       await failure.waitFor()
+      assert.equal(await fired.count(), 0, 'a failed Pause replaces the previous Run now result')
       await pressPause()
       await failure.waitFor({ state: 'hidden' })
       await scope.getByText('Turned off', { exact: true }).first().waitFor()
       assert.equal((await state(page)).posted.filter(entry => entry.path.endsWith('/pause')).length, 2)
+      assert.equal(await page.locator('.notification-toast').count(), 0, 'the inline Pause failure is shown once')
       assert.deepEqual(errors, [])
     } finally { await context.close() }
   }

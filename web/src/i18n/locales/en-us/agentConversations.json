@@ -174,7 +174,7 @@
     "steps": [
       "In a conversation with an agent, write what you want and what would count as finished.",
       "Press <strong>Set goal</strong> in the message box instead of Send. This sends your message as a goal.",
-      "Watch the goal card. It shows the state, any blocker, and what has to be true for the goal to count as finished.",
+      "Watch the goal card. It shows the state, any blocker, and what has to be true for the goal to count as finished. If an action fails, the card shows the error.",
       "Press <strong>Pause</strong> to hold it, <strong>Resume</strong> to carry on, or <strong>Stop</strong> to end it. The card offers only what applies. If the action fails, Nessie checks the goal again. Review the latest details before trying again.",
       "To change the goal, ask in the same conversation."
     ],

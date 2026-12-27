@@ -100,7 +100,7 @@
   "manage": {
     "title": "Zaženite, začasno ustavite ali popravite sprožilec",
     "items": [
-      "<strong>Zaženi zdaj</strong> ga zažene takoj. Pritisnite ime sprožilca, da odprete njegovo stran, kjer se zagon prikaže pod <strong>Nedavne dostave</strong>. Med obdelavo zahteve gumba ne morete znova pritisniti.",
+      "<strong>Zaženi zdaj</strong> ga zažene takoj. Pritisnite ime sprožilca, da odprete njegovo stran, kjer se zagon prikaže pod <strong>Nedavne dostave</strong>. Med obdelavo zahteve gumba ne morete znova pritisniti. Na strani sprožilca vidite rezultat zadnjega dejanja.",
       "<strong>Začasno ustavi</strong> ga ustavi, dokler ne pritisnete <strong>Nadaljuj</strong>. <strong>Uredi</strong> ga spremeni. Če začasno ustavite sprožilec za dokumente, se pregledi v čakalni vrsti ne začnejo. Ko urnik doseže nastavljeni čas konca, se lahko zadnje načrtovano opravilo še vedno izvede. Če shranjeni kanal ni na voljo, ostane izbran, dokler ne izberete drugega.",
       "Urnik, nastavljen za enkratni zagon, se po poteku časa premakne pod <strong>Opravljeno</strong>: ena vrstica s tem, kdaj je tekel in kako se je končal. Pritisnite vrstico, da jo odprete. Če ga želite znova zagnati, na njegovi strani pritisnite <strong>Uredi</strong> in vnesite nov čas; vrne se med žive urnike.",
       "Na zavihku <strong>Sprožilci</strong> agenta so živi sprožilci vedno vsi prikazani nad opravljenimi. Seznam opravljenih je razdeljen na strani; strani menjate spodaj. V <strong>Avtomatizacijah</strong> jih filter <strong>Opravljeno</strong> prikaže opravljene sprožilce, do katerih imate dostop.",

@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import { createRef } from 'react'
 import { MemoryRouter } from 'react-router-dom'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import type { GoalView } from '@nessie/schemas'
 import { initializeLocalization } from '../../src/i18n/i18n'
@@ -13,6 +13,8 @@ import type { MentionInputHandle } from '../../src/components/shared/MentionInpu
 import { TicketGoalControls } from '../../src/components/features/ticket-work/TicketGoalControls'
 import { useGoalView } from '../../src/facades/outcome-jobs/goal-hooks'
 import { useTaskTicketWork } from '../../src/facades/ticket-work/hooks'
+import { createAdminQueryClient } from '../../src/providers/QueryProvider'
+import { ToastProvider } from '../../src/providers/ToastProvider'
 import '../../src/styles.css'
 
 const id = '11111111-1111-4111-8111-111111111111'
@@ -76,7 +78,8 @@ const client = {
     return next
   },
 } as unknown as ApiClient
-const cache = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+const cache = createAdminQueryClient()
+cache.setDefaultOptions({ queries: { retry: false } })
 const Case = ({ goalId }: { goalId: string }) => {
   const query = useGoalView({ kind: 'outcome_job', id: goalId }, true)
   return query.data ? <GoalControls goal={query.data} /> : null
@@ -89,7 +92,7 @@ const TicketActivation = () => {
 }
 await initializeLocalization()
 createRoot(document.getElementById('root')!).render(<MemoryRouter><ApiClientProvider client={client}>
-  <QueryClientProvider client={cache}><main className="mx-auto grid max-w-xl gap-5 p-5">
+  <QueryClientProvider client={cache}><ToastProvider><main className="mx-auto grid max-w-xl gap-5 p-5">
     <h1 className="text-xl font-semibold">Conversation and ticket goals</h1>
     <section data-testid="conversation"><h2>Conversation goal</h2><OutcomeJobMessage metadata={{ outcomeJobId: id }} /></section>
     <section data-testid="revoked"><h2>Source access revoked</h2><Case goalId={revoked} /></section>
@@ -111,4 +114,4 @@ createRoot(document.getElementById('root')!).render(<MemoryRouter><ApiClientProv
         secretCapture={null} onConfirmSecretCapture={async () => undefined}
         onDismissSecretCapture={() => undefined} mentionInvite={NO_MENTION_INVITE} />
     </section>
-  </main></QueryClientProvider></ApiClientProvider></MemoryRouter>)
+  </main></ToastProvider></QueryClientProvider></ApiClientProvider></MemoryRouter>)

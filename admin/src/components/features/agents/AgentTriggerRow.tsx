@@ -7,6 +7,7 @@ import { triggerUrl } from '../../../facades/alerts/trigger-url'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useFireTrigger, usePauseTrigger, useReauthorizeTrigger, useResumeTrigger } from '../../../facades/triggers/hooks'
 import type { AgentTriggerActivityRecord, AgentTriggerRecord } from '../../../lib/api-client'
+import { claimError } from '../../../lib/claimed-errors'
 import { triggerStateSentence } from '../../../lib/status-sentences'
 import { Icon } from '../../primitives/icons'
 import { Pill } from '../../primitives/Pill'
@@ -153,7 +154,10 @@ const TriggerActions = ({ agentId, agentName, onEdit, trigger }: TriggerActionsP
   const busy = pause.isPending || resume.isPending || reauthorize.isPending || fire.isPending
   const feedback = (fallback: string) => {
     setError(null)
-    return { onError: (cause: unknown) => setError(formErrorMessage(cause, fallback)) }
+    return { onError: (cause: unknown) => {
+      claimError(cause)
+      setError(formErrorMessage(cause, fallback))
+    } }
   }
   const run = () => fire.mutate({
     payload: { agentId, triggerType: trigger.type },

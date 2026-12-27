@@ -55,6 +55,7 @@ try {
     await activation.getByRole('button', { name: 'Retry', exact: true }).click()
     await activation.getByRole('button', { name: 'Pause', exact: true }).waitFor()
     assert.equal(await page.evaluate(() => window.__goalPosts.length), 2, 'only the two activation attempts posted')
+    assert.equal(await page.locator('.notification-toast').count(), 0, 'Run as goal explains its own failure')
     await page.goto(`${ADMIN_URL}/e2e/goals/index.html?scenario=revision`)
     for (const section of ['conversation', 'ticket']) {
       const card = page.getByTestId(section)
@@ -69,6 +70,7 @@ try {
       await pause.click()
       await card.getByText('Paused', { exact: true }).waitFor()
       assert.equal(await card.getByRole('alert').count(), 0)
+      assert.equal(await page.locator('.notification-toast').count(), 0, 'the goal card explains the revision conflict')
       assert.deepEqual(await attempts(), [...before, 2, 3], 'only a new press can act on the revised goal')
     }
     await page.goto(`${ADMIN_URL}/e2e/goals/index.html?viewer=reader`)

@@ -174,7 +174,7 @@
     "steps": [
       "Dans une conversation avec un agent, écrivez ce que vous voulez et ce qui compterait comme terminé.",
       "Appuyez sur <strong>Définir un objectif</strong> dans la zone de message au lieu d’Envoyer. Votre message est envoyé comme objectif.",
-      "Suivez la carte de l’objectif. Elle indique l’état, un éventuel blocage et ce qui doit être vrai pour que l’objectif soit considéré comme terminé.",
+      "Suivez la carte de l’objectif. Elle indique l’état, un éventuel blocage et ce qui doit être vrai pour que l’objectif soit considéré comme terminé. Si une action échoue, la carte affiche l’erreur.",
       "Appuyez sur <strong>Pause</strong> pour le suspendre, <strong>Reprendre</strong> pour continuer, ou <strong>Arrêter</strong> pour y mettre fin. La carte ne propose que ce qui s’applique. Si l’action échoue, Nessie vérifie à nouveau l’objectif. Relisez les dernières consignes avant de réessayer.",
       "Pour modifier l’objectif, demandez-le dans la même conversation."
     ],

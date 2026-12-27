@@ -174,7 +174,7 @@
     "steps": [
       "In una conversazione con un agente, scrivi cosa vuoi e cosa conterebbe come completato.",
       "Premi <strong>Imposta obiettivo</strong> nella casella del messaggio invece di Invia. Questo invia il tuo messaggio come obiettivo.",
-      "Osserva la scheda dell’obiettivo. Mostra lo stato, eventuali blocchi e cosa deve essere vero perché l’obiettivo risulti completato.",
+      "Osserva la scheda dell’obiettivo. Mostra lo stato, eventuali blocchi e cosa deve essere vero perché l’obiettivo risulti completato. Se un’azione non riesce, la scheda mostra l’errore.",
       "Premi <strong>Metti in pausa</strong> per fermarlo, <strong>Riprendi</strong> per proseguire o <strong>Interrompi</strong> per terminarlo. La scheda offre solo ciò che si applica. Se l’azione non riesce, Nessie ricontrolla l’obiettivo. Verifica i dettagli aggiornati prima di riprovare.",
       "Per cambiare l’obiettivo, chiedi nella stessa conversazione."
     ],

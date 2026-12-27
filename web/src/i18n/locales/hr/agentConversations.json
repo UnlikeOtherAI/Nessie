@@ -174,7 +174,7 @@
     "steps": [
       "U razgovoru s agentom napišite što želite i što bi se smatralo završenim.",
       "Umjesto Pošalji pritisnite <strong>Postavi cilj</strong> u polju za poruku. Time se vaša poruka šalje kao cilj.",
-      "Pratite karticu cilja. Prikazuje stanje, eventualnu prepreku i ono što mora biti ispunjeno da bi se cilj smatrao završenim.",
+      "Pratite karticu cilja. Prikazuje stanje, eventualnu prepreku i ono što mora biti ispunjeno da bi se cilj smatrao završenim. Ako radnja ne uspije, na kartici se prikazuje pogreška.",
       "Pritisnite <strong>Pauziraj</strong> da ga zadržite, <strong>Nastavi</strong> da nastavi ili <strong>Zaustavi</strong> da ga završite. Kartica nudi samo ono što vrijedi. Ako radnja ne uspije, Nessie ponovno provjerava cilj. Pregledajte najnovije pojedinosti prije novog pokušaja.",
       "Da promijenite cilj, pitajte u istom razgovoru."
     ],
