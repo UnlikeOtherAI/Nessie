@@ -170,7 +170,7 @@ dbTest('a meeting is one event on the organiser\'s own calendar, with the guests
       assert.equal(none.body.error?.details?.reason, 'not_connected')
       assert.equal(calls.length, 0, 'no provider is asked, and no other person\'s account is opened')
 
-      // No credential is needed for the check. Write-only and read-only are independent.
+      // Write-only and read-only are independent.
       const grant = (data: {
         grantedScopes?: string[]; disabledCapabilities?: string[]; status?: 'active' | 'needs_reauthorization'
       }) => prisma.commsConnection.update({ where: { id: eva.id }, data })
@@ -184,6 +184,15 @@ dbTest('a meeting is one event on the organiser\'s own calendar, with the guests
       const second = await prisma.commsConnection.create({ data: {
         organizationId: org.id, teamId: team.id, ownerUserId: users.eva!.id, provider: 'microsoft',
         externalTenantId: 'tenant', externalUserId: 'second@example.test', grantedScopes: ['Calendars.ReadWrite'],
+      } })
+      // A grant without a stored sign-in can never schedule. Check existence without opening the credential.
+      await access('needs_reauthorization')
+      const missing = await create(meeting)
+      assert.equal(missing.status, 409)
+      assert.equal(missing.body.error?.details?.reason, 'needs_reauthorization')
+      await prisma.commsConnectionCredential.create({ data: {
+        connectionId: second.id, accessTokenCiphertext: 'intentionally-unreadable', scopeHash: 'fixture',
+        expiresAt: new Date(Date.now() + 60 * 60 * 1000),
       } })
       await access(null)
       await grant({ status: 'active' })

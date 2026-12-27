@@ -108,6 +108,7 @@ const refusalOf = (error: unknown): MeetingRefusal | null => {
   switch (error.code) {
     case 'AMBIGUOUS_ACCOUNT': return 'ambiguous'
     case 'CONNECTION_NOT_FOUND': return 'not_connected'
+    case 'CREDENTIAL_MISSING':
     case 'NEEDS_REAUTHORIZATION': return 'needs_reauthorization'
     case 'SCOPE_MISSING':
     case 'CAPABILITY_BLOCKED':
@@ -137,8 +138,10 @@ export const readMeetingAccess = async (
 ): Promise<MeetingAccess | null> => {
   if (!isSelectedTeam(actorContext.tenant.teamId)) return null
   try {
-    await selectUserCalendarConnection(prisma, meetingAccount(actorContext))
-    return { refusal: null }
+    const selected = await selectUserCalendarConnection(prisma, meetingAccount(actorContext))
+    // Both providers require this row at creation. Never read token material during the check.
+    const present = await prisma.commsConnectionCredential.count({ where: { connectionId: selected.id } })
+    return { refusal: present ? null : 'needs_reauthorization' }
   } catch (error) {
     const refusal = refusalOf(error)
     if (!refusal) throw error

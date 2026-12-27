@@ -80,7 +80,8 @@ Opening **Schedule a meeting**, a free block or a meeting link checks
 `GET /api/v1/comms/calendar/meetings/access` before showing the form. The
 private response contains only the organiser's `refusal`, or `null` for one
 eligible account. It uses the same selected-team `calendar.write` selector as
-creation without opening credentials or contacting providers. It never uses
+creation and checks that a credential row exists for that connection. A missing
+row requires signing in again. It never reads token values, calls providers or uses
 the rows on screen, sharing choices, calendar read status or calendars kept
 in Nessie. An extra read-only account is fine. A failed check offers Retry
 with the original time and guests. Connected accounts is the place to fix
