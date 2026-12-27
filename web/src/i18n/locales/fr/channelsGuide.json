@@ -100,7 +100,7 @@
     "title": "Envoyer un message direct",
     "steps": [
       "Appuyez sur <strong>Créer</strong> et choisissez <strong>Message</strong>. La page <strong>Nouveau message</strong> s’ouvre.",
-      "Dans <strong>À</strong>, recherchez des personnes ou des agents et choisissez-les.",
+      "Dans <strong>À</strong>, recherchez des personnes ou des agents et choisissez-les. Sur le Web, l’avertissement indiquant qu’il manque un destinataire disparaît dès que vous en choisissez un. Votre brouillon est conservé.",
       "Rédigez votre message et envoyez-le. La conversation apparaît sous <strong>Messages directs</strong>."
     ],
     "items": [

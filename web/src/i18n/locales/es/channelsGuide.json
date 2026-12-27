@@ -100,7 +100,7 @@
     "title": "Enviar un mensaje directo",
     "steps": [
       "Pulsa <strong>Crear</strong> y elige <strong>Mensaje</strong>. Se abre la página <strong>Mensaje nuevo</strong>.",
-      "En <strong>Para</strong>, busca personas o agentes y elígelos.",
+      "En <strong>Para</strong>, busca personas o agentes y elígelos. En la web, el aviso de que falta un destinatario desaparece en cuanto eliges uno. El borrador se conserva.",
       "Escribe tu mensaje y envíalo. La conversación aparece en <strong>Mensajes directos</strong>."
     ],
     "items": [

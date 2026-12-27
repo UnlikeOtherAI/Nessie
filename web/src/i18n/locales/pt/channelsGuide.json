@@ -100,7 +100,7 @@
     "title": "Enviar uma mensagem direta",
     "steps": [
       "Carregue em <strong>Criar</strong> e escolha <strong>Mensagem</strong>. Abre-se a página <strong>Nova mensagem</strong>.",
-      "Em <strong>Para</strong>, procure pessoas ou agentes e escolha-os.",
+      "Em <strong>Para</strong>, procure pessoas ou agentes e escolha-os. Na Web, o aviso de que falta um destinatário desaparece assim que escolher um. O rascunho é mantido.",
       "Escreva a mensagem e envie-a. A conversa aparece em <strong>Mensagens diretas</strong>."
     ],
     "items": [

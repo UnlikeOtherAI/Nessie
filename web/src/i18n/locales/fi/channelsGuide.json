@@ -100,7 +100,7 @@
     "title": "Lähetä yksityisviesti",
     "steps": [
       "Paina <strong>Luo</strong> ja valitse <strong>Viesti</strong>. Sivu <strong>Uusi viesti</strong> avautuu.",
-      "Hae kentästä <strong>Vastaanottaja</strong> ihmisiä tai agentteja ja valitse heidät.",
+      "Hae kentästä <strong>Vastaanottaja</strong> ihmisiä tai agentteja ja valitse heidät. Verkkoversiossa puuttuvasta vastaanottajasta kertova ilmoitus katoaa heti, kun valitset vastaanottajan. Luonnoksesi säilyy.",
       "Kirjoita viestisi ja lähetä se. Keskustelu näkyy kohdassa <strong>Yksityisviestit</strong>."
     ],
     "items": [

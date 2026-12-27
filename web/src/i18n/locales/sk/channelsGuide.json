@@ -100,7 +100,7 @@
     "title": "Odoslanie priamej správy",
     "steps": [
       "Stlačte <strong>Vytvoriť</strong> a vyberte <strong>Správa</strong>. Otvorí sa stránka <strong>Nová správa</strong>.",
-      "V poli <strong>Komu</strong> vyhľadajte ľudí alebo agentov a vyberte ich.",
+      "V poli <strong>Komu</strong> vyhľadajte ľudí alebo agentov a vyberte ich. Na webe upozornenie na chýbajúceho príjemcu zmizne, keď si ho vyberiete. Koncept zostane zachovaný.",
       "Napíšte správu a odošlite ju. Konverzácia sa zobrazí v časti <strong>Priame správy</strong>."
     ],
     "items": [

@@ -100,7 +100,7 @@
     "title": "Eine Direktnachricht senden",
     "steps": [
       "Drücken Sie <strong>Erstellen</strong> und wählen Sie <strong>Nachricht</strong>. Die Seite <strong>Neue Nachricht</strong> öffnet sich.",
-      "Suchen Sie bei <strong>An</strong> nach Personen oder Agenten und wählen Sie sie aus.",
+      "Suchen Sie bei <strong>An</strong> nach Personen oder Agenten und wählen Sie sie aus. Im Web verschwindet der Hinweis auf den fehlenden Empfänger, sobald Sie jemanden auswählen. Ihr Entwurf bleibt erhalten.",
       "Schreiben Sie Ihre Nachricht und senden Sie sie. Die Unterhaltung erscheint unter <strong>Direktnachrichten</strong>."
     ],
     "items": [
