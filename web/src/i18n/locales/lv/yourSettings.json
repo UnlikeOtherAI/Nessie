@@ -63,7 +63,7 @@
         "Sadaļā <strong>Push</strong> izmantojiet <strong>Push ieslēgts</strong>, lai kontrolētu piegādi, un izvēlieties veidus sadaļā <strong>Paziņot man par</strong>. Skatiet <kinds>ko katrs veids nosūta</kinds>.",
         "Izslēdziet <strong>Rādīt ziņas tekstu</strong>, lai ziņu teksts netiktu rādīts push paziņojumos. Tiešo ziņu paziņojumos sarunas nosaukums tiek rādīts tikai tad, ja tas atšķiras no sūtītāja vārda.",
         "Ja tiek rādīts ziņojuma teksts, paziņojumā par atbildi, kas garāka par 20 vārdiem, var tikt parādīts aģenta rakstīts vienas rindas kopsavilkums. Īsākām atbildēm tiek rādīts ziņojuma teksts.",
-        "Ieslēdziet <strong>Quiet hours</strong> un izvēlieties <strong>Start</strong>, <strong>End</strong> un <strong>Time zone</strong>, lai pēc grafika apklusinātu piegādi.",
+        "Ieslēdziet <strong>Quiet hours</strong> un izvēlieties <strong>Start</strong>, <strong>End</strong> un <strong>Time zone</strong>, lai pēc grafika apklusinātu piegādi. Tīmekļa versijā, ja atstājat lauku, pirms laiks ir ievadīts pilnībā, tiek atjaunots iepriekšējais laiks.",
         "Lai apturētu paziņojumus visās Nessie ierīcēs, izmantojiet <strong>Focus mode</strong> → <strong>Pause distractions</strong>. Tas aptur push paziņojumus, lietotnes emblēmas un neizlasīto izcelšanu, līdz to izslēdzat.",
         "Atbalstītā pārlūkprogrammā ieslēdziet <strong>Browser notifications</strong> un atļaujiet paziņojumus, kad pārlūkprogramma to lūdz. Ja iepriekš tos bloķējāt, mainiet atļauju pārlūkprogrammas iestatījumos."
       ]

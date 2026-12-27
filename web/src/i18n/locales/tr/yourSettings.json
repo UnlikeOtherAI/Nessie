@@ -63,7 +63,7 @@
         "<strong>Push</strong> altında iletimi kontrol etmek için <strong>Push etkin</strong> seçeneğini kullanın ve <strong>Bana şunları bildir</strong> altında türleri seçin. Bkz. <kinds>her türün ne gönderdiği</kinds>.",
         "Mesaj metnini push bildirimlerinin dışında tutmak için <strong>Mesaj metnini göster</strong> seçeneğini kapatın. Doğrudan mesaj bildirimleri, konuşma adını yalnızca gönderenin adından farklıysa gösterir.",
         "Mesaj metni gösterildiğinde, 20 kelimeyi aşan yanıtların bildirimlerinde ajanın yazdığı tek satırlık bir özet görünebilir. Daha kısa yanıtlarda mesaj metni gösterilir.",
-        "Açın <strong>Quiet hours</strong> ve choose <strong>başlat</strong>, <strong>End</strong> ve <strong>saat zone</strong> içiçinde quiet delivery üzerinde bir schedule.",
+        "Açın <strong>Quiet hours</strong> ve choose <strong>başlat</strong>, <strong>End</strong> ve <strong>saat zone</strong> içiçinde quiet delivery üzerinde bir schedule. Web sürümünde saati tam olarak girmeden alandan çıkarsanız önceki saat geri gelir.",
         "İçiçinde bir pause across sizin Nessie devices, use <strong>Focus mode</strong> → <strong>Pause distractions</strong>. It pauses push notifications, app badges ve unread emphasis until siz turn it off.",
         "On bir supported browser, turn üzerinde <strong>Browser notifications</strong> ve allow notifications when browser asks. Eğer siz previously blocked them, change permission içinde sizin browser ayarlar."
       ]

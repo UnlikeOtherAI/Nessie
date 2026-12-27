@@ -63,7 +63,7 @@
         "Sous <strong>Push</strong>, utilisez <strong>Notifications push activées</strong> pour contrôler l’envoi, et choisissez les types sous <strong>Me prévenir pour</strong>. Voir <kinds>ce qu’envoie chaque type</kinds>.",
         "Désactivez <strong>Afficher le texte des messages</strong> pour que le texte des messages n’apparaisse pas dans les notifications push. Les notifications de messages directs n’affichent le nom de la conversation que lorsqu’il diffère du nom de l’expéditeur.",
         "Lorsque le texte des messages est affiché, les notifications de réponses de plus de 20 mots peuvent afficher un résumé d’une ligne rédigé par l’agent. Pour les réponses plus courtes, le texte du message s’affiche.",
-        "Activez <strong>Heures calmes</strong> et choisissez <strong>Début</strong>, <strong>Fin</strong> et <strong>Fuseau horaire</strong> pour calmer la délivrance selon un calendrier.",
+        "Activez <strong>Heures calmes</strong> et choisissez <strong>Début</strong>, <strong>Fin</strong> et <strong>Fuseau horaire</strong> pour calmer la délivrance selon un calendrier. Sur le Web, si vous quittez le champ sans avoir saisi l’heure en entier, l’heure précédente est rétablie.",
         "Pour une pause sur vos appareils Nessie, utilisez <strong>Mode Focus</strong> → <strong>Pause des distractions</strong>. Il met en pause les notifications push, les badges de l’application et l’accent des non lus jusqu’à ce que vous le désactivez.",
         "Sur un navigateur pris en charge, activez les <strong>notifications du navigateur</strong> et autorisez les notifications lorsque le navigateur le demande. Si vous les avez bloqué auparavant, changez la permission dans les paramètres de votre navigateur."
       ]

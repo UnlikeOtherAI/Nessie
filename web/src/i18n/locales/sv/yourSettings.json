@@ -63,7 +63,7 @@
         "Under <strong>Push</strong>, använd <strong>Push aktiverad</strong> för att styra leveransen, och välj typer under <strong>Meddela mig om</strong>. Se <kinds>vad varje typ skickar</kinds>.",
         "Stäng av <strong>Visa meddelandetext</strong> för att hålla meddelandetexten utanför push-notiserna. Aviseringar för direktmeddelanden visar konversationens namn endast när det skiljer sig från avsändarens namn.",
         "När meddelandetext visas kan aviseringar för svar på över 20 ord visa en sammanfattning på en rad från agenten. För kortare svar visas meddelandetexten.",
-        "Slå på <strong>Vilotider</strong> och välj <strong>Start</strong>, <strong>Slut</strong> och <strong>Tidszon</strong> för att tysta leveransen enligt ett schema.",
+        "Slå på <strong>Vilotider</strong> och välj <strong>Start</strong>, <strong>Slut</strong> och <strong>Tidszon</strong> för att tysta leveransen enligt ett schema. På webben återställs den tidigare tiden om du lämnar fältet innan du har fyllt i hela klockslaget.",
         "Om du vill pausa på alla dina Nessie-enheter använder du <strong>Fokusläge</strong> → <strong>Pausa distraktioner</strong>. Det pausar pushaviseringar, appmärken och markeringar för olästa tills du stänger av det.",
         "I en webbläsare som stöds aktiverar du <strong>Webbläsaraviseringar</strong> och tillåter aviseringar när webbläsaren frågar. Om du tidigare blockerade dem ändrar du behörigheten i webbläsarens inställningar."
       ]

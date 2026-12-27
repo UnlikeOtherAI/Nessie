@@ -63,7 +63,7 @@
         "W sekcji <strong>Push</strong> użyj <strong>Push włączony</strong>, aby sterować dostarczaniem, a rodzaje wybierz w sekcji <strong>Powiadamiaj mnie o</strong>. Zobacz <kinds>co wysyła każdy rodzaj</kinds>.",
         "Wyłącz <strong>Pokaż treść wiadomości</strong>, aby treść wiadomości nie trafiała do powiadomień push. Powiadomienia o wiadomościach bezpośrednich pokazują nazwę rozmowy tylko wtedy, gdy różni się od imienia nadawcy.",
         "Jeśli wyświetlanie treści wiadomości jest włączone, powiadomienia o odpowiedziach dłuższych niż 20 słów mogą zawierać jednowierszowe podsumowanie napisane przez agenta. Przy krótszych odpowiedziach wyświetla się treść wiadomości.",
-        "Włącz <strong>Quiet hours</strong> i wybierz <strong>Start</strong>, <strong>End</strong> oraz <strong>Time zone</strong>, aby wyciszyć dostarczanie według harmonogramu.",
+        "Włącz <strong>Quiet hours</strong> i wybierz <strong>Start</strong>, <strong>End</strong> oraz <strong>Time zone</strong>, aby wyciszyć dostarczanie według harmonogramu. W wersji internetowej po opuszczeniu pola z niepełną godziną wraca poprzednia godzina.",
         "Aby wstrzymać powiadomienia na wszystkich urządzeniach Nessie, użyj <strong>Focus mode</strong> → <strong>Pause distractions</strong>. Wstrzymuje powiadomienia push, znaczniki aplikacji i wyróżnianie nieprzeczytanych elementów, aż do wyłączenia.",
         "W obsługiwanej przeglądarce włącz <strong>powiadomienia przeglądarki</strong> i zezwól na powiadomienia, gdy przeglądarka poprosi o to. Jeśli wcześniej zablokowałeś lub zablokowałaś je, zmień uprawnienie w ustawieniach przeglądarki."
       ]

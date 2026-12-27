@@ -63,7 +63,7 @@
         "Pod <strong>Push</strong> z <strong>Potisna obvestila vklopljena</strong> upravljate dostavo, pod <strong>Obvesti me o</strong> pa izberete vrste. Glejte <kinds>kaj pošlje posamezna vrsta</kinds>.",
         "Izklopite <strong>Prikaži besedilo sporočila</strong>, če želite besedilo sporočil držati iz potisnih obvestil. Obvestila o neposrednih sporočilih prikažejo ime pogovora samo, kadar se razlikuje od imena pošiljatelja.",
         "Ko je prikaz besedila sporočil vklopljen, lahko obvestila o odgovorih z več kot 20 besedami prikažejo enovrstični povzetek, ki ga napiše agent. Pri krajših odgovorih se prikaže besedilo sporočila.",
-        "Vklopite <strong>Mirne ure</strong> in izberite <strong>Začetek</strong>, <strong>Konec</strong> ter <strong>Časovni pas</strong>, da po urniku utišate dostavo.",
+        "Vklopite <strong>Mirne ure</strong> in izberite <strong>Začetek</strong>, <strong>Konec</strong> ter <strong>Časovni pas</strong>, da po urniku utišate dostavo. V spletni različici se prejšnji čas povrne, če zapustite polje, preden vnesete celoten čas.",
         "Če želite premor v vseh napravah Nessie, uporabite <strong>Način osredotočenosti</strong> → <strong>Začasno ustavi motnje</strong>. Ta ustavi potisna obvestila, značke aplikacije in poudarjanje neprebranih elementov, dokler ga ne izklopite.",
         "V podprtem brskalniku vklopite <strong>Obvestila brskalnika</strong> in dovolite obvestila, ko jih brskalnik zahteva. Če ste jih prej blokirali, dovoljenje spremenite v nastavitvah brskalnika."
       ]

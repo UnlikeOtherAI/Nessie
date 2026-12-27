@@ -52,8 +52,13 @@ the T3 transport is simulated in the database tests.
   Neither case should send any change to T3 or the computer.
 - `pnpm --filter @nessie/admin test:e2e:dev` keeps the native session checks:
   request cards, refusals (`refuse=<code>`), live changes (`live=1`), the bell
-  (`bell=1`), the push switch (`page=notifications`) and New session
-  (`start=`). Open `page=watch&conversation=managed&viewFailure=retry`
+  (`bell=1`), the push switch and quiet hours (`page=notifications`) and
+  New session (`start=`). In the mock notification settings, enable quiet
+  hours, set Start to 21:45, clear it and tab away. The time should return
+  to 21:45 without another write. Clear End, turn quiet hours off and on,
+  then change the time zone. Both the switch and zone changes must save
+  the complete schedule when enabled.
+  Open `page=watch&conversation=managed&viewFailure=retry`
   at both widths. On the second session read a temporary failure keeps the
   last conversation but hides the connected label and input. With
   `viewFailure=gone` the session is unavailable and no history should show.

@@ -63,7 +63,7 @@
         "Jaotises <strong>Tõuketeated</strong> kasuta <strong>Tõuketeated lubatud</strong>, et juhtida kättetoimetamist, ja vali liigid jaotises <strong>Teavita mind</strong>. Vaata <kinds>mida iga liik saadab</kinds>.",
         "Lülita välja <strong>Näita sõnumi teksti</strong>, et hoida sõnumi tekst tõuketeadetest eemal. Otsesõnumite teatistes näidatakse vestluse nime ainult siis, kui see erineb saatja nimest.",
         "Kui sõnumi teksti kuvamine on sisse lülitatud, võib üle 20 sõna pikkuse vastuse teavitus näidata agendi kirjutatud üherealist kokkuvõtet. Lühemate vastuste puhul kuvatakse sõnumi tekst.",
-        "Lülita sisse <strong>Quiet hours</strong> ja vali ajakava vaiksemaks edastamiseks <strong>Start</strong>, <strong>End</strong> ja <strong>Time zone</strong>.",
+        "Lülita sisse <strong>Quiet hours</strong> ja vali ajakava vaiksemaks edastamiseks <strong>Start</strong>, <strong>End</strong> ja <strong>Time zone</strong>. Kui lahkud veebis kellaaja väljalt enne kellaaja lõpuni sisestamist, taastub eelmine kellaaeg.",
         "Nessie kõigis seadmetes pausi tegemiseks kasuta <strong>Focus mode</strong> → <strong>Pause distractions</strong>. See peatab tõuketeavitused, rakenduse märgid ja lugemata rõhutuse, kuni selle välja lülitad.",
         "Toetatud brauseris lülita sisse <strong>Browser notifications</strong> ja luba teavitused, kui brauser küsib. Kui blokeerisid need varem, muuda õigust brauseri seadetes."
       ]
