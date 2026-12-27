@@ -163,6 +163,31 @@ export const accessOwner = async (browser, viewport) => {
   await close('access-owner')
 }
 
+/** A stale catalogue must not put a retired grant back into the next save. */
+export const accessRetiredGrant = async (browser, viewport) => {
+  const { close, page } = await openScenario(browser, viewport,
+    'scenario=access&viewer=owner&retired=crm_unmerge')
+  await openSection(page)
+  const label = 'Search, quality and merge'
+  await openGroup(page, label)
+  const keep = await registryId(page, 'crm_merge_records')
+  const retired = await registryId(page, 'crm_unmerge')
+  await group(page, label).switch.click()
+  await page.getByTestId('agent-tools-save-status').filter({ hasText: 'DeepCRM removed crm_unmerge' }).waitFor()
+  assert.equal(await toolRow(page, 'crm_unmerge').row.count(), 0)
+  assert.equal(await group(page, label).header.getAttribute('aria-label'), label + ', 4/4 enabled')
+  await toolRow(page, 'crm_search').switch.click()
+  await waitForWrites(page, 4)
+  await page.waitForFunction(() => document.querySelector('[data-testid="agent-tools-save-status"]')?.textContent === '')
+  const calls = await writes(page)
+  assert.deepEqual(calls.map(call => call.method), ['PATCH', 'PATCH', 'PUT', 'PUT'])
+  assert.deepEqual(calls[0].body.entries.map(entry => entry.toolRegistryEntryId), [keep, retired])
+  assert.equal(calls[1].path, `/api/v1/integrations/mcp/tools/${keep}/policy-targets/${AGENT}`)
+  assert.equal(calls[3].body.toolPolicy[await registryId(page, 'crm_search')], false)
+  assert.equal(await toolRow(page, 'crm_unmerge').row.count(), 0)
+  await close('access-retired-grant')
+}
+
 /** 39: a member who may edit the agent — standard rows theirs, explicit rows an owner's. */
 export const accessMember = async (browser, viewport) => {
   const { close, page } = await openScenario(browser, viewport, 'scenario=access&viewer=member')

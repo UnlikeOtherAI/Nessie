@@ -31,7 +31,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { SHOTS, VIEWPORTS } from './helpers.mjs'
 import {
   accessArrival, accessMember, accessNotSetUp, accessOwner, accessReadOnlyAndAssistant, accessTwoTeams,
-  toolsChangedLive,
+  accessRetiredGrant, toolsChangedLive,
 } from './steps-access.mjs'
 import { appAgentsTab, appRefreshAndSync, appStates, crmSettings } from './steps-app.mjs'
 import { approvalCards } from './steps-approvals.mjs'
@@ -39,6 +39,7 @@ import { thoughtProcess } from './steps-thought.mjs'
 
 const CASES = [
   ['38 access-owner', accessOwner],
+  ['38 retired grant', accessRetiredGrant],
   ['38 access-arrival', accessArrival],
   ['39 access-member', accessMember],
   ['40 access-readonly and access-pa', accessReadOnlyAndAssistant],
@@ -54,7 +55,7 @@ const CASES = [
 ]
 
 await mkdir(SHOTS, { recursive: true })
-const admin = await startAdmin({ reuseExisting: false })
+const admin = await startAdmin({ reuseExisting: process.env.NESSIE_DEEPCRM_TOOLS_REUSE_SERVER === '1' })
 const browser = await launchBrowser()
 const passed = []
 try {

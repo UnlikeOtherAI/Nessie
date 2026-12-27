@@ -223,7 +223,7 @@
       "<strong>Canale Clienți</strong> — fiecare canal Clienți pe care se află agentul în această echipă: tipul lui, rolul agentului acolo, dacă agentul are instrucțiuni pentru el și, pentru un chat de site web, dosarele din care răspunde și răspunsurile automate de azi. Fiecare rând deschide pagina canalului, unde se schimbă rolul și instrucțiunile. Secțiunea mai spune: „Când răspunde vizitatorilor site-ului, acest agent poate folosi doar dosarele de răspuns selectate și instrumentele de răspuns către clienți.”"
     ],
     "check": "Dacă aveți acces de administrator de sistem UnlikeOtherAI, <strong>Tools și aplicații</strong> oferă <strong>Check access</strong> pentru a vedea la ce poate ajunge agentul și de ce.",
-    "protected": "Browser în cloud, proiectele și alte instrumente protejate sunt acordate de un proprietar sau administrator al organizației. Dacă un instrument DeepCRM are nevoie de o nouă permisiune, rămâne dezactivat până când o primește.",
+    "protected": "Browser în cloud, proiectele și alte instrumente protejate sunt acordate de un proprietar sau administrator al organizației. Dacă un instrument DeepCRM are nevoie de o nouă permisiune, rămâne dezactivat până când o primește. Dacă DeepCRM elimină un instrument în timpul salvării, acesta dispare din listă.",
     "figureAlt": "Accesul unui agent, deschis din Avansat, cu comutatoare pentru instrumentele și aplicațiile conectate",
     "figureCaption": "Acces: fiecare comutator se salvează imediat ce îl apăsați."
   },

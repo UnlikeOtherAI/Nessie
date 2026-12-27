@@ -9,6 +9,7 @@ import type { DeepCrmAgentToolsResponse } from '@nessie/schemas'
 
 import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 import { ToolPicker } from '../src/components/features/agents/designer/ToolPicker.js'
+import { remainingDeepCrmTools, toolAccessChanges } from '../src/components/features/agents/tool-access-save.js'
 import {
   groupSwitchChanges,
   groupSwitchState,
@@ -94,6 +95,18 @@ const response = (viewerCanGrant: boolean, teams = [team(TEAM_A, 'Sales')]): Dee
   teams,
   viewerCanEdit: true,
   viewerCanGrant,
+})
+
+test('a retired row in a stale catalogue never enters the next save, even with another team’s same-named row', () => {
+  const { groups } = deepCrmToolSections(response(true, [team(TEAM_A, 'Sales'), team(TEAM_B, 'Support', 10)]))
+  const kept = remainingDeepCrmTools(groups, new Set([id(3)]))
+  assert.deepEqual(kept.map(section => section.tools.length), [5, 6])
+  assert.deepEqual(kept.map(section => section.subgroups?.map(group => group.tools.length)), [[3, 2], [3, 3]])
+  const options = { deepCrm: kept.flatMap(section => section.tools), tools: [] }
+  const have = { deepCrm: {}, tools: {} }
+  assert.equal(toolAccessChanges(options, { ...have, deepCrm: { [id(3)]: true } }, have), null)
+  const next = toolAccessChanges(options, { ...have, deepCrm: { [id(3)]: true, [id(13)]: true } }, have)
+  assert.deepEqual(next?.deepCrmExplicit.map(change => change.registryEntryId), [id(13)])
 })
 
 test('one section per team: "DeepCRM" alone, "DeepCRM · <team>" beside another', () => {

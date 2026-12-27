@@ -6,6 +6,19 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AdminAgentToolPolicyTest {
+    @Test fun retiredEntryLeavesTheGroupAndTheNextSaveButAnEquallyNamedEntryRemains() {
+        val gone = AdminAgentTool("removed", "Export", "")
+        val other = gone.copy(key = "other")
+        val rows = listOf(gone, other)
+        val part = AdminAgentToolGroup("export", "Exports", tools = rows)
+        val team = AdminAgentToolGroup("crm", "CRM", tools = rows, parts = listOf(part))
+        val catalog = AdminAgentToolCatalog(emptyList(), listOf(team), rows).retireCrmTool(gone.key)
+        assertEquals(listOf(other), catalog.crmTools)
+        assertEquals(catalog.crmTools, catalog.groups.single().tools)
+        assertEquals(catalog.crmTools, catalog.groups.single().parts?.single()?.tools)
+        assertTrue(catalog.retireCrmTool(other.key).groups.isEmpty())
+    }
+
     @Test fun liveGrantsOverrideSavedFlagsUntilTheOwnerMakesAnotherChoice() {
         val stale = AdminAgentTool(
             "archive", "Archive", "", builtIn = false, defaultEnabled = false, allowMode = true,

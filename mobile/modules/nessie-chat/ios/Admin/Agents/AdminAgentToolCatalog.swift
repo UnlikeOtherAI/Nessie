@@ -41,6 +41,13 @@ struct AdminAgentToolGroup: Hashable {
   var tools: [AdminAgentTool]
   var parts: [AdminAgentToolGroup]?
 
+  func removing(_ key: String) -> AdminAgentToolGroup? {
+    var kept = self
+    kept.tools.removeAll { $0.key == key }
+    kept.parts = parts?.compactMap { $0.removing(key) }
+    return kept.tools.isEmpty ? nil : kept
+  }
+
   func narrowed(to search: String) -> AdminAgentToolGroup? {
     var kept = self
     if let parts {
@@ -241,6 +248,11 @@ struct AdminAgentToolCatalog {
     var result = policy
     for tool in crmTools { result[tool.key] = nil }
     return result
+  }
+
+  mutating func retireCrmTool(_ key: String) {
+    crmTools.removeAll { $0.key == key }
+    groups = groups.compactMap { $0.removing(key) }
   }
 }
 

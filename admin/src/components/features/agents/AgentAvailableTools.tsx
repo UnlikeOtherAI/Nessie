@@ -17,6 +17,7 @@ import { useCanEditAgent } from './agent-edit-authority'
 import { ToolPicker } from './designer/ToolPicker'
 import { useDesignerAssistantPanel } from './designer/DesignerAssistantPanelContext'
 import { revealDesignerControl } from './designer/reveal-control'
+import { remainingDeepCrmTools } from './tool-access-save'
 import { useToolAccessAutosave } from './useToolAccessAutosave'
 
 /**
@@ -72,10 +73,14 @@ export function useAgentToolsEditor(agent: AgentRecord) {
   // them, through the registry writer, never the generic agent write.
   const toolCatalog = useAgentAccessCatalog(agent, isOrganizationAdmin)
   const deepCrm = useDeepCrmToolSections(toolCatalog.advertising ? null : agent.id)
+  const [removed, setRemoved] = useState(() => new Set<string>())
+  const onRemoved = useCallback((ids: string[]) => setRemoved(previous => new Set([...previous, ...ids])), [])
+  const sections = useMemo(() => remainingDeepCrmTools(deepCrm.groups, removed), [deepCrm.groups, removed])
   const access = useToolAccessAutosave({
     agent,
-    catalogReady: !toolCatalog.isLoading && !deepCrm.isLoading,
-    deepCrmOptions: deepCrm.options,
+    catalogReady: !toolCatalog.isLoading && !deepCrm.isLoading && !toolCatalog.isError && !deepCrm.isError,
+    deepCrmOptions: useMemo(() => sections.flatMap(section => section.tools), [sections]),
+    onRemoved,
     options: toolCatalog.options,
   })
   const { setToolEnabled } = access
@@ -150,8 +155,8 @@ export function useAgentToolsEditor(agent: AgentRecord) {
   }, [assistantPanel, handleAssistantAction])
 
   const pickerGroups = useMemo(
-    () => withDeepCrmSections(toolCatalog.groups, deepCrm.groups),
-    [deepCrm.groups, toolCatalog.groups],
+    () => withDeepCrmSections(toolCatalog.groups, sections),
+    [sections, toolCatalog.groups],
   )
   const proposedCount = Object.keys(proposed).length
 

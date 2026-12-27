@@ -201,7 +201,8 @@ const agentTools = (agentId: string): DeepCrmAgentToolsResponse => {
 /** One explicit grant, as `setAgentToolPolicyForRegistryEntry` writes it. */
 const grant = (agentId: string, entry: { enabled: boolean; toolRegistryEntryId: string }) => {
   const row = rowById(entry.toolRegistryEntryId)
-  if (!row) {
+  // Keep serving the older catalogue while the grant writer already knows the tool has gone.
+  if (!row || row.name === params.get('retired')) {
     throw new ApiClientError('DeepCRM no longer offers this tool.', 'TOOL_REGISTRY_ENTRY_NOT_FOUND', 404,
       { toolRegistryEntryId: entry.toolRegistryEntryId })
   }

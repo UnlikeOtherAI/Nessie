@@ -223,7 +223,7 @@
       "<strong>Kanali tal-Clients</strong> — kull kanal tal-Clients li l-aġent jinsab fih f’dan it-tim: it-tip tiegħu, ir-rwol tal-aġent hemm, jekk l-aġent għandux struzzjonijiet għalih u, għal chat tas-sit, il-folders li jwieġeb minnhom u t-tweġibiet awtomatiċi ta’ llum. Kull linja tiftaħ il-paġna tal-kanal, fejn jinbidlu r-rwol u l-istruzzjonijiet. Is-sezzjoni tgħid ukoll: “Meta jwieġeb lill-viżitaturi tas-sit, dan l-aġent jista’ juża biss il-folders tat-tweġibiet magħżula u l-għodod tat-tweġiba lill-klijenti.”"
     ],
     "check": "Jekk għandek aċċess ta’ amministratur tas-sistema ta’ UnlikeOtherAI, <strong>Għodod u apps</strong> toffri <strong>Iċċekkja l-aċċess</strong> biex tara x’jista’ jilħaq l-aġent u għaliex.",
-    "protected": "Browser fuq il-cloud, proġetti u għodod protetti oħra huma għal sid tal-organizzazzjoni jew amministratur biex jagħtihom. Jekk għodda ta’ DeepCRM teħtieġ permess ġdid, tibqa’ mitfija sakemm jingħata l-permess.",
+    "protected": "Browser fuq il-cloud, proġetti u għodod protetti oħra huma għal sid tal-organizzazzjoni jew amministratur biex jagħtihom. Jekk għodda ta’ DeepCRM teħtieġ permess ġdid, tibqa’ mitfija sakemm jingħata l-permess. Jekk DeepCRM ineħħi għodda waqt li tkun qed tissejvja, din tisparixxi mil-lista.",
     "figureAlt": "L-Aċċess ta’ aġent, miftuħ minn Avvanzat, b’switches għall-għodod tiegħu u l-apps konnessi",
     "figureCaption": "Aċċess: kull switch jisejvja hekk kif tagħfsu."
   },
