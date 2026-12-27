@@ -251,11 +251,11 @@
   "computers": {
     "title": "Leia oma arvutid",
     "text": [
-      "Vali meeskond, ava seejärel <strong>Admin</strong> › <strong>Computers</strong> või ava avatari menüü ja vali <strong>Your settings</strong> › <strong>Your computers</strong>. Kui sa pole arvutit ühendanud, jõuad paigaldusvahekaardile. Juba sinuga jagatud masinate nägemiseks vali <strong>Computers</strong>.",
+      "Vali meeskond, ava seejärel <strong>Admin</strong> › <strong>Computers</strong> või ava avatari menüü ja vali <strong>Your settings</strong> › <strong>Your computers</strong>. Sinuga jagatud arvutid kuvatakse seadistusjuhiste kohal. Kui loendit ei laadita, vali <strong>Retry</strong>.",
       "Loend näitab iga arvuti olekut, viimast nähtavaloleku aega, kasutusviisi ja avatavate seansside arvu. <strong>Yours</strong> tähistab sinu ühendatud masinat. Jagatud arvuti puhul näidatakse omanikku, meeskonda või projekti, kui sul on nende andmete nägemise õigus."
     ],
     "items": [
-      "Ava rida, et näha <strong>Overview</strong>-d, arvuti ühenduse olekut ja võimalusi. Seansside leidmiseks kõigi arvutite seast kasuta päises valikut <strong>Sessions</strong>.",
+      "Ava rida, et näha vaates <strong>Overview</strong> arvuti ühenduse olekut ja võimalusi. Kõigi arvutite seansside vaatamiseks vali loendi lehel <strong>Computer sessions</strong>.",
       "Projekti arvutite puhul ava projekti <strong>Settings</strong> › <strong>Computers</strong>. Kui kohaliku kausta muudatus vajab heakskiitu, kasuta loendi kohal valikut <strong>Review edits</strong>.",
       "<strong>Online</strong> tähendab, et masin on ühendatud. Kontrolli juurdepääsu arvuti lehelt jaotistest <strong>People</strong> ja <strong>Agents</strong>. Kui masin on <strong>Offline</strong> või <strong>Turned off</strong>, järgi juhendit <recovery>arvuti võrku tagasi toomiseks</recovery>.",
       "Kui seansside loend on tühi, palu arvutile juurdepääsu omaval agendil seanss alustada. Kui Nessie ootab T3 Code’i, hoia T3 Code ja Nessie Computer töös."

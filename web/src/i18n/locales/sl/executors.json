@@ -251,11 +251,11 @@
   "computers": {
     "title": "Poiščite svoje računalnike",
     "text": [
-      "Izberite svojo ekipo, nato odprite <strong>Skrbništvo</strong> › <strong>Računalniki</strong> ali odprite meni avatarja in izberite <strong>Vaše nastavitve</strong> › <strong>Vaši računalniki</strong>. Če računalnika še niste povezali, boste pristali na zavihku za namestitev. Izberite <strong>Računalniki</strong>, da vidite naprave, ki so že v skupni rabi z vami.",
+      "Izberite svojo ekipo, nato odprite <strong>Skrbništvo</strong> › <strong>Računalniki</strong> ali odprite meni avatarja in izberite <strong>Vaše nastavitve</strong> › <strong>Vaši računalniki</strong>. Računalniki, ki so jih drugi delili z vami, so prikazani nad navodili za nastavitev. Če se seznam ne naloži, izberite <strong>Poskusi znova</strong>.",
       "Seznam prikazuje stanje vsakega računalnika, kdaj je bil nazadnje viden, kako ga lahko uporabljate in koliko sej lahko odprete. <strong>Vaš</strong> označuje napravo, ki ste jo povezali. Skupni računalnik navede lastnika, ekipo ali projekt, kjer imate dostop do teh podatkov."
     ],
     "items": [
-      "Odprite vrstico za <strong>Pregled</strong>, stanje povezave računalnika in njegova dejanja. Uporabite <strong>Seje</strong> v glavi, da poiščete seje v vseh svojih računalnikih.",
+      "Odprite vrstico. V razdelku <strong>Pregled</strong> vidite stanje povezave in zmožnosti računalnika. Za ogled vseh sej na strani s seznamom izberite <strong>Seje v računalnikih</strong>.",
       "Za računalnike projekta odprite projektove <strong>Nastavitve</strong> › <strong>Računalniki</strong>. Če sprememba lokalne mape potrebuje vašo odobritev, nad seznamom uporabite <strong>Preglej spremembe</strong>.",
       "<strong>Na spletu</strong> pomeni, da je naprava povezana. Na strani računalnika preverite <strong>Ljudje</strong> in <strong>Agenti</strong> za dostop. Če je naprava <strong>Brez povezave</strong> ali <strong>Izklopljena</strong>, sledite <recovery>Obnovite povezavo računalnika</recovery>.",
       "Če je seznam sej prazen, prosite agenta z dostopom do računalnika, naj začne sejo. Če Nessie čaka na T3 Code, naj programa T3 Code in Nessie Computer ostaneta zagnana."

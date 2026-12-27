@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry a computer list that couldn’t load",
+  "changes": [
+    "If Computers or Your computers can’t load the list, choose Retry to load the same page again. A failed request no longer shows the setup steps for a new computer."
+  ]
+}

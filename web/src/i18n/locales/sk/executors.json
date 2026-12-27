@@ -251,11 +251,11 @@
   "computers": {
     "title": "Nájdite svoje počítače",
     "text": [
-      "Vyberte tím a potom otvorte <strong>Správa</strong> › <strong>Počítače</strong> alebo otvorte ponuku avatara a vyberte <strong>Vaše nastavenia</strong> › <strong>Vaše počítače</strong>. Ak ste počítač ešte nepripojili, otvorí sa karta inštalácie. Výberom možnosti <strong>Počítače</strong> zobrazíte počítače, ktoré s vami už boli zdieľané.",
+      "Vyberte tím a potom otvorte <strong>Správa</strong> › <strong>Počítače</strong> alebo otvorte ponuku avatara a vyberte <strong>Vaše nastavenia</strong> › <strong>Vaše počítače</strong>. Počítače, ktoré s vami ostatní zdieľajú, nájdete nad postupom nastavenia. Ak sa zoznam nenačíta, vyberte <strong>Skúsiť znova</strong>.",
       "Zoznam zobrazuje stav každého počítača, čas posledného zaznamenania, ako ho môžete používať a koľko sedení môžete otvoriť. <strong>Vaše</strong> označuje počítač, ktorý ste pripojili. Pri zdieľanom počítači sa zobrazí jeho vlastník, tím alebo projekt, ak k tejto informácii máte prístup."
     ],
     "items": [
-      "Otvorte riadok a zobrazte <strong>Prehľad</strong>, stav pripojenia počítača a jeho možnosti. Pomocou <strong>Sedenia</strong> v hlavičke nájdite sedenia naprieč svojimi počítačmi.",
+      "Otvorte riadok počítača. Na karte <strong>Prehľad</strong> uvidíte stav pripojenia a možnosti počítača. Všetky relácie nájdete na stránke so zoznamom pod položkou <strong>Relácie počítačov</strong>.",
       "Pri počítačoch projektu otvorte <strong>Nastavenia</strong> projektu › <strong>Počítače</strong>. Ak zmena miestneho priečinka vyžaduje vaše schválenie, použite nad zoznamom <strong>Skontrolovať úpravy</strong>.",
       "<strong>Online</strong> znamená, že počítač je pripojený. Na stránke počítača skontrolujte <strong>Ľudia</strong> a <strong>Agenti</strong> a overte prístup. Ak je počítač <strong>Offline</strong> alebo <strong>Vypnuté</strong>, postupujte podľa <recovery>Obnoviť počítač online</recovery>.",
       "Ak je zoznam relácií prázdny, požiadajte agenta s prístupom k počítaču, aby spustil reláciu. Ak Nessie čaká na T3 Code, nechajte T3 Code aj Nessie Computer spustené."

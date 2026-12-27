@@ -251,11 +251,11 @@
   "computers": {
     "title": "Computer finden",
     "text": [
-      "Wählen Sie Ihr Team und öffnen Sie dann <strong>Admin</strong> › <strong>Computer</strong>, oder öffnen Sie das Avatar-Menü und wählen Sie <strong>Ihre Einstellungen</strong> › <strong>Ihre Computer</strong>. Wenn Sie noch keinen Computer verbunden haben, wird der Installations-Tab geöffnet. Wählen Sie <strong>Computer</strong>, um bereits mit Ihnen geteilte Rechner zu sehen.",
+      "Wählen Sie Ihr Team und öffnen Sie dann <strong>Admin</strong> › <strong>Computer</strong>, oder öffnen Sie das Avatar-Menü und wählen Sie <strong>Ihre Einstellungen</strong> › <strong>Ihre Computer</strong>. Für Sie freigegebene Computer stehen über der Anleitung zur Einrichtung. Wenn die Liste nicht geladen wird, wählen Sie <strong>Erneut versuchen</strong>.",
       "Die Liste zeigt den Status jedes Computers, den Zeitpunkt des letzten Kontakts, mögliche Verwendungsarten und die Anzahl der Sitzungen, die Sie öffnen können. <strong>Ihr Computer</strong> kennzeichnet einen Rechner, den Sie verbunden haben. Bei einem geteilten Computer werden dessen Besitzer sowie das Team oder Projekt angezeigt, sofern Sie diese Angaben sehen dürfen."
     ],
     "items": [
-      "Öffnen Sie einen Eintrag, um die <strong>Übersicht</strong>, den Verbindungsstatus des Computers und seine Funktionen zu sehen. Wählen Sie in der Kopfzeile <strong>Sitzungen</strong>, um Sitzungen auf allen Ihren Computern zu finden.",
+      "Öffnen Sie eine Zeile. Die <strong>Übersicht</strong> zeigt die Verbindung und die Funktionen des Computers. Wählen Sie auf der Listenseite <strong>Computersitzungen</strong>, um die Sitzungen aller Computer zu sehen.",
       "Öffnen Sie für die Computer eines Projekts dessen <strong>Einstellungen</strong> › <strong>Computer</strong>. Wenn eine lokale Ordneränderung Ihre Genehmigung benötigt, wählen Sie oberhalb der Liste <strong>Änderungen prüfen</strong>.",
       "<strong>Online</strong> bedeutet, dass der Rechner verbunden ist. Prüfen Sie auf der Computerseite unter <strong>Personen</strong> und <strong>Agents</strong> den Zugriff. Ist der Rechner <strong>Offline</strong> oder <strong>Ausgeschaltet</strong>, folgen Sie der Anleitung <recovery>Computer wieder online bringen</recovery>.",
       "Wenn die Sitzungsliste leer ist, bitte einen Agenten mit Zugriff auf den Computer, eine Sitzung zu starten. Wenn Nessie auf T3 Code wartet, lass T3 Code und Nessie Computer laufen."

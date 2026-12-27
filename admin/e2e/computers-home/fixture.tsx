@@ -22,6 +22,8 @@ import type {
 import type { UserRecord } from '../../src/lib/api-client'
 import i18n, { initializeLocalization } from '../../src/i18n/i18n'
 import { AdminSidebarNav } from '../../src/layouts/admin-shell/AdminSidebarNav'
+import { ComputersPage, YourComputersPage } from '../../src/pages/ComputersPage'
+import { createListAnswer } from './list-answers'
 import '../../src/styles.css'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 
@@ -29,6 +31,7 @@ import { AuthSessionContext, type AuthSessionContextValue } from '../../src/prov
  * The Computers screens over mock data, the same components the routed page
  * fills from the API. Switches, all in the query string:
  *   state=first|some      first: nothing of the reader's own (team machines stay)
+ *   list=retry|empty      routed list, first request fails, then one row or none; personal=1 for Your computers
  *   help=0|1              help rail closed or open; absent, open on a wide screen only
  *   os=mac|windows|linux|none   the browser's own platform
  *   desktop=1             read inside Nessie Desktop on a Windows PC
@@ -296,11 +299,17 @@ const Fixture = () => {
   )
 }
 
+const options = new URLSearchParams(window.location.search)
+const listAnswer = createListAnswer(options.get('list'), TEAM_ID, USERS[0]!.id)
+const ListPage = options.get('personal') === '1' ? YourComputersPage : ComputersPage
+const Screen = listAnswer ? ListPage : Fixture
+
 // The Sessions tab reads the shared catalogue. The computer detail supplies
 // its ticket and Close action by matching the reported session id.
 const nativeFetch = window.fetch.bind(window)
 window.fetch = async (input, init) => {
   const { pathname, searchParams } = new URL(requestUrl(input), window.location.origin)
+  if (listAnswer && pathname.startsWith('/api/')) return listAnswer(pathname, searchParams)
   if (pathname === '/api/v1/executors/dev/features') return Response.json({ data: { otherSessions: true } })
   if (pathname === '/api/v1/executors/dev/machines/t3-sessions') return Response.json({ data: [] })
   if (pathname === '/api/v1/executors/executor-sessions/catalog') {
@@ -332,7 +341,7 @@ const session = { me: { auth: { providerType: 'uoa' }, context: { organizationId
   token: 'computers-home-fixture', startupSettled: true, sessionState: 'authenticated',
   readCurrentToken: () => 'computers-home-fixture', readCurrentUserId: () => USERS[0]!.id,
   reconcileSession: async () => null, setUoaLocale: async () => undefined } as unknown as AuthSessionContextValue
-const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+const queries = new QueryClient({ defaultOptions: { queries: { retry: false, refetchOnWindowFocus: !listAnswer } } })
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Computers home fixture root is missing.')
 document.documentElement.dataset.theme = new URLSearchParams(window.location.search).get('theme') ?? 'nessie'
@@ -341,7 +350,7 @@ void initializeLocalization().then(() => {
     <QueryClientProvider client={queries}>
       <AuthSessionContext.Provider value={session}>
         <ApiClientProvider client={client}>
-          <BrowserRouter><AssistantFixtureProvider><Fixture /></AssistantFixtureProvider></BrowserRouter>
+          <BrowserRouter><AssistantFixtureProvider><Screen /></AssistantFixtureProvider></BrowserRouter>
         </ApiClientProvider>
       </AuthSessionContext.Provider>
     </QueryClientProvider>,

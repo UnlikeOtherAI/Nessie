@@ -251,11 +251,11 @@
   "computers": {
     "title": "컴퓨터 찾기",
     "text": [
-      "팀을 선택한 다음 <strong>관리자</strong> › <strong>컴퓨터</strong>를 열거나 아바타 메뉴를 열고 <strong>내 설정</strong> › <strong>내 컴퓨터</strong>를 선택하세요. 컴퓨터를 연결하지 않았다면 설치 탭으로 이동합니다. 이미 나와 공유된 머신을 보려면 <strong>컴퓨터</strong>를 선택하세요.",
+      "팀을 선택한 다음 <strong>관리자</strong> › <strong>컴퓨터</strong>를 열거나 아바타 메뉴를 열고 <strong>내 설정</strong> › <strong>내 컴퓨터</strong>를 선택하세요. 공유받은 컴퓨터는 설정 단계 위에 표시됩니다. 목록을 불러오지 못하면 <strong>다시 시도</strong>를 선택하세요.",
       "목록에는 각 컴퓨터의 상태, 마지막 확인 시각, 사용할 수 있는 방법 및 열 수 있는 세션 수가 표시됩니다. <strong>내 컴퓨터</strong>는 내가 연결한 머신을 나타냅니다. 공유 컴퓨터에는 해당 정보를 볼 수 있는 경우 소유자, 팀 또는 프로젝트가 표시됩니다."
     ],
     "items": [
-      "행을 열어 <strong>개요</strong>, 컴퓨터의 연결 상태 및 수행할 수 있는 작업을 확인하세요. 컴퓨터 전체에서 세션을 찾으려면 헤더의 <strong>세션</strong>을 사용하세요.",
+      "행을 열면 <strong>개요</strong>에서 연결 상태와 컴퓨터의 기능을 확인할 수 있습니다. 모든 컴퓨터의 세션을 보려면 목록 페이지에서 <strong>컴퓨터 세션</strong>을 선택하세요.",
       "프로젝트의 컴퓨터는 해당 프로젝트의 <strong>설정</strong> › <strong>컴퓨터</strong>를 여세요. 로컬 폴더 변경에 승인이 필요하면 목록 위의 <strong>편집 검토</strong>를 사용하세요.",
       "<strong>온라인</strong>은 머신이 연결되어 있다는 뜻입니다. 액세스하려면 컴퓨터 페이지에서 <strong>사람</strong>과 <strong>에이전트</strong>를 확인하세요. 머신이 <strong>오프라인</strong> 또는 <strong>꺼짐</strong>이면 <recovery>컴퓨터를 다시 온라인으로 전환</recovery>을 따르세요.",
       "세션 목록이 비어 있으면 컴퓨터에 액세스할 수 있는 에이전트에게 세션을 시작해 달라고 요청하세요. Nessie가 T3 Code를 기다리는 중이면 T3 Code와 Nessie Computer를 계속 실행해 두세요."

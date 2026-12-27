@@ -251,11 +251,11 @@
   "computers": {
     "title": "Pronađite svoja računala",
     "text": [
-      "Odaberite svoj tim, zatim otvorite <strong>Admin</strong> › <strong>Računala</strong> ili otvorite izbornik avatara i odaberite <strong>Vaše postavke</strong> › <strong>Vaša računala</strong>. Ako niste povezali računalo, otvorit će se kartica za instalaciju. Odaberite <strong>Računala</strong> da biste vidjeli strojeve koji su već podijeljeni s vama.",
+      "Odaberite svoj tim, zatim otvorite <strong>Admin</strong> › <strong>Računala</strong> ili otvorite izbornik avatara i odaberite <strong>Vaše postavke</strong> › <strong>Vaša računala</strong>. Računala koja su drugi podijelili s vama prikazuju se iznad uputa za postavljanje. Ako se popis ne učita, odaberite <strong>Pokušaj ponovno</strong>.",
       "Popis prikazuje status svakog računala, kada je posljednji put viđeno, kako ga možete koristiti i koliko sesija možete otvoriti. <strong>Vaši</strong> označava stroj koji ste povezali. Zajedničko računalo navodi vlasnika, tim ili projekt kojem imate pristup."
     ],
     "items": [
-      "Otvorite redak za <strong>Pregled</strong>, status veze računala i ono što može raditi. Upotrijebite <strong>Sesije</strong> u zaglavlju da biste pronašli sesije na svojim računalima.",
+      "Otvorite redak za <strong>Pregled</strong> veze i mogućnosti računala. Za sesije na svim računalima odaberite <strong>Sesije na računalima</strong> na stranici s popisom.",
       "Za računala projekta otvorite njegove <strong>Postavke</strong> › <strong>Računala</strong>. Ako promjena lokalne mape treba vaše odobrenje, upotrijebite <strong>Pregledaj izmjene</strong> iznad popisa.",
       "<strong>Na mreži</strong> znači da je stroj povezan. Na stranici računala provjerite <strong>Osobe</strong> i <strong>Agenti</strong> za pristup. Ako je stroj <strong>Izvan mreže</strong> ili <strong>Isključen</strong>, slijedite <recovery>Vratite računalo na mrežu</recovery>.",
       "Ako je popis sesija prazan, zamolite agenta koji ima pristup računalu da pokrene sesiju. Ako Nessie čeka T3 Code, ostavite T3 Code i Nessie Computer pokrenute."

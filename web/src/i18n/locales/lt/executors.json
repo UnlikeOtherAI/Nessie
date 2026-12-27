@@ -251,11 +251,11 @@
   "computers": {
     "title": "Raskite savo kompiuterius",
     "text": [
-      "Pasirinkite komandą, tada atidarykite <strong>Administravimas</strong> › <strong>Kompiuteriai</strong> arba atidarykite savo avataro meniu ir pasirinkite <strong>Jūsų nustatymai</strong> › <strong>Jūsų kompiuteriai</strong>. Jei dar neprijungėte kompiuterio, pateksite į diegimo skirtuką. Pasirinkite <strong>Kompiuteriai</strong>, kad pamatytumėte su jumis jau bendrinamas mašinas.",
+      "Pasirinkite komandą, tada atidarykite <strong>Administravimas</strong> › <strong>Kompiuteriai</strong> arba atidarykite savo avataro meniu ir pasirinkite <strong>Jūsų nustatymai</strong> › <strong>Jūsų kompiuteriai</strong>. Kompiuteriai, kuriais su jumis dalijasi kiti, rodomi virš sąrankos veiksmų. Jei sąrašas neįkeliamas, pasirinkite <strong>Bandyti dar kartą</strong>.",
       "Sąraše rodoma kiekvieno kompiuterio būsena, kada jis paskutinį kartą buvo matomas, kaip galite jį naudoti ir kiek seansų galite atidaryti. <strong>Jūsų</strong> nurodo jūsų prijungtą mašiną. Bendrinamame kompiuteryje nurodomas jo savininkas, komanda arba projektas, kurio informaciją galite matyti."
     ],
     "items": [
-      "Atidarykite eilutę, kad pamatytumėte <strong>Apžvalgą</strong>, kompiuterio ryšio būseną ir ką jis gali atlikti. Naudokite antraštės <strong>Seansai</strong>, kad rastumėte seansus visuose savo kompiuteriuose.",
+      "Atverkite eilutę. Skiltyje <strong>Apžvalga</strong> matysite ryšio būseną ir kompiuterio galimybes. Norėdami peržiūrėti visus seansus, sąrašo puslapyje pasirinkite <strong>Kompiuterių seansai</strong>.",
       "Projekto kompiuteriams atidarykite projekto <strong>Nustatymai</strong> › <strong>Kompiuteriai</strong>. Jei vietinio aplanko pakeitimui reikia jūsų patvirtinimo, virš sąrašo naudokite <strong>Peržiūrėti pakeitimus</strong>.",
       "<strong>Prisijungęs</strong> reiškia, kad mašina prijungta. Kompiuterio puslapyje patikrinkite <strong>Žmonės</strong> ir <strong>Agentai</strong>, kad sužinotumėte apie prieigą. Jei mašina yra <strong>Neprisijungusi</strong> arba <strong>Išjungta</strong>, vykdykite <recovery>Grąžinti kompiuterį į tinklą</recovery>.",
       "Jei seansų sąrašas tuščias, paprašykite prieigą prie kompiuterio turinčio agento pradėti seansą. Jei „Nessie“ laukia „T3 Code“, palikite „T3 Code“ ir „Nessie Computer“ veikti."

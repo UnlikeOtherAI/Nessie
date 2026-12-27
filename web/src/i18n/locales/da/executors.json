@@ -251,11 +251,11 @@
   "computers": {
     "title": "Find dine computere",
     "text": [
-      "Vælg dit team, og åbn derefter <strong>Admin</strong> › <strong>Computere</strong>, eller åbn din avatarmenu og vælg <strong>Dine indstillinger</strong> › <strong>Dine computere</strong>. Hvis du ikke har forbundet en computer, lander du på installationsfanen. Vælg <strong>Computere</strong> for at se maskiner, der allerede er delt med dig.",
+      "Vælg dit team, og åbn derefter <strong>Admin</strong> › <strong>Computere</strong>, eller åbn din avatarmenu og vælg <strong>Dine indstillinger</strong> › <strong>Dine computere</strong>. Computere, som andre har delt med dig, vises over vejledningen til opsætning. Hvis listen ikke indlæses, skal du vælge <strong>Prøv igen</strong>.",
       "Listen viser hver computers status, hvornår den sidst blev set, hvordan du kan bruge den, og hvor mange sessioner du kan åbne. <strong>Dine</strong> identificerer en maskine, du har forbundet. En delt computer angiver dens ejer, team eller projekt, hvor du har adgang til oplysningerne."
     ],
     "items": [
-      "Åbn en række for <strong>Oversigt</strong>, computerens forbindelsesstatus og hvad den kan. Brug <strong>Sessioner</strong> i sidehovedet for at finde sessioner på tværs af dine computere.",
+      "Åbn en række for at se computerens forbindelse og funktioner under <strong>Oversigt</strong>. Vælg <strong>Computersessioner</strong> på listesiden for at se sessioner på tværs af computere.",
       "For et projekts computere skal du åbne projektets <strong>Indstillinger</strong> › <strong>Computere</strong>. Hvis en lokal mappeændring kræver din godkendelse, skal du bruge <strong>Gennemgå ændringer</strong> over listen.",
       "<strong>Online</strong> betyder, at maskinen er forbundet. Kontrollér <strong>Personer</strong> og <strong>Agenter</strong> på computerens side for adgang. Hvis maskinen er <strong>Offline</strong> eller <strong>Slået fra</strong>, skal du følge <recovery>Få en computer online igen</recovery>.",
       "Hvis listen over sessioner er tom, kan du bede en agent med adgang til computeren om at starte en session. Hvis Nessie venter på T3 Code, skal du lade T3 Code og Nessie Computer køre."

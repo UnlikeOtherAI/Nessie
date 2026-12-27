@@ -251,11 +251,11 @@
   "computers": {
     "title": "Sib il-kompjuters tiegħek",
     "text": [
-      "Agħżel it-tim tiegħek, imbagħad iftaħ <strong>Amministrazzjoni</strong> › <strong>Kompjuters</strong> jew iftaħ il-menu tal-avatar tiegħek u agħżel <strong>Settings tiegħek</strong> › <strong>Il-kompjuters tiegħek</strong>. Jekk għadek ma kkonnettjajt kompjuter, tispiċċa fit-tab tal-installazzjoni. Agħżel <strong>Kompjuters</strong> biex tara magni diġà kondiviżi miegħek.",
+      "Agħżel it-tim tiegħek, imbagħad iftaħ <strong>Amministrazzjoni</strong> › <strong>Kompjuters</strong> jew iftaħ il-menu tal-avatar tiegħek u agħżel <strong>Settings tiegħek</strong> › <strong>Il-kompjuters tiegħek</strong>. Il-kompjuters li oħrajn qasmu miegħek jidhru fuq il-passi tal-konfigurazzjoni. Jekk il-lista ma titgħabbiex, agħżel <strong>Erġa’ pprova</strong>.",
       "Il-lista turi l-istatus ta’ kull kompjuter, meta deher l-aħħar, kif tista’ tużah u kemm-il sessjoni tista’ tiftaħ. <strong>Tiegħek</strong> tidentifika magna li kkonnettjajt int. Kompjuter kondiviż isemmi s-sid tiegħu, it-tim jew il-proġett fejn għandek aċċess għal dik l-informazzjoni."
     ],
     "items": [
-      "Iftaħ ringiela għal <strong>Ħarsa ġenerali</strong>, l-istatus tal-konnessjoni tal-kompjuter u x’jista’ jagħmel. Uża <strong>Sessjonijiet</strong> fl-intestatura biex issib sessjonijiet bejn il-kompjuters tiegħek.",
+      "Iftaħ ringiela biex tara l-istat tal-konnessjoni u l-funzjonijiet tal-kompjuter taħt <strong>Ħarsa ġenerali</strong>. Biex tara s-sessjonijiet kollha, agħżel <strong>Sessjonijiet tal-kompjuters</strong> fil-paġna tal-lista.",
       "Għall-kompjuters ta’ proġett, iftaħ <strong>Settings</strong> › <strong>Kompjuters</strong> ta’ dak il-proġett. Jekk bidla f’folder lokali teħtieġ l-approvazzjoni tiegħek, uża <strong>Irrevedi l-editji</strong> fuq il-lista.",
       "<strong>Online</strong> tfisser li l-magna hija konnessa. Iċċekkja <strong>Nies</strong> u <strong>Aġenti</strong> fil-paġna tal-kompjuter għall-aċċess. Jekk il-magna tkun <strong>Offline</strong> jew <strong>Mitfi</strong>, segwi <recovery>Erġa’ ġib kompjuter online</recovery>.",
       "Jekk il-lista tas-sessjonijiet tkun vojta, itlob lil aġent li għandu aċċess għall-kompjuter jibda sessjoni. Jekk Nessie qed tistenna lil T3 Code, ħalli T3 Code u Nessie Computer jaħdmu."

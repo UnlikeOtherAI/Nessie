@@ -251,11 +251,11 @@
   "computers": {
     "title": "Encontre seus computadores",
     "text": [
-      "Selecione sua equipe e abra <strong>Administração</strong> › <strong>Computadores</strong> ou abra o menu do avatar e escolha <strong>Suas configurações</strong> › <strong>Seus computadores</strong>. Se você ainda não conectou um computador, chegará à aba de instalação. Escolha <strong>Computadores</strong> para ver as máquinas já compartilhadas com você.",
+      "Selecione sua equipe e abra <strong>Administração</strong> › <strong>Computadores</strong> ou abra o menu do avatar e escolha <strong>Suas configurações</strong> › <strong>Seus computadores</strong>. Os computadores compartilhados com você aparecem acima das etapas de configuração. Se a lista não carregar, escolha <strong>Tentar novamente</strong>.",
       "A lista mostra o status de cada computador, quando foi visto pela última vez, como você pode usá-lo e quantas sessões pode abrir. <strong>Seus</strong> identifica uma máquina que você conectou. Um computador compartilhado informa o proprietário, a equipe ou o projeto ao qual você tem acesso."
     ],
     "items": [
-      "Abra uma linha para ver <strong>Visão geral</strong>, o status da conexão do computador e o que ele pode fazer. Use <strong>Sessões</strong> no cabeçalho para encontrar sessões nos seus computadores.",
+      "Abra uma linha para ver o estado da conexão e os recursos do computador em <strong>Visão geral</strong>. Na página da lista, escolha <strong>Sessões dos computadores</strong> para ver todas as sessões.",
       "Para os computadores de um projeto, abra <strong>Configurações</strong> › <strong>Computadores</strong> desse projeto. Se uma alteração em uma pasta local precisar da sua aprovação, use <strong>Revisar edições</strong> acima da lista.",
       "<strong>Online</strong> significa que a máquina está conectada. Confira <strong>Pessoas</strong> e <strong>Agentes</strong> na página do computador para ver o acesso. Se a máquina estiver <strong>Offline</strong> ou <strong>Desativado</strong>, siga <recovery>Coloque um computador novamente online</recovery>.",
       "Se a lista de sessões estiver vazia, peça a um agente com acesso ao computador que inicie uma sessão. Se o Nessie estiver à espera do T3 Code, mantenha o T3 Code e o Nessie Computer em execução."
