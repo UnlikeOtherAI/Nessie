@@ -11,7 +11,8 @@ import { registerDeepTestWsRoute } from '../src/routes/integrations/deeptest-ws.
 import type { RouteDeps } from '../src/routes/types.js'
 import type { DeepTestServiceDeps, ResolvedDeepTestContext } from '../src/services/deeptest-access.js'
 import {
-  isStandingFinding, mapFindingDetail, mapFindingSummary, mapJobToReview, mapJobTrackToPart, mapReviewState,
+  isStandingFinding, mapCoverage, mapFindingDetail, mapFindingSummary, mapJobToReview, mapJobTrackToPart,
+  mapReviewState,
 } from '../src/services/deeptest-mapper.js'
 import { WEBSOCKET_QUERY_TOKEN_ROUTES } from '../src/services/request-admission.js'
 import { adoptMatchingInvestigations } from '../src/services/deeptest-review-sync.js'
@@ -82,6 +83,27 @@ test('a finding is in the same folder in the list, which has no evidence, and on
   assert.equal(area({ subjects: [{ kind: 'file', key: 'src/admin.ts' }] }), 'src')
   assert.equal(area({ evidence, subjects: [{ kind: 'architecture-workflow', key: 'startup' }] }), 'worker/src/jobs')
   assert.equal(area({ subjects: [{ kind: 'architecture-workflow', key: 'startup' }] }), null)
+})
+
+test('a finding is named by one place, and its text is said once', () => {
+  const about = [{ kind: 'file', key: 'src/admin.ts' }]
+  const evidence = [{ locator: { path: 'src/db.ts', start_line: 3 } }, { locator: { path: 'src/admin.ts', start_line: 40 } }]
+  assert.equal(mapFindingSummary(findingRow({ subjects: about }), UNDECIDED).where, 'src/admin.ts')
+  assert.equal(mapFindingSummary(findingRow({ evidence, subjects: about }), UNDECIDED).where, 'src/admin.ts:40')
+  const nowhere = findingRow({ subjects: [{ kind: 'architecture-workflow', key: 'startup' }] })
+  assert.equal(mapFindingSummary(nowhere, UNDECIDED).where, '')
+  const statement = 'A job drops `lateReply`.\n\nIt never retries.'
+  const read = mapFindingDetail(findingRow({ title: 'A job drops `lateReply`', statement }), UNDECIDED)
+  assert.deepEqual([read.title, read.statement], ['A job drops lateReply', 'A job drops lateReply'])
+  assert.deepEqual(read.found, ['A job drops `lateReply`.', 'It never retries.'])
+  assert.deepEqual(mapFindingDetail(findingRow({ title: 'Same.', statement: 'Same.' }), UNDECIDED).found, [])
+})
+
+test('only a review that reads file by file counts files', () => {
+  const artifacts = { accounted: 1, context: 2, discovered: 9, excluded: 6 }
+  const read = { artifacts } as Parameters<typeof mapCoverage>[0]
+  assert.deepEqual(mapCoverage(read, [])?.files, { checked: 1, context: 2, leftOut: 6, total: 9 })
+  assert.equal(mapCoverage(read, [], false)?.files, null)
 })
 
 test('a finding the second reviewer turned down is no longer one', () => {

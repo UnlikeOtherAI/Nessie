@@ -73,6 +73,8 @@ const loadContents = async (
   const main = job?.tracks.find((track) => track.track === 'security')?.investigation_id
     ?? job?.tracks.find((track) => track.track === 'architecture')?.investigation_id
     ?? investigations[0]!
+  const mainTrack = job?.tracks.find((track) => track.investigation_id === main)?.track
+    ?? resolveTrackForInvestigationId([row], main)
   const jobReports = job?.tracks.flatMap((track) => track.reports) ?? []
   const [findings, reports, coverage, requirements] = await Promise.all([
     loadReviewFindings(client, ctx, row),
@@ -89,7 +91,7 @@ const loadContents = async (
   return {
     findings,
     reports,
-    coverage: mapCoverage(coverage, allRules),
+    coverage: mapCoverage(coverage, allRules, mainTrack !== 'architecture'),
     rules: new Map(allRules.map((rule) => [rule.key, rule.title || rule.key])),
   }
 }

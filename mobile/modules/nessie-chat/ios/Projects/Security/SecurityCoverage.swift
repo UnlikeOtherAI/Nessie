@@ -7,17 +7,19 @@ struct SecurityCoverage: View {
 
   var body: some View {
     let files = coverage["files"]
-    NessieSectionHeader(deepText("coverage.files.title"))
-    Text(deepText("coverage.files.text", ["total": String(files["total"].count)]))
-      .nessieText(.footnote, .inkMuted).nessiePageMargin()
-    NessieStatGrid {
-      ForEach(["checked", "context", "leftOut"], id: \.self) { kind in
-        NessieStatTile(
-          deepText("coverage.files." + kind), value: String(files[kind].count),
-          caption: deepText("coverage.files." + kind + "Detail"))
+    if files != .null {
+      NessieSectionHeader(deepText("coverage.files.title"))
+      Text(deepText("coverage.files.text", ["total": String(files["total"].count)]))
+        .nessieText(.footnote, .inkMuted).nessiePageMargin()
+      NessieStatGrid {
+        ForEach(["checked", "context", "leftOut"], id: \.self) { kind in
+          NessieStatTile(
+            deepText("coverage.files." + kind), value: String(files[kind].count),
+            caption: deepText("coverage.files." + kind + "Detail"))
+        }
       }
+      .nessiePageMargin()
     }
-    .nessiePageMargin()
     NessieSection(deepText("coverage.rules.title"), footer: deepText("coverage.rules.text")) {
       ForEach(coverage["rules"].items, id: \.self) { rule in
         let problems = rule["problems"].count
@@ -30,9 +32,11 @@ struct SecurityCoverage: View {
           leading: .dot(problems > 0 ? .danger : .success))
       }
     }
-    NessieSection(deepText("coverage.limits.title")) {
-      ForEach(Array(coverage["limits"].items.enumerated()), id: \.offset) { _, limit in
-        NessieListRow(limit.text)
+    if !coverage["limits"].items.isEmpty {
+      NessieSection(deepText("coverage.limits.title")) {
+        ForEach(Array(coverage["limits"].items.enumerated()), id: \.offset) { _, limit in
+          NessieListRow(limit.text)
+        }
       }
     }
   }

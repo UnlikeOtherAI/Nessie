@@ -194,12 +194,13 @@ export const DeepTestFindingResponseSchema = z.object({
 })
 
 export const DeepTestCoverageSchema = z.object({
+  /** Null for an architecture review, which follows workflows and not files. */
   files: z.object({
     total: z.number().int().nonnegative(),
     checked: z.number().int().nonnegative(),
     context: z.number().int().nonnegative(),
     leftOut: z.number().int().nonnegative(),
-  }),
+  }).nullable(),
   limits: z.array(z.string()),
   rules: z.array(
     z.object({

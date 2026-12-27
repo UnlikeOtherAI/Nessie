@@ -39,9 +39,19 @@ export type FindingPageProps = {
   security: boolean
 }
 
+/**
+ * DeepTest's own words, with the names it quotes from the code set as code. Nothing else in them is
+ * formatting: the text can repeat what the reviewed repository says, links and pictures included.
+ */
+const DeepTestText = ({ text }: { text: string }) => text.split('`').map((part, index) => (
+  index % 2 ? <code className="break-words rounded bg-[color:var(--hover)] px-1 font-mono text-[0.92em]" key={index}>{part}</code> : part
+))
+
 const Prose = ({ paragraphs }: { paragraphs: readonly string[] }) => (
   <div className="grid max-w-3xl gap-3">
-    {paragraphs.map((paragraph) => <p className="text-sm leading-6 text-[color:var(--tx2)]" key={paragraph}>{paragraph}</p>)}
+    {paragraphs.map((paragraph) => (
+      <p className="text-sm leading-6 text-[color:var(--tx2)]" key={paragraph}><DeepTestText text={paragraph} /></p>
+    ))}
   </div>
 )
 
@@ -107,7 +117,7 @@ export const FindingPage = ({
             </Notice>
           ) : null}
           <KeyValueList className="max-w-3xl" items={[
-            { label: t('finding.facts.where'), mono: true, value: finding.where },
+            ...(finding.where ? [{ label: t('finding.facts.where'), mono: true, value: finding.where }] : []),
             // Only a vulnerability has a time to be fixed in; how code is built is improved when the team plans it.
             ...(security ? [{ label: t('finding.facts.fixBy'),
               value: t('finding.facts.fixByValue', { date: words.date(finding.fixBy), target: t(`finding.target.${finding.severity}`) }) }] : []),
@@ -122,7 +132,9 @@ export const FindingPage = ({
           ]} layout="grid" />
         </div>
 
-        <Section title={t('finding.found')}><Prose paragraphs={finding.found} /></Section>
+        {finding.found.length ? (
+          <Section title={t('finding.found')}><Prose paragraphs={finding.found} /></Section>
+        ) : null}
 
         {finding.evidence.length ? (
           <Section description={t('finding.evidenceText')} title={t('finding.evidence')}>

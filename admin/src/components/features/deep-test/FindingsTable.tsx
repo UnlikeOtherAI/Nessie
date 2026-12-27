@@ -74,7 +74,7 @@ export const FindingsTable = ({ empty, list, onOpen, onTick, rows, shown, ticked
           {withTracks && finding.track ? <TrackPill track={finding.track} /> : null}
         </span>
         <span className="whitespace-normal font-medium text-[color:var(--tx)]">{finding.title}</span>
-        <span className="truncate font-mono text-xs text-[color:var(--tx3)]">{finding.where}</span>
+        {finding.where ? <span className="truncate font-mono text-xs text-[color:var(--tx3)]">{finding.where}</span> : null}
         <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 @3xl:hidden">
           {withTracks && finding.track ? <span className="hidden sm:inline"><TrackPill track={finding.track} /></span> : null}
           {list === 'new' ? (

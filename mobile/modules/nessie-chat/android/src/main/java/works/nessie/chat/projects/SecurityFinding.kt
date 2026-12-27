@@ -176,7 +176,9 @@ private fun FindingFacts(
         NessiePageMargin {
             NessiePill(session.deep("confidence.${finding.text("confidence")}"), outlined = true)
         }
-        NessieListRow(session.deep("finding.facts.where"), subtitle = finding.text("where"))
+        finding.text("where").takeIf { it.isNotEmpty() }?.let {
+            NessieListRow(session.deep("finding.facts.where"), subtitle = it)
+        }
         // Only a vulnerability has a time to be fixed in; how code is built is improved when the team plans it.
         if (security) {
             NessieListRow(
@@ -221,7 +223,8 @@ private fun FindingProse(session: PageSession, title: String, paragraphs: List<S
     NessiePageMargin {
         NessieCard {
             NessieCardHeader(session.deep(title))
-            paragraphs.forEach { NessieText(it) }
+            // The code names it quotes stay words here: the marks around them are only noise.
+            paragraphs.forEach { NessieText(it.replace("`", "")) }
         }
     }
 }

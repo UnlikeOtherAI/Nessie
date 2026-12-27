@@ -30,7 +30,7 @@ export const LiveAnnouncements = ({ announcements, onClear, onOpen, withTracks }
               <SeverityPill severity={item.severity} />
               <button className="text-left font-medium text-[color:var(--accent)] underline" onClick={() => onOpen(item.findingId)}
                 type="button">{item.title}</button>
-              <span className="font-mono text-[color:var(--tx3)]">{item.where}</span>
+              {item.where ? <span className="font-mono text-[color:var(--tx3)]">{item.where}</span> : null}
             </div>
           ))}
         </div>

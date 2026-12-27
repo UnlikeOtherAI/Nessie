@@ -16,16 +16,17 @@ internal fun ReviewCoverage(session: PageSession, coverage: JSONObject?) {
         )
         return
     }
-    val files = coverage.obj("files")
-    NessieSectionHeader(session.deep("coverage.files.title"))
-    NessiePageMargin { NessieNotice(session.deep("coverage.files.text", "total" to files.optInt("total"))) }
-    NessiePageMargin {
-        NessieStatGrid {
-            listOf("checked", "context", "leftOut").forEach { kind ->
-                NessieStatTile(
-                    session.deep("coverage.files.$kind"), files.optInt(kind).toString(),
-                    caption = session.deep("coverage.files.${kind}Detail"),
-                )
+    coverage.optJSONObject("files")?.let { files ->
+        NessieSectionHeader(session.deep("coverage.files.title"))
+        NessiePageMargin { NessieNotice(session.deep("coverage.files.text", "total" to files.optInt("total"))) }
+        NessiePageMargin {
+            NessieStatGrid {
+                listOf("checked", "context", "leftOut").forEach { kind ->
+                    NessieStatTile(
+                        session.deep("coverage.files.$kind"), files.optInt(kind).toString(),
+                        caption = session.deep("coverage.files.${kind}Detail"),
+                    )
+                }
             }
         }
     }
@@ -42,8 +43,11 @@ internal fun ReviewCoverage(session: PageSession, coverage: JSONObject?) {
             )
         }
     }
-    NessieSection(title = session.deep("coverage.limits.title")) {
-        coverage.words("limits").forEach { NessieListRow(it, titleLines = 6) }
+    val limits = coverage.words("limits")
+    if (limits.isNotEmpty()) {
+        NessieSection(title = session.deep("coverage.limits.title")) {
+            limits.forEach { NessieListRow(it, titleLines = 6) }
+        }
     }
 }
 

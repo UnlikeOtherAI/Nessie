@@ -57,7 +57,9 @@ struct SecurityFinding: View {
   private func facts(_ severity: String) -> some View {
     let summary = ReviewFinding(finding)
     return NessieSection {
-      NessieListRow(deepText("finding.facts.where"), subtitle: finding["where"].text)
+      if !finding["where"].text.isEmpty {
+        NessieListRow(deepText("finding.facts.where"), subtitle: finding["where"].text)
+      }
       // Only a vulnerability has a time to be fixed in.
       if security {
         NessieListRow(
@@ -93,7 +95,8 @@ struct SecurityFinding: View {
         NessieCardHeader(deepText(title))
         VStack(alignment: .leading, spacing: NessieSpace.s12) {
           ForEach(Array(paragraphs.items.enumerated()), id: \.offset) { _, paragraph in
-            Text(verbatim: paragraph.text).nessieText(.body, .ink)
+            // The code names it quotes stay words here: the marks around them are only noise.
+            Text(verbatim: paragraph.text.replacingOccurrences(of: "`", with: "")).nessieText(.body, .ink)
           }
         }
       }

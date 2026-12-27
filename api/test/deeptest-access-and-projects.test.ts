@@ -129,8 +129,8 @@ test('DeepTest service enforces UOA KYC + org contract and isolates security pro
   assert.equal(detail.findings.length, 1)
   assert.equal(detail.findings[0]?.where, 'src/webhook.ts')
   assert.equal(detail.project.open.high, 1)
-  assert.equal(detail.coverage?.files.total, 10)
-  assert.equal(detail.coverage?.files.checked, 8)
+  assert.equal(detail.coverage?.files?.total, 10)
+  assert.equal(detail.coverage?.files?.checked, 8)
   const findingDetail = await getFindingDetail(
     deps,
     actorFor(ALICE_ID, 'uoa-alice'),

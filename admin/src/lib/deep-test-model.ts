@@ -309,7 +309,8 @@ export type CoverageRule = {
 }
 
 export type Coverage = {
-  files: { checked: number; context: number; leftOut: number; total: number }
+  /** Null for an architecture review, which follows workflows and not files. */
+  files: { checked: number; context: number; leftOut: number; total: number } | null
   /** What the review cannot tell the reader, in sentences. */
   limits: readonly string[]
   rules: readonly CoverageRule[]

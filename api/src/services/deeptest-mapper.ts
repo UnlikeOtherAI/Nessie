@@ -298,10 +298,10 @@ export const mapFindingAnnouncement = (raw: {
   track: raw.track ?? null,
   investigationId: raw.investigation_id,
   findingId: raw.finding_id,
-  title: raw.title,
+  title: findingTitle(raw),
   severity: mapSeverity(raw.severity),
   status: raw.status,
-  where: raw.subjects?.[0]?.key || 'repository',
+  where: findingPlace(raw),
 })
 
 type Evidence = NonNullable<DeepTestFindingRow['evidence']>[number]
@@ -310,7 +310,7 @@ const evidencePath = (item: Evidence | undefined): string =>
   item?.artifact_path || item?.path || item?.locator?.path || ''
 
 /** Where the problem is: each quoted place, the proof first, without repeats. */
-export const findingPlaces = (finding: DeepTestFindingRow): string[] => [...new Set(
+export const findingPlaces = (finding: Pick<DeepTestFindingRow, 'evidence'>): string[] => [...new Set(
   (finding.evidence ?? []).flatMap((item) => {
     const path = evidencePath(item)
     const line = item.locator?.start_line ?? item.locator?.lines?.[0]
@@ -318,29 +318,29 @@ export const findingPlaces = (finding: DeepTestFindingRow): string[] => [...new 
   }),
 )]
 
+/**
+ * The one place a finding is known by, empty when it is about no single one. A list of findings carries
+ * what each is about and no evidence, so that is asked first: the list, the finding's own page and an
+ * import must all name the same place. An architecture finding is about a workflow, which is named after
+ * the line it starts at. The evidence adds the line in a file that is named without one.
+ */
+const findingPlace = (finding: Pick<DeepTestFindingRow, 'evidence' | 'subjects'>): string => {
+  const subjects = finding.subjects ?? []
+  const about = (subjects.find((subject) => subject.kind === 'file') ?? subjects.find((subject) => subject.key?.includes('/')))?.key
+  const places = findingPlaces(finding)
+  return (about ? places.find((place) => place.startsWith(`${about}:`)) ?? about : places[0]) ?? ''
+}
+
 const AREA_DEPTH = 3
 
-/**
- * The folder it is in, three levels at most, so that a large part of the code stays one group.
- * A list of findings carries what each is about and no evidence, so that is asked first: the list, the
- * finding's own page and an import must all put it in the same group. An architecture finding is about
- * a workflow, which is named after the place it starts at.
- */
+/** The folder it is in, three levels at most, so that a large part of the code stays one group. */
 const findingArea = (finding: DeepTestFindingRow): string | null => {
-  const subjects = finding.subjects ?? []
-  const about = subjects.find((subject) => subject.kind === 'file') ?? subjects.find((subject) => subject.key?.includes('/'))
-  const path = about?.key || evidencePath(finding.evidence?.[0])
-  const folders = path.split('/').slice(0, -1)
+  const folders = findingPlace(finding).split('/').slice(0, -1)
   return folders.length > 0 ? folders.slice(0, AREA_DEPTH).join('/') : null
 }
 
-const firstLocation = (finding: DeepTestFindingRow): string => {
-  const place = findingPlaces(finding)[0]
-  if (place) return place
-  const subjectKey = finding.subjects?.[0]?.key?.trim()
-  if (subjectKey) return subjectKey
-  return finding.requirement_key || 'repository'
-}
+/** A title is plain text everywhere it goes, a ticket's included. */
+export const findingTitle = (finding: Pick<DeepTestFindingRow, 'title'>): string => finding.title.replaceAll('`', '')
 
 export type FindingFrame = {
   standing: FindingStanding
@@ -354,10 +354,10 @@ export const mapFindingSummary = (
   { rules, standing, track }: FindingFrame,
 ): FindingSummary => ({
   id: finding.id,
-  title: finding.title,
+  title: findingTitle(finding),
   severity: mapSeverity(finding.severity),
   confidence: mapConfidence(finding),
-  where: firstLocation(finding),
+  where: findingPlace(finding),
   ...(track || finding.track ? { track: (track ?? finding.track) as DeepTestReviewTrack } : {}),
   ...(finding.job_id !== undefined ? { jobId: finding.job_id } : {}),
   rule: finding.requirement_key
@@ -418,11 +418,12 @@ export const mapFindingDetail = (finding: DeepTestFindingRow, frame: FindingFram
   const foundAt = finding.created_at || new Date().toISOString()
   return {
     ...mapFindingSummary(finding, frame),
-    statement: finding.statement?.trim() || finding.title,
+    // DeepTest writes one text, which `found` holds; its first words are the title.
+    statement: findingTitle(finding),
     foundAt,
     fixBy: new Date(Date.parse(foundAt) + FIX_WITHIN_DAYS[severity] * 86_400_000).toISOString(),
     scoring: scoreMap[severity],
-    found: splitParagraphs(finding.statement || finding.title),
+    found: splitParagraphs(finding.statement).filter((text) => text !== finding.title.trim()),
     impact: splitParagraphs(finding.impact),
     path: [],
     fix: splitParagraphs(finding.recommendation),
@@ -435,6 +436,8 @@ export const mapFindingDetail = (finding: DeepTestFindingRow, frame: FindingFram
 export const mapCoverage = (
   coverage: DeepTestCoverageSummary | null | undefined,
   requirements: DeepTestRequirementRow[],
+  /** Whether it read file by file. An architecture review follows workflows: a count of files says nothing there. */
+  byFile = true,
 ): Coverage | null => {
   if (!coverage && requirements.length === 0) return null
   const artifacts = coverage?.artifacts ?? {}
@@ -481,7 +484,7 @@ export const mapCoverage = (
     ?? (artifacts.in_scope ?? 0) + (artifacts.context ?? 0) + (artifacts.excluded ?? 0)
 
   return {
-    files: {
+    files: !byFile ? null : {
       total: discoveredTotal,
       checked: artifacts.accounted ?? artifacts.in_scope ?? 0,
       context: artifacts.context ?? 0,

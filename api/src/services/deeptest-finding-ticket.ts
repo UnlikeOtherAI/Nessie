@@ -1,7 +1,7 @@
 import type { DeepTestFindingRow } from '@nessie/runtime'
 import type { DeepTestFindingGroup, DeepTestFindingSummary } from '@nessie/schemas'
 
-import { findingPlaces, mapSeverity } from './deeptest-mapper.js'
+import { findingPlaces, findingTitle, mapSeverity } from './deeptest-mapper.js'
 
 export const TICKET_PRIORITY = { critical: 'urgent', high: 'high', medium: 'medium', low: 'low' } as const
 
@@ -28,7 +28,7 @@ export const findingTicketText = (
   const section = (heading: string, text: string | null | undefined) =>
     text?.trim() ? `**${heading}**\n\n${text.trim()}` : null
   return {
-    title: finding.title,
+    title: findingTitle(finding),
     detail: [
       finding.statement?.trim(),
       section('Why it matters', finding.impact),
