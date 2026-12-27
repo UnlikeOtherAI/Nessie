@@ -96,7 +96,6 @@
       "@react-native-firebase/crashlytics",
       "./plugins/with-firebase-cocoapods",
       "./plugins/with-ios-pod-deployment-target",
-      "react-native-bottom-tabs",
       "expo-web-browser",
       "./plugins/with-android-release-signing",
       "./plugins/with-android-gradle-version",
