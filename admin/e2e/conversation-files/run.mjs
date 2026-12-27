@@ -205,6 +205,18 @@ const scenarios = {
     assert.equal(await documentsLink(page).count(), 0, `${label}: a built-in agent has no documents to link to`)
     assert.ok(!(await state(page)).reads.some((path) => path.endsWith('/docs')),
       `${label}: its documents are not asked for either`)
+    await tile(page, 'whiteboard-sketch.png').click()
+    const save = viewer(page).getByRole('button', { name: 'Save to Docs', exact: true })
+    await save.click()
+    const picker = page.getByRole('dialog', { name: 'Choose a Docs folder', exact: true })
+    await picker.getByRole('button', { name: 'Expand My Documents', exact: true }).click()
+    await picker.getByRole('button', { name: 'Conversation notes', exact: true }).click()
+    await picker.getByRole('button', { name: 'Cancel', exact: true }).click()
+    await save.click()
+    await picker.getByRole('button', { name: 'Save here', exact: true }).click()
+    await viewer(page).getByRole('button', { name: 'Saved to Docs', exact: true }).waitFor()
+    await viewer(page).getByRole('button', { name: 'Close preview', exact: true }).click()
+    await viewer(page).waitFor({ state: 'detached' })
   },
   channel: async (page, label) => {
     await tiles(page).first().waitFor()

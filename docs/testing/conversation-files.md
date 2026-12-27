@@ -26,6 +26,11 @@ access rules are in [file storage](../standards/file-storage.md#a-conversations-
 
 ## Checks
 
+In the `assistant` scene, preview `whiteboard-sketch.png` and choose **Save to Docs**.
+Expand **My Documents**, select **Conversation notes**, then cancel. The preview stays open.
+Reopen the picker and press **Save here**. The fixture holds the copy in memory and the
+viewer shows **Saved to Docs**. This works even though the assistant has no documents link.
+
 Run each from the repository root. None of the browser suites runs in CI.
 
 In the conversation-files fixture, `?scenario=page-error` refuses page two
