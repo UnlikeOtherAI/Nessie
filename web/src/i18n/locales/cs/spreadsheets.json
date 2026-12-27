@@ -51,7 +51,7 @@
         "<strong>Řazení.</strong> Vyberte oblast a stiskněte <strong>Řadit…</strong>. Řaďte podle jednoho nebo více sloupců a zaškrtněte <strong>Data mají řádek záhlaví</strong>, aby nadpisy zůstaly nahoře.",
         "<strong>Filtr.</strong> <strong>Filtr</strong> přidá filtr ke každému sloupci. Filtrujte podle hodnot, které zaškrtnete, nebo podle podmínky, například <strong>Větší než</strong> nebo <strong>Text obsahuje</strong>. Pruh nad mřížkou ukazuje používané filtry; <strong>Vymazat vše</strong> je odstraní. Po změně hodnot <strong>Použít znovu</strong> znovu zkontroluje řádky podle filtrů. Pro první filtr vyberte oblast včetně záhlaví. Chcete-li filtrovat celý list, vyberte jednu buňku.",
         "<strong>Najít &amp; nahradit.</strong> Hledejte v tomto listu, ve všech listech nebo v oblasti, s volbami pro shodu velikosti písmen, celých buněk, hledání uvnitř vzorců nebo použití regulárních výrazů.",
-        "<strong>Celá obrazovka.</strong> Vyplní okno mřížkou.",
+        "<strong>Celá obrazovka.</strong> Vyplní okno mřížkou. Pro návrat stiskněte stejné tlačítko nebo klávesu Esc.",
         "<strong>Na telefonu nebo tabletu.</strong> V aplikacích buňku klepnutím vyberete a dalším klepnutím ji začnete upravovat. Tažením za kulaté úchyty vyberete oblast, klepnutím na záhlaví celý řádek nebo sloupec. Když píšete vzorec, klepnutí na buňku do něj vloží její adresu. Šířku sloupce změníte tak, že sloupec vyberete a potáhnete za úchyt na jeho záhlaví."
       ]
     },

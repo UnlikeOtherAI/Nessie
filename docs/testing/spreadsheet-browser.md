@@ -66,6 +66,10 @@ uploaded and organisation themes on desktop and phone. It samples an empty cell
 on the real canvas and switches themes while a cell edit is open. The edit must
 remain open with its text intact. Fullscreen uses the same white workbook;
 Nessie's surrounding page and dialogs retain the selected theme.
+Check the fullscreen control's name and tooltip change from “Fill the
+window with the grid” to “Exit fullscreen” as the pressed state turns on.
+Leave with Escape and with the exit button on separate passes. Both must
+restore the original action.
 
 Capture matching Before/After screenshots at 1280 and 390 px under a dark theme,
 a tinted light theme and an uploaded palette. Keep them in

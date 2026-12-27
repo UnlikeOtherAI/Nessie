@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Find the way out of a fullscreen spreadsheet",
+  "changes": [
+    "In fullscreen, the spreadsheet button’s tooltip and screen reader label now say “Exit fullscreen”."
+  ]
+}

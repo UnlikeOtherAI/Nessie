@@ -51,7 +51,7 @@
         "<strong>Rendit.</strong> Zgjidhni një varg dhe shtypni <strong>Rendit…</strong>. Rendit sipas një ose më shumë kolonash, dhe shënoni <strong>Të dhënat kanë rresht titulli</strong> për të mbajtur titujt lart.",
         "<strong>Filtri.</strong> <strong>Filtro</strong> shton një filtër te çdo kolonë. Filtroni sipas vlerave që vini shenjë, ose sipas një kushti si <strong>Më e madhe se</strong> ose <strong>Teksti përmban</strong>. Shiriti mbi rrjetën liston filtrat në përdorim; <strong>Pastro të gjitha</strong> i heq ata. Pasi ndryshojnë vlerat, <strong>Apliko përsëri</strong> kontrollon rreshtat sipas filtrave përsëri. Për filtrin e parë, zgjidh një interval që përfshin rreshtin e titujve ose një qelizë të vetme për të përdorur të gjithë fletën.",
         "<strong>Gjej &amp; zëvendëso.</strong> Kërko në këtë fletë, në të gjitha fletët ose në një varg, me opsione për përputhje të shkronjave, përputhje të qelizave të plota, kërkim brenda formulave ose përdorim shprehjesh të rregullta.",
-        "<strong>Ekran i plotë.</strong> Mbush dritaren me rrjetën.",
+        "<strong>Ekran i plotë.</strong> Mbush dritaren me rrjetën. Për t’u kthyer, shtypni të njëjtin buton ose tastin Esc.",
         "<strong>Në telefon ose tablet.</strong> Në aplikacione, prekni një qelizë për ta zgjedhur dhe prekeni përsëri për ta redaktuar. Tërhiqni dorezat e rrumbullakëta për të zgjedhur një varg, ose prekni një titull për gjithë rreshtin a kolonën. Ndërsa shkruani një formulë, prekja e një qelize fut adresën e saj. Për të ndryshuar gjerësinë e një kolone, zgjidheni kolonën dhe tërhiqni dorezën te titulli i saj."
       ]
     },

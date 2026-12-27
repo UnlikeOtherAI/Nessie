@@ -51,7 +51,7 @@
         "<strong>Lajittelu.</strong> Valitse alue ja paina <strong>Lajittele…</strong>. Lajittele yhden tai useamman sarakkeen mukaan ja rastita <strong>Tiedoissa on otsikkorivi</strong> pitääksesi otsikot ylhäällä.",
         "<strong>Suodata.</strong> <strong>Suodata</strong> lisää suodattimen jokaiseen sarakkeeseen. Suodata valitsemiesi arvojen mukaan tai ehdolla, kuten <strong>Suurempi kuin</strong> tai <strong>Teksti sisältää</strong>. Ruudukon yläpuolinen palkki luettelee käytössä olevat suodattimet; <strong>Tyhjennä kaikki</strong> poistaa ne. Kun arvot muuttuvat, <strong>Käytä uudelleen</strong> tarkistaa rivit suodattimia vasten uudelleen. Valitse ensimmäistä suodatinta varten alue otsikkoriveineen tai valitse yksi solu, jos haluat käyttää koko laskentataulukkoa.",
         "<strong>Etsi ja korvaa.</strong> Hae tästä taulukosta, kaikista taulukoista tai alueelta, valinnoilla kirjainkoolla, kokonaisilla soluilla, kaavojen sisältä tai säännöllisillä lausekkeilla.",
-        "<strong>Koko näyttö.</strong> Täyttää ikkunan ruudukolla.",
+        "<strong>Koko näyttö.</strong> Täyttää ikkunan ruudukolla. Palaa takaisin painamalla samaa painiketta tai Esc-näppäintä.",
         "<strong>Puhelimella tai tabletilla.</strong> Sovelluksissa valitset solun napauttamalla ja muokkaat sitä napauttamalla uudelleen. Valitse alue vetämällä pyöreistä kahvoista tai koko rivi tai sarake napauttamalla otsikkoa. Kun kirjoitat kaavaa, solun napauttaminen lisää sen osoitteen. Muuta sarakkeen leveyttä valitsemalla sarake ja vetämällä sen otsikossa olevasta kahvasta."
       ]
     },
