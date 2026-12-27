@@ -120,6 +120,15 @@ try {
     await tab.getByRole('tab', { name: /^Scheduled/ }).click()
     await tab.locator('main').getByText('The Crown & Anchor').waitFor({ state: 'detached' })
     await see(tab, 'The George')
+    // Removing the queue scope returns to the main Outbox, including the two
+    // categories excluded from Not sent yet. The sidebar still links to it.
+    const queue = tab.locator('main')
+    await queue.getByRole('button', { name: 'Clear filters', exact: true }).click()
+    await queue.getByText('Not sent yet', { exact: true }).waitFor({ state: 'detached' })
+    await queue.getByRole('tab', { name: /^To review/, selected: true }).waitFor()
+    await queue.getByRole('tab', { name: /^Sent/ }).waitFor()
+    await queue.getByRole('tab', { name: /^Won’t send/ }).click()
+    await see(tab, 'The Railway')
     await tab.goto(`${FIXTURE}?${page('/comms/outbox?view=sent', 'state=historical-bounce')}`)
     await see(tab, 'Nothing to review yet')
     await tab.getByRole('button', { name: 'Filters' }).click()

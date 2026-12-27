@@ -87,6 +87,7 @@
       "Pulsa <strong>Enviar correo</strong> o <strong>Enviar texto</strong>, o <strong>Programar…</strong> para enviarlo más tarde. Se abre el siguiente mensaje."
     ],
     "after": [
+      "Pulsa × junto a «Aún sin enviar» para volver a ver todas las pestañas de la Bandeja de salida.",
       "En el teléfono, el mensaje ocupa toda la pantalla, con su firma debajo del texto, y lo que escribes se guarda solo. Pulsa una dirección para mostrar <strong>Cc</strong>. Pulsa el texto para ver el formato y los adjuntos encima del teclado. El avión de papel de arriba envía el mensaje; si no puedes enviar desde su dirección, primero te ofrece las tuyas. <strong>Más</strong> incluye <strong>Programar…</strong>, <strong>Devolver al agente…</strong>, <strong>Registrar aperturas</strong>, <strong>Historial de versiones</strong>, <strong>Por qué este mensaje</strong> y <strong>No enviar</strong>.",
       "En Bandeja de salida → Enviados, filtra los correos por estado. Las conversaciones del contacto muestran los correos devueltos y el motivo.",
       "El seguimiento de aperturas está activado. Desactívalo junto al título del mensaje para un correo o en los ajustes de clientes para todo el equipo. En Enviados verás cuándo se cargó la imagen. Las aplicaciones de correo pueden cargarla automáticamente.",

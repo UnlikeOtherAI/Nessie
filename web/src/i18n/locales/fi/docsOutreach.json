@@ -87,6 +87,7 @@
       "Paina <strong>Lähetä sähköposti</strong> tai <strong>Lähetä teksti</strong>, tai <strong>Ajasta…</strong> lähettääksesi sen myöhemmin. Seuraava viesti avautuu."
     ],
     "after": [
+      "Näet kaikki Lähtevät-kansion välilehdet uudelleen, kun painat ×-merkkiä kohdan ”Ei vielä lähetetty” vieressä.",
       "Puhelimessa viesti täyttää koko näytön, allekirjoitus on tekstin alla, ja kirjoittamasi tallentuu itsestään. Napauta osoitetta, niin näet <strong>Kopio</strong>-kentän. Napauta tekstiä, niin muotoilu ja liitteet ilmestyvät näppäimistön yläpuolelle. Yläreunan paperilentokone lähettää viestin; jos et voi lähettää sen osoitteesta, se tarjoaa ensin omasi. <strong>Lisää</strong>-valikossa ovat <strong>Ajasta…</strong>, <strong>Lähetä takaisin agentille…</strong>, <strong>Avausten seuranta</strong>, <strong>Muutoshistoria</strong>, <strong>Miksi tämä viesti</strong> ja <strong>Älä lähetä</strong>.",
       "Suodata viestejä tuloksen mukaan kohdassa Lähtevät → Lähetetyt. Yhteystiedon keskusteluissa näkyvät palautuneet viestit ja syy.",
       "Avausten seuranta on oletuksena käytössä. Poista se käytöstä yhden viestin otsikon vierestä tai koko tiimiltä asiakasasetuksissa. Lähetetyissä näkyy kuvan latausaika. Sähköpostiohjelma voi ladata kuvan automaattisesti.",
