@@ -43,7 +43,7 @@ export const referenceEdges = Prisma.sql`${eligible}
 export async function readableSession(db: Prisma.TransactionClient, id: string, workId: string) {
   const writer = await readWriter(db, id)
   const link = await db.devThreadLink.findUnique({ where: { id } })
-  if (!writer || !link || link.fencedAt || writer.workId !== workId
+  if (!writer || !link || (link.fencedAt && !writer.releasedAt) || writer.workId !== workId
     || link.environmentId !== writer.intent.environmentId
     || link.remoteProjectId !== writer.intent.t3ProjectId || link.projectId !== writer.projectId
     || link.teamId !== writer.teamId || link.taskId !== writer.taskId) return false

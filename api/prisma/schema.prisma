@@ -22164,6 +22164,7 @@ model DevThreadLink {
   fencedAt         DateTime? @map("fenced_at")
   pollPosition     Int? @map("poll_position")
   requestCheckAt   DateTime? @map("request_check_at")
+  requestHintAt    DateTime? @map("request_hint_at")
   organizeState   Json?     @map("organize_state")
   role             String
   parentId         String? @map("parent_id") @db.Uuid

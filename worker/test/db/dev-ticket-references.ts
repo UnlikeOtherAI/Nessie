@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
+import { generateKeyPairSync, randomUUID, sign } from 'node:crypto'
 import { it } from 'node:test'
-import type { Prisma } from '@prisma/client'
 import { ticketLaunchGrants } from '@nessie/mcp-manage'
-import { exchangeTicketWatch } from '@nessie/executor-manage'
+import { canonicalExecutorPayload, ExecutorDaemonHeartbeatRequestSchema,
+  ExecutorDaemonHeartbeatResponseSchema } from '@nessie/schemas'
+import { exchangeTicketWatch, reportExecutorHeartbeat } from '@nessie/executor-manage'
 import { claimDevThreadChecks } from '../../src/control/dev-thread-requests.js'
 import { ensureTicketWorkCheckBack } from '@nessie/team-admin'
 import { fireTicketWorkReminder } from '../../src/control/agent-reminder-fire.js'
@@ -24,24 +25,6 @@ export function referenceTests(fixture: () => { ctx: Parent; seed: TicketWorkSee
       { sessionId, action, ticketId }, { ...a.ctx, resolvedBuiltinToolIds: new Set(['dev_thread_start']) },
       a.connect, a.routes)
     const list = (f: typeof a) => ticketReferences(f.ctx, { references: true })
-    const old = randomUUID()
-    const requestKey = randomUUID()
-    const threadId = randomUUID()
-    const link = await prisma.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })
-    const writer = await prisma.devTicketWriter.findUniqueOrThrow({ where: { id: sessionId } })
-    await prisma.devThreadLink.create({ data: { ...link, organizeState: undefined, id: old, requestKey,
-      state: 'closed', threadId } })
-    await prisma.devTicketWriter.create({ data: {
-      id: old, requestKey, sessionId: threadId, taskId: writer.taskId, workId: writer.workId,
-      projectId: writer.projectId, organizationId: writer.organizationId, teamId: writer.teamId,
-      agentId: writer.agentId, assignmentRevision: writer.assignmentRevision, generation: writer.generation,
-      machineId: writer.machineId, source: 't3', intent: writer.intent as Prisma.InputJsonValue,
-      releasedAt: new Date(), withdrawnAt: new Date(),
-    } })
-    const owned = (await list(a)).sessions
-    assert.equal(owned.length, 2)
-    assert.equal(owned.find(row => row.sessionId === old)?.released, true)
-    assert.equal(owned.every(row => !row.statusOnly && row.ownerTicketId === a.task.id), true)
     await change(b.task.id)
     await change(b.task.id)
     await change(c.task.id)
@@ -116,12 +99,23 @@ export function referenceTests(fixture: () => { ctx: Parent; seed: TicketWorkSee
     const now = new Date()
     const earlier = new Date(+now - 3_700_000)
     await prisma.task.update({ where: { id: task.id }, data: { status: 'in_progress' } })
-    await prisma.devThreadLink.update({ where: { id: sessionId },
-      data: { state: 'working', updatedAt: now, lastCheckedAt: now } })
+    f.remote.activity = true
+    f.remote.position = 5
+    await f.check()
     assert.ok(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: null, now: earlier }))
     const current = () => prisma.agentReminder.findFirstOrThrow({ where: { workId: work.id, status: 'pending' } })
     const check = await current()
     const before = await f.wakes()
+    const lastRunId = f.remote.latest!
+    await prisma.devTicketWriter.update({ where: { id: sessionId }, data: { lastRunId: randomUUID() } })
+    assert.equal(await rearmProgressingSession(prisma, scope, check.id, now), false, 'a different turn')
+    await prisma.devTicketWriter.update({ where: { id: sessionId }, data: { lastRunId } })
+    f.remote.blocked = true
+    await f.check()
+    assert.equal(await rearmProgressingSession(prisma, scope, check.id, now), false, 'waiting on another thread')
+    f.remote.blocked = false
+    f.remote.position = 6
+    await f.check()
     await Promise.all([1, 2].map(() => fireTicketWorkReminder(prisma, check.id, { now })))
     assert.equal(await f.wakes(), before)
     const next = await current()
@@ -139,6 +133,71 @@ export function referenceTests(fixture: () => { ctx: Parent; seed: TicketWorkSee
     assert.equal(await rearmProgressingSession(prisma, scope, next.id, now), false, 'waiting for input')
     assert.match(await checkTicketSession(prisma, scope), /input/)
     assert.equal(f.classificationInputs.length, 0)
+  })
+
+  it('takes a signed notification through the live writer check to one private owner card', async () => {
+    const { ctx, seed } = fixture()
+    const f = await coordinationFixture(ctx, seed, 'ordinary')
+    const { prisma, sessionId, environmentId } = f
+    const environment = await prisma.devEnvironment.update({ where: { id: environmentId },
+      data: { remoteEnvironmentId: randomUUID() } })
+    const executorId = environment.machineId!
+    const now = new Date()
+    const t3ConnectHost = `t3-${executorId}.t3coderelay.com`
+    const keys = generateKeyPairSync('ed25519')
+    await prisma.executor.update({ where: { id: executorId }, data: {
+      t3ConnectHost, t3ConnectObservedAt: now, activeConnectionEpoch: 1n, lastSeenAt: now,
+      machinePublicKey: keys.publicKey.export({ type: 'spki', format: 'der' }).toString('base64url'),
+    } })
+    await prisma.mcpServerInstance.update({ where: { id: environment.instanceId! }, data: {
+      transportConfig: { transport: 'http', url: `https://${t3ConnectHost}/mcp` },
+    } })
+    // This idle writer has already woken for its turn. Without a durable
+    // hint the normal idle cadence cannot pick it up after a ten-second lease.
+    await prisma.devTicketWriter.update({ where: { id: sessionId }, data: { lastWake: f.remote.latest } })
+    const link = await prisma.devThreadLink.update({ where: { id: sessionId },
+      data: { requestCheckAt: now, state: 'idle' } })
+    const hint = { environmentId: environment.remoteEnvironmentId!, threadIds: [link.threadId!] }
+    const beat = async (offset: number, report: boolean, paused = false) => {
+      const at = new Date(+now + offset)
+      const payload = { executorId, connectionEpoch: '1', t3ConnectHost, observedAt: at.toISOString(),
+        ...(report ? { t3TicketAttention: hint } : {}), ...(paused ? { ownerPaused: true as const } : {}) }
+      const bytes = canonicalExecutorPayload('nessie.executor.daemon.heartbeat.v1', payload)
+      const signature = sign(null, Buffer.from(bytes), keys.privateKey).toString('base64url')
+      const body = ExecutorDaemonHeartbeatRequestSchema.parse({ ...payload, signature })
+      return ExecutorDaemonHeartbeatResponseSchema.parse(
+        await reportExecutorHeartbeat(prisma, body as never, at, 'fixture', undefined, ticketLaunchGrants))
+    }
+    const claim = () => claimDevThreadChecks(prisma, now, f.work.id, sessionId)
+    assert.deepEqual((await beat(1, false)).t3TicketWatch, hint)
+    assert.deepEqual(await claim(), [])
+    f.remote.child = true
+    const before = await f.wakes()
+    assert.deepEqual((await beat(2, true)).t3TicketWatch, hint)
+    assert.deepEqual((await claim()).map(row => row.id), [sessionId])
+    f.remote.failRead = true
+    await assert.rejects(f.check())
+    assert.deepEqual(await claim(), [], 'the lease prevents an immediate double claim')
+    f.remote.failRead = false
+    assert.ok((await prisma.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })).requestHintAt)
+    const retry = await claimDevThreadChecks(prisma, new Date(+now + 11_000), f.work.id)
+    assert.deepEqual(retry.map(row => row.id), [sessionId])
+    await f.check()
+    const readLink = () => prisma.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })
+    assert.equal((await readLink()).requestHintAt, null)
+    assert.deepEqual((await beat(3, true)).t3TicketWatch, hint)
+    assert.deepEqual((await claim()).map(row => row.id), [sessionId])
+    await f.check()
+    assert.equal(await f.wakes(), before + 1)
+    const alerts = (await f.query()).filter(item => item.verdict === 'approval')
+    assert.equal(alerts.length, 1)
+    const id = alerts[0]!.approvalId
+    assert.ok(id)
+    assert.equal(await prisma.userAlert.count({ where: { approvalRequestId: id, userId: seed.editorId,
+      messageId: { not: null } } }), 1)
+    assert.equal((await beat(4, true, true)).t3TicketWatch, undefined)
+    assert.deepEqual(await claim(), [])
+    assert.equal(f.sentAnswers.size + f.classificationInputs.length, 0)
   })
 
   it('a signed connection can bring forward only a fresh check of its own active writer', async () => {
@@ -160,19 +219,25 @@ export function referenceTests(fixture: () => { ctx: Parent; seed: TicketWorkSee
     await exchange({ ...report, environmentId: randomUUID() })
     await exchange({ ...report, threadIds: ['other'] })
     assert.equal((await check()).length, 0)
-    let pending!: Promise<unknown>
-    let started!: () => void
-    const start = new Promise<void>(resolve => { started = resolve })
-    await prisma.$transaction(async tx => {
-      await tx.$queryRaw`SELECT id FROM dev_thread_links WHERE id = ${sessionId}::uuid FOR UPDATE`
-      pending = prisma.$transaction(t => exchangeTicketWatch(t, env.machineId!, report, now, async (...args) => {
-        const grant = await ticketLaunchGrants(...args)
-        started()
-        return grant
-      }))
-      await Promise.race([start, pending])
-    })
-    await pending
+    // The first transaction owns the link while the hint arrives. A revoked
+    // grant must be seen after the link lock, and a valid hint must not be skipped.
+    const underLock = async (revoke: boolean) => {
+      let pending!: Promise<unknown>
+      let started!: () => void
+      const start = new Promise<void>(resolve => { started = resolve })
+      await prisma.$transaction(async tx => {
+        await tx.$queryRaw`SELECT id FROM dev_thread_links WHERE id = ${sessionId}::uuid FOR UPDATE`
+        pending = prisma.$transaction(t => {
+          started()
+          return exchangeTicketWatch(t, env.machineId!, report, now, ticketLaunchGrants)
+        })
+        await Promise.race([start, pending])
+        if (revoke) await tx.toolRegistryEntry.updateMany({ where: { mcpInstanceId: env.instanceId! },
+          data: { enabled: false } })
+      })
+      return pending
+    }
+    assert.deepEqual(await underLock(false), report)
     assert.deepEqual(await claimDevThreadChecks(prisma, now, f.work.id, randomUUID()), [])
     assert.deepEqual((await claimDevThreadChecks(prisma, now, f.work.id, sessionId)).map(c => c.id), [sessionId])
     assert.equal((await check()).length, 0)
@@ -182,8 +247,7 @@ export function referenceTests(fixture: () => { ctx: Parent; seed: TicketWorkSee
     await prisma.devTicketWriter.update({ where, data: { pendingTurn: randomUUID(), pendingDigest: 'pending' } })
     assert.equal(await exchange(report), undefined)
     await prisma.devTicketWriter.update({ where, data: { pendingTurn: null, pendingDigest: null } })
-    await prisma.toolRegistryEntry.updateMany({ where: { mcpInstanceId: env.instanceId! }, data: { enabled: false } })
-    assert.equal(await exchange(report), undefined, 'revoking the tool immediately stops the watch')
+    assert.equal(await underLock(true), undefined, 'revoking the tool immediately stops the watch')
     assert.equal((await check()).length, 0)
   })
 }

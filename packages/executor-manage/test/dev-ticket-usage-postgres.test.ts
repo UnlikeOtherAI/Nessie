@@ -45,7 +45,8 @@ const seed = async () => {
     const signature = sign(null, Buffer.from(canonicalExecutorPayload('nessie.executor.daemon.heartbeat.v1', payload)),
       keys.privateKey).toString('base64url')
     const body = ExecutorDaemonHeartbeatRequestSchema.parse({ ...payload, signature })
-    return ExecutorDaemonHeartbeatResponseSchema.parse(await reportExecutorHeartbeat(db, body as never, at, 'fixture'))
+    return ExecutorDaemonHeartbeatResponseSchema.parse(await reportExecutorHeartbeat(db, body as never, at,
+      'fixture', undefined, async () => assert.fail('Usage alone must never produce a writer grant lookup')))
   }
   const ticket = { organizationId, teamId, projectId, taskId: task.id }
   return { db, world, beat, link, environment, physical, ticket, now,

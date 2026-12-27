@@ -142,6 +142,7 @@ const workLine = (facts: TicketWorkKickoffFacts): string => {
 const stateBlock = (facts: TicketWorkKickoffFacts): string[] => {
   const { ticket, board, column } = facts
   const ended = TERMINAL.has(facts.work.status)
+  const parked = facts.work.status === 'parked'
   // A document edit reaches a ticket's work only through the agent's own
   // document trigger on the project, so it is promised only when there is one.
   const followed = facts.followKinds
@@ -161,15 +162,16 @@ const stateBlock = (facts: TicketWorkKickoffFacts): string[] => {
       : 'The ticket is on no board.',
     workLine(facts),
     `Pull request: ${facts.work.pullRequestUrl ?? 'none on record'}.`,
-    ...(!ended && ((facts.work.deliveryPolicy && facts.work.pullRequestUrl) || facts.work.deliveryHold)
+    ...(!ended && !parked && ((facts.work.deliveryPolicy && facts.work.pullRequestUrl) || facts.work.deliveryHold)
       ? [facts.work.deliveryHold
       ? 'Delivery is on hold. Keep the ticket in Review even if another person merges the PR.'
       : 'For a native coding ticket, decide when to move it to Review. Read the PR with coding_session_review. '
         + 'Carry explicit holds with delivery hold. Only authorize the exact independently reviewed head for merge '
         + 'using coding_session_wait, role reviewer, delivery authorize_merge. After the merge, decide Done '
         + 'with delivery done on that same reviewer. Keep both sessions available until delivery.'] : []),
-    ...(ended ? [] : waitingLines(facts)),
-    ended
+    ...(parked ? ['Wait for a person to resume this assignment. Do not steer a writer or set a check-back.']
+      : ended ? [] : waitingLines(facts)),
+    ended || parked
       ? 'This conversation is the ticket\'s work thread.'
       : 'This conversation is the ticket\'s work thread. After this run you are woken again when a person who can '
         + `edit the board ${followed.length > 0 ? followed.join(', ') : 'moves the ticket back into a start-work column'}`

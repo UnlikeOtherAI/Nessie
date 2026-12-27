@@ -67,6 +67,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     updatedAt: null as string | null, background: false, blocked: false, hasMore: false,
     position: null as number | null,
     childLists: 0, child: false, hideChild: false, runless: false, lost: false, link: undefined as string | undefined,
+    activity: false, failRead: false,
     childOrigin: undefined as string | undefined,
     protectedType: 'secret_request' as 'secret_request' | 'approval_request',
     beforeClassification: undefined as undefined | (() => Promise<void>),
@@ -129,6 +130,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
       })), hasMore: false, nextPosition: null,
     })
     assert.equal(args.threadId, threadId)
+    if (name === 't3_thread_read' && remote.failRead) throw new Error('Read interrupted')
     if (name === 't3_thread_read') return response({
       thread: { threadId, projectId: 'demo', title: 'Coordinated writer', archived: remote.archived, settled: false,
         blockedOnThreadWait: remote.blocked, link: remote.link,
@@ -147,7 +149,11 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
         startedAt: null, providerInstanceId: 'codex', model: 'fixture' }] : []),
         { runId: remote.latest, status: remote.active ? 'running' : remote.terminal,
         startedAt: at, providerInstanceId: 'codex', model: 'fixture' }] : [],
-      items: [...(remote.child && remote.active && !remote.runless
+      items: [...(remote.activity ? [{
+        sourceThreadId: threadId, itemId: 'checked', runId: remote.latest, visibility: 'local',
+        type: 'dynamic_tool', status: 'completed', text: null, title: null, textTruncated: false,
+        position: remote.position, updatedAt: at,
+      }] : []), ...(remote.child && remote.active && !remote.runless
         && args.itemId === 'turn-item:delegated-task:command%3Afixture' ? [{
         sourceThreadId: threadId, visibility: 'local', itemId: 'turn-item:delegated-task:command%3Afixture',
         subagentId: 'node:delegated-task:command%3Afixture', runId: remote.childOrigin ?? remote.latest,

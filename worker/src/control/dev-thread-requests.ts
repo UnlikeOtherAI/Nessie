@@ -49,7 +49,8 @@ export const claimDevThreadChecks = (db: PrismaClient, now: Date, workId?: strin
       AND t.enabled AND t.status = 'active' AND t.type = 'ticket_changed'
     LEFT JOIN dev_ticket_writers dw ON dw.id = l.id
     WHERE l.thread_id IS NOT NULL AND dw.withdrawn_at IS NULL AND dw.released_at IS NULL
-      AND ((dw.pending_turn IS NULL AND (l.state IN (${Prisma.join(liveDevThreadStates)})
+      AND ((dw.pending_turn IS NULL AND (l.request_hint_at IS NOT NULL
+        OR l.state IN (${Prisma.join(liveDevThreadStates)})
         OR dw.last_wake IS DISTINCT FROM dw.last_run_id
         OR (dw.id IS NOT NULL AND l.state = 'idle' AND l.request_check_at IS NULL)
         OR (l.state = 'idle' AND dw.id IS NOT NULL
@@ -64,7 +65,7 @@ export const claimDevThreadChecks = (db: PrismaClient, now: Date, workId?: strin
               SELECT 1 FROM dev_ticket_coordination q WHERE q.writer_id = c.writer_id
                 AND q.generation = c.generation AND q.status IN ('ready', 'sending')))))
       ${workId ? Prisma.sql`AND w.id = ${workId}::uuid` : Prisma.empty}
-      ${signal ? Prisma.sql`AND l.id = ${signal}::uuid AND l.request_check_at IS NULL` : Prisma.empty}
+      ${signal ? Prisma.sql`AND l.id = ${signal}::uuid AND l.request_check_at IS NULL AND l.request_hint_at IS NOT NULL` : Prisma.empty}
       AND (l.request_check_at IS NULL OR l.request_check_at <= ${new Date(now.getTime() - intervalMs)})
     ORDER BY l.request_check_at NULLS FIRST, l.id LIMIT 8 FOR UPDATE OF l SKIP LOCKED
   )
@@ -213,6 +214,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   const { snapshot, requestIds } = observeDevThread(link, writer
     ? { ...page, items: page.items.filter(item => item.runId === writer.lastRunId) } : page)
   const protectedKeys: string[] = []
+  let deliveryPending = false
   // Deliver the owner's private notice before a concurrent free-text question can
   // delay or fail inference. Re-reading a request retries only a missing receipt.
   if (writer && coordinated && coordination && (awaiting || childApproval)) {
@@ -237,6 +239,11 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
       }
       await notifyTicketDecisions({ prisma: db, humanAuthority: coordination.humanAuthority,
         realtimeTransport: coordination.realtimeTransport, childApproval }, writer, link, coordinated, routes, client)
+        .catch(() => {
+          // A failed private card must not block an independent engineering question.
+          deliveryPending = true
+          console.warn('[worker.dev-thread] private request notice pending', { linkId: id })
+        })
     }
   }
   const pending = awaiting
@@ -257,6 +264,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     : undefined
   if (unresolved) requestIds.splice(0, requestIds.length, 'import:' + unresolved)
   if (finished && writer) requestIds.push('turn:' + writer.lastRunId)
+  let observedSignal = false
   await db.$transaction(async tx => {
     if (approvalKeys.size || requestIds.length || coordinated || progress) {
       await lockTicketDeliveryTrigger(tx, triggerId)
@@ -280,6 +288,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     const quiet = !unresolved && !queued && writer && await persistProgress(tx, writer, page, progress)
     if (quiet) observed.push(quiet)
     if (finished) await tx.$executeRaw`UPDATE dev_ticket_writers SET last_wake = last_run_id WHERE id = ${id}::uuid`
+    observedSignal = true
     if (!observed.length) return
     // The delivery and the work-thread wake commit together. A failed dispatch
     // rolls back both, so the next observation can retry while it is pending.
@@ -330,6 +339,13 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     await tx.agentTrigger.update({ where: { id: triggerId }, data: { lastFiredAt: deliveredAt } })
   })
   if (!unresolved && (childApproval || !raw.hasMore)) await drain(childApproval)
+  // Compare the lease and the signal. A crash, a partial or failed read, or a
+  // new request during this check leaves a durable retry for the normal sweep.
+  if (link.requestHintAt && observedSignal && !deliveryPending && !unresolved && !raw.hasMore) {
+    await db.$executeRaw`UPDATE dev_thread_links SET request_hint_at = NULL
+      WHERE id = ${id}::uuid AND thread_id = ${link.threadId}
+        AND request_hint_at = ${link.requestHintAt} AND request_check_at IS NOT DISTINCT FROM ${link.requestCheckAt}`
+  }
 }
 
 export function startDevThreadRequests(deps: Pick<WorkerSweepDeps,

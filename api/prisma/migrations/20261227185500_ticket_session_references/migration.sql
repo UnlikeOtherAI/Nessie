@@ -11,3 +11,9 @@ CREATE INDEX dev_ticket_session_references_writer_id_idx ON dev_ticket_session_r
 
 -- Older and deliberately scheduled reminders must still fire as requested.
 ALTER TABLE agent_reminders ADD COLUMN automatic_check boolean NOT NULL DEFAULT false;
+
+-- A claim is a lease. Keep the signal until a successful check commits.
+ALTER TABLE dev_thread_links ADD COLUMN request_hint_at timestamp(3);
+-- The quiet cursor alone also records empty polls. Only visible activity on
+-- the actual writer turn counts as evidence for skipping an automatic wake.
+ALTER TABLE workflow_progress_cursors ADD COLUMN activity_at timestamp(3);

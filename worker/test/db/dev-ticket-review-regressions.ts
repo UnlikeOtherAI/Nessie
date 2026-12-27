@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { ticketReferences } from '../../src/run/dev-ticket-references.js'
 import { referenceTests } from './dev-ticket-references.js'
 import { randomUUID } from 'node:crypto'
 import { it } from 'node:test'
@@ -305,6 +306,12 @@ export function registerTicketRepairTests(fixture: () => { ctx: Parent; seed: Ti
     const replacement = await f.launch()
     assert.ok('sessionId' in replacement && replacement.sessionId !== f.sessionId)
     assert.equal((await readWriter(f.prisma, replacement.sessionId as string))?.generation, initial.generation)
+    const old = await f.prisma.devThreadLink.findUniqueOrThrow({ where: { id: f.sessionId } })
+    assert.ok(old.fencedAt)
+    const owned = (await ticketReferences(f.ctx, { references: true })).sessions
+    assert.ok(owned.some(row => row.sessionId === f.sessionId && row.released))
+    assert.ok(owned.some(row => row.sessionId === replacement.sessionId && !row.released))
+    assert.ok(owned.every(row => !row.statusOnly && row.ownerTicketId === f.task.id))
   })
 
   it('closes a pending reply after a terminal observation and drains advice', async () => {

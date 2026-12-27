@@ -41,7 +41,11 @@ async function comparison(db: Prisma.TransactionClient, scope: Scope) {
       t.status = 'in_progress' AND l.state = 'working' AND l.waiting_kind IS NULL
         AND l.last_checked_at >= now() - interval '2 minutes' AND l.updated_at >= now() - interval '15 minutes'
         AND d.withdrawn_at IS NULL AND d.released_at IS NULL AND d.last_run_id IS NOT NULL
-        AND l.fenced_at IS NULL AND d.work_unit_id IS NULL
+        AND l.fenced_at IS NULL AND l.request_hint_at IS NULL AND d.work_unit_id IS NULL
+        AND EXISTS (SELECT 1 FROM workflow_progress_cursors progress WHERE progress.writer_id = d.id
+          AND progress.turn = d.last_run_id AND progress.monitor_id = ':ticket' AND progress.concern IS NULL
+          AND progress.activity_at BETWEEN now() - interval '15 minutes' AND now()
+          AND progress.checked_at >= l.updated_at)
         AND NOT EXISTS (SELECT 1 FROM dev_ticket_writers other
           WHERE other.work_id = w.id AND other.id <> d.id AND other.released_at IS NULL)
         AND d.pending_turn IS NULL AND d.pr_number IS NULL AND d.publication IS NULL
@@ -111,7 +115,8 @@ export async function rearmProgressingSession(db: PrismaClient, scope: Scope, re
     if (!work?.triggerId || !await lockRetainedTicketTrigger(tx, work.triggerId)) return false
     await lockTicketWake(tx, scope.workId, scope.taskId)
     const reminder = await tx.agentReminder.findFirst({ where: { id: reminderId, agentId: scope.agentId,
-      workId: scope.workId, work: { triggerId: work.triggerId }, automaticCheck: true, status: 'pending', dueAt: { lte: now } } })
+      workId: scope.workId, work: { triggerId: work.triggerId },
+      automaticCheck: true, status: 'pending', dueAt: { lte: now } } })
     if (!reminder) return false
     const result = await comparison(tx, scope)
     if (!result.healthy) return false

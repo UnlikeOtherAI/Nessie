@@ -111,5 +111,8 @@ advance a request check independently of the hourly reminder.
 
 For a platform-created hourly check, the worker can record the check and schedule
 the next one without inference. This requires a single writer with a fresh status,
-recent activity and no PR, unresolved request, move, send or shared blocker.
+a recent completed action or response on the current visible turn and no PR,
+unresolved request, thread wait, move, send or shared blocker. A timestamp change
+alone cannot defer the agent. A released writer remains readable under the
+current ticket grant for checking missing settlement receipts.
 A reminder explicitly requested by the agent always fires, even with identical text.

@@ -142,7 +142,8 @@ status and private approval delivery. They introduce no separate user controls.
 - The Computer can monitor up to 64 registered parent threads independently of the
   personal feed. A new request sends the parent ID on a signed heartbeat. The API
   verifies the pairing, epoch, endpoint, assignment, grant and repository, advances only a
-  matching status check and signals workers after commit. Normal polling remains
+  matching status check and signals workers after commit. Claiming a signal starts
+  a lease. An interrupted read leaves the signal due for another check. Normal polling remains
   available on older Computers, on missed signals and beyond the limit.
 - Every check verifies the request and audience again in T3. Only a new eligible
   question needs classification. Jev receives the permitted question and structural

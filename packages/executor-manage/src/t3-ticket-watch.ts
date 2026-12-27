@@ -18,6 +18,14 @@ type Binding = {
  * No request, decision, permission or session state is accepted from the notification. */
 export async function exchangeTicketWatch(tx: Prisma.TransactionClient, machineId: string,
   report: T3TicketWatch | undefined, now: Date, grants: TicketGrantReader): Promise<T3TicketWatch | undefined> {
+  // A poll may already hold one of the signalled rows. Acquire these locks in
+  // stable order before reading any authority that could change while waiting.
+  if (report) {
+    await tx.$queryRaw`SELECT l.id FROM dev_thread_links l JOIN dev_environments e ON e.id = l.environment_id
+      WHERE e.machine_id = ${machineId}::uuid AND e.remote_environment_id = ${report.environmentId}
+        AND l.thread_id IN (${Prisma.join(report.threadIds)}) AND l.fenced_at IS NULL
+      ORDER BY l.id FOR UPDATE OF l`
+  }
   const bindings = await tx.$queryRaw<Binding[]>`
     SELECT l.id, d.work_id AS "workId", d.agent_id AS "agentId", d.intent->>'grant' AS "grant",
       d.work_unit_id AS "workUnitId", d.generation, d.task_id AS "taskId",
@@ -73,7 +81,8 @@ export async function exchangeTicketWatch(tx: Prisma.TransactionClient, machineI
       const ids = Prisma.join(hits.map(row => Prisma.sql`${row.id}::uuid`))
       // Wait for a concurrent claim. Only a committed due marker can acknowledge the hint.
       await tx.$executeRaw`WITH due AS (
-        UPDATE dev_thread_links SET request_check_at = NULL WHERE id IN (${ids}) AND fenced_at IS NULL
+        UPDATE dev_thread_links SET request_check_at = NULL, request_hint_at = clock_timestamp()
+        WHERE id IN (${ids}) AND fenced_at IS NULL
         RETURNING id
       ) SELECT pg_notify('nessie_t3_ticket_request', id::text) FROM due`
     }
