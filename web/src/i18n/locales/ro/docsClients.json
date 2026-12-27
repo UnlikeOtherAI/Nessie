@@ -299,7 +299,7 @@
   "calendars": {
     "title": "Calendare lângă conversațiile dvs.",
     "items": [
-      "Deschideți <strong>Calendars</strong>, chiar deasupra secțiunii <strong>Outbox</strong>, unde găsiți <strong>Zilele dvs.</strong>, <strong>Echipa</strong> și <strong>Ture</strong>. Secțiunea este restrânsă implicit și reține alegerea dvs. pe acest dispozitiv. Calendarul partajat afișează participanții.",
+      "Deschideți <strong>Calendars</strong>, chiar deasupra secțiunii <strong>Outbox</strong>, unde găsiți <strong>Zilele dvs.</strong>, <strong>Echipa</strong> și <strong>Ture</strong>. Secțiunea este restrânsă implicit și reține alegerea dvs. pe acest dispozitiv. Calendarul partajat afișează participanții. Evenimentele și turele noi încep în ziua selectată. În vizualizarea săptămânală și în listă se folosește ziua de azi dacă este vizibilă, altfel prima zi afișată.",
       "Sub calendar, o listă explică ce înseamnă fiecare culoare.",
       "Dacă nu primești confirmarea că întâlnirea a fost creată, verifică-ți calendarul înainte de a retrimite invitațiile."
     ]

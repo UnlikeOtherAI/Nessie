@@ -299,7 +299,7 @@
   "calendars": {
     "title": "Calendarios junto a tus conversaciones",
     "items": [
-      "Abre <strong>Calendarios</strong> justo encima de <strong>Bandeja de salida</strong> para <strong>Tus días</strong>, <strong>Equipo</strong> y <strong>Turnos</strong>. La sección empieza plegada y recuerda tu elección en este dispositivo. Un calendario compartido muestra a sus asistentes.",
+      "Abre <strong>Calendarios</strong> justo encima de <strong>Bandeja de salida</strong> para <strong>Tus días</strong>, <strong>Equipo</strong> y <strong>Turnos</strong>. La sección empieza plegada y recuerda tu elección en este dispositivo. Un calendario compartido muestra a sus asistentes. Los nuevos eventos y turnos empiezan el día seleccionado. En la vista semanal y en la lista se usa el día de hoy si está visible y, en caso contrario, el primer día que se muestra.",
       "Debajo del calendario, una lista explica lo que significa cada color.",
       "Si no se confirma la creación de una reunión, revisa tu calendario antes de volver a enviar las invitaciones."
     ]

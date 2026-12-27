@@ -299,7 +299,7 @@
   "calendars": {
     "title": "Kalendere ved siden af dine samtaler",
     "items": [
-      "Åbn <strong>Calendars</strong> lige over <strong>Outbox</strong> for <strong>Dine dage</strong>, <strong>Team</strong> og <strong>Vagter</strong>. Afsnittet starter sammenfoldet og husker dit valg på denne enhed. Den delte kalender viser deltagerne.",
+      "Åbn <strong>Calendars</strong> lige over <strong>Outbox</strong> for <strong>Dine dage</strong>, <strong>Team</strong> og <strong>Vagter</strong>. Afsnittet starter sammenfoldet og husker dit valg på denne enhed. Den delte kalender viser deltagerne. Nye begivenheder og vagter starter på den valgte dag. I uge- og listevisning bruges i dag, hvis dagen er synlig, ellers den første viste dag.",
       "Under kalenderen forklarer en liste, hvad hver farve betyder.",
       "Hvis du ikke får bekræftet, at mødet er oprettet, så tjek kalenderen, før du sender invitationerne igen."
     ]

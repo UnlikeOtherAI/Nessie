@@ -299,7 +299,7 @@
   "calendars": {
     "title": "Kalendrid vestluste kõrval",
     "items": [
-      "Ava <strong>Calendars</strong> otse jaotise <strong>Outbox</strong> kohal: <strong>Sinu päevad</strong>, <strong>Meeskond</strong> ja <strong>Vahetused</strong>. Jaotis on vaikimisi suletud ja jätab sinu valiku selles seadmes meelde. Jagatud kalendris näete osalejaid.",
+      "Ava <strong>Calendars</strong> otse jaotise <strong>Outbox</strong> kohal: <strong>Sinu päevad</strong>, <strong>Meeskond</strong> ja <strong>Vahetused</strong>. Jaotis on vaikimisi suletud ja jätab sinu valiku selles seadmes meelde. Jagatud kalendris näete osalejaid. Uued sündmused ja vahetused algavad valitud päeval. Nädala- ja loendivaates kasutatakse tänast päeva, kui see on nähtav, muidu esimest kuvatud päeva.",
       "Kalendri all olev loend selgitab, mida iga värv tähendab.",
       "Kui koosoleku loomise kohta ei tule kinnitust, kontrolli enne kutsete uuesti saatmist oma kalendrit."
     ]

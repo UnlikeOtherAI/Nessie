@@ -299,7 +299,7 @@
   "calendars": {
     "title": "Kalendarët pranë bisedave tuaja",
     "items": [
-      "Hapni <strong>Calendars</strong> menjëherë mbi <strong>Outbox</strong> për <strong>Ditët tuaja</strong>, <strong>Ekipi</strong> dhe <strong>Turnet</strong>. Seksioni është i palosur si parazgjedhje dhe e mban mend zgjedhjen tuaj në këtë pajisje. Kalendari i përbashkët tregon pjesëmarrësit.",
+      "Hapni <strong>Calendars</strong> menjëherë mbi <strong>Outbox</strong> për <strong>Ditët tuaja</strong>, <strong>Ekipi</strong> dhe <strong>Turnet</strong>. Seksioni është i palosur si parazgjedhje dhe e mban mend zgjedhjen tuaj në këtë pajisje. Kalendari i përbashkët tregon pjesëmarrësit. Ngjarjet dhe turnet e reja fillojnë në ditën e zgjedhur. Në pamjen javore dhe në listë përdoret dita e sotme nëse duket, përndryshe dita e parë e shfaqur.",
       "Nën kalendarin, një listë shpjegon çfarë do të thotë secila ngjyrë.",
       "Nëse nuk merr konfirmim se takimi është krijuar, kontrollo kalendarin para se t’i dërgosh sërish ftesat."
     ]

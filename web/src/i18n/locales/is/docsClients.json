@@ -299,7 +299,7 @@
   "calendars": {
     "title": "Dagatöl við hlið samtala",
     "items": [
-      "Opnaðu <strong>Calendars</strong> beint fyrir ofan <strong>Outbox</strong> fyrir <strong>Dagarnir þínir</strong>, <strong>Teymi</strong> og <strong>Vaktir</strong>. Hlutinn er sjálfgefinn samanbrotinn og man valið þitt í þessu tæki. Sameiginlegt dagatal sýnir þátttakendur.",
+      "Opnaðu <strong>Calendars</strong> beint fyrir ofan <strong>Outbox</strong> fyrir <strong>Dagarnir þínir</strong>, <strong>Teymi</strong> og <strong>Vaktir</strong>. Hlutinn er sjálfgefinn samanbrotinn og man valið þitt í þessu tæki. Sameiginlegt dagatal sýnir þátttakendur. Nýir viðburðir og vaktir hefjast á völdum degi. Í viku- og listasýn er dagurinn í dag valinn ef hann sést, annars fyrsti dagurinn sem birtist.",
       "Fyrir neðan dagatalið útskýrir listi hvað hver litur þýðir.",
       "Ef þú færð ekki staðfestingu á að fundurinn hafi verið bókaður skaltu skoða dagatalið áður en þú sendir fundarboðin aftur."
     ]
