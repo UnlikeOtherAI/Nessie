@@ -8,7 +8,7 @@ import { TICKET_HISTORY_EVENT_TYPES, ticketHistoryDraft, type TicketHistoryDraft
 
 /**
  * The closed table behind a ticket's history (docs/standards/history-reads.md):
- * one journal type makes one kind of change, every id it names is declared as
+ * each journal row makes one kind of change, every id it names is declared as
  * a link, and a row of any other type is not history. Checked without a
  * database: these are decisions about a row's shape, not about stored data.
  */
@@ -27,11 +27,15 @@ const draftOf = (eventType: string, payload: Prisma.JsonObject): TicketHistoryDr
   return history.draft
 }
 
-test('every listed journal type makes one kind of change, and each kind of change is reached', () => {
+test('every listed journal type produces history and the payloads reach every change kind', () => {
   const kinds = new Set<string>()
   for (const eventType of TICKET_HISTORY_EVENT_TYPES) {
     kinds.add(draftOf(eventType, { by: ADA, origin: SESSION }).kind)
   }
+  const partial = draftOf('repository_feedback', { by: ADA, origin: SESSION, status: 'partial' })
+  assert.equal(partial.kind, 'repository_feedback_partial')
+  assert.equal(draftOf('repository_feedback', { by: ADA, origin: SESSION }).kind, 'repository_feedback')
+  kinds.add(partial.kind)
   assert.deepEqual([...kinds].sort(), [...TICKET_ACTIVITY_KINDS].sort())
 })
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
-import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
+import { withRosterSettings } from './uoa-roster-fixture.js'
 import { listActiveTeamPeople } from '../src/guest-roster.js'
 import { createLivePersonDisplayResolver, type LivePersonDisplayResolver } from '../src/live-person-display.js'
 import type { UoaRosterDeps } from '../src/uoa-org-roster.js'
@@ -29,25 +29,6 @@ const boundStore = (rows = references): DisplayPrisma => ({
   } },
 } as unknown as DisplayPrisma)
 
-const withSettings = async (run: () => Promise<void>) => {
-  const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048,
-    privateKeyEncoding: { type: 'pkcs8', format: 'pem' }, publicKeyEncoding: { type: 'spki', format: 'pem' } })
-  const settings = { UOA_BASE_URL: 'https://uoa.example.test', UOA_DOMAIN: 'nessie.example.test',
-    UOA_CLIENT_SECRET: 'fixture-client-secret', UOA_CONFIG_JWT_KID: 'fixture-key',
-    UOA_CONFIG_JWT_PRIVATE_KEY_B64: Buffer.from(privateKey).toString('base64'),
-    UOA_CONFIG_URL: 'https://nessie.example.test/uoa/config.jwt',
-    UOA_JWKS_URL: 'https://nessie.example.test/.well-known/jwks.json',
-    UOA_REDIRECT_URL: 'https://nessie.example.test/login' }
-  const previous = Object.fromEntries(Object.keys(settings).map(key => [key, process.env[key]]))
-  Object.assign(process.env, settings)
-  try { await run() } finally {
-    for (const [key, value] of Object.entries(previous)) {
-      if (value === undefined) delete process.env[key]
-      else process.env[key] = value
-    }
-  }
-}
-
 // Every read here is made as the signed-in person: UnlikeOtherAI answers Nessie alone only in
 // organisations Nessie created.
 const transport = (respond: (subjects: string[]) => Response, status = 'all'): UoaRosterDeps => ({
@@ -70,7 +51,7 @@ const response = (name: string) => Response.json({ data: [{ subject: 'subject-on
   displayName: name, email: 'live@example.test', status: 'ACTIVE' }], meta: { hasMore: false } })
 
 test('display caches belong to one app; missing subjects remain null and invalidation never serves stale data', async () => {
-  await withSettings(async () => {
+  await withRosterSettings(async () => {
     let firstCalls = 0
     let unavailable = false
     const first = createLivePersonDisplayResolver(transport(() => {
@@ -97,7 +78,7 @@ test('display caches belong to one app; missing subjects remain null and invalid
 })
 
 test('exact-team display reads batch only requested subjects and reject upstream disclosure outside the batch', async () => {
-  await withSettings(async () => {
+  await withRosterSettings(async () => {
     const rows = Array.from({ length: 205 }, (_, index) => ({ id: `person-${index}`, uoaSub: `subject-${index}` }))
     let calls = 0
     const directory = createLivePersonDisplayResolver(transport(subjects => {
@@ -113,7 +94,7 @@ test('exact-team display reads batch only requested subjects and reject upstream
 })
 
 test('a guest reads the team roster as themselves, naming the people they work with', async () => {
-  await withSettings(async () => {
+  await withRosterSettings(async () => {
     const prisma = { user: {
       findFirst: async () => ({ id: 'guest' }),
       findMany: async () => [{ id: 'one', uoaSub: 'subject-one' }, { id: 'guest', uoaSub: 'viewer' }],
