@@ -138,6 +138,7 @@
     ],
     "after": [
       "Om utkastet säger att skickandet delar ett dokument eller en video från <strong>Dokument</strong>, skapar skickandet eller schemaläggningen en länk som vem som helst kan öppna. För att stänga den länken öppnar du <publicDocument>dokumentets delningsinställningar</publicDocument> och stänger av <strong>Vem som helst med länken kan visa</strong>.",
+      "Om en fil hindrar dig från att skicka mejlet tar du bort filen från utkastet. Nessie kontrollerar de återstående filerna igen.",
       "En teamägare eller administratör skriver företagets signatur, och du fyller i dina egna uppgifter: se <emailAddresses>Ställ in företagets e-postadresser och signaturer</emailAddresses>.",
       "Om leveransen inte har bekräftats ska du kontrollera skickade meddelanden hos din e-postleverantör innan du skriver ett nytt.",
       "Om utkastet inte kan redigeras säkert eller ändringen inte har bekräftats bör du kontrollera utkastet i Gmail innan du börjar skriva ett nytt mejl.",

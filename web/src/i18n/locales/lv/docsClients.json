@@ -138,6 +138,7 @@
     ],
     "after": [
       "Ja melnrakstā teikts, ka sūtīšana kopīgos dokumentu vai video no <strong>Dokumenti</strong>, nosūtot vai ieplānojot tiek izveidota saite, ko var atvērt ikviens. Lai šo saiti atceltu, atveriet <publicDocument>dokumenta kopīgošanas iestatījumus</publicDocument> un izslēdziet <strong>Ikviens ar saiti var skatīt</strong>.",
+      "Ja kāds fails neļauj nosūtīt e-pasta ziņojumu, izņemiet to no melnraksta. Nessie vēlreiz pārbaudīs pārējos failus.",
       "Organizācijas īpašnieks vai administrators raksta uzņēmuma parakstu, bet jūs aizpildāt savus datus: skatiet <emailAddresses>Iestatiet uzņēmuma e-pasta adreses un parakstus</emailAddresses>.",
       "Ja piegāde nav apstiprināta, pirms citas vēstules rakstīšanas pārbaudiet nosūtītās vēstules savā e-pasta pakalpojumā.",
       "Ja melnrakstu nevar droši rediģēt vai izmaiņas nav apstiprinātas, pirms jauna e-pasta rakstīšanas pārbaudiet melnrakstu pakalpojumā Gmail.",

@@ -138,6 +138,7 @@
     ],
     "after": [
       "Ak koncept hovorí, že odoslanie zdieľa dokument alebo video z <strong>Dokumenty</strong>, odoslanie alebo naplánovanie vytvorí odkaz, ktorý môže otvoriť ktokoľvek. Ak chcete tento odkaz zrušiť, otvorte <publicDocument>nastavenia zdieľania dokumentu</publicDocument> a vypnite <strong>Ktokoľvek s odkazom môže zobraziť</strong>.",
+      "Ak pre niektorý súbor nemôžete odoslať e-mail, odstráňte ho z konceptu. Nessie znova skontroluje ostatné súbory.",
       "Vlastník alebo správca organizácie napíše firemný podpis a vy doplníte svoje údaje: pozrite si <emailAddresses>Nastavenie firemných e-mailových adries a podpisov</emailAddresses>.",
       "Ak doručenie nie je potvrdené, pred napísaním ďalšej správy skontrolujte odoslanú poštu u svojho poskytovateľa.",
       "Ak sa koncept nedá bezpečne upraviť alebo zmena nie je potvrdená, skontrolujte ho v Gmaile, skôr než začnete písať nový e-mail.",

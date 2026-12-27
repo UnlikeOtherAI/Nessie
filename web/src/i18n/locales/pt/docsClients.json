@@ -138,6 +138,7 @@
     ],
     "after": [
       "Se o rascunho indicar que o envio vai partilhar um documento ou um vídeo de <strong>Documentos</strong>, enviar ou agendar cria uma ligação que qualquer pessoa pode abrir. Para desativar essa ligação, abra <publicDocument>os controlos de partilha do documento</publicDocument> e desative <strong>Qualquer pessoa com a ligação pode ver</strong>.",
+      "Se um ficheiro impedir o envio do email, remova-o do rascunho. O Nessie voltará a verificar os restantes ficheiros.",
       "Um proprietário ou administrador da organização escreve a assinatura da empresa, e você preenche os seus próprios dados: veja <emailAddresses>Configurar endereços de email e assinaturas da empresa</emailAddresses>.",
       "Se a entrega não estiver confirmada, consulte a pasta de enviados do seu fornecedor de e-mail antes de escrever outra mensagem.",
       "Se não for possível editar o rascunho em segurança ou confirmar a alteração, consulte o rascunho no Gmail antes de iniciar um novo email.",

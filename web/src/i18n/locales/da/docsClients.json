@@ -138,6 +138,7 @@
     ],
     "after": [
       "Hvis udkastet siger, at afsendelse deler et dokument eller en video fra <strong>Dokumenter</strong>, opretter afsendelse eller planlægning et link, som alle kan åbne. For at standse linket skal du åbne <publicDocument>dokumentets delingsindstillinger</publicDocument> og slå <strong>Alle med linket kan se</strong> fra.",
+      "Hvis en fil forhindrer dig i at sende mailen, så fjern den fra kladden. Nessie tjekker de resterende filer igen.",
       "En virksomhedsejer eller administrator skriver firmasignaturen, og du udfylder dine egne oplysninger: se <emailAddresses>Opsæt firmaets mailadresser og signaturer</emailAddresses>.",
       "Hvis leveringen ikke er bekræftet, skal du tjekke sendt post hos din mailudbyder, før du skriver en ny mail.",
       "Hvis kladden ikke kan redigeres sikkert, eller ændringen ikke er bekræftet, skal du tjekke den i Gmail, før du starter en ny mail.",

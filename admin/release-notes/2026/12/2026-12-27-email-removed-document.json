@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Removed files no longer block email",
+  "changes": [
+    "When you remove a blocked document from an email on the web, its warning clears even if Nessie can’t check the remaining pictures or documents right away. Nessie checks again when you send."
+  ]
+}

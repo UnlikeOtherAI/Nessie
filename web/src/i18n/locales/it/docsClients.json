@@ -138,6 +138,7 @@
     ],
     "after": [
       "Se la bozza indica che l’invio condividerà un documento o un video da <strong>Documenti</strong>, inviando o programmando si crea un link che chiunque può aprire. Per far smettere di funzionare quel link, apri <publicDocument>i controlli di condivisione del documento</publicDocument> e disattiva <strong>Chiunque abbia il link può visualizzare il documento</strong>.",
+      "Se un file impedisce l’invio dell’email, rimuovilo dalla bozza. Nessie controllerà di nuovo gli altri file.",
       "Un proprietario o un amministratore dell’organizzazione scrive la firma aziendale, e tu compili i tuoi dati: vedi <emailAddresses>Imposta gli indirizzi email aziendali e le firme</emailAddresses>.",
       "Se la consegna non è confermata, controlla la posta inviata presso il tuo provider prima di scrivere un’altra email.",
       "Se non puoi modificare la bozza in sicurezza o l’aggiornamento non è confermato, controllala in Gmail prima di iniziare una nuova email.",

@@ -138,6 +138,7 @@
     ],
     "after": [
       "Ako nacrt kaže da će slanje podijeliti dokument ili video iz <strong>Dokumenata</strong>, slanje ili zakazivanje pravi link koji svako može otvoriti. Da biste zaustavili rad tog linka, otvorite <publicDocument>kontrole dijeljenja dokumenta</publicDocument> i isključite <strong>Svako s linkom može pregledati</strong>.",
+      "Ako datoteka sprečava slanje, uklonite je iz nacrta. Nessie će ponovo provjeriti preostale datoteke.",
       "Vlasnik organizacije ili administrator piše potpis kompanije, a vi popunjavate svoje podatke: pogledajte <emailAddresses>Postavljanje adresa e-pošte kompanije i potpisa</emailAddresses>.",
       "Ako dostava nije potvrđena, provjerite poslane poruke kod svog pružaoca usluge prije nego što napišete novi e-mail.",
       "Ako ne možete sigurno urediti nacrt ili izmjena nije potvrđena, provjerite ga u Gmailu prije nego što počnete novu poruku.",

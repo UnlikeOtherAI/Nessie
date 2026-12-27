@@ -138,6 +138,7 @@
     ],
     "after": [
       "Si el borrador indica que al enviar se compartirá un documento o un vídeo de <strong>Documentos</strong>, al enviar o programar se crea un enlace que cualquiera puede abrir. Para que ese enlace deje de funcionar, abre <publicDocument>los controles de uso compartido del documento</publicDocument> y desactiva <strong>Cualquiera con el enlace puede ver el documento</strong>.",
+      "Si un archivo impide enviar el correo, quítalo del borrador. Nessie volverá a comprobar los demás archivos.",
       "Un propietario o administrador de la organización escribe la firma de la empresa, y tú completas tus propios datos: consulta <emailAddresses>Configurar direcciones de correo de la empresa y firmas</emailAddresses>.",
       "Si no se ha confirmado la entrega, revisa la carpeta de enviados de tu proveedor antes de escribir otro correo.",
       "Si no puedes editar el borrador de forma segura o no se confirma la actualización, revísalo en Gmail antes de empezar otro correo.",
