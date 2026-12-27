@@ -138,6 +138,7 @@
     ],
     "after": [
       "Jekk l-abbozz jgħid li l-bgħit se jaqsam dokument jew video minn <strong>Dokumenti</strong>, il-bgħit jew l-iskedar joħolqu link li kulħadd jista’ jiftaħ. Biex tneħħi dak il-link, iftaħ <publicDocument>il-kontrolli tal-kondiviżjoni tad-dokument</publicDocument> u itfi <strong>Kull min għandu l-link jista’ jara</strong>.",
+      "Jekk fajl ma jħallikx tibgħat l-email, neħħih mill-abbozz. Nessie jerġa’ jiċċekkja l-fajls li jkun fadal.",
       "Sid jew amministratur tal-organizzazzjoni jikteb il-firma tal-kumpanija, u int timla d-dettalji tiegħek stess: ara <emailAddresses>Issettja l-indirizzi tal-email tal-kumpanija u l-firem</emailAddresses>.",
       "Jekk il-kunsinna mhix ikkonfermata, iċċekkja l-posta mibgħuta għand il-fornitur tiegħek qabel tikteb messaġġ ieħor.",
       "Jekk l-abbozz ma jistax jiġi editjat b’mod sikur jew il-bidla mhix ikkonfermata, iċċekkjah fil-Gmail qabel tibda email ġdida.",

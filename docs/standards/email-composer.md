@@ -71,10 +71,12 @@ Clients conversation bubble or hosted Mail reader.
 `useEmailMediaCheck` calls [the check route](email-media.md#live-check-and-link-preview)
 for a body with media hints, after a 350 ms debounce and on window focus.
 The server interprets the Markdown. The hook aborts stale checks and scopes
-results to the current team generation. Known refusals block Send or Schedule
-and show what to fix. A failed check explains that send admission will check
-again. A document that Send will share has an in-context notice. Outbox review
-uses the same check for its editable and read-only drafts.
+results to the current team generation and exact message body. Known refusals
+block Send or Schedule even if a focus refresh fails. Editing the body clears
+the previous result while the new check runs. If that check fails, the notice
+explains that send admission will check again. A document that Send will share
+has an in-context notice. Outbox review uses the same check for its editable
+and read-only drafts.
 
 [Email media](email-media.md) covers preparing and rendering the body for delivery.
 

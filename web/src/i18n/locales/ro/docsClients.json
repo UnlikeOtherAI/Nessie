@@ -138,6 +138,7 @@
     ],
     "after": [
       "Dacă ciorna spune că trimiterea va partaja un document sau un videoclip din <strong>Documente</strong>, trimiterea sau programarea creează un link pe care îl poate deschide oricine. Ca să dezactivați acest link, deschideți <publicDocument>setările de partajare ale documentului</publicDocument> și dezactivați <strong>Oricine are linkul poate vedea</strong>.",
+      "Dacă un fișier împiedică trimiterea e-mailului, eliminați-l din schiță. Nessie va verifica din nou celelalte fișiere.",
       "Un proprietar sau administrator al organizației scrie semnătura companiei, iar dvs. completați propriile date: vedeți <emailAddresses>Configurarea adreselor de e-mail ale companiei și a semnăturilor</emailAddresses>.",
       "Dacă livrarea nu este confirmată, verifică mesajele trimise în serviciul tău de e-mail înainte de a scrie alt mesaj.",
       "Dacă nu poți edita schița în siguranță sau modificarea nu este confirmată, verifică schița în Gmail înainte de a începe un e-mail nou.",

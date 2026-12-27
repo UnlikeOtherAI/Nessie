@@ -138,6 +138,7 @@
     ],
     "after": [
       "If the draft says sending will share a document or a video from <strong>Documents</strong>, sending or scheduling creates a link anyone can open. To stop that link working, open <publicDocument>the document’s sharing controls</publicDocument> and turn off <strong>Anyone with the link can view</strong>.",
+      "If a file prevents you from sending the email, remove it from the draft. Nessie checks the remaining files again.",
       "An organisation owner or admin writes the company signature, and you fill in your own details: see <emailAddresses>Set up company email addresses and signatures</emailAddresses>.",
       "If delivery is unconfirmed, check Sent with your email provider before writing another message.",
       "If Nessie can’t safely edit a draft or confirm an update, check the draft in Gmail before starting a new email.",

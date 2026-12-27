@@ -138,6 +138,7 @@
     ],
     "after": [
       "Kui mustand ütleb, et saatmine jagab dokumenti või videot jaotisest <strong>Dokumendid</strong>, siis saatmine või ajastamine loob lingi, mida keegi saab avada. Selle lingi toimimise lõpetamiseks ava <publicDocument>dokumendi jagamise seaded</publicDocument> ja lülita välja <strong>Igaüks, kellel on link, saab vaadata</strong>.",
+      "Kui fail takistab kirja saatmist, eemaldage see mustandist. Nessie kontrollib ülejäänud faile uuesti.",
       "Organisatsiooni omanik või administraator kirjutab ettevõtte allkirja ja sina täidad oma andmed: vaata <emailAddresses>Ettevõtte e-posti aadresside ja allkirjade seadistamine</emailAddresses>.",
       "Kui kohaletoimetamine pole kinnitatud, vaata enne uue kirja kirjutamist oma meiliteenuse saadetud kirjade kausta.",
       "Kui mustandit ei saa turvaliselt muuta või muudatus ei leidnud kinnitust, kontrolli seda Gmailis enne uue kirja alustamist.",

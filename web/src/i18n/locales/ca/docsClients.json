@@ -138,6 +138,7 @@
     ],
     "after": [
       "Si l’esborrany indica que en enviar es compartirà un document o un vídeo de <strong>Documents</strong>, en enviar o programar es crea un enllaç que qualsevol persona pot obrir. Per aturar que aquest enllaç funcioni, obre <publicDocument>els controls de compartició del document</publicDocument> i desactiva <strong>Qualsevol persona amb l’enllaç pot veure</strong>.",
+      "Si un fitxer impedeix l’enviament, traieu-lo de l’esborrany. Nessie tornarà a comprovar els fitxers restants.",
       "Un propietari o administrador de l’organització escriu la signatura de l’empresa, i tu omples els teus propis detalls: vegeu <emailAddresses>Configura les adreces de correu i signatures de l’empresa</emailAddresses>.",
       "Si el lliurament no està confirmat, consulteu la carpeta de correu enviat del proveïdor abans d’escriure un altre missatge.",
       "Si no pots editar l’esborrany amb seguretat o no se’n confirma l’actualització, comprova’l a Gmail abans de començar un correu nou.",

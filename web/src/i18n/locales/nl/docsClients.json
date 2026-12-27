@@ -138,6 +138,7 @@
     ],
     "after": [
       "Als het concept meldt dat verzenden een document of video uit <strong>Documenten</strong> deelt, maakt verzenden of inplannen een link die iedereen kan openen. Om die link te stoppen, open je <publicDocument>de deelinstellingen van het document</publicDocument> en zet je <strong>Iedereen met de link kan bekijken</strong> uit.",
+      "Als je de e-mail door een bestand niet kunt verzenden, verwijder dat bestand dan uit het concept. Nessie controleert de overige bestanden opnieuw.",
       "Een eigenaar of beheerder van de organisatie schrijft de handtekening van het bedrijf, en jij vult je eigen gegevens in: zie <emailAddresses>Zakelijke e-mailadressen en handtekeningen instellen</emailAddresses>.",
       "Is de bezorging niet bevestigd, controleer dan de verzonden berichten bij je e-mailprovider voordat je nog een bericht schrijft.",
       "Kun je een concept niet veilig bewerken of is de wijziging niet bevestigd? Controleer het concept in Gmail voordat je een nieuwe e-mail begint.",

@@ -287,6 +287,18 @@ try {
         await shot(state)
       }
     }
+    await go(tab, 'removed-document')
+    await notice.getByText(/ask someone who can edit it in Documents to share it/).waitFor()
+    assert.ok(await send.isDisabled())
+    assert.ok(await schedule.isDisabled())
+    await button(tab, 'Remove Trade price list.pdf').click()
+    await notice.getByText(/Couldn’t check sharing/).waitFor()
+    await pics('Taproom').waitFor()
+    assert.doesNotMatch(await notice.innerText(), /Trade price list|ask someone who can edit it/)
+    assert.ok(await send.isEnabled())
+    assert.ok(await schedule.isEnabled())
+    await shot('removed-document')
+
     await go(tab, 'new-email')
     await button(tab, 'New email').click()
     const firstEmail = tab.getByRole('dialog', { name: 'Email a customer' })

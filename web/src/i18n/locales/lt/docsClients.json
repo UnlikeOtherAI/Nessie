@@ -138,6 +138,7 @@
     ],
     "after": [
       "Jei juodraštyje nurodyta, kad siunčiant bus bendrinamas dokumentas ar vaizdo įrašas iš <strong>Dokumentai</strong>, siuntimas ar planavimas sukuria nuorodą, kurią gali atidaryti bet kas. Norėdami nutraukti tos nuorodos veikimą, atidarykite <publicDocument>dokumento bendrinimo valdymą</publicDocument> ir išjunkite <strong>Kas turi nuorodą, gali peržiūrėti</strong>.",
+      "Jei dėl failo negalite išsiųsti el. laiško, pašalinkite jį iš juodraščio. „Nessie“ dar kartą patikrins likusius failus.",
       "Organizacijos savininkas ar administratorius parašo įmonės parašą, o jūs užpildote savo duomenis: žr. <emailAddresses>Nustatykite įmonės el. pašto adresus ir parašus</emailAddresses>.",
       "Jei pristatymas nepatvirtintas, prieš rašydami kitą laišką patikrinkite išsiųstus laiškus savo pašto tarnyboje.",
       "Jei juodraščio negalima saugiai redaguoti arba pakeitimas nepatvirtintas, prieš rašydami naują laišką patikrinkite juodraštį sistemoje „Gmail“.",

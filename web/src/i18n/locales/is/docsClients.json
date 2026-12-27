@@ -138,6 +138,7 @@
     ],
     "after": [
       "Ef drögin segja að sending deili skjali eða myndbandi úr <strong>Skjöl</strong>, býr sending eða tímasetning til tengil sem hver sem er getur opnað. Til að tengillinn hætti að virka, opnaðu <publicDocument>deilistýringar skjalsins</publicDocument> og slökktu á <strong>Hver sem er með tengilinn getur skoðað</strong>.",
+      "Ef skrá kemur í veg fyrir að þú getir sent tölvupóstinn skaltu fjarlægja hana úr drögunum. Nessie athugar hinar skrárnar aftur.",
       "Eigandi eða stjórnandi fyrirtækis skrifar fyrirtækisundirskriftina og þú fyllir inn þínar eigin upplýsingar: sjá <emailAddresses>Setja upp netföng fyrirtækis og undirskriftir</emailAddresses>.",
       "Ef afhending er óstaðfest skaltu skoða sendan póst hjá póstþjónustunni áður en þú skrifar annað skeyti.",
       "Ef ekki er hægt að breyta drögum á öruggan hátt eða breyting hefur ekki verið staðfest skaltu athuga drögin í Gmail áður en þú byrjar á nýjum tölvupósti.",

@@ -138,6 +138,7 @@
     ],
     "after": [
       "Hvis utkastet sier at sending deler et dokument eller en video fra <strong>Dokumenter</strong>, lager sending eller planlegging en lenke som alle kan åpne. For å avslutte lenken åpner du <publicDocument>dokumentets delingsinnstillinger</publicDocument> og slår av <strong>Alle med lenken kan se</strong>.",
+      "Hvis en fil hindrer deg i å sende e-posten, fjerner du den fra utkastet. Nessie sjekker de resterende filene på nytt.",
       "En eier eller administrator av organisasjonen skriver firmasignaturen, og du fyller inn dine egne opplysninger: se <emailAddresses>Sett opp firmaets e-postadresser og signaturer</emailAddresses>.",
       "Hvis leveringen ikke er bekreftet, sjekk sendt e-post hos e-postleverandøren før du skriver en ny melding.",
       "Hvis utkastet ikke kan redigeres trygt eller endringen ikke er bekreftet, bør du sjekke utkastet i Gmail før du begynner på en ny e-post.",

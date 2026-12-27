@@ -109,7 +109,9 @@ export const installEmailMediaApi = (state: string | null) => {
     `[${brochure.title}](${hrefOf(brochure)})`,
   ].join('\n\n') : state === 'journey' ? 'Hi Sarah,\n\nHere is a look at Rush Brewery.'
     : `Hi Sarah,\n\n[${brochure.title}](${hrefOf(brochure)})`
-  const message = { subject: 'A guest ale from Rush', body: startingBody, trackOpens: true }
+  const bodyWithPicture = state === 'removed-document'
+    ? `${startingBody}\n\n![Taproom](${source(thumbs.documents)})` : startingBody
+  const message = { subject: 'A guest ale from Rush', body: bodyWithPicture, trackOpens: true }
   const item = OutboxItemSchema.parse({ ...seed, evidence: [], findings: [], message, agentMessage: message,
     ...(state === 'sent' ? { status: 'sent', pixelIssued: true,
       sent: { at: new Date(NOW - 30 * 60_000).toISOString(), by: 'Alex Example', conversationId: null } } : {}),
@@ -117,7 +119,8 @@ export const installEmailMediaApi = (state: string | null) => {
 
   const documentState = (pageId: string): EmailDocumentShare['state'] => {
     if (!pages.some((row) => row.id === pageId) || state === 'unavailable' || state === 'failure') return 'unavailable'
-    return state === 'blocked' ? 'cannotShare' : state === 'shared' || state === 'sent' ? 'shared' : 'willShare'
+    if (state === 'blocked' || state === 'removed-document') return 'cannotShare'
+    return state === 'shared' || state === 'sent' ? 'shared' : 'willShare'
   }
   const check = (body: string) => {
     const references = readMockBody(body)
@@ -148,7 +151,11 @@ export const installEmailMediaApi = (state: string | null) => {
       if (path === '/api/v1/comms/email-media/check' && method === 'POST') {
         const { body } = parse(EmailMediaCheckRequestSchema, JSON.parse(String(init?.body)), 'A media check')
         if (state === 'checking') await new Promise((resolve) => setTimeout(resolve, 3_000))
-        return json(check(body))
+        const report = check(body)
+        if (state === 'removed-document' && !report.documents.length) {
+          return json({ code: 'SERVICE_UNAVAILABLE', message: 'Sharing check unavailable' }, 503)
+        }
+        return json(report)
       }
       if (path === '/api/v1/comms/email-media/link-preview' && method === 'POST') {
         const request = parse(EmailLinkPreviewRequestSchema, JSON.parse(String(init?.body)), 'A video preview')

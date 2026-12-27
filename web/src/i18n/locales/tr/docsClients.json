@@ -138,6 +138,7 @@
     ],
     "after": [
       "Taslakta, gönderimin <strong>Belgeler</strong> içinden bir belgeyi ya da videoyu paylaşacağı yazıyorsa, gönderme ya da planlama herkesin açabileceği bir bağlantı oluşturur. Bu bağlantıyı kaldırmak için <publicDocument>belgenin paylaşım denetimlerini</publicDocument> açın ve <strong>Bağlantıya sahip herkes görüntüleyebilir</strong> seçeneğini kapatın.",
+      "Bir dosya e-postayı göndermenizi engelliyorsa dosyayı taslaktan kaldırın. Nessie kalan dosyaları yeniden kontrol eder.",
       "Bir kuruluş sahibi ya da yönetici şirket imzasını yazar; kendi bilgilerinizi siz doldurursunuz: bkz. <emailAddresses>Şirket e-posta adreslerini ve imzalarını kurma</emailAddresses>.",
       "Teslim onaylanmadıysa yeni bir ileti yazmadan önce e-posta sağlayıcınızdaki gönderilen iletileri kontrol edin.",
       "Taslak güvenle düzenlenemiyorsa veya değişiklik doğrulanmadıysa yeni bir e-posta yazmadan önce taslağı Gmail’de kontrol edin.",

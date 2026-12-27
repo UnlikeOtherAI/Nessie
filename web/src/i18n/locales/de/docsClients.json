@@ -138,6 +138,7 @@
     ],
     "after": [
       "Wenn der Entwurf angibt, dass das Senden ein Dokument oder Video aus <strong>Dokumente</strong> teilt, erstellt das Senden oder Planen einen Link, den jede Person öffnen kann. Damit dieser Link nicht mehr funktioniert, öffnen Sie <publicDocument>die Teilen-Einstellungen des Dokuments</publicDocument> und schalten <strong>Alle mit dem Link können das Dokument ansehen</strong> aus.",
+      "Wenn eine Datei den Versand verhindert, entfernen Sie sie aus dem Entwurf. Nessie prüft die übrigen Dateien erneut.",
       "Ein Besitzer oder Administrator der Organisation schreibt die Firmensignatur, und Sie tragen Ihre eigenen Angaben ein. Siehe <emailAddresses>Firmen-E-Mail-Adressen und Signaturen einrichten</emailAddresses>.",
       "Ist die Zustellung unklar, prüfe den Ordner für gesendete Nachrichten bei deinem Anbieter, bevor du eine weitere E-Mail schreibst.",
       "Lässt sich ein Entwurf nicht sicher bearbeiten oder ist die Änderung unbestätigt, prüfe ihn in Gmail, bevor du eine neue E-Mail beginnst.",

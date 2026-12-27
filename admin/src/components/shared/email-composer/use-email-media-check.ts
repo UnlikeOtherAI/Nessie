@@ -49,7 +49,7 @@ export const useEmailMediaCheck = (
   const { generation } = useTeamContentContext()
   // Only the server interprets the Markdown and identifies media. These hints avoid a request for ordinary prose.
   const candidate = Boolean(check && (body.includes('![') || body.includes('/documents/')))
-  const [last, setLast] = useState<{ report: EmailMediaCheck; generation: string } | null>(null)
+  const [last, setLast] = useState<{ report: EmailMediaCheck; generation: string; body: string } | null>(null)
   const [settled, setSettled] = useState<{ body: string; failed: boolean; generation: string; refresh: number }>()
   const [refresh, setRefresh] = useState(0)
   const [attempt, setAttempt] = useState<{ error: unknown; body: string; generation: string; refresh: number }>()
@@ -68,7 +68,7 @@ export const useEmailMediaCheck = (
     const timer = window.setTimeout(() => {
       void check(body, controller.signal).then((report) => {
         if (controller.signal.aborted) return
-        setLast({ report, generation })
+        setLast({ report, generation, body })
         setSettled({ body, failed: false, generation, refresh })
       }).catch(() => {
         if (!controller.signal.aborted) setSettled({ body, failed: true, generation, refresh })
@@ -82,7 +82,8 @@ export const useEmailMediaCheck = (
     }
   }, [body, candidate, check, generation, refresh])
 
-  const report = candidate && last?.generation === generation ? last.report : null
+  // Keep known refusals during a focus refresh only for the body that was checked.
+  const report = candidate && last?.generation === generation && last.body === body ? last.report : null
   const current = settled?.generation === generation && settled.body === body ? settled : undefined
   const rechecked = current && !current.failed && current.refresh > (attempt?.refresh ?? 0)
   const sendProblems = candidate && attempt?.generation === generation && attempt.body === body && !rechecked

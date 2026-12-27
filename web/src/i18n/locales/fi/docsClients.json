@@ -138,6 +138,7 @@
     ],
     "after": [
       "Jos luonnoksessa lukee, että lähettäminen jakaa dokumentin tai videon kohdasta <strong>Dokumentit</strong>, lähettäminen tai ajastaminen luo linkin, jonka kuka tahansa voi avata. Voit estää linkin toimimisen avaamalla <publicDocument>dokumentin jakoasetukset</publicDocument> ja poistamalla käytöstä kohdan <strong>Kuka tahansa linkin kanssa voi katsella</strong>.",
+      "Jos tiedosto estää viestin lähettämisen, poista se luonnoksesta. Nessie tarkistaa muut tiedostot uudelleen.",
       "Organisaation omistaja tai ylläpitäjä kirjoittaa yrityksen allekirjoituksen, ja sinä täytät omat tietosi: katso <emailAddresses>Yhteisten sähköpostiosoitteiden ja allekirjoitusten määrittäminen</emailAddresses>.",
       "Jos toimitusta ei ole vahvistettu, tarkista sähköpostipalvelun lähetetyt viestit ennen uuden viestin kirjoittamista.",
       "Jos luonnosta ei voi muokata turvallisesti tai muutosta ei ole vahvistettu, tarkista luonnos Gmailissa ennen uuden viestin aloittamista.",

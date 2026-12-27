@@ -138,6 +138,7 @@
     ],
     "after": [
       "Mura ndeir an dréacht go roinnfidh an seoladh doiciméad nó físeán ó <strong>Doiciméid</strong>, cruthaíonn an seoladh nó an sceidealú nasc ar féidir le duine ar bith é a oscailt. Chun an nasc sin a chur as feidhm, oscail <publicDocument>rialuithe roinnte an doiciméid</publicDocument> agus cas as <strong>Is féidir le gach duine a bhfuil an nasc acu féachaint</strong>.",
+      "Má chuireann comhad cosc ort an ríomhphost a sheoladh, bain den dréacht é. Seiceálfaidh Nessie na comhaid eile arís.",
       "Scríobhann úinéir nó riarthóir eagraíochta an síniú comhlachta, agus líonann tusa isteach do shonraí féin: féach <emailAddresses>Socraigh seoltaí ríomhphoist agus sínithe na cuideachta</emailAddresses>.",
       "Mura bhfuil an seachadadh deimhnithe, seiceáil na teachtaireachtaí seolta i do sheirbhís ríomhphoist sula scríobhann tú teachtaireacht eile.",
       "Mura féidir an dréacht a chur in eagar go sábháilte nó mura bhfuil an t-athrú deimhnithe, seiceáil an dréacht in Gmail sula dtosaíonn tú ríomhphost nua.",
