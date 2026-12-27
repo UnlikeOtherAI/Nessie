@@ -258,7 +258,7 @@
       "Åpne en rad for å se tilkoblingsstatus og funksjoner under <strong>Oversikt</strong>. Velg <strong>Datamaskinøkter</strong> på listesiden for å se økter på alle datamaskinene. Hvis flere økter ikke lastes inn, velger du <strong>Prøv igjen</strong> for å laste inn siden som mangler.",
       "For et prosjekts datamaskiner åpner du prosjektets <strong>Innstillinger</strong> › <strong>Datamaskiner</strong>. Hvis en lokal mappeendring trenger godkjenning fra deg, bruker du <strong>Se gjennom endringer</strong> over listen.",
       "<strong>På nett</strong> betyr at maskinen er tilkoblet. Kontroller <strong>Personer</strong> og <strong>Agenter</strong> på datamaskinens side for tilgang. Hvis maskinen er <strong>Frakoblet</strong> eller <strong>Slått av</strong>, følger du <recovery>Få en datamaskin på nett</recovery>.",
-      "Hvis øktlisten er tom, kan du be en agent med tilgang til datamaskinen om å starte en økt. Hvis Nessie venter på T3 Code, lar du T3 Code og Nessie Computer kjøre."
+      "Hvis øktlisten er tom, kan du be en agent med tilgang til datamaskinen om å starte en økt. Hvis Nessie venter på T3 Code, lar du T3 Code og Nessie Computer kjøre. Hvis du velger en kilde, gjelder meldingen om at det ikke finnes økter bare den kilden."
     ]
   },
   "overview": {

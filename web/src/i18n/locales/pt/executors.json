@@ -258,7 +258,7 @@
       "Abra uma linha para ver o estado da conexão e os recursos do computador em <strong>Visão geral</strong>. Na página da lista, escolha <strong>Sessões dos computadores</strong> para ver todas as sessões. Se as sessões seguintes não forem carregadas, escolha <strong>Tentar novamente</strong> para carregar a página em falta.",
       "Para os computadores de um projeto, abra <strong>Configurações</strong> › <strong>Computadores</strong> desse projeto. Se uma alteração em uma pasta local precisar da sua aprovação, use <strong>Revisar edições</strong> acima da lista.",
       "<strong>Online</strong> significa que a máquina está conectada. Confira <strong>Pessoas</strong> e <strong>Agentes</strong> na página do computador para ver o acesso. Se a máquina estiver <strong>Offline</strong> ou <strong>Desativado</strong>, siga <recovery>Coloque um computador novamente online</recovery>.",
-      "Se a lista de sessões estiver vazia, peça a um agente com acesso ao computador que inicie uma sessão. Se o Nessie estiver à espera do T3 Code, mantenha o T3 Code e o Nessie Computer em execução."
+      "Se a lista de sessões estiver vazia, peça a um agente com acesso ao computador que inicie uma sessão. Se o Nessie estiver à espera do T3 Code, mantenha o T3 Code e o Nessie Computer em execução. Se filtrar por origem, a mensagem de que não há sessões refere-se apenas a essa origem."
     ]
   },
   "overview": {

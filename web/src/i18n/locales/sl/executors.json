@@ -258,7 +258,7 @@
       "Odprite vrstico. V razdelku <strong>Pregled</strong> vidite stanje povezave in zmožnosti računalnika. Za ogled vseh sej na strani s seznamom izberite <strong>Seje v računalnikih</strong>. Če se naslednje seje ne naložijo, izberite <strong>Poskusi znova</strong>, da naložite manjkajočo stran.",
       "Za računalnike projekta odprite projektove <strong>Nastavitve</strong> › <strong>Računalniki</strong>. Če sprememba lokalne mape potrebuje vašo odobritev, nad seznamom uporabite <strong>Preglej spremembe</strong>.",
       "<strong>Na spletu</strong> pomeni, da je naprava povezana. Na strani računalnika preverite <strong>Ljudje</strong> in <strong>Agenti</strong> za dostop. Če je naprava <strong>Brez povezave</strong> ali <strong>Izklopljena</strong>, sledite <recovery>Obnovite povezavo računalnika</recovery>.",
-      "Če je seznam sej prazen, prosite agenta z dostopom do računalnika, naj začne sejo. Če Nessie čaka na T3 Code, naj programa T3 Code in Nessie Computer ostaneta zagnana."
+      "Če je seznam sej prazen, prosite agenta z dostopom do računalnika, naj začne sejo. Če Nessie čaka na T3 Code, naj programa T3 Code in Nessie Computer ostaneta zagnana. Če izberete vir, se sporočilo, da ni sej, nanaša samo na ta vir."
     ]
   },
   "overview": {

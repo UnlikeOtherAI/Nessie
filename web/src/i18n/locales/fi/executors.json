@@ -258,7 +258,7 @@
       "Avaa rivi. <strong>Yleiskatsaus</strong> näyttää tietokoneen yhteyden tilan ja toiminnot. Näet kaikkien tietokoneiden istunnot valitsemalla luettelosivulla <strong>Tietokoneiden istunnot</strong>. Jos lisää istuntoja ei lataudu, lataa puuttuva sivu valitsemalla <strong>Yritä uudelleen</strong>.",
       "Jos kyseessä on projektin tietokone, avaa projektin <strong>Asetukset</strong> › <strong>Tietokonet</strong>. Jos paikallisen kansion muutos vaatii hyväksynnän, valitse luettelon yläpuolella oleva <strong>Tarkista muokkaukset</strong>.",
       "<strong>Online</strong> tarkoittaa, että laite on yhdistetty. Tarkista käyttöoikeudet tietokoneen sivulta <strong>Ihmiset</strong> ja <strong>Agentit</strong>. Jos laite on <strong>Offline</strong> tai <strong>Pois päältä</strong>, noudata ohjeita <recovery>Tietokoneen palauttaminen verkkoon</recovery>.",
-      "Jos istuntoluettelo on tyhjä, pyydä agenttia, jolla on pääsy tietokoneelle, aloittamaan istunto. Jos Nessie odottaa T3 Codea, pidä T3 Code ja Nessie Computer käynnissä."
+      "Jos istuntoluettelo on tyhjä, pyydä agenttia, jolla on pääsy tietokoneelle, aloittamaan istunto. Jos Nessie odottaa T3 Codea, pidä T3 Code ja Nessie Computer käynnissä. Jos valitset lähteen, ilmoitus istuntojen puuttumisesta koskee vain sitä."
     ]
   },
   "overview": {

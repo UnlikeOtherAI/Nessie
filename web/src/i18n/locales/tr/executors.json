@@ -258,7 +258,7 @@
       "Bir satırı açarak <strong>Genel bakış</strong> bölümünde bilgisayarın bağlantı durumunu ve özelliklerini görebilirsiniz. Tüm oturumları görmek için liste sayfasında <strong>Bilgisayar oturumları</strong> seçeneğini belirleyin. Diğer oturumlar yüklenmezse eksik sayfayı yüklemek için <strong>Yeniden dene</strong> seçeneğini belirleyin.",
       "İçiçinde bir proje’s computers, open that proje’s <strong>ayarlar</strong> › <strong>Computers</strong>. Eğer bir local folder change needs sizin approval, use <strong>Review edits</strong> above list.",
       "<strong>Online</strong> means machine olur connected. Kontrol edin <strong>kişiler</strong> ve <strong>ajanlar</strong> üzerinde computer’s sayfa for erişim. Eğer machine olur <strong>Offline</strong> veya <strong>Turned off</strong>, follow <recovery>Get bir computer back online</recovery>.",
-      "Oturum listesi boşsa bilgisayara erişimi olan bir ajandan oturum başlatmasını isteyin. Nessie, T3 Code’u bekliyorsa T3 Code ve Nessie Computer’ı çalışır durumda tutun."
+      "Oturum listesi boşsa bilgisayara erişimi olan bir ajandan oturum başlatmasını isteyin. Nessie, T3 Code’u bekliyorsa T3 Code ve Nessie Computer’ı çalışır durumda tutun. Bir kaynak seçerseniz oturum olmadığına ilişkin ileti yalnızca o kaynak için geçerlidir."
     ]
   },
   "overview": {

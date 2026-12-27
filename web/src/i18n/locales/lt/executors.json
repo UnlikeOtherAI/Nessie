@@ -258,7 +258,7 @@
       "Atverkite eilutę. Skiltyje <strong>Apžvalga</strong> matysite ryšio būseną ir kompiuterio galimybes. Norėdami peržiūrėti visus seansus, sąrašo puslapyje pasirinkite <strong>Kompiuterių seansai</strong>. Jei nepavyksta įkelti daugiau seansų, pasirinkite <strong>Bandyti dar kartą</strong>, kad įkeltumėte trūkstamą puslapį.",
       "Projekto kompiuteriams atidarykite projekto <strong>Nustatymai</strong> › <strong>Kompiuteriai</strong>. Jei vietinio aplanko pakeitimui reikia jūsų patvirtinimo, virš sąrašo naudokite <strong>Peržiūrėti pakeitimus</strong>.",
       "<strong>Prisijungęs</strong> reiškia, kad mašina prijungta. Kompiuterio puslapyje patikrinkite <strong>Žmonės</strong> ir <strong>Agentai</strong>, kad sužinotumėte apie prieigą. Jei mašina yra <strong>Neprisijungusi</strong> arba <strong>Išjungta</strong>, vykdykite <recovery>Grąžinti kompiuterį į tinklą</recovery>.",
-      "Jei seansų sąrašas tuščias, paprašykite prieigą prie kompiuterio turinčio agento pradėti seansą. Jei „Nessie“ laukia „T3 Code“, palikite „T3 Code“ ir „Nessie Computer“ veikti."
+      "Jei seansų sąrašas tuščias, paprašykite prieigą prie kompiuterio turinčio agento pradėti seansą. Jei „Nessie“ laukia „T3 Code“, palikite „T3 Code“ ir „Nessie Computer“ veikti. Jei pasirinkote šaltinį, pranešimas, kad seansų nėra, taikomas tik tam šaltiniui."
     ]
   },
   "overview": {

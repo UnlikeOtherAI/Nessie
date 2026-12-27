@@ -22473,6 +22473,59 @@
         }
       }
     },
+    "executors.catalog.emptyReported": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro tento zdroj zatím nebyly nahlášeny žádné konverzace."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für diese Quelle wurden noch keine Sitzungen gemeldet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No sessions have been reported for this source."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No sessions have been reported for this source."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No sessions have been reported for this source."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha comunicado ninguna sesión de este origen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune session n’a été signalée pour cette source."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non sono state segnalate sessioni per questa origine."
+          }
+        }
+      }
+    },
     "executors.catalog.monitor": {
       "extractionState": "manual",
       "localizations": {

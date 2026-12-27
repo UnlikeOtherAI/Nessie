@@ -107,7 +107,11 @@ private struct DevReportedSessions: View {
   var body: some View {
     DevRead(api: api, path: path(), loadingKey: "work.loading", errorKey: "work.loadError",
             revision: revision) { data in
-      ForEach(data["sections"].items.filter { $0["availability"].text == "reported" }, id: \.self) { section in
+      let reported = data["sections"].items.filter { $0["availability"].text == "reported" }
+      if source != "all" && reported.allSatisfy({ $0["rows"].items.isEmpty }) {
+        NessieNotice(devText("executors.catalog.emptyReported"))
+      }
+      ForEach(reported, id: \.self) { section in
         let provider = section["source"].text
         if !section["rows"].items.isEmpty {
           Section {

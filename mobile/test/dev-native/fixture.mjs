@@ -15,7 +15,8 @@ export function createNativeDevFixture() {
   let t3 = createSteeringSession(machines.machines[0])
   /** Every write the app or the page made, newest last: method and address only. */
   let writes = []
-  const answers = () => createDevWorkAnswers({ empty: () => empty, machines: () => machines.machines, noT3: false })
+  const answers = () => createDevWorkAnswers({ empty: () => empty, machines: () => machines.machines,
+    noT3: false, otherSessions: process.env.DEV_NATIVE_SESSION_FILTERS === '1' })
   let answer = answers()
 
   const control = (method, action) => {
@@ -93,7 +94,8 @@ function createSteeringSession(machine) {
     counts: () => ({ submitted, delivered: attempts.size }),
     respond(path, request, empty) {
       const method = request.method()
-      if (path === list && method === 'GET') return { json: { data: empty ? [] : [{
+      const selected = new URL(request.url()).searchParams.get('executorId')
+      if (path === list && method === 'GET') return { json: { data: empty || (selected && selected !== machine.id) ? [] : [{
         executorId: machine.id, label: machine.label, enabled: true, available: true, serviceOnly: false,
         snapshot: { environmentId, rows: [row], more: false },
       }] } }

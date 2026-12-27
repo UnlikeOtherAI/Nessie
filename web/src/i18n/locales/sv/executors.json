@@ -258,7 +258,7 @@
       "Öppna en rad för att se anslutningsstatus och funktioner under <strong>Översikt</strong>. Välj <strong>Datorsessioner</strong> på listsidan för att se sessioner på alla dina datorer. Om fler sessioner inte läses in väljer du <strong>Försök igen</strong> för att läsa in sidan som saknas.",
       "För ett projekts datorer öppnar du projektets <strong>Inställningar</strong> › <strong>Datorer</strong>. Om en lokal mappändring behöver ditt godkännande använder du <strong>Granska ändringar</strong> ovanför listan.",
       "<strong>Online</strong> betyder att maskinen är ansluten. Kontrollera <strong>Personer</strong> och <strong>Agenter</strong> på datorns sida för åtkomst. Om maskinen är <strong>Offline</strong> eller <strong>Avstängd</strong> följer du <recovery>Få en dator online igen</recovery>.",
-      "Om listan över sessioner är tom kan du be en agent med åtkomst till datorn att starta en session. Om Nessie väntar på T3 Code ska du låta T3 Code och Nessie Computer vara igång."
+      "Om listan över sessioner är tom kan du be en agent med åtkomst till datorn att starta en session. Om Nessie väntar på T3 Code ska du låta T3 Code och Nessie Computer vara igång. Om du väljer en källa gäller meddelandet om att det saknas sessioner bara den källan."
     ]
   },
   "overview": {

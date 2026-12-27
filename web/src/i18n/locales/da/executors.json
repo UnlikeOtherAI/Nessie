@@ -258,7 +258,7 @@
       "Åbn en række for at se computerens forbindelse og funktioner under <strong>Oversigt</strong>. Vælg <strong>Computersessioner</strong> på listesiden for at se sessioner på tværs af computere. Hvis flere sessioner ikke indlæses, skal du vælge <strong>Prøv igen</strong> for at hente den manglende side.",
       "For et projekts computere skal du åbne projektets <strong>Indstillinger</strong> › <strong>Computere</strong>. Hvis en lokal mappeændring kræver din godkendelse, skal du bruge <strong>Gennemgå ændringer</strong> over listen.",
       "<strong>Online</strong> betyder, at maskinen er forbundet. Kontrollér <strong>Personer</strong> og <strong>Agenter</strong> på computerens side for adgang. Hvis maskinen er <strong>Offline</strong> eller <strong>Slået fra</strong>, skal du følge <recovery>Få en computer online igen</recovery>.",
-      "Hvis listen over sessioner er tom, kan du bede en agent med adgang til computeren om at starte en session. Hvis Nessie venter på T3 Code, skal du lade T3 Code og Nessie Computer køre."
+      "Hvis listen over sessioner er tom, kan du bede en agent med adgang til computeren om at starte en session. Hvis Nessie venter på T3 Code, skal du lade T3 Code og Nessie Computer køre. Hvis du vælger en kilde, gælder beskeden om manglende sessioner kun den kilde."
     ]
   },
   "overview": {

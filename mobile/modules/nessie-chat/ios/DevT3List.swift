@@ -87,6 +87,7 @@ struct DevThreads: View {
 
   /// Why there is no row to show, most useful reason first.
   private var emptyKey: String {
+    if machine != nil && lists.isEmpty { return "executors.localT3.empty" }
     let shown = lists.filter { $0["enabled"].yes && !$0["serviceOnly"].yes }
     if shown.isEmpty { return lists.contains { $0["enabled"].yes } ? "executors.localT3.serviceOnly" : "nav.t3Off" }
     let answering = shown.filter { $0["available"].yes }
