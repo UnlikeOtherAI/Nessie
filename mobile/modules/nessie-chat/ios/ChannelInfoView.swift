@@ -28,7 +28,7 @@ import SwiftUI
   @State private var remindersError: String?
   @State private var cancellingReminders: Set<String> = []
 
-  @State private var roomFields = ChannelInfoRoomEditor.Fields()
+  @State private var roomFields: ChannelInfoRoomEditor.Fields
   @State private var webhookFields = ChannelInfoWebhooks.Fields()
 
   // Notifications
@@ -57,6 +57,7 @@ import SwiftUI
     self.onChannelUpdated = onChannelUpdated
     _section = State(initialValue: initialSection)
     _channel = State(initialValue: initialChannel)
+    _roomFields = State(initialValue: ChannelInfoRoomEditor.Fields(initialChannel ?? .null))
   }
 
   private var activeChannel: ChatValue { channel ?? initialChannel ?? .null }
@@ -123,8 +124,12 @@ import SwiftUI
   }
 
   private func applyUpdatedChannel(_ fresh: ChatValue) {
+    applyRoomUpdate(fresh, nil)
+  }
+
+  private func applyRoomUpdate(_ fresh: ChatValue, _ submitted: ChannelInfoDraft?) {
+    roomFields.accept(fresh, replacing: submitted ?? ChannelInfoDraft(activeChannel))
     channel = fresh
-    roomFields.syncDraftFields(from: fresh)
     onChannelUpdated(fresh)
   }
 
@@ -136,8 +141,8 @@ import SwiftUI
       let detail = try await api.get("/api/v1/messaging/channels/" + channelID, forceNetwork: true)
       let fresh = detail["channel"].id.isEmpty ? detail : detail["channel"]
       if !Task.isCancelled, fresh.id == channelID, activeChannel == before {
+        roomFields.accept(fresh, replacing: ChannelInfoDraft(before))
         channel = fresh
-        roomFields.syncDraftFields(from: fresh)
       }
       loadError = nil
     } catch where !Task.isCancelled {
@@ -236,9 +241,6 @@ import SwiftUI
     .background { palette.surface.ignoresSafeArea(edges: .bottom) }
     .foregroundStyle(palette.text)
     .tint(palette.link)
-    .onAppear {
-      if initialChannel != nil && roomFields.needsInitialLabel { roomFields.syncDraftFields(from: activeChannel) }
-    }
     .onChange(of: initialSection) { _, next in section = next }
     .task(id: channelID + "/" + threadID) { await loadAll() }
   }
@@ -378,7 +380,7 @@ import SwiftUI
         ChannelInfoRoomEditor(
           api: api, channelID: channelID, activeChannel: activeChannel, canManage: canManage,
           canConfigureAnnouncements: canConfigureAnnouncements, isArchived: isArchived,
-          navigate: navigate, applyUpdatedChannel: applyUpdatedChannel, fields: $roomFields
+          navigate: navigate, applyUpdatedChannel: applyRoomUpdate, fields: $roomFields
         )
       }
     }

@@ -119,7 +119,7 @@
   "settings": {
     "title": "Mainīt kanāla iestatījumus",
     "text": [
-      "Nospiediet <strong>Details</strong> kanāla galvenē. Jebkurš kanāla dalībnieks var mainīt tā iestatījumus, tāpat kā organizācijas īpašnieks vai administrators. Visi pārējie tos var lasīt. Izmaiņas tiek saglabātas, kamēr tās veicat. Ja tīmekļa lietotnē neizdodas saglabāt izvēli, nospiediet “Mēģināt vēlreiz”, lai atkārtoti nosūtītu to pašu izvēli."
+      "Nospiediet <strong>Details</strong> kanāla galvenē. Jebkurš kanāla dalībnieks var mainīt tā iestatījumus, tāpat kā organizācijas īpašnieks vai administrators. Visi pārējie tos var lasīt. Tīmeklī izmaiņas tiek saglabātas automātiski. Ja neizdodas saglabāt tekstu vai izvēli, nospiediet “Mēģināt vēlreiz”. Mobilajā lietotnē pēc teksta rediģēšanas pieskarieties “Saglabāt”."
     ],
     "steps": [
       "Atveriet <strong>Details</strong> un paliekiet cilnē <strong>General</strong>.",

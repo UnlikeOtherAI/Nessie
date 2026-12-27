@@ -119,7 +119,7 @@
   "settings": {
     "title": "Endre innstillingene for en kanal",
     "text": [
-      "Trykk på <strong>Detaljer</strong> i kanalens topp. Alle medlemmer av kanalen kan endre innstillingene, og det samme kan en eier eller administrator i organisasjonen. Alle andre kan lese dem. Endringer lagres etter hvert som du gjør dem. Hvis valget ditt ikke blir lagret i nettappen, trykker du på Prøv igjen for å sende det samme valget på nytt."
+      "Trykk på <strong>Detaljer</strong> i kanalens topp. Alle medlemmer av kanalen kan endre innstillingene, og det samme kan en eier eller administrator i organisasjonen. Alle andre kan lese dem. På nett lagres endringer automatisk. Hvis teksten eller valget ditt ikke blir lagret, trykker du på Prøv igjen. På mobilen trykker du på Lagre etter at du har redigert teksten."
     ],
     "steps": [
       "Åpne <strong>Detaljer</strong> og bli på <strong>Generelt</strong>.",

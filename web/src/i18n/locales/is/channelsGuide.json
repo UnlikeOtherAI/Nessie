@@ -119,7 +119,7 @@
   "settings": {
     "title": "Breyttu stillingum rásar",
     "text": [
-      "Ýttu á <strong>Upplýsingar</strong> í haus rásarinnar. Sérhver meðlimur rásarinnar getur breytt stillingum hennar, og það getur eigandi eða stjórnandi fyrirtækisins líka. Allir aðrir geta lesið þær. Breytingar vistast jafnóðum og þú gerir þær. Ef valið vistast ekki í vefforritinu skaltu ýta á Reyna aftur til að senda sama val aftur."
+      "Ýttu á <strong>Upplýsingar</strong> í haus rásarinnar. Sérhver meðlimur rásarinnar getur breytt stillingum hennar, og það getur eigandi eða stjórnandi fyrirtækisins líka. Allir aðrir geta lesið þær. Á vefnum vistast breytingar sjálfkrafa. Ef textinn eða valið vistast ekki skaltu ýta á Reyna aftur. Í símanum skaltu ýta á Vista eftir að þú hefur breytt textanum."
     ],
     "steps": [
       "Opnaðu <strong>Upplýsingar</strong> og vertu áfram á <strong>Almennt</strong>.",

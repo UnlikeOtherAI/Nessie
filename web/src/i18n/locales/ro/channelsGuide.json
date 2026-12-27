@@ -119,7 +119,7 @@
   "settings": {
     "title": "Schimbați setările unui canal",
     "text": [
-      "Apăsați <strong>Detalii</strong> în antetul canalului. Orice membru al canalului îi poate schimba setările, la fel ca un proprietar sau administrator al organizației. Ceilalți le pot citi. Modificările se salvează pe măsură ce le faceți. Dacă opțiunea nu se salvează în aplicația web, apăsați „Reîncercați” pentru a retrimite aceeași opțiune."
+      "Apăsați <strong>Detalii</strong> în antetul canalului. Orice membru al canalului îi poate schimba setările, la fel ca un proprietar sau administrator al organizației. Ceilalți le pot citi. Pe web, modificările se salvează automat. Dacă textul sau opțiunea nu se salvează, apăsați „Reîncercați”. Pe telefon, atingeți „Salvați” după ce editați textul."
     ],
     "steps": [
       "Deschideți <strong>Detalii</strong> și rămâneți la <strong>General</strong>.",

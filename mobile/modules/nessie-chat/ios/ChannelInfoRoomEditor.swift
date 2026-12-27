@@ -3,9 +3,7 @@ import SwiftUI
 /// General settings for standard rooms. The enclosing Details screen owns the edits across section changes.
 @MainActor struct ChannelInfoRoomEditor: View {
   struct Fields {
-    fileprivate var draftLabel = ""
-    fileprivate var draftTopic = ""
-    fileprivate var draftDescription = ""
+    fileprivate var draft: ChannelInfoDraft
     fileprivate var savingForm = false
     fileprivate var formError: String?
     fileprivate var formNotice: String?
@@ -15,14 +13,10 @@ import SwiftUI
     fileprivate var confirmArchive = false
     fileprivate var confirmDelete = false
 
-    init() {}
+    init(_ channel: ChatValue) { draft = ChannelInfoDraft(channel) }
 
-    var needsInitialLabel: Bool { draftLabel.isEmpty }
-
-    mutating func syncDraftFields(from fresh: ChatValue) {
-      draftLabel = fresh["label"].text
-      draftTopic = fresh["topic"].text
-      draftDescription = fresh["description"].text
+    mutating func accept(_ fresh: ChatValue, replacing previous: ChannelInfoDraft) {
+      draft.accept(fresh, replacing: previous)
     }
   }
 
@@ -34,42 +28,32 @@ import SwiftUI
   let canConfigureAnnouncements: Bool
   let isArchived: Bool
   let navigate: (String) -> Void
-  let applyUpdatedChannel: (ChatValue) -> Void
+  let applyUpdatedChannel: (ChatValue, ChannelInfoDraft?) -> Void
   @Binding var fields: Fields
 
   private var formDirty: Bool {
-    let normLabel = ChatChannelSlug.normalize(fields.draftLabel)
-    let savedLabel = activeChannel["label"].text
-    let savedTopic = activeChannel["topic"].text
-    let savedDesc = activeChannel["description"].text
-    return (!normLabel.isEmpty && normLabel != savedLabel)
-      || fields.draftTopic.trimmingCharacters(in: .whitespacesAndNewlines) != savedTopic
-      || fields.draftDescription.trimmingCharacters(in: .whitespacesAndNewlines) != savedDesc
+    !fields.draft.changes(from: activeChannel, normalizedLabel: ChatChannelSlug.normalize(fields.draft.label)).isEmpty
   }
 
   @MainActor private func saveRoomFields() {
     guard canManage, !fields.savingForm else { return }
-    let label = ChatChannelSlug.normalize(fields.draftLabel)
+    let submitted = fields.draft
+    let label = ChatChannelSlug.normalize(submitted.label)
     guard !label.isEmpty else {
       fields.formError = L("A channel needs a name.")
       return
     }
+    let body = submitted.changes(from: activeChannel, normalizedLabel: label)
+    guard !body.isEmpty else { return }
     fields.savingForm = true
     fields.formError = nil
     fields.formNotice = nil
     Task {
       defer { fields.savingForm = false }
-      let topic = fields.draftTopic.trimmingCharacters(in: .whitespacesAndNewlines)
-      let desc = fields.draftDescription.trimmingCharacters(in: .whitespacesAndNewlines)
-      let body: [String: Any] = [
-        "label": label,
-        "topic": topic.isEmpty ? NSNull() : topic,
-        "description": desc.isEmpty ? NSNull() : desc,
-      ]
       do {
         let fresh = try await api.get("/api/v1/messaging/channels/" + channelID, "PATCH", body)
-        applyUpdatedChannel(fresh)
-        fields.formNotice = L("Saved")
+        applyUpdatedChannel(fresh, submitted)
+        fields.formNotice = fields.draft == ChannelInfoDraft(fresh) ? L("Saved") : nil
       } catch {
         let taken = (error as? ChatFailure)?.code == "CHANNEL_SLUG_CONFLICT"
         fields.formError = taken ? L("details.nameTaken") : chatFormError(error, "details.saveFailed")
@@ -85,7 +69,7 @@ import SwiftUI
       defer { fields.visibilityBusy = false }
       do {
         let fresh = try await api.get("/api/v1/messaging/channels/" + channelID, "PATCH", ["visibility": next])
-        applyUpdatedChannel(fresh)
+        applyUpdatedChannel(fresh, nil)
       } catch {
         fields.formError = chatFormError(error, "details.saveFailed")
       }
@@ -100,7 +84,7 @@ import SwiftUI
       defer { fields.announcementBusy = false }
       do {
         let fresh = try await api.get("/api/v1/messaging/channels/" + channelID, "PATCH", [key: next])
-        applyUpdatedChannel(fresh)
+        applyUpdatedChannel(fresh, nil)
       } catch {
         fields.formError = chatFormError(error, "details.saveFailed")
       }
@@ -116,7 +100,7 @@ import SwiftUI
       defer { fields.lifecycleBusy = false }
       do {
         let fresh = try await api.get(route, "POST", [:])
-        if !fresh.id.isEmpty { applyUpdatedChannel(fresh) }
+        if !fresh.id.isEmpty { applyUpdatedChannel(fresh, nil) }
         NotificationCenter.default.post(name: Notification.Name("NessieChannelsShouldReload"), object: nil)
       } catch {
         fields.formError = chatFormError(error, "details.saveFailed")
@@ -149,13 +133,13 @@ import SwiftUI
       }
       VStack(alignment: .leading, spacing: 4) {
         Text(L("Name")).font(.caption).foregroundStyle(palette.textMuted)
-        TextField(L("Name"), text: $fields.draftLabel)
+        TextField(L("Name"), text: $fields.draft.label)
           .textInputAutocapitalization(.never)
           .autocorrectionDisabled()
           .disabled(!canManage)
-          .onChange(of: fields.draftLabel) { _, next in
+          .onChange(of: fields.draft.label) { _, next in
             let filtered = ChatChannelSlug.editing(next)
-            if filtered != next { fields.draftLabel = filtered }
+            if filtered != next { fields.draft.label = filtered }
           }
         Text(L("details.nameRules")).font(.caption).foregroundStyle(palette.textMuted)
       }.listRowBackground(palette.surface)
@@ -163,23 +147,23 @@ import SwiftUI
       VStack(alignment: .leading, spacing: 4) {
         Text(L("Topic")).font(.caption).foregroundStyle(palette.textMuted)
         TextField(
-          L("Topic"), text: $fields.draftTopic,
+          L("Topic"), text: $fields.draft.topic,
           prompt: Text(L("details.channelAbout")).foregroundColor(palette.textMuted))
           .disabled(!canManage)
-          .onChange(of: fields.draftTopic) { _, next in
-            if next.count > 500 { fields.draftTopic = String(next.prefix(500)) }
+          .onChange(of: fields.draft.topic) { _, next in
+            if next.count > 500 { fields.draft.topic = String(next.prefix(500)) }
           }
       }.listRowBackground(palette.surface)
 
       VStack(alignment: .leading, spacing: 4) {
         Text(L("Description")).font(.caption).foregroundStyle(palette.textMuted)
         TextField(
-          L("Description"), text: $fields.draftDescription,
+          L("Description"), text: $fields.draft.description,
           prompt: Text(L("details.longDescription")).foregroundColor(palette.textMuted), axis: .vertical)
           .lineLimit(3...6)
           .disabled(!canManage)
-          .onChange(of: fields.draftDescription) { _, next in
-            if next.count > 2000 { fields.draftDescription = String(next.prefix(2000)) }
+          .onChange(of: fields.draft.description) { _, next in
+            if next.count > 2000 { fields.draft.description = String(next.prefix(2000)) }
           }
       }.listRowBackground(palette.surface)
 
@@ -189,7 +173,7 @@ import SwiftUI
           .listRowBackground(palette.surface)
       }
 
-      if let formNotice = fields.formNotice {
+      if let formNotice = fields.formNotice, fields.draft == ChannelInfoDraft(activeChannel) {
         Text(formNotice).font(.footnote).foregroundStyle(palette.textMuted).listRowBackground(palette.surface)
       }
       if let formError = fields.formError {

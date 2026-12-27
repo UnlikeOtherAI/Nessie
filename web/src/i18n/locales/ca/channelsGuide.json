@@ -119,7 +119,7 @@
   "settings": {
     "title": "Canvia la configuració d’un canal",
     "text": [
-      "Prem <strong>Detalls</strong> a la capçalera del canal. Qualsevol membre del canal pot canviar-ne la configuració, i també ho pot fer un propietari o administrador de l’organització. Tots els altres la poden llegir. Els canvis es desen a mesura que els fas. Si l’aplicació web no pot desar l’opció triada, prem «Torna-ho a provar» per enviar la mateixa opció."
+      "Prem <strong>Detalls</strong> a la capçalera del canal. Qualsevol membre del canal pot canviar-ne la configuració, i també ho pot fer un propietari o administrador de l’organització. Tots els altres la poden llegir. Al web, els canvis es desen automàticament. Si no es desa el text o l’opció triada, prem «Torna-ho a provar». Al mòbil, prem «Desa» després d’editar el text."
     ],
     "steps": [
       "Obre <strong>Detalls</strong> i queda’t a <strong>General</strong>.",

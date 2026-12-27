@@ -119,7 +119,7 @@
   "settings": {
     "title": "Zmena nastavení kanála",
     "text": [
-      "Stlačte <strong>Podrobnosti</strong> v hlavičke kanála. Nastavenia môže zmeniť ktorýkoľvek člen kanála a rovnako vlastník alebo správca organizácie. Ostatní ich môžu čítať. Zmeny sa ukladajú hneď, ako ich urobíte. Ak sa vo webovej aplikácii nepodarí uložiť vašu voľbu, stlačte Skúsiť znova a rovnaká voľba sa odošle ešte raz."
+      "Stlačte <strong>Podrobnosti</strong> v hlavičke kanála. Nastavenia môže zmeniť ktorýkoľvek člen kanála a rovnako vlastník alebo správca organizácie. Ostatní ich môžu čítať. Na webe sa zmeny ukladajú automaticky. Ak sa text alebo vašu voľbu nepodarí uložiť, stlačte Skúsiť znova. V mobilnej aplikácii po úprave textu ťuknite na Uložiť."
     ],
     "steps": [
       "Otvorte <strong>Podrobnosti</strong> a zostaňte na <strong>Všeobecné</strong>.",

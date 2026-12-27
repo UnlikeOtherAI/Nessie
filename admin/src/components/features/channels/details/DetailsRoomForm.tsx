@@ -33,7 +33,12 @@ const settingsOf = (channel: ChannelRecord): Settings => ({
   visibility: channel.visibility === 'protected' ? 'protected' : 'public',
 })
 
-const ROOM_FIELDS = ['description', 'label', 'topic', 'visibility'] as const
+const TEXT_FIELDS = ['description', 'label', 'topic'] as const
+type TextField = typeof TEXT_FIELDS[number]
+type SaveRefusal = { message: string; patch: Partial<Settings>; retryable: boolean }
+type TextRefusal = SaveRefusal & { field: TextField }
+
+const ROOM_FIELDS = [...TEXT_FIELDS, 'visibility'] as const
 const ANNOUNCEMENT_FIELDS = ['adminOnlyPosting', 'mandatoryAnnouncements'] as const
 // A choice goes back to what the room holds when it is refused; typed words stay to be corrected.
 const CHOICES: readonly (keyof Settings)[] = ['adminOnlyPosting', 'mandatoryAnnouncements', 'visibility']
@@ -86,14 +91,23 @@ export const DetailsRoomForm = ({ canConfigureAnnouncements, canManage, channel 
   const announcementsId = useId()
   const stored = useRef<Settings>(settingsOf(channel))
   const [draft, setDraft] = useState<Settings>(stored.current)
-  const [error, setError] = useState<{ message: string; patch: Partial<Settings>; retryable: boolean } | null>(null)
-  const nameError = error?.retryable && error.patch.label !== undefined ? error.message : null
+  // A switch rolls back, but a rejected text field stays on screen. Keep its retry available
+  // across unrelated writes and never offer the previous value after a correction.
+  const [choiceError, setChoiceError] = useState<SaveRefusal | null>(null)
+  const [textErrors, setTextErrors] = useState<TextRefusal[]>([])
   const admitted: readonly (keyof Settings)[] = [
     ...(canManage ? ROOM_FIELDS : []),
     ...(canConfigureAnnouncements ? ANNOUNCEMENT_FIELDS : []),
   ]
 
-  const autosave = useAutosave<Partial<Settings>>(async (patch) => {
+  const pending = textErrors.filter(({ field, patch }) => admitted.includes(field)
+    && patch[field] === (field === 'label' ? toChannelSlug(draft.label) : draft[field].trim()))
+  const nameError = pending.find((issue) => !issue.retryable)?.message
+  const retryableText = pending.filter((issue) => issue.retryable)
+  const error = choiceError ?? retryableText[0]
+
+  const { flush, save, saveAfterRest, state } = useAutosave<Partial<Settings>>(async (patch) => {
+    setTextErrors((current) => current.filter(({ field }) => !(field in patch)))
     const changes = Object.fromEntries(Object.entries(patch)
       .filter(([key, value]) => admitted.includes(key as keyof Settings)
         && value !== stored.current[key as keyof Settings])) as Partial<Settings>
@@ -109,28 +123,43 @@ export const DetailsRoomForm = ({ canConfigureAnnouncements, canManage, channel 
     const back = Object.fromEntries(CHOICES.filter((key) => key in patch).map((key) => [key, stored.current[key]]))
     setDraft((current) => ({ ...current, ...back }))
     const conflict = announcementConflict(cause)
-    setError({
-      message: conflict ? t(conflict) : formErrorMessage(cause, t('overhaul.saveChannelFailed')),
-      patch,
-      retryable: !conflict,
-    })
+    const message = formErrorMessage(cause, t('overhaul.saveChannelFailed'))
+    const choices = Object.fromEntries(CHOICES.filter((key) => key in patch).map((key) => [key, patch[key]]))
+    setChoiceError(Object.keys(choices).length ? {
+      message: conflict ? t(conflict) : message, patch: choices, retryable: !conflict,
+    } : null)
+    const taken = cause instanceof ApiClientError && cause.code === 'CHANNEL_SLUG_CONFLICT'
+    const refused = TEXT_FIELDS.filter((field) => field in patch && patch[field] !== stored.current[field])
+    setTextErrors((current) => [
+      ...current.filter(({ field }) => !(field in patch)),
+      ...refused.map((field) => ({
+        field,
+        patch: { [field]: patch[field] },
+        message: field === 'label' && taken ? t('createChannel.alreadyExists') : message,
+        retryable: field !== 'label' || !taken,
+      })),
+    ])
   })
-  const { flush, save, saveAfterRest, state } = autosave
-  // The displayed choices rolled back on failure. Retry the original values, not the rollback.
   const retry = () => {
-    if (!error) return
-    const choices = Object.fromEntries(CHOICES.filter((key) => admitted.includes(key) && key in error.patch)
-      .map((key) => [key, error.patch[key]]))
-    setDraft((current) => ({ ...current, ...choices }))
-    setError(null)
-    autosave.retry()
+    if (!error?.retryable) return
+    if (choiceError) {
+      const choices = Object.fromEntries(CHOICES.filter((key) => admitted.includes(key) && key in error.patch)
+        .map((key) => [key, error.patch[key]]))
+      setDraft((current) => ({ ...current, ...choices }))
+      setChoiceError(null)
+      save(choices)
+      return
+    }
+    save(Object.fromEntries(retryableText.map(({ field, patch }) => [field, patch[field]])))
   }
   const disabled = !canManage
   const nameMissing = !toChannelSlug(draft.label)
+  const settled = nameError || state === 'failed' ? 'idle' : state
 
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) => {
     setDraft((current) => ({ ...current, [key]: value }))
-    setError(null)
+    setChoiceError(null)
+    setTextErrors((current) => current.filter(({ field }) => field !== key))
   }
   const choose = <K extends keyof Settings>(key: K, value: Settings[K]) => {
     set(key, value)
@@ -155,7 +184,7 @@ export const DetailsRoomForm = ({ canConfigureAnnouncements, canManage, channel 
           <SaveStatus
             error={error?.message}
             onRetry={error?.retryable && admitted.some((key) => key in error.patch) ? retry : undefined}
-            state={state === 'failed' && (!error || nameError) ? 'idle' : state}
+            state={error && state !== 'saving' ? 'failed' : settled}
           />
         </div>
       ) : null}
