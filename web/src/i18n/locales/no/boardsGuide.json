@@ -93,7 +93,7 @@
       "Velg <strong>Opprett oppgave</strong>. Saken vises i tavlens første kolonne. Åpne saken for å fylle ut egendefinerte felt eller flytte saken til en annen kolonne."
     ],
     "after": [
-      "Hvis du lukker dialogen før du oppretter saken, lagres utkastet ditt til neste gang."
+      "Hvis du lukker dialogen før du oppretter saken, lagres utkastet ditt til neste gang. Hvis Nessie ikke kan bekrefte at saken ble opprettet, bør du sjekke tavlen før du prøver igjen, slik at du unngår duplikater."
     ]
   },
   "ticketNumbers": {

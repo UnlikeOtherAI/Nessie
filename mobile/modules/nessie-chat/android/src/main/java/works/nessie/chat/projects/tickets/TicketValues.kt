@@ -22,6 +22,7 @@ internal fun PageSession.ticketFailure(error: Exception, fallback: String): Stri
     val failure = error as? PageFailure ?: return fallback
     val details = failure.details
     return when (failure.code) {
+        "TICKET_CREATE_UNCONFIRMED" -> ticket("taskDialog.createUnconfirmed")
         "PARENT_NOT_FOUND" -> ticket("taskHierarchy.parentNotFound")
         "PARENT_NOT_EPIC" -> ticket("taskHierarchy.parentNotEpic")
         "EPIC_CANNOT_HAVE_PARENT" -> ticket("taskHierarchy.epicCannotHaveParent")

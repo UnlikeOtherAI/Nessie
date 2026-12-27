@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep your draft if ticket creation is unconfirmed",
+  "changes": [
+    "If Nessie loses the reply after you create a ticket, your draft stays open. Check the board for the ticket before trying again to avoid a duplicate."
+  ]
+}

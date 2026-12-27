@@ -298,6 +298,7 @@
     "emptyAfter": "und den ersten Bereich für dieses Projekt erstellen."
   },
   "taskDialog": {
+    "createUnconfirmed": "Wir konnten nicht bestätigen, ob das Ticket erstellt wurde. Prüfe das Board, bevor du es erneut versuchst.",
     "unknownError": "Ein Fehler ist aufgetreten.",
     "updateStatusError": "Der Status konnte nicht aktualisiert werden.",
     "unarchiveError": "Die Aufgabe konnte nicht aus dem Archiv geholt werden.",

@@ -92,7 +92,7 @@ internal suspend fun TicketStore.saveText(title: String, detail: String, points:
     }
     held.text("dueDate").takeIf(String::isNotEmpty)?.let { body.put("dueDate", it) }
     if (boardId.isNotEmpty()) body.put("boardId", boardId)
-    return session.post("/api/v1/tasks", body).id.ifEmpty { null }
+    return confirmedTicketId { session.post("/api/v1/tasks", body).id }
 }
 
 internal suspend fun TicketStore.setType(id: String?) {

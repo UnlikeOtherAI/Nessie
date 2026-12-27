@@ -93,7 +93,7 @@
       "Pilih <strong>Buat tugas</strong>. Tiket muncul di kolom pertama papan. Buka tiket untuk mengisi bidang kustom atau memindahkannya ke kolom lain."
     ],
     "after": [
-      "Jika Anda menutup dialog sebelum membuat tiket, draf Anda disimpan untuk lain kali."
+      "Jika Anda menutup dialog sebelum membuat tiket, draf Anda disimpan untuk lain kali. Jika Nessie tidak dapat memastikan apakah tiket sudah dibuat, periksa papan sebelum mencoba lagi agar tiket tidak terduplikasi."
     ]
   },
   "ticketNumbers": {

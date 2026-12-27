@@ -93,7 +93,7 @@
       "Choose <strong>Create task</strong>. The ticket appears in the board's first column. Open the ticket to fill in custom fields or move it to another column."
     ],
     "after": [
-      "If you close the dialog before creating the ticket, your draft is kept for next time."
+      "If you close the dialog before creating the ticket, your draft is kept for next time. If Nessie can’t confirm whether the ticket was created, check the board before trying again to avoid a duplicate."
     ]
   },
   "ticketNumbers": {

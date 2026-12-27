@@ -152,6 +152,36 @@ const epicProofs = async ({ context, settled, shot, width }) => {
   await page.close()
 }
 
+const unconfirmedCreate = async (context) => {
+  for (const receipt of ['lost', 'incomplete']) {
+    const page = await open(context, `epic&create=${receipt}`)
+    const section = page.locator('[data-task-epic-children]')
+    const add = section.getByRole('button', { name: 'Add ticket' })
+    await section.getByText('Tickets in this epic · 12 of 30 done').waitFor()
+    await add.click()
+    const create = page.getByRole('dialog', { name: 'New task' })
+    const title = create.getByRole('textbox', { name: 'Title' })
+    const name = `Check ${receipt} receipt`
+    await title.fill(name)
+    await create.getByRole('button', { name: 'Create task' }).click()
+    await create.getByRole('alert').filter({
+      hasText: 'We couldn’t confirm whether the ticket was created. Check the board before trying again.',
+    }).waitFor()
+    assert.equal(await title.inputValue(), name)
+    await create.locator('form').getByRole('button', { name: 'Close', exact: true }).click()
+    await section.getByText('Tickets in this epic · 12 of 31 done').waitFor()
+    await section.getByRole('button', { name: 'Show more tickets' }).click()
+    await section.getByText(name, { exact: true }).waitFor()
+    await add.click()
+    await create.locator('[data-task-epic-field] [data-task-epic-value]').getByText('Payments revamp').waitFor()
+    assert.equal(await title.inputValue(), name, 'leaving to check the epic preserved the draft')
+    const posts = await page.evaluate(() => window.epicsFixture.calls.filter(call =>
+      call.method === 'POST' && call.path === '/api/v1/tasks'))
+    assert.deepEqual(posts.map(({ body }) => [body.parentTaskId, body.title]), [[EPIC, name]])
+    await page.close()
+  }
+}
+
 const retryEpicPages = async (context) => {
   for (const scenario of ['epic-retry', 'epic-denied']) {
     const page = await open(context, scenario)
@@ -363,6 +393,7 @@ export const runEpicProofs = async ({ browser, routeBytes, settled, shot }) => {
     const context = await browser.newContext({ hasTouch: width < 768, viewport: { height, width } })
     await routeBytes(context)
     await epicProofs({ context, settled, shot, width })
+    await unconfirmedCreate(context)
     await retryEpicPages(context)
     await childProofs({ context, settled, shot, width })
     await closedEpicProofs(context)

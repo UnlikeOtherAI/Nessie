@@ -93,7 +93,7 @@
       "Valitse <strong>Luo tehtävä</strong>. Tiketti ilmestyy taulun ensimmäiseen sarakkeeseen. Avaa tiketti, jos haluat täyttää mukautetut kentät tai siirtää tiketin toiseen sarakkeeseen."
     ],
     "after": [
-      "Jos suljet ikkunan ennen tiketin luomista, luonnoksesi säilyy seuraavaa kertaa varten."
+      "Jos suljet ikkunan ennen tiketin luomista, luonnoksesi säilyy seuraavaa kertaa varten. Jos Nessie ei voi vahvistaa tiketin luontia, tarkista taulu ennen uutta yritystä, jotta et luo samaa tikettiä kahdesti."
     ]
   },
   "ticketNumbers": {

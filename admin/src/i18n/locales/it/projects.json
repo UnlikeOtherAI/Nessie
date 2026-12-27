@@ -298,6 +298,7 @@
     "emptyAfter": "per creare il primo spazio di questo progetto."
   },
   "taskDialog": {
+    "createUnconfirmed": "Non è stato possibile confermare la creazione del ticket. Controlla la bacheca prima di riprovare.",
     "unknownError": "Si è verificato un errore.",
     "updateStatusError": "Impossibile aggiornare lo stato.",
     "unarchiveError": "Impossibile ripristinare l’attività dall’archivio.",

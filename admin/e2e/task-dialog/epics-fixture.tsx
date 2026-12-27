@@ -4,16 +4,17 @@ import { useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import {
-  AddTaskDependenciesBodySchema, GroupTaskBodySchema, GroupTaskResultSchema,
+  AddTaskDependenciesBodySchema, GroupTaskBodySchema, GroupTaskResultSchema, MeResponseSchema,
   TaskDependenciesRecordSchema, compareEpicChildren, parseTicketReference,
   type EpicSummary, type TaskRecord, type TaskTypeSummary,
 } from '@nessie/schemas'
 
 import { TaskDialog } from '../../src/components/features/projects/kanban/TaskDialog'
 import { initializeLocalization, LANGUAGE_STORAGE_KEY } from '../../src/i18n/i18n'
+import { activateTeamContent } from '../../src/lib/team-content-context'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
-import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import '../../src/styles.css'
 import { taskTypeFixture } from './task-types'
 
@@ -46,6 +47,7 @@ const BOARD = '10000000-0000-4000-8000-000000000003'
 const COLUMN_TODO = '10000000-0000-4000-8000-000000000004'
 const COLUMN_DOING = '10000000-0000-4000-8000-000000000005'
 const PERSON = '20000000-0000-4000-8000-000000000001'
+const TEAM = '20000000-0000-4000-8000-000000000002'
 const T0 = '2026-09-28T09:00:00.000Z'
 const EPIC = 'e0000000-0000-4000-8000-000000000001'
 const SEARCH_EPIC = 'e0000000-0000-4000-8000-000000000002'
@@ -258,6 +260,9 @@ const write = async (method: string, path: string, body?: Record<string, unknown
     const created = ticket(`e3000000-0000-4000-8000-${String(tickets.length).padStart(12, '0')}`,
       String(body?.title), 'Feature', { parentTaskId: (body?.parentTaskId ?? null) as TaskRecord['parentTaskId'] })
     tickets = [...tickets, created]
+    // The server saved it, but the response was lost or arrived without an id.
+    if (params.get('create') === 'lost') throw new ApiClientError('Response lost', 'UNAVAILABLE', 503)
+    if (params.get('create') === 'incomplete') return { title: created.title }
     return created
   }
   const target = /^\/api\/v1\/tasks\/([^/]+)$/.exec(route)?.[1]
@@ -326,10 +331,18 @@ const TicketHost = () => {
   )
 }
 
+const me = MeResponseSchema.parse({
+  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
+  context: { bootstrapMode: false, channelId: null, organizationId: ORG, projectId: PROJECT, teamId: TEAM },
+  session: { issuedAt: T0, sessionId: '20000000-0000-4000-8000-000000000003' },
+  user: { displayName: 'Ondřej Rafaj', email: 'ondrej@example.test', id: PERSON, roleIds: ['member'] },
+})
+const session = { token: 'isolated-epic', me, sessionState: 'authenticated' } as AuthSessionContextValue
+activateTeamContent({ apiOrigin: location.origin, userId: PERSON, organizationId: ORG, teamId: TEAM })
 await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-    <AuthSessionProvider>
+    <AuthSessionContext.Provider value={session}>
       <ApiClientProvider client={client}>
         <AgentIdentityProvider>
           <MemoryRouter initialEntries={[`/projects/${PROJECT}/board?task=${scenario === 'child' ? CHILD : EPIC}`]}>
@@ -341,6 +354,6 @@ createRoot(document.getElementById('root')!).render(
           </MemoryRouter>
         </AgentIdentityProvider>
       </ApiClientProvider>
-    </AuthSessionProvider>
+    </AuthSessionContext.Provider>
   </QueryClientProvider>,
 )

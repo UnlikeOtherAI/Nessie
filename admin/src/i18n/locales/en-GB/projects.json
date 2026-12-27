@@ -298,6 +298,7 @@
     "emptyAfter": "to create this project’s first space."
   },
   "taskDialog": {
+    "createUnconfirmed": "We couldn’t confirm whether the ticket was created. Check the board before trying again.",
     "unknownError": "Something went wrong",
     "updateStatusError": "Could not update status",
     "unarchiveError": "Could not unarchive task",
