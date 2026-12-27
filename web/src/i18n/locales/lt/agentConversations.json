@@ -137,14 +137,14 @@
   },
   "ticketWork": {
     "title": "Darbas su užduotimis",
-    "intro": "Kai agentas dirba su užduotimis, gaunate po vieną pokalbį kiekvienam projektui skiltyje <strong>Vykstantys</strong>. Kaskart, kai agentas pradeda darbą su užduotimi, ten atsiranda kortelė <strong>Darbas pradėtas</strong>, o to darbo naujienos ateina kaip atsakymai po kortele.",
+    "intro": "Skiltyje <strong>Vykstantys</strong> kiekvienas projektas turi pokalbį. Užduočių kortelės rodo eigą be pranešimų ar neskaitytų žinučių ženklelių.",
     "items": [
       "Kortelė keliauja savininkui, jei agentas privatus, ir asmeniui, kuris pradėjo darbą, jei agentas bendrinamas, jeigu jis gali atidaryti projektą. Darbas, kurį bendrinamas agentas pasiima pats, kortelės negauna: jis lieka projekto kanale ir užduotyje.",
-      "Po kortele agentas praneša, kai užduotyje uždavė klausimą, kai darbas užstrigo, kol žmogus į jį pažiūrės, ir kai darbas baigiasi ar sustoja. Jo žingsniai lieka užduoties darbo gijoje.",
+      "Išskleiskite kortelės veiklą, kad matytumėte komentarus ir pakeitimus nuo naujausių. Klausimai ir toliau pateikiami kaip atsakymai.",
       "Norėdami atsakyti, parašykite vieną žinutę po kortele. Jei ji skirta darbui su užduotimi, agentas perduoda ją žodis į žodį į užduoties darbo giją, kur ją skaito žmonės, galintys tą giją atidaryti. Priedai neperkeliami: failus pridėkite prie užduoties.",
       "Jums reikia teisės redaguoti užduoties lentą. Jei išsiuntėte kelias žinutes, agentas gali paprašyti pakartoti atsakymą viena žinute arba parašyti jį užduotyje. Jei darbas baigėsi arba agentas negali perduoti jūsų atsakymo, parašykite jį užduotyje.",
       "Kad pokalbyje nebegautumėte naujienų apie užduotį, ištrinkite jos kortelę. Pats darbas tęsiasi.",
-      "Jei užduotis perkeliama į projektą, kurio negalite atidaryti, jos pavadinimas nebe rodomas. Paskelbiama tik darbo pabaiga, kaip užduotis, perkelta į kitą projektą.",
+      "Praradus prieigą prie užduoties, kortelėje paslepiama jos informacija.",
       "Projekto pokalbis turi skirtuką <strong>Užduotys</strong> su agento darbu tame projekte.",
       "Perkėlus projekto naujienas, jau vykstantis darbas su kita savo naujiena gauna naują kortelę naujame pokalbyje."
     ]
@@ -155,8 +155,7 @@
       "Taip tvarkomi tik pokalbiai su agentu, kuriuose yra vienas žmogus. Kanalai ir grupiniai pokalbiai veikia kaip anksčiau.",
       "Jau paskelbtos žinutės lieka savo vietoje.",
       "Rutina, kuri jau rašo į vieną iš jūsų čatų, ten rašo ir toliau, kol ją perkelsite. Tas čatas dabar pateikiamas skiltyje <strong>Vykstantys</strong>, nebent tai agento pagrindinis pokalbis.",
-      "Pasikartojanti rutina, kuri anksčiau rašė į pagrindinį agento pokalbį, dabar rašo į savo pokalbį skiltyje <strong>Vykstantys</strong>. Tai, ką ji jau paskelbė, lieka ten, kur buvo.",
-      "Darbas su užduotimi, kuris jau turi kortelę <strong>Darbas pradėtas</strong>, ir toliau skelbia naujienas po ta kortele."
+      "Pasikartojanti rutina, kuri anksčiau rašė į pagrindinį agento pokalbį, dabar rašo į savo pokalbį skiltyje <strong>Vykstantys</strong>. Tai, ką ji jau paskelbė, lieka ten, kur buvo."
     ]
   },
   "watch": {

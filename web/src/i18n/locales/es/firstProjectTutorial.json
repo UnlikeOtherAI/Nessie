@@ -47,7 +47,7 @@
       "En el mismo ticket, elige <strong>Abrir el hilo de trabajo</strong>. Verás al agente trabajando, y publica allí su progreso."
     ],
     "after": [
-      "Una tarjeta de <strong>Trabajo iniciado</strong> también aparece en tu conversación con el agente, en <strong>En curso</strong>. Consulta <started>Cuando un agente empieza con tu ticket</started>."
+      "Una tarjeta de <strong>Ticket</strong> también aparece en tu conversación con el agente, en <strong>En curso</strong>. Consulta <started>Cuando un agente empieza con tu ticket</started>."
     ]
   },
   "check": {

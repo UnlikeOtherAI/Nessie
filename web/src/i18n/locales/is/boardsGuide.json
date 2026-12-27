@@ -241,7 +241,7 @@
   "startedWork": {
     "title": "Þegar umboðsmaður byrjar á verkmiðanum þínum",
     "text": [
-      "Þegar þú úthlutar verkmiða til umboðsmanns, eða færir hann í dálk sem hefur vinnu hans, birtist spjald <strong>Vinna hafin</strong> í samtali verkefnisins undir <strong>Í gangi</strong>: í þínum eigin samtölum við sameiginlegan umboðsmann, eða í samtali eigandans hjá einkaumboðsmanni."
+      "Þegar þú úthlutar verkmiða til umboðsmanns, eða færir hann í dálk sem hefur vinnu hans, birtist spjald <strong>Verkbeiðni</strong> í samtali verkefnisins undir <strong>Í gangi</strong>: í þínum eigin samtölum við sameiginlegan umboðsmann, eða í samtali eigandans hjá einkaumboðsmanni."
     ],
     "items": [
       "Spjaldið sýnir verkmiðann, stöðu vinnunnar og <strong>Opna vinnuþráðinn</strong>, þar sem umboðsmaðurinn birtir framvindu sína. Veldu verkmiðann til að opna hann.",

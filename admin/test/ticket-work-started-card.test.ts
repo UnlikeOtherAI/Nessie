@@ -20,6 +20,7 @@ const render = async (input: {
   const { act, createElement: h } = React
   const { createRoot } = await import('react-dom/client')
   const { MemoryRouter } = await import('react-router-dom')
+  const { AuthSessionContext } = await import('../src/providers/auth-session-context')
   const { ApiClientProvider } = await import('@nessie/client-core')
   const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query')
   const { TicketWorkStartedCard } = await import('../src/components/features/channels/TicketWorkStartedCard')
@@ -31,12 +32,21 @@ const render = async (input: {
       reads.push(path)
       if (path.startsWith('/api/v1/tasks?ids=')) return input.tasks
       if (/^\/api\/v1\/tasks\/[^/]+\/work$/.test(path)) return input.work
+      if (path === '/api/v1/identity/users') return []
+      if (path.endsWith('/activity?timeline=1')) return {
+        end: 'history', next: null, more: false, retention: { kind: 'with_thing' },
+        entries: ['New finding', 'First check'].map((comment, i) => ({
+          id: randomUUID(), kind: 'comment_added', actor: { kind: 'system' }, comment,
+          at: new Date(1790000000000 - i * 1000).toISOString(), from: null, to: null, added: [], removed: [],
+        })),
+      }
       throw new Error(`Unexpected read ${path}`)
     },
   }
   const queryClient = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity, retry: false } } })
   await act(async () => root.render(h(MemoryRouter, null, h(QueryClientProvider, { client: queryClient },
-    h(ApiClientProvider, { client: client as never }, h(TicketWorkStartedCard, { metadata: input.metadata }))))))
+    h(AuthSessionContext.Provider, { value: { token: null } as never },
+      h(ApiClientProvider, { client: client as never }, h(TicketWorkStartedCard, { metadata: input.metadata })))))))
   const waitFor = async (predicate: () => boolean) => {
     for (let n = 0; n < 100 && !predicate(); n++) await act(() => new Promise<void>(resolve => setTimeout(resolve, 5)))
     assert.ok(predicate(), container.textContent ?? '')
@@ -46,7 +56,7 @@ const render = async (input: {
     queryClient.clear()
     restore()
   }
-  return { container, reads, waitFor, close }
+  return { act, container, reads, waitFor, close }
 }
 
 const workRecord = (workId: string, status: string, thread: { id: string; channelId: string } | null) => ({
@@ -71,7 +81,7 @@ test('the card shows the ticket as the board line, its work status and the way i
     await view.waitFor(() => !!view.container.querySelector(`[data-kanban-card="${taskId}"]`)
       && !!view.container.querySelector('[data-work-status]'))
     const card = view.container.querySelector('[data-testid="ticket-work-started-card"]')!
-    assert.equal(card.querySelector('strong')?.textContent, 'Started work')
+    assert.equal(card.querySelector('strong')?.textContent, 'Ticket')
     const line = card.querySelector(`[data-kanban-card="${taskId}"]`)!
     assert.equal(line.getAttribute('role'), 'button')
     assert.match(line.textContent ?? '', /Fix login redirect/)
@@ -112,6 +122,27 @@ test('a message without a valid pointer draws nothing and reads nothing', async 
   try {
     assert.equal(view.container.innerHTML, '')
     assert.deepEqual(view.reads, [])
+  } finally {
+    await view.close()
+  }
+})
+
+test('a progress card reads its newest-first timeline only while expanded', async () => {
+  const taskId = randomUUID()
+  const view = await render({ metadata: { ticketWorkStarted: { schemaVersion: 2, taskId } },
+    tasks: [{ id: taskId, title: 'Fix login redirect', status: 'in_progress', priority: 'medium' }], work: {} })
+  try {
+    const toggle = () => view.container.querySelector<HTMLButtonElement>('button[aria-expanded]')!
+    await view.waitFor(() => !!toggle())
+    assert.deepEqual(view.reads, ['/api/v1/tasks?ids=' + taskId])
+    await view.act(async () => toggle().click())
+    await view.waitFor(() => view.container.querySelectorAll('[data-activity-kind]').length === 2)
+    const entries = [...view.container.querySelectorAll('[data-activity-kind]')]
+    assert.match(entries[0]!.textContent!, /New finding/)
+    assert.match(entries[1]!.textContent!, /First check/)
+    await view.act(async () => toggle().click())
+    assert.equal(view.container.querySelector('[data-testid="activity-group"]'), null)
+    assert.equal(view.container.querySelector('a'), null)
   } finally {
     await view.close()
   }

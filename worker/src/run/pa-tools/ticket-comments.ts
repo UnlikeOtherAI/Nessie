@@ -13,7 +13,7 @@ import {
   type TaskActor,
   type TaskCommentWriteBack,
 } from '@nessie/team-admin'
-import { TASK_COMMENT_MAX_CHARS, TICKET_PUBLICATION_FILE_MAX,
+import { TASK_COMMENT_MAX_CHARS, TICKET_PROGRESS_RULE, TICKET_PUBLICATION_FILE_MAX,
   type TaskActivityChanges, type TaskCommentAuthor, type TaskCommentRecord } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -246,6 +246,9 @@ export const runTicketCommentAddTool = async (
     [
       `Added comment | commentId=${comment.id}`,
       ...(where ? [where] : []),
+      // Direct tool loads can bypass the optional category guide. Repeat its
+      // delivery rule at the point an ordinary chat has recorded a comment.
+      ...(context.runContext && !context.runContext.ticketWorkScope ? [TICKET_PROGRESS_RULE] : []),
       ...(args.awaitsAnswer
         ? ['Marked as a question: your live work on this ticket waits for an answer. Set check_back_in too, in case nobody answers.']
         : []),

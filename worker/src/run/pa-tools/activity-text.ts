@@ -104,6 +104,8 @@ export const ticketActivityText = (entry: TicketActivityEntry, names: ActivityNa
   const list = (refs: readonly ActivityRef[]): string => refs.map((ref) => activityRefText(ref, names)).join(', ')
   const what: string = (() => {
     switch (entry.kind) {
+      case 'work':
+        return 'updated ticket work'
       case 'created':
         return 'created the ticket'
       case 'moved':

@@ -47,7 +47,7 @@
       "Nello stesso ticket, scegli <strong>Apri il thread di lavoro</strong>. Vedi l’agente al lavoro, e lì pubblica i suoi progressi."
     ],
     "after": [
-      "Una scheda <strong>Lavoro avviato</strong> compare anche nella tua conversazione con l’agente, sotto <strong>In svolgimento</strong>. Vedi <started>Quando un agente inizia sul tuo ticket</started>."
+      "Una scheda <strong>Ticket</strong> compare anche nella tua conversazione con l’agente, sotto <strong>In svolgimento</strong>. Vedi <started>Quando un agente inizia sul tuo ticket</started>."
     ]
   },
   "check": {

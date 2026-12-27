@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { isJsonRecord, publishMessageEnvelope, type MessageEnvelopePublisher } from '@nessie/runtime'
-import { parseChannelId, parseThreadId } from '@nessie/schemas'
+import { parseChannelId, parseThreadId, readTicketProgress } from '@nessie/schemas'
 import { persistAgentNoticeMessage, SCHEDULED_MESSAGE_PUBLISH_TOPIC } from '@nessie/team-admin/agent-notice-message'
 import { announceFirstVisibleMessage } from '@nessie/team-admin/agent-source-conversation'
 import { z } from 'zod'
@@ -86,7 +86,8 @@ export const publishScheduledMessage = async (
   // Do not rebuild its immutable payload from a message somebody since edited.
   if (await prisma.realtimeEvent.findUnique({ where: { idempotencyKey: key }, select: { id: true } })) return
   const message = await prisma.message.findUnique({ where: { id: messageId },
-    select: { id: true, content: true, role: true, agentId: true, threadId: true, deletedAt: true, createdAt: true,
+    select: { id: true, metadata: true, content: true, role: true, agentId: true, threadId: true,
+      deletedAt: true, createdAt: true,
       basisScopes: { select: { scopeId: true }, take: 1 },
       rootMessage: { select: { id: true, replyCount: true, lastReplyAt: true, replyParticipantIds: true } },
       thread: { select: { channelId: true, channel: { select: { deletedAt: true } } } } },
@@ -94,7 +95,14 @@ export const publishScheduledMessage = async (
   if (!message || message.deletedAt || message.thread.channel.deletedAt) return
   const scopes = [{ kind: 'channel' as const, channelId: parseChannelId(message.thread.channelId) }]
   const root = message.rootMessage
-  await publishMessageEnvelope(publisher, scopes, {
+  // A content-free refresh reaches open transcripts without a new-message toast.
+  if (!root && message.role === 'assistant' && readTicketProgress(message.metadata)) {
+    await publisher.publishWs(scopes, {
+      event: 'message.updated', idempotencyKey: key,
+      data: { messageId, threadId: parseThreadId(message.threadId), restricted: true,
+        editedAt: message.createdAt.toISOString() },
+    })
+  } else await publishMessageEnvelope(publisher, scopes, {
     channelId: message.thread.channelId, threadId: message.threadId,
     message: { id: message.id, content: message.content, role: message.role, agentId: message.agentId,
       restricted: message.basisScopes.length > 0 },

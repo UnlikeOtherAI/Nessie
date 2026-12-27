@@ -10,6 +10,18 @@ about the job lives on the ticket, so the next person can pick it up without
 asking: the description, its evals, the checklist, comments, files and linked
 documents.
 
+## Reporting ticket progress
+
+Record meaningful progress once on the ticket. A comment, checklist update
+or status change is enough. Nessie shows the ticket and its newest changes
+in a quiet chat card. Never send a second progress message, mention, DM or
+card. If nothing changed, leave the ticket alone. For routine progress
+finish with just ✅.
+
+Answer direct questions. If assigned work needs a decision, ask once on
+the ticket with `ticket_comment_add` and `awaitsAnswer: true`. Nessie delivers
+the question. Keep approvals and failures visible to the person.
+
 ## Find the work
 
 1. `ticket_board_read` names the project's boards, their columns and ticket
@@ -176,3 +188,15 @@ other names: `nessie_task_evals_read` and `nessie_task_evals_write` for
 evals, `nessie_task_checklist_read` and `nessie_task_checklist_write` for the
 checklist, and `nessie_task_dependency_list` and
 `nessie_task_dependency_update` for dependencies.
+
+## Final chat response
+
+For a routine ticket update, output exactly one character, ✅, and stop.
+Examples of complete responses follow.
+
+- Automatic check recorded in a comment → ✅
+- Status or checklist changed → ✅
+- Still waiting, no change → ✅
+- A person asked why the test failed → The redirect dropped the return path.
+
+Never add a ticket number, summary or explanation after ✅.

@@ -18,7 +18,7 @@ import { lockTicketWorkRows, type LockedTicketWork } from './ticket-work-card-ro
  * project), opened by `ensureBoundConversation`. Its id is derived from the work
  * and that conversation, so a retry, a second job or a racing writer finds the
  * one already written, and after a move the next writer posts a fresh card in
- * the new conversation. Its news are replies under it (`ticket-work-news.ts`).
+ * the new conversation. Only questions get replies under it (`ticket-work-news.ts`).
  *
  * Two cards written before that stay the card:
  * - work started before this change has its card in General with
@@ -64,7 +64,7 @@ export const ticketWorkStartedText = (input: {
   const project = dataSpan(input.projectName) ?? 'its project'
   const board = dataSpan(input.boardName)
   const place = board ? `on ${board} in ${project}` : `in ${project}`
-  return `Started work on ${ticket} ${place}. I'll post progress in the ticket's work thread.`
+  return `Started work on ${ticket} ${place}.`
 }
 
 /** The card's id: one per piece of work in one conversation. */
@@ -107,15 +107,14 @@ const cardsInRoom = (tx: Tx, room: TicketWorkCardRoom, workId: string) => tx.mes
  *
  * Ended work still gets one when news arrives for it, so news never arrives
  * without a card; only the acknowledgement asks for live work first. A ticket
- * the person can no longer open gets no new card: its end is posted under the
- * newest card it already has, in the conversation its updates used to go to.
+ * the person can no longer open gets no new card: an old card cannot deliver a question about it either.
  *
  * Everything is decided and written from one read of the ticket and the work
  * under their row locks (`lockTicketWorkRows`); news passes the read it made.
  */
 export const ensureTicketWorkCard = async (
   tx: Tx,
-  input: TicketCardAdmission & { organizationId: string; workId: string; push: 'none' | 'normal'
+  input: TicketCardAdmission & { organizationId: string; workId: string; push: 'none'
     existing?: 'reuse' | 'skip'; locked?: LockedTicketWork },
 ): Promise<TicketWorkCardOutcome> => {
   await lockTicketWorkCard(tx, input.workId)
@@ -175,7 +174,7 @@ export const ensureTicketWorkCard = async (
     basis: room.basis,
     privateSources: [],
     metadata: { [TICKET_WORK_STARTED_METADATA_KEY]: started },
-    push: input.push,
+    push: 'none',
   })
   return { outcome: 'card', messageId, threadId: bound.threadId, created: true, ...room }
 }

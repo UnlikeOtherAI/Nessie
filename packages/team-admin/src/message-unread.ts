@@ -5,12 +5,24 @@ import { roomCountedThreadSql } from './room-counted-thread.js'
 
 type ThreadUnreadRow = { thread_id: string; unread_count: bigint | number }
 
+// Keep progress visible in the feed. Only an explicit mark can make it unread.
+// Include old status replies and ticket workspace events, never questions or document wakes.
+export const automaticUnreadSql = (alias = 'm'): Prisma.Sql => {
+  const m = Prisma.raw(alias)
+  return Prisma.sql`NOT COALESCE((
+    (${m}.role = 'assistant' AND (
+      ${m}.metadata -> 'ticketWorkStarted' ->> 'taskId' IS NOT NULL
+      OR ${m}.metadata -> 'ticketWorkNews' ->> 'event' IN ('stuck', 'finished', 'cancelled', 'merged')
+    )) OR (${m}.role = 'system' AND ${m}.metadata -> 'ticketWorkEvent' ->> 'workId' IS NOT NULL)
+  ), false)`
+}
+
 // Only what the feed draws can be unread (`feedVisibleMessageSql`); the rest
 // is this person's read state.
 export const unreadMessagePredicate = (userId: string): Prisma.Sql => Prisma.sql`
   ${feedVisibleMessageSql('m')}
   AND (manual_unread.message_id IS NOT NULL OR (
-    m.created_at > cm.created_at
+    ${automaticUnreadSql()} AND m.created_at > cm.created_at
     AND (m.user_id IS NULL OR m.user_id <> ${userId}::uuid)
     AND (
       COALESCE(mcrs.last_read_at, trs.last_read_at) IS NULL
@@ -85,7 +97,7 @@ const loadUnreadCounts = async (
       FROM rooms r
       JOIN "messages" m ON m.thread_id = r.thread_id
         AND ${feedVisibleMessageSql('m')}
-        AND m.created_at >= r.min_read_at
+        AND ${automaticUnreadSql()} AND m.created_at >= r.min_read_at
       UNION
       SELECT r.thread_id, m.id, m.created_at, m.user_id, m.root_message_id
       FROM rooms r

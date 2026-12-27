@@ -1,3 +1,4 @@
+import { TicketWorkHistoryEntrySchema } from './ticket-work-view.js'
 import { z } from 'zod'
 import { AgentIdSchema, UserIdSchema } from '@nessie/executor-protocol/ids'
 import { DelegatedTicketOwnerSchema } from './delegated-ticket.js'
@@ -94,7 +95,10 @@ export type TicketActivityKind = z.infer<typeof TicketActivityKindSchema>
 export const TicketActivityEntrySchema = z.object({
   id: z.string().uuid(),
   at: z.string().datetime(),
-  kind: TicketActivityKindSchema,
+  kind: TicketActivityKindSchema.or(z.literal('work')),
+  // The chat timeline requests these separately from the ordinary activity journal.
+  work: TicketWorkHistoryEntrySchema.optional(),
+  comment: z.string().optional(),
   actor: ActivityActorSchema,
   from: ActivityRefSchema.nullable(),
   to: ActivityRefSchema.nullable(),

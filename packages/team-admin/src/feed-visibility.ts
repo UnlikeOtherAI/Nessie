@@ -4,7 +4,8 @@
  * the threads that count towards their room, the ticket workspaces a reader
  * may open, and the unread predicate over them.
  */
-export { loadUnreadReplyCounts, messageReadStateJoins, unreadMessagePredicate } from './message-unread.js'
+export { automaticUnreadSql, loadUnreadReplyCounts,
+  messageReadStateJoins, unreadMessagePredicate } from './message-unread.js'
 export {
   afterUpdatedWhere, feedVisibleMessageSql, readAdmittedInBatches, spokenThreadIds,
 } from './feed-visible-message.js'

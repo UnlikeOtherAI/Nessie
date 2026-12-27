@@ -137,14 +137,14 @@
   },
   "ticketWork": {
     "title": "Arbeid med saker",
-    "intro": "Når en agent jobber med saker, får du én samtale per prosjekt under <strong>Pågående</strong>. Hver gang agenten begynner på en sak, dukker det opp et kort <strong>Arbeid startet</strong> der, og nyhetene om arbeidet kommer som svar under kortet.",
+    "intro": "Under <strong>Pågående</strong> har hvert prosjekt en samtale. Sakskort viser fremdriften uten varsler eller merker for uleste meldinger.",
     "items": [
       "For en privat agent går kortet til eieren, for en delt agent til personen som startet arbeidet, så lenge vedkommende kan åpne prosjektet. Arbeid en delt agent tar på seg selv, får ikke noe kort: det blir i prosjektets kanal og på saken.",
-      "Under kortet sier agenten fra når den har stilt et spørsmål på saken, når arbeidet står fast til et menneske ser på det, og når arbeidet blir ferdig eller stopper. Stegene blir i sakens arbeidstråd.",
+      "Utvid aktiviteten på kortet for å se kommentarer og endringer med de nyeste øverst. Spørsmål kommer fortsatt som svar.",
       "Svar med én melding under kortet. Er den ment for arbeidet med saken, sender agenten den ord for ord videre til sakens arbeidstråd, der de som kan åpne tråden, leser den. Vedlegg følger ikke med: legg filer på saken.",
       "Du trenger tillatelse til å redigere sakens tavle. Har du sendt flere meldinger, kan agenten be deg gjenta svaret i én melding eller skrive det på saken. Er arbeidet avsluttet, eller kan ikke agenten sende svaret ditt videre, skriv det på saken.",
       "Slett kortet til en sak for å stoppe nyhetene om den i samtalen din. Selve arbeidet fortsetter.",
-      "Flyttes en sak til et prosjekt du ikke kan åpne, vises ikke tittelen lenger. Bare slutten på arbeidet blir postet, som en sak som er flyttet til et annet prosjekt.",
+      "Hvis du mister tilgangen til saken, skjuler kortet detaljene.",
       "En prosjektsamtale har fanen <strong>Saker</strong> med agentens arbeid i det prosjektet.",
       "Når du har flyttet oppdateringene til et prosjekt, får pågående arbeid et nytt kort i den nye samtalen med sin neste nyhet."
     ]
@@ -155,8 +155,7 @@
       "Bare samtaler med en agent der én person er med, ordnes slik. Kanaler og gruppesamtaler fungerer som før.",
       "Meldinger som allerede er postet, blir der de er.",
       "En rutine som allerede poster i en av chattene dine, fortsetter å poste der til du flytter den. Den chatten står nå under <strong>Pågående</strong>, med mindre det er agentens hovedsamtale.",
-      "En gjentakende rutine som tidligere postet i agentens hovedsamtale, poster nå i en egen samtale under <strong>Pågående</strong>. Det som allerede er postet, blir der det var.",
-      "Arbeid med saker som allerede har et <strong>Arbeid startet</strong>-kort, fortsetter å poste nyhetene sine under det kortet."
+      "En gjentakende rutine som tidligere postet i agentens hovedsamtale, poster nå i en egen samtale under <strong>Pågående</strong>. Det som allerede er postet, blir der det var."
     ]
   },
   "watch": {

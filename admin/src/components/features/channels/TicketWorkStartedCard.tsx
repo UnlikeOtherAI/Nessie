@@ -1,8 +1,14 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { readTicketWorkStarted } from '@nessie/schemas'
+import { readTicketProgress } from '@nessie/schemas'
 
+import { ticketHistoryFeed, useTicketHistory } from '../../../facades/tasks/history'
+import { TicketWorkHistoryLine } from '../ticket-work/TicketWorkHistoryLine'
+import { ActivityGroup } from '../../shared/activity/ActivityGroup'
+import { statusLabel } from '../projects/kanban/kanban-config'
+import { Icon } from '../../primitives/icons'
+import { Pill } from '../../primitives/Pill'
 import { useListedTasks } from '../../../facades/tasks/hooks'
 import { useTaskTicketWork } from '../../../facades/ticket-work/hooks'
 import { useTranscriptRowRetention } from '../../primitives/transcript-row-state'
@@ -12,41 +18,33 @@ import { TicketRowsSkeleton } from './message-card-fallbacks'
 import { QueryChatCard } from './QueryChatCard'
 import { TicketDialogOverChat } from './TicketDialogOverChat'
 
-/**
- * The agent's acknowledgement that it started work on a ticket, in the
- * conversation of the person whose assignment or move started it
- * (docs/standards/ticket-work.md → "Started-work acknowledgement").
- *
- * The message holds only the work and ticket ids (`ticketWorkStarted`); the
- * card reads both for this viewer now. The ticket is the board's own line,
- * which opens the board's dialog over the chat like a ticket list's row does;
- * a viewer who may no longer see the ticket gets no row. The work's status
- * and the way into its work thread come from the ticket's own work read, and
- * only while that read still lists this work. The message text is the plain
- * twin the agent remembers; the feed hides it where the card is drawn.
- */
+/** Both pointer versions use the board row and the viewer's current ticket access.
+ * Only bound work can open a work thread. Keep history unmounted until requested. */
 export const TicketWorkStartedCard = ({ metadata, projectedReceipt = false }: {
   metadata: Record<string, unknown> | undefined
   projectedReceipt?: boolean
 }) => {
-  const started = readTicketWorkStarted(metadata)
+  const started = readTicketProgress(metadata)
   return started
-    ? <StartedWork projectedReceipt={projectedReceipt} taskId={started.taskId} workId={started.workId} />
+    ? <StartedWork projectedReceipt={projectedReceipt} taskId={started.taskId}
+        workId={started.schemaVersion === 1 ? started.workId : null} />
     : null
 }
 
 const StartedWork = ({ projectedReceipt, taskId, workId }: {
   projectedReceipt: boolean
   taskId: string
-  workId: string
+  workId: string | null
 }) => {
   const { t } = useTranslation('channels')
+  const { t: projects } = useTranslation('projects')
   const tasks = useListedTasks([taskId])
-  const work = useTaskTicketWork(taskId)
+  const work = useTaskTicketWork(workId ? taskId : undefined)
   const [open, setOpen] = useState(false)
-  useTranscriptRowRetention(open)
-  const task = tasks.data?.find(row => row.id === taskId)
-  const record = work.data?.records.find(row => row.id === workId)
+  const [expanded, setExpanded] = useState(false)
+  useTranscriptRowRetention(open || expanded)
+  const task = tasks.isError ? undefined : tasks.data?.find(row => row.id === taskId)
+  const record = task && !work.isError && work.data?.records.find(row => row.id === workId)
   return (
     <QueryChatCard
       className="grid grid-cols-1 gap-2"
@@ -66,14 +64,26 @@ const StartedWork = ({ projectedReceipt, taskId, workId }: {
               {t('ticketWorkStarted.openThread')}
             </Link> : null}
           </div> : null}
-          {open ? <TicketDialogOverChat
+          {task ? (
+            <div className="min-w-0 border-t border-[var(--sep)] pt-1">
+              <button aria-expanded={expanded} className="admin-button admin-button-secondary admin-button-compact"
+                onClick={() => setExpanded(value => !value)} type="button">
+                <Icon name={expanded ? 'chevronDown' : 'chevronRight'} size="xs" />{projects('taskDialog.activityTab')}
+              </button>
+              {expanded ? <TicketTimeline taskId={taskId} /> : null}
+            </div>
+          ) : null}
+          {task && open ? <TicketDialogOverChat
             onClose={() => setOpen(false)}
             readOnly={projectedReceipt}
             taskId={taskId}
           /> : null}
         </>
       )}
-      header={<strong className="px-1 text-sm">{t('ticketWorkStarted.title')}</strong>}
+      header={task ? <div className="flex items-center justify-between gap-2 px-1">
+        <strong className="text-sm">{t('ticketWorkStarted.title')}</strong>
+        <Pill size="sm">{statusLabel(task.status, projects)}</Pill>
+      </div> : null}
       loading={<TicketRowsSkeleton count={1} />}
       query={tasks}
       testId="ticket-work-started-card"
@@ -81,4 +91,10 @@ const StartedWork = ({ projectedReceipt, taskId, workId }: {
       {task ? <TaskLineButton onOpen={() => setOpen(true)} task={task} /> : null}
     </QueryChatCard>
   )
+}
+
+const TicketTimeline = ({ taskId }: { taskId: string }) => {
+  const history = useTicketHistory(taskId, true)
+  return <ActivityGroup feed={ticketHistoryFeed(history)}
+    renderWork={entry => <TicketWorkHistoryLine entry={entry} />} />
 }

@@ -23,7 +23,10 @@ import { activityChange, type ActivityWords } from './activity-presentation'
  * as complete. There is no count: an exact one costs a second read and is the
  * easiest place for a hidden change to show.
  */
-export const ActivityGroup = ({ feed }: { feed: ActivityFeed }) => {
+export const ActivityGroup = ({ feed, renderWork }: {
+  feed: ActivityFeed
+  renderWork?: (entry: NonNullable<ActivityItem['work']>) => ReactNode
+}) => {
   const { t, i18n } = useTranslation('common')
   const { t: projects } = useTranslation('projects')
   const { token } = useAuthSession()
@@ -93,6 +96,10 @@ export const ActivityGroup = ({ feed }: { feed: ActivityFeed }) => {
           <>
             <ul className="flex flex-col">
               {feed.entries.map((item) => {
+                if (item.work && renderWork) return (
+                  <li className="py-2 text-sm text-[color:var(--tx2)]" data-activity-kind="work"
+                    data-testid="activity-entry" key={item.id}>{renderWork(item.work)}</li>
+                )
                 const author = authorOf(item.actor)
                 return (
                   <li className="flex gap-3 py-2" data-activity-kind={item.kind} data-testid="activity-entry" key={item.id}>
@@ -102,8 +109,12 @@ export const ActivityGroup = ({ feed }: { feed: ActivityFeed }) => {
                         <span className="font-semibold text-[color:var(--tx)]">{author.name}</span>{' '}
                         {activityChange(item, words, feed.thing)}
                       </p>
+                      {item.note && feed.thing === 'ticket' ? (
+                        <p className="mb-1 whitespace-pre-wrap text-sm [overflow-wrap:anywhere]">{item.note}</p>
+                      ) : null}
                       <p className="text-xs text-[color:var(--tx3)]">
-                        {item.note ? <span className="text-[color:var(--tx2)]">“{item.note}” · </span> : null}
+                        {item.note && feed.thing !== 'ticket'
+                          ? <span className="text-[color:var(--tx2)]">“{item.note}” · </span> : null}
                         <time dateTime={item.at}>{when(item)}</time>
                       </p>
                     </div>

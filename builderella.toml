@@ -1632,6 +1632,7 @@ inputs = [
   "packages",
   "docs/platform-skills",
   "docs/plans/2026-11-17-supported-apps",
+  "scripts/agent-permissions/suite-database.mjs",
   "scripts/worker-components.mjs",
   "scripts/ci-pr-tests.mjs",
   "api/package.json",

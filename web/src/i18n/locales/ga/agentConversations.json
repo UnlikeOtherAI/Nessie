@@ -137,14 +137,14 @@
   },
   "ticketWork": {
     "title": "Obair ar thicéid",
-    "intro": "Nuair a oibríonn gníomhaire ar thicéid, faigheann tú comhrá amháin in aghaidh an tionscadail faoi <strong>Ar siúl</strong>. Gach uair a thosaíonn an gníomhaire ar thicéad, feictear cárta <strong>Obair thosaithe</strong> ansin, agus tagann nuacht na hoibre sin mar fhreagraí faoin gcárta.",
+    "intro": "Faoi <strong>Ar siúl</strong>, tá comhrá ag gach tionscadal. Léiríonn cártaí ticéad an dul chun cinn gan foláirimh ná suaitheantais do theachtaireachtaí neamhléite.",
     "items": [
       "Le gníomhaire príobháideach, téann an cárta chuig an úinéir, agus le gníomhaire comhroinnte chuig an duine a thosaigh an obair, fad is atá sé in ann an tionscadal a oscailt. Ní fhaigheann obair a thógann gníomhaire comhroinnte air féin cárta: fanann sí i gcainéal an tionscadail agus ar an ticéad.",
-      "Faoin gcárta, insíonn an gníomhaire nuair a chuir sé ceist ar an ticéad, nuair atá an obair sáinnithe go dtí go bhféachann duine uirthi, agus nuair a chríochnaíonn nó a stopann an obair. Fanann a chéimeanna i snáithe oibre an ticéid.",
+      "Leathnaigh an ghníomhaíocht ar an gcárta chun tráchtanna agus athruithe a fheiceáil, na cinn is déanaí ar dtús. Tagann ceisteanna mar fhreagraí fós.",
       "Chun freagra a thabhairt, scríobh teachtaireacht amháin faoin gcárta. Má tá sé dírithe ar obair an ticéid, cuireann an gníomhaire ar aghaidh focal ar fhocal é chuig snáithe oibre an ticéid, áit a léann daoine atá in ann an snáithe sin a oscailt é. Ní iompraítear ceangaltáin: cuir comhaid leis an ticéad.",
       "Teastaíonn cead uait chun clár an ticéid a chur in eagar. Má sheol tú roinnt teachtaireachtaí, féadfaidh an gníomhaire iarraidh ort an freagra a thabhairt arís in aon teachtaireacht amháin nó é a scríobh ar an ticéad. Má tá an obair críochnaithe nó mura bhfuil an gníomhaire in ann do fhreagra a chur ar aghaidh, scríobh ar an ticéad é.",
       "Chun nuacht faoi thicéad a stopadh i do chomhrá, scrios a chárta. Leanann an obair féin ar aghaidh.",
-      "Má bhogtar ticéad chuig tionscadal nach féidir leat a oscailt, ní thaispeántar a theideal a thuilleadh. Ní phostáiltear ach deireadh na hoibre, mar thicéad a bogadh chuig tionscadal eile.",
+      "Má chailleann tú rochtain ar an ticéad, folaíonn an cárta na sonraí.",
       "Tá cluaisín <strong>Ticéid</strong> ag comhrá tionscadail le hobair an ghníomhaire ar an tionscadal sin.",
       "Tar éis duit nuashonruithe tionscadail a bhogadh, faigheann obair atá ar siúl cárta nua sa chomhrá nua lena chéad nuacht eile."
     ]
@@ -155,8 +155,7 @@
       "Ní eagraítear ar an mbealach seo ach comhráite le gníomhaire nach bhfuil ach duine amháin iontu. Oibríonn cainéil agus comhráite grúpa mar a d’oibrigh riamh.",
       "Fanann teachtaireachtaí atá postáilte cheana san áit a bhfuil siad.",
       "Leanann gnáthamh a phostálann cheana i gceann de do chomhráite ag postáil ansin go dtí go mbogann tú é. Tá an comhrá sin liostaithe anois faoi <strong>Ar siúl</strong>, mura é príomhchomhrá an ghníomhaire é.",
-      "Gnáthamh athfhillteach a phostáil roimhe seo i bpríomhchomhrá an ghníomhaire, postálann sé anois ina chomhrá féin faoi <strong>Ar siúl</strong>. Fanann an méid atá postáilte cheana san áit a raibh sé.",
-      "Leanann obair ar thicéad a bhfuil cárta <strong>Obair thosaithe</strong> aige cheana ag postáil a nuachta faoin gcárta sin."
+      "Gnáthamh athfhillteach a phostáil roimhe seo i bpríomhchomhrá an ghníomhaire, postálann sé anois ina chomhrá féin faoi <strong>Ar siúl</strong>. Fanann an méid atá postáilte cheana san áit a raibh sé."
     ]
   },
   "watch": {

@@ -137,14 +137,14 @@
   },
   "ticketWork": {
     "title": "Pekerjaan tiket",
-    "intro": "Saat agen mengerjakan tiket, Anda mendapat satu percakapan per proyek di <strong>Berlangsung</strong>. Setiap kali agen mulai mengerjakan sebuah tiket, kartu <strong>Mulai kerja</strong> muncul di sana, dan kabar pekerjaan itu datang sebagai balasan di bawah kartu.",
+    "intro": "Di bagian <strong>Berlangsung</strong>, setiap proyek memiliki percakapan. Kartu tiket menampilkan progres tanpa peringatan atau penanda pesan belum dibaca.",
     "items": [
       "Kartu dikirim ke pemilik agen untuk agen pribadi, dan ke orang yang memulai pekerjaan untuk agen bersama, selama orang itu bisa membuka proyek. Pekerjaan yang diambil agen bersama atas inisiatif sendiri tidak mendapat kartu: pekerjaan itu tetap di kanal proyek dan di tiket.",
-      "Di bawah kartu, agen memberi tahu saat ia mengajukan pertanyaan di tiket, saat pekerjaan macet sampai ada orang yang melihatnya, dan saat pekerjaan selesai atau berhenti. Langkah-langkahnya tetap di thread kerja tiket.",
+      "Buka aktivitas pada kartu untuk melihat komentar dan perubahan, mulai dari yang terbaru. Pertanyaan tetap masuk sebagai balasan.",
       "Untuk menjawab, tulis satu pesan di bawah kartu. Jika ditujukan untuk pekerjaan tiket, agen meneruskannya apa adanya ke thread kerja tiket, yang dibaca orang yang bisa membuka thread itu. Lampiran tidak ikut diteruskan: tambahkan file di tiket.",
       "Anda perlu izin untuk mengedit papan tiket. Jika Anda mengirim beberapa pesan, agen mungkin meminta Anda mengulang jawaban dalam satu pesan atau menuliskannya di tiket. Jika pekerjaan sudah berakhir atau agen tidak bisa meneruskan jawaban Anda, tulis jawaban itu di tiket.",
       "Untuk menghentikan kabar tiket di percakapan Anda, hapus kartunya. Pekerjaannya sendiri tetap berjalan.",
-      "Jika tiket pindah ke proyek yang tidak bisa Anda buka, judulnya tidak lagi ditampilkan. Hanya akhir pekerjaan yang diposting, sebagai tiket yang pindah ke proyek lain.",
+      "Jika Anda kehilangan akses ke tiket, kartu menyembunyikan detailnya.",
       "Percakapan proyek punya tab <strong>Tiket</strong> berisi pekerjaan agen di proyek itu.",
       "Setelah Anda memindahkan pembaruan sebuah proyek, pekerjaan yang sedang berjalan mendapat kartu baru di percakapan baru bersama kabar berikutnya."
     ]
@@ -155,8 +155,7 @@
       "Hanya percakapan dengan agen yang berisi satu orang yang diatur seperti ini. Kanal dan percakapan grup bekerja seperti sebelumnya.",
       "Pesan yang sudah diposting tetap di tempatnya.",
       "Rutinitas yang sudah memposting ke salah satu chat Anda terus memposting di sana sampai Anda memindahkannya. Chat itu kini tercantum di <strong>Berlangsung</strong>, kecuali jika itu percakapan utama agen.",
-      "Rutinitas berulang yang dulu memposting di percakapan utama agen kini memposting di percakapan sendiri di <strong>Berlangsung</strong>. Yang sudah diposting tetap di tempatnya.",
-      "Pekerjaan tiket yang sudah punya kartu <strong>Mulai kerja</strong> tetap memposting kabarnya di bawah kartu itu."
+      "Rutinitas berulang yang dulu memposting di percakapan utama agen kini memposting di percakapan sendiri di <strong>Berlangsung</strong>. Yang sudah diposting tetap di tempatnya."
     ]
   },
   "watch": {

@@ -11,6 +11,7 @@ import type { TicketWorkChipRecord, TicketWorkHistoryEntry, TicketWorkSkipNotice
 import { useCancelTicketWorkReminder, useTaskTicketWork } from '../../../facades/ticket-work/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { TicketWorkHistoryLine } from './TicketWorkHistoryLine'
 import { DelegatedTicketIdentity } from '../../shared/DelegatedTicketIdentity'
 import { UserAvatar } from '../../shared/UserAvatar'
 import { AgentAvatar } from '../../shared/AgentAvatar'
@@ -20,7 +21,6 @@ import {
   ticketWorkStatusLabel,
   ticketSkipSentence,
   ticketWorkHeadline,
-  ticketWorkHistoryLine,
   ticketWorkMachineRefusalLine,
   ticketWorkQuestionLine,
   ticketWorkReminderLine,
@@ -161,10 +161,7 @@ const WorkHistory = ({ history }: { history: TicketWorkHistoryEntry[] }) => {
       <ol className="mt-1.5 grid gap-1 border-l border-[color:var(--sep)] pl-3">
         {history.map((entry) => (
           <li className="break-words" data-work-event={entry.eventType} key={entry.id}>
-            {entry.delegatedOwner || entry.byDelegatedOwner ? (
-              <DelegatedTicketIdentity owner={(entry.delegatedOwner ?? entry.byDelegatedOwner)!}
-                label={ticketWorkHistoryLine(entry, true)}>{ticketWorkHistoryLine(entry)}</DelegatedTicketIdentity>
-            ) : ticketWorkHistoryLine(entry)}
+            <TicketWorkHistoryLine entry={entry} />
           </li>
         ))}
       </ol>

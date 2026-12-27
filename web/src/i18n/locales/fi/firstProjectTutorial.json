@@ -47,7 +47,7 @@
       "Valitse samasta tiketistä <strong>Avaa työketju</strong>. Näet agentin työskentelevän, ja se kirjoittaa edistymisensä sinne."
     ],
     "after": [
-      "Kortti <strong>Työ aloitettu</strong> näkyy myös keskustelussasi agentin kanssa kohdassa <strong>Käynnissä</strong>. Katso <started>Kun agentti aloittaa tiketissäsi</started>."
+      "Kortti <strong>Tiketti</strong> näkyy myös keskustelussasi agentin kanssa kohdassa <strong>Käynnissä</strong>. Katso <started>Kun agentti aloittaa tiketissäsi</started>."
     ]
   },
   "check": {

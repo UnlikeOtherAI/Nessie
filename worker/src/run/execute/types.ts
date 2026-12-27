@@ -178,6 +178,9 @@ export type RunContext = {
   memoryBlocks?: ReadonlyMap<string, import('./memory-budget.js').MemoryBlock>
   /** A call streams from the provider but nothing reaches the conversation's live lane (a task-set item). */
   liveFramesWithheld?: boolean
+  progressTickets?: Map<string, { projectId: string; changed: boolean; read?: boolean }>
+  ticketWorkSteered?: boolean
+  ticketToolFailed?: boolean
   /** Server-verified unattended mail dispatch; presentation is decided at completion. */
   mailAutomation?: boolean
   /** Exact owner-reviewed sender scope; unrelated PA context and tools are withheld. */

@@ -137,14 +137,14 @@
   },
   "ticketWork": {
     "title": "Munka a jegyeken",
-    "intro": "Amikor egy ügynök jegyeken dolgozik, projektenként egy beszélgetést kapsz a <strong>Folyamatban</strong> alatt. Valahányszor az ügynök munkába kezd egy jegyen, ott megjelenik egy <strong>Munka elindult</strong> kártya, és a munka hírei válaszként érkeznek a kártya alá.",
+    "intro": "A(z) <strong>Folyamatban</strong> részben minden projekthez külön beszélgetés tartozik. A jegykártyák értesítés és olvasatlan jelzés nélkül mutatják az előrehaladást.",
     "items": [
       "A kártya privát ügynöknél a tulajdonoshoz kerül, megosztott ügynöknél ahhoz, aki a munkát elindította, ha meg tudja nyitni a projektet. Az a munka, amelyet egy megosztott ügynök magától vesz fel, nem kap kártyát: a projekt csatornáján és a jegyen marad.",
-      "A kártya alatt az ügynök jelzi, ha kérdést tett fel a jegyen, ha a munka elakadt, amíg egy ember meg nem nézi, és ha a munka befejeződik vagy leáll. A lépései a jegy munkaszálában maradnak.",
+      "Nyisd le a kártyán a tevékenységeket. A legújabb hozzászólások és változások kerülnek felülre. A kérdések továbbra is válaszként érkeznek.",
       "A válaszhoz írj egy üzenetet a kártya alá. Ha a jegyen végzett munkának szól, az ügynök szó szerint átadja a jegy munkaszálába, ahol azok olvassák, akik a szálat meg tudják nyitni. A mellékletek nem kerülnek át: a fájlokat a jegyhez add hozzá.",
       "Ehhez szerkesztési jogra van szükséged a jegy tábláján. Ha több üzenetet küldtél, az ügynök megkérhet, hogy a választ ismételd meg egyetlen üzenetben, vagy írd meg a jegyen. Ha a munka véget ért, vagy az ügynök nem tudja átadni a válaszodat, írd meg a jegyen.",
       "Ha nem kér több hírt egy jegyről a beszélgetésében, törölje a kártyáját. Maga a munka folytatódik.",
-      "Ha egy jegy olyan projektbe kerül, amelyet nem tudsz megnyitni, a címe többé nem látszik. Csak a munka vége kerül ki, egy másik projektbe került jegyként.",
+      "Ha elveszíted a hozzáférést a jegyhez, a kártya elrejti a részleteket.",
       "A projekt beszélgetésének van egy <strong>Jegyek</strong> lapja az ügynök abban a projektben végzett munkájával.",
       "Egy projekt frissítéseinek áthelyezése után a már folyó munka a következő hírével új kártyát kap az új beszélgetésben."
     ]
@@ -155,8 +155,7 @@
       "Csak az ügynökkel folytatott, egyetlen személyt tartalmazó beszélgetések rendeződnek így. A csatornák és a csoportos beszélgetések úgy működnek, mint eddig.",
       "A már közzétett üzenetek a helyükön maradnak.",
       "Az a rutin, amely már az egyik csevegésedbe ír, továbbra is oda ír, amíg át nem helyezed. Az a csevegés mostantól a <strong>Folyamatban</strong> alatt szerepel, hacsak nem az ügynök főbeszélgetése.",
-      "Az az ismétlődő rutin, amely korábban az ügynök főbeszélgetésébe írt, mostantól saját beszélgetésbe ír a <strong>Folyamatban</strong> alatt. Ami már megjelent, ott marad, ahol volt.",
-      "Az a jegymunka, amelynek már van <strong>Munka elindult</strong> kártyája, továbbra is e kártya alá küldi a híreit."
+      "Az az ismétlődő rutin, amely korábban az ügynök főbeszélgetésébe írt, mostantól saját beszélgetésbe ír a <strong>Folyamatban</strong> alatt. Ami már megjelent, ott marad, ahol volt."
     ]
   },
   "watch": {

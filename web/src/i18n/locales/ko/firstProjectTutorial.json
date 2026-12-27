@@ -47,7 +47,7 @@
       "같은 티켓에서 <strong>작업 스레드 열기</strong>를 고르세요. 에이전트가 일하는 모습이 보이며, 진행 상황을 그곳에 올립니다."
     ],
     "after": [
-      "에이전트와의 대화에서도 <strong>진행 중</strong> 아래에 <strong>작업 시작</strong> 카드가 나타납니다. <started>에이전트가 여러분의 티켓에서 시작할 때</started>를 참고하세요."
+      "에이전트와의 대화에서도 <strong>진행 중</strong> 아래에 <strong>티켓</strong> 카드가 나타납니다. <started>에이전트가 여러분의 티켓에서 시작할 때</started>를 참고하세요."
     ]
   },
   "check": {

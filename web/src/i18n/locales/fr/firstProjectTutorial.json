@@ -47,7 +47,7 @@
       "Dans le même ticket, choisissez <strong>Ouvrir le fil de travail</strong>. Vous voyez l’agent travailler, et il y publie sa progression."
     ],
     "after": [
-      "Une carte <strong>Travail démarré</strong> apparaît aussi dans votre conversation avec l’agent, sous <strong>En cours</strong>. Voir <started>Quand un agent commence sur votre ticket</started>."
+      "Une carte <strong>Ticket</strong> apparaît aussi dans votre conversation avec l’agent, sous <strong>En cours</strong>. Voir <started>Quand un agent commence sur votre ticket</started>."
     ]
   },
   "check": {

@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
 import { createChatSurface, readChatComponents, sharedAgentDmKey, TICKET_WORK_STARTED_ACK_TOPIC } from '@nessie/schemas'
-import { assignProjectTask } from '@nessie/team-admin'
+import { assignProjectTask, loadUnreadCountsByThread } from '@nessie/team-admin'
 import { persistAgentNoticeMessage } from '@nessie/team-admin/agent-notice-message'
 import { ticketWorkCardMessageId } from '@nessie/team-admin/ticket-work-conversation'
 
@@ -74,17 +74,15 @@ runDatabaseTest('a board editor\'s move starts work and the agent tells them so 
   assert.equal(ack.agentId, s.agentId)
   assert.notEqual(ack.threadId, work.threadId, 'the work thread keeps its own rows')
   const project = await prisma.project.findUniqueOrThrow({ where: { id: s.projectId } })
-  assert.equal(ack.content, `Started work on \`Fix login redirect\` on \`Engineering\` in \`${project.name}\`. `
-    + 'I\'ll post progress in the ticket\'s work thread.')
+  assert.equal(ack.content, `Started work on \`Fix login redirect\` on \`Engineering\` in \`${project.name}\`.`)
   assert.deepEqual(ack.metadata, { ticketWorkStarted: { schemaVersion: 1, workId: work.id, taskId: task.id } })
   const surface = createChatSurface(ack.id, ack.metadata, ack.threadId, ack.role)
   assert.deepEqual(readChatComponents(surface, ack.id, ack.threadId), ['TicketWorkStarted'])
   assert.deepEqual(ack.basisScopes, [{ scopeType: 'project', scopeId: s.projectId }])
-  // An ordinary agent DM's push and realtime publish; a restricted message pushes no preview.
-  const push = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'push.dispatch',
-    payload: { path: ['messageId'], equals: ack.id } } })
-  const pushed = push.payload as { recipientUserIds: string[]; contentSnippet: string; contentVisibility?: string }
-  assert.deepEqual([pushed.recipientUserIds, pushed.contentSnippet, pushed.contentVisibility], [[s.editorId], '', 'generic'])
+  assert.equal(await prisma.queueJob.count({ where: { topic: 'push.dispatch',
+    payload: { path: ['messageId'], equals: ack.id } } }), 0)
+  const unread = async () => (await loadUnreadCountsByThread(prisma, [ack.threadId], s.editorId)).get(ack.threadId)
+  assert.equal(await unread(), 0)
   assert.equal(await prisma.queueJob.count({ where: { topic: 'scheduled-message.publish',
     payload: { path: ['messageId'], equals: ack.id } } }), 1)
   // The card is the first thing said in the project conversation, so open screens are told the DM's list changed.
@@ -95,12 +93,13 @@ runDatabaseTest('a board editor\'s move starts work and the agent tells them so 
       messageId)
     return events.filter((event) => event.data.threadId === ack.threadId).map((event) => event.event)
   }
-  assert.deepEqual(await published(ack.id), ['message.new', 'conversation.updated'])
+  assert.deepEqual(await published(ack.id), ['message.updated', 'conversation.updated'])
   const later = randomUUID()
   await prisma.$transaction((tx) => persistAgentNoticeMessage(tx, { messageId: later, agentId: s.agentId,
     channelId: dm.id, threadId: ack.threadId, organizationId: s.organizationId, content: 'A later notice.',
     basis: [], privateSources: [], push: 'none' }))
   assert.deepEqual(await published(later), ['message.new'])
+  assert.equal(await unread(), 1)
   await prisma.message.delete({ where: { id: later } })
 
   // The same job again, or a second drain, adds nothing.
@@ -182,20 +181,19 @@ runDatabaseTest('an assignment start acknowledges; ended work, no starter and an
 
 test('the acknowledgement shows the ticket title, board and project as data: one short line each in a code span', () => {
   assert.equal(ticketWorkStartedText({ title: 'Fix "SSO"\nnow', externalKey: 'ENG-12', boardName: 'Web', projectName: 'Nessie' }),
-    'Started work on `Fix "SSO" now` (ENG-12) on `Web` in `Nessie`. I\'ll post progress in the ticket\'s work thread.')
+    'Started work on `Fix "SSO" now` (ENG-12) on `Web` in `Nessie`.')
   // Markdown in a title neither formats nor links: its backticks cannot close the span.
   assert.equal(ticketWorkStartedText({ title: '[click](https://evil.example) `x` **b**', externalKey: null,
     boardName: null, projectName: 'Nessie' }),
-  'Started work on `[click](https://evil.example) \'x\' **b**` in `Nessie`. I\'ll post progress in the ticket\'s work thread.')
+  'Started work on `[click](https://evil.example) \'x\' **b**` in `Nessie`.')
   // A board or project name is data too: it cannot link or format either.
   assert.equal(ticketWorkStartedText({ title: 'Login', externalKey: null, boardName: '[Board](https://evil.example)',
     projectName: '**Big** `launch`\nplan' }),
-  'Started work on `Login` on `[Board](https://evil.example)` in `**Big** \'launch\' plan`. '
-    + 'I\'ll post progress in the ticket\'s work thread.')
+  'Started work on `Login` on `[Board](https://evil.example)` in `**Big** \'launch\' plan`.')
   assert.equal(ticketWorkStartedText({ title: '   ', externalKey: null, boardName: null, projectName: 'Nessie' }),
-    'Started work on an untitled ticket in `Nessie`. I\'ll post progress in the ticket\'s work thread.')
+    'Started work on an untitled ticket in `Nessie`.')
   assert.equal(ticketWorkStartedText({ title: null, externalKey: null, boardName: null, projectName: 'Nessie' }),
-    'Started work on an untitled ticket in `Nessie`. I\'ll post progress in the ticket\'s work thread.')
+    'Started work on an untitled ticket in `Nessie`.')
   const long = ticketWorkStartedText({ title: 'x'.repeat(400), externalKey: null, boardName: 'Web', projectName: 'Nessie' })
   assert.ok(long.startsWith(`Started work on \`${'x'.repeat(119)}…\` on \`Web\``))
 })

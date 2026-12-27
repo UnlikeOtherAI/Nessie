@@ -60,6 +60,7 @@ final class TicketStore: ObservableObject {
   /// The board whose sheet was opened, when a board opened it.
   let openedBoardID: String?
   let taskID: String?
+  var chatTimeline = false
   /// The epic a new ticket is made inside, when one opened its sheet.
   private let inEpic: String
   private let granted: Bool
@@ -246,21 +247,27 @@ final class TicketStore: ObservableObject {
     async let boards = read(projectPath + "/boards", as: "boards")
     async let fields = read(projectPath + "/fields", as: "fields")
     async let iterations = read(projectPath + "/iterations", as: "iterations")
-    async let people = read("/api/v1/tasks/assignees", as: "people")
-    async let agents = read("/api/v1/agents", as: "agents")
+    async let directory: Void = readActivityNames()
     let allBoards = await boards
     let readFields = await fields
     let readIterations = await iterations
-    let readPeople = await people
-    let readAgents = await agents
+    await directory
     guard api.isActive, !Task.isCancelled else { return }
     self.fields = readFields?.items ?? []
     self.iterations = readIterations?.items ?? []
-    self.people = readPeople?.items ?? []
-    self.agents = readAgents?.items ?? []
     board = allBoards?.items.first { $0.id == boardID }
       ?? allBoards?.items.first { $0["isDefault"].yes }
       ?? allBoards?.items.first
+    await readBoardVocabulary()
+  }
+
+  func readActivityNames() async {
+    async let people = read("/api/v1/tasks/assignees", as: "people")
+    async let agents = read("/api/v1/agents", as: "agents")
+    let (persons, workers) = await (people, agents)
+    guard api.isActive, !Task.isCancelled else { return }
+    self.people = persons?.items ?? []
+    self.agents = workers?.items ?? []
     var known: [String: String] = [:]
     for person in self.people where !person["displayName"].text.isEmpty {
       known[person.id] = person["displayName"].text
@@ -273,7 +280,6 @@ final class TicketStore: ObservableObject {
       known[task["assigneeAgentId"].text] = task["assigneeName"].text
     }
     names = known
-    await readBoardVocabulary()
   }
 
   /// What belongs to the ticket's home board: the labels and the types a ticket on it may wear.
@@ -412,8 +418,10 @@ final class TicketStore: ObservableObject {
   /// One page of the ticket's history: the newest 20 changes, or those older than the last one shown.
   func readActivityLog(older: Bool = false) async {
     failures.remove("activity")
-    var path = taskPath + "/activity"
-    if older, let next = activityNext, !next.isEmpty { path += "?before=" + ClientsLink.segment(next) }
+    var path = taskPath + (chatTimeline ? "/activity?timeline=1" : "/activity")
+    if older, let next = activityNext, !next.isEmpty {
+      path += (chatTimeline ? "&before=" : "?before=") + ClientsLink.segment(next)
+    }
     do {
       let page = try await api.get(path, forceNetwork: true)
       guard api.isActive, !Task.isCancelled else { return }

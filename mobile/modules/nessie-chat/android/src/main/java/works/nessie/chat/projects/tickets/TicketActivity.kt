@@ -95,7 +95,7 @@ internal fun TicketActivitySection(store: TicketStore) {
         "history" -> session.ticket("common.activity.end.ticket")
         else -> ""
     }
-    NessieSectionHeader(session.proj("common.activity.title"))
+    if (!store.chatTimeline) NessieSectionHeader(session.proj("common.activity.title"))
     when {
         entries.isEmpty() && "activity" in store.failures -> TicketFailure(
             session.ticket("common.activity.loadError"),
@@ -106,13 +106,17 @@ internal fun TicketActivitySection(store: TicketStore) {
         entries.isEmpty() -> NessieEmptyState(session.proj("common.activity.untitled"), icon = NessieIconName.History)
         else -> Column {
             entries.forEachIndexed { index, entry ->
+                val work = entry.optJSONObject("work")
                 NessieTimelineItem(
-                    TicketActivityWords.author(session, entry.obj("actor"), store) + " " +
+                    if (work != null) TicketWorkWords.historyLine(session, work)
+                    else TicketActivityWords.author(session, entry.obj("actor"), store) + " " +
                         TicketActivityWords.change(session, entry, store),
                     modifier = Modifier.padding(horizontal = NessieSpace.s16),
-                    meta = session.copy.date(entry.text("at")),
+                    meta = if (work == null) session.copy.date(entry.text("at")) else null,
                     isLast = index == entries.lastIndex && store.activityNext == null,
-                )
+                ) {
+                    if (entry.text("comment").isNotEmpty()) NessieText(entry.text("comment"))
+                }
             }
             if (store.activityNext != null) {
                 NessieLoadMore(

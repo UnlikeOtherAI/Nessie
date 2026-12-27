@@ -87,9 +87,10 @@ private fun carriesCard(name: String, meta: JSONObject, role: String): Boolean {
             item.text("status").isNotEmpty()
         "WorkflowPreview" -> item.hasCardId("workflowTemplateId")
         "TicketWorkEvent" -> role == "system"
-        "TicketWorkStarted" -> role == "assistant" && item.cardVersionOne() &&
-            item.keys().asSequence().toSet() == setOf("schemaVersion", "workId", "taskId") &&
-            item.hasCardId("taskId") && item.hasCardId("workId")
+        "TicketWorkStarted" -> role == "assistant" && item.hasCardId("taskId") && (
+            (item.cardVersionOne() && item.hasCardId("workId") && item.length() == 3) ||
+                (item.opt("schemaVersion") is Number && item.optDouble("schemaVersion") == 2.0 && item.length() == 2)
+            )
         else -> meta.optJSONObject(field) != null
     }
 }

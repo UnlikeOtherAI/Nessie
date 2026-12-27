@@ -47,7 +47,7 @@
       "Ugyanezen a jegyen válassza a <strong>Munkaszál megnyitása</strong> lehetőséget. Látja, ahogy az ügynök dolgozik, és ott teszi közzé az előrehaladását."
     ],
     "after": [
-      "A <strong>Munka elindult</strong> kártya az ügynökkel folytatott beszélgetésében is megjelenik, a <strong>Folyamatban</strong> alatt. Lásd: <started>Amikor egy ügynök elindul a jegyén</started>."
+      "A <strong>Jegy</strong> kártya az ügynökkel folytatott beszélgetésében is megjelenik, a <strong>Folyamatban</strong> alatt. Lásd: <started>Amikor egy ügynök elindul a jegyén</started>."
     ]
   },
   "check": {

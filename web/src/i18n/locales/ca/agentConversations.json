@@ -137,14 +137,14 @@
   },
   "ticketWork": {
     "title": "Feina en tiquets",
-    "intro": "Quan un agent treballa en tiquets, tens una conversa per projecte a <strong>En curs</strong>. Cada vegada que l’agent comença a treballar en un tiquet, hi apareix una targeta <strong>Feina iniciada</strong>, i les novetats d’aquesta feina arriben com a respostes sota la targeta.",
+    "intro": "A <strong>En curs</strong>, cada projecte té una conversa. Les targetes dels tiquets mostren el progrés sense avisos ni indicadors de missatges no llegits.",
     "items": [
       "La targeta va al propietari de l’agent si és privat, i a la persona que va iniciar la feina si l’agent és compartit, sempre que pugui obrir el projecte. La feina que un agent compartit agafa pel seu compte no té targeta: es queda al canal del projecte i al tiquet.",
-      "Sota la targeta, l’agent avisa quan ha fet una pregunta al tiquet, quan la feina està encallada fins que una persona la mira i quan la feina acaba o s’atura. Els seus passos es queden al fil de feina del tiquet.",
+      "Desplega l’activitat a la targeta per veure els comentaris i els canvis més recents al capdamunt. Les preguntes continuen arribant com a respostes.",
       "Per respondre, escriu un sol missatge sota la targeta. Si és per a la feina del tiquet, l’agent el transmet paraula per paraula al fil de feina del tiquet, on el llegeixen les persones que poden obrir aquest fil. Els adjunts no es transmeten: afegeix els fitxers al tiquet.",
       "Necessites permís per editar el tauler del tiquet. Si has enviat diversos missatges, l’agent et pot demanar que repeteixis la resposta en un sol missatge o que l’escriguis al tiquet. Si la feina ja ha acabat o l’agent no pot transmetre la teva resposta, escriu-la al tiquet.",
       "Per deixar de rebre notícies d’un tiquet a la conversa, suprimiu-ne la targeta. La feina continua.",
-      "Si un tiquet passa a un projecte que no pots obrir, el seu títol deixa de mostrar-se. Només es publica el final de la feina, com un tiquet que ha passat a un altre projecte.",
+      "Si perds l’accés al tiquet, la targeta n’amaga els detalls.",
       "Una conversa de projecte té la pestanya <strong>Tiquets</strong> amb la feina de l’agent en aquell projecte.",
       "Després de moure les actualitzacions d’un projecte, la feina en curs rep una targeta nova a la conversa nova amb la seva següent novetat."
     ]
@@ -155,8 +155,7 @@
       "Només s’organitzen així les converses amb un agent on hi ha una sola persona. Els canals i les converses de grup funcionen com abans.",
       "Els missatges ja publicats es queden on són.",
       "Una rutina que ja publica en un dels teus xats hi continua publicant fins que la moguis. Aquest xat apareix ara a <strong>En curs</strong>, tret que sigui la conversa principal de l’agent.",
-      "Una rutina periòdica que abans publicava a la conversa principal de l’agent ara publica en una conversa pròpia a <strong>En curs</strong>. El que ja havia publicat es queda on era.",
-      "La feina en tiquets que ja té una targeta <strong>Feina iniciada</strong> continua publicant les seves novetats sota aquesta targeta."
+      "Una rutina periòdica que abans publicava a la conversa principal de l’agent ara publica en una conversa pròpia a <strong>En curs</strong>. El que ja havia publicat es queda on era."
     ]
   },
   "watch": {

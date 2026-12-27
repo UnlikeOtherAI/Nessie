@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import {
-  ACTIVITY_MAX_PAGE_SIZE,
+  ACTIVITY_MAX_PAGE_SIZE, TICKET_WORK_ACTIVITY_EVENT_TYPES,
   ACTIVITY_PAGE_SIZE,
   parseAgentId,
   parseUserId,
@@ -12,6 +12,8 @@ import {
   type TicketActivityQuery,
 } from '@nessie/schemas'
 
+import { presentWorkHistory } from './ticket-work-history.js'
+import { listableCommentWhere } from './task-comments.js'
 import type { ProjectViewer } from './project-structure.js'
 import { findAccessibleTask } from './task-access.js'
 import type { TicketPersonNames } from './ticket-actor-display.js'
@@ -70,6 +72,7 @@ export const readTicketActivity = async (
   taskId: string,
   query: TicketActivityQuery,
   options: {
+    timeline?: boolean
     personNames?: TicketPersonNames
     /** Told once for every project the returned changes name; a run records each as a read. */
     onProjectRead?: (projectId: string) => void
@@ -82,7 +85,8 @@ export const readTicketActivity = async (
   const rows = await prisma.taskEvent.findMany({
     where: {
       taskId: task.id,
-      eventType: { in: TICKET_HISTORY_EVENT_TYPES },
+      eventType: { in: options.timeline ? [...TICKET_HISTORY_EVENT_TYPES, ...TICKET_WORK_ACTIVITY_EVENT_TYPES]
+        : TICKET_HISTORY_EVENT_TYPES },
       AND: [repositoryFeedbackEventWhere(task.projectId, viewer.teamId)],
       ...(before ? { OR: [{ createdAt: { lt: before.at } }, { createdAt: before.at, id: { lt: before.id } }] } : {}),
     },
@@ -90,6 +94,12 @@ export const readTicketActivity = async (
     take: limit + 1,
     select: { createdAt: true, eventType: true, id: true, payload: true },
   })
+  const workRows = options.timeline ? rows.filter(row =>
+    TICKET_WORK_ACTIVITY_EVENT_TYPES.some(type => type === row.eventType)) : []
+  const milestones = new Map((workRows.length ? await presentWorkHistory(prisma, workRows, {
+    organizationId: viewer.organizationId, teamId: viewer.teamId, viewerUserId: viewer.userId,
+    ...(options.personNames ? { personNames: options.personNames } : {}),
+  }) : []).map(item => [item.id, item]))
   const parsed: Array<{ draft: TicketHistoryDraft | 'unstateable' | null; row: Row }> = rows.map((row) => {
     const history = ticketHistoryDraft(row.eventType, row.payload)
     return { draft: history === null ? null : history.draft, row }
@@ -108,6 +118,12 @@ export const readTicketActivity = async (
     ...links.flatMap((link) => link.kind === 'agent' ? [link.agentId] : []),
   ]
   const resolved = await resolveTicketHistoryLinks(prisma, viewer, task.id, links, agentIds, task.projectId, options)
+
+  // Resolve current, listable comments only. Never copy a historic body from an event.
+  const commentIds = options.timeline ? [...resolved.comments] : []
+  const comments = new Map((commentIds.length ? await prisma.taskComment.findMany({
+    where: { ...listableCommentWhere, taskId, id: { in: commentIds } }, select: { id: true, body: true },
+  }) : []).map(row => [row.id, row.body]))
 
   /** One side of a change as it is now, with the projects its name belongs to. */
   type Side = { projects: string[]; ref: ActivityRef | null }
@@ -155,11 +171,14 @@ export const readTicketActivity = async (
       if (side === null) return null
       sides.push(side)
     }
+    const commentId = draft.hidden.find(link => link.kind === 'comment')?.id
+    const comment = draft.kind === 'comment_added' && commentId ? comments.get(commentId) : undefined
     // The comment a change is about is only checked; a hidden link is always a comment.
     if (!draft.hidden.every((link) => link.kind === 'comment' && resolved.comments.has(link.id))) return null
     return {
       entry: {
         id: row.id, at: row.createdAt.toISOString(), kind: draft.kind, actor: actorOf(draft.by),
+        ...(comment ? { comment } : {}),
         from: sides[0]?.ref ?? null, to: sides[1]?.ref ?? null,
         added: refsOf(sides.slice(2, 2 + draft.added.length)),
         removed: refsOf(sides.slice(2 + draft.added.length)),
@@ -174,7 +193,11 @@ export const readTicketActivity = async (
   const projects = new Set(task.projectId ? [task.projectId] : [])
   let end: ActivityPageEnd = 'history'
   for (const { draft, row } of parsed) {
-    const statedChange = draft === null || draft === 'unstateable' ? null : entryOf(draft, row)
+    const work = milestones.get(row.id)
+    const statedChange: { entry: TicketActivityEntry; projects: string[] } | null = work ? {
+      entry: { id: row.id, at: work.at, kind: 'work', work, actor: { kind: 'system' },
+        from: null, to: null, added: [], removed: [] }, projects: [],
+    } : draft === null || draft === 'unstateable' ? null : entryOf(draft, row)
     if (statedChange === null) {
       end = 'unavailable'
       break

@@ -47,7 +47,7 @@
       "Aynı görevde <strong>İş konuşmasını aç</strong>'ı seçin. Ajanın çalıştığını görürsünüz ve ilerlemesini orada paylaşır."
     ],
     "after": [
-      "Ajanla olan konuşmanızda, <strong>Devam edenler</strong> altında bir <strong>Çalışma başladı</strong> kartı da görünür. Bkz. <started>Bir ajan görevinizde başladığında</started>."
+      "Ajanla olan konuşmanızda, <strong>Devam edenler</strong> altında bir <strong>Talep</strong> kartı da görünür. Bkz. <started>Bir ajan görevinizde başladığında</started>."
     ]
   },
   "check": {

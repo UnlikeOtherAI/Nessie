@@ -241,7 +241,7 @@
   "startedWork": {
     "title": "When an agent starts on your ticket",
     "text": [
-      "When you assign a ticket to an agent, or move it into a column that starts its work, a <strong>Started work</strong> card appears in that project’s conversation under <strong>Ongoing</strong>: in your own conversations with a shared agent, or in the owner’s with a private agent."
+      "When you assign a ticket to an agent, or move it into a column that starts its work, a <strong>Ticket</strong> card appears in that project’s conversation under <strong>Ongoing</strong>: in your own conversations with a shared agent, or in the owner’s with a private agent."
     ],
     "items": [
       "The card shows the ticket, the work’s status and <strong>Open the work thread</strong>, where the agent posts its progress. Select the ticket to open it.",
