@@ -2360,9 +2360,11 @@ model Project {
 
   taskLabels TaskLabel[]
   taskTypes  TaskType[]
-  securityProject        SecurityProject?
-  securityProjectReviews SecurityProjectReview[]
-  securityFindingTickets SecurityFindingTicket[]
+  deepTestRepository      DeepTestRepository?
+  deepTestReviews         DeepTestReview[]
+  deepTestFindingTickets  DeepTestFindingTicket[]
+  deepTestIgnoredFindings DeepTestIgnoredFinding[]
+  deepTestFindingEpics    DeepTestFindingEpic[]
 
   @@unique([id, organizationId])
   @@unique([id, organizationId, teamId])
@@ -8390,7 +8392,8 @@ model Task {
   documentLinks            TaskDocumentLink[]
   /// The Clients conversation this ticket was created from, if any.
   clientConversations      CommsConversationTicket[]
-  securityFindingTicket    SecurityFindingTicket?
+  deepTestFindingTicket    DeepTestFindingTicket?
+  deepTestFindingEpic      DeepTestFindingEpic?
   /// Work planned for this ticket in the calendar: shifts and time set aside.
   nessieCalendarEvents     NessieCalendarEvent[]
   liveProgress LiveProgressTicket[]
@@ -22503,7 +22506,9 @@ model FinanceTermsAcceptance {
   @@map("finance_terms_acceptances")
 }
 
-model SecurityProject {
+/// The repository DeepTest reviews for a project: a security project's, or the one an ordinary
+/// project has its architecture reviewed in. The table keeps its first name.
+model DeepTestRepository {
   projectId                  String   @id @map("project_id") @db.Uuid
   organizationId             String   @map("organization_id") @db.Uuid
   teamId                     String   @map("team_id") @db.Uuid
@@ -22528,7 +22533,7 @@ model SecurityProject {
   @@map("security_projects")
 }
 
-model SecurityProjectReview {
+model DeepTestReview {
   id                  String    @id @default(uuid()) @db.Uuid
   projectId           String    @map("project_id") @db.Uuid
   organizationId      String    @map("organization_id") @db.Uuid
@@ -22553,12 +22558,14 @@ model SecurityProjectReview {
   @@map("security_project_reviews")
 }
 
-model SecurityFindingTicket {
+model DeepTestFindingTicket {
   id              String   @id @default(uuid()) @db.Uuid
   projectId       String   @map("project_id") @db.Uuid
   organizationId  String   @map("organization_id") @db.Uuid
   investigationId String   @map("investigation_id") @db.VarChar(64)
   findingId       String   @map("finding_id") @db.VarChar(64)
+  /// DeepTest's identity of the problem, the same in the next review that finds it again.
+  lineage         String?  @db.VarChar(128)
   taskId          String   @unique @map("task_id") @db.Uuid
   createdAt       DateTime @default(now()) @map("created_at")
 
@@ -22566,7 +22573,42 @@ model SecurityFindingTicket {
   task    Task    @relation(fields: [taskId], references: [id], onDelete: Cascade)
 
   @@unique([projectId, findingId])
+  @@index([projectId, lineage])
   @@map("security_finding_tickets")
+}
+
+/// A finding somebody decided to make no ticket for. Kept by lineage, so a later review that
+/// finds the same problem does not ask again.
+model DeepTestIgnoredFinding {
+  id              String   @id @default(uuid()) @db.Uuid
+  projectId       String   @map("project_id") @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  findingId       String   @map("finding_id") @db.VarChar(64)
+  lineage         String   @db.VarChar(128)
+  ignoredByUserId String   @map("ignored_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, lineage])
+  @@map("deeptest_ignored_findings")
+}
+
+/// The epic a group of findings goes into, so the next import adds to it while it is open.
+model DeepTestFindingEpic {
+  id             String   @id @default(uuid()) @db.Uuid
+  projectId      String   @map("project_id") @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  /// Board, track, grouping and group, e.g. `<board>|architecture|severity|high`.
+  groupKey       String   @map("group_key") @db.VarChar(512)
+  taskId         String   @unique @map("task_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  task    Task    @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, groupKey])
+  @@map("deeptest_finding_epics")
 }
 
 /// Encrypted, team- and principal-scoped response snapshots powering native-app

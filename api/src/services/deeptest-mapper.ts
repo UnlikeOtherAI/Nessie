@@ -39,6 +39,7 @@ type ReviewState = z.infer<typeof DeepTestReviewStateSchema>
 type Review = z.infer<typeof DeepTestReviewSchema>
 type ReviewPart = z.infer<typeof DeepTestReviewPartSchema>
 type FindingSummary = z.infer<typeof DeepTestFindingSummarySchema>
+export type FindingStanding = Pick<FindingSummary, 'decision' | 'ignored' | 'ticket'>
 type FindingDetail = z.infer<typeof DeepTestFindingDetailSchema>
 type FindingAnnouncement = z.infer<typeof DeepTestFindingAnnouncementSchema>
 type Coverage = z.infer<typeof DeepTestCoverageSchema>
@@ -105,6 +106,10 @@ export const mapConfidence = (finding: Pick<DeepTestFindingRow, 'status' | 'clas
   // Until it is validated, the second reviewer may still turn it down.
   return classification === 'supported' && (finding.status ?? '').toLowerCase() === 'validated' ? 'confirmed' : 'likely'
 }
+
+/** The same problem in every review that finds it; DeepTest compares two reviews by it too. */
+export const findingLineage = (finding: Pick<DeepTestFindingRow, 'fingerprint' | 'id' | 'provenance'>): string =>
+  finding.provenance?.lineage || finding.fingerprint || finding.id
 
 const SETTLED_AWAY = new Set(['rejected', 'superseded', 'withdrawn'])
 
@@ -299,36 +304,68 @@ export const mapFindingAnnouncement = (raw: {
   where: raw.subjects?.[0]?.key || 'repository',
 })
 
+type Evidence = NonNullable<DeepTestFindingRow['evidence']>[number]
+
+const evidencePath = (item: Evidence | undefined): string =>
+  item?.artifact_path || item?.path || item?.locator?.path || ''
+
+/** Where the problem is: each quoted place, the proof first, without repeats. */
+export const findingPlaces = (finding: DeepTestFindingRow): string[] => [...new Set(
+  (finding.evidence ?? []).flatMap((item) => {
+    const path = evidencePath(item)
+    const line = item.locator?.start_line ?? item.locator?.lines?.[0]
+    return path ? [line ? `${path}:${line}` : path] : []
+  }),
+)]
+
+const AREA_DEPTH = 3
+
+/** The folder it is in, three levels at most, so that a large part of the code stays one group. */
+const findingArea = (finding: DeepTestFindingRow): string | null => {
+  const path = evidencePath(finding.evidence?.[0])
+    || finding.subjects?.find((subject) => subject.kind === 'file')?.key || ''
+  const folders = path.split('/').slice(0, -1)
+  return folders.length > 0 ? folders.slice(0, AREA_DEPTH).join('/') : null
+}
+
 const firstLocation = (finding: DeepTestFindingRow): string => {
-  const ev = finding.evidence?.[0]
-  const path = ev?.artifact_path || ev?.path || ev?.locator?.path || ''
-  const line = ev?.locator?.start_line ?? ev?.locator?.lines?.[0]
-  if (path) return line ? `${path}:${line}` : path
+  const place = findingPlaces(finding)[0]
+  if (place) return place
   const subjectKey = finding.subjects?.[0]?.key?.trim()
   if (subjectKey) return subjectKey
   return finding.requirement_key || 'repository'
 }
 
+export type FindingFrame = {
+  standing: FindingStanding
+  track?: DeepTestReviewTrack
+  /** The rules' own titles, by key. */
+  rules?: ReadonlyMap<string, string>
+}
+
 export const mapFindingSummary = (
   finding: DeepTestFindingRow,
-  ticket: { id: string; key: string; progress: TicketProgress } | null,
-  trackOverride?: DeepTestReviewTrack,
+  { rules, standing, track }: FindingFrame,
 ): FindingSummary => ({
   id: finding.id,
   title: finding.title,
   severity: mapSeverity(finding.severity),
   confidence: mapConfidence(finding),
   where: firstLocation(finding),
-  ...(trackOverride || finding.track ? { track: (trackOverride ?? finding.track) as DeepTestReviewTrack } : {}),
+  ...(track || finding.track ? { track: (track ?? finding.track) as DeepTestReviewTrack } : {}),
   ...(finding.job_id !== undefined ? { jobId: finding.job_id } : {}),
-  ticket,
+  rule: finding.requirement_key
+    ? { key: finding.requirement_key, title: finding.requirement?.title || rules?.get(finding.requirement_key) || finding.requirement_key }
+    : null,
+  area: findingArea(finding),
+  ...standing,
 })
 
 const mapEvidenceExcerpts = (finding: DeepTestFindingRow): CodeExcerpt[] =>
   (finding.evidence ?? [])
-    .filter((item) => Boolean(item.artifact_path || item.path || item.locator?.path))
+    .filter((item) => Boolean(evidencePath(item)))
     .map((item) => {
-      const path = item.artifact_path || item.path || item.locator?.path || 'unknown'
+      const path = evidencePath(item)
       const startLine = Math.max(1, item.locator?.start_line ?? item.locator?.lines?.[0] ?? 1)
       const endLine = item.locator?.end_line ?? item.locator?.lines?.[1]
       const rawText = item.excerpt || item.content || item.summary || ''
@@ -361,11 +398,7 @@ const secondOpinionOf = (finding: DeepTestFindingRow, severity: Severity): Findi
   return { state: 'none' }
 }
 
-export const mapFindingDetail = (
-  finding: DeepTestFindingRow,
-  ticket: { id: string; key: string; progress: TicketProgress } | null,
-  trackOverride?: DeepTestReviewTrack,
-): FindingDetail => {
+export const mapFindingDetail = (finding: DeepTestFindingRow, frame: FindingFrame): FindingDetail => {
   const severity = mapSeverity(finding.severity)
   const scoreMap: Record<Severity, { exploitability: number; exposure: number; impact: number }> = {
     critical: { exploitability: 5, exposure: 5, impact: 5 },
@@ -375,9 +408,8 @@ export const mapFindingDetail = (
   }
   const foundAt = finding.created_at || new Date().toISOString()
   return {
-    ...mapFindingSummary(finding, ticket, trackOverride),
+    ...mapFindingSummary(finding, frame),
     statement: finding.statement?.trim() || finding.title,
-    rule: finding.requirement_key || finding.category || 'security',
     foundAt,
     fixBy: new Date(Date.parse(foundAt) + FIX_WITHIN_DAYS[severity] * 86_400_000).toISOString(),
     scoring: scoreMap[severity],

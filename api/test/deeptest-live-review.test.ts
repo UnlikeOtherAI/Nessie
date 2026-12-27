@@ -52,23 +52,25 @@ const findingRow = (over: Partial<DeepTestFindingRow> = {}): DeepTestFindingRow 
   severity: 'high', classification: 'supported', status: 'validated', created_at: '2026-12-26T10:00:00.000+00:00', ...over,
 })
 
+const UNDECIDED = { standing: { decision: 'new', ignored: null, ticket: null } } as const
+
 test('a finding says when to fix it, how sure DeepTest is and what the second reviewer said', () => {
-  const plain = mapFindingDetail(findingRow(), null)
+  const plain = mapFindingDetail(findingRow(), UNDECIDED)
   assert.equal(plain.fixBy, '2027-01-02T10:00:00.000Z', 'a High finding is due in 7 days')
-  assert.equal(mapFindingDetail(findingRow({ severity: 'critical' }), null).fixBy, '2026-12-28T10:00:00.000Z')
+  assert.equal(mapFindingDetail(findingRow({ severity: 'critical' }), UNDECIDED).fixBy, '2026-12-28T10:00:00.000Z')
   assert.deepEqual([plain.confidence, plain.impact, plain.fix, plain.secondOpinion], ['confirmed', [], [], { state: 'none' }])
 
-  assert.equal(mapFindingDetail(findingRow({ status: 'proposed' }), null).confidence, 'likely', 'a second reviewer has yet to rule')
-  assert.equal(mapFindingDetail(findingRow({ classification: 'potential' }), null).confidence, 'likely')
-  assert.equal(mapFindingDetail(findingRow({ classification: 'insufficient_evidence' }), null).confidence, 'unchecked')
+  assert.equal(mapFindingDetail(findingRow({ status: 'proposed' }), UNDECIDED).confidence, 'likely', 'a second reviewer has yet to rule')
+  assert.equal(mapFindingDetail(findingRow({ classification: 'potential' }), UNDECIDED).confidence, 'likely')
+  assert.equal(mapFindingDetail(findingRow({ classification: 'insufficient_evidence' }), UNDECIDED).confidence, 'unchecked')
 
-  const upheld = mapFindingDetail(findingRow({ review: { verdict: 'uphold', rationale: 'No check on the route.' } }), null)
+  const upheld = mapFindingDetail(findingRow({ review: { verdict: 'uphold', rationale: 'No check on the route.' } }), UNDECIDED)
   assert.deepEqual(upheld.secondOpinion, { state: 'agreed', text: 'No check on the route.' })
   const review = { verdict: 'downgrade', rationale: 'Only staff reach it.' } as const
   const lowered = mapFindingDetail(findingRow({ review, severity: 'medium', revisions: [
     { version: 1, reason: 'proposed', snapshot: { severity: 'high' } },
     { version: 2, reason: 'review:downgrade', snapshot: { severity: 'medium' } },
-  ] }), null)
+  ] }), UNDECIDED)
   assert.deepEqual(lowered.secondOpinion, { state: 'lowered', from: 'high', text: 'Only staff reach it.' })
 })
 
@@ -96,7 +98,7 @@ test('only a settled review nobody owns is taken into a project', async () => {
       ],
     },
     prisma: {
-      securityProjectReview: {
+      deepTestReview: {
         findMany: async ({ where }: { where: { organizationId?: string } }) => {
           assert.equal(where.organizationId, ORG_ID)
           return [{ investigationId: 'other-project', trackInvestigations: { architecture: 'other-project-track' } }]
@@ -110,8 +112,8 @@ test('only a settled review nobody owns is taken into a project', async () => {
   } as unknown as DeepTestServiceDeps
   const project = {
     id: PROJECT_ID,
-    securityProject: { repositoryUrl: REPOSITORY, repositoryLabel: REPOSITORY, branch: 'main' },
-    securityProjectReviews: [{
+    deepTestRepository: { repositoryUrl: REPOSITORY, repositoryLabel: REPOSITORY, branch: 'main' },
+    deepTestReviews: [{
       id: 'review-1', investigationId: 'own', trackInvestigations: { security: 'own', architecture: 'own-track' },
       branch: 'main', commit: null, startedAt: new Date(), finishedAt: null, state: 'running',
     }],
@@ -134,8 +136,8 @@ const relay = async (t: { after: (done: () => unknown) => void }) => {
   upstream.on('connection', (socket, request) => connections.push({ socket, url: String(request.url) }))
 
   const project = {
-    id: PROJECT_ID, name: 'Payments API', securityFindingTickets: [], members: [], securityProject: { projectId: PROJECT_ID },
-    securityProjectReviews: [{
+    id: PROJECT_ID, name: 'Payments API', isSecurityProject: true, deepTestFindingTickets: [], members: [], deepTestRepository: { projectId: PROJECT_ID },
+    deepTestReviews: [{
       id: 'review-1', investigationId: 'inv-sec', jobId: 'job-1', tracks: ['security'], branch: 'main', commit: null,
       startedAt: new Date(), finishedAt: null, state: 'running',
     }],

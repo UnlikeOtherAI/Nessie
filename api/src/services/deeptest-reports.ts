@@ -8,54 +8,53 @@ import {
   type DeepTestServiceDeps,
 } from './deeptest-access.js'
 import { mapJobToReview, mapReport } from './deeptest-mapper.js'
-import {
-  collectOwnedInvestigationIds,
-  requireAuthorizedSecurityProject,
-} from './deeptest-projects.js'
+import { pickReview } from './deeptest-review-detail.js'
+import { requireReviewProject } from './deeptest-review-project.js'
+import { collectOwnedInvestigationIds } from './deeptest-review-sync.js'
 
-export const listSecurityProjectReports = async (
+export const listProjectReports = async (
   deps: DeepTestServiceDeps,
   actorContext: AuthorizedActionContext,
   requestId: string,
   projectId: string,
-  track?: DeepTestReviewTrack,
+  { reviewId, track }: { reviewId?: string; track?: DeepTestReviewTrack } = {},
 ) => {
   const ctx = await resolveDeepTestContext(deps, actorContext, requestId)
-  const project = await requireAuthorizedSecurityProject(deps, ctx, projectId)
+  const project = await requireReviewProject(deps, ctx, projectId)
   const client = requireDeepTestClient(deps)
-  const latest = project.securityProjectReviews[0]
-  if (!latest) return []
-  if (latest.jobId && client.listJobReports) {
-    const rows = await client.listJobReports(ctx.deepTestCall, latest.jobId, track ? { track } : undefined)
+  const review = pickReview(project, reviewId)
+  if (!review) return []
+  if (review.jobId && client.listJobReports) {
+    const rows = await client.listJobReports(ctx.deepTestCall, review.jobId, track ? { track } : undefined)
     return rows.map(mapReport)
   }
   if (client.listInvestigationReports) {
-    const rows = await client.listInvestigationReports(ctx.deepTestCall, latest.investigationId)
+    const rows = await client.listInvestigationReports(ctx.deepTestCall, review.investigationId)
     return rows.map(mapReport)
   }
   return []
 }
 
-export const requestSecurityProjectReport = async (
+export const requestProjectReport = async (
   deps: DeepTestServiceDeps,
   actorContext: AuthorizedActionContext,
   requestId: string,
   projectId: string,
-  input: { format: 'html' | 'json' | 'markdown' | 'pdf'; track?: DeepTestReviewTrack },
+  { reviewId, ...input }: { format: 'html' | 'json' | 'markdown' | 'pdf'; reviewId?: string; track?: DeepTestReviewTrack },
 ) => {
   const ctx = await resolveDeepTestContext(deps, actorContext, requestId)
-  const project = await requireAuthorizedSecurityProject(deps, ctx, projectId)
+  const project = await requireReviewProject(deps, ctx, projectId)
   const client = requireDeepTestClient(deps)
-  const latest = project.securityProjectReviews[0]
-  if (!latest) {
+  const review = pickReview(project, reviewId)
+  if (!review) {
     throw new DeepTestServiceError(409, 'NO_ACTIVE_REVIEW', 'Start a review before requesting reports.')
   }
-  if (latest.jobId && client.requestJobReports) {
-    const res = await client.requestJobReports(ctx.deepTestCall, latest.jobId, input)
+  if (review.jobId && client.requestJobReports) {
+    const res = await client.requestJobReports(ctx.deepTestCall, review.jobId, input)
     return res.reports.map(mapReport)
   }
   if (client.requestInvestigationReport) {
-    const rep = await client.requestInvestigationReport(ctx.deepTestCall, latest.investigationId, {
+    const rep = await client.requestInvestigationReport(ctx.deepTestCall, review.investigationId, {
       format: input.format,
     })
     return [mapReport(rep)]
@@ -67,29 +66,30 @@ export const requestSecurityProjectReport = async (
   )
 }
 
-export const readSecurityProjectReport = async (
+export const readProjectReport = async (
   deps: DeepTestServiceDeps,
   actorContext: AuthorizedActionContext,
   requestId: string,
   projectId: string,
   reportId: string,
   mode: 'content' | 'download',
+  reviewId?: string,
 ) => {
   const ctx = await resolveDeepTestContext(deps, actorContext, requestId)
-  const project = await requireAuthorizedSecurityProject(deps, ctx, projectId)
+  const project = await requireReviewProject(deps, ctx, projectId)
   const client = requireDeepTestClient(deps)
-  const latest = project.securityProjectReviews[0]
-  const projectReports = latest
-    ? latest.jobId && client.listJobReports
-      ? await client.listJobReports(ctx.deepTestCall, latest.jobId)
+  const review = pickReview(project, reviewId)
+  const projectReports = review
+    ? review.jobId && client.listJobReports
+      ? await client.listJobReports(ctx.deepTestCall, review.jobId)
       : client.listInvestigationReports
-        ? await client.listInvestigationReports(ctx.deepTestCall, latest.investigationId)
+        ? await client.listInvestigationReports(ctx.deepTestCall, review.investigationId)
         : []
     : []
-  const ownedIds = collectOwnedInvestigationIds(project.securityProjectReviews)
+  const ownedIds = collectOwnedInvestigationIds(project.deepTestReviews)
   const matched = projectReports.find((r) => r.id === reportId && ownedIds.has(r.investigation_id))
   if (!matched) {
-    throw new DeepTestServiceError(404, 'REPORT_NOT_FOUND', 'Report not found in this security project.')
+    throw new DeepTestServiceError(404, 'REPORT_NOT_FOUND', 'Report not found in this project.')
   }
   const fn = mode === 'download' ? client.downloadReport : client.getReportContent
   if (!fn) {
@@ -102,7 +102,7 @@ export const readSecurityProjectReport = async (
   return fn(ctx.deepTestCall, reportId)
 }
 
-export const controlSecurityProjectReview = async (
+export const controlProjectReview = async (
   deps: DeepTestServiceDeps,
   actorContext: AuthorizedActionContext,
   requestId: string,
@@ -111,25 +111,26 @@ export const controlSecurityProjectReview = async (
     action: 'pause' | 'resume' | 'cancel' | 'retry-blocked'
     track?: DeepTestReviewTrack
     reason?: string
+    reviewId?: string
   },
 ) => {
   const ctx = await resolveDeepTestContext(deps, actorContext, requestId)
-  const project = await requireAuthorizedSecurityProject(deps, ctx, projectId)
+  const project = await requireReviewProject(deps, ctx, projectId, 'change')
   const client = requireDeepTestClient(deps)
-  const latest = project.securityProjectReviews[0]
-  if (!latest?.jobId || !client.controlJob) {
+  const review = pickReview(project, input.reviewId)
+  if (!review?.jobId || !client.controlJob) {
     throw new DeepTestServiceError(409, 'JOB_CONTROL_UNAVAILABLE', 'No controllable multi-track review job found.')
   }
-  const job = await client.controlJob(ctx.deepTestCall, latest.jobId, input.action, {
+  const job = await client.controlJob(ctx.deepTestCall, review.jobId, input.action, {
     ...(input.track ? { track: input.track } : {}),
     ...(input.reason ? { reason: input.reason } : {}),
   })
   return mapJobToReview(job, {
-    id: latest.jobId,
-    branch: latest.branch,
-    commit: latest.commit,
-    startedAt: latest.startedAt.toISOString(),
-    finishedAt: latest.finishedAt?.toISOString() ?? null,
-    state: latest.state,
+    id: review.jobId,
+    branch: review.branch,
+    commit: review.commit,
+    startedAt: review.startedAt.toISOString(),
+    finishedAt: review.finishedAt?.toISOString() ?? null,
+    state: review.state,
   })
 }

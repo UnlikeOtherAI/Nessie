@@ -13,23 +13,16 @@ import {
   startDeepTestKyc,
   type DeepTestServiceDeps,
 } from '../src/services/deeptest-access.js'
+import { createSecurityProject, listSecurityProjects } from '../src/services/deeptest-projects.js'
+import { getReviewProjectDetail } from '../src/services/deeptest-review-detail.js'
+import { startProjectReview } from '../src/services/deeptest-start.js'
 import {
-  createSecurityProject,
-  getSecurityProjectDetail,
-  listSecurityProjects,
-  startSecurityReview,
-} from '../src/services/deeptest-projects.js'
-import {
-  controlSecurityProjectReview,
-  listSecurityProjectReports,
-  readSecurityProjectReport,
-  requestSecurityProjectReport,
+  controlProjectReview,
+  listProjectReports,
+  readProjectReport,
+  requestProjectReport,
 } from '../src/services/deeptest-reports.js'
-import {
-  addSecurityProjectMember,
-  ensureSecurityFindingTicket,
-  getSecurityFindingDetail,
-} from '../src/services/deeptest-findings.js'
+import { addSecurityProjectMember, getFindingDetail } from '../src/services/deeptest-findings.js'
 import {
   mapFindingAnnouncement,
   mapFindingDetail,
@@ -45,11 +38,10 @@ import {
   createDeepTestWorld,
   ORG_ID,
   PROJECT_ID,
-  TASK_ID,
   TEAM_ID,
 } from './support/deeptest-world.js'
 
-test('DeepTest service enforces UOA KYC + org contract, isolates security projects, and links DeepTest2 findings to board tickets', async () => {
+test('DeepTest service enforces UOA KYC + org contract and isolates security projects', async () => {
   const { deps, kycBySub, signContract, storedCredToken, createdBody, state } =
     createDeepTestWorld()
 
@@ -114,19 +106,19 @@ test('DeepTest service enforces UOA KYC + org contract, isolates security projec
   assert.equal(bobList.waiting.length, 1)
   assert.equal(bobList.waiting[0]?.name, 'Payments API')
   await assert.rejects(
-    () => getSecurityProjectDetail(deps, actorFor(BOB_ID, 'uoa-bob'), 'req-6', PROJECT_ID),
+    () => getReviewProjectDetail(deps, actorFor(BOB_ID, 'uoa-bob'), 'req-6', PROJECT_ID),
     (err: { code?: string; statusCode?: number }) => err.code === 'DEEPTEST_KYC_REQUIRED' && err.statusCode === 403,
   )
 
   // 5. Verified outsider Carol (not a member) gets 404 — zero vulnerability leakage.
   await assert.rejects(
-    () => getSecurityProjectDetail(deps, actorFor(CAROL_ID, 'uoa-carol'), 'req-7', PROJECT_ID),
+    () => getReviewProjectDetail(deps, actorFor(CAROL_ID, 'uoa-carol'), 'req-7', PROJECT_ID),
     (err: { code?: string; statusCode?: number }) => err.code === 'SECURITY_PROJECT_NOT_FOUND' && err.statusCode === 404,
   )
 
   // 6. Verified member Alice reads project detail (which adopts external DeepTest2 jobs and syncs snapshots),
-  //    finding detail, and creates a real Board ticket.
-  const detail = await getSecurityProjectDetail(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-8', PROJECT_ID)
+  //    and finding detail.
+  const detail = await getReviewProjectDetail(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-8', PROJECT_ID)
   assert.equal(detail.reviews.length, 2)
   assert.equal(detail.reviews[0]?.id, 'inv-external-2')
   assert.equal(detail.reviews[0]?.branch, 'release')
@@ -139,7 +131,7 @@ test('DeepTest service enforces UOA KYC + org contract, isolates security projec
   assert.equal(detail.project.open.high, 1)
   assert.equal(detail.coverage?.files.total, 10)
   assert.equal(detail.coverage?.files.checked, 8)
-  const findingDetail = await getSecurityFindingDetail(
+  const findingDetail = await getFindingDetail(
     deps,
     actorFor(ALICE_ID, 'uoa-alice'),
     'req-9',
@@ -150,22 +142,13 @@ test('DeepTest service enforces UOA KYC + org contract, isolates security projec
   assert.equal(findingDetail.finding.foundAt, '2026-12-20T12:04:00.000Z')
   assert.equal(findingDetail.finding.fixBy, '2026-12-27T12:04:00.000Z')
   assert.equal(findingDetail.finding.evidence[0]?.lines[0], 'app.post("/hook", (req) => handle(req.body))')
-  const ticket = await ensureSecurityFindingTicket(
-    deps,
-    actorFor(ALICE_ID, 'uoa-alice'),
-    'req-10',
-    PROJECT_ID,
-    'find-1',
-  )
-  assert.equal(ticket.taskId, TASK_ID)
-  assert.equal(ticket.boardPath, `/projects/${PROJECT_ID}/board`)
 })
 
 test('a finding is due on a date, counted from when it was found by the target its severity names', () => {
   const fixBy = (severity: string) => mapFindingDetail({
     id: 'find-1', investigation_id: 'inv-1', title: 'Order lookup', severity, status: 'validated',
     created_at: '2026-12-20T12:00:00.000Z',
-  }, null).fixBy
+  }, { standing: { decision: 'new', ignored: null, ticket: null } }).fixBy
   assert.equal(fixBy('critical'), '2026-12-22T12:00:00.000Z')
   assert.equal(fixBy('high'), '2026-12-27T12:00:00.000Z')
   assert.equal(fixBy('medium'), '2027-01-19T12:00:00.000Z')
@@ -429,7 +412,7 @@ test('multi-track jobs (security, decepticon, architecture), DB reports API, and
     teamId: TEAM_ID,
     isSecurityProject: true,
     deletedAt: null,
-    securityProject: {
+    deepTestRepository: {
       projectId: PROJECT_ID,
       repositoryHost: 'git',
       repositoryLabel: 'https://git.northwind.test/payments.git',
@@ -442,8 +425,9 @@ test('multi-track jobs (security, decepticon, architecture), DB reports API, and
       latestInvestigationId: 'inv-sec',
       latestJobId: 'job-1',
     },
-    securityProjectReviews: reviewRows,
-    securityFindingTickets: [],
+    deepTestReviews: reviewRows,
+    deepTestFindingTickets: [],
+    deepTestIgnoredFindings: [],
     members: [{ userId: ALICE_ID, user: { id: ALICE_ID, displayName: 'Alice', email: 'alice@test', uoaSub: 'uoa-alice' } }],
   }
 
@@ -459,17 +443,17 @@ test('multi-track jobs (security, decepticon, architecture), DB reports API, and
       findUnique: async () => ({ id: ALICE_ID, displayName: 'Alice', email: 'alice@test', uoaSub: 'uoa-alice' }),
     },
     project: { findFirst: async () => projectRecord },
-    securityProjectReview: {
+    deepTestReview: {
       create: async ({ data }: any) => {
         const created = { id: 'rev-1', ...data, finishedAt: null }
         reviewRows.unshift(created)
         return created
       },
     },
-    securityProject: {
+    deepTestRepository: {
       update: async ({ data }: any) => {
-        Object.assign(projectRecord.securityProject, data)
-        return projectRecord.securityProject
+        Object.assign(projectRecord.deepTestRepository, data)
+        return projectRecord.deepTestRepository
       },
     },
   }
@@ -483,14 +467,14 @@ test('multi-track jobs (security, decepticon, architecture), DB reports API, and
     deepTestIdentity: null,
   }
 
-  const started = await startSecurityReview(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-mt-1', PROJECT_ID, {
+  const started = await startProjectReview(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-mt-1', PROJECT_ID, {
     tracks: ['security', 'decepticon', 'architecture'],
     decepticon: { target: 'https://staging.northwind.test' },
   })
   assert.equal(started.jobId, 'job-1')
   assert.deepEqual(requestedTracks, ['security', 'decepticon', 'architecture'])
 
-  const detail = await getSecurityProjectDetail(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-mt-2', PROJECT_ID)
+  const detail = await getReviewProjectDetail(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-mt-2', PROJECT_ID)
   assert.equal(detail.project.review?.parts.length, 3)
   assert.deepEqual(detail.project.review?.parts.map((p) => p.kind), ['security', 'decepticon', 'architecture'])
   assert.equal(detail.project.review?.parts[1]?.decepticonStage, 'scanning')
@@ -500,18 +484,18 @@ test('multi-track jobs (security, decepticon, architecture), DB reports API, and
   assert.equal(detail.reports[0]?.id, 'rep-1')
   assert.equal(detail.liveWsPath, `/api/v1/integrations/deeptest/projects/${PROJECT_ID}/ws`)
 
-  const listedReports = await listSecurityProjectReports(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-mt-3', PROJECT_ID)
+  const listedReports = await listProjectReports(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-mt-3', PROJECT_ID)
   assert.equal(listedReports.length, 1)
-  const reqReports = await requestSecurityProjectReport(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-mt-4', PROJECT_ID, {
+  const reqReports = await requestProjectReport(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-mt-4', PROJECT_ID, {
     format: 'html',
     track: 'architecture',
   })
   assert.equal(reqReports[0]?.id, 'rep-2')
 
-  const inline = await readSecurityProjectReport(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-mt-5', PROJECT_ID, 'rep-1', 'content')
+  const inline = await readProjectReport(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-mt-5', PROJECT_ID, 'rep-1', 'content')
   assert.match(inline.body.toString(), /Architecture Report/)
 
-  await controlSecurityProjectReview(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-mt-6', PROJECT_ID, {
+  await controlProjectReview(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-mt-6', PROJECT_ID, {
     action: 'pause',
     track: 'security',
   })
@@ -566,8 +550,8 @@ test('DeepTest rejects cross-team or guest userIds when selected-team roster is 
     user: { findUnique: async ({ where }: { where: { id: string } }) => users.get(where.id) ?? null },
     project: {
       findFirst: async () => ({
-        id: PROJECT_ID, name: 'Payments API', organizationId: ORG_ID, teamId: TEAM_ID,
-        securityProject: { projectId: PROJECT_ID },
+        id: PROJECT_ID, name: 'Payments API', organizationId: ORG_ID, teamId: TEAM_ID, isSecurityProject: true,
+        deepTestRepository: { projectId: PROJECT_ID },
         members: [{ userId: ALICE_ID, role: 'owner', user: users.get(ALICE_ID) }],
       }),
     },

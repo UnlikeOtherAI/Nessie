@@ -58,6 +58,12 @@ export const DeepTestRepositoryHostSchema = z.enum(['git', 'github', 'gitlab'])
 export const DeepTestTrackKindSchema = z.enum(['security', 'decepticon', 'architecture'])
 export const DeepTestReportFormatSchema = z.enum(['html', 'json', 'markdown', 'pdf'])
 
+/** Where a review's model calls run. The names are Nessie's; providers and models stay with DeepTest. */
+export const DeepTestInferenceIdSchema = z.enum(['external', 'nessie'])
+export const DeepTestInferenceResponseSchema = z.object({
+  options: z.array(z.object({ id: DeepTestInferenceIdSchema, available: z.boolean() })),
+})
+
 export const DeepTestReviewPartSchema = z.object({
   kind: DeepTestTrackKindSchema,
   investigationId: z.string().optional(),
@@ -123,8 +129,16 @@ export const DeepTestProjectsResponseSchema = z.object({
   people: z.array(DeepTestAccessPersonSchema),
 })
 
+/** What was decided about a finding: nothing yet, a ticket was made for it, or it was put aside. */
+export const DeepTestFindingDecisionSchema = z.enum(['new', 'ticket', 'ignored'])
+
 export const DeepTestFindingSummarySchema = z.object({
   id: z.string(),
+  decision: DeepTestFindingDecisionSchema,
+  ignored: z.object({ at: z.string(), by: z.string().nullable() }).nullable(),
+  /** The rule it breaks, and the folder it is in: with severity, the ways findings are grouped. */
+  rule: z.object({ key: z.string(), title: z.string() }).nullable(),
+  area: z.string().nullable(),
   title: z.string(),
   severity: DeepTestSeveritySchema,
   confidence: DeepTestConfidenceSchema,
@@ -150,7 +164,6 @@ export const DeepTestCodeExcerptSchema = z.object({
 
 export const DeepTestFindingDetailSchema = DeepTestFindingSummarySchema.extend({
   statement: z.string(),
-  rule: z.string(),
   foundAt: z.string(),
   fixBy: z.string(),
   scoring: z.object({
@@ -170,6 +183,13 @@ export const DeepTestFindingDetailSchema = DeepTestFindingSummarySchema.extend({
     z.object({ state: z.literal('lowered'), from: DeepTestSeveritySchema, text: z.string() }),
     z.object({ state: z.literal('none') }),
   ]),
+})
+
+export const DeepTestFindingResponseSchema = z.object({
+  finding: DeepTestFindingDetailSchema,
+  projectName: z.string(),
+  canEdit: z.boolean(),
+  commit: z.string(),
 })
 
 export const DeepTestCoverageSchema = z.object({
@@ -221,8 +241,19 @@ export const DeepTestFindingAnnouncementSchema = z.object({
   where: z.string(),
 })
 
+/** The project a review belongs to: a security project, or an ordinary one with its architecture reviewed. */
+export const DeepTestReviewProjectSchema = DeepTestSecurityProjectSchema.extend({
+  security: z.boolean(),
+  /** Whether this person may start reviews, decide about findings and change the repository. */
+  canEdit: z.boolean(),
+  /** Null until an ordinary project has its first review set up. */
+  repository: DeepTestSecurityProjectSchema.shape.repository.extend({ hasToken: z.boolean() }).nullable(),
+})
+
 export const DeepTestProjectDetailResponseSchema = z.object({
-  project: DeepTestSecurityProjectSchema,
+  project: DeepTestReviewProjectSchema,
+  /** The review whose findings, coverage and reports these are; the latest unless another was asked for. */
+  reviewId: z.string().nullable(),
   reviews: z.array(DeepTestReviewSchema),
   findings: z.array(DeepTestFindingSummarySchema),
   coverage: DeepTestCoverageSchema.nullable(),
@@ -262,6 +293,14 @@ const UniqueTracksSchema = z
   .max(3)
   .refine((items) => new Set(items).size === items.length, 'Tracks must be unique')
 
+export const DeepTestRepositoryBodySchema = z.object({
+  host: DeepTestRepositoryHostSchema,
+  repository: z.string().trim().min(1).max(2048),
+  branch: z.string().trim().min(1).max(255),
+  /** Absent keeps the stored one while the repository stays the same; null removes it. */
+  token: z.string().trim().min(1).max(4096).nullable().optional(),
+})
+
 export const DeepTestCreateProjectBodySchema = z.object({
   name: z.string().trim().min(1).max(120),
   host: DeepTestRepositoryHostSchema,
@@ -272,20 +311,38 @@ export const DeepTestCreateProjectBodySchema = z.object({
   tracks: UniqueTracksSchema.default(['security']),
   decepticon: DeepTestDecepticonConfigSchema.optional(),
   scope: DeepTestReviewScopeInputSchema.optional(),
+  inference: DeepTestInferenceIdSchema.default('external'),
+})
+
+export const DeepTestRepositoryResponseSchema = z.object({
+  repository: DeepTestReviewProjectSchema.shape.repository.unwrap(),
 })
 
 export const DeepTestStartReviewBodySchema = z.object({
+  /** An ordinary project's first review brings its repository; later ones reuse it. */
+  repository: DeepTestRepositoryBodySchema.optional(),
+  inference: DeepTestInferenceIdSchema.default('external'),
   tracks: UniqueTracksSchema.optional(),
   decepticon: DeepTestDecepticonConfigSchema.optional(),
   scope: DeepTestReviewScopeInputSchema.optional(),
 })
 
+/** A review's id as this API returns it. */
+const ReviewIdSchema = z.string().trim().min(1).max(64)
+
+/** Which review to read; the latest unless given. */
+export const DeepTestReviewQuerySchema = z.object({ reviewId: ReviewIdSchema.optional() })
+
+export const DeepTestReportsQuerySchema = DeepTestReviewQuerySchema.extend({ track: DeepTestTrackKindSchema.optional() })
+
 export const DeepTestRequestReportBodySchema = z.object({
+  reviewId: ReviewIdSchema.optional(),
   format: DeepTestReportFormatSchema.default('html'),
   track: DeepTestTrackKindSchema.optional(),
 })
 
 export const DeepTestControlReviewBodySchema = z.object({
+  reviewId: ReviewIdSchema.optional(),
   action: z.enum(['pause', 'resume', 'cancel', 'retry-blocked']),
   track: DeepTestTrackKindSchema.optional(),
   reason: z.string().max(4000).optional(),
@@ -293,4 +350,64 @@ export const DeepTestControlReviewBodySchema = z.object({
 
 export const DeepTestAddMemberBodySchema = z.object({
   userId: z.string().uuid(),
+})
+
+/** How imported tickets are put into epics: by severity, rule or folder, all in one, or in none. */
+export const DeepTestGroupBySchema = z.enum(['severity', 'rule', 'area', 'review', 'none'])
+
+export type DeepTestFindingSummary = z.infer<typeof DeepTestFindingSummarySchema>
+export type DeepTestGroupBy = z.infer<typeof DeepTestGroupBySchema>
+export type DeepTestFindingGroup = { by: Exclude<DeepTestGroupBy, 'none'>; key: string; value: string }
+
+/**
+ * The group a finding belongs to. The page shows the groups an import will make its epics from, so both
+ * ask here. Each track has its own groups: a high security finding is not in the architecture's epic.
+ */
+export const deepTestFindingGroup = (
+  finding: Pick<DeepTestFindingSummary, 'area' | 'rule' | 'severity' | 'track'>,
+  by: DeepTestGroupBy,
+): DeepTestFindingGroup | null => {
+  if (by === 'none') return null
+  const value = {
+    severity: finding.severity, rule: finding.rule?.key ?? '', area: finding.area ?? '', review: '',
+  }[by].slice(0, 300)
+  return { by, key: `${finding.track ?? ''}|${by}|${value}`, value }
+}
+
+const FindingIdsSchema = z.array(z.string().trim().min(1).max(64)).min(1).max(2000)
+
+export const DeepTestImportFindingsBodySchema = z.object({
+  /** Which findings get a ticket. Absent means every one of the review that nobody has decided about yet. */
+  findingIds: FindingIdsSchema.optional(),
+  /** The review to import when no findings are named; the latest unless given. */
+  reviewId: ReviewIdSchema.optional(),
+  severities: z.array(DeepTestSeveritySchema).min(1).max(4).optional(),
+  track: DeepTestTrackKindSchema.optional(),
+  groupBy: DeepTestGroupBySchema.default('severity'),
+  /** Defaults to the project's default board. */
+  boardId: z.string().uuid().optional(),
+  /** Names for the epics in the reader's language, by group key; a group without one is named in English. */
+  epicTitles: z.record(z.string().max(400), z.string().trim().min(1).max(200)).optional(),
+})
+
+const ImportedTicketSchema = z.object({ taskId: z.string(), key: z.string() })
+
+/** One batch. Send the same request again until nothing remains; what has a ticket is never made twice. */
+export const DeepTestImportFindingsResponseSchema = z.object({
+  tickets: z.array(ImportedTicketSchema.extend({ findingId: z.string() })),
+  epics: z.array(ImportedTicketSchema.extend({ title: z.string() })),
+  remaining: z.number().int().nonnegative(),
+  boardPath: z.string(),
+})
+
+export const DeepTestIgnoreFindingsBodySchema = z.object({
+  findingIds: FindingIdsSchema,
+  /** False takes the decision back. */
+  ignored: z.boolean(),
+})
+
+export const DeepTestIgnoreFindingsResponseSchema = z.object({
+  changed: z.number().int().nonnegative(),
+  /** Findings left as they were because they already have a ticket. */
+  withTicket: z.number().int().nonnegative(),
 })

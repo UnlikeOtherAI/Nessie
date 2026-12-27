@@ -7,15 +7,17 @@ import {
   resolveVerifiedSelectedTeamUsers,
   type DeepTestServiceDeps,
 } from './deeptest-access.js'
-import { isStandingFinding, mapFindingDetail, mapSeverity } from './deeptest-mapper.js'
+import { importFindings, readProjectFinding } from './deeptest-import.js'
+import { mapFindingDetail } from './deeptest-mapper.js'
 import {
-  collectOwnedInvestigationIds,
-  requireAuthorizedSecurityProject,
+  loadFindingStandings,
+  requireReviewProject,
+  requireSecurityProject,
   resolveTrackForInvestigationId,
-  ticketMapFor,
-} from './deeptest-projects.js'
+} from './deeptest-review-project.js'
+import { collectOwnedInvestigationIds } from './deeptest-review-sync.js'
 
-export const getSecurityFindingDetail = async (
+export const getFindingDetail = async (
   deps: DeepTestServiceDeps,
   actorContext: AuthorizedActionContext,
   requestId: string,
@@ -23,85 +25,38 @@ export const getSecurityFindingDetail = async (
   findingId: string,
 ) => {
   const ctx = await resolveDeepTestContext(deps, actorContext, requestId)
-  const project = await requireAuthorizedSecurityProject(deps, ctx, projectId)
-  const finding = await requireDeepTestClient(deps).getFinding(ctx.deepTestCall, findingId)
-  const owned = collectOwnedInvestigationIds(project.securityProjectReviews)
-  if (!owned.has(finding.investigation_id) || !isStandingFinding(finding)) {
-    throw new DeepTestServiceError(404, 'FINDING_NOT_FOUND', 'Finding not found in this project.')
-  }
-  const tickets = ticketMapFor(project.securityFindingTickets)
-  const track =
-    finding.track
-    ?? resolveTrackForInvestigationId(project.securityProjectReviews, finding.investigation_id)
+  const project = await requireReviewProject(deps, ctx, projectId)
+  const finding = await readProjectFinding(requireDeepTestClient(deps), ctx, project, findingId)
+  const standingOf = await loadFindingStandings(deps, ctx, project)
+  const review = project.deepTestReviews.find((row) =>
+    collectOwnedInvestigationIds([row]).has(finding.investigation_id))
   return {
-    finding: mapFindingDetail(finding, tickets.get(finding.id) ?? null, track),
+    finding: mapFindingDetail(finding, {
+      standing: standingOf(finding),
+      track: finding.track ?? resolveTrackForInvestigationId(project.deepTestReviews, finding.investigation_id),
+    }),
     projectName: project.name,
-    commit:
-      project.securityProjectReviews.find((r) => {
-        const ids = collectOwnedInvestigationIds([r])
-        return ids.has(finding.investigation_id)
-      })?.commit ?? 'HEAD',
+    canEdit: project.canEdit,
+    commit: review?.commit ?? 'HEAD',
   }
 }
 
-export const ensureSecurityFindingTicket = async (
+/** The ticket of one finding, made now if it has none. */
+export const ensureFindingTicket = async (
   deps: DeepTestServiceDeps,
   actorContext: AuthorizedActionContext,
   requestId: string,
   projectId: string,
   findingId: string,
 ) => {
-  const ctx = await resolveDeepTestContext(deps, actorContext, requestId)
-  const project = await requireAuthorizedSecurityProject(deps, ctx, projectId)
-  const existing = project.securityFindingTickets.find((item) => item.findingId === findingId)
-  if (existing) {
-    return {
-      taskId: existing.taskId,
-      key: `SEC-${existing.taskId.slice(0, 6).toUpperCase()}`,
-      boardPath: `/projects/${project.id}/board`,
-    }
+  const made = await importFindings(deps, actorContext, requestId, projectId, { findingIds: [findingId], groupBy: 'none' })
+  const [ticket] = made.tickets
+  if (ticket) return { taskId: ticket.taskId, key: ticket.key, boardPath: made.boardPath }
+  const { finding } = await getFindingDetail(deps, actorContext, requestId, projectId, findingId)
+  if (!finding.ticket?.id) {
+    throw new DeepTestServiceError(409, 'TICKET_NOT_MADE', 'The ticket could not be made. Try again.')
   }
-  const finding = await requireDeepTestClient(deps).getFinding(ctx.deepTestCall, findingId)
-  const owned = collectOwnedInvestigationIds(project.securityProjectReviews)
-  if (!owned.has(finding.investigation_id) || !isStandingFinding(finding)) {
-    throw new DeepTestServiceError(404, 'FINDING_NOT_FOUND', 'Finding not found in this project.')
-  }
-  const defaultBoard = await deps.prisma.board.findFirst({
-    where: { projectId: project.id, isDefault: true, archivedAt: null },
-    select: { id: true },
-  })
-  const severity = mapSeverity(finding.severity)
-  const priority =
-    severity === 'critical' ? 'urgent' : severity === 'high' ? 'high' : severity === 'low' ? 'low' : 'medium'
-  const task = await deps.prisma.$transaction(async (tx) => {
-    const created = await tx.task.create({
-      data: {
-        organizationId: ctx.organizationId,
-        projectId: project.id,
-        boardId: defaultBoard?.id ?? null,
-        title: finding.title,
-        detail: [finding.statement, finding.impact, finding.recommendation].filter(Boolean).join('\n\n'),
-        priority,
-        createdByUserId: ctx.userId,
-        ownerUserId: ctx.userId,
-      },
-    })
-    await tx.securityFindingTicket.create({
-      data: {
-        projectId: project.id,
-        organizationId: ctx.organizationId,
-        investigationId: finding.investigation_id,
-        findingId: finding.id,
-        taskId: created.id,
-      },
-    })
-    return created
-  })
-  return {
-    taskId: task.id,
-    key: `SEC-${task.id.slice(0, 6).toUpperCase()}`,
-    boardPath: `/projects/${project.id}/board`,
-  }
+  return { taskId: finding.ticket.id, key: finding.ticket.key, boardPath: made.boardPath }
 }
 
 export const addSecurityProjectMember = async (
@@ -112,7 +67,7 @@ export const addSecurityProjectMember = async (
   targetUserId: string,
 ) => {
   const ctx = await resolveDeepTestContext(deps, actorContext, requestId)
-  await requireAuthorizedSecurityProject(deps, ctx, projectId)
+  await requireSecurityProject(deps, ctx, projectId)
   await resolveVerifiedSelectedTeamUsers(deps, ctx, [targetUserId])
   await deps.prisma.projectMember.upsert({
     where: { projectId_userId: { projectId, userId: targetUserId } },
@@ -130,7 +85,7 @@ export const removeSecurityProjectMember = async (
   targetUserId: string,
 ) => {
   const ctx = await resolveDeepTestContext(deps, actorContext, requestId)
-  const project = await requireAuthorizedSecurityProject(deps, ctx, projectId)
+  const project = await requireSecurityProject(deps, ctx, projectId)
   if (project.members.length <= 1) {
     throw new DeepTestServiceError(409, 'LAST_MEMBER_REQUIRED', 'A security project must keep at least one member.')
   }
