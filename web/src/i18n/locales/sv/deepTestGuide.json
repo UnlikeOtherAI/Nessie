@@ -131,7 +131,7 @@
       "Öppna granskningen och välj <strong>Fynd</strong>. Varje rad visar en allvarlighetsgrad, fyndet, var det finns och hur säker DeepTest är.",
       "Välj ett fynd. Sidan börjar med vad som är fel, sedan <strong>Var</strong>, <strong>Hittat</strong> och <strong>Regel som bryts</strong>. Ett säkerhetsfynd har dessutom ett datum för när det ska vara åtgärdat.",
       "Läs <strong>Vad DeepTest hittade</strong> och <strong>Belägg</strong>, koden som fyndet bygger på. Där står om koden stämmer med den granskade incheckningen eller inte kunde jämföras med den.",
-      "Läs <strong>Varför det spelar roll</strong> och <strong>Så åtgärdar du det</strong>.",
+      "Läs <strong>Varför det spelar roll</strong> och <strong>Så åtgärdar du det</strong> när DeepTest har skrivit dem.",
       "Kontrollera <strong>Andra åsikt</strong>. Fynd under Hög skickas inte till en andra granskare."
     ],
     "terms": [
@@ -176,7 +176,7 @@
       "Välj <strong>Ignorera</strong> för att lägga dem åt sidan. Senare granskningar av samma kod frågar inte efter dem igen.",
       "Välj <strong>Skapa ärenden</strong> för att lägga dem på tavlan. Om inget är ikryssat skapar knappen ett ärende för varje fynd i listan.",
       "Under <strong>Epics</strong> väljer du hur ärendena ska sorteras: ett epic för varje allvarlighetsgrad, för varje regel eller för varje mapp, ett för hela granskningen, eller inget.",
-      "Välj <strong>Tavla</strong> och skapa ärendena. Varje ärende innehåller bevisen och hur man åtgärdar fyndet.",
+      "Välj <strong>Tavla</strong> och skapa ärendena. Varje ärende anger vad som är fel och var i koden det finns.",
       "Välj <strong>Öppna tavlan</strong> för att se dem."
     ],
     "after": [

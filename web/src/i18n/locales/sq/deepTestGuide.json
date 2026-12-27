@@ -131,7 +131,7 @@
       "Hap shqyrtimin dhe zgjidh <strong>Gjetjet</strong>. Çdo rresht ka një ashpërsi, gjetjen, vendndodhjen dhe sa i sigurt është DeepTest.",
       "Zgjidh një gjetje. Faqja fillon me atë që nuk shkon, pastaj <strong>Ku</strong>, <strong>Gjetur</strong> dhe <strong>Rregulli i shkelur</strong>. Një gjetje sigurie ka edhe një datë deri në të cilën duhet rregulluar.",
       "Lexo <strong>Çfarë gjeti DeepTest</strong> dhe <strong>Provat</strong>, kodin mbi të cilin mbështetet gjetja. Thotë nëse kodi përputhet me commit-in e shqyrtuar ose nuk mund të krahasohej me të.",
-      "Lexo <strong>Pse ka rëndësi</strong> dhe <strong>Si ta rregullosh</strong>.",
+      "Lexo <strong>Pse ka rëndësi</strong> dhe <strong>Si ta rregullosh</strong>, kur DeepTest i ka shkruar.",
       "Kontrollo <strong>Mendimin e dytë</strong>. Gjetjet nën High nuk dërgohen te një shqyrtues i dytë."
     ],
     "terms": [
@@ -176,7 +176,7 @@
       "Zgjidh <strong>Injoro</strong> për t'i lënë mënjanë. Shqyrtimet e mëvonshme të të njëjtit kod nuk do të pyesin më për to.",
       "Zgjidh <strong>Krijo kartela</strong> për t'i vendosur në tabelë. Nëse nuk është shënuar asgjë, butoni krijon një kartelë për çdo gjetje në listë.",
       "Nën <strong>Epikat</strong>, zgjidh si t'i renditësh kartelat: një epikë për çdo ashpërsi, çdo rregull ose çdo dosje, një për gjithë shqyrtimin, ose asnjë.",
-      "Zgjidh <strong>Tabelën</strong> dhe krijo kartelat. Çdo kartelë përmban provat dhe mënyrën e rregullimit.",
+      "Zgjidh <strong>Tabelën</strong> dhe krijo kartelat. Çdo kartelë thotë çfarë është e gabuar dhe ku ndodhet në kod.",
       "Zgjidh <strong>Hap tabelën</strong> për t'i parë ato."
     ],
     "after": [

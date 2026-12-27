@@ -131,7 +131,7 @@
       "Åpne gjennomgangen og velg <strong>Funn</strong>. Hver rad har en alvorlighetsgrad, funnet, hvor det er, og hvor sikker DeepTest er.",
       "Velg et funn. Siden begynner med hva som er galt, deretter <strong>Hvor</strong>, <strong>Funnet</strong> og <strong>Brutt regel</strong>. Et sikkerhetsfunn har også en dato for når det må være fikset.",
       "Les <strong>Hva DeepTest fant</strong> og <strong>Bevis</strong>, koden funnet bygger på. Den sier om koden stemmer med den gjennomgåtte committen, eller om den ikke kunne sammenlignes med den.",
-      "Les <strong>Hvorfor det betyr noe</strong> og <strong>Hvordan fikse det</strong>.",
+      "Les <strong>Hvorfor det betyr noe</strong> og <strong>Hvordan fikse det</strong> når DeepTest har skrevet dem.",
       "Sjekk <strong>Annen vurdering</strong>. Funn under Høy sendes ikke til en annen vurderer."
     ],
     "terms": [
@@ -176,7 +176,7 @@
       "Velg <strong>Ignorer</strong> for å legge dem til side. Senere gjennomganger av samme kode spør ikke om dem igjen.",
       "Velg <strong>Opprett oppgaver</strong> for å legge dem på tavlen. Uten noe avkrysset lager knappen en oppgave for hvert funn på listen.",
       "Under <strong>Epics</strong> velger du hvordan oppgavene skal sorteres: en epic for hver alvorlighetsgrad, hver regel eller hver mappe, én for hele gjennomgangen, eller ingen.",
-      "Velg <strong>Tavle</strong> og opprett oppgavene. Hver oppgave inneholder beviset og hvordan det kan fikses.",
+      "Velg <strong>Tavle</strong> og opprett oppgavene. Hver oppgave sier hva som er galt, og hvor det finnes i koden.",
       "Velg <strong>Åpne tavlen</strong> for å se dem."
     ],
     "after": [

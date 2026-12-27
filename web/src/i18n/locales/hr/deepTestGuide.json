@@ -131,7 +131,7 @@
       "Otvorite pregled i odaberite <strong>Nalazi</strong>. Svaki redak ima ozbiljnost, nalaz, mjesto i koliko je DeepTest siguran.",
       "Odaberite nalaz. Stranica počinje time što nije u redu, zatim <strong>Gdje</strong>, <strong>Pronađeno</strong> i <strong>Pravilo prekršeno</strong>. Sigurnosni nalaz ima i rok do kojeg ga treba popraviti.",
       "Pročitajte <strong>Što je DeepTest pronašao</strong> i <strong>Dokaze</strong>, kod na kojem se nalaz temelji. Piše održava li se kod u skladu s pregledanim commitom ili se nije mogao usporediti s njim.",
-      "Pročitajte <strong>Zašto je važno</strong> i <strong>Kako to popraviti</strong>.",
+      "Pročitajte <strong>Zašto je važno</strong> i <strong>Kako to popraviti</strong> kada ih DeepTest napiše.",
       "Provjerite <strong>Drugo mišljenje</strong>. Nalazi ispod Visoke ozbiljnosti ne šalju se drugom recenzentu."
     ],
     "terms": [
@@ -176,7 +176,7 @@
       "Odaberite <strong>Zanemari</strong> da ih stavite na stranu. Kasniji pregledi istog koda o njima više neće pitati.",
       "Odaberite <strong>Stvori tikete</strong> da ih stavite na ploču. Bez ičega označenog, gumb stvara tiket za svaki nalaz na popisu.",
       "Pod <strong>Epici</strong> odaberite kako sortirati tikete: epic za svaku ozbiljnost, svako pravilo ili svaku mapu, jedan za cijeli pregled ili nijedan.",
-      "Odaberite <strong>Ploču</strong> i stvorite tikete. Svaki tiket sadrži dokaze i način kako to popraviti.",
+      "Odaberite <strong>Ploču</strong> i stvorite tikete. Svaki tiket navodi što nije u redu i gdje je u kodu.",
       "Odaberite <strong>Otvori ploču</strong> da ih vidite."
     ],
     "after": [

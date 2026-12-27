@@ -131,7 +131,7 @@
       "Otevřete kontrolu a zvolte <strong>Nálezy</strong>. Každý řádek má závažnost, nález, místo a to, jak si je DeepTest jistý.",
       "Zvolte nález. Stránka začíná tím, co je špatně, potom <strong>Kde</strong>, <strong>Nalezeno</strong> a <strong>Porušené pravidlo</strong>. Bezpečnostní nález má také termín, do kdy ho opravit.",
       "Přečtěte si <strong>Co DeepTest zjistil</strong> a <strong>Důkaz</strong>, tedy kód, na kterém nález stojí. Uvádí, zda kód odpovídá zkontrolovanému commitu, nebo zda jej nešlo s ním porovnat.",
-      "Přečtěte si <strong>Proč na tom záleží</strong> a <strong>Jak to opravit</strong>.",
+      "Přečtěte si <strong>Proč na tom záleží</strong> a <strong>Jak to opravit</strong>, pokud je DeepTest napsal.",
       "Zkontrolujte <strong>Druhý názor</strong>. Nálezy pod úrovní Vysoká se druhému recenzentovi neposílají."
     ],
     "terms": [
@@ -176,7 +176,7 @@
       "Zvolte <strong>Ignorovat</strong>, čímž je odložíte stranou. Pozdější kontroly téhož kódu se na ně znovu neptají.",
       "Zvolte <strong>Vytvořit úkoly</strong>, čímž je dáte na nástěnku. Pokud nic nezaškrtnete, tlačítko vytvoří úkol pro každý nález v seznamu.",
       "Pod <strong>Epicy</strong> zvolte, jak úkoly seřadit: epic pro každou závažnost, pro každé pravidlo nebo pro každou složku, jeden pro celou kontrolu, nebo žádný.",
-      "Zvolte <strong>Nástěnku</strong> a vytvořte úkoly. Každý úkol obsahuje důkazy a postup opravy.",
+      "Zvolte <strong>Nástěnku</strong> a vytvořte úkoly. Každý úkol říká, co je špatně a kde v kódu.",
       "Zvolte <strong>Otevřít nástěnku</strong> a uvidíte je."
     ],
     "after": [

@@ -131,7 +131,7 @@
       "Iftaħ ir-reviżjoni u agħżel <strong>Sejbiet</strong>. Kull ringiela għandha l-gravità, is-sejba, fejn tinsab u kemm DeepTest huwa ċert.",
       "Agħżel sejba. Il-paġna tibda b’dak li hu ħażin, imbagħad <strong>Fejn</strong>, <strong>Instabet</strong> u <strong>Regola miksura</strong>. Sejba tas-sigurtà għandha wkoll data sa meta trid tiffissaha.",
       "Aqra <strong>Dak li sab DeepTest</strong> u <strong>Evidenza</strong>, il-kodiċi li fuqu tibbaża s-sejba. Jgħid jekk il-kodiċi jaqbel mal-commit rivedut jew ma setax jitqabbel miegħu.",
-      "Aqra <strong>Għalfejn hu importanti</strong> u <strong>Kif tirranġaha</strong>.",
+      "Aqra <strong>Għalfejn hu importanti</strong> u <strong>Kif tirranġaha</strong> meta jkunu miktubin minn DeepTest.",
       "Iċċekkja <strong>It-tieni opinjoni</strong>. Sejbiet taħt Għoli ma jintbagħtux lil reviewer ieħor."
     ],
     "terms": [
@@ -176,7 +176,7 @@
       "Agħżel <strong>Injora</strong> biex tqiegħadhom għal ġenb. Reviżjonijiet sussegwenti tal-istess kodiċi ma jistaqsukx dwarhom mill-ġdid.",
       "Agħżel <strong>Oħloq tikketti</strong> biex tpoġġihom fuq il-bord. Mingħajr ebda immarkar, il-buttuna toħloq tikketta għal kull sejba fil-lista.",
       "Taħt <strong>Epics</strong>, agħżel kif tiffranka t-tikketti: epic għal kull gravità, għal kull regola jew għal kull folder, wieħed għar-reviżjoni kollha, jew xejn.",
-      "Agħżel il-<strong>Bord</strong> u oħloq it-tikketti. Kull tikketta fiha l-evidenza u kif tiffissaha.",
+      "Agħżel il-<strong>Bord</strong> u oħloq it-tikketti. Kull tikketta tgħid x'inhu ħażin u fejn hu fil-kodiċi.",
       "Agħżel <strong>Iftaħ il-bord</strong> biex tarahom."
     ],
     "after": [

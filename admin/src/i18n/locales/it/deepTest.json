@@ -42,7 +42,7 @@
   },
   "welcome": {
     "lead": "DeepTest analizza il tuo codice alla ricerca di punti deboli di sicurezza e mostra il codice dietro ciascuno di essi.",
-    "how": "Colleghi un repository. I modelli di IA di DeepTest lo leggono, e un secondo revisore IA indipendente mette alla prova i rilievi più gravi. Ogni rilievo spiega cosa non va, mostra il codice che lo riguarda e come risolverlo, e puoi trasformarlo in un ticket. DeepTest non modifica mai il tuo codice.",
+    "how": "Colleghi un repository. I modelli di IA di DeepTest lo leggono, e un secondo revisore IA indipendente mette alla prova i rilievi più gravi. Ogni rilievo spiega cosa non va e mostra il codice che lo riguarda, e puoi trasformarlo in un ticket. DeepTest non modifica mai il tuo codice.",
     "example": {
       "group": "Com’è una revisione",
       "title": "Apri il report di esempio",
@@ -625,7 +625,7 @@
     "title_one": "Crea {{count}} ticket",
     "title_other": "Crea {{count}} ticket",
     "what": "Cosa riceve un ticket",
-    "text": "Ogni rilievo diventa un ticket, con le prove e come correggerlo.",
+    "text": "Ogni rilievo diventa un ticket che indica cosa non va e dove si trova nel codice.",
     "epics": "Epic",
     "by": {
       "severity": "Uno per ogni gravità",

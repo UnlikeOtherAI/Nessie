@@ -81,8 +81,8 @@ test('a finding is in the same folder in the list, which has no evidence, and on
   const workflow = [{ kind: 'architecture-workflow', key: 'api/src/routes/orders/create.ts:169' }]
   assert.deepEqual([area({ subjects: workflow }), area({ evidence, subjects: workflow })], ['api/src/routes', 'api/src/routes'])
   assert.equal(area({ subjects: [{ kind: 'file', key: 'src/admin.ts' }] }), 'src')
-  assert.equal(area({ evidence, subjects: [{ kind: 'architecture-workflow', key: 'startup' }] }), 'worker/src/jobs')
-  assert.equal(area({ subjects: [{ kind: 'architecture-workflow', key: 'startup' }] }), null)
+  const nowhere = [{ kind: 'architecture-workflow', key: 'startup' }]
+  assert.deepEqual([area({ subjects: nowhere }), area({ evidence, subjects: nowhere })], [null, null])
 })
 
 test('a finding is named by one place, and its text is said once', () => {

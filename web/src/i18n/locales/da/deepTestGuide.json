@@ -131,7 +131,7 @@
       "Åbn gennemgangen og vælg <strong>Fund</strong>. Hver række har en alvorlighed, fundet, hvor det er, og hvor sikker DeepTest er.",
       "Vælg et fund. Siden starter med, hvad der er galt, derefter <strong>Hvor</strong>, <strong>Fundet</strong> og <strong>Overtrådt regel</strong>. Et sikkerhedsfund har også en dato for, hvornår det skal være rettet.",
       "Læs <strong>Hvad DeepTest fandt</strong> og <strong>Belæg</strong>, den kode fundet hviler på. Den siger, om koden svarer til den gennemgåede commit, eller om den ikke kunne sammenlignes med den.",
-      "Læs <strong>Hvorfor det betyder noget</strong> og <strong>Sådan retter du det</strong>.",
+      "Læs <strong>Hvorfor det betyder noget</strong> og <strong>Sådan retter du det</strong>, når DeepTest har skrevet dem.",
       "Kontrollér <strong>Anden vurdering</strong>. Fund under Høj sendes ikke til en anden gennemgang."
     ],
     "terms": [
@@ -176,7 +176,7 @@
       "Vælg <strong>Ignorér</strong> for at lægge dem til side. Senere gennemgange af den samme kode spørger ikke om dem igen.",
       "Vælg <strong>Opret tickets</strong> for at lægge dem på tavlen. Hvis ingen er markeret, opretter knappen et ticket for hvert fund på listen.",
       "Under <strong>Epics</strong> vælger du, hvordan tickets skal sorteres: en epic for hver alvorlighed, hver regel eller hver mappe, én for hele gennemgangen eller ingen.",
-      "Vælg <strong>Tavle</strong> og opret tickets. Hvert ticket indeholder beviset og en beskrivelse af, hvordan det rettes.",
+      "Vælg <strong>Tavle</strong> og opret tickets. Hvert ticket fortæller, hvad der er galt, og hvor i koden det sidder.",
       "Vælg <strong>Åbn tavlen</strong> for at se dem."
     ],
     "after": [

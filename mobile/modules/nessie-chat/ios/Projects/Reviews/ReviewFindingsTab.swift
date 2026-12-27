@@ -7,12 +7,17 @@ struct ReviewFindingsTab: View {
   let listing: ReviewListing
   @Binding var state: ReviewViewState
   let openFinding: (String) -> Void
+  /// Where the tickets are worked on. Nil on the example, which has none.
+  let openBoard: (() -> Void)?
 
   private var withTracks: Bool { listing.tracks.count > 1 }
 
   var body: some View {
     lists
     if listing.selectable && !listing.shown.isEmpty { selectControls }
+    if listing.list == .ticket, listing.count(.ticket) > 0, let openBoard {
+      NessieButton(deepText("import.openBoard"), size: .compact, action: openBoard).nessiePageMargin()
+    }
     if listing.showsFilters { filters }
     if let group = listing.group { openGroup(group) }
     if listing.shown.isEmpty {

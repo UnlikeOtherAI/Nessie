@@ -131,7 +131,7 @@
       "Abra a revisão e escolha <strong>Conclusões</strong>. Cada linha tem uma gravidade, a conclusão, onde está e a confiança que o DeepTest tem nela.",
       "Escolha uma conclusão. A página começa pelo que está errado, depois <strong>Onde</strong>, <strong>Encontrado</strong> e <strong>Regra violada</strong>. Uma conclusão de segurança tem também uma data limite para ser corrigida.",
       "Leia <strong>O que o DeepTest encontrou</strong> e a <strong>Prova</strong>, o código em que a conclusão assenta. Indica se o código corresponde ao commit revisto ou se não foi possível compará-lo com ele.",
-      "Leia <strong>Porque importa</strong> e <strong>Como corrigir</strong>.",
+      "Leia <strong>Porque importa</strong> e <strong>Como corrigir</strong>, quando o DeepTest as tiver escrito.",
       "Veja a <strong>Segunda opinião</strong>. As conclusões abaixo de Alta não são enviadas a um segundo revisor."
     ],
     "terms": [
@@ -176,7 +176,7 @@
       "Escolha <strong>Ignorar</strong> para as pôr de parte. Revisões posteriores do mesmo código não voltam a perguntar por elas.",
       "Escolha <strong>Criar tarefas</strong> para as pôr no quadro. Sem nada marcado, o botão cria uma tarefa para cada conclusão da lista.",
       "Em <strong>Épicos</strong>, escolha como ordenar as tarefas: um épico por gravidade, por regra ou por pasta, um para a revisão inteira, ou nenhum.",
-      "Escolha o <strong>Quadro</strong> e crie as tarefas. Cada tarefa contém a prova e a forma de a corrigir.",
+      "Escolha o <strong>Quadro</strong> e crie as tarefas. Cada tarefa indica o que está errado e onde está no código.",
       "Escolha <strong>Abrir o quadro</strong> para as ver."
     ],
     "after": [

@@ -131,7 +131,7 @@
       "Apri la revisione e scegli <strong>Rilievi</strong>. Ogni riga riporta la gravità, il rilievo, dove si trova e quanto è sicuro DeepTest.",
       "Scegli un rilievo. La pagina inizia con ciò che non va, poi <strong>Dove</strong>, <strong>Trovato</strong> e <strong>Regola violata</strong>. Un rilievo di sicurezza riporta anche una data entro cui correggerlo.",
       "Leggi <strong>Cosa ha trovato DeepTest</strong> e <strong>Prove</strong>, il codice su cui si basa il rilievo. Indica se il codice corrisponde al commit revisionato o se non è stato possibile confrontarlo con esso.",
-      "Leggi <strong>Perché è importante</strong> e <strong>Come correggerlo</strong>.",
+      "Leggi <strong>Perché è importante</strong> e <strong>Come correggerlo</strong> quando DeepTest li ha scritti.",
       "Controlla il <strong>Secondo parere</strong>. I rilievi sotto Alto non vengono inviati a un secondo revisore."
     ],
     "terms": [
@@ -176,7 +176,7 @@
       "Scegli <strong>Ignora</strong> per metterli da parte. Le revisioni successive dello stesso codice non te li riproporranno.",
       "Scegli <strong>Crea ticket</strong> per metterli sulla bacheca. Se non spunti nulla, il pulsante crea un ticket per ogni rilievo dell’elenco.",
       "In <strong>Epic</strong> scegli come ordinare i ticket: un epic per ogni gravità, per ogni regola o per ogni cartella, uno per l’intera revisione, oppure nessuno.",
-      "Scegli la <strong>Bacheca</strong> e crea i ticket. Ogni ticket contiene le prove e come correggere il problema.",
+      "Scegli la <strong>Bacheca</strong> e crea i ticket. Ogni ticket indica cosa non va e dove si trova nel codice.",
       "Scegli <strong>Apri la bacheca</strong> per vederli."
     ],
     "after": [

@@ -131,7 +131,7 @@
       "Otwórz przegląd i wybierz <strong>Ustalenia</strong>. Każdy wiersz ma ważność, ustalenie, miejsce i to, jak pewny jest DeepTest.",
       "Wybierz ustalenie. Strona zaczyna się od tego, co jest nie tak, potem <strong>Gdzie</strong>, <strong>Znaleziono</strong> i <strong>Złamana zasada</strong>. Ustalenie bezpieczeństwa ma też termin naprawy.",
       "Przeczytaj <strong>Co wykrył DeepTest</strong> i <strong>Dowody</strong>, czyli kod, na którym opiera się ustalenie. Strona mówi, czy kod zgadza się z przeglądanym commitem, czy nie dało się go z nim porównać.",
-      "Przeczytaj <strong>Dlaczego to ważne</strong> i <strong>Jak to naprawić</strong>.",
+      "Przeczytaj <strong>Dlaczego to ważne</strong> i <strong>Jak to naprawić</strong>, jeśli DeepTest je napisał.",
       "Sprawdź <strong>Druga opinia</strong>. Ustalenia poniżej poziomu Wysoki nie są wysyłane do drugiego recenzenta."
     ],
     "terms": [
@@ -176,7 +176,7 @@
       "Wybierz <strong>Ignoruj</strong>, aby je odłożyć. Późniejsze przeglądy tego samego kodu nie będą o nie pytać.",
       "Wybierz <strong>Utwórz zadania</strong>, aby umieścić je na tablicy. Bez zaznaczenia przycisk tworzy zadanie dla każdego ustalenia na liście.",
       "Pod <strong>Epiki</strong> wybierz sposób sortowania zadań: epik dla każdej ważności, każdej zasady lub każdego folderu, jeden dla całego przeglądu albo żaden.",
-      "Wybierz <strong>Tablicę</strong> i utwórz zadania. Każde zadanie zawiera dowody i sposób naprawy.",
+      "Wybierz <strong>Tablicę</strong> i utwórz zadania. Każde zadanie mówi, co jest nie tak i gdzie w kodzie.",
       "Wybierz <strong>Otwórz tablicę</strong>, aby je zobaczyć."
     ],
     "after": [

@@ -42,7 +42,7 @@
   },
   "welcome": {
     "lead": "DeepTest reviews your code for security weaknesses and shows the code behind each one.",
-    "how": "You connect a repository. DeepTest's AI models read it, and a second, independent AI reviewer challenges the serious findings. Each finding says what is wrong, shows the code behind it and explains how to fix it, and you can turn it into a ticket. DeepTest never changes your code.",
+    "how": "You connect a repository. DeepTest's AI models read it, and a second, independent AI reviewer challenges the serious findings. Each finding says what is wrong and shows the code behind it, and you can turn it into a ticket. DeepTest never changes your code.",
     "example": {
       "group": "What a review looks like",
       "title": "Open the example report",
@@ -623,7 +623,7 @@
     "title_one": "Create {{count}} ticket",
     "title_other": "Create {{count}} tickets",
     "what": "What gets a ticket",
-    "text": "Each finding becomes one ticket, with the evidence and how to fix it.",
+    "text": "Each finding becomes one ticket that says what is wrong and where in the code.",
     "epics": "Epics",
     "by": {
       "severity": "One for each severity",

@@ -66,6 +66,8 @@ export type ReviewPageProps = {
   /** Opens the repository's address and token, to replace a refused one. */
   onFixAccess?: () => void
   onLoadReportContent?: (reportId: string) => Promise<{ contentType: string; text: string }>
+  /** Opens the project's board, where the findings' tickets are. */
+  onOpenBoard?: () => void
   onOpenFinding: (findingId: string) => void
   /** Only a security project chooses its own people. */
   onOpenMembers?: () => void
@@ -88,7 +90,7 @@ export type ReviewPageProps = {
 export const ReviewPage = ({
   announcements = [], backLabel, banner, controlBusy = false, coverage, decisions, example = false, findings,
   initialHelpOpen, memberCount = 0, onBack, onClearAnnouncements, onControlReview,
-  onDownloadReport, onFixAccess, onLoadReportContent, onOpenFinding, onOpenMembers, onRequestReport,
+  onDownloadReport, onFixAccess, onLoadReportContent, onOpenBoard, onOpenFinding, onOpenMembers, onRequestReport,
   onShowReview, onStartReview, project,
   reports = [], review: older, reviews,
 }: ReviewPageProps) => {
@@ -222,7 +224,7 @@ export const ReviewPage = ({
     </>,
     tab === 'findings' ? (
       <FindingsFooter busy={decisions?.busy ?? false} onCreateTickets={decisions?.onCreateTickets ?? nothing}
-        onIgnore={decisions?.onIgnore ?? nothing} view={view} />
+        onIgnore={decisions?.onIgnore ?? nothing} onOpenBoard={onOpenBoard} view={view} />
     ) : null,
   )
 }

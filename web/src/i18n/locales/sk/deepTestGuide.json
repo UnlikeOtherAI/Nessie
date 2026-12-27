@@ -131,7 +131,7 @@
       "Otvorte kontrolu a vyberte <strong>Nálezy</strong>. Každý riadok má závažnosť, nález, miesto a to, ako si je DeepTest istý.",
       "Vyberte nález. Stránka začína tým, čo nie je v poriadku, potom <strong>Kde</strong>, <strong>Nájdené</strong> a <strong>Porušené pravidlo</strong>. Bezpečnostný nález má aj dátum, dokedy ho treba opraviť.",
       "Prečítajte si <strong>Čo DeepTest našiel</strong> a <strong>Dôkazy</strong>, teda kód, na ktorom nález stojí. Uvádza, či kód zodpovedá skontrolovanému commitu, alebo sa s ním nedal porovnať.",
-      "Prečítajte si <strong>Prečo na tom záleží</strong> a <strong>Ako to opraviť</strong>.",
+      "Prečítajte si <strong>Prečo na tom záleží</strong> a <strong>Ako to opraviť</strong>, ak ich DeepTest napísal.",
       "Skontrolujte <strong>Druhý názor</strong>. Nálezy pod úrovňou Vysoká sa druhému recenzentovi neposielajú."
     ],
     "terms": [
@@ -176,7 +176,7 @@
       "Vyberte <strong>Ignorovať</strong>, ak ich chcete odložiť. Ďalšie kontroly toho istého kódu sa na ne už nebudú pýtať.",
       "Vyberte <strong>Vytvoriť úlohy</strong>, aby sa dostali na nástenku. Ak nič nie je označené, tlačidlo vytvorí úlohu pre každý nález v zozname.",
       "V časti <strong>Epiky</strong> vyberte, ako zoradiť úlohy: epik pre každú závažnosť, každé pravidlo alebo každý priečinok, jeden epik pre celú kontrolu, alebo žiadny.",
-      "Vyberte <strong>Tabuľu</strong> a vytvorte úlohy. Každá úloha obsahuje dôkazy a postup opravy.",
+      "Vyberte <strong>Tabuľu</strong> a vytvorte úlohy. Každá úloha hovorí, čo je zle a kde v kóde.",
       "Vyberte <strong>Otvoriť nástenku</strong> a pozrite si ich."
     ],
     "after": [

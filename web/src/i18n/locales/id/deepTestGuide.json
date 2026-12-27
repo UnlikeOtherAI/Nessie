@@ -131,7 +131,7 @@
       "Buka tinjauan dan pilih <strong>Temuan</strong>. Setiap baris memuat tingkat keparahan, temuan, lokasinya, dan seberapa yakin DeepTest.",
       "Pilih sebuah temuan. Halaman dimulai dengan apa yang salah, lalu <strong>Di mana</strong>, <strong>Ditemukan</strong> dan <strong>Aturan yang dilanggar</strong>. Temuan keamanan juga punya tanggal batas perbaikan.",
       "Baca <strong>Yang ditemukan DeepTest</strong> dan <strong>Bukti</strong>, yaitu kode tempat temuan itu bersandar. Di sana disebutkan apakah kode cocok dengan commit yang ditinjau atau tidak dapat dibandingkan dengannya.",
-      "Baca <strong>Mengapa ini penting</strong> dan <strong>Cara memperbaikinya</strong>.",
+      "Baca <strong>Mengapa ini penting</strong> dan <strong>Cara memperbaikinya</strong>, jika DeepTest sudah menuliskannya.",
       "Periksa <strong>Pendapat kedua</strong>. Temuan di bawah Tinggi tidak dikirim ke peninjau kedua."
     ],
     "terms": [
@@ -176,7 +176,7 @@
       "Pilih <strong>Abaikan</strong> untuk menyingkirkannya. Tinjauan berikutnya atas kode yang sama tidak akan menanyakannya lagi.",
       "Pilih <strong>Buat tiket</strong> untuk memasukkannya ke papan. Jika tidak ada yang dicentang, tombol ini membuat satu tiket untuk setiap temuan di daftar.",
       "Di bawah <strong>Epik</strong>, pilih cara mengurutkan tiket: satu epik untuk setiap tingkat keparahan, setiap aturan atau setiap folder, satu untuk seluruh tinjauan, atau tidak ada.",
-      "Pilih <strong>Papan</strong> dan buat tiketnya. Setiap tiket memuat bukti dan cara memperbaikinya.",
+      "Pilih <strong>Papan</strong> dan buat tiketnya. Setiap tiket memuat apa yang salah dan di mana letaknya dalam kode.",
       "Pilih <strong>Buka papan</strong> untuk melihatnya."
     ],
     "after": [

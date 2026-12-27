@@ -60,6 +60,7 @@ export const ArchitectureRoute = ({ finding = false, initialHelpOpen }: {
           onIgnore: (rows, ignored) => ignore(rows.map(({ id }) => id), ignored) } : undefined}
         findings={findings} initialHelpOpen={initialHelpOpen}
         onControlReview={canEdit ? () => undefined : undefined}
+        onOpenBoard={() => navigate('/projects/website/board')}
         onOpenFinding={(id) => navigate(`${PATH}/findings/${id}`)}
         onRequestReport={async () => undefined}
         onShowReview={() => undefined}

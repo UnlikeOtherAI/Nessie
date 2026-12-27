@@ -131,7 +131,7 @@
       "Atverkite peržiūrą ir pasirinkite <strong>Išvados</strong>. Kiekvienoje eilutėje yra rimtumas, išvada, vieta ir DeepTest patikimumas.",
       "Pasirinkite išvadą. Puslapis pradedamas nuo to, kas netvarkinga, tada rodomos <strong>Kur</strong>, <strong>Rasta</strong> ir <strong>Pažeista taisyklė</strong>. Saugumo išvadai nurodoma ir data, iki kada ją ištaisyti.",
       "Perskaitykite <strong>Ką rado DeepTest</strong> ir <strong>Įrodymus</strong> — kodą, kuriuo grindžiama išvada. Nurodoma, ar kodas atitinka peržiūrėtą revizijos įrašą, ar jo nepavyko palyginti su juo.",
-      "Perskaitykite <strong>Kodėl tai svarbu</strong> ir <strong>Kaip tai ištaisyti</strong>.",
+      "Perskaitykite <strong>Kodėl tai svarbu</strong> ir <strong>Kaip tai ištaisyti</strong>, kai jas yra parašęs DeepTest.",
       "Patikrinkite <strong>Antrą nuomonę</strong>. Išvados, žemesnės nei Aukštas, antram peržiūrėtojui nesiunčiamos."
     ],
     "terms": [
@@ -176,7 +176,7 @@
       "Pasirinkite <strong>Ignoruoti</strong>, kad jas atidėtumėte. Vėlesnės tos pačios kodo peržiūros dėl jų vėl neklaus.",
       "Pasirinkite <strong>Kurti užduotis</strong>, kad jos atsidurtų lentoje. Jei nieko nepažymėta, mygtukas sukuria užduotį kiekvienai sąrašo išvadai.",
       "Skiltyje <strong>Epics</strong> pasirinkite, kaip rikiuoti užduotis: epiką kiekvienam rimtumui, kiekvienai taisyklei ar kiekvienam aplankui, vieną visai peržiūrai arba jokio.",
-      "Pasirinkite <strong>Lentą</strong> ir sukurkite užduotis. Kiekvienoje užduotyje yra įrodymai ir ištaisymo būdas.",
+      "Pasirinkite <strong>Lentą</strong> ir sukurkite užduotis. Kiekvienoje užduotyje nurodoma, kas yra netinkama ir kur kode.",
       "Norėdami jas pamatyti, pasirinkite <strong>Atverti lentą</strong>."
     ],
     "after": [

@@ -42,7 +42,7 @@
   },
   "welcome": {
     "lead": "DeepTest prüft Ihren Code auf Sicherheitsschwachstellen und zeigt zu jeder Schwachstelle den dazugehörigen Code.",
-    "how": "Sie verbinden ein Repository. Die KI-Modelle von DeepTest lesen es, und ein zweiter, unabhängiger KI-Prüfer hinterfragt die schwerwiegenden Befunde. Jeder Befund zeigt, was falsch ist, den dazugehörigen Code und wie er behoben wird. Sie können ihn in ein Ticket umwandeln. DeepTest verändert nie Ihren Code.",
+    "how": "Sie verbinden ein Repository. Die KI-Modelle von DeepTest lesen es, und ein zweiter, unabhängiger KI-Prüfer hinterfragt die schwerwiegenden Befunde. Jeder Befund zeigt, was falsch ist, und den dazugehörigen Code. Sie können ihn in ein Ticket umwandeln. DeepTest verändert nie Ihren Code.",
     "example": {
       "group": "So sieht eine Prüfung aus",
       "title": "Beispielbericht öffnen",
@@ -623,7 +623,7 @@
     "title_one": "{{count}} Ticket erstellen",
     "title_other": "{{count}} Tickets erstellen",
     "what": "Was ein Ticket bekommt",
-    "text": "Jeder Befund wird zu einem Ticket, mit dem Nachweis und der Behebung.",
+    "text": "Jeder Befund wird zu einem Ticket, das sagt, was falsch ist und wo im Code.",
     "epics": "Epics",
     "by": {
       "severity": "Eins für jeden Schweregrad",

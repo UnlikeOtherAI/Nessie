@@ -131,7 +131,7 @@
       "Atveriet pārskatu un izvēlieties <strong>Findings</strong>. Katrā rindā ir nopietnības pakāpe, atradums, vieta un DeepTest pārliecība.",
       "Izvēlieties atradumu. Lapa sākas ar to, kas nav kārtībā, un pēc tam rāda <strong>Kur</strong>, <strong>Atrasts</strong> un <strong>Pārkāptais noteikums</strong>. Drošības atradumam ir arī datums, līdz kuram to labot.",
       "Izlasiet <strong>Ko DeepTest atrada</strong> un <strong>Pierādījumi</strong>, kodu, uz kura balstās atradums. Tur teikts, vai kods atbilst pārskatītajai revīzijai vai to nevarēja salīdzināt ar to.",
-      "Izlasiet <strong>Kāpēc tas ir svarīgi</strong> un <strong>Kā to novērst</strong>.",
+      "Izlasiet <strong>Kāpēc tas ir svarīgi</strong> un <strong>Kā to novērst</strong>, ja DeepTest tos ir uzrakstījis.",
       "Pārbaudiet <strong>Otrs viedoklis</strong>. Atradumi zemāk par Augstu otram pārskatītājam netiek nosūtīti."
     ],
     "terms": [
@@ -176,7 +176,7 @@
       "Izvēlieties <strong>Ignorēt</strong>, lai tos atliktu malā. Turpmākie pārskati tajā pašā kodā par tiem vairs nejautās.",
       "Izvēlieties <strong>Izveidot uzdevumus</strong>, lai tos ievietotu dēlī. Ja nekas nav atzīmēts, poga izveido uzdevumu katram sarakstā esošajam atradumam.",
       "Sadaļā <strong>Epics</strong> izvēlieties, kā kārtot uzdevumus: epiku katrai nopietnības pakāpei, katram noteikumam vai katrai mapei, vienu visam pārskatam vai nevienu.",
-      "Izvēlieties <strong>Dēlis</strong> un izveidojiet uzdevumus. Katrā uzdevumā ir pierādījumi un tas, kā to labot.",
+      "Izvēlieties <strong>Dēlis</strong> un izveidojiet uzdevumus. Katrā uzdevumā ir norādīts, kas nav kārtībā un kur kodā.",
       "Lai tos redzētu, izvēlieties <strong>Atvērt dēli</strong>."
     ],
     "after": [

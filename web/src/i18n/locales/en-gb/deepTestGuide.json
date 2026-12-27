@@ -131,7 +131,7 @@
       "Open the review and choose <strong>Findings</strong>. Each row has a severity, the finding, where it is and how confident DeepTest is.",
       "Choose a finding. The page starts with what is wrong, then <strong>Where</strong>, <strong>Found</strong> and <strong>Rule broken</strong>. A security finding also has a date to fix it by.",
       "Read <strong>What DeepTest found</strong> and <strong>Evidence</strong>, the code the finding rests on. It says whether the code matches the reviewed commit or could not be compared with it.",
-      "Read <strong>Why it matters</strong> and <strong>How to fix it</strong>.",
+      "Read <strong>Why it matters</strong> and <strong>How to fix it</strong> when DeepTest has written them.",
       "Check <strong>Second opinion</strong>. Findings below High are not sent to a second reviewer."
     ],
     "terms": [
@@ -176,7 +176,7 @@
       "Choose <strong>Ignore</strong> to put them aside. Later reviews of the same code do not ask about them again.",
       "Choose <strong>Create tickets</strong> to put them on the board. With nothing ticked, the button creates a ticket for every finding on the list.",
       "Under <strong>Epics</strong>, choose how to sort the tickets: an epic for each severity, each rule or each folder, one for the whole review, or none.",
-      "Choose the <strong>Board</strong> and create the tickets. Each ticket holds the evidence and how to fix it.",
+      "Choose the <strong>Board</strong> and create the tickets. Each ticket says what is wrong and where in the code.",
       "Choose <strong>Open the board</strong> to see them."
     ],
     "after": [

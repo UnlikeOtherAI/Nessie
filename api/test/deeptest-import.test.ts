@@ -57,17 +57,18 @@ inWorld('an import makes one ticket for each finding, in an epic for each severi
   await w.start()
   await ignoreFindings(w.deps, w.actor, 'req', w.project.id, { findingIds: ['d'], ignored: true })
   const made = await importFindings(w.deps, w.actor, 'req', w.project.id, { groupBy: 'severity' })
-  assert.deepEqual([made.tickets.map((ticket) => ticket.findingId), made.remaining], [['a', 'b', 'c'], 0])
-  assert.deepEqual(made.epics.map((epic) => epic.title), ['Architecture review: Critical', 'Architecture review: High'])
+  assert.deepEqual([made.tickets.map((ticket) => ticket.findingId), made.remaining], [['b', 'c', 'a'], 0],
+    'the worst last, which a board shows on top')
+  assert.deepEqual(made.epics.map((epic) => epic.title), ['Architecture review: High', 'Architecture review: Critical'])
   assert.equal(w.state.announced.length, 1)
 
   const tasks = await w.tasks()
   assert.deepEqual(tasks.map((task) => [task.title, task.parentTask?.title ?? null, task.priority]), [
-    ['Architecture review: Critical', null, 'medium'],
-    ['Problem a', 'Architecture review: Critical', 'urgent'],
     ['Architecture review: High', null, 'medium'],
     ['Problem b', 'Architecture review: High', 'high'],
     ['Problem c', 'Architecture review: High', 'high'],
+    ['Architecture review: Critical', null, 'medium'],
+    ['Problem a', 'Architecture review: Critical', 'urgent'],
   ])
   const body = tasks.find((task) => task.title === 'Problem b')!.detail ?? ''
   assert.match(body, /The module does b\.[\s\S]*A change breaks two features\.[\s\S]*`src\/orders\/api\/route\.ts:12`/)

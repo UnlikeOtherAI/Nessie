@@ -327,23 +327,31 @@ export const findingPlaces = (finding: Pick<DeepTestFindingRow, 'evidence'>): st
 )]
 
 /**
+ * The file a finding is about, if it is about one. An architecture finding is about a workflow, which is
+ * named after the line it starts at.
+ */
+const aboutFile = ({ subjects = [] }: Pick<DeepTestFindingRow, 'subjects'>): string | undefined =>
+  (subjects.find((subject) => subject.kind === 'file') ?? subjects.find((subject) => subject.key?.includes('/')))?.key
+
+/**
  * The one place a finding is known by, empty when it is about no single one. A list of findings carries
- * what each is about and no evidence, so that is asked first: the list, the finding's own page and an
- * import must all name the same place. An architecture finding is about a workflow, which is named after
- * the line it starts at. The evidence adds the line in a file that is named without one.
+ * what each is about and no evidence, so that is asked first: the list and the finding's own page name the
+ * same place. The evidence adds the line in a file that is named without one.
  */
 const findingPlace = (finding: Pick<DeepTestFindingRow, 'evidence' | 'subjects'>): string => {
-  const subjects = finding.subjects ?? []
-  const about = (subjects.find((subject) => subject.kind === 'file') ?? subjects.find((subject) => subject.key?.includes('/')))?.key
+  const about = aboutFile(finding)
   const places = findingPlaces(finding)
   return (about ? places.find((place) => place.startsWith(`${about}:`)) ?? about : places[0]) ?? ''
 }
 
 const AREA_DEPTH = 3
 
-/** The folder it is in, three levels at most, so that a large part of the code stays one group. */
+/**
+ * The folder it is in, three levels at most, so that a large part of the code stays one group. The evidence
+ * is left out: a list has none, and an import must put a finding in the epic its list promised.
+ */
 const findingArea = (finding: DeepTestFindingRow): string | null => {
-  const folders = findingPlace(finding).split('/').slice(0, -1)
+  const folders = (aboutFile(finding) ?? '').split('/').slice(0, -1)
   return folders.length > 0 ? folders.slice(0, AREA_DEPTH).join('/') : null
 }
 

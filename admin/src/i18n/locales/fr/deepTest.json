@@ -42,7 +42,7 @@
   },
   "welcome": {
     "lead": "DeepTest examine votre code à la recherche de failles de sécurité et montre le code derrière chacune.",
-    "how": "Vous connectez un dépôt. Les modèles d’IA de DeepTest le lisent, et un second relecteur d’IA, indépendant, remet en question les constats graves. Chaque constat indique ce qui ne va pas, montre le code concerné et explique comment le corriger ; vous pouvez le transformer en ticket. DeepTest ne modifie jamais votre code.",
+    "how": "Vous connectez un dépôt. Les modèles d’IA de DeepTest le lisent, et un second relecteur d’IA, indépendant, remet en question les constats graves. Chaque constat indique ce qui ne va pas et montre le code concerné, et vous pouvez le transformer en ticket. DeepTest ne modifie jamais votre code.",
     "example": {
       "group": "À quoi ressemble un examen",
       "title": "Ouvrir le rapport d’exemple",
@@ -625,7 +625,7 @@
     "title_one": "Créer {{count}} ticket",
     "title_other": "Créer {{count}} tickets",
     "what": "Ce qui reçoit un ticket",
-    "text": "Chaque constat devient un ticket, avec les preuves et la manière de le corriger.",
+    "text": "Chaque constat devient un ticket qui indique ce qui ne va pas et où il se trouve dans le code.",
     "epics": "Epics",
     "by": {
       "severity": "Un pour chaque gravité",

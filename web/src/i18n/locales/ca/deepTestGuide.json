@@ -131,7 +131,7 @@
       "Obriu la revisió i trieu <strong>Troballes</strong>. Cada fila té una gravetat, la troballa, on és i quina confiança té DeepTest.",
       "Trieu una troballa. La pàgina comença amb el que no va bé, després <strong>On</strong>, <strong>Trobat</strong> i <strong>Regla incomplerta</strong>. Una troballa de seguretat també té una data límit per arreglar-la.",
       "Llegeix <strong>Què ha trobat DeepTest</strong> i <strong>Evidència</strong>, el codi en què es basa la troballa. Indica si el codi coincideix amb el commit revisat o si no s’ha pogut comparar amb ell.",
-      "Llegeix <strong>Per què importa</strong> i <strong>Com corregir-ho</strong>.",
+      "Llegeix <strong>Per què importa</strong> i <strong>Com corregir-ho</strong> quan DeepTest els hagi escrit.",
       "Revisa la <strong>Segona opinió</strong>. Les troballes per sota d’Alt no s’envien a un segon revisor."
     ],
     "terms": [
@@ -176,7 +176,7 @@
       "Trieu <strong>Ignora</strong> per apartar-les. Les revisions posteriors del mateix codi no us en preguntaran de nou.",
       "Trieu <strong>Crea tiquets</strong> per posar-los al tauler. Si no n’heu marcat cap, el botó crea un tiquet per a cada troballa de la llista.",
       "Sota <strong>Èpiques</strong>, trieu com ordenar els tiquets: una èpica per a cada gravetat, cada regla o cada carpeta, una per a tota la revisió, o cap.",
-      "Trieu el <strong>Tauler</strong> i creeu els tiquets. Cada tiquet conté l’evidència i com arreglar-ho.",
+      "Trieu el <strong>Tauler</strong> i creeu els tiquets. Cada tiquet diu què és incorrecte i on es troba al codi.",
       "Trieu <strong>Obre el tauler</strong> per veure’ls."
     ],
     "after": [

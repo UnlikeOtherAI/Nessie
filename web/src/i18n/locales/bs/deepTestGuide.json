@@ -131,7 +131,7 @@
       "Otvorite pregled i izaberite <strong>Nalazi</strong>. Svaki red ima ozbiljnost, nalaz, mjesto i koliko je DeepTest siguran.",
       "Izaberite nalaz. Stranica počinje s onim što nije u redu, zatim <strong>Gdje</strong>, <strong>Pronađeno</strong> i <strong>Prekršeno pravilo</strong>. Nalaz sigurnosti ima i rok do kojeg ga treba popraviti.",
       "Pročitajte <strong>Šta je DeepTest pronašao</strong> i <strong>Dokaze</strong>, kod na kojem se nalaz zasniva. Piše da li se kod poklapa s pregledanim commitom ili se nije mogao uporediti s njim.",
-      "Pročitajte <strong>Zašto je važno</strong> i <strong>Kako to popraviti</strong>.",
+      "Pročitajte <strong>Zašto je važno</strong> i <strong>Kako to popraviti</strong> kada ih DeepTest napiše.",
       "Provjerite <strong>Drugo mišljenje</strong>. Nalazi ispod Visoko ne šalju se drugom recenzentu."
     ],
     "terms": [
@@ -176,7 +176,7 @@
       "Izaberite <strong>Zanemari</strong> da ih odložite. Kasniji pregledi istog koda ne pitaju za njih ponovo.",
       "Izaberite <strong>Kreiraj zadatke</strong> da ih stavite na tablu. Ako ništa nije označeno, dugme kreira zadatak za svaki nalaz na listi.",
       "Pod <strong>Epici</strong> izaberite kako da se zadaci sortiraju: epic za svaku ozbiljnost, svako pravilo ili svaku fasciklu, jedan za cijeli pregled, ili nijedan.",
-      "Izaberite <strong>Tabla</strong> i kreirajte zadatke. Svaki zadatak sadrži dokaze i način popravke.",
+      "Izaberite <strong>Tabla</strong> i kreirajte zadatke. Svaki zadatak navodi šta nije u redu i gdje se to nalazi u kodu.",
       "Izaberite <strong>Otvori tablu</strong> da ih vidite."
     ],
     "after": [

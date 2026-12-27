@@ -131,7 +131,7 @@
       "Öffnen Sie die Prüfung und wählen Sie <strong>Befunde</strong>. Jede Zeile hat einen Schweregrad, den Befund, den Ort und die Sicherheit, mit der DeepTest ihn einschätzt.",
       "Wählen Sie einen Befund. Die Seite beginnt damit, was falsch ist, dann <strong>Wo</strong>, <strong>Gefunden</strong> und <strong>Verletzte Regel</strong>. Ein Sicherheitsbefund hat außerdem ein Datum, bis zu dem er behoben sein sollte.",
       "Lesen Sie <strong>Was DeepTest gefunden hat</strong> und den <strong>Nachweis</strong>, also den Code, auf dem der Befund beruht. Dort steht, ob der Code dem geprüften Commit entspricht oder sich nicht mit ihm vergleichen ließ.",
-      "Lesen Sie <strong>Warum es wichtig ist</strong> und <strong>Wie es behoben wird</strong>.",
+      "Lesen Sie <strong>Warum es wichtig ist</strong> und <strong>Wie es behoben wird</strong>, wenn DeepTest sie geschrieben hat.",
       "Prüfen Sie die <strong>Zweite Meinung</strong>. Befunde unterhalb von Hoch gehen nicht an einen zweiten Prüfer."
     ],
     "terms": [
@@ -176,7 +176,7 @@
       "Wählen Sie <strong>Ignorieren</strong>, um sie beiseitezulegen. Spätere Prüfungen desselben Codes fragen nicht erneut nach ihnen.",
       "Wählen Sie <strong>Tickets erstellen</strong>, um sie auf das Board zu legen. Ist nichts markiert, erstellt die Schaltfläche ein Ticket für jeden Befund auf der Liste.",
       "Wählen Sie unter <strong>Epics</strong>, wie die Tickets sortiert werden: ein Epic für jeden Schweregrad, jede Regel oder jeden Ordner, eines für die ganze Prüfung oder keines.",
-      "Wählen Sie das <strong>Board</strong> und erstellen Sie die Tickets. Jedes Ticket enthält die Belege und eine Beschreibung der Behebung.",
+      "Wählen Sie das <strong>Board</strong> und erstellen Sie die Tickets. Jedes Ticket sagt, was falsch ist und wo im Code.",
       "Wählen Sie <strong>Board öffnen</strong>, um sie zu sehen."
     ],
     "after": [

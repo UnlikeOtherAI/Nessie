@@ -14,8 +14,8 @@ private const val EPICS_SHOWN = 5
 internal data class ImportResult(val tickets: Int, val epics: Int, val boardPath: String)
 
 /**
- * Makes tickets of these findings. The server makes one batch a request, worst first, so the same body is
- * posted until it says nothing remains; [made] hears how many tickets there are so far.
+ * Makes tickets of these findings. The server makes one batch a request, so the same body is posted until
+ * it says nothing remains; [made] hears how many tickets there are so far.
  */
 internal suspend fun importFindings(
     ids: List<String>, body: (JSONArray) -> JSONObject, post: suspend (JSONObject) -> JSONObject,

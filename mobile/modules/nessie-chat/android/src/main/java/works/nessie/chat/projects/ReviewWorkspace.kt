@@ -87,6 +87,7 @@ internal fun ReviewWorkspace(session: PageSession, projectId: String, security: 
 
     val commands = ReviewCommands(
         openFinding = { session.open("${reviewPath(projectId, security)}/findings/${segment(it)}") },
+        openBoard = { session.open("/projects/${segment(projectId)}/board") },
         busy = actions.busy != null,
         showReview = view::showReview,
         control = { action, track ->

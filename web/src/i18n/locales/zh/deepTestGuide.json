@@ -131,7 +131,7 @@
       "打开审阅并选择<strong>发现</strong>。每一行显示严重程度、发现内容、所在位置以及 DeepTest 的置信度。",
       "选择一项发现。页面先说明问题所在，然后是<strong>位置</strong>、<strong>发现于</strong>和<strong>违反的规则</strong>。安全发现还有修复截止日期。",
       "阅读<strong>DeepTest 发现的内容</strong>和<strong>证据</strong>，即该发现所依据的代码。页面会说明该代码是否与已审阅的提交一致，或者无法与之比较。",
-      "阅读<strong>重要性</strong>和<strong>如何修复</strong>。",
+      "DeepTest 写好后，阅读<strong>重要性</strong>和<strong>如何修复</strong>。",
       "查看<strong>第二意见</strong>。低于“高”的发现不会发送给第二位审阅者。"
     ],
     "terms": [
@@ -176,7 +176,7 @@
       "选择<strong>忽略</strong>可将其搁置。之后对同一代码的审阅不会再询问这些发现。",
       "选择<strong>创建工单</strong>，将它们放到看板上。若未勾选任何项，按钮会为列表中的每项发现创建一个工单。",
       "在<strong>史诗</strong>下选择如何整理工单：按每个严重程度、每条规则或每个文件夹各建一个史诗，为整个审阅建一个，或不建史诗。",
-      "选择<strong>看板</strong>并创建工单。每个工单都包含证据和修复方法。",
+      "选择<strong>看板</strong>并创建工单。每个工单都会说明问题所在以及代码中的位置。",
       "选择<strong>打开看板</strong>查看它们。"
     ],
     "after": [

@@ -7,6 +7,8 @@ import works.nessie.ui.*
 /** What a page can do with the review it shows. The example can only be read. */
 internal class ReviewCommands(
     val openFinding: (String) -> Unit,
+    /** Where the findings' tickets are worked on. Null on the example, which has none. */
+    val openBoard: (() -> Unit)? = null,
     val busy: Boolean = false,
     /** Shows another review; an empty id goes back to the latest. */
     val showReview: ((String) -> Unit)? = null,
@@ -75,6 +77,7 @@ internal fun SecurityReview(
         else -> FindingsTab(
             session, view, picture,
             empty = { NoFindings(session, project, review, older != null) }, openFinding = commands.openFinding,
+            openBoard = commands.openBoard,
         )
     }
 }

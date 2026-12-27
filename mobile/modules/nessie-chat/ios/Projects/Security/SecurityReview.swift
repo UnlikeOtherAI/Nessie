@@ -10,6 +10,7 @@ struct ReviewLive {
   let fixAccess: () -> Void
   /// Asks before a track is stopped: it does not carry on from there.
   let stop: (String) -> Void
+  let openBoard: () -> Void
 }
 
 /// A project's reviews: how the latest one stands, what it found and what was decided about it, its reports
@@ -172,7 +173,8 @@ struct SecurityReview: View {
     let rows = detail["findings"].items.map(ReviewFinding.init)
     if !rows.isEmpty {
       ReviewFindingsTab(
-        listing: ReviewListing(rows, state: state, canDecide: canEdit), state: $state, openFinding: openFinding)
+        listing: ReviewListing(rows, state: state, canDecide: canEdit), state: $state, openFinding: openFinding,
+        openBoard: live?.openBoard)
     } else if active || paused {
       NessieEmptyState(
         deepText("findings.empty.running.title"),

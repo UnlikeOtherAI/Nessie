@@ -131,7 +131,7 @@
       "Deschideți revizuirea și alegeți <strong>Constatări</strong>. Fiecare rând are o severitate, constatarea, locul și cât de sigur este DeepTest.",
       "Alegeți o constatare. Pagina începe cu ce este greșit, apoi <strong>Unde</strong>, <strong>Găsită</strong> și <strong>Regula încălcată</strong>. O constatare de securitate are și o dată până la care trebuie remediată.",
       "Citiți <strong>Ce a găsit DeepTest</strong> și <strong>Dovada</strong>, codul pe care se bazează constatarea. Spune dacă acel cod se potrivește cu commit-ul revizuit sau dacă nu a putut fi comparat cu el.",
-      "Citiți <strong>De ce contează</strong> și <strong>Cum se remediază</strong>.",
+      "Citiți <strong>De ce contează</strong> și <strong>Cum se remediază</strong> atunci când DeepTest le-a scris.",
       "Verificați <strong>A doua părere</strong>. Constatările sub nivelul Ridicat nu sunt trimise unui al doilea revizor."
     ],
     "terms": [
@@ -176,7 +176,7 @@
       "Alegeți <strong>Ignoră</strong> pentru a le pune deoparte. Revizuirile ulterioare ale aceluiași cod nu le mai întreabă.",
       "Alegeți <strong>Creați tichete</strong> pentru a le pune pe tablou. Fără nimic bifat, butonul creează un tichet pentru fiecare constatare din listă.",
       "Sub <strong>Epicuri</strong>, alegeți cum se sortează tichetele: un epic pentru fiecare severitate, fiecare regulă sau fiecare dosar, unul pentru întreaga revizuire, sau niciunul.",
-      "Alegeți <strong>Tablă</strong> și creați tichetele. Fiecare tichet conține dovada și cum se remediază.",
+      "Alegeți <strong>Tablă</strong> și creați tichetele. Fiecare tichet arată ce nu merge și unde se află în cod.",
       "Alegeți <strong>Deschide tabla</strong> pentru a le vedea."
     ],
     "after": [

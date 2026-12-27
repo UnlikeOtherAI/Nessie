@@ -14,7 +14,7 @@ import works.nessie.ui.*
 @Composable
 internal fun FindingsTab(
     session: PageSession, view: ReviewView, picture: FindingsPicture, empty: @Composable () -> Unit,
-    openFinding: (String) -> Unit,
+    openFinding: (String) -> Unit, openBoard: (() -> Unit)?,
 ) {
     if (picture.count("all") == 0) {
         empty()
@@ -29,6 +29,11 @@ internal fun FindingsTab(
         }
     }
     if (picture.toolbar) FindingsToolbar(session, view, picture)
+    if (openBoard != null && picture.list == "ticket" && picture.count("ticket") > 0) {
+        NessiePageMargin {
+            NessieButton(session.deep("import.openBoard"), onClick = openBoard, size = NessieButtonSize.Compact)
+        }
+    }
     val words = session.reviewWords
     val open = picture.open
     if (open != null) {

@@ -131,7 +131,7 @@
       "Nyissa meg az átnézést, és válassza a <strong>Megállapítások</strong> lehetőséget. Minden sorban látszik a súlyosság, a megállapítás, a helye, valamint az, hogy mennyire biztos benne a DeepTest.",
       "Válasszon ki egy megállapítást. Az oldal azzal kezdődik, mi a hiba, majd a <strong>Hol</strong>, a <strong>Megtalálva</strong> és a <strong>Megszegett szabály</strong> következik. A biztonsági megállapításnál megadják azt a határidőt is, ameddig javítani kell.",
       "Olvassa el a <strong>Amit a DeepTest talált</strong> és a <strong>Bizonyíték</strong> részt, vagyis azt a kódot, amelyre a megállapítás épül. Megmondja, hogy a kód egyezik-e az átnézett commit-tal, vagy nem lehetett összehasonlítani.",
-      "Olvassa el a <strong>Miért számít</strong> és a <strong>Hogyan javítsa</strong> részt.",
+      "Olvassa el a <strong>Miért számít</strong> és a <strong>Hogyan javítsa</strong> részt, ha a DeepTest megírta őket.",
       "Nézze meg a <strong>Második vélemény</strong> részt. A Magas szint alatti megállapításokat nem küldik második vizsgálónak."
     ],
     "terms": [
@@ -176,7 +176,7 @@
       "Válassza a <strong>Figyelmen kívül hagyás</strong> lehetőséget, hogy félretegye őket. A későbbi átnézések ugyanarra a kódra nem kérdeznek rájuk újra.",
       "A <strong>Feladatok létrehozása</strong> gombbal kerülnek a táblára. Ha nincs semmi bejelölve, a gomb minden listán szereplő megállapításhoz létrehoz egy feladatot.",
       "Az <strong>epicek</strong> alatt válassza ki, hogyan rendezze a feladatokat: súlyosságonként, szabályonként vagy mappánként egy-egy epic, egy epic az egész átnézéshez, vagy semmi.",
-      "Válassza a <strong>Táblát</strong>, és hozza létre a feladatokat. Minden feladat tartalmazza a bizonyítékot és a javítás módját.",
+      "Válassza a <strong>Táblát</strong>, és hozza létre a feladatokat. Minden feladat megmondja, mi a hiba, és hol van a kódban.",
       "A feladatok megtekintéséhez válassza a <strong>Tábla megnyitása</strong> lehetőséget."
     ],
     "after": [

@@ -131,7 +131,7 @@
       "Oscail an t-athbhreithniú agus roghnaigh <strong>Torthaí</strong>. Tá tromchúise, an toradh, a suíomh agus cé chomh cinnte is atá DeepTest ag gach ró.",
       "Roghnaigh toradh. Tosaíonn an leathanach leis an rud atá mícheart, agus ansin <strong>Cá</strong>, <strong>Aimsíodh</strong> agus <strong>Riail sáraithe</strong>. Tá dáta sprioc le toradh slándála a shocrú freisin.",
       "Léigh <strong>Cad a fuair DeepTest</strong> agus <strong>Fianaise</strong>, an cód a bhfuil an toradh bunaithe air. Insíonn sé an mheaitseálann an cód an tiomantas athbhreithnithe nó nach bhféadfaí é a chur i gcomparáid leis.",
-      "Léigh <strong>Cén fáth a bhfuil sé tábhachtach</strong> agus <strong>Conas é a shocrú</strong>.",
+      "Léigh <strong>Cén fáth a bhfuil sé tábhachtach</strong> agus <strong>Conas é a shocrú</strong> nuair atá siad scríofa ag DeepTest.",
       "Seiceáil <strong>Dara tuairim</strong>. Ní sheoltar torthaí faoi Ard chuig dara athbhreithnitheoir."
     ],
     "terms": [
@@ -176,7 +176,7 @@
       "Roghnaigh <strong>Déan neamhaird de</strong> chun iad a chur ar leataobh. Ní iarrfaidh athbhreithnithe níos déanaí ar an gcód céanna fúthu arís.",
       "Roghnaigh <strong>Cruthaigh ticéid</strong> chun iad a chur ar an gclár. Mura bhfuil tic ar aon cheann, cruthaíonn an cnaipe ticéad do gach toradh ar an liosta.",
       "Faoi <strong>Eipicí</strong>, roghnaigh conas na ticéid a shórtáil: eipic do gach tromchúise, do gach rialach nó do gach fillteán, ceann amháin don athbhreithniú iomlán, nó gan aon cheann.",
-      "Roghnaigh an <strong>Clár</strong> agus cruthaigh na ticéid. Coinníonn gach ticéad an fhianaise agus conas é a shocrú.",
+      "Roghnaigh an <strong>Clár</strong> agus cruthaigh na ticéid. Insíonn gach ticéad cad atá mícheart agus cá bhfuil sé sa chód.",
       "Roghnaigh <strong>Oscail an clár</strong> chun iad a fheiceáil."
     ],
     "after": [

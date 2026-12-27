@@ -42,7 +42,7 @@
   },
   "welcome": {
     "lead": "DeepTest kontroluje váš kód na bezpečnostní slabiny a ukazuje kód, ke kterému každá slabina patří.",
-    "how": "Připojíte repozitář. Modely umělé inteligence DeepTestu ho přečtou a druhý, nezávislý recenzent AI ověří závažné nálezy. Každý nález říká, co je špatně, ukazuje kód, na kterém to stojí, a vysvětlí, jak to opravit. Z nálezu můžete udělat úkol. DeepTest váš kód nikdy nemění.",
+    "how": "Připojíte repozitář. Modely umělé inteligence DeepTestu ho přečtou a druhý, nezávislý recenzent AI ověří závažné nálezy. Každý nález říká, co je špatně, a ukazuje kód, na kterém to stojí. Z nálezu můžete udělat úkol. DeepTest váš kód nikdy nemění.",
     "example": {
       "group": "Jak vypadá kontrola",
       "title": "Otevřít ukázkovou zprávu",
@@ -651,7 +651,7 @@
     "title_many": "Vytvořit {{count}} úkolu",
     "title_other": "Vytvořit {{count}} úkolů",
     "what": "Co dostane úkol",
-    "text": "Každý nález se stane jedním úkolem s důkazem a postupem opravy.",
+    "text": "Každý nález se stane jedním úkolem, který říká, co je špatně a kde v kódu.",
     "epics": "Epicy",
     "by": {
       "severity": "Jeden pro každou závažnost",

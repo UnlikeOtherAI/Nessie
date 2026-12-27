@@ -28,8 +28,8 @@ const EPICS_SHOWN = 5
 
 /**
  * Making tickets of findings: which epics they go into, seen before anything is made, and which board. The
- * server makes them in batches, worst first, so the count moves while it works; when it stops half way,
- * what was made stays and carrying on makes the rest.
+ * server makes them in batches, so the count moves while it works; when it stops half way, what was made stays
+ * and carrying on makes the rest.
  */
 export const ImportFindingsDialog = ({ boards, findings, onClose, onImport, onOpenBoard }: {
   /** Null while they are being read. */

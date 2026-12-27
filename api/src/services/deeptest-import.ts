@@ -223,7 +223,7 @@ export const importFindings = async (
   const trackOf = (row: DeepTestFindingRow) =>
     row.track ?? resolveTrackForInvestigationId(project.deepTestReviews, row.investigation_id)
 
-  // One ticket for each problem, worst first, so a stopped import leaves the least important undone.
+  // One ticket for each problem.
   const problems = new Map<string, DeepTestFindingRow>()
   for (const row of rows) {
     const { decision } = standingOf(row)
@@ -232,8 +232,9 @@ export const importFindings = async (
     if (input.track && trackOf(row) !== input.track) continue
     if (!problems.has(findingLineage(row))) problems.set(findingLineage(row), row)
   }
+  // The worst last: a board has its newest tickets on top, and shows only so many of them.
   const pending = [...problems.values()].sort((a, b) =>
-    SEVERITY_ORDER[mapSeverity(a.severity)] - SEVERITY_ORDER[mapSeverity(b.severity)])
+    SEVERITY_ORDER[mapSeverity(b.severity)] - SEVERITY_ORDER[mapSeverity(a.severity)])
   const batch = await readInFull(client, ctx, pending.slice(0, BATCH))
 
   const board = await resolveBoard(deps, project.id, input.boardId, batch.length > 0 && input.groupBy !== 'none')

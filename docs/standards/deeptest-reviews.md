@@ -40,8 +40,9 @@ refuses an option it does not offer; Nessie refuses it first with `DEEPTEST_INFE
   they exist. `DeepTestFindingEpic` remembers each one, and the next import adds to it while it is open.
 - **One ticket for one problem.** Imports of a project run one at a time (a row lock on its repository), so
   two people pressing Import make nothing twice.
-- **Batches.** A request makes 40 tickets, worst severity first, and returns `remaining`; the page repeats it.
-  A stopped import leaves the least serious ones.
+- **Batches.** A request makes 40 tickets and returns `remaining`; the page repeats it.
+  It makes the most severe last: a board has its newest tickets on top and shows the newest 500, so the worst
+  are what people see first however many there are.
 - An import is a system action. It starts no agent and no column rule, and a finding's ticket carries
   the priority its severity names (`TICKET_PRIORITY`).
 - Boards whose tickets come from another service are refused (`BOARD_MANAGED`), and so is an epic grouping

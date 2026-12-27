@@ -113,7 +113,8 @@ struct ProjectReviewPage: View {
       stop: { track in
         stopping = track
         confirmingStop = true
-      })
+      },
+      openBoard: { navigate(ProjectsRoute.project(projectID, tab: "board")) })
     SecurityReview(detail: detail, state: $state, live: live) {
       navigate(ProjectsRoute.reviewFinding(projectID, $0, security: security))
     }

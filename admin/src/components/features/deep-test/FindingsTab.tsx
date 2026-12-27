@@ -89,11 +89,13 @@ export const FindingsTab = ({ empty, onOpen, view }: {
   )
 }
 
-/** Under the list: what to do with what is ticked, or with everything on it, and the pages. */
-export const FindingsFooter = ({ busy, onCreateTickets, onIgnore, view }: {
+/** Under the list: what to do with what is ticked, or with everything on it, the tickets' board, and the pages. */
+export const FindingsFooter = ({ busy, onCreateTickets, onIgnore, onOpenBoard, view }: {
   busy: boolean
   onCreateTickets: (findings: readonly FindingSummary[]) => void
   onIgnore: (findings: readonly FindingSummary[], ignored: boolean) => void
+  /** Where the tickets are worked on. Absent on the example, which has none. */
+  onOpenBoard?: () => void
   view: FindingsView
 }) => {
   const { t } = useTranslation('deepTest')
@@ -106,9 +108,15 @@ export const FindingsFooter = ({ busy, onCreateTickets, onIgnore, view }: {
   // The list of ignored findings has nothing to offer until some are ticked, and says so.
   const hint = view.selectable && selected.length === 0 && shown.length > 0
     ? t(list === 'new' ? 'triage.hint' : 'triage.restoreHint') : null
-  if (!decides && !hint && !paged) return null
+  const openBoard = list === 'ticket' && view.count('ticket') > 0 ? onOpenBoard : undefined
+  if (!decides && !hint && !paged && !openBoard) return null
   return (
     <PageFooter>
+      {openBoard ? (
+        <div className="flex justify-end border-t border-[color:var(--sep)] py-3">
+          <Button data-testid="deep-test-tickets-board" onClick={openBoard}>{t('import.openBoard')}</Button>
+        </div>
+      ) : null}
       {decides || hint ? (
         <div className="flex flex-wrap items-center gap-2 border-t border-[color:var(--sep)] py-3" data-testid="deep-test-decision-bar"
           role="toolbar">

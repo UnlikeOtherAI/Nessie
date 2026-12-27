@@ -131,7 +131,7 @@
       "Ava ülevaatus ja vali <strong>Leiud</strong>. Igal real on tähtsus, leid, asukoht ja see, kui kindel DeepTest on.",
       "Vali leid. Lehekülg algab sellest, mis on valesti, seejärel <strong>Kus</strong>, <strong>Leitud</strong> ja <strong>Rikutud reegel</strong>. Turvaleiul on lisaks kuupäev, mil see tuleb parandada.",
       "Loe <strong>Mida DeepTest leidis</strong> ja <strong>Tõendid</strong>, see on kood, millele leid põhineb. Seal on öeldud, kas kood vastab üle vaadatud commitile või seda ei saanud sellega võrrelda.",
-      "Loe <strong>Miks see oluline on</strong> ja <strong>Kuidas parandada</strong>.",
+      "Loe <strong>Miks see oluline on</strong> ja <strong>Kuidas parandada</strong>, kui DeepTest need on kirjutanud.",
       "Vaata <strong>Teine arvamus</strong>. Madalamaid kui Kõrge leide teisele kontrollijale ei saadeta."
     ],
     "terms": [
@@ -176,7 +176,7 @@
       "Vali <strong>Ignoreeri</strong>, et need kõrvale panna. Sama koodi hilisemad ülevaatused neid uuesti ei küsi.",
       "Vali <strong>Loo piletid</strong>, et need tahvlile panna. Kui midagi pole märgitud, loob nupp nimekirja igale leiule ühe pileti.",
       "Jaotises <strong>Epicud</strong> vali, kuidas pileteid sorteerida: iga tähtsuse, reegli või kausta jaoks üks epic, kogu ülevaatuse jaoks üks või mitte ühtegi.",
-      "Vali <strong>Tahvel</strong> ja loo piletid. Iga pilet sisaldab tõendeid ja parandusviisi.",
+      "Vali <strong>Tahvel</strong> ja loo piletid. Iga pilet ütleb, mis on valesti ja kus see koodis asub.",
       "Vaatamiseks vali <strong>Ava tahvel</strong>."
     ],
     "after": [

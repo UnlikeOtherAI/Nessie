@@ -160,6 +160,7 @@ const LoadedWorkspace = ({ detail, onShowReview }: {
         onFixAccess={canEdit ? () => setDialog('repository') : undefined}
         onLoadReportContent={(reportId) =>
           fetchReviewReport({ projectId, reportId, reviewId: older?.id ?? null, token })}
+        onOpenBoard={() => void openRoute(`/projects/${projectId}/board`)}
         onOpenFinding={openFinding}
         onOpenMembers={security ? () => setDialog('members') : undefined}
         onRequestReport={async (input) => { await report.mutateAsync(input) }}

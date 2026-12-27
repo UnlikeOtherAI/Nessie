@@ -131,7 +131,7 @@
       "Open de beoordeling en kies <strong>Bevindingen</strong>. Elke rij heeft een ernst, de bevinding, de plaats en hoe zeker DeepTest is.",
       "Kies een bevinding. De pagina begint met wat er mis is, daarna <strong>Waar</strong>, <strong>Gevonden</strong> en <strong>Geschonden regel</strong>. Een beveiligingsbevinding heeft ook een datum waarop ze opgelost moet zijn.",
       "Lees <strong>Wat DeepTest vond</strong> en <strong>Bewijs</strong>, de code waarop de bevinding rust. Er staat of de code overeenkomt met de beoordeelde commit of niet met die commit kon worden vergeleken.",
-      "Lees <strong>Waarom het ertoe doet</strong> en <strong>Hoe het op te lossen</strong>.",
+      "Lees <strong>Waarom het ertoe doet</strong> en <strong>Hoe het op te lossen</strong>, wanneer DeepTest ze heeft geschreven.",
       "Controleer de <strong>Tweede mening</strong>. Bevindingen onder Hoog worden niet naar een tweede beoordelaar gestuurd."
     ],
     "terms": [
@@ -176,7 +176,7 @@
       "Kies <strong>Negeren</strong> om ze opzij te zetten. Latere beoordelingen van dezelfde code vragen er niet meer naar.",
       "Kies <strong>Tickets maken</strong> om ze op het bord te zetten. Als er niets is aangevinkt, maakt de knop een ticket voor elke bevinding op de lijst.",
       "Kies onder <strong>Epics</strong> hoe de tickets worden gesorteerd: een epic per ernstniveau, per regel of per map, één voor de hele beoordeling, of geen.",
-      "Kies het <strong>Bord</strong> en maak de tickets. Elk ticket bevat het bewijs en hoe het opgelost kan worden.",
+      "Kies het <strong>Bord</strong> en maak de tickets. Elk ticket beschrijft wat er mis is en waar in de code.",
       "Kies <strong>Bord openen</strong> om ze te zien."
     ],
     "after": [

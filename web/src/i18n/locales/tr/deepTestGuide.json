@@ -131,7 +131,7 @@
       "İncelemeyi açın ve <strong>Bulgular</strong>’ı seçin. Her satırda bir önem derecesi, bulgu, konumu ve DeepTest’in ne kadar emin olduğu yer alır.",
       "Bir bulgu seçin. Sayfa önce neyin yanlış olduğunu, ardından <strong>Nerede</strong>, <strong>Bulundu</strong> ve <strong>İhlal edilen kural</strong> bölümlerini gösterir. Güvenlik bulgusunun ayrıca düzeltilmesi gereken bir tarihi de vardır.",
       "<strong>DeepTest’in bulduğu</strong> ve bulgunun dayandığı kod olan <strong>Kanıt</strong>’ı okuyun. Kodun incelenen commit ile eşleşip eşleşmediğini ya da onunla karşılaştırılamadığını söyler.",
-      "<strong>Neden önemli</strong> ve <strong>Nasıl düzeltilir</strong> bölümlerini okuyun.",
+      "DeepTest bunları yazmışsa <strong>Neden önemli</strong> ve <strong>Nasıl düzeltilir</strong> bölümlerini okuyun.",
       "<strong>İkinci görüş</strong>’ü kontrol edin. Yüksek seviyesinin altındaki bulgular ikinci bir incelemeciye gönderilmez."
     ],
     "terms": [
@@ -176,7 +176,7 @@
       "Bulguları bir kenara koymak için <strong>Yoksay</strong>’ı seçin. Sonraki incelemeler aynı kodu bunlar için tekrar sormaz.",
       "Bulguları panoya koymak için <strong>Ticket’lar oluştur</strong>’u seçin. Hiçbir şey işaretlenmemişse, düğme listedeki her bulgu için bir ticket oluşturur.",
       "<strong>Epikler</strong> altında ticket’ların nasıl sıralanacağını seçin: her önem derecesi, her kural ya da her klasör için bir epik, tüm inceleme için tek bir epik ya da hiçbiri.",
-      "<strong>Pano</strong>’yu seçin ve ticket’ları oluşturun. Her ticket, kanıtları ve nasıl düzeltileceğini içerir.",
+      "<strong>Pano</strong>’yu seçin ve ticket’ları oluşturun. Her ticket, neyin yanlış olduğunu ve kodda nerede olduğunu belirtir.",
       "Onları görmek için <strong>Panoyu aç</strong>’ı seçin."
     ],
     "after": [

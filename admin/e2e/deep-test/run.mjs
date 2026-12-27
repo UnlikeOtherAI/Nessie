@@ -217,6 +217,7 @@ try {
   await importing.getByTestId('deep-test-import-done').waitFor()
   await importing.getByRole('button', { name: 'Close' }).last().click()
   await list.getByTestId('deep-test-list-ticket').click()
+  await list.getByTestId('deep-test-tickets-board').waitFor()
   await list.getByRole('button', { name: /High/ }).first().click()
   await list.getByText('A payment that times out is retried without a key').first().waitFor()
 

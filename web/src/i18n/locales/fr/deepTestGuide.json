@@ -131,7 +131,7 @@
       "Ouvrez l’examen et choisissez <strong>Constats</strong>. Chaque ligne indique la gravité, le constat, son emplacement et le degré de certitude de DeepTest.",
       "Choisissez un constat. La page commence par ce qui ne va pas, puis présente <strong>Où</strong>, <strong>Trouvé le</strong> et <strong>Règle enfreinte</strong>. Un constat de sécurité indique aussi une date limite de correction.",
       "Lisez <strong>Ce que DeepTest a trouvé</strong> et les <strong>Preuves</strong>, le code sur lequel repose le constat. La page indique si le code correspond au commit examiné ou s’il n’a pas pu être comparé.",
-      "Lisez <strong>Pourquoi c’est important</strong> et <strong>Comment le corriger</strong>.",
+      "Lisez <strong>Pourquoi c’est important</strong> et <strong>Comment le corriger</strong> lorsque DeepTest les a rédigés.",
       "Vérifiez le <strong>Second avis</strong>. Les constats inférieurs à Élevée ne sont pas transmis à un second examinateur."
     ],
     "terms": [
@@ -176,7 +176,7 @@
       "Choisissez <strong>Ignorer</strong> pour les mettre de côté. Les examens ultérieurs du même code ne les proposeront plus.",
       "Choisissez <strong>Créer des tickets</strong> pour les placer sur le tableau. Si rien n’est coché, le bouton crée un ticket pour chaque constat de la liste.",
       "Sous <strong>Epics</strong>, choisissez comment trier les tickets : un epic par gravité, par règle ou par dossier, un seul pour tout l’examen, ou aucun.",
-      "Choisissez le <strong>Tableau</strong> et créez les tickets. Chaque ticket contient les preuves et la manière de corriger le problème.",
+      "Choisissez le <strong>Tableau</strong> et créez les tickets. Chaque ticket indique ce qui ne va pas et où il se trouve dans le code.",
       "Choisissez <strong>Ouvrir le tableau</strong> pour les voir."
     ],
     "after": [

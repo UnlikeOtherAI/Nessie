@@ -131,7 +131,7 @@
       "Opnaðu yfirferðina og veldu <strong>Niðurstöður</strong>. Hver röð sýnir alvarleika, niðurstöðuna, hvar hún er og hversu viss DeepTest er.",
       "Veldu niðurstöðu. Síðan byrjar á því hvað er rangt, og síðan koma <strong>Hvar</strong>, <strong>Fundið</strong> og <strong>Brotin regla</strong>. Öryggisniðurstaða hefur líka dagsetningu sem laga þarf hana fyrir.",
       "Lestu <strong>Það sem DeepTest fann</strong> og <strong>Sönnunargögn</strong>, kóðann sem niðurstaðan byggir á. Þar kemur fram hvort kóðinn samsvarar yfirfarinni skuldbindingu eða var ekki hægt að bera hann saman við hana.",
-      "Lestu <strong>Hvers vegna það skiptir máli</strong> og <strong>Hvernig á að laga það</strong>.",
+      "Lestu <strong>Hvers vegna það skiptir máli</strong> og <strong>Hvernig á að laga það</strong> þegar DeepTest hefur skrifað þá.",
       "Athugaðu <strong>Annað álit</strong>. Niðurstöður með lægra alvarleikastig en Hátt eru ekki sendar til annars yfirferðarmanns."
     ],
     "terms": [
@@ -176,7 +176,7 @@
       "Veldu <strong>Hunsa</strong> til að leggja þær til hliðar. Síðari yfirferðir á sama kóða spyrja ekki um þær aftur.",
       "Veldu <strong>Búa til miða</strong> til að setja þá á borðið. Ef ekkert er hakað við býr hnappurinn til miða fyrir hverja niðurstöðu á listanum.",
       "Undir <strong>Verkhlutar</strong> skaltu velja hvernig miðarnir eru raðaðir: einn verkhluti fyrir hvern alvarleika, hverja reglu eða hverja möppu, einn fyrir alla yfirferðina, eða engan.",
-      "Veldu <strong>Tafla</strong> og búðu til miðana. Hver miði geymir sönnunargögnin og hvernig á að laga þau.",
+      "Veldu <strong>Tafla</strong> og búðu til miðana. Hver miði segir til um hvað er rangt og hvar í kóðanum það er.",
       "Veldu <strong>Opna borðið</strong> til að sjá þá."
     ],
     "after": [

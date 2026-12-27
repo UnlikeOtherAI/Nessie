@@ -131,7 +131,7 @@
       "Odprite pregled in izberite <strong>Ugotovitve</strong>. Vsaka vrstica ima resnost, ugotovitev, mesto in to, kako prepričan je DeepTest.",
       "Izberite ugotovitev. Stran se začne s tem, kaj ni v redu, nato <strong>Kje</strong>, <strong>Najdeno</strong> in <strong>Kršeno pravilo</strong>. Varnostna ugotovitev ima tudi rok, do kdaj jo je treba odpraviti.",
       "Preberite <strong>Kaj je DeepTest našel</strong> in <strong>Dokazi</strong>, kodo, na kateri temelji ugotovitev. Pove, ali se koda ujema s pregledano revizijo ali je ni bilo mogoče primerjati z njo.",
-      "Preberite <strong>Zakaj je pomembno</strong> in <strong>Kako odpraviti</strong>.",
+      "Preberite <strong>Zakaj je pomembno</strong> in <strong>Kako odpraviti</strong>, ko jih DeepTest napiše.",
       "Preverite <strong>Drugo mnenje</strong>. Ugotovitve pod stopnjo Visoka drugemu pregledovalcu ne pošljemo."
     ],
     "terms": [
@@ -176,7 +176,7 @@
       "Izberite <strong>Prezri</strong>, da jih odložite. Poznejši pregledi iste kode o njih ne bodo več vprašali.",
       "Izberite <strong>Ustvari naloge</strong>, da jih dodate na tablo. Če nič ni označeno, gumb ustvari nalogo za vsako ugotovitev na seznamu.",
       "Pod <strong>Epiki</strong> izberite, kako razvrstiti naloge: epik za vsako resnost, vsako pravilo ali vsako mapo, enega za ves pregled ali nobenega.",
-      "Izberite <strong>Tablo</strong> in ustvarite naloge. Vsaka naloga vsebuje dokaze in navodilo, kako jo popraviti.",
+      "Izberite <strong>Tablo</strong> in ustvarite naloge. Vsaka naloga navaja, kaj ni v redu in kje v kodi je to.",
       "Izberite <strong>Odpri tablo</strong>, da jih vidite."
     ],
     "after": [

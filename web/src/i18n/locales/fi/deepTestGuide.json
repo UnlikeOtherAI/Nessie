@@ -131,7 +131,7 @@
       "Avaa arvio ja valitse <strong>Löydökset</strong>. Jokaisella rivillä on vakavuus, löydös, sen sijainti ja se, kuinka varma DeepTest on.",
       "Valitse löydös. Sivu alkaa siitä, mikä on pielessä, ja jatkuu kohdilla <strong>Missä</strong>, <strong>Löydetty</strong> ja <strong>Rikottu sääntö</strong>. Tietoturvalöydöksessä on lisäksi päivämäärä, johon mennessä se on korjattava.",
       "Lue <strong>Mitä DeepTest löysi</strong> ja <strong>Todisteet</strong>, eli koodi, johon löydös perustuu. Siinä kerrotaan, vastaako koodi arvioitua committia vai ei voitu verrata sitä siihen.",
-      "Lue <strong>Miksi tällä on merkitystä</strong> ja <strong>Miten korjata</strong>.",
+      "Lue <strong>Miksi tällä on merkitystä</strong> ja <strong>Miten korjata</strong>, kun DeepTest on ne kirjoittanut.",
       "Tarkista <strong>Toinen mielipide</strong>. Korkeaa alemmilla löydöksillä ei lähetetä toiselle arvioijalle."
     ],
     "terms": [
@@ -176,7 +176,7 @@
       "Valitse <strong>Jätä huomiotta</strong>, niin löydökset siirtyvät sivuun. Myöhemmät saman koodin arviot eivät kysy niistä uudelleen.",
       "Valitse <strong>Luo tiketit</strong>, niin ne menevät taululle. Jos mitään ei ole valittu, painike luo tiketin jokaisesta listan löydöksestä.",
       "Kohdassa <strong>Epicit</strong> valitse, miten tiketit lajitellaan: epic jokaiselle vakavuudelle, jokaiselle säännölle tai jokaiselle kansiolle, yksi koko arviolle tai ei mitään.",
-      "Valitse <strong>Taulu</strong> ja luo tiketit. Jokainen tiketti sisältää todisteet ja ohjeen korjaukseen.",
+      "Valitse <strong>Taulu</strong> ja luo tiketit. Jokainen tiketti kertoo, mikä on vikana ja missä koodissa.",
       "Valitse <strong>Avaa taulu</strong> nähdäksesi ne."
     ],
     "after": [

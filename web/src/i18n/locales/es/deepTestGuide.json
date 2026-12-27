@@ -131,7 +131,7 @@
       "Abre la revisión y elige <strong>Hallazgos</strong>. Cada fila tiene una gravedad, el hallazgo, dónde está y cuánta confianza tiene DeepTest.",
       "Elige un hallazgo. La página empieza con lo que está mal, y después <strong>Dónde</strong>, <strong>Encontrado</strong> y <strong>Regla incumplida</strong>. Un hallazgo de seguridad también tiene una fecha límite para corregirlo.",
       "Lee <strong>Lo que encontró DeepTest</strong> y <strong>Evidencia</strong>, el código en el que se apoya el hallazgo. Indica si el código coincide con el commit revisado o si no se pudo comparar con él.",
-      "Lee <strong>Por qué importa</strong> y <strong>Cómo corregirlo</strong>.",
+      "Lee <strong>Por qué importa</strong> y <strong>Cómo corregirlo</strong> cuando DeepTest los haya redactado.",
       "Revisa la <strong>Segunda opinión</strong>. Los hallazgos por debajo de Alta no se envían a un segundo revisor."
     ],
     "terms": [
@@ -176,7 +176,7 @@
       "Elige <strong>Ignorar</strong> para dejarlos a un lado. Las revisiones posteriores del mismo código no volverán a preguntar por ellos.",
       "Elige <strong>Crear tickets</strong> para llevarlos al tablero. Si no hay nada marcado, el botón crea un ticket por cada hallazgo de la lista.",
       "En <strong>Épicas</strong>, elige cómo ordenar los tickets: una épica por cada gravedad, regla o carpeta, una para toda la revisión, o ninguna.",
-      "Elige el <strong>Tablero</strong> y crea los tickets. Cada ticket contiene las pruebas y cómo corregir el problema.",
+      "Elige el <strong>Tablero</strong> y crea los tickets. Cada ticket indica qué está mal y dónde está en el código.",
       "Elige <strong>Abrir el tablero</strong> para verlos."
     ],
     "after": [
