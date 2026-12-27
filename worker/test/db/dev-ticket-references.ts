@@ -117,11 +117,17 @@ export function referenceTests(fixture: () => { ctx: Parent; seed: TicketWorkSee
     f.remote.queued = null
     f.remote.blocked = false
     f.remote.position = 6
+    await f.check()
+    const activity = () => prisma.$queryRaw<{ recent: boolean }[]>`SELECT activity_at IS NOT NULL AS recent
+      FROM workflow_progress_cursors WHERE writer_id = ${sessionId}::uuid AND monitor_id = ':ticket'`
+    assert.equal((await activity()).some(row => row.recent), true)
+    f.remote.position = 7
     f.remote.openPr = true
     await f.check()
     assert.equal(await rearmProgressingSession(prisma, scope, check.id, now), false, 'unlinked open PR')
+    assert.equal((await activity()).some(row => row.recent), false)
     f.remote.openPr = false
-    f.remote.position = 7
+    f.remote.position = 8
     await f.check()
     await Promise.all([1, 2].map(() => fireTicketWorkReminder(prisma, check.id, { now })))
     assert.equal(await f.wakes(), before)

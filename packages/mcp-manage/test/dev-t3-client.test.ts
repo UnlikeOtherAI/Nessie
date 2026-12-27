@@ -452,3 +452,35 @@ test('long delegated IDs and invalid neighbours do not hide pending approvals', 
   assert.equal(new Set(keys).size, 2)
   assert.ok(keys.every(key => /^[a-f0-9]{64}$/.test(key)))
 })
+
+test('busy projects and large reviewer groups respect scan limits without forcing endless retries', async () => {
+  const ids = Array.from({ length: 100 }, (_, i) => 'reviewer-' + i)
+  const children = ids.map(threadId => ({ projectId: 'app', threadId, parentThreadId: 'parent',
+    relationshipToParent: 'subagent', archived: false, settled: false, pendingRequestCount: 1 }))
+  let reads = 0
+  let retries = 0
+  const client = new DevT3Client(async (tool, args) => {
+    if (tool === 't3_thread_list') return { isError: false, content: [], structuredContent: {
+      projectId: 'app', nextCursor: 100, threads: children,
+    } }
+    if (args.threadId === 'parent') return { isError: false, content: [], structuredContent: {
+      thread: { projectId: 'app', threadId: 'parent', title: 'Writer', status: 'waiting', archived: false,
+        settled: false, latestRunId: 'turn', pendingRequestCount: 0, updatedAt: '2026-12-27T12:00:00.000Z',
+        providerInstanceId: 'codex', model: 'test',
+        pendingBackgroundTasks: ids.map(childThreadId => ({ kind: 'subagent', childThreadId, runId: 'turn' })) },
+      items: [], hasMore: false, nextPosition: null,
+    } }
+    const thread = children.find(child => child.threadId === args.threadId)!
+    reads++
+    return { isError: false, content: [], structuredContent: {
+      thread, hasMore: args.afterPosition === undefined, nextPosition: args.afterPosition === undefined ? 99 : null,
+      items: args.afterPosition === 99 ? [{ sourceThreadId: thread.threadId, visibility: 'local',
+        itemId: 'approval', type: 'approval_request', status: 'pending' }] : [],
+    } }
+  }, async () => {})
+  const parent = await client.read('parent', { limit: 1 })
+  const keys = await client.childApprovalKeys(parent.thread, () => { retries++ })
+  assert.equal(new Set(keys).size, 8)
+  assert.equal(reads, 16)
+  assert.equal(retries, 0)
+})

@@ -292,8 +292,9 @@ export class DevT3Client {
     const listed = await listReviewers(parent.projectId, (cursor, limit) => this.request('t3_thread_list', {
       projectId: parent.projectId, settled: false, includeSubagents: true, statuses: ['running', 'waiting'], cursor, limit,
     }, reviewerList, 5000), incomplete)
-    return verifiedApprovalKeys(parent, listed, (threadId, itemId) => this.request('t3_thread_read', {
-      threadId, view: 'activity', maxCharsPerItem: 50, runLimit: 1, ...(itemId ? { itemId, limit: 1 } : { limit: 100 }),
+    return verifiedApprovalKeys(parent, listed, (threadId, itemId, afterPosition) => this.request('t3_thread_read', {
+      threadId, view: 'activity', maxCharsPerItem: 50, runLimit: 1,
+      ...(afterPosition === undefined ? {} : { afterPosition }), ...(itemId ? { itemId, limit: 1 } : { limit: 100 }),
     }, reviewerActivity, 5000), incomplete)
   }
 

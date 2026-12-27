@@ -144,8 +144,9 @@ status and private approval delivery. They introduce no separate user controls.
   verifies the pairing, epoch, endpoint, assignment, grant and repository, advances only a
   matching status check and signals workers after commit. Claiming a signal starts
   a lease. A failed parent or reviewer read, a newer signal or a missing private
-  card receipt keeps the check due. Normal polling remains available on older
-  Computers, on missed signals and beyond the limit.
+  card receipt keeps the check due. The reviewer scan reads up to four activity
+  pages per child. Reaching a configured limit leaves normal polling in place
+  without forcing a rapid retry or closing an existing alert. No scan proves absence.
 - Every check verifies the request and audience again in T3. Only a new eligible
   question needs classification. Jev receives the permitted question and structural
   status, never authority to grant a permission. The ticket agent resolves engineering
