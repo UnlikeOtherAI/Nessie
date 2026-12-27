@@ -302,7 +302,8 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
         <Suspense fallback={null}>
           <ChannelSearchPanel
             searchQuery={search.searchQuery}
-            searchResults={search.searchResults}
+            locating={search.locating}
+            results={search.results}
             onChangeQuery={search.setSearchQuery}
             onClose={search.closeSearch}
             onSelectResult={search.selectResult}

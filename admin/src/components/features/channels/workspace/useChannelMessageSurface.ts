@@ -191,9 +191,11 @@ export const useChannelMessageSurface = ({
       pageCount: threadMessagePageCount,
     },
   )
+  const visibleThreadId = visibleActiveTab === 'messages' && !firstMessage && !replyThread.openRootMessageId
+    ? activeThreadId : undefined
   const messageJump = useMessageJump({
     container: feedScroll.container,
-    enabled: Boolean(activeThreadId) && visibleActiveTab === 'messages' && !replyThread.openRootMessageId,
+    enabled: Boolean(visibleThreadId),
     loaded: threadMessagePageCount > 0 && !threadMessagesArePlaceholder,
     messages: threadMessages,
     scopeKey: activeThreadId ?? '',
@@ -207,7 +209,7 @@ export const useChannelMessageSurface = ({
       pageCount: threadMessagePageCount,
     },
   })
-  const search = useChannelMessageSearch(activeChannel?.id, messageJump)
+  const search = useChannelMessageSearch(activeChannel, visibleThreadId, messageJump)
   const resetSearch = search.resetSearch
   const joinChannel = useJoinChannel()
 

@@ -188,7 +188,7 @@
     "steps": [
       "Prem <strong>Cerca missatges</strong> a la capçalera del canal.",
       "Escriu a <strong>Cerca missatges en aquest canal</strong>. Cada resultat mostra l’autor, l’hora i un fragment del missatge.",
-      "Prem un resultat per anar-hi. Prem Esc per tancar la cerca."
+      "Tria un resultat per obrir el missatge a la conversa o al fil de respostes corresponent. Si la cerca falla, torna-ho a provar. Prem Esc per tancar la cerca."
     ]
   },
   "star": {

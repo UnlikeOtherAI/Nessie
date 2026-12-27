@@ -188,7 +188,7 @@
     "steps": [
       "Apăsați <strong>Căutați mesaje</strong> în antetul canalului.",
       "Scrieți în <strong>Căutați mesaje în acest canal</strong>. Fiecare rezultat arată autorul, ora și o bucată din mesaj.",
-      "Apăsați un rezultat ca să ajungeți la el. Apăsați Escape ca să închideți căutarea."
+      "Selectați un rezultat pentru a deschide mesajul în conversația sau firul de răspunsuri din care face parte. Dacă nu reușiți să efectuați căutarea, încercați din nou. Apăsați Esc pentru a închide căutarea."
     ]
   },
   "star": {

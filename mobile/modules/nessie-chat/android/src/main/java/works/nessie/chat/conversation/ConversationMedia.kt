@@ -1,7 +1,9 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -14,9 +16,10 @@ internal fun ConversationMedia(
     agent: JSONObject? = null,
 ) {
     val copy = session.copy
-    val actions = rememberActions()
     var input by remember(route, search) { mutableStateOf("") }
     val query = input.trim()
+    // Changing the term cancels a pending message lookup as well as its error.
+    val actions = key(route, search, query) { rememberActions() }
     var extra by remember(route, query) { mutableStateOf(emptyList<JSONObject>()) }
     var next by remember(route, query) { mutableStateOf<String?>(null) }
     val base = route.channelApi + if (search) "/messages/search" else "/files"
@@ -31,6 +34,7 @@ internal fun ConversationMedia(
     else if (agent != null) ConversationAgentDocumentsLink(session, agent)
     if (search && query.isEmpty()) return
     ConversationReadStatus(session, result, actions)
+    if (search && result.failed) return
     actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
     val rows = (result.value?.rows("data").orEmpty() + extra).distinctBy { it.id }
     rows.forEach { row ->
@@ -39,6 +43,7 @@ internal fun ConversationMedia(
                 actions.submit(row.id, copy("Could not load this message.")) {
                     val target = route.copy(thread = row.text("threadId"))
                     val message = session.get("${target.threadApi}/messages/${segment(row.id)}").obj("message")
+                    currentCoroutineContext().ensureActive()
                     session.open(target.messagePath(row.id, message.text("rootMessageId")))
                 }
             })

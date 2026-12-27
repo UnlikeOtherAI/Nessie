@@ -188,7 +188,7 @@
     "steps": [
       "Vajuta kanali päises <strong>Otsi sõnumeid</strong>.",
       "Kirjuta väljale <strong>Otsi sõnumeid sellest kanalist</strong>. Iga tulemus näitab autorit, aega ja tükikest sõnumist.",
-      "Tulemust vajutades hüppad selle juurde. Otsingu sulgemiseks vajuta Escape."
+      "Vali tulemus, et avada sõnum vastavas vestluses või vastuste lõimes. Kui otsing ebaõnnestub, proovi uuesti. Otsingu sulgemiseks vajuta klahvi Esc."
     ]
   },
   "star": {

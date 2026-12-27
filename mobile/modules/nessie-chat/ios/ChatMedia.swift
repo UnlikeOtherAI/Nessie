@@ -260,19 +260,28 @@ struct ChannelDetails: View {
   @State private var paging = NessiePagingState.more
   @State private var loaded = false
   @State private var problem: String?
+  @State private var retry = 0
+  @State private var selection: ChatValue?
+  @State private var failedSelection: ChatValue?
+
+  private var term: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
 
   @MainActor private func load(append: Bool = false) async {
     let search = section == "search"
     guard section == "files" || search else { return }
-    guard !search || !query.isEmpty else {
+    if search {
       rows = []
+      cursor = nil
       loaded = false
-      return
+      problem = nil
+      selection = nil
+      failedSelection = nil
+      guard !term.isEmpty else { return }
     }
     var url = URLComponents()
     url.path = "/api/v1/messaging/channels/" + channel.id + (search ? "/messages/search" : "/files")
     if search {
-      url.queryItems = [.init(name: "query", value: query)]
+      url.queryItems = [.init(name: "query", value: term)]
     } else if append {
       guard let cursor, paging != .loading else { return }
       paging = .loading
@@ -295,6 +304,26 @@ struct ChannelDetails: View {
     } catch {}
   }
 
+  @MainActor private func openSelection() async {
+    guard let row = selection else { return }
+    failedSelection = nil
+    problem = nil
+    let thread = row["threadId"].text
+    do {
+      let message = try await api.get("/api/v1/messaging/threads/" + thread + "/messages/" + row.id)["message"]
+      guard !Task.isCancelled, selection?.id == row.id else { return }
+      let root = message["rootMessageId"].text
+      let room = "/channels/" + channel.id + "/threads/" + thread
+      selection = nil
+      navigate((root.isEmpty ? room : room + "/replies/" + root) + "?message=" + row.id)
+    } catch {
+      guard !Task.isCancelled, selection?.id == row.id else { return }
+      selection = nil
+      failedSelection = row
+      problem = error.localizedDescription
+    }
+  }
+
   var body: some View {
     List {
       if section == "info" {
@@ -305,9 +334,11 @@ struct ChannelDetails: View {
         if !channel["topic"].text.isEmpty { Text(channel["topic"].text).listRowBackground(palette.surface) }
       } else {
         if section == "search" {
-          TextField(L("Search messages"), text: $query,
-            prompt: Text(L("Search messages")).foregroundColor(palette.textMuted))
-            .accessibilityLabel(L("Search messages")).listRowBackground(palette.controlSurface)
+          NessieSearchField(text: $query, placeholder: L("Search messages"))
+            .listRowBackground(palette.surface)
+          if !term.isEmpty && !loaded && problem == nil {
+            NessieSpinner(L("Searching…")).listRowBackground(palette.surface)
+          }
         }
         if section == "files", let agent {
           ChatAgentDocumentsLink(api: api, agent: agent, navigate: navigate).listRowBackground(palette.surface)
@@ -316,19 +347,7 @@ struct ChannelDetails: View {
           if section == "files" {
             ChatFile(api: api, file: row, navigate: navigate).listRowBackground(palette.surface)
           } else {
-            Button {
-              Task {
-                do {
-                  let thread = row["threadId"].text
-                  let message = try await api.get("/api/v1/messaging/threads/" + thread + "/messages/" + row.id)[
-                    "message"]
-                  let root = message["rootMessageId"].text
-                  let room = "/channels/" + channel.id + "/threads/" + thread
-                  let target = root.isEmpty ? room : room + "/replies/" + root
-                  navigate(target + "?message=" + row.id)
-                } catch { problem = error.localizedDescription }
-              }
-            } label: {
+            Button { selection = row } label: {
               VStack(alignment: .leading) {
                 Text(row["authorName"].text).font(.headline)
                 if let sent = chatDate(row["createdAt"].text) {
@@ -337,7 +356,7 @@ struct ChannelDetails: View {
                 }
                 Text(row["snippet"].text).foregroundStyle(palette.textMuted)
               }
-            }.listRowBackground(palette.surface)
+            }.disabled(selection != nil).listRowBackground(palette.surface)
           }
         }
         if loaded && rows.isEmpty && cursor == nil {
@@ -349,13 +368,15 @@ struct ChannelDetails: View {
             .listRowBackground(palette.surface)
         }
         if let problem {
-          Button(problem + " · " + L("Try again")) { Task { await load() } }
-            .foregroundStyle(palette.danger).listRowBackground(palette.surface)
+          NessieErrorState(problem, layout: .inline) {
+            if let failedSelection { selection = failedSelection } else { retry += 1 }
+          }.listRowBackground(palette.surface)
         }
       }
     }
     .foregroundStyle(palette.text).tint(palette.link)
     .scrollContentBackground(.hidden).background(palette.surface)
-    .task(id: query) { await load() }
+    .task(id: [channel.id, section, term, String(retry)]) { await load() }
+    .task(id: selection?.id) { await openSelection() }
   }
 }
