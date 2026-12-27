@@ -218,7 +218,7 @@
       "<strong>Regulile trăiesc pe computer.</strong> Dosarele, programele, site-urile web și aplicațiile locale se setează în Nessie Computer și nicăieri altundeva. Nessie decide ce persoane și ce agenți din echipă pot folosi computerul.",
       "<strong>Terminalele sunt urmărite, nu se scrie în ele.</strong> O fereastră simplă de comandă își arată ecranul live în Nessie; nimeni nu poate scrie în ea din Nessie.",
       "<strong>Fiecare echipă este separată.</strong> Un computer conectat la o echipă nu apare niciodată în alta, nici măcar pentru aceeași persoană.",
-      "<strong>Vizionarea nu pornește nimic.</strong> Deschideți sesiunea pentru a verifica starea acesteia. Dacă computerul nu răspunde, așteptați să se reconecteze înainte de a trimite intrarea. Utilizați <strong>Close</strong> dacă sesiunea o oferă și doriți să încheiați sesiunea."
+      "<strong>Vizionarea nu pornește nimic.</strong> Deschideți sesiunea pentru a verifica starea acesteia. Dacă computerul nu răspunde, așteptați să se reconecteze înainte de a trimite intrarea. Utilizați <strong>Close</strong> dacă sesiunea o oferă și doriți să încheiați sesiunea. Doar persoana care a conectat computerul poate închide o sesiune în Nessie și numai dacă Nessie a pornit-o."
     ],
     "more": "Pentru urmărirea tichetelor, mașini și T3 Code, vedeți <dev>Dev</dev>. Pentru cum păstrează Nessie Computer în siguranță o mașină, vedeți <computers>Nessie Computer</computers>. Pentru instalare, vedeți <setup>Configurarea Nessie Computer</setup>."
   },

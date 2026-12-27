@@ -218,7 +218,7 @@
       "<strong>Les règles résident sur l’ordinateur.</strong> Les dossiers, les programmes, les sites web et les applications locales se règlent dans Nessie Computer et nulle part ailleurs. Nessie décide quelles personnes et quels agents de l’équipe peuvent utiliser l’ordinateur.",
       "<strong>Les terminaux se suivent, on n’y tape pas.</strong> Une simple fenêtre de commandes affiche son écran en direct dans Nessie ; personne ne peut y saisir de texte depuis Nessie.",
       "<strong>Chaque équipe est indépendante.</strong> Un ordinateur connecté à une équipe n’apparaît jamais dans une autre, même pour la même personne.",
-      "<strong>Regarder ne démarre rien.</strong> Ouvrez la session pour vérifier son état. Si l'ordinateur ne répond pas, attendez qu'il se reconnecte avant d'envoyer une entrée. Utilisez <strong>Close</strong> si la session le propose et que vous voulez terminer la session."
+      "<strong>Regarder ne démarre rien.</strong> Ouvrez la session pour vérifier son état. Si l'ordinateur ne répond pas, attendez qu'il se reconnecte avant d'envoyer une entrée. Utilisez <strong>Close</strong> si la session le propose et que vous voulez terminer la session. Seule la personne qui a connecté l’ordinateur peut fermer une session dans Nessie, et uniquement si Nessie l’a démarrée."
     ],
     "more": "Pour suivre les tickets, les machines et T3 Code, voir <dev>Dev</dev>. Pour savoir comment Nessie Computer assure la sécurité d’une machine, voir <computers>Nessie Computer</computers>. Pour l’installer, voir <setup>Configurer Nessie Computer</setup>."
   },

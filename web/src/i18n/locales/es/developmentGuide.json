@@ -218,7 +218,7 @@
       "<strong>Las reglas viven en el ordenador.</strong> Las carpetas, los programas, las webs y las aplicaciones locales se configuran en Nessie Computer y en ningún otro sitio. Nessie decide qué personas y agentes del equipo pueden usar el ordenador.",
       "<strong>Las terminales se observan, no se escribe en ellas.</strong> Una ventana de comandos sencilla muestra su pantalla en vivo en Nessie; nadie puede escribir en ella desde Nessie.",
       "<strong>Cada equipo es independiente.</strong> Un ordenador conectado a un equipo nunca aparece en otro, ni siquiera para la misma persona.",
-      "<strong>Observar no inicia nada.</strong> Abre la sesión para comprobar su estado. Si el ordenador no responde, espera a que vuelva a conectarse antes de enviar datos. Usa <strong>Cerrar</strong> si la sesión lo ofrece y quieres finalizarla."
+      "<strong>Observar no inicia nada.</strong> Abre la sesión para comprobar su estado. Si el ordenador no responde, espera a que vuelva a conectarse antes de enviar datos. Usa <strong>Cerrar</strong> si la sesión lo ofrece y quieres finalizarla. Solo la persona que conectó el ordenador puede cerrar una sesión en Nessie y solo si la inició Nessie."
     ],
     "more": "Para seguir tickets, máquinas y T3 Code, consulta <dev>Dev</dev>. Para saber cómo Nessie Computer mantiene segura una máquina, consulta <computers>Nessie Computer</computers>. Para instalarlo, consulta <setup>Configurar Nessie Computer</setup>."
   },

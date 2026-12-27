@@ -218,7 +218,7 @@
       "<strong>Pravidla žijí na počítači.</strong> Složky, programy, weby a místní aplikace se nastavují v Nessie Computer a nikde jinde. Nessie rozhoduje, které lidi a agenty v týmu smějí počítač používat.",
       "<strong>Terminály se sledují, ale do nich se nepíše.</strong> Prosté okno příkazové řádky ukazuje v Nessie svou živou obrazovku; z Nessie do něj nikdo nemůže psát.",
       "<strong>Každý tým stojí sám.</strong> Počítač připojený k jednomu týmu se v jiném nikdy neobjeví, ani pro stejnou osobu.",
-      "<strong>Sledování nic nespouští.</strong> Otevřete relaci a zkontrolujte její stav. Pokud počítač neodpovídá, před odesláním vstupu počkejte na jeho opětovné připojení. Pokud relace tuto možnost nabízí a chcete ji ukončit, použijte <strong>Zavřít</strong>."
+      "<strong>Sledování nic nespouští.</strong> Otevřete relaci a zkontrolujte její stav. Pokud počítač neodpovídá, před odesláním vstupu počkejte na jeho opětovné připojení. Pokud relace tuto možnost nabízí a chcete ji ukončit, použijte <strong>Zavřít</strong>. V Nessie může relaci ukončit jen ten, kdo počítač připojil, a jen pokud relaci spustila Nessie."
     ],
     "more": "O sledování tiketů, strojích a T3 Code viz <dev>Sekce Vývoj</dev>. O tom, jak Nessie Computer chrání počítač, viz <computers>Nessie Computer</computers>. Instalaci najdete v <setup>Nastavení Nessie Computer</setup>."
   },

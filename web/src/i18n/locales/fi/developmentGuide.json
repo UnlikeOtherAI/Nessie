@@ -218,7 +218,7 @@
       "<strong>Säännöt asuvat koneella.</strong> Kansiot, ohjelmat, verkkosivustot ja paikalliset sovellukset asetetaan vain Nessie Computerissa. Nessie päättää, mitkä tiimin henkilöt ja agentit saavat käyttää konetta.",
       "<strong>Päätteitä seurataan, niihin ei kirjoiteta.</strong> Tavallinen komentoikkuna näyttää elävän näkymänsä Nessiessä; kukaan ei voi kirjoittaa siihen Nessiestä.",
       "<strong>Jokainen tiimi on itsenäinen.</strong> Yhteen tiimiin yhdistetty kone ei koskaan näy toisessa, ei edes samalle henkilölle.",
-      "<strong>Katsominen ei aloita mitään.</strong> Avaa istunto ja tarkista sen tila. Jos tietokone ei vastaa, odota, että se muodostaa yhteyden uudelleen, ennen kuin lähetät syötteen. Valitse <strong>Sulje</strong>, jos istunto tarjoaa sen ja haluat lopettaa istunnon."
+      "<strong>Katsominen ei aloita mitään.</strong> Avaa istunto ja tarkista sen tila. Jos tietokone ei vastaa, odota, että se muodostaa yhteyden uudelleen, ennen kuin lähetät syötteen. Valitse <strong>Sulje</strong>, jos istunto tarjoaa sen ja haluat lopettaa istunnon. Vain tietokoneen yhdistänyt henkilö voi sulkea istunnon Nessiessä ja vain, jos Nessie käynnisti sen."
     ],
     "more": "Tikettien, koneiden ja T3 Coden seuraamisesta katso <dev>Dev</dev>. Siitä, miten Nessie Computer pitää koneen turvallisena, katso <computers>Nessie Computer</computers>. Asentamisesta katso <setup>Nessie Computerin asentaminen</setup>."
   },

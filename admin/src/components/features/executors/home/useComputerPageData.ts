@@ -11,7 +11,7 @@ import { useExecutorSharing } from '../../../../facades/executors/sharing'
 import { useLocalInferenceHosts } from '../../../../facades/local-inference/hooks'
 import { useActorNames } from '../../../shared/ActorName'
 import { executorLeaseUntil } from '../executor-lease-presentation'
-import { codingSessionsUnchecked, toComputerDetail } from './computer-page-data'
+import { toComputerDetail } from './computer-page-data'
 
 /**
  * Every read one computer's page needs, as this reader is answered, folded
@@ -35,11 +35,7 @@ export const useComputerPageData = (executorId: string, teamId: string | undefin
   const canManage = access?.canManage === true
   const grants = useAccountAgentGrants(canManage ? formatAccountId('computer', executorId) : null)
   const sharing = useExecutorSharing(executorId, canManage ? teamId : undefined)
-  // A bridge not yet asked which sessions are open has nothing to list; asking would read as "none".
-  const reportEnabled = canManage && !codingSessionsUnchecked(access)
-  const coding = useExecutorCodingSessions(executorId, reportEnabled)
-  // Disabling an observer leaves its cached report (including Close) in place.
-  const codingSessions = reportEnabled && coding.isSuccess ? coding.data : null
+  const codingSessions = useExecutorCodingSessions(executorId, accessQuery.isPaused ? undefined : access)
   const leases = useExecutorMachineLeases(executorId, canManage)
   const hostSessions = useExecutorHostSessions(executorId)
   const drafts = useMyExecutorWorkspaceReviews()

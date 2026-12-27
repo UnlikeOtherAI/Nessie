@@ -218,7 +218,7 @@
       "<strong>规则保存在电脑上。</strong>文件夹、程序、网站和本地应用都只在 Nessie Computer 中设置，别处均不设置。Nessie 决定团队中哪些人员和智能体可以使用该电脑。",
       "<strong>终端只供观看，不能输入。</strong>普通的命令窗口会在 Nessie 中显示其实时画面；任何人都无法从 Nessie 向其中输入内容。",
       "<strong>每个团队彼此独立。</strong>连接到某个团队的电脑，绝不会出现在另一个团队中，即使对同一个人而言也是如此。",
-      "<strong>Watching does not start anything.</strong> 打开会话以检查其状态。如果电脑没有响应，在发送输入前等待它重新连接。如果会话提供该选项且你想结束会话，请使用 <strong>Close</strong>。"
+      "<strong>Watching does not start anything.</strong> 打开会话以检查其状态。如果电脑没有响应，在发送输入前等待它重新连接。如果会话提供该选项且你想结束会话，请使用 <strong>Close</strong>。只有连接这台电脑的人才能在 Nessie 中关闭会话，而且只能关闭由 Nessie 启动的会话。"
     ],
     "more": "关于跟进工单、机器和 T3 Code，请参阅 <dev>Dev</dev>。关于 Nessie Computer 如何保护机器安全，请参阅 <computers>Nessie Computer</computers>。安装方法见<setup>设置 Nessie Computer</setup>。"
   },

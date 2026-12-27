@@ -218,7 +218,7 @@
       "<strong>Les regles viuen a l'ordinador.</strong> Les carpetes, els programes, els llocs web i les aplicacions locals es configuren a Nessie Computer i en cap altre lloc. Nessie decideix quines persones i quins agents de l'equip poden fer servir l'ordinador.",
       "<strong>Els terminals es miren, no s'escriu a dins.</strong> Una finestra de comandes simple mostra la seva pantalla en directe a Nessie; ningú no hi pot escriure des de Nessie.",
       "<strong>Cada equip és independent.</strong> Un ordinador connectat a un equip mai no apareix en un altre, ni tan sols per a la mateixa persona.",
-      "<strong>Mirar no inicia res.</strong> Obre la sessió per comprovar-ne l’estat. Si l’ordinador no respon, espera que es torni a connectar abans d’enviar-hi entrada. Fes servir <strong>Tanca</strong> si la sessió ho ofereix i vols acabar-la."
+      "<strong>Mirar no inicia res.</strong> Obre la sessió per comprovar-ne l’estat. Si l’ordinador no respon, espera que es torni a connectar abans d’enviar-hi entrada. Fes servir <strong>Tanca</strong> si la sessió ho ofereix i vols acabar-la. Només la persona que ha connectat l’ordinador pot tancar una sessió a Nessie, i només si l’ha iniciada Nessie."
     ],
     "more": "Per seguir tiquets, màquines i T3 Code, consulta <dev>Dev</dev>. Per saber com Nessie Computer manté segura una màquina, consulta <computers>Nessie Computer</computers>. Per instal·lar-lo, consulta <setup>Configura Nessie Computer</setup>."
   },

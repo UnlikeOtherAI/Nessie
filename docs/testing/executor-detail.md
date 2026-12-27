@@ -88,8 +88,21 @@ same page's Sessions tab (Close, View, ticket work, Apps in use and End).
 source on entry to the viewer and separates the session rows from the private
 management report. It covers terminal updates, adding and removing a viewer,
 revocation, external Codex sessions, and Load more across 203 rows in the
-all-computers catalog. A catalog row alone must never confer Close. At 390 px
-the fixture uses the phone team switcher's layout beside Back and the computer
+all-computers catalog. A catalog row alone must never confer Close.
+Open the session before the computer has reported its open sessions.
+The terminal can update, but there must be no management report read or
+Close button. On a reported session, refuse the next access refresh and
+check that Close disappears while the terminal stays visible. Restore
+access and check that Close returns without posting a command.
+
+In the installed Admin fixture, set `ADMIN_NATIVE_COMPUTER_RECOVERY=unchecked`
+and open Studio Mac → Sessions. Expect the message that the computer has
+not reported its sessions yet. No request to the management list should
+appear. With `ADMIN_NATIVE_COMPUTER_RECOVERY=sessions` both working sessions
+are visible. Only **Review the login form** should offer Close. Leave the
+button untouched. Repeat on iOS and Android.
+
+At 390 px the web fixture uses the phone team switcher's layout beside Back and the computer
 icon. Check that the Workstation heading is visible before opening a session.
 `test:e2e:computers-home` draws it over its model with `?screen=computer`, for an
 administrator and for a reader who may only use the computer (`access=team`).

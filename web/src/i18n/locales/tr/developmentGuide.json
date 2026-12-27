@@ -218,7 +218,7 @@
       "<strong>Kurallar bilgisayarda yaşar.</strong> Klasörler, programlar, web siteleri ve yerel uygulamalar yalnızca Nessie Computer’da ayarlanır. Nessie, ekipteki hangi kişilerin ve ajanların bilgisayarı kullanabileceğine karar verir.",
       "<strong>Terminaller izlenir, içlerine yazılmaz.</strong> Düz bir komut penceresi Nessie’de canlı ekranını gösterir; Nessie’den kimse içine yazamaz.",
       "<strong>Her ekip bağımsızdır.</strong> Bir ekibe bağlı bir bilgisayar, aynı kişi için bile başka bir ekipte asla görünmez.",
-      "<strong>Watching does not başlat anything.</strong> Açın session içiçinde check its durum. Eğer computer olur not answering, wait for it içiçinde reconnect before sending input. Kullanın <strong>Close</strong> if session offers it ve siz want içiçinde end session."
+      "<strong>Watching does not başlat anything.</strong> Açın session içiçinde check its durum. Eğer computer olur not answering, wait for it içiçinde reconnect before sending input. Kullanın <strong>Close</strong> if session offers it ve siz want içiçinde end session. Nessie’de bir oturumu yalnızca bilgisayarı bağlayan kişi kapatabilir ve yalnızca Nessie’nin başlattığı oturumlar kapatılabilir."
     ],
     "more": "Görevleri, makineleri ve T3 Code’u izlemek için bkz. <dev>Dev</dev>. Nessie Computer’ın bir makineyi nasıl güvende tuttuğu için bkz. <computers>Nessie Computer</computers>. Kurulumu için bkz. <setup>Nessie Computer’ı kurma</setup>."
   },

@@ -218,7 +218,7 @@
       "<strong>De regels staan op de computer.</strong> Mappen, programma’s, websites en lokale apps worden in Nessie Computer ingesteld en nergens anders. Nessie bepaalt welke personen en agents in het team de computer mogen gebruiken.",
       "<strong>Terminals worden bekeken, er wordt niet in getypt.</strong> Een gewoon opdrachtvenster toont zijn live scherm in Nessie; niemand kan er vanuit Nessie in typen.",
       "<strong>Elk team staat op zichzelf.</strong> Een computer die aan één team is gekoppeld, verschijnt nooit in een ander, zelfs niet voor dezelfde persoon.",
-      "<strong>Kijken start niets.</strong> Open de sessie om de status te controleren. Antwoordt de computer niet, wacht dan tot hij opnieuw verbinding maakt voordat je invoer verstuurt. Gebruik <strong>Sluiten</strong> als de sessie dit biedt en je de sessie wilt beëindigen."
+      "<strong>Kijken start niets.</strong> Open de sessie om de status te controleren. Antwoordt de computer niet, wacht dan tot hij opnieuw verbinding maakt voordat je invoer verstuurt. Gebruik <strong>Sluiten</strong> als de sessie dit biedt en je de sessie wilt beëindigen. Alleen degene die de computer heeft verbonden, kan een sessie in Nessie sluiten, en alleen als Nessie de sessie heeft gestart."
     ],
     "more": "Voor het volgen van tickets, machines en T3 Code, zie <dev>Dev</dev>. Voor hoe Nessie Computer een machine veilig houdt, zie <computers>Nessie Computer</computers>. Voor de installatie, zie <setup>Nessie Computer instellen</setup>."
   },

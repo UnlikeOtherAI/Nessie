@@ -9,6 +9,7 @@ import {
 
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { executorKeys } from './keys'
+import { canReadCodingSessionReport, type ExecutorAccessViewWithLocalMcp } from './local-mcp'
 import { createExecutorSessionTransport } from './session-transport'
 
 // The coding sessions open on one machine, listed in its Local apps section
@@ -43,9 +44,11 @@ export const useExecutorSessionView = (executorId: string, sessionId: string) =>
     refetchInterval: (query) => query.state.data?.transcriptVersion === 2 ? 5_000 : 1_000,
   })
 
-/** `enabled` is the reader's standing: only the machine's administrators are answered. */
-export const useExecutorCodingSessions = (executorId: string, enabled = true) =>
-  useApiQuery<ExecutorCodingSessionListResponse>({
+/** Both the computer and the session page use the same management report.
+ * A disabled query can still hold its previous rows and Close permission. */
+export const useExecutorCodingSessions = (executorId: string, access: ExecutorAccessViewWithLocalMcp | undefined) => {
+  const enabled = canReadCodingSessionReport(executorId, access)
+  const report = useApiQuery<ExecutorCodingSessionListResponse>({
     enabled,
     // One machine's sessions are never listed, or closed, from another's page.
     placeholderData: undefined,
@@ -56,6 +59,8 @@ export const useExecutorCodingSessions = (executorId: string, enabled = true) =>
     ),
     refetchInterval: EXECUTOR_CODING_SESSIONS_RECHECK_MS,
   })
+  return enabled && report.isSuccess && !report.isPaused ? report.data : null
+}
 
 /**
  * The pairing owner's Close on one session. It stays pending until the list

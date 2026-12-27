@@ -218,7 +218,7 @@
       "<strong>A szabályok a számítógépen élnek.</strong> A mappákat, programokat, weboldalakat és helyi alkalmazásokat csak a Nessie Computerben állítják be, máshol nem. A Nessie dönti el, mely személyek és ügynökök használhatják a számítógépet a csapaton belül.",
       "<strong>A terminálokat nézni lehet, írni nem.</strong> Egy sima parancsablak élő képernyőjét a Nessie mutatja; a Nessie-ből senki sem írhat bele.",
       "<strong>Minden csapat önálló.</strong> Egy számítógép, amely az egyik csapathoz tartozik, soha nem jelenik meg egy másikban, még ugyanannak a személynek sem.",
-      "<strong>A figyelés nem indít el semmit.</strong> Nyisd meg a munkamenetet az állapotának ellenőrzéséhez. Ha a számítógép nem válaszol, várd meg, amíg újracsatlakozik, mielőtt bemenetet küldenél. Ha a munkamenet felajánlja, használd a <strong>Bezárás</strong> lehetőséget a munkamenet befejezéséhez."
+      "<strong>A figyelés nem indít el semmit.</strong> Nyisd meg a munkamenetet az állapotának ellenőrzéséhez. Ha a számítógép nem válaszol, várd meg, amíg újracsatlakozik, mielőtt bemenetet küldenél. Ha a munkamenet felajánlja, használd a <strong>Bezárás</strong> lehetőséget a munkamenet befejezéséhez. A Nessie-ben csak az zárhat le munkamenetet, aki csatlakoztatta a számítógépet, és csak akkor, ha a munkamenetet a Nessie indította."
     ],
     "more": "A jegyek, gépek és a T3 Code követéséhez lásd: <dev>Dev</dev>. Hogy a Nessie Computer hogyan őrzi a gép biztonságát: <computers>Nessie Computer</computers>. A telepítéshez lásd: <setup>Nessie Computer beállítása</setup>."
   },

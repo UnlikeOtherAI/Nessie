@@ -127,6 +127,27 @@ test('a reused computer keeps its admin while the pending person is retried', as
   assert.deepEqual((await (await read()).json()).data.people.map(p => p.role), ['admin', 'use'])
 })
 
+for (const mode of ['unchecked', 'sessions']) {
+  test('the installed computer fixture distinguishes unreported and external sessions: ' + mode, async t => {
+    const origin = await startFixture(t, {
+      CLIENTS_NATIVE_FIXTURE: '0', ADMIN_NATIVE_FIXTURE: '1', ADMIN_NATIVE_COMPUTER_RECOVERY: mode,
+    })
+    const { token } = (await (await signInWithCode(origin)).json()).data
+    const get = path => fetch(origin + '/api/v1/executors' + path, { headers: { authorization: 'Bearer ' + token } })
+    const [row] = (await (await get('?index=1')).json()).data
+    const access = (await (await get('/' + row.id + '/access')).json()).data
+    const bridge = access.localMcp[0]
+    assert.equal(bridge.server, 'coding-sessions')
+    if (mode === 'unchecked') {
+      assert.equal(bridge.codingSessions, undefined)
+      return
+    }
+    const report = (await (await get('/' + row.id + '/coding-sessions')).json()).data
+    assert.equal(report.canClose, true)
+    assert.deepEqual(report.sessions.map(item => item.origin), [undefined, 'external'])
+  })
+}
+
 test('the same computer can lose and regain sharing controls across list refreshes', async t => {
   const origin = await startFixture(t, {
     CLIENTS_NATIVE_FIXTURE: '0', ADMIN_NATIVE_FIXTURE: '1', ADMIN_NATIVE_COMPUTER_RECOVERY: 'access',

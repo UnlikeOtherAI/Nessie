@@ -83,16 +83,15 @@ const NativeExecutorSessionWatch = ({
   // are given it. Asking as anybody else would be a refusal, so nobody else
   // asks — exactly as a computer's page decides it.
   const access = useExecutorAccess(executorId)
-  const canManage = access.data?.executorId === executorId && access.data.canManage === true
-  const coding = useExecutorCodingSessions(executorId, canManage)
-  const record = coding.data?.sessions.find((candidate) => candidate.sessionId === sessionId)
+  const coding = useExecutorCodingSessions(executorId, access.isSuccess && !access.isPaused ? access.data : undefined)
+  const record = coding?.sessions.find((candidate) => candidate.sessionId === sessionId)
   const closable = Boolean(
-    live && canManage && !coding.isError && coding.data?.canClose && record && record.origin !== 'external'
+    live && coding?.canClose && record && record.origin !== 'external'
     && record.status !== 'closed' && record.status !== 'failed',
   )
   const close = useCloseExecutorCodingSession(executorId)
   const onClose = () => {
-    if (!record) return
+    if (!closable || !record || record.closing || close.isPending) return
     setCloseFailed(false)
     close.mutate({ ownerKey: record.ownerKey, sessionId }, {
       // A close is a request the machine answers on its next heartbeat. The

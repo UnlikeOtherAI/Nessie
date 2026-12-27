@@ -116,6 +116,24 @@ try {
   await owner.page.getByRole('dialog').getByRole('button', { name: 'Remove', exact: true }).click()
   await owner.page.getByText('Only you can view this session.', { exact: true }).waitFor()
   await owner.page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click()
+  if (!captureBaseline) {
+    // Management access and a readable session have separate lifetimes.
+    await owner.page.getByRole('dialog').waitFor({ state: 'hidden' })
+    const close = owner.page.getByRole('button', { name: 'Close', exact: true })
+    await close.waitFor()
+    const refreshAccess = async denied => {
+      owner.state.accessDenied = denied
+      const response = owner.page.waitForResponse(reply => reply.url().endsWith(`/${executorId}/access`))
+      await owner.page.evaluate(() => window.dispatchEvent(new Event('visibilitychange')))
+      assert.equal((await response).status(), denied ? 403 : 200)
+    }
+    await refreshAccess(true)
+    await close.waitFor({ state: 'detached' })
+    await owner.page.getByTestId('executor-terminal-screen').waitFor()
+    await refreshAccess(false)
+    await close.waitFor()
+    assert.deepEqual(owner.state.posted, [])
+  }
   await owner.page.goBack()
   await viewButton(list, pricing).waitFor()
 
@@ -214,6 +232,16 @@ try {
   assert.equal(await unchecked.getByRole('button', { name: /^Close / }).count(), 0)
   assert.equal(unasked.state.reads, 0, 'no management read until the bridge has reported')
   await unasked.page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, 'not-asked-1280.png') })
+  if (!captureBaseline) {
+    await viewButton(unchecked, pricing).click()
+    const screen = unasked.page.getByTestId('executor-terminal-screen')
+    await screen.waitFor()
+    unasked.state.screen = 'Still watching without a management report'
+    await screen.getByText(unasked.state.screen, { exact: false }).first().waitFor()
+    assert.equal(await unasked.page.getByRole('button', { name: 'Close', exact: true }).count(), 0)
+    assert.equal(unasked.state.reads, 0, 'opening an unchecked session does not request a management report')
+    assert.deepEqual(unasked.state.posted, [])
+  }
   assert.deepEqual(unasked.errors, [])
   assert.deepEqual(unasked.unexpected, [])
   await unasked.context.close()
@@ -309,6 +337,7 @@ try {
     await native.page.getByText('started outside Nessie', { exact: false }).waitFor()
     assert.ok(native.page.url().endsWith(`/sessions/${existing.sessionId}?source=codex`))
     assert.equal(await native.page.getByRole('button', { name: 'Share', exact: true }).count(), 0)
+    assert.equal(await native.page.getByRole('button', { name: 'Close', exact: true }).count(), 0)
     await native.page.reload()
     await native.page.getByRole('heading', { name: existing.title }).waitFor()
     await native.page.getByRole('region', { name: 'Native session overview' }).waitFor()
