@@ -590,6 +590,7 @@
         "microsoftNotConnected": "Connectez Microsoft avant de lancer un appel Microsoft Teams.",
         "teamsScopeMissing": "Autorisez Nessie à créer des liens de réunion Teams sur la page Microsoft 365.",
         "microsoftReauthRequired": "Reconnectez-vous à Microsoft avant de lancer cet appel.",
+        "googleAccountAmbiguous": "Plusieurs comptes Google sont connectés. Déconnectez celui que vous ne voulez pas utiliser.",
         "microsoftAccountAmbiguous": "Plusieurs comptes Microsoft sont connectés. Déconnectez celui que vous ne voulez pas utiliser.",
         "teamsLinkFailed": "Microsoft Teams n’a pas pu créer de lien. Les réunions Teams nécessitent un compte professionnel ou scolaire.",
         "alreadyRunning": "Un appel est déjà en cours dans ce canal.",

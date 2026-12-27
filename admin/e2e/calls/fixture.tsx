@@ -1,4 +1,4 @@
-import { ApiClientProvider, createApiClient, type ApiClient } from '@nessie/client-core'
+import { ApiClientError, ApiClientProvider, createApiClient, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -11,9 +11,10 @@ import { ToastProvider } from '../../src/providers/ToastProvider'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { CallBanner } from '../../src/components/shared/CallBanner'
-import { CallerCallDialog } from '../../src/components/features/channels/CallerCallDialog'
+import { CallerCallDialog, StartCallFailureDialog } from '../../src/components/features/channels/CallerCallDialog'
+import { useChannelCall } from '../../src/components/features/channels/workspace/useChannelCall'
 import { initializeLocalization } from '../../src/i18n/i18n'
-import type { CallRecord } from '../../src/lib/api-client'
+import type { CallRecord, ChannelRecord } from '../../src/lib/api-client'
 import '../../src/styles.css'
 
 const call: CallRecord = {
@@ -41,6 +42,25 @@ const Fixture = () => {
 }
 // A notification opens the real recipient surface with local reads and no live stream.
 const scenario = new URLSearchParams(location.search).get('scenario')
+const startClient = {
+  get: async () => null,
+  post: async () => {
+    if (scenario === 'start-teams') throw new ApiClientError('Refused', 'TEAMS_LINK_FAILED', 502)
+    if (scenario === 'start-google') throw new ApiClientError('Refused', 'GOOGLE_ACCOUNT_AMBIGUOUS', 409)
+    throw new TypeError('Offline')
+  },
+} as unknown as ApiClient
+const StartFixture = () => {
+  const state = useChannelCall({ activeChannel: { id: call.channelId } as ChannelRecord, callEligible: true })
+  return (
+    <main className="p-4">
+      <button className="admin-button admin-button-primary" disabled={state.callStarting}
+        onClick={state.onCallButton} type="button">Start a call</button>
+      <StartCallFailureDialog code={state.startCallFailureCode} existingCall={state.activeCall}
+        onClose={state.onCloseStartCallFailure} open={Boolean(state.startCallFailureCode)} />
+    </main>
+  )
+}
 const recipient = { token: null, me: { user: { id: call.invites[0]!.userId, preferences: {} },
   auth: { providerType: 'local-bootstrap' } } } as unknown as AuthSessionContextValue
 let attempts = 0
@@ -54,11 +74,13 @@ const recipientClient = {
 const intent = scenario === 'accept' ? 'acceptCall' : 'incomingCall'
 const Recipient = () => (
   <AuthSessionContext.Provider value={recipient}>
-    <ApiClientProvider client={recipientClient}>
+    <ApiClientProvider client={scenario?.startsWith('start-') ? startClient : recipientClient}>
       <FocusModeContext.Provider value={{ focusModeEnabled: true, updating: false,
         setFocusModeEnabled: () => undefined, toggleFocusMode: () => undefined }}>
         <MemoryRouter initialEntries={[`/channels/${call.channelId}?${intent}=${call.id}`]}>
-          <IncomingCallProvider><main>Design</main></IncomingCallProvider>
+          {scenario?.startsWith('start-') ? <StartFixture /> : (
+            <IncomingCallProvider><main>Design</main></IncomingCallProvider>
+          )}
         </MemoryRouter>
       </FocusModeContext.Provider>
     </ApiClientProvider>

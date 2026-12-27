@@ -71,7 +71,7 @@
       "Quando il tuo team usa Google Meet o Microsoft Teams, chi avvia la chiamata deve avere il proprio account collegato, perché la riunione viene creata in quell’account. Chi è invitato ha solo bisogno del link."
     ],
     "items": [
-      "<strong>Google Meet.</strong> Se Nessie lo chiede, premi <strong>Collega Google</strong> e consenti di creare link di Google Meet. Vedi <accounts>account collegati</accounts>.",
+      "<strong>Google Meet.</strong> Se Nessie lo chiede, premi <strong>Collega Google</strong> e consenti di creare link di Google Meet. Vedi <accounts>account collegati</accounts>. Se hai collegato più account Google, scollega quello che non vuoi usare.",
       "<strong>Microsoft Teams.</strong> Premi <strong>Collega Microsoft</strong>. Le riunioni di Teams richiedono un account di lavoro o di scuola. Ogni riunione è prenotata per un’ora e può essere raggiunta anche dopo.",
       "Se hai collegato più di un account Microsoft, scollega quello che non vuoi usare."
     ]

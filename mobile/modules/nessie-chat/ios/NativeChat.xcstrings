@@ -54026,6 +54026,59 @@
       },
       "extractionState": "manual"
     },
+    "More than one Google account is connected. Disconnect the one you do not want used.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je připojeno více účtů Google. Odpojte ten, který se používat nemá."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es ist mehr als ein Google-Konto verbunden. Trennen Sie das, das nicht verwendet werden soll."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More than one Google account is connected. Disconnect the one you do not want used."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More than one Google account is connected. Disconnect the one you do not want used."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More than one Google account is connected. Disconnect the one you do not want used."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay más de una cuenta de Google conectada. Desconecta la que no quieras usar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plusieurs comptes Google sont connectés. Déconnectez celui que vous ne voulez pas utiliser."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È collegato più di un account Google. Scollega quello che non vuoi usare."
+          }
+        }
+      }
+    },
     "More than one Microsoft account is connected. Disconnect the one you do not want used.": {
       "extractionState": "manual",
       "localizations": {

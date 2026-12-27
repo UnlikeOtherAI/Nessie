@@ -71,7 +71,7 @@
       "Quan el vostre equip fa servir Google Meet o Microsoft Teams, la persona que inicia la trucada necessita tenir connectat el seu propi compte, perquè la reunió es crea en aquest compte. Les persones que només són convidades necessiten l’enllaç."
     ],
     "items": [
-      "<strong>Google Meet.</strong> Si Nessie ho demana, prem <strong>Connecta Google</strong> i permet-li crear enllaços de Google Meet. Consulta <accounts>comptes connectats</accounts>.",
+      "<strong>Google Meet.</strong> Si Nessie ho demana, prem <strong>Connecta Google</strong> i permet-li crear enllaços de Google Meet. Consulta <accounts>comptes connectats</accounts>. Si has connectat més d’un compte de Google, desconnecta el que no vulguis utilitzar.",
       "<strong>Microsoft Teams.</strong> Prem <strong>Connecta Microsoft</strong>. Les reunions de Teams necessiten un compte de treball o d’escola. Cada reunió es reserva durant una hora i s’hi pot entrar després d’aquest temps.",
       "Si has connectat més d’un compte de Microsoft, desconnecta el que no vols que s’utilitzi."
     ]

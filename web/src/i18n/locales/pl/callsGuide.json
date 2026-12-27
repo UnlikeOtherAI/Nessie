@@ -71,7 +71,7 @@
       "Gdy twój zespół używa Google Meet albo Microsoft Teams, osoba rozpoczynająca połączenie potrzebuje podłączonego własnego konta, bo spotkanie jest tworzone na tym koncie. Osoby tylko zaproszone potrzebują samego linku."
     ],
     "items": [
-      "<strong>Google Meet.</strong> Jeśli Nessie o to poprosi, naciśnij <strong>Połącz Google</strong> i zezwól mu na tworzenie linków Google Meet. Zobacz <accounts>połączone konta</accounts>.",
+      "<strong>Google Meet.</strong> Jeśli Nessie o to poprosi, naciśnij <strong>Połącz Google</strong> i zezwól mu na tworzenie linków Google Meet. Zobacz <accounts>połączone konta</accounts>. Jeśli połączono kilka kont Google, odłącz konto, którego nie chcesz używać.",
       "<strong>Microsoft Teams.</strong> Naciśnij <strong>Połącz Microsoft</strong>. Spotkania Teams wymagają konta służbowego lub szkolnego. Każde spotkanie jest rezerwowane na godzinę i można do niego dołączyć także po tym czasie.",
       "Jeśli połączyłeś więcej niż jedno konto Microsoft, rozłącz to, którego nie chcesz używać."
     ]

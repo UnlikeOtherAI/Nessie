@@ -71,7 +71,7 @@
       "Kun tiimisi käyttää Google Meetiä tai Microsoft Teamsia, puhelun aloittavan henkilön täytyy yhdistää oma tilinsä, koska kokous luodaan siihen tiliin. Kutsutut tarvitsevat vain linkin."
     ],
     "items": [
-      "<strong>Google Meet.</strong> Jos Nessie kysyy, paina <strong>Yhdistä Google</strong> ja salli Google Meet -linkkien luominen. Katso <accounts>yhdistetyt tilit</accounts>.",
+      "<strong>Google Meet.</strong> Jos Nessie kysyy, paina <strong>Yhdistä Google</strong> ja salli Google Meet -linkkien luominen. Katso <accounts>yhdistetyt tilit</accounts>. Jos olet yhdistänyt useita Google-tilejä, katkaise sen tilin yhteys, jota et halua käyttää.",
       "<strong>Microsoft Teams.</strong> Paina <strong>Yhdistä Microsoft</strong>. Teams-kokoukset vaativat työ- tai koulutilin. Jokainen kokous varataan yhdeksi tunniksi, ja siihen voi liittyä sen jälkeen.",
       "Jos olet yhdistänyt useamman kuin yhden Microsoft-tilin, katkaise yhteys siihen, jota et halua käytettävän."
     ]

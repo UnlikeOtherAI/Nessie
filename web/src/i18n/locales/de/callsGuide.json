@@ -71,7 +71,7 @@
       "Wenn Ihr Team Google Meet oder Microsoft Teams nutzt, braucht die Person, die den Anruf startet, ihr eigenes verbundenes Konto, weil das Meeting in diesem Konto erstellt wird. Eingeladene Personen brauchen nur den Link."
     ],
     "items": [
-      "<strong>Google Meet.</strong> Wenn Nessie fragt, drücken Sie <strong>Google verbinden</strong> und erlauben Sie, Google-Meet-Links zu erstellen. Siehe <accounts>verbundene Konten</accounts>.",
+      "<strong>Google Meet.</strong> Wenn Nessie fragt, drücken Sie <strong>Google verbinden</strong> und erlauben Sie, Google-Meet-Links zu erstellen. Siehe <accounts>verbundene Konten</accounts>. Wenn Sie mehrere Google-Konten verbunden haben, trennen Sie das Konto, das Sie nicht verwenden möchten.",
       "<strong>Microsoft Teams.</strong> Drücken Sie <strong>Microsoft verbinden</strong>. Teams-Meetings brauchen ein Geschäfts- oder Schulkonto. Jedes Meeting wird für eine Stunde gebucht und kann danach noch betreten werden.",
       "Wenn Sie mehr als ein Microsoft-Konto verbunden haben, trennen Sie das, das nicht verwendet werden soll."
     ]

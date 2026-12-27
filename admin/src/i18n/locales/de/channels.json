@@ -590,6 +590,7 @@
         "microsoftNotConnected": "Verbinde Microsoft, bevor du einen Teams-Anruf startest.",
         "teamsScopeMissing": "Erlauben Sie Nessie auf der Microsoft-365-Seite, Teams-Besprechungslinks zu erstellen.",
         "microsoftReauthRequired": "Melden Sie sich erneut bei Microsoft an, bevor Sie diesen Anruf starten.",
+        "googleAccountAmbiguous": "Es ist mehr als ein Google-Konto verbunden. Trennen Sie das, das nicht verwendet werden soll.",
         "microsoftAccountAmbiguous": "Es ist mehr als ein Microsoft-Konto verbunden. Trennen Sie das, das nicht verwendet werden soll.",
         "teamsLinkFailed": "Microsoft Teams konnte keinen Link erstellen. Teams-Besprechungen brauchen ein Geschäfts- oder Schulkonto.",
         "alreadyRunning": "In diesem Kanal läuft bereits ein Anruf.",

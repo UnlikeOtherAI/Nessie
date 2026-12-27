@@ -71,7 +71,7 @@
       "عندما يستخدم فريقك Google Meet أو Microsoft Teams، يحتاج من يبدأ المكالمة إلى ربط حسابه الخاص، لأن الاجتماع يُنشأ في ذلك الحساب. أما الذين تُدعى إليهم فيحتاجون إلى الرابط فقط."
     ],
     "items": [
-      "<strong>Google Meet.</strong> إذا طلب منك Nessie ذلك، فاضغط على <strong>ربط Google</strong> وامنحه الإذن بإنشاء روابط Google Meet. انظر <accounts>الحسابات المتصلة</accounts>.",
+      "<strong>Google Meet.</strong> إذا طلب منك Nessie ذلك، فاضغط على <strong>ربط Google</strong> وامنحه الإذن بإنشاء روابط Google Meet. انظر <accounts>الحسابات المتصلة</accounts>. إذا ربطت أكثر من حساب Google، فافصل الحساب الذي لا تريد استخدامه.",
       "<strong>Microsoft Teams.</strong> اضغط على <strong>ربط Microsoft</strong>. تحتاج اجتماعات Teams إلى حساب عمل أو حساب مدرسي. يُحجز كل اجتماع لمدة ساعة، ويمكن الانضمام إليه بعد ذلك.",
       "إذا كنت قد ربطت أكثر من حساب Microsoft، فافصل الحساب الذي لا تريد استخدامه."
     ]

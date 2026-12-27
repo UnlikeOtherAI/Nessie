@@ -71,7 +71,7 @@
       "チームがGoogle MeetまたはMicrosoft Teamsを使う場合、会議はその人のアカウントで作成されるため、通話を開始する人は自分のアカウントを接続しておく必要があります。招待されただけの人にはリンクがあれば十分です。"
     ],
     "items": [
-      "<strong>Google Meet。</strong>Nessieが求めたら、<strong>Googleを接続</strong>を押し、Google Meetのリンクを作成することを許可します。<accounts>接続済みアカウント</accounts>を参照してください。",
+      "<strong>Google Meet。</strong>Nessieが求めたら、<strong>Googleを接続</strong>を押し、Google Meetのリンクを作成することを許可します。<accounts>接続済みアカウント</accounts>を参照してください。Google アカウントを複数接続している場合は、使わないアカウントの接続を解除してください。",
       "<strong>Microsoft Teams。</strong><strong>Microsoftを接続</strong>を押します。Teamsの会議には職場または学校のアカウントが必要です。各会議は1時間分予約され、その後も参加できます。",
       "複数のMicrosoftアカウントを接続している場合は、使いたくないものを切断します。"
     ]

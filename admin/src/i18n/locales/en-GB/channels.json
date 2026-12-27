@@ -590,6 +590,7 @@
         "microsoftNotConnected": "Connect Microsoft before starting a Microsoft Teams call.",
         "teamsScopeMissing": "Allow Nessie to create Teams meeting links on the Microsoft 365 page.",
         "microsoftReauthRequired": "Sign in with Microsoft again before starting this call.",
+        "googleAccountAmbiguous": "More than one Google account is connected. Disconnect the one you do not want used.",
         "microsoftAccountAmbiguous": "More than one Microsoft account is connected. Disconnect the one you do not want used.",
         "teamsLinkFailed": "Microsoft Teams could not create a link. Teams meetings need a work or school account.",
         "alreadyRunning": "A call is already happening in this channel.",

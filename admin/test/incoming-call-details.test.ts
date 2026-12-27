@@ -4,7 +4,9 @@ import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 import { agentMessageDisplayText } from '../src/i18n/agent-failure-notice.js'
 import { parseChannelId } from '@nessie/schemas'
 import { ApiClientError } from '@nessie/client-core'
-import { callResponseFailure, mapAcceptResponse } from '../src/facades/calls/call-presentation.js'
+import {
+  callResponseFailure, mapAcceptResponse, presentStartCallFailure, startCallFailureCode,
+} from '../src/facades/calls/call-presentation.js'
 import { initialIncomingCallState, liveInvitation, reduceIncomingCallEvent } from '../src/facades/calls/incoming-call-reducer.js'
 import { readIncomingCallDetails } from '../src/facades/calls/incoming-call-details.js'
 
@@ -13,6 +15,21 @@ const signal = { callId: '11111111-1111-4111-8111-111111111111',
   channelId: parseChannelId('22222222-2222-4222-8222-222222222222'), revision: 4 }
 const userId = '33333333-3333-4333-8333-333333333333'
 const callerId = '44444444-4444-4444-8444-444444444444'
+
+test('call start refusals open the appropriate account settings only for account problems', () => {
+  for (const [code, connection] of [
+    ['GOOGLE_ACCOUNT_AMBIGUOUS', 'google'], ['TEAMS_LINK_FAILED', 'microsoft'],
+    ['MICROSOFT_ACCOUNT_AMBIGUOUS', 'microsoft'], ['ACTIVE_CALL_EXISTS', null], ['MEET_LINK_FAILED', null],
+  ] as const) {
+    const failure = startCallFailureCode(new ApiClientError('refused', code, 409))
+    assert.equal(failure, code)
+    assert.equal(presentStartCallFailure(failure).connection, connection)
+  }
+  const offline = startCallFailureCode(new TypeError('offline'))
+  assert.ok(offline)
+  assert.equal(presentStartCallFailure(offline).connection, null)
+})
+
 const call = { id: signal.callId, channelId: signal.channelId, channelName: 'Design', roomId: null,
   provider: 'jitsi', meetingUri: 'https://meet.example/room', status: 'ringing', startedById: callerId,
   startedByDisplayName: null, startedAt: '2026-10-18T12:00:00Z', ringExpiresAt: '2026-10-18T12:00:45Z',

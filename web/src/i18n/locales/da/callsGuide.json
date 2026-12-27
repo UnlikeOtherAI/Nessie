@@ -71,7 +71,7 @@
       "Når dit team bruger Google Meet eller Microsoft Teams, skal den, der starter opkaldet, have sin egen konto forbundet, fordi mødet oprettes i den konto. Personer, der kun er inviteret, behøver kun linket."
     ],
     "items": [
-      "<strong>Google Meet.</strong> Hvis Nessie spørger, trykker du på <strong>Forbind Google</strong> og tillader det at oprette Google Meet-links. Se <accounts>forbundne konti</accounts>.",
+      "<strong>Google Meet.</strong> Hvis Nessie spørger, trykker du på <strong>Forbind Google</strong> og tillader det at oprette Google Meet-links. Se <accounts>forbundne konti</accounts>. Hvis du har tilknyttet flere Google-konti, skal du frakoble den, du ikke vil bruge.",
       "<strong>Microsoft Teams.</strong> Tryk på <strong>Forbind Microsoft</strong>. Teams-møder kræver en arbejds- eller skolekonto. Hvert møde bookes i én time og kan deltages i efter det.",
       "Har du forbundet mere end én Microsoft-konto, skal du afbryde den, du ikke vil have brugt."
     ]
