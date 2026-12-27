@@ -27,6 +27,12 @@ if a prior enabled choice could not be overwritten, the message explicitly
 warns that it may return after restart. Another tab's saved revocation applies
 immediately. Already delivered aggregate totals cannot be removed per person.
 
+The browser tab and phone app each keep the result of a failed save across
+team and account changes. Each context still receives a fresh counter. An
+unsaved Off blocks restoration of an old On until the person saves a new
+choice or restarts the app or page. **Save Off again** retries only that
+installation's choice. A successful retry clears the warning.
+
 The browser sends credential-free HTTPS, with no referrer, redirects, retry
 queue or payload logs. Its shell supplies the platform; a mobile browser is
 `web`, not inferred Android/iOS. Unknown native platform information waits for
@@ -40,9 +46,14 @@ aggregate reports may remain longer. Return buckets count opens, not users.
 ## The phone apps without a page
 
 `mobile/src/core/services/usage.ts` runs the same `ProductUsage` counter in the
-native app, and **Help improve Nessie** in Your settings switches it. The areas
+native app. **Your settings → Profile → Help improve Nessie** shows its
+switch and disclosures in SwiftUI and Compose. The areas
 come from the same surface registry, by the address on top of the history.
 
+- The shell sends the switch state to Profile through the native palette.
+  Product counts stay off during a write. The app saves choices in tap order,
+  and only the latest successful On can start collection. A new team waits for
+  any previous write to finish before reading the choice.
 - The choice is kept in the app's own storage, under the same key. The page
   kept it in the WebView's storage, which native code cannot read. An
   installation that was updated from such a version therefore starts off, and
@@ -86,6 +97,17 @@ closed categories, actual operation outcomes, idle time, bounded memory,
 revocation, restart, storage failure, date buckets, platform selection and
 credential-free transport. Run translation, architecture and admin type gates.
 The local browser journey and Before/After evidence are recorded with the PR.
+
+For the refused-write regression, use intercepted storage and transport only.
+Start with a saved On, refuse the next write and turn the switch off. Restore
+storage access, switch teams without a reload and reopen Profile. Check that
+sharing stays off, the warning remains and a flush sends nothing. Choose
+**Save Off again**, leave with Back and return. Expect Off without a warning,
+also after reopening the app. On both phone platforms hold an On write,
+tap Off, change teams and release the write. Check that no counts leave and
+the last saved value is Off. Repeat with a rejected first write and a build
+without a collector. The latter shows no switch. The mobile core cases are in
+`services-usage.test.ts` and `screen-actions.test.ts`.
 
 ## Verification on 24 October 2026
 

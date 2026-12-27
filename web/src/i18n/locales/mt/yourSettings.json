@@ -478,9 +478,10 @@
         "Fl-aħħar ta’ <strong>Profil</strong>, fejn Nessie tiegħek tiġbor għadd tal-prodott, <strong>Għin ittejjeb Nessie</strong> għandu swiċċ wieħed: <strong>Aqsam l-għadd tal-prodott</strong>. Huwa mixgħul b’mod awtomatiku u japplika għall-browser jew l-app li qed tuża."
       ],
       "items": [
-        "Jitgħodd: l-oqsma miftuħa, il-ħin attiv, il-messaġġi mibgħuta b’suċċess jew falliment, il-ħolqien ta’ kompiti u dokumenti, il-pjattaforma u l-pajjiż approssimattiv.",
+        "Nessie jgħodd kemm-il darba jinfetħu t-taqsimiet u jkejjel il-ħin attiv skont il-pjattaforma u l-pajjiż stmat. Fuq il-web u fl-app tad-desktop jgħodd ukoll it-tentattivi biex jintbagħtu messaġġi u jinħolqu kompiti u dokumenti, kemm dawk li jirnexxu kif ukoll dawk li jfallu.",
         "Mhux inklużi: ismijiet, identifikaturi tal-kont jew tat-tagħmir, test tal-messaġġi, titoli tad-dokumenti, indirizzi tal-paġni jew pożizzjoni preċiża.",
-        "Jekk titfih, jitneħħew l-għadd li għadu ma nbagħatx. Totali ta’ kuljum li diġà ġew magħqudin ma jistgħux jitneħħew għal persuna waħda."
+        "Jekk titfih, jitneħħew l-għadd li għadu ma nbagħatx. Totali ta’ kuljum li diġà ġew magħqudin ma jistgħux jitneħħew għal persuna waħda.",
+        "Jekk l-għażla tiegħek ma tiġix issejvjata, il-kondiviżjoni tibqa’ mitfija anki jekk tibdel it-tim. Erġa’ pprova ssejvja l-għażla li titfiha qabel tagħlaq l-app jew it-tab."
       ]
     }
   }

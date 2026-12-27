@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { ProductUsage, USAGE_ENDPOINTS, attachProductUsage, observeProductOperation,
+import { ProductUsage, UsagePreference, USAGE_ENDPOINTS, attachProductUsage, observeProductOperation,
   type UsageBatch, type UsageOperation, type UsageArea } from '../src/lib/product-usage'
 
 const fixture = (endpoint: string = USAGE_ENDPOINTS[1]) => {
@@ -9,10 +9,10 @@ const fixture = (endpoint: string = USAGE_ENDPOINTS[1]) => {
   let signal: AbortSignal | undefined
   let pending: Promise<void> | undefined
   const usage = new ProductUsage({ endpoint, platform: 'web', now: () => state.now, today: () => state.today,
-    storage: { read: () => state.saved || null, write: value => {
+    storage: new UsagePreference(() => state.saved || null, value => {
       if (state.failSave) throw new Error('Storage denied')
       state.saved = value
-    } },
+    }),
     send: async (_url, batch, abort) => { requests.push(batch); signal = abort; await pending },
   })
   const total = (measure: string, activity?: string) => requests.flatMap(request => request.rows)
@@ -47,7 +47,7 @@ test('fresh installs count by default while an explicit saved off choice survive
 test('a saved choice precedes collection, failures fail closed, and retry saves off', async () => {
   const f = fixture()
   f.state.failSave = true; f.usage.restore()
-  assert.deepEqual(f.usage.getSnapshot(), { available: true, enabled: false, saveError: true })
+  assert.deepEqual(f.usage.getSnapshot(), { available: true, enabled: false, saveError: true, saving: null })
   await f.usage.flush(); assert.deepEqual(f.requests, [])
   f.state.failSave = false; f.usage.setConsent(false)
   assert.deepEqual(JSON.parse(f.state.saved), { version: 1, enabled: false, day: '' })

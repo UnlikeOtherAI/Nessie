@@ -478,9 +478,10 @@
         "In fondo a <strong>Profilo</strong>, dove Nessie raccoglie i conteggi di utilizzo, <strong>Aiuta a migliorare Nessie</strong> ha un solo interruttore: <strong>Condividi i conteggi di utilizzo</strong>. È attivo per impostazione predefinita e vale per il browser o l’app che stai usando."
       ],
       "items": [
-        "Conteggiati: aree aperte, tempo di attività, invii di messaggi riusciti o non riusciti, creazione di attività e documenti, piattaforma e paese approssimativo.",
+        "Nessie conta le aperture delle sezioni e il tempo di attività per piattaforma e Paese stimato. Sul web e nell’app desktop conta anche i tentativi riusciti e non riusciti di inviare messaggi e creare attività e documenti.",
         "Non inclusi: nomi, identificatori di account o dispositivo, testo dei messaggi, titoli dei documenti, indirizzi delle pagine o posizione precisa.",
-        "Disattivandolo si cancellano i conteggi non ancora inviati. I totali giornalieri già aggregati non possono essere rimossi per una sola persona."
+        "Disattivandolo si cancellano i conteggi non ancora inviati. I totali giornalieri già aggregati non possono essere rimossi per una sola persona.",
+        "Se la tua scelta non viene salvata, la condivisione resta disattivata anche se cambi team. Prova di nuovo a salvare la disattivazione prima di chiudere l’app o la scheda."
       ]
     }
   }

@@ -478,9 +478,10 @@
         "Na dole <strong>Profilu</strong>, gdzie twoje Nessie zbiera liczniki produktu, <strong>Pomóż ulepszać Nessie</strong> ma jeden przełącznik: <strong>Udostępniaj liczniki produktu</strong>. Jest domyślnie włączony i dotyczy przeglądarki lub aplikacji, której używasz."
       ],
       "items": [
-        "Liczone: otwarte obszary, czas aktywności, udane lub nieudane wysłania wiadomości, tworzenie zadań i dokumentów, platforma i przybliżony kraj.",
+        "Nessie zlicza otwarcia sekcji i czas aktywności według platformy i szacowanego kraju. W przeglądarce i aplikacji komputerowej zlicza też udane i nieudane próby wysłania wiadomości oraz utworzenia zadań i dokumentów.",
         "Nie są uwzględniane: imiona, identyfikatory konta lub urządzenia, treść wiadomości, tytuły dokumentów, adresy stron ani dokładna lokalizacja.",
-        "Wyłączenie czyści liczniki, które nie zostały jeszcze wysłane. Sumy dzienne, które już zostały połączone, nie mogą zostać usunięte dla jednej osoby."
+        "Wyłączenie czyści liczniki, które nie zostały jeszcze wysłane. Sumy dzienne, które już zostały połączone, nie mogą zostać usunięte dla jednej osoby.",
+        "Jeśli nie uda się zapisać wyboru, udostępnianie pozostanie wyłączone nawet po zmianie zespołu. Zanim zamkniesz aplikację lub kartę, spróbuj ponownie zapisać wyłączenie udostępniania."
       ]
     }
   }

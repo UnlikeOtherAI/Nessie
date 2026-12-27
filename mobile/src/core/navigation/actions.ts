@@ -45,7 +45,7 @@ export type ActionHost = {
   pictureReplaced(whose?: 'person' | 'team'): void
   /** Whether the organisation may use Nessie, and the reminder about it. */
   access(): Pick<AccessGate, 'again' | 'dismiss'> | null
-  /** Focus mode, the language or the text size, for this person everywhere. */
+  /** Personal preferences or this installation's product counts. */
   change(setting: Setting, value: string): void
   report(error: unknown): void
 }
@@ -91,7 +91,7 @@ export class ScreenActions {
       case 'team-picture-replaced': return host.pictureReplaced('team')
       case 'check-access': return host.access()?.again()
       case 'dismiss-billing': return host.access()?.dismiss()
-      case 'focus': case 'language': case 'text-size': return host.change(id, value)
+      case 'focus': case 'language': case 'text-size': case 'product-counts': return host.change(id, value)
       case 'accounts': return this.run(this.listAccounts(owner))
       case 'switch-account': return this.run(this.switchAccount(value))
       case 'switch-team': return this.run(host.switchTeam(value))

@@ -478,9 +478,10 @@
         "Neðst í <strong>Prófíl</strong>, þar sem Nessie þitt safnar notkunartölum, er <strong>Hjálpaðu til við að bæta Nessie</strong> með einum rofa: <strong>Deila notkunartölum</strong>. Hann er kveiktur sjálfgefið og gildir fyrir vafrann eða forritið sem þú notar."
       ],
       "items": [
-        "Talið: opnuð svæði, virkur tími, sendingar skilaboða sem tókust eða mistókust, sköpun verkefna og skjala, stýrikerfi og áætlað land.",
+        "Nessie telur hve oft hlutar eru opnaðir og mælir virkan tíma eftir kerfi og áætluðu landi. Á vefnum og í tölvuforritinu telur Nessie líka tilraunir til að senda skilaboð og búa til verkefni og skjöl, hvort sem þær takast eða mistakast.",
         "Ekki innifalið: nöfn, auðkenni reiknings eða tækis, texti skilaboða, heiti skjala, vefslóðir síðna eða nákvæm staðsetning.",
-        "Að slökkva á því hreinsar talningarnar sem ekki hafa verið sendar. Dagssamtölur sem þegar eru sameinaðar er ekki hægt að fjarlægja fyrir einn einstakling."
+        "Að slökkva á því hreinsar talningarnar sem ekki hafa verið sendar. Dagssamtölur sem þegar eru sameinaðar er ekki hægt að fjarlægja fyrir einn einstakling.",
+        "Ef ekki tekst að vista valið er áfram slökkt á deilingu þótt þú skiptir um teymi. Reyndu aftur að vista stillinguna sem óvirka áður en þú lokar forritinu eða flipanum."
       ]
     }
   }

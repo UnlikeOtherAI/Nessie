@@ -478,9 +478,10 @@
         "Në fund të <strong>Profilit</strong>, ku Nessie juaj mbledh numra produkti, <strong>Ndihmo në përmirësimin e Nessie</strong> ka një çelës të vetëm: <strong>Ndaj numrat e produktit</strong>. Është i ndezur si parazgjedhje dhe vlen për shfletuesin ose aplikacionin që po përdorni."
       ],
       "items": [
-        "Numërohet: zonat e hapura, koha aktive, dërgimet e mesazheve të përfunduara ose të dështuara, krijimi i detyrave dhe dokumenteve, platforma dhe vendi afërsisht.",
+        "Nessie numëron sa herë hapen seksionet dhe mat kohën aktive sipas platformës dhe shtetit të përafërt. Në ueb dhe në aplikacionin për kompjuter numëron edhe përpjekjet e suksesshme dhe të pasuksesshme për të dërguar mesazhe e për të krijuar detyra dhe dokumente.",
         "Nuk përfshihet: emrat, identifikuesit e llogarisë ose të pajisjes, teksti i mesazheve, titujt e dokumenteve, adresat e faqeve ose vendndodhja e saktë.",
-        "Fikja e tij fshin numrat që nuk janë dërguar ende. Totalet ditore që janë bashkuar tashmë nuk mund të hiqen për një person të vetëm."
+        "Fikja e tij fshin numrat që nuk janë dërguar ende. Totalet ditore që janë bashkuar tashmë nuk mund të hiqen për një person të vetëm.",
+        "Nëse zgjedhja nuk ruhet, ndarja e të dhënave mbetet e çaktivizuar edhe kur ndërroni ekipin. Provoni ta ruani përsëri çaktivizimin para se të mbyllni aplikacionin ose skedën."
       ]
     }
   }

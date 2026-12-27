@@ -478,9 +478,10 @@
         "A <strong>Profil</strong> alján, ahol a Nessie termékszámlálókat gyűjt, a <strong>Segítsen a Nessie fejlesztésében</strong> résznek egy kapcsolója van: <strong>Termékszámlálók megosztása</strong>. Alapértelmezés szerint be van kapcsolva, és a használt böngészőre vagy alkalmazásra vonatkozik."
       ],
       "items": [
-        "Számolt: megnyitott területek, aktív idő, sikeres vagy sikertelen üzenetküldések, feladat- és dokumentumlétrehozások, platform és hozzávetőleges ország.",
+        "A Nessie platform és becsült ország szerint összesíti a szakaszok megnyitásait és az aktív időt. A weben és az asztali alkalmazásban az üzenetküldés, valamint a feladatok és dokumentumok létrehozásának sikeres és sikertelen kísérleteit is számolja.",
         "Nem tartalmazza: neveket, fiók- vagy eszközazonosítókat, üzenetek szövegét, dokumentumcímeket, oldalcímeket vagy pontos helyzetet.",
-        "A kikapcsolás törli a még el nem küldött számlálókat. Az már összesített napi összesítőket egy személyre nézve nem lehet eltávolítani."
+        "A kikapcsolás törli a még el nem küldött számlálókat. Az már összesített napi összesítőket egy személyre nézve nem lehet eltávolítani.",
+        "Ha nem sikerül menteni a beállítást, a megosztás csapatváltáskor is kikapcsolva marad. Az alkalmazás vagy a lap bezárása előtt próbálja újra menteni a kikapcsolt állapotot."
       ]
     }
   }

@@ -97,6 +97,11 @@ export class ShellChrome {
     if (JSON.stringify(family) !== JSON.stringify(this.state.family)) this.move({ ...this.state, family })
   }
 
+  /** The installation's sharing choice is independent of the person's team and profile. */
+  showProductCounts(productCounts: NativeShellPresentation['productCounts']): void {
+    if (productCounts !== this.state.productCounts) this.move({ ...this.state, productCounts })
+  }
+
   /** The team picture of the theme in force, or null when the theme has none. */
   brand(logo: string | null): void {
     if (logo === this.logo) return

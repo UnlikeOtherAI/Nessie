@@ -478,9 +478,10 @@
         "Na dnu <strong>Profila</strong>, gdje vaš Nessie prikuplja brojke o proizvodu, <strong>Pomozite poboljšati Nessie</strong> ima jednu sklopku: <strong>Dijeli brojanje proizvoda</strong>. Prema zadanom je uključena i vrijedi za preglednik ili aplikaciju koju koristite."
       ],
       "items": [
-        "Broje se: otvorena područja, vrijeme aktivnosti, uspješno ili neuspješno slanje poruka, stvaranje zadataka i dokumenata, platforma i približna država.",
+        "Nessie bilježi koliko puta otvorite odjeljke, vrijeme aktivnosti, platformu i procijenjenu državu. Na webu i u aplikaciji za računalo bilježi i uspješne i neuspješne pokušaje slanja poruka te izrade zadataka i dokumenata.",
         "Nije uključeno: imena, identifikatori računa ili uređaja, tekst poruka, naslovi dokumenata, adrese stranica ili točna lokacija.",
-        "Isključivanjem se brišu brojke koje još nisu poslane. Dnevni zbrojevi koji su već spojeni ne mogu se ukloniti za jednu osobu."
+        "Isključivanjem se brišu brojke koje još nisu poslane. Dnevni zbrojevi koji su već spojeni ne mogu se ukloniti za jednu osobu.",
+        "Ako se odabir ne spremi, dijeljenje ostaje isključeno čak i kad promijenite tim. Prije zatvaranja aplikacije ili kartice pokušajte ponovno spremiti isključenu postavku."
       ]
     }
   }

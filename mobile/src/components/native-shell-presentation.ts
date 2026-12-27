@@ -52,6 +52,8 @@ export type NativeShellPresentation = {
   billingReminder: string
   /** Why access is held, as the same JSON, for the billing page a manager is allowed to open. Empty: it is not held. */
   billingHold: string
+  /** Installation choice on Profile. Empty until read, or when this build does not count. */
+  productCounts: '' | 'on' | 'off' | 'saving-on' | 'saving-off' | 'failed'
   /** The person's own text size, on top of the device's. Absent is the ordinary one. */
   textSize?: 'small' | 'medium' | 'large'
   teamContextId?: string | null
@@ -104,6 +106,7 @@ export const DEFAULT_NATIVE_SHELL_PRESENTATION: NativeShellPresentation = {
   unreadAlerts: 0,
   billingReminder: '',
   billingHold: '',
+  productCounts: '',
 }
 
 /** The colours of an app variant until a theme sets them. */

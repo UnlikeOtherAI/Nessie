@@ -478,9 +478,10 @@
         "Nederst i <strong>Profil</strong>, der Nessie samler produkttellinger, har <strong>Hjelp å forbedre Nessie</strong> én bryter: <strong>Del produkttellinger</strong>. Den er på som standard og gjelder for nettleseren eller appen du bruker."
       ],
       "items": [
-        "Telles: åpnede områder, aktiv tid, fullførte eller mislykkede meldingsutsendelser, opprettelse av oppgaver og dokumenter, plattform og omtrentlig land.",
+        "Nessie teller hvor ofte du åpner ulike deler av appen, og måler aktiv tid fordelt på plattform og antatt land. På nettet og i skrivebordsappen telles også vellykkede og mislykkede forsøk på å sende meldinger og opprette oppgaver og dokumenter.",
         "Ikke med: navn, konto- eller enhetsidentifikatorer, meldingstekst, dokumenttitler, adresser til sider eller nøyaktig posisjon.",
-        "Hvis du slår det av, slettes tellingene som ikke er sendt. Daglige totaler som allerede er slått sammen, kan ikke fjernes for én person."
+        "Hvis du slår det av, slettes tellingene som ikke er sendt. Daglige totaler som allerede er slått sammen, kan ikke fjernes for én person.",
+        "Hvis valget ikke kan lagres, er deling fortsatt slått av selv om du bytter team. Prøv å lagre innstillingen Av på nytt før du lukker appen eller fanen."
       ]
     }
   }

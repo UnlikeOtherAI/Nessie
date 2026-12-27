@@ -478,9 +478,10 @@
         "Na dnu <strong>Profil</strong>, kjer vaš Nessie zbira števila izdelka, je <strong>Pomagajte izboljšati Nessie</strong> z enim stikalom: <strong>Deli števila izdelka</strong>. Privzeto je vklopljeno in velja za brskalnik ali aplikacijo, ki jo uporabljate."
       ],
       "items": [
-        "Šteje se: odprta področja, čas aktivnosti, uspešno ali neuspešno poslana sporočila, ustvarjanje nalog in dokumentov, platforma ter približna država.",
+        "Nessie beleži število odpiranj razdelkov in čas aktivnosti po platformi in ocenjeni državi. V spletu in namizni aplikaciji šteje tudi uspešne in neuspešne poskuse pošiljanja sporočil ter ustvarjanja opravil in dokumentov.",
         "Ni vključeno: imena, identifikatorji računa ali naprave, besedilo sporočil, naslovi dokumentov, naslovi strani ali natančna lokacija.",
-        "Izklop počisti števila, ki še niso poslana. Dnevni seštevki, ki so že združeni, se za eno osebo ne morejo odstraniti."
+        "Izklop počisti števila, ki še niso poslana. Dnevni seštevki, ki so že združeni, se za eno osebo ne morejo odstraniti.",
+        "Če izbire ni mogoče shraniti, ostane deljenje izklopljeno tudi ob zamenjavi ekipe. Preden zaprete aplikacijo ali zavihek, poskusite znova shraniti izklopljeno nastavitev."
       ]
     }
   }

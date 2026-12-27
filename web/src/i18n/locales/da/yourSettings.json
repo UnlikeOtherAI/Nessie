@@ -478,9 +478,10 @@
         "Nederst under <strong>Profil</strong>, hvor din Nessie indsamler produkttal, har <strong>Hjælp med at forbedre Nessie</strong> én kontakt: <strong>Del produkttal</strong>. Den er slået til som standard og gælder for den browser eller app, du bruger."
       ],
       "items": [
-        "Talt: åbnede områder, aktiv tid, fuldførte eller mislykkede beskedafsendelser, oprettelse af opgaver og dokumenter, platform og omtrentligt land.",
+        "Nessie registrerer, hvor ofte du åbner afsnit, din aktive tid, platformen og det anslåede land. På nettet og i computerappen tæller Nessie også vellykkede og mislykkede forsøg på at sende beskeder og oprette opgaver og dokumenter.",
         "Ikke medtaget: navne, konto- eller enhedsidentifikatorer, beskedtekst, dokumenttitler, sideadresser eller præcis placering.",
-        "Hvis du slår den fra, ryddes de tal, der endnu ikke er sendt. Dagstotaler, der allerede er samlet, kan ikke fjernes for én person."
+        "Hvis du slår den fra, ryddes de tal, der endnu ikke er sendt. Dagstotaler, der allerede er samlet, kan ikke fjernes for én person.",
+        "Hvis dit valg ikke kan gemmes, forbliver deling slået fra, selv om du skifter team. Prøv at gemme indstillingen Fra igen, før du lukker appen eller fanen."
       ]
     }
   }

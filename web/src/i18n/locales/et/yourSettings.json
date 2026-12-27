@@ -478,9 +478,10 @@
         "Jaotise <strong>Profiil</strong> all, kus sinu Nessie kogub toote loendureid, on <strong>Aita Nessiet paremaks muuta</strong> ühe lülitiga: <strong>Jaga toote loendureid</strong>. See on vaikimisi sisse lülitatud ja kehtib brauseri või rakenduse kohta, mida kasutad."
       ],
       "items": [
-        "Loendatakse: avatud alad, aktiivne aeg, õnnestunud või ebaõnnestunud sõnumisaatmised, ülesannete ja dokumentide loomine, platvorm ja ligikaudne riik.",
+        "Nessie arvestab jaotiste avamisi ja aktiivset aega platvormi ja hinnangulise riigi järgi. Veebis ja töölauarakenduses loendab Nessie ka õnnestunud ja ebaõnnestunud katseid saata sõnumeid ning luua ülesandeid ja dokumente.",
         "Ei kuulu: nimed, konto- või seadmetuvastajad, sõnumite tekst, dokumentide pealkirjad, lehtede aadressid ega täpne asukoht.",
-        "Väljalülitamine kustutab veel saatmata loendurid. Juba kokkuvõetud päevasummasid ühe inimese kohta ei saa eemaldada."
+        "Väljalülitamine kustutab veel saatmata loendurid. Juba kokkuvõetud päevasummasid ühe inimese kohta ei saa eemaldada.",
+        "Kui valikut ei õnnestu salvestada, jääb jagamine välja lülitatuks ka meeskonna vahetamisel. Enne rakenduse või vahekaardi sulgemist proovige väljalülitatud olek uuesti salvestada."
       ]
     }
   }
