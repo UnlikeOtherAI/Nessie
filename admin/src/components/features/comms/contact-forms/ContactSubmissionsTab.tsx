@@ -134,7 +134,8 @@ export const ContactSubmissionsTab = ({ form, onOpenRecord }: {
         </QueryState>
       )}
       {open ? (
-        <SubmissionDialog form={form} key={open.id} onClose={() => setOpen(null)} onOpenRecord={onOpenRecord} submission={open} />
+        <SubmissionDialog form={form} key={open.id} onClose={() => setOpen(null)}
+          onOpenRecord={onOpenRecord} submission={open} />
       ) : null}
     </>
   )
