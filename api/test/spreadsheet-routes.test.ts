@@ -293,10 +293,31 @@ dbTest('replacing one match leaves the others alone', async () => {
         operations: [{ kind: 'setCells', sheet: 0, row: 1, column: 1, values: [['old'], ['old']] }],
       },
     })
+    const selection = { r0: 2, c0: 1, r1: 2, c1: 1 }
+    for (const incomplete of [
+      { all: false },
+      { all: false, sheet: 0 },
+      { all: false, selection, scope: 'workbook' },
+      { all: true, scope: 'range', selection },
+      { all: true, scope: 'range', sheet: 0 },
+      { all: true, scope: 'sheet' },
+    ]) {
+      const refusal = await fixture.request('owner', {
+        method: 'POST', url: `${base}/replace`,
+        payload: { query: 'old', replacement: 'unintended', ...incomplete },
+      })
+      assert.equal(refusal.statusCode, 400, JSON.stringify(incomplete))
+      assert.equal((refusal.json() as { error: { code: string } }).error.code, 'VALIDATION_ERROR')
+    }
+    const untouched = await fixture.request('owner', { method: 'GET', url: `${base}/window?sheet=0&a1=A1:A2` })
+    assert.deepEqual(
+      (untouched.json() as { data: { cells: { value: string }[] } }).data.cells.map(cell => cell.value),
+      ['old', 'old'],
+    )
     const replaced = await fixture.request('owner', {
       method: 'POST',
       url: `${base}/replace`,
-      payload: { query: 'old', replacement: 'new', sheet: 0, all: false, selection: { r0: 2, c0: 1, r1: 2, c1: 1 } },
+      payload: { query: 'old', replacement: 'new', sheet: 0, all: false, selection },
     })
     assert.equal((replaced.json() as { data: { applied: number } }).data.applied, 1)
     const window = await fixture.request('owner', { method: 'GET', url: `${base}/window?sheet=0&a1=A1:A2` })
@@ -304,6 +325,11 @@ dbTest('replacing one match leaves the others alone', async () => {
       (window.json() as { data: { cells: { value: string }[] } }).data.cells.map((cell) => cell.value),
       ['old', 'new'],
     )
+    // Older clients omit the scope for an intentional workbook-wide request.
+    const workbook = await fixture.request('owner', {
+      method: 'POST', url: `${base}/replace`, payload: { query: 'old', replacement: 'all' },
+    })
+    assert.equal((workbook.json() as { data: { applied: number } }).data.applied, 1)
   } finally {
     await fixture.teardown()
   }

@@ -63,6 +63,7 @@ Browser submits diffs to `/spreadsheet/ops`. Apps send typed ops (`packages/sche
 - `person-rebase.ts` shifts stale ops across structural batches since `baseSeq` (skipping `ownOpIds`); unshiftable → `SPREADSHEET_STRUCTURAL_CONFLICT`. Row/col/sheet/sort travel 1/batch (`structuralKind`).
 - Per-person journal undo (`recording.ts` stores inverse in `undo_diffs`; undo batch carries `undo_kind`/`undo_of_seq`; blocked after structural moves → `SPREADSHEET_UNDO_BLOCKED`; reset on restore/import/upgrade; separate from browser undo).
 - Refusals emit `SPREADSHEET_EDIT_ERROR_CODES` (localized, never server English). `/find` takes `a1`, `regex`; `/replace` takes `scope`, `selection`, `all` (`all: false` replaces first cell match only).
+- For `/replace`, a single match (`all: false`) and an explicit range both require `sheet` and `selection`. An explicit sheet scope requires `sheet`. Incomplete targets return `400 VALIDATION_ERROR` before any write. Omitting the scope and sheet together still searches the workbook for a multi-cell request.
 
 ### How the apps hold a sheet
 
