@@ -189,7 +189,8 @@ test('an iOS stack keeps only top 2 active screens and 1 inactive tab live, and 
   const bg = history(bgMessages)
   assert.deepEqual(bg.entries.map(({ kind }) => kind), ['deferred', 'deferred', 'page'])
   assert.equal(bg.live?.length, 1)
-  // A second present while backgrounded sends nothing at all.
+  // A memory warning must not restore buried screens while still backgrounded.
+  publisher.trimMemory(false)
   assert.deepEqual(present(), [])
   publisher.setForeground(true)
   const fg = history(present())

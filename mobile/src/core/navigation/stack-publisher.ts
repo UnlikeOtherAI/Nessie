@@ -78,7 +78,7 @@ export class StackPublisher implements ScenePresenter {
   }
 
   trimMemory(background: boolean): void {
-    this.backgrounded = background
+    this.backgrounded ||= background
     if (this.scene) this.recent.trimTo(this.scene.state.selected)
   }
 
