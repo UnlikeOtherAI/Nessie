@@ -178,7 +178,7 @@
       ],
       "steps": [
         "Stlačte <strong>Spracovať riadky</strong>, aby sa spustila dávková úloha, ktorá prejde súbor. Pozrite si <taskSets>dávkové úlohy</taskSets>.",
-        "Stlačte <strong>Prepojiť tabuľku priebehu</strong> a vyberte tabuľku, do ktorej vaši agenti zapisujú svoj výskum. Jej prvý hárok potrebuje stĺpce <strong>Riadok zdroja</strong> a <strong>Stav výskumu</strong> a musí mať uloženú verziu. Na úpravu súboru potrebujete oprávnenie.",
+        "Stlačte <strong>Prepojiť tabuľku priebehu</strong> a vyberte tabuľku, do ktorej vaši agenti zapisujú svoj výskum. Jej prvý hárok potrebuje stĺpce <strong>Riadok zdroja</strong> a <strong>Stav výskumu</strong> a musí mať uloženú verziu. Na úpravu súboru potrebujete oprávnenie. Ak vo webovej aplikácii zmeníte priestor, pred prepojením vyberte tabuľku v novom priestore.",
         "Stlačte <strong>Obnoviť priebeh</strong>, aby sa načítala najnovšia uložená verzia. Náhľad ukazuje stav pri každom riadku."
       ],
       "items": [

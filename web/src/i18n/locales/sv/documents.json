@@ -178,7 +178,7 @@
       ],
       "steps": [
         "Tryck på <strong>Bearbeta rader</strong> för att starta ett batchjobb som arbetar igenom filen. Se <taskSets>batchjobb</taskSets>.",
-        "Tryck på <strong>Koppla förloppskalkylblad</strong> och välj kalkylbladet där dina agenter noterar sin research. Dess första kalkylblad behöver kolumnerna <strong>Källrad</strong> och <strong>Researchstatus</strong>, och det måste ha en sparad version. Du behöver behörighet att redigera filen.",
+        "Tryck på <strong>Koppla förloppskalkylblad</strong> och välj kalkylbladet där dina agenter noterar sin research. Dess första kalkylblad behöver kolumnerna <strong>Källrad</strong> och <strong>Researchstatus</strong>, och det måste ha en sparad version. Du behöver behörighet att redigera filen. Om du byter utrymme i webbappen väljer du ett kalkylblad i det nya utrymmet innan du länkar det.",
         "Tryck på <strong>Uppdatera förloppet</strong> för att läsa den senaste sparade versionen. Förhandsvisningen visar statusen bredvid varje rad."
       ],
       "items": [

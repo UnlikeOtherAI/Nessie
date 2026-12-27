@@ -178,7 +178,7 @@
       ],
       "steps": [
         "Press <strong>Process rows</strong> to set up a batch job that works through the file. See <taskSets>batch jobs</taskSets>.",
-        "Press <strong>Link progress spreadsheet</strong> and choose the spreadsheet where your agents record their research. Its first worksheet needs <strong>Source row</strong> and <strong>Research status</strong> columns, and it needs a saved version. You need permission to edit the file.",
+        "Press <strong>Link progress spreadsheet</strong> and choose the spreadsheet where your agents record their research. Its first worksheet needs <strong>Source row</strong> and <strong>Research status</strong> columns, and it needs a saved version. You need permission to edit the file. On the web, if you switch spaces, choose a spreadsheet in the new space before linking it.",
         "Press <strong>Refresh progress</strong> to read the latest saved version. The preview shows the status beside each row."
       ],
       "items": [

@@ -178,7 +178,7 @@
       ],
       "steps": [
         "Drücken Sie <strong>Zeilen verarbeiten</strong>, um einen Stapelauftrag einzurichten, der die Datei abarbeitet. Siehe <taskSets>Stapelaufträge</taskSets>.",
-        "Drücken Sie <strong>Fortschritts-Spreadsheet verknüpfen</strong> und wählen Sie das Spreadsheet, in dem Ihre Agenten ihre Recherche festhalten. Das erste Tabellenblatt braucht die Spalten <strong>Quellzeile</strong> und <strong>Recherchestatus</strong>, und es braucht eine gespeicherte Version. Sie brauchen die Berechtigung, die Datei zu bearbeiten.",
+        "Drücken Sie <strong>Fortschritts-Spreadsheet verknüpfen</strong> und wählen Sie das Spreadsheet, in dem Ihre Agenten ihre Recherche festhalten. Das erste Tabellenblatt braucht die Spalten <strong>Quellzeile</strong> und <strong>Recherchestatus</strong>, und es braucht eine gespeicherte Version. Sie brauchen die Berechtigung, die Datei zu bearbeiten. Wenn Sie in der Webanwendung den Bereich wechseln, wählen Sie vor dem Verknüpfen eine Tabelle aus dem neuen Bereich aus.",
         "Drücken Sie <strong>Fortschritt aktualisieren</strong>, um die neueste gespeicherte Version zu lesen. Die Vorschau zeigt den Status neben jeder Zeile."
       ],
       "items": [

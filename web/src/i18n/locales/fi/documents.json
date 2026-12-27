@@ -178,7 +178,7 @@
       ],
       "steps": [
         "Paina <strong>Käsittele rivit</strong> luodaksesi eräajon, joka käy tiedoston läpi. Katso <taskSets>eräajot</taskSets>.",
-        "Paina <strong>Linkitä edistymisen spreadsheet</strong> ja valitse spreadsheet, johon agenttisi kirjaavat tutkimuksensa. Sen ensimmäisessä laskentataulukossa täytyy olla sarakkeet <strong>Lähderivi</strong> ja <strong>Tutkimuksen tila</strong>, ja sillä täytyy olla tallennettu versio. Tarvitset muokkausoikeuden tiedostoon.",
+        "Paina <strong>Linkitä edistymisen spreadsheet</strong> ja valitse spreadsheet, johon agenttisi kirjaavat tutkimuksensa. Sen ensimmäisessä laskentataulukossa täytyy olla sarakkeet <strong>Lähderivi</strong> ja <strong>Tutkimuksen tila</strong>, ja sillä täytyy olla tallennettu versio. Tarvitset muokkausoikeuden tiedostoon. Jos vaihdat tilaa verkkosovelluksessa, valitse laskentataulukko uudesta tilasta ennen linkittämistä.",
         "Paina <strong>Päivitä edistyminen</strong> lukeaksesi viimeisimmän tallennetun version. Esikatselu näyttää tilan jokaisen rivin vieressä."
       ],
       "items": [

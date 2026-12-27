@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkWorkbookProgress } from './workbook-progress.mjs'
 
 const baseline = process.env.DOCUMENT_PREVIEW_BASELINE === '1'
 const evidence = process.env.DOCUMENT_PREVIEW_EVIDENCE_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots/document-preview')
@@ -127,6 +128,7 @@ try {
       }
     }
     assert.ok(reads > 10)
+    await checkWorkbookProgress(page, ADMIN_URL)
     assert.deepEqual(errors, [])
     await context.close()
   }
