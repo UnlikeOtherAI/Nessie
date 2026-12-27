@@ -18,6 +18,19 @@ func expectEqual<Value: Equatable>(_ left: Value, _ right: Value, _ what: String
 }
 
 do {
+  let first = ChatValue.object(["id": .string("first"), "archivedAt": .null])
+  let second = ChatValue.object(["id": .string("second"), "viewerCanWrite": .flag(true)])
+  let archived = ChatValue.object(["id": .string("old"), "archivedAt": .string("2026-11-01")])
+  let readOnly = ChatValue.object(["id": .string("first"), "viewerCanWrite": .flag(false)])
+  expect(CalendarProjects([first, second]).allows("first"), "A project can be selected")
+  let refreshed = CalendarProjects([second, readOnly, archived])
+  expectEqual(refreshed.open.map { $0.id }, ["second"], "Only projects you can change")
+  expect(!refreshed.allows("first"), "Losing write access cannot turn a project calendar into a team calendar")
+  expect(!CalendarProjects([]).allows("first"), "A missing project blocks submission")
+  expect(refreshed.allows("") && refreshed.allows("second"), "Choose the team or another project")
+}
+
+do {
   var failures = CalendarSaveFailures()
   failures.record("person.workingHours", saved: false)
   failures.record("clock.timeZone", saved: true)

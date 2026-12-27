@@ -218,7 +218,7 @@
         "Dogodek vzame čas samo od ljudi, ki jih navede. Za praznik podjetja označite <strong>Vsi v ekipi</strong>, za datum, ki je samo opomnik, pa nikogar ne navedite. Nikomur ni poslano nič."
       ],
       "steps": [
-        "Na <strong>Koledarju</strong> pritisnite <strong>Nastavitve</strong> in nato <strong>Koledarji</strong>. Pod <strong>Nov koledar</strong> vpišite ime, izberite <strong>Celotna ekipa</strong> ali projekt in pritisnite <strong>Ustvari koledar</strong>.",
+        "Na <strong>Koledarju</strong> pritisnite <strong>Nastavitve</strong> in nato <strong>Koledarji</strong>. Pod <strong>Nov koledar</strong> vpišite ime, izberite <strong>Celotna ekipa</strong> ali projekt in pritisnite <strong>Ustvari koledar</strong>. Če se projekti ne naložijo, poskusite znova. Če vaš projekt ni več na voljo, izberite drug projekt ali celotno ekipo.",
         "Na zavihku <strong>Ekipa</strong> se koledar prikaže kot vrstica nad ljudmi. Pritisnite plus ob njegovem imenu, da dodate dogodek. Naveden je tudi pod <strong>Koledarji</strong> v meniju: pritisnite ga tam, da si ogledate samo ta koledar.",
         "Dogodku dajte naslov in čas, označite ljudi, od katerih vzame čas, in pritisnite <strong>Objavi</strong>. Za dopust označite <strong>Te osebe so odsotne</strong>, da se prikažejo kot odsotne. Pritisnite <strong>Ponovi</strong> za nekaj, kar se vrača vsak teden ali mesec.",
         "Pritisnite dogodek, da ga odprete, nato <strong>Spremeni</strong> ali <strong>Odstrani</strong>. Pod <strong>Nastavitve</strong> <strong>Preimenuj</strong> koledarju da novo ime, <strong>Odstrani</strong> ga odstrani skupaj z njegovimi dogodki, <strong>Kdo jih lahko spreminja</strong> pa ekipni koledar omeji na nekaj ljudi."

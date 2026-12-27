@@ -218,7 +218,7 @@
         "Događaj uzima vrijeme samo od ljudi koje navodi. Označite <strong>Svi u timu</strong> za dan kada cijela tvrtka ne radi, ili ne navedite nikoga za datum koji je samo podsjetnik. Ništa se ne šalje nikome."
       ],
       "steps": [
-        "Na <strong>Kalendar</strong> pritisnite <strong>Postavke</strong>, zatim <strong>Kalendari</strong>. Upišite naziv pod <strong>Novi kalendar</strong>, odaberite <strong>Cijeli tim</strong> ili projekt i pritisnite <strong>Stvori kalendar</strong>.",
+        "Na <strong>Kalendar</strong> pritisnite <strong>Postavke</strong>, zatim <strong>Kalendari</strong>. Upišite naziv pod <strong>Novi kalendar</strong>, odaberite <strong>Cijeli tim</strong> ili projekt i pritisnite <strong>Stvori kalendar</strong>. Ako se projekti ne učitaju, pokušajte ponovno. Ako vaš projekt više nije dostupan, odaberite drugi ili cijeli tim.",
         "Na kartici <strong>Tim</strong> kalendar se pojavljuje kao redak iznad ljudi. Pritisnite plus pored njegova naziva da dodate događaj. Navodi se i pod <strong>Kalendari</strong> u izborniku: pritisnite ga ondje da vidite samo taj kalendar.",
         "Dajte događaju naslov i vrijeme, označite ljude od kojih uzima vrijeme i pritisnite <strong>Objavi</strong>. Za odmor označite <strong>Ove osobe su odsutne</strong> da ih prikažete kao odsutne. Pritisnite <strong>Ponavljaj</strong> za nešto što se vraća svaki tjedan ili mjesec.",
         "Pritisnite događaj da ga otvorite, zatim <strong>Promijeni</strong> ili <strong>Ukloni</strong>. Pod <strong>Postavke</strong>, <strong>Preimenuj</strong> mu daje novi naziv, <strong>Ukloni</strong> ga uklanja zajedno s događajima, a <strong>Tko može mijenjati</strong> ograničava kalendar tima na nekoliko ljudi."

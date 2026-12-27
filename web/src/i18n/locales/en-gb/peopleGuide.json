@@ -218,7 +218,7 @@
         "An event takes time only from the people it names. Tick <strong>Everyone in the team</strong> for a company holiday, or name nobody for a date that is only a reminder. Nothing is sent to anybody."
       ],
       "steps": [
-        "On <strong>Calendar</strong>, press <strong>Set up</strong> and then <strong>Calendars</strong>. Type a name under <strong>New calendar</strong>, choose <strong>The whole team</strong> or a project, and press <strong>Create calendar</strong>.",
+        "On <strong>Calendar</strong>, press <strong>Set up</strong> and then <strong>Calendars</strong>. Type a name under <strong>New calendar</strong>, choose <strong>The whole team</strong> or a project, and press <strong>Create calendar</strong>. If projects fail to load, try again. If your project is no longer available, choose another project or the whole team.",
         "On <strong>Team</strong>, the calendar appears as a row above the people. Press the plus beside its name to add an event. It is also listed under <strong>Calendars</strong> in the menu: press it there to see that calendar alone.",
         "Give the event a title and a time, add the people it takes time from, and press <strong>Publish</strong>. Tick <strong>These people are away</strong> for a holiday, so they show as away. Press <strong>Repeat</strong> for something that comes back every week or month.",
         "Press an event to open it, then <strong>Change</strong> or <strong>Remove</strong>. Under <strong>Set up</strong>, <strong>Rename</strong> gives a calendar a new name, <strong>Remove</strong> removes it with its events, and <strong>Who can change them</strong> keeps a team calendar to a few people."

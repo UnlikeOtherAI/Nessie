@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Choose who a new calendar is for",
+  "changes": [
+    "Calendar setup lists projects you can change. If the list fails to load, retry without losing the calendar name. If the selected project becomes unavailable, choose another project or the whole team before creating the calendar."
+  ]
+}

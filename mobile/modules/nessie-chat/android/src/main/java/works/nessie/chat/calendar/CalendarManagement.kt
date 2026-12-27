@@ -4,6 +4,12 @@ import androidx.compose.runtime.*
 import org.json.JSONObject
 import works.nessie.ui.*
 
+internal class CalendarProjects(rows: List<JSONObject>) {
+    val open = rows.filter { it.isNull("archivedAt") && it.optBoolean("viewerCanWrite", true) }
+
+    fun allows(selection: String) = selection.isEmpty() || open.any { it.id == selection }
+}
+
 @Composable
 internal fun CalendarManagement(
     session: PageSession, calendars: List<JSONObject>, hasProvider: Boolean, actions: PageActions, focus: (String) -> Unit,
@@ -13,8 +19,9 @@ internal fun CalendarManagement(
     var rename by remember { mutableStateOf<JSONObject?>(null) }
     var replacement by remember { mutableStateOf("") }
     var remove by remember { mutableStateOf<JSONObject?>(null) }
-    val projects = readPage("calendar-projects", actions.version) {
-        session.page("/api/v1/tasks/projects").rows("data").filter { it.isNull("archivedAt") }
+    var retry by remember { mutableIntStateOf(0) }
+    val projects = readPage("calendar-projects", actions.version + retry) {
+        session.page("/api/v1/tasks/projects").rows("data")
     }
     NessieSection(title = session.cal("nessie.title")) {
         calendars.forEach { row ->
@@ -59,22 +66,33 @@ internal fun CalendarManagement(
             }
         }
         NessiePageMargin {
-            NessieTextField(name, { name = it }, session.cal("nessie.name"))
+            NessieTextField(name, { name = it }, session.cal("nessie.name"), enabled = actions.busy == null)
         }
-        if (projects.failed) NessieErrorState(session.copy("Something went wrong"), onRetry = actions::refresh)
-        val available = projects.value.orEmpty()
-        if (available.isNotEmpty()) {
-            val selected = available.firstOrNull { it.id == project }
-            NessieMenu(listOf(listOf(NessieMenuItem(session.cal("nessie.forTeam")) { project = "" }) +
-                available.map { row -> NessieMenuItem(row.text("label").ifEmpty { row.text("name") }) { project = row.id } }),
-                session.cal("nessie.for")) {
-                PageNote(selected?.text("label")?.ifEmpty { selected.text("name") } ?: session.cal("nessie.forTeam"))
+        val available = CalendarProjects(if (projects.failed) emptyList() else projects.value.orEmpty())
+        val missing = !available.allows(project)
+        val label = session.cal("nessie.for")
+        NessiePageMargin {
+            NessieFormField(label, error = if (missing && !projects.loading) session.cal("nessie.projectMissing") else null) {
+                NessieSelect(
+                    session.plan("field.project"), project.takeUnless { missing }, { project = it },
+                    listOf(NessieOption("", session.cal("nessie.forTeam"))) + available.open.map { row ->
+                        NessieOption(row.id, row.text("label").ifEmpty { row.text("name") })
+                    },
+                    hasError = missing && !projects.loading, enabled = !projects.loading && actions.busy == null,
+                )
             }
         }
-        PageButton(session.cal("nessie.create"), name.trim().length in 1..80 && actions.busy == null) {
+        if (projects.loading) NessieSpinner(label = session.cal("nessie.projectsLoading"))
+        if (projects.failed) {
+            NessieErrorState(session.cal("nessie.projectsFailed"), layout = NessieStateLayout.Inline, onRetry = { retry++ })
+        }
+        val ready = !projects.loading && !missing && name.trim().length in 1..80 && actions.busy == null
+        PageButton(session.cal("nessie.create"), ready) {
+            val target = project
+            val title = name.trim()
             actions.submit("calendar", session.cal("tryAgain")) {
-                val payload = JSONObject().put("kind", if (project.isEmpty()) "team" else "project").put("name", name.trim())
-                if (project.isNotEmpty()) payload.put("projectId", project)
+                val payload = JSONObject().put("kind", if (target.isEmpty()) "team" else "project").put("name", title)
+                if (target.isNotEmpty()) payload.put("projectId", target)
                 session.post(CALENDARS, payload)
                 name = ""
                 actions.refresh()

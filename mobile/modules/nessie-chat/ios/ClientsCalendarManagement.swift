@@ -9,7 +9,10 @@ struct ClientsCalendarManagement: View {
   let hasProvider: Bool
   let focus: (ChatValue) -> Void
   let changed: () -> Void
-  @State private var projects: [ChatValue] = []
+  @State private var projects = CalendarProjects([])
+  @State private var loadingProjects = true
+  @State private var projectsFailed = false
+  @State private var projectRevision = 0
   @State private var name = ""
   @State private var project = ""
   @State private var adding = false
@@ -18,6 +21,8 @@ struct ClientsCalendarManagement: View {
   @State private var remove: ChatValue?
   @State private var busy = false
   @State private var problem: String?
+
+  private var canCreate: Bool { valid(name) && !loadingProjects && projects.allows(project) }
 
   var body: some View {
     NessieSection(calendarText("nessie.title")) {
@@ -33,18 +38,32 @@ struct ClientsCalendarManagement: View {
     .disabled(busy)
     .nessieSheet(
       calendarText("nessie.new"), isPresented: $adding,
-      confirm: NessieSheetAction(calendarText("nessie.create"), disabled: !valid(name), isLoading: busy, action: create)
+      confirm: NessieSheetAction(calendarText("nessie.create"), disabled: !canCreate, isLoading: busy, action: create)
     ) {
       NessieFormField(calendarText("nessie.name"), isRequired: true) {
         NessieTextField(calendarText("nessie.name"), text: $name)
       }
       .nessiePageMargin()
+      .disabled(busy)
       NessieSection {
         PlanChoice(
-          label: calendarText("nessie.for"), value: project, options: projects.map { NessieOption($0.id, $0.label) },
-          none: calendarText("nessie.forTeam"), icon: .folder
+          label: calendarText("nessie.for"), value: project,
+          options: [NessieOption("", calendarText("nessie.forTeam"))]
+            + projects.open.map { NessieOption($0.id, $0.label) }, icon: .folder
         ) { project = $0 }
+        .disabled(busy || loadingProjects)
+        if loadingProjects {
+          NessieSpinner(calendarText("nessie.projectsLoading"))
+        } else {
+          if !projects.allows(project) {
+            NessieErrorState(calendarText("nessie.projectMissing"), layout: .inline)
+          }
+          if projectsFailed {
+            NessieErrorState(calendarText("nessie.projectsFailed"), layout: .inline) { projectRevision += 1 }
+          }
+        }
       }
+      .planTask(api, id: projectRevision) { await loadProjects() }
       if let problem { NessieErrorState(problem, layout: .inline) }
     }
     .nessieSheet(
@@ -68,7 +87,6 @@ struct ClientsCalendarManagement: View {
     ) {
       if let remove { run(path(remove), "DELETE", nil) }
     }
-    .planTask(api) { projects = await openProjects() }
   }
 
   private func row(_ calendar: ChatValue) -> some View {
@@ -97,11 +115,23 @@ struct ClientsCalendarManagement: View {
     (1...80).contains(name.trimmingCharacters(in: .whitespacesAndNewlines).count)
   }
 
-  @MainActor private func openProjects() async -> [ChatValue] {
-    ((try? await api.get("/api/v1/tasks/projects").items) ?? []).filter { $0["archivedAt"] == .null }
+  @MainActor private func loadProjects() async {
+    loadingProjects = true
+    do {
+      let rows = try await api.get("/api/v1/tasks/projects", forceNetwork: true).items
+      guard !Task.isCancelled, api.isActive else { return }
+      projects = CalendarProjects(rows)
+      projectsFailed = false
+    } catch {
+      guard !Task.isCancelled, api.isActive else { return }
+      projects = CalendarProjects([])
+      projectsFailed = true
+    }
+    loadingProjects = false
   }
 
   private func create() {
+    guard canCreate else { return }
     let said = name.trimmingCharacters(in: .whitespacesAndNewlines)
     var body = ["name": said, "kind": project.isEmpty ? "team" : "project"]
     if !project.isEmpty { body["projectId"] = project }
