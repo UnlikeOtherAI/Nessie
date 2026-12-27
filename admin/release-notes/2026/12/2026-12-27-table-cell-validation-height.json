@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Correct a table cell after a validation error",
+  "changes": [
+    "In the web grid, an error message now appears below the cell without shrinking the field or hiding what you typed."
+  ]
+}
