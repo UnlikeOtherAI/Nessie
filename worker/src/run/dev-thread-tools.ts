@@ -31,11 +31,16 @@ import { authorizeDevThread } from './dev-thread-authority.js'
 const id = z.string().uuid()
 const message = z.string().min(1).max(20_000)
 const linkArgs = z.object({ sessionId: id }).strict()
-const token = z.string().regex(/^(?:[a-f0-9]{64}|[a-f0-9]{8}-[a-f0-9]{4}-8[a-f0-9]{3}-a[a-f0-9]{3}-[a-f0-9]{12})$/)
+const importRef = z.string().regex(/^[a-f0-9]{8}-[a-f0-9]{4}-8[a-f0-9]{3}-a[a-f0-9]{3}-[a-f0-9]{12}$/)
+// Older in-flight tool calls can still identify a copy by its original fingerprint.
+const importSelector = { importRef: importRef.optional(), importToken: z.string().regex(/^[a-f0-9]{64}$/).optional() }
+const relinkArgs = linkArgs.extend({ ...importSelector, settleOnly: z.literal(true).optional() })
+  .refine(input => !!input.importRef !== !!input.importToken)
 const readArgs = linkArgs.extend({
   limit: z.number().int().min(1).max(100).default(15), before: z.string().optional(), after: z.string().optional(),
-  mergedEvidence: z.boolean().optional(), imports: z.boolean().optional(), importToken: token.optional(),
-}).refine(input => !input.importToken || input.imports, 'Use importToken with imports:true.')
+  mergedEvidence: z.boolean().optional(), imports: z.boolean().optional(), ...importSelector,
+}).refine(input => !(input.importToken && input.importRef), 'Select only one copy.')
+  .refine(input => !(input.importRef || input.importToken) || input.imports, 'Use importRef with imports:true.')
   .refine(input => !(input.imports && input.mergedEvidence), 'Check imports and merged evidence separately.')
   .refine(input => !(input.imports || input.mergedEvidence)
     || (input.before === undefined && input.after === undefined),
@@ -52,11 +57,12 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
   if (name === 'dev_thread_provision') return provisionDecision(ctx, args)
   if (!mcpSecrets) throw new Error('T3 Code connections are unavailable.')
   const read = name === 'dev_thread_read' ? readArgs.parse(args) : undefined
-  const relink = linkArgs.extend({ importToken: token, settleOnly: z.literal(true).optional() }).safeParse(args)
+  const relink = relinkArgs.safeParse(args)
   if (name === 'dev_thread_recover' && !relink.success) {
-    if (args && typeof args === 'object' && ('sessionId' in args || 'importToken' in args || 'settleOnly' in args)) {
+    if (args && typeof args === 'object'
+      && ('sessionId' in args || 'importRef' in args || 'importToken' in args || 'settleOnly' in args)) {
       throw new Error('Use dev_thread_read with the original sessionId and imports:true. '
-        + 'For a verified idle copy, retry dev_thread_recover with only sessionId and its current importToken. '
+        + 'For a verified idle copy, retry dev_thread_recover with only sessionId and its current importRef. '
         + 'For cleanup after merge and release, also pass settleOnly:true. Verify the settlement receipt.')
     }
     return recoverTicketThread(ctx, args, connect, readRoutes)
@@ -101,9 +107,9 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       ownerUserId: auth.ownerUserId, encryption: ctx.executorCommandEncryptionSecret }
     ctx.consumedSources.addHostOutputScope(launchConversationScope(ctx.channel.id))
     if (name === 'dev_thread_recover' && relink.success) {
-      return relinkImport(ctx, deps, relink.data.importToken, relink.data.settleOnly)
+      return relinkImport(ctx, deps, relink.data.importRef ?? relink.data.importToken!, relink.data.settleOnly)
     }
-    return inspectImports(ctx, deps, read?.importToken)
+    return inspectImports(ctx, deps, read?.importRef ?? read?.importToken)
   }
   const coordinated = writer && await coordinationSession(prisma, writer)
   if (name === 'dev_thread_move') {

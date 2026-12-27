@@ -1,7 +1,7 @@
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
 const sessionId = { type: 'string', description: 'The session id Nessie returned when it started the ticket thread.' }
-const importToken = { type: 'string', description: 'Copy the exact importToken returned for this verified copy by '
+const importRef = { type: 'string', description: 'Copy the exact importRef returned for this verified copy by '
   + 'dev_thread_read with imports:true. Read it again after a turn changes.' }
 const requestKey = { type: 'string', format: 'uuid', description: 'A UUID for this operation. Reuse it on retry.' }
 const sourceDelegationIds = { type: 'array', maxItems: 20, items: { type: 'string', format: 'uuid' },
@@ -43,10 +43,10 @@ export const DEV_THREAD_TOOLS = [
     'Recover a ticket thread after losing the reply to a start request.',
     'Reuse the request key from dev_machines. Set refresh to follow a model change or a completed T3 move. '
     + 'The new Computer must have the same owner and repository and its own team grant. Alternatively pass only '
-    + 'sessionId and importToken to select a verified idle import. For an already merged and released writer, '
+    + 'sessionId and importRef to select a verified idle import. For an already merged and released writer, '
     + 'add settleOnly:true to request cleanup of that copy without reading private turns. Verify the receipt.',
     { taskId: { type: 'string', format: 'uuid' }, environmentId: { type: 'string', format: 'uuid' }, requestKey,
-      refresh: { type: 'boolean' }, sessionId, importToken, settleOnly: { type: 'boolean' } }, [], false),
+      refresh: { type: 'boolean' }, sessionId, importRef, settleOnly: { type: 'boolean' } }, [], false),
   tool('dev_thread_provision', 'Ask the Computer owner about setup',
     'Ask the Computer owner to approve setup for a ticket.',
     'Ask for a human decision before an operator installs a dependency or SDK or provisions a Computer. For a standalone start, omit taskId and environmentId. Setup still requires the owner’s decision.',
@@ -124,9 +124,9 @@ export const DEV_THREAD_TOOLS = [
     + 'After the session ends, for example because its pull request merged, dev_machines still returns its endedSessionId. '
     + 'Use mergedEvidence: true with only sessionId to verify merged PRs, checks and base ancestry directly on the host, '
     + 'even if the original T3 session is offline. Null ancestry is unknown. With imports:true inspect verified destinations, '
-    + 'their shareable work and pending questions. Pass importToken to inspect one copy. Check imports and merged '
+    + 'their shareable work and pending questions. Pass importRef to inspect one copy. Check imports and merged '
     + 'evidence separately. Only activity uses limit, before and after. Never duplicate a busy writer.',
-    { sessionId, imports: { type: 'boolean' }, importToken, mergedEvidence: { type: 'boolean' },
+    { sessionId, imports: { type: 'boolean' }, importRef, mergedEvidence: { type: 'boolean' },
       before: { type: 'string' }, after: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 100 } },
     ['sessionId'], true),
   tool('dev_thread_wait', 'Wait for ticket thread', 'Wait up to 30 seconds for a linked ticket thread.', null,

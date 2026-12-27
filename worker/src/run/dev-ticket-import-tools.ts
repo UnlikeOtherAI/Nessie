@@ -105,15 +105,15 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
     await authorize(ctx, deps, c)
     const otherPullRequest = deps.writer.releasedAt ? await otherWork(deps, c).catch(() => true) : undefined
     candidates.push({ otherPullRequest, environmentId: c.env.id, threadId: t.threadId, link: publicThreadUrl(t.link),
-      importToken: importReference(c.token), busy: !idle(t), settled: t.settled,
+      importRef: importReference(c.token), busy: !idle(t), settled: t.settled,
       pending: t.pendingRequestCount, ...detail })
   }
   return { sessionId: deps.writer.id, candidates, incomplete: scan.incomplete,
     status: !chosen ? candidates.length ? 'ambiguous' : 'unavailable' : !idle(chosen.page.thread) ? 'busy' : 'verified',
     notice: chosen ? 'Read only. For a verified idle copy after merge and release, use dev_thread_recover '
-      + 'with the original sessionId, its importToken and settleOnly:true. Verify the receipt. '
+      + 'with the original sessionId, its importRef and settleOnly:true. Verify the receipt. '
       + 'Never duplicate a writer.'
-      : candidates.length ? 'Inspect a verified copy by importToken. Confirm the intended destination before relinking.' : retry }
+      : candidates.length ? 'Inspect by importRef. Confirm the intended destination before relinking.' : retry }
 }
 
 export async function relinkImport(ctx: BuiltinToolRuntimeContext, deps: Discovery, ref: string, settleOnly = false) {
