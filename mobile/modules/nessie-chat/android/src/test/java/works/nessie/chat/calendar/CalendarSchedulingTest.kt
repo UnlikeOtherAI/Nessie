@@ -9,6 +9,7 @@ class CalendarSchedulingTest {
     @Test
     fun onlyExplicitMeetingAccessOrAGuidedRefusalIsValid() {
         assertNull(MeetingAccess(null).refusal)
+        assertEquals("no_provider", MeetingAccess("no_provider").refusal)
         for (reason in listOf("not_connected", "needs_permission", "needs_reauthorization", "ambiguous")) {
             assertEquals(reason, MeetingAccess(reason).refusal)
         }

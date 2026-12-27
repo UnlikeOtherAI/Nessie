@@ -3,6 +3,6 @@
   "audience": "system",
   "title": "Check your calendar before entering meeting details",
   "changes": [
-    "Schedule a meeting now tells you up front if you need to connect Google Calendar or Outlook, allow changes, sign in again or resolve a choice between calendars. Open Connected accounts from the message to fix it."
+    "Schedule a meeting now tells you up front if you need to connect Google Calendar or Outlook, allow changes, sign in again or resolve a choice between calendars. The message links to Connected accounts for setup. If neither calendar provider is available, the message explains that you can’t connect one here."
   ]
 }

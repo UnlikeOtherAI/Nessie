@@ -20,7 +20,7 @@ func calendarPerson(_ person: ChatValue) -> String {
 
 /// A meeting needs the reader's own write access, even when their calendar is absent from the week.
 enum CalendarMeetingAccess: Equatable {
-  case checking, ready, setup(String), failed
+  case checking, ready, setup(String), unavailable, failed
 
   static func refusal(_ reason: String) -> String? {
     ["not_connected", "needs_permission", "needs_reauthorization", "ambiguous"].contains(reason) ? reason : nil
@@ -32,6 +32,7 @@ enum CalendarMeetingAccess: Equatable {
       return
     }
     if value == .null { self = .ready }
+    else if value.text == "no_provider" { self = .unavailable }
     else if let reason = Self.refusal(value.text) { self = .setup(reason) }
     else { self = .failed }
   }

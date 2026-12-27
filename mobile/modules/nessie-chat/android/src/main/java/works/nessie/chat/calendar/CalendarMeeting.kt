@@ -44,6 +44,7 @@ internal fun MeetingEditor(
                 access.loading -> NessieSpinner(label = session.copy("Loading…"))
                 access.failed -> NessieErrorState(session.cal("schedule.accessFailed"), layout = NessieStateLayout.Inline,
                     onRetry = { accessAttempt++ })
+                reason == "no_provider" -> NessieNotice(session.cal("yours.noProvider"), tone = NessieTone.Warning)
                 reason != null -> MeetingSetup(session, reason, openAccounts)
             }
         }

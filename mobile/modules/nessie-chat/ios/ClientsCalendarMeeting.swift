@@ -77,6 +77,7 @@ struct ClientsCalendarMeeting: View {
         switch access {
         case .checking: NessieSpinner(calendarText("schedule.title"))
         case .failed: NessieErrorState(calendarText("schedule.accessFailed")) { attempt += 1 }
+        case .unavailable: NessieNotice(calendarText("yours.noProvider"), tone: .warning).nessiePageMargin()
         case .setup(let reason): setup(reason)
         case .ready: fields.disabled(busy)
         }

@@ -13,7 +13,7 @@ private val meetingRefusals = setOf("not_connected", "needs_permission", "needs_
 /** The organiser's own meeting access, independent of the visible week and of calendar sharing. */
 internal data class MeetingAccess(val refusal: String?) {
     init {
-        require(refusal == null || refusal in meetingRefusals)
+        require(refusal == null || refusal == "no_provider" || refusal in meetingRefusals)
     }
 }
 

@@ -3,6 +3,7 @@ import { MeetingAccessSchema, MeetingCreateSchema } from '@nessie/schemas'
 import type { TeamCalendarWeekDeps } from '@nessie/team-admin'
 
 import { createApiResponse, parseInput, parseOutput, sendApiError } from '../lib/api.js'
+import { isCommsProviderConnectable } from '../services/comms/oauth-config.js'
 import { readMeetingAccess, scheduleMeetingForPerson } from '../services/team-calendar.js'
 import { publishDirectoryChange } from '../realtime/publish-invalidation.js'
 import type { RouteDeps } from './types.js'
@@ -17,8 +18,11 @@ import type { RouteDeps } from './types.js'
 export const registerTeamCalendarMeetingRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
-  options: { fetch?: TeamCalendarWeekDeps['fetch'] } = {},
+  options: { fetch?: TeamCalendarWeekDeps['fetch']; canConnectCalendar?: () => boolean } = {},
 ): void => {
+  const canConnectCalendar = options.canConnectCalendar ?? (() =>
+    isCommsProviderConnectable('google') || isCommsProviderConnectable('microsoft'))
+
   app.get('/api/v1/comms/calendar/meetings/access', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext) return reply
@@ -29,7 +33,8 @@ export const registerTeamCalendarMeetingRoutes = (
       sendApiError(reply, 409, 'TEAM_REQUIRED', 'Choose a team to schedule a meeting.')
       return reply
     }
-    return createApiResponse(parseOutput(MeetingAccessSchema, access))
+    const refusal = access.refusal === 'not_connected' && !canConnectCalendar() ? 'no_provider' : access.refusal
+    return createApiResponse(parseOutput(MeetingAccessSchema, { refusal }))
   })
 
   app.post('/api/v1/comms/calendar/meetings', async (request, reply) => {

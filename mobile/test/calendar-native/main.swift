@@ -52,6 +52,8 @@ func entry(_ event: ChatValue) -> PlanEntry {
   return entry
 }
 expectEqual(CalendarMeetingAccess(json("{'refusal':null}")), .ready)
+expectEqual(CalendarMeetingAccess(json("{'refusal':'no_provider'}")), .unavailable)
+expectEqual(CalendarMeetingAccess.refusal("no_provider"), nil)
 for reason in ["not_connected", "needs_permission", "needs_reauthorization", "ambiguous"] {
   expectEqual(CalendarMeetingAccess(json("{'refusal':'\(reason)'}")), .setup(reason))
 }

@@ -1,5 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
-import { MEETING_MAX_GUESTS, MeetingCreateSchema, type MeetingRefusal, type TeamCalendarRosterPerson } from '@nessie/schemas'
+import {
+  MEETING_MAX_GUESTS, MeetingCreateSchema, type MeetingAccess, type MeetingRefusal, type TeamCalendarRosterPerson,
+} from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -18,15 +20,17 @@ import { dayKey } from './days'
 const localInputValue = (date: Date): string =>
   `${dayKey(date)}T${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
 
-const MeetingSetup = ({ reason }: { reason: MeetingRefusal }) => {
+const MeetingSetup = ({ reason }: { reason: NonNullable<MeetingAccess['refusal']> }) => {
   const { t } = useTranslation('teamCalendar')
   const openRoute = useOpenRoute()
   return (
     <div className="tcal-schedule-refusal" data-meeting-refusal={reason} role="alert">
-      <p>{t(`schedule.refusal.${reason}`)}</p>
-      <button className="admin-button" onClick={() => void openRoute('/settings/accounts?tab=mail')} type="button">
-        {t('schedule.openAccounts')}
-      </button>
+      <p>{reason === 'no_provider' ? t('yours.noProvider') : t(`schedule.refusal.${reason}`)}</p>
+      {reason !== 'no_provider' ? (
+        <button className="admin-button" onClick={() => void openRoute('/settings/accounts?tab=mail')} type="button">
+          {t('schedule.openAccounts')}
+        </button>
+      ) : null}
     </div>
   )
 }

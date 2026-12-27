@@ -84,8 +84,10 @@ creation and checks that a credential row exists for that connection. A missing
 row requires signing in again. It never reads token values, calls providers or uses
 the rows on screen, sharing choices, calendar read status or calendars kept
 in Nessie. An extra read-only account is fine. A failed check offers Retry
-with the original time and guests. Connected accounts is the place to fix
-setup. Creating still checks access again.
+with the original time and guests. The access check returns `no_provider`
+when the organiser has no connection and this installation offers neither
+Google nor Microsoft. In that case the dialog explains why setup is unavailable
+and omits the link to Connected accounts. Creating still checks access again.
 
 - Finder: `findCommonFreeTime` (`@nessie/schemas` `free-time.ts`) — shared by UI "Free for all" and agent tool. Returns stretches where checkable people are inside working hours and free, plus checked, `unknown` (never counted free), and unset-hours lists. Fallback hours: reader's (UI) / asker's (agent) / any hour (neither).
 - Creator: `createCalendarEvent` (`@nessie/team-admin` `calendar-meeting.ts`) → `POST /api/v1/comms/calendar/meetings` (`team-calendar-meetings.ts`) and agent `calendar_event_create`. Writes **organiser's own calendar only** (Google/MS sends invites). Guests via `useTeamGuestAddresses` (deduped, organiser excluded).

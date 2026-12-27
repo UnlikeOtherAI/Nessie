@@ -288,5 +288,7 @@ export const MeetingRefusalSchema = z.enum(['not_connected', 'needs_permission',
 export type MeetingRefusal = z.infer<typeof MeetingRefusalSchema>
 
 /** Only the organiser's setup, independent of which people's calendars are on screen. */
-export const MeetingAccessSchema = z.object({ refusal: MeetingRefusalSchema.nullable() }).strict()
+export const MeetingAccessSchema = z.object({
+  refusal: MeetingRefusalSchema.or(z.literal('no_provider')).nullable(),
+}).strict()
 export type MeetingAccess = z.infer<typeof MeetingAccessSchema>

@@ -16,8 +16,11 @@ export const checkMeetingAccess = async ({ page, goto, en, dayKey, person }) => 
   const dialog = page.getByRole('dialog', { name: en.schedule.title })
   const show = page.getByRole('button', { name: en.schedule.open, exact: true })
   const checkSetup = async () => {
-    await dialog.getByText(en.schedule.refusal[outcome], { exact: true }).waitFor()
-    await dialog.getByRole('button', { name: en.schedule.openAccounts }).waitFor()
+    const unavailable = outcome === 'no_provider'
+    await dialog.getByText(unavailable ? en.yours.noProvider : en.schedule.refusal[outcome], { exact: true }).waitFor()
+    const accounts = dialog.getByRole('button', { name: en.schedule.openAccounts })
+    if (unavailable) assert.equal(await accounts.count(), 0)
+    else await accounts.waitFor()
     assert.equal(await dialog.getByLabel(en.schedule.what).count(), 0)
     assert.equal(await dialog.getByText(en.schedule.howItWorks).count(), 0)
     assert.equal(await dialog.getByRole('button', { name: en.schedule.create }).count(), 0)
@@ -30,7 +33,7 @@ export const checkMeetingAccess = async ({ page, goto, en, dayKey, person }) => 
   await checkSetup()
   assert.equal(new URL(page.url()).searchParams.has('guest'), false)
   assert.equal(new URL(page.url()).searchParams.has('schedule'), false)
-  for (const reason of ['needs_permission', 'needs_reauthorization', 'ambiguous']) {
+  for (const reason of ['no_provider', 'needs_permission', 'needs_reauthorization', 'ambiguous']) {
     outcome = reason
     await show.click()
     await checkSetup()
