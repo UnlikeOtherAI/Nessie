@@ -1128,6 +1128,7 @@
       "retention": "Bereits gelesene E-Mails bleiben bei dieser App, nach ihren eigenen Datenschutz- und Aufbewahrungsregeln. Ein Widerruf beendet weiteres Lesen, löscht aber nicht, was die App behalten hat.",
       "noneToChoose": "Du hast in {{team}} kein Postfach, das eine App lesen kann.",
       "loadFailed": "Deine Postfächer konnten nicht geladen werden.",
+      "chooseAgain": "Die Postfachauswahl ist nicht mehr gültig. Wähle die Postfächer erneut aus.",
       "loading": "Postfächer werden geladen…",
       "personal": "Deins",
       "shared": "Mit dem Team geteilt",

@@ -1130,6 +1130,7 @@
       "retention": "El correo que ya ha leído se queda en esa app, según sus propias normas de privacidad y conservación. Revocar detiene las lecturas siguientes, pero no borra lo que haya guardado.",
       "noneToChoose": "No tienes en {{team}} ningún buzón que una app pueda leer.",
       "loadFailed": "No se han podido cargar tus buzones.",
+      "chooseAgain": "La selección de buzones ya no es válida. Vuelve a elegir los buzones.",
       "loading": "Cargando buzones…",
       "personal": "Tuyo",
       "shared": "Compartido con el equipo",

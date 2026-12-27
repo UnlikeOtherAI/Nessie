@@ -5,7 +5,6 @@ import { activeTeam } from '../../../lib/teams'
 import { AuthorizeProgramTeams } from './AuthorizeProgramTeams'
 import { countOtherProgramTeams } from './authorization-team-steps'
 import { FormError } from '../../shared/FormActions'
-import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { Card } from '../../shared/Card'
 import { KeyValueList } from '../../shared/KeyValueList'
 import { SectionLabel } from '../../primitives/SectionLabel'
@@ -44,7 +43,8 @@ export const PairedAgentDetail = ({ credential, ownCredential = false }: PairedA
   const [all, setAll] = useState(false)
   const currentId = me?.context.teamId
   const selectionKey = credential.id + ':' + currentId
-  const [mailboxes, setMailboxes] = useMailboxSelection(selectionKey)
+  const { mailboxes, setMailboxes, decisionError } = useMailboxSelection(selectionKey)
+  const [actionError, setActionError] = useState<string | null>(null)
   const currentName = activeTeam(me)?.label ?? currentId ?? ''
   const home = currentId === credential.homeTeamId
   const homeTeamName = credential.teams?.find(team => team.id === credential.homeTeamId)?.name
@@ -94,23 +94,28 @@ export const PairedAgentDetail = ({ credential, ownCredential = false }: PairedA
 
       {ownCredential && !credential.resourceTeamId && lifecycle === 'active' && currentId ? <Card as="section">
         <SectionLabel>{t('pairedAgents.teamsTitle')}</SectionLabel>
-        {credential.allTeams ? <p>{t('pairedAgents.allTeamsWarning')}</p> : <>
-          <p>{!home && homeTeamName
-            ? t(connected ? 'pairedAgents.manageTeamsConnectedHome' : 'pairedAgents.manageTeamsOtherHome',
-              { home: homeTeamName, team: currentName })
-            : t('pairedAgents.manageTeams')}</p>
-          {home ? <AuthorizeProgramTeams all={all} currentTeam={currentName} otherTeamCount={otherTeamCount}
-            selectedSummary={credential.teams?.map(team => team.name).join(', ')} showHeading={false} onChange={setAll} /> : null}
-        </>}
-        {!connected && hasMailScope(credential.scopes) ? <MailboxChoices onSelectedChange={setMailboxes}
-          selected={mailboxes} requestKey={selectionKey} /> : null}
+        <fieldset className="min-w-0" disabled={expand.isPending}>
+          {credential.allTeams ? <p>{t('pairedAgents.allTeamsWarning')}</p> : <>
+            <p>{!home && homeTeamName
+              ? t(connected ? 'pairedAgents.manageTeamsConnectedHome' : 'pairedAgents.manageTeamsOtherHome',
+                { home: homeTeamName, team: currentName })
+              : t('pairedAgents.manageTeams')}</p>
+            {home ? <AuthorizeProgramTeams all={all} currentTeam={currentName} otherTeamCount={otherTeamCount}
+              selectedSummary={credential.teams?.map(team => team.name).join(', ')} showHeading={false} onChange={setAll} /> : null}
+          </>}
+          {!connected && hasMailScope(credential.scopes) ? <MailboxChoices onSelectedChange={setMailboxes}
+            selected={mailboxes} requestKey={selectionKey} /> : null}
+        </fieldset>
         {(!credential.allTeams && home && all) || !connected ? <button className="admin-button admin-button-primary"
-          disabled={expand.isPending} onClick={() => expand.mutate({
-            credentialId: credential.id, teamId: currentId, mode: !credential.allTeams && home && all ? 'all' : 'current',
-            ...(!connected && mailboxes.length ? { mailboxSelections: mailboxes } : {}),
-          })} type="button">{credential.allTeams ? t('pairedAgents.approveTeamSeparately', { team: currentName })
+          disabled={expand.isPending} onClick={() => {
+            setActionError(null)
+            expand.mutate({
+              credentialId: credential.id, teamId: currentId, mode: !credential.allTeams && home && all ? 'all' : 'current',
+              ...(!connected && mailboxes.length ? { mailboxSelections: mailboxes } : {}),
+            }, { onError: error => setActionError(decisionError(error)) })
+          }} type="button">{credential.allTeams ? t('pairedAgents.approveTeamSeparately', { team: currentName })
             : all && home ? t('pairedAgents.enableAllTeams') : t('pairedAgents.addTeam', { team: currentName })}</button> : null}
-        {expand.error ? <FormError>{formErrorMessage(expand.error, t('pairedAgents.decisionFailed'))}</FormError> : null}
+        <FormError>{actionError}</FormError>
       </Card> : null}
 
       {(ownCredential && credential.scopes.includes('mail_read'))

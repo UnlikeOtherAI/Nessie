@@ -2,7 +2,7 @@ import { AuthorizeProgramTeams } from './AuthorizeProgramTeams'
 import { countOtherProgramTeams } from './authorization-team-steps'
 import { activeTeam } from '../../../lib/teams'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   useDecideAgentAuthorization,
@@ -32,11 +32,15 @@ type PairAgentDialogProps = {
  */
 export function usePairAgent({ initialCode, onClose, open }: PairAgentDialogProps) {
   const { t } = useTranslation('settings')
-  // Held compact (no dash): the input renders the grouping, and the server
-  // normalises either shape.
   const { me } = useAuthSession()
   const [allTeams, setAllTeams] = useState(false)
-  const [code, setCode] = useState('')
+  // Re-entering a cancelled code starts a new review. Retrying a refused
+  // save without editing the code keeps the choices the person just made.
+  const [{ code, review }, setCode] = useReducer(
+    (entry: { code: string; review: number }, code: string) => ({ code, review: entry.review + 1 }),
+    { code: '', review: 0 },
+  )
+  const reviewKey = `device:${review}:${me?.context.teamId ?? ''}`
   const [decided, setDecided] = useState<'allowed' | 'refused' | null>(null)
   // A failed decision has to be visible: silently leaving a credential live is
   // the one outcome a person must never be left guessing at.
@@ -56,10 +60,9 @@ export function usePairAgent({ initialCode, onClose, open }: PairAgentDialogProp
     () => pending.data?.requestedScopes ?? [],
     [pending.data?.requestedScopes],
   )
-  const selection = useGrantedScopes(requested, code)
+  const selection = useGrantedScopes(requested, reviewKey)
   const { granted } = selection
-  // A device pairing covers the one team it is approved in.
-  const [mailboxes, setMailboxes] = useMailboxSelection(`device:${code}`)
+  const { mailboxes, setMailboxes, decisionError } = useMailboxSelection(reviewKey)
 
   // The agent prints a `verification_uri_complete` carrying the code, so
   // arriving from it should land on the decision, not on a form to retype it.
@@ -73,11 +76,15 @@ export function usePairAgent({ initialCode, onClose, open }: PairAgentDialogProp
   const otherTeamCount = useMemo(() => countOtherProgramTeams(me), [me])
   const canReview = complete && Boolean(pending.data) && !pending.isError
 
-  const close = () => {
+  const changeCode = (next: string) => {
     chooseAllTeams(false)
-    setCode('')
+    setCode(next)
     setDecided(null)
     setActionError(null)
+  }
+
+  const close = () => {
+    changeCode('')
     onClose()
   }
 
@@ -96,19 +103,19 @@ export function usePairAgent({ initialCode, onClose, open }: PairAgentDialogProp
         userCode: code,
       },
       {
-        onError: () => setActionError(t('pairedAgents.decisionFailed')),
+        onError: (error) => setActionError(decisionError(error)),
         onSuccess: () => setDecided(approve ? 'allowed' : 'refused'),
       },
     )
   }
 
-  return { t, me, allTeams, code, setCode, decided, setDecided, actionError, setActionError, firstInput, complete,
+  return { t, me, allTeams, code, changeCode, reviewKey, decided, actionError, firstInput, complete,
     pending, decide, teamAvatar, chooseAllTeams, selection, granted, mailboxes, setMailboxes, tenantReady, canReview,
     close, submit, otherTeamCount }
 }
 
 export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogProps) => {
-  const { t, me, allTeams, code, setCode, decided, setDecided, actionError, setActionError, firstInput, complete,
+  const { t, me, allTeams, code, changeCode, reviewKey, decided, actionError, firstInput, complete,
     pending, decide, teamAvatar, chooseAllTeams, selection, granted, mailboxes, setMailboxes, tenantReady, canReview,
     close, submit, otherTeamCount } = usePairAgent({ initialCode, onClose, open })
   return (
@@ -143,12 +150,7 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
           disabled={decide.isPending || Boolean(decided)}
           initialFocusRef={firstInput}
           label={t('pairedAgents.code')}
-          onChange={(next) => {
-            setDecided(null)
-            setActionError(null)
-            chooseAllTeams(false)
-            setCode(next)
-          }}
+          onChange={changeCode}
           value={code}
           size="large"
         />
@@ -179,9 +181,10 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
           <PairingDecision
             clientName={pending.data.clientName}
             credentialExpiresAt={pending.data.credentialExpiresAt}
+            disabled={decide.isPending}
             lastsWhileUsed={pending.data.lastsWhileUsed === true}
             {...selection}
-            mail={{ onSelectedChange: setMailboxes, requestKey: `device:${code}`, selected: mailboxes }}
+            mail={{ onSelectedChange: setMailboxes, requestKey: reviewKey, selected: mailboxes }}
             // The old copy said "Untrusted — this name is whatever the agent
             // calls itself", which is exactly right and reads as jargon. The
             // fact survives; the word does not.

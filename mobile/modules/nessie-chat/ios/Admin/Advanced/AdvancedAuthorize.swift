@@ -10,7 +10,6 @@ struct AdvancedAuthorizeProgram: View {
   @StateObject private var actions = AdvancedActions()
   @StateObject private var consent = AdvancedConsent()
   @State private var returning: String?
-  @State private var mailVersion = 0
 
   var body: some View {
     VStack(alignment: .leading, spacing: NessieSpace.s16) {
@@ -90,7 +89,7 @@ struct AdvancedAuthorizeProgram: View {
       if mail {
         AdvancedMailChoices(
           session: session, request: request, chosen: $consent.mailboxes, busy: actions.busy != nil,
-          version: mailVersion)
+          version: consent.mailVersion)
       }
       AdvancedOutcome(actions: actions)
       AdvancedButton(addition(mail), variant: .primary, loading: actions.busy == "add") {
@@ -180,12 +179,6 @@ struct AdvancedAuthorizeProgram: View {
   private func write(_ id: String, _ work: @escaping @MainActor () async throws -> Void) {
     actions.run(
       id, saying: adminText("settings.pairedAgents.decisionFailed"),
-      recover: { error in
-        if (error as? ChatFailure)?.code == "MAILBOX_SELECTION_INVALID" {
-          consent.mailboxes = []
-          mailVersion += 1
-        }
-        return nil
-      }, work: work)
+      recover: consent.recoverMailboxes, work: work)
   }
 }

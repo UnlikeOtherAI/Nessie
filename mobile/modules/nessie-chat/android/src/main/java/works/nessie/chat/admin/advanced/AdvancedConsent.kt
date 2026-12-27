@@ -18,6 +18,15 @@ internal class AdvancedConsent {
         private set
     var avatar by mutableStateOf(false)
     var mailboxes by mutableStateOf(setOf<String>())
+    var mailVersion by mutableIntStateOf(0)
+        private set
+
+    fun recoverMailboxes(error: Exception, chooseAgain: String): String? {
+        if (advancedCode(error) != "MAILBOX_SELECTION_INVALID") return null
+        mailboxes = emptySet()
+        mailVersion++
+        return chooseAgain
+    }
 
     private val offered: List<String>
         get() {
@@ -113,7 +122,9 @@ internal fun AdvancedConsentControls(session: AdminSession, consent: AdvancedCon
     )
     ConsentTeams(session, consent, request, busy)
     ConsentPermissions(session, consent, program, busy)
-    if (consent.readsMail) AdvancedMailChoices(session, program, consent.mailboxes, { consent.mailboxes = it }, busy)
+    if (consent.readsMail) AdvancedMailChoices(
+        session, program, consent.mailboxes, { consent.mailboxes = it }, busy, version = consent.mailVersion,
+    )
 }
 
 @Composable
@@ -212,8 +223,7 @@ internal fun AdvancedMailChoices(
         tone = NessieTone.Warning,
     )
     AdvancedRead(
-        session, "mail-choices-$request", session.adminText("settings.pairedAgents.mail.loadFailed"),
-        version = version,
+        session, "mail-choices-$request-$version", session.adminText("settings.pairedAgents.mail.loadFailed"),
         load = {
             val boxes = session.envelope(AdvancedProgramRules.BASE + "mailboxes").rows("data")
             onChange(latest.intersect(boxes.map { it.text("selectionToken") }.toSet()))
@@ -294,7 +304,10 @@ internal fun AdvancedPairProgram(session: AdminSession, code: String, close: () 
         AdvancedOutcome(actions)
         AdvancedConsentDecision(session, consent, actions.busy != null) { approve ->
             val body = consent.decision(approve, session.viewer).put("userCode", reviewing)
-            actions.run("decide", session.adminText("settings.pairedAgents.decisionFailed"), exactly = true) {
+            actions.run(
+                "decide", session.adminText("settings.pairedAgents.decisionFailed"), exactly = true,
+                recover = { consent.recoverMailboxes(it, session.adminText("settings.pairedAgents.mail.chooseAgain")) },
+            ) {
                 session.post(AdvancedProgramRules.BASE + "decide", body)
                 allowed = approve
             }

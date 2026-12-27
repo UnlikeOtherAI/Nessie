@@ -94,7 +94,7 @@
     "heading": "Otázky o vašej pošte",
     "intro": "Aplikácia môže pracovať so schránkami, ktoré ste pripojili k Nessie, a odpovedať napríklad na otázku „Do ktorej schránky prišla upravená ponuka?“. Nastavíte to v <strong>Vaše nastavenia › Zabezpečenie › Nessie MCP</strong>. Kým to nepovolíte, aplikácia nečíta žiadnu poštu:",
     "items": [
-      "<strong>Každú schránku označujete sami.</strong> Na obrazovke schválenia označte <strong>Čítať vybrané schránky</strong> a potom každú schránku, ktorú aplikácia smie čítať. Pri každej vidíte adresu a či je vaša, alebo zdieľaná s tímom. Na začiatku nie je označená žiadna a každý ďalší tím má vlastnú voľbu.",
+      "<strong>Každú schránku označujete sami.</strong> Na obrazovke schválenia označte <strong>Čítať vybrané schránky</strong> a potom každú schránku, ktorú aplikácia smie čítať. Pri každej vidíte adresu a či je vaša, alebo zdieľaná s tímom. Na začiatku nie je označená žiadna a každý ďalší tím má vlastnú voľbu. Ak zmeníte párovací kód, znovu otvoríte okno alebo uplynie platnosť výberu, vyberte poštové schránky znova.",
       "<strong>Zmeniť zoznam schránok.</strong> Otvorte <strong>Vaše nastavenia › Zabezpečenie › Nessie MCP</strong>, zrušte program a znova ho pripojte s novým výberom. Novo pripojené schránky zostanú nezaškrtnuté.",
       "<strong>Zmeny a odosielanie sú samostatné oprávnenia.</strong> Čítanie umožní aplikácii prehľadávať vybrané schránky bez ďalšieho pýtania. Triediť poštu, pripravovať koncepty alebo odosielať môže len vtedy, keď to tiež povolíte. Odoslanie sa dá 15 sekúnd vrátiť.",
       "<strong>E-mailové kanály v Clients sú osobitne.</strong> Konverzácie kanála aplikácia číta s oprávnením <strong>Čítať Clients</strong>, a len to, čo Clients prijal."

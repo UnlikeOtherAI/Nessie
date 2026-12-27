@@ -94,7 +94,7 @@
     "heading": "Pitanja o vašoj pošti",
     "intro": "Aplikacija može raditi sa sandučadima koje ste povezali s Nessiejem i odgovarati na pitanja poput „U koje je sanduče stigla izmenjena ponuda?“. Podesite to u <strong>Vaše postavke › Sigurnost › Nessie MCP</strong>. Aplikacija ne čita poštu dok to ne dozvolite:",
     "items": [
-      "<strong>Vi označavate svaki sandučić.</strong> Na ekranu za odobrenje označite <strong>Čitanje izabranih sandučića</strong>, a zatim svaki sandučić koji aplikacija sme da čita. Vidite adresu svakog i da li je vaš ili deljen sa timom. Na početku ništa nije označeno, a svaki dodatni tim dobija sopstveni izbor.",
+      "<strong>Vi označavate svaki sandučić.</strong> Na ekranu za odobrenje označite <strong>Čitanje izabranih sandučića</strong>, a zatim svaki sandučić koji aplikacija sme da čita. Vidite adresu svakog i da li je vaš ili deljen sa timom. Na početku ništa nije označeno, a svaki dodatni tim dobija sopstveni izbor. Ponovo izaberite poštanske sandučiće ako izmenite kod za uparivanje, ponovo otvorite prozor ili vaš izbor istekne.",
       "<strong>Promijenite spisak poštanskih sandučića.</strong> Otvorite <strong>Vaše postavke › Sigurnost › Nessie MCP</strong>, opozovite program i ponovo ga povežite s novim odabirom. Novo povezani sandučići ostaju neoznačeni.",
       "<strong>Izmene i slanje su zasebne dozvole.</strong> Čitanje omogućava aplikaciji pretragu odabranih sandučadi bez pitanja svaki put. Razvrstavati, pripremati nacrte ili slati može samo ako i to dozvolite. Slanje se može poništiti 15 sekundi.",
       "<strong>Imejl kanali u Klijentima su odvojeni.</strong> Aplikacija čita razgovore kanala uz dozvolu <strong>Čitanje Klijenata</strong>, i samo ono što su Klijenti primili."

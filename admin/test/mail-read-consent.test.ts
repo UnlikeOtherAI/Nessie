@@ -62,7 +62,7 @@ for (const locale of ['en-GB', 'en-US', 'cs', 'de', 'es', 'fr', 'it']) {
     const paired = settings.pairedAgents
     for (const field of ['label', 'detail']) assert.ok(paired.scopes.mail_read[field])
     for (const key of [
-      'chooseTitle', 'automatic', 'retention', 'noneToChoose', 'loadFailed', 'loading', 'personal', 'shared', 'later',
+      'chooseTitle', 'chooseAgain', 'automatic', 'retention', 'noneToChoose', 'loadFailed', 'loading', 'personal', 'shared', 'later',
       'clientsHistory', 'addTeamWithMail', 'addTeamWithoutMail', 'credentialTitle', 'credentialNone',
       'credentialEnded', 'credentialChange',
     ]) assert.ok(paired.mail[key], key)

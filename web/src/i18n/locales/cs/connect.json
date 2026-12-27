@@ -94,7 +94,7 @@
     "heading": "Dotazy na vaši poštu",
     "intro": "Aplikace může pracovat se schránkami, které jste připojili k Nessie, a odpovídat třeba na otázku „Do které schránky přišla upravená nabídka?“. Nastavíte to v <strong>Vaše nastavení › Zabezpečení › Nessie MCP</strong>. Dokud to nepovolíte, aplikace žádnou poštu nečte:",
     "items": [
-      "<strong>Každou schránku zaškrtáváte sami.</strong> Na obrazovce schválení zaškrtněte <strong>Číst vybrané schránky</strong> a pak každou schránku, kterou aplikace smí číst. U každé vidíte adresu a zda je vaše, nebo sdílená s týmem. Na začátku není zaškrtnutá žádná a každý další tým má vlastní volbu.",
+      "<strong>Každou schránku zaškrtáváte sami.</strong> Na obrazovce schválení zaškrtněte <strong>Číst vybrané schránky</strong> a pak každou schránku, kterou aplikace smí číst. U každé vidíte adresu a zda je vaše, nebo sdílená s týmem. Na začátku není zaškrtnutá žádná a každý další tým má vlastní volbu. Pokud změníte párovací kód, znovu otevřete okno nebo vyprší platnost výběru, vyberte schránky znovu.",
       "<strong>Změnit seznam schránek.</strong> Otevřete <strong>Vaše nastavení › Zabezpečení › Nessie MCP</strong>, program odvolejte a znovu ho připojte s novým výběrem. Nově připojené schránky zůstanou nezaškrtnuté.",
       "<strong>Změny a odesílání jsou samostatná oprávnění.</strong> Čtení umožní aplikaci prohledávat vybrané schránky bez dalšího ptaní. Třídit poštu, připravovat koncepty nebo odesílat může jen tehdy, když to také povolíte. Odeslání lze 15 sekund vrátit.",
       "<strong>E-mailové kanály Klientů jsou zvlášť.</strong> Konverzace kanálu aplikace čte s oprávněním <strong>Číst Klienty</strong>, a jen to, co Klienti přijali."

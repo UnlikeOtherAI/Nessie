@@ -219,8 +219,10 @@ struct AdvancedProgramAccess: View {
     actions.run(
       "teams", saying: adminText("settings.pairedAgents.decisionFailed"),
       recover: { error in
-        if (error as? ChatFailure)?.code == "MAILBOX_SELECTION_INVALID" { actions.refresh() }
-        return nil
+        guard (error as? ChatFailure)?.code == "MAILBOX_SELECTION_INVALID" else { return nil }
+        mailboxes = []
+        actions.refresh()
+        return adminText("settings.pairedAgents.mail.chooseAgain")
       },
       work: { [body] in
         try await session.post(path + "/teams", body)

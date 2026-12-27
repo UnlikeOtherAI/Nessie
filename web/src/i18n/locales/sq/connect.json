@@ -94,7 +94,7 @@
     "heading": "Pyetje për postën tuaj",
     "intro": "Një aplikacion mund të punojë me kutitë që keni lidhur me Nessie, për pyetje si “Në cilën kuti mbërriti oferta e rishikuar?”. Vendoseni te <strong>Cilësimet tuaja › Siguria › Nessie MCP</strong>. Aplikacioni nuk lexon postë derisa ta lejoni:",
     "items": [
-      "<strong>Ju shënoni çdo kuti.</strong> Në ekranin e miratimit, shënoni <strong>Lexo kutitë e zgjedhura</strong>, pastaj çdo kuti që aplikacioni mund të lexojë. Shihni adresën e secilës dhe nëse është e juaja apo e ndarë me ekipin. Në fillim nuk është shënuar asgjë, dhe çdo ekip shtesë ka zgjedhjen e vet.",
+      "<strong>Ju shënoni çdo kuti.</strong> Në ekranin e miratimit, shënoni <strong>Lexo kutitë e zgjedhura</strong>, pastaj çdo kuti që aplikacioni mund të lexojë. Shihni adresën e secilës dhe nëse është e juaja apo e ndarë me ekipin. Në fillim nuk është shënuar asgjë, dhe çdo ekip shtesë ka zgjedhjen e vet. Zgjidhni përsëri kutitë postare nëse ndryshoni kodin e çiftimit, rihapni dritaren ose skadon afati i zgjedhjes suaj.",
       "<strong>Ndryshoni listën e kutive postare.</strong> Hapni <strong>Cilësimet tuaja › Siguria › Nessie MCP</strong>, anuloni programin dhe lidheni përsëri me zgjedhjen e re. Kutitë postare të lidhura rishtazi mbeten të pazgjedhura.",
       "<strong>Ndryshimi dhe dërgimi janë leje më vete.</strong> Leximi i lejon aplikacionit të kërkojë në kutitë e zgjedhura pa pyetur çdo herë. Mund të rregullojë, të përgatisë drafte ose të dërgojë vetëm nëse e lejoni edhe këtë. Dërgimi mund të zhbëhet për 15 sekonda.",
       "<strong>Kanalet e email-it te Klientët janë të veçanta.</strong> Aplikacioni lexon bisedat e një kanali me lejen <strong>Lexo Klientët</strong>, dhe vetëm atë që kanë marrë Klientët."

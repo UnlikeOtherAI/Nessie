@@ -11,6 +11,14 @@ final class AdvancedConsent: ObservableObject {
   @Published private(set) var allTeams = false
   @Published var avatar = false
   @Published var mailboxes = Set<String>()
+  @Published private(set) var mailVersion = 0
+
+  func recoverMailboxes(_ error: Error) -> String? {
+    guard (error as? ChatFailure)?.code == "MAILBOX_SELECTION_INVALID" else { return nil }
+    mailboxes = []
+    mailVersion += 1
+    return adminText("settings.pairedAgents.mail.chooseAgain")
+  }
 
   func ask(_ next: ChatValue) {
     request = next
@@ -104,7 +112,8 @@ struct AdvancedConsentControls: View {
     teams
     permissions
     if consent.readsMail {
-      AdvancedMailChoices(session: session, request: program, chosen: $consent.mailboxes, busy: busy)
+      AdvancedMailChoices(
+        session: session, request: program, chosen: $consent.mailboxes, busy: busy, version: consent.mailVersion)
     }
   }
 
@@ -208,7 +217,7 @@ struct AdvancedMailChoices: View {
       adminText("settings.pairedAgents.mail.automatic") + " " + adminText("settings.pairedAgents.mail.retention"),
       tone: .warning)
     AdvancedRead(
-      key: "mail-choices-" + request, version: version,
+      key: "mail-choices-\(request)-\(version)",
       failure: adminText("settings.pairedAgents.mail.loadFailed"),
       load: {
         let boxes = try await session.get(AdvancedProgramRules.base + "mailboxes").items
@@ -316,7 +325,10 @@ struct AdvancedPairProgram: View {
   private func decide(_ approve: Bool) {
     var body = consent.decision(approve, viewer: session.viewer)
     body["userCode"] = reviewing
-    actions.run("decide", saying: adminText("settings.pairedAgents.decisionFailed"), exactly: true) { [body] in
+    actions.run(
+      "decide", saying: adminText("settings.pairedAgents.decisionFailed"), exactly: true,
+      recover: consent.recoverMailboxes
+    ) { [body] in
       try await session.post(AdvancedProgramRules.base + "decide", body)
       allowed = approve
     }

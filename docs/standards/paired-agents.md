@@ -81,8 +81,12 @@ Applies to OAuth clients and device clients requesting `refresh: true` (idle 90 
 
 JSON endpoints advertised under `x-nessie-device-authorization` in protected-resource metadata:
 1. `POST /mcp/auth/device` (optional `"refresh": true`) → `{ device_code, user_code, verification_uri, verification_uri_complete, interval, expires_in }`.
-2. Human allows/denies at `/settings/security?code=<user_code>`.
+2. Human allows/denies at `/settings/security?code=<user_code>`. Editing the code or closing the review discards the choices, even when the same code is entered again. A refused save in the same review keeps the choices for a manual retry.
 3. Poll `POST /mcp/auth/token` (`authorization_pending`/`slow_down`/`expired_token`/`access_denied`) → `nag1_` (plus `refresh_token` + 1 h `expires_in` if `refresh: true`; refresh via `{ "grantType": "refresh_token", "refreshToken": "…" }`).
+
+### Mailbox review
+
+Keep choices fixed while a decision is pending. On `MAILBOX_SELECTION_INVALID`, clear the refused mailbox choices and reload the selected team's list. Keep the other permissions and let the person choose again. This applies to device codes, browser sign-in, a resumed team's mailbox step and adding a team to an existing program. Never resubmit automatically.
 
 ## Clients
 
