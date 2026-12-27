@@ -48,11 +48,13 @@ internal fun CardAppSetup(card: ConversationCard) {
         if (read.loading) NessieSpinner(label = t("Loading…"))
         return
     }
-    NessieCard { AppSetupBody(card, request, path, actions) }
+    NessieCard { AppSetupBody(card, request, path, actions, read.loading) }
 }
 
 @Composable
-private fun AppSetupBody(card: ConversationCard, request: JSONObject, path: String, actions: PageActions) {
+private fun AppSetupBody(
+    card: ConversationCard, request: JSONObject, path: String, actions: PageActions, refreshing: Boolean,
+) {
     val t = card.t
     val browser = LocalUriHandler.current
     val requestId = request.text("requestId")
@@ -74,7 +76,8 @@ private fun AppSetupBody(card: ConversationCard, request: JSONObject, path: Stri
     var signInFor by remember(requestId) { mutableStateOf("") }
     val signInValues = remember(requestId) { mutableStateMapOf<String, String>() }
     var refused by remember(requestId) { mutableStateOf<Map<String, String>?>(null) }
-    val busy = actions.busy != null
+    // The last step stays visible during the read after a write, but may no longer be allowed.
+    val busy = actions.busy != null || refreshing
 
     fun post(step: String, body: JSONObject, fields: List<JSONObject> = emptyList(), name: String = "") {
         refused = null
@@ -111,7 +114,7 @@ private fun AppSetupBody(card: ConversationCard, request: JSONObject, path: Stri
     if (status != "needs_client" && failureCode == "oauth_redirect_mismatch") CardRedirectUri(t, redirect)
     val shown = if (showOthers) listOfNotNull(lead) + candidates.filter { it !== lead } else listOfNotNull(lead)
     shown.forEach { candidate ->
-        AppCandidate(card, candidate, action, failure != null, actions.busy) {
+        AppCandidate(card, candidate, action, failure != null, busy, actions.busy == "begin") {
             val entry = candidate.text("catalogEntryId")
             // A sign-in or a server at the person's own address needs to know where first.
             if (action == "begin" && candidate.rows("connectionFields").isNotEmpty() &&
@@ -254,7 +257,7 @@ private fun AppCandidateIcon(session: PageSession, name: String, path: String) {
 
 @Composable
 private fun AppCandidate(
-    card: ConversationCard, candidate: JSONObject, action: String, failed: Boolean, busy: String?,
+    card: ConversationCard, candidate: JSONObject, action: String, failed: Boolean, busy: Boolean, starting: Boolean,
     connect: () -> Unit,
 ) {
     val t = card.t
@@ -290,13 +293,13 @@ private fun AppCandidate(
             CardText(t("Opens its page in Nessie, where you connect it."), color = NessieColorRole.InkMuted)
         } else {
             val title = when {
-                busy == "begin" -> t("Starting sign-in…")
+                starting -> t("Starting sign-in…")
                 failed -> t("Try again")
                 action == "reconnect" -> t("Reconnect %@", name)
                 else -> t("Connect %@", name)
             }
             NessieButton(title, onClick = connect, variant = NessieButtonVariant.Primary,
-                enabled = busy == null && trust != "blocked")
+                enabled = !busy && trust != "blocked")
         }
     }
 }

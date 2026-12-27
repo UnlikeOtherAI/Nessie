@@ -34,9 +34,18 @@ NESSIE_API_PORT=5486 NESSIE_ADMIN_PORT=5487 pnpm --filter @nessie/admin test:e2e
 ```
 
 The fixture drives the real card and query/mutation hooks with controlled API
-responses. It verifies masked key entry, key clearing after failure, a failed
-resume keeping work paused, explicit successful resume, phone overflow and
-phone/desktop rendering. It starts its own hot-reload server and refuses to
+responses. It verifies the real locale files load without changing browser
+sign-in, masked key entry, key clearing after failure, a failed resume keeping
+work paused, successful resume, phone overflow and phone/desktop rendering.
+It also holds the read after Resume, checks that Resume stays disabled,
+fails the read and checks that Try again reloads the card without another write.
+For a manual pass, open the fixture with `?failReadAfter=resume` and use
+only dummy input. On iOS and Android, simulate the same sequence with a
+mocked app connection request in chat. Hold the first GET after the successful
+resume POST, then return an error. Check the old action is unavailable.
+Retry the read and return the resumed card. Check for a single resume POST.
+
+The runner starts its own hot-reload server and refuses to
 adopt another checkout's server. Screenshots default to
 `/tmp/nessie-connector-recovery-evidence`; set `NESSIE_RECOVERY_EVIDENCE` to a
 path outside the disposable worktree. This is controlled-provider proof, not

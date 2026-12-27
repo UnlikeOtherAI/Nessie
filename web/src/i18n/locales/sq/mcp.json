@@ -25,6 +25,7 @@
     "items": [
       "Nëse dritarja e ofruesit u bllokua, zgjidhni <strong>Hap hyrjen ↗</strong> në dialogun e lidhjes. Hyni me llogarinë që synonit të lidhni.",
       "Nëse lidhja thotë <strong>Kërkon rilidhje</strong>, hapeni në faqen e aplikacionit dhe zgjidhni <strong>Rilidhu</strong>. Përfundoni hyrjen e ofruesit ose jepni një çelës të ri nëse kërkohet.",
+      "Nëse karta e lidhjes në bisedë nuk rifreskohet, provo ta ngarkosh sërish për të kontrolluar gjendjen. Çelësi nuk do të ridërgohet dhe rutinat nuk do të rifillojnë për herë të dytë.",
       "Për të ndaluar përdorimin e ardhshëm të llogarisë përmes aplikacionit, hapni lidhjen dhe zgjidhni <strong>Shkëput</strong>."
     ]
   },

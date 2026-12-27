@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import type { AppSetupCardPresenter } from '@nessie/schemas'
-import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import { BrowserRouter } from 'react-router-dom'
 import { AppSetupCard } from '../../src/components/features/channels/AppSetupCard'
 import { initializeLocalization } from '../../src/i18n/i18n'
@@ -22,6 +22,8 @@ let card: AppSetupCardPresenter = {
 }
 const fixture = { calls: [] as string[], failResume: false, failSecret: false,
   unavailable: false, secretWasReceived: false,
+  holdResumeRead: false, releaseRead: undefined as (() => void) | undefined,
+  failNextResumeRead: new URLSearchParams(location.search).get('failReadAfter') === 'resume',
   showOAuthProbeFailure: () => {
     card = { ...card, action: 'reconnect', status: 'failed', failureCode: 'oauth_probe_failed',
       selectedCatalogEntryId: catalogEntryId, recovery: undefined,
@@ -31,7 +33,19 @@ const fixture = { calls: [] as string[], failResume: false, failSecret: false,
   } }
 Object.assign(window, { __appRecoveryFixture: fixture })
 const apiClient = {
-  get: async () => { if (fixture.unavailable) throw new Error('not found'); return structuredClone(card) },
+  get: async (path: string) => {
+    if (path !== `/api/v1/integrations/agent-app-connection-requests/${requestId}`) throw new Error('unexpected read')
+    if (card.recovery?.resumedAt && fixture.holdResumeRead) {
+      fixture.holdResumeRead = false
+      await new Promise<void>((resolve) => { fixture.releaseRead = resolve })
+    }
+    if (card.recovery?.resumedAt && fixture.failNextResumeRead) {
+      fixture.failNextResumeRead = false
+      throw new Error('refresh unavailable')
+    }
+    if (fixture.unavailable) throw new Error('not found')
+    return structuredClone(card)
+  },
   post: async (path: string, body: { secret?: string }) => {
     fixture.calls.push(path)
     if (path.endsWith('/begin')) {
@@ -53,20 +67,15 @@ const apiClient = {
     throw new Error('unexpected action')
   },
 } as unknown as ApiClient
-window.localStorage.setItem('nessie.admin.token', 'app-recovery-evaluation')
-window.fetch = async () => Response.json({ data: {
-  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
-  context: { bootstrapMode: false, organizationId: '44444444-4444-4444-8444-444444444444', projectId: null, teamId: null },
-  session: { issuedAt: '2026-09-30T00:00:00.000Z', sessionId: 'app-recovery-evaluation' },
-  user: { displayName: 'Requester', email: 'fixture@example.test', id: '55555555-5555-4555-8555-555555555555', roleIds: ['member'], superAdmin: false },
-} })
+// AppIcon needs the session context. Leave the browser session and locale requests alone.
+const session = { token: null, me: null } as unknown as AuthSessionContextValue
 await initializeLocalization()
 const root = document.getElementById('root')!
 createRoot(root).render(<QueryClientProvider client={queryClient}>
-  <AuthSessionProvider><ApiClientProvider client={apiClient}><BrowserRouter>
+  <AuthSessionContext.Provider value={session}><ApiClientProvider client={apiClient}><BrowserRouter>
   <main className="min-h-screen bg-[color:var(--bg)] p-4 text-[color:var(--tx)]">
     <div className="mx-auto max-w-xl"><h1 className="text-lg font-semibold">CTO · Shared project conversation</h1>
       <AppSetupCard metadata={{ appSetupCard: { card: { kind: 'app_connect_request', schemaVersion: 1, requestId } } }} />
     </div>
   </main>
-</BrowserRouter></ApiClientProvider></AuthSessionProvider></QueryClientProvider>)
+</BrowserRouter></ApiClientProvider></AuthSessionContext.Provider></QueryClientProvider>)

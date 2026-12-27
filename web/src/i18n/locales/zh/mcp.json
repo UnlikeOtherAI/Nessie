@@ -25,6 +25,7 @@
     "items": [
       "如果提供商窗口被阻止，请在连接对话框中选择 <strong>Open sign-in ↗</strong>。使用想要连接的账户登录。",
       "如果连接显示 <strong>Needs reconnecting</strong>，请在应用页面打开它并选择 <strong>Reconnect</strong>。按提示完成提供商登录或提供新密钥。",
+      "如果聊天中的连接卡片刷新失败，请尝试重新加载以查看当前状态。此操作不会重新发送密钥，也不会重复恢复例行任务。",
       "要停止今后通过应用使用该账户，请打开连接并选择 <strong>Disconnect</strong>。"
     ]
   },

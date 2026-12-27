@@ -25,6 +25,7 @@
     "items": [
       "Si la fenêtre du fournisseur a été bloquée, sélectionnez <strong>Ouvrir la connexion ↗</strong> dans la boîte de dialogue de connexion. Connectez-vous avec le compte que vous vouliez connecter.",
       "Si la connexion indique <strong>Nécessite une reconnexion</strong>, ouvrez-la sur la page de l'application et sélectionnez <strong>Reconnecter</strong>. Terminez la connexion du fournisseur ou fournissez une nouvelle clé si demandé.",
+      "Si la fiche de connexion dans la conversation ne s’actualise pas, réessayez de la charger pour vérifier son état. Votre clé ne sera pas renvoyée et vos routines ne reprendront pas une deuxième fois.",
       "Pour arrêter l'utilisation future du compte via l'application, ouvrez la connexion et choisissez <strong>Déconnecter</strong>."
     ]
   },

@@ -25,6 +25,7 @@
     "items": [
       "Dacă fereastra furnizorului a fost blocată, selectați <strong>Open login ↗</strong> în dialogul de conectare. Conectați-vă cu contul la care ați vrut să vă conectați.",
       "Dacă conexiunea spune <strong>Necesită reconectare</strong>, deschideți-o pe pagina aplicației și selectați <strong>Reconnect</strong>. Finalizați conectarea furnizorului sau furnizați o cheie nouă dacă vi se solicită.",
+      "Dacă fișa conexiunii din chat nu se actualizează, încearcă să o reîncarci pentru a verifica starea. Cheia nu va fi trimisă din nou și rutinele nu vor fi reluate a doua oară.",
       "Pentru a opri utilizarea viitoare a contului prin intermediul aplicației, deschideți conexiunea și alegeți <strong>Disconnect</strong>."
     ]
   },
