@@ -15,6 +15,36 @@ assert.ok(isAbsolute(relativeEvidence) || relativeEvidence.startsWith('..'),
   'Knowledge Site Agent screenshots must live outside the worktree')
 const statusOnly = process.env.PROJECT_DOCS_CASES === 'status'
 assert.ok(!process.env.PROJECT_DOCS_CASES || statusOnly, 'Select status or leave PROJECT_DOCS_CASES unset')
+
+// Tree and List are desktop layouts. On a phone every view preference opens
+// the active folder as a single screen with its own creation controls.
+const checkEmptyFolder = async (page, width, canWrite) => {
+  if (width === 390) {
+    const welcome = page.getByTestId('finder-folder-welcome').filter({ visible: true })
+    await welcome.getByRole('heading', { name: 'No files yet', exact: true }).waitFor()
+    const instruction = canWrite
+      ? 'Choose files from your device to add them to this folder.'
+      : 'You can view this folder, but cannot add files.'
+    await welcome.getByText(instruction, { exact: true }).waitFor()
+    if (canWrite) {
+      for (const name of ['Choose files', 'New folder', 'New document', 'New website', 'New wireframe', 'New spreadsheet']) {
+        const action = welcome.getByRole('button', { name, exact: true })
+        await action.waitFor()
+        assert.equal(await action.isEnabled(), true, `${name} is available in the writable phone folder`)
+      }
+    } else {
+      assert.equal(await welcome.getByRole('button').count(), 0)
+    }
+    assert.equal(await welcome.getByText(/drop files?/i).count(), 0, 'touch instructions need no drop target')
+  } else {
+    const instruction = canWrite ? 'Nothing here yet. Use New to add a document.' : 'Nothing here yet.'
+    await page.getByText(instruction, { exact: true }).waitFor()
+  }
+  assert.equal(await page.getByText(/drop a file/i).count(), 0)
+  if (!canWrite) assert.equal(await page.getByText(/use New/i).count(), 0,
+    'read-only emptiness never names an unavailable action')
+}
+
 await mkdir(output, { recursive: true })
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
@@ -148,10 +178,7 @@ try {
       await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?view=${view}`)
       assert.equal(await page.evaluate(() => window.__projectDocsFixture.contentAdmitted), true)
       const create = page.getByRole('button', { name: 'New', exact: true }).last()
-      if (view === 'columns') {
-        await page.getByText('Nothing here yet. Use New to add a document.', { exact: true }).waitFor()
-        assert.equal(await page.getByText(/drop a file/).count(), 0)
-      }
+      if (view === 'columns' || width === 390) await checkEmptyFolder(page, width, true)
       await create.waitFor()
       const beforeMenu = await inspect()
       await checked(beforeMenu, `${view}/${width}/new-menu-before`)
@@ -291,6 +318,7 @@ try {
     await page.screenshot({ path: resolve(output, `ensure-pending-${width}.png`) })
     await page.evaluate(() => window.__projectDocsFixture.releaseEnsure())
     await page.getByRole('button', { name: 'New', exact: true }).last().waitFor()
+    await checkEmptyFolder(page, width, true)
     if (width === 1280) await footer.getByText('0 items', { exact: true }).waitFor()
     await page.screenshot({ path: resolve(output, `ensure-empty-${width}.png`) })
     await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?state=error`)
@@ -309,12 +337,12 @@ try {
       const { writes, projectId } = window.__projectDocsFixture
       return writes.filter(write => write.path === `/api/v1/knowledge/projects/${projectId}/documents`).length
     }), 2, 'Retry resolves the same project folder once after the failed request')
+    await checkEmptyFolder(page, width, true)
     if (width === 1280) await footer.getByText('0 items', { exact: true }).waitFor()
     await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?state=readonly`)
     await page.getByRole('heading', { name: 'Email decisions', exact: true }).first().waitFor()
     assert.equal(await page.getByRole('button', { name: 'New', exact: true }).count(), 0)
-    await page.getByText('Nothing here yet.', { exact: true }).waitFor()
-    assert.equal(await page.getByText(/use New/).count(), 0, 'read-only emptiness never names an unavailable action')
+    await checkEmptyFolder(page, width, false)
     await page.screenshot({ path: resolve(output, `readonly-${width}.png`) })
     assert.deepEqual(errors, [])
     await context.close()
