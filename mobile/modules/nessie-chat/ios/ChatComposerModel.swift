@@ -134,7 +134,7 @@ enum ChatComposerLimits {
     let typed = draft.text.trimmingCharacters(in: .whitespacesAndNewlines)
     guard goal ? !typed.isEmpty : (!typed.isEmpty || !draft.attachments.isEmpty) else { return }
     let content = goal ? String(format: L("Set a goal and continue until it is finished: %@"), typed) : typed
-    let addressed = context.mentions.addressedAgents(in: typed, picked: draft.agents)
+    let addressed = context.mentions.addressedAgents(in: typed, picked: draft.agents, people: draft.people)
     if addressed.ambiguous {
       error = L("Pick each assistant again from the @ menu. Two of them have the same name.")
       return
@@ -143,8 +143,8 @@ enum ChatComposerLimits {
       error = L("A mentioned assistant is no longer in this conversation. Update the mention before sending.")
       return
     }
-    await compose(
-      Turn(content: content, agentIDs: addressed.plain, goal: goal, presences: addressed.presences), context)
+    let agents = addressed.plain.filter { draft.address.count == 0 || draft.address.agents[$0] != nil }
+    await compose(Turn(content: content, agentIDs: agents, goal: goal, presences: addressed.presences), context)
   }
 
   /// The checks a send passes before a request: length, credentials, then who a mention reaches.
@@ -159,7 +159,8 @@ enum ChatComposerLimits {
     }
     working = true
     defer { working = false }
-    guard context.mayAskToInvite, turn.content.contains("@") else {
+    let picked = !draft.people.isEmpty || !draft.agents.isEmpty
+    guard context.mayAskToInvite || picked, turn.content.contains("@") else {
       await start(turn, delivery: nil, context)
       return
     }

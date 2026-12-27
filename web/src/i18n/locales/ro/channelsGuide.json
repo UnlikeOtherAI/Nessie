@@ -107,6 +107,7 @@
       "Scrieți mesajul și trimiteți-l. Conversația apare sub <strong>Mesaje directe</strong>."
     ],
     "items": [
+      "Dacă alegi un agent din meniul @, nu vei eticheta și o persoană cu același nume.",
       "Dacă trimiterea nu este confirmată, redeschideți „<strong>Mesaj nou</strong>” pe același dispozitiv și încercați din nou. Destinatarii rămân aceiași.",
       "Alege o persoană pentru o conversație privată, mai multe pentru un grup sau propriul nume pentru o notiță personală. Pe web poți scurta o ciornă lungă înainte de a alege destinatarul.",
       "Persoanele dintr-un mesaj direct rămân aceleași. Ca să aduceți mai multe persoane, începeți un canal.",

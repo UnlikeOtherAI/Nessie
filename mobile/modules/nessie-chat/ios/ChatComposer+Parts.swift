@@ -138,6 +138,9 @@ extension ChatComposerView {
           detail: person.isAgent ? nil : person.detail
         ) {
           // An assistant is listed by its role and written with its owner's name; the pick keeps who it is.
+          let before = String(draft.text.dropLast(prefix.count + 1))
+          draft.people = draft.people.filter { before.localizedCaseInsensitiveContains("@" + $0.value) }
+          draft.agents = draft.agents.filter { before.localizedCaseInsensitiveContains("@" + $0.value) }
           replace(prefix, with: "@" + person.inserted)
           if person.isAgent { draft.agents[person.id] = person.inserted } else { draft.people[person.id] = person.label }
         }

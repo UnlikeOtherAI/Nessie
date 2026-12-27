@@ -23,12 +23,12 @@ const errors = []
 const fixtureState = async () => page.evaluate(() => window.__agentMentionsFixture.readState())
 const editor = () => page.locator('form.admin-compose [contenteditable="true"]').last()
 
-const resetScenario = async () => {
+const resetScenario = async (url = fixtureUrl) => {
   if (page.url() === 'about:blank') {
     await page.goto(fixtureUrl, { timeout: 120_000, waitUntil: 'domcontentloaded' })
   }
   await page.evaluate(() => localStorage.clear())
-  await page.goto(fixtureUrl, { timeout: 120_000, waitUntil: 'domcontentloaded' })
+  await page.goto(url, { timeout: 120_000, waitUntil: 'domcontentloaded' })
   await page.locator('form.admin-compose [contenteditable="true"]').last().waitFor()
 }
 
@@ -183,6 +183,13 @@ try {
   assert.equal((await fixtureState()).agentBindingRequests.length, 0)
   await capture('non-admin-ask-admin')
   await page.getByRole('button', { name: 'Dismiss', exact: true }).click()
+  assert.equal((await fixtureState()).agentBindingRequests.length, 0)
+
+  await resetScenario(fixtureUrl + '?dm=1')
+  await sendMentionedMessage(' Prosím zkontroluj rozpočet')
+  const sent = (await fixtureState()).messageRequests[0]?.body
+  assert.deepEqual(sent.agentMentions, [{ type: 'agent', agentId }])
+  assert.deepEqual(sent.channelMentionUserIds, [], 'only the picked agent receives the mention in a group DM')
   assert.equal((await fixtureState()).agentBindingRequests.length, 0)
 
   assert.deepEqual(errors, [])

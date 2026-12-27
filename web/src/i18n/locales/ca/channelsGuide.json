@@ -107,6 +107,7 @@
       "Escriu el teu missatge i envia’l. La conversa apareix sota <strong>Missatges directes</strong>."
     ],
     "items": [
+      "Si tries un agent al menú @, no mencionaràs també una persona amb el mateix nom.",
       "Si no es confirma l’enviament, torna a obrir «<strong>Nou missatge</strong>» al mateix dispositiu i torna-ho a provar. Els destinataris seran els mateixos.",
       "Tria una persona per a una conversa privada, diverses per a un grup o el teu nom per escriure’t una nota. Al web, pots escurçar un esborrany llarg abans de triar destinatari.",
       "Les persones d’un missatge directe es mantenen les mateixes. Per afegir-ne més, comença un canal.",

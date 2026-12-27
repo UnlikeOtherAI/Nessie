@@ -107,6 +107,7 @@
       "Write your message and send it. The conversation appears under <strong>Direct messages</strong>."
     ],
     "items": [
+      "Choosing an agent from the @ menu won’t tag a person with the same name.",
       "If delivery is unconfirmed, reopen <strong>New message</strong> on the same device and retry. The recipients stay the same.",
       "Choose one person for a private conversation, several for a group or your own name for a note to yourself. On the web, you can shorten a long draft before choosing a recipient.",
       "The people in a direct message stay the same. To bring more people in, start a channel.",

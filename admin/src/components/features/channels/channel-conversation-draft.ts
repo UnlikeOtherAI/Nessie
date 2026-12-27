@@ -18,6 +18,7 @@ export type ChannelConversationDraft = {
   text: string
   sendAttempt?: {
     agentMentions: AgentMention[]
+    channelMentionUserIds?: string[]
     attachmentIds: string[]
     channelId?: string
     clientMessageId: string
@@ -102,6 +103,12 @@ export const reviveChannelConversationDraft = (stored: unknown): ChannelConversa
     && attemptRecipients.length > 0
     ? {
       agentMentions: rawAttempt.agentMentions as AgentMention[],
+      ...(rawAttempt.channelMentionUserIds !== undefined ? {
+        channelMentionUserIds: Array.isArray(rawAttempt.channelMentionUserIds)
+          ? rawAttempt.channelMentionUserIds.filter((id): id is string =>
+            attemptRecipients.some(recipient => recipient.kind === 'user' && recipient.id === id))
+          : [],
+      } : {}),
       attachmentIds: attemptAttachments,
       ...(typeof rawAttempt.channelId === 'string' ? { channelId: rawAttempt.channelId } : {}),
       clientMessageId: rawAttempt.clientMessageId,

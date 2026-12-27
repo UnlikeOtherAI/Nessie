@@ -107,6 +107,7 @@
       "Kirjuta sõnum ja saada see. Vestlus ilmub jaotisse <strong>Otsesõnumid</strong>."
     ],
     "items": [
+      "Kui valid @-menüüst agendi, ei märgita samanimelist inimest.",
       "Kui saatmine jääb kinnitamata, ava samas seadmes uuesti „<strong>Uus sõnum</strong>“ ja proovi uuesti. Saajad jäävad samaks.",
       "Vali eravestluseks üks inimene, rühmavestluseks mitu või endale märkme tegemiseks oma nimi. Veebis saad pikka mustandit lühendada enne saaja valimist.",
       "Otsesõnumi inimesed jäävad samaks. Et lisada rohkem inimesi, alusta kanalit.",

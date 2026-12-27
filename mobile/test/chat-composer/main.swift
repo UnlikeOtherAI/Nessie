@@ -313,6 +313,19 @@ check(
   inB.addressedAgents(in: "@Me Myself – PA", picked: [ownKey: "Me Myself – PA"]).missing,
   "an assistant that is not in this room is reported, not dropped")
 let shortLong = inA.addressedAgents(in: "@Sam Smith hello", picked: [sam: "Sam", samSmith: "Sam Smith"])
+let namesakes = ChatMentions(people: [person(alex, "Sam"), person(other, "Zoë")], agents: agents)
+check(namesakes.addressedPeople(in: "@Sam", picked: [:], agents: [sam: "Sam"]).ids.isEmpty,
+  "a chosen agent cannot also notify a person by name")
+check(namesakes.addressedPeople(in: "@Sam @Sam", picked: [:], agents: [sam: "Sam"]).ids.isEmpty,
+  "picking the same agent twice still only addresses the agent")
+check(namesakes.addressedPeople(in: "@Sam a @Zoë", picked: [:], agents: [sam: "Sam"]).ids == [other],
+  "the other typed person is still addressed")
+check(namesakes.addressedPeople(in: "@Sam @Sam", picked: [alex: "Sam"], agents: [sam: "Sam"]).ids == [alex],
+  "two distinct picks can address both namesakes")
+check(namesakes.addressedPeople(in: "@Sam", picked: [alex: "Sam"], agents: [sam: "Sam"]).ambiguous,
+  "deleting one of two identical picks must not silently choose which one remained")
+check(namesakes.addressedAgents(in: "@Sam Smith", picked: [sam: "Sam"], people: [alex: "Sam Smith"]).plain.isEmpty,
+  "a longer person tag cannot also notify the agent")
 check(shortLong.plain == [samSmith], "a short name is not found inside a longer pick's words")
 check(
   inA.addressedAgents(in: "mail me@Helper.test", picked: [helper: "Helper"]).plain.isEmpty,

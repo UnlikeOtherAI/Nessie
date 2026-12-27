@@ -100,6 +100,7 @@ export const useSendMessage = (threadId?: string) =>
 export const useSendMessageToThread = () =>
   useApiMutation<SendMessageResponse, {
     agentMentions?: AgentMention[]
+    channelMentionUserIds?: string[]
     attachmentIds?: string[]
     clientMessageId?: string
     content: string
@@ -115,6 +116,7 @@ export const useSendMessageToThread = () =>
     mutationFn: (api, input) =>
       observeProductOperation('chat_send', () => api.post<SendMessageResponse>(`/api/v1/messaging/threads/${input.threadId}/messages`, {
         agentMentions: input.agentMentions,
+        ...(input.channelMentionUserIds ? { channelMentionUserIds: input.channelMentionUserIds } : {}),
         attachmentIds: input.attachmentIds,
         clientMessageId: input.clientMessageId,
         content: input.content,

@@ -166,8 +166,10 @@ internal fun ConversationComposer(
     val candidates = mentionTargets(members.value.orEmpty(), directory.value.orEmpty(), roomAgents,
         channel, session.route.user, assistantName(copy, family))
     fun insertMention(target: MentionTarget) {
-        draft.text = draft.text.substring(0, mentionStart) + "@${target.insertion} "
-        draft.mentions = (draft.mentions + target.pick())
+        val before = draft.text.substring(0, mentionStart)
+        draft.text = before + "@${target.insertion} "
+        val retained = draft.mentions.filter { before.contains("@" + it.text("name"), ignoreCase = true) }
+        draft.mentions = (retained + target.pick())
             .distinctBy { Triple(it.text("type"), it.id, it.text("principalUserId")) }
         draft.save()
     }
@@ -213,7 +215,9 @@ internal fun ConversationComposer(
                         val (channelId, threadId) = resolveNew()
                         request.put("targetChannelId", channelId).put("targetThreadId", threadId)
                     }
-                    val check = if (resolveNew != null) null else conversationCheckAudience(session, route, request)
+                    val canInvite = resolveNew == null && channel.text("type") == "standard" &&
+                        channel.text("systemChannelType").isBlank()
+                    val check = if (canInvite) conversationCheckAudience(session, route, request) else null
                     if (check != null) audience = check
                     else {
                         draft.attempt = request
@@ -450,7 +454,8 @@ private fun conversationAttempt(
 ): JSONObject {
     val body = JSONObject().put("content", draft.text.trim()).put("clientMessageId", UUID.randomUUID().toString())
     if (draft.files.isNotEmpty()) body.put("attachmentIds", JSONArray(draft.files.map { it.id }))
-    addressMentions(body, draft.text, draft.mentions, candidates, user)
+    val address = draft.address.takeIf { it.entries.isNotEmpty() }
+    addressMentions(body, draft.text, draft.mentions, candidates, user, address)
     if (route.root.isNotEmpty()) body.put("rootMessageId", route.root).put("alsoSendToChannel", draft.alsoSend)
     if (draft.goal) body.put("explicitGoalIntent", true)
     if (design != null) body.put("wireframeContext", design.body())

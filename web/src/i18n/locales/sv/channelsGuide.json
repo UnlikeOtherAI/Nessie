@@ -107,6 +107,7 @@
       "Skriv ditt meddelande och skicka det. Konversationen visas under <strong>Direktmeddelanden</strong>."
     ],
     "items": [
+      "När du väljer en agent i @-menyn taggar du inte samtidigt en person med samma namn.",
       "Om du inte får någon bekräftelse på att meddelandet skickats öppnar du <strong>Nytt meddelande</strong> igen på samma enhet och försöker på nytt. Mottagarna är desamma.",
       "Välj en person för ett enskilt samtal, flera för en grupp eller ditt eget namn för en anteckning till dig själv. På webben kan du korta ned ett långt utkast innan du väljer mottagare.",
       "Personerna i ett direktmeddelande är desamma hela tiden. För att få med fler, starta en kanal.",

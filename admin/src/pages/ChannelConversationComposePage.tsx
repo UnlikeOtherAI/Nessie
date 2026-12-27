@@ -23,6 +23,7 @@ import { ChannelComposer } from '../components/features/channels/ChannelComposer
 import { useChannelConversationAddressBook } from '../components/features/channels/useChannelConversationAddressBook'
 import { useComposerAttachments } from '../components/features/channels/useComposerAttachments'
 import { draftText } from '../components/features/channels/composer-mention-draft'
+import { openingMentions } from '../components/features/channels/mention-invite'
 import { NO_MENTION_INVITE } from '../components/features/channels/useMentionInviteGate'
 import { useSecretCapture } from '../components/features/channels/useSecretCapture'
 import { useAuthSession } from '../providers/AuthSessionProvider'
@@ -214,6 +215,7 @@ export const ChannelConversationComposePage = () => {
       if (!isCurrentAttempt()) return
       await sendMessage.mutateAsync({
         agentMentions: resolvedAttempt.agentMentions,
+        channelMentionUserIds: resolvedAttempt.channelMentionUserIds,
         attachmentIds: resolvedAttempt.attachmentIds,
         clientMessageId: resolvedAttempt.clientMessageId,
         content: resolvedAttempt.content,
@@ -286,8 +288,16 @@ export const ChannelConversationComposePage = () => {
         setOversizePaste(content, true)
         return
       }
+      const editorDraft = draftText(rawText, mentionRef.current)
+      const mentions = openingMentions(
+        rawText, editorDraft.mentionRanges ?? [], agentMentions, recipients, users, me?.user.id,
+      )
+      if (!mentions) {
+        setError({ kind: 'send', message: t('child.mentionInvite.ambiguous') })
+        return
+      }
       const attempt = {
-        agentMentions,
+        ...mentions,
         attachmentIds,
         clientMessageId: newChannelConversationMessageId(),
         content,
@@ -296,11 +306,12 @@ export const ChannelConversationComposePage = () => {
       await runAttempt(attempt, false, {
         attachments: storableComposerAttachments(attachments.staged),
         recipients,
-        ...draftText(rawText, mentionRef.current),
+        ...editorDraft,
         sendAttempt: attempt,
       })
     },
-    [attachments, draft.draft, interceptSecret, recipients, restoreText, runAttempt, setMessage, setOversizePaste],
+    [attachments, draft.draft, interceptSecret, me?.user.id, recipients, restoreText, runAttempt, setMessage,
+      setOversizePaste, t, users],
   )
 
   // Saved to the vault: the masked text starts the conversation like any

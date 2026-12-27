@@ -1,5 +1,7 @@
 import type { ChannelRecord, UserRecord } from '../../../lib/api-client'
 import type { collectMentionRanges } from '../../../lib/markdown-editor'
+import type { Recipient } from '../../../lib/channel-compose-recipients'
+import type { AgentMention } from '@nessie/schemas'
 
 export const mentionableUsers = (users: UserRecord[]): UserRecord[] =>
   users.filter(user => !user.deactivatedAt)
@@ -39,6 +41,29 @@ export function mentionedPeople(text: string, ranges: ReturnType<typeof collectM
 export type MentionDelivery = {
   channelMentionUserIds: string[]
   directUserIds?: string[]
+}
+
+/** A first message may still contain tags for someone removed from To. Their words stay in the text. */
+export const openingMentions = (
+  text: string,
+  ranges: ReturnType<typeof collectMentionRanges>,
+  agentMentions: AgentMention[],
+  recipients: Recipient[],
+  users: UserRecord[],
+  viewer: string | undefined,
+) => {
+  const people = new Set(recipients.filter(item => item.kind === 'user').map(item => item.id))
+  const agents = new Set(recipients.filter(item => item.kind === 'agent').map(item => item.id))
+  const selected = agentMentions.filter(item => agents.has(item.agentId))
+  if (!ranges.some(range => range.type !== 'channel')) {
+    return { agentMentions: selected, ...(agentMentions.length ? { channelMentionUserIds: [] } : {}) }
+  }
+  const addressed = mentionedPeople(text, ranges, users.filter(user => people.has(user.id)))
+  if (addressed.ambiguous) return null
+  return {
+    agentMentions: selected,
+    channelMentionUserIds: addressed.ids.filter(id => id !== viewer && people.has(id)),
+  }
 }
 
 export type MentionChoice = 'direct' | 'invite' | 'channel'
