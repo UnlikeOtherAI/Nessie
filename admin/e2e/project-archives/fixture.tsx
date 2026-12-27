@@ -104,6 +104,9 @@ const get = async (path: string) => {
     return structuredClone(projects)
   }
   if (route === '/api/v1/identity/teams') return [team]
+  if (route === `/api/v1/tasks/projects/${projectId}/members`) return params.has('reader') ? [] : [{
+    userId, displayName: me.user.displayName, email: me.user.email, role: 'member', guest: false,
+  }]
   if (route === '/api/v1/identity/organizations/current') return null
   if (route === '/api/v1/integrations/deeptest/projects') return DeepTestProjectsResponseSchema.parse({
     locked: false, projects: [], waiting: [], people: [],

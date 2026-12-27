@@ -113,15 +113,42 @@ try {
     assert.deepEqual(await page.evaluate(() => window.__projectArchivesFixture.writes.map(path => path.split('/').at(-1))),
       ['archive', 'archive'])
     await capture('archived-document')
+    // The same member can create on the active board. Archiving keeps the
+    // membership but removes the action entirely, including from overflow.
+    const newTask = page.getByRole('button', { name: 'New task', exact: true })
+    const taskAction = page.locator('[data-page-header-action="new-task"]')
+    const more = page.getByRole('button', { name: 'More page actions', exact: true })
+    const archiveNotice = page.getByText('This project is archived. Its contents are read-only.', { exact: true })
+    await page.goto(`${ADMIN_URL}/e2e/project-archives/index.html?view=board`)
+    await page.getByText('Check launch files', { exact: true }).waitFor()
+    await taskAction.first().waitFor({ state: 'attached' })
+    assert.equal(await archiveNotice.count(), 0)
+    if (width === 1280 || await newTask.isVisible()) {
+      await newTask.waitFor()
+      assert.equal(await newTask.isEnabled(), true)
+    } else {
+      await more.click()
+      assert.equal(await page.getByRole('menuitem', { name: 'New task', exact: true }).isEnabled(), true)
+      await page.keyboard.press('Escape')
+    }
     await page.goto(`${ADMIN_URL}/e2e/project-archives/index.html?archived&view=board`)
     await page.getByText('Check launch files', { exact: true }).waitFor()
-    assert.equal(await page.getByRole('button', { name: 'New task', exact: true }).isEnabled(), false)
+    await archiveNotice.waitFor()
+    assert.equal(await newTask.count(), 0)
+    assert.equal(await taskAction.count(), 0)
+    if (await more.isVisible()) {
+      await more.click()
+      await page.getByRole('menu').waitFor()
+      assert.equal(await page.getByRole('menuitem', { name: 'New task', exact: true }).count(), 0)
+      await page.keyboard.press('Escape')
+    }
     await capture('archived-board')
     await page.getByText('Check launch files', { exact: true }).click()
     await page.getByRole('dialog').waitFor()
     assert.equal(await page.locator('[contenteditable="true"]').count(), 0)
     assert.equal(await page.getByRole('dialog').locator('input:not([readonly]):not(:disabled), textarea:not([readonly]):not(:disabled)')
       .count(), 0)
+    assert.deepEqual(await page.evaluate(() => window.__projectArchivesFixture.writes), [])
     await capture('archived-ticket')
     await page.goto(`${ADMIN_URL}/e2e/project-archives/index.html?archived&view=dashboard`)
     await page.getByTestId('dashboard-empty').waitFor()
