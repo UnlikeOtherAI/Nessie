@@ -59,7 +59,7 @@
         "<strong>Ylläpito</strong> → <strong>Ihmiset</strong> → <strong>Yleiskatsaus</strong> kohdassa <strong>Ihmiset ja organisaatio</strong>: kun kutsut odottavat, niiden rivi avaa Ihmiset-näkymän välilehdellä <strong>Odottavat kutsut</strong>."
       ],
       "after": [
-        "Sivu näyttää aina tiimin, jossa työskentelet. Nähdäksesi toisen tiimin ihmiset vaihda siihen tiimin vaihtajalla ja avaa Ihmiset uudelleen."
+        "Sivu näyttää aina tiimin, jossa työskentelet. Nähdäksesi toisen tiimin ihmiset vaihda siihen tiimin vaihtajalla ja avaa Ihmiset uudelleen. Jos Nessie ei voi ladata organisaation käyttöoikeuksiasi tai tiimiluetteloa, valitse Yritä uudelleen."
       ]
     },
     "team": {

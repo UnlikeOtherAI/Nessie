@@ -14,6 +14,7 @@ import type {
 } from '@nessie/schemas'
 
 import { MembersRosterPanel } from '../../src/components/features/settings/MembersRosterPanel'
+import { PeoplePage } from '../../src/pages/admin/PeoplePage'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { AlertsBell } from '../../src/layouts/admin-shell/AlertsBell'
 import { AuthSessionProvider, useAuthSession } from '../../src/providers/AuthSessionProvider'
@@ -93,6 +94,7 @@ const team = params.has('otherTeam')
   : { id: DESIGN_ID, name: 'Design', workingTeam: true }
 const readOnly = params.has('readOnly')
 const fail = params.get('fail')
+const peoplePage = fail === 'organization-read' || fail === 'teams-read'
 const noPermissions = params.has('noPermissions')
 const pendingApproval = params.has('pendingApproval')
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -191,6 +193,15 @@ const sectionPolicy = (url: URL) => ({ defaults: [...sectionDefaults],
 const getPage = async (path: string) => {
   calls.push({ method: 'GET', path })
   const url = new URL(path, location.origin)
+  if (peoplePage && (path === '/api/v1/identity/organizations/current' || path === '/api/v1/identity/teams')) {
+    const organization = path.endsWith('/current')
+    if (organization === (fail === 'organization-read') && calls.filter(call => call.path === path).length === 1) {
+      throw new Error('People directory unavailable')
+    }
+    return organization
+      ? { name: 'Parity', nameManagedExternally: true, administration: { status: 'allowed' } }
+      : [{ ...team, organizationWide: false }]
+  }
   if (url.pathname === '/api/v1/identity/team/section-access') return sectionPolicy(url)
   if (url.pathname === '/api/v1/identity/people') return people(url)
   if (url.pathname === '/api/v1/billing-platform/billing/capability') return { canManageBilling: !params.has('billingReadOnly') }
@@ -308,9 +319,11 @@ createRoot(root).render(
       {/* The shell's toast surface, which the roster's confirmations go through. */}
       <SessionReady><ToastProvider>
         {params.has('memberView') ? <MemberNavigation /> : <main className="h-screen bg-[color:var(--main)] text-[color:var(--tx)]">
-          <div className="flex justify-end p-3"><AlertsBell /></div>
-          {/* `scope=organization` is the administrator's Everyone tab alone; otherwise the team's roster. */}
-          <MembersRosterPanel organisation={scope === 'organization'} {...(scope === 'team' ? { team } : {})} />
+          {peoplePage ? <PeoplePage /> : <>
+            <div className="flex justify-end p-3"><AlertsBell /></div>
+            {/* `scope=organization` is the administrator's Everyone tab alone; otherwise the team's roster. */}
+            <MembersRosterPanel organisation={scope === 'organization'} {...(scope === 'team' ? { team } : {})} />
+          </>}
         </main>}
       </ToastProvider></SessionReady>
     </BrowserRouter></FocusModeProvider></ApiClientProvider></AuthSessionProvider>

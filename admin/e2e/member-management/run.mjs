@@ -31,6 +31,27 @@ try {
       await page.getByRole('heading', { name: 'Members', exact: true }).waitFor()
     }
     const member = () => page.getByRole('button', { name: 'Open Jakub Rafaj', exact: true })
+    for (const [fail, message] of [
+      ['organization-read', 'We couldn’t load your organisation access. Try again in a moment.'],
+      ['teams-read', 'Teams could not be loaded.'],
+    ]) {
+      await page.goto(`${ADMIN_URL}/e2e/member-management/index.html?signedIn&scope=team&fail=${fail}`)
+      const notice = page.getByRole('alert').filter({ hasText: message })
+      await notice.waitFor()
+      const reads = () => page.evaluate(() => {
+        const paths = window.memberManagementCalls.filter(call => call.method === 'GET').map(call => call.path)
+        return [
+          paths.filter(path => path === '/api/v1/identity/organizations/current').length,
+          paths.filter(path => path === '/api/v1/identity/teams').length,
+          paths.filter(path => path.startsWith('/api/v1/identity/people?')).length,
+        ]
+      })
+      assert.deepEqual(await reads(), [1, 1, 0])
+      await notice.getByRole('button', { name: 'Retry' }).click()
+      await member().waitFor()
+      assert.deepEqual(await reads(), fail === 'organization-read' ? [2, 1, 1] : [1, 2, 1])
+      assert.equal(await notice.count(), 0)
+    }
     const dialogClosed = () => page.getByRole('dialog').waitFor({ state: 'hidden' })
     // Member details save as they change; the dialog only closes.
     const close = async () => {

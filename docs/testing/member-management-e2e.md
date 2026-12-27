@@ -1,5 +1,13 @@
 # Member management browser evaluation
 
+Open `/e2e/member-management/index.html?signedIn&scope=team&fail=organization-read`
+and repeat with `fail=teams-read`. The first visit reports a problem loading
+organisation access. The second names the team list. At 390 and 1280 px, the
+member-management journey checks that Retry repeats only the failed read and
+the Design roster loads only after both reads succeed. On iOS and Android,
+refuse the current organisation read or the teams read once in People, then
+retry. The messages and selected team should match the web page.
+
 The current-team journey verifies both a seat-payment refusal and a missing
 billing-setup refusal on Resend in both
 team and organisation rosters at desktop and phone widths: the dialog stays open,

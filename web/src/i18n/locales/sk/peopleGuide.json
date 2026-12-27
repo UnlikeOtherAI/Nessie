@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>Ľudia</strong> → <strong>Prehľad</strong> v časti <strong>Ľudia a organizácia</strong>: keď čakajú pozvánky, ich riadok otvorí Ľudí na <strong>Čakajúce pozvánky</strong>."
       ],
       "after": [
-        "Stránka vždy ukazuje tím, v ktorom pracujete. Ak chcete vidieť ľudí iného tímu, prepnite sa do neho pomocou prepínača tímov a otvorte Ľudí znova."
+        "Stránka vždy ukazuje tím, v ktorom pracujete. Ak chcete vidieť ľudí iného tímu, prepnite sa do neho pomocou prepínača tímov a otvorte Ľudí znova. Ak Nessie nedokáže načítať údaje o vašom prístupe k organizácii alebo zoznam tímov, vyberte Skúsiť znova."
       ]
     },
     "team": {

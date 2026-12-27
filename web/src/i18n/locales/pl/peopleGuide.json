@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>Osoby</strong> → <strong>Przegląd</strong> w sekcji <strong>Osoby i organizacja</strong>: gdy czekają zaproszenia, ich wiersz otwiera Osoby na karcie <strong>Oczekujące zaproszenia</strong>."
       ],
       "after": [
-        "Strona zawsze pokazuje zespół, w którym pracujesz. Aby zobaczyć osoby z innego zespołu, przełącz się na niego przełącznikiem zespołów i otwórz Osoby ponownie."
+        "Strona zawsze pokazuje zespół, w którym pracujesz. Aby zobaczyć osoby z innego zespołu, przełącz się na niego przełącznikiem zespołów i otwórz Osoby ponownie. Jeśli Nessie nie może wczytać Twoich uprawnień w organizacji lub listy zespołów, wybierz Spróbuj ponownie."
       ]
     },
     "team": {

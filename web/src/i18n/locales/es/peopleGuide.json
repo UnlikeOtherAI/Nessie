@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>Personas</strong> → <strong>Resumen</strong>, en <strong>Personas y organización</strong>: cuando hay invitaciones esperando, su fila abre Personas en <strong>Invitaciones pendientes</strong>."
       ],
       "after": [
-        "La página siempre muestra el equipo en el que estás trabajando. Para ver las personas de otro equipo, cambia a ese equipo con el selector de equipos y vuelve a abrir Personas."
+        "La página siempre muestra el equipo en el que estás trabajando. Para ver las personas de otro equipo, cambia a ese equipo con el selector de equipos y vuelve a abrir Personas. Si Nessie no puede cargar tus permisos de acceso a la organización o la lista de equipos, elige Reintentar."
       ]
     },
     "team": {

@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>Persone</strong> → <strong>Panoramica</strong> sotto <strong>Persone e organizzazione</strong>: quando ci sono inviti in attesa, la loro riga apre Persone su <strong>Inviti in attesa</strong>."
       ],
       "after": [
-        "La pagina mostra sempre il team in cui stai lavorando. Per vedere le persone di un altro team, passa a quel team con il selettore dei team e apri di nuovo Persone."
+        "La pagina mostra sempre il team in cui stai lavorando. Per vedere le persone di un altro team, passa a quel team con il selettore dei team e apri di nuovo Persone. Se Nessie non riesce a caricare le autorizzazioni di accesso all’organizzazione o l’elenco dei team, scegli Riprova."
       ]
     },
     "team": {

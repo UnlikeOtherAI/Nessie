@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>Osobe</strong> → <strong>Pregled</strong> pod <strong>Ljudi i organizacija</strong>: kada čekaju pozivnice, njihov red otvara Ljude na <strong>Pozivnice na čekanju</strong>."
       ],
       "after": [
-        "Stranica uvek prikazuje tim u kojem radite. Da biste videli ljude drugog tima, prebacite se na taj tim preko prebacivača timova i ponovo otvorite Ljude."
+        "Stranica uvek prikazuje tim u kojem radite. Da biste videli ljude drugog tima, prebacite se na taj tim preko prebacivača timova i ponovo otvorite Ljude. Ako Nessie ne može da učita vaša prava pristupa organizaciji ili listu timova, izaberite Pokušaj ponovo."
       ]
     },
     "team": {

@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>Osebe</strong> → <strong>Pregled</strong> pod <strong>Osebe in organizacija</strong>: kadar čakajo povabila, njihova vrstica odpre Osebe na zavihku <strong>Čakajoča povabila</strong>."
       ],
       "after": [
-        "Stran vedno prikazuje ekipo, v kateri delate. Če želite videti osebe druge ekipe, preklopite nanjo s preklopnikom ekip in znova odprite Osebe."
+        "Stran vedno prikazuje ekipo, v kateri delate. Če želite videti osebe druge ekipe, preklopite nanjo s preklopnikom ekip in znova odprite Osebe. Če Nessie ne more naložiti vaših pravic dostopa do organizacije ali seznama ekip, izberite Poskusi znova."
       ]
     },
     "team": {

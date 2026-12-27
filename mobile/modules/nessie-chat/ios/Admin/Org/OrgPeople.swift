@@ -16,7 +16,7 @@ struct OrgPeople: View {
     OrgScreen(session: session, title: adminText("operations.adminPages.people")) {
       OrgLoaded(
         session: session, path: "/api/v1/identity/organizations/current",
-        failure: adminText("settings.organization.teamsLoadFailed")
+        failure: adminText("settings.organization.accessLoadFailed")
       ) { answer, _ in
         if session.viewer.teamID.isEmpty {
           roster(answer["data"], nil)

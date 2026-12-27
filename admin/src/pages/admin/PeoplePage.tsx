@@ -1,15 +1,13 @@
 import { Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Button } from '../../components/primitives/Button'
 import { Notice } from '../../components/primitives/Notice'
 import { Skeleton } from '../../components/primitives/Skeleton'
 import { OrganizationWideMarker } from '../../components/shared/OrganizationWideMarker'
 import { SettingsPanel, type SettingsTabHostProps } from '../../components/shared/SettingsPanel'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
-import {
-  useCurrentOrganization,
-  useOrganizationAdministration,
-} from '../../facades/organization/hooks'
+import { useCurrentOrganization } from '../../facades/organization/hooks'
 import { useTeams } from '../../facades/projects/hooks'
 import { lazyDoorway } from '../../hooks/lazy-doorway'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -35,7 +33,6 @@ export function usePeoplePage() {
   const { me } = useAuthSession()
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const organization = useCurrentOrganization()
-  const administration = useOrganizationAdministration()
   const teams = useTeams()
   const teamId = me?.context.teamId ?? null
   const settled = organization.isFetched && (teamId === null || teams.isFetched)
@@ -44,7 +41,7 @@ export function usePeoplePage() {
   const bound = organization.data?.nameManagedExternally === true
   // The organisation's roster is the provider's to the administration
   // standing, and a local install's to its owner or admin.
-  const organisation = bound ? administration === 'allowed' : isOrganizationAdmin
+  const organisation = bound ? organization.data?.administration.status === 'allowed' : isOrganizationAdmin
   const record = teams.data?.find((row) => row.id === teamId)
   // An organisation-wide team's members are everyone in the organisation, and
   // its owners and admins are the organisation's: it has no roster of its own.
@@ -59,10 +56,18 @@ export const PeoplePage = () => {
 
   if (!me) return null
 
-  if (!settled || organization.isError || (teamId !== null && teams.isError)) {
+  const failed = organization.isError ? organization : teamId !== null && teams.isError ? teams : null
+  if (!settled || failed) {
     return (
       <SettingsPanel eyebrow={t('adminPages.organisation')} host={host} pending={!settled} title={t('adminPages.people')}>
-        {settled ? <Notice tone="danger">{settingsT('organization.teamsLoadFailed')}</Notice> : null}
+        {settled && failed ? (
+          <Notice tone="danger" role="alert" className="flex flex-wrap items-center justify-between gap-3">
+            {settingsT(organization.isError ? 'organization.accessLoadFailed' : 'organization.teamsLoadFailed')}
+            <Button disabled={failed.isFetching} onClick={() => void failed.refetch()}>
+              {t('retry', { ns: 'common' })}
+            </Button>
+          </Notice>
+        ) : null}
       </SettingsPanel>
     )
   }

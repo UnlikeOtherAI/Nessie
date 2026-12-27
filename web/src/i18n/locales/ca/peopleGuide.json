@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>Persones</strong> → <strong>Visió general</strong> dins de <strong>Persones i organització</strong>: quan hi ha invitacions pendents, la seva fila obre Persones a <strong>Invitacions pendents</strong>."
       ],
       "after": [
-        "La pàgina sempre mostra l’equip en què treballes. Per veure les persones d’un altre equip, canvia a aquest equip amb el selector d’equips i torna a obrir Persones."
+        "La pàgina sempre mostra l’equip en què treballes. Per veure les persones d’un altre equip, canvia a aquest equip amb el selector d’equips i torna a obrir Persones. Si Nessie no pot carregar les dades d’accés a l’organització o la llista d’equips, tria Torna-ho a provar."
       ]
     },
     "team": {

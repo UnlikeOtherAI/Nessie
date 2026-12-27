@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>Personer</strong> → <strong>Oversigt</strong> under <strong>Personer og organisation</strong>: når invitationer venter, åbner deres række Personer på <strong>Ventende invitationer</strong>."
       ],
       "after": [
-        "Siden viser altid det team, du arbejder i. Vil du se et andet teams personer, skifter du til det team med team-skifteren og åbner Personer igen."
+        "Siden viser altid det team, du arbejder i. Vil du se et andet teams personer, skifter du til det team med team-skifteren og åbner Personer igen. Hvis Nessie ikke kan indlæse oplysninger om din adgang til organisationen eller listen over teams, skal du vælge Prøv igen."
       ]
     },
     "team": {
