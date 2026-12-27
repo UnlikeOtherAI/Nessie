@@ -119,9 +119,10 @@ private struct IssuerEditor: View {
           let title = issuer ? "savedIssuer" : "savedSeries"
           let command = row["command"]
           let saved = issuer ? command.atField("configuration.business.legalName").text : command["prefix"].text
-          let name = saved.isEmpty ? issuerCopy(issuer ? "missing" : "noPrefix") : saved
+          let name = !issuer && saved.isEmpty ? issuerCopy("noPrefix") : saved
+          let label = name.isEmpty ? issuerCopy(title) : issuerCopy(title) + " · " + name
           let result = row["receipt"] == .null ? "historyRefused" : "historyAccepted"
-          NessieValueRow(issuerCopy(title) + " · " + name, value: issuerCopy(result))
+          NessieValueRow(label, value: issuerCopy(result))
         }
       }
     }

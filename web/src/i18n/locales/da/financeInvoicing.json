@@ -38,7 +38,7 @@
       "Under <strong>Moms og regler</strong> kontrollerer du landet, vælger valuta og registrerer momsregistreringen med de datoer, den gælder i. Indtast kun datoer, du kan dokumentere. En ukendt slutdato og ingen slutdato er to forskellige svar.",
       "Under <strong>Udseende og logo</strong> uploader du et PNG- eller JPEG-logo på op til 2 MiB, mellem 16 og 4.096 pixel på hver side. Vælg placering og størrelse, <strong>Fakturaskabelon</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> eller <strong>Executive</strong>), papirstørrelse, accentfarve, fakturasprog og de kolonner, der skal vises.",
       "Under <strong>Bank- og betalingsoplysninger</strong> indtaster du kontoen, betalingsinstruktioner, standard antal forfaldsdage og standard betalingsbetingelser.",
-      "Vælg <strong>Hent PDF-eksempel</strong> for at kontrollere layoutet, og vælg derefter <strong>Gem udstederoplysninger</strong>.",
+      "Vælg <strong>Hent PDF-eksempel</strong> for at kontrollere layoutet, og vælg derefter <strong>Gem udstederoplysninger</strong>. I de seneste anmodninger på denne enhed kan du se resultatet, selvom du lod det juridiske navn stå tomt.",
       "Under <strong>Nummerering</strong> vælger du dokumenttypen, et præfiks med tegnene A til Z, 0 til 9, / eller -, og det første ubrugte nummer. Vælg <strong>Opret nummerserie</strong>. Fakturaer og kreditnotaer skal have separate serier."
     ],
     "after": [

@@ -38,7 +38,7 @@
       "Pod <strong>Davki in pravila</strong> preverite državo, izberite valuto in vnesite registracijo za DDV z datumi, v katerih velja. Vnesite samo datume, ki jih lahko dokažete. Neznan končni datum in brez končnega datuma sta različna odgovora.",
       "Pod <strong>Videz in logotip</strong> naložite logotip v PNG ali JPEG, velik do 2 MiB, s stranico med 16 in 4.096 slikovnimi pikami. Izberite njegov položaj in velikost, <strong>Predlogo računa</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> ali <strong>Poslovni</strong>), format papirja, barvo poudarka, jezik računa in stolpce, ki se prikažejo.",
       "Pod <strong>Bančni in plačilni podatki</strong> vnesite račun, navodila za plačilo, privzeto število dni do zapadlosti in privzete plačilne pogoje.",
-      "Izberite <strong>Prenesi vzorčni PDF</strong>, da preverite postavitev, nato <strong>Shrani podatke izdajatelja</strong>.",
+      "Izberite <strong>Prenesi vzorčni PDF</strong>, da preverite postavitev, nato <strong>Shrani podatke izdajatelja</strong>. V nedavnih zahtevah v tej napravi vidite izid, tudi če niste vnesli uradnega naziva.",
       "Pod <strong>Številčenje</strong> izberite vrsto dokumenta, predpono iz črk od A do Z, številk od 0 do 9, / ali -, ter prvo neuporabljeno številko. Izberite <strong>Ustvari serijo številčenja</strong>. Računi in dobropisi potrebujejo ločene serije."
     ],
     "after": [

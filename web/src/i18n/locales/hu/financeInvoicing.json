@@ -38,7 +38,7 @@
       "Az <strong>Adó és szabályok</strong> alatt ellenőrizze az országot, válassza ki a pénznemet, és rögzítse az ÁFA-regisztrációt az érvényességi dátumokkal. Csak olyan dátumot adjon meg, amelyet igazolni tud. Az ismeretlen befejezési dátum és a befejezési dátum hiánya nem ugyanaz.",
       "A <strong>Megjelenés és logó</strong> alatt töltsön fel egy legfeljebb 2 MiB-os PNG vagy JPEG logót, amelynek oldalanként 16 és 4096 pixel közötti a mérete. Válassza ki az elhelyezését és méretét, a <strong>Számlasablon</strong>t (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> vagy <strong>Vezetői</strong>), a papírméretet, a kiemelő színt, a számla nyelvét és a megjelenítendő oszlopokat.",
       "A <strong>Bank- és fizetési adatok</strong> alatt adja meg a számlát, a fizetési utasításokat, az alapértelmezett fizetési határidő napjait és az alapértelmezett fizetési feltételeket.",
-      "Az elrendezés ellenőrzéséhez válassza a <strong>Mintapélda PDF letöltése</strong> lehetőséget, majd a <strong>Kibocsátó adatainak mentése</strong> gombot.",
+      "Az elrendezés ellenőrzéséhez válassza a <strong>Mintapélda PDF letöltése</strong> lehetőséget, majd a <strong>Kibocsátó adatainak mentése</strong> gombot. Az eszköz legutóbbi kérelmeinél akkor is láthatod az eredményt, ha a hivatalos nevet üresen hagytad.",
       "A <strong>Számozás</strong> alatt válassza ki a dokumentum típusát, egy előtagot, amely A–Z betűkből, 0–9 számokból, / vagy - jelekből áll, valamint az első még nem használt számot. Válassza a <strong>Számozási sorozat létrehozása</strong> lehetőséget. A számlákhoz és a helyesbítő számlákhoz külön sorozat kell."
     ],
     "after": [

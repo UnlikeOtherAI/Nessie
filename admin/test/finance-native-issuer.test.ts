@@ -177,6 +177,19 @@ test('issuer presentation keeps dated controls and excludes unverified command m
   assert.equal(JSON.stringify(page).includes(key), false)
 })
 
+test('issuer history distinguishes a missing legal name from the request outcome', () => {
+  const attempt = { action: 'issuer.configure' as const, command: issuerSetup(issuerIds, null, issuerForm(null), key) }
+  const page = issuerPagePresentation({
+    buffer: { ...emptyIssuerBuffer(issuerIds), initialized: true, history: [{ attempt, receipt: null }] },
+    tab: 'identity', history: true, state: '', active: true, failure: null, loadingRecord: false,
+    canDisplay: true, canConfigure: false, canRebase: false, canView: true, canRetry: false,
+    receiptVerified: false, conflict: false, absent: false, busy: false, errors: {}, currentName: undefined,
+  }, key => key)
+  assert.deepEqual(page.history?.rows, [
+    { id: 0, label: 'savedIssuer', value: undefined, status: 'historyRefused' },
+  ])
+})
+
 test('issuer shows loading until the configured record arrives and offers refresh after a failed read', () => {
   const base = fixtureIssuerState()
   const input: Parameters<typeof issuerPagePresentation>[0] = {

@@ -38,7 +38,7 @@
       "A <strong>Impostos i normes</strong>, comprova el país, tria la divisa i registra el registre d’IVA amb les dates en què és vàlid. Escriu només dates que puguis demostrar. Una data de fi desconeguda i una data de fi inexistent són respostes diferents.",
       "A <strong>Aparença i logotip</strong>, puja un logotip PNG o JPEG de fins a 2 MiB, entre 16 i 4.096 píxels per costat. Tria’n la ubicació i la mida, la <strong>Plantilla de factura</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> o <strong>Executiu</strong>), la mida del paper, el color d’accent, l’idioma de la factura i les columnes que es mostren.",
       "A <strong>Dades bancàries i de pagament</strong>, escriu el compte, les instruccions de pagament, els dies de venciment per defecte i les condicions de pagament per defecte.",
-      "Tria <strong>Descarrega un PDF de mostra</strong> per comprovar la disposició, i després <strong>Desa les dades de l’emissor</strong>.",
+      "Tria <strong>Descarrega un PDF de mostra</strong> per comprovar la disposició, i després <strong>Desa les dades de l’emissor</strong>. Les sol·licituds recents d’aquest dispositiu mostren el resultat encara que hagis deixat en blanc la raó social.",
       "A <strong>Numeració</strong>, tria el tipus de document, un prefix format per les lletres A a Z, els números 0 a 9, / o -, i el primer número no utilitzat. Tria <strong>Crea la sèrie de numeració</strong>. Les factures i les notes de crèdit necessiten sèries separades."
     ],
     "after": [

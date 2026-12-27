@@ -91,6 +91,10 @@ locally only. Browser journeys use test:e2e:finance-native-issuer/documents/acti
 run headless locally and retain matching desktop/phone evidence outside Git. These commands are
 never CI dependencies. Full ledger/storage cases still require test:finance-native-ledger.
 
+In issuer history, check both a first save with no legal name and a named update after
+recovering a lost response. Each request shows its outcome once. A missing business
+name must not appear as a second outcome. Check the same rows on iOS and Android.
+
 Run `test:ui:finance-page-read --filter=@nessie/admin` to check concurrent Finance readers and retirement on team, access, layer and visibility changes.
 
 The core gate also selects finance-native-core-setup-db.test.ts and the case-variant UUID
