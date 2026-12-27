@@ -36,6 +36,7 @@ export const getFindingDetail = async (
       track: finding.track ?? resolveTrackForInvestigationId(project.deepTestReviews, finding.investigation_id),
     }),
     projectName: project.name,
+    security: project.isSecurityProject,
     canEdit: project.canEdit,
     commit: review?.commit ?? 'HEAD',
   }

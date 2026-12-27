@@ -188,6 +188,7 @@ export const DeepTestFindingDetailSchema = DeepTestFindingSummarySchema.extend({
 export const DeepTestFindingResponseSchema = z.object({
   finding: DeepTestFindingDetailSchema,
   projectName: z.string(),
+  security: z.boolean(),
   canEdit: z.boolean(),
   commit: z.string(),
 })

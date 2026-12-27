@@ -38,6 +38,7 @@ export const projectsSkill: SectionSkill = {
       + 'removed file stays downloadable.',
   ],
   elsewhere: [
+    { section: 'code-reviews', for: 'Reviewing a project’s code and importing what it finds' },
     { section: 'documents', for: 'Documents a ticket links to' },
     { section: 'clients-inbox', for: 'Tickets made from customer conversations (nessie_clients_conversation_tickets_list)' },
   ],
