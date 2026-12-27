@@ -134,7 +134,8 @@
   "checklist": {
     "title": "Listas de comprobación",
     "text": [
-      "Una lista de comprobación divide un ticket en pasos, cada uno con espacio para lo que se encontró. Las personas y los agentes que trabajan en el ticket marcan los pasos a medida que avanzan."
+      "Una lista de comprobación divide un ticket en pasos, cada uno con espacio para lo que se encontró. Las personas y los agentes que trabajan en el ticket marcan los pasos a medida que avanzan.",
+      "Si el ticket es de solo lectura, no puedes editar la lista de comprobación. Si la lista no se carga, vuelve a intentarlo aquí. Si no se puede crear, el título se conserva en el campo."
     ],
     "steps": [
       "Abre el ticket y elige la pestaña <strong>Lista de comprobación</strong>.",

@@ -134,7 +134,8 @@
   "checklist": {
     "title": "Checklists",
     "text": [
-      "A checklist breaks a ticket into steps, each with room for what was found. People and agents working on the ticket tick steps off as they go."
+      "A checklist breaks a ticket into steps, each with room for what was found. People and agents working on the ticket tick steps off as they go.",
+      "You can’t edit the checklist on a read-only ticket. If the list fails to load, retry here. If you can’t create it, the title stays in the field."
     ],
     "steps": [
       "Open the ticket and choose the <strong>Checklist</strong> tab.",

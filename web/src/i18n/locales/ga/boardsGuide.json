@@ -134,7 +134,8 @@
   "checklist": {
     "title": "Liostaí seiceála",
     "text": [
-      "Briseann liosta seiceála ticéad ina chéimeanna, agus spás ag gach ceann don méid a fuarthas. Cuireann daoine agus gníomhairí a oibríonn ar an ticéad tic leis na céimeanna de réir mar a théann siad ar aghaidh."
+      "Briseann liosta seiceála ticéad ina chéimeanna, agus spás ag gach ceann don méid a fuarthas. Cuireann daoine agus gníomhairí a oibríonn ar an ticéad tic leis na céimeanna de réir mar a théann siad ar aghaidh.",
+      "Má tá an ticéad inléite amháin, ní féidir leat an liosta seiceála a chur in eagar. Mura lódálann an liosta, bain triail eile as anseo. Má theipeann ort é a chruthú, fanann an teideal sa réimse."
     ],
     "steps": [
       "Oscail an ticéad agus roghnaigh an cluaisín <strong>Liosta seiceála</strong>.",

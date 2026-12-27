@@ -134,7 +134,8 @@
   "checklist": {
     "title": "Kontrol listeleri",
     "text": [
-      "Bir kontrol listesi, bir görevi adımlara böler; her adımda bulunanlar için yer vardır. Görev üzerinde çalışan kişiler ve ajanlar ilerledikçe adımları işaretler."
+      "Bir kontrol listesi, bir görevi adımlara böler; her adımda bulunanlar için yer vardır. Görev üzerinde çalışan kişiler ve ajanlar ilerledikçe adımları işaretler.",
+      "Salt okunur görevlerde kontrol listesini düzenleyemezsiniz. Liste yüklenmezse buradan yeniden deneyin. Liste oluşturulamazsa başlık alanda kalır."
     ],
     "steps": [
       "Görevi açın ve <strong>Kontrol listesi</strong> sekmesini seçin.",

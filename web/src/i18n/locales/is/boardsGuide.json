@@ -134,7 +134,8 @@
   "checklist": {
     "title": "Gátlistar",
     "text": [
-      "Gátlisti brýtur verkmiða niður í skref, og hvert hefur pláss fyrir það sem fannst. Manneskjur og umboðsmenn sem vinna að verkmiðanum merkja skref af eftir því sem þau fara."
+      "Gátlisti brýtur verkmiða niður í skref, og hvert hefur pláss fyrir það sem fannst. Manneskjur og umboðsmenn sem vinna að verkmiðanum merkja skref af eftir því sem þau fara.",
+      "Ef þú hefur aðeins lesaðgang að verkmiðanum geturðu ekki breytt gátlistanum. Ef listinn hleðst ekki skaltu reyna aftur hér. Ef ekki tekst að búa hann til helst titillinn í reitnum."
     ],
     "steps": [
       "Opnaðu verkmiðann og veldu flipann <strong>Gátlisti</strong>.",

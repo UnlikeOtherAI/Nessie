@@ -134,7 +134,8 @@
   "checklist": {
     "title": "Listas de verificação",
     "text": [
-      "Uma lista de verificação divide um ticket em passos, cada um com espaço para o que foi encontrado. As pessoas e os agentes que trabalham no ticket assinalam os passos à medida que avançam."
+      "Uma lista de verificação divide um ticket em passos, cada um com espaço para o que foi encontrado. As pessoas e os agentes que trabalham no ticket assinalam os passos à medida que avançam.",
+      "Se o ticket for só de leitura, não pode editar a lista de verificação. Se a lista não carregar, tente novamente aqui. Se não conseguir criá-la, o título fica no campo."
     ],
     "steps": [
       "Abra o ticket e escolha o separador <strong>Lista de verificação</strong>.",

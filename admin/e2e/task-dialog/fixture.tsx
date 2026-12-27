@@ -198,7 +198,7 @@ const projects = [
   ...(scenario === 'ticket' ? [{ id: OTHER_PROJECT, memberCount: 1, name: 'Research lab', organizationId: ORG }] : []),
 ]
 
-const checklistFixture = createChecklistFixture(TASK)
+const checklistFixture = createChecklistFixture(TASK, params.get('checklist'))
 const evalsFixture = createEvalsFixture(TASK)
 const documentsFixture = createTaskDocumentsFixture(TASK, calls, params.get('overflow') === '1',
   params.has('emptyDocs'), params.has('legacyTicketFolder'), task.title ?? 'Ticket documents')

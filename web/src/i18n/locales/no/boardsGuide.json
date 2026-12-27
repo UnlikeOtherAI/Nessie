@@ -134,7 +134,8 @@
   "checklist": {
     "title": "Sjekklister",
     "text": [
-      "En sjekkliste deler en sak opp i steg, med plass til det som ble funnet i hvert. Personer og agenter som jobber med saken, krysser av steg etter hvert som de gjør dem."
+      "En sjekkliste deler en sak opp i steg, med plass til det som ble funnet i hvert. Personer og agenter som jobber med saken, krysser av steg etter hvert som de gjør dem.",
+      "Hvis du bare har lesetilgang til saken, kan du ikke endre sjekklisten. Hvis listen ikke lastes inn, kan du prøve på nytt her. Hvis du ikke får opprettet listen, blir tittelen stående i feltet."
     ],
     "steps": [
       "Åpne saken og velg fanen <strong>Sjekkliste</strong>.",

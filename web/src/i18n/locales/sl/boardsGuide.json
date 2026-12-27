@@ -134,7 +134,8 @@
   "checklist": {
     "title": "Kontrolni seznami",
     "text": [
-      "Kontrolni seznam razdeli nalogo na korake, vsak s prostorom za to, kar je bilo ugotovljeno. Ljudje in agenti, ki delajo na nalogi, označujejo korake, ko napredujejo."
+      "Kontrolni seznam razdeli nalogo na korake, vsak s prostorom za to, kar je bilo ugotovljeno. Ljudje in agenti, ki delajo na nalogi, označujejo korake, ko napredujejo.",
+      "Če je naloga samo za branje, kontrolnega seznama ne morete urejati. Če se seznam ne naloži, poskusite znova tukaj. Če ga ne morete ustvariti, naslov ostane v polju."
     ],
     "steps": [
       "Odprite nalogo in izberite zavihek <strong>Kontrolni seznam</strong>.",

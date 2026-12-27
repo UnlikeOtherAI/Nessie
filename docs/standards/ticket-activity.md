@@ -110,6 +110,7 @@ Server-stamped `origin` + `by` (`taskEventAuthorship`, `TaskEventOriginSchema` i
 
 - `TaskChecklist`/`TaskChecklistStep` independent of private `AgentTodo`/`AgentTodoTemplate`. Legacy template columns nullable provenance only (never read/written; drop later).
 - `getTaskChecklist`/`writeTaskChecklist` (`@nessie/team-admin`): `findAccessibleTask`, lock task, mutate + `checklist_updated` in 1 tx (never starts work). Create refuses existing; reorder names every key once; edit preserves omitted fields; stable step keys/ids.
+- The checklist inherits the ticket's editable state at every doorway. A failed read offers Retry in the tab. A failed creation keeps the title and shows the reason beside the form. Blank titles stay local without a success message. The web queue acknowledges each accepted edit before sending the next one, so Retry only repeats outstanding changes.
 - Doors: REST `GET/POST/PATCH /api/v1/tasks/:taskId/checklist` (`createTaskActivityGate`); MCP `nessie_task_checklist_read` (`boards_read`) / `_write` (`boards_write`); worker inherits via `ticketChecklistPolicyValue` ("Included with ticket access"; `resolveTicketMember`/`ticketActorFor` + `assertProjectWriteDestination`). All emit `task.activity`.
 - Gate: `pnpm exec turbo run test:checklists --filter=@nessie/team-admin --filter=@nessie/runtime --filter=@nessie/worker --filter=@nessie/api --filter=@nessie/admin --concurrency=1` + `checklist-run.mjs`.
 

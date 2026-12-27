@@ -134,7 +134,8 @@
   "checklist": {
     "title": "Tjeklister",
     "text": [
-      "En tjekliste deler et ticket op i trin, hver med plads til det, der blev fundet. Personer og agenter, der arbejder på ticketet, sætter kryds ved trin, efterhånden som de går."
+      "En tjekliste deler et ticket op i trin, hver med plads til det, der blev fundet. Personer og agenter, der arbejder på ticketet, sætter kryds ved trin, efterhånden som de går.",
+      "Hvis du kun har læseadgang til ticketet, kan du ikke ændre tjeklisten. Hvis listen ikke indlæses, kan du prøve igen her. Hvis listen ikke kan oprettes, bliver titlen stående i feltet."
     ],
     "steps": [
       "Åbn ticketet, og vælg fanen <strong>Tjekliste</strong>.",
