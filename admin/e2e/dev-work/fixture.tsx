@@ -78,7 +78,7 @@ const sessionAnswer = (pathname: string, query: URLSearchParams) => {
   const codex = catalog && query.get('source') === 'codex'
   const next = query.get('pageSource') === 'codex' && query.get('cursor') === 'older'
   const recovering = (sessions === 'local' && pathname === '/api/v1/executors/dev/machines/t3-sessions')
-    || (sessions === 'reported' && codex) || (sessions === 'page' && codex && next)
+    || (sessions === 'reported' && codex) || (sessions === 'page' && catalog && next)
   if (recovering) recovery.attempts += 1
   if (recovering && recovery.attempts === 1) {
     return Response.json({ error: { code: 'BAD_REQUEST', message: 'Session read refused' } }, { status: 400 })

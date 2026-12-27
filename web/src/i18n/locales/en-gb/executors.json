@@ -255,7 +255,7 @@
       "The list shows each computer’s status, when it was last seen, how you can use it and how many sessions you can open. <strong>Yours</strong> identifies a machine you connected. A shared computer names its owner, team or project where you have access to that information."
     ],
     "items": [
-      "Open a row to see the computer’s connection status and capabilities in <strong>Overview</strong>. Choose <strong>Computer sessions</strong> on the list page to see sessions across your computers.",
+      "Open a row to see the computer’s connection status and capabilities in <strong>Overview</strong>. Choose <strong>Computer sessions</strong> on the list page to see sessions across your computers. If more sessions fail to load, choose <strong>Retry</strong> to load the missing page.",
       "For a project’s computers, open that project’s <strong>Settings</strong> › <strong>Computers</strong>. If a local folder change needs your approval, use <strong>Review edits</strong> above the list.",
       "<strong>Online</strong> means the machine is connected. Check <strong>People</strong> and <strong>Agents</strong> on the computer’s page for access. If the machine is <strong>Offline</strong> or <strong>Turned off</strong>, follow <recovery>Get a computer back online</recovery>.",
       "If the session list is empty, ask an agent with access to the computer to start a session. If Nessie is waiting for T3 Code, keep T3 Code and Nessie Computer running."

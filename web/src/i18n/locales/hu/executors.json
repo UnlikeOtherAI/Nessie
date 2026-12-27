@@ -255,7 +255,7 @@
       "A lista minden számítógép állapotát, utolsó észlelési idejét, használati módját és a megnyitható munkamenetek számát mutatja. A <strong>Sajátjaim</strong> jelöli a te általad csatlakoztatott gépet. A megosztott számítógép a tulajdonosát, csapatát vagy azt a projektet nevezi meg, amelyhez van hozzáférésed."
     ],
     "items": [
-      "Nyiss meg egy sort. Az <strong>Áttekintés</strong> lapon láthatod a kapcsolat állapotát és a gép képességeit. Az összes munkamenethez válaszd a lista oldalán a <strong>Számítógépes munkamenetek</strong> lehetőséget.",
+      "Nyiss meg egy sort. Az <strong>Áttekintés</strong> lapon láthatod a kapcsolat állapotát és a gép képességeit. Az összes munkamenethez válaszd a lista oldalán a <strong>Számítógépes munkamenetek</strong> lehetőséget. Ha nem töltődnek be a további munkamenetek, válaszd az <strong>Újra</strong> lehetőséget a hiányzó oldal betöltéséhez.",
       "Egy projekt számítógépeihez nyisd meg a projekt <strong>Beállítások</strong> › <strong>Számítógépek</strong> menüt. Ha egy helyi mappamódosítás jóváhagyásodra vár, a lista fölött használd a <strong>Módosítások áttekintése</strong> lehetőséget.",
       "Az <strong>Online</strong> azt jelenti, hogy a gép csatlakoztatva van. A hozzáférés ellenőrzéséhez nézd meg a számítógép oldalán a <strong>Személyek</strong> és <strong>Ügynökök</strong> lapot. Ha a gép <strong>Offline</strong> vagy <strong>Kikapcsolva</strong>, kövesd a <recovery>Számítógép visszahozása online állapotba</recovery> útmutatót.",
       "Ha a munkamenetek listája üres, kérjen meg egy, a számítógéphez hozzáférő ügynököt egy munkamenet indítására. Ha a Nessie a T3 Code-ra vár, hagyja futni a T3 Code és a Nessie Computer alkalmazást."

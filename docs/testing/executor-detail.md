@@ -36,6 +36,9 @@ administrator and for a reader who may only use the computer (`access=team`).
 In Sessions, filter to Codex, reload the empty result, then choose Claude and All.
 The linked ticket reappears on the same computer. The catalogue reserves `page`
 for pagination and clears it when the source changes.
+The common session table's failed next page is covered by the
+[Dev sessions journey](dev-work-and-sessions.md#verification). Retry requests
+the same source and cursor while keeping earlier pages visible.
 The same journey opens the cross-computer Sessions page with an empty retained
 directory. It checks a delayed local read, refusal, Retry, a successful empty
 read and a connected computer waiting for its first T3 snapshot.
