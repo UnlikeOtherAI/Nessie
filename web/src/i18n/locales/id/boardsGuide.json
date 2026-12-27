@@ -181,7 +181,7 @@
     ],
     "items": [
       "Untuk memasukkan tiket ke dalam epik, pilih <strong>Epik</strong> di dalam tiket, atau seret kartunya ke kartu epik.",
-      "Sebuah epik menampilkan <strong>Tiket dalam epik ini</strong> dan berapa banyak yang sudah selesai. <strong>Tambah tiket</strong> membuat tiket baru di dalamnya; <strong>Tambah yang sudah ada…</strong> memasukkan tiket yang sudah ada di papan.",
+      "Sebuah epik menampilkan <strong>Tiket dalam epik ini</strong> dan berapa banyak yang sudah selesai. <strong>Tambah tiket</strong> membuat tiket baru di dalamnya; <strong>Tambah yang sudah ada…</strong> memasukkan tiket yang sudah ada di papan. Tiket dimuat 25 sekaligus. Jika halaman berikutnya gagal dimuat, coba lagi di akhir daftar.",
       "Sebuah epik tidak dapat berada di dalam epik lain."
     ]
   },

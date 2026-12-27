@@ -181,7 +181,7 @@
     ],
     "items": [
       "Per mettere un ticket in un epic, scegli l’<strong>Epic</strong> nel ticket, oppure trascina la sua scheda sulla scheda dell’epic.",
-      "Un epic mostra <strong>Ticket in questo epic</strong> e quanti ne sono completati. <strong>Aggiungi ticket</strong> ne crea uno nuovo al suo interno; <strong>Aggiungi esistente…</strong> porta dentro un ticket già presente sulla bacheca.",
+      "Un epic mostra <strong>Ticket in questo epic</strong> e quanti ne sono completati. <strong>Aggiungi ticket</strong> ne crea uno nuovo al suo interno; <strong>Aggiungi esistente…</strong> porta dentro un ticket già presente sulla bacheca. I ticket si caricano 25 alla volta. Se la pagina successiva non si carica, riprova in fondo all’elenco.",
       "Un epic non può stare dentro un altro epic."
     ]
   },

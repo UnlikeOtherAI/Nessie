@@ -3,6 +3,7 @@ import { Skeleton } from '../../../primitives/Skeleton'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { ApiClientError } from '@nessie/client-core'
 import type { EpicProgress } from '@nessie/schemas'
 
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
@@ -48,6 +49,8 @@ export const TaskEpicChildrenSection = ({
   const { t } = useTranslation('projects')
   const ticketLink = useTicketLink(projectId)
   const children = useEpicTickets(epicId)
+  const accessLost = children.error instanceof ApiClientError && [401, 403, 404, 410].includes(children.error.status)
+  const retryNext = children.isFetchNextPageError && !accessLost
   const setEpic = useSetTicketEpic()
   const group = useGroupTask()
   const reorder = (ticketId: string, beforeTaskId: string | null) => {
@@ -109,14 +112,7 @@ export const TaskEpicChildrenSection = ({
       ) : null}
       {children.isLoading ? (
         <Skeleton className="py-2" label={t('taskDialog.epicChildrenLoading')} variant="list" />
-      ) : children.isError ? (
-        <p className="py-2 text-sm text-[color:var(--danger-text)]">
-          {t('taskDialog.epicChildrenLoadError')}{' '}
-          <button className="underline" onClick={() => void children.refetch()} type="button">
-            {t('taskLabels.retry')}
-          </button>
-        </p>
-      ) : children.tickets.length === 0 ? (
+      ) : children.isError && !retryNext ? null : children.tickets.length === 0 ? (
         <p className="py-2 text-sm text-[color:var(--tx3)]">{t('taskDialog.epicChildrenEmpty')}</p>
       ) : (
         <ul className="grid divide-y divide-[color:var(--sep)]">
@@ -172,9 +168,19 @@ export const TaskEpicChildrenSection = ({
           ))}
         </ul>
       )}
-      <LoadMoreButton className="admin-button admin-button-secondary admin-button-compact justify-self-start" query={children}>
-        {children.isFetchingNextPage ? t('taskDialog.epicChildrenLoading') : t('taskDialog.epicChildrenMore')}
-      </LoadMoreButton>
+      {children.isError ? (
+        <p className="py-2 text-sm text-[color:var(--danger-text)]" role="alert">
+          {t('taskDialog.epicChildrenLoadError')}{' '}
+          <button className="underline" disabled={children.isFetching}
+            onClick={() => void (retryNext ? children.fetchNextPage() : children.refetch())} type="button">
+            {t('taskLabels.retry')}
+          </button>
+        </p>
+      ) : (
+        <LoadMoreButton className="admin-button admin-button-secondary admin-button-compact justify-self-start" query={children}>
+          {children.isFetchingNextPage ? t('taskDialog.epicChildrenLoading') : t('taskDialog.epicChildrenMore')}
+        </LoadMoreButton>
+      )}
     </section>
   )
 }

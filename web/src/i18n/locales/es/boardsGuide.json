@@ -181,7 +181,7 @@
     ],
     "items": [
       "Para poner un ticket en una épica, elige la <strong>Épica</strong> en el ticket, o arrastra su tarjeta sobre la tarjeta de la épica.",
-      "Una épica muestra <strong>Tickets de esta épica</strong> y cuántos están hechos. <strong>Añadir ticket</strong> crea uno nuevo dentro; <strong>Añadir existente…</strong> trae un ticket que ya está en el tablero.",
+      "Una épica muestra <strong>Tickets de esta épica</strong> y cuántos están hechos. <strong>Añadir ticket</strong> crea uno nuevo dentro; <strong>Añadir existente…</strong> trae un ticket que ya está en el tablero. Los tickets se cargan de 25 en 25. Si no se carga la página siguiente, vuelva a intentarlo al final de la lista.",
       "Una épica no puede estar dentro de otra épica."
     ]
   },

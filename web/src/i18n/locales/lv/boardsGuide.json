@@ -181,7 +181,7 @@
     ],
     "items": [
       "Lai ievietotu uzdevumu epikā, uzdevumā izvēlieties <strong>Epiks</strong> vai ievelciet tā kartīti uz epika kartītes.",
-      "Epiks rāda <strong>Uzdevumi šajā epikā</strong> un to, cik no tiem ir pabeigti. <strong>Pievienot uzdevumu</strong> izveido jaunu tajā; <strong>Pievienot esošu…</strong> ievieto uzdevumu, kas jau ir dēlī.",
+      "Epiks rāda <strong>Uzdevumi šajā epikā</strong> un to, cik no tiem ir pabeigti. <strong>Pievienot uzdevumu</strong> izveido jaunu tajā; <strong>Pievienot esošu…</strong> ievieto uzdevumu, kas jau ir dēlī. Uzdevumi tiek ielādēti pa 25. Ja nākamo lapu neizdodas ielādēt, mēģiniet vēlreiz saraksta beigās.",
       "Epiks nevar atrasties citā epikā."
     ]
   },

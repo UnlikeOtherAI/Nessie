@@ -179,6 +179,7 @@ const write = async (method: string, path: string, body?: Record<string, unknown
   return updated
 }
 
+const failedCursors = new Set<string>()
 const client = {
   delete: (path: string) => write('DELETE', path),
   get,
@@ -186,6 +187,14 @@ const client = {
     const url = new URL(path, location.origin)
     if (url.pathname === '/api/v1/tasks/search') {
       calls.push({ method: 'GET', path })
+      const cursor = url.searchParams.get('cursor') ?? ''
+      if (scenario === 'epic-retry' && !failedCursors.has(cursor)) {
+        failedCursors.add(cursor)
+        throw new ApiClientError('Temporary failure', 'UNAVAILABLE', 503)
+      }
+      if (scenario === 'epic-denied' && cursor) {
+        throw new ApiClientError('Access lost', 'FORBIDDEN', 403)
+      }
       return search(url)
     }
     return { data: await get(path), meta: { hasMore: false } }

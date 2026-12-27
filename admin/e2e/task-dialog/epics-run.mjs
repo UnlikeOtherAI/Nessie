@@ -131,6 +131,31 @@ const epicProofs = async ({ context, settled, shot, width }) => {
   await page.close()
 }
 
+const retryEpicPages = async (context) => {
+  for (const scenario of ['epic-retry', 'epic-denied']) {
+    const page = await open(context, scenario)
+    const section = page.locator('[data-task-epic-children]')
+    const rows = section.locator('[data-task-epic-ticket]')
+    const retry = section.getByRole('button', { name: 'Retry', exact: true })
+    const more = section.getByRole('button', { name: 'Show more tickets' })
+    if (scenario === 'epic-retry') {
+      await retry.click()
+    }
+    await rows.nth(24).waitFor()
+    await more.click()
+    await retry.waitFor()
+    assert.equal(await more.count(), 0, 'only Retry is offered for the failed page')
+    assert.equal(await rows.count(), scenario === 'epic-denied' ? 0 : 25)
+    await retry.click()
+    await retry.waitFor({ state: 'detached' })
+    await rows.nth(scenario === 'epic-denied' ? 24 : 29).waitFor()
+    const ids = await rows.evaluateAll((nodes) => nodes.map((node) => node.dataset.taskEpicTicket))
+    assert.equal(ids.length, scenario === 'epic-denied' ? 25 : 30)
+    assert.equal(new Set(ids).size, ids.length, 'retry does not duplicate the first page')
+    await page.close()
+  }
+}
+
 const childProofs = async ({ context, settled, shot, width }) => {
   const page = await open(context, 'child')
   const dialog = page.getByRole('dialog', { name: 'Task details' })
@@ -191,6 +216,7 @@ export const runEpicProofs = async ({ browser, routeBytes, settled, shot }) => {
     const context = await browser.newContext({ hasTouch: width < 768, viewport: { height, width } })
     await routeBytes(context)
     await epicProofs({ context, settled, shot, width })
+    await retryEpicPages(context)
     await childProofs({ context, settled, shot, width })
     await context.close()
   }

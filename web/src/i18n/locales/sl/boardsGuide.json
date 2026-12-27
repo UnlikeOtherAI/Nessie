@@ -181,7 +181,7 @@
     ],
     "items": [
       "Če želite nalogo dati v epik, izberite <strong>Epik</strong> v nalogi ali povlecite njeno kartico na kartico epika.",
-      "Epik prikazuje <strong>Naloge v tem epiku</strong> in koliko jih je opravljenih. <strong>Dodaj nalogo</strong> ustvari novo znotraj njega; <strong>Dodaj obstoječo…</strong> vnese nalogo, ki je že na tabli.",
+      "Epik prikazuje <strong>Naloge v tem epiku</strong> in koliko jih je opravljenih. <strong>Dodaj nalogo</strong> ustvari novo znotraj njega; <strong>Dodaj obstoječo…</strong> vnese nalogo, ki je že na tabli. Naloge se naložijo po 25 naenkrat. Če se naslednja stran ne naloži, poskusite znova na koncu seznama.",
       "Epik ne more biti znotraj drugega epika."
     ]
   },

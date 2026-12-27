@@ -16,6 +16,7 @@ internal fun TicketEpicChildren(store: TicketStore, epic: JSONObject, create: ()
     val scope = rememberCoroutineScope()
     var tickets by remember(epic.id) { mutableStateOf<List<JSONObject>?>(null) }
     var next by remember(epic.id) { mutableStateOf<String?>(null) }
+    var paging by remember(epic.id) { mutableStateOf<NessiePagingState>(NessiePagingState.Finished) }
     var failed by remember(epic.id) { mutableStateOf(false) }
     var adding by remember(epic.id) { mutableStateOf(false) }
     var retries by remember(epic.id) { mutableIntStateOf(0) }
@@ -23,26 +24,39 @@ internal fun TicketEpicChildren(store: TicketStore, epic: JSONObject, create: ()
     val fail = session.ticket("taskDialog.epicChildrenError")
     val progress = epic.obj("progress")
 
-    /** The epic's tickets, newest page first: 25 at a time, archived ones included. */
-    suspend fun load(more: Boolean) {
-        val cursor = next?.takeIf { more }?.let { "&cursor=${segment(it)}" }.orEmpty()
+    /** The epic's tickets in their saved order, 25 at a time, archived ones included. */
+    suspend fun load(after: String?) {
+        val revision = store.revision
+        if (after != null && (paging == NessiePagingState.Loading || after != next)) return
+        failed = false
+        paging = NessiePagingState.Loading
+        val cursor = after?.let { "&cursor=${segment(it)}" }.orEmpty()
         try {
             val path = "/api/v1/tasks/search?parentTaskId=${segment(epic.id)}&includeArchived=true&limit=25$cursor"
             val page = session.page(path)
-            if (!session.active()) return
-            val kept = if (more) tickets.orEmpty() else emptyList()
+            if (!session.active() || revision != store.revision) return
+            val kept = if (after == null) emptyList() else tickets.orEmpty()
             val seen = kept.map { it.id }.toMutableSet()
             tickets = kept + page.rows("data").filter { seen.add(it.id) }
-            next = page.obj("meta").let { meta -> meta.text("nextCursor").takeIf { meta.optBoolean("hasMore") } }
-            failed = false
+            next = page.obj("meta").let { meta ->
+                meta.text("nextCursor").takeIf { it.isNotEmpty() && meta.optBoolean("hasMore") }
+            }
+            paging = if (next == null) NessiePagingState.Finished else NessiePagingState.More
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
-            if (session.active()) failed = true
+            if (!session.active() || revision != store.revision) return
+            if (after == null || (error as? PageFailure)?.code in setOf("HTTP_403", "HTTP_404", "HTTP_410")) {
+                tickets = null
+                next = null
+                failed = true
+            } else {
+                paging = NessiePagingState.Failed(session.ticket("taskDialog.epicChildrenLoadError"))
+            }
         }
     }
     // Read again whenever anything on the ticket changed.
-    LaunchedEffect(store.revision, retries) { load(more = false) }
+    LaunchedEffect(epic.id, store.revision, retries) { load(after = null) }
 
     NessieSection(
         title = session.ticket("taskDialog.epicChildren"), footer = progressLine(session, progress),
@@ -71,9 +85,9 @@ internal fun TicketEpicChildren(store: TicketStore, epic: JSONObject, create: ()
                 )
             }
         }
-        if (next != null) {
+        next?.let { cursor ->
             NessieLoadMore(
-                NessiePagingState.More, onClick = { scope.launch { load(more = true) } },
+                paging, onClick = { scope.launch { load(after = cursor) } },
                 title = session.ticket("taskDialog.epicChildrenMore"),
             )
         }

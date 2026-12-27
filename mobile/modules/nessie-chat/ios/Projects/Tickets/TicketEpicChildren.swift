@@ -9,8 +9,7 @@ struct TicketEpicChildren: View {
   /// Opens the sheet for a new ticket of this epic.
   let create: () -> Void
 
-  @State private var tickets: [ChatValue]?
-  @State private var next: String?
+  @State private var pages = TicketEpicPages()
   @State private var failed = false
   @State private var paging: NessiePagingState = .finished
   @State private var adding = false
@@ -20,8 +19,9 @@ struct TicketEpicChildren: View {
   private var editable: Bool { store.editable && !store.writing }
 
   var body: some View {
+    let tickets = pages.tickets
     NessieSection(ticketsText("taskDialog.epicChildren"), footer: footer) {
-      if tickets == nil, failed {
+      if failed {
         NessieErrorState(ticketsText("taskDialog.epicChildrenLoadError"), layout: .inline) { retries += 1 }
       } else if tickets == nil {
         NessieSpinner()
@@ -48,8 +48,10 @@ struct TicketEpicChildren: View {
           }
         ] : [])
       }
-      if next != nil {
-        NessieLoadMore(paging) { Task { await load(more: true) } }
+      if let next = pages.next {
+        NessieLoadMore(paging, title: ticketsText("taskDialog.epicChildrenMore")) {
+          Task { await load(after: next) }
+        }
       }
       if editable {
         NessieListRow(ticketsText("taskDialog.epicChildrenAdd"), leading: .icon(.plus, tone: .accent)) { create() }
@@ -58,7 +60,7 @@ struct TicketEpicChildren: View {
         }
       }
     }
-    .task(id: store.revision) { await load(more: false) }
+    .task(id: [store.revision, retries]) { await load(after: nil) }
     .nessieSheet(ticketsText("taskDialog.epicChildrenAddExisting"), isPresented: $adding, size: .large) {
       TicketSearchSheet(
         api: store.api,
@@ -78,22 +80,30 @@ struct TicketEpicChildren: View {
       "done": String(progress["done"].count), "count": String(progress["total"].count)])
   }
 
-  /// The epic's tickets, newest page first: 25 at a time, archived ones included.
-  private func load(more: Bool) async {
-    if more { paging = .loading } else { failed = false }
+  /// The epic's tickets in their saved order, 25 at a time, archived ones included.
+  private func load(after cursor: String?) async {
+    let revision = store.revision
+    if let cursor {
+      guard paging != .loading, cursor == pages.next else { return }
+    }
+    failed = false
+    paging = .loading
     do {
       var path = "/api/v1/tasks/search?parentTaskId=" + ClientsLink.segment(epic.id)
         + "&includeArchived=true&limit=25"
-      if more, let next { path += "&cursor=" + ClientsLink.segment(next) }
+      if let cursor { path += "&cursor=" + ClientsLink.segment(cursor) }
       let page = try await api.page(path, forceNetwork: true)
-      guard api.isActive, !Task.isCancelled else { return }
-      var seen = Set((tickets ?? []).map(\.id))
-      tickets = (more ? tickets ?? [] : []) + page["data"].items.filter { seen.insert($0.id).inserted }
-      next = page["meta"]["hasMore"].yes ? page["meta"]["nextCursor"].text : nil
-      paging = next == nil ? .finished : .more
+      guard api.isActive, !Task.isCancelled, revision == store.revision else { return }
+      pages.accept(page, after: cursor)
+      paging = pages.next == nil ? .finished : .more
     } catch {
-      if error is CancellationError || !api.isActive { return }
-      if more { paging = .failed(projectsText("ticketPicker.error")) } else { failed = true }
+      guard api.isActive, !Task.isCancelled, revision == store.revision else { return }
+      if cursor == nil || projectsAccessLost(error) {
+        pages = TicketEpicPages()
+        failed = true
+      } else {
+        paging = .failed(ticketsText("taskDialog.epicChildrenLoadError"))
+      }
     }
   }
 }

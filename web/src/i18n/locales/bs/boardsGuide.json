@@ -181,7 +181,7 @@
     ],
     "items": [
       "Da stavite tiket u ep, izaberite <strong>Ep</strong> u tiketu, ili prevucite njegovu karticu na karticu epa.",
-      "Ep prikazuje <strong>Tiketi u ovom epu</strong> i koliko ih je završeno. <strong>Dodaj tiket</strong> kreira novi unutar njega; <strong>Dodaj postojeći…</strong> dovodi tiket koji je već na tabli.",
+      "Ep prikazuje <strong>Tiketi u ovom epu</strong> i koliko ih je završeno. <strong>Dodaj tiket</strong> kreira novi unutar njega; <strong>Dodaj postojeći…</strong> dovodi tiket koji je već na tabli. Tiketi se učitavaju po 25. Ako se sljedeća stranica ne učita, pokušajte ponovo na kraju liste.",
       "Ep ne može biti unutar drugog epa."
     ]
   },

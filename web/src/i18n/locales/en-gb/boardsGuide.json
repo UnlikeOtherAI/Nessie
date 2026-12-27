@@ -181,7 +181,7 @@
     ],
     "items": [
       "To put a ticket in an epic, choose the <strong>Epic</strong> in the ticket, or drag its card onto the epic's card.",
-      "An epic shows <strong>Tickets in this epic</strong> and how many are done. <strong>Add ticket</strong> creates a new one inside it; <strong>Add existing…</strong> brings in a ticket already on the board.",
+      "An epic shows <strong>Tickets in this epic</strong> and how many are done. <strong>Add ticket</strong> creates a new one inside it; <strong>Add existing…</strong> brings in a ticket already on the board. Tickets load 25 at a time. If the next page fails to load, choose Retry at the end of the list.",
       "An epic cannot be inside another epic."
     ]
   },
