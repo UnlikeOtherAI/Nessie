@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.json.JSONArray
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -71,13 +72,13 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
     }
     val scope = rememberCoroutineScope()
     var filtersOpen by remember { mutableStateOf(false) }
-    var confirmSendAll by remember { mutableStateOf(false) }
+    var confirmSendAll by remember(queuePath) { mutableStateOf<List<Pair<String, Int>>>(emptyList()) }
     var notice by remember { mutableStateOf<Pair<String, NessieTone>?>(null) }
     var refreshTrigger by remember { mutableIntStateOf(0) }
     val lifecycleStage = criteria.firstOrNull { it.first == "lifecycle" }?.second.orEmpty()
     val activeFilters = outboxActiveFilterCount(mine, request, delivery, lifecycleStage)
     val showSendAll = view == "to_review" || view == "scheduled"
-    val sendableCount = store.rows.count(::outboxCanQuickSend)
+    val sendable = if (showSendAll) outboxSendAllVersions(store.rows) else emptyList()
 
     var loadedCursors by remember(queuePath, LocalGrantRevision.current) { mutableStateOf<List<String>>(emptyList()) }
 
@@ -181,10 +182,13 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
         }
     }
 
-    fun runSendAll() {
-        if (!showSendAll) return
+    fun runSendAll(confirmed: List<Pair<String, Int>>) {
+        if (!showSendAll || confirmed.isEmpty()) return
         actions.submit("send-all", session.copy("Could not complete this action. Try again.")) {
             val payload = JSONObject().put("view", view)
+            payload.put("confirmed", JSONArray(confirmed.map { (itemId, revision) ->
+                clientMarketingBody("id" to itemId, "expectedRevision" to revision)
+            }))
             if (mine) payload.put("mine", true)
             if (request.isNotEmpty()) payload.put("request", request)
             if (lifecycleStage.isNotEmpty()) payload.put("lifecycle", lifecycleStage)
@@ -238,8 +242,8 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
                         ) {
                             OutboxDoublePaperplaneButton(
                                 label = label("b.sendAll.action"),
-                                enabled = actions.busy == null && sendableCount > 0,
-                                onClick = { confirmSendAll = true },
+                                enabled = actions.busy == null && sendable.isNotEmpty(),
+                                onClick = { confirmSendAll = sendable },
                             )
                         }
                     }
@@ -384,14 +388,16 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
         }
     }
 
+    // NessieConfirm dismisses before invoking onConfirm. Keep the batch that was displayed.
+    val confirmed = confirmSendAll
     NessieConfirm(
-        isPresented = confirmSendAll,
-        title = outreachCopy(session, "b.sendAll.confirmTitle", "count" to sendableCount),
-        message = outreachCopy(session, "b.sendAll.confirmBody", "count" to sendableCount),
+        isPresented = confirmed.isNotEmpty(),
+        title = outreachCopy(session, "b.sendAll.confirmTitle", "count" to confirmed.size),
+        message = outreachCopy(session, "b.sendAll.confirmBody", "count" to confirmed.size),
         confirmTitle = label("b.sendAll.confirm"),
         cancelTitle = label("r.actions.cancel"),
         destructive = false,
-        onDismiss = { confirmSendAll = false },
-        onConfirm = { runSendAll() },
+        onDismiss = { confirmSendAll = emptyList() },
+        onConfirm = { runSendAll(confirmed) },
     )
 }

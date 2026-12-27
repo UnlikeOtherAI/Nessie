@@ -88,6 +88,7 @@
     ],
     "after": [
       "Kõigi väljundkausta vahekaartide uuesti kuvamiseks vajuta valiku „Veel saatmata“ kõrval märki ×.",
+      "Enne valiku „Saada kõik“ tegemist laadi ka ülejäänud sõnumid, mida soovid kaasata. Korraga saad kinnitada kuni 500 sõnumit. Nessie jätab vahele need, mida muudetakse pärast kinnitusakna avamist.",
       "Telefonis täidab sõnum kogu ekraani, allkiri on teksti all ning kõik, mida kirjutad, salvestub iseenesest. Puuduta aadressi, et näha <strong>Koopia</strong>. Puuduta teksti, et näha vormindust ja manuseid klaviatuuri kohal. Ülal olev paberlennuk saadab sõnumi; kui sa ei saa saata selle aadressilt, pakub rakendus esmalt sinu oma. <strong>Veel</strong> sisaldab <strong>Ajasta…</strong>, <strong>Saada tagasi agendile…</strong>, <strong>Avamiste jälgimine</strong>, <strong>Muudatuste ajalugu</strong>, <strong>Miks see sõnum</strong> ja <strong>Ära saada</strong>.",
       "Vali Väljundkaust → Saadetud ja filtreeri kirju tulemuse järgi. Kontakti vestlustes kuvatakse tagastatud kirjad ja põhjus.",
       "Avamiste jälgimine on vaikimisi sisse lülitatud. Lülita see ühe kirja jaoks välja sõnumi pealkirja kõrval või kogu tiimi jaoks kliendiseadetes. Saadetud kirjade juures näed pildi laadimise aega. Meilirakendus võib pildi automaatselt laadida.",

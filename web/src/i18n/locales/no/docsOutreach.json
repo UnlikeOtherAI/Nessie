@@ -88,6 +88,7 @@
     ],
     "after": [
       "Trykk på × ved siden av «Ikke sendt ennå» for å se alle fanene i Utboks igjen.",
+      "Last inn de andre meldingene du vil ha med, før du velger «Send alle». Du kan bekrefte opptil 500 om gangen. Nessie hopper over meldinger som endres etter at bekreftelsesvinduet åpnes.",
       "På telefonen fyller meldingen skjermen, med signaturen under teksten, og det du skriver lagres automatisk. Trykk på en adresse for å vise <strong>Kopi</strong>. Trykk på teksten for formatering og vedlegg over tastaturet. Papirflyet øverst sender meldingen; hvis du ikke kan sende fra adressen, tilbyr den din egen først. Under <strong>Mer</strong> finnes <strong>Planlegg…</strong>, <strong>Send tilbake til agent…</strong>, <strong>Sporing av åpninger</strong>, <strong>Endringshistorikk</strong>, <strong>Hvorfor denne meldingen</strong> og <strong>Ikke send</strong>.",
       "Filtrer e-post etter utfall i Utboks → Sendt. Kontaktens samtaler viser e-post som kom i retur, og årsaken.",
       "Sporing av åpninger er på som standard. Slå den av ved meldingsoverskriften for én e-post eller i kundeinnstillingene for hele teamet. Under Sendt ser du når bildet ble lastet. E-postprogrammer kan laste det automatisk.",

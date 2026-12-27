@@ -88,6 +88,7 @@
     ],
     "after": [
       "Paspauskite × šalia „Dar neišsiųsta“, kad vėl matytumėte visas skilties „Siunčiami“ korteles.",
+      "Prieš pasirinkdami „Siųsti visus“, įkelkite ir kitus norimus siųsti pranešimus. Vienu metu galite patvirtinti iki 500 pranešimų. „Nessie“ praleidžia tuos, kurie pasikeičia atidarius patvirtinimo langą.",
       "Telefone žinutė užpildo visą ekraną, po tekstu rodomas jos parašas, o tai, ką įvedate, išsaugoma automatiškai. Bakstelėkite adresą, kad matytumėte <strong>Cc</strong>. Bakstelėkite tekstą, kad pamatytumėte formatavimą ir priedus virš klaviatūros. Popieriaus lėktuvėlis viršuje išsiunčia žinutę; jei negalite siųsti iš jos adreso, pirmiausia pasiūlomas jūsų adresas. Skiltyje <strong>Daugiau</strong> yra <strong>Planuoti…</strong>, <strong>Grąžinti agentui…</strong>, <strong>Atidarymų stebėjimas</strong>, <strong>Pakeitimų istorija</strong>, <strong>Kodėl ši žinutė</strong> ir <strong>Nesiųsti</strong>.",
       "Skiltyje Siunčiami → Išsiųsti filtruokite laiškus pagal rezultatą. Kontakto pokalbiuose rodomi grąžinti laiškai ir jų grąžinimo priežastys.",
       "Atidarymų stebėjimas įjungtas pagal numatytąsias nuostatas. Vienam laiškui jį išjunkite šalia žinutės antraštės, komandai – klientų nuostatose. Išsiųstuose laiškuose rodoma, kada įkeltas vaizdas. Pašto programa gali jį įkelti automatiškai.",

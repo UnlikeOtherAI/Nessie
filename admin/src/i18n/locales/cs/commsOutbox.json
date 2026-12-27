@@ -306,7 +306,7 @@
     "confirmTitle_one": "Odeslat {{count}} zprávu?",
     "confirmTitle_few": "Odeslat {{count}} zprávy?",
     "confirmTitle_other": "Odeslat {{count}} zpráv?",
-    "confirmBody": "Zprávy se odesílají v rozložených dávkách, aby byla chráněna reputace vaší schránky.",
+    "confirmBody": "Počítají se jen uložené zprávy v načteném seznamu. Nessie je odešle po dávkách a přeskočí ty, které se po otevření tohoto okna změní.",
     "started_one": "Odesílá se {{count}} zpráva.",
     "started_few": "Odesílají se {{count}} zprávy v rozložených dávkách.",
     "started_other": "Odesílá se {{count}} zpráv v rozložených dávkách.",

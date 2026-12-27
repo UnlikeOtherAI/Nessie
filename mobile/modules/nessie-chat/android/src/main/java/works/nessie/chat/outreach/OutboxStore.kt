@@ -127,6 +127,10 @@ internal fun outboxHasTracking(item: JSONObject): Boolean {
 
 internal fun outboxIsRewriting(item: JSONObject): Boolean = item.text("status") == "with_agent"
 
+internal fun outboxSendAllVersions(rows: List<JSONObject>): List<Pair<String, Int>> =
+    rows.asSequence().filter(::outboxCanQuickSend).take(500)
+        .map { it.id to it.getInt("revision") }.toList()
+
 internal fun outboxCanQuickSend(item: JSONObject): Boolean {
     val status = item.text("status")
     if (status != "to_review" && status != "scheduled") return false

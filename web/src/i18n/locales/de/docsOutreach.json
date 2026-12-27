@@ -88,6 +88,7 @@
     ],
     "after": [
       "Drücke auf × neben „Noch nicht gesendet“, um wieder alle Tabs im Postausgang zu sehen.",
+      "Lade alle weiteren Nachrichten, die du einschließen möchtest, bevor du „Alle senden“ wählst. Du kannst bis zu 500 auf einmal bestätigen. Nessie überspringt Nachrichten, die sich nach dem Öffnen des Bestätigungsfensters ändern.",
       "Auf dem Telefon füllt die Nachricht den ganzen Bildschirm, ihre Signatur steht unter dem Text, und was Sie tippen, wird automatisch gespeichert. Tippen Sie auf eine Adresse, um <strong>Cc</strong> anzuzeigen. Tippen Sie in den Text, um über der Tastatur Formatierung und Anhänge zu öffnen. Der Papierflieger oben sendet die Nachricht; wenn Sie von ihrer Adresse nicht senden können, bietet er zuerst Ihre eigenen Adressen an. <strong>Mehr</strong> enthält <strong>Planen…</strong>, <strong>An Agenten zurückschicken…</strong>, <strong>Öffnungen erfassen</strong>, <strong>Versionsverlauf</strong>, <strong>Warum diese Nachricht</strong> und <strong>Nicht senden</strong>.",
       "Unter Postausgang → Gesendet kannst du E-Mails nach Status filtern. In den Unterhaltungen des Kontakts stehen unzustellbare E-Mails und der Grund.",
       "Öffnungen werden standardmäßig erfasst. Schalten Sie dies neben der Nachrichtenüberschrift für eine E-Mail oder in den Kundeneinstellungen für das Team aus. Unter Gesendet sehen Sie, wann das Bild geladen wurde. Mailprogramme können es automatisch laden.",

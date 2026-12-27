@@ -23,6 +23,14 @@
 
 On web, iOS and Android, open **Not sent yet** (`/comms/outbox?unsent=true`), select **Scheduled** and remove **Not sent yet**. **Scheduled** stays selected and the **Sent** and **Won’t send** tabs return. Repeat from **All** with a request and **Mine** active. Only **Not sent yet** disappears and **To review** becomes the default tab. Removing the request leaves **Mine** in place. **Clear filters** inside the filter sheet instead keeps the current queue. The web journey in `admin/e2e/outbox/run.mjs` covers the status and request cases at both widths.
 
+## Send all confirmation
+
+Web, iOS and Android capture the first 500 eligible loaded rows when opening the dialog. The title counts those rows. Web excludes edits awaiting a save or conflict resolution from both swipe actions and bulk sending. A queue refresh cannot add recipients to an open confirmation.
+
+`POST /send-all` requires `confirmed`, an array of 1–500 distinct `{ id, expectedRevision }` pairs. Older clients sending filters alone get HTTP 400 and must update before using **Send all**. The server intersects the IDs with the live queue and its access rules, checks revisions before media admission and checks them again under the scheduling lock. Missing, changed or ineligible items count as skipped. The server never fills their places from another page.
+
+For the web check, open `/e2e/outbox/index.html?state=paged`. Cancel **Send 1 message?**, load another row, then confirm **Send 2 messages?**. The Red Lion stays in review. The API regression in `api/test/outbox-routes-db.test.ts` also covers an edit during confirmation and replay of the same batch.
+
 ## Sender Failure Mapping
 
 | Sender Answer | `failureCode` |
@@ -58,7 +66,7 @@ Prefix `/api/v1/comms/outbox` (`requireMailMutationRequest`, `expectedRevision`,
 | `POST items/:id/{unschedule,skip,restore}` | State transitions sending nothing. |
 | `POST items/:id/send-back` | Note + `everyWaiting`. |
 | `POST items/:id/seen` | Mark `contentVersion` seen. |
-| `POST send-all` | Paced scheduling of eligible `to_review`/`scheduled`. |
+| `POST send-all` | Paced scheduling of the [confirmed versions](#send-all-confirmation) in `to_review` or `scheduled`. |
 
 | Scope | Paired MCP Tools |
 | --- | --- |

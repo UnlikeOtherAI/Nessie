@@ -88,6 +88,7 @@
     ],
     "after": [
       "Appuyez sur × à côté de « Pas encore envoyés » pour revoir tous les onglets de la boîte d’envoi.",
+      "Avant de choisir « Tout envoyer », chargez les autres messages à inclure. Vous pouvez en confirmer jusqu’à 500 à la fois. Nessie ignore ceux qui changent après l’ouverture de la fenêtre de confirmation.",
       "Sur téléphone, le message occupe tout l’écran, sa signature sous le texte, et ce que vous tapez s’enregistre automatiquement. Touchez une adresse pour afficher <strong>Cc</strong>. Touchez le texte pour accéder à la mise en forme et aux pièces jointes au-dessus du clavier. L’avion en papier en haut envoie le message ; si vous ne pouvez pas envoyer depuis son adresse, il propose d’abord les vôtres. <strong>Plus</strong> contient <strong>Planifier…</strong>, <strong>Renvoyer à l'agent…</strong>, <strong>Suivre les ouvertures</strong>, <strong>Historique des versions</strong>, <strong>Pourquoi ce message</strong> et <strong>Ne pas envoyer</strong>.",
       "Dans Boîte d’envoi → Envoyés, filtrez les e-mails par état. Les conversations du contact affichent les e-mails rejetés et le motif.",
       "Le suivi des ouvertures est activé par défaut. Désactivez-le à côté du titre du message pour un e-mail ou dans les paramètres Clients pour toute l’équipe. Les messages envoyés indiquent quand l’image a été chargée. La messagerie peut la charger automatiquement.",

@@ -326,6 +326,10 @@ export const OutboxItemSendBackSchema = z.object({
 }).strict()
 export const OutboxSendAllInputSchema = z.object({
   view: z.enum(['to_review', 'scheduled']),
+  /** Only the saved versions counted when the person opened the confirmation. */
+  confirmed: z.array(OutboxItemRevisionSchema.extend({ id: z.string().uuid() }))
+    .min(1).max(OUTBOX_LIMITS.listItems)
+    .refine((items) => new Set(items.map(({ id }) => id)).size === items.length),
   mine: z.boolean().optional(),
   request: z.string().uuid().optional(),
   lifecycle: z.string().min(1).max(64).optional(),

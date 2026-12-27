@@ -7,6 +7,20 @@ const item = { id: 'draft', status: 'to_review', canChange: true, revision: 4, m
 const refused = () => { throw new Error('Unexpected debounced save') }
 
 describe('Outbox working copies', () => {
+  it('keeps pending and failed edits out of swipe and batch actions until saved', async () => {
+    const session = new OutboxDraftSession()
+    const ready = { ...item, canSend: true }
+    const save = async () => { throw new Error('Offline') }
+    session.change(ready, { body: 'Unsaved wording' }, save, refused)
+    assert.equal(session.forQueue(ready).canSend, false)
+    assert.equal(session.forQueue(ready).canChange, false)
+    assert.equal(session.withDraft(ready).canChange, true)
+    await assert.rejects(session.flush(ready, save), /Offline/)
+    assert.equal(session.forQueue(ready).canSend, false)
+    const saved = await session.flush(ready, async () => ({ revision: 5 }))
+    assert.equal(session.forQueue({ ...ready, ...saved }).canSend, true)
+  })
+
   it('reuses the mutation key after a lost acknowledgement and detects an intervening edit on readback', async () => {
     const session = new OutboxDraftSession()
     const keys: string[] = []
@@ -32,6 +46,7 @@ describe('Outbox working copies', () => {
     await assert.rejects(session.close(item.id, save), /CONFLICT/)
     const latest = { ...item, revision: 5, message: { body: 'Agent rewrite' } }
     assert.deepEqual(session.withDraft(latest), latest)
+    assert.equal(session.forQueue({ ...latest, canSend: true }).canSend, false)
     assert.deepEqual(session.conflict(latest), local)
     assert.equal(session.canReapply(item), false)
     assert.equal(session.canReapply(latest), true)

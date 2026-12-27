@@ -110,7 +110,7 @@ const countsOf = (items: readonly OutboxItem[]): OutboxViewCounts => {
 
 export const installOutboxApi = (seed: readonly OutboxItem[],
   options: { changed?: boolean; held?: boolean; unsaved?: boolean; readonly?: boolean; legacy?: boolean;
-    historicalBounce?: boolean;
+    historicalBounce?: boolean; paged?: boolean;
     mediaRefusals?: (message: OutboxItem['message']) => EmailMediaRefusal[] } = {}): void => {
   let stages = DEFAULT_SALES_STAGES
   let version = 0
@@ -190,11 +190,16 @@ export const installOutboxApi = (seed: readonly OutboxItem[],
       const request = query.get('request')
       const stage = query.get('lifecycle')
       const unsent = query.get('unsent') === 'true'
-      return { items: items.filter((item) => (conversationId ? item.sent?.conversationId === conversationId
+      const matching = items.filter((item) => (conversationId ? item.sent?.conversationId === conversationId
         : (!view && (stage || unsent)) || outboxViewOfStatus(item.status) === (view ?? 'to_review'))
         && (!unsent || OUTBOX_UNSENT_VIEWS.some(status => status === item.status))
-        && (!stage || item.lifecycle === stage && item.status !== 'skipped') && (!request || item.requestId === request)),
-      truncated: false }
+        && (!stage || item.lifecycle === stage && item.status !== 'skipped') && (!request || item.requestId === request))
+      if (options.paged && view === 'to_review') {
+        const offset = Number(query.get('cursor') ?? 0)
+        const truncated = matching.length > offset + 1
+        return { items: matching.slice(offset, offset + 1), nextCursor: truncated ? String(offset + 1) : null, truncated }
+      }
+      return { items: matching, truncated: false }
     } },
     { method: 'GET', pattern: /^\/items\/([^/]+)$/, handle: (match) => find(match[1]!) },
     { method: 'GET', pattern: /^\/items\/([^/]+)\/versions$/, handle: (match, _body, query) => {
@@ -291,11 +296,13 @@ export const installOutboxApi = (seed: readonly OutboxItem[],
     } },
     { method: 'POST', pattern: /^\/send-all$/, handle: (_match, body) => {
       const input = parse(OutboxSendAllInputSchema, body, 'Send all')
+      const confirmed = new Map(input.confirmed.map(({ id, expectedRevision }) => [id, expectedRevision]))
       const matching = items.filter((entry) => entry.status === input.view
+        && confirmed.get(entry.id) === entry.revision
         && (!input.request || entry.requestId === input.request)
         && (!input.lifecycle || entry.lifecycle === input.lifecycle))
       const queuedIds: string[] = []
-      let skipped = 0
+      let skipped = confirmed.size - matching.length
       matching.forEach((entry, index) => {
         if (!entry.canChange || !entry.canSend || entry.staleFollowupConversationId) {
           skipped += 1

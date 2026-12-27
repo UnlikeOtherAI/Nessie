@@ -37,6 +37,7 @@ export const useOutboxDrafts = (id: string | undefined, onRefused: (id: string, 
     canReapply: (item: OutboxItem) => session.canReapply(item),
     flush: (item: OutboxItem) => session.flush(item, save), forget: (itemId: string) => session.forget(itemId),
     withDraft: session.withDraft,
+    forQueue: session.forQueue,
     reapply: (item: OutboxItem) => {
       const local = session.conflict(item)
       if (!local || !session.canReapply(item)) return

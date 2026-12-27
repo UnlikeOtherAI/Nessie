@@ -88,6 +88,7 @@
     ],
     "after": [
       "Apasă pe × lângă „Încă netrimise” pentru a vedea din nou toate filele din Mesaje de trimis.",
+      "Înainte de a alege „Trimite tot”, încarcă și celelalte mesaje pe care vrei să le incluzi. Poți confirma până la 500 odată. Nessie omite mesajele modificate după deschiderea ferestrei de confirmare.",
       "Pe telefon, mesajul ocupă tot ecranul, cu semnătura sub text, iar ce scrii se salvează singur. Atinge o adresă ca să vezi <strong>Cc</strong>. Atinge textul pentru formatare și atașamente, deasupra tastaturii. Avionul de hârtie din partea de sus trimite mesajul; dacă nu poți trimite de la adresa lui, îți oferă întâi pe a ta. <strong>Mai multe</strong> conține <strong>Programați…</strong>, <strong>Trimiteți înapoi agentului…</strong>, <strong>Urmărirea deschiderilor</strong>, <strong>Istoricul reviziilor</strong>, <strong>De ce acest mesaj</strong> și <strong>Nu trimite</strong>.",
       "În Mesaje de trimis → Trimise, filtrează e-mailurile după rezultat. Conversațiile contactului arată mesajele returnate și motivul.",
       "Urmărirea deschiderilor este activată implicit. Dezactivați-o lângă titlul mesajului pentru un e-mail sau în setările pentru clienți pentru întreaga echipă. În mesajele trimise apare ora încărcării imaginii. Aplicația de e-mail o poate încărca automat.",

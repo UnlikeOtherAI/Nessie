@@ -1,4 +1,4 @@
-import type { OutboxDeliveryFilter, OutboxView, OutboxViewCounts } from '@nessie/schemas'
+import type { OutboxDeliveryFilter, OutboxSendAllInput, OutboxView, OutboxViewCounts } from '@nessie/schemas'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -19,7 +19,7 @@ import { OutboxFiltersDialog } from './OutboxFiltersDialog'
 import { OutboxQueue } from './OutboxQueue'
 import { OutboxReader, type OutboxReaderActions } from './OutboxReader'
 import {
-  outboxActiveFilterCount, outboxItemCanQuickSend, outboxItemsIn, outboxOthersWaiting,
+  outboxActiveFilterCount, outboxItemsIn, outboxOthersWaiting, outboxSendAllInput,
   type OutboxCriteria, type OutboxEmailSender, type OutboxItem, type OutboxRequest,
 } from '../../../../facades/comms/outbox-model'
 
@@ -57,7 +57,7 @@ export const OutboxScreen = ({
   onQuickSend?: ((item: OutboxItem) => void) | undefined
   onQuickSkip?: ((item: OutboxItem) => void) | undefined
   onSelectView: (view: OutboxView | null) => void
-  onSendAll?: (() => Promise<void>) | undefined
+  onSendAll?: ((input: OutboxSendAllInput) => Promise<void>) | undefined
   onToggleMine: () => void
   problem?: string
   queueNotice?: { tone: 'info' | 'danger' | 'success'; text: string } | null
@@ -79,7 +79,7 @@ export const OutboxScreen = ({
   const [queueWidth, setQueueWidth] = useState(() =>
     storedColumnWidth(getStoredJson(QUEUE_WIDTH_KEY), QUEUE_WIDTH.fallback))
   const [filtersOpen, setFiltersOpen] = useState(false)
-  const [confirmSendAll, setConfirmSendAll] = useState(false)
+  const [confirmSendAll, setConfirmSendAll] = useState<OutboxSendAllInput | null>(null)
   const adjacentReader = layout === 'split' && columnFit.fits === true
   const widths = inboxColumnWidths({ available: columnFit.width ?? 0, context: null, queue: queueWidth })
   const selected = selectedItem
@@ -87,7 +87,8 @@ export const OutboxScreen = ({
   const readerOnly = Boolean(selectedId && !adjacentReader)
   const othersWaiting = outboxOthersWaiting(selected, items, requests)
   const visibleRows = outboxItemsIn(items, criteria)
-  const sendableCount = visibleRows.filter(outboxItemCanQuickSend).length
+  const sendAllInput = outboxSendAllInput(items, criteria)
+  const sendableCount = confirmSendAll?.confirmed.length ?? 0
   const showSendAll = !readerOnly && !criteria.allStatuses
     && (criteria.view === 'to_review' || criteria.view === 'scheduled')
   const activeFilters = outboxActiveFilterCount(criteria)
@@ -109,8 +110,8 @@ export const OutboxScreen = ({
               className="outbox-send-all-btn admin-page-action admin-page-action-secondary"
               data-testid="outbox-send-all-button"
               data-visible={showSendAll ? 'true' : 'false'}
-              disabled={!showSendAll || sendAllBusy || sendableCount === 0}
-              onClick={() => setConfirmSendAll(true)}
+              disabled={!showSendAll || sendAllBusy || !sendAllInput}
+              onClick={() => setConfirmSendAll(sendAllInput)}
               tabIndex={showSendAll ? 0 : -1}
               title={t('sendAll.action')}
               type="button"
@@ -226,12 +227,12 @@ export const OutboxScreen = ({
         body={t('sendAll.confirmBody', { count: sendableCount })}
         cancelLabel={t('schedule.cancel')}
         confirmLabel={t('sendAll.confirm')}
-        onCancel={() => setConfirmSendAll(false)}
+        onCancel={() => setConfirmSendAll(null)}
         onConfirm={() => {
-          setConfirmSendAll(false)
-          void onSendAll?.()
+          setConfirmSendAll(null)
+          if (confirmSendAll) void onSendAll?.(confirmSendAll)
         }}
-        open={confirmSendAll}
+        open={Boolean(confirmSendAll)}
         pending={sendAllBusy}
         title={t('sendAll.confirmTitle', { count: sendableCount })}
       />

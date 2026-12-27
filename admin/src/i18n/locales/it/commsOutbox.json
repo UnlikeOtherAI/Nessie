@@ -295,7 +295,7 @@
     "confirm": "Invia tutto",
     "confirmTitle_one": "Inviare {{count}} messaggio?",
     "confirmTitle_other": "Inviare {{count}} messaggi?",
-    "confirmBody": "I messaggi vengono inviati in lotti cadenzati per proteggere la reputazione della tua casella di posta.",
+    "confirmBody": "Il conteggio include solo i messaggi salvati nell’elenco caricato. Nessie li invia a gruppi e salta quelli modificati dopo l’apertura di questa finestra.",
     "started_one": "Invio di {{count}} messaggio.",
     "started_other": "Invio di {{count}} messaggi in lotti cadenzati.",
     "startedWithSkipped": "Invio di {{queued}} messaggi in lotti cadenzati ({{skipped}} saltati).",

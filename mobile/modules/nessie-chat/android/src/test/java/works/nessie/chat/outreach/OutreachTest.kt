@@ -5,6 +5,21 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class OutreachTest {
+    @Test fun sendAllKeepsTheVersionsShownBeforeARefresh() {
+        fun draft(name: String) = JSONObject().put("id", name).put("revision", 3).put("status", "to_review")
+            .put("canSend", true).put("canChange", true).put("channel", "sms")
+            .put("message", JSONObject().put("body", "Hello"))
+        val first = draft("ready")
+        val rows = mutableListOf(first, draft("waiting").put("status", "with_agent"),
+            draft("readonly").put("canSend", false))
+        val confirmed = outboxSendAllVersions(rows)
+        first.put("revision", 4)
+        rows.add(draft("new"))
+        assertEquals(listOf("ready" to 3), confirmed)
+        assertEquals(listOf("ready" to 4, "new" to 3), outboxSendAllVersions(rows))
+        assertEquals(500, outboxSendAllVersions(List(501) { draft(it.toString()) }).size)
+    }
+
     @Test fun aNewBatchGoesByEmailOrTextAndAWordingOnlyThroughAWhatsAppSender() {
         fun channel(name: String, provider: String, status: String = "active", manages: Boolean = true) =
             JSONObject().put("name", name).put("provider", provider).put("status", status).put("canManage", manages)

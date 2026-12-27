@@ -88,6 +88,7 @@
     ],
     "after": [
       "Stlačením × vedľa možnosti „Ešte neodoslané“ znova zobrazíte všetky karty v časti Pošta na odoslanie.",
+      "Pred výberom možnosti „Odoslať všetko“ načítajte aj ďalšie správy, ktoré chcete zahrnúť. Naraz môžete potvrdiť až 500 správ. Nessie preskočí správy zmenené po otvorení potvrdzovacieho okna.",
       "Na telefóne správa zaberá celú obrazovku, podpis je pod textom a to, čo píšete, sa ukladá automaticky. Klepnutím na adresu zobrazíte <strong>Kópia</strong>. Klepnutím na text získate formátovanie a prílohy nad klávesnicou. Papierové lietadlo hore správu odošle; ak nemôžete odoslať z jej adresy, ponúkne najprv vašu. <strong>Viac</strong> obsahuje <strong>Naplánovať…</strong>, <strong>Poslať späť agentovi…</strong>, <strong>Sledovanie otvorení</strong>, <strong>História úprav</strong>, <strong>Prečo táto správa</strong> a <strong>Neodosielať</strong>.",
       "V časti Pošta na odoslanie → Odoslané filtrujte e-maily podľa výsledku. Konverzácie kontaktu zobrazujú nedoručené e-maily aj dôvod.",
       "Sledovanie otvorení je predvolene zapnuté. Pre jeden e-mail ho vypnite vedľa nadpisu správy, pre celý tím v nastaveniach klientov. V odoslaných správach vidno čas načítania obrázka. Poštová aplikácia ho môže načítať automaticky.",
