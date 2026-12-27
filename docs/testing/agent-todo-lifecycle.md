@@ -167,3 +167,12 @@ terminal refresh. The final 1280/390 pass at `59a2285b5` records actual `spin`
 with a one-second duration and `none` under reduced motion; page errors, console
 errors and unhandled boundary requests are empty. This fixture does not prove a
 live model records running statuses correctly.
+
+## Repeated template steps
+
+Create a private template with one step titled `New 1`. Reopen it, add a
+second step and move the blank row above the saved one. Give both rows the
+same title and instructions. After the edit saves, reopen the template and
+create a to-do from it. Completing the first step must leave the second
+pending. Repeat with the added row below the saved one. The API must preserve
+the original step key in both orders and still reject duplicate explicit keys.

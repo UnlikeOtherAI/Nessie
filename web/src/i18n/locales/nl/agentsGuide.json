@@ -608,7 +608,7 @@
     "title": "Een sjabloon gebruiken en herhalen",
     "items": [
       "<strong>To-do maken van sjabloon</strong> start een nieuwe to-do vanuit een <strong>Actief</strong> sjabloon. Een sjabloon kan ook <strong>Concept</strong> of <strong>Gearchiveerd</strong> zijn.",
-      "<strong>Bewerken</strong> wijzigt het sjabloon. Het wordt opgeslagen terwijl je typt. <strong>Archief</strong> haalt het uit gebruik. Als er een nieuwere versie verschijnt, controleer die dan voordat je verdergaat met bewerken.",
+      "<strong>Bewerken</strong> wijzigt het sjabloon. Het wordt opgeslagen terwijl je typt. <strong>Archief</strong> haalt het uit gebruik. Als er een nieuwere versie verschijnt, controleer die dan voordat je verdergaat met bewerken. Je kunt een stap herhalen en elke herhaling apart afvinken.",
       "<strong>Herhalen volgens planning</strong> voert het om de zoveel uur uit. Kies het <strong>Kanaal</strong> en <strong>Elke (uren)</strong>, en druk daarna op <strong>Planning aanmaken</strong>. Eigenaren en beheerders van de organisatie kunnen dit doen. Controleer het geselecteerde kanaal. Vul voor een interval van 90 minuten 1,5 uur in.",
       "Alleen eigenaren en beheerders van de organisatie kunnen gedeelde sjablonen beheren. Je eigen privésjablonen kun je zelf wijzigen.",
       "Een agent kan een gedeeld sjabloon voorstellen. Er staat dan <strong>voorgesteld door de agent</strong> en <strong>wacht op goedkeuring</strong> totdat een beheerder de kaart in het gesprek beantwoordt. Een sjabloon dat hij voorstelt voor jouw privéwerk is meteen bruikbaar."

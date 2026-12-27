@@ -608,7 +608,7 @@
     "title": "Fes servir i repeteix una plantilla",
     "items": [
       "<strong>Crea una tasca des de la plantilla</strong> inicia una tasca nova a partir d’una plantilla <strong>Activa</strong>. Una plantilla també pot ser <strong>Esborrany</strong> o <strong>Arxivada</strong>.",
-      "<strong>Edita</strong> canvia la plantilla. Es desa mentre escrius. <strong>Arxiva</strong> la retira. Si apareix una versió més recent, revisa-la abans de continuar editant.",
+      "<strong>Edita</strong> canvia la plantilla. Es desa mentre escrius. <strong>Arxiva</strong> la retira. Si apareix una versió més recent, revisa-la abans de continuar editant. Podeu repetir un pas i marcar cada repetició com a completada per separat.",
       "<strong>Repeteix amb una programació</strong> l’executa cada tantes hores. Tria el <strong>Canal</strong> i <strong>Cada (hores)</strong>, i després prem <strong>Crea la programació</strong>. Ho poden fer els propietaris i administradors de l’organització. Comprova el canal seleccionat. Per a un interval de 90 minuts, introdueix 1,5 hores.",
       "Només els propietaris i administradors de l’organització poden gestionar les plantilles compartides. Les teves plantilles privades les pots canviar tu.",
       "Un agent pot proposar una plantilla compartida. Mostra <strong>proposada per l’agent</strong> i <strong>pendent d’aprovació</strong> fins que un administrador respon a la targeta de la conversa. Una plantilla que proposa per a la teva feina privada es pot fer servir de seguida."

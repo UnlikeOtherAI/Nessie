@@ -608,7 +608,7 @@
     "title": "Koristite i ponavljajte šablon",
     "items": [
       "<strong>Napravi obavezu iz šablona</strong> pokreće novu obavezu iz <strong>Aktivnog</strong> šablona. Šablon može biti i <strong>Nacrt</strong> ili <strong>Arhivirano</strong>.",
-      "<strong>Uredi</strong> mijenja šablon. Čuva se dok kucate. <strong>Arhiviraj</strong> ga povlači iz upotrebe. Ako se pojavi novija verzija, pregledajte je prije nego što nastavite uređivati.",
+      "<strong>Uredi</strong> mijenja šablon. Čuva se dok kucate. <strong>Arhiviraj</strong> ga povlači iz upotrebe. Ako se pojavi novija verzija, pregledajte je prije nego što nastavite uređivati. Isti korak možete ponoviti i svaki put zasebno označiti da je završen.",
       "<strong>Ponavljaj po rasporedu</strong> pokreće ga svakih nekoliko sati. Izaberite <strong>Kanal</strong> i <strong>Svakih (sati)</strong>, zatim pritisnite <strong>Napravi raspored</strong>. Vlasnici i administratori organizacije mogu to uraditi. Provjerite odabrani kanal. Za interval od 90 minuta unesite 1,5 sati.",
       "Samo vlasnici i administratori organizacije mogu upravljati zajedničkim šablonima. Vaši privatni šabloni su vaši da ih mijenjate.",
       "Agent može predložiti zajednički šablon. Prikazuje <strong>predložio agent</strong> i <strong>čeka odobrenje</strong> dok administrator ne odgovori na karticu u razgovoru. Šablon koji predloži za vaš privatni rad može se odmah koristiti."

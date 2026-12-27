@@ -608,7 +608,7 @@
     "title": "Použijte šablonu a opakujte ji",
     "items": [
       "<strong>Vytvořit úkol ze šablony</strong> založí nový úkol z <strong>Aktivní</strong> šablony. Šablona může být také <strong>Návrh</strong> nebo <strong>Archivovaná</strong>.",
-      "<strong>Upravit</strong> šablonu změní. Ukládá se při psaní. <strong>Archivovat</strong> ji vyřadí. Pokud se zobrazí novější verze, před dalšími úpravami si ji prohlédněte.",
+      "<strong>Upravit</strong> šablonu změní. Ukládá se při psaní. <strong>Archivovat</strong> ji vyřadí. Pokud se zobrazí novější verze, před dalšími úpravami si ji prohlédněte. Stejný krok můžete zopakovat a každé provedení označit za hotové zvlášť.",
       "<strong>Opakovat podle plánu</strong> ji spouští každých několik hodin. Zvolte <strong>Kanál</strong> a <strong>Každých (hodin)</strong> a pak stiskněte <strong>Vytvořit plán</strong>. Mohou to dělat vlastníci a správci organizace. Zkontrolujte vybraný kanál. Pro interval 90 minut zadejte 1,5 hodiny.",
       "Sdílené šablony mohou spravovat jen vlastníci a správci organizace. Vaše soukromé šablony můžete měnit vy.",
       "Agent může navrhnout sdílenou šablonu. Zobrazí se jako <strong>navrhl agent</strong> a <strong>čeká na schválení</strong>, dokud správce neodpoví na kartu v konverzaci. Šablonu, kterou navrhne pro vaši soukromou práci, můžete použít hned."

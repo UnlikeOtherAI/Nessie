@@ -608,7 +608,7 @@
     "title": "Izmantojiet un atkārtojiet veidni",
     "items": [
       "<strong>Izveidot uzdevumu no veidnes</strong> sāk jaunu uzdevumu no veidnes ar statusu <strong>Aktīvs</strong>. Veidne var būt arī <strong>Melnraksts</strong> vai <strong>Arhivēts</strong>.",
-      "<strong>Rediģēt</strong> maina veidni. Tā saglabājas, kamēr rakstāt. <strong>Arhivēt</strong> to izslēdz no lietošanas. Ja parādās jaunāka versija, pirms rediģēšanas turpināšanas to pārskatiet.",
+      "<strong>Rediģēt</strong> maina veidni. Tā saglabājas, kamēr rakstāt. <strong>Arhivēt</strong> to izslēdz no lietošanas. Ja parādās jaunāka versija, pirms rediģēšanas turpināšanas to pārskatiet. Varat atkārtot darbību un katru reizi atsevišķi atzīmēt to kā pabeigtu.",
       "<strong>Atkārtot pēc grafika</strong> to palaiž ik pēc noteikta stundu skaita. Izvēlieties <strong>Kanālu</strong> un <strong>Ik pēc (stundām)</strong>, tad nospiediet <strong>Izveidot grafiku</strong>. To var organizācijas īpašnieki un administratori. Pārbaudiet izvēlēto kanālu. Lai iestatītu 90 minūšu intervālu, ievadiet 1,5 stundas.",
       "Tikai organizācijas īpašnieki un administratori var pārvaldīt kopīgotās veidnes. Jūsu privātās veidnes var mainīt tikai jūs.",
       "Aģents var ieteikt kopīgotu veidni. Tā rāda <strong>ierosina aģents</strong> un <strong>gaida apstiprinājumu</strong>, līdz administrators atbild uz kartīti sarunā. Veidni, ko tas ierosina jūsu privātajam darbam, var izmantot tūlīt."

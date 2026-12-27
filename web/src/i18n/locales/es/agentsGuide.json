@@ -608,7 +608,7 @@
     "title": "Usar y repetir una plantilla",
     "items": [
       "<strong>Crear tarea desde la plantilla</strong> inicia una tarea nueva a partir de una plantilla <strong>Activa</strong>. Una plantilla también puede estar en <strong>Borrador</strong> o <strong>Archivado</strong>.",
-      "<strong>Editar</strong> cambia la plantilla. Se guarda mientras escribes. <strong>Archivar</strong> la retira. Si aparece una versión más reciente, revísala antes de seguir editando.",
+      "<strong>Editar</strong> cambia la plantilla. Se guarda mientras escribes. <strong>Archivar</strong> la retira. Si aparece una versión más reciente, revísala antes de seguir editando. Puedes repetir un paso y marcar cada repetición como completada por separado.",
       "<strong>Repetir según una programación</strong> la ejecuta cada cierto número de horas. Elige el <strong>Canal</strong> y <strong>Cada (horas)</strong>, y luego pulsa <strong>Crear programación</strong>. Esto lo pueden hacer los propietarios y administradores de la organización. Comprueba el canal seleccionado. Para un intervalo de 90 minutos, introduce 1,5 horas.",
       "Solo los propietarios y administradores de la organización pueden gestionar las plantillas compartidas. Tus plantillas privadas son tuyas para cambiarlas.",
       "Un agente puede proponer una plantilla compartida. Muestra <strong>propuesta por el agente</strong> y <strong>pendiente de aprobación</strong> hasta que un administrador responda a la tarjeta de la conversación. Una plantilla que propone para tu trabajo privado puedes usarla de inmediato."

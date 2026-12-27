@@ -608,7 +608,7 @@
     "title": "Używaj szablonu i powtarzaj go",
     "items": [
       "<strong>Utwórz zadanie z szablonu</strong> zaczyna nowe zadanie z <strong>Aktywnego</strong> szablonu. Szablon może być też <strong>Szkicem</strong> albo <strong>Zarchiwizowany</strong>.",
-      "<strong>Edytuj</strong> zmienia szablon. Zapisuje się w trakcie pisania. <strong>Archiwum</strong> go wycofuje. Jeśli pojawi się nowsza wersja, przejrzyj ją przed dalszą edycją.",
+      "<strong>Edytuj</strong> zmienia szablon. Zapisuje się w trakcie pisania. <strong>Archiwum</strong> go wycofuje. Jeśli pojawi się nowsza wersja, przejrzyj ją przed dalszą edycją. Możesz powtórzyć krok i osobno oznaczyć każde powtórzenie jako ukończone.",
       "<strong>Powtarzaj według harmonogramu</strong> uruchamia go co tyle godzin. Wybierz <strong>Kanał</strong> i <strong>Co (godziny)</strong>, a potem naciśnij <strong>Utwórz harmonogram</strong>. Może to zrobić właściciel i administrator organizacji. Sprawdź wybrany kanał. Aby ustawić odstęp 90 minut, wpisz 1,5 godziny.",
       "Wspólnymi szablonami zarządzają tylko właściciele i administratorzy organizacji. Twoje prywatne szablony możesz zmieniać ty.",
       "Agent może zaproponować wspólny szablon. Pokazuje wtedy <strong>proposed by the agent</strong> i <strong>awaiting approval</strong>, dopóki administrator nie odpowie na kartę w rozmowie. Szablon, który zaproponuje dla twojej prywatnej pracy, możesz od razu używać."
