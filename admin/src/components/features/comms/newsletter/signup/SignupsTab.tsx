@@ -44,7 +44,8 @@ export const SignupsTab = ({ form, onOpenRecord }: {
   const rows = signups.data?.pages.flatMap((page) => page.rows) ?? []
   const total = signups.data?.pages[0]?.meta.total
   const stripCounts = signupFilterCounts(form.counts)
-  const loaded = signups.data !== undefined
+  // Resend and Remove must only act on a row matching the visible search.
+  const loading = draft.trim() !== query.trim() || signups.isPending
   const sendAgain = (signup: NewsletterSignup) => {
     setNotice(null)
     resend.mutateAsync({ formId: form.id, signupId: signup.id })
@@ -56,7 +57,7 @@ export const SignupsTab = ({ form, onOpenRecord }: {
     <>
       {notice ? <Notice role={notice.tone === 'danger' ? 'alert' : 'status'} tone={notice.tone}>{notice.text}</Notice> : null}
       <ListToolbar
-        count={!loaded ? undefined : total !== undefined && rows.length < total
+        count={loading || !signups.data ? undefined : total !== undefined && rows.length < total
           ? t('forms.signups.showing', { shown: rows.length, total })
           : t('forms.signups.count', { count: total ?? rows.length })}
         search={{ label: t('forms.signups.search'), onChange: setDraft, value: draft }}
@@ -72,7 +73,7 @@ export const SignupsTab = ({ form, onOpenRecord }: {
           value={show}
         />
       </ListToolbar>
-      {!loaded && !signups.isError ? (
+      {loading ? (
         <SignupsTable loading onOpenRecord={onOpenRecord} onRemove={() => undefined} onResend={() => undefined}
           rows={[]} />
       ) : (

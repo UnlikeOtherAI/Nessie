@@ -5,6 +5,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { verifyListRecovery } from './list-recovery.mjs'
+import { verifyPeopleResults } from './people-results.mjs'
 
 /**
  * Pictures of Clients › Newsletter › Signup forms over the newsletter
@@ -123,6 +124,9 @@ try {
       }
     }
 
+    if (screens.some(screen => screen.name === 'form-signups')) {
+      await verifyPeopleResults({ tab, width, signup: true, open: () => open(tab, `${WEBSITE}?tab=signups`, 'state=late-people') })
+    }
     if (flow) {
       await verifyListRecovery(tab, open, 'signup')
       // A first form, into a list of its own named after it; it opens on its own page with the preview drawn.

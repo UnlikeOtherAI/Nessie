@@ -14,6 +14,7 @@
 
 ## The people are the CRM's
 
+- **Results:** On the web, changing a recipient or signup search hides the old rows and their actions immediately. A different filter or campaign loads its own results. Paging within the current search keeps the rows already loaded.
 - List members are CRM references ([contact lists](comms-contact-lists.md)); nothing stores a person here.
 - **Audience read:** `POST …/campaigns/:id/audience` slices reads as caller until `ready`, creating `NewsletterRecipient` rows. Skips (`audienceProgress.skipped`): unreadable, no email, duplicate address, skipped address, `declined` marketing (any list), consent not `confirmed` (`notConfirmed`) on consent-required lists ([contact forms](contact-forms.md#a-list-that-requires-consent)). Workers never read CRM.
 - **Binding:** `audienceProgress.byUserId` + `audienceProgress.list` (count + newest joined). Different user, changed CRM, `{ restart: true }`, or list change resets/drops it; send refuses stale/other-reader audience (`NEWSLETTER_AUDIENCE_NOT_READY`). CRM outage returns `CRM_UNAVAILABLE` (keeps progress, skips nobody).

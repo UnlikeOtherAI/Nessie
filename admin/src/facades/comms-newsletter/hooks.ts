@@ -1,4 +1,4 @@
-import { keepPreviousData, useInfiniteQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import {
   NewsletterAgentsResponseSchema,
   NewsletterAudienceSchema,
@@ -72,7 +72,6 @@ export const useNewsletterCampaign = (id: string | null) =>
 export const useNewsletterReport = (id: string, enabled = true) =>
   useApiQuery<NewsletterCampaignReport>({
     enabled,
-    keepPrevious: true,
     queryFn: async (api) => NewsletterCampaignReportSchema.parse(await api.get(`${campaignPath(id)}/report`)),
     queryKey: commsNewsletterKeys.report(id),
     refetchInterval: LIST_POLL_MS,
@@ -84,7 +83,6 @@ export const useNewsletterRecipients = (id: string, filter: NewsletterRecipientF
     queryKey: commsNewsletterKeys.recipients(id, filter, query),
     initialPageParam: null as string | null,
     getNextPageParam: (page: NewsletterRecipientPage) => page.meta.nextCursor ?? null,
-    placeholderData: keepPreviousData,
     queryFn: async ({ pageParam }): Promise<NewsletterRecipientPage> =>
       NewsletterRecipientPageSchema.parse(
         await api.get(
