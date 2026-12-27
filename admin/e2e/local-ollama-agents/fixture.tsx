@@ -298,8 +298,8 @@ const AvailabilitySurfaces = () => {
   })
   return <section className="grid gap-3" data-testid="availability-surfaces">
     <div data-testid="local-chat-header"><ChannelHeader
-      activeCall={false} activeChannel={null} boundAgents={[localAgent]} chatToolAgents={[localAgent]}
-      callEligible={false} callMeetingUri={null} callStarting={false} channelUsers={[]}
+      activeCall={null} activeChannel={null} boundAgents={[localAgent]} chatToolAgents={[localAgent]}
+      callEligible={false} callStarting={false} channelUsers={[]}
       hideConversations conversation={{ eyebrow: 'Local conversation', title: 'Maxis' }} conversationRename={null}
       conversationAgent={null} onOpenRoute={() => undefined}
       externalAgentIdentity={null} isExternalAgentConversation={false} isPersonalAssistantConversation={false}
@@ -334,9 +334,9 @@ const PersonalAssistantConversation = () => {
   const location = useLocation()
   return <section className="grid gap-3 rounded-xl border border-[color:var(--sep)] p-4" data-testid="pa-conversation">
     <ChannelHeader
-      activeCall={false} activeChannel={paChannel} boundAgents={[personalAssistant]}
+      activeCall={null} activeChannel={paChannel} boundAgents={[personalAssistant]}
       chatToolAgents={[personalAssistant]}
-      callEligible={false} callMeetingUri={null} callStarting={false} channelUsers={[]}
+      callEligible={false} callStarting={false} channelUsers={[]}
       hideConversations conversation={{ eyebrow: 'Personal Assistant', title: 'New conversation' }}
       conversationRename={null} externalAgentIdentity={null} isExternalAgentConversation={false}
       conversationAgent={null} onOpenRoute={() => undefined}

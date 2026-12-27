@@ -28,7 +28,7 @@
     ],
     "items": [
       "<strong>Respostes</strong> mostra cada persona com a <strong>Esperant resposta</strong>, <strong>Acceptat</strong>, <strong>Rebutjada</strong>, <strong>Perduda</strong> o <strong>Cancel·lada</strong>.",
-      "<strong>Cancel·la la trucada</strong> atura el sonar abans que ningú s’hagi unit. <strong>Finalitza la trucada</strong> acaba una trucada que està en curs. Tancar la finestra no finalitza la trucada.",
+      "<strong>Cancel·la la trucada</strong> atura el sonar abans que ningú s’hagi unit. <strong>Finalitza la trucada</strong> acaba una trucada que està en curs. Tancar la finestra no finalitza la trucada. Si has iniciat o acceptat la trucada, prem el botó de trucada a la capçalera del xat per tornar a obrir els controls.",
       "Un canal només té una trucada alhora. Si ja n’hi ha una en curs, <strong>Ja hi ha una trucada en curs</strong> ofereix <strong>Uneix-te a la trucada existent</strong>."
     ]
   },

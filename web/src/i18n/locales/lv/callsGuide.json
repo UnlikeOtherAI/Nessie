@@ -28,7 +28,7 @@
     ],
     "items": [
       "<strong>Atbildes</strong> rāda katru personu kā <strong>Gaida atbildi</strong>, <strong>Pieņemts</strong>, <strong>Noraidīts</strong>, <strong>Neatbildēts</strong> vai <strong>Atcelts</strong>.",
-      "<strong>Atcelt zvanu</strong> aptur zvanīšanu, pirms kāds ir pievienojies. <strong>Beigt zvanu</strong> beidz zvanu, kas jau notiek. Aizverot tikai logu, zvans turpinās.",
+      "<strong>Atcelt zvanu</strong> aptur zvanīšanu, pirms kāds ir pievienojies. <strong>Beigt zvanu</strong> beidz zvanu, kas jau notiek. Aizverot tikai logu, zvans turpinās. Ja sākāt zvanu vai uz to atbildējāt, nospiediet zvana pogu sarunas augšdaļā, lai atkal redzētu vadīklas.",
       "Kanālā vienlaikus var būt tikai viens zvans. Ja tāds jau notiek, <strong>Zvans jau notiek</strong> piedāvā <strong>Pievienoties esošajam zvanam</strong>."
     ]
   },

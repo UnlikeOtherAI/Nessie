@@ -28,7 +28,7 @@
     ],
     "items": [
       "<strong>Yanıtlar</strong> her kişiyi <strong>Yanıt bekleniyor</strong>, <strong>Kabul edildi</strong>, <strong>Reddedildi</strong>, <strong>Cevapsız</strong> veya <strong>İptal edildi</strong> olarak gösterir.",
-      "<strong>Aramayı iptal et</strong>, kimse katılmadan çalmayı durdurur. <strong>Aramayı bitir</strong>, süren bir aramayı sonlandırır. Yalnızca pencereyi kapatırsanız arama devam eder.",
+      "<strong>Aramayı iptal et</strong>, kimse katılmadan çalmayı durdurur. <strong>Aramayı bitir</strong>, süren bir aramayı sonlandırır. Yalnızca pencereyi kapatırsanız arama devam eder. Aramayı siz başlattıysanız veya kabul ettiyseniz kontrolleri yeniden açmak için sohbetin üst kısmındaki arama düğmesine basın.",
       "Bir kanalda aynı anda tek arama olur. Zaten biri sürüyorsa <strong>Arama zaten sürüyor</strong> uyarısı <strong>Var olan aramaya katıl</strong> seçeneğini sunar."
     ]
   },

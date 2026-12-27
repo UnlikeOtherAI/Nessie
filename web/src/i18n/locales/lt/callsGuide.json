@@ -28,7 +28,7 @@
     ],
     "items": [
       "<strong>Atsakymai</strong> rodo kiekvieną žmogų kaip <strong>Laukiama atsakymo</strong>, <strong>Priimta</strong>, <strong>Atmesta</strong>, <strong>Praleista</strong> arba <strong>Atšaukta</strong>.",
-      "<strong>Atšaukti skambutį</strong> sustabdo skambėjimą, kol niekas dar neprisijungė. <strong>Baigti skambutį</strong> užbaigia vykstantį skambutį. Vien uždarius langą pokalbis nesibaigia.",
+      "<strong>Atšaukti skambutį</strong> sustabdo skambėjimą, kol niekas dar neprisijungė. <strong>Baigti skambutį</strong> užbaigia vykstantį skambutį. Vien uždarius langą pokalbis nesibaigia. Jei pradėjote skambutį arba į jį atsiliepėte, paspauskite skambučio mygtuką pokalbio viršuje, kad vėl matytumėte valdiklius.",
       "Kanale vienu metu vyksta vienas skambutis. Jei jau vyksta vienas, <strong>Skambutis jau vyksta</strong> siūlo <strong>Prisijungti prie esamo skambučio</strong>."
     ]
   },

@@ -80,13 +80,15 @@ extension Notification.Name {
           .foregroundStyle(palette.text)
       }
     }.listRowBackground(palette.controlSurface)
-    Section {
-      if failed { Text(L("call.actionError")).font(.footnote).foregroundStyle(palette.danger) }
-      Button(
-        L(working ? (ringing ? "call.cancelling" : "call.ending") : (ringing ? "call.cancel" : "call.end")),
-        role: .destructive, action: finish
-      ).disabled(working)
-    }.listRowBackground(palette.controlSurface)
+    if call.canFinish(viewerID: controller.api.userID) {
+      Section {
+        if failed { Text(L("call.actionError")).font(.footnote).foregroundStyle(palette.danger) }
+        Button(
+          L(working ? (ringing ? "call.cancelling" : "call.ending") : (ringing ? "call.cancel" : "call.end")),
+          role: .destructive, action: finish
+        ).disabled(working)
+      }.listRowBackground(palette.controlSurface)
+    }
   }
 
   private func via(_ provider: String) -> AttributedString {

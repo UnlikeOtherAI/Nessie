@@ -28,7 +28,7 @@
     ],
     "items": [
       "<strong>Responses</strong> shows each person as <strong>Waiting for response</strong>, <strong>Accepted</strong>, <strong>Declined</strong>, <strong>Missed</strong> or <strong>Cancelled</strong>.",
-      "<strong>Cancel call</strong> stops the ringing before anyone has joined. <strong>End call</strong> ends a call that is under way. Closing the window leaves the call running.",
+      "<strong>Cancel call</strong> stops the ringing before anyone has joined. <strong>End call</strong> ends a call that is under way. Closing the window leaves the call running. If you started or accepted the call, press the call button at the top of the chat to reopen the controls.",
       "A channel has one call at a time. If one is already running, <strong>Call already in progress</strong> offers <strong>Join existing call</strong>."
     ]
   },

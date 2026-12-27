@@ -20,6 +20,13 @@ private fun JSONObject.meetingAddress(): String? = text("meetingUri").takeIf {
     url.scheme == "https" && !url.host.isNullOrBlank() && url.userInfo == null && it.none(Char::isISOControl)
 }
 
+internal fun canFinishConversationCall(status: String, caller: String, viewer: String, answer: String?): Boolean =
+    viewer.isNotBlank() && when (status) {
+        "ringing" -> viewer == caller
+        "active" -> viewer == caller || answer == "accepted"
+        else -> false
+    }
+
 @Composable
 internal fun rememberConversationCall(
     session: PageSession, route: ConversationRoute, channel: JSONObject?, agentCall: Boolean, actions: PageActions,
@@ -32,7 +39,6 @@ internal fun rememberConversationCall(
     }
     val t = session.copy
     val links = LocalUriHandler.current
-    val context = LocalContext.current
     val path = "${route.channelApi}/call"
     val read = readPage(path, actions.version + callRevision) {
         coroutineScope {
@@ -114,6 +120,9 @@ private fun ConversationCallerSheet(
     val context = LocalContext.current
     var copied by remember(call.id) { mutableStateOf(false) }
     val ringing = call.text("status") == "ringing"
+    val invites = call.rows("invites")
+    val answer = invites.firstOrNull { it.text("userId") == session.route.user }?.text("state")
+    val canFinish = canFinishConversationCall(call.text("status"), call.text("startedById"), session.route.user, answer)
     val provider = when (call.text("provider")) {
         "google_meet" -> "Google Meet"
         "microsoft_teams" -> "Microsoft Teams"
@@ -141,7 +150,6 @@ private fun ConversationCallerSheet(
         }
         if (copied) NessieText(copy("call.linkCopied"), role = NessieTextRole.Caption)
         NessieSection(title = copy("call.responses")) {
-            val invites = call.rows("invites")
             if (invites.isEmpty()) NessieText(copy("call.noResponses"), color = NessieColorRole.InkSubtle)
             invites.forEach { invite ->
                 val state = invite.text("state").let { if (it == "ringing") "waiting" else it }
@@ -152,7 +160,7 @@ private fun ConversationCallerSheet(
             }
         }
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
-        NessieButton(
+        if (canFinish) NessieButton(
             copy(if (actions.busy == "end-call") if (ringing) "call.cancelling" else "call.ending"
                 else if (ringing) "call.cancel" else "call.end"),
             {

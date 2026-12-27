@@ -28,7 +28,7 @@
     ],
     "items": [
       "<strong>Odzivi</strong> prikazujejo vsako osebo kot <strong>Čaka na odgovor</strong>, <strong>Sprejeto</strong>, <strong>Zavrnjeno</strong>, <strong>Zgrešeno</strong> ali <strong>Preklicana</strong>.",
-      "<strong>Prekliči klic</strong> ustavi zvonjenje, preden se kdo pridruži. <strong>Končaj klic</strong> konča klic, ki teče. Če zaprete samo okno, se klic nadaljuje.",
+      "<strong>Prekliči klic</strong> ustavi zvonjenje, preden se kdo pridruži. <strong>Končaj klic</strong> konča klic, ki teče. Če zaprete samo okno, se klic nadaljuje. Če ste klic začeli ali sprejeli, znova odprite možnosti klica z gumbom za klic na vrhu pogovora.",
       "Kanal ima naenkrat en klic. Če že teče, <strong>Klic že poteka</strong> ponudi <strong>Pridruži se obstoječemu klicu</strong>."
     ]
   },

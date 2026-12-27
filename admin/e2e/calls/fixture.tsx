@@ -1,6 +1,7 @@
 import { ApiClientError, ApiClientProvider, createApiClient, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, MemoryRouter } from 'react-router-dom'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
@@ -11,6 +12,9 @@ import { ToastProvider } from '../../src/providers/ToastProvider'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { CallBanner } from '../../src/components/shared/CallBanner'
+import { ResponsivePageHeader } from '../../src/components/shared/ResponsivePageHeader'
+import { pageHeaderRenderProps } from '../../src/components/shared/screen-bar-actions'
+import { channelCallHeaderAction } from '../../src/components/features/channels/channel-header-presentation'
 import { CallerCallDialog, StartCallFailureDialog } from '../../src/components/features/channels/CallerCallDialog'
 import { useChannelCall } from '../../src/components/features/channels/workspace/useChannelCall'
 import { initializeLocalization } from '../../src/i18n/i18n'
@@ -43,7 +47,12 @@ const Fixture = () => {
 // Caller and recipient actions stay in this tab. Delay the read after a
 // completed call so that showing an obsolete Join link is observable.
 const scenario = new URLSearchParams(location.search).get('scenario')
-let live: CallRecord | null = null
+const invitee = scenario === 'start-accepted' || scenario === 'start-declined'
+let live: CallRecord | null = invitee ? {
+  ...call, status: 'active', invites: [{
+    ...call.invites[0]!, state: scenario === 'start-accepted' ? 'accepted' : 'declined',
+  }],
+} : null
 let finishes = 0
 const finish = (status: 'ended' | 'cancelled') => {
   if (!live || (status === 'cancelled') !== (live.status === 'ringing')) throw new Error('Wrong call action')
@@ -70,14 +79,21 @@ const startClient = {
   },
 } as unknown as ApiClient
 const StartFixture = () => {
-  const state = useChannelCall({ activeChannel: { id: call.channelId } as ChannelRecord, callEligible: true })
+  const { t } = useTranslation('channels')
+  const activeChannel = { id: call.channelId, type: 'standard' } as ChannelRecord
+  const state = useChannelCall({ activeChannel, callEligible: true })
+  const action = channelCallHeaderAction({
+    activeCall: state.activeCall, activeChannel, callEligible: true, callStarting: state.callStarting,
+    isExternalAgentConversation: false, isPersonalAssistantConversation: false, onCallButton: state.onCallButton,
+    t, viewerUserId: invitee ? call.invites[0]!.userId : call.startedById,
+    voiceCallActive: false, voiceCallSupported: false,
+  })
   return (
     <main className="p-4">
+      <ResponsivePageHeader title="Design" {...pageHeaderRenderProps(action ? [action] : [], () => undefined)} />
       {state.activeCall?.meetingUri ? (
         <CallBanner callerName={state.activeCall.startedByDisplayName} meetingUri={state.activeCall.meetingUri} />
       ) : null}
-      <button className="admin-button admin-button-primary" disabled={state.callStarting}
-        onClick={state.onCallButton} type="button">{state.activeCall ? 'Call details' : 'Start a call'}</button>
       {state.callerDialogCall ? (
         <CallerCallDialog actionError={state.callActionError} actionPending={state.callActionPending}
           call={state.callerDialogCall} channelLabel="Design" onCancel={state.onFinishCall}
