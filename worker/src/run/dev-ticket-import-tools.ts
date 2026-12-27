@@ -3,15 +3,30 @@ import { publicThreadUrl } from '@nessie/mcp-manage'
 import { redactDetectedSecrets } from '@nessie/schemas'
 import { authorizeDevThread, hasDevTicketLaunchTool } from './dev-thread-authority.js'
 import { followHandedOffSession } from './dev-ticket-handoff.js'
-import { confirmImport, discoverImports, selectImport, type Candidate, type Discovery } from './dev-ticket-import.js'
+import { confirmImport, discoverImports, selectImport, type Candidate, type Discovery,
+  type Scan } from './dev-ticket-import.js'
 import { z } from 'zod'
 import { publisher } from './dev-ticket-pull-request.js'
-import { repositoryRoot } from './dev-ticket-workspace.js'
+import { digest, repositoryRoot } from './dev-ticket-workspace.js'
 import { writerPullRequestUrl } from './repository-feedback-changes.js'
 import { identity, idle, pullLinks } from './dev-ticket-import-proof.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 const retry = 'Verify Computer pairing, access and import history, then inspect again. Do not launch another writer.'
+
+// Tool output redacts high-entropy digests. Give the agent a stable UUIDv8
+// identifier for this exact observation, never the internal fingerprint.
+// Resolve it against fresh authorized candidates. Only the full fingerprint
+// participates in locks, comparisons, handoffs and settlement receipts.
+const importReference = (token: string) => digest(['ticket-import-reference-v1', token]).slice(0, 32)
+  .replace(/^(........)(....).(...).(...)(............)$/u, '$1-$2-8$3-a$4-$5')
+
+// Accept a prior worker's exact identifier while a rollout drains.
+const matchesReference = (token: string, ref: string) => ref === token || importReference(token) === ref
+function referencedCopy(scan: Scan, ref: string) {
+  const matches = scan.candidates.filter(c => matchesReference(c.token, ref))
+  return matches.length === 1 ? matches[0] : undefined
+}
 
 async function authorize(ctx: BuiltinToolRuntimeContext, deps: Discovery, c: Candidate) {
   const { writer } = deps
@@ -67,9 +82,10 @@ async function contents(c: Candidate) {
   return { entries, withheld, questions }
 }
 
-export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Discovery, token?: string) {
+export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Discovery, ref?: string) {
   const receipt = deps.writer.intent.importSettlement
-  if (receipt && receipt.token === deps.writer.intent.importAttempt?.token && (!token || token === receipt.token)) {
+  if (receipt && receipt.token === deps.writer.intent.importAttempt?.token
+    && (!ref || matchesReference(receipt.token, ref))) {
     const target = await mergedWriterTarget(deps.db, deps.writer, deps.link, true)
     if (target?.triggerId === deps.triggerId && target.sha === receipt.sha) {
       return { sessionId: deps.writer.id, candidates: [], incomplete: false, status: 'settled',
@@ -77,7 +93,7 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
     }
   }
   const scan = await discoverImports(deps)
-  const chosen = selectImport(scan, token ?? deps.writer.intent.importToken)
+  const chosen = ref ? referencedCopy(scan, ref) : selectImport(scan, deps.writer.intent.importToken)
   const candidates = []
   for (const c of scan.candidates) {
     await authorize(ctx, deps, c)
@@ -89,7 +105,8 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
     await authorize(ctx, deps, c)
     const otherPullRequest = deps.writer.releasedAt ? await otherWork(deps, c).catch(() => true) : undefined
     candidates.push({ otherPullRequest, environmentId: c.env.id, threadId: t.threadId, link: publicThreadUrl(t.link),
-      importToken: c.token, busy: !idle(t), settled: t.settled, pending: t.pendingRequestCount, ...detail })
+      importToken: importReference(c.token), busy: !idle(t), settled: t.settled,
+      pending: t.pendingRequestCount, ...detail })
   }
   return { sessionId: deps.writer.id, candidates, incomplete: scan.incomplete,
     status: !chosen ? candidates.length ? 'ambiguous' : 'unavailable' : !idle(chosen.page.thread) ? 'busy' : 'verified',
@@ -99,11 +116,12 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
       : candidates.length ? 'Inspect a verified copy by importToken. Confirm the intended destination before relinking.' : retry }
 }
 
-export async function relinkImport(ctx: BuiltinToolRuntimeContext, deps: Discovery, token: string, settleOnly = false) {
+export async function relinkImport(ctx: BuiltinToolRuntimeContext, deps: Discovery, ref: string, settleOnly = false) {
   if (!hasDevTicketLaunchTool(ctx.resolvedBuiltinToolIds)) throw new Error('Ticket launch authority is required for recovery.')
   const { writer, db } = deps
-  const c = selectImport(await discoverImports(deps), token)
+  const c = referencedCopy(await discoverImports(deps), ref)
   if (!c || !idle(c.page.thread) || c.page.thread.settled) throw new Error(retry)
+  const { token } = c
   await authorize(ctx, deps, c)
   if (settleOnly && (!writer.withdrawnAt || !writer.releasedAt || !c.source.settled || !c.source.archived)) {
     throw new Error('Only released, merged writers with a settled original can select cleanup.')

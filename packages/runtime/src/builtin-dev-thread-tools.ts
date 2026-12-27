@@ -1,7 +1,8 @@
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
 const sessionId = { type: 'string', description: 'The session id Nessie returned when it started the ticket thread.' }
-const importToken = { type: 'string', description: 'Exact opaque destination token from dev_thread_read with imports:true.' }
+const importToken = { type: 'string', description: 'Copy the exact importToken returned for this verified copy by '
+  + 'dev_thread_read with imports:true. Read it again after a turn changes.' }
 const requestKey = { type: 'string', format: 'uuid', description: 'A UUID for this operation. Reuse it on retry.' }
 const sourceDelegationIds = { type: 'array', maxItems: 20, items: { type: 'string', format: 'uuid' },
   description: 'IDs of the specialist results actually used in this message or brief. Use IDs from your result reads. Leave empty when no result was used.' }

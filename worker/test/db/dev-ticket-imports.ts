@@ -6,6 +6,8 @@ import { describeWakeEvent } from '../../src/control/ticket-work-events.js'
 import { checkTicketSession } from '../../src/control/ticket-session-check.js'
 import { settleTicketImport } from '../../src/control/ticket-import-settlement.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
+import { truncateToolResult } from '../../src/run/tool-util.js'
+import { redactDetectedSecrets } from '@nessie/schemas'
 import { readWriter } from '../../src/run/dev-ticket-writer.js'
 import { digest, type WorkspaceReader } from '../../src/run/dev-ticket-workspace.js'
 import { writerPullRequestUrl } from '../../src/run/repository-feedback-changes.js'
@@ -169,9 +171,21 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   first.pending = 0
   first.pullRequests = []
   host.threads.set(second.threadId, second)
-  const chosen = (await inspect()).candidates.find(c => c.threadId === first.threadId)!
-  const pinned = await runDevThread('dev_thread_recover', { sessionId, importToken: chosen.importToken }, ctx, connect, routes)
+  const observation = await inspect()
+  const chosen = observation.candidates.find(c => c.threadId === first.threadId)!
+  assert.match(chosen.importToken, /^[a-f0-9]{8}-[a-f0-9]{4}-8[a-f0-9]{3}-a[a-f0-9]{3}-[a-f0-9]{12}$/)
+  const modelOutput = (value: unknown) => redactDetectedSecrets(truncateToolResult(JSON.stringify(value)))
+  const visible = JSON.parse(modelOutput(observation)) as typeof observation
+  const fromTool = visible.candidates.find(c => c.importToken === chosen.importToken)
+  assert.ok(fromTool, 'the exact identifier must survive both tool and model redaction')
+  const pinned = await runDevThread('dev_thread_recover', { sessionId, importToken: fromTool.importToken },
+    ctx, connect, routes)
   assert.ok('readOnly' in pinned && pinned.readOnly)
+  const stored = (await readWriter(db, sessionId))?.intent.importToken
+  assert.ok(stored && /^[a-f0-9]{64}$/.test(stored))
+  assert.ok(!JSON.stringify(observation).includes(stored), 'the internal fingerprint stays on the server')
+  assert.ok(!modelOutput({ importToken: '0123456789abcdef'.repeat(4) }).includes('0123456789abcdef'.repeat(4)))
+  assert.equal((await inspect(stored)).status, 'verified', 'existing pins remain valid across rollout')
   assert.equal((await readWriter(db, sessionId))?.sessionId, source.threadId)
   first.pending = 2
   assert.equal(await settle(), false)
@@ -188,6 +202,7 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   first.items.splice(2, 0, { type: 'user_message', runId: null,
     text: 'private source input', creationSource: 'server' })
   const selected = (await inspect()).candidates.find(c => c.threadId === first.threadId)!
+  assert.notEqual(selected.importToken, chosen.importToken, 'a changed turn has a new public identifier')
   const hidden = await inspect(selected.importToken)
   assert.doesNotMatch(JSON.stringify(hidden), /private source input|import result|withheld private/)
   assert.equal(hidden.candidates.find(c => c.threadId === first.threadId)?.withheld, true)
@@ -200,7 +215,9 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   first.pullRequests = [{ url: writerPullRequestUrl({ ...original, prNumber: 18 }), state: 'open' }]
   await assert.rejects(cleanup(selected.importToken), /linked pull requests/)
   first.pullRequests = []
-  const requested = await cleanup(selected.importToken)
+  const visibleSelection = JSON.parse(modelOutput(selected)) as typeof selected
+  assert.equal(visibleSelection.importToken, selected.importToken)
+  const requested = await cleanup(visibleSelection.importToken)
   assert.ok('cleanupRequested' in requested && requested.cleanupRequested)
   assert.ok(!JSON.stringify(await inspect(selected.importToken)).includes('withheld private'))
   first.pending = 1

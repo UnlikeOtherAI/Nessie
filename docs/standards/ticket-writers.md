@@ -59,6 +59,9 @@ For a released writer whose original was settled after a confirmed merge, the as
 `dev_thread_read({ sessionId, imports: true })` and selects the verified idle copy. It requests settlement with
 `dev_thread_recover({ sessionId, importToken, settleOnly: true })` using the original session ID and the copy's
 current token. If the token is missing or invalid, read the imports again. Launch recovery uses separate fields.
+The tool returns a UUID in `importToken` so the agent can refer to a copy after output redaction. It identifies
+one observation. Nessie scans again and requires exactly one match. It keeps the full verification fingerprint
+on the server and checks the assignment, turn and access again before acting.
 The sweep checks that token, merge, grants and idle state again before dispatch. Selection grants no transcript
 access, sends no input and never counts as a settlement receipt. An ordinary read-only pin remains insufficient
 for a private follow-up. A changed turn needs a fresh decision.

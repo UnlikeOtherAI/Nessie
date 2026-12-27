@@ -31,7 +31,7 @@ import { authorizeDevThread } from './dev-thread-authority.js'
 const id = z.string().uuid()
 const message = z.string().min(1).max(20_000)
 const linkArgs = z.object({ sessionId: id }).strict()
-const token = z.string().regex(/^[a-f0-9]{64}$/)
+const token = z.string().regex(/^(?:[a-f0-9]{64}|[a-f0-9]{8}-[a-f0-9]{4}-8[a-f0-9]{3}-a[a-f0-9]{3}-[a-f0-9]{12})$/)
 const readArgs = linkArgs.extend({
   limit: z.number().int().min(1).max(100).default(15), before: z.string().optional(), after: z.string().optional(),
   mergedEvidence: z.boolean().optional(), imports: z.boolean().optional(), importToken: token.optional(),
