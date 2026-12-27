@@ -33,6 +33,10 @@ They run locally on request, never in GitHub Actions; the rules are in
   isolated API fixture whose paginated spaces list omits the canonical folder.
   At 1280 and 390 px it checks creation with Columns, Tree and List selected,
   the exact canonical-space write, failed-read Retry and read-only permissions.
+  Set `PROJECT_DOCS_CASES=status` to run only the initial folder states at
+  both widths. While the folder is pending, a busy list skeleton announces
+  “Loading documents…”. The desktop footer also shows the message. A failed
+  read offers Retry and keeps creation controls hidden until recovery.
   Desktop Columns shows the New hint. At 390 px all three preferences open
   the single-folder welcome with touch instructions and six enabled actions
   for writers. Readers see the access explanation and no creation actions. Saved
