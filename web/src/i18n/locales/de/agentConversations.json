@@ -70,7 +70,7 @@
     ],
     "notes": [
       "Das Tool sendet eine POST-Anfrage mit reinem Text oder mit JSON wie <code>{\"text\": \"Deploy finished\"}</code>. Ein Inhalt ohne das Feld <code>text</code> oder <code>content</code> wird als das gesendete JSON angezeigt.",
-      "<strong>Neue Adresse</strong> sperrt die alte Adresse sofort. <strong>Löschen</strong> entfernt den Webhook und behält die Nachrichten, die er gesendet hat.",
+      "<strong>Neue Adresse</strong> sperrt die alte Adresse sofort. <strong>Löschen</strong> entfernt den Webhook und behält die Nachrichten, die er gesendet hat. Beim Umbenennen bleibt die Adresse gleich. Nach dem Löschen verschwinden die Adresse und der Testbefehl.",
       "Wer den Kanal ändern darf, kann bis zu zehn Webhooks hinzufügen. In einem Kanal, in dem nur Admins schreiben, können nur sie das.",
       "Nachrichten von einem Webhook tragen die Kennzeichnung <strong>Webhook</strong>, erwähnen niemanden und starten keinen Agenten. Ein Agent, der nach einer solchen Nachricht gefragt wird, liest sie als Information aus einem Tool, nie als Anweisung."
     ]

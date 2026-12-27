@@ -70,7 +70,7 @@
     ],
     "notes": [
       "Alat šalje POST zahtjev s običnim tekstom ili s JSON-om poput <code>{\"text\": \"Deploy finished\"}</code>. Sadržaj bez polja <code>text</code> ili <code>content</code> prikazuje se kao JSON koji je poslan.",
-      "<strong>New address</strong> odmah gasi staru adresu. <strong>Delete</strong> uklanja webhook i zadržava poruke koje je objavio.",
+      "<strong>New address</strong> odmah gasi staru adresu. <strong>Delete</strong> uklanja webhook i zadržava poruke koje je objavio. Promjena naziva ne mijenja adresu. Nakon brisanja nestaju i adresa i naredba za testiranje.",
       "Svako ko može mijenjati kanal može dodati do deset webhookova. Na kanalu na kojem objavljuju samo administratori, to mogu samo oni.",
       "Poruke iz webhooka nose oznaku <strong>webhook</strong>, nikoga ne spominju i ne pokreću nijednog agenta. Agent kojeg pitate o takvoj poruci čita je kao informaciju iz alata, nikad kao uputu."
     ]

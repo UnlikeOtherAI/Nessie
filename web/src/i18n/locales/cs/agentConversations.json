@@ -70,7 +70,7 @@
     ],
     "notes": [
       "Nástroj posílá požadavek POST s prostým textem nebo s JSON, například <code>{\"text\": \"Deploy finished\"}</code>. Tělo bez pole <code>text</code> nebo <code>content</code> se zobrazí jako JSON, který poslal.",
-      "<strong>Nová adresa</strong> starou adresu okamžitě zneplatní. <strong>Smazat</strong> odstraní webhook a zprávy, které poslal, ponechá.",
+      "<strong>Nová adresa</strong> starou adresu okamžitě zneplatní. <strong>Smazat</strong> odstraní webhook a zprávy, které poslal, ponechá. Přejmenováním se adresa nezmění. Po smazání zmizí adresa i zkušební příkaz.",
       "Kdokoli, kdo může kanál upravovat, může přidat až deset webhooků. V kanálu, kde píšou jen správci, to mohou jen oni.",
       "Zprávy z webhooku nesou štítek <strong>webhook</strong>, nikoho nezmiňují a nespouštějí žádného agenta. Agent, kterého se na takovou zprávu zeptáte, ji čte jako informaci z nástroje, nikdy jako pokyn."
     ]

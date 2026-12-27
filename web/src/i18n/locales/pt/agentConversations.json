@@ -70,7 +70,7 @@
     ],
     "notes": [
       "A ferramenta envia um pedido POST com texto simples ou com JSON como <code>{\"text\": \"Deploy finished\"}</code>. Um corpo sem o campo <code>text</code> nem <code>content</code> é mostrado como o JSON que foi enviado.",
-      "<strong>New address</strong> desativa imediatamente o endereço antigo. <strong>Delete</strong> remove o webhook e mantém as mensagens que publicou.",
+      "<strong>New address</strong> desativa imediatamente o endereço antigo. <strong>Delete</strong> remove o webhook e mantém as mensagens que publicou. Mudar o nome não altera o endereço. Ao eliminar o webhook, o endereço e o comando de teste deixam de aparecer.",
       "Qualquer pessoa que possa alterar o canal pode adicionar até dez webhooks. Num canal onde só os administradores publicam, só eles o podem fazer.",
       "As mensagens de um webhook têm a etiqueta <strong>webhook</strong>, não mencionam ninguém e não iniciam nenhum agente. Um agente a quem se pergunte por uma delas lê-a como informação de uma ferramenta, nunca como uma instrução."
     ]

@@ -70,7 +70,7 @@
     ],
     "notes": [
       "Verktøyet sender en POST-forespørsel med ren tekst eller med JSON som <code>{\"text\": \"Deploy finished\"}</code>. Et innhold uten feltet <code>text</code> eller <code>content</code> vises som JSON-en det sendte.",
-      "<strong>New address</strong> stopper den gamle adressen umiddelbart. <strong>Delete</strong> fjerner webhooken og beholder meldingene den har lagt ut.",
+      "<strong>New address</strong> stopper den gamle adressen umiddelbart. <strong>Delete</strong> fjerner webhooken og beholder meldingene den har lagt ut. Adressen er den samme når du endrer navnet. Ved sletting forsvinner både adressen og testkommandoen.",
       "Alle som kan endre kanalen, kan legge til opptil ti webhooker. I en kanal der bare administratorer skriver, kan bare de gjøre det.",
       "Meldinger fra en webhook har etiketten <strong>webhook</strong>, nevner ingen og starter ingen agent. En agent som blir spurt om en slik melding, leser den som informasjon fra et verktøy, aldri som en instruks."
     ]

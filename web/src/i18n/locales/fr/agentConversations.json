@@ -70,7 +70,7 @@
     ],
     "notes": [
       "L’outil envoie une requête POST contenant du texte brut ou du JSON comme <code>{\"text\": \"Deploy finished\"}</code>. Un corps sans champ <code>text</code> ni <code>content</code> s’affiche sous la forme du JSON envoyé.",
-      "<strong>Nouvelle adresse</strong> désactive aussitôt l’ancienne adresse. <strong>Supprimer</strong> retire le webhook et conserve les messages qu’il a publiés.",
+      "<strong>Nouvelle adresse</strong> désactive aussitôt l’ancienne adresse. <strong>Supprimer</strong> retire le webhook et conserve les messages qu’il a publiés. L’adresse reste la même si vous renommez le webhook. Si vous le supprimez, l’adresse et la commande de test disparaissent.",
       "Toute personne pouvant modifier le canal peut ajouter jusqu’à dix webhooks. Dans un canal où seuls les administrateurs publient, eux seuls le peuvent.",
       "Les messages d’un webhook portent l’étiquette <strong>webhook</strong>, ne mentionnent personne et ne lancent aucun agent. Un agent interrogé à leur sujet les lit comme des informations venant d’un outil, jamais comme des instructions."
     ]

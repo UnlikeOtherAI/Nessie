@@ -70,7 +70,7 @@
     ],
     "notes": [
       "Araç, düz metin ya da <code>{\"text\": \"Deploy finished\"}</code> gibi bir JSON içeren bir POST isteği gönderir. <code>text</code> veya <code>content</code> alanı olmayan bir gövde, gönderilen JSON olarak gösterilir.",
-      "<strong>New address</strong> eski adresi hemen durdurur. <strong>Delete</strong> webhook’u kaldırır ve gönderdiği mesajları korur.",
+      "<strong>New address</strong> eski adresi hemen durdurur. <strong>Delete</strong> webhook’u kaldırır ve gönderdiği mesajları korur. Adı değiştirdiğinizde adres aynı kalır. Webhook’u sildiğinizde adres ve test komutu artık gösterilmez.",
       "Kanalı değiştirebilen herkes en fazla on webhook ekleyebilir. Yalnızca yöneticilerin mesaj yazabildiği bir kanalda bunu yalnızca onlar yapabilir.",
       "Bir webhook’tan gelen mesajlar <strong>webhook</strong> etiketi taşır, kimseden bahsetmez ve hiçbir ajanı başlatmaz. Bu mesajlardan biri hakkında soru sorulan bir ajan onu bir araçtan gelen bilgi olarak okur, asla talimat olarak değil."
     ]

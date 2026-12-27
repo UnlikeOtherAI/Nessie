@@ -70,7 +70,7 @@
     ],
     "notes": [
       "Įrankis siunčia POST užklausą su paprastu tekstu arba JSON, pavyzdžiui, <code>{\"text\": \"Deploy finished\"}</code>. Turinys be lauko <code>text</code> ar <code>content</code> rodomas kaip išsiųstas JSON.",
-      "<strong>New address</strong> iškart sustabdo seną adresą. <strong>Delete</strong> pašalina webhook, bet palieka jo paskelbtas žinutes.",
+      "<strong>New address</strong> iškart sustabdo seną adresą. <strong>Delete</strong> pašalina webhook, bet palieka jo paskelbtas žinutes. Pakeitus pavadinimą, adresas nesikeičia. Ištrynus neberodomas nei adresas, nei bandymo komanda.",
       "Kiekvienas, kas gali keisti kanalą, gali pridėti iki dešimties webhook. Kanale, kuriame rašyti gali tik administratoriai, tai gali padaryti tik jie.",
       "Žinutės iš webhook pažymimos etikete <strong>webhook</strong>, jose niekas nepaminimas ir jos nepaleidžia jokio agento. Agentas, paklaustas apie tokią žinutę, ją skaito kaip informaciją iš įrankio, niekada kaip nurodymą."
     ]

@@ -70,7 +70,7 @@
     ],
     "notes": [
       "Instrumentul trimite o cerere POST cu text simplu sau cu JSON, de exemplu <code>{\"text\": \"Deploy finished\"}</code>. Un conținut fără câmpul <code>text</code> sau <code>content</code> este afișat ca JSON-ul trimis.",
-      "<strong>New address</strong> oprește imediat adresa veche. <strong>Delete</strong> elimină webhookul și păstrează mesajele pe care le-a publicat.",
+      "<strong>New address</strong> oprește imediat adresa veche. <strong>Delete</strong> elimină webhookul și păstrează mesajele pe care le-a publicat. Redenumirea nu schimbă adresa. După ștergere, adresa și comanda de testare nu se mai afișează.",
       "Oricine poate modifica canalul poate adăuga până la zece webhookuri. Într-un canal în care publică doar administratorii, doar ei pot face asta.",
       "Mesajele de la un webhook poartă eticheta <strong>webhook</strong>, nu menționează pe nimeni și nu pornesc niciun agent. Un agent întrebat despre un astfel de mesaj îl citește ca pe o informație de la un instrument, niciodată ca pe o instrucțiune."
     ]

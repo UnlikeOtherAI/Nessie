@@ -50,15 +50,17 @@ try {
   const row = page.getByTestId('channel-webhook-row').filter({ hasText: 'Sentry' })
   await row.getByText('No messages yet', { exact: false }).waitFor()
   await page.screenshot({ path: resolve(screenshots, 'desktop-address-once.png') })
-  await revealed.getByRole('button', { name: 'Done' }).click()
-  assert.equal(await revealed.count(), 0, 'Done puts the address away for good')
 
-  // Rename it.
+  // Renaming a webhook while the one-time address is visible keeps the same address.
   await row.getByRole('button', { name: 'Rename' }).click()
   const rename = page.getByTestId('channel-webhook-row').getByRole('textbox', { name: 'Name' })
   await rename.fill('Sentry production')
   await page.getByTestId('channel-webhook-row').getByRole('button', { name: 'Save' }).click()
   await page.getByTestId('channel-webhook-row').getByText('Sentry production', { exact: true }).waitFor()
+  await revealed.getByText('Sentry production is ready').waitFor()
+  assert.ok((await revealed.locator('code').first().textContent()) === shown[0], 'rename keeps the address')
+  await revealed.getByRole('button', { name: 'Done' }).click()
+  assert.equal(await revealed.count(), 0, 'Done puts the address away for good')
 
   // A new address asks first, then shows the new one.
   const renamed = page.getByTestId('channel-webhook-row').filter({ hasText: 'Sentry production' })
@@ -69,13 +71,25 @@ try {
   await page.getByTestId('confirm-dialog-confirm').click()
   await revealed.getByText('Sentry production is ready').waitFor()
   assert.match((await writes(page)).at(-1).path, /\/new-url$/)
-  await revealed.getByRole('button', { name: 'Done' }).click()
 
-  // Delete asks first and removes the row.
+  // Neither cancellation nor deleting a different webhook revokes the open address.
+  await renamed.getByRole('button', { name: 'Delete' }).click()
+  await page.getByTestId('confirm-dialog-cancel').click()
+  await revealed.getByText('Sentry production is ready').waitFor()
+  await name.fill('Build alerts')
+  await create.click()
+  await revealed.getByText('Build alerts is ready').waitFor()
   await renamed.getByRole('button', { name: 'Delete' }).click()
   await page.getByText('Delete this webhook?').waitFor()
   await page.getByTestId('confirm-dialog-confirm').click()
+  await renamed.waitFor({ state: 'detached' })
+  await revealed.getByText('Build alerts is ready').waitFor()
+
+  // Confirmed deletion removes the row and both copy controls for the revoked address.
+  await page.getByTestId('channel-webhook-row').getByRole('button', { name: 'Delete' }).click()
+  await page.getByTestId('confirm-dialog-confirm').click()
   await page.getByTestId('channel-webhook-row').waitFor({ state: 'detached' })
+  await revealed.waitFor({ state: 'detached' })
   assert.equal((await writes(page)).at(-1).method, 'DELETE')
 
   // Returning: the list says when each last posted and who added it.

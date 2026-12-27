@@ -70,7 +70,7 @@
     ],
     "notes": [
       "工具发送 POST 请求，内容可以是纯文本，也可以是 <code>{\"text\": \"Deploy finished\"}</code> 这样的 JSON。没有 <code>text</code> 或 <code>content</code> 字段的请求体会按其发送的 JSON 原样显示。",
-      "<strong>New address</strong> 会立即停用旧地址。<strong>Delete</strong> 会移除 Webhook，但保留它已发布的消息。",
+      "<strong>New address</strong> 会立即停用旧地址。<strong>Delete</strong> 会移除 Webhook，但保留它已发布的消息。重命名不会改变地址。删除后，地址和测试命令将不再显示。",
       "任何可以修改频道的人都可以添加最多十个 Webhook。在只有管理员可以发帖的频道中，只有管理员可以添加。",
       "来自 Webhook 的消息带有<strong>webhook</strong>标签，不会提及任何人，也不会启动任何智能体。被问及此类消息的智能体会将其视为来自工具的信息，绝不会当作指令。"
     ]

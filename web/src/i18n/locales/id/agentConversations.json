@@ -70,7 +70,7 @@
     ],
     "notes": [
       "Alat itu mengirim permintaan POST berisi teks biasa atau JSON seperti <code>{\"text\": \"Deploy finished\"}</code>. Isi tanpa kolom <code>text</code> atau <code>content</code> ditampilkan sebagai JSON yang dikirimnya.",
-      "<strong>New address</strong> langsung menghentikan alamat lama. <strong>Delete</strong> menghapus webhook dan tetap menyimpan pesan yang telah dikirimnya.",
+      "<strong>New address</strong> langsung menghentikan alamat lama. <strong>Delete</strong> menghapus webhook dan tetap menyimpan pesan yang telah dikirimnya. Mengganti nama tidak mengubah alamat. Setelah webhook dihapus, alamat dan perintah uji tidak lagi ditampilkan.",
       "Siapa pun yang dapat mengubah saluran dapat menambahkan hingga sepuluh webhook. Di saluran yang hanya boleh diisi oleh admin, hanya admin yang dapat melakukannya.",
       "Pesan dari webhook diberi label <strong>webhook</strong>, tidak menyebut siapa pun, dan tidak menjalankan agen apa pun. Agen yang ditanya tentang pesan semacam itu membacanya sebagai informasi dari alat, bukan sebagai instruksi."
     ]

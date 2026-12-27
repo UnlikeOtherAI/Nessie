@@ -70,7 +70,7 @@
     ],
     "notes": [
       "The tool sends a POST request with plain text or with JSON such as <code>{\"text\": \"Deploy finished\"}</code>. A body without a <code>text</code> or <code>content</code> field is shown as the JSON it sent.",
-      "<strong>New address</strong> stops the old address at once. <strong>Delete</strong> removes the webhook and keeps the messages it posted.",
+      "Renaming a webhook keeps its address. <strong>New address</strong> stops the old address at once. <strong>Delete</strong> removes the webhook, its address and the test command. Messages it posted stay in the channel.",
       "Anyone who can change the channel can add up to ten webhooks. In a channel where only admins post, only they can.",
       "Messages from a webhook carry a <strong>webhook</strong> label, mention nobody and start no agent. An agent asked about one reads it as information from a tool, never as an instruction."
     ]

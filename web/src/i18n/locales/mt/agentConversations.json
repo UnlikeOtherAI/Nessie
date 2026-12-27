@@ -70,7 +70,7 @@
     ],
     "notes": [
       "L-għodda tibgħat talba POST b’test sempliċi jew b’JSON bħal <code>{\"text\": \"Deploy finished\"}</code>. Korp mingħajr qasam <code>text</code> jew <code>content</code> jintwera bħala l-JSON li bagħtet.",
-      "<strong>New address</strong> iwaqqaf l-indirizz il-qadim minnufih. <strong>Delete</strong> ineħħi l-webhook u jżomm il-messaġġi li bagħat.",
+      "<strong>New address</strong> iwaqqaf l-indirizz il-qadim minnufih. <strong>Delete</strong> ineħħi l-webhook u jżomm il-messaġġi li bagħat. Jekk tibdel l-isem, l-indirizz jibqa’ l-istess. Wara li tħassar il-webhook, l-indirizz u l-kmand tat-test ma jibqgħux jidhru.",
       "Kull min jista’ jibdel il-kanal jista’ jżid sa għaxar webhooks. F’kanal fejn jiktbu l-amministraturi biss, huma biss jistgħu.",
       "Il-messaġġi minn webhook iġibu t-tikketta <strong>webhook</strong>, ma jsemmu lil ħadd u ma jibdew l-ebda aġent. Aġent li jiġi mistoqsi dwar wieħed minnhom jaqrah bħala informazzjoni minn għodda, qatt bħala istruzzjoni."
     ]
