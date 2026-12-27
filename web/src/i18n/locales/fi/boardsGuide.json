@@ -180,7 +180,7 @@
       "Epic on tiketti, joka pitää sisällään muita samalla taululla olevia tikettejä, jotta suurempaa työkokonaisuutta voi seurata yhtenä. Tyyppi on joko tavallinen tiketti tai epic, ja se valitaan tyyppiä luotaessa."
     ],
     "items": [
-      "Lisätäksesi tiketin epiciin valitse tiketistä <strong>Epic</strong>, tai vedä sen kortti epicin kortin päälle.",
+      "Lisätäksesi tiketin epiciin valitse tiketistä <strong>Epic</strong>, tai vedä sen kortti epicin kortin päälle. Kirjoita vähintään kaksi merkkiä tai tiketin numero ja valitse uusista tuloksista.",
       "Epic näyttää <strong>Tämän epicin tiketit</strong> ja kuinka monta niistä on valmiina. <strong>Lisää tiketti</strong> luo uuden sen sisälle; <strong>Lisää olemassa oleva…</strong> tuo taululla jo olevan tiketin. Tiketit ladataan 25 kerrallaan. Jos seuraava sivu ei lataudu, yritä uudelleen luettelon lopussa.",
       "Epic ei voi olla toisen epicin sisällä."
     ]

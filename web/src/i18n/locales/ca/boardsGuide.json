@@ -180,7 +180,7 @@
       "Una èpica és un tiquet que conté altres tiquets del mateix tauler, de manera que una feina més gran es pot seguir com una sola. Un tipus és o bé un tiquet estàndard o bé una èpica, i es tria en crear el tipus."
     ],
     "items": [
-      "Per posar un tiquet en una èpica, tria l'<strong>Èpica</strong> dins del tiquet, o arrossega la seva targeta sobre la targeta de l'èpica.",
+      "Per posar un tiquet en una èpica, tria l'<strong>Èpica</strong> dins del tiquet, o arrossega la seva targeta sobre la targeta de l'èpica. Per cercar, escriu almenys dos caràcters o el número del tiquet i tria entre els nous resultats.",
       "Una èpica mostra els <strong>Tiquets d'aquesta èpica</strong> i quants estan fets. <strong>Afegeix un tiquet</strong> en crea un de nou dins seu; <strong>Afegeix-ne un d'existent…</strong> porta un tiquet que ja hi és al tauler. Els tiquets es carreguen de 25 en 25. Si no es carrega la pàgina següent, torneu-ho a provar al final de la llista.",
       "Una èpica no pot estar dins d'una altra èpica."
     ]

@@ -29,16 +29,8 @@ struct TicketSearchSheet<Leading: View>: View {
   }
 
   @State private var text = ""
-  @State private var phase: NessieLoadPhase<[ChatValue]> = .loading
-  @State private var retries = 0
-  @State private var needsText = false
 
-  private struct Search: Hashable {
-    let text: String
-    let retries: Int
-  }
-
-  private var searching: Bool { !text.trimmingCharacters(in: .whitespaces).isEmpty }
+  private var searching: Bool { !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
   var body: some View {
     VStack(alignment: .leading, spacing: NessieSpace.s16) {
@@ -47,53 +39,72 @@ struct TicketSearchSheet<Leading: View>: View {
       if !searching, Leading.self != EmptyView.self, let leading {
         NessieSection { leading }
       }
-      if needsText {
-        NessieEmptyState(projectsText("ticketPicker.typeToSearch"), icon: .search)
-      } else {
-        results
+      TicketSearchRows(api: api, filter: filter, text: text, exclude: exclude) { ticket in
+        NessieListRow(
+          projectsTicketTitle(ticket),
+          subtitle: projectsDetails(ticket["key"].text, projectsStatusLabel(ticket["status"].text),
+                                    projectsTypeName(ticket["type"])),
+          leading: projectsTicketMark(ticket["type"])
+        ) { pick(ticket) }
       }
     }
-    .task(id: Search(text: text, retries: retries)) { await search() }
+  }
+}
+
+/// Epic and dependency pickers only offer rows from the current search, including while typing.
+struct TicketSearchRows<Row: View>: View {
+  let api: ChatAPI
+  let filter: String
+  let text: String
+  let exclude: Set<String>
+  var forceNetwork = false
+  let row: (ChatValue) -> Row
+
+  @State private var phase: NessieLoadPhase<[ChatValue]> = .loading
+  @State private var completed: Search?
+  @State private var retries = 0
+
+  private struct Search: Hashable {
+    let filter: String
+    let text: String
+    let retries: Int
   }
 
-  private var results: some View {
-    NessieLoadState(phase, skeleton: .list, retry: { retries += 1 }) { found in
+  private var request: Search { Search(filter: filter, text: text, retries: retries) }
+
+  var body: some View {
+    let input = request
+    let query = projectsTicketSearchText(input.text)
+    if query == nil && (input.filter.isEmpty || !input.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) {
+      NessieEmptyState(projectsText("ticketPicker.typeToSearch"), icon: .search)
+    } else {
+      NessieLoadState(completed == input ? phase : .loading, skeleton: .list, retry: { retries += 1 }) { found in
         let tickets = found.filter { !exclude.contains($0.id) }
         if tickets.isEmpty {
           NessieEmptyState(projectsText("taskDependencies.noMatches"), icon: .search)
         } else {
           NessieSection {
-            ForEach(tickets, id: \.id) { ticket in
-              NessieListRow(
-                projectsTicketTitle(ticket),
-                subtitle: projectsDetails(ticket["key"].text, projectsStatusLabel(ticket["status"].text),
-                                         projectsTypeName(ticket["type"])),
-                leading: projectsTicketMark(ticket["type"])
-              ) { pick(ticket) }
-            }
+            ForEach(tickets, id: \.id) { row($0) }
           }
         }
+      }
+      .task(id: input) { await search(input, query: query) }
     }
   }
 
-  private func search() async {
-    // The search asks the server; a keystroke waits a moment for the next one.
-    if searching {
-      do { try await Task.sleep(for: .milliseconds(250)) } catch { return }
-    }
+  private func search(_ input: Search, query: String?) async {
     var path = "/api/v1/tasks/search?limit=25"
-    if !filter.isEmpty { path += "&" + filter }
-    if let query = projectsTicketSearchText(text) { path += "&query=" + ClientsLink.segment(query) }
-    // A search names text or a filter; with neither there is nothing to ask.
-    needsText = filter.isEmpty && projectsTicketSearchText(text) == nil
-    guard !needsText else { return }
+    if !input.filter.isEmpty { path += "&" + input.filter }
+    if let query { path += "&query=" + ClientsLink.segment(query) }
     do {
-      let found = try await api.get(path).items
+      if query != nil { try await Task.sleep(for: .milliseconds(250)) }
+      let found = try await api.get(path, forceNetwork: forceNetwork).items
       guard !Task.isCancelled, api.isActive else { return }
       phase = .loaded(found)
     } catch {
       guard !Task.isCancelled, api.isActive else { return }
       phase = .failed(projectsText("ticketPicker.error"))
     }
+    completed = input
   }
 }

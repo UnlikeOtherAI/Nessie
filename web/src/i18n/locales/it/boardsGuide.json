@@ -180,7 +180,7 @@
       "Un epic è un ticket che contiene altri ticket della stessa bacheca, così un lavoro più grande può essere seguito come un unico elemento. Un tipo è o un ticket standard o un epic, da scegliere al momento della creazione del tipo."
     ],
     "items": [
-      "Per mettere un ticket in un epic, scegli l’<strong>Epic</strong> nel ticket, oppure trascina la sua scheda sulla scheda dell’epic.",
+      "Per mettere un ticket in un epic, scegli l’<strong>Epic</strong> nel ticket, oppure trascina la sua scheda sulla scheda dell’epic. Inserisci almeno due caratteri o il numero del ticket, poi scegli tra i nuovi risultati.",
       "Un epic mostra <strong>Ticket in questo epic</strong> e quanti ne sono completati. <strong>Aggiungi ticket</strong> ne crea uno nuovo al suo interno; <strong>Aggiungi esistente…</strong> porta dentro un ticket già presente sulla bacheca. I ticket si caricano 25 alla volta. Se la pagina successiva non si carica, riprova in fondo all’elenco.",
       "Un epic non può stare dentro un altro epic."
     ]

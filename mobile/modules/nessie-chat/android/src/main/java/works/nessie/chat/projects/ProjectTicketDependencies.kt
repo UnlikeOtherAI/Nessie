@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
 import works.nessie.ui.*
@@ -167,57 +165,28 @@ private fun ProjectTicketPicker(
     onPick: (String) -> Unit,
 ) {
     var text by remember { mutableStateOf("") }
-    var retries by remember { mutableIntStateOf(0) }
-    var found by remember { mutableStateOf<List<JSONObject>?>(null) }
-    var failed by remember { mutableStateOf(false) }
-    val query = projTicketSearchText(text)
-    val needsText = query == null && boardId.isEmpty()
-
-    LaunchedEffect(text, retries) {
-        if (needsText) return@LaunchedEffect
-        // The search asks the server; a keystroke waits a moment for the next one.
-        if (text.isNotEmpty()) delay(250)
-        val filter = if (query == null) "boardId=${segment(boardId)}" else "query=${segment(query)}"
-        try {
-            found = session.projRows("/api/v1/tasks/search?limit=25&$filter")
-            failed = false
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-            failed = true
-        }
-    }
-
+    val filter = if (text.isBlank() && boardId.isNotEmpty()) "boardId=${segment(boardId)}" else ""
     NessiePageMargin {
         NessieSearchField(text, { text = it }, placeholder = session.proj("ticketPicker.search"))
     }
     if (refusal != null) {
         NessiePageMargin { NessieNotice(refusal, tone = NessieTone.Danger) }
     }
-    val tickets = found?.filter { it.id !in exclude }
-    when {
-        needsText -> NessieEmptyState(session.proj("ticketPicker.typeToSearch"), icon = NessieIconName.Search)
-        failed -> NessieErrorState(session.proj("ticketPicker.error"), onRetry = { failed = false; retries++ })
-        tickets == null -> NessieSkeleton(variant = NessieSkeletonVariant.List)
-        tickets.isEmpty() -> NessieEmptyState(session.proj("taskDependencies.noMatches"), icon = NessieIconName.Search)
-        else -> NessieSection {
-            tickets.forEach { ticket ->
-                val alreadyWaits = ticket.id in waiting
-                NessieListRow(
-                    session.projTicketTitle(ticket),
-                    subtitle = projDetails(
-                        ticket.text("key"),
-                        if (alreadyWaits) {
-                            session.proj("taskDependencies.alreadyWaits")
-                        } else {
-                            session.projStatusLabel(ticket.text("status"))
-                        },
-                        session.projTypeName(ticket.obj("type")),
-                    ),
-                    leading = projTicketMark(ticket),
-                    onClick = if (alreadyWaits || busy) null else ({ onPick(ticket.id) }),
-                )
-            }
-        }
+    TicketSearchRows(session, filter, text, exclude) { ticket ->
+        val alreadyWaits = ticket.id in waiting
+        NessieListRow(
+            session.projTicketTitle(ticket),
+            subtitle = projDetails(
+                ticket.text("key"),
+                if (alreadyWaits) {
+                    session.proj("taskDependencies.alreadyWaits")
+                } else {
+                    session.projStatusLabel(ticket.text("status"))
+                },
+                session.projTypeName(ticket.obj("type")),
+            ),
+            leading = projTicketMark(ticket),
+            onClick = if (alreadyWaits || busy) null else ({ onPick(ticket.id) }),
+        )
     }
 }

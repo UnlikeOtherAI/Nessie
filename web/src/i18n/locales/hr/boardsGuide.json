@@ -180,7 +180,7 @@
       "Epic je zadatak koji drži druge zadatke na istoj ploči, pa se veći dio posla može pratiti kao jedna cjelina. Vrsta je ili standardni zadatak ili epic, a bira se pri stvaranju vrste."
     ],
     "items": [
-      "Da stavite zadatak u epic, odaberite <strong>Epic</strong> u zadatku ili povucite njegovu karticu na karticu epica.",
+      "Da stavite zadatak u epic, odaberite <strong>Epic</strong> u zadatku ili povucite njegovu karticu na karticu epica. Unesite barem dva znaka ili broj tiketa pa odaberite jedan od novih rezultata.",
       "Epic prikazuje <strong>Zadaci u ovom epicu</strong> i koliko ih je gotovo. <strong>Dodaj zadatak</strong> stvara novi unutar njega; <strong>Dodaj postojeći…</strong> dovodi zadatak koji je već na ploči. Zadaci se učitavaju po 25. Ako se sljedeća stranica ne učita, pokušajte ponovno na kraju popisa.",
       "Epic ne može biti unutar drugog epica."
     ]

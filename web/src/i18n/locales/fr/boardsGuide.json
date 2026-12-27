@@ -180,7 +180,7 @@
       "Un epic est un ticket qui regroupe d’autres tickets du même tableau, afin qu’un travail plus important puisse être suivi comme un seul élément. Un type est soit un ticket standard, soit un epic, choisi au moment de la création du type."
     ],
     "items": [
-      "Pour placer un ticket dans un epic, choisissez l’<strong>Epic</strong> dans le ticket, ou faites glisser sa carte sur la carte de l’epic.",
+      "Pour placer un ticket dans un epic, choisissez l’<strong>Epic</strong> dans le ticket, ou faites glisser sa carte sur la carte de l’epic. Saisissez au moins deux caractères ou un numéro de ticket, puis choisissez parmi les nouveaux résultats.",
       "Un epic affiche <strong>Tickets de cet epic</strong> et le nombre de ceux qui sont terminés. <strong>Ajouter un ticket</strong> en crée un nouveau à l’intérieur ; <strong>Ajouter un existant…</strong> importe un ticket déjà présent sur le tableau. Les tickets se chargent par groupes de 25. Si la page suivante ne se charge pas, réessayez en bas de la liste.",
       "Un epic ne peut pas se trouver à l’intérieur d’un autre epic."
     ]

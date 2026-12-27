@@ -180,7 +180,7 @@
       "Ein Epic ist ein Ticket, das andere Tickets auf demselben Board enthält, sodass sich ein größeres Vorhaben als ein Ganzes verfolgen lässt. Ein Typ ist entweder ein Standardticket oder ein Epic; das legen Sie bei der Erstellung des Typs fest."
     ],
     "items": [
-      "Um ein Ticket in ein Epic aufzunehmen, wählen Sie im Ticket das <strong>Epic</strong> oder ziehen seine Karte auf die Karte des Epics.",
+      "Um ein Ticket in ein Epic aufzunehmen, wählen Sie im Ticket das <strong>Epic</strong> oder ziehen seine Karte auf die Karte des Epics. Geben Sie mindestens zwei Zeichen oder die Ticketnummer ein und wählen Sie aus den neuen Treffern.",
       "Ein Epic zeigt <strong>Tickets in diesem Epic</strong> und wie viele davon erledigt sind. <strong>Ticket hinzufügen</strong> legt ein neues darin an; <strong>Vorhandenes hinzufügen…</strong> holt ein Ticket, das bereits auf dem Board liegt. Die Tickets werden in Gruppen von 25 geladen. Wenn die nächste Seite nicht geladen wird, versuchen Sie es am Ende der Liste erneut.",
       "Ein Epic kann nicht in einem anderen Epic liegen."
     ]

@@ -67,6 +67,10 @@ test('one digit is a search for that number; one letter still waits for more', (
   assert.equal(ticketSearchNeedsText({}, 'a'), true)
   assert.equal(ticketSearchNeedsText({}, '7'), false)
   assert.equal(ticketSearchNeedsText({ restingBoardId: 'board' }, ''), false)
+  assert.equal(ticketSearchNeedsText({ restingBoardId: 'board' }, 'a'), true)
+  assert.equal(ticketSearchNeedsText({ boardId: 'board', isEpic: true }, ' a '), true)
+  assert.equal(ticketSearchNeedsText({ boardId: 'board', isEpic: true }, '7'), false)
+  assert.equal(ticketSearchNeedsText({ parentTaskId: 'none' }, ' '), false)
 })
 
 test('a page tool names a ticket by its whole key and never takes a near match', async () => {

@@ -70,6 +70,14 @@ One-level epic tree (`Task.parentTaskId`). Separate from [dependencies](ticket-n
 
 - **Doorways:** Types admin = Board → Settings → **Types** (`?tab=types`, via *Manage types…* / Board settings); Type field (`TaskTypeMenu`) & Epic field (`TaskEpicField`, pushes `?task=`) in ticket dialog; board filter `?type=all|none|<id>` (`board-type-filter-action.ts`, `kind: 'menu'`, applied in `visibleTasks` like `?assignee=`, desktop shows name, phone folds into More); *Tickets in this epic* (`TaskEpicChildrenSection`, 25/page, `new-in:<epicId>` draft key, `Add existing…` via `TicketSearchPicker`, `Remove from epic`, Move up/down; writes child immediately); List view (`?view=list`). Create menu clears type/epic/labels on board/project change; creating epic drops active sprint (H8); `task.updated` refreshes open dialogs.
 
+### Selecting a ticket
+
+Epic and dependency pickers withdraw previous rows as soon as the text changes.
+Only the current search can offer a ticket, including during the typing delay.
+An empty search can list the board. A single letter asks for more text, and a
+single digit searches for that number. Enter on a pending or unmatched search
+must leave the current epic and its tickets unchanged.
+
 ### Retrying the tickets in an epic
 
 On web, iOS and Android, Retry on the initial read requests the first page.

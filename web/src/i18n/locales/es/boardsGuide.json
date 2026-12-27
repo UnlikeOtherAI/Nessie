@@ -180,7 +180,7 @@
       "Una épica es un ticket que contiene otros tickets del mismo tablero, de modo que un trabajo más grande puede seguirse como uno solo. Un tipo es un ticket estándar o una épica, según se elige al crear el tipo."
     ],
     "items": [
-      "Para poner un ticket en una épica, elige la <strong>Épica</strong> en el ticket, o arrastra su tarjeta sobre la tarjeta de la épica.",
+      "Para poner un ticket en una épica, elige la <strong>Épica</strong> en el ticket, o arrastra su tarjeta sobre la tarjeta de la épica. Escribe al menos dos caracteres o el número del ticket y elige entre los nuevos resultados.",
       "Una épica muestra <strong>Tickets de esta épica</strong> y cuántos están hechos. <strong>Añadir ticket</strong> crea uno nuevo dentro; <strong>Añadir existente…</strong> trae un ticket que ya está en el tablero. Los tickets se cargan de 25 en 25. Si no se carga la página siguiente, vuelva a intentarlo al final de la lista.",
       "Una épica no puede estar dentro de otra épica."
     ]

@@ -45,8 +45,9 @@ export const ticketSearchText = (text: string): string | undefined => {
 }
 
 export const ticketSearchNeedsText = (search: TicketSearch, text: string): boolean =>
-  ticketSearchText(text) === undefined && !search.boardId && !search.restingBoardId
-  && search.isEpic === undefined && !search.parentTaskId
+  ticketSearchText(text) === undefined && (Boolean(text.trim()) || (
+    !search.boardId && !search.restingBoardId && search.isEpic === undefined && !search.parentTaskId
+  ))
 
 export const useTicketSearch = (search: TicketSearch | null, text: string, enabled: boolean) => {
   const query = ticketSearchText(text)
@@ -62,7 +63,6 @@ export const useTicketSearch = (search: TicketSearch | null, text: string, enabl
     : ''
   return useApiQuery<TaskRecord[]>({
     enabled: enabled && Boolean(search && !ticketSearchNeedsText(search, text)),
-    keepPrevious: true,
     path,
     queryKey: taskKeys.ticketSearch(path),
     staleTime: 15_000,

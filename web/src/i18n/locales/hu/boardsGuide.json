@@ -180,7 +180,7 @@
       "Az epic olyan jegy, amely ugyanazon a táblán más jegyeket tartalmaz, így egy nagyobb munka egyben követhető. Egy típus vagy szabványos jegy, vagy epic; ezt a típus létrehozásakor kell kiválasztani."
     ],
     "items": [
-      "Ha egy jegyet epicbe szeretne tenni, válassza a jegyen az <strong>Epic</strong> lehetőséget, vagy húzza a kártyáját az epic kártyájára.",
+      "Ha egy jegyet epicbe szeretne tenni, válassza a jegyen az <strong>Epic</strong> lehetőséget, vagy húzza a kártyáját az epic kártyájára. Adjon meg legalább két karaktert vagy egy jegyszámot, majd válasszon az új találatok közül.",
       "Egy epic megmutatja a <strong>Jegyek ebben az epicben</strong> részt és azt, hány van kész. A <strong>Jegy hozzáadása</strong> új jegyet hoz létre benne; a <strong>Meglévő hozzáadása…</strong> a táblán már meglévő jegyet vesz be. A jegyek 25-ösével töltődnek be. Ha a következő oldal nem töltődik be, próbálja újra a lista végén.",
       "Egy epic nem lehet másik epicen belül."
     ]

@@ -180,7 +180,7 @@
       "Epik to zgłoszenie, które zawiera inne zgłoszenia na tej samej tablicy, dzięki czemu większą część pracy można śledzić jako jedną całość. Typ jest albo zwykłym zgłoszeniem, albo epikiem; wybiera się to przy tworzeniu typu."
     ],
     "items": [
-      "Aby umieścić zgłoszenie w epiku, wybierz <strong>Epik</strong> w zgłoszeniu albo przeciągnij jego kartę na kartę epiku.",
+      "Aby umieścić zgłoszenie w epiku, wybierz <strong>Epik</strong> w zgłoszeniu albo przeciągnij jego kartę na kartę epiku. Wpisz co najmniej dwa znaki lub numer zgłoszenia, a następnie wybierz z nowych wyników.",
       "Epik pokazuje <strong>Zgłoszenia w tym epiku</strong> i liczbę zakończonych. <strong>Dodaj zgłoszenie</strong> tworzy nowe w nim; <strong>Dodaj istniejące…</strong> wstawia zgłoszenie już znajdujące się na tablicy. Zgłoszenia wczytują się po 25. Jeśli kolejna strona się nie wczyta, spróbuj ponownie na końcu listy.",
       "Epik nie może znajdować się wewnątrz innego epiku."
     ]
