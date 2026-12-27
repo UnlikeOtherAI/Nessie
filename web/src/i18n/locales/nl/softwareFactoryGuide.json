@@ -114,7 +114,7 @@
       "Open <strong>Dev</strong> → <strong>Work</strong> → <strong>Workflows</strong> en kies een sjabloon. <strong>CTO Software Factory</strong> bevat alle controlestappen. <strong>Quick Bugfix</strong> is korter. Je kunt ook beginnen met <strong>Crash Triage & Proactive Fix</strong>, <strong>Security Audit</strong>, <strong>Mobile Release</strong> of <strong>Blank</strong>.",
       "Selecteer de eerste stap en kies onder <strong>Agent</strong> je CTO.",
       "Selecteer elke stap met een codesessie en controleer <strong>Model</strong>, <strong>Fallback</strong> en <strong>Effort</strong>. Laat bij de reviewstap <strong>Use a different model family from</strong> op de schrijver staan.",
-      "Geef de workflow een <strong>Workflow name</strong> en kies <strong>Save</strong>, en daarna <strong>Publish</strong>. Publiceren legt deze versie vast; latere wijzigingen worden een nieuwe versie.",
+      "Geef de workflow een <strong>Workflow name</strong> en kies <strong>Save</strong>, en daarna <strong>Publish</strong>. Publiceren legt deze versie vast; latere wijzigingen worden een nieuwe versie. Sla je wijzigingen op of maak ze ongedaan voordat je publiceert. Je kunt elke versie maar één keer publiceren.",
       "Kies <strong>Install</strong>.",
       "Kies <strong>Authorise unattended runs as me</strong> als runs vanzelf moeten starten. Ze handelen dan met jouw toegang. <strong>Revoke authorisation</strong> stopt dat.",
       "Kies het project, het bord en het tickettype waarvoor de workflow is, en daarna <strong>Bind workflow</strong>."

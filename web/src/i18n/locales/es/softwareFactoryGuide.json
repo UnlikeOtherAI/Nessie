@@ -114,7 +114,7 @@
       "Abre <strong>Dev</strong> → <strong>Trabajo</strong> → <strong>Flujos de trabajo</strong> y elige una plantilla. <strong>Fábrica de software del CTO</strong> incluye todas las verificaciones. <strong>Corrección rápida</strong> es más corta. También puedes empezar desde <strong>Análisis de fallos y corrección proactiva</strong>, <strong>Auditoría de seguridad</strong>, <strong>Publicación móvil</strong> o <strong>En blanco</strong>.",
       "Selecciona el primer paso y elige tu CTO en <strong>Agente</strong>.",
       "Selecciona cada paso de sesión de programación y revisa su <strong>Modelo</strong>, su <strong>Modelo alternativo</strong> y su <strong>Esfuerzo</strong>. En el paso de revisión, deja <strong>Usar una familia de modelos diferente de la de</strong> apuntando a la sesión de escritura.",
-      "Ponle un <strong>Nombre del workflow</strong> al flujo de trabajo y elige <strong>Guardar</strong>, y después <strong>Publicar</strong>. Publicar fija esta versión; las ediciones posteriores crean una nueva.",
+      "Ponle un <strong>Nombre del workflow</strong> al flujo de trabajo y elige <strong>Guardar</strong>, y después <strong>Publicar</strong>. Publicar fija esta versión; las ediciones posteriores crean una nueva. Guarda o deshaz los cambios antes de publicar. Solo puedes publicar cada versión una vez.",
       "Elige <strong>Instalar</strong>.",
       "Elige <strong>Autorizar ejecuciones automáticas en mi nombre</strong> si las ejecuciones deben iniciarse solas. Entonces actúan con tu acceso. <strong>Revocar autorización</strong> lo detiene.",
       "Elige el proyecto, el tablero y el tipo de ticket para los que es el flujo de trabajo, y después <strong>Vincular flujo</strong>."

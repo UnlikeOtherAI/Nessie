@@ -446421,6 +446421,58 @@
         }
       }
     },
+    "workflows.editorV2.saveBeforePublish": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save your changes before publishing this workflow."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Před publikováním workflow uložte změny."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speichern Sie Ihre Änderungen, bevor Sie den Workflow veröffentlichen."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save your changes before publishing this workflow."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save your changes before publishing this workflow."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda los cambios antes de publicar este workflow."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrez vos modifications avant de publier ce workflow."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salva le modifiche prima di pubblicare questo workflow."
+          }
+        }
+      }
+    },
     "workflows.editorV2.retryHint": {
       "localizations": {
         "en": {

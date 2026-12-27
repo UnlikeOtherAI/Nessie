@@ -114,7 +114,7 @@
       "Abra <strong>Dev</strong> → <strong>Work</strong> → <strong>Fluxos de trabalho</strong> e escolha um modelo de fluxo. <strong>Fábrica de software do CTO</strong> inclui todas as validações. <strong>Correção Rápida</strong> é mais curta. Também pode começar por <strong>Triagem de Falhas e Correção Proativa</strong>, <strong>Auditoria de Segurança</strong>, <strong>Lançamento Móvel</strong> ou <strong>Em branco</strong>.",
       "Selecione o primeiro passo e escolha o seu CTO em <strong>Agente</strong>.",
       "Selecione cada passo de sessão de programação e verifique o <strong>Modelo</strong>, o <strong>Modelo de reserva</strong> e o <strong>Esforço</strong>. No passo de revisão, deixe <strong>Usar uma família de modelos diferente de</strong> a indicar o redator.",
-      "Dê um <strong>Nome do fluxo de trabalho</strong> e escolha <strong>Guardar</strong>, depois <strong>Publicar</strong>. Publicar fixa esta versão; as edições posteriores tornam-se uma nova versão.",
+      "Dê um <strong>Nome do fluxo de trabalho</strong> e escolha <strong>Guardar</strong>, depois <strong>Publicar</strong>. Publicar fixa esta versão; as edições posteriores tornam-se uma nova versão. Guarde ou anule as alterações antes de publicar. Só pode publicar cada versão uma vez.",
       "Escolha <strong>Instalar</strong>.",
       "Escolha <strong>Autorizar execuções sem supervisão em meu nome</strong> se as execuções devem arrancar sozinhas. Passam então a agir com o seu acesso. <strong>Revogar autorização</strong> interrompe isso.",
       "Escolha o projeto, o quadro e o tipo de ticket a que o fluxo de trabalho se destina, e depois <strong>Associar fluxo de trabalho</strong>."

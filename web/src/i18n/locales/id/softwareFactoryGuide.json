@@ -114,7 +114,7 @@
       "Buka <strong>Dev</strong> → <strong>Pekerjaan</strong> → <strong>Alur kerja</strong> dan pilih sebuah templat. <strong>CTO Software Factory</strong> memuat semua langkah pemeriksaan. <strong>Quick Bugfix</strong> lebih singkat. Anda juga dapat memulai dari <strong>Crash Triage & Proactive Fix</strong>, <strong>Security Audit</strong>, <strong>Mobile Release</strong>, atau <strong>Blank</strong>.",
       "Pilih langkah pertama dan pilih CTO Anda di bawah <strong>Agent</strong>.",
       "Pilih setiap langkah sesi coding dan periksa <strong>Model</strong>, <strong>Fallback</strong>, dan <strong>Effort</strong>-nya. Untuk langkah tinjauan, biarkan <strong>Use a different model family from</strong> diatur ke penulis.",
-      "Beri alur kerja sebuah <strong>Workflow name</strong>, pilih <strong>Save</strong>, lalu <strong>Publish</strong>. Publikasi mengunci versi ini; perubahan berikutnya menjadi versi baru.",
+      "Beri alur kerja sebuah <strong>Workflow name</strong>, pilih <strong>Save</strong>, lalu <strong>Publish</strong>. Publikasi mengunci versi ini; perubahan berikutnya menjadi versi baru. Simpan atau urungkan perubahan sebelum menerbitkan. Setiap versi hanya dapat diterbitkan sekali.",
       "Pilih <strong>Install</strong>.",
       "Pilih <strong>Authorise unattended runs as me</strong> jika run harus mulai dengan sendirinya. Run tersebut kemudian bertindak dengan akses Anda. <strong>Revoke authorisation</strong> menghentikannya.",
       "Pilih proyek, papan, dan jenis tiket yang dituju alur kerja, lalu <strong>Bind workflow</strong>."

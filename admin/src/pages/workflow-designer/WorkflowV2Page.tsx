@@ -53,14 +53,22 @@ export function useWorkflowV2() {
   const [mode, setMode, , updateSearch] = useTabParam('view', modes, 'team')
   const [ticketId, setTicketId] = useState(params.get('ticket') ?? '')
   const [items, setItems] = useState<Item[]>([])
-  const [draft, setDraft] = useState<Definition>(() => starterDraft(first))
+  const [draft, displayDraft] = useState<Definition>(() => starterDraft(first))
+  const [savedDraft, setSavedDraft] = useState<Definition>()
+  const [lastPublication, setLastPublication] = useState<Pick<Definition, 'id' | 'version'>>()
   const [starter, setStarter] = useState<WorkflowStarter>(first)
   const [plan, setPlan] = useState<WorkflowTicketPlan>()
   const [showUnits, setShowUnits] = useState(false)
   const [planVersion, setPlanVersion] = useState(0)
   const [preview, setPreview] = useState<Preview>()
-  const [advanced, setAdvanced] = useState<string>()
+  const [advanced, displayAdvanced] = useState<string>()
   const [message, setMessage] = useState('')
+  const setDraft = (next: Definition) => { displayDraft(next); setMessage('') }
+  const setAdvanced = (next: string | undefined) => { displayAdvanced(next); setMessage('') }
+  const loadDefinition = (next: Definition) => {
+    setSavedDraft(next.id ? next : undefined)
+    setDraft(next)
+  }
   const [binding, setBinding] = useState('{}')
   const [installation, setInstallation] = useState('')
   const [execution, setExecution] = useState<Execution>()
@@ -114,7 +122,7 @@ export function useWorkflowV2() {
       const row = await call<Execution>('workflow_run_get', { runId: requested })
       const revision = await call<{ definitionId: string }>('workflow_revision_get', { revisionId: row.revisionId })
       const definition = await call<Definition>('workflow_get', { definitionId: revision.definitionId })
-      setDraft(definition)
+      loadDefinition(definition)
       setInstallation(row.installationId)
       setRunId(row.id)
       setExecution(row)
@@ -132,8 +140,8 @@ export function useWorkflowV2() {
     if (workflowStarters.includes(value as WorkflowStarter)) {
       const kind = value as WorkflowStarter
       setStarter(kind)
-      setDraft(starterDraft(kind))
-    } else setDraft(await call<Definition>('workflow_get', { definitionId: value }))
+      loadDefinition(starterDraft(kind))
+    } else loadDefinition(await call<Definition>('workflow_get', { definitionId: value }))
     setInstallation(items.find(item => item.id === value)?.revisions[0]?.installations[0]?.id ?? '')
     clearRun()
     setAdvanced(undefined)
@@ -159,7 +167,7 @@ export function useWorkflowV2() {
     } else {
       const next = WorkflowGraphV2Schema.parse(advanced === undefined ? graph : JSON.parse(advanced))
       const args = { name: draft.name, graph: next, idempotencyKey }
-      setDraft(draft.id ? await call<Definition>('workflow_update', {
+      loadDefinition(draft.id ? await call<Definition>('workflow_update', {
         ...args, definitionId: draft.id, expectedVersion: draft.version,
       }) : await call<Definition>('workflow_create', args))
       await refresh()
@@ -173,9 +181,21 @@ export function useWorkflowV2() {
   }
   const units = isTicket && showUnits && plan ? { plan, change: setPlan } : undefined
   const pinned = !isTicket && execution?.installationId === installation ? execution : undefined
+  // Publish sends only the definition ID and version. Its graph must still
+  // match what the author sees, including edits in the JSON editor.
+  const needsSave = !isTicket && !pinned && !!draft.id && (
+    !savedDraft || savedDraft.id !== draft.id || savedDraft.version !== draft.version || savedDraft.name !== draft.name
+    || (savedDraft.graph !== draft.graph && JSON.stringify(savedDraft.graph) !== JSON.stringify(draft.graph))
+    || (advanced !== undefined && advanced !== JSON.stringify(draft.graph, null, 2))
+  )
+  const canPublish = canManage === true && !isTicket && !pinned && !!draft.id && !needsSave
+    && !selected?.revisions.some(revision => revision.version === draft.version)
+    && !(lastPublication?.id === draft.id && lastPublication.version === draft.version)
   const publishDraft = () => perform(async () => {
-    if (!canManage || !draft.id || pinned) return
+    if (!canPublish) return
     await call('workflow_publish', { definitionId: draft.id, expectedVersion: draft.version, idempotencyKey: crypto.randomUUID() })
+    // Remember the receipt even when the following list refresh fails.
+    setLastPublication({ id: draft.id, version: draft.version })
     setInstallation('')
     await refresh()
   })
@@ -262,15 +282,16 @@ export function useWorkflowV2() {
   }
   const diagram = units ? unitDiagram(units.plan, t('v2.workUnit')) : pinned?.graph ?? graph
   const diagramDisabled = !canManage || !!pinned || busy || isTicket && !plan
-  return { t, canManage, mode, chooseMode, isTicket, busy, draft, setDraft, starter, starterTitle, perform, switchTo,
+  const status = message || (!busy && needsSave ? t('editorV2.saveBeforePublish') : '')
+  return { t, canManage, canPublish, mode, chooseMode, isTicket, busy, draft, setDraft, starter, starterTitle, perform, switchTo,
     items, pinned, published, installation, selected, chooseInstallation, graph, binding, setBinding,
     advanced, setAdvanced, runId, chooseRun, ticketId, chooseTicket, loadPlan, showUnits, setShowUnits, plan,
-    save, issue, execution, closeRun, message, units, preview, revisions, changeDiagram, diagram, diagramDisabled,
+    save, issue, execution, closeRun, message: status, units, preview, revisions, changeDiagram, diagram, diagramDisabled,
     publishDraft, install, start, accept, revoke, bind, refreshRun, loadRevision, control, decide, initialise }
 }
 
 export function WorkflowV2Page() {
-  const { t, canManage, mode, chooseMode, isTicket, busy, draft, setDraft, starter, starterTitle, perform, switchTo,
+  const { t, canManage, canPublish, mode, chooseMode, isTicket, busy, draft, setDraft, starter, starterTitle, perform, switchTo,
     items, pinned, published, installation, selected, chooseInstallation, graph, binding, setBinding,
     advanced, setAdvanced, runId, chooseRun, ticketId, chooseTicket, loadPlan, showUnits, setShowUnits, plan,
     save, issue, execution, closeRun, message, units, preview, revisions, changeDiagram, diagram, diagramDisabled,
@@ -296,7 +317,8 @@ export function WorkflowV2Page() {
         </select>
         <input disabled={!!pinned} aria-label={t('workflowName')} value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })} />
         <span className="rounded-full bg-[var(--accent-soft)] px-2 py-1">{published ? 'v' + published.version : t('draft')}</span>
-        {!pinned && draft.id && <button type="button" onClick={() => void publishDraft()}>{t('v2.publish')}</button>}
+        {!pinned && draft.id && <button type="button" disabled={!canPublish}
+          onClick={() => void publishDraft()}>{t('v2.publish')}</button>}
         {!pinned && published && <button type="button" onClick={() => void install()}>{t('install')}</button>}
         {published && published.installations.length > 0 && <select disabled={!!pinned} aria-label={t('installations')}
           value={installation} onChange={e => { chooseInstallation(e.target.value) }}>
@@ -359,7 +381,7 @@ export function WorkflowV2Page() {
     </fieldset>}
     {message && <p className="max-h-20 overflow-auto px-3 text-sm" role="status">{message}</p>}
     {!canManage && !plan ? null : advanced !== undefined && !pinned && canManage
-      ? <textarea aria-label={t('advancedJson')} className="min-h-0 flex-1 p-4 font-mono" value={advanced}
+      ? <textarea aria-label={t('advancedJson')} className="min-h-0 flex-1 p-4 font-mono" value={advanced} disabled={busy}
         onChange={e => setAdvanced(e.target.value)} />
       : units ? <WorkflowDiagramEditor key={'units' + units.plan.ticketId} units={units}
         graph={diagram}

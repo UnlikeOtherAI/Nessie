@@ -114,7 +114,7 @@
       "Åbn <strong>Dev</strong> → <strong>Arbejde</strong> → <strong>Arbejdsgange</strong> og vælg en skabelon. <strong>CTO Software Factory</strong> har alle kontroltrin. <strong>Quick Bugfix</strong> er kortere. Du kan også starte fra <strong>Crash Triage & Proactive Fix</strong>, <strong>Security Audit</strong>, <strong>Mobile Release</strong> eller <strong>Blank</strong>.",
       "Vælg det første trin, og vælg din CTO under <strong>Agent</strong>.",
       "Vælg hvert trin for kodesession, og tjek dets <strong>Model</strong>, <strong>Reservemodel</strong> og <strong>Indsats</strong>. For review-trinnet lader du <strong>Brug en anden modelfamilie end</strong> stå på skriveren.",
-      "Giv arbejdsgangen et <strong>Arbejdsgangsnavn</strong>, og vælg <strong>Gem</strong> og derefter <strong>Udgiv</strong>. Udgivelse låser denne version; senere redigeringer bliver til en ny version.",
+      "Giv arbejdsgangen et <strong>Arbejdsgangsnavn</strong>, og vælg <strong>Gem</strong> og derefter <strong>Udgiv</strong>. Udgivelse låser denne version; senere redigeringer bliver til en ny version. Gem eller fortryd dine ændringer, før du udgiver. Du kan kun udgive hver version én gang.",
       "Vælg <strong>Installer</strong>.",
       "Vælg <strong>Autorisér kørsler uden opsyn som mig</strong>, hvis kørsler skal starte af sig selv. De handler så med din adgang. <strong>Tilbagekald autorisation</strong> stopper det.",
       "Vælg projektet, tavlen og tickettypen, arbejdsgangen er til, og derefter <strong>Bind arbejdsgang</strong>."

@@ -114,7 +114,7 @@
       "Avaa <strong>Dev</strong> → <strong>Työ</strong> → <strong>Työnkulut</strong> ja valitse pohja. <strong>CTO Software Factory</strong> sisältää kaikki tarkistukset. <strong>Pikakorjaus</strong> on lyhyempi. Voit myös aloittaa pohjalta <strong>Kaatumisten lajittelu ja ennakoiva korjaus</strong>, <strong>Tietoturvatarkastus</strong>, <strong>Mobiilijulkaisu</strong> tai <strong>Tyhjä</strong>.",
       "Valitse ensimmäinen vaihe ja valitse CTO kohdassa <strong>Agentti</strong>.",
       "Valitse jokainen koodausistuntovaihe ja tarkista sen <strong>Malli</strong>, <strong>Varamalli</strong> ja <strong>Panostus</strong>. Tarkastusvaiheessa pidä <strong>Käytä eri mallisukua kuin</strong> asetettuna kirjoittajaan.",
-      "Anna työnkululle <strong>Työnkulun nimi</strong> ja valitse <strong>Tallenna</strong> ja sitten <strong>Julkaise</strong>. Julkaisu lukitsee tämän version; myöhemmät muokkaukset luovat uuden version.",
+      "Anna työnkululle <strong>Työnkulun nimi</strong> ja valitse <strong>Tallenna</strong> ja sitten <strong>Julkaise</strong>. Julkaisu lukitsee tämän version; myöhemmät muokkaukset luovat uuden version. Tallenna tai kumoa muutokset ennen julkaisua. Voit julkaista kunkin version vain kerran.",
       "Valitse <strong>Asenna</strong>.",
       "Valitse <strong>Anna lupa valvomattomille ajoille minun nimissäni</strong>, jos ajojen pitää käynnistyä itsestään. Ne toimivat silloin sinun oikeuksillasi. <strong>Peruuta lupa</strong> lopettaa sen.",
       "Valitse projekti, taulu ja tikettityyppi, jota työnkulku koskee, ja sitten <strong>Liitä työnkulku</strong>."

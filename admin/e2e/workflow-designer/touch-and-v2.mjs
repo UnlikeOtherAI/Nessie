@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { checkEditor, checkInspector } from './visual-checks.mjs'
+import { checkWorkflowPublication } from './publication.mjs'
 import { checkLinkedWorkflowLoad, checkWorkflowLoad, checkWorkflowSaveRetry } from './load-recovery.mjs'
 
 async function checkGateConditions(page, tap) {
@@ -108,6 +109,7 @@ export async function exerciseTouchAndV2(browser, open, shoot) {
     assert.equal(plan.scenarios.length, 2)
     assert.equal(plan.scenarios.at(-1).isDefault, true)
     assert.equal(graph.nodes.filter(node => node.id === 'review').length, 1)
+    await checkWorkflowPublication(page, tap, review)
     await page.goto(`${ADMIN_URL}/e2e/workflow-designer/index.html?scenario=v2-run`)
     await page.getByRole('button', { name: 'Request changes', exact: true }).waitFor()
     assert.equal(await page.getByRole('button', { name: 'Save', exact: true }).isDisabled(), true)
@@ -116,6 +118,8 @@ export async function exerciseTouchAndV2(browser, open, shoot) {
     await page.getByRole('button', { name: 'Approve', exact: true }).waitFor({ state: 'hidden' })
     await page.getByRole('button', { name: 'Close run', exact: true }).click()
     await page.locator('[data-workflow-node-id="audit"] [data-workflow-node-card]').click()
+    assert.ok(await page.getByRole('button', { name: 'Publish', exact: true }).isDisabled(),
+      'the definition returned after Close run has already been published')
     assert.equal(await page.getByRole('textbox', { name: 'Run ID' }).count(), 0)
     await page.getByRole('checkbox', { name: 'Use live board columns' }).check()
     await page.getByText('Unsure · leave in place').waitFor()

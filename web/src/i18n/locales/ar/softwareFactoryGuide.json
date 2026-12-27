@@ -114,7 +114,7 @@
       "افتح <strong>Dev</strong> ← <strong>العمل</strong> ← <strong>سير العمل</strong>، واختر قالباً. يحتوي <strong>CTO Software Factory</strong> على كل خطوات التحقق. و<strong>Quick Bugfix</strong> أقصر. ويمكنك أيضاً البدء من <strong>Crash Triage & Proactive Fix</strong> أو <strong>Security Audit</strong> أو <strong>Mobile Release</strong> أو <strong>Blank</strong>.",
       "اختر الخطوة الأولى، واختر الـCTO الخاص بك تحت <strong>الوكيل</strong>.",
       "اختر كل خطوة جلسة برمجة وتحقق من <strong>النموذج</strong> و<strong>البديل</strong> و<strong>الجهد</strong>. في خطوة المراجعة، أبقِ <strong>استخدام عائلة نماذج مختلفة عن</strong> مضبوطاً على الكاتب.",
-      "أعطِ سير العمل <strong>اسم سير العمل</strong>، واختر <strong>حفظ</strong>، ثم <strong>نشر</strong>. يثبّت النشر هذه النسخة، وتصبح التعديلات اللاحقة نسخة جديدة.",
+      "أعطِ سير العمل <strong>اسم سير العمل</strong>، واختر <strong>حفظ</strong>، ثم <strong>نشر</strong>. يثبّت النشر هذه النسخة، وتصبح التعديلات اللاحقة نسخة جديدة. احفظ تعديلاتك أو تراجع عنها قبل النشر. يمكنك نشر كل إصدار مرة واحدة فقط.",
       "اختر <strong>تثبيت</strong>.",
       "اختر <strong>تفويض التشغيلات غير المراقبة باسمي</strong> إذا كان ينبغي أن تبدأ التشغيلات بنفسها. عندئذ تعمل بصلاحياتك. و<strong>سحب التفويض</strong> يوقف ذلك.",
       "اختر المشروع واللوحة ونوع التذكرة التي يخدمها سير العمل، ثم <strong>ربط سير العمل</strong>."

@@ -114,7 +114,7 @@
       "Otvorite <strong>Dev</strong> → <strong>Rad</strong> → <strong>Tijekovi rada</strong> i odaberite predložak. <strong>CTO Software Factory</strong> ima sve provjere. <strong>Quick Bugfix</strong> je kraći. Možete početi i od <strong>Crash Triage & Proactive Fix</strong>, <strong>Security Audit</strong>, <strong>Mobile Release</strong> ili <strong>Blank</strong>.",
       "Odaberite prvi korak i pod <strong>Agent</strong> odaberite svog CTO-a.",
       "Otvorite svaki korak programske sesije i provjerite <strong>Model</strong>, <strong>Rezervni model</strong> i <strong>Napor</strong>. Za korak pregleda ostavite <strong>Koristi drugu obitelj modela od</strong> postavljeno na pisca.",
-      "Dajte tijeku rada <strong>Naziv tijeka rada</strong> i odaberite <strong>Spremi</strong>, zatim <strong>Objavi</strong>. Objavom se ova verzija zaključava; kasnije izmjene postaju nova verzija.",
+      "Dajte tijeku rada <strong>Naziv tijeka rada</strong> i odaberite <strong>Spremi</strong>, zatim <strong>Objavi</strong>. Objavom se ova verzija zaključava; kasnije izmjene postaju nova verzija. Prije objave spremite ili poništite izmjene. Svaku verziju možete objaviti samo jednom.",
       "Odaberite <strong>Instaliraj</strong>.",
       "Odaberite <strong>Odobri nenadzirana pokretanja u moje ime</strong> ako pokretanja trebaju počinjati sama. Tada djeluju s vašim pristupom. <strong>Opozovi odobrenje</strong> to zaustavlja.",
       "Odaberite projekt, ploču i vrstu zadatka za koje je tijek, zatim <strong>Poveži tijek rada</strong>."

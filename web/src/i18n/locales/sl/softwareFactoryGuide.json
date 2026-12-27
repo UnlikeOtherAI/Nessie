@@ -114,7 +114,7 @@
       "Odprite <strong>Dev</strong> → <strong>Delo</strong> → <strong>Delovni tokovi</strong> in izberite predlogo. <strong>CTO Software Factory</strong> ima vsa preverjanja. <strong>Quick Bugfix</strong> je krajši. Lahko začnete tudi s <strong>Crash Triage & Proactive Fix</strong>, <strong>Security Audit</strong>, <strong>Mobile Release</strong> ali <strong>Blank</strong>.",
       "Izberite prvi korak in pod <strong>Agent</strong> izberite svojega CTO-ja.",
       "Odprite vsak korak programerske seje in preverite <strong>Model</strong>, <strong>Nadomestni model</strong> in <strong>Trud</strong>. Pri koraku pregleda pustite <strong>Uporabi drugo družino modelov kot</strong> nastavljeno na pisca.",
-      "Delovnemu toku dajte <strong>Ime delovnega toka</strong> in izberite <strong>Shrani</strong>, nato <strong>Objavi</strong>. Objava zamrzne to različico; poznejše spremembe postanejo nova različica.",
+      "Delovnemu toku dajte <strong>Ime delovnega toka</strong> in izberite <strong>Shrani</strong>, nato <strong>Objavi</strong>. Objava zamrzne to različico; poznejše spremembe postanejo nova različica. Pred objavo shranite ali razveljavite spremembe. Vsako različico lahko objavite le enkrat.",
       "Izberite <strong>Namesti</strong>.",
       "Izberite <strong>Odobri nenadzorovane zagone v mojem imenu</strong>, če naj se zagoni začnejo sami. Potem delujejo z vašim dostopom. <strong>Prekliči odobritev</strong> to ustavi.",
       "Izberite projekt, tablo in vrsto naloge, za katere je delovni tok, nato <strong>Poveži delovni tok</strong>."

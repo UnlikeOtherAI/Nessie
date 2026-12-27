@@ -114,7 +114,7 @@
       "<strong>Dev</strong> → <strong>作業</strong> → <strong>ワークフロー</strong>を開き、テンプレートを選びます。<strong>CTO Software Factory</strong>はすべてのチェックを含みます。<strong>Quick Bugfix</strong>はより短いものです。<strong>Crash Triage & Proactive Fix</strong>、<strong>Security Audit</strong>、<strong>Mobile Release</strong>、<strong>Blank</strong>から始めることもできます。",
       "最初のステップを選び、<strong>エージェント</strong>の下で自分のCTOを選びます。",
       "コーディングセッションのステップをそれぞれ選び、<strong>モデル</strong>、<strong>フォールバック</strong>、<strong>推論負荷</strong>を確認します。レビューのステップでは、<strong>次と異なるモデルファミリーを使う</strong>を作成担当に設定したままにします。",
-      "<strong>ワークフロー名</strong>を入力し、<strong>保存</strong>、次に<strong>公開</strong>を選びます。公開するとこの版が固定され、その後の編集は新しい版になります。",
+      "<strong>ワークフロー名</strong>を入力し、<strong>保存</strong>、次に<strong>公開</strong>を選びます。公開するとこの版が固定され、その後の編集は新しい版になります。公開する前に、変更を保存するか元に戻してください。各バージョンを公開できるのは一度だけです。",
       "<strong>インストール</strong>を選びます。",
       "実行を自動で開始させたい場合は、<strong>無人実行を自分として許可</strong>を選びます。その場合、実行はあなたのアクセス権で動きます。<strong>許可を取り消す</strong>で止められます。",
       "ワークフローの対象となるプロジェクト、ボード、チケットタイプを選び、<strong>ワークフローをバインド</strong>を選びます。"

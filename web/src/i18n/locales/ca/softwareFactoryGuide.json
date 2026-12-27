@@ -114,7 +114,7 @@
       "Obre <strong>Dev</strong> → <strong>Work</strong> → <strong>Workflows</strong> i tria una plantilla. <strong>Fàbrica de programari del CTO</strong> inclou totes les verificacions. <strong>Correcció ràpida</strong> és més curta. També pots començar des de <strong>Triatge de fallades i correcció proactiva</strong>, <strong>Auditoria de seguretat</strong>, <strong>Publicació mòbil</strong> o <strong>En blanc</strong>.",
       "Selecciona el primer pas i tria el teu CTO a <strong>Agent</strong>.",
       "Selecciona cada pas de sessió de programació i revisa el seu <strong>Model</strong>, el seu <strong>Model alternatiu</strong> i el seu <strong>Esforç</strong>. Al pas de revisió, deixa <strong>Utilitza una família de models diferent de la de</strong> apuntant a la sessió d’escriptura.",
-      "Posa un <strong>Nom del workflow</strong> al flux de treball i tria <strong>Desa</strong>, i després <strong>Publica</strong>. Publicar fixa aquesta versió; les edicions posteriors creen una de nova.",
+      "Posa un <strong>Nom del workflow</strong> al flux de treball i tria <strong>Desa</strong>, i després <strong>Publica</strong>. Publicar fixa aquesta versió; les edicions posteriors creen una de nova. Abans de publicar, deseu o desfeu els canvis. Cada versió només es pot publicar una vegada.",
       "Tria <strong>Instal·la</strong>.",
       "Tria <strong>Autoritza les execucions desatenes com a mi</strong> si les execucions han d’arrencar soles. Llavors actuen amb el teu accés. <strong>Revoca l’autorització</strong> ho atura.",
       "Tria el projecte, el tauler i el tipus de tiquet per als quals és el flux de treball, i després <strong>Vincula el flux de treball</strong>."

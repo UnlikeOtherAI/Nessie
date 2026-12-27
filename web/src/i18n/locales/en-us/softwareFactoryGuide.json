@@ -114,7 +114,7 @@
       "Open <strong>Dev</strong> → <strong>Work</strong> → <strong>Workflows</strong> and choose a template. <strong>CTO Software Factory</strong> has every check. <strong>Quick Bugfix</strong> is shorter. You can also start from <strong>Crash Triage & Proactive Fix</strong>, <strong>Security Audit</strong>, <strong>Mobile Release</strong> or <strong>Blank</strong>.",
       "Select the first step and choose your CTO under <strong>Agent</strong>.",
       "Select each coding session step and check its <strong>Model</strong>, <strong>Fallback</strong> and <strong>Effort</strong>. For the review step, keep <strong>Use a different model family from</strong> set to the writer.",
-      "Give the workflow a <strong>Workflow name</strong> and choose <strong>Save</strong>, then <strong>Publish</strong>. Publishing fixes this version; later edits become a new one.",
+      "Give the workflow a <strong>Workflow name</strong> and choose <strong>Save</strong>, then <strong>Publish</strong>. Publishing fixes this version; later edits become a new one. Save or undo your edits before publishing. You can publish each version only once.",
       "Choose <strong>Install</strong>.",
       "Choose <strong>Authorize unattended runs as me</strong> if runs should start by themselves. They then act with your access. <strong>Revoke authorization</strong> stops that.",
       "Choose the project, board and ticket type the workflow is for, then <strong>Bind workflow</strong>."

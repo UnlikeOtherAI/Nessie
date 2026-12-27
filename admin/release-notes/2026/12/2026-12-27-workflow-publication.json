@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Publish the workflow you see",
+  "changes": [
+    "After you edit a workflow name, diagram or advanced JSON, Nessie asks you to save before publishing. You can also undo the edits. Once a version is published, Publish stays disabled for that version."
+  ]
+}
