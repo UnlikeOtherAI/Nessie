@@ -8,9 +8,9 @@ export const BOOKS_CONNECTION_ALT = '20000000-0000-4000-8000-000000000002'
 export const BOOKS_ID_ALT = '30000000-0000-4000-8000-000000000002'
 export const BOOKS_ID = '30000000-0000-4000-8000-000000000001'
 export const BOOKS_GENERATION = '40000000-0000-4000-8000-000000000001'
-export const makeBooksUiFixture = (mode = 'ready', organizationRole = 'member') => {
+export const makeBooksUiFixture = (mode = 'ready', organizationRole = 'member', superAdmin = false) => {
   const me = makeMe(organizationRole)
-  me.user.superAdmin = false
+  me.user.superAdmin = superAdmin
   let readBarrier: Promise<void> | null = null; let releaseRead = () => {}
   let prepareBarrier: Promise<void> | null = null; let releasePrepare = () => {}
   const state = { mode, calls: [] as Array<{ method: string; path: string; body?: unknown }> }

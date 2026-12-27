@@ -29,6 +29,14 @@ const chooseAppTab = async (page, id) => {
   await tab.click()
 }
 const policyCopy = JSON.parse(await readFile(resolve(repo, 'admin/src/i18n/locales/en-GB/operations.json'), 'utf8')).policy
+const commonCopy = JSON.parse(await readFile(resolve(repo, 'admin/src/i18n/locales/en-GB/common.json'), 'utf8'))
+const expectPolicyRefusal = async page => {
+  const policy = page.getByTestId('policy-home')
+  await policy.getByText(commonCopy.superAdminAccessRequired, { exact: true }).waitFor()
+  assert.equal(await policy.getByRole('button', { name: policyCopy.createTitle, exact: true }).count(), 0)
+  assert.equal(await page.evaluate(() => window.__financeBooksFixture.state.calls
+    .some(call => call.path.startsWith('/api/v1/workflows/policy/rules'))), false)
+}
 const sourceUrl = '/@fs/' + repo.replaceAll('\\', '/') + '/packages/site-agent-browser/src/index.ts'
 const evidence = []; const failures = []
 let browser; let admin; let completed = false
@@ -163,7 +171,7 @@ try {
         assert.equal(await setup.getByRole('checkbox').count(), 0)
         if (mode === 'viewDenied') {
           await setup.getByRole('button', { name: copy.accessRules, exact: true }).click()
-          await state.getByTestId('policy-home').waitFor()
+          await expectPolicyRefusal(state)
         } else if (mode !== 'adminDenied') {
           if (mode !== 'expired') {
             assert.equal(await setup.getByRole('button', { name: copy.accessRules, exact: true }).count(), 0)
@@ -212,10 +220,15 @@ try {
     } finally { await sameNames.close() }
     const policyPage = await browser.newPage({ viewport })
     try {
-      await policyPage.goto(base + '?mode=viewDenied&role=admin')
-      await policyPage.getByTestId('finance-books-setup').getByText(copy.errors.viewDenied, { exact: true }).waitFor()
-      await policyPage.getByRole('button', { name: copy.accessRules, exact: true }).click()
-      await policyPage.getByTestId('policy-home').waitFor()
+      const openPolicy = async superAdmin => {
+        await policyPage.goto(base + '?mode=viewDenied&role=admin&superAdmin=' + superAdmin)
+        await policyPage.getByTestId('finance-books-setup').getByText(copy.errors.viewDenied, { exact: true }).waitFor()
+        await policyPage.getByRole('button', { name: copy.accessRules, exact: true }).click()
+        await policyPage.getByTestId('policy-home').waitFor()
+      }
+      await openPolicy(0)
+      await expectPolicyRefusal(policyPage)
+      await openPolicy(1)
       await policyPage.getByRole('button', { name: policyCopy.createTitle, exact: true }).click()
       const dialog = policyPage.getByRole('dialog')
       await dialog.getByRole('combobox', { name: policyCopy.resourceType }).selectOption('finance_books')

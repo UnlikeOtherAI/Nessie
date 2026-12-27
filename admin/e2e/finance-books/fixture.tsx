@@ -15,7 +15,8 @@ import '../../src/styles.css'
 if (!import.meta.env.DEV || !['localhost', '127.0.0.1'].includes(location.hostname))
   throw Error('The synthetic books fixture is local development only.')
 const params = new URLSearchParams(location.search)
-const data = makeBooksUiFixture(params.get('mode') ?? 'ready', params.get('role') ?? 'member')
+const data = makeBooksUiFixture(params.get('mode') ?? 'ready', params.get('role') ?? 'member',
+  params.get('superAdmin') === '1')
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const router = createMemoryRouter([{ element: <NavigationFixtureFrame />, children: [
   { path: '/admin/apps', element: <p data-testid="apps-home">Apps</p> },
