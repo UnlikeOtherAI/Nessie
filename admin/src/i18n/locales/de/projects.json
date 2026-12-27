@@ -65,6 +65,7 @@
     "noMatches": "Keine Mitglieder entsprechen der Suche."
   },
   "boardDirectory": {
+    "emptyArchived": "Keine archivierten Boards.",
     "new": "Neues Board",
     "back": "Zurück zum Board",
     "title": "Boards",

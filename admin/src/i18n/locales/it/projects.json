@@ -65,6 +65,7 @@
     "noMatches": "Nessun membro corrisponde alla ricerca."
   },
   "boardDirectory": {
+    "emptyArchived": "Nessuna bacheca archiviata.",
     "new": "Nuova bacheca",
     "back": "Torna alla bacheca",
     "title": "Bacheche",

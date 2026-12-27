@@ -73,9 +73,17 @@ export const ProjectBoardsSection = ({ canModify, projectId }: ProjectBoardsSect
     </button>
   )
 
+  const emptyDirectory = status === 'archived' ? (
+    <EmptyState>{t('boardDirectory.emptyArchived')}</EmptyState>
+  ) : (
+    <EmptyState action={newBoard} title={t('boardDirectory.empty')}>
+      {t('boardDirectory.emptyDescription')}
+    </EmptyState>
+  )
+
   return (
     <Section
-      actions={boards.length > 0 ? newBoard : undefined}
+      actions={status === 'archived' || boards.length > 0 ? newBoard : undefined}
       description={t('projectSettings.boardsDescription')}
       title={t('boardDirectory.title')}
     >
@@ -88,11 +96,7 @@ export const ProjectBoardsSection = ({ canModify, projectId }: ProjectBoardsSect
         onChange={setStatus} value={status} role="tablist" size="sm"
       />
       <QueryState errorLabel={t('boardDirectory.error')} loadingLabel={t('boardDirectory.loading')} query={boardsQuery}>
-        {() => boards.length === 0 ? (
-          <EmptyState action={newBoard} title={t('boardDirectory.empty')}>
-            {t('boardDirectory.emptyDescription')}
-          </EmptyState>
-        ) : (
+        {() => boards.length === 0 ? emptyDirectory : (
           <DataTable
             columns={[
               {

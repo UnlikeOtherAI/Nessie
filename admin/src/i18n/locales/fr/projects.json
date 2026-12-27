@@ -65,6 +65,7 @@
     "noMatches": "Aucun membre ne correspond à la recherche."
   },
   "boardDirectory": {
+    "emptyArchived": "Aucun tableau archivé.",
     "new": "Nouveau tableau",
     "back": "Retour au tableau",
     "title": "Tableaux",

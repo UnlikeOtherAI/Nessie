@@ -65,6 +65,7 @@
     "noMatches": "No members match your search."
   },
   "boardDirectory": {
+    "emptyArchived": "No archived boards.",
     "empty": "No boards yet.",
     "notDefault": "Not default",
     "actions": "Actions",

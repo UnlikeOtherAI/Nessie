@@ -4,6 +4,7 @@
   "title": "Create a board from either tab in project settings",
   "changes": [
     "You can copy columns from an active board even when you open New board from Archived boards.",
-    "After you cancel, reopening New board clears the previous name error."
+    "After you cancel, reopening New board clears the previous name error.",
+    "An empty Archived boards tab no longer says the project has no boards."
   ]
 }
