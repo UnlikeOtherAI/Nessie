@@ -202,7 +202,7 @@
   "labels": {
     "title": "Štítky",
     "text": [
-      "Štítky sú značky na triedenie tiketov: obchod, zákazník, tím. Patria nástenke. Pridávajú sa z tiketu alebo v <strong>Nastavenia nástenky…</strong> → <strong>Štítky</strong> cez <strong>Nový štítok</strong>, kde každý možno premenovať, prefarbiť alebo odstrániť. V tikete na webe zadajte časť názvu a pred vytvorením nového štítka prehľadajte štítky nástenky. Ak štítok v koncepte už nie je dostupný, pred vytvorením tiketu ho odstráňte. V telefóne otvorte štítky tiketu a zadajte názov prvého štítka."
+      "Štítky sú značky na triedenie tiketov: obchod, zákazník, tím. Patria nástenke. Pridávajú sa z tiketu alebo v <strong>Nastavenia nástenky…</strong> → <strong>Štítky</strong> cez <strong>Nový štítok</strong>, kde každý možno premenovať, prefarbiť alebo odstrániť. V tikete na webe zadajte časť názvu a pred vytvorením nového štítka prehľadajte štítky nástenky. Ak štítok v koncepte už nie je dostupný, pred vytvorením tiketu ho odstráňte. V telefóne otvorte štítky tiketu a zadajte názov prvého štítka. Na webe vytvorte štítok klávesom Enter a rovno napíšte ďalší názov."
     ]
   },
   "fields": {

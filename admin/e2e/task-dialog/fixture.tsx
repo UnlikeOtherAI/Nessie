@@ -35,9 +35,7 @@ import { taskTypeFixture } from './task-types'
 
 /**
  * The real ticket dialog/card/settings render over a synthetic API transport.
- * `scenario` selects editable/read-only/creation/settings/card/document flows;
- * `work` selects worker states and `delegated=1` exercises the minimal public
- * owner projection. Comments and files come from the shared scenario factories.
+ * `work` selects worker states and `delegated=1` exercises the minimal public owner projection.
  * Fetch-only session/upload bytes are intercepted by the browser runner.
  * Labels/types/columns keep their own board, including the second-board fixtures.
  */
@@ -297,6 +295,9 @@ const mutate = (method: string) => async (path: string, body?: Record<string, un
   if (evalsFixture.handles(route)) return evalsFixture.mutate(method, route, body)
   if (taskTypeFixture.handles(route)) return taskTypeFixture.mutate(method, route, body)
   if (method === 'POST' && route === `/api/v1/tasks/projects/${PROJECT}/boards/${BOARD}/labels`) {
+    if (params.get('labels') === 'hold') {
+      await new Promise<void>(resolve => { Object.assign(window, { releaseLabel: () => resolve() }) })
+    }
     const name = String(body?.name)
     const existing = labels.find((entry) => entry.name.toLowerCase() === name.toLowerCase())
     if (existing) {

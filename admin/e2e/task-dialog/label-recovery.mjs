@@ -1,5 +1,36 @@
 import assert from 'node:assert/strict'
 
+export const trackLabelFocus = input => input.evaluate(node => {
+  const identify = el => el && [el.tagName, el.getAttribute?.('role'), el.id, el.className]
+  const events = []
+  const record = event => events.push([event.type, identify(event.target), identify(event.relatedTarget)])
+  document.addEventListener('focusin', record, true)
+  document.addEventListener('focusout', record, true)
+  window.labelFocus = () => ({ events, original: node.isConnected, active: identify(document.activeElement) })
+  return document.activeElement === node
+})
+
+export const checkLabelFocusTransfer = async (open, context) => {
+  for (const move of ['stay', 'leave']) {
+    const page = await open(context, 'scenario=details&labels=hold')
+    const dialog = page.getByRole('dialog', { name: 'Task details' })
+    const { input } = await openTicketLabels(page, dialog)
+    const title = dialog.getByRole('textbox', { name: 'Title' })
+    await page.keyboard.type('New on board')
+    await page.keyboard.press('Enter')
+    await page.waitForFunction(() => typeof window.releaseLabel === 'function')
+    if (move === 'leave') await title.click()
+    else await page.keyboard.type(' later')
+    await page.evaluate(() => window.releaseLabel())
+    await dialog.getByRole('button', { name: 'Remove New on board', exact: true }).waitFor()
+    await page.waitForFunction(() => window.taskDialogCalls.some(call => call.method === 'PATCH' && call.body?.labelIds))
+    const target = move === 'leave' ? title : input
+    assert.ok(await target.evaluate(node => document.activeElement === node), `delayed create: ${move}`)
+    assert.equal(await input.inputValue(), move === 'leave' ? '' : 'New on board later')
+    await page.close()
+  }
+}
+
 // Details paints before its home board is resolved. A raw focus() succeeds
 // even on a disabled input, leaving the picker closed and the labels unread.
 export const openTicketLabels = async (page, dialog) => {

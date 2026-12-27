@@ -202,7 +202,7 @@
   "labels": {
     "title": "Labels",
     "text": [
-      "Labels are tags for sorting tickets: a shop, a customer, a team. They belong to the board. Add them from a ticket, or in <strong>Board settings…</strong> → <strong>Labels</strong> with <strong>New label</strong>, where each one can be renamed, recoloured or deleted. In a ticket on the web, type part of a name to search the board’s labels before creating a new one. If a label in your draft is no longer available, remove it before creating the ticket. On mobile, open the ticket’s labels and type a name to create the board’s first label."
+      "Labels are tags for sorting tickets: a shop, a customer, a team. They belong to the board. Add them from a ticket, or in <strong>Board settings…</strong> → <strong>Labels</strong> with <strong>New label</strong>, where each one can be renamed, recoloured or deleted. In a ticket on the web, type part of a name to search the board’s labels before creating a new one. If a label in your draft is no longer available, remove it before creating the ticket. On mobile, open the ticket’s labels and type a name to create the board’s first label. On the web, press Enter to create a label and type the next name straight away."
     ]
   },
   "fields": {

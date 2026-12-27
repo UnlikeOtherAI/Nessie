@@ -2,6 +2,7 @@ import './token-input.css'
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -94,6 +95,7 @@ export const TokenInput = ({
 
   const fieldRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const creatingWithFocus = useRef(false)
   const listRef = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -113,6 +115,20 @@ export const TokenInput = ({
     [canCreate, options, query, selectedIds],
   )
   const activeRow = activeIndex === null ? undefined : rows[activeIndex]
+
+  // Inserting the new pill can leave focus on the document or the modal's
+  // recovery target. Recover only the original, still open typing session.
+  // Tab, dismissal and focus moving to another control all end that session.
+  useLayoutEffect(() => {
+    if (creating !== null || !creatingWithFocus.current) return
+    creatingWithFocus.current = false
+    const input = inputRef.current
+    if (!open || disabled || !input) return
+    const { activeElement, body } = input.ownerDocument
+    if (activeElement === body || activeElement === input.closest('[aria-modal="true"]')) {
+      input.focus({ preventScroll: true })
+    }
+  }, [creating, disabled, open, selectedIds])
 
   // A list that shrank under the active row (a filter, a refetch) keeps a
   // valid index or none.
@@ -135,6 +151,7 @@ export const TokenInput = ({
   }
 
   const close = () => {
+    creatingWithFocus.current = false
     setOpen(false)
     setActiveIndex(null)
   }
@@ -146,6 +163,8 @@ export const TokenInput = ({
 
   const create = (text: string) => {
     if (!onCreate || creating !== null) return
+    const input = inputRef.current
+    creatingWithFocus.current = !!input && input.ownerDocument.activeElement === input
     setCreating(text)
     setCreateError(null)
     onCreate(text)
@@ -159,11 +178,7 @@ export const TokenInput = ({
       .catch((cause) => {
         setCreateError(cause instanceof Error && cause.message ? cause.message : t('tokenInput.createFailed'))
       })
-      .finally(() => {
-        // The create gesture kept input focus. Completion must not reclaim it
-        // after the person has moved to another field.
-        setCreating(null)
-      })
+      .finally(() => setCreating(null))
   }
 
   const apply = (action: TokenKeyAction) => {
@@ -281,6 +296,11 @@ export const TokenInput = ({
           className="admin-token-input-text"
           disabled={disabled}
           id={inputId}
+          onBlur={(event) => {
+            const next = event.relatedTarget
+            if (!next || next === event.currentTarget.ownerDocument.body) return
+            if (next !== event.currentTarget.closest('[aria-modal="true"]')) creatingWithFocus.current = false
+          }}
           onChange={(event) => {
             setQuery(event.target.value)
             setActiveIndex(null)
