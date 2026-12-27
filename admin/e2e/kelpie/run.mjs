@@ -90,6 +90,9 @@ try {
           assert.equal(await picker.getByText('Sign in to Nessie on a Mac', { exact: false }).count(), 0)
           await picker.getByRole('button', { name: 'Retry', exact: true }).click()
           await picker.getByRole('button', { name: 'Use Studio Mac', exact: true }).waitFor()
+          // Retry unmounts. The dialog reclaims lost focus on the next frame.
+          // Escape must work without manually focusing the replacement button.
+          await picker.and(page.locator(':focus-within')).waitFor({ timeout: 5_000 })
           await page.keyboard.press('Escape')
           await picker.waitFor({ state: 'hidden' })
         }

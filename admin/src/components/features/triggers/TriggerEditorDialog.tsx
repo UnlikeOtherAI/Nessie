@@ -350,7 +350,9 @@ export const useTriggerEditor = ({
     }
   }
 
-  const currentTriggerLabel = isEmail ? t('emailReceived.label') : getFormTriggerTypeLabel(form.triggerType, form.scheduleMode)
+  const currentTriggerLabel = isEmail
+    ? t('emailReceived.label')
+    : getFormTriggerTypeLabel(form.triggerType, form.scheduleMode)
   const clearTimingError = () => { if (fieldErrors.cron || fieldErrors.nextRunAt) setFieldErrors({}) }
   // A doorway that opened the editor on one type (the Finder's) keeps it.
   const typeLocked = mode === 'create' && defaultTarget?.targetKind === 'agent' && Boolean(defaultTarget.prefill)
@@ -361,7 +363,8 @@ export const useTriggerEditor = ({
       ? selectedAgent?.name
       : templatesById.get(selectedWorkflowInstallation?.workflowTemplateId ?? '')?.name
 
-  return { t, agentText, nameInputRef, clearEditedError, clearTimingError, webhookReconnect, replacementSecret, setReplacementSecret,
+  return { t, agentText, nameInputRef, clearEditedError, clearTimingError, webhookReconnect,
+    replacementSecret, setReplacementSecret,
     signingSecretRejected, setSigningSecretRejected, formError, setFormError, webhookSigningSecret,
     setWebhookSigningSecret, joinChannelId, fieldErrors, mode, eligibleAgents, selectedAgent, setForm,
     form: withCurrentFirstRun(form, savedTrigger, savedEdit?.firstRunEdit),
@@ -373,7 +376,8 @@ export const useTriggerEditor = ({
 
 export const TriggerEditorDialog = (props: TriggerEditorDialogProps) => {
   const { defaultTarget, open, workflowInstallations } = props
-  const { t, agentText, nameInputRef, clearEditedError, clearTimingError, webhookReconnect, replacementSecret, setReplacementSecret,
+  const { t, agentText, nameInputRef, clearEditedError, clearTimingError, webhookReconnect,
+    replacementSecret, setReplacementSecret,
     signingSecretRejected, setSigningSecretRejected, formError, setFormError, webhookSigningSecret,
     setWebhookSigningSecret, joinChannelId, fieldErrors, mode, eligibleAgents, form, selectedAgent, setForm,
     targetLocked, targetPin, templatesById, isTicketTrigger, privateTicket, isDocumentTrigger, catalogueOffered,
