@@ -78,7 +78,7 @@
       "Pagina campaniei listează ce mai este necesar sub <strong>Verificați înainte de trimitere</strong>. Alegeți adresa <strong>De la</strong>, completați alături <strong>Numele</strong> expeditorului și scrieți <strong>Subiectul</strong> și <strong>Textul de previzualizare</strong>. <strong>Trimite…</strong> rămâne indisponibil până când numele este completat.",
       "Apăsați <strong>Scrieți e-mailul</strong>. Se deschide editorul.",
       "Adăugați blocuri din lista din stânga și setați fonturile și culorile sub <strong>Stilul e-mailului</strong>. Se salvează pe parcurs. Apăsați <strong>Gata</strong> ca să reveniți. Dacă salvarea eșuează, editorul rămâne deschis ca să poți încerca din nou.",
-      "Apăsați <strong>Trimite un test în căsuța mea de intrare</strong> și citiți-l așa cum îl va citi un destinatar.",
+      "Așteptați salvarea modificărilor înainte de a trimite un mesaj de test, de a trimite buletinul informativ sau de a programa trimiterea. Dacă salvarea eșuează, încercați din nou sau anulați modificarea. Apăsați <strong>Trimite un test în căsuța mea de intrare</strong> și citiți-l așa cum îl va citi un destinatar.",
       "Apăsați <strong>Trimite…</strong>. Nessie citește lista și vă spune cine este exclus și de ce. Apăsați <strong>Trimiteți la … persoane</strong> sau folosiți <strong>Programați…</strong> ca să alegeți o oră."
     ],
     "after": [

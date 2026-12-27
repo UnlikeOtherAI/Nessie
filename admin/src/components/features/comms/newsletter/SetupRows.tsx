@@ -13,7 +13,6 @@ import {
   type NewsletterSetupStep,
 } from '@nessie/schemas'
 
-import { useUpdateNewsletterCampaign } from '../../../../facades/comms-newsletter/hooks'
 import { Icon } from '../../../primitives/icons'
 import { agentSelectionLabel } from '../../../shared/AgentVisibilityPill'
 import { FormField } from '../../../shared/FormField'
@@ -57,6 +56,7 @@ const Step = ({ children, done }: { children: ReactNode; done: boolean }) => {
  */
 export const SetupRows = ({
   agents, campaign, followUp, lists, locked, missing, onEditContent, onPreview, pictureUrl, senders,
+  onFromNameDirty, onPreviewTextDirty, onSubjectDirty, save,
 }: {
   agents: readonly NewsletterAgent[]
   campaign: NewsletterCampaign
@@ -66,15 +66,17 @@ export const SetupRows = ({
   /** The steps still to do (`newsletterMissingSteps`), as the page reckons them. */
   missing: readonly NewsletterSetupStep[]
   onEditContent: () => void
+  onFromNameDirty: (dirty: boolean) => void
   onPreview: () => void
+  onPreviewTextDirty: (dirty: boolean) => void
+  onSubjectDirty: (dirty: boolean) => void
   /** A draft's pictures; a scheduled campaign shows the copies that will go out. */
   pictureUrl: ((pictureId: string) => string | null) | undefined
+  save: (patch: NewsletterCampaignUpdate) => Promise<NewsletterCampaign>
   senders: readonly NewsletterSender[]
 }) => {
   const { i18n, t } = useTranslation('commsNewsletter')
   const locale = i18n.language
-  const update = useUpdateNewsletterCampaign()
-  const save = (patch: NewsletterCampaignUpdate) => update.mutateAsync({ id: campaign.id, patch })
   const list = lists.find((row) => row.id === campaign.listId) ?? null
   // The mailbox the campaign names may be one the reader cannot send from; it is still what is chosen.
   const offered = campaign.sender && !senders.some((row) => row.connectionId === campaign.sender?.connectionId)
@@ -130,7 +132,7 @@ export const SetupRows = ({
               </SavedSelect>
             </FormField>
             <SavedTextField disabled={locked} label={t('setup.senderName')} maxLength={NEWSLETTER_LIMITS.fromNameCharacters}
-              onSave={(fromName) => save({ fromName })} required value={campaign.fromName} />
+              onDirtyChange={onFromNameDirty} onSave={(fromName) => save({ fromName })} required value={campaign.fromName} />
           </div>
         </div>
       </SettingsRow>
@@ -138,10 +140,11 @@ export const SetupRows = ({
         {/* Top-aligned: only one of the two has a help line, and a stretched field pushes its input down. */}
         <div className="grid items-start gap-3 sm:grid-cols-2">
           <SavedTextField disabled={locked} label={t('setup.subjectLine')} maxLength={NEWSLETTER_LIMITS.subjectCharacters}
-            onSave={(subject) => save({ subject })} placeholder={t('setup.subjectPlaceholder')} required
-            value={campaign.subject} />
+            onDirtyChange={onSubjectDirty} onSave={(subject) => save({ subject })}
+            placeholder={t('setup.subjectPlaceholder')} required value={campaign.subject} />
           <SavedTextField disabled={locked} help={t('setup.previewTextHelp')} label={t('setup.previewText')}
-            maxLength={NEWSLETTER_LIMITS.previewTextCharacters} onSave={(previewText) => save({ previewText })}
+            maxLength={NEWSLETTER_LIMITS.previewTextCharacters} onDirtyChange={onPreviewTextDirty}
+            onSave={(previewText) => save({ previewText })}
             value={campaign.previewText} />
         </div>
       </SettingsRow>

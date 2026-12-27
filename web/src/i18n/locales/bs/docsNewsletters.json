@@ -78,7 +78,7 @@
       "Stranica kampanje navodi šta još treba pod <strong>Provjerite prije slanja</strong>. Izaberite adresu <strong>Od</strong>, pored nje upišite <strong>Naziv</strong> pošiljaoca, pa napišite <strong>Predmet</strong> i <strong>Tekst pregleda</strong>. <strong>Pošalji…</strong> ostaje nedostupno dok se naziv ne upiše.",
       "Pritisnite <strong>Napiši e-mail</strong>. Otvara se alat za sastavljanje.",
       "Dodajte blokove s liste lijevo i podesite fontove i boje pod <strong>Stil e-maila</strong>. Čuva se dok radite. Pritisnite <strong>Gotovo</strong> da se vratite. Ako spremanje ne uspije, uređivač ostaje otvoren pa možete pokušati ponovo.",
-      "Pritisnite <strong>Pošalji probu u moje sanduče</strong> i pročitajte je kao što će je primalac pročitati.",
+      "Prije slanja probne poruke, slanja biltena ili zakazivanja slanja pričekajte da se izmjene sačuvaju. Ako čuvanje ne uspije, pokušajte ponovo ili poništite izmjenu. Pritisnite <strong>Pošalji probu u moje sanduče</strong> i pročitajte je kao što će je primalac pročitati.",
       "Pritisnite <strong>Pošalji…</strong>. Nessie čita spisak i kaže vam ko je izostavljen i zašto. Pritisnite <strong>Pošalji … osobama</strong>, ili koristite <strong>Zakaži…</strong> da izaberete vrijeme."
     ],
     "after": [

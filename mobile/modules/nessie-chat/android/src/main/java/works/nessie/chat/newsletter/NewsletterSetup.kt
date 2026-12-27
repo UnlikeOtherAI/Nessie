@@ -34,6 +34,9 @@ internal fun newsletterMissingSteps(listReady: Boolean, senderReady: Boolean, su
         if (!hasContent) add("content")
     }
 
+internal fun newsletterCanTest(missing: List<String>, busy: Boolean, unsaved: Boolean): Boolean =
+    !busy && !unsaved && missing.all { it == "recipients" }
+
 /** The campaign's mailbox may be one the reader cannot send from; it is still what is chosen. */
 private fun newsletterOffered(chosen: JSONObject, senders: List<JSONObject>): List<JSONObject> {
     val id = chosen.text("connectionId")
@@ -95,15 +98,17 @@ internal fun NewsletterSetup(
             }) { patch("senderConnectionId", it.ifEmpty { null }) }
         if (options.rows("senders").isEmpty()) NewsletterSenderLink(session)
     }
-    if (draft) {
-        Field("fromName", "setup.senderName", 100, group = "setup.sender")
-        Field("subject", "setup.subjectLine", 200)
-        Field("previewText", "setup.previewText", 200)
+    val unsaved = if (draft) {
+        val fromNameEdited = Field("fromName", "setup.senderName", 100, group = "setup.sender")
+        val subjectEdited = Field("subject", "setup.subjectLine", 200)
+        val previewEdited = Field("previewText", "setup.previewText", 200)
+        fromNameEdited || subjectEdited || previewEdited
     } else {
         NessieValueRow(label("setup.sender"), sender.text("address").ifEmpty { label("setup.chooseSender") })
         NessieValueRow(label("setup.sender") + " · " + label("setup.senderName"), data.text("fromName"))
         NessieValueRow(label("setup.subjectLine"), data.text("subject"))
         if (data.text("previewText").isNotBlank()) NessieValueRow(label("setup.previewText"), data.text("previewText"))
+        false
     }
     if (options != null) {
         val agents = options.rows("agents").clientMarketingOptions()
@@ -139,7 +144,8 @@ internal fun NewsletterSetup(
     }
     val missing = newsletterMissingSteps(list != null || resend,
         sender.text("connectionId").isNotEmpty() && data.text("fromName").isNotBlank(), data.text("subject"), hasContent)
-    PageButton(label("setup.sendTest"), missing.all { it == "recipients" } && actions.busy == null) {
+    val canTest = newsletterCanTest(missing, actions.busy != null, unsaved)
+    PageButton(label("setup.sendTest"), canTest) {
         actions.newsletter(session, "test", label("setup.testFailed")) {
             val result = session.post("$path/test", clientMarketingBody("language" to label("native.languageCode")))
             notice = newsletterCopy(session, "setup.testSent", "email" to result.text("sentTo"))
@@ -149,7 +155,7 @@ internal fun NewsletterSetup(
     if (draft) {
         if (options != null && missing.isNotEmpty()) PageNote(newsletterCopy(session, "setup.notReady",
             "steps" to missing.joinToString { label("setup.steps.$it") }))
-        val ready = options != null && missing.isEmpty() && actions.busy == null
+        val ready = options != null && missing.isEmpty() && canTest
         PageButton(label("setup.send"), ready) { confirm("send") }
         PageButton(label("setup.schedule"), ready) { confirm("schedule") }
     } else {

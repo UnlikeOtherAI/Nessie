@@ -78,7 +78,7 @@
       "A página da campanha lista o que ainda falta em <strong>Verificar antes de enviar</strong>. Escolha o endereço <strong>De</strong>, preencha o <strong>Nome</strong> do remetente ao lado, e escreva o <strong>Assunto</strong> e o <strong>Texto de pré-visualização</strong>. <strong>Enviar…</strong> fica indisponível até o nome ser preenchido.",
       "Carregue em <strong>Escrever o email</strong>. Abre-se o editor.",
       "Acrescente blocos da lista à esquerda e defina tipos de letra e cores em <strong>Estilo do email</strong>. Guarda à medida que trabalha. Carregue em <strong>Concluído</strong> para voltar. Se não conseguir guardar as alterações, o editor fica aberto para poder tentar novamente.",
-      "Carregue em <strong>Enviar um teste para a minha caixa de entrada</strong> e leia-o como o destinatário o lerá.",
+      "Aguarde até que as alterações sejam guardadas antes de enviar um teste, enviar a newsletter ou agendar o envio. Se não conseguir guardar as alterações, tente novamente ou desfaça a alteração. Carregue em <strong>Enviar um teste para a minha caixa de entrada</strong> e leia-o como o destinatário o lerá.",
       "Carregue em <strong>Enviar…</strong>. O Nessie lê a lista e indica quem fica de fora e porquê. Carregue em <strong>Enviar para … pessoas</strong>, ou use <strong>Agendar…</strong> para escolher uma hora."
     ],
     "after": [
