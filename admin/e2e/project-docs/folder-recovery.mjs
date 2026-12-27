@@ -20,6 +20,17 @@ export async function checkFolderRecovery(page, width, fixture) {
     }
   })
   const folder = title => ({ kind: 'folder', title, parentPageId: null })
+  const checkCreated = async title => {
+    await row.waitFor({ state: 'detached' })
+    await page.waitForFunction(() => {
+      const { pages, reads } = window.__projectDocsFixture
+      return pages.length === 1 && reads.includes(`/api/v1/knowledge/directory/pages/${pages[0].id}`)
+    })
+    const item = page.getByRole('option', { name: `Open folder ${title}`, exact: true })
+    await item.waitFor()
+    assert.equal(await item.getAttribute('data-finder-row'), await page.evaluate(() => window.__projectDocsFixture.pages[0].id))
+    assert.equal(await item.getAttribute('data-finder-kind'), 'folder')
+  }
   const refused = async (name) => {
     await row.getByRole('alert').waitFor()
     assert.equal(await row.getByRole('alert').textContent(), 'Folder could not be created')
@@ -46,8 +57,7 @@ export async function checkFolderRecovery(page, width, fixture) {
   await page.evaluate(() => window.__projectDocsFixture.releaseFolder())
   await refused(title)
   await retry.click()
-  await row.waitFor({ state: 'detached' })
-  await page.getByRole('option', { name: 'Open folder Receipts', exact: true }).waitFor()
+  await checkCreated('Receipts')
   assert.deepEqual(await read(), { attempts: [folder('Receipts'), folder('Receipts')], folders: [folder('Receipts')] })
 
   // Desktop List and the phone welcome share the same editor. Blur still
@@ -74,7 +84,6 @@ export async function checkFolderRecovery(page, width, fixture) {
   await refused('Old name')
   await input.fill('Corrected')
   await input.press('Enter')
-  await row.waitFor({ state: 'detached' })
-  await page.getByRole('option', { name: 'Open folder Corrected', exact: true }).waitFor()
+  await checkCreated('Corrected')
   assert.deepEqual(await read(), { attempts: [folder('Old name'), folder('Corrected')], folders: [folder('Corrected')] })
 }

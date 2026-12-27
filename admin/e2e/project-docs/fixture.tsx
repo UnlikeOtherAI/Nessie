@@ -1,5 +1,5 @@
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
-import { KnowledgePageSummarySchema, KnowledgeSpaceResponseSchema } from '@nessie/schemas'
+import { KnowledgeDirectoryPageSchema, KnowledgePageSummarySchema, KnowledgeSpaceResponseSchema } from '@nessie/schemas'
 import { createPageTools } from '@nessie/site-agent-browser'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
@@ -42,6 +42,10 @@ const space = KnowledgeSpaceResponseSchema.parse({
   sourceRef: 'fixture:project-documents', visibilityReason: 'Project readers', policyChainTrace: [],
 } satisfies KnowledgeSpaceRecord)
 const pages: KnowledgePageRecord[] = []
+const summary = (page: KnowledgePageRecord) => KnowledgePageSummarySchema.parse({
+  ...page,
+  latestVersion: page.latestVersion ? { ...page.latestVersion, body: null, bodyRef: null, changeComment: null } : null,
+})
 const reads: string[] = []
 const receipts = new Map<string, { page: KnowledgePageRecord; creation: {
   key: string; contentHash: string; parentPageId: string | null
@@ -60,10 +64,26 @@ const get = async (path: string) => {
     return receipt
   }
   if (route === `/api/v1/knowledge/spaces/${spaceId}/pages`) return [...pages]
-  if (route === `/api/v1/knowledge/spaces/${spaceId}/page-summaries`) return pages.map(page =>
-    KnowledgePageSummarySchema.parse({ ...page, latestVersion: page.latestVersion ? {
-      ...page.latestVersion, body: null, bodyRef: null, changeComment: null,
-    } : null }))
+  if (route === `/api/v1/knowledge/spaces/${spaceId}/page-summaries`) return pages.map(summary)
+  // A successful write repairs the loaded Finder from this one row. It
+  // does not request the full page-summaries list a second time.
+  if (route?.startsWith('/api/v1/knowledge/directory/pages/')) {
+    const page = pages.find(item => route === `/api/v1/knowledge/directory/pages/${item.id}`)
+    if (!page) throw new ApiClientError('Page not found', 'NOT_FOUND', 404)
+    const parentPath: { id: string; title: string }[] = []
+    let parentId = page.parentPageId
+    while (parentId) {
+      const parent = pages.find(item => item.id === parentId)
+      if (!parent || parentPath.some(item => item.id === parent.id)) return unexpected(route)
+      parentPath.unshift({ id: parent.id, title: parent.title })
+      parentId = parent.parentPageId
+    }
+    return KnowledgeDirectoryPageSchema.parse({
+      page: summary(page), listInSpace: true, shared: null,
+      home: { spaceId, spaceName: space.name, rootKind: 'project', projectId,
+        projectName: space.name, ownerAgentId: null, parentPath },
+    })
+  }
   if (route === `/api/v1/knowledge/spaces/${spaceId}`) return space
   if (route === '/api/v1/knowledge/spaces') return []
   if (route === '/api/v1/tasks/projects') return [{ id: projectId, name: 'Email decisions' }]
