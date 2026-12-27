@@ -10,7 +10,7 @@
     "items": [
       "En <strong>Proyectos</strong>, despliega un proyecto y elige <strong>Tableros</strong>. Cada tablero aparece debajo; el tablero predeterminado del proyecto se abre primero.",
       "En un teléfono, abre el proyecto; los tableros aparecen en una franja en la parte superior del tablero. Consulta <phone>Tableros y proyectos en un teléfono</phone>.",
-      "<strong>Crear nuevo</strong> → <strong>Ticket</strong> añade un ticket a cualquier proyecto y tablero desde cualquier punto de la aplicación.",
+      "<strong>Crear nuevo</strong> → <strong>Ticket</strong> aparece si puedes añadir tickets a un proyecto activo. Elige el proyecto y el tablero desde cualquier punto de la aplicación.",
       "Buscar un ticket por su título lo abre en su tablero."
     ]
   },

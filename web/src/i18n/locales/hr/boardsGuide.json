@@ -10,7 +10,7 @@
     "items": [
       "U <strong>Projektima</strong> proširite projekt i odaberite <strong>Ploče</strong>. Svaka ploča je navedena ispod; zadana ploča projekta otvara se prva.",
       "Na telefonu otvorite projekt; ploče su traka na vrhu ploče. Pogledajte <phone>Ploče i projekti na telefonu</phone>.",
-      "<strong>Stvori novo</strong> → <strong>Zadatak</strong> dodaje zadatak bilo kojem projektu i ploči iz bilo kojeg dijela aplikacije.",
+      "<strong>Stvori novo</strong> → <strong>Zadatak</strong> se prikazuje ako možete dodavati zadatke u aktivan projekt. Odaberite projekt i ploču iz bilo kojeg dijela aplikacije.",
       "Pretraga zadatka prema naslovu otvara ga na njegovoj ploči."
     ]
   },

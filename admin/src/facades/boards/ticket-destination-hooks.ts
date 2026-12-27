@@ -18,8 +18,7 @@ const readStored = (storageKey: string | null): TicketDestination | null =>
 /**
  * The project and board a ticket from the Create menu goes to, remembered per
  * person and selected team on this device (see ticket-destination.ts). Only the
- * projects `GET /api/v1/tasks/projects` returns are offered — exactly the ones the
- * create route admits — and a choice is written the moment it is made.
+ * active, writable projects are offered. A choice is written the moment it is made.
  */
 export const useTicketDestination = (enabled: boolean) => {
   const { me } = useAuthSession()

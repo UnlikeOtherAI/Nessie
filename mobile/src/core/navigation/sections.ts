@@ -13,6 +13,7 @@ import { familyAddressOf, matchSurface, orderedNavigation } from './surfaces'
 /** A project a person keeps in the tab bar. */
 export type ShortcutProject = {
   id: string; name: string; archivedAt?: string | null
+  viewerCanWrite?: boolean
   avatarAttachmentId?: string | null; avatarEmoji?: string | null
 }
 

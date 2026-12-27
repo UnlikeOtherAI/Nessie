@@ -33,9 +33,12 @@ export const parseStoredTicketDestination = (value: unknown): TicketDestination 
  * `viewerCanWrite` is not explicitly false (an older API build that omits the
  * field falls back to active projects).
  */
-export const writableTicketProjects = <T extends { archivedAt?: string | null; viewerCanWrite?: boolean }>(
-  projects: readonly T[],
-): T[] => projects.filter((project) => project.viewerCanWrite !== false && !project.archivedAt)
+type TicketProject = { archivedAt?: string | null; viewerCanWrite?: boolean }
+export const canCreateTicketIn = (project: TicketProject): boolean =>
+  project.viewerCanWrite !== false && !project.archivedAt
+
+export const writableTicketProjects = <T extends TicketProject>(projects: readonly T[]): T[] =>
+  projects.filter(canCreateTicketIn)
 
 /**
  * The project the dialog starts on: the remembered one while the person can

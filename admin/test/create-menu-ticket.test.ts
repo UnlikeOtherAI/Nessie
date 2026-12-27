@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
 import {
+  canCreateTicketIn,
   parseStoredTicketDestination,
   resolveTicketBoardId,
   resolveTicketProjectId,
@@ -71,7 +72,10 @@ test('Create offers Ticket directly after Message, and only with a project to pu
     shell.split('onCreateTicket={shell.canCreateTicket ? shell.openCreateTicket : undefined}').length - 1,
     1,
   )
-  assert.match(shellHook, /canCreateTicket: projects\.length > 0,/)
+  assert.match(shellHook, /canCreateTicket: projects\.some\(canCreateTicketIn\),/)
+  const visible = [{ viewerCanWrite: false }, { viewerCanWrite: true, archivedAt: '2026-12-01T00:00:00Z' }]
+  assert.equal(visible.some(canCreateTicketIn), false)
+  assert.equal([...visible, { viewerCanWrite: true }].some(canCreateTicketIn), true)
   // The dialog's code loads on demand, so it is mounted only while it is open.
   const dialogs = read('layouts/admin-shell/SidebarDialogs.tsx')
   assert.match(dialogs, /import\('\.\.\/\.\.\/components\/features\/projects\/kanban\/CreateTicketDialog'\)/)

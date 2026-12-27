@@ -10,7 +10,7 @@
     "items": [
       "W <strong>Projektach</strong> rozwiń projekt i wybierz <strong>Tablice</strong>. Każda tablica jest wymieniona poniżej; domyślna tablica projektu otwiera się jako pierwsza.",
       "Na telefonie otwórz projekt; tablice są paskiem na górze tablicy. Zobacz <phone>Tablice i projekty na telefonie</phone>.",
-      "<strong>Utwórz nowe</strong> → <strong>Zgłoszenie</strong> dodaje zgłoszenie do dowolnego projektu i tablicy z dowolnego miejsca w aplikacji.",
+      "Opcja <strong>Utwórz nowe</strong> → <strong>Zgłoszenie</strong> pojawia się, jeśli możesz dodawać zgłoszenia do aktywnego projektu. Wybierz projekt i tablicę z dowolnego miejsca w aplikacji.",
       "Wyszukanie zgłoszenia po tytule otwiera je na jego tablicy."
     ]
   },
