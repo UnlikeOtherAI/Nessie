@@ -101,6 +101,10 @@ both recovery paths. The native Projects checks cover replacement and overlap.
 - `BoardListView` (`?view=list`, no drag): `buildBoardListTree` orders top-level by column + board read, children by `parentPosition` then id (unranked after ranked). Omitted/unmatched epics render muted as context rows (*Shown for the tickets under it*).
 - Collapse store: `nessie.board.<boardId>.collapsed-epics` (`useCollapsedEpics`, guarded storage; filters temporarily expand). Coarse pointer 44 px targets; `<40rem` container shows mark, title, column only.
 
+## Empty filtered boards
+
+In Cards, Lines and List, a nonempty board with no matches names the active filter. With both type and assignee selected, say that no card matches both. Either filter may have matches on its own. Offer one reset per active filter and preserve the other filter and view on web, iOS and Android.
+
 ## Cards and lines
 
 - `projectKanbanGroups` projects an epic into every column holding visible children (empty epic in own column; filtered/sprint-omitted as context header; archived children in Archived group under Show archived). Separate collapse state per column projection.

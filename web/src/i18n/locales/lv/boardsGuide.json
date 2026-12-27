@@ -78,7 +78,7 @@
     "items": [
       "<strong>Konfigurēt</strong> → <strong>Kartītes</strong>, <strong>Rindas</strong> vai <strong>Saraksts</strong>. Kartītes rāda uzdevumus to kolonnās. Rindas rāda vienu rindu katrai kartītei. Saraksts rāda visus uzdevumus vienā sarakstā ar katra epika uzdevumiem zem tā; <strong>Sakļaut visus</strong> un <strong>Izvērst visus</strong> salokā vai izvērš epikus.",
       "Veida filtrs (<strong>Visi veidi</strong>) rāda vienu uzdevuma veidu vai uzdevumus ar <strong>Bez veida</strong>.",
-      "Izpildītāja filtrs (<strong>Visi izpildītāji</strong>) rāda <strong>Mani uzdevumi</strong>, <strong>Nav piešķirts</strong> vai viena cilvēka vai aģenta uzdevumus.",
+      "Izpildītāja filtrs (<strong>Visi izpildītāji</strong>) rāda <strong>Mani uzdevumi</strong>, <strong>Nav piešķirts</strong> vai viena cilvēka vai aģenta uzdevumus. Ja neviena kartīte neatbilst abiem filtriem, varat noņemt vienu un paturēt otru.",
       "<strong>Konfigurēt</strong> → <strong>Rādīt arhivētos</strong> pievieno pēdējo kolonnu ar atceltiem, neizdevušiem un arhivētiem darbiem."
     ]
   },

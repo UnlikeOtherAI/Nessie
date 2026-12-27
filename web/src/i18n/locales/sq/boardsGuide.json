@@ -78,7 +78,7 @@
     "items": [
       "<strong>Konfiguro</strong> → <strong>Kartela</strong>, <strong>Rreshta</strong> ose <strong>Listë</strong>. Kartelat shfaq biletat në kolonat e tyre. Rreshtat shfaq një rresht për kartelë. Lista shfaq çdo biletë në një listë të vetme, me biletat e çdo epike nën të; <strong>Palos të gjitha</strong> dhe <strong>Zgjero të gjitha</strong> i palosin ose zgjerojnë epikat.",
       "Filtri i llojit (<strong>Të gjitha llojet</strong>) shfaq një lloj biletë, ose biletat pa <strong>Pa lloj</strong>.",
-      "Filtri i personit të caktuar (<strong>Të gjithë të caktuarit</strong>) shfaq <strong>Çështjet e mia</strong>, <strong>Të pacaktuara</strong> ose biletat e një personi ose agjenti.",
+      "Filtri i personit të caktuar (<strong>Të gjithë të caktuarit</strong>) shfaq <strong>Çështjet e mia</strong>, <strong>Të pacaktuara</strong> ose biletat e një personi ose agjenti. Nëse asnjë kartë nuk përputhet me të dy filtrat, mund të hiqni njërin dhe të mbani tjetrin.",
       "<strong>Konfiguro</strong> → <strong>Shfaq të arkivuarat</strong> shton një kolonë të fundit me punët e anuluara, të dështuara dhe të arkivuara."
     ]
   },

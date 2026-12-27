@@ -78,7 +78,7 @@
     "items": [
       "<strong>Nastaviť</strong> → <strong>Karty</strong>, <strong>Riadky</strong> alebo <strong>Zoznam</strong>. Karty zobrazujú tikety v ich stĺpcoch. Riadky zobrazujú jeden riadok na kartu. Zoznam zobrazuje všetky tikety v jednom zozname, s tiketmi každého epiku pod ním; <strong>Zbaliť všetko</strong> a <strong>Rozbaliť všetko</strong> skladajú epiky.",
       "Filter typu (<strong>Všetky typy</strong>) zobrazí jeden typ tiketu, alebo tikety bez <strong>Bez typu</strong>.",
-      "Filter zodpovedného (<strong>Všetci zodpovední</strong>) zobrazí <strong>Moje problémy</strong>, <strong>Nepriradené</strong> alebo tikety jednej osoby či agenta.",
+      "Filter zodpovedného (<strong>Všetci zodpovední</strong>) zobrazí <strong>Moje problémy</strong>, <strong>Nepriradené</strong> alebo tikety jednej osoby či agenta. Ak žiadna karta nevyhovuje obom filtrom, môžete jeden zrušiť a druhý ponechať.",
       "<strong>Nastaviť</strong> → <strong>Zobraziť archivované</strong> pridá posledný stĺpec so zrušenou, zlyhanou a archivovanou prácou."
     ]
   },

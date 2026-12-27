@@ -101,7 +101,9 @@
     "noActiveSprint": "Žádný aktivní sprint.",
     "noCardsForAssignee": "Pro tuto přiřazenou osobu tu nejsou žádné karty.",
     "loadingSprints": "Načítání sprintů…",
-    "filteredEmptyDescription": "Na této nástěnce jsou karty, ale žádná není přiřazena osobě vybrané ve filtru.",
+    "noCardsForFilters": "Oběma filtrům nevyhovuje žádná karta.",
+    "noUnassignedCards": "Žádné nepřiřazené karty.",
+    "noUntypedCards": "Každá karta má typ.",
     "assigneeFilter": {
       "allAssignees": "Všichni přiřazení",
       "unassigned": "Nepřiřazeno",

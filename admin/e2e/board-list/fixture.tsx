@@ -23,6 +23,7 @@ import '../../src/styles.css'
  * archived, one holding two, one holding none), two tickets in no epic, a
  * ticket whose epic the read's cap left out, and an archived ticket — or
  * `scrum`, whose active sprint holds two epics' tickets and neither epic.
+ * `untyped` has two unassigned cards without a ticket type.
  * Nothing clears this device's storage unless `&fresh=1`, so a fold survives
  * a reload. The `+` on an epic opens the real create dialog with that epic
  * preset; a row's open lands on `window.boardList.opened`.
@@ -129,8 +130,9 @@ const epics = [
   epic(9, 'Onboarding', 'inbox', { done: 0, total: 0 }),
   epic(13, 'Refunds', 'inbox', { done: 0, total: 3 }),
 ]
-const tasks = scenario === 'scrum' ? scrum : kanban
-const readEpics = scenario === 'scrum' ? epics.slice(0, 2) : epics
+const untyped = [card(20, 'First note', null, 'inbox'), card(22, 'Second note', null, 'inbox')]
+const tasks = scenario === 'untyped' ? untyped : scenario === 'scrum' ? scrum : kanban
+const readEpics = scenario === 'untyped' ? [] : scenario === 'scrum' ? epics.slice(0, 2) : epics
 
 const calls: { body?: unknown; method: string; path: string }[] = []
 const boardList = { calls, opened: [] as string[] }

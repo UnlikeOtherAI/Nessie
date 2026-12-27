@@ -78,7 +78,7 @@
     "items": [
       "<strong>Konfiguruj</strong> → <strong>Karty</strong>, <strong>Wiersze</strong> lub <strong>Lista</strong>. Karty pokazują zgłoszenia w ich kolumnach. Wiersze pokazują jedną linię na kartę. Lista pokazuje wszystkie zgłoszenia na jednej liście, a pod każdym epikiem jego zgłoszenia; <strong>Zwiń wszystko</strong> i <strong>Rozwiń wszystko</strong> składają albo rozkładają epiki.",
       "Filtr typu (<strong>Wszystkie typy</strong>) pokazuje jeden typ zgłoszenia albo zgłoszenia <strong>Bez typu</strong>.",
-      "Filtr osób przypisanych (<strong>Wszyscy przypisani</strong>) pokazuje <strong>Moje sprawy</strong>, <strong>Nieprzypisane</strong> albo zgłoszenia jednej osoby lub jednego agenta.",
+      "Filtr osób przypisanych (<strong>Wszyscy przypisani</strong>) pokazuje <strong>Moje sprawy</strong>, <strong>Nieprzypisane</strong> albo zgłoszenia jednej osoby lub jednego agenta. Jeśli żadna karta nie spełnia warunków obu filtrów, możesz usunąć jeden z nich i pozostawić drugi.",
       "<strong>Konfiguruj</strong> → <strong>Pokaż zarchiwizowane</strong> dodaje ostatnią kolumnę z anulowaną, nieudaną i zarchiwizowaną pracą."
     ]
   },

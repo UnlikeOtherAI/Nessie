@@ -78,7 +78,7 @@
     "items": [
       "<strong>Ikkonfigura</strong> → <strong>Kartuni</strong>, <strong>Linji</strong> jew <strong>Lista</strong>. Kartuni juri l-biljetti fil-kolonni tagħhom. Linji juri linja waħda għal kull kartuna. Lista juri kull biljett f’lista waħda, bil-biljetti ta’ kull epic taħtu; <strong>Agħlaq kollox</strong> u <strong>Iftaħ kollox</strong> jagħlqu u jiftħu l-epics.",
       "Il-filtru tat-tip (<strong>It-tipi kollha</strong>) juri tip wieħed ta’ biljett, jew biljetti bl-ebda <strong>Ebda tip</strong>.",
-      "Il-filtru tal-assenjat (<strong>L-assenjati kollha</strong>) juri <strong>Il-kwistjonijiet tiegħi</strong>, <strong>Mhux assenjat</strong> jew il-biljetti ta’ persuna jew aġent wieħed.",
+      "Il-filtru tal-assenjat (<strong>L-assenjati kollha</strong>) juri <strong>Il-kwistjonijiet tiegħi</strong>, <strong>Mhux assenjat</strong> jew il-biljetti ta’ persuna jew aġent wieħed. Jekk l-ebda karta ma taqbel maż-żewġ filtri, tista’ tneħħi wieħed u żżomm l-ieħor.",
       "<strong>Ikkonfigura</strong> → <strong>Uri l-arkivjati</strong> iżid kolonna aħħar bix-xogħol ikkanċellat, falliet u arkivjat."
     ]
   },

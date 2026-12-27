@@ -78,7 +78,7 @@
     "items": [
       "<strong>Configure</strong> → <strong>Cards</strong>, <strong>Lines</strong> or <strong>List</strong>. Cards shows tickets in their columns. Lines shows one line per card. List shows every ticket in one list, with each epic's tickets under it; <strong>Collapse all</strong> and <strong>Expand all</strong> fold the epics.",
       "The type filter (<strong>All types</strong>) shows one ticket type, or tickets with <strong>No type</strong>.",
-      "The assignee filter (<strong>All assignees</strong>) shows <strong>My issues</strong>, <strong>Unassigned</strong> or one person's or agent's tickets.",
+      "The assignee filter (<strong>All assignees</strong>) shows <strong>My issues</strong>, <strong>Unassigned</strong> or one person's or agent's tickets. If no cards match both filters, you can clear either one and keep the other.",
       "<strong>Configure</strong> → <strong>Show archived</strong> adds a last column with cancelled, failed and archived work."
     ]
   },

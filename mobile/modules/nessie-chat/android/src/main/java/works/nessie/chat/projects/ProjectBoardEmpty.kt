@@ -12,11 +12,7 @@ internal fun filteredOut(address: TicketBoardAddress, tasks: List<JSONObject>, m
 internal fun BoardFilteredEmpty(
     session: PageSession, address: TicketBoardAddress, apply: (TicketBoardAddress) -> Unit,
 ) {
-    val title = if (address.type != "all") "boardTypeFilter.noCards" else "board.noCardsForAssignee"
-    NessieEmptyState(
-        session.proj(title), message = session.proj("board.filteredEmptyDescription"),
-        icon = NessieIconName.Filter,
-    ) {
+    NessieEmptyState(session.proj(address.filterEmptyKey), icon = NessieIconName.Filter) {
         if (address.assignee != "all") {
             NessieButton(session.proj("board.showAllAssignees"), onClick = { apply(address.copy(assignee = "all")) })
         }

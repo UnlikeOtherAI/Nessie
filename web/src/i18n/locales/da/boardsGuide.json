@@ -78,7 +78,7 @@
     "items": [
       "<strong>Konfigurér</strong> → <strong>Kort</strong>, <strong>Linjer</strong> eller <strong>Liste</strong>. Kort viser tickets i deres kolonner. Linjer viser én linje pr. kort. Liste viser alle tickets i én liste, med hver epics tickets under sig; <strong>Skjul alle</strong> og <strong>Vis alle</strong> fælder epics sammen eller ud.",
       "Typefilteret (<strong>Alle typer</strong>) viser én tickettype, eller tickets med <strong>Ingen type</strong>.",
-      "Ansvarlig-filteret (<strong>Alle ansvarlige</strong>) viser <strong>Mine opgaver</strong>, <strong>Ikke tildelt</strong> eller én persons eller agents tickets.",
+      "Ansvarlig-filteret (<strong>Alle ansvarlige</strong>) viser <strong>Mine opgaver</strong>, <strong>Ikke tildelt</strong> eller én persons eller agents tickets. Hvis ingen kort matcher begge filtre, kan du fjerne det ene og beholde det andet.",
       "<strong>Konfigurér</strong> → <strong>Vis arkiverede</strong> tilføjer en sidste kolonne med annullerede, mislykkede og arkiverede opgaver."
     ]
   },

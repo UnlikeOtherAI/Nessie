@@ -78,7 +78,7 @@
     "items": [
       "<strong>Konfigūruoti</strong> → <strong>Kortelės</strong>, <strong>Eilutės</strong> ar <strong>Sąrašas</strong>. Kortelės rodo užduotis jų stulpeliuose. Eilutės rodo po vieną eilutę kiekvienai kortelei. Sąrašas rodo visas užduotis viename sąraše, o po kiekvienu epu — jo užduotis; <strong>Suskleisti visus</strong> ir <strong>Išskleisti visus</strong> suskleidžia ir išskleidžia epus.",
       "Tipo filtras (<strong>Visi tipai</strong>) rodo vieną užduoties tipą arba užduotis be tipo — <strong>Be tipo</strong>.",
-      "Vykdytojo filtras (<strong>Visi vykdytojai</strong>) rodo <strong>Mano problemas</strong>, <strong>Nepriskirta</strong> arba vieno žmogaus ar agento užduotis.",
+      "Vykdytojo filtras (<strong>Visi vykdytojai</strong>) rodo <strong>Mano problemas</strong>, <strong>Nepriskirta</strong> arba vieno žmogaus ar agento užduotis. Jei nė viena kortelė neatitinka abiejų filtrų, galite vieną pašalinti, o kitą palikti.",
       "<strong>Konfigūruoti</strong> → <strong>Rodyti archyvuotus</strong> prideda paskutinį stulpelį su atšauktu, nepavykusiu ir archyvuotu darbu."
     ]
   },

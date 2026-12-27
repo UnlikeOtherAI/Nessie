@@ -78,7 +78,7 @@
     "items": [
       "<strong>Konfigurasi</strong> → <strong>Kartu</strong>, <strong>Baris</strong>, atau <strong>Daftar</strong>. Kartu menampilkan tiket di kolomnya. Baris menampilkan satu baris per kartu. Daftar menampilkan setiap tiket dalam satu daftar, dengan tiket setiap epik di bawahnya; <strong>Ciutkan semua</strong> dan <strong>Perluas semua</strong> melipat atau membuka epik.",
       "Filter jenis (<strong>Semua jenis</strong>) menampilkan satu jenis tiket, atau tiket yang <strong>Tanpa jenis</strong>.",
-      "Filter penerima tugas (<strong>Semua penerima tugas</strong>) menampilkan <strong>Isu saya</strong>, <strong>Belum ditugaskan</strong>, atau tiket milik satu orang atau agen.",
+      "Filter penerima tugas (<strong>Semua penerima tugas</strong>) menampilkan <strong>Isu saya</strong>, <strong>Belum ditugaskan</strong>, atau tiket milik satu orang atau agen. Jika tidak ada kartu yang cocok dengan kedua filter, Anda dapat menghapus salah satu filter dan mempertahankan yang lain.",
       "<strong>Konfigurasi</strong> → <strong>Tampilkan yang diarsipkan</strong> menambahkan kolom terakhir berisi pekerjaan yang dibatalkan, gagal, dan diarsipkan."
     ]
   },

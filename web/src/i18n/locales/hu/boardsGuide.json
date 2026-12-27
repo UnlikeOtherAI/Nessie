@@ -78,7 +78,7 @@
     "items": [
       "<strong>Konfigurálás</strong> → <strong>Kártyák</strong>, <strong>Sorok</strong> vagy <strong>Lista</strong>. A Kártyák a jegyeket az oszlopaikban mutatja. A Sorok kártyánként egy sort mutat. A Lista egy listában mutat minden jegyet, minden epic jegyeivel az epic alatt; az <strong>Összes összecsukása</strong> és <strong>Összes kibontása</strong> gombok az epiceket csukják össze vagy nyitják ki.",
       "A típusszűrő (<strong>Minden típus</strong>) egy jegytípust mutat, vagy a <strong>Nincs típus</strong> jegyeit.",
-      "A felelős szűrő (<strong>Minden felelős</strong>) a <strong>Saját ügyeim</strong>, a <strong>Nincs hozzárendelve</strong>, vagy egy személy vagy ügynök jegyeit mutatja.",
+      "A felelős szűrő (<strong>Minden felelős</strong>) a <strong>Saját ügyeim</strong>, a <strong>Nincs hozzárendelve</strong>, vagy egy személy vagy ügynök jegyeit mutatja. Ha egyetlen kártya sem felel meg mindkét szűrőnek, az egyiket törölheted, a másikat pedig megtarthatod.",
       "A <strong>Konfigurálás</strong> → <strong>Archivált megjelenítése</strong> egy utolsó oszlopot ad hozzá a megszakított, sikertelen és archivált munkával."
     ]
   },

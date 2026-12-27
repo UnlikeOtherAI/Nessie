@@ -13,6 +13,13 @@ struct TicketBoardAddress: Equatable {
   var type = "all"
   var archived = false
 
+  var filterEmptyKey: String {
+    if type != "all" && assignee != "all" { return "board.noCardsForFilters" }
+    if type == "none" { return "board.noUntypedCards" }
+    if type != "all" { return "boardTypeFilter.noCards" }
+    return assignee == "unassigned" ? "board.noUnassignedCards" : "board.noCardsForAssignee"
+  }
+
   init(query: [String: String]) {
     board = query["board"] ?? ""
     task = query["task"] ?? ""

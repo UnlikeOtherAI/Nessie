@@ -78,7 +78,7 @@
     "items": [
       "<strong>配置</strong> → <strong>卡片</strong>、<strong>行</strong>或<strong>列表</strong>。卡片视图按列显示工单。行视图为每张卡片显示一行。列表视图在一个列表中显示所有工单，每个史诗的工单位于其下方；<strong>全部折叠</strong>和<strong>全部展开</strong>可收起或展开史诗。",
       "类型筛选（<strong>所有类型</strong>）会显示某一种工单类型，或<strong>无类型</strong>的工单。",
-      "负责人筛选（<strong>所有负责人</strong>）会显示<strong>我的事项</strong>、<strong>未指派</strong>，或某个人或某个智能体的工单。",
+      "负责人筛选（<strong>所有负责人</strong>）会显示<strong>我的事项</strong>、<strong>未指派</strong>，或某个人或某个智能体的工单。如果没有卡片同时符合两个筛选条件，可以清除其中一个，保留另一个。",
       "<strong>配置</strong> → <strong>显示已归档</strong>会添加最后一列，其中包含已取消、失败和已归档的工作。"
     ]
   },

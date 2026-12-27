@@ -78,7 +78,7 @@
     "items": [
       "<strong>Configurar</strong> → <strong>Cartões</strong>, <strong>Linhas</strong> ou <strong>Lista</strong>. Cartões mostra os tickets nas suas colunas. Linhas mostra uma linha por cartão. Lista mostra todos os tickets numa só lista, com os tickets de cada épico por baixo; <strong>Recolher tudo</strong> e <strong>Expandir tudo</strong> dobram os épicos.",
       "O filtro de tipo (<strong>Todos os tipos</strong>) mostra um tipo de ticket, ou os tickets <strong>Sem tipo</strong>.",
-      "O filtro de responsável (<strong>Todos os responsáveis</strong>) mostra <strong>As minhas questões</strong>, <strong>Não atribuídos</strong> ou os tickets de uma pessoa ou de um agente.",
+      "O filtro de responsável (<strong>Todos os responsáveis</strong>) mostra <strong>As minhas questões</strong>, <strong>Não atribuídos</strong> ou os tickets de uma pessoa ou de um agente. Se nenhum cartão corresponder aos dois filtros, pode remover um e manter o outro.",
       "<strong>Configurar</strong> → <strong>Mostrar arquivados</strong> acrescenta uma última coluna com o trabalho cancelado, falhado e arquivado."
     ]
   },

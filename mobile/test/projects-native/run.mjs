@@ -58,6 +58,20 @@ function words() {
       }
     }
   }
+  // A narrow intersection can be empty even when each filter has matches.
+  for (const [address, page] of [
+    [join(ios, 'Projects/Tickets/TicketBoardModel.swift'), join(ios, 'Projects/ProjectBoardPage.swift')],
+    [join(android, 'projects/tickets/TicketBoardModel.kt'), join(android, 'projects/ProjectBoardEmpty.kt')],
+  ]) {
+    const model = readFileSync(address, 'utf8')
+    if (!readFileSync(page, 'utf8').includes('address.filterEmptyKey')) {
+      problems.push(`${page}: use the active filters to explain an empty board`)
+    }
+    for (const key of ['board.noCardsForFilters', 'board.noUntypedCards', 'board.noUnassignedCards',
+      'board.noCardsForAssignee', 'boardTypeFilter.noCards']) {
+      if (!model.includes(`"${key}"`) || !tables.Projects[key]) problems.push(`${address}: missing ${key}`)
+    }
+  }
   // A key built from a code the server sends is checked by its prefix, since the code is unknown until it arrives.
   for (const prefix of ['common.activity.change.moved.fromTo', 'common.activity.change.labels.added']) {
     if (!tables.Tickets[prefix]) problems.push(`Tickets.xcstrings: no "${prefix}"`)

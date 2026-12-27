@@ -78,7 +78,7 @@
     "items": [
       "<strong>Yapılandır</strong> → <strong>Kartlar</strong>, <strong>Satırlar</strong> ya da <strong>Liste</strong>. Kartlar, görevleri sütunlarında gösterir. Satırlar, her kart için bir satır gösterir. Liste, tüm görevleri tek bir listede gösterir ve her epiğin görevlerini altına yerleştirir; <strong>Tümünü daralt</strong> ve <strong>Tümünü genişlet</strong>, epikleri katlar ya da açar.",
       "Tür filtresi (<strong>Tüm türler</strong>), tek bir görev türünü ya da <strong>Türü yok</strong> olan görevleri gösterir.",
-      "Atanan kişi filtresi (<strong>Tüm atananlar</strong>), <strong>Benim sorunlarım</strong>, <strong>Atanmamış</strong> ya da bir kişinin ya da ajanın görevlerini gösterir.",
+      "Atanan kişi filtresi (<strong>Tüm atananlar</strong>), <strong>Benim sorunlarım</strong>, <strong>Atanmamış</strong> ya da bir kişinin ya da ajanın görevlerini gösterir. Her iki filtreye de uyan kart yoksa birini kaldırıp diğerini koruyabilirsiniz.",
       "<strong>Yapılandır</strong> → <strong>Arşivlenmişleri göster</strong>, iptal edilmiş, başarısız olmuş ve arşivlenmiş işleri içeren son bir sütun ekler."
     ]
   },

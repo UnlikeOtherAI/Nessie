@@ -78,7 +78,7 @@
     "items": [
       "<strong>Configurar</strong> → <strong>Tarjetas</strong>, <strong>Líneas</strong> o <strong>Lista</strong>. Tarjetas muestra los tickets en sus columnas. Líneas muestra una línea por tarjeta. Lista muestra todos los tickets en una sola lista, con los tickets de cada épica debajo; <strong>Contraer todo</strong> y <strong>Expandir todo</strong> pliegan las épicas.",
       "El filtro por tipo (<strong>Todos los tipos</strong>) muestra un tipo de ticket, o los tickets <strong>Sin tipo</strong>.",
-      "El filtro por responsable (<strong>Todos los responsables</strong>) muestra <strong>Mis incidencias</strong>, <strong>Sin asignar</strong> o los tickets de una persona o de un agente.",
+      "El filtro por responsable (<strong>Todos los responsables</strong>) muestra <strong>Mis incidencias</strong>, <strong>Sin asignar</strong> o los tickets de una persona o de un agente. Si ninguna tarjeta coincide con ambos filtros, puedes quitar uno y conservar el otro.",
       "<strong>Configurar</strong> → <strong>Mostrar archivados</strong> añade una última columna con el trabajo cancelado, fallido y archivado."
     ]
   },

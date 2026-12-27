@@ -78,7 +78,7 @@
     "items": [
       "<strong>Konfigurieren</strong> → <strong>Karten</strong>, <strong>Zeilen</strong> oder <strong>Liste</strong>. Karten zeigt Tickets in ihren Spalten. Zeilen zeigt eine Zeile pro Karte. Liste zeigt jedes Ticket in einer einzigen Liste, mit den Tickets jedes Epics darunter; <strong>Alle einklappen</strong> und <strong>Alle ausklappen</strong> falten die Epics.",
       "Der Typfilter (<strong>Alle Typen</strong>) zeigt einen Ticket-Typ oder Tickets ohne <strong>Kein Typ</strong>.",
-      "Der Bearbeiterfilter (<strong>Alle Bearbeiter</strong>) zeigt <strong>Meine Vorgänge</strong>, <strong>Nicht zugewiesen</strong> oder die Tickets einer Person oder eines Agenten.",
+      "Der Bearbeiterfilter (<strong>Alle Bearbeiter</strong>) zeigt <strong>Meine Vorgänge</strong>, <strong>Nicht zugewiesen</strong> oder die Tickets einer Person oder eines Agenten. Wenn keine Karte beiden Filtern entspricht, kannst du einen Filter entfernen und den anderen beibehalten.",
       "<strong>Konfigurieren</strong> → <strong>Archivierte anzeigen</strong> fügt eine letzte Spalte mit abgebrochener, fehlgeschlagener und archivierter Arbeit hinzu."
     ]
   },

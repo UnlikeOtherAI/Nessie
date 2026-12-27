@@ -78,7 +78,7 @@
     "items": [
       "<strong>Configurer</strong> → <strong>Cartes</strong>, <strong>Lignes</strong> ou <strong>Liste</strong>. Cartes affiche les tickets dans leurs colonnes. Lignes affiche une ligne par carte. Liste affiche tous les tickets dans une seule liste, avec les tickets de chaque epic sous lui ; <strong>Tout réduire</strong> et <strong>Tout développer</strong> replient ou déploient les epics.",
       "Le filtre de type (<strong>Tous les types</strong>) n’affiche qu’un type de ticket, ou les tickets <strong>Sans type</strong>.",
-      "Le filtre d’assigné (<strong>Tous les assignés</strong>) affiche <strong>Mes tickets</strong>, <strong>Non assignés</strong> ou les tickets d’une personne ou d’un agent.",
+      "Le filtre d’assigné (<strong>Tous les assignés</strong>) affiche <strong>Mes tickets</strong>, <strong>Non assignés</strong> ou les tickets d’une personne ou d’un agent. Si aucune carte ne correspond aux deux filtres, vous pouvez en retirer un et conserver l’autre.",
       "<strong>Configurer</strong> → <strong>Afficher les archives</strong> ajoute une dernière colonne avec les travaux annulés, en échec et archivés."
     ]
   },

@@ -5,7 +5,7 @@ import { KanbanBoard } from '../../components/features/projects/kanban/KanbanBoa
 import { BoardListView } from '../../components/features/projects/kanban/BoardListView'
 import { BoardEpicsProvider } from '../../components/features/projects/kanban/board-epics'
 import { ALL_ASSIGNEES } from '../../components/features/projects/kanban/board-assignee-filter'
-import { ALL_TYPES } from '../../components/features/projects/kanban/board-type-filter'
+import { ALL_TYPES, boardFilterEmptyKey } from '../../components/features/projects/kanban/board-type-filter'
 import type { BoardColumnView } from '../../components/features/projects/kanban/kanban-config'
 import type { BoardRecord } from '../../facades/boards/hooks'
 import { useProjects } from '../../facades/projects/hooks'
@@ -104,9 +104,8 @@ export const ProjectBoardTab = ({
                 ) : null}
               </span>
             }
-            title={typeFilter !== ALL_TYPES ? t('boardTypeFilter.noCards') : t('board.noCardsForAssignee')}
           >
-          {t('board.filteredEmptyDescription')}
+            {t(boardFilterEmptyKey(typeFilter, assignee))}
           </EmptyState>
         ) : columns.length === 0 ? (
           <EmptyState

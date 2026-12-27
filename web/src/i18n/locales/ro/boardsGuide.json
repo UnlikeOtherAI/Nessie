@@ -78,7 +78,7 @@
     "items": [
       "<strong>Configurați</strong> → <strong>Carduri</strong>, <strong>Rânduri</strong> sau <strong>Listă</strong>. Carduri arată tichetele în coloanele lor. Rânduri arată câte o linie pentru fiecare card. Listă arată fiecare tichet într-o singură listă, cu tichetele fiecărui epic sub el; <strong>Restrânge tot</strong> și <strong>Extinde tot</strong> strâng sau desfac epicele.",
       "Filtrul de tip (<strong>Toate tipurile</strong>) arată un singur tip de tichet sau tichetele fără tip (<strong>Fără tip</strong>).",
-      "Filtrul de persoană desemnată (<strong>Toți responsabilii</strong>) arată <strong>Problemele mele</strong>, <strong>Neatribuit</strong> sau tichetele unei persoane ori ale unui agent.",
+      "Filtrul de persoană desemnată (<strong>Toți responsabilii</strong>) arată <strong>Problemele mele</strong>, <strong>Neatribuit</strong> sau tichetele unei persoane ori ale unui agent. Dacă niciun card nu corespunde ambelor filtre, poți elimina unul și îl poți păstra pe celălalt.",
       "<strong>Configurați</strong> → <strong>Afișați arhivate</strong> adaugă o ultimă coloană cu lucrul anulat, eșuat și arhivat."
     ]
   },

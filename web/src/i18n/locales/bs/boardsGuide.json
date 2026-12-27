@@ -78,7 +78,7 @@
     "items": [
       "<strong>Podesi</strong> → <strong>Kartice</strong>, <strong>Redovi</strong> ili <strong>Spisak</strong>. Kartice prikazuje tikete u njihovim kolonama. Redovi prikazuje jedan red po kartici. Spisak prikazuje svaki tiket u jednom spisku, s tiketima svakog epa ispod njega; <strong>Skupi sve</strong> i <strong>Raširi sve</strong> sklapaju i šire epove.",
       "Filter tipa (<strong>Svi tipovi</strong>) prikazuje jedan tip tiketa, ili tikete bez tipa (<strong>Bez tipa</strong>).",
-      "Filter izvršioca (<strong>Svi izvršioci</strong>) prikazuje <strong>Moji problemi</strong>, <strong>Nedodijeljeno</strong> ili tikete jedne osobe ili agenta.",
+      "Filter izvršioca (<strong>Svi izvršioci</strong>) prikazuje <strong>Moji problemi</strong>, <strong>Nedodijeljeno</strong> ili tikete jedne osobe ili agenta. Ako nijedna kartica ne odgovara oba filtera, možete ukloniti jedan, a zadržati drugi.",
       "<strong>Podesi</strong> → <strong>Prikaži arhivirano</strong> dodaje posljednju kolonu s otkazanim, neuspjelim i arhiviranim radom."
     ]
   },
