@@ -2,7 +2,8 @@ import { z } from 'zod'
 import type { GitHubRepository } from './github-repository.js'
 import { isT3GroupAction, t3OrganizeCall, T3ThreadGroupSchema, T3ThreadOrganizeSchema, t3RemoteMatches,
   type T3ThreadGroup, type T3ThreadOrganize } from '@nessie/schemas'
-import { createHash, randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
+import { backgroundActivity, reviewerActivity, reviewerList, verifiedApprovalKeys } from './dev-t3-subagents.js'
 import type { McpToolResult } from '@nessie/mcp-client'
 import { isRejectedMcpCredential } from './mcp-credential-health.js'
 import { safeDevT3Field } from './dev-t3-fields.js'
@@ -57,15 +58,15 @@ const thread = z.object({
   pinned: z.boolean().optional(), group: T3ThreadGroupSchema.optional().transform(group =>
     group && { ...group, ...(group.icon && 'color' in group.icon ? { color: group.icon.color } : {}) }),
   blockedOnThreadWait: z.boolean().nullish(),
-  // Project presence only. Child identifiers, descriptions and command text stay in T3.
-  pendingBackgroundTasks: z.array(z.unknown()).transform(tasks => tasks.length > 0).nullish(),
+  pendingBackgroundTasks: z.array(z.unknown()).nullish(),
   readOnly: z.literal(true).nullish(), snoozed: z.boolean().optional(),
   branch: id.nullish(), worktreePath: z.string().max(4096).nullish(), parentThreadId: id.nullish(),
   relationshipToParent: z.string().nullish(),
   latestRunId: id.nullish(), activeRunId: id.nullish(),
   pullRequests: z.array(z.object({ url: z.string().max(1024), state: z.string().nullish() })).nullish(),
   providerInstanceId: id, model: z.string(), updatedAt: z.string().datetime(), link: z.string().optional(),
-})
+}).transform(({ pendingBackgroundTasks, ...t }) =>
+  ({ ...t, ...backgroundActivity(pendingBackgroundTasks, t.latestRunId) }))
 type ThreadActivity = Pick<z.infer<typeof thread>, 'status' | 'activeRunId' | 'pendingRequestCount' | 'blockedOnThreadWait'
   | 'pendingBackgroundTasks'>
 
@@ -78,8 +79,12 @@ export function t3TurnBusy(value: ThreadActivity) {
     || ['preparing', 'queued', 'starting', 'running', 'waiting'].includes(value.status))
 }
 
+// Delegated activity can contain a twice-encoded Unicode request ID. Keep
+// this wire bound separate from IDs accepted for answering a request.
+const activityId = z.string().min(1).max(8192)
 const timeline = z.object({
-  itemId, messageId: itemId.nullish(), runId: id.nullish(), sourceThreadId: id, position, visibility: z.enum(['local', 'inherited', 'synthetic']),
+  itemId: activityId, messageId: activityId.nullish(), runId: id.nullish(), sourceThreadId: activityId,
+  position, visibility: z.enum(['local', 'inherited', 'synthetic']),
   creationSource: z.string().nullish(), createdBy: z.string().nullish(),
   type: z.string(), status: z.enum(['idle', 'pending', 'running', 'waiting', 'completed', 'failed',
     'cancelled', 'interrupted']), title: z.string().nullable(), text: z.string().max(20_000).nullable(),
@@ -282,27 +287,22 @@ export class DevT3Client {
 
   // T3 does not count approvals from delegated reviewers in the parent request count.
   // Only opaque deduplication keys leave this client.
-  async childApprovalKeys(projectId: string, parentThreadId: string) {
+  async childApprovalKeys(parent: z.infer<typeof thread>) {
+    if (!parent.childOrigins?.size && !parent.activeRunId) return []
+    const { projectId } = parent
     let cursor = 0
-    const listed: z.infer<typeof outputs.t3_thread_list>['threads'] = []
+    const listed: z.infer<typeof reviewerList>['threads'] = []
     while (listed.length < 100 && cursor < 100) {
       const page = await this.request('t3_thread_list', { projectId, settled: false, includeSubagents: true,
-        statuses: ['running', 'waiting'], cursor, limit: 100 - listed.length }, outputs.t3_thread_list, 5000)
+        statuses: ['running', 'waiting'], cursor, limit: 100 - listed.length }, reviewerList, 5000)
       if (page.projectId !== projectId) return []
       listed.push(...page.threads)
       if (page.nextCursor === null || page.nextCursor <= cursor || !page.threads.length) break
       cursor = page.nextCursor
     }
-    const matches = (t: { projectId: string; parentThreadId?: string | null; relationshipToParent?: string | null }) =>
-      t.projectId === projectId && t.parentThreadId === parentThreadId && t.relationshipToParent === 'subagent'
-    const children = listed.filter(matches).slice(0, 8)
-    return (await Promise.all(children.map(async child => {
-      const { thread: t, items } = await this.read(child.threadId, { limit: 100 }, 50, 5000)
-      if (!matches(t) || !t.pendingRequestCount || t.archived || t.settled || t.movedTo) return []
-      return items.filter(i => i.type === 'approval_request' && (i.runId ?? null) === (t.activeRunId ?? null)
-        && i.sourceThreadId === t.threadId && i.visibility === 'local' && ['pending', 'waiting'].includes(i.status))
-        .map(i => createHash('sha256').update(JSON.stringify([t.threadId, t.activeRunId, i.itemId])).digest('hex'))
-    }).map(request => request.catch(() => [])))).flat()
+    return verifiedApprovalKeys(parent, listed, (threadId, itemId) => this.request('t3_thread_read', {
+      threadId, view: 'activity', maxCharsPerItem: 50, runLimit: 1, ...(itemId ? { itemId, limit: 1 } : { limit: 100 }),
+    }, reviewerActivity, 5000))
   }
 
   async read(threadId: string,
@@ -312,7 +312,8 @@ export class DevT3Client {
     // retain a bounded tail while walking forwards, including redacted positions.
     const backwards = args.beforePosition !== undefined
     const read = (after?: number) => this.request('t3_thread_read', {
-      threadId, view: args.messages ? 'messages' : 'activity', maxCharsPerItem, runLimit: 50, limit: backwards ? 100 : args.limit,
+      threadId, view: args.messages ? 'messages' : 'activity', maxCharsPerItem, runLimit: 50,
+      limit: backwards ? 100 : args.limit,
       ...(after === undefined ? {} : { afterPosition: after }),
     }, outputs.t3_thread_read, timeoutMs)
     let page = await read(args.afterPosition)

@@ -28,7 +28,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     catalogEntryId: DEV_T3_CATALOG_ID, scopeType: 'user', scopeId: seed.editorId, installedBy: seed.editorId,
     accountLabel: 'Coordination ' + randomUUID(), lifecycleState: 'active' } })
   const env = await prisma.devEnvironment.create({ data: { organizationId, teamId,
-    instanceId: instance.id, machineId: machine.id } })
+    instanceId: instance.id, machineId: machine.id, remoteEnvironmentId: 'fixture:remote' } })
   const environmentId = env.id
   await bindFixtureDevHost(prisma, environmentId, machine.id)
   await prisma.$transaction(tx => projectMcpToolDescriptors(tx, { organizationId, instance,
@@ -63,9 +63,11 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
   const routes = async () => [route]
   const calls: Calls = []
   const remote = { latest: null as string | null, terminal: 'completed', active: false, archived: false,
+    queued: null as string | null,
     updatedAt: null as string | null, background: false, blocked: false, hasMore: false,
     position: null as number | null,
-    childLists: 0, child: false, runless: false, lost: false,
+    childLists: 0, child: false, runless: false, lost: false, link: undefined as string | undefined,
+    childOrigin: undefined as string | undefined,
     question: null as string | null, protectedItem: null as string | null,
     classification: 'engineering' as 'engineering' | 'scope' | 'spend' | 'unknown' | 'error',
     model: 'fixture', refuseLaunch: false, questionToolActivity: false }
@@ -104,7 +106,8 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
       return response({ threadId, projectId: 'demo', modelSelection: args.modelSelection,
         runId: remote.latest, status: remote.active ? 'running' : null })
     }
-    const child = { threadId: 'reviewer', projectId: 'demo', title: 'protected prompt text',
+    const child = { threadId: remote.runless ? 'reviewer' : 'thread:delegated-task:command%3Afixture',
+      projectId: 'demo', title: 'protected prompt text',
       parentThreadId: threadId, relationshipToParent: 'subagent' }
     if (name === 't3_thread_list') {
       assert.equal(args.projectId, 'demo')
@@ -125,16 +128,25 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     assert.equal(args.threadId, threadId)
     if (name === 't3_thread_read') return response({
       thread: { threadId, projectId: 'demo', title: 'Coordinated writer', archived: remote.archived, settled: false,
-        blockedOnThreadWait: remote.blocked,
-        pendingBackgroundTasks: remote.background ? [{ kind: 'subagent', taskId: 'still-working' }] : [],
+        blockedOnThreadWait: remote.blocked, link: remote.link,
+        pendingBackgroundTasks: !remote.active && (remote.background || remote.child)
+          ? [{ kind: 'subagent', taskId: 'still-working', childThreadId: child.threadId,
+            runId: remote.childOrigin ?? remote.latest }] : [],
         branch, worktreePath: '/fixture/worktree', status: remote.active ? 'running' : remote.terminal,
-        latestRunId: remote.latest, activeRunId: remote.active ? remote.latest : null,
+        latestRunId: remote.queued ?? remote.latest, activeRunId: remote.active ? remote.latest : null,
         pendingRequestCount: Number(!!remote.question) + Number(!!remote.protectedItem),
         runtimeMode: 'approval-required',
         providerInstanceId: 'codex', model: remote.model, updatedAt: at },
-      recentRuns: remote.latest ? [{ runId: remote.latest, status: remote.active ? 'running' : remote.terminal,
+      recentRuns: remote.latest ? [...(remote.queued ? [{ runId: remote.queued, status: 'queued',
+        startedAt: null, providerInstanceId: 'codex', model: 'fixture' }] : []),
+        { runId: remote.latest, status: remote.active ? 'running' : remote.terminal,
         startedAt: at, providerInstanceId: 'codex', model: 'fixture' }] : [],
-      items: [...(remote.question ? [{ sourceThreadId: threadId,
+      items: [...(remote.child && remote.active && !remote.runless
+        && args.itemId === 'turn-item:delegated-task:command%3Afixture' ? [{
+        sourceThreadId: threadId, visibility: 'local', itemId: 'turn-item:delegated-task:command%3Afixture',
+        subagentId: 'node:delegated-task:command%3Afixture', runId: remote.childOrigin ?? remote.latest,
+        type: 'subagent', status: 'running', title: null, text: null, textTruncated: false, position: 0, updatedAt: at,
+      }] : []), ...(remote.question ? [{ sourceThreadId: threadId,
         itemId: questionKey(remote.question), runId: remote.latest,
         position: 1, visibility: 'local', status: 'pending', type: 'user_input_request', title: remote.question,
         text: remote.question, textTruncated: false, updatedAt: at }] : []),

@@ -80,7 +80,7 @@
   },
   "answer": {
     "title": "Svar på det en økt spør om",
-    "intro": "Kodeassistenter stopper og spør før de kjører en kommando, endrer filer, bruker et verktøy, trenger et svar eller trenger en nøkkel. Hvert spørsmål er et kort nederst i samtalen til økten. Når eieren av datamaskinen aktiverer ticketQuestions, kan saksagenten svare på tekniske spørsmål i sin egen programmeringsøkt. Forespørsler om tillatelser og hemmelige opplysninger går fortsatt til eieren.",
+    "intro": "Kodeassistenter stopper og spør før de kjører en kommando, endrer filer, bruker et verktøy, trenger et svar eller trenger en nøkkel. Hvert spørsmål er et kort nederst i samtalen til økten. Når eieren av datamaskinen aktiverer ticketQuestions, kan saksagenten svare på tekniske spørsmål i sin egen programmeringsøkt. Forespørsler om tillatelser og hemmelige opplysninger går fortsatt til eieren. For hver runde i hovedøkten sender Nessie eieren av tilkoblingen ett privat varsel om forespørsler om godkjenning fra dem som gjennomgår koden. Kontroller kommandoene i T3 Code.",
     "steps": [
       "Åpne økten merket <strong>Trenger godkjenning</strong>, <strong>Har et spørsmål</strong> eller <strong>Ber om en hemmelighet</strong>.",
       "Les kortet: den nøyaktige kommandoen og mappen, filene med <strong>Vis endringene</strong>, eller spørsmålet.",

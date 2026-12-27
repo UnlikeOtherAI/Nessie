@@ -338,6 +338,13 @@ test('child approval scan follows short pages and emits only verified, local pen
   const child = { projectId: 'app', parentThreadId: 'parent', relationshipToParent: 'subagent',
     threadId: 'reviewer', title: 'Private reviewer' }
   const seen: string[] = []
+  let latestRunId = 'first'
+  let origin: string | undefined = latestRunId
+  let conflicting = false
+  let blocking = false
+  let node = 'node:delegated-task:command%3Aone'
+  const delegation = 'turn-item:delegated-task:command%3Aone'
+  const lookups: unknown[] = []
   const client = new DevT3Client(async (tool, args) => {
     if (tool === 't3_thread_list') {
       assert.equal(args.includeSubagents, true)
@@ -350,12 +357,27 @@ test('child approval scan follows short pages and emits only verified, local pen
     }
     assert.equal(tool, 't3_thread_read')
     const threadId = String(args.threadId)
+    if (threadId === 'parent' && args.itemId) lookups.push(args.itemId)
+    if (threadId === 'parent') return { isError: false, content: [], structuredContent: {
+      thread: { threadId, projectId: 'app', title: 'Parent', status: blocking ? 'running' : 'waiting',
+        activeRunId: blocking ? latestRunId : null,
+        latestRunId, pendingRequestCount: 0, archived: false, settled: false,
+        providerInstanceId: 'codex', model: 'model', updatedAt: at,
+        pendingBackgroundTasks: blocking ? undefined : ['reviewer', 'different-parent', 'fork'].flatMap(childId => [
+          { kind: 'subagent', childThreadId: childId, runId: origin, description: 'Private reviewer' },
+          ...(conflicting ? [{ kind: 'subagent', childThreadId: childId, runId: 'private' }] : []),
+        ]) },
+      items: args.itemId === delegation ? [{ sourceThreadId: threadId, visibility: 'local', itemId: delegation,
+        subagentId: node, type: 'subagent', runId: origin, position: 5, status: 'running',
+        title: null, text: null, textTruncated: false, updatedAt: at }] : [],
+      hasMore: false, nextPosition: null,
+    } }
     seen.push(threadId)
     const item = { sourceThreadId: threadId, visibility: 'local', itemId: 'approval', type: 'approval_request',
       runId: 'current', position: 0, status: 'waiting', title: null, text: 'Private command',
       textTruncated: false, updatedAt: at }
     return { isError: false, content: [], structuredContent: {
-      thread: { ...child, threadId, parentThreadId: threadId === 'reviewer' ? 'parent' : 'other',
+      thread: { ...child, threadId, parentThreadId: threadId === child.threadId ? 'parent' : 'other',
         status: 'running', activeRunId: 'current', pendingRequestCount: 2, archived: false, settled: false,
         providerInstanceId: 'codex', model: 'model', updatedAt: at },
       nextPosition: null, hasMore: false, items: [item,
@@ -365,9 +387,68 @@ test('child approval scan follows short pages and emits only verified, local pen
         { ...item, itemId: 'finished', position: 4, status: 'completed' }],
     } }
   }, async () => {})
-  const keys = await client.childApprovalKeys('app', 'parent')
+  const scan = async () => client.childApprovalKeys((await client.read('parent', { limit: 1 })).thread)
+  const keys = await scan()
   assert.deepEqual(seen.sort(), ['different-parent', 'reviewer'])
   assert.equal(keys.length, 1)
   assert.match(keys[0]!, /^[a-f0-9]{64}$/)
-  assert.deepEqual(await client.childApprovalKeys('app', 'parent'), keys)
+  assert.deepEqual(await scan(), keys)
+  seen.length = 0
+  latestRunId = 'later'
+  assert.deepEqual(await scan(), [], 'the child stays pending across a parent turn change')
+  origin = undefined
+  assert.deepEqual(await scan(), [], 'missing origin does not imply the latest turn')
+  origin = latestRunId
+  conflicting = true
+  assert.deepEqual(await scan(), [], 'conflicting parent evidence')
+  assert.deepEqual(seen, [], 'do not read a child from another or unknown turn')
+  blocking = true
+  child.threadId = 'thread:delegated-task:command%3Aone'
+  origin = 'first'
+  assert.deepEqual(await scan(), [], 'a blocking delegation from an older turn stays private')
+  assert.deepEqual(lookups, [delegation], 'request the exact activity even if it left the latest page')
+  origin = latestRunId
+  node = 'node:delegated-task:command%3Atwo'
+  assert.deepEqual(await scan(), [], 'the delegated node must match the child')
+  assert.deepEqual(seen, [])
+  node = 'node:delegated-task:command%3Aone'
+  assert.equal((await scan()).length, 1, 'a matching active delegation needs no pending task projection')
+  assert.deepEqual(seen, [child.threadId])
+})
+
+test('long delegated IDs and invalid neighbours do not hide pending approvals', async () => {
+  const command = encodeURIComponent('command:mcp:' + 'a'.repeat(36) + ':delegate-task:'
+    + encodeURIComponent('読'.repeat(256)))
+  const itemId = 'turn-item:delegated-task:' + command
+  assert.ok(itemId.length > 2048)
+  const ids = ['short', 'thread:delegated-task:' + command]
+  const base = { projectId: 'app', title: 'Review', status: 'waiting', archived: false, settled: false,
+    pendingRequestCount: 0, providerInstanceId: 'codex', model: 'model', updatedAt: '2026-12-27T12:00:00.000Z' }
+  const children = ids.map(threadId => ({ ...base, threadId, parentThreadId: 'parent',
+    relationshipToParent: 'subagent' }))
+  const client = new DevT3Client(async (tool, args) => {
+    if (tool === 't3_thread_list') return { isError: false, content: [], structuredContent: {
+      projectId: 'app', nextCursor: null, threads: [{ threadId: null }, ...children],
+    } }
+    assert.equal(tool, 't3_thread_read')
+    if (args.threadId === 'parent') return { isError: false, content: [], structuredContent: {
+      thread: { ...base, threadId: 'parent', latestRunId: 'turn', activeRunId: null,
+        pendingBackgroundTasks: ids.map(childThreadId => ({ kind: 'subagent', childThreadId, runId: 'turn' })) },
+      items: [{ sourceThreadId: 'parent', visibility: 'local', itemId, subagentId: 'node:delegated-task:' + command,
+        runId: 'turn', type: 'subagent', position: 1, status: 'running', title: null, text: null,
+        textTruncated: false, updatedAt: base.updatedAt }], hasMore: false, nextPosition: null,
+    } }
+    const child = children.find(c => c.threadId === args.threadId)!
+    const runId = 'run:thread:' + encodeURIComponent(child.threadId) + ':ordinal:1'
+    return { isError: false, content: [], structuredContent: {
+      thread: { ...child, activeRunId: runId, latestRunId: runId, pendingRequestCount: 1 },
+      items: [{ sourceThreadId: child.threadId, visibility: 'local', itemId: 'approval:' + runId,
+        type: 'approval_request', status: 'pending', runId }], hasMore: false, nextPosition: null,
+    } }
+  }, async () => {})
+  const parent = await client.read('parent', { limit: 1 })
+  assert.equal(parent.items[0]?.itemId, itemId)
+  const keys = await client.childApprovalKeys(parent.thread)
+  assert.equal(new Set(keys).size, 2)
+  assert.ok(keys.every(key => /^[a-f0-9]{64}$/.test(key)))
 })
