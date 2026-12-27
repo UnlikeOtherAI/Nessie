@@ -33,7 +33,7 @@
       "W sekcji Dev otwórz lokalną sesję T3 Code, aby przeczytać wcześniejsze wiadomości, wysłać instrukcje lub zatrzymać wykonywanie zadania. Nie musisz logować się ponownie. Gdy przewijasz sesję T3 Code w górę, starsze wiadomości wczytują się automatycznie.",
       "<strong>Wątek, który Nessie uruchamia dla zgłoszenia, to zwykły wątek T3 Code.</strong> Widać go w aplikacjach T3 Code obok innych wątków programisty, a jego nazwa pochodzi od projektu i zadania, na przykład <strong>Strona internetowa: Naprawa formularza logowania</strong>. Jeden wątek wykonuje całe zgłoszenie: kod, testy i ocenę zmiany. W zgłoszeniu widać gałąź roboczą i model użyty przy ostatnim uruchomieniu. Po utracie połączenia wznów tę samą sesję. Po każdym wysłaniu zmian poprzednia ocena traci ważność. Właściciel komputera zatwierdza każdy wniosek o konfigurację osobno. W sekcji Dev wątki zgłoszeń są tylko do odczytu."
     ],
-    "native": "Dev pokazuje sesje T3 Code. Sesje programistyczne uruchamiane przez sam Nessie Computer działają jak dotąd: otwórz je ze zgłoszenia albo z rozmowy, która je uruchomiła. Jeśli sesja w wersji internetowej nie odświeży się, przed odpowiedzią wybierz <strong>Retry</strong>."
+    "native": "Dev pokazuje sesje T3 Code. Sesje programistyczne uruchamiane przez sam Nessie Computer działają jak dotąd: otwórz je ze zgłoszenia albo z rozmowy, która je uruchomiła. Jeśli sesja w wersji internetowej nie odświeży się, przed odpowiedzią wybierz <strong>Spróbuj ponownie</strong>."
   },
   "work": {
     "title": "Zobacz, które zgłoszenia są rozwijane",
@@ -108,7 +108,7 @@
   },
   "availability": {
     "title": "Ustaw, kiedy i ile pracuje maszyna",
-    "intro": "Otwórz maszynę z <strong>Machines</strong> i wybierz kartę <strong>Availability</strong>. Zmiany zapisują się na bieżąco. Jeśli ustawienia w wersji internetowej się nie wczytają, wybierz <strong>Retry</strong> na tej samej karcie.",
+    "intro": "Otwórz maszynę z <strong>Machines</strong> i wybierz kartę <strong>Availability</strong>. Zmiany zapisują się na bieżąco. Jeśli ustawienia w wersji internetowej się nie wczytają, wybierz <strong>Spróbuj ponownie</strong> na tej samej karcie.",
     "steps": [
       "W <strong>What this machine is</strong> (Czym jest ta maszyna) wybierz <strong>A personal computer</strong> (Komputer osobisty; praca właściciela ma pierwszeństwo) albo <strong>A team machine</strong> (Maszyna zespołu; do pracy zespołu, zgłoszenia trafiają tu najpierw).",
       "W <strong>Coding sessions</strong> opcja <strong>Agents may work on tickets here</strong> (Agenci mogą tu pracować nad zgłoszeniami) włącza i wyłącza pracę nad zgłoszeniami.",
