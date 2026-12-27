@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Restore the Local Ollama browser check",
+  "changes": [
+    "Supply the test viewer the model chip needs to load. Check both private plan labels, the current Computers link and the agent’s Repair destination."
+  ]
+}
