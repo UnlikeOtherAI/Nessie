@@ -22,10 +22,8 @@ The classifier's fixed engagement, reply-depth, and placement questions are
 separate from these custom questions.
 
 When enabled, a human message is evaluated once through Ledger's
-`POST /v1/vercel/evaluate` with model `typesafe-ai/jev`. That is Ledger's
-unified `vercel` connector, so the installation's token grant must name its
-`evaluate` endpoint and the model; the separate `vercel-evaluate` service this
-once called was never enabled, and Ledger has removed it. The worker
+`POST /v1/typesafe/systemone` with model `jev-latest`. Grant the runtime token
+the TypeSafe `systemone` endpoint and that model in Ledger. The worker
 reuses the installation's Ledger URL, credential, signed identity and usage
 sink. Installations using a direct provider endpoint must configure Ledger
 before enabling the policy. The classifier remains separate from the agent's

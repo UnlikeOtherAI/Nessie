@@ -110,7 +110,7 @@ test('the largest check there can be is one Jev reads', async () => {
   await checkMemorySave(jev({}, asked), { held, latestMessage: 'č'.repeat(400), proposed: 'ž'.repeat(400),
     replacing: true, wish: true })
   assert.ok(Object.keys(asked[0]!.questions).length > MAX_HELD_COMPARED)
-  assert.doesNotThrow(() => serializeDecisionRequest('typesafe-ai/jev', asked[0]!.state, asked[0]!.questions))
+  assert.doesNotThrow(() => serializeDecisionRequest('jev-latest', asked[0]!.state, asked[0]!.questions))
 })
 
 const READ = { missed: false, notTheirs: false, passing: false, replaces: [], sameAs: null, separate: [],

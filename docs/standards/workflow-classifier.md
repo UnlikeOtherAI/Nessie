@@ -118,10 +118,10 @@ A completed classify step's output is bindable by later steps on its paths:
 ## Evaluation
 
 The decision model is reached through Ledger on the installation's credential,
-signed identity and usage sink. Today that is `typesafe-ai/jev` on
-`POST /v1/vercel/evaluate` — the path
-[channel decisions](channel-decision-policy.md) use — and its three question
-types (`choice`, `boolean`, `score`) are the step's three answer types. An
+signed identity and usage sink. The [channel decision client](channel-decision-policy.md)
+sends `jev-latest` to `POST /v1/typesafe/systemone`. It translates a workflow
+boolean into a native `noul` question and returns the probability. Choice
+and score keep their native shapes. An
 installation on a direct provider endpoint has no decision model: the step
 fails with a message that says so, and never falls back to a generative model.
 The same holds for a model error, a timeout, or an answer naming an option the

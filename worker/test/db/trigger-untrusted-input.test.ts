@@ -45,7 +45,7 @@ runDatabaseTest('untrusted intake stays isolated under forced clear, replay, rev
   await screen(first.id)
   assert.equal(calls, 1)
   const result = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: first.id } })
-  assert.deepEqual(result.payload, { kind: 'untrustedInput', rubric: 1, model: 'typesafe-ai/jev',
+  assert.deepEqual(result.payload, { kind: 'untrustedInput', rubric: 1, model: 'jev-latest',
     outcome: 'clear', category: 'Events' })
   await dispatchWebhookTrigger(prisma, { triggerId: trigger.id, launchRevision: trigger.launchRevision,
     dedupeKey: randomUUID(), payload: { text: 'ordinary dispatcher' } }, s.admission)

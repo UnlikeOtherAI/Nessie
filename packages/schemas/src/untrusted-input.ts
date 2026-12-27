@@ -1,3 +1,4 @@
+import { JEV_MODEL_ID } from './decision-model.js'
 import { z } from 'zod'
 
 export const UNTRUSTED_INPUT_TOPIC = 'trigger.untrusted-input'
@@ -35,6 +36,6 @@ export const UntrustedInputReceiptSchema = z.object({
   category: category.optional(),
   recordId: z.string().uuid().optional(),
   rubric: z.literal(1),
-  model: z.literal('typesafe-ai/jev'),
+  model: z.enum(['typesafe-ai/jev', JEV_MODEL_ID]),
 }).strict()
 export type UntrustedInputReceipt = z.infer<typeof UntrustedInputReceiptSchema>
