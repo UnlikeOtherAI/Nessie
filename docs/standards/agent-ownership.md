@@ -51,7 +51,11 @@
   channel record names no person on the other side (`dmUserId` is null,
   `isPrivateAgentHomeDmKey`): its key ends in two ids like two people's DM, and
   reading the agent's id as a person's sent the room's title star to a user
-  favourite that could not exist. Deactivating its
+  favourite that could not exist. Conversation lists, search and single reads
+  use the current agent name for the viewer's own automatically named private
+  or shared agent DM. Only the General thread takes its title from the room.
+  A room with a custom slug keeps its label, and authored thread titles stay
+  intact even when they match an earlier agent name. Deactivating its
   owner pauses only its triggers and records one aggregate audit transition;
   the administrative Members surface receives the count through
   `GET /api/v1/agents/paused-private-count` and never private rows or names;

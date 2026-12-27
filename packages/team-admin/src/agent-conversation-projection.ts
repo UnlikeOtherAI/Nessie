@@ -29,6 +29,7 @@ export const conversationThreadSelect = {
     select: {
       id: true,
       label: true,
+      slug: true,
       type: true,
       systemChannelType: true,
       team: { select: { project: { select: { channelRoot: true, name: true } } } },
