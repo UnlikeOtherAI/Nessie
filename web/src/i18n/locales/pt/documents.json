@@ -449,6 +449,7 @@
         "Nas apps para telemóvel abre-se o menu de partilha, onde escolhe onde guardar ou enviar o ficheiro. Em um navegador, o arquivo passa pelos downloads do navegador."
       ],
       "after": [
+        "Se a transferência no navegador falhar, mantenha o ficheiro aberto e volte a premir <strong>Baixar</strong>.",
         "As apps para telemóvel transferem até 60 MiB de cada vez. Para mais, use um navegador."
       ]
     },

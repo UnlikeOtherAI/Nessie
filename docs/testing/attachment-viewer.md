@@ -25,6 +25,12 @@ scroll geometry as canvases enter and leave the viewport. Zoomed pages
 scroll within the preview rather than widening the overlay or chat. Download
 errors remain visible and retryable from the same header button.
 
+The Docs file action bar, HTML file menu and unavailable-preview button share
+the attachment viewer's download handling. A failure appears under the Docs
+header and clears on retry. The attachment viewer journey checks a failed PDF
+download and a byte-for-byte retry. The audio journey checks the same recovery
+from an unavailable preview.
+
 Browser-local authored/generated files may supply `ViewableAttachment.localBlob`
 instead of a download route. The same viewer classifies their bytes, renders
 HTML/SVG as inert text, bounds text to 512 KiB, and sends downloads through

@@ -449,6 +449,7 @@
         "Tālruņa lietotnēs atveras kopīgošanas izvēlne, kurā izvēlaties, kur failu saglabāt vai nosūtīt. Pārlūkprogrammā fails tiek lejupielādēts, izmantojot pārlūkprogrammas lejupielādes."
       ],
       "after": [
+        "Ja lejupielāde pārlūkā neizdodas, atstājiet failu atvērtu un vēlreiz nospiediet <strong>Download</strong>.",
         "Tālruņa lietotnes vienā reizē lejupielādē līdz 60 MiB. Vairāk lejupielādējiet pārlūkā."
       ]
     },

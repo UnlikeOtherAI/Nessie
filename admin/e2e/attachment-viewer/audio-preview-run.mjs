@@ -121,6 +121,17 @@ try {
       await page.getByRole('button', { name: 'Download', exact: true }).first().waitFor()
       assert.equal(await page.getByText('Loading preview…', { exact: true }).count(), 0)
       await shot(next)
+      if (next === 'failed') {
+        const fallback = page.locator('.admin-page-body').getByRole('button', { name: 'Download', exact: true })
+        await fallback.click()
+        const failure = page.getByRole('alert').filter({ hasText: 'Could not download this file. Try again.' })
+        await failure.waitFor()
+        state = 'audio'
+        const retried = page.waitForEvent('download')
+        await fallback.click()
+        assert.deepEqual(await readFile(await (await retried).path()), wav)
+        await failure.waitFor({ state: 'detached' })
+      }
       if (next === 'unsupported') {
         const downloaded = page.waitForEvent('download')
         await page.getByRole('button', { name: 'Download', exact: true }).first().click()

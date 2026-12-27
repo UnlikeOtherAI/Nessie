@@ -449,6 +449,7 @@
         "V aplikáciách pre telefóny sa otvorí ponuka zdieľania, kde vyberiete, kam súbor uložiť alebo poslať. V prehliadači súbor prejde cez sťahovanie prehliadača."
       ],
       "after": [
+        "Ak sťahovanie v prehliadači zlyhá, nechajte súbor otvorený a znova stlačte <strong>Stiahnuť</strong>.",
         "Aplikácie pre telefóny stiahnu naraz najviac 60 MiB. Na viac použite prehliadač."
       ]
     },

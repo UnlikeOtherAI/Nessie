@@ -449,6 +449,7 @@
         "A les aplicacions per a telèfon s’obre el menú de compartir, on trieu on desar o enviar el fitxer. En un navegador, el fitxer passa per les baixades del navegador."
       ],
       "after": [
+        "Si falla la baixada al navegador, torneu a prémer <strong>Baixa</strong> amb el fitxer obert.",
         "Les aplicacions per a telèfon baixen fins a 60 MiB d’un cop. Per a més, feu servir un navegador."
       ]
     },

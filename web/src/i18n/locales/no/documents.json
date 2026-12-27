@@ -449,6 +449,7 @@
         "I mobilappene åpnes delingsmenyen, der du velger hvor filen skal lagres eller sendes. I en nettleser går filen gjennom nettleserens nedlastinger."
       ],
       "after": [
+        "Hvis nedlastingen i nettleseren mislykkes, lar du filen stå åpen og trykker på <strong>Last ned</strong> igjen.",
         "Mobilappene laster ned opptil 60 MiB om gangen. Bruk en nettleser for mer."
       ]
     },

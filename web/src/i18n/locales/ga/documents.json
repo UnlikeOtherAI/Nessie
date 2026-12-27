@@ -449,6 +449,7 @@
         "Sna haipeanna fóin osclaítear an roghchlár comhroinnte, áit a roghnaíonn tú cá sábhálfar nó cá seolfar an comhad. I mbrabhsálaí, téann an comhad trí íoslódálacha do bhrabhsálaí."
       ],
       "after": [
+        "Má theipeann ar an íoslódáil sa bhrabhsálaí, fág an comhad ar oscailt agus brúigh <strong>Download</strong> arís.",
         "Íoslódálann na haipeanna fóin suas le 60 MiB ag an am. Le haghaidh tuilleadh, úsáid brabhsálaí."
       ]
     },

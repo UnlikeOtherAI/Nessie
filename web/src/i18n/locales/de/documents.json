@@ -449,6 +449,7 @@
         "In den Telefon-Apps öffnet sich das Teilen-Menü, in dem du wählst, wohin die Datei gespeichert oder gesendet wird. Im Browser wird die Datei über dessen Downloadfunktion gespeichert."
       ],
       "after": [
+        "Wenn der Download im Browser fehlschlägt, klicke in der geöffneten Datei erneut auf <strong>Herunterladen</strong>.",
         "Die Telefon-Apps laden höchstens 60 MiB auf einmal herunter. Für mehr verwende einen Browser."
       ]
     },

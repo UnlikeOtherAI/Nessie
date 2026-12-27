@@ -449,6 +449,7 @@
         "Í símaforritunum opnast deilingarvalmyndin þar sem þú velur hvar skráin er vistuð eða hvert hún er send. Í vafra fer skráin í niðurhal vafrans."
       ],
       "after": [
+        "Ef niðurhalið mistekst í vafranum skaltu hafa skrána opna og ýta aftur á <strong>Download</strong>.",
         "Símaforritin sækja allt að 60 MiB í einu. Notaðu vafra fyrir meira."
       ]
     },

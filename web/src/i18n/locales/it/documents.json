@@ -449,6 +449,7 @@
         "Nelle app per telefono si apre il menu di condivisione, dove scegli dove salvare o inviare il file. In un browser, il file passa attraverso i download del browser."
       ],
       "after": [
+        "Se il download nel browser non riesce, lascia aperto il file e premi di nuovo <strong>Download</strong>.",
         "Le app per telefono scaricano fino a 60 MiB alla volta. Per di più, usa un browser."
       ]
     },

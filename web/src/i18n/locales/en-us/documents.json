@@ -449,6 +449,7 @@
         "In the phone apps, the share sheet opens, where you choose where to save or send the file. In a browser, the file goes through your browser’s downloads."
       ],
       "after": [
+        "If a download fails in your browser, keep the file open and press <strong>Download</strong> again.",
         "The phone apps download up to 60 MiB at a time. For more, use a browser."
       ]
     },

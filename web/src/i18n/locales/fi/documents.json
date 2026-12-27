@@ -449,6 +449,7 @@
         "Puhelinsovelluksissa avautuu jakovalikko, jossa valitset, minne tiedosto tallennetaan tai lähetetään. Selaimessa tiedosto kulkee selaimesi lataukset läpi."
       ],
       "after": [
+        "Jos lataus selaimessa epäonnistuu, pidä tiedosto auki ja paina uudelleen <strong>Lataa</strong>.",
         "Puhelinsovellukset lataavat enintään 60 MiB kerrallaan. Käytä suurempiin selainta."
       ]
     },

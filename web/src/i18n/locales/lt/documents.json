@@ -449,6 +449,7 @@
         "Telefono programėlėse atsidaro bendrinimo meniu, kuriame pasirenkate, kur failą išsaugoti ar nusiųsti. Naršyklėje failas siunčiamas per naršyklės atsisiuntimus."
       ],
       "after": [
+        "Jei naršyklėje nepavyko atsisiųsti failo, palikite jį atvertą ir dar kartą paspauskite <strong>Atsisiųsti</strong>.",
         "Telefono programėlės vienu kartu atsisiunčia iki 60 MiB. Daugiau atsisiųskite naršyklėje."
       ]
     },

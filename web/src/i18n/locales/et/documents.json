@@ -449,6 +449,7 @@
         "Telefonirakendustes avaneb jagamismenüü, kus valite, kuhu fail salvestada või saata. Brauseris liigub fail brauseri allalaadimistesse."
       ],
       "after": [
+        "Kui allalaadimine brauseris ebaõnnestub, jätke fail avatuks ja vajutage uuesti nuppu <strong>Download</strong>.",
         "Telefonirakendused laadivad korraga alla kuni 60 MiB. Suurema jaoks kasutage brauserit."
       ]
     },

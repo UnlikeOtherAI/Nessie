@@ -449,6 +449,7 @@
         "In de telefoonapps opent het deelmenu, waar je kiest waar je het bestand opslaat of naartoe stuurt. In een browser gaat het bestand via de downloads van je browser."
       ],
       "after": [
+        "Als het downloaden in je browser mislukt, laat het bestand dan open en klik opnieuw op <strong>Downloaden</strong>.",
         "De telefoonapps downloaden maximaal 60 MiB per keer. Gebruik voor meer een browser."
       ]
     },

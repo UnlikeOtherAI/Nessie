@@ -449,6 +449,7 @@
         "W aplikacjach na telefon otwiera się menu udostępniania, w którym wybierasz, gdzie zapisać lub wysłać plik. W przeglądarce plik trafia do pobierania w przeglądarce."
       ],
       "after": [
+        "Jeśli pobieranie w przeglądarce się nie powiedzie, pozostaw plik otwarty i ponownie naciśnij <strong>Download</strong>.",
         "Aplikacje na telefon pobierają jednorazowo do 60 MiB. Aby pobrać więcej, użyj przeglądarki."
       ]
     },
