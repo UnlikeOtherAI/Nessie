@@ -75,4 +75,7 @@ test('Android build gradle, R8 properties, ProGuard rules, and MainApplication p
   const mainApp = `class MainApplication : Application() {\n  override fun onCreate() {\n    super.onCreate()\n    SoLoader.init(this, false)\n  }\n}\n`
   const patched = plugin.patchMainApplication(plugin.patchMainApplication(mainApp))
   assert.equal(patched.match(/getProcessName\(\) != packageName/g)?.length, 1)
+  assert.match(patched, /OkHttpClientProvider\.setOkHttpClientFactory/)
+  assert.match(patched, /CookieJarContainer/)
+  assert.match(patched, /\$\{item\.domain\}\|\$\{item\.path\}\|\$\{item\.name\}/)
 })
