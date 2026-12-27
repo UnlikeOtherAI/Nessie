@@ -304,10 +304,18 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   assert.equal((await readWriter(prisma, sessionId))?.sessionId, threadB.threadId)
   threadB.movedTo.threadId = handedA.threadId
   handedA.pending = 2
+  woke = 0
+  const pollMoved = () => checkDevThreadRequest(prisma, { id: sessionId, workId: work.id, triggerId: seed.triggerId,
+    instanceId: envB.instance.id }, { resolve: async () => null }, seam, connect, routes, { ring: encryption })
+  await pollMoved()
+  await pollMoved()
+  assert.equal(woke, 1, 'one import inspection wake, without closing an unresolved writer')
+  assert.equal((await prisma.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })).state, 'idle')
   const busy = await inspect()
   assert.ok('candidates' in busy && busy.status === 'busy')
   assert.equal(busy.candidates[0]?.pending, 2)
   assert.ok(!JSON.stringify(busy).includes('secret human'))
+  assert.match(JSON.stringify(busy), /Continued after handoff on A/)
   await assert.rejects(runDevThread('dev_thread_recover', { sessionId, importToken: busy.candidates[0]!.importToken },
     ctx, connect, routes), /Do not launch/)
   assert.equal((await readWriter(prisma, sessionId))?.sessionId, threadB.threadId)

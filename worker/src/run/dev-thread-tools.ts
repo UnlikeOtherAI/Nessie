@@ -92,11 +92,12 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     if (!writer) throw new Error('No writer reservation for this session.')
     return moveTicketThread(ctx, writer, link, auth, args, connect, readRoutes)
   }
+  let unresolved = false
   const tryFollowHandoff = async (destination?: { environmentId: string; threadId: string } | null) => {
     if (!writer || ended || coordinated?.kind === 'session' || !route || !ctx.executorCommandEncryptionSecret) return null
     const moved = await followHandedOffSession({
       db: prisma, writer, link, route, readRoutes, destination, resolver: mcpSecrets.resolver,
-      connect, encryption: ctx.executorCommandEncryptionSecret,
+      connect, encryption: ctx.executorCommandEncryptionSecret, unresolved: () => { unresolved = true },
       triggerId: auth.triggerId, ownerUserId: auth.ownerUserId,
     })
     if (!moved) return null
@@ -150,6 +151,9 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       if (page.thread.movedTo || page.thread.archived || page.thread.settled || page.thread.readOnly) {
         const moved = await tryFollowHandoff(page.thread.movedTo)
         if (moved) return moved
+        if (unresolved && (page.thread.archived || page.thread.movedTo)) {
+          throw new Error('This T3 thread was retired or moved. Inspect dev_thread_read with imports:true. Do not launch another writer.')
+        }
       }
       return page
     } catch (error) {

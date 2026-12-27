@@ -116,11 +116,12 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   if (coordinated && writer && coordination) await checkQueuedContribution({
     prisma: db, writer, link, session: coordinated, humanAuthority: coordination.humanAuthority,
   })
+  let unresolved: string | undefined
   const tryFollowHandoff = async (destination?: { environmentId: string; threadId: string } | null) => {
     if (!writer || coordinated?.kind === 'session' || !route || !coordination?.ring) return false
     const moved = await followHandedOffSession({
       db, writer, link, route, readRoutes: routes, destination, resolver, connect,
-      encryption: coordination.ring, triggerId, ownerUserId: null,
+      encryption: coordination.ring, triggerId, ownerUserId: null, unresolved: key => { unresolved = key },
     })
     if (!moved) return false
     Object.assign(writer, moved.writer)
@@ -163,9 +164,10 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     if (!lost || !await tryFollowHandoff()) throw error
     raw = await client.read(link.threadId!, { limit: 100, afterPosition: link.pollPosition ?? undefined }, 50)
   }
-  if (raw.thread.movedTo) return
-  if (writer) Object.assign(writer, await followSession(db, client, writer, link, raw))
-  if (writer && route) {
+  if (!raw.thread.movedTo && !raw.thread.archived) unresolved = undefined
+  if (raw.thread.movedTo && !unresolved) return
+  if (writer && !unresolved) Object.assign(writer, await followSession(db, client, writer, link, raw))
+  if (writer && route && !unresolved) {
     const synced = await followThreadConfig(db, writer, link, route, raw, coordination?.ring)
     if (synced.changed) {
       Object.assign(writer, synced.writer)
@@ -186,16 +188,17 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   }
   const { snapshot, requestIds } = observeDevThread(link, writer
     ? { ...page, items: page.items.filter(item => item.runId === writer.lastRunId) } : page)
-  const progress = writer
+  const progress = writer && !unresolved
     ? await readProgress(db, client, writer, link, page, coordination?.humanAuthority).catch(() => null)
     : null
   // A completed parent can still have children doing real work. Only the
   // current writer's final receipt (or explicit closure) ends supervision.
-  const finished = !raw.hasMore && writer?.lastRunId && !t3TurnBusy(thread)
+  const finished = !unresolved && !raw.hasMore && writer?.lastRunId && !t3TurnBusy(thread)
     ? page.recentRuns?.find(r => r.runId === writer.lastRunId
       && ['completed', 'failed', 'cancelled', 'interrupted', 'rolled_back'].includes(r.status))?.status
         ?? (closed ? 'closed' : undefined)
     : undefined
+  if (unresolved) requestIds.splice(0, requestIds.length, 'import:' + unresolved)
   if (finished && writer) requestIds.push('turn:' + writer.lastRunId)
   const fence = { id, threadId: link.threadId, turnKey: link.turnKey, requestCheckAt: link.requestCheckAt,
     updatedAt: link.updatedAt }
@@ -208,13 +211,13 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     if (!fresh || fresh.launchRevision !== current.launchRevision) return
     if (writer) await currentWriter(tx, writer, link, routes, true)
     const updated = await tx.devThreadLink.updateMany({ where: fence, data: {
-      ...snapshot, pollPosition: raw.nextPosition ?? link.pollPosition,
+      ...(unresolved ? { state: 'idle' } : snapshot), pollPosition: raw.nextPosition ?? link.pollPosition,
     } })
     if (!updated.count) return
     const active = writer && coordinated ? await coordinationSession(tx, writer) : null
     if (coordinated && active?.status !== 'open') return
-    if (writer && !raw.hasMore) await recordThreadEvidence(tx, writer, page)
-    const observed = active && writer
+    if (!unresolved && writer && !raw.hasMore) await recordThreadEvidence(tx, writer, page)
+    const observed = !unresolved && active && writer
       ? await recordCoordinationObservations(tx, writer, active, page, pending, finished)
       : requestIds
     const quiet = writer && await persistProgress(tx, writer, page, progress)
@@ -236,8 +239,10 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
       trigger: prepared, task: { id: taskId, projectId }, workId, deliveryId: delivery.id,
       reason: 't3_request', machineLess: false, resumes: false, untrusted: false,
       event: { id, kind: 'workflow', eventType: 't3_request', createdAt: new Date(), described: {
-        summary: quiet ? 'T3 Code has been quiet' : finished ? 'T3 Code ended a turn' : 'T3 Code needs an answer',
-        text: quiet ? `Session ${id} has shown no activity for at least 15 minutes. Check dev_thread_read once. `
+        summary: unresolved ? 'Verify a moved T3 session' : quiet ? 'T3 Code has been quiet' : finished ? 'T3 Code ended a turn' : 'T3 Code needs an answer',
+        text: unresolved ? `Inspect session ${id} with dev_thread_read and imports:true. Check pending work and access. `
+          + 'Only relink a verified idle destination. Never replace a busy or uncertain writer. Verify merged PRs separately.'
+          : quiet ? `Session ${id} has shown no activity for at least 15 minutes. Check dev_thread_read once. `
           + 'Leave running builds, tests or delegated work alone. Steer the same writer only if blocked. '
           + 'Do not start a second writer or schedule polling reminders.'
           : finished ? `T3 Code reported ${finished} for a turn in session ${id}. Read the result with dev_thread_read. `
@@ -257,7 +262,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
       data: { status: 'delivered', deliveredAt } })
     await tx.agentTrigger.update({ where: { id: triggerId }, data: { lastFiredAt: deliveredAt } })
   })
-  if (!raw.hasMore) await drain()
+  if (!unresolved && !raw.hasMore) await drain()
 }
 
 export function startDevThreadRequests(deps: Pick<WorkerSweepDeps,
