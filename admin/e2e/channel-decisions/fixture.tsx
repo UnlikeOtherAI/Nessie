@@ -11,8 +11,9 @@ import { initializeLocalization } from '../../src/i18n/i18n'
 import { detailsPath } from '../../src/components/features/channels/details/details-sections'
 import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
 import type { AgentRecord, ChannelRecord } from '../../src/lib/api-client'
+import { activateTeamContent } from '../../src/lib/team-content-context'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
-import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import '../../src/styles.css'
 
 /**
@@ -71,13 +72,21 @@ const agents = [{
   id: AGENT_ID, name: 'Decision keeper', role: 'Keeps the decision log', status: 'idle',
   visibility: 'team', channelIds: [stored.id],
 }] as unknown as AgentRecord[]
+// Keep the seeded directory and its observer in one team. Restoring a browser
+// account after mount can discard the query under the open Details panel.
+const context = { organizationId: stored.organizationId, teamId: stored.teamId }
+const user = { id: uuid(6), displayName: 'Channel reader', roleIds: ['member'] }
+activateTeamContent({ apiOrigin: location.origin, userId: user.id, ...context })
+const session = {
+  token: null, me: { context, user, auth: { providerType: 'local-bootstrap' } },
+} as unknown as AuthSessionContextValue
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 queryClient.setQueryData(channelKeys.all, [stored])
 
 const Conversation = () => {
   const navigate = useNavigate()
   const location = useLocation()
-  const channel = useChannels({ enabled: false }).data?.[0] ?? stored
+  const channel = useChannels({ enabled: false }).data?.[0]
   useEffect(() => {
     Object.assign(window, {
       __channelDecisionsFixture: {
@@ -93,6 +102,7 @@ const Conversation = () => {
       },
     })
   }, [])
+  if (!channel) throw new Error('The simulated channel left the directory')
   return (
     <main className="min-h-screen bg-[var(--bg)] p-4 text-[color:var(--tx)]">
       <h1 className="mb-4 text-lg font-semibold">#{channel.label}</h1>
@@ -111,7 +121,7 @@ const Conversation = () => {
         boundAgents={agents}
         channel={channel}
         channelUsers={[]}
-        currentUserId={uuid(6)}
+        currentUserId={user.id}
         onClose={() => void navigate(`/channels/${channel.id}`)}
         onOpenTool={() => {}}
         personalAssistantPresences={[]}
@@ -140,10 +150,10 @@ router.subscribe((state) => {
 await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
-    <AuthSessionProvider>
+    <AuthSessionContext.Provider value={session}>
       <ApiClientProvider client={client}>
         <RouterProvider router={router} />
       </ApiClientProvider>
-    </AuthSessionProvider>
+    </AuthSessionContext.Provider>
   </QueryClientProvider>,
 )
