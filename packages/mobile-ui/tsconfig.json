@@ -15,5 +15,5 @@
     "verbatimModuleSyntax": true,
     "noEmit": true
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "tests/**/*.ts"]
+  "include": ["shell.ts", "src/**/*.ts", "src/**/*.tsx", "tests/**/*.ts"]
 }

@@ -115,10 +115,10 @@ export const STORES = [
   ['mobile/modules/nessie-live-progress/android/src/main/java/works/nessie/progress/LiveProgressMemory.kt', 1, 'device'],
 
   [`${DICTATION_ANDROID}DictationCore.kt`, 3, 'phone'],
-  [`${DICTATION_ANDROID}DictationEngine.kt`, 5, 'phone'],
+  [`${DICTATION_ANDROID}DictationEngine.kt`, 7, 'phone'],
   [`${DICTATION_ANDROID}DictationKeyboard.kt`, 6, 'phone'],
   [`${DICTATION_ANDROID}DictationModel.kt`, 1, 'phone'],
-  [`${DICTATION_ANDROID}NessieDictationModule.kt`, 3, 'phone'],
+  [`${DICTATION_ANDROID}NessieDictationModule.kt`, 4, 'phone'],
   [`${DICTATION_ANDROID}SharedEngine.kt`, 10, 'phone'],
 
   // The people who are here (`people.ts`), the billing reminder each of them closed, the announcement this

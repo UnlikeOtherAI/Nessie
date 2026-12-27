@@ -54,4 +54,14 @@ class PageReadCacheTest {
         assertNull(PageReadCache.get(adminFinance, "FinancePageKt\$1", "issuer"))
         assertNull(PageReadCache.get(record, "RecordFinanceKt\$1", "balances"))
     }
+
+    @Test fun trimMemoryDropsCachedEntriesWithoutClearingMutations() {
+        val scope = PageCacheScope("gen-1", "/channels", "owner-1")
+        PageReadCache.put(scope, "ChannelsPageKt\$1", "list", "cached", nowMs = 1000L)
+        PageReadCache.noteMutation("gen-1", nowMs = 1500L)
+        PageReadCache.trimMemory()
+        assertNull(PageReadCache.get(scope, "ChannelsPageKt\$1", "list"))
+        PageReadCache.put(scope, "ChannelsPageKt\$1", "list", "older", nowMs = 1200L)
+        assertFalse(PageReadCache.isFresh(scope, PageReadCache.get(scope, "ChannelsPageKt\$1", "list"), nowMs = 2000L))
+    }
 }
