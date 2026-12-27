@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See who’s working on a ticket in chat",
+  "changes": [
+    "A ticket update moves the same card below the latest chat message. The 👀 reaction shows when the assigned agent is working.",
+    "Open the Activity link to see who wrote each comment, with the newest changes first."
+  ]
+}

@@ -28,7 +28,7 @@ runDatabaseTest('SCRIPTED project skill read and one quiet card for a ticket upd
       const read = skillRead(lastTool(messages))
       assert.equal(read.receipt.releaseId, guide.releaseId)
       assert.equal(read.receipt.nextOffset, null)
-      assert.ok(read.body.includes('Never add a ticket number'))
+      assert.ok(read.body.includes('Never answer a question with ✅'))
       assert.ok(read.body.includes('automatically moves the same quiet card'))
       assert.ok(read.body.includes('Never send a second progress message'))
       assert.ok(read.body.includes('finish with just ✅'))

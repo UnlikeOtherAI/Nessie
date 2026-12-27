@@ -3,7 +3,7 @@
   "audience": "system",
   "title": "Follow ticket progress in chat",
   "changes": [
-    "When a ticket changes, its card moves below the latest chat message without an alert or unread badge. The 👀 reaction shows when the agent is working. Open Activity to see who made each change, newest first.",
+    "Agents update a ticket card in chat without sending an alert or adding to your unread count. Open Activity to see comments and changes, newest first.",
     "Questions that need your answer still arrive as replies."
   ]
 }

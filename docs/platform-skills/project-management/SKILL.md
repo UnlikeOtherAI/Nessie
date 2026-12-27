@@ -192,16 +192,12 @@ checklist, and `nessie_task_dependency_list` and
 
 ## Final chat response
 
-Answer the person's question if they asked one. For example, if asked
-which browser was tested, name the browser you actually tested. If asked
-why something failed, explain the actual cause. Use words, not an emoji,
-for any request for information.
+Decide what the person still needs.
 
-If no one asked for information, send no update. For routine work your
-entire final output is ✅. Examples of complete responses follow.
-
-- Automatic check recorded in a comment → ✅
-- Status or checklist changed → ✅
-- Still waiting, no change → ✅
-
-Never add a ticket number, summary or explanation after ✅.
+- If all they need is the ticket update, your entire final output is ✅.
+  This includes an automatic check, a recorded comment, a status change
+  and a check where nothing changed. Stop immediately after ✅.
+  Never add a ticket number, summary or explanation after ✅.
+- If they need information, reply in words. Give the specific answer
+  they asked for, even if you also updated a ticket. Include the relevant
+  facts and limits of what you verified. Never answer a question with ✅.
