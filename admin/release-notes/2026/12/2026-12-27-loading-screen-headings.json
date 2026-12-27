@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Screen readers wait for the new page title",
+  "changes": [
+    "On the web, opening People from Computer sessions could announce Computers while People loaded. Nessie now skips the hidden heading and waits for the new one."
+  ]
+}

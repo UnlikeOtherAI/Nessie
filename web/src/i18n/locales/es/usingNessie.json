@@ -6,7 +6,7 @@
         "Cuando abres la dirección de Nessie de tu equipo, empiezas en <strong>Canales</strong>. Usa la navegación de la izquierda en un ordenador o las pestañas de la parte inferior en un teléfono para moverte entre las áreas. En el navegador del teléfono, comprueba <strong>Más</strong> si una pestaña no aparece.",
         "Vuelve a <strong>Canales</strong> para <conversations>retomar una conversación</conversations>, abre <strong>Proyectos</strong> para <projects>encontrar un proyecto</projects> o abre <strong>Documentos</strong> para <documents>encontrar un archivo</documents>.",
         "Usa <strong>Canales recientes</strong> para volver a una conversación que hayas visitado. En un ordenador, usa <strong>Atrás</strong> y <strong>Adelante</strong> en la barra superior para recorrer los lugares por los que has pasado.",
-        "Al cambiar de página en la web, Nessie cancela cualquier anuncio pendiente del lector de pantalla sobre el título de la página anterior."
+        "Al cambiar de página en la web, Nessie cancela cualquier anuncio pendiente del lector de pantalla sobre el título de la página anterior. Si la página nueva aún se está cargando, Nessie espera a que aparezca el título para anunciarlo."
       ]
     },
     "search": {

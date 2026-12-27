@@ -6,7 +6,7 @@
         "Amikor megnyitod a csapatod Nessie-címét, a <strong>Csatornák</strong> részen indulsz. Számítógépen a bal oldali navigációval, telefonon az alsó fülekkel válthatsz a területek között. Telefonos böngészőben nézd meg a <strong>Továbbiak</strong> részt, ha egy fül nem látható.",
         "Térj vissza a <strong>Csatornák</strong> részhez egy <conversations>beszélgetés folytatásához</conversations>, nyisd meg a <strong>Projektek</strong> részt egy <projects>projekt megkereséséhez</projects>, vagy a <strong>Dokumentumok</strong> részt egy <documents>fájl megkereséséhez</documents>.",
         "A <strong>Legutóbbi csatornák</strong> segítségével visszaugorhatsz egy korábban meglátogatott beszélgetéshez. Számítógépen a felső sáv <strong>Vissza</strong> és <strong>Előre</strong> gombjával követheted újra, merre jártál.",
-        "Amikor a webes változatban másik oldalra lép, a Nessie törli az előző oldal címének még függőben lévő képernyőolvasó-bejelentését."
+        "Amikor a webes változatban másik oldalra lép, a Nessie törli az előző oldal címének még függőben lévő képernyőolvasó-bejelentését. Ha az új oldal még töltődik, a Nessie megvárja, amíg megjelenik a címsor, és csak ezután olvassa fel."
       ]
     },
     "search": {

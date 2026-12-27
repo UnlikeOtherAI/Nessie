@@ -53,6 +53,7 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
   // changes (including tab selections) stay on the current screen.
   useLayoutEffect(() => {
     clearScreenAnnouncement()
+    return () => clearScreenAnnouncement()
   }, [location.pathname])
 
   const ledgerRef = useRef<PhoneHistoryLedger | null>(null)

@@ -6,7 +6,7 @@
         "Þegar þú opnar Nessie-vistfang teymisins byrjarðu í <strong>Channels</strong>. Notaðu leiðsögnina vinstra megin í tölvu eða flipana neðst í síma til að fara milli svæða. Í símavafra skaltu athuga <strong>More</strong> ef flipi sést ekki.",
         "Farðu aftur í <strong>Channels</strong> til að <conversations>halda áfram með samtal</conversations>, opnaðu <strong>Projects</strong> til að <projects>finna verkefni</projects> eða opnaðu <strong>Docs</strong> til að <documents>finna skrá</documents>.",
         "Notaðu <strong>Recent channels</strong> til að hoppa aftur í samtal sem þú heimsóttir. Í tölvu skaltu nota <strong>Back</strong> og <strong>Forward</strong> í efstu stikunni til að rekja aftur hvar þú hefur verið.",
-        "Þegar þú skiptir um síðu í vefútgáfunni hættir Nessie við tilkynningu til skjálesarans um titil fyrri síðunnar ef hún er enn í bið."
+        "Þegar þú skiptir um síðu í vefútgáfunni hættir Nessie við tilkynningu til skjálesarans um titil fyrri síðunnar ef hún er enn í bið. Ef nýja síðan er enn að hlaðast bíður Nessie þar til fyrirsögnin birtist áður en hún er lesin upp."
       ]
     },
     "search": {

@@ -6,7 +6,7 @@
         "팀의 Nessie 주소를 열면 <strong>채널</strong>에서 시작합니다. 컴퓨터에서는 왼쪽 탐색을, 휴대폰에서는 하단 탭을 사용해 영역 간을 이동하세요. 휴대폰 브라우저에서 탭이 보이지 않으면 <strong>더 보기</strong>를 확인하세요.",
         "<strong>채널</strong>로 돌아가 <conversations>대화를 계속하거나</conversations>, <strong>프로젝트</strong>를 열어 <projects>프로젝트를 찾거나</projects>, <strong>문서</strong>를 열어 <documents>파일을 찾으세요</documents>.",
         "방문했던 대화로 돌아가려면 <strong>최근 채널</strong>을 사용하세요. 컴퓨터에서는 상단 표시줄의 <strong>뒤로</strong> 및 <strong>앞으로</strong>를 사용해 방문한 위치를 다시 따라가세요.",
-        "웹에서 페이지를 이동하면 Nessie가 이전 페이지 제목에 대한 대기 중인 화면 읽기 프로그램 알림을 취소합니다."
+        "웹에서 페이지를 이동하면 Nessie가 이전 페이지 제목에 대한 대기 중인 화면 읽기 프로그램 알림을 취소합니다. 새 페이지가 아직 로드 중이면 Nessie는 제목이 표시될 때까지 기다렸다가 읽어 줍니다."
       ]
     },
     "search": {

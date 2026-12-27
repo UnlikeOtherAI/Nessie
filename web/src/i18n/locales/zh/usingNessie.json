@@ -6,7 +6,7 @@
         "打开团队的 Nessie 地址后会进入 <strong>Channels</strong>。在计算机上使用左侧导航，在手机上使用底部标签在各区域间移动。手机浏览器中，如果标签不可见，请查看 <strong>More</strong>。",
         "返回 <strong>Channels</strong> <conversations>继续对话</conversations>，打开 <strong>Projects</strong> <projects>查找项目</projects>，或打开 <strong>Docs</strong> <documents>查找文件</documents>。",
         "使用 <strong>Recent channels</strong> 跳回访问过的对话。在计算机上使用顶部栏中的 <strong>Back</strong> 和 <strong>Forward</strong> 回到之前的位置。",
-        "在网页版中切换页面时，Nessie 会取消尚未发送给屏幕阅读器的上一页标题通知。"
+        "在网页版中切换页面时，Nessie 会取消尚未发送给屏幕阅读器的上一页标题通知。 如果新页面仍在加载，Nessie 会等到标题显示后再朗读。"
       ]
     },
     "search": {
