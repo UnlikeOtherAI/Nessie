@@ -59,7 +59,7 @@ const computers = Array.from({ length: count }, (_, index) => ({
 }))
 const projects = Array.from({ length: count }, (_, index) => ({
   id: id(index), name: `Project ${index + 1}`, description: 'A project with members and a clear purpose.',
-  visibility: 'public', access: index === 0 ? 'full' : 'limited', members: [],
+  visibility: index === 1 ? 'protected' : 'public', access: index === 0 ? 'full' : 'limited', members: [],
   ...(index === 0 ? { viewerIsMember: true, project: {
     id: id(index), name: `Project ${index + 1}`, organizationId: id(999),
     avatarEmoji: null, avatarAttachmentId: null, memberCount: 0, createdAt: stamp,

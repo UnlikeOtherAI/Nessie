@@ -15,6 +15,7 @@ import type {
   ExecutorAccessViewWithLocalMcp,
   ExecutorDescriptorRevisionView,
 } from '../../src/facades/executors/local-mcp'
+import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
 
 /**
@@ -270,6 +271,7 @@ const grantingWholeSuite = scenarioName === 'whole-suite-grant'
 const review = REVIEW_SCENARIOS[scenarioName]
 const view = scenarios[scenarioName]
 
+await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <ApiClientProvider client={client}>

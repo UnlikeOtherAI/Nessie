@@ -56,6 +56,11 @@ try {
         assert.equal(await limited.getAttribute('tabindex'), null)
         await limited.click()
         assert.ok(page.url().includes('surface=projects'))
+        // A team member can read a public board without joining its project.
+        const readable = page.getByRole('button', { name: 'Open Project 3', exact: true })
+        await readable.click()
+        await page.waitForURL('**/projects/00000000-0000-4000-8000-000000000003')
+        await page.goto(`${ADMIN_URL}/e2e/index-consistency/index.html?surface=projects&native=1`)
         await page.getByRole('button', { name: 'Open Project 1', exact: true }).click()
         assert.ok(page.url().endsWith('/projects/00000000-0000-4000-8000-000000000001'))
         await page.goto(`${ADMIN_URL}/e2e/index-consistency/index.html?surface=projects&native=1`)
