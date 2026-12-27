@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Choose a folder each time you move email",
+  "changes": [
+    "On the web, cancelling a move clears the destination. If mailbox folders fail to load, you can retry without closing the dialog."
+  ]
+}

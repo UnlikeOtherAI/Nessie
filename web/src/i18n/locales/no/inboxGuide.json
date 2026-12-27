@@ -42,7 +42,7 @@
       "Med to eller flere postbokser viser <strong>Alle innbokser</strong> posten samlet, nyeste først. Når du åpner en samtale, vises den nyeste meldingen øverst.",
       "Pilen ved en postboks viser mappene: <strong>Innboks</strong>, <strong>Flagget</strong>, <strong>Utkast</strong>, <strong>Sendt</strong>, <strong>Arkiv</strong>, <strong>Søppelpost</strong>, <strong>Papirkurv</strong> og egne mapper eller etiketter. Meldinger du sender uten svar, blir i Sendt til noen svarer.",
       "Vis <strong>Alle</strong>, <strong>Uleste</strong>, <strong>Flagget</strong> eller <strong>Filer</strong>. Avgrens søk med <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> eller <code>since:2026-01-31</code>.",
-      "Velg flere samtaler for å merke dem som lest, flagge, arkivere, flytte eller slette dem samtidig."
+      "Velg flere samtaler for å merke dem som lest, flagge, arkivere, flytte eller slette dem samtidig. Velg en mappe hver gang du flytter e-post. Hvis mappene ikke lastes inn, kan du prøve igjen i samme vindu."
     ]
   },
   "shortcuts": {

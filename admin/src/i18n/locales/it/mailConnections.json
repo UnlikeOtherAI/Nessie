@@ -226,6 +226,7 @@
       "moreActions": "Altre azioni",
       "move": "Sposta",
       "moveToFolder": "Sposta nella cartella",
+      "noDestination": "Non ci sono cartelle disponibili per questo spostamento.",
       "organiseFailed": "Impossibile aggiornare le conversazioni. Riprova.",
       "replied": "Risposto",
       "trash": "Sposta nel cestino",

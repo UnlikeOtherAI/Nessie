@@ -42,7 +42,7 @@
       "With two or more mailboxes, <strong>All Inboxes</strong> lists their mail together, newest first. Opening a conversation shows the newest message on top.",
       "Open a mailbox’s arrow for its folders: <strong>Inbox</strong>, <strong>Flagged</strong>, <strong>Drafts</strong>, <strong>Sent</strong>, <strong>Archive</strong>, <strong>Junk</strong>, <strong>Trash</strong> and your own folders or labels. Messages you send without a reply stay in Sent until someone writes back.",
       "Show <strong>All</strong>, <strong>Unread</strong>, <strong>Flagged</strong> or <strong>Files</strong>. In search, narrow results with <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> or <code>since:2026-01-31</code>.",
-      "Select several conversations to mark them read, flag, archive, move or trash them together."
+      "Select several conversations to mark them read, flag, archive, move or trash them together. Choose a folder each time you move mail. If the folders don’t load, try again in the same window."
     ]
   },
   "shortcuts": {

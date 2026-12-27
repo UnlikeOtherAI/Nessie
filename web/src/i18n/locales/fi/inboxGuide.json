@@ -42,7 +42,7 @@
       "Kun postilaatikoita on vähintään kaksi, <strong>Kaikki saapuneet</strong> näyttää postit yhdessä, uusin ensin. Keskustelua avattaessa uusin viesti näkyy ylimpänä.",
       "Postilaatikon nuoli näyttää kansiot: <strong>Saapuneet</strong>, <strong>Liputetut</strong>, <strong>Luonnokset</strong>, <strong>Lähetetyt</strong>, <strong>Arkisto</strong>, <strong>Roskaposti</strong>, <strong>Roskakori</strong> sekä omat kansiot tai tunnisteet. Lähettämäsi viestit ilman vastausta pysyvät Lähetetyissä, kunnes joku vastaa.",
       "Näytä <strong>Kaikki</strong>, <strong>Lukemattomat</strong>, <strong>Liputetut</strong> tai <strong>Tiedostot</strong>. Rajaa hakua ehdoilla <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> tai <code>since:2026-01-31</code>.",
-      "Valitse useita keskusteluja, niin voit merkitä ne luetuiksi, liputtaa, arkistoida, siirtää tai poistaa kerralla."
+      "Valitse useita keskusteluja, niin voit merkitä ne luetuiksi, liputtaa, arkistoida, siirtää tai poistaa kerralla. Valitse kansio aina, kun siirrät viestejä. Jos kansiot eivät lataudu, yritä uudelleen samassa ikkunassa."
     ]
   },
   "shortcuts": {

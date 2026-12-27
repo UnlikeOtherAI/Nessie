@@ -42,7 +42,7 @@
       "Com duas ou mais caixas, <strong>Todas as caixas</strong> mostra o correio junto, do mais recente para o mais antigo. Ao abrir uma conversa, a mensagem mais recente aparece no topo.",
       "A seta de uma caixa mostra as pastas: <strong>Caixa de entrada</strong>, <strong>Sinalizadas</strong>, <strong>Rascunhos</strong>, <strong>Enviadas</strong>, <strong>Arquivo</strong>, <strong>Lixo eletrónico</strong>, <strong>Reciclagem</strong> e as suas pastas ou etiquetas. As mensagens enviadas sem resposta permanecem em Enviadas até alguém responder.",
       "Mostre <strong>Todas</strong>, <strong>Não lidas</strong>, <strong>Sinalizadas</strong> ou <strong>Ficheiros</strong>. Na pesquisa, restrinja com <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> ou <code>since:2026-01-31</code>.",
-      "Selecione várias conversas para as marcar como lidas, sinalizar, arquivar, mover ou eliminar em conjunto."
+      "Selecione várias conversas para as marcar como lidas, sinalizar, arquivar, mover ou eliminar em conjunto. Escolha uma pasta sempre que mover mensagens. Se as pastas não forem carregadas, tente novamente na mesma janela."
     ]
   },
   "shortcuts": {

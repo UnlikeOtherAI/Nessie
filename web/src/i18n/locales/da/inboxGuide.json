@@ -42,7 +42,7 @@
       "Med to eller flere postkasser viser <strong>Alle indbakker</strong> posten samlet, nyeste først. Når du åbner en samtale, vises den nyeste besked øverst.",
       "Pilen ved en postkasse viser mapperne: <strong>Indbakke</strong>, <strong>Markerede</strong>, <strong>Kladder</strong>, <strong>Sendt</strong>, <strong>Arkiv</strong>, <strong>Spam</strong>, <strong>Papirkurv</strong> og dine egne mapper eller etiketter. Beskeder, du sender uden svar, bliver i Sendt, indtil nogen svarer.",
       "Vis <strong>Alle</strong>, <strong>Ulæste</strong>, <strong>Markerede</strong> eller <strong>Filer</strong>. Afgræns en søgning med <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> eller <code>since:2026-01-31</code>.",
-      "Markér flere samtaler for samlet at markere dem som læst, flage, arkivere, flytte eller slette dem."
+      "Markér flere samtaler for samlet at markere dem som læst, flage, arkivere, flytte eller slette dem. Vælg en mappe, hver gang du flytter mail. Hvis mapperne ikke indlæses, kan du prøve igen i samme vindue."
     ]
   },
   "shortcuts": {

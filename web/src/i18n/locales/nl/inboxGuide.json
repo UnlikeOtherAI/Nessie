@@ -42,7 +42,7 @@
       "Bij twee of meer mailboxen toont <strong>Alle postvakken</strong> de mail samen, nieuwste eerst. Wanneer je een gesprek opent, staat het nieuwste bericht bovenaan.",
       "Het pijltje bij een mailbox toont de mappen: <strong>Postvak IN</strong>, <strong>Gemarkeerd</strong>, <strong>Concepten</strong>, <strong>Verzonden</strong>, <strong>Archief</strong>, <strong>Spam</strong>, <strong>Prullenbak</strong> en je eigen mappen of labels. Verzonden berichten zonder antwoord blijven in Verzonden staan totdat iemand terugschrijft.",
       "Toon <strong>Alle</strong>, <strong>Ongelezen</strong>, <strong>Gemarkeerd</strong> of <strong>Bestanden</strong>. Verfijn een zoekopdracht met <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> of <code>since:2026-01-31</code>.",
-      "Selecteer meerdere gesprekken om ze samen als gelezen te markeren, te vlaggen, te archiveren, te verplaatsen of weg te gooien."
+      "Selecteer meerdere gesprekken om ze samen als gelezen te markeren, te vlaggen, te archiveren, te verplaatsen of weg te gooien. Kies telkens een map wanneer je e-mail verplaatst. Als de mappen niet laden, probeer het dan opnieuw in hetzelfde venster."
     ]
   },
   "shortcuts": {

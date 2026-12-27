@@ -42,7 +42,7 @@
       "Með tveimur eða fleiri pósthólfum sýnir <strong>Öll innhólf</strong> póstinn saman, nýjast fyrst. Þegar samtal er opnað birtist nýjasta skeytið efst.",
       "Örin við pósthólf sýnir möppurnar: <strong>Innhólf</strong>, <strong>Merkt</strong>, <strong>Drög</strong>, <strong>Sent</strong>, <strong>Safn</strong>, <strong>Ruslpóstur</strong>, <strong>Rusl</strong> og þínar eigin möppur eða merki. Skeyti sem þú sendir án svars haldast í Sent þar til einhver svarar.",
       "Sýndu <strong>Allt</strong>, <strong>Ólesið</strong>, <strong>Merkt</strong> eða <strong>Skrár</strong>. Þrengdu leit með <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> eða <code>since:2026-01-31</code>.",
-      "Veldu mörg samtöl til að merkja þau lesin, flagga, setja í safn, færa eða henda þeim saman."
+      "Veldu mörg samtöl til að merkja þau lesin, flagga, setja í safn, færa eða henda þeim saman. Veldu möppu í hvert sinn sem þú færir tölvupóst. Ef möppurnar hlaðast ekki skaltu reyna aftur í sama glugga."
     ]
   },
   "shortcuts": {

@@ -42,7 +42,7 @@
       "Máte-li dvě a více schránek, <strong>Všechny schránky</strong> zobrazí jejich poštu dohromady od nejnovější. Po otevření konverzace se nejnovější zpráva zobrazí nahoře.",
       "Šipka u schránky ukáže složky: <strong>Doručená pošta</strong>, <strong>S příznakem</strong>, <strong>Koncepty</strong>, <strong>Odeslané</strong>, <strong>Archiv</strong>, <strong>Spam</strong>, <strong>Koš</strong> a vaše vlastní složky nebo štítky. Vámi odeslané zprávy bez odpovědi zůstávají ve složce Odeslané, dokud někdo neodpoví.",
       "Zobrazte <strong>Vše</strong>, <strong>Nepřečtené</strong>, <strong>S příznakem</strong> nebo <strong>Soubory</strong>. Hledání zúžíte pomocí <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> nebo <code>since:2026-01-31</code>.",
-      "Vyberte více konverzací a najednou je označte jako přečtené, dejte jim příznak, archivujte, přesuňte nebo vyhoďte."
+      "Vyberte více konverzací a najednou je označte jako přečtené, dejte jim příznak, archivujte, přesuňte nebo vyhoďte. Při každém přesunu pošty vyberte složku. Pokud se složky nenačtou, zkuste to znovu ve stejném okně."
     ]
   },
   "shortcuts": {

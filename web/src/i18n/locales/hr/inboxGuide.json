@@ -42,7 +42,7 @@
       "Uz dva ili više sandučića <strong>Svi sandučići</strong> prikazuju poštu zajedno, najnoviju prvu. Otvaranjem razgovora najnovija poruka je na vrhu.",
       "Strelica uz sandučić prikazuje mape: <strong>Pristiglo</strong>, <strong>Označeno</strong>, <strong>Skice</strong>, <strong>Poslano</strong>, <strong>Arhiva</strong>, <strong>Neželjeno</strong>, <strong>Smeće</strong> i vaše mape ili oznake. Poruke koje pošaljete bez odgovora ostaju u Poslano dok netko ne odgovori.",
       "Prikažite <strong>Sve</strong>, <strong>Nepročitano</strong>, <strong>Označeno</strong> ili <strong>Datoteke</strong>. U pretraživanju suzite rezultate s <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> ili <code>since:2026-01-31</code>.",
-      "Odaberite više razgovora da ih zajedno označite pročitanima, istaknete, arhivirate, premjestite ili bacite."
+      "Odaberite više razgovora da ih zajedno označite pročitanima, istaknete, arhivirate, premjestite ili bacite. Pri svakom premještanju pošte odaberite mapu. Ako se mape ne učitaju, pokušajte ponovno u istom prozoru."
     ]
   },
   "shortcuts": {

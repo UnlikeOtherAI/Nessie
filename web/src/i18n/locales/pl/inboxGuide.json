@@ -42,7 +42,7 @@
       "Przy co najmniej dwóch skrzynkach <strong>Wszystkie skrzynki</strong> pokazują ich pocztę razem, od najnowszej. Po otwarciu rozmowy najnowsza wiadomość jest na górze.",
       "Strzałka przy skrzynce pokazuje foldery: <strong>Odebrane</strong>, <strong>Oflagowane</strong>, <strong>Szkice</strong>, <strong>Wysłane</strong>, <strong>Archiwum</strong>, <strong>Spam</strong>, <strong>Kosz</strong> oraz Twoje foldery lub etykiety. Wysłane wiadomości bez odpowiedzi pozostają w Wysłanych, dopóki ktoś nie odpisze.",
       "Pokaż <strong>Wszystkie</strong>, <strong>Nieprzeczytane</strong>, <strong>Oflagowane</strong> lub <strong>Pliki</strong>. W wyszukiwaniu zawęź wyniki przez <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> lub <code>since:2026-01-31</code>.",
-      "Zaznacz kilka rozmów, aby razem oznaczyć je jako przeczytane, oflagować, zarchiwizować, przenieść lub usunąć."
+      "Zaznacz kilka rozmów, aby razem oznaczyć je jako przeczytane, oflagować, zarchiwizować, przenieść lub usunąć. Przy każdym przenoszeniu poczty wybierz folder. Jeśli foldery się nie wczytają, spróbuj ponownie w tym samym oknie."
     ]
   },
   "shortcuts": {

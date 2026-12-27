@@ -42,7 +42,7 @@
       "İki veya daha fazla posta kutusunda <strong>Tüm gelen kutuları</strong> postaları en yeniden başlayarak birlikte gösterir. Bir konuşmayı açtığınızda en yeni ileti en üstte görünür.",
       "Posta kutusunun oku klasörleri açar: <strong>Gelen Kutusu</strong>, <strong>İşaretli</strong>, <strong>Taslaklar</strong>, <strong>Gönderilenler</strong>, <strong>Arşiv</strong>, <strong>İstenmeyen</strong>, <strong>Çöp</strong> ve kendi klasör ya da etiketleriniz. Yanıt gelmeyen gönderdiğiniz iletiler biri yanıtlayana kadar Gönderilenler’de kalır.",
       "<strong>Tümü</strong>, <strong>Okunmamış</strong>, <strong>İşaretli</strong> veya <strong>Dosyalar</strong>'ı gösterin. Aramayı <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> veya <code>since:2026-01-31</code> ile daraltın.",
-      "Birden çok konuşmayı seçip birlikte okundu yapın, işaretleyin, arşivleyin, taşıyın veya çöpe atın."
+      "Birden çok konuşmayı seçip birlikte okundu yapın, işaretleyin, arşivleyin, taşıyın veya çöpe atın. Postaları her taşıdığınızda bir klasör seçin. Klasörler yüklenmezse aynı pencerede tekrar deneyin."
     ]
   },
   "shortcuts": {
