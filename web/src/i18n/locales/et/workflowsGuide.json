@@ -40,7 +40,7 @@
       "<strong>Telefoni rakendustes:</strong> lohista samm, et seda liigutada. Kahe sammu ühendamiseks puuduta esimese väljundit ja vali järgmine loendist."
     ],
     "after": [
-      "Kui keegi teine salvestab sama töövoo sel ajal, kui sina muudad, ütleb päis <strong>Keegi teine salvestas selle töövoo — sinu lõuend on alles</strong>. Vali <strong>Hoia minu oma</strong>, et salvestada oma, või <strong>Võta nende oma</strong>, et laadida nende oma.",
+      "Kui keegi teine salvestab sama töövoo sel ajal, kui sina muudad, ütleb päis <strong>Keegi teine salvestas selle töövoo — sinu lõuend on alles</strong>. Vali <strong>Hoia minu oma</strong>, et salvestada oma, või <strong>Võta nende oma</strong>, et laadida nende oma. Kui salvestatud töövoogu ei laadita, proovi selle sammude vaatamiseks uuesti.",
       "Võid ka paluda oma isiklikul assistendil koostada töövoo mustandi ja seejärel avada see siin."
     ]
   },

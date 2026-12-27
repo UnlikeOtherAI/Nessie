@@ -40,7 +40,7 @@
       "<strong>I telefon-appene:</strong> træk et trin for at flytte det. For at forbinde to trin, tryk på det første trins output, og vælg det næste fra listen."
     ],
     "after": [
-      "Hvis nogen andre gemmer den samme arbejdsgang, mens du redigerer, står der i sidehovedet <strong>Nogen andre gemte denne arbejdsgang — dit lærred er gemt</strong>. Vælg <strong>Behold mit</strong> for at gemme dit, eller <strong>Tag deres</strong> for at indlæse deres.",
+      "Hvis nogen andre gemmer den samme arbejdsgang, mens du redigerer, står der i sidehovedet <strong>Nogen andre gemte denne arbejdsgang — dit lærred er gemt</strong>. Vælg <strong>Behold mit</strong> for at gemme dit, eller <strong>Tag deres</strong> for at indlæse deres. Hvis en gemt arbejdsgang ikke indlæses, så prøv igen for at se dens trin.",
       "Du kan også bede din personlige assistent om at udkaste en arbejdsgang og derefter åbne den her."
     ]
   },

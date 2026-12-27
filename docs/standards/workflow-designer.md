@@ -15,6 +15,7 @@ Canvas standard: `/admin/automations/workflows/designer` (`admin/src/pages/Workf
 - V1 **Test run** (web+native) starts `…/workflow-installations/:id/run` with `useSavedGraph` (workflow admins only): the run takes the graph just saved; the installation keeps its pinned graph for triggers and ordinary starts. A retry repeats the retried run's graph snapshot.
 - V2: explicit Save+Publish. V1: no Save; autosaves after change (never mid-drag), status in header; new = local draft until **Create workflow**; stale save→Keep mine / Take theirs.
 - On web, a new sequential workflow uses the shared draft buffer under its existing team and person key. Back and page hide flush the name, steps and connections. Opening the draft leaves it in storage until creation succeeds or the canvas returns to its empty default.
+- A saved sequential workflow opens its canvas only after the requested template has loaded. A failed first read, a different template ID or loss of access shows Back and Retry. Retrying only reads that workflow. A transient refresh failure leaves a loaded canvas intact.
 
 ## Installed mobile apps
 

@@ -40,7 +40,7 @@
       "<strong>In den Telefon-Apps:</strong> Ziehen Sie einen Schritt, um ihn zu verschieben. Um zwei Schritte zu verbinden, tippen Sie auf den Ausgang des ersten und wählen den nächsten aus der Liste."
     ],
     "after": [
-      "Speichert jemand anderes denselben Workflow, während Sie ihn bearbeiten, sagt die Kopfzeile <strong>Jemand anderes hat diesen Workflow gespeichert. Deine Arbeitsfläche bleibt erhalten.</strong> Wählen Sie <strong>Meine behalten</strong>, um Ihre Version zu speichern, oder <strong>Deren Version übernehmen</strong>, um die andere zu laden.",
+      "Speichert jemand anderes denselben Workflow, während Sie ihn bearbeiten, sagt die Kopfzeile <strong>Jemand anderes hat diesen Workflow gespeichert. Deine Arbeitsfläche bleibt erhalten.</strong> Wählen Sie <strong>Meine behalten</strong>, um Ihre Version zu speichern, oder <strong>Deren Version übernehmen</strong>, um die andere zu laden. Wenn ein gespeicherter Workflow nicht geladen wird, versuche es erneut, um seine Schritte zu sehen.",
       "Sie können auch Ihren persönlichen Assistenten bitten, einen Workflow zu entwerfen, und ihn dann hier öffnen."
     ]
   },

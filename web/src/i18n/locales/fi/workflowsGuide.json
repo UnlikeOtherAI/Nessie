@@ -40,7 +40,7 @@
       "<strong>Puhelinsovelluksissa:</strong> vedä vaihe siirtääksesi sitä. Yhdistääksesi kaksi vaihetta napauta ensimmäisen ulostuloa ja valitse seuraava luettelosta."
     ],
     "after": [
-      "Jos joku muu tallentaa saman työnkulun, kun muokkaat sitä, otsikossa lukee <strong>Joku muu tallensi tämän työnkulun — piirtoalueesi säilyy</strong>. Valitse <strong>Säilytä omani</strong> tallentaaksesi oman, tai <strong>Ota heidän</strong> ladataksesi heidän.",
+      "Jos joku muu tallentaa saman työnkulun, kun muokkaat sitä, otsikossa lukee <strong>Joku muu tallensi tämän työnkulun — piirtoalueesi säilyy</strong>. Valitse <strong>Säilytä omani</strong> tallentaaksesi oman, tai <strong>Ota heidän</strong> ladataksesi heidän. Jos tallennettu työnkulku ei lataudu, yritä uudelleen nähdäksesi sen vaiheet.",
       "Voit myös pyytää Henkilökohtaista avustajaasi laatimaan työnkulun ja avata sen täällä."
     ]
   },

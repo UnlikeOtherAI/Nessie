@@ -40,7 +40,7 @@
       "<strong>In the phone apps:</strong> drag a step to move it. To connect two steps, tap the output of the first and choose the next one from the list."
     ],
     "after": [
-      "If somebody else saves the same workflow while you are editing, the header says <strong>Somebody else saved this workflow — your canvas is kept</strong>. Choose <strong>Keep mine</strong> to save yours, or <strong>Take theirs</strong> to load theirs.",
+      "If somebody else saves the same workflow while you are editing, the header says <strong>Somebody else saved this workflow — your canvas is kept</strong>. Choose <strong>Keep mine</strong> to save yours, or <strong>Take theirs</strong> to load theirs. If a saved workflow fails to load, choose Retry to open its steps.",
       "You can also ask your Personal Assistant to draft a workflow and then open it here."
     ]
   },

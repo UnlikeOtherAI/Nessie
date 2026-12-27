@@ -5,17 +5,15 @@ import { claimError } from '../../lib/claimed-errors'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { useLocation, useParams } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import {
   useCreateWorkflowTemplate,
   useUpdateWorkflowTemplate,
-  useWorkflowTemplate,
+  type useWorkflowTemplate,
 } from '../../facades/workflows/hooks'
-import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { workflowKeys } from '../../facades/workflows/keys'
 import { useDraft } from '../../hooks/useDraft'
 import { readStoredString } from '../../lib/draft-storage'
-import { useWorkflowDesignerBack } from '../../components/features/workflow-designer/useWorkflowDesignerBack'
 import {
   CANVAS_NODE_INSERT_OFFSET,
   CANVAS_NODE_INSERT_STEPS,
@@ -41,6 +39,7 @@ const isEmptyWorkflow = (draft: WorkflowDesignerDraft) =>
   draft.nodes.length === 0 && draft.workflowName.trim() === DEFAULT_WORKFLOW_NAME
 
 type UseWorkflowGraphIoInput = {
+  template: ReturnType<typeof useWorkflowTemplate>
   templateId?: string
   onCreated?: (id: string) => void
   nextInsertOffsetRef: MutableRefObject<number>
@@ -57,6 +56,7 @@ type UseWorkflowGraphIoInput = {
 }
 
 export const useWorkflowGraphIo = ({
+  template,
   templateId,
   onCreated,
   nextInsertOffsetRef,
@@ -75,18 +75,14 @@ export const useWorkflowGraphIo = ({
   const navigate = useOpenRoute()
   const queryClient = useQueryClient()
   const location = useLocation()
-  const params = useParams<{ workflowTemplateId?: string }>()
-  const routeWorkflowTemplateId = templateId ?? params.workflowTemplateId
   const [createdWorkflowId, setCreatedWorkflowId] = useState<string | undefined>(undefined)
-  const workflowTemplateId = routeWorkflowTemplateId ?? createdWorkflowId
+  const workflowTemplateId = templateId ?? createdWorkflowId
 
   useEffect(() => {
-    if (routeWorkflowTemplateId && createdWorkflowId) {
+    if (templateId && createdWorkflowId) {
       setCreatedWorkflowId(undefined)
     }
-  }, [createdWorkflowId, routeWorkflowTemplateId])
-  const isOrganizationAdmin = useIsOrganizationAdmin()
-  const template = useWorkflowTemplate(workflowTemplateId, isOrganizationAdmin)
+  }, [createdWorkflowId, templateId])
   const workflowTemplate = template.data?.id === workflowTemplateId && !template.isPlaceholderData
     ? template.data : undefined
   const isWorkflowTemplateLoading = template.isLoading
@@ -124,8 +120,6 @@ export const useWorkflowGraphIo = ({
 
   const [saveMessage, setSaveMessage] = useState<string | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
-
-  const handleBack = useWorkflowDesignerBack()
 
   const workflowSignature = useMemo(
     () =>
@@ -454,7 +448,6 @@ export const useWorkflowGraphIo = ({
     isWorkflowTemplateLoading,
     hasWorkflowToSave,
     isSavingWorkflow,
-    handleBack,
     persistWorkflow,
   }
 }
