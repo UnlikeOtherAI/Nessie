@@ -109,7 +109,7 @@ internal suspend fun PageSession.projRows(path: String): List<JSONObject> {
 internal suspend fun PageSession.projObj(path: String): JSONObject = page(path).obj("data")
 
 // Backlog and Insights have no tab, as on the web: their pages only open from a direct link.
-internal enum class ProjectTab { Overview, Board, Backlog, Insights, Docs, Dashboards, Settings }
+internal enum class ProjectTab { Overview, Board, Backlog, Insights, Docs, Dashboards, Architecture, Settings }
 
 @Composable
 internal fun ProjectSectionTabs(session: PageSession, projectId: String, active: ProjectTab) {
@@ -124,6 +124,7 @@ internal fun ProjectSectionTabs(session: PageSession, projectId: String, active:
                     ProjectTab.Insights -> projPath(projectId, "insights")
                     ProjectTab.Docs -> projPath(projectId, "docs")
                     ProjectTab.Dashboards -> projPath(projectId, "dashboards")
+                    ProjectTab.Architecture -> projPath(projectId, "architecture")
                     ProjectTab.Settings -> projPath(projectId, "settings")
                 }
                 session.open(target)
@@ -134,6 +135,7 @@ internal fun ProjectSectionTabs(session: PageSession, projectId: String, active:
             NessieTab(ProjectTab.Board, session.proj("navigation.tileLabels.board")),
             NessieTab(ProjectTab.Docs, session.proj("navigation.tileLabels.docs")),
             NessieTab(ProjectTab.Dashboards, session.proj("navigation.tileLabels.dashboards")),
+            NessieTab(ProjectTab.Architecture, session.proj("navigation.tileLabels.architecture")),
             NessieTab(ProjectTab.Settings, session.proj("navigation.tileLabels.settings")),
         ),
     )
@@ -143,17 +145,18 @@ internal fun ProjectSectionTabs(session: PageSession, projectId: String, active:
 internal fun ProjectsPage(session: PageSession) {
     val parts = session.uri.pathSegments
     if (parts.firstOrNull() != "projects") return
-    // A board's filters and the ticket open over a board or an overview are its query: changing one keeps
-    // the screen and what it has read.
-    val keeps = parts.size == 3 && parts[2] == "board" || parts.size == 2 && parts[1] != "directory"
+    // A board's filters, a review's lists and the ticket open over a board or an overview are its query:
+    // changing one keeps the screen and what it has read.
+    val keeps = parts.size == 3 && (parts[1] == "security" || parts[2] in setOf("board", "architecture")) ||
+        parts.size == 2 && parts[1] != "directory"
     key(session.route.owner, if (keeps) session.uri.path else session.route.address) {
         when {
             parts.size == 1 -> ProjectsMenuPage(session)
             parts.size == 2 && parts[1] == "directory" -> ProjectsDirectoryPage(session)
             parts.size == 3 && parts[1] == "shared-boards" -> ProjectSharedBoardPage(session, parts[2])
-            parts.size == 3 && parts[1] == "security" -> ProjectSecurityPage(session, parts[2])
+            parts.size == 3 && parts[1] == "security" -> ReviewWorkspace(session, parts[2], security = true)
             parts.size == 5 && parts[1] == "security" && parts[3] == "findings" ->
-                ProjectSecurityFindingPage(session, parts[2], parts[4])
+                ReviewFindingPage(session, parts[2], parts[4], security = true)
             parts.size == 2 -> ProjectOverviewPage(session, parts[1])
             parts.size == 3 && parts[2] == "board" -> ProjectBoardPage(session, parts[1])
             parts.size == 3 && parts[2] == "backlog" -> ProjectBacklogPage(session, parts[1])
@@ -162,6 +165,9 @@ internal fun ProjectsPage(session: PageSession) {
             parts.size == 4 && parts[2] == "dashboards" -> ProjectDashboardDetailPage(session, parts[1], parts[3])
             (parts.size == 5 || parts.size == 7) && parts[2] == "dashboards" && parts[4] == "designer" ->
                 ProjectDashboardDetailPage(session, parts[1], parts[3], parts.drop(4))
+            parts.size == 3 && parts[2] == "architecture" -> ReviewWorkspace(session, parts[1], security = false)
+            parts.size == 5 && parts[2] == "architecture" && parts[3] == "findings" ->
+                ReviewFindingPage(session, parts[1], parts[4], security = false)
             parts.size == 3 && parts[2] == "settings" -> {
                 val source = session.uri.getQueryParameter("source").orEmpty()
                 if (session.uri.getQueryParameter("section") == "sources" && source.isNotEmpty()) {

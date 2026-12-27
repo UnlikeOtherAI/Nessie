@@ -59,6 +59,9 @@ internal class ExampleProject {
             """{"canManage":true,"kickoff":$kickoff,"needsAction":[${waiting.joinToString(",")}]}"""
         }
         "/api/v1/integrations/dashboards" -> "[]"
+        "/api/v1/integrations/deeptest/projects/press" -> architecture
+        "/api/v1/integrations/deeptest/inference" ->
+            """{"options":[{"id":"external","available":true},{"id":"nessie","available":false}]}"""
         "/api/v1/tasks" -> """[{"id":"one","status":"in_progress"},{"id":"two","status":"done"}]"""
         "/api/v1/messaging/channels/room/join" -> "{}"
         "/api/v1/agents/cto/bindings" -> {
@@ -79,6 +82,29 @@ internal class ExampleProject {
             } else card(id)
         }
     }
+
+    /** The Architecture section's review: two weaknesses still to decide and one with its ticket. */
+    private val architecture: String
+        get() {
+            val findings = listOf(
+                Triple("Orders are priced in three places", "high", "src/orders"),
+                Triple("The print queue has no retry", "medium", "src/printing"),
+                Triple("Screens read the database directly", "medium", "src/screens"),
+            ).mapIndexed { index, (title, severity, area) ->
+                val decision = if (index == 2) "ticket" else "new"
+                val ticket = if (index == 2) """{"id":"ticket","key":"PRESS-12","progress":"todo"}""" else "null"
+                """{"id":"weakness-$index","title":"$title","severity":"$severity","confidence":"confirmed",
+                    "decision":"$decision","ignored":null,"area":"$area","where":"$area/index.ts:${index + 4}",
+                    "rule":{"key":"one-home","title":"Each rule has one home"},"ticket":$ticket}"""
+            }
+            return """{"project":{"id":"press","name":"Print shop","security":false,"canEdit":true,
+                "defaultTracks":["architecture"],
+                "repository":{"host":"github","label":"print/shop","branch":"main","hasToken":true},
+                "review":{"id":"structure","state":"finished","branch":"main","commit":"8a2e90d","parts":[],
+                "startedAt":"2026-12-22T09:00:00Z","finishedAt":"2026-12-22T09:30:00Z","findings":3}},
+                "reviewId":"structure","reviews":[],"coverage":null,"reports":[],"memberCount":0,"members":[],
+                "findings":[${findings.joinToString(",")}]}"""
+        }
 
     private val waiting = listOf(
         Triple("Which paper do we stock?", "waiting_person", 5), Triple("Connect the card reader", "waiting_machine", 26),

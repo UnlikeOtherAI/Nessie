@@ -28,8 +28,16 @@ internal class ExampleDev {
             "/api/v1/integrations/deeptest/projects" -> """{"locked":false,"people":[{"name":"Sky","state":"verified"}],
                 "projects":[{"id":"print","name":"Proof reader","repository":{"label":"print/studio"},
                 "review":{"state":"finished"},"open":{"medium":1}}]}"""
-            "/api/v1/integrations/deeptest/projects/print" -> """{"project":{"id":"print"},"findings":[
-                {"ticket":{"id":"ticket","key":"SEC-85","progress":"doing"}}]}"""
+            "/api/v1/integrations/deeptest/projects/print" -> """{"project":{"id":"print","name":"Proof reader",
+                "security":true,"canEdit":true,"defaultTracks":["security"],
+                "repository":{"host":"github","label":"print/studio","branch":"main","hasToken":true},
+                "review":{"id":"proofs","state":"finished","branch":"main","commit":"4f1c2ab","parts":[],
+                "startedAt":"2026-12-22T09:00:00Z","finishedAt":"2026-12-22T09:20:00Z","findings":1}},
+                "reviewId":"proofs","reviews":[],"coverage":null,"reports":[],"memberCount":1,"members":[],
+                "findings":[{"id":"proofs","title":"Proofs open without a sign-in","severity":"medium",
+                "confidence":"confirmed","decision":"ticket","ignored":null,"area":"src/proofs",
+                "rule":{"key":"access","title":"A proof is shown only to its owner"},"where":"src/proofs/open.ts:12",
+                "ticket":{"id":"ticket","key":"SEC-85","progress":"doing"}}]}"""
             "$DEV_API/work" -> """{"items":[{"taskId":"paper","title":"Choose paper","stage":"working"}]}"""
             "$DEV_API/work/paper" -> """{"taskId":"paper","title":"Choose paper","stage":"working","sessions":[],
                 "events":[],"usage":{"missingRuns":4,"rows":[
