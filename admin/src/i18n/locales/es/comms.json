@@ -166,7 +166,6 @@
       "web": "Chat web",
       "webDescription": "Una burbuja de chat en tu propia web. Los visitantes te escriben aquí; respondes desde la bandeja de entrada o dejas que lo haga un agente.",
       "webAction": "Añadir chat web",
-      "webAdminOnly": "Los canales los añade un administrador.",
       "metaAdminOnly": "Facebook e Instagram los conecta un propietario o administrador de la organización."
     },
     "channelState": {

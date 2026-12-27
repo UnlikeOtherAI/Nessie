@@ -126,6 +126,7 @@ export const ConversationDetails = ({
       agentCount={boundAgents.length}
       agentTools={agentTools}
       channel={channel}
+      currentUserId={currentUserId}
       onOpenFiles={() => void navigate(`/channels/${channel.id}?tab=files`)}
       onOpenTool={onOpenTool}
       peopleCount={channelUsers.length}

@@ -280,6 +280,12 @@ export const KnowledgeItemInfoSchema = z.object({
     // unsupported / too large / draft / failed
     notIndexed: z.number().int().nonnegative(),
   }),
+  // The item's own state. The triple above cannot say why one item is not
+  // searchable, or that indexing it failed. A root folder is `not_applicable`.
+  ownIndexing: KnowledgeIndexingStateSchema,
+  // Whether this viewer may run Retry indexing on this item: the page edit
+  // policy and write access to it, as the reindex route admits them.
+  canRetryIndexing: z.boolean(),
   createdBy: NonEmptyStringSchema,
   createdAt: NonEmptyStringSchema,
   updatedAt: NonEmptyStringSchema, // max(updated_at) over the subtree

@@ -15,7 +15,7 @@
     "title": "Predtým, než začnete",
     "items": [
       "Musíte byť členom konverzácie a musí v nej byť aspoň ešte jeden človek. Poznámka pre seba nemá tlačidlo hovoru.",
-      "V konverzácii s agentom sa tlačidlo volá <strong>Zavolať svojmu asistentovi</strong>; je to hlasový hovor s agentom. Pozri <voice>hlasové hovory</voice>.",
+      "V konverzácii s agentom tlačidlo spustí hlasový hovor s týmto agentom. vo vašej konverzácii s osobným asistentom sa zobrazí <strong>Zavolať svojmu asistentovi</strong>; pri ktoromkoľvek inom agentovi sa zobrazí <strong>Hlasový hovor</strong>. Pozrite <voice>hlasové hovory</voice>.",
       "Váš tím potrebuje službu pre hovory a niektoré služby vyžadujú pripojenie vášho účtu. Pozri časti nižšie."
     ]
   },

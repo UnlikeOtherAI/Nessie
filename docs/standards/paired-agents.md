@@ -7,7 +7,7 @@
 
 - **Credential ≠ identity:** every tool runs as its granting human through the HTTP routes' shared service predicates; scopes only narrow reach, never widen ([personal-assistant-tools](personal-assistant-tools.md)).
 - **Live liveness per call:** `verifyAgentAccessCredential` re-checks revocation, expiry, `User.tokenVersion`, org membership, and live role per request. `admitAgentTeam` re-admits the team per call (UOA live answer replaces stored roles for bound teams; local membership for local teams). Both use the API instance's `authorizeUoa` with encrypted custody (missing custody → unavailable; revoked → denied).
-- **Publishing is a request, never a grant:** **no `documents_publish` scope** (deliberate). `nessie_doc_publish` opens `knowledge.page.publish` approval pinned by `requiredApproverUserId` to the granting human (since credential resolves as `user`, not `agent`).
+- **Publishing is a request, never a grant:** **no `documents_publish` scope** (deliberate). `nessie_doc_publish` opens `knowledge.page.publish` approval pinned by `requiredApproverUserId` to the granting human (since credential resolves as `user`, not `agent`). A credential that also holds `approvals_write` acts for that person and can decide the request it opened: its `requesterId` is the credential, so the self-approval check does not apply.
 - **One asker per approval:** CHECK enforces `ApprovalRequest.agentId` XOR `agentAccessCredentialId`. Credential requests set `requesterId` = credential id (never the human, or `resolveApprovalRequest` would block self-approval); pinned by `api/test/mcp-publish-approval.test.ts`.
 - **Attribution on context:** verifier sets `agentCredentialId` on `actionContext`; `emitAuditEvent` stamps it on every event.
 - **Org pairing switch:** `agents.pairing` rides [scoped-settings](scoped-settings.md) (org → team → person; absent = allowed), checked at **approval** against the exact minted `teamId`. Only org level has a UI (`/admin/security?tab=programs`, locks key when off). Org owners see/revoke all org credentials; personal list stays self-only.
@@ -107,7 +107,8 @@ Scopes: `agents_read`, `agents_write` (both offered on empty-scope requests). To
 | `nessie_agent_package_export` | `agents_read` | Publish-capable caller; no memory/conv/record/creds (images/skill files in ZIP only) |
 
 - Telephone voice tools: `agents_read` / `agents_write` (PA requires org admin) ([voice-calling](voice-calling.md#agent-telephone-voice-over-mcp)).
-- Browser-only: portrait, transfer, delete, mailbox/app grants, research grant, ticket trigger machine access, webhook signing secret, hiring recruits ([nessie-recruits](nessie-recruits.md)), pending instruction drafts ([agent-documents](agent-documents.md#reviewing-instruction-drafts)).
+- Browser-only: portrait, transfer, delete, mailbox/app grants, research grant, webhook signing secret, hiring recruits ([nessie-recruits](nessie-recruits.md)), pending instruction drafts ([agent-documents](agent-documents.md#reviewing-instruction-drafts)).
+- Ticket work has no machine access of its own: a ticket workflow runs on the computers already assigned to the agent. Assign or remove them in Computers or with `nessie_agent_computer_access_set` ([ticket-work-machine-access](ticket-work-machine-access.md)).
 - Tests: `api/test/mcp-agent-tools-db.test.ts` (`test:sub-agent-templates`); `mcp-agent-edit-tools{,-db}.test.ts` (`test:agent-mcp-edit`).
 
 ## Mail
@@ -131,7 +132,7 @@ Scopes: `calendar_read`, `calendar_write` (calls `api/src/services/team-calendar
 Explicit opt-in `finance_read` / `finance_write` (never granted by empty scopes or inheritance; [finance-mcp](../testing/finance-mcp.md)).
 
 - `requireFinanceHumanAccess` / `prepareFinanceNativeAccess` re-read live credential row (in-house agents/delegations carrying a credential id refused).
-- **Prepare, never post:** `finance-intents.ts` classifies commands; posting/imports/sign-offs/bills/legal/settlement/numbering/delivery/PDFs/books return navigation handoff and are refused in `saveFinanceCash`/`saveFinancePayable`/books. Non-view admission refuses paired programs unless writer declares `pairedPreparation` (cash preparation only).
+- **Prepare, never post:** `finance-intents.ts` classifies commands; posting/imports/sign-offs/bills/legal/settlement/numbering/delivery/books open an approval request the person decides in Finance (the legacy `import` command is a navigation handoff) and direct saves are refused in `saveFinanceCash`/`saveFinancePayable`/books. Non-view admission refuses paired programs unless writer declares `pairedPreparation` (cash preparation only).
 - Answers commit to audit chain before release, then re-prove resources, sources, credential, scopes, team, and person (`ConsumedSourceSink` rules unchanged for native Finance).
 
 ## Tool sections

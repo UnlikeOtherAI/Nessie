@@ -21,6 +21,15 @@ export const RegisterDeviceRequestSchema = z.object({
   /** APNs host selected by the native iOS build; absent for Android. */
   apnsEnvironment: z.enum(['sandbox', 'production']).optional(),
   /**
+   * The app can show live progress (docs/standards/live-progress.md). An app
+   * that predates it leaves this out and is never sent one: an older Android
+   * app would drop the message, an iPhone has no start token to send it to.
+   */
+  liveProgress: z.object({
+    /** ActivityKit's push-to-start token; absent for Android, and on an iPhone that does not allow Live Activities. */
+    startToken: z.string().regex(/^[0-9a-f]{32,512}$/i).optional(),
+  }).optional(),
+  /**
    * A high-entropy proof retained by the native installation. It is required
    * before the same physical push token can change people or organisations.
    */

@@ -8,7 +8,7 @@
   "where": {
     "title": "Kde to najdete",
     "items": [
-      "Ve svém týmu otevřete <strong>Finance</strong>. Pro výplatní běhy zvolte <strong>Mzdy</strong>, pro lidi a smlouvy <strong>Zaměstnanci ve mzdové evidenci</strong> a pro hodiny a dovolenou <strong>Pracovní doba a nepřítomnost</strong>.",
+      "V týmu otevřete <strong>Finance</strong>. Zvolte <strong>Mzdy</strong> pro výplatní běhy, <strong>Zaměstnanci ve mzdové evidenci</strong> pro lidi a smlouvy a <strong>Pracovní doba a nepřítomnost</strong> pro hodiny a volno. Pokud má tým více firem, výplatní běhy, lidé a zaměstnavatelé patří té firmě, kterou jste zvolili na přehledu Financí a která je uvedena nahoře, zatímco <strong>Pracovní doba a nepřítomnost</strong> pokrývá celý tým.",
       "Vaše vlastní výplatní pásky, údaje a hodiny najdete v <strong>Finance</strong> › <strong>Moje výplaty a výdaje</strong>.",
       "Zaměstnavatelé, oddělení, pravidla schvalování a mzdové role jsou v <strong>Nastavení financí</strong>, které otevřete z nabídky Finance nebo pod <strong>Správa</strong>."
     ]
@@ -22,7 +22,7 @@
   "setup": {
     "title": "Zaměstnavatelé a oddělení",
     "text": [
-      "Potřebujete roli <strong>Nastavení mezd</strong>. Každý zaměstnavatel je jeden podnik, který lidem vyplácí mzdu."
+      "Potřebujete roli <strong>Nastavení mezd</strong>. Každý zaměstnavatel je jedna firma, která lidem vyplácí mzdu."
     ],
     "steps": [
       "Otevřete <strong>Nastavení financí</strong> › <strong>Zaměstnavatelé a oddělení</strong> a zvolte <strong>Přidat zaměstnavatele</strong>.",
@@ -121,7 +121,7 @@
   "import": {
     "title": "Import lidí, hodin nebo částek mzdy",
     "text": [
-      "Vložte buňky nebo vyberte soubor CSV, TSV nebo XLSX s jedním listem v kódování UTF-8 s nadpisy sloupců. Soubor může mít až 200 řádků, 32 sloupců a 256 KiB. Vzorce nejprve převeďte na hodnoty."
+      "Vložte buňky nebo zvolte soubor CSV, TSV nebo XLSX s jedním listem v kódování UTF-8 a se záhlavími sloupců. Soubor může mít až 200 řádků, 32 sloupců a 256 KiB. Nejdřív uložte vzorce jako hodnoty. Pokud má tým více firem, soubory jdou jen do mezd výchozí firmy, takže před importem vyberte tuto firmu na přehledu Financí."
     ],
     "steps": [
       "U lidí a smluv otevřete <strong>Zaměstnanci ve mzdové evidenci</strong> a zvolte <strong>Importovat zaměstnance</strong>. U čísel od svého poskytovatele mezd otevřete koncept výplatního běhu a zvolte <strong>Importovat částky</strong>.",

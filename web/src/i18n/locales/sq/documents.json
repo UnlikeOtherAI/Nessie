@@ -53,7 +53,7 @@
         "<strong>Në disk</strong> shfaqet kur elementi zë më shumë hapësirë se madhësia e tij, për shembull sepse mbahen versionet e mëparshme.",
         "<strong>Ndarja</strong> thotë me fjalë të thjeshta kush e shikon.",
         "<strong>Kërkimi</strong> thotë <strong>E kërkueshme</strong>, <strong>Indeksohet…</strong> ose <strong>Duke përgatitur kërkimin…</strong>. Për një dosje numëron çfarë është e kërkueshme, çfarë indeksohet akoma dhe çfarë nuk është indeksuar.",
-        "<strong>Indeksimi dështoi</strong> do të thotë që Nessie nuk mundi ta lexojë. Shtypni <strong>Provo përsëri</strong>, ose zgjidhni <strong>Provo indeksimin përsëri</strong> nga menyja e elementit nëse mund ta redaktoni.",
+        "<strong>Indeksimi dështoi</strong> do të thotë që Nessie nuk mundi ta lexojë. Nëse mund ta redaktoni elementin, shtypni <strong>Provo përsëri</strong> këtu ose zgjidhni <strong>Provo indeksimin përsëri</strong> nga menyja e tij.",
         "<strong>Nuk është indeksuar</strong> jep arsyen: dokumenti është ende draft, skedari është i llojit që nuk kërkohet, është mbi 128 MiB, nuk u gjet asnjë tekst në të, ose një spreadsheet nuk ka ende version të ruajtur."
       ]
     },
@@ -77,7 +77,7 @@
       "steps": [
         "Hapni Dokumentet dhe zgjidhni <strong>Të re</strong> → <strong>Hapësirë…</strong>, ose shtypni <strong>+</strong> pranë <strong>Hapësirave</strong> në pemë.",
         "Jepini një <strong>Emër</strong>.",
-        "Zgjidhni <strong>Dukshmërinë</strong>. <strong>Organizata</strong> e hap për gjithë ekipin, dhe <strong>Projekti</strong> për gjithë një projekti. Hapësirat <strong>Private</strong>, <strong>Ekipi</strong> dhe <strong>Kanali</strong> janë të hapura vetëm për personat dhe agjentët që shtoni.",
+        "Zgjidhni <strong>Dukshmërinë</strong>. <strong>Organizata</strong> e hap për gjithë ekipin, dhe <strong>Projekt</strong> për gjithë njerëzit e një projekti. Hapësirat <strong>Privat</strong> dhe <strong>Kanalin</strong> janë të hapura vetëm për ju dhe për personat dhe agjentët që shtoni. Një hapësirë <strong>Ekipi</strong> hapet edhe për agjentët që punojnë në kanalet e ekipit.",
         "Shënoni çdo <strong>Agjent</strong> që duhet të mund të lexojë dhe të shkruajë në të.",
         "Shtypni <strong>Krijo hapësirën</strong>."
       ]
@@ -413,7 +413,7 @@
         "Enter hap elementin. Right hap një dosje dhe Left kthehet prapa.",
         "Shkruani fillimin e një emri për të shkuar drejt tij.",
         "F2 riemëron, Delete fshin pasi pyet, dhe Escape heq zgjedhjen.",
-        "Ctrl+A zgjedh gjithçka, Ctrl+I hap <strong>Merr informacion</strong> dhe Ctrl+Shift+N krijon një dosje të re. Një shfletues mund ta mbajë Ctrl+Shift+N për vete.",
+        "Ctrl+A zgjedh gjithçka dhe Ctrl+I hap <strong>Merr informacion</strong>. Shift+N krijon një dosje të re.",
         "Shift+F10 ose tasti Menu hap menynë e elementit."
       ]
     },
@@ -533,7 +533,7 @@
         "Një agjent mund të shqyrtojë dokumentet e një projekti sa herë që dikush i ruan — duke kontrolluar një kontratë, duke përditësuar një përmbledhje ose duke i thënë një kanali çfarë ndryshoi."
       ],
       "steps": [
-        "Te Dokumentet e një projekti, ose në një hapësirë që e sheh gjithë organizata, klikoni me butonin e djathtë mbi një dosje, dokument ose skedar dhe zgjidhni <strong>Thuaji një agjenti kur ndryshon kjo…</strong>.",
+        "Te Docs i një projekti, ose në një hapësirë që gjithë ekipi e sheh, klikoni me butonin e djathtë mbi një dosje, dokument ose skedar dhe zgjidhni <strong>Thuaji një agjenti kur ndryshon kjo…</strong>.",
         "Zgjidhni agjentin dhe kanalin ku raporton.",
         "Zgjidhni çfarë e zgjon: dokumentet, skedarët ose të dyja, te <strong>Çdo ruajtje</strong> ose vetëm te <strong>Një publikim</strong>.",
         "Caktoni <strong>Dritaren e qetë</strong>: sa pret agjenti pas ruajtjes së parë, që një grumbull redaktimesh të bëhet një shqyrtim.",

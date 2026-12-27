@@ -58,6 +58,7 @@ export const executeRunCompletionFollowup = async (
   await admitContextAgentCore(deps.prisma, payload.source, context)
   context.assertHumanAuthority = authority.assertCurrent
   context.uoaAssuranceResolver = deps.uoaAssuranceResolver
+  context.personDisplays = deps.personDisplays
   context.humanAuthorityAdmission = deps.humanAuthorityAdmission
   if (payload.delivery.kind === 'message' && payload.delivery.reply) {
     context.replyRootMessageId = payload.delivery.reply.rootMessageId

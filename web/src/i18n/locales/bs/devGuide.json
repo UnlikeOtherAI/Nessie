@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev u aplikacijama za telefon",
-    "intro": "U aplikacijama za telefon otvorite <strong>Više</strong> i izaberite <strong>Dev</strong>. Otvara se njegov meni (<strong>Rad</strong>, <strong>Mašine</strong>, <strong>Builderella</strong>, <strong>CI koji ne prolazi</strong>, <strong>DeepTest</strong> i <strong>Postavke modela</strong>, pa zadaci kojima treba vaša pažnja i zadaci u toku). Na bilo kojem ekranu možete povući prstom prema dolje da ga ponovo učitate.",
+    "intro": "Aplikacije za iPhone, iPad i Android još nisu dostupne: samo osobe kojima je dat probni build imaju ih. U njima otvorite <strong>Više</strong> i izaberite <strong>Dev</strong>. Otvara se njen meni (<strong>Rad</strong>, <strong>Mašine</strong>, <strong>Builderella</strong>, <strong>CI koji ne prolazi</strong>, <strong>DeepTest</strong> i <strong>Postavke modela</strong>, pa tiketi koji čekaju vas i tiketi u toku), a na bilo kojem ekranu možete povući prema dolje da ga ponovo pročitate.",
     "items": [
       "<strong>Rad</strong>: prebacujte se između <strong>U toku</strong> i <strong>Završeno</strong> i otvorite tiket.",
       "Tiket: pročitajte njegovu fazu, njegove programerske sesije i <strong>Šta se desilo</strong>, a platformu ili mašinu izaberite pod <strong>Gdje se izvršava</strong>. Kada sesija čeka vas, pritisnite <strong>Odgovori u T3 Codeu</strong>.",

@@ -168,8 +168,8 @@ const exerciseWatcherSave = async (browser, fixtures) => {
     await page.goto(`${adminUrl}${watcherSettingsPath}`)
     const recipient = page.getByLabel('Tell')
     await recipient.waitFor()
-    // Watchers are people; an agent is set up to start work from a column.
-    await page.getByTestId('watchers-agents-moved').filter({ hasText: 'Start work with an agent' }).waitFor()
+    // Watchers are people; agents are set up to work on tickets through the Project Manager.
+    await page.getByTestId('watchers-agents-moved').filter({ hasText: 'Set up with Project Manager' }).waitFor()
     await recipient.fill('watcher')
     const person = page.getByRole('button', { name: 'UnlikeOtherAI QA watcher qa-watcher@example.test' })
     await person.waitFor()

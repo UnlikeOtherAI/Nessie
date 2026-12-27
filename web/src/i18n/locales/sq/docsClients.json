@@ -357,7 +357,7 @@
   "phones": {
     "title": "Përdorni Clients në aplikacionet e telefonit",
     "items": [
-      "Në iPhone, iPad dhe Android, Clients hapet si ekrane native, përfshirë Panelin, Kutinë hyrëse, Kutinë e daljes, kontaktet, bizneset, buletinet, formularët e kontaktit, përhapjen, mail-in dhe kalendarin.",
+      "Aplikacionet për iPhone, iPad dhe Android nuk janë gati ende: vetëm personat që kanë marrë një version provë i kanë. Në to, Clients hapet si ekrane native, përfshirë Dashboard, Inbox, Outbox, kontaktet, bizneset, buletinet, formularët e kontaktit, outreach, mail-in dhe kalendarin.",
       "Prekni tri pikat pranë një kutie postare në menynë e Clients për të hapur cilësimet e saj."
     ]
   }

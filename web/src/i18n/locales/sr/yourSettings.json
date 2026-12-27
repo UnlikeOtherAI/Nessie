@@ -197,7 +197,7 @@
       "title": "Promenite profilnu fotografiju",
       "steps": [
         "Otvorite <strong>Vaša podešavanja</strong> → <strong>Profil</strong>.",
-        "Pod <strong>Profilna fotografija</strong>, pritisnite <strong>Otpremi fotografiju</strong> ili <strong>Zameni fotografiju</strong> i izaberite fajl PNG, JPG ili WebP do 5 MB.",
+        "Pod <strong>Profilna fotografija</strong> pritisnite <strong>Otpremi fotografiju</strong> i izaberite PNG, JPG ili WebP datoteku do 5 MB.",
         "Prevucite sliku da je pomerite i koristite klizač da je uvećate. Pritisnite <strong>Sačuvaj fotografiju</strong>."
       ],
       "after": [
@@ -387,6 +387,18 @@
       "after": [
         "Nessie preskače obaveštenje samo kada je aplikacija u fokusu i već prikazuje taj tačan razgovor ili stranicu. Na drugim mestima u Nessieju dobijate baner, a vaši registrovani uređaji dobijaju sistemsko obaveštenje.",
         "Utišan razgovor ne šalje push obaveštenje, čak ni kada vas neko pomene. Upozorenje se i dalje pojavljuje u vašem zvonu. Obaveštenja koja administratori označe kao obavezna dopiru do vas čak i iz utišanog razgovora; pogledajte <channels>Kanale i direktne poruke</channels>."
+      ]
+    },
+    "liveProgress": {
+      "title": "Napredak uživo na vašem telefonu",
+      "text": [
+        "Pod <strong>Napredak uživo</strong> u <strong>Obavijesti</strong> vidite rad agenata koji sada pratite na telefonu. Da biste počeli da pratite rad, <liveProgress>zamolite agenta za napredak uživo</liveProgress>."
+      ],
+      "items": [
+        "Pritisnite <strong>Zaustavi</strong> pored rada da biste ga uklonili sa telefona. Rad se nastavlja.",
+        "Isključite <strong>Dozvoli agentima da prikazuju napredak na mom telefonu</strong> da biste uklonili ono što je sada prikazano i ne dozvolili ništa novo.",
+        "Kada je <strong>Prikaži tekst poruke</strong> isključeno, napredak uživo pokazuje koliko je rad daleko, bez njegovog imena i koraka.",
+        "<strong>Tihe sate</strong> i <strong>Način fokusiranja</strong> ga ne zadržavaju, jer ste to tražili."
       ]
     },
     "supervisionChoices": {

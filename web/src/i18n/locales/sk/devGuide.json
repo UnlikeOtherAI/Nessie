@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev v aplikáciách pre telefóny",
-    "intro": "V telefónnych aplikáciách otvorte <strong>Viac</strong> a zvoľte <strong>Dev</strong>. Otvorí sa jeho ponuka (<strong>Práca</strong>, <strong>Stroje</strong>, <strong>Builderella</strong>, <strong>Zlyhávajúce CI</strong>, <strong>DeepTest</strong> a <strong>Predvoľby modelov</strong>, potom úlohy, ktoré potrebujú vašu pozornosť, a úlohy v riešení). Na ľubovoľnej obrazovke môžete potiahnuť nadol, aby ste ju znova načítali.",
+    "intro": "Aplikácie pre iPhone, iPad a Android ešte nie sú vydané: majú ich iba ľudia, ktorí dostali skúšobnú verziu. V nich otvorte <strong>Viac</strong> a vyberte <strong>Dev</strong>. Otvorí sa jej ponuka (<strong>Práca</strong>, <strong>Stroje</strong>, <strong>Builderella</strong>, <strong>Zlyhávajúce CI</strong>, <strong>DeepTest</strong> a <strong>Predvoľby modelov</strong>, potom tikety, ktoré čakajú na vás, a tikety vo vykonávaní). Na ktoromkoľvek obrazovke ju môžete znovu zobraziť potiahnutím nadol.",
     "items": [
       "<strong>Práca</strong>: prepínajte medzi <strong>Prebieha</strong> a <strong>Hotové</strong> a otvorte tiket.",
       "Tiket: prečítajte si jeho štádium, jeho programátorské relácie a <strong>Čo sa stalo</strong> a v časti <strong>Kde beží</strong> vyberte platformu alebo stroj. Keď na vás čaká relácia, stlačte <strong>Odpovedať v T3 Code</strong>.",

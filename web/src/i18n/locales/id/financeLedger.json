@@ -97,7 +97,7 @@
     ],
     "after": [
       "<strong>Arus kas</strong> menampilkan penerimaan, pembayaran, dan pergerakan bersih dalam setiap mata uang asli. Transfer muncul di entri sumber dan tidak masuk ke total arus kas. Koreksi dihitung pada tanggal koreksi.",
-      "Total yang dikonversi memakai kurs yang tersimpan untuk tanggal pembukuan setiap entri dan menyebutkan berapa entri yang dikeluarkan. Tombol <strong>Preferensi</strong> di samping pesan itu membuka <strong>Pengaturan keuangan</strong> › <strong>Pelaporan</strong>, tempat Anda dapat menambahkan kurs yang kurang."
+      "Total yang dikonversi memakai kurs yang tersimpan untuk tanggal pemesanan setiap entri dan menyebutkan berapa entri yang dikeluarkan. Pilih <strong>Pengaturan keuangan › Pelaporan</strong> di sebelah pesan itu untuk menambahkan kurs yang hilang. Di aplikasi iOS dan Android, pilih pesannya sendiri."
     ]
   },
   "statements": {
@@ -120,7 +120,7 @@
       "Selesaikan pemeriksaan: <strong>Kwitansi menunggu entri</strong>, <strong>Baris bank yang belum dicocokkan</strong> dan <strong>Sumber belum diposting sampai akhir bulan</strong>. Pilih sebuah baris untuk membuka yang masih tersisa.",
       "Pilih <strong>Penutupan periode</strong> jika Anda ingin mengunci bulan itu di buku besar.",
       "Untuk menyertakan bukti pelaporan atau bukti lain, lampirkan ke tiket di tim ini, pilih <strong>Tautkan bukti pelaporan dari tiket</strong>, lalu pilih berkasnya.",
-      "Jika pilihan negara muncul di bawah <strong>Paket untuk</strong>, pilih sebuah negara atau <strong>Tinjauan internal</strong>. Paket negara mencakup bulan di tahun 2026.",
+      "Jika pilihan negara muncul di bawah <strong>Paket untuk</strong>, pilih sebuah negara atau <strong>Tinjauan internal</strong>. Paket negara mencakup bulan-bulan di 2026. Untuk bulan lain, unduh paket tinjauan internal.",
       "Jika Anda mungkin mengekspor penggajian, centang <strong>Sertakan penggajian yang sudah final</strong> agar masuk ke ZIP yang sama.",
       "Pilih <strong>Unduh ZIP bulanan</strong>."
     ],

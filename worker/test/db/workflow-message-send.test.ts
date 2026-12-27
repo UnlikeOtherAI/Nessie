@@ -152,7 +152,8 @@ runDatabaseTest('W15: message_send posts a real message to the installation chan
     steps: [
       {
         id: 'announce',
-        input: { body: 'Deploy finished: {{ workflow.input.version }}', toolName: 'message_send' },
+        // An empty channelId is what the step form stores once its channel is cleared.
+        input: { body: 'Deploy finished: {{ workflow.input.version }}', channelId: '', toolName: 'message_send' },
         title: 'Announce',
         type: 'tool',
       },

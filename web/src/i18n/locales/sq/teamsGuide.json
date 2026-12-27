@@ -9,7 +9,7 @@
     "items": [
       "Një <strong>Pronar</strong> ose <strong>Admin</strong> i organizatës menaxhon organizatën dhe ekipet e saj. Të dy kanë të njëjtat leje menaxhimi. Vetëm pronari mund ta kalojë pronësinë.",
       "Një pronar ose admin i një ekipi menaxhon personat e atij ekipi: anëtarët, mysafirët dhe anëtarët e mbikëqyrur. Shihni <people>Personat dhe hyrja</people>.",
-      "Një <strong>menaxher faturimi</strong> mund të shohë bilancin e kredisë së përbashkët të organizatës dhe të bëjë pagesa. Shihni <billing>Faturimi</billing>."
+      "Kudo ku Nessie shkruan <strong>menaxher faturimi</strong>, nënkupton një pronar ose administrator të organizatës. Vetëm ata mund ta shohin bilancin e përbashkët të kredisë dhe të bëjnë pagesa. Shihni <billing>Faturimin</billing>."
     ]
   },
   "where": {

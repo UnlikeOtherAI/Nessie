@@ -12,7 +12,7 @@
       "No menu da mensagem, copie a ligação para a abrir na equipa e na conversa certas ou marque-a como não lida para si.",
       "Abra a <strong>Caixa de entrada</strong> no topo de <strong>Canais</strong> para ver as não lidas por projeto, <strong>Diretas</strong> e <strong>Partilhadas</strong>. Toque numa mensagem para a abrir na conversa. Só contam os canais a que pertence. Sempre que entra num canal, a contagem começa do zero.",
       "Em <strong>Canais</strong>, cada secção recolhida mostra o número total de itens por ler que contém.",
-      "Nas apps para telemóvel, abra <strong>Canais</strong> e toque no <strong>+</strong> flutuante acima dos separadores de baixo. Escolha <strong>Mensagem</strong> ou <strong>Canal</strong>. <strong>Projeto</strong>, <strong>Agente</strong> e <strong>Ticket</strong> aparecem se tiver permissão para os criar.",
+      "Nas aplicações para telemóvel, abra <strong>Canais</strong> e toque no <strong>+</strong> flutuante acima dos separadores de baixo. Escolha <strong>Mensagem</strong> ou <strong>Canal</strong>. <strong>Projeto</strong>, <strong>Website</strong>, <strong>Agente</strong> e <strong>Ticket</strong> aparecem se puder criá-los.",
       "Na aplicação móvel, toque em <strong>Mais</strong> na barra de navegação inferior. O botão mais fica oculto enquanto o menu estiver aberto.",
       "<strong>Assistente Pessoal</strong> no menu da esquerda é a conversa com o seu próprio assistente. Peça ao seu assistente para procurar uma pessoa na lista atual de membros da equipa.",
       "Cada agente com quem fala tem as suas conversas sob o seu nome no menu. <strong>Nova conversa</strong> inicia outra.",
@@ -20,7 +20,7 @@
       "Na página de um agente, <strong>Abrir conversa</strong>.",
       "Num canal, escreva <strong>@</strong> e o nome do agente.",
       "Para ligar a um agente, abra a conversa com ele na equipa selecionada e use o botão de chamada. Para guardar a transcrição, precisa de permissão para publicar nessa conversa.",
-      "Os seus favoritos mostram as pessoas, os agentes e as salas a que tem acesso na equipa selecionada.",
+      "<strong>Com estrela</strong> mostra as pessoas, os agentes e as salas a que pode aceder na equipa selecionada.",
       "Na lista de canais, abra o menu junto ao nome do projeto para aceder às definições do projeto."
     ]
   },
@@ -38,7 +38,7 @@
     ]
   },
   "channels": {
-    "access": "Abra um canal público e escolha a opção de adesão. Para um canal privado, encontre-o na pesquisa e peça acesso. Qualquer membro do canal pode conceder acesso. A conversa regista quem o pediu e quem o concedeu.",
+    "access": "Abra um canal público e escolha Aderir. Para um canal protegido, encontre-o na Pesquisa e escolha Pedir acesso. Qualquer membro do canal pode dar acesso. A conversa regista quem pediu e quem deu o acesso.",
     "title": "Agentes num canal",
     "items": [
       "Se um canal parecer vazio, abre <strong>Mensagens não lidas</strong> no canal para encontrares as conversas com mensagens não lidas.",
@@ -98,7 +98,7 @@
       "Um email que escreva aí só é enviado depois de uma pessoa o aprovar.",
       "Daí não usa o navegador da equipa.",
       "Um lembrete único que ele defina aí volta a essa conversa. Um agendamento que se repete tem uma conversa própria, em <strong>Em curso</strong>.",
-      "Num canal privado ou numa conversa de grupo, o agente trabalha da mesma forma para quem lhe pede: usa o que essa pessoa consegue ler, incluindo o que outros escreveram aí. A pesquisa é a exceção: só parte do que a própria pessoa que pede escreveu."
+      "Num canal protegido ou numa conversa de grupo, o agente trabalha da mesma forma para quem pede: usa o que essa pessoa pode ler, incluindo o que outros escreveram lá. A pesquisa é a exceção: parte apenas do que a pessoa que pede escreveu ela própria."
     ]
   },
   "handoffs": {
@@ -187,6 +187,23 @@
       "<strong>Concluído</strong> ou <strong>Cancelado</strong>: terminou."
     ]
   },
+  "liveProgress": {
+    "title": "Acompanhe o progresso ao vivo no seu celular",
+    "intro": "Peça a qualquer agente o progresso ao vivo e uma notificação no seu celular acompanha o trabalho até ele terminar. Você precisa do aplicativo Nessie no celular, conectado à mesma equipe, com as notificações permitidas.",
+    "steps": [
+      "Numa conversa com o agente, diga o que você quer acompanhar, por exemplo <strong>Me mostre o progresso ao vivo da versão</strong> ou <strong>Coloque estes três tickets no meu celular</strong>.",
+      "O agente inicia e diz que está no seu celular. Ele acompanha a lista de tarefas do próprio agente ou os tickets que você indicou.",
+      "Olhe a tela de bloqueio ou as suas notificações. Você vê o nome do agente, a etapa atual, quantas etapas ou tickets já foram concluídos e uma barra de progresso.",
+      "Toque nela para abrir a conversa em que você pediu."
+    ],
+    "notes": [
+      "<strong>iPhone e iPad.</strong> É uma Live Activity na tela de bloqueio e, em um iPhone com Dynamic Island, também nela. Precisa de iOS 17.2 ou posterior. Deslize para tirá-la quando não quiser mais.",
+      "<strong>Android.</strong> É uma notificação com uma barra de progresso que fica no lugar e não emite som. No Android 16 ou posterior, também pode aparecer na barra de status como Live Update. Toque em <strong>Parar</strong> ou deslize para tirá-la quando não quiser mais.",
+      "<strong>Quando o trabalho termina,</strong> o resultado fica disponível por uma hora. O progresso ao vivo que não muda por um dia é removido.",
+      "Você pode acompanhar cinco trabalhos por vez. Tirar um deles do celular não para o trabalho.",
+      "<settings>O progresso ao vivo em Suas configurações</settings> lista o que está no seu celular agora e tem um botão para desligar tudo."
+    ]
+  },
   "steer": {
     "title": "Mude de rumo enquanto trabalha",
     "steps": [
@@ -223,7 +240,7 @@
       "Alguns cartões oferecem mais de uma resposta. A proposta do Designer de Agentes, por exemplo, tem <strong>Aceitar</strong>, <strong>Editar</strong> e <strong>Recusar</strong>.",
       "Se é a pessoa que deve aprovar mas não consegue ver essa conversa, o cartão chega também à sua conversa com o Assistente Pessoal.",
       "Para email do seu próprio Gmail, <strong>Aprovar e não perguntar novamente</strong> ou <strong>Parar de perguntar antes de enviar email</strong> (<strong>por hoje</strong>, <strong>durante 30 dias</strong> ou <strong>até eu desativar</strong>) guarda uma regra. Pode revogá-la em <strong>Contas ligadas</strong>. Nunca se aplica a um agendamento ou a uma automatização.",
-      "No Nessie não há uma lista separada de aprovações. Estão na conversa de onde vieram. O cartão de um email enviado a partir do endereço próprio do agente fecha assim que responder, e o registo de auditoria guarda a decisão. Um programa que tenha ligado pode listar e decidir as que esperam por si, se o tiver permitido; veja <connect>Ligar uma app</connect>.",
+      "No Nessie não há uma lista separada de aprovações. Ficam na conversa de onde vieram. Depois de responder, o cartão mantém-se e indica o que foi decidido. Na web, o cartão de um email indica também quem decidiu e quando. O registo de auditoria guarda a decisão. Um programa que tenha ligado pode listar e decidir as que esperam por si, se o tiver permitido; veja <connect>Ligar uma aplicação</connect>.",
       "Responda a um cartão de aprovação ou de permissão com os controlos do próprio cartão. Se um cartão lhe pedir para iniciar sessão num fornecedor, faça-o a partir do cartão.",
       "Pode abrir a página ou a lista de tarefas no cartão de publicação mesmo depois de decidir."
     ],

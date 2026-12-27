@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "スマートフォンアプリのDev",
-    "intro": "スマートフォンアプリでは、<strong>その他</strong>を開き、<strong>Dev</strong>を選びます。メニュー（<strong>作業</strong>、<strong>マシン</strong>、<strong>Builderella</strong>、<strong>失敗したCI</strong>、<strong>DeepTest</strong>、<strong>モデル設定</strong>、続いて対応が必要なチケットと進行中のチケット）から開きます。どの画面でも下に引っ張ると、もう一度読み込めます。",
+    "intro": "iPhone、iPad、Androidのアプリはまだ公開されていません。テストビルドを受け取った人だけが使えます。アプリでは、<strong>その他</strong>を開いて<strong>Dev</strong>を選びます。開くと、そのメニュー（<strong>作業</strong>、<strong>マシン</strong>、<strong>Builderella</strong>、<strong>失敗したCI</strong>、<strong>DeepTest</strong>、<strong>モデル設定</strong>、そのあとにあなたの対応が必要なチケットと進行中のチケット）が表示されます。どの画面でも下にスワイプすると、もう一度表示されます。",
     "items": [
       "<strong>作業</strong>：<strong>進行中</strong>と<strong>完了</strong>を切り替えて、チケットを開きます。",
       "チケット：段階、コーディングセッション、<strong>経過</strong>を確認し、<strong>実行場所</strong>でプラットフォームまたはマシンを選びます。セッションがあなたを待っているときは、<strong>T3 Codeで返答</strong>を押します。",

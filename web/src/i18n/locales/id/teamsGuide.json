@@ -9,7 +9,7 @@
     "items": [
       "<strong>Pemilik</strong> atau <strong>Admin</strong> organisasi mengelola organisasi dan timnya. Keduanya memiliki izin pengelolaan yang sama. Hanya pemilik yang dapat menyerahkan kepemilikan.",
       "Pemilik atau admin satu tim mengelola orang di tim itu: anggotanya, tamunya, dan anggota yang diawasi. Lihat <people>Orang dan masuk</people>.",
-      "<strong>Manajer penagihan</strong> dapat melihat saldo kredit bersama organisasi dan melakukan pembayaran. Lihat <billing>Penagihan</billing>."
+      "Di tempat Nessie menulis <strong>billing manager</strong>, maksudnya pemilik atau admin organisasi. Hanya mereka yang dapat melihat saldo kredit bersama dan melakukan pembayaran. Lihat <billing>Penagihan</billing>."
     ]
   },
   "where": {

@@ -12,7 +12,6 @@
   },
   "agent": {
     "loadFailed": "Prohlížeč tohoto agenta se nepodařilo načíst.",
-    "importLink": "importovat vybraná přihlášení z Chromu.",
     "companyAccount": "Spouští se na firemním účtu Browserbase.",
     "personalAccount": "Spouští se na osobním účtu Browserbase jeho vlastníka.",
     "lastUsed": "Naposledy použito {{date}}.",
@@ -23,7 +22,6 @@
     "signedOut": "Není nikam přihlášen. Až bude potřebovat přihlášení, požádá o něj v chatu a vy ho zadáte přímo do prohlížeče.",
     "signedInTo": "Conectado a",
     "someone": "Někdo",
-    "importSelected": "Importovat vybraná přihlášení z Chromu",
     "signOutReset": "Odhlásit a resetovat",
     "closeBeforeReset": "Prohlížeč je právě otevřený. Nejprve jej zavřete.",
     "resetDescription": "Vymaže všechna přihlášení najednou a spustí prohlížeč znovu. Samotné služby tím neodhlásí; k úplnému odhlášení použijte bezpečnostní stránku každé služby.",
@@ -45,54 +43,14 @@
     "platformAccount": "Účet cloudového prohlížeče zajišťuje Nessie."
   },
   "cloud": {
-    "section": "Cloud-Browser",
     "browserSection": "Browser",
-    "scope": {
-      "organization": {
-        "title": "Firemní účet",
-        "blurb": "Připojte firemní účet cloudového prohlížeče.",
-        "empty": "Není připojen firemní účet, takže prohlížet mohou pouze lidé s vlastním účtem."
-      },
-      "team": {
-        "title": "Týmový účet",
-        "blurb": "Připojte pro tento tým účet cloudového prohlížeče. Má přednost před firemním i osobními účty a agenti tohoto týmu ho používají ve výchozím nastavení.",
-        "empty": "Není připojen týmový účet, takže tým použije firemní účet nebo osobní účty."
-      },
-      "user": {
-        "title": "Váš účet",
-        "blurb": "Připojte vlastní účet cloudového prohlížeče. Slouží jen pro vámi spuštěné běhy a na vyzkoušení stačí bezplatný tarif.",
-        "empty": "Připojte vlastní účet, aby agenti mohli prohlížet stránky ještě před firemním předplatným."
-      }
-    },
-    "health": {
-      "authFailed": "Uložený klíč byl odmítnut. Vyměňte ho, aby bylo možné znovu procházet web.",
-      "unreachable": "Při posledním pokusu agenta nebyl cloudový prohlížeč dostupný.",
-      "disabled": "Uložená přihlášení zůstávají ve vašem účtu. Znovu se připojte, abyste je mohli používat.",
-      "attention": "Toto připojení vyžaduje pozornost."
-    },
     "loading": "Načítání…",
-    "project": "Projekt",
     "connected": "Připojeno",
-    "minutesUsed_one": "Použita {{count}} minuta prohlížeče",
-    "minutesUsed_other": "Použito {{count}} minut prohlížeče",
-    "noTimeUsed": "zatím nebyl využit čas prohlížeče",
     "needsAttention": "Vyžaduje pozornost",
     "disconnected": "Odpojeno",
     "disconnect": "Odpojit",
-    "disconnectHelp": "Odpojením se odstraní uložený klíč, ale přihlášení v Browserbase zůstanou. Všechny otevřené prohlížeče je třeba nejprve zavřít, protože Browserbase už potom nebude možné požádat o jejich ukončení.",
-    "disconnectWarning": "Agenti nebudou moci otevřít prohlížeč přes tento účet, dokud jej znovu nepřipojíte. Uložená přihlášení zůstávají v Browserbase.",
     "disconnectTitle": "Odpojit tento účet Browserbase?",
     "disconnectFailed": "Odpojení se nezdařilo. Zkontrolujte běžící prohlížeče, čekající účtování a mazání uložených prohlížečů.",
-    "saveFailed": "Uložení se nezdařilo.",
-    "openNow_one": "{{count}} právě otevřen",
-    "openNow_other": "{{count}} právě otevřených",
-    "minutesUsed_few": "Použity {{count}} minuty prohlížeče",
-    "minutesUsed_many": "Použito {{count}} minuty prohlížeče",
-    "openNow_few": "{{count}} právě otevřené",
-    "openNow_many": "Právě otevřeno: {{count}}",
-    "minutesUsed": "Použito {{count}} minut prohlížeče",
-    "openNow": "{{count}} právě otevřených",
-    "ownerOnly": "Tento účet může připojit, vyměnit nebo odpojit pouze vlastník nebo správce organizace.",
     "accountsLoadFailed": "Uložené účty prohlížeče se nepodařilo zkontrolovat. Před opětovným připojením to zkuste znovu."
   },
   "connection": {
@@ -237,28 +195,6 @@
     },
     "denied": "K tomuto prohlížeči už nemáte přístup. Požádejte vlastníka agenta, aby povolil Browser.",
     "terminal": "Tento prohlížeč se zavřel. Otevřete nový z konverzace s tímto agentem."
-  },
-  "import": {
-    "title": "Importovat vybraná přihlášení z Chromu",
-    "description": "Chrome si vyžádá vlastní souhlas pro každý web. Nessie nikdy nezíská váš profil Chrome.",
-    "destination": "Cíl: {{agent}} v jeho soukromém prostoru.",
-    "retention": "Vybrané cookies zůstanou v tomto soukromém prohlížeči, dokud je neresetujete nebo neodvoláte.",
-    "expiry": "Žádost vyprší za pět minut. Chromu se nabídnou pouze níže uvedené weby.",
-    "executorLabel": "Váš počítač",
-    "executorPlaceholder": "Vyberte jeden ze svých počítačů",
-    "originsLabel": "Přesné weby HTTPS",
-    "originsPlaceholder": "https://accounts.example.com",
-    "originsHelp": "Jeden přesný origin na řádek, nejvýše 20. Přesměrování ani jiné weby se zde nevybírají.",
-    "helperNotVerified": "Nessie zatím tohoto pomocníka neověřila. Po odeslání žádosti otevřete nainstalované rozšíření Chrome na tomto počítači. Pokud není nainstalované nebo neodpoví, zrušte tuto pětiminutovou žádost a přihlaste se ručně.",
-    "waiting": "En espera del complemento de Chrome · la solicitud caduca en {{time}}.",
-    "imported": "Vybrané cookies z Chromu byly importovány do tohoto soukromého prohlížeče.",
-    "failed": "Import nebyl dokončen{{error}}. Po kontrole pomocníka můžete stránku obnovit.",
-    "errorCode": " ({{code}})",
-    "cancelling": "Rušení…",
-    "cancel": "Zrušit import",
-    "requesting": "Odesílání žádosti…",
-    "request": "Požádat Chrome o import",
-    "requestFailed": "Žádost o import selhala. Zkontrolujte pomocníka Chrome a zkuste to znovu."
   },
   "grant": {
     "label": "Prohlížeč",

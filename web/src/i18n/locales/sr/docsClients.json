@@ -14,18 +14,18 @@
   "where": {
     "title": "Gde ga pronaći",
     "items": [
-      "Na računaru otvorite <strong>Clients</strong> da biste videli <strong>Dashboard</strong>. У апликацијама за телефон додирните <strong>Clients</strong> на траци картица или под <strong>More</strong>, а затим у менију изаберите страницу.",
+      "Na računaru otvorite <strong>Klijenti</strong> da vidite <strong>Kontrolnu tablu</strong>. U aplikacijama za telefon dodirnite <strong>Klijenti</strong> na traci kartica ili pod <strong>Više</strong>, pa izaberite stranicu iz menija.",
       "Meni Klijenata ima <strong>Premna pošta</strong> sa <strong>Sve</strong>, <strong>Moje</strong> i <strong>Nedodeljeno</strong>, zatim vaše kanale pod <strong>Nalozi</strong> i po jedan red za svaku fazu pod <strong>Životni ciklus</strong>. Ako ste u više od jednog tima, pojavljuje se i grupa <strong>Timovi</strong>. Vaši lični kanali obeleženi su sa <strong>Samo vi</strong>, a znak + pored <strong>Premna pošta</strong> otvara <strong>Dodaj kanal</strong>.",
       "<strong>Zadaci</strong>, pri vrhu menija, prikazuje praćenja koja vaš tim treba da uradi. <strong>Kalendari</strong>, <strong>Odlazna pošta</strong>, <strong>Bilten</strong>, <strong>Masovne poruke</strong>, <strong>Kontakti</strong> i <strong>Preduzeća</strong> imaju sopstvene grupe, a <strong>Poštanski sandučići</strong> se pojavljuje čim se poveže sandučić.",
       "Podešavanja su pod <strong>Admin</strong> › <strong>Klijenti</strong>: <strong>Kanali</strong>, <strong>Sačuvani odgovori</strong>, <strong>Praćenje imejla</strong>, <strong>Kartoni klijenata</strong> (u koje spada i <strong>Životni ciklus prodaje</strong>) i <strong>Jezici i prevođenje</strong>."
     ]
   },
   "salesLifecycle": {
-    "title": "Праћење разговора кроз фазе продаје",
+    "title": "Pratite razgovor kroz faze prodaje",
     "text": [
-      "У Животном циклусу одлазног сандучета изаберите „Још није послато“ да видите поруке које чекају преглед, заказане су или су враћене агенту.",
-      "У одељку Клијенти отворите животни циклус у одлазним или долазним порукама. Виде се само фазе са порукама. Након потврде првог слања порука остаје међу одлазним као хладан контакт. Одговор клијента премешта цео разговор међу долазне поруке. Тамо можете припремити наредну поруку за преглед међу одлазним у тренутној фази.",
-      "Историја испод нацрта или послате поруке садржи претходне верзије. Ако је агент прерадио поруку, овде ћете видети и последњу напомену о траженим изменама. Администратори тима уређују фазе и упутства у одељку Администрација › Клијенти › Евиденција клијената › Продајни циклус. Jev разврстава односе с клијентима према тим упутствима. Да бисте сами исправили фазу, отворите податке о клијенту из разговора и изаберите другу у одељку Продајни циклус."
+      "Pod Životni ciklus u Odlaznoj pošti izaberite Još nije poslato da vidite poruke koje čekaju pregled, zakazano slanje ili su vraćene agentu.",
+      "U Klijentima otvorite Životni ciklus u Odlaznoj pošti ili Primljenoj pošti. Prikazuju se samo faze sa porukama. Posle prvog prihvaćenog slanja poruka ostaje u Odlaznoj pošti kao Kontaktirano · Hladno. Odgovor klijenta premešta celu nit u Primljenu poštu. Pripremite praćenje tamo da ga pregledate u Odlaznoj pošti u trenutnoj fazi.",
+      "Otvorite Istoriju revizija ispod nacrta ili poslate poruke da pročitate ranije verzije. Za ponovo napisanu poruku istorija prikazuje i poslednju napomenu sa zahtevom za izmene. Administratori tima menjaju faze i njihova uputstva pod Admin › Klijenti › Zapisi klijenata › Životni ciklus prodaje. Jev koristi ta uputstva da razvrsta svaki odnos. Da sami ispravite fazu, otvorite detalje klijenta iz razgovora i izaberite drugu pod Životni ciklus prodaje."
     ]
   },
   "before": {
@@ -60,12 +60,12 @@
       "Pišite u polje pod <strong>Odgovor</strong> i pritisnite <strong>Pošalji</strong>. Ukucajte / da umetnete sačuvani odgovor. Na imejlu, <strong>Napiši uz AI</strong> ispisuje prvu verziju koju možete da izmenite.",
       "Prebacite se na <strong>Belešku</strong> da ostavite nešto što vidi samo vaš tim, i pritisnite <strong>Dodaj belešku</strong>.",
       "Kada završite, pritisnite <strong>Reši</strong>. Ako čekate kupca, izaberite <strong>Čeka kupca</strong> iz strelice pored.",
-      "У Apple Messages for Business отворите разговор са клијентом и напишите одговор. Припремите га у одлазном сандучету да би колега могао да га прегледа пре слања."
+      "Za Apple Messages for Business otvorite razgovor sa klijentom i napišite odgovor. Izaberite Pripremi u Odlaznoj pošti da kolega pregleda poruku pre slanja."
     ],
     "after": [
       "Poruka kojoj nije potreban odgovor, kao što je zahvalnica, može se u svom meniju označiti sa <strong>Nije potreban odgovor</strong>, pa razgovor prestaje da se broji kao čekajući.",
       "Prva poruka poslata iz odeljka <strong>Odlazna pošta</strong> čeka u odeljku <strong>Odlazna pošta</strong> › <strong>Poslato</strong>; kada kupac odgovori, razgovor se pojavljuje u odeljku <strong>Inbox</strong>.",
-      "Ако управљате разговором и прилог се не учита, покушајте поново из менија поруке."
+      "Ako prilog ne može da se učita, a vi upravljate razgovorom, otvorite meni poruke i izaberite Pokušaj ponovo."
     ],
     "figure": {
       "alt": "Razgovor na Facebook-u u inboxu Klijenata posle Preuzmi razgovor, sa Nastavi automatske odgovore iznad poruka i poljem za odgovor ispod.",
@@ -123,10 +123,10 @@
     "title": "Napišite imejl",
     "text": [
       "Koristite <strong>Umetni</strong> u <strong>Klijenti</strong> › <strong>Novi imejl</strong>, nacrt imejla u <strong>Odlaznoj pošti</strong>, imejl otvoren sa <strong>Napiši uz AI</strong>, ili pri sastavljanju u <strong>Premnoj pošti</strong> iz povezanog sandučeta.",
-      "У апликацијама за телефон отворите филтере претраге у Пошти и пронађите поруке по пошиљаоцу, примаоцу, наслову или датуму. Можете да унесете цео наслов са размацима.",
-      "Превуците поруку на листи да бисте је означили као прочитану или непрочитану, архивирали је или видели још радњи.",
-      "У апликацијама за телефон можете изабрати више нити и једну радњу за све. Ако изгубите приступ поштанском сандучету, отворите његова подешавања у Пошти. Ако радња успе само делимично, поновите је само за преписке које су остале изабране. Пошта проверава извор пре поновног отварања нацрта. Ако провера не успе, покушајте поново.",
-      "Додирните прилог да бисте прегледали PDF, слику или текст Office документа. На таблету са широким екраном порука се отвара поред листе.",
+      "U aplikacijama za telefon otvorite filtere pretrage u Pošti da nađete poruke po pošiljaocu, primaocu, temi ili datumu. Možete uneti celu temu, uključujući razmake.",
+      "Prevucite imejl u listi da ga označite kao pročitan ili nepročitan, arhivirate ga ili vidite više radnji.",
+      "U aplikacijama za telefon možete izabrati više niti i izabrati jednu radnju za sve. Ako izgubite pristup sandučetu, otvorite njegova podešavanja iz Pošte. Ako uspeju samo neke izmene, dodirnite Pokušaj ponovo da ponovite radnju na nitima koje su ostale izabrane. Pošta proverava izvor pre ponovnog otvaranja nacrta. Ako provera ne uspe, dodirnite Pokušaj ponovo.",
+      "Dodirnite prilog da pregledate PDF, sliku ili tekst Office dokumenta. Na širokom tabletu poruka se otvara pored liste.",
       "U prepisci e-poštom otvorite „Više“ da podelite link u kanalu, pitate agenta ili otvorite tiket u projektu. Odgovarajući prilog možete poslati u Finansije. Proverite ko će videti sadržaj koji kopirate iz privatnog sandučeta."
     ],
     "steps": [
@@ -139,11 +139,11 @@
     "after": [
       "Ako nacrt kaže da će slanje podeliti dokument ili video iz <strong>Dokumenata</strong>, slanje ili zakazivanje pravi link koji svako može da otvori. Da biste ukinuli taj link, otvorite <publicDocument>kontrole deljenja dokumenta</publicDocument> i isključite <strong>Svako ko ima link može da pregleda</strong>.",
       "Vlasnik organizacije ili administrator piše potpis kompanije, a vi unosite svoje podatke: pogledajte <emailAddresses>Podešavanje imejl adresa kompanije i potpisa</emailAddresses>.",
-      "Ако испорука није потврђена, пре писања нове поруке проверите послату пошту код свог добављача услуге.",
-      "Ако нацрт није могуће безбедно уредити или измена није потврђена, проверите га у Gmail-у пре него што почнете нову поруку.",
-      "У имејлу који је предложио агент изаберите „Уреди“. Пре слања проверите примаоце и потпис.",
+      "Ako isporuka nije potvrđena, proverite Poslato kod svog provajdera imejla pre nego što napišete drugu poruku.",
+      "Ako Nessie ne može bezbedno da izmeni nacrt ili potvrdi izmenu, proverite nacrt u Gmail-u pre nego što počnete novi imejl.",
+      "Izaberite Izmeni na imejlu koji agent predloži. Proverite primaoce i potpis pre slanja.",
       "Dodirnite link ili broj telefona u poruci ili citiranom tekstu da biste ga otvorili.",
-      "Да бисте послали рачун финансијама, изаберите радњу поред жељеног прилога и проверите назив датотеке."
+      "Da pošaljete fakturu Finansijama, izaberite radnju pored priloga i proverite ime fajla."
     ]
   },
   "translate": {
@@ -208,8 +208,8 @@
       "Zadatak prikazuje <strong>Kreirano iz razgovora u Klijentima</strong>, a osobe koje ga mogu videti dobijaju <strong>Otvori razgovor</strong>. Razgovor navodi svoje zadatke ispod zaglavlja.",
       "Označeni fajlovi se kopiraju u zadatak. Svi koji mogu da otvore projekat mogu da čitaju zadatak i te fajlove, čak i bez pristupa razgovoru.",
       "Ako AI nacrt nije dostupan ili vašem timu više nema kredita, napišite zadatak sami u istom dijalogu. Kreiranje ne košta ništa.",
-      "У окидачима агента техничког директора изаберите техничку процену за подршку, канал за клијенте, пројекат и таблу. Подршка може повезати поновљене пријаве са једним тикетом. Пре одговора проверите исход у пријемном сандучету. За почетак развоја потребно је посебно одобрење.",
-      "Копирајте везу до разговора из пријемног сандучета у интерно ћаскање са агентом подршке на пројекту. Наведите поруку и затражите поређење пријаве са постојећим тикетима. Агент може да отвори тикет, повеже пријаву са одговарајућим тикетом или је одбаци уз образложење у интерној белешци."
+      "U okidačima agenta CTO izaberite Tehnička trijaža za Podršku, kanal Klijenata, projekat i tablu. Podrška može da poveže ponovljene prijave sa jednim zadatkom. Pre odgovora proverite ishod trijaže u Primljenoj pošti. Pokretanje inženjerskog rada zahteva posebno odobrenje.",
+      "U Primljenoj pošti izaberite Više, pa Kopiraj vezu. Nalepite vezu razgovora u interni razgovor sa agentom Podrške projekta. Označite poruku i zamolite agenta da je uporedi sa postojećim zadacima. Može da napravi zadatak, prikači prijavu uz podudaranje ili je odbaci uz razlog u internoj belešci."
     ]
   },
   "words": {
@@ -300,7 +300,7 @@
     "items": [
       "Otvorite <strong>Calendars</strong> odmah iznad <strong>Outbox</strong> za <strong>Vaše dane</strong>, <strong>Tim</strong> i <strong>Smene</strong>. Odeljak je podrazumevano skupljen i pamti vaš izbor na ovom uređaju. Deljeni kalendar prikazuje učesnike.",
       "Ispod kalendara spisak objašnjava šta znači svaka boja.",
-      "Ако не добијете потврду да је састанак заказан, проверите календар пре него што поново пошаљете позивнице."
+      "Ako ne dobijete potvrdu da je sastanak napravljen, proverite svoj kalendar pre nego što ponovo pošaljete pozivnice."
     ]
   },
   "findConversation": {
@@ -357,7 +357,7 @@
   "phones": {
     "title": "Koristite Klijente u aplikacijama za telefon",
     "items": [
-      "Na iPhone-u, iPad-u i Android-u Klijenti se otvaraju kao izvorni ekrani, uključujući Kontrolnu tablu, Premnu poštu, Odlaznu poštu, kontakte, preduzeća, biltene, obrasce za kontakt, masovne poruke, poštu i kalendar.",
+      "Aplikacije za iPhone, iPad i Android još nisu izašle: imaju ih samo ljudi kojima je dat probni build. U njima se Klijenti otvaraju kao izvorni ekrani, uključujući Kontrolnu tablu, Primljenu poštu, Odlaznu poštu, kontakte, preduzeća, bilteni, kontakt obrasce, masovne poruke, poštu i kalendar.",
       "Dodirnite tri tačke pored poštanskog sandučića u meniju Klijenata da otvorite njegova podešavanja."
     ]
   }

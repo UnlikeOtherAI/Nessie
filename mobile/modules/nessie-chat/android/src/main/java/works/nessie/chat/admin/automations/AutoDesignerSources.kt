@@ -25,11 +25,21 @@ internal class AutoStepGroup(
     val id: String, val label: String, val sources: List<AutoStepSource>, val empty: String? = null,
 )
 
+/**
+ * The rooms a Message Send step can post to when a person runs the workflow (`message-channels.ts`): the person
+ * is in the room, the room takes everyone's messages and it is not a system room.
+ */
+internal fun postableChannels(channels: List<AutoValue>): List<AutoValue> = channels.filter {
+    it["viewerCanPost"].yes && !it["adminOnlyPosting"].yes && it["systemChannelType"].text.isEmpty()
+}
+
 /** What the steps of a workflow are made from (`node-sources.ts`, `useWorkflowDesignerState.ts`). */
 internal class AutoDesignerSources(private val session: AdminSession) {
     private var agents by mutableStateOf(emptyList<AutoStepSource>())
     private var tools by mutableStateOf(emptyList<AutoStepSource>())
     var channels by mutableStateOf(emptyList<AutoValue>())
+        private set
+    var channelsRead by mutableStateOf(false)
         private set
 
     suspend fun load(): Unit = coroutineScope {
@@ -38,7 +48,10 @@ internal class AutoDesignerSources(private val session: AdminSession) {
         val rooms = async { read("/api/v1/messaging/channels") }
         people.await()?.let { agents = agents(it) }
         kit.await()?.let { tools = tools(it) }
-        rooms.await()?.let { channels = it }
+        rooms.await()?.let {
+            channels = it
+            channelsRead = true
+        }
     }
 
     private suspend fun read(path: String): List<AutoValue>? = try {

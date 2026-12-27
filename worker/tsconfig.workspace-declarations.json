@@ -67,8 +67,14 @@
       "@nessie/schemas/finance-payroll": [
         "../packages/schemas/dist/finance-payroll/index.d.ts"
       ],
+      "@nessie/schemas/finance-invoicing-jurisdictions": [
+        "../packages/schemas/dist/finance-invoicing-jurisdictions/index.d.ts"
+      ],
       "@nessie/schemas/*": [
         "../packages/schemas/dist/*.d.ts"
+      ],
+      "@nessie/error-reporting/*": [
+        "../packages/error-reporting/dist/*.d.ts"
       ],
       "@nessie/nessie-apps/load": [
         "../packages/nessie-apps/dist/load.d.ts"

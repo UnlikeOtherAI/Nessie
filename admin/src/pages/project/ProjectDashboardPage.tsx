@@ -143,7 +143,8 @@ export const ProjectDashboardPage = () => {
   useDashboardRealtime(dashboardId)
   const { data: dashboard, isLoading } = dashboardQuery
   const arrangement = useDashboardLayoutAutosave(dashboard)
-  const editing = arrangement.editing && !archived
+  const canEdit = !archived && dashboard?.viewerCanEdit === true
+  const editing = arrangement.editing && canEdit
   const deletion = useDeleteDashboard()
   const renameDashboard = useRenameDashboard(dashboardId ?? '')
   const { pushToast } = useToasts()
@@ -237,21 +238,20 @@ export const ProjectDashboardPage = () => {
               id: 'dashboard-delete', label: dashboardText('delete.action'), tone: 'danger' as const,
               onSelect: () => { deletion.reset(); setDeleteOpen(true) }, priority: 10,
             }] : []),
-            editing
-              ? {
-                id: 'dashboard-done',
-                label: t('dashboardDetail.done'),
-                onSelect: arrangement.finish,
-                primary: true,
-                priority: 100,
-              }
-              : {
-                disabled: archived,
-                id: 'dashboard-edit',
-                label: t('dashboardDetail.edit'),
-                onSelect: arrangement.begin,
-                priority: 100,
-              },
+            ...(editing ? [{
+              id: 'dashboard-done',
+              label: t('dashboardDetail.done'),
+              onSelect: arrangement.finish,
+              primary: true,
+              priority: 100,
+            }] : canEdit || archived ? [{
+              // An archived project shows Edit switched off; a reader who may only look is not offered it.
+              disabled: archived,
+              id: 'dashboard-edit',
+              label: t('dashboardDetail.edit'),
+              onSelect: arrangement.begin,
+              priority: 100,
+            }] : []),
           ]}
           subtitleContent={dashboard.description || editing ? (
             <div className="flex min-w-0 items-center gap-3">
@@ -270,7 +270,7 @@ export const ProjectDashboardPage = () => {
               ) : null}
             </div>
           ) : null}
-          rename={!archived ? {
+          rename={canEdit ? {
             label: dashboardText('rename.label'),
             maxLength: 120,
             onRename: (title) => renameDashboard.mutate(
@@ -312,7 +312,7 @@ export const ProjectDashboardPage = () => {
               >
                 {dashboardText('designer.title')}
               </button>
-              <button
+              {canEdit || archived ? <button
                 className="admin-button admin-button-secondary mt-4"
                 disabled={archived}
                 onClick={() => {
@@ -322,7 +322,7 @@ export const ProjectDashboardPage = () => {
                 type="button"
               >
                 {t('dashboardDetail.addWidgetYourself')}
-              </button>
+              </button> : null}
             </div>
           ) : (
             <DashboardCanvas

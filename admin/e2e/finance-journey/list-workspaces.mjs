@@ -82,6 +82,20 @@ try {
         await row.getByRole('button', { name: 'Cancel' }).click()
         assert.equal(await year.isVisible(), false)
       }
+      // A deadline marked submitted can be taken back. A phone keeps a row's
+      // actions behind its own disclosure.
+      const deadline = page.locator('[data-compliance-obligation-id]')
+      const reveal = async name => {
+        const action = deadline.getByRole('button', { name, exact: true })
+        await action.waitFor({ state: 'attached' })
+        if (!await action.isVisible()) await deadline.locator('summary').click()
+        await action.waitFor()
+        return action
+      }
+      await (await reveal('Mark submitted')).click()
+      await (await reveal('Mark not submitted')).click()
+      await reveal('Mark submitted')
+      assert.equal(await deadline.getByRole('button', { name: 'Mark not submitted', exact: true }).count(), 0)
       await choose('Compliance & registers', '28-country exports')
       await page.locator('[data-compliance-country="GB"]').waitFor()
       if (phone) {

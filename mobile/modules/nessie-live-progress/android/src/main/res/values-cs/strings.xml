@@ -1,0 +1,15 @@
+<resources>
+    <string name="live_progress">Živý průběh</string>
+    <string name="live_progress_stop">Zastavit</string>
+    <string name="live_progress_state_working">Pracuje</string>
+    <string name="live_progress_state_waiting">Čeká</string>
+    <string name="live_progress_state_done">Hotovo</string>
+    <string name="live_progress_state_failed">Selhalo</string>
+    <string name="live_progress_state_stopped">Zastaveno</string>
+    <string name="live_progress_steps">Kroky</string>
+    <string name="live_progress_tickets">Tikety</string>
+    <string name="live_progress_column_todo">K udělání</string>
+    <string name="live_progress_column_in_progress">Probíhá</string>
+    <string name="live_progress_column_review">Kontrola</string>
+    <string name="live_progress_column_done">Hotovo</string>
+</resources>

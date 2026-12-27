@@ -68,7 +68,7 @@
     ],
     "after": [
       "Uspořádání se uloží na konci každého tažení nebo změny velikosti: řádek pod nadpisem ukáže <strong>Ukládání…</strong>, pak <strong>Uloženo</strong>. <strong>Hotovo</strong> jen ukončí úpravy, takže není co ukládat ani zahazovat. Pokud dashboard mezitím změnil někdo jiný, řádek říká <strong>Před chvílí upravil někdo jiný</strong> a dashboard se znovu načte s jeho změnou.",
-      "Dashboard si drží zvláštní uspořádání pro široké, střední a telefonní šířky obrazovky. Upravujete to, které zrovna vidíte.",
+      "Přehled si drží zvláštní rozložení pro široké, střední a úzké obrazovky telefonu. Upravujete to rozložení, které právě vidíte. <strong>Upravit</strong> a přejmenování nabízíme tomu, kdo přehled vytvořil, komu byl udělen přístup k úpravám, a vlastníkům a správcům organizace. Ostatní jen čtou.",
       "Dashboard otevřený vedle konverzace se uspořádává stejně, s tlačítky <strong>Upravit rozložení</strong> a <strong>Hotovo</strong>.",
       "Nástěnku uspořádáte i v aplikacích pro telefon a tablet: v nabídce vpravo nahoře zvolte <strong>Upravit</strong> a pak widget přetáhněte za úchyt nebo použijte volby posunu a velikosti v jeho nabídce. Telefon zobrazuje jeden sloupec, ve kterém měníte pořadí a výšku widgetů; na širší obrazovce můžete změnit i jejich šířku a umístit je vedle sebe."
     ]
@@ -196,7 +196,7 @@
       "Napište nový název a stiskněte Enter. Escape ponechá starý název. V aplikacích pro telefon a tablet zvolte v nabídce vpravo nahoře <strong>Přejmenovat dashboard</strong>."
     ],
     "after": [
-      "Přejmenovat může člověk, který dashboard vytvořil, a vlastníci a správci organizace. Dashboardy archivovaného projektu přejmenovat nelze."
+      "Přejmenovat může ten, kdo přehled vytvořil, kdo dostal přístup k úpravám, a vlastníci a správci organizace. Přehledy archivovaného projektu nejde přejmenovat."
     ]
   }
 }

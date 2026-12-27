@@ -1,4 +1,5 @@
 import type {
+  ConnectedMailAccountRecord,
   ConnectedMailSource,
   ConnectedMailThreadSummary,
 } from '@nessie/schemas'
@@ -54,6 +55,28 @@ export const accountAddress = (
   accountId: string | undefined,
 ): MailAddress | null =>
   source && accountId ? { accountId, source } : null
+
+/**
+ * Where New email writes from: the mailbox being looked at when it may write,
+ * and on All Inboxes otherwise the first one that may. Reply and forward keep
+ * the conversation's own mailbox, so they do not ask this.
+ */
+export const newMailAddress = ({ accounts, isAllInboxes, open }: {
+  accounts: readonly ConnectedMailAccountRecord[]
+  isAllInboxes: boolean
+  open: MailAddress | null
+}): MailAddress | null => {
+  if (open && accounts.some((item) =>
+    item.source === open.source && item.id === open.accountId && item.canCompose)) return open
+  if (!isAllInboxes) return null
+  const next = accounts.find((item) => item.canCompose && item.status === 'active')
+    ?? accounts.find((item) => item.canCompose)
+  return next ? { accountId: next.id, source: next.source } : null
+}
+
+/** What the read/unread key does to ticked rows, as in the apps: all read goes unread, anything else goes read. */
+export const unreadToggle = (rows: readonly { unread: boolean }[]): 'mark_read' | 'mark_unread' =>
+  rows.some((row) => row.unread) ? 'mark_read' : 'mark_unread'
 
 export const isUuid = (value: string | null): value is string => Boolean(
   value && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu.test(value),

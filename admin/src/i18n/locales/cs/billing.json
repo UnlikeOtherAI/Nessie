@@ -24,9 +24,6 @@
     "fixedSeatsError": "Vyberte pevný počet míst od 1 do 1 000 000.",
     "comparePlans": "Porovnat tarify",
     "actionError": "Něco se pokazilo. Zkuste to znovu.",
-    "unavailable": "Fakturace není dostupná.",
-    "loading": "Načítání výpisu zákazníka…",
-    "totalDue": "Celkem k úhradě",
     "currencyTotals": "Součty pro {{count}} měn",
     "totalUnavailable": "Nedostupné",
     "chargesBreakdown": "Měsíčně {{monthly}} · Spotřeba {{usage}} · Doplňky {{addons}} · Kredity {{credits}}",
@@ -48,24 +45,11 @@
     "currencyTotals_other": "Součty pro {{count}} měn"
   },
   "credits": {
-    "usedByService": "Spotřeba podle služeb",
-    "noneUsed": "Zatím nebyly použity žádné kredity.",
-    "managerAttribution": "Uživatelé: {{users}} · Bez přiřazení: {{unattributed}}",
-    "memberAttribution": "Vaše: {{yours}} · Ostatní členové: {{others}} · Bez přiřazení: {{unattributed}}",
-    "recentActivity": "Nedávná aktivita",
-    "noRecentActivity": "Žádné nedávné pohyby kreditů.",
-    "remaining": "Zbývá {{amount}}",
     "autoTopUp": "Automatické dobíjení",
     "paymentStatus": "Platební metoda: {{status}}",
-    "autoTopUpManagerOnly": "Automatické dobíjení může změnit jen správce fakturace.",
-    "viewStatement": "Zobrazit výpis",
     "buyCredits": "Koupit kredity",
-    "unavailable": "Kredity nejsou dostupné.",
     "loading": "Načítání kreditů…",
     "balance": "Zůstatek kreditů",
-    "fullTeamDetail": "Podrobnosti celého týmu",
-    "yourUsageTeamTotals": "Vaše spotřeba a souhrn týmu",
-    "summary": "Přidáno {{added}} · Spotřebováno {{used}} · Čeká {{pending}}",
     "attention": {
       "low_credits": "Organizaci docházejí kredity.",
       "credits_exhausted": "Organizace vyčerpala kredity.",
@@ -153,18 +137,13 @@
     "noServiceActivity": "V tomto období nejsou žádné aktivity připojených služeb.",
     "productsUsed": "Použité produkty",
     "noUserUsage": "V tomto období není měřená spotřeba jednotlivých uživatelů.",
-    "lineItems": "Položky výpisu",
-    "noLineItems": "Žádné položky předplatného, spotřeby, doplňků, kreditů ani úprav.",
     "usage": "Spotřeba",
     "usageBreakdown": "Rozpis spotřeby",
     "products": "Produkty",
-    "people": "Lidé",
     "providers": "Poskytovatelé",
-    "billedBy": "účtuje {{product}}",
     "callsLabel": "volání",
     "calledThrough": "Voláno přes",
     "linesOf": "{{lines}} z {{total}} položek",
-    "noMeteredUsage": "V tomto období není měřená spotřeba.",
     "providerGrouping": "Přehled je podle účtované služby. Spotřeba jednotlivých poskytovatelů AI zde není k dispozici.",
     "usageCharge": "Poplatek za využití",
     "access": {
@@ -332,12 +311,6 @@
       "written_off": "Odepsáno"
     }
   },
-  "paymentMethod": {
-    "missing": "Bez karty",
-    "ready": "Připraveno",
-    "requires_action": "Vyžaduje ověření",
-    "expired": "Platnost vypršela"
-  },
   "recovery": {
     "creditsExhausted": "Došly nám tokeny, takže teď nemůžeme zpracovat požadavky na AI. Pro pokračování prosím doplňte kredity.",
     "manage": "Přejít na fakturaci",
@@ -371,8 +344,7 @@
       "UK": "Fakturovat v librách (GBP)",
       "US": "Fakturovat v amerických dolarech (USD)",
       "EUROPE": "Fakturovat v eurech (EUR)"
-    },
-    "billedIn": "Fakturováno v {{currency}}"
+    }
   },
   "errors": {
     "BILLING_REGION_REQUIRED": "Nejprve vyberte fakturační region této organizace.",

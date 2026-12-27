@@ -17,12 +17,13 @@ struct FinanceSession {
   var active: Bool { api.isActive && api.credentialRevision == revision }
 
   func open(_ address: String) {
-    if active { action("navigate", address) }
+    if active { action("navigate", FinanceBookPath.record(address, FinanceBusiness.several(self) ? business : nil)) }
   }
 
-  func scoped(_ path: String, body: [String: Any]? = nil) async throws -> ChatValue {
+  func scoped(_ path: String, body: [String: Any]? = nil, anyBusiness: Bool = false) async throws -> ChatValue {
     guard active else { throw CancellationError() }
-    let data = try await api.get("/api/v1/finance/" + path, body == nil ? "GET" : "POST", body)
+    let address = anyBusiness ? path : booked(path)
+    let data = try await api.get("/api/v1/finance/" + address, body == nil ? "GET" : "POST", body)
     try Task.checkCancellation()
     guard active, data["organizationId"].text == api.organizationID, data["teamId"].text == api.teamID
     else { throw URLError(.badServerResponse) }
@@ -199,6 +200,7 @@ private struct FinanceAdmission: View {
             case .time: FinanceTime(session: session)
             }
           }
+          .modifier(FinanceBookScope(session: session))
         } else if listColumn {
           // The page beside this column asks for the terms. The menu follows once they are accepted, as on the web.
           Color.clear.accessibilityHidden(true)

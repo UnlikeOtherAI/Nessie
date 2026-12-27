@@ -46,7 +46,7 @@
       "Wanneer de aangifte is gedaan, kies je <strong>Markeren als ingediend</strong>."
     ],
     "after": [
-      "Een aangepaste deadline toont zowel de nieuwe datum als de wettelijke datum. <strong>Markeren als ingediend</strong> legt het alleen vast in Nessie, stopt de herinneringen en kan op deze pagina niet ongedaan worden gemaakt. Om de aangifte zelf als bewijs te bewaren, koppel je die vanuit een ticket op de maandafsluitingspagina: zie <ledger>Grootboek, rapporten en maandafsluiting</ledger>."
+      "Een aangepaste deadline toont zowel de nieuwe datum als de wettelijke datum. <strong>Markeren als ingediend</strong> legt alleen vast in Nessie en stopt de herinneringen. Heb je het per ongeluk gekozen, dan zet <strong>Markeren als niet ingediend</strong> de deadline weer open met zijn herinneringen. Om de aangifte zelf als bewijs te bewaren, koppel je die vanuit een ticket op de maandafsluitingspagina: zie <ledger>Grootboek, rapporten en maandafsluiting</ledger>."
     ]
   },
   "reminders": {

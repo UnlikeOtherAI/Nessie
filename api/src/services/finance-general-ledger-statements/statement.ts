@@ -7,7 +7,7 @@ import { cashAmount, cashDate, dayString, FinanceCashError } from '../finance-ca
 import { GeneralLedgerError } from '../finance-general-ledger/errors.js'
 import { readGeneralLedgerReport } from '../finance-general-ledger/report.js'
 import { decimalUnits, getFinanceCurrencyPrecision } from '../finance-money/exact.js'
-import { financeBookKeyWhere, type FinanceTenantScope } from '../finance-entities/scope.js'
+import { financeBookKeyWhere, resolveFinanceBookScope, type FinanceTenantScope } from '../finance-entities/scope.js'
 
 export type LedgerStatementScope = FinanceTenantScope
 
@@ -52,7 +52,7 @@ function fixed(units: bigint, scale: number) {
 export async function readFinanceLedgerStatement(tx: Prisma.TransactionClient, scope: LedgerStatementScope,
   input: FinanceLedgerStatementQuery) {
   if (input.bookId && !await tx.financeGeneralLedgerBook.findUnique({
-    where: { id: input.bookId, ...financeBookKeyWhere(scope) }, select: { id: true },
+    where: { id: input.bookId, ...financeBookKeyWhere(await resolveFinanceBookScope(tx, scope)) }, select: { id: true },
   })) throw new FinanceCashError('not_found')
   const report = await readGeneralLedgerReport(tx, scope, input).catch(error => {
     if (error instanceof GeneralLedgerError && error.reason === 'invalid') throw new FinanceCashError('not_found')

@@ -17,7 +17,31 @@
     "handshake_failed": "{{name}} a démarré sans pouvoir se connecter. Vérifiez l’application sur l’ordinateur.",
     "unsupported_platform": "{{name}} ne peut pas fonctionner sur cet ordinateur.",
     "not_probed": "{{name}} n’a pas encore été vérifiée.",
-    "unavailable": "{{name}} est indisponible. Vérifiez l’application sur l’ordinateur."
+    "unavailable": "{{name}} est indisponible. Vérifiez l’application sur l’ordinateur.",
+    "heading": "Applications locales",
+    "note": "Statut au moment où l’ordinateur s’est signalé pour la dernière fois ; il a pu changer depuis.",
+    "noReport": "L’ordinateur n’a pas encore indiqué si ces applications sont disponibles.",
+    "codingSessions": "Sessions de codage",
+    "observed": "observé {{age}}",
+    "lastSeen": "vu pour la dernière fois {{age}}",
+    "pairFirst": "Ouvrez Kelpie sur cet appareil pour le jumeler avant qu’un agent puisse l’utiliser.",
+    "devicesUnchecked": "Les appareils Kelpie à proximité n’ont pas encore été vérifiés.",
+    "noDevices": "Aucun navigateur à proximité trouvé. Ouvrez Kelpie sur l’appareil que vous voulez utiliser.",
+    "missingFromReport": "Cette application est autorisée, mais l’ordinateur ne l’a pas incluse dans sa dernière mise à jour.",
+    "neverReported": "Cette application est autorisée, mais l’ordinateur n’a pas encore signalé son statut.",
+    "badge": {
+      "available": "disponible",
+      "not_installed": "non installée",
+      "launch_failed": "échec du lancement",
+      "handshake_failed": "échec de la connexion",
+      "unsupported_platform": "plateforme non prise en charge",
+      "not_probed": "non vérifiée",
+      "unavailable": "indisponible",
+      "paired": "appairé",
+      "pair": "à appairer sur l’appareil",
+      "missingFromReport": "absent du dernier rapport",
+      "neverReported": "jamais signalé"
+    }
   },
   "back": "Retour aux Ordinateurs",
   "fallbackTitle": "Ordinateur",
@@ -302,9 +326,9 @@
       "lastReport": "Dernier rapport",
       "never": "Pas encore"
     },
-    "notSynced": "{{count}} éléments ne sont pas synchronisés : des espaces laissés de côté exprès, comme les espaces restreints, des documents qui n’ont encore rien à copier et des liens.",
-    "notSynced_one": "Un élément n’est pas synchronisé : un espace laissé de côté exprès, un document qui n’a encore rien à copier ou un lien.",
-    "notSynced_other": "{{count}} éléments ne sont pas synchronisés : des espaces laissés de côté exprès, comme les espaces restreints, des documents qui n’ont encore rien à copier et des liens.",
+    "notSynced": "{{count}} éléments ne sont pas synchronisés : les espaces propres aux agents, laissés de côté exprès, des documents qui n’ont encore rien à copier et des liens.",
+    "notSynced_one": "Un élément n’est pas synchronisé : l’espace propre d’un agent, un document qui n’a encore rien à copier ou un lien.",
+    "notSynced_other": "{{count}} éléments ne sont pas synchronisés : les espaces propres aux agents, laissés de côté exprès, des documents qui n’ont encore rien à copier et des liens.",
     "controls": {
       "pause": "Mettre en pause",
       "resume": "Reprendre",
@@ -377,5 +401,34 @@
       "change": "Ce changement n’a pas pu être fait. Réessayez.",
       "stale": "Cela a changé pendant que vous regardiez. L’écran montre maintenant l’état actuel ; choisissez à nouveau."
     }
+  },
+  "companion": {
+    "title": "Compagnon Nessie Desktop",
+    "workspaceOnlyTitle": "Cet ordinateur peut s’appairer pour la relecture de fichiers et les brouillons",
+    "intro": "Les modifications nécessitent une confirmation sur cet ordinateur. Les fichiers lus par un agent sont envoyés à Nessie et à son fournisseur de modèle.",
+    "actionFailed": "Nessie Desktop n’a pas pu terminer cette action sur l’ordinateur.",
+    "menuBar": {
+      "title": "Nessie Computer sur ce Mac",
+      "open": "Ouvrir Nessie Computer",
+      "opening": "Ouverture…",
+      "choose": "Choisissez les dossiers et les programmes dans Nessie Computer.",
+      "supervising": "Nessie Computer fait tourner ce Mac. Utilisez son icône dans la barre des menus pour le mettre en pause ou le reprendre."
+    },
+    "stateLabel": "Ordinateur :",
+    "folderLabel": "Dossier :",
+    "finishConnecting": "Terminez la connexion de cet ordinateur avant de le démarrer.",
+    "start": "Démarrer l’ordinateur",
+    "starting": "Démarrage…",
+    "stop": "Arrêter l’ordinateur",
+    "stopping": "Arrêt…",
+    "waitingToStop": "En attente de l’arrêt de l’ordinateur…",
+    "settings": {
+      "menuBarApp": "Les dossiers et les programmes ne se règlent que dans Nessie Computer sur cet ordinateur. Nessie gère qui peut utiliser cet ordinateur.",
+      "desktop": "Les agents ne peuvent utiliser que le dossier choisi lors de la connexion de cet ordinateur dans Nessie Desktop. Pour utiliser un autre dossier, oubliez l’appairage et reconnectez-le. Nessie gère qui peut utiliser cet ordinateur."
+    },
+    "forget": "Oublier l’appairage sur cet ordinateur",
+    "forgetting": "Oubli…",
+    "forgetNote": "Supprime la clé de cet ordinateur et le choix de dossier, et supprime définitivement les copies locales des brouillons. L’ordinateur et son historique d’audit restent dans Nessie, pour que son propriétaire les révoque ou les conserve.",
+    "notPaired": "Cet ordinateur n’est pas appairé avec cet appareil Nessie Desktop."
   }
 }

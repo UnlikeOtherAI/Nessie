@@ -197,7 +197,7 @@
       "title": "Breyttu prófílmyndinni þinni",
       "steps": [
         "Opnaðu <strong>Stillingarnar þínar</strong> → <strong>Prófíll</strong>.",
-        "Undir <strong>Prófílmynd</strong>, ýttu á <strong>Hlaða upp mynd</strong> eða <strong>Skipta um mynd</strong> og veldu PNG-, JPG- eða WebP-skrá allt að 5 MB.",
+        "Undir <strong>Prófílmynd</strong> ýtirðu á <strong>Hlaða upp mynd</strong> og velur PNG-, JPG- eða WebP-skrá allt að 5 MB.",
         "Dragðu myndina til að færa hana og notaðu rennuna til að zooma. Ýttu á <strong>Vista mynd</strong>."
       ],
       "after": [
@@ -387,6 +387,18 @@
       "after": [
         "Nessie sleppir tilkynningu aðeins þegar forritið er í fókus og sýnir þegar nákvæmlega það samtal eða síðu. Annars staðar í Nessie færðu borða, og skráð tæki fá kerfistilkynninguna.",
         "Þagnað samtal sendir enga ýtitilkynningu, jafnvel þegar þú ert nefnd(ur). Viðvörunin birtist samt í bjöllunni þinni. Tilkynningar sem stjórnendur merkja sem skyldubundnar ná til þín jafnvel úr þögguðu samtali; sjá <channels>Rásir og bein skilaboð</channels>."
+      ]
+    },
+    "liveProgress": {
+      "title": "Framvinda í rauntíma í símanum þínum",
+      "text": [
+        "Undir <strong>Framvinda í rauntíma</strong> í <strong>Notifications</strong> sérðu verk umboðsmanna sem þú fylgist með í símanum þínum núna. Til að byrja að fylgjast með verki <liveProgress>biddu umboðsmann um framvindu í rauntíma</liveProgress>."
+      ],
+      "items": [
+        "Ýttu á <strong>Stop</strong> við hlið verks til að taka það af símanum þínum. Verkið heldur áfram.",
+        "Slökktu á <strong>Leyfa umboðsmönnum að sýna framvindu í símanum mínum</strong> til að fjarlægja það sem er þar núna og leyfa ekki fleira.",
+        "Með <strong>Sýna skilaboðatexta</strong> slökktu sýnir framvinda í rauntíma aðeins hversu langt verkið er komið, án nafns þess eða skrefa.",
+        "<strong>Quiet hours</strong> og <strong>Focus mode</strong> halda henni ekki aftur, því þú baðst um hana."
       ]
     },
     "supervisionChoices": {

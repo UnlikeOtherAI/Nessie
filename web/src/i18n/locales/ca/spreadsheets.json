@@ -40,7 +40,7 @@
         "Tria <strong>Obre com a spreadsheet</strong>. Nessie llegeix el fitxer i obre un spreadsheet nou a la mateixa carpeta."
       ],
       "after": [
-        "El fitxer original es queda on és, sense canvis. Això és diferent de portar un fitxer del teu ordinador: en aquest cas es crea un spreadsheet de seguida. Per triar un fitxer per a una carpeta, fes clic dret a una part buida de la carpeta i tria <strong>Des d’un .xlsx, .csv o .tsv</strong>.",
+        "El fitxer original es queda on és, sense canvis. Això és diferent de portar un fitxer des del teu ordinador: en aquest cas es crea un spreadsheet a l'acte. Per triar un fitxer per a una carpeta, fes clic dret en una part buida de la carpeta i tria <strong>Importa un spreadsheet…</strong>.",
         "Has de poder editar la carpeta. Un fitxer .xls antic té l’opció desactivada: desa’l com a .xlsx i puja’l."
       ]
     },

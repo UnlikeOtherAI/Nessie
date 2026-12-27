@@ -46,7 +46,7 @@
       "Quan s’hagi fet la presentació, tria <strong>Marca com a presentada</strong>."
     ],
     "after": [
-      "Un termini ajustat mostra la seva nova data i la data legal. <strong>Marca com a presentada</strong> només ho registra a Nessie, atura els seus recordatoris i no es pot desfer en aquesta pàgina. Per conservar la presentació mateixa com a prova, enllaça-la des d’un tiquet a la pàgina de final de mes: vegeu <ledger>Llibre major general, informes i final de mes</ledger>."
+      "Un termini ajustat mostra la seva data nova i la legal. <strong>Marca com a presentada</strong> només ho registra a Nessie i atura els seus recordatoris. Si l'has triat per error, <strong>Marca com a no presentada</strong> torna a obrir el termini amb els seus recordatoris. Per guardar la mateixa presentació com a prova, enllaça-la des d'un tiquet a la pàgina de tancament de mes: consulta <ledger>Llibre major, informes i tancament de mes</ledger>."
     ]
   },
   "reminders": {

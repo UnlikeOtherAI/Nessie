@@ -193,7 +193,9 @@ extension ConversationContext {
 
   private func callItems(_ extras: ConversationExtras) -> [ConversationBarItem] {
     if voiceCallSupported(extras) {
-      return [ConversationBarItem(command: .call, title: L("Call your assistant"), symbol: "phone", priority: 50)]
+      // Only the Personal Assistant's conversation calls "your assistant"; any other agent takes a voice call.
+      let title = L(isAssistant ? "Call your assistant" : "Voice call")
+      return [ConversationBarItem(command: .call, title: title, symbol: "phone", priority: 50)]
     }
     guard !isAssistant else { return [] }
     var items: [ConversationBarItem] = []
@@ -222,7 +224,9 @@ extension ConversationContext {
       items.append(ConversationBarItem(
         command: .archive, title: L(isArchived ? "Unarchive" : "Archive"), symbol: "archivebox", priority: 20))
     }
-    if isRoom && isMember {
+    // A dashboard's conversation takes its audience from the dashboard, and the server refuses
+    // to change its members, so there is nothing to leave (`canLeaveChannel` on the web).
+    if isRoom && isMember && channel["dashboardId"].text.isEmpty {
       items.append(ConversationBarItem(
         command: .leave, title: L("Leave channel"), symbol: "rectangle.portrait.and.arrow.right",
         priority: 10, destructive: true))

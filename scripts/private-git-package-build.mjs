@@ -118,10 +118,16 @@ export function preparePrivateGitPackage({ root, cacheRoot, outputRoot, recipe, 
     writeFileSync(join(buildRoot, path), bytes)
   }
   const packageRoot = join(buildRoot, recipe.path)
-  // A standalone package shares the build root. Use only one link there so
-  // the installed package cannot overwrite the compiler's dependency path.
-  linkDirectory(within(root, realpathSync(join(root, 'node_modules'))), join(buildRoot, 'node_modules'))
   const nestedDependencies = join(installed, 'node_modules')
+  // A standalone package's folder is the build root, where only one node_modules fits. When the
+  // package nests dependencies of its own (learning's Zod 4 beside the root's Zod 3), that one is
+  // theirs: the compiler and everything else are found further up, in the installation this build
+  // root sits inside. Otherwise it is the installation's.
+  const nestedAtBuildRoot = !recipe.path && !buildTools && existsSync(nestedDependencies)
+    && readdirSync(nestedDependencies).some((entry) => entry !== '.bin')
+  if (!nestedAtBuildRoot) {
+    linkDirectory(within(root, realpathSync(join(root, 'node_modules'))), join(buildRoot, 'node_modules'))
+  }
   if (buildTools) {
     const modules = join(packageRoot, 'node_modules')
     mkdirSync(modules, { recursive: true })
@@ -137,7 +143,7 @@ export function preparePrivateGitPackage({ root, cacheRoot, outputRoot, recipe, 
     }
     const declarations = within(root, realpathSync(join(buildTools.typeRoots, 'html-to-text')))
     linkDirectory(declarations, join(modules, '@types/html-to-text'))
-  } else if (recipe.path && existsSync(nestedDependencies)) {
+  } else if (nestedAtBuildRoot || (recipe.path && existsSync(nestedDependencies))) {
     linkDirectory(within(root, realpathSync(nestedDependencies)), join(packageRoot, 'node_modules'))
   }
   const typescript = json(require.resolve('typescript/package.json'))

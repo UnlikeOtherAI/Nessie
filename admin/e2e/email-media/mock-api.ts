@@ -184,6 +184,7 @@ export const installEmailMediaApi = (state: string | null) => {
         ...row, home, target: 'page', storageBytes: row.sizeBytes, retainedVersions: 0, truncated: false, taskId: null,
         counts: { folders: 0, documents: 0, files: 0, spreadsheets: 0 },
         indexing: { indexed: 0, pending: 0, notIndexed: 1 }, access: { mode: 'personal', shareCount: 0, canShare: true },
+        ownIndexing: { state: 'not_indexed', reason: 'unsupported' }, canRetryIndexing: false,
       }))
     } catch (error) {
       problem(String(error))

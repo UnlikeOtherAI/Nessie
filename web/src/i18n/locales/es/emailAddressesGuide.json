@@ -9,7 +9,7 @@
     "title": "Dónde encontrarlo",
     "items": [
       "<strong>Admin</strong> › <strong>Direcciones de correo</strong> muestra tus cuentas conectadas y, para los propietarios y administradores de la organización, las direcciones compartidas del equipo seleccionado. Pulsa una dirección para abrir su página.",
-      "La pestaña <strong>Firmas de correo</strong> de la misma página contiene las firmas. Aparece para los propietarios y administradores de la organización y para las personas que gestionan las firmas del equipo.",
+      "La pestaña <strong>Firmas de correo</strong> de la misma página contiene las firmas. Aparece para los propietarios y administradores de la organización, y para los propietarios y administradores del equipo seleccionado.",
       "Tus datos de firma y tu elección están en <strong>Tus ajustes</strong> › <strong>Perfil</strong>.",
       "Para responder a clientes desde una dirección, añádela a Clientes. Consulta <channels>Canales de clientes</channels>. Para leer tu propio correo, consulta <inbox>Bandeja de entrada de correo</inbox>."
     ]
@@ -89,7 +89,7 @@
   "library": {
     "title": "Guarda más de una firma",
     "text": [
-      "La lista <strong>Firmas de correo</strong> de la parte superior de la pestaña contiene la <strong>Firma predeterminada de la empresa</strong>, las <strong>Firmas de la organización</strong> y las <strong>Firmas del equipo</strong>. Elige <strong>Añadir una firma</strong> debajo del grupo que quieras, ponle un nombre y guárdala. Al eliminar una, las personas que la usaban vuelven a la firma predeterminada de la empresa."
+      "La lista <strong>Firmas de correo</strong> en la parte superior de la pestaña contiene la <strong>Firma predeterminada de la empresa</strong>, las <strong>Firmas de la organización</strong> y las <strong>Firmas del equipo</strong>. Elige <strong>Añadir una firma</strong> bajo el grupo que quieras, ponle un nombre y guárdala. Si eliminas una, las personas que la usaban vuelven a la firma predeterminada de la empresa. Los propietarios y administradores de la organización pueden añadir firmas de la organización y del equipo. Los propietarios y administradores de un equipo pueden añadir firmas para su propio equipo."
     ]
   },
   "mine": {

@@ -1,5 +1,5 @@
-import { createEvent } from '@nessie/comms-google'
-import { createMicrosoftEvent } from '@nessie/comms-microsoft'
+import { createEvent, eventReachesOthers } from '@nessie/comms-google'
+import { createMicrosoftEvent, microsoftEventReachesOthers } from '@nessie/comms-microsoft'
 
 import type { CalendarCredential } from './calendar-connections.js'
 
@@ -63,4 +63,21 @@ export const createCalendarEvent = async (
     // No attendees means nothing to notify; asking Google to mail nobody saves a round trip.
     sendUpdates: (input.attendees ?? []).length > 0 ? 'all' : 'none',
   })
+}
+
+/**
+ * Whether changing this event tells anybody but the account it acts on. The
+ * send gate asks before an agent changes an event without naming guests
+ * (`send-authorization.ts`): the provider mails the guests already on it.
+ */
+export const calendarEventReachesOthers = async (
+  fetchImpl: CalendarFetch,
+  credential: Pick<CalendarCredential, 'provider' | 'credential' | 'externalUserId'>,
+  event: { calendarId?: string; eventId: string },
+): Promise<boolean> => {
+  const token = credential.credential.accessToken
+  const input = { ...event, selfEmail: credential.externalUserId }
+  return credential.provider === 'microsoft'
+    ? microsoftEventReachesOthers(fetchImpl, token, input)
+    : eventReachesOthers(fetchImpl, token, input)
 }

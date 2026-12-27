@@ -15,7 +15,7 @@
     "title": "Sebelum Anda mulai",
     "items": [
       "Anda harus menjadi anggota percakapan, dan percakapan itu memerlukan sedikitnya satu orang lain. Catatan untuk diri sendiri tidak memiliki tombol panggilan.",
-      "Dalam percakapan dengan agen, tombolnya adalah <strong>Hubungi asisten Anda</strong>, yaitu panggilan suara dengan agen. Lihat <voice>panggilan suara</voice>.",
+      "Dalam percakapan dengan agen, tombol ini memulai panggilan suara dengan agen tersebut. Di percakapan Asisten Pribadi Anda, tombolnya bertuliskan <strong>Hubungi asisten Anda</strong>; dengan agen lain, tertulis <strong>Panggilan suara</strong>. Lihat <voice>panggilan suara</voice>.",
       "Tim Anda memerlukan layanan panggilan, dan sebagian layanan memerlukan akun Anda yang terhubung. Lihat bagian di bawah."
     ]
   },

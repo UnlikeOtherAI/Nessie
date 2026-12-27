@@ -259,6 +259,54 @@ dbTest('a plain member may leave the channel themselves', async () => {
   })
 })
 
+// ─── The record of a removal ────────────────────────────────────────────────
+
+const removalRecords = (prisma: PrismaClient, id: string) =>
+  prisma.auditLog.findMany({
+    where: { organizationId: orgId, resourceId: id, action: 'channel.member_removed' },
+    select: { actorId: true, metadata: true },
+  })
+
+dbTest('two leave requests at once record the one removal that happened', async () => {
+  await withDb(async (prisma) => {
+    const leave = () => removeMemberFromChannel(prisma, actorFor(plainMemberUserId), {
+      channelId: publicChannelId,
+      userId: plainMemberUserId,
+    })
+    await prisma.channelMember.create({
+      data: { channelId: publicChannelId, role: 'member', userId: plainMemberUserId },
+    })
+    await Promise.all([leave(), leave()])
+
+    assert.deepEqual(await removalRecords(prisma, publicChannelId), [
+      { actorId: plainMemberUserId, metadata: { left: true, memberUserId: plainMemberUserId } },
+    ])
+  })
+})
+
+dbTest('removing somebody who is not in the channel records nothing', async () => {
+  await withDb(async (prisma) => {
+    const result = await removeMemberFromChannel(prisma, actorFor(creatorUserId), {
+      channelId,
+      userId: outsiderUserId,
+    })
+    assert.deepEqual(result, { kind: 'changed' })
+    assert.deepEqual(await removalRecords(prisma, channelId), [])
+  })
+})
+
+dbTest('a removal whose record cannot be written does not happen', async () => {
+  await withDb(async (prisma) => {
+    const actor = actorFor(plainMemberUserId)
+    await assert.rejects(removeMemberFromChannel(prisma, {
+      ...actor,
+      // The audit row requires a request id, and nothing else on this path reads it.
+      actionContext: { ...actor.actionContext, requestId: undefined as unknown as string },
+    }, { channelId, userId: plainMemberUserId }))
+    assert.equal(await isChannelMember(prisma, channelId, plainMemberUserId), true)
+  })
+})
+
 // ─── Rule 3: outside the channel, only an organisation owner or admin ──────
 
 dbTest('somebody who cannot see the private channel is told it does not exist', async () => {

@@ -21,7 +21,7 @@ export const formatExecutorLocalMcp = (
   observedAt: string | undefined,
 ): string => {
   if (localMcp === undefined) {
-    return ['Local MCP servers', '- this executor has never reported its local MCP status'].join('\n')
+    return ['Local MCP servers', '- this computer has never reported its local MCP status'].join('\n')
   }
   if (localMcp.length === 0) {
     return ['Local MCP servers', '- reported, and names no local MCP server'].join('\n')

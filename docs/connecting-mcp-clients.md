@@ -2,8 +2,8 @@
 
 Nessie is a remote MCP server. A program you connect works in Nessie **as
 you**: it reaches exactly the boards, tickets and documents you can reach in
-the teams you allow it into, never more, and it cannot publish a document on
-its own — publishing comes back to you as an approval.
+the teams you allow it into, never more. Publishing a document needs an
+approval: yours, or the program's if you also let it decide approvals for you.
 
 The server address on the hosted service is:
 

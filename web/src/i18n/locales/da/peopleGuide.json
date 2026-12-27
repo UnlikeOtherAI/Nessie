@@ -462,7 +462,7 @@
       "title": "Administrér automatisk adgang",
       "items": [
         "Slå <strong>Tilføj personer automatisk</strong> fra for at sætte alle domæner på pause samtidig. Bekræft med <strong>Pause tilføjelse af personer</strong>.",
-        "Et domæne viser <strong>Venter på DNS</strong>, <strong>Verificeret — ikke slået til endnu</strong>, <strong>Til</strong>, <strong>Pauset</strong> eller <strong>Frigivet</strong>. Private e-mailudbydere kan ikke bruges, og hvert underdomæne verificeres for sig.",
+        "Et domæne viser <strong>Venter på DNS</strong>, <strong>Verificeret, ikke slået til endnu</strong>, <strong>Til</strong>, <strong>Pauset</strong> eller <strong>Frigivet</strong>. Private e-mailudbydere kan ikke bruges, og hvert underdomæne verificeres for sig.",
         "Hvis en DNS-post ikke længere virker, tryk på <strong>Udsted en ny post</strong>.",
         "Tryk på <strong>Tilføj personer, der allerede er her</strong> for at tilføje matchende personer, der kom med tidligere. Kørslen viser, hvor mange der blev kontrolleret, matchet, tilføjet, allerede havde adgang eller fejlede. <strong>Stop tilføjelse</strong> afslutter den, og <strong>Kør igen</strong> gentager den.",
         "Hvis din loginudbyder ikke længere accepterer den administrator, der opsatte et domæne, tryk på <strong>Godkend igen</strong> efterfulgt af teamnavnet.",

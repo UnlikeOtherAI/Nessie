@@ -127,7 +127,7 @@
       "Otwórz <strong>Administracja</strong> › <strong>Clients</strong> i kanał e-mail albo numer telefonu, z którego wychodziłyby wiadomości.",
       "W sekcji <strong>Agenci</strong> naciśnij <strong>Wybierz agenta</strong> i go wybierz. Na kanale e-mail wybierz <strong>Na żądanie</strong>: „Czyta i przygotowuje szkice na prośbę. Sprawdź e-mail i naciśnij Wyślij samodzielnie.” Na innych kanałach ta sama rola nazywa się <strong>Pomaga na prośbę</strong>.",
       "Naciśnij <strong>Dodaj agenta</strong>. Zachowaj każdego agenta, który już odpowiada na kanale; ten pomaga tylko na prośbę.",
-      "Na karcie <strong>Dostęp</strong> agenta wyszukaj narzędzia dla <strong>client</strong> i sprawdź, czy <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> i <strong>Rewrite Client Messages</strong> są włączone."
+      "W <strong>Zaawansowane</strong> → <strong>Dostęp</strong> agenta wyszukaj w narzędziach <strong>client</strong> i sprawdź, czy <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> i <strong>Rewrite Client Messages</strong> są włączone."
     ],
     "after": [
       "Narzędzia i kanał to dwa osobne kroki. Gdy narzędzia są włączone, a agent nie jest na kanale, nie ma skąd przygotowywać wiadomości.",

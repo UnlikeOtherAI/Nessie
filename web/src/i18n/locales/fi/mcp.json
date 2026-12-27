@@ -479,7 +479,7 @@
         },
         "channelsInbox": {
           "title": "Kanavien saapuneet",
-          "covers": "Lukemattomat, huoneet, yksityisviestit, ketjut ja haku. Merkitse luetuksi ja vastaa."
+          "covers": "Lukemattomat, huoneet, yksityisviestit, ketjut ja haku; merkitse luetuksi, vastaa ja poistu kanavalta."
         },
         "calendar": {
           "title": "Kalenteri",

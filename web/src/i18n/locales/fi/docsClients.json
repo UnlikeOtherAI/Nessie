@@ -357,7 +357,7 @@
   "phones": {
     "title": "Käytä Clientsia puhelinsovelluksissa",
     "items": [
-      "iPhonessa, iPadissa ja Androidissa Clients avautuu natiivinäkymissä, mukaan lukien Kojelauta, Saapuneet, Lähtevät, kontaktit, yritykset, uutiskirjeet, yhteydenottolomakkeet, tavoittelu, posti ja kalenteri.",
+      "iPhone-, iPad- ja Android-sovellukset eivät ole vielä julkaistu: niitä on vain ihmisillä, jotka ovat saaneet testiversion. Niissä Asiakkaat avautuu natiiveina näkymissä, mukaan lukien Kojelauta, Saapuneet, Lähtevät, yhteystiedot, yritykset, uutiskirjeet, yhteydenottolomakkeet, yhteydenotot, posti ja kalenteri.",
       "Napauta postilaatikon vieressä olevia kolmea pistettä Clients-valikossa avataksesi sen asetukset."
     ]
   }

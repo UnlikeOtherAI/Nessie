@@ -7,14 +7,11 @@ struct ChannelBrowserSettings: View {
   let api: ChatAPI
   let agent: ChatValue
   let thread: String
-  /// Whether this conversation may bring Chrome sign-ins in; a dashboard conversation may not.
-  let allowsImport: Bool
   let changed: () async -> Void
 
   @State private var read: ChatValue?
   @State private var failed = false
   @State private var askReset = false
-  @State private var importing = false
   @State private var resetting = false
   @State private var problem: String?
 
@@ -61,7 +58,6 @@ struct ChannelBrowserSettings: View {
         : L("Every sign-in in this browser is cleared, including ones other people added. The agent will have "
           + "to be signed in again before it can reach those services."))
     }
-    .modifier(ChannelBrowserCookieImport(api: api, agent: agent, thread: thread, isPresented: $importing))
   }
 
   @ViewBuilder private func details(_ row: ChatValue) -> some View {
@@ -92,10 +88,6 @@ struct ChannelBrowserSettings: View {
           Text(signedInBy(login)).nessieText(.caption, .inkMuted)
         }
       }
-    }
-    if allowsImport && agent["visibility"].text == "private" && agent["browserEnabled"].yes {
-      NessieButton(L("Import selected Chrome sign-ins"), size: .compact) { importing = true }
-        .disabled(row["inUse"].yes)
     }
     NessieButton(L("Sign out & reset"), size: .compact, destructive: true, isLoading: resetting) { askReset = true }
       .disabled(row["inUse"].yes)

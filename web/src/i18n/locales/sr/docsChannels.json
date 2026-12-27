@@ -55,7 +55,7 @@
     ],
     "after": [
       "Stranica prikazuje <strong>Uživo na …</strong> kada se balončić učita na vašem sajtu. Poruke stižu u inbox Klijenata.",
-      "У одељку <strong>Show on</strong> изаберите мобилни телефон, таблет и/или рачунар. На почетку су изабране све три опције; поништите све изборе да бисте свуда сакрили ћаскање. Одлучује ширина прегледача: телефон испод 768 px, таблет 768–1023 px, рачунар од 1024 px. Преглед изгледа остаје видљив.",
+      "U <strong>Prikaži na</strong> izaberite Mobilni, Tablet i/ili Desktop. Sva tri su izabrana od početka; odznačite sva tri da sakrijete ćaskanje svuda. Izbor prati širinu pregledača: mobilni ispod 768 px, tablet 768–1023 px, desktop od 1024 px. Pregled dizajna ostaje vidljiv.",
       "Da biste kasnije promenili razgovor, otvorite ga iz <strong>Kanala</strong> ili pritisnite <strong>Podešavanja kanala</strong> u prijemnom sandučetu kada prikazuje samo taj razgovor.",
       "Da biste uklonili balončić sa svog sajta, isključite <strong>Prikaži na sajtu</strong> pod <strong>Postavite ga na svoj sajt</strong>. Nestaje za nekoliko minuta, a razgovori ostaju u inboxu.",
       "Dok posetiocima ne odgovara nijedan agent, status stranice kaže <strong>Posetiocima još ne odgovara nijedan agent</strong>, a svaki razgovor u inboxu obrađuje vaš tim."
@@ -107,7 +107,7 @@
       "Navedeni su samo brojevi koje smete da koristite. Kada ih nema, dijalog kaže da vlasnik ili administrator organizacije dodaje brojeve telefona pod <strong>Admin</strong> › <strong>Telefonski brojevi</strong>.",
       "Lični broj otvara listu njegovih razgovora, označenih sa <strong>Samo vi</strong>.",
       "SMS poruke na timskom broju plaćaju se iz unapred uplaćenih kredita tima. Vaš server mora imati podešeno slanje tekstualnih poruka; ako nema, dijalog to kaže.",
-      "Позиви на броју тима плаћају се из унапред плаћених кредита тима и трају док их ти кредити покривају, највише четири сата. Када кредити понестану, позивалац отприлике минут пре краја чује три кратка звучна сигнала, а затим се агент поздрави. Списак <strong>Позиви</strong> за број приказује <strong>Завршено: понестало је кредита</strong>."
+      "Pozivi na broj tima plaćaju se iz unapred plaćenih kredita tima i traju dok ih krediti pokrivaju, do četiri sata. Ako krediti ponestanu, pozivalac čuje tri kratka tona oko minut pre kraja, pa se agent oprašta. U listi <strong>Pozivi</strong> broja piše <strong>Završeno: krediti su ponestali</strong>."
     ]
   },
   "whatsapp": {
@@ -174,7 +174,7 @@
     "steps": [
       "Otvorite stranicu kanala i pronađite agenta pod <strong>Agenti</strong>. Kod razgovora na sajtu nalazi se u koraku <strong>Ko odgovara</strong>.",
       "Dajte mu <strong>Nacrti na odobrenje</strong> ili <strong>Odgovara automatski</strong>, a kod imejla <strong>Nacrt</strong>. Ispod uloge pojavljuje se polje.",
-      "У апликацијама за телефон после уређивања текста додирните <strong>Save</strong>. U veb-aplikaciji izmene se čuvaju automatski."
+      "U aplikacijama za telefon dodirnite <strong>Sačuvaj</strong> posle izmene teksta. U web aplikaciji izmene se čuvaju automatski."
     ],
     "after": [
       "Agent ih dobija svaki put kada na ovaj kanal stigne poruka kupca, odvojeno od onoga što je kupac napisao. Nigde drugde ih ne dobija.",

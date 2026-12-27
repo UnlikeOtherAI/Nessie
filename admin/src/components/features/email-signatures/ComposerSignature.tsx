@@ -90,8 +90,7 @@ export const ComposerSignature = ({
           images={named ? catalog.data?.images : overview.data.images}
           framed={false}
           identity={{
-            // A UOA-bound organisation's names live in UOA; the sender leaves the line out, so the preview does too.
-            fullName: me.auth.providerType === 'uoa' ? '' : me.user.displayName ?? '',
+            fullName: me.user.displayName ?? '',
             email: address,
             values: myValues.data?.values ?? {},
           }}

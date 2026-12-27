@@ -8,7 +8,7 @@
   "where": {
     "title": "Kur to atrast",
     "items": [
-      "Savā komandā atveriet <strong>Finanses</strong>. Izvēlieties <strong>Algu aprēķins</strong> algu cikliem, <strong>Algu aprēķina personas</strong> personām un līgumiem un <strong>Laiks un prombūtne</strong> stundām un atvaļinājumiem.",
+      "Savā komandā atveriet <strong>Finanses</strong>. Izvēlieties <strong>Algu aprēķins</strong> algu aprēķiniem, <strong>Algu aprēķina personas</strong> cilvēkiem un līgumiem un <strong>Laiks un prombūtne</strong> stundām un atvaļinājumiem. Ja jūsu komandai ir vairāk nekā viens uzņēmums, algu aprēķini, personas un darba devēji ir tā uzņēmuma, ko izvēlējāties Finanšu pārskatā (augšā nosaukts), savukārt <strong>Laiks un prombūtne</strong> attiecas uz visu komandu.",
       "Jūsu pašu algas lapiņas, dati un stundas atrodas sadaļā <strong>Finanses</strong> › <strong>Mana alga un izdevumi</strong>.",
       "Darba devēji, nodaļas, apstiprināšanas noteikumi un algu lomas atrodas sadaļā <strong>Finanšu iestatījumi</strong>, kuru atverat no Finanšu izvēlnes vai sadaļā <strong>Admin</strong>."
     ]
@@ -121,7 +121,7 @@
   "import": {
     "title": "Importēt personas, stundas vai algu summas",
     "text": [
-      "Ielīmējiet šūnas vai izvēlieties UTF-8 CSV, TSV vai vienlapas XLSX failu ar kolonnu virsrakstiem. Failā var būt līdz 200 rindām, 32 kolonnām un 256 KiB. Vispirms saglabājiet formulas kā vērtības."
+      "Ielīmējiet šūnas vai izvēlieties UTF-8 CSV, TSV vai vienlapas XLSX failu ar kolonnu virsrakstiem. Fails var saturēt līdz 200 rindām, 32 kolonnām un 256 KiB. Vispirms saglabājiet formulas kā vērtības. Ja jūsu komandai ir vairāk nekā viens uzņēmums, faili nonāk tikai noklusētā uzņēmuma algās, tāpēc pirms importēšanas Finanšu pārskatā izvēlieties to uzņēmumu."
     ],
     "steps": [
       "Personām un līgumiem atveriet <strong>Algu aprēķina personas</strong> un izvēlieties <strong>Importēt personas</strong>. Skaitļiem no sava algu pakalpojumu sniedzēja atveriet ciklu uzmetumu un izvēlieties <strong>Ievietot summas</strong>.",

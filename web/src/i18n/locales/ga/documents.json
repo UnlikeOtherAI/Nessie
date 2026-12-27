@@ -53,7 +53,7 @@
         "Taispeántar <strong>On disk</strong> nuair a thógann an mír níos mó stórála ná a méid, mar shampla mar go gcoinnítear leaganacha níos sine.",
         "Deir <strong>Roinnt</strong> i bhfocail shimplí cé a fheiceann é.",
         "Deir <strong>Search</strong> <strong>Searchable</strong>, <strong>Indexing…</strong> nó <strong>Preparing search…</strong>. Do fhillteán comhaireann sé cad atá inchuardaithe, fós á innéacsú agus gan innéacsú.",
-        "Ciallaíonn <strong>Indexing failed</strong> nach raibh Nessie in ann é a léamh. Brúigh <strong>Retry</strong>, nó roghnaigh <strong>Retry indexing</strong> ó roghchlár na míre mura féidir leat é a chur in eagar.",
+        "Ciallaíonn <strong>Theip ar innéacsú</strong> nach raibh Nessie in ann é a léamh. Má tá cead agat an mhír a chur in eagar, brúigh <strong>Bain triail arís</strong> anseo, nó roghnaigh <strong>Bain triail arís as innéacsú</strong> ó a roghchlár.",
         "Tugann <strong>Not indexed</strong> an chúis: is dréacht fós an doiciméad, is cineál comhaid nach féidir a chuardach é, tá sé thar 128 MiB, níor aimsíodh téacs ann, nó níl leagan sábháilte ag scarbhileog fós."
       ]
     },
@@ -77,7 +77,7 @@
       "steps": [
         "Oscail na Doiciméid agus roghnaigh <strong>Nua</strong> → <strong>Spás…</strong>, nó brúigh <strong>+</strong> in aice le <strong>Spásanna</strong> sa chrann.",
         "Tabhair <strong>Ainm</strong> dó.",
-        "Roghnaigh a <strong>Infheictheacht</strong>. Osclaíonn <strong>Eagraíocht</strong> é do gach duine san fhoireann, agus <strong>Tionscadal</strong> do gach duine i dtionscadal amháin. Níl ach na daoine agus na gníomhairí a chuireann tú leo in ann teacht ar spáis <strong>Phríobháideach</strong>, <strong>Foirne</strong> agus <strong>Cainéil</strong>.",
+        "Roghnaigh a <strong>Infheictheacht</strong>. Osclaíonn <strong>Eagraíocht</strong> é do gach duine sa fhoireann, agus <strong>Tionscadal</strong> do gach duine i dtionscadal amháin. Níl spásanna <strong>Príobháideach</strong> agus <strong>Cainéal</strong> oscailte ach duitse agus do dhaoine agus do ghníomhairí a chuireann tú leo. Osclaíonn spás <strong>Foireann</strong> freisin do ghníomhairí a oibríonn i gcainéil na foirne.",
         "Tic aon <strong>Gníomhairí</strong> ba cheart a bheith in ann léamh agus scríobh ann.",
         "Brúigh <strong>Cruthaigh spás</strong>."
       ]
@@ -413,7 +413,7 @@
         "Osclaíonn Enter an mhír. Osclaíonn Right fillteán agus téann Left ar ais.",
         "Clóscríobh tús ainm chun dul chuige.",
         "Athainmníonn F2, scriosann Delete tar éis ceist, agus glanann Escape an roghnú.",
-        "Roghnaíonn Ctrl+A gach rud, osclaíonn Ctrl+I <strong>Get Info</strong> agus déanann Ctrl+Shift+N fillteán nua. Is féidir le brabhsálaí Ctrl+Shift+N a choinneáil dó féin.",
+        "Roghnaíonn Ctrl+A gach rud agus osclaíonn Ctrl+I <strong>Get Info</strong>. Cruthaíonn Shift+N fillteán nua.",
         "Osclaíonn Shift+F10 nó an eochair Menu roghchlár na míre."
       ]
     },
@@ -533,7 +533,7 @@
         "Is féidir le gníomhaire athbhreithniú a dhéanamh ar dhoiciméid tionscadail gach uair a shábhálann duine iad — conradh a sheiceáil, achoimre a nuashonrú nó cainéal a chur ar an eolas faoin méid a athraíodh."
       ],
       "steps": [
-        "I Docs tionscadail, nó i spás a fheiceann gach duine san eagraíocht, cliceáil go deas ar fhillteán, ar dhoiciméad nó ar chomhad agus roghnaigh <strong>Inis do ghníomhaire nuair a athraíonn seo…</strong>.",
+        "I Doiciméid tionscadail, nó i spás a fheiceann gach duine sa fhoireann, cliceáil ar dheis ar fhillteán, doiciméad nó comhad agus roghnaigh <strong>Inis do ghníomhaire nuair a athraíonn seo…</strong>.",
         "Roghnaigh an gníomhaire agus an cainéal ina dtuairiscíonn sé.",
         "Roghnaigh cad a dhúisíonn é: doiciméid, comhaid nó an dá cheann, ar <strong>Gach sábháil</strong> nó ar <strong>Foilsiú</strong> amháin.",
         "Socraigh an <strong>Fuinneog chiúin</strong>: cé chomh fada agus a fhanann an gníomhaire tar éis an chéad tsábhála, ionas go mbeidh borradh eagarthóireachtaí ina athbhreithniú amháin.",

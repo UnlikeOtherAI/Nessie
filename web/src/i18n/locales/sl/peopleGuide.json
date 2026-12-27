@@ -462,7 +462,7 @@
       "title": "Upravljanje samodejnega dostopa",
       "items": [
         "Izklopite <strong>Samodejno dodajaj ljudi</strong>, če želite za vse domene hkrati začasno ustaviti dodajanje. Potrdite s <strong>Ustavi dodajanje ljudi</strong>.",
-        "Domena prikazuje <strong>Čaka na DNS</strong>, <strong>Preverjeno — še ni vklopljeno</strong>, <strong>Vklopljen</strong>, <strong>Začasno ustavljeno</strong> ali <strong>Sproščeno</strong>. Osebnih ponudnikov e-pošte ni mogoče uporabiti, vsaka poddomena pa se preverja posebej.",
+        "Domena prikaže <strong>Čaka na DNS</strong>, <strong>Preverjeno, še ni vklopljeno</strong>, <strong>Vklopljen</strong>, <strong>Začasno ustavljeno</strong> ali <strong>Sproščeno</strong>. Osebni ponudniki e-pošte ne morejo biti uporabljeni, vsaka poddomena pa se preveri posebej.",
         "Če DNS zapis preneha delovati, pritisnite <strong>Izdaj nov zapis</strong>.",
         "Pritisnite <strong>Dodaj ljudi, ki so že tukaj</strong>, da dodate ujemajoče se osebe, ki so se pridružile prej. Zagon prikaže, koliko oseb je bilo preverjenih, ujemajočih se, dodanih, koliko jih je že imelo dostop in koliko jih je spodletelo. <strong>Ustavi dodajanje</strong> ga konča, <strong>Zaženi znova</strong> pa ga ponovi.",
         "Če vaš ponudnik prijave ne sprejema več skrbnika, ki je nastavil domeno, pritisnite <strong>Ponovno pooblasti</strong>, nato pa ime ekipe.",

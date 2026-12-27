@@ -69,7 +69,7 @@
       "Füllen Sie <strong>Name</strong>, <strong>Wofür sie dient</strong> und <strong>Zuerst geschrieben in</strong> aus und drücken Sie dann <strong>Vorlage erstellen</strong>.",
       "Schreiben Sie die Formulierung für jeden Kanal. Ein Text kann bis zu 1.600 Zeichen umfassen; eine E-Mail hat einen Betreff und eine Nachricht.",
       "Drücken Sie <strong>Eine Sprache hinzufügen</strong> oder verwenden Sie bei der ersten Sprache <strong>Übersetzen…</strong>, um die übrigen hinzuzufügen.",
-      "Eine WhatsApp-Vorlage hat <strong>Zur Freigabe einreichen</strong> in ihrem Menü. Das funktioniert nicht mit einer WhatsApp-Nummer, die unter <channels>Kundenkanäle</channels> verbunden ist."
+      "Eine WhatsApp-Vorlage dient nur für Antworten. Eine WhatsApp-Nummer, die unter <channels>Kundenkanäle</channels> verbunden ist, kann keine Vorlagen zur Genehmigung einreichen."
     ],
     "after": [
       "Eine Vorlage lässt sich mit <strong>Vorlage einfügen</strong> auch in eine Antwort im Posteingang setzen."

@@ -62,7 +62,7 @@ const readSubmission = (prisma: PrismaClient, submissionId: string): Promise<Sub
       ...SUBMISSION_FOR_RECORD,
       form: {
         select: {
-          fields: true, language: true, listId: true, notifyConnectionId: true, organizationId: true, teamId: true,
+          fields: true, language: true, notifyConnectionId: true, organizationId: true, teamId: true,
           title: true,
         },
       },

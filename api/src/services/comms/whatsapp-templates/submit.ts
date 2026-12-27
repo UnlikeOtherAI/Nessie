@@ -9,6 +9,7 @@ import {
 } from '@nessie/schemas'
 
 import type { WhatsAppTemplateClient, WhatsAppTemplateDefinition } from './client.js'
+import { WHATSAPP_SUBMISSION_CHANNEL } from './sender.js'
 import { moveVariantStanding } from './standing.js'
 import { approvalStateForProvider, providerTemplateRef } from './status.js'
 import { requireOutreachWriter } from '../outreach/authority.js'
@@ -68,8 +69,7 @@ const submissionChannel = async (
   prisma: PrismaClient, scope: OutreachScope, actor: AuthorizedActionContext, endpointId: string | undefined,
 ) => {
   const channels = await prisma.commsEndpoint.findMany({
-    where: { organizationId: scope.organizationId, provider: 'whatsapp', status: 'active', teamId: scope.teamId,
-      whatsAppConnection: null, personalOwnerUserId: null,
+    where: { organizationId: scope.organizationId, teamId: scope.teamId, ...WHATSAPP_SUBMISSION_CHANNEL,
       ...(endpointId ? { id: endpointId } : {}) },
     select: { externalAccountId: true, id: true },
   })

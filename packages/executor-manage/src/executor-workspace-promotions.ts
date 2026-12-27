@@ -17,7 +17,11 @@ import {
 } from './executor-continuation-security.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { closeExecutorReviewCards, type ClosedExecutorReviewCard } from './executor-review-cards.js'
-import { parseExecutorWorkspaceReviewResult } from './executor-workspace-reviews.js'
+import {
+  isPromotionRunInSelectedTeam,
+  originatingRunWhere,
+  parseExecutorWorkspaceReviewResult,
+} from './executor-workspace-reviews.js'
 
 const PROMOTION_COMMAND_TTL_MS = 2 * 60 * 1_000
 
@@ -96,10 +100,7 @@ const originatingReview = async (
       state: 'result_acknowledged',
       binding: {
         operationKey: 'workspace.review',
-        run: {
-          triggerMessage: { userId: actorUserId },
-          thread: { channel: { organizationId: actorContext.tenant.organizationId } },
-        },
+        run: originatingRunWhere(actorContext, actorUserId),
       },
     },
     select: {
@@ -210,7 +211,8 @@ export const getExecutorWorkspacePromotionForUser = async (
     select: { executorId: true, expiresAt: true, id: true, revisions: true, status: true },
   })
   const promotion = continuation ? parseStoredPromotion(continuation.revisions) : null
-  if (!continuation || !promotion) return null
+  if (!continuation || !promotion
+    || !await isPromotionRunInSelectedTeam(prisma, actorContext, actorUserId, promotion)) return null
   return {
     agentId: promotion.agentId,
     changeCount: promotion.changeCount,
@@ -440,6 +442,7 @@ export const rejectExecutorWorkspacePromotion = async (
         confirmationTokenHash: true,
         executorId: true,
         id: true,
+        revisions: true,
         status: true,
         subject: true,
       },
@@ -452,6 +455,8 @@ export const rejectExecutorWorkspacePromotion = async (
         hashExecutorContinuationValue(input.confirmationToken),
         continuation.confirmationTokenHash,
       )
+      // Another team's draft is missing here, as it is when it is read or confirmed.
+      || !await isPromotionRunInSelectedTeam(tx, actorContext, actorUserId, continuation.revisions)
     ) {
       throw new ExecutorError(EXECUTOR_ERROR_CODES.PROMOTION_NOT_FOUND, 'Workspace promotion not found.')
     }

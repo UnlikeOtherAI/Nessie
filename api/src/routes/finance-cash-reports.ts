@@ -21,9 +21,9 @@ import { prepareEmployeeAccess } from '../services/finance-employee/access.js'
 import { downloadAccountantPackage } from '../services/finance-accountant-package/service.js'
 import { sendApiError } from '../lib/api.js'
 import {
-  extractFinanceEntityQuery,
+  financeBookScope,
   FinanceEntityError,
-  readFinanceEntityRef,
+  readFinanceEntityQuery,
 } from '../services/finance-entities/scope.js'
 import { FinanceCashError } from '../services/finance-cash/values.js'
 import type { RouteDeps } from './types.js'
@@ -32,30 +32,33 @@ const path = '/api/v1/finance/cash/reports'
 const empty = z.object({}).strict()
 const exportParams = z.object({ id: z.string().uuid(), format: z.enum(['csv', 'json']) }).strict()
 const view = [{ resourceType: 'finance_cash', action: 'view' }] as const
-const scope = (tenant: { organizationId: string; teamId?: string | null }) =>
-  ({ organizationId: tenant.organizationId, teamId: tenant.teamId! })
 export function registerFinanceCashReportRoutes(
   app: FastifyInstance, deps: RouteDeps, readPayables?: ReadCashReportPayables,
 ) {
   const run = createFinanceNativeRouteBoundary(deps)
   app.get(path + '/home', (request, reply) => run(request, reply, false, async (actor, protect) => {
-    if (!parse(empty, request.query, reply)) return
-    return protect(view, () => readCashHome(deps.prisma, scope(actor.tenant)))
+    const { entityRef, query: raw } = readFinanceEntityQuery(request)
+    if (!parse(empty, raw, reply)) return
+    return protect(view, async () =>
+      readCashHome(deps.prisma, await financeBookScope(deps.prisma, actor.tenant, entityRef)))
   }))
   app.get(path + '/overview', (request, reply) => run(request, reply, false, async (actor, protect) => {
-    if (!parse(empty, request.query, reply)) return
-    return protect(view, () => readCashOverview(deps.prisma, scope(actor.tenant)))
+    const { entityRef, query: raw } = readFinanceEntityQuery(request)
+    if (!parse(empty, raw, reply)) return
+    return protect(view, async () =>
+      readCashOverview(deps.prisma, await financeBookScope(deps.prisma, actor.tenant, entityRef)))
   }))
   app.get(path, (request, reply) => run(request, reply, false, async (actor, protect) => {
-    const query = parse(FinanceCashReportQuerySchema, request.query, reply)
+    const { entityRef, query: raw } = readFinanceEntityQuery(request)
+    const query = parse(FinanceCashReportQuerySchema, raw, reply)
     if (!query) return
     const { page, flow, sourceCurrency, ...period } = query
-    return protect(view, () =>
-      readCashReport(deps.prisma, actor, scope(actor.tenant), period, { page, flow, sourceCurrency }))
+    return protect(view, async () =>
+      readCashReport(deps.prisma, actor, await financeBookScope(deps.prisma, actor.tenant, entityRef),
+        period, { page, flow, sourceCurrency }))
   }))
   app.get(path + '/month-end/:month', (request, reply) => run(request, reply, false, async (actor, protect) => {
-    const { entityRef: queryEntityRef, rest: rawQuery } = extractFinanceEntityQuery(request.query)
-    const entityRef = queryEntityRef ?? readFinanceEntityRef(request)
+    const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
     if (!parse(empty, rawQuery, reply)) return
     const params = parse(z.object({ month: accountantMonth }).strict(), request.params, reply)
     if (!params) return
@@ -71,8 +74,7 @@ export function registerFinanceCashReportRoutes(
     }
   }))
   app.post(path + '/month-end/:month/evidence', (request, reply) => run(request, reply, true, async (actor, protect) => {
-    const { entityRef: queryEntityRef, rest: rawQuery } = extractFinanceEntityQuery(request.query)
-    const entityRef = queryEntityRef ?? readFinanceEntityRef(request)
+    const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
     if (!parse(empty, rawQuery, reply)) return
     const params = parse(z.object({ month: accountantMonth }).strict(), request.params, reply)
     if (!params) return
@@ -95,8 +97,7 @@ export function registerFinanceCashReportRoutes(
     }
   }))
   app.get(path + '/accountant-packages/:model/:month', (request, reply) => run(request, reply, false, async (actor, protect) => {
-    const { entityRef: queryEntityRef, rest: rawQuery } = extractFinanceEntityQuery(request.query)
-    const entityRef = queryEntityRef ?? readFinanceEntityRef(request)
+    const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
     const query = parse(z.object({ payroll: z.literal('include').optional() }).strict(), rawQuery, reply)
     if (!query) return
     const params = parse(z.object({ model: z.string().max(80), month: accountantMonth }).strict(),
@@ -122,18 +123,22 @@ export function registerFinanceCashReportRoutes(
     }
   }))
   app.post(path + '/exports', (request, reply) => run(request, reply, true, async actor => {
-    if (!parse(empty, request.query, reply)) return
+    const { entityRef, query: raw } = readFinanceEntityQuery(request)
+    if (!parse(empty, raw, reply)) return
     const input = parse(FinanceCashReportExportRequestSchema, request.body, reply)
     if (!input) return
-    const saved = await freezeCashReport(deps.prisma, actor, input.key, input.command, readPayables)
+    const saved = await freezeCashReport(deps.prisma, actor, input.key, input.command, readPayables,
+      { entityId: entityRef })
     return FinanceCashResultSchema.parse(saved)
   }))
   app.get(path + '/exports/:id/:format', (request, reply) => run(request, reply, false, async (actor, protect) => {
-    if (!parse(empty, request.query, reply)) return
+    const { entityRef, query: raw } = readFinanceEntityQuery(request)
+    if (!parse(empty, raw, reply)) return
     const params = parse(exportParams, request.params, reply)
     if (!params) return
     const snapshot = await protect(view,
-      () => readFrozenCashReport(deps.prisma, scope(actor.tenant), actor, params.id))
+      async () => readFrozenCashReport(deps.prisma,
+        await financeBookScope(deps.prisma, actor.tenant, entityRef), actor, params.id))
     const filename = 'cash-report-' + snapshot.period.since + '--' + snapshot.period.until + '.' + params.format
     const content = params.format === 'csv'
       ? cashExportCsv(snapshot) : JSON.stringify(cashExportDocument(snapshot), null, 2)

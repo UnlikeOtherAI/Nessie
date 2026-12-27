@@ -357,7 +357,7 @@
   "phones": {
     "title": "Koristite Clients u aplikacijama za telefon",
     "items": [
-      "Na iPhoneu, iPadu i Androidu Clients se otvara kao izvorni zasloni, uključujući Nadzornu ploču, Pristiglu poštu, Odlaznu poštu, kontakte, tvrtke, newslettere, obrasce za kontakt, Outreach, poštu i kalendar.",
+      "Aplikacije za iPhone, iPad i Android još nisu objavljene: imaju ih samo osobe kojima je dan testni primjerak. U njima se Klijenti otvaraju kao nativni zasloni, uključujući Nadzornu ploču, pristiglu poštu, odlazne poruke, kontakte, tvrtke, newslettere, kontakt obrasce, outreach, poštu i kalendar.",
       "Dodirnite tri točke pored sandučića u izborniku Clients da otvorite njegove postavke."
     ]
   }

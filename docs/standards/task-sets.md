@@ -1,7 +1,9 @@
 # Sequential task sets
 
+People see one name for the feature: **Batch job**. `task set` is the name in code, routes, tool ids and here.
+
 Task Sets live at **Admin › Automations › Batch jobs** (`/admin/automations?tab=batch-jobs`). A Documents
-file version has a **Process with task set** entry. The same set detail owns
+file version has a **Process with Batch Job** entry. The same set detail owns
 configuration, its paginated Items table, progress, processor availability,
 Pause/Resume/Cancel/Retry/Skip and the saved output link. Health alerts link
 back to this detail. A receiver is optional. An unfinished set's configuration
@@ -65,11 +67,15 @@ live workbook. The output receipt and deterministic page identity make a
 finalization retry recover the same visible file. Output processing is code,
 not an agent run.
 
-A receiver names an existing agent, explicit conversation and instructions.
-One durable mailbox message carries references to paged results and the
-complete disclosure lineage. A delivery failure can be retried independently
-of finished items. Broader conversation membership is not permission to
-disclose a private dataset there.
+A receiver names an existing agent, explicit conversation and
+instructions. One durable mailbox message carries references to paged
+results and the complete disclosure lineage. A delivery failure can be
+retried independently of finished items. A finished job whose delivery is
+blocked keeps one field open to its owner, the receiver: replacing it
+retires the old handoff and **Retry delivery** sends the saved results to
+the new one, with the same disclosure checks as before. Nothing else about
+a finished job changes. Broader conversation membership is not permission
+to disclose a private dataset there.
 
 ## Authority and processors
 

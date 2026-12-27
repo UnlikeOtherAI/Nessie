@@ -69,10 +69,9 @@ const Tickets = ({ row }: { row: Row }) => {
  * The ticket triggers whose work runs on this machine as the person who set
  * them up, for the people who administer it
  * (docs/standards/ticket-work-machine-access.md → "What the screens show").
- * Each one was confirmed once, by its author, and holds until it is ended —
- * by that author, by an administrator here, or by a fence. End here is the
- * same End the trigger's own Machine access section has: it cancels the
- * trigger's live tickets and closes their coding sessions on its machines.
+ * Nothing creates or confirms these any more: agents work tickets on the
+ * computers they are switched on for. The list holds the earlier records, and
+ * End cancels a record's live tickets and closes their coding sessions.
  *
  * Only a private machine can carry standing access, so the page mounts this
  * for private machines alone.

@@ -9,7 +9,7 @@
     "title": "Fejn issibu",
     "items": [
       "<strong>Amministrazzjoni</strong> › <strong>Indirizzi tal-email</strong> ittella’ l-kontijiet konnessi tiegħek stess u, għas-sidien u l-amministraturi tal-organizzazzjoni, l-indirizzi kondiviżi tat-tim magħżul. Ikklikkja indirizz biex tiftaħ il-paġna tiegħu.",
-      "It-tab <strong>Firem tal-email</strong> f’din l-istess paġna jżomm il-firem. Dan jidher għas-sidien u l-amministraturi tal-organizzazzjoni u għall-persuni li jimmaniġġjaw il-firem tat-tim.",
+      "It-tab <strong>Firem tal-email</strong> fuq l-istess paġna fih il-firem. Jidher għas-sidien u l-amministraturi tal-organizzazzjoni, u għas-sidien u l-amministraturi tat-tim magħżul.",
       "Id-dettalji tal-firma tiegħek stess u l-għażla tiegħek jinsabu taħt <strong>L-impostazzjonijiet tiegħek</strong> › <strong>Profil</strong>.",
       "Biex twieġeb lill-klijenti minn indirizz, żidu mal-Clients. Ara <channels>Kanali tal-klijenti</channels>. Biex taqra l-posta tiegħek stess, ara <inbox>Inbox tal-email</inbox>."
     ]
@@ -89,7 +89,7 @@
   "library": {
     "title": "Żomm aktar minn firma waħda",
     "text": [
-      "Il-lista <strong>Firem tal-email</strong> fil-quċċata tat-tab fiha l-<strong>Default tal-kumpanija</strong>, il-<strong>Firem tal-organizzazzjoni</strong> u l-<strong>Firem tat-tim</strong>. Agħżel <strong>Żid firma</strong> taħt il-grupp li trid, aqta’ l-isem tagħha u issejvjaha. Jekk titneħħa waħda, in-nies li kienu jużawha jerġgħu jsiru jużaw id-default tal-kumpanija."
+      "Il-lista <strong>Firem tal-email</strong> fil-quċċata tat-tab fiha <strong>Default tal-kumpanija</strong>, <strong>Firem tal-organizzazzjoni</strong> u <strong>Firem tat-tim</strong>. Agħżel <strong>Żid firma</strong> taħt il-grupp li trid, agħtiha isem u ħażinha. Jekk titħassar waħda, in-nies li kienu jużawha jerġgħu jieħdu d-default tal-kumpanija. Sidien u amministraturi tal-organizzazzjoni jistgħu jżidu firem tal-organizzazzjoni u tat-tim. Sidien u amministraturi ta’ tim jistgħu jżidu firem għat-tim tagħhom stess."
     ]
   },
   "mine": {

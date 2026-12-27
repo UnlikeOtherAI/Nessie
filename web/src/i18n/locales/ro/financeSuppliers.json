@@ -14,7 +14,7 @@
   "before": {
     "title": "Înainte de a începe",
     "text": [
-      "Adăugarea furnizorilor și înregistrarea facturilor primite cer rolul <strong>Contabil</strong>. Ca să înregistrați o plată aveți nevoie de un cont în moneda facturii: vedeți <financeCash>registrul de casă</financeCash>. Dacă echipa dumneavoastră are mai multe afaceri, vedeți afacerea implicită."
+      "Adăugarea furnizorilor și înregistrarea facturilor cer rolul <strong>Contabil</strong>. Ca să înregistrați o plată, aveți nevoie de un cont în moneda facturii: vedeți <financeCash>registrul de numerar</financeCash>. Dacă echipa dvs. are mai multe afaceri, vedeți furnizorii celei pe care ați ales-o în prezentarea generală Finanțe."
     ]
   },
   "suppliers": {

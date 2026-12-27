@@ -106,6 +106,7 @@ xcodebuild test -project /tmp/nessie-ui/NativeTabletTests.xcodeproj -scheme Nati
 | Clients on an unfolded iPhone Duo | Clients | none | `node mobile/test/clients-native/landscape.mjs "$SESSION"`, on a signed-in app | iPhone Duo |
 | [Order of the tabs](../../../docs/testing/appearance-navigation.md) | order of the tabs | `appearance-native/NativeAppearanceTests.swift` | `NativeTabletTests/testAppearanceNativeTabs` | iPhone |
 | Project icons | project icons | `appearance-native/NativeProjectIconsTests.swift` | `NativeTabletTests/testProjectIcons` | iPhone |
+| [Live progress](../../../docs/standards/live-progress.md) in Settings | any | `live-progress-native/LiveProgressSettingsTests.swift` | `LiveProgressSettingsTests` | iPhone |
 | [Channels toolbar](../../../docs/navigation/native-stack.md) | Clients | `phone-channels-toolbar/PhoneChannelsToolbarTests.swift` | `PhoneChannelsToolbarTests` | iPhone |
 
 The two files of `appearance-native` declare the same class: give each its own project.

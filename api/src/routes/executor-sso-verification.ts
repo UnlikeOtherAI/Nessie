@@ -1,5 +1,6 @@
 import { routeParams } from '../lib/request-input.js'
-import type { FastifyInstance, FastifyReply } from 'fastify'
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import type { ExecutorVerificationTarget } from '@nessie/executor-manage'
 import { UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError } from '@nessie/runtime'
 import { ConfirmExecutorAccessChangeBodySchema } from '../contracts/executors.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -28,7 +29,9 @@ export const sendExecutorSsoError = (reply: FastifyReply, error: unknown): boole
 }
 
 export const registerExecutorSsoVerificationRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  app.post('/api/v1/executors/executor-access-changes/:accessChangeId/verification', async (request, reply) => {
+  const sendCode = async (
+    request: FastifyRequest, reply: FastifyReply, kind: ExecutorVerificationTarget['kind'], continuationId: string,
+  ) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext || !deps.requireUserActor(actorContext, reply)) return reply
     const body = parseInput(
@@ -38,14 +41,19 @@ export const registerExecutorSsoVerificationRoutes = (app: FastifyInstance, deps
     if (!await guardAuthRequest(deps.rateLimiter, rateLimitForRules(deps.config.api.rateLimit, 'stepUpIp'),
       request, reply, { account: rateLimitForRules(deps.config.api.rateLimit, 'stepUpAccount'),
         accountIdentity: actorContext.actor.actorId, auditContext: actorContext })) return reply
-    const { accessChangeId } = routeParams(request.params, 'accessChangeId')
     try {
       return createApiResponse(await executorSsoVerification(
-        deps.prisma, actorContext, { ...body, accessChangeId },
+        deps.prisma, actorContext, { confirmationToken: body.confirmationToken, continuationId, kind },
         deps.uoaAssuranceResolver, deps.executorAuthorityTransport))
     } catch (error) {
       if (sendExecutorSsoError(reply, error)) return reply
       throw error
     }
-  })
+  }
+
+  app.post('/api/v1/executors/executor-access-changes/:accessChangeId/verification', (request, reply) =>
+    sendCode(request, reply, 'access_change', routeParams(request.params, 'accessChangeId').accessChangeId))
+
+  app.post('/api/v1/executors/executor-workspace-promotions/:promotionId/verification', (request, reply) =>
+    sendCode(request, reply, 'workspace_promotion', routeParams(request.params, 'promotionId').promotionId))
 }

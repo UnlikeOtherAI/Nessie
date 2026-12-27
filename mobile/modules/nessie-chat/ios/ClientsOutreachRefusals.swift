@@ -39,7 +39,12 @@ func reachStatusSentence(_ batch: ChatValue) -> String {
   case "sent":
     let sent = reachWhen(batch["sentAt"])
     return reachText("r.status.sentOn", ["when": sent.isEmpty ? reachWhen(batch["updatedAt"]) : sent])
-  case "cancelled": return reachText("r.status.cancelledSentence")
+  case "cancelled":
+    // Stopping a batch does not unsend what had gone, so the recorded count stands beside the word.
+    let stopped = reachText("r.status.cancelledSentence")
+    let total = batch["counts"]["recipients"].count
+    return total == 0 ? stopped : stopped + " · " + reachText("r.status.sentSoFar",
+      ["sent": String(batch["counts"]["sent"].count), "total": String(total)])
   case "rejected": return reachText("r.status.rejectedSentence")
   default: return ""
   }

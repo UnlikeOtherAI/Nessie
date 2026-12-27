@@ -137,7 +137,7 @@ private fun decision(session: AdminSession, teams: Map<String, String>, item: JS
             OrgDecision(OrgWords.adminPlural("dashboards.overview.computer.title", session, tickets,
                 "countLabel" to label(tickets), "triggerName" to item.text("triggerName")),
                 session.adminText("dashboards.overview.computer.detail"),
-                "/admin/automations/triggers/${segment(item.text("triggerId"))}#machine-access", stopped = true)
+                "/admin/computers", stopped = true)
         }
         "accounts_need_attention" -> OrgDecision(
             if (teamId.isEmpty()) OrgWords.adminPlural("dashboards.overview.accounts.companyTitle", session, count,

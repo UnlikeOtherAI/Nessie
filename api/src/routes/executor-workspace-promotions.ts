@@ -20,6 +20,7 @@ import {
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { announceClosedAgentCards } from '../services/agent-card-closed-announce.js'
 import { emitAuditEvent } from '../services/audit.js'
+import { executorVerificationMethod } from '../services/executor-sso-verification.js'
 import { requireFreshExecutorVerification } from './executor-fresh-verification.js'
 import { sendExecutorError } from './executor-route-errors.js'
 import type { RouteDeps } from './types.js'
@@ -87,8 +88,15 @@ export const registerExecutorWorkspacePromotionRoutes = (
       return reply
     }
     return createApiResponse(ExecutorWorkspacePromotionRecordSchema.parse({
-      ...promotion,
+      changeCount: promotion.changeCount,
+      executorId: promotion.executorId,
       expiresAt: promotion.expiresAt.toISOString(),
+      manifestDigest: promotion.manifestDigest,
+      promotionId: promotion.promotionId,
+      requiresFreshVerification: promotion.requiresFreshVerification,
+      runId: promotion.runId,
+      status: promotion.status,
+      verificationMethod: await executorVerificationMethod(prisma, actorContext),
     }))
   })
 
@@ -104,9 +112,14 @@ export const registerExecutorWorkspacePromotionRoutes = (
       return reply
     }
     const freshVerificationSatisfied = await requireFreshExecutorVerification({
-        assuranceResolver: deps.uoaAssuranceResolver,
+      assuranceResolver: deps.uoaAssuranceResolver,
+      transport: deps.executorAuthorityTransport,
       actorContext,
       currentPassword: body.currentPassword,
+      ...(body.ssoVerification ? { sso: {
+        kind: 'workspace_promotion' as const, continuationId: promotionId,
+        confirmationToken: body.confirmationToken, verification: body.ssoVerification,
+      } } : {}),
       prisma,
       rateLimit: config.api.rateLimit,
       rateLimiter,

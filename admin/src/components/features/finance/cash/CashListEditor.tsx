@@ -17,6 +17,7 @@ import { Notice } from '../../../primitives/Notice'
 import { BankFeedback } from '../bank/BankFeedback'
 import { CashForm } from './CashForm'
 import { ReceiptCamera } from './CashReceiptOriginal'
+import { FinanceBusinessLine } from '../entities/FinanceBusinessLine'
 
 function editorOptions(data: FinanceCashPage, record: string | undefined, locale: string, t: (key: string) => string) {
   if (!record) return cashWorkspaceModel(data, locale, t).actions
@@ -72,6 +73,7 @@ export function CashListEditor() {
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
     <ScreenHeader title={option?.label ?? t('cash.ledger')} flowOwnsBack onBack={close} />
     <PageBody>
+      <FinanceBusinessLine />
       {!valid || (data && !option) ? <Notice tone="warning" role="alert">{t('cash.denied')}</Notice>
         : !data ? <BankFeedback error={query.error} retry={query.refetch} /> : null}
       <ReceiptCamera key={cashAction === 'receipt' ? search : undefined}

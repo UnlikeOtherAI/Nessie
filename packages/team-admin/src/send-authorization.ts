@@ -1,5 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
 
+import { selectUserCalendarConnection } from './calendar-connections.js'
+import { CommsCredentialCoordinatorError } from './comms-credential-coordinator.js'
+
 /**
  * Standing consent for an agent to act on Calendar as a person without asking each
  * time, modelled on `ScopeDisclosureGrant`.
@@ -271,15 +274,32 @@ export type StandingConsentDecision =
   /** A `judged` grant applies: the caller must run the boundary judge. */
   | { outcome: 'judge'; grantId: string; boundary: string; connectionId: string }
 
+const reachesOthers = async (read: (() => Promise<boolean>) | undefined): Promise<boolean> => {
+  if (!read) return true
+  try {
+    return await read()
+  } catch {
+    return true
+  }
+}
+
 export const resolveStandingConsentForToolCall = async (
   prisma: PrismaClient,
   input: {
     toolName: string
     args: Record<string, unknown>
     organizationId: string
+    /** The run's team: the calendar a call acts on is chosen inside it, and so is the grant. */
+    teamId: string | null
     agentId: string
     requestingUserId: string | null
     interactive: boolean
+    /**
+     * Whether the event a `calendar_event_update` names already has guests, read
+     * from the calendar itself (`calendarEventReachesOthers`). Absent or failing
+     * means yes: what cannot be read is asked about.
+     */
+    updateReachesOthers?: () => Promise<boolean>
   },
 ): Promise<StandingConsentDecision> => {
   if (input.toolName === 'gmail_draft_send' || !input.requestingUserId) return { outcome: 'ask' }
@@ -288,14 +308,16 @@ export const resolveStandingConsentForToolCall = async (
   // notify, nobody is contacted and there is nothing for a person to approve —
   // putting lunch in your own diary should not stop a run. The tool definition
   // said this; only the chokepoint makes it true.
-  if (
-    input.toolName === 'calendar_event_create'
-    || input.toolName === 'calendar_event_update'
-  ) {
-    const attendees = input.args.attendees
-    if (!Array.isArray(attendees) || attendees.length === 0) {
-      return { outcome: 'proceed' }
-    }
+  //
+  // A new event has only the guests the call names. A changed event also has
+  // the guests it already had, and the provider mails them whatever the change
+  // is (taking them all off with an empty list included), so a call that names
+  // nobody proves nothing: the event is read first.
+  const attendees = input.args.attendees
+  if (!Array.isArray(attendees) || attendees.length === 0) {
+    if (input.toolName === 'calendar_event_create') return { outcome: 'proceed' }
+    if (input.toolName === 'calendar_event_update'
+      && !await reachesOthers(input.updateReachesOthers)) return { outcome: 'proceed' }
   }
   // Cancelling always notifies whoever was invited, so it is only ungated when
   // the event has no guests — which the caller cannot assert, so it always asks.
@@ -319,6 +341,18 @@ export const resolveStandingConsentForToolCall = async (
   })
   if (!grant) return { outcome: 'ask' }
   if (grant.mode === 'always') return { outcome: 'proceed', grantId: grant.id }
+  // The judge reads the call's arguments and nothing else. A cancellation, and
+  // a change naming no guests, mail people those arguments never name, so there
+  // is nothing to weigh them against the owner's note.
+  if (input.toolName === 'calendar_event_cancel' || !Array.isArray(attendees) || attendees.length === 0) {
+    return { outcome: 'ask' }
+  }
+  // The guests a change names replace the ones the event had, and the provider
+  // mails whoever is dropped. The arguments do not say who that is, so only a
+  // change to an event nobody else is on yet can be weighed.
+  if (input.toolName === 'calendar_event_update' && await reachesOthers(input.updateReachesOthers)) {
+    return { outcome: 'ask' }
+  }
   if (!grant.boundary || grant.boundary.trim().length === 0) {
     // A judged grant with no boundary has nothing to judge against, so it asks
     // rather than inventing one.
@@ -333,31 +367,35 @@ export const resolveStandingConsentForToolCall = async (
 }
 
 /**
- * The mailbox a gated tool call acts on.
+ * The account a gated tool call acts on.
  *
- * A Calendar call resolves the caller's single active Google account — and refuses when there are two,
- * because a grant is per mailbox and guessing which one would spend the wrong
- * person's consent.
+ * A Calendar call acts on the one calendar `selectUserCalendarConnection`
+ * gives the tool itself: the caller's own, in the run's team, Google or
+ * Microsoft. The gate asks the same question, so the grant it reads belongs to
+ * the account that mails the guests. Looking a Google account up separately
+ * spent a Google mailbox's consent on a Microsoft calendar, and one team's
+ * consent in another team. No usable calendar, or two, is no account: it asks.
  */
 const resolveGatedConnectionId = async (
   prisma: PrismaClient,
   input: {
     toolName: string
-    args: Record<string, unknown>
     organizationId: string
+    teamId: string | null
     requestingUserId: string
   },
 ): Promise<string | null> => {
-  if (!input.toolName.startsWith('calendar_')) return null
-  const connections = await prisma.commsConnection.findMany({
-    where: {
+  if (!input.toolName.startsWith('calendar_') || !input.teamId) return null
+  try {
+    const selected = await selectUserCalendarConnection(prisma, {
       organizationId: input.organizationId,
-      ownerUserId: input.requestingUserId,
-      provider: 'google',
-      status: 'active',
-    },
-    select: { id: true },
-    take: 2,
-  })
-  return connections.length === 1 ? (connections[0]?.id ?? null) : null
+      teamId: input.teamId,
+      userId: input.requestingUserId,
+      capabilityId: 'calendar.write',
+    })
+    return selected.id
+  } catch (error) {
+    if (error instanceof CommsCredentialCoordinatorError) return null
+    throw error
+  }
 }

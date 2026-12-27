@@ -213,7 +213,7 @@
         "who": "Tagok. Egyes módosításokhoz adminisztrátorok vagy platformüzemeltetők kellenek."
       },
       "workPlanning": {
-        "covers": "Csatlakoztatott külső táblák, célok, kötegelt feladatkészletek és megosztott táblák.",
+        "covers": "Külső projekttáblákhoz, célokhoz, kötegelt feladatokhoz és megosztott táblákhoz kapcsolva.",
         "family": "Munkatervezés",
         "who": "Tagok, azoknak a projekteknek, amelyeket megnyithatnak."
       },

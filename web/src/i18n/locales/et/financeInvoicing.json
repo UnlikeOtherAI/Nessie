@@ -49,14 +49,15 @@
   "countryRules": {
     "title": "Mida riigireeglid katavad",
     "text": [
-      "Väljastamisriik järgib äriüksust. Nessie'l on arvete reeglid 27 EL-i riigi ja Ühendkuningriigi jaoks. Dokumendi väljastamis- ja tarnekuupäev peavad jääma 2026 või 2027 aastasse, või 2026 aastasse, kui kasutad ühte kahest vanemast Ühendkuningriigi või Tšehhi reeglistikust, mis on märgitud 2026. Kui valid riigi, näitab kaart jaotises <strong>Maks ja reeglid</strong> selle valuutat, standardseid ja soodusmäärasid käibemaksule, käibemaksunumbri vormingut, äriregistrit, kui kaua kirjeid tuleb hoida, ning 2026. aasta elektroonilise arvelduse olukorda."
+      "Väljastava riigi valik järgib ettevõtte üksust. Nessiel on arvete reeglid 27 EL-i riigi ja Ühendkuningriigi jaoks. Iga valik jaotises <strong>Dokumendireeglid</strong> näitab kuupäevi, mida see katab. Arve väljastamise kuupäev ja tarnekuupäev peavad mõlemad nendesse jääma: EL-i ja Ühendkuningriigi reeglite puhul 2026 ja 2027, kahe vanema Ühendkuningriigi ja Tšehhi reeglistiku puhul ainult 2026. Kui valid riigi, näitab kaart jaotises <strong>Maks ja reeglid</strong> selle valuutat, standard- ja vähendatud käibemaksumäärasid, käibemaksukohustuslase numbri vormingut, äriregistrit, seda, kui kaua dokumente tuleb säilitada, ja kas riik nõuab elektroonilisi arveid.",
+      "Kui sinu ettevõte kasutab veel vanemat Ühendkuningriigi või Tšehhi reeglistikku, muuda see enne, kui väljastad arve 2027. aasta eest. Rahandusadministraator avab <strong>Admin</strong> › <strong>Rahandusseaded</strong> › <strong>Väljastaja ja numeratsioon</strong> › <strong>Maks ja reeglid</strong>, valib jaotises <strong>Dokumendireeglid</strong> uuema reeglistiku ja vajutab <strong>Salvesta väljastaja andmed</strong>. Enne koosta kreeditarved arvete jaoks, mis väljastati vanemate reeglite järgi. Kreeditarve vajab reeglistikku, mille alusel tema arve väljastati, ning need reeglid ei kata kreeditarvet, mis on kuupäevastatud pärast 31. detsembrit 2026."
     ],
     "items": [
-      "Reeglid katavad standardmääraga, soodusmääraga, nullmääraga ja maksuvabad arved, arved käibemaksukohustuslasena mitte registreeritud ettevõttelt, pöördmaksustamise ELi ettevõtete vahel, ekspordi, mis jääb väljapoole käibemaksu, ja kohaliku käibemaksu ümberarvutuse võõrvaluutas arvel.",
+      "EL-i ja Ühendkuningriigi reeglid katavad standardmääraga, vähendatud määraga ja nullmääraga arveid, arveid ettevõttelt, mis ei ole käibemaksukohustuslane, pöördmaksustamist EL-i ettevõtete vahel, ekspordi, mis ei kuulu käibemaksu alla, ning välisvaluutas arve kohaliku käibemaksu ümberarvestust. Vanemad Ühendkuningriigi ja Tšehhi reeglid katavad ainult siseriiklikke arveid standardmääraga või ettevõttelt, mis ei ole käibemaksukohustuslane. Maksuvabu tarneid ei kata ükski.",
       "Valikud, mis on märgitud <strong>(unsupported)</strong>, nagu kassapõhine arvestus, ühtne määr, marginaalskeemid, käibemaksugrupid, enesearvestus ja Põhja-Iirimaa, ei saa dokumendi väljastamiseks kasutada.",
       "Ühendkuningriik: standardmääraga käibemaks nõuab ka kuupäevastatud maksupunkti poliitikat koos tõenditega. See leht näitab, kas see on kirjes, ega saa seda lisada. Ilma selleta ei saa Ühendkuningriigi standardmääraga arvet väljastada.",
       "Tšehhi Vabariik: tehingu eest vastutav isik ja raamatupidamiskande eest vastutav isik esitavad kumbki deklaratsiooni enne, kui dokumenti saab väljastada.",
-      "Kus riik nõuab struktureeritud elektroonilisi arveid, ütleb kaart seda. Kontrolli seda enne, kui sellel PDF-il toetud."
+      "Kus riik nõuab struktureeritud elektroonilisi arveid, ütleb kaart seda ja Nessie ei saa arvet koostada PDF-ina. Käibemaksukohustuslaste ettevõtete siseriiklike arvete puhul rakendab Nessie seda Saksamaa ja Slovakkia suhtes alates 1. jaanuarist 2027."
     ]
   },
   "drafts": {
@@ -118,7 +119,7 @@
       "Ava väljastatud kreeditarve menüüst <strong>Rahandus</strong> › <strong>Kreeditarved</strong>. Kredidi kasutamiseks vali <strong>Määra arvele</strong>, tagasimakstud raha jaoks aga <strong>Salvesta registreeritud tagasimakse</strong>."
     ],
     "after": [
-      "Kreeditarve väljastamine, selle rakendamine ja raha tagastamine on eraldi sammud. Määramata kreedit ei tasu ühtegi arvet ning tagasimakse kirje ei saada raha."
+      "Kui Nessie ei aktsepteeri kreeditarve kuupäeva, loe ülaltoodud riigireeglite jaotist. Kreeditarve väljastamine, rakendamine ja raha tagastamine on eraldi sammud. Jaotamata krediit ei tasu arvet ning tagastamise kirje ei saada raha."
     ]
   },
   "payments": {

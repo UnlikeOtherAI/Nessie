@@ -6,7 +6,7 @@
   "where": {
     "title": "Gde ga naći",
     "items": [
-      "У одељку Dev отворите Рад и изаберите Токови рада. Почните од шаблона или празног платна. Додирните корак да га измените. Сачувајте нацрт и објавите верзију. План тикета измените у његовим зависностима.",
+      "U Dev-u otvorite Rad i izaberite Tokove rada. Počnite od šablona ili praznog platna. Dodirnite korak da ga izmenite. Sačuvajte nacrt, pa objavite reviziju. Otvorite zavisnosti zadatka da izmenite njegov plan.",
       "Otvorite <strong>Dev</strong> u glavnoj bočnoj traci, ispod <strong>Projekti</strong>. Otvara se na stranici <strong>Rad</strong>.",
       "Meni za Dev ima šest strana: <strong>Rad</strong>, <strong>Mašine</strong>, <strong>Builderella</strong>, <strong>CI koji ne prolazi</strong>, <strong>DeepTest</strong> i <strong>Podešavanja modela</strong>, zatim <strong>Čeka vašu odluku</strong> i <strong>Zadaci u toku</strong>, sa jednim redom za svaki zadatak. Vaše T3 Code sesije nalaze se pod <strong>T3 Sessions</strong> posle njih. Pritisnite to da otvorite ili zatvorite spisak.",
       "Na telefonu se Dev otvara na svom meniju. Odatle izaberite <strong>Rad</strong> ili zadatak.",
@@ -25,12 +25,12 @@
     "title": "Šta je T3 Code",
     "intro": "T3 Code je aplikacija otvorenog koda koja pokreće agente za kodiranje, kao što su Claude Code i Codex, na programerovoj sopstvenoj mašini. Svaki deo posla izvršava se kao nit: razgovor s agentom za kodiranje u jednoj fascikli projekta. T3 Code ima desktop, veb i mobilne aplikacije, pa programer može da prati svoje niti i odgovara na njih s bilo kog mesta.",
     "items": [
-      "CTO агент проверава рад на крају корака или после најмање 15 минута неактивности. Може да одговори на техничка питања ако одговор произлази из упутстава. Одобрења и поверљиве податке уносите сами у T3 Code.",
+      "Agent CTO proverava rad kada se krug završi ili posle najmanje 15 minuta bez aktivnosti. Može da odgovara na tehnička pitanja obuhvaćena uputstvima. Odobrenja i unos tajni obavljate sami u T3 Code-u.",
       "<strong>Svaki programer ga sam instalira i prijavljuje se.</strong> Nessie ne instalira T3 Code, ne sadrži nijedan njegov deo i ne zamenjuje ga.",
       "<strong>Nessie se s njim povezuje spolja, kao aplikacija</strong>, i samo kada programer to odluči. Programer odobrava vezu u T3 Code-u i tamo može da je opozove.",
       "<strong>Nit koju Nessie pokrene za zadatak obična je T3 Code nit.</strong> Pojavljuje se u aplikacijama samog T3 Code-a uz ostale programerove niti.",
-      "У одељку Dev отворите локалну сесију T3 Code да бисте прочитали раније поруке, послали упутства или зауставили извршавање. Не морате поново да се пријавите. Pomerite se nagore u sesiji T3 Code da bi se starije poruke automatski učitale.",
-      "<strong>Нит коју Nessie покрене за задатак обична је T3 Code нит.</strong> Види се у апликацијама T3 Code поред осталих програмерових нити и носи назив пројекта и посла, на пример <strong>Веб-сајт: Поправи образац за пријаву</strong>. Једна нит обавља цео задатак: код, тестове и преглед измене. У задатку видите радну грану и модел коришћен при последњем покретању. Након прекида везе наставите исту сесију. После сваког слања измена потребан је нови преглед. Власник рачунара одобрава сваки захтев за подешавање засебно. У одељку Dev разговори о задацима доступни су само за читање."
+      "U Dev-u otvorite svoju lokalnu T3 Code sesiju da pročitate ranije poruke, pošaljete uputstva ili zaustavite rad. Ne morate ponovo da se prijavljujete. Pomerite se na gore u T3 Code sesiji da se starije poruke učitaju same.",
+      "<strong>Nit koju Nessie pokrene za zadatak je obična T3 Code nit.</strong> Pojavljuje se u T3 Code-ovim aplikacijama pored ostalih niti programera, nazvana po projektu i poslu, na primer <strong>Web-mesto: Popravi obrazac za prijavu</strong>. Jedna nit obavlja ceo zadatak: kod, testove i pregled promene. Zadatak prikazuje radnu granu i model prijavljen za poslednji rad. Posle prekida povežite istu sesiju. Novo slanje briše prethodni pregled. Vlasnik računara odobrava svaki zahtev za podešavanje posebno. U Dev-u su niti zadataka samo za čitanje."
     ],
     "native": "Dev navodi sesije T3 Code. Sesije kodiranja koje Nessie Computer sam pokreće i dalje rade kao pre: otvorite ih iz njihovog zadatka ili iz razgovora koji ih je pokrenuo."
   },
@@ -100,10 +100,10 @@
     "intro": "Builderella raspoređuje zadatke izgradnje i testiranja na slobodne računare. Ako ne vidite kontrolnu tablu, proverite da li je Nessie Computer povezan na računaru na kojem radi kontroler.",
     "dashboard": "Na privatnom računaru sa Nessie Computer i kontrolerom prijavite se komandom bella login i dozvolite Builderellu u lokalnim aplikacijama. U Dev › Builderella izaberite grupu i prijavite se svojim tokenom za Builderellu. Promena grupe vas odjavljuje.",
     "adaptive": "U aplikaciji Builderella otvorite Machines da uporedite prosečno opterećenje procesora i privremena ograničenja za nove zadatke. Izaberite računar da vidite zašto je ograničenje smanjeno i kako napreduje oporavak.",
-    "caching": "Overview приказује покривеност кешом код недавних градњи, а Jobs означава покретања ознакама Warm cache, Cold cache, Cached или No cache уз филтер Needs optimization. Отворите задатак да видите савете за оптимизацију и прекомерно резервисану меморију или процесор, или проверите Queue за предлоге за чишћење нагомиланог реда.",
+    "caching": "Pregled pokazuje pokrivenost keša u nedavnim build-ovima, a Poslovi označavaju pokretanja sa: Topli keš, Hladni keš, Keširano ili Bez keša, uz filter Treba optimizovati. Otvorite posao da pregledate savete za optimizaciju i previše rezervisanu memoriju ili procesor, ili proverite Red čekanja za predloge za čišćenje zaostalih poslova.",
     "title": "Dev › Machines › Builds",
-    "text": "Уз приступ тимском сервису Builderella упоредите резервисани процесор и меморију са стварном потрошњом. Отворите изградњу и проверите кораке и чекање. Дуго трајање не доказује застој. Замолите помоћника да провери. За прекид су потребни дозвола и посебна потврда. Ресурси се ослобађају после чишћења. Заједнички посао може да се настави без вас. Ako nedostaju merenja, zamolite administratora da proveri vezu tima i vaš pristup projektu i računaru. U razgovoru o projektu pitajte tehničkog direktora o kompilacijama projekta. Samo vi vidite privatne podatke u odgovoru. Приватни окидачи користе дозволе власника. Тимски окидачи користе дозволе агента и изостављају приватне рачунаре. Рад на тикету не даје приступ верзијама програма.",
-    "revision": "Отворите задатак у Dev › Work да видите повезане билдове. Детаљи приказују ревизију изворног кода и резултат независне провере када је доступан. После слања нове ревизије претходни резултат остаје повезан са тестираном ревизијом."
+    "text": "Uz pristup Builderella vezi tima, uporedite rezervacije procesora i memorije sa stvarnom upotrebom. Build-ove možete otvoriti i iz Kapaciteta ili iz Monitora računara. Otvorite build da proverite korake i vreme čekanja. Dugo trajanje samo po sebi ne znači da je zastao. Pitajte svog asistenta da istraži bez zaustavljanja. Ako imate kontrolu, pregledajte i potvrdite Zaustavi build posebno. Resursi ostaju rezervisani do čišćenja. Ostavljanje zajedničkog builda može ga ostaviti da radi dalje. Ako očitavanja nedostaju, zamolite administratora da proveri vezu tima i vaš pristup projektu i računaru. U projektnom razgovoru pitajte CTO-a o build-ovima tog projekta. Samo vi vidite privatne detalje u odgovoru. Privatni okidači koriste pristup svog vlasnika. Timski okidači koriste pristup agenta i isključuju privatne računare. Rad na zadatku ne daje pristup build-ovima.",
+    "revision": "Otvorite zadatak u Dev › Rad da vidite njegove povezane build-ove. Detalji build-a pokazuju reviziju izvora i rezultat nezavisne provere, kada je dostupan. Posle novog slanja, raniji rezultat ostaje povezan sa revizijom koja je testirana."
   },
   "availability": {
     "title": "Podesite kada mašina radi i koliko",
@@ -111,7 +111,7 @@
     "steps": [
       "Pod <strong>Kakva je ovo mašina</strong> izaberite <strong>Lični računar</strong> (rad vlasnika ima prednost) ili <strong>Timska mašina</strong> (namenjena radu tima; zadaci prvo idu ovde).",
       "Pod <strong>Sesije kodiranja</strong>, <strong>Agenti ovde smeju da rade na zadacima</strong> uključuje ili isključuje rad na zadacima.",
-      "Pod <strong>Kada</strong> izaberite <strong>Bilo kada</strong>, <strong>Samo u ovim satima</strong> ili <strong>Van ovih sati</strong>, zatim označite dane i podesite vreme za svaki dan i <strong>Vremensku zonu</strong>. Da biste poslovni računar koristili noću i vikendom, izaberite <strong>Van ovih sati</strong> i unesite svoje radno vreme. На Android-у пронађите временску зону према граду.",
+      "Pod <strong>Kada</strong> izaberite <strong>Bilo kada</strong>, <strong>Samo tokom ovih sati</strong> ili <strong>Ne tokom ovih sati</strong>, pa označite dane i podesite vreme za svaki dan i <strong>Vremensku zonu</strong>. Da koristite radni računar noću i vikendom, izaberite <strong>Ne tokom ovih sati</strong> i unesite svoje radno vreme. Na Androidu vremensku zonu tražite po gradu.",
       "Pod <strong>Koliko odjednom</strong> podesite <strong>Sesija odjednom</strong>: najveći broj sesija kodiranja koje smeju istovremeno da rade na mašini, uključujući pomoćne.",
       "Na ličnom računaru uključite <strong>Pozajmi timu</strong> da bi timski zadaci mogli da se izvršavaju na njemu tokom gore navedenih sati.",
       "Pod <strong>Buildovi</strong>, <strong>Buildovi smeju da se pokreću na ovoj mašini</strong> i njeni posebni sati određuju da li buildovi i testovi tima smeju tamo da se izvršavaju."
@@ -140,7 +140,7 @@
   },
   "connect": {
     "title": "Povežite T3 Code",
-    "intro": "У одељку Администрација → Рачунари отворите сесије приватног рачунара и укључите приказ T3 сесија. Док раде T3 Code и Nessie Computer, само ви видите списак без поновне пријаве. Да бисте агентима дозволили да покрећу разговоре, пратите ове кораке.",
+    "intro": "Instalirajte Nessie Computer na bilo koji Mac ili Windows računar na kome radi T3 Code i dajte svom agentu (na primer CTO) pristup tom računaru u Admin → Računari. Nessie Computer sam otkriva T3 Code, učitava vaše sesije u Dev u rasporedu T3 mobilne aplikacije i izlaže lokalni t3-code MCP server (uparen sa veštinom t3-mcp) da agenti mogu da izlistaju, čitaju, pokreću i šalju poruke nitima bez dodatnih dozvola. Da biste povezali i udaljene niti zadataka preko interneta, pratite dole navedene opcione korake za T3 Connect.",
     "steps": [
       "U T3 Code-u na toj mašini otvorite <strong>Podešavanja → Deljenje i pristup</strong> i uključite <strong>T3 Connect</strong>, da bi Nessie mogao da dođe do njega preko interneta. Na hostu s komandnom linijom pokrenite <code>t3 up</code> i izaberite T3 Connect.",
       "U Nessie-ju otvorite <strong>Dev → Mašine</strong> i pritisnite <strong>Poveži T3 Code</strong> u odeljku <strong>T3 Code</strong>.",
@@ -155,17 +155,17 @@
     "agentPicks": "To je sve što agentu treba. On vidi na kojim računarima radi vaš T3 Code i projekte u njemu i sam bira projekat za svaki zadatak; ne unosite mu ni projekat ni adresu."
   },
   "apps": {
-    "title": "Dev у апликацијама за телефон",
-    "intro": "U aplikacijama za telefon otvorite <strong>Više</strong> i izaberite <strong>Dev</strong>. Otvara se na svom meniju (<strong>Rad</strong>, <strong>Mašine</strong>, <strong>Builderella</strong>, <strong>CI koji ne prolazi</strong>, <strong>DeepTest</strong> i <strong>Podešavanja modela</strong>, zatim zadaci koji čekaju vašu odluku i zadaci u toku), a na bilo kom ekranu možete da povučete nadole da ga ponovo učitate.",
+    "title": "Dev u aplikacijama za telefon",
+    "intro": "Aplikacije za iPhone, iPad i Android još nisu izašle: imaju ih samo ljudi kojima je dat probni build. U njima otvorite <strong>Više</strong> i izaberite <strong>Dev</strong>. Otvara se na svom meniju (<strong>Rad</strong>, <strong>Mašine</strong>, <strong>Builderella</strong>, <strong>CI koji ne prolazi</strong>, <strong>DeepTest</strong> i <strong>Podešavanja modela</strong>, pa zadaci koji čekaju vas i zadaci u toku), a na bilo kom ekranu možete da povučete nadole da ga ponovo učitate.",
     "items": [
       "<strong>Rad</strong>: prebacujte se između <strong>U toku</strong> i <strong>Završeno</strong> i otvorite zadatak.",
       "Zadatak: pročitajte njegovu fazu, njegove sesije kodiranja i <strong>Šta se desilo</strong>, a platformu ili mašinu izaberite pod <strong>Gde se izvršava</strong>. Kada sesija čeka na vas, pritisnite <strong>Odgovori u T3 Code-u</strong>.",
       "Dnevnik sesije: pročitajte šta je T3 Code sesija uradila. Da biste na nju odgovorili, pritisnite <strong>Otvori u T3 Code-u</strong>.",
       "<strong>Mašine</strong>: pročitajte <strong>Kapacitet</strong> za timske mašine, vaše računare i računare podeljene s vama, i pogledajte T3 Code veze.",
       "Mašina: pod <strong>Dostupnost</strong> podesite šta je mašina, sate za sesije kodiranja i buildove, <strong>Sesija odjednom</strong> i <strong>Pozajmi timu</strong>, ili pritisnite <strong>Pauziraj sav rad</strong> ili <strong>Nastavi rad</strong>. Svaki izbor se čuva čim ga napravite. Sati koriste vremensku zonu prikazanu ispod dana.",
-      "Програмерска сесија: пошаљите поруку или је зауставите када веза то дозвољава. Екран терминала може да се чита, али у њега не може да се куца."
+      "Sesija kodiranja: pošaljite poruku ili je zaustavite kada to veza dozvoljava. Ekran terminala može da se čita, ali u njega ne može da se kuca."
     ],
-    "pages": "На вебу, iOS-у и Android-у, Dev током поновног повезивања приказује сесије и поруке сачуване на овом уређају. Када Nessie потврди ваш приступ, можете поново да шаљете поруке. На iOS-у и Android-у отворите Builderella да прегледате евиденцију изградње или DeepTest да пратите постојеће тикете."
+    "pages": "Na webu, iOS-u i Androidu Dev prikazuje sesije i poruke sačuvane na ovom uređaju dok se ponovo povezuje. Kada Nessie potvrdi vaš pristup, ponovo možete da šaljete poruke. Na iOS-u i Androidu otvorite Builderella da proverite logove build-ova ili DeepTest da pratite postojeće zadatke."
   },
   "words": {
     "title": "Šta reči znače",
@@ -273,9 +273,9 @@
     "rules": "Podešavanja važe isključivo za izabrani tim. Svaki član može čitati tabelu; menjati je mogu samo administratori tima. Tekstovi tima su ograđeni obrnutim navodnicima kao podaci i nikada ne zaobilaze dozvole ili odobrenja."
   },
   "organize": {
-    "title": "Организовање сесија T3 Code",
-    "text": "У Dev → Work → T3 Sessions отворите ⋯ да закачите, одложите, закључите или архивирате сесију. Групе могу да садрже сесије са више рачунара. Вратите сесију из архиве. Мени је и у сесији, задатку и дневнику. Главна сесија остаје отворена док је задатак у току или на прегледу.",
-    "availability": "У менију задатка и дневника можете да закључите, поново отворите, групишете, архивирате или вратите сесију. Укључите Thread Groups у T3 Code-у под Подешавања → Labs."
+    "title": "Organizujte T3 Code sesije",
+    "text": "U Dev → Rad → T3 sesije otvorite ⋯ da zakačite, odložite, završite ili arhivirate sesiju. Koristite Grupa da skupite sesije sa nekoliko računara. Otvorite Arhivirano i izaberite Vrati da sesiju vratite. Meni je i na samoj sesiji, njenom zadatku i njenom logu. Glavna sesija ostaje otvorena dok je njen zadatak u toku ili na pregledu.",
+    "availability": "Meniji zadatka i logova nude Završi, Vrati u aktivne, Grupa, Arhiviraj i Vrati. Da koristite grupe, uključite Grupe niti u T3 Code-u pod Podešavanja → Laboratorija."
   },
   "deepTest": {
     "title": "DeepTest",

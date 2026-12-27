@@ -8,7 +8,6 @@ export type PushCopyKey =
   | 'mentionedChannel'
   | 'budgetThresholdTitle'
   | 'budgetThresholdWithPercentTitle'
-  | 'budgetBlockedTitle'
   | 'budgetThresholdBody'
   | 'budgetEstimatePrefix'
   | 'budgetSpendUsd'
@@ -77,7 +76,7 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
   'en-GB': {
     someone: 'Someone',
     genericReply: 'An agent reply is ready.', newMessage: 'New message', mentionedChannel: 'mentioned you in # {{channel}}',
-    budgetThresholdTitle: 'Budget alert — {{scope}}', budgetBlockedTitle: 'Budget reached — {{scope}} runs blocked',
+    budgetThresholdTitle: 'Budget alert — {{scope}}',
     budgetThresholdWithPercentTitle: 'Budget alert — {{scope}} at {{percent}}%',
     budgetThresholdBody: '{{scope}} has used {{percent}}{{spend}} {{period}}.',
     budgetEstimatePrefix: 'an estimated ', budgetTeamScope: 'Team {{name}}', budgetProjectScope: 'Project {{name}}', budgetOrganizationScope: '{{name}}',
@@ -122,7 +121,7 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
   'en-US': {
     someone: 'Someone',
     genericReply: 'An agent reply is ready.', newMessage: 'New message', mentionedChannel: 'mentioned you in # {{channel}}',
-    budgetThresholdTitle: 'Budget alert — {{scope}}', budgetBlockedTitle: 'Budget reached — {{scope}} runs blocked',
+    budgetThresholdTitle: 'Budget alert — {{scope}}',
     budgetThresholdWithPercentTitle: 'Budget alert — {{scope}} at {{percent}}%',
     budgetThresholdBody: '{{scope}} has used {{percent}}{{spend}} {{period}}.',
     budgetEstimatePrefix: 'an estimated ', budgetTeamScope: 'Team {{name}}', budgetProjectScope: 'Project {{name}}', budgetOrganizationScope: '{{name}}',
@@ -167,7 +166,7 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
   cs: {
     someone: 'Někdo',
     genericReply: 'Odpověď agenta je připravena.', newMessage: 'Nová zpráva', mentionedChannel: 'zmínil/a vás v kanálu # {{channel}}',
-    budgetThresholdTitle: 'Upozornění na rozpočet — {{scope}}', budgetBlockedTitle: 'Rozpočet vyčerpán — {{scope}}: běhy blokovány',
+    budgetThresholdTitle: 'Upozornění na rozpočet — {{scope}}',
     budgetThresholdWithPercentTitle: 'Upozornění na rozpočet — {{scope}} při {{percent}} %',
     budgetThresholdBody: 'Čerpání rozpočtu: {{scope}} — {{percent}}{{spend}} {{period}}.',
     budgetEstimatePrefix: 'odhadovaných ', budgetTeamScope: 'Tým {{name}}', budgetProjectScope: 'Projekt {{name}}', budgetOrganizationScope: '{{name}}',
@@ -212,7 +211,7 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
   de: {
     someone: 'Jemand',
     genericReply: 'Eine Agentenantwort ist verfügbar.', newMessage: 'Neue Nachricht', mentionedChannel: 'hat dich in # {{channel}} erwähnt',
-    budgetThresholdTitle: 'Budgetwarnung — {{scope}}', budgetBlockedTitle: 'Budget erreicht — Läufe für {{scope}} blockiert',
+    budgetThresholdTitle: 'Budgetwarnung — {{scope}}',
     budgetThresholdWithPercentTitle: 'Budgetwarnung — {{scope}} bei {{percent}} %',
     budgetThresholdBody: '{{scope}} hat {{percent}}{{spend}} {{period}} verbraucht.',
     budgetEstimatePrefix: 'geschätzt ', budgetTeamScope: 'Team {{name}}', budgetProjectScope: 'Projekt {{name}}', budgetOrganizationScope: '{{name}}',
@@ -257,7 +256,7 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
   fr: {
     someone: 'Quelqu’un',
     genericReply: 'Une réponse de l’agent est prête.', newMessage: 'Nouveau message', mentionedChannel: 'vous a mentionné dans # {{channel}}',
-    budgetThresholdTitle: 'Alerte de budget — {{scope}}', budgetBlockedTitle: 'Budget atteint — {{scope}} : exécutions bloquées',
+    budgetThresholdTitle: 'Alerte de budget — {{scope}}',
     budgetThresholdWithPercentTitle: 'Alerte de budget — {{scope}} à {{percent}} %',
     budgetThresholdBody: '{{scope}} a utilisé {{percent}}{{spend}} {{period}}.',
     budgetEstimatePrefix: 'environ ', budgetTeamScope: 'Équipe {{name}}', budgetProjectScope: 'Projet {{name}}', budgetOrganizationScope: '{{name}}',
@@ -302,7 +301,7 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
   it: {
     someone: 'Qualcuno',
     genericReply: 'La risposta dell’agente è pronta.', newMessage: 'Nuovo messaggio', mentionedChannel: 'ti ha menzionato in # {{channel}}',
-    budgetThresholdTitle: 'Avviso budget — {{scope}}', budgetBlockedTitle: 'Budget raggiunto — {{scope}}: esecuzioni bloccate',
+    budgetThresholdTitle: 'Avviso budget — {{scope}}',
     budgetThresholdWithPercentTitle: 'Avviso budget — {{scope}} al {{percent}}%',
     budgetThresholdBody: '{{scope}} ha utilizzato {{percent}}{{spend}} {{period}}.',
     budgetEstimatePrefix: 'circa ', budgetTeamScope: 'Team {{name}}', budgetProjectScope: 'Progetto {{name}}', budgetOrganizationScope: '{{name}}',
@@ -347,7 +346,7 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
   es: {
     someone: 'Alguien',
     genericReply: 'La respuesta del agente está lista.', newMessage: 'Mensaje nuevo', mentionedChannel: 'te mencionó en # {{channel}}',
-    budgetThresholdTitle: 'Aviso de presupuesto — {{scope}}', budgetBlockedTitle: 'Presupuesto alcanzado — {{scope}}: ejecuciones bloqueadas',
+    budgetThresholdTitle: 'Aviso de presupuesto — {{scope}}',
     budgetThresholdWithPercentTitle: 'Aviso de presupuesto — {{scope}} al {{percent}} %',
     budgetThresholdBody: '{{scope}} ha usado {{percent}}{{spend}} {{period}}.',
     budgetEstimatePrefix: 'unos ', budgetTeamScope: 'Equipo {{name}}', budgetProjectScope: 'Proyecto {{name}}', budgetOrganizationScope: '{{name}}',

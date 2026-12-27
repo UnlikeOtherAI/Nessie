@@ -46,7 +46,7 @@
       "Amikor a bejelentést benyújtották, válassza a <strong>Benyújtottnak jelölés</strong> lehetőséget."
     ],
     "after": [
-      "A módosított határidő az új és a törvényes dátumát is megmutatja. A <strong>Benyújtottnak jelölés</strong> csak a Nessie-ben rögzíti, leállítja az emlékeztetőit, és ezen az oldalon nem vonható vissza. Ha magát a bejelentést bizonyítékként meg akarja őrizni, a hónapzárási oldalon egy jegyhez kapcsolja: lásd <ledger>Főkönyv, jelentések és hónapzárás</ledger>."
+      "A módosított határidő megmutatja az új dátumát és a törvényi dátumot is. A <strong>Benyújtottnak jelölés</strong> csak a Nessie-ben rögzíti, és leállítja az emlékeztetőit. Ha tévedésből választotta, a <strong>Nem benyújtottnak jelölés</strong> ismét megnyitja a határidőt az emlékeztetőivel együtt. Ha magát a beadványt bizonyítékként szeretné megtartani, kapcsolja egy jegyhez a hónapzárási oldalon: lásd: <ledger>Főkönyv, jelentések és hónapzárás</ledger>."
     ]
   },
   "reminders": {

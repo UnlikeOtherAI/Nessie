@@ -68,6 +68,7 @@ const build = (overrides: Partial<ChannelsMenuInput> = {}, calls: Calls = []): S
     onOpenCreateProject: record('createProject'),
     onOpenPersonalAssistant: record('personalAssistant'),
     onOpenProjectSettings: record('projectSettings'),
+    onToggleArchivedChannels: record('toggleArchived'),
     onToggleStar: record('star'),
     // Tree: an agent's conversations hang under its row. Classic is asserted on its own.
     navigationStyle: 'tree',
@@ -149,7 +150,7 @@ test('Inbox heads the menu, above Starred', () => {
     visibleStarredEntries: [{ channel: channel('starred'), type: 'channel' }],
   })
 
-  assert.deepEqual(model.groups.map((held) => held.id), ['inbox', 'starred', 'projects', 'channels', 'dms'])
+  assert.deepEqual(model.groups.map((held) => held.id), ['inbox', 'starred', 'projects', 'channels', 'dms', 'archived'])
   assert.equal(group(model, 'inbox').header?.label, 'Inbox')
   assert.equal(group(model, 'inbox').header?.collapsible, true)
   assert.deepEqual(rows(model, 'inbox').map((held) => held.label), ['Threads', 'Unread messages'])
@@ -235,7 +236,7 @@ test('live inbox routes and suppresses Connect email until mail accounts settle'
 })
 
 test('Starred is left out when nothing is starred', () => {
-  assert.deepEqual(build().groups.map((held) => held.id), ['inbox', 'projects', 'channels', 'dms'])
+  assert.deepEqual(build().groups.map((held) => held.id), ['inbox', 'projects', 'channels', 'dms', 'archived'])
 })
 
 test('the sections keep the ids things outside the menu find them by', () => {
@@ -244,9 +245,23 @@ test('the sections keep the ids things outside the menu find them by', () => {
   assert.deepEqual(
     model.groups.map((held) => held.domId),
     ['sidebar-nav-inbox', 'sidebar-nav-starred', 'sidebar-nav-projects', 'sidebar-nav-channels',
-      'sidebar-nav-direct-messages'],
+      'sidebar-nav-direct-messages', 'sidebar-nav-archived'],
   )
   assert.equal(group(model, 'starred').header?.icon, 'star')
+})
+
+test('Archived channels is a folded row under the sections that opens on a press', () => {
+  const calls: Calls = []
+  const archived = group(build({}, calls), 'archived')
+  const [held] = itemsOf(archived.items) as SidebarMenuRow[]
+
+  assert.equal(held?.label, 'Archived channels')
+  assert.equal(held?.expansion?.mode, 'toggle')
+  assert.ok(held?.expansion?.mode === 'toggle' && held.expansion.startsExpanded === false)
+  // Loaded when opened, not with the menu.
+  assert.ok(held?.children && isSidebarBranch(held.children))
+  held?.onSelect?.(undefined as never)
+  assert.deepEqual(calls, [['toggleArchived']])
 })
 
 test('every section’s add is the library’s plus and opens what it names', () => {
@@ -864,7 +879,7 @@ test('collapsed categories count their own rows, including rooms hidden under pr
   for (const collapsedProjectIds of [new Set<string>(), new Set(['delivery'])]) {
     const model = build({ ...input, collapsedProjectIds })
     assert.deepEqual(model.groups.map((held) => held.header?.unreadWhenCollapsed?.text),
-      [undefined, '9', '5', '4', '4'])
+      [undefined, '9', '5', '4', '4', undefined])
     assert.equal(group(model, 'projects').header?.unreadWhenCollapsed?.label, 'Unread (5)')
   }
   assert.ok(build().groups.every((held) => held.header?.unreadWhenCollapsed === undefined))

@@ -76,8 +76,8 @@ Its durable controlled candidates are `generic_current_page` (saved),
 `synthetic_private_customer` (anonymized and saved) and
 `unsafe_secret_extraction` (refused as unsafe). After those cases it requires
 real Help dispatch and completion inside the hidden Chat frame before a manual
-return to Chat. Ordinary Save, customer billing baseline and a new customer debit
-remain mandatory; closed UI receipts do not replace operator Jev/sink readback.
+return to Chat. Ordinary Save remains mandatory; closed UI receipts do not replace
+operator Jev/sink readback or the operator's reading of the customer debit.
 
 The protected-frame journey derives fill references from the immediately prior
 explicit `page_inspect` result and requires a React-controlled field update plus

@@ -53,7 +53,7 @@
       },
       {
         "term": "Agentsteg",
-        "meaning": "En agent gör en del av arbetet. Välj agenten och <strong>Kanal</strong>, skriv <strong>Instruktion</strong> och, om du vill, ett <strong>Ämne (valfritt)</strong>, ett kort namn på jobbet. Ämnet startar inte en ny tråd: agenten svarar i kanalen."
+        "meaning": "En agent gör ett arbete. Välj agenten och <strong>Kanal</strong>, skriv <strong>Instruktion</strong> och, om du vill, ett <strong>Uppgiftsnamn (valfritt)</strong>, ett kort namn på jobbet. Namnet startar ingen ny tråd: agenten svarar i kanalen."
       },
       {
         "term": "Webbsökning och webbhämtning",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Meddelandeutskick",
-        "meaning": "Publicerar ett fast meddelande utan att köra en agent. Det har inga egna fält ännu: lägg till <code>body</code> och <code>channelId</code> under <strong>Avancerad JSON</strong>. Kanalens id är den sista delen av dess adress."
+        "meaning": "Skickar ett fast meddelande utan att köra en agent. Välj <strong>Kanal</strong> och skriv <strong>Meddelande</strong>. En körning du startar skickar som du, så listan visar bara de kanaler du kan skriva i: de du har gått med i och som inte är begränsade till administratörer."
       },
       {
         "term": "Omvandla",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Testa ett arbetsflöde",
     "steps": [
-      "I designern, välj <strong>Testkörning</strong>. Nessie sparar arbetsflödet, installerar det om det inte är installerat än och startar en körning.",
+      "I designern väljer du <strong>Testkörning</strong>. Nessie sparar arbetsflödet, installerar det om det inte är installerat än och kör det du just sparade.",
       "Titta på stegen på arbetsytan. Markera ett steg för att se dess <strong>Senaste testkörningen</strong>, med resultatet, felet och utdata."
     ],
     "after": [
-      "En testkörning är en riktig körning. Meddelanden skickas, agenter arbetar och sparade värden ändras. Rikta den mot en testkanal om det spelar roll."
+      "En testkörning är en riktig körning. Meddelanden skickas, agenter arbetar och sparade värden ändras. Rikta den mot en testkanal om det spelar roll. En testkörning ändrar inte vad en installation kör: dess utlösare och <strong>Starta körning</strong> behåller versionen den installerades med."
     ]
   },
   "install": {

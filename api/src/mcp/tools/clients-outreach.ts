@@ -35,7 +35,8 @@ export const clientsOutreachTools = (): McpToolDefinition[] => [
   },
   {
     name: 'nessie_clients_outreach_create', title: 'Create an outreach draft', effect: 'write',
-    description: 'Create a draft using a contact list, channel and template or own wording. Nothing is sent. '
+    description: 'Create a draft using a contact list, an SMS or email channel and a template or own wording. '
+      + 'Nothing is sent. '
       + 'Discover channels with nessie_clients_channel_list and lists with nessie_clients_contactlists_list.',
     inputSchema: { batch: OutreachBatchCreateSchema },
     run: (context, input) => withOutreach(context, 'clients_write', async (clients, scope) =>

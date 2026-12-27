@@ -1,0 +1,27 @@
+plugins {
+    id 'com.android.library'
+    id 'expo-module-gradle-plugin'
+}
+
+group = 'works.nessie'
+version = '0.1.0'
+
+android {
+    namespace 'works.nessie.progress'
+    testOptions.unitTests.all {
+        testLogging { exceptionFormat = 'full' }
+    }
+    defaultConfig { versionCode 1; versionName '0.1.0' }
+}
+
+dependencies {
+    // The service takes the place of Expo's and hands it every message that is not live progress.
+    implementation project(':expo-notifications')
+    // The versions expo-notifications is built with.
+    implementation 'com.google.firebase:firebase-messaging:25.0.1'
+    implementation 'androidx.core:core-ktx:1.17.0'
+    implementation project(':nessie-ui')
+    testImplementation 'junit:junit:4.13.2'
+    // Android's own org.json has no code outside a device.
+    testImplementation 'org.json:json:20240303'
+}

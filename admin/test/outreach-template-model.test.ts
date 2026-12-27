@@ -10,6 +10,7 @@ import {
   missingLanguages,
   unresolvedTemplateFields,
   outreachChannelOf,
+  whatsAppTemplateSenders,
   variantCells,
   variantForConversation,
   variantGrid,
@@ -136,4 +137,13 @@ test('only the inserted template’s unresolved structural fields prevent sendin
   assert.deepEqual(unresolvedTemplateFields('Hallo {{ reference }}', ['reference']), ['reference'])
   assert.deepEqual(unresolvedTemplateFields('Ciao ABC123', ['reference']), [])
   assert.deepEqual(unresolvedTemplateFields('Quoted {{reference}} in an ordinary reply'), [])
+})
+
+test('Submit for approval is offered only where the server says it will take it', () => {
+  // A team sender on a deployment without template approval still looks like one; the server's answer decides.
+  const unable = { canSubmitWhatsAppTemplate: false, provider: 'whatsapp' as const, status: 'active' as const,
+    whatsAppTemplateSender: true }
+  const unsaid = { provider: 'whatsapp' as const, status: 'active' as const, whatsAppTemplateSender: true }
+  assert.deepEqual(whatsAppTemplateSenders([unable, unsaid]), [])
+  assert.equal(whatsAppTemplateSenders([{ ...unable, canSubmitWhatsAppTemplate: true }]).length, 1)
 })

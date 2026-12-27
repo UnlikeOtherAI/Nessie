@@ -1,4 +1,5 @@
 import { safeFetch } from '@nessie/runtime'
+import { companiesHouseApiKey } from './companies-house-key.js'
 import {
   RegisterSnapshotSchema,
   type ComplianceObligationStatus,
@@ -196,7 +197,7 @@ export class GbCompaniesHouseRegisterAdapter implements NationalRegisterAdapter 
   readonly supportsLiveFetch = true
 
   async fetchSnapshot(externalCompanyId: string, opts?: RegisterFetchOptions): Promise<RegisterSnapshot> {
-    const apiKey = (opts?.apiKey ?? process.env.COMPANIES_HOUSE_API_KEY ?? '').trim()
+    const apiKey = (opts?.apiKey ?? companiesHouseApiKey() ?? '').trim()
     if (!apiKey) throw new Error('companies_house_api_key_missing')
     const url = `https://api.company-information.service.gov.uk/company/${encodeURIComponent(externalCompanyId.trim())}`
     const auth = Buffer.from(`${apiKey}:`).toString('base64')

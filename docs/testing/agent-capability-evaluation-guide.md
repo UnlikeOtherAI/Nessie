@@ -93,6 +93,18 @@ It is evidence for a person to read, not a gate, and it never runs in CI. See
 [help and navigation](../standards/help-and-navigation.md) and
 [how a person wants to be answered](../standards/agent-memories.md#how-a-person-wants-to-be-answered).
 
+### Live progress
+
+When requested, run `admin/e2e/live-progress/judgement.mjs` against the model
+under evaluation, with the same settings as the Nessie Support offers above. Six
+people each ask their own Personal Assistant one thing. Three want live progress
+on tickets, in English, Czech slang and Spanish; one wants it on work the
+assistant does itself, in misspelt English; one only asks how a ticket is going;
+one asks without having a phone. The table prints what ended up on each phone
+beside what should be there: those very tickets, a checklist, and for the last
+two nothing. It is evidence for a person to read, not a gate, and it never runs
+in CI. See [live progress](../standards/live-progress.md).
+
 ### System tool procedure discovery
 
 When this section is requested, use an ordinary agent, a specialist and a
@@ -620,7 +632,7 @@ finite receipts for the operator's independent billing and publication readback.
 - [ ] A real Help action preserves the current page epoch and completes while
   the Chat frame is hidden. Wait for attached Send/detached Stop before manually
   returning to Chat; require its composer and no error. The full live driver
-  still requires ordinary Save and UOA customer baseline/new-debit evidence.
+  still requires ordinary Save; an operator reads the customer debit in UOA.
 - [ ] Reopen a fresh consumer conversation and verify useful procedural recall
   without the teacher's page content, personal details or private agent context.
 

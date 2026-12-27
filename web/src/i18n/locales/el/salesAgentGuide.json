@@ -127,7 +127,7 @@
       "Ανοίξτε <strong>Admin</strong> › <strong>Clients</strong> και το κανάλι email ή τον αριθμό τηλεφώνου από τα οποία θα φεύγουν τα μηνύματα.",
       "Στους <strong>Agents</strong>, πατήστε <strong>Επιλογή agent</strong> και διαλέξτε τον. Σε κανάλι email επιλέξτε <strong>Κατόπιν αιτήματος</strong>: «Διαβάζει και συντάσσει όταν του ζητηθεί. Ελέγξτε το email και πατήστε Αποστολή εσείς». Σε άλλα κανάλια ο ίδιος ρόλος λέγεται <strong>Βοηθά όταν του ζητηθεί</strong>.",
       "Πατήστε <strong>Προσθήκη agent</strong>. Κρατήστε όποιον agent ήδη απαντά στο κανάλι· αυτός βοηθά μόνο όταν του ζητηθεί.",
-      "Στην καρτέλα <strong>Πρόσβαση</strong> του agent, αναζητήστε στα εργαλεία το <strong>client</strong> και βεβαιωθείτε ότι τα <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> και <strong>Rewrite Client Messages</strong> είναι ενεργά."
+      "Κάτω από το <strong>Για προχωρημένους</strong> → <strong>Πρόσβαση</strong> του agent, αναζητήστε στα εργαλεία το <strong>client</strong> και ελέγξτε ότι τα <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> και <strong>Rewrite Client Messages</strong> είναι ενεργά."
     ],
     "after": [
       "Τα εργαλεία και το κανάλι είναι δύο ξεχωριστά βήματα. Με τα εργαλεία ενεργά αλλά τον agent όχι στο κανάλι, δεν έχει από πού να ετοιμάσει μηνύματα.",

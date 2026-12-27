@@ -46,9 +46,8 @@ tick, and the list they go into. Nothing is written before **Add** is pressed.
 - **Mailchimp.** **Connect Mailchimp** opens Mailchimp's sign-in in a window
   of its own; then one audience is chosen. The sign-in is used for that one
   import and is not kept.
-- **HubSpot.** The team's own HubSpot connection: every contact, or one list.
-  A team owner or admin may read it. A team whose records are HubSpot's
-  already is told there is nothing to import.
+- **HubSpot** is not a source here: agents own transfers through its
+  connector.
 
 A source the server cannot offer is not drawn.
 

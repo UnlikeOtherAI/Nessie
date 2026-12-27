@@ -46,7 +46,7 @@
       "Kada je prijava podnesena, odaberite <strong>Označi kao podneseno</strong>."
     ],
     "after": [
-      "Prilagođeni rok prikazuje i novi datum i zakonski. <strong>Označi kao podneseno</strong> samo to bilježi u Nessieju, zaustavlja njegove podsjetnike i na ovoj stranici se ne može poništiti. Da prijavu kao dokaz zadržite uz sam zapis, poveži je iz zadatka na stranici za kraj mjeseca: pogledajte <ledger>Glavna knjiga, izvještaji i kraj mjeseca</ledger>."
+      "Prilagođeni rok prikazuje i novi datum i zakonski datum. <strong>Označi kao podneseno</strong> to samo bilježi u Nessieju i zaustavlja njegove podsjetnike. Ako ste to odabrali greškom, <strong>Označi kao nepodneseno</strong> ponovno otvara rok s podsjetnicima. Da biste sam podnesak zadržali kao dokaz, povežite ga iz zadatka na stranici za kraj mjeseca: vidi <ledger>Glavnu knjigu, izvještaje i zatvaranje mjeseca</ledger>."
     ]
   },
   "reminders": {

@@ -97,7 +97,7 @@
     ],
     "after": [
       "<strong>Rahavoog</strong> näitab laekumisi, väljamakseid ja netoliikumist iga algse valuuta kohta. Ülekanded on allikakannete hulgas, aga rahavoo summades neid ei ole. Parandused loetakse korrigeerimise kuupäeval.",
-      "Teisendatud summad kasutavad iga kande raamatupidamiskuupäeva kurssi ning ütlevad, mitu kannet jäeti välja. Selle teate kõrval olev nupp <strong>Eelistused</strong> avab menüü <strong>Rahandusseaded</strong> › <strong>Aruandlus</strong>, kus saad puuduvad kursid lisada."
+      "Teisendatud summad kasutavad iga kande kuupäeva jaoks salvestatud kurssi ja ütlevad, mitu kannet jäeti välja. Selle teate kõrval vali <strong>Rahandusseaded › Aruandlus</strong>, et lisada puuduvad kursid. iOS- ja Androidi rakendustes vajuta teadet ennast."
     ]
   },
   "statements": {
@@ -120,7 +120,7 @@
       "Tee kontrollid: <strong>Sisestamist ootavad kviitungid</strong>, <strong>Sobitamata panga read</strong> ja <strong>Kandmata allikad kuu lõpuni</strong>. Alles jäänud kirje avamiseks vali rida.",
       "Kui soovid kuu pearaamatus lukustada, vali <strong>Perioodi lõpetamine</strong>.",
       "Esitamise kinnituse või muu tõendi lisamiseks seosta see selle meeskonna piletiga, vali <strong>Seosta esitamise tõend piletist</strong> ja vali fail.",
-      "Kui jaotises <strong>Pakend riigi jaoks</strong> ilmub riigi valik, vali riik või <strong>Sisemine ülevaatus</strong>. Riigipakendid katavad 2026. aasta kuid.",
+      "Kui valiku <strong>Pakend riigile</strong> all ilmub riigi valik, vali riik või <strong>Sisemine ülevaatus</strong>. Riigipakendid katavad 2026. aasta kuud. Mis tahes muu kuu puhul laadi alla sisemise ülevaatuse pakend.",
       "Kui võid eksportida palgaandmeid, märgi <strong>Kaasa lõplik palgaarvestus</strong>, et need oleksid samas ZIP-failis.",
       "Vali <strong>Laadi kuu ZIP alla</strong>."
     ],

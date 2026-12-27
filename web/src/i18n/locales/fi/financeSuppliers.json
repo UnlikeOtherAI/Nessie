@@ -14,7 +14,7 @@
   "before": {
     "title": "Ennen kuin aloitat",
     "text": [
-      "Toimittajien lisääminen ja laskujen kirjaaminen vaativat roolin <strong>Kirjanpitäjä</strong>. Maksun kirjaamiseen tarvitset tilin laskun valuutassa: katso <financeCash>kassakirja</financeCash>. Jos tiimilläsi on useampi yritys, näet oletusyrityksen."
+      "Toimittajien lisääminen ja laskujen kirjaaminen vaativat roolin <strong>Kirjanpitäjä</strong>. Maksun kirjaamiseen tarvitset tilin laskun valuutassa: katso <financeCash>kassakirja</financeCash>. Jos tiimilläsi on useampi yritys, näet Talouden yleiskatsauksessa valitsemasi yrityksen toimittajat."
     ]
   },
   "suppliers": {

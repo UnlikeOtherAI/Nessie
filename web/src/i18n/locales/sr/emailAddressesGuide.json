@@ -9,7 +9,7 @@
     "title": "Gde ga pronaći",
     "items": [
       "<strong>Admin</strong> › <strong>Imejl adrese</strong> prikazuje vaše povezane naloge i, za vlasnike i administratore organizacije, zajedničke adrese izabranog tima. Pritisnite adresu da otvorite njenu stranicu.",
-      "Kartica <strong>Imejl potpisi</strong> na istoj stranici sadrži potpise. Prikazuje se vlasnicima i administratorima organizacije i osobama koje upravljaju potpisima tima.",
+      "Kartica <strong>Imejl potpisi</strong> na istoj stranici sadrži potpise. Pojavljuje se vlasnicima i administratorima organizacije, kao i vlasnicima i administratorima izabranog tima.",
       "Vaši lični podaci za potpis i izbor nalaze se pod <strong>Vaša podešavanja</strong> › <strong>Profil</strong>.",
       "Da biste odgovarali klijentima sa adrese, dodajte je u Klijenti. Pogledajte <channels>Kanali za klijente</channels>. Da biste čitali sopstvenu poštu, pogledajte <inbox>Dolazna pošta imejla</inbox>."
     ]
@@ -89,7 +89,7 @@
   "library": {
     "title": "Čuvajte više potpisa",
     "text": [
-      "Spisak <strong>Imejl potpisi</strong> na vrhu kartice sadrži <strong>Podrazumevani kompanijski</strong>, <strong>Potpise organizacije</strong> i <strong>Potpise tima</strong>. Izaberite <strong>Dodaj potpis</strong> pod grupom koju želite, dajte mu ime i sačuvajte ga. Brisanje vraća osobe koje su ga koristile na podrazumevani kompanijski potpis."
+      "Spisak <strong>Imejl potpisi</strong> na vrhu kartice sadrži <strong>Podrazumevani za kompaniju</strong>, <strong>Potpisi organizacije</strong> i <strong>Potpisi tima</strong>. Izaberite <strong>Dodaj potpis</strong> ispod grupe koju želite, imenujte ga i sačuvajte. Ako ga obrišete, ljudi koji su ga koristili vraćaju se na podrazumevani potpis kompanije. Vlasnici i administratori organizacije mogu da dodaju potpise organizacije i tima. Vlasnici i administratori tima mogu da dodaju potpise za svoj tim."
     ]
   },
   "mine": {

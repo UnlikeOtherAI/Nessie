@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev i telefonapps",
-    "intro": "I telefonappene åbner du <strong>Mere</strong> og vælger <strong>Dev</strong>. Den åbner på sin menu (<strong>Arbejde</strong>, <strong>Maskiner</strong>, <strong>Builderella</strong>, <strong>Fejlende CI</strong>, <strong>DeepTest</strong> og <strong>Modelpræferencer</strong>, derefter tickets der kræver dig og tickets i gang), og du kan trække ned på en vilkårlig skærm for at læse den igen.",
+    "intro": "iPhone-, iPad- og Android-apperne er ikke udgivet endnu: kun personer, der har fået en testversion, har dem. I dem åbner du <strong>Mere</strong> og vælger <strong>Dev</strong>. Den åbner på sin menu (<strong>Arbejde</strong>, <strong>Maskiner</strong>, <strong>Builderella</strong>, <strong>Fejlende CI</strong>, <strong>DeepTest</strong> og <strong>Modelpræferencer</strong>, derefter tickets, der venter på dig, og tickets i gang), og du kan trække ned på en hvilken som helst skærm for at læse den igen.",
     "items": [
       "<strong>Arbejde</strong>: skift mellem <strong>I gang</strong> og <strong>Færdig</strong>, og åbn et ticket.",
       "Et ticket: læs dets fase, dets kodesessioner og <strong>Hvad der skete</strong>, og vælg platformen eller maskinen under <strong>Hvor det kører</strong>. Når en session venter på dig, så tryk på <strong>Svar i T3 Code</strong>.",

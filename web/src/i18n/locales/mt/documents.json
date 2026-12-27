@@ -53,7 +53,7 @@
         "<strong>Fuq id-disk</strong> jidher meta l-oġġett jokkupa aktar ħażna mid-daqs tiegħu, pereżempju għax jinżammu verżjonijiet preċedenti.",
         "<strong>Kondiviżjoni</strong> tgħid b’kliem sempliċi min jista’ jarah.",
         "<strong>Tfittxija</strong> tgħid <strong>Jista’ jitfittex</strong>, <strong>Qed jiġi indiċjat…</strong> jew <strong>Qed titħejja t-tfittxija…</strong>. Għal folder jgħodd dak li jista’ jitfittex, dak li għadu qed jiġi indiċjat u dak mhux indiċjat.",
-        "<strong>L-indiċjar falla</strong> tfisser li Nessie ma setax jaqrah. Agħfas <strong>Erġa’ pprova</strong>, jew agħżel <strong>Erġa’ indiċċja</strong> mill-menu tal-oġġett jekk tista’ teditjah.",
+        "<strong>L-indiċjar falla</strong> tfisser li Nessie ma setax jaqrah. Jekk tista’ teditja l-oġġett, agħfas <strong>Erġa’ pprova</strong> hawn jew agħżel <strong>Erġa’ indiċċja</strong> mill-menu tiegħu.",
         "<strong>Mhux indiċjat</strong> jagħti r-raġuni: id-dokument għadu draft, il-fajl huwa tip li ma jistax jitfittex, huwa akbar minn 128 MiB, ma nstab l-ebda test fih, jew spreadsheet għadu m’għandux verżjoni miżmuma."
       ]
     },
@@ -77,7 +77,7 @@
       "steps": [
         "Iftaħ Dokumenti u agħżel <strong>Ġdid</strong> → <strong>Spazju…</strong>, jew agħfas <strong>+</strong> ħdejn <strong>Spazji</strong> fis-siġra.",
         "Agħtih <strong>Isem</strong>.",
-        "Agħżel il-<strong>Viżibilità</strong> tiegħu. <strong>Organizzazzjoni</strong> jiftaħha għal kulħadd fit-tim, u <strong>Proġett</strong> għal kulħadd f’proġett wieħed. Spazji <strong>Privat</strong>, <strong>Tim</strong> u <strong>Kanal</strong> jinfetħu biss għan-nies u l-aġenti li tiżid.",
+        "Agħżel il-<strong>Viżibilità</strong> tiegħu. <strong>Organizzazzjoni</strong> tiftaħha għal kulħadd fit-tim, u <strong>Proġett</strong> għal kulħadd f’proġett wieħed. Spazji <strong>Privat</strong> u <strong>Kanal</strong> jinfetħu biss għalik u għan-nies u l-aġenti li tiżid. Spazju <strong>Tat-tim</strong> jinfetaħ ukoll għall-aġenti li jaħdmu fil-kanali tat-tim.",
         "Immarka kwalunkwe <strong>Aġenti</strong> li għandhom jistgħu jaqraw u jikitbu fih.",
         "Agħfas <strong>Oħloq spazju</strong>."
       ]
@@ -413,7 +413,7 @@
         "Enter jiftaħ l-oġġett. Right jiftaħ folder u Left imur lura.",
         "Ikteb il-bidu ta’ isem biex taqbeż għalih.",
         "F2 jerġa’ jissemmi, Delete jħassar wara li jistaqsi, u Escape jneħħi l-għażla.",
-        "Ctrl+A jagħżel kollox, Ctrl+I jiftaħ <strong>Ikseb informazzjoni</strong> u Ctrl+Shift+N jagħmel folder ġdid. Browser jista’ jżomm Ctrl+Shift+N għalih innifsu.",
+        "Ctrl+A jagħżel kollox u Ctrl+I jiftaħ <strong>Ikseb informazzjoni</strong>. Shift+N jagħmel folder ġdid.",
         "Shift+F10 jew il-buttuna Menu tiftaħ il-menu tal-oġġett."
       ]
     },
@@ -533,7 +533,7 @@
         "Aġent jista’ jirrevedi d-dokumenti ta’ proġett kull darba li xi ħadd isejvjahom — jiċċekkja kuntratt, jaġġorna sommarju jew jgħid lil kanal x’nbidel."
       ],
       "steps": [
-        "F’Docs ta’ proġett, jew f’spazju li kulħadd fl-organizzazzjoni jista’ jara, ikklikkja bil-lemin fuq folder, dokument jew fajl u agħżel <strong>Għid lil aġent meta dan jinbidel…</strong>.",
+        "F’Docs ta’ proġett, jew f’spazju li kulħadd fit-tim jista’ jara, ikklikkja bil-lemin fuq folder, dokument jew fajl u agħżel <strong>Għid lil aġent meta dan jinbidel…</strong>.",
         "Agħżel l-aġent u l-kanal fejn jirrapporta.",
         "Agħżel x’jqajjem it-trigger: dokumenti, fajls jew it-tnejn, fuq <strong>Kull salvataġġ</strong> jew biss fuq <strong>Ippubblikar</strong>.",
         "Issettja l-<strong>Finestra ta’ silenzju</strong>: kemm jistenna l-aġent wara l-ewwel save, sabiex serje ta’ bidliet issir reviżjoni waħda.",

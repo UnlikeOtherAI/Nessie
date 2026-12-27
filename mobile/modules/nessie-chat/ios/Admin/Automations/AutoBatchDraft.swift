@@ -43,6 +43,13 @@ struct AutoBatchDraft: Equatable {
 
   var kind: String { output["kind"].text }
 
+  /// The conversations a receiver agent can be handed a job in: ones its owner is a
+  /// member of and the agent is in. The server accepts no other.
+  static func receiverChannels(_ channels: [ChatValue], agent: ChatValue?) -> [ChatValue] {
+    let bound = Set((agent?["channelIds"].items ?? []).map(\.text))
+    return channels.filter { $0["viewerIsMember"].yes && bound.contains($0.id) }
+  }
+
   static func format(_ filename: String) -> String {
     let ending = filename.split(separator: ".").last.map { $0.lowercased() } ?? ""
     return formats.contains(ending) ? ending : "csv"

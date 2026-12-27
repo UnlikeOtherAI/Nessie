@@ -16,7 +16,7 @@
   "before": {
     "title": "Zanim zaczniesz",
     "text": [
-      "Dodaj konto w <financeCash>księdze kasowej</financeCash>. Dopasowywanie, importowanie i łączenie banku wymagają roli <strong>Księgowy</strong>; czytelnik może tylko patrzeć. Jeśli twój zespół ma więcej niż jedną firmę, te strony pokazują domyślną firmę."
+      "Dodaj konto w <financeCash>księdze kasowej</financeCash>. Dopasowywanie, importowanie i łączenie banku wymagają roli <strong>Księgowy</strong>; czytelnik może tylko oglądać. Jeśli twój zespół ma więcej niż jedną firmę, te strony pokazują tę, którą wybrałeś na przeglądzie finansów, i nazywają ją u góry."
     ]
   },
   "connect": {

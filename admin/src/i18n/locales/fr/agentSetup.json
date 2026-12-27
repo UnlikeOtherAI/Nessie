@@ -71,7 +71,7 @@
     "label": "Rechercher et lire des pages web publiques",
     "onHelp": "Il peut faire des recherches et ouvrir des pages sur le web public.",
     "offHelp": "Il travaille uniquement avec ce qu’on lui fournit et ce à quoi il a accès dans Nessie.",
-    "mixed": "Certains outils web sont désactivés. Chacun se trouve dans l’onglet Accéder.",
+    "mixed": "Certains outils web sont désactivés. Chacun se trouve dans Avancé, sous Accès.",
     "saved": "Enregistré.",
     "saveFailed": "L’accès au web n’a pas pu être modifié. Rien n’a été enregistré."
   },

@@ -16,7 +16,7 @@
   "before": {
     "title": "Než začnete",
     "text": [
-      "Přidejte účet do <financeCash>peněžní knihy</financeCash>. Párování, import a připojení banky vyžadují roli <strong>Účetní</strong>; čtenář může jen nahlížet. Pokud má váš tým více podniků, tyto stránky ukazují výchozí podnik."
+      "Účet přidejte v <financeCash>pokladní knize</financeCash>. Párování, import a připojení banky vyžadují roli <strong>Účetní</strong>; čtenář může jen nahlížet. Pokud má váš tým více firem, tyto stránky ukazují tu, kterou jste zvolili na přehledu financí, a nahoře ji uvádějí."
     ]
   },
   "connect": {

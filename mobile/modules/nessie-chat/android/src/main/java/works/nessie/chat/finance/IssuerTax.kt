@@ -2,10 +2,16 @@ package works.nessie.chat
 
 import androidx.compose.runtime.Composable
 import works.nessie.ui.*
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 internal class IssuerLaw(fields: List<String>) {
     val code = fields[0]
-    val mandate = fields[1]
+    private val permission = fields[1].split(' ')
+    /** "eInvoicingPdfAllowed 2027-01-01" becomes a mandate on that day. */
+    val mandate get() = if (permission.size > 1 &&
+        permission[1] <= SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date())) "eInvoicingMandate" else permission[0]
     val rate = fields[2]
     val reduced = fields[3]
     val example = fields[4]

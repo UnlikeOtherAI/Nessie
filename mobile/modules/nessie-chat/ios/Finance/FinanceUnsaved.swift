@@ -81,7 +81,10 @@ struct FinanceScreen<Content: View>: View {
       await MainActor.run {
         if let leave { leave.go(refresh) } else { refresh() }
       }
-    }, content: content)
+    }, content: {
+      FinanceBusinessRow()
+      content()
+    })
   }
 }
 

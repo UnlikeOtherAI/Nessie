@@ -9,7 +9,7 @@
     "items": [
       "An <strong>Owner</strong> or <strong>Admin</strong> of the organisation manages the organisation and its teams. Both have the same management permissions. Only the owner can hand over ownership.",
       "An owner or admin of one team manages that team’s people: its members, guests and supervised members. See <people>People and sign-in</people>.",
-      "A <strong>billing manager</strong> can see the organisation’s shared credit balance and make payments. See <billing>Billing</billing>."
+      "Where Nessie says <strong>billing manager</strong>, it means an organisation owner or admin. Only they can see the shared credit balance and make payments. See <billing>Billing</billing>."
     ]
   },
   "where": {

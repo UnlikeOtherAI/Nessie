@@ -38,8 +38,8 @@ export const STORES = [
   [`${CHAT_IOS}ChannelsHomeStore.swift`, 9, 'person'],
   // The recent channels, under a key with the person's id.
   [`${CHAT_IOS}ShellAttention.swift`, 3, 'person'],
-  // The business chosen in a team, under a `PersonStore` key.
-  [`${CHAT_IOS}Finance/FinanceHomeData.swift`, 2, 'person'],
+  // The business chosen in a team, the team's default and whether it has several, each under a `PersonStore` key.
+  [`${CHAT_IOS}Finance/FinanceHomeData.swift`, 6, 'person'],
   [`${CHAT_IOS}ChannelsHomeTreeStore.swift`, 2, 'person'],
   [`${CHAT_IOS}ChatTicketCreateView.swift`, 2, 'person'],
   // The installation's own files are in `VoiceUsageRelay.swift`, and go before their number does.
@@ -84,6 +84,8 @@ export const STORES = [
   ['mobile/modules/nessie-session/ios/EarlierInstall.swift', 1, 'device'],
   // It keeps nothing: it takes away what the web page of an earlier version kept.
   ['mobile/modules/nessie-kelpie/ios/EarlierPage.swift', 1, 'device'],
+  // The API's address, and the random keys of the progress that was on this phone. Leaving ends all of it first.
+  ['mobile/modules/nessie-live-progress/ios/LiveProgressReports.swift', 1, 'device'],
 
   ['mobile/modules/nessie-dictation/ios/KeyboardHandoff.swift', 1, 'phone'],
   ['mobile/modules/nessie-dictation/ios/NessieDictationModule.swift', 2, 'phone'],
@@ -111,6 +113,8 @@ export const STORES = [
   [`${CHAT_ANDROID}admin/apps/AppsStoreList.kt`, 1, 'device'],
   // A random label and the times of the last secret copy, never the value. It stays until the clip is gone.
   [`${CHAT_ANDROID}SecretClipboard.kt`, 1, 'device'],
+  // The same as `LiveProgressReports.swift`.
+  ['mobile/modules/nessie-live-progress/android/src/main/java/works/nessie/progress/LiveProgressMemory.kt', 1, 'device'],
 
   [`${DICTATION_ANDROID}DictationCore.kt`, 3, 'phone'],
   [`${DICTATION_ANDROID}DictationEngine.kt`, 5, 'phone'],

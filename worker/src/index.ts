@@ -360,13 +360,13 @@ export const startWorker = async (
   // Clients › Outreach: one message per recipient through the channel's own sender, as the person who sent it.
   registerOutreachSendSubscription({
     abortSignal: abortController.signal, config, deepCrm, encryptionKeyRing, fileService,
-    humanAuthorityAdmission, prisma, secretResolver: mcpSecrets.resolver,
+    humanAuthorityAdmission, personDisplays, prisma, secretResolver: mcpSecrets.resolver,
     subscribe, uoaAssuranceResolver,
   })
   // Clients › Outbox: a scheduled message, when its time comes, as the person who scheduled it.
   registerOutboxSendSubscription({
     abortSignal: abortController.signal, config, encryptionKeyRing, fileService, humanAuthorityAdmission, prisma,
-    realtimeTransport, subscribe, uoaAssuranceResolver,
+    personDisplays, realtimeTransport, subscribe, uoaAssuranceResolver,
   })
   // A website visitor who gave an email, into the team's CRM as the widget's CRM identity.
   registerWebsiteChatCrmCaptureSubscription({

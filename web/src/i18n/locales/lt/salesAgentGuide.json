@@ -127,7 +127,7 @@
       "Atidarykite <strong>Administravimas</strong> › <strong>Klientai</strong> ir el. pašto kanalą ar telefono numerį, iš kurio išeis žinutės.",
       "Skiltyje <strong>Agentai</strong> paspauskite <strong>Pasirinkti agentą</strong> ir jį pasirinkite. El. pašto kanale pasirinkite <strong>Pagal prašymą</strong>: „Skaito ir rengia juodraščius, kai paprašoma. Peržiūrėkite laišką ir patys paspauskite Siųsti.“ Kituose kanaluose tas pats vaidmuo vadinasi <strong>Padeda, kai paprašoma</strong>.",
       "Paspauskite <strong>Pridėti agentą</strong>. Palikite bet kurį agentą, kuris jau atsako kanale; šis tik padeda, kai paprašoma.",
-      "Agento skirtuke <strong>Prieiga</strong> ieškokite įrankių pagal <strong>client</strong> ir patikrinkite, ar įjungti <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> ir <strong>Rewrite Client Messages</strong>."
+      "Skiltyje agento <strong>Išplėstinė</strong> → <strong>Prieiga</strong> ieškokite įrankių pagal žodį <strong>client</strong> ir patikrinkite, ar įjungti <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> ir <strong>Rewrite Client Messages</strong>."
     ],
     "after": [
       "Įrankiai ir kanalas yra du atskiri žingsniai. Jei įrankiai įjungti, bet agento nėra kanale, jis neturi iš kur ruošti žinučių.",

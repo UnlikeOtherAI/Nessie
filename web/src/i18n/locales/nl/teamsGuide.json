@@ -9,7 +9,7 @@
     "items": [
       "Een <strong>eigenaar</strong> of <strong>beheerder</strong> van de organisatie beheert de organisatie en haar teams. Beide hebben dezelfde beheerrechten. Alleen de eigenaar kan het eigenaarschap overdragen.",
       "Een eigenaar of beheerder van één team beheert de mensen van dat team: de leden, gasten en begeleide leden. Zie <people>Mensen en inloggen</people>.",
-      "Een <strong>factureringsbeheerder</strong> kan het gedeelde tegoed van de organisatie zien en betalingen doen. Zie <billing>Facturering</billing>."
+      "Waar Nessie <strong>factureringsbeheerder</strong> zegt, bedoelt het een eigenaar of beheerder van de organisatie. Alleen zij kunnen het gedeelde kredietsaldo zien en betalingen doen. Zie <billing>Facturering</billing>."
     ]
   },
   "where": {

@@ -82,7 +82,7 @@ private fun AdminComputerDraft(
     )
 }
 
-/** Applying one reviewed edit to the real folder, confirmed with the current password. */
+/** Applying one reviewed edit to the real folder, confirmed with the current password or a sign-in code. */
 @Composable
 internal fun AdminComputerPromotionReview(
     session: AdminSession,
@@ -92,7 +92,13 @@ internal fun AdminComputerPromotionReview(
 ) {
     val actions = rememberActions()
     var password by remember { mutableStateOf("") }
+    var challenge by remember { mutableStateOf(AdminComputerChallenge()) }
     val path = "$PROMOTIONS/${segment(promotionId)}"
+    fun send() = actions.submit("send", session.adminText("executors.review.resendFailed")) {
+        challenge = AdminComputerChallenge.from(
+            session.post("$path/verification", JSONObject().put("confirmationToken", token)),
+        )
+    }
     AdminComputerLoad(
         session, key = promotionId, failure = session.adminText("executors.review.promotionLoadFailed"),
         load = { session.get(path) },
@@ -112,19 +118,35 @@ internal fun AdminComputerPromotionReview(
             return@AdminComputerLoad
         }
         actions.error?.let { NessiePageMargin { NessieNotice(it, tone = NessieTone.Danger) } }
-        NessiePageMargin {
-            val label = session.adminText("executors.review.currentPassword")
-            NessieFormField(label) { NessieTextField(password, { password = it }, label, isSecure = true) }
+        val method = promotion.text("verificationMethod")
+        val sso = method == "sso_code"
+        when {
+            method == "password" -> NessiePageMargin {
+                val label = session.adminText("executors.review.currentPassword")
+                NessieFormField(label) { NessieTextField(password, { password = it }, label, isSecure = true) }
+            }
+            sso && challenge.started -> AdminComputerCodeFields(session, challenge, { challenge = it }, { send() })
+            sso -> AdminComputerNote(session.adminText("executors.review.verifyDescription"))
+            else -> NessiePageMargin {
+                NessieNotice(session.adminText("executors.review.verificationUnsupported"), tone = NessieTone.Danger)
+            }
         }
-        AdminComputerButton(
-            session.adminText("executors.review.confirmPromotion"), busy = actions.busy == "confirm",
-        ) {
-            actions.submit("confirm", session.adminText("executors.review.promoteFailed")) {
-                session.post(
-                    "$path/confirm", JSONObject().put("confirmationToken", token).put("currentPassword", password),
-                )
-                password = ""
-                done()
+        if (sso && !challenge.started) {
+            AdminComputerButton(session.adminText("executors.review.sendCode"), busy = actions.busy == "send") { send() }
+        } else if (sso || method == "password") {
+            AdminComputerButton(
+                session.adminText("executors.review.confirmPromotion"), busy = actions.busy == "confirm",
+                enabled = !sso || challenge.complete,
+            ) {
+                actions.submit("confirm", session.adminText("executors.review.promoteFailed")) {
+                    val body = JSONObject().put("confirmationToken", token)
+                    if (sso) body.put("ssoVerification", challenge.verification())
+                    else body.put("currentPassword", password)
+                    session.post("$path/confirm", body)
+                    password = ""
+                    challenge = AdminComputerChallenge()
+                    done()
+                }
             }
         }
         AdminComputerButton(session.adminText("executors.review.reject"), NessieButtonVariant.Secondary) {

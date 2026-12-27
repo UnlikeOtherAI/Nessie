@@ -39,6 +39,12 @@ internal fun ComplianceDeadlines(desk: ComplianceScope) {
                     desk.send("compliance/obligations/" + row.id, JSONObject().put("status", "submitted"), "deadlineUpdated", "PATCH")
                 }, enabled = desk.enabled)
             }
+            if (row.text("status") == "submitted") {
+                NessieButton(session.compliance("actions.markNotSubmitted"), {
+                    desk.send("compliance/obligations/" + row.id,
+                        JSONObject().put("status", "upcoming"), "deadlineUpdated", "PATCH")
+                }, enabled = desk.enabled)
+            }
             NessieButton(session.compliance("actions.adjust"), { editing = row.id }, enabled = desk.enabled)
         }
         if (editing == row.id) key(row.text("updatedAt")) { DeadlineForm(desk, row) { editing = "" } }

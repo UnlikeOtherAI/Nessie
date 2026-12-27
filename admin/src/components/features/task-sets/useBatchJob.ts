@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { useLocation, useSearchParams } from 'react-router-dom'
-import type { TaskSetAction, TaskSetCreate, TaskSetItemRecord, TaskSetUpdate } from '@nessie/schemas'
+import type { TaskSetCreate, TaskSetItemRecord, TaskSetUpdate } from '@nessie/schemas'
 import { usePagedList } from '../../../facades/pagination/usePagedList'
 import { localInferenceKeys } from '../../../facades/local-inference/keys'
 import { taskSetKeys } from '../../../facades/task-sets/keys'
 import { useTaskSet, useTaskSetAction, useTaskSetProcessors, useUpdateTaskSet } from '../../../facades/task-sets/hooks'
 import type { PageHeaderButtonAction } from '../../shared/ResponsivePageHeader'
+import { batchJobActions, type BatchJobAction } from './batch-job-actions'
 
 export function useBatchJob(taskSetId: string) {
   const { t } = useTranslation('taskSets')
@@ -38,16 +39,17 @@ export function useBatchJob(taskSetId: string) {
   }, { replace: true, state })
   const editable = Boolean(set && ['draft', 'ready', 'paused', 'blocked'].includes(set.status)
     && !set.currentItemId)
-  const actions: PageHeaderButtonAction[] = []
-  const addAction = (value: TaskSetAction['action'], label: string, primary = false) => actions.push({
-    id: value, label, primary, priority: primary ? 100 : 70, disabled: action.isPending,
-    onSelect: () => action.mutate({ action: value }),
-  })
-  if (set?.status === 'draft' || set?.status === 'ready') addAction('start', t('detail.start'), true)
-  if (set?.status === 'paused' || set?.status === 'blocked') addAction('resume', t('detail.resume'), true)
-  if (set?.status === 'completed' && set.deliveryStatus === 'blocked') addAction('retry', t('detail.retryDelivery'), true)
-  if (set && ['running', 'waiting', 'importing'].includes(set.status)) addAction('pause', t('detail.pause'))
-  if (set && !['completed', 'cancelled'].includes(set.status)) addAction('cancel', t('detail.cancel'))
+  // A finished job whose delivery is blocked keeps one field open: its receiver.
+  const receiverOnly = set?.status === 'completed' && set.deliveryStatus === 'blocked'
+  const labels: Record<BatchJobAction, string> = {
+    start: t('detail.start'), resume: t('detail.resume'), retry: t('detail.retryDelivery'),
+    pause: t('detail.pause'), cancel: t('detail.cancel'),
+  }
+  const actions: PageHeaderButtonAction[] = (set ? batchJobActions(set) : []).map(
+    ({ action: value, primary, waiting }) => ({
+      id: value, label: labels[value], primary, priority: primary ? 100 : 70,
+      disabled: action.isPending || waiting, onSelect: () => action.mutate({ action: value }),
+    }))
   if (set?.status === 'draft' && !set.source) actions.push({
     id: 'add-item', label: t('detail.addItem'), priority: 80, onSelect: () => setAdding(true),
   })
@@ -59,8 +61,8 @@ export function useBatchJob(taskSetId: string) {
   const processor = processors.data?.find((candidate) =>
     candidate.localInferenceBindingId && candidate.localInferenceBindingId === set?.processor.localInferenceBindingId,
   )
-  const form = set && editable ? {
-    identity: set.id, sourceLocked: set.totalItems > 0 || set.status !== 'draft',
+  const form = set && (editable || receiverOnly) ? {
+    identity: set.id, receiverOnly, sourceLocked: set.totalItems > 0 || set.status !== 'draft',
     initial: {
       name: set.name, objective: set.objective, instructions: set.instructions,
       processor: set.processor, source: set.source, output: set.output, receiver: set.receiver,
@@ -69,10 +71,11 @@ export function useBatchJob(taskSetId: string) {
     saveAsItChanges: true,
     onSave: (input: TaskSetCreate) => {
       const changed = Object.fromEntries(Object.entries(input).filter(([key, value]) =>
-        JSON.stringify(value) !== JSON.stringify(set[key as keyof typeof set]),
+        (!receiverOnly || key === 'receiver') && JSON.stringify(value) !== JSON.stringify(set[key as keyof typeof set]),
       )) as TaskSetUpdate
       return Object.keys(changed).length > 0 ? update.mutateAsync(changed) : Promise.resolve(set)
     },
   } : null
-  return { t, query, action, adding, setAdding, itemId, rows, set, selectItem, editable, actions, processor, form }
+  return { t, query, action, adding, setAdding, itemId, rows, set, selectItem,
+    editable, receiverOnly, actions, processor, form }
 }

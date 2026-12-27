@@ -51,6 +51,7 @@
     "phoneApps": {
       "title": "As apps para telemóvel",
       "items": [
+        "As aplicações para iPhone, iPad e Android ainda não estão disponíveis: só as pessoas que receberam uma versão de teste as têm.",
         "Depois da atualização para as novas apps, todos iniciam sessão mais uma vez. Eliminar e reinstalar uma app também termina a sessão.",
         "Um telemóvel aceita até seis contas; adicione-as e mude entre elas no menu da conta. Ao terminar sessão, os dados guardados e as notificações dessa conta são removidos do telemóvel.",
         "As apps mantêm uma cópia de conversas, projetos, tickets, documentos, tabelas, painéis, listas de Clientes e Família, para que os ecrãs abram de imediato e depois se atualizem.",
@@ -98,7 +99,7 @@
         },
         {
           "term": "Automatizações",
-          "meaning": "Uma tarefa agendada para, um fluxo de trabalho falha, uma tarefa em lote precisa de atenção, uma fonte de quadro deixa de sincronizar ou um gatilho de ticket precisa de acesso à máquina."
+          "meaning": "Uma tarefa agendada para, uma execução de fluxo de trabalho falha, uma tarefa em lote precisa de atenção ou uma fonte de quadro deixa de sincronizar."
         },
         {
           "term": "Computadores e programação",
@@ -127,7 +128,7 @@
         "Carregue em <strong>Enviar feedback</strong>."
       ],
       "text": [
-        "O feedback é registado como um issue no GitHub que contém o seu nome e o seu endereço de correio. Por predefinição, vai para o repositório público do Nessie, por isso não escreva lá nada privado. O próprio ficheiro anexado não é copiado para lá, apenas o seu nome."
+        "O seu título e os detalhes são registados como um issue no GitHub, por predefinição no repositório público do Nessie, por isso não escreva lá nada privado. O issue não contém o seu nome, o seu email nem a sua organização. Um ficheiro anexado fica no Nessie; nem o ficheiro nem o seu nome são copiados para o GitHub."
       ],
       "after": [
         "<strong>O seu feedback</strong> lista o que enviou. <strong>Enviado para o GitHub</strong> tem uma ligação <strong>Ver issue</strong>. <strong>Registado</strong> significa que o Nessie o guardou sem abrir um issue, e <strong>Falha no envio</strong> significa que o envio falhou, embora o Nessie tenha guardado o seu texto."

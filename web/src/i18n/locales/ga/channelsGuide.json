@@ -126,7 +126,7 @@
       "<strong>Crúcaí gréasáin.</strong> Lig do chóras eile postáil isteach sa chainéal. Féach <webhooks>crúcaí gréasáin cainéil</webhooks>."
     ],
     "after": [
-      "Faoi <strong>Cartlann nó scrios</strong>, folaíonn <strong>Cartlannaigh</strong> an cainéal ón liosta, agus tugann <strong>Neamhchartlannaigh</strong> ar ais é. Is féidir le cainéal eile an t-ainm a ghlacadh le linn an chainéil a bheith sa chartlann, agus ansin ní féidir é a athbhunú faoin ainm sin. Baineann <strong>Scrios</strong> an cainéal do gach duine ann agus ní féidir é a chur ar ceal."
+      "Faoi <strong>Cartlannaigh nó scrios</strong>, folaíonn <strong>Cartlannaigh</strong> an cainéal ón liosta, agus tugann <strong>Díchartlannaigh</strong> ar ais é. Chun cainéal cartlannaithe a aimsiú, oscail <strong>Cainéil chartlannaithe</strong> ag deireadh roghchlár na gCainéal, roghnaigh an cainéal agus oscail a mhionsonraí. Is féidir le cainéal eile an t-ainm a ghlacadh fad a bhíonn an cainéal seo cartlannaithe, agus ansin ní fhéadfar é a athchur faoin ainm sin. Bainfidh <strong>Scrios</strong> an cainéal do gach duine sa chainéal, agus ní féidir é a aisiompú."
     ]
   },
   "announcements": {
@@ -140,7 +140,7 @@
       "Scríobh an fógra, marcáil <strong>Teastaíonn deimhniú</strong> agus seol é."
     ],
     "items": [
-      "Seolann <strong>Fógraí riaracháin éigeantacha</strong> foláireamh do gach postáil riarthóra chuig gach duine gníomhach i bhfoireann nó eagraíocht an chainéil. Ní mhúchann balbhú an chainéil iad seo, agus caithfidh an cainéal fanacht poiblí.",
+      "<strong>Fógraí riaracháin éigeantacha</strong> seolann foláireamh do gach post riaracháin chuig gach duine gníomhach sa fhoireann a bhfuil an cainéal ann, ach amháin cuairteoirí agus an t-údar. Ní chuireann cainéal balbh na fógraí seo as feidhm, agus caithfidh an cainéal fanacht poiblí.",
       "Brúigh <strong>Admhaigh</strong> mar léitheoir. Tá freagraí múchta ar fhógra a éilíonn deimhniú.",
       "Brúigh <strong>Féach ar na deimhnithe</strong> mar údar agus mar riarthóirí fógraí eile chun a fheiceáil cé a admhaigh, cé a chonaic gan deimhniú agus cé nár chonaic.",
       "Is féidir leis an riarthóir a phostáil é brú ar <strong>Cuir meabhrú chuig nach ndearna deimhniú</strong>."
@@ -194,8 +194,8 @@
   "star": {
     "title": "Coinnigh cainéal ar fáil",
     "steps": [
-      "Oscail an cainéal agus brúigh <strong>Cuir réalta leis</strong> sa cheanntásc. Bogann sé go <strong>Réaltaithe</strong> sa roghchlár.",
-      "Chun é a bhaint arís, brúigh <strong>Bain an réalta</strong>."
+      "Oscail an cainéal agus brúigh <strong>Cuir le Réaltaithe</strong> sa cheanntásc. Bogann sé go <strong>Réaltaithe</strong> sa roghchlár.",
+      "Chun é a bhaint arís, brúigh <strong>Bain as Réaltaithe</strong>."
     ],
     "after": [
       "Is leatsa agus don fhoireann ina bhfuil tú na réaltaí."
@@ -248,7 +248,7 @@
   "good": {
     "title": "Go maith le fios",
     "items": [
-      "Níl cnaipe sa aip ghréasáin chun an cainéal a fhágáil tú féin. Iarr ar bhall nó ar úinéir nó riarthóir na heagraíochta tú a bhaint. Tairgeann aipeanna iPhone agus Android <strong>Fág an cainéal</strong>.",
+      "Chun cainéal a fhágáil ar an ngréasán, brúigh <strong>Sonraí</strong> ina cheanntásc, ansin <strong>Fág an cainéal</strong> ag bun <strong>Ginearálta</strong>. Tairgeann aipeanna iPhone agus Android <strong>Fág an cainéal</strong> freisin. Chun dul isteach i gcainéal cosanta arís, iarr rochtain.",
       "Deir cainéil léite amháin sin os cionn bhosca na teachtaireachta. Ní thugann dul isteach i gcainéal ceadú do bhall postáil ann.",
       "Chun daoine i gcomhrá a ghlaoch, féach <calls>glaonna</calls>.",
       "Chun a roghnú conas a chuirtear ar an eolas thú faoi theachtaireachtaí, féach <notifications>roghanna fógraí</notifications>."

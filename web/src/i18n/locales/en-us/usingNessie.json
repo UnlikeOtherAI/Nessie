@@ -51,6 +51,7 @@
     "phoneApps": {
       "title": "The phone apps",
       "items": [
+        "The iPhone, iPad, and Android apps are not out yet: only people who have been given a test build have them.",
         "After the update to the new phone apps, everyone signs in once again. Deleting and reinstalling an app also signs you out.",
         "One phone holds up to six accounts; add and switch them in the account menu. Signing out removes that account’s saved data and notifications from the phone.",
         "The apps keep a copy of chats, projects, tickets, documents, tables, dashboards, Clients lists and Family, so screens open at once and then update.",
@@ -98,7 +99,7 @@
         },
         {
           "term": "Automations",
-          "meaning": "A scheduled task stops, a workflow run fails, a batch job needs attention, a board source stops syncing, or a ticket trigger needs machine access."
+          "meaning": "A scheduled task stops, a workflow run fails, a batch job needs attention, or a board source stops syncing."
         },
         {
           "term": "Computers and coding",
@@ -127,7 +128,7 @@
         "Press <strong>Send feedback</strong>."
       ],
       "text": [
-        "Feedback is filed as a GitHub issue that carries your name and email address. By default it goes to Nessie’s public repository, so do not write anything private in it. The attached file itself is not copied there, only its name."
+        "Your title and details are filed as a GitHub issue, by default in Nessie’s public repository, so do not write anything private in them. The issue does not carry your name, your email address or your organization. An attached file stays in Nessie; neither the file nor its name is copied to GitHub."
       ],
       "after": [
         "<strong>Your feedback</strong> lists what you have sent. <strong>Sent to GitHub</strong> has a <strong>View issue</strong> link. <strong>Recorded</strong> means Nessie saved it without filing an issue, and <strong>Send failed</strong> means filing failed, although Nessie kept your text."

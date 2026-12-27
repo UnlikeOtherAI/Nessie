@@ -6,11 +6,14 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 // docs/testing/finance-native-agent-tools.md). A model that is not told this
 // searches documents and conversations for minutes and then reports the records
 // as absent. It is told what it cannot see and how the person can hand it the
-// figures: the accountant export they download themselves.
+// figures: the accountant export they download themselves. The only built-in tool
+// that touches Finance is `mail_send_to_finance`, which adds a receipt from mail.
 
 export type FinanceRoutingFacts = {
   /** `attachment_read` survived this run's tool policy, so an attached export can be read. */
   canReadAttachments: boolean
+  /** `mail_send_to_finance` survived it too, so an email attachment can become a receipt. */
+  canSendReceipts: boolean
 }
 
 /**
@@ -28,7 +31,10 @@ export const loadFinanceRoutingFacts = async (
     where: { id: input.agentId }, select: { siteAgentInstallation: { select: { id: true } } },
   })
   if (siteAgent?.siteAgentInstallation) return null
-  return { canReadAttachments: input.toolIds.has('attachment_read') }
+  return {
+    canReadAttachments: input.toolIds.has('attachment_read'),
+    canSendReceipts: input.toolIds.has('mail_send_to_finance'),
+  }
 }
 
 export const buildFinanceRoutingBlock = (facts: FinanceRoutingFacts | null | undefined): string | null => {
@@ -36,8 +42,12 @@ export const buildFinanceRoutingBlock = (facts: FinanceRoutingFacts | null | und
   return [
     'Finance:',
     '- The [Finance](/finance) pages keep this team’s cash accounts, receipts, supplier bills, invoices, payments '
-      + 'and reports. This conversation has no built-in reader or writer for those records. Searching documents, files, messages '
-      + 'or memory does not reach them.',
+      + 'and reports. '
+      + (facts.canSendReceipts
+        ? 'This conversation cannot read those records. mail_send_to_finance puts one email attachment into the '
+          + 'receipts and changes nothing else there. '
+        : 'This conversation has no built-in reader or writer for those records. ')
+      + 'Searching documents, files, messages or memory does not reach them.',
     '- When asked about them, say so in your first reply without searching. Never say they are empty, missing, paid '
       + 'or not overdue on the strength of a search.',
     facts.canReadAttachments

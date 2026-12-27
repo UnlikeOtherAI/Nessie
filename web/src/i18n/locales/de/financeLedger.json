@@ -97,7 +97,7 @@
     ],
     "after": [
       "<strong>Zahlungsströme</strong> zeigt Eingänge, Ausgänge und die Nettobewegung in jeder Originalwährung. Umbuchungen erscheinen bei den zugrunde liegenden Buchungen und bleiben aus den Summen der Zahlungsströme heraus. Korrekturen zählen am Datum der Korrektur.",
-      "Umgerechnete Summen verwenden den gespeicherten Kurs für das Buchungsdatum jeder Buchung und zeigen, wie viele Buchungen ausgelassen wurden. Die Schaltfläche <strong>Einstellungen</strong> neben dieser Meldung öffnet <strong>Finanzeinstellungen</strong> › <strong>Berichtswesen</strong>, wo Sie die fehlenden Kurse hinzufügen können."
+      "Umgerechnete Summen verwenden den gespeicherten Kurs für das Buchungsdatum jeder Buchung und nennen, wie viele Buchungen ausgelassen wurden. Wählen Sie neben dieser Meldung <strong>Finanzeinstellungen › Berichte</strong>, um die fehlenden Kurse zu ergänzen. In den Apps für iOS und Android tippen Sie auf die Meldung selbst."
     ]
   },
   "statements": {
@@ -120,7 +120,7 @@
       "Erledigen Sie die Prüfungen: <strong>Zu erfassende Belege</strong>, <strong>Nicht zugeordnete Bankumsätze</strong> und <strong>Bis Monatsende ungebuchte Belege</strong>. Wählen Sie eine Zeile, um die offenen Punkte zu öffnen.",
       "Wählen Sie <strong>Periodenabschluss</strong>, wenn Sie den Monat im Hauptbuch sperren möchten.",
       "Um eine Einreichungsbestätigung oder anderen Nachweis aufzunehmen, hängen Sie ihn an ein Ticket in diesem Team, wählen Sie <strong>Einreichungsnachweis aus einem Ticket verknüpfen</strong> und wählen Sie die Datei.",
-      "Erscheint unter <strong>Paket für</strong> eine Länderauswahl, wählen Sie ein Land oder <strong>Interne Prüfung</strong>. Länderpakete decken Monate im Jahr 2026 ab.",
+      "Erscheint unter <strong>Paket für</strong> eine Länderauswahl, wählen Sie ein Land oder <strong>Interne Prüfung</strong>. Länderpakete decken Monate des Jahres 2026 ab. Für jeden anderen Monat laden Sie das Paket der internen Prüfung herunter.",
       "Wenn Sie Lohndaten exportieren dürfen, setzen Sie das Häkchen bei <strong>Abgeschlossene Lohnläufe einbeziehen</strong>, damit sie im selben ZIP-Archiv liegen.",
       "Wählen Sie <strong>Monatspaket als ZIP herunterladen</strong>."
     ],

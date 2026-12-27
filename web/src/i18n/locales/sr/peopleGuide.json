@@ -78,12 +78,12 @@
     "invite": {
       "title": "Pozovite nekoga",
       "steps": [
-        "Pritisnite <strong>Pozovi ljude</strong>. Можете и да замолите агента да отвори образац за позивање.",
+        "Pritisnite <strong>Pozovi ljude</strong>. Možete i zamoliti agenta da otvori obrazac za poziv.",
         "Izaberite <strong>Iz vaše organizacije</strong> i pretražite ime ili izaberite <strong>Pozovi e-poštom</strong> i unesite adresu.",
         "Izaberite postojećeg člana da biste ga dodali u ovaj tim ili pritisnite <strong>Pošalji pozivnicu</strong> da biste novoj osobi e-poštam poslali poveznicu za pridruživanje."
       ],
       "after": [
-        "Отворите мени за избор тима да бисте прихватили или одбили примљени позив.",
+        "Otvorite birač timova da prihvatite ili odbijete poziv poslat vama.",
         "Otvorite pozivnicu u odeljku <strong>Pozivnice na čekanju</strong> da biste provjerili njezin tim i datum isteka, kada je prikazan. Ako upravljate tom pozivnicom, pritisnite <strong>Pošalji ponovo</strong> ili <strong>Otkaži pozivnicu</strong>.",
         "Ako Nessie zatraži plaćanje ili kaže da nema dostupnih mesta, pogledajte <billing>Mjesta i pozivnice</billing>."
       ]
@@ -136,7 +136,7 @@
     "accessLevels": {
       "title": "Izaberite odgovarajuću razinu pristupa",
       "text": [
-        "У одељку Администрација → Људи изаберите подразумеване одељке тима. Отворите профил члана да бисте му дозволили или забранили приступ одељку. Подразумеване поставке важе и за нове чланове. Документи и канали су увек доступни. Финансије имају посебне дозволе.",
+        "U Admin → Ljudi otvorite Podrazumevano za odeljke tima da izaberete odeljke koje članovi mogu da koriste. Otvorite člana da dozvolite ili zabranite odeljak za tu osobu. Podrazumevano za tim prati kasnije promene i važi za nove članove. Dokumenti i Kanali su uvek dostupni. Finansije zadržavaju svoje posebne dozvole.",
         "Koristite <strong>Ulogu</strong> u odeljku <strong>Članovi</strong> za promjenu pristupa u ovom timu. Koristite <strong>Ulogu u organizaciji</strong> u odeljku <strong>Svi u organizaciji</strong> za odgovornosti na razini organizacije. Dostupne uloge i radnje ovise o vašim dozvolama."
       ],
       "items": [
@@ -378,7 +378,7 @@
       ]
     },
     "enterprise": {
-      "title": "Сопствена адреса тима",
+      "title": "Koristite sopstvenu adresu tima",
       "text": [
         "Vlasnici i administratori organizacije mogu da usmere domen koji poseduju na jedan tim, na Nessie-ju koji prijavljuje ljude preko UnlikeOtherAI. Pogledajte <ownAddress>Koristite sopstvenu adresu tima</ownAddress>."
       ]
@@ -462,7 +462,7 @@
       "title": "Upravljajte automatskim pristupom",
       "items": [
         "Isključite <strong>Dodaj ljude automatski</strong> da biste odjednom pauzirali sve domene. Potvrdite sa <strong>Pauziraj dodavanje ljudi</strong>.",
-        "Domen prikazuje <strong>Čeka se DNS</strong>, <strong>Potvrđen — još nije uključen</strong>, <strong>Uključeno</strong>, <strong>Pauzirano</strong> ili <strong>Oslobođeno</strong>. Lični provajderi e-pošte ne mogu se koristiti, a svaki poddomen se potvrđuje posebno.",
+        "Domen pokazuje <strong>Čeka se DNS</strong>, <strong>Potvrđeno, još nije uključeno</strong>, <strong>Uključeno</strong>, <strong>Pauzirano</strong> ili <strong>Oslobođeno</strong>. Lični provajderi e-pošte ne mogu da se koriste, a svaki poddomen se potvrđuje zasebno.",
         "Ako DNS zapis više ne radi, pritisnite <strong>Izdaj novi zapis</strong>.",
         "Pritisnite <strong>Dodaj ljude koji su već tu</strong> da dodate odgovarajuće ljude koji su se ranije pridružili. Pokretanje pokazuje koliko je proverenih, uparenih, dodatih, koliko ih već ima pristup ili je neuspelo. <strong>Zaustavi dodavanje</strong> ga završava, a <strong>Pokreni ponovo</strong> ga ponavlja.",
         "Ako vaš provajder za prijavu više ne prihvata administratora koji je podesio domen, pritisnite <strong>Ponovo autorizuj</strong>, pa naziv tima.",

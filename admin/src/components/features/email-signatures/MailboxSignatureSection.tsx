@@ -19,8 +19,11 @@ import { SignaturePreview } from './SignaturePreview'
 import { COMPANY_SIGNATURE_PATH } from './signature-paths'
 import type { SignatureIdentity } from './signature-preview'
 
+/** `signedName` is the name an email carries; `name` also covers a person who has none. */
+type SignaturePerson = IdentityOption & { signedName: string }
+
 /** The people a mailbox can sign for: the directory this install actually has. */
-export const useSignaturePeople = (enabled = true): IdentityOption[] => {
+export const useSignaturePeople = (enabled = true): SignaturePerson[] => {
   const { t: tSettings } = useTranslation('settings')
   const session = useOptionalAuthSession()
   const isUoaSession = session?.me?.auth.providerType === 'uoa'
@@ -31,10 +34,12 @@ export const useSignaturePeople = (enabled = true): IdentityOption[] => {
     return isUoaSession
       ? (teamMembersQuery.data ?? []).flatMap((member) => (member.userId
         ? [{ id: member.userId, kind: 'user' as const,
-          name: memberDisplayName(member.displayName, member.email) ?? unnamed }]
+          name: memberDisplayName(member.displayName, member.email) ?? unnamed,
+          signedName: member.displayName ?? '' }]
         : []))
       : (usersQuery.data ?? []).map((user) => ({ id: user.id, kind: 'user' as const,
-        name: memberDisplayName(user.displayName, user.email) ?? unnamed }))
+        name: memberDisplayName(user.displayName, user.email) ?? unnamed,
+        signedName: user.displayName ?? '' }))
   }, [isUoaSession, tSettings, teamMembersQuery.data, usersQuery.data])
 }
 
@@ -209,7 +214,7 @@ export const MailboxSignatureSection = ({
                 identity={settings.agentIdentity === 'agent' || !contact
                   ? agentIdentity
                   : {
-                      fullName: session?.me?.auth.providerType === 'uoa' ? '' : contact.name,
+                      fullName: contact.signedName,
                       email: address,
                       values: contactValues.data?.values ?? {},
                     }}

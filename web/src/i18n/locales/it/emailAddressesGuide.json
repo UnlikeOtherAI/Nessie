@@ -9,7 +9,7 @@
     "title": "Dove trovarlo",
     "items": [
       "<strong>Admin</strong> › <strong>Indirizzi email</strong> elenca i tuoi account collegati e, per i proprietari e gli amministratori dell’organizzazione, gli indirizzi condivisi del team selezionato. Premi un indirizzo per aprirne la pagina.",
-      "La scheda <strong>Firme email</strong> nella stessa pagina contiene le firme. Appare per i proprietari e gli amministratori dell’organizzazione e per chi gestisce le firme del team.",
+      "La scheda <strong>Firme email</strong> nella stessa pagina contiene le firme. Compare per i proprietari e gli amministratori dell’organizzazione e per i proprietari e gli amministratori del team selezionato.",
       "I tuoi dati di firma e la tua scelta si trovano in <strong>Le tue impostazioni</strong> › <strong>Profilo</strong>.",
       "Per rispondere ai clienti da un indirizzo, aggiungilo a Clienti. Vedi <channels>Canali clienti</channels>. Per leggere la tua posta, vedi <inbox>Posta in arrivo email</inbox>."
     ]
@@ -89,7 +89,7 @@
   "library": {
     "title": "Tieni più di una firma",
     "text": [
-      "L’elenco <strong>Firme email</strong> in alto nella scheda contiene la <strong>Firma aziendale predefinita</strong>, le <strong>Firme dell’organizzazione</strong> e le <strong>Firme del team</strong>. Scegli <strong>Aggiungi una firma</strong> sotto il gruppo che vuoi, dalle un nome e salvala. Eliminarne una riporta le persone che la usavano alla firma aziendale predefinita."
+      "L’elenco delle <strong>Firme email</strong> in cima alla scheda contiene la <strong>Firma aziendale predefinita</strong>, le <strong>Firme dell’organizzazione</strong> e le <strong>Firme del team</strong>. Scegli <strong>Aggiungi una firma</strong> sotto il gruppo che vuoi, dalle un nome e salvala. Eliminandone una, le persone che la usavano tornano alla firma aziendale predefinita. I proprietari e gli amministratori dell’organizzazione possono aggiungere firme dell’organizzazione e dei team. I proprietari e gli amministratori di un team possono aggiungere firme per il proprio team."
     ]
   },
   "mine": {

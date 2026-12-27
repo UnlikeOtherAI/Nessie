@@ -24,12 +24,15 @@ export type GithubIssue = {
   htmlUrl: string
 }
 
-export const createGithubIssue = async (input: CreateGithubIssueInput): Promise<GithubIssue> => {
+export const createGithubIssue = async (
+  input: CreateGithubIssueInput,
+  fetchImpl: typeof safeFetch = safeFetch,
+): Promise<GithubIssue> => {
   const { token, owner, repo, title, body } = input
   assertGithubSlug('owner', owner)
   assertGithubSlug('repository', repo)
 
-  const response = await safeFetch(
+  const response = await fetchImpl(
     `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/issues`,
     {
       method: 'POST',

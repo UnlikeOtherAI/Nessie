@@ -462,7 +462,7 @@
       "title": "Správa automatického prístupu",
       "items": [
         "Vypnite <strong>Pridávať ľudí automaticky</strong>, aby sa pozastavili všetky domény naraz. Potvrďte cez <strong>Pozastaviť pridávanie ľudí</strong>.",
-        "Doména zobrazuje <strong>Čaká sa na DNS</strong>, <strong>Overená — ešte nezapnutá</strong>, <strong>Zapnutý</strong>, <strong>Pozastavené</strong> alebo <strong>Uvoľnené</strong>. Osobné poskytovatele e-mailu sa nedajú použiť a každá subdoména sa overuje osobitne.",
+        "Doména zobrazuje <strong>Čaká sa na DNS</strong>, <strong>Overené, ešte nezapnuté</strong>, <strong>Zapnutý</strong>, <strong>Pozastavené</strong> alebo <strong>Uvoľnené</strong>. Osobní poskytovatelia e-mailu sa použiť nedajú a každá subdoména sa overuje osobitne.",
         "Ak záznam DNS už nefunguje, stlačte <strong>Vystaviť nový záznam</strong>.",
         "Stlačte <strong>Pridať ľudí, ktorí tu už sú</strong>, aby ste pridali zodpovedajúcich ľudí, ktorí sa pripojili skôr. Beh ukazuje, koľko ich bolo skontrolovaných, zhodných, pridaných, koľko už malo prístup a koľko zlyhalo. <strong>Zastaviť pridávanie</strong> ho ukončí a <strong>Spustiť znova</strong> ho zopakuje.",
         "Ak váš poskytovateľ prihlásenia už neakceptuje správcu, ktorý doménu nastavil, stlačte <strong>Znovu autorizovať</strong> a potom názov tímu.",

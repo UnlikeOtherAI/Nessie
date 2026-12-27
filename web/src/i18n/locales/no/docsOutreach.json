@@ -69,7 +69,7 @@
       "Fyll ut <strong>Navn</strong>, <strong>Hva den er til for</strong> og <strong>Skrevet først på</strong>, og trykk deretter på <strong>Opprett mal</strong>.",
       "Skriv ordlyden for hver kanal. En tekst kan være opptil 1 600 tegn; en e-post har et emne og en melding.",
       "Trykk på <strong>Legg til et språk</strong>, eller bruk <strong>Oversett…</strong> på det første språket, for å legge til de andre.",
-      "En WhatsApp-tekst har <strong>Send inn til godkjenning</strong> i menyen. Den fungerer ikke med et WhatsApp-nummer som er koblet til under <channels>Kundekanaler</channels>."
+      "En WhatsApp-tekst er for svar. Et WhatsApp-nummer koblet til under <channels>Kundekanaler</channels> kan ikke sende maler til godkjenning."
     ],
     "after": [
       "En mal kan også settes inn i et svar i innboksen med <strong>Sett inn mal</strong>."

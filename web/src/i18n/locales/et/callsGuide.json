@@ -15,7 +15,7 @@
     "title": "Enne alustamist",
     "items": [
       "Pead olema vestluse liige ja vestluses peab olema vähemalt üks teine inimene. Enda märkmel kõnenuppu ei ole.",
-      "Agendi vestluses on nupp <strong>Helista oma assistendile</strong>, mis on häälkõne agendiga. Vaata <voice>häälkõnesid</voice>.",
+      "Agendiga vestluses alustab nupp selle agendiga häälkõne. Sinu isikliku assistendi vestluses on nupu silt <strong>Helista oma assistendile</strong>; mis tahes muu agendiga <strong>Häälkõne</strong>. Vaata <voice>häälkõnesid</voice>.",
       "Sinu meeskond vajab kõneteenust ja mõned teenused vajavad sinu konto ühendamist. Vaata allolevaid jaotisi."
     ]
   },

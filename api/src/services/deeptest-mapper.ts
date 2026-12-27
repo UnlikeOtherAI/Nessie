@@ -129,6 +129,12 @@ const reviewStanding = (raw: string | null | undefined): { paused?: true; state:
   ...((raw ?? '').toLowerCase() === 'paused' ? { paused: true as const } : {}),
 })
 
+/** Whether a review in this status runs, or has run, without anybody doing anything more. */
+export const reviewWillRun = (status: string | null | undefined): boolean => {
+  const state = mapReviewState(status)
+  return state === 'preparing' || state === 'running' || state === 'finished'
+}
+
 export const mapTaskStatusToTicketProgress = (status: string | null | undefined): TicketProgress => {
   const lower = (status ?? '').toLowerCase()
   if (lower === 'done' || lower === 'completed' || lower === 'closed') return 'fixed'

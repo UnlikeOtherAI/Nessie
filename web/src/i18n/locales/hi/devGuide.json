@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "फ़ोन ऐप्स में Dev",
-    "intro": "फ़ोन ऐप में <strong>More</strong> खोलें और <strong>Dev</strong> चुनें। वह अपने मेन्यू पर खुलता है (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> और <strong>Model preferences</strong>, फिर वे tickets जिन्हें आपकी ज़रूरत है, और वे tickets जो प्रगति में हैं)। किसी भी स्क्रीन पर नीचे खींचकर इसे दोबारा पढ़ सकते हैं।",
+    "intro": "iPhone, iPad और Android ऐप अभी उपलब्ध नहीं हैं: उन्हें सिर्फ़ वही लोग इस्तेमाल कर सकते हैं जिन्हें टेस्ट बिल्ड दिया गया है। उनमें <strong>और</strong> खोलिए और <strong>Dev</strong> चुनिए। वह अपने मेन्यू पर खुलता है (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> और <strong>Model preferences</strong>, फिर आपकी ज़रूरत वाले टिकट और चल रहे टिकट), और उसे दोबारा पढ़ने के लिए किसी भी स्क्रीन पर नीचे खींचिए।",
     "items": [
       "<strong>Work</strong>: <strong>In progress</strong> और <strong>Done</strong> के बीच बदलें और कोई टिकट खोलें।",
       "टिकट: उसका चरण, उसके कोडिंग सेशन और <strong>What happened</strong> पढ़ें, और <strong>Where it runs</strong> में प्लैटफ़ॉर्म या मशीन चुनें। जब कोई सेशन आपका इंतज़ार करे, तो <strong>Answer in T3 Code</strong> दबाएँ।",

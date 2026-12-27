@@ -197,7 +197,7 @@
       "title": "Spremenite profilno fotografijo",
       "steps": [
         "Odprite <strong>Vaše nastavitve</strong> → <strong>Profil</strong>.",
-        "Pod <strong>Profilna fotografija</strong> pritisnite <strong>Naloži fotografijo</strong> ali <strong>Zamenjaj fotografijo</strong> in izberite datoteko PNG, JPG ali WebP do 5 MB.",
+        "Pod <strong>Profilna fotografija</strong> pritisnite <strong>Naloži fotografijo</strong> in izberite datoteko PNG, JPG ali WebP do 5 MB.",
         "Povlecite sliko, da jo premaknete, in z drsnikom povečajte. Pritisnite <strong>Shrani fotografijo</strong>."
       ],
       "after": [
@@ -387,6 +387,18 @@
       "after": [
         "Nessie preskoči obvestilo samo, kadar je aplikacija v ospredju in že prikazuje natanko ta pogovor ali stran. Sicer dobite pasico, vaše registrirane naprave pa sistemsko obvestilo.",
         "Utišan pogovor ne pošlje potisnega obvestila, tudi če vas kdo omeni. Opozorilo se še vedno prikaže v vašem zvončku. Objave, ki jih skrbniki označijo kot obvezne, vas dosežejo tudi iz utišanega pogovora; glejte <channels>Kanali in neposredna sporočila</channels>."
+      ]
+    },
+    "liveProgress": {
+      "title": "Napredek v živo na vašem telefonu",
+      "text": [
+        "Pod <strong>Napredek v živo</strong> v razdelku <strong>Obvestila</strong> vidite dela agentov, ki jih zdaj spremljate na telefonu. Če želite začeti spremljati delo, <liveProgress>zahtevajte od agenta napredek v živo</liveProgress>."
+      ],
+      "items": [
+        "Pritisnite <strong>Ustavi</strong> poleg dela, da ga odstranite s telefona. Delo se nadaljuje.",
+        "Izklopite <strong>Agenti lahko prikazujejo napredek na mojem telefonu</strong>, da odstranite, kar je zdaj tam, in ne dovolite novih.",
+        "Ko je <strong>Prikaži besedilo sporočila</strong> izklopljeno, napredek v živo kaže, kako daleč je delo, brez njegovega imena in korakov.",
+        "<strong>Mirne ure</strong> in <strong>Način osredotočenosti</strong> ga ne zadržita, ker ste ga zahtevali."
       ]
     },
     "supervisionChoices": {

@@ -4,8 +4,9 @@ use tauri::{AppHandle, Manager, WebviewWindow};
 use crate::telemetry::{capture_fault, report_worker_error};
 use sentry::Level;
 
-use super::{approved_api_base_url, assert_approved_companion_caller, choose_workspace, require_local_control};
-use super::runtime::{executor_command, executor_state_dir, start_daemon, ExecutorCompanionState};
+use super::{approved_api_base_url, assert_approved_companion_caller, require_local_control};
+use super::dialogs::{choose_workspace, reader_language};
+use super::runtime::{executor_command, executor_state_dir, start_daemon, ExecutorCompanionState, StartedBy};
 
 fn run(app: &AppHandle, action: &str, arguments: &[String]) -> Result<serde_json::Value, String> {
     let directory = executor_state_dir(app, "pairing")?;
@@ -32,7 +33,7 @@ fn check(app: &AppHandle, webview: &WebviewWindow) -> Result<(), String> {
     assert_approved_companion_caller(webview)?;
     require_local_control(app)?;
     if crate::shell::desktop_platform() == "macos" {
-        return Err("Open Nessie Executor in the menu bar and choose Add account.".to_owned());
+        return Err(crate::native_i18n::reader_text("computerAddAccountInMenuBar"));
     }
     Ok(())
 }
@@ -50,16 +51,16 @@ fn complete(app: &AppHandle, state: &ExecutorCompanionState, view: &serde_json::
     fs::rename(executor_state_dir(app, "pairing")?, destination)
         .inspect_err(|_| capture_fault("code_pairing", "complete", "storage", Level::Error))
         .map_err(|_| "Nessie could not save this connection.".to_owned())?;
-    start_daemon(app, state, id).map(|_| ())
+    start_daemon(app, state, id, StartedBy::Person).map(|_| ()).map_err(String::from)
 }
 
 #[tauri::command]
 pub async fn executor_companion_pairing_start(
-    app: AppHandle, webview: WebviewWindow, api_base_url: String,
+    app: AppHandle, webview: WebviewWindow, api_base_url: String, language: Option<String>,
 ) -> Result<String, String> {
     check(&app, &webview)?;
     let origin = approved_api_base_url(&api_base_url)?;
-    let workspace = choose_workspace(app.clone()).await?;
+    let workspace = choose_workspace(app.clone(), &reader_language(language)).await?;
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<ExecutorCompanionState>();
         let _guard = state.pairing.lock().map_err(|_| "Pairing is unavailable.".to_owned())?;

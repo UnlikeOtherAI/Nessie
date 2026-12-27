@@ -479,7 +479,7 @@
         },
         "channelsInbox": {
           "title": "Nabiralnik kanalov",
-          "covers": "Neprebrano, sobe, neposredna sporočila, niti in iskanje; označevanje kot prebrano in odgovarjanje."
+          "covers": "Neprebrana sporočila, sobe, neposredna sporočila, niti in iskanje; označevanje kot prebrano, odgovarjanje in zapuščanje kanala."
         },
         "calendar": {
           "title": "Koledar",

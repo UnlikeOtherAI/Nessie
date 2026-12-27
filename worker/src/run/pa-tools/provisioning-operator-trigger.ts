@@ -1,8 +1,7 @@
-import { raiseTriggerMachineAccessAttention, TriggerConfigRefusalError } from '@nessie/team-admin'
+import { TriggerConfigRefusalError } from '@nessie/team-admin'
 import type { AgentTriggerRecord } from '@nessie/schemas'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import type { ActingMember } from './access.js'
 
 /**
  * `agent_trigger_create` and `agent_trigger_update` on the project-operator
@@ -102,28 +101,13 @@ export const assertOperatorTriggerUpdateScope = async (
 }
 
 /**
- * What a ticket trigger the operator made still lacks, said back and put in
- * the person's attention: machine access stays the machines' owner's to set
- * up, from the trigger's page or with the Agent Designer, never something an
- * agent grants itself. Other trigger types need no machine and add nothing.
+ * What the person still has to do for a ticket trigger the operator made: a
+ * computer is switched on per agent in Computers, by a person and never by an
+ * agent. Other trigger types need no computer and add nothing.
  */
-export const operatorTriggerFollowUp = async (
-  context: BuiltinToolRuntimeContext,
-  member: ActingMember,
-  trigger: AgentTriggerRecord,
-  projectId: string,
-): Promise<string[]> => {
-  if (trigger.type !== 'ticket_changed') return []
-  await raiseTriggerMachineAccessAttention(context.prisma, {
-    actorAgentId: context.agentId,
-    organizationId: member.organizationId,
-    projectId,
-    triggerId: trigger.id,
-    userId: member.userId,
-  })
-  return [
-    'Machine access: not set up. The owner of the machines the work runs on sets it up, from this '
-    + 'trigger\'s page or with the Agent Designer; no agent can. The person you are acting for now has an '
-    + 'item in their notifications saying so, until it is set up.',
+export const operatorTriggerFollowUp = (trigger: Pick<AgentTriggerRecord, 'type'>): string[] =>
+  trigger.type !== 'ticket_changed' ? [] : [
+    'Computers: if this work needs a computer and the trigger\'s agent is switched on for none, tell the person '
+    + 'you are acting for to open the computer under Computers, choose Agents and switch the agent on. '
+    + 'No agent can do that.',
   ]
-}

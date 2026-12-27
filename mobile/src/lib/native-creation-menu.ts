@@ -1,14 +1,14 @@
 import { mixColor } from './chrome-transition'
 import { nativeReadableForeground } from './native-readable-foreground'
 
-export type NativeCreationAction = 'project' | 'channel' | 'agent' | 'ticket' | 'message'
+export type NativeCreationAction = 'project' | 'website' | 'channel' | 'agent' | 'ticket' | 'message'
 
 /**
  * Font Awesome 6 solid glyphs — the very ones the web create menu draws
  * (`CreateMenuTrigger`), so every badge reads at one size on every shell. The
  * Material set mixed a chunky folder with a hairline hash and a small robot.
  */
-export type NativeCreationGlyph = 'folder-plus' | 'hashtag' | 'robot' | 'ticket'
+export type NativeCreationGlyph = 'folder-plus' | 'pen-nib' | 'hashtag' | 'robot' | 'ticket'
 
 export type NativeCreationOption = {
   action: Exclude<NativeCreationAction, 'message'>
@@ -28,6 +28,10 @@ export const NATIVE_CREATION_OPTIONS: NativeCreationOption[] = [
     icon: 'folder-plus',
   },
   {
+    action: 'website',
+    icon: 'pen-nib',
+  },
+  {
     action: 'channel',
     icon: 'hashtag',
   },
@@ -43,9 +47,10 @@ export const NATIVE_CREATION_OPTIONS: NativeCreationOption[] = [
 
 /**
  * What this person may create beside a message and a channel, which everybody
- * may. A ticket needs a project to put it in, an agent the Admin section.
+ * may. A ticket needs a project to put it in, an agent the Admin section, and a
+ * guest is offered no project and no website.
  */
-export type CreationOffers = Readonly<Record<'agent' | 'project' | 'ticket', boolean>>
+export type CreationOffers = Readonly<Record<'agent' | 'project' | 'ticket' | 'website', boolean>>
 
 /** The rows this person is offered. */
 export const visibleNativeCreationOptions = (offers: CreationOffers): NativeCreationOption[] =>
@@ -68,6 +73,7 @@ export const NATIVE_CREATION_OPTION_COLORS: Record<
 > = {
   project: { glyph: '#a96400', wash: '#d98600', washOpacity: 0.19 },
   channel: { glyph: '#258143', wash: '#3ba55c', washOpacity: 0.19 },
+  website: { glyph: '#0b7391', wash: '#0e8fb3', washOpacity: 0.18 },
   agent: { glyph: '#5b3ed6', wash: '#7a5af8', washOpacity: 0.18 },
   ticket: { glyph: '#b8285c', wash: '#e0457b', washOpacity: 0.18 },
 }

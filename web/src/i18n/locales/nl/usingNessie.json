@@ -51,6 +51,7 @@
     "phoneApps": {
       "title": "De telefoonapps",
       "items": [
+        "De iPhone-, iPad- en Android-apps zijn nog niet uit: alleen mensen die een testversie hebben gekregen, hebben ze.",
         "Na de update naar de nieuwe telefoonapps meldt iedereen zich één keer opnieuw aan. Een app verwijderen en opnieuw installeren meldt je ook af.",
         "Eén telefoon kan tot zes accounts bevatten; voeg ze toe en wissel in het accountmenu. Bij afmelden worden de opgeslagen gegevens en meldingen van dat account van de telefoon verwijderd.",
         "De apps bewaren een kopie van chats, projecten, tickets, documenten, tabellen, dashboards, klantlijsten en Familie, zodat schermen meteen openen en daarna bijwerken.",
@@ -98,7 +99,7 @@
         },
         {
           "term": "Automatiseringen",
-          "meaning": "Een geplande taak stopt, een workflowrun mislukt, een batchtaak heeft aandacht nodig, een bron van een bord stopt met synchroniseren, of een tickettrigger heeft toegang tot de machine nodig."
+          "meaning": "Een geplande taak stopt, een workflow-run mislukt, een batchtaak heeft aandacht nodig of een bronbord stopt met synchroniseren."
         },
         {
           "term": "Computers en coderen",
@@ -127,7 +128,7 @@
         "Tik op <strong>Feedback sturen</strong>."
       ],
       "text": [
-        "Feedback wordt ingediend als GitHub-issue met je naam en e-mailadres. Standaard gaat het naar de openbare repository van Nessie, dus schrijf er niets privés in. Het bijgevoegde bestand zelf wordt daar niet gekopieerd, alleen de naam ervan."
+        "Je titel en details worden als GitHub-issue opgeslagen, standaard in de openbare repository van Nessie. Schrijf er dus niets privés in. Het issue bevat je naam, je e-mailadres of je organisatie niet. Een bijgevoegd bestand blijft in Nessie; noch het bestand noch de naam ervan wordt naar GitHub gekopieerd."
       ],
       "after": [
         "<strong>Je feedback</strong> toont wat je hebt verstuurd. <strong>Naar GitHub verstuurd</strong> heeft een link <strong>Issue bekijken</strong>. <strong>Vastgelegd</strong> betekent dat Nessie het heeft opgeslagen zonder een issue aan te maken, en <strong>Verzenden mislukt</strong> betekent dat het aanmaken is mislukt, hoewel Nessie je tekst heeft bewaard."

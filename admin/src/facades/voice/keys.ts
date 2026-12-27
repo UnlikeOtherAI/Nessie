@@ -6,7 +6,9 @@
 export const voiceKeys = {
   all: ['voice'] as const,
   capability: ['voice', 'capability'] as const,
-  telephoneCalls: (generation: string) => ['voice', 'telephone-calls', generation] as const,
+  /** Every list, or one number's: the team-wide key prefixes each number's. */
+  telephoneCalls: (generation: string, numberId?: string) =>
+    ['voice', 'telephone-calls', generation, ...(numberId ? [numberId] : [])] as const,
   telephoneUsage: (generation: string, month: string) =>
     ['voice', 'telephone-usage', generation, month] as const,
   telephoneCallHistory: (callId: string | null, generation: string) =>

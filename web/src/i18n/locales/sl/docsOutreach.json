@@ -69,7 +69,7 @@
       "Izpolnite <strong>Ime</strong>, <strong>Za kaj je</strong> in <strong>Najprej napisano v</strong>, nato pritisnite <strong>Ustvari predlogo</strong>.",
       "Napišite besedilo za vsak kanal. Besedilo SMS-a je lahko dolgo do 1.600 znakov; e-pošta ima zadevo in sporočilo.",
       "Pritisnite <strong>Dodaj jezik</strong> ali uporabite <strong>Prevedi…</strong> pri prvem jeziku, da dodate ostale.",
-      "Besedilo za WhatsApp ima v svojem meniju <strong>Pošlji v odobritev</strong>. Ne deluje pri številki WhatsApp, povezani pod <channels>Kanali strank</channels>."
+      "Besedilo za WhatsApp je namenjeno odgovorom. Številka WhatsApp, povezana pod <channels>Kanali strank</channels>, ne more oddati predlog za odobritev."
     ],
     "after": [
       "Predlogo lahko v odgovor v nabiralniku vstavite tudi z <strong>Vstavi predlogo</strong>."

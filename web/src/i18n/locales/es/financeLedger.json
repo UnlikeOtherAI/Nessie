@@ -97,7 +97,7 @@
     ],
     "after": [
       "<strong>Flujo de caja</strong> muestra los cobros, los pagos y el movimiento neto en cada moneda original. Las transferencias aparecen en los movimientos de origen y no se cuentan en los totales de flujo de caja. Las correcciones cuentan en la fecha de la corrección.",
-      "Los totales convertidos usan el tipo de cambio guardado para la fecha contable de cada movimiento e indican cuántos movimientos se han dejado fuera. El botón <strong>Preferencias</strong> junto a ese mensaje abre <strong>Ajustes de finanzas</strong> › <strong>Informes</strong>, donde puedes añadir los tipos de cambio que faltan."
+      "Los totales convertidos usan el tipo guardado para la fecha de contabilización de cada asiento e indican cuántos asientos se han dejado fuera. Elige <strong>Ajustes de finanzas › Informes</strong> junto a ese mensaje para añadir los tipos que faltan. En las apps de iOS y Android, toca el propio mensaje."
     ]
   },
   "statements": {
@@ -120,7 +120,7 @@
       "Resuelve las comprobaciones: <strong>Recibos pendientes de registrar</strong>, <strong>Movimientos bancarios sin conciliar</strong> y <strong>Registros sin contabilizar al cierre del mes</strong>. Elige una fila para abrir lo que queda.",
       "Elige <strong>Cierre del período</strong> si quieres bloquear el mes en el libro mayor.",
       "Para incluir un acuse de presentación u otra prueba, adjúntalo a un ticket de este equipo, elige <strong>Vincular un justificante de presentación desde un ticket</strong> y selecciona el archivo.",
-      "Si aparece una opción de país en <strong>Paquete para</strong>, elige un país o <strong>Revisión interna</strong>. Los paquetes por país cubren los meses de 2026.",
+      "Si aparece una opción de país bajo <strong>Paquete para</strong>, elige un país o <strong>Revisión interna</strong>. Los paquetes por país cubren los meses de 2026. Para cualquier otro mes, descarga el paquete de revisión interna.",
       "Si puedes exportar nóminas, marca <strong>Incluir nóminas cerradas</strong> para incluirlas en el mismo ZIP.",
       "Elige <strong>Descargar ZIP mensual</strong>."
     ],

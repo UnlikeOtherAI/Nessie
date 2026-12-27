@@ -32,7 +32,7 @@
     "toolCount": "{{count}} nástrojů v {{groups}} skupinách"
   },
   "crmSettings": {
-    "ready": "Agenti používají DeepCRM tohoto týmu jménem osoby, za kterou jednají. Nástroje vyberete na kartě Přístup u každého agenta.",
+    "ready": "Agenti používají DeepCRM pro tento tým jménem osoby, za kterou jednají. Nástroje každého agenta vyberete na jeho stránce v části Pokročilé, pod položkou Přístup.",
     "openAgents": "Otevřít agenty",
     "notSynced": "Agenti mohou DeepCRM používat, jakmile se načtou jeho nástroje."
   },

@@ -49,14 +49,15 @@
   "countryRules": {
     "title": "Ce que couvrent les règles des pays",
     "text": [
-      "Le pays d’émission suit l’entité commerciale. Nessie dispose de règles de facturation pour les 27 pays de l’UE et le Royaume-Uni. Les dates d’émission et de livraison d’un document doivent tomber en 2026 ou 2027, ou en 2026 si vous utilisez l’un des deux anciens jeux de règles britanniques ou tchèques marqués 2026. Lorsque vous choisissez un pays, une carte sous <strong>Fiscalité et règles</strong> affiche sa devise, ses taux de TVA normal et réduit, le format du numéro de TVA, le registre des sociétés, la durée de conservation des documents et sa situation pour la facturation électronique 2026."
+      "L’État émetteur suit l’entité de l’entreprise. Nessie dispose de règles de facturation pour les 27 pays de l’UE et le Royaume-Uni. Chaque choix sous <strong>Règles des documents</strong> affiche les dates qu’il couvre. La date d’émission et la date de livraison d’une facture doivent toutes deux tomber dans ces dates : 2026 et 2027 pour les règles UE et Royaume-Uni, et 2026 seulement pour les deux anciens ensembles de règles britanniques et tchèque. Quand vous choisissez un pays, une carte sous <strong>Fiscalité et règles</strong> affiche sa devise, les taux de TVA normal et réduit, le format du numéro de TVA, le registre des sociétés, la durée de conservation des documents et s’il exige des factures électroniques.",
+      "Si votre entreprise utilise encore un ancien ensemble de règles britannique ou tchèque, changez-le avant de facturer pour 2027. Un administrateur Finance ouvre <strong>Admin</strong> › <strong>Paramètres financiers</strong> › <strong>Émetteur et numérotation</strong> › <strong>Fiscalité et règles</strong>, choisit les règles plus récentes sous <strong>Règles des documents</strong> et sélectionne <strong>Enregistrer les données de l’émetteur</strong>. Préparez d’abord les avoirs des factures émises selon les anciennes règles. Un avoir a besoin des règles de la facture à laquelle il se rattache, et ces règles ne couvrent pas un avoir daté après le 31 décembre 2026."
     ],
     "items": [
-      "Les règles couvrent les factures à taux normal, réduit, à taux zéro et exonérées, les factures d’une entreprise non immatriculée à la TVA, l’autoliquidation entre entreprises de l’UE, les exportations hors du champ de la TVA, et la conversion locale de la TVA sur une facture en devise étrangère.",
+      "Les règles UE et Royaume-Uni couvrent les factures au taux normal, réduit et zéro, les factures d’une entreprise non assujettie à la TVA, l’autoliquidation entre entreprises de l’UE, les exportations hors du champ de la TVA, et la conversion locale de la TVA sur une facture en devise étrangère. Les anciennes règles britanniques et tchèques ne couvrent que les factures nationales au taux normal ou émises par une entreprise non assujettie à la TVA. Les opérations exonérées ne sont pas couvertes.",
       "Les options marquées <strong>(non prise en charge)</strong>, comme la comptabilité de trésorerie, le régime forfaitaire, les régimes de marge, les groupes de TVA, l’autofacturation et l’Irlande du Nord, ne peuvent pas servir à émettre un document.",
       "Royaume-Uni : la TVA à taux normal exige aussi une politique datée de point de taxe, avec des justificatifs. Cette page indique si une politique est enregistrée et ne peut pas en ajouter une. Sans elle, vous ne pouvez pas émettre une facture britannique à taux normal.",
       "République tchèque : les personnes responsables de l’opération et de l’écriture comptable déposent chacune une déclaration avant qu’un document puisse être émis.",
-      "Lorsqu’un pays exige des factures électroniques structurées, la carte l’indique. Vérifiez-le avant de vous fier à un PDF dans ce pays."
+      "Lorsqu’un pays exige des factures électroniques structurées, la carte l’indique et Nessie ne peut pas préparer la facture en PDF. Pour les factures nationales d’entreprises assujetties à la TVA, Nessie applique cela à l’Allemagne et à la Slovaquie à partir du 1er janvier 2027."
     ]
   },
   "drafts": {
@@ -118,7 +119,7 @@
       "Ouvrez l’avoir émis depuis <strong>Finances</strong> › <strong>Avoirs</strong>. Choisissez <strong>Affecter à une facture</strong> pour utiliser l’avoir, ou <strong>Enregistrer un remboursement observé</strong> pour un montant déjà restitué."
     ],
     "after": [
-      "Émettre un avoir, l’affecter et rembourser sont trois étapes distinctes. Un avoir non affecté ne règle aucune facture, et un remboursement enregistré n’envoie aucun argent."
+      "Si Nessie refuse la date d’un avoir, lisez la section des règles par pays ci-dessus. Émettre un avoir, l’appliquer et rembourser de l’argent sont des étapes distinctes. Un crédit non affecté ne règle pas une facture, et un enregistrement de remboursement n’envoie aucun argent."
     ]
   },
   "payments": {

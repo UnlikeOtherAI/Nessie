@@ -5,7 +5,7 @@ import {
   type FinanceCashReport, type FinanceReportPeriod,
 } from '@nessie/schemas/finance-cash-reports'
 import { FINANCE_CASH_PAGE_SIZE } from '@nessie/schemas/finance-cash'
-import { cashAreaLabel, cashPagePath } from '../../../../facades/finance-cash/presentation'
+import { cashPagePath } from '../../../../facades/finance-cash/presentation'
 import { downloadCashReport, freezeCashReport, useCashOverview, useCashReport } from '../../../../facades/finance-cash-reports/api'
 import {
   cashBalancesModel, cashReportCurrencyOptions, cashReportFormModel, cashReportModel, reportFlows,
@@ -27,6 +27,7 @@ import { FinanceViewTabs } from '../FinanceViewTabs'
 import { CashFacts } from './CashFacts'
 import { LedgerReportFilters, LedgerStatementsWorkspace } from './LedgerStatementsWorkspace'
 import { ReportingForm } from './ReportingForm'
+import { useFinanceBookScope } from '../../../../facades/finance-entities/book-scope'
 
 const secondary = 'admin-button admin-button-secondary admin-button-wrap min-h-11'
 const reportViews = ['cash', 'accounting'] as const
@@ -67,6 +68,7 @@ function CashReportResults({ period, selection, onFilter }: {
     ...(selection.flow && { flow: selection.flow }),
     ...(selection.sourceCurrency && { sourceCurrency: selection.sourceCurrency }),
   })
+  const { entityId } = useFinanceBookScope()
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState('')
   const report = query.data
@@ -85,7 +87,7 @@ function CashReportResults({ period, selection, onFilter }: {
   const download = async (id: string, format: 'csv' | 'json') => {
     if (!query.canUse() || busy) return
     setBusy(true); setStatus('')
-    try { await downloadCashReport(id, format, period, readToken?.() ?? null, query.canUse) }
+    try { await downloadCashReport(id, format, period, readToken?.() ?? null, query.canUse, entityId) }
     catch { setStatus('exportFailed') }
     finally { setBusy(false) }
   }
@@ -103,7 +105,7 @@ function CashReportResults({ period, selection, onFilter }: {
           <p role="status">{t('cashReports.missingSummary', { count: report.excludedMissingRate })}</p>
           <button type="button" className={secondary + ' justify-self-start'}
             onClick={() => { if (query.canUse()) void open(financeSettingsPath('reporting')) }}>
-            {cashAreaLabel('preferences', t)}
+            {t('bankSettings.settings')} › {t('bankSettings.tabs.reporting')}
           </button>
         </div>}
         {report.excludedOutOfRange > 0 && <p role="status">{t('cashReports.rangeSummary', { count: report.excludedOutOfRange })}</p>}

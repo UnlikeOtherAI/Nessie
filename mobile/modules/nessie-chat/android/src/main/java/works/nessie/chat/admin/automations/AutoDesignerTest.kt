@@ -9,8 +9,9 @@ import kotlinx.coroutines.delay
 private const val INSTALLATIONS = "/api/v1/workflows/workflow-installations"
 
 /**
- * A test run from the designer: saves, makes sure the workflow is installed, starts it and follows it
- * (`useWorkflowTestRun.ts`). A step's result is found by the step's own id.
+ * A test run from the designer: saves, makes sure the workflow is installed, starts a run of what was saved and
+ * follows it (`useWorkflowTestRun.ts`). The installation keeps the version it was installed with. A step's result
+ * is found by the step's own id.
  */
 internal class AutoDesignerTest(private val model: AutoDesignerModel) {
     private val session = model.session
@@ -59,7 +60,7 @@ internal class AutoDesignerTest(private val model: AutoDesignerModel) {
             ?: session.autoSend("POST", "/api/v1/workflows/" + segment(template) + "/install", autoObject())
         if (installation.id.isEmpty()) return
         val run = session.autoSend("POST", INSTALLATIONS + "/" + segment(installation.id) + "/run",
-            autoObject("input" to autoObject()))
+            autoObject("input" to autoObject(), "useSavedGraph" to true))
         status = run["status"].text
         runId = Auto.filled(run.id)
     }

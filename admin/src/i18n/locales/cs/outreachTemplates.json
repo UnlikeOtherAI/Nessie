@@ -98,7 +98,8 @@
     "lead": {
       "sms": "Nejvýš 1 600 znaků. Delší text odejde jako několik zpráv.",
       "email": "Předmět a zpráva.",
-      "whatsapp": "Meta schvaluje každé znění, než ho lze poslat klientovi po uplynutí 24 hodin od jeho poslední zprávy."
+      "whatsapp": "Meta schvaluje každé znění, než ho lze poslat klientovi po uplynutí 24 hodin od jeho poslední zprávy.",
+      "whatsappReplies": "Pro odpovědi: zařaďte ji do konverzace do 24 hodin od poslední zprávy klienta."
     }
   },
   "variant": {

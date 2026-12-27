@@ -49,7 +49,7 @@ import {
  * - Board Settings opens Project Manager with the selected board context;
  * - trigger details describe configured starts and historical deliveries;
  * - document forms, Finder entry points and review badges reuse their surfaces;
- * - the real trigger page edits the workflow without a machine-access form.
+ * - the real trigger page edits the workflow.
  * - an internal event (`internal-events-run.mjs`): "What happens" offering
  *   the finance example by label and "Another event (advanced)", its form, a
  *   refusal on its field, the arm it posts, and its trigger's page.
@@ -479,7 +479,7 @@ try {
       await context.close()
     }
 
-    // 9. The ticket trigger page: editing one workflow without a machine-access section.
+    // 9. The ticket trigger page: editing one workflow.
     await triggerPage(browser, { name, options })
     await manualReceiptJourneys(browser, options)
 

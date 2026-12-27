@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "휴대전화 앱의 Dev",
-    "intro": "휴대폰 앱에서 <strong>더 보기</strong>를 열고 <strong>Dev</strong>를 고르세요. 메뉴(<strong>작업</strong>, <strong>머신</strong>, <strong>Builderella</strong>, <strong>실패한 CI</strong>, <strong>DeepTest</strong>, <strong>모델 기본 설정</strong>과 그 뒤에 확인이 필요한 티켓 및 진행 중인 티켓)가 먼저 열립니다. 아무 화면에서나 아래로 당기면 다시 볼 수 있습니다.",
+    "intro": "iPhone, iPad, Android 앱은 아직 출시되지 않았습니다. 테스트 빌드를 받은 사람만 사용할 수 있습니다. 앱에서 <strong>더 보기</strong>를 열고 <strong>Dev</strong>를 고르세요. 메뉴(<strong>작업</strong>, <strong>머신</strong>, <strong>Builderella</strong>, <strong>실패한 CI</strong>, <strong>DeepTest</strong>, <strong>모델 기본 설정</strong>, 그다음 여러분이 처리해야 할 티켓과 진행 중인 티켓)에서 시작하며, 아무 화면에서나 아래로 당기면 다시 볼 수 있습니다.",
     "items": [
       "<strong>작업</strong>: <strong>진행 중</strong>과 <strong>완료</strong>를 오가며 티켓을 엽니다.",
       "티켓: 단계, 코딩 세션, <strong>진행 내역</strong>을 읽고, <strong>실행 위치</strong>에서 플랫폼이나 머신을 고르세요. 세션이 여러분을 기다리면 <strong>T3 Code에서 답하기</strong>를 누르세요.",

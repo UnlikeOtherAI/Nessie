@@ -53,7 +53,7 @@
     "title": "4. Configurer votre profil",
     "steps": [
       "Ouvrez le menu de votre compte et choisissez <strong>Vos paramètres</strong>, puis <strong>Profil</strong> s’il n’est pas déjà ouvert.",
-      "Sous votre photo, appuyez sur <strong>Remplacer la photo</strong> (il est écrit <strong>Importer une photo</strong> s’il n’y en a pas), choisissez votre fichier, positionnez-le et appuyez sur <strong>Enregistrer la photo</strong>. Votre nouvelle photo apparaît.",
+      "Sous votre photo, appuyez sur <strong>Importer une photo</strong>, choisissez votre fichier, placez-le et appuyez sur <strong>Enregistrer la photo</strong>. Votre nouvelle photo apparaît.",
       "Sous <strong>Votre apparence</strong>, tapez le nom que les agents doivent utiliser dans <strong>Nom ou formule d'appel</strong>, par exemple <strong>Alex</strong>, et appuyez sur <strong>Enregistrer</strong>. La page indique <strong>Enregistré.</strong>"
     ]
   },

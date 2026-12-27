@@ -1,4 +1,5 @@
-import { AGENT_CONVERSATION_MOVE_TOOL_ID, MEMORY_SAVE_TOOL_ID, type ToolCatalog } from '@nessie/runtime'
+import { AGENT_CONVERSATION_MOVE_TOOL_ID, LIVE_PROGRESS_START_TOOL_ID, MEMORY_SAVE_TOOL_ID,
+  type ToolCatalog } from '@nessie/runtime'
 
 import { HELPING_HAND_TOOL_IDS } from '../tool-policy.js'
 
@@ -22,7 +23,9 @@ export const TICKET_WORK_STARTUP_TOOL_IDS: readonly string[] = [
 /**
  * The operations a run starts with already loaded. Where a person is there,
  * a complaint, "where do I…" or "shorter answers, please" is then acted on in
- * the turn it is said, without a search for the tool first.
+ * the turn it is said, without a search for the tool first. "Live progress on
+ * these tickets" needs its tool in sight: an agent that has to search for one
+ * looks for tickets, and answers with a list or builds a dashboard.
  *
  * They go beside what the catalog already holds and never displace it: on a
  * small model, what does not fit the schema room is left to be loaded when it
@@ -34,7 +37,8 @@ export const holdStartupTools = (
 ): void => {
   const startup = [...(options.first ?? []), ...(options.ticketWork ? TICKET_WORK_STARTUP_TOOL_IDS : []),
     'system_tool_feedback',
-    ...(options.liveRequester ? [MEMORY_SAVE_TOOL_ID, ...HELPING_HAND_TOOL_IDS, 'kelpie_browsers'] : [])]
+    ...(options.liveRequester ? [MEMORY_SAVE_TOOL_ID, ...HELPING_HAND_TOOL_IDS, 'kelpie_browsers',
+      LIVE_PROGRESS_START_TOOL_ID] : [])]
   catalog.execute({ action: 'load',
     operationIds: [...catalog.snapshot().activeIds, ...startup.filter((id) => catalog.hasOperation(id))] })
 }

@@ -244,19 +244,40 @@ test('an unreadable date is the caller’s error, not a 500', async () => {
   await app.close()
 })
 
-test('verify counts the entries it could not check, in the caller’s organisation only', async () => {
-  const store = new TenantStore()
-  seed(store)
-  store.seed('auditLog', [
-    entry({ entryHash: null, id: '10000000-0000-4000-8000-000000000005', organizationId: IDS.orgB }),
-  ])
-  const app = makeApp(registerAuditLogRoutes, store, localOwner())
+databaseTest('verify counts the selected team’s entries and names a break only where that team can open it', async (t) => {
+  const { app, prisma, organizationId, otherOrganizationId, teamId } = await auditDatabase(t)
+  const otherTeamId = randomUUID()
+  const common = { actorType: 'user' as const, actorId: IDS.userA, resourceType: 'agent', outcome: 'success' as const,
+    action: 'agent.created' }
+  const write = async (team: string) => {
+    const requestId = randomUUID()
+    await writeAuditEntry(prisma, { ...common, organizationId, teamId: team, requestId })
+    return prisma.auditLog.findFirstOrThrow({ where: { organizationId, requestId } })
+  }
+  // Written before the chain existed: one each for this team, another team and another organisation.
+  for (const [organization, team] of [
+    [organizationId, teamId], [organizationId, otherTeamId], [otherOrganizationId, teamId],
+  ] as const) {
+    await prisma.auditLog.create({ data: { ...common, organizationId: organization, teamId: team, requestId: randomUUID() } })
+  }
+  const own = await write(teamId)
+  await write(otherTeamId)
+  const second = await write(teamId)
+  const foreign = await write(otherTeamId)
 
-  const res = await app.inject({ method: 'GET', url: '/api/v1/workflows/audit-log/verify' })
-  assert.equal(res.statusCode, 200)
-  const body = res.json() as { data: { unchainedCount: number } }
-  assert.equal(body.data.unchainedCount, 1)
-  await app.close()
+  const verify = async () => (await app.inject('/api/v1/workflows/audit-log/verify')).json().data
+  assert.deepEqual(await verify(), { valid: true, checkedCount: 2, unchainedCount: 1 })
+
+  await prisma.auditLog.update({ where: { id: foreign.id }, data: { action: 'agent.deleted' } })
+  assert.deepEqual(await verify(), {
+    valid: false, checkedCount: 2, unchainedCount: 1, firstBreak: { reason: 'entry_hash_mismatch' },
+  })
+
+  await prisma.auditLog.update({ where: { id: second.id }, data: { action: 'agent.deleted' } })
+  assert.deepEqual(await verify(), {
+    valid: false, checkedCount: 1, unchainedCount: 1, firstBreak: { id: second.id, reason: 'entry_hash_mismatch' },
+  })
+  assert.equal((await app.inject(`/api/v1/workflows/audit-log/${own.id}`)).statusCode, 200)
 })
 
 test('a CSV cell is quoted only when it has to be', () => {

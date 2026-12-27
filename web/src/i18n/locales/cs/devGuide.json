@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev v aplikacích pro telefony",
-    "intro": "V telefonních aplikacích otevřete <strong>Více</strong> a zvolte <strong>Vývoj</strong>. Otevře se na své nabídce (<strong>Práce</strong>, <strong>Stroje</strong>, <strong>Builderella</strong>, <strong>Neúspěšné kontroly CI</strong>, <strong>DeepTest</strong> a <strong>Předvolby modelů</strong>, poté tikety, které potřebují vás, a tikety v práci). Na libovolné obrazovce ji můžete znovu zobrazit stažením dolů.",
+    "intro": "Aplikace pro iPhone, iPad a Android zatím nejsou k dispozici: mají je jen lidé, kterým byla dána zkušební verze. V nich otevřete <strong>Více</strong> a zvolte <strong>Vývoj</strong>. Otevře se její nabídka (<strong>Práce</strong>, <strong>Stroje</strong>, <strong>Builderella</strong>, <strong>Neúspěšné kontroly CI</strong>, <strong>DeepTest</strong> a <strong>Předvolby modelů</strong>, pak úkoly, které čekají na vás, a úkoly probíhající). Na kterékoli obrazovce ji můžete přečíst znovu tažením dolů.",
     "items": [
       "<strong>Práce</strong>: přepínejte mezi <strong>Probíhající</strong> a <strong>Dokončené</strong> a otevřete tiket.",
       "Tiket: přečtěte si jeho fázi, jeho programovací relace a <strong>Co se stalo</strong> a pod <strong>Kde poběží</strong> zvolte platformu nebo stroj. Když relace čeká na vás, stiskněte <strong>Odpovědět v T3 Code</strong>.",

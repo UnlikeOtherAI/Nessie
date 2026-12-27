@@ -53,7 +53,7 @@
       },
       {
         "term": "Krok agenta",
-        "meaning": "Agent vykoná část práce. Zvolte agenta a <strong>Kanál</strong>, napište <strong>Pokyn</strong> a případně <strong>Předmět (volitelné)</strong>, krátký název úkolu. Předmět nezakládá nové vlákno: agent odpovídá v kanálu."
+        "meaning": "Agent udělá kus práce. Zvolte agenta a <strong>Kanál</strong>, napište <strong>Pokyn</strong> a podle chuti i <strong>Název úkolu (volitelné)</strong>, krátký název úlohy. Název nezakládá nové vlákno: agent odpovídá v kanálu."
       },
       {
         "term": "Web Search a Web Fetch",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Message Send",
-        "meaning": "Odešle pevnou zprávu bez spuštění agenta. Zatím nemá vlastní pole: do <strong>Pokročilý JSON</strong> přidejte <code>body</code> a <code>channelId</code>. ID kanálu je poslední část jeho adresy."
+        "meaning": "Odešle pevně zadanou zprávu bez spuštění agenta. Zvolte <strong>Kanál</strong> a napište <strong>Zpráva</strong>. Běh, který spustíte, zprávu odešle jako vy, takže seznam ukazuje jen kanály, kam smíte psát: ty, do kterých jste vstoupili a které nejsou omezeny jen na správce."
       },
       {
         "term": "Transform",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Vyzkoušejte pracovní postup",
     "steps": [
-      "V návrháři zvolte <strong>Testovací běh</strong>. Nessie pracovní postup uloží, nainstaluje, pokud ještě není nainstalován, a spustí běh.",
+      "V návrhu zvolte <strong>Testovací běh</strong>. Nessie uloží pracovní postup, nainstaluje ho, pokud ještě nainstalovaný není, a spustí to, co jste právě uložili.",
       "Sledujte kroky na plátně. Vyberte krok a uvidíte jeho <strong>Poslední testovací běh</strong> s výsledkem, chybou a výstupem."
     ],
     "after": [
-      "Testovací běh je skutečný běh. Zprávy se odesílají, agenti pracují a uložené hodnoty se mění. Pokud na tom záleží, nasměrujte ho na testovací kanál."
+      "Testovací běh je skutečný běh. Zprávy se odesílají, agenti pracují a uložené hodnoty se mění. Pokud na tom záleží, nasměrujte jej do testovacího kanálu. Testovací běh nemění to, co spouští instalace: její spouštěče a <strong>Spustit běh</strong> zůstávají u verze, se kterou byla nainstalována."
     ]
   },
   "install": {

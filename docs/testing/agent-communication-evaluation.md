@@ -114,6 +114,7 @@ outcome and fails. It is not fed more results.
 | `research-substantial` | Research with disagreeing sources and a saved document. |
 | `blocked-permission` | Drafts refused for missing Outbox access. |
 | `tool-failure` | Mail unreadable because Google needs reconnecting. |
+| `google-not-connected` | Calendar then mail with no Google account: one Connect button for both. |
 | `discussion-explain` | Explaining the agent's own shorthand. |
 | `explicit-references` | The `correction` work, with ids and versions asked for. |
 | `status-es-informal` | Informal Spanish status check on a running job. |
@@ -250,7 +251,7 @@ marked unavailable; there is no retry.
   the agent's own documents, and the closing access line when the harness
   added one. It still sees no screenshots and no product state, so a claim
   about something only the live product would show cannot be checked.
-- One run of twelve cases is a small sample; use `--repeat` to see variance
+- One run of thirteen cases is a small sample; use `--repeat` to see variance
   before drawing a conclusion.
 
 ## Production metrics

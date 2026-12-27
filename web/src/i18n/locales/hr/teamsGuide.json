@@ -9,7 +9,7 @@
     "items": [
       "<strong>Vlasnik</strong> ili <strong>administrator</strong> organizacije upravlja organizacijom i njezinim timovima. Oboje imaju ista dopuštenja za upravljanje. Samo vlasnik može predati vlasništvo.",
       "Vlasnik ili administrator jednog tima upravlja osobama tog tima: njegovim članovima, gostima i nadziranim članovima. Pogledajte <people>Osobe i prijava</people>.",
-      "<strong>Upravitelj naplatom</strong> vidi zajedničko stanje kredita organizacije i može plaćati. Pogledajte <billing>Naplata</billing>."
+      "Gdje Nessie kaže <strong>upravitelj naplatom</strong>, misli se na vlasnika ili administratora organizacije. Samo oni vide zajedničko stanje kredita i obavljaju plaćanja. Vidi <billing>Naplatu</billing>."
     ]
   },
   "where": {

@@ -15,6 +15,7 @@ import { BankMatchHistory } from './BankMatchHistory'
 import { BankMatchProposals } from './BankMatchProposals'
 import { BankPager } from './BankPager'
 import { useBankMutation } from './useBankMutation'
+import { FinanceBusinessLine } from '../entities/FinanceBusinessLine'
 
 /** `next` is the set the line will hold (empty removes the match); `expected` is the set the person saw. */
 type Decision = { next: string[]; shown: BankChoice[]; expected: string[] }
@@ -69,6 +70,7 @@ export function BankLineDetails({ id, tab, accountId, proposalId }: {
     <ScreenHeader title={t('bank.line')} leading={<Icon name="credits" size="lg" />}
       onBack={() => { void open(bankListPath(tab, accountId)) }} />
     <PageBody>
+      <FinanceBusinessLine />
       {!query.data ? <BankFeedback error={query.isError ? query.error : undefined} retry={query.refetch} />
         : !line ? <p role="alert">{t('bank.missing')}</p> : <>
           <Section title={line.title}>

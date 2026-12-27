@@ -24,7 +24,7 @@
     "steps": [
       "În partea de sus a paginii agentului, apăsați <strong>Deschide conversația</strong>. Trimiteți următorul text, punând adresa dumneavoastră în locul lui [your address]: „Trimite un e-mail la [your address] cu subiectul Comanda dumneavoastră de catering. Spune că livrăm 20 de prânzuri vineri la ora 12:00 și semnează din partea cafenelei.”",
       "Așteptați cardul cu titlul <strong>E-mail de trimis</strong>. Citiți cui merge, subiectul și mesajul. Nu s-a trimis încă nimic.",
-      "Apăsați <strong>Trimite e-mail</strong>. Cardul se închide, Menu writer își continuă lucrul, iar e-mailul ajunge la adresa dumneavoastră."
+      "Apăsați <strong>Trimite e-mail</strong>. Cardul se schimbă în <strong>Acțiune aprobată</strong>, Menu writer continuă, iar e-mailul ajunge la adresa dvs."
     ],
     "after": [
       "Un card la care nu răspunde nimeni expiră după 30 de minute, iar în acest caz nu se trimite nimic."
@@ -34,13 +34,13 @@
     "title": "3. Refuzați unul",
     "steps": [
       "În aceeași conversație, trimiteți: „Trimite din nou un e-mail la aceeași adresă ca să spui că livrarea este de acum gratuită.” Apare un nou card <strong>E-mail de trimis</strong>.",
-      "Apăsați <strong>Anulează</strong>. Cardul se închide, iar e-mailul nu se trimite. Ca să obțineți alt mesaj, spuneți lui Menu writer ce să schimbe."
+      "Apăsați <strong>Anulați</strong>. Cardul se schimbă în <strong>Respins</strong>, iar e-mailul nu se trimite. Ca să primiți un alt mesaj, spuneți lui Menu writer ce să schimbe."
     ]
   },
   "history": {
     "title": "4. Găsiți deciziile dumneavoastră",
     "text": [
-      "Cardul nu rămâne în conversație după ce răspundeți. Jurnalul de audit păstrează înregistrarea."
+      "Cardul rămâne în conversație și spune ce s-a hotărât. Pe web, spune și cine a decis și când. Jurnalul de audit păstrează înregistrarea completă."
     ],
     "steps": [
       "Deschideți <strong>Admin</strong>, apoi <strong>Securitate</strong>, apoi <strong>Jurnal de audit</strong>. Pentru asta este nevoie de un proprietar sau administrator al organizației.",

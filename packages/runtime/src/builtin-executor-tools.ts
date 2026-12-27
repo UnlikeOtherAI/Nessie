@@ -11,8 +11,8 @@ export const EXECUTOR_LIST_TOOL_DEFINITION: BuiltinToolDefinition = {
   summary: 'List the computers available to the requesting user.',
   label: 'List Computers',
   description:
-    'List paired executors you can discover, with scope, profile, pairing, and readiness status. '
-    + 'Private executors outside your assignment are never returned.',
+    'List paired computers you can discover, with scope, profile, pairing, and readiness status. '
+    + 'Private computers outside your assignment are never returned.',
   parameters: { type: 'object', properties: {} },
   safe: true,
   personalAssistantOnly: true,
@@ -24,7 +24,7 @@ export const EXECUTOR_INSPECT_TOOL_DEFINITION: BuiltinToolDefinition = {
   summary: 'Inspect a reachable computer’s safe capabilities and scope.',
   label: 'Inspect Computer',
   description:
-    'Inspect one executor you can discover. Returns its safe capability and scope summary, never '
+    'Inspect one computer you can discover. Returns its safe capability and scope summary, never '
     + 'another person’s private assignments, local paths, credentials, or raw session output.',
   parameters: {
     type: 'object',
@@ -41,7 +41,7 @@ export const EXECUTOR_PAIR_TOOL_DEFINITION: BuiltinToolDefinition = {
   summary: 'Open the setup surface for adding a computer.',
   label: 'Add a Computer',
   description:
-    'Open the paired-executor setup surface. A user selects the immutable scope and exact private '
+    'Open the computer setup surface. A user selects the immutable scope and exact private '
     + 'assignments there, then the companion performs cryptographic pairing; this assistant cannot pair a machine itself.',
   parameters: { type: 'object', properties: {} },
   safe: false,
@@ -59,7 +59,7 @@ const lifecycleTool = (
   summary,
   label,
   description:
-    `Prepare a ${action} action for an executor. It posts a confirmation card in this conversation; `
+    `Prepare a ${action} action for a computer. It posts a confirmation card in this conversation; `
     + 'the user reviews and confirms the exact action from it. This assistant cannot apply it.',
   parameters: {
     type: 'object',
@@ -72,21 +72,21 @@ const lifecycleTool = (
 
 export const EXECUTOR_PAUSE_TOOL_DEFINITION = lifecycleTool(
   'executor_pause',
-  'Pause Executor',
+  'Pause Computer',
   'pause',
-  'Prepare an executor pause for user confirmation.',
+  'Prepare a computer pause for user confirmation.',
 )
 export const EXECUTOR_DRAIN_TOOL_DEFINITION = lifecycleTool(
   'executor_drain',
-  'Drain Executor',
+  'Drain Computer',
   'drain',
-  'Prepare executor draining for user confirmation.',
+  'Prepare draining a computer for user confirmation.',
 )
 export const EXECUTOR_REVOKE_TOOL_DEFINITION = lifecycleTool(
   'executor_revoke',
-  'Revoke Executor',
+  'Revoke Computer',
   'irreversible revoke',
-  'Prepare irreversible executor revocation for user confirmation.',
+  'Prepare irreversible computer revocation for user confirmation.',
 )
 
 export const EXECUTOR_DESCRIPTOR_REVIEW_PREPARE_TOOL_DEFINITION: BuiltinToolDefinition = {
@@ -95,7 +95,7 @@ export const EXECUTOR_DESCRIPTOR_REVIEW_PREPARE_TOOL_DEFINITION: BuiltinToolDefi
   summary: 'Prepare a computer’s local-policy revision change for confirmation.',
   label: 'Prepare Computer Policy Review',
   description:
-    'Prepare activation or disablement of one signed local executor-policy revision. The requesting '
+    'Prepare activation or disablement of one signed local computer-policy revision. The requesting '
     + 'user inspects and confirms it from the confirmation card it posts in this conversation; '
     + 'activation requires fresh verification and this assistant cannot apply it.',
   parameters: {
@@ -117,9 +117,9 @@ export const EXECUTOR_AGENT_ACCESS_PREPARE_TOOL_DEFINITION: BuiltinToolDefinitio
   summary: 'Prepare a computer operation allow or deny for confirmation.',
   label: 'Prepare Computer Agent Access',
   description:
-    'Prepare one exact allow or deny for one agent and executor operation. The user reviews and '
+    'Prepare one exact allow or deny for one agent and computer operation. The user reviews and '
     + 'confirms it from the confirmation card it posts in this conversation; an agent can never grant '
-    + 'executor access to itself or another agent.',
+    + 'computer access to itself or another agent.',
   parameters: {
     type: 'object',
     properties: {
@@ -143,12 +143,12 @@ export const EXECUTOR_AGENT_GRANT_PREPARE_TOOL_DEFINITION: BuiltinToolDefinition
   summary: 'Prepare whole-suite computer access for one agent, for confirmation.',
   label: 'Prepare Computer Agent Grant',
   description:
-    'Prepare one allow or deny covering the WHOLE suite an executor offers one named agent: every '
+    'Prepare one allow or deny covering the WHOLE suite a computer offers one named agent: every '
     + 'operation its active reviewed policy names, except workspace.promote, which only a person can '
-    + 'issue. There is no per-operation pick here — access to an executor is access to everything on '
+    + 'issue. There is no per-operation pick here — access to a computer is access to everything on '
     + 'it. It posts a confirmation card in this conversation, where the requesting person reviews and '
     + 'confirms the exact change by pressing Allow access; no additional code is required. An agent can '
-    + 'never grant executor access to itself or to another agent.',
+    + 'never grant computer access to itself or to another agent.',
   parameters: {
     type: 'object',
     properties: {
@@ -168,7 +168,7 @@ export const EXECUTOR_PRIVATE_ASSIGNMENT_PREPARE_TOOL_DEFINITION: BuiltinToolDef
   summary: 'Prepare a private computer assignment change for confirmation.',
   label: 'Prepare Computer Assignment',
   description:
-    'Prepare an exact private-executor assignment change for one named user or agent. The user '
+    'Prepare an exact private-computer assignment change for one named user or agent. The user '
     + 'reviews and confirms it with fresh verification from the confirmation card it posts in this '
     + 'conversation; agents never administer this roster.',
   parameters: {
@@ -192,7 +192,7 @@ export const EXECUTOR_TEAM_PROMOTION_PREPARE_TOOL_DEFINITION: BuiltinToolDefinit
   summary: 'Prepare a reviewed promotion of a computer’s work to the team for confirmation.',
   label: 'Prepare Reviewed Team Promotion',
   description:
-    'Prepare the requesting user’s own reviewed executor draft for a host-team promotion. '
+    'Prepare the requesting user’s own reviewed computer draft for a host-team promotion. '
     + 'It posts a confirmation card in this conversation, where the user inspects and '
     + 'password-confirms the exact manifest; this assistant cannot write the host team.',
   parameters: {

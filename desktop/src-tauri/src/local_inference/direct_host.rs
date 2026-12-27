@@ -140,8 +140,6 @@ impl DirectHostSupervisor {
                     capture_fault("local_inference", "direct_host", "unexpected_exit", level);
                 }
                 self.child.take();
-                self.host_id.take();
-                self.organization_id.take();
                 false
             }
             Err(_) => {
@@ -315,15 +313,12 @@ mod tests {
         let mut supervisor = DirectHostSupervisor {
             child: Some(child),
             parent_liveness,
-            host_id: Some("host".into()),
-            organization_id: Some("org".into()),
         };
 
         supervisor.stop();
         assert!(!supervisor.is_running());
         assert!(supervisor.child.is_none());
         assert!(supervisor.parent_liveness.is_none());
-        assert!(supervisor.host_context().is_err());
         supervisor.stop();
     }
 }

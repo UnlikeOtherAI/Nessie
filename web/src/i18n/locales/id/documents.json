@@ -53,7 +53,7 @@
         "<strong>Di disk</strong> muncul ketika item memakai penyimpanan lebih banyak daripada ukurannya, misalnya karena versi sebelumnya disimpan.",
         "<strong>Berbagi</strong> menyatakan dengan kata-kata sederhana siapa yang dapat melihatnya.",
         "<strong>Pencarian</strong> menampilkan <strong>Dapat dicari</strong>, <strong>Mengindeks…</strong> atau <strong>Menyiapkan pencarian…</strong>. Untuk folder, ini menghitung yang dapat dicari, yang masih diindeks, dan yang belum diindeks.",
-        "<strong>Pengindeksan gagal</strong> berarti Nessie tidak dapat membacanya. Tekan <strong>Coba lagi</strong>, atau pilih <strong>Coba indeks lagi</strong> dari menu item jika Anda dapat mengeditnya.",
+        "<strong>Pengindeksan gagal</strong> berarti Nessie tidak dapat membacanya. Jika Anda dapat mengedit item itu, tekan <strong>Coba lagi</strong> di sini atau pilih <strong>Coba indeks lagi</strong> dari menunya.",
         "<strong>Belum diindeks</strong> memberikan alasannya: dokumen masih berupa draf, berkas itu berjenis yang tidak dapat dicari, berkasnya lebih dari 128 MiB, tidak ada teks yang ditemukan di dalamnya, atau spreadsheet belum memiliki versi tersimpan."
       ]
     },
@@ -77,7 +77,7 @@
       "steps": [
         "Buka Dokumen dan pilih <strong>Baru</strong> → <strong>Ruang…</strong>, atau tekan <strong>+</strong> di samping <strong>Ruang</strong> pada pohon.",
         "Beri <strong>Nama</strong>.",
-        "Pilih <strong>Visibilitas</strong>-nya. <strong>Organisasi</strong> membukanya untuk semua orang di tim, dan <strong>Proyek</strong> untuk semua orang dalam satu proyek. Ruang <strong>Pribadi</strong>, <strong>Tim</strong>, dan <strong>Saluran</strong> hanya terbuka bagi orang dan agen yang Anda tambahkan.",
+        "Pilih <strong>Visibilitas</strong>-nya. <strong>Organisasi</strong> membukanya untuk semua orang di tim, dan <strong>Proyek</strong> untuk semua orang dalam satu proyek. Ruang <strong>Pribadi</strong> dan <strong>Kanal</strong> hanya terbuka untuk Anda dan orang serta agen yang Anda tambahkan. Ruang <strong>Tim</strong> juga terbuka bagi agen yang bekerja di kanal tim.",
         "Centang <strong>Agen</strong> mana pun yang boleh membaca dan menulis di dalamnya.",
         "Tekan <strong>Buat ruang</strong>."
       ]
@@ -413,7 +413,7 @@
         "Enter membuka item. Right membuka folder dan Left kembali.",
         "Ketik awal sebuah nama untuk melompat ke sana.",
         "F2 mengganti nama, Delete menghapus setelah bertanya, dan Escape menghapus pilihan.",
-        "Ctrl+A memilih semuanya, Ctrl+I membuka <strong>Dapatkan Info</strong>, dan Ctrl+Shift+N membuat folder baru. Browser mungkin menyimpan Ctrl+Shift+N untuk dirinya sendiri.",
+        "Ctrl+A memilih semuanya dan Ctrl+I membuka <strong>Dapatkan Info</strong>. Shift+N membuat folder baru.",
         "Shift+F10 atau tombol Menu membuka menu item."
       ]
     },
@@ -533,7 +533,7 @@
         "Agen dapat meninjau dokumen sebuah proyek setiap kali seseorang menyimpannya — memeriksa kontrak, memperbarui ringkasan, atau memberi tahu sebuah saluran apa yang berubah."
       ],
       "steps": [
-        "Di Dokumen sebuah proyek, atau di ruang yang dapat dilihat semua orang dalam organisasi, klik kanan folder, dokumen, atau berkas dan pilih <strong>Beri tahu agen saat ini berubah…</strong>.",
+        "Di Dokumen sebuah proyek, atau di ruang yang dapat dilihat semua orang di tim, klik kanan folder, dokumen, atau berkas dan pilih <strong>Beri tahu agen saat ini berubah…</strong>.",
         "Pilih agennya dan saluran tempat ia melaporkan.",
         "Pilih apa yang membangunkannya: dokumen, berkas, atau keduanya, pada <strong>Setiap simpan</strong> atau hanya pada <strong>Saat terbit</strong>.",
         "Atur <strong>Jendela tenang</strong>: berapa lama agen menunggu setelah simpanan pertama, sehingga serangkaian suntingan menjadi satu tinjauan.",

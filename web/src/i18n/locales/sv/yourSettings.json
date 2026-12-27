@@ -197,7 +197,7 @@
       "title": "Byt din profilbild",
       "steps": [
         "Öppna <strong>Dina inställningar</strong> → <strong>Profil</strong>.",
-        "Under <strong>Profilfoto</strong>, tryck på <strong>Ladda upp foto</strong> eller <strong>Byt foto</strong> och välj en PNG-, JPG- eller WebP-fil på upp till 5 MB.",
+        "Under <strong>Profilfoto</strong> trycker du på <strong>Ladda upp foto</strong> och väljer en PNG-, JPG- eller WebP-fil på upp till 5 MB.",
         "Dra bilden för att flytta den och använd reglaget för att zooma. Tryck på <strong>Spara foto</strong>."
       ],
       "after": [
@@ -387,6 +387,18 @@
       "after": [
         "Nessie hoppar över en avisering endast när appen är i fokus och redan visar just den konversationen eller sidan. Annars får du en banderoll i Nessie, och dina registrerade enheter får systemaviseringen.",
         "En tystad konversation skickar ingen push, även när du blir omnämnd. Aviseringen syns fortfarande i din klocka. Tillkännagivanden som administratörer markerar som obligatoriska når dig även från en tystad konversation; se <channels>Kanaler och direktmeddelanden</channels>."
+      ]
+    },
+    "liveProgress": {
+      "title": "Live-framsteg på din telefon",
+      "text": [
+        "Under <strong>Live-framsteg</strong> i <strong>Aviseringar</strong> ser du agenternas arbeten som du följer på din telefon just nu. För att börja följa ett arbete <liveProgress>ber du en agent om live-framsteg</liveProgress>."
+      ],
+      "items": [
+        "Tryck på <strong>Stoppa</strong> bredvid ett arbete för att ta bort det från din telefon. Arbetet fortsätter.",
+        "Stäng av <strong>Låt agenter visa framsteg på min telefon</strong> för att ta bort det som finns där nu och inte tillåta fler.",
+        "Med <strong>Visa meddelandetext</strong> avstängt visar live-framsteg bara hur långt arbetet har kommit, utan dess namn eller steg.",
+        "<strong>Vilotider</strong> och <strong>Fokusläge</strong> håller inte tillbaka det, eftersom du bad om det."
       ]
     },
     "supervisionChoices": {

@@ -3,8 +3,9 @@
 A board has a name, icon, columns and tickets. New board and General settings
 offer no style selector or style description. All boards show their owned
 tickets without requiring an active iteration. The board directory and project
-navigation do not expose iteration planning. Existing iteration records remain
-available to their separate APIs; board creation and update reject `style`.
+navigation do not expose iteration planning, on web, iPhone, iPad or Android.
+Existing iteration records remain available to their separate APIs; board
+creation and update reject `style`.
 The agent's board reader names boards, columns and ticket types without a style;
 its board creation tool has no style input.
 The `20261106160000_remove_board_style` migration drops `boards.style` and

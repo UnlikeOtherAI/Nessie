@@ -68,7 +68,7 @@
     ],
     "after": [
       "De indeling wordt aan het eind van elke verplaatsing of formaatwijziging opgeslagen: de regel onder de titel zegt <strong>Opslaan…</strong>, daarna <strong>Opgeslagen</strong>. <strong>Klaar</strong> sluit alleen het bewerken af, dus er is niets op te slaan of weg te gooien. Heeft iemand anders het dashboard gewijzigd terwijl jij de indeling aanpaste, dan zegt de regel <strong>Zojuist bijgewerkt door iemand anders</strong> en laadt het dashboard opnieuw met hun wijziging.",
-      "Een dashboard houdt een aparte indeling aan voor brede, middelgrote en telefoonschermen. Je past degene aan waar je naar kijkt.",
+      "Een dashboard houdt een aparte indeling aan voor brede, middelgrote en smalle telefoonschermen. Jij past de indeling aan die je op dat moment bekijkt. <strong>Bewerken</strong> en hernoemen worden aangeboden aan de persoon die het dashboard heeft gemaakt, aan iedereen die bewerkrechten heeft gekregen, en aan eigenaars en beheerders van de organisatie. Alle anderen kunnen het alleen lezen.",
       "Een dashboard dat naast een gesprek is geopend, wordt op dezelfde manier ingedeeld, met <strong>Indeling bewerken</strong> en <strong>Klaar</strong>.",
       "Ook in de telefoon- en tabletapps kun je een dashboard indelen: kies <strong>Bewerken</strong> in het menu rechtsboven en sleep een widget aan zijn greep, of gebruik de opties voor verplaatsen en grootte in zijn menu. Een telefoon toont één kolom, waarin je de volgorde en hoogte van widgets wijzigt; op een breder scherm kun je ook de breedte wijzigen en widgets naast elkaar zetten."
     ]
@@ -196,7 +196,7 @@
       "Typ de nieuwe naam en druk op Enter. Escape behoudt de oude naam. In de apps voor telefoon en tablet kies je <strong>Dashboard hernoemen</strong> in het menu rechtsboven."
     ],
     "after": [
-      "Hernoemen kan de persoon die het dashboard heeft gemaakt, en eigenaars en beheerders van de organisatie. Dashboards van een gearchiveerd project kunnen niet worden hernoemd."
+      "Hernoemen kan de persoon die het dashboard heeft gemaakt, iedereen die bewerkrechten heeft gekregen, en eigenaars en beheerders van de organisatie. Dashboards van een gearchiveerd project kunnen niet worden hernoemd."
     ]
   }
 }

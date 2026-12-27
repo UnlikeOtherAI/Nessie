@@ -14,6 +14,7 @@ import { FormDialog } from '../../../shared/FormDialog'
 import { FormField } from '../../../shared/FormField'
 import { languageName } from '../LanguagePicker'
 import { useTemplateRefusal } from './template-errors'
+import { whatsAppTemplateSenders } from './template-model'
 
 /** Submit a WhatsApp template variant to Meta for approval. */
 export const SubmitForApprovalDialog = ({ onClose, template, variant }: {
@@ -27,8 +28,7 @@ export const SubmitForApprovalDialog = ({ onClose, template, variant }: {
   const endpoints = useCommsEndpoints()
   const [category, setCategory] = useState<OutreachProviderCategory>(
     template.purpose === 'marketing' ? 'marketing' : 'utility')
-  const channels = (endpoints.data?.endpoints ?? []).filter((endpoint) =>
-    endpoint.provider === 'whatsapp' && endpoint.whatsAppTemplateSender !== false && endpoint.status === 'active')
+  const channels = whatsAppTemplateSenders(endpoints.data?.endpoints ?? [])
   const [endpointId, setEndpointId] = useState('')
   const chosen = channels.find((channel) => channel.id === endpointId)?.id ?? channels[0]?.id
   const [error, setError] = useState('')

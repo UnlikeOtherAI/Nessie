@@ -1,7 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { SecretResolver } from '@nessie/mcp-manage'
 import type { EncryptionKeyRing } from '@nessie/runtime'
-import type { AuthorizedActionContext, CommsImportHubSpotState } from '@nessie/schemas'
 
 import { CustomerImportError } from '../customer-import/errors.js'
 import type { RemoteSourceFor } from '../customer-import/remote.js'
@@ -19,19 +18,9 @@ export type ImportSourceDeps = {
   now?: () => Date
 }
 
-/** HubSpot data movement is owned by agents through their connector. */
-export const hubSpotImportState = async (
-  _prisma: PrismaClient, _actor: AuthorizedActionContext, _teamId: string,
-): Promise<{ state: CommsImportHubSpotState; account: string | null }> => ({ state: 'not_connected', account: null })
-
-export const hubSpotImportToken = async (
-  _deps: Pick<ImportSourceDeps, 'prisma' | 'encryptionKeyRing'>, _actor: AuthorizedActionContext, _teamId: string,
-): Promise<string> => {
-  throw new CustomerImportError(410, 'HUBSPOT_AGENT_CONNECTOR_ONLY', 'Use the HubSpot agent connector to transfer records.')
-}
-
 /** Every source an import can read from another service, resolved as the person who asks. */
 export const createRemoteSourceFor = (deps: ImportSourceDeps): RemoteSourceFor => async (actor, teamId, ref) => {
+  // Only a read stored before HubSpot moved to its connector still names it (`CustomerImportRemoteSchema`).
   if (ref.kind === 'hubspot') {
     throw new CustomerImportError(410, 'HUBSPOT_AGENT_CONNECTOR_ONLY', 'Use the HubSpot agent connector to transfer records.')
   }

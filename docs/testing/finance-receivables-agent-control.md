@@ -118,8 +118,16 @@ acceptance, recorded evidence and legal finalization are distinct facts.
 
 ## Gaps a program will meet
 
-- A refused preparation returns `FINANCE_NATIVE_RULES_REFUSED` without the
-  failing rule path, so neither a person nor a program learns which fact to fix.
+- A refused preparation returns `FINANCE_NATIVE_RULES_REFUSED`. When dates, the
+  issuer's rule set or an e-invoicing mandate caused it, `details` carries
+  `reason` (`later_rules`, `outside_rules`, `credit_rules_ended`,
+  `credit_rules_differ` or `e_invoicing_required`) and the first and last date the
+  rule set covers. Web, iOS and Android turn the reason into the step to take.
+  Any other refusal still gives no failing rule path, so neither a person nor a
+  program learns which fact to fix.
+- A credit note is judged by the rules its original invoice was issued under.
+  The first GB and CZ rule set ends on 31 December 2026, so an invoice issued
+  under it cannot be credited with a later date, whatever the issuer uses now.
 - `GET /api/tasks/search` needs two characters or a board, type, epic or parent
   filter. Evidence discovery must send a query.
 - Native context discovery is expensive (about 1,900 database transactions per

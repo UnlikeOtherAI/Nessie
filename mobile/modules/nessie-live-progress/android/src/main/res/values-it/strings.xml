@@ -1,0 +1,15 @@
+<resources>
+    <string name="live_progress">Avanzamento in diretta</string>
+    <string name="live_progress_stop">Interrompi</string>
+    <string name="live_progress_state_working">Al lavoro</string>
+    <string name="live_progress_state_waiting">In attesa</string>
+    <string name="live_progress_state_done">Completato</string>
+    <string name="live_progress_state_failed">Non riuscito</string>
+    <string name="live_progress_state_stopped">Interrotto</string>
+    <string name="live_progress_steps">Passaggi</string>
+    <string name="live_progress_tickets">Ticket</string>
+    <string name="live_progress_column_todo">Da fare</string>
+    <string name="live_progress_column_in_progress">In corso</string>
+    <string name="live_progress_column_review">Revisione</string>
+    <string name="live_progress_column_done">Completato</string>
+</resources>

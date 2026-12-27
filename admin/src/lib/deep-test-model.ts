@@ -85,7 +85,7 @@ export type FindingSummary = {
   id: string
   jobId?: string | null
   severity: Severity
-  /** Every finding is a ticket on the project's board; null only until it is written. */
+  /** The finding's ticket on the project's board; null until somebody creates one. */
   ticket: FindingTicket | null
   title: string
   /** Which review track found this issue. */

@@ -63,7 +63,7 @@ export const useFinanceEntities = (enabled = true) =>
     ['finance', 'entities'],
     ENTITIES_PATH,
     FinanceEntityListResponseSchema,
-    { enabled, scopeError: 'Finance entities scope mismatch' },
+    { audience: 'team', enabled, scopeError: 'Finance entities scope mismatch' },
   )
 
 export const createFinanceEntity = (

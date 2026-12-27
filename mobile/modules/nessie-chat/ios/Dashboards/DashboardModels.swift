@@ -106,6 +106,7 @@ struct DashboardDetail: Identifiable {
   let description: String
   let revision: Int
   let viewerCanDelete: Bool
+  let viewerCanEdit: Bool
   let layout: [String: [DashboardRect]]
   let widgets: [DashboardWidget]
   let insights: [DashboardInsight]
@@ -124,6 +125,7 @@ struct DashboardDetail: Identifiable {
     self.projectID = projectID
     self.revision = Int(revision)
     viewerCanDelete = value["viewerCanDelete"].yes
+    viewerCanEdit = value["viewerCanEdit"].yes
     layout = Dictionary(uniqueKeysWithValues: Self.breakpoints.map { name in
       (name, value["layout"][name].items.compactMap(DashboardRect.init))
     })

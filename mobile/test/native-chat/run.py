@@ -15,7 +15,8 @@ def main():
         "chat-read-cache": ["ChatWire", "NativeDeltaCodec", "ChatReadCache"],
         "channels-home": [
             "ChatWire", "Catalogue.generated", "ChatPath", "ChatIdentityArt",
-            "ChannelsHome", "ChannelsHomeData", "ChannelsHomeTree", "ChannelsHomeCache", "ConversationRules",
+            "ChannelsHome", "ChannelsHomeArchived", "ChannelsHomeData", "ChannelsHomeTree", "ChannelsHomeCache",
+            "ConversationRules",
             "ChatCardCatalogue",
         ],
         "agent-conversations": [

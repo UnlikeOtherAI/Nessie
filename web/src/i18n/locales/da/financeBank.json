@@ -16,7 +16,7 @@
   "before": {
     "title": "Før du begynder",
     "text": [
-      "Tilføj kontoen i <financeCash>kassebogen</financeCash>. Matching, import og tilslutning af en bank kræver rollen <strong>Bogholder</strong>; en læser kan kun kigge. Hvis dit team har mere end én virksomhed, viser siderne standardvirksomheden."
+      "Tilføj kontoen i <financeCash>kassebogen</financeCash>. Matching, import og tilslutning af en bank kræver rollen <strong>Bogholder</strong>; en læser kan kun se. Hvis dit team har mere end én virksomhed, viser disse sider den, du valgte i finansoversigten, og nævner den øverst."
     ]
   },
   "connect": {

@@ -462,7 +462,7 @@
       "title": "Gérer l’accès automatique",
       "items": [
         "Désactivez <strong>Ajouter des personnes automatiquement</strong> pour suspendre tous les domaines d’un coup. Confirmez avec <strong>Suspendre les ajouts</strong>.",
-        "Un domaine affiche <strong>En attente du DNS</strong>, <strong>Vérifié — pas encore activé</strong>, <strong>Activé</strong>, <strong>En pause</strong> ou <strong>Libéré</strong>. Les fournisseurs de messagerie personnels ne peuvent pas être utilisés, et chaque sous-domaine est vérifié séparément.",
+        "Un domaine affiche <strong>En attente du DNS</strong>, <strong>Vérifié, pas encore activé</strong>, <strong>Activés</strong>, <strong>En pause</strong> ou <strong>Libéré</strong>. Les fournisseurs de messagerie personnelle ne peuvent pas être utilisés, et chaque sous-domaine est vérifié séparément.",
         "Si un enregistrement DNS ne fonctionne plus, cliquez sur <strong>Émettre un nouvel enregistrement</strong>.",
         "Cliquez sur <strong>Ajouter les personnes déjà présentes</strong> pour ajouter les personnes correspondantes qui ont rejoint plus tôt. L’exécution indique combien ont été vérifiées, correspondent, ajoutées, avaient déjà accès ou ont échoué. <strong>Arrêter les ajouts</strong> la termine et <strong>Relancer</strong> la répète.",
         "Si votre fournisseur de connexion n’accepte plus l’administrateur qui a configuré un domaine, cliquez sur <strong>Autoriser à nouveau</strong>, puis sur le nom de l’équipe.",

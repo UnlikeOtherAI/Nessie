@@ -24,7 +24,7 @@
     "steps": [
       "Na vrhu strani agenta pritisnite <strong>Odpri pogovor</strong>. Pošljite to, pri čemer na mesto, kjer piše [your address], vpišite svoj naslov: „Pošlji e-pošto na [your address] z zadevo Vaše naročilo za catering. Povej, da bomo v petek ob 12:00 dostavili 20 kosil, in podpiši kot kavarna.“",
       "Počakajte na kartico z naslovom <strong>E-pošta za pošiljanje</strong>. Preberite, komu gre, zadevo in sporočilo. Še nič ni poslano.",
-      "Pritisnite <strong>Pošlji e-pošto</strong>. Kartica se zapre, Menu writer nadaljuje in e-pošta gre na vaš naslov."
+      "Pritisnite <strong>Pošlji e-pošto</strong>. Kartica se spremeni v <strong>Dejanje odobreno</strong>, Menu writer nadaljuje in e-pošta gre na vaš naslov."
     ],
     "after": [
       "Kartica, na katero nihče ne odgovori, poteče po 30 minutah, in nič ni poslano."
@@ -34,13 +34,13 @@
     "title": "3. Eno zavrnite",
     "steps": [
       "V istem pogovoru pošljite: „Pošlji e-pošto na isti naslov in sporoči, da je dostava od zdaj naprej brezplačna.“ Pojavi se nova kartica <strong>E-pošta za pošiljanje</strong>.",
-      "Pritisnite <strong>Prekliči</strong>. Kartica se zapre in e-pošta ni poslana. Če želite drugo sporočilo, povejte Menu writer, kaj naj spremeni."
+      "Pritisnite <strong>Prekliči</strong>. Kartica se spremeni v <strong>Zavrnjeno</strong>, e-pošta pa ni poslana. Če želite drugo sporočilo, povejte Menu writerju, kaj naj spremeni."
     ]
   },
   "history": {
     "title": "4. Poiščite svoje odločitve",
     "text": [
-      "Kartica v pogovoru po vašem odgovoru ne ostane. Revizijska sled hrani zapis."
+      "Kartica ostane v pogovoru in pove, kaj je bilo odločeno. Na spletu pove tudi, kdo je odločal in kdaj. Revizijski dnevnik hrani celoten zapis."
     ],
     "steps": [
       "Odprite <strong>Admin</strong>, nato <strong>Varnost</strong>, nato <strong>Revizijska sled</strong>. To zahteva lastnika ali skrbnika organizacije.",

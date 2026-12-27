@@ -41,22 +41,10 @@ internal data class AdminViewer(val raw: JSONObject) {
     val isGuest: Boolean get() = standing == "guest"
     val teamId: String get() = context.text("teamId")
 
-    /** UOA's directory entry of the team this session is on; without one, the memberships name it. */
-    private val listed: JSONObject? get() = raw.rows("uoaTeams").let { rows ->
-        rows.firstOrNull { it.optBoolean("active") }
-            ?: rows.firstOrNull { it.text("teamId") == teamId || it.text("avatarTeamId") == teamId }
-    }
-
-    /** `activeTeam` in `admin/src/lib/teams.ts`: the session's own `context` carries ids only. */
-    val teamName: String get() = listed?.text("label").orEmpty().ifEmpty {
-        raw.rows("memberships").flatMap { it.rows("projects") }.flatMap { it.rows("teams") }
-            .firstOrNull { it.text("teamId") == teamId }?.text("teamName").orEmpty()
-    }
+    // The context carries ids only; the names are in the teams the same answer lists.
+    val teamName: String get() = AdvancedTeam.current(this)?.label.orEmpty()
     val organizationId: String get() = context.text("organizationId")
-    val organizationName: String get() = listed?.text("orgName").orEmpty().ifEmpty {
-        raw.rows("memberships").firstOrNull { it.text("organizationId") == organizationId }
-            ?.text("organizationName").orEmpty()
-    }
+    val organizationName: String get() = AdvancedTeam.current(this)?.organizationName.orEmpty()
     val teamInterface: String get() = context.text("teamInterface")
     val providerType: String get() = auth.text("providerType")
     val isUoa: Boolean get() = providerType == "uoa"

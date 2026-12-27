@@ -25,7 +25,7 @@ export function isComposeSheet(address: string): boolean {
   const [path, query] = address.split(/\?(.*)/s, 2)
   if (!path || address.includes('#') || /[\\\u0000-\u001f]/.test(address)) return false
   if (path === '/compose/channel') return !query || /^projectId=[^&]+$/.test(query)
-  return /^(?:\/account-menu|\/compose\/(project|ticket|clients-(?:list|contacts|channel|intro)))$/.test(path)
+  return /^(?:\/account-menu|\/compose\/(project|ticket|website|clients-(?:list|contacts|channel|intro)))$/.test(path)
 }
 
 /** Version 2 shares the SwiftUI shell's route and query decisions. */

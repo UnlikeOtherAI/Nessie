@@ -53,7 +53,7 @@
       },
       {
         "term": "Korak agenta",
-        "meaning": "Agent opravi del dela. Izberite agenta in <strong>Kanal</strong>, napišite <strong>Navodilo</strong> in, če želite, <strong>Zadevo (neobvezno)</strong>, kratko ime opravila. Zadeva ne začne nove niti: agent odgovori v kanalu."
+        "meaning": "Agent opravi del dela. Izberite agenta in <strong>Kanal</strong>, napišite <strong>Navodilo</strong> in, če želite, <strong>Ime opravila (neobvezno)</strong>, kratko ime opravila. Ime ne začne nove niti: agent odgovori v kanalu."
       },
       {
         "term": "Spletno iskanje in Spletni prenos",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Pošiljanje sporočila",
-        "meaning": "Objavi določeno sporočilo brez zagona agenta. Nima lastnih polj: pod <strong>Napredni JSON</strong> dodajte <code>body</code> in <code>channelId</code>. Id kanala je zadnji del njegovega naslova."
+        "meaning": "Objavi določeno sporočilo, ne da bi zagnal agenta. Izberite <strong>Kanal</strong> in napišite <strong>Sporočilo</strong>. Zagnano dejanje objavi kot vi, zato seznam prikaže samo kanale, v katerih lahko objavljate: tiste, ki ste se jim pridružili in niso omejeni na skrbnike."
       },
       {
         "term": "Preoblikovanje",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Preizkusite delovni tok",
     "steps": [
-      "V oblikovalniku izberite <strong>Preizkusni zagon</strong>. Nessie shrani delovni tok, ga namesti, če še ni nameščen, in začne zagon.",
+      "V oblikovalniku izberite <strong>Preizkusni zagon</strong>. Nessie shrani potek dela, ga namesti, če še ni nameščen, in zažene to, kar ste pravkar shranili.",
       "Spremljajte korake na platnu. Izberite korak, da vidite njegov <strong>Zadnji preizkusni zagon</strong>, z rezultatom, napako in izhodom."
     ],
     "after": [
-      "Preizkusni zagon je pravi zagon. Pošiljajo se sporočila, agenti delajo in shranjene vrednosti se spremenijo. Če je to pomembno, ga usmerite na preizkusni kanal."
+      "Preizkusni zagon je pravi zagon. Sporočila se pošljejo, agenti delajo in shranjene vrednosti se spremenijo. Če je to pomembno, ga usmerite v preizkusni kanal. Preizkusni zagon ne spremeni tega, kar izvaja namestitev: njeni sprožilci in <strong>Zaženi zagon</strong> ohranijo različico, s katero je bila nameščena."
     ]
   },
   "install": {

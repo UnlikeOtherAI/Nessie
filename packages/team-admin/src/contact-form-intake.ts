@@ -153,11 +153,10 @@ const holdSubmission = async (db: NewsletterDb, submissionId: string, lock: bool
   const [row] = await db.$queryRaw<Held[]>(Prisma.sql`
     SELECT s.id, s.marketing, s.email, s.form_id AS "formId", s.team_id AS "teamId",
       s.organization_id AS "organizationId", s.subscriber_list_joined_at AS "subscriberListJoinedAt",
-      f.list_id AS "listId"
+      s.list_id AS "listId"
       FROM contact_form_submissions s
-      JOIN contact_forms f ON f.id = s.form_id
      WHERE s.id = ${submissionId}::uuid
-     ${lock ? Prisma.sql`FOR UPDATE OF s` : Prisma.empty}
+     ${lock ? Prisma.sql`FOR UPDATE` : Prisma.empty}
   `)
   return row ?? null
 }
@@ -181,7 +180,7 @@ export const peekContactFormMarketingConfirmation = async (
  * The person pressed the link: a `pending` submission's marketing is
  * `confirmed`, and the worker writes their consent as `confirmed` from
  * `contact_form`. As a signup's confirmation is, it is also their own
- * *Subscribe again*: it lifts the stops they asked for on the form's list and
+ * *Subscribe again*: it lifts the stops they asked for on the submission's list and
  * on every newsletter of the team; a bounce stays. Nothing here ever records
  * `declined`.
  */

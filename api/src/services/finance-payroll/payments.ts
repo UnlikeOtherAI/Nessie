@@ -69,7 +69,7 @@ export async function validatePayment(tx: Prisma.TransactionClient, period: Payr
     return period.id
   }
   const scope = await tx.payrollBook.findUniqueOrThrow({ where: { id: period.bookId },
-    select: { organizationId: true, teamId: true } })
+    select: { organizationId: true, teamId: true, entityKey: true } })
   if (command.paidOn > cashBusinessDate(new Date(), await paymentTimezone(tx, scope))) return invalid()
   if (command.entryIds.some(id => settled.has(id))) return conflict()
   const entries = await tx.payrollEntry.findMany({

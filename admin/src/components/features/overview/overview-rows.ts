@@ -55,7 +55,8 @@ export const overviewRow = (item: AdminOverviewItem, teamName: TeamNames): Overv
     case 'work_waiting_for_computer':
       return {
         detail: copy('overview.computer.detail'),
-        href: `/admin/automations/triggers/${encodeURIComponent(item.triggerId)}#machine-access`,
+        // Computers is where a computer is brought back or switched on for the agent.
+        href: '/admin/computers',
         id: `waiting:${item.triggerId}`,
         title: copy('overview.computer.title', { count: item.tickets, triggerName: item.triggerName }),
         tone: 'stopped',

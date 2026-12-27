@@ -9,7 +9,7 @@
     "items": [
       "Organisaation <strong>Omistaja</strong> tai <strong>Ylläpitäjä</strong> hallinnoi organisaatiota ja sen tiimejä. Molemmilla on samat hallintaoikeudet. Vain omistaja voi luovuttaa omistajuuden.",
       "Yhden tiimin omistaja tai ylläpitäjä hallinnoi tiimin ihmisiä: jäseniä, vieraita ja valvottuja jäseniä. Katso <people>Ihmiset ja kirjautuminen</people>.",
-      "<strong>Laskutuksen hallinnoija</strong> näkee organisaation yhteisen luottosaldon ja voi tehdä maksuja. Katso <billing>Laskutus</billing>."
+      "Kohdassa, jossa Nessie sanoo <strong>Laskutuksen hallinnoija</strong>, tarkoitetaan organisaation omistajaa tai ylläpitäjää. Vain he näkevät yhteisen krediittisaldon ja voivat tehdä maksuja. Katso <billing>Laskutus</billing>."
     ]
   },
   "where": {

@@ -27,6 +27,7 @@ export {
   listMicrosoftBusyBlocks,
   listMicrosoftCalendars,
   listMicrosoftEvents,
+  microsoftEventReachesOthers,
   MicrosoftCalendarShapeError,
   respondToMicrosoftEvent,
   updateMicrosoftEvent,

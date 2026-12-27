@@ -197,7 +197,7 @@
       "title": "Ihr Profilfoto ändern",
       "steps": [
         "Öffnen Sie <strong>Ihre Einstellungen</strong> → <strong>Profil</strong>.",
-        "Wählen Sie unter <strong>Profilfoto</strong> die Option <strong>Foto hochladen</strong> oder <strong>Foto ersetzen</strong> und wählen Sie eine PNG-, JPG- oder WebP-Datei mit bis zu 5 MB.",
+        "Drücken Sie unter <strong>Profilfoto</strong> auf <strong>Foto hochladen</strong> und wählen Sie eine PNG-, JPG- oder WebP-Datei bis 5 MB.",
         "Ziehen Sie das Bild, um es zu verschieben, und verwenden Sie den Schieberegler zum Zoomen. Wählen Sie <strong>Foto speichern</strong>."
       ],
       "after": [
@@ -387,6 +387,18 @@
       "after": [
         "Nessie überspringt eine Benachrichtigung nur, wenn die App im Vordergrund ist und genau diese Unterhaltung oder Seite bereits zeigt. Anderswo in Nessie erhalten Sie einen Banner, und Ihre registrierten Geräte erhalten die Systembenachrichtigung.",
         "Eine stummgeschaltete Unterhaltung sendet keine Push-Nachricht, auch wenn Sie erwähnt werden. Die Warnung erscheint trotzdem in Ihrer Glocke. Ankündigungen, die Administratoren als verpflichtend markieren, erreichen Sie auch aus einer stummgeschalteten Unterhaltung; siehe <channels>Kanäle und Direktnachrichten</channels>."
+      ]
+    },
+    "liveProgress": {
+      "title": "Live-Fortschritt auf Ihrem Handy",
+      "text": [
+        "Unter <strong>Live-Fortschritt</strong> in <strong>Benachrichtigungen</strong> sehen Sie die Arbeiten der Agenten, die Sie gerade auf Ihrem Handy verfolgen. Um eine Arbeit zu verfolgen, <liveProgress>bitten Sie einen Agenten um Live-Fortschritt</liveProgress>."
+      ],
+      "items": [
+        "Drücken Sie neben einer Arbeit auf <strong>Stoppen</strong>, um sie von Ihrem Handy zu nehmen. Die Arbeit läuft weiter.",
+        "Schalten Sie <strong>Agenten dürfen Fortschritt auf meinem Handy zeigen</strong> aus, um das, was jetzt dort ist, zu entfernen und keine weiteren zuzulassen.",
+        "Mit ausgeschaltetem <strong>Nachrichtentext anzeigen</strong> zeigt der Live-Fortschritt nur, wie weit die Arbeit ist, ohne ihren Namen und ihre Schritte.",
+        "<strong>Ruhezeiten</strong> und <strong>Fokusmodus</strong> halten ihn nicht zurück, weil Sie ihn angefordert haben."
       ]
     },
     "supervisionChoices": {

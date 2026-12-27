@@ -479,7 +479,7 @@
         },
         "channelsInbox": {
           "title": "Kanal gelen kutusu",
-          "covers": "Okunmamışlar, odalar, doğrudan mesajlar, yanıt zincirleri ve arama; okundu olarak işaretleme ve yanıtlama."
+          "covers": "Okunmamışlar, odalar, doğrudan mesajlar, konular ve arama; okundu olarak işaretleme, yanıtlama ve bir kanaldan ayrılma."
         },
         "calendar": {
           "title": "Takvim",

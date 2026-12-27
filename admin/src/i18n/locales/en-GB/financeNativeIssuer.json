@@ -4,8 +4,9 @@
   "identity": "Business identity",
   "commercial": "Contact and register details",
   "countryAndRules": "Country, currency and rules",
-  "countryHint": "Choose the business entity’s issuing country across all 27 EU Member States and the UK, its currency, and the 2026 ruleset.",
-  "supportedBounds": "The 2026 rules cover domestic standard, reduced, zero, exempt and non-registered invoices, intra-EU B2B reverse charge, outside-scope exports, and foreign-currency local VAT conversion across all 27 EU countries and the UK.",
+  "countryRules": "{{country}} ({{code}}): EU and UK invoicing rules, {{from}} to {{through}}",
+  "countryHint": "Choose the country the business entity issues from, its currency, and the rule set for its documents. Each rule set shows the dates it covers.",
+  "supportedBounds": "The EU and UK rule sets cover domestic standard, reduced and zero-rate invoices, invoices from businesses that are not VAT registered, intra-EU B2B reverse charge, outside-scope exports, and VAT converted to local currency. The older UK and Czech domestic rule sets cover only domestic invoices at the standard rate or from businesses that are not VAT registered.",
   "vat": "Dated VAT status",
   "datedHint": "Record the actual validity dates. An unknown end date is different from no end date. Use YYYY-MM-DD.",
   "ukTaxPoint": "UK VAT tax point",
@@ -99,8 +100,8 @@
       "eu_branch": "EU registered branch"
     },
     "rules": {
-      "GB": "UK domestic business documents — 2026",
-      "CZ": "Czech domestic business documents — 2026",
+      "GB": "UK domestic documents only: older rules, {{from}} to {{through}}",
+      "CZ": "Czech domestic documents only: older rules, {{from}} to {{through}}",
       "retained": "Retain saved rules (unsupported)"
     },
     "territory": {
@@ -208,10 +209,10 @@
     "prefillAction": "Prefill from business entity"
   },
   "jurisdiction": {
-    "title": "{{country}} ({{code}}) — 2026 invoicing legislation",
+    "title": "{{country}} ({{code}}): invoicing legislation",
     "none": "None",
     "eInvoicingPdfAllowed": "PDF permitted (domestic B2B)",
-    "eInvoicingMandate": "2026 e-invoicing mandate",
+    "eInvoicingMandate": "E-invoicing mandate",
     "currency": "Statutory currency",
     "standardVat": "Standard VAT",
     "reducedVat": "Reduced VAT rates",

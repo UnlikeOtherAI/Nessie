@@ -197,7 +197,7 @@
       "title": "Profilkép módosítása",
       "steps": [
         "Nyissa meg az <strong>Az Ön beállításai</strong> → <strong>Profil</strong> részt.",
-        "A <strong>Profilkép</strong> alatt nyomja meg a <strong>Fénykép feltöltése</strong> vagy a <strong>Fénykép cseréje</strong> gombot, és válasszon legfeljebb 5 MB-os PNG, JPG vagy WebP fájlt.",
+        "A <strong>Profilkép</strong> alatt nyomja meg a <strong>Fénykép feltöltése</strong> gombot, és válasszon PNG, JPG vagy WebP fájlt, legfeljebb 5 MB-ot.",
         "Húzza a képet a mozgatáshoz, a csúszkával nagyítson. Nyomja meg a <strong>Fénykép mentése</strong> gombot."
       ],
       "after": [
@@ -387,6 +387,18 @@
       "after": [
         "A Nessie csak akkor hagy ki egy értesítést, ha az alkalmazás előtérben van, és már pontosan azt a beszélgetést vagy oldalt mutatja. Máshol a Nessie-ben banner jelenik meg, a regisztrált eszközei pedig a rendszerértesítést kapják.",
         "A némított beszélgetés nem küld push-értesítést, akkor sem, ha megemlítik Önt. A riasztás továbbra is megjelenik a harangikonnál. Az adminok által kötelezőnek jelölt közlemények a némított beszélgetésből is eljutnak Önhöz; lásd: <channels>Csatornák és közvetlen üzenetek</channels>."
+      ]
+    },
+    "liveProgress": {
+      "title": "Élő haladás a telefonodon",
+      "text": [
+        "Az <strong>Értesítések</strong> alatti <strong>Élő haladás</strong> részben látod az ügynökök munkáit, amelyeket most követsz a telefonodon. Egy munka követésének elindításához <liveProgress>kérj egy ügynöktől élő haladást</liveProgress>."
+      ],
+      "items": [
+        "Egy munka mellett nyomd meg a <strong>Leállítás</strong> gombot, hogy eltávolítsd a telefonodról. A munka tovább folytatódik.",
+        "Kapcsold ki az <strong>Ügynökök haladást mutathatnak a telefonomon</strong> lehetőséget, hogy eltávolítsd, ami most ott van, és ne engedj többet.",
+        "Ha az <strong>Üzenetszöveg megjelenítése</strong> ki van kapcsolva, az élő haladás csak azt mutatja, hol tart a munka, a neve és a lépései nélkül.",
+        "A <strong>Csendes időszak</strong> és a <strong>Fókuszmód</strong> nem tartja vissza, mert te kérted."
       ]
     },
     "supervisionChoices": {

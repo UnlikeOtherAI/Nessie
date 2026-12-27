@@ -134,7 +134,7 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
     return createApiResponse({ cancelled: true })
   })
 
-  /** The board's column badges, card dots, and whether its column menu offers "Start work with an agent…". */
+  /** The board's column badges and card dots. */
   app.get('/api/v1/tasks/projects/:projectId/boards/:boardId/ticket-work', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply

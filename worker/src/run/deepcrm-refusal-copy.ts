@@ -62,8 +62,8 @@ export const deepCrmToolChangedSentence = (toolName: string): string =>
 
 /** The tool is unchanged, but this agent no longer holds it — a class change or a revoked grant. */
 export const deepCrmGrantGoneSentence = (toolName: string, agentId: string): string =>
-  `DeepCRM changed \`${toolName}\` since this run started; it now needs a grant from an owner — the agent's `
-  + `Access tab, [Access](/agents/${agentId}?tab=access).`
+  `DeepCRM changed \`${toolName}\` since this run started; it now needs a grant from an owner, in Advanced → `
+  + `Access on the agent's page: [Access](/agents/${agentId}?tab=access).`
 
 /** Nessie's one addition to DeepCRM's own `POLICY_DENIED` answer. */
 export const deepCrmPolicyDeniedSentence = (person: string): string =>

@@ -1,12 +1,14 @@
 import { FinanceCashResultSchema } from '@nessie/schemas/finance-cash'
 import {
-  accountantMonth, accountantPackageFilename, FinanceCashHomeSchema, FinanceCashOverviewSchema,
-  FinanceCashReportPageSchema, MonthEndChecklistSchema, type AccountantPackageModel, type FinanceReportPeriod,
+  accountantMonth, accountantPackageFilename, effectiveAccountantModels, FinanceCashHomeSchema,
+  FinanceCashOverviewSchema, FinanceCashReportPageSchema, MonthEndChecklistSchema,
+  type AccountantPackageModel, type FinanceReportPeriod,
 } from '@nessie/schemas/finance-cash-reports'
 import type { ApiClient } from '@nessie/client-core'
 import { readTeamContentContext, runInAdmittedTeamContent } from '../../lib/team-content-context'
 import { readExportBytes, saveDownloadBlob } from '../../lib/uploads'
 import { buildQueryString, withQueryParams } from '../../lib/url'
+import { financeBookPath } from '../finance-entities/book-scope'
 import { useScopedFinanceRead } from '../finance-shared/read'
 
 const base = '/api/v1/finance/cash/reports'
@@ -39,16 +41,26 @@ export const freezeCashReport = (api: ApiClient, period: FinanceReportPeriod, ca
 
 export async function downloadCashReport(
   id: string, format: 'csv' | 'json', period: FinanceReportPeriod, token: string | null, canUse: () => boolean,
+  entityId: string | null,
 ) {
   const context = readTeamContentContext()
   await runInAdmittedTeamContent(context, async () => {
     if (!canUse()) throw new Error('Report unavailable')
     const bytes = Uint8Array.from(await readExportBytes(
-      `${base}/exports/${encodeURIComponent(id)}/${format}`, token, 32 * 1024 * 1024, context,
+      financeBookPath(`${base}/exports/${encodeURIComponent(id)}/${format}`, entityId), token, 32 * 1024 * 1024, context,
     ))
     await saveDownloadBlob(new Blob([bytes], { type: format === 'csv' ? 'text/csv' : 'application/json' }),
       `cash-report-${period.since}--${period.until}.${format}`, context)
   })
+}
+
+/**
+ * The package to download for a month: the one that was chosen, or the internal one when that country
+ * has no package for this month, so changing the month never hides the download.
+ */
+export const accountantModelFor = (month: string, chosen: string) => {
+  const models = effectiveAccountantModels(month)
+  return models.find(model => model.id === chosen) ?? models.find(model => !model.country)
 }
 
 export const monthlyPackageDownload = (model: AccountantPackageModel, month: string, payroll: boolean) => ({

@@ -15,7 +15,7 @@
     "title": "Áður en þú byrjar",
     "items": [
       "Þú þarft að vera meðlimur í samtalinu og það þarf a.m.k. eina aðra manneskju. Minnispunktur til sjálfs þín er ekki með símtalshnapp.",
-      "Í samtali við agent heitir hnappurinn <strong>Hringdu í aðstoðarmanninn þinn</strong>, sem er raddsímtal við agentinn. Sjá <voice>raddsímtöl</voice>.",
+      "Í samtali við umboðsmann byrjar hnappurinn raddsímtal við þann umboðsmann. Í einkasamtali þínu við Personal Assistant stendur á honum <strong>Hringdu í aðstoðarmanninn þinn</strong>; við hvern annan umboðsmann stendur <strong>Raddsímtal</strong>. Sjá <voice>raddsímtöl</voice>.",
       "Teymið þitt þarf símtalsþjónustu og sumar þjónustur krefjast þess að aðgangurinn þinn sé tengdur. Sjá kaflana hér að neðan."
     ]
   },

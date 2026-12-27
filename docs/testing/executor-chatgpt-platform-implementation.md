@@ -10,7 +10,7 @@ Real OAuth and inference remain unverified; no authentication override was insta
 
 `personalChatgptDeploymentAvailable` (`@nessie/team-admin`) admits the known local,
 self-hosted and hosted server modes. The delegation routes still require live
-owner/team authority, and the Connected accounts › AI plans section follows the
+owner/team authority, and the Connected accounts › AI inference provider tab follows the
 server’s `chatgptAvailable` response. Its existing render check covers both an
 available setup doorway and a refused deployment:
 `node scripts/run-tests.mjs ui test/personal-chatgpt-section.test.tsx` in `admin/`.

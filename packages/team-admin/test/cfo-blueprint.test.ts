@@ -20,6 +20,16 @@ test('CFO uses ordinary defaults and normal explicit grants', () => {
   }
 })
 
+test('CFO instructions name only tools that exist and no internal address', () => {
+  const prompt = CFO_BLUEPRINT.buildSystemPrompt({} as never)
+  const known = new Set(BUILTIN_TOOL_DEFINITIONS.map((entry) => entry.id))
+  const named = [...prompt.matchAll(/\b[a-z0-9]+(?:_[a-z0-9]+)+\b/g)].map((match) => match[0])
+  assert.deepEqual(named, ['mail_send_to_finance'])
+  for (const id of named) assert.equal(known.has(id), true, id)
+  assert.doesNotMatch(prompt, /\/api\//)
+  assert.match(prompt, /no tool that reads or changes them/)
+})
+
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 dbTest('CFO bootstrap preserves explicit grants without introducing financial tool bans', async (t) => {

@@ -154,7 +154,7 @@
   "signIn": {
     "title": "Autentificări și parole",
     "items": [
-      "<strong>Autentificați-vă o dată.</strong> Deschideți conversația cu dvs. înșivă, apăsați <strong>Browser</strong>, alegeți <strong>Echipă</strong> și autentificați-vă în contul respectiv, așa cum faceți întotdeauna. Nessie vă cere să confirmați că autentificarea este partajată cu toată echipa. De atunci, agenții cu acces la browser lucrează în acel cont.",
+      "<strong>Conectați-vă o singură dată.</strong> Deschideți conversația cu dvs. înșivă, apăsați <strong>Browser</strong>, alegeți <strong>Echipă</strong> și conectați-vă la cont cum faceți de obicei. Nessie vă cere să confirmați că autentificarea este partajată cu toată echipa. De atunci, agenții cu acces la browser lucrează în acel cont. Autentificările din propriul browser nu se copiază în echipă.",
       "<strong>Personalul rămâne personal.</strong> Alegeți <strong>Personal</strong> pentru conturile dvs. proprii. Ele sunt folosite doar în conversațiile dvs. private cu propriii agenți.",
       "<strong>Parolele rămân la oameni.</strong> Când o pagină cere o parolă sau un cod, agentul vi le cere printr-un card în conversație. Ce tastați ajunge direct în câmpul din pagina respectivă; agentul nu îl vede niciodată, iar acesta nu este păstrat în conversație."
     ]

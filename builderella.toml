@@ -413,8 +413,7 @@ artifacts = [".artifacts/ios-app/*.app.zip"]
 hosts = ["macos-aarch64"]
 requires = ["xcode>=16"]
 cpu = 2
-# Two targets compile at a time: four together went over 16 GiB.
-memory = "17GiB"
+memory = "8GiB"
 timeout = "90m"
 # Not Xcode's build folder: it holds full paths, and every job has a folder of its own.
 caches = [{ name = "node-modules", path = "node_modules", scope = "project" }]

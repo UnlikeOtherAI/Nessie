@@ -9,7 +9,7 @@
     "items": [
       "Kuruluşun bir <strong>Sahibi</strong> veya <strong>Yöneticisi</strong> kuruluşu ve ekiplerini yönetir. İkisi de aynı yönetim yetkilerine sahiptir. Sahipliği yalnızca sahip devredebilir.",
       "Bir ekibin sahibi veya yöneticisi, o ekibin kişilerini yönetir: üyelerini, konuklarını ve denetlenen üyelerini. Bkz. <people>Kişiler ve oturum açma</people>.",
-      "Bir <strong>faturalandırma yöneticisi</strong>, kuruluşun ortak kredi bakiyesini görebilir ve ödeme yapabilir. Bkz. <billing>Faturalandırma</billing>."
+      "Nessie <strong>faturalandırma yöneticisi</strong> dediğinde, bir kuruluş sahibi ya da yönetici kastedilir. Paylaşılan kredi bakiyesini görebilen ve ödeme yapabilen yalnızca onlardır. Bkz. <billing>Faturalandırma</billing>."
     ]
   },
   "where": {

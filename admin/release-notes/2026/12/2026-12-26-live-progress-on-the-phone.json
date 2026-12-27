@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Follow an agent's work live on your phone",
+  "changes": [
+    "Ask any agent for live progress, for example \"give me live progress on the release\", and a notification on your phone moves with the work until it is done. It follows the agent's checklist or the tickets you name, and shows how far they are and the current step.",
+    "On an iPhone it is a Live Activity on the Lock Screen and in the Dynamic Island. On Android it is a progress notification that stays in place. Android 16 also shows it as a Live Update in the status bar.",
+    "Settings, Notifications has a Live progress section on the web, iPhone and Android. It lists what is on your phone now, each with Stop, and has a switch for all of it."
+  ]
+}

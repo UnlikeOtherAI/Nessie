@@ -76,7 +76,8 @@ test('own receipt goes to review, returns, then becomes one unposted receipt wit
   actor = accountant
   const pending = async () => (await app.inject(queue + '/count')).json().data.pending
   assert.equal(await pending(), 1)
-  assert.equal((await app.inject(queue)).json().data.rows[0].id, id)
+  const awaiting = (await app.inject(queue)).json().data.rows[0]
+  assert.deepEqual([awaiting.id, awaiting.entityId], [id, null], 'a team without businesses has none to name')
   const returned = { revision: 1, reason: 'Which journey?' }
   for (let attempt = 0; attempt < 2; attempt++) assert.equal((await post(queue + '/' + id, returned)).statusCode, 200)
   const history = (base: string, query = '?id=' + id) => app.inject({ url: base + query,
@@ -84,6 +85,7 @@ test('own receipt goes to review, returns, then becomes one unposted receipt wit
   actor = person
   const original = (await history(me)).json().data.rows[0]
   assert.equal(original.reason, returned.reason)
+  assert.equal('entityId' in original, false, 'an employee is not told about the team\'s books')
   assert.deepEqual(original.returns, [])
   const corrected = { ...facts, label: 'Client visit', date: '2026-10-17', money: { currency: 'GBP', amount: '15.30' },
     paidBy: 'company', merchant: null, vatAmount: null }

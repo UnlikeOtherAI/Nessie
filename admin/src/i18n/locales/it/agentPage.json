@@ -113,6 +113,7 @@
     "newDescription": "Un nuovo agente, non ancora salvato. Crea agente lo salva.",
     "newTitle": "Nuova pagina agente",
     "tabTitle": "Scheda {{tab}} della pagina dell'agente",
+    "surfaceTitle": "{{surface}} in {{advanced}} nella pagina dell’agente",
     "helpTitle": "Aiuto per questo agente",
     "helpBody": "Le schede mostrano istruzioni, accesso e impostazioni dell’agente. Se puoi modificarlo, le modifiche vengono salvate automaticamente. Il Designer di agenti può aiutarti quando è disponibile."
   },
@@ -123,7 +124,7 @@
     "homeConversation": "La tua conversazione con lui è privata, e lì lavora con le tue autorizzazioni."
   },
   "config": {
-    "effort": "Ragionamento",
+    "effort": "Sforzo di ragionamento",
     "effortHelp": "Quanto pensa il modello. Non limita la spesa che un'attività può spendere.",
     "personalEffortRequired": "Questo modello ChatGPT richiede ragionamento. Seleziona un livello supportato o un altro modello.",
     "effortHints": {

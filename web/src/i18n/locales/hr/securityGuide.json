@@ -100,7 +100,7 @@
       "Otvorite <strong>Sigurnost</strong> → <strong>Nessie MCP</strong>.",
       "Pročitajte <strong>Programi prijavljeni kao vi</strong>: svaki program, je li <strong>Aktivno</strong>, <strong>Isteklo</strong> ili <strong>Opozvano</strong>, i kada istječe.",
       "Pritisnite program da vidite što smije raditi, koje timove i poštanske sandučiće smije doseći i kada je zadnji put korišten.",
-      "Da biste završili njegov pristup, pritisnite <strong>Opozovi</strong>."
+      "Da završite njegov pristup, pritisnite <strong>Opozovi</strong> i potvrdite."
     ],
     "after": [
       "Pristup traje do prikazanog datuma, ili dok se ne opozove, ili dok ne prođe 90 dana bez korištenja.",
@@ -151,8 +151,8 @@
   "verify": {
     "title": "Provjerite i izvezite revizijski zapisnik",
     "steps": [
-      "Pritisnite <strong>Provjeri cjelovitost</strong>. Provjerava se svaki zapis organizacije u odnosu na onaj prije njega.",
-      "Pročitajte rezultat. Piše jesu li svi zapisi provjereni, koliko je starijih koji prethode provjeri i ne mogu se provjeriti, ili gdje se trag ne podudara. Pritisnite <strong>Otvori taj zapis</strong> da ga vidite.",
+      "Pritisnite <strong>Provjeri cjelovitost</strong>. Zapisi svih timova u organizaciji povezani su u jedan lanac, pa se provjerava svaki zapis tog lanca u odnosu na prethodni. Brojevi u rezultatu odnose se samo na dnevnik odabranog tima.",
+      "Pročitajte rezultat. On kaže jesu li svi zapisi provjereni, koliko je starijih koji su nastali prije provjere i ne mogu se provjeriti, ili gdje se trag ne podudara. Pritisnite <strong>Otvori taj zapis</strong> da ga vidite. Neusklađenost u zapisu drugog tima prijavljuje se bez navođenja tog tima.",
       "Da biste uzeli kopiju, postavite filtre i pritisnite <strong>Izvoz</strong>. Dobit ćete CSV datoteku sa svakim odgovarajućim zapisom, ili sa svima ako nijedan filtar nije postavljen."
     ],
     "after": [

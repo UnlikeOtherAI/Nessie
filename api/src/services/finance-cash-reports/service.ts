@@ -7,14 +7,14 @@ import {
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { canUseFinanceCashAction } from '../finance-cash/service.js'
 import { cashAmount, FinanceCashError } from '../finance-cash/values.js'
-import { DEFAULT_FINANCE_ENTITY_KEY, financeBookKeyWhere, type FinanceTenantScope } from '../finance-entities/scope.js'
+import { financeBookKeyWhere, resolveFinanceBookScope, type FinanceBookKeyScope, type FinanceEntityRef } from '../finance-entities/scope.js'
 import { FinanceNativeAccessError, prepareFinanceNativeAccess, type PreparedFinanceNativeAccess } from '../finance-native-access.js'
 import { cashBalances, cashPeriodSources, cashReportPeriodKey } from './read.js'
 import {
   exportReceivables, exportStatements, prepareReceivableExport, type ReadCashReportPayables,
 } from './sections.js'
 
-type Scope = FinanceTenantScope
+type Scope = FinanceBookKeyScope
 const bookFor = (tx: Prisma.TransactionClient, scope: Scope) => tx.financeCashBook.findUnique({
   where: financeBookKeyWhere(scope), select: { id: true, reportingTimezone: true },
 })
@@ -115,12 +115,11 @@ export async function readCashReport(db: PrismaClient, actor: AuthorizedActionCo
 }
 
 export async function freezeCashReport(db: PrismaClient, actor: AuthorizedActionContext, key: string,
-  period: FinanceReportPeriod, readPayables?: ReadCashReportPayables) {
+  period: FinanceReportPeriod, readPayables?: ReadCashReportPayables, entityRef?: FinanceEntityRef) {
   const view = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_cash', action: 'view' })
   const create = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_cash', action: 'create' },
     undefined, { pairedPreparation: true })
   const { organizationId, teamId, sponsorUserId: actorId } = create
-  const scope = { organizationId, teamId }
   const periodKey = cashReportPeriodKey(period)
   const receivableAccess = await prepareReceivableExport(db, actor)
   let usedReceivableAuthority = false
@@ -131,6 +130,7 @@ export async function freezeCashReport(db: PrismaClient, actor: AuthorizedAction
       for (const access of [create, view, ...(receivableAccess ?? [])]) await access.lockForCommit(tx)
       await view.consume(tx)
       await create.consume(tx)
+      const { entityId, ...scope } = await resolveFinanceBookScope(tx, { organizationId, teamId, ...entityRef })
       let book = await bookFor(tx, scope)
       if (!book) {
         if (!receivableAccess) throw new FinanceCashError('not_found')
@@ -138,7 +138,7 @@ export async function freezeCashReport(db: PrismaClient, actor: AuthorizedAction
         usedReceivableAuthority = true
         if (!await nativeLedgerFor(tx, scope)) throw new FinanceCashError('not_found')
         book = await tx.financeCashBook.create({
-          data: { ...scope, entityKey: DEFAULT_FINANCE_ENTITY_KEY }, select: { id: true, reportingTimezone: true },
+          data: { ...scope, entityId }, select: { id: true, reportingTimezone: true },
         })
       }
       const existing = await tx.financeCashReportExport.findUnique({

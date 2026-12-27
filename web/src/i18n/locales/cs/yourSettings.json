@@ -197,7 +197,7 @@
       "title": "Změňte profilovou fotku",
       "steps": [
         "Otevřete <strong>Vaše nastavení</strong> → <strong>Profil</strong>.",
-        "V části <strong>Profilová fotka</strong> stiskněte <strong>Nahrát fotografii</strong>, nebo <strong>Nahradit fotografii</strong> a vyberte soubor PNG, JPG nebo WebP do 5 MB.",
+        "Pod <strong>Profilová fotka</strong> stiskněte <strong>Nahrát fotografii</strong> a vyberte soubor PNG, JPG nebo WebP o velikosti až 5 MB.",
         "Přetažením obrázek posuňte a posuvníkem přiblížíte. Stiskněte <strong>Uložit fotku</strong>."
       ],
       "after": [
@@ -387,6 +387,18 @@
       "after": [
         "Nessie vynechá oznámení jen tehdy, když je aplikace v popředí a už zobrazuje přesně tuto konverzaci nebo stránku. Jinde v Nessie dostanete banner a vaše registrovaná zařízení dostanou systémové oznámení.",
         "Ztlumená konverzace neposílá push, ani když jste zmíněni. Upozornění se stále objeví ve vašem zvonku. Oznámení, která správci označí jako povinná, se k vám dostanou i z ztlumené konverzace; viz <channels>Kanály a přímé zprávy</channels>."
+      ]
+    },
+    "liveProgress": {
+      "title": "Živý průběh na vašem telefonu",
+      "text": [
+        "V části <strong>Oznámení</strong> pod <strong>Živý průběh</strong> vidíte práce agentů, které teď sledujete ve svém telefonu. Chcete-li začít sledovat nějakou práci, <liveProgress>požádejte agenta o živý průběh</liveProgress>."
+      ],
+      "items": [
+        "Stiskněte u práce <strong>Zastavit</strong>, aby se odebrala z vašeho telefonu. Práce pokračuje dál.",
+        "Vypněte <strong>Agenti smějí ukazovat průběh na mém telefonu</strong>, aby se odstranilo, co je tam teď, a nepovolovalo se nic dalšího.",
+        "Když je vypnuté <strong>Zobrazovat text zpráv</strong>, živý průběh ukazuje jen to, jak daleko práce pokročila, bez jejího názvu a kroků.",
+        "<strong>Klidové hodiny</strong> ani <strong>Režim soustředění</strong> ho nezadrží, protože jste ho vyžádali."
       ]
     },
     "supervisionChoices": {

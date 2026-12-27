@@ -154,7 +154,7 @@
   "signIn": {
     "title": "Sisselogimised ja paroolid",
     "items": [
-      "<strong>Logi sisse üks kord.</strong> Ava vestlus iseendaga, vajuta <strong>Brauser</strong>, vali <strong>Meeskond</strong> ja logi kontole sisse nagu alati. Nessie palub sul kinnitada, et sisselogimine jagatakse kogu meeskonnaga. Sellest hetkest töötavad agendid, kellel on brauseri ligipääs, selle konto kaudu.",
+      "<strong>Logi sisse üks kord.</strong> Ava vestlus iseendaga, vajuta <strong>Brauser</strong>, vali <strong>Meeskond</strong> ja logi sisse kontole nii, nagu tavaliselt. Nessie palub kinnitada, et sisselogimine jagatakse kogu meeskonnaga. Sellest hetkest töötavad brauserijuurdepääsuga agendid selle konto kaudu. Sinu enda brauserist tehtud sisselogimisi ei kopeerita.",
       "<strong>Isiklik jääb isiklikuks.</strong> Vali <strong>Isiklik</strong> oma enda kontode jaoks. Neid kasutatakse ainult sinu privaatsetes vestlustes sinu enda agentidega.",
       "<strong>Paroolid jäävad inimestele.</strong> Kui leht nõuab parooli või koodi, küsib agent seda sinult vestluses oleva kaardiga. See, mida kirjutad, läheb otse sellel lehel olevasse väljale; agent seda ei näe ega hoita seda vestluses."
     ]

@@ -14,7 +14,7 @@
   "before": {
     "title": "Qabel ma tibda",
     "text": [
-      "Iż-żieda ta’ fornituri u r-reġistrazzjoni ta’ fatturi tal-ħlas teħtieġ ir-rwol <strong>Kontabbli</strong>. Biex tirreġistra ħlas teħtieġ kont fil-munita tal-fattura: ara l-<financeCash>ktieb tal-kassa</financeCash>. Jekk it-tim tiegħek għandu aktar minn negozju wieħed, tara n-negozju default."
+      "Iż-żieda ta’ fornituri u r-reġistrazzjoni ta’ fatturi tal-fornituri jeħtieġu r-rwol <strong>Kontabbli</strong>. Biex tirreġistra ħlas trid kont bl-istess munita tal-fattura: ara l-<financeCash>ktieb tal-flus</financeCash>. Jekk it-tim tiegħek għandu aktar minn negozju wieħed, tara l-fornituri tan-negozju li għażilt fl-ħarsa ġenerali tal-Finanzi."
     ]
   },
   "suppliers": {

@@ -97,7 +97,7 @@
     ],
     "after": [
       "<strong>Pinigų srautai</strong> rodo gautus pinigus, mokėjimus ir grynąjį judėjimą kiekviena pirmine valiuta. Pervedimai rodomi šaltinio įrašuose ir į pinigų srautų sumas neįeina. Korekcijos skaičiuojamos korekcijos dieną.",
-      "Konvertuotos sumos naudoja kiekvienam įrašui išsaugotą kursą pagal įrašo datą ir parodo, kiek įrašų praleista. Mygtukas <strong>Nuostatos</strong> šalia šio pranešimo atidaro <strong>Finansų nustatymai</strong> › <strong>Ataskaitos</strong>, kur galite pridėti trūkstamus kursus."
+      "Konvertuotos sumos naudoja kiekvienam įrašui išsaugotą kursą pagal jo apskaitos datą ir nurodo, kiek įrašų praleista. Norėdami pridėti trūkstamus kursus, šalia šio pranešimo pasirinkite <strong>Finansų nustatymai › Ataskaitos</strong>. iOS ir Android programose spauskite patį pranešimą."
     ]
   },
   "statements": {
@@ -120,7 +120,7 @@
       "Patikrinkite: <strong>Kvitai, laukiantys įrašymo</strong>, <strong>Nesuderintos banko eilutės</strong> ir <strong>Nepaskelbti šaltiniai iki mėnesio pabaigos</strong>. Pasirinkite eilutę, kad atidarytumėte, kas liko.",
       "Jei norite užrakinti mėnesį didžiojoje knygoje, pasirinkite <strong>Laikotarpio uždarymas</strong>.",
       "Jei norite įtraukti pateikimo patvirtinimą ar kitą įrodymą, pridėkite jį prie užduoties šioje komandoje, pasirinkite <strong>Susieti pateikimo įrodymą iš užduoties</strong> ir pasirinkite failą.",
-      "Jei skiltyje <strong>Paketas skirtas</strong> atsiranda šalies pasirinkimas, pasirinkite šalį arba <strong>Vidinė peržiūra</strong>. Šalių paketai apima 2026 m. mėnesius.",
+      "Jei po <strong>Paketas skirtas</strong> pasirodo šalies pasirinkimas, pasirinkite šalį arba <strong>Vidinė peržiūra</strong>. Šalių paketai apima 2026 metų mėnesius. Kitam mėnesiui atsisiųskite vidinės peržiūros paketą.",
       "Jei galite eksportuoti algas, pažymėkite <strong>Įtraukti patvirtintus algalapius</strong>, kad jie būtų tame pačiame ZIP.",
       "Pasirinkite <strong>Atsisiųsti mėnesio ZIP</strong>."
     ],

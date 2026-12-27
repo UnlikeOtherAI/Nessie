@@ -20,7 +20,7 @@ import { PROJECTS_CATEGORY_SKILL_GUIDE } from './projects-skill.js'
 export const TOOL_CATEGORIES = [
   {
     description: 'Reading, writing and reacting to messages.',
-    discoveryBrief: 'Read and reply in conversations the requester can reach, react to messages, and share work in the appropriate thread. Posting is a visible action and follows conversation access.',
+    discoveryBrief: 'Read and reply in conversations the requester can reach, react to messages, and share work in the appropriate thread. Put live progress of a piece of work on the requester’s phone. Posting is a visible action and follows conversation access.',
     operatingGuide: [
       'First identify the intended conversation and check its reachable history before replying or reacting.',
       'Use the exact message or channel identifier returned by a read. A private source may restrict where an answer can be posted.',
@@ -135,7 +135,7 @@ export const TOOL_CATEGORIES = [
     operatingGuide: [
       'Check the manageable email-account inventory before claiming an account is missing. Reuse its exact kind and ID.',
       'Connect personal email through the secure address-first form, which chooses OAuth or IMAP/SMTP. Never collect passwords, server credentials or OAuth codes in chat.',
-      'Google account permissions are managed at /settings/google. Its picker requests only the capabilities the person selects; an account connection alone does not grant Calendar, contacts or Meet access.',
+      'Google account permissions are managed in [Google settings](/settings/google). Its picker requests only the capabilities the person selects; an account connection alone does not grant Calendar, contacts or Meet access.',
       'Connection, mailbox agent access and operation grants are separate. Gmail acts as the requester; connected mailbox tools act on that mailbox; agent mailbox tools act at the agent’s address. Sends retain approval gates.',
       'Microsoft 365 acts as the requester too: Outlook mail is imported read-only and never sent; an Outlook calendar answers the same calendar tools as Google once its calendar is allowed. Teams operations need their own Microsoft permission, and a missing one opens its consent card. Every Teams message and Excel change is approved by the person first.',
       'For Slack, Gmail or Microsoft communication setup, present the native provider-specific connection card. Slack state is on that card or Connected accounts; an MCP install inventory does not establish native sign-in state.',

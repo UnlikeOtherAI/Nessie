@@ -14,7 +14,7 @@
   "before": {
     "title": "Before you start",
     "text": [
-      "Adding suppliers and recording bills needs the <strong>Bookkeeper</strong> role. To record a payment you need an account in the bill’s currency: see the <financeCash>cash book</financeCash>. If your team has more than one business, you see the default business."
+      "Adding suppliers and recording bills needs the <strong>Bookkeeper</strong> role. To record a payment you need an account in the bill’s currency: see the <financeCash>cash book</financeCash>. If your team has more than one business, you see the suppliers of the one you chose on the Finance overview."
     ]
   },
   "suppliers": {

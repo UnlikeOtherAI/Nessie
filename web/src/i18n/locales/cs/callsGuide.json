@@ -15,7 +15,7 @@
     "title": "Než začnete",
     "items": [
       "Musíte být členem konverzace a musí v ní být alespoň jeden další člověk. Poznámka pro sebe sama nemá tlačítko pro hovor.",
-      "V konverzaci s agentem se tlačítko jmenuje <strong>Zavolat asistentovi</strong> a jde o hlasový hovor s agentem. Viz <voice>hlasové hovory</voice>.",
+      "V konverzaci s agentem tlačítko spustí hlasový hovor s tímto agentem. Ve vaší konverzaci s osobním asistentem se čte <strong>Zavolat asistentovi</strong>; u jakéhokoli jiného agenta <strong>Hlasový hovor</strong>. Viz <voice>hlasové hovory</voice>.",
       "Váš tým potřebuje službu pro hovory a některé služby vyžadují připojený účet. Viz části níže."
     ]
   },

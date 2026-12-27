@@ -12,8 +12,8 @@ import { Button } from '../../../primitives/Button'
 import { Input, Select } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
 
-const AUTO_MODES: readonly RegisterMonitorMode[] = ['auto_api', 'manual_portal', 'agent_check']
-const MANUAL_MODES: readonly RegisterMonitorMode[] = ['manual_portal', 'agent_check']
+const AUTO_MODES: readonly RegisterMonitorMode[] = ['auto_api', 'manual_portal']
+const MANUAL_MODES: readonly RegisterMonitorMode[] = ['manual_portal']
 
 type MonitorRegisterFormProps = {
   busy: boolean

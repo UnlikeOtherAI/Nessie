@@ -52,7 +52,8 @@ dbTest('a batch is set up by the channel\'s managers, read by its team and refus
     [400, 'OUTREACH_SCHEDULE_IN_PAST'])
   assert.deepEqual(await create({ body: 'No subject' }), [400, 'VALIDATION_ERROR'])
   assert.deepEqual(await create({ body: 'x'.repeat(1_601), endpointId: f.sms.id }), [400, 'OUTREACH_BODY_TOO_LONG'])
-  assert.deepEqual(await create({ body: 'Hi', endpointId: f.seed.endpoints.chat.id }), [400, 'OUTREACH_TEMPLATE_REQUIRED'])
+  assert.deepEqual(await create({ body: 'Hi', endpointId: f.seed.endpoints.chat.id }),
+    [409, 'OUTREACH_CHANNEL_UNSUPPORTED'])
   assert.deepEqual(await create({ body: 'Hi', endpointId: f.seed.endpoints.brandOne.id }),
     [409, 'OUTREACH_CHANNEL_UNSUPPORTED'])
   assert.deepEqual(await create({ body: 'Hi', subject: 'Hi', endpointId: f.seed.endpoints.sales.id }), [403, 'FORBIDDEN'])

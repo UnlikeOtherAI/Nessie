@@ -68,7 +68,7 @@
     ],
     "after": [
       "La disposició es desa al final de cada arrossegament o canvi de mida: la línia sota el títol diu <strong>Es desa…</strong>, i després <strong>Desat</strong>. <strong>Fet</strong> només surt de l'edició, de manera que no hi ha res per desar ni descartar. Si algú altre ha canviat el quadre mentre l'ordenaves, la línia diu <strong>Actualitzat per una altra persona just ara</strong> i el quadre es recarrega amb el seu canvi.",
-      "Un quadre manté una disposició independent per a pantalles amples, mitjanes i de mida de telèfon. Ordenes la que estàs mirant.",
+      "Un tauler guarda una disposició separada per a pantalles amples, mitjanes i d’amplada de telèfon. Organitzes la que estàs mirant. <strong>Edita</strong> i canviar el nom els té la persona que ha creat el tauler, qui hagi rebut accés d’edició, i els propietaris i administradors de l’organització. Els altres només el llegeixen.",
       "Un quadre obert al costat d'una conversa s'ordena de la mateixa manera, amb <strong>Edita la disposició</strong> i <strong>Fet</strong>.",
       "Les aplicacions per a telèfon i tauleta també permeten organitzar un tauler: tria <strong>Edita</strong> al menú de dalt a la dreta i arrossega un giny per la nansa o fes servir les opcions de moviment i mida del seu menú. El telèfon mostra una sola columna, on canvies l’ordre i l’alçada dels ginys; en una pantalla més ampla també pots canviar-ne l’amplada i posar-los de costat."
     ]
@@ -196,7 +196,7 @@
       "Escriu el nom nou i prem Intro. Esc manté el nom antic. A les aplicacions de telèfon i tauleta, tria <strong>Canvia el nom del tauler</strong> al menú de dalt a la dreta."
     ],
     "after": [
-      "Canviar el nom és per a la persona que ha creat el tauler i per als propietaris i administradors de l’organització. Els taulers d’un projecte arxivat no es poden renombrar."
+      "Només poden canviar el nom la persona que ha creat el tauler, qui hagi rebut accés d’edició, i els propietaris i administradors de l’organització. Els taulers d’un projecte arxivat no es poden renombrar."
     ]
   }
 }

@@ -6262,49 +6262,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agents start work from the column menu: “Start work with an agent…” on a board column."
+            "value": "To have agents work on tickets, choose “Set up with Project Manager” on the General tab."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agents start work from the column menu: “Start work with an agent…” on a board column."
+            "value": "To have agents work on tickets, choose “Set up with Project Manager” on the General tab."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agents start work from the column menu: “Start work with an agent…” on a board column."
+            "value": "To have agents work on tickets, choose “Set up with Project Manager” on the General tab."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agenti začínají pracovat z nabídky sloupce: „Začít práci s agentem…“ u sloupce tabule."
+            "value": "Aby agenti pracovali na úkolech, zvolte na záložce Obecné možnost „Set up with Project Manager“."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agenten starten ihre Arbeit über das Spaltenmenü: „Arbeit mit einem Agenten starten…“ in einer Boardspalte."
+            "value": "Damit Agenten an Tickets arbeiten, wähle auf dem Reiter Allgemein „Mit Projektmanager einrichten“."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los agentes empiezan a trabajar desde el menú de la columna: «Empezar a trabajar con un agente…» en una columna del tablero."
+            "value": "Para que los agentes trabajen en las tareas, elige «Configurar con Gestor de proyecto» en la pestaña General."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les agents démarrent depuis le menu de la colonne : « Démarrer avec un agent… » sur une colonne du tableau."
+            "value": "Pour que des agents travaillent sur les tickets, choisissez « Set up with Project Manager » dans l’onglet Général."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gli agenti iniziano il lavoro dal menu della colonna: “Avvia lavoro con un agente…” su una colonna della board."
+            "value": "Per far lavorare gli agenti sui ticket, scegli “Configura con Project Manager” nella scheda Generale."
           }
         }
       }
@@ -12198,49 +12198,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone added to a security project, and whether they can open it yet. People are added and removed in each project's Settings › People."
+            "value": "Everyone added to a security project, and whether they can open it yet. To add or remove people, open the project and choose Members."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone added to a security project, and whether they can open it yet. People are added and removed in each project's Settings › People."
+            "value": "Everyone added to a security project, and whether they can open it yet. To add or remove people, open the project and choose Members."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone added to a security project, and whether they can open it yet. People are added and removed in each project's Settings › People."
+            "value": "Everyone added to a security project, and whether they can open it yet. To add or remove people, open the project and choose Members."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Všichni, kdo jsou přidáni do bezpečnostního projektu, a to, zda ho už mohou otevřít. Lidi přidáváte a odebíráte v každém projektu v části Nastavení › Lidé."
+            "value": "Všichni, kdo jsou přidáni do bezpečnostního projektu, a to, zda ho už mohou otevřít. Chcete-li lidi přidat nebo odebrat, otevřete projekt a zvolte Členové."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alle, die einem Sicherheitsprojekt hinzugefügt wurden, und ob sie es schon öffnen können. Personen werden in jedem Projekt unter Einstellungen › Personen hinzugefügt und entfernt."
+            "value": "Alle, die einem Sicherheitsprojekt hinzugefügt wurden, und ob sie es schon öffnen können. Um Personen hinzuzufügen oder zu entfernen, öffne das Projekt und wähle Mitglieder."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todas las personas añadidas a un proyecto de seguridad, y si ya pueden abrirlo. Las personas se añaden y se quitan en Configuración › Personas de cada proyecto."
+            "value": "Todas las personas añadidas a un proyecto de seguridad, y si ya pueden abrirlo. Para añadir o quitar personas, abre el proyecto y elige Miembros."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toutes les personnes ajoutées à un projet de sécurité, et si elles peuvent déjà l’ouvrir. Les personnes s’ajoutent et se retirent dans Paramètres › Personnes de chaque projet."
+            "value": "Toutes les personnes ajoutées à un projet de sécurité, et si elles peuvent déjà l’ouvrir. Pour ajouter ou retirer des personnes, ouvrez le projet et choisissez Membres."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tutte le persone aggiunte a un progetto di sicurezza, e se possono già aprirlo. Le persone si aggiungono e si rimuovono in Impostazioni › Persone di ciascun progetto."
+            "value": "Tutte le persone aggiunte a un progetto di sicurezza, e se possono già aprirlo. Per aggiungere o rimuovere persone, apri il progetto e scegli Membri."
           }
         }
       }
@@ -17074,49 +17074,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ticket being written"
+            "value": "No ticket yet"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ticket being written"
+            "value": "No ticket yet"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ticket being written"
+            "value": "No ticket yet"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Úkol se připravuje"
+            "value": "Zatím žádný úkol"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ticket wird geschrieben"
+            "value": "Noch kein Ticket"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Redactando el ticket"
+            "value": "Todavía sin ticket"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ticket en cours de rédaction"
+            "value": "Pas encore de ticket"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ticket in preparazione"
+            "value": "Nessun ticket ancora"
           }
         }
       }
@@ -17975,49 +17975,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone you add verifies their identity with Stripe before the project opens for them. You can add and remove people later in the project's Settings › People."
+            "value": "Everyone you add verifies their identity with Stripe before the project opens for them. To add or remove people later, open the project and choose Members."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone you add verifies their identity with Stripe before the project opens for them. You can add and remove people later in the project's Settings › People."
+            "value": "Everyone you add verifies their identity with Stripe before the project opens for them. To add or remove people later, open the project and choose Members."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone you add verifies their identity with Stripe before the project opens for them. You can add and remove people later in the project's Settings › People."
+            "value": "Everyone you add verifies their identity with Stripe before the project opens for them. To add or remove people later, open the project and choose Members."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Každý přidaný člověk se před otevřením projektu ověří přes Stripe. Lidi můžete přidávat a odebírat později v Nastavení › Lidé v nastavení projektu."
+            "value": "Každý přidaný člověk se před otevřením projektu ověří přes Stripe. Lidi můžete přidávat a odebírat později: otevřete projekt a zvolte Členové."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jede hinzugefügte Person bestätigt ihre Identität bei Stripe, bevor sich das Projekt für sie öffnet. Sie können Personen später unter Einstellungen › Personen im Projekt hinzufügen und entfernen."
+            "value": "Jede hinzugefügte Person bestätigt ihre Identität bei Stripe, bevor sich das Projekt für sie öffnet. Um Personen später hinzuzufügen oder zu entfernen, öffnen Sie das Projekt und wählen Sie Mitglieder."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cada persona que añadas verifica su identidad con Stripe antes de que el proyecto se abra para ella. Puedes añadir y quitar personas más tarde en Configuración › Personas del proyecto."
+            "value": "Cada persona que añadas verifica su identidad con Stripe antes de que el proyecto se abra para ella. Para añadir o quitar personas más tarde, abre el proyecto y elige Miembros."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chaque personne ajoutée vérifie son identité avec Stripe avant que le projet ne s’ouvre pour elle. Vous pourrez ajouter ou retirer des personnes plus tard dans Paramètres › Personnes du projet."
+            "value": "Chaque personne ajoutée vérifie son identité avec Stripe avant que le projet ne s’ouvre pour elle. Pour ajouter ou retirer des personnes plus tard, ouvrez le projet et choisissez Membres."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ogni persona aggiunta verifica la propria identità con Stripe prima che il progetto si apra per lei. Puoi aggiungere e rimuovere persone più tardi in Impostazioni › Persone del progetto."
+            "value": "Ogni persona che aggiungi verifica la propria identità con Stripe prima che il progetto si apra per lei. Per aggiungere o rimuovere persone più tardi, apri il progetto e scegli Membri."
           }
         }
       }
@@ -18552,6 +18552,59 @@
         }
       }
     },
+    "deepTest.new.ready.notStartedAgain": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The project was created, but its first review could not be started. Open the project and choose Review again."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The project was created, but its first review could not be started. Open the project and choose Review again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The project was created, but its first review could not be started. Open the project and choose Review again."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projekt byl vytvořen, ale jeho první kontrolu nebylo možné spustit. Otevřete projekt a zvolte Zkontrolovat znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Projekt wurde erstellt, aber seine erste Prüfung konnte nicht gestartet werden. Öffnen Sie das Projekt und wählen Sie Erneut prüfen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El proyecto se creó, pero no se pudo iniciar su primera revisión. Abre el proyecto y elige Revisar de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le projet a été créé, mais son premier examen n’a pas pu être lancé. Ouvrez le projet et choisissez Relancer l’examen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il progetto è stato creato, ma non è stato possibile avviare la prima revisione. Apri il progetto e scegli Rivedi di nuovo."
+          }
+        }
+      }
+    },
     "deepTest.new.ready.onlyYou": {
       "extractionState": "manual",
       "localizations": {
@@ -18876,49 +18929,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The first review has started. Findings appear in the project as DeepTest confirms them, each with a ticket on the project's board."
+            "value": "The first review has started. Findings appear in the project as DeepTest confirms them."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "The first review has started. Findings appear in the project as DeepTest confirms them, each with a ticket on the project's board."
+            "value": "The first review has started. Findings appear in the project as DeepTest confirms them."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "The first review has started. Findings appear in the project as DeepTest confirms them, each with a ticket on the project's board."
+            "value": "The first review has started. Findings appear in the project as DeepTest confirms them."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "První kontrola začala. Nálezy se v projektu objevují, jakmile je DeepTest potvrdí, a každý má úkol na nástěnce projektu."
+            "value": "První kontrola začala. Nálezy se v projektu objevují, jakmile je DeepTest potvrdí."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die erste Prüfung hat begonnen. Befunde erscheinen im Projekt, sobald DeepTest sie bestätigt, jeder mit einem Ticket auf dem Board des Projekts."
+            "value": "Die erste Prüfung hat begonnen. Befunde erscheinen im Projekt, sobald DeepTest sie bestätigt."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La primera revisión ha empezado. Los hallazgos aparecen en el proyecto a medida que DeepTest los confirma, cada uno con un ticket en el tablero del proyecto."
+            "value": "La primera revisión ha empezado. Los hallazgos aparecen en el proyecto a medida que DeepTest los confirma."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le premier examen a démarré. Les constats apparaissent dans le projet au fur et à mesure que DeepTest les confirme, chacun avec un ticket sur le tableau du projet."
+            "value": "Le premier examen a démarré. Les constats apparaissent dans le projet au fur et à mesure que DeepTest les confirme."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La prima revisione è partita. I rilievi compaiono nel progetto man mano che DeepTest li conferma, ciascuno con un ticket nella bacheca del progetto."
+            "value": "È partita la prima revisione. I rilievi compaiono nel progetto man mano che DeepTest li conferma."
           }
         }
       }
@@ -19194,49 +19247,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A repository your connected GitHub account can read."
+            "value": "A repository on GitHub, read with a token you create there."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "A repository your connected GitHub account can read."
+            "value": "A repository on GitHub, read with a token you create there."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "A repository your connected GitHub account can read."
+            "value": "A repository on GitHub, read with a token you create there."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Repozitář, který může váš připojený účet GitHub číst."
+            "value": "Repozitář na GitHubu, čtený tokenem, který tam vytvoříte."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Repository, das Ihr verbundenes GitHub-Konto lesen kann."
+            "value": "Ein Repository auf GitHub, das mit einem Token gelesen wird, das Sie dort erstellen."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un repositorio que tu cuenta de GitHub conectada puede leer."
+            "value": "Un repositorio de GitHub, leído con un token que creas allí."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un dépôt auquel votre compte GitHub connecté peut accéder."
+            "value": "Un dépôt sur GitHub, lu avec un jeton que vous créez là-bas."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un repository a cui il tuo account GitHub collegato può accedere."
+            "value": "Un repository su GitHub, letto con un token che crei lì."
           }
         }
       }
@@ -19247,49 +19300,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A repository your connected GitLab account can read."
+            "value": "A repository on GitLab, read with a token you create there."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "A repository your connected GitLab account can read."
+            "value": "A repository on GitLab, read with a token you create there."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "A repository your connected GitLab account can read."
+            "value": "A repository on GitLab, read with a token you create there."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Repozitář, který může váš připojený účet GitLab číst."
+            "value": "Repozitář na GitLabu, čtený tokenem, který tam vytvoříte."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Repository, das Ihr verbundenes GitLab-Konto lesen kann."
+            "value": "Ein Repository auf GitLab, das mit einem Token gelesen wird, das Sie dort erstellen."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un repositorio que tu cuenta de GitLab conectada puede leer."
+            "value": "Un repositorio de GitLab, leído con un token que creas allí."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un dépôt auquel votre compte GitLab connecté peut accéder."
+            "value": "Un dépôt sur GitLab, lu avec un jeton que vous créez là-bas."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un repository a cui il tuo account GitLab collegato può accedere."
+            "value": "Un repository su GitLab, letto con un token che crei lì."
           }
         }
       }
@@ -19343,112 +19396,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dove si trova il repository"
-          }
-        }
-      }
-    },
-    "deepTest.new.repository.notConnected": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No {{host}} account is connected to this team yet. Connect one and come back here, or choose {{other}} instead."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No {{host}} account is connected to this team yet. Connect one and come back here, or choose {{other}} instead."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No {{host}} account is connected to this team yet. Connect one and come back here, or choose {{other}} instead."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "K tomuto týmu zatím není připojen žádný účet {{host}}. Připojte ho a vraťte se sem, nebo místo toho vyberte {{other}}."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Für dieses Team ist noch kein {{host}}-Konto verbunden. Verbinden Sie eines und kommen Sie hierher zurück, oder wählen Sie stattdessen {{other}}."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Todavía no hay ninguna cuenta de {{host}} conectada a este equipo. Conecta una y vuelve aquí, o elige {{other}} en su lugar."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucun compte {{host}} n’est encore connecté à cette équipe. Connectez-en un et revenez ici, ou choisissez plutôt {{other}}."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessun account {{host}} è ancora collegato a questo team. Collegane uno e torna qui, oppure scegli {{other}}."
-          }
-        }
-      }
-    },
-    "deepTest.new.repository.repository": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Repository"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Repository"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Repository"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Repozitář"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Repository"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Repositorio"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dépôt"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Repository"
           }
         }
       }
@@ -20562,59 +20509,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Revisione di {{branch}} al commit {{commit}} completata il {{date}}."
-          }
-        }
-      }
-    },
-    "deepTest.review.fixAccess": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Update access in Settings"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Update access in Settings"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Update access in Settings"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aktualizovat přístup v Nastavení"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zugriff in den Einstellungen aktualisieren"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Actualizar el acceso en Configuración"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mettre à jour l’accès dans Paramètres"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aggiorna l’accesso nelle impostazioni"
           }
         }
       }
@@ -24335,49 +24229,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You connect a repository. DeepTest's AI models read it, and a second, independent AI reviewer challenges the serious findings. Each finding goes into a project as a ticket: what is wrong, the code that shows it and how to fix it. DeepTest never changes your code."
+            "value": "You connect a repository. DeepTest's AI models read it, and a second, independent AI reviewer challenges the serious findings. Each finding says what is wrong, shows the code behind it and explains how to fix it, and you can turn it into a ticket. DeepTest never changes your code."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "You connect a repository. DeepTest's AI models read it, and a second, independent AI reviewer challenges the serious findings. Each finding goes into a project as a ticket: what is wrong, the code that shows it and how to fix it. DeepTest never changes your code."
+            "value": "You connect a repository. DeepTest's AI models read it, and a second, independent AI reviewer challenges the serious findings. Each finding says what is wrong, shows the code behind it and explains how to fix it, and you can turn it into a ticket. DeepTest never changes your code."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "You connect a repository. DeepTest's AI models read it, and a second, independent AI reviewer challenges the serious findings. Each finding goes into a project as a ticket: what is wrong, the code that shows it and how to fix it. DeepTest never changes your code."
+            "value": "You connect a repository. DeepTest's AI models read it, and a second, independent AI reviewer challenges the serious findings. Each finding says what is wrong, shows the code behind it and explains how to fix it, and you can turn it into a ticket. DeepTest never changes your code."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Připojíte repozitář. Modely umělé inteligence DeepTestu ho přečtou a druhý, nezávislý recenzent AI ověří závažné nálezy. Každý nález se zapíše do projektu jako úkol: co je špatně, kód, který to ukazuje, a jak to opravit. DeepTest váš kód nikdy nemění."
+            "value": "Připojíte repozitář. Modely umělé inteligence DeepTestu ho přečtou a druhý, nezávislý recenzent AI ověří závažné nálezy. Každý nález popisuje, co je špatně, ukazuje kód, který to dokládá, a vysvětluje, jak to opravit. Můžete z něj udělat úkol. DeepTest váš kód nikdy nemění."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sie verbinden ein Repository. Die KI-Modelle von DeepTest lesen es, und ein zweiter, unabhängiger KI-Prüfer hinterfragt die schwerwiegenden Befunde. Jeder Befund landet als Ticket in einem Projekt: was falsch ist, der Code, der es zeigt, und wie es behoben wird. DeepTest verändert nie Ihren Code."
+            "value": "Sie verbinden ein Repository. Die KI-Modelle von DeepTest lesen es, und ein zweiter, unabhängiger KI-Prüfer hinterfragt die schwerwiegenden Befunde. Jeder Befund beschreibt, was falsch ist, zeigt den dazugehörigen Code und erklärt, wie er behoben wird, und Sie können ihn in ein Ticket umwandeln. DeepTest verändert nie Ihren Code."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conectas un repositorio. Los modelos de IA de DeepTest lo leen, y un segundo revisor de IA, independiente, cuestiona los hallazgos graves. Cada hallazgo entra en un proyecto como ticket: qué está mal, el código que lo demuestra y cómo corregirlo. DeepTest nunca cambia tu código."
+            "value": "Conectas un repositorio. Los modelos de IA de DeepTest lo leen, y un segundo revisor de IA, independiente, cuestiona los hallazgos graves. Cada hallazgo indica qué está mal, muestra el código en el que se basa y explica cómo corregirlo, y puedes convertirlo en un ticket. DeepTest nunca cambia tu código."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous connectez un dépôt. Les modèles d’IA de DeepTest le lisent, et un second relecteur d’IA, indépendant, remet en question les constats graves. Chaque constat est ajouté à un projet sous forme de ticket : ce qui ne va pas, le code qui le montre et comment le corriger. DeepTest ne modifie jamais votre code."
+            "value": "Vous connectez un dépôt. Les modèles d’IA de DeepTest le lisent, et un second relecteur d’IA, indépendant, remet en question les constats graves. Chaque constat montre ce qui ne va pas, affiche le code concerné et explique comment le corriger, et vous pouvez le transformer en ticket. DeepTest ne modifie jamais votre code."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Colleghi un repository. I modelli di IA di DeepTest lo leggono, e un secondo revisore IA indipendente mette alla prova i rilievi più gravi. Ogni rilievo finisce in un progetto come ticket: cosa non va, il codice che lo mostra e come risolverlo. DeepTest non modifica mai il tuo codice."
+            "value": "Colleghi un repository. I modelli di IA di DeepTest lo leggono, e un secondo revisore IA indipendente mette alla prova i rilievi più gravi. Ogni rilievo dice cosa non va, mostra il codice coinvolto e spiega come risolverlo, e puoi trasformarlo in un ticket. DeepTest non modifica mai il tuo codice."
           }
         }
       }
@@ -24706,49 +24600,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "There are no projects in this organisation yet."
+            "value": "There are no projects in this team yet."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "There are no projects in this organisation yet."
+            "value": "There are no projects in this team yet."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "There are no projects in this organization yet."
+            "value": "There are no projects in this team yet."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "V této organizaci zatím nejsou žádné projekty."
+            "value": "V tomto týmu zatím nejsou žádné projekty."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "In dieser Organisation gibt es noch keine Projekte."
+            "value": "In diesem Team gibt es noch keine Projekte."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta organización todavía no tiene proyectos."
+            "value": "Este equipo todavía no tiene proyectos."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette organisation ne contient encore aucun projet."
+            "value": "Il n’y a pas encore de projet dans cette équipe."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questa organizzazione non ha ancora progetti."
+            "value": "Non ci sono ancora progetti in questo team."
           }
         }
       }
@@ -24812,49 +24706,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Projects in this organisation"
+            "value": "Projects in this team"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Projects in this organisation"
+            "value": "Projects in this team"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Projects in this organization"
+            "value": "Projects in this team"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Projekty v této organizaci"
+            "value": "Projekty v tomto týmu"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Projekte in dieser Organisation"
+            "value": "Projekte in diesem Team"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Proyectos de esta organización"
+            "value": "Proyectos de este equipo"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Projets de cette organisation"
+            "value": "Projets de cette équipe"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Progetti di questa organizzazione"
+            "value": "Progetti di questo team"
           }
         }
       }
@@ -25077,49 +24971,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every project in your organisation. Ask a member to add you to one you are not in."
+            "value": "The projects you can see in this team. Ask a member to add you to one you are not in."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every project in your organisation. Ask a member to add you to one you are not in."
+            "value": "The projects you can see in this team. Ask a member to add you to one you are not in."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every project in your organization. Ask a member to add you to one you are not in."
+            "value": "The projects you can see in this team. Ask a member to add you to one you are not in."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Všechny projekty ve vaší organizaci. Požádejte člena, aby vás přidal do projektu, jehož nejste členem."
+            "value": "Projekty, které v tomto týmu můžete vidět. Požádejte člena, aby vás přidal do projektu, jehož nejste členem."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alle Projekte in deiner Organisation. Bitte ein Mitglied, dich zu einem Projekt hinzuzufügen, in dem du noch nicht bist."
+            "value": "Die Projekte, die du in diesem Team sehen kannst. Bitte ein Mitglied, dich zu einem Projekt hinzuzufügen, in dem du noch nicht bist."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todos los proyectos de tu organización. Pide a un miembro que te añada a un proyecto del que todavía no formes parte."
+            "value": "Los proyectos que puedes ver en este equipo. Pide a un miembro que te añada a uno en el que no estés."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tous les projets de votre organisation. Demandez à un membre de vous ajouter à un projet dont vous ne faites pas partie."
+            "value": "Les projets que vous pouvez voir dans cette équipe. Demandez à un membre de vous ajouter à un projet dont vous ne faites pas partie."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tutti i progetti della tua organizzazione. Chiedi a un membro di aggiungerti a un progetto di cui non fai parte."
+            "value": "I progetti che puoi vedere in questo team. Chiedi a un membro di aggiungerti a un progetto di cui non fai parte."
           }
         }
       }
@@ -25554,49 +25448,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tell us what’s working or what’s not. Your feedback is filed as a GitHub issue."
+            "value": "Tell us what’s working or what’s not. Your title and details are filed as a public GitHub issue, without your name or email address. Don’t include anything private. An attached file stays in Nessie."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tell us what’s working or what’s not. Your feedback is filed as a GitHub issue."
+            "value": "Tell us what’s working or what’s not. Your title and details are filed as a public GitHub issue, without your name or email address. Don’t include anything private. An attached file stays in Nessie."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tell us what’s working or what’s not. Your feedback is filed as a GitHub issue."
+            "value": "Tell us what’s working or what’s not. Your title and details are filed as a public GitHub issue, without your name or email address. Don’t include anything private. An attached file stays in Nessie."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Napište nám, co funguje a co ne. Vaše zpětná vazba se uloží jako úkol na GitHubu."
+            "value": "Napište nám, co funguje a co ne. Váš název a podrobnosti se zapíší jako veřejný problém na GitHubu, bez vašeho jména a e-mailové adresy. Nezahrnujte nic soukromého. Připojený soubor zůstane v Nessie."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Teile uns mit, was funktioniert und was nicht. Dein Feedback wird als GitHub-Issue erfasst."
+            "value": "Teile uns mit, was funktioniert und was nicht. Dein Titel und deine Angaben werden als öffentliches GitHub-Issue erfasst, ohne deinen Namen und deine E-Mail-Adresse. Füge nichts Privates hinzu. Eine angehängte Datei bleibt in Nessie."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cuéntanos qué funciona y qué no. Tus comentarios se registrarán como incidencia en GitHub."
+            "value": "Cuéntanos qué funciona y qué no. Tu título y tus datos se registran como incidencia pública en GitHub, sin tu nombre ni tu correo electrónico. No incluyas nada privado. Un archivo adjunto se queda en Nessie."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dites-nous ce qui fonctionne ou non. Votre commentaire sera enregistré comme issue GitHub."
+            "value": "Dites-nous ce qui fonctionne ou non. Votre titre et vos détails sont déposés comme issue GitHub publique, sans votre nom ni votre adresse e-mail. N’incluez rien de privé. Un fichier joint reste dans Nessie."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dicci cosa funziona e cosa no. Il tuo feedback viene registrato come issue su GitHub."
+            "value": "Dicci cosa funziona e cosa no. Il titolo e i dettagli vengono registrati come issue pubblica su GitHub, senza il tuo nome né il tuo indirizzo email. Non includere nulla di privato. Un file allegato resta in Nessie."
           }
         }
       }
@@ -39752,59 +39646,6 @@
         }
       }
     },
-    "shell.navigation.admin": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Admin"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Admin"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Admin"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Správa"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Admin"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Admin"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Admin"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Admin"
-          }
-        }
-      }
-    },
     "shell.navigation.projects": {
       "extractionState": "manual",
       "localizations": {
@@ -52684,112 +52525,6 @@
         }
       }
     },
-    "adminNav.adminNavigation.groups.connections": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apps and connections"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apps and connections"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apps and connections"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aplikace a propojení"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apps und Verbindungen"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aplicaciones y conexiones"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Applications et connexions"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "App e connessioni"
-          }
-        }
-      }
-    },
-    "setupDoorway.action": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Set up in {{place}}"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Set up in {{place}}"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Set up in {{place}}"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nastavit v části {{place}}"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In {{place}} einrichten"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Configurar en {{place}}"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Configurer dans {{place}}"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Configura in {{place}}"
-          }
-        }
-      }
-    },
     "boardDirectory.error": {
       "extractionState": "manual",
       "localizations": {
@@ -56347,49 +56082,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone in the organisation can read this, along with the project's name and members."
+            "value": "Everyone in this team can read this, along with the project's name and members."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone in the organisation can read this, along with the project's name and members."
+            "value": "Everyone in this team can read this, along with the project's name and members."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone in the organization can read this, along with the project's name and members."
+            "value": "Everyone in this team can read this, along with the project's name and members."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Popis, název i členy projektu vidí všichni v organizaci."
+            "value": "Popis, název i členy projektu vidí všichni v tomto týmu."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alle in der Organisation können die Beschreibung, den Projektnamen und die Mitglieder sehen."
+            "value": "Alle in diesem Team können die Beschreibung, den Projektnamen und die Mitglieder sehen."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toda la organización puede leer la descripción, el nombre del proyecto y sus miembros."
+            "value": "Todas las personas de este equipo pueden leer esto, junto con el nombre del proyecto y sus miembros."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tous les membres de l’organisation peuvent lire cette description, le nom du projet et la liste des membres."
+            "value": "Tous les membres de cette équipe peuvent lire ceci, ainsi que le nom du projet et la liste des membres."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tutti nell’organizzazione possono leggere la descrizione, il nome del progetto e i membri."
+            "value": "Tutti nel team possono leggere la descrizione, il nome del progetto e i membri."
           }
         }
       }
@@ -59358,6 +59093,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Posizione verticale"
+          }
+        }
+      }
+    },
+    "deepTest.new.ready.notStarted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The project was created, but its first review could not be started. Open the project and choose Start a review."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The project was created, but its first review could not be started. Open the project and choose Start a review."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The project was created, but its first review could not be started. Open the project and choose Start a review."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projekt byl vytvořen, ale jeho první kontrolu nebylo možné spustit. Otevřete projekt a zvolte Spustit kontrolu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Projekt wurde erstellt, aber die erste Prüfung konnte nicht gestartet werden. Öffnen Sie das Projekt und wählen Sie Prüfung starten."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El proyecto se creó, pero no se pudo iniciar su primera revisión. Abre el proyecto y elige Empezar una revisión."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le projet a été créé, mais son premier examen n’a pas pu démarrer. Ouvrez le projet et choisissez Lancer un examen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il progetto è stato creato, ma non è stato possibile avviare la sua prima revisione. Apri il progetto e scegli Avvia una revisione."
           }
         }
       }

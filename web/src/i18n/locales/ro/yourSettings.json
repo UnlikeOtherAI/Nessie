@@ -197,7 +197,7 @@
       "title": "Schimbați fotografia de profil",
       "steps": [
         "Deschideți <strong>Setările dvs.</strong> → <strong>Profil</strong>.",
-        "Sub <strong>Fotografia de profil</strong>, apăsați <strong>Încărcați fotografia</strong> sau <strong>Înlocuiți fotografia</strong> și alegeți un fișier PNG, JPG sau WebP de până la 5 MB.",
+        "Sub <strong>Fotografia de profil</strong>, apăsați <strong>Încărcați fotografia</strong> și alegeți un fișier PNG, JPG sau WebP de până la 5 MB.",
         "Trageți imaginea ca s-o mutați și folosiți glisorul ca s-o măriți. Apăsați <strong>Salvați fotografia</strong>."
       ],
       "after": [
@@ -387,6 +387,18 @@
       "after": [
         "Nessie omite o notificare doar când aplicația este în prim-plan și arată deja exact acea conversație sau pagină. În rest, în Nessie primiți un banner, iar dispozitivele înregistrate primesc notificarea sistemului.",
         "O conversație pusă pe mut nu trimite push, chiar dacă sunteți menționat. Alerta apare totuși în clopoțel. Anunțurile pe care administratorii le marchează ca obligatorii vă ajung chiar și dintr-o conversație pusă pe mut; vedeți <channels>Canale și mesaje directe</channels>."
+      ]
+    },
+    "liveProgress": {
+      "title": "Progres în timp real pe telefon",
+      "text": [
+        "Sub <strong>Progres în timp real</strong>, din <strong>Notificări</strong>, vedeți lucrările agenților pe care le urmăriți acum pe telefon. Pentru a începe urmărirea unei lucrări, <liveProgress>cereți unui agent progresul în timp real</liveProgress>."
+      ],
+      "items": [
+        "Apăsați <strong>Oprește</strong> lângă o lucrare ca s-o scoateți de pe telefon. Lucrarea continuă.",
+        "Dezactivați <strong>Permite agenților să afișeze progresul pe telefonul meu</strong> ca să eliminați ce este acum și să nu mai permiteți altele.",
+        "Cu <strong>Arată textul mesajului</strong> dezactivat, progresul în timp real arată cât a avansat lucrarea, fără numele ei și fără pași.",
+        "<strong>Orele de liniște</strong> și <strong>Modul focalizare</strong> nu îl rețin, pentru că l-ați cerut."
       ]
     },
     "supervisionChoices": {

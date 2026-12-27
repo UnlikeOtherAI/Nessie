@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ExecutorSsoVerification } from '@nessie/schemas'
 import { useAgents } from '../../../facades/agents/hooks'
 import {
   useConfirmExecutorAccessChange,
@@ -10,7 +9,6 @@ import {
   useExecutorWorkspacePromotion,
   useRejectExecutorAccessChange,
   useRejectExecutorWorkspacePromotion,
-  useStartExecutorVerification,
 } from '../../../facades/executors/hooks'
 import type { ExecutorDescriptorRevisionView } from '../../../facades/executors/local-mcp'
 import { useUsers } from '../../../facades/users/hooks'
@@ -20,6 +18,7 @@ import { ExecutorGrantedSuite } from './ExecutorGrantedSuite'
 import { ExecutorReviewedPolicy } from './ExecutorReviewedPolicy'
 import { ExecutorSsoVerificationFields } from './ExecutorSsoVerificationFields'
 import { executorChangePresentation } from './executor-change-presentation'
+import { useExecutorSsoChallenge } from './executor-sso-challenge'
 
 export type ExecutorAccessChangeDialogProps = {
   accessChangeId: string
@@ -43,19 +42,19 @@ export const useComputerAccessReview = ({
   const change = changeQuery.data
   const confirmChange = useConfirmExecutorAccessChange()
   const rejectChange = useRejectExecutorAccessChange()
-  const startVerification = useStartExecutorVerification()
+  const sso = Boolean(change?.requiresFreshVerification && change.verificationMethod === 'sso_code')
+  const challenge = useExecutorSsoChallenge({ accessChangeId }, confirmationToken, sso)
+  const { verification, setVerification, twoFactorRequired, incomplete: invalid } = challenge
   const [currentPassword, setCurrentPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [verification, setVerification] = useState<ExecutorSsoVerification | null>(null)
-  const [twoFactorRequired, setTwoFactorRequired] = useState(false)
-  const pending = confirmChange.isPending || rejectChange.isPending || startVerification.isPending
+  const pending = confirmChange.isPending || rejectChange.isPending || challenge.sending
+  const resetChallenge = challenge.reset
 
   useEffect(() => {
-    setVerification(null)
-    setTwoFactorRequired(false)
+    resetChallenge()
     setCurrentPassword('')
     setError(null)
-  }, [accessChangeId, open])
+  }, [accessChangeId, open, resetChallenge])
 
   const agents = useAgents({ scope: 'all' })
   const executorAccess = useExecutorAccess(change?.executorId)
@@ -71,7 +70,6 @@ export const useComputerAccessReview = ({
     agents.data?.find((agent) => agent.id === agentId)?.name,
     users.data?.find((user) => user.id === personId)?.displayName,
   )
-  const sso = Boolean(change?.requiresFreshVerification && change.verificationMethod === 'sso_code')
   const unavailable = Boolean(change?.requiresFreshVerification && change.verificationMethod !== 'password' && !sso)
   const revisions = executorAccess.data?.executorId === change?.executorId
     ? executorAccess.data?.descriptorRevisions : descriptorRevisions
@@ -82,7 +80,7 @@ export const useComputerAccessReview = ({
 
   const close = () => {
     setCurrentPassword('')
-    setVerification(null)
+    resetChallenge()
     setError(null)
     onClose()
   }
@@ -96,22 +94,13 @@ export const useComputerAccessReview = ({
     }
   }
 
-  const startSsoChallenge = async () => {
-    if (!confirmationToken) return
-    const challenge = await startVerification.mutateAsync({ accessChangeId, confirmationToken })
-    setVerification({ challengeId: challenge.challengeId, code: '' })
-    setTwoFactorRequired(challenge.twoFactorRequired)
-  }
-
   const canConfirm = Boolean(confirmationToken && !pending && !unavailable && copy.reviewable && policyFound
     && grantReady && change?.status === 'pending')
-  const invalid = (entry: ExecutorSsoVerification | null) => Boolean(sso && entry
-    && (!/^\d{6}$/.test(entry.code) || (twoFactorRequired && !/^\d{6}$/.test(entry.twoFactorCode ?? ''))))
   const confirm = (password = currentPassword, entry = verification) => {
     if (!change || !confirmationToken || !canConfirm || invalid(entry)) return
     void runAction(async () => {
       if (sso && !verification) {
-        await startSsoChallenge()
+        await challenge.start()
         return
       }
       await confirmChange.mutateAsync({
@@ -133,9 +122,9 @@ export const useComputerAccessReview = ({
     }, t('review.rejectFailed'))
   }
 
-  const confirmLabel = startVerification.isPending ? t('review.sending')
+  const confirmLabel = challenge.sending ? t('review.sending')
     : sso && !verification ? t('review.sendCode') : copy.action
-  const resend = () => void runAction(startSsoChallenge, t('review.resendFailed'))
+  const resend = () => void runAction(challenge.start, t('review.resendFailed'))
   return { t, changeQuery, change, confirm, reject, close, error, currentPassword, setCurrentPassword, pending,
     sso, verification, setVerification, twoFactorRequired, policyFound, grantReady, unavailable, revisions, copy,
     canConfirm, confirmLabel, resend, latest, invalid }
@@ -213,10 +202,15 @@ export const usePromotionReview = ({
   const rejectPromotion = useRejectExecutorWorkspacePromotion()
   const [currentPassword, setCurrentPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const pending = confirmPromotion.isPending || rejectPromotion.isPending
+  const sso = promotion?.verificationMethod === 'sso_code'
+  const unavailable = promotion?.verificationMethod === 'unavailable'
+  const challenge = useExecutorSsoChallenge({ promotionId }, confirmationToken, sso)
+  const { verification, setVerification, twoFactorRequired } = challenge
+  const pending = confirmPromotion.isPending || rejectPromotion.isPending || challenge.sending
 
   const close = () => {
     setCurrentPassword('')
+    challenge.reset()
     setError(null)
     onClose()
   }
@@ -225,37 +219,54 @@ export const usePromotionReview = ({
     setError(null)
     try {
       await work()
-      close()
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : fallback)
     }
   }
 
-  const confirm = (password = currentPassword) => {
-    if (!promotion || !confirmationToken || pending) return
-    void runAction(() => confirmPromotion.mutateAsync({
-      confirmationToken, currentPassword: password, promotionId: promotion.promotionId,
-    }).then(() => undefined), t('review.promoteFailed'))
+  const canConfirm = Boolean(promotion && confirmationToken && !pending && !unavailable
+    && !challenge.incomplete(verification))
+  const confirm = () => {
+    if (!promotion || !confirmationToken || !canConfirm) return
+    void runAction(async () => {
+      if (sso && !verification) {
+        await challenge.start()
+        return
+      }
+      await confirmPromotion.mutateAsync({
+        confirmationToken,
+        promotionId: promotion.promotionId,
+        ...(sso && verification ? { ssoVerification: verification } : { currentPassword }),
+      })
+      close()
+    }, sso && !verification ? t('review.resendFailed') : t('review.promoteFailed'))
   }
   const reject = () => {
     if (!promotion || !confirmationToken || pending) return
-    void runAction(() => rejectPromotion.mutateAsync({
-      confirmationToken, promotionId: promotion.promotionId,
-    }).then(() => undefined), t('review.rejectPromotionFailed'))
+    void runAction(async () => {
+      await rejectPromotion.mutateAsync({ confirmationToken, promotionId: promotion.promotionId })
+      close()
+    }, t('review.rejectPromotionFailed'))
   }
-  return { t, i18n, promotionQuery, promotion, close, confirm, reject, error, pending,
-    currentPassword, setCurrentPassword }
+  const confirmLabel = challenge.sending ? t('review.sending')
+    : sso && !verification ? t('review.sendCode') : t('review.confirmPromotion')
+  const resend = () => void runAction(challenge.start, t('review.resendFailed'))
+  return { t, i18n, promotionQuery, promotion, close, confirm, reject, error, pending, currentPassword,
+    setCurrentPassword, sso, unavailable, canConfirm, confirmLabel, resend, verification, setVerification,
+    twoFactorRequired }
 }
 
 export const ExecutorPromotionDialog = (props: ExecutorPromotionDialogProps) => {
   const { confirmationToken, open } = props
-  const { t, i18n, promotionQuery, promotion, close, confirm, reject, error, pending,
-    currentPassword, setCurrentPassword } = usePromotionReview(props)
+  const { t, i18n, promotionQuery, promotion, close, confirm, reject, error, pending, currentPassword,
+    setCurrentPassword, sso, unavailable, canConfirm, confirmLabel, resend, verification, setVerification,
+    twoFactorRequired } = usePromotionReview(props)
   return (
     <ExecutorConfirmationDialog
       confirmationToken={confirmationToken}
-      confirmDisabled={!confirmationToken || pending}
-      confirmLabel={t('review.confirmPromotion')}
+      confirmDisabled={!canConfirm}
+      confirmLabel={confirmLabel}
+      confirmPrivate
       currentPassword={currentPassword}
       description={t('review.promotionDescription')}
       error={error}
@@ -263,7 +274,7 @@ export const ExecutorPromotionDialog = (props: ExecutorPromotionDialogProps) => 
       loadingLabel={t('review.promotionLoading')}
       missingTokenError={t('review.missingPromotion')}
       onClose={close}
-      onConfirm={() => confirm()}
+      onConfirm={confirm}
       onPasswordChange={setCurrentPassword}
       onReject={reject}
       open={open}
@@ -271,7 +282,7 @@ export const ExecutorPromotionDialog = (props: ExecutorPromotionDialogProps) => 
       query={promotionQuery}
       ready={Boolean(promotion)}
       rejectLabel={t('review.reject')}
-      showPassword
+      showPassword={promotion?.verificationMethod === 'password'}
       title={t('review.promotionTitle')}
     >
       {promotion ? (
@@ -285,6 +296,17 @@ export const ExecutorPromotionDialog = (props: ExecutorPromotionDialogProps) => 
           <code className="block overflow-x-auto rounded bg-[color:var(--overlay-weak)] p-2 text-xs text-[color:var(--tx2)]">
             {promotion.manifestDigest}
           </code>
+          {unavailable ? <FormError>{t('review.verificationUnsupported')}</FormError> : null}
+          {sso ? (
+            <ExecutorSsoVerificationFields
+              onChange={setVerification}
+              onConfirm={confirm}
+              onResend={resend}
+              pending={pending}
+              twoFactorRequired={twoFactorRequired}
+              verification={verification}
+            />
+          ) : null}
         </>
       ) : null}
     </ExecutorConfirmationDialog>

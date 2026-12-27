@@ -228,6 +228,7 @@ final class ChannelsHomeStore: ObservableObject {
       expandedInbox.remove(id)
     } else {
       expandedInbox.insert(id)
+      if id == ChannelsHomeData.archivedSectionID { Task { await loadArchivedChannels() } }
       if id.hasPrefix("inbox:mail:") {
         let key = String(id.dropFirst("inbox:mail:".count))
         Task { await loadMailFolders(accountKey: key) }
@@ -324,6 +325,8 @@ final class ChannelsHomeStore: ObservableObject {
       fresh.availability = data?.availability.filter { candidates.contains($0.key) } ?? [:]
       fresh.mailSummary = data?.mailSummary ?? .null
       fresh.mailFolders = data?.mailFolders ?? [:]
+      fresh.archivedChannels = data?.archivedChannels
+      fresh.archivedChannelsFailed = data?.archivedChannelsFailed ?? false
       fresh.mailOrder = mailOrder
       api.cachedHome = fresh
       data = fresh
@@ -331,6 +334,9 @@ final class ChannelsHomeStore: ObservableObject {
       problem = nil
       compose()
       Task { [weak self] in await self?.refreshTree() }
+      if expandedInbox.contains(ChannelsHomeData.archivedSectionID) {
+        Task { [weak self] in await self?.loadArchivedChannels() }
+      }
       saveForLaunch(fresh, api)
       startMailSummaryRefresh()
       // An agent that has just appeared is asked about at once, not at the next round.

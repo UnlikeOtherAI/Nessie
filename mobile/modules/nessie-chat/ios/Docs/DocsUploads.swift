@@ -12,6 +12,8 @@ import SwiftUI
   @Published private(set) var items: [Item] = []
   /// How many files have arrived, so the listing knows to read itself again.
   @Published private(set) var arrived = 0
+  /// What the server answered for each file that became a spreadsheet, until the person has been told.
+  @Published private(set) var imports: [ChatValue] = []
   private var sending = false
   private static var queues: [String: DocsUploadQueue] = [:]
 
@@ -46,6 +48,10 @@ import SwiftUI
     items.removeAll { $0.id == id }
   }
 
+  func dismissImport() {
+    if !imports.isEmpty { imports.removeFirst() }
+  }
+
   /// Drops everything not already on its way. The file being sent finishes: half of it is on the server.
   func cancelWaiting() {
     let flying = sending ? items.first { $0.failure == nil }?.id : nil
@@ -60,7 +66,12 @@ import SwiftUI
     }
     while api.isActive, let next = items.first(where: { $0.failure == nil }) {
       do {
-        try await DocsAPI.uploadFile(api, spaceID: spaceID, parentID: parentID, file: next.file)
+        if DocsFileKind.makesSpreadsheet(next.file.name) {
+          imports.append(
+            try await DocsAPI.importSpreadsheet(api, spaceID: spaceID, parentID: parentID, file: next.file))
+        } else {
+          try await DocsAPI.uploadFile(api, spaceID: spaceID, parentID: parentID, file: next.file)
+        }
         dismiss(next.id)
         arrived += 1
       } catch {

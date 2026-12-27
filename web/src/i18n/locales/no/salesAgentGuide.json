@@ -127,7 +127,7 @@
       "Åpne <strong>Admin</strong> › <strong>Clients</strong> og e-postkanalen eller telefonnummeret meldingene skal sendes fra.",
       "Under <strong>Agenter</strong> trykker du på <strong>Velg en agent</strong> og velger den. På en e-postkanal velger du <strong>På forespørsel</strong>: «Leser og utarbeider når den blir bedt om det. Gå gjennom e-posten og trykk på Send selv.» På andre kanaler heter den samme rollen <strong>Hjelper når den blir bedt om det</strong>.",
       "Trykk på <strong>Legg til agent</strong>. Behold enhver agent som allerede svarer på kanalen; denne hjelper bare når den blir bedt om det.",
-      "På agentens fane <strong>Tilgang</strong> søker du i verktøyene etter <strong>client</strong> og kontrollerer at <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> og <strong>Rewrite Client Messages</strong> er slått på."
+      "Under agentens <strong>Avansert</strong> → <strong>Tilgang</strong> søker du etter <strong>client</strong> blant verktøyene, og kontrollerer at <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> og <strong>Rewrite Client Messages</strong> er slått på."
     ],
     "after": [
       "Verktøyene og kanalen er to separate steg. Med verktøyene på, men agenten ikke på kanalen, har den ingen sted å forberede meldinger fra.",

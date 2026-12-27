@@ -1,7 +1,6 @@
 import { COMMS_CUSTOMER_IMPORT_LIMITS } from '@nessie/schemas'
 import type { ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
 
 import { importErrorKey } from '../../../../facades/comms-customer-imports/errors'
 import type { CommsImportSourceChoice, ImportSignIn } from '../../../../facades/comms-import-sources/hooks'
@@ -52,17 +51,14 @@ const SignIn = ({ disabled, service, signIn }: { disabled: boolean; service: str
  * Import: where the contacts come from, and what that source needs. A file
  * is dropped or picked from Documents. LinkedIn is its own export file, or a
  * sign-in where LinkedIn allows one. Mailchimp is a sign-in and then an
- * audience. HubSpot is the team's own connection and, at most, one list.
+ * audience.
  */
-export const ImportSourcePanel = ({ choice, disabled = false, fileError, onLeave, scope, teamId }: {
+export const ImportSourcePanel = ({ choice, disabled = false, fileError, scope }: {
   choice: ImportChoiceState
   disabled?: boolean
   /** Why the chosen file could not be read, under the file it names. */
   fileError?: string | undefined
-  /** The dialog closes when the person follows a link out of it. */
-  onLeave: () => void
   scope: string
-  teamId: string
 }) => {
   const { t, i18n } = useTranslation('commsCrm')
   const number = (value: number) => new Intl.NumberFormat(i18n.language).format(value)
@@ -155,73 +151,36 @@ export const ImportSourcePanel = ({ choice, disabled = false, fileError, onLeave
         </>
       )
     }
-    if (source === 'mailchimp') {
-      const { audiences, mailchimp } = choice
-      if (mailchimp.status !== 'authorized') {
-        return (
-          <>
-            <StepHeading text={t('add.mailchimp.text')} title={t('add.mailchimp.title')} />
-            <SignIn disabled={disabled} service="Mailchimp" signIn={mailchimp} />
-            <p className={quiet}>{t('add.mailchimp.readOnly')}</p>
-          </>
-        )
-      }
+    const { audiences, mailchimp } = choice
+    if (mailchimp.status !== 'authorized') {
       return (
         <>
-          <StepHeading
-            text={mailchimp.account ? t('add.mailchimp.connectedAs', { account: mailchimp.account }) : t('add.mailchimp.connected')}
-            title={t('add.mailchimp.title')}
-          />
-          {audiences.isError ? (
-            <>
-              <FormError>{t(importErrorKey(audiences.error))}</FormError>
-              <button className={secondary} onClick={choice.resetSignIns} type="button">
-                {t('add.signIn.again', { service: 'Mailchimp' })}
-              </button>
-            </>
-          ) : audiences.data && audiences.data.length === 0 ? (
-            <p className="text-sm text-[color:var(--tx2)]">{t('add.mailchimp.noAudiences')}</p>
-          ) : appChoice({
-            choices: audiences.data ?? [], first: t(audiences.isLoading ? 'add.loadingChoices' : 'add.mailchimp.chooseAudience'),
-            label: t('add.mailchimp.audience'), onChange: choice.setAudience, required: true, value: choice.audience,
-            waiting: audiences.isLoading,
-          })}
+          <StepHeading text={t('add.mailchimp.text')} title={t('add.mailchimp.title')} />
+          <SignIn disabled={disabled} service="Mailchimp" signIn={mailchimp} />
+          <p className={quiet}>{t('add.mailchimp.readOnly')}</p>
         </>
       )
-    }
-    const { hubspot, hubspotLists } = choice
-    if (hubspot?.state === 'is_crm') {
-      return (
-        <>
-          <StepHeading text={t('add.hubspot.sameCrm')} title={t('add.hubspot.title')} />
-          <Link className={secondary} onClick={onLeave} to="/comms/customers?view=people">{t('add.hubspot.openPeople')}</Link>
-        </>
-      )
-    }
-    if (hubspot?.state === 'ready') {
-      return (
-        <>
-          <StepHeading
-            text={hubspot.account ? t('add.hubspot.connectedAs', { account: hubspot.account }) : t('add.hubspot.connected')}
-            title={t('add.hubspot.title')}
-          />
-          {appChoice({
-            choices: hubspotLists.data ?? [], first: t('add.hubspot.all'), label: t('add.hubspot.which'),
-            onChange: choice.setHubspotList, required: false, value: choice.hubspotList, waiting: false,
-          })}
-          <FormError>{hubspotLists.isError ? t(importErrorKey(hubspotLists.error)) : undefined}</FormError>
-        </>
-      )
-    }
-    if (hubspot?.state === 'forbidden') {
-      return <StepHeading text={t('add.hubspot.forbidden')} title={t('add.hubspot.title')} />
     }
     return (
       <>
-        <StepHeading text={t('add.hubspot.notConnected')} title={t('add.hubspot.title')} />
-        <Link className={secondary} onClick={onLeave} to={`/settings/hubspot?team=${encodeURIComponent(teamId)}`}>
-          {t('add.hubspot.connect')}
-        </Link>
+        <StepHeading
+          text={mailchimp.account ? t('add.mailchimp.connectedAs', { account: mailchimp.account }) : t('add.mailchimp.connected')}
+          title={t('add.mailchimp.title')}
+        />
+        {audiences.isError ? (
+          <>
+            <FormError>{t(importErrorKey(audiences.error))}</FormError>
+            <button className={secondary} onClick={choice.resetSignIns} type="button">
+              {t('add.signIn.again', { service: 'Mailchimp' })}
+            </button>
+          </>
+        ) : audiences.data && audiences.data.length === 0 ? (
+          <p className="text-sm text-[color:var(--tx2)]">{t('add.mailchimp.noAudiences')}</p>
+        ) : appChoice({
+          choices: audiences.data ?? [], first: t(audiences.isLoading ? 'add.loadingChoices' : 'add.mailchimp.chooseAudience'),
+          label: t('add.mailchimp.audience'), onChange: choice.setAudience, required: true, value: choice.audience,
+          waiting: audiences.isLoading,
+        })}
       </>
     )
   }

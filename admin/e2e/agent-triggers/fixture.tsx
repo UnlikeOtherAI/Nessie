@@ -30,7 +30,6 @@ import type { AgentRecord, AgentTriggerRecord, ChannelRecord } from '../../src/l
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { DocsScenario, DocumentDetailScenario, documentGet, refuseDocumentCreate, spaces } from './documents'
 import { InternalEventDetailScenario, internalEventGet, refuseFinanceCreate, registerFinanceFixture } from './internal-events'
-import { machineAccessGet, machineAccessPost } from './machine-access'
 import { refuseCommentCreate, socialCommentGet } from './social-comments'
 import { installTriggerPageSession, TriggerPageScenario } from './trigger-page'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
@@ -211,8 +210,6 @@ const get = async (path: string) => {
     const log = logHistoryGet(url)
     if (log !== undefined) return log
   }
-  const access = machineAccessGet(url)
-  if (access !== undefined) return access
   const documents = documentGet(url, fixture, AGENT_ID)
   if (documents !== undefined) return documents
   const internalEvent = internalEventGet(url)
@@ -254,11 +251,7 @@ const get = async (path: string) => {
   return []
 }
 
-/**
- * A save of the ticket trigger: recorded, and answered as the server answers
- * an edit of a pinned field while its machine access is live — paused, and
- * said beside the trigger.
- */
+/** A save of the ticket trigger: recorded, and answered with the trigger. */
 const put = async (path: string, body: unknown) => {
   fixture.posted.push({ body, path })
   const visibility = visibilityPut(path, body)
@@ -308,9 +301,6 @@ const client = {
     }
     const email = emailTriggerPost(path, body, params, fixture.posted)
     if (email !== undefined) return email
-    // Historical machine access responses.
-    const access = machineAccessPost(path, body, fixture.posted)
-    if (access !== undefined) return access
     const issued = visibilityIssueSecret(path)
     if (issued !== undefined) return issued
     if (scenario === 'research') return researchPost(path, body, params, fixture, ticketTrigger)

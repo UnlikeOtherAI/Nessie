@@ -8,7 +8,7 @@
   "where": {
     "title": "Mistä sen löytää",
     "items": [
-      "Avaa tiimissäsi <strong>Talous</strong>. Valitse <strong>Palkat</strong> palkkajaksoille, <strong>Palkan saajat</strong> ihmisille ja sopimuksille sekä <strong>Aika ja poissaolot</strong> tunneille ja vapaille.",
+      "Avaa tiimissäsi <strong>Talous</strong>. Valitse <strong>Palkat</strong> palkkajaksoja varten, <strong>Palkan saajat</strong> henkilöille ja sopimuksille sekä <strong>Aika ja poissaolot</strong> työtunneille ja poissaoloille. Jos tiimilläsi on useampi yritys, palkkajaksot, henkilöt ja työnantajat ovat sen yrityksen, jonka valitsit Talous-yleiskatsauksessa ja joka nimetään yläreunassa, kun taas <strong>Aika ja poissaolot</strong> kattaa koko tiimin.",
       "Omat palkkalaskelmasi, tietosi ja tuntisi ovat kohdassa <strong>Talous</strong> › <strong>Oma palkka ja kulut</strong>.",
       "Työnantajat, osastot, hyväksyntäsäännöt ja palkanlaskennan roolit ovat kohdassa <strong>Talousasetukset</strong>. Avaa se Talous-valikosta tai kohdasta <strong>Ylläpito</strong>."
     ]
@@ -121,7 +121,7 @@
   "import": {
     "title": "Tuo henkilöt, tunnit tai palkkasummat",
     "text": [
-      "Liitä solut tai valitse UTF-8-muotoinen CSV, TSV tai yhden taulukon XLSX-tiedosto, jossa on sarakeotsikot. Tiedostossa voi olla enintään 200 riviä, 32 saraketta ja 256 KiB. Tallenna kaavat ensin arvoina."
+      "Liitä solut tai valitse UTF-8-muotoinen CSV-, TSV- tai yksilehtinen XLSX-tiedosto, jossa on sarakeotsikot. Tiedostoon voi sisältyä enintään 200 riviä, 32 saraketta ja 256 KiB. Tallenna kaavat ensin arvoina. Jos tiimilläsi on useampi yritys, tiedostot menevät vain oletusyrityksen palkkoihin, joten valitse se Talous-yleiskatsauksessa ennen tuontia."
     ],
     "steps": [
       "Henkilöitä ja sopimuksia varten avaa <strong>Palkan saajat</strong> ja valitse <strong>Tuo henkilöt</strong>. Palkkaohjelmistosi summia varten avaa luonnoksena oleva palkkajakso ja valitse <strong>Tuo summat</strong>.",

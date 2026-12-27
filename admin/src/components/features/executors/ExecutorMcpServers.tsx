@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+
 /**
  * The local MCP servers a policy fronts, by name.
  *
@@ -28,6 +30,7 @@ export const ExecutorMcpServers = ({
   mcpServers,
   operationKeys,
 }: ExecutorMcpServersProps) => {
+  const { t } = useTranslation('executors')
   const proxiesMcp = MCP_OPERATION_KEYS.some((operationKey) => operationKeys.includes(operationKey))
   // Nothing to say: this proposal offers no MCP proxying and named no server,
   // so there is no approval decision the list would inform.
@@ -36,16 +39,16 @@ export const ExecutorMcpServers = ({
     ? (
       <p className="mt-1 text-[color:var(--tx2)]">
         <span className="font-medium text-[color:var(--tx)]">
-          Local apps ({mcpServers.length}):
+          {t('permissions.apps', { count: mcpServers.length })}
         </span>{' '}
         {mcpServers.join(', ')}
-        {proxiesMcp ? null : ' (using their tools is not enabled)'}
+        {proxiesMcp ? null : ` ${t('permissions.appsNotEnabled')}`}
       </p>
     )
     : (
       <p className="mt-1 text-[color:var(--warning-text)]">
-        <span className="font-medium">Local apps: none selected.</span>{' '}
-        Choose an app on the computer before an agent can use its tools.
+        <span className="font-medium">{t('permissions.appsNone')}</span>{' '}
+        {t('permissions.appsNoneText')}
       </p>
     )
 }

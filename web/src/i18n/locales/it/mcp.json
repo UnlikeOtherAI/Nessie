@@ -479,7 +479,7 @@
         },
         "channelsInbox": {
           "title": "Posta in arrivo dei canali",
-          "covers": "Non letti, stanze, messaggi diretti, thread e ricerca; segna come letto e rispondi."
+          "covers": "Non letti, stanze, messaggi diretti, thread e ricerca; segna come letto, rispondi ed esci da un canale."
         },
         "calendar": {
           "title": "Calendario",

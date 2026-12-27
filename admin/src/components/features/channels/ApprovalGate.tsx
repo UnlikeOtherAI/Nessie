@@ -21,6 +21,8 @@ import {
   type ApprovalDuration,
 } from '../../../facades/approvals/gate-hooks'
 import { useToasts } from '../../../providers/ToastProvider'
+import { ApprovalDecisionLine } from './ApprovalDecisionLine'
+import { answeredSendLine } from '../../../facades/approvals/presentation'
 import { MailboxSendApprovalPreview } from './MailboxSendApprovalPreview'
 import { AdvertisingApprovalTerms } from './AdvertisingApprovalTerms'
 import { TicketPublicationApprovalPreview } from './TicketPublicationApprovalPreview'
@@ -185,6 +187,7 @@ export const ApprovalGate = ({
   const publication = approval.data?.documentPublicationOutcome
   const publicationResult = publication ? t(`child.approvalGate.document.${publication}`) : null
   const statusLabel = t(`child.approvalGate.status${status.replace(/^./, (char) => char.toUpperCase())}`)
+  const sendAnswer = answeredSendLine(gate.toolName, status)
   if (projectedReceipt) {
     // A read here can authorize the subject link. Answering the request belongs to its original conversation.
     return <div className="mt-2 text-sm" data-testid="approval-receipt">
@@ -277,7 +280,12 @@ export const ApprovalGate = ({
     )
   }
 
-  if (usesMailForm) {
+  const openConversation = clients.conversationPath
+    ? <button className="admin-button admin-button-secondary mt-2" type="button"
+      onClick={() => navigate(clients.conversationPath!)}>{comms('sender.openConversation')}</button> : null
+
+  // The form is the question. Once it is answered, the ordinary card below keeps the record of it.
+  if (usesMailForm && status === 'pending') {
     // The card names its kind before the request itself is read, so the email
     // form loads beside that read and is there when the request can be answered.
     if (gate.status === 'pending') MailApprovalForm.preload()
@@ -288,12 +296,11 @@ export const ApprovalGate = ({
         onSend={() => resolve.mutate({ id: gate.approvalId, resolution: 'approved' })}
         onCancel={() => resolve.mutate({ id: gate.approvalId, resolution: 'rejected' })} />
     </Suspense>
-      {clients.conversationPath ? <button className="admin-button admin-button-secondary mt-2" type="button"
-        onClick={() => navigate(clients.conversationPath!)}>{comms('sender.openConversation')}</button> : null}</>
+      {openConversation}</>
   }
 
   return <>
-    {clients.kind === 'unknown' ? null : messageContent}
+    {clients.kind === 'unknown' || usesMailForm ? null : messageContent}
     <section
       className="mt-2 max-w-2xl rounded-lg border border-[color:var(--warning-border)] bg-[color:var(--warning-soft)] p-3"
       data-testid="approval-gate"
@@ -307,9 +314,11 @@ export const ApprovalGate = ({
         {clients.kind === 'unknown' ? t('child.approvalGate.approvalUnavailable')
           : publicationResult ?? setupPrompt ?? headline ?? reason ?? (status === 'pending' ? fallbackHeadline(gate, t) : null)}
       </p>
-      {audience ? (
+      {isMailSend && approval.data ? <ApprovalDecisionLine approval={approval.data} /> : null}
+      {/* An answered email's card is a record; who would have received it was part of the question. */}
+      {audience && !usesMailForm ? (
         <p className="mt-1 text-sm font-semibold leading-5 text-[color:var(--tx2)]">
-          {audience}
+          {sendAnswer ? t(`child.approvalGate.${sendAnswer}`) : audience}
         </p>
       ) : null}
       {advertising && context ? <AdvertisingApprovalTerms context={context} /> : null}
@@ -320,7 +329,7 @@ export const ApprovalGate = ({
         <p className="text-sm font-semibold">{recruits('advertising.terms.' + key)}</p>
         <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words text-xs">{JSON.stringify(value, null, 2)}</pre>
       </div> : null) : null}
-      {boundaryReason ? (
+      {boundaryReason && !usesMailForm ? (
         <p className="mt-1 text-xs leading-5 text-[color:var(--tx3)]">
           {/* A send's reason is its own sentence; the prompt belongs to a note's automated review. */}
           {isMailSend ? boundaryReason : `${t('child.approvalGate.boundaryPrompt')} ${boundaryReason}`}
@@ -359,6 +368,7 @@ export const ApprovalGate = ({
         href={'https://app.adgoes.live/assets?projectId=' + encodeURIComponent(uploadClient)}
         target="_blank" rel="noopener noreferrer">{recruits('advertising.openAssets')}</a>}
       {openSubject}
+      {usesMailForm ? openConversation : null}
       {active && isMailSend && mailDraft.data ? (
         <MailboxSendApprovalPreview draft={mailDraft.data} />
       ) : null}

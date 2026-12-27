@@ -46,7 +46,7 @@
       "Når innleveringen er gjort, velg <strong>Merk som innsendt</strong>."
     ],
     "after": [
-      "En justert frist viser både den nye datoen og den lovfestede. <strong>Merk som innsendt</strong> registrerer det bare i Nessie, stopper påminnelsene og kan ikke angres på denne siden. For å beholde selve innleveringen som dokumentasjon, koble den fra en oppgave på månedsavslutningssiden: se <ledger>Hovedbok, rapporter og månedsavslutning</ledger>."
+      "En justert frist viser både sin nye dato og den lovpålagte datoen. <strong>Merk som innsendt</strong> registrerer bare det i Nessie og stopper påminnelsene. Hvis du valgte det ved en feil, åpner <strong>Merk som ikke innsendt</strong> fristen igjen med påminnelsene. For å beholde selve innleveringen som dokumentasjon, lenk den fra en sak på månedsavslutningssiden: se <ledger>Hovedbok, rapporter og månedsavslutning</ledger>."
     ]
   },
   "reminders": {

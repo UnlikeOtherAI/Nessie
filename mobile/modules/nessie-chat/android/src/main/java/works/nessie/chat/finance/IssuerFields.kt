@@ -22,7 +22,13 @@ internal fun PageSession.issuerOption(key: String, value: String): String = when
     key in listOf("country", "addressCountry", "establishedCountry") -> issuerRegion(value)
     key in listOf("currency", "paperSize") -> value
     key == "documentLocale" -> Locale.forLanguageTag(value).getDisplayName(copy.locale)
-    key == "rules" && value.startsWith("v2:") -> issuerRegion(value.takeLast(2)) + " · 2026"
+    key == "rules" && value != "retained" -> {
+        val newer = value.startsWith("v2:")
+        val code = value.takeLast(2)
+        val dates = issuerRuleDates.getValue(if (newer) "v2" else "v1").split(' ').map { financeDay(it, copy.locale) }
+        issuer(if (newer) "countryRules" else "options.rules.$code",
+            "country" to issuerRegion(code), "code" to code, "from" to dates.first(), "through" to dates.last())
+    }
     key == "template" -> issuer("appearance.templates.$value")
     key == "logoPlacement" -> issuer("appearance.placements.$value")
     key == "logoSize" -> issuer("appearance.sizes.$value")

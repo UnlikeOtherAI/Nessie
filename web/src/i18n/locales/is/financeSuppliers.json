@@ -14,7 +14,7 @@
   "before": {
     "title": "Áður en þú byrjar",
     "text": [
-      "Til að bæta við birgjum og skrá innkaupareikninga þarf hlutverkið <strong>Bókari</strong>. Til að skrá greiðslu þarftu reikning í gjaldmiðli reikningsins: sjá <financeCash>sjóðsbókina</financeCash>. Ef teymið þitt er með fleiri en eitt fyrirtæki sérðu sjálfgefna fyrirtækið."
+      "Að bæta við birgjum og skrá reikninga krefst hlutverksins <strong>Bókari</strong>. Til að skrá greiðslu þarftu reikning í gjaldmiðli reikningsins: sjá <financeCash>sjóðsbókina</financeCash>. Ef teymið þitt er með fleiri en eitt fyrirtæki sérðu birgja þess sem þú valdir á yfirliti fjármála."
     ]
   },
   "suppliers": {

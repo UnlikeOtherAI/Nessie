@@ -8,7 +8,7 @@
   "where": {
     "title": "Onde o encontrar",
     "items": [
-      "Na sua equipa, abra <strong>Finanças</strong>. Escolha <strong>Processamento salarial</strong> para os processamentos, <strong>Pessoas no processamento salarial</strong> para pessoas e contratos, e <strong>Tempo e ausências</strong> para horas e férias.",
+      "Na sua equipa, abra <strong>Finanças</strong>. Escolha <strong>Processamento salarial</strong> para os processamentos, <strong>Pessoas no processamento salarial</strong> para pessoas e contratos, e <strong>Tempo e ausências</strong> para horas e férias. Se a sua equipa tiver mais de uma empresa, os processamentos, as pessoas e os empregadores são os da empresa que escolheu na visão geral de Finanças, indicada no topo, enquanto <strong>Tempo e ausências</strong> abrange toda a equipa.",
       "Os seus próprios recibos de vencimento, dados e horas estão em <strong>Finanças</strong> › <strong>O meu salário e despesas</strong>.",
       "As entidades empregadoras, os departamentos, as regras de aprovação e as funções do processamento salarial estão em <strong>Definições de finanças</strong>, que abre a partir do menu Finanças ou em <strong>Admin</strong>."
     ]
@@ -121,7 +121,7 @@
   "import": {
     "title": "Importar pessoas, horas ou valores de vencimento",
     "text": [
-      "Cole células ou escolha um ficheiro CSV, TSV ou XLSX de uma só folha em UTF-8, com cabeçalhos de coluna. Um ficheiro pode ter até 200 linhas, 32 colunas e 256 KiB. Guarde primeiro as fórmulas como valores."
+      "Cole células ou escolha um ficheiro CSV, TSV ou XLSX de uma só folha, em UTF-8, com cabeçalhos de colunas. Um ficheiro pode ter até 200 linhas, 32 colunas e 256 KiB. Guarde primeiro as fórmulas como valores. Se a sua equipa tiver mais de uma empresa, os ficheiros entram apenas no processamento salarial da empresa predefinida, por isso escolha essa empresa na visão geral de Finanças antes de importar."
     ],
     "steps": [
       "Para pessoas e contratos, abra <strong>Pessoas no processamento salarial</strong> e escolha <strong>Importar pessoas</strong>. Para valores do seu fornecedor de processamento salarial, abra um processamento em rascunho e escolha <strong>Importar valores</strong>.",

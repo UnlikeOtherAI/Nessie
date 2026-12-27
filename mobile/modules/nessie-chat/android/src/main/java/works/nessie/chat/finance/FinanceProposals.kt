@@ -35,7 +35,7 @@ internal fun FinanceProposalFeed(
             listOf(session.financeRead("proposals/$target"))
         } else {
             val response = try {
-                session.page("$FINANCE_API/$path").getJSONArray("data")
+                session.page(session.booked("$FINANCE_API/$path")).getJSONArray("data")
             } catch (error: PageFailure) {
                 if (error.code == "HTTP_403") JSONArray() else throw error
             }

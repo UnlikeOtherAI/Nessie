@@ -8,7 +8,7 @@ import type {
 import type { SpaceViewer } from './access.js'
 import { pageAncestorPaths } from './page-shares.js'
 import { buildKnowledgeHome } from './native-latest-pages.js'
-import { indexingStatesFor } from './native-indexing-status.js'
+import { indexingStateFor, indexingStatesFor } from './native-indexing-status.js'
 import { pageRowFactsFor } from './native-list-enrichment.js'
 import type {
   KnowledgePageKind,
@@ -57,12 +57,14 @@ export type PageInfoInput = {
   organizationId: string
   page: Pick<
     KnowledgePageRecord,
-    'id' | 'kind' | 'title' | 'status' | 'taskId' | 'createdBy' | 'createdAt' | 'spaceId'
+    'id' | 'kind' | 'title' | 'status' | 'publishedVersionId' | 'taskId' | 'createdBy' | 'createdAt' | 'spaceId'
   >
   space: KnowledgeSpaceRecord
   viewer: SpaceViewer
   /** `canManageKnowledgeSpaceAccess` — it needs the actor context, which the route has. */
   canManageAccess: boolean
+  /** What `POST /pages/:id/reindex` would admit, for the same reason. */
+  canRetryIndexing: boolean
   /** Lower the walk's bound. Never raises it past `SUBTREE_ROW_CAP`. */
   rowCap?: number
 }
@@ -363,9 +365,15 @@ export const getKnowledgePageInfo = async (
     pageId: input.page.id,
   }, input.rowCap)
   const pageIds = rows.map((row) => row.id)
-  const [sizes, indexing, ancestors, homeFacts, shareCount, facts] = await Promise.all([
+  const [sizes, indexing, ownIndexing, ancestors, homeFacts, shareCount, facts] = await Promise.all([
     sizesFor(prisma, pageIds),
     indexingTripleFor(prisma, rows),
+    indexingStateFor(prisma, {
+      id: input.page.id,
+      kind: input.page.kind,
+      status: input.page.status,
+      publishedVersionId: input.page.publishedVersionId,
+    }),
     pageAncestorPaths(prisma, { organizationId: input.organizationId, viewer: input.viewer, pageIds: [input.page.id] }),
     spaceHomeFacts(prisma, input.space),
     prisma.knowledgePageShare.count({ where: { pageId: input.page.id } }),
@@ -398,6 +406,8 @@ export const getKnowledgePageInfo = async (
     // The triple covers the whole subtree *including* the item, so Get Info on
     // a single file can still say whether that file is searchable.
     indexing,
+    ownIndexing,
+    canRetryIndexing: input.canRetryIndexing,
     createdBy: input.page.createdBy,
     createdAt: input.page.createdAt,
     updatedAt: latestUpdate(rows, input.page.createdAt),
@@ -443,6 +453,8 @@ export const getKnowledgeSpaceInfo = async (
     counts: countsFor(rows),
     truncated,
     indexing,
+    ownIndexing: { state: 'not_applicable' },
+    canRetryIndexing: false,
     createdBy: input.space.createdBy,
     createdAt: input.space.createdAt,
     updatedAt: latestUpdate(rows, input.space.updatedAt),

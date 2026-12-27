@@ -149,7 +149,10 @@ struct PayrollReview: View {
         }
       }
       if scope.correctable { scope.link("correctRun", scope.runPath + "/correct") }
-      if scope.draft && scope.book.allows("entry") { scope.link("import", scope.runPath + "/import") }
+      // An import writes to the default business only.
+      if scope.draft && scope.book.allows("entry") && scope.session.defaultBooks {
+        scope.link("import", scope.runPath + "/import")
+      }
     }
   }
 }

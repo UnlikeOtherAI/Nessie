@@ -65,7 +65,11 @@ export const CommsCustomerImportMappingBodySchema = z.object({
   mappings: z.array(CommsCustomerImportMappingSchema).max(COMMS_CUSTOMER_IMPORT_LIMITS.columns),
 }).strict()
 
-/** Where an import's people come from. Every kind is staged as one table. */
+/**
+ * Where an import's people come from. Every kind is staged as one table.
+ * `hubspot` names imports made before HubSpot moved to its agent connector,
+ * which history still shows; `CommsCustomerImportSourceInputSchema` takes no new one.
+ */
 export const COMMS_CUSTOMER_IMPORT_SOURCE_KINDS = [
   'upload', 'document', 'text', 'mailchimp', 'linkedin', 'hubspot',
 ] as const
@@ -81,8 +85,6 @@ export const CommsCustomerImportSourceInputSchema = z.discriminatedUnion('kind',
     audienceId: z.string().min(1).max(64) }).strict(),
   /** The signed-in member's own connections. */
   z.object({ kind: z.literal('linkedin'), sessionId: z.string().uuid() }).strict(),
-  /** The team's HubSpot contacts: one list, or all of them when no list is named. */
-  z.object({ kind: z.literal('hubspot'), listId: z.string().min(1).max(64).nullable() }).strict(),
 ])
 export const CommsCustomerImportCreateSchema = z.object({
   teamId: z.string().uuid(), source: CommsCustomerImportSourceInputSchema,

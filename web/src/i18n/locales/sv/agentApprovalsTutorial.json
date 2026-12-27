@@ -24,7 +24,7 @@
     "steps": [
       "Högst upp på agentens sida trycker du på <strong>Öppna konversation</strong>. Skicka detta och skriv din egen adress där det står [your address]: ”Skicka ett e-postmeddelande till [your address] med ämnet Din cateringbeställning. Skriv att vi levererar 20 luncher på fredag kl. 12:00, och signera det från kaféet.”",
       "Vänta på kortet med rubriken <strong>E-post att skicka</strong>. Läs vem det går till, ämnet och meddelandet. Ingenting har skickats än.",
-      "Tryck på <strong>Skicka e-post</strong>. Kortet stängs, Menu writer fortsätter och e-posten går till din adress."
+      "Tryck på <strong>Skicka e-post</strong>. Kortet ändras till <strong>Åtgärd godkänd</strong>, Menu writer fortsätter och e-postmeddelandet skickas till din adress."
     ],
     "after": [
       "Ett kort som ingen svarar på löper ut efter 30 minuter, och ingenting skickas."
@@ -34,13 +34,13 @@
     "title": "3. Neka ett",
     "steps": [
       "Skicka i samma konversation: ”Skicka e-post till samma adress igen och säg att leveransen är gratis från och med nu.” Ett nytt kort <strong>E-post att skicka</strong> visas.",
-      "Tryck på <strong>Avbryt</strong>. Kortet stängs och e-posten skickas inte. Vill du ha ett annat meddelande säger du till Menu writer vad som ska ändras."
+      "Tryck på <strong>Avbryt</strong>. Kortet ändras till <strong>Avvisad</strong> och e-postmeddelandet skickas inte. Vill du få ett annat meddelande, berätta för Menu writer vad som ska ändras."
     ]
   },
   "history": {
     "title": "4. Hitta dina beslut",
     "text": [
-      "Kortet finns inte kvar i konversationen när du har svarat. Granskningsloggen sparar uppgifterna."
+      "Kortet finns kvar i konversationen och visar vad som beslutades. På webben visas också vem som beslutade och när. Granskningsloggen sparar hela historiken."
     ],
     "steps": [
       "Öppna <strong>Admin</strong>, sedan <strong>Säkerhet</strong> och sedan <strong>Granskningslogg</strong>. Det kräver en ägare eller administratör för organisationen.",

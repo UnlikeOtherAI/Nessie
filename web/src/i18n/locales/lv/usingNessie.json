@@ -51,6 +51,7 @@
     "phoneApps": {
       "title": "Tālruņa lietotnes",
       "items": [
+        "iPhone, iPad un Android lietotnes vēl nav izlaistas: tās ir tikai cilvēkiem, kam dota testa versija.",
         "Pēc atjaunināšanas uz jaunajām tālruņa lietotnēm visi vēlreiz pierakstās. Arī lietotnes dzēšana un pārinstalēšana jūs izraksta.",
         "Vienā tālrunī var būt līdz sešiem kontiem; tos pievieno un pārslēdz konta izvēlnē. Izrakstoties no tālruņa tiek noņemti šī konta saglabātie dati un paziņojumi.",
         "Lietotnes glabā tērzēšanu, projektu, biļešu, dokumentu, tabulu, paneļu, klientu sarakstu un Ģimenes kopiju, tāpēc ekrāni atveras uzreiz un pēc tam atjauninās.",
@@ -98,7 +99,7 @@
         },
         {
           "term": "Automatizācija",
-          "meaning": "Ieplānotais uzdevums apstājas, darbplūsmas palaišana neizdodas, paketes darbam vajag uzmanību, dēļa avots pārtrauc sinhronizāciju vai biļetes aktivizētājam vajag piekļuvi mašīnai."
+          "meaning": "Ieplānotais uzdevums apstājas, darbplūsmas palaidums neizdodas, paketes darbam nepieciešama uzmanība vai dēļa avots pārtrauc sinhronizāciju."
         },
         {
           "term": "Datori un kodēšana",
@@ -127,7 +128,7 @@
         "Nospiediet <strong>Sūtīt atsauksmi</strong>."
       ],
       "text": [
-        "Atsauksme tiek reģistrēta kā GitHub problēma, kurā ir jūsu vārds un e-pasta adrese. Pēc noklusējuma tā nonāk Nessie publiskajā repozitorijā, tādēļ tajā neko privātu nerakstiet. Pievienotais fails pats netiek nokopēts, tikai tā nosaukums."
+        "Jūsu nosaukums un apraksts tiek reģistrēts kā GitHub problēma, pēc noklusējuma Nessie publiskajā repozitorijā, tāpēc tajos neko privātu nerakstiet. Problēmā nav jūsu vārda, e-pasta adreses vai organizācijas. Pievienotais fails paliek Nessie; ne fails, ne tā nosaukums netiek kopēts uz GitHub."
       ],
       "after": [
         "<strong>Jūsu atsauksmes</strong> uzskaita nosūtīto. <strong>Nosūtīts uz GitHub</strong> ir saite <strong>Skatīt problēmu</strong>. <strong>Reģistrēts</strong> nozīmē, ka Nessie to saglabāja, nereģistrējot problēmu, un <strong>Nosūtīšana neizdevās</strong> nozīmē, ka reģistrēšana neizdevās, lai gan Nessie saglabāja jūsu tekstu."

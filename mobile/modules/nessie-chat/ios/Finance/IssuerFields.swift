@@ -21,7 +21,13 @@ func issuerOption(_ key: String, _ value: String) -> String {
   case "addressCountry", "country", "establishedCountry": return issuerRegion(value)
   case "currency", "paperSize": return value
   case "documentLocale": return chatLocale().localizedString(forIdentifier: value) ?? value
-  case "rules" where value.hasPrefix("v2:"): return issuerRegion(String(value.suffix(2))) + " · 2026"
+  case "rules" where value != "retained":
+    let newer = value.hasPrefix("v2:")
+    let code = String(value.suffix(2))
+    let dates = (issuerRuleDates[newer ? "v2" : "v1"] ?? "").split(separator: " ").map { financeDate(String($0)) }
+    return issuerCopy(newer ? "countryRules" : "options.rules." + code, [
+      "country": issuerRegion(code), "code": code, "from": dates.first ?? "", "through": dates.last ?? ""
+    ])
   case "template": return issuerCopy("appearance.templates." + value)
   case "logoPlacement": return issuerCopy("appearance.placements." + value)
   case "logoSize": return issuerCopy("appearance.sizes." + value)

@@ -49,14 +49,15 @@
   "countryRules": {
     "title": "Hvað landsreglurnar ná yfir",
     "text": [
-      "Útgáfuland fylgir rekstrareiningunni. Nessie hefur reglur um reikningagerð fyrir 27 ESB-lönd og Bretland. Útgáfu- og afhendingardagsetningar skjals verða að vera á árunum 2026 eða 2027, eða 2026 ef þú notar eitt af tveimur eldri reglusettum fyrir Bretland eða Tékkland sem eru merkt 2026. Þegar þú velur land sýnir spjald undir <strong>Skattar og reglur</strong> gjaldmiðil þess, almennt og lækkað VSK-hlutfall, snið VSK-númers, fyrirtækjaskrá, hversu lengi skrár verða að vera geymdar og stöðu þess í rafrænni reikningagerð 2026."
+      "Útgáfuland fylgir einingu fyrirtækisins. Nessie hefur reglur um reikninga fyrir 27 ESB-lönd og Bretland. Hvert val undir <strong>Reglur skjals</strong> sýnir tímabilin sem það nær yfir. Útgáfudagur og afhendingardagur reiknings verða báðir að falla innan þeirra: 2026 og 2027 fyrir ESB- og bresku reglurnar, og aðeins 2026 fyrir eldri bresku og tékknesku reglusettin tvö. Þegar þú velur land sýnir spjald undir <strong>Skattar og reglur</strong> gjaldmiðil þess, almenna og lækkaða virðisaukaskattshlutfallið, snið VSK-númers, fyrirtækjaskrá, hversu lengi gögn þarf að geyma og hvort krafist sé rafrænna reikninga.",
+      "Ef fyrirtækið þitt notar enn eldra breskt eða tékkneskt reglusett skaltu breyta því áður en þú gefur út reikninga fyrir 2027. Fjármálastjóri opnar <strong>Stjórnun</strong> › <strong>Fjármálastillingar</strong> › <strong>Útgefandi og númerun</strong> › <strong>Skattar og reglur</strong>, velur nýrri reglurnar undir <strong>Reglur skjals</strong> og velur <strong>Vista upplýsingar útgefanda</strong>. Útbúðu kreditreikninga fyrir reikninga sem voru gefnir út samkvæmt eldri reglunum fyrst. Kreditreikningur þarf reglurnar sem reikningurinn var gefinn út samkvæmt, og þær reglur ná ekki yfir kreditreikning sem er dagsettur eftir 31. desember 2026."
     ],
     "items": [
-      "Reglurnar ná yfir reikninga með almennu, lækkuðu og núllskattþrepi, undanþegna reikninga, reikninga frá fyrirtæki sem er ekki skráð fyrir VSK, snúna skattskyldu milli ESB-fyrirtækja, útflutning sem fellur utan VSK og staðbundna VSK-umreikning á reikningi í erlendum gjaldmiðli.",
+      "ESB- og bresku reglurnar ná yfir venjulega reikninga, reikninga með lækkuðum skatti og núllskattaða reikninga, reikninga frá fyrirtæki sem er ekki skráð fyrir VSK, sjálfsálagningu milli ESB-fyrirtækja, útflutning utan gildissviðs VSK og staðbundna VSK-umreikning á reikningi í erlendum gjaldmiðli. Eldri bresku og tékknesku reglurnar ná aðeins yfir innanlandsreikninga með almennu hlutfalli eða frá fyrirtæki sem er ekki skráð fyrir VSK. Undanþegin aðföng eru ekki þar með talin.",
       "Valkostir merktir <strong>(ekki studdur)</strong>, svo sem reiðufjárbókhald, fast hlutfall, framlegðarkerfi, VSK-hópar, sjálfsreikningagerð og Norður-Írland, er ekki hægt að nota til að gefa út skjal.",
       "Bretland: almennt skattskyldur VSK krefst einnig dagsettrar stefnu um skattviðburð með gögnum. Þessi síða sýnir hvort slík stefna er skráð og getur ekki bætt henni við. Án hennar er ekki hægt að gefa út almennt skattskyldan reikning í Bretlandi.",
       "Tékkland: þeir sem bera ábyrgð á færslunni og á bókhaldsfærslunni skrá hvor um sig yfirlýsingu áður en skjal er hægt að gefa út.",
-      "Þar sem land krefst skipulagðra rafrænna reikninga segir spjaldið það. Athugaðu þetta áður en þú treystir á PDF-skjal þar."
+      "Þar sem land krefst skipulagðra rafrænna reikninga segir spjaldið það og Nessie getur ekki útbúið reikninginn sem PDF. Fyrir innanlandsreikninga frá fyrirtækjum skráðum fyrir VSK beitir Nessie þessu á Þýskaland og Slóvakíu frá 1. janúar 2027."
     ]
   },
   "drafts": {
@@ -118,7 +119,7 @@
       "Opnaðu útgefna kreditreikninginn úr <strong>Fjármál</strong> › <strong>Kreditreikningar</strong>. Veldu <strong>Úthluta á reikning</strong> til að nota inneignina, eða <strong>Skrá endurgreiðslu sem hefur átt sér stað</strong> fyrir peninga sem þú hefur þegar skilað."
     ],
     "after": [
-      "Að gefa út kreditreikning, nota hann og skila peningum eru aðskilin skref. Inneign sem þú hefur ekki úthlutað greiðir ekki reikning og skráning endurgreiðslu sendir engan pening."
+      "Ef Nessie hafnar dagsetningu kreditreiknings skaltu lesa kaflann um reglur landsins hér að ofan. Að gefa út kreditreikning, nota hann og endurgreiða peninga eru aðskilin skref. Inneign sem þú hefur ekki úthlutað greiðir ekki reikning, og endurgreiðsluskrá sendir engan pening."
     ]
   },
   "payments": {

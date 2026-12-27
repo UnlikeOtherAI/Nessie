@@ -21,7 +21,7 @@
     "title": "Før du begynder",
     "text": [
       "Accepter Finance-vilkårene, og hav en rolle til kassebogen: se <finance>Økonomi</finance>. En læser kan kigge; en bogholder kan registrere og redigere.",
-      "Hvis dit team har mere end én virksomhed, viser kassebogen standardvirksomheden."
+      "Hvis dit team har mere end én virksomhed, viser kassebogen den, du valgte i finansoversigten, og nævner den øverst."
     ]
   },
   "accounts": {

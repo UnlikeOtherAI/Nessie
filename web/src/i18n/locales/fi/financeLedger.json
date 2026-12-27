@@ -97,7 +97,7 @@
     ],
     "after": [
       "<strong>Kassavirta</strong> näyttää saadut maksut, maksetut summat ja nettoliikkeen kunkin alkuperäisen valuutan mukaan. Siirrot näkyvät lähdekirjauksissa, mutta eivät kassavirran summissa. Korjaukset lasketaan oikaisun päivälle.",
-      "Muunnetut summat käyttävät kunkin kirjauksen kirjauspäivälle tallennettua kurssia ja kertovat, kuinka monta kirjausta jätettiin pois. Tuon ilmoituksen vieressä oleva <strong>Asetukset</strong>-painike avaa kohdan <strong>Talousasetukset</strong> › <strong>Raportointi</strong>, jossa voit lisätä puuttuvat kurssit."
+      "Muunnetut summat käyttävät kunkin kirjauksen kirjauspäivälle tallennettua kurssia ja kertovat, kuinka monta kirjausta jätettiin pois. Lisää puuttuvat kurssit valitsemalla viestin vieressä <strong>Talousasetukset › Raportointi</strong>. iOS- ja Android-sovelluksissa valitse itse viesti."
     ]
   },
   "statements": {
@@ -120,7 +120,7 @@
       "Hoida tarkistukset: <strong>Kuitit odottavat kirjausta</strong>, <strong>Kohdistamattomat pankkirivit</strong> ja <strong>Käsittelemättömät lähteet kuun loppuun asti</strong>. Valitse rivi avataksesi jäljellä olevat kohteet.",
       "Valitse <strong>Kauden sulkeminen</strong>, jos haluat lukita kuukauden pääkirjassa.",
       "Jos haluat liittää mukaan ilmoituksen vastaanottokuittauksen tai muun todisteen, liitä se tämän tiimin tikettiin, valitse <strong>Linkitä ilmoituksen todiste tiketistä</strong> ja valitse tiedosto.",
-      "Jos kohdassa <strong>Paketti maalle</strong> näkyy maavalinta, valitse maa tai <strong>Sisäinen tarkistus</strong>. Maakohtaiset paketit kattavat vuoden 2026 kuukaudet.",
+      "Jos kohdan <strong>Paketti kohteelle</strong> alla näkyy maavalinta, valitse maa tai <strong>Sisäinen tarkastelu</strong>. Maapaketit kattavat vuoden 2026 kuukaudet. Muiden kuukausien kohdalla lataa sisäisen tarkastelun paketti.",
       "Jos voit viedä palkkatiedot, valitse <strong>Sisällytä vahvistetut palkat</strong>, jotta ne ovat samassa ZIP-tiedostossa.",
       "Valitse <strong>Lataa kuukauden ZIP</strong>."
     ],

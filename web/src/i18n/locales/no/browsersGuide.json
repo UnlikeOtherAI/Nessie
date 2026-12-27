@@ -154,7 +154,7 @@
   "signIn": {
     "title": "Innlogginger og passord",
     "items": [
-      "<strong>Logg inn én gang.</strong> Åpne samtalen din med deg selv, trykk på <strong>Nettleser</strong>, velg <strong>Team</strong> og logg inn på kontoen slik du alltid gjør. Nessie ber deg bekrefte at innloggingen deles med hele teamet. Fra da av jobber agenter med nettlesertilgang i den kontoen.",
+      "<strong>Logg inn én gang.</strong> Åpne samtalen med deg selv, trykk <strong>Nettleser</strong>, velg <strong>Team</strong> og logg inn på kontoen slik du alltid gjør. Nessie ber deg bekrefte at innloggingen deles med hele teamet. Fra da av arbeider agenter med nettleser-tilgang i den kontoen. Innlogginger fra din egen nettleser kopieres ikke over.",
       "<strong>Privat forblir privat.</strong> Velg <strong>Personlig</strong> for dine egne kontoer. De brukes bare i dine private samtaler med dine egne agenter.",
       "<strong>Passord forblir hos folk.</strong> Når en side trenger et passord eller en kode, ber agenten deg om det med et kort i samtalen. Det du skriver, går rett inn i feltet på siden; agenten ser det aldri, og det lagres ikke i samtalen."
     ]
