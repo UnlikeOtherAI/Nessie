@@ -87,7 +87,7 @@
     "title": "In einem Thread antworten",
     "steps": [
       "Drücken Sie bei einer Nachricht auf <strong>Im Thread antworten</strong>. Das Feld <strong>Thread</strong> öffnet sich.",
-      "Schreiben Sie Ihre Antwort. Damit sie auch im Kanal erscheint, setzen Sie das Häkchen bei <strong>Auch senden an</strong> und geben Sie den Kanalnamen an.",
+      "Schreiben Sie Ihre Antwort. Damit sie auch im Kanal erscheint, setzen Sie das Häkchen bei <strong>Auch senden an</strong> und geben Sie den Kanalnamen an. Ihre Auswahl wird mit dem Antwortentwurf gespeichert und nach dem Senden zurückgesetzt.",
       "Senden Sie die Antwort. Eine Leiste unter der ersten Nachricht zeigt, wie viele Antworten es gibt und wann die letzte eingegangen ist."
     ],
     "items": [

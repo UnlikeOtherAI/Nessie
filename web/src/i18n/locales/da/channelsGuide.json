@@ -87,7 +87,7 @@
     "title": "Svar i en tråd",
     "steps": [
       "Tryk på <strong>Svar i tråden</strong> på en besked. Panelet <strong>Tråd</strong> åbner.",
-      "Skriv dit svar. For også at vise det i kanalen sætter du flueben ved <strong>Send også til</strong> efterfulgt af kanalnavnet.",
+      "Skriv dit svar. For også at vise det i kanalen sætter du flueben ved <strong>Send også til</strong> efterfulgt af kanalnavnet. Dit valg gemmes med svarudkastet og nulstilles, når svaret er sendt.",
       "Send svaret. En bjælke under den første besked viser, hvor mange svar der er, og hvornår det seneste kom."
     ],
     "items": [

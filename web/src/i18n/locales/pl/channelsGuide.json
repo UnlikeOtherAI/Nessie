@@ -87,7 +87,7 @@
     "title": "Odpowiedz w wątku",
     "steps": [
       "Naciśnij przy wiadomości <strong>Odpowiedz w wątku</strong>. Otworzy się panel <strong>Wątek</strong>.",
-      "Napisz odpowiedź. Aby pokazała się też w kanale, zaznacz <strong>Also send to</strong> i nazwę kanału.",
+      "Napisz odpowiedź. Aby pokazała się też w kanale, zaznacz <strong>Also send to</strong> i nazwę kanału. Wybór zostaje zapisany z wersją roboczą i znika po wysłaniu odpowiedzi.",
       "Wyślij odpowiedź. Pasek pod pierwszą wiadomością pokazuje, ile jest odpowiedzi i kiedy przyszła ostatnia."
     ],
     "items": [

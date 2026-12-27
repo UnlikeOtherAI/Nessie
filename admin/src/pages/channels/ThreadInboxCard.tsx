@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type RefObject } from 'react'
+import { useMemo, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
 import type {
@@ -147,7 +147,6 @@ const ThreadInboxBody = ({
   const { t } = useTranslation('channels')
   const rootQuery = useThreadMessage(activity.threadId, activity.rootMessageId)
   const repliesQuery = useThreadReplies(activity.threadId, activity.rootMessageId)
-  const [alsoSendToChannel, setAlsoSendToChannel] = useState(false)
   const channelUsers = useMemo(
     () => users.filter((user) => user.channelIds.includes(activity.channelId)),
     [activity.channelId, users],
@@ -167,10 +166,6 @@ const ThreadInboxBody = ({
     ),
     [activity.replyCount, repliesQuery.data, rootQuery.data],
   )
-  const getSendExtras = useCallback(
-    () => ({ alsoSendToChannel, rootMessageId: activity.rootMessageId }),
-    [activity.rootMessageId, alsoSendToChannel],
-  )
   const composer = useChannelComposer({
     activeChannel: channel,
     // The row's own thread, not the room's General one: an inbox card renders
@@ -178,7 +173,7 @@ const ThreadInboxBody = ({
     activeThreadId: activity.threadId,
     currentUserId: currentUser.id,
     draftKey: replyComposerDraftKey(activity.rootMessageId),
-    getSendExtras,
+    getSendExtras: alsoSendToChannel => ({ alsoSendToChannel, rootMessageId: activity.rootMessageId }),
     loadedMessages: repliesQuery.isPlaceholderData ? undefined : repliesQuery.data,
   })
   // Research started from this card's composer comes back under its reply thread.
@@ -290,10 +285,10 @@ const ThreadInboxBody = ({
             onSubmitEdit={(messageId) => void messageActions.submitEdit(messageId)}
           />
           <AlsoSendToChannel
-            checked={alsoSendToChannel}
+            checked={composer.alsoSendToChannel}
             disabled={composer.isSendPending || composer.hasUnresolvedAttempt}
             label={t('threadInbox.alsoSendTo', { channel: channelContextLabel(channel ?? undefined, activity.channelLabel) })}
-            onChange={setAlsoSendToChannel}
+            onChange={composer.setAlsoSendToChannel}
           />
           {channel?.viewerCanPost !== false ? <ChannelComposer
             attachments={composer.attachments}

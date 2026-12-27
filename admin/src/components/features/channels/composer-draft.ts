@@ -22,6 +22,8 @@ import type { StagedAttachment } from './useComposerAttachments'
  */
 export type ComposerDraft = {
   attachments: StagedAttachment[]
+  /** Opt in for this reply only. A retry always uses its original destination. */
+  alsoSendToChannel?: boolean
   /** Exact non-text options for an unresolved message send. Text and upload
    * metadata remain in their existing draft fields. */
   sendAttempt?: {
@@ -50,6 +52,9 @@ export type ComposerDraft = {
 }
 
 export const emptyComposerDraft: ComposerDraft = { attachments: [], text: '' }
+
+export const replyBroadcastChecked = (draft: ComposerDraft): boolean =>
+  draft.sendAttempt ? draft.sendAttempt.extras.alsoSendToChannel === true : draft.alsoSendToChannel === true
 
 /** `draft:composer:<channelId>` — one draft per channel, never per screen. */
 export const channelComposerDraftKey = (channelId: string | null | undefined) =>
@@ -207,5 +212,6 @@ export const reviveComposerDraft = (stored: unknown): ComposerDraft | null => {
     : []
   return text.length === 0 && attachments.length === 0 && !sendAttempt
     ? null
-    : { attachments, text, ...(sendAttempt ? { sendAttempt } : {}) }
+    : { attachments, text, ...(stored.alsoSendToChannel === true ? { alsoSendToChannel: true } : {}),
+      ...(sendAttempt ? { sendAttempt } : {}) }
 }

@@ -15,6 +15,7 @@ import {
   emptyComposerDraft,
   isDefinitiveSendRefusal,
   isSendAccessRefusal,
+  replyBroadcastChecked,
   reviveComposerDraft,
   settleComposerSendAttempt,
   storableComposerAttachments,
@@ -45,7 +46,7 @@ interface UseChannelComposerParams {
   activeThreadId: string | undefined
   currentUserId: string | undefined
   // Reply-routing extras are read at send time so the checkbox stays live.
-  getSendExtras?: () => SendMessageThreadExtras
+  getSendExtras?: (alsoSendToChannel: boolean) => SendMessageThreadExtras
   // Entity-scoped draft key; null while the owning channel/thread is unknown.
   draftKey: string | null
   /** Server-loaded messages for this thread/reply thread, used to reconcile unconfirmed sends after reload. */
@@ -74,9 +75,7 @@ export const useChannelComposer = ({
   const subject = useAuthSession().me?.auth?.uoaSubject
   const sendMessage = useSendMessage(activeThreadId)
   const attachments = useComposerAttachments()
-  // Drafts (docs/navigation/overview.md → "Drafts"): text and staged-attachment
-  // metadata persist per entity, so switching channels can no longer carry one
-  // conversation's unsent post into the next.
+  // Scope text, staged files and the reply destination to the same draft.
   const draft = useDraft<ComposerDraft>(draftKey, {
     initial: emptyComposerDraft,
     isEmpty: composerDraftIsEmpty,
@@ -219,7 +218,7 @@ export const useChannelComposer = ({
       if (sendMessage.isPending) return
       if (!options.ownsSendLock) sendInFlightRef.current = true
       const attemptAttachmentIds = attachmentIds
-      const extras: SendMessageThreadExtras = getSendExtras?.() ?? {}
+      const extras: SendMessageThreadExtras = getSendExtras?.(replyBroadcastChecked(currentDraft)) ?? {}
       const sendExtras = extras.nativeBrowserClientId ? extras : { ...extras, ...nativeBrowserContext(subject) }
       const sendAttempt = currentDraft.sendAttempt ?? {
         agentMentions,
@@ -486,6 +485,9 @@ export const useChannelComposer = ({
     inviteErrors: invites.inviteErrors,
     invitePendingAgent: invites.invitePendingAgent,
     dismissPendingAgent: invites.dismissPendingAgent,
+    alsoSendToChannel: replyBroadcastChecked(draft.draft),
+    setAlsoSendToChannel: (alsoSendToChannel: boolean) =>
+      setDraft(current => current.sendAttempt ? current : { ...current, alsoSendToChannel }),
     secretCapture,
     confirmSecretCapture,
     dismissSecretCapture,

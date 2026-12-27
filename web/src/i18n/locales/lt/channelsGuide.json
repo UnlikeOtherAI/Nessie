@@ -87,7 +87,7 @@
     "title": "Atsakykite gijoje",
     "steps": [
       "Ant žinutės paspauskite <strong>Atsakyti gijoje</strong>. Atsidaro skydelis <strong>Gija</strong>.",
-      "Parašykite atsakymą. Jei norite, kad jis matytųsi ir kanale, pažymėkite <strong>Taip pat siųsti į</strong> ir kanalo pavadinimą.",
+      "Parašykite atsakymą. Jei norite, kad jis matytųsi ir kanale, pažymėkite <strong>Taip pat siųsti į</strong> ir kanalo pavadinimą. Pasirinkimas išsaugomas su juodraščiu ir panaikinamas išsiuntus atsakymą.",
       "Išsiųskite atsakymą. Juosta po pirmąja žinute rodo, kiek yra atsakymų ir kada atėjo paskutinis."
     ],
     "items": [

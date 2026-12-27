@@ -42,6 +42,7 @@ const activity: ThreadActivity = {
   latestReply: { id: reply.id, content: reply.content, createdAt: reply.createdAt }, replyCount: 1, unread: false,
 }
 const delivered: ThreadMessageRecord[] = [reply]
+const delivery = new URLSearchParams(location.search).get('delivery')
 const requests: Array<Record<string, unknown>> = []
 const reactionRequests: Array<{ messageId: string; emoji: string }> = []
 let release: (() => void) | undefined
@@ -71,7 +72,8 @@ const client = {
     }
     if (!path.endsWith('/messages')) return {}
     requests.push(body)
-    await new Promise<void>((resolve, refuse) => {
+    if (delivery === 'retry' && requests.length === 1) throw new TypeError('Synthetic response lost')
+    if (delivery !== 'retry') await new Promise<void>((resolve, refuse) => {
       release = resolve
       reject = () => refuse(new TypeError('Synthetic response lost'))
     })
@@ -86,6 +88,7 @@ const queries = new QueryClient({ defaultOptions: {
   queries: { retry: false }, mutations: { retry: false },
 } })
 const session = { token: 'fixture-token', sessionState: 'authenticated', me: {
+  auth: { autoRedirectToSso: false, providerId: 'fixture', providerType: 'local-bootstrap' },
   user: { ...viewer, role: 'owner', roleIds: ['owner'], preferences: {} },
   context: { organizationId: channel.organizationId, teamId: channel.teamId },
   session: { sessionId: 'fixture' },

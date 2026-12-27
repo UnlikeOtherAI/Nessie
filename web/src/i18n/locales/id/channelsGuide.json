@@ -87,7 +87,7 @@
     "title": "Membalas di utas",
     "steps": [
       "Tekan <strong>Balas di utas</strong> pada sebuah pesan. Panel <strong>Utas</strong> terbuka.",
-      "Tulis balasan Anda. Untuk menampilkannya juga di kanal, centang <strong>Kirim juga ke</strong> diikuti nama kanal.",
+      "Tulis balasan Anda. Untuk menampilkannya juga di kanal, centang <strong>Kirim juga ke</strong> diikuti nama kanal. Pilihan Anda disimpan bersama draf dan dihapus setelah balasan terkirim.",
       "Kirim balasan. Bilah di bawah pesan pertama menunjukkan berapa banyak balasan dan kapan balasan terakhir masuk."
     ],
     "items": [

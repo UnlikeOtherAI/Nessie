@@ -5,6 +5,7 @@
 
 ## Reply threads (#233)
 
+- **Reply destination:** The channel copy belongs to one reply draft. Inbox and panel restore the same choice per root. A locked retry displays the original attempt's destination. A successful send clears the choice before the next reply.
 - **Schema & bookkeeping:** `Thread` = container; reply threads are 1 level deep via `Message.rootMessageId` (nullable self-FK; replies-to-replies attach to same root). `@nessie/runtime` `applyReplyBookkeeping` updates `replyCount`/`lastReplyAt`/`replyParticipantIds` atomically in message-create tx. `MessageThreadFollow` per `(user, root)`: auto-follow on participate (author root, reply, or mentioned in reply) + explicit unfollow.
 - **Visibility & broadcast:** Inherits container visibility; deleted roots tombstone keeping replies. "Also send to #channel" posts top-level copy w/ `metadata.replyBroadcast.rootMessageId`. Create validates same-container top-level `rootMessageId`; list defaults top-level (`?rootMessageId=` paginates). Realtime: `message.reply` + `message.reply.meta`. Deep link: `/channels/:id/threads/:threadId/replies/:rootId` ([navigation overview](../navigation/overview.md) §7).
 - **Default anchor:** Multi-person room replies into `triggerMessage.rootMessageId ?? triggerMessage.id`; single-person room uses main chat. Legacy DeepWater handoff & external-agent stay top-level. DeepWater results/notices/wake kickoffs post at `card.rootMessageId ?? card.id` (`deepWaterReplyRoot`), except unlaunched-brief notices (top-level to requester PA DM, [deepwater.md](deepwater.md)).

@@ -87,7 +87,7 @@
     "title": "Vasta lõimes",
     "steps": [
       "Vajuta sõnumil <strong>Vasta lõimes</strong>. Avaneb paneel <strong>Lõim</strong>.",
-      "Kirjuta oma vastus. Et see kuvataks ka kanalis, märgi <strong>Saada ka</strong> ja kanali nimi.",
+      "Kirjuta oma vastus. Et see kuvataks ka kanalis, märgi <strong>Saada ka</strong> ja kanali nimi. Valik salvestatakse koos mustandiga ja tühistatakse pärast vastuse saatmist.",
       "Saada vastus. Riba esimese sõnumi all näitab, mitu vastust on ja millal viimane saabus."
     ],
     "items": [

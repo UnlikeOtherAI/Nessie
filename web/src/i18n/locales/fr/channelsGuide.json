@@ -87,7 +87,7 @@
     "title": "Répondre dans un fil",
     "steps": [
       "Appuyez sur <strong>Répondre dans le fil</strong> sur un message. Le panneau <strong>Fil</strong> s’ouvre.",
-      "Rédigez votre réponse. Pour l’afficher aussi dans le canal, cochez <strong>Envoyer aussi à</strong> suivi du nom du canal.",
+      "Rédigez votre réponse. Pour l’afficher aussi dans le canal, cochez <strong>Envoyer aussi à</strong> suivi du nom du canal. Votre choix est enregistré avec le brouillon et la case se décoche après l’envoi de la réponse.",
       "Envoyez la réponse. Une barre sous le premier message indique le nombre de réponses et l’heure de la dernière."
     ],
     "items": [

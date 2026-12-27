@@ -87,7 +87,7 @@
     "title": "Përgjigju në një fije",
     "steps": [
       "Shtyp <strong>Përgjigju në fije</strong> te një mesazh. Hapet paneli <strong>Fija</strong>.",
-      "Shkruaj përgjigjen tënde. Për ta shfaqur edhe në kanal, shëno <strong>Dërgoje edhe te</strong> dhe pastaj emrin e kanalit.",
+      "Shkruaj përgjigjen tënde. Për ta shfaqur edhe në kanal, shëno <strong>Dërgoje edhe te</strong> dhe pastaj emrin e kanalit. Zgjedhja ruhet me draftin dhe hiqet pasi të dërgohet përgjigjja.",
       "Dërgo përgjigjen. Një shirit nën mesazhin e parë tregon sa përgjigje ka dhe kur arriti e fundit."
     ],
     "items": [
