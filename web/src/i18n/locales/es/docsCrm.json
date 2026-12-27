@@ -40,7 +40,7 @@
   "lists": {
     "title": "Agrupa personas en listas",
     "text": [
-      "Una lista es un grupo con nombre de contactos para un fin concreto, como los invitados a un taller o una hoja de llamadas. Un contacto puede estar en varias listas, y todo tu equipo las ve. Pulsa <strong>+</strong> junto a <strong>Contactos</strong> › <strong>Nueva lista</strong>, ponle un <strong>Nombre</strong> y pulsa <strong>Crear lista</strong>. Añade personas con <strong>Añadir a la lista</strong> en sus filas.",
+      "Una lista es un grupo con nombre de contactos para un fin concreto, como los invitados a un taller o una hoja de llamadas. Un contacto puede estar en varias listas, y todo tu equipo las ve. Pulsa <strong>+</strong> junto a <strong>Contactos</strong> › <strong>Nueva lista</strong>, ponle un <strong>Nombre</strong> y pulsa <strong>Crear lista</strong>. Añade personas con <strong>Añadir a la lista</strong> en sus filas. En la web, selecciona el nombre de la lista para editarlo. Pulsa Intro para guardar o Esc para cancelar.",
       "La página de una lista es donde empiezas un <newsletters>boletín</newsletters> o un <outreach>lote de envío masivo</outreach> para ella. Eliminar una lista mantiene a todos los que contenía como contactos."
     ]
   },

@@ -40,7 +40,7 @@
   "lists": {
     "title": "Regrouper des personnes dans des listes",
     "text": [
-      "Une liste est un groupe nommé de contacts pour un usage précis, comme les participants à un atelier ou une liste d’appels. Un contact peut figurer dans plusieurs listes, et tous les membres de votre équipe les voient. Appuyez sur <strong>+</strong> à côté de <strong>Contacts</strong> › <strong>Nouvelle liste</strong>, donnez-lui un <strong>Nom</strong> et appuyez sur <strong>Créer la liste</strong>. Ajoutez des personnes avec <strong>Ajouter à la liste</strong> sur leurs lignes.",
+      "Une liste est un groupe nommé de contacts pour un usage précis, comme les participants à un atelier ou une liste d’appels. Un contact peut figurer dans plusieurs listes, et tous les membres de votre équipe les voient. Appuyez sur <strong>+</strong> à côté de <strong>Contacts</strong> › <strong>Nouvelle liste</strong>, donnez-lui un <strong>Nom</strong> et appuyez sur <strong>Créer la liste</strong>. Ajoutez des personnes avec <strong>Ajouter à la liste</strong> sur leurs lignes. Sur le Web, sélectionnez le nom de la liste pour le modifier. Appuyez sur Entrée pour enregistrer ou sur Échap pour annuler.",
       "La page d’une liste est l’endroit où vous lancez vers elle une <newsletters>newsletter</newsletters> ou un <outreach>lot de prospection</outreach>. Supprimer une liste conserve chacun de ses membres comme contact."
     ]
   },

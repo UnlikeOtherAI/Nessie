@@ -40,7 +40,7 @@
   "lists": {
     "title": "Agrupa les persones en llistes",
     "text": [
-      "Una llista és un grup amb nom de contactes per a un propòsit, com els convidats d'un taller o una llista de trucades. Un contacte pot estar en diverses llistes, i tothom de l'equip les veu. Prem <strong>+</strong> al costat de <strong>Contactes</strong> › <strong>Llista nova</strong>, posa-li un <strong>Nom</strong> i prem <strong>Crea la llista</strong>. Afegeix persones amb <strong>Afegeix a la llista</strong> a les seves files.",
+      "Una llista és un grup amb nom de contactes per a un propòsit, com els convidats d'un taller o una llista de trucades. Un contacte pot estar en diverses llistes, i tothom de l'equip les veu. Prem <strong>+</strong> al costat de <strong>Contactes</strong> › <strong>Llista nova</strong>, posa-li un <strong>Nom</strong> i prem <strong>Crea la llista</strong>. Afegeix persones amb <strong>Afegeix a la llista</strong> a les seves files. Al web, selecciona el nom de la llista per canviar-lo. Prem Retorn per desar-lo o Esc per cancel·lar.",
       "La pàgina d'una llista és on comences un <newsletters>butlletí</newsletters> o un <outreach>lot de contacte</outreach> per a ella. Suprimir una llista manté tothom que hi era com a contacte."
     ]
   },

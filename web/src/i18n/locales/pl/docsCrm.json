@@ -40,7 +40,7 @@
   "lists": {
     "title": "Grupuj osoby na listach",
     "text": [
-      "Lista to nazwana grupa kontaktów do jednego celu, na przykład gości warsztatów albo listy telefonów. Kontakt może być na kilku listach, a wszyscy w zespole je widzą. Naciśnij <strong>+</strong> obok <strong>Kontakty</strong> › <strong>Nowa lista</strong>, nadaj jej <strong>Nazwę</strong> i naciśnij <strong>Utwórz listę</strong>. Dodawaj osoby przez <strong>Dodaj do listy</strong> w ich wierszach.",
+      "Lista to nazwana grupa kontaktów do jednego celu, na przykład gości warsztatów albo listy telefonów. Kontakt może być na kilku listach, a wszyscy w zespole je widzą. Naciśnij <strong>+</strong> obok <strong>Kontakty</strong> › <strong>Nowa lista</strong>, nadaj jej <strong>Nazwę</strong> i naciśnij <strong>Utwórz listę</strong>. Dodawaj osoby przez <strong>Dodaj do listy</strong> w ich wierszach. W przeglądarce wybierz nazwę listy, aby ją zmienić. Naciśnij Enter, aby zapisać, lub Esc, aby anulować.",
       "Na stronie listy zaczynasz <newsletters>newsletter</newsletters> albo <outreach>wysyłkę zbiorczą</outreach> do niej. Usunięcie listy zachowuje wszystkie osoby z niej jako kontakty."
     ]
   },

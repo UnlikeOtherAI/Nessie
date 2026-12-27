@@ -40,7 +40,7 @@
   "lists": {
     "title": "Emberek csoportosítása listákban",
     "text": [
-      "A lista egy megnevezett kapcsolatcsoport egy célra, például műhely-vendégek vagy hívólista. Egy kapcsolat több listában is lehet, és a csapat mindenki számára látható. Nyomja meg a <strong>Kapcsolatok</strong> melletti <strong>+</strong>, majd az <strong>Új lista</strong> gombot, adjon neki <strong>Nevet</strong>, és nyomja meg a <strong>Lista létrehozása</strong> gombot. Embereket a sorukon lévő <strong>Hozzáadás listához</strong> gombbal adhat hozzá.",
+      "A lista egy megnevezett kapcsolatcsoport egy célra, például műhely-vendégek vagy hívólista. Egy kapcsolat több listában is lehet, és a csapat mindenki számára látható. Nyomja meg a <strong>Kapcsolatok</strong> melletti <strong>+</strong>, majd az <strong>Új lista</strong> gombot, adjon neki <strong>Nevet</strong>, és nyomja meg a <strong>Lista létrehozása</strong> gombot. Embereket a sorukon lévő <strong>Hozzáadás listához</strong> gombbal adhat hozzá. A webes felületen válassza ki a lista nevét a módosításhoz. Az Enter billentyűvel mentheti, az Esc billentyűvel elvetheti a módosítást.",
       "A lista oldalán indíthatja el neki a <newsletters>hírlevelet</newsletters> vagy a <outreach>megkeresési köteget</outreach>. A lista törlése mindenkit kapcsolatként megtart a listán kívül."
     ]
   },

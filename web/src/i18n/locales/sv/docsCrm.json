@@ -40,7 +40,7 @@
   "lists": {
     "title": "Gruppera personer i listor",
     "text": [
-      "En lista är en namngiven grupp kontakter för ett ändamål, till exempel workshopgäster eller en ringlista. En kontakt kan finnas i flera listor, och alla i teamet ser dem. Tryck på <strong>+</strong> bredvid <strong>Kontakter</strong> › <strong>Ny lista</strong>, ge den ett <strong>Namn</strong> och tryck på <strong>Skapa lista</strong>. Lägg till personer med <strong>Lägg till i lista</strong> på deras rader.",
+      "En lista är en namngiven grupp kontakter för ett ändamål, till exempel workshopgäster eller en ringlista. En kontakt kan finnas i flera listor, och alla i teamet ser dem. Tryck på <strong>+</strong> bredvid <strong>Kontakter</strong> › <strong>Ny lista</strong>, ge den ett <strong>Namn</strong> och tryck på <strong>Skapa lista</strong>. Lägg till personer med <strong>Lägg till i lista</strong> på deras rader. På webben väljer du listans namn för att ändra det. Tryck på Enter för att spara eller Esc för att avbryta.",
       "En lista sida är där du startar ett <newsletters>nyhetsbrev</newsletters> eller ett <outreach>utskicksbatch</outreach> till den. Att ta bort en lista behåller alla i den som kontakter."
     ]
   },

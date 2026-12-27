@@ -40,7 +40,7 @@
   "lists": {
     "title": "Seskupujte lidi do seznamů",
     "text": [
-      "Seznam je pojmenovaná skupina kontaktů pro jeden účel, například hosté workshopu nebo telefonní seznam. Kontakt může být v několika seznamech a všichni v týmu je vidí. Stiskněte <strong>+</strong> vedle <strong>Kontakty</strong> › <strong>Nový seznam</strong>, zadejte <strong>Název</strong> a stiskněte <strong>Vytvořit seznam</strong>. Lidi přidáte tlačítkem <strong>Přidat do seznamu</strong> na jejich řádcích.",
+      "Seznam je pojmenovaná skupina kontaktů pro jeden účel, například hosté workshopu nebo telefonní seznam. Kontakt může být v několika seznamech a všichni v týmu je vidí. Stiskněte <strong>+</strong> vedle <strong>Kontakty</strong> › <strong>Nový seznam</strong>, zadejte <strong>Název</strong> a stiskněte <strong>Vytvořit seznam</strong>. Lidi přidáte tlačítkem <strong>Přidat do seznamu</strong> na jejich řádcích. Na webu klikněte na název seznamu a upravte ho. Klávesou Enter změnu uložíte, klávesou Esc ji zrušíte.",
       "Na stránce seznamu začnete <newsletters>newsletter</newsletters> nebo <outreach>dávku oslovení</outreach> pro jeho členy. Smazání seznamu ponechá všechny v něm jako kontakty."
     ]
   },

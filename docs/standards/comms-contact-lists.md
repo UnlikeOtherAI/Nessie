@@ -46,17 +46,18 @@ to them.
   called by `routes/comms/contact-lists.ts`. Each change writes a
   `comms.contact_list.*` audit event.
 
-Routes, all under `/api/v1/comms/contact-lists`: `GET` and `POST /`, `PATCH` and
+Routes, all under `/api/v1/comms/contact-lists`: `GET` and `POST /`, `GET`, `PATCH` and
 `DELETE /:id`, `POST` and `DELETE /:id/members`. A list's members are read
 through the Contacts list itself, `GET /api/v1/comms/contacts?listId=`, which
 takes no stage, account or search beside it.
 
 In the admin a list is a row under **Contacts** in the Clients menu and a view
 of the Contacts page (`?view=all&list=<id>`). The menu's **+** makes one; its
-name is renamed where it stands, on its page's title (press, type, Enter or
-leave the field, saved through the one autosave line); its row's menu and the
-page's header delete it; a contact's row joins one (**Add to list**) and, on a
-list's page, leaves it (**Remove**).
+title opens an editor. Enter or leaving the field saves the name, and Escape
+cancels the edit. Each list owns its queued saves, retry action and dialogs
+even when the person opens a different list before a save finishes. The row
+menu and page header can delete a list. A contact's row joins one (**Add to
+list**) and, on a list's page, leaves it (**Remove**).
 
 ## Import sources
 

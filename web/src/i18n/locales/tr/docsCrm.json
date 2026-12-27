@@ -40,7 +40,7 @@
   "lists": {
     "title": "İnsanları listelerde gruplayın",
     "text": [
-      "Bir liste, tek bir amaç için adlandırılmış bir kişi grubudur; örneğin atölye konukları ya da bir arama listesi. Bir kişi birden fazla listede olabilir ve ekibinizdeki herkes bunları görür. <strong>Kişiler</strong> › <strong>Yeni liste</strong>’nin yanındaki <strong>+</strong>’ya basın, bir <strong>Ad</strong> verin ve <strong>Liste oluştur</strong>’a basın. İnsanları satırlarındaki <strong>Listeye ekle</strong> ile ekleyin.",
+      "Bir liste, tek bir amaç için adlandırılmış bir kişi grubudur; örneğin atölye konukları ya da bir arama listesi. Bir kişi birden fazla listede olabilir ve ekibinizdeki herkes bunları görür. <strong>Kişiler</strong> › <strong>Yeni liste</strong>’nin yanındaki <strong>+</strong>’ya basın, bir <strong>Ad</strong> verin ve <strong>Liste oluştur</strong>’a basın. İnsanları satırlarındaki <strong>Listeye ekle</strong> ile ekleyin. Web sürümünde liste adını değiştirmek için adı seçin. Kaydetmek için Enter, iptal etmek için Esc tuşuna basın.",
       "Bir listenin sayfası, ona bir <newsletters>bülten</newsletters> ya da bir <outreach>toplu iletişim grubu</outreach> başlattığınız yerdir. Bir listeyi silmek, içindeki herkesi kişi olarak tutar."
     ]
   },

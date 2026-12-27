@@ -40,7 +40,7 @@
   "lists": {
     "title": "Agrupar pessoas em listas",
     "text": [
-      "Uma lista é um grupo com nome de contactos para uma finalidade, como os convidados de uma oficina ou uma folha de chamadas. Um contacto pode estar em várias listas, e toda a equipa as vê. Carregue em <strong>+</strong> ao lado de <strong>Contactos</strong> › <strong>Nova lista</strong>, dê-lhe um <strong>Nome</strong> e carregue em <strong>Criar lista</strong>. Acrescente pessoas com <strong>Adicionar à lista</strong> nas suas linhas.",
+      "Uma lista é um grupo com nome de contactos para uma finalidade, como os convidados de uma oficina ou uma folha de chamadas. Um contacto pode estar em várias listas, e toda a equipa as vê. Carregue em <strong>+</strong> ao lado de <strong>Contactos</strong> › <strong>Nova lista</strong>, dê-lhe um <strong>Nome</strong> e carregue em <strong>Criar lista</strong>. Acrescente pessoas com <strong>Adicionar à lista</strong> nas suas linhas. Na versão Web, selecione o nome da lista para o editar. Prima Enter para guardar ou Esc para cancelar.",
       "A página de uma lista é onde começa uma <newsletters>newsletter</newsletters> ou um <outreach>lote de prospeção</outreach> para ela. Eliminar uma lista mantém todos os seus membros como contactos."
     ]
   },

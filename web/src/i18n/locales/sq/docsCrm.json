@@ -40,7 +40,7 @@
   "lists": {
     "title": "Gruponi personat në lista",
     "text": [
-      "Një listë është një grup i emërtuar kontaktesh për një qëllim, si mysafirët e një punëtorie ose një fletë telefonatash. Një kontakt mund të jetë në disa lista, dhe gjithë ekipi juaj i sheh ato. Shtypni <strong>+</strong> pranë <strong>Kontaktet</strong> › <strong>Listë e re</strong>, jepini një <strong>Emër</strong> dhe shtypni <strong>Krijo listën</strong>. Shtoni persona me <strong>Shto në listë</strong> te rreshtat e tyre.",
+      "Një listë është një grup i emërtuar kontaktesh për një qëllim, si mysafirët e një punëtorie ose një fletë telefonatash. Një kontakt mund të jetë në disa lista, dhe gjithë ekipi juaj i sheh ato. Shtypni <strong>+</strong> pranë <strong>Kontaktet</strong> › <strong>Listë e re</strong>, jepini një <strong>Emër</strong> dhe shtypni <strong>Krijo listën</strong>. Shtoni persona me <strong>Shto në listë</strong> te rreshtat e tyre. Në versionin në ueb, zgjidhni emrin e listës për ta ndryshuar. Shtypni Enter për ta ruajtur ose Esc për ta anuluar.",
       "Faqja e një liste është vendi ku nisni një <newsletters>buletin</newsletters> ose një <outreach>grup përhapjeje</outreach> për të. Fshirja e një liste e mban secilin në të si kontakt."
     ]
   },

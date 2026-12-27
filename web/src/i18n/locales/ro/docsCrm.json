@@ -40,7 +40,7 @@
   "lists": {
     "title": "Grupați persoanele în liste",
     "text": [
-      "O listă este un grup denumit de contacte, pentru un scop anume, cum ar fi invitații la un atelier sau o listă de apeluri. Un contact poate fi în mai multe liste, iar toată echipa le vede. Apăsați <strong>+</strong> lângă <strong>Contacte</strong> › <strong>Listă nouă</strong>, dați-i un <strong>Nume</strong> și apăsați <strong>Creați lista</strong>. Adăugați persoane cu <strong>Adăugați în listă</strong> de pe rândurile lor.",
+      "O listă este un grup denumit de contacte, pentru un scop anume, cum ar fi invitații la un atelier sau o listă de apeluri. Un contact poate fi în mai multe liste, iar toată echipa le vede. Apăsați <strong>+</strong> lângă <strong>Contacte</strong> › <strong>Listă nouă</strong>, dați-i un <strong>Nume</strong> și apăsați <strong>Creați lista</strong>. Adăugați persoane cu <strong>Adăugați în listă</strong> de pe rândurile lor. În versiunea web, selectați numele listei pentru a-l modifica. Apăsați Enter pentru a salva sau Esc pentru a anula.",
       "Pagina unei liste este locul de unde porniți un <newsletters>buletin informativ</newsletters> sau un <outreach>lot de outreach</outreach> către ea. Ștergerea unei liste păstrează pe toți din ea ca și contacte."
     ]
   },

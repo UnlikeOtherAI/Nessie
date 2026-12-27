@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import {
-  CommsContactListsResponseSchema, CommsCustomerImportBatchSchema, CommsCustomerImportChoiceSchema,
+  CommsContactListSchema, CommsContactListsResponseSchema, CommsCustomerImportBatchSchema, CommsCustomerImportChoiceSchema,
   CommsCustomerImportMappingBodySchema, CommsCustomerImportPeopleSchema, CommsCustomerSummarySchema,
   CommsImportSourcesSchema, MeResponseSchema, SignedInAccountsResponseSchema,
 } from '@nessie/schemas'
@@ -51,6 +51,7 @@ export const clientImportFixture = (createCommsFixtures, {
   let releaseReplay = () => {}
   let reads = 0
   let session = null
+  let renameRefused = false
   const lists = []
   const members = new Map()
   const calls = []
@@ -77,7 +78,7 @@ export const clientImportFixture = (createCommsFixtures, {
       user: { ...data.user, superAdmin } })
   }
   const ordinals = () => Array.from({ length: total }, (_, index) => index + 2)
-  const listView = (list) => ({ ...list, count: members.get(list.id)?.length ?? 0 })
+  const listView = (list) => CommsContactListSchema.parse({ ...list, count: members.get(list.id)?.length ?? 0 })
   const project = (url) => {
     const after = Number(url.searchParams.get('afterOrdinal') || 0)
     const limit = Number(url.searchParams.get('limit') || 25)
@@ -109,6 +110,7 @@ export const clientImportFixture = (createCommsFixtures, {
   return {
     ...base, importCalls: calls, source: saved[0], lists, members, get batch() { return batch },
     get maxActive() { return maxActive },
+    refuseRename: (value) => { renameRefused = value },
     addList: (name, recordIds = []) => {
       const list = { id: randomUUID(), name, createdAt: now }
       lists.push(list); members.set(list.id, [...recordIds])
@@ -320,7 +322,9 @@ export const clientImportFixture = (createCommsFixtures, {
       return json(route, project(url))
     },
     respondLists(route, request, pathname, method) {
-      const id = pathname.split('/')[5]
+      const path = /^\/api\/v1\/comms\/contact-lists(?:\/([^/]+)(\/members)?)?$/.exec(pathname)
+      if (!path) return fail(route, 'NOT_FOUND', 404)
+      const [, id, membership] = path
       const list = lists.find((row) => row.id === id)
       calls.push({ pathname, method, body: request.postDataJSON() })
       if (!id && method === 'GET') return json(route, CommsContactListsResponseSchema.parse({ lists: lists.map(listView) }))
@@ -332,8 +336,10 @@ export const clientImportFixture = (createCommsFixtures, {
         lists.push(made); members.set(made.id, [])
         return json(route, listView(made), 201)
       }
+      if (!id) return fail(route, 'METHOD_NOT_ALLOWED', 405)
       if (!list) return fail(route, 'CONTACT_LIST_NOT_FOUND', 404)
-      if (pathname.endsWith('/members')) {
+      if (membership) {
+        if (method !== 'POST' && method !== 'DELETE') return fail(route, 'METHOD_NOT_ALLOWED', 405)
         const { recordIds } = request.postDataJSON()
         const current = members.get(id)
         const next = method === 'POST' ? [...new Set([...current, ...recordIds])]
@@ -341,11 +347,14 @@ export const clientImportFixture = (createCommsFixtures, {
         members.set(id, next)
         return json(route, { changed: Math.abs(next.length - current.length), list: listView(list) })
       }
+      if (method === 'GET') return json(route, listView(list))
       if (method === 'PATCH') {
+        if (renameRefused) return fail(route, 'UNAVAILABLE', 503)
         if (taken(named())) return fail(route, 'CONTACT_LIST_NAME_TAKEN')
         list.name = named()
         return json(route, listView(list))
       }
+      if (method !== 'DELETE') return fail(route, 'METHOD_NOT_ALLOWED', 405)
       lists.splice(lists.indexOf(list), 1); members.delete(id)
       return route.fulfill({ status: 204 })
     },

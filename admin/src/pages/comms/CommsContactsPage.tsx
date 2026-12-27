@@ -58,7 +58,7 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useCommsStages } from '../../facades/comms/overview'
 import { retainCommsReadAfterError } from '../../facades/comms/refresh'
 import { useCommsTeams } from '../../facades/comms/teams'
-import { commsContactsPath, commsContactsView } from '../../layouts/admin-shell/comms-menu'
+import { commsContactsPath, commsContactsView, type CommsContactsView } from '../../layouts/admin-shell/comms-menu'
 import { useTitleRename } from '../../hooks/useTitleRename'
 import { useDebouncedSearchParam, useSearchParamPatch } from '../../hooks/useUrlParams'
 import { useConsumedIntent } from '../../navigation/intent'
@@ -80,11 +80,25 @@ const contactOf = (row: CommsContactListRow): CommsContactSummary | null => row.
  * to bring people in, and holds an import across a reload by the id in the address.
  */
 export const CommsContactsPage = () => {
+  const search = useSearchParamPatch()
+  const [params] = search
+  const view = commsContactsView(params.toString())
+  const listId = view === 'people' ? (params.get('list') ?? '') : ''
+  // Lists share one route. Keep the title draft, queued saves, Retry and dialogs
+  // with the list they were opened for, even while a write is still settling.
+  return <ContactsView key={listId} listId={listId} search={search} view={view} />
+}
+
+const ContactsView = ({ listId, search, view }: {
+  listId: string
+  search: ReturnType<typeof useSearchParamPatch>
+  view: CommsContactsView
+}) => {
   const { t } = useTranslation('commsCrm')
   const { t: tComms } = useTranslation('comms')
   const { t: tNewsletter } = useTranslation('commsNewsletter')
   const { t: tOutreach } = useTranslation('commsOutreach')
-  const [params, patchParams] = useSearchParamPatch()
+  const [params, patchParams] = search
   const [, update] = useSearchParamPatch(PAGING)
   const {
     canAddChannel,
@@ -95,7 +109,6 @@ export const CommsContactsPage = () => {
   } = useCommsTeams()
   const authorities = useCustomerAuthorities()
   const { me } = useAuthSession()
-  const view = commsContactsView(params.toString())
   // People lists the CRM's people as well as who has written, so its teams are both kinds.
   const peopleTeams: ContactsTableTeam[] = (authorities.data?.teams ?? [])
     .filter((team) => contactTeams.some((row) => row.id === team.id)
@@ -140,7 +153,6 @@ export const CommsContactsPage = () => {
   const named = params.get('team')
   const teamId = named && (teamsLoading || teams.some((team) => team.id === named)) ? named : ''
   // A list is its members and nothing narrower: the server takes no stage, account or search with one.
-  const listId = view === 'people' ? (params.get('list') ?? '') : ''
   const openList = listId ? lists.data?.find((row) => row.id === listId) ?? null : null
   const listGone = Boolean(listId) && lists.isSuccess && !openList
   // The list on screen is renamed by pressing its name; a name the team already uses is refused there.

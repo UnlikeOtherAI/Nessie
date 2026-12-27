@@ -40,7 +40,7 @@
   "lists": {
     "title": "Grupirajte ljude na popisima",
     "text": [
-      "Popis je imenovana skupina kontakata za jednu svrhu, primjerice gosti radionice ili popis za pozivanje. Kontakt može biti na nekoliko popisa, a svi u vašem timu ih vide. Pritisnite <strong>+</strong> pokraj <strong>Kontakti</strong> › <strong>Novi popis</strong>, dajte mu <strong>Naziv</strong> i pritisnite <strong>Stvori popis</strong>. Dodajte osobe pomoću <strong>Dodaj na popis</strong> u njihovim retcima.",
+      "Popis je imenovana skupina kontakata za jednu svrhu, primjerice gosti radionice ili popis za pozivanje. Kontakt može biti na nekoliko popisa, a svi u vašem timu ih vide. Pritisnite <strong>+</strong> pokraj <strong>Kontakti</strong> › <strong>Novi popis</strong>, dajte mu <strong>Naziv</strong> i pritisnite <strong>Stvori popis</strong>. Dodajte osobe pomoću <strong>Dodaj na popis</strong> u njihovim retcima. Na webu odaberite naziv popisa da biste ga promijenili. Pritisnite Enter za spremanje ili Esc za odustajanje.",
       "Stranica popisa je mjesto gdje pokrećete <newsletters>newsletter</newsletters> ili <outreach>izlaznu seriju</outreach> za njega. Brisanje popisa zadržava sve u njemu kao kontakte."
     ]
   },

@@ -40,7 +40,7 @@
   "lists": {
     "title": "Group people in lists",
     "text": [
-      "A list is a named group of contacts for one purpose, such as workshop guests or a call sheet. A contact can be in several lists, and everyone in your team sees them. Press <strong>+</strong> beside <strong>Contacts</strong> › <strong>New list</strong>, give it a <strong>Name</strong> and press <strong>Create list</strong>. Add people with <strong>Add to list</strong> on their rows.",
+      "A list is a named group of contacts for one purpose, such as workshop guests or a call sheet. A contact can be in several lists, and everyone in your team sees them. Press <strong>+</strong> beside <strong>Contacts</strong> › <strong>New list</strong>, give it a <strong>Name</strong> and press <strong>Create list</strong>. Add people with <strong>Add to list</strong> on their rows. On the web, select the list name to edit it. Press Enter to save or Esc to cancel.",
       "A list's page is where you start a <newsletters>newsletter</newsletters> or an <outreach>outreach batch</outreach> to it. Deleting a list keeps everyone in it as a contact."
     ]
   },

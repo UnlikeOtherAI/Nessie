@@ -40,7 +40,7 @@
   "lists": {
     "title": "Grupišite osobe u spiskove",
     "text": [
-      "Spisak je imenovana grupa kontakata za jednu svrhu, na primjer gosti radionice ili spisak za pozive. Kontakt može biti u nekoliko spiskova, i svi u vašem timu ih vide. Pritisnite <strong>+</strong> pored <strong>Kontakti</strong> › <strong>Novi spisak</strong>, dajte mu <strong>Naziv</strong> i pritisnite <strong>Kreiraj spisak</strong>. Dodajte osobe s <strong>Dodaj na spisak</strong> u njihovim redovima.",
+      "Spisak je imenovana grupa kontakata za jednu svrhu, na primjer gosti radionice ili spisak za pozive. Kontakt može biti u nekoliko spiskova, i svi u vašem timu ih vide. Pritisnite <strong>+</strong> pored <strong>Kontakti</strong> › <strong>Novi spisak</strong>, dajte mu <strong>Naziv</strong> i pritisnite <strong>Kreiraj spisak</strong>. Dodajte osobe s <strong>Dodaj na spisak</strong> u njihovim redovima. Na webu odaberite naziv liste da ga promijenite. Pritisnite Enter za spremanje ili Esc za odustajanje.",
       "Stranica spiska je mjesto gdje započinjete <newsletters>newsletter</newsletters> ili <outreach>seriju kontaktiranja</outreach> za njega. Brisanje spiska zadržava sve u njemu kao kontakte."
     ]
   },
