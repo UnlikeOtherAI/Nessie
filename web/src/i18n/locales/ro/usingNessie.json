@@ -29,7 +29,7 @@
       ],
       "items": [
         "Deschideți o alertă pentru a o marca ca citită și accesați articolul la care se referă.",
-        "Alegeți <strong>Unumai citire</strong> pe pagina <strong>Alerts</strong> pentru a vedea ce a mai rămas. Alegeți <strong>Mark all read</strong> pentru a șterge împreună alertele necitite."
+        "Pe pagina <strong>Alerts</strong>, alegeți <strong>Unread only</strong> pentru a vedea alertele necitite. Alegeți <strong>Mark all read</strong> pentru a le marca pe toate ca citite. Când schimbați filtrul, vedeți mai întâi cele mai recente alerte."
       ],
       "after": [
         "Pentru conversațiile și răspunsurile necitite, deschideți <inbox>Mesaje primite</inbox> în partea de sus a <strong>Canalelor</strong>. Vedeți <conversations>citirea și gestionarea conversațiilor</conversations> pentru comenzi sau <settings>Setările dvs.</settings> pentru notificări."

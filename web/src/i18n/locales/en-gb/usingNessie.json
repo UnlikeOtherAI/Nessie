@@ -29,7 +29,7 @@
       ],
       "items": [
         "Open an alert to mark it as read and go to the item it refers to.",
-        "Choose <strong>Unread only</strong> on the <strong>Alerts</strong> page to see what’s left. Choose <strong>Mark all read</strong> to clear the unread alerts together."
+        "Choose <strong>Unread only</strong> on the <strong>Alerts</strong> page to see what’s left. Choose <strong>Mark all read</strong> to clear the unread alerts together. When you change the filter, the list starts with the newest alerts."
       ],
       "after": [
         "For unread conversations and replies, open <inbox>Inbox</inbox> at the top of <strong>Channels</strong>. See <conversations>read and manage conversations</conversations> for those controls, or <settings>Your settings</settings> for notification preferences."

@@ -29,7 +29,7 @@
       ],
       "items": [
         "알림을 열어 읽음으로 표시하고 관련 항목으로 이동하세요.",
-        "<strong>알림</strong> 페이지에서 <strong>읽지 않은 항목만</strong>을 선택해 남은 항목을 보세요. 읽지 않은 알림을 한꺼번에 지우려면 <strong>모두 읽음으로 표시</strong>를 선택하세요."
+        "<strong>알림</strong> 페이지에서 <strong>읽지 않은 항목만</strong>을 선택해 남은 항목을 보세요. 읽지 않은 알림을 한꺼번에 지우려면 <strong>모두 읽음으로 표시</strong>를 선택하세요. 필터를 변경하면 가장 최근 알림부터 표시됩니다."
       ],
       "after": [
         "읽지 않은 대화와 답글은 <strong>채널</strong> 맨 위의 <inbox>받은편지함</inbox>에서 확인하세요. 조작 방법은 <conversations>대화 읽기와 관리</conversations>, 알림 설정은 <settings>내 설정</settings>을 참고하세요."

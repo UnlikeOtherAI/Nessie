@@ -1,5 +1,5 @@
 import { useOpenRoute } from '../navigation/useOpenRoute'
-import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import { AlertRow } from '../components/shared/AlertRow'
@@ -21,12 +21,22 @@ import {
 import { useAcceptTeamInvitation } from '../facades/team/invitations'
 import { formErrorMessage } from '../facades/forms/form-errors'
 import { alertKeys } from '../facades/alerts/keys'
+import { firstPageParams, pagedListParamNames } from '../facades/pagination/cursor-trail'
 import { usePagedList } from '../facades/pagination/usePagedList'
 
 export const AlertsPage = () => {
   const { t } = useTranslation('inbox')
   const navigate = useOpenRoute()
-  const [unreadOnly, setUnreadOnly] = useState(false)
+  const [params, setParams] = useSearchParams()
+  const unreadOnly = params.get('unread') === 'true'
+  const toggleUnread = () => {
+    // A cursor belongs to one result set. Replace filter and page together so
+    // the first read and a subsequent reload both use the right boundary.
+    const next = firstPageParams(params, pagedListParamNames(''))
+    if (unreadOnly) next.delete('unread')
+    else next.set('unread', 'true')
+    setParams(next, { replace: true })
+  }
   const summary = useAttentionSummary()
   // Not a raw key: `alertKeys.all` is the factory; 'page' only distinguishes
   // this hook's own cache entry. See AuditLogPage's identical note. Nested
@@ -56,7 +66,7 @@ export const AlertsPage = () => {
         : unreadCount > 0
           ? t('alerts.unreadOnlyCount', { count: unreadCount })
           : t('alerts.unreadOnly'),
-      onSelect: () => setUnreadOnly((value) => !value),
+      onSelect: toggleUnread,
       priority: 80,
       selected: unreadOnly,
     },

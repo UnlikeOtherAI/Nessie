@@ -29,7 +29,7 @@
       ],
       "items": [
         "افتح تنبيهًا لتحديده كمقروء والانتقال إلى العنصر الذي يشير إليه.",
-        "اختر <strong>Unread only</strong> في صفحة <strong>Alerts</strong> لرؤية ما بقي. اختر <strong>Mark all read</strong> لمسح التنبيهات غير المقروءة معًا."
+        "اختر <strong>Unread only</strong> في صفحة <strong>Alerts</strong> لرؤية ما بقي. اختر <strong>Mark all read</strong> لمسح التنبيهات غير المقروءة معًا. عند تغيير عامل التصفية، تظهر أحدث التنبيهات أولاً."
       ],
       "after": [
         "للمحادثات والردود غير المقروءة افتح <inbox>صندوق الوارد</inbox> أعلى <strong>القنوات</strong>. راجع <conversations>قراءة المحادثات وإدارتها</conversations> لتلك الأدوات، أو <settings>إعداداتك</settings> للإشعارات."

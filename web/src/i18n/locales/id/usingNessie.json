@@ -29,7 +29,7 @@
       ],
       "items": [
         "Buka peringatan untuk menandainya sebagai telah dibaca dan pergi ke item yang dirujuknya.",
-        "Pilih <strong>Hanya belum dibaca</strong> di halaman <strong>Peringatan</strong> untuk melihat yang tersisa. Pilih <strong>Tandai semua telah dibaca</strong> untuk menghapus semua peringatan belum dibaca sekaligus."
+        "Pilih <strong>Hanya belum dibaca</strong> di halaman <strong>Peringatan</strong> untuk melihat yang tersisa. Pilih <strong>Tandai semua telah dibaca</strong> untuk menghapus semua peringatan belum dibaca sekaligus. Saat Anda mengganti filter, peringatan terbaru ditampilkan lebih dulu."
       ],
       "after": [
         "Untuk percakapan dan balasan belum dibaca, buka <inbox>Kotak Masuk</inbox> di atas <strong>Kanal</strong>. Lihat <conversations>membaca dan mengelola percakapan</conversations> untuk kontrolnya, atau <settings>Pengaturan Anda</settings> untuk notifikasi."
