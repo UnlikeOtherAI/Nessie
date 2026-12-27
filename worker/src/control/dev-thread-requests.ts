@@ -34,6 +34,8 @@ type Candidate = { id: string; workId: string; instanceId: string; triggerId: st
 
 // Only the work record that launched this thread can receive its requests. An
 // interactive PA thread, or a new assignment of the same ticket, is not a match.
+// A null claim time makes a check eligible now, but only a durable hint, a
+// changed turn or pending coordination can wake an idle specialist session.
 export const claimDevThreadChecks = (db: PrismaClient, now: Date, workId?: string,
   signal?: string) => db.$queryRaw<Candidate[]>`
   WITH due AS (
@@ -52,7 +54,6 @@ export const claimDevThreadChecks = (db: PrismaClient, now: Date, workId?: strin
       AND ((dw.pending_turn IS NULL AND (l.request_hint_at IS NOT NULL
         OR l.state IN (${Prisma.join(liveDevThreadStates)})
         OR dw.last_wake IS DISTINCT FROM dw.last_run_id
-        OR (dw.id IS NOT NULL AND l.state = 'idle' AND l.request_check_at IS NULL)
         OR (l.state = 'idle' AND dw.id IS NOT NULL
           AND NOT EXISTS (SELECT 1 FROM dev_ticket_coordination assigned
             WHERE assigned.writer_id = l.id AND assigned.kind = 'session')
