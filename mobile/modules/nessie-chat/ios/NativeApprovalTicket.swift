@@ -15,6 +15,7 @@ struct NativeTicketApproval: View {
   @State private var phase: Phase = .loading
   @State private var pictures: [String: UIImage] = [:]
   @State private var missing: Set<String> = []
+  @State private var attempt = 0
 
   private var draft: NativeTicketDraft? {
     if case .ready(let draft) = phase { return draft }
@@ -24,7 +25,7 @@ struct NativeTicketApproval: View {
   /// Every screenshot of the comment has been drawn, so nothing it posts is unseen.
   private var seen: Bool {
     guard let draft else { return false }
-    return missing.isEmpty && draft.files.allSatisfy { pictures[$0.id] != nil }
+    return draft.reviewed(pictures: Set(pictures.keys), missing: missing)
   }
 
   private var canApprove: Bool {
@@ -33,16 +34,17 @@ struct NativeTicketApproval: View {
   }
 
   @MainActor private func read() async {
+    pictures = [:]
+    missing = []
     let status = env.approval["status"].text
     guard status == "pending" || status == "approved" else {
       phase = .unavailable
       return
     }
     phase = .loading
-    pictures = [:]
-    missing = []
     do {
-      let value = try await env.api.get("/api/v1/workflows/approvals/" + env.id + "/ticket-comment")
+      let value = try await env.api.get("/api/v1/workflows/approvals/" + env.id + "/ticket-comment", forceNetwork: true)
+      guard !Task.isCancelled, env.api.isActive else { return }
       guard let parsed = NativeTicketDraft(value, approvalID: env.id) else {
         phase = .unavailable
         return
@@ -51,9 +53,10 @@ struct NativeTicketApproval: View {
       for file in parsed.files {
         do {
           let data = try await env.api.bytes(file.path)
+          guard !Task.isCancelled, env.api.isActive else { return }
           if let picture = UIImage(data: data) { pictures[file.id] = picture } else { missing.insert(file.id) }
         } catch {
-          if Task.isCancelled { return }
+          if Task.isCancelled || !env.api.isActive { return }
           missing.insert(file.id)
         }
       }
@@ -71,6 +74,9 @@ struct NativeTicketApproval: View {
         unavailable
       case .ready(let draft):
         comment(draft)
+        if env.active && draft.state == "pending" && !missing.isEmpty {
+          NativeCardButton(title: L("Try again"), disabled: env.busy) { attempt += 1 }
+        }
       }
       if env.active {
         HStack {
@@ -82,7 +88,9 @@ struct NativeTicketApproval: View {
         }
       }
     }
-    .task(id: env.id + (env.active ? "#live" : "#closed") + env.approval["status"].text) { await read() }
+    .task(id: env.id + (env.active ? "#live" : "#closed") + env.approval["status"].text + "#\(attempt)") {
+      await read()
+    }
   }
 
   /// The draft cannot be read: what the request itself says about it, never a guess.

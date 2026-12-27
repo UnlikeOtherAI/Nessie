@@ -79,6 +79,7 @@ Server-stamped `origin` + `by` (`taskEventAuthorship`, `TaskEventOriginSchema` i
 
 ## Comment write-back
 
+- On a Linear publication card, review the frozen comment and each copied screenshot before approval. A failed request or unreadable image keeps approval disabled. Retry reads the protected preview again without resolving the card. Web object URLs belong to that preview only and are revoked on close. iOS reloads the draft and pictures. Android retries from the attachment viewer.
 - Single builder: `createTaskCommentWriteBackFromSource` (`board-source-writeback.ts`), shared by `api/src/services/task-comments.ts` and `ticket-comments.ts`.
 - Calls provider **before** local tx; upserts echo w/ `externalId`. New comment on `read_only`/unmirrored/unsupported stays local (`propagated: false`). Edit/delete imported: `read_only` → `SOURCE_READ_ONLY`; unsupported → `COMMENT_NOT_WRITABLE`. No file write-back in v1.
 

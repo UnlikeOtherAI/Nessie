@@ -230,6 +230,18 @@ func ticketDraft(path: String? = nil, mime: String = "image/png", body: String? 
 }
 let comment = NativeTicketDraft(ticketDraft(), approvalID: approval)
 check(comment?.files.count == 1 && comment?.awaitsAnswer == true, "ticket draft")
+check(comment?.reviewed(pictures: [], missing: [file]) == false, "failed screenshot")
+check(comment?.reviewed(pictures: [other], missing: []) == false, "waiting for this screenshot on retry")
+check(comment?.reviewed(pictures: [file], missing: []) == true, "decoded screenshot after retry")
+if case .object(var draft) = ticketDraft(), case .array(let entries) = draft["files"] ?? .null {
+  draft["files"] = .array(entries + entries)
+  check(NativeTicketDraft(.object(draft), approvalID: approval) == nil, "duplicate screenshot")
+  draft["files"] = nil
+  check(NativeTicketDraft(.object(draft), approvalID: approval) == nil, "missing screenshot inventory")
+  draft["files"] = .array([])
+  check(NativeTicketDraft(.object(draft), approvalID: approval)?.reviewed(pictures: [], missing: []) == true,
+    "empty screenshot inventory")
+}
 let shown = comment?.shownBody(screenshot: "[Screenshot: %@]", image: "[Picture: %@]") ?? ""
 check(shown == "Fixed [Screenshot: shot.png] and [Picture: x https://evil.test/p.png]", "images named, got \(shown)")
 check(NativeTicketDraft(ticketDraft(path: "/api/v1/workflows/approvals/\(other)/ticket-comment/files/\(file)"), approvalID: approval)

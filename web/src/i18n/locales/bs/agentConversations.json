@@ -231,7 +231,7 @@
     "title": "Odgovorite na ono što pita",
     "intro": "Prije radnje koja traži osobu, agent se zaustavlja i objavljuje karticu u razgovoru u kojem radi. Kartica kaže šta želi da uradi i zašto.",
     "steps": [
-      "Pročitajte karticu. Upotrijebite <strong>Prikaži detalje</strong> gdje je ponuđeno da provjerite šta agent želi uraditi. Ako traži da objavi komentar na ticket sa snimcima ekrana, provjerite komentar i slike prije odobravanja.",
+      "Pročitajte karticu. Upotrijebite <strong>Prikaži detalje</strong> gdje je ponuđeno da provjerite šta agent želi uraditi. Ako traži da objavi komentar na ticket sa snimcima ekrana, provjerite komentar i slike prije odobravanja. Ako se snimak ekrana ne učita, pokušajte ponovo. Komentar možete odobriti tek kada se prikažu svi snimci ekrana.",
       "Pritisnite <strong>Odobri</strong> da se nastavi. Za e-poštu je dugme <strong>Pošalji</strong>, ili <strong>Pošalji e-poruku</strong> kad ju je agent napisao sa svoje adrese. Agent nastavlja tamo gdje je stao.",
       "Pritisnite <strong>Otkaži</strong> da odbijete predloženu radnju. Ako želite drugačiju izmjenu, objasnite je u razgovoru kako bi agent mogao pripremiti novi prijedlog."
     ],

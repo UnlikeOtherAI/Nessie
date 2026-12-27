@@ -231,7 +231,7 @@
     "title": "Respon el que demana",
     "intro": "Abans d'una acció que necessita una persona, l'agent s'atura i publica una targeta a la conversa en què treballa. La targeta diu què vol fer i per què.",
     "steps": [
-      "Llegeix la targeta. Fes servir <strong>Mostra els detalls</strong> quan s’ofereixi per inspeccionar què vol fer l’agent. Si demana publicar un comentari d’un tiquet amb captures, comprova el comentari i les imatges abans d’aprovar-ho.",
+      "Llegeix la targeta. Fes servir <strong>Mostra els detalls</strong> quan s’ofereixi per inspeccionar què vol fer l’agent. Si demana publicar un comentari d’un tiquet amb captures, comprova el comentari i les imatges abans d’aprovar-ho. Si una captura de pantalla no es carrega, torna-ho a provar. Només podràs aprovar el comentari quan es mostrin totes les captures.",
       "Prem <strong>Aprova</strong> per deixar-ho continuar. Per a un correu el botó és <strong>Envia</strong>, o <strong>Envia el correu</strong> quan l’agent l’ha escrit des de la seva pròpia adreça. L’agent continua on s’havia aturat.",
       "Prem <strong>Cancel·la</strong> per rebutjar l’acció proposada. Si vols un canvi diferent, explica’l a la conversa perquè l’agent pugui preparar una proposta nova."
     ],

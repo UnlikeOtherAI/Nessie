@@ -31,6 +31,7 @@ export const isInlineAttachmentSrc = (src: string | null | undefined): src is st
 export const useAuthedImage = (
   path: string | null,
   token: string | null,
+  cache: 'shared' | 'no-store' = 'shared',
 ): { status: AuthedImageStatus; url: string | null } => {
   const cacheKey = path ? blobCacheKey(path) : null
   const [state, setState] = useState<{ key: string; status: AuthedImageStatus; url: string | null } | null>(null)
@@ -40,17 +41,17 @@ export const useAuthedImage = (
       setState(null)
       return undefined
     }
-    const cached = retainBlobUrl(cacheKey)
+    const cached = cache === 'shared' ? retainBlobUrl(cacheKey) : null
     if (cached) {
       setState({ key: cacheKey, status: 'ready', url: cached })
       return () => releaseBlobUrl(cacheKey)
     }
     const context = readTeamContentContext()
     let cancelled = false
-    let held = false
+    let release: (() => void) | undefined
     const headers = new Headers()
     if (token) headers.set('authorization', `Bearer ${token}`)
-    fetch(`${getBaseUrl()}${path}`, { headers, signal: context.signal })
+    fetch(`${getBaseUrl()}${path}`, { headers, signal: context.signal, cache: cache === 'shared' ? 'default' : 'no-store' })
       .then(async (response) => {
         if (!response.ok) {
           if (!cancelled) {
@@ -63,28 +64,25 @@ export const useAuthedImage = (
           return
         }
         const blob = await response.blob()
-        if (!isCurrentTeamContent(context)) return
-        const shared = storeBlobUrl(cacheKey, URL.createObjectURL(blob), blob.size)
-        if (cancelled) {
-          releaseBlobUrl(cacheKey)
-          return
-        }
-        held = true
-        setState({ key: cacheKey, status: 'ready', url: shared })
+        if (cancelled || !isCurrentTeamContent(context)) return
+        const objectUrl = URL.createObjectURL(blob)
+        const url = cache === 'shared' ? storeBlobUrl(cacheKey, objectUrl, blob.size) : objectUrl
+        release = cache === 'shared' ? () => releaseBlobUrl(cacheKey) : () => URL.revokeObjectURL(url)
+        setState({ key: cacheKey, status: 'ready', url })
       })
       .catch(() => {
         if (!cancelled) setState({ key: cacheKey, status: 'error', url: null })
       })
     return () => {
       cancelled = true
-      if (held) releaseBlobUrl(cacheKey)
+      release?.()
       setState(null)
     }
-  }, [cacheKey, path, token])
+  }, [cache, cacheKey, path, token])
 
   if (!cacheKey) return { status: 'error', url: null }
   if (state?.key === cacheKey) return { status: state.status, url: state.url }
-  const peeked = peekBlobUrl(cacheKey)
+  const peeked = cache === 'shared' ? peekBlobUrl(cacheKey) : null
   return peeked ? { status: 'ready', url: peeked } : { status: 'loading', url: null }
 }
 
