@@ -1,6 +1,6 @@
 import { WaitingOnYou } from '../WaitingOnYou'
 import { Skeleton } from '../../../primitives/Skeleton'
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AgentRecord, ChannelRecord, UserRecord } from '../../../../lib/api-client'
 import type { PendingStreamMessage } from '../../../../facades/threads/thinking'
@@ -88,18 +88,12 @@ export const ThreadReplyPanel = ({
   } = thread
   const root = rootQuery.data?.message ?? null
   const replies = useMemo(() => repliesQuery.data ?? [], [repliesQuery.data])
-  const [alsoSendToChannel, setAlsoSendToChannel] = useState(false)
-
-  const getSendExtras = useCallback(
-    () => ({ alsoSendToChannel, rootMessageId: openRootMessageId ?? undefined }),
-    [alsoSendToChannel, openRootMessageId],
-  )
   const composer = useChannelComposer({
     activeChannel,
     activeThreadId,
     currentUserId: meUserId,
     draftKey: replyComposerDraftKey(openRootMessageId),
-    getSendExtras,
+    getSendExtras: alsoSendToChannel => ({ alsoSendToChannel, rootMessageId: openRootMessageId ?? undefined }),
     loadedMessages: repliesQuery.isPlaceholderData ? undefined : replies,
   })
   const { attachments, hasUnresolvedAttempt, isSendPending, mentionInvite, mentionRef, message } = composer
@@ -289,11 +283,11 @@ export const ThreadReplyPanel = ({
                   />
                 ) : null}
                 <AlsoSendToChannel
-                  checked={alsoSendToChannel}
+                  checked={composer.alsoSendToChannel}
                   className="flex-shrink-0"
                   disabled={isSendPending || hasUnresolvedAttempt}
                   label={t('thread.alsoSendTo', { channel: channelLabel(activeChannel) })}
-                  onChange={setAlsoSendToChannel}
+                  onChange={composer.setAlsoSendToChannel}
                 />
                 <ChannelComposer
                   {...composerCoreProps(composer)}

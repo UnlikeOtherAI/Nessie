@@ -87,7 +87,7 @@
     "title": "Respon en un fil",
     "steps": [
       "Prem <strong>Respon al fil</strong> en un missatge. S’obre el panell <strong>Fil</strong>.",
-      "Escriu la teva resposta. Per mostrar-la també al canal, marca <strong>Envia també a</strong> seguit del nom del canal.",
+      "Escriu la teva resposta. Per mostrar-la també al canal, marca <strong>Envia també a</strong> seguit del nom del canal. L’opció es desa amb l’esborrany de la resposta i es desmarca després d’enviar-la.",
       "Envia la resposta. Una barra sota el primer missatge mostra quantes respostes hi ha i quan va arribar l’última."
     ],
     "items": [

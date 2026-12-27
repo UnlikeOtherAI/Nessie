@@ -87,7 +87,7 @@
     "title": "Svar i en tråd",
     "steps": [
       "Trykk på <strong>Svar i tråd</strong> på en melding. Panelet <strong>Tråd</strong> åpnes.",
-      "Skriv svaret ditt. For å vise det i kanalen også, huk av for <strong>Send også til</strong> etterfulgt av kanalnavnet.",
+      "Skriv svaret ditt. For å vise det i kanalen også, huk av for <strong>Send også til</strong> etterfulgt av kanalnavnet. Valget lagres med utkastet og nullstilles når svaret er sendt.",
       "Send svaret. En linje under den første meldingen viser hvor mange svar det er, og når det siste kom."
     ],
     "items": [

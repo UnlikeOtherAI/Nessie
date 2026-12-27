@@ -87,7 +87,7 @@
     "title": "Svara i en tråd",
     "steps": [
       "Tryck på <strong>Svara i tråden</strong> på ett meddelande. Panelen <strong>Tråd</strong> öppnas.",
-      "Skriv ditt svar. För att även visa det i kanalen, markera <strong>Skicka också till</strong> följt av kanalens namn.",
+      "Skriv ditt svar. För att även visa det i kanalen, markera <strong>Skicka också till</strong> följt av kanalens namn. Ditt val sparas med utkastet och återställs när svaret har skickats.",
       "Skicka svaret. En rad under det första meddelandet visar hur många svar det finns och när det senaste kom."
     ],
     "items": [

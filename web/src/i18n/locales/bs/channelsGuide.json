@@ -87,7 +87,7 @@
     "title": "Odgovorite u niti",
     "steps": [
       "Pritisnite <strong>Odgovori u niti</strong> na poruci. Otvara se panel <strong>Nit</strong>.",
-      "Napišite odgovor. Da se prikaže i u kanalu, označite <strong>Pošalji i u</strong>, pa naziv kanala.",
+      "Napišite odgovor. Da se prikaže i u kanalu, označite <strong>Pošalji i u</strong>, pa naziv kanala. Izbor se čuva uz nacrt odgovora i poništava nakon slanja.",
       "Pošaljite odgovor. Traka ispod prve poruke pokazuje koliko ima odgovora i kada je stigao posljednji."
     ],
     "items": [

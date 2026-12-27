@@ -13,7 +13,10 @@ Chromium executable is outside Playwright's cache. Keep it headless.
 
 The journey checks the native checkbox's accessible label and keyboard Space
 activation, true and false `alsoSendToChannel` extras, root-message routing,
-pending and unknown-result disabled gates, and retry with the same message key.
+pending and unknown-result disabled gates, and retry after reload with the same
+message key and visible destination. After delivery the next reply must have
+its checkbox cleared. For manual testing, add `&delivery=retry` to either
+`?surface=inbox` or `?surface=panel` to fail the first send and accept the next.
 It captures the complete consumer in unchecked, checked, pending, unresolved
 and completed states at 1280×900 and touch-enabled 390×844. Date is fixed and
 screenshot animations/caret are suppressed for comparison.

@@ -87,7 +87,7 @@
     "title": "Odpoveď vo vlákne",
     "steps": [
       "Pri správe stlačte <strong>Odpovedať vo vlákne</strong>. Otvorí sa panel <strong>Vlákno</strong>.",
-      "Napíšte odpoveď. Ak sa má zobraziť aj v kanáli, zaškrtnite <strong>Odoslať aj do</strong> a potom názov kanála.",
+      "Napíšte odpoveď. Ak sa má zobraziť aj v kanáli, zaškrtnite <strong>Odoslať aj do</strong> a potom názov kanála. Voľba sa uloží s rozpísanou odpoveďou a po odoslaní sa zruší.",
       "Odošlite odpoveď. Lišta pod prvou správou ukazuje, koľko je odpovedí a kedy prišla posledná."
     ],
     "items": [

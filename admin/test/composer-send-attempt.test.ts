@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { ApiClientError } from '@nessie/client-core'
 import {
   emptyComposerDraft,
+  replyBroadcastChecked,
   reviveComposerDraft,
   settleComposerSendAttempt,
 } from '../src/components/features/channels/composer-draft'
@@ -29,6 +30,20 @@ const attemptDraft = {
   },
   text: 'original text',
 }
+
+test('a reply restores its own audience and shows the exact destination of a locked retry', () => {
+  const draft = { ...emptyComposerDraft, text: 'Status update', alsoSendToChannel: true }
+  assert.equal(replyBroadcastChecked(reviveComposerDraft(draft)!), true)
+  assert.equal(replyBroadcastChecked(reviveComposerDraft({ ...draft, alsoSendToChannel: 'true' })!), false)
+  for (const choice of [true, false, undefined]) {
+    const restored = reviveComposerDraft({
+      ...draft, alsoSendToChannel: !choice,
+      sendAttempt: { ...attemptDraft.sendAttempt, extras: { rootMessageId: 'root', alsoSendToChannel: choice } },
+    })
+    assert.equal(replyBroadcastChecked(restored!), choice === true)
+  }
+  assert.equal(replyBroadcastChecked(emptyComposerDraft), false)
+})
 
 test('an uncertain offline or server result preserves the exact attempt for replay', () => {
   const editedWhileWaiting = { ...attemptDraft, text: 'typed while the request was settling' }

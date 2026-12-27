@@ -87,7 +87,7 @@
     "title": "Reply in a thread",
     "steps": [
       "Press <strong>Reply in thread</strong> on a message. The <strong>Thread</strong> panel opens.",
-      "Write your reply. To show it in the channel as well, check <strong>Also send to</strong> followed by the channel name.",
+      "Write your reply. To show it in the channel as well, check <strong>Also send to</strong> followed by the channel name. Your choice stays with the draft and clears when the reply is sent.",
       "Send the reply. A bar under the first message shows how many replies there are and when the last one arrived."
     ],
     "items": [
