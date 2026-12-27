@@ -289,6 +289,11 @@ cannot write them yet.
 before the tabs, one that names `people`, `calendar`, `account`, `length`,
 `schedule` or `guest` and no tab, opens Team.
 
+On Mine and Shifts, the header starts a new item on the chosen date in Day
+and Month. In Week and List it uses today if visible, otherwise the first day
+shown. A shift starts at 08:00 and ends at 16:00. An event starts at the next
+full hour today or at 09:00 on another date. These are local times.
+
 - **Mine**: the reader's own time. Day is one column of hours with **To plan** beside
   it: their open tickets, placed by dragging or by one press into the next free
   time. A line above says how much is planned and how much is free. Week, month and list

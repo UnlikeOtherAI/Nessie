@@ -14,13 +14,13 @@ import { EmptyState } from '../../shared/EmptyState'
 import { dayKey } from '../team-calendar/days'
 import {
   calendarBookablePath, calendarCrewPath, calendarEventPath, calendarPath, calendarPlacePath, planDays,
-  PLAN_VIEWS, SHIFT_ROWS, type PlanView, type ShiftRowsBy,
+  SHIFT_ROWS, type ShiftRowsBy,
 } from './calendar-address'
 import { CalendarDates, DayStrip } from './CalendarDates'
 import { CalendarProblem } from './CalendarProblem'
 import { CopyWeekDialog } from './CopyWeekDialog'
 import { DayList } from './DayList'
-import type { EventStart } from './event-form'
+import { shiftSpan, type EventStart } from './event-form'
 import { MonthGrid } from './MonthGrid'
 import { PlanBar } from './PlanBar'
 import { canMove, changeableCalendars, entryOfEvent, type PlanEntry } from './plan-entries'
@@ -30,7 +30,7 @@ import {
   cellStart, checksOf, checksWithBusy, draftsIn, eventOnDay, hoursOf, isShiftWork, scheduledEvents, shiftRows,
   type ShiftRow,
 } from './shift-rows'
-import { useCalendarPlan } from './useCalendarPlan'
+import type { CalendarPlan } from './useCalendarPlan'
 import { checkSentence, useCalendarWords } from './useCalendarWords'
 import { useDragRefused } from './useDragRefused'
 import { usePlanDrag } from './usePlanDrag'
@@ -38,25 +38,18 @@ import { namesOn, type PlanSnapshot } from './plan-site-agent'
 import { usePlanSiteAgent } from './usePlanSiteAgent'
 import './calendar.css'
 
-/** A week of rows does not fit a phone, so a phone looks at a day of them, a list or a month. */
-const PHONE_VIEWS: readonly PlanView[] = ['day', 'list', 'month']
-
-/** The hours a shift starts with, when nothing on screen says otherwise. */
-const SHIFT_HOURS = { from: 8, until: 16 }
-
 /**
  * Shifts: who works where, on what and when, for the whole team. One row for
  * each person, crew, project, place or vehicle, whichever the question is
  * about; what still needs people is always the first row.
  */
-export const ShiftsView = ({ onNew }: { onNew: (start: EventStart) => void }) => {
+export const ShiftsView = ({ onNew, plan }: { onNew: (start: EventStart) => void; plan: CalendarPlan }) => {
   const { t } = useTranslation('calendarPlan')
   const { me } = useAuthSession()
   const teamId = me?.context.teamId ?? null
   const userId = me?.user.id ?? null
   const openRoute = useOpenRoute()
   const words = useCalendarWords()
-  const plan = useCalendarPlan(PLAN_VIEWS, 'week', 'day', PHONE_VIEWS)
   const { single, now, days, todayKey, view } = plan
   const [by, setBy] = useTabParam<ShiftRowsBy>('by', SHIFT_ROWS, 'person')
   const schedule = useCalendarSchedule(teamId, plan.from, plan.to)
@@ -87,8 +80,7 @@ export const ShiftsView = ({ onNew }: { onNew: (start: EventStart) => void }) =>
     change.mutate({ eventId: event.id, patch }, { onError: refused(words.titleOf(event)) })
   const add = (row: string, day: Date) => onNew({
     kind: 'shift', calendarId: data?.scheduleCalendarId ?? 'schedule', ...cellStart(row, by),
-    start: new Date(day.getFullYear(), day.getMonth(), day.getDate(), SHIFT_HOURS.from),
-    end: new Date(day.getFullYear(), day.getMonth(), day.getDate(), SHIFT_HOURS.until),
+    ...shiftSpan(day),
   })
   const openRow = (row: ShiftRow) => {
     // A person opens as their whole week: shifts beside everything else they show the team.

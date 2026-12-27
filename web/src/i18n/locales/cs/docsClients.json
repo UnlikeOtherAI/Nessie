@@ -299,7 +299,7 @@
   "calendars": {
     "title": "Kalendáře vedle konverzací",
     "items": [
-      "Otevřete <strong>Kalendáře</strong> přímo nad <strong>Outbox</strong> pro <strong>Vaše dny</strong>, <strong>Tým</strong> a <strong>Směny</strong>. Část je zpočátku sbalená a na tomto zařízení si pamatuje vaši volbu. Sdílený kalendář ukazuje své účastníky.",
+      "Otevřete <strong>Kalendáře</strong> přímo nad <strong>Outbox</strong> pro <strong>Vaše dny</strong>, <strong>Tým</strong> a <strong>Směny</strong>. Část je zpočátku sbalená a na tomto zařízení si pamatuje vaši volbu. Sdílený kalendář ukazuje své účastníky. Nové události a směny začínají ve vybraný den. V týdenním zobrazení a v seznamu se použije dnešní datum, pokud je vidět, jinak první zobrazený den.",
       "Pod kalendářem je seznam, který vysvětluje, co znamená každá barva.",
       "Pokud se vytvoření schůzky nepotvrdí, před dalším odesláním pozvánek zkontrolujte kalendář."
     ]

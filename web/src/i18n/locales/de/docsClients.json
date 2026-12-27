@@ -299,7 +299,7 @@
   "calendars": {
     "title": "Kalender neben Ihren Unterhaltungen",
     "items": [
-      "Öffnen Sie <strong>Kalender</strong> direkt über <strong>Postausgang</strong> für <strong>Ihre Tage</strong>, <strong>Team</strong> und <strong>Schichten</strong>. Der Bereich ist zuerst eingeklappt und merkt sich Ihre Wahl auf diesem Gerät. Ein geteilter Kalender zeigt seine Teilnehmenden.",
+      "Öffnen Sie <strong>Kalender</strong> direkt über <strong>Postausgang</strong> für <strong>Ihre Tage</strong>, <strong>Team</strong> und <strong>Schichten</strong>. Der Bereich ist zuerst eingeklappt und merkt sich Ihre Wahl auf diesem Gerät. Ein geteilter Kalender zeigt seine Teilnehmenden. Neue Termine und Schichten beginnen am ausgewählten Tag. In der Wochen- und Listenansicht wird der heutige Tag verwendet, wenn er sichtbar ist, sonst der erste angezeigte Tag.",
       "Unter dem Kalender erklärt eine Liste, was jede Farbe bedeutet.",
       "Wenn die Erstellung eines Termins nicht bestätigt wurde, prüfe deinen Kalender, bevor du die Einladungen erneut sendest."
     ]

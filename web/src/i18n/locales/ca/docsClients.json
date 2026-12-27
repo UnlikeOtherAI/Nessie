@@ -299,7 +299,7 @@
   "calendars": {
     "title": "Calendaris al costat de les converses",
     "items": [
-      "Obriu <strong>Calendars</strong> just a sobre de <strong>Outbox</strong> per a <strong>Els teus dies</strong>, <strong>Equip</strong> i <strong>Torns</strong>. La secció comença plegada i recorda la teva tria en aquest dispositiu. Un calendari compartit mostra els assistents.",
+      "Obriu <strong>Calendars</strong> just a sobre de <strong>Outbox</strong> per a <strong>Els teus dies</strong>, <strong>Equip</strong> i <strong>Torns</strong>. La secció comença plegada i recorda la teva tria en aquest dispositiu. Un calendari compartit mostra els assistents. Els esdeveniments i torns nous comencen el dia seleccionat. A la vista setmanal i a la llista s’utilitza el dia d’avui si és visible o, si no, el primer dia que es mostra.",
       "Sota el calendari, una llista explica què vol dir cada color.",
       "Si no es confirma que s’hagi creat la reunió, comprova el calendari abans de tornar a enviar les invitacions."
     ]

@@ -9,7 +9,7 @@ import { useTeamCalendarWeek } from '../../../facades/team-calendar/hooks'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { addDays, dayKey, startOfDay } from '../team-calendar/days'
-import { PLAN_VIEWS, planDays } from './calendar-address'
+import { planDays } from './calendar-address'
 import { CalendarDates, DayStrip } from './CalendarDates'
 import { ConnectedEventCard } from './ConnectedEventCard'
 import { DayColumns } from './DayColumns'
@@ -20,7 +20,7 @@ import { OwnCalendarStep } from './OwnCalendarStep'
 import { awaitsAnswer, entriesOn, nextGap, ownEntries, ticketsToPlan, type PlanEntry } from './plan-entries'
 import { CalendarProblem } from './CalendarProblem'
 import { TICKET_MINUTES, ToPlan } from './ToPlan'
-import { useCalendarPlan } from './useCalendarPlan'
+import type { CalendarPlan } from './useCalendarPlan'
 import { useCalendarWords } from './useCalendarWords'
 import { useDragRefused } from './useDragRefused'
 import { usePlanDrag, type DraggedTicket } from './usePlanDrag'
@@ -36,14 +36,13 @@ const LOOK_AHEAD_DAYS = 28
  * waiting for a place in them beside it. A day or a week is planned by
  * dragging; a month and a list are for looking ahead.
  */
-export const MyCalendar = ({ onNew }: { onNew: (start: EventStart) => void }) => {
+export const MyCalendar = ({ onNew, plan }: { onNew: (start: EventStart) => void; plan: CalendarPlan }) => {
   const { t } = useTranslation('calendarPlan')
   const { me } = useAuthSession()
   const teamId = me?.context.teamId ?? null
   const userId = me?.user.id ?? ''
   const openRoute = useOpenRoute()
   const words = useCalendarWords()
-  const plan = useCalendarPlan(PLAN_VIEWS, 'week', 'day')
   const { now, todayKey, days, view, single } = plan
   const onlyMe = useMemo(() => (userId ? [userId] : null), [userId])
   const week = useTeamCalendarWeek(teamId, plan.from, plan.to, onlyMe)

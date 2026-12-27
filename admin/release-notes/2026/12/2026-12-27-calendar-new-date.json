@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "New events and shifts use the dates in view",
+  "changes": [
+    "On the web, the calendar’s New button uses your selected day in Day and Month. In Week and List it uses today if visible, otherwise the first day shown."
+  ]
+}

@@ -3,8 +3,9 @@ import test from 'node:test'
 
 import type { CalendarSchedule, NessieCalendarEvent } from '@nessie/schemas'
 
+import { planDays, type PlanView } from '../src/components/features/calendar/calendar-address'
 import {
-  formOf, newForm, nextSpan, nothingChanged, patchOf, spanOf, withStart, writeOf,
+  formOf, newForm, newPlanSpan, nextSpan, nothingChanged, patchOf, spanOf, withStart, writeOf,
 } from '../src/components/features/calendar/event-form'
 import {
   cellChange, cellStart, checksWithBusy, draftsIn, hoursOf, scheduledEvents, shiftRows,
@@ -24,6 +25,26 @@ const HARBOUR = { id: id(2), name: 'Harbour', address: 'Pier 1' }
 const VAN = { id: id(3), name: 'Van 2', kind: 'vehicle' as const }
 const at = (day: number, hour: number, minute = 0) => new Date(2026, 10, day, hour, minute)
 const day = (value: number) => at(value, 0)
+
+test('the calendar header starts an event or shift in the displayed dates', () => {
+  const now = at(25, 13, 15)
+  const shown = (view: PlanView, date: number) => ({ view, day: day(date), days: planDays(view, day(date)) })
+  for (const view of ['day', 'month'] as const) {
+    const chosen = shown(view, 27)
+    assert.deepEqual(newPlanSpan('event', chosen, now), { start: at(27, 9), end: at(27, 10) })
+    assert.deepEqual(newPlanSpan('shift', chosen, now), { start: at(27, 8), end: at(27, 16) })
+  }
+  for (const view of ['week', 'list'] as const) {
+    const current = shown(view, 23)
+    assert.deepEqual(newPlanSpan('event', current, now), { start: at(25, 14), end: at(25, 15) })
+    assert.deepEqual(newPlanSpan('shift', current, now), { start: at(25, 8), end: at(25, 16) })
+  }
+  assert.deepEqual(newPlanSpan('shift', shown('week', 18), now), { start: at(16, 8), end: at(16, 16) })
+  assert.deepEqual(newPlanSpan('event', shown('list', 30), now), { start: at(30, 9), end: at(30, 10) })
+  assert.deepEqual(newPlanSpan('event', shown('day', 25), at(25, 23, 30)), { start: at(26, 0), end: at(26, 1) })
+  const spring = nextSpan('event', new Date(2026, 2, 29, 0, 30))
+  assert.ok(spring.end > spring.start, 'a skipped local hour cannot leave a zero-length event')
+})
 
 const shift = (more: Partial<NessieCalendarEvent> = {}): NessieCalendarEvent => ({
   id: 's1', calendarId: 'team', kind: 'shift', title: 'Install', start: at(23, 8).toISOString(), end: at(23, 16).toISOString(),

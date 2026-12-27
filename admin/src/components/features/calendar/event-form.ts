@@ -6,6 +6,7 @@ import {
 
 import type { NessieEventWriteInput } from '../../../facades/team-calendar/schedule'
 import { addDays, dayKey, dayOfKey } from '../team-calendar/days'
+import type { CalendarPlan } from './useCalendarPlan'
 
 /**
  * The event dialog's fields as values, and what saving them sends. Pure: the
@@ -89,13 +90,22 @@ export const newForm = ({ start, end, ...known }: EventStart): EventForm => ({
   notes: '', ...known, ...times(start, end, known.allDay ?? false),
 })
 
-/**
- * When something planned with no day on screen starts: a shift tomorrow
- * morning, anything else at the next full hour.
- */
-export const nextSpan = (kind: NessieEventKind, now: Date): { start: Date; end: Date } => {
-  const at = (days: number, hour: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + days, hour)
-  return kind === 'shift' ? { start: at(1, 8), end: at(1, 16) } : { start: at(0, now.getHours() + 1), end: at(0, now.getHours() + 2) }
+const atHour = (day: Date, hour: number) => new Date(day.getFullYear(), day.getMonth(), day.getDate(), hour)
+export const shiftSpan = (day: Date) => ({ start: atHour(day, 8), end: atHour(day, 16) })
+// Count from the resolved local start in case the clocks skip the requested hour.
+const hourFrom = (start: Date) => ({ start, end: atHour(start, start.getHours() + 1) })
+
+/** Outside the calendar, start a shift tomorrow or another event at the next full hour. */
+export const nextSpan = (kind: NessieEventKind, now: Date) =>
+  kind === 'shift' ? shiftSpan(addDays(now, 1)) : hourFrom(atHour(now, now.getHours() + 1))
+
+/** Match CalendarPlanDays.newDay on iOS and Android, including weeks and lists away from today. */
+export const newPlanSpan = (kind: 'event' | 'shift', plan: Pick<CalendarPlan, 'view' | 'day' | 'days'>, now: Date) => {
+  const today = dayKey(now)
+  const day = plan.view === 'day' || plan.view === 'month' ? plan.day
+    : plan.days.find(date => dayKey(date) === today) ?? plan.days[0] ?? plan.day
+  if (kind === 'shift') return shiftSpan(day)
+  return dayKey(day) === today ? nextSpan(kind, now) : hourFrom(atHour(day, 9))
 }
 
 const text = (value: number | null | undefined): string => (value === null || value === undefined ? '' : String(value))
