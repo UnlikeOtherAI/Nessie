@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep typing while the Design Assistant loads",
+  "changes": [
+    "The Design Assistant leaves the cursor in the field you’re editing when it opens or finishes a reply."
+  ]
+}
