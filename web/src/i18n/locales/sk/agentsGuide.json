@@ -604,7 +604,7 @@
     "title": "Použite a opakujte šablónu",
     "items": [
       "<strong>Vytvoriť zoznam úloh zo šablóny</strong> začne nový zoznam úloh z <strong>Aktívnej</strong> šablóny. Šablóna môže byť aj <strong>Koncept</strong> alebo <strong>Archivovaná</strong>.",
-      "<strong>Upraviť</strong> mení šablónu. Ukladá sa počas písania. <strong>Archivovať</strong> ju vyradí. Ak sa zobrazí novšia verzia, pred ďalšími úpravami si ju pozrite.",
+      "<strong>Upraviť</strong> mení šablónu. Ukladá sa počas písania. <strong>Archivovať</strong> ju vyradí. Ak sa zobrazí novšia verzia, pred ďalšími úpravami si ju pozrite. Rovnaký krok môžete zopakovať a každé vykonanie označiť ako hotové samostatne.",
       "<strong>Opakovať podľa plánu</strong> ju spúšťa každých niekoľko hodín. Vyberte <strong>Kanál</strong> a <strong>Každých (hodín)</strong>, potom stlačte <strong>Vytvoriť plán</strong>. Môžu to robiť vlastníci a správcovia organizácie. Skontrolujte vybraný kanál. Pre interval 90 minút zadajte 1,5 hodiny.",
       "Zdieľané šablóny môžu spravovať iba vlastníci a správcovia organizácie. Vaše súkromné šablóny môžete meniť len vy.",
       "Agent môže navrhnúť zdieľanú šablónu. Zobrazuje <strong>navrhol agent</strong> a <strong>čaká na schválenie</strong>, kým správca neodpovie na kartu v konverzácii. Šablónu, ktorú navrhne pre vašu súkromnú prácu, môžete použiť hneď."

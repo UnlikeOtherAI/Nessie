@@ -604,7 +604,7 @@
     "title": "Bir şablonu kullanın ve tekrarlayın",
     "items": [
       "<strong>Şablondan yapılacak oluştur</strong>, <strong>Aktif</strong> bir şablondan yeni bir yapılacak başlatır. Şablon <strong>Taslak</strong> ya da <strong>Arşivlenmiş</strong> de olabilir.",
-      "<strong>Düzenle</strong>, şablonu değiştirir. Yazdıkça kaydedilir. <strong>Arşivle</strong>, şablonu kullanımdan kaldırır. Daha yeni bir sürüm görünürse düzenlemeye devam etmeden önce bu sürümü gözden geçirin.",
+      "<strong>Düzenle</strong>, şablonu değiştirir. Yazdıkça kaydedilir. <strong>Arşivle</strong>, şablonu kullanımdan kaldırır. Daha yeni bir sürüm görünürse düzenlemeye devam etmeden önce bu sürümü gözden geçirin. Bir adımı tekrarlayabilir ve her tekrarı ayrı ayrı tamamlandı olarak işaretleyebilirsiniz.",
       "<strong>Bir zamanlamada tekrarla</strong>, şablonu her birkaç saatte bir çalıştırır. <strong>Kanal</strong> ve <strong>Her (saat)</strong> seçin, ardından <strong>Zamanlama oluştur</strong>’a basın. Bunu kuruluş sahipleri ve yöneticileri yapabilir. Seçili kanalı kontrol edin. 90 dakikalık bir aralık için 1,5 saat girin.",
       "Paylaşılan şablonları yalnızca kuruluş sahipleri ve yöneticileri yönetebilir. Kendi özel şablonlarınızı siz değiştirirsiniz.",
       "Bir ajan paylaşılan bir şablon önerebilir. Bir yönetici konuşmadaki kartı yanıtlayana kadar <strong>ajan tarafından önerildi</strong> ve <strong>onay bekliyor</strong> yazar. Sizin özel işleriniz için önerdiği şablon hemen kullanılabilir."

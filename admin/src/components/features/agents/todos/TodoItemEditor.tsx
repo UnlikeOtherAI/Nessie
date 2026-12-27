@@ -57,7 +57,9 @@ type TemplateFields = { description: string | null; name: string; steps: AgentTo
 const blankStep = (): AgentTodoTemplateStepInput => ({ instructions: '', title: '' })
 const toEditable = (steps?: AgentTodoTemplateStepInput[]): EditableStep[] =>
   (steps?.length ? steps : [blankStep()]).map((step, index) => ({
-    id: step.key ?? `step-${index}`,
+    // Colons cannot occur in a stored step key. A saved "new-1" must not
+    // share a React row with the first step added in this editor.
+    id: step.key ?? `initial:${index}`,
     step: { ...step },
   }))
 
@@ -360,7 +362,7 @@ export const TodoItemEditor = ({
             <button
               className="admin-button admin-button-secondary"
               disabled={saving || steps.length >= AGENT_TODO_MAX_STEPS}
-              onClick={() => setRows([...steps, { id: `new-${nextId.current++}`, step: blankStep() }])}
+              onClick={() => setRows([...steps, { id: `new:${nextId.current++}`, step: blankStep() }])}
               type="button"
             >
               {t('todos.editor.addStep')}

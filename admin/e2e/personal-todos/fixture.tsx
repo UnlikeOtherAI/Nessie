@@ -1,5 +1,8 @@
 import { ApiClientProvider, ApiClientError, type ApiClient } from '@nessie/client-core'
-import { AgentRunFailuresResponseSchema, AgentStorePublicationSchema, NessieRecruitSetupSchema } from '@nessie/schemas'
+import {
+  AgentRunFailuresResponseSchema, AgentStorePublicationSchema, AgentTodoTemplateStepInputSchema,
+  assignStepKeys, NessieRecruitSetupSchema,
+} from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
@@ -301,9 +304,7 @@ const client = {
         id: crypto.randomUUID(), organizationId, agentId, name: String(body.name),
         visibility: body.visibility === 'private' ? 'private' : 'team',
         description: typeof body.description === 'string' ? body.description : null,
-        steps: (body.steps as Array<{ key?: string; title: string; instructions: string }>).map((step, index) => ({
-          key: step.key ?? `new-template-step-${index + 1}`, title: step.title, instructions: step.instructions,
-        })),
+        steps: assignStepKeys(AgentTodoTemplateStepInputSchema.array().parse(body.steps)),
         version: 1, status: 'active', authorType: 'user', createdByUserId: userId,
         proposedByRunId: null, createdAt: time, updatedAt: time,
       } satisfies Template
@@ -354,7 +355,9 @@ const client = {
     const template = store.templates.find((entry) => entry.id === path.split('/').at(-1))
     if (!template) throw new Error(`Fixture template not found: ${path}`)
     if (body.version !== template.version) throw new ApiClientError('Template changed', 'CONFLICT', 409)
-    Object.assign(template, body, { updatedAt: time, version: template.version + 1 })
+    const steps = body.steps === undefined ? template.steps
+      : assignStepKeys(AgentTodoTemplateStepInputSchema.array().parse(body.steps))
+    Object.assign(template, body, { steps, updatedAt: time, version: template.version + 1 })
     saveStore()
     return structuredClone(template)
   },

@@ -604,7 +604,7 @@
     "title": "Käytä mallia ja toista sitä",
     "items": [
       "<strong>Luo tehtävä mallista</strong> aloittaa uuden tehtävän <strong>Aktiivisesta</strong> mallista. Malli voi olla myös <strong>Luonnos</strong> tai <strong>Arkistoitu</strong>.",
-      "<strong>Muokkaa</strong> muuttaa mallia. Se tallentuu kirjoittaessasi. <strong>Arkistoi</strong> poistaa mallin käytöstä. Jos näkyviin tulee uudempi versio, tarkista se ennen kuin jatkat muokkaamista.",
+      "<strong>Muokkaa</strong> muuttaa mallia. Se tallentuu kirjoittaessasi. <strong>Arkistoi</strong> poistaa mallin käytöstä. Jos näkyviin tulee uudempi versio, tarkista se ennen kuin jatkat muokkaamista. Voit toistaa vaiheen ja merkitä jokaisen toiston erikseen tehdyksi.",
       "<strong>Toista aikataulun mukaan</strong> suorittaa mallin joka tietyn tuntimäärän välein. Valitse <strong>Kanava</strong> ja <strong>Joka (tuntia)</strong> ja valitse sitten <strong>Luo aikataulu</strong>. Organisaation omistajat ja ylläpitäjät voivat tehdä tämän. Tarkista valittu kanava. Jos haluat 90 minuutin välin, kirjoita tuntimääräksi 1,5.",
       "Vain organisaation omistajat ja ylläpitäjät voivat hallita jaettuja malleja. Omia yksityisiä malleja voit muuttaa itse.",
       "Agentti voi ehdottaa jaettua mallia. Siinä lukee <strong>agentin ehdottama</strong> ja <strong>odottaa hyväksyntää</strong>, kunnes ylläpitäjä vastaa keskustelun kortille. Agentin ehdottama malli omaan yksityiseen työhösi on heti käytettävissä."

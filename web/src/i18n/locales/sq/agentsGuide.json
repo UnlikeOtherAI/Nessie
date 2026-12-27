@@ -604,7 +604,7 @@
     "title": "Përdorni dhe përsëritni një shabllon",
     "items": [
       "<strong>Krijo detyrë nga shablloni</strong> nis një detyrë të re nga një shabllon <strong>Aktiv</strong>. Një shabllon mund të jetë edhe <strong>Draft</strong> ose <strong>E arkivuar</strong>.",
-      "<strong>Redakto</strong> ndryshon shabllonin. Ruhet ndërsa shkruani. <strong>Arkivo</strong> e tërheq nga përdorimi. Nëse shfaqet një version më i ri, shqyrtoje para se të vazhdosh redaktimin.",
+      "<strong>Redakto</strong> ndryshon shabllonin. Ruhet ndërsa shkruani. <strong>Arkivo</strong> e tërheq nga përdorimi. Nëse shfaqet një version më i ri, shqyrtoje para se të vazhdosh redaktimin. Mund ta përsëritni një hap dhe të shënoni veçmas si të përfunduar çdo përsëritje.",
       "<strong>Përsërit sipas orarit</strong> e ekzekuton atë çdo sa orë. Zgjidhni <strong>Kanalin</strong> dhe <strong>Çdo (orë)</strong>, pastaj shtypni <strong>Krijo orarin</strong>. Pronarët dhe administratorët e organizatës mund ta bëjnë këtë. Kontrollo kanalin e zgjedhur. Për një interval prej 90 minutash, vendos 1,5 orë.",
       "Vetëm pronarët dhe administratorët e organizatës mund të menaxhojnë shabllonet e përbashkëta. Shabllonet tuaja private janë tuajat për ta ndryshuar.",
       "Një agjent mund të propozojë një shabllon të përbashkët. Ai shfaq <strong>propozuar nga agjenti</strong> dhe <strong>në pritje të miratimit</strong> derisa një administrator t’i përgjigjet kartës në bisedë. Një shabllon që ai propozon për punën tuaj private përdoret menjëherë."

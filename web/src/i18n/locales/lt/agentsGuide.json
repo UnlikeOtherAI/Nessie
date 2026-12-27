@@ -604,7 +604,7 @@
     "title": "Naudokite šabloną ir kartokite jį",
     "items": [
       "<strong>Sukurti darbą iš šablono</strong> pradeda naują darbą iš <strong>Aktyvaus</strong> šablono. Šablonas taip pat gali būti <strong>Juodraštis</strong> arba <strong>Archyvuotas</strong>.",
-      "<strong>Redaguoti</strong> keičia šabloną. Jis išsaugomas, kai rašote. <strong>Archyvuoti</strong> jį pašalina iš naudojimo. Jei rodoma naujesnė versija, prieš tęsdami redagavimą ją peržiūrėkite.",
+      "<strong>Redaguoti</strong> keičia šabloną. Jis išsaugomas, kai rašote. <strong>Archyvuoti</strong> jį pašalina iš naudojimo. Jei rodoma naujesnė versija, prieš tęsdami redagavimą ją peržiūrėkite. Galite pakartoti žingsnį ir kiekvieną kartą atskirai pažymėti, kad jis atliktas.",
       "<strong>Kartoti pagal tvarkaraštį</strong> paleidžia jį kas tam tikras valandas. Pasirinkite <strong>Kanalą</strong> ir <strong>Kas (valandas)</strong>, tada spustelėkite <strong>Sukurti tvarkaraštį</strong>. Tai gali daryti organizacijos savininkai ir administratoriai. Patikrinkite pasirinktą kanalą. Jei norite 90 minučių intervalo, įveskite 1,5 valandos.",
       "Tik organizacijos savininkai ir administratoriai gali tvarkyti bendrus šablonus. Jūsų privačius šablonus keičiate tik jūs.",
       "Agentas gali pasiūlyti bendrą šabloną. Jis rodo <strong>pasiūlė agentas</strong> ir <strong>laukia patvirtinimo</strong>, kol administratorius atsakys į kortelę pokalbyje. Šablonas, kurį agentas pasiūlo jūsų privačiam darbui, iš karto tinka naudoti."

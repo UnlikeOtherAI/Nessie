@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkRepeatedStep } from './repeated-steps.mjs'
 
 const output = process.env.PERSONAL_TODOS_EVIDENCE
   ?? '/Volumes/External/Projects/nessie-evidence/todos-table'
@@ -367,7 +368,7 @@ try {
   assert.equal(await saveAsTemplate.getAttribute('aria-checked'), 'true')
   const templateFields = dialog.getByRole('textbox')
   await templateFields.nth(0).fill('Shared popup template')
-  await templateFields.nth(2).fill('Template step')
+  await templateFields.nth(2).fill('New 1')
   await templateFields.nth(3).fill('Reusable template instructions.')
   await dialog.getByRole('button', { name: text(agents, 'todos.editor.saveTemplate') }).click()
   await page.getByText('1–100 of 116', { exact: true }).waitFor()
@@ -436,6 +437,7 @@ try {
   stored = await pageSnapshot(page)
   const editedTemplate = stored.templates.find((template) => template.id === sharedPopupTemplate.id)
   assert.equal(editedTemplate?.version, sourceTemplateBeforeCreate.version + 2, 'a new edit builds on the external revision')
+  await checkRepeatedStep(page, editedTemplate, (key, values) => text(agents, `todos.${key}`, values))
   await page.getByRole('button', { name: text(agents, 'todos.templates.archive') }).click()
   await page.getByTestId('agent-todo-template-detail').getByText(text(agents, 'todos.templateStatus.archived'), { exact: true }).waitFor()
   await page.getByRole('button', { name: text(agents, 'todos.detail.back') }).click()

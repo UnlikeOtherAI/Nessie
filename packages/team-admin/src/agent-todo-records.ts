@@ -92,8 +92,12 @@ export const prepareEditedAgentTodoSteps = (
   existing: readonly AgentTodoTemplateStep[],
   requested: readonly AgentTodoTemplateStepInput[],
 ): AgentTodoTemplateStep[] => {
-  const unusedExisting = [...existing]
-  const withPreservedKeys = parseStepInputs(requested).map((step) => {
+  const steps = parseStepInputs(requested)
+  // An unchanged row can appear twice, for example before and after deployment.
+  // Even a later explicit key owns its original row before any text matching.
+  const reserved = new Set(steps.flatMap((step) => step.key === undefined ? [] : [step.key]))
+  const unusedExisting = existing.filter((step) => !reserved.has(step.key))
+  const withPreservedKeys = steps.map((step) => {
     if (step.key !== undefined) return step
 
     const matchIndex = unusedExisting.findIndex(
