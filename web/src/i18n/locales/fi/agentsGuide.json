@@ -242,7 +242,8 @@
   },
   "phone": {
     "title": "Sen ääni puhelimessa",
-    "text": "<strong>Tietoja</strong> → <strong>Malli</strong> → <strong>Lisää asetuksia</strong> → <strong>Puhelimen ääni</strong> valitsee mallin ja äänen, jolla agentti puhuu puhelussa. Se on erillinen kohdasta <strong>Ääni</strong>, joka on myös kohdassa <strong>Lisää asetuksia</strong> ja on ääni puheluille, jotka soitat sovelluksesta. Tiimin puhelinnumerot määritetään Clientsissä; katso <crm>puhelinnumerot ja asiakaskanavat</crm>. Vierailijoiden puheluissa agentti tervehtii soittajaa käyttämättä omia yksityisiä ohjeitaan."
+    "text": "<strong>Tietoja</strong> → <strong>Malli</strong> → <strong>Lisää asetuksia</strong> → <strong>Puhelimen ääni</strong> valitsee mallin ja äänen, jolla agentti puhuu puhelussa. Se on erillinen kohdasta <strong>Ääni</strong>, joka on myös kohdassa <strong>Lisää asetuksia</strong> ja on ääni puheluille, jotka soitat sovelluksesta. Tiimin puhelinnumerot määritetään Clientsissä; katso <crm>puhelinnumerot ja asiakaskanavat</crm>. Vierailijoiden puheluissa agentti tervehtii soittajaa käyttämättä omia yksityisiä ohjeitaan.",
+    "recovery": "Jos puheluiden ääniasetukset eivät lataudu, valitse <strong>Yritä uudelleen</strong>. Jos muutos hylätään, aiempi ääni palautuu ja voit valita haluamasi äänen uudelleen."
   },
   "model": {
     "title": "Valitse sen malli",

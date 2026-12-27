@@ -242,7 +242,8 @@
   },
   "phone": {
     "title": "Seine Stimme am Telefon",
-    "text": "<strong>Info</strong> → <strong>Modell</strong> → <strong>Weitere Optionen</strong> → <strong>Telefonstimme</strong> wählt das Modell und die Stimme, mit denen der Agent bei einem Telefonanruf spricht. Sie ist getrennt von <strong>Stimme</strong>, ebenfalls unter <strong>Weitere Optionen</strong>; diese ist die Stimme für Anrufe, die Sie aus der App führen. Die Telefonnummern des Teams richten Sie selbst in den Clients ein; siehe <crm>Telefonnummern und Kundenkanäle</crm>. Bei Gastanrufen begrüßt der Agent den Anrufer, ohne seine privaten Anweisungen zu nutzen."
+    "text": "<strong>Info</strong> → <strong>Modell</strong> → <strong>Weitere Optionen</strong> → <strong>Telefonstimme</strong> wählt das Modell und die Stimme, mit denen der Agent bei einem Telefonanruf spricht. Sie ist getrennt von <strong>Stimme</strong>, ebenfalls unter <strong>Weitere Optionen</strong>; diese ist die Stimme für Anrufe, die Sie aus der App führen. Die Telefonnummern des Teams richten Sie selbst in den Clients ein; siehe <crm>Telefonnummern und Kundenkanäle</crm>. Bei Gastanrufen begrüßt der Agent den Anrufer, ohne seine privaten Anweisungen zu nutzen.",
+    "recovery": "Wenn die Einstellungen für die Telefonstimme nicht geladen werden, wählen Sie <strong>Erneut versuchen</strong>. Wird die Änderung abgelehnt, erscheint die bisherige Stimme wieder. Sie können die gewünschte Stimme erneut auswählen."
   },
   "model": {
     "title": "Wählen Sie sein Modell",

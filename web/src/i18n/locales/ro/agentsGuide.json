@@ -242,7 +242,8 @@
   },
   "phone": {
     "title": "Vocea lui la telefon",
-    "text": "<strong>Despre</strong> → <strong>Model</strong> → <strong>Mai multe opțiuni</strong> → <strong>Vocea pentru telefon</strong> alege modelul și vocea cu care agentul vorbește într-un apel telefonic. Este separată de <strong>Voce</strong>, tot sub <strong>Mai multe opțiuni</strong>, care este vocea pentru apelurile pe care le faceți din aplicație. Numerele de telefon ale echipei se configurează în Clienți; vedeți <crm>numerele de telefon și canalele cu clienții</crm>. La apelurile de la invitați, agentul salută apelantul fără să folosească instrucțiunile sale private."
+    "text": "<strong>Despre</strong> → <strong>Model</strong> → <strong>Mai multe opțiuni</strong> → <strong>Vocea pentru telefon</strong> alege modelul și vocea cu care agentul vorbește într-un apel telefonic. Este separată de <strong>Voce</strong>, tot sub <strong>Mai multe opțiuni</strong>, care este vocea pentru apelurile pe care le faceți din aplicație. Numerele de telefon ale echipei se configurează în Clienți; vedeți <crm>numerele de telefon și canalele cu clienții</crm>. La apelurile de la invitați, agentul salută apelantul fără să folosească instrucțiunile sale private.",
+    "recovery": "Dacă setările de voce pentru apelurile telefonice nu se încarcă, selectați <strong>Reîncercați</strong>. Dacă modificarea este refuzată, se restabilește vocea anterioară și puteți alege din nou vocea dorită."
   },
   "model": {
     "title": "Alegeți modelul",

@@ -242,7 +242,8 @@
   },
   "phone": {
     "title": "Telefondaki sesi",
-    "text": "<strong>Hakkında</strong> → <strong>Model</strong> → <strong>Diğer seçenekler</strong> → <strong>Telefon sesi</strong>, ajanın telefon görüşmesinde kullandığı modeli ve sesi seçer. Bu, aynı menüde, <strong>Diğer seçenekler</strong> altındaki <strong>Ses</strong>ten ayrıdır; Ses uygulamadan yaptığınız aramalar içindir. Takımın telefon numaraları Clients’ta ayarlanır; bkz. <crm>telefon numaraları ve müşteri kanalları</crm>. Misafir aramalarında ajan, özel talimatlarını kullanmadan arayanı karşılar."
+    "text": "<strong>Hakkında</strong> → <strong>Model</strong> → <strong>Diğer seçenekler</strong> → <strong>Telefon sesi</strong>, ajanın telefon görüşmesinde kullandığı modeli ve sesi seçer. Bu, aynı menüde, <strong>Diğer seçenekler</strong> altındaki <strong>Ses</strong>ten ayrıdır; Ses uygulamadan yaptığınız aramalar içindir. Takımın telefon numaraları Clients’ta ayarlanır; bkz. <crm>telefon numaraları ve müşteri kanalları</crm>. Misafir aramalarında ajan, özel talimatlarını kullanmadan arayanı karşılar.",
+    "recovery": "Telefon görüşmeleri için ses ayarları yüklenmezse <strong>Yeniden dene</strong> seçeneğini belirleyin. Değişiklik reddedilirse önceki ses geri gelir ve istediğiniz sesi tekrar seçebilirsiniz."
   },
   "model": {
     "title": "Modelini seçin",

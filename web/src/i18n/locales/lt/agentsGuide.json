@@ -242,7 +242,8 @@
   },
   "phone": {
     "title": "Jo balsas telefone",
-    "text": "<strong>Apie</strong> → <strong>Modelis</strong> → <strong>Daugiau parinkčių</strong> → <strong>Telefono balsas</strong> pasirenka modelį ir balsą, kuriuo agentas kalba telefono skambutyje. Jis skiriasi nuo <strong>Balsas</strong>, taip pat esančio skiltyje <strong>Daugiau parinkčių</strong>, – tai balsas skambučiams, kuriuos skambinate iš programos. Pačius komandos telefono numerius nustatote Klientų skyriuje; žr. <crm>telefono numerius ir klientų kanalus</crm>. Svečių skambučiuose agentas pasisveikina su skambinančiuoju, nenaudodamas savo privačių nurodymų."
+    "text": "<strong>Apie</strong> → <strong>Modelis</strong> → <strong>Daugiau parinkčių</strong> → <strong>Telefono balsas</strong> pasirenka modelį ir balsą, kuriuo agentas kalba telefono skambutyje. Jis skiriasi nuo <strong>Balsas</strong>, taip pat esančio skiltyje <strong>Daugiau parinkčių</strong>, – tai balsas skambučiams, kuriuos skambinate iš programos. Pačius komandos telefono numerius nustatote Klientų skyriuje; žr. <crm>telefono numerius ir klientų kanalus</crm>. Svečių skambučiuose agentas pasisveikina su skambinančiuoju, nenaudodamas savo privačių nurodymų.",
+    "recovery": "Jei nepavyksta įkelti telefono skambučių balso nustatymų, pasirinkite <strong>Bandyti dar kartą</strong>. Jei pakeitimas atmetamas, atkuriamas ankstesnis balsas ir galite vėl pasirinkti norimą balsą."
   },
   "model": {
     "title": "Pasirinkite jo modelį",

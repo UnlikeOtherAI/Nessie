@@ -242,7 +242,8 @@
   },
   "phone": {
     "title": "Jeho hlas v telefóne",
-    "text": "<strong>Info</strong> → <strong>Model</strong> → <strong>Ďalšie možnosti</strong> → <strong>Hlas telefónu</strong> vyberá model a hlas, ktorými agent hovorí pri telefónnom hovore. Je oddelený od <strong>Hlas</strong>, tiež pod <strong>Ďalšie možnosti</strong>, ktorý je hlasom pre hovory, ktoré uskutočníte z aplikácie. Telefónne čísla tímu sa nastavujú v Clients; pozrite si <crm>telefónne čísla a zákaznícke kanály</crm>. Pri hosťovských hovoroch agent pozdraví volajúceho bez použitia svojich súkromných pokynov."
+    "text": "<strong>Info</strong> → <strong>Model</strong> → <strong>Ďalšie možnosti</strong> → <strong>Hlas telefónu</strong> vyberá model a hlas, ktorými agent hovorí pri telefónnom hovore. Je oddelený od <strong>Hlas</strong>, tiež pod <strong>Ďalšie možnosti</strong>, ktorý je hlasom pre hovory, ktoré uskutočníte z aplikácie. Telefónne čísla tímu sa nastavujú v Clients; pozrite si <crm>telefónne čísla a zákaznícke kanály</crm>. Pri hosťovských hovoroch agent pozdraví volajúceho bez použitia svojich súkromných pokynov.",
+    "recovery": "Ak sa nastavenia hlasu pre telefonické hovory nenačítajú, vyberte <strong>Skúsiť znova</strong>. Ak sa zmena zamietne, obnoví sa predchádzajúci hlas a môžete znova vybrať požadovaný hlas."
   },
   "model": {
     "title": "Vyberte jeho model",

@@ -242,7 +242,8 @@
   },
   "phone": {
     "title": "A sua voz ao telefone",
-    "text": "<strong>Sobre</strong> → <strong>Modelo</strong> → <strong>Mais opções</strong> → <strong>Voz do telefone</strong> escolhe o modelo e a voz com que o agente fala numa chamada telefónica. É separado de <strong>Voz</strong>, também em <strong>Mais opções</strong>, que é a voz para as chamadas que faz a partir da app. Os próprios números de telefone da equipa configuram-se em Clientes; veja <crm>números de telefone e canais de clientes</crm>. Nas chamadas de convidados, o agente cumprimenta quem liga sem usar as suas instruções privadas."
+    "text": "<strong>Sobre</strong> → <strong>Modelo</strong> → <strong>Mais opções</strong> → <strong>Voz do telefone</strong> escolhe o modelo e a voz com que o agente fala numa chamada telefónica. É separado de <strong>Voz</strong>, também em <strong>Mais opções</strong>, que é a voz para as chamadas que faz a partir da app. Os próprios números de telefone da equipa configuram-se em Clientes; veja <crm>números de telefone e canais de clientes</crm>. Nas chamadas de convidados, o agente cumprimenta quem liga sem usar as suas instruções privadas.",
+    "recovery": "Se as definições de voz para chamadas telefónicas não carregarem, selecione <strong>Tentar novamente</strong>. Se a alteração for recusada, a voz anterior é reposta e pode voltar a escolher a voz que pretende."
   },
   "model": {
     "title": "Escolha o seu modelo",

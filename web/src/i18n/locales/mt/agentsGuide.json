@@ -242,7 +242,8 @@
   },
   "phone": {
     "title": "Leħnu fuq it-telefon",
-    "text": "<strong>Dwar</strong> → <strong>Mudell</strong> → <strong>Aktar għażliet</strong> → <strong>Vuċi tat-telefon</strong> jagħżel il-mudell u l-vuċi li bihom jitkellem l-aġent f’sejħa telefonika. Hija separata mill-<strong>Vuċi</strong>, ukoll taħt <strong>Aktar għażliet</strong>, li hija l-vuċi għas-sejħiet li tagħmel mill-app. In-numri tat-telefon tat-tim innifsu jitwaqqfu f’Clients; ara <crm>numri tat-telefon u kanali tal-klijenti</crm>. Fis-sejħiet ta’ mhux membri, l-aġent jilqa’ min jitlob mingħajr ma juża l-istruzzjonijiet privati tiegħu."
+    "text": "<strong>Dwar</strong> → <strong>Mudell</strong> → <strong>Aktar għażliet</strong> → <strong>Vuċi tat-telefon</strong> jagħżel il-mudell u l-vuċi li bihom jitkellem l-aġent f’sejħa telefonika. Hija separata mill-<strong>Vuċi</strong>, ukoll taħt <strong>Aktar għażliet</strong>, li hija l-vuċi għas-sejħiet li tagħmel mill-app. In-numri tat-telefon tat-tim innifsu jitwaqqfu f’Clients; ara <crm>numri tat-telefon u kanali tal-klijenti</crm>. Fis-sejħiet ta’ mhux membri, l-aġent jilqa’ min jitlob mingħajr ma juża l-istruzzjonijiet privati tiegħu.",
+    "recovery": "Jekk is-settings tal-vuċi għat-telefonati ma jitgħabbewx, agħżel <strong>Erġa’ pprova</strong>. Jekk il-bidla tiġi rrifjutata, terġa’ tidher il-vuċi ta’ qabel u tista’ terġa’ tagħżel il-vuċi li trid."
   },
   "model": {
     "title": "Agħżel il-mudell tiegħu",

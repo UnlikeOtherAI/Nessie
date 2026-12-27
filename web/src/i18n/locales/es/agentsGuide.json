@@ -242,7 +242,8 @@
   },
   "phone": {
     "title": "Su voz por teléfono",
-    "text": "<strong>Acerca de</strong> → <strong>Modelo</strong> → <strong>Más opciones</strong> → <strong>Voz para llamadas</strong> elige el modelo y la voz con los que el agente habla en una llamada telefónica. Es independiente de <strong>Voz</strong>, también en <strong>Más opciones</strong>, que es la voz de las llamadas que haces desde la aplicación. Los números de teléfono del equipo se configuran en Clientes; consulta <crm>números de teléfono y canales de clientes</crm>. En las llamadas de invitados, el agente saluda a quien llama sin usar sus instrucciones privadas."
+    "text": "<strong>Acerca de</strong> → <strong>Modelo</strong> → <strong>Más opciones</strong> → <strong>Voz para llamadas</strong> elige el modelo y la voz con los que el agente habla en una llamada telefónica. Es independiente de <strong>Voz</strong>, también en <strong>Más opciones</strong>, que es la voz de las llamadas que haces desde la aplicación. Los números de teléfono del equipo se configuran en Clientes; consulta <crm>números de teléfono y canales de clientes</crm>. En las llamadas de invitados, el agente saluda a quien llama sin usar sus instrucciones privadas.",
+    "recovery": "Si no se cargan los ajustes de voz para llamadas telefónicas, selecciona <strong>Reintentar</strong>. Si se rechaza el cambio, se restablece la voz anterior y puedes volver a elegir la que quieras."
   },
   "model": {
     "title": "Elige su modelo",

@@ -242,7 +242,8 @@
   },
   "phone": {
     "title": "전화에서의 음성",
-    "text": "<strong>정보</strong> → <strong>모델</strong> → <strong>추가 옵션</strong> → <strong>전화 음성</strong>에서 전화 통화 때 에이전트가 사용할 모델과 음성을 고릅니다. 이것은 앱에서 거는 통화에 쓰이는 음성인 <strong>추가 옵션</strong> 아래의 <strong>음성</strong>과 별도입니다. 팀의 전화번호 자체는 Clients에서 설정합니다. <crm>전화번호와 고객 채널</crm>을 참고하세요. 게스트 통화에서는 에이전트가 비공개 지침을 사용하지 않고 발신자에게 인사합니다."
+    "text": "<strong>정보</strong> → <strong>모델</strong> → <strong>추가 옵션</strong> → <strong>전화 음성</strong>에서 전화 통화 때 에이전트가 사용할 모델과 음성을 고릅니다. 이것은 앱에서 거는 통화에 쓰이는 음성인 <strong>추가 옵션</strong> 아래의 <strong>음성</strong>과 별도입니다. 팀의 전화번호 자체는 Clients에서 설정합니다. <crm>전화번호와 고객 채널</crm>을 참고하세요. 게스트 통화에서는 에이전트가 비공개 지침을 사용하지 않고 발신자에게 인사합니다.",
+    "recovery": "전화 통화용 음성 설정이 로드되지 않으면 <strong>다시 시도</strong>를 선택합니다. 변경이 거부되면 이전 음성으로 돌아가며 원하는 음성을 다시 선택할 수 있습니다."
   },
   "model": {
     "title": "모델 고르기",

@@ -87,6 +87,18 @@ Provider references: [Dial timeLimit and action](https://www.twilio.com/docs/voi
 [Number progress callbacks](https://www.twilio.com/docs/voice/twiml/number), and
 [Call update and child lookup](https://www.twilio.com/docs/voice/api/call-resource).
 
+## Agent telephone voice settings
+
+The web `test:e2e:agent-setup -- --telephone-only` journey uses the synthetic
+Settings page. Open **About** → **Model** → **More options** with
+`?scenario=settings&telephone-error=both&refuse=telephone`. **Retry** reads
+the available models and the saved choice. Repeat with `telephone-error=models`
+and `telephone-error=choice` to check that a successful read is left alone.
+No write occurs until a voice is selected. Select `alloy` and expect the
+refusal to restore `marin`. Select `alloy` again. The second write should
+succeed, the error should clear and the control should show `alloy`.
+This check needs no phone number, live call or external provider.
+
 ## Verification
 
 Members can list their own inbound/outbound calls in the selected team. Managers

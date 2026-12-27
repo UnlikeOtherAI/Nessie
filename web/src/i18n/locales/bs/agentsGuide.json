@@ -242,7 +242,8 @@
   },
   "phone": {
     "title": "Njegov glas na telefonu",
-    "text": "<strong>O agentu</strong> → <strong>Model</strong> → <strong>Više opcija</strong> → <strong>Glas za telefon</strong> bira model i glas kojim agent govori u telefonskom pozivu. Odvojen je od <strong>Glas</strong>, također pod <strong>Više opcija</strong>, koji je glas za pozive koje pravite iz aplikacije. Same telefonske brojeve tima podešavaju se u Klijentima; pogledajte <crm>telefonske brojeve i kanale kupaca</crm>. U pozivima gostiju agent pozdravlja pozivaoca bez korištenja svojih privatnih uputstava."
+    "text": "<strong>O agentu</strong> → <strong>Model</strong> → <strong>Više opcija</strong> → <strong>Glas za telefon</strong> bira model i glas kojim agent govori u telefonskom pozivu. Odvojen je od <strong>Glas</strong>, također pod <strong>Više opcija</strong>, koji je glas za pozive koje pravite iz aplikacije. Same telefonske brojeve tima podešavaju se u Klijentima; pogledajte <crm>telefonske brojeve i kanale kupaca</crm>. U pozivima gostiju agent pozdravlja pozivaoca bez korištenja svojih privatnih uputstava.",
+    "recovery": "Ako se postavke glasa za telefonske pozive ne učitaju, odaberite <strong>Pokušaj ponovo</strong>. Ako promjena bude odbijena, vraća se prethodni glas pa možete ponovo odabrati željeni glas."
   },
   "model": {
     "title": "Izaberite njegov model",

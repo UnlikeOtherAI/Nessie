@@ -242,7 +242,8 @@
   },
   "phone": {
     "title": "Suaranya di telepon",
-    "text": "<strong>Tentang</strong> → <strong>Model</strong> → <strong>Opsi lainnya</strong> → <strong>Suara telepon</strong> memilih model dan suara yang dipakai agen saat berbicara dalam panggilan telepon. Ini terpisah dari <strong>Suara</strong>, juga di bawah <strong>Opsi lainnya</strong>, yaitu suara untuk panggilan yang Anda buat dari aplikasi. Nomor telepon tim diatur di Klien; lihat <crm>nomor telepon dan saluran pelanggan</crm>. Pada panggilan tamu, agen menyapa penelepon tanpa memakai instruksi pribadinya."
+    "text": "<strong>Tentang</strong> → <strong>Model</strong> → <strong>Opsi lainnya</strong> → <strong>Suara telepon</strong> memilih model dan suara yang dipakai agen saat berbicara dalam panggilan telepon. Ini terpisah dari <strong>Suara</strong>, juga di bawah <strong>Opsi lainnya</strong>, yaitu suara untuk panggilan yang Anda buat dari aplikasi. Nomor telepon tim diatur di Klien; lihat <crm>nomor telepon dan saluran pelanggan</crm>. Pada panggilan tamu, agen menyapa penelepon tanpa memakai instruksi pribadinya.",
+    "recovery": "Jika pengaturan suara untuk panggilan telepon tidak dimuat, pilih <strong>Coba lagi</strong>. Jika perubahan ditolak, suara sebelumnya akan kembali dan Anda dapat memilih lagi suara yang diinginkan."
   },
   "model": {
     "title": "Pilih modelnya",

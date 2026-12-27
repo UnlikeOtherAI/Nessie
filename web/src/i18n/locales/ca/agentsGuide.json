@@ -242,7 +242,8 @@
   },
   "phone": {
     "title": "La seva veu al telèfon",
-    "text": "<strong>Quant a</strong> → <strong>Model</strong> → <strong>Més opcions</strong> → <strong>Veu del telèfon</strong> tria el model i la veu amb què l’agent parla en una trucada telefònica. És independent de <strong>Veu</strong>, també sota <strong>Més opcions</strong>, que és la veu per a les trucades que fas des de l’app. Els números de telèfon de l’equip es configuren a Clients; consulta <crm>números de telèfon i canals de clients</crm>. En les trucades de convidats, l’agent saluda la persona que truca sense fer servir les seves instruccions privades."
+    "text": "<strong>Quant a</strong> → <strong>Model</strong> → <strong>Més opcions</strong> → <strong>Veu del telèfon</strong> tria el model i la veu amb què l’agent parla en una trucada telefònica. És independent de <strong>Veu</strong>, també sota <strong>Més opcions</strong>, que és la veu per a les trucades que fas des de l’app. Els números de telèfon de l’equip es configuren a Clients; consulta <crm>números de telèfon i canals de clients</crm>. En les trucades de convidats, l’agent saluda la persona que truca sense fer servir les seves instruccions privades.",
+    "recovery": "Si la configuració de la veu per a les trucades telefòniques no es carrega, selecciona <strong>Torna-ho a provar</strong>. Si es rebutja el canvi, es recupera la veu anterior i pots tornar a triar la que vols."
   },
   "model": {
     "title": "Tria el seu model",

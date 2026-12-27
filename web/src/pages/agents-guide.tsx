@@ -147,6 +147,7 @@ export const AgentsGuidePage = () => {
 
       <h3 id="phone">{copy.phone.title}</h3>
       <p><Rich tags={tags} text={copy.phone.text} /></p>
+      <p><Rich text={copy.phone.recovery} /></p>
 
       <h2 id="model">{copy.model.title}</h2>
       <RichSteps items={copy.model.steps} tags={tags} />

@@ -242,7 +242,8 @@
   },
   "phone": {
     "title": "Jeho hlas v telefonu",
-    "text": "<strong>O agentovi</strong> → <strong>Model</strong> → <strong>Další možnosti</strong> → <strong>Hlas pro telefonní hovory</strong> vybere model a hlas, kterým agent mluví při telefonním hovoru. Je oddělený od <strong>Hlas</strong>, který je také pod <strong>Další možnosti</strong> a platí pro hovory, které uskutečníte z aplikace. Telefonní čísla týmu se nastavují v Klientech; viz <crm>telefonní čísla a zákaznické kanály</crm>. Při hovorech od hostů agent pozdraví volajícího bez použití svých soukromých pokynů."
+    "text": "<strong>O agentovi</strong> → <strong>Model</strong> → <strong>Další možnosti</strong> → <strong>Hlas pro telefonní hovory</strong> vybere model a hlas, kterým agent mluví při telefonním hovoru. Je oddělený od <strong>Hlas</strong>, který je také pod <strong>Další možnosti</strong> a platí pro hovory, které uskutečníte z aplikace. Telefonní čísla týmu se nastavují v Klientech; viz <crm>telefonní čísla a zákaznické kanály</crm>. Při hovorech od hostů agent pozdraví volajícího bez použití svých soukromých pokynů.",
+    "recovery": "Pokud se nastavení hlasu pro telefonní hovory nenačte, vyberte <strong>Zkusit znovu</strong>. Pokud Nessie změnu odmítne, obnoví se předchozí hlas a můžete znovu vybrat ten požadovaný."
   },
   "model": {
     "title": "Zvolte jeho model",

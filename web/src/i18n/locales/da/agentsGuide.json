@@ -242,7 +242,8 @@
   },
   "phone": {
     "title": "Dens stemme på telefonen",
-    "text": "<strong>Om</strong> → <strong>Model</strong> → <strong>Flere muligheder</strong> → <strong>Telefonstemme</strong> vælger den model og stemme, agenten taler med i et telefonopkald. Den er adskilt fra <strong>Stemme</strong>, også under <strong>Flere muligheder</strong>, som er stemmen til opkald, du foretager fra appen. Teamets telefonnumre sættes op i Clients; se <crm>telefonnumre og kundekanaler</crm>. Ved gæsteopkald hilser agenten på den, der ringer, uden at bruge sine private instruktioner."
+    "text": "<strong>Om</strong> → <strong>Model</strong> → <strong>Flere muligheder</strong> → <strong>Telefonstemme</strong> vælger den model og stemme, agenten taler med i et telefonopkald. Den er adskilt fra <strong>Stemme</strong>, også under <strong>Flere muligheder</strong>, som er stemmen til opkald, du foretager fra appen. Teamets telefonnumre sættes op i Clients; se <crm>telefonnumre og kundekanaler</crm>. Ved gæsteopkald hilser agenten på den, der ringer, uden at bruge sine private instruktioner.",
+    "recovery": "Hvis indstillingerne for telefonstemmen ikke indlæses, skal du vælge <strong>Prøv igen</strong>. Hvis ændringen afvises, gendannes den tidligere stemme, så du kan vælge den ønskede stemme igen."
   },
   "model": {
     "title": "Vælg dens model",
