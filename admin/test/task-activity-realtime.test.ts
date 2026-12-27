@@ -92,3 +92,14 @@ test('several parts refresh the union of their reads', () => {
     'attachments', 'comments', 'presented', 'projectBoard', 'projectList',
   ])
 })
+
+test('a comment refreshes just the open timeline for its own ticket', () => {
+  const client = new QueryClient()
+  const timeline = (id: string) => [...taskKeys.history(id), 'timeline']
+  client.setQueryData(timeline(taskId), {})
+  client.setQueryData(timeline(otherTask), {})
+  invalidateTaskActivity(client, frame(['comments']))
+  assert.ok(client.getQueryState(timeline(taskId))?.isInvalidated)
+  assert.equal(client.getQueryState(timeline(otherTask))?.isInvalidated, false)
+  client.clear()
+})

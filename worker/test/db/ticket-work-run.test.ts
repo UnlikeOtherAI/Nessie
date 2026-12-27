@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import type { TestContext } from 'node:test'
 import { randomUUID } from 'node:crypto'
 
 import type { MockScenario } from '@nessie/mock-llm'
@@ -29,7 +30,7 @@ const IDLE = { name: 'ticket-work-idle', turns: [{ latencyMs: 0, text: 'Nothing 
 let scenario: MockScenario | undefined
 let sawRule = false
 
-const startHarness = async () => {
+const startHarness = async (t: TestContext) => {
   const { createMockLlmServer, parseScenario } = await import('@nessie/mock-llm')
   const server = await createMockLlmServer({
     scenario: parseScenario(IDLE),
@@ -38,24 +39,25 @@ const startHarness = async () => {
       return scenario
     },
   })
+  const cleanup: Array<() => Promise<unknown>> = [() => server.close()]
+  t.after(async () => {
+    for (const close of cleanup) await close()
+  })
   process.env['NESSIE_MODEL_BASE_URL'] = `${server.url}/v1`
   const harnessModule = await import('../../test-harness/pipeline.js')
   const pipeline = await harnessModule.startMockPipeline({ workers: 0 })
+  cleanup.unshift(() => pipeline.stop())
   const runJob = await import('../../src/run/execute.js')
   const fixture = await import('./ticket-work-fixture.js')
-  return { parseScenario, pipeline, runJob, fixture, server }
+  return { parseScenario, pipeline, runJob, fixture, cleanup }
 }
 
 runDatabaseTest('a ticket.work run comments, presents its ticket, and receives a list reply through board-editor steering', async (t) => {
-  const harness = await startHarness()
+  const harness = await startHarness(t)
   const { fixture, pipeline } = harness
   const prisma = pipeline.prisma
   const s = await fixture.seedTicketWork(prisma)
-  t.after(async () => {
-    await s.cleanup()
-    await pipeline.stop()
-    await harness.server.close()
-  })
+  harness.cleanup.unshift(() => s.cleanup())
   const task = await fixture.newTask(prisma, s)
   await prisma.agent.update({ where: { id: s.agentId },
     data: { toolPolicy: { ticket_list: true, ticket_comment_add: true } },
@@ -128,7 +130,7 @@ runDatabaseTest('a ticket.work run comments, presents its ticket, and receives a
   const { appFor } = await import('../../../api/test/agent-card-waiting-fixture.js')
   const viewer = { actorContext: s.actorContext }
   const app = appFor(prisma, viewer, [])
-  t.after(() => app.close())
+  harness.cleanup.unshift(() => app.close())
   const url = `/api/v1/messaging/threads/${work.threadId}/messages`
   const payload = { clientMessageId: randomUUID(), rootMessageId: source.rootMessageId ?? source.id,
     content: 'Explain its priority', ticketReference: { action: 'explain', messageId: source.id, taskIds: [task.id] } }

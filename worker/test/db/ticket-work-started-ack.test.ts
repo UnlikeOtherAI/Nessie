@@ -74,8 +74,7 @@ runDatabaseTest('a board editor\'s move starts work and the agent tells them so 
   assert.equal(ack.agentId, s.agentId)
   assert.notEqual(ack.threadId, work.threadId, 'the work thread keeps its own rows')
   const project = await prisma.project.findUniqueOrThrow({ where: { id: s.projectId } })
-  assert.equal(ack.content, `Started work on \`Fix login redirect\` on \`Engineering\` in \`${project.name}\`. `
-    + 'I\'ll post progress in the ticket\'s work thread.')
+  assert.equal(ack.content, `Started work on \`Fix login redirect\` on \`Engineering\` in \`${project.name}\`.`)
   assert.deepEqual(ack.metadata, { ticketWorkStarted: { schemaVersion: 1, workId: work.id, taskId: task.id } })
   const surface = createChatSurface(ack.id, ack.metadata, ack.threadId, ack.role)
   assert.deepEqual(readChatComponents(surface, ack.id, ack.threadId), ['TicketWorkStarted'])
@@ -182,20 +181,19 @@ runDatabaseTest('an assignment start acknowledges; ended work, no starter and an
 
 test('the acknowledgement shows the ticket title, board and project as data: one short line each in a code span', () => {
   assert.equal(ticketWorkStartedText({ title: 'Fix "SSO"\nnow', externalKey: 'ENG-12', boardName: 'Web', projectName: 'Nessie' }),
-    'Started work on `Fix "SSO" now` (ENG-12) on `Web` in `Nessie`. I\'ll post progress in the ticket\'s work thread.')
+    'Started work on `Fix "SSO" now` (ENG-12) on `Web` in `Nessie`.')
   // Markdown in a title neither formats nor links: its backticks cannot close the span.
   assert.equal(ticketWorkStartedText({ title: '[click](https://evil.example) `x` **b**', externalKey: null,
     boardName: null, projectName: 'Nessie' }),
-  'Started work on `[click](https://evil.example) \'x\' **b**` in `Nessie`. I\'ll post progress in the ticket\'s work thread.')
+  'Started work on `[click](https://evil.example) \'x\' **b**` in `Nessie`.')
   // A board or project name is data too: it cannot link or format either.
   assert.equal(ticketWorkStartedText({ title: 'Login', externalKey: null, boardName: '[Board](https://evil.example)',
     projectName: '**Big** `launch`\nplan' }),
-  'Started work on `Login` on `[Board](https://evil.example)` in `**Big** \'launch\' plan`. '
-    + 'I\'ll post progress in the ticket\'s work thread.')
+  'Started work on `Login` on `[Board](https://evil.example)` in `**Big** \'launch\' plan`.')
   assert.equal(ticketWorkStartedText({ title: '   ', externalKey: null, boardName: null, projectName: 'Nessie' }),
-    'Started work on an untitled ticket in `Nessie`. I\'ll post progress in the ticket\'s work thread.')
+    'Started work on an untitled ticket in `Nessie`.')
   assert.equal(ticketWorkStartedText({ title: null, externalKey: null, boardName: null, projectName: 'Nessie' }),
-    'Started work on an untitled ticket in `Nessie`. I\'ll post progress in the ticket\'s work thread.')
+    'Started work on an untitled ticket in `Nessie`.')
   const long = ticketWorkStartedText({ title: 'x'.repeat(400), externalKey: null, boardName: 'Web', projectName: 'Nessie' })
   assert.ok(long.startsWith(`Started work on \`${'x'.repeat(119)}…\` on \`Web\``))
 })

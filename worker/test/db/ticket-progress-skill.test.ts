@@ -22,11 +22,13 @@ runDatabaseTest('SCRIPTED project skill read and one quiet card for a ticket upd
     () => ({ name: 'tool_catalog', args: { action: 'load', operationIds: ['skill_read'] } }),
     messages => {
       assert.ok(JSON.stringify(messages).includes(guide.releaseId))
-      return { name: 'skill_read', args: { skillId: guide.id, releaseId: guide.releaseId, limit: 3000 } }
+      return { name: 'skill_read', args: { skillId: guide.id, releaseId: guide.releaseId, limit: 12000 } }
     },
     messages => {
       const read = skillRead(lastTool(messages))
       assert.equal(read.receipt.releaseId, guide.releaseId)
+      assert.equal(read.receipt.nextOffset, null)
+      assert.ok(read.body.includes('Never add a ticket number'))
       assert.ok(read.body.includes('Never send a second progress message'))
       assert.ok(read.body.includes('finish with just ✅'))
       return '✅'

@@ -64,7 +64,7 @@ export const ticketWorkStartedText = (input: {
   const project = dataSpan(input.projectName) ?? 'its project'
   const board = dataSpan(input.boardName)
   const place = board ? `on ${board} in ${project}` : `in ${project}`
-  return `Started work on ${ticket} ${place}. I'll post progress in the ticket's work thread.`
+  return `Started work on ${ticket} ${place}.`
 }
 
 /** The card's id: one per piece of work in one conversation. */
