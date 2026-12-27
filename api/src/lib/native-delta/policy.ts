@@ -84,6 +84,9 @@ const EXCLUDED_PREFIXES = [
   // Dev builds carry stop.proof secrets
   '/api/v1/executors/dev/builds',
   '/api/v1/dev/builds',
+  // High-cardinality message search endpoints
+  '/api/v1/messaging/search',
+  '/api/v1/messaging/messages/search',
 ] as const
 
 const EXCLUDED_PATTERNS = [
@@ -92,9 +95,6 @@ const EXCLUDED_PATTERNS = [
   // Capability tokens & live join URIs
   /^\/api\/v1\/knowledge\/pages\/[^/]+\/public-link$/,
   /^\/api\/v1\/messaging\/channels\/[^/]+\/call$/,
-  // Keep high-cardinality searches out of the cache, including requests from
-  // old clients that used the retired global messages route and its subpaths.
-  /^\/api\/v1\/messaging\/(?:messages\/)?search(?:\/|$)/,
   /^\/api\/v1\/messaging\/channels\/[^/]+\/messages\/search$/,
   // Admin-only supervised member & channel views
   /^\/api\/v1\/identity\/people\/[^/]+\/supervision(?:\/|$)/,

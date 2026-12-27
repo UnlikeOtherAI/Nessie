@@ -127,6 +127,7 @@ struct NativeChatPage: View {
   let path: String
   let homeOwned: Bool
   @State private var directoryRevision = 0
+  @State private var loadedRevision = 0
   let action: ChatAction
   /// The stack that hosts this page draws its bar; standing alone, the page draws its own.
   let bar: ChatPageBar?
@@ -178,12 +179,13 @@ struct NativeChatPage: View {
       // A page drawn from what was already known has its conversation loading its own messages.
       let fresh: ChatDirectory
       if revalidate { fresh = try await ChatDirectory.read(api) }
-      else { fresh = try await api.preparePage(transcript: directory == nil) }
+      else { fresh = try await api.preparePage() }
       guard !Task.isCancelled, api.isActive, api.path == path else { return }
       directory = fresh
       ChatSeeds.shared.remember(fresh, generation: api.generation)
       updatedMe = nil
       loadedOwner = api.owner
+      loadedRevision = directoryRevision
       problem = nil
       if let latest = (try? await api.get("/api/v1/messaging/favorites"))?.items {
         guard !Task.isCancelled, api.isActive, api.path == path else { return }
@@ -319,7 +321,7 @@ struct NativeChatPage: View {
       ChannelDetails(
         api: api, channel: channel, section: parts[2], navigate: go,
         agent: channel["isGroupDm"].yes ? nil : directory?.agent(for: channel))
-    } else if let context = identity.transcriptContext, context.directAgent != nil,
+    } else if root != nil, let context = identity.transcriptContext, context.directAgent != nil,
       !context.thread.isEmpty, context.thread != context.channel["defaultThreadId"].text,
       context.direct(conversation.extras) == nil {
       if conversation.recordResolved {
@@ -382,8 +384,8 @@ struct NativeChatPage: View {
           .accessibilityIdentifier("nessie.native.chat")
           .task(id: [api.owner, path, String(directoryRevision)]) {
             guard ChatPath.inboxRoute(path) == nil else { return }
-            if loadedOwner != api.owner || directoryRevision > 0 {
-              await load(revalidate: directoryRevision > 0)
+            if loadedOwner != api.owner || directoryRevision != loadedRevision {
+              await load(revalidate: directoryRevision != loadedRevision)
             }
           }
           .onAppear {

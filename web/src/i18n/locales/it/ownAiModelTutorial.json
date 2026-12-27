@@ -39,7 +39,7 @@
   "talk": {
     "title": "4. Parla con l’agente",
     "steps": [
-      "Premi <strong>Apri conversazione</strong> nella pagina dell’agente. Un puntino verde accanto al nome dell’agente in alto dice <strong>Modello locale online</strong> quando ci passi sopra con il puntatore.",
+      "Premi <strong>Apri conversazione</strong> nella pagina dell’agente. Un puntino verde accanto al nome dell’agente in alto dice <strong>Modello locale online</strong> quando ci passi sopra con il puntatore. Nell’app mobile, il punto sull’immagine dell’agente indica lo stato del modello locale. Il verde indica che è online, il rosso che è offline e il grigio che lo stato è sconosciuto.",
       "Scrivi “Scrivi una breve scritta per la lavagna per la torta di carote di oggi, 3 £ a fetta.” e inviala. L’agente risponde. La prima risposta può richiedere più tempo mentre il modello si carica."
     ]
   },

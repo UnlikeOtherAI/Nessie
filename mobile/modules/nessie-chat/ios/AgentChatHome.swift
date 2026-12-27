@@ -170,7 +170,9 @@ struct AgentChatHome: View {
 
   @MainActor private func events() async {
     guard split, scenePhase == .active else { return }
+    var firstConnection = true
     await api.followChannels(after: lastEventID, connected: {
+      if firstConnection { firstConnection = false; return }
       directoryChanged()
       list.schedule(read)
     }) { event, id, data in
@@ -355,7 +357,7 @@ struct AgentChatHome: View {
       if let readError {
         NessieNotice(readError, tone: .danger, onDismiss: { self.readError = nil })
       }
-      if list.query == query && (!readsExchanges || exchanges.query == query) {
+      if list.query?.matches(query) == true && (!readsExchanges || exchanges.query?.matches(query) == true) {
         if split { section(.ongoing) }
         section(split ? .chats : .ordinary)
         if !split { ForEach(ConversationListPart.folds, id: \.self) { fold($0) } }
@@ -401,7 +403,11 @@ struct AgentChatHome: View {
       }
     }
     .background { palette.surface.ignoresSafeArea(edges: .bottom) }
-    .task(id: query) { await list.start(query, read: read) }
+    .task(id: query) {
+      await list.start(query, cached: { api.cachedPage($0) }) { [api] path in
+        try await api.page(path)
+      }
+    }
     // An open list asks again: closely only while a listed row is running. Other rooms send no event here.
     .task(id: [api.owner, agent.id, String(list.running), String(scenePhase == .active)]) {
       guard scenePhase == .active else { return }

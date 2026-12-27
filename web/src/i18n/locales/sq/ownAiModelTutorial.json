@@ -39,7 +39,7 @@
   "talk": {
     "title": "4. Fol me agjentin",
     "steps": [
-      "Shtyp <strong>Hap bisedën</strong> te faqja e agjentit. Një pikë e gjelbër pranë emrit të agjentit lart thotë <strong>Modeli lokal në linjë</strong> kur e tregon me kursor.",
+      "Shtyp <strong>Hap bisedën</strong> te faqja e agjentit. Një pikë e gjelbër pranë emrit të agjentit lart thotë <strong>Modeli lokal në linjë</strong> kur e tregon me kursor. Në aplikacionin celular, pika mbi foton e agjentit tregon gjendjen e modelit lokal. Ngjyra e gjelbër tregon se është në linjë, e kuqja se është jashtë linje dhe grija se gjendja nuk dihet.",
       "Shkruaj “Shkruaj një rresht të shkurtër për tabelën e zezë për tortën e karotës të sotme, 3 £ copa.” dhe dërgoje. Agjenti përgjigjet. Përgjigja e parë mund të zgjasë më shumë ndërsa modeli ngarkohet."
     ]
   },

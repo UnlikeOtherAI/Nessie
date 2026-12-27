@@ -58,6 +58,13 @@ extension ChatAPI {
     return ChatReadCache.shared.record(scope: cacheScope, path: path, method: method, body: body)?.value
   }
 
+  /// A previous answer for this sign-in only. Disk entries have an empty generation.
+  func sessionValue(_ path: String) -> ChatValue? {
+    guard isActive, let record = cachedRecord(path: path, method: "GET", body: nil),
+      record.generation == generation, case .object(let envelope) = record.value else { return nil }
+    return envelope["data"]
+  }
+
   func cachedSyncAt(_ path: String) -> String? {
     guard allowsDeltaCache else { return nil }
     return ChatReadCache.shared.record(scope: cacheScope, path: path)?.syncAt

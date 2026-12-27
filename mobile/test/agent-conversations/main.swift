@@ -236,6 +236,17 @@ func page(_ rows: [ChatValue], next: String? = nil) -> ChatValue {
 }
 
 @MainActor func lists() async throws {
+  let seeds = ChatSeeds()
+  let snapshot = ChatTranscriptPage(thread: thread, root: nil)
+  seeds.remember(snapshot, generation: "first")
+  seeds.remember(snapshot, generation: "second")
+  seeds.rememberComposerHeight(74, generation: "first", thread: thread, root: nil)
+  precondition(seeds.composerHeight("first", thread: thread, root: nil) == 74)
+  precondition(seeds.composerHeight("second", thread: thread, root: nil) == 0)
+  seeds.forgetTranscript("first", thread: thread, root: nil)
+  precondition(seeds.composerHeight("first", thread: thread, root: nil) == 0)
+  precondition(seeds.transcript("first", thread: thread, root: nil) == nil)
+  precondition(seeds.transcript("second", thread: thread, root: nil)?.thread == thread)
   let bound = (0..<15).map { record.setting("id", .string(String($0))) }
   let plain = record.setting("source", .null)
   var pages = ConversationPages()
@@ -285,10 +296,28 @@ func page(_ rows: [ChatValue], next: String? = nil) -> ChatValue {
   precondition(list.ongoing.rows.count == 16 && list.ongoing.depth == 2)
   cursor = "refreshed"
   paths.removeAll()
-  await list.start(query(nextOwner), read: read)
+  await list.start(query(nextOwner)) { path in
+    // Replacing the transport on Back must leave the old window fully usable.
+    precondition(list.ongoing.settled && list.chats.settled)
+    precondition(list.expanded && list.ongoing.rows.count == 16 && list.chatRows == [plain])
+    return try await read(path)
+  }
   precondition(paths.count == 3 && list.expanded && list.ongoing.rows.count == 16)
   await list.start(query(nextOwner, search: "")) { _ in page([]) }
   precondition(!list.expanded && list.empty)
+  await list.refresh { _ in
+    precondition(list.empty && !list.chats.loading && !list.ongoing.loading)
+    return page([])
+  }
+  let restored = AgentConversationList()
+  await restored.start(query(nextOwner, search: ""), cached: { path in
+    page(ChatPath.query(path, "bound") == "only" ? bound : [plain])
+  }) { _ in
+    precondition(restored.ongoing.rows == bound && restored.chatRows == [plain])
+    precondition(restored.chats.settled && restored.ongoing.settled)
+    return page(bound + [plain])
+  }
+  restored.stop()
   await list.start(query(nextOwner, search: "other")) { path in
     if ChatPath.query(path, "bound") == "only" { throw URLError(.timedOut) }
     return page([])
@@ -349,6 +378,11 @@ func page(_ rows: [ChatValue], next: String? = nil) -> ChatValue {
   precondition(list.failed && !list.empty && attempts == 1)
   await list.load(current, read: read)
   precondition(list.rows == [record] && !list.hasMore && !list.failed && attempts == 2)
+  await list.load(current) { _ in
+    precondition(list.rows == [record] && !list.loading)
+    await list.load(current) { _ in preconditionFailure("Duplicate refresh") }
+    return answer([record])
+  }
   await list.load(current) { _ in throw ChatFailure(message: "refused", status: 403) }
   precondition(list.empty)
 

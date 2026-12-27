@@ -39,7 +39,7 @@
   "talk": {
     "title": "4. Mluvte s agentem",
     "steps": [
-      "Na stránce agenta stiskněte <strong>Otevřít konverzaci</strong>. Zelená tečka vedle jména agenta nahoře říká <strong>Místní model je online</strong>, když na ni ukážete.",
+      "Na stránce agenta stiskněte <strong>Otevřít konverzaci</strong>. Zelená tečka vedle jména agenta nahoře říká <strong>Místní model je online</strong>, když na ni ukážete. V mobilní aplikaci ukazuje tečka na obrázku agenta stav místního modelu. Zelená znamená, že je dostupný, červená, že je nedostupný, a šedá, že stav neznáme.",
       "Napište „Napiš krátký nápis na tabuli pro dnešní mrkvový dort, 3 £ za kus.“ a odešlete ho. Agent odpoví. První odpověď může trvat déle, dokud se model načte."
     ]
   },

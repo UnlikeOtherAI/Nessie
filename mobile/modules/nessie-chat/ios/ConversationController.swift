@@ -182,9 +182,14 @@ final class ConversationController: ObservableObject {
     let serial = recordSerial
     let origin = api
     let path = address
+    let route = "/api/v1/agents/threads/" + context.thread + "/conversation"
+    if extras.conversation == nil, !recordResolved, let stored = origin.sessionValue(route),
+      DirectConversation(room: context.channel, thread: context.thread, agent: context.directAgent, record: stored) != nil {
+      extras.conversation = stored
+    }
     let record: ChatValue?
     do {
-      record = try await origin.get("/api/v1/agents/threads/" + context.thread + "/conversation")
+      record = try await origin.get(route)
     } catch {
       // A transient refresh failure must not unmount a verified transcript and lose its scroll.
       if let previous = extras.conversation, context.direct(extras) != nil,

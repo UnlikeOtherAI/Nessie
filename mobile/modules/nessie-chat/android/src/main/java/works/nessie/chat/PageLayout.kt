@@ -189,7 +189,10 @@ internal data class Read<T>(
     val failed: Boolean = false,
     val accessLost: Boolean = false,
     val denied: Boolean = false,
-)
+) {
+    /** A revalidation can still block writes without replacing the visible page with a spinner. */
+    val initialLoading: Boolean get() = loading && value == null
+}
 internal val Exception.accessLost: Boolean
     get() = this is PageFailure && code in setOf("HTTP_401", "HTTP_403", "HTTP_404", "HTTP_410")
 
@@ -217,13 +220,13 @@ internal fun <T> readPageWithPolicy(
     val scope = LocalPageCacheScope.current
     val site = load.javaClass.name
     val grantRevision = LocalGrantRevision.current
-    var state by remember(key) {
+    var state by remember(scope, site, key) {
         val cached = PageReadCache.get(scope, site, key)
         @Suppress("UNCHECKED_CAST")
         val initial = if (cached != null) Read(value = cached.value as T?, loading = true) else Read()
         mutableStateOf(initial)
     }
-    LaunchedEffect(key, version, grantRevision) {
+    LaunchedEffect(scope, site, key, version, grantRevision) {
         val cached = PageReadCache.get(scope, site, key)
         if (!clearOnAccessLoss && version == 0 && cached != null && PageReadCache.isFresh(scope, cached)) {
             @Suppress("UNCHECKED_CAST")
@@ -316,12 +319,17 @@ internal fun PageList(
     }) {
         controls()
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
-        PullToRefreshBox(isRefreshing = read.loading && read.value != null, onRefresh = actions::refresh) {
+        var pulled by remember(actions) { mutableStateOf(false) }
+        LaunchedEffect(read.loading) { if (!read.loading) pulled = false }
+        PullToRefreshBox(isRefreshing = pulled && read.loading, onRefresh = {
+            pulled = true
+            actions.refresh()
+        }) {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = NessieSpace.s24)) {
                 if (read.failed) item {
                     NessieErrorState(failure, onRetry = actions::refresh)
                 }
-                if (read.loading && read.value == null) item { NessieSpinner(label = t("Loading…")) }
+                if (read.initialLoading) item { NessieSpinner(label = t("Loading…")) }
                 content()
             }
         }

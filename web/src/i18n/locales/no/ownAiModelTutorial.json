@@ -39,7 +39,7 @@
   "talk": {
     "title": "4. Snakk med agenten",
     "steps": [
-      "Trykk på <strong>Åpne samtale</strong> på agentens side. En grønn prikk ved siden av agentens navn øverst sier <strong>Lokal modell på nett</strong> når du peker på den.",
+      "Trykk på <strong>Åpne samtale</strong> på agentens side. En grønn prikk ved siden av agentens navn øverst sier <strong>Lokal modell på nett</strong> når du peker på den. I mobilappen viser prikken på agentens bilde statusen til den lokale modellen. Grønn betyr tilkoblet, rød betyr frakoblet og grå betyr ukjent status.",
       "Skriv «Skriv en kort tavleoppføring for dagens gulrotkake, 3 pund per skive.» og send. Agenten svarer. Det første svaret kan ta lengre tid mens modellen lastes."
     ]
   },

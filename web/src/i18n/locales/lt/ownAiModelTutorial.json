@@ -39,7 +39,7 @@
   "talk": {
     "title": "4. Kalbėkitės su agentu",
     "steps": [
-      "Agento puslapyje paspauskite <strong>Atidaryti pokalbį</strong>. Žalias taškas šalia agento vardo viršuje, kai į jį užvedate pelę, rodo <strong>Vietinis modelis prisijungęs</strong>.",
+      "Agento puslapyje paspauskite <strong>Atidaryti pokalbį</strong>. Žalias taškas šalia agento vardo viršuje, kai į jį užvedate pelę, rodo <strong>Vietinis modelis prisijungęs</strong>. Mobiliojoje programėlėje taškas ant agento nuotraukos rodo vietinio modelio būseną. Žalia spalva reiškia, kad modelis prisijungęs, raudona – kad atsijungęs, o pilka – kad būsena nežinoma.",
       "Įrašykite „Parašyk trumpą kreidinės lentos eilutę šios dienos morkų pyragui, 3 £ gabalas.“ ir išsiųskite. Agentas atsako. Pirmas atsakymas gali užtrukti ilgiau, kol modelis įsikels."
     ]
   },

@@ -39,7 +39,7 @@
   "talk": {
     "title": "4. Prata med agenten",
     "steps": [
-      "Tryck på <strong>Öppna konversation</strong> på agentens sida. En grön prick bredvid agentens namn högst upp säger <strong>Lokal modell online</strong> när du pekar på den.",
+      "Tryck på <strong>Öppna konversation</strong> på agentens sida. En grön prick bredvid agentens namn högst upp säger <strong>Lokal modell online</strong> när du pekar på den. I mobilappen visar pricken på agentens bild den lokala modellens status. Grönt betyder att modellen är ansluten, rött att den är frånkopplad och grått att statusen är okänd.",
       "Skriv “Skriv en kort krittavlerad för dagens morotskaka, 3 pund per bit.” och skicka. Agenten svarar. Det första svaret kan ta längre tid medan modellen laddas."
     ]
   },

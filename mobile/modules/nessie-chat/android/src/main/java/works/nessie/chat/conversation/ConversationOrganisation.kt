@@ -156,7 +156,7 @@ internal fun ConversationSummaryList(
     val cursor = next ?: conversationNext(read.value)
     val state = conversationResults(
         hasRows = rows.isNotEmpty() || mixed.isNotEmpty(),
-        waiting = read.failed || read.loading || read.value?.optJSONArray("data") == null ||
+        waiting = read.failed || read.initialLoading || read.value?.optJSONArray("data") == null ||
             exchanges?.loading == true || exchanges?.failed == true,
         cursor = cursor, olderExchanges = exchanges?.hasMore == true,
     )

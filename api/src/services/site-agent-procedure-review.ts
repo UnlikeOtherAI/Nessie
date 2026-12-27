@@ -1,3 +1,4 @@
+import { JEV_MODEL_ID } from '@nessie/schemas'
 import {
   serializeDecisionRequest,
   type DecisionAnswer,
@@ -13,7 +14,7 @@ import { isScreenlessSiteAgentPage } from './site-agent-capability-access.js'
 
 export const SITE_AGENT_PROCEDURE_SAFE_PROBABILITY = 0.99
 const REVIEW_TIMEOUT_MS = 10_000
-const REVIEW_MODEL = 'typesafe-ai/jev'
+const REVIEW_MODEL = JEV_MODEL_ID
 
 const RouteTemplateSchema = z.string().min(1).max(240).refine((value) =>
   value.startsWith('/') && !value.includes('//') && !value.includes('\\')

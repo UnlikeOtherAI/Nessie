@@ -20,19 +20,27 @@ final class AgentExchangeList: ObservableObject {
     guard !Task.isCancelled else { return }
     if query != scope {
       guard !deeper else { return }
+      if query?.matches(scope) != true {
+        rows = []
+        depth = 1
+        hasMore = false
+      }
       query = scope
-      rows = []
-      depth = 1
-      hasMore = false
-    } else if loading {
+    } else if request != nil {
       return
     }
     // A different search can start while this one is still awaiting its last page.
     let current = UUID()
     request = current
-    loading = true
+    // A background refresh of visible exchanges keeps the list in place.
+    loading = rows.isEmpty || deeper || failed
     failed = false
-    defer { if request == current { loading = false } }
+    defer {
+      if request == current {
+        request = nil
+        loading = false
+      }
+    }
     // Keep the requested depth on failure so Retry reaches the same page.
     if deeper { depth += 1 }
     do {

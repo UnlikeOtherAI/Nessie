@@ -92,6 +92,21 @@ struct NativeDeltaLoopbackCheck {
     precondition(ChatReadCache.isCacheable(path: "/api/v1/knowledge/search", method: "POST"))
 
     let scope = api.cacheScope
+    // Back can preview a verified ordinary room in this session. Never confuse a missing
+    // answer, a different room, a disk-only response or a previous sign-in with an explicit null.
+    let gate = "/api/v1/tasks/threads/thr-9/ticket-work?channelId=room"
+    for generation in ["", "other"] {
+      ChatReadCache.shared.store(scope: scope, generation: generation, path: gate, value: .object(["data": .null]))
+      precondition(api.sessionValue(gate) == nil)
+    }
+    ChatReadCache.shared.store(scope: scope, generation: api.generation, path: gate, value: .object([:]))
+    precondition(api.sessionValue(gate) == nil)
+    ChatReadCache.shared.store(scope: scope, generation: api.generation, path: gate, value: .object(["data": .null]))
+    precondition(api.sessionValue(gate) == .null)
+    precondition(api.sessionValue(gate + "-other") == nil)
+    ChatReadCache.shared.evict(scope: scope, path: gate)
+    precondition(api.sessionValue(gate) == nil)
+
     ChatReadCache.shared.store(scope: scope, generation: "g", path: "/api/v1/tasks/t-9/comments", value: .object(["data": .array([])]))
     ChatReadCache.shared.evictSubtree(scope: scope, path: "/api/v1/tasks/t-9")
     precondition(ChatReadCache.shared.record(scope: scope, path: "/api/v1/tasks/t-9/comments") == nil, "4-part /tasks/:id must evict child routes")

@@ -39,7 +39,7 @@
   "talk": {
     "title": "4. Talaðu við umboðsmanninn",
     "steps": [
-      "Ýttu á <strong>Opna samtal</strong> á síðu umboðsmannsins. Grænn punktur við nafn umboðsmannsins efst segir <strong>Staðbundið líkan á netinu</strong> þegar þú bendir á hann.",
+      "Ýttu á <strong>Opna samtal</strong> á síðu umboðsmannsins. Grænn punktur við nafn umboðsmannsins efst segir <strong>Staðbundið líkan á netinu</strong> þegar þú bendir á hann. Í farsímaforritinu sýnir punkturinn á mynd fulltrúans stöðu staðbundna líkansins. Grænt þýðir að líkanið er tengt, rautt að það er ótengt og grátt að staðan er óþekkt.",
       "Skrifaðu „Write a short chalkboard line for today’s carrot cake, £3 a slice.“ og sendu. Umboðsmaðurinn svarar. Fyrsta svarið getur tekið lengri tíma meðan líkanið hleðst."
     ]
   },

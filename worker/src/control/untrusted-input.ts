@@ -1,3 +1,4 @@
+import { JEV_MODEL_ID } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import type { DecisionModelClient, HumanAuthorityAdmission } from '@nessie/runtime'
 import {
@@ -31,7 +32,7 @@ export const intakeRecord = (deliveryId: string, settings: UntrustedInputSetting
 }
 
 const receipt = (outcome: UntrustedInputReceipt['outcome'], category?: string, recordId?: string): UntrustedInputReceipt => ({
-  kind: 'untrustedInput', model: 'typesafe-ai/jev', rubric: 1, outcome,
+  kind: 'untrustedInput', model: JEV_MODEL_ID, rubric: 1, outcome,
   ...(category ? { category } : {}), ...(recordId ? { recordId } : {}),
 })
 

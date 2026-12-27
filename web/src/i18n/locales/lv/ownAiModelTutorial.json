@@ -39,7 +39,7 @@
   "talk": {
     "title": "4. Runājiet ar aģentu",
     "steps": [
-      "Aģenta lapā nospiediet <strong>Atvērt sarunu</strong>. Zaļš punkts blakus aģenta vārdam augšā, kad uz to norādāt, parāda <strong>Lokālais modelis tiešsaistē</strong>.",
+      "Aģenta lapā nospiediet <strong>Atvērt sarunu</strong>. Zaļš punkts blakus aģenta vārdam augšā, kad uz to norādāt, parāda <strong>Lokālais modelis tiešsaistē</strong>. Mobilajā lietotnē punkts uz aģenta attēla rāda vietējā modeļa statusu. Zaļš nozīmē, ka modelis ir tiešsaistē, sarkans – ka tas ir bezsaistē, bet pelēks – ka statuss nav zināms.",
       "Ierakstiet „Uzrakstiet īsu tāfeles rindiņu šodienas burkānu kūkai, £3 gabals.“ un nosūtiet. Aģents atbild. Pirmā atbilde var aizņemt ilgāk, kamēr modelis ielādējas."
     ]
   },

@@ -78,7 +78,7 @@ internal fun AccountPage(session: PageSession) {
     }
     NessieSheet(t("Account"), true, { session.emit("close") }, size = NessieSheetSize.Large) {
         if (state.failed) NessieErrorState(failure, onRetry = actions::refresh)
-        if (state.loading) NessieSpinner(label = t("Loading…"))
+        if (state.initialLoading) NessieSpinner(label = t("Loading…"))
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
         val pictures = rememberPictures(session, LocalGrantRevision.current)
         val published = palette["userPhoto"].orEmpty().takeIf { palette["photoUserId"] == session.route.user }

@@ -35,12 +35,13 @@ internal fun conversationTodo(t: PageCopy, agent: String, item: JSONObject): Con
         "/admin/agents/${segment(agent)}/$collection/$id")
 }
 
+internal fun agentAvailabilityState(value: JSONObject, now: Long = System.currentTimeMillis()): String =
+    value.text("availability").takeIf { (parseTime(value.text("validUntil"))?.time ?: 0L) > now } ?: "unknown"
+
 internal fun agentAvailabilityLabel(t: PageCopy, value: JSONObject): String? {
     val inference = value.optJSONObject("inference") ?: return null
     val chatGPT = inference.text("provider") == "executor/chatgpt"
-    val state = value.text("availability").takeIf {
-        (parseTime(value.text("validUntil"))?.time ?: 0L) > System.currentTimeMillis()
-    }
+    val state = agentAvailabilityState(value)
     val reason = value.text("reason")
     if (state == "offline" && reason == "needs_reauthorization")
         return t(if (chatGPT) "ChatGPT needs choosing again" else "Local model needs choosing again")
@@ -51,8 +52,6 @@ internal fun agentAvailabilityLabel(t: PageCopy, value: JSONObject): String? {
     })
     if (state == "offline" && reason == "not_shared") return t("Local model not shared with your team")
     if (state == "online" && reason == "busy") return t("Local model busy — new messages wait their turn")
-    if (state == "online" && inference.optBoolean("sharedWithTeam"))
-        return t("Runs on %@, shared with your team", inference.text("computerLabel"))
     return t(when (state) {
         "online" -> "Local model online"
         "offline" -> "Local model offline"

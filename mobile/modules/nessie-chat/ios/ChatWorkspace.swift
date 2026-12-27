@@ -71,19 +71,6 @@ struct ChatDirectory {
     return agent(for: channel)?.label ?? channel.label
   }
 
-  func transcript(at path: String) -> (thread: String, root: String?)? {
-    let parts = ChatPath.parts(path)
-    guard parts.count >= 2, parts[0] == "channels", let room = channels.first(where: { $0.id == parts[1] })
-    else { return nil }
-    if parts.count == 2, agent(for: room) == nil, !room["defaultThreadId"].text.isEmpty {
-      return (room["defaultThreadId"].text, nil)
-    }
-    guard parts.count >= 4, parts[2] == "threads" else { return nil }
-    // Only the directory's own default thread is verified at this point.
-    guard parts[3] == room["defaultThreadId"].text else { return nil }
-    return (parts[3], parts.count == 6 ? parts[5] : nil)
-  }
-
   static func read(_ api: ChatAPI) async throws -> Self {
     async let identity = api.get("/api/auth/me")
     async let rooms = api.get("/api/v1/messaging/channels")

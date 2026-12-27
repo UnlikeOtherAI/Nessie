@@ -85,12 +85,18 @@ final class AgentConversationList: ObservableObject {
     let agent: String
     let search: String
     let split: Bool
+
+    func matches(_ other: Query) -> Bool {
+      generation == other.generation && channel == other.channel && agent == other.agent
+        && search == other.search && split == other.split
+    }
   }
 
   @Published private var sections: [ConversationListPart: ConversationPages] = [:]
   @Published private(set) var query: Query?
   @Published var expanded = false
   private var revision: UUID?
+  private var inFlight: Set<ConversationListPart> = []
   private var refreshAgain: Set<ConversationListPart> = []
   private var pending: Task<Void, Never>?
   typealias Read = @MainActor (String) async throws -> ChatValue
@@ -112,21 +118,29 @@ final class AgentConversationList: ObservableObject {
   func stop() {
     pending?.cancel()
     pending = nil
+    inFlight.removeAll()
     refreshAgain.removeAll()
     revision = nil
     for part in Array(sections.keys) { sections[part]?.loading = false }
   }
 
-  func start(_ next: Query, read: @escaping Read) async {
+  func start(_ next: Query, cached: (String) -> ChatValue? = { _ in nil }, read: @escaping Read) async {
     guard !Task.isCancelled else { return }
     stop()
     let request = UUID()
     revision = request
     if next != query {
-      if query?.channel != next.channel || query?.agent != next.agent || query?.search != next.search
-        || query?.generation != next.generation || query?.split != next.split {
+      if query?.matches(next) != true {
         expanded = false
         sections.removeAll()
+        let parts: [ConversationListPart] = next.split ? [.ongoing, .chats] : [.ordinary] + ConversationListPart.folds
+        for part in parts {
+          let path = part.path(agent: next.agent, search: next.search, cursor: nil)
+          guard let page = cached(path) else { continue }
+          var seed = ConversationPages()
+          do { try seed.append(page, part: part, agent: next.agent) } catch { continue }
+          sections[part] = seed
+        }
       }
       query = next
     }
@@ -160,13 +174,14 @@ final class AgentConversationList: ObservableObject {
   func load(_ part: ConversationListPart, append: Bool = false, read: @escaping Read) async {
     guard let query, let request = revision, !Task.isCancelled else { return }
     let before = sections[part] ?? ConversationPages()
-    if before.loading {
+    if inFlight.contains(part) {
       if !append { refreshAgain.insert(part) }
       return
     }
     guard !append || before.cursor != nil else { return }
     var next = append ? before : ConversationPages()
-    sections[part, default: ConversationPages()].loading = true
+    inFlight.insert(part)
+    if append || before.depth == 0 { sections[part, default: ConversationPages()].loading = true }
     do {
       let count = append ? 1 : max(1, before.depth)
       for _ in 0..<count {
@@ -194,6 +209,7 @@ final class AgentConversationList: ObservableObject {
       }
       sections[part] = retained
     }
+    inFlight.remove(part)
     if refreshAgain.remove(part) != nil { await load(part, read: read) }
   }
 }

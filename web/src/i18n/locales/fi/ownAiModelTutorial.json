@@ -39,7 +39,7 @@
   "talk": {
     "title": "4. Puhu agentille",
     "steps": [
-      "Paina agentin sivulla <strong>Avaa keskustelu</strong>. Vihreä piste agentin nimen vieressä yläreunassa kertoo <strong>Paikallinen malli käynnissä</strong>, kun osoitat sitä.",
+      "Paina agentin sivulla <strong>Avaa keskustelu</strong>. Vihreä piste agentin nimen vieressä yläreunassa kertoo <strong>Paikallinen malli käynnissä</strong>, kun osoitat sitä. Mobiilisovelluksessa agentin kuvassa oleva piste kertoo paikallisen mallin tilan. Vihreä tarkoittaa, että malli on verkossa, punainen, että se on poissa verkosta, ja harmaa, että tilaa ei tiedetä.",
       "Kirjoita ”Kirjoita lyhyt liitutaulurivi tämän päivän porkkanakakulle, 3 £ palalta.” ja lähetä se. Agentti vastaa. Ensimmäinen vastaus voi kestää kauemmin, kun malli latautuu."
     ]
   },

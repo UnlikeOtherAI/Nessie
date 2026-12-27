@@ -1,3 +1,4 @@
+import { JEV_MODEL_ID } from '@nessie/schemas'
 import { createHash } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
@@ -38,7 +39,7 @@ export const admitUntrustedInput = async (
     } })
     if (count >= 30) return { error: 429 } as const
     const expiresAt = new Date(Date.now() + UNTRUSTED_INPUT_RETENTION_MS)
-    const receipt: UntrustedInputReceipt = { kind: 'untrustedInput', outcome: 'pending', model: 'typesafe-ai/jev', rubric: 1 }
+    const receipt: UntrustedInputReceipt = { kind: 'untrustedInput', outcome: 'pending', model: JEV_MODEL_ID, rubric: 1 }
     const delivery = await tx.agentTriggerDelivery.create({
       data: { ...key, source: 'untrusted', payload: receipt, launchRevision,
         visibilityRevision: triggerVisibilityRevision(trigger.config) ?? null,

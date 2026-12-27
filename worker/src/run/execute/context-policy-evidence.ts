@@ -15,7 +15,7 @@ const Invocation = z.object({ invocationId: z.string().min(1), latencyMs: z.numb
 const Metadata = z.union([
   Invocation.extend({ providerWire: Wire,
     utilityPurpose: PolicyUtilityPurpose.exclude(['decision']).optional() }).passthrough(),
-  Invocation.extend({ utilityPurpose: z.literal('decision'), wireProtocol: z.literal('jev_evaluate'),
+  Invocation.extend({ utilityPurpose: z.literal('decision'), wireProtocol: z.enum(['jev_evaluate', 'jev_systemone']),
     providerInputBodyHash: z.string().regex(/^[a-f0-9]{64}$/), providerInputBodyBytes: z.number().int().positive(),
     providerInputModel: z.string().min(1), providerInputReasoningEffort: z.literal('none'),
     providerRequestId: z.string().min(1) }).passthrough(),
