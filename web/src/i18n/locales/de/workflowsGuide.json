@@ -31,7 +31,7 @@
       "Fügen Sie den ersten Schritt über die Kacheln links auf der Zeichenfläche hinzu oder klicken Sie mit der rechten Maustaste auf die Zeichenfläche. Auf einem Touchscreen halten Sie gedrückt. Um mit einem Auslöser zu beginnen, wählen Sie <strong>Auslöser</strong> und dann den gewünschten Typ.",
       "Fügen Sie den nächsten Schritt über das <strong>+</strong> am Ausgang des vorherigen Schritts hinzu. Der neue Schritt wird danach platziert und verbunden.",
       "Wählen Sie einen Schritt aus, um die <strong>Schritt-Einstellungen</strong> zu öffnen. Geben Sie ihm einen <strong>Namen</strong> und füllen Sie die Felder für seine Art aus.",
-      "Wählen Sie <strong>Workflow erstellen</strong>. Von da an speichert sich der Workflow beim Ändern selbst. Wenn du den Editor verlässt, sendet Nessie alle noch ausstehenden Änderungen."
+      "Wählen Sie <strong>Workflow erstellen</strong>. Von da an speichert sich der Workflow beim Ändern selbst. Wenn du den Editor verlässt, sendet Nessie alle noch ausstehenden Änderungen. Wenn die Verbindung beim Speichern abbricht, kannst du erneut speichern, ohne den Workflow zu starten."
     ],
     "items": [
       "<strong>Verbindungen:</strong> Ziehen Sie vom Ausgang eines Schritts zum nächsten. Jeder Schritt muss Teil einer einzigen Kette sein. Ein Schritt hat eine ausgehende Verbindung, außer ein Klassifikator, der für jedes Ergebnis eine hat. Zweige können sich nicht wieder vereinen, und die Kette darf keine Schleife bilden.",

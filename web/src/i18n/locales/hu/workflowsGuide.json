@@ -31,7 +31,7 @@
       "Az első lépést a vászon bal oldali csempéiről adja hozzá, vagy kattintson jobb gombbal a vászonra. Érintőképernyőn nyomja meg és tartsa lenyomva. Ha indítóval szeretné kezdeni, válassza a <strong>Triggerek</strong> menüpontot, majd az indító típusát.",
       "A következő lépést az előző lépés kimenetén lévő <strong>+</strong> jellel adja hozzá. Az új lépés utána kerül, és össze van kötve vele.",
       "Egy lépés kijelölésével megnyitja a <strong>Lépés beállításai</strong> részt. Adjon neki <strong>Nevet</strong>, és töltse ki a típusához tartozó mezőket.",
-      "Válassza a <strong>Munkafolyamat létrehozása</strong> lehetőséget. Ettől kezdve a munkafolyamat a változtatásaival együtt magától mentődik. A szerkesztőből kilépve a Nessie elküldi a függőben lévő módosításokat."
+      "Válassza a <strong>Munkafolyamat létrehozása</strong> lehetőséget. Ettől kezdve a munkafolyamat a változtatásaival együtt magától mentődik. A szerkesztőből kilépve a Nessie elküldi a függőben lévő módosításokat. Ha mentés közben megszakad a kapcsolat, a munkafolyamat elindítása nélkül próbálkozhat újra a mentéssel."
     ],
     "items": [
       "<strong>Kapcsolatok:</strong> húzzon egy lépés kimenetétől a következő lépésig. Minden lépésnek egy láncolat része kell legyen. Egy lépésből egy kapcsolat indul ki, kivéve az osztályozót, amelynek minden kimenetelhez van egy. Az ágak nem egyesülhetnek újra, és a lánc nem hurkolhat.",

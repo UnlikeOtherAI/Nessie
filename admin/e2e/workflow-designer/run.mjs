@@ -1,6 +1,6 @@
 import { exerciseTouchAndV2 } from './touch-and-v2.mjs'
 import { checkNewWorkflowDraft, checkSavedWorkflowExit } from './draft-recovery.mjs'
-import { checkWorkflowLoad } from './load-recovery.mjs'
+import { checkWorkflowLoad, checkWorkflowSaveRetry } from './load-recovery.mjs'
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -469,6 +469,7 @@ try {
     await page.close()
   }
   await checkWorkflowLoad(desktop)
+  await checkWorkflowSaveRetry(desktop)
   await checkSavedWorkflowExit(desktop, open)
   await desktop.close()
 

@@ -31,7 +31,7 @@
       "Lägg till det första steget från brickorna till vänster på arbetsytan, eller högerklicka på arbetsytan. På en pekskärm, tryck och håll kvar. Om du vill börja med en utlösare väljer du <strong>Utlösare</strong> och sedan typ av utlösare.",
       "Lägg till nästa steg med <strong>+</strong> på föregående steg utgång. Det nya steget placeras efter det och kopplas ihop med det.",
       "Markera ett steg för att öppna <strong>Steginställningar</strong>. Ge det ett <strong>Namn</strong> och fyll i fälten för dess typ.",
-      "Välj <strong>Skapa arbetsflöde</strong>. Från och med då sparar arbetsflödet sig självt när du ändrar det. När du lämnar redigeraren skickar Nessie eventuella väntande ändringar."
+      "Välj <strong>Skapa arbetsflöde</strong>. Från och med då sparar arbetsflödet sig självt när du ändrar det. När du lämnar redigeraren skickar Nessie eventuella väntande ändringar. Om anslutningen bryts när du sparar kan du försöka spara igen utan att starta arbetsflödet."
     ],
     "items": [
       "<strong>Kopplingar:</strong> dra från ett steg utgång till nästa steg. Varje steg måste vara en del av en kedja. Ett steg har en koppling ut, utom en klassificerare, som har en för varje utfall. Grenar kan inte förenas igen och kedjan kan inte gå i loop.",

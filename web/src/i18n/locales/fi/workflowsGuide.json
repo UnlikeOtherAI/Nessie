@@ -31,7 +31,7 @@
       "Lisää ensimmäinen vaihe piirtoalueen vasemman reunan ruuduista tai napsauta piirtoaluetta hiiren oikealla painikkeella. Kosketusnäytöllä paina ja pidä painettuna. Aloita työnkulku liipaisimella valitsemalla ensin <strong>Triggerit</strong> ja sitten liipaisimen tyyppi.",
       "Lisää seuraava vaihe edellisen vaiheen ulostulon <strong>+</strong>-merkillä. Uusi vaihe sijoitetaan sen jälkeen ja yhdistetään.",
       "Valitse vaihe avataksesi <strong>Vaiheen asetukset</strong>. Anna sille <strong>Nimi</strong> ja täytä sen lajin kentät.",
-      "Valitse <strong>Luo työnkulku</strong>. Tästä eteenpäin työnkulku tallentuu itsestään, kun muutat sitä. Kun poistut editorista, Nessie lähettää odottavat muutokset."
+      "Valitse <strong>Luo työnkulku</strong>. Tästä eteenpäin työnkulku tallentuu itsestään, kun muutat sitä. Kun poistut editorista, Nessie lähettää odottavat muutokset. Jos yhteys katkeaa tallennuksen aikana, voit yrittää tallentaa uudelleen käynnistämättä työnkulkua."
     ],
     "items": [
       "<strong>Yhteydet:</strong> vedä vaiheen ulostulosta seuraavaan vaiheeseen. Jokaisen vaiheen on kuuluttava yhteen ketjuun. Vaiheesta lähtee yksi yhteys, paitsi luokittelijasta, jolla on yksi yhteys jokaista tulosta kohden. Haarat eivät voi yhtyä uudelleen, eikä ketju voi kiertää.",

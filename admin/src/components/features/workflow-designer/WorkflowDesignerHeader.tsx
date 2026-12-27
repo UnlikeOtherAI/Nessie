@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 
 import { DEFAULT_WORKFLOW_NAME } from '../../../lib/workflow-designer/constants'
 import type { WorkflowTestRunState } from './useWorkflowTestRun'
+import { Button } from '../../primitives/Button'
 import { Notice } from '../../primitives/Notice'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import type { PageHeaderAction } from '../../shared/page-header-action-types'
@@ -18,6 +19,7 @@ type WorkflowDesignerHeaderProps = {
   onBack: () => void
   /** Creates a workflow that does not exist yet; an existing one saves itself as it changes. */
   onCreate: () => void
+  onRetrySave?: () => void
   onTestRun: () => void
   testRunState: WorkflowTestRunState
   // A save the server refused as stale. The two answers replace Save in place —
@@ -46,6 +48,7 @@ export const WorkflowDesignerHeader = ({
   isSavingWorkflow,
   onBack,
   onCreate,
+  onRetrySave,
   onKeepMine,
   onTakeTheirs,
   onTestRun,
@@ -53,15 +56,18 @@ export const WorkflowDesignerHeader = ({
   versionConflict,
 }: WorkflowDesignerHeaderProps) => {
   const { t } = useTranslation('workflows')
+  const { t: common } = useTranslation('common')
   const isTestRunBusy = testRunState === 'starting' || testRunState === 'running'
   const status = isWorkflowTemplateLoading
     ? t('loadingWorkflow')
     : versionConflict
       ? t('staleWorkflow')
-      : saveMessage ?? (workflowTemplateId ? t('savedWorkflow') : t('newWorkflow'))
+      : isSavingWorkflow ? t('saving')
+        : onRetrySave ? common('autosave.failed')
+          : saveMessage ?? (workflowTemplateId ? t('savedWorkflow') : t('newWorkflow'))
   const actions: PageHeaderAction[] = [
     {
-      disabled: !hasWorkflowToSave || isTestRunBusy || isSavingWorkflow,
+      disabled: !hasWorkflowToSave || isTestRunBusy || isSavingWorkflow || versionConflict,
       icon: 'play',
       id: 'test-run',
       label: ['running','starting'].includes(testRunState) ? t(testRunState) : t('testRun'),
@@ -71,6 +77,7 @@ export const WorkflowDesignerHeader = ({
     ...(versionConflict
       ? [
         {
+          disabled: isSavingWorkflow,
           id: 'take-theirs',
           label: t('takeTheirs'),
           onSelect: onTakeTheirs,
@@ -101,8 +108,12 @@ export const WorkflowDesignerHeader = ({
     <ScreenHeader
       actions={actions}
       below={saveError ? (
-        <Notice data-testid="workflow-designer-error" role="alert" size="sm" tone="danger">
-          {saveError}
+        <Notice className="flex flex-wrap items-center justify-between gap-2" data-testid="workflow-designer-error"
+          role="alert" size="sm" tone="danger">
+          <span>{saveError}</span>
+          {onRetrySave ? <Button compact disabled={isSavingWorkflow} onClick={onRetrySave}>
+            {common('autosave.retry')}
+          </Button> : null}
         </Notice>
       ) : undefined}
       eyebrow={status}

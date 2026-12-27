@@ -177,6 +177,11 @@ const write = (method: string) => async (path: string, body: unknown, headers?: 
   }
   const template = templateFromPath(url.pathname)
   if (template && (method === 'PUT' || method === 'PATCH')) {
+    const save = new URLSearchParams(location.search).get('save')
+    if (state.writes.length === 1 && (save === 'retry' || save === 'changed')) {
+      if (save === 'changed') state.templates[template.id] = { ...template, name: 'Another revision', version: 4 }
+      throw new ApiClientError('Temporary failure', 'UNAVAILABLE', 503)
+    }
     if (new URLSearchParams(location.search).has('holdWrite') && state.writes.length === 1) {
       await new Promise<void>((resolve) => { state.releaseWrite = resolve })
       state.releaseWrite = undefined
