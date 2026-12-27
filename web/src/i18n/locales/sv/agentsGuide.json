@@ -596,7 +596,7 @@
     "title": "Kör en att-göra och följ den",
     "steps": [
       "Tryck på en att-göra i listan för att öppna den.",
-      "Välj <strong>Kanal att köra i</strong> och tryck på <strong>Kör nu</strong>. Agenten måste finnas i den kanalen. En privat att-göra körs bara i din egen konversation med den.",
+      "Välj <strong>Kanal att köra i</strong> och tryck på <strong>Kör nu</strong>. Agenten måste finnas i den kanalen. En privat att-göra körs bara i din egen konversation med den. För att starta direkt kan du bara välja kanaler som du är medlem i.",
       "Följ stegen. Varje steg är <strong>Väntande</strong>, <strong>Pågår</strong>, <strong>Klart</strong>, <strong>Misslyckades</strong> eller <strong>Hoppad över</strong>. Du kan själv ange ett stegs status om du skapade att-göran, äger agenten eller är ägare eller administratör för organisationen.",
       "Tryck på <strong>Öppna tråden</strong> för att läsa konversationen, eller på <strong>Avbryt att-göra</strong> för att stoppa den."
     ],

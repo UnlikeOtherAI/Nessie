@@ -596,7 +596,7 @@
     "title": "Ein To-do ausführen und verfolgen",
     "steps": [
       "Drücken Sie in der Liste auf ein To-do, um es zu öffnen.",
-      "Wählen Sie den <strong>Kanal für die Ausführung</strong> und drücken Sie <strong>Jetzt starten</strong>. Der Agent muss in diesem Kanal sein; ein privates To-do läuft nur in Ihrer eigenen Unterhaltung mit ihm.",
+      "Wählen Sie den <strong>Kanal für die Ausführung</strong> und drücken Sie <strong>Jetzt starten</strong>. Der Agent muss in diesem Kanal sein; ein privates To-do läuft nur in Ihrer eigenen Unterhaltung mit ihm. Für den sofortigen Start siehst du nur Kanäle, denen du beigetreten bist.",
       "Verfolgen Sie die Schritte. Jeder ist <strong>Ausstehend</strong>, <strong>In Arbeit</strong>, <strong>Abgeschlossen</strong>, <strong>Fehlgeschlagen</strong> oder <strong>Übersprungen</strong>. Sie können den Status eines Schritts selbst setzen, wenn Sie das To-do erstellt haben, dem Agenten gehören oder Organisationsinhaber oder Administrator sind.",
       "Drücken Sie <strong>Thread öffnen</strong>, um die Unterhaltung zu lesen, oder <strong>Aufgabe abbrechen</strong>, um sie zu stoppen."
     ],

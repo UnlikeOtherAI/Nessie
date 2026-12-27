@@ -596,7 +596,7 @@
     "title": "Spusťte úkol a sledujte ho",
     "steps": [
       "Stiskněte úkol v seznamu a otevřete ho.",
-      "Zvolte <strong>Kanál pro spuštění</strong> a stiskněte <strong>Spustit nyní</strong>. Agent musí být v tomto kanálu; soukromý úkol běží jen ve vaší vlastní konverzaci s ním.",
+      "Zvolte <strong>Kanál pro spuštění</strong> a stiskněte <strong>Spustit nyní</strong>. Agent musí být v tomto kanálu; soukromý úkol běží jen ve vaší vlastní konverzaci s ním. Pro okamžité spuštění se zobrazí jen kanály, jejichž jste členem.",
       "Sledujte kroky. Každý je <strong>Čeká</strong>, <strong>Probíhá</strong>, <strong>Dokončeno</strong>, <strong>Nezdařilo se</strong> nebo <strong>Přeskočeno</strong>. Stav kroku můžete nastavit sami, pokud jste úkol vytvořili, vlastníte agenta nebo jste vlastník či správce organizace.",
       "Stiskněte <strong>Otevřít vlákno</strong> a přečtěte si konverzaci, nebo <strong>Zrušit úkol</strong>, chcete-li ho zastavit."
     ],

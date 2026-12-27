@@ -596,7 +596,7 @@
     "title": "Pokrenite obavezu i pratite je",
     "steps": [
       "Pritisnite obavezu na spisku da je otvorite.",
-      "Izaberite <strong>Kanal za pokretanje</strong> i pritisnite <strong>Pokreni sada</strong>. Agent mora biti u tom kanalu; privatna obaveza se pokreće samo u vašem vlastitom razgovoru s njim.",
+      "Izaberite <strong>Kanal za pokretanje</strong> i pritisnite <strong>Pokreni sada</strong>. Agent mora biti u tom kanalu; privatna obaveza se pokreće samo u vašem vlastitom razgovoru s njim. Za trenutno pokretanje prikazuju se samo kanali kojima ste se pridružili.",
       "Pratite korake. Svaki je <strong>Na čekanju</strong>, <strong>U toku</strong>, <strong>Završeno</strong>, <strong>Neuspjelo</strong> ili <strong>Preskočeno</strong>. Status koraka možete sami postaviti ako ste napravili obavezu, posjedujete agenta ili ste vlasnik ili administrator organizacije.",
       "Pritisnite <strong>Otvori nit</strong> da pročitate razgovor, ili <strong>Otkaži obavezu</strong> da je zaustavite."
     ],

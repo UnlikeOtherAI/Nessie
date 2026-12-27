@@ -596,7 +596,7 @@
     "title": "Ekzekutoni një detyrë dhe ndiqeni",
     "steps": [
       "Shtypni një detyrë në listë për ta hapur.",
-      "Zgjidhni <strong>Kanalin ku ekzekutohet</strong> dhe shtypni <strong>Ekzekuto tani</strong>. Agjenti duhet të jetë në atë kanal; një detyrë private ekzekutohet vetëm në bisedën tuaj me të.",
+      "Zgjidhni <strong>Kanalin ku ekzekutohet</strong> dhe shtypni <strong>Ekzekuto tani</strong>. Agjenti duhet të jetë në atë kanal; një detyrë private ekzekutohet vetëm në bisedën tuaj me të. Për ekzekutim të menjëhershëm mund të zgjedhësh vetëm kanalet ku je anëtar.",
       "Shikoni hapat. Çdo hap është <strong>Në pritje</strong>, <strong>Në punë</strong>, <strong>Përfunduar</strong>, <strong>Dështoi</strong> ose <strong>Anashkaluar</strong>. Mund ta vendosni vetë gjendjen e një hapi nëse e keni krijuar detyrën, zotëroni agjentin ose jeni pronar ose administrator i organizatës.",
       "Shtypni <strong>Hap fijen</strong> për të lexuar bisedën, ose <strong>Anulo detyrën</strong> për ta ndaluar."
     ],

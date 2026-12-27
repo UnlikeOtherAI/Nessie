@@ -596,7 +596,7 @@
     "title": "Futtasson egy teendőt, és kövesse",
     "steps": [
       "Nyomjon egy teendőre a listában, hogy megnyissa.",
-      "Válassza a <strong>Futtatás csatornája</strong> mezőt, és nyomja meg a <strong>Futtatás most</strong> gombot. Az ügynöknek abban a csatornában kell lennie; a privát teendő csak az Ön saját beszélgetésében fut.",
+      "Válassza a <strong>Futtatás csatornája</strong> mezőt, és nyomja meg a <strong>Futtatás most</strong> gombot. Az ügynöknek abban a csatornában kell lennie; a privát teendő csak az Ön saját beszélgetésében fut. Az azonnali indításhoz csak olyan csatornát választhatsz, amelynek tagja vagy.",
       "Figyelje a lépéseket. Mindegyik <strong>Függőben</strong>, <strong>Folyamatban</strong>, <strong>Befejezve</strong>, <strong>Sikertelen</strong> vagy <strong>Kihagyva</strong> lehet. A lépés állapotát Ön is beállíthatja, ha Ön hozta létre a teendőt, Ön az ügynök tulajdonosa, vagy szervezettulajdonos vagy rendszergazda.",
       "Nyomja meg a <strong>Szál megnyitása</strong> gombot a beszélgetés olvasásához, vagy a <strong>Teendő megszakítása</strong> gombot a leállításhoz."
     ],

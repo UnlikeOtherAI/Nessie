@@ -596,7 +596,7 @@
     "title": "Uruchom zadanie i postępuj według niego",
     "steps": [
       "Naciśnij zadanie na liście, aby je otworzyć.",
-      "Wybierz <strong>Kanał, w którym uruchomić</strong> i naciśnij <strong>Uruchom teraz</strong>. Agent musi być w tym kanale; zadanie prywatne uruchamia się tylko w twojej własnej rozmowie z nim.",
+      "Wybierz <strong>Kanał, w którym uruchomić</strong> i naciśnij <strong>Uruchom teraz</strong>. Agent musi być w tym kanale; zadanie prywatne uruchamia się tylko w twojej własnej rozmowie z nim. Aby uruchomić zadanie od razu, możesz wybrać tylko kanały, do których należysz.",
       "Obserwuj kroki. Każdy jest <strong>Oczekujące</strong>, <strong>W toku</strong>, <strong>Ukończona</strong>, <strong>Niepowodzenie</strong> albo <strong>Pominięto</strong>. Stan kroku możesz ustawić sam, jeśli utworzyłeś zadanie, jesteś właścicielem agenta albo właścicielem lub administratorem organizacji.",
       "Naciśnij <strong>Otwórz wątek</strong>, aby przeczytać rozmowę, albo <strong>Anuluj zadanie</strong>, aby je zatrzymać."
     ],

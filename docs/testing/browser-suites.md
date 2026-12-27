@@ -819,6 +819,9 @@ before changing their data, publishers, actions or layout.
 Built-in agents keep requester-private checklist inventories in their exact home
 conversations; shared blueprints never own personal working state. Automatic
 recall and private checklist writes share the intrinsic owner/home source boundary.
+The personal-todos fixture checks Run now on a shared checklist with an
+unjoined public channel, a failed channel read and a pending start. The picker
+stays inside the detail card at all four widths and closes once a run starts.
 Tool catalog entries distinguish callable operations from instructional references and refresh
 on dynamic discovery. See [personal checklist scope and catalog verification](../plans/2026-09-30-personal-todos-and-tool-discovery.md).
 

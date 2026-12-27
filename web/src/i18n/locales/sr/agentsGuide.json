@@ -596,7 +596,7 @@
     "title": "Pokrenite listu obaveza i pratite je",
     "steps": [
       "Pritisnite listu obaveza na spisku da je otvorite.",
-      "Izaberite <strong>Kanal u kome se pokreće</strong> i pritisnite <strong>Pokreni sada</strong>. Agent mora biti u tom kanalu; privatna lista obaveza pokreće se samo u vašem razgovoru sa njim.",
+      "Izaberite <strong>Kanal u kome se pokreće</strong> i pritisnite <strong>Pokreni sada</strong>. Agent mora biti u tom kanalu; privatna lista obaveza pokreće se samo u vašem razgovoru sa njim. Za trenutno pokretanje možete izabrati samo kanale kojima ste se pridružili.",
       "Pratite korake. Svaki je <strong>Na čekanju</strong>, <strong>U toku</strong>, <strong>Završeno</strong>, <strong>Nije uspelo</strong> ili <strong>Preskočeno</strong>. Status koraka možete sami da postavite ako ste napravili listu obaveza, posedujete agenta ili ste vlasnik ili administrator organizacije.",
       "Pritisnite <strong>Otvori nit</strong> da pročitate razgovor, ili <strong>Otkaži listu obaveza</strong> da je zaustavite."
     ],

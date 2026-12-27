@@ -596,7 +596,7 @@
     "title": "Ejecutar una tarea y seguirla",
     "steps": [
       "Pulsa una tarea de la lista para abrirla.",
-      "Elige el <strong>Canal de ejecución</strong> y pulsa <strong>Ejecutar ahora</strong>. El agente debe estar en ese canal; una tarea privada solo se ejecuta en tu propia conversación con él.",
+      "Elige el <strong>Canal de ejecución</strong> y pulsa <strong>Ejecutar ahora</strong>. El agente debe estar en ese canal; una tarea privada solo se ejecuta en tu propia conversación con él. Para ejecutar la tarea ahora, solo puedes elegir canales a los que te hayas unido.",
       "Observa los pasos. Cada uno está <strong>Pendiente</strong>, <strong>En curso</strong>, <strong>Completada</strong>, <strong>Fallido</strong> u <strong>Omitido</strong>. Puedes fijar el estado de un paso tú mismo si creaste la tarea, eres propietario del agente o eres propietario o administrador de la organización.",
       "Pulsa <strong>Abrir hilo</strong> para leer la conversación, o <strong>Cancelar tarea</strong> para detenerla."
     ],

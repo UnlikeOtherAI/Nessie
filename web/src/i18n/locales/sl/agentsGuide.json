@@ -596,7 +596,7 @@
     "title": "Zaženite opravilo in mu sledite",
     "steps": [
       "Pritisnite opravilo na seznamu, da ga odprete.",
-      "Izberite <strong>Kanal za zagon</strong> in pritisnite <strong>Zaženi zdaj</strong>. Agent mora biti v tem kanalu; zasebno opravilo teče samo v vašem pogovoru z njim.",
+      "Izberite <strong>Kanal za zagon</strong> in pritisnite <strong>Zaženi zdaj</strong>. Agent mora biti v tem kanalu; zasebno opravilo teče samo v vašem pogovoru z njim. Za takojšnji zagon lahko izberete le kanale, ki ste se jim pridružili.",
       "Spremljajte korake. Vsak je <strong>Čaka</strong>, <strong>V teku</strong>, <strong>Dokončano</strong>, <strong>Neuspešno</strong> ali <strong>Preskočeno</strong>. Stanje koraka lahko nastavite sami, če ste opravilo ustvarili, je agent vaš ali ste lastnik ali skrbnik organizacije.",
       "Pritisnite <strong>Odpri nit</strong>, da preberete pogovor, ali <strong>Prekliči opravilo</strong>, da ga ustavite."
     ],

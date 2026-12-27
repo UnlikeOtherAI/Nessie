@@ -596,7 +596,7 @@
     "title": "Bir yapılacağı çalıştırın ve takip edin",
     "steps": [
       "Listede bir yapılacağa basarak açın.",
-      "<strong>Çalıştırılacak kanal</strong>ı seçin ve <strong>Şimdi çalıştır</strong>’a basın. Ajan o kanalda olmalıdır; özel bir yapılacak yalnızca ajanla olan kendi sohbetinizde çalışır.",
+      "<strong>Çalıştırılacak kanal</strong>ı seçin ve <strong>Şimdi çalıştır</strong>’a basın. Ajan o kanalda olmalıdır; özel bir yapılacak yalnızca ajanla olan kendi sohbetinizde çalışır. Hemen çalıştırmak için yalnızca katıldığınız kanalları seçebilirsiniz.",
       "Adımları izleyin. Her biri <strong>Bekliyor</strong>, <strong>Devam ediyor</strong>, <strong>Tamamlandı</strong>, <strong>Başarısız</strong> ya da <strong>Atlandı</strong> durumundadır. Yapılacağı siz oluşturduysanız, ajanın sahibiyseniz veya kuruluş sahibi ya da yöneticisiyseniz bir adımın durumunu kendiniz ayarlayabilirsiniz.",
       "Sohbeti okumak için <strong>İleti dizisini aç</strong>’a basın, durdurmak için <strong>Yapılacağı iptal et</strong>’e basın."
     ],

@@ -596,7 +596,7 @@
     "title": "Rulați o sarcină și urmăriți-o",
     "steps": [
       "Apăsați o sarcină din listă ca s-o deschideți.",
-      "Alegeți <strong>Canalul în care se rulează</strong> și apăsați <strong>Rulează acum</strong>. Agentul trebuie să fie în acel canal; o sarcină privată rulează doar în conversația dumneavoastră cu el.",
+      "Alegeți <strong>Canalul în care se rulează</strong> și apăsați <strong>Rulează acum</strong>. Agentul trebuie să fie în acel canal; o sarcină privată rulează doar în conversația dumneavoastră cu el. Pentru o rulare imediată, poți alege doar canalele din care faci parte.",
       "Urmăriți pașii. Fiecare este <strong>În așteptare</strong>, <strong>În lucru</strong>, <strong>Încheiat</strong>, <strong>Eșuat</strong> sau <strong>Omis</strong>. Puteți stabili singur starea unui pas dacă ați creat sarcina, dacă sunteți proprietarul agentului sau proprietar ori administrator al organizației.",
       "Apăsați <strong>Deschideți firul</strong> ca să citiți conversația sau <strong>Anulează sarcina</strong> ca s-o opriți."
     ],

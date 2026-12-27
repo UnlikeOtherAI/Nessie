@@ -596,7 +596,7 @@
     "title": "Suorita tehtävä ja seuraa sitä",
     "steps": [
       "Valitse tehtävä listasta avataksesi sen.",
-      "Valitse <strong>Suoritettava kanava</strong> ja paina <strong>Suorita nyt</strong>. Agentin on oltava siinä kanavassa; yksityinen tehtävä suoritetaan vain sinun omassa keskustelussasi sen kanssa.",
+      "Valitse <strong>Suoritettava kanava</strong> ja paina <strong>Suorita nyt</strong>. Agentin on oltava siinä kanavassa; yksityinen tehtävä suoritetaan vain sinun omassa keskustelussasi sen kanssa. Voit käynnistää tehtävän heti vain kanavalla, johon olet liittynyt.",
       "Seuraa vaiheita. Jokainen on tilassa <strong>Odottaa</strong>, <strong>Työn alla</strong>, <strong>Valmis</strong>, <strong>Epäonnistui</strong> tai <strong>Ohitettu</strong>. Voit asettaa vaiheen tilan itse, jos loit tehtävän, omistat agentin tai olet organisaation omistaja tai ylläpitäjä.",
       "Valitse <strong>Avaa ketju</strong> lukeaksesi keskustelun tai <strong>Peruuta tehtävä</strong> pysäyttääksesi sen."
     ],

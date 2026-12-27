@@ -41,6 +41,9 @@ const visibility = persona === 'admin' ? 'team' : 'private'
 const scheduleRetry = new URLSearchParams(location.search).get('schedule') === 'retry'
 let scheduleFailed = false
 const schedules: Record<string, unknown>[] = []
+const runScenario = new URLSearchParams(location.search).get('run')
+const runTargets: unknown[] = []
+let channelReadFailed = false
 
 type TodoStep = {
   id: string
@@ -252,11 +255,22 @@ const client = {
       enabled: false, provider: null, model: null, voice: null,
     }
     if (path.startsWith('/api/v1/workflows/settings/scoped?')) return { settings: [] }
-    if (path === '/api/v1/messaging/channels') return [{
-      id: channelId, label: 'A very long rehearsal channel name that must wrap on a phone',
-      type: persona === 'admin' ? 'channel' : 'dm', visibility: 'private', isGroupDm: false, dmUserId: null,
-      systemChannelType: persona === 'personal-assistant' ? 'personal_assistant' : 'system_agent',
-    }]
+    if (path === '/api/v1/messaging/channels') {
+      if (runScenario === 'retry' && !channelReadFailed) {
+        channelReadFailed = true
+        throw new ApiClientError('Channel read failed', 'UNAVAILABLE', 503)
+      }
+      const joined = {
+        id: channelId, label: 'A very long rehearsal channel name that must wrap on a phone',
+        type: persona === 'admin' ? 'standard' : 'dm', visibility: 'private', isGroupDm: false, dmUserId: null,
+        systemChannelType: persona === 'admin' ? null
+          : persona === 'personal-assistant' ? 'personal_assistant' : 'system_agent',
+        viewerIsMember: true,
+      }
+      const publicRoom = { ...joined, id: makeUuid(962), label: 'Unjoined room', visibility: 'public', viewerIsMember: false }
+      return persona !== 'admin' || !runScenario ? [joined]
+        : runScenario === 'unjoined' ? [publicRoom] : [publicRoom, joined]
+    }
     if (path === `/api/v1/workflows/agents/${agentId}/triggers?state=live`) {
       if (scheduleRetry && !scheduleFailed && location.pathname.includes('/todo-templates/')) {
         scheduleFailed = true
@@ -279,7 +293,7 @@ const client = {
     }
     if (path.includes('/todos/')) {
       const id = path.split('/').at(-1)
-      return store.todos.find((todo) => todo.id === id)
+      return structuredClone(store.todos.find((todo) => todo.id === id))
     }
     if (/\/api\/v1\/agents\/todos\//.test(path)) {
       const id = path.split('/').at(-1)
@@ -332,7 +346,7 @@ const client = {
     }
     if (path.endsWith('/cancel')) {
       const todo = store.todos.find((entry) => entry.id === path.split('/').at(-2))
-      if (todo) todo.status = 'cancelled'
+      if (todo) { todo.status = 'cancelled'; todo.activeRunId = null }
       saveStore()
       return todo
     }
@@ -343,6 +357,11 @@ const client = {
       return template
     }
     if (path.endsWith('/run')) {
+      runTargets.push(body.channelId)
+      if (runScenario === 'hold') {
+        await new Promise<void>(resolve => { Object.assign(window, { releaseTodoRun: () => resolve() }) })
+      }
+      if (body.channelId !== channelId) throw new ApiClientError('Not joined', 'CHANNEL_NOT_FOUND', 404)
       const todo = store.todos.find((entry) => entry.id === path.split('/').at(-2))
       if (todo) { todo.status = 'running'; todo.activeRunId = activeRunId }
       saveStore()
@@ -390,6 +409,7 @@ declare global {
       snapshot: () => Store
       requests: string[]
       schedules: Record<string, unknown>[]
+      runTargets: unknown[]
       reviseTemplate: (id: string) => Promise<void>
       reset: () => void
     }
@@ -401,6 +421,7 @@ window.__todoFixture = {
   snapshot: () => JSON.parse(localStorage.getItem(storageKey) ?? '{"todos":[],"templates":[]}') as Store,
   requests,
   schedules,
+  runTargets,
   reviseTemplate: async (id) => {
     const template = store.templates.find((entry) => entry.id === id)
     if (!template) throw new Error('Expected an existing template')

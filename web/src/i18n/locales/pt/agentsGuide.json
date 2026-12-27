@@ -596,7 +596,7 @@
     "title": "Executar uma tarefa e acompanhá-la",
     "steps": [
       "Carregue numa tarefa da lista para a abrir.",
-      "Escolha o <strong>Canal onde executar</strong> e carregue em <strong>Executar agora</strong>. O agente tem de estar nesse canal; uma tarefa privada só corre na sua conversa com ele.",
+      "Escolha o <strong>Canal onde executar</strong> e carregue em <strong>Executar agora</strong>. O agente tem de estar nesse canal; uma tarefa privada só corre na sua conversa com ele. Para executar de imediato, só pode escolher canais a que aderiu.",
       "Acompanhe os passos. Cada um está <strong>Pendente</strong>, <strong>Em curso</strong>, <strong>Concluído</strong>, <strong>Falhou</strong> ou <strong>Ignorada</strong>. Pode definir você mesmo o estado de um passo se criou a tarefa, se é dono do agente ou se é proprietário ou administrador da organização.",
       "Carregue em <strong>Abrir tópico</strong> para ler a conversa, ou em <strong>Cancelar tarefa</strong> para a parar."
     ],

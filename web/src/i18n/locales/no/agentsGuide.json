@@ -596,7 +596,7 @@
     "title": "Kjør et gjøremål og følg det",
     "steps": [
       "Trykk på et gjøremål i listen for å åpne det.",
-      "Velg <strong>Kanal å kjøre i</strong> og trykk <strong>Kjør nå</strong>. Agenten må være i den kanalen; et privat gjøremål kjører bare i din egen samtale med den.",
+      "Velg <strong>Kanal å kjøre i</strong> og trykk <strong>Kjør nå</strong>. Agenten må være i den kanalen; et privat gjøremål kjører bare i din egen samtale med den. For å starte med en gang kan du bare velge kanaler du er medlem av.",
       "Følg trinnene. Hvert er <strong>Venter</strong>, <strong>Pågår</strong>, <strong>Fullført</strong>, <strong>Mislyktes</strong> eller <strong>Hoppet over</strong>. Du kan selv sette et trinns status hvis du opprettet gjøremålet, eier agenten eller er eier eller administrator i organisasjonen.",
       "Trykk <strong>Åpne tråden</strong> for å lese samtalen, eller <strong>Avbryt gjøremål</strong> for å stoppe det."
     ],

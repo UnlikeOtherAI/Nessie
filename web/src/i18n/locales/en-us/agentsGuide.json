@@ -596,7 +596,7 @@
     "title": "Run a to-do and follow it",
     "steps": [
       "Press a to-do in the list to open it.",
-      "Choose the <strong>Channel to run in</strong> and press <strong>Run now</strong>. The agent must be in that channel; a private to-do runs only in your own conversation with it.",
+      "Choose the <strong>Channel to run in</strong> and press <strong>Run now</strong>. The agent must be in that channel; a private to-do runs only in your own conversation with it. For an immediate run, you can choose only channels you’ve joined.",
       "Watch the steps. Each is <strong>Pending</strong>, <strong>In progress</strong>, <strong>Completed</strong>, <strong>Failed</strong>, or <strong>Skipped</strong>. You can set a step’s status yourself if you created the to-do, own the agent, or are an organization owner or admin.",
       "Press <strong>Open thread</strong> to read the conversation, or <strong>Cancel to-do</strong> to stop it."
     ],

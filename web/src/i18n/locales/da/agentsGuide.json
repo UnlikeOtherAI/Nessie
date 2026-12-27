@@ -596,7 +596,7 @@
     "title": "Kør en opgaveliste og følg den",
     "steps": [
       "Tryk på en opgaveliste på listen for at åbne den.",
-      "Vælg <strong>Kanal at køre i</strong>, og tryk på <strong>Kør nu</strong>. Agenten skal være i den kanal; en privat opgaveliste kører kun i din egen samtale med agenten.",
+      "Vælg <strong>Kanal at køre i</strong>, og tryk på <strong>Kør nu</strong>. Agenten skal være i den kanal; en privat opgaveliste kører kun i din egen samtale med agenten. Ved start med det samme vises kun kanaler, du er medlem af.",
       "Følg trinene. Hvert er <strong>Afventer</strong>, <strong>I gang</strong>, <strong>Fuldført</strong>, <strong>Mislykkedes</strong> eller <strong>Sprunget over</strong>. Du kan selv sætte et trins status, hvis du oprettede opgavelisten, ejer agenten eller er organisationsejer eller administrator.",
       "Tryk på <strong>Åbn tråd</strong> for at læse samtalen, eller <strong>Annuller opgavelisten</strong> for at stoppe den."
     ],

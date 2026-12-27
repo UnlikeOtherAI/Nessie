@@ -596,7 +596,7 @@
     "title": "Paleiskite darbą ir sekite jį",
     "steps": [
       "Sąraše paspauskite darbą, kad jį atidarytumėte.",
-      "Pasirinkite <strong>Kanalas, kuriame vykdyti</strong> ir spustelėkite <strong>Paleisti dabar</strong>. Agentas turi būti tame kanale; privatus darbas vykdomas tik jūsų pokalbyje su juo.",
+      "Pasirinkite <strong>Kanalas, kuriame vykdyti</strong> ir spustelėkite <strong>Paleisti dabar</strong>. Agentas turi būti tame kanale; privatus darbas vykdomas tik jūsų pokalbyje su juo. Norėdami paleisti iš karto, galite rinktis tik tuos kanalus, prie kurių prisijungėte.",
       "Stebėkite žingsnius. Kiekvienas yra <strong>Laukiama</strong>, <strong>Vykdoma</strong>, <strong>Baigta</strong>, <strong>Nepavyko</strong> arba <strong>Praleista</strong>. Žingsnio būseną galite nustatyti patys, jei sukūrėte darbą, valdote agentą ar esate organizacijos savininkas ar administratorius.",
       "Spustelėkite <strong>Atidaryti giją</strong>, kad perskaitytumėte pokalbį, arba <strong>Atšaukti darbą</strong>, kad jį sustabdytumėte."
     ],

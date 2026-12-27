@@ -134,13 +134,14 @@ private struct AdminAgentTodoView: View {
   }
 
   @ViewBuilder private var running: some View {
-    let rooms = rules.rooms(todo["visibility"].text)
+    let rooms = rules.rooms(todo["visibility"].text).filter { $0["viewerIsMember"].yes }
     if let target = rooms.first(where: { $0.id == room }) ?? rooms.first {
       AdminAgentField(adminText("agents.todos.instances.channelForRun")) {
         NessieSelect(
           adminText("agents.todos.instances.channelForRun"),
           selection: Binding(get: { target.id }, set: { room = $0 }),
           options: rooms.map { NessieOption($0.id, "#" + $0["label"].text) })
+          .disabled(actions.busy != nil)
       }
       AdminAgentButton(
         adminText("agents.todos.instances.runNow"), icon: .play, variant: .primary,
