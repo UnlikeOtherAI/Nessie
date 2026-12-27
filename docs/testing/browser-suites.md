@@ -550,12 +550,14 @@ They run locally on request, never in GitHub Actions; the rules are in
   level and no conversion; Create posting the chosen level and the web answer
   as tool policy; Suggest a setup's `quickSetup` request, the form it fills,
   Suggested, Stop and a credit refusal; the model field, or the "none
-  available" sentence, without usable levels; Settings' Custom card and its
-  save, the web switch's one ordinary write, mixed and refused, and no switch
+  available" sentence, without usable levels; Settings' Custom card for a
+  private agent on its owner's subscription, the tier-only save that clears
+  the previous model and account, the web switch's one ordinary write, mixed and refused, and no switch
   for a built-in agent or a reader. The levels themselves are covered by
   `test:e2e:model-tiers`.
   The contract is
   [`docs/plans/2026-10-05-agent-setup-modes.md`](../plans/2026-10-05-agent-setup-modes.md).
+  Add `--settings-only` to run the settings cases at both widths without the creation journey.
   Add `--list-only` to verify the Admin directory at both widths: Mine, Shared
   and Built-in stay separate, rows open Settings, Back restores the list tab,
   Message is absent, empty Built-in stays selected, and Agent Store and

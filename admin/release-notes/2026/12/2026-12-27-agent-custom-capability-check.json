@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Verify the switch from a private agent’s subscription to a model level",
+  "changes": [
+    "The agent setup check now starts with a private agent on its owner’s plan. It verifies the Custom card and checks that choosing Low clears the previous model and account in one save."
+  ]
+}

@@ -60,6 +60,8 @@ try {
         await telephoneVoice(harness)
       } else if (process.argv.includes('--personal-only')) {
         await personalCreationCases(harness)
+      } else if (process.argv.includes('--settings-only')) {
+        await settingsCases(harness)
       } else {
         if (!process.argv.includes('--context-only')) {
           await newAgentCases(harness)

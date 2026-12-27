@@ -34,6 +34,9 @@ const level = async (harness) => {
   await harness.close(page)
 
   const custom = await harness.open('scenario=settings&current=custom')
+  const before = (await fixtureState(custom)).agent
+  assert.equal(before.visibility, 'private', 'the personal subscription belongs to a private agent')
+  assert.ok(before.modelSubscriptionId)
   const card = custom.getByTestId('agent-capability-custom')
   await card.waitFor({ timeout: SETTLE_MS })
   await card.getByText('GPT-5 (ChatGPT Plus) (gpt-5)', { exact: true }).waitFor()
@@ -49,6 +52,12 @@ const level = async (harness) => {
   assert.deepEqual(saved[0].body, { modelTier: 'low' },
     'a level writes the level alone: never a model, tools, to-dos or untouched fields')
   await custom.getByText('Saved', { exact: true }).waitFor({ timeout: SETTLE_MS })
+  const after = (await fixtureState(custom)).agent
+  assert.equal(after.visibility, 'private')
+  assert.equal(after.modelTier, 'low')
+  assert.deepEqual([after.model, after.provider, after.modelSubscriptionId], [undefined, undefined, undefined])
+  assert.equal(await checkedLevel(custom), 'low', 'the saved level survives the refreshed agent')
+  assert.equal(await card.count(), 0)
   await harness.shoot(custom, 'settings-level-saved')
   await harness.close(custom)
 

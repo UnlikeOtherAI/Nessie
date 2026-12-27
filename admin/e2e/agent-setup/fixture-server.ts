@@ -182,6 +182,12 @@ const write = (method: string) => async (path: string, body: unknown): Promise<u
     }
     if (params.get('refuse') === 'web') throw new Error('The fixture refused this write.')
     state.agent = { ...state.agent, ...(body as object) }
+    // A tier-only update replaces the previously selected model and account.
+    if (body && typeof body === 'object' && 'modelTier' in body && !('model' in body) && !('provider' in body)) {
+      delete state.agent.model
+      delete state.agent.provider
+      delete state.agent.modelSubscriptionId
+    }
     return state.agent
   }
   if (path === '/api/v1/agents') return { ...state.agent, ...(body as object), id: AGENT_ID }

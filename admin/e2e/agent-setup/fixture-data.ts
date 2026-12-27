@@ -137,5 +137,7 @@ export const agent = (current: string): AgentRecord => AgentRecordSchema.parse({
   todosEnabled: false,
   toolPolicy: current === 'mixed' ? { web_fetch: false } : {},
   updatedAt: '2026-10-01T09:00:00.000Z',
-  visibility: 'team',
+  // A subscription is a choice for its owner's private agent. Shared agents
+  // deliberately exclude these catalogue rows, even for their owner.
+  visibility: current === 'custom' ? 'private' : 'team',
 })
