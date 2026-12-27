@@ -14,6 +14,7 @@ import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/clien
 import { DndContext } from '@dnd-kit/core'
 import { SortableContext } from '@dnd-kit/sortable'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import type { PropsWithChildren } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Route, Routes } from 'react-router-dom'
 import {
@@ -28,6 +29,7 @@ import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { BoardSettingsPage } from '../../src/pages/project/BoardSettingsPage'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { AuthSessionProvider, useAuthSession } from '../../src/providers/AuthSessionProvider'
+import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import '../../src/styles.css'
 import { BoardListView } from '../../src/components/features/projects/kanban/BoardListView'
 import { KanbanBoard } from '../../src/components/features/projects/kanban/KanbanBoard'
@@ -54,7 +56,8 @@ try {
 } catch {
   // A draft left by a previous run would change what the dialog shows.
 }
-if (['settings', 'columns', 'types', 'ticket', 'viewer-back'].includes(scenario)) {
+const signedIn = ['settings', 'columns', 'types', 'ticket', 'viewer-back'].includes(scenario)
+if (signedIn) {
   try {
     window.localStorage.setItem('nessie.admin.token', 'task-dialog-fixture')
   } catch {
@@ -371,6 +374,17 @@ const client = {
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
+// A signed-out fixture has no session to restore. Running ambient restoration
+// over the mock client clears its boards on every failed renewal, remounting
+// the open picker when its board briefly becomes unknown.
+const signedOut = {
+  me: null, token: null, sessionMode: 'renewable', sessionState: 'unauthenticated',
+  startupSettled: true, refreshAccessToken: async () => null,
+} as AuthSessionContextValue
+const FixtureSession = ({ children }: PropsWithChildren) => signedIn
+  ? <AuthSessionProvider>{children}</AuthSessionProvider>
+  : <AuthSessionContext.Provider value={signedOut}>{children}</AuthSessionContext.Provider>
+
 const Scenario = () => {
   const { me } = useAuthSession()
   if (scenario === 'viewer-back' && !me) return null
@@ -460,7 +474,7 @@ try {
 await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
-    <AuthSessionProvider>
+    <FixtureSession>
       <ApiClientProvider client={client}>
         <AgentIdentityProvider>
           <TaskDialogRouter
@@ -478,6 +492,6 @@ createRoot(document.getElementById('root')!).render(
           </TaskDialogRouter>
         </AgentIdentityProvider>
       </ApiClientProvider>
-    </AuthSessionProvider>
+    </FixtureSession>
   </QueryClientProvider>,
 )
