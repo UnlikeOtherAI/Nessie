@@ -15,7 +15,10 @@ const draftOnly = process.env.PLATFORM_SKILLS_DRAFT_ONLY === '1'
 const saveOwnershipOnly = process.env.PLATFORM_SKILLS_SAVE_OWNERSHIP_ONLY === '1'
 const publicationAccessOnly = process.env.PLATFORM_SKILLS_PUBLICATION_ACCESS_ONLY === '1'
 assert(!(saveOwnershipOnly && publicationAccessOnly), 'Choose one focused Skills journey')
-const server = await startAdmin({ reuseExisting: process.env.PLATFORM_SKILLS_REUSE_SERVER === '1' })
+const server = await startAdmin({
+  reuseExisting: process.env.PLATFORM_SKILLS_REUSE_SERVER === '1',
+  env: { NESSIE_PLATFORM_SKILLS_E2E_FIXTURE: '1' },
+})
 const browser = await launchBrowser()
 try {
   await mkdir(output, { recursive: true })

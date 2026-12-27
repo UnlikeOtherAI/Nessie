@@ -59,7 +59,9 @@ export async function requestSkillPublication(context: McpToolContext, raw: Reco
     // A prior request may have committed just before its alert write failed.
     // Serialize recovery under the same lock as the decision and card receipt.
     await createApprovalUserAlerts(tx, { organizationId, approvalId, requiredApproverUserId: userId })
-    const alert = await tx.userAlert.findFirstOrThrow({ where: { organizationId, userId, approvalRequestId: approvalId } })
+    const alert = await tx.userAlert.findFirstOrThrow({
+      where: { organizationId, userId, approvalRequestId: approvalId },
+    })
     if (alert.messageId) return true
     const targets = await resolveApprovalCardTargets(tx, { organizationId, teamId,
       approverUserIds: [userId], approverSelf: actorContext, originChannelId: null, originThreadId: null })
