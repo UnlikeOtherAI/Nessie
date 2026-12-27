@@ -96,20 +96,20 @@ const saved = (overrides: Partial<AgentTriggerRecord> = {}): AgentTriggerRecord 
 
 test('an edit can restore the original visibility while the same editor is open', () => {
   const trigger = saved()
-  const state = getEditState(trigger, channels)
+  const state = getEditState(trigger)
   assert.equal(state.visibility, undefined)
   assert.equal(posted(state, SHARED, 'edit', trigger), undefined, 'renaming it does not restate whose it is')
   assert.equal(posted({ ...state, visibility: 'private' }, SHARED, 'edit', trigger), 'private')
   assert.equal(posted({ ...state, visibility: 'team' }, SHARED, 'edit', trigger), 'team')
   const mine = saved({ visibility: 'private' })
-  assert.equal(posted(getEditState(mine, channels), SHARED, 'edit', mine), undefined)
-  assert.equal(posted({ ...getEditState(mine, channels), visibility: 'team' }, SHARED, 'edit', mine), 'team')
+  assert.equal(posted(getEditState(mine), SHARED, 'edit', mine), undefined)
+  assert.equal(posted({ ...getEditState(mine), visibility: 'team' }, SHARED, 'edit', mine), 'team')
 })
 
 test('a row cached before the server said whose it is never changes hands by being edited', () => {
   const cached = saved({ type: 'interval', config: { interval_minutes: 60 } })
   delete (cached as { visibility?: string }).visibility
-  const state = getEditState(cached, channels)
+  const state = getEditState(cached)
   assert.equal(state.visibility, undefined)
   // The default for a schedule is private; an edit must not post that as a change.
   assert.equal(posted(state, SHARED, 'edit', cached), undefined)
@@ -118,7 +118,7 @@ test('a row cached before the server said whose it is never changes hands by bei
 
 test('a completed one-off can change visibility without adding another run time', () => {
   const trigger = saved({ type: 'scheduled', done: true, enabled: false, status: 'paused', visibility: 'private' })
-  const state = getEditState(trigger, channels)
+  const state = getEditState(trigger)
   const result = buildSubmitPayload({ ...state, visibility: 'team' }, 'edit', trigger, undefined, SHARED)
   assert.ok('payload' in result)
   assert.equal(result.payload.visibility, 'team')

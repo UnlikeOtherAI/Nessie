@@ -24,7 +24,7 @@ export const useTriggerEditorDraft = ({
   const baseline = useMemo<TriggerFormState>(
     () =>
       trigger
-        ? getEditState(trigger, channels)
+        ? getEditState(trigger)
         : getDefaultCreateState(agents, channels, workflowInstallations, defaultTarget),
     [agents, channels, defaultTarget, trigger, workflowInstallations],
   )

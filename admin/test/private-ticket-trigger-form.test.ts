@@ -31,5 +31,5 @@ test('explicit work project is draft state, board remains the posted authority a
   assert.equal('projectId' in built.config, false)
   const trigger = { id: 'trigger', agentId: 'agent', type: 'ticket_changed', enabled: true,
     config: built.config, scopeProjectId: PROJECT, targetChannelId: 'home' } as unknown as AgentTriggerRecord
-  assert.equal(getEditState(trigger, []).ticket?.projectId, PROJECT)
+  assert.equal(getEditState(trigger).ticket?.projectId, PROJECT)
 })

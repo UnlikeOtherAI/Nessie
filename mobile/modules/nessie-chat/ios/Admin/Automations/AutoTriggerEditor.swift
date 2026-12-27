@@ -230,9 +230,12 @@ extension AutoTriggerModel {
     let empty = !worksInProject ? adminText("triggers.meta.bindAgentChannel")
       : privateTicket ? adminText("triggers.meta.privateHomeUnavailable")
       : adminText("triggers.meta.addAgentToPublicChannel")
+    var choices = channels.map { ($0.id, AutoTriggerRegistry.channelName($0)) }
+    if !creating, !choices.contains(where: { $0.0 == form.channelID }) {
+      choices.insert((form.channelID, adminText("workflows.unavailableChannel")), at: 0)
+    }
     var items: [AutoItem] = [.select(
-      "channel", adminText("triggers.meta.channel"), form.channelID,
-      channels.map { ($0.id, AutoTriggerRegistry.channelName($0)) }, empty: empty
+      "channel", adminText("triggers.meta.channel"), form.channelID, choices, empty: empty
     ) { [weak self] id in self?.change { $0.channelID = id } }]
     if worksInProject {
       let help = privateTicket ? adminText("triggers.meta.privateTicketHomeHint")

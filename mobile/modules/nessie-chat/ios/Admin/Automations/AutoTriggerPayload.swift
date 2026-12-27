@@ -38,7 +38,7 @@ struct AutoTriggerForm: Equatable {
 
   init() {}
 
-  init(_ trigger: ChatValue, channels: [ChatValue]) {
+  init(_ trigger: ChatValue) {
     let config = trigger["config"]
     name = trigger["name"].text
     description = trigger["description"].text
@@ -47,8 +47,7 @@ struct AutoTriggerForm: Equatable {
     agentID = trigger["agentId"].text
     workflow = agentID.isEmpty
     installationID = trigger["workflowInstallationId"].text
-    let room = trigger["targetChannelId"].text
-    channelID = channels.contains { $0.id == room } ? room : ""
+    channelID = trigger["targetChannelId"].text
     type = trigger["type"].text
     cron = config["cron"].text
     repeats = !cron.trimmingCharacters(in: .whitespaces).isEmpty

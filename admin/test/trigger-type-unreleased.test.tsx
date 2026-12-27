@@ -95,7 +95,7 @@ test('editing a document trigger posts its typed config back, clearing what was 
     instructions: { general: 'Review it.' },
   }
   const trigger = record('document_changed', stored)
-  const loaded = getEditState(trigger, [])
+  const loaded = getEditState(trigger)
   assert.equal(loaded.triggerType, 'document_changed')
   assert.deepEqual(loaded.document, {
     spaceId: stored.spaceId,
@@ -142,7 +142,7 @@ test('editing a ticket trigger posts its typed config back, never an event list'
     instructions: { general: 'Triage it. Comment a plan.' },
   }
   const trigger = record('ticket_changed', stored)
-  const form = { ...getEditState(trigger, []), name: 'Pick up' }
+  const form = { ...getEditState(trigger), name: 'Pick up' }
   const result = buildSubmitPayload(form, 'edit', trigger)
   assert.ok('payload' in result, JSON.stringify(result))
   assert.deepEqual(result.payload.config, {

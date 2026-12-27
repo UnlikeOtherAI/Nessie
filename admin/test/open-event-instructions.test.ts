@@ -9,7 +9,7 @@ test('editing personal mail instructions preserves the task and exact account fi
     prompt: 'Read every new message and report what needs my attention.' }
   const record = { id: 'trigger', type: 'event', agentId: 'assistant', name: 'Business mail',
     enabled: true, config } as AgentTriggerRecord
-  const edited = getEditState(record, [])
+  const edited = getEditState(record)
   assert.equal(edited.prompt, config.prompt)
   const saved = buildSubmitPayload(edited, 'edit', record)
   assert.deepEqual('payload' in saved ? saved.payload.config : null, config)
@@ -20,7 +20,7 @@ test('editing personal mail instructions preserves the task and exact account fi
 
 test('open event validation cannot save malformed filters or lend instructions to workflows', () => {
   const form = getEditState({ type: 'event', agentId: 'assistant', name: 'Mail', enabled: true,
-    config: { events: ['comms.email.received'], prompt: 'Read new mail.' } } as AgentTriggerRecord, [])
+    config: { events: ['comms.email.received'], prompt: 'Read new mail.' } } as AgentTriggerRecord)
   for (const eventFilter of ['[1]', '{', 'null']) {
     assert.ok('error' in buildSubmitPayload({ ...form, eventFilter }, 'create'))
   }
@@ -30,7 +30,7 @@ test('open event validation cannot save malformed filters or lend instructions t
 
 test('a missing trigger name is returned as a field validation error', () => {
   const form = getEditState({ type: 'event', agentId: 'assistant', name: 'Mail', enabled: true,
-    config: { events: ['comms.email.received'], prompt: 'Read new mail.' } } as AgentTriggerRecord, [])
+    config: { events: ['comms.email.received'], prompt: 'Read new mail.' } } as AgentTriggerRecord)
   const result = buildSubmitPayload({ ...form, name: '   ' }, 'create')
   assert.deepEqual('error' in result ? { field: result.field } : null, { field: 'name' })
 })
