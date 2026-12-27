@@ -2,6 +2,7 @@
   "sort": "Sort…",
   "sortRange": "Sort a range",
   "filter": "Filter",
+  "filterNeedsRows": "Select a range with a header and at least one row of data.",
   "filterRowsByColumn": "Filter rows by a column",
   "findReplace": "Find & replace",
   "findReplaceShortcut": "Find and replace (⌘F)",

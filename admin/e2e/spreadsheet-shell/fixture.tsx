@@ -9,6 +9,7 @@ import { initializeLocalization } from '../../src/i18n/i18n'
 // the lazy chunk boundary, the engine, the bridge, the theme, the action bar,
 // the dialogs and the phone layout — is the real thing.
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { SpreadsheetFilterModelSchema, type SpreadsheetFilterModel } from '@nessie/schemas'
 import { lazy, StrictMode, Suspense, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 
@@ -100,6 +101,8 @@ const base64 = (bytes: Uint8Array): string => {
 // `ArrayBuffer | Iterable<number>` and no `Uint8Array` overload took it.
 const icalcResponse = await fetch(icalcUrl)
 const snapshot = base64(new Uint8Array(await icalcResponse.arrayBuffer()))
+const options = new URLSearchParams(window.location.search)
+const canWrite = options.get('readonly') !== '1'
 
 const bootstrap = {
   batches: [],
@@ -112,15 +115,16 @@ const bootstrap = {
   title: 'Q3 Forecast',
   viewer: {
     actor: { color: '#2563eb', displayName: 'Taylor', id: USER_ID, type: 'user' as const },
-    canWrite: true,
+    canWrite,
   },
 }
 
 // A filter on column C ("Owner"), so the funnel buttons and the chips bar are
 // on screen for the screenshot rather than behind a server round trip.
-const filterModel = {
+let filterModel: SpreadsheetFilterModel | null = options.get('unfiltered') === '1' ? null : {
   appliedAtSeq: '0',
   columns: { 3: { blanks: false, kind: 'values' as const, values: ['Dana'] } },
+  hiddenRows: [],
   range: { c0: 1, c1: 3, r0: 1, r1: 5 },
 }
 
@@ -137,12 +141,20 @@ window.fetch = async (input, init) => {
   if (url.pathname === `/api/v1/knowledge/pages/${PAGE_ID}/spreadsheet`) {
     return Response.json({ data: bootstrap })
   }
+  if (url.pathname === `/api/v1/knowledge/pages/${PAGE_ID}/spreadsheet/layout`) {
+    return Response.json({ data: {
+      headSeq: 0, canWrite, canUndo: false, canRedo: false, sheets: bootstrap.sheets, sheet: 0,
+      extent: { rows: 5, columns: 3 }, frozen: { rows: 0, columns: 0 },
+      defaultSize: { row: 22, column: 80 }, defaultFontSize: 11, rowSizes: [], columnSizes: [],
+    } })
+  }
   if (url.pathname === `/api/v1/knowledge/pages/${PAGE_ID}/spreadsheet/filters/0`) {
-    // `{ sheet, filter }`, which is what the route actually answers: the sheet
-    // is echoed so a late response cannot be mistaken for another sheet's.
-    // This stub used to answer the bare model, and that disagreement is what
-    // hid a crash on every unfiltered sheet in the real app — a fixture that
-    // invents a kinder contract than the server's proves nothing.
+    const method = init?.method ?? (input instanceof Request ? input.method : 'GET')
+    if (method === 'PUT') {
+      const body = input instanceof Request ? await input.json() : JSON.parse(String(init?.body))
+      filterModel = SpreadsheetFilterModelSchema.parse(body)
+    }
+    if (method === 'DELETE') filterModel = null
     return Response.json({ data: { filter: filterModel, sheet: 0 } })
   }
   if (url.pathname === `/api/v1/knowledge/pages/${PAGE_ID}/versions`) {
@@ -193,9 +205,7 @@ const publishDriver = (session: WorkbookSession | null): void => {
 const Fixture = () => {
   // The gate the lazy-load proof needs: nothing IronCalc is fetched until it is
   // pressed, which is what `KnowledgeDocumentPane` does on a page open.
-  const [open, setOpen] = useState(
-    new URLSearchParams(window.location.search).get('open') === '1',
-  )
+  const [open, setOpen] = useState(options.get('open') === '1')
 
   if (!open) {
     return (
@@ -218,7 +228,7 @@ const Fixture = () => {
         fallback={<p data-testid="spreadsheet-chunk-loading">Opening Q3 Forecast…</p>}
       >
         <SpreadsheetPane
-          canWrite
+          canWrite={canWrite}
           onSession={publishDriver}
           page={page}
           // The pre-destructive snapshot an agent's delete would have taken.

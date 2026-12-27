@@ -2,6 +2,7 @@
   "sort": "Ordenar…",
   "sortRange": "Ordenar un rango",
   "filter": "Filtrar",
+  "filterNeedsRows": "Selecciona un intervalo con una fila de encabezado y al menos una fila de datos.",
   "filterRowsByColumn": "Filtrar filas por columna",
   "findReplace": "Buscar y reemplazar",
   "findReplaceShortcut": "Buscar y reemplazar (⌘F)",
