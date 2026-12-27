@@ -125,7 +125,7 @@
       "title": "Dodajte agenta, ki ga je objavil nekdo drug",
       "figureAlt": "Seznam v Agent Store z odprtim zavihkom Preverjanja in vidnim gumbom Dodaj v mojo ekipo.",
       "figureCaption": "Odprite Preverjanja, da vidite, kdaj je bil seznam preverjen in ali ga je pregledalo osebje Nessie.",
-      "recovery": "Če se stran agenta ali njene možnosti ne naložijo, izberite <strong>Poskusi znova</strong>. Tudi z neposredno povezavo potrebujete dovoljenje za dodajanje agentov v izbrano ekipo.",
+      "recovery": "Če se seznam agentov, stran agenta ali njene možnosti ne naložijo, izberite <strong>Poskusi znova</strong>. Tudi z neposredno povezavo potrebujete dovoljenje za dodajanje agentov v izbrano ekipo.",
       "steps": [
         "Preklopite na ekipo, ki potrebuje agenta. Odprite <strong>Skrbništvo</strong> → <strong>Agenti</strong> → <strong>Agent Store</strong> → <strong>Brskaj</strong>. Iščite po imenu ali zožite rezultate z možnostma <strong>Komu je namenjen</strong> in <strong>Kategorija</strong>.",
         "Odprite seznam in v razdelku <strong>Kaj je v njem</strong> preberite natančna navodila. Oglejte si <strong>Preverjanja</strong>, da vidite, kaj je bilo preverjeno in ali ga je pregledalo osebje Nessie.",

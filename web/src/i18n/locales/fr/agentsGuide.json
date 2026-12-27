@@ -125,7 +125,7 @@
       "title": "Ajouter un agent qu’une personne a publié",
       "figureAlt": "Une annonce de l’Agent Store avec l’onglet Checks ouvert et le bouton Ajouter à mon équipe visible.",
       "figureCaption": "Ouvrez Vérifications pour voir quand la liste a été vérifiée et si le personnel de Nessie l’a examinée.",
-      "recovery": "Si la fiche ou ses options ne se chargent pas, choisissez <strong>Réessayer</strong>. Même avec un lien direct, vous devez avoir l’autorisation d’ajouter des agents à l’équipe sélectionnée.",
+      "recovery": "Si la liste des agents, la fiche ou ses options ne se chargent pas, choisissez <strong>Réessayer</strong>. Même avec un lien direct, vous devez avoir l’autorisation d’ajouter des agents à l’équipe sélectionnée.",
       "steps": [
         "Passez à l’équipe qui a besoin de l’agent. Ouvrez <strong>Administration</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> → <strong>Parcourir</strong>. Recherchez par nom ou resserrez les résultats avec <strong>Pour qui</strong> et <strong>Catégorie</strong>.",
         "Ouvrez la liste et lisez <strong>Ce qu’il contient</strong> pour les instructions exactes. Examinez <strong>Vérifications</strong> pour voir ce qui a été vérifié et si le personnel de Nessie l’a examinée.",

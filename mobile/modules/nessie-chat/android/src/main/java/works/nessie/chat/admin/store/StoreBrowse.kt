@@ -44,6 +44,7 @@ internal fun StoreBrowse(session: AdminSession, install: (StoreInstallTarget) ->
     val asked = StoreShelfQuery(query, category, audience)
 
     LaunchedEffect(asked, attempt, LocalGrantRevision.current) {
+        failure = null
         try {
             answer = session.get(asked.path(0))
             applied = asked.query
@@ -53,6 +54,8 @@ internal fun StoreBrowse(session: AdminSession, install: (StoreInstallTarget) ->
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
+            // The previous result cannot stand in for a failed filter change.
+            answer = null
             failure = session.adminText("agentStore.store.loadError")
         }
     }
@@ -75,7 +78,7 @@ internal fun StoreBrowse(session: AdminSession, install: (StoreInstallTarget) ->
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                shelfFailure = true
+                if (asked == StoreShelfQuery(query, category, audience)) shelfFailure = true
             } finally {
                 loadingMore = false
             }
@@ -130,7 +133,6 @@ internal fun StoreBrowse(session: AdminSession, install: (StoreInstallTarget) ->
         if (problem == null) NessieSpinner() else NessieErrorState(problem, onRetry = { attempt++ })
         return
     }
-    if (problem != null) StoreBlock { NessieNotice(problem, tone = NessieTone.Danger) }
 
     val listings = data.rows("listings")
     val shelves = if (category == "all") categories else categories.filter { it.text("category") == category }

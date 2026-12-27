@@ -37,7 +37,7 @@ export const AgentStoreCatalogue = ({ onPublishAgent }: AgentStoreCatalogueProps
   const [activeCategory, setActiveCategory] = useState<AgentStoreCategory | null>(null)
   const debouncedQuery = useDebouncedValue(query, 150)
   const [audience, selectAudience] = useTabParam('audience', AGENT_STORE_AUDIENCE_ORDER, 'all')
-  const { data, isError, isPending } = useAgentStoreListings({
+  const { data, isError, isPending, refetch } = useAgentStoreListings({
     audience,
     category: activeCategory ?? undefined,
     query: isAgentStoreSearchActive(debouncedQuery) ? debouncedQuery : undefined,
@@ -121,6 +121,7 @@ export const AgentStoreCatalogue = ({ onPublishAgent }: AgentStoreCatalogueProps
             errorTestId="agent-store-load-error"
             isError={isError}
             isPending={isPending}
+            onRetry={() => void refetch()}
             searchBeforeGrid={<AgentStoreProvided keys={providedMatches} />}
             searchCappedLabel={matchTotal > results.length
               ? t('store.truncated', { shown: Math.min(results.length, AGENT_STORE_SEARCH_LIMIT) })

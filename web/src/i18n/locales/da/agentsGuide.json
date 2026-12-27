@@ -125,7 +125,7 @@
       "title": "Tilføj en agent, som nogen har publiceret",
       "figureAlt": "En Agent Store-liste med fanen Tjek åben og knappen Føj til mit team synlig.",
       "figureCaption": "Åbn Tjek for at se, hvornår opslaget blev kontrolleret, og om Nessies medarbejdere har gennemgået det.",
-      "recovery": "Hvis opslaget eller valgmulighederne ikke indlæses, skal du vælge <strong>Prøv igen</strong>. Selv med et direkte link skal du have tilladelse til at føje agenter til det valgte team.",
+      "recovery": "Hvis agentlisten, opslaget eller valgmulighederne ikke indlæses, skal du vælge <strong>Prøv igen</strong>. Selv med et direkte link skal du have tilladelse til at føje agenter til det valgte team.",
       "steps": [
         "Skift til det team, der har brug for agenten. Åbn <strong>Admin</strong> → <strong>Agenter</strong> → <strong>Agent Store</strong> → <strong>Gennemse</strong>. Søg efter navn, eller indsnævr resultaterne med <strong>Hvem er den til</strong> og <strong>Kategori</strong>.",
         "Åbn opslaget, og læs <strong>Hvad er med</strong> for at se de nøjagtige instruktioner. Se under <strong>Tjek</strong> for at se, hvad der blev kontrolleret, og om Nessies medarbejdere har gennemgået det.",

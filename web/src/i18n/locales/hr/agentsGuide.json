@@ -125,7 +125,7 @@
       "title": "Dodajte agenta kojeg je netko objavio",
       "figureAlt": "Popis u Trgovini agenata s otvorenom karticom Provjere i vidljivim gumbom Dodaj u moj tim.",
       "figureCaption": "Otvorite Provjere da biste vidjeli kada je popis provjeren i jesu li ga pregledali djelatnici Nessie.",
-      "recovery": "Ako se stranica agenta ili njezine mogućnosti ne učitaju, odaberite <strong>Pokušaj ponovno</strong>. Čak i uz izravnu poveznicu morate imati dopuštenje za dodavanje agenata u odabrani tim.",
+      "recovery": "Ako se popis agenata, stranica agenta ili njezine mogućnosti ne učitaju, odaberite <strong>Pokušaj ponovno</strong>. Čak i uz izravnu poveznicu morate imati dopuštenje za dodavanje agenata u odabrani tim.",
       "steps": [
         "Prijeđite na tim kojem agent treba. Otvorite <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Trgovina agenata</strong> → <strong>Pregledaj</strong>. Pretražujte prema nazivu ili suzite rezultate pomoću opcija <strong>Kome je namijenjeno</strong> i <strong>Kategorija</strong>.",
         "Otvorite popis i pročitajte <strong>Što je unutra</strong> za točne upute. Pogledajte <strong>Provjere</strong> da biste vidjeli što je provjereno i jesu li ga pregledali djelatnici Nessie.",

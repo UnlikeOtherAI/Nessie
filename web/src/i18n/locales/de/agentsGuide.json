@@ -125,7 +125,7 @@
       "title": "Einen veröffentlichten Agent hinzufügen",
       "figureAlt": "Ein Eintrag im Agent Store mit geöffnetem Tab „Prüfungen“ und sichtbarer Schaltfläche „Zu meinem Team hinzufügen“.",
       "figureCaption": "Öffnen Sie Prüfungen, um zu sehen, wann der Eintrag geprüft wurde und ob das Nessie-Team ihn begutachtet hat.",
-      "recovery": "Wenn der Eintrag oder seine Optionen nicht geladen werden, wählen Sie <strong>Erneut versuchen</strong>. Auch mit einem direkten Link benötigen Sie die Berechtigung, dem ausgewählten Team Agenten hinzuzufügen.",
+      "recovery": "Wenn die Agentenliste, der Eintrag oder seine Optionen nicht geladen werden, wählen Sie <strong>Erneut versuchen</strong>. Auch mit einem direkten Link benötigen Sie die Berechtigung, dem ausgewählten Team Agenten hinzuzufügen.",
       "steps": [
         "Wechseln Sie zu dem Team, das den Agent benötigt. Öffnen Sie <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> → <strong>Durchsuchen</strong>. Suchen Sie nach Namen oder grenzen Sie die Ergebnisse mit <strong>Für wen</strong> und <strong>Kategorie</strong> ein.",
         "Öffnen Sie den Eintrag und lesen Sie unter <strong>Das ist enthalten</strong> die genauen Anweisungen. Prüfen Sie unter <strong>Prüfungen</strong>, was kontrolliert wurde und ob das Nessie-Team den Eintrag begutachtet hat.",

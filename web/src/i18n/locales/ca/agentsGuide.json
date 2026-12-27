@@ -125,7 +125,7 @@
       "title": "Afegeix un agent que algú ha publicat",
       "figureAlt": "Una fitxa de la Botiga d’agents amb la pestanya Comprovacions oberta i el botó Afegeix al meu equip visible.",
       "figureCaption": "Obre Comprovacions per veure quan s'ha comprovat la fitxa i si l'equip de Nessie l'ha revisada.",
-      "recovery": "Si la fitxa o les opcions no es carreguen, tria <strong>Torna-ho a provar</strong>. Encara que tinguis un enllaç directe, necessites permís per afegir agents a l’equip seleccionat.",
+      "recovery": "Si la llista d’agents, la fitxa o les opcions no es carreguen, tria <strong>Torna-ho a provar</strong>. Encara que tinguis un enllaç directe, necessites permís per afegir agents a l’equip seleccionat.",
       "steps": [
         "Canvia a l'equip que necessita l'agent. Obre <strong>Administració</strong> → <strong>Agents</strong> → <strong>Botiga d'agents</strong> → <strong>Explora</strong>. Cerca per nom o limita els resultats amb <strong>Per a qui és</strong> i <strong>Categoria</strong>.",
         "Obre la fitxa i llegeix <strong>Què inclou</strong> per consultar les instruccions exactes. Mira les <strong>Comprovacions</strong> per veure què s'ha comprovat i si l'equip de Nessie l'ha revisada.",

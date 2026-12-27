@@ -125,7 +125,7 @@
       "title": "أضف وكيلًا نشره شخص",
       "figureAlt": "عرض Agent Store مع لوحة Checks مفتوحة وزر Add to my team ظاهرًا.",
       "figureCaption": "افتح Checks لمعرفة متى تمت فحص القائمة وهل راجعها فريق Nessie.",
-      "recovery": "إذا تعذّر تحميل صفحة الوكيل أو خياراتها، فاختر <strong>إعادة المحاولة</strong>. حتى إذا كان لديك رابط مباشر، تحتاج إلى إذن لإضافة وكلاء إلى الفريق المحدّد.",
+      "recovery": "إذا تعذّر تحميل قائمة الوكلاء أو صفحة أحدهم أو خياراتها، فاختر <strong>إعادة المحاولة</strong>. حتى إذا كان لديك رابط مباشر، تحتاج إلى إذن لإضافة وكلاء إلى الفريق المحدّد.",
       "steps": [
         "انتقل إلى الفريق الذي يحتاج إلى الوكيل. افتح <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> → <strong>Browse</strong>. ابحث بالاسم أو ضيّق النتائج باستخدام <strong>Who it is for</strong> و<strong>Category</strong>.",
         "افتح القائمة واقرأ <strong>What's inside</strong> للحصول على التعليمات الدقيقة. انظر إلى <strong>Checks</strong> لمعرفة ما تم فحصه وهل راجعه فريق Nessie.",
