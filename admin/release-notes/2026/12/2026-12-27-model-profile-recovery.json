@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry a model profile change without losing your edits",
+  "changes": [
+    "If the model list fails to load, you can retry in the editor and keep the name and notes you entered.",
+    "After you retry a failed save, the profile shows the values you just saved. Editing another field keeps your choice of whether to offer the profile."
+  ]
+}

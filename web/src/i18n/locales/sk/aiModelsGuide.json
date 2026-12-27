@@ -50,6 +50,13 @@
       "Úroveň, ktorá zobrazuje <strong>Tu nedostupné.</strong>, sa nedá vybrať: pre ňu nie je nastavený žiadny model tam, kde bežia modely vášho tímu, alebo ju správca vypol."
     ]
   },
+  "profiles": {
+    "title": "Profily modelov",
+    "text": [
+      "V časti <strong>Superpoužívatelia</strong> → <strong>Profily modelov</strong> vyberte <strong>Nový profil</strong>. Pomenujte úlohu, vyberte model a stlačte <strong>Vytvoriť profil</strong>.",
+      "Ak sa zoznam modelov nenačíta, stlačte <strong>Skúsiť znova</strong>. Rozpracovaný profil zostane zachovaný. Zmeny existujúcich profilov sa ukladajú automaticky. Po opätovnom pokuse o uloženie skontrolujte, či prepínač ponúkania profilu zodpovedá vašej voľbe."
+    ]
+  },
   "prices": {
     "title": "Čo úroveň stojí",
     "text": [

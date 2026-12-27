@@ -50,6 +50,13 @@
       "Et niveau, der viser <strong>Tilbydes ikke her.</strong>, kan ikke vælges: der er ingen model sat op til det, hvor dit teams modeller kører, eller en administrator har slået det fra."
     ]
   },
+  "profiles": {
+    "title": "Modelprofiler",
+    "text": [
+      "Vælg <strong>Ny profil</strong> under <strong>Superbrugere</strong> → <strong>Modelprofiler</strong>. Giv opgaven et navn, vælg en model, og tryk på <strong>Opret profil</strong>.",
+      "Hvis listen med modeller ikke indlæses, kan du trykke på <strong>Prøv igen</strong> uden at miste din kladde. Eksisterende profiler gemmes automatisk. Når du har prøvet at gemme igen, skal du kontrollere, at kontakten til at tilbyde profilen står, som du har valgt."
+    ]
+  },
   "prices": {
     "title": "Hvad et niveau koster",
     "text": [

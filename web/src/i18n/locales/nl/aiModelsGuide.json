@@ -50,6 +50,13 @@
       "Een niveau dat <strong>Hier niet aangeboden.</strong> toont, kun je niet kiezen: er is geen model voor ingesteld op de plek waar de modellen van je team draaien, of een beheerder heeft het uitgeschakeld."
     ]
   },
+  "profiles": {
+    "title": "Modelprofielen",
+    "text": [
+      "Kies onder <strong>Supergebruikers</strong> → <strong>Modelprofielen</strong> voor <strong>Nieuw profiel</strong>. Geef de taak een naam, kies een model en druk op <strong>Profiel maken</strong>.",
+      "Als de lijst met modellen niet wordt geladen, druk je op <strong>Opnieuw proberen</strong>. Je concept blijft behouden. Bestaande profielen worden automatisch opgeslagen. Controleer na een nieuwe opslagpoging of de schakelaar voor het aanbieden van het profiel staat zoals je hebt gekozen."
+    ]
+  },
   "prices": {
     "title": "Wat een niveau kost",
     "text": [

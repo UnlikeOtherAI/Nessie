@@ -23,7 +23,9 @@ import {
 } from '../../src/components/features/model-tiers/tier-options'
 import { TIER_PLAN_TABS, TierPlanScreen, type TierPlanTab } from '../../src/components/features/model-tiers/TierPlanScreen'
 import { initializeLocalization } from '../../src/i18n/i18n'
+import type { CuratedProfile } from '../../src/facades/inference-profiles/hooks'
 import type { AgentModelOption } from '../../src/lib/api-client'
+import { ModelProfilesPage } from '../../src/pages/admin/ModelProfilesPage'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import { AgentThinkingField } from '../../src/components/features/agents/designer/AgentThinkingField'
 import {
@@ -43,6 +45,8 @@ import '../../src/styles.css'
  * `residency` (Admin › AI models working in the Studio team, with the seed
  * switches `models-home/fixture-data.ts` reads: `org`, `own`, `required`,
  * `access`, `teamaccess`, the counts, and `viewer=manager|teamAdmin|reader`),
+ * `profiles` (organisation owner unless `superuser=1`; `state=nocatalogue|offline`
+ * fails the first model read, `refuse=once` refuses the first edit),
  * `picker` (an agent's model field with the levels, a linked plan, who may
  * choose each level — `&access=` — and Thinking; `&current=<tier>` the agent's
  * stored level, `&admin=1` an admin choosing) and `labels` (an agent's level named on
@@ -54,10 +58,19 @@ const scenario = params.get('scenario') ?? 'plan'
 const TEAM_ID = '70000000-0000-4000-8000-000000000001'
 const AGENT_ID = '70000000-0000-4000-8000-000000000002'
 const USER_ID = '70000000-0000-4000-8000-000000000004'
+const superAdmin = scenario === 'profiles' && params.get('superuser') === '1'
+const profilePath = '/api/v1/inference/routing-profiles'
+let profile: CuratedProfile = {
+  id: '70000000-0000-4000-8000-000000000007', enabled: true, label: 'Quick discovery',
+  lifecycleStatus: 'approved', mode: 'single',
+  routeGraph: { stages: [{ id: 'answer', model: 'claude-haiku-5-5', provider: 'anthropic', role: 'executor' }] },
+}
 
 type Write = { body: unknown; path: string }
 const fixture = {
   plan: planSettings(params.get('state')),
+  planReads: 0,
+  profileReads: 0,
   seed: seedFromSearch(location.search),
   writes: [] as Write[],
 }
@@ -70,7 +83,20 @@ Object.assign(window, { __modelTiersFixture: fixture })
 
 const get = async (path: string): Promise<unknown> => {
   const url = new URL(path, location.origin)
-  if (url.pathname === '/api/v1/inference/tier-plan') return fixture.plan
+  if (url.pathname === profilePath) {
+    fixture.profileReads += 1
+    if (!superAdmin) throw new ApiClientError('Forbidden', 'FORBIDDEN', 403)
+    return [profile]
+  }
+  if (url.pathname === '/api/v1/inference/tier-plan') {
+    fixture.planReads += 1
+    if (scenario === 'profiles') {
+      if (!superAdmin) throw new ApiClientError('Forbidden', 'FORBIDDEN', 403)
+      if (fixture.planReads > 1) return planSettings(null)
+      if (params.get('state') === 'offline') throw new ApiClientError('Unavailable', 'UNAVAILABLE', 503)
+    }
+    return fixture.plan
+  }
   if (url.pathname === '/api/v1/inference/residency') {
     if (!viewerAdmin) throw new ApiClientError('Forbidden', 'FORBIDDEN', 403)
     return residencyNow()
@@ -135,8 +161,19 @@ const client = {
   delete: async () => ({ ok: true }),
   get,
   getPage: async (path: string) => ({ data: await get(path), meta: { hasMore: false } }),
-  patch: async () => ({ ok: true }),
-  post: async () => ({ ok: true }),
+  patch: async (path: string, body: Partial<CuratedProfile>) => {
+    fixture.writes.push({ body, path })
+    if (!superAdmin || path !== `${profilePath}/${profile.id}`) throw new ApiClientError('Forbidden', 'FORBIDDEN', 403)
+    if (params.get('refuse') === 'once' && fixture.writes.length === 1) {
+      throw new ApiClientError('Refused', 'PROFILE_SAVE_FAILED', 409)
+    }
+    profile = { ...profile, ...body }
+    return profile
+  },
+  post: async (path: string, body: unknown) => {
+    fixture.writes.push({ body, path })
+    throw new Error(`Unexpected POST ${path}`)
+  },
   put,
 } as unknown as ApiClient
 
@@ -145,7 +182,7 @@ const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false 
 const session = {
   me: {
     context: { organizationId: '70000000-0000-4000-8000-000000000006', teamId: TEAM_ID },
-    user: { id: USER_ID, roleIds: [organisationMember ? 'member' : 'owner'] },
+    user: { id: USER_ID, roleIds: [organisationMember ? 'member' : 'owner'], superAdmin },
   },
   sessionState: 'authenticated',
   startupSettled: true,
@@ -266,6 +303,7 @@ const ResidencyScenario = () => (
 )
 
 const Scenario = () => {
+  if (scenario === 'profiles') return <ModelProfilesPage />
   if (scenario === 'picker') return <PickerScenario />
   if (scenario === 'labels') return <LabelsScenario />
   if (scenario === 'residency') return <ResidencyScenario />

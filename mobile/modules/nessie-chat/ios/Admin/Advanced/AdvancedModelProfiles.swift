@@ -34,6 +34,12 @@ struct AdvancedProfileDraft: Equatable {
   var complete: Bool { !name.advancedTrimmed.isEmpty && !model.isEmpty }
 }
 
+@MainActor private func profileModels(_ session: AdminSession) async -> [ChatValue]? {
+  guard let plan = try? await session.get("/api/v1/inference/tier-plan"),
+    !plan["choices"].advancedIsNull else { return nil }
+  return plan["choices"].items
+}
+
 struct AdvancedModelProfilesScreen: View {
   let session: AdminSession
   @State private var version = 0
@@ -46,11 +52,11 @@ struct AdvancedModelProfilesScreen: View {
         key: "profiles", version: version, failure: adminText("aiModels.profiles.loadFailed"),
         load: {
           let profiles = try await session.get("/api/v1/inference/routing-profiles").items
-          let plan = try? await session.get("/api/v1/inference/tier-plan")
-          return (profiles, plan)
+          let models = await profileModels(session)
+          return (profiles, models)
         },
         content: { loaded in
-          AdvancedProfileList(session: session, profiles: loaded.0, plan: loaded.1) { version += 1 }
+          AdvancedProfileList(session: session, profiles: loaded.0, models: loaded.1) { version += 1 }
         })
     }
   }
@@ -65,11 +71,9 @@ private struct AdvancedProfileTarget: Identifiable {
 private struct AdvancedProfileList: View {
   let session: AdminSession
   let profiles: [ChatValue]
-  let plan: ChatValue?
+  let models: [ChatValue]?
   let changed: () -> Void
   @State private var editing: AdvancedProfileTarget?
-
-  private var models: [ChatValue] { plan?["choices"].items ?? [] }
 
   var body: some View {
     AdvancedText(adminText("aiModels.profiles.intro"))
@@ -97,7 +101,7 @@ private struct AdvancedProfileList: View {
     ) {
       if let editing {
         AdvancedProfileEditor(
-          session: session, target: editing, models: models, modelsRead: plan != nil, close: close
+          session: session, target: editing, models: models, close: close
         )
         .id(editing.id)
       }
@@ -135,7 +139,7 @@ private struct AdvancedProfileList: View {
 
   private func about(_ profile: ChatValue) -> String {
     let draft = AdvancedProfileDraft(profile: profile)
-    let choice = models.first { $0["provider"].text == draft.provider && $0["model"].text == draft.model }
+    let choice = models?.first { $0["provider"].text == draft.provider && $0["model"].text == draft.model }
     return choice.map(AdvancedHosting.name)
       ?? [draft.model, draft.provider].filter { !$0.isEmpty }.joined(separator: " · ")
   }
@@ -154,23 +158,24 @@ private struct AdvancedProfileList: View {
 private struct AdvancedProfileEditor: View {
   let session: AdminSession
   let target: AdvancedProfileTarget
-  let models: [ChatValue]
-  let modelsRead: Bool
+  let models: [ChatValue]?
   let close: () -> Void
   @StateObject private var autosave = AdvancedAutosave()
   @StateObject private var actions = AdvancedActions()
   @State private var draft: AdvancedProfileDraft
   @State private var stored: AdvancedProfileDraft
+  @State private var revision = 0
   @State private var picking = false
+  @State private var recoveredModels: [ChatValue]?
+  @State private var retryingModels = false
 
   init(
-    session: AdminSession, target: AdvancedProfileTarget, models: [ChatValue], modelsRead: Bool,
+    session: AdminSession, target: AdvancedProfileTarget, models: [ChatValue]?,
     close: @escaping () -> Void
   ) {
     self.session = session
     self.target = target
     self.models = models
-    self.modelsRead = modelsRead
     self.close = close
     _draft = State(initialValue: target.draft)
     _stored = State(initialValue: target.draft)
@@ -217,13 +222,12 @@ private struct AdvancedProfileEditor: View {
   }
 
   @ViewBuilder private var model: some View {
-    let chosen = models.first { $0["provider"].text == draft.provider && $0["model"].text == draft.model }
+    let choices = models ?? recoveredModels
+    let chosen = choices?.first { $0["provider"].text == draft.provider && $0["model"].text == draft.model }
     let name = chosen.map(AdvancedHosting.name) ?? draft.model
     if multiStage {
       AdvancedNotice(adminText("aiModels.profiles.editor.multiStage"), title: name)
-    } else if !modelsRead {
-      AdvancedNotice(adminText("aiModels.plan.catalogueUnavailable"), tone: .warning)
-    } else {
+    } else if let choices {
       NessieSection(
         adminText("aiModels.profiles.editor.model"), footer: adminText("aiModels.profiles.editor.modelHelp")
       ) {
@@ -233,12 +237,21 @@ private struct AdvancedProfileEditor: View {
       }
       .nessieSelectSheet(
         adminText("aiModels.profiles.editor.chooseModel"), isPresented: $picking,
-        options: models.map {
+        options: choices.map {
           NessieOption($0["provider"].text + "\n" + $0["model"].text, AdvancedHosting.name($0))
         },
         selection: Binding(
           get: { (draft.provider + "\n" + draft.model).advancedFilled }, set: { choose($0 ?? "") }),
         emptyTitle: adminText("aiModels.profiles.editor.noModelMatches"))
+    } else if retryingModels {
+      NessieSpinner().task {
+        recoveredModels = await profileModels(session)
+        retryingModels = false
+      }
+    } else {
+      NessieErrorState(adminText("aiModels.plan.catalogueUnavailable"), layout: .inline) {
+        retryingModels = true
+      }
     }
   }
 
@@ -263,11 +276,18 @@ private struct AdvancedProfileEditor: View {
     edit(&next)
     draft = next
     guard let profile = target.profile else { return }
+    revision += 1
+    let editRevision = revision
     guard next.complete else { return autosave.forget() }
     autosave.save(now: now, refused: { refusal in
+      // No write is waiting when refused runs. A newer incomplete
+      // draft must not offer Retry for the old values.
+      guard revision == editRevision else { return autosave.forget() }
       draft = stored
       autosave.refusal = advancedFailure(refusal, adminText("aiModels.profiles.saveFailed"))
     }, work: {
+      // Retry starts from the reverted form. Reapply only this edit.
+      if revision == editRevision { draft = next }
       try await session.patch(
         "/api/v1/inference/routing-profiles/" + advancedSegment(profile.id), body(next, profile: profile))
       stored = next

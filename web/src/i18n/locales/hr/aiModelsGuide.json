@@ -50,6 +50,13 @@
       "Razina koja prikazuje <strong>Ovdje nije ponuđeno.</strong> ne može se izabrati: za nju nije postavljen model tamo gdje rade modeli vašeg tima, ili ju je administrator isključio."
     ]
   },
+  "profiles": {
+    "title": "Profili modela",
+    "text": [
+      "U odjeljku <strong>Superkorisnici</strong> → <strong>Profili modela</strong> odaberite <strong>Novi profil</strong>. Imenujte zadatak, odaberite model i pritisnite <strong>Izradi profil</strong>.",
+      "Ako se popis modela ne učita, pritisnite <strong>Pokušaj ponovno</strong>. Skica ostaje sačuvana. Postojeći profili spremaju se automatski. Nakon ponovnog pokušaja spremanja provjerite odgovara li položaj prekidača za ponudu profila vašem odabiru."
+    ]
+  },
   "prices": {
     "title": "Koliko košta razina",
     "text": [

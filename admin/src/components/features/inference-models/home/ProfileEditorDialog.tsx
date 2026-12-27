@@ -7,6 +7,7 @@ import { Dialog } from '../../../shared/Dialog'
 import { FormActions, FormError } from '../../../shared/FormActions'
 import { FormField } from '../../../shared/FormField'
 import { Input, Textarea } from '../../../shared/FormControls'
+import { QueryState, type QueryStateProps } from '../../../shared/QueryState'
 import { SaveStatus } from '../../../shared/SaveStatus'
 import { ModelCombobox } from '../../agents/designer/ModelCombobox'
 import type { ProfileEdit, ProfileModelOption } from './ModelProfilesScreen'
@@ -19,13 +20,14 @@ const asOption = (option: ProfileModelOption): AgentModelOption => ({ ...option,
 /**
  * One profile's editor. A profile that exists saves as it changes
  * (docs/standards/design-system.md → "Settings save as they change"): a typed
- * field when it is left, the note once it has rested, the model when it is
+ * field after a pause or when it is left, the model when it is
  * chosen, the switch when it is pressed — the whole profile each time, since
  * that is what the route takes — and the dialog only closes. A new profile
  * does not exist until **Create profile**.
  */
-export const ProfileEditorDialog = ({ editor, models, onClose, onSave }: {
+export const ProfileEditorDialog = ({ editor, modelQuery, models, onClose, onSave }: {
   editor: ProfileEditorTarget
+  modelQuery: QueryStateProps['query'] | undefined
   models: ProfileModelOption[]
   onClose: () => void
   /** Writes the profile; rejects with the server's refusal. */
@@ -33,7 +35,7 @@ export const ProfileEditorDialog = ({ editor, models, onClose, onSave }: {
 }) => {
   const { t } = useTranslation('aiModels')
   const { t: commonT } = useTranslation('common')
-  const { draft, creating, autosave, change, create, existing, flush, leave, refusal, complete }
+  const { draft, creating, change, create, existing, flush, refusal, complete, retry, state }
     = useProfileEditor(editor, onClose, onSave)
   const options = models.map(asOption)
   const selected = draft.model
@@ -43,8 +45,9 @@ export const ProfileEditorDialog = ({ editor, models, onClose, onSave }: {
       })
     : null
   const typed = (field: 'dataHandling' | 'intendedUses' | 'latencyExpectation' | 'limitations' | 'name') => ({
-    onBlur: leave,
-    onChange: (event: { target: { value: string } }) => change({ [field]: event.target.value }, 'onLeave'),
+    disabled: creating,
+    onBlur: flush,
+    onChange: (event: { target: { value: string } }) => change({ [field]: event.target.value }, 'rest'),
     value: draft[field],
   })
 
@@ -61,7 +64,7 @@ export const ProfileEditorDialog = ({ editor, models, onClose, onSave }: {
         noValidate
         onSubmit={(event) => {
           event.preventDefault()
-          if (existing) leave()
+          if (existing) flush()
           else create()
         }}
       >
@@ -72,25 +75,32 @@ export const ProfileEditorDialog = ({ editor, models, onClose, onSave }: {
         >
           <Input maxLength={100} required {...typed('name')} />
         </FormField>
-        <FormField
-          help={editor.multiStage ? t('profiles.editor.multiStage') : t('profiles.editor.modelHelp')}
-          // Pinned to the combobox's own id, so the label names the control.
-          id="profile-model"
-          label={t('profiles.editor.model')}
-          required
-        >
-          <ModelCombobox
-            disabled={editor.multiStage}
-            emptyLabel={t('profiles.editor.noModelMatches')}
+        {!editor.multiStage && modelQuery && (modelQuery.isLoading || modelQuery.isError) ? (
+          <QueryState className="py-2" errorLabel={t('plan.catalogueUnavailable')}
+            loadingLabel={t('plan.loading')} query={modelQuery}>
+            {() => null}
+          </QueryState>
+        ) : (
+          <FormField
+            help={editor.multiStage ? t('profiles.editor.multiStage') : t('profiles.editor.modelHelp')}
             id="profile-model"
-            onSelect={(option) => change({ model: option.model, provider: option.provider }, 'now')}
-            options={options}
-            placeholder={t('profiles.editor.chooseModel')}
-            value={selected}
-          />
-        </FormField>
+            label={t('profiles.editor.model')}
+            required
+          >
+            <ModelCombobox
+              disabled={creating || editor.multiStage}
+              emptyLabel={t('profiles.editor.noModelMatches')}
+              id="profile-model"
+              onSelect={(option) => change({ model: option.model, provider: option.provider }, 'now')}
+              options={options}
+              placeholder={t('profiles.editor.chooseModel')}
+              value={selected}
+            />
+          </FormField>
+        )}
         <FormField help={t('profiles.editor.whenHelp')} label={t('profiles.editor.when')}>
-          <Textarea onBlur={flush} onChange={(event) => change({ guidance: event.target.value }, 'rest')} rows={3}
+          <Textarea disabled={creating} onBlur={flush}
+            onChange={(event) => change({ guidance: event.target.value }, 'rest')} rows={3}
             value={draft.guidance} />
         </FormField>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -114,13 +124,14 @@ export const ProfileEditorDialog = ({ editor, models, onClose, onSave }: {
           </div>
           <Switch
             checked={draft.enabled}
+            disabled={creating}
             label={t(draft.enabled ? 'profiles.editor.offerOff' : 'profiles.editor.offerOn')}
             onChange={(enabled) => change({ enabled }, 'now')}
           />
         </div>
         {existing ? (
           <>
-            <SaveStatus error={refusal} onRetry={autosave.retry} state={autosave.state} />
+            <SaveStatus error={refusal} onRetry={retry} state={state} />
             <FormActions>
               <button className="admin-button admin-button-secondary" onClick={onClose} type="button">
                 {commonT('close')}

@@ -50,6 +50,13 @@
       "Ní féidir leibhéal a thaispeánann <strong>Ní thairgtear anseo.</strong> a roghnú: níl samhail socraithe dó san áit a ritheann samhlacha do fhoirne, nó tá riarthóir tar éis é a chasadh as."
     ]
   },
+  "profiles": {
+    "title": "Próifílí samhlacha",
+    "text": [
+      "Faoi <strong>Ollúsáideoirí</strong> → <strong>Próifílí samhlacha</strong>, roghnaigh <strong>Próifíl nua</strong>. Cuir ainm ar an tasc, roghnaigh samhail agus brúigh <strong>Cruthaigh próifíl</strong>.",
+      "Mura lódáiltear liosta na samhlacha, brúigh <strong>Bain triail eile as</strong>. Coinneofar do dhréacht. Sábháiltear próifílí atá ann cheana go huathoibríoch. Tar éis duit triail eile a bhaint as sábháil, seiceáil go bhfuil an lasc chun an phróifíl a thairiscint sa suíomh a roghnaigh tú."
+    ]
+  },
   "prices": {
     "title": "Cad a chosnaíonn leibhéal",
     "text": [

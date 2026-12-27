@@ -50,6 +50,13 @@
       "Taset, mis näitab <strong>Siin ei ole pakutud.</strong>, ei saa valida: selle jaoks pole seadistatud mudelit seal, kus sinu meeskonna mudelid töötavad, või administraator on selle välja lülitanud."
     ]
   },
+  "profiles": {
+    "title": "Mudeliprofiilid",
+    "text": [
+      "Valige jaotises <strong>Superkasutajad</strong> → <strong>Mudeliprofiilid</strong> suvand <strong>Uus profiil</strong>. Andke ülesandele nimi, valige mudel ja vajutage <strong>Loo profiil</strong>.",
+      "Kui mudelite loendit ei laadita, vajutage <strong>Proovi uuesti</strong>. Mustand jääb alles. Olemasolevad profiilid salvestatakse automaatselt. Pärast uut salvestuskatset kontrollige, kas profiili pakkumise lüliti asend vastab teie valikule."
+    ]
+  },
   "prices": {
     "title": "Mis maksab tase",
     "text": [

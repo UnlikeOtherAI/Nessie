@@ -50,6 +50,13 @@
       "Poziomu, przy którym widać <strong>Tu niedostępne.</strong>, nie da się wybrać: nie ma dla niego skonfigurowanego modelu tam, gdzie działają modele twojego zespołu, albo administrator go wyłączył."
     ]
   },
+  "profiles": {
+    "title": "Profile modeli",
+    "text": [
+      "W sekcji <strong>Superużytkownicy</strong> → <strong>Profile modeli</strong> wybierz <strong>Nowy profil</strong>. Nazwij zadanie, wybierz model i naciśnij <strong>Utwórz profil</strong>.",
+      "Jeśli lista modeli się nie wczyta, naciśnij <strong>Spróbuj ponownie</strong>. Szkic pozostanie bez zmian. Istniejące profile zapisują się automatycznie. Po ponownej próbie zapisu sprawdź, czy przełącznik udostępniania profilu jest ustawiony zgodnie z Twoim wyborem."
+    ]
+  },
   "prices": {
     "title": "Ile kosztuje poziom",
     "text": [

@@ -50,6 +50,13 @@
       "Et nivå som viser <strong>Ikke tilbudt her.</strong> kan ikke velges: ingen modell er satt opp for det der teamets modeller kjører, eller en administrator har slått det av."
     ]
   },
+  "profiles": {
+    "title": "Modellprofiler",
+    "text": [
+      "Velg <strong>Ny profil</strong> under <strong>Superbrukere</strong> → <strong>Modellprofiler</strong>. Gi oppgaven et navn, velg en modell og trykk på <strong>Opprett profil</strong>.",
+      "Hvis modellisten ikke lastes inn, trykker du på <strong>Prøv igjen</strong>. Utkastet beholdes. Endringer i eksisterende profiler lagres automatisk. Når du har prøvd å lagre på nytt, kontrollerer du at bryteren for å tilby profilen står slik du valgte."
+    ]
+  },
   "prices": {
     "title": "Hva et nivå koster",
     "text": [

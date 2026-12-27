@@ -50,6 +50,13 @@
       "Nivo koji prikazuje <strong>Ovde nije ponuđeno.</strong> ne može da se izabere: za njega nije podešen model tamo gde rade modeli vašeg tima, ili ga je administrator isključio."
     ]
   },
+  "profiles": {
+    "title": "Profili modela",
+    "text": [
+      "U odeljku <strong>Superkorisnici</strong> → <strong>Profili modela</strong> izaberite <strong>Novi profil</strong>. Imenujte zadatak, izaberite model i pritisnite <strong>Napravi profil</strong>.",
+      "Ako se lista modela ne učita, pritisnite <strong>Pokušaj ponovo</strong>. Nacrt ostaje sačuvan. Promene postojećih profila čuvaju se automatski. Posle ponovnog pokušaja čuvanja proverite da li položaj prekidača za ponudu profila odgovara vašem izboru."
+    ]
+  },
   "prices": {
     "title": "Koliko košta nivo",
     "text": [

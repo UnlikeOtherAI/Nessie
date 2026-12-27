@@ -50,6 +50,13 @@
       "Un nivel que muestra <strong>No se ofrece aquí.</strong> no se puede elegir: no hay ningún modelo configurado para él donde funcionan los modelos de tu equipo, o un administrador lo ha desactivado."
     ]
   },
+  "profiles": {
+    "title": "Perfiles de modelos",
+    "text": [
+      "En <strong>Superusuarios</strong> → <strong>Perfiles de modelos</strong>, selecciona <strong>Nuevo perfil</strong>. Ponle nombre a la tarea, elige un modelo y pulsa <strong>Crear perfil</strong>.",
+      "Si no se carga la lista de modelos, pulsa <strong>Reintentar</strong>. Se conservará el borrador. Los perfiles existentes se guardan automáticamente. Si vuelves a intentar guardar, comprueba que el interruptor para ofrecer el perfil refleja tu elección."
+    ]
+  },
   "prices": {
     "title": "Cuánto cuesta cada nivel",
     "text": [
