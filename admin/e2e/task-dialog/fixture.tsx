@@ -243,7 +243,9 @@ const get = async (path: string) => {
   if (route === `/api/v1/tasks/projects/${OTHER_PROJECT}/boards`) return [soloBoard]
   if (route === `/api/v1/tasks/projects/${OTHER_PROJECT}/boards/${SOLO_BOARD}/labels`) return { labels: [] }
   if (route === `/api/v1/tasks/projects/${PROJECT}/fields`) return []
-  if (route === `/api/v1/tasks/projects/${PROJECT}/boards`) return structuredClone([board, otherBoard])
+  if (route === `/api/v1/tasks/projects/${PROJECT}/boards`) {
+    return structuredClone(params.has('archivedResearch') ? [board] : [board, otherBoard])
+  }
   if (route === `/api/v1/tasks/projects/${PROJECT}/labels`) return { labels: [...labels, ...otherBoardLabels] }
   if (route === `/api/v1/tasks/projects/${PROJECT}/boards/${BOARD}/labels`) return { labels }
   if (route === `/api/v1/tasks/projects/${PROJECT}/boards/${OTHER_BOARD}/labels`) return { labels: otherBoardLabels }

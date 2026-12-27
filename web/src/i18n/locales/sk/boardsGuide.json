@@ -93,7 +93,7 @@
       "Vyberte <strong>Vytvoriť úlohu</strong>. Tiket sa objaví v prvom stĺpci nástenky. Otvorte tiket, aby ste mohli vyplniť vlastné polia alebo ho presunúť do iného stĺpca."
     ],
     "after": [
-      "Ak zatvoríte dialóg skôr, než vytvoríte tiket, váš koncept sa uchová na ďalší raz. Ak Nessie nedokáže potvrdiť vytvorenie tiketu, pred ďalším pokusom skontrolujte nástenku, aby ste tiket nevytvorili dvakrát."
+      "Ak zatvoríte dialóg skôr, než vytvoríte tiket, váš koncept sa uchová na ďalší raz. Ak Nessie nedokáže potvrdiť vytvorenie tiketu, pred ďalším pokusom skontrolujte nástenku, aby ste tiket nevytvorili dvakrát. Ak sa nástenka zmení, znova vyberte štítky, typ a epik."
     ]
   },
   "ticketNumbers": {

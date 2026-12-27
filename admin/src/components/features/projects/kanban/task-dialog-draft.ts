@@ -11,6 +11,8 @@ export type TaskDraft = {
   detail: string
   due: string
   fieldValues: Record<string, unknown>
+  /** The board these choices belong to when the draft has a destination picker. */
+  choicesBoardId?: string
   /** The ticket's labels, replace-set on save. */
   labelIds: string[]
   /** What the ticket is on its home board; null is "No type". */
@@ -25,6 +27,26 @@ export type TaskDraft = {
 }
 
 export type PatchTaskDraft = (patch: Partial<TaskDraft>) => void
+
+/** Fixed destinations already have their own draft slot. A global draft can
+ * reopen on a different board if the old one was archived, moved or revoked. */
+export const draftForTicketBoard = (draft: TaskDraft, boardId: string | null | undefined): TaskDraft => {
+  if (boardId === undefined || (boardId && draft.choicesBoardId === boardId)) return draft
+  if (!draft.labelIds?.length && !draft.typeId && !draft.parentTaskId) return draft
+  return { ...draft, labelIds: [], typeId: null, parentTaskId: null, choicesBoardId: undefined }
+}
+
+export const patchTicketDraft = (
+  draft: TaskDraft, patch: Partial<TaskDraft>, boardId: string | null | undefined,
+): TaskDraft => {
+  // Typing while the board list is loading must not destroy restorable choices.
+  if (boardId === undefined || !('labelIds' in patch || 'typeId' in patch || 'parentTaskId' in patch)) {
+    return { ...draft, ...patch }
+  }
+  const next = { ...draftForTicketBoard(draft, boardId), ...patch }
+  next.choicesBoardId = boardId && (next.labelIds?.length || next.typeId || next.parentTaskId) ? boardId : undefined
+  return next
+}
 
 /**
  * Storage entity for an unsent new-task draft.

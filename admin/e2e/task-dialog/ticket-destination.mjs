@@ -35,3 +35,46 @@ export const checkSiblingDestination = async (page, { board, otherBoard, project
   assert.deepEqual(await read(destinationKey), { boardId: otherBoard, projectId: project })
   await page.close()
 }
+
+export const checkDraftDestination = async (open, context, board, otherBoard) => {
+  const ticket = async query => {
+    const page = await open(context, `scenario=ticket${query}`)
+    await page.locator(`[data-ticket-team="${first.context.teamId}"]`).waitFor({ state: 'attached' })
+    const dialog = page.getByRole('dialog', { name: 'New task' })
+    const chooseLabel = async name => {
+      await dialog.getByRole('combobox', { name: 'Labels' }).press('ArrowDown')
+      await page.getByRole('listbox', { name: 'Labels' }).getByRole('option', { name, exact: true }).click()
+      await dialog.getByRole('button', { name: `Remove ${name}`, exact: true }).waitFor()
+      await dialog.getByRole('textbox', { name: 'Title' }).focus()
+    }
+    return { page, dialog, chooseLabel }
+  }
+  const title = 'Schedule a checkout interview'
+  const start = await ticket('')
+  await start.dialog.getByRole('combobox', { name: 'Board' }).selectOption(otherBoard)
+  await start.dialog.getByRole('textbox', { name: 'Title' }).fill(title)
+  await start.chooseLabel('Interview')
+  await start.page.waitForFunction(name => Object.entries(localStorage).some(([key, value]) => {
+    if (!key.endsWith(':draft:task:new:global')) return false
+    const draft = JSON.parse(value)
+    return draft.title === name && draft.labelIds.length === 1
+  }), title)
+  await start.page.close()
+
+  const same = await ticket('&keep=1')
+  await same.dialog.getByRole('button', { name: 'Remove Interview', exact: true }).waitFor()
+  assert.equal(await same.dialog.getByRole('combobox', { name: 'Board' }).inputValue(), otherBoard)
+  await same.page.close()
+
+  const moved = await ticket('&keep=1&archivedResearch=1')
+  await moved.chooseLabel('Bug')
+  assert.equal(await moved.dialog.getByRole('combobox', { name: 'Board' }).count(), 0)
+  assert.equal(await moved.dialog.getByRole('textbox', { name: 'Title' }).inputValue(), title)
+  await moved.dialog.getByRole('button', { name: 'Create task' }).click()
+  await moved.page.waitForFunction(() => window.taskDialogCreated)
+  const creates = await moved.page.evaluate(() => window.taskDialogCalls.filter(call =>
+    call.method === 'POST' && call.path === '/api/v1/tasks'))
+  assert.deepEqual(creates.map(({ body }) => [body.boardId, body.labelIds]),
+    [[board, ['50000000-0000-4000-8000-000000000001']]], 'only the new board’s label is sent')
+  await moved.page.close()
+}

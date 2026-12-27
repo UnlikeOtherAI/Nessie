@@ -93,7 +93,7 @@
       "Odaberite <strong>Stvori zadatak</strong>. Zadatak se pojavljuje u prvom stupcu ploče. Otvorite zadatak da biste ispunili prilagođena polja ili ga premjestili u drugi stupac."
     ],
     "after": [
-      "Ako zatvorite prozor prije stvaranja zadatka, vaš nacrt se čuva za sljedeći put. Ako Nessie ne može potvrditi da je zadatak izrađen, provjerite ploču prije novog pokušaja kako ne biste izradili duplikat."
+      "Ako zatvorite prozor prije stvaranja zadatka, vaš nacrt se čuva za sljedeći put. Ako Nessie ne može potvrditi da je zadatak izrađen, provjerite ploču prije novog pokušaja kako ne biste izradili duplikat. Ako se ploča promijeni, ponovno odaberite oznake, vrstu i epic."
     ]
   },
   "ticketNumbers": {

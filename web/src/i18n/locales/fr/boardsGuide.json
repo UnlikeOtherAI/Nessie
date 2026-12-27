@@ -93,7 +93,7 @@
       "Choisissez <strong>Créer la tâche</strong>. Le ticket apparaît dans la première colonne du tableau. Ouvrez le ticket pour remplir les champs personnalisés ou le déplacer vers une autre colonne."
     ],
     "after": [
-      "Si vous fermez la fenêtre avant de créer le ticket, votre brouillon est conservé pour la prochaine fois. Si Nessie ne peut pas confirmer la création du ticket, vérifiez le tableau avant de réessayer pour éviter un doublon."
+      "Si vous fermez la fenêtre avant de créer le ticket, votre brouillon est conservé pour la prochaine fois. Si Nessie ne peut pas confirmer la création du ticket, vérifiez le tableau avant de réessayer pour éviter un doublon. Si le tableau change, choisissez à nouveau les libellés, le type et l’epic."
     ]
   },
   "ticketNumbers": {
