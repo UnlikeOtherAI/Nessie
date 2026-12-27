@@ -234,7 +234,7 @@
       "title": "Kode halaman, dan halaman yang sudah Anda miliki",
       "text": [
         "Di sini, satu situs web adalah satu file HTML. <strong>Code</strong> menampilkan HTML-nya di editor, dan <strong>Side by side</strong> menampilkan kode dan halaman bersamaan, dengan halaman diperbarui saat Anda mengetik.",
-        "Unggah file HTML untuk mengerjakan halaman yang sudah Anda miliki. Untuk menggantinya dengan versi yang direvisi, pilih <strong>Upload new version…</strong> dari menu file. Tautan dan riwayat versi tetap tersimpan.",
+        "Unggah file HTML untuk mengerjakan halaman yang sudah Anda miliki. Untuk menggantinya dengan versi yang direvisi, pilih <strong>Upload new version…</strong> dari menu file. Tautan dan riwayat versi tetap tersimpan. Jika berkas HTML gagal dimuat di browser, tekan <strong>Coba lagi</strong> untuk membukanya tanpa meninggalkan halaman.",
         "Saat orang lain membuka file, foto profil mereka muncul di bilah di atasnya, beserta nama siapa pun yang sedang mengubahnya, termasuk agen. Perubahan mereka muncul begitu disimpan.",
         "Jika dua orang mengedit bagian yang sama, penyimpanan otomatis dijeda. Tinjau kedua perubahan di tampilan kode, lalu coba simpan lagi."
       ]

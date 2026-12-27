@@ -234,7 +234,7 @@
       "title": "Koda strani in strani, ki jih že imate",
       "text": [
         "Spletno mesto je tu ena datoteka HTML. <strong>Code</strong> prikaže njen HTML v urejevalniku, <strong>Side by side</strong> pa prikaže kodo in stran skupaj, pri čemer se stran posodablja, medtem ko tipkate.",
-        "Naložite datoteko HTML, če želite delati na strani, ki jo že imate. Če jo želite zamenjati s popravljeno, v meniju datoteke izberite <strong>Upload new version…</strong>. Povezava in zgodovina različic ostaneta pri datoteki.",
+        "Naložite datoteko HTML, če želite delati na strani, ki jo že imate. Če jo želite zamenjati s popravljeno, v meniju datoteke izberite <strong>Upload new version…</strong>. Povezava in zgodovina različic ostaneta pri datoteki. Če se datoteka HTML v brskalniku ne naloži, pritisnite <strong>Poskusi znova</strong>, ne da bi zapustili stran.",
         "Kadar imajo drugi datoteko odprto, se njihove slike prikažejo v vrstici nad njo, skupaj z imenom vsakega, ki jo spreminja, tudi agenta. Njihove spremembe se prikažejo, ko so shranjene.",
         "Če dve osebi urejata isti odlomek, se samodejno shranjevanje začasno ustavi. Preglejte obe spremembi v prikazu kode in poskusite znova shraniti."
       ]

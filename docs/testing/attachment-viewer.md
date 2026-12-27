@@ -28,8 +28,11 @@ errors remain visible and retryable from the same header button.
 The Docs file action bar, HTML file menu and unavailable-preview button share
 the attachment viewer's download handling. A failure appears under the Docs
 header and clears on retry. The attachment viewer journey checks a failed PDF
-download and a byte-for-byte retry. The audio journey checks the same recovery
-from an unavailable preview.
+download and a byte-for-byte retry. For HTML, it fails both the first read
+and the menu download. Retrying the download returns the original bytes.
+Retrying the preview loads the page and enables Full-size preview. A file
+that exceeds the preview limit keeps the download guidance without Retry.
+The audio journey checks the same recovery from an unavailable preview.
 
 Browser-local authored/generated files may supply `ViewableAttachment.localBlob`
 instead of a download route. The same viewer classifies their bytes, renders

@@ -234,7 +234,7 @@
       "title": "The page’s code, and pages you already have",
       "text": [
         "A website here is one HTML file. <strong>Code</strong> shows its HTML in an editor, and <strong>Side by side</strong> shows the code and the page together, with the page updating as you type.",
-        "Upload an HTML file to work on a page you already have. To replace it with a revised one, choose <strong>Upload new version…</strong> from its file menu. The link and version history stay with the file.",
+        "Upload an HTML file to work on a page you already have. To replace it with a revised one, choose <strong>Upload new version…</strong> from its file menu. The link and version history stay with the file. If the HTML file fails to load in your browser, press <strong>Retry</strong> to open it without leaving the page.",
         "When other people have the file open, their pictures appear in the bar above it, along with the name of anyone changing it, the agent included. Their changes show up as they are saved.",
         "If two people edit the same passage, autosave pauses. Review both edits in Code, then retry the save."
       ]

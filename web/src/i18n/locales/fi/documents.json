@@ -234,7 +234,7 @@
       "title": "Sivun koodi ja jo olemassa olevat sivut",
       "text": [
         "Verkkosivusto on täällä yksi HTML-tiedosto. <strong>Code</strong> näyttää sen HTML-koodin editorissa ja <strong>Side by side</strong> näyttää koodin ja sivun yhdessä, ja sivu päivittyy kirjoittaessasi.",
-        "Lataa HTML-tiedosto, jos haluat työstää jo olemassa olevaa sivua. Korvaa se muokatulla versiolla valitsemalla tiedoston valikosta <strong>Upload new version…</strong>. Linkki ja versiohistoria säilyvät.",
+        "Lataa HTML-tiedosto, jos haluat työstää jo olemassa olevaa sivua. Korvaa se muokatulla versiolla valitsemalla tiedoston valikosta <strong>Upload new version…</strong>. Linkki ja versiohistoria säilyvät. Jos HTML-tiedosto ei lataudu selaimessa, paina <strong>Yritä uudelleen</strong>. Voit pysyä samalla sivulla.",
         "Kun muilla on tiedosto auki, heidän profiilikuvansa näkyvät sen yläpuolella olevassa palkissa sekä sen henkilön nimi, joka muuttaa tiedostoa, agentti mukaan lukien. Muutokset näkyvät, kun ne tallennetaan.",
         "Jos kaksi henkilöä muokkaa samaa kohtaa, automaattinen tallennus keskeytyy. Tarkista molemmat muutokset koodinäkymässä ja yritä tallentaa uudelleen."
       ]

@@ -234,7 +234,7 @@
       "title": "Il-kodiċi tal-paġna, u paġni li diġà għandek",
       "text": [
         "Websajt hawnhekk hija fajl HTML wieħed. <strong>Code</strong> juri l-HTML tagħha f’editur, u <strong>Side by side</strong> juri l-kodiċi u l-paġna flimkien, bil-paġna taġġorna hekk kif tikteb.",
-        "Tella’ fajl HTML biex taħdem fuq paġna li diġà għandek. Biex tibdlu b’wieħed rivedut, agħżel <strong>Upload new version…</strong> mill-menu tal-fajl. Il-link u l-istorja tal-verżjonijiet jibqgħu l-istess.",
+        "Tella’ fajl HTML biex taħdem fuq paġna li diġà għandek. Biex tibdlu b’wieħed rivedut, agħżel <strong>Upload new version…</strong> mill-menu tal-fajl. Il-link u l-istorja tal-verżjonijiet jibqgħu l-istess. Jekk il-fajl HTML ma jitgħabbiex fil-brawżer, agħfas <strong>Erġa’ pprova</strong> biex tiftħu mingħajr ma titlaq mill-paġna.",
         "Meta nies oħra jkunu fetħu l-fajl, ir-ritratti tagħhom jidhru fil-barra ta’ fuqu, flimkien mal-isem ta’ kull min qed ibiddel, inkluż l-aġent. Il-bidliet tagħhom jidhru hekk kif jiġu ssejvjati.",
         "Jekk żewġ persuni jeditjaw l-istess silta, l-iffrankar awtomatiku jieqaf temporanjament. Iċċekkja ż-żewġ bidliet fil-veduta tal-kodiċi u erġa' pprova ssejvja."
       ]

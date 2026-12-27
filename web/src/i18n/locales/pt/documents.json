@@ -234,7 +234,7 @@
       "title": "O código da página e as páginas que já tem",
       "text": [
         "Aqui, um website é um único ficheiro HTML. <strong>Code</strong> mostra o HTML dele num editor e <strong>Side by side</strong> mostra o código e a página juntos, com a página a atualizar-se enquanto escreve.",
-        "Carregue um ficheiro HTML para trabalhar numa página que já tem. Para a substituir por uma versão revista, escolha <strong>Upload new version…</strong> no menu do ficheiro. O link e o histórico de versões ficam com o ficheiro.",
+        "Carregue um ficheiro HTML para trabalhar numa página que já tem. Para a substituir por uma versão revista, escolha <strong>Upload new version…</strong> no menu do ficheiro. O link e o histórico de versões ficam com o ficheiro. Se o ficheiro HTML não carregar no navegador, prima <strong>Tentar novamente</strong> para o abrir sem sair da página.",
         "Quando outras pessoas têm o ficheiro aberto, as fotografias delas aparecem na barra acima dele, juntamente com o nome de quem o estiver a alterar, incluindo o agente. As alterações aparecem assim que são guardadas.",
         "Se duas pessoas editarem a mesma passagem, a gravação automática é interrompida. Reveja ambas as alterações na vista de código e tente gravar novamente."
       ]

@@ -234,7 +234,7 @@
       "title": "De code van de pagina, en pagina’s die je al hebt",
       "text": [
         "Een website bestaat hier uit één HTML-bestand. <strong>Code</strong> toont de HTML in een editor, en <strong>Side by side</strong> toont de code en de pagina samen, waarbij de pagina meeverandert terwijl je typt.",
-        "Upload een HTML-bestand om te werken aan een pagina die je al hebt. Om het te vervangen door een aangepaste versie kies je in het bestandsmenu <strong>Upload new version…</strong>. De link en versiegeschiedenis blijven behouden.",
+        "Upload een HTML-bestand om te werken aan een pagina die je al hebt. Om het te vervangen door een aangepaste versie kies je in het bestandsmenu <strong>Upload new version…</strong>. De link en versiegeschiedenis blijven behouden. Als het HTML-bestand niet in je browser wordt geladen, klik je op <strong>Opnieuw proberen</strong> om het op dezelfde pagina te openen.",
         "Wanneer anderen het bestand open hebben, verschijnen hun profielfoto’s in de balk erboven, samen met de naam van wie het wijzigt, ook de agent. Hun wijzigingen zijn zichtbaar zodra ze worden opgeslagen.",
         "Als twee mensen dezelfde passage bewerken, pauzeert automatisch opslaan. Bekijk beide wijzigingen in de codeweergave en probeer opnieuw op te slaan."
       ]

@@ -234,7 +234,7 @@
       "title": "Sidens kode, og sider du allerede har",
       "text": [
         "Et nettsted er her én HTML-fil. <strong>Code</strong> viser HTML-koden i en editor, og <strong>Side by side</strong> viser koden og siden sammen, der siden oppdateres mens du skriver.",
-        "Last opp en HTML-fil for å jobbe med en side du allerede har. For å erstatte den med en revidert versjon velger du <strong>Upload new version…</strong> i filmenyen. Lenken og versjonshistorikken beholdes.",
+        "Last opp en HTML-fil for å jobbe med en side du allerede har. For å erstatte den med en revidert versjon velger du <strong>Upload new version…</strong> i filmenyen. Lenken og versjonshistorikken beholdes. Hvis HTML-filen ikke lastes inn i nettleseren, trykker du på <strong>Prøv igjen</strong> uten å forlate siden.",
         "Når andre har filen åpen, vises profilbildene deres i linjen over den, sammen med navnet til hver som endrer den, inkludert agenten. Endringene deres vises etter hvert som de lagres.",
         "Hvis to personer redigerer samme avsnitt, settes automatisk lagring på pause. Se gjennom begge endringene i kodevisningen, og prøv å lagre på nytt."
       ]

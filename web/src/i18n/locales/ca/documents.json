@@ -234,7 +234,7 @@
       "title": "El codi de la pàgina i les pàgines que ja tens",
       "text": [
         "Aquí un lloc web és un únic fitxer HTML. <strong>Code</strong> mostra el seu HTML en un editor i <strong>Side by side</strong> mostra el codi i la pàgina junts, amb la pàgina que s’actualitza mentre escrius.",
-        "Puja un fitxer HTML per treballar en una pàgina que ja tens. Per substituir-la per una versió revisada, tria <strong>Upload new version…</strong> al menú del fitxer. L’enllaç i l’historial de versions es conserven.",
+        "Puja un fitxer HTML per treballar en una pàgina que ja tens. Per substituir-la per una versió revisada, tria <strong>Upload new version…</strong> al menú del fitxer. L’enllaç i l’historial de versions es conserven. Si el fitxer HTML no es carrega al navegador, prem <strong>Torna-ho a provar</strong> sense sortir de la pàgina.",
         "Quan altres persones tenen el fitxer obert, les seves fotos de perfil apareixen a la barra de sobre, juntament amb el nom de qui el canvia, també l’agent. Els seus canvis es mostren a mesura que es desen.",
         "Si dues persones editen el mateix fragment, el desament automàtic s'atura. Revisa els dos canvis a la vista de codi i torna a provar de desar."
       ]

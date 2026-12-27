@@ -234,7 +234,7 @@
       "title": "Puslapio kodas ir puslapiai, kuriuos jau turite",
       "text": [
         "Svetainė čia yra vienas HTML failas. <strong>Code</strong> rodo jo HTML kodą rengyklėje, o <strong>Side by side</strong> rodo kodą ir puslapį kartu – puslapis atsinaujina, kai rašote.",
-        "Įkelkite HTML failą, jei norite dirbti su jau turimu puslapiu. Norėdami jį pakeisti pataisytu, failo meniu pasirinkite <strong>Upload new version…</strong>. Nuoroda ir versijų istorija išlieka.",
+        "Įkelkite HTML failą, jei norite dirbti su jau turimu puslapiu. Norėdami jį pakeisti pataisytu, failo meniu pasirinkite <strong>Upload new version…</strong>. Nuoroda ir versijų istorija išlieka. Jei naršyklėje nepavyksta įkelti HTML failo, neišeidami iš puslapio paspauskite <strong>Bandyti dar kartą</strong>.",
         "Kai kiti žmonės turi atidarytą failą, virš jo esančioje juostoje rodomos jų nuotraukos kartu su tuo, kas jį keičia, įskaitant agentą. Jų pakeitimai matomi, kai tik jie išsaugomi.",
         "Jei du žmonės redaguoja tą pačią ištrauką, automatinis išsaugojimas pristabdomas. Peržiūrėkite abu pakeitimus kodo rodinyje ir bandykite išsaugoti dar kartą."
       ]

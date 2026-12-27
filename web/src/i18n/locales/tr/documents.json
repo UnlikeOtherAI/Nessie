@@ -234,7 +234,7 @@
       "title": "Sayfanın kodu ve elinizde zaten olan sayfalar",
       "text": [
         "Burada bir web sitesi tek bir HTML dosyasıdır. <strong>Code</strong> HTML’ini bir düzenleyicide gösterir, <strong>Side by side</strong> ise kodu ve sayfayı birlikte gösterir; yazdıkça sayfa güncellenir.",
-        "Elinizde zaten olan bir sayfayla çalışmak için bir HTML dosyası yükleyin. Yerine güncellenmiş bir dosya koymak için dosya menüsünden <strong>Upload new version…</strong> seçeneğine tıklayın. Bağlantı ve sürüm geçmişi korunur.",
+        "Elinizde zaten olan bir sayfayla çalışmak için bir HTML dosyası yükleyin. Yerine güncellenmiş bir dosya koymak için dosya menüsünden <strong>Upload new version…</strong> seçeneğine tıklayın. Bağlantı ve sürüm geçmişi korunur. HTML dosyası tarayıcıda yüklenmezse sayfadan ayrılmadan açmak için <strong>Yeniden dene</strong> düğmesine basın.",
         "Dosyayı başkaları da açık tutuyorsa, onların profil resimleri üstündeki çubukta, değişiklik yapan herkesin adıyla birlikte görünür; ajan da dahil. Onların değişiklikleri kaydedildikçe görünür.",
         "İki kişi aynı bölümü düzenlerse otomatik kaydetme duraklatılır. Kod görünümünde iki değişikliği de gözden geçirin ve tekrar kaydetmeyi deneyin."
       ]

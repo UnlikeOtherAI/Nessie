@@ -234,7 +234,7 @@
       "title": "El código de la página y las páginas que ya tienes",
       "text": [
         "Aquí un sitio web es un único archivo HTML. <strong>Código</strong> muestra su HTML en un editor y <strong>Lado a lado</strong> muestra el código y la página juntos, con la página actualizándose mientras escribes.",
-        "Sube un archivo HTML para trabajar en una página que ya tienes. Para sustituirla por una revisada, elige <strong>Subir nueva versión…</strong> en el menú del archivo. El enlace y el historial de versiones se conservan.",
+        "Sube un archivo HTML para trabajar en una página que ya tienes. Para sustituirla por una revisada, elige <strong>Subir nueva versión…</strong> en el menú del archivo. El enlace y el historial de versiones se conservan. Si el archivo HTML no se carga en el navegador, pulsa <strong>Reintentar</strong> para abrirlo sin salir de la página.",
         "Cuando otras personas tienen abierto el archivo, sus fotos aparecen en la barra de encima, junto con el nombre de quien lo esté cambiando, incluido el agente. Sus cambios aparecen a medida que se guardan.",
         "Si dos personas editan el mismo fragmento, se pausa el guardado automático. Revisa ambos cambios en la vista de código y vuelve a intentar guardar."
       ]

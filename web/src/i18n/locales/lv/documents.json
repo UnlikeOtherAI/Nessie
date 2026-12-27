@@ -234,7 +234,7 @@
       "title": "Lapas kods un lapas, kas jums jau ir",
       "text": [
         "Vietne šeit ir viens HTML fails. <strong>Code</strong> rāda tā HTML kodu redaktorā, bet <strong>Side by side</strong> rāda kodu un lapu kopā, un lapa atjaunojas, kamēr rakstāt.",
-        "Augšupielādējiet HTML failu, lai strādātu ar lapu, kas jums jau ir. Lai to aizstātu ar laboto, faila izvēlnē izvēlieties <strong>Upload new version…</strong>. Saite un versiju vēsture tiek saglabāta.",
+        "Augšupielādējiet HTML failu, lai strādātu ar lapu, kas jums jau ir. Lai to aizstātu ar laboto, faila izvēlnē izvēlieties <strong>Upload new version…</strong>. Saite un versiju vēsture tiek saglabāta. Ja pārlūkā neizdodas ielādēt HTML failu, nospiediet <strong>Mēģināt vēlreiz</strong>, neizejot no lapas.",
         "Kad citi ir atvēruši failu, virs tā redzamajā joslā parādās viņu profila attēli kopā ar to cilvēku vārdiem, kas to maina, ieskaitot aģentu. Viņu izmaiņas parādās, tiklīdz tās ir saglabātas.",
         "Ja divi cilvēki rediģē vienu un to pašu fragmentu, automātiskā saglabāšana tiek apturēta. Pārskatiet abas izmaiņas koda skatā un mēģiniet saglabāt vēlreiz."
       ]
