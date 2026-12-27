@@ -1,4 +1,4 @@
-import type { MessageReaction, PrismaClient } from '@prisma/client'
+import { Prisma, type MessageReaction, type PrismaClient } from '@prisma/client'
 
 import { messageReactionEvent, type PgRealtimeTransport } from '@nessie/runtime'
 
@@ -93,10 +93,13 @@ export const markWorking = async (
         agentId: input.agentId,
         emoji: WORKING_EMOJI,
         onBehalfOfUserId: input.onBehalfOfUserId ?? null,
-        message: { threadId: input.threadId },
+        message: { threadId: input.threadId, NOT: { AND: [
+          { role: 'assistant' }, { metadata: { path: ['ticketWorkStarted', 'workId'], not: Prisma.AnyNull } },
+        ] } },
         messageId: { not: input.messageId },
       },
     })
+    // A different ticket in the same conversation can have its own live run.
     if (stale.length > 0) {
       await prisma.messageReaction.deleteMany({ where: { id: { in: stale.map((row) => row.id) } } })
       for (const row of stale) {

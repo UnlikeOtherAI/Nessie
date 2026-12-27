@@ -112,18 +112,19 @@ export const readTicketActivity = async (
     // An author whose row is gone cannot be expressed, so the page asks about authors too.
     ...(draft.by && !draft.by.includes(':') ? [{ kind: 'user' as const, userId: draft.by }] : []),
   ])
-  // Authors and links share one read of the agents the page names.
+  // The comment row owns authorship. Older event payloads do not always have a by field.
+  const commentIds = options.timeline ? links.flatMap(link => link.kind === 'comment' ? [link.id] : []) : []
+  const comments = new Map((commentIds.length ? await prisma.taskComment.findMany({
+    where: { ...listableCommentWhere, taskId, id: { in: commentIds } },
+    select: { id: true, body: true, authorAgentId: true },
+  }) : []).map(row => [row.id, row]))
+  // Authors and links share the viewer-scoped agent projection, including private delegation.
   const agentIds = [
+    ...[...comments.values()].flatMap(row => row.authorAgentId ? [row.authorAgentId] : []),
     ...stated.flatMap(({ draft }) => draft.by?.startsWith(AGENT_BY) ? [draft.by.slice(AGENT_BY.length)] : []),
     ...links.flatMap((link) => link.kind === 'agent' ? [link.agentId] : []),
   ]
   const resolved = await resolveTicketHistoryLinks(prisma, viewer, task.id, links, agentIds, task.projectId, options)
-
-  // Resolve current, listable comments only. Never copy a historic body from an event.
-  const commentIds = options.timeline ? [...resolved.comments] : []
-  const comments = new Map((commentIds.length ? await prisma.taskComment.findMany({
-    where: { ...listableCommentWhere, taskId, id: { in: commentIds } }, select: { id: true, body: true },
-  }) : []).map(row => [row.id, row.body]))
 
   /** One side of a change as it is now, with the projects its name belongs to. */
   type Side = { projects: string[]; ref: ActivityRef | null }
@@ -173,12 +174,14 @@ export const readTicketActivity = async (
     }
     const commentId = draft.hidden.find(link => link.kind === 'comment')?.id
     const comment = draft.kind === 'comment_added' && commentId ? comments.get(commentId) : undefined
-    // The comment a change is about is only checked; a hidden link is always a comment.
+    const actor = actorOf(comment?.authorAgentId ? AGENT_BY + comment.authorAgentId : draft.by)
+    const display = options.timeline && actor.kind === 'agent' ? resolved.agents.get(actor.agentId) : null
     if (!draft.hidden.every((link) => link.kind === 'comment' && resolved.comments.has(link.id))) return null
     return {
       entry: {
-        id: row.id, at: row.createdAt.toISOString(), kind: draft.kind, actor: actorOf(draft.by),
-        ...(comment ? { comment } : {}),
+        id: row.id, at: row.createdAt.toISOString(), kind: draft.kind,
+        actor: actor.kind === 'agent' && display?.kind === 'agent' ? { ...actor, name: display.name } : actor,
+        ...(comment ? { comment: comment.body } : {}),
         from: sides[0]?.ref ?? null, to: sides[1]?.ref ?? null,
         added: refsOf(sides.slice(2, 2 + draft.added.length)),
         removed: refsOf(sides.slice(2 + draft.added.length)),

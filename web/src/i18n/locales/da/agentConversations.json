@@ -137,7 +137,7 @@
   },
   "ticketWork": {
     "title": "Arbejde på tickets",
-    "intro": "Under <strong>Igangværende</strong> har hvert projekt en samtale. Sagernes kort viser fremskridt uden beskeder eller markeringer af ulæste meddelelser.",
+    "intro": "Under <strong>Igangværende</strong> har hvert projekt en samtale. Sagernes kort viser fremskridt uden beskeder eller markeringer af ulæste meddelelser. Når opgaven ændres, flyttes det samme kort ned under den seneste besked. 👀 betyder, at agenten arbejder på opgaven.",
     "items": [
       "For en privat agent går kortet til ejeren, for en delt agent til den, der startede arbejdet, så længe vedkommende kan åbne projektet. Arbejde, som en delt agent selv tager op, får intet kort: det bliver i projektets kanal og på ticketet.",
       "Fold aktiviteten på kortet ud for at se kommentarer og ændringer med de nyeste øverst. Spørgsmål kommer stadig som svar.",

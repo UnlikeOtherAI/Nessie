@@ -137,7 +137,7 @@
   },
   "ticketWork": {
     "title": "Puna me biletat",
-    "intro": "Te <strong>Në vazhdim</strong>, çdo projekt ka një bisedë. Kartat e kërkesave tregojnë ecurinë pa sinjalizime ose shenja për mesazhe të palexuara.",
+    "intro": "Te <strong>Në vazhdim</strong>, çdo projekt ka një bisedë. Kartat e kërkesave tregojnë ecurinë pa sinjalizime ose shenja për mesazhe të palexuara. Kur ndryshon detyra, e njëjta kartë zhvendoset poshtë mesazhit të fundit. 👀 do të thotë që agjenti po punon për kërkesën.",
     "items": [
       "Karta shkon te pronari i agjentit nëse agjenti është privat, dhe te personi që nisi punën nëse agjenti është i përbashkët, për sa kohë që ai person mund ta hapë projektin. Puna që një agjent i përbashkët e merr vetë nuk ka kartë: mbetet në kanalin e projektit dhe te bileta.",
       "Zgjeroni aktivitetin në kartë për të parë komentet dhe ndryshimet, me më të rejat në krye. Pyetjet vazhdojnë të vijnë si përgjigje.",

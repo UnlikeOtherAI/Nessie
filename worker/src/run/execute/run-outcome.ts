@@ -29,7 +29,7 @@ import type { ExecutionDependencies, RunContext, RunPlanContext } from './types.
 import { resolveRollingWatch } from './watch-status-gate.js'
 import { isContentlessAfterReacting } from './working-marker.js'
 import { isMarkedDone } from './one-on-one-plan.js'
-import { ticketProgressDisposition } from './ticket-progress.js'
+import { changedChatTickets, ticketProgressDisposition } from './ticket-progress.js'
 import { concludesQuietly } from './channel-policy-admission.js'
 
 export type RunLoopOutcome = 'cancelled' | 'completed' | 'failed' | null
@@ -273,9 +273,10 @@ export const handleRunLoopOutcome = async (
       }) : undefined
   const reactionWasTheAnswer = isContentlessAfterReacting(input.reacted, responseText)
   const progress = reactionWasTheAnswer || mailOutcome || input.handoffLocator ? null
-    : await ticketProgressDisposition(context, input.inference.runUtility, {
-      prompt: input.prompt, responseText, invocations: input.loopResult.invocations,
+    : await ticketProgressDisposition(context, input.inference.decide, {
+      prompt: input.prompt, responseText,
     })
+  const cards = input.handoffLocator || mailOutcome ? [] : progress ?? changedChatTickets(context)
   const concludedQuietly = progress !== null || mailOutcome === 'silent'
     || (!reactionWasTheAnswer && concludesQuietly(payload, responseText, context.run.triggerId))
   const rollingWatch = concludedQuietly ? null : await resolveRollingWatch(deps, payload, context, {
@@ -299,7 +300,7 @@ export const handleRunLoopOutcome = async (
     ...(reactionWasTheAnswer ? { reactionWasTheAnswer: true } : {}),
     ...(markedDone ? { markedDone: true } : {}),
     ...(concludedQuietly ? { concludedQuietly: true } : {}),
-    ...(progress?.length ? { progress } : {}),
+    ...(cards.length ? { progress: cards } : {}),
     toolCallsUsed: input.loopResult.toolCallsUsed,
   })
   return stopped ?? 'completed'

@@ -49,8 +49,8 @@ export async function discoverImports(deps: Discovery) {
   const denied = { candidates, incomplete: true }
   if (writer.intent.environmentId !== link.environmentId || writer.intent.t3ProjectId !== link.remoteProjectId
     || writer.teamId !== link.teamId || writer.taskId !== link.taskId || writer.projectId !== link.projectId
-    || writer.organizationId !== link.organizationId || writer.workUnitId
-    || writer.pendingTurn || !link.threadId || writer.sessionId !== link.threadId
+    || writer.organizationId !== link.organizationId || writer.workUnitId || writer.pendingTurn
+    || !link.threadId || writer.sessionId !== link.threadId
     || route.isolation !== 'stock' || (await coordinationSession(db, writer))?.kind === 'session') return denied
   if (writer.withdrawnAt) {
     await endedWriter(db, writer, link)

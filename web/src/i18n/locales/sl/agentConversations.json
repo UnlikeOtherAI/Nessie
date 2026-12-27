@@ -137,7 +137,7 @@
   },
   "ticketWork": {
     "title": "Delo na nalogah",
-    "intro": "V razdelku <strong>V teku</strong> ima vsak projekt svoj pogovor. Kartice zahtevkov kažejo napredek brez obvestil ali oznak neprebranih sporočil.",
+    "intro": "V razdelku <strong>V teku</strong> ima vsak projekt svoj pogovor. Kartice zahtevkov kažejo napredek brez obvestil ali oznak neprebranih sporočil. Ko se opravilo spremeni, se ista kartica premakne pod zadnje sporočilo. 👀 pomeni, da agent dela na zahtevku.",
     "items": [
       "Pri zasebnem agentu gre kartica lastniku, pri deljenem agentu pa osebi, ki je delo začela, če lahko odpre projekt. Delo, ki ga deljeni agent prevzame sam, kartice ne dobi: ostane v kanalu projekta in na nalogi.",
       "Razširite dejavnost na kartici za ogled komentarjev in sprememb od najnovejših naprej. Vprašanja še vedno prihajajo kot odgovori.",

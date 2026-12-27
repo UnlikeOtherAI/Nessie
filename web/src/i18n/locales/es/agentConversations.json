@@ -137,7 +137,7 @@
   },
   "ticketWork": {
     "title": "Trabajo en tickets",
-    "intro": "En <strong>En curso</strong>, cada proyecto tiene una conversación. Las tarjetas de los tickets muestran el progreso sin alertas ni marcas de mensajes sin leer.",
+    "intro": "En <strong>En curso</strong>, cada proyecto tiene una conversación. Las tarjetas de los tickets muestran el progreso sin alertas ni marcas de mensajes sin leer. Cuando cambia el ticket, la misma tarjeta se mueve debajo del último mensaje. 👀 indica que el agente está trabajando en el ticket.",
     "items": [
       "La tarjeta va al propietario del agente si el agente es privado, y a la persona que inició el trabajo si es compartido, siempre que pueda abrir el proyecto. El trabajo que un agente compartido retoma por su cuenta no recibe tarjeta: se queda en el canal del proyecto y en el ticket.",
       "Despliega la actividad de la tarjeta para ver los comentarios y los cambios más recientes primero. Las preguntas siguen llegando como respuestas.",

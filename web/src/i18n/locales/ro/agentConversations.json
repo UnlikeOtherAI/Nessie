@@ -137,7 +137,7 @@
   },
   "ticketWork": {
     "title": "Lucrul la tichete",
-    "intro": "În <strong>În curs</strong>, fiecare proiect are o conversație. Cardurile tichetelor arată progresul fără alerte sau marcaje pentru mesaje necitite.",
+    "intro": "În <strong>În curs</strong>, fiecare proiect are o conversație. Cardurile tichetelor arată progresul fără alerte sau marcaje pentru mesaje necitite. Când se modifică tichetul, același card se mută sub ultimul mesaj. 👀 înseamnă că agentul lucrează la tichet.",
     "items": [
       "Cardul ajunge la proprietar în cazul unui agent privat și la persoana care a pornit lucrul în cazul unui agent partajat, dacă poate deschide proiectul. Lucrul pe care un agent partajat îl preia singur nu primește card: rămâne în canalul proiectului și pe tichet.",
       "Extinde activitatea pe card pentru a vedea comentariile și modificările, începând cu cele mai recente. Întrebările sosesc în continuare ca răspunsuri.",

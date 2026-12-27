@@ -137,7 +137,7 @@
   },
   "ticketWork": {
     "title": "Travail sur les tickets",
-    "intro": "Sous <strong>En cours</strong>, chaque projet a sa conversation. Les fiches des tickets indiquent l’avancement sans alerte ni pastille de message non lu.",
+    "intro": "Sous <strong>En cours</strong>, chaque projet a sa conversation. Les fiches des tickets indiquent l’avancement sans alerte ni pastille de message non lu. Quand le ticket change, la même carte se déplace sous le dernier message. 👀 indique que l’agent travaille sur le ticket.",
     "items": [
       "La carte va au propriétaire de l’agent pour un agent privé, et à la personne qui a lancé le travail pour un agent partagé, à condition que cette personne puisse ouvrir le projet. Le travail qu’un agent partagé prend de lui-même ne reçoit pas de carte : il reste dans le canal du projet et sur le ticket.",
       "Dépliez l’activité de la fiche pour voir les commentaires et les changements, les plus récents en premier. Les questions arrivent toujours sous forme de réponses.",

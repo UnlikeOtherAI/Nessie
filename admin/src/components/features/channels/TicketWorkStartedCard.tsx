@@ -44,7 +44,7 @@ const StartedWork = ({ projectedReceipt, taskId, workId }: {
   const [expanded, setExpanded] = useState(false)
   useTranscriptRowRetention(open || expanded)
   const task = tasks.isError ? undefined : tasks.data?.find(row => row.id === taskId)
-  const record = task && !work.isError && work.data?.records.find(row => row.id === workId)
+  const record = task && !work.isError ? work.data?.records.find(row => row.id === workId) : undefined
   return (
     <QueryChatCard
       className="grid grid-cols-1 gap-2"
@@ -53,26 +53,24 @@ const StartedWork = ({ projectedReceipt, taskId, workId }: {
       errorLabel={t('ticketWorkStarted.loadFailed')}
       footer={(
         <>
-          {record ? <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-xs" data-work-status={record.status}>
-            <span className="inline-flex items-center gap-1.5">
-              <span aria-hidden className="h-2 w-2 shrink-0 rounded-full"
-                style={{ background: TICKET_WORK_STATUS_DOT[record.status] }} />
-              {t('ticketWorkStarted.status', { status: ticketWorkStatusLabel(record.status) })}
-            </span>
-            {record.thread ? <Link className="font-semibold text-[color:var(--lnk)] hover:underline"
+          {task ? <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-xs">
+            {record ? (
+              <span className="inline-flex items-center gap-1.5" data-work-status={record.status}>
+                <span aria-hidden className="h-2 w-2 shrink-0 rounded-full"
+                  style={{ background: TICKET_WORK_STATUS_DOT[record.status] }} />
+                {t('ticketWorkStarted.status', { status: ticketWorkStatusLabel(record.status) })}
+              </span>
+            ) : null}
+            {record?.thread ? <Link className="font-semibold text-[color:var(--lnk)] hover:underline"
               to={`/channels/${encodeURIComponent(record.thread.channelId)}/threads/${encodeURIComponent(record.thread.id)}`}>
               {t('ticketWorkStarted.openThread')}
             </Link> : null}
+            <button aria-expanded={expanded} type="button" onClick={() => setExpanded(value => !value)}
+              className="inline-flex items-center gap-1 font-semibold text-[color:var(--lnk)] hover:underline focus-visible:underline pointer-coarse:min-h-11">
+              {projects('taskDialog.activityTab')}<Icon name={expanded ? 'chevronDown' : 'chevronRight'} size="xs" />
+            </button>
           </div> : null}
-          {task ? (
-            <div className="min-w-0 border-t border-[var(--sep)] pt-1">
-              <button aria-expanded={expanded} className="admin-button admin-button-secondary admin-button-compact"
-                onClick={() => setExpanded(value => !value)} type="button">
-                <Icon name={expanded ? 'chevronDown' : 'chevronRight'} size="xs" />{projects('taskDialog.activityTab')}
-              </button>
-              {expanded ? <TicketTimeline taskId={taskId} /> : null}
-            </div>
-          ) : null}
+          {task && expanded ? <TicketTimeline taskId={taskId} /> : null}
           {task && open ? <TicketDialogOverChat
             onClose={() => setOpen(false)}
             readOnly={projectedReceipt}

@@ -137,7 +137,7 @@
   },
   "ticketWork": {
     "title": "Tikettityö",
-    "intro": "Kohdassa <strong>Käynnissä</strong> jokaisella projektilla on oma keskustelu. Tikettikortit näyttävät edistymisen ilman ilmoituksia tai lukemattomien viestien merkkejä.",
+    "intro": "Kohdassa <strong>Käynnissä</strong> jokaisella projektilla on oma keskustelu. Tikettikortit näyttävät edistymisen ilman ilmoituksia tai lukemattomien viestien merkkejä. Kun tehtävä muuttuu, sama kortti siirtyy uusimman viestin alle. 👀 kertoo, että agentti työskentelee tehtävän parissa.",
     "items": [
       "Yksityisellä agentilla kortti menee omistajalle, jaetulla agentilla työn aloittaneelle, kunhan tämä voi avata projektin. Työ, jonka jaettu agentti ottaa omatoimisesti, ei saa korttia: se pysyy projektin kanavalla ja tiketissä.",
       "Avaa kortin tapahtumat nähdäksesi kommentit ja muutokset uusimmasta alkaen. Kysymykset tulevat edelleen vastauksina.",

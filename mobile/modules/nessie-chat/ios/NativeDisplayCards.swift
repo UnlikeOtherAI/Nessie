@@ -207,6 +207,7 @@ private struct MailDoorwayCard: View {
 
 /// Started-work acknowledgement rendered natively from `/api/v1/tasks?ids=` and `/api/v1/tasks/:id/work`.
 private struct TicketWorkStartedCard: View {
+  @Environment(\.nessieStrings) private var strings
   @EnvironmentObject private var palette: ChatPalette
   let card: ChatCardContext
   @State private var task: ChatValue?
@@ -220,10 +221,9 @@ private struct TicketWorkStartedCard: View {
   private var taskID: String { started["taskId"].text }
   private var workID: String { started["workId"].text }
 
-  /// Refresh while work is live or the card tracks the ticket alone.
-  private var polling: Bool {
-    guard let record else { return task != nil && workID.isEmpty }
-    return TicketWorkWords.isLive(record["status"].text)
+  // The same message moves on every journal update, including after work ends.
+  private var revision: String {
+    [taskID, workID, card.message["createdAt"].text, String(attempt)].joined(separator: "/")
   }
 
   @MainActor private func load() async {
@@ -292,14 +292,18 @@ private struct TicketWorkStartedCard: View {
         }
       }
       if let task {
-        NessieDisclosure(ticketsText("common.activity.title"), isExpanded: $expanded) {
+        NessieLink(ticketsText("common.activity.title"), icon: expanded ? .chevronDown : .chevronRight) {
+          expanded.toggle()
+        }
+        .accessibilityHint(expanded ? strings.hide : strings.show)
+        if expanded {
           CardTicketHistory(api: card.api, projectID: task["projectId"].text, taskID: taskID).id(taskID)
         }
       }
     }
-    .task(id: taskID + "/" + workID + "#" + String(attempt)) {
+    .task(id: revision) {
       await load()
-      while !Task.isCancelled, polling {
+      while !Task.isCancelled, let record, TicketWorkWords.isLive(record["status"].text) {
         do { try await Task.sleep(for: .seconds(10)) } catch { return }
         await load()
       }

@@ -73,7 +73,7 @@ internal object TicketActivityWords {
     /** Who made a change. Nobody's picture for a connected board's sync or the platform: the name says which. */
     fun author(session: PageSession, actor: JSONObject, store: TicketStore): String = when (actor.text("kind")) {
         "user" -> who("user", actor.text("userId"), store)
-        "agent" -> who("agent", actor.text("agentId"), store)
+        "agent" -> actor.text("name").ifEmpty { who("agent", actor.text("agentId"), store) }
         "delegated" -> TicketWorkWords.delegatedName(session, actor.obj("owner"))
         "source" -> session.ticket("common.activity.source")
         "system" -> session.ticket("common.activity.system")

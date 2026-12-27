@@ -15,6 +15,7 @@ import {
   type TicketWorkWakeReason,
 } from '@nessie/schemas'
 import { readStalledTickets, taskDetailSha256, ticketStallSentence } from '@nessie/team-admin'
+import { checkTicketSession } from './ticket-session-check.js'
 import { ticketReferenceNote } from '../run/ticket-reference.js'
 
 /**
@@ -295,9 +296,11 @@ const describeThreadMessage = async (
 const describeReminder = async (loader: Loader, taskId: string, reminderId: string): Promise<Described> => {
   const reminder = await loader.prisma.agentReminder.findUnique({
     where: { id: reminderId },
-    select: { note: true, createdAt: true, dueAt: true },
+    select: { note: true, createdAt: true, dueAt: true, workId: true, agentId: true },
   })
   if (!reminder) return { text: 'A reminder you set fired.', summary: 'reminder' }
+  const comparison = reminder.workId ? await checkTicketSession(loader.prisma, { organizationId: loader.organizationId,
+    projectId: loader.projectId, taskId, agentId: reminder.agentId, workId: reminder.workId }) : ''
   const set = reminder.createdAt.toISOString().slice(11, 16)
   const minutes = Math.round((reminder.dueAt.getTime() - reminder.createdAt.getTime()) / 60_000)
   const [stall] = await readStalledTickets(loader.prisma, {
@@ -308,7 +311,7 @@ const describeReminder = async (loader: Loader, taskId: string, reminderId: stri
     text: `The reminder you set at ${set} UTC to check back in ${minutes} minutes fired. Your note: `
       + `${JSON.stringify(reminder.note)}. Check what you were waiting for, then decide what to do next.`
       + (stall ? ` Nessie checked this ticket and it is not moving: ${ticketStallSentence(stall)}. Do what gets it `
-        + 'moving: continue the work, ask the person who can unblock it, or move the ticket to where it belongs.' : ''),
+        + 'moving: continue the work, ask the person who can unblock it, or move the ticket to where it belongs.' : '') + comparison,
     summary: `reminder, ${note}`,
   }
 }

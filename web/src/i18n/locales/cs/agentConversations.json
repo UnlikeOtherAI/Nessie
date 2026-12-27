@@ -137,7 +137,7 @@
   },
   "ticketWork": {
     "title": "Práce na úkolech",
-    "intro": "V části <strong>Probíhající</strong> má každý projekt vlastní konverzaci. Karty úkolů ukazují postup bez upozornění a bez zvýšení počtu nepřečtených zpráv.",
+    "intro": "V části <strong>Probíhající</strong> má každý projekt vlastní konverzaci. Karty úkolů ukazují postup bez upozornění a bez zvýšení počtu nepřečtených zpráv. Po změně úkolu se stejná karta přesune pod poslední zprávu. 👀 znamená, že agent na úkolu právě pracuje.",
     "items": [
       "U soukromého agenta jde karta jeho vlastníkovi, u sdíleného agenta tomu, kdo práci spustil, pokud může projekt otevřít. Práce, kterou si sdílený agent vezme sám, kartu nedostane: zůstává v kanálu projektu a na úkolu.",
       "Rozbalte na kartě Aktivitu. Komentáře a změny uvidíte od nejnovějších. Otázky nadále přicházejí jako odpovědi.",

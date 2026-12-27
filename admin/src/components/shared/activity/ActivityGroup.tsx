@@ -37,18 +37,18 @@ export const ActivityGroup = ({ feed, renderWork }: {
     const actor = resolveActor(kind, id)
     return { id, name: actor.named ? actor.name : someone }
   }
-  const person = (kind: 'agent' | 'user', id: string) => ({
+  const person = (kind: 'agent' | 'user', id: string, displayName?: string) => ({
     avatar: kind === 'user'
       ? <UserAvatar displayName={named(kind, id).name} size={28} token={token} userId={id} />
       : <AgentAvatar agentId={id} size={28} token={token} />,
-    name: <span title={id}>{named(kind, id).name}</span>,
+    name: <span title={id}>{displayName || named(kind, id).name}</span>,
   })
   const authorOf = (actor: ActivityActor): { avatar: ReactNode; name: ReactNode } => {
     switch (actor.kind) {
       case 'user':
         return person('user', actor.userId)
       case 'agent':
-        return person('agent', actor.agentId)
+        return person('agent', actor.agentId, actor.name)
       case 'delegated':
         return {
           avatar: (

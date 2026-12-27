@@ -10,5 +10,6 @@ await withPermissionDatabase('dev_t3', async ({ url }) => {
   pnpm(['--filter', '@nessie/worker', 'exec', 'node', '--test', '--test-concurrency=1', '--import', 'tsx',
     'test/db/dev-t3-threads.test.ts', 'test/db/ticket-work-rules.test.ts', 'test/db/ticket-work-session-merge.test.ts',
     'test/db/repository-feedback-routing.test.ts', 'test/db/ticket-work-session-reconciliation.test.ts',
+    'src/control/ticket-session-check.test.ts',
     'test/repository-feedback.test.ts', 'test/dev-ticket-publisher.test.ts'], env)
 })
