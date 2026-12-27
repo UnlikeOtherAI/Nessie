@@ -295,7 +295,7 @@
       "Ouvrez la conversation et choisissez <strong>Fichiers</strong> dans la rangée d’onglets au-dessus des messages.",
       "Les fichiers s’affichent sous forme de vignettes, les plus récents en premier. Une image s’affiche directement ; tout autre fichier affiche une icône correspondant à son type. Le nom du fichier est sous chaque vignette, et le nom complet apparaît lorsque vous le survolez.",
       "Appuyez sur une vignette pour ouvrir le fichier. Vous pouvez alors choisir <strong>Télécharger</strong> ou <strong>Enregistrer dans Documents</strong>.",
-      "Lorsqu’une conversation contient plus de fichiers qu’il n’en tient sur une page, <strong>Suivant</strong> et <strong>Précédent</strong> sous les vignettes permettent de changer de page."
+      "Lorsqu’une conversation contient plus de fichiers qu’il n’en tient sur une page, <strong>Suivant</strong> et <strong>Précédent</strong> sous les vignettes permettent de changer de page. Si une page ne se charge pas, réessayez ou revenez à la page précédente."
     ],
     "notes": [
       "Avec un agent, l’onglet couvre toutes vos conversations avec lui et leurs fils de réponses, pas seulement la conversation ouverte.",

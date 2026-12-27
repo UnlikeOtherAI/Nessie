@@ -257,6 +257,7 @@ struct ChannelDetails: View {
   @State private var rows: [ChatValue] = []
   @State private var query = ""
   @State private var cursor: String?
+  @State private var paging = NessiePagingState.more
   @State private var loaded = false
   @State private var problem: String?
 
@@ -272,19 +273,26 @@ struct ChannelDetails: View {
     url.path = "/api/v1/messaging/channels/" + channel.id + (search ? "/messages/search" : "/files")
     if search {
       url.queryItems = [.init(name: "query", value: query)]
-    } else if append, let cursor {
+    } else if append {
+      guard let cursor, paging != .loading else { return }
+      paging = .loading
       url.queryItems = [.init(name: "cursor", value: cursor)]
     }
+    defer { if paging == .loading { paging = .more } }
     do {
       if search { try await Task.sleep(nanoseconds: 250_000_000) }
       guard let path = url.string else { return }
       let page = try await api.page(path)
       try Task.checkCancellation()
       rows = (append ? rows : []) + page["data"].items
-      cursor = page["meta"]["hasMore"].yes ? page["meta"]["nextCursor"].text : nil
+      let next = page["meta"]["nextCursor"].text
+      cursor = !search && page["meta"]["hasMore"].yes && !next.isEmpty ? next : nil
+      paging = .more
       loaded = true
       problem = nil
-    } catch  where !Task.isCancelled { problem = error.localizedDescription } catch {}
+    } catch where !Task.isCancelled {
+      if append { paging = .failed(error.localizedDescription) } else { problem = error.localizedDescription }
+    } catch {}
   }
 
   var body: some View {
@@ -332,12 +340,13 @@ struct ChannelDetails: View {
             }.listRowBackground(palette.surface)
           }
         }
-        if loaded && rows.isEmpty {
+        if loaded && rows.isEmpty && cursor == nil {
           Text(L(section == "files" ? "No files yet" : "No matching messages")).foregroundStyle(
             palette.textMuted).listRowBackground(palette.surface)
         }
         if cursor != nil {
-          Button(L("Load more")) { Task { await load(append: true) } }.listRowBackground(palette.surface)
+          NessieLoadMore(paging, title: L("Load more")) { Task { await load(append: true) } }
+            .listRowBackground(palette.surface)
         }
         if let problem {
           Button(problem + " · " + L("Try again")) { Task { await load() } }

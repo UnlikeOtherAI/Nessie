@@ -44,10 +44,10 @@ internal fun ConversationMedia(
             })
         else ConversationFile(session, row)
     }
-    if (result.value != null && !result.loading && rows.isEmpty()) {
+    val cursor = next ?: conversationNext(result.value)
+    if (result.value != null && !result.loading && rows.isEmpty() && cursor.isEmpty()) {
         NessieEmptyState(copy(if (search) "No matching messages" else "No files yet"))
     }
-    val cursor = next ?: conversationNext(result.value)
     if (cursor.isNotEmpty()) {
         NessieLoadMore(if (actions.busy == "more") NessiePagingState.Loading else NessiePagingState.More, {
             actions.submit("more", copy("Try again")) {

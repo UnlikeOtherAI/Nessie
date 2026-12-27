@@ -295,7 +295,7 @@
       "Otvorite razgovor i izaberite <strong>Datoteke</strong> u redu kartica iznad poruka.",
       "Datoteke su prikazane kao pločice, najnovije prve. Slika se prikazuje sama; svaka druga datoteka prikazuje ikonu za svoj tip. Naziv datoteke je ispod svake pločice, a puni naziv se pojavljuje kada pokažete na nju.",
       "Pritisnite pločicu da otvorite datoteku. Odatle možete <strong>Preuzeti</strong> ili <strong>Sačuvati u Docs</strong>.",
-      "Kada razgovor sadrži više datoteka nego što stane na jednu stranicu, <strong>Sljedeća</strong> i <strong>Prethodna</strong> ispod pločica pomjeraju se između stranica."
+      "Kada razgovor sadrži više datoteka nego što stane na jednu stranicu, <strong>Sljedeća</strong> i <strong>Prethodna</strong> ispod pločica pomjeraju se između stranica. Ako se stranica ne učita, pokušajte ponovo ili se vratite na prethodnu stranicu."
     ],
     "notes": [
       "Uz agenta, kartica obuhvata svaki razgovor koji ste imali s njim i njihove niti odgovora, a ne samo otvoreni.",

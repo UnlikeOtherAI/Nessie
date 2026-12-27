@@ -295,7 +295,7 @@
       "Otvorte konverzáciu a vyberte <strong>Súbory</strong> v rade kariet nad správami.",
       "Súbory sa zobrazujú ako dlaždice, najnovšie ako prvé. Obrázok sa zobrazí sám; ostatné súbory majú ikonu svojho typu. Názov súboru je pod každou dlaždicou a celý názov sa zobrazí, keď nad ním podržíte ukazovateľ.",
       "Stlačením dlaždice súbor otvoríte. Odtiaľ ho môžete <strong>Stiahnuť</strong> alebo <strong>Uložiť do Dokumentov</strong>.",
-      "Ak konverzácia obsahuje viac súborov, než sa zmestí na jednu stranu, <strong>Ďalej</strong> a <strong>Späť</strong> pod dlaždicami prepínajú strany."
+      "Ak konverzácia obsahuje viac súborov, než sa zmestí na jednu stranu, <strong>Ďalej</strong> a <strong>Späť</strong> pod dlaždicami prepínajú strany. Ak sa stránka nenačíta, skúste to znova alebo sa vráťte na predchádzajúcu stránku."
     ],
     "notes": [
       "S agentom karta pokrýva každú konverzáciu, ktorú ste s ním mali, aj ich vlákna odpovedí, nielen tú, ktorá je otvorená.",

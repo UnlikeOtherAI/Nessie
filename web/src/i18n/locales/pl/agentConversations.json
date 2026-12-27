@@ -295,7 +295,7 @@
       "Otwórz rozmowę i wybierz <strong>Pliki</strong> w rzędzie kart nad wiadomościami.",
       "Pliki są pokazane jako kafelki, od najnowszych. Obrazek pokazuje się sam; każdy inny plik ma ikonę swojego typu. Nazwa pliku jest pod każdym kafelkiem, a pełna nazwa pojawia się po najechaniu kursorem.",
       "Naciśnij kafelek, aby otworzyć plik. Stamtąd możesz <strong>Pobrać</strong> go lub <strong>Zapisać w Docs</strong>.",
-      "Gdy rozmowa ma więcej plików, niż mieści się na jednej stronie, przyciski <strong>Dalej</strong> i <strong>Wstecz</strong> pod kafelkami przechodzą między stronami."
+      "Gdy rozmowa ma więcej plików, niż mieści się na jednej stronie, przyciski <strong>Dalej</strong> i <strong>Wstecz</strong> pod kafelkami przechodzą między stronami. Jeśli strona się nie załaduje, spróbuj ponownie lub wróć do poprzedniej strony."
     ],
     "notes": [
       "Przy agencie karta obejmuje wszystkie twoje rozmowy z nim i ich wątki odpowiedzi, nie tylko tę otwartą.",

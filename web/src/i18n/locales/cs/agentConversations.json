@@ -295,7 +295,7 @@
       "Otevřete konverzaci a zvolte <strong>Soubory</strong> v řadě karet nad zprávami.",
       "Soubory jsou zobrazeny jako dlaždice, od nejnovějšího. Obrázek se zobrazí sám; ostatní soubory ukazují ikonu svého typu. Název souboru je pod každou dlaždicí a úplný název se zobrazí, když na něj ukážete.",
       "Stiskněte dlaždici a soubor se otevře. Odtud můžete <strong>Stáhnout</strong> nebo <strong>Uložit do Dokumentů</strong>.",
-      "Když konverzace obsahuje více souborů, než se vejde na jednu stránku, <strong>Další</strong> a <strong>Předchozí</strong> pod dlaždicemi přepínají stránky."
+      "Když konverzace obsahuje více souborů, než se vejde na jednu stránku, <strong>Další</strong> a <strong>Předchozí</strong> pod dlaždicemi přepínají stránky. Pokud se stránka nenačte, zkuste to znovu nebo se vraťte na předchozí stránku."
     ],
     "notes": [
       "U agenta karta zahrnuje všechny konverzace, které jste s ním měli, a jejich vlákna odpovědí, nejen tu otevřenou.",

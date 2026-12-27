@@ -295,7 +295,7 @@
       "Hapni bisedën dhe zgjidhni <strong>Skedarët</strong> në rreshtin e skedave mbi mesazhet.",
       "Skedarët shfaqen si pllaka, më të rinjtë e parë. Një foto shfaqet vetvetiu; çdo skedar tjetër shfaq një ikonë të llojit të vet. Emri i skedarit është nën çdo pllakë, dhe emri i plotë shfaqet kur vendosni kursorin mbi të.",
       "Shtypni një pllakë për të hapur skedarin. Nga aty mund ta <strong>Shkarkoni</strong> ose ta <strong>Ruani në Docs</strong>.",
-      "Kur një bisedë ka më shumë skedarë se sa mund të nxënë në një faqe, <strong>Tjetra</strong> dhe <strong>E mëparshmja</strong> nën pllaka lëvizin midis faqeve."
+      "Kur një bisedë ka më shumë skedarë se sa mund të nxënë në një faqe, <strong>Tjetra</strong> dhe <strong>E mëparshmja</strong> nën pllaka lëvizin midis faqeve. Nëse një faqe nuk ngarkohet, provo përsëri ose kthehu te faqja e mëparshme."
     ],
     "notes": [
       "Me një agjent, skeda mbulon çdo bisedë që keni pasur me të dhe fijet e tyre të përgjigjeve, jo vetëm atë që është e hapur.",

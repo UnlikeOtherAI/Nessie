@@ -79,7 +79,9 @@ export const ChannelFilesPanel = ({
 
   const loading = files.query.isPending
   const empty = !loading && files.items.length === 0 && !files.canNext && !files.canPrevious
-  const paged = files.canNext || files.canPrevious
+  // A failed forward read has no trustworthy count or next cursor. Previous
+  // still works because it retraces the pages we visited, held in the URL.
+  const canNext = !files.query.isError && files.canNext
 
   return (
     <section
@@ -112,32 +114,31 @@ export const ChannelFilesPanel = ({
           query={{ isError: files.query.isError, isLoading: false, refetch: files.query.refetch }}
         >
           {() => (
-            <>
-              <ul className={FILES_GRID} data-testid="channel-files-grid">
-                {files.items.map((file) => (
-                  <li className="min-w-0" key={file.id}>
-                    <ChannelFileTile file={file} onOpen={viewer.openAttachment} token={token} />
-                  </li>
-                ))}
-              </ul>
-              {paged ? (
-                <PaginationFooter
-                  canNext={files.canNext}
-                  canPrevious={files.canPrevious}
-                  className="mt-4"
-                  label={files.label}
-                  onPageChange={files.onPageChange}
-                  onPageSizeChange={files.onPageSizeChange}
-                  page={files.page}
-                  pageCount={files.pageCount}
-                  pageSize={files.pageSize}
-                  showPageSize={false}
-                />
-              ) : null}
-            </>
+            <ul className={FILES_GRID} data-testid="channel-files-grid">
+              {files.items.map((file) => (
+                <li className="min-w-0" key={file.id}>
+                  <ChannelFileTile file={file} onOpen={viewer.openAttachment} token={token} />
+                </li>
+              ))}
+            </ul>
           )}
         </QueryState>
       )}
+      {!loading && (canNext || files.canPrevious) ? (
+        <PaginationFooter
+          canNext={canNext}
+          canPrevious={files.canPrevious}
+          className="mt-4"
+          label={files.query.isError ? '' : files.label}
+          onPageChange={files.onPageChange}
+          onPageSizeChange={files.onPageSizeChange}
+          page={files.page}
+          pageCount={files.pageCount}
+          pageSize={files.pageSize}
+          positionLabel={t('child.webSearch.pageNumber', { page: files.page + 1 })}
+          showPageSize={false}
+        />
+      ) : null}
       {viewer.attachmentViewer}
     </section>
   )

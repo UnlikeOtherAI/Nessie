@@ -295,7 +295,7 @@
       "Deschideți conversația și alegeți <strong>Fișiere</strong> din rândul de file de deasupra mesajelor.",
       "Fișierele sunt afișate ca plăci, cele mai noi primele. O imagine se arată singură; orice alt fișier are o pictogramă pentru tipul lui. Numele fișierului este sub fiecare placă, iar numele complet apare când treceți cu indicatorul peste el.",
       "Apăsați o placă ca să deschideți fișierul. De acolo îl puteți <strong>Descărca</strong> sau <strong>Salva în Docs</strong>.",
-      "Când o conversație are mai multe fișiere decât încap pe o pagină, <strong>Următorul</strong> și <strong>Anterior</strong> de sub plăci trec între pagini."
+      "Când o conversație are mai multe fișiere decât încap pe o pagină, <strong>Următorul</strong> și <strong>Anterior</strong> de sub plăci trec între pagini. Dacă o pagină nu se încarcă, încearcă din nou sau revino la pagina anterioară."
     ],
     "notes": [
       "Pentru un agent, fila cuprinde fiecare conversație pe care ați avut-o cu el și firele lor de răspuns, nu doar conversația deschisă.",

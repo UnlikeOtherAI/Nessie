@@ -295,7 +295,7 @@
       "Avaa keskustelu ja valitse viestien yläpuolella olevasta välilehtirivistä <strong>Tiedostot</strong>.",
       "Tiedostot näkyvät laattoina, uusimmat ensin. Kuva näyttää itsensä; mikä tahansa muu tiedosto näyttää tyyppinsä kuvakkeen. Tiedoston nimi on jokaisen laatan alla, ja koko nimi näkyy, kun osoitat sitä.",
       "Avaa tiedosto painamalla laattaa. Sieltä voit <strong>Lataa</strong> sen tai <strong>Tallenna Docsiin</strong>.",
-      "Kun keskustelussa on enemmän tiedostoja kuin mahtuu yhdelle sivulle, <strong>Seuraava</strong> ja <strong>Edellinen</strong> laattojen alla liikkuvat sivujen välillä."
+      "Kun keskustelussa on enemmän tiedostoja kuin mahtuu yhdelle sivulle, <strong>Seuraava</strong> ja <strong>Edellinen</strong> laattojen alla liikkuvat sivujen välillä. Jos sivu ei lataudu, yritä uudelleen tai palaa edelliselle sivulle."
     ],
     "notes": [
       "Agentin kohdalla välilehti kattaa kaikki keskustelusi sen kanssa ja niiden vastausketjut, ei vain avointa keskustelua.",

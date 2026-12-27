@@ -295,7 +295,7 @@
       "Abra a conversa e escolha <strong>Ficheiros</strong> na linha de separadores acima das mensagens.",
       "Os ficheiros são mostrados como miniaturas, do mais recente para o mais antigo. Uma imagem mostra-se a si própria; qualquer outro ficheiro mostra um ícone do seu tipo. O nome do ficheiro está sob cada miniatura, e o nome completo aparece quando aponta para ele.",
       "Carregue numa miniatura para abrir o ficheiro. A partir daí pode <strong>Transferir</strong> ou <strong>Guardar em Docs</strong>.",
-      "Quando uma conversa tem mais ficheiros do que cabem numa página, <strong>Seguinte</strong> e <strong>Anterior</strong> por baixo das miniaturas mudam de página."
+      "Quando uma conversa tem mais ficheiros do que cabem numa página, <strong>Seguinte</strong> e <strong>Anterior</strong> por baixo das miniaturas mudam de página. Se uma página não carregar, tente novamente ou volte à página anterior."
     ],
     "notes": [
       "Com um agente, o separador abrange todas as conversas que teve com ele e os respetivos fios de resposta, e não apenas a que está aberta.",

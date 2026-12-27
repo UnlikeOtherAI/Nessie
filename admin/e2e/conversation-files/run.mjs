@@ -148,7 +148,7 @@ const scenarios = {
       assert.ok(thumbnails < 39, `${label}: ${thumbnails} of 39 pictures fetched before any scrolling`)
     }
     assert.equal(await page.getByLabel('Items per page').count(), 0, `${label}: the grid has one page size`)
-    await page.getByText('Page 1 of 2', { exact: true }).waitFor()
+    await page.getByText('Page 1', { exact: true }).waitFor()
     const next = page.getByRole('button', { name: 'Next page', exact: true })
     await next.scrollIntoViewIfNeeded()
     await next.click()
@@ -158,12 +158,38 @@ const scenarios = {
     assert.ok(scrolled < 8, `${label}: a new page starts at its first tile (scrolled ${scrolled}px)`)
     await next.click()
     await tile(page, 'harbour-at-dawn-217.jpg').waitFor()
+    await page.getByText('Page 3', { exact: true }).waitFor()
     assert.equal(await tiles(page).count(), 30, `${label}: the last page holds what is left`)
     assert.ok(await next.isDisabled(), `${label}: nothing follows the last page`)
     await page.getByRole('button', { name: 'Previous page', exact: true }).click()
     await tile(page, 'harbour-at-dawn-109.jpg').waitFor()
     assert.ok((await state(page)).reads.some((path) => path.includes('limit=100') && path.includes('cursor=fixture')),
       `${label}: each page is its own read`)
+  },
+  'page-error': async (page, label) => {
+    const next = page.getByRole('button', { name: 'Next page' })
+    const previous = page.getByRole('button', { name: 'Previous page' })
+    const retry = page.getByRole('button', { name: 'Retry', exact: true })
+    await next.click()
+    await retry.waitFor()
+    assert.equal(await tiles(page).count(), 0)
+    assert.ok(await next.isDisabled(), label)
+    await previous.click()
+    await tile(page, 'harbour-at-dawn-1.jpg').waitFor()
+    await next.click()
+    await retry.click()
+    await tile(page, 'harbour-at-dawn-109.jpg').waitFor()
+    assert.equal((await state(page)).failures, 2, label)
+    assert.equal(await retry.count(), 0)
+    await next.click()
+    await tile(page, 'harbour-at-dawn-217.jpg').waitFor()
+  },
+  filtered: async (page, label) => {
+    await page.getByRole('button', { name: 'Next page' }).waitFor()
+    assert.equal(await tiles(page).count(), 0, label)
+    assert.equal(await page.getByText('You and Scout haven’t sent each other any files yet.').count(), 0)
+    await page.getByRole('button', { name: 'Next page' }).click()
+    await tile(page, 'harbour-at-dawn-109.jpg').waitFor()
   },
   empty: async (page, label) => {
     await page.getByText('You and Scout haven’t sent each other any files yet.', { exact: true }).waitFor()
@@ -220,7 +246,7 @@ try {
             if (!captureOnly && name !== 'empty') await imagesDrawn(page)
             await shoot(page, name, viewport, theme)
           } else {
-            if (name !== 'error') {
+            if (!['error', 'filtered'].includes(name)) {
               await (name === 'empty' ? panel(page) : tiles(page).first()).waitFor()
               if (name !== 'empty') await imagesDrawn(page)
               await shoot(page, name, viewport, theme)

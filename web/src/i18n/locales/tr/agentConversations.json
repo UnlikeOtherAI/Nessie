@@ -295,7 +295,7 @@
       "Sohbeti açın ve mesajların üstündeki sekme satırında <strong>Dosyalar</strong>’ı seçin.",
       "Dosyalar kutucuk olarak, en yenisi önde gösterilir. Bir resim kendi kendine görünür; diğer her dosya türünü gösteren bir simge gösterir. Dosya adı her kutucuğun altındadır ve üzerine geldiğinizde tam ad görünür.",
       "Dosyayı açmak için kutucuğa basın. Buradan <strong>İndir</strong> ya da <strong>Belgelere kaydet</strong> seçeneklerini kullanabilirsiniz.",
-      "Bir sohbet tek sayfaya sığmayacak kadar dosya içeriyorsa, kutucukların altındaki <strong>Sonraki</strong> ve <strong>Önceki</strong> sayfalar arasında geçiş yapar."
+      "Bir sohbet tek sayfaya sığmayacak kadar dosya içeriyorsa, kutucukların altındaki <strong>Sonraki</strong> ve <strong>Önceki</strong> sayfalar arasında geçiş yapar. Bir sayfa yüklenmezse tekrar deneyin veya önceki sayfaya dönün."
     ],
     "notes": [
       "Bir ajanla, sekme yalnızca açık olan değil, o ajanla yaptığınız her sohbeti ve yanıt dizilerini kapsar.",

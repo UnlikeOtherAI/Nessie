@@ -295,7 +295,7 @@
       "Odprite pogovor in izberite <strong>Datoteke</strong> v vrsti zavihkov nad sporočili.",
       "Datoteke so prikazane kot ploščice, najnovejše prve. Slika se prikaže sama; vsaka druga datoteka prikaže ikono svoje vrste. Ime datoteke je pod vsako ploščico, celotno ime pa se pokaže, ko nanjo postavite kazalec.",
       "Pritisnite ploščico, da datoteko odprete. Od tam jo lahko <strong>Prenesete</strong> ali <strong>Shranite v Docs</strong>.",
-      "Če pogovor vsebuje več datotek, kot jih gre na eno stran, <strong>Naprej</strong> in <strong>Nazaj</strong> pod ploščicami premikata med stranmi."
+      "Če pogovor vsebuje več datotek, kot jih gre na eno stran, <strong>Naprej</strong> in <strong>Nazaj</strong> pod ploščicami premikata med stranmi. Če se stran ne naloži, poskusite znova ali se vrnite na prejšnjo stran."
     ],
     "notes": [
       "Pri agentu zavihek zajema vse pogovore, ki ste jih imeli z njim, in njihove niti odgovorov, ne samo odprtega.",

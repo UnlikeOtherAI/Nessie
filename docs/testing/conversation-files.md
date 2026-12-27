@@ -17,7 +17,8 @@ access rules are in [file storage](../standards/file-storage.md#a-conversations-
 - The grid is `repeat(auto-fill, minmax(6.5rem, 1fr))` with an 8 px gap:
   thirteen tiles in a row beside the menus of a 2000 px window, and three on a
   390 px phone. One page is 100 files, the largest the server gives, and the
-  pager under the grid appears only when there is another page.
+  pager under the grid shows the current page without estimating a total.
+  A failed page still offers Previous if a previous page exists.
 - In a conversation with exactly one agent, the top line links to that agent's
   documents (`/admin/agents/:id?tab=documents`) when the agent keeps documents
   and the reader may open them (`agentDocumentsPath`). A built-in agent, the
@@ -26,6 +27,14 @@ access rules are in [file storage](../standards/file-storage.md#a-conversations-
 ## Checks
 
 Run each from the repository root. None of the browser suites runs in CI.
+
+In the conversation-files fixture, `?scenario=page-error` refuses page two
+twice. Choose Next, Previous, Next, then Retry. Page two should open, with
+page three still available. On iOS, fail the second Files read and retry
+Load more. It must reuse that cursor once and keep the first files.
+With `?scenario=filtered` the first page contains no visible files but has a
+forward cursor. Check on web, iOS and Android that there is a way to continue
+and no empty-conversation notice.
 
 | Check | Command | What it proves |
 | --- | --- | --- |
