@@ -592,7 +592,7 @@
     "title": "Spustite zoznam úloh a sledujte ho",
     "steps": [
       "Stlačte zoznam úloh v zozname, aby sa otvoril.",
-      "Vyberte <strong>Kanál na spustenie</strong> a stlačte <strong>Spustiť teraz</strong>. Agent musí byť v tom kanáli; súkromný zoznam úloh beží iba vo vašej vlastnej konverzácii s ním.",
+      "Vyberte <strong>Kanál na spustenie</strong> a stlačte <strong>Spustiť teraz</strong>. Agent musí byť v tom kanáli; súkromný zoznam úloh beží iba vo vašej vlastnej konverzácii s ním. Na okamžité spustenie si môžete vybrať len kanály, ktorých ste členom.",
       "Sledujte kroky. Každý je <strong>Čakajúce</strong>, <strong>Prebieha</strong>, <strong>Dokončené</strong>, <strong>Zlyhalo</strong> alebo <strong>Preskočené</strong>. Stav kroku môžete nastaviť sami, ak ste zoznam vytvorili, ak agenta vlastníte alebo ste vlastník či správca organizácie.",
       "Stlačte <strong>Otvoriť vlákno</strong>, ak chcete čítať konverzáciu, alebo <strong>Zrušiť zoznam úloh</strong>, ak ho chcete zastaviť."
     ],

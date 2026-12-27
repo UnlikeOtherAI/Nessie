@@ -592,7 +592,7 @@
     "title": "Een to-do uitvoeren en volgen",
     "steps": [
       "Druk op een to-do in de lijst om hem te openen.",
-      "Kies het <strong>Kanaal om in uit te voeren</strong> en druk op <strong>Nu uitvoeren</strong>. De agent moet in dat kanaal zitten; een privé-to-do draait alleen in je eigen gesprek met hem.",
+      "Kies het <strong>Kanaal om in uit te voeren</strong> en druk op <strong>Nu uitvoeren</strong>. De agent moet in dat kanaal zitten; een privé-to-do draait alleen in je eigen gesprek met hem. Om direct te starten kun je alleen kanalen kiezen waarvan je lid bent.",
       "Volg de stappen. Elke stap is <strong>In behandeling</strong>, <strong>Bezig</strong>, <strong>Voltooid</strong>, <strong>Mislukt</strong> of <strong>Overgeslagen</strong>. Je kunt de status van een stap zelf instellen als je de to-do hebt aangemaakt, de agent bezit of eigenaar of beheerder van de organisatie bent.",
       "Druk op <strong>Draad openen</strong> om het gesprek te lezen, of op <strong>To-do annuleren</strong> om hem te stoppen."
     ],

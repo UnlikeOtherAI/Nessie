@@ -592,7 +592,7 @@
     "title": "Lancer une tâche et la suivre",
     "steps": [
       "Appuyez sur une tâche dans la liste pour l’ouvrir.",
-      "Choisissez le <strong>Canal d’exécution</strong> et appuyez sur <strong>Exécuter maintenant</strong>. L’agent doit se trouver dans ce canal ; une tâche privée ne s’exécute que dans votre propre conversation avec lui.",
+      "Choisissez le <strong>Canal d’exécution</strong> et appuyez sur <strong>Exécuter maintenant</strong>. L’agent doit se trouver dans ce canal ; une tâche privée ne s’exécute que dans votre propre conversation avec lui. Pour un lancement immédiat, vous ne pouvez choisir que les canaux que vous avez rejoints.",
       "Suivez les étapes. Chacune est <strong>En attente</strong>, <strong>En cours</strong>, <strong>Terminé</strong>, <strong>Échoué</strong> ou <strong>Ignoré</strong>. Vous pouvez définir vous-même le statut d’une étape si vous avez créé la tâche, si vous êtes propriétaire de l’agent ou si vous êtes propriétaire ou administrateur de l’organisation.",
       "Appuyez sur <strong>Ouvrir le fil</strong> pour lire la conversation, ou sur <strong>Annuler la tâche</strong> pour l’arrêter."
     ],

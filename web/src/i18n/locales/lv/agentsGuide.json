@@ -592,7 +592,7 @@
     "title": "Palaidiet uzdevumu un sekojiet tam",
     "steps": [
       "Nospiediet uzdevumu sarakstā, lai to atvērtu.",
-      "Izvēlieties <strong>Kanāls, kurā palaist</strong> un nospiediet <strong>Palaist tagad</strong>. Aģentam jābūt šajā kanālā; privāts uzdevums tiek palaists tikai jūsu pašu sarunā ar to.",
+      "Izvēlieties <strong>Kanāls, kurā palaist</strong> un nospiediet <strong>Palaist tagad</strong>. Aģentam jābūt šajā kanālā; privāts uzdevums tiek palaists tikai jūsu pašu sarunā ar to. Tūlītējai palaišanai varat izvēlēties tikai kanālus, kuriem esat pievienojies.",
       "Skatiet soļus. Katrs ir <strong>Gaida</strong>, <strong>Procesā</strong>, <strong>Pabeigts</strong>, <strong>Neizdevās</strong> vai <strong>Izlaists</strong>. Soļa statusu varat iestatīt pats, ja izveidojāt uzdevumu, esat aģenta īpašnieks vai organizācijas īpašnieks vai administrators.",
       "Nospiediet <strong>Atvērt pavedienu</strong>, lai izlasītu sarunu, vai <strong>Atcelt uzdevumu</strong>, lai to apturētu."
     ],

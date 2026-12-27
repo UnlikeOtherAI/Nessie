@@ -592,7 +592,7 @@
     "title": "Jalankan daftar tugas dan ikuti",
     "steps": [
       "Tekan sebuah daftar tugas dalam daftar untuk membukanya.",
-      "Pilih <strong>Kanal untuk dijalankan</strong> dan tekan <strong>Jalankan sekarang</strong>. Agen harus berada di kanal itu; daftar tugas pribadi hanya berjalan dalam percakapan Anda sendiri dengannya.",
+      "Pilih <strong>Kanal untuk dijalankan</strong> dan tekan <strong>Jalankan sekarang</strong>. Agen harus berada di kanal itu; daftar tugas pribadi hanya berjalan dalam percakapan Anda sendiri dengannya. Untuk langsung menjalankan tugas, Anda hanya dapat memilih saluran yang sudah Anda ikuti.",
       "Pantau langkah-langkahnya. Setiap langkah berstatus <strong>Tertunda</strong>, <strong>Sedang dikerjakan</strong>, <strong>Selesai</strong>, <strong>Gagal</strong>, atau <strong>Dilewati</strong>. Anda dapat mengatur status sebuah langkah sendiri jika Anda yang membuat daftar tugasnya, memiliki agennya, atau merupakan pemilik atau admin organisasi.",
       "Tekan <strong>Buka utas</strong> untuk membaca percakapannya, atau <strong>Batalkan daftar tugas</strong> untuk menghentikannya."
     ],

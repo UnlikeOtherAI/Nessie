@@ -14,16 +14,19 @@ import {
   AGENT_TODO_STEP_TITLE_MAX,
   AGENT_TODO_TEMPLATE_DESCRIPTION_MAX,
   AGENT_TODO_TEMPLATE_NAME_MAX,
+  parseChannelId,
+  parseRunId,
   type AgentTodoRecord,
   type AgentTodoTemplateRecord,
 } from '@nessie/schemas'
 
 import { AgentTodosSetting } from '../src/components/features/agents/page/AgentConfigFields.js'
 import { TodoInstanceCard, canChangeTodo } from '../src/components/features/agents/todos/TodoInstanceCard.js'
+import { todoCanStart, todoChannels } from '../src/components/features/agents/todos/todo-detail.js'
 import { TodoTemplateCard } from '../src/components/features/agents/todos/TodoTemplateCard.js'
 import { TodoItemEditor } from '../src/components/features/agents/todos/TodoItemEditor.js'
 import { agentTodoKeys } from '../src/facades/agent-todos/keys.js'
-import type { AgentRecord } from '../src/lib/api-client.js'
+import type { AgentRecord, ChannelRecord } from '../src/lib/api-client.js'
 import { initializeTestLocalization } from './support/localization-assertions.js'
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
@@ -295,6 +298,29 @@ test('template cards let owners edit and archive but refuse the same buttons to 
   } finally {
     await member.unmount()
   }
+})
+
+test('Run now requires membership in a bound channel and preserves the separate schedule rules', () => {
+  const unjoined = {
+    id: parseChannelId('10000000-0000-4000-8000-000000000001'), type: 'standard', visibility: 'public', viewerIsMember: false,
+  } as ChannelRecord
+  const joined = { ...unjoined, id: parseChannelId('10000000-0000-4000-8000-000000000002'), viewerIsMember: true }
+  const unbound = { ...joined, id: parseChannelId('10000000-0000-4000-8000-000000000003') }
+  const home: ChannelRecord = {
+    ...joined, id: parseChannelId('10000000-0000-4000-8000-000000000004'), type: 'dm', visibility: 'private',
+  }
+  const shared = { ...agent, channelIds: [unjoined.id, joined.id, home.id] }
+  const rooms = [unjoined, unbound, joined, home]
+  const choices = todoChannels(shared, rooms, 'team')
+  assert.deepEqual(choices.scheduleChannels, [unjoined, joined, home])
+  assert.deepEqual(choices.runnableChannels, [joined, home])
+  assert.deepEqual(todoChannels(shared, rooms, 'private').runnableChannels, [home])
+  assert.deepEqual(todoChannels(shared, [unbound, unjoined], 'team').runnableChannels, [])
+  assert.equal(todoCanStart(todo), true)
+  assert.equal(todoCanStart({ status: 'running', activeRunId: null }), true)
+  assert.equal(todoCanStart({ status: 'running', activeRunId: parseRunId('20000000-0000-4000-8000-000000000001') }), false)
+  assert.equal(todoCanStart({ status: 'cancelled', activeRunId: null }), false)
+  assert.equal(todoCanStart({ status: 'completed', activeRunId: null }), false)
 })
 
 test('to-do cards render sane step copy and only expose changes to entitled people', () => {

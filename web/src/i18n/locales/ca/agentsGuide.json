@@ -592,7 +592,7 @@
     "title": "Executa una tasca pendent i segueix-la",
     "steps": [
       "Prem una tasca de la llista per obrir-la.",
-      "Tria el <strong>Canal on executar-la</strong> i prem <strong>Executa ara</strong>. L’agent ha d’estar en aquest canal; una tasca privada només s’executa a la teva pròpia conversa amb ell.",
+      "Tria el <strong>Canal on executar-la</strong> i prem <strong>Executa ara</strong>. L’agent ha d’estar en aquest canal; una tasca privada només s’executa a la teva pròpia conversa amb ell. Per executar-la ara només es mostren els canals dels quals formes part.",
       "Segueix els passos. Cadascun és <strong>Pendent</strong>, <strong>En curs</strong>, <strong>Completat</strong>, <strong>Fallit</strong> o <strong>Omès</strong>. Pots definir tu l’estat d’un pas si has creat la tasca, si ets propietari de l’agent o si ets propietari o administrador de l’organització.",
       "Prem <strong>Obre el fil</strong> per llegir la conversa, o <strong>Cancel·la la tasca</strong> per aturar-la."
     ],

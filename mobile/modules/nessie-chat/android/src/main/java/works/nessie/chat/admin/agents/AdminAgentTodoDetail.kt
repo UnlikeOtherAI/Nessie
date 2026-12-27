@@ -126,7 +126,7 @@ private fun StartTodo(
     session: AdminSession, todo: JSONObject, rules: AdminAgentTodoRules, actions: AdminAgentActions,
     start: (String) -> Unit,
 ) {
-    val rooms = rules.rooms(todo.text("visibility"))
+    val rooms = rules.rooms(todo.text("visibility")).filter { it.optBoolean("viewerIsMember") }
     var room by remember { mutableStateOf("") }
     val target = rooms.firstOrNull { it.id == room } ?: rooms.firstOrNull()
         ?: return AdminAgentNote(session.adminText("agents.todos.instances.noChannel"))
@@ -134,6 +134,7 @@ private fun StartTodo(
     AdminAgentField(label) {
         NessieSelect(
             label, target.id, { room = it }, options = rooms.map { NessieOption(it.id, "#" + it.text("label")) },
+            enabled = actions.busy == null,
         )
     }
     AdminAgentButton(

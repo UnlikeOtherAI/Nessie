@@ -592,7 +592,7 @@
     "title": "Käivita ülesanne ja jälgi seda",
     "steps": [
       "Vajuta loendis ülesannet, et see avada.",
-      "Vali <strong>Kanal, kus käivitada</strong> ja vajuta <strong>Käivita kohe</strong>. Agent peab olema selles kanalis; privaatne ülesanne käivitub ainult sinu enda vestluses temaga.",
+      "Vali <strong>Kanal, kus käivitada</strong> ja vajuta <strong>Käivita kohe</strong>. Agent peab olema selles kanalis; privaatne ülesanne käivitub ainult sinu enda vestluses temaga. Kohe käivitamiseks saad valida ainult kanaleid, millega oled liitunud.",
       "Jälgi samme. Igaüks on <strong>Ootel</strong>, <strong>Töös</strong>, <strong>Valmis</strong>, <strong>Ebaõnnestus</strong> või <strong>Vahele jäetud</strong>. Sammu olekut saad ise määrata, kui oled ülesande loonud, agendi omanik või organisatsiooni omanik või administraator.",
       "Vajuta <strong>Ava lõim</strong>, et lugeda vestlust, või <strong>Tühista ülesanne</strong>, et see peatada."
     ],

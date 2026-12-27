@@ -592,7 +592,7 @@
     "title": "Esegui un’attività e seguila",
     "steps": [
       "Premi un’attività nell’elenco per aprirla.",
-      "Scegli il <strong>Canale di esecuzione</strong> e premi <strong>Esegui ora</strong>. L’agente deve essere in quel canale; un’attività privata viene eseguita solo nella tua conversazione con lui.",
+      "Scegli il <strong>Canale di esecuzione</strong> e premi <strong>Esegui ora</strong>. L’agente deve essere in quel canale; un’attività privata viene eseguita solo nella tua conversazione con lui. Per l’esecuzione immediata puoi scegliere solo i canali a cui hai aderito.",
       "Segui i passaggi. Ognuno è <strong>In attesa</strong>, <strong>In corso</strong>, <strong>Completata</strong>, <strong>Non riuscito</strong> o <strong>Ignorato</strong>. Puoi impostare tu lo stato di un passaggio se hai creato l’attività, sei proprietario dell’agente o sei proprietario o amministratore dell’organizzazione.",
       "Premi <strong>Apri conversazione</strong> per leggere la conversazione, oppure <strong>Annulla attività</strong> per fermarla."
     ],

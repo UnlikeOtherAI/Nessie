@@ -5,6 +5,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { checkRepeatedStep } from './repeated-steps.mjs'
+import { checkTodoRun } from './run-channels.mjs'
 
 const output = process.env.PERSONAL_TODOS_EVIDENCE
   ?? '/Volumes/External/Projects/nessie-evidence/todos-table'
@@ -200,11 +201,8 @@ try {
     const detailCard = page.getByTestId('agent-todo-detail')
     assert.ok(await instruction.evaluate((element) => element.scrollWidth <= element.clientWidth),
       'to-do step instructions wrap without clipping inside the detail card')
-    const detailBounds = await detailCard.boundingBox()
-    const channelBounds = await page.getByLabel(text(agents, 'todos.instances.channelForRun')).boundingBox()
-    assert.ok(detailBounds && channelBounds
-      && channelBounds.x + channelBounds.width <= detailBounds.x + detailBounds.width,
-      'the channel picker stays inside the detail card on phones')
+    assert.equal(await detailCard.getByLabel(text(agents, 'todos.instances.channelForRun')).count(), 0)
+    assert.equal(await detailCard.getByRole('button', { name: text(agents, 'todos.instances.runNow') }).count(), 0)
     assert.ok(await page.getByRole('button', { name: text(agents, 'todos.detail.makeTemplate') }).isVisible(),
       'Make template is a visible detail action')
     await checkNoHorizontalOverflow(page)
@@ -252,6 +250,9 @@ try {
     await page.waitForURL((url) => url.pathname === `/admin/agents/${agentId}` && url.searchParams.get('tab') === 'todos')
     assert.equal(new URL(page.url()).searchParams.get('limit'), '100', 'template detail Back restores the page size')
     await waitForTable(page, agents)
+    await checkTodoRun(page, `${ADMIN_URL}/admin/agents/${agentId}`, key => text(agents, `todos.instances.${key}`),
+      text(common, 'retry'), checkNoHorizontalOverflow)
+    assert.deepEqual(errors, [], `to-do run page errors at ${viewport.name}`)
     await page.close()
   }
 

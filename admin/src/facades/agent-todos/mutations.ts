@@ -84,12 +84,14 @@ export const useUpdateAgentTodoStep = () =>
 
 export const useCancelAgentTodo = () =>
   useApiMutation<AgentTodoRecord, { agentId: string; todoId: string }>({
+    waitForInvalidation: true,
     invalidate: (_data, input) => todoKeys(input.agentId, input.todoId),
     mutationFn: (api, { agentId, todoId }) => api.post(`/api/v1/agents/${agentId}/todos/${todoId}/cancel`, {}),
   })
 
 export const useRunAgentTodo = () =>
   useApiMutation<unknown, { agentId: string; channelId: string; todoId: string }>({
+    waitForInvalidation: true,
     invalidate: (_data, input) => todoKeys(input.agentId, input.todoId),
     mutationFn: (api, { agentId, channelId, todoId }) =>
       api.post(`/api/v1/agents/${agentId}/todos/${todoId}/run`, { channelId }),
