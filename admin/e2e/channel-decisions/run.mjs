@@ -33,6 +33,9 @@ try {
   // The assertions read the en-GB catalogue, whatever the host browser's language.
   const page = await browser.newPage({ locale: 'en-GB', viewport: { width: 1100, height: 900 } })
   page.on('pageerror', (error) => errors.push(String(error)))
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname.startsWith('/api/auth/')) errors.push('Unexpected session request in Details')
+  })
   await page.goto(`${ADMIN_URL}/e2e/channel-decisions/index.html`, { timeout: 120_000, waitUntil: 'domcontentloaded' })
   await page.getByRole('button', { name: 'Details', exact: true }).waitFor({ timeout: 120_000 })
   const details = page.getByTestId('conversation-details')
