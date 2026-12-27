@@ -219,6 +219,7 @@
     "done_one": "{{count}} turno copiado",
     "done_many": "{{count}} turnos copiados",
     "done_other": "{{count}} turnos copiados",
+    "unconfirmed": "Nessie no ha podido confirmar la copia en la semana del {{week}}. Comprueba si ya hay borradores en esa semana antes de volver a copiar.",
     "asDrafts": "Son borradores. Nadie ha sido avisado todavía."
   },
   "check": {

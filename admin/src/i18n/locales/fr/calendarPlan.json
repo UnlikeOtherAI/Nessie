@@ -219,6 +219,7 @@
     "done_one": "{{count}} créneau copié",
     "done_many": "{{count}} créneaux copiés",
     "done_other": "{{count}} créneaux copiés",
+    "unconfirmed": "Nessie n’a pas pu confirmer la copie pour la semaine du {{week}}. Vérifiez si elle contient déjà des brouillons avant de relancer la copie.",
     "asDrafts": "Ce sont des brouillons. Personne n’a encore été prévenu."
   },
   "check": {

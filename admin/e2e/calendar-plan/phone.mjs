@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict'
 import { catalog, en, until } from './browser.mjs'
 import { checkRemovalScope } from './removal.mjs'
+import { checkPartialCopy } from './copy-week.mjs'
 import { at, DAY, MONDAY, TODAY } from './seed.mjs'
 
 const calendar = catalog('en-GB', 'teamCalendar')
@@ -57,6 +58,7 @@ export const phone = async ({ check, kit, prisma, session, world }) => {
     await kit.fits(page, 'shifts on a phone')
     await kit.pressable(page, '.cal-toolbar, .cal-planbar, .cal-cards', 'shifts on a phone')
     await kit.shot(page, '390-shifts-day')
+    await checkPartialCopy(page)
     await view(en.view.list)
     await page.locator('.cal-list').waitFor()
     await kit.shot(page, '390-shifts-list')

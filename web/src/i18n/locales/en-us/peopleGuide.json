@@ -184,7 +184,7 @@
         "Press <strong>Shifts</strong> and then <strong>New shift</strong>. Give it a title and a time, choose the crew or the people, and say where it is.",
         "Add what else it needs. <strong>Travel</strong> plans the way there and back. <strong>Vehicles, rooms and equipment</strong> keeps a van for it. <strong>Project, ticket or customer</strong> links it to the work. <strong>Repeat</strong> makes it come back every week, or on days on and days off. If the customer search is incomplete, try again or choose a customer already shown.",
         "Press <strong>Save as draft</strong> while you are still planning. When the week is right, press <strong>Publish</strong> above it, and everyone is told once.",
-        "See the same week by <strong>Person</strong>, <strong>Crew</strong>, <strong>Project</strong>, <strong>Place</strong>, or <strong>Vehicle or room</strong>. Drag a shift to another day or another row to move it. <strong>Copy this week</strong> plans the next weeks the same way."
+        "See the same week by <strong>Person</strong>, <strong>Crew</strong>, <strong>Project</strong>, <strong>Place</strong>, or <strong>Vehicle or room</strong>. Drag a shift to another day or another row to move it. <strong>Copy this week</strong> plans the next weeks the same way. If copying stops, only weeks Nessie hasn’t tried yet stay selected. Check the week named in the warning for drafts before selecting it again."
       ],
       "after": [
         "Nessie marks what is worth a look: somebody on two shifts at once, away, or outside their working hours, a journey that is too short, too little rest, a van taken twice, or too few people. It warns you and never stops you.",

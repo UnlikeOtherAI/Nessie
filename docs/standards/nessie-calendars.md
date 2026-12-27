@@ -311,7 +311,11 @@ full hour today or at 09:00 on another date. These are local times.
   On narrow web screens a weekly Shifts link opens the named day. The arrows
   step one day and the schedule, warnings and draft count cover that day.
   Dragging moves a card to another day or row. **Publish** is there only while
-  there are drafts; **Copy** puts the week on another as drafts.
+  there are drafts. **Copy** makes drafts in each chosen week in order. Each
+  week commits independently. Web, iOS and Android show the confirmed count
+  beside each completed week and lock it for the rest of the dialog. On
+  failure, check the named week for drafts before selecting it again. Only
+  weeks the app has yet to try stay selected.
 - **Set up** (`part`): the reader's own calendar and sharing, the calendars, and
   the lists of crews, places, and vehicles and equipment.
 

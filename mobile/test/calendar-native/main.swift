@@ -18,6 +18,25 @@ func expectEqual<Value: Equatable>(_ left: Value, _ right: Value, _ what: String
 }
 
 do {
+  var copy = CalendarWeekCopy()
+  copy.toggle(2)
+  copy.toggle(3)
+  copy.finish(1, count: 4)
+  copy.finish(2, count: nil)
+  copy.toggle(1)
+  expectEqual(copy.chosen, [3], "Only the unattempted week stays selected")
+  expectEqual(copy.unconfirmed, 2)
+  expectEqual(copy.completed, [1: 4])
+  copy.toggle(2)
+  copy.finish(2, count: 0)
+  copy.toggle(2)
+  expectEqual(copy.chosen, [3], "Even a confirmed empty week is complete")
+  expectEqual(copy.completed, [1: 4, 2: 0])
+  expectEqual(copy.unconfirmed, nil)
+  expectEqual(CalendarWeekCopy().chosen, [1])
+}
+
+do {
   let empty = ChatValue.object(["accounts": .array([])])
   let account = ChatValue.object(["id": .string("provider"), "state": .string("needs_permission")])
   let linked = ChatValue.object(["accounts": .array([account])])

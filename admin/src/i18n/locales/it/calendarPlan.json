@@ -219,6 +219,7 @@
     "done_one": "{{count}} turno copiato",
     "done_many": "{{count}} turni copiati",
     "done_other": "{{count}} turni copiati",
+    "unconfirmed": "Nessie non ha potuto confermare la copia per la settimana {{week}}. Controlla se ci sono già bozze in quella settimana prima di riprovare.",
     "asDrafts": "Sono bozze. Non è stato ancora avvisato nessuno."
   },
   "check": {
