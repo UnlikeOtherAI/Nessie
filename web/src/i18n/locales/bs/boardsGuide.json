@@ -31,7 +31,7 @@
     "steps": [
       "Na spisku Projekata izaberite <strong>+</strong> pored <strong>Table</strong>. Možete koristiti i <strong>Podesi</strong> → <strong>Nova tabla…</strong> na bilo kojoj tabli, ili <strong>Nova tabla</strong> u <strong>Postavkama</strong> → <strong>Table</strong> projekta.",
       "Dajte joj <strong>Naziv</strong> i, ako želite, ikonu. Ikona je kako se tabla prikazuje na spisku Projekata.",
-      "Pod <strong>Kolone</strong> počnite sa zadanim kolonama ili kopirajte kolone neke druge table.",
+      "Pod <strong>Kolone</strong> počnite sa zadanim kolonama ili kopirajte kolone druge aktivne table u ovom projektu.",
       "Izaberite <strong>Kreiraj tablu</strong>. Nova tabla se otvara."
     ]
   },

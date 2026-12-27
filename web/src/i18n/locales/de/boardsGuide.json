@@ -31,7 +31,7 @@
     "steps": [
       "Wählen Sie in der Liste der Projekte neben <strong>Boards</strong> das <strong>+</strong>. Sie können auch auf jedem Board <strong>Konfigurieren</strong> → <strong>Neues Board…</strong> wählen oder unter <strong>Einstellungen</strong> → <strong>Boards</strong> des Projekts <strong>Neues Board</strong>.",
       "Geben Sie einen <strong>Namen</strong> ein und wählen Sie gegebenenfalls ein Symbol. Das Symbol bestimmt, wie das Board in der Liste der Projekte erscheint.",
-      "Beginnen Sie unter <strong>Spalten</strong> mit den Standardspalten oder kopieren Sie die Spalten eines anderen Boards.",
+      "Beginnen Sie unter <strong>Spalten</strong> mit den Standardspalten oder kopieren Sie die Spalten eines anderen aktiven Boards in diesem Projekt.",
       "Wählen Sie <strong>Board erstellen</strong>. Das neue Board öffnet sich."
     ]
   },

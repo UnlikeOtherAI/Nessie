@@ -31,7 +31,7 @@
     "steps": [
       "Projeler listesinde <strong>Panolar</strong>’ın yanındaki <strong>+</strong>’ı seçin. Herhangi bir panoda <strong>Yapılandır</strong> → <strong>Yeni pano…</strong> ya da projenin <strong>Ayarlar</strong> → <strong>Panolar</strong> bölümünde <strong>Yeni pano</strong> seçeneğini de kullanabilirsiniz.",
       "Bir <strong>Ad</strong> verin ve isterseniz bir simge seçin. Simge, panonun Projeler listesinde nasıl göründüğüdür.",
-      "<strong>Sütunlar</strong> altında varsayılan sütunlarla başlayın ya da başka bir panonun sütunlarını kopyalayın.",
+      "<strong>Sütunlar</strong> altında varsayılan sütunlarla başlayın ya da bu projedeki başka bir etkin panonun sütunlarını kopyalayın.",
       "<strong>Pano oluştur</strong>’u seçin. Yeni pano açılır."
     ]
   },

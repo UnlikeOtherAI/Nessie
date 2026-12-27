@@ -31,7 +31,7 @@
     "steps": [
       "Na popisu Projekti odaberite <strong>+</strong> pokraj <strong>Ploče</strong>. Možete koristiti i <strong>Konfiguriraj</strong> → <strong>Nova ploča…</strong> na bilo kojoj ploči ili <strong>Nova ploča</strong> u <strong>Postavke</strong> → <strong>Ploče</strong> projekta.",
       "Upišite <strong>Naziv</strong> i, ako želite, ikonu. Ikona je način na koji se ploča prikazuje na popisu Projekti.",
-      "Pod <strong>Stupci</strong> počnite sa zadanim stupcima ili kopirajte stupce neke druge ploče.",
+      "Pod <strong>Stupci</strong> počnite sa zadanim stupcima ili kopirajte stupce druge aktivne ploče u ovom projektu.",
       "Odaberite <strong>Stvori ploču</strong>. Nova ploča se otvara."
     ]
   },

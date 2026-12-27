@@ -31,7 +31,7 @@
     "steps": [
       "Na lista de Projetos, escolha <strong>+</strong> ao lado de <strong>Quadros</strong>. Também pode usar <strong>Configurar</strong> → <strong>Novo quadro…</strong> em qualquer quadro, ou <strong>Novo quadro</strong> em <strong>Definições</strong> → <strong>Quadros</strong> do projeto.",
       "Dê-lhe um <strong>Nome</strong> e, se quiser, um ícone. O ícone é a forma como o quadro aparece na lista de Projetos.",
-      "Em <strong>Colunas</strong>, comece com as colunas predefinidas ou copie as colunas de outro quadro.",
+      "Em <strong>Colunas</strong>, comece com as colunas predefinidas ou copie as colunas de outro quadro ativo deste projeto.",
       "Escolha <strong>Criar quadro</strong>. O novo quadro abre-se."
     ]
   },

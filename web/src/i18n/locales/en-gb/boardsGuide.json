@@ -31,7 +31,7 @@
     "steps": [
       "In the Projects list, choose <strong>+</strong> beside <strong>Boards</strong>. You can also use <strong>Configure</strong> → <strong>New board…</strong> on any board, or <strong>New board</strong> in the project's <strong>Settings</strong> → <strong>Boards</strong>.",
       "Give it a <strong>Name</strong> and, if you like, an icon. The icon is how the board appears in the Projects list.",
-      "Under <strong>Columns</strong>, start with the default columns or copy the columns of another board.",
+      "Under <strong>Columns</strong>, start with the default columns or copy the columns of another active board in this project.",
       "Choose <strong>Create board</strong>. The new board opens."
     ]
   },

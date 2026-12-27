@@ -31,7 +31,7 @@
     "steps": [
       "A Projektek listában válassza a <strong>Boards</strong> melletti <strong>+</strong> jelet. Bármelyik táblán használhatja a <strong>Konfigurálás</strong> → <strong>Új tábla…</strong> menüpontot is, vagy a projekt <strong>Beállítások</strong> → <strong>Táblák</strong> részében az <strong>Új tábla</strong> lehetőséget.",
       "Adjon neki <strong>Nevet</strong>, és ha szeretné, ikont. Az ikon határozza meg, hogyan jelenik meg a tábla a Projektek listában.",
-      "Az <strong>Oszlopok</strong> alatt kezdje az alapértelmezett oszlopokkal, vagy másoljon egy másik tábla oszlopait.",
+      "Az <strong>Oszlopok</strong> alatt kezdje az alapértelmezett oszlopokkal, vagy másolja át a projekt egy másik aktív táblájának oszlopait.",
       "Válassza a <strong>Tábla létrehozása</strong> lehetőséget. Az új tábla megnyílik."
     ]
   },

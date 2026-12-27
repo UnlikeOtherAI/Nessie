@@ -31,7 +31,7 @@
     "steps": [
       "På listen Projekter vælger du <strong>+</strong> ved siden af <strong>Tavler</strong>. Du kan også bruge <strong>Konfigurér</strong> → <strong>Ny tavle…</strong> på en hvilken som helst tavle, eller <strong>Ny tavle</strong> under projektets <strong>Indstillinger</strong> → <strong>Tavler</strong>.",
       "Giv den et <strong>Navn</strong> og, hvis du vil, et ikon. Ikonet er, hvordan tavlen vises på listen Projekter.",
-      "Under <strong>Kolonner</strong> starter du med standardkolonnerne eller kopierer kolonnerne fra en anden tavle.",
+      "Under <strong>Kolonner</strong> starter du med standardkolonnerne eller kopierer kolonnerne fra en anden aktiv tavle i dette projekt.",
       "Vælg <strong>Opret tavle</strong>. Den nye tavle åbner."
     ]
   },

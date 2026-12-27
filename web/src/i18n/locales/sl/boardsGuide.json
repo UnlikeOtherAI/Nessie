@@ -31,7 +31,7 @@
     "steps": [
       "Na seznamu Projektov izberite <strong>+</strong> ob <strong>Tablah</strong>. Lahko uporabite tudi <strong>Nastavi</strong> → <strong>Nova tabla…</strong> na katerikoli tabli ali <strong>Nova tabla</strong> v <strong>Nastavitvah</strong> → <strong>Table</strong> projekta.",
       "Vnesite <strong>Ime</strong> in, če želite, ikono. Ikona je tisto, kako se tabla prikaže na seznamu Projektov.",
-      "Pod <strong>Stolpci</strong> začnite s privzetimi stolpci ali kopirajte stolpce druge table.",
+      "Pod <strong>Stolpci</strong> začnite s privzetimi stolpci ali kopirajte stolpce druge aktivne table v tem projektu.",
       "Izberite <strong>Ustvari tablo</strong>. Nova tabla se odpre."
     ]
   },

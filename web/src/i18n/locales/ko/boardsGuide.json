@@ -31,7 +31,7 @@
     "steps": [
       "프로젝트 목록에서 <strong>보드</strong> 옆의 <strong>+</strong>를 고르세요. 어떤 보드에서든 <strong>구성</strong> → <strong>새 보드…</strong>를 쓰거나, 프로젝트의 <strong>설정</strong> → <strong>보드</strong>에서 <strong>새 보드</strong>를 누를 수도 있습니다.",
       "<strong>이름</strong>을 입력하고 원하면 아이콘을 고르세요. 아이콘은 프로젝트 목록에서 보드가 표시되는 모습입니다.",
-      "<strong>열</strong>에서 기본 열로 시작하거나, 다른 보드의 열을 복사하세요.",
+      "<strong>열</strong>에서 기본 열로 시작하거나, 이 프로젝트의 다른 활성 보드의 열을 복사하세요.",
       "<strong>보드 만들기</strong>를 선택합니다. 새 보드가 열립니다."
     ]
   },
