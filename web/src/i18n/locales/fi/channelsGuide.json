@@ -66,7 +66,7 @@
       "<strong>Reagoi.</strong> Paina viestissä <strong>Lisää emoji-reaktio</strong>. Paina viestin alla olevaa reaktiota lisätäksesi oman tai poistaaksesi sen. Jos sinulla on keskusteluun vain lukuoikeus, näet reaktioiden määrän, mutta et voi lisätä tai poistaa omaa reaktiotasi."
     ],
     "after": [
-      "Jos mainitsemasi agentti ei ole kanavassa, se ei vastaa ennen kuin se lisätään. Nessie tarjoutuu lisäämään sen ja vastaamaan. Avaa verkossa saman agentin paneeli uudelleen samassa keskustelussa, jos haluat viimeistellä luonnoksen tai yrittää lähettää viestin uudelleen."
+      "Jos mainitsemasi agentti ei ole kanavassa, se ei vastaa ennen kuin se lisätään. Nessie tarjoutuu lisäämään sen ja vastaamaan. Avaa verkossa saman agentin paneeli uudelleen samassa keskustelussa, jos haluat viimeistellä luonnoksen tai yrittää lähettää viestin uudelleen. Kun Nessie lisää agentin nimen, samannimiset henkilöt eivät saa ilmoitusta."
     ]
   },
   "change": {

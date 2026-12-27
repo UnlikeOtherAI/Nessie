@@ -1,5 +1,6 @@
 import {
   AgentMentionSchema,
+  CHAT_MESSAGE_MAX_CHARS,
   RunCreditBudgetIntentSchema,
   WireframeAuthoringContextSchema,
   detectSecrets,
@@ -69,6 +70,13 @@ export const agentPanelDraftKey = (threadId: string | null, agentId: string | un
 export const addressedMentions = (mentions: AgentMention[], agentId?: AgentMention['agentId']): AgentMention[] =>
   !agentId || mentions.some(item => item.agentId === agentId && !item.principalUserId)
     ? mentions : [{ type: 'agent', agentId }, ...mentions]
+
+/** The name is for display. Never move existing @ tags or take space from the writer. */
+export const agentPanelContent = (text: string, name?: string): string => {
+  if (!name || !text || text.includes('@')) return text
+  const labelled = `@${name} ${text}`
+  return labelled.length <= CHAT_MESSAGE_MAX_CHARS ? labelled : text
+}
 
 /**
  * `draft:agent-home:<channelId>` — the first message of a conversation with an

@@ -66,7 +66,7 @@
       "<strong>Reaģēt.</strong> Nospiediet <strong>Pievienot emoji reakciju</strong> uz ziņojuma. Nospiediet reakciju zem ziņojuma, lai pievienotu savu vai to atsauktu. Tikai lasāmā sarunā varat redzēt reakciju skaitu, bet nevarat pievienot vai noņemt savu reakciju."
     ],
     "after": [
-      "Ja aģents, kuru pieminat, nav kanālā, tas neatbild, kamēr to nepievieno. Nessie piedāvā to pievienot un atbildēt. Lai pabeigtu melnrakstu vai vēlreiz mēģinātu nosūtīt ziņu, tīmekļa versijā tajā pašā sarunā no jauna atveriet tā paša aģenta paneli."
+      "Ja aģents, kuru pieminat, nav kanālā, tas neatbild, kamēr to nepievieno. Nessie piedāvā to pievienot un atbildēt. Lai pabeigtu melnrakstu vai vēlreiz mēģinātu nosūtīt ziņu, tīmekļa versijā tajā pašā sarunā no jauna atveriet tā paša aģenta paneli. Kad Nessie pievieno aģenta vārdu, cilvēki ar tādu pašu vārdu nesaņem paziņojumu."
     ]
   },
   "change": {

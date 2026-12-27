@@ -12,6 +12,7 @@ import { useDraft } from '../../../hooks/useDraft'
 import { MessageNotSentError, type ComposerDelivery } from './composer-delivery'
 import {
   addressedMentions,
+  agentPanelContent,
   composerDraftIsEmpty,
   emptyComposerDraft,
   isDefinitiveSendRefusal,
@@ -22,10 +23,7 @@ import {
   storableComposerAttachments,
   type ComposerDraft,
 } from './composer-draft'
-import {
-  useComposerAttachments,
-  type StagedAttachment,
-} from './useComposerAttachments'
+import { useComposerAttachments, type StagedAttachment } from './useComposerAttachments'
 import type { SecretRecord } from '../../../facades/secrets/hooks'
 import type { MentionDelivery } from './mention-invite'
 import { MentionAudienceError, useMentionInviteGate, type MentionInviteController } from './useMentionInviteGate'
@@ -43,7 +41,7 @@ import { useComposerSendReconciliation } from './useComposerSendReconciliation'
 import { useComposerTextLimit } from './useComposerTextLimit'
 
 interface UseChannelComposerParams {
-  addressedAgentId?: AgentMention['agentId']
+  addressedAgent?: { id: AgentMention['agentId']; name: string }
   activeChannel: ChannelRecord | null
   /** The visible thread; channels have many threads, so never infer General. */
   activeThreadId: string | undefined
@@ -66,7 +64,7 @@ const newClientMessageId = (): string =>
     : `${Date.now()}-${Math.random()}`
 
 export const useChannelComposer = ({
-  addressedAgentId,
+  addressedAgent,
   activeChannel,
   activeThreadId,
   currentUserId,
@@ -188,7 +186,7 @@ export const useChannelComposer = ({
       }
       const attemptText = isRetry
         ? currentDraft.sendAttempt?.content ?? currentDraft.text.trim()
-        : text
+        : agentPanelContent(text, addressedAgent?.name)
       const attachmentIds = isRetry
         ? currentDraft.attachments.flatMap((entry) => entry.attachmentId ? [entry.attachmentId] : [])
         : [...attachments.attachmentIds, ...extraAttachments.flatMap((entry) =>
@@ -220,11 +218,13 @@ export const useChannelComposer = ({
       const extras: SendMessageThreadExtras = getSendExtras?.(replyBroadcastChecked(currentDraft)) ?? {}
       const sendExtras = extras.nativeBrowserClientId ? extras : { ...extras, ...nativeBrowserContext(subject) }
       const sendAttempt = currentDraft.sendAttempt ?? {
-        agentMentions: addressedMentions(agentMentions, addressedAgentId),
+        agentMentions: addressedMentions(agentMentions, addressedAgent?.id),
         clientMessageId: newClientMessageId(),
         content: attemptText,
         ...(options.preserveDraftText && !oversize?.fromEditor ? { preserveDraftText: true as const } : {}),
         extras: { ...sendExtras,
+          // A display label is never a human mention, even if a teammate has the same name.
+          ...(attemptText !== text ? { channelMentionUserIds: [] } : {}),
           ...(options.audience ? { channelMentionUserIds: options.audience.channelMentionUserIds } : {}) },
         ...(options.audience?.directUserIds?.length ? { directCopies: options.audience.directUserIds.map(userId =>
           ({ userId, clientMessageId: newClientMessageId() })) } : {}),
@@ -358,7 +358,7 @@ export const useChannelComposer = ({
         if (!options.ownsSendLock) sendInFlightRef.current = false
       }
     },
-    [activeChannel, addressedAgentId, attachments, clearDraft, deliver, deliverDirectCopies, draft, draftKey,
+    [activeChannel, addressedAgent, attachments, clearDraft, deliver, deliverDirectCopies, draft, draftKey,
       interceptSecret, finishAttempt, oversize?.fromEditor, sendMessage, getSendExtras, subject, setDraft, requiresConfirmation,
       recordPendingInvites, setOptimisticMessages, setOversizePaste, t],
   )

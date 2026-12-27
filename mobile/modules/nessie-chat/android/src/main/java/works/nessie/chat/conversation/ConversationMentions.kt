@@ -6,6 +6,16 @@ import org.json.JSONArray
 import org.json.JSONObject
 import works.nessie.ui.*
 
+/** Keep actual @ tags in place. A generated agent label never addresses a person. */
+internal fun agentPanelMessage(text: String, name: String, agentId: String, key: String): JSONObject {
+    val labelled = "@$name $text"
+    val addLabel = name.isNotEmpty() && '@' !in text && labelled.length <= 4000
+    val body = JSONObject().put("content", if (addLabel) labelled else text).put("clientMessageId", key)
+        .put("agentMentions", JSONArray().put(JSONObject().put("type", "agent").put("agentId", agentId)))
+    if (addLabel) body.put("channelMentionUserIds", JSONArray())
+    return body
+}
+
 internal data class MentionTarget(
     val kind: String, val id: String, val label: String, val principal: String = "", val insertion: String = label,
     /** What tells two people with one name apart: the address, as the web's picker shows it. */

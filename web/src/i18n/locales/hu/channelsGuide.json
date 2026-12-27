@@ -66,7 +66,7 @@
       "<strong>Reagálás.</strong> Nyomja meg az <strong>Hangulatjel-reakció hozzáadása</strong> gombot egy üzenetnél. Az üzenet alatti reakcióra kattintva hozzáadhatja a sajátját, vagy visszavonhatja. A csak olvasható beszélgetésekben láthatja a reakciók számát, de saját reakciót nem adhat hozzá és nem is távolíthat el."
     ],
     "after": [
-      "Ha egy megemlített ügynök nincs a csatornában, addig nem válaszol, amíg hozzá nem adják. A Nessie felajánlja, hogy hozzáadja, és válaszoljon. A webes felületen ugyanabban a beszélgetésben nyissa meg újra ugyanannak az ügynöknek a paneljét, ha be szeretné fejezni a piszkozatot, vagy újra megpróbálná elküldeni az üzenetet."
+      "Ha egy megemlített ügynök nincs a csatornában, addig nem válaszol, amíg hozzá nem adják. A Nessie felajánlja, hogy hozzáadja, és válaszoljon. A webes felületen ugyanabban a beszélgetésben nyissa meg újra ugyanannak az ügynöknek a paneljét, ha be szeretné fejezni a piszkozatot, vagy újra megpróbálná elküldeni az üzenetet. Amikor a Nessie hozzáadja az ügynök nevét, az azonos nevű személyek nem kapnak értesítést."
     ]
   },
   "change": {
