@@ -11,6 +11,9 @@ const computerCopy = JSON.parse(await readFile(
 const commonCopy = JSON.parse(await readFile(
   new URL('../../src/i18n/locales/en-GB/common.json', import.meta.url), 'utf8',
 ))
+const feedbackCopy = JSON.parse(await readFile(
+  new URL('../../src/i18n/locales/en-GB/feedback.json', import.meta.url), 'utf8',
+))
 await assertFreshServersAvailable()
 const admin = await startAdmin()
 const browser = await launchBrowser()
@@ -135,10 +138,26 @@ try {
     assert.equal((await page.evaluate(() => window.indexFixture.saved()))[0], 'Saved feedback from browser')
     await page.screenshot({ path: resolve(artifacts, `feedback-saved-${width}.png`), fullPage: true })
     for (const state of ['empty', 'error']) {
-      await page.goto(`${ADMIN_URL}/e2e/index-consistency/index.html?surface=feedback&state=${state}`)
-      await page.locator('.admin-page-footer').getByLabel('Items per page').waitFor()
-      if (state === 'error') await page.getByRole('button', { name: 'Retry', exact: true }).waitFor()
+      const url = `${ADMIN_URL}/e2e/index-consistency/index.html?surface=feedback&state=${state}`
+      const pageSize = page.locator('.admin-page-footer').getByLabel('Items per page')
+      const message = page.getByText(feedbackCopy.list[state])
+      const retry = page.getByRole('button', { name: 'Retry', exact: true })
+      await page.goto(`${url}&limit=25`)
+      await message.waitFor()
+      assert.equal(await pageSize.count(), 0)
+      assert.equal(await retry.count(), state === 'error' ? 1 : 0)
       await page.screenshot({ path: resolve(artifacts, `feedback-${state}-${width}.png`), fullPage: true })
+      // Even without rows, a widened list must still let the reader restore the default size.
+      await page.goto(`${url}&limit=50`)
+      await message.waitFor()
+      assert.equal(await pageSize.inputValue(), '50')
+      for (const name of ['Previous page', 'Next page']) {
+        assert.equal(await page.getByRole('button', { name, exact: true }).isDisabled(), true)
+      }
+      await pageSize.selectOption('25')
+      await pageSize.waitFor({ state: 'detached' })
+      await message.waitFor()
+      assert.equal(await retry.count(), state === 'error' ? 1 : 0)
     }
     await page.goto(`${ADMIN_URL}/e2e/index-consistency/index.html?surface=threads&state=retry&limit=10`)
     await page.getByRole('button', { name: 'Retry', exact: true }).click()
