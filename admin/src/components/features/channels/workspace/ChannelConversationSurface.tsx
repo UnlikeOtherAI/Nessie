@@ -22,7 +22,7 @@ import {
   type MessageHistoryStatus,
 } from '../ChannelMessageFeed'
 import { ChannelTabPanels, ChannelTabStrip } from '../ChannelTabPanels'
-import { ConversationScrollPane, feedActionProps } from '../ConversationPane'
+import { type ChannelComposerBinding, ConversationScrollPane, feedActionProps } from '../ConversationPane'
 import { useFeedSteering } from '../useFeedSteering'
 import type { ChannelTitleFavorite } from '../ChannelFavoriteButton'
 import type { ConversationRenameDoorway } from '../rename-conversation'
@@ -115,30 +115,15 @@ export interface ChannelConversationSurfaceProps {
   chatDrop: ReturnType<typeof useFileDrop>
   /** What the composer says while no working run would read a message (`useFeedSteering`). */
   composePlaceholder: string
-  composer: Pick<
+  composer: ChannelComposerBinding & Pick<
     ReturnType<typeof useChannelComposer>,
-    | 'attachments'
     | 'confirmSecretCapture'
-    | 'dismissPendingAgent'
     | 'dismissSecretCapture'
-    | 'hasUnresolvedAttempt'
-    | 'mentionInvite'
-    | 'insertEmoji'
-    | 'inviteErrors'
-    | 'invitePendingAgent'
-    | 'invitingAgentId'
-    | 'isSendPending'
-    | 'sendError'
-    | 'mentionRef'
-    | 'message'
     | 'requiresConfirmation'
     | 'setRequiresConfirmation'
     | 'optimisticMessages'
-    | 'pendingAgentInvites'
     | 'sendMessageSubmit'
     | 'sendText'
-    | 'setMessage'
-    | 'setOversizePaste'
     | 'secretCapture'
   >
   // Live document composition for this conversation; the feed owns the popup.
