@@ -115,7 +115,7 @@ internal fun ConversationTranscript(
     val statuses = readPage(Triple(session.route.owner, "presence", state.rows.lastOrNull()?.id), 0) {
         session.get("/api/v1/identity/presence").rows("users")
     }.value.orEmpty().associate { it.text("userId") to it.text("statusEmoji") }
-    val latest = state.rows.lastOrNull { !it.optBoolean("requiresConfirmation") }
+    val latest = state.latestReadable(route.root)
     val target = session.uri.getQueryParameter("message")
         ?: session.uri.getQueryParameter("messageId") ?: session.route.highlightMessageId
     val unreadCount = channel.optInt("unreadCount")
@@ -199,13 +199,11 @@ internal fun ConversationTranscript(
         }
     }
     val reading = pageCanAcknowledge() && activity == null && !state.withdrawn && state.confirmed
-    LaunchedEffect(reading, newest, positioned, state.acknowledgedEnabled, LocalGrantRevision.current) {
-        if (!reading || !positioned || !state.acknowledgedEnabled || newest.isEmpty() || state.acknowledged == newest ||
+    LaunchedEffect(reading, newest, positioned, LocalGrantRevision.current) {
+        if (!reading || !positioned || newest.isEmpty() || state.acknowledged == newest ||
             !channel.optBoolean("viewerIsMember", true)) return@LaunchedEffect
-        val body = JSONObject()
-        if (route.root.isNotEmpty()) body.put("rootMessageId", route.root).put("lastReadMessageId", newest)
         try {
-            session.post("${route.threadApi}/read", body)
+            session.post("${route.threadApi}/read", state.beginRead(route.root, newest))
             state.acknowledged = newest
         } catch (error: CancellationException) { throw error }
         catch (_: Exception) { }
@@ -299,7 +297,7 @@ internal fun ConversationTranscript(
                         session.post("${route.threadApi}/read", JSONObject()
                             .put("rootMessageId", message.text("rootMessageId").ifEmpty { message.id })
                             .put("lastReadMessageId", message.id).put("unread", true))
-                        state.acknowledgedEnabled = false
+                        state.preserveUnreadMarks = true
                         unread = message.id
                     }
                 },

@@ -72,7 +72,8 @@
   "change": {
     "title": "Editja jew ħassar messaġġ",
     "text": [
-      "Ippuntja fuq messaġġ biex tara l-azzjonijiet tiegħu, jew iftaħ il-menu tiegħu fuq skrin tal-mess. Tista' wkoll <strong>Ikkopja l-messaġġ</strong>, <strong>Ikkopja l-link tal-messaġġ</strong> u, jekk int membru, <strong>Immarka bħala mhux moqri</strong>."
+      "Ippuntja fuq messaġġ biex tara l-azzjonijiet tiegħu, jew iftaħ il-menu tiegħu fuq skrin tal-mess. Tista' wkoll <strong>Ikkopja l-messaġġ</strong>, <strong>Ikkopja l-link tal-messaġġ</strong> u, jekk int membru, <strong>Immarka bħala mhux moqri</strong>.",
+      "Jekk timmarka messaġġ bħala mhux moqri, jibqa’ hekk meta jaslu messaġġi ġodda sakemm iżżomm il-konverżazzjoni miftuħa."
     ],
     "steps": [
       "Fuq messaġġ tiegħek stess, agħfas <strong>Editja l-messaġġ</strong>.",

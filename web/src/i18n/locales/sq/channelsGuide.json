@@ -72,7 +72,8 @@
   "change": {
     "title": "Ndrysho ose fshi një mesazh",
     "text": [
-      "Kalo mbi një mesazh për të parë veprimet e tij, ose hap menynë e tij në ekran me prekje. Mund të <strong>Kopjo mesazhin</strong>, <strong>Kopjo lidhjen e mesazhit</strong> dhe, nëse je anëtar, <strong>Shëno si të palexuar</strong>."
+      "Kalo mbi një mesazh për të parë veprimet e tij, ose hap menynë e tij në ekran me prekje. Mund të <strong>Kopjo mesazhin</strong>, <strong>Kopjo lidhjen e mesazhit</strong> dhe, nëse je anëtar, <strong>Shëno si të palexuar</strong>.",
+      "Nëse e shënoni një mesazh si të palexuar, ai mbetet i palexuar kur mbërrijnë mesazhe të reja ndërsa biseda është e hapur."
     ],
     "steps": [
       "Te mesazhi yt, shtyp <strong>Ndrysho mesazhin</strong>.",

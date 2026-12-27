@@ -72,7 +72,8 @@
   "change": {
     "title": "Cuir teachtaireacht in eagar nó scrios í",
     "text": [
-      "Bog do luch os cionn teachtaireachta chun a gníomhartha a fheiceáil, nó oscail a roghchlár ar scáileán tadhaill. Is féidir leat <strong>Cóipeáil teachtaireacht</strong>, <strong>Cóipeáil nasc chuig an teachtaireacht</strong> agus, más ball tú, <strong>Marcáil mar neamhléite</strong> freisin."
+      "Bog do luch os cionn teachtaireachta chun a gníomhartha a fheiceáil, nó oscail a roghchlár ar scáileán tadhaill. Is féidir leat <strong>Cóipeáil teachtaireacht</strong>, <strong>Cóipeáil nasc chuig an teachtaireacht</strong> agus, más ball tú, <strong>Marcáil mar neamhléite</strong> freisin.",
+      "Má mharcálann tú teachtaireacht mar neamhléite, fanfaidh sí neamhléite nuair a thiocfaidh teachtaireachtaí nua agus an comhrá ar oscailt agat."
     ],
     "steps": [
       "Ar do theachtaireacht féin, brúigh <strong>Cuir teachtaireacht in eagar</strong>.",

@@ -72,7 +72,8 @@
   "change": {
     "title": "Edytuj albo usuń wiadomość",
     "text": [
-      "Najedź na wiadomość, aby zobaczyć jej działania, albo otwórz jej menu na ekranie dotykowym. Możesz też <strong>Copy message</strong>, <strong>Copy link to message</strong> i, jeśli jesteś członkiem, <strong>Mark as unread</strong>."
+      "Najedź na wiadomość, aby zobaczyć jej działania, albo otwórz jej menu na ekranie dotykowym. Możesz też <strong>Copy message</strong>, <strong>Copy link to message</strong> i, jeśli jesteś członkiem, <strong>Mark as unread</strong>.",
+      "Jeśli oznaczysz wiadomość jako nieprzeczytaną, pozostanie ona nieprzeczytana także wtedy, gdy w otwartej rozmowie pojawią się nowe wiadomości."
     ],
     "steps": [
       "Przy swojej wiadomości naciśnij <strong>Edytuj wiadomość</strong>.",

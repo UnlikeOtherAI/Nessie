@@ -72,7 +72,8 @@
   "change": {
     "title": "Modifier ou supprimer un message",
     "text": [
-      "Placez le pointeur sur un message pour voir ses actions, ou ouvrez son menu sur un écran tactile. Vous pouvez aussi <strong>Copier le message</strong>, <strong>Copier le lien vers le message</strong> et, si vous êtes membre, <strong>Marquer comme non lu</strong>."
+      "Placez le pointeur sur un message pour voir ses actions, ou ouvrez son menu sur un écran tactile. Vous pouvez aussi <strong>Copier le message</strong>, <strong>Copier le lien vers le message</strong> et, si vous êtes membre, <strong>Marquer comme non lu</strong>.",
+      "Si vous marquez un message comme non lu, il le reste à l’arrivée de nouveaux messages tant que la conversation est ouverte."
     ],
     "steps": [
       "Sur votre propre message, appuyez sur <strong>Modifier le message</strong>.",

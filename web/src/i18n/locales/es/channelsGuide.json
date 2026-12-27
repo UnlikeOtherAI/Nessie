@@ -72,7 +72,8 @@
   "change": {
     "title": "Editar o eliminar un mensaje",
     "text": [
-      "Pasa el puntero sobre un mensaje para ver sus acciones, o abre su menú en una pantalla táctil. También puedes <strong>Copiar mensaje</strong>, <strong>Copiar enlace al mensaje</strong> y, si eres miembro, <strong>Marcar como no leído</strong>."
+      "Pasa el puntero sobre un mensaje para ver sus acciones, o abre su menú en una pantalla táctil. También puedes <strong>Copiar mensaje</strong>, <strong>Copiar enlace al mensaje</strong> y, si eres miembro, <strong>Marcar como no leído</strong>.",
+      "Si marcas un mensaje como no leído, seguirá sin leerse cuando lleguen nuevos mensajes mientras tengas abierta la conversación."
     ],
     "steps": [
       "En tu propio mensaje, pulsa <strong>Editar mensaje</strong>.",

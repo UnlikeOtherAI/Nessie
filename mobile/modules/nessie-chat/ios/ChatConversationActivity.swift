@@ -105,10 +105,11 @@ extension ChatConversation {
   @MainActor func acknowledgeTranscript() async throws {
     try Task.checkCancellation()
     guard api.isActive, unreadResolved, store.fresh, channel["viewerIsMember"] != .flag(false),
-      let latest = rows.last(where: { !$0["requiresConfirmation"].yes })?.id ?? root,
+      let latest = ChatTranscriptRead.latest(rows, parent: parent, root: root),
       latest != lastAcknowledgedMessage
     else { return }
-    let read = root.map { ["rootMessageId": $0, "lastReadMessageId": latest] } ?? [:]
+    let read = ChatTranscriptRead.body(root: root, latest: latest, continuing: preserveUnreadMarks)
+    preserveUnreadMarks = true
     let previous = lastAcknowledgedMessage
     lastAcknowledgedMessage = latest
     do {
@@ -211,6 +212,7 @@ extension ChatConversation {
         "rootMessageId": origin.isEmpty ? m.id : origin,
         "lastReadMessageId": m.id, "unread": true,
       ])
+      preserveUnreadMarks = true
     }
   }
 

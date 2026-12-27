@@ -13,6 +13,25 @@ class ConversationTranscriptDeltaTest {
             .put("content", content)
             .apply(extra)
 
+    @Test fun newMessagesStillAdvanceReadStateWithoutClearingManualMarks() {
+        val state = ConversationTranscriptState()
+        state.parent = msg("root", "01", "") { put("deletedAt", "05") }
+        state.rows = listOf(
+            msg("seen", "02", "reply"),
+            msg("hidden", "03", "") { put("restricted", true) },
+            msg("gone", "04", "") { put("deletedAt", "05") },
+        )
+        assertEquals("seen", state.latestReadable("root")?.id)
+        assertNull(state.latestReadable("other"))
+        assertFalse(state.beginRead("root", "seen").has("preserveUnreadMarks"))
+        val next = state.beginRead("root", "new")
+        assertTrue(next.getBoolean("preserveUnreadMarks"))
+        assertEquals("root", next.text("rootMessageId"))
+        assertEquals("new", next.text("lastReadMessageId"))
+        state.withdraw()
+        assertEquals(0, state.beginRead("", "first").length())
+    }
+
     @Test fun mergesScrolledOlderPageEditsReactionsAndTombstonesInPlace() {
         val initial = listOf(
             msg("m1", "2026-12-23T10:00:00Z", "Older page message 1"),

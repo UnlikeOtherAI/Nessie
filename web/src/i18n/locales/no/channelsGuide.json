@@ -72,7 +72,8 @@
   "change": {
     "title": "Rediger eller slett en melding",
     "text": [
-      "Pek på en melding for å se handlingene, eller åpne menyen på en berøringsskjerm. Du kan også <strong>Kopier melding</strong>, <strong>Kopier lenke til melding</strong> og, hvis du er medlem, <strong>Merk som ulest</strong>."
+      "Pek på en melding for å se handlingene, eller åpne menyen på en berøringsskjerm. Du kan også <strong>Kopier melding</strong>, <strong>Kopier lenke til melding</strong> og, hvis du er medlem, <strong>Merk som ulest</strong>.",
+      "Hvis du merker en melding som ulest, forblir den ulest når det kommer nye meldinger mens du har samtalen åpen."
     ],
     "steps": [
       "På din egen melding trykker du på <strong>Rediger melding</strong>.",

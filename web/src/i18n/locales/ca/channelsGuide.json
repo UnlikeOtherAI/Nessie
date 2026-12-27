@@ -72,7 +72,8 @@
   "change": {
     "title": "Edita o suprimeix un missatge",
     "text": [
-      "Situa el punter sobre un missatge per veure’n les accions, o obre’n el menú en una pantalla tàctil. També pots <strong>Copia el missatge</strong>, <strong>Copia l’enllaç al missatge</strong> i, si ets membre, <strong>Marca com a no llegit</strong>."
+      "Situa el punter sobre un missatge per veure’n les accions, o obre’n el menú en una pantalla tàctil. També pots <strong>Copia el missatge</strong>, <strong>Copia l’enllaç al missatge</strong> i, si ets membre, <strong>Marca com a no llegit</strong>.",
+      "Si marques un missatge com a no llegit, continuarà sense llegir quan arribin missatges nous mentre tinguis la conversa oberta."
     ],
     "steps": [
       "Al teu propi missatge, prem <strong>Edita el missatge</strong>.",

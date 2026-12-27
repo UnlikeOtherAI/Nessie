@@ -72,7 +72,8 @@
   "change": {
     "title": "Bir mesajı düzenleyin ya da silin",
     "text": [
-      "İşlemlerini görmek için bir mesajın üzerine gelin ya da dokunmatik ekranda menüsünü açın. Ayrıca <strong>Mesajı kopyala</strong>, <strong>Mesajın bağlantısını kopyala</strong> ve üyeyseniz <strong>Okunmadı olarak işaretle</strong> seçeneklerini kullanabilirsiniz."
+      "İşlemlerini görmek için bir mesajın üzerine gelin ya da dokunmatik ekranda menüsünü açın. Ayrıca <strong>Mesajı kopyala</strong>, <strong>Mesajın bağlantısını kopyala</strong> ve üyeyseniz <strong>Okunmadı olarak işaretle</strong> seçeneklerini kullanabilirsiniz.",
+      "Bir mesajı okunmadı olarak işaretlerseniz sohbet açıkken yeni mesajlar gelse bile bu işaret korunur."
     ],
     "steps": [
       "Kendi mesajınızda <strong>Mesajı düzenle</strong>’ye basın.",

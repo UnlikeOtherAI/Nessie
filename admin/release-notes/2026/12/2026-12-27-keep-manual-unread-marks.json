@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep a message unread while you catch up",
+  "changes": [
+    "New messages in an open conversation leave the messages you marked as unread alone. On Android, Nessie keeps recording which new messages you’ve read.",
+    "On the web, opening replies to another message and going back keeps your unread mark in the conversation."
+  ]
+}

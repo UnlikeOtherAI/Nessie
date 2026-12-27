@@ -90,6 +90,7 @@ internal class ConversationTranscriptState {
         documents = emptyMap()
         chunks.clear()
         acknowledged = ""
+        preserveUnreadMarks = false
         ready = false
         failed = true
         withdrawn = true
@@ -103,7 +104,23 @@ internal class ConversationTranscriptState {
     var fullResync = false
     var deltaSyncAt = ""
     var acknowledged = ""
-    var acknowledgedEnabled = true
+    var preserveUnreadMarks = false
+
+    fun latestReadable(root: String): JSONObject? {
+        val owner = parent
+        if (root.isNotEmpty() && (owner == null || owner.id != root || owner.optBoolean("restricted"))) return null
+        fun readable(row: JSONObject) = !row.optBoolean("requiresConfirmation") && !row.optBoolean("restricted") &&
+            row.text("deletedAt").isEmpty() && row.text("role") != "system"
+        return rows.lastOrNull(::readable) ?: owner?.takeIf { root.isNotEmpty() && readable(it) }
+    }
+
+    fun beginRead(root: String, newest: String): JSONObject {
+        val body = JSONObject()
+        if (root.isNotEmpty()) body.put("rootMessageId", root).put("lastReadMessageId", newest)
+        if (preserveUnreadMarks) body.put("preserveUnreadMarks", true)
+        preserveUnreadMarks = true
+        return body
+    }
 
     fun isEpochCurrent(admitted: Int): Boolean = accessEpoch == admitted
     var confirmed by mutableStateOf(false)
