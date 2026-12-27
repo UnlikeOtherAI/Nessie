@@ -107,7 +107,7 @@
       "steps": [
         "Otwórz dokument i naciśnij <strong>Edytuj</strong>. Czytniki ekranu rozpoznają zapisany tekst jako dokument, a edytor jako pole tekstowe.",
         "Pisz. W istniejącym dokumencie zmiany zapisują się w trakcie pisania. Przed zakończeniem edycji wpisz tytuł o długości od 1 do 240 znaków. Komentarz do wersji może mieć do 1000 znaków.",
-        "Naciśnij <strong>Opublikuj</strong>, gdy dokument jest gotowy dla innych, albo zachowaj go jako szkic. Naciśnij <strong>Gotowe</strong>, aby przestać edytować."
+        "Naciśnij <strong>Opublikuj</strong>, gdy dokument jest gotowy dla innych, albo zachowaj go jako szkic. Naciśnij <strong>Gotowe</strong>, aby przestać edytować. Jeśli ostatni zapis się nie powiedzie, edytor pozostanie otwarty i możesz spróbować ponownie."
       ],
       "items": [
         "Możesz publikować zwykłe dokumenty z sekcji Dokumenty należącego do Ciebie agenta zgodnie z zasadami zatwierdzania w Twojej organizacji. W rozmowie otwórz kartę zatwierdzenia, aby sprawdzić, czy przejrzana wersja została opublikowana. Jeśli dokument się zmienił albo twój dostęp wygasł, karta wyjaśnia, dlaczego publikacja została wstrzymana. Zanim poprosisz o nowy przegląd, sprawdź dokument i swój dostęp.",

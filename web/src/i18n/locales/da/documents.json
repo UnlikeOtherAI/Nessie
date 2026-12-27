@@ -107,7 +107,7 @@
       "steps": [
         "Åbn dokumentet, og tryk på <strong>Redigér</strong>. Skærmlæsere genkender den gemte tekst som et dokument og under redigering som et tekstfelt.",
         "Skriv. I et dokument, der allerede findes, gemmes dine ændringer, mens du skriver. Angiv en titel på 1 til 240 tegn, før du afslutter redigeringen. En versionskommentar kan indeholde op til 1.000 tegn.",
-        "Tryk på <strong>Publicér</strong>, når det er klar til andre, eller behold det som kladde. Tryk på <strong>Færdig</strong> for at stoppe redigeringen."
+        "Tryk på <strong>Publicér</strong>, når det er klar til andre, eller behold det som kladde. Tryk på <strong>Færdig</strong> for at stoppe redigeringen. Hvis dokumentet ikke kan gemmes til sidst, forbliver editoren åben, så du kan prøve igen."
       ],
       "items": [
         "Du kan udgive almindelige dokumenter fra Dokumenter for en agent, du ejer, efter din organisations godkendelsesregler. I samtalen skal du åbne godkendelseskortet for at se, om den gennemgåede version blev udgivet. Hvis dokumentet er ændret, eller din adgang er ophørt, forklarer kortet, hvorfor udgivelsen blev stoppet. Kontrollér dokumentet og din adgang, før du beder om en ny gennemgang.",

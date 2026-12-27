@@ -107,7 +107,7 @@
       "steps": [
         "Avaa dokumentti ja paina <strong>Muokkaa</strong>. Ruudunlukija tunnistaa tallennetun tekstin asiakirjaksi ja muokkausalueen tekstikentäksi.",
         "Kirjoita. Olemassa olevassa dokumentissa muutokset tallentuvat kirjoittaessasi. Anna ennen muokkauksen lopettamista 1–240 merkin pituinen otsikko. Versiokommentissa voi olla enintään 1 000 merkkiä.",
-        "Paina <strong>Julkaise</strong>, kun se on valmis muille, tai pidä se luonnoksena. Paina <strong>Valmis</strong> lopettaaksesi muokkaamisen."
+        "Paina <strong>Julkaise</strong>, kun se on valmis muille, tai pidä se luonnoksena. Paina <strong>Valmis</strong> lopettaaksesi muokkaamisen. Jos viimeinen tallennus epäonnistuu, editori jää auki ja voit yrittää uudelleen."
       ],
       "items": [
         "Voit julkaista tavallisia asiakirjoja omistamasi agentin Asiakirjat-osiossa organisaatiosi hyväksyntäsääntöjen mukaisesti. Avaa keskustelussa hyväksyntäkortti nähdäksesi, julkaistiinko tarkistettu versio. Jos asiakirja on muuttunut tai pääsysi on päättynyt, kortti kertoo, miksi julkaiseminen pysähtyi. Tarkista asiakirja ja oma pääsysi ennen uuden tarkistuksen pyytämistä.",

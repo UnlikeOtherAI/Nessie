@@ -33,6 +33,9 @@ let refuseRename = params.get('rename') === 'retry'
 let releaseFolder: (() => void) | undefined
 const folderReady = params.get('folder') === 'held'
   ? new Promise<void>(resolve => { releaseFolder = resolve }) : Promise.resolve()
+let sealMode = params.get('seal')
+let releaseSeal: (() => void) | undefined
+const sealReady = sealMode ? new Promise<void>(resolve => { releaseSeal = resolve }) : Promise.resolve()
 const space = KnowledgeSpaceResponseSchema.parse({
   id: spaceId, name: 'Email decisions', projectId, metadata: { projectDocuments: true },
   canWrite: params.get('state') !== 'readonly', canManageAccess: false,
@@ -150,10 +153,16 @@ const client = {
   patch: async (path: string, body: FixturePagePatch, headers?: Record<string, string>) => {
     const page = pages.find(item => path === `/api/v1/knowledge/pages/${item.id}`)
     if (!page) return unexpected(path)
-    writes.push({ path, body, ...(page.kind === 'folder' ? { ifMatch: headers?.['If-Match'] } : {}) })
+    writes.push({ path, body, ifMatch: headers?.['If-Match'] })
     if (page.kind === 'folder' && refuseRename) {
       refuseRename = false
       throw new ApiClientError('Rename unavailable', 'FAILED', 503)
+    }
+    if (body.version && sealMode) {
+      const mode = sealMode
+      sealMode = null
+      await sealReady
+      if (mode === 'retry') throw new ApiClientError('Version unavailable', 'FAILED', 503)
     }
     const latestVersion = page.latestVersion
     const updated = {
@@ -181,6 +190,7 @@ Object.assign(window, { __projectDocsFixture: {
   contentAdmitted: readTeamContentContext().key !== null,
   releaseEnsure: () => releaseEnsure?.(),
   releaseFolder: () => releaseFolder?.(),
+  releaseSeal: () => releaseSeal?.(),
 } })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const session = { token: 'isolated-project-docs', me: null } as AuthSessionContextValue

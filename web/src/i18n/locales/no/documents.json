@@ -107,7 +107,7 @@
       "steps": [
         "Åpne dokumentet og trykk på <strong>Rediger</strong>. Skjermlesere kjenner igjen den lagrede teksten som et dokument og redigeringsområdet som et tekstfelt.",
         "Skriv. I et dokument som allerede finnes, lagres endringene dine mens du skriver. Skriv inn en tittel på 1 til 240 tegn før du avslutter redigeringen. En versjonskommentar kan inneholde opptil 1 000 tegn.",
-        "Trykk på <strong>Publiser</strong> når det er klart for andre, eller behold det som et utkast. Trykk på <strong>Ferdig</strong> for å slutte å redigere."
+        "Trykk på <strong>Publiser</strong> når det er klart for andre, eller behold det som et utkast. Trykk på <strong>Ferdig</strong> for å slutte å redigere. Hvis den siste lagringen mislykkes, forblir redigeringsverktøyet åpent slik at du kan prøve igjen."
       ],
       "items": [
         "Du kan publisere vanlige dokumenter fra Dokumenter for en agent du eier, i tråd med organisasjonens godkjenningsregler. I samtalen åpner du godkjenningskortet for å se om den gjennomgåtte versjonen ble publisert. Hvis dokumentet er endret, eller tilgangen din er avsluttet, forklarer kortet hvorfor publiseringen stoppet. Kontroller dokumentet og tilgangen din før du ber om en ny gjennomgang.",

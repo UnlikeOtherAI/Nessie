@@ -107,7 +107,7 @@
       "steps": [
         "Abre el documento y pulsa <strong>Editar</strong>. Los lectores de pantalla identifican el texto guardado como un documento y el editor como un cuadro de texto.",
         "Escribe. En un documento que ya existe, tus cambios se guardan mientras escribes. Antes de terminar de editar, escribe un título de 1 a 240 caracteres. El comentario de la versión admite hasta 1.000 caracteres.",
-        "Pulsa <strong>Publicar</strong> cuando esté listo para otros, o guárdalo como borrador. Pulsa <strong>Listo</strong> para dejar de editar."
+        "Pulsa <strong>Publicar</strong> cuando esté listo para otros, o guárdalo como borrador. Pulsa <strong>Listo</strong> para dejar de editar. Si falla el último guardado, el editor sigue abierto para que puedas volver a intentarlo."
       ],
       "items": [
         "Puedes publicar documentos normales desde la sección Documentos de un agente de tu propiedad, según las reglas de aprobación de tu organización. En la conversación, abre la tarjeta de aprobación para ver si se publicó la versión revisada. Si el documento cambió o tu acceso terminó, la tarjeta explica por qué se detuvo la publicación. Revisa el documento y tu acceso antes de pedir una nueva revisión.",

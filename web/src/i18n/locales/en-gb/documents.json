@@ -107,7 +107,7 @@
       "steps": [
         "Open the document and press <strong>Edit</strong>. Screen readers identify the saved text as a document and the editor as a text box.",
         "Write. In a document that already exists, your changes save as you type. Before you finish editing, enter a title of 1 to 240 characters. A version comment can contain up to 1,000 characters.",
-        "Press <strong>Publish</strong> when it is ready for others, or keep it as a draft. Press <strong>Done</strong> to stop editing."
+        "Press <strong>Publish</strong> when it is ready for others, or keep it as a draft. Press <strong>Done</strong> to stop editing. If the final save fails, the editor stays open so you can try again."
       ],
       "items": [
         "You can publish regular documents from the Documents area of an agent you own, subject to your organisation’s approval rules. In the conversation, open the approval card to see whether the reviewed version was published. If the document changed or your access ended, the card explains why publication stopped. Check the document and your access before asking for a fresh review.",

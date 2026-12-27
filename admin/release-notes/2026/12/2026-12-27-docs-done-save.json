@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry the last save before closing a document",
+  "changes": [
+    "Done waits for your changes to save. If the save fails or you keep typing while it finishes, the editor stays open."
+  ]
+}

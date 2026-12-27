@@ -107,7 +107,7 @@
       "steps": [
         "Apri il documento e premi <strong>Modifica</strong>. I lettori di schermo riconoscono il testo salvato come documento e l’editor come casella di testo.",
         "Scrivi. In un documento già esistente, le modifiche si salvano mentre scrivi. Prima di terminare le modifiche, inserisci un titolo da 1 a 240 caratteri. Il commento alla versione può contenere fino a 1.000 caratteri.",
-        "Premi <strong>Pubblica</strong> quando è pronto per gli altri, oppure conservalo come bozza. Premi <strong>Fine</strong> per smettere di modificare."
+        "Premi <strong>Pubblica</strong> quando è pronto per gli altri, oppure conservalo come bozza. Premi <strong>Fine</strong> per smettere di modificare. Se il salvataggio finale non riesce, l’editor rimane aperto e puoi riprovare."
       ],
       "items": [
         "Puoi pubblicare documenti ordinari dalla sezione Documenti di un agente di cui sei proprietario, secondo le regole di approvazione della tua organizzazione. Nella conversazione, apri la scheda di approvazione per vedere se è stata pubblicata la versione revisionata. Se il documento è cambiato o il tuo accesso è terminato, la scheda spiega perché la pubblicazione si è fermata. Controlla il documento e il tuo accesso prima di chiedere una nuova revisione.",

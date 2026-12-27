@@ -107,7 +107,7 @@
       "steps": [
         "Ouvrez le document et appuyez sur <strong>Modifier</strong>. Les lecteurs d’écran identifient le texte enregistré comme un document et l’éditeur comme une zone de texte.",
         "Rédigez. Dans un document déjà existant, vos modifications sont enregistrées au fur et à mesure de la frappe. Avant de terminer la modification, saisissez un titre de 1 à 240 caractères. Un commentaire de version peut contenir jusqu’à 1 000 caractères.",
-        "Appuyez sur <strong>Publier</strong> lorsqu’il est prêt pour les autres, ou gardez-le en brouillon. Appuyez sur <strong>Terminé</strong> pour arrêter la modification."
+        "Appuyez sur <strong>Publier</strong> lorsqu’il est prêt pour les autres, ou gardez-le en brouillon. Appuyez sur <strong>Terminé</strong> pour arrêter la modification. Si le dernier enregistrement échoue, l’éditeur reste ouvert pour que vous puissiez réessayer."
       ],
       "items": [
         "Tu peux publier des documents ordinaires depuis la section Documents d’un agent qui t’appartient, selon les règles d’approbation de ton organisation. Dans la conversation, ouvre la carte d’approbation pour voir si la version relue a été publiée. Si le document a changé ou si ton accès a pris fin, la carte explique pourquoi la publication s’est arrêtée. Vérifie le document et ton accès avant de demander une nouvelle relecture.",
