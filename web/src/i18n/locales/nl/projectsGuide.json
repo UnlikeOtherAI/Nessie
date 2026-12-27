@@ -156,7 +156,7 @@
       "Kies <strong>Project archiveren</strong>, en bevestig met <strong>Project archiveren</strong>."
     ],
     "after": [
-      "Een gearchiveerd project verhuist naar <strong>Gearchiveerde projecten</strong> onderaan de lijst. Alles erin kan nog steeds worden gelezen, maar niemand kan het bewerken of documenten, borden of dashboards toevoegen, en de dashboards behouden de gegevens die ze hadden. Om het terug te zetten, open je daar het menu op de rij en kies je <strong>Herstellen</strong>."
+      "Een gearchiveerd project verhuist naar <strong>Gearchiveerde projecten</strong> onderaan de lijst. Alles erin kan nog steeds worden gelezen, maar niemand kan het bewerken of documenten, borden of dashboards toevoegen, en de dashboards behouden de gegevens die ze hadden. Om het terug te zetten, open je daar het menu op de rij en kies je <strong>Herstellen</strong>. Zodra Nessie de wijziging bevestigt, hoef je die niet te herhalen als de projectlijst niet wordt vernieuwd."
     ]
   },
   "delete": {

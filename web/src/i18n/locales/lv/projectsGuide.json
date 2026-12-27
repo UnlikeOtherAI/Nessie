@@ -156,7 +156,7 @@
       "Izvēlieties <strong>Arhivēt projektu</strong> un apstipriniet ar <strong>Arhivēt projektu</strong>."
     ],
     "after": [
-      "Arhivēts projekts pāriet uz <strong>Arhivētie projekti</strong> saraksta apakšā. Viss tajā joprojām ir lasāms, bet neviens to nevar rediģēt vai pievienot dokumentus, dēļus vai informācijas paneļus, un tā informācijas paneļi saglabā datus, kādi tiem bija. Lai to atgrieztu, atveriet izvēlni tā rindā tur un izvēlieties <strong>Atjaunot</strong>."
+      "Arhivēts projekts pāriet uz <strong>Arhivētie projekti</strong> saraksta apakšā. Viss tajā joprojām ir lasāms, bet neviens to nevar rediģēt vai pievienot dokumentus, dēļus vai informācijas paneļus, un tā informācijas paneļi saglabā datus, kādi tiem bija. Lai to atgrieztu, atveriet izvēlni tā rindā tur un izvēlieties <strong>Atjaunot</strong>. Kad Nessie apstiprina izmaiņas, tās nav jāveic vēlreiz, pat ja projektu sarakstu neizdodas atsvaidzināt."
     ]
   },
   "delete": {

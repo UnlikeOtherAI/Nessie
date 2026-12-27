@@ -156,7 +156,7 @@
       "Tria <strong>Arxiva el projecte</strong>, i després confirma amb <strong>Arxiva el projecte</strong>."
     ],
     "after": [
-      "Un projecte arxivat passa a <strong>Projectes arxivats</strong> a la part inferior de la llista. Tot el que conté es pot continuar llegint, però ningú no el pot editar ni afegir-hi documents, taulers o quadres de comandament, i els seus quadres de comandament conserven les dades que tenien. Per tornar-lo a posar en marxa, obre el menú de la seva fila allà i tria <strong>Restaura</strong>."
+      "Un projecte arxivat passa a <strong>Projectes arxivats</strong> a la part inferior de la llista. Tot el que conté es pot continuar llegint, però ningú no el pot editar ni afegir-hi documents, taulers o quadres de comandament, i els seus quadres de comandament conserven les dades que tenien. Per tornar-lo a posar en marxa, obre el menú de la seva fila allà i tria <strong>Restaura</strong>. Un cop Nessie confirmi el canvi, no cal repetir-lo si falla l’actualització de la llista de projectes."
     ]
   },
   "delete": {

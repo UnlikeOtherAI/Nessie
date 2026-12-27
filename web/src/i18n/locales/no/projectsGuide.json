@@ -156,7 +156,7 @@
       "Velg <strong>Arkiver prosjekt</strong>, og bekreft med <strong>Arkiver prosjekt</strong>."
     ],
     "after": [
-      "Et arkivert prosjekt flyttes til <strong>Arkiverte prosjekter</strong> nederst i listen. Alt i det kan fortsatt leses, men ingen kan redigere det eller legge til dokumenter, tavler eller dashbord, og dashbordene beholder dataene de hadde. For å hente det tilbake, åpne menyen på raden der og velg <strong>Gjenopprett</strong>."
+      "Et arkivert prosjekt flyttes til <strong>Arkiverte prosjekter</strong> nederst i listen. Alt i det kan fortsatt leses, men ingen kan redigere det eller legge til dokumenter, tavler eller dashbord, og dashbordene beholder dataene de hadde. For å hente det tilbake, åpne menyen på raden der og velg <strong>Gjenopprett</strong>. Når Nessie har bekreftet endringen, trenger du ikke gjenta den hvis prosjektlisten ikke oppdateres."
     ]
   },
   "delete": {

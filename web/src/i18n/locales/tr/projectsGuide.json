@@ -156,7 +156,7 @@
       "<strong>Projeyi arşivle</strong>’yi seçin, ardından <strong>Projeyi arşivle</strong> ile onaylayın."
     ],
     "after": [
-      "Arşivlenen bir proje, listenin altındaki <strong>Arşivlenmiş projeler</strong>’e taşınır. İçindeki her şey hâlâ okunabilir, ama kimse onu düzenleyemez ya da belge, pano ya da gösterge paneli ekleyemez ve gösterge panelleri sahip oldukları verileri korur. Geri getirmek için orada satırının menüsünü açıp <strong>Geri yükle</strong>’yi seçin."
+      "Arşivlenen bir proje, listenin altındaki <strong>Arşivlenmiş projeler</strong>’e taşınır. İçindeki her şey hâlâ okunabilir, ama kimse onu düzenleyemez ya da belge, pano ya da gösterge paneli ekleyemez ve gösterge panelleri sahip oldukları verileri korur. Geri getirmek için orada satırının menüsünü açıp <strong>Geri yükle</strong>’yi seçin. Nessie değişikliği onayladıktan sonra proje listesi yenilenemese bile işlemi tekrarlamanız gerekmez."
     ]
   },
   "delete": {

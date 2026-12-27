@@ -156,7 +156,7 @@
       "Válassza a <strong>Projekt archiválása</strong> lehetőséget, majd erősítse meg a <strong>Projekt archiválása</strong> gombbal."
     ],
     "after": [
-      "Egy archivált projekt a lista alján lévő <strong>Archivált projektek</strong> közé kerül. Minden benne lévő még olvasható, de senki sem szerkesztheti, és nem adhat hozzá dokumentumot, táblát vagy irányítópultot; az irányítópultjai megtartják az adataikat. Visszaállításhoz nyissa meg a sorának menüjét ott, és válassza a <strong>Visszaállítás</strong> lehetőséget."
+      "Egy archivált projekt a lista alján lévő <strong>Archivált projektek</strong> közé kerül. Minden benne lévő még olvasható, de senki sem szerkesztheti, és nem adhat hozzá dokumentumot, táblát vagy irányítópultot; az irányítópultjai megtartják az adataikat. Visszaállításhoz nyissa meg a sorának menüjét ott, és válassza a <strong>Visszaállítás</strong> lehetőséget. Miután a Nessie megerősítette a módosítást, akkor sem kell megismételnie, ha a projektlista frissítése sikertelen."
     ]
   },
   "delete": {

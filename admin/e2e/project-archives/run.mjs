@@ -70,6 +70,23 @@ try {
     await page.getByRole('link', { name: 'Website launch', exact: true }).waitFor()
     assert.equal(await projectMenu.count(), 0)
     assert.deepEqual(await page.evaluate(() => window.__projectArchivesFixture.writes), [])
+    // A confirmed write survives a failed read. The menu must remain usable
+    // in both directions without submitting an archive or restore twice.
+    await page.goto(`${ADMIN_URL}/e2e/project-archives/index.html?directory=unavailable`)
+    await projectMenu.click()
+    await page.getByRole('menuitem', { name: 'Archive project', exact: true }).click()
+    await page.getByTestId('confirm-dialog-confirm').click()
+    await page.waitForFunction(() => window.__projectArchivesFixture.failedRefreshes > 0)
+    await page.getByRole('dialog').waitFor({ state: 'hidden' })
+    await page.getByRole('button', { name: 'Archived projects', exact: true }).click()
+    await projectMenu.click()
+    const failures = await page.evaluate(() => window.__projectArchivesFixture.failedRefreshes)
+    await page.getByRole('menuitem', { name: 'Restore', exact: true }).click()
+    await page.waitForFunction((before) => window.__projectArchivesFixture.failedRefreshes > before, failures)
+    await projectMenu.click()
+    await page.getByRole('menuitem', { name: 'Archive project', exact: true }).waitFor()
+    assert.deepEqual(await page.evaluate(() => window.__projectArchivesFixture.writes.map(path => path.split('/').at(-1))),
+      ['archive', 'restore'])
     await page.goto(`${ADMIN_URL}/e2e/project-archives/index.html?refuse`)
     await projectMenu.click()
     await page.getByRole('menuitem', { name: 'Archive project', exact: true }).click()

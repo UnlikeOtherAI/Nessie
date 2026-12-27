@@ -156,7 +156,7 @@
       "Elige <strong>Archivar proyecto</strong> y confirma con <strong>Archivar proyecto</strong>."
     ],
     "after": [
-      "Un proyecto archivado pasa a <strong>Proyectos archivados</strong>, al final de la lista. Todo lo que contiene sigue pudiéndose leer, pero nadie puede editarlo ni añadir documentos, tableros o paneles, y sus paneles conservan los datos que tenían. Para recuperarlo, abre el menú de su fila allí y elige <strong>Restaurar</strong>."
+      "Un proyecto archivado pasa a <strong>Proyectos archivados</strong>, al final de la lista. Todo lo que contiene sigue pudiéndose leer, pero nadie puede editarlo ni añadir documentos, tableros o paneles, y sus paneles conservan los datos que tenían. Para recuperarlo, abre el menú de su fila allí y elige <strong>Restaurar</strong>. Cuando Nessie confirme el cambio, no tendrás que repetirlo aunque falle la actualización de la lista de proyectos."
     ]
   },
   "delete": {

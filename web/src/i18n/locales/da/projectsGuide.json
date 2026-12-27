@@ -156,7 +156,7 @@
       "Vælg <strong>Arkivér projekt</strong>, og bekræft med <strong>Arkivér projekt</strong>."
     ],
     "after": [
-      "Et arkiveret projekt flytter til <strong>Arkiverede projekter</strong> nederst på listen. Alt i det kan stadig læses, men ingen kan redigere det eller tilføje dokumenter, tavler eller dashboards, og dets dashboards beholder de data, de havde. For at hente det tilbage, åbn menuen på dets række dér, og vælg <strong>Gendan</strong>."
+      "Et arkiveret projekt flytter til <strong>Arkiverede projekter</strong> nederst på listen. Alt i det kan stadig læses, men ingen kan redigere det eller tilføje dokumenter, tavler eller dashboards, og dets dashboards beholder de data, de havde. For at hente det tilbage, åbn menuen på dets række dér, og vælg <strong>Gendan</strong>. Når Nessie har bekræftet ændringen, behøver du ikke gentage den, hvis projektlisten ikke kan opdateres."
     ]
   },
   "delete": {

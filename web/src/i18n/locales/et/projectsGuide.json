@@ -156,7 +156,7 @@
       "Vali <strong>Arhiveeri projekt</strong> ja kinnita nupuga <strong>Arhiveeri projekt</strong>."
     ],
     "after": [
-      "Arhiveeritud projekt liigub loendi allservas jaotisse <strong>Arhiveeritud projektid</strong>. Kõike selles saab veel lugeda, kuid keegi ei saa seda muuta ega lisada dokumente, tahvleid ega armatuurlaudu, ja selle armatuurlauad säilitavad andmed, mis neil oli. Et see tagasi tuua, ava seal oma rea menüü ja vali <strong>Taasta</strong>."
+      "Arhiveeritud projekt liigub loendi allservas jaotisse <strong>Arhiveeritud projektid</strong>. Kõike selles saab veel lugeda, kuid keegi ei saa seda muuta ega lisada dokumente, tahvleid ega armatuurlaudu, ja selle armatuurlauad säilitavad andmed, mis neil oli. Et see tagasi tuua, ava seal oma rea menüü ja vali <strong>Taasta</strong>. Kui Nessie on muudatuse kinnitanud, ei pea seda kordama ka siis, kui projektide loendi värskendamine ebaõnnestub."
     ]
   },
   "delete": {

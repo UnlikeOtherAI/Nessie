@@ -156,7 +156,7 @@
       "Välj <strong>Arkivera projekt</strong>, och bekräfta sedan med <strong>Arkivera projekt</strong>."
     ],
     "after": [
-      "Ett arkiverat projekt flyttas till <strong>Arkiverade projekt</strong> längst ner i listan. Allt i det kan fortfarande läsas, men ingen kan redigera det eller lägga till dokument, tavlor eller instrumentpaneler, och dess instrumentpaneler behåller den data de hade. För att återställa det, öppna menyn på dess rad där och välj <strong>Återställ</strong>."
+      "Ett arkiverat projekt flyttas till <strong>Arkiverade projekt</strong> längst ner i listan. Allt i det kan fortfarande läsas, men ingen kan redigera det eller lägga till dokument, tavlor eller instrumentpaneler, och dess instrumentpaneler behåller den data de hade. För att återställa det, öppna menyn på dess rad där och välj <strong>Återställ</strong>. När Nessie har bekräftat ändringen behöver du inte göra om den om projektlistan inte uppdateras."
     ]
   },
   "delete": {

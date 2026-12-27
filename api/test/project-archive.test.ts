@@ -103,6 +103,8 @@ databaseTest('project archive routes preserve content and shared datasets, enfor
     const archived = await archiving
     assert.equal(archived.statusCode, 200, archived.body)
     assert.ok(archived.json().data.archivedAt)
+    assert.equal(archived.json().data.viewerCanManageArchive, true)
+    assert.equal(archived.json().data.viewerCanWrite, false)
     const documents = await ensureProjectDocumentsSpace(prisma, { organizationId: organization.id,
       projectId: project.id, actorId: owner.id })
     assert.equal(documents.created, false, 'a first visit to archived Docs reads its existing folder')
@@ -127,7 +129,10 @@ databaseTest('project archive routes preserve content and shared datasets, enfor
     userId = outsider.id
     assert.equal((await call('restore')).statusCode, 404)
     userId = owner.id
-    assert.equal((await call('restore')).statusCode, 200)
+    const restored = await call('restore')
+    assert.equal(restored.statusCode, 200, restored.body)
+    assert.equal(restored.json().data.viewerCanManageArchive, true)
+    assert.equal(restored.json().data.viewerCanWrite, true)
     assert.equal(await canModifyProject(prisma, viewer, project.id), true)
     assert.equal((await prisma.dashboardWidget.findUniqueOrThrow({ where: { id: widget.id } }))
       .archivedProjectDatasetId, null)

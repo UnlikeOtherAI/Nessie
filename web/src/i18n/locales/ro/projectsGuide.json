@@ -156,7 +156,7 @@
       "Alegeți <strong>Arhivați proiectul</strong>, apoi confirmați cu <strong>Arhivați proiectul</strong>."
     ],
     "after": [
-      "Un proiect arhivat se mută în <strong>Arhivat projects</strong>, la baza listei. Tot ce se află în el poate fi citit în continuare, dar nimeni nu îl poate edita sau adăuga documente, panouri ori tablouri de bord, iar tablourile sale păstrează datele pe care le aveau. Ca să-l readuceți, deschideți acolo meniul rândului său și alegeți <strong>Restaurează</strong>."
+      "Un proiect arhivat se mută în <strong>Arhivat projects</strong>, la baza listei. Tot ce se află în el poate fi citit în continuare, dar nimeni nu îl poate edita sau adăuga documente, panouri ori tablouri de bord, iar tablourile sale păstrează datele pe care le aveau. Ca să-l readuceți, deschideți acolo meniul rândului său și alegeți <strong>Restaurează</strong>. După ce Nessie confirmă modificarea, nu trebuie să o repeți dacă lista proiectelor nu se reîmprospătează."
     ]
   },
   "delete": {
