@@ -28,6 +28,7 @@
       ],
       "after": [
         "Per aprire un documento dall’albero dei documenti o dal menu <strong>Docs</strong> di un progetto, fai clic o toccalo una volta.",
+        "Fai clic con il tasto destro su una cartella della prima colonna o tienila premuta per aprirne il menu. Per aggiornare la colonna, fai clic con il tasto destro in un punto vuoto della colonna.",
         "<strong>Ordina</strong> dispone una cartella per nome, data di modifica, data di creazione, dimensione o tipo. La barra in basso conta ciò che è nella cartella e mostra quanto spazio della tua organizzazione è in uso."
       ]
     },

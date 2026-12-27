@@ -28,6 +28,7 @@
       ],
       "after": [
         "Za odpiranje dokumenta iz drevesa dokumentov ali iz menija <strong>Dokumenti</strong> v projektu enkrat kliknite ali tapnite dokument.",
+        "Če želite odpreti meni mape v prvem stolpcu, jo kliknite z desno tipko miške ali jo pritisnite in pridržite. Stolpec osvežite tako, da z desno tipko miške kliknete prazno mesto v njem.",
         "<strong>Razvrsti</strong> uredi mapo po imenu, datumu spremembe, datumu ustvarjanja, velikosti ali vrsti. Vrstica na dnu šteje, kaj je v mapi, in prikaže, koliko shrambe vaše organizacije je uporabljene."
       ]
     },

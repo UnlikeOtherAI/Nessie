@@ -28,6 +28,7 @@
       ],
       "after": [
         "Lai atvērtu dokumentu no dokumentu koka vai projekta izvēlnes <strong>Dokumenti</strong>, vienu reizi noklikšķiniet uz dokumenta vai pieskarieties tam.",
+        "Lai atvērtu mapes izvēlni, pirmajā kolonnā noklikšķiniet uz mapes ar peles labo pogu vai pieskarieties tai un turiet. Lai atsvaidzinātu kolonnu, ar peles labo pogu noklikšķiniet tukšā vietā šajā kolonnā.",
         "<strong>Kārtot</strong> sakārto mapi pēc nosaukuma, labošanas datuma, izveides datuma, izmēra vai veida. Lenta apakšā saskaita, kas ir mapē, un rāda, cik daudz no jūsu organizācijas krātuves ir izmantots."
       ]
     },

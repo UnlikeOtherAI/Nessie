@@ -28,6 +28,7 @@
       ],
       "after": [
         "Dokumendi avamiseks klõpsa või puuduta seda üks kord dokumendipuus või projekti menüüs <strong>Dokumendid</strong>.",
+        "Kausta menüü avamiseks tee esimeses veerus kaustal paremklõps või vajuta seda pikalt. Veeru värskendamiseks tee paremklõps veeru tühjal alal.",
         "<strong>Sorteeri</strong> järjestab kausta nime, muutmiskuupäeva, loomiskuupäeva, suuruse või liigi järgi. Allservas olev riba loendab, mis kaustas on, ja näitab, kui palju on sinu organisatsiooni mahust kasutusel."
       ]
     },

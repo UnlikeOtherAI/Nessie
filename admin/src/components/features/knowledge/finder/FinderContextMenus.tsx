@@ -240,13 +240,14 @@ export const useFinderMenus = ({
       },
       publish: () => first?.latestVersion && knowledge.publishPage(first.id, first.latestVersion.id, first.revision),
       refresh: () => {
-        if (onRefresh) return onRefresh()
-        void queryClient.invalidateQueries({ queryKey: knowledgeKeys.root })
+        if (target?.kind !== 'background' || target.column.kind === 'folder') return
+        if (onRefresh) return onRefresh(target.column.kind)
+        if (target.column.kind === 'root') {
+          void queryClient.invalidateQueries({ queryKey: knowledgeKeys.root })
+          return
+        }
         void queryClient.invalidateQueries({ queryKey: knowledgeKeys.latest() })
         void queryClient.invalidateQueries({ queryKey: knowledgeKeys.sharedWithMe })
-        if (targetSpace?.spaceId) {
-          void queryClient.invalidateQueries({ queryKey: knowledgeKeys.pages(targetSpace.spaceId) })
-        }
       },
       remove: () => {
         if (!rootRow) return pageActions.selectAction('delete', pages)

@@ -28,6 +28,7 @@
       ],
       "after": [
         "Klik eller tryk én gang på et dokument for at åbne det fra dokumenttræet eller et projekts <strong>Docs</strong>-menu.",
+        "Højreklik på en mappe i den første kolonne, eller tryk og hold på den for at åbne menuen. Højreklik på et tomt sted i kolonnen for at opdatere den.",
         "<strong>Sortér</strong> ordner en mappe efter navn, dato for ændring, dato for oprettelse, størrelse eller type. Stribben nederst tæller, hvad der er i mappen, og viser, hvor meget af din organisations lager der bruges."
       ]
     },

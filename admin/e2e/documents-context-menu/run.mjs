@@ -10,6 +10,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { checkSpaceSettings } from './space-settings.mjs'
 import { checkSpaceProject } from './space-project.mjs'
 import { checkSpaceDeletion } from './space-deletion.mjs'
+import { checkRootMenus } from './root-menus.mjs'
 import { installDocumentFixtures, spaceId, folderId, nestedId, plainId, htmlId, projectId }
   from '../document-reader/fixtures.mjs'
 
@@ -167,6 +168,8 @@ try {
   assert.ok((await (await fetch(ADMIN_URL)).text()).includes('@vite/client'))
   const onlyWidth = process.env.DOCUMENTS_CONTEXT_MENU_WIDTH
   for (const width of (onlyWidth ? [Number(onlyWidth)] : [1280, 390])) {
+    await checkRootMenus(browser, ADMIN_URL, width, 'columns')
+    if (width === 1280) await checkRootMenus(browser, ADMIN_URL, width, 'list')
     const shot = (name) => resolve(output, `${width}-${name}.png`)
     const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390 })
     const { deletes, moves } = await installWorld(context)

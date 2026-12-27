@@ -28,6 +28,7 @@
       ],
       "after": [
         "Klicka eller tryck en gång på ett dokument för att öppna det från dokumentträdet eller menyn <strong>Dokument</strong> i ett projekt.",
+        "Högerklicka på en mapp i den första kolumnen eller tryck länge på den för att öppna menyn. Högerklicka på en tom yta i kolumnen för att uppdatera den.",
         "<strong>Sortera</strong> ordnar en mapp efter namn, ändringsdatum, skapandedatum, storlek eller typ. Raden längst ner räknar vad som finns i mappen och visar hur mycket av din organisations lagringsutrymme som används."
       ]
     },

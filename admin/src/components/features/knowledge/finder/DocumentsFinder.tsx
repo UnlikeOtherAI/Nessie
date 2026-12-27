@@ -261,7 +261,7 @@ export const DocumentsFinder = ({
     onNewFolderIn: (parentPageId) => openNewFolderIn(
       parentPageId ? `folder:${parentPageId}` : `space:${selectedSpaceId}`,
     ),
-    onRefresh: () => void virtualQuery.refetch(),
+    onRefresh: column => void (column === 'root' ? rootQuery : virtualQuery).refetch(),
     onUploadFiles: (parentPageId) => {
       if (selectedSpaceId) uploads.openPicker({ parentPageId, spaceId: selectedSpaceId })
     },
@@ -285,6 +285,8 @@ export const DocumentsFinder = ({
   const rootColumn = (
     <FinderRootBrowserColumn
       {...rootDrop}
+      backgroundProps={menus.backgroundProps({ kind: 'root' })}
+      rowProps={row => menus.rowProps({ kind: 'root', row })}
       actions={single ? actions : undefined}
       activeRowId={selectedRootRowId}
       columnActive={rootColumnActive}
@@ -308,6 +310,7 @@ export const DocumentsFinder = ({
       title={finderText('agents', 'Agents')}
     >
       <FinderAgentsColumn
+        menus={menus}
         activeAgentId={knowledge.selectedRoot?.kind === 'agent-space' ? knowledge.selectedRoot.agentId : undefined}
         columnActive={activeKey === 'virtual:agents'}
         onOpen={openAgentHome}

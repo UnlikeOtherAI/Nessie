@@ -28,6 +28,7 @@
       ],
       "after": [
         "Za otvaranje dokumenta iz stabla dokumenata ili iz izbornika <strong>Dokumenti</strong> u projektu kliknite ili dodirnite dokument jednom.",
+        "Desnom tipkom miša kliknite mapu u prvom stupcu ili je pritisnite i zadržite da biste otvorili njezin izbornik. Za osvježavanje stupca desnom tipkom miša kliknite prazno mjesto u njemu.",
         "<strong>Sortiraj</strong> slaže mapu po nazivu, datumu izmjene, datumu stvaranja, veličini ili vrsti. Traka na dnu broji što je u mapi i prikazuje koliko je pohrane vaše organizacije iskorišteno."
       ]
     },
