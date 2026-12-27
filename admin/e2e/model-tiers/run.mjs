@@ -140,19 +140,25 @@ try {
       ['global', 'us', 'eu'])
     await org.getByTestId('models-residency-not-chosen').waitFor()
     await shoot(org, `${viewport.name}-residency-organisation`)
-    await choices.getByText('United States only', { exact: true }).click()
+    // The radio covers its whole card, including the text and price tag.
+    const us = choices.getByRole('radio', { name: /^United States only\b/ })
+    assert.equal(await us.isEnabled(), true)
+    await us.click()
     await org.getByRole('dialog').getByRole('button', { exact: true, name: 'Cancel' }).click()
     assert.deepEqual(await writesOf(org), [], 'Cancel sends nothing')
-    await choices.getByText('United States only', { exact: true }).click()
+    assert.equal(await choices.getByRole('radio', { name: /^Anywhere\b/ }).isChecked(), true)
+    await us.click()
     await org.getByRole('dialog').getByRole('button', { exact: true, name: 'Use United States only' }).click()
     await org.getByText('United States only now applies. Each agent changes on its next run.').waitFor()
+    assert.equal(await us.isChecked(), true)
     // The switch, and one level's access, each through their own route.
     await org.getByRole('switch', { name: 'Require these settings for every team' }).click()
-    await countWrites(org, 2)
+    await org.getByTestId('models-team-residency-required').waitFor()
+    assert.equal(await org.getByTestId('models-team-residency').count(), 0)
     await org.getByRole('switch', { name: 'Require these settings for every team' }).click()
-    await countWrites(org, 3)
+    await org.getByTestId('models-team-residency').waitFor()
     await org.getByLabel('Who can choose Max in the organisation').selectOption('admins')
-    await countWrites(org, 4)
+    await org.getByText('Max: Admins only.', { exact: true }).waitFor()
     await org.getByLabel('Who can choose Low in Studio').selectOption('admins')
     await countWrites(org, 5)
     assert.deepEqual(await writesOf(org), [
@@ -167,20 +173,32 @@ try {
     await org.close()
 
     // The team's own place, and back to following the organisation.
-    const team = await open('scenario=residency&org=us')
+    const team = await open('scenario=residency&org=us&viewer=teamAdmin&without=global')
     const teamChoices = team.getByTestId('models-team-residency')
     await teamChoices.waitFor({ timeout: 60_000 })
-    await teamChoices.getByText('European Union only', { exact: true }).click()
+    assert.equal(await team.getByTestId('models-residency').count(), 0)
+    assert.equal(await team.getByLabel(/Who can choose .* in the organisation/).count(), 0)
+    assert.equal(await team.getByRole('switch').count(), 0)
+    assert.equal(await teamChoices.getByRole('radio', { name: /^Anywhere\b/ }).isDisabled(), true)
+    await teamChoices.getByRole('radio', { name: /^European Union only\b/ }).click()
     await team.getByRole('dialog').getByRole('button', { exact: true, name: 'Use European Union only' }).click()
-    await countWrites(team, 1)
-    await teamChoices.getByText('Follow the organisation (United States only)', { exact: true }).click()
+    await teamChoices.getByRole('radio', { checked: true, name: /^European Union only\b/ }).waitFor()
+    await teamChoices.getByRole('radio', { name: /^Follow the organisation \(United States only\)/ }).click()
     await team.getByRole('dialog').getByRole('button', { exact: true, name: 'Follow the organisation' }).click()
-    await countWrites(team, 2)
+    await teamChoices.getByRole('radio', { checked: true, name: /^Follow the organisation\b/ }).waitFor()
     assert.deepEqual((await writesOf(team)).map((write) => write.body), [
       { scope: 'team', teamId: TEAM_ID, value: 'eu' },
       { scope: 'team', teamId: TEAM_ID, value: null },
     ])
     await team.close()
+
+    const locked = await open('scenario=residency&org=us&viewer=teamAdmin&required=1')
+    await locked.getByTestId('models-team-residency-required').waitFor({ timeout: 60_000 })
+    assert.equal(await locked.getByRole('radio').count(), 0)
+    assert.equal(await locked.getByRole('switch').count(), 0)
+    assert.equal(await locked.getByLabel(/Who can choose/).count(), 0)
+    assert.deepEqual(await writesOf(locked), [])
+    await locked.close()
 
     // A member's read is refused: they are shown what their team is offered, and whom to ask.
     const member = await open('scenario=residency&org=eu&viewer=reader&access=ultra:admins')
@@ -191,6 +209,8 @@ try {
     await member.getByTestId('models-level-ultra').getByText('Only admins can choose this level.').waitFor()
     assert.equal(await member.getByRole('radio').count(), 0)
     assert.equal(await member.getByRole('switch').count(), 0)
+    assert.equal(await member.getByLabel(/Who can choose/).count(), 0)
+    assert.deepEqual(await writesOf(member), [])
     await shoot(member, `${viewport.name}-residency-reader`)
     await member.close()
 

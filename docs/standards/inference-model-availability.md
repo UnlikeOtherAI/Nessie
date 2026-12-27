@@ -59,5 +59,13 @@ and hosting details, or to the unavailability warning. Replacing a model
 name starts a search, even with a shorter term. Deleting without inserting
 text shows the full list. Escape restores the existing selection.
 
+The model tiers and Models home journeys click each residency card's named
+radio. It covers the card, including its text. The wired journey checks an
+organisation owner, a team admin with and without a lock, an unavailable
+place, and a member whose settings read returns 403. The member still sees
+the team's offers and administrator contact. For a shared fixture server,
+set `NESSIE_MODELS_HOME_REUSE_SERVER=1`. Set `NESSIE_MODELS_HOME_ARTIFACTS_DIR`
+and `NESSIE_MODEL_TIERS_ARTIFACTS_DIR` outside the checkout for captures.
+
 - **Admin screens:** `/admin/advanced/models` (super-admin plan per place + All models tab + `?tab=&model=&page=&limit=`), `/admin/advanced/model-profiles`, `/admin/models` (`ModelsHomeScreen` — org + working team place, lock switch, level access, `LocalInferenceEnablement`; non-admins see read-only + `AdministratorContact`). Pickers encode tiers as `provider: 'nessie/tier', model: <tier>`.
 - **Run routing verification:** `DATABASE_URL=<exclusive> TZ=UTC pnpm exec turbo run test:organisation-model --filter=@nessie/worker --concurrency=1`. Browser: `test:e2e:model-tiers`, `test:e2e:models-home` ([browser-suites.md](../testing/browser-suites.md)).
