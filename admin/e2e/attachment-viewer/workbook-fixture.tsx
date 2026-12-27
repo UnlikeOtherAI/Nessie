@@ -1,6 +1,6 @@
 import { useLocation } from 'react-router-dom'
 import { ApiClientError, type ApiClient } from '@nessie/client-core'
-import { KnowledgeDirectoryPageSchema, WorkbookProgressUpdateSchema } from '@nessie/schemas'
+import { KnowledgeDirectoryPageSchema, KnowledgeSpaceResponseSchema, WorkbookProgressUpdateSchema } from '@nessie/schemas'
 import { FileNodeViewer } from '../../src/components/features/knowledge/FileNodeViewer'
 import { KnowledgeProvider } from '../../src/components/features/knowledge/KnowledgeProvider'
 import { useKnowledgePage } from '../../src/facades/knowledge/hooks'
@@ -25,6 +25,15 @@ if (scene === 'link-switch' || scene === 'named-first') {
   Object.assign(window, { workbookFixture: { writes, worksheets, release: () => release?.() } })
 }
 const now = '2026-10-25T20:00:00Z'
+const space = KnowledgeSpaceResponseSchema.parse({
+  id: ids.space, name: 'Sales', description: null, metadata: null, createdBy: 'viewer',
+  organizationId: '10000000-0000-4000-8000-000000000099', projectId: '10000000-0000-4000-8000-000000000098',
+  ownerAgentId: null, writeRestricted: false, memberUserIds: [], memberAgentIds: [], deletedAt: null,
+  createdAt: now, updatedAt: now, visibility: 'organization', sensitivityTier: 'normal',
+  canWrite: true, canManageAccess: false, sourceRef: 'fixture:sales', visibilityReason: 'fixture', policyChainTrace: [],
+})
+const otherSpace = { ...space, id: ids.otherSpace, name: 'Operations', sourceRef: 'fixture:operations' }
+const spaces = scene === 'link-switch' ? [space, otherSpace] : [space]
 const page = () => ({ id: ids.page, spaceId: ids.space, title: 'Hospitality companies.xlsx',
   summary: null, kind: 'file', documentRole: 'knowledge', parentPageId: null, position: 0, status: 'published',
   labels: [], metadata: linked ? { workbookProgress: { sourceVersionId: ids.version, sheet: 'outlets', progressPageId: target } } : {},
@@ -33,15 +42,10 @@ const page = () => ({ id: ids.page, spaceId: ids.space, title: 'Hospitality comp
     attachmentId: ids.version, sourceContentHash: null, authorType: 'user', authorId: 'viewer', createdAt: now,
     basisScopes: [], disclosureSources: [], trust: 'unverified_import', origin: 'user_authored', changeComment: null },
   publishedVersionId: null, publishedVersion: null, childPageIds: [],
-  organizationId: '10000000-0000-4000-8000-000000000099', projectId: '10000000-0000-4000-8000-000000000098',
+  organizationId: space.organizationId, projectId: space.projectId,
   taskId: null, deletedAt: null, visibility: 'organization', sensitivityTier: 'normal',
   sourceRef: 'fixture', visibilityReason: 'fixture', policyChainTrace: [],
 })
-const space = { id: ids.space, name: 'Sales', description: null, metadata: null, createdBy: 'viewer',
-  ownerAgentId: null, writeRestricted: false, memberUserIds: ['viewer'], memberAgentIds: [], deletedAt: null,
-  createdAt: now, updatedAt: now, visibility: 'organization', sensitivityTier: 'normal', canWrite: true }
-const otherSpace = { ...space, id: ids.otherSpace, name: 'Operations' }
-const spaces = scene === 'link-switch' ? [space, otherSpace] : [space]
 const ledger = (id: string, spaceId: string, title: string, versionId: string) => ({
   ...page(), id, spaceId, title, kind: 'spreadsheet', metadata: {},
   latestVersion: { ...page().latestVersion, id: versionId, pageId: id, attachmentId: versionId },
