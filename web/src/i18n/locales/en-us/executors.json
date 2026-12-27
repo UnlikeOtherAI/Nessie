@@ -270,7 +270,7 @@
       "Open the computer from <strong>Computers</strong>.",
       "To rename it, press the name at the top of the page, type the new name, and confirm. Only the computer’s administrators can rename it.",
       "Read <strong>Right now</strong> on the <strong>Overview</strong> tab: the computer’s status and how many sessions are running. <strong>See sessions</strong> opens them.",
-      "Read <strong>Set in Nessie</strong> to see the name, <strong>Agents that may use it</strong>, and <strong>Who can use it</strong>. Administrators can change them with <strong>Choose agents</strong> and <strong>Change</strong>.",
+      "Read <strong>Set in Nessie</strong> to see the name, <strong>Agents that may use it</strong>, and <strong>Who can use it</strong>. Administrators can change them with <strong>Choose agents</strong> and <strong>Change</strong>. If access settings don’t load, choose <strong>Retry</strong> to see which changes were saved.",
       "Read the part headed <strong>Set on</strong> followed by the computer’s name for what was allowed on the machine itself: <strong>Folders agents may read</strong>, <strong>Programs agents may run (command-line tools)</strong>, <strong>Apps agents may use</strong>, and <strong>AI that runs on this computer</strong>. You change these in Nessie Computer on that machine, not in Nessie, and only the computer’s administrators see the lists."
     ],
     "after": [

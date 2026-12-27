@@ -46,15 +46,17 @@ ExecutorAccessViewResponseSchema.parse(access)
 export { executorId, holdingTicket, invitedId, policyId, projectId, sessionId, standing, triggerId }
 
 /** The standalone example and Playwright's routed reads use the same machine and per-visit writes. */
-export const createComputerAnswers = ({ policies = standing } = {}) => {
+export const createComputerAnswers = ({ policies = standing, readFailure = '' } = {}) => {
   const permissions = { executorId, teamId, ownerUserId: userId, everyone: false,
     people: [{ userId, name: 'Alex', role: 'admin' }], projects: [],
     availablePeople: [{ userId: invitedId, name: 'Sam' }],
     availableProjects: [{ projectId, name: 'Website' }] }
   const state = {
     sharing: [], ended: [], grants: [], scoutAllowed: false, policies: [...policies], prepared: null, unexpected: [],
-    label: executor.label, renamed: [], closed: [],
+    label: executor.label, renamed: [], closed: [], reads: { access: 0, agents: 0, sharing: 0 },
   }
+  const refused = { status: 403, json: { error: { code: 'FORBIDDEN', message: 'Unavailable' } } }
+  const readOnly = () => readFailure === 'access' && state.sharing.length > 0
   const codingSession = { sessionId, ownerKey: `sha256:${'c'.repeat(64)}`, title: 'Fix the login redirect',
     status: 'working', agent: 'claude', root: 'projects', updatedAt: timestamp, closing: false, ownerAgentName: 'Scout' }
   const reported = () => ({
@@ -65,10 +67,10 @@ export const createComputerAnswers = ({ policies = standing } = {}) => {
     const { pathname: path, searchParams } = new URL(url)
     const respond = (data) => ({ json: { data } })
     const computer = {
-      ...executor, label: state.label, pairedByViewer: true,
+      ...executor, label: state.label, pairedByViewer: !readOnly(),
       sharedWithTeam: permissions.everyone || permissions.projects.length > 0,
     }
-    if (path === '/api/v1/executors') return respond([{ ...computer, viewerAccess: { kind: 'owner' } }])
+    if (path === '/api/v1/executors') return respond([{ ...computer, viewerAccess: { kind: readOnly() ? 'team' : 'owner' } }])
     if (path === `/api/v1/executors/${executorId}` && method === 'GET') return respond(computer)
     if (path === `/api/v1/executors/${executorId}` && method === 'PATCH') {
       state.label = body.label
@@ -110,15 +112,27 @@ export const createComputerAnswers = ({ policies = standing } = {}) => {
         if (change.kind === 'project') permissions.projects = change.enabled ? [{ projectId, name: 'Website' }] : []
         return respond({ updated: true })
       }
+      state.reads.sharing++
+      if (readFailure === 'sharing' && state.reads.sharing === 1) return refused
+      if (readFailure === 'sharing-refresh' && state.sharing.length && state.reads.sharing === 2) return refused
       return respond(permissions)
     }
-    if (path.endsWith('/access')) return respond(access)
+    if (path.endsWith('/access')) {
+      state.reads.access++
+      if (!readOnly()) return respond(access)
+      if (state.reads.access === 2) return refused
+      return respond({ canManage: false, executorId,
+        effectiveAccess: { organizationRole: 'member', privateAssignment: 'use', projectRole: null } })
+    }
     if (path === `/api/v1/executors/${executorId}/agents`) return { json: { data: [],
       meta: { total: 0, hasMore: false, prevCursor: null, nextCursor: null } } }
     // The Agents tab is the one grant (AllowAgents over `computer:<id>`).
     const grantPath = decodeURIComponent(path)
     const scout = () => ({ agentId: scoutId, allowed: state.scoutAllowed, name: 'Scout', role: null, tools: null, visibility: 'team' })
     if (grantPath === `/api/v1/identity/accounts/computer:${executorId}/agents` && method === 'GET') {
+      state.reads.agents++
+      if (readFailure === 'agents' && state.reads.agents === 1) return refused
+      if (readFailure === 'agents-refresh' && state.grants.length && state.reads.agents === 2) return refused
       return respond({ agents: [scout()], canManage: true, manageReason: null, rule: 'listed',
         subjectId: `computer:${executorId}`, toolsLabel: null })
     }

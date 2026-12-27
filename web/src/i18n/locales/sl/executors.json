@@ -270,7 +270,7 @@
       "Odprite računalnik iz <strong>Računalniki</strong>.",
       "Za preimenovanje pritisnite ime na vrhu strani, vpišite novo ime in potrdite. Računalnik lahko preimenujejo samo njegovi skrbniki.",
       "Na zavihku <strong>Pregled</strong> preberite <strong>Zdaj</strong>: stanje računalnika in koliko sej teče. <strong>Poglej seje</strong> jih odpre.",
-      "Preberite <strong>Nastavljeno v Nessie</strong> za ime, <strong>Agenti, ki ga smejo uporabljati</strong> in <strong>Kdo ga lahko uporablja</strong>. Skrbniki lahko spremenijo to z <strong>Izberi agente</strong> in <strong>Spremeni</strong>.",
+      "Preberite <strong>Nastavljeno v Nessie</strong> za ime, <strong>Agenti, ki ga smejo uporabljati</strong> in <strong>Kdo ga lahko uporablja</strong>. Skrbniki lahko spremenijo to z <strong>Izberi agente</strong> in <strong>Spremeni</strong>. Če se nastavitve dostopa ne naložijo, izberite <strong>Poskusi znova</strong>, da vidite, katere spremembe so bile shranjene.",
       "Preberite del z naslovom <strong>Nastavljeno na</strong> in imenom računalnika, kjer je zapisano, kaj je dovoljeno na samem stroju: <strong>Mape, ki jih agenti smejo brati</strong>, <strong>Programi, ki jih agenti smejo zagnati (orodja ukazne vrstice)</strong>, <strong>Aplikacije, ki jih agenti smejo uporabljati</strong> in <strong>UI, ki teče na tem računalniku</strong>. To spreminjate v Nessie Computer na tistem stroju, ne v Nessie, in sezname vidijo samo skrbniki računalnika."
     ],
     "after": [

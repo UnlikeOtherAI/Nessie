@@ -87,9 +87,10 @@ internal fun AdminComputerDetail(session: AdminSession, id: String) {
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
+            // The previous management controls depend on both the record and the access check.
+            data = null
             val code = (error as? PageFailure)?.code
             if (code == "HTTP_403" || code == "HTTP_404") {
-                data = null
                 failure = session.adminText("computerPage.missing")
             } else {
                 failure = session.adminText("computerPage.loadFailed")
@@ -117,6 +118,14 @@ internal fun AdminComputerDetail(session: AdminSession, id: String) {
                 }
             }
             NessieTabStrip(tab, { tab = it }, session.computerTabs(current))
+            if (current.canManage && session.viewer.teamId.isNotEmpty() && current.sharing == null &&
+                (tab == "people" || tab == "overview")
+            ) {
+                NessieErrorState(
+                    session.adminText("computerPage.sharingLoadFailed"),
+                    layout = NessieStateLayout.Inline, onRetry = actions::refresh,
+                )
+            }
             when {
                 tab == "agents" -> AdminComputerAgents(session, current, actions)
                 tab == "people" -> AdminComputerPeople(session, current, actions)

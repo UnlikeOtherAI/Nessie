@@ -270,7 +270,7 @@
       "Abre el ordenador desde <strong>Ordenadores</strong>.",
       "Para renombrarlo, pulsa el nombre en la parte superior de la página, escribe el nombre nuevo y confirma. Solo los administradores del ordenador pueden renombrarlo.",
       "Lee <strong>Ahora mismo</strong> en la pestaña <strong>Resumen</strong>: el estado del ordenador y cuántas sesiones están en marcha. <strong>Ver sesiones</strong> las abre.",
-      "Lee <strong>Configurado en Nessie</strong> para ver el nombre, <strong>Agentes que pueden usarlo</strong> y <strong>Quién puede usarlo</strong>. Los administradores pueden cambiarlos con <strong>Elegir agentes</strong> y <strong>Cambiar</strong>.",
+      "Lee <strong>Configurado en Nessie</strong> para ver el nombre, <strong>Agentes que pueden usarlo</strong> y <strong>Quién puede usarlo</strong>. Los administradores pueden cambiarlos con <strong>Elegir agentes</strong> y <strong>Cambiar</strong>. Si no se carga la configuración de acceso, elige <strong>Reintentar</strong> para ver qué cambios se han guardado.",
       "Lee la parte titulada <strong>Configurado en</strong> seguido del nombre del ordenador para ver lo que se permitió en la propia máquina: <strong>Carpetas que los agentes pueden leer</strong>, <strong>Programas que los agentes pueden ejecutar (herramientas de línea de comandos)</strong>, <strong>Aplicaciones que los agentes pueden usar</strong> e <strong>IA que se ejecuta en este ordenador</strong>. Estos ajustes se cambian en Nessie Computer en esa máquina, no en Nessie, y solo los administradores del ordenador ven las listas."
     ],
     "after": [

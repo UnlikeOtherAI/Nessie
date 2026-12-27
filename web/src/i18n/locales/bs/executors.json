@@ -270,7 +270,7 @@
       "Otvorite računar iz <strong>Računari</strong>.",
       "Da ga preimenujete, pritisnite ime na vrhu stranice, upišite novo ime i potvrdite. Samo administratori računara ga mogu preimenovati.",
       "Pročitajte <strong>Upravo sada</strong> na kartici <strong>Pregled</strong>: status računara i koliko sesija radi. <strong>Pogledaj sesije</strong> ih otvara.",
-      "Pročitajte <strong>Postavljeno u Nessie</strong> da vidite ime, <strong>Agenti koji ga smiju koristiti</strong> i <strong>Ko ga može koristiti</strong>. Administratori ih mogu promijeniti sa <strong>Izaberi agente</strong> i <strong>Promijeni</strong>.",
+      "Pročitajte <strong>Postavljeno u Nessie</strong> da vidite ime, <strong>Agenti koji ga smiju koristiti</strong> i <strong>Ko ga može koristiti</strong>. Administratori ih mogu promijeniti sa <strong>Izaberi agente</strong> i <strong>Promijeni</strong>. Ako se postavke pristupa ne učitaju, odaberite <strong>Pokušaj ponovo</strong> da vidite koje su promjene sačuvane.",
       "Pročitajte dio pod naslovom <strong>Postavljeno na</strong> i imenom računara da vidite šta je dozvoljeno na samom uređaju: <strong>Fascikle koje agenti smiju čitati</strong>, <strong>Programi koje agenti smiju pokretati (alati za komandnu liniju)</strong>, <strong>Aplikacije koje agenti smiju koristiti</strong> i <strong>AI koji radi na ovom računaru</strong>. Ovo mijenjate u Nessie Computer na tom uređaju, a ne u Nessie, i samo administratori računara vide spiskove."
     ],
     "after": [

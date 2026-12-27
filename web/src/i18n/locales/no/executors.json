@@ -270,7 +270,7 @@
       "Åpne maskinen fra <strong>Maskiner</strong>.",
       "For å gi den nytt navn, trykk på navnet øverst på siden, skriv det nye navnet og bekreft. Bare maskinens administratorer kan gi den nytt navn.",
       "Les <strong>Akkurat nå</strong> på fanen <strong>Oversikt</strong>: maskinens status og hvor mange økter som kjører. <strong>Se økter</strong> åpner dem.",
-      "Les <strong>Satt i Nessie</strong> for å se navnet, <strong>Agenter som kan bruke den</strong> og <strong>Hvem som kan bruke den</strong>. Administratorer kan endre dem med <strong>Velg agenter</strong> og <strong>Endre</strong>.",
+      "Les <strong>Satt i Nessie</strong> for å se navnet, <strong>Agenter som kan bruke den</strong> og <strong>Hvem som kan bruke den</strong>. Administratorer kan endre dem med <strong>Velg agenter</strong> og <strong>Endre</strong>. Hvis tilgangsinnstillingene ikke lastes inn, velger du <strong>Prøv igjen</strong> for å se hvilke endringer som ble lagret.",
       "Les delen med overskriften <strong>Satt på</strong> og maskinens navn for det som ble tillatt på selve maskinen: <strong>Mapper agenter kan lese</strong>, <strong>Programmer agenter kan kjøre (kommandolinjeverktøy)</strong>, <strong>Apper agenter kan bruke</strong> og <strong>KI som kjører på denne maskinen</strong>. Du endrer disse i Nessie Computer på den maskinen, ikke i Nessie, og bare maskinens administratorer ser listene."
     ],
     "after": [

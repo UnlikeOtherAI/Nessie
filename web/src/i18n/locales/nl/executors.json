@@ -270,7 +270,7 @@
       "Open de computer vanuit <strong>Computers</strong>.",
       "Om hem te hernoemen, druk je op de naam bovenaan de pagina, typ je de nieuwe naam en bevestig je. Alleen de beheerders van de computer kunnen hem hernoemen.",
       "Lees <strong>Nu</strong> op het tabblad <strong>Overzicht</strong>: de status van de computer en hoeveel sessies er draaien. <strong>Sessies bekijken</strong> opent ze.",
-      "Lees <strong>Ingesteld in Nessie</strong> voor de naam, <strong>Agents die hem mogen gebruiken</strong> en <strong>Wie hem kan gebruiken</strong>. Beheerders kunnen ze wijzigen met <strong>Agents kiezen</strong> en <strong>Wijzigen</strong>.",
+      "Lees <strong>Ingesteld in Nessie</strong> voor de naam, <strong>Agents die hem mogen gebruiken</strong> en <strong>Wie hem kan gebruiken</strong>. Beheerders kunnen ze wijzigen met <strong>Agents kiezen</strong> en <strong>Wijzigen</strong>. Als de toegangsinstellingen niet laden, kies dan <strong>Opnieuw proberen</strong> om te zien welke wijzigingen zijn opgeslagen.",
       "Lees het deel met de kop <strong>Ingesteld op</strong> gevolgd door de naam van de computer, voor wat op de computer zelf is toegestaan: <strong>Mappen die agents mogen lezen</strong>, <strong>Programma's die agents mogen uitvoeren (opdrachtregelprogramma's)</strong>, <strong>Apps die agents mogen gebruiken</strong> en <strong>AI die op deze computer draait</strong>. Je wijzigt deze in Nessie Computer op die computer, niet in Nessie, en alleen de beheerders van de computer zien de lijsten."
     ],
     "after": [

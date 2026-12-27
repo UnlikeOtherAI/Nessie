@@ -82,6 +82,30 @@ test('the installed Admin fixture serves Finance terms after sign-in', async t =
   assert.equal(data.document.version, data.currentVersion)
 })
 
+test('native Computer retries return the saved choices after one failed read per tab', async t => {
+  const origin = await startFixture(t, {
+    CLIENTS_NATIVE_FIXTURE: '0', ADMIN_NATIVE_FIXTURE: '1', ADMIN_NATIVE_COMPUTER_RECOVERY: '1',
+  })
+  const { token } = (await (await signInWithCode(origin)).json()).data
+  const request = (path, body) => fetch(origin + '/api/v1/' + path, {
+    headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+    method: body ? 'PUT' : 'GET', body: JSON.stringify(body),
+  })
+  const read = async path => (await (await request(path)).json()).data
+  const [computer] = await read('executors?index=1')
+  const grants = 'identity/accounts/computer%3A' + computer.id + '/agents'
+  const sharing = 'executors/' + computer.id + '/sharing'
+  const [agent] = (await read(grants)).agents
+  assert.equal(agent.allowed, false)
+  assert.equal((await request(grants + '/' + agent.agentId, { allowed: true })).status, 200)
+  assert.equal((await request(grants)).status, 403)
+  assert.equal((await read(grants)).agents[0].allowed, true)
+  assert.equal((await read(sharing)).everyone, false)
+  assert.equal((await request(sharing, { change: { kind: 'team', enabled: true } })).status, 200)
+  assert.equal((await request(sharing)).status, 403)
+  assert.equal((await read(sharing)).everyone, true)
+})
+
 test('the combined Channels directory shows the same room as the individual read', async t => {
   const origin = await startFixture(t, { ANDROID_CHANNELS_FIXTURE: '1' })
   const { token } = (await (await signInWithCode(origin)).json()).data

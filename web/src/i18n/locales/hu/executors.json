@@ -270,7 +270,7 @@
       "Nyissa meg a számítógépet a <strong>Számítógépek</strong> menüpontból.",
       "Az átnevezéshez nyomja meg a nevet az oldal tetején, írja be az új nevet, és erősítse meg. Csak a számítógép adminisztrátorai nevezhetik át.",
       "Olvassa el az <strong>Áttekintés</strong> fülön a <strong>Most</strong> részt: a számítógép állapotát és a futó munkamenetek számát. A <strong>Munkamenetek megtekintése</strong> megnyitja őket.",
-      "Olvassa el a <strong>Beállítva a Nessie-ben</strong> részt: a nevet, az <strong>Ügynökök, amelyek használhatják</strong> és a <strong>Ki használhatja</strong> mezőket. Az adminisztrátorok az <strong>Ügynökök kiválasztása</strong> és a <strong>Módosítás</strong> gombokkal módosíthatják őket.",
+      "Olvassa el a <strong>Beállítva a Nessie-ben</strong> részt: a nevet, az <strong>Ügynökök, amelyek használhatják</strong> és a <strong>Ki használhatja</strong> mezőket. Az adminisztrátorok az <strong>Ügynökök kiválasztása</strong> és a <strong>Módosítás</strong> gombokkal módosíthatják őket. Ha a hozzáférési beállítások nem töltődnek be, válassza az <strong>Újra</strong> lehetőséget. Így láthatja, mely módosításokat mentette a rendszer.",
       "Olvassa el a <strong>Beállítva rajta</strong> utáni, a számítógép nevét követő részt, amely azt mutatja, mi van engedélyezve magon a gépen: <strong>Mappák, amelyeket az ügynökök olvashatnak</strong>, <strong>Programok, amelyeket az ügynökök futtathatnak (parancssori eszközök)</strong>, <strong>Alkalmazások, amelyeket az ügynökök használhatnak</strong> és <strong>Ezen a számítógépen futó MI</strong>. Ezeket a gépen futó Nessie Computerben módosítja, nem a Nessie-ben, és a listákat csak a számítógép adminisztrátorai látják."
     ],
     "after": [

@@ -270,7 +270,7 @@
       "Avaa tietokone kohdasta <strong>Tietokoneet</strong>.",
       "Nimeä se uudelleen painamalla sivun yläosassa olevaa nimeä, kirjoita uusi nimi ja vahvista. Vain tietokoneen ylläpitäjät voivat nimetä sitä uudelleen.",
       "Lue <strong>Juuri nyt</strong> välilehdeltä <strong>Yleiskatsaus</strong>: koneen tila ja kuinka monta istuntoa on käynnissä. <strong>Näytä istunnot</strong> avaa ne.",
-      "Lue <strong>Asetettu Nessiessä</strong>, jotta näet nimen, <strong>Agentit, jotka saavat käyttää sitä</strong> ja <strong>Kuka voi käyttää sitä</strong>. Ylläpitäjät voivat muuttaa niitä painikkeilla <strong>Valitse agentit</strong> ja <strong>Muuta</strong>.",
+      "Lue <strong>Asetettu Nessiessä</strong>, jotta näet nimen, <strong>Agentit, jotka saavat käyttää sitä</strong> ja <strong>Kuka voi käyttää sitä</strong>. Ylläpitäjät voivat muuttaa niitä painikkeilla <strong>Valitse agentit</strong> ja <strong>Muuta</strong>. Jos käyttöoikeusasetukset eivät lataudu, valitse <strong>Yritä uudelleen</strong>, niin näet, mitkä muutokset tallentuivat.",
       "Lue kohta, jonka otsikko on <strong>Asetettu koneella</strong> ja sen perässä koneen nimi. Siinä näkyy, mitä itse koneella on sallittu: <strong>Kansiot, joita agentit saavat lukea</strong>, <strong>Ohjelmat, joita agentit saavat suorittaa (komentorivityökalut)</strong>, <strong>Sovellukset, joita agentit saavat käyttää</strong> ja <strong>Tekoäly, joka toimii tällä tietokoneella</strong>. Muutat näitä Nessie Computerissa siinä koneessa, et Nessiessä, ja vain koneen ylläpitäjät näkevät luettelot."
     ],
     "after": [

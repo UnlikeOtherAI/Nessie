@@ -50,10 +50,14 @@ export function createNativeAdminFixtures() {
   const mail = createMailboxFixtures({ id, date, agent })
   const todos = createTodoFixtures({ agent, id, date, user })
   const path = '/api/v1/agents/' + agent.id
+  const computer = process.env.ADMIN_NATIVE_COMPUTER_RECOVERY === '1'
+    ? computerRecovery(id(60), user, agent) : null
   const respond = (route, request) => {
     const { pathname, searchParams } = new URL(request.url())
     const reject = (status, code, message) => route.fulfill({ status, json: { error: { code, message } } })
     const result = (data, meta) => route.fulfill({ json: { data, meta } })
+    const computerResponse = computer?.(request, result, reject)
+    if (computerResponse) return computerResponse
     if (publishing.active) {
       const handled = publishing.respond(request, result)
       if (handled) return handled
@@ -233,5 +237,45 @@ export function createNativeAdminFixtures() {
     get teamId() { return identity?.context.teamId },
     agent, body, page, stats, todos, mail, publishing, access, report, review, changes,
     templateWrites, templateChecks, supervision, respond,
+  }
+}
+
+// One accepted switch change followed by one failed refresh, independent on each tab.
+function computerRecovery(id, ownerUserId, agent) {
+  const root = '/api/v1/executors'
+  const machine = root + '/' + id
+  const grants = '/api/v1/identity/accounts/computer:' + id + '/agents'
+  const record = { id, label: 'Studio Mac', pairedByViewer: true, viewerAccess: { kind: 'owner' },
+    status: 'online', scope: { kind: 'private' }, platformFacts: { platform: { os: 'macos' } } }
+  const scout = { agentId: agent.id, name: agent.name, allowed: false, role: agent.role }
+  const sharing = { executorId: id, ownerUserId, everyone: false, projects: [], availableProjects: [],
+    availablePeople: [], people: [{ userId: ownerUserId, role: 'admin', name: 'Alex Example' }] }
+  const refuse = new Set()
+  return (request, result, reject) => {
+    const { pathname, searchParams } = new URL(request.url())
+    const path = decodeURIComponent(pathname)
+    if (request.method() === 'PUT' && path === grants + '/' + agent.id) {
+      scout.allowed = request.postDataJSON().allowed
+      refuse.add(grants)
+      return result({ agent: scout, subjectId: 'computer:' + id })
+    }
+    if (request.method() === 'PUT' && path === machine + '/sharing') {
+      const { change } = request.postDataJSON()
+      if (change.kind !== 'team') return reject(400, 'BAD_REQUEST', 'Expected a team change.')
+      sharing.everyone = change.enabled
+      refuse.add(path)
+      return result({ updated: true })
+    }
+    if (request.method() !== 'GET') return
+    if (refuse.delete(path)) return reject(403, 'FORBIDDEN', 'Read refused.')
+    if (path === root) return result([record], { total: 1, hasMore: false, nextCursor: null, prevCursor: null })
+    if (path === machine) return result(record)
+    if (path === machine + '/access') return result({ executorId: id, canManage: true, privateAssignments: [] })
+    if (path === machine + '/sharing') return result({ ...sharing, teamId: searchParams.get('teamId') })
+    if (path === grants) return result({ agents: [scout], canManage: true, rule: 'listed', subjectId: 'computer:' + id })
+    if (path === machine + '/folder-sync') return result({ executorId: id, status: 'not_requested' })
+    if (path === root + '/executor-sessions' || path === root + '/executor-workspace-reviews/mine') return result([])
+    if (path === root + '/folder-sync') return result({ computers: [] })
+    if (path === '/api/v1/inference/local/hosts') return result({ hosts: [] })
   }
 }

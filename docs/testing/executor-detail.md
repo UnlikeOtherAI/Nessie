@@ -10,6 +10,28 @@ Check Overview, the Product switch under People and Fix the login redirect
 under Sessions. Reload to reset changes. Omit `sample` for tests that supply
 their own network responses.
 
+## Access recovery
+
+Use the standalone sample only. Append `&readFailure=agents` or `&readFailure=sharing`.
+Overview and the matching Agents or People tab show the same failed read.
+Retry restores the control on that tab. With `agents-refresh` or
+`sharing-refresh`, enable Scout or Everyone in Product once. The sample accepts
+the change and refuses the next read. Retry shows the saved switch on.
+`test:e2e:executor-detail` checks that each change was sent only once.
+
+With `&readFailure=access`, first open Sessions to see the owner's Close action.
+On People enable Everyone in Product. The sample refuses the next access check.
+Retry restores People for a reader. Sessions still lists Fix the login redirect
+without Close. No session action is needed.
+
+For native iOS and Android, use the tablet-native fixture with
+`ADMIN_NATIVE_FIXTURE=1 ADMIN_NATIVE_COMPUTER_RECOVERY=1`. In Admin → Computers
+open Studio Mac and enable Studio assistant on Agents. Retry the failed read.
+Repeat on People with the team switch. Each switch disappears during its error
+and returns enabled. The fixture contract is in `mobile/test/tablet-native/sign-in.test.mjs`.
+
+## Other detail flows
+
 Run pnpm --filter @nessie/admin test:e2e:executor-detail on the worktree's
 fixed ports. The real page (`ComputerDetailContent`) is exercised headlessly at
 1280 and 390 pixels: it opens on Overview, with what the signed report in force

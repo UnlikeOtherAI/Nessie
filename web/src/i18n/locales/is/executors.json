@@ -251,11 +251,11 @@
   "computers": {
     "title": "Finndu tölvurnar þínar",
     "text": [
-      "Veldu teymið þitt og opnaðu síðan <strong>Admin</strong> › <strong>Computers</strong> eða opnaðu avatarvalmyndina og veldu <strong>Your settings</strong> › <strong>Your computers</strong>. Tölvur sem aðrir hafa deilt með þér birtast fyrir ofan leiðbeiningarnar um uppsetningu. Ef listinn hleðst ekki skaltu velja <strong>Retry</strong>.",
+      "Veldu teymið þitt og opnaðu síðan <strong>Admin</strong> › <strong>Computers</strong> eða opnaðu avatarvalmyndina og veldu <strong>Your settings</strong> › <strong>Your computers</strong>. Tölvur sem aðrir hafa deilt með þér birtast fyrir ofan leiðbeiningarnar um uppsetningu. Ef listinn hleðst ekki skaltu velja <strong>Reyna aftur</strong>.",
       "Listinn sýnir stöðu hverrar tölvu, hvenær hún sást síðast, hvernig þú getur notað hana og hversu margar lotur þú getur opnað. <strong>Yours</strong> auðkennir vél sem þú tengdir. Sameiginleg tölva nefnir eiganda sinn, teymið eða verkefnið þar sem þú hefur aðgang að þeim upplýsingum."
     ],
     "items": [
-      "Opnaðu línu til að sjá tengistöðu og eiginleika tölvunnar undir <strong>Overview</strong>. Veldu <strong>Computer sessions</strong> á listasíðunni til að sjá lotur á öllum tölvunum. Ef fleiri lotur hlaðast ekki skaltu velja <strong>Retry</strong> til að sækja síðuna sem vantar.",
+      "Opnaðu línu til að sjá tengistöðu og eiginleika tölvunnar undir <strong>Overview</strong>. Veldu <strong>Computer sessions</strong> á listasíðunni til að sjá lotur á öllum tölvunum. Ef fleiri lotur hlaðast ekki skaltu velja <strong>Reyna aftur</strong> til að sækja síðuna sem vantar.",
       "Fyrir tölvur verkefnis skaltu opna <strong>Settings</strong> › <strong>Computers</strong> í því verkefni. Ef breyting á staðbundinni möppu þarf samþykki þitt skaltu nota <strong>Review edits</strong> fyrir ofan listann.",
       "<strong>Online</strong> þýðir að vélin er tengd. Athugaðu <strong>People</strong> og <strong>Agents</strong> á síðu tölvunnar fyrir aðgang. Ef vélin er <strong>Offline</strong> eða <strong>Turned off</strong> skaltu fylgja <recovery>Komdu tölvu aftur á netið</recovery>.",
       "Ef lotulistinn er tómur skaltu biðja fulltrúa með aðgang að tölvunni að hefja lotu. Ef Nessie bíður eftir T3 Code skaltu hafa T3 Code og Nessie Computer í gangi."
@@ -270,7 +270,7 @@
       "Opnaðu tölvuna úr <strong>Computers</strong>.",
       "Til að endurnefna hana ýtirðu á nafnið efst á síðunni, skrifar nýja nafnið og staðfestir. Aðeins stjórnendur tölvunnar geta endurnefnt hana.",
       "Lestu <strong>Núna</strong> á flipanum <strong>Yfirlit</strong>: stöðu tölvunnar og hversu margar sessions eru í gangi. <strong>Sjá sessions</strong> opnar þær.",
-      "Lestu <strong>Stillt í Nessie</strong> til að sjá nafnið, <strong>Umboðsmenn sem mega nota hana</strong> og <strong>Hver getur notað hana</strong>. Stjórnendur geta breytt þeim með <strong>Velja umboðsmenn</strong> og <strong>Change</strong>.",
+      "Lestu <strong>Stillt í Nessie</strong> til að sjá nafnið, <strong>Umboðsmenn sem mega nota hana</strong> og <strong>Hver getur notað hana</strong>. Stjórnendur geta breytt þeim með <strong>Velja umboðsmenn</strong> og <strong>Change</strong>. Ef aðgangsstillingarnar hlaðast ekki skaltu velja <strong>Reyna aftur</strong> til að sjá hvaða breytingar voru vistaðar.",
       "Lestu kaflann undir <strong>Stillt á</strong> og nafni tölvunnar til að sjá það sem var leyft á vélinni sjálfri: <strong>Möppur sem umboðsmenn mega lesa</strong>, <strong>Forrit sem umboðsmenn mega keyra (skipanalínutól)</strong>, <strong>Öpp sem umboðsmenn mega nota</strong> og <strong>Gervigreind sem keyrir á þessari tölvu</strong>. Þessu breytirðu í Nessie Computer á þeirri vél, ekki í Nessie, og aðeins stjórnendur tölvunnar sjá listana."
     ],
     "after": [

@@ -46,6 +46,8 @@
   "back": "Zpět na Počítače",
   "fallbackTitle": "Počítač",
   "loading": "Načítání počítače…",
+  "agentsLoadFailed": "Přístup agentů se nepodařilo načíst.",
+  "sharingLoadFailed": "Nastavení sdílení se nepodařilo načíst.",
   "loadFailed": "Tento počítač se nepodařilo načíst.",
   "staleBuild": "Tato verze Nessie je starší než server, se kterým komunikuje, a proto tento počítač nedokáže načíst. Aktualizujte nebo přeinstalujte Nessie Desktop.",
   "missing": "Tento počítač se nepodařilo najít, nebo ho už nevidíte.",

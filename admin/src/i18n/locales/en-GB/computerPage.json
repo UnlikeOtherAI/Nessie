@@ -46,6 +46,8 @@
   "back": "Back to Computers",
   "fallbackTitle": "Computer",
   "loading": "Loading computer…",
+  "agentsLoadFailed": "Could not load agent access.",
+  "sharingLoadFailed": "Could not load sharing settings.",
   "loadFailed": "This computer could not be loaded.",
   "staleBuild": "This Nessie is older than the server it is talking to, so it cannot read this computer. Update or reinstall Nessie Desktop.",
   "missing": "This computer could not be found, or you can no longer see it.",

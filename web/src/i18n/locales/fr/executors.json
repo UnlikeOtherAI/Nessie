@@ -270,7 +270,7 @@
       "Ouvrez l’ordinateur depuis <strong>Ordinateurs</strong>.",
       "Pour le renommer, appuyez sur le nom en haut de la page, saisissez le nouveau nom et confirmez. Seuls les administrateurs de l’ordinateur peuvent le renommer.",
       "Lisez <strong>En ce moment</strong> dans l’onglet <strong>Vue d’ensemble</strong> : l’état de l’ordinateur et le nombre de sessions en cours. <strong>Voir les sessions</strong> les ouvre.",
-      "Lisez <strong>Réglé dans Nessie</strong> pour voir le nom, <strong>Agents autorisés à l’utiliser</strong> et <strong>Qui peut l’utiliser</strong>. Les administrateurs peuvent les modifier avec <strong>Choisir les agents</strong> et <strong>Modifier</strong>.",
+      "Lisez <strong>Réglé dans Nessie</strong> pour voir le nom, <strong>Agents autorisés à l’utiliser</strong> et <strong>Qui peut l’utiliser</strong>. Les administrateurs peuvent les modifier avec <strong>Choisir les agents</strong> et <strong>Modifier</strong>. Si les paramètres d’accès ne se chargent pas, choisissez <strong>Réessayer</strong> pour voir quelles modifications ont été enregistrées.",
       "Lisez la partie intitulée <strong>Réglé sur</strong>, suivie du nom de l’ordinateur, pour ce qui a été autorisé sur la machine elle-même : <strong>Dossiers que les agents peuvent lire</strong>, <strong>Programmes que les agents peuvent lancer (outils en ligne de commande)</strong>, <strong>Applications que les agents peuvent utiliser</strong> et <strong>IA qui tourne sur cet ordinateur</strong>. Vous les modifiez dans Nessie Computer sur cette machine, et non dans Nessie ; seuls les administrateurs de l’ordinateur voient ces listes."
     ],
     "after": [

@@ -270,7 +270,7 @@
       "Atidarykite kompiuterį iš <strong>Kompiuteriai</strong>.",
       "Norėdami jį pervardyti, paspauskite pavadinimą puslapio viršuje, įveskite naują pavadinimą ir patvirtinkite. Pervardyti gali tik kompiuterio administratoriai.",
       "Perskaitykite skirtuke <strong>Apžvalga</strong> skyrių <strong>Dabar</strong>: kompiuterio būseną ir kiek seansų vyksta. <strong>Žiūrėti seansus</strong> juos atidaro.",
-      "Perskaitykite <strong>Nustatyta Nessie</strong>, kad pamatytumėte pavadinimą, <strong>Agentai, kurie gali jį naudoti</strong> ir <strong>Kas gali jį naudoti</strong>. Administratoriai gali juos pakeisti su <strong>Pasirinkti agentus</strong> ir <strong>Keisti</strong>.",
+      "Perskaitykite <strong>Nustatyta Nessie</strong>, kad pamatytumėte pavadinimą, <strong>Agentai, kurie gali jį naudoti</strong> ir <strong>Kas gali jį naudoti</strong>. Administratoriai gali juos pakeisti su <strong>Pasirinkti agentus</strong> ir <strong>Keisti</strong>. Jei prieigos nustatymai neįkeliami, pasirinkite <strong>Bandyti dar kartą</strong> ir patikrinkite, kurie pakeitimai išsaugoti.",
       "Perskaitykite skyrių, kurio antraštė <strong>Nustatyta kompiuteryje</strong>, o po ja — kompiuterio pavadinimas: ką leista pačiame kompiuteryje. Tai <strong>Aplankai, kuriuos agentai gali skaityti</strong>, <strong>Programos, kurias agentai gali paleisti (komandinės eilutės įrankiai)</strong>, <strong>Programėlės, kurias agentai gali naudoti</strong> ir <strong>DI, veikiantis šiame kompiuteryje</strong>. Šiuos dalykus keičiate Nessie Computer tame kompiuteryje, o ne Nessie, ir sąrašus mato tik kompiuterio administratoriai."
     ],
     "after": [

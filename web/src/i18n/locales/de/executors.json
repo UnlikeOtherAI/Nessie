@@ -270,7 +270,7 @@
       "Öffnen Sie den Computer unter <strong>Computer</strong>.",
       "Um ihn umzubenennen, tippen Sie oben auf der Seite auf den Namen, geben den neuen Namen ein und bestätigen. Nur die Administratoren des Computers können ihn umbenennen.",
       "Lesen Sie auf dem Tab <strong>Übersicht</strong> den Bereich <strong>Gerade jetzt</strong>: den Status des Computers und wie viele Sitzungen laufen. <strong>Sitzungen ansehen</strong> öffnet sie.",
-      "Lesen Sie <strong>In Nessie festgelegt</strong>, um den Namen, <strong>Agenten, die ihn nutzen dürfen</strong> und <strong>Wer darf es nutzen?</strong> zu sehen. Administratoren können sie mit <strong>Agenten auswählen</strong> und <strong>Ändern</strong> anpassen.",
+      "Lesen Sie <strong>In Nessie festgelegt</strong>, um den Namen, <strong>Agenten, die ihn nutzen dürfen</strong> und <strong>Wer darf es nutzen?</strong> zu sehen. Administratoren können sie mit <strong>Agenten auswählen</strong> und <strong>Ändern</strong> anpassen. Falls die Zugriffsrechte nicht geladen werden, wählen Sie <strong>Erneut versuchen</strong>. So sehen Sie, welche Änderungen gespeichert wurden.",
       "Lesen Sie den Abschnitt unter der Überschrift <strong>Festgelegt auf</strong> und dem Namen des Computers. Dort steht, was auf dem Gerät selbst erlaubt ist: <strong>Ordner, die Agenten lesen dürfen</strong>, <strong>Programme, die Agenten ausführen dürfen (Befehlszeilenwerkzeuge)</strong>, <strong>Apps, die Agenten nutzen dürfen</strong> und <strong>KI, die auf diesem Computer läuft</strong>. Sie ändern diese in Nessie Computer auf diesem Gerät, nicht in Nessie, und nur die Administratoren des Computers sehen die Listen."
     ],
     "after": [

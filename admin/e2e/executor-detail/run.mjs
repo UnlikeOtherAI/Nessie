@@ -215,6 +215,64 @@ try {
     await context.close()
   }
 
+  // Each management list recovers on its own. A refused refresh must not
+  // leave the old switch active or resend the successful change on Retry.
+  for (const width of generalWidths) {
+    for (const list of ['agents', 'sharing']) {
+      for (const refresh of [false, true]) {
+        const readFailure = refresh ? list + '-refresh' : list
+        const { context, errors, page, state } = await openContext(browser, width, { readFailure })
+        const agents = list === 'agents'
+        const tab = agents ? 'Agents' : 'People'
+        const label = agents ? 'Let Scout use Studio Mac' : 'Everyone in Product can use Studio Mac'
+        const toggle = page.getByRole('switch', { name: label })
+        const failure = page.getByText(agents ? 'Could not load agent access.' : 'Could not load sharing settings.')
+        await page.goto(`${ADMIN_URL}/e2e/executor-detail/index.html`)
+        if (!refresh) {
+          await failure.waitFor()
+          await page.getByRole('heading', { name: 'Set on Studio Mac' }).waitFor()
+          if (agents) assert.doesNotMatch(await page.locator('main').innerText(), /none yet/)
+        }
+        await clickTab(page, SECTIONS, tab)
+        if (refresh) await toggle.click()
+        await failure.waitFor()
+        assert.equal(await toggle.count(), 0)
+        const reads = state.reads[list]
+        await page.getByRole('button', { name: 'Retry', exact: true }).click()
+        await toggle.waitFor()
+        assert.equal(await toggle.isChecked(), refresh)
+        assert.equal(state.reads[list], reads + 1)
+        assert.deepEqual(state.grants, agents && refresh ? [true] : [])
+        assert.deepEqual(state.sharing, !agents && refresh ? [{ kind: 'team', enabled: true }] : [])
+        assert.deepEqual(state.unexpected, [])
+        assert.deepEqual(errors, [])
+        await context.close()
+      }
+    }
+
+    // Prime the owner-only report, then re-enter the same Sessions tab as a reader.
+    const { context, errors, page, state } = await openContext(browser, width, { readFailure: 'access' })
+    await page.goto(`${ADMIN_URL}/e2e/executor-detail/index.html`)
+    await clickTab(page, SECTIONS, 'Sessions')
+    const close = page.getByRole('button', { name: 'Close Fix the login redirect' })
+    await close.waitFor()
+    await clickTab(page, SECTIONS, 'People')
+    await page.getByRole('switch', { name: 'Everyone in Product can use Studio Mac' }).click()
+    await page.getByText('This computer could not be loaded.').waitFor()
+    assert.equal(await page.getByRole('button', { name: 'Turn off or remove' }).count(), 0)
+    await page.getByRole('button', { name: 'Retry', exact: true }).click()
+    await page.getByText('Only its administrators can see and change who may use it.').waitFor()
+    assert.equal(await page.getByRole('switch').count(), 0)
+    await clickTab(page, SECTIONS, 'Sessions')
+    await page.locator(`[data-session-catalog="${executorId}"]`).getByText('Fix the login redirect').waitFor()
+    assert.equal(await close.count(), 0)
+    assert.deepEqual(state.sharing, [{ kind: 'team', enabled: true }])
+    assert.deepEqual(state.closed, [])
+    assert.deepEqual(state.unexpected, [])
+    assert.deepEqual(errors, [])
+    await context.close()
+  }
+
   // A private machine no trigger's work runs on says so, in the same place.
   for (const width of generalWidths) {
     const { context, errors, page, state } = await openContext(browser, width, { policies: [] })

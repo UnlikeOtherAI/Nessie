@@ -251,11 +251,11 @@
   "computers": {
     "title": "Leia oma arvutid",
     "text": [
-      "Vali meeskond, ava seejärel <strong>Admin</strong> › <strong>Computers</strong> või ava avatari menüü ja vali <strong>Your settings</strong> › <strong>Your computers</strong>. Sinuga jagatud arvutid kuvatakse seadistusjuhiste kohal. Kui loendit ei laadita, vali <strong>Retry</strong>.",
+      "Vali meeskond, ava seejärel <strong>Admin</strong> › <strong>Computers</strong> või ava avatari menüü ja vali <strong>Your settings</strong> › <strong>Your computers</strong>. Sinuga jagatud arvutid kuvatakse seadistusjuhiste kohal. Kui loendit ei laadita, vali <strong>Proovi uuesti</strong>.",
       "Loend näitab iga arvuti olekut, viimast nähtavaloleku aega, kasutusviisi ja avatavate seansside arvu. <strong>Yours</strong> tähistab sinu ühendatud masinat. Jagatud arvuti puhul näidatakse omanikku, meeskonda või projekti, kui sul on nende andmete nägemise õigus."
     ],
     "items": [
-      "Ava rida, et näha vaates <strong>Overview</strong> arvuti ühenduse olekut ja võimalusi. Kõigi arvutite seansside vaatamiseks vali loendi lehel <strong>Computer sessions</strong>. Kui järgmisi seansse ei õnnestu laadida, vali <strong>Retry</strong>, et laadida puuduv leht.",
+      "Ava rida, et näha vaates <strong>Overview</strong> arvuti ühenduse olekut ja võimalusi. Kõigi arvutite seansside vaatamiseks vali loendi lehel <strong>Computer sessions</strong>. Kui järgmisi seansse ei õnnestu laadida, vali <strong>Proovi uuesti</strong>, et laadida puuduv leht.",
       "Projekti arvutite puhul ava projekti <strong>Settings</strong> › <strong>Computers</strong>. Kui kohaliku kausta muudatus vajab heakskiitu, kasuta loendi kohal valikut <strong>Review edits</strong>.",
       "<strong>Online</strong> tähendab, et masin on ühendatud. Kontrolli juurdepääsu arvuti lehelt jaotistest <strong>People</strong> ja <strong>Agents</strong>. Kui masin on <strong>Offline</strong> või <strong>Turned off</strong>, järgi juhendit <recovery>arvuti võrku tagasi toomiseks</recovery>.",
       "Kui seansside loend on tühi, palu arvutile juurdepääsu omaval agendil seanss alustada. Kui Nessie ootab T3 Code’i, hoia T3 Code ja Nessie Computer töös."
@@ -270,7 +270,7 @@
       "Ava arvuti jaotisest <strong>Arvutid</strong>.",
       "Ümbernimetamiseks vajuta lehe ülaosas nime, kirjuta uus nimi ja kinnita. Arvuti nime saavad muuta ainult selle arvuti administraatorid.",
       "Loe vahekaardil <strong>Ülevaade</strong> jaotist <strong>Just praegu</strong>: arvuti olekut ja seda, mitu sessiooni töötab. <strong>Vaata sessioone</strong> avab need.",
-      "Loe jaotist <strong>Nessies seatud</strong>, et näha nime, <strong>Agendid, kes seda tohivad kasutada</strong> ja <strong>Kes seda kasutada saab</strong>. Administraatorid saavad neid muuta nuppudega <strong>Vali agendid</strong> ja <strong>Change</strong>.",
+      "Loe jaotist <strong>Nessies seatud</strong>, et näha nime, <strong>Agendid, kes seda tohivad kasutada</strong> ja <strong>Kes seda kasutada saab</strong>. Administraatorid saavad neid muuta nuppudega <strong>Vali agendid</strong> ja <strong>Change</strong>. Kui juurdepääsuseadeid ei õnnestu laadida, vali <strong>Proovi uuesti</strong>, et näha, millised muudatused salvestati.",
       "Loe jaotist <strong>Arvutis seatud</strong> koos arvuti nimega, et näha, mis masinal endal on lubatud: <strong>Kaustad, mida agendid võivad lugeda</strong>, <strong>Programmid, mida agendid võivad käivitada (käsurea tööriistad)</strong>, <strong>Rakendused, mida agendid võivad kasutada</strong> ja <strong>Selles arvutis töötav tehisintellekt</strong>. Neid muudad Nessie Computeris sellel masinal, mitte Nessies, ja loendeid näevad ainult arvuti administraatorid."
     ],
     "after": [
