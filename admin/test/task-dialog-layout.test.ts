@@ -10,7 +10,7 @@ import test from 'node:test'
  * The complaint it answers: Documents rendered below the whole two-column
  * grid, so every label added to the right column pushed it further down. The
  * fix is structural — three groups whose DOM order is the phone order, with
- * Description · Documents · Attachments · Comments in the body group — and
+ * Description through Comments in the body group — and
  * `admin/e2e/task-dialog` measures the same thing in a browser.
  */
 
@@ -43,13 +43,13 @@ test('the form is three groups in phone order: head, meta, body', () => {
   }
 })
 
-test('Documents sits directly under the description, then Attachments, then Comments', () => {
-  const body = indexOf('className="task-dialog-body"')
-  const description = indexOf('<TaskDescriptionField')
-  const documents = indexOf('<TaskDocuments')
-  const attachments = indexOf('<TaskAttachmentsSection')
-  const comments = indexOf('<TaskCommentsSection')
-  assert.ok(body < description && description < documents && documents < attachments && attachments < comments)
+test('the ticket body keeps dependencies, planning and documents in reading order', () => {
+  const parts = [
+    'className="task-dialog-body"', '<TaskDescriptionField', '<TaskEvalsSection', '<TaskDependenciesSection',
+    '<TaskClientConversationLine', '<PlannedEvents', '<TaskDocuments', '<TaskAttachmentsSection', '<TaskCommentsSection',
+  ]
+  const positions = parts.map(indexOf)
+  assert.deepEqual(positions, [...positions].sort((a, b) => a - b))
 })
 
 test('Labels is a field of the meta group, after Column', () => {
