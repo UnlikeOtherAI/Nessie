@@ -82,7 +82,8 @@
       "Își citește metoda de vânzări la începutul fiecărei sarcini. Dacă metoda este retrasă, nu poate începe nicio sarcină până când este publicată din nou.",
       "Un agent furnizat de Nessie poate veni cu proprii subagenți. Cardul lui spune câți sunt, iar angajarea lui îi creează pe toți, deja conectați la el. Îi găsiți în fila <strong>Subagenți</strong> a agentului.",
       "Un agent poate veni cu note pentru început. Dacă da, conversația dvs. cu el se deschide imediat ce îl angajați, iar el parcurge notele împreună cu dvs.: ce trebuie conectat și ce programe să configurați. Configurează un program doar după ce sunteți de acord. Ambele note rămân în documentele lui, ca <strong>INSTALL.md</strong> și <strong>IMPORT.md</strong>.",
-      "Un șablon poate limita instrumentele încorporate în funcție de categorie. Limitele se aplică și atunci când șablonul include instrumente din aplicații."
+      "Un șablon poate limita instrumentele încorporate în funcție de categorie. Limitele se aplică și atunci când șablonul include instrumente din aplicații.",
+      "Când editezi un șablon de agent, salvează modificările înainte de a schimba fila. Se publică doar modificările salvate."
     ],
     "access": {
       "title": "Ce cere un agent angajat",

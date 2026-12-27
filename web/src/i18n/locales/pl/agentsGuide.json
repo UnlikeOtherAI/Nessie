@@ -82,7 +82,8 @@
       "Metodę sprzedaży czyta na początku każdego zadania. Jeśli metoda zostanie wycofana, nie może rozpocząć żadnego zadania, dopóki nie zostanie ponownie opublikowana.",
       "Agent od Nessie może mieć własnych podagentów. Jego karta mówi, ilu ich jest, a zatrudnienie go tworzy ich wszystkich, od razu połączonych z nim. Znajdziesz ich na karcie <strong>Podagenci</strong> agenta.",
       "Agent może przyjść z notatkami na start. Jeśli tak, rozmowa z nim otwiera się zaraz po zatrudnieniu, a on przechodzi z tobą przez te notatki: co połączyć i jakie harmonogramy ustawić. Harmonogram ustawia dopiero wtedy, gdy się zgodzisz. Obie notatki zostają w jego dokumentach jako <strong>INSTALL.md</strong> i <strong>IMPORT.md</strong>.",
-      "Szablon może ograniczać wbudowane narzędzia według kategorii. Ograniczenia obowiązują również wtedy, gdy szablon zawiera narzędzia z aplikacji."
+      "Szablon może ograniczać wbudowane narzędzia według kategorii. Ograniczenia obowiązują również wtedy, gdy szablon zawiera narzędzia z aplikacji.",
+      "Gdy edytujesz szablon agenta, zapisz zmiany przed przejściem do innej karty. Publikowane są tylko zapisane zmiany."
     ],
     "access": {
       "title": "O co prosi zatrudniony agent",

@@ -167,7 +167,9 @@ internal fun AgentTemplateOfferForm(
         }
     }
     StoreBlock {
-        if (saved) NessieNotice(session.adminText("agentStore.templates.saved"), tone = NessieTone.Success)
+        if (saved && !busy && problem == null && form == AgentTemplateOfferDraft.of(draft)) {
+            NessieNotice(session.adminText("agentStore.templates.saved"), tone = NessieTone.Success)
+        }
         problem?.let { NessieNotice(it, tone = NessieTone.Danger) }
         val label = if (busy) session.adminText("agentStore.templates.saving")
         else session.adminText("agentStore.templates.save")

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { templateListing, templateNotes } from '../src/components/features/agent-templates/template-offer.js'
+import { listingMatches, templateListing, templateNotes } from '../src/components/features/agent-templates/template-offer.js'
 import { newTemplatePackage } from '../src/components/features/agent-templates/new-template-package.js'
 import { packageWithMember, validateTemplatePackage } from '../src/components/features/agent-templates/template-member.js'
 import { AGENT_PACKAGE_FORMAT, AgentPackageSchema, type AgentPackage } from '@nessie/schemas/agent-packages'
@@ -229,6 +229,23 @@ test('template drafts keep their notes and accept only configured setup steps fo
   const without = templateNotes(edited, '', ' ')
   assert.ok(!('install' in without) && !('afterImport' in without))
   assert.equal(edited.afterImport, 'Talk to the lead')
+})
+
+test('a listing stays saved only while all offered fields still match the working copy', () => {
+  const fields = {
+    teamInterface: 'work', age: 12, summary: ' Verify claims ', offeredTo: 'everyone',
+    purpose: 'Check sources', setupSteps: ['research', 'clients_role'],
+  } as const
+  const draft = templateListing(team(), fields)
+  assert.ok(listingMatches(draft, { ...fields, setupSteps: ['clients_role', 'research'] }))
+  assert.ok(!listingMatches(draft, { ...fields, summary: '' }))
+  assert.ok(!listingMatches(draft, { ...fields, teamInterface: 'family' }))
+  assert.ok(!listingMatches(draft, { ...fields, age: null }))
+  assert.ok(!listingMatches(draft, { ...fields, offeredTo: 'adults' }))
+  assert.ok(!listingMatches(draft, { ...fields, setupSteps: ['research'] }))
+  const sub = templateListing({ ...draft, placement: 'sub_agent' }, fields)
+  assert.ok(listingMatches(sub, fields))
+  assert.ok(!listingMatches(sub, { ...fields, purpose: 'Check dates' }))
 })
 
 test('a new sub-agent starts with one lead and its summary as purpose', () => {

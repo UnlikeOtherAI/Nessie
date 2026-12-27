@@ -82,7 +82,8 @@
       "Savo pardavimų metodą jis skaito kiekvienos užduoties pradžioje. Jei metodas atšauktas, jis negali pradėti užduoties, kol metodas vėl nepaskelbtas.",
       "Nessie teikiamas agentas gali turėti savo pagalbininkų. Jo kortelėje parašyta, kiek jų yra, o pasamdžius sukuriami visi, jau prijungti prie jo. Rasite juos agento skirtuke <strong>Pagalbininkai</strong>.",
       "Agentas gali turėti pradžios pastabų. Kai taip yra, pokalbis su juo atsidaro vos jį pasamdę, ir jis su jumis jas peržiūri: ką prijungti ir kokius tvarkaraščius nustatyti. Tvarkaraštį jis nustato tik gavęs jūsų sutikimą. Abi pastabos lieka jo dokumentuose kaip <strong>INSTALL.md</strong> ir <strong>IMPORT.md</strong>.",
-      "Šablone galima apriboti įtaisytuosius įrankius pagal kategoriją. Šie apribojimai galioja ir tada, kai šablone nurodyti ir programėlių įrankiai."
+      "Šablone galima apriboti įtaisytuosius įrankius pagal kategoriją. Šie apribojimai galioja ir tada, kai šablone nurodyti ir programėlių įrankiai.",
+      "Redaguodami agento šabloną, prieš pereidami į kitą kortelę išsaugokite pakeitimus. Skelbiami tik išsaugoti pakeitimai."
     ],
     "access": {
       "title": "Ko prašo pasamdytas agentas",

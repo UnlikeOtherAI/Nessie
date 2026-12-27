@@ -6,7 +6,7 @@ private let templateSetupSteps = [
 ]
 
 /// What is edited on the Listing and After they add it tabs, taken from the working copy when the tab opens.
-struct TemplateOfferDraft {
+struct TemplateOfferDraft: Equatable {
   var teamInterface: String
   var offeredTo: String
   var summary: String
@@ -100,7 +100,9 @@ struct TemplateOfferForm: View {
       if store { setupSteps }
     }
     StoreBlock {
-      if saved { NessieNotice(adminText("agentStore.templates.saved"), tone: .success) {} }
+      if saved && !busy && problem == nil && form == TemplateOfferDraft(draft) {
+        NessieNotice(adminText("agentStore.templates.saved"), tone: .success) {}
+      }
       if let problem { NessieNotice(problem, tone: .danger) {} }
       NessieButton(
         busy ? adminText("agentStore.templates.saving") : adminText("agentStore.templates.save"), variant: .primary,

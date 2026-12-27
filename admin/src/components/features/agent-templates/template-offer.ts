@@ -1,9 +1,18 @@
 import { AGENT_PACKAGE_SETUP_STEPS, type AgentPackage } from '@nessie/schemas/agent-packages'
 
-export function templateListing(draft: AgentPackage, { teamInterface, age, offeredTo, summary, purpose, setupSteps }: {
+type ListingFields = {
   teamInterface: AgentPackage['interface']; age: number | null; offeredTo: AgentPackage['offeredTo']
   summary: string; purpose: string; setupSteps: readonly string[]
-}): AgentPackage {
+}
+
+export function listingMatches(draft: AgentPackage, fields: ListingFields): boolean {
+  if (draft.summary !== fields.summary.trim()) return false
+  if (draft.placement !== 'store') return draft.purpose === fields.purpose.trim()
+  return draft.interface === fields.teamInterface && draft.minimumAge === fields.age && draft.offeredTo === fields.offeredTo
+    && AGENT_PACKAGE_SETUP_STEPS.every((step) => (draft.setupSteps ?? []).includes(step) === fields.setupSteps.includes(step))
+}
+
+export function templateListing(draft: AgentPackage, { teamInterface, age, offeredTo, summary, purpose, setupSteps }: ListingFields): AgentPackage {
   const store = draft.placement === 'store'
   const next: AgentPackage = {
     ...draft, interface: teamInterface, minimumAge: age, offeredTo, summary: summary.trim(),

@@ -82,7 +82,8 @@
       "Prodajnu metodu čita na početku svakog zadatka. Ako je metoda povučena, ne može započeti nijedan zadatak dok se ponovo ne objavi.",
       "Agent kojeg obezbjeđuje Nessie može doći sa vlastitim pod-agentima. Njegova kartica kaže koliko ih je, a angažovanje ih sve kreira, već povezane s njim. Naći ćete ih na njegovoj kartici <strong>Pod-agenti</strong>.",
       "Agent može doći s bilješkama za početak rada. Kad ih ima, vaš razgovor s njim se otvara čim ga angažujete, a on prolazi kroz njih s vama: šta povezati i koje rasporede postaviti. Raspored postavlja tek nakon što se složite. Obje bilješke ostaju u njegovim dokumentima kao <strong>INSTALL.md</strong> i <strong>IMPORT.md</strong>.",
-      "Predložak može ograničiti ugrađene alate po kategorijama. Ograničenja važe i kada su u predlošku navedeni alati iz aplikacija."
+      "Predložak može ograničiti ugrađene alate po kategorijama. Ograničenja važe i kada su u predlošku navedeni alati iz aplikacija.",
+      "Kada uređujete predložak agenta, sačuvajte promjene prije prelaska na drugu karticu. Objavljuju se samo sačuvane promjene."
     ],
     "access": {
       "title": "Šta angažovani agent traži",

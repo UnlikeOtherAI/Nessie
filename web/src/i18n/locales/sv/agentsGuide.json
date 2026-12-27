@@ -82,7 +82,8 @@
       "Den läser sin säljmetod i början av varje uppgift. Om metoden dras tillbaka kan den inte starta en uppgift förrän den publiceras igen.",
       "En agent som Nessie tillhandahåller kan komma med egna underagenter. Kortet visar hur många det är, och när du anlitar agenten skapas alla, redan kopplade till den. Du hittar dem under agentens flik <strong>Underagenter</strong>.",
       "En agent kan komma med anteckningar om hur man kommer igång. När den gör det öppnas din konversation med den så snart du anlitar den, och den går igenom dem med dig: vad som ska kopplas och vilka scheman som ska ställas in. Den ställer bara in ett schema efter att du har godkänt det. Båda anteckningarna finns kvar i dess dokument som <strong>INSTALL.md</strong> och <strong>IMPORT.md</strong>.",
-      "En mall kan begränsa de inbyggda verktygen efter kategori. Begränsningarna gäller även när mallen innehåller verktyg från appar."
+      "En mall kan begränsa de inbyggda verktygen efter kategori. Begränsningarna gäller även när mallen innehåller verktyg från appar.",
+      "När du redigerar en agentmall ska du spara ändringarna innan du byter flik. Bara sparade ändringar publiceras."
     ],
     "access": {
       "title": "Vad en anlitad agent ber om",
