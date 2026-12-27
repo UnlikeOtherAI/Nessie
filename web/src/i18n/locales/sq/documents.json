@@ -85,7 +85,8 @@
     "spaceSettings": {
       "title": "Ndryshoni kush është në një hapësirë",
       "text": [
-        "Hapni hapësirën dhe shtypni <strong>Ndarja &amp; cilësimet</strong> (butoni me rrëshqitës te shiriti i veglave), ose zgjidhni <strong>Ndarja &amp; cilësimet…</strong> nga menuja e saj. Aty ndryshoni emrin, përshkrimin dhe dukshmërinë, shtoni ose hiqni <strong>Persona me qasje</strong> dhe <strong>Agjentët me qasje</strong>, dhe ndizni <strong>Kufizo redaktimin</strong> që vetëm personat që listoni të mund të ndryshojnë diçka; të tjerët mund ta lexojnë akoma. Çdo ndryshim ruhet sapo e bëni. Në pemë, ndryshimet zbatohen në hapësirën menunë e së cilës keni hapur, edhe kur shfletoni një hapësirë tjetër."
+        "Hapni hapësirën dhe shtypni <strong>Ndarja &amp; cilësimet</strong> (butoni me rrëshqitës te shiriti i veglave), ose zgjidhni <strong>Ndarja &amp; cilësimet…</strong> nga menuja e saj. Aty ndryshoni emrin, përshkrimin dhe dukshmërinë, shtoni ose hiqni <strong>Persona me qasje</strong> dhe <strong>Agjentët me qasje</strong>, dhe ndizni <strong>Kufizo redaktimin</strong> që vetëm personat që listoni të mund të ndryshojnë diçka; të tjerët mund ta lexojnë akoma. Çdo ndryshim ruhet sapo e bëni. Në pemë, ndryshimet zbatohen në hapësirën menunë e së cilës keni hapur, edhe kur shfletoni një hapësirë tjetër.",
+        "Nëse mund ta redaktoni hapësirën, zgjidhni <strong>Fshi</strong> në menynë e saj. Kontrolloni emrin e dosjes para se të konfirmoni. Hapësira dhe e gjithë përmbajtja e saj do të zhduken nga Dokumentet për të gjithë ata që kishin qasje."
       ]
     },
     "create": {

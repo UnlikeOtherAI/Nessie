@@ -153,7 +153,8 @@ export const installDocumentFixtures = async (
       myDocuments: personalSpace, projects: projectDocuments ? [{
         projectId, projectName: 'Hotel operations', space: visibleSpace,
       }] : [],
-      shared: [scopedSpaces[1], ...(documentFixture.extraSpace ? [documentFixture.extraSpace] : [])],
+      shared: [scopedSpaces[1], ...(documentFixture.extraSpace ? [documentFixture.extraSpace] : [])]
+        .filter(entry => !entry.deletedAt),
       agentHomes: [agentSpace],
       agentHomesTruncated: false, sharedTruncated: false, sharedWithMeCount: includeShared ? 1 : 0,
     })
@@ -164,11 +165,14 @@ export const installDocumentFixtures = async (
     if (includeShared && path === `/api/v1/knowledge/pages/${sharedDocId}`) return json(sharedDoc)
     if (path === '/api/v1/knowledge/spaces') {
       const listed = new URL(request.url()).searchParams.has('projectId')
-        ? [visibleSpace] : [visibleSpace, ...scopedSpaces.slice(1)]
+        ? [visibleSpace] : [visibleSpace, ...scopedSpaces.slice(1)].filter(entry => !entry.deletedAt)
       return json(listed, { ...meta, total: listed.length })
     }
     if (path === '/api/v1/knowledge/my-docs') return json({ spaceId: personalSpace.id })
     if (path === `/api/v1/knowledge/projects/${projectId}/documents`) return json(visibleSpace)
+    if (scopedSpaces[1].deletedAt && path.startsWith(`/api/v1/knowledge/spaces/${otherSpaceId}`)) {
+      return route.fulfill({ status: 404, json: { error: { code: 'KNOWLEDGE_SPACE_NOT_FOUND' } } })
+    }
     const foundSpace = [visibleSpace, personalSpace, ...scopedSpaces.slice(1)]
       .find((entry) => path === `/api/v1/knowledge/spaces/${entry.id}`)
     if (foundSpace) return json(foundSpace)

@@ -85,7 +85,8 @@
     "spaceSettings": {
       "title": "Athraigh cé atá i spás",
       "text": [
-        "Oscail an spás agus brúigh <strong>Roinnt &amp; socruithe</strong> (cnaipe na sleamhnán sa bharra uirlisí), nó roghnaigh <strong>Roinnt &amp; socruithe…</strong> ón roghchlár aige. Ansin athraíonn tú a ainm, a thuairisc agus a infheictheacht, cuireann tú daoine <strong>Le rochtain</strong> agus gníomhairí <strong>Le rochtain</strong> leis nó baineann tú díobh iad, agus casann tú ar <strong>Teorannaigh eagarthóireachta</strong> ionas nach féidir le daoine a liostálann tú rud ar bith a athrú; is féidir le gach duine eile léamh fós. Sábháiltear gach athrú de réir mar a dhéanann tú é. Sa chrann, baineann na hathruithe leis an spás ar oscail tú a roghchlár, fiú agus tú ag brabhsáil i spás eile."
+        "Oscail an spás agus brúigh <strong>Roinnt &amp; socruithe</strong> (cnaipe na sleamhnán sa bharra uirlisí), nó roghnaigh <strong>Roinnt &amp; socruithe…</strong> ón roghchlár aige. Ansin athraíonn tú a ainm, a thuairisc agus a infheictheacht, cuireann tú daoine <strong>Le rochtain</strong> agus gníomhairí <strong>Le rochtain</strong> leis nó baineann tú díobh iad, agus casann tú ar <strong>Teorannaigh eagarthóireachta</strong> ionas nach féidir le daoine a liostálann tú rud ar bith a athrú; is féidir le gach duine eile léamh fós. Sábháiltear gach athrú de réir mar a dhéanann tú é. Sa chrann, baineann na hathruithe leis an spás ar oscail tú a roghchlár, fiú agus tú ag brabhsáil i spás eile.",
+        "Más féidir leat spás a chur in eagar, roghnaigh <strong>Scrios</strong> óna roghchlár. Seiceáil ainm an fhillteáin sula ndeimhníonn tú. Imeoidh an spás agus gach rud ann ó Dhoiciméid do gach duine a raibh rochtain aige air."
       ]
     },
     "create": {

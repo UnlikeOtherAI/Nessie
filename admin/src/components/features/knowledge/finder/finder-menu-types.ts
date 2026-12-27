@@ -68,6 +68,7 @@ export type UseFinderMenusOptions = {
   selectedIds?: readonly string[]
   /** Opens a root folder's row — the menu's Open on My Documents, a project, an agent or a space. */
   onOpenRoot?: (row: FinderRootRow) => void
+  onBackToRoot?: () => void
   /** Starts the inline "new folder" row in a folder the browser owns. */
   onNewFolderIn?: (parentPageId: string | null) => void
   /** Opens the hidden file input for this folder; the input lives with the host. */
@@ -108,6 +109,7 @@ export type FinderMoveToRequest = {
 }
 
 export type FinderDialogState =
+  | { kind: 'delete-space'; spaceId: string; name: string }
   | {
       kind: 'info'
       target: GetInfoTarget

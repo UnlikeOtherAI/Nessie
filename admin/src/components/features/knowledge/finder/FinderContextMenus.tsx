@@ -4,12 +4,14 @@ import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
+import { useArchiveKnowledgeSpace, type KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import { useReindexPage, useRenamePage } from '../../../../facades/knowledge/finder-hooks'
 import { openFinderMenuTarget } from './openFinderMenuTarget'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { useToasts } from '../../../../providers/ToastProvider'
 import { ContextMenu } from '../../../overlays/ContextMenu'
+import { ConfirmDialog } from '../../../shared/ConfirmDialog'
+import { FormError } from '../../../shared/FormActions'
 import { useContextMenu } from '../../../overlays/useContextMenu'
 import type { SidebarMenuAction } from '../../../shared/sidebar-menu/model'
 import { knowledgeKeys } from '../../../../facades/knowledge/keys'
@@ -56,6 +58,7 @@ export type {
 } from './finder-menu-types'
 
 export const useFinderMenus = ({
+  onBackToRoot,
   onOpenArchive,
   onUnarchive,
   onConvertToSpreadsheet,
@@ -81,6 +84,7 @@ export const useFinderMenus = ({
   const rename = useRenamePage()
   const reindex = useReindexPage()
   const removeShare = useRemovePageShare()
+  const archiveSpace = useArchiveKnowledgeSpace()
 
   // Every write a menu starts says so when it fails: a row that silently
   // snapped back reads as a gesture that missed, not as a refusal.
@@ -244,7 +248,12 @@ export const useFinderMenus = ({
           void queryClient.invalidateQueries({ queryKey: knowledgeKeys.pages(targetSpace.spaceId) })
         }
       },
-      remove: () => pageActions.selectAction('delete', pages),
+      remove: () => {
+        if (!rootRow) return pageActions.selectAction('delete', pages)
+        if (rootRow.kind !== 'space' || rootRow.role !== 'shared' || !rootRow.space.canWrite) return
+        archiveSpace.reset()
+        setDialog({ kind: 'delete-space', spaceId: rootRow.space.spaceId, name: rootRow.space.name })
+      },
       removeShare: () => {
         if (virtualRow && me?.user.id) {
           removeShare.mutate(
@@ -290,7 +299,7 @@ export const useFinderMenus = ({
       ...documentTriggerFor(first),
     }
   }, [
-    documentTriggerFor, failed, knowledge, me?.user.id, navigate, onConvertToSpreadsheet,
+    archiveSpace, documentTriggerFor, failed, knowledge, me?.user.id, navigate, onConvertToSpreadsheet,
     onCreateRootFolder, onCreateWebsite, onCreateWireframe, onCreateSpreadsheet, onImportSpreadsheet, onNewFolderIn,
     onOpenArchive,
     onCreateTable, onOpenRoot, onRefresh, onUploadFiles,
@@ -453,6 +462,21 @@ export const useFinderMenus = ({
             ? () => { setDialog(null); knowledge.openSpaceSettings({ spaceId: space.id }) } : undefined}
           open pageId={dialog.pageId ?? undefined} projectName={dialog.projectName}
           subjectKind={dialog.subjectKind} title={dialog.title} />
+      ) : null}
+      {dialog?.kind === 'delete-space' ? (
+        <ConfirmDialog open destructive pending={archiveSpace.isPending}
+          title={t('deleteSpaceTitle', { name: dialog.name })}
+          body={<>{t('deleteSpaceBody')}
+            {archiveSpace.isError ? <FormError>{t('couldNotDeleteThat')}. {t('pleaseTryAgain')}</FormError> : null}
+          </>}
+          cancelLabel={t('cancel')} confirmLabel={t('deleteSpaceConfirm')}
+          onCancel={() => setDialog(null)}
+          onConfirm={() => archiveSpace.mutate(dialog.spaceId, {
+            onSuccess: () => {
+              setDialog(null)
+              if (knowledge.selectedSpaceId === dialog.spaceId) onBackToRoot?.()
+            },
+          })} />
       ) : null}
       {pageActions.dialogs}
       {documentTriggerDialog}

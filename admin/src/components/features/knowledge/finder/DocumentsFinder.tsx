@@ -248,6 +248,7 @@ export const DocumentsFinder = ({
     dropTargetId: drag.dropTargetKey,
   }
   const menus = useFinderMenus({
+    onBackToRoot: backToRoot,
     onConvertToSpreadsheet: spaceCanWrite ? spreadsheets.convert : undefined,
     onOpenArchive: openArchive, onUnarchive: unarchiveById,
     onOpenRoot: (row) => (row.kind === 'space' && row.role === 'agent' ? openAgentHome(row.space) : openRootRow(row)),

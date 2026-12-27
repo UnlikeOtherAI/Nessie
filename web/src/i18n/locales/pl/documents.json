@@ -85,7 +85,8 @@
     "spaceSettings": {
       "title": "Zmień, kto jest w przestrzeni",
       "text": [
-        "Otwórz przestrzeń i naciśnij <strong>Udostępnianie i ustawienia</strong> (przycisk z suwakami na pasku narzędzi) albo wybierz <strong>Udostępnianie i ustawienia…</strong> z jej menu. Tam zmienisz jej nazwę, opis i widoczność, dodasz lub usuniesz <strong>Osoby z dostępem</strong> i <strong>Agentów z dostępem</strong> oraz włączysz <strong>Ogranicz edycję</strong>, tak aby tylko wymienione osoby mogły cokolwiek zmieniać; wszyscy inni nadal mogą czytać. Każda zmiana zapisuje się w trakcie. W drzewie zmiany dotyczą przestrzeni, której menu zostało otwarte, nawet jeśli przeglądasz inną przestrzeń."
+        "Otwórz przestrzeń i naciśnij <strong>Udostępnianie i ustawienia</strong> (przycisk z suwakami na pasku narzędzi) albo wybierz <strong>Udostępnianie i ustawienia…</strong> z jej menu. Tam zmienisz jej nazwę, opis i widoczność, dodasz lub usuniesz <strong>Osoby z dostępem</strong> i <strong>Agentów z dostępem</strong> oraz włączysz <strong>Ogranicz edycję</strong>, tak aby tylko wymienione osoby mogły cokolwiek zmieniać; wszyscy inni nadal mogą czytać. Każda zmiana zapisuje się w trakcie. W drzewie zmiany dotyczą przestrzeni, której menu zostało otwarte, nawet jeśli przeglądasz inną przestrzeń.",
+        "Jeśli możesz edytować przestrzeń, wybierz <strong>Usuń</strong> w jej menu. Przed potwierdzeniem sprawdź nazwę folderu. Przestrzeń wraz z całą zawartością zniknie z Dokumentów u wszystkich osób, które miały do niej dostęp."
       ]
     },
     "create": {

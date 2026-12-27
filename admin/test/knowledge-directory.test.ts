@@ -5,7 +5,9 @@ import { createApiClient } from '@nessie/client-core'
 import { KnowledgeItemInfoSchema, KnowledgePageSummarySchema, type KnowledgeDirectoryPage } from '@nessie/schemas'
 import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context.js'
 import { cacheKnowledgePage } from '../src/facades/knowledge/directory-cache.js'
-import { refreshKnowledgeDirectory, retireArchivedKnowledgePage } from '../src/facades/knowledge/directory-realtime.js'
+import {
+  refreshKnowledgeDirectory, retireArchivedKnowledgePage, retireArchivedKnowledgeSpace,
+} from '../src/facades/knowledge/directory-realtime.js'
 import { knowledgeKeys } from '../src/facades/knowledge/keys.js'
 import { refreshWrittenKnowledgePage } from '../src/facades/knowledge/written-directory.js'
 
@@ -34,6 +36,39 @@ const withCache = async (run: (cache: QueryClient) => unknown) => {
   admitted()
   try { await run(cache) } finally { cache.clear(); retireTeamContent(); mock.restoreAll() }
 }
+
+test('archiving a space removes only its own rows, bodies and direct grants without an echo read', () => withCache(async cache => {
+  const other = { ...page, id: id(9), spaceId: id(8) }
+  const otherRoot = { spaceId: other.spaceId, name: 'Keep' }
+  cache.setQueryData(knowledgeKeys.root, {
+    shared: [{ spaceId: page.spaceId, name: 'Remove' }, otherRoot], projects: [], agentHomes: [],
+  })
+  cache.setQueryData(knowledgeKeys.space(page.spaceId), { id: page.spaceId })
+  cache.setQueryData(knowledgeKeys.pageSummaries(page.spaceId), [page])
+  cache.setQueryData(knowledgeKeys.pageSummaries(other.spaceId), [other])
+  cache.setQueryData(knowledgeKeys.page(page.id), page)
+  cache.setQueryData(knowledgeKeys.page(other.id), other)
+  cache.setQueryData(knowledgeKeys.itemAccess(page.id), result)
+  cache.setQueryData(knowledgeKeys.pageDirectory(page.id), true)
+  const paths: string[] = []
+  mock.method(globalThis, 'fetch', async (url: string) => {
+    paths.push(url)
+    return new Response('{}', { status: 404 })
+  })
+  await retireArchivedKnowledgeSpace(cache, page.spaceId)
+  const api = createApiClient({ baseUrl: 'http://localhost', token: 'test' })
+  await refreshKnowledgeDirectory(cache, api, { kind: 'knowledge-space', id: page.spaceId })
+  await refreshKnowledgeDirectory(cache, api, { kind: 'knowledge-page', id: page.id, spaceId: page.spaceId })
+  assert.deepEqual(paths, [])
+  assert.deepEqual(cache.getQueryData<{ shared: unknown[] }>(knowledgeKeys.root)?.shared, [otherRoot])
+  assert.equal(cache.getQueryData(knowledgeKeys.space(page.spaceId)), null)
+  assert.deepEqual(cache.getQueryData(knowledgeKeys.pageSummaries(page.spaceId)), [])
+  assert.equal(cache.getQueryData(knowledgeKeys.page(page.id)), null)
+  assert.equal(cache.getQueryData(knowledgeKeys.itemAccess(page.id)), null)
+  assert.equal(cache.getQueryData(knowledgeKeys.pageDirectory(page.id)), false)
+  assert.deepEqual(cache.getQueryData(knowledgeKeys.pageSummaries(other.spaceId)), [other])
+  assert.deepEqual(cache.getQueryData(knowledgeKeys.page(other.id)), other)
+}))
 
 test('rename/create/move/delete repair only loaded tree rows and preserve editor content', () => withCache(cache => {
   const child = { ...page, id: id(7), title: 'Plan', parentPageId: page.id }

@@ -85,7 +85,8 @@
     "spaceSettings": {
       "title": "Breyttu því hver er í svæði",
       "text": [
-        "Opnaðu svæðið og ýttu á <strong>Deiling og stillingar</strong> (rennihnappinn á tækjastikunni), eða veldu <strong>Deiling og stillingar…</strong> úr valmynd þess. Þar breytirðu heiti þess, lýsingu og sýnileika, bætir við eða fjarlægir <strong>Fólk með aðgang</strong> og <strong>Umboðsmenn með aðgang</strong>, og kveikir á <strong>Takmarka breytingar</strong> svo aðeins fólkið sem þú skráir geti breytt einhverju; allir aðrir geta samt lesið. Hver breyting vistast um leið og hún er gerð. Í trénu eiga breytingarnar við um svæðið sem þú opnaðir valmyndina fyrir, jafnvel þótt þú sért að skoða annað svæði."
+        "Opnaðu svæðið og ýttu á <strong>Deiling og stillingar</strong> (rennihnappinn á tækjastikunni), eða veldu <strong>Deiling og stillingar…</strong> úr valmynd þess. Þar breytirðu heiti þess, lýsingu og sýnileika, bætir við eða fjarlægir <strong>Fólk með aðgang</strong> og <strong>Umboðsmenn með aðgang</strong>, og kveikir á <strong>Takmarka breytingar</strong> svo aðeins fólkið sem þú skráir geti breytt einhverju; allir aðrir geta samt lesið. Hver breyting vistast um leið og hún er gerð. Í trénu eiga breytingarnar við um svæðið sem þú opnaðir valmyndina fyrir, jafnvel þótt þú sért að skoða annað svæði.",
+        "Ef þú getur breytt svæði skaltu velja <strong>Eyða</strong> í valmynd þess. Athugaðu heiti möppunnar áður en þú staðfestir. Svæðið og allt efni þess hverfur úr Skjölum hjá öllum sem höfðu aðgang."
       ]
     },
     "create": {

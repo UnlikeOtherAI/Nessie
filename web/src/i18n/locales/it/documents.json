@@ -85,7 +85,8 @@
     "spaceSettings": {
       "title": "Cambiare chi è in uno spazio",
       "text": [
-        "Apri lo spazio e premi <strong>Condivisione e impostazioni</strong> (il pulsante con i cursori nella barra degli strumenti), oppure scegli <strong>Condivisione e impostazioni…</strong> dal suo menu. Lì cambi nome, descrizione e visibilità, aggiungi o rimuovi <strong>Persone con accesso</strong> e <strong>Agenti con accesso</strong>, e attivi <strong>Limita la modifica</strong> così che solo le persone che elenchi possano cambiare qualcosa; gli altri possono comunque leggere. Ogni modifica viene salvata appena la fai. Nell’albero, le modifiche si applicano allo spazio di cui hai aperto il menu, anche se ne stai consultando un altro."
+        "Apri lo spazio e premi <strong>Condivisione e impostazioni</strong> (il pulsante con i cursori nella barra degli strumenti), oppure scegli <strong>Condivisione e impostazioni…</strong> dal suo menu. Lì cambi nome, descrizione e visibilità, aggiungi o rimuovi <strong>Persone con accesso</strong> e <strong>Agenti con accesso</strong>, e attivi <strong>Limita la modifica</strong> così che solo le persone che elenchi possano cambiare qualcosa; gli altri possono comunque leggere. Ogni modifica viene salvata appena la fai. Nell’albero, le modifiche si applicano allo spazio di cui hai aperto il menu, anche se ne stai consultando un altro.",
+        "Se puoi modificare uno spazio, scegli <strong>Elimina</strong> dal suo menu. Controlla il nome della cartella prima di confermare. Lo spazio e tutto il suo contenuto scompariranno da Documenti per tutte le persone che vi avevano accesso."
       ]
     },
     "create": {
