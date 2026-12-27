@@ -81,7 +81,9 @@ try {
     const request = page.getByTestId('dev-request-req-tests')
     const title = request.getByRole('heading', { name: 'Run the booking tests', exact: true })
     const approve = request.getByRole('button', { name: 'Approve', exact: true })
+    const earlier = page.getByTestId('dev-requests-earlier')
     await title.waitFor({ timeout: 90_000 })
+    assert.equal(await earlier.count(), 0)
     await request.getByText('Needs you', { exact: true }).waitFor()
     await approve.waitFor()
     assert.equal(await approve.isEnabled(), true)
@@ -90,6 +92,14 @@ try {
     await page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, `session-approval-${width}-full.png`) })
     // A separate synthetic read, with no submission or command.
     await page.goto(`${ADMIN_URL}/e2e/development-docs/index.html?page=watch&answered=1`, { timeout: 120_000 })
+    // Requests already answered before opening the page are in the folded
+    // history. A decision made on this page would remain above the composer.
+    const history = earlier.getByText('1 earlier request', { exact: true })
+    await history.waitFor()
+    assert.equal(await earlier.getAttribute('open'), null)
+    assert.equal(await request.isVisible(), false)
+    await history.click()
+    await earlier.getByTestId('dev-request-req-tests').waitFor()
     await title.waitFor()
     await request.getByText('Answered', { exact: true }).waitFor()
     await request.getByText('Answered in Claude Code on Build Mac.', { exact: true }).waitFor()
