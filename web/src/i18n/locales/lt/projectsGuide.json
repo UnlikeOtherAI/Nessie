@@ -152,7 +152,7 @@
   "archive": {
     "title": "Archyvuokite projektą",
     "steps": [
-      "Skiltyje <strong>Projektai</strong> atidarykite meniu projekto eilutėje.",
+      "Skiltyje <strong>Projektai</strong> atidarykite meniu projekto eilutėje. Tik projekto nariai ir organizacijos administratoriai gali archyvuoti arba atkurti projektą.",
       "Pasirinkite <strong>Archyvuoti projektą</strong>, tada patvirtinkite su <strong>Archyvuoti projektą</strong>."
     ],
     "after": [

@@ -152,7 +152,7 @@
   "archive": {
     "title": "Arxiva un projecte",
     "steps": [
-      "A <strong>Projectes</strong>, obre el menú de la fila del projecte.",
+      "A <strong>Projectes</strong>, obre el menú de la fila del projecte. Només els membres del projecte i els administradors de l’organització poden arxivar o restaurar el projecte.",
       "Tria <strong>Arxiva el projecte</strong>, i després confirma amb <strong>Arxiva el projecte</strong>."
     ],
     "after": [

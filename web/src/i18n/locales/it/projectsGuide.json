@@ -152,7 +152,7 @@
   "archive": {
     "title": "Archiviare un progetto",
     "steps": [
-      "In <strong>Progetti</strong>, apri il menu sulla riga del progetto.",
+      "In <strong>Progetti</strong>, apri il menu sulla riga del progetto. Solo i membri del progetto e gli amministratori dell’organizzazione possono archiviare o ripristinare il progetto.",
       "Scegli <strong>Archivia progetto</strong>, poi conferma con <strong>Archivia progetto</strong>."
     ],
     "after": [

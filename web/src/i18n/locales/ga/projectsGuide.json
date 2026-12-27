@@ -152,7 +152,7 @@
   "archive": {
     "title": "Cartlannaigh tionscadal",
     "steps": [
-      "I <strong>Tionscadail</strong>, oscail an roghchlár ar líne an tionscadail.",
+      "I <strong>Tionscadail</strong>, oscail an roghchlár ar líne an tionscadail. Ní féidir ach le baill an tionscadail agus le riarthóirí na heagraíochta an tionscadal a chur sa chartlann nó é a athchóiriú.",
       "Roghnaigh <strong>Cartlannaigh an tionscadal</strong>, ansin deimhnigh le <strong>Cartlannaigh an tionscadal</strong>."
     ],
     "after": [

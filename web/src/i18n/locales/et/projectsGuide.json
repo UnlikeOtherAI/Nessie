@@ -152,7 +152,7 @@
   "archive": {
     "title": "Arhiveeri projekt",
     "steps": [
-      "Jaotises <strong>Projektid</strong> ava projekti rea menüü.",
+      "Jaotises <strong>Projektid</strong> ava projekti rea menüü. Projekti saavad arhiveerida või taastada ainult projekti liikmed ja organisatsiooni administraatorid.",
       "Vali <strong>Arhiveeri projekt</strong> ja kinnita nupuga <strong>Arhiveeri projekt</strong>."
     ],
     "after": [

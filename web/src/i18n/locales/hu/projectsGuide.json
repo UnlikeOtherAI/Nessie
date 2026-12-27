@@ -152,7 +152,7 @@
   "archive": {
     "title": "Projekt archiválása",
     "steps": [
-      "A <strong>Projektek</strong> részben nyissa meg a projekt sorának menüjét.",
+      "A <strong>Projektek</strong> részben nyissa meg a projekt sorának menüjét. A projektet csak a projekt tagjai és a szervezet rendszergazdái archiválhatják vagy állíthatják vissza.",
       "Válassza a <strong>Projekt archiválása</strong> lehetőséget, majd erősítse meg a <strong>Projekt archiválása</strong> gombbal."
     ],
     "after": [

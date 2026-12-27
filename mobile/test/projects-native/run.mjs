@@ -113,6 +113,12 @@ function sources() {
       problems.push(`${file}: Retry must restart the failed epic read, including later pages`)
     }
   }
+  // The project list separates restore rights from the read-only state of an archive.
+  for (const file of [join(ios, 'Projects/ProjectsMenuPage.swift'), join(android, 'projects/ProjectsMenu.kt')]) {
+    const source = readFileSync(file, 'utf8')
+    if (!source.includes('"viewerCanManageArchive"') || !source.includes('"shell.projects.restore"')
+      || !source.includes('"shell.projects.archive"')) problems.push(`${file}: gate archive actions by project access`)
+  }
   // Epic and dependency pickers must withdraw the prior rows before the next read settles.
   const searches = [
     [join(ios, 'Projects/Tickets/TicketSearchSheet.swift'), join(ios, 'Projects/ProjectTicketDependencies.swift'),

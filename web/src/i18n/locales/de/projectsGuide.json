@@ -152,7 +152,7 @@
   "archive": {
     "title": "Ein Projekt archivieren",
     "steps": [
-      "Öffnen Sie unter <strong>Projekte</strong> das Menü in der Zeile des Projekts.",
+      "Öffnen Sie unter <strong>Projekte</strong> das Menü in der Zeile des Projekts. Nur Projektmitglieder und Administratoren der Organisation können das Projekt archivieren oder wiederherstellen.",
       "Wählen Sie <strong>Projekt archivieren</strong> und bestätigen Sie mit <strong>Projekt archivieren</strong>."
     ],
     "after": [

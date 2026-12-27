@@ -152,7 +152,7 @@
   "archive": {
     "title": "Arhivējiet projektu",
     "steps": [
-      "Sadaļā <strong>Projekti</strong> atveriet izvēlni projekta rindā.",
+      "Sadaļā <strong>Projekti</strong> atveriet izvēlni projekta rindā. Tikai projekta dalībnieki un organizācijas administratori var arhivēt vai atjaunot projektu.",
       "Izvēlieties <strong>Arhivēt projektu</strong> un apstipriniet ar <strong>Arhivēt projektu</strong>."
     ],
     "after": [

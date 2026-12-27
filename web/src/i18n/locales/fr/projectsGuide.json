@@ -152,7 +152,7 @@
   "archive": {
     "title": "Archiver un projet",
     "steps": [
-      "Dans <strong>Projets</strong>, ouvrez le menu sur la ligne du projet.",
+      "Dans <strong>Projets</strong>, ouvrez le menu sur la ligne du projet. Seuls les membres du projet et les administrateurs de l’organisation peuvent archiver ou restaurer le projet.",
       "Choisissez <strong>Archiver le projet</strong>, puis confirmez avec <strong>Archiver le projet</strong>."
     ],
     "after": [

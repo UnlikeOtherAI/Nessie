@@ -152,7 +152,7 @@
   "archive": {
     "title": "Arkistoi projekti",
     "steps": [
-      "Avaa <strong>Projektit</strong>-kohdassa projektin rivin valikko.",
+      "Avaa <strong>Projektit</strong>-kohdassa projektin rivin valikko. Vain projektin jäsenet ja organisaation ylläpitäjät voivat arkistoida tai palauttaa projektin.",
       "Valitse <strong>Arkistoi projekti</strong> ja vahvista painamalla <strong>Arkistoi projekti</strong>."
     ],
     "after": [

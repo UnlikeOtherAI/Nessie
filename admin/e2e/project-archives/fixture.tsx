@@ -15,18 +15,38 @@ import { ProjectDashboardPage } from '../../src/pages/project/ProjectDashboardPa
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { PhoneNavigationViewport } from '../../src/layouts/admin-shell/PhoneNavigationViewport'
 import { useNavigationLayout } from '../../src/navigation/mobile-shell'
-import { KnowledgePageSummarySchema, StatWidgetSchema } from '@nessie/schemas'
+import {
+  DeepTestProjectsResponseSchema, KnowledgePageSummarySchema, MeResponseSchema, ProjectRecordSchema,
+  StatWidgetSchema, TeamDirectoryRecordSchema,
+} from '@nessie/schemas'
 import type { KnowledgePageRecord, KnowledgeSpaceRecord } from '../../src/facades/knowledge/hooks'
 import '../../src/styles.css'
 
 const projectId = '70000000-0000-4000-8000-000000000001'
 const otherId = '70000000-0000-4000-8000-000000000002'
-const projects = [
-  { id: projectId, name: 'Website launch', avatarEmoji: '🌐', avatarAttachmentId: null, archivedAt: null as string | null },
-  { id: otherId, name: 'Research', avatarEmoji: '🔍', avatarAttachmentId: null, archivedAt: null as string | null },
-]
 const params = new URLSearchParams(location.search)
-if (params.has('archived')) projects[0]!.archivedAt = '2026-11-06T10:00:00Z'
+const organizationId = '71000000-0000-4000-8000-000000000001'
+const teamId = '71000000-0000-4000-8000-000000000002'
+const userId = '71000000-0000-4000-8000-000000000003'
+const createdAt = '2026-11-06T10:00:00Z'
+const me = MeResponseSchema.parse({
+  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
+  context: { bootstrapMode: false, channelId: null, organizationId, projectId, teamId },
+  session: { issuedAt: createdAt, sessionId: '71000000-0000-4000-8000-000000000004' },
+  user: { displayName: 'QA Reader', email: 'reader@example.test', id: userId, roleIds: ['member'] },
+})
+const team = TeamDirectoryRecordSchema.parse({
+  id: teamId, projectId, projectIds: [projectId, otherId], name: 'QA team', memberCount: 2,
+  createdAt, externallyManaged: false, callProvider: 'jitsi',
+  callProviderAvailability: { google_meet: false, jitsi: true, microsoft_teams: false },
+})
+const project = (id: string, name: string, avatarEmoji: string, viewerCanManageArchive: boolean, archivedAt: string | null) =>
+  ProjectRecordSchema.parse({ id, name, avatarEmoji, avatarAttachmentId: null, archivedAt, createdAt, organizationId,
+    teamId, visibility: 'public', memberCount: 1, viewerCanManageArchive, viewerCanWrite: viewerCanManageArchive && !archivedAt })
+const projects = [
+  project(projectId, 'Website launch', '🌐', !params.has('reader'), params.has('archived') ? createdAt : null),
+  project(otherId, 'Research', '🔍', false, null),
+]
 const writes: string[] = []
 const spaceId = '72000000-0000-4000-8000-000000000001'
 const pageId = '73000000-0000-4000-8000-000000000001'
@@ -40,39 +60,44 @@ const board = { id: boardId, projectId, name: 'Launch board', systemNameKey: nul
   isDefault: true, position: 0, style: 'kanban', filter: { sources: 'all' },
   columns: [{ id: columnId, boardId, name: 'To do', iconEmoji: null, systemNameKey: null,
     category: 'todo', position: 0, stateBindings: [] }] }
-const task = () => ({ id: taskId, organizationId: projectId, projectId, boardId, iterationId: null,
+const task = () => ({ id: taskId, organizationId, projectId, boardId, iterationId: null,
   storyPoints: null, fieldValues: {}, externalLink: null, agentId: null, parentTaskId: null, type: null,
   runId: null, status: 'inbox', priority: 'medium', dueDate: null, archivedAt: null,
   title: 'Check launch files', purpose: 'Keep the launch checklist available.', detail: 'All files are retained.',
   assigneeUserId: null, assigneeAgentId: null, assigneeName: null, ownerUserId: null, ownerName: null,
-  createdByUserId: null, labels: [], commentCount: 0, attachmentCount: 0, viewerCanEdit: !projects[0]?.archivedAt,
+  createdByUserId: null, labels: [], commentCount: 0, attachmentCount: 0, viewerCanEdit: projects[0]?.viewerCanWrite,
   createdAt: '2026-11-06T10:00:00Z', updatedAt: '2026-11-06T10:00:00Z', columnId, position: 0,
   boardPlacement: { boardId, columnId, position: 0 },
 })
 const dashboard = { id: dashboardId, projectId, title: 'Launch metrics', description: null, widgets: [],
   layout: { lg: [], md: [], sm: [] }, presentation: { attributions: [], filters: [], insights: [], style: 'standard' },
-  revision: 1, createdBy: 'fixture-user', createdByType: 'user', updatedAt: '2026-11-06T10:00:00Z' }
+  revision: 1, createdBy: userId, createdByType: 'user', updatedAt: '2026-11-06T10:00:00Z' }
 const definition = StatWidgetSchema.parse({ schemaVersion: 1, kind: 'stat', sourceId, binding: { value: 'value' },
   presentation: { title: 'Launch total' } })
 const version = { id: '74000000-0000-4000-8000-000000000001', pageId, versionNumber: 1,
   body: '# Launch checklist\n\nAll launch files are still available.', bodyRef: null, attachmentId: null,
-  sourceContentHash: null, authorType: 'user' as const, authorId: 'fixture-user',
+  sourceContentHash: null, authorType: 'user' as const, authorId: userId,
   changeComment: null, createdAt: '2026-11-06T10:00:00Z' }
-const page = { id: pageId, spaceId, organizationId: projectId, projectId, title: 'Launch checklist',
-  visibility: 'project', sensitivityTier: 'normal', taskId: null, createdBy: 'fixture-user', deletedAt: null,
+const page = { id: pageId, spaceId, organizationId, projectId, title: 'Launch checklist',
+  visibility: 'project', sensitivityTier: 'normal', taskId: null, createdBy: userId, deletedAt: null,
   revision: 0, childPageIds: [], kind: 'document', parentPageId: null, status: 'draft', labels: [],
   metadata: null, summary: null, position: 0, latestVersion: version, publishedVersion: null,
   publishedVersionId: null, createdAt: '2026-11-06T10:00:00Z', updatedAt: '2026-11-06T10:00:00Z',
   sourceRef: 'fixture:page', visibilityReason: 'Project readers', policyChainTrace: [],
 } satisfies KnowledgePageRecord
 const space = () => ({ id: spaceId, name: 'Project Documents', projectId, metadata: { projectDocuments: true },
-  canWrite: !projects[0]?.archivedAt, canManageAccess: false, memberAgentIds: [], memberUserIds: [],
+  canWrite: projects[0]?.viewerCanWrite, canManageAccess: false, memberAgentIds: [], memberUserIds: [],
   ownerAgentId: null, visibility: 'project',
 }) as unknown as KnowledgeSpaceRecord
-let refuse = new URLSearchParams(location.search).has('refuse')
+let refuse = params.has('refuse')
 const get = async (path: string) => {
   const route = path.split('?')[0]
   if (route === '/api/v1/tasks/projects') return structuredClone(projects)
+  if (route === '/api/v1/identity/teams') return [team]
+  if (route === '/api/v1/identity/organizations/current') return null
+  if (route === '/api/v1/integrations/deeptest/projects') return DeepTestProjectsResponseSchema.parse({
+    locked: false, projects: [], waiting: [], people: [],
+  })
   if (route === `/api/v1/tasks/projects/${projectId}/boards`) return [board]
   if (route === `/api/v1/tasks/projects/${projectId}/boards/${boardId}/tasks`) return { tasks: [task()], truncated: false, epics: [] }
   if (route === `/api/v1/tasks/${taskId}`) return task()
@@ -105,16 +130,18 @@ const client = {
     if (path === `/api/v1/knowledge/projects/${projectId}/documents`) return space()
     writes.push(path)
     if (refuse) { refuse = false; throw new Error('Fixture archive refusal') }
-    const project = projects.find((item) => path.includes(item.id))
-    if (!project) throw new Error('Unexpected fixture write')
-    project.archivedAt = path.endsWith('/archive') ? new Date().toISOString() : null
-    return structuredClone(project)
+    const target = projects.find(({ id }) => path === `/api/v1/tasks/projects/${id}/archive`
+      || path === `/api/v1/tasks/projects/${id}/restore`)
+    if (!target?.viewerCanManageArchive) throw new Error('Unexpected fixture write')
+    target.archivedAt = path.endsWith('/archive') ? new Date().toISOString() : null
+    target.viewerCanWrite = !target.archivedAt
+    return structuredClone(target)
   },
 } as unknown as ApiClient
 Object.assign(window, { __projectArchivesFixture: { writes, projects, refuseNext: () => { refuse = true } } })
-activateTeamContent({ apiOrigin: location.origin, userId: 'fixture-user', organizationId: projectId, teamId: projectId })
+activateTeamContent({ apiOrigin: location.origin, userId, organizationId, teamId })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
-const session = { token: 'isolated-project-archives', me: null } as AuthSessionContextValue
+const session = { token: 'isolated-project-archives', me, sessionState: 'authenticated' } as AuthSessionContextValue
 const Surface = () => {
   const current = useLocation()
   const layout = useNavigationLayout()
