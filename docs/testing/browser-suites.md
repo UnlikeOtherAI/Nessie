@@ -351,6 +351,9 @@ They run locally on request, never in GitHub Actions; the rules are in
   Desktop keeps those sections beside the compact Labels field in the right column.
   In a restored draft, choose a label and focus Title. The list closes and leaves
   Create task clickable. After a board change, only the new board's label is sent.
+  Use `?scenario=lifecycle&state=failed`, `cancelled`, `archived`, `done` or
+  `in_progress` to inspect the footer. The suite checks each status action and
+  exact write on both widths, including the read-only mirror's lack of Cancel task.
   The same suite exercises the desktop Create menu at `/e2e/create-menu-preview/index.html`.
   Use `?scope=guest`, `?scope=no-destination`, `?scope=read-only`, `?scope=archived` or `?scope=restricted` to compare
   the available actions. The preview records selections locally.

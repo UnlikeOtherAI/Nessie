@@ -164,7 +164,7 @@
     "items": [
       "Zgłoszenie jest zakończone, gdy trafi do kolumny <strong>Gotowe</strong>.",
       "<strong>Konfiguruj</strong> → <strong>Archiwizuj wszystkie gotowe</strong> albo <strong>Archiwizuj starsze niż tydzień</strong> usuwa zakończone zgłoszenia z kolumny Gotowe. Pozostają zakończone i wracają przez <strong>Pokaż zarchiwizowane</strong>, gdzie <strong>Przywróć z archiwum</strong> przywraca jedno z nich.",
-      "<strong>Anuluj zadanie</strong>, na dole zgłoszenia, zdejmuje je z tablicy. Anulowane albo nieudane zgłoszenie można przywrócić przyciskiem <strong>Przywróć</strong>."
+      "<strong>Anuluj zadanie</strong>, na dole zgłoszenia, zdejmuje je z tablicy. Anulowane albo nieudane zgłoszenie można przywrócić przyciskiem <strong>Przywróć</strong>. Zgłoszenia zakończone niepowodzeniem wracają do stanu „W toku”. Aby anulować ukończone zgłoszenie, najpierw przenieś je do aktywnej kolumny."
     ]
   },
   "types": {

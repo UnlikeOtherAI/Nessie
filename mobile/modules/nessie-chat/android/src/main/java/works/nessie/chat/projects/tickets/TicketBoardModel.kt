@@ -207,8 +207,14 @@ internal class TicketBoardModel(
         ticketTargets(columns, task, managedSourceId)
 
     companion object {
+        fun restoreStatus(status: String): String? = when (status) {
+            "failed" -> "in_progress"
+            "cancelled" -> "inbox"
+            else -> null
+        }
+
         fun isArchived(task: JSONObject): Boolean =
-            task.text("archivedAt").isNotEmpty() || task.text("status") in setOf("failed", "cancelled")
+            task.text("archivedAt").isNotEmpty() || restoreStatus(task.text("status")) != null
 
         fun column(task: JSONObject): String =
             task.text("columnId").ifEmpty { task.obj("boardPlacement").text("columnId") }

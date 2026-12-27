@@ -164,7 +164,7 @@
     "items": [
       "Un ticket è completato quando arriva in una colonna <strong>Completato</strong>.",
       "<strong>Configura</strong> → <strong>Archivia tutti i completati</strong> o <strong>Archivia quelli più vecchi di una settimana</strong> toglie i ticket completati da Completato. Restano completati e tornano con <strong>Mostra archiviati</strong>, dove <strong>Ripristina archivio</strong> ne riporta uno.",
-      "<strong>Annulla attività</strong>, in fondo a un ticket, lo toglie dalla bacheca. Un ticket annullato o fallito può essere riportato con <strong>Ripristina</strong>."
+      "<strong>Annulla attività</strong>, in fondo a un ticket, lo toglie dalla bacheca. Un ticket annullato o fallito può essere riportato con <strong>Ripristina</strong>. I ticket non riusciti tornano allo stato “In corso”. Per annullare un ticket completato, spostalo prima in una colonna attiva."
     ]
   },
   "types": {

@@ -164,7 +164,7 @@
     "items": [
       "Një biletë përfundon kur arrin në një kolonë <strong>E kryer</strong>.",
       "<strong>Konfiguro</strong> → <strong>Arkivo të gjitha të kryerat</strong> ose <strong>Arkivo ato më të vjetra se një javë</strong> i heq biletat e përfunduara nga E kryer. Ato mbeten të kryera dhe kthehen me <strong>Shfaq të arkivuarat</strong>, ku <strong>Hiqe nga arkivi</strong> kthen një bilete.",
-      "<strong>Anulo detyrën</strong>, në fund të një biletë, e heq nga tabela. Një biletë e anuluar ose e dështuar mund të rikthehet me <strong>Rikthe</strong>."
+      "<strong>Anulo detyrën</strong>, në fund të një biletë, e heq nga tabela. Një biletë e anuluar ose e dështuar mund të rikthehet me <strong>Rikthe</strong>. Biletat që kanë dështuar kthehen te “Në vazhdim”. Për të anuluar një biletë të përfunduar, fillimisht zhvendose në një kolonë aktive."
     ]
   },
   "types": {

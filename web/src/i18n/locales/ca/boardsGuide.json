@@ -164,7 +164,7 @@
     "items": [
       "Un tiquet està acabat quan arriba a una columna <strong>Fet</strong>.",
       "<strong>Configura</strong> → <strong>Arxiva tot el fet</strong> o <strong>Arxiva els de fa més d'una setmana</strong> treu els tiquets acabats de Fet. Continuen com a fets i tornen amb <strong>Mostra els arxivats</strong>, on <strong>Desarxiva</strong> en torna un.",
-      "<strong>Cancel·la la tasca</strong>, al final d'un tiquet, el treu del tauler. Un tiquet cancel·lat o fallit es pot tornar a posar amb <strong>Restaura</strong>."
+      "<strong>Cancel·la la tasca</strong>, al final d'un tiquet, el treu del tauler. Un tiquet cancel·lat o fallit es pot tornar a posar amb <strong>Restaura</strong>. Els tiquets que han fallat tornen a «En curs». Per cancel·lar un tiquet acabat, mou-lo primer a una columna activa."
     ]
   },
   "types": {

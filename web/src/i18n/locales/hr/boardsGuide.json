@@ -164,7 +164,7 @@
     "items": [
       "Zadatak je završen kad dođe u stupac <strong>Gotovo</strong>.",
       "<strong>Konfiguriraj</strong> → <strong>Arhiviraj sve gotove</strong> ili <strong>Arhiviraj starije od tjedan dana</strong> uklanjaju završene zadatke iz stupca Gotovo. Ostaju završeni i vraćaju se pomoću <strong>Prikaži arhivirano</strong>, gdje <strong>Vrati iz arhive</strong> vraća jedan.",
-      "<strong>Otkaži zadatak</strong>, na dnu zadatka, skida ga s ploče. Otkazani ili neuspjeli zadatak može se vratiti pomoću <strong>Vrati</strong>."
+      "<strong>Otkaži zadatak</strong>, na dnu zadatka, skida ga s ploče. Otkazani ili neuspjeli zadatak može se vratiti pomoću <strong>Vrati</strong>. Neuspjeli zadaci vraćaju se u stanje „U tijeku”. Da biste otkazali dovršeni zadatak, prvo ga premjestite u aktivni stupac."
     ]
   },
   "types": {

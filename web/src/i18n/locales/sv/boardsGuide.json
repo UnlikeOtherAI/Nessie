@@ -164,7 +164,7 @@
     "items": [
       "Ett ärende är klart när det når kolumnen <strong>Klar</strong>.",
       "<strong>Konfigurera</strong> → <strong>Arkivera alla klara</strong> eller <strong>Arkivera äldre än en vecka</strong> rensar klara ärenden från Klar. De förblir klara och visas igen med <strong>Visa arkiverade</strong>, där <strong>Avarkivera</strong> återför ett.",
-      "<strong>Avbryt uppgift</strong>, längst ner på ett ärende, tar bort det från tavlan. Ett avbrutet eller misslyckat ärende kan återställas med <strong>Återställ</strong>."
+      "<strong>Avbryt uppgift</strong>, längst ner på ett ärende, tar bort det från tavlan. Ett avbrutet eller misslyckat ärende kan återställas med <strong>Återställ</strong>. Misslyckade ärenden återgår till Pågår. Flytta först ett slutfört ärende till en aktiv kolumn om du vill avbryta det."
     ]
   },
   "types": {

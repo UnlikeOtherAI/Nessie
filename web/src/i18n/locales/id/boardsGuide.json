@@ -164,7 +164,7 @@
     "items": [
       "Sebuah tiket dianggap selesai ketika mencapai kolom <strong>Selesai</strong>.",
       "<strong>Konfigurasi</strong> → <strong>Arsipkan semua yang selesai</strong> atau <strong>Arsipkan yang lebih dari seminggu</strong> mengeluarkan tiket yang sudah selesai dari Selesai. Tiket tersebut tetap selesai dan muncul kembali dengan <strong>Tampilkan yang diarsipkan</strong>, tempat <strong>Batalkan pengarsipan</strong> mengembalikan satu tiket.",
-      "<strong>Batalkan tugas</strong>, di bagian bawah tiket, mengeluarkannya dari papan. Tiket yang dibatalkan atau gagal dapat dikembalikan dengan <strong>Pulihkan</strong>."
+      "<strong>Batalkan tugas</strong>, di bagian bawah tiket, mengeluarkannya dari papan. Tiket yang dibatalkan atau gagal dapat dikembalikan dengan <strong>Pulihkan</strong>. Tiket yang gagal kembali ke status Sedang dikerjakan. Untuk membatalkan tiket yang sudah selesai, pindahkan dahulu ke kolom aktif."
     ]
   },
   "types": {

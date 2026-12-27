@@ -164,7 +164,7 @@
     "items": [
       "A ticket is finished when it reaches a <strong>Done</strong> column.",
       "<strong>Configure</strong> → <strong>Archive all done</strong> or <strong>Archive older than a week</strong> clears finished tickets out of Done. They stay done and come back with <strong>Show archived</strong>, where <strong>Unarchive</strong> returns one.",
-      "<strong>Cancel task</strong>, at the bottom of a ticket, takes it off the board. A cancelled or failed ticket can be put back with <strong>Restore</strong>."
+      "<strong>Cancel task</strong>, at the bottom of a ticket, takes it off the board. A cancelled or failed ticket can be put back with <strong>Restore</strong>. Failed tickets return to In progress. To cancel a finished ticket, first move it to an active column."
     ]
   },
   "types": {

@@ -164,7 +164,7 @@
     "items": [
       "Úkol je dokončen, když se dostane do sloupce <strong>Hotovo</strong>.",
       "<strong>Konfigurovat</strong> → <strong>Archivovat vše hotové</strong> nebo <strong>Archivovat starší než týden</strong> vyčistí dokončené úkoly ze sloupce Hotovo. Zůstávají hotové a vrátí se s <strong>Zobrazit archivované</strong>, kde jeden vrátíte tlačítkem <strong>Zrušit archivaci</strong>.",
-      "<strong>Zrušit úkol</strong> na konci úkolu ho odebere z nástěnky. Zrušený nebo neúspěšný úkol můžete vrátit tlačítkem <strong>Obnovit</strong>."
+      "<strong>Zrušit úkol</strong> na konci úkolu ho odebere z nástěnky. Zrušený nebo neúspěšný úkol můžete vrátit tlačítkem <strong>Obnovit</strong>. Neúspěšné úkoly se vrátí do stavu Probíhá. Pokud chcete zrušit dokončený úkol, přesuňte ho nejdřív do aktivního sloupce."
     ]
   },
   "types": {

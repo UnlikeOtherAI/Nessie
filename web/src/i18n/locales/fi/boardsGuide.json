@@ -164,7 +164,7 @@
     "items": [
       "Tiketti on valmis, kun se saavuttaa <strong>Valmis</strong>-sarakkeen.",
       "<strong>Määritä</strong> → <strong>Arkistoi kaikki valmiit</strong> tai <strong>Arkistoi vanhemmat kuin viikko</strong> siivoaa valmiit tiketit pois Valmis-sarakkeesta. Ne pysyvät valmiina ja tulevat takaisin <strong>Näytä arkistoidut</strong> -kohdassa, jossa <strong>Palauta arkistosta</strong> palauttaa yhden.",
-      "<strong>Peruuta tehtävä</strong> tiketin alalaidassa poistaa sen taululta. Peruutetun tai epäonnistuneen tiketin voi palauttaa painikkeella <strong>Palauta</strong>."
+      "<strong>Peruuta tehtävä</strong> tiketin alalaidassa poistaa sen taululta. Peruutetun tai epäonnistuneen tiketin voi palauttaa painikkeella <strong>Palauta</strong>. Epäonnistuneet tiketit palaavat tilaan Käynnissä. Jos haluat perua valmiin tiketin, siirrä se ensin aktiiviseen sarakkeeseen."
     ]
   },
   "types": {

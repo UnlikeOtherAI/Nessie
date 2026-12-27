@@ -232,17 +232,19 @@ private fun TicketSheetWords(
         val managed = if (store.taskId == null) "" else store.board?.text("managedSourceId").orEmpty()
         val allowed = ticketTargets(shown, held, managed).map { it.id }.toSet()
         val help = if (managed.isEmpty()) "taskFields.columnHelp" else "linearBoards.moveHelp"
+        val movable = idle && if (managed.isEmpty()) !TicketBoardModel.isArchived(held)
+            else held.text("archivedAt").isEmpty()
         NessiePageMargin {
             NessieFormField(columnLabel, help = session.ticket(help)) {
                 if (managed.isEmpty()) NessieSelect(
                     columnLabel, current.takeIf(String::isNotEmpty), { store.change(fail) { store.move(it) } },
                     shown.map { NessieOption(it.id, session.projColumnName(it)) },
-                    enabled = idle,
+                    enabled = movable,
                 ) else {
                     // A state the ticket cannot take stays listed, switched off. NessieSelect has no such option.
                     val states = shown.map { column ->
                         NessieMenuItem(session.projColumnName(column), isSelected = column.id == current,
-                            enabled = idle && (column.id == current || column.id in allowed),
+                            enabled = movable && (column.id == current || column.id in allowed),
                             onClick = { store.change(fail) { store.move(column.id) } })
                     }
                     val chosen = shown.firstOrNull { it.id == current }?.let(session::projColumnName) ?: columnLabel
@@ -289,8 +291,10 @@ private fun TicketSheetActions(
     val editable = store.editable && !store.writing
     val fail = session.ticket("taskDialog.unknownError")
     val archived = held.text("archivedAt").isNotEmpty()
-    val stopped = held.text("status") in setOf("cancelled", "failed")
+    val status = held.text("status")
+    val target = TicketBoardModel.restoreStatus(status)
     val sourceManaged = store.board?.isNull("managedSourceId") == false
+    val canChange = editable && !sourceManaged && held.obj("externalLink").text("writeMode") != "read_only"
     val link = ticketLink(session, store)
     val dev = devTicketPath(held.id)
     val route = store.onOpenRoute
@@ -315,18 +319,16 @@ private fun TicketSheetActions(
             NessieListRow(session.ticket("taskDialog.unarchive"), leading = icon) {
                 store.change(session.ticket("taskDialog.unarchiveError")) { store.setArchived(false) }
             }
-        } else if (editable && stopped && !sourceManaged) {
-            // A cancelled or failed ticket comes back to the board where it started.
-            val restore = session.ticket(
-                "taskDialog.restoreStatus", "status" to session.projStatusLabel(held.text("status")),
-            )
+        } else if (canChange && target != null) {
+            val restore = if (status == "failed") session.ticket("taskDialog.restoreFailed")
+            else session.ticket("taskDialog.restoreStatus", "status" to session.projStatusLabel(status))
             NessieListRow(restore, leading = NessieRowLeading.Icon(NessieIconName.Refresh, NessieTone.Accent)) {
                 store.change(fail) {
-                    store.setStatus("inbox")
+                    store.setStatus(target)
                     onSaved()
                 }
             }
-        } else if (editable && !sourceManaged) {
+        } else if (canChange && status != "done") {
             val icon = NessieRowLeading.Icon(NessieIconName.CloseCircle, NessieTone.Danger)
             NessieListRow(
                 session.ticket("taskDialog.cancelTask"), leading = icon, destructive = true, onClick = askCancel,

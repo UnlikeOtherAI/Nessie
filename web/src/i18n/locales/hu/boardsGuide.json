@@ -164,7 +164,7 @@
     "items": [
       "Egy jegy akkor készül el, amikor a <strong>Kész</strong> oszlopba kerül.",
       "A <strong>Konfigurálás</strong> → <strong>Összes kész archiválása</strong> vagy <strong>Egy hétnél régebbiek archiválása</strong> kiveszi a kész jegyeket a Készből. Készként maradnak, és az <strong>Archivált megjelenítése</strong> alatt jelennek meg újra, ahol az <strong>Archiválás visszavonása</strong> egyet visszahoz.",
-      "A <strong>Feladat megszakítása</strong>, a jegy alján, eltávolítja a táblától. Egy megszakított vagy sikertelen jegy a <strong>Visszaállítás</strong> gombbal visszatehető."
+      "A <strong>Feladat megszakítása</strong>, a jegy alján, eltávolítja a táblától. Egy megszakított vagy sikertelen jegy a <strong>Visszaállítás</strong> gombbal visszatehető. A sikertelen jegyek visszakerülnek a Folyamatban állapotba. Egy kész jegy visszavonásához először helyezd át egy aktív oszlopba."
     ]
   },
   "types": {

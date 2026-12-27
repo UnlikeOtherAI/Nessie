@@ -164,7 +164,7 @@
     "items": [
       "En sak er fullført når den når en kolonne <strong>Ferdig</strong>.",
       "<strong>Konfigurer</strong> → <strong>Arkiver alle ferdige</strong> eller <strong>Arkiver eldre enn en uke</strong> tømmer fullførte saker ut av Ferdig. De forblir ferdige, og kommer tilbake med <strong>Vis arkiverte</strong>, der <strong>Fjern fra arkiv</strong> henter tilbake én.",
-      "<strong>Avbryt oppgave</strong>, nederst på en sak, tar den av tavlen. En avbrutt eller mislykket sak kan settes tilbake med <strong>Gjenopprett</strong>."
+      "<strong>Avbryt oppgave</strong>, nederst på en sak, tar den av tavlen. En avbrutt eller mislykket sak kan settes tilbake med <strong>Gjenopprett</strong>. Mislykkede saker går tilbake til Pågår. Flytt en ferdig sak til en aktiv kolonne før du avbryter den."
     ]
   },
   "types": {

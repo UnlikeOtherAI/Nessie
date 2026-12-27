@@ -164,7 +164,7 @@
     "items": [
       "Zadatak je završen kada stigne u kolonu <strong>Završeno</strong>.",
       "<strong>Podesi</strong> → <strong>Arhiviraj sve završeno</strong> ili <strong>Arhiviraj starije od nedelju dana</strong> čisti završene zadatke iz Završeno. Oni ostaju završeni i vraćaju se sa <strong>Prikaži arhivirano</strong>, gde <strong>Vrati iz arhive</strong> vraća jedan.",
-      "<strong>Otkaži zadatak</strong>, na dnu zadatka, uklanja ga sa table. Otkazan ili neuspeo zadatak može se vratiti sa <strong>Vrati</strong>."
+      "<strong>Otkaži zadatak</strong>, na dnu zadatka, uklanja ga sa table. Otkazan ili neuspeo zadatak može se vratiti sa <strong>Vrati</strong>. Neuspeli zadaci se vraćaju u status „U toku“. Da biste otkazali završen zadatak, prvo ga premestite u aktivnu kolonu."
     ]
   },
   "types": {

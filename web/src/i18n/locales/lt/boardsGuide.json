@@ -164,7 +164,7 @@
     "items": [
       "Užduotis baigta, kai ji pasiekia stulpelį <strong>Atlikta</strong>.",
       "<strong>Konfigūruoti</strong> → <strong>Archyvuoti visas atliktas</strong> arba <strong>Archyvuoti senesnes nei savaitė</strong> išvalo baigtas užduotis iš skilties Atlikta. Jos lieka atliktos ir grįžta su <strong>Rodyti archyvuotus</strong>, kur <strong>Išarchyvuoti</strong> grąžina vieną.",
-      "<strong>Atšaukti užduotį</strong>, užduoties apačioje, pašalina ją iš lentos. Atšauktą ar nepavykusią užduotį galima grąžinti su <strong>Atkurti</strong>."
+      "<strong>Atšaukti užduotį</strong>, užduoties apačioje, pašalina ją iš lentos. Atšauktą ar nepavykusią užduotį galima grąžinti su <strong>Atkurti</strong>. Nepavykusios užduotys grįžta į būseną „Vykdoma“. Norėdami atšaukti užbaigtą užduotį, pirmiausia perkelkite ją į aktyvų stulpelį."
     ]
   },
   "types": {
