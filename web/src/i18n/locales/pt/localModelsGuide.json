@@ -114,6 +114,7 @@
     "steps": [
       "Abra o separador <strong>Sobre</strong> do agente e vá a <strong>Modelo</strong>.",
       "Abra o campo do modelo. Em <strong>Os seus computadores</strong>, escolha o modelo; um modelo de um servidor que acrescentou tem o nome do servidor, como «Studio GPU · qwen3:8b». Escrever no campo pesquisa por qualquer dos dois nomes.",
+      "Se o Nessie pedir o tamanho da janela de contexto, introduza o número de tokens definido para este modelo neste computador e selecione <strong>Guardar contexto</strong>.",
       "A escolha fica guardada sozinha."
     ],
     "after": [

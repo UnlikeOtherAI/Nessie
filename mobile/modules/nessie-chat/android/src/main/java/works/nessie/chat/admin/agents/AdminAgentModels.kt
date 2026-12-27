@@ -90,6 +90,8 @@ internal data class AdminAgentOption(
 
     /** A local model whose computer did not say how much it can hold: somebody enters it. */
     val needsContext: Boolean get() = source == "local" && contextSource != "reported" && cli.isEmpty()
+    val requiresContextEntry: Boolean
+        get() = needsContext && context == null && key.host.isNotEmpty() && key.digest.isNotEmpty()
 
     private val funding: String
         get() = if (fundingTeam.isNotEmpty() && fundingOwner.isNotEmpty()) "$fundingTeam ($fundingOwner)"

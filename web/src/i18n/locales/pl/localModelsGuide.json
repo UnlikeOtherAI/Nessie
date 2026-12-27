@@ -114,6 +114,7 @@
     "steps": [
       "Otwórz kartę <strong>O agencie</strong> agenta i przejdź do <strong>Model</strong>.",
       "Otwórz pole modelu. W sekcji <strong>Twoje komputery</strong> wybierz model; model z dodanego serwera nosi nazwę serwera, na przykład „Studio GPU · qwen3:8b”. Wpisywanie w polu wyszukuje po każdej z tych nazw.",
+      "Jeśli Nessie poprosi o rozmiar okna kontekstu, wpisz liczbę tokenów ustawioną dla tego modelu na tym komputerze i wybierz <strong>Zapisz kontekst</strong>.",
       "Wybór zapisuje się sam."
     ],
     "after": [

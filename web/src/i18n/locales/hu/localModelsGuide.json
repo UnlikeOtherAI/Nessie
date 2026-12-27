@@ -114,6 +114,7 @@
     "steps": [
       "Nyissa meg az ügynök <strong>Névjegy</strong> lapját, és lépjen a <strong>Modell</strong> részre.",
       "Nyissa meg a modellmezőt. Az <strong>Az Ön számítógépei</strong> alatt válassza ki a modellt; a hozzáadott szerverről származó modell a szerver nevét viseli, például „Studio GPU · qwen3:8b”. A mezőbe írva bármelyik névvel lehet keresni.",
+      "Ha a Nessie a kontextusablak méretét kéri, adja meg az ezen a számítógépen ehhez a modellhez beállított tokenszámot, majd válassza a <strong>Kontextus mentése</strong> lehetőséget.",
       "A választás magától mentődik."
     ],
     "after": [

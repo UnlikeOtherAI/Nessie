@@ -220,6 +220,23 @@ extension AdminAgentForm {
     return matches.first
   }
 
+  /// The private creation list takes precedence over the shared catalogue. Update both
+  /// after the computer accepts the window, without restoring a choice the person left.
+  func entered(_ key: AdminAgentModelKey, tokens: Int) {
+    func updated(_ option: AdminAgentOption) -> AdminAgentOption {
+      guard option.key == key, option.needsContext else { return option }
+      var result = option
+      result.context = tokens
+      result.contextSource = "entered"
+      return result
+    }
+    catalogue = catalogue.map(updated)
+    owned = owned.map(updated)
+    guard let current = selected, current.key == key, current.needsContext, !current.disabled else { return }
+    needsReselect = agent != nil
+    choose(current)
+  }
+
   func loadModels() async {
     async let own: Void = loadCatalogue()
     async let levels: Void = loadTiers()
@@ -304,6 +321,9 @@ extension AdminAgentForm {
 // Making the agent.
 extension AdminAgentForm {
   var blocker: String? {
+    if selected?.requiresContextEntry == true {
+      return adminText("settingsConnections.localInference.context.required")
+    }
     if personalPlan, draft.effort == AdminAgentEffort.none.rawValue {
       return adminText("agentPage.config.personalEffortRequired")
     }

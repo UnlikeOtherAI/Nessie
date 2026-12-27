@@ -114,6 +114,7 @@
     "steps": [
       "Open het tabblad <strong>Info</strong> van de agent en ga naar <strong>Model</strong>.",
       "Open het modelveld. Kies onder <strong>Jouw computers</strong> het model; een model van een server die je hebt toegevoegd, heet naar die server, zoals „Studio GPU · qwen3:8b”. Typen in het veld zoekt op beide namen.",
+      "Als Nessie om de grootte van het contextvenster vraagt, vul je het aantal tokens in dat voor dit model op deze computer is ingesteld en kies je <strong>Context opslaan</strong>.",
       "De keuze wordt vanzelf opgeslagen."
     ],
     "after": [

@@ -114,6 +114,7 @@
     "steps": [
       "Åbn agentens fane <strong>Om</strong>, og gå til <strong>Model</strong>.",
       "Åbn modelfeltet. Under <strong>Dine computere</strong> vælger du modellen; en model fra en server, du har tilføjet, får serverens navn, fx „Studio GPU · qwen3:8b“. Skriver du i feltet, søges der på begge navne.",
+      "Hvis Nessie beder om størrelsen på kontekstvinduet, skal du indtaste det antal tokens, der er angivet for modellen på denne computer, og vælge <strong>Gem kontekst</strong>.",
       "Valget gemmes af sig selv."
     ],
     "after": [

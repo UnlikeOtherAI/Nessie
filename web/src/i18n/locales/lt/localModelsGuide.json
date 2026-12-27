@@ -114,6 +114,7 @@
     "steps": [
       "Atidarykite agento skirtuką <strong>Apie</strong> ir eikite į <strong>Modelis</strong>.",
       "Atidarykite modelio lauką. Skiltyje <strong>Jūsų kompiuteriai</strong> pasirinkite modelį; modelis iš pridėto serverio pavadinamas pagal serverį, pavyzdžiui „Studio GPU · qwen3:8b“. Rašymas lauke ieško pagal bet kurį iš pavadinimų.",
+      "Jei „Nessie“ prašo nurodyti konteksto lango dydį, įveskite šiame kompiuteryje šiam modeliui nustatytą žetonų skaičių ir pasirinkite <strong>Išsaugoti kontekstą</strong>.",
       "Pasirinkimas išsaugomas pats."
     ],
     "after": [

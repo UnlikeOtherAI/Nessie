@@ -133,6 +133,7 @@ struct AdminAgentOption: Hashable {
   var isRestricted: Bool { tier != nil && disabled && availability == "unavailable" }
   /// A local model whose computer did not say how much it can hold: somebody enters it.
   var needsContext: Bool { source == "local" && contextSource != "reported" && cli.isEmpty }
+  var requiresContextEntry: Bool { needsContext && context == nil && !key.host.isEmpty && !key.digest.isEmpty }
 
   private var funding: String {
     if !fundingTeam.isEmpty, !fundingOwner.isEmpty { return "\(fundingTeam) (\(fundingOwner))" }

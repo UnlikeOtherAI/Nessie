@@ -114,6 +114,7 @@
     "steps": [
       "Open the agent’s <strong>About</strong> tab and go to <strong>Model</strong>.",
       "Open the model field. Under <strong>Your computers</strong>, choose the model; a model from a server you added is named after the server, such as “Studio GPU · qwen3:8b”. Typing in the field searches by either name.",
+      "If Nessie asks for the context window, enter the number of tokens set for this model on this computer and select <strong>Save context</strong>.",
       "The choice saves by itself."
     ],
     "after": [

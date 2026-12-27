@@ -55,13 +55,6 @@ internal class AdminAgentAutosave(
         }
     }
 
-    /** Somebody entered how much a local model can hold, so the lists say it and the model can be used. */
-    suspend fun entered(option: AdminAgentOption) {
-        form.loadModels()
-        form.needsReselect = form.agent != null
-        choose(option)
-    }
-
     fun flush() {
         rest?.cancel()
         rest = null
@@ -101,6 +94,11 @@ internal class AdminAgentAutosave(
         val draft = personalDraft
         var ready = touched
         if (draft.name.isBlank()) ready = ready - AdminAgentSetting.Name
+        // Save context will choose this model again. A premature refusal hides its field.
+        if (AdminAgentSetting.Model in ready && form.option(draft.model)?.requiresContextEntry == true) {
+            ready -= AdminAgentSetting.Model
+            touched -= AdminAgentSetting.Model
+        }
         if (draft.model.provider == "executor/chatgpt" && draft.effort == AdminAgentEffort.Off.wire) {
             ready = ready - setOf(AdminAgentSetting.Model, AdminAgentSetting.Effort)
         }

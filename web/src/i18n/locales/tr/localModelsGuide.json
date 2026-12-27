@@ -114,6 +114,7 @@
     "steps": [
       "Ajanın <strong>Hakkında</strong> sekmesini açın ve <strong>Model</strong>’e gidin.",
       "Model alanını açın. <strong>Bilgisayarlarınız</strong> altında modeli seçin; eklediğiniz bir sunucudan gelen model, sunucunun adıyla anılır, örneğin “Studio GPU · qwen3:8b”. Alana yazmak her iki adla da arar.",
+      "Nessie bağlam penceresinin boyutunu sorarsa bu bilgisayarda bu model için ayarlanan belirteç sayısını girin ve <strong>Bağlamı kaydet</strong> seçeneğini belirleyin.",
       "Seçim kendiliğinden kaydedilir."
     ],
     "after": [

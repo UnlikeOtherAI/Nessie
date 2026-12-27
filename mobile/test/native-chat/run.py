@@ -30,6 +30,7 @@ def main():
         "chat-markdown": ["ChatMarkdownParser", "ChatTeamDiagram", "ChatFlowchart"],
         "chat-triggers": ["ChatWire", "ConversationTriggerFacts"],
         "agent-tool-policy": ["ChatWire", "Admin/Agents/AdminAgentToolCatalog"],
+        "agent-model-context": ["ChatWire", "Admin/Agents/AdminAgentModels"],
         "chat-cards": ["ChatWire", "ChatCardCatalogue"],
         "calls-native": ["ChatWire", "ChatCardCatalogue", "Calls/CallRingLog"],
         "agent-failure-notice": ["ChatWire", "ChatAgentFailureNotice"],

@@ -16,7 +16,9 @@ import { useAutosave } from '../../../../hooks/useAutosave'
 import type { AgentModelOption, AgentRecord } from '../../../../lib/api-client'
 import { fundingModelIdentity, isSharedDefaultChoice } from '../designer/model-funding-options'
 import { tierOfOption } from '../../model-tiers/tier-options'
-import { modelOptionUsesExecutor, modelSelectionUpdate, type ChosenModelOption } from '../designer/model-options'
+import {
+  modelOptionUsesExecutor, modelSelectionUpdate, requiresLocalContext, type ChosenModelOption,
+} from '../designer/model-options'
 import {
   type AgentField, type AgentFieldPatch, type StoredAgent, type StoredKey,
   MODEL_STATE, bodyOf, modelState, pick, storedFrom, storedKeys, storedValues,
@@ -172,7 +174,8 @@ export const useAgentAutosave = ({
     const changes = Object.fromEntries(Object.entries(storedValues(patch))
       .filter(([key, value]) => stored.current[key as StoredKey] !== value)) as Partial<StoredAgent>
     // The same local model chosen again is a new selection while its binding cannot be verified.
-    const reselect = Boolean(patch.model && latest.current.localNeedsReselect && modelOptionUsesExecutor(patch.model))
+    const reselect = patch.model && modelOptionUsesExecutor(patch.model)
+      && (latest.current.localNeedsReselect || patch.model.contextEntered)
     const option = patch.model && (reselect || MODEL_STATE.some((key) => key in changes)) ? patch.model : undefined
     if (modelOnly) {
       if (option) await sendFunding(agent, option)
@@ -262,6 +265,9 @@ export const useAgentAutosave = ({
     if (!enabled) return
     const merged: AgentFieldPatch = { ...held.current, ...patch }
     const keep: AgentFieldPatch = {}
+    // The context field submits the completed selection. An early refusal would
+    // restore the old model and remove the very field needed to finish choosing.
+    if (requiresLocalContext(merged.model)) delete merged.model
     if (merged.name !== undefined && !merged.name.trim()) {
       keep.name = merged.name
       delete merged.name

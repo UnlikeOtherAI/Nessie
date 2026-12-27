@@ -114,6 +114,7 @@
     "steps": [
       "Opnaðu flipann <strong>Um</strong> hjá umboðsmanninum og farðu í <strong>Líkan</strong>.",
       "Opnaðu líkanareitinn. Undir <strong>Tölvurnar þínar</strong> velurðu líkanið; líkan frá þjóni sem þú bættir við er nefnt eftir þjóninum, til dæmis „Studio GPU · qwen3:8b“. Ef þú skrifar í reitinn leitarðu eftir hvoru heitinu sem er.",
+      "Ef Nessie biður um stærð samhengisgluggans skaltu slá inn fjölda tóka sem stilltur er fyrir þetta líkan á þessari tölvu og velja <strong>Vista samhengi</strong>.",
       "Valið vistast sjálfkrafa."
     ],
     "after": [

@@ -114,6 +114,7 @@
     "steps": [
       "Deschideți fila <strong>Despre</strong> a agentului și mergeți la <strong>Model</strong>.",
       "Deschideți câmpul de model. Sub <strong>Computerele dvs.</strong>, alegeți modelul; un model de la un server adăugat poartă numele serverului, precum „Studio GPU · qwen3:8b”. Scrierea în câmp caută după oricare dintre nume.",
+      "Dacă Nessie vă cere dimensiunea ferestrei de context, introduceți numărul de tokenuri stabilit pentru acest model pe acest computer și selectați <strong>Salvați contextul</strong>.",
       "Alegerea se salvează singură."
     ],
     "after": [

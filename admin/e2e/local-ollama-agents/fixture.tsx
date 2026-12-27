@@ -145,6 +145,12 @@ const availability = (agentId: string) => ({
     : availabilityMode === 'short-lived' ? 750 : 60_000)).toISOString(),
 })
 
+const manualContext = new URLSearchParams(location.search).get('context') === 'manual'
+const otherComputer = {
+  ...unknownContextOption, displayName: 'Studio 7B', localInferenceHostId: HOST_DESKTOP,
+}
+let answerContext: ((accepted: boolean) => void) | undefined
+
 const client = {
   delete: async (path: string) => { calls.push({ method: 'DELETE', path }) },
   get: async (path: string) => {
@@ -193,7 +199,14 @@ const client = {
   },
   put: async (path: string, body: unknown) => {
     calls.push({ body, method: 'PUT', path })
-    if (path.endsWith('/model-context')) return { ok: true }
+    if (path.endsWith('/model-context')) {
+      if (manualContext) {
+        const accepted = await new Promise<boolean>(resolve => { answerContext = resolve })
+        answerContext = undefined
+        if (!accepted) throw new Error('Fixture context refused')
+      }
+      return { ok: true }
+    }
     if (path.endsWith('/inference.localAgents.enabled') && body && typeof body === 'object' && 'value' in body) {
       teamEnabled = (body as { value: unknown }).value === true
     }
@@ -239,12 +252,17 @@ const Designer = () => {
             void save(option)
           }
         }}
-        options={strataPicker ? [openAiOption] : [localOption, openAiOption, unknownContextOption, personalOption]}
+        options={strataPicker ? [openAiOption] : manualContext ? [localOption, unknownContextOption, otherComputer]
+          : [localOption, openAiOption, unknownContextOption, personalOption]}
         provider={selected.provider}
         selected={selected}
         streaming={false}
         teamAgent
       />
+      {manualContext ? <>
+        <button onClick={() => answerContext?.(false)} type="button">Refuse context save</button>
+        <button onClick={() => answerContext?.(true)} type="button">Finish context save</button>
+      </> : null}
       <button className="admin-button admin-button-primary w-fit" onClick={() => void save()} type="button">
         Save agent
       </button>

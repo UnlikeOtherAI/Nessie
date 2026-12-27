@@ -114,6 +114,7 @@
     "steps": [
       "Buka tab <strong>Tentang</strong> agen dan buka <strong>Model</strong>.",
       "Buka kolom model. Di bawah <strong>Komputer Anda</strong>, pilih modelnya; model dari server yang Anda tambahkan dinamai sesuai server, seperti “Studio GPU · qwen3:8b”. Mengetik di kolom mencari berdasarkan salah satu nama.",
+      "Jika Nessie meminta ukuran jendela konteks, masukkan jumlah token yang ditetapkan untuk model ini di komputer ini dan pilih <strong>Simpan konteks</strong>.",
       "Pilihan tersimpan dengan sendirinya."
     ],
     "after": [

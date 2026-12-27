@@ -114,6 +114,7 @@
     "steps": [
       "Obre la pestanya <strong>Quant a</strong> de l’agent i ves a <strong>Model</strong>.",
       "Obre el camp del model. Sota <strong>Els teus ordinadors</strong>, tria el model; un model d'un servidor que has afegit porta el nom del servidor, com «Studio GPU · qwen3:8b». Escriure al camp cerca per qualsevol dels dos noms.",
+      "Si Nessie et demana la mida de la finestra de context, introdueix el nombre de tokens configurat per a aquest model en aquest ordinador i selecciona <strong>Desa el context</strong>.",
       "L'elecció es desa sola."
     ],
     "after": [

@@ -26,7 +26,7 @@ internal fun AdminAgentLocalModel(form: AdminAgentForm, option: AdminAgentOption
             hostWarning(session, option, host)?.let { AdminAgentNote(it, tone = NessieTone.Warning) }
         }
     }
-    if (option.needsContext && (!form.modelOnly || form.agent != null)) {
+    if (option.needsContext && !option.disabled && (!form.modelOnly || form.agent != null)) {
         key(option.key) { ContextWindow(form, option) }
     }
 }
@@ -145,7 +145,10 @@ private fun ContextWindow(form: AdminAgentForm, option: AdminAgentOption) {
         error = if (invalid) session.adminText("settingsConnections.localInference.context.invalid") else null,
     ) {
         NessieTextField(
-            value, { value = it }, "32768", hasError = invalid,
+            value, {
+                value = it
+                actions.clear()
+            }, "32768", hasError = invalid, enabled = actions.busy == null,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         )
     }
@@ -154,12 +157,13 @@ private fun ContextWindow(form: AdminAgentForm, option: AdminAgentOption) {
         session.adminText("settingsConnections.localInference.context.save"), busy = actions.busy != null,
         enabled = tokens != null && option.key.host.isNotEmpty(),
     ) {
+        if (tokens == null) return@AdminAgentButton
         actions.run("context", session.adminText("settingsConnections.localInference.context.failed")) {
             session.put(
                 "/api/v1/inference/local/hosts/" + segment(option.key.host) + "/model-context",
                 agentBody("contextTokens" to tokens, "modelName" to option.key.model),
             )
-            form.save.entered(option)
+            form.entered(option.key, tokens)
             editing = false
         }
     }
