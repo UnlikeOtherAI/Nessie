@@ -178,7 +178,9 @@ try {
       .filter((node) => node.getAttribute('aria-label')?.startsWith('Who can use Studio Mac: '))
       .every((node) => node.disabled))
     await page.setViewportSize({ width: scenario.width === 390 ? 1600 : 390, height: 900 })
-    if (scenario.width !== 390) await page.getByRole('button', { name: 'Hide help', exact: true }).click()
+    if (scenario.width !== 390) {
+      await page.getByTestId('help-rail').getByRole('button', { name: 'Hide help', exact: true }).click()
+    }
     assert.equal(await control('Studio Mac').isDisabled(), true)
     releaseWrite()
     heldWrite = undefined

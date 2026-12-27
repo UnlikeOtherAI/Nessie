@@ -17,7 +17,7 @@ try {
     await page.goto(adminUrl+'/e2e/computers-home/index.html?state=some&tab=computers&identity=unavailable&help=0')
     await page.getByText('Shared by Unknown user',{exact:true}).filter({visible:true}).first().waitFor()
     await page.screenshot({path:resolve(artifacts,`owner-unavailable-${width}.png`),fullPage:true})
-    await page.goto(adminUrl+'/e2e/computers-home/index.html?page=computer&tab=sessions&identity=unavailable')
+    await page.goto(adminUrl+'/e2e/computers-home/index.html?screen=computer&tab=sessions&identity=unavailable')
     await page.getByText('ticket work under Unknown user’s standing access',{exact:false}).waitFor()
     assert.doesNotMatch(await page.locator('main').innerText(),/ticket work under (?:null|Ondrej)/)
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true)
