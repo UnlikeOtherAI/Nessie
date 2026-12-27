@@ -402,6 +402,7 @@
     "destinationHealth": "Connect a project chat or private assistant, then retry.",
     "recover": "Resume to check the original operation, or cancel this run.",
     "selected": "Column selected",
+    "saveBeforePublish": "Save your changes before publishing this workflow.",
     "retryHint": "Check the step settings and retry."
   },
   "v2": {

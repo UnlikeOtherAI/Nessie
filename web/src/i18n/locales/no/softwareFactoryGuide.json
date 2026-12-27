@@ -114,7 +114,7 @@
       "Åpne <strong>Dev</strong> → <strong>Arbeid</strong> → <strong>Arbeidsflyter</strong> og velg en mal. <strong>CTO Software Factory</strong> har alle sjekkene. <strong>Quick Bugfix</strong> er kortere. Du kan også starte fra <strong>Crash Triage & Proactive Fix</strong>, <strong>Security Audit</strong>, <strong>Mobile Release</strong> eller <strong>Blank</strong>.",
       "Velg det første steget og velg CTO-en din under <strong>Agent</strong>.",
       "Velg hvert kodeøktsteg og se over <strong>Modell</strong>, <strong>Reserve</strong> og <strong>Innsats</strong>. For gjennomgangssteget lar du <strong>Bruk en annen modellfamilie enn</strong> stå på skriveren.",
-      "Gi arbeidsflyten et <strong>Navn på arbeidsflyt</strong> og velg <strong>Lagre</strong>, deretter <strong>Publiser</strong>. Publisering låser denne versjonen; senere endringer blir en ny.",
+      "Gi arbeidsflyten et <strong>Navn på arbeidsflyt</strong> og velg <strong>Lagre</strong>, deretter <strong>Publiser</strong>. Publisering låser denne versjonen; senere endringer blir en ny. Lagre eller angre endringene før du publiserer. Du kan bare publisere hver versjon én gang.",
       "Velg <strong>Installer</strong>.",
       "Velg <strong>Autoriser kjøringer uten tilsyn som meg</strong> hvis kjøringer skal starte av seg selv. De bruker da din tilgang. <strong>Trekk tilbake autorisasjonen</strong> stopper det.",
       "Velg prosjektet, tavlen og sakstypen arbeidsflyten gjelder for, og deretter <strong>Knytt arbeidsflyten</strong>."

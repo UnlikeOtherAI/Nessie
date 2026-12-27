@@ -402,6 +402,7 @@
     "destinationHealth": "Connectez une discussion du projet ou un assistant personnel et réessayez.",
     "recover": "Reprenez pour vérifier l’opération initiale ou annulez cette exécution.",
     "selected": "Colonne sélectionnée",
+    "saveBeforePublish": "Enregistrez vos modifications avant de publier ce workflow.",
     "retryHint": "Vérifiez les paramètres de l’étape et réessayez."
   },
   "v2": {

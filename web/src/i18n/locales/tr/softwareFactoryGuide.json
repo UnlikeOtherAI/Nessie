@@ -114,7 +114,7 @@
       "<strong>Dev</strong> → <strong>Work</strong> → <strong>Workflows</strong>’u açın ve bir şablon seçin. <strong>CTO Software Factory</strong> tüm denetim adımlarını içerir. <strong>Quick Bugfix</strong> daha kısadır. <strong>Crash Triage & Proactive Fix</strong>, <strong>Security Audit</strong>, <strong>Mobile Release</strong> ya da <strong>Blank</strong> ile de başlayabilirsiniz.",
       "İlk adımı seçin ve <strong>Agent</strong> altında CTO’nuzu seçin.",
       "Her kodlama oturumu adımını seçin ve <strong>Model</strong>, <strong>Fallback</strong> ve <strong>Effort</strong> değerlerini kontrol edin. İnceleme adımında <strong>Use a different model family from</strong> alanını yazara ayarlı bırakın.",
-      "İş akışına bir <strong>Workflow name</strong> verin, <strong>Save</strong>’i, sonra <strong>Publish</strong>’i seçin. Yayımlamak bu sürümü sabitler; sonraki düzenlemeler yeni bir sürüm olur.",
+      "İş akışına bir <strong>Workflow name</strong> verin, <strong>Save</strong>’i, sonra <strong>Publish</strong>’i seçin. Yayımlamak bu sürümü sabitler; sonraki düzenlemeler yeni bir sürüm olur. Yayımlamadan önce değişikliklerinizi kaydedin veya geri alın. Her sürümü yalnızca bir kez yayımlayabilirsiniz.",
       "<strong>Install</strong>’ı seçin.",
       "Çalıştırmaların kendiliğinden başlamasını istiyorsanız <strong>Authorise unattended runs as me</strong>’yi seçin. Bu durumda sizin erişiminizle hareket ederler. <strong>Revoke authorisation</strong> bunu durdurur.",
       "İş akışının hangi proje, pano ve görev türü için olduğunu seçin, sonra <strong>Bind workflow</strong>’a basın."

@@ -114,7 +114,7 @@
       "Otwórz <strong>Dev</strong> → <strong>Praca</strong> → <strong>Przepływy pracy</strong> i wybierz szablon. <strong>CTO Software Factory</strong> ma wszystkie kontrole. <strong>Quick Bugfix</strong> jest krótszy. Możesz też zacząć od <strong>Crash Triage & Proactive Fix</strong>, <strong>Security Audit</strong>, <strong>Mobile Release</strong> albo <strong>Pusty</strong>.",
       "Wybierz pierwszy krok i w polu <strong>Agent</strong> wskaż swojego CTO.",
       "Wybierz każdy krok sesji programistycznej i sprawdź jego <strong>Model</strong>, <strong>Rezerwowy</strong> i <strong>Poziom wysiłku</strong>. Przy kroku Przegląd ustaw <strong>Użyj innej rodziny modeli niż</strong> na autora.",
-      "Nadaj przepływowi <strong>Nazwę przepływu pracy</strong> i wybierz <strong>Zapisz</strong>, a potem <strong>Opublikuj</strong>. Publikacja utrwala tę wersję; późniejsze zmiany tworzą nową.",
+      "Nadaj przepływowi <strong>Nazwę przepływu pracy</strong> i wybierz <strong>Zapisz</strong>, a potem <strong>Opublikuj</strong>. Publikacja utrwala tę wersję; późniejsze zmiany tworzą nową. Przed publikacją zapisz lub cofnij zmiany. Każdą wersję można opublikować tylko raz.",
       "Wybierz <strong>Zainstaluj</strong>.",
       "Wybierz <strong>Autoryzuj bezobsługowe uruchomienia jako ja</strong>, jeśli uruchomienia mają startować same. Działają wtedy z twoim dostępem. <strong>Cofnij autoryzację</strong> to zatrzymuje.",
       "Wybierz projekt, tablicę i typ zgłoszenia, dla których jest przepływ, a potem <strong>Powiąż przepływ pracy</strong>."

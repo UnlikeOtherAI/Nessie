@@ -114,7 +114,7 @@
       "打开<strong>Dev</strong> → <strong>工作</strong>→ <strong>工作流</strong>，然后选择一个模板。<strong>CTO 软件工厂</strong>包含全部检查。<strong>快速修复缺陷（Quick Bugfix）</strong>更简短。你也可以从<strong>崩溃分诊与主动修复（Crash Triage & Proactive Fix）</strong>、<strong>安全审计（Security Audit）</strong>、<strong>移动端发布（Mobile Release）</strong>或<strong>空白（Blank）</strong>开始。",
       "选择第一个步骤，并在<strong>智能体</strong>下选择你的 CTO。",
       "选择每个编程会话步骤，检查它的<strong>模型</strong>、<strong>备用模型</strong>和<strong>推理强度</strong>。对于评审步骤，请保持<strong>使用不同系列的模型，而非</strong>设置为编写者。",
-      "为工作流填写<strong>工作流名称</strong>，选择<strong>保存</strong>，然后选择<strong>发布</strong>。发布会固定当前版本，之后的编辑会生成新版本。",
+      "为工作流填写<strong>工作流名称</strong>，选择<strong>保存</strong>，然后选择<strong>发布</strong>。发布会固定当前版本，之后的编辑会生成新版本。发布前请保存或撤销更改。每个版本只能发布一次。",
       "选择<strong>安装</strong>。",
       "如果希望运行自动启动，请选择<strong>授权我的无人值守运行</strong>。这些运行会以你的权限行事。选择<strong>撤销授权</strong>即可停止。",
       "选择该工作流适用的项目、看板和工单类型，然后选择<strong>绑定工作流</strong>。"

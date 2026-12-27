@@ -92,7 +92,10 @@ const get = async (path: string): Promise<unknown> => {
   }
 }
 
-const definitions = new Map<string, { id: string; name: string; graph: unknown; version: number; revisions: never[] }>()
+type FixtureRevision = { id: string; version: number; installations: never[] }
+const definitions = new Map<string, {
+  id: string; name: string; graph: unknown; version: number; revisions: FixtureRevision[]
+}>()
 
 const pinnedRun = () => {
   const definitionId = '61000000-0000-4000-8000-00000000000b'
@@ -164,10 +167,21 @@ const write = (method: string) => async (path: string, body: unknown, headers?: 
   }
   if (url.pathname === '/api/v1/workflows/v2/workflow_update') {
     const { name, graph, definitionId, expectedVersion } = workflowCommands.workflow_update.schema.parse(body)
-    if (definitions.get(definitionId)?.version !== expectedVersion) throw new Error('WORKFLOW_REVISION_CONFLICT')
-    const row = { id: definitionId, name, graph, version: expectedVersion + 1, revisions: [] }
+    const current = definitions.get(definitionId)
+    if (!current || current.version !== expectedVersion) throw new Error('WORKFLOW_REVISION_CONFLICT')
+    const row = { ...current, name, graph, version: expectedVersion + 1 }
     definitions.set(row.id, row)
     return row
+  }
+  if (url.pathname === '/api/v1/workflows/v2/workflow_publish') {
+    const { definitionId, expectedVersion } = workflowCommands.workflow_publish.schema.parse(body)
+    const current = definitions.get(definitionId)
+    if (!current || current.version !== expectedVersion || current.revisions.some(row => row.version === expectedVersion)) {
+      throw new Error('WORKFLOW_REVISION_CONFLICT')
+    }
+    const revision: FixtureRevision = { id: crypto.randomUUID(), version: current.version, installations: [] }
+    definitions.set(definitionId, { ...current, revisions: [revision, ...current.revisions] })
+    return { id: revision.id, version: revision.version, definitionId, graph: current.graph }
   }
   if (url.pathname === '/api/v1/workflows' && method === 'POST') {
     const input = body as Pick<WorkflowTemplateRecord, 'graph' | 'name' | 'triggers'>

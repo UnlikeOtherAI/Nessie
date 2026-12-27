@@ -114,7 +114,7 @@
       "Otevřete <strong>Vývoj</strong> → <strong>Práce</strong> → <strong>Pracovní postupy</strong> a zvolte šablonu. <strong>Softwarová dílna CTO</strong> obsahuje všechny kontroly. <strong>Rychlá oprava chyby</strong> je kratší. Můžete začít také od <strong>Posouzení pádu a preventivní oprava</strong>, <strong>Bezpečnostní audit</strong>, <strong>Vydání mobilní aplikace</strong> nebo <strong>Prázdný postup</strong>.",
       "Vyberte první krok a v části <strong>Agent</strong> zvolte svého CTO.",
       "U každého kroku programovací relace zkontrolujte <strong>Model</strong>, <strong>Náhradní model</strong> a <strong>Úsilí</strong>. U kroku Recenze nechte <strong>Použít jinou rodinu modelů než</strong> nastavené na autora.",
-      "Dejte pracovnímu postupu <strong>Název workflow</strong>, zvolte <strong>Uložit</strong> a potom <strong>Publikovat</strong>. Publikování zafixuje tuto verzi; pozdější úpravy vytvoří novou.",
+      "Dejte pracovnímu postupu <strong>Název workflow</strong>, zvolte <strong>Uložit</strong> a potom <strong>Publikovat</strong>. Publikování zafixuje tuto verzi; pozdější úpravy vytvoří novou. Před publikováním změny uložte nebo vraťte zpět. Každou verzi můžete publikovat jen jednou.",
       "Zvolte <strong>Nainstalovat</strong>.",
       "Pokud mají běhy začínat samy, zvolte <strong>Povolit automatické běhy mým jménem</strong>. Potom jednají s vaším přístupem. <strong>Odvolat oprávnění</strong> to zastaví.",
       "Zvolte projekt, nástěnku a typ tiketu, pro které je postup určen, a potom <strong>Přiřadit postup</strong>."

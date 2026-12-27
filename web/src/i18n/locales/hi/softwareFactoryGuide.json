@@ -114,7 +114,7 @@
       "<strong>Dev</strong> → <strong>Work</strong> → <strong>Workflows</strong> खोलें और एक टेम्पलेट चुनें। <strong>CTO Software Factory</strong> में सभी चरण हैं। <strong>Quick Bugfix</strong> छोटा है। आप <strong>Crash Triage & Proactive Fix</strong>, <strong>Security Audit</strong>, <strong>Mobile Release</strong> या <strong>Blank</strong> से भी शुरू कर सकते हैं।",
       "पहला चरण चुनें और <strong>Agent</strong> के अंतर्गत अपना CTO चुनें।",
       "हर कोडिंग सेशन वाला चरण चुनें और उसका <strong>Model</strong>, <strong>Fallback</strong> और <strong>Effort</strong> जाँचें। समीक्षा चरण के लिए <strong>Use a different model family from</strong> को लेखक पर ही रहने दें।",
-      "वर्कफ़्लो को <strong>Workflow name</strong> दें और <strong>Save</strong> चुनें, फिर <strong>Publish</strong>। प्रकाशित करने पर यह संस्करण तय हो जाता है; बाद के बदलाव नया संस्करण बनाते हैं।",
+      "वर्कफ़्लो को <strong>Workflow name</strong> दें और <strong>Save</strong> चुनें, फिर <strong>Publish</strong>। प्रकाशित करने पर यह संस्करण तय हो जाता है; बाद के बदलाव नया संस्करण बनाते हैं। प्रकाशित करने से पहले अपने बदलाव सेव करें या वापस लें। आप हर वर्शन को सिर्फ़ एक बार प्रकाशित कर सकते हैं।",
       "<strong>Install</strong> चुनें।",
       "अगर रन अपने-आप शुरू होने चाहिए, तो <strong>Authorise unattended runs as me</strong> चुनें। फिर वे आपकी पहुँच से काम करेंगे। <strong>Revoke authorisation</strong> इसे रोक देता है।",
       "वह प्रोजेक्ट, बोर्ड और टिकट प्रकार चुनें जिनके लिए वर्कफ़्लो है, फिर <strong>Bind workflow</strong>।"

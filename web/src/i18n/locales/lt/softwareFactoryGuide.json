@@ -114,7 +114,7 @@
       "Atidarykite <strong>Dev</strong> → <strong>Darbas</strong> → <strong>Darbo eigos</strong> ir pasirinkite šabloną. <strong>CTO Software Factory</strong> turi visus patikrinimus. <strong>Quick Bugfix</strong> trumpesnis. Galite pradėti ir nuo <strong>Crash Triage & Proactive Fix</strong>, <strong>Security Audit</strong>, <strong>Mobile Release</strong> ar <strong>Tuščias</strong>.",
       "Pasirinkite pirmąjį žingsnį ir skiltyje <strong>Agentas</strong> pasirinkite savo CTO.",
       "Pasirinkite kiekvieną kodavimo seanso žingsnį ir patikrinkite jo <strong>Modelį</strong>, <strong>Atsarginį</strong> ir <strong>Pastangas</strong>. Peržiūros žingsnyje palikite <strong>Naudoti kitą modelių šeimą nei</strong> nustatytą į rašytoją.",
-      "Suteikite darbo eigai pavadinimą lauke <strong>Darbo eigos pavadinimas</strong> ir pasirinkite <strong>Išsaugoti</strong>, tada <strong>Paskelbti</strong>. Paskelbimas užfiksuoja šią versiją; vėlesni pakeitimai tampa nauja versija.",
+      "Suteikite darbo eigai pavadinimą lauke <strong>Darbo eigos pavadinimas</strong> ir pasirinkite <strong>Išsaugoti</strong>, tada <strong>Paskelbti</strong>. Paskelbimas užfiksuoja šią versiją; vėlesni pakeitimai tampa nauja versija. Prieš paskelbdami išsaugokite arba atšaukite pakeitimus. Kiekvieną versiją galite paskelbti tik vieną kartą.",
       "Pasirinkite <strong>Įdiegti</strong>.",
       "Jei vykdymai turi prasidėti patys, pasirinkite <strong>Autorizuoti neprižiūrimus vykdymus kaip aš</strong>. Tada jie veikia su jūsų prieiga. <strong>Panaikinti autorizaciją</strong> tai sustabdo.",
       "Pasirinkite projektą, lentą ir užduoties tipą, kuriems skirta darbo eiga, tada <strong>Susieti darbo eigą</strong>."

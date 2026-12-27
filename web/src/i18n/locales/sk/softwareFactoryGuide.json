@@ -114,7 +114,7 @@
       "Otvorte <strong>Dev</strong> → <strong>Práca</strong> → <strong>Pracovné postupy</strong> a zvoľte šablónu. <strong>Softvérová fabrika CTO</strong> obsahuje všetky kontroly. <strong>Rýchla oprava chyby</strong> je kratšia. Môžete začať aj od <strong>Triedenie pádov a proaktívna oprava</strong>, <strong>Bezpečnostný audit</strong>, <strong>Vydanie mobilnej aplikácie</strong> alebo <strong>Prázdny postup</strong>.",
       "Vyberte prvý krok a pod <strong>Agent</strong> zvoľte svojho CTO.",
       "Pri každom kroku programátorskej relácie skontrolujte <strong>Model</strong>, <strong>Záložný model</strong> a <strong>Úsilie</strong>. Pri kroku Revízia nechajte <strong>Použiť inú rodinu modelov než</strong> nastavené na autora.",
-      "Dajte pracovnému postupu <strong>Názov pracovného postupu</strong>, zvoľte <strong>Uložiť</strong> a potom <strong>Publikovať</strong>. Publikovanie zafixuje túto verziu; neskoršie úpravy vytvoria novú.",
+      "Dajte pracovnému postupu <strong>Názov pracovného postupu</strong>, zvoľte <strong>Uložiť</strong> a potom <strong>Publikovať</strong>. Publikovanie zafixuje túto verziu; neskoršie úpravy vytvoria novú. Pred publikovaním zmeny uložte alebo vráťte späť. Každú verziu môžete publikovať iba raz.",
       "Zvoľte <strong>Nainštalovať</strong>.",
       "Ak majú behy začínať samy, zvoľte <strong>Povoliť automatické behy v mojom mene</strong>. Potom konajú s vaším prístupom. <strong>Odvolať oprávnenie</strong> to zastaví.",
       "Zvoľte projekt, nástenku a typ tiketu, pre ktoré je postup určený, a potom <strong>Priradiť postup</strong>."

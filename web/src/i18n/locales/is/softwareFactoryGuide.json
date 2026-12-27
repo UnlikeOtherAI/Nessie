@@ -114,7 +114,7 @@
       "Opnaðu <strong>Dev</strong> → <strong>Work</strong> → <strong>Workflows</strong> og veldu sniðmát. <strong>CTO Software Factory</strong> hefur allar prófanir og athuganir. <strong>Quick Bugfix</strong> er styttra. Þú getur líka byrjað á <strong>Crash Triage & Proactive Fix</strong>, <strong>Security Audit</strong>, <strong>Mobile Release</strong> eða <strong>Blank</strong>.",
       "Veldu fyrsta skrefið og veldu CTO undir <strong>Agent</strong>.",
       "Veldu hvert skref kóðalotu og athugaðu <strong>Model</strong>, <strong>Fallback</strong> og <strong>Effort</strong>. Fyrir yfirferðarskrefið hefurðu <strong>Use a different model family from</strong> stillt á skrifarann.",
-      "Gefðu verkflæðinu <strong>Workflow name</strong> og veldu <strong>Save</strong>, síðan <strong>Publish</strong>. Birting festir þessa útgáfu; síðari breytingar verða að nýrri útgáfu.",
+      "Gefðu verkflæðinu <strong>Workflow name</strong> og veldu <strong>Save</strong>, síðan <strong>Publish</strong>. Birting festir þessa útgáfu; síðari breytingar verða að nýrri útgáfu. Vistaðu breytingarnar eða afturkallaðu þær áður en þú birtir. Aðeins er hægt að birta hverja útgáfu einu sinni.",
       "Veldu <strong>Install</strong>.",
       "Veldu <strong>Authorise unattended runs as me</strong> ef keyrslur eiga að ræsast sjálfar. Þær starfa þá með þínum aðgangi. <strong>Revoke authorisation</strong> stöðvar það.",
       "Veldu verkefnið, borðið og verkmiðagerðina sem verkflæðið er fyrir, og síðan <strong>Bind workflow</strong>."
