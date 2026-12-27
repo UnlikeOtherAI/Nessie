@@ -154,7 +154,7 @@
   "signIn": {
     "title": "Anmeldungen und Passwörter",
     "items": [
-      "<strong>Einmal anmelden.</strong> Öffnen Sie Ihre Unterhaltung mit sich selbst, drücken Sie <strong>Browser</strong>, wählen Sie <strong>Team</strong> und melden Sie sich wie gewohnt beim Konto an. Nessie bittet Sie zu bestätigen, dass die Anmeldung mit dem ganzen Team geteilt wird. Von da an arbeiten Agenten mit Browserzugriff in diesem Konto.",
+      "<strong>Einmal anmelden.</strong> Öffnen Sie Ihre Unterhaltung mit sich selbst, drücken Sie <strong>Browser</strong>, wählen Sie <strong>Team</strong> und melden Sie sich wie gewohnt beim Konto an. Nessie bittet Sie zu bestätigen, dass die Anmeldung mit dem ganzen Team geteilt wird. Ab dann arbeiten Agenten mit Browserzugriff in diesem Konto. Anmeldungen aus Ihrem eigenen Browser werden nicht übernommen.",
       "<strong>Persönliches bleibt persönlich.</strong> Wählen Sie <strong>Persönlich</strong> für Ihre eigenen Konten. Sie werden nur in Ihren privaten Unterhaltungen mit Ihren eigenen Agenten verwendet.",
       "<strong>Passwörter bleiben bei den Menschen.</strong> Braucht eine Seite ein Passwort oder einen Code, fragt der Agent Sie danach mit einer Karte in der Unterhaltung. Was Sie eintippen, geht direkt in das Feld auf dieser Seite; der Agent sieht es nie, und es wird nicht in der Unterhaltung gespeichert."
     ]

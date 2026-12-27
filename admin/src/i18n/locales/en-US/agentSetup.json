@@ -71,7 +71,7 @@
     "label": "Search and read public web pages",
     "onHelp": "It can look things up and open pages on the public web.",
     "offHelp": "It works only from what it is given and what it can reach in Nessie.",
-    "mixed": "Some web tools are off. Each one is on the Access tab.",
+    "mixed": "Some web tools are off. Each one is in Advanced, under Access.",
     "saved": "Saved.",
     "saveFailed": "Web access couldn't be changed. Nothing was saved."
   },

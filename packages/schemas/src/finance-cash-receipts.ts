@@ -104,7 +104,9 @@ const returnedSubmission = z.object({ revision, facts: EmployeeReceiptFactsSchem
 export const EmployeeReceiptRowSchema = z.object({ id, revision, facts: EmployeeReceiptFactsSchema,
   filename: label, submittedAt: z.string().datetime(), state: z.enum(['sent', 'accepted', 'returned']),
   returns: returnedSubmission.array().optional(), reason: z.string().nullable(),
-  receiptId: id.nullable().optional() }).strict()
+  receiptId: id.nullable().optional(),
+  /** Staff review only: the business whose books hold the receipt, null when the team keeps no businesses. */
+  entityId: id.nullable().optional() }).strict()
 export const EmployeeReceiptPageSchema = z.object({ organizationId: id, teamId: id,
   rows: EmployeeReceiptRowSchema.array(), more: z.boolean() }).strict()
 export type EmployeeReceiptRow = z.infer<typeof EmployeeReceiptRowSchema>

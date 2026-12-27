@@ -16,7 +16,7 @@
   "before": {
     "title": "Ennen kuin aloitat",
     "text": [
-      "Lisää tili <financeCash>kassakirjaan</financeCash>. Kohdistaminen, tuonti ja pankin yhdistäminen vaativat roolin <strong>Kirjanpitäjä</strong>; lukija voi vain katsoa. Jos tiimilläsi on useampi yritys, nämä sivut näyttävät oletusyrityksen."
+      "Lisää tili <financeCash>kassakirjaan</financeCash>. Vastaavuuksien etsiminen, tuominen ja pankin yhdistäminen vaativat roolin <strong>Kirjanpitäjä</strong>; lukija voi vain katsella. Jos tiimilläsi on useampi yritys, nämä sivut näyttävät Talouden yleiskatsauksessa valitsemasi yrityksen ja nimeävät sen yläreunassa."
     ]
   },
   "connect": {

@@ -15,7 +15,7 @@
     "title": "Başlamadan önce",
     "items": [
       "Sohbetin üyesi olmalısınız ve en az bir başka kişi olmalı. Kendinize not olan sohbette arama düğmesi yoktur.",
-      "Bir ajanla olan sohbette düğme <strong>Asistanını ara</strong> olur; bu, ajanla yapılan sesli bir aramadır. Bkz. <voice>sesli aramalar</voice>.",
+      "Bir ajanla olan sohbette bu düğme o ajanla sesli arama başlatır. Kişisel Asistan sohbetinizde <strong>Asistanını ara</strong> yazar; başka bir ajanla <strong>Sesli arama</strong> yazar. Bkz. <voice>sesli aramalar</voice>.",
       "Ekibinizin bir arama hizmeti olmalı ve bazı hizmetler hesabınızın bağlı olmasını gerektirir. Aşağıdaki bölümlere bakın."
     ]
   },

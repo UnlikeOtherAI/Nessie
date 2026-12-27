@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict'
 
 import { PrismaClient } from '@prisma/client'
-import { visibleUserAlertWhere } from '@nessie/db'
-import { raiseTriggerMachineAccessAttention } from '@nessie/team-admin'
 
 import { runAgentTriggerUpdateTool } from '../../src/run/pa-tools/agent-lifecycle.js'
 import { runTicketBoardCreateTool } from '../../src/run/pa-tools/peer-delegation.js'
@@ -177,7 +175,7 @@ runDatabaseTest('setting up project Mobile shapes the board it starts with, and 
   )
 })
 
-runDatabaseTest('a ticket trigger the operator sets up stays in its project and asks for machine access until it exists', async (t) => {
+runDatabaseTest('a ticket trigger the operator sets up stays in its project and says who switches a computer on', async (t) => {
   const prisma = new PrismaClient()
   const s = await seedProjectOperatorWorld(prisma)
   t.after(() => s.cleanup().then(() => prisma.$disconnect()))
@@ -190,12 +188,6 @@ runDatabaseTest('a ticket trigger the operator sets up stays in its project and 
       targetChannelId,
       type: 'ticket_changed',
     })
-  const visibleItems = () => prisma.userAlert.findMany({
-    where: { ...visibleUserAlertWhere({ organizationId: s.organizationId, userId: s.ownerId }), kind: 'trigger_machine_access' },
-    select: { actorAgentId: true, projectId: true, triggerId: true },
-    orderBy: { createdAt: 'asc' },
-  })
-
   // Only an organisation owner creates a trigger, as on the Triggers page.
   const asMember = await operatorContext(prisma, s, s.memberId)
   assert.match(await refusal(trigger(asMember, s.ctoId, s.engId)), /^Only an organisation owner/)
@@ -211,60 +203,15 @@ runDatabaseTest('a ticket trigger the operator sets up stays in its project and 
     'agentId: from here you can set up triggers only for yourself or an agent in one of this project\'s channels',
   )
 
-  // Created twice, on two columns: one item for each trigger, for the person asked for.
+  // Created twice, on two columns: both are recorded as set up for the person asked for.
   const first = await trigger(await asOwner(), s.ctoId, s.engId)
-  assert.match(first.outputPreview, /\nMachine access: not set up\. The owner of the machines the work runs on/)
+  assert.match(first.outputPreview, /\nComputers: .*open the computer under Computers, choose Agents/)
   await trigger(await asOwner(), s.ctoId, s.engId, 'Review')
   const rows = await prisma.agentTrigger.findMany({
     where: { agentId: s.ctoId, type: 'ticket_changed' }, orderBy: { createdAt: 'asc' }, select: { config: true, id: true },
   })
   assert.equal(rows.length, 2)
   for (const row of rows) assert.equal((row.config as Record<string, unknown>)['authorUserId'], s.ownerId)
-  assert.deepEqual(
-    await visibleItems(),
-    rows.map((row) => ({ actorAgentId: s.ctoId, projectId: s.projectId, triggerId: row.id })),
-  )
-  // Raised again for the same trigger, it is still one item.
-  await raiseTriggerMachineAccessAttention(prisma, {
-    actorAgentId: s.ctoId,
-    organizationId: s.organizationId,
-    projectId: s.projectId,
-    triggerId: rows[0]!.id,
-    userId: s.ownerId,
-  })
-  assert.equal(await prisma.userAlert.count({ where: { kind: 'trigger_machine_access', triggerId: rows[0]!.id } }), 1)
-
-  // Once the machines' owner sets machine access up — a policy being prepared
-  // or live — the item stops surfacing, and it returns if that ends.
-  const policy = await prisma.executorStandingPolicy.create({
-    data: {
-      agentId: s.ctoId, authorUserId: s.ownerId, hostProfile: {}, organizationId: s.organizationId,
-      status: 'preparing', triggerDigest: 'digest', triggerId: rows[0]!.id,
-    },
-  })
-  assert.deepEqual((await visibleItems()).map((item) => item.triggerId), [rows[1]!.id])
-  await prisma.executorStandingPolicy.update({
-    where: { id: policy.id },
-    data: { authorOrigin: { organizationId: s.organizationId }, confirmedAt: new Date(), status: 'live' },
-  })
-  assert.deepEqual((await visibleItems()).map((item) => item.triggerId), [rows[1]!.id])
-  await prisma.executorStandingPolicy.update({
-    where: { id: policy.id },
-    data: { endedAt: new Date(), endedReason: 'person', status: 'ended' },
-  })
-  assert.equal((await visibleItems()).length, 2)
-
-  // A demoted owner keeps no doorway into it.
-  await prisma.organizationMember.update({
-    where: { organizationId_userId: { organizationId: s.organizationId, userId: s.ownerId } },
-    data: { role: 'member' },
-  })
-  assert.equal((await visibleItems()).length, 0)
-  await prisma.organizationMember.update({
-    where: { organizationId_userId: { organizationId: s.organizationId, userId: s.ownerId } },
-    data: { role: 'owner' },
-  })
-
   // agent_trigger_update may not carry a trigger out of this project, and says
   // "an agent's", its own included.
   assert.equal(

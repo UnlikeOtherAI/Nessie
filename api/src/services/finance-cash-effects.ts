@@ -58,6 +58,7 @@ function cashEffectService(action: FinanceCashEffectCommand['action']) {
     review: FinanceCashEffectReviewSchema,
     receipt: FinanceCashEffectReceiptSchema,
     view: { resourceType: 'finance_cash', action: 'view' },
+    followsBook: true,
     normalize: command => FinanceCashEffectCommandSchema.parse(JSON.parse(JSON.stringify(command))),
     readReview: readCashEffectReview,
     lockReview: lockFinanceCashBook,
@@ -65,7 +66,7 @@ function cashEffectService(action: FinanceCashEffectCommand['action']) {
       check: (tx, _bookId, replaying) => approval.check(tx, replaying),
       complete: async (tx, bookId, resultId) =>
         approval.complete(tx, await readEffect(tx, bookId, resultId, key, command)),
-    }),
+    }, approval.entity),
   })
 }
 
@@ -82,16 +83,17 @@ export type CashEffectProposalList =
   | { kind: 'transaction' | 'receipt'; id: string }
 
 export async function listCashEffectProposals(db: PrismaClient, actor: AuthorizedActionContext,
-  target: CashEffectProposalList) {
+  target: CashEffectProposalList, entityRef?: string) {
+  const book = { entityRef }
   switch (target.kind) {
-    case 'accounts': return cashEffectProposals.account.list(db, actor, undefined)
+    case 'accounts': return cashEffectProposals.account.list(db, actor, undefined, book)
     case 'transaction': return cashEffectProposals.reverseEntry.list(db, actor,
-      { path: ['intent', 'command', 'entryId'], equals: target.id })
+      { path: ['intent', 'command', 'entryId'], equals: target.id }, book)
     case 'receipt': return cashEffectProposals.voidReceipt.list(db, actor,
-      { path: ['intent', 'command', 'receiptId'], equals: target.id })
+      { path: ['intent', 'command', 'receiptId'], equals: target.id }, book)
     case 'transactions': {
-      const rows = (await Promise.all([cashEffectProposals.entry.list(db, actor, undefined),
-        cashEffectProposals.transfer.list(db, actor, undefined)])).flat()
+      const rows = (await Promise.all([cashEffectProposals.entry.list(db, actor, undefined, book),
+        cashEffectProposals.transfer.list(db, actor, undefined, book)])).flat()
       return rows.sort((left, right) => right.expiresAt.localeCompare(left.expiresAt)
         || right.id.localeCompare(left.id))
     }

@@ -122,16 +122,8 @@ private fun DeepCrmOutcome(
     val note = approval.text("resolutionNote").trim()
     val resolver = approval.text("resolverId")
     val mine = resolver.equals(card.session.route.user, ignoreCase = true)
-    var name by remember(resolver) { mutableStateOf("") }
-    if (!mine && resolver.isNotBlank()) {
-        val actions = rememberActions()
-        val people = readPage(resolver, actions.version) { card.session.page("/api/v1/identity/users") }
-        name = people.value?.rows("data")?.firstOrNull { it.id.equals(resolver, ignoreCase = true) }
-            ?.text("displayName").orEmpty()
-    }
-    val by = name.ifBlank { t("someone") }
-    val time = parseTime(approval.text("resolvedAt"))?.time
-    val at = if (time == null) "" else DateUtils.getRelativeTimeSpanString(time).toString()
+    val by = (if (mine) "" else resolverName(card, resolver)).ifBlank { t("someone") }
+    val at = decidedAt(approval)
     val line = when (status) {
         "approved" -> if (mine) "" else t(
             if (confirm) "Confirmed by %1$@ · %2$@" else "Approved by %1$@ · %2$@", by, at)
@@ -147,6 +139,20 @@ private fun DeepCrmOutcome(
     CardText(line, NessieTextRole.Footnote)
     if (status == "rejected") CardText(note, NessieTextRole.Footnote, NessieColorRole.InkMuted)
 }
+
+/** The display name of the person who answered a request; empty while unread or when they are not in the team. */
+@Composable
+internal fun resolverName(card: ConversationCard, resolver: String): String {
+    if (resolver.isBlank()) return ""
+    val actions = rememberActions()
+    val people = readPage(resolver, actions.version) { card.session.page("/api/v1/identity/users") }
+    return people.value?.rows("data")?.firstOrNull { it.id.equals(resolver, ignoreCase = true) }
+        ?.text("displayName").orEmpty()
+}
+
+/** "5 minutes ago", in the reader's language; empty for a time that cannot be read. */
+internal fun decidedAt(approval: JSONObject): String =
+    parseTime(approval.text("resolvedAt"))?.time?.let { DateUtils.getRelativeTimeSpanString(it).toString() }.orEmpty()
 
 private fun waited(approval: JSONObject): String? {
     val start = parseTime(approval.text("createdAt"))?.time ?: return null

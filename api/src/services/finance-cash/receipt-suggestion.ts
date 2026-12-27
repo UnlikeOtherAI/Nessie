@@ -17,6 +17,7 @@ import { FinanceCashError } from './values.js'
 import {
   financeBookKeyWhere,
   resolveFinanceEntityKey,
+  type FinanceEntityRef,
   type FinanceTenantScope,
 } from '../finance-entities/scope.js'
 
@@ -84,8 +85,9 @@ async function loadSubject(db: Db, deps: ReceiptSuggestionDeps, scope: Scope, re
 
 type Subject = Awaited<ReturnType<typeof loadSubject>>
 export async function readCashReceiptCategory(deps: ReceiptSuggestionDeps, actor: AuthorizedActionContext,
-  receiptId: string, mayChange = true) {
-  const scope = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }
+  receiptId: string, mayChange = true, entityRef?: FinanceEntityRef) {
+  const team = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }
+  const scope = { ...team, entityId: entityRef?.entityId ?? entityRef?.entityKey }
   const [edit, post] = mayChange ? await Promise.all([
     canUseFinanceCashAction(deps.prisma, actor, 'edit'), canUseFinanceCashAction(deps.prisma, actor, 'create'),
   ]) : [false, false]
@@ -98,7 +100,7 @@ export async function readCashReceiptCategory(deps: ReceiptSuggestionDeps, actor
     && !await receiptReadPlan(deps, actor, subject.model, subject.receipt.mime)
     ? 'model_cannot_read_images' : subject.blocked
   return FinanceCashReceiptCategorySchema.parse({
-    ...scope, receiptId: receipt.id, revision: receipt.revision, write,
+    ...team, receiptId: receipt.id, revision: receipt.revision, write,
     applied: subject.applied, entryId: subject.entryId, split: subject.split,
     editable: write && editable, categories: write && editable ? subject.categories : [],
     blocked: editable ? blocked : null,
@@ -109,14 +111,14 @@ export async function readCashReceiptCategory(deps: ReceiptSuggestionDeps, actor
 
 /** One locked step of a suggestion, under the person's current right to change the cash book. */
 async function inBook<T>(deps: ReceiptSuggestionDeps, accesses: readonly PreparedFinanceNativeAccess[],
-  work: (tx: Db, scope: Scope, userId: string) => Promise<T>) {
+  work: (tx: Db, userId: string) => Promise<T>) {
   const { organizationId, teamId, sponsorUserId } = accesses[0]!
   try {
     return await deps.prisma.$transaction(async tx => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'finance-cash:' + organizationId + ':' + teamId},0))`
       for (const access of accesses) await access.lockForCommit(tx)
       for (const access of accesses) await access.consume(tx)
-      const result = await work(tx, { organizationId, teamId }, sponsorUserId)
+      const result = await work(tx, sponsorUserId)
       for (const access of accesses) await access.consume(tx)
       return result
     }, { timeout: 30000 })
@@ -125,7 +127,7 @@ async function inBook<T>(deps: ReceiptSuggestionDeps, accesses: readonly Prepare
 
 /** Take the one in-flight slot for this exact input, or nothing when no call is needed. */
 const claimSuggestion = (deps: ReceiptSuggestionDeps, accesses: readonly PreparedFinanceNativeAccess[],
-  receiptId: string, expected: Subject, retry: boolean) => inBook(deps, accesses, async (tx, scope, userId) => {
+  scope: Scope, receiptId: string, expected: Subject, retry: boolean) => inBook(deps, accesses, async (tx, userId) => {
   const subject = await loadSubject(tx, deps, scope, receiptId)
   const { bookId, model, inputHash, saved } = subject
   if (!subject.editable || subject.applied || subject.blocked || !model || !inputHash
@@ -137,7 +139,7 @@ const claimSuggestion = (deps: ReceiptSuggestionDeps, accesses: readonly Prepare
     provider: model.provider, model: model.model, requestedBy: userId, requestedAt }
   await tx.financeCashReceiptSuggestion.upsert({ where: { bookId_receiptId_inputHash: key },
     create: { ...key, ...claimed }, update: claimed })
-  return { fence: { ...key, state: 'running', requestedAt }, scope, receipt: subject.receipt,
+  return { fence: { ...key, state: 'running', requestedAt }, receipt: subject.receipt,
     categories: subject.categories, model }
 })
 type Claim = NonNullable<Awaited<ReturnType<typeof claimSuggestion>>>
@@ -149,15 +151,15 @@ const stillCurrent = (claim: Claim, subject: Subject) => subject.editable && !su
  * The outcome is saved for a person to accept or correct; nothing is applied.
  */
 export async function suggestCashReceiptCategory(deps: ReceiptSuggestionDeps, actor: AuthorizedActionContext,
-  receiptId: string, retry: boolean, allowImageProcessing = false) {
+  receiptId: string, retry: boolean, allowImageProcessing = false, entityRef?: FinanceEntityRef) {
   const accesses = await prepareCashActions(deps.prisma, actor, ['view', 'edit'])
   const { organizationId, teamId } = accesses[0]!
-  const scope = { organizationId, teamId }
+  const scope = { organizationId, teamId, entityId: entityRef?.entityId ?? entityRef?.entityKey }
   const expected = await loadSubject(deps.prisma, deps, scope, receiptId)
   if (!expected.editable || expected.applied || expected.blocked || expected.current && !(retry && expected.saved?.state === 'failed')) return
   const plan = await receiptReadPlan(deps, actor, expected.model, expected.receipt.mime, allowImageProcessing)
   if (!plan) return
-  const claim = await claimSuggestion(deps, accesses, receiptId, expected, retry)
+  const claim = await claimSuggestion(deps, accesses, scope, receiptId, expected, retry)
   if (!claim) return
   let reading: ReceiptReading | null = null
   try {

@@ -14,7 +14,7 @@
   "before": {
     "title": "Pirms sākat",
     "text": [
-      "Piegādātāju pievienošanai un rēķinu reģistrēšanai vajadzīga loma <strong>Grāmatvedis</strong>. Lai reģistrētu maksājumu, jums vajadzīgs konts rēķina valūtā: skatiet <financeCash>naudas grāmatu</financeCash>. Ja jūsu komandai ir vairāki uzņēmumi, redzat noklusējuma uzņēmumu."
+      "Piegādātāju pievienošanai un rēķinu reģistrēšanai vajadzīga loma <strong>Grāmatvedis</strong>. Lai reģistrētu maksājumu, jums vajadzīgs konts rēķina valūtā: skatiet <financeCash>naudas grāmatu</financeCash>. Ja jūsu komandai ir vairāk nekā viens uzņēmums, redzat to piegādātājus, kuru izvēlējāties Finanšu pārskatā."
     ]
   },
   "suppliers": {

@@ -24,7 +24,7 @@
     "steps": [
       "Në krye të faqes së agjentit, shtypni <strong>Hap bisedën</strong>. Dërgoni këtë, duke vendosur adresën tuaj aty ku thotë [your address]: “Dërgo email te [your address] me temën Porosia juaj e katering-ut. Thuaj se do të dorëzojmë 20 drekë të premten në orën 12:00, dhe nënshkruaje nga kafeneja.”",
       "Prisni kartën me titullin <strong>Email për t’u dërguar</strong>. Lexoni kujt i shkon, temën dhe mesazhin. Asgjë nuk është dërguar ende.",
-      "Shtypni <strong>Dërgo email</strong>. Karta mbyllet, Menu writer vazhdon dhe email-i shkon te adresa juaj."
+      "Shtypni <strong>Dërgo email</strong>. Kartela ndryshon në <strong>Veprimi u miratua</strong>, Menu writer vazhdon punën dhe emaili shkon te adresa juaj."
     ],
     "after": [
       "Një kartë që askush nuk e përgjigjet skadon pas 30 minutash, dhe asgjë nuk dërgohet."
@@ -34,13 +34,13 @@
     "title": "3. Refuzoni një",
     "steps": [
       "Në të njëjtën bisedë, dërgoni: “Dërgo email përsëri në të njëjtën adresë për të thënë se dorëzimi është falas që tani e tutje.” Shfaqet një kartë e re <strong>Email për t’u dërguar</strong>.",
-      "Shtypni <strong>Anulo</strong>. Karta mbyllet dhe email-i nuk dërgohet. Për një mesazh tjetër, i thoni Menu writer-it çfarë të ndryshojë."
+      "Shtypni <strong>Anulo</strong>. Kartela ndryshon në <strong>Refuzuar</strong> dhe emaili nuk dërgohet. Për të marrë një mesazh tjetër, i thoni Menu writer-it çfarë të ndryshojë."
     ]
   },
   "history": {
     "title": "4. Gjeni vendimet tuaja",
     "text": [
-      "Karta nuk qëndron në bisedë pasi t’i përgjigjeni. Regjistri i auditimit e ruan të dhënën."
+      "Kartela mbetet në bisedë dhe thotë çfarë u vendos. Në web thotë edhe kush vendosi dhe kur. Regjistri i auditimit e ruan të gjithë të dhënën."
     ],
     "steps": [
       "Hapni <strong>Admin</strong>, pastaj <strong>Siguria</strong>, pastaj <strong>Regjistri i auditimit</strong>. Kjo kërkon një pronar ose administrator të organizatës.",

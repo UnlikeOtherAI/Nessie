@@ -9,7 +9,7 @@
     "title": "Où le trouver",
     "items": [
       "<strong>Admin</strong> › <strong>Adresses e-mail</strong> liste vos propres comptes connectés et, pour les propriétaires et administrateurs de l’organisation, les adresses partagées de l’équipe sélectionnée. Appuyez sur une adresse pour ouvrir sa page.",
-      "L’onglet <strong>Signatures d’e-mail</strong> de la même page contient les signatures. Il apparaît pour les propriétaires et administrateurs de l’organisation et pour les personnes qui gèrent les signatures de l’équipe.",
+      "L’onglet <strong>Signatures d’e-mail</strong> de la même page contient les signatures. Il apparaît pour les propriétaires et les administrateurs de l’organisation, et pour les propriétaires et administrateurs de l’équipe sélectionnée.",
       "Vos propres informations de signature et votre choix se trouvent sous <strong>Vos paramètres</strong> › <strong>Profil</strong>.",
       "Pour répondre aux clients depuis une adresse, ajoutez-la à Clients. Voir <channels>Canaux clients</channels>. Pour lire votre propre courrier, voir <inbox>Boîte de réception e-mail</inbox>."
     ]
@@ -89,7 +89,7 @@
   "library": {
     "title": "Garder plusieurs signatures",
     "text": [
-      "La liste <strong>Signatures d’e-mail</strong>, en haut de l’onglet, contient la <strong>Signature par défaut de l’entreprise</strong>, les <strong>Signatures de l’organisation</strong> et les <strong>Signatures de l’équipe</strong>. Choisissez <strong>Ajouter une signature</strong> sous le groupe voulu, donnez-lui un nom et enregistrez. Supprimer une signature renvoie les personnes qui l’utilisaient à la signature par défaut de l’entreprise."
+      "La liste <strong>Signatures d’e-mail</strong> en haut de l’onglet contient la <strong>Signature par défaut de l’entreprise</strong>, les <strong>Signatures de l’organisation</strong> et les <strong>Signatures de l’équipe</strong>. Choisissez <strong>Ajouter une signature</strong> sous le groupe voulu, donnez-lui un nom et enregistrez. Supprimer une signature renvoie les personnes qui l’utilisaient à la signature par défaut de l’entreprise. Les propriétaires et administrateurs de l’organisation peuvent ajouter des signatures d’organisation et d’équipe. Les propriétaires et administrateurs d’une équipe peuvent ajouter des signatures pour leur propre équipe."
     ]
   },
   "mine": {

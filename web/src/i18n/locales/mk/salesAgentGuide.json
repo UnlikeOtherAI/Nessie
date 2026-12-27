@@ -127,7 +127,7 @@
       "Отворете <strong>Admin</strong> › <strong>Клиенти</strong> и каналот за е-пошта или телефонскиот број од кој ќе излегуваат пораките.",
       "Под <strong>Агенти</strong>, притиснете <strong>Изберете агент</strong> и изберете го. На канал за е-пошта изберете <strong>На барање</strong>: „Чита и подготвува нацрти кога ќе се побара. Проверете ја е-поштата и притиснете Испрати сами.“ На други канали истата улога се вика <strong>Помага кога ќе се побара</strong>.",
       "Притиснете <strong>Додај агент</strong>. Задржете секој агент што веќе одговара на каналот; овој само помага кога ќе се побара.",
-      "На јазичето <strong>Пристап</strong> на агентот, пребарајте ги алатките за <strong>client</strong> и проверете дали <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> и <strong>Rewrite Client Messages</strong> се вклучени."
+      "Под <strong>Напредно</strong> → <strong>Пристап</strong> на агентот, пребарајте ги алатките за <strong>client</strong> и проверете дали <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> и <strong>Rewrite Client Messages</strong> се вклучени."
     ],
     "after": [
       "Алатките и каналот се два одделни чекори. Со вклучени алатки, но агентот не на каналот, нема од каде да подготвува пораки.",

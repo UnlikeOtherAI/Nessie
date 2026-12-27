@@ -4,8 +4,9 @@
   "identity": "Identidad de la empresa",
   "commercial": "Contacto e inscripción registral",
   "countryAndRules": "País, moneda y reglas",
-  "countryHint": "Elija el país de emisión entre los 27 Estados miembros de la UE y el Reino Unido, su moneda y el conjunto de reglas de 2026.",
-  "supportedBounds": "Las reglas de 2026 cubren facturas nacionales (tipo general, reducido, cero, exento y no registrado), inversión del sujeto pasivo B2B intracomunitaria, exportaciones fuera del ámbito del IVA y conversión local del IVA en divisa extranjera para los 27 países de la UE y el Reino Unido.",
+  "countryRules": "{{country}} ({{code}}): normas de facturación de la UE y del Reino Unido, de {{from}} a {{through}}",
+  "countryHint": "Elige el país desde el que emite la entidad empresarial, su moneda y el conjunto de reglas de sus documentos. Cada conjunto de reglas muestra las fechas que cubre.",
+  "supportedBounds": "Los conjuntos de reglas de la UE y del Reino Unido cubren facturas nacionales de tipo general, reducido y cero, facturas de empresas no registradas, inversión del sujeto pasivo B2B intracomunitaria, exportaciones fuera del ámbito del IVA y conversión del IVA a la moneda local. Los conjuntos de reglas nacionales británico y checo anteriores cubren solo facturas nacionales de tipo general o de empresas no registradas.",
   "vat": "Situación de IVA con fechas",
   "datedHint": "Indica las fechas reales de validez. Una fecha final desconocida no equivale a no tener fecha final. Usa AAAA-MM-DD.",
   "ukTaxPoint": "Devengo del IVA británico",
@@ -99,8 +100,8 @@
       "eu_branch": "Sucursal registrada UE"
     },
     "rules": {
-      "GB": "Documentos empresariales nacionales británicos — 2026",
-      "CZ": "Documentos empresariales nacionales checos — 2026",
+      "GB": "Solo documentos nacionales británicos: reglas anteriores, de {{from}} a {{through}}",
+      "CZ": "Solo documentos nacionales checos: reglas anteriores, de {{from}} a {{through}}",
       "retained": "Conservar las reglas guardadas (no compatibles)"
     },
     "territory": {
@@ -208,10 +209,10 @@
     "prefillAction": "Rellenar desde la entidad empresarial"
   },
   "jurisdiction": {
-    "title": "{{country}} ({{code}}) — legislación de facturación 2026",
+    "title": "{{country}} ({{code}}): legislación de facturación",
     "none": "Ninguno",
     "eInvoicingPdfAllowed": "PDF permitido (B2B nacional)",
-    "eInvoicingMandate": "Factura electrónica obligatoria 2026",
+    "eInvoicingMandate": "Obligación de factura electrónica",
     "currency": "Moneda legal",
     "standardVat": "IVA general",
     "reducedVat": "Tipos reducidos de IVA",

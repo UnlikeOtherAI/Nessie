@@ -197,7 +197,7 @@
       "title": "Ubah foto profil Anda",
       "steps": [
         "Buka <strong>Pengaturan Anda</strong> → <strong>Profil</strong>.",
-        "Di bawah <strong>Foto profil</strong>, tekan <strong>Unggah foto</strong> atau <strong>Ganti foto</strong> dan pilih berkas PNG, JPG, atau WebP hingga 5 MB.",
+        "Di bawah <strong>Foto profil</strong>, tekan <strong>Unggah foto</strong> dan pilih berkas PNG, JPG atau WebP hingga 5 MB.",
         "Seret gambar untuk memindahkannya dan gunakan penggeser untuk memperbesar. Tekan <strong>Simpan foto</strong>."
       ],
       "after": [

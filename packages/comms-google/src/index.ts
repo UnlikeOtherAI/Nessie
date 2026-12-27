@@ -98,6 +98,7 @@ export {
   listEventsInRange,
   queryFreeBusy,
   createEvent,
+  eventReachesOthers,
   patchEvent,
   deleteEvent,
   type CalendarSummary,

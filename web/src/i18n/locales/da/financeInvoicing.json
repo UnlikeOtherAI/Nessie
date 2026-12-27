@@ -49,14 +49,15 @@
   "countryRules": {
     "title": "Hvad landereglerne dækker",
     "text": [
-      "Udstedelseslandet følger virksomhedsenheden. Nessie har faktureringsregler for de 27 EU-lande og Storbritannien. Et dokuments udstedelses- og leveringsdato skal ligge i 2026 eller 2027, eller i 2026, hvis du bruger et af de to ældre regelsæt for Storbritannien eller Tjekkiet, som er markeret 2026. Når du vælger et land, viser et kort under <strong>Moms og regler</strong> dets valuta, normale og reducerede momssatser, format for momsnummer, virksomhedsregister, hvor længe poster skal gemmes, og dets position for elektronisk fakturering i 2026."
+      "Udstedelseslandet følger virksomhedsenheden. Nessie har faktureringsregler for de 27 EU-lande og Storbritannien. Hvert valg under <strong>Dokumentregler</strong> viser de datoer, det dækker. En fakturas udstedelses- og leveringsdato skal begge falde inden for dem: 2026 og 2027 for EU- og UK-reglerne, og kun 2026 for de to ældre britiske og tjekkiske regelsæt. Når du vælger et land, viser et kort under <strong>Moms og regler</strong> dets valuta, standard- og reducerede momssatser, format for momsnummer, virksomhedsregister, hvor længe bogføringsbilag skal opbevares, og om det kræver elektroniske fakturaer.",
+      "Hvis din virksomhed stadig bruger et ældre britisk eller tjekkisk regelsæt, skal du skifte det, før du fakturerer for 2027. En finansadministrator åbner <strong>Admin</strong> › <strong>Finansindstillinger</strong> › <strong>Udsteder og nummerering</strong> › <strong>Moms og regler</strong>, vælger de nyere regler under <strong>Dokumentregler</strong> og vælger <strong>Gem udstederoplysninger</strong>. Forbered først eventuelle kreditnotaer for fakturaer udstedt under de ældre regler. En kreditnota kræver de regler, dens faktura blev udstedt under, og de regler dækker ikke en kreditnota med en dato efter 31. december 2026."
     ],
     "items": [
-      "Reglerne dækker fakturaer med normal, reduceret, nul- og fritaget moms, fakturaer fra en virksomhed, der ikke er momsregistreret, omvendt betalingspligt mellem EU-virksomheder, eksport uden for momsområdet og lokal momsomregning på en faktura i fremmed valuta.",
+      "EU- og UK-reglerne dækker fakturaer med standard-, reduceret og nulsats, fakturaer fra en virksomhed, der ikke er momsregistreret, omvendt betalingspligt mellem EU-virksomheder, eksport uden for momsens område og den lokale momsomregning på en faktura i fremmed valuta. De ældre britiske og tjekkiske regler dækker kun indenlandske fakturaer med standardsats eller fra en virksomhed, der ikke er momsregistreret. Momsfritagne leverancer er ikke dækket.",
       "Muligheder markeret <strong>(ikke understøttet)</strong>, fx kontantregnskab, forfaldsmoms, marginordninger, momsgrupper, selvfakturering og Nordirland, kan ikke bruges til at udstede et dokument.",
       "Storbritannien: Standardmoms kræver også en dateret politik for momstidspunkt med dokumentation. Denne side viser, om en sådan er registreret, og kan ikke tilføje den. Uden den kan du ikke udstede en faktura med standardmoms til Storbritannien.",
       "Tjekkiet: De personer, der er ansvarlige for transaktionen og for bogføringen, registrerer hver en erklæring, før et dokument kan udstedes.",
-      "Hvor et land kræver strukturerede elektroniske fakturaer, siger kortet det. Kontrollér dette, før du stoler på en PDF dér."
+      "Hvor et land kræver strukturerede elektroniske fakturaer, siger kortet det, og Nessie kan ikke klargøre fakturaen som PDF. For indenlandske fakturaer fra momsregistrerede virksomheder anvender Nessie dette på Tyskland og Slovakiet fra 1. januar 2027."
     ]
   },
   "drafts": {
@@ -118,7 +119,7 @@
       "Åbn den udstedte kreditnota under <strong>Økonomi</strong> › <strong>Kreditnotaer</strong>. Vælg <strong>Tildel til en faktura</strong> for at bruge krediten, eller <strong>Registrér en konstateret tilbagebetaling</strong> for penge, du allerede har returneret."
     ],
     "after": [
-      "Udstedelse af en kreditnota, anvendelse af den og tilbagebetaling af penge er separate trin. Kredit, du ikke har tildelt, betaler ikke en faktura, og en registrering af tilbagebetaling sender ingen penge."
+      "Hvis Nessie afviser datoen på en kreditnota, så læs afsnittet om landeregler ovenfor. Udstedelse af en kreditnota, anvendelse af den og tilbagebetaling af penge er separate trin. Kredit, du ikke har fordelt, betaler ikke en faktura, og en refusionspost sender ingen penge."
     ]
   },
   "payments": {

@@ -9,7 +9,7 @@
     "items": [
       "<strong>Właściciel</strong> lub <strong>Administrator</strong> organizacji zarządza organizacją i jej zespołami. Obie role mają te same uprawnienia do zarządzania. Tylko właściciel może przekazać własność.",
       "Właściciel lub administrator jednego zespołu zarządza osobami w tym zespole: jego członkami, gośćmi i członkami nadzorowanymi. Zobacz <people>Osoby i logowanie</people>.",
-      "<strong>Menedżer rozliczeń</strong> widzi wspólne saldo kredytów organizacji i może dokonywać płatności. Zobacz <billing>Rozliczenia</billing>."
+      "Tam, gdzie Nessie pisze <strong>Menedżer rozliczeń</strong>, chodzi o właściciela albo administratora organizacji. Tylko oni widzą wspólne saldo kredytów i dokonują płatności. Zobacz <billing>Rozliczenia</billing>."
     ]
   },
   "where": {

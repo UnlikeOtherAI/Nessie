@@ -39,8 +39,7 @@
     "summary": "Saldi di cassa, quanto devono ancora i clienti e l’accesso a ogni attività di Finanze.",
     "balances": "Saldi dei conti di cassa. «{{reports}}» apre i flussi di un periodo e l’esportazione.",
     "records": "Le righe aprono «{{issuer}}», «{{invoices}}», «{{credits}}» e «{{settlements}}».",
-    "outstanding": "Quanto devono i clienti sulle fatture emesse dopo incassi e note di credito allocati, per valuta.",
-    "more": "Le pagine del libro cassa, «{{drafts}}», «{{clients}}» e una dimostrazione con dati di esempio."
+    "outstanding": "Quanto devono i clienti sulle fatture emesse dopo incassi e note di credito allocati, per valuta."
   },
   "accounts": {
     "summary": "I conti bancari e di cassa del team e i loro saldi.",

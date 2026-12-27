@@ -40,7 +40,7 @@
         "Wählen Sie <strong>Als Spreadsheet öffnen</strong>. Nessie liest die Datei und öffnet im selben Ordner ein neues Spreadsheet."
       ],
       "after": [
-        "Die Originaldatei bleibt unverändert an ihrem Ort. Das unterscheidet sich vom Hochladen einer Datei von Ihrem Computer, denn dabei entsteht sofort ein Spreadsheet. Um für einen Ordner eine Datei auszuwählen, klicken Sie mit der rechten Maustaste auf einen freien Bereich des Ordners und wählen <strong>Aus einer .xlsx-, .csv- oder .tsv-Datei</strong>.",
+        "Die Originaldatei bleibt unverändert an ihrem Ort. Das ist anders als beim Importieren einer Datei von Ihrem Computer: Das erstellt sofort eine Tabelle. Um eine Datei für einen Ordner auszuwählen, klicken Sie mit der rechten Maustaste auf einen leeren Bereich des Ordners und wählen Sie <strong>Tabelle importieren…</strong>.",
         "Sie müssen den Ordner bearbeiten dürfen. Bei einer alten .xls-Datei ist die Option ausgegraut: Speichern Sie sie als .xlsx und laden Sie diese Datei hoch."
       ]
     },

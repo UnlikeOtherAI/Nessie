@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+
 /**
  * The programs a local policy permits `command.run` to start.
  *
@@ -23,6 +25,7 @@ export const ExecutorPermittedPrograms = ({
   commandAllowlist,
   operationKeys,
 }: ExecutorPermittedProgramsProps) => {
+  const { t } = useTranslation('executors')
   const permitsCommandRun = operationKeys.includes('command.run')
   // Nothing to say: this proposal offers no command execution and named no
   // program, so there is no approval decision the list would inform.
@@ -31,16 +34,16 @@ export const ExecutorPermittedPrograms = ({
     ? (
       <p className="mt-1 text-[color:var(--tx2)]">
         <span className="font-medium text-[color:var(--tx)]">
-          Permitted programs ({commandAllowlist.length}):
+          {t('permissions.programs', { count: commandAllowlist.length })}
         </span>{' '}
         {commandAllowlist.join(', ')}
-        {permitsCommandRun ? null : ' (running programs is not enabled)'}
+        {permitsCommandRun ? null : ` ${t('permissions.programsNotEnabled')}`}
       </p>
     )
     : (
       <p className="mt-1 text-[color:var(--warning-text)]">
-        <span className="font-medium">Permitted programs: none named.</span>{' '}
-        No programs can run until one is selected on the computer.
+        <span className="font-medium">{t('permissions.programsNone')}</span>{' '}
+        {t('permissions.programsNoneText')}
       </p>
     )
 }

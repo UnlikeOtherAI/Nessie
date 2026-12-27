@@ -19,7 +19,7 @@
   "chooseTeamTitle": "Elige un equipo",
   "chooseTeam": "Selecciona el equipo al que pertenecerá este agente de sitio.",
   "adminOnlyTitle": "Solo administradores",
-  "adminOnly": "Pide a un administrador del equipo que gestione los agentes de sitio.",
+  "adminOnly": "Pide a un propietario o administrador de la organización que gestione los agentes de sitio.",
   "newTitle": "Añadir agente de sitio",
   "createIntro": "Guarda el nombre del producto y la dirección del sitio para obtener el script de instalación.",
   "cancel": "Cancelar",

@@ -8,7 +8,7 @@
   "where": {
     "title": "Gdzie to znaleźć",
     "items": [
-      "W zespole otwórz <strong>Finanse</strong>. Wybierz <strong>Płace</strong> dla naliczeń, <strong>Osoby na liście płac</strong> dla osób i umów oraz <strong>Czas pracy i nieobecności</strong> dla godzin i urlopów.",
+      "W zespole otwórz <strong>Finanse</strong>. Wybierz <strong>Płace</strong> dla przebiegów płac, <strong>Osoby na liście płac</strong> dla osób i umów oraz <strong>Czas pracy i nieobecności</strong> dla godzin i urlopów. Jeśli zespół ma więcej niż jedną firmę, przebiegi płac, osoby i pracodawcy należą do firmy wybranej na przeglądzie Finansów, której nazwa jest podana na górze, a <strong>Czas pracy i nieobecności</strong> obejmuje cały zespół.",
       "Twoje własne paski wypłaty, dane i godziny znajdziesz w <strong>Finanse</strong> › <strong>Moje wynagrodzenie i wydatki</strong>.",
       "Pracodawcy, działy, zasady zatwierdzania i role płacowe są w <strong>Ustawienia finansów</strong>. Otworzysz je z menu Finanse albo w sekcji <strong>Administracja</strong>."
     ]
@@ -121,7 +121,7 @@
   "import": {
     "title": "Importuj osoby, godziny lub kwoty wynagrodzeń",
     "text": [
-      "Wklej komórki albo wybierz plik CSV, TSV lub XLSX z jednym arkuszem, w kodowaniu UTF-8, z nagłówkami kolumn. Plik może mieć do 200 wierszy, 32 kolumn i 256 KiB. Najpierw zapisz formuły jako wartości."
+      "Wklej komórki albo wybierz plik CSV lub TSV w kodowaniu UTF-8 albo XLSX z jednym arkuszem, z nagłówkami kolumn. Plik może mieć najwyżej 200 wierszy, 32 kolumny i 256 KiB. Najpierw zapisz formuły jako wartości. Jeśli zespół ma więcej niż jedną firmę, pliki trafiają tylko do płac domyślnej firmy, więc przed importem wybierz tę firmę na przeglądzie Finansów."
     ],
     "steps": [
       "Dla osób i umów otwórz <strong>Osoby na liście płac</strong> i wybierz <strong>Import osób</strong>. Dla kwot od dostawcy usług płacowych otwórz szkic naliczenia i wybierz <strong>Wczytaj kwoty</strong>.",

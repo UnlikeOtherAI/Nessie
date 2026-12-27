@@ -10,9 +10,9 @@ import { Dialog } from '../../shared/Dialog'
 
 /**
  * The prototype's "Buy credits" modal, mapped onto the real funding offers
- * and the real `useUoaBillingCreditTopUp(checkoutWindow)` redirect — moved out of
- * `UoaBillingCreditsPanel`'s always-open section into a modal the balance
- * row's "Buy credits" button opens, matching the prototype's interaction.
+ * and the real `useUoaBillingCreditTopUp(checkoutWindow)` redirect. It is the
+ * modal the billing overview's "Buy credits" button opens, matching the
+ * prototype's interaction.
  */
 type BuyCreditsProps = {
   checkoutWindow?: RefObject<Window | null>

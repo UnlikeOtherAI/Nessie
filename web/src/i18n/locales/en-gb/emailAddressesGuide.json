@@ -9,7 +9,7 @@
     "title": "Where to find it",
     "items": [
       "<strong>Admin</strong> › <strong>Email addresses</strong> lists your own connected accounts and, for organisation owners and admins, the selected team’s shared addresses. Press an address to open its page.",
-      "The <strong>Email signatures</strong> tab on the same page holds the signatures. It appears for organisation owners and admins and for people who manage the team’s signatures.",
+      "The <strong>Email signatures</strong> tab on the same page holds the signatures. It appears for organisation owners and admins, and for the selected team’s owners and admins.",
       "Your own signature details and choice are under <strong>Your settings</strong> › <strong>Profile</strong>.",
       "To answer customers from an address, add it to Clients. See <channels>Customer channels</channels>. To read your own mail, see <inbox>Email inbox</inbox>."
     ]
@@ -89,7 +89,7 @@
   "library": {
     "title": "Keep more than one signature",
     "text": [
-      "The <strong>Email signatures</strong> list at the top of the tab holds the <strong>Company default</strong>, <strong>Organisation signatures</strong> and <strong>Team signatures</strong>. Choose <strong>Add a signature</strong> under the group you want, name it and save it. Deleting one returns the people who used it to the company default."
+      "The <strong>Email signatures</strong> list at the top of the tab holds the <strong>Company default</strong>, <strong>Organisation signatures</strong> and <strong>Team signatures</strong>. Choose <strong>Add a signature</strong> under the group you want, name it and save it. Deleting one returns the people who used it to the company default. Organisation owners and admins can add organisation and team signatures. A team’s owners and admins can add signatures for their own team."
     ]
   },
   "mine": {

@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev a telefonos alkalmazásokban",
-    "intro": "A telefonos alkalmazásokban nyissa meg a <strong>Továbbiak</strong> pontot, és válassza a <strong>Dev</strong> lehetőséget. A menüje nyílik meg (<strong>Munka</strong>, <strong>Gépek</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> és <strong>Model preferences</strong>, majd az Önre váró és a folyamatban lévő feladatok). Bármelyik képernyőn lehúzhatja az ujját, hogy újra betöltse.",
+    "intro": "Az iPhone-, iPad- és Android-alkalmazások még nem jelentek meg: csak azok használhatják, akik teszt-verziót kaptak. Ezekben nyissa meg a <strong>További</strong> részt, és válassza a <strong>Dev</strong> lehetőséget. A menüjében nyílik meg (<strong>Munka</strong>, <strong>Gépek</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> és <strong>Modellbeállítások</strong>, majd az Önre váró jegyek és a folyamatban lévő jegyek), és bármelyik képernyőn lehúzva újra megnézheti.",
     "items": [
       "<strong>Munka</strong>: váltson a <strong>Folyamatban</strong> és a <strong>Kész</strong> között, és nyisson meg egy jegyet.",
       "Egy jegy: olvassa el a szakaszát, a kódolási munkameneteit és a <strong>Mi történt</strong> részt, a <strong>Hol fut</strong> alatt pedig válassza ki a platformot vagy a gépet. Ha egy munkamenet Önre vár, nyomja meg a <strong>Válasz a T3 Code-ban</strong> gombot.",

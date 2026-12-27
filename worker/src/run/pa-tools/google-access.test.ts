@@ -3,17 +3,18 @@ import test from 'node:test'
 
 import { parseOrganizationId } from '@nessie/schemas'
 import { GOOGLE_CAPABILITIES, getGoogleCapability } from '@nessie/schemas/google-capabilities'
-import { GmailDraftError } from '@nessie/team-admin'
+import { CommsCredentialCoordinatorError, GmailDraftError } from '@nessie/team-admin'
 
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import { runCalendarEventsListTool } from './calendar-tools.js'
+import { runCalendarEventsListTool, runCalendarListTool } from './calendar-tools.js'
 import { runContactsSearchTool } from './gmail-organise-tools.js'
 import { runGmailSearchTool, runGmailThreadReadTool } from './gmail-tools.js'
 import { explainGoogleFailure } from './google-access.js'
 import { runGoogleDocsAppendTool, runGoogleDocsCreateTool, runGoogleDocsReadTool, runGoogleSlidesReadTool } from './google-docs-tools.js'
 import { runGoogleDriveFileReadTool, runGoogleDriveFileSaveTool, runGoogleDriveSearchTool } from './google-drive-tools.js'
 import { runGoogleSheetsAppendTool, runGoogleSheetsReadTool, runGoogleSheetsUpdateTool } from './google-sheets-tools.js'
+import { explainMicrosoftCredentialFailure } from './microsoft-access.js'
 
 /**
  * A Google tool that meets a person with no usable Google connection must
@@ -282,6 +283,49 @@ for (const { ask, capabilityId, read } of READS_WITH_NO_CONNECTION) {
   }))
 }
 
+test('one run that meets the same gap twice raises one card, and both answers point at it',
+  () => withAuthSecret(async () => {
+    const words = 'Connect your Google account so I can read your calendar.'
+    for (const destination of [SHARED_ROOM, OWNERS_ASSISTANT_DM]) {
+      const { cards, context, homeCards, published } = makeContext([], destination)
+
+      // Asked at once, as one model turn with two tool calls runs them.
+      const [calendars, events, later] = [
+        ...await Promise.all([
+          rejectionOf(runCalendarListTool(context, {})),
+          rejectionOf(runCalendarEventsListTool(context, {})),
+        ]),
+        await rejectionOf(runCalendarEventsListTool(context, {})),
+      ]
+
+      assert.equal(cards.length + homeCards.length, 1)
+      assert.equal(published.length, 1)
+      const pointer = destination === SHARED_ROOM ? PRIVATELY : 'I have put a Connect Google button in the chat.'
+      assert.deepEqual([calendars, events, later], Array.from({ length: 3 }, () => `${words} ${pointer}`))
+
+      // Mail needs the same missing account, so it points at the same button. Another run starts afresh.
+      assert.equal(await rejectionOf(runGmailSearchTool(context, {})),
+        `Connect your Google account so I can read your email. ${pointer}`)
+      assert.equal(cards.length + homeCards.length, 1)
+      const { context: nextRun, cards: nextCards, homeCards: nextHomeCards } = makeContext([], destination)
+      await rejectionOf(runCalendarEventsListTool(nextRun, {}))
+      assert.equal(nextCards.length + nextHomeCards.length, 1)
+    }
+  }))
+
+test('a card whose write failed is raised again by the next call', () => withAuthSecret(async () => {
+  const { cards, context } = makeContext([], OWNERS_ASSISTANT_DM)
+  const prisma = context.prisma as unknown as { $transaction: (work: unknown) => Promise<unknown> }
+  const write = prisma.$transaction
+  prisma.$transaction = async () => { throw new Error('the database is away') }
+
+  assert.equal(await rejectionOf(runCalendarEventsListTool(context, {})), 'the database is away')
+  prisma.$transaction = write
+  await rejectionOf(runCalendarEventsListTool(context, {}))
+
+  assert.equal(cards.length, 1)
+}))
+
 test('an owned mailbox without the agent grant asks for access without posting a connect card',
   () => withAuthSecret(async () => {
     const { cards, context, homeCards } = makeContext([connectionWith(getGoogleCapability('gmail.read').scopes)],
@@ -388,7 +432,7 @@ test('with no conversation the owner alone reads, no card is posted anywhere', (
     const message = await rejectionOf(runGmailSearchTool(context, {}))
 
     assert.equal(message, 'Connect your Google account so I can read your email. That happens privately: '
-      + 'open /settings/google to connect it, then ask me again here.')
+      + 'open [Google settings](/settings/google) to connect it, then ask me again here.')
     assert.deepEqual(cards, [])
     assert.deepEqual(homeCards, [])
     assert.deepEqual(published, [])
@@ -414,7 +458,7 @@ test('without the run context no card is written, and the words say where to go'
 
   const message = await rejectionOf(runGmailSearchTool(context, {}))
 
-  assert.equal(message, 'Connect your Google account so I can read your email. Open /settings/google to connect it.')
+  assert.equal(message, 'Connect your Google account so I can read your email. Open [Google settings](/settings/google) to connect it.')
   assert.deepEqual(cards, [])
   assert.deepEqual(published, [])
 }))
@@ -430,4 +474,20 @@ test('a draft with no Google account asks to connect, like a read', async () => 
   assert.deepEqual(homeCards.map(({ metadata }) => metadata), [
     { card: { kind: 'google_scope_request', capabilityId: 'gmail.compose', remedy: 'connect' } },
   ])
+})
+
+test('a failure that a settings page fixes gives a link to press, never a bare address', async () => {
+  // What is left once every Markdown link is taken out.
+  const outsideLinks = (message: string) => message.replace(/\[[^\]]+\]\([^)]+\)/g, '')
+  for (const code of ['CAPABILITY_BLOCKED', 'NEEDS_REAUTHORIZATION', 'AMBIGUOUS_ACCOUNT'] as const) {
+    const error = new CommsCredentialCoordinatorError(code)
+    const google = await rejectionOf(explainGoogleFailure(makeContext([]).context, 'gmail.read', USER, error))
+    assert.ok(google.includes('[Google settings](/settings/google)'), code)
+    assert.doesNotMatch(outsideLinks(google), /\/(?:settings|admin)\//, code)
+    const microsoft = await rejectionOf(
+      explainMicrosoftCredentialFailure(makeContext([]).context, 'mail.read', USER, error),
+    )
+    assert.ok(microsoft.includes('[Microsoft 365](/admin/apps/integrations/microsoft-365)'), code)
+    assert.doesNotMatch(outsideLinks(microsoft), /\/(?:settings|admin)\//, code)
+  }
 })

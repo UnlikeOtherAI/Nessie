@@ -5,7 +5,7 @@ import org.json.JSONObject
 import works.nessie.ui.*
 
 internal suspend fun PageSession.suggestReceipt(id: String, retry: Boolean) {
-    post("$FINANCE_API/cash/receipts/$id/category-suggestion", JSONObject().put("retry", retry).put("allowImageProcessing", true))
+    post(booked("$FINANCE_API/cash/receipts/$id/category-suggestion"), JSONObject().put("retry", retry).put("allowImageProcessing", true))
 }
 
 private fun PageSession.category(key: String, vararg args: Pair<String, Any?>) = finance("cash.receiptCategory.$key", *args)

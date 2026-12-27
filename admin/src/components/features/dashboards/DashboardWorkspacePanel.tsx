@@ -35,7 +35,8 @@ export const DashboardWorkspacePanel = ({
   const arrangement = useDashboardLayoutAutosave(dashboard.data)
   const renameDashboard = useRenameDashboard(dashboardId)
   const { pushToast } = useToasts()
-  const { editing } = arrangement
+  const canEdit = dashboard.data?.viewerCanEdit === true
+  const editing = arrangement.editing && canEdit
   const widgetKinds = useMemo(
     () => new Map(
       (dashboard.data?.widgets ?? []).map((widget) => [widget.id, widget.kind as DashboardWidgetKind]),
@@ -56,7 +57,7 @@ export const DashboardWorkspacePanel = ({
     >
       <ScreenHeader
         role="panel" title={dashboardData?.title ?? t('dashboard')}
-        rename={dashboardData ? {
+        rename={dashboardData && canEdit ? {
           label: t('rename.label'),
           maxLength: 120,
           onRename: (title) => renameDashboard.mutate(
@@ -79,7 +80,7 @@ export const DashboardWorkspacePanel = ({
         ) : undefined}
         flowOwnsBack onBack={onClose} backLabel={t('backToChannel')}
         actions={[
-          ...(dashboard.data ? [{
+          ...(canEdit ? [{
             id: 'dashboard-edit-layout', primary: true, priority: 100,
             selected: editing, label: editing ? t('done') : t('editLayout'),
             onSelect: editing ? arrangement.finish : arrangement.begin,

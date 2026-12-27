@@ -8,7 +8,6 @@ import {
   PERSON_MESSAGE_AUTHORSHIP,
   ShareMailToChannelInputSchema,
   buildEntityPath,
-  type AuthorizedActionContext,
   type ConnectedMailConversation,
 } from '@nessie/schemas'
 import {
@@ -24,11 +23,10 @@ import {
   readConnectedMailConversation,
   taskTeamScope,
   type Actor,
-  type ConnectedMailDeps,
 } from '@nessie/team-admin'
-import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import type { FastifyInstance } from 'fastify'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { financeBookKeyWhere } from '../services/finance-entities/scope.js'
+import { financeBookKeyWhere, financeReceiptPath, resolveFinanceEntityKey } from '../services/finance-entities/scope.js'
 import { taskEventOriginFor } from '../lib/task-event-origin.js'
 import { saveFinanceCash } from '../services/finance-cash/service.js'
 import { scanCashReceipt } from '../services/finance-cash/receipt-scan.js'
@@ -41,19 +39,10 @@ import { deliverCreatedMessage } from '../services/message-delivery.js'
 import { createHumanTask } from '../services/tasks.js'
 import type { RouteDeps } from './types.js'
 import { registerConnectedMailCalendarRoutes } from './connected-mail-calendar.js'
+import type { createConnectedMailRouteContext } from './connected-mail-route-context.js'
 
-type ActorFn = (
-  request: FastifyRequest,
-  reply: FastifyReply,
-) => { context: AuthorizedActionContext; mailActor: Actor } | null
-
-export type ConnectedMailBridgeOptions = {
-  actor: ActorFn
-  requireMutation: (request: FastifyRequest, reply: FastifyReply) => boolean
-  fail: (reply: FastifyReply, error: unknown) => FastifyReply
-  serviceDeps: ConnectedMailDeps
-  noStore: (reply: FastifyReply) => void
-}
+/** What the mail routes share: the route context itself, so its actor carries everything a route may use. */
+export type ConnectedMailBridgeOptions = ReturnType<typeof createConnectedMailRouteContext>
 
 const reviewMailPath = (input: { source: string; accountId: string; threadId: string; folder?: string }) =>
   `/channels/inbox/mail/${encodeURIComponent(input.source)}/${encodeURIComponent(input.accountId)}`
@@ -246,11 +235,12 @@ export const registerConnectedMailBridgeRoutes = (
       if (attachment.content.byteLength > FINANCE_RECEIPT_MAX_BYTES) {
         return sendApiError(reply, 413, 'FINANCE_ATTACHMENT_TOO_LARGE', 'Receipt files must be 10 MiB or smaller.')
       }
+      // The receipt goes to the team's default business. It is resolved once, so the currency, the save
+      // and the link all name the same business.
+      const team = { organizationId: resolved.mailActor.organizationId, teamId: resolved.mailActor.teamId }
+      const business = await resolveFinanceEntityKey(prisma, team)
       const book = await prisma.financeCashBook.findUnique({
-        where: financeBookKeyWhere({
-          organizationId: resolved.mailActor.organizationId,
-          teamId: resolved.mailActor.teamId,
-        }),
+        where: financeBookKeyWhere({ ...team, entityKey: business.entityKey }),
         select: { currency: true },
       })
       const filename = attachment.filename.slice(0, 240)
@@ -300,11 +290,13 @@ export const registerConnectedMailBridgeRoutes = (
           original,
         },
         fileService,
+        undefined,
+        business,
       )
       return reply.code(201).send(createApiResponse({
         receiptId: saved.resultId,
         key: saved.key,
-        path: `/finance/cash/receipts/${encodeURIComponent(saved.resultId)}`,
+        path: financeReceiptPath(saved.resultId, business.entityId),
       }))
     } catch (error) {
       if (error instanceof FinanceNativeAccessError) {

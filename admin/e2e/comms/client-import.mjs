@@ -321,7 +321,7 @@ const walkSources = async ({ adminUrl, browser, createCommsFixtures, createPage,
   } finally { await context.close() }
 
   const bare = clientImportFixture(createCommsFixtures, {
-    hubspot: { state: 'not_connected', account: null }, mailchimp: false, text: false })
+    mailchimp: false, text: false })
   const plain = await createPage(browser, bare, 1280, 900)
   try {
     const dialog = await openAdd(plain.page, adminUrl)

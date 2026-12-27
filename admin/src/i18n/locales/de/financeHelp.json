@@ -39,8 +39,7 @@
     "summary": "Kontostände, offene Beträge der Kunden und der Weg zu jeder Aufgabe in Finanzen.",
     "balances": "Salden der Geldkonten. „{{reports}}“ öffnet den Cashflow eines Zeitraums und den Export.",
     "records": "Die Zeilen öffnen „{{issuer}}“, „{{invoices}}“, „{{credits}}“ und „{{settlements}}“.",
-    "outstanding": "Was Kunden auf ausgestellte Rechnungen nach zugeordneten Eingängen und Gutschriften schulden, je Währung.",
-    "more": "Die Seiten des Kassenbuchs, „{{drafts}}“, „{{clients}}“ und eine Demo mit Beispieldaten."
+    "outstanding": "Was Kunden auf ausgestellte Rechnungen nach zugeordneten Eingängen und Gutschriften schulden, je Währung."
   },
   "accounts": {
     "summary": "Die Bank- und Geldkonten des Teams und ihre Salden.",

@@ -16,7 +16,7 @@
   "before": {
     "title": "Pirms sākat",
     "text": [
-      "Pievienojiet kontu <financeCash>kases grāmatā</financeCash>. Sasaistei, importēšanai un bankas savienošanai nepieciešama loma <strong>Grāmatvedis</strong>; lasītājs var tikai skatīt. Ja jūsu komandai ir vairāk nekā viens uzņēmums, šajās lapās tiek rādīts noklusējuma uzņēmums."
+      "Pievienojiet kontu <financeCash>naudas grāmatā</financeCash>. Saskaņošanai, importēšanai un bankas pieslēgšanai vajadzīga loma <strong>Grāmatvedis</strong>; lasītājs var tikai skatīties. Ja jūsu komandai ir vairāk nekā viens uzņēmums, šajās lapās tiek rādīts tas, ko izvēlējāties Finanšu pārskatā, un tas nosaukts augšdaļā."
     ]
   },
   "connect": {

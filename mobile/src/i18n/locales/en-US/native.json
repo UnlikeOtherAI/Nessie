@@ -24,7 +24,10 @@
     "createAgent": "Create agent",
     "ticket": "Ticket",
     "ticketDescription": "Add a ticket to a project board",
-    "createTicket": "Create ticket"
+    "createTicket": "Create ticket",
+    "website": "Website",
+    "websiteDescription": "Say what it is for and watch it being made",
+    "createWebsite": "Create website"
   },
   "updates": {
     "title": "Update {app}?",

@@ -9,7 +9,7 @@
     "title": "Mistä sen löytää",
     "items": [
       "<strong>Ylläpito</strong> › <strong>Sähköpostiosoitteet</strong> listaa omat yhdistetyt tilisi ja organisaation omistajille ja ylläpitäjille valitun tiimin yhteiset osoitteet. Avaa osoitteen sivu painamalla sitä.",
-      "Saman sivun välilehti <strong>Sähköpostin allekirjoitukset</strong> sisältää allekirjoitukset. Se näkyy organisaation omistajille ja ylläpitäjille sekä ihmisille, jotka hallinnoivat tiimin allekirjoituksia.",
+      "Saman sivun välilehti <strong>Sähköpostin allekirjoitukset</strong> sisältää allekirjoitukset. Se näkyy organisaation omistajille ja ylläpitäjille sekä valitun tiimin omistajille ja ylläpitäjille.",
       "Omat allekirjoitustietosi ja valintasi ovat kohdassa <strong>Asetuksesi</strong> › <strong>Profiili</strong>.",
       "Jos haluat vastata asiakkaille osoitteesta, lisää se Asiakasviesteihin. Katso <channels>Asiakaskanavat</channels>. Oman postisi lukemisesta kerrotaan kohdassa <inbox>Sähköpostin saapuneet viestit</inbox>."
     ]
@@ -89,7 +89,7 @@
   "library": {
     "title": "Pidä useampi allekirjoitus",
     "text": [
-      "Välilehden yläosan luettelo <strong>Sähköpostin allekirjoitukset</strong> sisältää kohdat <strong>Yrityksen oletus</strong>, <strong>Organisaation allekirjoitukset</strong> ja <strong>Tiimin allekirjoitukset</strong>. Valitse haluamasi ryhmän alta <strong>Lisää allekirjoitus</strong>, anna sille nimi ja tallenna. Kun poistat allekirjoituksen, sitä käyttäneet palautuvat yrityksen oletukseen."
+      "Välilehden yläosassa oleva <strong>Sähköpostin allekirjoitukset</strong>-lista sisältää <strong>Yrityksen oletuksen</strong>, <strong>Organisaation allekirjoitukset</strong> ja <strong>Tiimin allekirjoitukset</strong>. Valitse <strong>Lisää allekirjoitus</strong> haluamasi ryhmän alta, anna sille nimi ja tallenna. Kun poistat allekirjoituksen, sitä käyttäneet henkilöt palaavat yrityksen oletukseen. Organisaation omistajat ja ylläpitäjät voivat lisätä organisaation ja tiimin allekirjoituksia. Tiimin omistajat ja ylläpitäjät voivat lisätä allekirjoituksia omalle tiimilleen."
     ]
   },
   "mine": {

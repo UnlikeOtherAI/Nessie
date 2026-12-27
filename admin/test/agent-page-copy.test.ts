@@ -19,6 +19,10 @@ test('the Design Assistant greets in a sentence on every agent screen', () => {
   assert.match(chat, /t\('designer\.chat\.pageIntro', pageContext\)/u)
   // The titles stay labels, because the designer prompt lists the screen as
   // "- <title>: <description>"; the article belongs to the greeting.
-  assert.equal(agentPageAssistantContext('access', i18n.getFixedT('en-GB', 'agentPage')).title, 'Access tab of the agent page')
+  const title = (view: Parameters<typeof agentPageAssistantContext>[0]) =>
+    agentPageAssistantContext(view, i18n.getFixedT('en-GB', 'agentPage')).title
+  assert.equal(title('about'), 'About tab of the agent page')
+  // Access is opened from Advanced. The assistant repeats this title, so it must not call it a tab.
+  assert.equal(title('access'), 'Access in Advanced on the agent page')
   assert.equal(newAgentAssistantContext(i18n.getFixedT('en-GB', 'agentPage')).title, 'New agent page')
 })

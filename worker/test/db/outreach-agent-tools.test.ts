@@ -177,6 +177,22 @@ databaseTest('a replayed call proposes nothing more', async () => {
   })
 })
 
+databaseTest('a replayed call still answers after its channel may no longer take a new batch', async () => {
+  await withOutreachAgent(async (fixture) => {
+    const context = await fixture.toolContext({ userId: fixture.managerId })
+    const args = { audience: { recipients: RECIPIENTS }, body: BODIES.slang.body, name: 'Earlier', purpose: 'service' }
+    await runClientsBatchProposeTool(context, args)
+    // As a WhatsApp proposal made before new WhatsApp batches were refused: the channel is not SMS or email.
+    await fixture.prisma.commsEndpoint.update({ where: { id: fixture.smsEndpointId }, data: { provider: 'facebook' } })
+    const again = await runClientsBatchProposeTool(context, args)
+    assert.match(again.outputPreview, /^This batch was already proposed/u)
+    assert.equal(await fixture.prisma.outreachBatch.count({ where: { name: 'Earlier' } }), 1)
+    // A new call on that channel is still refused.
+    assert.equal(await refusal(propose(fixture, fixture.managerId)),
+      'You were not added to an SMS or email channel, so you cannot propose a batch.')
+  })
+})
+
 databaseTest('an audience nobody in it can be sent proposes nothing', async () => {
   await withOutreachAgent(async (fixture) => {
     const message = await refusal(propose(fixture, fixture.managerId, { name: 'Nobody',

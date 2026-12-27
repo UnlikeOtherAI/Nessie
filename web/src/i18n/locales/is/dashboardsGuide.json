@@ -68,7 +68,7 @@
     ],
     "after": [
       "Uppröðunin vistast í lok hverrar dráttar eða stærðarbreytingar: línan undir titlinum segir <strong>Vista…</strong>, síðan <strong>Vistað</strong>. <strong>Lokið</strong> hættir aðeins að breyta, þannig að ekkert er eftir að vista eða henda. Ef einhver annar breytti mælaborðinu á meðan þú raðaðir því segir línan <strong>Uppfært af öðrum rétt áðan</strong> og mælaborðið hleðst aftur með þeirra breytingu.",
-      "Mælaborð geymir aðskilda uppröðun fyrir breiða, meðalstóra og síma-breidd skjái. Þú raðar þeirri sem þú ert að skoða.",
+      "Mælaborð geymir sérstaka uppröðun fyrir breiða, meðalstóra og símabreiða skjái. Þú raðar þeirri sem þú sérð. <strong>Breyta</strong> og endurnefning standa til boða þeim sem bjó til mælaborðið, þeim sem hefur fengið breytingaaðgang að því, og eigendum og stjórnendum fyrirtækisins. Allir aðrir geta aðeins skoðað það.",
       "Mælaborð sem er opnað við hlið samtals er raðað á sama hátt, með <strong>Breyta útliti</strong> og <strong>Lokið</strong>.",
       "Einnig er hægt að raða mælaborði í síma- og spjaldtölvuforritunum: veldu <strong>Breyta</strong> í valmyndinni efst til hægri, dragðu síðan græju í handfanginu eða notaðu valkosti fyrir færslu og stærð í valmynd hennar. Síminn sýnir einn dálk þar sem þú breytir röð og hæð græja; á breiðari skjá geturðu líka breytt breidd þeirra og raðað þeim hlið við hlið."
     ]
@@ -196,7 +196,7 @@
       "Skrifaðu nýja heitið og ýttu á Enter. Escape heldur gamla heitinu. Í síma- og spjaldtölvuöppunum skaltu velja <strong>Endurnefna mælaborð</strong> í valmyndinni efst til hægri."
     ],
     "after": [
-      "Endurnefning er fyrir þann sem bjó til mælaborðið og fyrir eigendur og stjórnendur fyrirtækisins. Mælaborð í geymdu verkefni er ekki hægt að endurnefna."
+      "Endurnefning er á valdi þess sem bjó til mælaborðið, þess sem hefur fengið breytingaaðgang að því, og eigenda og stjórnenda fyrirtækisins. Ekki er hægt að endurnefna mælaborð verkefnis sem er í geymslu."
     ]
   }
 }

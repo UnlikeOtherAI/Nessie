@@ -45,13 +45,15 @@ export const useProfilePicture = () => {
 
   const hint = managedByUoa ? t('avatar.uoaHint') : hasCustom ? t('avatar.customHint')
     : hasProvider ? t('avatar.providerHint') : t('avatar.initialsHint')
-  // UOA resolves an image but does not tell us if it was uploaded or generated.
+  // UOA resolves an image but does not tell us if it was uploaded or generated,
+  // so Remove stays offered there.
   return { me, token, revision, t, busy, managedByUoa, hasCustom: managedByUoa || hasCustom,
     hint, handleSave, handleRemove, error }
 }
 
 export const AvatarPanel = () => {
-  const { me, token, revision, t, busy, hasCustom, hint, handleSave, handleRemove, error } = useProfilePicture()
+  const { me, token, revision, t, busy, managedByUoa, hasCustom, hint, handleSave, handleRemove, error } =
+    useProfilePicture()
   if (!me) return null
   return (
     <AvatarUploadPanel
@@ -79,7 +81,8 @@ export const AvatarPanel = () => {
       title={t('avatar.title')}
       helperText={t('avatar.fileHint')}
       removeLabel={t('avatar.remove')}
-      replaceLabel={t('avatar.replacePhoto')}
+      // UnlikeOtherAI may be showing an image nobody uploaded, so the button cannot promise there is one to replace.
+      replaceLabel={managedByUoa ? t('avatar.uploadPhoto') : t('avatar.replacePhoto')}
       uploadLabel={t('avatar.uploadPhoto')}
       onRemove={handleRemove}
       onSave={handleSave}

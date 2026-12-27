@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto'
 import { FrozenHostedEmailArgsSchema, FrozenMailboxSignedBodySchema, isAdminActor,
   type CommsMessageAttachment } from '@nessie/schemas'
 import { hashJsonValue } from '@nessie/runtime'
-import { signOutgoingMail } from '@nessie/team-admin'
+import { signaturePersonName, signOutgoingMail } from '@nessie/team-admin'
 import { readableMailboxForAgent } from '../services/agent-mailbox.js'
 import { loadMailSendFiles } from '../services/mail-send-files.js'
 import { registerAgentEmailSubscriberPreviewRoutes } from './agent-email-subscriber-preview.js'
@@ -263,6 +263,7 @@ export const registerAgentEmailDraftRoutes = (app: FastifyInstance, deps: RouteD
           author: { kind: 'agent', agentId: approval.agentId }, body: signed.text,
           teamId: approval.teamId, mediaAuthority,
           documentLinks: { findActive: findActiveEmailDocumentLinks },
+          personName: signaturePersonName(prisma, actorContext, deps.personDisplays),
         })
       } catch (error) {
         if (!(error instanceof EmailMediaError)) throw error

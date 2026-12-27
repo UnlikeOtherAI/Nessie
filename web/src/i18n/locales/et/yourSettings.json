@@ -197,7 +197,7 @@
       "title": "Muuda oma profiilipilti",
       "steps": [
         "Ava <strong>Sinu seaded</strong> → <strong>Profiil</strong>.",
-        "Jaotises <strong>Profiilipilt</strong> vajuta <strong>Laadi foto üles</strong> või <strong>Asenda foto</strong> ja vali PNG-, JPG- või WebP-fail kuni 5 MB.",
+        "Jaotises <strong>Profiilifoto</strong> vajuta <strong>Laadi foto üles</strong> ja vali PNG-, JPG- või WebP-fail kuni 5 MB.",
         "Pildi liigutamiseks lohista seda ja suumimiseks kasuta liugurit. Vajuta <strong>Salvesta foto</strong>."
       ],
       "after": [

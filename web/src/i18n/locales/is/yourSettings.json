@@ -197,7 +197,7 @@
       "title": "Breyttu prófílmyndinni þinni",
       "steps": [
         "Opnaðu <strong>Stillingarnar þínar</strong> → <strong>Prófíll</strong>.",
-        "Undir <strong>Prófílmynd</strong>, ýttu á <strong>Hlaða upp mynd</strong> eða <strong>Skipta um mynd</strong> og veldu PNG-, JPG- eða WebP-skrá allt að 5 MB.",
+        "Undir <strong>Prófílmynd</strong> ýtirðu á <strong>Hlaða upp mynd</strong> og velur PNG-, JPG- eða WebP-skrá allt að 5 MB.",
         "Dragðu myndina til að færa hana og notaðu rennuna til að zooma. Ýttu á <strong>Vista mynd</strong>."
       ],
       "after": [

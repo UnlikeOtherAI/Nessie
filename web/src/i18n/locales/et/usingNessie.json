@@ -51,6 +51,7 @@
     "phoneApps": {
       "title": "Telefonirakendused",
       "items": [
+        "iPhone’i, iPadi ja Androidi rakendused ei ole veel valmis: neid on ainult inimestel, kellele on antud testversioon.",
         "Pärast uuendamist uutele telefonirakendustele logivad kõik korra uuesti sisse. Ka rakenduse kustutamine ja uuesti paigaldamine logib teid välja.",
         "Ühes telefonis võib olla kuni kuus kontot; lisage ja vahetage neid kontomenüüs. Väljalogimisel eemaldatakse telefonist selle konto salvestatud andmed ja teavitused.",
         "Rakendused hoiavad koopiat vestlustest, projektidest, piletitest, dokumentidest, tabelitest, töölaudadest, kliendiloenditest ja Perest, nii et kuvad avanevad kohe ja seejärel uuenevad.",
@@ -98,7 +99,7 @@
         },
         {
           "term": "Automaatika",
-          "meaning": "Ajastatud ülesanne peatub, töövoo käivitus ebaõnnestub, partiitöö vajab tähelepanu, tahvli allikas lakkab sünkroonimast või piletipäästik vajab masina juurdepääsu."
+          "meaning": "Ajastatud ülesanne peatub, töövoo käivitus ebaõnnestub, partiitöö vajab tähelepanu või tahvli allikas lakkab sünkroonimast."
         },
         {
           "term": "Arvutid ja kodeerimine",
@@ -127,7 +128,7 @@
         "Vajuta <strong>Saada tagasiside</strong>."
       ],
       "text": [
-        "Tagasiside esitatakse GitHubi probleemina, mis sisaldab sinu nime ja e-posti aadressi. Vaikimisi läheb see Nessie avalikku hoidlasse, seega ära kirjuta sinna midagi privaatset. Lisatud faili ennast ei kopeerita sinna, ainult selle nimi."
+        "Sinu pealkiri ja üksikasjad lisatakse GitHubi probleemina, vaikimisi Nessie avalikku repositooriumisse, seega ära kirjuta neisse midagi privaatset. Probleem ei kanna sinu nime, e-posti aadressi ega organisatsiooni. Manus jääb Nessiesse: ei faili ega selle nime kopeerita GitHubi."
       ],
       "after": [
         "<strong>Sinu tagasiside</strong> loetleb, mida oled saatnud. <strong>Saadetud GitHubi</strong> juures on link <strong>Vaata probleemi</strong>. <strong>Salvestatud</strong> tähendab, et Nessie salvestas selle ilma probleemi esitamata, ja <strong>Saatmine ebaõnnestus</strong> tähendab, et esitamine ebaõnnestus, kuigi Nessie jättis sinu teksti alles."

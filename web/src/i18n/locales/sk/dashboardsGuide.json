@@ -68,7 +68,7 @@
     ],
     "after": [
       "Usporiadanie sa uloží na konci každého ťahania alebo zmeny veľkosti: riadok pod nadpisom hovorí <strong>Ukladá sa…</strong>, potom <strong>Uložené</strong>. <strong>Hotovo</strong> iba ukončí úpravy, takže nie je čo uložiť ani zahodiť. Ak niekto iný dashboard zmenil, kým ho usporadúvate, riadok hovorí <strong>Práve teraz upravil niekto iný</strong> a dashboard sa znova načíta s jeho zmenou.",
-      "Dashboard si drží samostatné usporiadanie pre široké, stredné a telefónne obrazovky. Usporiadate ten, ktorý práve vidíte.",
+      "Dashboard si drží samostatné usporiadanie pre široké, stredne široké a telefónne obrazovky. Upravujete to usporiadanie, ktoré práve vidíte. <strong>Upraviť</strong> a premenovanie sú k dispozícii osobe, ktorá dashboard vytvorila, ľuďom, ktorým bol udelený prístup na úpravy, a vlastníkom a správcom organizácie. Ostatní ho len čítajú.",
       "Dashboard otvorený vedľa konverzácie sa usporadúva rovnako, s <strong>Upraviť rozloženie</strong> a <strong>Hotovo</strong>.",
       "Nástenku usporiadate aj v aplikáciách pre telefón a tablet: v ponuke vpravo hore vyberte <strong>Upraviť</strong> a potom widget potiahnite za úchytku alebo použite voľby presunu a veľkosti v jeho ponuke. Telefón zobrazuje jeden stĺpec, v ktorom meníte poradie a výšku widgetov; na širšej obrazovke môžete zmeniť aj ich šírku a umiestniť ich vedľa seba."
     ]
@@ -196,7 +196,7 @@
       "Napíšte nový názov a stlačte Enter. Escape ponechá starý názov. V aplikáciách pre telefón a tablet vyberte v ponuke vpravo hore <strong>Premenovať nástenku</strong>."
     ],
     "after": [
-      "Premenovať môže osoba, ktorá nástenku vytvorila, a vlastníci a správcovia organizácie. Nástenky archivovaného projektu sa nedajú premenovať."
+      "Premenovať môže osoba, ktorá dashboard vytvorila, ľudia s prístupom na úpravy a vlastníci a správcovia organizácie. Dashboardy archivovaného projektu sa nedajú premenovať."
     ]
   }
 }

@@ -357,7 +357,7 @@
   "phones": {
     "title": "Úsáid Clients sna haipeanna guthán",
     "items": [
-      "Ar iPhone, iPad agus Android, osclaíonn Clients mar scáileáin dhúchais, lena n-áirítear an Dashboard, an Bosca Isteach, an Bosca Amach, teagmhálaithe, gnólachtaí, nuachlitreacha, foirmeacha teagmhála, cur chun cinn, ríomhphost agus féilire.",
+      "Níl aipeanna iPhone, iPad agus Android amuigh fós: níl ach daoine a fuair leagan tástála acu in ann iad a úsáid. Iontu, osclaíonn Clients mar scáileáin dhúchasacha, lena n-áirítear Dashboard, Inbox, Outbox, teagmhálacha, gnólachtaí, nuachtlitreacha, foirmeacha teagmhála, Outreach, ríomhphost agus féilire.",
       "Tapáil na trí phointe in aice le bosca poist sa roghchlár Clients chun a shocruithe a oscailt."
     ]
   }

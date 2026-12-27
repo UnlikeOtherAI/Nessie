@@ -8,7 +8,7 @@
   "where": {
     "title": "Slik finner du den",
     "items": [
-      "Åpne <strong>Økonomi</strong> i teamet ditt. Velg <strong>Lønn</strong> for lønnskjøringer, <strong>Personer i lønn</strong> for personer og kontrakter, og <strong>Tid og fravær</strong> for timer og fravær.",
+      "I teamet ditt åpner du <strong>Økonomi</strong>. Velg <strong>Lønn</strong> for lønnskjøringer, <strong>Personer i lønn</strong> for personer og kontrakter, og <strong>Tid og fravær</strong> for timer og fravær. Hvis teamet ditt har mer enn én virksomhet, er lønnskjøringer, personer og arbeidsgivere de til virksomheten du valgte på økonomioversikten, som står øverst, mens <strong>Tid og fravær</strong> gjelder hele teamet.",
       "Dine egne lønnslipper, opplysninger og timer finner du under <strong>Økonomi</strong> › <strong>Min lønn og utlegg</strong>.",
       "Arbeidsgivere, avdelinger, godkjenningsregler og lønnsroller finner du under <strong>Økonomiinnstillinger</strong>, som du åpner fra Økonomi-menyen eller under <strong>Admin</strong>."
     ]
@@ -121,7 +121,7 @@
   "import": {
     "title": "Importer personer, timer eller lønnsbeløp",
     "text": [
-      "Lim inn celler, eller velg en CSV-, TSV- eller XLSX-fil med én ark i UTF-8, med kolonneoverskrifter. En fil kan inneholde opptil 200 rader, 32 kolonner og 256 KiB. Lagre formler som verdier først."
+      "Lim inn celler, eller velg en UTF-8-CSV-, TSV- eller XLSX-fil med ett ark og kolonneoverskrifter. En fil kan ha opptil 200 rader, 32 kolonner og 256 KiB. Lagre formler som verdier først. Hvis teamet ditt har mer enn én virksomhet, går filer bare inn i standardvirksomhetens lønn, så velg den virksomheten på økonomioversikten før du importerer."
     ],
     "steps": [
       "For personer og kontrakter åpner du <strong>Personer i lønn</strong> og velger <strong>Importer personer</strong>. For tall fra lønnsleverandøren din åpner du en kladd til lønnskjøring og velger <strong>Hent inn beløp</strong>.",

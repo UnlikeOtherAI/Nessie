@@ -14,7 +14,7 @@
   "before": {
     "title": "Başlamadan önce",
     "text": [
-      "Tedarikçi eklemek ve fatura kaydetmek <strong>Muhasebeci</strong> rolünü gerektirir. Bir ödeme kaydetmek için faturanın para biriminde bir hesabınız olmalıdır: bkz. <financeCash>kasa defteri</financeCash>. Ekibinizde birden fazla iş varsa, varsayılan işi görürsünüz."
+      "Tedarikçi eklemek ve fatura kaydetmek <strong>Muhasebeci</strong> rolü gerektirir. Bir ödeme kaydetmek için faturanın para biriminde bir hesabınız olmalıdır: bkz. <financeCash>kasa defteri</financeCash>. Ekibinizin birden fazla işletmesi varsa, Finans genel bakışında seçtiğiniz işletmenin tedarikçilerini görürsünüz."
     ]
   },
   "suppliers": {

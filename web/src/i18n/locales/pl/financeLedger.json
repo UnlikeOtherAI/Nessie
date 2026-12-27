@@ -97,7 +97,7 @@
     ],
     "after": [
       "<strong>Przepływy pieniężne</strong> pokazują wpływy, płatności i przepływ netto w każdej pierwotnej walucie. Przelewy pojawiają się we wpisach źródłowych i nie wchodzą do sum przepływów. Korekty liczą się w dniu korekty.",
-      "Sumy przeliczone używają kursu zapisanego dla daty księgowania każdego wpisu i mówią, ile wpisów pominięto. Przycisk <strong>Preferencje</strong> obok tej wiadomości otwiera <strong>Ustawienia finansów</strong> › <strong>Raportowanie</strong>, gdzie możesz dodać brakujące kursy."
+      "Sumy przeliczone używają kursu zapisanego dla daty księgowania każdego wpisu i mówią, ile wpisów pominięto. Wybierz <strong>Ustawienia finansów › Raportowanie</strong> obok tej informacji, aby dodać brakujące kursy. W aplikacjach na iOS i Androida wybierz samą informację."
     ]
   },
   "statements": {
@@ -120,7 +120,7 @@
       "Wyczyść sprawdzenia: <strong>Rachunki oczekujące na wpis</strong>, <strong>Niedopasowane wiersze banku</strong> i <strong>Niezaksięgowane źródła do końca miesiąca</strong>. Wybierz wiersz, aby otworzyć to, co zostało.",
       "Wybierz <strong>Zamknięcie okresu</strong>, jeśli chcesz zablokować miesiąc w księdze.",
       "Aby dołączyć potwierdzenie złożenia lub inny dowód, dołącz go do zgłoszenia w tym zespole, wybierz <strong>Połącz dowód złożenia ze zgłoszenia</strong> i wskaż plik.",
-      "Jeśli w <strong>Pakiet dla</strong> pojawi się wybór kraju, wybierz kraj albo <strong>Przegląd wewnętrzny</strong>. Pakiety krajowe obejmują miesiące w 2026 roku.",
+      "Jeśli pod <strong>Pakiet dla</strong> pojawi się wybór kraju, wybierz kraj albo <strong>Przegląd wewnętrzny</strong>. Pakiety krajowe obejmują miesiące 2026. Dla każdego innego miesiąca pobierz pakiet przeglądu wewnętrznego.",
       "Jeśli możesz eksportować płace, zaznacz <strong>Dołącz zatwierdzone płace</strong>, aby znalazły się w tym samym ZIP.",
       "Wybierz <strong>Pobierz miesięczny ZIP</strong>."
     ],

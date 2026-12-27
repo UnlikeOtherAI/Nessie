@@ -6,6 +6,7 @@ import {
   type SidebarMenuRow,
 } from '../../../components/shared/sidebar-menu'
 import type { SidebarPerson } from '../types'
+import { archivedChannelsGroup } from './archived-channels'
 import { buildChannelsMenuInboxGroup } from './buildChannelsMenuInboxGroup'
 import type { ChannelsMenuInput } from './input'
 import { channelsMenuRows } from './rows'
@@ -45,7 +46,8 @@ export const agentOfRoom = ({
 
 /**
  * What the Channels menu holds, from what the shell knows: Threads and Unread
- * messages, then Starred, Projects, Shared channels and Direct messages.
+ * messages, then Starred, Projects, Shared channels and Direct messages, and
+ * Archived channels, folded, at the end.
  *
  * Whatever is starred is drawn in Starred and nowhere else, so nothing is
  * listed twice. In Direct messages the Personal Assistant comes first and the
@@ -191,7 +193,11 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
       items: { items: directMessages, status: 'ready' },
     },
   }
-  const groups = SectionList.flatMap(slot => slot === 'channels' && input.guest ? [] : sections[slot] ?? [])
+  const groups = [
+    ...SectionList.flatMap(slot => slot === 'channels' && input.guest ? [] : sections[slot] ?? []),
+    // Outside the sections: a guest has no Shared channels, and their project rooms can be archived too.
+    archivedChannelsGroup(input),
+  ]
 
   return {
     frame: 'aside',

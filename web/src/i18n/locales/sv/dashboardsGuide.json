@@ -68,7 +68,7 @@
     ],
     "after": [
       "Ordningen sparas i slutet av varje dra eller storleksändring: raden under titeln säger <strong>Sparar…</strong>, och sedan <strong>Sparad</strong>. <strong>Klar</strong> lämnar bara redigeringen, så det finns inget att spara eller kassera. Om någon annan ändrat instrumentpanelen medan du ordnade den, säger raden <strong>Uppdaterad av någon annan just nu</strong> och instrumentpanelen laddas om med deras ändring.",
-      "En instrumentpanel har en separat ordning för breda, medelstora och telefonbredda skärmar. Du ordnar den du tittar på.",
+      "En instrumentpanel har en egen layout för breda, medelstora och telefonbreda skärmar. Du ordnar den du tittar på. <strong>Redigera</strong> och byta namn erbjuds personen som skapade instrumentpanelen, alla som fått redigeringsåtkomst och organisationens ägare och administratörer. Alla andra läser den.",
       "En instrumentpanel som öppnas bredvid en konversation ordnas på samma sätt, med <strong>Redigera layout</strong> och <strong>Klar</strong>.",
       "Du kan också ordna en instrumentpanel i telefon- och surfplatteapparna: välj <strong>Redigera</strong> i menyn längst upp till höger och dra en widget i dess handtag, eller använd valen för flytt och storlek i dess meny. En telefon visar en kolumn, där du ändrar widgetarnas ordning och höjd; på en bredare skärm kan du också ändra bredden och lägga dem sida vid sida."
     ]
@@ -196,7 +196,7 @@
       "Skriv det nya namnet och tryck på Enter. Escape behåller det gamla namnet. I appar för telefon och surfplatta, välj <strong>Byt namn på instrumentpanel</strong> i menyn längst upp till höger."
     ],
     "after": [
-      "Namnbyte är för den som skapade instrumentpanelen och för organisationens ägare och administratörer. Instrumentpaneler i ett arkiverat projekt kan inte byta namn."
+      "Att byta namn är till för personen som skapade instrumentpanelen, alla som fått redigeringsåtkomst och organisationens ägare och administratörer. Instrumentpanelerna i ett arkiverat projekt kan inte byta namn."
     ]
   }
 }

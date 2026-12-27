@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev in the phone apps",
-    "intro": "In the phone apps, open <strong>More</strong> and choose <strong>Dev</strong>. It opens on its menu (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> and <strong>Model preferences</strong>, then tickets that need you and tickets in progress), and you can pull down on any screen to read it again.",
+    "intro": "The iPhone, iPad and Android apps are not out yet: only people who have been given a test build have them. In them, open <strong>More</strong> and choose <strong>Dev</strong>. It opens on its menu (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> and <strong>Model preferences</strong>, then tickets that need you and tickets in progress), and you can pull down on any screen to read it again.",
     "items": [
       "<strong>Work</strong>: switch between <strong>In progress</strong> and <strong>Done</strong>, and open a ticket.",
       "A ticket: read its stage, its coding sessions and <strong>What happened</strong>, and choose the platform or machine under <strong>Where it runs</strong>. When a session waits for you, press <strong>Answer in T3 Code</strong>.",

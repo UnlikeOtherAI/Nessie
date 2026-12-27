@@ -479,7 +479,7 @@
         },
         "channelsInbox": {
           "title": "Csatornák beérkezett üzenetei",
-          "covers": "Olvasatlan üzenetek, szobák, közvetlen üzenetek, szálak és keresés; megjelölés olvasottként, és válasz."
+          "covers": "Olvasatlanok, csatornák, közvetlen üzenetek, szálak és keresés; megjelölés olvasottként, válasz és csatorna elhagyása."
         },
         "calendar": {
           "title": "Naptár",

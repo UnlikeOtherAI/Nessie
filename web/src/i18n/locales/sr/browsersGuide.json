@@ -1,8 +1,8 @@
 {
   "intro": "Kada agent koristi pregledač — da rezerviše, naruči, objavi ili nešto potraži na sajtu — svaki korak možete pratiti iz razgovora, držati pregledač u sopstvenom prozoru dok radite nešto drugo i preuzeti kontrolu u bilo kom trenutku. Agent čeka dok vi imate kontrolu, a nastavlja kada mu je vratite.",
   "desktop": {
-    "title": "Користите Kelpie на рачунару",
-    "text": "Nessie prvo koristi pregledač ugrađen u ovu aplikaciju, zatim računar na kojem ste prijavljeni u Nessie i tek na kraju plaćeni pregledač u oblaku. Na računaru može da se otvori prozor čak i kada zahtev pošaljete sa veba. Ostavite Nessie otvoren i prijavljen na svom Macu ili Windows PC-ju kako biste agentu dopustili korištenje Kelpieja. Zahtjev možete poslati s drugog uređaja, uključujući telefon. Na Macu možete otvoriti Kelpie i putem Window → Open Browser. У менију налога у апликацији за рачунар, опција за отварање прегледача налази се поред диктирања. На Mac-у су обе и у менију Nessie → Алатке."
+    "title": "Koristite pregledač na računaru",
+    "text": "Nessie prvo proba ugrađeni pregledač ove aplikacije, pa računar na kome ste prijavljeni u Nessie. Čak i zahtev sa weba može da otvori prozor na tom računaru. Plaćeni pregledač u oblaku dolazi poslednji. Ne morate da upari uređaje ili instalirate poseban pregledač. Ostavite Nessie otvoren i prijavljen na Mac-u ili Windows računaru da agent pregleda sa njega. Zahtev možete poslati sa drugog uređaja, uključujući telefon. Na Mac-u pregledač možete otvoriti i iz Prozor → Otvori pregledač. U meniju naloga desktop aplikacije, Otvori pregledač na ovom uređaju je pored Diktiranja. Na Mac-u su oba i u Nessie → Alatke."
   },
   "computer": {
     "steps": [
@@ -57,7 +57,7 @@
     "title": "Pre korišćenja pregledača u oblaku",
     "steps": [
       "Superkorisnik Nessie instance podešava zajednički Browserbase nalog pod <strong>Superkorisnici → Pregledači u oblaku</strong>. Nessie obezbeđuje taj nalog, pa ga vi ne povezujete i ne treba vam API ključ. Stanje unapred plaćenog iznosa proverite u <strong>Stanje i naplata</strong>. Vreme u pregledaču naplaćuje se po započetom minutu, po ceni prikazanoj u podešavanjima pregledača. Nessie plaća fiksnu mesečnu pretplatu.",
-      "Ако прегледач јави да наплата захтева пажњу, изаберите <strong>Отвори наплату</strong> или се обратите администратору своје организације.",
+      "Ako pregledač kaže da naplata traži pažnju, izaberite <strong>Otvori naplatu</strong> ili se obratite administratoru organizacije.",
       "Uključite <strong>Pregledač</strong> pod <strong>Napredno</strong> → <strong>Pristup</strong> agenta da biste dozvolili plaćeno pregledanje u oblaku.",
       "Jednom se prijavite na naloge koje agent treba da koristi, kao što je opisano pod <signIn>Prijave i lozinke</signIn>."
     ]
@@ -154,7 +154,7 @@
   "signIn": {
     "title": "Prijave i lozinke",
     "items": [
-      "<strong>Prijavite se jednom.</strong> Otvorite razgovor sa samim sobom, pritisnite <strong>Pregledač</strong>, izaberite <strong>Tim</strong> i prijavite se na nalog kao i uvek. Nessie traži da potvrdite da je prijava deljena sa celim timom. Od tada agenti sa pristupom pregledaču rade na tom nalogu.",
+      "<strong>Prijavite se jednom.</strong> Otvorite razgovor sa samim sobom, pritisnite <strong>Pregledač</strong>, izaberite <strong>Timski</strong> i prijavite se na nalog kao i uvek. Nessie traži da potvrdite da se prijava deli sa celim timom. Od tada agenti sa pristupom pregledaču rade u tom nalogu. Prijave iz vašeg sopstvenog pregledača ne kopiraju se.",
       "<strong>Lično ostaje lično.</strong> Izaberite <strong>Lično</strong> za svoje sopstvene naloge. Koriste se samo u vašim privatnim razgovorima sa sopstvenim agentima.",
       "<strong>Lozinke ostaju kod ljudi.</strong> Kada stranica traži lozinku ili kod, agent vas to pita preko kartice u razgovoru. Ono što ukucate ide direktno u polje na toj stranici; agent to nikada ne vidi i ne čuva se u razgovoru."
     ]

@@ -97,7 +97,7 @@
     ],
     "after": [
       "<strong>Cash flow</strong> shows receipts, payments and net movement in each original currency. Transfers appear in the source entries and stay out of the cash flow totals. Corrections count on the date of the correction.",
-      "Converted totals use the rate saved for each entry’s booking date and say how many entries were left out. The <strong>Preferences</strong> button beside that message opens <strong>Finance settings</strong> › <strong>Reporting</strong>, where you can add the missing rates."
+      "Converted totals use the rate saved for each entry’s booking date and say how many entries were left out. Choose <strong>Finance settings › Reporting</strong> beside that message to add the missing rates. In the iOS and Android apps, choose the message itself."
     ]
   },
   "statements": {
@@ -120,7 +120,7 @@
       "Clear the checks: <strong>Receipts awaiting entry</strong>, <strong>Unmatched bank lines</strong> and <strong>Unposted sources through month end</strong>. Choose a row to open what is left.",
       "Choose <strong>Period close</strong> if you want to lock the month in the ledger.",
       "To include a filing acknowledgement or other proof, attach it to a ticket in this team, choose <strong>Link filing evidence from a ticket</strong>, and pick the file.",
-      "If a country choice appears under <strong>Package for</strong>, pick a country or <strong>Internal review</strong>. Country packages cover months in 2026.",
+      "If a country choice appears under <strong>Package for</strong>, pick a country or <strong>Internal review</strong>. Country packages cover months in 2026. For any other month, download the internal review package.",
       "If you may export payroll, tick <strong>Include finalized payroll</strong> to put it in the same ZIP.",
       "Choose <strong>Download monthly ZIP</strong>."
     ],

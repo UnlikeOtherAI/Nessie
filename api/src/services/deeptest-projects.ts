@@ -32,6 +32,7 @@ import {
   mapReport,
   mapSeverity,
   mapTaskStatusToTicketProgress,
+  reviewWillRun,
 } from './deeptest-mapper.js'
 import {
   adoptMatchingInvestigations,
@@ -295,6 +296,7 @@ export const createSecurityProject = async (
 
   let investigationId: string | null = null
   let jobId: string | null = null
+  let reviewStarted = false
   if (deps.deepTestClient || deps.deepTestIdentity) {
     try {
       const started = await triggerReviewJob(
@@ -318,6 +320,7 @@ export const createSecurityProject = async (
       )
       investigationId = started.investigationId
       jobId = started.jobId
+      reviewStarted = reviewWillRun(started.status)
     } catch (error) {
       // Log diagnostic details while keeping the project so a review can be retried from the project page.
       console.error('[deeptest] failed to start initial investigation', {
@@ -326,7 +329,8 @@ export const createSecurityProject = async (
       })
     }
   }
-  return { projectId: project.id, investigationId, jobId, tracks }
+  // An investigation id alone is not a started review: it can exist and still be waiting for someone.
+  return { projectId: project.id, investigationId, jobId, tracks, reviewStarted }
 }
 
 export const getSecurityProjectDetail = async (

@@ -11,7 +11,7 @@
     "items": [
       "<strong>Finance</strong> › <strong>Faktury</strong> s pohledy <strong>Všechny vystavené</strong>, <strong>Koncepty</strong> a <strong>Připravené k vystavení</strong>.",
       "<strong>Finance</strong> › <strong>Dobropisy</strong> a <strong>Finance</strong> › <strong>Přijaté platby</strong>.",
-      "<strong>Správa</strong> › <strong>Nastavení financí</strong> › <strong>Vystavitel a číslování</strong>, pro údaje o vašem podniku a číselné řady.",
+      "<strong>Správa</strong> › <strong>Nastavení financí</strong> › <strong>Vystavitel a číslování</strong>, pro údaje o vaší firmě a číselné řady.",
       "Záznam klienta v <strong>Klienti</strong> › <strong>Finance</strong>, kde vidíte, co ten klient dluží."
     ],
     "after": [
@@ -22,7 +22,7 @@
     "title": "Než začnete",
     "items": [
       "Přijměte podmínky Financí a zkontrolujte svůj přístup. <finance>Finance: začínáme</finance> vysvětluje obojí.",
-      "Každou firmu, OSVČ nebo jiný podnik, za který fakturujete, přidejte jako <finance>podnikatelský subjekt</finance>.",
+      "Každou společnost, OSVČ nebo jinou firmu, za kterou fakturujete, přidejte jako <finance>podnikatelský subjekt</finance>.",
       "Nastavte <crm>zákaznické záznamy</crm> týmu. Faktura se klientovi účtuje podle těchto záznamů."
     ]
   },
@@ -32,7 +32,7 @@
       "Každý podnikatelský subjekt si ponechává vlastní firemní údaje, logo, rozvržení, bankovní údaje, číselné řady, koncepty a vystavené faktury. Nastavení jednoho subjektu otevřete tlačítkem <strong>Nastavení fakturace</strong> na přehledu Financí nebo pod <strong>Nastavení financí</strong> › <strong>Podnikatelské subjekty</strong>."
     ],
     "steps": [
-      "Otevřete <strong>Správa</strong> › <strong>Nastavení financí</strong> › <strong>Vystavitel a číslování</strong>. Má-li tým více podniků, zvolte pod <strong>Podnikatelský subjekt</strong> ten, který nastavujete.",
+      "Otevřete <strong>Správa</strong> › <strong>Nastavení financí</strong> › <strong>Vystavitel a číslování</strong>. Má-li tým více firem, zvolte pod <strong>Podnikatelský subjekt</strong> ten, který nastavujete.",
       "Pokud zatím nic uloženo není, můžete zvolit <strong>Předvyplnit z obchodního subjektu</strong> a začít od záznamu subjektu.",
       "Pod <strong>Firemní údaje</strong> zadejte právní název, právní formu, adresu, registrace a kontaktní a rejstříkové údaje, které mají být na vašich dokumentech.",
       "Pod <strong>Daně a pravidla</strong> zkontrolujte zemi, zvolte měnu a zapište registraci DPH s daty, po která platí. Zadávejte jen data, která umíte doložit. Neznámé datum konce a žádné datum konce jsou dvě různé odpovědi.",
@@ -49,14 +49,15 @@
   "countryRules": {
     "title": "Co pokrývají pravidla jednotlivých zemí",
     "text": [
-      "Země vystavení se řídí podnikatelským subjektem. Nessie má pravidla fakturace pro 27 zemí EU a Spojené království. Datum vystavení a datum dodání dokladu musí spadat do roku 2026 nebo 2027, nebo do roku 2026, pokud použijete jednu ze dvou starších sad pravidel pro Spojené království nebo Českou republiku označených 2026. Když zvolíte zemi, karta v <strong>Daně a pravidla</strong> ukáže její měnu, základní a snížené sazby DPH, formát čísla DPH, obchodní rejstřík, jak dlouho se musí uchovávat záznamy, a její stav elektronického fakturování pro rok 2026."
+      "Země vystavení se řídí právnickou osobou firmy. Nessie má pravidla pro fakturaci pro 27 zemí EU a Spojené království. Každá volba v <strong>Pravidla dokladů</strong> ukazuje období, na které se vztahuje. Datum vystavení i datum dodání faktury musí spadat do něj: 2026 a 2027 pro pravidla EU a UK, a jen 2026 pro dvě starší sady pravidel UK a Česka. Když zvolíte zemi, karta v <strong>Daně a pravidla</strong> ukáže její měnu, základní a sníženou sazbu DPH, formát čísla DPH, obchodní rejstřík, dobu uchovávání záznamů a zda vyžaduje elektronické faktury.",
+      "Pokud vaše firma stále používá starší sadu pravidel UK nebo Česka, změňte ji dřív, než začnete fakturovat za rok 2027. Správce financí otevře <strong>Správa</strong> › <strong>Nastavení financí</strong> › <strong>Vystavitel a číslování</strong> › <strong>Daně a pravidla</strong>, pod <strong>Pravidla dokladů</strong> zvolí novější pravidla a zvolí <strong>Uložit údaje vystavovatele</strong>. Dobropisy k fakturám vystaveným podle starších pravidel připravte nejdřív. Dobropis potřebuje pravidla, podle kterých byla jeho faktura vystavena, a tato pravidla nepokrývají dobropis datovaný po 31. prosinci 2026."
     ],
     "items": [
-      "Pravidla pokrývají faktury se základní, sníženou, nulovou a osvobozenou sazbou, faktury od podnikatele, který není registrovaný k DPH, přenesenou daňovou povinnost mezi podnikateli v EU, vývoz mimo působnost DPH a místní přepočet DPH u faktury v cizí měně.",
+      "Pravidla EU a UK pokrývají základní, snížené a nulově zdaněné faktury, faktury od firmy, která není plátcem DPH, přenesenou daňovou povinnost mezi firmami v EU, vývozy mimo předmět DPH a místní přepočet DPH u faktury v cizí měně. Starší pravidla UK a Česka pokrývají jen tuzemské faktury se základní sazbou nebo od firmy, která není plátcem DPH. Osvobozená plnění nejsou pokryta.",
       "Možnosti označené <strong>(nepodporováno)</strong>, například účetnictví na hotovostní bázi, paušální režim, marže, skupiny DPH, samofakturace a Severní Irsko, nelze použít k vystavení dokladu.",
       "Spojené království: základní sazba DPH také vyžaduje datované zásady určení okamžiku plnění s důkazem. Tato stránka ukáže, zda je zaznamenána, a nemůže ji doplnit. Bez ní nelze vystavit fakturu pro Spojené království se základní sazbou.",
       "Česká republika: osoby odpovědné za transakci a za účetní zápis každá zaznamenají prohlášení, než lze doklad vystavit.",
-      "Kde země vyžaduje strukturované elektronické faktury, karta to uvede. Před spoléháním na PDF tam to zkontrolujte."
+      "Kde země vyžaduje strukturované elektronické faktury, karta to uvádí a Nessie nemůže fakturu připravit jako PDF. U tuzemských faktur od plátců DPH to Nessie uplatňuje pro Německo a Slovensko od 1. ledna 2027."
     ]
   },
   "drafts": {
@@ -118,7 +119,7 @@
       "Otevřete vystavený opravný doklad v <strong>Finance</strong> › <strong>Dobropisy</strong>. Zvolte <strong>Přiřadit k faktuře</strong>, chcete-li kredit použít, nebo <strong>Zaznamenat provedené vrácení</strong> u peněz, které jste již vrátili."
     ],
     "after": [
-      "Vystavení opravného dokladu, jeho použití a vrácení peněz jsou samostatné kroky. Kredit, který není přiřazen, fakturu nezaplatí a záznam o vrácení neposílá žádné peníze."
+      "Pokud Nessie odmítne datum dobropisu, přečtěte si výše oddíl o pravidlech země. Vystavení dobropisu, jeho uplatnění a vrácení peněz jsou samostatné kroky. Kredit, který jste nepřiřadili, nezaplatí fakturu a záznam o vrácení peněz žádné peníze neodešle."
     ]
   },
   "payments": {

@@ -178,13 +178,16 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
         }] : [] })
       }
       if (path === '/api/v1/comms/voice/telephone/calls') {
-        if (req.method === 'GET') return direct({ calls: voiceCalls })
+        if (req.method === 'GET') {
+          const numberId = url.searchParams.get('numberId')
+          return direct({ calls: numberId ? voiceCalls.filter((call) => call.numberId === numberId) : voiceCalls })
+        }
         if (req.method === 'POST') {
           const source = sms.state.numbers.find((number) => number.id === body.numberId)
           if (!source?.voiceAllowed) throw Object.assign(new Error('Calls are off.'), { status: 409 })
           const existing = voiceCalls.find((call) => call.idempotencyKey === body.idempotencyKey)
           if (existing) return direct({ id: existing.id, state: existing.status })
-          const call = { id: crypto.randomUUID(), idempotencyKey: body.idempotencyKey,
+          const call = { id: crypto.randomUUID(), idempotencyKey: body.idempotencyKey, numberId: source.id,
             direction: 'outbound', fromNumber: source.number, toNumber: body.to,
             status: 'ringing', billingState: 'reserved', dispatchState: 'accepted',
             createdAt: new Date().toISOString(), answeredAt: null, endedAt: null,

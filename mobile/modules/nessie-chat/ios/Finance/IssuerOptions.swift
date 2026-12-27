@@ -436,7 +436,7 @@ let issuerLaws = [
         "following month. Cash/card invoices require ZDavPR fiscal confirmation"
   ]),
   IssuerLaw([
-    "SK", "eInvoicingPdfAllowed", "23",
+    "SK", "eInvoicingPdfAllowed 2027-01-01", "23",
     "19%, 5%",
     "SK2022749619",
     "IČO (27082440)",
@@ -449,4 +449,9 @@ let issuerLaws = [
     "Zákon č. 222/2004 Z. z. § 73: within 15 days of supply; intra-EU by 15th of " +
         "following month"
   ])
+]
+
+let issuerRuleDates = [
+  "v1": "2026-01-01 2026-12-31",
+  "v2": "2026-01-01 2027-12-31"
 ]

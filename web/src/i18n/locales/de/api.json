@@ -213,7 +213,7 @@
         "who": "Mitglieder. Manche Änderungen brauchen Administratoren oder Plattformbetreiber."
       },
       "workPlanning": {
-        "covers": "Angebundene externe Boards, Ziele, Batch-Aufgabensätze und geteilte Boards.",
+        "covers": "Von außen angebunden: Boards, Ziele, Stapelaufträge und geteilte Boards.",
         "family": "Arbeitsplanung",
         "who": "Mitglieder, für Projekte, die sie öffnen können."
       },

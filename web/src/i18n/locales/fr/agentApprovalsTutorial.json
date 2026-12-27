@@ -24,7 +24,7 @@
     "steps": [
       "En haut de la page de l’agent, appuyez sur <strong>Ouvrir la conversation</strong>. Envoyez ceci, en mettant votre adresse à la place de [your address] : « Envoie un e-mail à [your address] avec pour objet Votre commande traiteur. Dis que nous livrerons 20 déjeuners vendredi à 12 h, et signe-le au nom du café. »",
       "Attendez la carte intitulée <strong>E-mail à envoyer</strong>. Lisez à qui il est destiné, l’objet et le message. Rien n’a encore été envoyé.",
-      "Appuyez sur <strong>Envoyer l’e-mail</strong>. La carte se ferme, Rédacteur de menu poursuit son travail et l’e-mail part vers votre adresse."
+      "Appuyez sur <strong>Envoyer l’e-mail</strong>. La carte passe à <strong>Action approuvée</strong>, Menu writer poursuit son travail et l’e-mail part vers votre adresse."
     ],
     "after": [
       "Une carte à laquelle personne ne répond expire au bout de 30 minutes, et rien n’est envoyé."
@@ -34,13 +34,13 @@
     "title": "3. En refuser un",
     "steps": [
       "Dans la même conversation, envoyez : « Envoie à nouveau un e-mail à la même adresse pour dire que la livraison est désormais gratuite. » Une nouvelle carte <strong>E-mail à envoyer</strong> apparaît.",
-      "Appuyez sur <strong>Annuler</strong>. La carte se ferme et l’e-mail n’est pas envoyé. Pour obtenir un autre message, indiquez à Rédacteur de menu ce qu’il faut changer."
+      "Appuyez sur <strong>Annuler</strong>. La carte passe à <strong>Refusé</strong> et l’e-mail n’est pas envoyé. Pour obtenir un autre message, dites à Menu writer ce qu’il doit changer."
     ]
   },
   "history": {
     "title": "4. Retrouver vos décisions",
     "text": [
-      "La carte ne reste pas dans la conversation une fois que vous y avez répondu. Le journal d’audit conserve la trace."
+      "La carte reste dans la conversation et indique la décision prise. Sur le web, elle indique aussi qui a décidé et quand. Le journal d’audit conserve l’historique complet."
     ],
     "steps": [
       "Ouvrez <strong>Admin</strong>, puis <strong>Sécurité</strong>, puis <strong>Journal d’audit</strong>. Cela nécessite un propriétaire ou un administrateur de l’organisation.",

@@ -51,6 +51,7 @@
     "phoneApps": {
       "title": "Las apps para teléfono",
       "items": [
+        "Las apps de iPhone, iPad y Android todavía no están disponibles: solo tienen una versión de prueba las personas que la han recibido.",
         "Tras actualizar a las nuevas apps para teléfono, todos inician sesión una vez más. Eliminar y reinstalar una app también cierra la sesión.",
         "Un teléfono admite hasta seis cuentas; las añades y cambias en el menú de cuenta. Al cerrar sesión se quitan del teléfono los datos guardados y las notificaciones de esa cuenta.",
         "Las apps guardan una copia de chats, proyectos, tickets, documentos, tablas, paneles, listas de Clientes y Familia, así que las pantallas se abren al instante y luego se actualizan.",
@@ -98,7 +99,7 @@
         },
         {
           "term": "Automatizaciones",
-          "meaning": "Se detiene una tarea programada, falla una ejecución de un flujo de trabajo, un trabajo por lotes necesita atención, una fuente de tablero deja de sincronizarse o un disparador de ticket necesita acceso de máquina."
+          "meaning": "Una tarea programada se detiene, una ejecución de flujo de trabajo falla, un trabajo por lotes necesita atención o una fuente de tablero deja de sincronizarse."
         },
         {
           "term": "Ordenadores y programación",
@@ -127,7 +128,7 @@
         "Pulsa <strong>Enviar comentarios</strong>."
       ],
       "text": [
-        "Los comentarios se registran como una incidencia de GitHub que lleva tu nombre y tu dirección de correo. Por defecto van al repositorio público de Nessie, así que no escribas nada privado en ellos. El archivo adjunto no se copia allí, solo su nombre."
+        "Tu título y tus detalles se registran como una incidencia de GitHub, por defecto en el repositorio público de Nessie, así que no escribas nada privado en ellos. La incidencia no lleva tu nombre, tu correo electrónico ni tu organización. Un archivo adjunto se queda en Nessie; ni el archivo ni su nombre se copian a GitHub."
       ],
       "after": [
         "<strong>Tus comentarios</strong> enumera lo que has enviado. <strong>Enviado a GitHub</strong> tiene un enlace <strong>Ver incidencia</strong>. <strong>Registrado</strong> significa que Nessie lo guardó sin abrir una incidencia, y <strong>Error al enviar</strong> significa que no se pudo abrir, aunque Nessie conservó tu texto."

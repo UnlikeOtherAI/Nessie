@@ -15,7 +15,7 @@
     "title": "Bevor Sie beginnen",
     "items": [
       "Sie müssen Mitglied der Unterhaltung sein, und sie braucht mindestens eine weitere Person. Eine Notiz an sich selbst hat keine Anruf-Schaltfläche.",
-      "In einer Unterhaltung mit einem Agenten heißt die Schaltfläche <strong>Assistenten anrufen</strong>. Das ist ein Sprachanruf mit dem Agenten. Siehe <voice>Sprachanrufe</voice>.",
+      "In einer Unterhaltung mit einem Agenten startet die Schaltfläche einen Sprachanruf mit diesem Agenten. In Ihrer Unterhaltung mit dem persönlichen Assistenten steht dort <strong>Assistenten anrufen</strong>; bei jedem anderen Agenten steht <strong>Sprachanruf</strong>. Siehe <voice>Sprachanrufe</voice>.",
       "Ihr Team braucht einen Anrufdienst, und manche Dienste brauchen ein verbundenes Konto von Ihnen. Siehe die Abschnitte unten."
     ]
   },

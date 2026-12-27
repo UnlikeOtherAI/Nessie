@@ -186,6 +186,17 @@ of the tenant wildcard. The manifest rules are tested by
 
 ## Automatic updates
 
+**No update feed is served today (checked 26 December 2026).** The updater reads
+`latest.json` from build1, which is offline, and the public GitHub repository has
+no release that carries one. The installers on nessie.works/download are edge
+builds, which have no updater. A failed check shows nothing, so the app keeps
+working. To bring updates back, publish a signed `latest.json` and the archives
+and signatures it names at an address anyone can read, then put that address in
+`desktop/src-tauri/tauri.direct-updater.conf.json`, its test in
+`desktop/src-tauri/src/lib.rs`, `scripts/release-metadata.mjs` and
+`mobile/src/config.ts`. `scripts/publish-downloads.mjs` uploads installers only;
+it does not upload `latest.json`, `.sig` files or the Mac `.app.tar.gz` archives.
+
 Only direct downloads participate in this mechanism. The direct macOS DMGs,
 Windows **NSIS** installer, and Linux **AppImage** compile Tauri's updater with
 an immutable GitHub Release endpoint and a compiled public signing key. At

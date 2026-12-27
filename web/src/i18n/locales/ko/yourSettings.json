@@ -197,7 +197,7 @@
       "title": "프로필 사진 바꾸기",
       "steps": [
         "<strong>내 설정</strong> → <strong>프로필</strong>을 여세요.",
-        "<strong>프로필 사진</strong> 아래에서 <strong>사진 업로드</strong> 또는 <strong>사진 교체</strong>를 누르고, 5MB 이하의 PNG, JPG 또는 WebP 파일을 고르세요.",
+        "<strong>프로필 사진</strong> 아래에서 <strong>사진 업로드</strong>를 누르고 최대 5MB의 PNG, JPG 또는 WebP 파일을 고르세요.",
         "사진을 끌어서 위치를 옮기고, 슬라이더로 확대하세요. <strong>사진 저장</strong>을 누르세요."
       ],
       "after": [

@@ -105,7 +105,7 @@ export const readAgentComputers = async (
 export const agentAccessTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_agent_access_set', title: 'Change what an agent can reach', effect: 'write',
-    description: 'Change an agent\'s tools or its cloud browser, as its Access tab does. `tools` switches '
+    description: 'Change an agent\'s tools or its cloud browser, as Advanced → Access on its page does. `tools` switches '
       + 'ordinary tools by policy key for anybody who may edit the agent. `grants` switches explicit-grant tools '
       + 'and `browser` turns the cloud browser on or off; both are an organisation owner\'s or admin\'s, and a '
       + 'computer\'s own tools are changed with nessie_agent_computer_access_set. Explicit grants are saved first, '

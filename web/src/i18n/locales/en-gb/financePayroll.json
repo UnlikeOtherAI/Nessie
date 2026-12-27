@@ -8,7 +8,7 @@
   "where": {
     "title": "Where to find it",
     "items": [
-      "In your team, open <strong>Finance</strong>. Choose <strong>Payroll</strong> for pay runs, <strong>People on payroll</strong> for people and contracts, and <strong>Time and absences</strong> for hours and leave.",
+      "In your team, open <strong>Finance</strong>. Choose <strong>Payroll</strong> for pay runs, <strong>People on payroll</strong> for people and contracts, and <strong>Time and absences</strong> for hours and leave. If your team has more than one business, pay runs, people and employers are those of the business you chose on the Finance overview, named at the top, while <strong>Time and absences</strong> covers the whole team.",
       "Your own payslips, details and hours are in <strong>Finance</strong> › <strong>My pay and expenses</strong>.",
       "Employers, departments, approval rules and payroll roles are in <strong>Finance settings</strong>, which you open from the Finance menu or under <strong>Admin</strong>."
     ]
@@ -121,7 +121,7 @@
   "import": {
     "title": "Import people, hours or pay amounts",
     "text": [
-      "Paste cells or choose a UTF-8 CSV, TSV or single-sheet XLSX file with column headings. A file can hold up to 200 rows, 32 columns and 256 KiB. Save formulas as values first."
+      "Paste cells or choose a UTF-8 CSV, TSV or single-sheet XLSX file with column headings. A file can hold up to 200 rows, 32 columns and 256 KiB. Save formulas as values first. If your team has more than one business, files go into the default business’s payroll only, so choose that business on the Finance overview before you import."
     ],
     "steps": [
       "For people and contracts, open <strong>People on payroll</strong> and choose <strong>Import people</strong>. For figures from your payroll provider, open a draft pay run and choose <strong>Bring in amounts</strong>.",

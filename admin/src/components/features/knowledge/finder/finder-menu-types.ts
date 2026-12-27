@@ -1,10 +1,7 @@
 import type { FinderPageAction } from './useFinderPageActions'
 import type { HTMLAttributes, ReactNode } from 'react'
 import type { SidebarMenuAction } from '../../../shared/sidebar-menu/model'
-import type {
-  KnowledgeAccessSummary,
-  KnowledgeIndexingState,
-} from '@nessie/schemas'
+import type { KnowledgeAccessSummary } from '@nessie/schemas'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import type { GetInfoTarget } from './GetInfoDialog'
 import type { FinderRowRename } from './RenameRow'
@@ -116,7 +113,6 @@ export type FinderDialogState =
       target: GetInfoTarget
       pageId?: string
       spaceId?: string
-      indexing?: KnowledgeIndexingState
     }
   | {
       kind: 'share'

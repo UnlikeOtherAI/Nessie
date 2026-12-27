@@ -68,7 +68,7 @@
     ],
     "after": [
       "Opstillingen gemmes ved slutningen af hvert træk eller hver størrelsesændring: linjen under titlen siger <strong>Gemmer…</strong>, derefter <strong>Gemt</strong>. <strong>Færdig</strong> forlader blot redigeringen, så der er intet at gemme eller kassere. Hvis nogen andre ændrede dashboardet, mens du arrangerede det, siger linjen <strong>Opdateret af nogen andre lige nu</strong>, og dashboardet indlæses igen med deres ændring.",
-      "Et dashboard har en separat opstilling til brede, mellemstore og telefonbredde skærme. Du arrangerer den, du kigger på.",
+      "Et dashboard gemmer en særskilt opstilling til brede, mellemstore og smalle skærme på telefon. Du opstiller den, du ser på. <strong>Rediger</strong> og omdøbning tilbydes personen, der oprettede dashboardet, dem der har fået redigeringsadgang, og organisationens ejere og administratorer. Alle andre kan kun læse det.",
       "Et dashboard åbnet ved siden af en samtale arrangeres på samme måde, med <strong>Redigér opstilling</strong> og <strong>Færdig</strong>.",
       "Du kan også arrangere et dashboard i telefon- og tabletapps: vælg <strong>Redigér</strong> i menuen øverst til højre, og træk så en widget i dens håndtag, eller brug valgene for flytning og størrelse i dens menu. En telefon viser én kolonne, hvor du ændrer widgets' rækkefølge og højde; på en bredere skærm kan du også ændre deres bredde og stille dem side om side."
     ]
@@ -196,7 +196,7 @@
       "Skriv det nye navn, og tryk på Enter. Escape beholder det gamle navn. I apps til telefon og tablet vælger du <strong>Omdøb dashboard</strong> i menuen øverst til højre."
     ],
     "after": [
-      "Det er kun den person, der oprettede dashboardet, samt organisationsejere og -administratorer, der kan omdøbe det. Dashboards i et arkiveret projekt kan ikke omdøbes."
+      "Omdøbning er for personen, der oprettede dashboardet, dem der har fået redigeringsadgang, og organisationens ejere og administratorer. Dashboards i et arkiveret projekt kan ikke omdøbes."
     ]
   }
 }

@@ -100,7 +100,7 @@
   "signIn": {
     "mobileLaunch": "अगर आपको दोबारा साइन इन करना हो, तो ऐप साइन इन स्क्रीन खोल देता है। पूरे ऐप में टीम बदलने के लिए ऊपर दिए गए टीम चयनकर्ता का उपयोग करें। एक डिवाइस पर थीम या फ़ोकस मोड बदलने पर आपके उन दूसरे डिवाइस पर भी बदलाव दिखता है जिन पर आपने साइन इन किया है।",
     "heading": "साइन इन करना",
-    "intro": "फ़ोन या टैबलेट पर, ब्राउज़र में Nessie Cloud के साथ इस्तेमाल किया वही UnlikeOtherAI खाता उपयोग करें।",
+    "intro": "iPhone, iPad और Android ऐप अभी उपलब्ध नहीं हैं: उन्हें सिर्फ़ वही लोग इस्तेमाल कर सकते हैं जिन्हें टेस्ट बिल्ड दिया गया है। अगर आपके पास है, तो उसी UnlikeOtherAI खाते से साइन इन कीजिए जिससे आप ब्राउज़र में Nessie Cloud इस्तेमाल करते हैं।",
     "flow": "यह integration मानक OIDC के बजाय config-JWT flow है: API अपने host पर हस्ताक्षरित RS256 config दस्तावेज़ <code>GET /api/auth/sso/config</code> पर और उससे मेल खाने वाला JWKS <code>GET /.well-known/jwks.json</code> पर देती है। इसे एक बार सेट करना होता है — RSA-2048 keypair बनाएँ और <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> तथा <code>UOA_CONTACT_EMAIL</code> सेट करें; बटन एक बार दबाएँ, जिससे integration अनुरोध बनेगा; उसकी मंज़ूरी के बाद संपर्क पते पर client secret वाला एक बार इस्तेमाल होने वाला लिंक आएगा; फिर <code>UOA_CLIENT_SECRET</code> सेट करके API रीस्टार्ट करें। <code>kid</code> हर domain के लिए अलग होना चाहिए।",
     "iphoneDuo": "iPhone Duo पर Nessie को पोर्ट्रेट या लैंडस्केप में इस्तेमाल करने के लिए फ़ोन खोलें और घुमाएँ। बाहरी स्क्रीन पोर्ट्रेट में रहती है। दोनों डिस्प्ले पर सभी उपलब्ध सेक्शन साइडबार में दिखते हैं।",
     "switchHeading": "टीम बदलना",

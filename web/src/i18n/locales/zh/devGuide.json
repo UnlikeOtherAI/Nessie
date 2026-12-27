@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "手机应用中的 Dev",
-    "intro": "在手机应用中，打开<strong>更多</strong>并选择<strong>Dev</strong>。它会打开其菜单（<strong>Work</strong>、<strong>Machines</strong>、<strong>Builderella</strong>、<strong>Failing CI</strong>、<strong>DeepTest</strong>和<strong>模型偏好</strong>，然后是需要你处理的工单和进行中的工单）。在任何屏幕上下拉，即可再次查看该菜单。",
+    "intro": "iPhone、iPad 和 Android 应用尚未推出：只有获得测试版本的人才能使用。在这些应用中，打开<strong>更多</strong>并选择<strong>Dev</strong>。它会打开其菜单（<strong>Work</strong>、<strong>Machines</strong>、<strong>Builderella</strong>、<strong>Failing CI</strong>、<strong>DeepTest</strong>和<strong>模型偏好</strong>，然后是需要你处理的工单和进行中的工单）。你可以在任意屏幕上下拉，再次查看它。",
     "items": [
       "<strong>Work</strong>：在 <strong>In progress</strong>（进行中）和 <strong>Done</strong>（已完成）之间切换，并打开工单。",
       "工单：查看它的阶段、编程会话和 <strong>What happened</strong>（发生了什么），并在 <strong>Where it runs</strong>（在哪里运行）下选择平台或机器。会话在等你时，按 <strong>Answer in T3 Code</strong>（在 T3 Code 中回复）。",

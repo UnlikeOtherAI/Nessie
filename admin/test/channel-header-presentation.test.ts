@@ -228,6 +228,24 @@ test('channelCallHeaderAction enables Start a call on eligible channels and voic
   assert.ok(voiceAction)
   assert.equal(voiceAction.label, 'header.callAssistant')
   assert.equal('disabled' in voiceAction && voiceAction.disabled, false)
+
+  // Any other agent's conversation also takes a voice call, and it is not the assistant.
+  const agentAction = channelCallHeaderAction({
+    activeCall: false,
+    activeChannel: channel({ dmUserId: null }),
+    callEligible: false,
+    callMeetingUri: null,
+    callStarting: false,
+    isExternalAgentConversation: false,
+    isPersonalAssistantConversation: false,
+    onCallButton: noop,
+    t: identityT,
+    viewerUserId: VIEWER_ID,
+    voiceCallActive: false,
+    voiceCallSupported: true,
+  })
+  assert.ok(agentAction)
+  assert.equal(agentAction.label, 'header.voiceCall')
 })
 
 test('ChannelHeader delegates room title and call action to channel-header-presentation', () => {

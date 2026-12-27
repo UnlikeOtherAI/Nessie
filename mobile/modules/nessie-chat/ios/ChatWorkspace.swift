@@ -17,7 +17,10 @@ struct ChatWorkspace: View {
 
   var body: some View {
     Group {
-      if let kind = ChatNewItem(path: api.path) {
+      if ChatNewItem(path: api.path) == .website {
+        // Its sheet is the Documents one, so it needs no sheet of its own around it.
+        DocsWebsiteCreate(api: api, action: action)
+      } else if let kind = ChatNewItem(path: api.path) {
         ChatCreationSheet(api: api, kind: kind, action: action)
       } else if api.path == "/account-menu" {
         NativeChatPage(api: api, path: api.path, action: action)
@@ -218,7 +221,7 @@ enum ChatChannelSlug {
 }
 
 enum ChatNewItem: String, Identifiable {
-  case project, channel, message, ticket, clients
+  case project, channel, message, ticket, website, clients
   var id: String { rawValue }
   var cancelAction: String { self == .message ? "back" : "close" }
   init?(path: String) {
@@ -227,6 +230,7 @@ enum ChatNewItem: String, Identifiable {
     case "/compose/channel": self = .channel
     case "/compose/project": self = .project
     case "/compose/ticket": self = .ticket
+    case "/compose/website": self = .website
     case "/compose/clients-contacts", "/compose/clients-list", "/compose/clients-channel", "/compose/clients-intro":
       self = .clients
     default: return nil
@@ -334,14 +338,11 @@ struct ChatCreate: View {
   /// What the chosen visibility means for people outside the project or the channel.
   private var visibilityHelp: String {
     switch (kind == .project, visibility == "public") {
-    case (true, true): L("Anyone in the organisation can find this project and open it.")
+    case (true, true): L("Anyone in this team can find this project and open it.")
     case (true, false):
       L("Shown with a lock. People outside it see only its name and members; a member can add them.")
-    case (false, true): L("Anyone in the organisation can find this channel, read it and join.")
-    case (false, false):
-      L(
-        "Shown with a lock. People outside it see only its name and who is in it, "
-          + "and are added by someone already here.")
+    case (false, true): L("Anyone in the team can find this channel, read it and join.")
+    case (false, false): L("Shown with a lock. People outside it see only its name and can request access.")
     }
   }
   var body: some View {

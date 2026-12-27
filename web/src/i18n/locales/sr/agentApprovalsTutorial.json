@@ -24,7 +24,7 @@
     "steps": [
       "Na vrhu stranice agenta pritisnite <strong>Otvori razgovor</strong>. Pošaljite ovo, a na mestu gde piše [your address] stavite svoju adresu: „Pošalji imejl na [your address] sa naslovom Vaša narudžbina za ketering. Napiši da ćemo dostaviti 20 ručkova u petak u 12:00 i potpiši se u ime kafića.“",
       "Sačekajte karticu sa naslovom <strong>Imejl za slanje</strong>. Pročitajte kome ide, naslov i poruku. Još ništa nije poslato.",
-      "Pritisnite <strong>Pošalji imejl</strong>. Kartica se zatvara, Menu writer nastavlja, a imejl ide na vašu adresu."
+      "Pritisnite <strong>Pošalji imejl</strong>. Kartica se menja u <strong>Radnja odobrena</strong>, Menu writer nastavlja rad i imejl stiže na vašu adresu."
     ],
     "after": [
       "Kartica na koju niko ne odgovori ističe posle 30 minuta, i ništa se ne šalje."
@@ -34,13 +34,13 @@
     "title": "3. Odbijte jedan",
     "steps": [
       "U istom razgovoru pošaljite: „Pošalji imejl opet na istu adresu da kažeš da je dostava od sada besplatna.“ Pojavljuje se nova kartica <strong>Imejl za slanje</strong>.",
-      "Pritisnite <strong>Otkaži</strong>. Kartica se zatvara i imejl se ne šalje. Da biste dobili drugu poruku, recite Menu writer-u šta da promeni."
+      "Pritisnite <strong>Otkaži</strong>. Kartica se menja u <strong>Odbijeno</strong>, a imejl se ne šalje. Da biste dobili drugačiju poruku, recite Menu writer-u šta da promeni."
     ]
   },
   "history": {
     "title": "4. Pronađite svoje odluke",
     "text": [
-      "Kartica ne ostaje u razgovoru pošto odgovorite. Evidencija radnji čuva zapis."
+      "Kartica ostaje u razgovoru i kaže šta je odlučeno. Na webu kaže i ko je odlučio i kada. Dnevnik revizije čuva ceo zapis."
     ],
     "steps": [
       "Otvorite <strong>Admin</strong>, zatim <strong>Bezbednost</strong>, pa <strong>Evidencija radnji</strong>. Ovo zahteva vlasnika ili administratora organizacije.",

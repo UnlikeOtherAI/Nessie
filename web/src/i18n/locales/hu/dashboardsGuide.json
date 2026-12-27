@@ -68,7 +68,7 @@
     ],
     "after": [
       "Az elrendezés minden húzás vagy átméretezés végén mentődik: a cím alatti sor <strong>Mentés…</strong>, majd <strong>Mentve</strong> feliratot mutat. A <strong>Kész</strong> csak kilép a szerkesztésből, így nincs mit menteni vagy elvetni. Ha valaki más módosította az irányítópultot, miközben Ön rendezte, a sor megmondja: <strong>Valaki más most frissítette</strong>, és az irányítópult az ő módosításával töltődik újra.",
-      "Egy irányítópult külön elrendezést tart a széles, a közepes és a telefonszélességű képernyőkhöz. Mindig azt rendezi, amelyet éppen néz.",
+      "Az irányítópult külön elrendezést tart a széles, a közepes és a telefonos szélességű képernyőkhöz. Mindig azt rendezi el, amelyet éppen néz. A <strong>Szerkesztés</strong> és az átnevezés azt a személyt illeti, aki az irányítópultot létrehozta, bárkit, akinek szerkesztési jogot adtak rá, valamint a szervezet tulajdonosait és adminisztrátorait. Mindenki más csak megtekinti.",
       "A beszélgetés melletti irányítópultot ugyanúgy lehet rendezni, az <strong>Elrendezés szerkesztése</strong> és a <strong>Kész</strong> gombokkal.",
       "Az irányítópultot a telefonos és táblagépes alkalmazásokban is elrendezheti: válassza a jobb felső menüben a <strong>Szerkesztés</strong> lehetőséget, majd húzza az elemet a fogantyújánál, vagy használja a menüjében a mozgatás és a méret lehetőségeit. A telefon egy oszlopot mutat, ahol az elemek sorrendjét és magasságát módosíthatja; szélesebb képernyőn a szélességüket is módosíthatja, és egymás mellé helyezheti őket."
     ]
@@ -196,7 +196,7 @@
       "Írja be az új nevet, és nyomja meg az Entert. Az Escape a régi nevet tartja meg. A telefonos és táblagépes alkalmazásokban a jobb felső menüben válassza az <strong>Irányítópult átnevezése</strong> lehetőséget."
     ],
     "after": [
-      "Átnevezni az irányítópult létrehozója, valamint a szervezet tulajdonosai és rendszergazdái tudják. Egy archivált projekt irányítópultjait nem lehet átnevezni."
+      "Az átnevezés azt a személyt illeti, aki az irányítópultot létrehozta, bárkit, akinek szerkesztési jogot adtak rá, valamint a szervezet tulajdonosait és adminisztrátorait. Egy archivált projekt irányítópultjait nem lehet átnevezni."
     ]
   }
 }

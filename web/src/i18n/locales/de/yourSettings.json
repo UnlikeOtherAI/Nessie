@@ -197,7 +197,7 @@
       "title": "Ihr Profilfoto ändern",
       "steps": [
         "Öffnen Sie <strong>Ihre Einstellungen</strong> → <strong>Profil</strong>.",
-        "Wählen Sie unter <strong>Profilfoto</strong> die Option <strong>Foto hochladen</strong> oder <strong>Foto ersetzen</strong> und wählen Sie eine PNG-, JPG- oder WebP-Datei mit bis zu 5 MB.",
+        "Drücken Sie unter <strong>Profilfoto</strong> auf <strong>Foto hochladen</strong> und wählen Sie eine PNG-, JPG- oder WebP-Datei bis 5 MB.",
         "Ziehen Sie das Bild, um es zu verschieben, und verwenden Sie den Schieberegler zum Zoomen. Wählen Sie <strong>Foto speichern</strong>."
       ],
       "after": [

@@ -15,7 +15,7 @@
     "title": "Prije nego što počnete",
     "items": [
       "Morate biti član razgovora, a potrebna je barem još jedna osoba. Bilješka za sebe nema gumb za poziv.",
-      "U razgovoru s agentom gumb glasi <strong>Nazovi svog asistenta</strong>, što je glasovni poziv s agentom. Vidi <voice>glasovni pozivi</voice>.",
+      "U razgovoru s agentom gumb pokreće glasovni poziv s tim agentom. U razgovoru s vašim osobnim asistentom piše <strong>Nazovi svog asistenta</strong>; uz bilo kojeg drugog agenta piše <strong>Glasovni poziv</strong>. Vidi <voice>glasovne pozive</voice>.",
       "Vaš tim treba servis za pozive, a neki servisi traže da se poveže vaš račun. Vidi odjeljke u nastavku."
     ]
   },

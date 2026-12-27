@@ -12,6 +12,7 @@ import { TabBar } from '../../../primitives/TabBar'
 import { Pill } from '../../../primitives/Pill'
 import { DataTable } from '../../../shared/DataTable'
 import { PayrollImportHistory } from './PayrollImportHistory'
+import { useActiveFinanceEntity } from '../../../../facades/finance-entities/active-entity'
 import { PayrollTimeDoorway } from '../payroll-time/PayrollTimePage'
 import { ParticipationForm, ParticipationHistory, RunDifferences, RunGuidance, RunTotals, type ParticipationChoice } from './RunSections'
 import { StaffPayrollDetails } from './StaffPayrollDetails'
@@ -121,6 +122,8 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
   const { allowedCommands } = session.home
   const [choice, setChoice] = useState<ParticipationChoice | null>(null)
   const route = runPath(run.id)
+  // An import takes no business and writes to the default one, so it is offered only on those books.
+  const { bookIsDefault: canImport } = useActiveFinanceEntity()
   const title = [run.correctsPeriodId && t('correction'), date(run.startOn), '–', date(run.endOn)].filter(Boolean).join(' ')
   const original = usePayrollRun(run.correctsPeriodId ?? undefined, run.status === 'draft' && !!run.correctsPeriodId)
   const reviewTabs = ['people', 'changes', 'totals', 'payments', 'history'] as const
@@ -154,7 +157,7 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
     ...(eligible ? [{ id: eligible, label: t(eligible), priority: 1, primary: true,
       onSelect: () => setReview({ action: eligible, version: run.version }) }] : []),
     ...(correctable ? [{ id: 'correct', label: t('correctRun'), priority: 2, onSelect: () => { void open(route + '/correct') } }] : []),
-    ...(run.status === 'draft' && allowedCommands.includes('entry') ? [{ id: 'import', label: t('import'), priority: 2,
+    ...(canImport && run.status === 'draft' && allowedCommands.includes('entry') ? [{ id: 'import', label: t('import'), priority: 2,
       onSelect: () => { void open(route + '/import') } }] : []),
   ]}>
     {run.outsideDepartmentCount > 0 && <p>{t('outsideDepartments', { count: run.outsideDepartmentCount })}</p>}
@@ -192,7 +195,8 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
       })}</p>)}
       <ParticipationHistory run={run} />
       <RunPaymentHistory run={run} />
-      {allowedCommands.includes('entry') ? <><PayrollImportHistory runId={run.id} /><PayrollImportHistory runId={run.id} hours /></>
+      {allowedCommands.includes('entry') ? canImport
+        && <><PayrollImportHistory runId={run.id} /><PayrollImportHistory runId={run.id} hours /></>
         : !run.paperDownloads?.length && !run.participationHistory.length && <p>{t('denied')}</p>}
     </>}
     {tab === 'totals' && <RunTotals run={run} />}

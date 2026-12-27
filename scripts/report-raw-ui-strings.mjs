@@ -14,14 +14,11 @@ const checkedAttributes = new Set([
 // the directory. Remove a file when its visible copy joins the catalogs.
 const legacyExecutorUiFiles = new Set([
   'components/features/executors/ExecutorCodingAgents.tsx',
-  'components/features/executors/ExecutorDesktopCompanionPanel.tsx',
   'components/features/executors/ExecutorGrantedSuite.tsx',
-  'components/features/executors/ExecutorLocalMcpPanel.tsx',
   'components/features/executors/ExecutorMcpServers.tsx',
   'components/features/executors/ExecutorPermittedPrograms.tsx',
   'components/features/executors/ExecutorReachableFolders.tsx',
   'components/features/executors/ExecutorReviewedPolicy.tsx',
-  'components/features/executors/ExecutorRunLauncherDialog.tsx',
 ]);
 
 export const isLegacyExecutorUiFile = (file) => legacyExecutorUiFiles.has(file.replaceAll('\\', '/'));

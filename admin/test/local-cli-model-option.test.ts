@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import i18n, { initializeLocalization } from '../src/i18n/i18n'
-import { modelOptionLabel, modelOptionSearchText, modelOptionSubtitle,
+import { modelOptionDescription, modelOptionLabel, modelOptionSearchText, modelOptionSubtitle,
 } from '../src/components/features/agents/designer/model-options'
 import { pickerRowTitle } from '../src/components/features/agents/designer/model-picker-rows'
 
@@ -41,4 +41,16 @@ test('a CLI engine is named for the computer it runs on and the provider its pro
     const weights = { ...codex, localCliEngine: undefined, displayName: 'qwen3', model: 'qwen3' }
     assert.equal(modelOptionLabel(weights), 'qwen3')
   } finally { await i18n.changeLanguage(previous) }
+})
+
+test('a model on the person’s own computer says where it runs from its code, not the server’s English', () => {
+  const weights = { ...codex, localCliEngine: undefined, displayName: 'qwen3', model: 'qwen3:8b',
+    description: 'Server words.' }
+  const computer = { ...weights, localRuntime: 'nessie_computer' as const }
+  assert.equal(modelOptionDescription(computer), i18n.t('localInference.runtime.computer', { ns: 'settingsConnections' }))
+  assert.match(modelOptionSubtitle(computer), /Nessie Computer/)
+  assert.doesNotMatch(modelOptionSubtitle(computer), /Server words|executor/)
+  assert.match(modelOptionDescription({ ...weights, localRuntime: 'nessie_desktop' })!, /Nessie Desktop/)
+  // Anything without a code keeps the catalogue's own description.
+  assert.equal(modelOptionDescription(weights), 'Server words.')
 })

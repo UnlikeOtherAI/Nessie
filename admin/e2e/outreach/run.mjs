@@ -46,7 +46,7 @@ const SCREENS = [
   { headline: 'not enough SMS credit', name: 'batch-paused-credits', query: page(PAUSED) },
   { headline: 'Unconfirmed means', name: 'batch-sent', query: page(SENT) },
   { headline: 'The provider refused it', name: 'batch-sent-failed', query: page(`${SENT}?show=failed`) },
-  { headline: 'cancelled before it was sent', name: 'batch-cancelled', query: page(CANCELLED) },
+  { headline: 'this batch was cancelled', name: 'batch-cancelled', query: page(CANCELLED) },
   { headline: 'does not exist any more', name: 'batch-gone', query: page(batch(999)) },
   { dialog: 'Reading the list: 20 of 42', name: 'dialog-review-reading', open: 'Review…', query: page(DRAFT, 'state=reading') },
   { dialog: 'Send to 40 people', name: 'dialog-review', open: 'Review…', query: page(DRAFT) },
@@ -196,7 +196,7 @@ try {
       assert.equal(await tab.getByRole('table', { name: 'Recipients', exact: true })
         .getByText('Waiting', { exact: true }).count(), 0, 'settled rows follow the live batch counts')
     }
-    if (flow !== '0' && flow !== 'fields') await walkTemplateAndApproval({ open, shoot, tab, width })
+    if (flow !== '0' && flow !== 'fields') await walkTemplateAndApproval({ open, press: (name) => press(tab, name), shoot, tab, width })
     if (flow !== '0') await walkBatchFields({ open, press: (name) => press(tab, name), shoot, tab, width })
     assert.deepEqual(errors, [], `page errors at ${width}px`)
     await context.close()

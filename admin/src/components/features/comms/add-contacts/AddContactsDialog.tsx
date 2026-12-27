@@ -85,7 +85,7 @@ const AddContactsFlow = ({
   const ways = offeredWays(sources)
   const way = ways.includes(chosenWay) ? chosenWay : 'hand'
   const choice = useImportChoice({
-    canConnectHubSpot: me?.user.superAdmin ?? false, enabled: phase === 'choose' && way === 'import', scope, sources,
+    enabled: phase === 'choose' && way === 'import', scope, sources,
   })
   const [text, setText] = useState('')
   const [list, setList] = useState<ListChoice>(initialListId ? { id: initialListId, kind: 'existing' } : { kind: 'none' })
@@ -287,7 +287,7 @@ const AddContactsFlow = ({
               />
             ) : way === 'import' ? (
               <ImportSourcePanel choice={choice} disabled={busy} fileError={error && fileSource ? t(error) : undefined}
-                onLeave={onClose} scope={scope} teamId={teamId} />
+                scope={scope} />
             ) : (
               <FormField help={t('add.paste.text')} label={t('add.paste.label')}>
                 <Textarea autoFocus className="min-h-48" disabled={busy}

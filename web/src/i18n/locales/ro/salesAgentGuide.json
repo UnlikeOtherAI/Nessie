@@ -127,7 +127,7 @@
       "Deschideți <strong>Admin</strong> › <strong>Clienți</strong> și canalul de e-mail sau numărul de telefon de pe care vor pleca mesajele.",
       "Sub <strong>Agenți</strong>, apăsați <strong>Alegeți un agent</strong> și alegeți-l. Pe un canal de e-mail alegeți <strong>La cerere</strong>: „Citește și redactează doar când i se cere. Verificați e-mailul și apăsați singur Trimite.” Pe celelalte canale, același rol se numește <strong>Ajută când este cerut</strong>.",
       "Apăsați <strong>Adăugați agent</strong>. Păstrați orice agent care răspunde deja canalului; acesta doar ajută când i se cere.",
-      "În fila <strong>Acces</strong> a agentului, căutați instrumentele după <strong>client</strong> și verificați că <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> și <strong>Rewrite Client Messages</strong> sunt activate."
+      "Sub <strong>Avansat</strong> → <strong>Acces</strong> al agentului, căutați în instrumente după <strong>client</strong> și verificați că <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> și <strong>Rewrite Client Messages</strong> sunt pornite."
     ],
     "after": [
       "Instrumentele și canalul sunt doi pași separați. Cu instrumentele active, dar cu agentul neadăugat pe canal, nu are de unde să pregătească mesaje.",

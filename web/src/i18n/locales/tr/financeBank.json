@@ -16,7 +16,7 @@
   "before": {
     "title": "Başlamadan önce",
     "text": [
-      "Hesabı <financeCash>kasa defterine</financeCash> ekleyin. Eşleştirme, içe aktarma ve banka bağlamak için <strong>Muhasebeci</strong> rolü gerekir; okuyucu rolü yalnızca bakabilir. Ekibinizin birden fazla işletmesi varsa bu sayfalar varsayılan işletmeyi gösterir."
+      "Hesabı <financeCash>kasa defterine</financeCash> ekleyin. Eşleştirme, içe aktarma ve banka bağlama <strong>Muhasebeci</strong> rolü gerektirir; okuyucu yalnızca bakabilir. Ekibinizin birden fazla işletmesi varsa bu sayfalar Finans genel bakışında seçtiğiniz işletmeyi gösterir ve en üstte adını belirtir."
     ]
   },
   "connect": {

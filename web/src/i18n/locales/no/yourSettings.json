@@ -197,7 +197,7 @@
       "title": "Endre profilbildet ditt",
       "steps": [
         "Åpne <strong>Dine innstillinger</strong> → <strong>Profil</strong>.",
-        "Under <strong>Profilbilde</strong> trykker du <strong>Last opp bilde</strong> eller <strong>Bytt bilde</strong> og velger en PNG-, JPG- eller WebP-fil på inntil 5 MB.",
+        "Under <strong>Profilbilde</strong> trykker du <strong>Last opp bilde</strong> og velger en PNG-, JPG- eller WebP-fil på opptil 5 MB.",
         "Dra bildet for å flytte det, og bruk glidebryteren for å zoome. Trykk <strong>Lagre bilde</strong>."
       ],
       "after": [

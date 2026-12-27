@@ -46,7 +46,7 @@
       "Ketika pelaporan sudah dikirim, pilih <strong>Tandai sudah dikirim</strong>."
     ],
     "after": [
-      "Tenggat yang disesuaikan menampilkan tanggal baru dan tanggal menurut undang-undang. <strong>Tandai sudah dikirim</strong> hanya mencatatnya di Nessie, menghentikan pengingatnya, dan tidak dapat dibatalkan di halaman ini. Untuk menyimpan pelaporan itu sendiri sebagai bukti, tautkan dari tiket di halaman akhir bulan: lihat <ledger>Buku besar umum, laporan, dan akhir bulan</ledger>."
+      "Tenggat yang disesuaikan menampilkan tanggal barunya dan tanggal menurut undang-undang. <strong>Tandai sudah dikirim</strong> hanya mencatatnya di Nessie dan menghentikan pengingatnya. Jika Anda memilihnya secara keliru, <strong>Tandai belum dikirim</strong> membuka kembali tenggat itu beserta pengingatnya. Untuk menyimpan pelaporan itu sendiri sebagai bukti, tautkan dari tiket di halaman akhir bulan: lihat <ledger>Buku besar umum, laporan, dan akhir bulan</ledger>."
     ]
   },
   "reminders": {

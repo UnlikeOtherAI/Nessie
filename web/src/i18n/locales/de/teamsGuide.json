@@ -9,7 +9,7 @@
     "items": [
       "Ein <strong>Eigentümer</strong> oder <strong>Admin</strong> der Organisation verwaltet die Organisation und ihre Teams. Beide haben dieselben Verwaltungsrechte. Nur der Eigentümer kann die Eigentümerschaft übergeben.",
       "Ein Eigentümer oder Administrator eines Teams verwaltet die Personen dieses Teams: seine Mitglieder, Gäste und beaufsichtigten Mitglieder. Siehe <people>Personen und Anmeldung</people>.",
-      "Eine <strong>Abrechnungsverwaltung</strong> sieht das gemeinsame Guthaben der Organisation und kann Zahlungen leisten. Siehe <billing>Abrechnung</billing>."
+      "Wo Nessie <strong>Abrechnungsverwaltung</strong> schreibt, sind Organisationsinhaber oder Admins gemeint. Nur sie sehen das gemeinsame Guthaben und können Zahlungen leisten. Siehe <billing>Abrechnung</billing>."
     ]
   },
   "where": {

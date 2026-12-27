@@ -5,7 +5,8 @@ import {
   endPhoneCall, PhoneCallId, PhoneCallPlaceInput, PhoneCallTransferInput, placePhoneCall, transferPhoneCall,
 } from '../../services/voice/telephony/phone-call-actions.js'
 import {
-  listPhoneCalls, PhoneCallUsageInput, readPhoneHistory, readTeamPhoneUsage, resolvePhoneActorAccess,
+  listPhoneCalls, PhoneCallListInput, PhoneCallUsageInput, readPhoneHistory, readTeamPhoneUsage,
+  resolvePhoneActorAccess,
 } from '../../services/voice/telephony/phone-call-reads.js'
 import { clientsCall, CLIENTS_UNAVAILABLE } from '../clients-runtime.js'
 import { requireScope } from '../scopes.js'
@@ -43,10 +44,10 @@ const dispatchCall = async <T>(work: () => Promise<T>, unavailable: string) => {
 export const phoneCallTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_clients_phone_call_list', title: 'List phone calls', effect: 'read',
-    description: 'List the recent calls you can see in this team, with their statuses, durations, whether you can read their history and endedFor: credits_exhausted when Nessie ended a call because the organisation ran out of credits, time_limit at the longest a call can last, otherwise null.',
-    inputSchema: {},
-    run: (context) => withCalls(context, 'clients_read', false, ({ deps }, access) =>
-      listPhoneCalls(deps.prisma, access.actor, access.canManageTeam)),
+    description: 'List the recent calls you can see in this team, with their statuses, durations, whether you can read their history and endedFor: credits_exhausted when Nessie ended a call because the organisation ran out of credits, time_limit at the longest a call can last, otherwise null. Give numberId for one number’s recent calls.',
+    inputSchema: PhoneCallListInput.shape,
+    run: (context, input) => withCalls(context, 'clients_read', false, ({ deps }, access) =>
+      listPhoneCalls(deps.prisma, access.actor, access.canManageTeam, PhoneCallListInput.parse(input).numberId)),
   },
   {
     name: 'nessie_clients_phone_call_history_get', title: 'Read call history', effect: 'read',

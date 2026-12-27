@@ -154,7 +154,7 @@
   "signIn": {
     "title": "Prijave in gesla",
     "items": [
-      "<strong>Prijavite se enkrat.</strong> Odprite svoj pogovor s seboj, pritisnite <strong>Brskalnik</strong>, izberite <strong>Ekipa</strong> in se prijavite v račun, kot ste vajeni. Nessie vas prosi, da potrdite, da je prijava deljena z vso ekipo. Od takrat naprej agenti z dostopom do brskalnika delajo v tem računu.",
+      "<strong>Prijavite se enkrat.</strong> Odprite pogovor s seboj, pritisnite <strong>Brskalnik</strong>, izberite <strong>Ekipni</strong> in se prijavite v račun, kot ponavadi. Nessie vas prosi, da potrdite, da je prijava deljena z vso ekipo. Od takrat naprej agenti z dostopom do brskalnika delajo v tem računu. Prijave iz vašega lastnega brskalnika se ne prenesejo.",
       "<strong>Osebno ostane osebno.</strong> Izberite <strong>Osebno</strong> za svoje lastne račune. Uporabljajo se samo v vaših zasebnih pogovorih z lastnimi agenti.",
       "<strong>Gesla ostanejo pri ljudeh.</strong> Kadar stran zahteva geslo ali kodo, vas agent zanj prosi s kartico v pogovoru. Kar vtipkate, gre naravnost v polje na tej strani; agent tega ne vidi in se ne hrani v pogovoru."
     ]

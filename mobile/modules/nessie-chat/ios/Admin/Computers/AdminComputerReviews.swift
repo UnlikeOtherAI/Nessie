@@ -74,7 +74,7 @@ struct AdminComputerDrafts: View {
   }
 }
 
-/// Applying one reviewed edit to the real folder, confirmed with the current password.
+/// Applying one reviewed edit to the real folder, confirmed with the current password or a sign-in code.
 struct AdminComputerPromotionReview: View {
   let session: AdminSession
   let promotionID: String
@@ -82,6 +82,7 @@ struct AdminComputerPromotionReview: View {
   let token: String
   let done: () -> Void
   @State private var password = ""
+  @State private var challenge = AdminComputerChallenge()
   @State private var busy = false
   @State private var error = ""
 
@@ -104,23 +105,52 @@ struct AdminComputerPromotionReview: View {
         if token.isEmpty {
           NessieNotice(adminText("executors.review.missingPromotion"), tone: .danger)
         } else {
-          confirmation
+          confirmation(promotion["verificationMethod"].text)
         }
       }
     }
   }
 
-  @ViewBuilder private var confirmation: some View {
+  @ViewBuilder private func confirmation(_ method: String) -> some View {
     if !error.isEmpty { NessieNotice(error, tone: .danger) }
-    NessieFormField(adminText("executors.review.currentPassword")) {
-      NessieTextField(adminText("executors.review.currentPassword"), text: $password, isSecure: true)
-    }
-    .nessiePageMargin()
-    AdminComputerButton(title: adminText("executors.review.confirmPromotion"), busy: busy) {
-      Task { await decide("/confirm", ["confirmationToken": token, "currentPassword": password]) }
+    switch method {
+    case "password":
+      NessieFormField(adminText("executors.review.currentPassword")) {
+        NessieTextField(adminText("executors.review.currentPassword"), text: $password, isSecure: true)
+      }
+      .nessiePageMargin()
+      confirmButton { ["confirmationToken": token, "currentPassword": password] }
+    case "sso_code" where challenge.started:
+      AdminComputerCodeFields(challenge: $challenge) { Task { await send() } }
+      confirmButton { ["confirmationToken": token, "ssoVerification": challenge.verification] }
+        .disabled(!challenge.complete)
+    case "sso_code":
+      AdminComputerNote(adminText("executors.review.verifyDescription"))
+      AdminComputerButton(title: adminText("executors.review.sendCode"), busy: busy) { Task { await send() } }
+    default:
+      NessieNotice(adminText("executors.review.verificationUnsupported"), tone: .danger)
     }
     AdminComputerButton(title: adminText("executors.review.reject"), variant: .secondary) {
       Task { await decide("/reject", ["confirmationToken": token]) }
+    }
+  }
+
+  private func confirmButton(_ body: @escaping () -> [String: Any]) -> some View {
+    AdminComputerButton(title: adminText("executors.review.confirmPromotion"), busy: busy) {
+      Task { await decide("/confirm", body()) }
+    }
+  }
+
+  @MainActor private func send() async {
+    guard !busy else { return }
+    busy = true
+    error = ""
+    defer { busy = false }
+    do {
+      challenge = AdminComputerChallenge(
+        try await session.post(path + "/verification", ["confirmationToken": token]))
+    } catch let failure {
+      error = session.errorMessage(failure, fallback: adminText("executors.review.resendFailed"))
     }
   }
 
@@ -132,6 +162,7 @@ struct AdminComputerPromotionReview: View {
     do {
       try await session.post(path + tail, body)
       password = ""
+      challenge = AdminComputerChallenge()
       done()
     } catch let failure {
       error = session.errorMessage(

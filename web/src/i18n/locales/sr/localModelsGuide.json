@@ -226,13 +226,13 @@
     ]
   },
   "dictation": {
-    "title": "Локално диктирање на енглеском",
+    "title": "Lokalno diktiranje na engleskom",
     "text": [
       "U izvornoj aplikaciji Nessie otvorite <strong>Admin</strong> › <strong>AI modeli</strong> › <strong>Glas i zvuk</strong>. Ako je na vašem uređaju dostupan <strong>Lokalni engleski diktat</strong>, preuzmite njegov model i pri prvom snimanju dozvolite pristup mikrofonu. Koristite mikrofon u razgovoru za diktiranje i pregledajte tekst prije slanja.",
       "Model je preuzimanje od 663 MB i samo na engleskom. Potrebno je najmanje 2 GB slobodnog prostora i uređaj sa 64-bitnim procesorom i najmanje 8 GB memorije. Na uređaju koji ovo ne ispunjava, aplikacija to kaže i ne nudi preuzimanje.",
       "Na Mac i Windows izdanjima s opcijom <strong>Nessie Dictation</strong> u izborniku avatara izaberite je da biste otvorili prozor diktiranja. Na Macu možete potražiti i <strong>Nessie</strong> › <strong>Alati</strong> za <strong>Diktiranje</strong>. Izvorna aplikacija služi za postavljanje lokalnog diktiranja iz preglednika.",
       "Prepoznavanje se izvodi na vašem uređaju. Preuzimanje se nastavlja dok je aplikacija otvorena i nastavlja kada je ponovo otvorite. Aplikacija proverava datoteke prije nego šta model učini dostupnim.",
-      "Када је локално диктирање искључено, модел тима шаље снимак говорној услузи вашег тима. Проверите текст пре слања.",
+      "Kada je lokalno diktiranje isključeno, model tima šalje vaš snimak servisu za govor vašeg tima. Pregledajte tekst pre slanja.",
       "Na telefonu ili tabletu, <strong>Glas i zvuk</strong> ima <strong>Otvori diktiranje i istoriju</strong>. Otvara se ekran <strong>Diktiranje</strong>, gde preuzimate model i uključujete ili isključujete diktiranje pomoću <strong>Uključi diktiranje</strong>.",
       "Na Mac-u i Windows-u izaberite <strong>Isključi lokalno diktiranje</strong> pod <strong>Glas i zvuk</strong> da prestanete da koristite model, a <strong>Uključi lokalno diktiranje</strong> da se vratite. Da obrišete preuzeti model, otvorite <strong>Podešavanja</strong> › <strong>Modeli</strong> u prozoru Diktiranje i pritisnite <strong>Ukloni</strong> pored njega."
     ]

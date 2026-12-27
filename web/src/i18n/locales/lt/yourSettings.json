@@ -197,7 +197,7 @@
       "title": "Pakeisti profilio nuotrauką",
       "steps": [
         "Atidarykite <strong>Jūsų nustatymai</strong> → <strong>Profilis</strong>.",
-        "Skiltyje <strong>Profilio nuotrauka</strong> paspauskite <strong>Įkelti nuotrauką</strong> arba <strong>Pakeisti nuotrauką</strong> ir pasirinkite PNG, JPG ar WebP failą iki 5 MB.",
+        "Skiltyje <strong>Profilio nuotrauka</strong> spauskite <strong>Įkelti nuotrauką</strong> ir pasirinkite PNG, JPG ar WebP failą iki 5 MB.",
         "Vilkite paveikslėlį, kad jį perkeltumėte, ir slankikliu priartinkite. Paspauskite <strong>Išsaugoti nuotrauką</strong>."
       ],
       "after": [

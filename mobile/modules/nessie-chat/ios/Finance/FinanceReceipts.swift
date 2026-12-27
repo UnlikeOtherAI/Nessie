@@ -3,6 +3,8 @@ import SwiftUI
 
 struct FinanceReceipts: View {
   let session: FinanceSession
+  @Environment(\.financeBusinessName) private var business
+  @Environment(\.financeBusinessNames) private var businesses
   private var route: FinanceRoute { session.route }
   private var base: String { route.staff ? "expense-review" : "me/receipts" }
   private var includeEmployeeTabs: Bool { !route.staff && route.recordID == nil && !route.creating }
@@ -10,6 +12,9 @@ struct FinanceReceipts: View {
   var body: some View {
     FinanceRead(session: session, load: load) { loaded, current, refresh in
       let data = loaded.data
+      // The business that holds an opened receipt, when a staff row says so.
+      let opened = data["rows"].items.first(where: { $0.id == route.recordID })
+      let owner = route.staff ? opened?["entityId"].text ?? "" : ""
       FinanceScreen(refresh: { refresh() }, content: {
         if let recordID = route.recordID {
           if let row = data["rows"].items.first(where: { $0.id == recordID }) {
@@ -30,6 +35,12 @@ struct FinanceReceipts: View {
           inventory(data, current: current)
         }
       })
+      // A link can open a receipt that another business holds. The page is named for that business, and
+      // later pages follow it. An archived one is not named at all.
+      .environment(\.financeBusinessName, owner.isEmpty ? business : businesses[owner])
+      .task(id: businesses[owner]) {
+        if businesses[owner] != nil && current() { FinanceBusiness.choose(owner, session) }
+      }
     }
   }
 
@@ -163,6 +174,19 @@ private struct FinanceSubmission: View {
   @State private var reason = ""
   @State private var busy = false
   @State private var errorKey: String?
+  @Environment(\.financeBusinessNames) private var businesses
+
+  // A staff row says whose books hold the receipt. The file and the decision go to those books.
+  private func owned(_ path: String) -> String {
+    let owner = row["entityId"].text
+    return FinanceBookPath.named(path, owner.isEmpty ? nil : owner)
+  }
+
+  private var receiptAddress: String {
+    let address = "/finance/live/cash/receipts/" + row["receiptId"].text
+    let owner = row["entityId"].text
+    return businesses.isEmpty || owner.isEmpty ? address : address + "?entityId=" + owner
+  }
 
   var body: some View {
     NessieNotice(row["reason"].text, title: financeCopy("employee." + row["state"].text), tone: receiptTone(row))
@@ -171,12 +195,12 @@ private struct FinanceSubmission: View {
     history
     let base = session.route.staff ? "expense-review" : "me/receipts"
     FinanceDownload(session: session, title: financeCopy("cash.download"), name: row["filename"].text,
-                    path: base + "/" + row.id + "/original", current: current)
+                    path: owned(base + "/" + row.id + "/original"), current: current)
     if session.route.staff {
       if row["state"].text == "sent" { review }
       if row["state"].text == "accepted", UUID(uuidString: row["receiptId"].text) != nil {
         NessieButton(financeCopy("cash.openReceipt"), variant: .primary, fullWidth: true) {
-          if current() { session.open("/finance/live/cash/receipts/" + row["receiptId"].text) }
+          if current() { session.open(receiptAddress) }
         }.nessiePageMargin()
       }
     } else if row["state"].text == "returned" {
@@ -246,7 +270,8 @@ private struct FinanceSubmission: View {
     Task {
       defer { busy = false }
       do {
-        try await session.api.get("/api/v1/finance/expense-review/" + row.id, "POST", body)
+        let path = session.booked(owned("expense-review/" + row.id))
+        try await session.api.get("/api/v1/finance/" + path, "POST", body)
         refresh()
       } catch { errorKey = financeFailure(error) }
     }

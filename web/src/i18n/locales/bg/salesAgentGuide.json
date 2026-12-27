@@ -127,7 +127,7 @@
       "Отворете <strong>Admin</strong> › <strong>Clients</strong> и имейл канала или телефонния номер, от който ще излизат съобщенията.",
       "Под <strong>Агенти</strong> натиснете <strong>Избери агент</strong> и го изберете. При имейл канал изберете <strong>При поискване</strong>: „Чете и изготвя при поискване. Прегледайте имейла и натиснете Изпрати сами.“ При другите канали същата роля се нарича <strong>Помага при поискване</strong>.",
       "Натиснете <strong>Добави агент</strong>. Запазете всеки агент, който вече отговаря на канала; този помага само при поискване.",
-      "В раздела <strong>Достъп</strong> на агента потърсете в инструментите <strong>client</strong> и проверете дали <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> и <strong>Rewrite Client Messages</strong> са включени."
+      "В <strong>Разширено</strong> → <strong>Достъп</strong> на агента потърсете в инструментите <strong>client</strong> и проверете дали <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> и <strong>Rewrite Client Messages</strong> са включени."
     ],
     "after": [
       "Инструментите и каналът са две отделни стъпки. Ако инструментите са включени, а агентът не е на канала, той няма откъде да подготвя съобщения.",

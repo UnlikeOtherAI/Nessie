@@ -50,6 +50,12 @@ wrapper are materialized. The producer resolves dependencies from this
 worktree's frozen installation, including each package's nested dependencies.
 It neither consumes sibling outputs nor changes dependency identity/lockfiles.
 
+A standalone package (learning) is its own build root, where only one
+`node_modules` fits. When the package nests dependencies, that one is theirs and
+the compiler is found in the installation above the build root. Learning nests
+Zod 4 beside the root's Zod 3; compiled against the root's, its
+`toJSONSchema` calls do not type-check.
+
 The agent producer also needs its real dev-only `@types/html-to-text@9.0.4`,
 which the consumer lock does not install. Preparation reads that dependency from
 the exact agent producer's committed lock, verifies its pinned SHA-512 registry

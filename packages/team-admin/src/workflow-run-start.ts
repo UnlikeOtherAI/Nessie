@@ -9,7 +9,7 @@ import {
   parseWorkflowConcurrency,
   withWorkflowOverlapLock,
 } from './workflow-concurrency.js'
-import { resolveInstallationPinnedGraph } from './workflow-graph-pin.js'
+import { resolveInstallationPinnedGraph, resolveInstallationSavedGraph } from './workflow-graph-pin.js'
 import { recordManualStartDelivery } from './manual-trigger-delivery.js'
 import {
   validateWorkflowRunReferences,
@@ -18,6 +18,8 @@ import {
 
 export type WorkflowRunStartInput = WorkflowRunReferenceInput & {
   input?: Record<string, unknown>
+  /** A designer test run: run the saved workflow, not the installed graph. Callers admit workflow admins only. */
+  useSavedGraph?: boolean
 }
 
 export class WorkflowRunOverlapError extends Error {
@@ -90,7 +92,9 @@ export const startWorkflowRunForActor = async (
       data: {
         installationId: installation.id,
         organizationId: installation.organizationId,
-        graphSnapshot: await resolveInstallationPinnedGraph(tx, installation.id),
+        graphSnapshot: input.useSavedGraph
+          ? await resolveInstallationSavedGraph(tx, installation.id)
+          : await resolveInstallationPinnedGraph(tx, installation.id),
         triggerId: receipt?.triggerId ?? input.triggerId,
         triggerDeliveryId: receipt?.triggerDeliveryId ?? input.triggerDeliveryId,
         parentRunId: receipt ? undefined : input.parentRunId,

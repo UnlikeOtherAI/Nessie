@@ -197,7 +197,7 @@
       "title": "Zmeňte svoju profilovú fotku",
       "steps": [
         "Otvorte <strong>Vaše nastavenia</strong> → <strong>Profil</strong>.",
-        "V časti <strong>Profilová fotka</strong> stlačte <strong>Nahrať fotku</strong> alebo <strong>Nahradiť fotku</strong> a vyberte súbor PNG, JPG alebo WebP do 5 MB.",
+        "Pod <strong>Profilová fotka</strong> stlačte <strong>Nahrať fotku</strong> a vyberte súbor PNG, JPG alebo WebP do 5 MB.",
         "Potiahnutím posuňte obrázok a posúvačom ho priblížte. Stlačte <strong>Uložiť fotku</strong>."
       ],
       "after": [

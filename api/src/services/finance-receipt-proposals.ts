@@ -7,13 +7,14 @@ import { createFinanceProposalService, type FinanceProposalDb as Db } from './fi
 import { receiptFileSha256 } from './finance-cash/receipts.js'
 import { saveFinanceCash } from './finance-cash/service.js'
 import { cashAmount, cashCurrency, dayString, FinanceCashError } from './finance-cash/values.js'
-import { financeBookKeyWhere, type FinanceTenantScope } from './finance-entities/scope.js'
+import { financeBookKeyWhere, resolveFinanceBookScope, type FinanceTenantScope } from './finance-entities/scope.js'
 
 const view = { resourceType: 'finance_cash', action: 'view' } as const
 type Command = z.infer<typeof FinanceCashPostReceiptSchema>
 
 async function postingReview(db: Db, scope: FinanceTenantScope, command: Command) {
-  const book = await db.financeCashBook.findUnique({ where: financeBookKeyWhere(scope), select: { id: true } })
+  const book = await db.financeCashBook.findUnique({
+    where: financeBookKeyWhere(await resolveFinanceBookScope(db, scope)), select: { id: true } })
   if (!book) throw new FinanceCashError('not_found')
   const bookId = book.id
   const [receipt, account] = await Promise.all([
@@ -48,6 +49,7 @@ export const receiptPostingProposals = createFinanceProposalService({
   review: FinanceCashReceiptPostingReviewSchema,
   receipt: FinanceCashReceiptProposalSchema.shape.receipt.unwrap(),
   view,
+  followsBook: true,
   normalize: command => ({ ...command,
     receiptId: command.receiptId.toLowerCase(), accountId: command.accountId.toLowerCase() }),
   readReview: postingReview,
@@ -61,9 +63,10 @@ export const receiptPostingProposals = createFinanceProposalService({
         select: { id: true } })
       await approval.complete(tx, { key, resultId, entryId: entry.id })
     },
-  }),
+  }, approval.entity),
 })
 
 export const listFinanceReceiptProposals = (db: Parameters<typeof receiptPostingProposals.list>[0],
-  actor: Parameters<typeof receiptPostingProposals.list>[1], receiptId: string) =>
-  receiptPostingProposals.list(db, actor, { path: ['intent', 'command', 'receiptId'], equals: receiptId })
+  actor: Parameters<typeof receiptPostingProposals.list>[1], receiptId: string, entityRef?: string) =>
+  receiptPostingProposals.list(db, actor, { path: ['intent', 'command', 'receiptId'], equals: receiptId },
+    { entityRef })

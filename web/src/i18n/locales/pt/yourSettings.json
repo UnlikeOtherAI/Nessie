@@ -197,7 +197,7 @@
       "title": "Alterar a sua foto de perfil",
       "steps": [
         "Abra <strong>As suas definições</strong> → <strong>Perfil</strong>.",
-        "Em <strong>Foto de perfil</strong>, carregue em <strong>Carregar foto</strong> ou <strong>Substituir foto</strong> e escolha um ficheiro PNG, JPG ou WebP até 5 MB.",
+        "Em <strong>Foto de perfil</strong>, carregue em <strong>Carregar foto</strong> e escolha um ficheiro PNG, JPG ou WebP até 5 MB.",
         "Arraste a imagem para a deslocar e use o controlo deslizante para ampliar. Carregue em <strong>Guardar foto</strong>."
       ],
       "after": [

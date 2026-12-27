@@ -36,8 +36,8 @@ export const TEAM_STRUCTURE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'the teamId channel_create needs — do not ask the user for an id, and do '
       + 'not invent one. Each row links the project as [Name](/projects/<projectId>) '
       + '— the last path segment of that link is the projectId — and names its '
-      + 'teams as "Name" (teamId=<teamId>). An organisation owner or admin sees '
-      + 'every project; anybody else sees the projects they belong to.',
+      + 'teams as "Name" (teamId=<teamId>). Only the selected team’s projects: an organisation owner '
+      + 'or admin sees all of them; anybody else sees the public ones and those they belong to.',
     parameters: {
       type: 'object',
       properties: {
@@ -92,7 +92,7 @@ export const TEAM_STRUCTURE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     personalAssistantOnly: true,
     projectOperator: true,
     description:
-      'Create a new project in the current organisation, acting as the person '
+      'Create a new project in the current team, acting as the person '
       + 'asking you with exactly their rights. They become its '
       + 'only member; nobody else is added. Any member may create one in a team '
       + 'they belong to. It is created in the team you are working in, so a name is '

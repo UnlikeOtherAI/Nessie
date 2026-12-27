@@ -15,7 +15,7 @@
     "title": "Zanim zaczniesz",
     "items": [
       "Musisz być członkiem rozmowy, a w rozmowie musi być co najmniej jedna inna osoba. Notatka do samego siebie nie ma przycisku połączenia.",
-      "W rozmowie z agentem przycisk brzmi <strong>Call your assistant</strong>, a to połączenie głosowe z agentem. Zobacz <voice>połączenia głosowe</voice>.",
+      "W rozmowie z agentem przycisk rozpoczyna połączenie głosowe z tym agentem. W rozmowie z twoim Asystentem osobistym brzmi <strong>Zadzwoń do asystenta</strong>; przy każdym innym agencie brzmi <strong>Połączenie głosowe</strong>. Zobacz <voice>połączenia głosowe</voice>.",
       "Twój zespół potrzebuje usługi połączeń, a niektóre usługi wymagają podłączenia twojego konta. Zobacz sekcje poniżej."
     ]
   },

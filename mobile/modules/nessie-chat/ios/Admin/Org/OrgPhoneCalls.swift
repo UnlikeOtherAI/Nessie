@@ -113,15 +113,14 @@ struct OrgNumberCalls: View {
   var body: some View {
     if !number["voiceAllowed"].yes { OrgNote(adminText("sms.callSelectResponder")) }
     OrgLoaded(
-      session: session, path: OrgCalls.base + "calls", failure: adminText("sms.callsLoadFailed"),
+      session: session, path: OrgCalls.base + "calls?numberId=" + number.id,
+      failure: adminText("sms.callsLoadFailed"),
       poll: { $0["calls"].items.contains { !OrgCalls.isOver($0) } ? 5 : nil }
     ) { answer, reload in
       if number["voiceAllowed"].yes, ["active", "setup"].contains(number["status"].text) { dial(reload) }
-      history(answer["calls"].items.filter { ends($0).contains(number["number"].text) }, reload)
+      history(answer["calls"].items, reload)
     }
   }
-
-  private func ends(_ call: ChatValue) -> [String] { [call["fromNumber"].text, call["toNumber"].text] }
 
   @ViewBuilder private func dial(_ reload: @escaping () -> Void) -> some View {
     let to = destination.trimmingCharacters(in: .whitespaces)

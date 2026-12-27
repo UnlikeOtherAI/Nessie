@@ -46,7 +46,7 @@
       "Når indberetningen er foretaget, vælger du <strong>Markér indsendt</strong>."
     ],
     "after": [
-      "En justeret frist viser både sin nye dato og den lovbestemte. <strong>Markér indsendt</strong> registrerer kun det i Nessie, stopper dens påmindelser og kan ikke fortrydes på denne side. Vil du beholde selve indberetningen som dokumentation, skal du knytte den fra en opgave på månedsafslutningssiden: se <ledger>Hovedbog, rapporter og månedsafslutning</ledger>."
+      "En justeret frist viser både sin nye dato og den lovpligtige dato. <strong>Markér indsendt</strong> registrerer kun det i Nessie og stopper dens påmindelser. Hvis du valgte det ved en fejl, åbner <strong>Markér ikke indsendt</strong> fristen igen med dens påmindelser. For at gemme selve indberetningen som dokumentation linker du den fra en ticket på siden for månedsafslutning: se <ledger>Hovedbog, rapporter og månedsafslutning</ledger>."
     ]
   },
   "reminders": {

@@ -97,7 +97,7 @@
     ],
     "after": [
       "<strong>Pengestrøm</strong> viser indbetalinger, betalinger og nettobevægelse i hver oprindelig valuta. Overførsler vises i kildeposteringerne og holdes ude af pengestrømmens summer. Rettelser tæller på datoen for rettelsen.",
-      "Omregnede summer bruger den kurs, der er gemt for hver posteringsdato, og oplyser, hvor mange poster der er udeladt. Knappen <strong>Indstillinger</strong> ved siden af beskeden åbner <strong>Finansindstillinger</strong> › <strong>Rapportering</strong>, hvor du kan tilføje de manglende kurser."
+      "Omregnede totaler bruger den kurs, der er gemt for hver postering efter bogføringsdato, og siger, hvor mange poster der er udeladt. Vælg <strong>Finansindstillinger › Rapportering</strong> ved siden af beskeden for at tilføje de manglende kurser. I iOS- og Android-apperne vælger du selve beskeden."
     ]
   },
   "statements": {
@@ -120,7 +120,7 @@
       "Ryd kontrollerne: <strong>Kvitteringer, der venter på postering</strong>, <strong>Ikke-matchede banklinjer</strong> og <strong>Ubogførte kilder til og med månedens udgang</strong>. Vælg en række for at åbne det, der er tilbage.",
       "Vælg <strong>Periodeafslutning</strong>, hvis du vil låse måneden i hovedbogen.",
       "For at medtage en indberetningskvittering eller et andet bevis skal det knyttes til en opgave i dette team. Vælg <strong>Knyt indberetningsbilag fra en opgave</strong>, og vælg filen.",
-      "Hvis der vises et landevalg under <strong>Pakke til</strong>, vælges et land eller <strong>Intern gennemgang</strong>. Landepakker dækker måneder i 2026.",
+      "Hvis der vises et landevalg under <strong>Pakke til</strong>, vælger du et land eller <strong>Intern gennemgang</strong>. Landepakker dækker måneder i 2026. For enhver anden måned downloader du pakken til intern gennemgang.",
       "Hvis du må eksportere løn, sæt flueben i <strong>Medtag færdiggjort lønning</strong>, så den kommer med i samme ZIP-fil.",
       "Vælg <strong>Hent månedlig ZIP</strong>."
     ],

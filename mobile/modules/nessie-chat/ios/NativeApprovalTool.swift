@@ -4,11 +4,13 @@ import SwiftUI
 /// exact arguments, and for a send the complete frozen email. Send is offered only once that email is on screen.
 struct NativeToolApproval: View {
   @EnvironmentObject private var palette: ChatPalette
+  @Environment(\.locale) private var locale
   let env: NativeApprovalEnv
   let mail: NativeMailSource?
   var conversationPath: String?
   @State private var draft: NativeMailDraft?
   @State private var draftFailed = false
+  @State private var resolverName = ""
 
   private var gate: ChatValue { env.gate }
   private var context: ChatValue { env.context }
@@ -31,9 +33,32 @@ struct NativeToolApproval: View {
       : String(format: L("approval.setup.install"), component, machine)
   }
 
+  /// An answered send's own line, once its "will receive" is no longer true.
+  private var sendAnswer: String? {
+    var status = env.approval["status"].text
+    if status == "pending" && NativeApprovalModel.isExpired(env.approval) { status = "expired" }
+    return NativeApprovalModel.answeredSendLine(tool: gate["toolName"].text, status: status)
+  }
+
+  /// Who approved or rejected an email, and when.
+  private var decision: String? {
+    guard mail != nil, let format = NativeApprovalModel.decisionFormat(env.approval) else { return nil }
+    let when = NativeApprovalTime.relative(env.approval["resolvedAt"].text, locale: locale)
+    return String(format: L(format), resolverName.isEmpty ? L("someone") : resolverName, when)
+  }
+
+  @MainActor private func readResolver() async {
+    resolverName = ""
+    let resolver = env.approval["resolverId"].text
+    guard mail != nil, !resolver.isEmpty,
+      let people = try? await env.api.get("/api/v1/identity/users") else { return }
+    resolverName = NativeApprovalModel.personName(people, id: resolver)
+  }
+
   /// Who finds out, or for an advertising operation what the press would authorise.
   private var audience: String {
     if setup { return L("approval.setup.audience") }
+    if let sendAnswer { return L(sendAnswer) }
     guard !advertising.isEmpty else { return context["audience"].text }
     return context["advertisingSpend"].yes
       ? L("This can spend money on the selected ad account. Check the account, daily budget, currency and "
@@ -90,6 +115,7 @@ struct NativeToolApproval: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
       if !headline.isEmpty && headline != env.messageText { Text(headline).font(.headline) }
+      if let decision { Text(decision).font(.caption).foregroundStyle(palette.textMuted) }
       if !audience.isEmpty { Text(audience).font(.subheadline.weight(.semibold)) }
       if !advertising.isEmpty { NativeAdvertisingTerms(env: env) }
       if !setup, !context["boundaryReason"].text.isEmpty {
@@ -118,6 +144,7 @@ struct NativeToolApproval: View {
       }
     }
     .task(id: env.id + (env.active ? "#live" : "#closed")) { await readDraft() }
+    .task(id: env.approval["resolverId"].text) { await readResolver() }
   }
 
   @ViewBuilder private var details: some View {

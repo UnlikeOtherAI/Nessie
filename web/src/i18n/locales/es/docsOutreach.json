@@ -69,7 +69,7 @@
       "Rellena <strong>Nombre</strong>, <strong>Para qué sirve</strong> y <strong>Redactada primero en</strong>, y luego pulsa <strong>Crear plantilla</strong>.",
       "Escribe la redacción para cada canal. Un texto puede tener hasta 1.600 caracteres; un correo tiene asunto y mensaje.",
       "Pulsa <strong>Añadir un idioma</strong>, o usa <strong>Traducir…</strong> en el primer idioma, para añadir los demás.",
-      "Una redacción de WhatsApp tiene <strong>Enviar para aprobación</strong> en su menú. No funciona con un número de WhatsApp conectado en <channels>Canales de Clientes</channels>."
+      "Una redacción de WhatsApp sirve para las respuestas. Un número de WhatsApp conectado en <channels>Canales de clientes</channels> no puede enviar plantillas para aprobación."
     ],
     "after": [
       "Una plantilla también puede insertarse en una respuesta de la Bandeja de entrada con <strong>Insertar plantilla</strong>."

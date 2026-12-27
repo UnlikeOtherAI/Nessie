@@ -127,7 +127,7 @@
       "Otevřete <strong>Admin</strong> › <strong>Klienti</strong> a e-mailový kanál nebo telefonní číslo, ze kterých zprávy odejdou.",
       "Pod <strong>Agenti</strong> stiskněte <strong>Vybrat agenta</strong> a zvolte ho. U e-mailového kanálu zvolte <strong>Na vyžádání</strong>: „Čte a připravuje koncepty, když je požádán. Zkontrolujte e-mail a stiskněte Odeslat sami.“ Na ostatních kanálech se stejná role jmenuje <strong>Pomáhá na vyžádání</strong>.",
       "Stiskněte <strong>Přidat agenta</strong>. Ponechte každého agenta, který už na kanál odpovídá; tento jen pomáhá na vyžádání.",
-      "Na záložce <strong>Přístup</strong> agenta vyhledejte mezi nástroji výraz <strong>client</strong> a zkontrolujte, že jsou zapnuté <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> a <strong>Rewrite Client Messages</strong>."
+      "V části <strong>Pokročilé</strong> → <strong>Přístup</strong> agenta vyhledejte v nástrojích výraz <strong>client</strong> a zkontrolujte, že jsou zapnuté <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> a <strong>Rewrite Client Messages</strong>."
     ],
     "after": [
       "Nástroje a kanál jsou dva oddělené kroky. Když jsou nástroje zapnuté, ale agent není na kanálu, nemá odkud připravovat zprávy.",

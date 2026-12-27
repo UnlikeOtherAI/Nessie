@@ -9,7 +9,7 @@
     "items": [
       "En <strong>Ejer</strong> eller <strong>Admin</strong> i organisationen styrer organisationen og dens teams. Begge har de samme administrationsrettigheder. Kun ejeren kan overdrage ejerskabet.",
       "En ejer eller administrator i ét team styrer det teams personer: dets medlemmer, gæster og overvågede medlemmer. Se <people>Personer og log ind</people>.",
-      "En <strong>faktureringsansvarlig</strong> kan se organisationens fælles kreditsaldo og foretage betalinger. Se <billing>Fakturering</billing>."
+      "Hvor Nessie skriver <strong>faktureringsansvarlig</strong>, menes en organisationsejer eller admin. Kun de kan se den fælles kreditsaldo og foretage betalinger. Se <billing>Fakturering</billing>."
     ]
   },
   "where": {

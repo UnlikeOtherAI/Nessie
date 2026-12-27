@@ -69,7 +69,7 @@
       "Töltse ki a <strong>Nevet</strong>, a <strong>Célját</strong> és az <strong>Először ebben írva</strong> mezőt, majd nyomja meg a <strong>Sablon létrehozása</strong> gombot.",
       "Írja meg a szöveget minden csatornához. Egy SMS legfeljebb 1600 karakter lehet; egy e-mailnek van tárgya és üzenete.",
       "Nyomja meg az <strong>Új nyelv hozzáadása</strong> gombot, vagy az első nyelven a <strong>Fordítás…</strong> gombot a többi hozzáadásához.",
-      "A WhatsApp-szövegek menüjében van a <strong>Jóváhagyásra küldés</strong>. Ez nem működik azzal a WhatsApp-számmal, amely a <channels>Ügyfélcsatornák</channels> alatt van csatlakoztatva."
+      "A WhatsApp-szövegek a válaszokhoz valók. A <channels>Ügyfélcsatornák</channels> alatt csatlakoztatott WhatsApp-számmal nem lehet sablonokat jóváhagyásra beküldeni."
     ],
     "after": [
       "Egy sablon a Postafiókban is beilleszthető egy válaszba a <strong>Sablon beszúrása</strong> gombbal."

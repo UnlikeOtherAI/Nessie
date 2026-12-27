@@ -12,7 +12,6 @@
   },
   "agent": {
     "loadFailed": "Couldn’t load this agent’s browser.",
-    "importLink": "to import selected Chrome sign-ins.",
     "companyAccount": "Runs on the company Browserbase account.",
     "personalAccount": "Runs on its owner’s personal Browserbase account.",
     "lastUsed": "Last used {{date}}.",
@@ -23,7 +22,6 @@
     "signedOut": "Not signed in to anything. When it needs a sign-in it will ask in chat, and you type into the browser yourself.",
     "signedInTo": "Signed in to",
     "someone": "Someone",
-    "importSelected": "Import selected Chrome sign-ins",
     "signOutReset": "Sign out & reset",
     "closeBeforeReset": "The browser is open right now. Close it first.",
     "resetDescription": "Clears every sign-in at once and starts the browser over. It does not sign the services themselves out: to do that fully, use each service’s own security page.",
@@ -45,54 +43,14 @@
     "platformAccount": "Nessie supplies the cloud browser account."
   },
   "cloud": {
-    "section": "Cloud browsers",
     "browserSection": "Browser",
-    "scope": {
-      "organization": {
-        "title": "Company account",
-        "blurb": "Connect the organisation’s cloud browser account.",
-        "empty": "No company account is connected, so only people with their own account can browse."
-      },
-      "team": {
-        "title": "Team account",
-        "blurb": "Connect a cloud browser account for this team. It sits between the company account and people’s own, and agents working for this team use it by default.",
-        "empty": "No team account is connected, so this team falls back to the company account or to people’s own."
-      },
-      "user": {
-        "title": "Your account",
-        "blurb": "Connect your own cloud browser account. It powers only the runs you start, and the free tier is enough to try this out.",
-        "empty": "Connect your own account to let your agents browse before the company subscribes."
-      }
-    },
-    "health": {
-      "authFailed": "The saved key was rejected. Replace it to start browsing again.",
-      "unreachable": "The cloud browser could not be reached the last time an agent tried.",
-      "disabled": "Saved sign-ins remain in your account. Reconnect to use them again.",
-      "attention": "This connection needs attention."
-    },
     "loading": "Loading…",
-    "project": "Project",
     "connected": "Connected",
-    "minutesUsed_one": "{{count}} browser minute used",
-    "minutesUsed_other": "{{count}} browser minutes used",
-    "noTimeUsed": "no browser time used yet",
     "needsAttention": "Needs attention",
     "disconnected": "Disconnected",
     "disconnect": "Disconnect",
-    "disconnectHelp": "Disconnecting deletes the stored key but keeps saved browser sign-ins in Browserbase. Any browsers still open must be closed first, because nothing could tell Browserbase to stop them afterwards.",
-    "disconnectWarning": "Agents will not be able to open a browser through this account until it is reconnected. Saved browser sign-ins stay in Browserbase.",
     "disconnectTitle": "Disconnect this Browserbase account?",
     "disconnectFailed": "Could not disconnect. Check running browsers, pending billing and saved browser cleanup.",
-    "saveFailed": "Could not save that.",
-    "openNow_one": "{{count}} open now",
-    "openNow_other": "{{count}} open now",
-    "minutesUsed_few": "{{count}} browser minutes used",
-    "minutesUsed_many": "{{count}} browser minutes used",
-    "openNow_few": "{{count}} open now",
-    "openNow_many": "{{count}} open now",
-    "minutesUsed": "{{count}} browser minutes used",
-    "openNow": "{{count}} open now",
-    "ownerOnly": "Only the organisation owner or admin can connect, replace or disconnect this account.",
     "accountsLoadFailed": "Could not check saved browser accounts. Try again before reconnecting."
   },
   "connection": {
@@ -237,28 +195,6 @@
     },
     "denied": "You no longer have access to this browser. Ask the agent owner to enable Browser.",
     "terminal": "This browser has closed. Open a new browser from this agent’s conversation."
-  },
-  "import": {
-    "title": "Import selected Chrome sign-ins",
-    "description": "Chrome asks for its own per-site consent. Nessie never receives your Chrome profile.",
-    "destination": "Destination: {{agent}} in its private home.",
-    "retention": "Retention: selected cookies stay in this private browser until you reset or revoke them.",
-    "expiry": "Request expiry: five minutes. Only the sites below are offered to Chrome.",
-    "executorLabel": "Your computer",
-    "executorPlaceholder": "Choose one of your computers",
-    "originsLabel": "Exact HTTPS sites",
-    "originsPlaceholder": "https://accounts.example.com",
-    "originsHelp": "One exact origin per line, up to 20. Redirects and other sites are not selected here.",
-    "helperNotVerified": "Nessie has not verified the helper yet. After requesting, open the installed Chrome extension on this computer. If it is not installed or does not answer, cancel this five-minute request and sign in by hand instead.",
-    "waiting": "Waiting for Chrome helper · expires in {{time}}.",
-    "imported": "Selected Chrome cookies were imported into this private browser.",
-    "failed": "The import did not complete{{error}}. You can refresh after checking the helper.",
-    "errorCode": " ({{code}})",
-    "cancelling": "Cancelling…",
-    "cancel": "Cancel import",
-    "requesting": "Requesting…",
-    "request": "Request Chrome import",
-    "requestFailed": "The import request failed. Check the Chrome helper and try again."
   },
   "grant": {
     "label": "Browser",

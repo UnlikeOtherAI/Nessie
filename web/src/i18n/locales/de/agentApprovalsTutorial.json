@@ -24,7 +24,7 @@
     "steps": [
       "Drücken Sie oben auf der Seite des Agenten auf <strong>Unterhaltung öffnen</strong>. Senden Sie Folgendes und ersetzen Sie [your address] durch Ihre eigene Adresse: „Schreiben Sie eine E-Mail an [your address] mit dem Betreff Ihre Cateringbestellung. Schreiben Sie, dass wir am Freitag um 12:00 Uhr 20 Mittagessen liefern, und unterschreiben Sie im Namen des Cafés.“",
       "Warten Sie auf die Karte mit der Überschrift <strong>Zu sendende E-Mail</strong>. Lesen Sie, an wen sie geht, den Betreff und die Nachricht. Noch wurde nichts gesendet.",
-      "Drücken Sie <strong>E-Mail senden</strong>. Die Karte schließt sich, Menu writer arbeitet weiter und die E-Mail geht an Ihre Adresse."
+      "Drücken Sie <strong>E-Mail senden</strong>. Die Karte wechselt zu <strong>Aktion genehmigt</strong>, Menu writer arbeitet weiter und die E-Mail geht an Ihre Adresse."
     ],
     "after": [
       "Eine Karte, auf die niemand antwortet, läuft nach 30 Minuten ab, und dann wird nichts gesendet."
@@ -34,13 +34,13 @@
     "title": "3. Eine ablehnen",
     "steps": [
       "Senden Sie in derselben Unterhaltung: „Schreiben Sie noch einmal an dieselbe Adresse, dass die Lieferung ab jetzt kostenlos ist.“ Eine neue Karte <strong>Zu sendende E-Mail</strong> erscheint.",
-      "Drücken Sie <strong>Abbrechen</strong>. Die Karte schließt sich und die E-Mail wird nicht gesendet. Für eine andere Nachricht sagen Sie Menu writer, was sich ändern soll."
+      "Drücken Sie <strong>Abbrechen</strong>. Die Karte wechselt zu <strong>Abgelehnt</strong>, und die E-Mail wird nicht gesendet. Um eine andere Nachricht zu bekommen, sagen Sie Menu writer, was geändert werden soll."
     ]
   },
   "history": {
     "title": "4. Ihre Entscheidungen finden",
     "text": [
-      "Die Karte bleibt nach Ihrer Antwort nicht in der Unterhaltung. Das Auditprotokoll hält den Nachweis fest."
+      "Die Karte bleibt in der Unterhaltung und zeigt, was entschieden wurde. Im Web steht außerdem, wer und wann entschieden hat. Das Audit-Protokoll bewahrt den vollständigen Nachweis auf."
     ],
     "steps": [
       "Öffnen Sie <strong>Admin</strong>, dann <strong>Sicherheit</strong>, dann <strong>Auditprotokoll</strong>. Dafür brauchen Sie die Rolle Organisationsinhaber oder Administrator.",

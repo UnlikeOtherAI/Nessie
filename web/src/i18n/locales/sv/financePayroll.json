@@ -8,7 +8,7 @@
   "where": {
     "title": "Så hittar du det",
     "items": [
-      "Öppna <strong>Ekonomi</strong> i ditt team. Välj <strong>Lön</strong> för löneomgångar, <strong>Personer i löneunderlaget</strong> för personer och anställningsavtal och <strong>Tid och frånvaro</strong> för arbetstid och ledighet.",
+      "I ditt team öppnar du <strong>Ekonomi</strong>. Välj <strong>Lön</strong> för lönekörningar, <strong>Personer i löneunderlaget</strong> för personer och anställningsavtal och <strong>Tid och frånvaro</strong> för arbetstid och ledighet. Om ditt team har fler än ett företag gäller lönekörningar, personer och arbetsgivare det företag du valde på ekonomiöversikten, med namnet högst upp, medan <strong>Tid och frånvaro</strong> omfattar hela teamet.",
       "Dina egna lönebesked, uppgifter och timmar finns under <strong>Ekonomi</strong> › <strong>Min lön och utlägg</strong>.",
       "Arbetsgivare, avdelningar, godkännanderegler och löneroller finns under <strong>Ekonomiinställningar</strong>, som du öppnar från Ekonomi-menyn eller under <strong>Admin</strong>."
     ]
@@ -121,7 +121,7 @@
   "import": {
     "title": "Importera personer, timmar eller lönebelopp",
     "text": [
-      "Klistra in celler eller välj en UTF-8-fil i formatet CSV, TSV eller XLSX med ett enda blad och kolumnrubriker. En fil kan innehålla upp till 200 rader, 32 kolumner och 256 KiB. Spara formler som värden först."
+      "Klistra in celler eller välj en UTF-8-fil i CSV-, TSV- eller XLSX-format med ett enda blad och kolumnrubriker. En fil kan innehålla upp till 200 rader, 32 kolumner och 256 KiB. Spara formler som värden först. Om ditt team har fler än ett företag går filerna bara till standardföretagets lön, så välj det företaget på ekonomiöversikten innan du importerar."
     ],
     "steps": [
       "För personer och anställningsavtal öppnar du <strong>Personer i löneunderlaget</strong> och väljer <strong>Importera personer</strong>. För siffror från din lönetjänstleverantör öppnar du en omgång i utkast och väljer <strong>Hämta in belopp</strong>.",

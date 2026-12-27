@@ -53,7 +53,7 @@
         "<strong>Pe disc</strong> apare când elementul ocupă mai mult spațiu decât dimensiunea lui, de exemplu pentru că sunt păstrate versiuni anterioare.",
         "<strong>Partajare</strong> spune pe scurt cine îl poate vedea.",
         "<strong>Search</strong> spune <strong>Searchable</strong>, <strong>Indexing…</strong> sau <strong>Preparing search…</strong>. Pentru un dosar numără ce poate fi căutat, ce este încă în indexare și ce nu este indexat.",
-        "<strong>Indexarea a eșuat</strong> înseamnă că Nessie nu l-a putut citi. Apăsați <strong>Încearcă din nou</strong> sau alegeți <strong>Reîncearcă indexarea</strong> din meniul elementului, dacă îl puteți edita.",
+        "<strong>Indexarea a eșuat</strong> înseamnă că Nessie nu l-a putut citi. Apăsați <strong>Încearcă din nou</strong> aici sau alegeți <strong>Reîncearcă indexarea</strong> din meniul elementului, dacă îl puteți edita.",
         "<strong>Neindexat</strong> dă motivul: documentul este încă o ciornă, fișierul este de un tip care nu poate fi căutat, depășește 128 MiB, nu s-a găsit text în el sau un spreadsheet nu are încă o versiune salvată."
       ]
     },
@@ -77,7 +77,7 @@
       "steps": [
         "Deschideți Documente și alegeți <strong>Nou</strong> → <strong>Spațiu…</strong>, sau apăsați <strong>+</strong> lângă <strong>Spații</strong> din arbore.",
         "Dați-i un <strong>Nume</strong>.",
-        "Alegeți <strong>Vizibilitate</strong>. <strong>Organizație</strong> îl deschide pentru toată lumea din echipă, iar <strong>Proiect</strong> pentru toată lumea dintr-un proiect. Spațiile <strong>Privat</strong>, <strong>Echipă</strong> și <strong>Canal</strong> sunt deschise doar persoanelor și agenților pe care îi adăugați.",
+        "Alegeți <strong>Vizibilitate</strong>. <strong>Organizație</strong> îl deschide pentru toți din echipă, iar <strong>Proiect</strong> pentru toți dintr-un singur proiect. Spațiile <strong>Privat</strong> și <strong>Canal</strong> sunt deschise doar pentru dvs. și pentru persoanele și agenții pe care îi adăugați. Un spațiu <strong>Echipă</strong> se deschide și agenților care lucrează în canalele echipei.",
         "Bifați orice <strong>Agenți</strong> care trebuie să poată citi și scrie în el.",
         "Apăsați <strong>Creați spațiu</strong>."
       ]
@@ -413,7 +413,7 @@
         "Enter deschide elementul. Dreapta deschide un dosar, iar Stânga revine.",
         "Scrieți începutul unui nume ca să săriți la el.",
         "F2 redenumește, Delete șterge după ce întreabă, iar Escape anulează selecția.",
-        "Ctrl+A selectează tot, Ctrl+I deschide <strong>Get Info</strong>, iar Ctrl+Shift+N creează un dosar nou. Un browser poate păstra Ctrl+Shift+N pentru el.",
+        "Ctrl+A selectează tot, iar Ctrl+I deschide <strong>Get Info</strong>. Shift+N creează un dosar nou.",
         "Shift+F10 sau tasta Menu deschide meniul elementului."
       ]
     },
@@ -533,7 +533,7 @@
         "Un agent poate verifica documentele unui proiect de fiecare dată când cineva le salvează — verificând un contract, actualizând un rezumat sau spunând unui canal ce s-a schimbat."
       ],
       "steps": [
-        "În Documente-ul unui proiect, sau într-un spațiu pe care îl poate vedea toată organizația, faceți clic dreapta pe un dosar, document sau fișier și alegeți <strong>Spuneți unui agent când se schimbă…</strong>.",
+        "În Documentele unui proiect sau într-un spațiu pe care îl pot vedea toți din echipă, faceți clic dreapta pe un dosar, document sau fișier și alegeți <strong>Spuneți unui agent când se schimbă…</strong>.",
         "Alegeți agentul și canalul în care raportează.",
         "Alegeți ce îl trezește: documente, fișiere sau ambele, la fiecare <strong>La fiecare salvare</strong> sau doar la <strong>O publicare</strong>.",
         "Stabiliți <strong>Fereastră liniștită</strong>: cât așteaptă agentul după prima salvare, astfel încât o serie de modificări să devină o singură verificare.",

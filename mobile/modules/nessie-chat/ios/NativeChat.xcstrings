@@ -1803,59 +1803,6 @@
         }
       }
     },
-    " (%@)": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " (%@)"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " (%@)"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " (%@)"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " (%@)"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " (%@)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " (%@)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " (%@)"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " (%@)"
-          }
-        }
-      }
-    },
     "#%@ and its conversations disappear for everyone in it. Nothing here can bring it back.": {
       "extractionState": "manual",
       "localizations": {
@@ -4506,55 +4453,55 @@
         }
       }
     },
-    "%@ is over its budget %@, so its automations have stopped": {
+    "%@ went over its budget %@": {
       "extractionState": "manual",
       "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Limit rozpočtu pro %1$@ byl překročen %2$@ a automatizace se zastavily."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ hat %2$@ das Budget überschritten; Automatisierungen wurden angehalten"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ is over its budget %@, so its automations have stopped"
+            "value": "%@ went over its budget %@"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ is over its budget %2$@, so its automations have stopped"
+            "value": "%1$@ went over its budget %2$@"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ is over its budget %2$@, so its automations have stopped"
+            "value": "%1$@ went over its budget %2$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ překročil rozpočet %2$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ hat sein Budget von %2$@ überschritten."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ superó su presupuesto %2$@ y se detuvieron sus automatizaciones"
+            "value": "%1$@ superó su presupuesto de %2$@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ a dépassé son budget %2$@ ; ses automatisations sont arrêtées"
+            "value": "%1$@ a dépassé son budget %2$@"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ ha superato il budget %2$@: le automazioni sono state fermate"
+            "value": "%1$@ ha superato il suo budget %2$@"
           }
         }
       }
@@ -5138,59 +5085,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ ha bisogno del suo indirizzo e di una chiave API. Inseriscili qui sotto; Nessie li verifica prima di salvarli."
-          }
-        }
-      }
-    },
-    "%@ needs machine access: set it up from its Machine access section, or with the Agent Designer": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ potřebuje přístup k počítači: nastavte ho v části Přístup k počítači nebo v Návrháři agentů"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ benötigt Zugriff auf einen Computer: Richte ihn im Bereich „Computerzugriff“ oder im Agent Designer ein"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ needs machine access: set it up from its Machine access section, or with the Agent Designer"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ needs machine access: set it up from its Machine access section, or with the Agent Designer"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ needs machine access: set it up from its Machine access section, or with the Agent Designer"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ necesita acceso al equipo: configúralo en Acceso al equipo o en el Diseñador de agentes"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ nécessite un accès à une machine : configurez-le dans Accès aux machines ou dans le concepteur d’agents"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ richiede l’accesso a un computer: configuralo nella sezione Accesso al computer o nel Designer degli agenti"
           }
         }
       }
@@ -9112,55 +9006,55 @@
         }
       }
     },
-    "A task set needs attention": {
+    "A batch job needs attention": {
       "extractionState": "manual",
       "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sada úkolů vyžaduje pozornost"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ein Aufgabensatz braucht Aufmerksamkeit"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A task set needs attention"
+            "value": "A batch job needs attention"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "A task set needs attention"
+            "value": "A batch job needs attention"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "A task set needs attention"
+            "value": "A batch job needs attention"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dávková úloha potřebuje pozornost"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Stapelauftrag benötigt Aufmerksamkeit"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un conjunto de tareas necesita atención"
+            "value": "Un trabajo por lotes necesita atención"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un ensemble de tâches nécessite votre attention"
+            "value": "Un traitement par lots demande votre attention"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un insieme di attività richiede attenzione"
+            "value": "Un processo batch richiede attenzione"
           }
         }
       }
@@ -9267,59 +9161,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un membro del team ha chiesto al responsabile della fatturazione di controllare i pagamenti"
-          }
-        }
-      }
-    },
-    "A ticket trigger": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spouštěč úkolů"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ein Ticket-Auslöser"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A ticket trigger"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A ticket trigger"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A ticket trigger"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un disparador de tickets"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un déclencheur de ticket"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un trigger dei ticket"
           }
         }
       }
@@ -13299,55 +13140,55 @@
         }
       }
     },
-    "Admin announcements create in-app alerts for everyone in scope.": {
+    "Admin announcements create in-app alerts for the team, except guests and the author.": {
       "extractionState": "manual",
       "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oznámení správců vytvářejí upozornění v aplikaci pro všechny v daném rozsahu."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ankündigungen von Administratoren lösen für alle im Geltungsbereich In-App-Benachrichtigungen aus."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Admin announcements create in-app alerts for everyone in scope."
+            "value": "Admin announcements create in-app alerts for the team, except guests and the author."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Admin announcements create in-app alerts for everyone in scope."
+            "value": "Admin announcements create in-app alerts for the team, except guests and the author."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Admin announcements create in-app alerts for everyone in scope."
+            "value": "Admin announcements create in-app alerts for the team, except guests and the author."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oznámení správců vytvářejí upozornění v aplikaci pro tým, kromě hostů a autora."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Admin-Ankündigungen erzeugen In-App-Benachrichtigungen für das Team, außer für Gäste und den Verfasser."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los anuncios de administración generan alertas en la aplicación para todas las personas incluidas."
+            "value": "Los anuncios de administración crean alertas en la aplicación para el equipo, salvo los invitados y el autor."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les annonces administratives créent des alertes dans l’application pour toutes les personnes concernées."
+            "value": "Les annonces administratives créent des alertes dans l’application pour l’équipe, sauf les invités et l’auteur."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gli annunci degli amministratori creano avvisi nell’app per tutte le persone incluse."
+            "value": "Gli annunci degli amministratori creano avvisi nell’app per il team, eccetto gli ospiti e l’autore."
           }
         }
       }
@@ -16260,6 +16101,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Approva e non chiedere più"
+          }
+        }
+      }
+    },
+    "Approved to be sent.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approved to be sent."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approved to be sent."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approved to be sent."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schváleno k odeslání."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Senden freigegeben."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprobado para enviar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approuvé pour envoi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approvato per l’invio."
           }
         }
       }
@@ -20398,112 +20292,6 @@
         }
       }
     },
-    "Cancel import": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zrušit import"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Import abbrechen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancel import"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancel import"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancel import"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancelar importación"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Annuler l’importation"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Annulla importazione"
-          }
-        }
-      }
-    },
-    "Cancelling…": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rušení…"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wird abgebrochen…"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancelling…"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancelling…"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Canceling…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancelando…"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Annulation…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Annullamento…"
-          }
-        }
-      }
-    },
     "Change": {
       "extractionState": "manual",
       "localizations": {
@@ -21246,59 +21034,6 @@
         }
       }
     },
-    "Choose one of your computers": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vyberte jeden ze svých počítačů"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einen Ihrer Computer wählen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose one of your computers"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose one of your computers"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose one of your computers"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elige uno de tus ordenadores"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choisissez un de vos ordinateurs"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scegli uno dei tuoi computer"
-          }
-        }
-      }
-    },
     "Choose the address that gets replies.": {
       "extractionState": "manual",
       "localizations": {
@@ -21348,59 +21083,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Scegli l’indirizzo che riceve le risposte."
-          }
-        }
-      }
-    },
-    "Chrome asks for its own per-site consent. Nessie never receives your Chrome profile.": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome si vyžádá vlastní souhlas pro každý web. Nessie nikdy nezíská váš profil Chrome."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome fragt für jede Website separat um Zustimmung. Nessie erhält niemals dein Chrome-Profil."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome asks for its own per-site consent. Nessie never receives your Chrome profile."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome asks for its own per-site consent. Nessie never receives your Chrome profile."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome asks for its own per-site consent. Nessie never receives your Chrome profile."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome solicita su propio consentimiento para cada sitio. Nessie nunca recibe tu perfil de Chrome."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome demande son propre consentement pour chaque site. Nessie ne reçoit jamais votre profil Chrome."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome richiede il consenso separato per ogni sito. Nessie non riceve mai il tuo profilo Chrome."
           }
         }
       }
@@ -35169,59 +34851,6 @@
         }
       }
     },
-    "Destination: %@ in its private home.": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cíl: %@ v jeho soukromém prostoru."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ziel: %@ in seinem privaten Bereich."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Destination: %@ in its private home."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Destination: %@ in its private home."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Destination: %@ in its private home."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Destino: %@ en su espacio privado."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Destination : %@ dans son espace privé."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Destinazione: %@ nel suo spazio privato."
-          }
-        }
-      }
-    },
     "Detailed": {
       "extractionState": "manual",
       "localizations": {
@@ -41051,59 +40680,6 @@
         }
       }
     },
-    "Exact HTTPS sites": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Přesné weby HTTPS"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exakte HTTPS-Websites"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exact HTTPS sites"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exact HTTPS sites"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exact HTTPS sites"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sitios HTTPS exactos"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sites HTTPS exacts"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Siti HTTPS esatti"
-          }
-        }
-      }
-    },
     "Executive": {
       "extractionState": "manual",
       "localizations": {
@@ -46448,59 +46024,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Persona illustrata"
-          }
-        }
-      }
-    },
-    "Import selected Chrome sign-ins": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importovat vybraná přihlášení z Chromu"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ausgewählte Chrome-Anmeldungen importieren"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Import selected Chrome sign-ins"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Import selected Chrome sign-ins"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Import selected Chrome sign-ins"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importar los inicios de sesión de Chrome seleccionados"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importer les connexions Chrome sélectionnées"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importa gli accessi di Chrome selezionati"
           }
         }
       }
@@ -56198,59 +55721,6 @@
         }
       }
     },
-    "Nessie has not verified the helper yet. After requesting, open the installed Chrome extension on this computer. If it is not installed or does not answer, cancel this five-minute request and sign in by hand instead.": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessie zatím tohoto pomocníka neověřila. Po odeslání žádosti otevřete nainstalované rozšíření Chrome na tomto počítači. Pokud není nainstalované nebo neodpoví, zrušte tuto pětiminutovou žádost a přihlaste se ručně."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessie hat diesen Helfer noch nicht verifiziert. Öffnen Sie nach der Anfrage die installierte Chrome-Erweiterung auf diesem Computer. Ist sie nicht installiert oder antwortet sie nicht, brechen Sie die fünfminütige Anfrage ab und melden Sie sich stattdessen selbst an."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessie has not verified the helper yet. After requesting, open the installed Chrome extension on this computer. If it is not installed or does not answer, cancel this five-minute request and sign in by hand instead."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessie has not verified the helper yet. After requesting, open the installed Chrome extension on this computer. If it is not installed or does not answer, cancel this five-minute request and sign in by hand instead."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessie has not verified the helper yet. After requesting, open the installed Chrome extension on this computer. If it is not installed or does not answer, cancel this five-minute request and sign in by hand instead."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessie aún no ha verificado este complemento. Después de solicitarlo, abre la extensión de Chrome instalada en este ordenador. Si no está instalada o no responde, cancela esta solicitud de cinco minutos e inicia sesión manualmente."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessie n’a pas encore vérifié cet assistant. Après la demande, ouvrez l’extension Chrome installée sur cet ordinateur. Si elle n’est pas installée ou ne répond pas, annulez cette demande de cinq minutes et connectez-vous manuellement."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessie non ha ancora verificato questo helper. Dopo la richiesta, apri l’estensione Chrome installata su questo computer. Se non è installata o non risponde, annulla la richiesta di cinque minuti e accedi manualmente."
-          }
-        }
-      }
-    },
     "Nessie hasn’t checked this app. Connect it only if you trust who made it.": {
       "extractionState": "manual",
       "localizations": {
@@ -61652,6 +61122,59 @@
         }
       }
     },
+    "Not sent.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not sent."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not sent."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not sent."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neodesláno."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht gesendet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No enviado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non envoyé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non inviato."
+          }
+        }
+      }
+    },
     "Not sent (%@)": {
       "extractionState": "manual",
       "localizations": {
@@ -62443,59 +61966,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Attivo"
-          }
-        }
-      }
-    },
-    "One exact origin per line, up to 20. Redirects and other sites are not selected here.": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jeden přesný origin na řádek, nejvýše 20. Přesměrování ani jiné weby se zde nevybírají."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eine exakte Origin pro Zeile, höchstens 20. Weiterleitungen und andere Websites werden hier nicht ausgewählt."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "One exact origin per line, up to 20. Redirects and other sites are not selected here."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "One exact origin per line, up to 20. Redirects and other sites are not selected here."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "One exact origin per line, up to 20. Redirects and other sites are not selected here."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un origen exacto por línea, hasta 20. Aquí no se seleccionan redirecciones ni otros sitios."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Une origine exacte par ligne, 20 maximum. Les redirections et autres sites ne sont pas sélectionnés ici."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un’origine esatta per riga, fino a 20. Reindirizzamenti e altri siti non vengono selezionati qui."
           }
         }
       }
@@ -74737,112 +74207,6 @@
         }
       }
     },
-    "Request Chrome import": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Požádat Chrome o import"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome-Import anfordern"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Request Chrome import"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Request Chrome import"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Request Chrome import"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solicitar importación de Chrome"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Demander l’importation depuis Chrome"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Richiedi importazione da Chrome"
-          }
-        }
-      }
-    },
-    "Request expiry: five minutes. Only the sites below are offered to Chrome.": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Žádost vyprší za pět minut. Chromu se nabídnou pouze níže uvedené weby."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Anfrage läuft nach fünf Minuten ab. Chrome werden nur die unten aufgeführten Websites angeboten."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Request expiry: five minutes. Only the sites below are offered to Chrome."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Request expiry: five minutes. Only the sites below are offered to Chrome."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Request expiry: five minutes. Only the sites below are offered to Chrome."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La solicitud caduca en cinco minutos. Solo se ofrecerán a Chrome los sitios de abajo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La demande expire dans cinq minutes. Seuls les sites ci-dessous sont proposés à Chrome."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La richiesta scade tra cinque minuti. A Chrome verranno offerti solo i siti elencati qui sotto."
-          }
-        }
-      }
-    },
     "Requesting access…": {
       "extractionState": "manual",
       "localizations": {
@@ -74880,59 +74244,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Solicitando acceso…"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Envoi de la demande…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Invio della richiesta…"
-          }
-        }
-      }
-    },
-    "Requesting…": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Odesílání žádosti…"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anfrage wird gesendet…"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Requesting…"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Requesting…"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Requesting…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enviando solicitud…"
           }
         },
         "fr": {
@@ -75898,59 +75209,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ripresa…"
-          }
-        }
-      }
-    },
-    "Retention: selected cookies stay in this private browser until you reset or revoke them.": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vybrané cookies zůstanou v tomto soukromém prohlížeči, dokud je neresetujete nebo neodvoláte."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ausgewählte Cookies bleiben in diesem privaten Browser, bis du sie zurücksetzt oder widerrufst."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Retention: selected cookies stay in this private browser until you reset or revoke them."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Retention: selected cookies stay in this private browser until you reset or revoke them."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Retention: selected cookies stay in this private browser until you reset or revoke them."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Las cookies seleccionadas permanecen en este navegador privado hasta que las restablezcas o revoques."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les cookies sélectionnés restent dans ce navigateur privé jusqu’à leur réinitialisation ou révocation."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I cookie selezionati restano in questo browser privato finché non li reimposti o revochi."
           }
         }
       }
@@ -77858,59 +77116,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Risorsa selezionata"
-          }
-        }
-      }
-    },
-    "Selected Chrome cookies were imported into this private browser.": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vybrané cookies z Chromu byly importovány do tohoto soukromého prohlížeče."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ausgewählte Chrome-Cookies wurden in diesen privaten Browser importiert."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Selected Chrome cookies were imported into this private browser."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Selected Chrome cookies were imported into this private browser."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Selected Chrome cookies were imported into this private browser."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se importaron las cookies de Chrome seleccionadas en este navegador privado."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les cookies Chrome sélectionnés ont été importés dans ce navigateur privé."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I cookie di Chrome selezionati sono stati importati in questo browser privato."
           }
         }
       }
@@ -94344,112 +93549,6 @@
       },
       "extractionState": "manual"
     },
-    "The import did not complete%@. You can refresh after checking the helper.": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Import nebyl dokončen%@. Po kontrole pomocníka můžete stránku obnovit."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Import wurde nicht abgeschlossen%@. Prüfe den Helfer und lade dann die Seite neu."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The import did not complete%@. You can refresh after checking the helper."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The import did not complete%@. You can refresh after checking the helper."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The import did not complete%@. You can refresh after checking the helper."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La importación no se completó%@. Comprueba el complemento y actualiza."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L’importation n’a pas abouti%@. Vérifiez l’assistant, puis actualisez."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L’importazione non è stata completata%@. Controlla l’helper e aggiorna."
-          }
-        }
-      }
-    },
-    "The import request failed. Check the Chrome helper and try again.": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Žádost o import selhala. Zkontrolujte pomocníka Chrome a zkuste to znovu."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Importanfrage ist fehlgeschlagen. Prüfe den Chrome-Helfer und versuche es erneut."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The import request failed. Check the Chrome helper and try again."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The import request failed. Check the Chrome helper and try again."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The import request failed. Check the Chrome helper and try again."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La solicitud de importación falló. Comprueba el complemento de Chrome e inténtalo de nuevo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La demande d’importation a échoué. Vérifiez l’assistant Chrome et réessayez."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La richiesta di importazione non è riuscita. Controlla l’helper di Chrome e riprova."
-          }
-        }
-      }
-    },
     "The local model on your computer could not answer this request. Try again; if it keeps happening, open that computer under Computers and check the AI that runs on it.": {
       "extractionState": "manual",
       "localizations": {
@@ -98319,6 +97418,165 @@
         }
       }
     },
+    "Archived channels": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archived channels"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archived channels"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archived channels"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivované kanály"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivierte Kanäle"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canales archivados"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canaux archivés"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canali archiviati"
+          }
+        }
+      }
+    },
+    "There are no archived channels.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are no archived channels."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are no archived channels."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are no archived channels."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nejsou tu žádné archivované kanály."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es gibt keine archivierten Kanäle."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay canales archivados."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il n’y a aucun canal archivé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non ci sono canali archiviati."
+          }
+        }
+      }
+    },
+    "Archived channels could not be loaded.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archived channels could not be loaded."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archived channels could not be loaded."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archived channels could not be loaded."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivované kanály nelze načíst."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivierte Kanäle konnten nicht geladen werden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron cargar los canales archivados."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les canaux archivés n’ont pas pu être chargés."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile caricare i canali archiviati."
+          }
+        }
+      }
+    },
     "There are no shared channels yet.": {
       "extractionState": "manual",
       "localizations": {
@@ -101392,55 +100650,55 @@
       },
       "extractionState": "manual"
     },
-    "This is a private channel": {
+    "This is a protected channel": {
       "extractionState": "manual",
       "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tento kanál je soukromý"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dies ist ein privater Kanal"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This is a private channel"
+            "value": "This is a protected channel"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "This is a private channel"
+            "value": "This is a protected channel"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "This is a private channel"
+            "value": "This is a protected channel"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toto je chráněný kanál"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist ein geschützter Kanal"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este canal es privado"
+            "value": "Este es un canal protegido"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce canal est privé"
+            "value": "Ce canal est protégé"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questo canale è privato"
+            "value": "Questo è un canale protetto"
           }
         }
       }
@@ -101868,58 +101126,58 @@
       },
       "extractionState": "manual"
     },
-    "This post also notifies the team as a channel announcement.": {
+    "This post also alerts the team, except guests, as a channel announcement.": {
+      "extractionState": "manual",
       "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tento příspěvek také upozorní tým jako oznámení kanálu."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dieser Beitrag benachrichtigt das Team außerdem als Kanalankündigung."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This post also notifies the team as a channel announcement."
+            "value": "This post also alerts the team, except guests, as a channel announcement."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "This post also notifies the team as a channel announcement."
+            "value": "This post also alerts the team, except guests, as a channel announcement."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "This post also notifies the team as a channel announcement."
+            "value": "This post also alerts the team, except guests, as a channel announcement."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento příspěvek také upozorní tým kromě hostů jako oznámení kanálu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Beitrag benachrichtigt außerdem das Team, mit Ausnahme von Gästen, als Kanalankündigung."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta publicación también se notificará al equipo como anuncio del canal."
+            "value": "Esta publicación también avisa al equipo, salvo a los invitados, como anuncio del canal."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toute l’équipe recevra aussi une notification d’annonce du canal."
+            "value": "Cette publication alerte aussi l’équipe, sauf les invités, comme annonce du canal."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il team riceverà anche una notifica perché il messaggio è un annuncio del canale."
+            "value": "Anche questo post avvisa il team, eccetto gli ospiti, come annuncio del canale."
           }
         }
-      },
-      "extractionState": "manual"
+      }
     },
     "This prepared change could not be loaded. It may have expired.": {
       "extractionState": "manual",
@@ -109813,59 +109071,6 @@
       },
       "extractionState": "manual"
     },
-    "Waiting for Chrome helper · expires in %@.": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En espera del complemento de Chrome · la solicitud caduca en %@."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Warten auf den Chrome-Helfer · läuft ab in %@."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Waiting for Chrome helper · expires in %@."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Waiting for Chrome helper · expires in %@."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Waiting for Chrome helper · expires in %@."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Esperando el complemento de Chrome · caduca en %@."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En attente de l’assistant Chrome · expiration dans %@."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In attesa dell’helper di Chrome · scade tra %@."
-          }
-        }
-      }
-    },
     "Waiting for input": {
       "localizations": {
         "cs": {
@@ -114151,54 +113356,54 @@
       },
       "extractionState": "manual"
     },
-    "You will stop receiving messages from this channel. A private channel needs an invitation to join again.": {
+    "You will stop receiving messages from this channel. To rejoin a protected channel, request access.": {
       "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Přestanete dostávat zprávy z tohoto kanálu. Do soukromého kanálu se znovu připojíte jen na pozvání."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Du erhältst keine Nachrichten mehr aus diesem Kanal. Einem privaten Kanal kannst du nur mit einer Einladung wieder beitreten."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You will stop receiving messages from this channel. A private channel needs an invitation to join again."
+            "value": "You will stop receiving messages from this channel. To rejoin a protected channel, request access."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "You will stop receiving messages from this channel. A private channel needs an invitation to join again."
+            "value": "You will stop receiving messages from this channel. To rejoin a protected channel, request access."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "You will stop receiving messages from this channel. A private channel needs an invitation to join again."
+            "value": "You will stop receiving messages from this channel. To rejoin a protected channel, request access."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přestanete dostávat zprávy z tohoto kanálu. Chcete-li se znovu připojit k chráněnému kanálu, požádejte o přístup."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du erhältst keine Nachrichten mehr aus diesem Kanal. Um einem geschützten Kanal wieder beizutreten, fordere Zugang an."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dejarás de recibir mensajes de este canal. Para volver a un canal privado necesitarás una invitación."
+            "value": "Dejarás de recibir mensajes de este canal. Para volver a unirte a un canal protegido, solicita acceso."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous ne recevrez plus les messages de ce canal. Pour rejoindre à nouveau un canal privé, il faut une invitation."
+            "value": "Vous ne recevrez plus les messages de ce canal. Pour rejoindre un canal protégé, demandez l’accès."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non riceverai più i messaggi di questo canale. Per rientrare in un canale privato serve un invito."
+            "value": "Smetterai di ricevere messaggi da questo canale. Per rientrare in un canale protetto, richiedi l’accesso."
           }
         }
       },
@@ -114783,59 +113988,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "La tua scelta"
-          }
-        }
-      }
-    },
-    "Your computer": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Váš počítač"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ihr Computer"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your computer"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your computer"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your computer"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu ordenador"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Votre ordinateur"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il tuo computer"
           }
         }
       }
@@ -122255,55 +121407,55 @@
         }
       }
     },
-    "Admin announcements notify everyone in this channel’s scope. These alerts are always on.": {
+    "Admin announcements alert the team, except guests and the author. These alerts are always on.": {
       "extractionState": "manual",
       "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oznámení správců upozorní všechny v rozsahu tohoto kanálu. Tato upozornění jsou vždy zapnutá."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Admin-Ankündigungen benachrichtigen alle im Geltungsbereich dieses Kanals. Diese Hinweise sind immer aktiviert."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Admin announcements notify everyone in this channel’s scope. These alerts are always on."
+            "value": "Admin announcements alert the team, except guests and the author. These alerts are always on."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Admin announcements notify everyone in this channel’s scope. These alerts are always on."
+            "value": "Admin announcements alert the team, except guests and the author. These alerts are always on."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Admin announcements notify everyone in this channel’s scope. These alerts are always on."
+            "value": "Admin announcements alert the team, except guests and the author. These alerts are always on."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oznámení správců upozorní tým kromě hostů a autora. Tato upozornění jsou vždy zapnutá."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Admin-Ankündigungen benachrichtigen das Team, außer Gästen und dem Verfasser. Diese Hinweise sind immer aktiviert."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los anuncios de administración avisan a todas las personas del ámbito del canal. Estas alertas siempre están activadas."
+            "value": "Los anuncios de administración avisan al equipo, salvo a los invitados y al autor. Estas alertas siempre están activadas."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les annonces administratives avertissent toutes les personnes concernées par ce canal. Ces alertes sont toujours activées."
+            "value": "Les annonces administratives alertent l’équipe, sauf les invités et l’auteur. Ces alertes sont toujours activées."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gli annunci degli amministratori avvisano tutte le persone incluse nel canale. Questi avvisi sono sempre attivi."
+            "value": "Gli annunci degli amministratori avvisano il team, eccetto gli ospiti e l’autore. Questi avvisi sono sempre attivi."
           }
         }
       }
@@ -123156,108 +122308,108 @@
         }
       }
     },
-    "Anyone in the organisation can find this channel, read it and join.": {
+    "Anyone in the team can find this channel, read it and join.": {
       "extractionState": "manual",
       "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kdokoli v organizaci může tento kanál najít, číst a připojit se k němu."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jede Person in der Organisation kann diesen Kanal finden, lesen und ihm beitreten."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anyone in the organisation can find this channel, read it and join."
+            "value": "Anyone in the team can find this channel, read it and join."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anyone in the organisation can find this channel, read it and join."
+            "value": "Anyone in the team can find this channel, read it and join."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anyone in the organization can find this channel, read it, and join."
+            "value": "Anyone in the team can find this channel, read it, and join."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kdokoli v týmu může tento kanál najít, číst ho a připojit se."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle im Team können diesen Kanal finden, lesen und ihm beitreten."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cualquier persona de la organización puede encontrar este canal, leerlo y unirse."
+            "value": "Cualquier persona del equipo puede encontrar este canal, leerlo y unirse."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toute personne de l’organisation peut trouver ce canal, le lire et le rejoindre."
+            "value": "Tout le monde dans l’équipe peut trouver ce canal, le lire et le rejoindre."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chiunque nell’organizzazione può trovare questo canale, leggerlo e partecipare."
+            "value": "Chiunque nel team può trovare questo canale, leggerlo e unirsi."
           }
         }
       }
     },
-    "Shown with a lock. People outside it see only its name and who is in it, and are added by someone already here.": {
+    "Shown with a lock. People outside it see only its name and can request access.": {
       "extractionState": "manual",
       "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zobrazuje se se zámkem. Ostatní vidí jen jeho název a členy; přidat je může někdo, kdo už v kanálu je."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mit einem Schloss gekennzeichnet. Außenstehende sehen nur den Namen und die Mitglieder; Mitglieder können weitere Personen hinzufügen."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shown with a lock. People outside it see only its name and who is in it, and are added by someone already here."
+            "value": "Shown with a lock. People outside it see only its name and can request access."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shown with a lock. People outside it see only its name and who is in it, and are added by someone already here."
+            "value": "Shown with a lock. People outside it see only its name and can request access."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shown with a lock. People outside it see only its name and who is in it, and are added by someone already here."
+            "value": "Shown with a lock. People outside it see only its name and can request access."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zobrazeno se zámkem. Lidé mimo něj vidí jen jeho název a mohou požádat o přístup."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Schloss dargestellt. Personen außerhalb des Kanals sehen nur seinen Namen und können Zugang anfordern."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se muestra con un candado. El resto solo ve su nombre y miembros; alguien que ya esté puede añadirlos."
+            "value": "Se muestra con un candado. Las personas ajenas al canal solo ven su nombre y pueden solicitar acceso."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Affiché avec un cadenas. Les autres ne voient que son nom et ses membres ; un membre peut les ajouter."
+            "value": "Affiché avec un cadenas. Les personnes extérieures ne voient que son nom et peuvent demander l’accès."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Indicato con un lucchetto. Gli altri vedono solo il nome e i membri; chi è già nel canale può aggiungerli."
+            "value": "Mostrato con un lucchetto. Chi è fuori vede solo il suo nome e può richiedere l’accesso."
           }
         }
       }
@@ -123315,55 +122467,55 @@
         }
       }
     },
-    "Anyone in the organisation can find this project and open it.": {
+    "Anyone in this team can find this project and open it.": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kdokoli v organizaci může projekt najít a otevřít."
+            "value": "Kdokoli v tomto týmu může projekt najít a otevřít."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alle in der Organisation können dieses Projekt finden und öffnen."
+            "value": "Alle in diesem Team können dieses Projekt finden und öffnen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anyone in the organisation can find this project and open it."
+            "value": "Anyone in this team can find this project and open it."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anyone in the organisation can find this project and open it."
+            "value": "Anyone in this team can find this project and open it."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anyone in the organization can find this project and open it."
+            "value": "Anyone in this team can find this project and open it."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cualquier persona de la organización puede encontrar y abrir este proyecto."
+            "value": "Cualquier persona de este equipo puede encontrar y abrir este proyecto."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tous les membres de l’organisation peuvent trouver et ouvrir ce projet."
+            "value": "Tous les membres de cette équipe peuvent trouver et ouvrir ce projet."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chiunque nell’organizzazione può trovare e aprire questo progetto."
+            "value": "Chiunque in questo team può trovare e aprire questo progetto."
           }
         }
       }
@@ -128726,49 +127878,49 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Každý v organizaci může kanál najít a připojit se."
+            "value": "Každý v týmu může kanál najít a připojit se."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alle in der Organisation können den Kanal finden und ihm beitreten."
+            "value": "Alle im Team können ihn finden und ihm beitreten."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone in the organisation can find it and join."
+            "value": "Everyone in the team can find it and join."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone in the organisation can find it and join."
+            "value": "Everyone in the team can find it and join."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone in the organization can find it and join."
+            "value": "Everyone in the team can find it and join."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cualquier persona de la organización puede encontrar el canal y unirse."
+            "value": "Cualquier persona del equipo puede encontrarlo y unirse."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tout le monde dans l’organisation peut trouver le canal et le rejoindre."
+            "value": "Tout le monde dans l’équipe peut trouver le canal et le rejoindre."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tutti nell’organizzazione possono trovare il canale e parteciparvi."
+            "value": "Tutti nel team possono trovare il canale e parteciparvi."
           }
         }
       }
@@ -128779,49 +127931,49 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Volba Veřejný platí hned: kanál pak může najít a připojit se k němu každý v organizaci."
+            "value": "Volba Veřejný platí hned: kanál pak může najít a připojit se k němu každý v týmu."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffentlich gilt sofort: Alle in der Organisation können diesen Kanal finden und ihm beitreten."
+            "value": "Öffentlich gilt sofort: Alle im Team können diesen Kanal finden und ihm beitreten."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choosing Public applies at once: everyone in the organisation can find this channel and join it."
+            "value": "Choosing Public applies at once: everyone in the team can find this channel and join it."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choosing Public applies at once: everyone in the organisation can find this channel and join it."
+            "value": "Choosing Public applies at once: everyone in the team can find this channel and join it."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choosing Public applies at once: everyone in the organization can find this channel and join it."
+            "value": "Choosing Public applies at once: everyone in the team can find this channel and join it."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elegir Público se aplica al momento: cualquier persona de la organización podrá encontrar este canal y unirse."
+            "value": "Elegir Público se aplica al momento: cualquier persona del equipo podrá encontrar este canal y unirse a él."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisir Public s’applique aussitôt : tout le monde dans l’organisation pourra trouver ce canal et le rejoindre."
+            "value": "Choisir Public s’applique aussitôt : tout le monde dans l’équipe pourra trouver ce canal et le rejoindre."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scegliere Pubblico vale subito: tutti nell’organizzazione potranno trovare il canale e parteciparvi."
+            "value": "Scegliere Pubblico vale subito: tutti nel team possono trovare questo canale e parteciparvi."
           }
         }
       }
@@ -128832,49 +127984,49 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Číst ho mohou jen jeho členové. Ostatní je nutné přidat."
+            "value": "Číst ho mohou jen jeho členové. Ostatní v týmu mohou najít jeho název a požádat o přístup."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nur die Mitglieder können ihn lesen. Alle anderen müssen hinzugefügt werden."
+            "value": "Nur die Mitglieder können ihn lesen. Andere im Team können seinen Namen finden und Zugriff anfragen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only the people in it can read it. Everyone else has to be added."
+            "value": "Only the people in it can read it. Others in the team can find its name and request access."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only the people in it can read it. Everyone else has to be added."
+            "value": "Only the people in it can read it. Others in the team can find its name and request access."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only people in it can read it. Everyone else must be added."
+            "value": "Only the people in it can read it. Others in the team can find its name and request access."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solo sus miembros pueden leerlo. Hay que añadir a las demás personas."
+            "value": "Solo sus miembros pueden leerlo. Otras personas del equipo pueden encontrar su nombre y solicitar acceso."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seuls ses membres peuvent le lire. Toute autre personne doit y être ajoutée."
+            "value": "Seuls ses membres peuvent le lire. Les autres personnes de l’équipe peuvent voir son nom et demander l’accès."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solo i membri possono leggerlo. Tutti gli altri devono essere aggiunti."
+            "value": "Solo i membri possono leggerlo. Gli altri nel team possono vedere il suo nome e richiedere l’accesso."
           }
         }
       }
@@ -128885,49 +128037,49 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Volba Chráněný platí hned: lidé mimo tento kanál už kanál nenajdou a skončí zdejší přístup počítačů přes automatizace úkolů."
+            "value": "Volba Chráněný platí hned: lidé mimo tento kanál v něm už nemohou číst, ale mohou stále najít jeho název a požádat o přístup. Skončí zdejší přístup počítačů přes automatizace úkolů."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geschützt gilt sofort: Personen außerhalb dieses Kanals können ihn nicht mehr finden, und Computerzugriffe durch Ticket-Automatisierungen hier enden."
+            "value": "Geschützt gilt sofort: Personen außerhalb dieses Kanals können ihn nicht mehr lesen, können aber weiterhin seinen Namen finden und Zugang anfordern. Computerzugriffe durch Ticket-Automatisierungen hier enden."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choosing Protected applies at once: people outside this channel can no longer find it, and any computer access a ticket automation has here ends."
+            "value": "Choosing Protected applies at once: people outside this channel can no longer read it, but can still find its name and request access. Any computer access a ticket automation has here ends."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choosing Protected applies at once: people outside this channel can no longer find it, and any computer access a ticket automation has here ends."
+            "value": "Choosing Protected applies at once: people outside this channel can no longer read it, but can still find its name and request access. Any computer access a ticket automation has here ends."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choosing Protected applies at once: people outside this channel can no longer find it, and any computer access a ticket automation has here ends."
+            "value": "Choosing Protected applies at once: people outside this channel can no longer read it, but can still find its name and request access. Any computer access a ticket automation has here ends."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elegir Protegido se aplica al momento: las personas ajenas al canal ya no podrán encontrarlo y terminará el acceso informático que las automatizaciones de tareas tengan aquí."
+            "value": "Elegir Protegido se aplica al momento: las personas ajenas al canal ya no podrán leerlo, pero sí seguirán viendo su nombre y podrán solicitar acceso. Terminará el acceso informático que las automatizaciones de tareas tengan aquí."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisir Protégé s’applique aussitôt : les personnes extérieures ne pourront plus trouver ce canal, et les accès informatiques accordés ici par une automatisation de ticket prennent fin."
+            "value": "Choisir Protégé s’applique aussitôt : les personnes extérieures à ce canal ne pourront plus le lire, mais pourront encore voir son nom et demander l’accès. Tout accès informatique qu’une automatisation de ticket a ici prend fin."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scegliere Protetto vale subito: chi è fuori dal canale non potrà più trovarlo e termina l’accesso dei computer concesso qui dalle automazioni dei ticket."
+            "value": "Scegliere Protetto vale subito: chi è fuori dal canale non potrà più leggerlo, ma potrà ancora trovarne il nome e richiedere l’accesso. Termina l’accesso dei computer concesso qui dalle automazioni dei ticket."
           }
         }
       }

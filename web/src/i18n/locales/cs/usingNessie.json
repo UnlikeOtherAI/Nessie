@@ -51,6 +51,7 @@
     "phoneApps": {
       "title": "Aplikace pro telefony",
       "items": [
+        "Aplikace pro iPhone, iPad a Android zatím nejsou k dispozici: mají je jen lidé, kterým byla dána zkušební verze.",
         "Po aktualizaci na nové aplikace pro telefony se všichni jednou znovu přihlásí. Odhlásí vás také smazání a nová instalace aplikace.",
         "Jeden telefon pojme až šest účtů; přidáváte a přepínáte je v nabídce účtu. Odhlášením z telefonu odstraníte uložená data a oznámení daného účtu.",
         "Aplikace uchovávají kopii chatů, projektů, tiketů, dokumentů, tabulek, nástěnek, seznamů v Klientech a Rodiny, takže se obrazovky otevřou hned a potom se aktualizují.",
@@ -98,7 +99,7 @@
         },
         {
           "term": "Automatizace",
-          "meaning": "Naplánovaný úkol se zastaví, běh pracovního postupu selže, dávková úloha potřebuje pozornost, zdroj nástěnky přestane synchronizovat, nebo lístkový spouštěč potřebuje přístup ke stroji."
+          "meaning": "Naplánovaný úkol se zastaví, běh pracovního postupu selže, dávková úloha potřebuje pozornost nebo board přestane synchronizovat zdroj."
         },
         {
           "term": "Počítače a programování",
@@ -127,7 +128,7 @@
         "Stiskněte <strong>Odeslat zpětnou vazbu</strong>."
       ],
       "text": [
-        "Zpětná vazba se zapisuje jako problém na GitHubu, který nese vaše jméno a e-mailovou adresu. Ve výchozím nastavení jde do veřejného repozitáře Nessie, takže do ní nepište nic soukromého. Přiložený soubor sám se tam nekopíruje, zkopíruje se jen jeho název."
+        "Váš název a podrobnosti se zapisují jako problém na GitHubu, ve výchozím stavu ve veřejném repozitáři Nessie, takže do nich nepište nic soukromého. Problém neobsahuje vaše jméno, e-mailovou adresu ani organizaci. Přiložený soubor zůstává v Nessie; ani soubor, ani jeho název se nekopírují na GitHub."
       ],
       "after": [
         "<strong>Vaše zpětná vazba</strong> vypisuje, co jste odeslali. U položky <strong>Odesláno na GitHub</strong> je odkaz <strong>Zobrazit problém</strong>. <strong>Zaznamenáno</strong> znamená, že Nessie zprávu uložil bez založení problému, a <strong>Odeslání selhalo</strong> znamená, že založení se nepovedlo, i když Nessie váš text uchoval."

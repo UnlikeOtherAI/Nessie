@@ -187,8 +187,11 @@ export const useWorkflowRun = (workflowRunId?: string, enabled = true, pollWhile
 
 export const useStartWorkflowRun = () =>
   useApiMutation({
-    mutationFn: (api, input: { installationId: string; input?: Record<string, unknown> }) =>
-      api.post<WorkflowRunRecord>(`/api/v1/workflows/workflow-installations/${input.installationId}/run`, { input: input.input }),
+    mutationFn: (api, input: { installationId: string; input?: Record<string, unknown>; useSavedGraph?: boolean }) =>
+      api.post<WorkflowRunRecord>(
+        `/api/v1/workflows/workflow-installations/${input.installationId}/run`,
+        { input: input.input, useSavedGraph: input.useSavedGraph },
+      ),
     invalidate: (_d, variables) => [workflowKeys.installationRuns(variables.installationId)],
   })
 

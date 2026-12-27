@@ -48,7 +48,7 @@ export const MySignatureDetails = () => {
           <SignaturePreview bodyMarkdown={template.bodyMarkdown} design={template.design}
             images={named ? catalog.data?.images : overview.data?.images}
             identity={{
-              fullName: me.auth.providerType === 'uoa' ? '' : me.user.displayName ?? '',
+              fullName: me.user.displayName ?? '',
               email: me.user.email ?? '',
               values: myValues.data?.values ?? {},
             }}

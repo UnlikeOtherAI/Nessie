@@ -8,7 +8,8 @@ export type ExecutorGrantedSuiteProps = { change: Record<string, unknown>; execu
 
 /** Enumerates the same current permission set the server will grant. */
 export const ExecutorGrantedSuite = ({ change, executorId }: ExecutorGrantedSuiteProps) => {
-  const { t } = useTranslation('common')
+  const { t } = useTranslation('executors')
+  const { t: common } = useTranslation('common')
   const whole = change.kind === 'agent_executor_grant' || change.kind === 'agent_executor_access'
   const accessQuery = useExecutorAccess(whole ? executorId : undefined)
   if (!whole || change.state !== 'allowed') return null
@@ -18,9 +19,11 @@ export const ExecutorGrantedSuite = ({ change, executorId }: ExecutorGrantedSuit
   return operations && latest ? (
     <div className="grid gap-2 text-sm text-[color:var(--tx2)]">
       <ExecutorPermissionDetails revision={{ ...latest, operationKeys: operations }} />
-      {latest?.operationKeys.includes('workspace.promote') ? <p>Applying draft changes to the machine still requires a person’s approval.</p> : null}
+      {latest?.operationKeys.includes('workspace.promote') ? <p>{t('permissions.promotionApproval')}</p> : null}
     </div>
-  ) : accessQuery.isPending ? <Skeleton label={t('loading')} variant="detail" /> : <p className="text-sm text-[color:var(--tx3)]">
-    {accessQuery.isError ? 'The machine’s permissions could not be loaded.' : 'Approve the machine’s permissions before adding an agent.'}
-  </p>
+  ) : accessQuery.isPending ? <Skeleton label={common('loading')} variant="detail" /> : (
+    <p className="text-sm text-[color:var(--tx3)]">
+      {t(accessQuery.isError ? 'permissions.loadFailed' : 'permissions.approveFirst')}
+    </p>
+  )
 }

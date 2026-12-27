@@ -76,6 +76,7 @@ All paths are on the API origin. The web derivations cited are the rules to matc
 | Channel list, unread per room | `GET /api/channels` | `unreadCount` per room; total = sum (`facades/channels/unread-count.ts`) |
 | Projects | `GET /api/projects` | project-owned, non-DM channels grouped by `projectId`; sort by `createdAt`; drop starred projects/channels; drop projects emptied by that (`useSidebarTree.ts:22-123`) |
 | Shared channels | `GET /api/channels` | `scope === 'standalone'`, not starred |
+| Archived channels | `GET /api/v1/messaging/channels?includeArchived=true`, only while open | the last section, folded until opened: archived rooms that are not DMs, by name; opening one offers Unarchive (`channels-menu/archived-channels.tsx`) |
 | Locked rooms | `GET /api/channels/locked` | lock rows under their project, not already listed (`channels-menu/rows.tsx:213`) |
 | Project badge | `GET /api/alerts/summary` | channel unreads + `assignedWork.projects[id]` + `knowledge.projects[id]` |
 | Threads badge | `GET /api/threads/activity?unread=true` | first page `unreadTotal` |

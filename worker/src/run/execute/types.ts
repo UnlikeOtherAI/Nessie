@@ -150,6 +150,8 @@ export type RunContext = {
   boardResearchMcpNames?: ReadonlySet<string>
   originalHumanActor?: import('@nessie/schemas').AuthorizedActionContext
   uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver
+  /** Reads live names, such as the one an email signature shows. */
+  personDisplays?: import('@nessie/team-admin').LivePersonDisplayResolver
   humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission
   assertHumanAuthority?: () => Promise<unknown>
   admittedSkillIds?: readonly string[]
@@ -167,6 +169,8 @@ export type RunContext = {
   recallFloor?: import('./personal-preference-recall.js').RecallFloor
   /** What `memory_save` asked the agent in this run, by text, and the save it is busy with. */
   memorySaves?: { asked: Set<string>; last: Promise<unknown> }
+  /** The connect and permission cards this run has raised, by card, and whether each one landed. */
+  providerCardsRaised?: Map<string, Promise<boolean>>
   /** Derived from the source-checked memory entries actually offered in this prompt. */
   hasProcedureIndex?: boolean
   promptSections?: import('./run-timing-stages.js').PromptSectionLedger

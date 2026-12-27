@@ -71,20 +71,20 @@ export const spaceReadout = (input: {
   const headline = (() => {
     switch (input.visibility) {
       case 'organization':
-        return finderText('visibilityOrganisation', 'Everyone in the organisation can see this.')
+        return finderText('visibilityOrganisation', 'Everyone in this team can see this.')
       case 'project':
         return finderText('visibilityProject', 'Everyone in the project {{projectName}} can see this.', { projectName: input.projectName ?? 'this folder belongs to' })
       case 'team':
-        return finderText('visibilityTeam', 'Everyone on the team can see this.')
-      case 'channel':
-        return finderText('visibilityChannel', 'Everyone in the channel can see this.')
+        // For people a team folder is members only; the value widens it to agents.
+        return finderText('visibilityTeam', 'Agents that work in this team’s channels can see this.')
+      // A channel folder has no channel picker, so it opens to nobody a private one does not.
       default:
         return finderText('visibilityPrivate', 'Only people added to the folder {{spaceName}} can see this.', { spaceName: input.spaceName })
     }
   })()
-  const where = input.visibility === 'team' || input.visibility === 'channel'
+  const where = input.visibility === 'team'
     ? finderText('visibilityPlusPeople', 'Plus the people added to the folder {{spaceName}}.', { spaceName: input.spaceName })
-    : input.visibility === 'private'
+    : input.visibility === 'private' || input.visibility === 'channel'
       ? ''
       : finderText('visibilityInFolder', 'It is in the shared folder {{spaceName}}.', { spaceName: input.spaceName })
   const restricted = input.writeRestricted

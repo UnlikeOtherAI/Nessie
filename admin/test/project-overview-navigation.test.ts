@@ -62,6 +62,19 @@ test('project navigation has no iteration planning sections', () => {
   assert.ok(!keys.includes('insights'))
 })
 
+// A lint check on the text of the native files: no unit test reaches the tab list those screens build.
+test('source check: the phone apps’ code writes no backlog or insights tab or overview row', () => {
+  const native = (path: string): string =>
+    readFileSync(fileURLToPath(new URL(`../../mobile/modules/nessie-chat/${path}`, import.meta.url)), 'utf8')
+  const android = 'android/src/main/java/works/nessie/chat/projects'
+
+  assert.doesNotMatch(native('ios/Projects/ProjectsShared.swift'), /NessieTab\(\.(backlog|insights)\b/)
+  assert.doesNotMatch(native(`${android}/ProjectsPage.kt`), /NessieTab\(ProjectTab\.(Backlog|Insights)\b/)
+  for (const path of ['ios/Projects/ProjectOverviewPage.swift', `${android}/ProjectOverviewAndBoard.kt`]) {
+    assert.doesNotMatch(native(path), /navigation\.tileLabels\.(backlog|insights)/, path)
+  }
+})
+
 test('the tiles keep the sidebar order, with Channels and People before the manage-it doorways', () => {
   const keys = tiles().map((tile) => tile.key)
   assert.deepEqual(keys, [

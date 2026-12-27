@@ -9,7 +9,7 @@
     "items": [
       "Un <strong>Propietari</strong> o <strong>Admin</strong> de l’organització gestiona l’organització i els seus equips. Tots dos tenen els mateixos permisos de gestió. Només el propietari pot transferir la propietat.",
       "Un propietari o administrador d’un equip gestiona les persones d’aquest equip: els seus membres, convidats i membres supervisats. Mira <people>Persones i inici de sessió</people>.",
-      "Un <strong>gestor de facturació</strong> pot veure el saldo de crèdit compartit de l’organització i fer pagaments. Mira <billing>Facturació</billing>."
+      "Quan Nessie diu <strong>gestor de facturació</strong>, vol dir un propietari o administrador de l'organització. Només ells poden veure el saldo de crèdit compartit i fer pagaments. Consulta <billing>Facturació</billing>."
     ]
   },
   "where": {

@@ -11,6 +11,7 @@ import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { PageBody, Section } from '../../../shared/PageBody'
 import { Icon } from '../../../primitives/icons'
 import { TabBar } from '../../../primitives/TabBar'
+import { formatFinanceUtcDate } from '../FinanceProposalSection'
 import { IssuerAppearancePanel } from './IssuerAppearancePanel'
 import { IssuerEntityBar } from './IssuerEntityBar'
 import { IssuerIdentityFields, IssuerTaxFields } from './IssuerFields'
@@ -34,7 +35,7 @@ const IssuerEditorPage = ({
   entityReady: boolean
   entitySelectionInvalid: boolean
 }) => {
-  const { t } = useTranslation('financeNativeIssuer')
+  const { t, i18n } = useTranslation('financeNativeIssuer')
   const editor = useIssuerEditor(gateway, entityId, entityReady)
   const open = useOpenRoute()
   const [tab, setTab] = useTabParam('tab', issuerTabs, 'identity')
@@ -56,7 +57,8 @@ const IssuerEditorPage = ({
     currentName: editor.record.data?.issuer?.configuration.business.legalName,
   }, t)
   const form = issuerFormPresentation(buffer.form, editor.errors, Boolean(editor.canConfigure),
-    Boolean(buffer.base?.commercialProfile?.ukTaxPointBasis?.evidenceReference), t, lockedCountry)
+    Boolean(buffer.base?.commercialProfile?.ukTaxPointBasis?.evidenceReference), t,
+    value => formatFinanceUtcDate(value, i18n.language), lockedCountry)
   const { readNotice, intro, status, pending, retryStorage, rebase, current } = model
   const canPrefill = Boolean(editor.canConfigure && !buffer.base && !buffer.attempt && !buffer.form.legalName.trim())
   const refresh = <button type="button" className={secondary} onClick={editor.refresh}>{model.refresh.label}</button>

@@ -122,7 +122,6 @@ const mountDetail = async (options: {
             ApiClientProvider,
             { client: apiClient },
             h(WorkflowTemplateDetail, {
-              canEdit: true,
               installations: options.installations ?? [],
               isInstalling: false,
               onDeleted: () => {

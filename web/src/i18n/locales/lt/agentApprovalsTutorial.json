@@ -24,7 +24,7 @@
     "steps": [
       "Viršuje agento puslapio spustelėkite <strong>Atidaryti pokalbį</strong>. Išsiųskite šį tekstą, o vietoj [jūsų adresas] įrašykite savo adresą: „Išsiųsk laišką adresu [jūsų adresas] su tema Jūsų maitinimo užsakymas. Parašyk, kad penktadienį 12:00 pristatysime 20 pietų, ir pasirašyk kavinės vardu.“",
       "Palaukite kortelės su antrašte <strong>Laiškas siuntimui</strong>. Perskaitykite, kam laiškas skirtas, temą ir tekstą. Dar nieko neišsiųsta.",
-      "Spustelėkite <strong>Siųsti el. laišką</strong>. Kortelė užsidaro, Menu writer tęsia darbą ir laiškas nukeliauja į jūsų adresą."
+      "Spauskite <strong>Siųsti el. laišką</strong>. Kortelė pasikeičia į <strong>Veiksmas patvirtintas</strong>, Menu writer tęsia darbą, o el. laiškas nusiunčiamas jūsų adresu."
     ],
     "after": [
       "Kortelė, į kurią niekas neatsako, po 30 minučių pasibaigia, ir laiškas nesiunčiamas."
@@ -34,13 +34,13 @@
     "title": "3. Atmeskite vieną",
     "steps": [
       "Tame pačiame pokalbyje išsiųskite: „Parašyk tam pačiam adresui, kad nuo šiol pristatymas nemokamas.“ Pasirodo nauja kortelė <strong>Laiškas siuntimui</strong>.",
-      "Spustelėkite <strong>Atšaukti</strong>. Kortelė užsidaro ir laiškas nesiunčiamas. Jei norite kitos žinutės, pasakykite Menu writer, ką pakeisti."
+      "Spauskite <strong>Atšaukti</strong>. Kortelė pasikeičia į <strong>Atmesta</strong>, o el. laiškas nesiunčiamas. Norėdami gauti kitokią žinutę, pasakykite Menu writer, ką pakeisti."
     ]
   },
   "history": {
     "title": "4. Raskite savo sprendimus",
     "text": [
-      "Kortelė pokalbyje nelieka, kai į ją atsakote. Veiksmų žurnale įrašas išlieka."
+      "Kortelė lieka pokalbyje ir nurodo, kas nuspręsta. Žiniatinklyje ji taip pat nurodo, kas nusprendė ir kada. Audito žurnale išlieka visas įrašas."
     ],
     "steps": [
       "Atidarykite <strong>Administravimas</strong>, tada <strong>Sauga</strong>, tada <strong>Veiksmų žurnalas</strong>. Tam reikia organizacijos savininko arba administratoriaus teisių.",

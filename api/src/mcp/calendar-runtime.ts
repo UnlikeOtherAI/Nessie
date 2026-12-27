@@ -49,7 +49,7 @@ type BoundResource<Service> = Service extends CalendarResourceService<infer Row,
  */
 export type McpCalendarRuntime = {
   /** `GET /api/v1/comms/calendar/team-week`'s function. */
-  week: (actor: Actor, query: { from: string; to: string; people: readonly string[] | null }) =>
+  week: (actor: Actor, query: Parameters<typeof readTeamWeekForPerson>[2]) =>
     ReturnType<typeof readTeamWeekForPerson>
   /** The person's own working hours, time off and what the team sees of their calendar. */
   availability: (actor: Actor) => ReturnType<typeof readOwnAvailability>

@@ -8,7 +8,7 @@
   "where": {
     "title": "Unde îl găsiți",
     "items": [
-      "În echipa dumneavoastră, deschideți <strong>Finanțe</strong>. Alegeți <strong>Salarizare</strong> pentru rulajele de plată, <strong>Persoane din salarizare</strong> pentru persoane și contracte și <strong>Timp și absențe</strong> pentru ore și concedii.",
+      "În echipa dvs., deschideți <strong>Finanțe</strong>. Alegeți <strong>Salarizare</strong> pentru rulările de salarizare, <strong>Persoane din salarizare</strong> pentru persoane și contracte și <strong>Timp și absențe</strong> pentru ore și concedii. Dacă echipa are mai multe firme, rulările de salarizare, persoanele și angajatorii sunt ale firmei alese în prezentarea generală Finanțe, numită în partea de sus, în timp ce <strong>Timp și absențe</strong> acoperă toată echipa.",
       "Propriii fluturași, datele și orele sunt în <strong>Finanțe</strong> › <strong>Salariul și cheltuielile mele</strong>.",
       "Angajatorii, departamentele, regulile de aprobare și rolurile de salarizare sunt în <strong>Setările financiare</strong>, pe care le deschideți din meniul Finanțe sau din <strong>Admin</strong>."
     ]
@@ -121,7 +121,7 @@
   "import": {
     "title": "Importați persoane, ore sau sume de plată",
     "text": [
-      "Lipiți celule sau alegeți un fișier CSV, TSV sau XLSX cu o singură foaie, în UTF-8, cu titluri de coloane. Un fișier poate avea până la 200 de rânduri, 32 de coloane și 256 KiB. Salvați mai întâi formulele ca valori."
+      "Lipiți celulele sau alegeți un fișier CSV, TSV sau XLSX cu o singură foaie, în codificare UTF-8, cu anteturi de coloane. Un fișier poate avea până la 200 de rânduri, 32 de coloane și 256 KiB. Salvați mai întâi formulele ca valori. Dacă echipa are mai multe firme, fișierele intră doar în salarizarea firmei implicite, așa că alegeți acea firmă în prezentarea generală Finanțe înainte de import."
     ],
     "steps": [
       "Pentru persoane și contracte, deschideți <strong>Persoane din salarizare</strong> și alegeți <strong>Importați persoane</strong>. Pentru sume din furnizorul dumneavoastră de salarizare, deschideți un rulaj de plată în ciornă și alegeți <strong>Aduceți sumele</strong>.",

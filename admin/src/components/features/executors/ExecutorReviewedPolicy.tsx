@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+
 import type { ExecutorDescriptorRevisionView } from '../../../facades/executors/local-mcp'
 import { ExecutorCodingAgents } from './ExecutorCodingAgents'
 import { ExecutorMcpServers } from './ExecutorMcpServers'
@@ -47,7 +49,9 @@ export const ExecutorReviewedPolicy = ({
 }
 
 /** The same readable terms appear on the machine and in its approval. */
-export const ExecutorPermissionDetails = ({ revision }: { revision: ExecutorDescriptorRevisionView }) => (
+export const ExecutorPermissionDetails = ({ revision }: { revision: ExecutorDescriptorRevisionView }) => {
+  const { t } = useTranslation('executors')
+  return (
     <div className="grid gap-3 text-sm text-[color:var(--tx2)]">
       <ul className="grid gap-1">
         {revision.operationKeys.map((key) => <li key={key}>{executorOperationLabel(key)}</li>)}
@@ -66,10 +70,11 @@ export const ExecutorPermissionDetails = ({ revision }: { revision: ExecutorDesc
         operationKeys={revision.operationKeys}
       />
       {revision.operationKeys.includes('browser.open') ? (
-        <p>Browser access is limited to sites approved on the machine.</p>
+        <p>{t('permissions.browserLimited')}</p>
       ) : null}
       {revision.operationKeys.includes('coding.launch') ? (
-        <p>Coding runs in an isolated copy. Login details stay on the machine.</p>
+        <p>{t('permissions.codingIsolated')}</p>
       ) : null}
     </div>
-)
+  )
+}

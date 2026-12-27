@@ -16,6 +16,7 @@ import { FinanceDataTable } from '../FinanceDataTable'
 import { FinanceFilterHeader } from '../FinanceFilterHeader'
 import { FinanceInventoryScreen, FinancePagedFooter, parseFinancePage } from '../FinanceInventoryScreen'
 import { CashScheduleProposals } from './CashScheduleProposals'
+import { FinanceBusinessLine } from '../entities/FinanceBusinessLine'
 
 const id = z.string().uuid()
 
@@ -66,6 +67,7 @@ export function CashSchedules({ recordId }: { recordId?: string }) {
     footer={<FinancePagedFooter hideWhenSingle page={page} pageSize={FINANCE_CASH_PAGE_SIZE} total={total}
       onPageChange={next => patchParams({ page: String(next) })} />}
   >
+    <FinanceBusinessLine />
     {location.state?.cashSaved && <Notice role="status" tone="success">{t('cash.saved')}</Notice>}
     {!valid ? <p role="alert">{t('cash.schedule.notFound')}</p>
       : !data || query.isError ? <BankFeedback error={query.error} retry={query.refetch} />

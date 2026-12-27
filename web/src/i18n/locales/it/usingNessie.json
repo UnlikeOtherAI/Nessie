@@ -51,6 +51,7 @@
     "phoneApps": {
       "title": "Le app per telefono",
       "items": [
+        "Le app per iPhone, iPad e Android non sono ancora uscite: le hanno solo le persone che hanno ricevuto una build di prova.",
         "Dopo l’aggiornamento alle nuove app per telefono, tutti accedono di nuovo una volta. Anche eliminare e reinstallare un’app ti disconnette.",
         "Un telefono ospita fino a sei account; li aggiungi e li cambi nel menu dell’account. Uscendo, dal telefono vengono rimossi i dati salvati e le notifiche di quell’account.",
         "Le app conservano una copia di chat, progetti, ticket, documenti, tabelle, dashboard, elenchi Clienti e Famiglia, così le schermate si aprono subito e poi si aggiornano.",
@@ -98,7 +99,7 @@
         },
         {
           "term": "Automazioni",
-          "meaning": "Un’attività pianificata si ferma, un’esecuzione di un flusso di lavoro non riesce, un processo batch richiede attenzione, una fonte di una board smette di sincronizzarsi oppure un trigger di ticket richiede l’accesso alla macchina."
+          "meaning": "Un’attività pianificata si ferma, un’esecuzione di workflow fallisce, un processo batch richiede attenzione o una fonte di bacheca smette di sincronizzarsi."
         },
         {
           "term": "Computer e programmazione",
@@ -127,7 +128,7 @@
         "Premi <strong>Invia feedback</strong>."
       ],
       "text": [
-        "Il feedback viene registrato come issue su GitHub che riporta il tuo nome e il tuo indirizzo email. Per impostazione predefinita va al repository pubblico di Nessie, quindi non scrivere nulla di privato. Il file allegato non viene copiato lì, ne viene copiato solo il nome."
+        "Titolo e dettagli vengono registrati come issue su GitHub, per impostazione predefinita nel repository pubblico di Nessie, quindi non scrivere nulla di privato. L’issue non riporta il tuo nome, il tuo indirizzo email o la tua organizzazione. Un file allegato resta in Nessie: né il file né il suo nome vengono copiati su GitHub."
       ],
       "after": [
         "<strong>Il tuo feedback</strong> elenca ciò che hai inviato. <strong>Inviato a GitHub</strong> ha un link <strong>Vedi issue</strong>. <strong>Registrato</strong> significa che Nessie l’ha salvato senza aprire un’issue, e <strong>Invio non riuscito</strong> significa che l’apertura non è riuscita, anche se Nessie ha conservato il tuo testo."

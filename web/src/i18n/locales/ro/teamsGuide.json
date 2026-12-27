@@ -9,7 +9,7 @@
     "items": [
       "Un <strong>Proprietar</strong> sau un <strong>Admin</strong> al organizației gestionează organizația și echipele ei. Ambii au aceleași permisiuni de gestionare. Doar proprietarul poate preda proprietatea.",
       "Un proprietar sau administrator al unei echipe gestionează oamenii acelei echipe: membrii, invitații și membrii supravegheați. Vedeți <people>Persoane și conectare</people>.",
-      "Un <strong>manager de facturare</strong> poate vedea soldul de credite comun al organizației și poate face plăți. Vedeți <billing>Facturare</billing>."
+      "Acolo unde Nessie spune <strong>manager de facturare</strong>, se înțelege un proprietar sau administrator al organizației. Doar aceștia pot vedea soldul de credit comun și pot face plăți. Vedeți <billing>Facturarea</billing>."
     ]
   },
   "where": {

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { payrollPayslipFileName, type PayrollPayslipView } from '@nessie/schemas/finance-payroll-records'
 import { downloadAuthedPath } from '../../../../lib/uploads'
+import { useFinanceBookPath } from '../../../../facades/finance-entities/book-scope'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
 import { DataTable } from '../../../shared/DataTable'
 import { Section } from '../../../shared/PageBody'
@@ -12,12 +13,13 @@ export function PayslipDocument({ view, back, downloadPath, canUse }: {
   const { t, i18n } = usePayrollCopy()
   const date = useDateLabel()
   const token = useOptionalAuthSession()?.token
+  const bookPath = useFinanceBookPath()
   const [download, setDownload] = useState<'idle' | 'pending' | 'failed'>('idle')
   const save = async () => {
     if (!downloadPath || !token || !canUse() || download === 'pending') return
     setDownload('pending')
     try {
-      await downloadAuthedPath(downloadPath, payrollPayslipFileName(view), token)
+      await downloadAuthedPath(bookPath(downloadPath), payrollPayslipFileName(view), token)
       setDownload('idle')
     } catch { setDownload('failed') }
   }

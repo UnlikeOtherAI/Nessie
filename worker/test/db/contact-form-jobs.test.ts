@@ -429,3 +429,37 @@ runDatabaseTest('the sweep lapses unpressed marketing confirmations and forgets 
     assert.equal(await fixture.prisma.contactFormSubmission.count({ where: { id: kept.id } }), 1)
   })
 })
+
+runDatabaseTest('pointing a form at another list leaves a waiting submission on the list it was sent to', async () => {
+  await withNewsletter(async (fixture) => {
+    await deepCrmAuthority(fixture)
+    const form = await formOf(fixture)
+    const submission = await submissionOf(fixture, form.id, { marketing: 'pending' })
+    const other = await fixture.prisma.commsContactList.create({ data: {
+      consentRequired: true, name: 'Another list', organizationId: fixture.organizationId, teamId: fixture.teamId,
+    } })
+    const stop = (scopeKey: string) => fixture.prisma.newsletterSuppression.create({ data: {
+      email: submission.email, kind: 'unsubscribed', organizationId: fixture.organizationId, scopeKey,
+      teamId: fixture.teamId,
+    } })
+    await stop(fixture.listId)
+    await stop(other.id)
+    await fixture.prisma.contactForm.update({ where: { id: form.id }, data: { listId: other.id } })
+
+    const crm = deepCrm(() => completed({ record_id: 'person-moved' }))
+    await handleContactFormSubmitted(depsOf(fixture, crm, mailServer()),
+      { submissionId: submission.id, teamId: fixture.teamId }, { attempt: 1 })
+    const members = await fixture.prisma.commsContactListMember.findMany({
+      where: { providerRecordId: 'person-moved' },
+    })
+    assert.deepEqual(members.map((member) => member.listId), [fixture.listId])
+    assert.equal((await confirmContactFormMarketing(fixture.prisma, submission.id))?.outcome, 'confirmed')
+    const stops = await fixture.prisma.newsletterSuppression.findMany({
+      where: { email: submission.email, teamId: fixture.teamId }, select: { scopeKey: true },
+    })
+    assert.deepEqual(stops.map((row) => row.scopeKey), [other.id], 'the other list’s unsubscribe stands')
+    await fixture.prisma.queueJob.deleteMany({ where: {
+      idempotencyKey: { startsWith: `newsletter-consent:${fixture.teamId}:` },
+    } })
+  })
+})

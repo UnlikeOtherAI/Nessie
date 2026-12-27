@@ -15,7 +15,7 @@
     "title": "Prima di iniziare",
     "items": [
       "Devi essere membro della conversazione, e serve almeno un’altra persona. Una nota a te stesso non ha il pulsante di chiamata.",
-      "In una conversazione con un agente il pulsante è <strong>Chiama l’assistente</strong>, cioè una chiamata vocale con l’agente. Vedi <voice>chiamate vocali</voice>.",
+      "In una conversazione con un agente il pulsante avvia una chiamata vocale con quell’agente. Nella conversazione con il tuo Assistente personale dice <strong>Chiama l’assistente</strong>; con qualsiasi altro agente dice <strong>Chiamata vocale</strong>. Vedi <voice>chiamate vocali</voice>.",
       "Il tuo team deve avere un servizio di chiamata, e alcuni servizi richiedono che il tuo account sia collegato. Vedi le sezioni sotto."
     ]
   },

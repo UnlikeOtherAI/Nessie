@@ -17,6 +17,7 @@ import type { SyncInputSchema } from './channel-inputs.js'
 import { enrollMailbox } from './enroll-mailbox.js'
 import { findManagedCommsEndpoint } from './endpoint-manager.js'
 import { commsEndpointRecord, commsEndpointRecordInclude } from './endpoint-record.js'
+import { readWhatsAppTemplateConfig } from './whatsapp-templates/client.js'
 import { createContactServiceDeps } from './contacts/deps.js'
 import { evaluateSuggestionsForNewIdentities, viewerOrigin } from './contacts/suggestions.js'
 import { deepCrmConnectionFor } from './customer-provider-resolution.js'
@@ -42,6 +43,7 @@ export const listAvailableChannelMailboxes = async (prisma: PrismaClient, actor:
 const endpointDirectoryRow = (actor: AuthorizedActionContext, endpoint: Parameters<typeof commsEndpointRecord>[0]) => ({
   ...CommsEndpointSchema.parse(commsEndpointRecord(endpoint, {
     isAdmin: isAdminActor(actor), userId: actor.actor.actorId,
+    whatsAppApproval: readWhatsAppTemplateConfig(process.env).status === 'configured',
   })),
   role: endpoint.grants[0]?.role ?? null,
 })

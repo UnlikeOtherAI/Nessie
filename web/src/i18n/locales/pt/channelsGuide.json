@@ -126,7 +126,7 @@
       "<strong>Webhooks.</strong> Permitem que outro sistema publique no canal. Veja <webhooks>webhooks do canal</webhooks>."
     ],
     "after": [
-      "Em <strong>Arquivar ou eliminar</strong>, <strong>Arquivar</strong> oculta o canal da lista e <strong>Desarquivar</strong> devolve-o. Outro canal pode tomar o nome enquanto estiver arquivado, e nesse caso não pode ser reposto com esse nome. <strong>Eliminar</strong> remove o canal para todas as pessoas nele e não pode ser desfeito."
+      "Em <strong>Arquivar ou eliminar</strong>, <strong>Arquivar</strong> oculta o canal da lista e <strong>Desarquivar</strong> devolve-o. Para encontrar um canal arquivado, abra <strong>Canais arquivados</strong> no fim do menu Canais, escolha o canal e abra os seus detalhes. Outro canal pode ficar com o nome enquanto este estiver arquivado, e nesse caso não pode ser reposto com esse nome. <strong>Eliminar</strong> remove o canal para todas as pessoas que nele estão e não pode ser desfeito."
     ]
   },
   "announcements": {
@@ -140,7 +140,7 @@
       "Escreva o anúncio, marque <strong>Requer confirmação</strong> e envie-o."
     ],
     "items": [
-      "Os <strong>Anúncios obrigatórios dos administradores</strong> enviam um alerta por cada publicação de administrador a cada pessoa ativa na equipa ou organização do canal. Silenciar o canal não desliga estes alertas, e o canal tem de continuar público.",
+      "<strong>Anúncios obrigatórios dos administradores</strong> envia um alerta por cada publicação de administrador a cada pessoa ativa no canal da equipa, exceto convidados e o autor. Silenciar o canal não desliga estes alertas, e o canal tem de continuar público.",
       "Quem lê carrega em <strong>Confirmar leitura</strong>. As respostas ficam desativadas num anúncio que requer confirmação.",
       "O autor e os outros administradores de anúncios carregam em <strong>Ver confirmações</strong> para ver quem confirmou a leitura, quem a viu sem confirmar e quem ainda não a viu.",
       "O administrador que o publicou pode carregar em <strong>Lembrar os que não confirmaram</strong>."
@@ -194,8 +194,8 @@
   "star": {
     "title": "Manter um canal à mão",
     "steps": [
-      "Abra o canal e carregue em <strong>Adicionar aos favoritos</strong> no cabeçalho. Passa para <strong>Com estrela</strong> no menu.",
-      "Para o retirar outra vez, carregue em <strong>Remover dos favoritos</strong>."
+      "Abra o canal e carregue em <strong>Adicionar a Com estrela</strong> no cabeçalho. O canal passa a estar em <strong>Com estrela</strong> no menu.",
+      "Para o retirar, carregue em <strong>Remover de Com estrela</strong>."
     ],
     "after": [
       "As estrelas são suas e da equipa em que está."
@@ -248,7 +248,7 @@
   "good": {
     "title": "Bom saber",
     "items": [
-      "A aplicação web não tem um botão para sair de um canal. Peça a um membro ou a um proprietário ou administrador da organização que o remova. As aplicações para iPhone e Android oferecem <strong>Sair do canal</strong>.",
+      "Para sair de um canal na web, carregue em <strong>Detalhes</strong> no cabeçalho e depois em <strong>Sair do canal</strong>, no fim de <strong>Geral</strong>. As aplicações para iPhone e Android também oferecem <strong>Sair do canal</strong>. Para voltar a entrar num canal protegido, peça acesso.",
       "Os canais só de leitura indicam-no acima da caixa de mensagens. Juntar-se a um deles não permite que um membro publique nele.",
       "Para tocar às pessoas de uma conversa, veja <calls>chamadas</calls>.",
       "Para escolher como é avisado das mensagens, veja <notifications>preferências de notificação</notifications>."

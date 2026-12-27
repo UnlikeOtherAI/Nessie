@@ -19,7 +19,7 @@
   "chooseTeamTitle": "Vyberte tým",
   "chooseTeam": "Vyberte tým, kterému bude agent webu patřit.",
   "adminOnlyTitle": "Pouze pro administrátory",
-  "adminOnly": "O správu agentů webů požádejte administrátora týmu.",
+  "adminOnly": "O správu agentů webů požádejte vlastníka nebo administrátora organizace.",
   "newTitle": "Přidat agenta webu",
   "createIntro": "Uložte název produktu a adresu webu. Získáte instalační skript.",
   "cancel": "Zrušit",

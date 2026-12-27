@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createHubSpotSource, listHubSpotContactLists } from '../src/services/comms/import-sources/hubspot.js'
 import { requestImportSource, type ImportSourceFetch } from '../src/services/comms/import-sources/http.js'
 import { createLinkedinSource, exchangeLinkedinCode, linkedinAuthorizeUrl } from '../src/services/comms/import-sources/linkedin.js'
 import { createMailchimpSource, exchangeMailchimpCode, listMailchimpAudiences, mailchimpAuthorizeUrl,
@@ -8,7 +7,7 @@ import { createMailchimpSource, exchangeMailchimpCode, listMailchimpAudiences, m
 import { errorCode } from './comms-customer-import-db-fixture.js'
 
 /**
- * The three services an import reads people from, against recorded answers in
+ * The two services an import reads people from, against recorded answers in
  * the shapes their documentation gives
  * (docs/plans/2026-10-13-add-contacts-source-apis.md). No request leaves the
  * process; what is asserted is what would be sent and what is made of the
@@ -188,67 +187,4 @@ test('LinkedIn: a member’s consent, then their connections a page at a time un
   const outside = recorded(() => ({ status: 403, json: { message: 'Not enough permissions' } }))
   await assert.rejects(createLinkedinSource({ accessToken: 't', fetchImpl: outside.fetchImpl, close: done.close })
     .page({ cursor: '0', fields: opened.fields }), errorCode('IMPORT_REMOTE_UNAUTHORIZED'))
-})
-
-test('HubSpot: every contact, or one list’s members read as ids and then as contacts', async () => {
-  const contact = (id: string, properties: Record<string, string | null>) => ({ id, properties })
-  const service = recorded((call) => {
-    const at = call.url.pathname
-    if (at === '/crm/v3/lists/search') {
-      return { json: { lists: [{ listId: '12', name: 'Customers', additionalProperties: { hs_list_size: '2' } },
-        { listId: 'bad id', name: 'Skipped' }, { listId: '13', name: 'Unsized' }] } }
-    }
-    if (at === '/crm/v3/lists/12') return { json: { list: { listId: '12', name: 'Customers' } } }
-    if (at === '/crm/v3/lists/12/memberships') {
-      return call.url.searchParams.get('after')
-        ? { json: { results: [] } }
-        : { json: { results: [{ recordId: '501' }, { recordId: '502' }], paging: { next: { after: 'NTAy' } } } }
-    }
-    if (at === '/crm/v3/objects/contacts/batch/read') {
-      return { json: { results: [contact('501', { firstname: 'Jana', lastname: 'Nováková', email: 'jana@example.test', phone: null }),
-        contact('502', { firstname: '太郎', email: 'taro@example.test', company: '例の会社' })] } }
-    }
-    return call.url.searchParams.get('after')
-      ? { json: { results: [contact('3', { firstname: 'Marek', mobilephone: '+420777000111' })] } }
-      : { json: { results: [contact('1', { firstname: 'Jana', email: 'jana@example.test', jobtitle: 'CTO' })], paging: { next: { after: '2' } } } }
-  })
-  const connection = { accessToken: 'hs-token', fetchImpl: service.fetchImpl }
-  assert.deepEqual(await listHubSpotContactLists(connection),
-    [{ id: '12', name: 'Customers', count: 2 }, { id: '13', name: 'Unsized', count: null }])
-  assert.deepEqual(JSON.parse(service.calls[0]!.body!), { objectTypeId: '0-1', count: 200, offset: 0, additionalProperties: ['hs_list_size'] })
-  assert.equal(service.calls[0]!.headers.Authorization, 'Bearer hs-token')
-
-  const everyone = createHubSpotSource({ ...connection, listId: null })
-  const opened = await everyone.open()
-  assert.deepEqual(opened.headers, ['First name', 'Last name', 'Email', 'Phone', 'Mobile phone', 'Company', 'Job title'])
-  assert.equal(opened.label, null); assert.ok(opened.cursor)
-  const first = await everyone.page({ cursor: opened.cursor!, fields: opened.fields })
-  assert.deepEqual(first, { rows: [['Jana', null, 'jana@example.test', null, null, null, 'CTO']], cursor: '2' })
-  assert.deepEqual(await everyone.page({ cursor: first.cursor!, fields: opened.fields }),
-    { rows: [['Marek', null, null, null, '+420777000111', null, null]], cursor: null })
-  const all = service.calls.filter((call) => call.url.pathname === '/crm/v3/objects/contacts')
-  assert.equal(all[0]!.url.searchParams.get('properties'), 'firstname,lastname,email,phone,mobilephone,company,jobtitle')
-  assert.equal(all[0]!.url.searchParams.get('after'), null); assert.equal(all[1]!.url.searchParams.get('after'), '2')
-
-  const list = createHubSpotSource({ ...connection, listId: '12' })
-  const listed = await list.open()
-  assert.equal(listed.label, 'Customers')
-  const members = await list.page({ cursor: listed.cursor!, fields: listed.fields })
-  assert.deepEqual(members, { rows: [['Jana', 'Nováková', 'jana@example.test', null, null, null, null],
-    ['太郎', null, 'taro@example.test', null, null, '例の会社', null]], cursor: 'NTAy' })
-  assert.deepEqual(await list.page({ cursor: members.cursor!, fields: listed.fields }), { rows: [], cursor: null })
-  const batch = service.calls.find((call) => call.url.pathname.endsWith('/batch/read'))!
-  assert.deepEqual(JSON.parse(batch.body!).inputs, [{ id: '501' }, { id: '502' }])
-  assert.throws(() => createHubSpotSource({ ...connection, listId: '12/../../owners' }), errorCode('INVALID_SOURCE'))
-})
-
-test('HubSpot: a revoked connection, a rate limit and a list that is gone each say what to do', async () => {
-  for (const [status, code] of [[401, 'IMPORT_REMOTE_UNAUTHORIZED'], [403, 'IMPORT_REMOTE_UNAUTHORIZED'], [429, 'IMPORT_REMOTE_BUSY'],
-    [404, 'IMPORT_REMOTE_FAILED'], [500, 'IMPORT_REMOTE_FAILED']] as const) {
-    const service = recorded(() => ({ status, json: { message: 'no' } }))
-    await assert.rejects(listHubSpotContactLists({ accessToken: 'hs-token', fetchImpl: service.fetchImpl }), errorCode(code))
-  }
-  const down = recorded(() => { throw new Error('ECONNRESET') })
-  await assert.rejects(createHubSpotSource({ accessToken: 'hs-token', fetchImpl: down.fetchImpl, listId: null })
-    .page({ cursor: 'start', fields: ['email'] }), errorCode('IMPORT_REMOTE_FAILED'))
 })

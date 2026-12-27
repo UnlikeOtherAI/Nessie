@@ -53,7 +53,7 @@
         "<strong>On disk</strong> appears when the item takes more storage than its size, for example because earlier versions are kept.",
         "<strong>Sharing</strong> says in plain words who can see it.",
         "<strong>Search</strong> says <strong>Searchable</strong>, <strong>Indexing…</strong> or <strong>Preparing search…</strong>. For a folder it counts what is searchable, still indexing and not indexed.",
-        "<strong>Indexing failed</strong> means Nessie could not read it. Press <strong>Retry</strong>, or choose <strong>Retry indexing</strong> from the item’s menu if you can edit it.",
+        "<strong>Indexing failed</strong> means Nessie could not read it. If you can edit the item, press <strong>Retry</strong> here or choose <strong>Retry indexing</strong> from its menu.",
         "<strong>Not indexed</strong> gives the reason: the document is still a draft, the file is a kind that cannot be searched, it is over 128 MiB, no text was found in it, or a spreadsheet has no saved version yet."
       ]
     },
@@ -77,7 +77,7 @@
       "steps": [
         "Open Documents and choose <strong>New</strong> → <strong>Space…</strong>, or press <strong>+</strong> beside <strong>Spaces</strong> in the tree.",
         "Give it a <strong>Name</strong>.",
-        "Choose its <strong>Visibility</strong>. <strong>Organisation</strong> opens it to everyone in the team, and <strong>Project</strong> to everyone in one project. <strong>Private</strong>, <strong>Team</strong> and <strong>Channel</strong> spaces are open only to the people and agents you add.",
+        "Choose its <strong>Visibility</strong>. <strong>Organisation</strong> opens it to everyone in the team, and <strong>Project</strong> to everyone in one project. <strong>Private</strong> and <strong>Channel</strong> spaces are open only to you and the people and agents you add. A <strong>Team</strong> space also opens to agents that work in the team’s channels.",
         "Tick any <strong>Agents</strong> that should be able to read and write in it.",
         "Press <strong>Create space</strong>."
       ]
@@ -413,7 +413,7 @@
         "Enter opens the item. Right opens a folder and Left goes back.",
         "Type the start of a name to jump to it.",
         "F2 renames, Delete deletes after asking, and Escape clears the selection.",
-        "Ctrl+A selects everything, Ctrl+I opens <strong>Get Info</strong> and Ctrl+Shift+N makes a new folder. A browser may keep Ctrl+Shift+N for itself.",
+        "Ctrl+A selects everything and Ctrl+I opens <strong>Get Info</strong>. Shift+N makes a new folder.",
         "Shift+F10 or the Menu key opens the item’s menu."
       ]
     },
@@ -533,7 +533,7 @@
         "An agent can review a project’s documents each time someone saves them — checking a contract, updating a summary or telling a channel what changed."
       ],
       "steps": [
-        "In a project’s Docs, or in a space everyone in the organisation can see, right-click a folder, document or file and choose <strong>Tell an agent when this changes…</strong>.",
+        "In a project’s Docs, or in a space everyone in the team can see, right-click a folder, document or file and choose <strong>Tell an agent when this changes…</strong>.",
         "Choose the agent and the channel where it reports.",
         "Choose what wakes it: documents, files or both, on <strong>Every save</strong> or only on <strong>A publish</strong>.",
         "Set the <strong>Quiet window</strong>: how long the agent waits after the first save, so a burst of edits becomes one review.",

@@ -49,14 +49,15 @@
   "countryRules": {
     "title": "Wat de landenregels dekken",
     "text": [
-      "Het land van uitgave volgt de bedrijfsentiteit. Nessie heeft factureringsregels voor de 27 EU-landen en het Verenigd Koninkrijk. De uitgave- en leverdatum van een document moeten in 2026 of 2027 vallen, of in 2026 als je een van de twee oudere regelsets voor het Verenigd Koninkrijk of Tsjechië gebruikt die als 2026 zijn gemarkeerd. Wanneer je een land kiest, toont een kaart onder <strong>Belasting en regels</strong> de valuta, de standaard- en verlaagde btw-tarieven, het btw-nummerformaat, het bedrijfsregister, hoe lang de registraties moeten worden bewaard en de stand van zaken rond elektronische facturatie in 2026."
+      "Het land van uitgifte volgt de bedrijfsentiteit. Nessie heeft factuurregels voor de 27 EU-landen en het Verenigd Koninkrijk. Bij elke keuze onder <strong>Documentregels</strong> staan de data die die keuze dekt. De uitgiftedatum en de leveringsdatum van een factuur moeten allebei erbinnen vallen: 2026 en 2027 voor de EU- en VK-regels, en alleen 2026 voor de twee oudere VK- en Tsjechische regelsets. Als je een land kiest, toont een kaart onder <strong>Belasting en regels</strong> de valuta, de standaard- en verlaagde btw-tarieven, het formaat van het btw-nummer, het handelsregister, hoe lang gegevens moeten worden bewaard en of er elektronische facturen verplicht zijn.",
+      "Gebruikt je bedrijf nog een oudere VK- of Tsjechische regelset, wijzig die dan voordat je voor 2027 factureert. Een financiënbeheerder opent <strong>Admin</strong> › <strong>Financiën-instellingen</strong> › <strong>Uitgever en nummering</strong> › <strong>Belasting en regels</strong>, kiest de nieuwere regels onder <strong>Documentregels</strong> en kiest <strong>Uitgeversgegevens opslaan</strong>. Maak eerst creditnota's klaar voor facturen die onder de oudere regels zijn uitgegeven. Een creditnota heeft de regels nodig waaronder de factuur is uitgegeven, en die regels gelden niet voor een creditnota met een datum na 31 december 2026."
     ],
     "items": [
-      "De regels dekken standaard-, verlaagd-, nultarief- en vrijgestelde facturen, facturen van een bedrijf dat niet btw-geregistreerd is, verlegging van btw tussen EU-bedrijven, export buiten het btw-gebied, en de lokale btw-omrekening op een factuur in een vreemde valuta.",
+      "De EU- en VK-regels gelden voor standaard-, verlaagd- en nultarieffacturen, facturen van een bedrijf dat niet btw-plichtig is, verlegde btw tussen EU-bedrijven, export buiten het bereik van btw, en de lokale btw-omrekening bij een factuur in vreemde valuta. De oudere VK- en Tsjechische regels gelden alleen voor binnenlandse facturen tegen het standaardtarief of van een bedrijf dat niet btw-plichtig is. Vrijgestelde leveringen vallen er niet onder.",
       "Opties die zijn gemarkeerd met <strong>(niet ondersteund)</strong>, zoals kasstelsel, forfaitaire regeling, margeregelingen, btw-groepen, zelffacturering en Noord-Ierland, kunnen niet worden gebruikt om een document uit te geven.",
       "Verenigd Koninkrijk: standaard belast met btw vereist ook een gedateerd beleid voor het belastbare feit, met bewijs. Deze pagina toont of er een is vastgelegd en kan er geen toevoegen. Zonder dat kun je geen Britse factuur met standaardtarief uitgeven.",
       "Tsjechië: de personen die verantwoordelijk zijn voor de transactie en voor de boeking leggen elk een verklaring af voordat een document kan worden uitgegeven.",
-      "Waar een land gestructureerde elektronische facturen vereist, zegt de kaart dat. Controleer dit voordat je daar op een pdf vertrouwt."
+      "Waar een land gestructureerde elektronische facturen vereist, zegt de kaart dat, en kan Nessie de factuur niet als pdf opmaken. Voor binnenlandse facturen van btw-plichtige bedrijven past Nessie dit vanaf 1 januari 2027 toe op Duitsland en Slowakije."
     ]
   },
   "drafts": {
@@ -118,7 +119,7 @@
       "Open de uitgegeven creditnota via <strong>Financiën</strong> › <strong>Creditnota's</strong>. Kies <strong>Toewijzen aan een factuur</strong> om het krediet te gebruiken, of <strong>Een vastgestelde terugbetaling vastleggen</strong> voor geld dat je al hebt teruggestort."
     ],
     "after": [
-      "Een creditnota uitgeven, toepassen en geld terugbetalen zijn afzonderlijke stappen. Krediet dat je niet hebt toegewezen betaalt geen factuur, en een vastlegging van een terugbetaling stuurt geen geld."
+      "Weigert Nessie de datum van een creditnota, lees dan het hierboven staande deel over landenregels. Een creditnota uitgeven, verrekenen en geld terugbetalen zijn afzonderlijke stappen. Krediet dat je nog niet hebt toegewezen, betaalt geen factuur, en een terugbetalingsregistratie stuurt geen geld."
     ]
   },
   "payments": {

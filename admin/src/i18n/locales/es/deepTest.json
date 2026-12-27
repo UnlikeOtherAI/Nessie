@@ -42,7 +42,7 @@
   },
   "welcome": {
     "lead": "DeepTest revisa tu código en busca de debilidades de seguridad y muestra el código en el que se basa cada una.",
-    "how": "Conectas un repositorio. Los modelos de IA de DeepTest lo leen, y un segundo revisor de IA, independiente, cuestiona los hallazgos graves. Cada hallazgo entra en un proyecto como ticket: qué está mal, el código que lo demuestra y cómo corregirlo. DeepTest nunca cambia tu código.",
+    "how": "Conectas un repositorio. Los modelos de IA de DeepTest lo leen, y un segundo revisor de IA, independiente, cuestiona los hallazgos graves. Cada hallazgo indica qué está mal, muestra el código que lo demuestra y explica cómo corregirlo, y puedes convertirlo en un ticket. DeepTest nunca cambia tu código.",
     "example": {
       "group": "Así es una revisión",
       "title": "Abrir el informe de ejemplo",
@@ -160,7 +160,7 @@
     },
     "people": {
       "title": "Personas en proyectos de seguridad",
-      "text": "Todas las personas añadidas a un proyecto de seguridad, y si ya pueden abrirlo. Las personas se añaden y se quitan en Configuración › Personas de cada proyecto.",
+      "text": "Todas las personas añadidas a un proyecto de seguridad, y si ya pueden abrirlo. Para añadir o quitar personas, abre el proyecto y elige Miembros.",
       "person": "Persona",
       "identity": "Identidad",
       "verifiedOn": "Verificada el {{date}}",
@@ -190,16 +190,14 @@
       "title": "¿Dónde está el código?",
       "text": "DeepTest solo lee el repositorio. Nunca hace push, no abre pull requests ni cambia la configuración. El código que lee se envía a los proveedores de IA indicados en el acuerdo.",
       "host": "Dónde está el repositorio",
-      "githubText": "Un repositorio que tu cuenta de GitHub conectada puede leer.",
-      "gitlabText": "Un repositorio que tu cuenta de GitLab conectada puede leer.",
+      "githubText": "Un repositorio de GitHub, leído con un token que creas allí.",
+      "gitlabText": "Un repositorio de GitLab, leído con un token que creas allí.",
       "gitText": "Cualquier repositorio al que llegues con una dirección y un token de solo lectura: Forgejo, Bitbucket, tu propio servidor.",
-      "repository": "Repositorio",
       "branch": "Rama",
       "address": "Dirección del repositorio",
       "addressHelp": "La dirección desde la que harías clone, por ejemplo https://git.example.com/team/service.git",
       "token": "Token de acceso de solo lectura",
-      "tokenHelp": "Usa un token que pueda leer solo este repositorio y nada más. Nessie lo guarda cifrado y solo lo usa para descargar el código de las revisiones.",
-      "notConnected": "Todavía no hay ninguna cuenta de {{host}} conectada a este equipo. Conecta una y vuelve aquí, o elige {{other}} en su lugar."
+      "tokenHelp": "Usa un token que pueda leer solo este repositorio y nada más. Nessie lo guarda cifrado y solo lo usa para descargar el código de las revisiones."
     },
     "permission": {
       "title": "¿{{organisation}} puede probar este repositorio?",
@@ -213,7 +211,7 @@
       "name": "Nombre del proyecto",
       "people": "Personas que pueden abrirlo",
       "search": "Añade personas por nombre",
-      "note": "Cada persona que añadas verifica su identidad con Stripe antes de que el proyecto se abra para ella. Puedes añadir y quitar personas más tarde en Configuración › Personas del proyecto.",
+      "note": "Cada persona que añadas verifica su identidad con Stripe antes de que el proyecto se abra para ella. Para añadir o quitar personas más tarde, abre el proyecto y elige Miembros.",
       "failed": "No se creó el proyecto.",
       "starts": "Al crear el proyecto empieza su primera revisión.",
       "create": "Crear proyecto",
@@ -222,13 +220,15 @@
     "ready": {
       "title": "{{name}} está listo",
       "fallbackName": "El proyecto",
-      "text": "La primera revisión ha empezado. Los hallazgos aparecen en el proyecto a medida que DeepTest los confirma, cada uno con un ticket en el tablero del proyecto.",
+      "text": "La primera revisión ha empezado. Los hallazgos aparecen en el proyecto a medida que DeepTest los confirma.",
       "onlyYou": "De momento solo tú puedes abrirlo.",
       "people_one": "{{count}} persona podrá abrirlo cuando verifique su identidad.",
       "people_many": "{{count}} personas podrán abrirlo cuando verifiquen su identidad.",
       "people_other": "{{count}} personas podrán abrirlo cuando verifiquen su identidad.",
       "close": "Cerrar",
-      "open": "Abrir el proyecto"
+      "open": "Abrir el proyecto",
+      "notStarted": "El proyecto se creó, pero no se pudo iniciar su primera revisión. Abre el proyecto y elige Iniciar una revisión.",
+      "notStartedAgain": "El proyecto se creó, pero no se pudo iniciar su primera revisión. Abre el proyecto y elige Revisar de nuevo."
     }
   },
   "ask": {
@@ -279,7 +279,7 @@
     "confidence": "Confianza",
     "ticket": "Ticket",
     "open": "Abrir {{title}}",
-    "ticketPending": "Redactando el ticket",
+    "ticketPending": "Aún sin ticket",
     "empty": {
       "noneYet": {
         "title": "Todavía no hay revisión",
@@ -437,7 +437,7 @@
     },
     "progress": {
       "title": "Mientras corre una revisión",
-      "body": "Una revisión de un repositorio grande puede tardar horas. Los hallazgos aparecen a medida que se confirman, y cada uno recibe su ticket. No tienes que mantener la página abierta."
+      "body": "Una revisión de un repositorio grande puede tardar horas. Los hallazgos aparecen a medida que se confirman. Para que se corrija uno, ábrelo y elige Ticket. No tienes que mantener la página abierta."
     }
   },
   "preview": {

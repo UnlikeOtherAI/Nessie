@@ -69,7 +69,7 @@
       "Isi <strong>Nama</strong>, <strong>Untuk apa</strong>, dan <strong>Pertama ditulis di</strong>, lalu tekan <strong>Buat templat</strong>.",
       "Tulis kalimatnya untuk setiap saluran. Pesan teks dapat berisi hingga 1.600 karakter; email memiliki subjek dan pesan.",
       "Tekan <strong>Tambah bahasa</strong>, atau gunakan <strong>Terjemahkan…</strong> pada bahasa pertama, untuk menambahkan yang lain.",
-      "Teks WhatsApp memiliki <strong>Kirim untuk persetujuan</strong> di menunya. Ini tidak berfungsi dengan nomor WhatsApp yang terhubung di bawah <channels>Saluran klien</channels>."
+      "Templat WhatsApp hanya untuk balasan. Nomor WhatsApp yang tersambung di bawah <channels>Saluran pelanggan</channels> tidak dapat mengirim templat untuk disetujui."
     ],
     "after": [
       "Templat juga dapat dimasukkan ke dalam balasan di Kotak masuk dengan <strong>Sisipkan templat</strong>."

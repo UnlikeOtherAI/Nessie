@@ -68,7 +68,7 @@
     ],
     "after": [
       "La disposizione viene salvata alla fine di ogni trascinamento o ridimensionamento: la riga sotto il titolo dice <strong>Salvataggio in corso…</strong>, poi <strong>Salvato</strong>. <strong>Fine</strong> esce soltanto dalla modifica, quindi non c’è nulla da salvare o scartare. Se qualcun altro ha modificato la dashboard mentre la disponevi, la riga dice <strong>Aggiornato poco fa da un’altra persona</strong> e la dashboard si ricarica con la sua modifica.",
-      "Una dashboard conserva una disposizione separata per schermi larghi, medi e della larghezza di un telefono. Disponi quella che stai guardando.",
+      "Una dashboard conserva una disposizione separata per schermi larghi, medi e da telefono. Disponi quella che stai guardando. <strong>Modifica</strong> e rinomina sono disponibili per chi ha creato la dashboard, per chi ha ricevuto l’accesso in modifica e per i proprietari e gli amministratori dell’organizzazione. Gli altri la leggono.",
       "Una dashboard aperta accanto a una conversazione si dispone allo stesso modo, con <strong>Modifica layout</strong> e <strong>Fine</strong>.",
       "Anche le app per telefono e tablet permettono di disporre una dashboard: scegli <strong>Modifica</strong> nel menu in alto a destra, poi trascina un widget dalla maniglia oppure usa le opzioni di spostamento e dimensione nel suo menu. Il telefono mostra una sola colonna, in cui cambi l’ordine e l’altezza dei widget; su uno schermo più largo puoi anche cambiarne la larghezza e affiancarli."
     ]
@@ -196,7 +196,7 @@
       "Scrivi il nuovo nome e premi Invio. Esc mantiene il vecchio nome. Nelle app per telefono e tablet, scegli <strong>Rinomina dashboard</strong> nel menu in alto a destra."
     ],
     "after": [
-      "Rinominare è riservato a chi ha creato la dashboard e a proprietari e amministratori dell’organizzazione. Le dashboard di un progetto archiviato non possono essere rinominate."
+      "Rinominare è riservato a chi ha creato la dashboard, a chi ha ricevuto l’accesso in modifica e ai proprietari e amministratori dell’organizzazione. Le dashboard di un progetto archiviato non si possono rinominare."
     ]
   }
 }

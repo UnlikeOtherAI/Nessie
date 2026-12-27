@@ -96,7 +96,7 @@ private struct MonitorForm: View {
   private var effective: String { !automatic && (mode.isEmpty || mode == "auto_api") ? "manual_portal" : mode }
 
   var body: some View {
-    let modes = (automatic ? ["", "auto_api"] : []) + ["manual_portal", "agent_check"]
+    let modes = (automatic ? ["", "auto_api"] : []) + ["manual_portal"]
     let label = complianceCopy("fields.monitorMode")
     return NessieSection(complianceCopy("registers.addTitle")) {
       ComplianceEntityPicker(scope: scope, entity: $entity)

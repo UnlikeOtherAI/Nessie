@@ -51,6 +51,7 @@
     "phoneApps": {
       "title": "Símaforritin",
       "items": [
+        "iPhone-, iPad- og Android-forritin eru ekki komin út ennþá: aðeins fólk sem hefur fengið prufuútgáfu hefur þau.",
         "Eftir uppfærslu í nýju símaforritin skrá allir sig inn einu sinni enn. Að eyða forriti og setja það upp aftur skráir þig líka út.",
         "Einn sími rúmar allt að sex reikninga; bættu við og skiptu í reikningsvalmyndinni. Við útskráningu eru vistuð gögn og tilkynningar reikningsins fjarlægð úr símanum.",
         "Forritin geyma afrit af spjalli, verkefnum, verkbeiðnum, skjölum, töflum, mælaborðum, viðskiptavinalistum og Fjölskyldu, svo skjáir opnast strax og uppfærast svo.",
@@ -98,7 +99,7 @@
         },
         {
           "term": "Sjálfvirkni",
-          "meaning": "Áætlað verkefni hættir, keyrsla vinnuflæðis mistekst, hópverk þarfnast athygli, samstilling spjalds stöðvast eða miðakveikja þarf aðgang að vél."
+          "meaning": "Áætluðu verki er hætt, keyrsla vinnuflæðis mistekst, hópverk þarfnast athygli eða uppspretta verkefnatöflu hættir að samstillast."
         },
         {
           "term": "Tölvur og kóðun",
@@ -127,7 +128,7 @@
         "Ýttu á <strong>Senda endurgjöf</strong>."
       ],
       "text": [
-        "Endurgjöf er skráð sem GitHub-mál sem ber nafn þitt og netfang. Sjálfgefið fer hún í opinberu GitHub-geymslu Nessie, svo skrifaðu ekkert einkamál í hana. Viðhengda skráin sjálf er ekki afrituð þangað, aðeins heiti hennar."
+        "Titill þinn og upplýsingar eru skráðar sem GitHub-vandamál, sjálfgefið í opinberri geymslu Nessie, svo ekki skrifa neitt einkamál í þær. Vandamálið ber ekki nafn þitt, netfang eða stofnun. Viðhengd skrá er áfram í Nessie; hvorki skráin né nafn hennar er afritað á GitHub."
       ],
       "after": [
         "<strong>Endurgjöfin þín</strong> sýnir það sem þú hefur sent. <strong>Sent til GitHub</strong> er með tengilinn <strong>Skoða mál</strong>. <strong>Skráð</strong> þýðir að Nessie vistaði hana án þess að stofna mál, og <strong>Sending mistókst</strong> þýðir að stofnun málsins mistókst, þó að Nessie hafi geymt textann þinn."

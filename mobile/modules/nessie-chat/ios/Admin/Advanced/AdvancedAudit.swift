@@ -251,8 +251,10 @@ private struct AdvancedAuditControls: View {
     async let projects = try? session.get("/api/v1/tasks/projects")
     people = Array((await whom?["entries"].items ?? []).map { $0["key"].text }.prefix(100))
     codes = (await what?["entries"].items ?? []).map { $0["key"].text }
-    let group = adminText("operations.audit.teams") + " · "
-    let own = (await teams?.items ?? []).map { NessieOption("team:" + $0.id, group + $0["name"].text) }
+    let group = adminText("operations.audit.team") + " · "
+    // The trail is the selected team's, so it is the only team an entry can be in.
+    let own = (await teams?.items ?? []).filter { $0.id == session.viewer.teamID }
+      .map { NessieOption("team:" + $0.id, group + $0["name"].text) }
     let work = adminText("operations.audit.projects") + " · "
     let all = (await projects?.items ?? []).map { NessieOption("project:" + $0.id, work + $0["name"].text) }
     places = own + all
@@ -296,6 +298,10 @@ private struct AdvancedAuditResult: View {
       return older > 0
         ? adminText("operations.audit.verification.noneCheckable", ["entries": entries(older)])
         : adminText("operations.audit.verification.noneToVerify")
+    }
+    // A break with no id is in an entry this team cannot open, so it is never called "this one".
+    if !broken["reason"].text.isEmpty, broken.id.isEmpty {
+      return adminText("operations.audit.verification.otherTeam")
     }
     let reason = broken["reason"].text
     return ["broken_link", "entry_hash_mismatch", "unexpected_prev_hash"].contains(reason)

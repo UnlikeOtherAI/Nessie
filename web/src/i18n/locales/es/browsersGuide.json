@@ -154,7 +154,7 @@
   "signIn": {
     "title": "Inicios de sesión y contraseñas",
     "items": [
-      "<strong>Inicia sesión una vez.</strong> Abre tu conversación contigo mismo, pulsa <strong>Navegador</strong>, elige <strong>Equipo</strong> e inicia sesión en la cuenta como lo haces siempre. Nessie te pide que confirmes que el inicio de sesión se comparte con todo el equipo. A partir de entonces, los agentes con acceso al navegador trabajan en esa cuenta.",
+      "<strong>Inicia sesión una vez.</strong> Abre tu conversación contigo mismo, pulsa <strong>Navegador</strong>, elige <strong>Equipo</strong> e inicia sesión en la cuenta como siempre. Nessie te pide que confirmes que el inicio de sesión se comparte con todo el equipo. A partir de ese momento, los agentes con acceso al navegador trabajan en esa cuenta. Los inicios de sesión de tu propio navegador no se copian.",
       "<strong>Lo personal sigue siendo personal.</strong> Elige <strong>Personal</strong> para tus propias cuentas. Solo se usan en tus conversaciones privadas con tus propios agentes.",
       "<strong>Las contraseñas siguen en manos de las personas.</strong> Cuando una página necesita una contraseña o un código, el agente te lo pide con una tarjeta en la conversación. Lo que escribes va directamente al campo de esa página; el agente nunca lo ve y no se guarda en la conversación."
     ]

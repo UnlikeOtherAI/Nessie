@@ -197,7 +197,7 @@
       "title": "Promijenite fotografiju profila",
       "steps": [
         "Otvorite <strong>Vaše postavke</strong> → <strong>Profil</strong>.",
-        "Pod <strong>Fotografija profila</strong> pritisnite <strong>Prenesi fotografiju</strong> ili <strong>Zamijeni fotografiju</strong> i odaberite PNG, JPG ili WebP datoteku do 5 MB.",
+        "Pod <strong>Profilna fotografija</strong> pritisnite <strong>Prenesi fotografiju</strong> i odaberite datoteku PNG, JPG ili WebP veličine do 5 MB.",
         "Povucite sliku da je pomaknete i koristite klizač za zumiranje. Pritisnite <strong>Spremi fotografiju</strong>."
       ],
       "after": [

@@ -2,14 +2,16 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import { WORKFLOW_TRIGGER_TYPE_LABELS } from '../../../lib/workflow-designer/constants'
+import { postableMessageChannels } from '../../../lib/workflow-designer/message-channels'
 import type { WorkflowCanvasNode } from '../../../lib/workflow-designer/types'
 import type { ChannelRecord } from '../../../lib/api-client'
 import { Notice } from '../../primitives/Notice'
 import { WorkflowClassifierFields } from './WorkflowClassifierFields'
 
 /**
- * The fields a step's kind needs: a channel, an instruction and a subject for
- * an agent; the tool's own arguments for a tool; an expression and a source
+ * The fields a step's kind needs: a channel, an instruction and a task name for
+ * an agent; a channel and the text for Message Send; the tool's own arguments
+ * for any other tool; an expression and a source
  * for a transform; the question and its outcomes for a classifier; and, for
  * a trigger, the sentence that says the real schedule lives elsewhere. Configuration the runtime will reject is flagged
  * while designing, not discovered when the run fails.
@@ -81,42 +83,80 @@ export const SettingsTextField = ({
   </label>
 )
 
+/**
+ * The room a step works in, with the warning its kind gives while none is chosen.
+ * A saved room that is no longer offered stays the shown value, with what is wrong
+ * with it, so it can be seen and changed. `channels` is absent while they load.
+ */
+const SettingsChannelField = ({
+  channels,
+  missing,
+  offered,
+  onChange,
+  value,
+}: {
+  channels: ChannelRecord[] | undefined
+  missing: string
+  offered: ChannelRecord[]
+  onChange: (channelId: string) => void
+  value: string
+}) => {
+  const { t } = useTranslation('workflows')
+  const stale = value && channels && !offered.some((channel) => channel.id === value)
+  const staleChannel = stale ? channels.find((channel) => channel.id === value) : undefined
+  return (
+    <>
+      <label className="grid gap-1.5">
+        <span className={settingsLabelClass}>{t('channel')}</span>
+        <select
+          className={`${settingsInputClass} admin-select`}
+          onChange={(event) => onChange(event.target.value)}
+          value={value}
+        >
+          <option value="">{t('chooseChannel')}</option>
+          {stale ? (
+            <option disabled value={value}>
+              {staleChannel?.label ?? t('unavailableChannel')}
+            </option>
+          ) : null}
+          {offered.map((channel) => (
+            <option key={channel.id} value={channel.id}>
+              {channel.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      {!value || stale ? (
+        <Notice size="sm" tone="warning">
+          {!value ? missing : staleChannel ? t('channelNotPostable') : t('channelUnavailable')}
+        </Notice>
+      ) : null}
+    </>
+  )
+}
+
 export const WorkflowNodeConfigFields = ({
   channels,
   config,
   node,
   onConfigPatch,
 }: {
-  channels: ChannelRecord[]
+  channels: ChannelRecord[] | undefined
   config: Record<string, unknown>
   node: WorkflowCanvasNode
   onConfigPatch: (patch: Record<string, unknown>) => void
 }) => {
   const { t } = useTranslation('workflows')
   if (node.type === 'agent') {
-    const channelId = readString(config, 'channelId')
     return (
       <div className="grid gap-3">
-        <label className="grid gap-1.5">
-          <span className={settingsLabelClass}>{t('channel')}</span>
-          <select
-            className={`${settingsInputClass} admin-select`}
-            onChange={(event) => onConfigPatch({ channelId: event.target.value })}
-            value={channelId}
-          >
-            <option value="">{t('chooseChannel')}</option>
-            {channels.map((channel) => (
-              <option key={channel.id} value={channel.id}>
-                {channel.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        {!channelId ? (
-          <Notice size="sm" tone="warning">
-            {t('agentNeedsChannel')}
-          </Notice>
-        ) : null}
+        <SettingsChannelField
+          channels={channels}
+          missing={t('agentNeedsChannel')}
+          offered={channels ?? []}
+          onChange={(channelId) => onConfigPatch({ channelId })}
+          value={readString(config, 'channelId')}
+        />
         <SettingsTextField
           label={t('instruction')}
           multiline
@@ -136,6 +176,32 @@ export const WorkflowNodeConfigFields = ({
 
   if (node.type === 'tool') {
     const toolName = readString(config, 'toolName') || node.sourceId
+    if (toolName === 'message_send') {
+      const body = readString(config, 'body')
+      return (
+        <div className="grid gap-3">
+          <SettingsChannelField
+            channels={channels}
+            missing={t('messageNeedsChannel')}
+            offered={postableMessageChannels(channels ?? [])}
+            onChange={(channelId) => onConfigPatch({ channelId })}
+            value={readString(config, 'channelId')}
+          />
+          <SettingsTextField
+            label={t('messageBody')}
+            multiline
+            onChange={(value) => onConfigPatch({ body: value })}
+            placeholder={t('messagePlaceholder')}
+            value={body}
+          />
+          {!body ? (
+            <Notice size="sm" tone="warning">
+              {t('sourceRequired', { label: t('messageBody') })}
+            </Notice>
+          ) : null}
+        </div>
+      )
+    }
     const fields = TOOL_FIELDS[toolName] ?? []
     const primaryField = fields[0]
     const missingPrimary =

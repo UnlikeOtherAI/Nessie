@@ -3732,10 +3732,8 @@ enum UserAlertKind {
   knowledge_shared
   /// A local inference host or exact binding needs an authorised repair.
   local_inference_health
-  /// An agent set up a ticket trigger for this person; its machine access is
-  /// still the machines' owner's to set up. Written and read in the same
-  /// deploy: no push or realtime frame carries it, and an older replica's
-  /// visibility predicate has no arm for it, so it never reads the row.
+  /// Retired: ticket work has no per-trigger machine access, so nothing writes
+  /// or reads this kind. Kept for the rows already stored.
   trigger_machine_access
   /// A budget crossed its warn threshold, or first stopped work, this period;
   /// one row per active owner, pointing at the once-per-period marker. Written
@@ -17964,6 +17962,7 @@ model CommsContactList {
   newsletterAgent        NewsletterListAgent?
   newsletterSignupForms  NewsletterSignupForm[]
   contactForms           ContactForm[]
+  contactFormSubmissions ContactFormSubmission[]
 
   @@index([organizationId, teamId, createdAt])
   @@map("comms_contact_lists")
@@ -19394,6 +19393,9 @@ model ContactFormSubmission {
   email                String
   /// Every field's answer by tag: text, `yes` for a tick box, the ticked values for `checkboxes`.
   values               Json
+  /// The list the form filled when this was sent, set by a database trigger: the record joins it and the
+  /// marketing link lifts its unsubscribe, wherever the form points by then.
+  listId               String?   @map("list_id") @db.Uuid
   /// none | pending | confirmed | lapsed; the CHECK constraint is the vocabulary.
   marketing            String    @default("none")
   /// embed | page | api: the snippet on a site, Nessie's hosted page, or a site posting itself.
@@ -19429,6 +19431,7 @@ model ContactFormSubmission {
   updatedAt            DateTime  @updatedAt @map("updated_at")
 
   form         ContactForm  @relation(fields: [formId], references: [id], onDelete: Cascade)
+  list         CommsContactList? @relation(fields: [listId], references: [id], onDelete: SetNull)
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   team         Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
   subscriberEvent NewsletterSubscriberEvent?
@@ -20416,7 +20419,7 @@ model FinanceComplianceObligation {
   @@map("finance_compliance_obligations")
 }
 
-/// National business/tax register monitor per entity (automatic open API, keyed API, or manual/agent portal watch).
+/// National business/tax register monitor per entity (automatic open API, keyed API, or a portal a person checks).
 model FinanceRegisterMonitor {
   id                String    @id @default(uuid()) @db.Uuid
   organizationId    String    @map("organization_id") @db.Uuid

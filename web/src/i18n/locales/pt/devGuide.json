@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev nas apps para telemóvel",
-    "intro": "Nas aplicações para telemóvel, abra <strong>Mais</strong> e escolha <strong>Dev</strong>. Abre no seu menu (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> e <strong>Preferências de modelos</strong>, depois os tickets que precisam de si e os tickets em curso), e pode puxar para baixo em qualquer ecrã para o voltar a ler.",
+    "intro": "As aplicações para iPhone, iPad e Android ainda não estão disponíveis: só as pessoas que receberam uma versão de teste as têm. Nelas, abra <strong>Mais</strong> e escolha <strong>Dev</strong>. Abre-se no seu menu (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> e <strong>Preferências de modelos</strong>, depois os tickets que precisam de si e os tickets em curso), e pode puxar para baixo em qualquer ecrã para o ler outra vez.",
     "items": [
       "<strong>Work</strong>: alterne entre <strong>In progress</strong> (Em curso) e <strong>Done</strong> (Concluídos) e abra um ticket.",
       "Um ticket: leia a sua fase, as suas sessões de programação e <strong>What happened</strong> (O que aconteceu), e escolha a plataforma ou a máquina em <strong>Where it runs</strong> (Onde corre). Quando uma sessão estiver à sua espera, carregue em <strong>Answer in T3 Code</strong> (Responder no T3 Code).",

@@ -9,7 +9,7 @@
     "title": "Kur tai rasti",
     "items": [
       "<strong>Administravimas</strong> › <strong>El. pašto adresai</strong> rodo jūsų prijungtas paskyras, o organizacijos savininkams ir administratoriams — pasirinktos komandos bendrus adresus. Paspauskite adresą, kad atidarytumėte jo puslapį.",
-      "Skirtuke <strong>El. pašto parašai</strong> tame pačiame puslapyje laikomi parašai. Ji matoma organizacijos savininkams ir administratoriams bei asmenims, kurie tvarko komandos parašus.",
+      "Tame pačiame puslapyje esantis skirtukas <strong>El. pašto parašai</strong> laiko parašus. Jis rodomas organizacijos savininkams ir administratoriams bei pasirinktos komandos savininkams ir administratoriams.",
       "Savo parašo duomenis ir pasirinkimą rasite skyriuje <strong>Jūsų nustatymai</strong> › <strong>Profilis</strong>.",
       "Norėdami atsakyti klientams iš adreso, pridėkite jį prie Clients. Žr. <channels>Klientų kanalai</channels>. Norėdami skaityti savo laiškus, žr. <inbox>El. pašto gautieji</inbox>."
     ]
@@ -89,7 +89,7 @@
   "library": {
     "title": "Laikykite daugiau nei vieną parašą",
     "text": [
-      "Sąraše <strong>El. pašto parašai</strong> viršuje skirtuko yra <strong>Įmonės numatytasis</strong>, <strong>Organizacijos parašai</strong> ir <strong>Komandos parašai</strong>. Pasirinkite <strong>Pridėti parašą</strong> po norima grupe, pavadinkite jį ir išsaugokite. Ištrynus parašą, žmonės, kurie juo naudojosi, grįžta prie įmonės numatytojo."
+      "Sąrašas viršuje, skirtuke <strong>El. pašto parašai</strong>, laiko <strong>Įmonės numatytasis</strong>, <strong>Organizacijos parašai</strong> ir <strong>Komandos parašai</strong>. Pasirinkite <strong>Pridėti parašą</strong> po norima grupe, pavadinkite jį ir išsaugokite. Ištrynus parašą, asmenys, kurie jį naudojo, grįžta prie įmonės numatytojo. Organizacijos savininkai ir administratoriai gali pridėti organizacijos ir komandų parašus. Komandos savininkai ir administratoriai gali pridėti parašus savo komandai."
     ]
   },
   "mine": {

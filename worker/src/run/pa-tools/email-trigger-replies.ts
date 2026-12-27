@@ -3,7 +3,9 @@ import { EmailTriggerReplyInputSchema } from '@nessie/schemas'
 import type { PreparedBodyDisclosureRead } from '@nessie/knowledge'
 import { parseUserId } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
-import { emailTriggerReplyConsent, replyToEmailTriggerArrival, EmailTriggerReplyError } from '@nessie/team-admin'
+import {
+  emailTriggerReplyConsent, replyToEmailTriggerArrival, EmailTriggerReplyError, signaturePersonName,
+} from '@nessie/team-admin'
 import { sourcesBeyondOutsideRecipient } from '../execute/disclosure-basis.js'
 import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 import { fileServiceFor } from '../file-service.js'
@@ -63,6 +65,7 @@ export const runEmailTriggerReplyTool = async (
     sendMailbox: context.commsMailboxSend, readMailboxMessage: context.commsMailboxRead,
     files: fileServiceFor(context.prisma),
     emailMediaAuthority: media.mediaAuthority, emailDocumentLinks: media.documentLinks,
+    signaturePersonName: signaturePersonName(context.prisma, context.actorContext, context.personDisplays),
   },
   async (permission, current) => {
     const sink = context.consumedSources

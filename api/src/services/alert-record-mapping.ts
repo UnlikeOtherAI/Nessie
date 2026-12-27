@@ -20,7 +20,6 @@ export const alertInclude = {
   actorUser: { select: { displayName: true, uoaSub: true } },
   actorAgent: { select: { name: true } },
   automaticMembershipRule: { select: { team: { select: { name: true,externalTeamId:true } } } },
-  trigger: { select: { name: true } },
   budgetAlert: {
     select: { kind: true, percentUsed: true, period: true, scopeId: true, scopeType: true },
   },
@@ -53,7 +52,6 @@ export const alertIncludeForKinds = (kinds: readonly UserAlertKind[]): Prisma.Us
     ...(present.has('task_assigned') ? { task: alertInclude.task } : {}),
     ...(present.has('automatic_membership_health')
       ? { automaticMembershipRule: alertInclude.automaticMembershipRule } : {}),
-    ...(present.has('trigger_machine_access') ? { trigger: alertInclude.trigger } : {}),
     ...(present.has('budget_alert') ? { budgetAlert: alertInclude.budgetAlert } : {}),
     ...(present.has('clients_attention')
       ? { commsEndpoint: alertInclude.commsEndpoint, commsConversation: alertInclude.commsConversation } : {}),
@@ -70,7 +68,6 @@ export type AlertWithRelations = Omit<
   Prisma.UserAlertGetPayload<{ include: typeof alertInclude }>,
   | 'task'
   | 'automaticMembershipRule'
-  | 'trigger'
   | 'budgetAlert'
   | 'commsEndpoint'
   | 'commsConversation'
@@ -83,7 +80,6 @@ export type AlertWithRelations = Omit<
   Prisma.UserAlertGetPayload<{ include: typeof alertInclude }>,
   | 'task'
   | 'automaticMembershipRule'
-  | 'trigger'
   | 'budgetAlert'
   | 'commsEndpoint'
   | 'commsConversation'
@@ -241,7 +237,6 @@ export const mapAlertRecord = (
         ? alert.metadata['scheduledFailure'] : null,
     ).data,
   } : {}),
-  ...(alert.kind === 'trigger_machine_access' ? { triggerName: alert.trigger?.name ?? null } : {}),
   automaticMembershipRuleId: alert.automaticMembershipRuleId ?? null,
   automaticMembershipRuleTeamName: alert.automaticMembershipRule?.team.externalTeamId === null
     ? alert.automaticMembershipRule.team.name : null,

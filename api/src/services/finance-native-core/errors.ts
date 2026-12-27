@@ -1,3 +1,5 @@
+import type { FinanceNativeRulesRefusal } from '@nessie/schemas/finance-native-rules'
+
 export type FinanceNativeCoreReason = 'scope_not_found' | 'operation_collision' | 'stale_issuer'
   | 'stale_draft' | 'stale_correction' | 'issuer_mismatch' | 'series_conflict' | 'unsupported_numbering' | 'incomplete_issuer_profile' | 'rules_refused'
   | 'evidence_mismatch' | 'setup_namespace_conflict' | 'transaction_failed'
@@ -13,4 +15,12 @@ export class FinanceNativeCoreError extends Error {
 }
 export const refuseFinanceNativeCore = (reason: FinanceNativeCoreReason): never => {
   throw new FinanceNativeCoreError(reason)
+}
+/** The code stays `rules_refused`, which installed apps know; the refusal adds what the person can change. */
+export class FinanceNativeRulesError extends FinanceNativeCoreError {
+  constructor(readonly refusal: FinanceNativeRulesRefusal) { super('rules_refused') }
+}
+export const refuseFinanceNativeRules = (refusal: FinanceNativeRulesRefusal | null): never => {
+  if (refusal) throw new FinanceNativeRulesError(refusal)
+  return refuseFinanceNativeCore('rules_refused')
 }

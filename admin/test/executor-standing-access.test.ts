@@ -26,29 +26,29 @@ const trigger = { id: '11111111-0000-4000-8000-000000000001', name: 'Pick up tic
 test('standing-access status codes resolve through localized catalog labels', () => {
   assert.equal(translate(STANDING_ACCESS_STATE.live.key), 'Live')
   assert.equal(translate(STANDING_ACCESS_STATE.suspended.key), 'Suspended')
-  assert.equal(translate(STANDING_ACCESS_STATE.preparing.key), 'Awaiting confirmation')
+  assert.equal(translate(STANDING_ACCESS_STATE.preparing.key), 'Never confirmed')
   assert.equal(translate(STANDING_ACCESS_STATE.ended.key), 'Ended')
 })
 
 test('a suspended row says why and that its author must confirm again', () => {
   assert.equal(
     standingAccessStateLine({ authorName: 'Ondrej', status: 'suspended', suspendedReason: 'trigger_changed' }, translate),
-    'The trigger was edited, so it waits until Ondrej confirms again.',
+    'The trigger was edited, so nothing runs here under it.',
   )
   assert.equal(
     standingAccessStateLine({ authorName: 'Ondrej', status: 'suspended', suspendedReason: 'descriptor_changed' }, translate),
-    'The reviewed setup of one of its machines changed, so it waits until Ondrej confirms again.',
+    'The reviewed setup of one of its machines changed, so nothing runs here under it.',
   )
   assert.equal(
     standingAccessStateLine({ authorName: 'Ondrej', status: 'suspended', suspendedReason: null }, translate),
-    'Something it relies on changed, so it waits until Ondrej confirms again.',
+    'Something it relies on changed, so nothing runs here under it.',
   )
 })
 
 test('a card still out says nothing runs until it is confirmed; a live row needs no line', () => {
   assert.equal(
     standingAccessStateLine({ authorName: 'Alex', status: 'preparing', suspendedReason: null }, translate),
-    'Nothing runs here until Alex confirms it.',
+    'Alex never confirmed it, so nothing runs here under it.',
   )
   assert.equal(standingAccessStateLine({ authorName: 'Alex', status: 'live', suspendedReason: null }, translate), null)
 })
@@ -59,13 +59,13 @@ test('the ticket count uses locale-aware plural forms', () => {
   assert.equal(standingAccessTicketsLine(2, translate), '2 tickets working here')
 })
 
-test('End says what it cancels and who has to set it up again', () => {
+test('End says what it cancels, and that it cannot be set up again', () => {
   const copy = standingAccessEndCopy({ authorName: 'Ondrej', trigger }, translate)
   assert.equal(copy.title, 'End standing access for “Pick up tickets”?')
   assert.equal(copy.confirmLabel, 'End standing access')
-  assert.match(copy.body, /^Ending this access cancels tickets that are working or waiting/)
-  assert.match(copy.body, /closes their coding sessions on these machines\./)
-  assert.match(copy.body, /Ondrej must set up access for/)
+  assert.match(copy.body, /^Ending this access cancels the tickets still working or waiting under/)
+  assert.match(copy.body, /closes their coding sessions on these computers\./)
+  assert.match(copy.body, /It cannot be set up again/)
   assert.equal(standingAccessEndCopy({ authorName: 'Ondrej', trigger: null }, translate).title,
     'End standing access for a deleted trigger?')
 })

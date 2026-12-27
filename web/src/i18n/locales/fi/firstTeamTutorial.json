@@ -53,7 +53,7 @@
     "title": "4. Määritä profiilisi",
     "steps": [
       "Avaa tilivalikkosi ja valitse <strong>Asetuksesi</strong> ja sitten <strong>Profiili</strong>, jos se ei ole jo auki.",
-      "Paina valokuvasi alla <strong>Vaihda kuva</strong> (lukee <strong>Lataa kuva</strong>, jos kuvaa ei ole), valitse tiedostosi, sijoita se ja paina <strong>Tallenna kuva</strong>. Uusi valokuvasi näkyy.",
+      "Valokuvasi alla paina <strong>Lataa kuva</strong>, valitse tiedosto, aseta se paikalleen ja paina <strong>Tallenna kuva</strong>. Uusi kuvasi ilmestyy.",
       "Kirjoita kohdassa <strong>Miltä näytät</strong> kenttään <strong>Nimi tai puhuttelumuoto</strong> nimi, jolla agentit sinua puhuttelevat, esimerkiksi <strong>Alex</strong>, ja paina <strong>Tallenna</strong>. Sivu kertoo <strong>Tallennettu.</strong>"
     ]
   },

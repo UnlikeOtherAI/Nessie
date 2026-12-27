@@ -68,7 +68,7 @@
     ],
     "after": [
       "La disposition s’enregistre à la fin de chaque glissement ou redimensionnement : la ligne sous le titre indique <strong>Enregistrement…</strong>, puis <strong>Enregistré</strong>. <strong>Terminé</strong> se contente de quitter la modification : il n’y a donc rien à enregistrer ni à annuler. Si quelqu’un d’autre a modifié le tableau de bord pendant que vous l’agenciez, la ligne indique <strong>Mis à jour par une autre personne à l’instant</strong> et le tableau de bord se recharge avec sa modification.",
-      "Un tableau de bord conserve une disposition distincte pour les écrans larges, moyens et de la largeur d’un téléphone. Vous agencez celle que vous regardez.",
+      "Un tableau de bord garde une disposition distincte pour les écrans larges, moyens et de téléphone. Vous organisez celle que vous regardez. <strong>Modifier</strong> et le renommage sont proposés à la personne qui a créé le tableau de bord, à toute personne à qui un droit de modification a été accordé, et aux propriétaires et administrateurs de l’organisation. Les autres personnes le consultent seulement.",
       "Un tableau de bord ouvert à côté d’une conversation s’agence de la même façon, avec <strong>Modifier la disposition</strong> et <strong>Terminé</strong>.",
       "Les applications pour téléphone et tablette permettent aussi d’organiser un tableau de bord : choisissez <strong>Modifier</strong> dans le menu en haut à droite, puis faites glisser un widget par sa poignée ou utilisez les options de déplacement et de taille de son menu. Le téléphone affiche une seule colonne, où vous changez l’ordre et la hauteur des widgets ; un écran plus large permet aussi de changer leur largeur et de les placer côte à côte."
     ]
@@ -196,7 +196,7 @@
       "Saisissez le nouveau nom et appuyez sur Entrée. Échap conserve l’ancien nom. Dans les applications pour téléphone et tablette, choisissez <strong>Renommer le tableau de bord</strong> dans le menu en haut à droite."
     ],
     "after": [
-      "Le renommage est réservé à la personne qui a créé le tableau de bord, ainsi qu’aux propriétaires et administrateurs de l’organisation. Les tableaux de bord d’un projet archivé ne peuvent pas être renommés."
+      "Le renommage est réservé à la personne qui a créé le tableau de bord, à toute personne ayant reçu un droit de modification, et aux propriétaires et administrateurs de l’organisation. Les tableaux de bord d’un projet archivé ne peuvent pas être renommés."
     ]
   }
 }

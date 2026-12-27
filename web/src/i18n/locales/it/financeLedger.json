@@ -97,7 +97,7 @@
     ],
     "after": [
       "<strong>Flusso di cassa</strong> mostra incassi, pagamenti e movimento netto in ogni valuta originale. I trasferimenti compaiono tra i movimenti di origine e restano fuori dai totali del flusso di cassa. Le correzioni contano nella data della correzione.",
-      "I totali convertiti usano il tasso salvato per la data di registrazione di ogni movimento e indicano quanti movimenti sono stati esclusi. Il pulsante <strong>Preferenze</strong> accanto a questo messaggio apre <strong>Impostazioni finanziarie</strong> › <strong>Report</strong>, dove puoi aggiungere i tassi mancanti."
+      "I totali convertiti usano il tasso salvato per la data di registrazione di ogni voce e indicano quante voci sono state escluse. Scegli <strong>Impostazioni finanziarie › Reportistica</strong> accanto a quel messaggio per aggiungere i tassi mancanti. Nelle app iOS e Android, tocca il messaggio stesso."
     ]
   },
   "statements": {
@@ -120,7 +120,7 @@
       "Completa i controlli: <strong>Ricevute da registrare</strong>, <strong>Movimenti bancari da riconciliare</strong> e <strong>Documenti non contabilizzati a fine mese</strong>. Scegli una riga per aprire ciò che resta.",
       "Scegli <strong>Chiusura del periodo</strong> se vuoi bloccare il mese nel libro mastro.",
       "Per includere una ricevuta di presentazione o un’altra prova, allegala a un ticket di questo team, scegli <strong>Collega una ricevuta di presentazione da un ticket</strong> e seleziona il file.",
-      "Se sotto <strong>Pacchetto per</strong> compare una scelta di paese, scegli un paese o <strong>Verifica interna</strong>. I pacchetti per paese coprono i mesi del 2026.",
+      "Se sotto <strong>Pacchetto per</strong> compare una scelta di paese, scegli un paese o <strong>Verifica interna</strong>. I pacchetti per paese coprono i mesi del 2026. Per qualsiasi altro mese, scarica il pacchetto di verifica interna.",
       "Se potresti esportare le paghe, spunta <strong>Includi le paghe chiuse</strong> per inserirle nello stesso ZIP.",
       "Scegli <strong>Scarica lo ZIP mensile</strong>."
     ],

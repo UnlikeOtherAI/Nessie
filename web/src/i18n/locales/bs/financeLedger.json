@@ -97,7 +97,7 @@
     ],
     "after": [
       "<strong>Tok gotovine</strong> prikazuje priliv, odlive i neto kretanje u svakoj originalnoj valuti. Prenosi se pojavljuju među izvornim unosima i ne ulaze u ukupne iznose toka gotovine. Ispravke se računaju na datum ispravke.",
-      "Preračunati iznosi koriste kurs sačuvan za datum knjiženja svakog unosa i kažu koliko je unosa izostavljeno. Dugme <strong>Postavke</strong> pored te poruke otvara <strong>Postavke finansija</strong> › <strong>Izvještavanje</strong>, gdje možete dodati nedostajuće kurseve."
+      "Preračunati zbirovi koriste kurs sačuvan za datum knjiženja svakog unosa i kažu koliko je unosa izostavljeno. Izaberite <strong>Postavke finansija › Izvještavanje</strong> pored te poruke da dodate nedostajuće kurseve. U aplikacijama za iPhone i Android izaberite samu poruku."
     ]
   },
   "statements": {
@@ -120,7 +120,7 @@
       "Riješite provjere: <strong>Priznanice koje čekaju unos</strong>, <strong>Nepodudarne bankovne stavke</strong> i <strong>Neproknjižni izvori do kraja mjeseca</strong>. Izaberite red da otvorite ono što je ostalo.",
       "Izaberite <strong>Zatvaranje perioda</strong> ako želite zaključati mjesec u glavnoj knjizi.",
       "Ako želite uključiti potvrdu o podnošenju ili drugi dokaz, priložite ga uz zadatak u ovom timu, izaberite <strong>Poveži dokaz o podnošenju iz zadatka</strong> i izaberite datoteku.",
-      "Ako se pod <strong>Paket za</strong> pojavi izbor države, izaberite državu ili <strong>Interni pregled</strong>. Paketi za države obuhvataju mjesece u 2026. godini.",
+      "Ako se pod <strong>Paket za</strong> pojavi izbor zemlje, izaberite zemlju ili <strong>Interni pregled</strong>. Paketi za zemlje pokrivaju mjesece 2026. Za svaki drugi mjesec preuzmite paket internog pregleda.",
       "Ako možda izvozite platni spisak, označite <strong>Uključi završeni platni spisak</strong> da se nađe u istom ZIP-u.",
       "Izaberite <strong>Preuzmi mjesečni ZIP</strong>."
     ],

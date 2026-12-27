@@ -40,7 +40,7 @@ struct BankConnections: View {
           list(data, rows: rows, add: add)
         }
         NessieButton(financeCopy("common.helpRail.guide")) {
-          if let url = URL(string: "https://nessie.works/docs/clients#finance-bank-reconciliation") { openURL(url) }
+          if let url = URL(string: "https://nessie.works/docs/finance-bank") { openURL(url) }
         }.nessiePageMargin()
       })
       .disabled(busy)
@@ -165,7 +165,7 @@ struct BankConnections: View {
             keys[target] = id
             request["bankId"] = target
           }
-          let data = try await session.api.get(path, "POST", request)
+          let data = try await session.api.get(session.booked(path), "POST", request)
           guard current(), data.id == id, let link = BankConsent.link(data["url"].text) else {
             throw URLError(.badServerResponse)
           }
@@ -188,7 +188,7 @@ struct BankConnections: View {
 
   private func send(_ action: String, id: String) async throws -> String {
     guard UUID(uuidString: id) != nil else { throw URLError(.badURL) }
-    let data = try await session.api.get(path + "/" + id + "/" + action, "POST", [:])
+    let data = try await session.api.get(session.booked(path + "/" + id + "/" + action), "POST", [:])
     guard data.id == id, ["pending", "connected", "disconnected"].contains(data["status"].text) else {
       throw URLError(.badServerResponse)
     }

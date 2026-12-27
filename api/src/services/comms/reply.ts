@@ -18,10 +18,10 @@ import {
   CommsMailboxReplyError, isPrivateOutboxBinding, privateOutboxSource, sharedMailboxIsActive,
   sendCommsSmsReply, smsReplyDependencies, SmsDomainError,
   CommsWebReplyError,
-  sendCommsWebReply,
+  sendCommsWebReply, signaturePersonName,
   type CommsWebReplyErrorCode,
 } from '@nessie/team-admin'
-import type { CommsReplyFile, ConnectedMailDeps } from '@nessie/team-admin'
+import type { CommsReplyFile, ConnectedMailDeps, LivePersonDisplayResolver } from '@nessie/team-admin'
 import type { CommsSmsRuntime, CommsSmsReplyInput } from '@nessie/team-admin'
 import { z } from 'zod'
 import { CommsSmsSendFailure, humanSmsPrepaid } from './sms-send.js'
@@ -37,6 +37,8 @@ type ReplyInput = z.infer<typeof CommsReplyInputSchema>
 type ReplyDeps = {
   uoaIdentityDirectory?: UoaIdentityDirectory
   humanAuthority?: import('@nessie/runtime').HumanAuthorityAdmission
+  /** Reads the live name an email signature shows. */
+  personDisplays?: LivePersonDisplayResolver
   assuranceResolver?: UoaAssuranceResolver
   prisma: PrismaClient
   encryptionSecret: ConnectedMailDeps['encryptionSecret']
@@ -377,7 +379,8 @@ export const sendHumanCommsReply = async (
       authorize: authorizeReplier(prisma, actor, conversationId, endpoint.teamId, deps.uoaIdentityDirectory), files,
     }, { encryptionSecret: deps.encryptionSecret, files: deps.fileService, threadTokenSecret: deps.threadTokenSecret,
       emailDocumentLinks: createApiEmailDocumentLinks(),
-      emailMediaAuthority: emailPictureAuthorityForPerson(prisma, actor, endpoint.teamId) })
+      emailMediaAuthority: emailPictureAuthorityForPerson(prisma, actor, endpoint.teamId),
+      signaturePersonName: signaturePersonName(prisma, actor, deps.personDisplays) })
     return rememberTranslationSource(prisma, conversationId, input, result)
   } catch (error) {
     if (error instanceof CommsMailboxReplyError) throw new CommsReplyFailure(error.status, error.code, error.message)

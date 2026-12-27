@@ -57,7 +57,6 @@
       "backDocs": "Torna a Documenti",
       "backDev": "Torna a Dev",
       "backAgent": "Torna all’agente",
-      "taskSets": "Set di attività",
       "sessions": "Sessioni",
       "backMail": "Torna a Caselle di posta",
       "backAutomations": "Torna alle automazioni",
@@ -117,6 +116,11 @@
     "createChannel": "Crea canale",
     "sharedChannels": "Canali condivisi",
     "noSharedChannels": "Non ci sono ancora canali condivisi.",
+    "archivedChannels": "Canali archiviati",
+    "showArchivedChannels": "Mostra canali archiviati",
+    "hideArchivedChannels": "Nascondi canali archiviati",
+    "noArchivedChannels": "Non ci sono canali archiviati.",
+    "archivedChannelsLoadFailed": "Impossibile caricare i canali archiviati.",
     "startNewChat": "Avvia una nuova chat",
     "directMessages": "Messaggi diretti",
     "starred": "Preferiti",
@@ -168,7 +172,6 @@
     "items": {
       "agents": "Agenti",
       "workflows": "Flussi di lavoro",
-      "taskSets": "Set di attività",
       "triggers": "Trigger",
       "tools": "Strumenti",
       "executors": "Computer",
@@ -218,7 +221,7 @@
       },
       "agentsHome": {
         "storeDescription": "Esplora e aggiungi agenti che il tuo team può usare.",
-        "automationsDescription": "Gestisci pianificazioni, trigger, processi in batch e flussi di lavoro."
+        "automationsDescription": "Gestisci pianificazioni, trigger, processi batch e flussi di lavoro."
       },
       "items": {
         "siteAgents": "Agenti per siti",
@@ -317,7 +320,6 @@
     "collapseChannels": "Comprimi i canali di {{name}}",
     "actionsFor": "Azioni del progetto {{name}}",
     "addChannel": "Aggiungi canale al progetto",
-    "renameIcon": "Modifica nome e icona",
     "noChannels": "Non ci sono ancora canali.",
     "deleteWarning": "Questa azione non può essere annullata.",
     "delete": "Elimina",
@@ -401,8 +403,6 @@
     "organizationExample": "ad es. Acme S.r.l.",
     "teamExample": "ad es. Design",
     "organizationExplanation": "Crea l’organizzazione in UnlikeOtherAI, di cui sarai proprietario, e apre il suo primo team.",
-    "organizationWide": "Aprilo a tutta l’organizzazione",
-    "organizationWideHint": "Tutti nell’organizzazione fanno parte di questo team, anche chi entrerà più avanti, e i suoi proprietari e amministratori sono quelli dell’organizzazione.",
     "organizationWideMarker": "Tutta l’organizzazione",
     "teamExplanation": "Aggiunge un team alla tua organizzazione attuale e lo apre.",
     "cancel": "Annulla",
@@ -468,7 +468,6 @@
       "status": "Stato",
       "accounts": "Account collegati",
       "computers": "I tuoi computer",
-      "keys": "Chiavi salvate",
       "usage": "Utilizzo",
       "security": "Sicurezza",
       "google": "Google",

@@ -77,6 +77,8 @@ export type ChannelsMenuInput = {
   onOpenCreateProject: () => void
   onOpenPersonalAssistant: () => void
   onOpenProjectSettings: (projectId: string) => void
+  /** Open or close the Archived channels row. */
+  onToggleArchivedChannels: () => void
   onToggleStar: (type: StarredItem['type'], id: string) => void
   pathname: string
   personalAssistantAgent: AgentRecord | null

@@ -46,7 +46,7 @@
       "Kur dorëzimi është bërë, zgjidhni <strong>Shëno si të dorëzuar</strong>."
     ],
     "after": [
-      "Një afat i rregulluar shfaq si datën e re ashtu edhe atë ligjore. <strong>Shëno si të dorëzuar</strong> e regjistron vetëm në Nessie, ndalon kujtesat e tij dhe nuk mund të zhbëhet në këtë faqe. Për ta mbajtur vetë dorëzimin si provë, lidheni nga një biletë te faqja e mbylljes së muajit: shihni <ledger>Libri i përgjithshëm, raportet dhe mbyllja e muajit</ledger>."
+      "Një afat i ndryshuar shfaq si datën e re ashtu edhe atë ligjore. <strong>Shëno si të dorëzuar</strong> e regjistron vetëm në Nessie dhe ndal kujtesat e tij. Nëse e keni zgjedhur gabim, <strong>Shëno si jo të dorëzuar</strong> e hap përsëri afatin me kujtesat e tij. Për ta mbajtur vetë deklarimin si provë, lidheni nga një biletë te faqja e fundit të muajit: shihni <ledger>Libri i madh, raportet dhe mbyllja e muajit</ledger>."
     ]
   },
   "reminders": {

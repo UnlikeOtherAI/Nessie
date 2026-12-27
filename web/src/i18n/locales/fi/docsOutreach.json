@@ -69,7 +69,7 @@
       "Täytä <strong>Nimi</strong>, <strong>Mihin se on tarkoitettu</strong> ja <strong>Kirjoitetaan ensin</strong>, ja paina sitten <strong>Luo malli</strong>.",
       "Kirjoita sanamuoto kullekin kanavalle. Teksti voi olla enintään 1 600 merkkiä; sähköpostilla on aihe ja viesti.",
       "Paina <strong>Lisää kieli</strong> tai käytä ensimmäisen kielen kohdalla <strong>Käännä…</strong> lisätäksesi muut.",
-      "WhatsApp-sanamuodon valikossa on <strong>Lähetä hyväksyttäväksi</strong>. Se ei toimi WhatsApp-numerolla, joka on yhdistetty kohdassa <channels>Asiakaskanavat</channels>."
+      "WhatsApp-sanamuodot ovat vastauksia varten. WhatsApp-numeroa, joka on yhdistetty kohdassa <channels>Asiakaskanavat</channels>, ei voi lähettää hyväksyttäväksi mallipohjana."
     ],
     "after": [
       "Mallin voi myös lisätä vastaukseen postilaatikosta kohdalla <strong>Lisää malli</strong>."

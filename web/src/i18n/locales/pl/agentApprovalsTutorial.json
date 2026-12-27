@@ -24,7 +24,7 @@
     "steps": [
       "Na górze strony agenta naciśnij <strong>Otwórz rozmowę</strong>. Wyślij to, wpisując swój adres tam, gdzie jest [your address]: „Wyślij e-mail na [your address] z tematem Zamówienie na catering. Napisz, że dostarczymy 20 lunchów w piątek o 12:00 i podpisz go w imieniu kawiarni.”",
       "Poczekaj na kartę zatytułowaną <strong>E-mail do wysłania</strong>. Przeczytaj, do kogo jest, temat i treść. Nic jeszcze nie zostało wysłane.",
-      "Naciśnij <strong>Wyślij e-mail</strong>. Karta się zamyka, Menu writer działa dalej, a e-mail trafia na twój adres."
+      "Naciśnij <strong>Wyślij e-mail</strong>. Karta zmienia się na <strong>Działanie zatwierdzone</strong>, Menu writer działa dalej, a e-mail trafia na twój adres."
     ],
     "after": [
       "Karta, na którą nikt nie odpowie, wygasa po 30 minutach i nic nie zostaje wysłane."
@@ -34,13 +34,13 @@
     "title": "3. Odrzuć jeden",
     "steps": [
       "W tej samej rozmowie wyślij: „Wyślij ponownie e-mail na ten sam adres, aby napisać, że od teraz dostawa jest bezpłatna.” Pojawia się nowa karta <strong>E-mail do wysłania</strong>.",
-      "Naciśnij <strong>Anuluj</strong>. Karta się zamyka, a e-mail nie zostaje wysłany. Aby dostać inną wiadomość, powiedz Menu writer, co ma zmienić."
+      "Naciśnij <strong>Anuluj</strong>. Karta zmienia się na <strong>Odrzucone</strong>, a e-mail nie zostaje wysłany. Aby dostać inną wiadomość, powiedz Menu writer, co ma zmienić."
     ]
   },
   "history": {
     "title": "4. Znajdź swoje decyzje",
     "text": [
-      "Karta nie zostaje w rozmowie po tym, jak na nią odpowiesz. Dziennik audytu zachowuje zapis."
+      "Karta zostaje w rozmowie i pokazuje, co zostało zdecydowane. W wersji internetowej pokazuje też, kto podjął decyzję i kiedy. Dziennik audytu zachowuje pełny zapis."
     ],
     "steps": [
       "Otwórz <strong>Administracja</strong>, potem <strong>Bezpieczeństwo</strong>, potem <strong>Dziennik audytu</strong>. Wymaga to właściciela lub administratora organizacji.",

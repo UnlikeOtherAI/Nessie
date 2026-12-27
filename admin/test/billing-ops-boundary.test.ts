@@ -65,7 +65,7 @@ test('local usage says what it is and never how it is built', () => {
     '../src/pages/admin/ModelPricingPage.tsx',
     '../src/components/features/usage/LocalUsageSection.tsx',
     '../src/components/features/usage/TelemetrySections.tsx',
-    '../src/components/features/billing/UoaBillingStatementPanel.tsx',
+    '../src/components/features/billing/UoaOrganisationBillingOverview.tsx',
   ].map(readSource)
   for (const source of sources) {
     assert.doesNotMatch(source, /Internal operations only/)

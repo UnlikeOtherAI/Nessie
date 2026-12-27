@@ -127,7 +127,7 @@
       "<strong>관리</strong> › <strong>Clients</strong>를 열고 메시지가 나갈 이메일 채널이나 전화번호를 여세요.",
       "<strong>에이전트</strong> 아래에서 <strong>에이전트 선택</strong>을 누르고 에이전트를 고르세요. 이메일 채널에서는 <strong>요청 시</strong>를 고르세요. “요청받으면 읽고 초안을 씁니다. 이메일을 검토하고 직접 보내기를 누르세요.”라는 뜻입니다. 다른 채널에서는 같은 역할이 <strong>요청 시 도움</strong>으로 불립니다.",
       "<strong>에이전트 추가</strong>를 누르세요. 이미 그 채널에 답하는 에이전트가 있다면 유지하세요. 이 에이전트는 요청받을 때만 돕습니다.",
-      "에이전트의 <strong>접근</strong> 탭에서 도구를 <strong>client</strong>로 검색하고, <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong>, <strong>Rewrite Client Messages</strong>가 켜져 있는지 확인하세요."
+      "에이전트의 <strong>고급</strong> → <strong>접근</strong> 아래에서 도구를 <strong>client</strong>로 검색하고 <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong>, <strong>Rewrite Client Messages</strong>가 켜져 있는지 확인하세요."
     ],
     "after": [
       "도구와 채널은 별도의 두 단계입니다. 도구는 켜져 있지만 에이전트가 채널에 없다면, 메시지를 준비할 곳이 없습니다.",

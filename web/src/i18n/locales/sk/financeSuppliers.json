@@ -14,7 +14,7 @@
   "before": {
     "title": "Predtým, než začnete",
     "text": [
-      "Pridávanie dodávateľov a zaznamenávanie faktúr vyžaduje úlohu <strong>Účtovník</strong>. Na zaznamenanie platby potrebujete účet v mene faktúry: pozrite si <financeCash>pokladničnú knihu</financeCash>. Ak má váš tím viac firiem, uvidíte predvolenú firmu."
+      "Pridávanie dodávateľov a zaznamenávanie faktúr vyžaduje rolu <strong>Účtovník</strong>. Platbu zaznamenáte iba vtedy, ak máte účet v mene faktúry: pozrite <financeCash>pokladničnú knihu</financeCash>. Ak má váš tím viac podnikov, vidíte dodávateľov toho, ktorý ste vybrali v prehľade Financie."
     ]
   },
   "suppliers": {

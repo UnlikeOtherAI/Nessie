@@ -197,7 +197,7 @@
       "title": "Changer votre photo de profil",
       "steps": [
         "Ouvrez <strong>Vos paramètres</strong> → <strong>Profil</strong>.",
-        "Sous <strong>Photo de profil</strong>, appuyez sur <strong>Importer une photo</strong> ou <strong>Remplacer la photo</strong> et choisissez un fichier PNG, JPG ou WebP d’au plus 5 Mo.",
+        "Sous <strong>Photo de profil</strong>, appuyez sur <strong>Importer une photo</strong> et choisissez un fichier PNG, JPG ou WebP d’au plus 5 Mo.",
         "Faites glisser l’image pour la déplacer et utilisez le curseur pour zoomer. Appuyez sur <strong>Enregistrer la photo</strong>."
       ],
       "after": [

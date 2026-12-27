@@ -106,15 +106,31 @@ struct AutoStepInspector: View {
     return items
   }
 
-  private var agent: [AutoItem] {
+  /// The room a step works in, with the warning its kind gives while none is chosen. A saved room that is no
+  /// longer offered stays the shown value, with what is wrong with it, so it can be seen and changed.
+  private func room(missing: String, offered: [ChatValue]) -> [AutoItem] {
     let channel = step.config["channelId"].text
-    let rooms = sources.channels.map { ($0.id, Auto.filled($0["label"].text) ?? $0.label) }
+    let name = { (row: ChatValue) in Auto.filled(row["label"].text) ?? row.label }
+    let stale = !channel.isEmpty && sources.channelsRead && !offered.contains { $0.id == channel }
+    let saved = stale ? sources.channels.first { $0.id == channel } : nil
+    var rooms = offered.map { ($0.id, name($0)) }
+    if stale { rooms.insert((channel, saved.map(name) ?? adminText("workflows.unavailableChannel")), at: 0) }
     var items: [AutoItem] = [
       .select(
         "channel", adminText("workflows.channel"), channel, [("", adminText("workflows.chooseChannel"))] + rooms
       ) { patch("channelId", $0) }
     ]
-    if channel.isEmpty { items.append(.notice("channel-required", adminText("workflows.agentNeedsChannel"), .warning)) }
+    if channel.isEmpty { items.append(.notice("channel-required", missing, .warning)) }
+    if stale {
+      let wrong = saved == nil
+        ? adminText("workflows.channelUnavailable") : adminText("workflows.channelNotPostable")
+      items.append(.notice("channel-stale", wrong, .warning))
+    }
+    return items
+  }
+
+  private var agent: [AutoItem] {
+    var items = room(missing: adminText("workflows.agentNeedsChannel"), offered: sources.channels)
     items.append(field(
       "prompt", adminText("workflows.instruction"), placeholder: adminText("workflows.instructionPlaceholder"),
       area: true))
@@ -123,12 +139,25 @@ struct AutoStepInspector: View {
     return items
   }
 
+  private var message: [AutoItem] {
+    let label = adminText("workflows.messageBody")
+    let body = step.config["body"].text
+    return room(missing: adminText("workflows.messageNeedsChannel"), offered: sources.postableChannels) + [
+      .field("config-body", label, AutoField(
+        value: body, area: true, placeholder: adminText("workflows.messagePlaceholder"),
+        error: body.isEmpty ? adminText("workflows.sourceRequired", ["label": label]) : nil,
+        change: { patch("body", $0) }))
+    ]
+  }
+
   /// The settings each tool reads; it cannot run without the first.
   private var tool: [AutoItem] {
+    let name = Auto.filled(step.config["toolName"].text) ?? step.source
+    if name == "message_send" { return message }
     let price = adminText("workflows.exampleLastPrice")
     let state = ("key", adminText("workflows.stateKey"), price)
     let fields: [(String, String, String)]
-    switch Auto.filled(step.config["toolName"].text) ?? step.source {
+    switch name {
     case "change_detect": fields = [state, ("value", adminText("workflows.valueCompare"), Self.result)]
     case "state_get": fields = [state]
     case "state_put": fields = [state, ("value", adminText("workflows.value"), Self.result)]

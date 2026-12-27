@@ -20,18 +20,35 @@ type WorkflowInstallationGraphSource = {
   } | null>
 }
 
-export const resolveInstallationPinnedGraph = async (
+const loadInstallationGraphs = (
   prisma: { workflowInstallation: WorkflowInstallationGraphSource },
   installationId: string,
-): Promise<Prisma.InputJsonValue> => {
-  const installation = await prisma.workflowInstallation.findUnique({
+) =>
+  prisma.workflowInstallation.findUnique({
     where: { id: installationId },
     select: {
       pinnedGraphJson: true,
       workflowTemplate: { select: { graphJson: true } },
     },
   })
+
+export const resolveInstallationPinnedGraph = async (
+  prisma: { workflowInstallation: WorkflowInstallationGraphSource },
+  installationId: string,
+): Promise<Prisma.InputJsonValue> => {
+  const installation = await loadInstallationGraphs(prisma, installationId)
   return (installation?.pinnedGraphJson ??
     installation?.workflowTemplate.graphJson ??
     {}) as Prisma.InputJsonValue
+}
+
+// The one exception: a test run from the designer runs the workflow as it is
+// saved now, so a person tests what is on their canvas. The installation keeps
+// its pinned graph, so its triggers and ordinary starts are unaffected.
+export const resolveInstallationSavedGraph = async (
+  prisma: { workflowInstallation: WorkflowInstallationGraphSource },
+  installationId: string,
+): Promise<Prisma.InputJsonValue> => {
+  const installation = await loadInstallationGraphs(prisma, installationId)
+  return (installation?.workflowTemplate.graphJson ?? {}) as Prisma.InputJsonValue
 }

@@ -4,8 +4,9 @@
   "identity": "Identité de l’entreprise",
   "commercial": "Contact et immatriculation",
   "countryAndRules": "Pays, devise et règles",
-  "countryHint": "Choisissez le pays d’émission parmi les 27 États membres de l’UE et le Royaume-Uni, sa devise et les règles 2026.",
-  "supportedBounds": "Les règles 2026 couvrent les factures nationales (taux normal, réduit, zéro, exonéré et franchise en base), l’autoliquidation B2B intracommunautaire, les exportations hors champ et la conversion de TVA en devise étrangère pour les 27 pays de l’UE et le Royaume-Uni.",
+  "countryRules": "{{country}} ({{code}}) : règles de facturation UE et Royaume-Uni, de {{from}} à {{through}}",
+  "countryHint": "Choisissez le pays à partir duquel l’entité émet, sa devise et le jeu de règles de ses documents. Chaque jeu de règles indique les dates qu’il couvre.",
+  "supportedBounds": "Les jeux de règles de l’UE et du Royaume-Uni couvrent les factures nationales au taux normal, réduit et zéro, les factures d’entreprises non assujetties à la TVA, l’autoliquidation B2B intra-UE, les exportations hors champ et la conversion de la TVA en devise locale. Les anciens jeux de règles nationaux britanniques et tchèques ne couvrent que les factures nationales au taux normal ou émises par des entreprises non assujetties à la TVA.",
   "vat": "Statut TVA daté",
   "datedHint": "Indiquez les dates de validité réelles. Une date de fin inconnue ne signifie pas une validité sans limite. Utilisez AAAA-MM-JJ.",
   "ukTaxPoint": "Fait générateur de TVA britannique",
@@ -99,8 +100,8 @@
       "eu_branch": "Succursale enregistrée UE"
     },
     "rules": {
-      "GB": "Documents professionnels nationaux britanniques — 2026",
-      "CZ": "Documents professionnels nationaux tchèques — 2026",
+      "GB": "Documents nationaux britanniques uniquement : anciennes règles, de {{from}} à {{through}}",
+      "CZ": "Documents nationaux tchèques uniquement : anciennes règles, de {{from}} à {{through}}",
       "retained": "Conserver les règles enregistrées (non prises en charge)"
     },
     "territory": {
@@ -208,10 +209,10 @@
     "prefillAction": "Préremplir depuis l’entité"
   },
   "jurisdiction": {
-    "title": "{{country}} ({{code}}) — législation de facturation 2026",
+    "title": "{{country}} ({{code}}) : législation de facturation",
     "none": "Aucun",
     "eInvoicingPdfAllowed": "PDF autorisé (B2B national)",
-    "eInvoicingMandate": "Facturation électronique obligatoire 2026",
+    "eInvoicingMandate": "Obligation de facturation électronique",
     "currency": "Devise légale",
     "standardVat": "TVA normale",
     "reducedVat": "Taux de TVA réduits",

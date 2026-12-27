@@ -6,6 +6,7 @@ import * as ReactNamespace from 'react'
 
 import { ExecutorDesktopCompanionPanel } from '../src/components/features/executors/ExecutorDesktopCompanionPanel.js'
 import { ShellEnvironmentProvider } from '../src/providers/ShellEnvironmentProvider.js'
+import { initializeTestLocalization } from './support/localization-assertions.js'
 import type {
   ExecutorCompanionAvailability,
   ExecutorCompanionStatusResponse,
@@ -31,6 +32,7 @@ const dom = new JSDOM('<!doctype html><html><body></body></html>', {
 const React = await import('react')
 const { act, createElement: h } = React
 const { createRoot } = await import('react-dom/client')
+await initializeTestLocalization()
 
 const response = (
   availability: ExecutorCompanionAvailability,
@@ -124,7 +126,6 @@ test('an available companion renders the pairing and daemon controls', async () 
   const html = await renderPanel({ desktop: true, status: response('available', 'Ready.') })
   assert.match(html, /Nessie Desktop companion/)
   assert.match(html, /Start computer/)
-  assert.match(html, /Folders and programs are set only in Nessie Computer on this computer/)
   assert.doesNotMatch(html, /Save folder permissions|Change folder|type="checkbox"/)
   assert.match(html, /Folder:.*Nessie work/)
   assert.doesNotMatch(html, /Change folder/)
@@ -133,6 +134,19 @@ test('an available companion renders the pairing and daemon controls', async () 
   assert.doesNotMatch(html, /C:\\Users|\/home\//)
   assert.match(html, /Files an agent reads are sent to Nessie and its model provider/)
   assert.doesNotMatch(html, /receives no .*executor runtime output/)
+})
+
+/**
+ * Without the Mac's menu bar app the folder was picked in Nessie Desktop, when
+ * the computer was connected. Sending the person to Nessie Computer for it sent
+ * them to an app this computer does not have.
+ */
+test('a Windows or Linux computer connected in Nessie Desktop is told where its folder comes from', async () => {
+  for (const platform of ['windows', 'linux'] as const) {
+    const html = await renderPanel({ desktop: true, status: { ...response('available', 'Ready.'), platform } })
+    assert.match(html, /only the folder chosen when this computer was connected in Nessie Desktop/)
+    assert.doesNotMatch(html, /set only in Nessie Computer/)
+  }
 })
 
 // The remedy is the companion's to word — it knows what this machine is missing
@@ -199,6 +213,7 @@ test('a Mac carrying the menu bar app has a way to open it', async () => {
   })
   assert.match(html, /Open Nessie Computer/)
   assert.match(html, /Choose folders and programs in Nessie Computer/)
+  assert.match(html, /Folders and programs are set only in Nessie Computer on this computer/)
   // Nothing is supervising yet, so Desktop's own daemon control stays.
   assert.match(html, /Start computer/)
 })

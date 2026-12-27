@@ -135,7 +135,7 @@ export const useAskDeepTestSigner = () =>
 
 export const useCreateSecurityProject = () =>
   useApiMutation<
-    { projectId: string; investigationId: string | null; jobId?: string | null },
+    { projectId: string; investigationId: string | null; jobId?: string | null; reviewStarted: boolean },
     {
       name: string
       host: 'git' | 'github' | 'gitlab'
@@ -149,7 +149,7 @@ export const useCreateSecurityProject = () =>
     }
   >({
     mutationFn: (api, body) =>
-      api.post<{ projectId: string; investigationId: string | null; jobId?: string | null }>(
+      api.post<{ projectId: string; investigationId: string | null; jobId?: string | null; reviewStarted: boolean }>(
         '/api/v1/integrations/deeptest/projects',
         body,
       ),

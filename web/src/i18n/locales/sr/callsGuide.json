@@ -15,7 +15,7 @@
     "title": "Pre nego što počnete",
     "items": [
       "Morate biti član razgovora, a potrebna je bar još jedna osoba. Beleška samo za sebe nema dugme za poziv.",
-      "U razgovoru sa agentom dugme glasi <strong>Pozovi svog asistenta</strong>, što je glasovni poziv sa agentom. Pogledajte <voice>glasovne pozive</voice>.",
+      "U razgovoru sa agentom dugme pokreće glasovni poziv sa tim agentom. U razgovoru sa svojim Personal Assistant-om piše <strong>Pozovi svog asistenta</strong>; sa bilo kojim drugim agentom piše <strong>Glasovni poziv</strong>. Pogledajte <voice>glasovne pozive</voice>.",
       "Vaš tim treba da ima servis za pozive, a neki servisi zahtevaju da povežete svoj nalog. Pogledajte odeljke ispod."
     ]
   },

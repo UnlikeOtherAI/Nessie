@@ -21,7 +21,7 @@
     "title": "Before you start",
     "text": [
       "Accept the Finance terms and have a cash book role: see <finance>Finance</finance>. A reader can look; a bookkeeper can record and edit.",
-      "If your team has more than one business, the cash book shows the default business."
+      "If your team has more than one business, the cash book shows the one you chose on the Finance overview and names it at the top."
     ]
   },
   "accounts": {

@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev di aplikasi ponsel",
-    "intro": "Di aplikasi ponsel, buka <strong>Lainnya</strong> dan pilih <strong>Dev</strong>. Halaman ini terbuka di menunya (<strong>Pekerjaan</strong>, <strong>Mesin</strong>, <strong>Builderella</strong>, <strong>CI gagal</strong>, <strong>DeepTest</strong> dan <strong>Preferensi model</strong>, lalu tiket yang perlu Anda tangani dan tiket yang sedang dikerjakan), dan Anda dapat menarik ke bawah pada layar mana pun untuk membacanya lagi.",
+    "intro": "Aplikasi iPhone, iPad dan Android belum tersedia: hanya orang yang telah diberi build uji yang memilikinya. Di dalamnya, buka <strong>Lainnya</strong> dan pilih <strong>Dev</strong>. Ia terbuka di menunya (<strong>Pekerjaan</strong>, <strong>Mesin</strong>, <strong>Builderella</strong>, <strong>CI gagal</strong>, <strong>DeepTest</strong> dan <strong>Preferensi model</strong>, lalu tiket yang membutuhkan Anda dan tiket yang sedang dikerjakan), dan Anda dapat menarik ke bawah pada layar mana pun untuk membacanya lagi.",
     "items": [
       "<strong>Pekerjaan</strong>: beralih antara <strong>Sedang dikerjakan</strong> dan <strong>Selesai</strong>, lalu buka sebuah tiket.",
       "Sebuah tiket: baca tahapnya, sesi coding-nya, dan <strong>Yang terjadi</strong>, lalu pilih platform atau mesin di <strong>Tempat berjalan</strong>. Saat sebuah sesi menunggu Anda, tekan <strong>Jawab di T3 Code</strong>.",

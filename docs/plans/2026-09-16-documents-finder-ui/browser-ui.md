@@ -488,7 +488,7 @@ Keys, with the row focused (`role="option"`, roving tabindex):
 | Delete / Backspace | Delete… for the selection (confirm; [menus-and-dialogs.md](menus-and-dialogs.md) §8) |
 | Shift+F10 / ContextMenu | open the row's context menu anchored to the row |
 | Cmd/Ctrl+I | Get Info for the selection |
-| Cmd/Ctrl+Shift+N | New folder in the active column |
+| Shift+N | New folder in the active column (browsers keep Cmd/Ctrl+Shift+N for a private window) |
 | a–z, 0–9 | type-ahead: select the first row whose name starts with the buffer (buffer resets after 700ms) |
 | Tab | leaves the column to the next column's tabbable row (then the pane, then the status bar) |
 

@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev i mobilapparna",
-    "intro": "I telefonappen, öppna <strong>Mer</strong> och välj <strong>Dev</strong>. Den öppnas på sin meny (<strong>Arbete</strong>, <strong>Maskiner</strong>, <strong>Builderella</strong>, <strong>Misslyckad CI</strong>, <strong>DeepTest</strong> och <strong>Modellinställningar</strong>, sedan ärenden som behöver dig och ärenden som pågår), och du kan dra nedåt på valfri skärm för att läsa den igen.",
+    "intro": "iPhone-, iPad- och Android-apparna är inte ute än: bara personer som har fått en testversion har dem. I dem öppnar du <strong>Mer</strong> och väljer <strong>Dev</strong>. Den öppnas på sin meny (<strong>Arbete</strong>, <strong>Maskiner</strong>, <strong>Builderella</strong>, <strong>Misslyckad CI</strong>, <strong>DeepTest</strong> och <strong>Modellinställningar</strong>, sedan ärenden som väntar på dig och ärenden som pågår), och du kan dra nedåt på valfri skärm för att läsa den igen.",
     "items": [
       "<strong>Arbete</strong>: växla mellan <strong>Pågår</strong> och <strong>Klart</strong> och öppna ett ärende.",
       "Ett ärende: läs dess steg, dess kodsessioner och <strong>Vad som har hänt</strong>, och välj plattform eller maskin under <strong>Var det körs</strong>. När en session väntar på dig trycker du på <strong>Svara i T3 Code</strong>.",

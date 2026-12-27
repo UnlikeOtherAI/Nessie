@@ -8,7 +8,7 @@
   "where": {
     "title": "Cá bhfaighear é",
     "items": [
-      "Sa fhoireann, oscail <strong>Airgeadas</strong>. Roghnaigh <strong>Párolla</strong> le haghaidh rithí párolla, <strong>Daoine ar an bpárolla</strong> le haghaidh daoine agus conarthaí, agus <strong>Am agus easpa</strong> le haghaidh uaireanta agus saoire.",
+      "In do fhoireann, oscail <strong>Airgeadas</strong>. Roghnaigh <strong>Párolla</strong> le haghaidh rithe párolla, <strong>Daoine ar an bpárolla</strong> le haghaidh daoine agus conarthaí, agus <strong>Am agus easpa</strong> le haghaidh uaireanta agus saoire. Má tá níos mó ná gnó amháin ag do fhoireann, is é gnó an fhorbhreathnaithe Airgeadais a roghnaigh tú a bhaineann le rithe párolla, daoine agus fostóirí, ainmnithe ag barr an leathanaigh. Clúdaíonn <strong>Am agus easpa</strong> an fhoireann ina hiomláine.",
       "Tá do pháidreamha, do shonraí agus do chuid uaireanta féin i <strong>Airgeadas</strong> › <strong>Mo phá agus mo chaiteachais</strong>.",
       "Tá fostóirí, rannóga, rialacha ceadaithe agus róil phárolla i <strong>Socruithe airgeadais</strong>, a osclaíonn tú ó roghchlár Airgeadas nó faoi <strong>Admin</strong>."
     ]
@@ -121,7 +121,7 @@
   "import": {
     "title": "Iompórtáil daoine, uaireanta nó méideanna pá",
     "text": [
-      "Greamaigh cealla nó roghnaigh comhad UTF-8 CSV, TSV nó XLSX le duilleog amháin agus ceannteidil colúin. Is féidir le comhad suas le 200 sraith, 32 colún agus 256 KiB a bheith ann. Sábháil foirmlí mar luachanna ar dtús."
+      "Greamaigh ceallraí nó roghnaigh comhad CSV, TSV nó XLSX aonscéimre UTF-8 le ceannteidil colún. Is féidir le comhad suas le 200 sraith, 32 colún agus 256 KiB a bheith ann. Sábháil foirmlí mar luachanna ar dtús. Má tá níos mó ná gnó amháin ag do fhoireann, téann comhaid isteach i bpárolla an ghnó réamhshocraithe amháin, mar sin roghnaigh an gnó sin ar an bhforbhreathnú Airgeadais sula n-iompórtálann tú."
     ],
     "steps": [
       "Le haghaidh daoine agus conarthaí, oscail <strong>Daoine ar an bpárolla</strong> agus roghnaigh <strong>Iompórtáil daoine</strong>. Le haghaidh figiúirí ó do sholáthraí párolla, oscail rith párolla dréachta agus roghnaigh <strong>Tabhair isteach méideanna</strong>.",

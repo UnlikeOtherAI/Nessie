@@ -462,7 +462,7 @@
       "title": "Hantera automatisk åtkomst",
       "items": [
         "Stäng av <strong>Lägg till personer automatiskt</strong> för att pausa alla domäner på en gång. Bekräfta med <strong>Pausa tillägg av personer</strong>.",
-        "En domän visar <strong>Väntar på DNS</strong>, <strong>Verifierad — inte på ännu</strong>, <strong>På</strong>, <strong>Pausad</strong> eller <strong>Släppt</strong>. Privata e-postleverantörer kan inte användas, och varje underdomän verifieras för sig.",
+        "En domän visar <strong>Väntar på DNS</strong>, <strong>Verifierad, inte på än</strong>, <strong>På</strong>, <strong>Pausad</strong> eller <strong>Släppt</strong>. Privata e-postleverantörer kan inte användas, och varje underdomän verifieras för sig.",
         "Om en DNS-post slutar fungera trycker du på <strong>Utfärda en ny post</strong>.",
         "Tryck på <strong>Lägg till personer som redan finns här</strong> för att lägga till matchande personer som gick med tidigare. Körningen visar hur många som kontrollerades, matchades, lades till, redan hade åtkomst eller misslyckades. <strong>Sluta lägga till</strong> avslutar den och <strong>Kör igen</strong> upprepar den.",
         "Om din inloggningsleverantör inte längre godkänner administratören som ställde in en domän trycker du på <strong>Auktorisera om</strong> följt av teamets namn.",

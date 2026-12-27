@@ -40,7 +40,7 @@
         "Zgjidhni <strong>Hap si spreadsheet</strong>. Nessie e lexon skedarin dhe hap një spreadsheet të ri në të njëjtën dosje."
       ],
       "after": [
-        "Skedari origjinal mbetet aty ku është, i pandryshuar. Kjo ndryshon nga sjellja e një skedari nga kompjuteri juaj: ai krijon menjëherë një spreadsheet. Për të zgjedhur një skedar për një dosje, klikoni me të djathtën një pjesë boshe të dosjes dhe zgjidhni <strong>Nga një .xlsx, .csv ose .tsv</strong>.",
+        "Skedari origjinal mbetet aty ku është, i pandryshuar. Kjo ndryshon nga sjellja e një skedari nga kompjuteri juaj: ajo krijon menjëherë një spreadsheet. Për të zgjedhur një skedar për një dosje, klikoni me butonin e djathtë në një pjesë boshe të dosjes dhe zgjidhni <strong>Importo spreadsheet…</strong>.",
         "Duhet të mund ta redaktoni dosjen. Një skedar i vjetër .xls ka opsionin të hirtë: ruajeni si .xlsx dhe ngarkojeni atë."
       ]
     },

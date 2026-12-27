@@ -15,7 +15,7 @@ private val ReportAddress.mode get() = when (kind) {
 private suspend fun ReportAddress.ledgerReport(): JSONObject {
     val account = params["account"]
     val data = if (account == null) {
-        val response = session.get(clientsQuery("$FINANCE_API/$REPORTS", period))
+        val response = session.get(session.booked(clientsQuery("$FINANCE_API/$REPORTS", period)))
         if (response.get("statement") == JSONObject.NULL) return JSONObject()
         response.getJSONObject("statement").apply {
             val rows = getJSONArray("accounts")

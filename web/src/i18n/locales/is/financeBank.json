@@ -16,7 +16,7 @@
   "before": {
     "title": "Áður en þú byrjar",
     "text": [
-      "Bættu reikningnum við í <financeCash>sjóðbókinni</financeCash>. Pörun, innflutningur og tenging banka krefjast hlutverksins <strong>Bókari</strong>; lesandi getur aðeins skoðað. Ef teymið þitt er með fleiri en eitt fyrirtæki sýna þessar síður sjálfgefna fyrirtækið."
+      "Bættu reikningnum við í <financeCash>sjóðsbókinni</financeCash>. Pörun, innflutningur og tenging banka krefjast hlutverksins <strong>Bókari</strong>; lesandi getur aðeins skoðað. Ef teymið þitt er með fleiri en eitt fyrirtæki sýna þessar síður það sem þú valdir á yfirliti fjármála og nefna það efst."
     ]
   },
   "connect": {

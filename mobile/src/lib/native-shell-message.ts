@@ -31,6 +31,6 @@ export type NativeShellMessage =
   /** How many unread things wait in each section. One it leaves out has none. */
   | { type: 'nessie:attention'; badges?: Record<string, number> }
   /** What this person may create beside a message and a channel. */
-  | { type: 'nessie:creation-options'; agent?: boolean; project?: boolean; ticket?: boolean }
+  | { type: 'nessie:creation-options'; agent?: boolean; project?: boolean; ticket?: boolean; website?: boolean }
   /** The pictures of the projects that have a tab of their own. */
   | { type: 'nessie:project-shortcuts'; shortcuts?: unknown }

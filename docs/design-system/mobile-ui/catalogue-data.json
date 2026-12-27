@@ -645,6 +645,17 @@
       "visualHash": "04df3d8d7fa69f7f",
       "recentCommits": [
         {
+          "hash": "111c6a0828",
+          "date": "2026-12-26",
+          "author": "Ondrej Rafaj",
+          "subject": "Say what is on a week's days where there is room, and go back to the shift a crew was opened from",
+          "platforms": [
+            "iOS",
+            "Compose",
+            "RN"
+          ]
+        },
+        {
           "hash": "364196d622",
           "date": "2026-12-20",
           "author": "Ondrej Rafaj",
@@ -900,7 +911,19 @@
       "usageCount": 2,
       "sourceHash": "1e0cdb091cc90c0f",
       "visualHash": "c87a7c9234d8e3de",
-      "recentCommits": [],
+      "recentCommits": [
+        {
+          "hash": "87df5de6ff",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Give the apps the calendar's real week, month and list, and say clashes while a shift is written",
+          "platforms": [
+            "iOS",
+            "Compose",
+            "RN"
+          ]
+        }
+      ],
       "approvedVisualHash": null,
       "changeLog": [
         {
@@ -1942,6 +1965,7 @@
           "mobile/modules/nessie-chat/ios/ChatPage.swift",
           "mobile/modules/nessie-chat/ios/ChatTranscriptViews.swift",
           "mobile/modules/nessie-chat/ios/ConversationAppearance.swift",
+          "mobile/modules/nessie-chat/ios/Docs/DocsWebsiteCreate.swift",
           "mobile/modules/nessie-chat/ios/Finance/FinancePage.swift",
           "mobile/modules/nessie-chat/ios/MenuColumnView.swift",
           "mobile/modules/nessie-chat/ios/PhoneStackCoreScreens.swift",
@@ -1969,28 +1993,10 @@
           "mobile/src/core/theme/ScreenTheme.tsx"
         ]
       },
-      "usageCount": 29,
+      "usageCount": 30,
       "sourceHash": "c7e7941eeef9c655",
       "visualHash": "3aecc02a0198f675",
       "recentCommits": [
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
-          ]
-        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -1998,15 +2004,6 @@
           "subject": "Make the iOS and Android apps fully native and remove their web view (#1987)",
           "platforms": [
             "Compose",
-            "RN"
-          ]
-        },
-        {
-          "hash": "a7ac216ccf",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Catalogue the family design system and check it on every platform",
-          "platforms": [
             "RN"
           ]
         },
@@ -2217,39 +2214,12 @@
       "visualHash": "251392fdab825af4",
       "recentCommits": [
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
           "subject": "Make the iOS and Android apps fully native and remove their web view (#1987)",
           "platforms": [
             "Compose",
-            "RN"
-          ]
-        },
-        {
-          "hash": "a7ac216ccf",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Catalogue the family design system and check it on every platform",
-          "platforms": [
             "RN"
           ]
         },
@@ -2465,7 +2435,6 @@
           "mobile/modules/nessie-chat/ios/Calendar/CalendarPlanParts.swift",
           "mobile/modules/nessie-chat/ios/ChannelAccessDoor.swift",
           "mobile/modules/nessie-chat/ios/ChannelBrowserCanvas.swift",
-          "mobile/modules/nessie-chat/ios/ChannelBrowserCookieImport.swift",
           "mobile/modules/nessie-chat/ios/ChannelBrowserMiniature.swift",
           "mobile/modules/nessie-chat/ios/ChannelBrowserResting.swift",
           "mobile/modules/nessie-chat/ios/ChannelBrowserSettings.swift",
@@ -2661,7 +2630,6 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationAuthorSheet.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationBrowser.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationBrowserCanvas.kt",
-          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationBrowserCookieImport.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationBrowserMiniature.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationBrowserResting.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationBrowserSettings.kt",
@@ -2820,20 +2788,10 @@
           "mobile/src/core/sign-in/screens/CreateScreen.tsx"
         ]
       },
-      "usageCount": 371,
+      "usageCount": 369,
       "sourceHash": "69bb1428f432b8f0",
       "visualHash": "dee8310263b64d57",
       "recentCommits": [
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -2843,24 +2801,6 @@
             "iOS",
             "Compose",
             "RN"
-          ]
-        },
-        {
-          "hash": "2074e2de16",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Let the open Android screen take its own taps, and fit twelve-hour times",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
           ]
         },
         {
@@ -3106,24 +3046,6 @@
             "iOS",
             "Compose",
             "RN"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "Compose"
           ]
         },
         {
@@ -3385,16 +3307,6 @@
       "visualHash": "4e66255ef161c25d",
       "recentCommits": [
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -3403,24 +3315,6 @@
             "iOS",
             "Compose",
             "RN"
-          ]
-        },
-        {
-          "hash": "2074e2de16",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Let the open Android screen take its own taps, and fit twelve-hour times",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
           ]
         },
         {
@@ -3639,16 +3533,6 @@
       "visualHash": "353a16c8ffbb1dad",
       "recentCommits": [
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -3657,24 +3541,6 @@
             "iOS",
             "Compose",
             "RN"
-          ]
-        },
-        {
-          "hash": "2074e2de16",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Let the open Android screen take its own taps, and fit twelve-hour times",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
           ]
         },
         {
@@ -3919,16 +3785,6 @@
       "visualHash": "2a2d9943e1e6df0c",
       "recentCommits": [
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -3937,24 +3793,6 @@
             "iOS",
             "Compose",
             "RN"
-          ]
-        },
-        {
-          "hash": "2074e2de16",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Let the open Android screen take its own taps, and fit twelve-hour times",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
           ]
         },
         {
@@ -4201,16 +4039,6 @@
       "visualHash": "ae5046dc29226f24",
       "recentCommits": [
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -4219,24 +4047,6 @@
             "iOS",
             "Compose",
             "RN"
-          ]
-        },
-        {
-          "hash": "2074e2de16",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Let the open Android screen take its own taps, and fit twelve-hour times",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
           ]
         },
         {
@@ -4457,22 +4267,22 @@
       "visualHash": "aaf0c5717f4d58ab",
       "recentCommits": [
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
           "subject": "Make the iOS and Android apps fully native and remove their web view (#1987)",
           "platforms": [
             "iOS",
+            "Compose",
+            "RN"
+          ]
+        },
+        {
+          "hash": "87df5de6ff",
+          "date": "2026-12-25",
+          "author": "Ondrej Rafaj",
+          "subject": "Give the apps the calendar's real week, month and list, and say clashes while a shift is written",
+          "platforms": [
             "Compose",
             "RN"
           ]
@@ -4788,7 +4598,6 @@
           "mobile/modules/nessie-chat/ios/Calendar/CalendarShiftsPage.swift",
           "mobile/modules/nessie-chat/ios/Calls/IncomingCallScreen.swift",
           "mobile/modules/nessie-chat/ios/ChannelAccessDoor.swift",
-          "mobile/modules/nessie-chat/ios/ChannelBrowserCookieImport.swift",
           "mobile/modules/nessie-chat/ios/ChannelBrowserMiniature.swift",
           "mobile/modules/nessie-chat/ios/ChannelBrowserResting.swift",
           "mobile/modules/nessie-chat/ios/ChannelBrowserSettings.swift",
@@ -4852,6 +4661,7 @@
           "mobile/modules/nessie-chat/ios/Docs/DocsFileScreen.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsFileTools.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsHistorySheets.swift",
+          "mobile/modules/nessie-chat/ios/Docs/DocsInfo.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsLossyNotice.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsMoveSheet.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsPageParts.swift",
@@ -5173,7 +4983,6 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationAuthorSheet.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationAutomations.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationBrowser.kt",
-          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationBrowserCookieImport.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationBrowserMiniature.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationBrowserSettings.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationBrowserTool.kt",
@@ -5234,6 +5043,7 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsFileScreen.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsFileTools.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsHistorySheets.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsInfo.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsLossyNotice.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsMoveSheet.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/docs/DocsPageParts.kt",
@@ -5445,16 +5255,6 @@
       "sourceHash": "2b2abbd522397546",
       "visualHash": "e2c38ba68263c515",
       "recentCommits": [
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
         {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
@@ -5794,16 +5594,6 @@
       "sourceHash": "f6185dfffac1b0b9",
       "visualHash": "1e509eccc2c05981",
       "recentCommits": [
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
         {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
@@ -6157,16 +5947,6 @@
       "visualHash": "1b2fa34374e2b01a",
       "recentCommits": [
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -6447,15 +6227,6 @@
       "visualHash": "5f414c84ddbc1874",
       "recentCommits": [
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -6689,15 +6460,6 @@
       "sourceHash": "191cc29748ef4702",
       "visualHash": "82258ad2f1780868",
       "recentCommits": [
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "Compose"
-          ]
-        },
         {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
@@ -6938,25 +6700,6 @@
       "sourceHash": "04f7694ca020fe50",
       "visualHash": "f17a460f83d2802e",
       "recentCommits": [
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
-          "hash": "05b8bc714e",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Keep a child's larger text inside Android sheets, menus and dialogs",
-          "platforms": [
-            "Compose"
-          ]
-        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -7241,25 +6984,6 @@
       "sourceHash": "f4aa2aad3e5d612f",
       "visualHash": "55098d6d8d8b9b51",
       "recentCommits": [
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
-          "hash": "05b8bc714e",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Keep a child's larger text inside Android sheets, menus and dialogs",
-          "platforms": [
-            "Compose"
-          ]
-        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -7727,24 +7451,6 @@
           ]
         },
         {
-          "hash": "486f5c369e",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Describe the family look as it is and bring the web journeys to it",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -7786,6 +7492,15 @@
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Fix what the first iOS pictures showed in the mobile design system",
+          "platforms": [
+            "RN"
+          ]
+        },
+        {
+          "hash": "f29cea6c07",
+          "date": "2026-12-18",
+          "author": "Ondrej Rafaj",
+          "subject": "Wrap the library's TypeScript at 120 columns and add its Bella recipes",
           "platforms": [
             "RN"
           ]
@@ -7986,24 +7701,6 @@
           ]
         },
         {
-          "hash": "486f5c369e",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Describe the family look as it is and bring the web journeys to it",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -8045,6 +7742,15 @@
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Fix what the first iOS pictures showed in the mobile design system",
+          "platforms": [
+            "RN"
+          ]
+        },
+        {
+          "hash": "f29cea6c07",
+          "date": "2026-12-18",
+          "author": "Ondrej Rafaj",
+          "subject": "Wrap the library's TypeScript at 120 columns and add its Bella recipes",
           "platforms": [
             "RN"
           ]
@@ -8228,13 +7934,14 @@
         ],
         "compose": [
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarLegend.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/CalendarResourcePage.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/ProjectSharedTeams.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/tickets/TicketParts.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/projects/tickets/TicketWork.kt"
         ],
         "reactNative": []
       },
-      "usageCount": 9,
+      "usageCount": 10,
       "sourceHash": "a3b08361b3967e04",
       "visualHash": "7ddc3b592d739acd",
       "recentCommits": [
@@ -8247,24 +7954,6 @@
             "iOS",
             "Compose",
             "RN"
-          ]
-        },
-        {
-          "hash": "486f5c369e",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Describe the family look as it is and bring the web journeys to it",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "Compose"
           ]
         },
         {
@@ -8309,6 +7998,15 @@
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Fix what the first iOS pictures showed in the mobile design system",
+          "platforms": [
+            "RN"
+          ]
+        },
+        {
+          "hash": "f29cea6c07",
+          "date": "2026-12-18",
+          "author": "Ondrej Rafaj",
+          "subject": "Wrap the library's TypeScript at 120 columns and add its Bella recipes",
           "platforms": [
             "RN"
           ]
@@ -8552,25 +8250,6 @@
       "visualHash": "b4c2adc867549987",
       "recentCommits": [
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
-          "hash": "486f5c369e",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Describe the family look as it is and bring the web journeys to it",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -8622,6 +8301,15 @@
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Fix what the first iOS pictures showed in the mobile design system",
+          "platforms": [
+            "RN"
+          ]
+        },
+        {
+          "hash": "f29cea6c07",
+          "date": "2026-12-18",
+          "author": "Ondrej Rafaj",
+          "subject": "Wrap the library's TypeScript at 120 columns and add its Bella recipes",
           "platforms": [
             "RN"
           ]
@@ -8862,25 +8550,6 @@
       "visualHash": "e686d056d97503cd",
       "recentCommits": [
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
-          "hash": "486f5c369e",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Describe the family look as it is and bring the web journeys to it",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -8932,6 +8601,15 @@
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Fix what the first iOS pictures showed in the mobile design system",
+          "platforms": [
+            "RN"
+          ]
+        },
+        {
+          "hash": "f29cea6c07",
+          "date": "2026-12-18",
+          "author": "Ondrej Rafaj",
+          "subject": "Wrap the library's TypeScript at 120 columns and add its Bella recipes",
           "platforms": [
             "RN"
           ]
@@ -9200,16 +8878,6 @@
       "visualHash": "a160c94148b280f6",
       "recentCommits": [
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -9218,15 +8886,6 @@
             "iOS",
             "Compose",
             "RN"
-          ]
-        },
-        {
-          "hash": "486f5c369e",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Describe the family look as it is and bring the web journeys to it",
-          "platforms": [
-            "Compose"
           ]
         },
         {
@@ -9272,6 +8931,15 @@
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Keep transcript authors readable and restore accessible reaction and reply targets",
+          "platforms": [
+            "RN"
+          ]
+        },
+        {
+          "hash": "f29cea6c07",
+          "date": "2026-12-18",
+          "author": "Ondrej Rafaj",
+          "subject": "Wrap the library's TypeScript at 120 columns and add its Bella recipes",
           "platforms": [
             "RN"
           ]
@@ -9455,16 +9123,6 @@
       "visualHash": "02ed84e2d74febb9",
       "recentCommits": [
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -9473,15 +9131,6 @@
             "iOS",
             "Compose",
             "RN"
-          ]
-        },
-        {
-          "hash": "486f5c369e",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Describe the family look as it is and bring the web journeys to it",
-          "platforms": [
-            "Compose"
           ]
         },
         {
@@ -9527,6 +9176,15 @@
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Keep transcript authors readable and restore accessible reaction and reply targets",
+          "platforms": [
+            "RN"
+          ]
+        },
+        {
+          "hash": "f29cea6c07",
+          "date": "2026-12-18",
+          "author": "Ondrej Rafaj",
+          "subject": "Wrap the library's TypeScript at 120 columns and add its Bella recipes",
           "platforms": [
             "RN"
           ]
@@ -9752,33 +9410,6 @@
             "iOS",
             "Compose",
             "RN"
-          ]
-        },
-        {
-          "hash": "2074e2de16",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Let the open Android screen take its own taps, and fit twelve-hour times",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "Compose"
           ]
         },
         {
@@ -10067,7 +9698,6 @@
           "mobile/modules/nessie-chat/ios/Calendar/CalendarPlanParts.swift",
           "mobile/modules/nessie-chat/ios/Calendar/CalendarResourcePage.swift",
           "mobile/modules/nessie-chat/ios/Calendar/CalendarSetUpPage.swift",
-          "mobile/modules/nessie-chat/ios/ChannelBrowserCookieImport.swift",
           "mobile/modules/nessie-chat/ios/ChannelBrowserTool.swift",
           "mobile/modules/nessie-chat/ios/ChannelBrowserWindowSize.swift",
           "mobile/modules/nessie-chat/ios/ChatResearchNewSheet.swift",
@@ -10298,7 +9928,6 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/cards/CardEvidenceQuestion.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/cards/CardExecutorReview.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/cards/CardSupportReport.kt",
-          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationBrowserCookieImport.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationBrowserTool.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationBrowserWindowSize.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationComputer.kt",
@@ -10469,20 +10098,10 @@
           "mobile/src/core/sign-in/screens/SignedOutScreen.tsx"
         ]
       },
-      "usageCount": 472,
+      "usageCount": 470,
       "sourceHash": "b4fe51aabaceaba6",
       "visualHash": "4b6798608f68d644",
       "recentCommits": [
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -11134,16 +10753,6 @@
       "visualHash": "4ed7d77b76bfe226",
       "recentCommits": [
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -11514,15 +11123,6 @@
           ]
         },
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
           "hash": "8a282a9600",
           "date": "2026-12-22",
           "author": "Ondrej Rafaj",
@@ -11577,6 +11177,16 @@
           "subject": "Keep unread queues typed and exercise preview pagination in the three overlay examples",
           "platforms": [
             "iOS"
+          ]
+        },
+        {
+          "hash": "9830181d50",
+          "date": "2026-12-20",
+          "author": "Ondrej Rafaj",
+          "subject": "Preserve rich text selection through composition",
+          "platforms": [
+            "iOS",
+            "Compose"
           ]
         }
       ],
@@ -11775,15 +11385,6 @@
           ]
         },
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
           "hash": "8a282a9600",
           "date": "2026-12-22",
           "author": "Ondrej Rafaj",
@@ -11838,6 +11439,16 @@
           "subject": "Keep unread queues typed and exercise preview pagination in the three overlay examples",
           "platforms": [
             "iOS"
+          ]
+        },
+        {
+          "hash": "9830181d50",
+          "date": "2026-12-20",
+          "author": "Ondrej Rafaj",
+          "subject": "Preserve rich text selection through composition",
+          "platforms": [
+            "iOS",
+            "Compose"
           ]
         }
       ],
@@ -11982,16 +11593,6 @@
       "sourceHash": "01a9577d263e3968",
       "visualHash": "e4c844e9ff5efcfc",
       "recentCommits": [
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -12213,7 +11814,6 @@
           "mobile/modules/nessie-chat/ios/Admin/Store/TemplateMember.swift",
           "mobile/modules/nessie-chat/ios/Calendar/CalendarEventExtras.swift",
           "mobile/modules/nessie-chat/ios/Calendar/CalendarResourcePage.swift",
-          "mobile/modules/nessie-chat/ios/ChannelBrowserCookieImport.swift",
           "mobile/modules/nessie-chat/ios/ChatResearchNewSheet.swift",
           "mobile/modules/nessie-chat/ios/ChatTicketCreateView.swift",
           "mobile/modules/nessie-chat/ios/ClientsCalendarMeeting.swift",
@@ -12296,7 +11896,6 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/cards/CardEvidenceQuestion.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/cards/CardSupportReport.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/contacts/ContactImportSources.kt",
-          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationBrowserCookieImport.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationComputer.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationEmailSetup.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationMessageChanges.kt",
@@ -12363,20 +11962,10 @@
         ],
         "reactNative": []
       },
-      "usageCount": 173,
+      "usageCount": 171,
       "sourceHash": "fae90b62c05e90af",
       "visualHash": "c8ae42fe9f643932",
       "recentCommits": [
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -12638,15 +12227,6 @@
             "iOS",
             "Compose",
             "RN"
-          ]
-        },
-        {
-          "hash": "691c2b5cb3",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Draw the line of now over the day, and say only the hour beside a message on Android",
-          "platforms": [
-            "Compose"
           ]
         }
       ],
@@ -13087,16 +12667,6 @@
       "visualHash": "cc92f69990f2ecc5",
       "recentCommits": [
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -13382,7 +12952,6 @@
           "mobile/modules/nessie-chat/ios/Admin/Store/StoreBrowse.swift",
           "mobile/modules/nessie-chat/ios/Admin/Store/StoreInstall.swift",
           "mobile/modules/nessie-chat/ios/Admin/Store/TemplateMember.swift",
-          "mobile/modules/nessie-chat/ios/ChannelBrowserCookieImport.swift",
           "mobile/modules/nessie-chat/ios/ChannelBrowserTool.swift",
           "mobile/modules/nessie-chat/ios/ChannelBrowserWindowSize.swift",
           "mobile/modules/nessie-chat/ios/ChatMessageNotices.swift",
@@ -13523,7 +13092,6 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/cards/CardEvidenceQuestion.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/cards/CardTicketActions.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/cards/CardTicketCompare.kt",
-          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationBrowserCookieImport.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationBrowserTool.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationBrowserWindowSize.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationComputer.kt",
@@ -13628,20 +13196,10 @@
           "mobile/src/core/sign-in/screens/SignedOutScreen.tsx"
         ]
       },
-      "usageCount": 282,
+      "usageCount": 280,
       "sourceHash": "bce7f49b19a55611",
       "visualHash": "4ec07a0eb78cc50c",
       "recentCommits": [
-        {
-          "hash": "fb1a70d1f1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Start every open page where its bar does on a wide screen",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
         {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
@@ -13942,16 +13500,6 @@
       "sourceHash": "1a83bd21ea83aec2",
       "visualHash": "f442321cfcbf2f80",
       "recentCommits": [
-        {
-          "hash": "fb1a70d1f1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Start every open page where its bar does on a wide screen",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
         {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
@@ -14263,16 +13811,6 @@
       "visualHash": "806f7e7f42a338b3",
       "recentCommits": [
         {
-          "hash": "fb1a70d1f1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Start every open page where its bar does on a wide screen",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -14485,16 +14023,6 @@
       "sourceHash": "6d758a25307b6ccd",
       "visualHash": "563adfaeea3129c8",
       "recentCommits": [
-        {
-          "hash": "fb1a70d1f1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Start every open page where its bar does on a wide screen",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
         {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
@@ -14738,42 +14266,6 @@
       "sourceHash": "532b707eaa318861",
       "visualHash": "f89f1fe6fb098085",
       "recentCommits": [
-        {
-          "hash": "fb1a70d1f1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Start every open page where its bar does on a wide screen",
-          "platforms": [
-            "iOS"
-          ]
-        },
-        {
-          "hash": "05b8bc714e",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Keep a child's larger text inside Android sheets, menus and dialogs",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "Compose"
-          ]
-        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -15298,6 +14790,7 @@
           "mobile/modules/nessie-chat/ios/Finance/FinanceAccess.swift",
           "mobile/modules/nessie-chat/ios/Finance/FinanceBalances.swift",
           "mobile/modules/nessie-chat/ios/Finance/FinanceBank.swift",
+          "mobile/modules/nessie-chat/ios/Finance/FinanceBookScope.swift",
           "mobile/modules/nessie-chat/ios/Finance/FinanceBusinesses.swift",
           "mobile/modules/nessie-chat/ios/Finance/FinanceCashList.swift",
           "mobile/modules/nessie-chat/ios/Finance/FinanceCompliance.swift",
@@ -15786,6 +15279,7 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/finance/EmployerForm.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/finance/FinanceAccess.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/finance/FinanceBank.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/finance/FinanceBookScope.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/finance/FinanceBusinesses.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/finance/FinanceCashList.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/finance/FinanceCompliance.kt",
@@ -15949,39 +15443,10 @@
           "mobile/src/core/sign-in/screens/SignedOutScreen.tsx"
         ]
       },
-      "usageCount": 958,
+      "usageCount": 960,
       "sourceHash": "68a4fae8b8b25ab3",
       "visualHash": "5fb990d2415fed97",
       "recentCommits": [
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
-          "hash": "2074e2de16",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Let the open Android screen take its own taps, and fit twelve-hour times",
-          "platforms": [
-            "Compose"
-          ]
-        },
         {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
@@ -16358,6 +15823,7 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/finance/FinanceTime.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/finance/PayrollParticipants.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/finance/PayrollTerms.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/home/ArchivedChannels.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/home/ChannelTree.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/home/ChannelsLaunchCache.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/home/ChannelsPage.kt",
@@ -16380,39 +15846,10 @@
           "mobile/src/core/sign-in/screens/PasswordForm.tsx"
         ]
       },
-      "usageCount": 191,
+      "usageCount": 192,
       "sourceHash": "38ad44caf081a8cc",
       "visualHash": "27268ced9710ae5e",
       "recentCommits": [
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
-          "hash": "2074e2de16",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Let the open Android screen take its own taps, and fit twelve-hour times",
-          "platforms": [
-            "Compose"
-          ]
-        },
         {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
@@ -16628,35 +16065,6 @@
       "sourceHash": "27a48ffa8bba81a2",
       "visualHash": "3ea73df7e6915f2e",
       "recentCommits": [
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
-          "hash": "2074e2de16",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Let the open Android screen take its own taps, and fit twelve-hour times",
-          "platforms": [
-            "Compose"
-          ]
-        },
         {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
@@ -16875,35 +16283,6 @@
       "sourceHash": "b30354ad67ce515a",
       "visualHash": "2ec74612ccc8e578",
       "recentCommits": [
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
-          "hash": "2074e2de16",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Let the open Android screen take its own taps, and fit twelve-hour times",
-          "platforms": [
-            "Compose"
-          ]
-        },
         {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
@@ -17886,6 +17265,7 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/forms/FormOverview.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/forms/FormResponses.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/home/AccountPage.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/home/ArchivedChannels.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/home/ChannelTree.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/home/ChannelsLaunchCache.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/home/ChannelsPage.kt",
@@ -18002,20 +17382,10 @@
           "mobile/src/core/sign-in/screens/SignedOutScreen.tsx"
         ]
       },
-      "usageCount": 890,
+      "usageCount": 891,
       "sourceHash": "3fe3768895d65b52",
       "visualHash": "dd8cb706313f6a1a",
       "recentCommits": [
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -18084,6 +17454,15 @@
           "subject": "Add the Jetpack Compose half of the mobile design system",
           "platforms": [
             "Compose"
+          ]
+        },
+        {
+          "hash": "0eb21219e9",
+          "date": "2026-12-18",
+          "author": "Ondrej Rafaj",
+          "subject": "Share selectable conversation rows and lock drafts during sends across mobile UI",
+          "platforms": [
+            "RN"
           ]
         }
       ],
@@ -18333,6 +17712,7 @@
           "mobile/modules/nessie-chat/ios/Finance/EmployerForm.swift",
           "mobile/modules/nessie-chat/ios/Finance/FinanceBalances.swift",
           "mobile/modules/nessie-chat/ios/Finance/FinanceBank.swift",
+          "mobile/modules/nessie-chat/ios/Finance/FinanceBookScope.swift",
           "mobile/modules/nessie-chat/ios/Finance/FinanceBusinesses.swift",
           "mobile/modules/nessie-chat/ios/Finance/FinanceCashList.swift",
           "mobile/modules/nessie-chat/ios/Finance/FinanceCompliance.swift",
@@ -18462,6 +17842,7 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/finance/DraftFiles.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/finance/EmployerForm.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/finance/FinanceBank.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/finance/FinanceBookScope.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/finance/FinanceBusinesses.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/finance/FinanceCashList.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/finance/FinanceCompliance.kt",
@@ -18532,20 +17913,10 @@
         ],
         "reactNative": []
       },
-      "usageCount": 268,
+      "usageCount": 270,
       "sourceHash": "53cef5cbe0a0d4a6",
       "visualHash": "daaea2541b11949c",
       "recentCommits": [
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -18614,6 +17985,15 @@
           "subject": "Add the Jetpack Compose half of the mobile design system",
           "platforms": [
             "Compose"
+          ]
+        },
+        {
+          "hash": "0eb21219e9",
+          "date": "2026-12-18",
+          "author": "Ondrej Rafaj",
+          "subject": "Share selectable conversation rows and lock drafts during sends across mobile UI",
+          "platforms": [
+            "RN"
           ]
         }
       ],
@@ -19048,16 +18428,6 @@
       "visualHash": "7d3ea77fee9f136e",
       "recentCommits": [
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -19125,6 +18495,15 @@
           "subject": "Add the Jetpack Compose half of the mobile design system",
           "platforms": [
             "Compose"
+          ]
+        },
+        {
+          "hash": "0eb21219e9",
+          "date": "2026-12-18",
+          "author": "Ondrej Rafaj",
+          "subject": "Share selectable conversation rows and lock drafts during sends across mobile UI",
+          "platforms": [
+            "RN"
           ]
         }
       ],
@@ -19419,16 +18798,6 @@
       "visualHash": "a23805aa86fc33d4",
       "recentCommits": [
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -19496,6 +18865,15 @@
           "subject": "Add the Jetpack Compose half of the mobile design system",
           "platforms": [
             "Compose"
+          ]
+        },
+        {
+          "hash": "0eb21219e9",
+          "date": "2026-12-18",
+          "author": "Ondrej Rafaj",
+          "subject": "Share selectable conversation rows and lock drafts during sends across mobile UI",
+          "platforms": [
+            "RN"
           ]
         }
       ],
@@ -19868,16 +19246,6 @@
       "visualHash": "c7cb9a8a652babc6",
       "recentCommits": [
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -19945,6 +19313,15 @@
           "subject": "Add the Jetpack Compose half of the mobile design system",
           "platforms": [
             "Compose"
+          ]
+        },
+        {
+          "hash": "0eb21219e9",
+          "date": "2026-12-18",
+          "author": "Ondrej Rafaj",
+          "subject": "Share selectable conversation rows and lock drafts during sends across mobile UI",
+          "platforms": [
+            "RN"
           ]
         }
       ],
@@ -20160,16 +19537,6 @@
       "visualHash": "ad80503f7756e5ab",
       "recentCommits": [
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -20237,6 +19604,15 @@
           "subject": "Add the Jetpack Compose half of the mobile design system",
           "platforms": [
             "Compose"
+          ]
+        },
+        {
+          "hash": "0eb21219e9",
+          "date": "2026-12-18",
+          "author": "Ondrej Rafaj",
+          "subject": "Share selectable conversation rows and lock drafts during sends across mobile UI",
+          "platforms": [
+            "RN"
           ]
         }
       ],
@@ -20453,15 +19829,6 @@
           ]
         },
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -20514,6 +19881,15 @@
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Share selectable conversation rows and lock drafts during sends across mobile UI",
+          "platforms": [
+            "RN"
+          ]
+        },
+        {
+          "hash": "65c8377e39",
+          "date": "2026-12-18",
+          "author": "Ondrej Rafaj",
+          "subject": "Add the Compose gallery, its app and host colours; record Compose in the catalogue",
           "platforms": [
             "RN"
           ]
@@ -21010,16 +20386,6 @@
       "visualHash": "c0617117bc72598b",
       "recentCommits": [
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -21314,16 +20680,6 @@
       "visualHash": "d7cfc42a3c5e34d2",
       "recentCommits": [
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -21570,16 +20926,6 @@
       "sourceHash": "9b9acc327a651964",
       "visualHash": "bafd12a577b269de",
       "recentCommits": [
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -21898,7 +21244,6 @@
           "mobile/modules/nessie-chat/ios/Calendar/CalendarMineParts.swift",
           "mobile/modules/nessie-chat/ios/Calendar/CalendarShiftParts.swift",
           "mobile/modules/nessie-chat/ios/ChannelAccessDoor.swift",
-          "mobile/modules/nessie-chat/ios/ChannelBrowserCookieImport.swift",
           "mobile/modules/nessie-chat/ios/ChannelBrowserSettings.swift",
           "mobile/modules/nessie-chat/ios/ChannelBrowserTool.swift",
           "mobile/modules/nessie-chat/ios/ChannelBrowserViewer.swift",
@@ -21984,6 +21329,7 @@
           "mobile/modules/nessie-chat/ios/Docs/DocsTicketLinkPicker.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsTicketSection.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsWebView.swift",
+          "mobile/modules/nessie-chat/ios/Docs/DocsWebsiteCreate.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsWireframeScreen.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsWorkbook.swift",
           "mobile/modules/nessie-chat/ios/Family/FamilyCalendarEntrySheet.swift",
@@ -22278,7 +21624,6 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationAuthorSheet.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationAutomations.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationBrowser.kt",
-          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationBrowserCookieImport.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationBrowserMiniature.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationBrowserSettings.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationBrowserTool.kt",
@@ -22456,6 +21801,7 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/finance/StaffPayroll.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/finance/TimeDayEditor.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/home/ChannelsPage.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/home/CreationPage.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/home/NewTicket.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/inbox/InboxTicketDraft.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/inbox/InboxTicketFiles.kt",
@@ -22529,16 +21875,6 @@
       "sourceHash": "1ead5d8ce699eed3",
       "visualHash": "c2694d0fab72ab28",
       "recentCommits": [
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -22881,16 +22217,6 @@
       "visualHash": "b4429f1cb047dd5f",
       "recentCommits": [
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -23129,16 +22455,6 @@
       "visualHash": "53396b126f4132ef",
       "recentCommits": [
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -23374,16 +22690,6 @@
       "sourceHash": "2ed96a618e310f27",
       "visualHash": "b7b3e11abdcf4af3",
       "recentCommits": [
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -25597,25 +24903,6 @@
       "visualHash": "0411bc9f33ec9c5b",
       "recentCommits": [
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -26172,6 +25459,7 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/forms/FormResponses.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/forms/FormsPage.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/home/AccountPage.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/home/ArchivedChannels.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/home/ChannelTree.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/home/ChannelsPage.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/home/ChatDictationAction.kt",
@@ -26281,29 +25569,10 @@
           "mobile/src/core/sign-in/screens/SignedOutScreen.tsx"
         ]
       },
-      "usageCount": 451,
+      "usageCount": 452,
       "sourceHash": "5395a0184bb7d7ad",
       "visualHash": "cb9e54ece3f176b1",
       "recentCommits": [
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
-          ]
-        },
         {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
@@ -26784,6 +26053,7 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/finance/FinancePage.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/finance/FinancePayrollSetup.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/finance/FinanceReceiptForm.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/finance/FinanceReceipts.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/finance/IssuerAppearance.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/finance/IssuerLogo.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/finance/PaymentForm.kt",
@@ -26793,6 +26063,7 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/forms/FormPublication.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/forms/FormResponses.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/home/AccountPage.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/home/ArchivedChannels.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/home/ChannelTree.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/home/ChannelsPage.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/home/ChatDictationAction.kt",
@@ -26850,29 +26121,10 @@
           "mobile/src/core/sign-in/screens/SignedOutScreen.tsx"
         ]
       },
-      "usageCount": 331,
+      "usageCount": 333,
       "sourceHash": "267e662f258cdc6c",
       "visualHash": "e266f86c8a289270",
       "recentCommits": [
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
-          ]
-        },
         {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
@@ -27201,25 +26453,6 @@
       "visualHash": "6790e43a42127bf2",
       "recentCommits": [
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -27492,25 +26725,6 @@
       "visualHash": "eaf0981301297d9b",
       "recentCommits": [
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -27781,25 +26995,6 @@
       "sourceHash": "477500f055f6cafe",
       "visualHash": "f7e07ee0d8edfa89",
       "recentCommits": [
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
-          ]
-        },
         {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
@@ -28075,25 +27270,6 @@
       "visualHash": "4a4c6239d69c02c6",
       "recentCommits": [
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
@@ -28339,25 +27515,6 @@
       "sourceHash": "dca66cef0e605667",
       "visualHash": "ea0ea8f3f7911a7e",
       "recentCommits": [
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
-          ]
-        },
         {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
@@ -28614,25 +27771,6 @@
       "sourceHash": "ed3561016aa29460",
       "visualHash": "69446c2e86add435",
       "recentCommits": [
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
-          ]
-        },
         {
           "hash": "e6a9af2ec7",
           "date": "2026-12-18",
@@ -28967,40 +28105,12 @@
       "visualHash": "2aa2e3463b37a1cd",
       "recentCommits": [
         {
-          "hash": "fb1a70d1f1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Start every open page where its bar does on a wide screen",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS"
-          ]
-        },
-        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
           "subject": "Make the iOS and Android apps fully native and remove their web view (#1987)",
           "platforms": [
             "iOS"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
           ]
         },
         {
@@ -29269,40 +28379,12 @@
       "visualHash": "272d3a4bd9bccb0e",
       "recentCommits": [
         {
-          "hash": "fb1a70d1f1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Start every open page where its bar does on a wide screen",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS"
-          ]
-        },
-        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
           "subject": "Make the iOS and Android apps fully native and remove their web view (#1987)",
           "platforms": [
             "iOS"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
           ]
         },
         {
@@ -29586,40 +28668,12 @@
       "visualHash": "5ede3dbacc064936",
       "recentCommits": [
         {
-          "hash": "fb1a70d1f1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Start every open page where its bar does on a wide screen",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS"
-          ]
-        },
-        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
           "subject": "Make the iOS and Android apps fully native and remove their web view (#1987)",
           "platforms": [
             "iOS"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
           ]
         },
         {
@@ -29983,6 +29037,7 @@
           "mobile/modules/nessie-chat/ios/Docs/DocsTicketSection.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsUploads.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsWebView.swift",
+          "mobile/modules/nessie-chat/ios/Docs/DocsWebsiteCreate.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsWireframeScreen.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsWorkbook.swift",
           "mobile/modules/nessie-chat/ios/Family/App/FamilyMenu.swift",
@@ -30492,6 +29547,7 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/finance/SettlementDetail.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/forms/FormOverview.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/forms/FormsPage.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/home/CreationPage.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/home/NewTicket.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/inbox/ClientInboxSuggestion.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/inbox/InboxTicketDraft.kt",
@@ -30605,37 +29661,10 @@
           "mobile/src/core/sign-in/screens/SignedOutScreen.tsx"
         ]
       },
-      "usageCount": 870,
+      "usageCount": 872,
       "sourceHash": "b32da0726e8a6f28",
       "visualHash": "cd27ecf6f2f38170",
       "recentCommits": [
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS"
-          ]
-        },
-        {
-          "hash": "fb1a70d1f1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Start every open page where its bar does on a wide screen",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
-          ]
-        },
         {
           "hash": "8a282a9600",
           "date": "2026-12-22",
@@ -30878,24 +29907,6 @@
           ]
         },
         {
-          "hash": "691c2b5cb3",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Draw the line of now over the day, and say only the hour beside a message on Android",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
           "hash": "c662fee24b",
           "date": "2026-12-22",
           "author": "Ondrej Rafaj",
@@ -30939,6 +29950,25 @@
           "platforms": [
             "iOS",
             "Compose",
+            "RN"
+          ]
+        },
+        {
+          "hash": "b051469042",
+          "date": "2026-12-18",
+          "author": "Ondrej Rafaj",
+          "subject": "Fix what the first iOS pictures showed in the mobile design system",
+          "platforms": [
+            "iOS"
+          ]
+        },
+        {
+          "hash": "e6a9af2ec7",
+          "date": "2026-12-18",
+          "author": "Ondrej Rafaj",
+          "subject": "Add the mobile design system library (SwiftUI and React Native)",
+          "platforms": [
+            "iOS",
             "RN"
           ]
         }
@@ -31154,24 +30184,6 @@
           ]
         },
         {
-          "hash": "691c2b5cb3",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Draw the line of now over the day, and say only the hour beside a message on Android",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
           "hash": "c662fee24b",
           "date": "2026-12-22",
           "author": "Ondrej Rafaj",
@@ -31215,6 +30227,25 @@
           "platforms": [
             "iOS",
             "Compose",
+            "RN"
+          ]
+        },
+        {
+          "hash": "b051469042",
+          "date": "2026-12-18",
+          "author": "Ondrej Rafaj",
+          "subject": "Fix what the first iOS pictures showed in the mobile design system",
+          "platforms": [
+            "iOS"
+          ]
+        },
+        {
+          "hash": "e6a9af2ec7",
+          "date": "2026-12-18",
+          "author": "Ondrej Rafaj",
+          "subject": "Add the mobile design system library (SwiftUI and React Native)",
+          "platforms": [
+            "iOS",
             "RN"
           ]
         }
@@ -31411,24 +30442,6 @@
           ]
         },
         {
-          "hash": "691c2b5cb3",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Draw the line of now over the day, and say only the hour beside a message on Android",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
           "hash": "c662fee24b",
           "date": "2026-12-22",
           "author": "Ondrej Rafaj",
@@ -31472,6 +30485,25 @@
           "platforms": [
             "iOS",
             "Compose",
+            "RN"
+          ]
+        },
+        {
+          "hash": "b051469042",
+          "date": "2026-12-18",
+          "author": "Ondrej Rafaj",
+          "subject": "Fix what the first iOS pictures showed in the mobile design system",
+          "platforms": [
+            "iOS"
+          ]
+        },
+        {
+          "hash": "e6a9af2ec7",
+          "date": "2026-12-18",
+          "author": "Ondrej Rafaj",
+          "subject": "Add the mobile design system library (SwiftUI and React Native)",
+          "platforms": [
+            "iOS",
             "RN"
           ]
         }
@@ -31674,40 +30706,12 @@
       "visualHash": "769149cfc5621f7d",
       "recentCommits": [
         {
-          "hash": "fb1a70d1f1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Start every open page where its bar does on a wide screen",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS"
-          ]
-        },
-        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
           "subject": "Make the iOS and Android apps fully native and remove their web view (#1987)",
           "platforms": [
             "iOS"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
           ]
         },
         {
@@ -31949,24 +30953,6 @@
       "sourceHash": "d3d517771dcaf4fb",
       "visualHash": "5d880232bf206f72",
       "recentCommits": [
-        {
-          "hash": "05b8bc714e",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Keep a child's larger text inside Android sheets, menus and dialogs",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "Compose"
-          ]
-        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -32291,7 +31277,6 @@
           "mobile/modules/nessie-chat/ios/Calendar/CalendarMinePage.swift",
           "mobile/modules/nessie-chat/ios/Calendar/CalendarSetUpPage.swift",
           "mobile/modules/nessie-chat/ios/Calendar/CalendarShiftParts.swift",
-          "mobile/modules/nessie-chat/ios/ChannelBrowserCookieImport.swift",
           "mobile/modules/nessie-chat/ios/ClientsCalendarManagement.swift",
           "mobile/modules/nessie-chat/ios/ClientsCalendarPage.swift",
           "mobile/modules/nessie-chat/ios/ClientsCalendarPeople.swift",
@@ -32325,6 +31310,7 @@
           "mobile/modules/nessie-chat/ios/Docs/DocsSheetTabs.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsSort.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsWebView.swift",
+          "mobile/modules/nessie-chat/ios/Docs/DocsWebsiteCreate.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsWireframeScreen.swift",
           "mobile/modules/nessie-chat/ios/Docs/DocsWorkbook.swift",
           "mobile/modules/nessie-chat/ios/Family/FamilyChatManage.swift",
@@ -32499,7 +31485,6 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationActivity.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationAuthorSheet.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationBrowser.kt",
-          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationBrowserCookieImport.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationCallRefusal.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationCalls.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/conversation/ConversationComposer.kt",
@@ -32641,28 +31626,10 @@
         ],
         "reactNative": []
       },
-      "usageCount": 441,
+      "usageCount": 440,
       "sourceHash": "efe7ad688f7ce649",
       "visualHash": "5bc59a2726679fd4",
       "recentCommits": [
-        {
-          "hash": "05b8bc714e",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Keep a child's larger text inside Android sheets, menus and dialogs",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "Compose"
-          ]
-        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -33299,24 +32266,6 @@
       "visualHash": "8866f6b3207d3ce0",
       "recentCommits": [
         {
-          "hash": "05b8bc714e",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Keep a child's larger text inside Android sheets, menus and dialogs",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -33588,24 +32537,6 @@
       "visualHash": "5236f463214e34d8",
       "recentCommits": [
         {
-          "hash": "05b8bc714e",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Keep a child's larger text inside Android sheets, menus and dialogs",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -33841,6 +32772,7 @@
           "mobile/modules/nessie-chat/ios/Admin/Advanced/AdvancedNewsArticle.swift",
           "mobile/modules/nessie-chat/ios/Admin/Advanced/AdvancedOpsHealth.swift",
           "mobile/modules/nessie-chat/ios/Admin/Advanced/AdvancedPricing.swift",
+          "mobile/modules/nessie-chat/ios/Admin/Advanced/AdvancedProgram.swift",
           "mobile/modules/nessie-chat/ios/Admin/Advanced/AdvancedPush.swift",
           "mobile/modules/nessie-chat/ios/Admin/Advanced/AdvancedResearch.swift",
           "mobile/modules/nessie-chat/ios/Admin/Advanced/AdvancedSecurity.swift",
@@ -33852,6 +32784,7 @@
           "mobile/modules/nessie-chat/ios/Admin/Agents/AdminAgentHelpers.swift",
           "mobile/modules/nessie-chat/ios/Admin/Agents/AdminAgentInstructions.swift",
           "mobile/modules/nessie-chat/ios/Admin/Agents/AdminAgentMemories.swift",
+          "mobile/modules/nessie-chat/ios/Admin/Agents/AdminAgentModelFields.swift",
           "mobile/modules/nessie-chat/ios/Admin/Agents/AdminAgentPortrait.swift",
           "mobile/modules/nessie-chat/ios/Admin/Agents/AdminAgentPublishReader.swift",
           "mobile/modules/nessie-chat/ios/Admin/Agents/AdminAgentPublishReview.swift",
@@ -33956,6 +32889,7 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/admin/advanced/AdvancedNewsArticle.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/admin/advanced/AdvancedOpsHealth.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/admin/advanced/AdvancedPricing.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/admin/advanced/AdvancedProgram.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/admin/advanced/AdvancedPush.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/admin/advanced/AdvancedResearch.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/admin/advanced/AdvancedSecurity.kt",
@@ -33967,6 +32901,7 @@
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/admin/agents/AdminAgentHelpers.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/admin/agents/AdminAgentInstructions.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/admin/agents/AdminAgentMemory.kt",
+          "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/admin/agents/AdminAgentModelFields.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/admin/agents/AdminAgentPortrait.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/admin/agents/AdminAgentPublishReader.kt",
           "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/admin/agents/AdminAgentPublishReview.kt",
@@ -34092,28 +33027,10 @@
         ],
         "reactNative": []
       },
-      "usageCount": 253,
+      "usageCount": 257,
       "sourceHash": "f3fdd588136724ed",
       "visualHash": "66f8a1a908d75bac",
       "recentCommits": [
-        {
-          "hash": "05b8bc714e",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Keep a child's larger text inside Android sheets, menus and dialogs",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "Compose"
-          ]
-        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -34374,24 +33291,6 @@
       "sourceHash": "46e3269ffe113476",
       "visualHash": "9c1017e9ab2755a2",
       "recentCommits": [
-        {
-          "hash": "05b8bc714e",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Keep a child's larger text inside Android sheets, menus and dialogs",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "Compose"
-          ]
-        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -34919,25 +33818,6 @@
       "visualHash": "bd06d54e7b20b30b",
       "recentCommits": [
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -34996,6 +33876,28 @@
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Announce chat rows once and expose send progress across mobile platforms",
+          "platforms": [
+            "iOS",
+            "Compose",
+            "RN"
+          ]
+        },
+        {
+          "hash": "2c5395438b",
+          "date": "2026-12-18",
+          "author": "Ondrej Rafaj",
+          "subject": "Announce chat rows once and expose send progress across mobile platforms",
+          "platforms": [
+            "iOS",
+            "Compose",
+            "RN"
+          ]
+        },
+        {
+          "hash": "0eb21219e9",
+          "date": "2026-12-18",
+          "author": "Ondrej Rafaj",
+          "subject": "Share selectable conversation rows and lock drafts during sends across mobile UI",
           "platforms": [
             "iOS",
             "Compose",
@@ -35187,35 +34089,7 @@
       "usageCount": 6,
       "sourceHash": "c79c9d71b5c74de8",
       "visualHash": "5e31d46a79e2b91f",
-      "recentCommits": [
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
-          "hash": "a7ac216ccf",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Catalogue the family design system and check it on every platform",
-          "platforms": [
-            "RN"
-          ]
-        }
-      ],
+      "recentCommits": [],
       "approvedVisualHash": null,
       "changeLog": [
         {
@@ -35265,25 +34139,6 @@
       "sourceHash": "42c273dda7259c58",
       "visualHash": "f071763a2503d35f",
       "recentCommits": [
-        {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
-          ]
-        },
         {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
@@ -35343,6 +34198,28 @@
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Announce chat rows once and expose send progress across mobile platforms",
+          "platforms": [
+            "iOS",
+            "Compose",
+            "RN"
+          ]
+        },
+        {
+          "hash": "2c5395438b",
+          "date": "2026-12-18",
+          "author": "Ondrej Rafaj",
+          "subject": "Announce chat rows once and expose send progress across mobile platforms",
+          "platforms": [
+            "iOS",
+            "Compose",
+            "RN"
+          ]
+        },
+        {
+          "hash": "0eb21219e9",
+          "date": "2026-12-18",
+          "author": "Ondrej Rafaj",
+          "subject": "Share selectable conversation rows and lock drafts during sends across mobile UI",
           "platforms": [
             "iOS",
             "Compose",
@@ -35539,25 +34416,6 @@
       "visualHash": "782026fd7fec0cb3",
       "recentCommits": [
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -35616,6 +34474,28 @@
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Announce chat rows once and expose send progress across mobile platforms",
+          "platforms": [
+            "iOS",
+            "Compose",
+            "RN"
+          ]
+        },
+        {
+          "hash": "2c5395438b",
+          "date": "2026-12-18",
+          "author": "Ondrej Rafaj",
+          "subject": "Announce chat rows once and expose send progress across mobile platforms",
+          "platforms": [
+            "iOS",
+            "Compose",
+            "RN"
+          ]
+        },
+        {
+          "hash": "0eb21219e9",
+          "date": "2026-12-18",
+          "author": "Ondrej Rafaj",
+          "subject": "Share selectable conversation rows and lock drafts during sends across mobile UI",
           "platforms": [
             "iOS",
             "Compose",
@@ -35808,25 +34688,6 @@
       "visualHash": "f7afd96c77875c3b",
       "recentCommits": [
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -35885,6 +34746,28 @@
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Announce chat rows once and expose send progress across mobile platforms",
+          "platforms": [
+            "iOS",
+            "Compose",
+            "RN"
+          ]
+        },
+        {
+          "hash": "2c5395438b",
+          "date": "2026-12-18",
+          "author": "Ondrej Rafaj",
+          "subject": "Announce chat rows once and expose send progress across mobile platforms",
+          "platforms": [
+            "iOS",
+            "Compose",
+            "RN"
+          ]
+        },
+        {
+          "hash": "0eb21219e9",
+          "date": "2026-12-18",
+          "author": "Ondrej Rafaj",
+          "subject": "Share selectable conversation rows and lock drafts during sends across mobile UI",
           "platforms": [
             "iOS",
             "Compose",
@@ -36087,25 +34970,6 @@
       "visualHash": "4c407210225ce7cb",
       "recentCommits": [
         {
-          "hash": "a1d7643844",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Bring the family app's clean design to its iPhone and iPad screens",
-          "platforms": [
-            "iOS",
-            "Compose"
-          ]
-        },
-        {
-          "hash": "2be9f6afe1",
-          "date": "2026-12-25",
-          "author": "Ondrej Rafaj",
-          "subject": "Move the Android family app onto the clean design",
-          "platforms": [
-            "Compose"
-          ]
-        },
-        {
           "hash": "3b2cca5846",
           "date": "2026-12-25",
           "author": "Ondrej Rafaj",
@@ -36164,6 +35028,28 @@
           "date": "2026-12-18",
           "author": "Ondrej Rafaj",
           "subject": "Announce chat rows once and expose send progress across mobile platforms",
+          "platforms": [
+            "iOS",
+            "Compose",
+            "RN"
+          ]
+        },
+        {
+          "hash": "2c5395438b",
+          "date": "2026-12-18",
+          "author": "Ondrej Rafaj",
+          "subject": "Announce chat rows once and expose send progress across mobile platforms",
+          "platforms": [
+            "iOS",
+            "Compose",
+            "RN"
+          ]
+        },
+        {
+          "hash": "0eb21219e9",
+          "date": "2026-12-18",
+          "author": "Ondrej Rafaj",
+          "subject": "Share selectable conversation rows and lock drafts during sends across mobile UI",
           "platforms": [
             "iOS",
             "Compose",

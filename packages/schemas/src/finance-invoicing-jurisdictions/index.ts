@@ -40,6 +40,13 @@ export function getFinanceInvoicingJurisdiction(countryCode: string): FinanceInv
   return byCountry.get(upper) ?? null
 }
 
+/** Whether a domestic B2B VAT invoice may still be a PDF on this day. A phased mandate ends it on its own date. */
+export function domesticPdfPermittedOn(spec: FinanceInvoicingJurisdictionSpec, day: string): boolean {
+  const { domesticB2bStatus, pdfIssuePermitted: { domesticB2bVat, phasedMandateFrom } } = spec.eInvoicing2026
+  return domesticB2bVat && domesticB2bStatus === 'pdf_permitted_with_consent'
+    && (phasedMandateFrom === undefined || day < phasedMandateFrom)
+}
+
 export function defaultInvoiceLocaleForCountry(countryCode: string | null | undefined): FinanceInvoiceLocale {
   if (!countryCode) return 'en-GB'
   return getFinanceInvoicingJurisdiction(countryCode)?.defaultLocale ?? 'en-GB'

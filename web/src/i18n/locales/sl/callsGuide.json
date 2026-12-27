@@ -15,7 +15,7 @@
     "title": "Preden začnete",
     "items": [
       "Biti morate član pogovora, ta pa mora imeti vsaj še eno osebo. Opomba zase nima gumba za klic.",
-      "V pogovoru z agentom se gumb imenuje <strong>Pokliči svojega pomočnika</strong>, to je glasovni klic z agentom. Glejte <voice>glasovne klice</voice>.",
+      "V pogovoru z agentom gumb začne glasovni klic s tem agentom. V pogovoru s svojim pomočnikom za osebno pomoč piše <strong>Pokliči svojega pomočnika</strong>; pri katerem koli drugem agentu piše <strong>Glasovni klic</strong>. Glejte <voice>glasovne klice</voice>.",
       "Vaša ekipa potrebuje storitev za klice, nekatere storitve pa zahtevajo povezan račun. Glejte razdelke spodaj."
     ]
   },

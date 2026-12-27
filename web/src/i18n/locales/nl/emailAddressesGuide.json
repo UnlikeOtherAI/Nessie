@@ -9,7 +9,7 @@
     "title": "Waar je het vindt",
     "items": [
       "<strong>Admin</strong> › <strong>E-mailadressen</strong> toont je eigen gekoppelde accounts en, voor eigenaren en beheerders van de organisatie, de gedeelde adressen van het geselecteerde team. Druk op een adres om de pagina te openen.",
-      "Het tabblad <strong>E-mailhandtekeningen</strong> op dezelfde pagina bevat de handtekeningen. Het verschijnt voor eigenaren en beheerders van de organisatie en voor mensen die de handtekeningen van het team beheren.",
+      "Het tabblad <strong>E-mailhandtekeningen</strong> op dezelfde pagina bevat de handtekeningen. Het verschijnt voor eigenaren en beheerders van de organisatie, en voor de eigenaren en beheerders van het gekozen team.",
       "Je eigen handtekeninggegevens en keuze staan onder <strong>Jouw instellingen</strong> › <strong>Profiel</strong>.",
       "Om klanten vanaf een adres te beantwoorden, voeg je het toe aan Clients. Zie <channels>Klantkanalen</channels>. Om je eigen post te lezen, zie <inbox>E-mailinbox</inbox>."
     ]
@@ -89,7 +89,7 @@
   "library": {
     "title": "Bewaar meer dan één handtekening",
     "text": [
-      "De lijst <strong>E-mailhandtekeningen</strong> bovenaan het tabblad bevat de <strong>Standaard bedrijfshandtekening</strong>, de <strong>Handtekeningen van de organisatie</strong> en de <strong>Handtekeningen van het team</strong>. Kies <strong>Handtekening toevoegen</strong> onder de groep die je wilt, geef hem een naam en sla hem op. Als je er een verwijdert, krijgen de mensen die hem gebruikten weer de standaard bedrijfshandtekening."
+      "De lijst <strong>E-mailhandtekeningen</strong> bovenaan het tabblad bevat de <strong>Bedrijfsstandaard</strong>, <strong>Handtekeningen van de organisatie</strong> en <strong>Teamhandtekeningen</strong>. Kies <strong>Handtekening toevoegen</strong> onder de groep die je wilt, geef hem een naam en sla op. Als je er een verwijdert, krijgen de mensen die hem gebruikten weer de bedrijfsstandaard. Eigenaren en beheerders van de organisatie kunnen handtekeningen van de organisatie en van teams toevoegen. Eigenaren en beheerders van een team kunnen handtekeningen voor hun eigen team toevoegen."
     ]
   },
   "mine": {

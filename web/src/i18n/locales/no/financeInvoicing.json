@@ -49,14 +49,15 @@
   "countryRules": {
     "title": "Hva landsreglene dekker",
     "text": [
-      "Utstedelseslandet følger den juridiske enheten. Nessie har faktureringsregler for de 27 EU-landene og Storbritannia. Utstedelses- og leveringsdatoene for et dokument må ligge i 2026 eller 2027, eller i 2026 hvis du bruker et av de to eldre regelsettene for Storbritannia eller Tsjekkia som er merket 2026. Når du velger et land, viser et kort under <strong>Skatt og regler</strong> valutaen, standard og redusert mva-sats, format for mva-nummer, foretaksregisteret, hvor lenge poster må oppbevares, og status for elektronisk fakturering i 2026."
+      "Utstedelseslandet følger virksomhetsenheten. Nessie har fakturaregler for de 27 EU-landene og Storbritannia. Hvert valg under <strong>Dokumentregler</strong> viser datoene det dekker. En fakturas utstedelsesdato og leveringsdato må begge falle innenfor dem: 2026 og 2027 for EU- og UK-reglene, og bare 2026 for de to eldre UK- og tsjekkiske regelsettene. Når du velger et land, viser et kort under <strong>Skatt og regler</strong> valuta, standard og redusert mva-sats, format for mva-nummer, foretaksregister, hvor lenge regnskapsdata må oppbevares og om det kreves elektroniske fakturaer.",
+      "Hvis virksomheten fortsatt bruker et eldre UK- eller tsjekkisk regelsett, endre det før du fakturerer for 2027. En økonomiadministrator åpner <strong>Admin</strong> › <strong>Økonomiinnstillinger</strong> › <strong>Utsteder og nummerering</strong> › <strong>Skatt og regler</strong>, velger de nyere reglene under <strong>Dokumentregler</strong> og velger <strong>Lagre utstederopplysninger</strong>. Klargjør eventuelle kreditnotaer for fakturaer utstedt etter de eldre reglene først. En kreditnota trenger reglene fakturaen ble utstedt under, og disse reglene dekker ikke en kreditnota datert etter 31. desember 2026."
     ],
     "items": [
-      "Reglene dekker fakturaer med standard sats, redusert sats, nullsats og unntak, fakturaer fra en virksomhet som ikke er mva-registrert, omvendt avgiftsplikt mellom EU-virksomheter, eksport utenfor mva-området, og lokal mva-omregning på en faktura i fremmed valuta.",
+      "EU- og UK-reglene dekker fakturaer med standard, redusert og nullsats, fakturaer fra en virksomhet som ikke er mva-registrert, omvendt avgiftsplikt mellom EU-virksomheter, eksport utenfor mva-området og lokal mva-omregning på en faktura i utenlandsk valuta. De eldre UK- og tsjekkiske reglene dekker bare innenlandske fakturaer med standardsats, eller fra en virksomhet som ikke er mva-registrert. Fritatte leveranser er ikke dekket.",
       "Alternativer merket <strong>(ikke støttet)</strong>, som kontantregnskap, forenklet sats, marginordninger, mva-grupper, selvfakturering og Nord-Irland, kan ikke brukes til å utstede et dokument.",
       "Storbritannia: mva med standard sats krever også en datert skatteunderlagspolicy med dokumentasjon. Denne siden viser om en er registrert, og kan ikke legge den til. Uten den kan du ikke utstede en faktura for Storbritannia med standard sats.",
       "Tsjekkia: personene som er ansvarlige for transaksjonen og for regnskapsposten, registrerer hver sin erklæring før et dokument kan utstedes.",
-      "Der et land krever strukturerte elektroniske fakturaer, sier kortet det. Sjekk dette før du stoler på en PDF der."
+      "Der et land krever strukturerte elektroniske fakturaer, sier kortet det, og Nessie kan ikke klargjøre fakturaen som PDF. For innenlandske fakturaer fra mva-registrerte virksomheter gjelder dette for Tyskland og Slovakia fra 1. januar 2027."
     ]
   },
   "drafts": {
@@ -118,7 +119,7 @@
       "Åpne den utstedte kreditnotaen fra <strong>Økonomi</strong> › <strong>Kreditnotaer</strong>. Velg <strong>Knytt til en faktura</strong> for å bruke krediten, eller <strong>Registrer en observert refusjon</strong> for penger du allerede har tilbakebetalt."
     ],
     "after": [
-      "Å utstede en kreditnota, bruke den og tilbakebetale penger er separate trinn. Kreditt du ikke har knyttet til en faktura, betaler ikke en faktura, og en refusjonsregistrering sender ingen penger."
+      "Hvis Nessie avviser datoen på en kreditnota, les seksjonen om landsregler over. Å utstede en kreditnota, å bruke den og å returnere penger er tre separate steg. Kreditt du ikke har fordelt, betaler ingen faktura, og en refusjonspost sender ingen penger."
     ]
   },
   "payments": {

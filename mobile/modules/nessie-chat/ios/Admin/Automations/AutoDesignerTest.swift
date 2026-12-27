@@ -1,7 +1,8 @@
 import Foundation
 
-/// A test run from the designer: saves, makes sure the workflow is installed, starts it and follows it
-/// (`useWorkflowTestRun.ts`). A step's result is found by the step's own id.
+/// A test run from the designer: saves, makes sure the workflow is installed, starts a run of what was saved and
+/// follows it (`useWorkflowTestRun.ts`). The installation keeps the version it was installed with. A step's result
+/// is found by the step's own id.
 @MainActor final class AutoDesignerTest: ObservableObject {
   @Published private(set) var runID: String?
   @Published private(set) var status = ""
@@ -35,7 +36,7 @@ import Foundation
         if found == nil { found = try await session.post("/api/v1/workflows/" + Auto.segment(id) + "/install") }
         guard let installation = found?.id, !installation.isEmpty else { return }
         let run = try await session.post(
-          base + "/" + Auto.segment(installation) + "/run", ["input": [String: Any]()])
+          base + "/" + Auto.segment(installation) + "/run", ["input": [String: Any](), "useSavedGraph": true])
         status = run["status"].text
         runID = run.id
       } catch {

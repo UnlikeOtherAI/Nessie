@@ -3,7 +3,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { parseInboundEmail, readMailboxMessage } from '@nessie/agent-mail'
 import { getGmailMessage } from '@nessie/comms-google'
 import { EmailTriggerReplyInputSchema } from '@nessie/schemas'
-import type { ConnectedMailDeps } from './connected-mail.js'
+import type { ConnectedMailDeps, ConnectedMailSendDeps } from './connected-mail.js'
 import { resolveMailboxForToolCall, openMailboxEndpoints } from './mailbox-connection-access.js'
 import { mailboxDialOptions } from './mailbox-connection-endpoints.js'
 import { dispatchMailboxSendAction } from './mailbox-send-actions.js'
@@ -54,7 +54,7 @@ export const readEmailReplyProviderFacts = async (prisma: PrismaClient,
 
 /** No recipient, From, CC/BCC, subject or forwarding arguments exist on this capability. */
 export const replyToEmailTriggerArrival = async (
-  prisma: PrismaClient, run: EmailReplyRun, input: unknown, deps: ConnectedMailDeps,
+  prisma: PrismaClient, run: EmailReplyRun, input: unknown, deps: ConnectedMailSendDeps,
   assertDisclosure: (permission: Awaited<ReturnType<typeof prepareEmailTriggerReplyDispatch>>,
     current?: { prisma: Prisma.TransactionClient; owner: EmailReplyOwner }) => Promise<void>,
   prepareBody?: (body: string) => Promise<void>,
@@ -127,6 +127,7 @@ export const replyToEmailTriggerArrival = async (
     const signed = await signOutgoingMail(prisma, { organizationId: owner.organizationId, kind: 'mailbox',
       mailboxId: mailbox.connection.id, address: mailbox.connection.address,
       author: { kind: 'agent', agentId: run.agentId }, body: args.text, teamId: owner.teamId,
+      personName: deps.signaturePersonName,
       mediaAuthority: deps.emailMediaAuthority ?? 'refuse', documentLinks: deps.emailDocumentLinks })
     const root = original.replySafety.conversationId ?? original.messageId
     const assertOwner = await claimEmailTriggerReplyOwner(prisma, permission, root)
@@ -163,7 +164,7 @@ export const replyToEmailTriggerArrival = async (
   await prepareBody?.(args.text)
   const signed = await signOutgoingMail(prisma, { organizationId: owner.organizationId, teamId: owner.teamId,
     kind: 'comms', mailboxId: scope.account.id, address: scope.accountAddress,
-    author: { kind: 'agent', agentId: run.agentId }, body: args.text,
+    author: { kind: 'agent', agentId: run.agentId }, body: args.text, personName: deps.signaturePersonName,
     mediaAuthority: deps.emailMediaAuthority ?? 'refuse', documentLinks: deps.emailDocumentLinks })
   const automaticReplyHtml = await publicEmailHtml(prisma, owner.organizationId, signed)
   const gmailDeps = { ...deps, automaticReply: true as const, automaticReplyHtml }

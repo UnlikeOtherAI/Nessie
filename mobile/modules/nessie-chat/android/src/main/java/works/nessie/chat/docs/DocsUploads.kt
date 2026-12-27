@@ -6,6 +6,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import org.json.JSONObject
 import works.nessie.ui.*
 
 /** Files on their way into one folder, sent one at a time. A failed one stays listed with its reason. */
@@ -27,6 +28,9 @@ internal class DocsUploadQueue {
     /** How many files have arrived, so the listing knows to read itself again. */
     var arrived by mutableIntStateOf(0)
         private set
+
+    /** What the server answered for each file that became a spreadsheet, until the person has been told. */
+    val imports = mutableStateListOf<JSONObject>()
     private var sending = false
 
     /** Belongs to the queue, not to the page that started it. */
@@ -53,7 +57,11 @@ internal class DocsUploadQueue {
                 while (true) {
                     val next = items.firstOrNull { it.failure == null } ?: break
                     try {
-                        DocsApi.uploadFile(session, spaceId, parentId, next.file)
+                        if (DocsFileKind.makesSpreadsheet(next.file.name)) {
+                            imports.add(DocsApi.importSpreadsheet(session, spaceId, parentId, next.file))
+                        } else {
+                            DocsApi.uploadFile(session, spaceId, parentId, next.file)
+                        }
                         items.remove(next)
                         arrived++
                     } catch (error: CancellationException) {

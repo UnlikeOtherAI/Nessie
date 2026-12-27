@@ -479,7 +479,7 @@
         },
         "channelsInbox": {
           "title": "Skrzynka kanałów",
-          "covers": "Nieprzeczytane, pokoje, wiadomości bezpośrednie, wątki i wyszukiwanie; oznaczanie jako przeczytane i odpowiadanie."
+          "covers": "Nieprzeczytane, pokoje, wiadomości bezpośrednie, wątki i wyszukiwanie; oznaczanie jako przeczytane, odpowiadanie i opuszczanie kanału."
         },
         "calendar": {
           "title": "Kalendarz",

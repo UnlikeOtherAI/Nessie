@@ -80,3 +80,23 @@ test('the Nessie Support channel replies from creation and has nothing to sync',
   assert.equal(record('active', true).canSync, false)
   assert.equal(record('disconnected', false).canReply, false)
 })
+
+// Submit for approval is offered on the server's word alone, so it says yes only where the submit route would.
+test('a channel takes a template submission only with approval set up, from somebody who may submit', () => {
+  const offered = (patch: Record<string, unknown>, viewer: { isAdmin?: boolean; role?: string
+    whatsAppApproval?: boolean } = {}) => CommsEndpointSchema.parse(commsEndpointRecord({
+    ...row('email', null), provider: 'whatsapp', audience: null, mailboxConnection: null, personalOwnerUserId: null,
+    whatsAppConnection: null, grants: viewer.role ? [{ role: viewer.role }] : [], ...patch,
+  } as unknown as CommsEndpointRecordRow, { isAdmin: viewer.isAdmin ?? false,
+    userId: '70000000-0000-4000-8000-000000000009', whatsAppApproval: viewer.whatsAppApproval ?? true,
+  })).canSubmitWhatsAppTemplate
+  assert.equal(offered({}, { role: 'manager' }), true)
+  assert.equal(offered({}, { isAdmin: true }), true)
+  assert.equal(offered({}, { isAdmin: true, whatsAppApproval: false }), false, 'approval is not set up')
+  assert.equal(offered({}, { role: 'responder' }), false)
+  assert.equal(offered({}), false)
+  assert.equal(offered({ status: 'disconnected' }, { isAdmin: true }), false)
+  assert.equal(offered({ whatsAppConnection: { subscribedAt: new Date(0) } }, { isAdmin: true }), false)
+  assert.equal(offered({ personalOwnerUserId: 'another-person' }, { isAdmin: true }), false)
+  assert.equal(offered({ provider: 'sms' }, { isAdmin: true }), false)
+})

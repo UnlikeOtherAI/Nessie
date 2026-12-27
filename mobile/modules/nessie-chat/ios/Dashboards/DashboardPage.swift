@@ -136,9 +136,11 @@ struct DashboardPage: View {
         NessieButton(dashboardsText("designer.title"), variant: .primary) {
           Task { await openDesigner() }
         }
-        NessieButton(dashboardsText("projects.dashboardDetail.addWidgetYourself")) {
-          beginEditing()
-          present(nil)
+        if canEdit {
+          NessieButton(dashboardsText("projects.dashboardDetail.addWidgetYourself")) {
+            beginEditing()
+            present(nil)
+          }
         }
       }
     }

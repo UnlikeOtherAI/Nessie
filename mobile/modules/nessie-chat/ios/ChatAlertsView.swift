@@ -293,7 +293,7 @@ extension ChatAlertsView {
       default: L("this month")
       }
       if budget["kind"].text == "blocked" {
-        return String(format: L("%@ is over its budget %@, so its automations have stopped"), scope, period)
+        return String(format: L("%@ went over its budget %@"), scope, period)
       }
       if case .number(let pct) = budget["percentUsed"] {
         return String(format: L("%@ has used %lld%% of its budget %@"), scope, Int64(pct.rounded()), period)
@@ -329,9 +329,6 @@ extension ChatAlertsView {
       return team.isEmpty
         ? L("DeepCRM sync needs you to sign in again")
         : String(format: L("DeepCRM sync for %@ needs you to sign in again"), team)
-    case "trigger_machine_access":
-      let trigger = alert["triggerName"].text.isEmpty ? L("A ticket trigger") : alert["triggerName"].text
-      return String(format: L("%@ needs machine access: set it up from its Machine access section, or with the Agent Designer"), trigger)
     case "automatic_membership_health":
       let team = alert["automaticMembershipRuleTeamName"].text
       return team.isEmpty
@@ -437,7 +434,7 @@ extension ChatAlertsView {
     case "workflow_run_failed":
       return L("A workflow run failed")
     case "task_set_health":
-      return L("A task set needs attention")
+      return L("A batch job needs attention")
     case "approval_requested":
       return alert["actorDisplayName"].text.isEmpty
         ? L("An agent needs your approval")

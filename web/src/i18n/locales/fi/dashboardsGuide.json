@@ -68,7 +68,7 @@
     ],
     "after": [
       "Asettelu tallentuu jokaisen vedon tai koon muutoksen lopussa: otsikon alla oleva rivi kertoo <strong>Tallennetaan…</strong>, sitten <strong>Tallennettu</strong>. <strong>Valmis</strong> vain poistuu muokkaamisesta, joten tallennettavaa tai hylättävää ei ole. Jos joku muu muutti kojelautaa, kun järjestit sitä, rivi kertoo <strong>Joku muu päivitti juuri nyt</strong> ja kojelauta latautuu uudelleen hänen muutoksensa kanssa.",
-      "Kojelauta säilyttää erillisen asettelun leveille, keskikokoisille ja puhelimen leveyden näytöille. Järjestät sen, jota katsot.",
+      "Kojelaudalla on erillinen järjestys leveille, keskikokoisille ja puhelimen levyisille näytöille. Järjestät sen näytön, jota katsot. <strong>Muokkaa</strong> ja nimeäminen ovat käytettävissä kojelaudan luoneelle henkilölle, kenelle tahansa, jolle on annettu muokkausoikeus, sekä organisaation omistajille ja ylläpitäjille. Muut vain lukevat sitä.",
       "Keskustelun viereen avattu kojelauta järjestetään samalla tavalla, <strong>Muokkaa asettelua</strong> ja <strong>Valmis</strong> -painikkeilla.",
       "Voit järjestää koontinäytön myös puhelin- ja tablettisovelluksissa: valitse oikean yläkulman valikosta <strong>Muokkaa</strong> ja vedä widgetiä sen kahvasta tai käytä sen valikon siirto- ja kokovalintoja. Puhelin näyttää yhden sarakkeen, jossa muutat widgetien järjestystä ja korkeutta; leveämmällä näytöllä voit muuttaa myös niiden leveyttä ja sijoittaa ne vierekkäin."
     ]
@@ -196,7 +196,7 @@
       "Kirjoita uusi nimi ja paina Enter. Escape säilyttää vanhan nimen. Puhelimen ja tabletin sovelluksissa valitse oikeasta yläkulmasta valikosta <strong>Nimeä kojelauta uudelleen</strong>."
     ],
     "after": [
-      "Uudelleen nimeäminen on sallittu kojelaudan luoneelle henkilölle sekä organisaation omistajille ja ylläpitäjille. Arkistoidun projektin kojelautoja ei voi nimetä uudelleen."
+      "Nimeäminen kuuluu kojelaudan luoneelle henkilölle, kenelle tahansa, jolle on annettu muokkausoikeus, sekä organisaation omistajille ja ylläpitäjille. Arkistoidun projektin kojelautoja ei voi nimetä uudelleen."
     ]
   }
 }

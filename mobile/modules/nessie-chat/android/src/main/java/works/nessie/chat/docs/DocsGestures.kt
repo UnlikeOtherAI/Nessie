@@ -57,7 +57,7 @@ internal class DocsKeys(
     fun action(event: KeyEvent): (() -> Unit)? {
         val command = event.isCtrlPressed || event.isMetaPressed
         return when {
-            command && event.isShiftPressed && event.key == Key.N -> newFolder
+            !command && !event.isAltPressed && event.isShiftPressed && event.key == Key.N -> newFolder
             command && event.key == Key.A -> selectAll
             command && event.key == Key.I -> info
             event.key == Key.Enter -> open

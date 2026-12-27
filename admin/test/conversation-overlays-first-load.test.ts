@@ -18,7 +18,6 @@ const ON_DEMAND = [
   'browser-cloud/AgentScreenViewer.tsx',
   'browser-cloud/BrowserLastState.tsx',
   'browser-cloud/AgentBrowserPanel.tsx',
-  'browser-cloud/ChromeCookieImportDialog.tsx',
   'channels/workspace/ChannelCallDialogs.tsx',
   'channels/workspace/ChannelInfoDrawers.tsx',
   'channels/ChannelAgentInfoDrawer.tsx',

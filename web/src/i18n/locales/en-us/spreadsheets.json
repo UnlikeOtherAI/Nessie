@@ -40,7 +40,7 @@
         "Choose <strong>Open as spreadsheet</strong>. Nessie reads the file and opens a new spreadsheet in the same folder."
       ],
       "after": [
-        "The original file stays where it is, unchanged. This is different from bringing in a file from your computer: that makes a spreadsheet straight away. To choose a file for one folder, right-click an empty part of the folder and choose <strong>From an .xlsx, .csv or .tsv</strong>.",
+        "The original file stays where it is, unchanged. This is different from bringing in a file from your computer: that makes a spreadsheet straight away. To choose a file for one folder, right-click an empty part of the folder and choose <strong>Import spreadsheet…</strong>.",
         "You need to be able to edit the folder. An old .xls file has the option grayed out: save it as .xlsx and upload that."
       ]
     },

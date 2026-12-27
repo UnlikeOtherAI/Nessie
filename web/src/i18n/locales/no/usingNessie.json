@@ -51,6 +51,7 @@
     "phoneApps": {
       "title": "Mobilappene",
       "items": [
+        "iPhone-, iPad- og Android-appene er ikke ute ennå: bare personer som har fått en testversjon, har dem.",
         "Etter oppdateringen til de nye mobilappene logger alle inn én gang til. Du logges også ut hvis du sletter og installerer en app på nytt.",
         "Én telefon har plass til opptil seks kontoer; legg til og bytt i kontomenyen. Når du logger ut, fjernes kontoens lagrede data og varsler fra telefonen.",
         "Appene tar vare på en kopi av chatter, prosjekter, saker, dokumenter, tabeller, dashbord, kundelister og Familie, så skjermer åpnes med en gang og oppdateres etterpå.",
@@ -98,7 +99,7 @@
         },
         {
           "term": "Automatisering",
-          "meaning": "En planlagt oppgave stopper, en arbeidsflytkjøring mislykkes, en batchjobb trenger oppmerksomhet, en kilde til en tavle slutter å synkronisere, eller en sakutløser trenger maskintilgang."
+          "meaning": "En planlagt oppgave stopper, en arbeidsflytkjøring mislykkes, en batchjobb trenger oppmerksomhet, eller en tavlekilde slutter å synkronisere."
         },
         {
           "term": "Datamaskiner og koding",
@@ -127,7 +128,7 @@
         "Trykk <strong>Send tilbakemelding</strong>."
       ],
       "text": [
-        "Tilbakemeldingen registreres som en GitHub-sak med navnet og e-postadressen din. Som standard går den til Nessies offentlige repositorium, så ikke skriv noe privat i den. Den vedlagte filen i seg selv kopieres ikke dit, bare navnet."
+        "Tittelen og detaljene dine registreres som en GitHub-sak, som standard i Nessies offentlige repositorium, så ikke skriv noe privat i dem. Saken inneholder ikke navnet ditt, e-postadressen din eller organisasjonen din. En vedlagt fil blir i Nessie; verken filen eller navnet kopieres til GitHub."
       ],
       "after": [
         "<strong>Din tilbakemelding</strong> lister det du har sendt. <strong>Sendt til GitHub</strong> har en lenke <strong>Vis sak</strong>. <strong>Registrert</strong> betyr at Nessie lagret den uten å opprette en sak, og <strong>Sending mislyktes</strong> betyr at oppretting mislyktes, selv om Nessie beholdt teksten din."

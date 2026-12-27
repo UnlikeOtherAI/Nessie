@@ -35,9 +35,7 @@ internal fun alertDestination(alert: JSONObject): String? {
             val session = nested("executorSession", "sessionId")
             if (computer.isEmpty() || session.isEmpty()) "/dev" else "/dev/$computer/$session"
         }
-        "trigger_machine_access", "trigger_health" -> trigger.takeIf { it.isNotEmpty() }?.let {
-            "/admin/automations/triggers/$it" + if (alert.text("kind") == "trigger_health") "" else "#machine-access"
-        }
+        "trigger_health" -> trigger.takeIf { it.isNotEmpty() }?.let { "/admin/automations/triggers/$it" }
         "automatic_membership_health" -> "/admin/people?tab=automatic" +
             id("automaticMembershipRuleId").suffix("&automaticMembershipRule=")
         "board_source_health" -> id("boardSourceId").takeIf { it.isNotEmpty() && project.isNotEmpty() }
@@ -119,7 +117,7 @@ internal fun alertTitle(a: JSONObject, t: PageCopy): String {
             val period = t(when (budget.text("period")) { "weekly" -> "this week"; "yearly" -> "this year"; else -> "this month" })
             val used = budget.opt("percentUsed") as? Number
             when {
-                budget.text("kind") == "blocked" -> t("%@ is over its budget %@, so its automations have stopped", scope, period)
+                budget.text("kind") == "blocked" -> t("%@ went over its budget %@", scope, period)
                 used != null -> t("%@ has used %lld%% of its budget %@", scope, used.toDouble().roundToInt(), period)
                 else -> t("%@ reached its budget’s warning level %@", scope, period)
             }
@@ -143,8 +141,6 @@ internal fun alertTitle(a: JSONObject, t: PageCopy): String {
             if (it.isEmpty()) t("DeepCRM sync needs you to sign in again")
             else t("DeepCRM sync for %@ needs you to sign in again", it)
         }
-        "trigger_machine_access" -> t("%@ needs machine access: set it up from its Machine access section, or with the Agent Designer",
-            a.text("triggerName").ifEmpty { t("A ticket trigger") })
         "automatic_membership_health" -> a.text("automaticMembershipRuleTeamName").let {
             if (it.isEmpty()) t("Automatic access needs reauthorization") else t("Automatic access to %@ needs reauthorization", it)
         }
@@ -198,7 +194,7 @@ internal fun alertTitle(a: JSONObject, t: PageCopy): String {
         "local_inference_health" -> t("Your local Ollama connection needs attention")
         "board_ticket_changed" -> t("A ticket you watch changed")
         "workflow_run_failed" -> t("A workflow run failed")
-        "task_set_health" -> t("A task set needs attention")
+        "task_set_health" -> t("A batch job needs attention")
         "approval_requested" -> if (name.isEmpty()) t("An agent needs your approval") else t("%@ needs your approval", actor)
         "task_due" -> {
             val compliance = a.optJSONObject("financeCompliance")

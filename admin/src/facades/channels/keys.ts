@@ -8,6 +8,7 @@ import type { ReferenceListMarker } from '@nessie/schemas'
 export const channelKeys = {
   all: ['channels'] as const,
   agentNavigation: ['channels', 'agent-navigation'] as const,
+  archived: ['channels', 'archived'] as const,
   navigation: ['channels', 'navigation'] as const,
   locked: ['channels', 'locked'] as const,
   detail: (id?: string) => ['channels', 'detail', id] as const,

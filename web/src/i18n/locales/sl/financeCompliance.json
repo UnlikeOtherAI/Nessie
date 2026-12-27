@@ -46,7 +46,7 @@
       "Ko je vloga oddana, izberite <strong>Označi kot oddano</strong>."
     ],
     "after": [
-      "Prilagojen rok prikaže nov datum in zakonsko določen datum. <strong>Označi kot oddano</strong> to samo zabeleži v Nessie, ustavi njegove opomnike in na tej strani se ne da razveljaviti. Če želite vlogo kot dokazilo ohraniti tudi sami, jo povežite z zahtevkom na strani konca meseca: glejte <ledger>Glavna knjiga, poročila in konec meseca</ledger>."
+      "Prilagojen rok prikaže tako novi datum kot zakonsko določeni datum. <strong>Označi kot oddano</strong> to samo zabeleži v Nessieju in ustavi njegove opomnike. Če ste to izbrali pomotoma, <strong>Označi kot neoddano</strong> rok znova odpre z opomniki. Če želite samo oddajo ohraniti kot dokaz, jo s strani za zaključek meseca povežite z nalogo: glejte <ledger>Glavna knjiga, poročila in zaključek meseca</ledger>."
     ]
   },
   "reminders": {

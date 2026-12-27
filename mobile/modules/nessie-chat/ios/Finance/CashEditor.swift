@@ -7,6 +7,7 @@ struct CashEditor: View {
   var body: some View {
     FinanceRead(session: session, load: load) { page, current, refresh in
       NessieScreen(surface: .grouped, content: {
+        FinanceBusinessRow()
         CashEditorContent(session: session, page: page, current: current, refresh: refresh)
       })
     }

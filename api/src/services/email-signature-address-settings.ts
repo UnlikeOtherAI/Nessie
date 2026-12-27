@@ -1,6 +1,8 @@
 import { selectedTeamIdOf } from '@nessie/db'
 import type { AuthorizedActionContext, UpdateMailboxSignatureSettingsBody } from '@nessie/schemas'
-import { mailConnectionSignatureSettings, readMailboxSignatureSettings, resolveEmailSignature } from '@nessie/team-admin'
+import {
+  mailConnectionSignatureSettings, readMailboxSignatureSettings, resolveEmailSignature, signaturePersonName,
+} from '@nessie/team-admin'
 
 import { accountViewer } from './accounts/account-viewer.js'
 import type { RouteDeps } from '../routes/types.js'
@@ -12,7 +14,8 @@ import { requireSignaturePerson, SignatureActionError } from './email-signature-
 
 export type SignatureAddress = { kind: 'mailbox' | 'comms' | 'channel' | 'agent'; id: string }
 
-export const createAddressSignatureService = (deps: Pick<RouteDeps, 'prisma' | 'config' | 'uoaAssuranceResolver'>) => {
+export const createAddressSignatureService = (deps: Pick<RouteDeps,
+  'prisma' | 'config' | 'personDisplays' | 'uoaAssuranceResolver'>) => {
   const { prisma } = deps
 
   const settingsFor = async (actor: AuthorizedActionContext, target: SignatureAddress,
@@ -55,6 +58,7 @@ export const createAddressSignatureService = (deps: Pick<RouteDeps, 'prisma' | '
           : { kind: 'user', userId: actor.actor.actorId, address },
         publicAssetUrl: deps.config?.storage?.publicAssetUrl,
         inlinePictures: false,
+        personName: signaturePersonName(prisma, actor, deps.personDisplays),
       }) : null
       return { address, settings, html: signature?.html ?? null }
     },

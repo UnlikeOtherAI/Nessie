@@ -357,7 +357,7 @@
   "phones": {
     "title": "Gunakan Klien di aplikasi telepon",
     "items": [
-      "Di iPhone, iPad, dan Android, Klien terbuka sebagai layar asli, termasuk Dasbor, Kotak Masuk, Kotak Keluar, kontak, bisnis, buletin, formulir kontak, penjangkauan, surat, dan kalender.",
+      "Aplikasi iPhone, iPad dan Android belum tersedia: hanya orang yang telah diberi build uji yang memilikinya. Di dalamnya, Clients terbuka sebagai layar asli, termasuk Dashboard, Inbox, Outbox, kontak, bisnis, newsletter, formulir kontak, outreach, surat dan kalender.",
       "Ketuk tiga titik di sebelah kotak surat di menu Klien untuk membuka pengaturannya."
     ]
   }

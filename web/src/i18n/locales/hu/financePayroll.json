@@ -8,7 +8,7 @@
   "where": {
     "title": "Hol találja",
     "items": [
-      "A csapatában nyissa meg a <strong>Pénzügyek</strong> menüpontot. A <strong>Bérszámfejtés</strong> alatt találja a bérfutásokat, a <strong>Bérszámfejtett személyek</strong> alatt a személyeket és a szerződéseket, a <strong>Munkaidő és hiányzások</strong> alatt pedig az órákat és a szabadságot.",
+      "A csapatában nyissa meg a <strong>Pénzügyek</strong> menüpontot. A <strong>Bérszámfejtés</strong> alatt találja a bérfuttatásokat, a <strong>Bérszámfejtett személyek</strong> alatt a személyeket és a szerződéseket, a <strong>Munkaidő és hiányzások</strong> alatt pedig az órákat és a szabadságot. Ha a csapatának több vállalkozása van, a bérfuttatások, a személyek és a munkáltatók a Pénzügyek áttekintésben kiválasztott vállalkozáshoz tartoznak, és a tetején meg vannak nevezve, a <strong>Munkaidő és hiányzások</strong> viszont az egész csapatot lefedi.",
       "Saját bérjegyzékei, adatai és órái a <strong>Pénzügyek</strong> › <strong>Saját bér és költségek</strong> alatt vannak.",
       "A munkáltatók, az osztályok, a jóváhagyási szabályok és a bérszámfejtési szerepkörök a <strong>Pénzügyi beállítások</strong> alatt vannak, amelyet a Pénzügyek menüből vagy az <strong>Admin</strong> alatt nyithat meg."
     ]
@@ -121,7 +121,7 @@
   "import": {
     "title": "Személyek, órák vagy bérösszegek importálása",
     "text": [
-      "Illesszen be cellákat, vagy válasszon fejlécekkel rendelkező UTF-8 CSV-, TSV- vagy egylapos XLSX-fájlt. Egy fájl legfeljebb 200 sort, 32 oszlopot és 256 KiB-ot tartalmazhat. Először mentse a képleteket értékekként."
+      "Illesszen be cellákat, vagy válasszon egy UTF-8 kódolású CSV, TSV vagy egylapos XLSX fájlt oszlopfejlécekkel. Egy fájl legfeljebb 200 sort, 32 oszlopot és 256 KiB-ot tartalmazhat. Előbb mentse a képleteket értékekként. Ha a csapatának több vállalkozása van, a fájlok csak az alapértelmezett vállalkozás bérszámfejtésébe kerülnek, ezért importálás előtt a Pénzügyek áttekintésben ezt válassza ki."
     ],
     "steps": [
       "Személyek és szerződések esetén nyissa meg a <strong>Bérszámfejtett személyek</strong> menüpontot, és válassza a <strong>Személyek importálása</strong> lehetőséget. A bérszámfejtő szolgáltatójától kapott összegekhez nyisson meg egy piszkozatként mentett bérfutást, és válassza az <strong>Összegek behozása</strong> lehetőséget.",

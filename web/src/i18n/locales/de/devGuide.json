@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev in den Telefon-Apps",
-    "intro": "In den Handy-Apps öffnen Sie <strong>Mehr</strong> und wählen <strong>Dev</strong>. Es öffnet sich das Menü (<strong>Arbeit</strong>, <strong>Rechner</strong>, <strong>Builderella</strong>, <strong>Fehlgeschlagene CI-Prüfungen</strong>, <strong>DeepTest</strong> und <strong>Modellpräferenzen</strong>, danach Tickets, die auf Sie warten, und Tickets in Arbeit). Auf jedem Bildschirm können Sie nach unten ziehen, um es erneut zu laden.",
+    "intro": "Die Apps für iPhone, iPad und Android sind noch nicht veröffentlicht: Nur Personen mit einem Testbuild haben sie. Öffnen Sie darin <strong>Mehr</strong> und wählen Sie <strong>Dev</strong>. Es öffnet sich das Menü (<strong>Arbeit</strong>, <strong>Rechner</strong>, <strong>Builderella</strong>, <strong>Fehlgeschlagene CI-Prüfungen</strong>, <strong>DeepTest</strong> und <strong>Modellpräferenzen</strong>, danach Tickets, die Sie brauchen, und Tickets in Arbeit). Auf jedem Bildschirm können Sie nach unten ziehen, um es erneut zu lesen.",
     "items": [
       "<strong>Arbeit</strong>: Wechseln Sie zwischen <strong>In Arbeit</strong> und <strong>Erledigt</strong> und öffnen Sie ein Ticket.",
       "Ein Ticket: Lesen Sie seine Phase, seine Coding-Sitzungen und <strong>Was passiert ist</strong> und wählen Sie unter <strong>Wo es läuft</strong> die Plattform oder den Rechner. Wartet eine Sitzung auf Sie, drücken Sie <strong>In T3 Code antworten</strong>.",

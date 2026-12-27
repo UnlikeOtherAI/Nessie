@@ -18,7 +18,7 @@
     "title": "Pre nego što počnete",
     "text": [
       "Potrebno je da budete prijavljeni u tim. Projekat pripada timu u kome radite, i ništa iz njega se ne prikazuje drugim timovima.",
-      "Отворите имејл са позивницом, прихватите је и наставите у Nessie. Пријавите се ако се то затражи; Nessie отвара тим који вас је позвао."
+      "Otvorite e-poruku sa pozivom, prihvatite poziv i nastavite u Nessie-ju. Prijavite se ako se traži. Nessie otvara tim koji vas je pozvao."
     ]
   },
   "create": {
@@ -166,7 +166,7 @@
       "Pod <strong>Obriši projekat</strong>, izaberite <strong>Obriši projekat</strong>, pa <strong>Obriši</strong>."
     ],
     "after": [
-      "Brisanje se ne može poništiti. Nessie odbija dok projekat još ima dokumente ili računare podeljene sa njim, i vodi vas do svakog od njih, pa se ništa ne izgubi slučajno. Projekat koji odražava tim ne može se obrisati. Ako ga samo želite da sklonite s puta, arhivirajte ga umesto toga. Када преместите или избришете преостале документе, покушајте поново да избришете пројекат."
+      "Brisanje se ne može poništiti. Nessie odbija dok projekat još ima dokumente ili računare koji su s njim podeljeni i vodi vas do svakog, pa ništa ne nestane slučajno. Projekat koji ogleda tim ne može da se obriše. Ako ga samo želite skloniti, arhivirajte ga. Kada premestite ili obrišete preostale dokumente, pokušajte ponovo da obrišete projekat."
     ]
   },
   "words": {
@@ -216,7 +216,7 @@
     ]
   },
   "liveVerification": {
-    "title": "Провера објављене верзије",
+    "title": "Provera uživo",
     "text": [
       "Verifikacija uživo zadržava zadatak van statusa Završeno dok ne prođe provera objavljenog sajta, pa se spojena izmena računa kao gotova tek kada radi tamo gde je ljudi koriste."
     ],

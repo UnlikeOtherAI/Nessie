@@ -127,7 +127,8 @@ export const nativeShellRoutePath = (
 
 /** Send the selected UI language even on the sign-in screen, before account chrome exists. */
 export const publishNativeLanguage = (language: string): void => {
-  if (readDesktopPlatform() === 'macos') {
+  if (readDesktopPlatform() !== null) {
+    // The Mac wrapper renames its menu; every wrapper says its own refusals in this language.
     // Older installed wrappers can still load this admin; their standard menu stays usable.
     void invokeDesktop('desktop_set_menu_language', { language }).catch(() => undefined)
   }

@@ -72,7 +72,9 @@ internal fun OutreachTemplate(
             val variants = template.rows("variants").filter { it.text("channel") == channel }
             val waiting = variants.count { it.text("approvalState") == "submitted" }
             PageNote(if (channel == "whatsapp" && waiting > 0) outreachCount(session, "t.grid.waiting", waiting)
-                else label("t.grid.lead.$channel"))
+                // Without a channel to submit through, a WhatsApp wording is only ever put into a reply.
+                else label(if (channel == "whatsapp" && rights.templateSenders.isEmpty()) "t.grid.lead.whatsappReplies"
+                    else "t.grid.lead.$channel"))
             if (variants.isEmpty()) PageNote(label("t.list.noWording"))
             for (row in variants) key(row.id) {
                 val language = row.text("language")
@@ -96,7 +98,7 @@ internal fun OutreachTemplate(
                                 panel = OutreachVariantAction("translate", channel, row)
                             }
                         }
-                        if (channel == "whatsapp" && approval == "draft") {
+                        if (channel == "whatsapp" && approval == "draft" && rights.templateSenders.isNotEmpty()) {
                             PageButton(label("t.grid.submit")) { panel = OutreachVariantAction("submit", channel, row) }
                         }
                     }
@@ -169,7 +171,7 @@ private fun OutreachVariantEditor(
     }) }
     var subject by remember { mutableStateOf(row.text("subject")) }
     var body by remember { mutableStateOf(row.text("body")) }
-    val channels = rights.writers.filter { it.text("provider") == "whatsapp" }
+    val channels = rights.templateSenders
     var endpoint by remember { mutableStateOf(channels.firstOrNull()?.id.orEmpty()) }
     var category by remember { mutableStateOf(if (template.text("purpose") == "marketing") "marketing" else "utility") }
     val from = Locale.forLanguageTag(row.text("language")).getDisplayName(session.copy.locale)

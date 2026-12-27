@@ -3,7 +3,7 @@ import SwiftUI
 
 func payrollRun(_ session: FinanceSession, _ id: String) async throws -> ChatValue {
   guard UUID(uuidString: id) != nil else { throw URLError(.badURL) }
-  let run = try await session.api.get("/api/v1/finance/payroll/periods/" + id)
+  let run = try await session.api.get(session.booked("/api/v1/finance/payroll/periods/" + id))
   let arrays = ["entries", "outstandingPeople", "excludedPeople", "participationHistory", "differences"]
   guard run.id == id, validPayPeriod(run), !run["currency"].text.isEmpty,
     arrays.allSatisfy({ if case .array = run[$0] { return true }; return false }),
@@ -24,7 +24,7 @@ func payrollDetail(_ session: FinanceSession) async throws -> ChatValue {
   if session.route.path.hasPrefix(runsRoot + "/") { return try await payrollRun(session, id) }
   guard session.route.path.hasPrefix(staffRoot + "/payslips/") else { return .null }
   do {
-    let slip = try await session.api.get("/api/v1/finance/payroll/payslips/" + id)
+    let slip = try await session.api.get(session.booked("/api/v1/finance/payroll/payslips/" + id))
     guard slip["entry"].id == id, validPayPeriod(slip["period"]), case .array = slip["view"]["lines"],
       slip["view"]["currency"].text == slip["period"]["currency"].text
     else { throw URLError(.cannotParseResponse) }

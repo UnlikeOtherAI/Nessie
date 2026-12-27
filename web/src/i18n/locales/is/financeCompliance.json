@@ -46,7 +46,7 @@
       "Þegar skilin hafa verið gerð skaltu velja <strong>Merkja sem sent</strong>."
     ],
     "after": [
-      "Aðlagaður skilafrestur sýnir bæði nýju dagsetninguna og lögboðna dagsetningu. <strong>Merkja sem sent</strong> skráir það aðeins í Nessie, stöðvar áminningar þess og er ekki hægt að afturkalla á þessari síðu. Til að geyma skilin sjálf sem sönnun skaltu tengja þau úr miða á mánaðarlokasíðunni: sjá <ledger>Höfuðbók, skýrslur og mánaðarlok</ledger>."
+      "Breytti frestur sýnir bæði nýja dagsetningu sína og lögbundnu dagsetninguna. <strong>Merkja sem sent</strong> skráir það aðeins í Nessie og stöðvar áminningar þess. Ef þú valdir það fyrir mistök opnar <strong>Merkja sem ekki sent</strong> frestinn aftur með áminningum sínum. Til að geyma skilin sjálf sem fylgiskjal skaltu tengja þau frá verkmiða á mánaðarlokasíðunni: sjá <ledger>Aðalbók, skýrslur og mánaðarlok</ledger>."
     ]
   },
   "reminders": {

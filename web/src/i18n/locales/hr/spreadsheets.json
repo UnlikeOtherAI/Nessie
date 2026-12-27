@@ -40,7 +40,7 @@
         "Odaberite <strong>Otvori kao spreadsheet</strong>. Nessie čita datoteku i otvara novi spreadsheet u istoj mapi."
       ],
       "after": [
-        "Izvorna datoteka ostaje na mjestu, nepromijenjena. Ovo se razlikuje od uvoza datoteke s vašeg računala: to odmah stvara spreadsheet. Da biste odabrali datoteku za jednu mapu, desnom tipkom miša kliknite prazan dio mape i odaberite <strong>Iz .xlsx, .csv ili .tsv</strong>.",
+        "Izvorna datoteka ostaje tamo gdje jest, nepromijenjena. To se razlikuje od uvoza datoteke s računala: to odmah stvara spreadsheet. Da odaberete datoteku za jednu mapu, desnom tipkom miša kliknite prazan dio mape i odaberite <strong>Uvezi spreadsheet…</strong>.",
         "Morate moći uređivati mapu. Stara datoteka .xls ima opciju zasivljenu: spremite je kao .xlsx i učitajte tu."
       ]
     },

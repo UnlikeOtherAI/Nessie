@@ -54,6 +54,16 @@ export const detailsSections = (channel: DetailsChannel): DetailsSectionId[] =>
 export const isRoom = (channel: DetailsChannel): boolean =>
   channel.type === 'standard' && !channel.systemChannelType
 
+/**
+ * Whether General offers Leave channel: a room the reader is in, as in the
+ * iPhone and Android apps. Leaving needs no authority over the room, so this is
+ * never `viewerCanManage`. A dashboard's conversation is excluded because its
+ * audience is the dashboard's, and the server refuses to change its members.
+ */
+export const canLeaveChannel = (
+  channel: DetailsChannel & Pick<ChannelRecord, 'dashboardId' | 'viewerIsMember'>,
+): boolean => isRoom(channel) && !channel.dashboardId && channel.viewerIsMember === true
+
 /** The section an address shows: People on its route, else `?section=`, else General. */
 export const detailsSectionFromLocation = (pathname: string, search: string): DetailsSectionId => {
   if (/\/info\/members(?:\/add)?\/?$/.test(pathname)) return 'people'

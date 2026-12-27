@@ -21,7 +21,7 @@
     "title": "Preden začnete",
     "text": [
       "Sprejmite pogoje za Finance in imejte vlogo za blagajniško knjigo: glejte <finance>Finance</finance>. Bralec lahko samo gleda; knjigovodja lahko beleži in ureja.",
-      "Če ima vaša ekipa več podjetij, blagajniška knjiga prikaže privzeto podjetje."
+      "Če ima vaša ekipa več podjetij, blagajniška knjiga prikaže tistega, ki ste ga izbrali na pregledu financ, in ga navede na vrhu."
     ]
   },
   "accounts": {

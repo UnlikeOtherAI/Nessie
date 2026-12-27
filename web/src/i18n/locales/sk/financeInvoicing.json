@@ -49,14 +49,15 @@
   "countryRules": {
     "title": "Čo pokrývajú pravidlá krajín",
     "text": [
-      "Krajina vystavovania sa riadi obchodným subjektom. Nessie má pravidlá fakturácie pre 27 krajín EÚ a Spojené kráľovstvo. Dátumy vystavenia a dodania dokumentu musia spadať do roku 2026 alebo 2027, alebo do roku 2026, ak použijete jeden zo dvoch starších súborov pravidiel pre Spojené kráľovstvo alebo Česko, označených 2026. Keď vyberiete krajinu, karta v časti <strong>Daň a pravidlá</strong> ukáže jej menu, štandardné a znížené sadzby DPH, formát čísla DPH, obchodný register, ako dlho sa musia záznamy uchovávať a jej stav elektronickej fakturácie pre rok 2026."
+      "Krajina vystavenia sa riadi podnikovou jednotkou. Nessie má pravidlá fakturácie pre 27 krajín EÚ a Spojené kráľovstvo. Každá voľba v <strong>Pravidlá dokladov</strong> zobrazuje obdobie, ktoré pokrýva. Dátum vystavenia a dátum dodania faktúry musia spadať do týchto pravidiel: 2026 a 2027 pre pravidlá EÚ a Spojeného kráľovstva a iba 2026 pre dve staršie sady pravidiel pre Spojené kráľovstvo a Česko. Keď vyberiete krajinu, karta v <strong>Daň a pravidlá</strong> ukazuje jej menu, základné a znížené sadzby DPH, formát čísla DPH, obchodný register, ako dlho sa majú uchovávať záznamy a či vyžaduje elektronické faktúry.",
+      "Ak vaše podnikanie stále používa staršiu sadu pravidiel pre Spojené kráľovstvo alebo Česko, zmeňte ju skôr, než vystavíte faktúru za rok 2027. Finančný správca otvorí <strong>Admin</strong> › <strong>Nastavenia financií</strong> › <strong>Vystavovateľ a číslovanie</strong> › <strong>Daň a pravidlá</strong>, pod <strong>Pravidlá dokladov</strong> vyberie novšie pravidlá a zvolí <strong>Uložiť údaje vystavovateľa</strong>. Dobropisy k faktúram vystaveným podľa starších pravidiel pripravte najskôr. Dobropis potrebuje pravidlá, podľa ktorých bola jeho faktúra vystavená, a tie nepokrývajú dobropis s dátumom neskorším ako 31. decembra 2026."
     ],
     "items": [
-      "Pravidlá pokrývajú faktúry so štandardnou sadzbou, zníženú sadzbou, nulovou sadzbou a oslobodené faktúry, faktúry od firmy, ktorá nie je registrovaná na DPH, prenesenie daňovej povinnosti medzi firmami v EÚ, export mimo rozsahu DPH a miestny prepočet DPH na faktúre v cudzej mene.",
+      "Pravidlá EÚ a Spojeného kráľovstva pokrývajú faktúry so základnou, zníženou a nulovou sadzbou, faktúry od podnikateľa bez registrácie na DPH, prenesenú daňovú povinnosť medzi podnikmi v EÚ, vývoz mimo predmetu DPH a miestny prepočet DPH pri faktúre v cudzej mene. Staršie pravidlá pre Spojené kráľovstvo a Česko pokrývajú iba tuzemské faktúry so základnou sadzbou alebo od podnikateľa bez registrácie na DPH. Oslobodené plnenia sa nepokrývajú.",
       "Možnosti označené <strong>(nepodporované)</strong>, ako hotovostné účtovníctvo, paušálna daň, maržové režimy, skupiny DPH, samofakturácia a Severné Írsko, sa nedajú použiť na vystavenie dokumentu.",
       "Spojené kráľovstvo: faktúra so štandardnou sadzbou DPH potrebuje aj zaznamenané pravidlo daňového okamihu s dôkazom. Táto stránka ukáže, či je zaznamenané, a nedokáže ho pridať. Bez neho nemôžete vystaviť britskú faktúru so štandardnou sadzbou.",
       "Česká republika: osoby zodpovedné za transakciu a za účtovný zápis zaznamenajú vyhlásenie skôr, než sa dokument môže vystaviť.",
-      "Ak krajina vyžaduje štruktúrované elektronické faktúry, karta to uvádza. Pred spoliehaním sa na PDF tam to skontrolujte."
+      "Ak krajina vyžaduje štruktúrované elektronické faktúry, karta to uvádza a Nessie nemôže faktúru pripraviť ako PDF. Pri tuzemských faktúrach od podnikateľov registrovaných na DPH Nessie toto uplatňuje pre Nemecko a Slovensko od 1. januára 2027."
     ]
   },
   "drafts": {
@@ -118,7 +119,7 @@
       "Otvorte vystavený dobropis v <strong>Financie</strong> › <strong>Dobropisy</strong>. Vyberte <strong>Priradiť k faktúre</strong>, ak chcete kredit použiť, alebo <strong>Zaznamenať zistené vrátenie</strong> pre peniaze, ktoré ste už vrátili."
     ],
     "after": [
-      "Vystavenie dobropisu, jeho použitie a vrátenie peňazí sú oddelené kroky. Kredit, ktorý ste nepriradili, faktúru neuhradí a záznam o vrátení nepošle žiadne peniaze."
+      "Ak Nessie odmietne dátum dobropisu, prečítajte si vyššie uvedenú časť o pravidlách krajiny. Vystavenie dobropisu, jeho použitie a vrátenie peňazí sú samostatné kroky. Kredit, ktorý ste nepriradili, nezaplatí faktúru a záznam o vrátení peňazí neposiela žiadne peniaze."
     ]
   },
   "payments": {

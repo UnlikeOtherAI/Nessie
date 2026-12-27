@@ -34,7 +34,6 @@ const SCREENS = [
   { name: 'home-empty', query: `${ACCESS}&projects=none`, testId: 'deep-test-home', text: 'No security projects yet' },
   { name: 'new-repository', query: `${ACCESS}&new=1`, testId: 'deep-test-new-project-dialog', dialog: true },
   { name: 'new-repository-git', query: `${ACCESS}&new=1&host=git`, testId: 'deep-test-new-project-dialog', dialog: true },
-  { name: 'new-repository-not-connected', query: `${ACCESS}&new=1&accounts=none`, testId: 'deep-test-connect-account', dialog: true },
   { name: 'new-permission', query: `${ACCESS}&new=1&step=permission`, testId: 'deep-test-new-permission-next', dialog: true },
   { name: 'new-people', query: `${ACCESS}&new=1&step=people`, testId: 'deep-test-new-create', dialog: true },
   { name: 'new-ready', query: `${ACCESS}&new=1&step=ready`, testId: 'deep-test-new-ready', dialog: true },

@@ -53,7 +53,7 @@ export const useWorkflowDesignerState = ({
 }: UseWorkflowDesignerStateInput) => {
   const { t } = useTranslation('workflows')
   const { data: agents = [] } = useAgents()
-  const { data: channels = [] } = useChannels()
+  const { data: channels } = useChannels()
   const { data: tools = [] } = useTools()
 
   const [connections, setConnections] = useState<WorkflowConnection[]>([])

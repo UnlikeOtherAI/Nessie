@@ -13,7 +13,7 @@ export const ADD_WAYS = ['hand', 'import', 'paste'] as const
 export type AddWay = (typeof ADD_WAYS)[number]
 
 /** Where an import reads from. */
-export const IMPORT_SOURCES = ['file', 'linkedin', 'mailchimp', 'hubspot'] as const
+export const IMPORT_SOURCES = ['file', 'linkedin', 'mailchimp'] as const
 export type ImportSource = (typeof IMPORT_SOURCES)[number]
 
 /**
@@ -28,13 +28,8 @@ export const offeredWays = (sources: CommsImportSources | null): AddWay[] =>
  * LinkedIn's own export is a file. Mailchimp needs the server's app. HubSpot
  * is never offered here: agents own transfers through its connector.
  */
-export const offeredSources = (sources: CommsImportSources | null, _canConnectHubSpot: boolean): ImportSource[] =>
-  IMPORT_SOURCES.filter((source) => {
-    if (source === 'file' || source === 'linkedin') return true
-    if (!sources) return false
-    if (source === 'mailchimp') return sources.mailchimp.available
-    return false
-  })
+export const offeredSources = (sources: CommsImportSources | null): ImportSource[] =>
+  IMPORT_SOURCES.filter((source) => source !== 'mailchimp' || sources?.mailchimp.available === true)
 
 /** One of the team's lists, as a chooser shows it. */
 export type ContactList = { count: number; id: string; name: string }

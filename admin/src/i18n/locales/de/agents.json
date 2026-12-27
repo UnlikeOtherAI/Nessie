@@ -408,7 +408,7 @@
     },
     "speech": {
       "title": "Stimme und Ausdruck",
-      "description": "Die Stimme bei Anrufen und die Ausdrucksweise dieses Agenten.",
+      "description": "Die Ausdrucksweise dieses Agenten gegenüber Personen überall. Die Stimme bei Anrufen legen Sie unter Modell → Weitere Optionen fest.",
       "voiceHelp": "Wird bei Anrufen mit diesem Agenten verwendet. Sonst gilt die Bereitstellungsvorgabe.",
       "voice": "Stimme",
       "deploymentDefault": "Bereitstellungsvorgabe",

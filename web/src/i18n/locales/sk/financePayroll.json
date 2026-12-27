@@ -8,7 +8,7 @@
   "where": {
     "title": "Kde to nájdete",
     "items": [
-      "V tíme otvorte <strong>Financie</strong>. Pre mzdové behy vyberte <strong>Mzdy</strong>, pre ľudí a zmluvy <strong>Ľudia na mzdách</strong> a pre hodiny a dovolenky <strong>Čas a neprítomnosti</strong>.",
+      "Vo svojom tíme otvorte <strong>Financie</strong>. Zvoľte <strong>Mzdy</strong> pre výplatné behy, <strong>Ľudia na mzdách</strong> pre ľudí a zmluvy a <strong>Čas a neprítomnosti</strong> pre hodiny a dovolenky. Ak má váš tím viac firiem, výplatné behy, ľudia a zamestnávatelia sú tie firmy, ktorú ste zvolili na prehľade Financií (uvedenom hore), kým <strong>Čas a neprítomnosti</strong> pokrýva celý tím.",
       "Vaše vlastné výplatné pásky, údaje a hodiny nájdete v <strong>Financie</strong> › <strong>Moja mzda a výdavky</strong>.",
       "Zamestnávatelia, útvary, pravidlá schvaľovania a mzdové úlohy sú v <strong>Nastavenia financií</strong>, ktoré otvoríte z ponuky Financií alebo v časti <strong>Admin</strong>."
     ]
@@ -121,7 +121,7 @@
   "import": {
     "title": "Import ľudí, hodín alebo súm miezd",
     "text": [
-      "Vložte bunky alebo vyberte súbor CSV, TSV alebo XLSX s jedným hárkom v kódovaní UTF-8 s nadpismi stĺpcov. Súbor môže mať najviac 200 riadkov, 32 stĺpcov a 256 KiB. Vzorce najprv uložte ako hodnoty."
+      "Vložte bunky alebo zvoľte súbor CSV, TSV alebo XLSX s jedným hárkom v kódovaní UTF-8 s nadpismi stĺpcov. Súbor môže mať najviac 200 riadkov, 32 stĺpcov a 256 KiB. Vzorce najprv uložte ako hodnoty. Ak má váš tím viac firiem, súbory idú iba do miezd predvolenej firmy, preto pred importom na prehľade Financií zvoľte túto firmu."
     ],
     "steps": [
       "Pre ľudí a zmluvy otvorte <strong>Ľudia na mzdách</strong> a vyberte <strong>Importovať ľudí</strong>. Pre sumy z vášho poskytovateľa miezd otvorte rozpracovaný mzdový beh a vyberte <strong>Načítať sumy</strong>.",

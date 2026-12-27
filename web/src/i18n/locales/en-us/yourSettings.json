@@ -197,7 +197,7 @@
       "title": "Change your profile photo",
       "steps": [
         "Open <strong>Your settings</strong> → <strong>Profile</strong>.",
-        "Under <strong>Profile photo</strong>, press <strong>Upload photo</strong> or <strong>Replace photo</strong> and choose a PNG, JPG, or WebP file of up to 5 MB.",
+        "Under <strong>Profile photo</strong>, press <strong>Upload photo</strong> and choose a PNG, JPG, or WebP file of up to 5 MB.",
         "Drag the picture to move it and use the slider to zoom. Press <strong>Save photo</strong>."
       ],
       "after": [

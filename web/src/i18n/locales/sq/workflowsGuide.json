@@ -53,7 +53,7 @@
       },
       {
         "term": "Hapi i agjentit",
-        "meaning": "Një agjent kryen një pjesë pune. Zgjidhni agjentin dhe <strong>Kanalin</strong>, shkruani <strong>Udhëzimin</strong> dhe, nëse dëshironi, një <strong>Temë (opsionale)</strong>, një emër i shkurtër për punën. Tema nuk nis një fije të re: agjenti përgjigjet në kanal."
+        "meaning": "Një agjent kryen një pjesë pune. Zgjidhni agjentin dhe <strong>Kanalin</strong>, shkruani <strong>Udhëzimin</strong> dhe, nëse dëshironi, një <strong>Emër detyre (opsionale)</strong>, një emër të shkurtër për punën. Emri nuk hap një bisedë të re: agjenti përgjigjet në kanal."
       },
       {
         "term": "Kërkimi në web dhe marrja e faqes",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Dërgo mesazh",
-        "meaning": "Poston një mesazh fiks pa ekzekutuar një agjent. Ende nuk ka fusha të veta: shtoni <code>body</code> dhe <code>channelId</code> nën <strong>JSON i avancuar</strong>. Id-ja e kanalit është pjesa e fundit e adresës së tij."
+        "meaning": "Postoi një mesazh të fiksuar pa ekzekutuar një agjent. Zgjidhni <strong>Kanalin</strong> dhe shkruani <strong>Mesazhi</strong>. Një ekzekutim që nisni postohet në emrin tuaj, kështu që lista shfaq vetëm kanalet ku mund të postoni: ato ku jeni anëtar dhe që nuk janë të kufizuara vetëm për administratorët."
       },
       {
         "term": "Transformo",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Testo një rrjedhë pune",
     "steps": [
-      "Te projektuesi, zgjidhni <strong>Provë ekzekutimi</strong>. Nessie e ruan rrjedhën e punës, e instalon nëse s’është instaluar ende dhe nis një ekzekutim.",
+      "Te projektuesi, zgjidhni <strong>Provë ekzekutimi</strong>. Nessie e ruan rrjedhën e punës, e instalon nëse nuk është instaluar ende dhe ekzekuton atë që sapo ruajtët.",
       "Shikoni hapat në fletë. Zgjidhni një hap për të parë <strong>Ekzekutimin e fundit të testit</strong>, me rezultatin, gabimin dhe daljen."
     ],
     "after": [
-      "Një provë ekzekutimi është një ekzekutim i vërtetë. Mesazhet dërgohen, agjentët punojnë dhe vlerat e ruajtura ndryshojnë. Drejtojeni te një kanal provë nëse kjo ka rëndësi."
+      "Një provë ekzekutimi është një ekzekutim i vërtetë. Mesazhet dërgohen, agjentët punojnë dhe vlerat e ruajtura ndryshojnë. Drejtojeni te një kanal provë nëse kjo ka rëndësi. Një provë ekzekutimi nuk ndryshon atë që ekzekutohet nga një instalim: aktivizuesit e tij dhe <strong>Fillo ekzekutimin</strong> mbeten me versionin me të cilin u instalua."
     ]
   },
   "install": {

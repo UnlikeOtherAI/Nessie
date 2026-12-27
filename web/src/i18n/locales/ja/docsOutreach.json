@@ -69,7 +69,7 @@
       "<strong>名前</strong>、<strong>用途</strong>、<strong>最初に書かれた言語</strong>を入力して、<strong>テンプレートを作成</strong>を押します。",
       "チャンネルごとに文面を書きます。テキストは最大1,600文字です。メールには件名と本文が必要です。",
       "<strong>言語を追加</strong>を押すか、最初の言語の<strong>翻訳…</strong>を使って、ほかの言語を追加します。",
-      "WhatsAppの文面では、そのメニューに<strong>承認に送信</strong>があります。ただし、<channels>顧客チャンネル</channels>で接続したWhatsAppの番号では機能しません。"
+      "WhatsAppの文面は返信用です。<channels>顧客チャネル</channels>で接続したWhatsAppの番号では、テンプレートを承認のために提出できません。"
     ],
     "after": [
       "テンプレートは、受信箱の返信に<strong>テンプレートを挿入</strong>で挿入することもできます。"

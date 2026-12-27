@@ -30,7 +30,7 @@ export const getTaskSetForActor = async (
     where: { id, organizationId: actor.tenant.organizationId, ownerUserId: userId,
       ...taskSetInTeamWhere(selectedTeamIdOf(actor.tenant)) },
   })
-  if (!set) throw new TaskSetError('TASK_SET_NOT_FOUND', 'Task set not found.', 404)
+  if (!set) throw new TaskSetError('TASK_SET_NOT_FOUND', 'Batch job not found.', 404)
   await assertTaskSetContentAccess(prisma, actor, set)
   onRead?.(TaskSetDisclosureSchema.parse(set.disclosure))
   return set

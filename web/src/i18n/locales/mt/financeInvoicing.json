@@ -49,14 +49,15 @@
   "countryRules": {
     "title": "X’jkopru r-regoli tal-pajjiż",
     "text": [
-      "Il-pajjiż tal-ħruġ isegwi l-entità tan-negozju. Nessie għandha regoli tal-fatturazzjoni għall-27 pajjiż tal-UE u r-Renju Unit. Id-dati tal-ħruġ u tal-forniment ta’ dokument iridu jaqgħu fl-2026 jew fl-2027, jew fl-2026 jekk tuża wieħed mis-settijiet tar-regoli l-eqdem tar-Renju Unit jew iċ-Ċek immarkat 2026. Meta tagħżel pajjiż, kaxxa f’<strong>Taxxa u regoli</strong> turi l-munita tiegħu, ir-rati standard u mnaqqsa tal-VAT, il-format tan-numru tal-VAT, ir-reġistru tal-kumpanija, kemm żmien irid jinżamm ir-record u l-pożizzjoni elettronika tal-fatturazzjoni tiegħu għall-2026."
+      "Il-pajjiż tal-ħruġ jiddependi mill-entità tan-negozju. Nessie għandu regoli tal-fatturazzjoni għal 27 pajjiż tal-UE u r-Renju Unit. Kull għażla taħt <strong>Regoli tad-dokumenti</strong> turi d-dati li tkopri. Id-data tal-ħruġ u d-data tal-forniment ta’ fattura għandhom jaqgħu fihom it-tnejn: 2026 u 2027 għar-regoli tal-UE u tar-Renju Unit, u 2026 biss għaż-żewġ settijiet iktar qodma tar-Renju Unit u tar-Repubblika Ċeka. Meta tagħżel pajjiż, kartuna f’<strong>Taxxa u regoli</strong> turi l-munita tiegħu, ir-rati standard u mnaqqsa tal-VAT, il-format tan-numru tal-VAT, ir-reġistru tal-kumpanija, kemm żmien għandhom jinżammu r-rekords u jekk jeħtieġx fatturi elettroniċi.",
+      "Jekk in-negozju tiegħek għadu juża sett iqdem ta’ regoli tar-Renju Unit jew tar-Repubblika Ċeka, ibdlu qabel tifattura għall-2027. Amministratur tal-Finanzi jiftaħ <strong>Amministrazzjoni</strong> › <strong>Impostazzjonijiet tal-finanzi</strong> › <strong>Emittent u numerazzjoni</strong> › <strong>Taxxa u regoli</strong>, jagħżel ir-regoli l-aktar ġodda taħt <strong>Regoli tad-dokumenti</strong> u jagħżel <strong>Issejvja d-dettalji tal-emittent</strong>. Ipprepara l-ewwel kwalunkwe nota ta’ kreditu għal fatturi maħruġa skont ir-regoli iqdem. Nota ta’ kreditu teħtieġ ir-regoli tal-fattura tagħha, u dawk ir-regoli ma jkopruw l-ebda nota ta’ kreditu datata wara l-31 ta’ Diċembru 2026."
     ],
     "items": [
-      "Ir-regoli jkopru fatturi bir-rata standard, mnaqqsa, bi żero jew eżentati, fatturi minn negozju li mhuwiex reġistrat għall-VAT, reverse charge bejn negozji tal-UE, esportazzjonijiet barra l-kamp tal-VAT, u l-konverżjoni lokali tal-VAT fuq fattura f’munita barranija.",
+      "Ir-regoli tal-UE u tar-Renju Unit jkopru fatturi standard, mnaqqsa u b’rata żero, fatturi minn negozju li m’huwiex reġistrat għall-VAT, ir-reverse charge bejn negozji tal-UE, esportazzjonijiet barra mill-kamp tal-VAT, u l-konverżjoni lokali tal-VAT fuq fattura f’munita barranija. Ir-regoli iqdem tar-Renju Unit u tar-Repubblika Ċeka jkopru biss fatturi domestiċi bir-rata standard jew minn negozju li m’huwiex reġistrat għall-VAT. Il-provvisti eżenti mhumiex koperti.",
       "Għażliet immarkati <strong>(mhux appoġġjat)</strong>, bħal kontabbiltà tal-flus, ir-rata f’daqqa, skemi tal-marġni, gruppi tal-VAT, self billing u Irlanda ta’ Fuq, ma jistgħux jintużaw biex jinħareġ dokument.",
       "Ir-Renju Unit: VAT bir-rata standard jeħtieġ ukoll politika datata ta’ punt tat-taxxa bl-evidenza. Din il-paġna turi jekk waħda tkunx rreġistrata u ma tistax iżidha. Mingħajrha, ma tistax toħroġ fattura Brittanika bir-rata standard.",
       "Ir-Repubblika Ċeka: il-persuni responsabbli għat-tranżazzjoni u għar-reġistrazzjoni kontabbli jirrekordjaw kull wieħed dikjarazzjoni qabel ma jkun jista’ jinħareġ dokument.",
-      "Fejn pajjiż jeħtieġ fatturi elettroniċi strutturati, il-kaxxa tgħid dan. Iċċekkja dan qabel ma tiddependi fuq PDF hemmhekk."
+      "Fejn pajjiż jeħtieġ fatturi elettroniċi strutturati, il-kartuna tgħid dan u Nessie ma jistax jipprepara l-fattura bħala PDF. Għal fatturi domestiċi minn negozji reġistrati għall-VAT, Nessie japplika dan għall-Ġermanja u s-Slovakkja mill-1 ta’ Jannar 2027."
     ]
   },
   "drafts": {
@@ -118,7 +119,7 @@
       "Iftaħ in-nota ta’ kreditu maħruġa minn <strong>Finanzi</strong> › <strong>Noti ta’ kreditu</strong>. Agħżel <strong>Allokka lil fattura</strong> biex tuża l-kreditu, jew <strong>Irreġistra rifużjoni osservata</strong> għal flus li diġà rritornaj."
     ],
     "after": [
-      "Il-ħruġ ta’ nota ta’ kreditu, l-applikazzjoni tagħha u r-ritorn tal-flus huma passi separati. Kreditu li ma ġiex allokat ma jħallasx fattura, u rekord ta’ rifużjoni ma jibgħat l-ebda flus."
+      "Jekk Nessie jirrifjuta d-data ta’ nota ta’ kreditu, aqra t-taqsima tar-regoli tal-pajjiż hawn fuq. Il-ħruġ ta’ nota ta’ kreditu, l-applikazzjoni tagħha u r-ritorn ta’ flus huma passi separati. Kreditu li ma ġiex allokat ma jħallasx fattura, u rekord ta’ rifuzjoni ma jibgħat l-ebda flus."
     ]
   },
   "payments": {

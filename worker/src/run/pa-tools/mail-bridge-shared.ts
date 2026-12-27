@@ -17,8 +17,10 @@ import {
   openMailboxEndpoints,
   readConnectedMailAttachment,
   readConnectedMailConversation,
+  signaturePersonName,
   type Actor,
   type ConnectedMailDeps,
+  type ConnectedMailSendDeps,
 } from '@nessie/team-admin'
 import { z } from 'zod'
 
@@ -85,9 +87,10 @@ export type BridgeMessageSummary = {
 export const serviceDepsFor = (
   context: BuiltinToolRuntimeContext,
   deps: MailBridgeDependencies = {},
-): ConnectedMailDeps => ({
+): ConnectedMailSendDeps => ({
   encryptionSecret: context.atRestEncryptionKeyRing ?? resolveWorkerAtRestKeyRing(),
   fetchImpl: (deps.fetch ?? safeFetch) as unknown as ConnectedMailDeps['fetchImpl'],
+  signaturePersonName: signaturePersonName(context.prisma, context.actorContext, context.personDisplays),
 })
 
 export const mailActorFor = (

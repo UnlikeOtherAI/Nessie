@@ -214,6 +214,7 @@ pub fn run() {
                     Level::Warning,
                 );
             }
+            executor_companion::resume_daemons(app.handle());
             if local_inference::observe_direct_host(
                 app.state::<local_inference::LocalInferenceState>().inner(),
             )

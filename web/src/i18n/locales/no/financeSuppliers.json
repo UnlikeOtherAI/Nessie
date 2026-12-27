@@ -14,7 +14,7 @@
   "before": {
     "title": "Før du begynner",
     "text": [
-      "Å legge til leverandører og registrere regninger krever rollen <strong>Regnskapsfører</strong>. For å registrere en betaling trenger du en konto i regningens valuta: se <financeCash>kontantboken</financeCash>. Hvis teamet ditt har mer enn én virksomhet, ser du standardvirksomheten."
+      "Å legge til leverandører og registrere regninger krever rollen <strong>Regnskapsfører</strong>. For å registrere en betaling trenger du en konto i regningens valuta: se <financeCash>kontantboken</financeCash>. Hvis teamet ditt har mer enn én virksomhet, ser du leverandørene til den du valgte på Økonomi-oversikten."
     ]
   },
   "suppliers": {

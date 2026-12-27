@@ -278,6 +278,9 @@ export const CreateWorkflowRunBodySchema = z.object({
   parentRunId: RunIdSchema.optional(),
   planId: z.string().uuid().optional(),
   planStepId: z.string().uuid().optional(),
+  // A designer test run: the workflow as saved now instead of the installed
+  // graph. Workflow admins only; the installation keeps its pin.
+  useSavedGraph: z.boolean().optional(),
 })
 
 export const CancelWorkflowRunBodySchema = z.object({

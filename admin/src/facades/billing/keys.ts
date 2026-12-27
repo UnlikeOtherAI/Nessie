@@ -14,9 +14,7 @@ export const billingKeys = {
   access: (user?: string, organisation?: string, team?: string, session?: string) =>
     ['uoa-billing-access', user, organisation, team, session] as const,
   capability: ['uoa-billing-capability'] as const,
-  credits: ['uoa-billing-credits'] as const,
   recurringAddons: ['uoa-billing-recurring-addons'] as const,
-  statement: ['uoa-billing-statement'] as const,
   overview: ['uoa-billing-overview'] as const,
   teamUsage: (scope: UoaBillingCapability['scope'] | undefined, locale: BillingCustomerLocale) =>
     ['billing-team-usage', scope?.organisationId, scope?.teamId, scope?.userId, scope?.tokenVersion, locale] as const,

@@ -97,7 +97,7 @@
     ],
     "after": [
       "<strong>Rrjedha e parasë</strong> tregon hyrjet, daljet dhe lëvizjen neto në çdo monedhë origjinale. Transferimet shfaqen te regjistrimet burimore dhe nuk futen në totalet e rrjedhës së parasë. Korrigjimet llogariten në datën e korrigjimit.",
-      "Totalet e konvertuara përdorin kursin e ruajtur për datën e kontabilizimit të çdo regjistrimi dhe thonë sa regjistrime janë lënë jashtë. Butoni <strong>Preferencat</strong> pranë atij mesazhi hap <strong>Cilësimet e financave</strong> › <strong>Raportimi</strong>, ku mund t’i shtoni kurset që mungojnë."
+      "Totalet e konvertuara përdorin kursin e ruajtur për datën e regjistrimit të çdo hyrjeje dhe thonë sa hyrje u lanë jashtë. Zgjidhni <strong>Cilësimet e financave › Raportimi</strong> pranë atij mesazhi për të shtuar kursët që mungojnë. Në aplikacionet për iOS dhe Android, prekni vetë mesazhin."
     ]
   },
   "statements": {
@@ -120,7 +120,7 @@
       "Kryeni kontrollet: <strong>Dëftesat në pritje të regjistrimit</strong>, <strong>Rreshtat bankare të pa lidhur</strong> dhe <strong>Burime të pa postuara deri në fund të muajit</strong>. Zgjidhni një rresht për të hapur ç’ka mbetur.",
       "Zgjidhni <strong>Mbyllja e periudhës</strong> nëse dëshironi ta kyçni muajin në libër.",
       "Për të përfshirë një konfirmim dorëzimi ose provë tjetër, bashkëngjitni atë te një biletë në këtë ekip, zgjidhni <strong>Lidh dëshminë e dorëzimit nga një biletë</strong> dhe zgjidhni skedarin.",
-      "Nëse shfaqet një zgjedhje vendi te <strong>Paketa për</strong>, zgjidhni një vend ose <strong>Shqyrtim i brendshëm</strong>. Paketat sipas vendeve mbulojnë muajt e vitit 2026.",
+      "Nëse nën <strong>Paketa për</strong> shfaqet një zgjedhje vendi, zgjidhni një vend ose <strong>Rishikim i brendshëm</strong>. Paketat e vendeve mbulojnë muajt e 2026. Për çdo muaj tjetër, shkarkoni paketën e rishikimit të brendshëm.",
       "Nëse mund të eksportoni pagat, vendosni shenjën te <strong>Përfshi pagat e finalizuara</strong> për t’i futur në të njëjtin ZIP.",
       "Zgjidhni <strong>Shkarko ZIP-in mujor</strong>."
     ],

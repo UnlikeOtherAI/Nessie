@@ -82,7 +82,8 @@
     ],
     "after": [
       "Listede <strong>Fatura ayarları</strong>’nı açabilir, işletmenin uyumluluk takvimini açabilir, <strong>Varsayılan yap</strong> ya da <strong>Arşivle</strong>’yi seçebilirsiniz. Bu ekranda kaydedilmiş bir işletmeyi düzenlemenin yolu yoktur. Eklediğiniz ilk işletme, bundan önce tutulan kayıtları devralır.",
-      "<strong>Hesaplar</strong>, <strong>İşlemler</strong>, <strong>Makbuzlar</strong>, tedarikçiler ve banka mutabakatı, varsayılan işletmenin defterlerini gösterir. Genel bakışta başka bir işletme seçmek fatura ayarlarını ve fatura ile uyumluluk görünümlerini değiştirir, kasa defterini değil. <strong>Varsayılan yap</strong>, tüm ekibin hangi kasa defterini göreceğini değiştirir."
+      "Her işletme kendi defterlerini tutar. Genel bakışta seçtiğiniz işletme, hesaplarını, işlemlerini, makbuzlarını, tedarikçilerini, banka ekstrelerini, raporlarını, defterini ve bordrosunu gördüğünüz ve değiştirdiğiniz işletmedir. Ekibin birden fazla işletmesi varsa bu sayfalar en üstte işletmenin adını gösterir; bir hesap ya da bir bordro dönemi gibi tek bir kayda verilen bağlantı da kendi işletmesinin adını taşır, böylece kopyası aynı defterleri açar. Seçim yalnızca sizindir ve diğer kişiler için hiçbir şeyi değiştirmez.",
+      "Siz başka bir işletme seçene kadar gördüğünüz işletme varsayılan işletmedir. Personel harcamaları, bir ajanın hazırladığı kayıtlar ve bordroya getirdiğiniz dosyalar her zaman onun defterine gider."
     ]
   },
   "phone": {
@@ -115,7 +116,7 @@
       },
       {
         "term": "Varsayılan işletme",
-        "meaning": "Ekibin kasa defterini gördüğü işletme."
+        "meaning": "Siz başka bir işletme seçene kadar gördüğünüz işletme."
       },
       {
         "term": "Mutabakat yapmak",

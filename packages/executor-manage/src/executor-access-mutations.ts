@@ -75,7 +75,7 @@ export const requireManagedExecutor = async (
   if (!canManageExecutor(executor, access)) {
     throw new ExecutorError(
       EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
-      'You cannot manage this executor.',
+      'You cannot manage this computer.',
     )
   }
   return executor
@@ -156,7 +156,7 @@ const assertPrivateExecutorAgentAssignment = async (
   if (!agentAssignment) {
     throw new ExecutorError(
       EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
-      'A private executor operation may be granted only to an assigned agent.',
+      'A private computer operation may be granted only to an assigned agent.',
     )
   }
 }
@@ -182,7 +182,7 @@ export const setExecutorAgentOperationGrantInTransaction = async (
   if (!operationKey.success) {
     throw new ExecutorError(
       EXECUTOR_ERROR_CODES.SCOPE_INVALID,
-      'Only implemented executor operations can be granted.',
+      'Only implemented computer operations can be granted.',
     )
   }
   const actorUserId = requireHumanActor(actorContext)
@@ -397,12 +397,12 @@ export const setExecutorAgentWholeSuiteGrantInTransaction = async (
     if (input.state === 'allowed') {
       throw new ExecutorError(
         EXECUTOR_ERROR_CODES.SCOPE_INVALID,
-        'This executor has no active reviewed policy, so it offers no operations to grant.',
+        'This computer has no active reviewed policy, so it offers no operations to grant.',
       )
     }
     throw new ExecutorError(
       EXECUTOR_ERROR_CODES.SCOPE_INVALID,
-      'This agent holds no operation grant on this executor, so there is nothing to revoke.',
+      'This agent holds no operation grant on this computer, so there is nothing to revoke.',
     )
   }
   const authorizationRevision = await nextAuthorizationRevision(tx, executor.id)

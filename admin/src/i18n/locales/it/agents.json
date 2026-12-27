@@ -408,7 +408,7 @@
     },
     "speech": {
       "title": "Voce e stile",
-      "description": "La voce usata nelle chiamate e il modo in cui l’agente parla alle persone.",
+      "description": "Come questo agente parla alle persone ovunque. La voce usata nelle chiamate si imposta in Modello → Altre opzioni.",
       "voiceHelp": "Usata quando qualcuno chiama l’agente. In alternativa vale l’impostazione predefinita del deployment.",
       "voice": "Voce",
       "deploymentDefault": "Predefinita del deployment",

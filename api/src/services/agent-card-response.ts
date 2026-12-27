@@ -75,6 +75,8 @@ type ResponseDeps = Pick<
   secretVault?: RouteDeps['secretVault'];
   browserCloudClientFactory?: CloudBrowserConnectionProbeDeps["clientFactory"];
   dashboardCredentials: CredentialStore;
+  /** Reads the live name an email signature shows. */
+  personDisplays?: RouteDeps['personDisplays'];
 };
 export class AgentCardResponseError extends Error {
   constructor(
