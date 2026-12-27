@@ -1,5 +1,5 @@
-// Host check of what a spreadsheet works out before anything is drawn or sent (Docs/DocsSheetRules.swift and
-// Docs/DocsSheetWrites.swift). The same cases run on Android in docs/DocsSheetRulesTest.kt.
+// Host check of the spreadsheet rules, writes and Find state before anything is drawn or sent.
+// Android runs the same cases in DocsSheetRulesTest and DocsSheetFindTest.
 import Foundation
 
 /// The number of failures.
@@ -12,6 +12,37 @@ func checkSheets() -> Int {
   }
   let first = NessieSheetCell(row: 1, column: 1)
   let block = NessieSheetRange(top: 2, left: 2, bottom: 4, right: 3)
+
+  var found = DocsSheetFind()
+  found.isOpen = true
+  found.query = "west"
+  found.replacement = "east"
+  found.matches = [DocsSheetMatch(sheet: 0, cell: first)]
+  found.place = 0
+  found.result = "one"
+  found.isTruncated = true
+  expect("first match is highlighted", found.marks(first, in: 0), true)
+  var edited = found
+  edited.query = "north"
+  expect("discard old matches immediately", edited.matches.isEmpty, true)
+  expect("remove old highlight", edited.marks(first, in: 0), false)
+  expect("forget previous position", edited.place, nil)
+  expect("forget previous result", edited.result, nil)
+  expect("clear truncation", edited.isTruncated, false)
+  expect("waiting for current search", edited.waiting, true)
+  expect("preserve replacement", edited.replacement, "east")
+  edited.matches = []
+  expect("empty response is settled", edited.waiting, false)
+  edited = found
+  edited.scope = .workbook
+  expect("scope must be searched first", edited.matches.isEmpty, true)
+  edited = found
+  edited.inFormulas = true
+  expect("formula mode must be searched first", edited.matches.isEmpty, true)
+  edited = found
+  edited.replacement = "south"
+  expect("replacement text keeps the search", edited.place, 0)
+  expect("replacement text retires the result", edited.result, nil)
 
   func message(_ key: String, _ fields: [String: String]) -> String {
     ([key] + ["replaced", "refused", "details"].compactMap { fields[$0] }).joined(separator: " ")

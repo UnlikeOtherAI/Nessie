@@ -57,7 +57,7 @@ export const FindReplacePopover = ({
   onStep,
   open,
   replacePending = false,
-  replaceResult,
+  replaceResult: answer,
   revision,
   range,
   sheet,
@@ -91,6 +91,13 @@ export const FindReplacePopover = ({
     () => ({ inFormulas, matchCase, query: debounced, regex, scope, selection, wholeCell }),
     [debounced, inFormulas, matchCase, regex, scope, selection, wholeCell],
   )
+  // A late response still belongs to the original search, even if it
+  // arrives after the person has moved on to another term or range.
+  const targetSheet = scope === 'workbook' ? null : searchSheet
+  const request = useMemo(() => ({ open, options, query, replacement, targetSheet }),
+    [open, options, query, replacement, targetSheet])
+  const [submitted, setSubmitted] = useState<typeof request>()
+  const replaceResult = submitted === request ? answer : undefined
 
   // Look one cell beyond the navigation limit to distinguish 200 from 200+.
   const matches = useMemo(() => model && rows && ready
@@ -118,6 +125,7 @@ export const FindReplacePopover = ({
   const replace = (all: boolean) => {
     if (!current || !ready || replacePending || !canWrite) return
     const { row, column } = current
+    setSubmitted(request)
     onReplace({
       ...options, all, replacement, sheet: all ? searchSheet : current.sheet,
       selection: all ? selection : { r0: row, r1: row, c0: column, c1: column },
