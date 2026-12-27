@@ -38,7 +38,15 @@ const Composer = () => {
 export const KelpieComposerFixture = ({ devices, jobs }: {
   devices: KelpieAccountDevice[]; jobs: KelpieJobSummary[]
 }) => {
-  const api = { get: async (path: string) => path.startsWith('/api/v1/integrations/kelpie/devices') ? devices : jobs,
+  const fail = useRef(new URLSearchParams(location.search).get('state') === 'error')
+  const api = { get: async (path: string) => {
+    if (!path.startsWith('/api/v1/integrations/kelpie/devices')) return jobs
+    if (fail.current) {
+      fail.current = false
+      throw new Error('Browser read refused')
+    }
+    return devices
+  },
     post: async () => ({}), delete: async () => ({}) } as unknown as ApiClient
   return <QueryClientProvider client={queries}><AuthSessionContext.Provider value={session}>
     <ApiClientProvider client={api}><Composer /></ApiClientProvider>

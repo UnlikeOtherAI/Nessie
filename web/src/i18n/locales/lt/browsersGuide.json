@@ -17,7 +17,7 @@
       "Kiekvienas Mac ar Windows kompiuteris, kuriame esate prisijungę prie Nessie, ir kiekviena Kelpie naršyklė, prisijungusi su jūsų paskyra, rodoma jums sąraše. Šį sąrašą mato tik jūs."
     ],
     "steps": [
-      "Atidarykite <strong>Jūsų nustatymai</strong> › <strong>Prijungtos paskyros</strong> › <strong>Naršyklės</strong>. Lange <strong>Pasirinkite naršyklę</strong> taip pat galite paspausti <strong>Tvarkyti naršykles</strong>.",
+      "Atidarykite <strong>Jūsų nustatymai</strong> › <strong>Prijungtos paskyros</strong> › <strong>Naršyklės</strong>. Lange <strong>Pasirinkite naršyklę</strong> taip pat galite paspausti <strong>Tvarkyti naršykles</strong>. Jei nepavyksta įkelti naršyklių sąrašo ar veiklos, pasirinkite <strong>Bandyti dar kartą</strong>. Sąrašas atnaujinamas nekartojant veiksmų.",
       "Skiltyje <strong>Jūsų naršyklės</strong> paspauskite <strong>Atjungti</strong> šalia naršyklės, kurios Nessie nebenorite naudoti, ir patvirtinkite. Ji nebepriims Nessie darbo, o darbas, kuris jau vyksta, joje bus sustabdytas.",
       "Norėdami leisti jai vėl dirbti, paspauskite <strong>Leisti ryšį</strong>. Ji rodoma kaip neprisijungusi, kol tas kompiuteris vėl neprisijungs.",
       "Skiltyje <strong>Jūsų naršyklių veikla</strong> patikrinkite, ką jūsų naršyklės yra atlikusios komandoje, kurioje esate, ir paspauskite <strong>Stabdyti</strong> šalia darbo, kuris dar vyksta."

@@ -46,6 +46,7 @@ export function createNativeAdminFixtures() {
   const changes = []
   let identity
   const stats = { exports: 0, deletes: 0 }
+  const refusedBrowserReads = new Set()
   const publishing = createPublishFixtures({ id, date, agent })
   const mail = createMailboxFixtures({ id, date, agent })
   const todos = createTodoFixtures({ agent, id, date, user })
@@ -61,6 +62,16 @@ export function createNativeAdminFixtures() {
     if (publishing.active) {
       const handled = publishing.respond(request, result)
       if (handled) return handled
+    }
+    if (process.env.ADMIN_NATIVE_BROWSER_RECOVERY === '1' && request.method() === 'GET'
+      && ['/api/v1/integrations/kelpie/devices', '/api/v1/integrations/kelpie/jobs'].includes(pathname)) {
+      const key = pathname + (searchParams.has('threadId') ? ':conversation' : '')
+      if (!refusedBrowserReads.has(key)) {
+        refusedBrowserReads.add(key)
+        return reject(403, 'FORBIDDEN', 'Browser read refused.')
+      }
+      return result(pathname.endsWith('/devices')
+        ? [{ id: id(81), label: 'Studio Mac', status: 'ready', platform: 'macos' }] : [])
     }
     if (mail.enabled) {
       const handled = mail.respond(request, result)

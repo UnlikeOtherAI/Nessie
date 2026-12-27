@@ -17,7 +17,7 @@
       "Every Mac or Windows PC where you are signed in to Nessie, and every Kelpie browser signed in with your account, is listed for you. Only you can see the list."
     ],
     "steps": [
-      "Open <strong>Your settings</strong> › <strong>Connected accounts</strong> › <strong>Browsers</strong>. From <strong>Choose a browser</strong>, you can also press <strong>Manage your browsers</strong>.",
+      "Open <strong>Your settings</strong> › <strong>Connected accounts</strong> › <strong>Browsers</strong>. From <strong>Choose a browser</strong>, you can also press <strong>Manage your browsers</strong>. If the browser list or activity fails to load, select <strong>Retry</strong>. This refreshes the list without repeating any actions.",
       "Under <strong>Your browsers</strong>, press <strong>Disconnect</strong> beside a browser you no longer want Nessie to use, and confirm. It stops accepting work from Nessie, and work already running there is stopped.",
       "To let it work again, press <strong>Allow connection</strong>. It shows as offline until that computer connects again.",
       "Under <strong>Your browser activity</strong>, check what your browsers have done in the team you are in, and press <strong>Stop</strong> beside work that is still running."

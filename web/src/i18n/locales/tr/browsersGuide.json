@@ -17,7 +17,7 @@
       "Nessie’ye giriş yaptığınız her Mac veya Windows bilgisayarı ve hesabınızla giriş yapılmış her Kelpie tarayıcısı sizin için listelenir. Listeyi yalnızca siz görebilirsiniz."
     ],
     "steps": [
-      "<strong>Ayarlarınız</strong> › <strong>Bağlı hesaplar</strong> › <strong>Tarayıcılar</strong> bölümünü açın. <strong>Bir tarayıcı seçin</strong> alanındaki <strong>Tarayıcılarınızı yönetin</strong> düğmesine de basabilirsiniz.",
+      "<strong>Ayarlarınız</strong> › <strong>Bağlı hesaplar</strong> › <strong>Tarayıcılar</strong> bölümünü açın. <strong>Bir tarayıcı seçin</strong> alanındaki <strong>Tarayıcılarınızı yönetin</strong> düğmesine de basabilirsiniz. Tarayıcı listesi veya etkinlik yüklenmezse <strong>Yeniden dene</strong> seçeneğini belirleyin. Liste, işlemler tekrarlanmadan yenilenir.",
       "<strong>Tarayıcılarınız</strong> altında, Nessie’nin artık kullanmasını istemediğiniz tarayıcının yanındaki <strong>Bağlantıyı kes</strong> düğmesine basın ve onaylayın. Tarayıcı Nessie’den iş almayı bırakır ve orada çalışan işler durdurulur.",
       "Yeniden çalışmasına izin vermek için <strong>Bağlantıya izin ver</strong> düğmesine basın. Bilgisayar yeniden bağlanana kadar çevrimdışı görünür.",
       "<strong>Tarayıcı etkinliğiniz</strong> altında, tarayıcılarınızın bulunduğunuz ekipte ne yaptığını kontrol edin ve hâlâ çalışan işin yanındaki <strong>Durdur</strong> düğmesine basın."

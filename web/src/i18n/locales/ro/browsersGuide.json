@@ -17,7 +17,7 @@
       "Fiecare Mac sau PC Windows pe care sunteți conectat la Nessie și fiecare browser Kelpie conectat cu contul dvs. apare în listă pentru dvs. Doar dvs. vedeți lista."
     ],
     "steps": [
-      "Deschideți <strong>Setările dvs.</strong> › <strong>Conturi conectate</strong> › <strong>Browsere</strong>. Din <strong>Alegeți un browser</strong>, puteți apăsa și pe <strong>Gestionați browserele</strong>.",
+      "Deschideți <strong>Setările dvs.</strong> › <strong>Conturi conectate</strong> › <strong>Browsere</strong>. Din <strong>Alegeți un browser</strong>, puteți apăsa și pe <strong>Gestionați browserele</strong>. Dacă nu se încarcă lista de browsere sau activitatea, selectează <strong>Reîncearcă</strong>. Lista se actualizează fără a repeta acțiunile.",
       "Sub <strong>Browserele dvs.</strong>, apăsați <strong>Disconnect</strong> lângă un browser pe care nu mai doriți să-l folosească Nessie, apoi confirmați. Acesta nu mai primește sarcini de la Nessie, iar lucrul deja pornit acolo se oprește.",
       "Ca să-l reactivați, apăsați <strong>Permiteți conexiunea</strong>. Apare ca offline până când calculatorul respectiv se conectează din nou.",
       "Sub <strong>Activitatea browserelor dvs.</strong>, verificați ce au făcut browserele dvs. în echipa în care sunteți și apăsați <strong>Stop</strong> lângă lucrul care încă rulează."

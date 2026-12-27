@@ -17,7 +17,7 @@
       "你登录 Nessie 的每台 Mac 或 Windows 电脑，以及每个使用你的账户登录的 Kelpie 浏览器，都会列在这里。只有你能看到这份列表。"
     ],
     "steps": [
-      "打开<strong>你的设置</strong> › <strong>已连接的账户</strong> › <strong>浏览器</strong>。在<strong>选择浏览器</strong>中，你也可以点按<strong>管理你的浏览器</strong>。",
+      "打开<strong>你的设置</strong> › <strong>已连接的账户</strong> › <strong>浏览器</strong>。在<strong>选择浏览器</strong>中，你也可以点按<strong>管理你的浏览器</strong>。如果无法加载浏览器列表或活动记录，请选择<strong>重试</strong>。这只会刷新列表，不会重复执行任何操作。",
       "在<strong>你的浏览器</strong>下，对于不再希望 Nessie 使用的浏览器，点按其旁边的<strong>断开连接</strong>并确认。它将不再接收 Nessie 的任务，该浏览器中正在进行的任务也会停止。",
       "要让它重新工作，请点按<strong>允许连接</strong>。在该电脑重新连接之前，它会显示为离线。",
       "在<strong>你的浏览器活动</strong>下，查看你的浏览器在你所在团队中做了什么，并点按仍在运行的任务旁边的<strong>停止</strong>。"

@@ -17,7 +17,7 @@
       "Á listanum eru allar Mac- og Windows-tölvur þar sem þú ert innskráð/ur í Nessie, og allir Kelpie-vafrar sem eru tengdir aðgangnum þínum. Aðeins þú sérð listann."
     ],
     "steps": [
-      "Opnaðu <strong>Stillingarnar þínar</strong> › <strong>Tengdir reikningar</strong> › <strong>Vafrar</strong>. Undir <strong>Veldu vafra</strong> geturðu líka ýtt á <strong>Stjórna vöfrunum þínum</strong>.",
+      "Opnaðu <strong>Stillingarnar þínar</strong> › <strong>Tengdir reikningar</strong> › <strong>Vafrar</strong>. Undir <strong>Veldu vafra</strong> geturðu líka ýtt á <strong>Stjórna vöfrunum þínum</strong>. Ef listinn yfir vafra eða virkni hleðst ekki skaltu velja <strong>Reyna aftur</strong>. Listinn uppfærist án þess að aðgerðir séu endurteknar.",
       "Undir <strong>Vafrarnir þínir</strong> skaltu ýta á <strong>Aftengja</strong> við vafra sem Nessie á ekki lengur að nota, og staðfesta. Hann hættir að taka við verkefnum frá Nessie og verk sem eru þegar í gangi þar eru stöðvuð.",
       "Til að leyfa honum aftur að vinna skaltu ýta á <strong>Leyfa tengingu</strong>. Hann birtist sem óvirkur þar til sú tölva tengist aftur.",
       "Undir <strong>Virkni vafra þinna</strong> skaltu athuga hvað vafrarnir þínir hafa gert í teyminu sem þú ert í, og ýta á <strong>Stöðva</strong> við verk sem eru enn í gangi."
