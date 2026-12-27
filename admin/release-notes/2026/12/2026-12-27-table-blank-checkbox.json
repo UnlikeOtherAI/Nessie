@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "New table rows leave checkboxes empty",
+  "changes": [
+    "If the first visible column is Yes/No, Add row now selects that cell without ticking it. Click the box or press Space to set it."
+  ]
+}

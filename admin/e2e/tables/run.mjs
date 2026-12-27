@@ -6,6 +6,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { queryRuns } from './run-query.mjs'
+import { checkNewTableRows } from './run-new-rows.mjs'
 import { TRANSFER_SCREENS, transferJourneys } from './run-transfer.mjs'
 
 /**
@@ -348,10 +349,7 @@ const listJourneys = async (page) => {
   await create('list=first&create=ok')
   await page.locator('main[data-fixture-path="/knowledge-base/tables/7b000000-0000-4000-8000-000000000007"]').waitFor()
   await see(page, 'Harbour stalls')
-  await see(page, 'No rows yet.')
-  for (const name of ['Name', 'Notes', 'Done']) {
-    await page.getByRole('button', { name: `Options for the column ${name}`, exact: true }).waitFor()
-  }
+  await checkNewTableRows(page)
   // While the database is being made the list waits in words and tries again by itself.
   await create('list=first&create=preparing')
   await see(page, 'Getting Tables ready for your team…')

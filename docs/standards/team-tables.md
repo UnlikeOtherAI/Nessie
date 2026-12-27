@@ -150,6 +150,7 @@ Tests: `packages/team-data/test/tables-columns-db.test.ts`, `packages/team-data/
 
 ## The sheet
 
+- **Add row** inserts one empty row. Focus the first visible cell without toggling a Yes/No value. Space or a click sets the checkbox.
 - Grid + summary use `data-theme="daylight"` (white across themes; page keeps theme) + `--sheet-*` on `.table-sheet` (`admin/src/styles.css`). Portals keep app theme; phone row list/page & native mobile grid follow app theme.
 
 ## Verification
