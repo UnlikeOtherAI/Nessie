@@ -12,11 +12,15 @@ export const TOOL_FEEDBACK_PATH = '/admin/advanced/tool-feedback'
 export function useFeedbackReports(reportId?: string) {
   const location = useLocation()
   const [params, setParams] = useSearchParams()
-  const parsed = SystemToolFeedbackQuerySchema.safeParse(Object.fromEntries(params))
+  const input = Object.fromEntries(params)
+  const parsed = SystemToolFeedbackQuerySchema.safeParse(input)
   const [preferredLimit, saveLimit] = usePageSizePreference('system-tool-feedback')
   const query = { ...(parsed.success ? parsed.data : SystemToolFeedbackQuerySchema.parse({})),
     limit: validPageSize(params.get('limit')) ?? preferredLimit }
-  const filters: FeedbackFilters = { query: query.query ?? '', tool: query.tool ?? '', status: query.status,
+  // The API schema trims its strings. Feeding that value back to a controlled
+  // input erases the space between words before the next key arrives.
+  const filters: FeedbackFilters = {
+    query: parsed.success ? input.query ?? '' : '', tool: parsed.success ? input.tool ?? '' : '', status: query.status,
     sort: query.sort, page: query.page, limit: query.limit }
   const search = useDebouncedValue(query.query, 300)
   const tool = useDebouncedValue(query.tool, 300)
@@ -32,7 +36,10 @@ export function useFeedbackReports(reportId?: string) {
         if (value === '') updated.delete(key)
         else updated.set(key, String(value))
       }
-      if (next.query !== undefined && !query.similarTo) updated.set('sort', next.query ? 'similarity' : 'newest')
+      if (next.query !== undefined && !query.similarTo) {
+        if (!next.query.trim()) updated.set('sort', 'newest')
+        else if (!query.query) updated.set('sort', 'similarity')
+      }
       return updated
     }, { replace: true, state: location.state })
   }

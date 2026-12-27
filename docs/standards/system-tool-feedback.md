@@ -61,9 +61,10 @@ reports with cosine similarity at least 0.70. Scores express similarity, not
 confidence. Each incident keeps its own detail/provenance; grouping never merges
 or deletes reports. Counts and pagination apply to the same candidate predicate.
 Inside a group, the search field explicitly searches text within that group.
-Text/tool input updates URL state immediately and debounces requests by 300 ms
-to avoid generating query embeddings for each keystroke. Changing a filter
-resets pagination; an explicit date sort remains honored after a search starts.
+Text and tool inputs keep the typed spaces in URL state. The API receives
+trimmed values after a 300 ms debounce. The fields enforce the query schema's
+500 and 100 character limits. Changing a filter resets pagination. A new phrase
+starts in similarity order and editing it preserves an explicit date sort.
 All seven supported locales provide the same controls and source-ID labels.
 
 Focused verification uses `DATABASE_URL=… pnpm exec turbo run

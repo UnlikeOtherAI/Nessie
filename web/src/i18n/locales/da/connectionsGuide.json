@@ -88,7 +88,8 @@
   "registry": {
     "title": "Gennemse værktøjsregistret",
     "text": [
-      "Registret lister hvert værktøj, en agent kan få: dem Nessie leverer, dem der kommer fra forbundne apps, og dem fra en parret session."
+      "Registret lister hvert værktøj, en agent kan få: dem Nessie leverer, dem der kommer fra forbundne apps, og dem fra en parret session.",
+      "Kun installationens superbrugere kan åbne <strong>Superbrugere → Feedback om systemværktøjer</strong>. Søg i rapporterne med en frase, eller filtrer efter værktøjets præcise navn. Når du ændrer frasen, bevares den valgte datosortering."
     ],
     "steps": [
       "Åbn <strong>Admin</strong> → <strong>Avanceret</strong> → <strong>Værktøjsregister</strong>.",

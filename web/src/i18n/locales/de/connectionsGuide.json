@@ -88,7 +88,8 @@
   "registry": {
     "title": "Das Tool-Register durchsehen",
     "text": [
-      "Das Register listet jedes Werkzeug auf, das einem Agenten gegeben werden kann: die, die Nessie mitbringt, die aus verbundenen Apps und die aus einer gekoppelten Sitzung."
+      "Das Register listet jedes Werkzeug auf, das einem Agenten gegeben werden kann: die, die Nessie mitbringt, die aus verbundenen Apps und die aus einer gekoppelten Sitzung.",
+      "Nur Superuser der Installation können <strong>Superuser → Feedback zu Systemwerkzeugen</strong> öffnen. Suchen Sie in den Berichten nach einer Wortgruppe oder filtern Sie nach dem genauen Werkzeugnamen. Wenn Sie die Suche ändern, bleibt die gewählte Sortierung nach Datum erhalten."
     ],
     "steps": [
       "Öffnen Sie <strong>Admin</strong> → <strong>Erweitert</strong> → <strong>Tool-Register</strong>.",

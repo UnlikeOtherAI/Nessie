@@ -88,7 +88,8 @@
   "registry": {
     "title": "Se gjennom verktøyregisteret",
     "text": [
-      "Registeret lister hvert verktøy en agent kan få: de som Nessie leverer, de som kommer fra koblede apper, og de fra en sammenkoblet økt."
+      "Registeret lister hvert verktøy en agent kan få: de som Nessie leverer, de som kommer fra koblede apper, og de fra en sammenkoblet økt.",
+      "Bare superbrukere for installasjonen kan åpne <strong>Superbrukere → Tilbakemeldinger om systemverktøy</strong>. Søk i rapportene med en frase eller filtrer på det nøyaktige navnet på verktøyet. Når du endrer frasen, beholdes den valgte datosorteringen."
     ],
     "steps": [
       "Åpne <strong>Admin</strong> → <strong>Avansert</strong> → <strong>Verktøyregister</strong>.",
