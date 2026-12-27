@@ -25,7 +25,7 @@
     "items": [
       "Jika jendela penyedia diblokir, pilih <strong>Buka login ↗</strong> dalam dialog koneksi. Login dengan akun yang memang ingin Anda hubungkan.",
       "Jika koneksi menyatakan <strong>Perlu dihubungkan kembali</strong>, buka koneksi di halaman aplikasi lalu pilih <strong>Hubungkan kembali</strong>. Selesaikan login penyedia atau berikan kunci baru jika diminta.",
-      "Jika kartu koneksi di obrolan gagal diperbarui, coba muat ulang untuk memeriksa statusnya. Kunci Anda tidak akan dikirim ulang dan rutinitas Anda tidak akan dilanjutkan untuk kedua kalinya.",
+      "Jika kartu koneksi di obrolan gagal diperbarui, pilih <strong>Coba lagi</strong> untuk memeriksa statusnya. Kunci Anda tidak akan dikirim ulang dan rutinitas Anda tidak akan dilanjutkan untuk kedua kalinya.",
       "Untuk menghentikan penggunaan akun di masa depan melalui aplikasi, buka koneksi lalu pilih <strong>Putuskan</strong>."
     ]
   },

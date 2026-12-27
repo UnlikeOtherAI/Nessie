@@ -25,7 +25,7 @@
     "items": [
       "Is het providervenster geblokkeerd, selecteer dan in het verbindingsvenster <strong>Inloggen openen ↗</strong>. Log in met het account dat je wilde verbinden.",
       "Zegt de verbinding <strong>Opnieuw verbinden nodig</strong>, open haar dan op de apppagina en selecteer <strong>Opnieuw verbinden</strong>. Rond het inloggen bij de provider af of geef een nieuwe sleutel op als daarom wordt gevraagd.",
-      "Als de verbindingskaart in de chat niet wordt bijgewerkt, laad je de kaart opnieuw om de status te controleren. Je sleutel wordt niet opnieuw verzonden en je routines worden niet nog eens hervat.",
+      "Als de verbindingskaart in de chat niet wordt bijgewerkt, kies je <strong>Opnieuw proberen</strong> om de status te controleren. Je sleutel wordt niet opnieuw verzonden en je routines worden niet nog eens hervat.",
       "Open de verbinding en kies <strong>Verbinding verbreken</strong> om toekomstig gebruik van het account via de app te stoppen."
     ]
   },

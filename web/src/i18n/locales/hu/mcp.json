@@ -25,7 +25,7 @@
     "items": [
       "Ha a szolgáltató ablaka blokkolva volt, válaszd a <strong>Bejelentkezés megnyitása ↗</strong> lehetőséget a kapcsolat párbeszédpaneljén. Jelentkezz be azzal a fiókkal, amelyet csatlakoztatni szerettél volna.",
       "Ha a kapcsolat szerint <strong>Újracsatlakozás szükséges</strong>, nyisd meg az alkalmazás oldalán, és válaszd az <strong>Újracsatlakozás</strong> lehetőséget. Fejezd be a szolgáltató bejelentkezését, vagy kérésre adj meg új kulcsot.",
-      "Ha a csevegésben nem frissül a kapcsolat kártyája, az állapot ellenőrzéséhez próbáld újra betölteni. Ezzel nem küldöd el még egyszer a kulcsot, és a rutinokat sem indítod el újra.",
+      "Ha a csevegésben nem frissül a kapcsolat kártyája, az állapot ellenőrzéséhez válaszd az <strong>Újrapróbálkozás</strong> lehetőséget. Ezzel nem küldöd el még egyszer a kulcsot, és a rutinokat sem indítod el újra.",
       "A fiók jövőbeli használatának leállításához az alkalmazáson keresztül nyisd meg a kapcsolatot, és válaszd a <strong>Leválasztás</strong> lehetőséget."
     ]
   },

@@ -25,7 +25,7 @@
     "items": [
       "Ef gluggi veitandans var lokaður skaltu velja <strong>Open sign-in ↗</strong> í tengingarglugganum. Skráðu þig inn með reikningnum sem þú ætlaðir að tengja.",
       "Ef tengingin segir <strong>Needs reconnecting</strong> skaltu opna hana á forritssíðunni og velja <strong>Reconnect</strong>. Ljúktu innskráningu veitandans eða gefðu upp nýjan lykil ef beðið er um það.",
-      "Ef tengispjaldið í spjallinu uppfærist ekki skaltu reyna að hlaða því aftur til að athuga stöðuna. Lykillinn verður ekki sendur aftur og verkferlarnir verða ekki ræstir í annað sinn.",
+      "Ef tengispjaldið í spjallinu uppfærist ekki skaltu velja <strong>Reyna aftur</strong> til að athuga stöðuna. Lykillinn verður ekki sendur aftur og verkferlarnir verða ekki ræstir í annað sinn.",
       "Til að stöðva framtíðarnotkun reikningsins í gegnum forritið skaltu opna tenginguna og velja <strong>Disconnect</strong>."
     ]
   },

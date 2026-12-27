@@ -25,7 +25,7 @@
     "items": [
       "Ak bolo okno poskytovateľa zablokované, v dialógu pripojenia vyberte <strong>Otvoriť prihlásenie ↗</strong>. Prihláste sa účtom, ktorý ste chceli pripojiť.",
       "Ak pripojenie oznámi <strong>Vyžaduje opätovné pripojenie</strong>, otvorte ho na stránke aplikácie a vyberte <strong>Znova pripojiť</strong>. Dokončite prihlásenie u poskytovateľa alebo na výzvu zadajte nový kľúč.",
-      "Ak sa karta pripojenia v čete neaktualizuje, skúste ju znova načítať a skontrolujte stav. Kľúč sa znova neodošle a rutiny sa nespustia druhýkrát.",
+      "Ak sa karta pripojenia v čete neaktualizuje, vyberte <strong>Skúsiť znova</strong> a skontrolujte stav. Kľúč sa znova neodošle a rutiny sa nespustia druhýkrát.",
       "Ak chcete zastaviť budúce používanie účtu cez aplikáciu, otvorte pripojenie a vyberte <strong>Odpojiť</strong>."
     ]
   },

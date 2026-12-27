@@ -25,7 +25,7 @@
     "items": [
       "Ako je prozor provajdera bio blokiran, izaberite <strong>Otvori prijavu ↗</strong> u dijalogu veze. Prijavite se nalogom koji ste namjeravali povezati.",
       "Ako veza kaže <strong>Potrebno je ponovno povezivanje</strong>, otvorite je na stranici aplikacije i izaberite <strong>Ponovo poveži</strong>. Dovršite prijavu provajdera ili unesite novi ključ ako se zatraži.",
-      "Ako se kartica veze u razgovoru ne osvježi, pokušajte je ponovo učitati da provjerite stanje. Time nećete ponovo poslati ključ ni nastaviti rutine.",
+      "Ako se kartica veze u razgovoru ne osvježi, odaberite <strong>Pokušaj ponovo</strong> da provjerite stanje. Time nećete ponovo poslati ključ ni nastaviti rutine.",
       "Da zaustavite buduću upotrebu naloga kroz aplikaciju, otvorite vezu i izaberite <strong>Prekini vezu</strong>."
     ]
   },

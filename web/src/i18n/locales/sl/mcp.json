@@ -25,7 +25,7 @@
     "items": [
       "Če je bilo okno ponudnika blokirano, v pogovornem oknu povezave izberite <strong>Odpri prijavo ↗</strong>. Prijavite se z računom, ki ste ga nameravali povezati.",
       "Če povezava pravi <strong>Potrebna je ponovna povezava</strong>, jo odprite na strani aplikacije in izberite <strong>Poveži znova</strong>. Dokončajte prijavo ponudnika ali po pozivu vnesite nov ključ.",
-      "Če se kartica povezave v klepetu ne osveži, jo poskusite znova naložiti, da preverite stanje. Ključ ne bo znova poslan in opravila se ne bodo nadaljevala še enkrat.",
+      "Če se kartica povezave v klepetu ne osveži, izberite <strong>Poskusi znova</strong>, da preverite stanje. Ključ ne bo znova poslan in opravila se ne bodo nadaljevala še enkrat.",
       "Če želite ustaviti prihodnjo uporabo računa prek aplikacije, odprite povezavo in izberite <strong>Prekini povezavo</strong>."
     ]
   },

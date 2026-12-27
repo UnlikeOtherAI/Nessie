@@ -25,7 +25,7 @@
     "items": [
       "Kui teenusepakkuja aken blokeeriti, vali ühendusdialoogis <strong>Open sign-in ↗</strong>. Logi sisse kontoga, mida kavatsesid ühendada.",
       "Kui ühendus ütleb <strong>Needs reconnecting</strong>, ava see rakenduse lehel ja vali <strong>Reconnect</strong>. Lõpeta teenusepakkuja sisselogimine või anna küsimise korral uus võti.",
-      "Kui vestluse ühenduskaart ei värskene, proovi see oleku kontrollimiseks uuesti laadida. Võtit ei saadeta ega rutiine jätkata teist korda.",
+      "Kui vestluse ühenduskaart ei värskene, vali oleku kontrollimiseks <strong>Proovi uuesti</strong>. Võtit ei saadeta ega rutiine jätkata teist korda.",
       "Konto edasise kasutamise peatamiseks rakenduse kaudu ava ühendus ja vali <strong>Disconnect</strong>."
     ]
   },

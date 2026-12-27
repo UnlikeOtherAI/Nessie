@@ -25,7 +25,7 @@
     "items": [
       "Si la finestra del proveïdor s’ha bloquejat, selecciona <strong>Obre l’inici de sessió ↗</strong> al diàleg de connexió. Inicia sessió amb el compte que volies connectar.",
       "Si la connexió diu <strong>Cal tornar a connectar</strong>, obre-la a la pàgina de l’aplicació i selecciona <strong>Torna a connectar</strong>. Completa l’inici de sessió del proveïdor o proporciona una clau nova si se’t demana.",
-      "Si la targeta de connexió del xat no s’actualitza, torna a carregar-la per comprovar-ne l’estat. Això no tornarà a enviar la clau ni a reprendre les rutines.",
+      "Si la targeta de connexió del xat no s’actualitza, tria <strong>Torna-ho a provar</strong> per comprovar-ne l’estat. Això no tornarà a enviar la clau ni a reprendre les rutines.",
       "Per aturar l’ús futur del compte a través de l’aplicació, obre la connexió i tria <strong>Desconnecta</strong>."
     ]
   },

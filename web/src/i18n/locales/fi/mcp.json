@@ -25,7 +25,7 @@
     "items": [
       "Jos palveluntarjoajan ikkuna oli estetty, valitse yhteysvalintaikkunassa <strong>Avaa kirjautuminen ↗</strong>. Kirjaudu sisään tilillä, jonka aiot yhdistää.",
       "Jos yhteys ilmoittaa <strong>Tarvitsee yhteyden uudelleen</strong>, avaa se sovellussivulla ja valitse <strong>Yhdistä uudelleen</strong>. Viimeistele palveluntarjoajan kirjautuminen tai anna uusi avain pyydettäessä.",
-      "Jos keskustelun yhteyskortti ei päivity, tarkista tila lataamalla kortti uudelleen. Avainta ei lähetetä eikä rutiineja jatketa toistamiseen.",
+      "Jos keskustelun yhteyskortti ei päivity, tarkista tila valitsemalla <strong>Yritä uudelleen</strong>. Avainta ei lähetetä eikä rutiineja jatketa toistamiseen.",
       "Jos haluat lopettaa tilin käytön tulevaisuudessa sovelluksen kautta, avaa yhteys ja valitse <strong>Katkaise yhteys</strong>."
     ]
   },
