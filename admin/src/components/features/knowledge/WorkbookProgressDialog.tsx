@@ -4,8 +4,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../../providers/useContentMutation'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
-import { knowledgeKeys } from '../../../facades/knowledge/keys'
 import { refreshWrittenKnowledgePage } from '../../../facades/knowledge/written-directory'
+import { claimError } from '../../../lib/claimed-errors'
 import { Dialog } from '../../shared/Dialog'
 import { KnowledgeDocumentPicker } from './KnowledgeDocumentPicker'
 
@@ -20,17 +20,15 @@ export const WorkbookProgressDialog = ({ page, sheet, versionId, draftRevision, 
   const [observed] = useState(() => ({ sourceVersionId: versionId, sourceDraftRevision: draftRevision,
     sheet, expectedRevision: page.revision }))
   const [selected, setSelected] = useState<{ pageId: string; spaceId: string } | undefined>(current)
-  const [error, setError] = useState(false)
   const save = useMutation({
     mutationFn: (progressPageId: string | null) => api.post<KnowledgePageRecord>(
       `/api/v1/knowledge/pages/${page.id}/workbook-progress`,
       { ...observed, progressPageId }),
     onSuccess: async result => {
       await refreshWrittenKnowledgePage(cache, api, result, true)
-      await cache.invalidateQueries({ queryKey: knowledgeKeys.page(page.id) }).catch(() => undefined)
       onClose()
     },
-    onError: () => setError(true),
+    onError: claimError,
   })
   return <Dialog dismissDisabled={save.isPending} onClose={onClose} open size="md" title={t('workbook.linkProgress')}
     footer={<div className="flex flex-wrap justify-end gap-2">
@@ -43,12 +41,12 @@ export const WorkbookProgressDialog = ({ page, sheet, versionId, draftRevision, 
     </div>}>
     <p className="mb-4 text-sm text-[color:var(--tx2)]">{t('workbook.progressHelp')}</p>
     <p className="mb-4 text-sm text-[color:var(--tx2)]">{t('workbook.progressColumns')}</p>
-    <KnowledgeDocumentPicker label={t('workbook.progressSpreadsheet')} mode="spreadsheet"
+    <KnowledgeDocumentPicker disabled={save.isPending} label={t('workbook.progressSpreadsheet')} mode="spreadsheet"
       onSelect={({ page: chosen, spaceId }) => {
-        setError(false)
+        if (save.isError) save.reset()
         setSelected(chosen ? { pageId: chosen.id, spaceId } : undefined)
       }}
       selectedId={selected?.pageId} selectedSpaceId={selected?.spaceId} />
-    {error ? <p className="mt-3 text-sm text-[color:var(--danger-text)]" role="alert">{t('workbook.progressSaveError')}</p> : null}
+    {save.isError ? <p className="mt-3 text-sm text-[color:var(--danger-text)]" role="alert">{t('workbook.progressSaveError')}</p> : null}
   </Dialog>
 }

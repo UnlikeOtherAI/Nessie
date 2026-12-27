@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Clear document choices when changing spaces",
+  "changes": [
+    "When you switch Documents spaces on the web, choose a new file before attaching it to mail or linking a workbook’s progress spreadsheet. The previous space’s file can no longer be submitted from an empty picker."
+  ]
+}

@@ -1,5 +1,6 @@
 import { useLocation } from 'react-router-dom'
 import { ApiClientError, type ApiClient } from '@nessie/client-core'
+import { KnowledgeDirectoryPageSchema, WorkbookProgressUpdateSchema } from '@nessie/schemas'
 import { FileNodeViewer } from '../../src/components/features/knowledge/FileNodeViewer'
 import { KnowledgeProvider } from '../../src/components/features/knowledge/KnowledgeProvider'
 import { useKnowledgePage } from '../../src/facades/knowledge/hooks'
@@ -7,16 +8,24 @@ import { client as taskSetClient } from '../task-sets/transport'
 import { TaskSetCreatePage } from '../../src/pages/TaskSetCreatePage'
 
 const ids = { page: '10000000-0000-4000-8000-000000000020', space: '10000000-0000-4000-8000-000000000021',
-  version: '10000000-0000-4000-8000-000000000022', progress: '10000000-0000-4000-8000-000000000023' }
+  version: '10000000-0000-4000-8000-000000000022', progress: '10000000-0000-4000-8000-000000000023',
+  otherSpace: '10000000-0000-4000-8000-000000000024', otherProgress: '10000000-0000-4000-8000-000000000025' }
 const scene = new URLSearchParams(location.search).get('scene') ?? 'unlinked'
-let linked = ['linked', 'unavailable', 'download-pending', 'download-error'].includes(scene)
+let linked = ['linked', 'link-switch', 'unavailable', 'download-pending', 'download-error'].includes(scene)
+let revision = linked ? 1 : 0
+let target = ids.progress
 let failures = scene === 'error' ? 1 : 0
-let linkFailures = scene === 'link-error' ? 1 : 0
+let linkFailures = scene === 'link-error' || scene === 'link-switch' ? 1 : 0
+const writes: unknown[] = []
+let release: (() => void) | undefined
+const firstWrite = scene === 'link-switch' && new URLSearchParams(location.search).has('hold')
+  ? new Promise<void>(resolve => { release = resolve }) : undefined
+if (scene === 'link-switch') Object.assign(window, { workbookFixture: { writes, release: () => release?.() } })
 const now = '2026-10-25T20:00:00Z'
 const page = () => ({ id: ids.page, spaceId: ids.space, title: 'Hospitality companies.xlsx',
   summary: null, kind: 'file', documentRole: 'knowledge', parentPageId: null, position: 0, status: 'published',
-  labels: [], metadata: linked ? { workbookProgress: { sourceVersionId: ids.version, sheet: 'outlets', progressPageId: ids.progress } } : {},
-  revision: linked ? 1 : 0, createdBy: 'viewer', createdAt: now, updatedAt: now,
+  labels: [], metadata: linked ? { workbookProgress: { sourceVersionId: ids.version, sheet: 'outlets', progressPageId: target } } : {},
+  revision, createdBy: 'viewer', createdAt: now, updatedAt: now,
   latestVersion: { id: ids.version, pageId: ids.page, versionNumber: 1, body: null, bodyRef: null,
     attachmentId: ids.version, sourceContentHash: null, authorType: 'user', authorId: 'viewer', createdAt: now,
     basisScopes: [], disclosureSources: [], trust: 'unverified_import', origin: 'user_authored', changeComment: null },
@@ -28,7 +37,14 @@ const page = () => ({ id: ids.page, spaceId: ids.space, title: 'Hospitality comp
 const space = { id: ids.space, name: 'Sales', description: null, metadata: null, createdBy: 'viewer',
   ownerAgentId: null, writeRestricted: false, memberUserIds: ['viewer'], memberAgentIds: [], deletedAt: null,
   createdAt: now, updatedAt: now, visibility: 'organization', sensitivityTier: 'normal', canWrite: true }
-const progressPage = { ...page(), id: ids.progress, title: 'Sales research progress', kind: 'spreadsheet' }
+const otherSpace = { ...space, id: ids.otherSpace, name: 'Operations' }
+const spaces = scene === 'link-switch' ? [space, otherSpace] : [space]
+const ledger = (id: string, spaceId: string, title: string) => ({
+  ...page(), id, spaceId, title, kind: 'spreadsheet', metadata: {},
+  latestVersion: { ...page().latestVersion, id, pageId: id, attachmentId: null },
+})
+const progressPage = ledger(ids.progress, ids.space, 'Sales research progress')
+const otherProgress = ledger(ids.otherProgress, ids.otherSpace, 'Operations research progress')
 
 const response = (path: string) => {
   if (path.includes('/workbook?')) {
@@ -39,6 +55,7 @@ const response = (path: string) => {
     const limit = Number(query.get('limit') ?? 25)
     const count = sheet === 'outlets' ? 73580 : sheet === 'Empty' ? 0 : 3
     const width = sheet === 'outlets' ? 147 : 2
+    const selected = target === ids.otherProgress ? otherProgress : progressPage
     const rows = Array.from({ length: Math.max(0, Math.min(limit, count - first + 1)) }, (_, index) => {
       const number = first + index
       return { number, cells: Array.from({ length: width }, (_, column) => number === 1
@@ -55,15 +72,20 @@ const response = (path: string) => {
       { name: 'Documentation', rows: 3, columns: 2 }, { name: 'Empty', rows: null, columns: null }],
     rows, hasMore: first + limit <= count, keyColumn: sheet === 'outlets' ? 0 : undefined,
     progress: linked && sheet === 'outlets' ? scene === 'unavailable' ? { state: 'unavailable' } : {
-      state: 'ready', pageId: ids.progress, spaceId: ids.space, versionId: ids.version, title: 'Sales research progress',
+      state: 'ready', pageId: selected.id, spaceId: selected.spaceId, versionId: selected.latestVersion.id, title: selected.title,
     } : { state: 'none' } }
   }
-  if (path === '/api/v1/knowledge/spaces') return { data: [space], pagination: { total: 1, limit: 25,
-    offset: 0, page: 1, pageSize: 25, pageCount: 1, nextCursor: null, prevCursor: null } }
-  if (path.includes('/api/v1/knowledge/spaces?')) return { data: [space], pagination: { total: 1, limit: 25,
+  if (path.split('?')[0] === '/api/v1/knowledge/spaces') return { data: spaces, pagination: { total: spaces.length, limit: 25,
     offset: 0, page: 1, pageSize: 25, pageCount: 1, nextCursor: null, prevCursor: null } }
   if (path === `/api/v1/knowledge/spaces/${ids.space}`) return space
   if (path.startsWith(`/api/v1/knowledge/spaces/${ids.space}/page`)) return [page(), progressPage]
+  if (scene === 'link-switch' && path === `/api/v1/knowledge/spaces/${ids.otherSpace}/page-summaries`) return [otherProgress]
+  if (path === `/api/v1/knowledge/directory/pages/${ids.page}`) return KnowledgeDirectoryPageSchema.parse({
+    page: page(), listInSpace: true, shared: null, home: {
+      spaceId: ids.space, spaceName: space.name, rootKind: 'shared', projectId: null, projectName: null,
+      ownerAgentId: null, parentPath: [],
+    },
+  })
   if (path === `/api/v1/knowledge/pages/${ids.page}`) return page()
   if (path === `/api/v1/knowledge/pages/${ids.progress}`) return progressPage
   if (/\/(annotations|attachments|comments|labels)(\?|$)/.test(path)) return []
@@ -80,16 +102,25 @@ const get = async (path: string) => {
   return value === undefined ? taskSetClient.get(path) : value
 }
 const post = async (path: string, body: unknown) => {
-  if (path.endsWith('/workbook-progress')) {
+  if (path === `/api/v1/knowledge/pages/${ids.page}/workbook-progress`) {
+    const update = WorkbookProgressUpdateSchema.parse(body)
+    writes.push(update)
+    if (firstWrite && writes.length === 1) await firstWrite
     if (linkFailures-- > 0) throw new ApiClientError('Temporary fixture save refusal', 'WORKBOOK_PROGRESS_FAILED', 503)
-    linked = Boolean((body as { progressPageId: string | null }).progressPageId)
+    if (update.sourceVersionId !== ids.version || update.expectedRevision !== revision
+      || (update.progressPageId && ![ids.progress, ids.otherProgress].includes(update.progressPageId))) {
+      throw new Error('Unexpected workbook progress target or revision')
+    }
+    linked = Boolean(update.progressPageId)
+    target = update.progressPageId ?? ids.progress
+    revision++
     return page()
   }
   return taskSetClient.post(path, body)
 }
 export const workbookClient = { ...taskSetClient, get, post, getPage: async (path: string) => {
-  if (path.startsWith('/api/v1/knowledge/spaces')) return { data: [space], meta: {
-    limit: 25, total: 1, hasMore: false, nextCursor: null, prevCursor: null,
+  if (path.split('?')[0] === '/api/v1/knowledge/spaces') return { data: spaces, meta: {
+    limit: 25, total: spaces.length, hasMore: false, nextCursor: null, prevCursor: null,
   } }
   return taskSetClient.getPage(path)
 } } as unknown as ApiClient

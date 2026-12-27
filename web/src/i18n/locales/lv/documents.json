@@ -178,7 +178,7 @@
       ],
       "steps": [
         "Nospiediet <strong>Apstrādāt rindas</strong>, lai izveidotu paketes darbu, kas apstrādā failu. Skatiet <taskSets>paketes darbi</taskSets>.",
-        "Nospiediet <strong>Saistīt progresa izklājlapu</strong> un izvēlieties izklājlapu, kurā jūsu aģenti reģistrē savu pētījumu. Tās pirmajai lapai vajadzīgas kolonnas <strong>Avota rinda</strong> un <strong>Pētījuma statuss</strong>, un tai jābūt saglabātai versijai. Jums vajadzīga atļauja rediģēt failu.",
+        "Nospiediet <strong>Saistīt progresa izklājlapu</strong> un izvēlieties izklājlapu, kurā jūsu aģenti reģistrē savu pētījumu. Tās pirmajai lapai vajadzīgas kolonnas <strong>Avota rinda</strong> un <strong>Pētījuma statuss</strong>, un tai jābūt saglabātai versijai. Jums vajadzīga atļauja rediģēt failu. Ja tīmekļa lietotnē maināt vietu, pirms saistīšanas izvēlieties izklājlapu jaunajā vietā.",
         "Nospiediet <strong>Atsvaidzināt progresu</strong>, lai nolasītu jaunāko saglabāto versiju. Priekšskatījumā katras rindas statuss ir redzams blakus."
       ],
       "items": [

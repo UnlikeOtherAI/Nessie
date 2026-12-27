@@ -178,7 +178,7 @@
       ],
       "steps": [
         "Pritisnite <strong>Obradi redove</strong> da pokrenete serijski posao koji prolazi kroz datoteku. Pogledajte <taskSets>serijske poslove</taskSets>.",
-        "Pritisnite <strong>Poveži spreadsheet s napretkom</strong> i izaberite spreadsheet u kojem vaši agenti bilježe istraživanje. Njegov prvi radni list treba kolone <strong>Izvorni red</strong> i <strong>Status istraživanja</strong>, i treba mu sačuvana verzija. Potrebna vam je dozvola za uređivanje datoteke.",
+        "Pritisnite <strong>Poveži spreadsheet s napretkom</strong> i izaberite spreadsheet u kojem vaši agenti bilježe istraživanje. Njegov prvi radni list treba kolone <strong>Izvorni red</strong> i <strong>Status istraživanja</strong>, i treba mu sačuvana verzija. Potrebna vam je dozvola za uređivanje datoteke. Ako u web-aplikaciji promijenite prostor, prije povezivanja izaberite tabelu iz novog prostora.",
         "Pritisnite <strong>Osvježi napredak</strong> da pročitate posljednju sačuvanu verziju. Pregled pokazuje status pored svakog reda."
       ],
       "items": [
