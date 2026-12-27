@@ -51,5 +51,14 @@ export const checkReplyActions = async (page, surface, width) => {
     await reply.waitFor()
     assert.equal(await copy.count(), 0)
     assert.equal(await page.locator('[contenteditable="true"]').count(), 0)
+    if (scenario === 'announcement') {
+      const status = page.getByRole('region', { name: 'Confirmation status' })
+      await page.getByRole('button', { name: 'View confirmations' }).click()
+      await status.getByRole('heading', { name: 'Acknowledged (1)' }).waitFor()
+      await status.getByText('Morgan Example', { exact: true }).waitFor()
+      await page.getByRole('button', { name: 'Hide confirmations' }).click()
+      await status.waitFor({ state: 'detached' })
+      await reply.waitFor()
+    }
   }
 }

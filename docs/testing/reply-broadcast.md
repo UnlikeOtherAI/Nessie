@@ -27,6 +27,8 @@ edit a reply, cancel its deletion, then confirm and check that only this reply
 disappears. The fixture records edits and deletions in memory. The
 `read-only`, `deleted` and `announcement` scenarios keep the replies visible
 and remove both the composer and its channel-copy option at both widths.
+In the announcement, open **View confirmations** and check for one acknowledgement
+from Morgan Example. **Hide confirmations** must leave the seeded reply visible.
 
 For paired captures, run the identical fixture against the base consumer source
 with `REPLY_BROADCAST_PHASE=before`, then against final consumer source with
