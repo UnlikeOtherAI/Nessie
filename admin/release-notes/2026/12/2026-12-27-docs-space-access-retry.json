@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See the saved access settings after you retry",
+  "changes": [
+    "When a space access change succeeds on Retry, Sharing & settings shows the new visibility, editing restrictions and members straight away."
+  ]
+}

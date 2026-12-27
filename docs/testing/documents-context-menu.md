@@ -30,6 +30,10 @@ controls against that space's permissions. The desktop fixture allows writes
 to Shared Documents without access administration. Edit its description,
 then try **Rename** and F2. Verify the name field gets focus, both PATCHes
 address Shared Documents and the original folder stays open after closing.
+Grant the fixture writer access administration and reload. Refuse Team
+visibility and Restrict editing once each. Check the old choices return
+on failure, each Retry sends exactly the refused fields to the same space,
+and both accepted choices are checked before and after reopening settings.
 
 Use only the synthetic fixture for the space deletion journey. From the tree,
 open **Delete** on **Shared Documents**. Cancel must start with focus and

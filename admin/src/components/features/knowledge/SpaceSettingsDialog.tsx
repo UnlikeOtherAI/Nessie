@@ -140,14 +140,31 @@ export const SpaceSettingsDialog = ({
   const [visibility, setVisibility] = useState<KnowledgeSpaceRecord['visibility']>(space.visibility)
   const [formError, setFormError] = useState<string | null>(null)
   const stored = useRef(initialForm)
-  stored.current = initialForm
-  const autosave = useAutosave<SpaceChange>((change) => onSave(change), (change, error) => {
-    setFormError(toFormErrors(error).formError ?? t('saveSpaceError'))
+  useEffect(() => { stored.current = initialForm }, [initialForm])
+
+  const showAccess = (change: SpaceChange, rollback?: typeof initialForm) => {
+    if (change.visibility) setVisibility(rollback?.visibility ?? change.visibility)
+    if (change.writeRestricted !== undefined) setWriteRestricted(rollback?.writeRestricted ?? change.writeRestricted)
+    if (change.memberUserIds) setMemberUserIds(rollback?.memberUserIds ?? change.memberUserIds)
+    if (change.memberAgentIds) setMemberAgentIds(rollback?.memberAgentIds ?? change.memberAgentIds)
+  }
+  const autosave = useAutosave<SpaceChange>(async (change) => {
+    // Retry re-enters here without the original choice event. Show the
+    // submitted fields again, leaving any newer typing alone.
+    showAccess(change)
+    await onSave(change)
+    // A queued request can fail before the previous write's refetch arrives.
     const held = stored.current
-    if (change.visibility) setVisibility(held.visibility)
-    if (change.writeRestricted !== undefined) setWriteRestricted(held.writeRestricted)
-    if (change.memberUserIds) setMemberUserIds(held.memberUserIds)
-    if (change.memberAgentIds) setMemberAgentIds(held.memberAgentIds)
+    stored.current = {
+      ...held,
+      visibility: change.visibility ?? held.visibility,
+      writeRestricted: change.writeRestricted ?? held.writeRestricted,
+      memberUserIds: change.memberUserIds ?? held.memberUserIds,
+      memberAgentIds: change.memberAgentIds ?? held.memberAgentIds,
+    }
+  }, (change, error) => {
+    setFormError(toFormErrors(error).formError ?? t('saveSpaceError'))
+    showAccess(change, stored.current)
   })
 
   // Opening (or another space) starts from what the space holds. Not every
@@ -175,6 +192,8 @@ export const SpaceSettingsDialog = ({
   }
   const choose = (change: SpaceChange) => {
     setFormError(null)
+    // Reflect a choice immediately even when it is queued behind another write.
+    showAccess(change)
     autosave.save(change)
   }
   // Restricted editing always keeps the person restricting it among the editors.
@@ -231,10 +250,7 @@ export const SpaceSettingsDialog = ({
                 folder created private stayed private with no way back. */}
             <ChoiceGroup
               label={t('visibility')}
-              onChange={(next) => {
-                setVisibility(next)
-                choose({ visibility: next })
-              }}
+              onChange={(next) => choose({ visibility: next })}
               options={(['private', 'channel', 'team', 'project', 'organization'] as const).map((value) => ({
                 value,
                 label: t(`visibility.${value}`),
@@ -253,12 +269,7 @@ export const SpaceSettingsDialog = ({
               <Switch
                 checked={writeRestricted}
                 label={t('restrictEditing')}
-                onChange={(checked) => {
-                  setWriteRestricted(checked)
-                  const members = withMe(memberUserIds, checked)
-                  setMemberUserIds(members)
-                  choose({ memberUserIds: members, writeRestricted: checked })
-                }}
+                onChange={(checked) => choose({ memberUserIds: withMe(memberUserIds, checked), writeRestricted: checked })}
               />
             </div>
             <div className="grid gap-1.5">
@@ -266,11 +277,7 @@ export const SpaceSettingsDialog = ({
               <MemberChecklist
                 emptyLabel={t('noPeopleAvailable')}
                 members={userOptions}
-                onChange={(ids) => {
-                  const members = withMe(ids)
-                  setMemberUserIds(members)
-                  choose({ memberUserIds: members })
-                }}
+                onChange={(ids) => choose({ memberUserIds: withMe(ids) })}
                 selectedIds={memberUserIds}
               />
             </div>
@@ -283,10 +290,7 @@ export const SpaceSettingsDialog = ({
                   id: agent.id,
                   label: agent.name,
                 }))}
-                onChange={(ids) => {
-                  setMemberAgentIds(ids)
-                  choose({ memberAgentIds: ids })
-                }}
+                onChange={(ids) => choose({ memberAgentIds: ids })}
                 selectedIds={memberAgentIds}
               />
             </div>

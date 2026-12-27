@@ -87,6 +87,7 @@
       "title": "Muuda, kes on ruumis",
       "text": [
         "Ava ruum ja vajuta <strong>Jagamine ja seaded</strong> (tööriistaribal liugurite nupp) või vali selle menüüst <strong>Jagamine ja seaded…</strong>. Seal muudad selle nime, kirjelduse ja nähtavust, lisad või eemaldad <strong>Ligipääsuga inimesed</strong> ja <strong>Ligipääsuga agendid</strong> ning lülitad sisse <strong>Piira muutmist</strong>, nii et ainult loetletud inimesed saavad midagi muuta; kõik teised saavad ikka lugeda. Iga muudatus salvestub, kui teed. Puuvaates rakenduvad muudatused sellele ruumile, mille menüü avasid, isegi kui vaatad parajasti teist ruumi.",
+        "Kui juurdepääsu muutmine nurjub, taastatakse eelmine säte. Saad sama muudatust uuesti proovida.",
         "Kui saad ruumi muuta, vali selle menüüst <strong>Kustuta</strong>. Enne kinnitamist kontrolli kausta nime. Ruum ja kogu selle sisu kaovad dokumentide vaatest kõigil, kellel oli juurdepääs."
       ]
     },
