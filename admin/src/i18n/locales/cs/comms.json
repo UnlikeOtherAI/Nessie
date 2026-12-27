@@ -489,6 +489,8 @@
     "reorderCancelled": "Přesun schránky {{label}} zrušen.",
     "expandPeople": "Zobrazit fáze životního cyklu",
     "collapsePeople": "Skrýt fáze životního cyklu",
+    "noCustomerRecords": "Záznamy o zákaznících zatím nejsou pro tento tým nastavené.",
+    "noRecordStages": "Zatím nejsou nastavené žádné fáze životního cyklu.",
     "addContacts": "Přidat kontakty",
     "newList": "Nový seznam",
     "contactsMenu": "Přidat do Kontaktů",

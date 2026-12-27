@@ -481,6 +481,8 @@
     "reorderCancelled": "Moving {{label}} cancelled.",
     "expandPeople": "Show lifecycle stages",
     "collapsePeople": "Hide lifecycle stages",
+    "noCustomerRecords": "Customer records are not set up for this team yet.",
+    "noRecordStages": "No lifecycle stages are set up yet.",
     "addContacts": "Add contacts",
     "newList": "New list",
     "contactsMenu": "Add to Contacts",

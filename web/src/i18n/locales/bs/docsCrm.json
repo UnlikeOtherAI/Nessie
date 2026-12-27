@@ -8,7 +8,7 @@
   "where": {
     "title": "Gdje ga pronaći",
     "items": [
-      "<strong>Klijenti</strong> › <strong>Kontakti</strong> › <strong>Osobe</strong> navodi sve. Otvorite red da prikažete svaku fazu životnog ciklusa zasebno.",
+      "<strong>Klijenti</strong> › <strong>Kontakti</strong> › <strong>Osobe</strong> prikazuje sve osobe. Koristite strelicu pored naziva da vidite faze životnog ciklusa. Ako ih nema, u meniju piše zašto.",
       "Pod <strong>Kontakti</strong> nalaze se još <strong>Još nije u vašem CRM-u</strong>, <strong>Kontakt formulari</strong>, vaše <strong>Liste</strong> i, kad ih ima, <strong>Prijedlozi za spajanje</strong>.",
       "<strong>Klijenti</strong> › <strong>Firme</strong> ima <strong>Sve</strong> za kompanije i <strong>Lokacije</strong> za njihove prodavnice, kancelarije i objekte.",
       "U razgovoru, podaci o kupcu pored njega imaju <strong>Otvori osobu</strong>."

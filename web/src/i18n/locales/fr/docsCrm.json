@@ -8,7 +8,7 @@
   "where": {
     "title": "Où le trouver",
     "items": [
-      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Personnes</strong> liste tout le monde. Ouvrez la ligne pour afficher chaque étape du cycle de vie séparément.",
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Personnes</strong> affiche toutes les personnes. Utilisez la flèche à côté de Personnes pour voir les étapes du cycle de vie. Si aucune étape ne s’affiche, le menu vous indique pourquoi.",
       "Sous <strong>Contacts</strong>, vous trouvez aussi <strong>Pas encore dans votre CRM</strong>, <strong>Formulaires de contact</strong>, vos <strong>Listes</strong> et, lorsqu’il y en a, les <strong>Suggestions de fusion</strong>.",
       "<strong>Clients</strong> › <strong>Entreprises</strong> comporte <strong>Toutes</strong> pour les sociétés, et <strong>Emplacements</strong> pour leurs magasins, bureaux et sites.",
       "Dans une conversation, les coordonnées du client affichées à côté comportent <strong>Ouvrir la personne</strong>."

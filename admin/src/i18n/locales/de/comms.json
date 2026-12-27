@@ -481,6 +481,8 @@
     "reorderCancelled": "Verschieben von {{label}} abgebrochen.",
     "expandPeople": "Lebenszyklusphasen anzeigen",
     "collapsePeople": "Lebenszyklusphasen ausblenden",
+    "noCustomerRecords": "Für dieses Team sind noch keine Kundendaten eingerichtet.",
+    "noRecordStages": "Es sind noch keine Lebenszyklusphasen eingerichtet.",
     "addContacts": "Kontakte hinzufügen",
     "newList": "Neue Liste",
     "contactsMenu": "Zu Kontakten hinzufügen",

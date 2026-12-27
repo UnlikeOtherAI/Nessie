@@ -481,6 +481,8 @@
     "reorderCancelled": "Movimiento de {{label}} cancelado.",
     "expandPeople": "Mostrar etapas del ciclo de vida",
     "collapsePeople": "Ocultar etapas del ciclo de vida",
+    "noCustomerRecords": "Las fichas de clientes todavía no están configuradas para este equipo.",
+    "noRecordStages": "Aún no hay etapas del ciclo de vida configuradas.",
     "addContacts": "Añadir contactos",
     "newList": "Lista nueva",
     "contactsMenu": "Añadir a Contactos",

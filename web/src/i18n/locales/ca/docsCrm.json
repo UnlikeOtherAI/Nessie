@@ -8,7 +8,7 @@
   "where": {
     "title": "On trobar-ho",
     "items": [
-      "<strong>Clients</strong> › <strong>Contactes</strong> › <strong>Persones</strong> enumera tothom. Obre la fila per mostrar cada etapa del cicle de vida per separat.",
+      "<strong>Clients</strong> › <strong>Contactes</strong> › <strong>Persones</strong> mostra totes les persones. Fes servir la fletxa al costat del nom per veure les etapes del cicle de vida. Si no n’hi ha cap, el menú n’explica el motiu.",
       "Sota <strong>Contactes</strong> també hi trobaràs <strong>Encara no al teu CRM</strong>, <strong>Formularis de contacte</strong>, les teves <strong>Llistes</strong> i, quan n'hi hagi, <strong>Suggeriments de fusió</strong>.",
       "<strong>Clients</strong> › <strong>Empreses</strong> té <strong>Totes</strong> per a les companyies i <strong>Ubicacions</strong> per a les seves botigues, oficines i seus.",
       "En una conversa, els detalls del client que hi ha al costat tenen <strong>Obre la persona</strong>."

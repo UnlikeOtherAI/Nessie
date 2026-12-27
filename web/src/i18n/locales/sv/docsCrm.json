@@ -8,7 +8,7 @@
   "where": {
     "title": "Så hittar du det",
     "items": [
-      "<strong>Clients</strong> › <strong>Kontakter</strong> › <strong>Personer</strong> listar alla. Öppna raden för att visa varje livscykelsteg för sig.",
+      "<strong>Clients</strong> › <strong>Kontakter</strong> › <strong>Personer</strong> visar alla personer. Använd pilen bredvid namnet för att se livscykelns steg. Om inga steg visas förklarar menyn varför.",
       "Under <strong>Kontakter</strong> hittar du också <strong>Ännu inte i ditt CRM</strong>, <strong>Kontaktformulär</strong>, dina <strong>Listor</strong> och, när det finns några, <strong>Förslag på sammanslagning</strong>.",
       "<strong>Clients</strong> › <strong>Företag</strong> har <strong>Alla</strong> för företag och <strong>Platser</strong> för deras butiker, kontor och anläggningar.",
       "I en konversation har kundens uppgifter bredvid den <strong>Öppna person</strong>."

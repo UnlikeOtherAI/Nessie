@@ -63,6 +63,16 @@
     "people": "Personen",
     "expandPeople": "Lebenszyklusphasen anzeigen",
     "collapsePeople": "Lebenszyklusphasen ausblenden",
+    "stageStatus": {
+      "notConfigured": "Für dieses Team sind noch keine Kundendaten eingerichtet.",
+      "empty": "Es sind noch keine Lebenszyklusphasen eingerichtet.",
+      "needsTeam": "Wählen Sie ein Team, um seine Lebenszyklusphasen zu sehen",
+      "loading": "Lebenszyklusphasen werden geladen…",
+      "error": "Die Lebenszyklusphasen konnten nicht geladen werden.",
+      "refreshFailed": "Phasen konnten nicht aktualisiert werden.",
+      "denied": "Sie haben keinen Zugriff auf diese Phasen.",
+      "retry": "Erneut versuchen"
+    },
     "reorderMailbox": "{{label}} verschieben",
     "reorderPosition": "{{label}}, Position {{position}} von {{total}}.",
     "moveUp": "Nach oben",

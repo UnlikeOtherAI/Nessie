@@ -96,6 +96,15 @@ uppercase toggle-only sections with chevrons, and the Contacts plus opening
 the shared creation dialog for the current team. `test:e2e:comms` covers the
 full existing Clients workflow, including import recovery in seven locales.
 
+`pnpm --filter @nessie/admin test:e2e:clients-lifecycle` opens the People
+disclosure from Outbox at 1280 pixels and the Clients menu at 390 pixels.
+It checks the named loading state, setup and team messages, a ready list
+with no stages, Retry after provider failure and refusal without Retry.
+Check that folding finishes before the children disappear and that the saved
+choice survives reload. On iOS and Android, tap People to open the directory,
+then return and use its arrow. Verify links appear before counts, a failed
+refresh keeps the links with Retry, and a refusal removes them.
+
 `pnpm --filter @nessie/admin test:e2e:clients-loading` exercises the actual
 Clients menu, Inbox, Contacts and conversation reader at 1280 and 390 pixels.
 It holds definition reads to inspect the shared loading state, then holds counts

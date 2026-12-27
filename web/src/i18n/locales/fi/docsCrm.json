@@ -8,7 +8,7 @@
   "where": {
     "title": "Mistä sen löytää",
     "items": [
-      "<strong>Clients</strong> › <strong>Kontaktit</strong> › <strong>Henkilöt</strong> listaa kaikki. Avaa rivi nähdäksesi kunkin elinkaaren vaiheen erikseen.",
+      "<strong>Clients</strong> › <strong>Kontaktit</strong> › <strong>Henkilöt</strong> näyttää kaikki henkilöt. Näet elinkaaren vaiheet valitsemalla nimen vieressä olevan nuolen. Jos vaiheita ei näy, valikossa kerrotaan syy.",
       "Kohdan <strong>Kontaktit</strong> alla löydät myös <strong>Ei vielä CRM:ssäsi</strong>, <strong>Yhteydenottolomakkeet</strong>, <strong>Listat</strong> ja, kun niitä on, <strong>Yhdistämisehdotukset</strong>.",
       "<strong>Clients</strong> › <strong>Yritykset</strong> sisältää kohdan <strong>Kaikki</strong> yrityksille ja <strong>Toimipaikat</strong> niiden myymälöille, toimistoille ja kohteille.",
       "Keskustelussa asiakkaan tiedoilla on sen vieressä <strong>Avaa henkilö</strong>."

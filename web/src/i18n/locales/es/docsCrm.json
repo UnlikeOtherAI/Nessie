@@ -8,7 +8,7 @@
   "where": {
     "title": "Dónde encontrarlo",
     "items": [
-      "<strong>Clientes</strong> › <strong>Contactos</strong> › <strong>Personas</strong> enumera a todos. Abre la fila para mostrar cada fase del ciclo de vida por separado.",
+      "<strong>Clientes</strong> › <strong>Contactos</strong> › <strong>Personas</strong> muestra a todas las personas. Usa la flecha junto a Personas para ver las etapas del ciclo de vida. Si no aparece ninguna, el menú explica por qué.",
       "Bajo <strong>Contactos</strong> también encuentras <strong>Aún no están en tu CRM</strong>, <strong>Formularios de contacto</strong>, tus <strong>Listas</strong> y, cuando los hay, <strong>Sugerencias de fusión</strong>.",
       "<strong>Clientes</strong> › <strong>Empresas</strong> tiene <strong>Todas</strong> para las compañías y <strong>Ubicaciones</strong> para sus tiendas, oficinas y sedes.",
       "En una conversación, los datos del cliente que aparecen al lado tienen <strong>Abrir persona</strong>."
