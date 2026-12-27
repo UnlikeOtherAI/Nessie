@@ -24,7 +24,7 @@
   "build": {
     "title": "Criar um formulário",
     "steps": [
-      "Carregue em <strong>Novo formulário de contacto</strong>.",
+      "Carregue em <strong>Novo formulário de contacto</strong>. Se as listas de contactos não carregarem, tente novamente sem fechar a janela. O nome introduzido mantém-se.",
       "Dê-lhe um <strong>Nome</strong> para a sua equipa, escolha em <strong>As pessoas entram em</strong> (uma lista nova própria, ou a lista de outro formulário de contacto) e o <strong>Idioma</strong>, e depois carregue em <strong>Criar formulário</strong>.",
       "No separador <strong>Formulário</strong>, escreva o que o formulário diz: o título, a linha abaixo do título, o botão e as palavras apresentadas depois do envio. Uma definição em branco usa as palavras mostradas a cinzento.",
       "Defina os <strong>Campos</strong>. Escolha <strong>Adicionar um campo…</strong>, dê a cada campo uma <strong>Etiqueta</strong> e um <strong>Tipo</strong>, marque-o como <strong>Obrigatório</strong> se tiver de ser respondido, e mova os campos para cima ou para baixo.",

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { CommsContactList, NewsletterCampaignStatus, NewsletterCampaignSummary } from '@nessie/schemas'
 
+import { contactListName } from '../../../../facades/comms-contact-lists/hooks'
 import { Pill, type PillTone } from '../../../primitives/Pill'
 import { ActionMenuButton } from '../../../shared/ActionMenuButton'
 import { DataTable } from '../../../shared/DataTable'
@@ -51,7 +52,7 @@ const RowMenu = ({ campaign, onDelete, onDuplicate }: {
  */
 export const CampaignsTable = ({ campaigns, lists, loading = false, onDelete, onDuplicate, onOpen }: {
   campaigns: NewsletterCampaignSummary[]
-  lists: readonly CommsContactList[]
+  lists: readonly CommsContactList[] | undefined
   loading?: boolean
   onDelete: (id: string) => void
   onDuplicate: (id: string) => void
@@ -59,7 +60,6 @@ export const CampaignsTable = ({ campaigns, lists, loading = false, onDelete, on
 }) => {
   const { i18n, t } = useTranslation('commsNewsletter')
   const locale = i18n.language
-  const listName = (id: string | null) => lists.find((list) => list.id === id)?.name ?? t('table.noList')
   const rates = (campaign: NewsletterCampaignSummary) => {
     const counts = settledCounts(campaign)
     return counts
@@ -103,10 +103,10 @@ export const CampaignsTable = ({ campaigns, lists, loading = false, onDelete, on
           key: 'to',
           render: (campaign) => {
             // Once the audience is fixed, the number is who it goes to; before that, who is on the list.
-            const count = campaign.counts?.recipients ?? lists.find((row) => row.id === campaign.listId)?.count
+            const count = campaign.counts?.recipients ?? lists?.find((row) => row.id === campaign.listId)?.count
             return (
               <div className="min-w-0">
-                <div className="truncate">{listName(campaign.listId)}</div>
+                <div className="truncate">{contactListName(lists, campaign.listId, t('table.noList'))}</div>
                 {count !== undefined ? (
                   <div className="text-xs text-[color:var(--tx3)]">{t('table.people', { count })}</div>
                 ) : null}

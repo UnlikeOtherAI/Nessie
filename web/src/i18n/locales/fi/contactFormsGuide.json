@@ -24,7 +24,7 @@
   "build": {
     "title": "Rakenna lomake",
     "steps": [
-      "Paina <strong>Uusi yhteydenottolomake</strong>.",
+      "Paina <strong>Uusi yhteydenottolomake</strong>. Jos yhteystietoluettelot eivät lataudu, yritä uudelleen sulkematta ikkunaa. Kirjoittamasi nimi säilyy.",
       "Anna sille tiimillesi <strong>Nimi</strong>, valitse <strong>Liittyvät ihmiset</strong> (oma uusi lista tai toisen yhteydenottolomakkeen lista) ja <strong>Kieli</strong>, ja paina sitten <strong>Luo lomake</strong>.",
       "Kirjoita <strong>Lomake</strong>-välilehdelle, mitä lomake sanoo: otsikko, otsikon alla oleva rivi, painike ja sanat, jotka näkyvät lähetyksen jälkeen. Tyhjä asetus käyttää harmaalla näkyviä sanoja.",
       "Aseta <strong>Kentät</strong>. Valitse <strong>Lisää kenttä…</strong>, anna jokaiselle kentälle <strong>Otsikko</strong> ja <strong>Tyyppi</strong>, merkitse se <strong>Pakolliseksi</strong>, jos siihen on vastattava, ja siirrä kenttiä ylös tai alas.",

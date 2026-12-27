@@ -24,7 +24,7 @@
   "build": {
     "title": "양식 만들기",
     "steps": [
-      "<strong>새 연락처 양식</strong>을 누르세요.",
+      "<strong>새 연락처 양식</strong>을 누르세요. 연락처 목록을 불러오지 못하면 창을 닫지 말고 다시 시도하세요. 입력한 이름은 그대로 유지됩니다.",
       "팀이 알아볼 수 있도록 <strong>이름</strong>을 입력하고, <strong>사람들이 가입하는 곳</strong>(새 목록 또는 다른 연락처 양식의 목록)과 <strong>언어</strong>를 고른 다음 <strong>양식 만들기</strong>를 누르세요.",
       "<strong>양식</strong> 탭에서 양식에 표시될 내용을 쓰세요. 제목, 제목 아래 줄, 버튼, 보낸 뒤에 나타나는 문구입니다. 비워 두면 회색으로 표시된 문구가 쓰입니다.",
       "<strong>필드</strong>를 설정하세요. <strong>필드 추가…</strong>를 고르고, 각 필드에 <strong>라벨</strong>과 <strong>종류</strong>를 정하세요. 반드시 답해야 하면 <strong>필수</strong>로 표시하고, 필드를 위나 아래로 옮기세요.",

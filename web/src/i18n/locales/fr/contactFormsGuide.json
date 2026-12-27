@@ -24,7 +24,7 @@
   "build": {
     "title": "Créer un formulaire",
     "steps": [
-      "Appuyez sur <strong>Nouveau formulaire de contact</strong>.",
+      "Appuyez sur <strong>Nouveau formulaire de contact</strong>. Si les listes de contacts ne se chargent pas, réessayez sans fermer la fenêtre. Le nom saisi reste en place.",
       "Donnez-lui un <strong>Nom</strong> pour votre équipe, choisissez où <strong>Les personnes rejoignent</strong> (sa propre nouvelle liste, ou la liste d’un autre formulaire de contact) et la <strong>Langue</strong>, puis appuyez sur <strong>Créer le formulaire</strong>.",
       "Dans l’onglet <strong>Formulaire</strong>, rédigez ce que le formulaire dit : le titre, la ligne sous le titre, le bouton et les mots affichés après l’envoi. Un réglage vide utilise les mots affichés en gris.",
       "Réglez les <strong>Champs</strong>. Choisissez <strong>Ajouter un champ…</strong>, donnez à chaque champ une <strong>Étiquette</strong> et un <strong>Type</strong>, cochez <strong>Obligatoire</strong> s’il doit recevoir une réponse, et déplacez les champs vers le haut ou vers le bas.",

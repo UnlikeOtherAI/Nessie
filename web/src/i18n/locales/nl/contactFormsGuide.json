@@ -24,7 +24,7 @@
   "build": {
     "title": "Een formulier bouwen",
     "steps": [
-      "Druk op <strong>Nieuw contactformulier</strong>.",
+      "Druk op <strong>Nieuw contactformulier</strong>. Als de contactlijsten niet laden, probeer je het opnieuw zonder het venster te sluiten. De ingevulde naam blijft staan.",
       "Geef het een <strong>Naam</strong> voor je team, kies bij <strong>Mensen komen binnen via</strong> (een eigen nieuwe lijst, of de lijst van een ander contactformulier) en de <strong>Taal</strong>, en druk daarna op <strong>Formulier aanmaken</strong>.",
       "Schrijf op het tabblad <strong>Formulier</strong> wat het formulier zegt: de titel, de regel onder de titel, de knop en de woorden die na het verzenden worden getoond. Een leeg veld gebruikt de woorden die grijs worden getoond.",
       "Stel de <strong>Velden</strong> in. Kies <strong>Veld toevoegen…</strong>, geef elk veld een <strong>Label</strong> en een <strong>Soort</strong>, markeer het als <strong>Verplicht</strong> als het moet worden ingevuld, en verplaats velden omhoog of omlaag.",

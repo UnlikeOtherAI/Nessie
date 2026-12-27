@@ -24,7 +24,7 @@
   "build": {
     "title": "Build a form",
     "steps": [
-      "Press <strong>New contact form</strong>.",
+      "Press <strong>New contact form</strong>. If the contact lists don’t load, choose Retry without closing the dialog. The name you entered stays in place.",
       "Give it a <strong>Name</strong> for your team, choose <strong>People join</strong> (its own new list, or another contact form’s list) and the <strong>Language</strong>, then press <strong>Create form</strong>.",
       "On the <strong>Form</strong> tab, write what the form says: the title, the line under the title, the button and the words shown after sending. A blank setting uses the words shown in grey.",
       "Set the <strong>Fields</strong>. Choose <strong>Add a field…</strong>, give each field a <strong>Label</strong> and <strong>Kind</strong>, mark it <strong>Required</strong> if it must be answered, and move fields up or down.",

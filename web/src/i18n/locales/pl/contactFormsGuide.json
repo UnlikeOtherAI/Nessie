@@ -24,7 +24,7 @@
   "build": {
     "title": "Zbuduj formularz",
     "steps": [
-      "Naciśnij <strong>Nowy formularz kontaktowy</strong>.",
+      "Naciśnij <strong>Nowy formularz kontaktowy</strong>. Jeśli listy kontaktów się nie wczytają, spróbuj ponownie bez zamykania okna. Wpisana nazwa pozostanie w polu.",
       "Wpisz <strong>Nazwę</strong> dla swojego zespołu, wybierz <strong>Osoby dołączają</strong> (własną nową listę albo listę innego formularza kontaktowego) oraz <strong>Język</strong>, a potem naciśnij <strong>Utwórz formularz</strong>.",
       "Na karcie <strong>Formularz</strong> napisz, co formularz mówi: tytuł, linijkę pod tytułem, przycisk i słowa pokazywane po wysłaniu. Puste ustawienie używa słów pokazanych szarym kolorem.",
       "Ustaw <strong>Pola</strong>. Wybierz <strong>Dodaj pole…</strong>, nadaj każdemu polu <strong>Etykietę</strong> i <strong>Rodzaj</strong>, zaznacz <strong>Wymagane</strong>, jeśli trzeba na nie odpowiedzieć, i przesuwaj pola w górę lub w dół.",

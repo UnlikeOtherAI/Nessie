@@ -12,6 +12,10 @@ import { commsContactListKeys } from './keys'
 
 export type { CommsContactList }
 
+/** Keep a linked list unnamed until the directory can say whether it still exists. */
+export const contactListName = <T>(lists: readonly CommsContactList[] | undefined, id: string | null, missing: T) =>
+  id && !lists ? null : lists?.find(list => list.id === id)?.name ?? missing
+
 const ROOT = '/api/v1/comms/contact-lists'
 const listPath = (id: string) => `${ROOT}/${encodeURIComponent(id)}`
 const quiet = () => undefined

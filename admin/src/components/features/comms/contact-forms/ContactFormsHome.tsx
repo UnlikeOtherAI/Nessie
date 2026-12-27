@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CommsContactList, ContactForm } from '@nessie/schemas'
 
-import { useContactLists } from '../../../../facades/comms-contact-lists/hooks'
+import { contactListName, useContactLists } from '../../../../facades/comms-contact-lists/hooks'
 import { useContactForms } from '../../../../facades/comms-contact-forms/hooks'
 import { DataTable } from '../../../shared/DataTable'
 import { EmptyState } from '../../../shared/EmptyState'
@@ -10,6 +10,7 @@ import { PageBody } from '../../../shared/PageBody'
 import type { PageHeaderAction } from '../../../shared/page-header-action-types'
 import { QueryState } from '../../../shared/QueryState'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
+import { ContactListsError } from '../contacts/ContactListField'
 import { installedSite } from '../newsletter/signup/WebsiteChannels'
 import { NewContactFormDialog } from './ContactFormDialogs'
 import { ContactFormStatusPill } from './ContactFormScreen'
@@ -17,12 +18,11 @@ import { sortContactForms } from './contact-form-model'
 
 const FormsTable = ({ forms, lists, loading = false, onOpen }: {
   forms: ContactForm[]
-  lists: readonly CommsContactList[]
+  lists: readonly CommsContactList[] | undefined
   loading?: boolean
   onOpen: (id: string) => void
 }) => {
   const { t } = useTranslation('contactForms')
-  const listName = (id: string | null) => lists.find((list) => list.id === id)?.name ?? t('table.noList')
   return (
     <DataTable
       columns={[
@@ -44,7 +44,9 @@ const FormsTable = ({ forms, lists, loading = false, onOpen }: {
           header: t('table.list'),
           hideWhenNarrow: true,
           key: 'list',
-          render: (form) => <span className="text-[color:var(--tx2)]">{listName(form.listId)}</span>,
+          render: (form) => (
+            <span className="text-[color:var(--tx2)]">{contactListName(lists, form.listId, t('table.noList'))}</span>
+          ),
         },
         {
           header: t('table.messagesHeader'),
@@ -106,6 +108,7 @@ export const ContactFormsHome = ({ onOpen }: { onOpen: (id: string) => void }) =
     <>
       <ScreenHeader actions={actions} title={t('title')} />
       <PageBody className="gap-5">
+        {!creating ? <ContactListsError query={lists} /> : null}
         {forms.data === undefined && !forms.isError ? <FormsTable forms={[]} lists={[]} loading onOpen={onOpen} /> : (
           <QueryState errorLabel={t('loadFailed')} loadingLabel={t('loading')} query={forms}>
             {() => rows.length === 0 ? (
@@ -118,12 +121,12 @@ export const ContactFormsHome = ({ onOpen }: { onOpen: (id: string) => void }) =
               >
                 {t('firstTime.body')}
               </EmptyState>
-            ) : <FormsTable forms={rows} lists={lists.data ?? []} onOpen={onOpen} />}
+            ) : <FormsTable forms={rows} lists={lists.isSuccess ? lists.data : undefined} onOpen={onOpen} />}
           </QueryState>
         )}
       </PageBody>
       {creating ? (
-        <NewContactFormDialog lists={lists.data ?? []} onClose={() => setCreating(false)}
+        <NewContactFormDialog lists={lists} onClose={() => setCreating(false)}
           onCreated={(id) => { setCreating(false); onOpen(id) }} />
       ) : null}
     </>

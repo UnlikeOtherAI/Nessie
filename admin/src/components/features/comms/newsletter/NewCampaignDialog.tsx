@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { NEWSLETTER_LIMITS, type CommsContactList, type NewsletterCampaignSummary } from '@nessie/schemas'
+import { NEWSLETTER_LIMITS, type NewsletterCampaignSummary } from '@nessie/schemas'
 
 import { useCreateNewsletterCampaign, useUpdateNewsletterCampaign } from '../../../../facades/comms-newsletter/hooks'
-import { Input, Select } from '../../../shared/FormControls'
+import { Input } from '../../../shared/FormControls'
 import { FormDialog } from '../../../shared/FormDialog'
 import { FormField } from '../../../shared/FormField'
+import { ContactListField, type ContactListsRead } from '../contacts/ContactListField'
 import { useNewsletterRefusal } from './newsletter-errors'
 import { DesignStoreDialog, StartingPoints } from './StartingPoints'
 import { useStartingPoint } from './useStartingPoint'
@@ -13,7 +14,7 @@ import { useStartingPoint } from './useStartingPoint'
 /** New campaign: name, list, and starting point (or full-screen DesignStore step). */
 export const NewCampaignDialog = ({ initialListId, lists, onClose, onCreated, pastCampaigns }: {
   initialListId?: string | null
-  lists: readonly CommsContactList[]
+  lists: ContactListsRead
   onClose: () => void
   onCreated: (id: string) => void
   pastCampaigns: readonly NewsletterCampaignSummary[]
@@ -29,10 +30,13 @@ export const NewCampaignDialog = ({ initialListId, lists, onClose, onCreated, pa
   const [chosenList, setChosenList] = useState<string | null>(initialListId ?? null)
   const [error, setError] = useState('')
   const [attempted, setAttempted] = useState(false)
-  const listId = chosenList === null ? lists[0]?.id ?? '' : lists.some((list) => list.id === chosenList) ? chosenList : ''
+  const options = lists.data ?? []
+  const listId = chosenList === null
+    ? options[0]?.id ?? '' : options.some((list) => list.id === chosenList) ? chosenList : ''
+  const blocked = !lists.isSuccess || starting.pastMissing
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (pending || starting.pastMissing) return
+    if (pending || blocked) return
     setAttempted(true)
     if (!name.trim()) return
     setError('')
@@ -65,7 +69,7 @@ export const NewCampaignDialog = ({ initialListId, lists, onClose, onCreated, pa
       open
       pending={pending}
       size="lg"
-      submitDisabled={starting.pastMissing}
+      submitDisabled={blocked}
       submitLabel={t('new.create')}
       title={t('new.title')}
     >
@@ -74,14 +78,13 @@ export const NewCampaignDialog = ({ initialListId, lists, onClose, onCreated, pa
         <Input autoFocus disabled={pending} maxLength={NEWSLETTER_LIMITS.nameCharacters}
           onChange={(event) => setName(event.target.value)} value={name} />
       </FormField>
-      <FormField help={t('new.listHelp')} label={t('new.list')}>
-        <Select disabled={pending} onChange={(event) => setChosenList(event.target.value)} value={listId}>
-          <option value="">{t('new.listLater')}</option>
-          {lists.map((list) => (
-            <option key={list.id} value={list.id}>{t('new.listOption', { count: list.count, name: list.name })}</option>
-          ))}
-        </Select>
-      </FormField>
+      <ContactListField disabled={pending} help={t('new.listHelp')} label={t('new.list')}
+        onChange={setChosenList} query={lists} value={listId}>
+        <option value="">{t('new.listLater')}</option>
+        {options.map((list) => (
+          <option key={list.id} value={list.id}>{t('new.listOption', { count: list.count, name: list.name })}</option>
+        ))}
+      </ContactListField>
       <StartingPoints {...starting.props} disabled={pending} />
     </FormDialog>
   )

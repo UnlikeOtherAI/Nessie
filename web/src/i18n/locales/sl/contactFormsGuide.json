@@ -24,7 +24,7 @@
   "build": {
     "title": "Sestavite obrazec",
     "steps": [
-      "Pritisnite <strong>Nov stični obrazec</strong>.",
+      "Pritisnite <strong>Nov stični obrazec</strong>. Če se seznami stikov ne naložijo, poskusite znova, ne da bi zaprli okno. Vneseno ime ostane v polju.",
       "Dajte mu <strong>Ime</strong> za svojo ekipo, izberite <strong>Ljudje se pridružijo</strong> (svoj novi seznam ali seznam drugega stičnega obrazca) in <strong>Jezik</strong>, nato pritisnite <strong>Ustvari obrazec</strong>.",
       "Na zavihku <strong>Obrazec</strong> napišite, kaj obrazec pove: naslov, vrstico pod naslovom, gumb in besede, prikazane po pošiljanju. Prazna nastavitev uporabi besede, prikazane sivo.",
       "Nastavite <strong>Polja</strong>. Izberite <strong>Dodaj polje…</strong>, vsakemu polju dajte <strong>Oznako</strong> in <strong>Vrsto</strong>, označite <strong>Obvezno</strong>, če mora biti odgovorjeno, in polja premikajte gor ali dol.",

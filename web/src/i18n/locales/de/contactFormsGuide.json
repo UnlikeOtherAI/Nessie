@@ -24,7 +24,7 @@
   "build": {
     "title": "Ein Formular erstellen",
     "steps": [
-      "Drücken Sie <strong>Neues Kontaktformular</strong>.",
+      "Drücken Sie <strong>Neues Kontaktformular</strong>. Wenn die Kontaktlisten nicht geladen werden, versuchen Sie es erneut, ohne das Fenster zu schließen. Der eingegebene Name bleibt erhalten.",
       "Geben Sie ihm einen <strong>Namen</strong> für Ihr Team, wählen Sie <strong>Personen kommen in</strong> (eine eigene neue Liste oder die Liste eines anderen Kontaktformulars) und die <strong>Sprache</strong>, dann drücken Sie <strong>Formular erstellen</strong>.",
       "Schreiben Sie auf dem Reiter <strong>Formular</strong>, was das Formular sagt: den Titel, die Zeile unter dem Titel, die Schaltfläche und die Worte, die nach dem Senden erscheinen. Eine leere Einstellung verwendet die Worte, die grau angezeigt werden.",
       "Legen Sie die <strong>Felder</strong> fest. Wählen Sie <strong>Feld hinzufügen…</strong>, geben Sie jedem Feld eine <strong>Bezeichnung</strong> und eine <strong>Art</strong>, markieren Sie es als <strong>Erforderlich</strong>, wenn es beantwortet werden muss, und verschieben Sie Felder nach oben oder unten.",

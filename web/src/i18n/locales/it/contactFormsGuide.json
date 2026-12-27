@@ -24,7 +24,7 @@
   "build": {
     "title": "Crea un modulo",
     "steps": [
-      "Premi <strong>Nuovo modulo di contatto</strong>.",
+      "Premi <strong>Nuovo modulo di contatto</strong>. Se gli elenchi di contatti non si caricano, riprova senza chiudere la finestra. Il nome che hai inserito rimane nel campo.",
       "Dagli un <strong>Nome</strong> per il tuo team, scegli <strong>Le persone si iscrivono a</strong> (una propria nuova lista, oppure la lista di un altro modulo di contatto) e la <strong>Lingua</strong>, poi premi <strong>Crea il modulo</strong>.",
       "Nella scheda <strong>Modulo</strong>, scrivi ciò che il modulo dice: il titolo, la riga sotto il titolo, il pulsante e le parole mostrate dopo l’invio. Un’impostazione vuota usa le parole mostrate in grigio.",
       "Imposta i <strong>Campi</strong>. Scegli <strong>Aggiungi un campo…</strong>, dai a ciascun campo un’<strong>Etichetta</strong> e un <strong>Tipo</strong>, contrassegnalo come <strong>Obbligatorio</strong> se deve essere compilato, e sposta i campi su o giù.",

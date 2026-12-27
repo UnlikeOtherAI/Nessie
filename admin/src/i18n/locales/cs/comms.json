@@ -1,4 +1,8 @@
 {
+  "contactLists": {
+    "loading": "Načítají se seznamy kontaktů…",
+    "loadFailed": "Seznamy kontaktů se nepodařilo načíst."
+  },
   "phoneShare": {
     "sms": "Všichni v týmu {{team}} budou moci číst nové SMS na čísle {{number}} a odpovídat na ně. Uvidí také starší SMS s ověřenými externími odesílateli a odpovědi asistenta včetně uvedených volných termínů. Odpovědi hradí tým.",
     "funding": "V části Správa › Telefonní čísla nastavte předplacené kredity a povolte týmu hradit odpovědi agenta. Pak to zkuste znovu.",

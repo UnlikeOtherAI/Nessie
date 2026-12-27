@@ -24,7 +24,7 @@
   "build": {
     "title": "Lag et skjema",
     "steps": [
-      "Trykk på <strong>Nytt kontaktskjema</strong>.",
+      "Trykk på <strong>Nytt kontaktskjema</strong>. Hvis kontaktlistene ikke lastes inn, kan du prøve på nytt uten å lukke vinduet. Navnet du skrev inn, blir stående.",
       "Gi det et <strong>Navn</strong> for teamet ditt, velg <strong>Personer blir med</strong> (en ny egen liste, eller listen til et annet kontaktskjema) og <strong>Språk</strong>, og trykk deretter på <strong>Opprett skjema</strong>.",
       "På fanen <strong>Skjema</strong> skriver du hva skjemaet sier: tittelen, linjen under tittelen, knappen og ordene som vises etter sending. En tom innstilling bruker ordene som vises i grått.",
       "Sett <strong>Felt</strong>. Velg <strong>Legg til et felt…</strong>, gi hvert felt en <strong>Etikett</strong> og en <strong>Type</strong>, merk det <strong>Påkrevd</strong> hvis det må besvares, og flytt feltene opp eller ned.",

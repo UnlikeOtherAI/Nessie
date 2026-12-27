@@ -24,7 +24,7 @@
   "build": {
     "title": "Napravite obrazac",
     "steps": [
-      "Pritisnite <strong>Novi obrazac za kontakt</strong>.",
+      "Pritisnite <strong>Novi obrazac za kontakt</strong>. Ako se liste kontakata ne učitaju, pokušajte ponovo bez zatvaranja prozora. Uneti naziv će ostati u polju.",
       "Dajte mu <strong>Naziv</strong> za vaš tim, izaberite <strong>Ljudi se pridružuju</strong> (sopstvena nova lista ili lista drugog obrasca za kontakt) i <strong>Jezik</strong>, pa pritisnite <strong>Napravi obrazac</strong>.",
       "Na kartici <strong>Obrazac</strong>, napišite šta obrazac kaže: naslov, red ispod naslova, dugme i reči koje se prikazuju posle slanja. Prazno podešavanje koristi reči prikazane sivom bojom.",
       "Podesite <strong>Polja</strong>. Izaberite <strong>Dodaj polje…</strong>, dajte svakom polju <strong>Oznaku</strong> i <strong>Vrstu</strong>, označite <strong>Obavezno</strong> ako mora biti popunjeno, i pomerajte polja gore ili dole.",

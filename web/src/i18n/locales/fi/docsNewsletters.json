@@ -12,7 +12,7 @@
       "<strong>Clients</strong> › <strong>Uutiskirje</strong> sisältää neljä riviä: <strong>Kampanjat</strong>, <strong>Suorituskyky</strong>, <strong>Ilmoittautumislomakkeet</strong> ja <strong>Asetukset</strong>.",
       "Valmiit mallit avautuvat kohdasta <strong>Uusi kampanja</strong> › <strong>Aloita</strong> › <strong>Mallit</strong>, ja luonnoksessa, jossa ei vielä ole sähköpostia, kohdasta <strong>Kirjoita sähköposti</strong>.",
       "<strong>Clients</strong> › <strong>Kontaktit</strong> › <strong>Yhteydenottolomakkeet</strong> sisältää lomakkeet, joiden kautta ihmiset kirjoittavat sinulle.",
-      "Avaa kontaktilista ja paina <strong>Lähetä uutiskirje tälle listalle</strong> tai <strong>Ilmoittautumislomake tälle listalle</strong>, jolloin lista on jo valittu."
+      "Avaa kontaktilista ja paina <strong>Lähetä uutiskirje tälle listalle</strong> tai <strong>Ilmoittautumislomake tälle listalle</strong>, jolloin lista on jo valittu. Jos yhteystietoluettelot eivät lataudu, yritä uudelleen sulkematta ikkunaa. Kirjoittamasi nimi säilyy."
     ]
   },
   "before": {

@@ -24,7 +24,7 @@
   "build": {
     "title": "Ndërto një formular",
     "steps": [
-      "Shtyp <strong>Formular i ri kontakti</strong>.",
+      "Shtyp <strong>Formular i ri kontakti</strong>. Nëse listat e kontakteve nuk ngarkohen, provoni përsëri pa e mbyllur dritaren. Emri që keni shkruar do të mbetet në fushë.",
       "Jepi një <strong>Emër</strong> për ekipin tënd, zgjidh <strong>Personat bashkohen</strong> (listën e vet të re, ose listën e një formulari tjetër kontakti) dhe <strong>Gjuhën</strong>, pastaj shtyp <strong>Krijo formularin</strong>.",
       "Te skeda <strong>Formulari</strong>, shkruaj atë që thotë formulari: titullin, rreshtin nën titull, butonin dhe fjalët që shfaqen pas dërgimit. Një cilësim bosh përdor fjalët e shfaqura me gri.",
       "Vendos <strong>Fushat</strong>. Zgjidh <strong>Shto një fushë…</strong>, jepi çdo fushe një <strong>Etiketë</strong> dhe <strong>Lloj</strong>, shëno <strong>E detyrueshme</strong> nëse duhet të plotësohet, dhe lëviz fushat lart ose poshtë.",

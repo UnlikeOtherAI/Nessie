@@ -24,7 +24,7 @@
   "build": {
     "title": "Vytvorenie formulára",
     "steps": [
-      "Stlačte <strong>Nový kontaktný formulár</strong>.",
+      "Stlačte <strong>Nový kontaktný formulár</strong>. Ak sa zoznamy kontaktov nenačítajú, skúste to znova bez zatvorenia okna. Zadaný názov zostane v poli.",
       "Dajte mu <strong>Názov</strong> pre váš tím, vyberte <strong>Ľudia sa pripájajú</strong> (vlastný nový zoznam alebo zoznam iného kontaktného formulára) a <strong>Jazyk</strong> a potom stlačte <strong>Vytvoriť formulár</strong>.",
       "Na karte <strong>Formulár</strong> napíšte, čo formulár hovorí: nadpis, riadok pod nadpisom, tlačidlo a slová zobrazené po odoslaní. Prázdne nastavenie použije slová zobrazené sivou.",
       "Nastavte <strong>Polia</strong>. Vyberte <strong>Pridať pole…</strong>, každému poľu dajte <strong>Popis</strong> a <strong>Druh</strong>, označte ho ako <strong>Povinné</strong>, ak musí byť vyplnené, a polia posúvajte nahor alebo nadol.",
