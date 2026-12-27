@@ -106,7 +106,7 @@
       "title": "Skriv och publicera ett dokument",
       "steps": [
         "Öppna dokumentet och tryck på <strong>Redigera</strong>. Skärmläsare känner igen den sparade texten som ett dokument och redigeraren som ett textfält.",
-        "Skriv. I ett dokument som redan finns sparas dina ändringar medan du skriver. Ange en titel på 1 till 240 tecken innan du avslutar redigeringen. En versionskommentar får innehålla högst 1 000 tecken.",
+        "Skriv. I ett dokument som redan finns sparas dina ändringar medan du skriver. Ange en titel på 1 till 240 tecken innan du avslutar redigeringen. En versionskommentar får innehålla högst 1 000 tecken. Om någon annan sparar först väntar du tills ändringarna har lästs in. Försök igen vid behov.",
         "Tryck på <strong>Publicera</strong> när det är klart för andra, eller behåll det som utkast. Tryck på <strong>Klar</strong> för att sluta redigera. Om den sista sparningen misslyckas förblir redigeraren öppen så att du kan försöka igen."
       ],
       "items": [

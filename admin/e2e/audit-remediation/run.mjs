@@ -48,9 +48,18 @@ creation.pages.set(EXISTING, { ...space, id: EXISTING, spaceId: CREATION_SPACE, 
   latestVersion: version, publishedVersion: version, publishedVersionId: version.id, status: 'published',
   sourceRef: '', visibilityReason: '', policyChainTrace: [] })
 const unexpected = [], serverErrors = [], results = [], attachmentReads = [], patches = []
+const pageReads = { count: 0, refused: false }
 let holdDocument = false, held = null, admin, browser
 const api = createServer((request, response) => { void (async () => {
   const path = new URL(request.url, 'http://fixture').pathname
+  if (request.method === 'GET' && path === `/api/v1/knowledge/pages/${EXISTING}`) {
+    pageReads.count++
+    if (pageReads.refused) {
+      response.writeHead(503, { 'content-type': 'application/json' })
+      response.end(JSON.stringify({ error: { code: 'FAILED', message: 'Page unavailable' } }))
+      return
+    }
+  }
   if (request.method === 'PATCH' && path === `/api/v1/knowledge/pages/${EXISTING}`) {
     const body = await readBody(request)
     const ifMatch = request.headers['if-match']
@@ -157,7 +166,7 @@ try {
       assert.equal(await page.getByText('Couldn’t load attachments.', { exact: true }).count(), 0)
       assert.equal(await page.getByRole('button', { name: 'Add attachment', exact: true }).isEnabled(), true)
       await shot('standalone-attachments-empty')
-      await verifyExistingDocumentSaveOwnership({ page, shot, patches: () => patches,
+      await verifyExistingDocumentSaveOwnership({ page, pageReads, shot, patches: () => patches,
         bumpRevision: (title) => {
           const record = creation.pages.get(EXISTING); record.title = title; record.revision++
         },

@@ -21,6 +21,7 @@ export type PageEditorChromeProps = {
   overlay?: ReactNode
   page?: KnowledgePageRecord | null
   pages: KnowledgePageRecord[]
+  reloading?: boolean
   screen?: boolean
   showChangeComment: boolean
   showLocation: boolean
@@ -50,6 +51,7 @@ export const PageEditorChrome = ({
   overlay,
   page,
   pages,
+  reloading,
   screen = false,
   showChangeComment,
   showLocation,
@@ -97,6 +99,7 @@ export const PageEditorChrome = ({
         overlay={overlay}
         page={page}
         pages={pages}
+        reloading={reloading}
         showChangeComment={showChangeComment}
         spaceName={spaceName}
         titleError={titleError}

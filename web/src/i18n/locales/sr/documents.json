@@ -106,7 +106,7 @@
       "title": "Napišite i objavite dokument",
       "steps": [
         "Otvorite dokument i pritisnite <strong>Izmeni</strong>. Čitači ekrana prepoznaju sačuvani tekst kao dokument, a uređivač kao polje za tekst.",
-        "Pišite. U dokumentu koji već postoji, vaše izmene se čuvaju dok kucate. Pre završetka uređivanja unesite naslov od 1 do 240 znakova. Komentar verzije može imati do 1.000 znakova.",
+        "Pišite. U dokumentu koji već postoji, vaše izmene se čuvaju dok kucate. Pre završetka uređivanja unesite naslov od 1 do 240 znakova. Komentar verzije može imati do 1.000 znakova. Ako neko drugi prvi sačuva dokument, sačekajte da se učitaju njegove izmene. Po potrebi pokušajte ponovo.",
         "Pritisnite <strong>Objavi</strong> kada je spreman za druge, ili ga ostavite kao nacrt. Pritisnite <strong>Gotovo</strong> da prestanete da menjate. Ako poslednje čuvanje ne uspe, uređivač ostaje otvoren pa možete pokušati ponovo."
       ],
       "items": [

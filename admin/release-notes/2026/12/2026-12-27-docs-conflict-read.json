@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry loading a newer document",
+  "changes": [
+    "If someone else saved first and their changes couldn’t load, press Retry to fetch the newer document. Editing resumes when it arrives."
+  ]
+}

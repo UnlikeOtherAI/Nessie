@@ -36,7 +36,6 @@ export const NoteView = ({ onGone, page, panel, shelf, targetSpaceId }: {
   targetSpaceId: string | undefined
 }) => {
   const { t } = useTranslation('family-notes')
-  const { t: common } = useTranslation('common')
   const formId = useId()
   const editor = usePageAutosave({ labelsEditable: false, page, summaryOf: noteLine })
   const transfer = useTransferPages()
@@ -104,8 +103,8 @@ export const NoteView = ({ onGone, page, panel, shelf, targetSpaceId }: {
         titleAside={(
           <div className="fnote-note-status">
             <SaveStatus
-              error={editor.conflict ? common('autosave.conflict') : null}
-              onRetry={editor.conflict ? undefined : editor.retry}
+              error={editor.failure}
+              onRetry={editor.retry}
               state={editor.conflict ? 'failed' : editor.state}
             />
             <PresenceStrip presence={editor.presence} />
@@ -136,6 +135,7 @@ export const NoteView = ({ onGone, page, panel, shelf, targetSpaceId }: {
           pages={[]}
           // A family writes with bold, italic, headings, lists, quotes and links: no code or page links.
           plainFormatting
+          reloading={editor.reloading}
           showChangeComment={false}
           spaceName={t(`shelf.${shelf}.title`)}
           titleError={editor.titleError}

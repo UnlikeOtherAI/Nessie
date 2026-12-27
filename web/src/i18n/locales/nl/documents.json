@@ -106,7 +106,7 @@
       "title": "Een document schrijven en publiceren",
       "steps": [
         "Open het document en druk op <strong>Bewerken</strong>. Schermlezers herkennen de opgeslagen tekst als document en de editor als tekstvak.",
-        "Schrijf. In een bestaand document worden je wijzigingen opgeslagen terwijl je typt. Voer een titel van 1 tot 240 tekens in voordat je klaar bent met bewerken. Een versieopmerking mag maximaal 1.000 tekens bevatten.",
+        "Schrijf. In een bestaand document worden je wijzigingen opgeslagen terwijl je typt. Voer een titel van 1 tot 240 tekens in voordat je klaar bent met bewerken. Een versieopmerking mag maximaal 1.000 tekens bevatten. Als iemand anders eerder opslaat, wacht dan tot de wijzigingen zijn geladen. Probeer het zo nodig opnieuw.",
         "Druk op <strong>Publiceren</strong> als het klaar is voor anderen, of bewaar het als concept. Druk op <strong>Klaar</strong> om te stoppen met bewerken. Als het opslaan aan het einde mislukt, blijft de editor open zodat je het opnieuw kunt proberen."
       ],
       "items": [

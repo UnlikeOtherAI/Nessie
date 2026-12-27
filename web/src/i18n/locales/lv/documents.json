@@ -106,7 +106,7 @@
       "title": "Uzrakstiet un publicējiet dokumentu",
       "steps": [
         "Atveriet dokumentu un nospiediet <strong>Rediģēt</strong>. Ekrānlasītāji saglabāto tekstu atpazīst kā dokumentu, bet redaktoru kā teksta lauku.",
-        "Rakstiet. Esošā dokumentā jūsu izmaiņas saglabājas, kamēr rakstāt. Pirms rediģēšanas pabeigšanas ievadiet nosaukumu no 1 līdz 240 rakstzīmēm. Versijas komentārā var būt līdz 1000 rakstzīmēm.",
+        "Rakstiet. Esošā dokumentā jūsu izmaiņas saglabājas, kamēr rakstāt. Pirms rediģēšanas pabeigšanas ievadiet nosaukumu no 1 līdz 240 rakstzīmēm. Versijas komentārā var būt līdz 1000 rakstzīmēm. Ja kāds cits saglabā dokumentu pirmais, pagaidiet, līdz tiek ielādētas viņa izmaiņas. Ja vajag, mēģiniet vēlreiz.",
         "Nospiediet <strong>Publicēt</strong>, kad tas ir gatavs citiem, vai paturiet to kā melnrakstu. Nospiediet <strong>Gatavs</strong>, lai pārtrauktu rediģēšanu. Ja pēdējā saglabāšana neizdodas, redaktors paliek atvērts un varat mēģināt vēlreiz."
       ],
       "items": [

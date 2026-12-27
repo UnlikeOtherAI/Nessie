@@ -106,7 +106,7 @@
       "title": "Write and publish a document",
       "steps": [
         "Open the document and press <strong>Edit</strong>. Screen readers identify the saved text as a document and the editor as a text box.",
-        "Write. In a document that already exists, your changes save as you type. Before you finish editing, enter a title of 1 to 240 characters. A version comment can contain up to 1,000 characters.",
+        "Write. In a document that already exists, your changes save as you type. Before you finish editing, enter a title of 1 to 240 characters. A version comment can contain up to 1,000 characters. If someone else saves first, wait for their changes to load. Retry if needed.",
         "Press <strong>Publish</strong> when it is ready for others, or keep it as a draft. Press <strong>Done</strong> to stop editing. If the final save fails, the editor stays open so you can try again."
       ],
       "items": [

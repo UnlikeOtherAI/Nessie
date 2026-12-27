@@ -63,6 +63,8 @@ explicit dummy database; this is not PostgreSQL authority proof.
   every save, a late acknowledgment that never draws back newer words, a stale
   save that reloads the page with "Updated by someone else just now", and
   "Name this version…" and Done each sending `version: true`.
+  A second conflict refuses the replacement read. The form must wait until
+  Retry reads the new revision, with no repeat of the rejected PATCH.
 - The Project Docs browser journey covers the final write at both widths.
   Columns holds and refuses the first seal, then checks Retry against the
   same body and If-Match. List accepts a held write after a second edit,

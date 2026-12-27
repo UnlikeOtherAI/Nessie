@@ -106,7 +106,7 @@
       "title": "Shkruani dhe publikoni një dokument",
       "steps": [
         "Hapni dokumentin dhe shtypni <strong>Redakto</strong>. Lexuesit e ekranit e njohin tekstin e ruajtur si dokument dhe redaktuesin si kuti teksti.",
-        "Shkruani. Në një dokument që ekziston, ndryshimet ruhen ndërsa shkruani. Para se të përfundoni redaktimin, vendosni një titull me 1 deri në 240 karaktere. Komenti i versionit mund të përmbajë deri në 1 000 karaktere.",
+        "Shkruani. Në një dokument që ekziston, ndryshimet ruhen ndërsa shkruani. Para se të përfundoni redaktimin, vendosni një titull me 1 deri në 240 karaktere. Komenti i versionit mund të përmbajë deri në 1 000 karaktere. Nëse dikush tjetër e ruan dokumentin para jush, prisni të ngarkohen ndryshimet e tij. Nëse është nevoja, provoni përsëri.",
         "Shtypni <strong>Publiko</strong> kur është gati për të tjerët, ose mbajeni si draft. Shtypni <strong>Gati</strong> për të ndaluar redaktimin. Nëse ruajtja e fundit dështon, redaktori mbetet i hapur që të mund të provoni përsëri."
       ],
       "items": [
