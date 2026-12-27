@@ -22,25 +22,31 @@ export function useStatusesList() {
   const [createOpen, setCreateOpen] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
   const pagination = useClientPagination(statusRows, 'statuses', statusesListStore)
+  // Quick add reuses a matching status. Wait for the read after a write too,
+  // or the previous list can make the same preset look new a second time.
+  const busy = !statuses.isSuccess || statuses.fetchStatus !== 'idle'
+    || createStatus.isPending || activateStatus.isPending || clearActiveStatus.isPending
 
   const quickAdd = async (emoji: string, label: string) => {
+    if (busy) return
     setActionError(null)
+    let statusId = statusRows.find((status) => status.emoji === emoji && status.label === label)?.id
     try {
-      const existing = statusRows.find((status) => status.emoji === emoji && status.label === label)
-      const statusId = existing?.id ?? (await createStatus.mutateAsync({ emoji, label })).id
+      statusId ??= (await createStatus.mutateAsync({ emoji, label })).id
       await activateStatus.mutateAsync(statusId)
-    } catch (error) {
-      setActionError(error instanceof Error ? error.message : t('statuses.createFailed'))
+    } catch {
+      setActionError(t(statusId ? 'statuses.saveFailed' : 'statuses.createFailed'))
     }
   }
 
   const changeActive = async (statusId?: string) => {
+    if (busy) return
     setActionError(null)
     try {
       if (statusId) await activateStatus.mutateAsync(statusId)
       else await clearActiveStatus.mutateAsync()
-    } catch (error) {
-      setActionError(error instanceof Error ? error.message : t('statuses.clearFailed'))
+    } catch {
+      setActionError(t(statusId ? 'statuses.saveFailed' : 'statuses.clearFailed'))
     }
   }
 
@@ -57,7 +63,6 @@ export function useStatusesList() {
     ['🌴', t('statuses.presetVacation')],
   ] as const
   const open = (id: string) => void navigate(settingsPath(`/settings/status/${id}`))
-  const busy = createStatus.isPending || activateStatus.isPending || clearActiveStatus.isPending
   return {
     t, statuses, pageRows: pagination.pageRows, busy, open, actionError, quickAdd, changeActive, footer, presets,
     createOpen, setCreateOpen,

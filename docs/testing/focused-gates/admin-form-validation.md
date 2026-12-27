@@ -47,6 +47,12 @@ changes during a pending save, and retry after refusal. An upload or
 publication failure after creation must reuse the draft ID. The browser
 journey intercepts image uploads and the fixture records each write locally.
 
+Run `node admin/e2e/form-validation-settings/run.mjs --surface=status-list`
+for the standalone Status page and its section in Profile. A refused read
+must not offer Quick add against an unknown list. Retry, choose In a meeting
+and check that the existing status is activated once. The refused refresh
+keeps the row and disables changes until Retry succeeds. Compare `&list=empty`.
+
 Run `node admin/e2e/form-validation-settings/run.mjs --surface=status-schedule`
 to check the web weekly picker in Los Angeles time. Monday through Friday
 must correspond to days 1 through 5. When the fixture refuses Wednesday once,

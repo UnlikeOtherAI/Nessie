@@ -228,7 +228,7 @@
       ],
       "steps": [
         "Ava oma konto menüü ja vali <strong>Seadista olek</strong>, või <strong>Muuda olekuid</strong>, kui sul juba on üks. Võid avada ka <strong>Sinu seaded</strong> → <strong>Olek</strong>.",
-        "Tavalise oleku jaoks vajuta <strong>Kiirlisa</strong> kõrval <strong>Koosolekul</strong>, <strong>Haige</strong> või <strong>Puhkus</strong>. See luuakse ja lülitatakse sisse.",
+        "Tavalise oleku jaoks vajuta <strong>Kiirlisa</strong> kõrval <strong>Koosolekul</strong>, <strong>Haige</strong> või <strong>Puhkus</strong>. Kui oled selle oleku juba salvestanud, lülitab Nessie selle sisse. Kui loendit ei laadita, vali esmalt <strong>Retry</strong>.",
         "Oma oleku jaoks vajuta <strong>Uus olek</strong>, vali <strong>Ikoon</strong>, kirjuta <strong>Silt</strong> ja vajuta <strong>Lisa olek</strong>.",
         "Oleku lehel vali <strong>Tühjenda automaatselt</strong>: <strong>Mitte kunagi</strong> või aeg 15 minutist 24 tunnini. Uus olek tühjeneb pärast 1 tundi.",
         "Et see näha oleks, lülita sisse <strong>Aktiivne</strong>."

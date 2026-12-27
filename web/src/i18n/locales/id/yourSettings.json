@@ -228,7 +228,7 @@
       ],
       "steps": [
         "Buka menu akun Anda dan pilih <strong>Atur status</strong>, atau <strong>Ubah status</strong> setelah Anda memilikinya. Anda juga dapat membuka <strong>Pengaturan Anda</strong> → <strong>Status</strong>.",
-        "Untuk status yang umum, tekan <strong>Sedang rapat</strong>, <strong>Sakit</strong>, atau <strong>Libur</strong> di samping <strong>Tambah cepat</strong>. Status itu dibuat dan langsung dinyalakan.",
+        "Untuk status yang umum, tekan <strong>Sedang rapat</strong>, <strong>Sakit</strong>, atau <strong>Libur</strong> di samping <strong>Tambah cepat</strong>. Jika Anda sudah menyimpan status itu, Nessie mengaktifkannya. Jika daftar gagal dimuat, pilih <strong>Coba lagi</strong> terlebih dahulu.",
         "Untuk status Anda sendiri, tekan <strong>Status baru</strong>, pilih <strong>Ikon</strong>, ketik <strong>Label</strong>, lalu tekan <strong>Tambah status</strong>.",
         "Di halaman status, pilih <strong>Hapus otomatis</strong>: <strong>Tidak pernah</strong>, atau waktu dari 15 menit sampai 24 jam. Status baru diatur untuk dihapus setelah 1 jam.",
         "Nyalakan <strong>Aktif</strong> untuk menampilkannya."

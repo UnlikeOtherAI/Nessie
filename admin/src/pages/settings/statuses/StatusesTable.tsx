@@ -6,6 +6,7 @@ import { DataTable } from '../../../components/shared/DataTable'
 import { describeStatusPlansBriefly } from '../../../components/features/statuses/status-presentation'
 
 type StatusesTableProps = {
+  disabled: boolean
   emptyMessage: string
   isLoading: boolean
   onActivate: (statusId: string) => void
@@ -15,7 +16,7 @@ type StatusesTableProps = {
 }
 
 export const StatusesTable = ({
-  emptyMessage, isLoading, onActivate, onClear, onOpen, statuses,
+  disabled, emptyMessage, isLoading, onActivate, onClear, onOpen, statuses,
 }: StatusesTableProps) => {
   const { t } = useTranslation('settings')
   const plans = (status: UserStatusRecord) => status.isActive
@@ -42,6 +43,7 @@ export const StatusesTable = ({
         <span className="flex" onClick={(event) => event.stopPropagation()}>
           <Switch
             checked={status.isActive}
+            disabled={disabled}
             label={t(status.isActive ? 'statuses.cancel' : 'statuses.activate')}
             onChange={(next) => (next ? onActivate(status.id) : onClear())}
           />

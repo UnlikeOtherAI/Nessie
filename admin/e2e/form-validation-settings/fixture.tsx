@@ -12,6 +12,7 @@ import { LoginPage } from '../../src/pages/LoginPage'
 import { TelephoneProfileSection } from '../../src/pages/settings/TelephoneProfileSection'
 import { ApnsCard } from '../../src/pages/settings/push/ApnsCard'
 import { FcmCard } from '../../src/pages/settings/push/FcmCard'
+import { StatusesPage, StatusesSection } from '../../src/pages/settings/StatusesPage'
 import { CreateStatusDialog } from '../../src/pages/settings/statuses/CreateStatusDialog'
 import { StatusScheduleForm } from '../../src/pages/settings/statuses/StatusScheduleForm'
 import type { UserStatusRecord } from '../../src/lib/api-client'
@@ -31,7 +32,8 @@ const ids = {
   team: '78000000-0000-4000-8000-000000000003',
   status: '78000000-0000-4000-8000-000000000004',
 }
-const surface = new URLSearchParams(location.search).get('surface') ?? 'secrets'
+const params = new URLSearchParams(location.search)
+const surface = params.get('surface') ?? 'secrets'
 const calls: Array<{ body?: unknown; path: string }> = []
 const me = surface === 'telephone' || surface === 'team-create' ? {
   auth: { providerId: surface === 'telephone' ? 'uoa' : 'local', providerType: surface === 'telephone' ? 'uoa' : 'local' },
@@ -50,6 +52,15 @@ const status: UserStatusRecord = {
   label: 'Focused', manualExpiresAt: null, organizationId: ids.organization, rules: [], schedules: [],
   updatedAt: '2026-10-01T00:00:00.000Z', userId: ids.user,
 }
+const statusPath = '/api/v1/identity/statuses'
+const statusList = { reads: 0, writes: [] as string[], active: false }
+const readStatuses = () => {
+  if (surface !== 'status-list' || params.get('list') === 'empty') return []
+  statusList.reads += 1
+  // First load and the refresh after activating an existing preset both fail once.
+  if (statusList.reads === 1 || statusList.reads === 3) throw new Error('Status read refused')
+  return [{ ...status, emoji: '📅', label: 'In a meeting', activeNow: statusList.active, isActive: statusList.active }]
+}
 const api = {
   get: async (path: string) => {
     calls.push({ path })
@@ -59,12 +70,19 @@ const api = {
     }
     if (path === '/api/v1/comms/voice/telephone/profile') return { canVerify: true, phone: null }
     if (path === '/api/v1/comms/voice/telephone/calls') return { calls: [] }
-    if (path === '/api/v1/identity/statuses') return []
+    if (path === statusPath) return readStatuses()
     if (path === '/api/v1/identity/themes') return { organization: null, team: null }
     return []
   },
   getPage: async () => ({ data: [], meta: { hasMore: false, nextCursor: null, total: 0 } }),
-  post: async (path: string, body?: unknown) => { calls.push({ body, path }); return {} },
+  post: async (path: string, body?: unknown) => {
+    calls.push({ body, path })
+    if (surface === 'status-list') {
+      statusList.writes.push(path)
+      if (path === `${statusPath}/${ids.status}/activate`) statusList.active = true
+    }
+    return {}
+  },
   postPage: async () => ({ data: [], meta: { hasMore: false, nextCursor: null, total: 0 } }),
   put: async (path: string, body?: unknown) => { calls.push({ body, path }); return {} },
   patch: async (path: string, body?: unknown) => { calls.push({ body, path }); return {} },
@@ -110,13 +128,14 @@ const Screen = () => {
   if (surface === 'telephone') return <TelephoneProfileSection />
   if (surface === 'apns') return <ApnsCard status={{ configured: false }} />
   if (surface === 'fcm') return <FcmCard status={{ configured: false }} />
+  if (surface === 'status-list') return params.get('frame') === 'section' ? <StatusesSection /> : <StatusesPage />
   if (surface === 'status-create') return <CreateStatusDialog onClose={() => undefined} open />
   if (surface === 'status-schedule') return <StatusScheduleForm createSchedule={scheduleMutation as never}
     deleteSchedule={scheduleMutation as never} selectedStatus={status} />
   return <p>Unknown fixture surface: {surface}</p>
 }
 
-Object.assign(window, { formValidationFixture: { calls } })
+Object.assign(window, { formValidationFixture: { calls, statusList } })
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
 })
