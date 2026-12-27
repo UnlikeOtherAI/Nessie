@@ -94,7 +94,7 @@
         "Se <strong>Acesso automático à equipe após o início de sessão</strong> aparecer em <strong>Administração</strong> → <strong>Pessoas</strong>, você poderá usar um domínio de e-mail corporativo verificado para adicionar pessoas às equipes quando elas iniciarem sessão."
       ],
       "steps": [
-        "Como administrador da organização, pressione <strong>Adicionar um domínio</strong> e informe um domínio controlado pela sua organização.",
+        "Como administrador da organização, introduza um domínio de email que a organização controle, como example.com. Selecione <strong>Adicionar um domínio</strong>.",
         "Adicione o registro TXT fornecido pelo Nessie ao seu DNS. Pressione <strong>Verificar DNS agora</strong> e verifique novamente pelo menos dez minutos depois.",
         "Escolha <strong>Equipes às quais adicionar pessoas</strong>. Ative <strong>Adicionar automaticamente pessoas de [domínio]</strong> e confirme com <strong>Ativar e adicionar pessoas</strong>."
       ],

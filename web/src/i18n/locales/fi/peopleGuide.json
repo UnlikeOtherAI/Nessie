@@ -94,7 +94,7 @@
         "Jos <strong>Automaattinen tiimin käyttöoikeus kirjautumisen jälkeen</strong> näkyy kohdassa <strong>Järjestelmänvalvoja</strong> → <strong>Ihmiset</strong>, voit käyttää vahvistettua yrityksen sähköpostin verkkotunnusta lisätäksesi ihmisiä tiimeihin heidän kirjautuessaan sisään."
       ],
       "steps": [
-        "Paina organisaation järjestelmänvalvojana <strong>Lisää verkkotunnus</strong> ja anna organisaatiosi hallitsema verkkotunnus.",
+        "Kirjoita organisaation ylläpitäjänä organisaatiosi hallinnoima sähköpostin verkkotunnus, esimerkiksi example.com. Valitse <strong>Lisää verkkotunnus</strong>.",
         "Lisää Nessien antama TXT-tietue DNS:ään. Paina <strong>Tarkista DNS nyt</strong> ja tarkista sitten uudelleen vähintään kymmenen minuutin kuluttua.",
         "Valitse <strong>Tiimit, joihin voit lisätä ihmisiä</strong>. Ota käyttöön <strong>Lisää ihmisiä verkkotunnuksesta [domain] automaattisesti</strong> ja vahvista valitsemalla <strong>Ota käyttöön ja lisää ihmisiä</strong>."
       ],

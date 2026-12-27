@@ -94,7 +94,7 @@
         "<strong>관리자</strong> → <strong>사람</strong> 아래에 <strong>로그인 후 자동 팀 액세스</strong>가 표시되면 확인된 회사 이메일 도메인을 사용해 로그인할 때 사람을 팀에 추가할 수 있습니다."
       ],
       "steps": [
-        "조직 관리자로서 <strong>도메인 추가</strong>를 누르고 조직이 관리하는 도메인을 입력하세요.",
+        "조직 관리자로서 조직이 관리하는 이메일 도메인(예: example.com)을 입력하고 <strong>도메인 추가</strong>를 선택하세요.",
         "Nessie가 제공하는 TXT 레코드를 DNS에 추가하세요. <strong>지금 DNS 확인</strong>을 누른 다음 최소 10분 후 다시 확인하세요.",
         "<strong>사람을 추가할 팀</strong>을 선택하세요. <strong>[도메인]에서 사람 자동 추가</strong>를 켜고 <strong>켜고 사람 추가</strong>로 확인하세요."
       ],

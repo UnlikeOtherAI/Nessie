@@ -94,7 +94,7 @@
         "Στα ελληνικά: If <strong>Automatic team access after sign-in</strong> appears under <strong>Admin</strong> → <strong>People</strong>, you can use a verified company email domain to add people to teams when they sign in."
       ],
       "steps": [
-        "Ως διαχειριστής οργανισμού, πατήστε <strong>Προσθήκη τομέα</strong> και εισαγάγετε έναν τομέα που ελέγχει ο οργανισμός σας.",
+        "Ως διαχειριστής του οργανισμού, πληκτρολογήστε έναν τομέα email που ελέγχει ο οργανισμός σας, όπως example.com. Επιλέξτε <strong>Προσθήκη τομέα</strong>.",
         "Στα ελληνικά: Add the TXT record Nessie gives you to your DNS. Press <strong>Check DNS now</strong>, then check again at least ten minutes later.",
         "Στα ελληνικά: Choose <strong>Teams to add people to</strong>. Turn on <strong>Add people from [domain] automatically</strong> and confirm with <strong>Turn on and add people</strong>."
       ],

@@ -94,7 +94,7 @@
         "Ja sadaļā <strong>Admin</strong> → <strong>People</strong> parādās <strong>Automatic team access after sign-in</strong>, varat izmantot verificētu uzņēmuma e-pasta domēnu, lai cilvēkus pievienotu komandām, kad viņi piesakās."
       ],
       "steps": [
-        "Kā organizācijas administrators nospiediet <strong>Add a domain</strong> un ievadiet domēnu, ko kontrolē jūsu organizācija.",
+        "Kā organizācijas administrators ievadiet organizācijas pārvaldītu e-pasta domēnu, piemēram, example.com. Izvēlieties <strong>Pievienot domēnu</strong>.",
         "Pievienojiet Nessie piešķirto TXT ierakstu savam DNS. Nospiediet <strong>Check DNS now</strong> un pēc tam pārbaudiet vēlreiz vismaz pēc desmit minūtēm.",
         "Izvēlieties <strong>Teams to add people to</strong>. Ieslēdziet <strong>Add people from [domain] automatically</strong> un apstipriniet ar <strong>Turn on and add people</strong>."
       ],

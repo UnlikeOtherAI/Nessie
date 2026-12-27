@@ -94,7 +94,7 @@
         "Se <strong>Automatic team access after sign-in</strong> appare sotto <strong>Admin</strong> → <strong>People</strong>, puoi usare un dominio di email aziendale verificato per aggiungere persone ai team quando accedono."
       ],
       "steps": [
-        "Come amministratore dell'organizzazione, premere <strong>Add a domain</strong> e inserire un dominio che la tua organizzazione controlla.",
+        "Come amministratore, inserisci un dominio email controllato dalla tua organizzazione, ad esempio example.com. Seleziona <strong>Aggiungi dominio</strong>.",
         "Aggiungere il record TXT che Nessie ti fornisce al tuo DNS. Premere <strong>Check DNS now</strong>, poi verificare di nuovo almeno dieci minuti dopo.",
         "Scegliere <strong>Teams to add people to</strong>. Attivare <strong>Add people from [domain] automatically</strong> e confermare con <strong>Turn on and add people</strong>."
       ],

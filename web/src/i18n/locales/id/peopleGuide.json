@@ -94,7 +94,7 @@
         "Jika <strong>Akses tim otomatis setelah login</strong> muncul di bawah <strong>Admin</strong> → <strong>Orang</strong>, Anda dapat menggunakan domain email perusahaan yang terverifikasi untuk menambahkan orang ke tim saat mereka login."
       ],
       "steps": [
-        "Sebagai administrator organisasi, tekan <strong>Tambah domain</strong> lalu masukkan domain yang dikendalikan organisasi Anda.",
+        "Sebagai administrator organisasi, masukkan domain email yang dikelola organisasi Anda, seperti example.com. Pilih <strong>Tambah domain</strong>.",
         "Tambahkan catatan TXT yang diberikan Nessie ke DNS Anda. Tekan <strong>Periksa DNS sekarang</strong>, lalu periksa lagi setidaknya sepuluh menit kemudian.",
         "Pilih <strong>Tim untuk menambahkan orang</strong>. Aktifkan <strong>Tambahkan orang dari [domain] secara otomatis</strong> lalu konfirmasi dengan <strong>Aktifkan dan tambahkan orang</strong>."
       ],

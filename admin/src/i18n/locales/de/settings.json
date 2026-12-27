@@ -1483,6 +1483,7 @@
     "addDomainTitle": "Domain hinzufügen",
     "emailDomain": "E-Mail-Domain",
     "domainRequired": "Geben Sie eine E-Mail-Domain ein.",
+    "domainInvalid": "Geben Sie eine vollständige E-Mail-Domain ein, die Ihre Organisation verwaltet, zum Beispiel example.com.",
     "adding": "Wird hinzugefügt…",
     "domains": "Domains",
     "noDomains": "Noch keine Domains",

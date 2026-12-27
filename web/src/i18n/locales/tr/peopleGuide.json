@@ -94,7 +94,7 @@
         "Eğer <strong>Automatic ekip erişim after sign-içinde</strong> appears under <strong>yönetici</strong> → <strong>kişiler</strong>, siz ebilir use bir verified company e-posta domain içiçinde ekle kişiler içiçinde teams when they sign içinde."
       ],
       "steps": [
-        "As bir kuruluş administrator, press <strong>Ekleyin bir domain</strong> ve enter bir domain sizin kuruluş controls.",
+        "Kuruluş yöneticisi olarak kuruluşunuzun denetlediği bir e-posta alan adı girin (örneğin example.com). <strong>Alan adı ekle</strong>’yi seçin.",
         "Ekleyin TXT record Nessie gives siz içiçinde sizin DNS. Basın <strong>Kontrol edin DNS now</strong>, then check again at least ten minutes later.",
         "Seçiçinde <strong>Teams içiçinde ekle kişiler içiçinde</strong>. Açın <strong>Ekleyin kişiler şuradan [domain] automatically</strong> ve confirm ile <strong>Açın ve ekle kişiler</strong>."
       ],

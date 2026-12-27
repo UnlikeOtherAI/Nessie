@@ -28,7 +28,7 @@ struct OrgAutomaticMembership: View {
       let manages = data["permissions"]["manageDomains"].yes
       let domains = data["domains"].items
       OrgNote(adminText("settings.automaticMembership.lede"))
-      OrgProblem(action: action)
+      if !manages || !action.domainRejected { OrgProblem(action: action) }
       if manages {
         OrgProvisioning(session: session, action: action, enabled: data["provisioningEnabled"].yes, reload: reload)
         OrgNewDomain(session: session, action: action, reload: reload)
@@ -60,6 +60,8 @@ struct OrgAutomaticMembership: View {
 }
 
 extension OrgAction {
+  fileprivate var domainRejected: Bool { failure?.code == "AUTOMATIC_MEMBERSHIP_DOMAIN_REJECTED" }
+
   /// One change to automatic access, read back afterwards.
   func membership(
     _ session: AdminSession, _ reload: @escaping () -> Void, _ work: @escaping @MainActor () async throws -> Void
@@ -110,22 +112,30 @@ private struct OrgNewDomain: View {
   @ObservedObject var action: OrgAction
   let reload: () -> Void
   @State private var domain = ""
-  @State private var missing = false
+  @State private var domainError: String?
 
   var body: some View {
     OrgField(
       label: adminText("settings.automaticMembership.emailDomain"), text: $domain, required: true,
       help: adminText("settings.automaticMembership.domainHelp"),
-      error: missing ? adminText("settings.automaticMembership.domainRequired") : nil, placeholder: "example.com"
+      error: action.domainRejected ? adminText("settings.automaticMembership.domainInvalid") : domainError,
+      placeholder: "example.com"
     )
     .keyboardType(.URL)
-    .onChange(of: domain) { _, _ in missing = false }
+    .disabled(action.busy)
+    .onChange(of: domain) { _, _ in
+      domainError = nil
+      if action.domainRejected { action.reset() }
+    }
     OrgButton(
       title: adminText("settings.automaticMembership.addDomainTitle"), primary: true, disabled: action.busy
     ) {
       let given = domain.trimmingCharacters(in: .whitespacesAndNewlines)
-      missing = given.isEmpty
-      guard !missing else { return }
+      guard !given.isEmpty, given.utf16.count <= 255 else {
+        domainError = adminText(given.isEmpty
+          ? "settings.automaticMembership.domainRequired" : "settings.automaticMembership.domainInvalid")
+        return
+      }
       action.membership(session, reload) {
         try await session.post(OrgAutomaticMembership.base + "/domains", ["domain": given])
         domain = ""

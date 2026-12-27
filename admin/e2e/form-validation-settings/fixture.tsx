@@ -1,4 +1,8 @@
-import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import {
+  classifyEmailDomain, domainVerificationRecordName, domainVerificationRecordValue,
+  type AutomaticMembershipDomainRecord,
+} from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -38,6 +42,23 @@ const ids = {
 const params = new URLSearchParams(location.search)
 const surface = params.get('surface') ?? 'secrets'
 const calls: Array<{ body?: unknown; path: string }> = []
+const automaticPath = '/api/v1/identity/organization/automatic-membership'
+const domains: AutomaticMembershipDomainRecord[] = []
+const addDomain = (body: unknown) => {
+  const input = (body as { domain: string }).domain
+  const classified = classifyEmailDomain(input, domain => domain === 'co.uk')
+  if (!classified.ok) {
+    throw new ApiClientError('Domain rejected', 'AUTOMATIC_MEMBERSHIP_DOMAIN_REJECTED', 400,
+      { reason: classified.reason })
+  }
+  const { domain } = classified
+  const id = crypto.randomUUID()
+  domains.push({
+    id, domain, status: 'pending', rules: [], recordName: domainVerificationRecordName(domain),
+    recordValue: domainVerificationRecordValue('fixture-only'), challengeExpiresAt: '2027-01-01T00:00:00.000Z',
+  })
+  return { id, domain }
+}
 const me = surface === 'telephone' || surface === 'team-create' ? {
   auth: { providerId: surface === 'telephone' ? 'uoa' : 'local', providerType: surface === 'telephone' ? 'uoa' : 'local' },
   context: { organizationId: ids.organization, projectId: null, teamId: ids.team },
@@ -84,8 +105,8 @@ const readStatuses = () => {
 const api = {
   get: async (path: string) => {
     calls.push({ path })
-    if (path === '/api/v1/identity/organization/automatic-membership') return {
-      domains: [], permissions: { manageDomains: true, manageReconciliation: true, manageRules: true },
+    if (path === automaticPath) return {
+      domains: [...domains], permissions: { manageDomains: true, manageReconciliation: true, manageRules: true },
       provisioningEnabled: true, teamOptions: [],
     }
     if (path === '/api/v1/comms/voice/telephone/profile') return { canVerify: true, phone: null }
@@ -97,6 +118,7 @@ const api = {
   getPage: async () => ({ data: [], meta: { hasMore: false, nextCursor: null, total: 0 } }),
   post: async (path: string, body?: unknown) => {
     calls.push({ body, path })
+    if (path === `${automaticPath}/domains`) return addDomain(body)
     if (surface === 'status-list' || surface === 'status-visibility') {
       statusList.writes.push(path)
       if (path === `${statusPath}/${ids.status}/activate`) statusList.active = true

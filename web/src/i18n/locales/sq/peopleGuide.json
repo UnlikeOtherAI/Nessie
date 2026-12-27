@@ -94,7 +94,7 @@
         "Nëse <strong>Qasje automatike në ekip pas hyrjes</strong> shfaqet nën <strong>Administrimi</strong> → <strong>Personat</strong>, mund të përdorni një domen të verifikuar emaili të kompanisë për t’i shtuar personat në ekipe kur identifikohen."
       ],
       "steps": [
-        "Si administrator i organizatës, shtypni <strong>Shto një domen</strong> dhe vendosni një domen që kontrollon organizata juaj.",
+        "Si administrator i organizatës, vendosni një domen emaili që kontrollohet nga organizata juaj, si example.com. Zgjidhni <strong>Shto një domen</strong>.",
         "Shtoni regjistrimin TXT që ju jep Nessie në DNS-në tuaj. Shtypni <strong>Kontrollo DNS tani</strong>, pastaj kontrollojeni përsëri të paktën dhjetë minuta më vonë.",
         "Zgjidhni <strong>Ekipet ku të shtohen personat</strong>. Aktivizoni <strong>Shto automatikisht persona nga [domain]</strong> dhe konfirmoni me <strong>Aktivizo dhe shto persona</strong>."
       ],

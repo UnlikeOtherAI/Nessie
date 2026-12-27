@@ -94,7 +94,7 @@
         "Pokud se v části <strong>Administrace</strong> → <strong>Lidé</strong> zobrazí <strong>Automatický přístup k týmu po přihlášení</strong>, můžete pomocí ověřené firemní e-mailové domény přidávat lidi do týmů při jejich přihlášení."
       ],
       "steps": [
-        "Jako administrátor organizace stiskněte <strong>Přidat doménu</strong> a zadejte doménu, kterou vaše organizace ovládá.",
+        "Jako správce organizace zadejte e-mailovou doménu, kterou organizace spravuje, například example.com. Zvolte <strong>Přidat doménu</strong>.",
         "Přidejte záznam TXT, který vám Nessie poskytne, do DNS. Stiskněte <strong>Zkontrolovat DNS nyní</strong> a potom proveďte kontrolu znovu nejdříve za deset minut.",
         "Zvolte <strong>Týmy, do kterých se lidé přidají</strong>. Zapněte <strong>Automaticky přidávat lidi z [doména]</strong> a potvrďte volbou <strong>Zapnout a přidat lidi</strong>."
       ],

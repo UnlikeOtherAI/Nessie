@@ -259689,6 +259689,58 @@
         }
       }
     },
+    "settings.automaticMembership.domainInvalid": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a full email domain your organisation controls, such as example.com."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadejte celou e-mailovou doménu, kterou vaše organizace spravuje, například example.com."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geben Sie eine vollständige E-Mail-Domain ein, die Ihre Organisation verwaltet, zum Beispiel example.com."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a full email domain your organisation controls, such as example.com."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a full email domain your organization controls, such as example.com."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce un dominio de correo completo que controle tu organización, como example.com."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisissez un nom de domaine de messagerie complet que votre organisation contrôle, comme example.com."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserisci un dominio email completo controllato dalla tua organizzazione, ad esempio example.com."
+          }
+        }
+      }
+    },
     "settings.automaticMembership.domainStatuses.active": {
       "localizations": {
         "en": {

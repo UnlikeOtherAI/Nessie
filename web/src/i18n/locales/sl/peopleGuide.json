@@ -94,7 +94,7 @@
         "Če se pod <strong>Skrbništvo</strong> → <strong>Ljudje</strong> prikaže <strong>Samodejni dostop do ekipe po prijavi</strong>, lahko s preverjeno domeno službene e-pošte ob prijavi dodajate ljudi v ekipe."
       ],
       "steps": [
-        "Kot skrbnik organizacije pritisnite <strong>Dodaj domeno</strong> in vnesite domeno, ki jo nadzoruje vaša organizacija.",
+        "Kot skrbnik organizacije vnesite e-poštno domeno, ki jo upravlja vaša organizacija, na primer example.com. Izberite <strong>Dodaj domeno</strong>.",
         "Zapis TXT, ki vam ga da Nessie, dodajte v svoj DNS. Pritisnite <strong>Preveri DNS zdaj</strong>, nato preverite znova čez vsaj deset minut.",
         "Izberite <strong>Ekipe, v katere želite dodati ljudi</strong>. Vklopite <strong>Samodejno dodaj ljudi iz [domena]</strong> in potrdite z <strong>Vklopi in dodaj ljudi</strong>."
       ],

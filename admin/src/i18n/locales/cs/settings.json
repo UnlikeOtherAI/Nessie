@@ -1487,6 +1487,7 @@
     "addDomainTitle": "Přidat doménu",
     "emailDomain": "E-mailová doména",
     "domainRequired": "Zadejte e-mailovou doménu.",
+    "domainInvalid": "Zadejte celou e-mailovou doménu, kterou vaše organizace spravuje, například example.com.",
     "adding": "Přidávání…",
     "domains": "Domény",
     "noDomains": "Zatím žádné domény",

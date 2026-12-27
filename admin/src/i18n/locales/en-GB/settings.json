@@ -1483,6 +1483,7 @@
     "addDomainTitle": "Add a domain",
     "emailDomain": "Email domain",
     "domainRequired": "Enter an email domain.",
+    "domainInvalid": "Enter a full email domain your organisation controls, such as example.com.",
     "adding": "Adding…",
     "domains": "Domains",
     "noDomains": "No domains yet",

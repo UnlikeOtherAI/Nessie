@@ -94,7 +94,7 @@
         "Si <strong>Accés automàtic a l’equip després d’iniciar sessió</strong> apareix a <strong>Admin</strong> → <strong>Persones</strong>, pots fer servir un domini de correu d’empresa verificat per afegir persones als equips quan iniciïn sessió."
       ],
       "steps": [
-        "Com a administrador de l’organització, prem <strong>Afegeix un domini</strong> i introdueix un domini que controli la teva organització.",
+        "Com a administrador de l’organització, introduïu un domini de correu que controleu, com ara example.com. Trieu <strong>Afegeix un domini</strong>.",
         "Afegeix el registre TXT que et dona Nessie al DNS. Prem <strong>Comprova el DNS ara</strong> i torna-ho a comprovar almenys deu minuts més tard.",
         "Tria <strong>Equips als quals afegir persones</strong>. Activa <strong>Afegeix automàticament persones de [domini]</strong> i confirma amb <strong>Activa i afegeix persones</strong>."
       ],

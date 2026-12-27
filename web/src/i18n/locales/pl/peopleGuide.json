@@ -94,7 +94,7 @@
         "Jeśli <strong>Automatic team access after sign-in</strong> pojawia się w <strong>Admin</strong> → <strong>People</strong>, możesz użyć zweryfikowanej domeny firmowej e-mail, aby dodać ludzi do zespołów po zalogowaniu."
       ],
       "steps": [
-        "Jako administrator organizacji, naciśnij <strong>Add a domain</strong> i wprowadź domenę, którą Twoja organizacja kontroluje.",
+        "Jako administrator organizacji wpisz zarządzaną przez nią domenę poczty elektronicznej, na przykład example.com. Wybierz <strong>Dodaj domenę</strong>.",
         "Dodaj do swojej DNS rekord TXT, który daje Ci Nessie. Naciśnij <strong>Sprawdź DNS teraz</strong>, a następnie sprawdź ponownie co najmniej po dziesięciu minutach.",
         "Wybierz <strong>Teamy, do których mają być dodane osoby</strong>. Włącz <strong>Automatycznie dodawaj osoby z [domain]</strong> i potwierdź <strong>Włącz i dodaj osoby</strong>."
       ],

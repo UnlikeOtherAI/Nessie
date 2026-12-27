@@ -94,7 +94,7 @@
         "如果 <strong>Admin</strong> → <strong>People</strong> 下出现 <strong>Automatic team access after sign-in</strong>，你可以使用已验证的公司电子邮件域，让人员登录时自动加入团队。"
       ],
       "steps": [
-        "作为组织管理员，按 <strong>Add a domain</strong> 并输入组织控制的域名。",
+        "以组织管理员身份输入由组织管理的电子邮件域名（例如 example.com），然后选择<strong>添加域名</strong>。",
         "将 Nessie 提供的 TXT 记录添加到 DNS。按 <strong>Check DNS now</strong>，至少十分钟后再检查一次。",
         "选择 <strong>Teams to add people to</strong>。开启 <strong>Add people from [domain] automatically</strong>，并用 <strong>Turn on and add people</strong> 确认。"
       ],

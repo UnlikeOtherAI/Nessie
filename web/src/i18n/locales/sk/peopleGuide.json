@@ -94,7 +94,7 @@
         "Ak sa v časti <strong>Správa</strong> → <strong>Ľudia</strong> zobrazí <strong>Automatický prístup k tímu po prihlásení</strong>, overenú firemnú e-mailovú doménu môžete použiť na pridanie ľudí do tímov pri ich prihlásení."
       ],
       "steps": [
-        "Ako správca organizácie stlačte <strong>Pridať doménu</strong> a zadajte doménu, ktorú vaša organizácia spravuje.",
+        "Ako správca organizácie zadajte e-mailovú doménu, ktorú organizácia spravuje, napríklad example.com. Vyberte <strong>Pridať doménu</strong>.",
         "Pridajte záznam TXT, ktorý vám dá Nessie, do DNS. Stlačte <strong>Skontrolovať DNS teraz</strong> a potom skontrolujte znova aspoň o desať minút.",
         "Vyberte <strong>Tímy, do ktorých pridať ľudí</strong>. Zapnite <strong>Pridávať ľudí z [domain] automaticky</strong> a potvrďte pomocou <strong>Zapnúť a pridať ľudí</strong>."
       ],

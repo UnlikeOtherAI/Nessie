@@ -94,7 +94,7 @@
         "Jei skiltyje <strong>Administravimas</strong> → <strong>Žmonės</strong> rodoma <strong>Automatinė komandos prieiga po prisijungimo</strong>, galite naudoti patvirtintą įmonės el. pašto domeną žmonėms į komandas pridėti, kai jie prisijungia."
       ],
       "steps": [
-        "Būdami organizacijos administratoriumi paspauskite <strong>Pridėti domeną</strong> ir įveskite domeną, kurį valdo jūsų organizacija.",
+        "Kaip organizacijos administratorius įveskite organizacijos valdomą el. pašto domeną, pavyzdžiui, example.com. Pasirinkite <strong>Pridėti domeną</strong>.",
         "Į DNS pridėkite Nessie pateiktą TXT įrašą. Paspauskite <strong>Patikrinti DNS dabar</strong>, tada patikrinkite dar kartą praėjus bent dešimčiai minučių.",
         "Pasirinkite <strong>Komandos, į kurias pridėti žmones</strong>. Įjunkite <strong>Automatiškai pridėti žmones iš [domain]</strong> ir patvirtinkite pasirinkdami <strong>Įjungti ir pridėti žmones</strong>."
       ],

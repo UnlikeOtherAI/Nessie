@@ -45,6 +45,7 @@ try {
     for (const [width, height] of [[1280, 800], [390, 844]]) {
       const context = await browser.newContext({
         viewport: { width, height }, hasTouch: width === 390,
+        ...(surface === 'automatic' ? { locale: 'en-GB' } : {}),
         ...(surface === 'status-schedule' ? { timezoneId: 'America/Los_Angeles' } : {}),
       })
       if (surface === 'login') {
@@ -101,6 +102,36 @@ try {
         await assertLinkedError(field)
         await noMutation(page)
         await capture(page, surface, 'domain-required', width)
+        if (!baseline) {
+          const add = page.getByRole('button', { name: 'Add a domain', exact: true })
+          const invalid = 'Enter a full email domain your organisation controls, such as example.com.'
+          const error = page.getByText(invalid, { exact: true })
+          await field.fill('a'.repeat(256))
+          await add.click()
+          await error.waitFor()
+          await assertLinkedError(field)
+          await noMutation(page)
+          for (const domain of ['non-domain', 'person@example.test', 'co.uk', 'gmail.com']) {
+            await field.fill(domain)
+            await error.waitFor({ state: 'hidden' })
+            await add.click()
+            await error.waitFor()
+            await assertLinkedError(field)
+            assert.equal(await field.inputValue(), domain)
+            assert.equal(await page.getByText('Something went wrong. Try again.', { exact: true }).count(), 0)
+            await page.getByText('No domains yet', { exact: true }).waitFor()
+          }
+          await capture(page, surface, 'domain-rejected', width)
+          await field.fill('  Studio.Example.test  ')
+          await error.waitFor({ state: 'hidden' })
+          await add.click()
+          await page.getByText('studio.example.test', { exact: true }).waitFor()
+          await page.getByText('Waiting for DNS', { exact: true }).waitFor()
+          assert.equal(await field.inputValue(), '')
+          const writes = await page.evaluate(() => window.formValidationFixture.calls
+            .filter(call => call.path.endsWith('/automatic-membership/domains')).map(call => call.body.domain))
+          assert.deepEqual(writes, ['non-domain', 'person@example.test', 'co.uk', 'gmail.com', 'Studio.Example.test'])
+        }
       } else if (surface === 'secrets') {
         const key = page.getByRole('dialog').locator('input').nth(0)
         const value = page.getByRole('dialog').locator('input[type="password"]')
