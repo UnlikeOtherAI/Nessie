@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Goal controls stay in sync with the job",
+  "changes": [
+    "While a goal action is in progress, the other job controls wait. If the goal has changed, the conversation and Sub-agents show the updated goal before you decide what to do next."
+  ]
+}

@@ -175,7 +175,7 @@
       "Schrijf in een gesprek met een agent wat je wilt en wat als af telt.",
       "Druk in het berichtvak op <strong>Doel instellen</strong> in plaats van op Verzenden. Je bericht wordt dan als doel verstuurd.",
       "Let op de doelkaart. Die toont de status, eventuele blokkades en wat waar moet zijn voordat het doel als af geldt. Als een actie mislukt, zie je de foutmelding op de kaart.",
-      "Druk op <strong>Pauzeren</strong> om het vast te houden, op <strong>Hervatten</strong> om door te gaan, of op <strong>Stoppen</strong> om het te beëindigen. De kaart toont alleen wat van toepassing is. Als de actie mislukt, controleert Nessie het doel opnieuw. Bekijk de laatste gegevens voordat je het opnieuw probeert.",
+      "Druk op <strong>Pauzeren</strong> om het vast te houden, op <strong>Hervatten</strong> om door te gaan, of op <strong>Stoppen</strong> om het te beëindigen. De kaart toont alleen wat van toepassing is. Als de actie mislukt, controleert Nessie het doel opnieuw. Bekijk de laatste gegevens voordat je het opnieuw probeert. Terwijl een actie voor het doel wordt uitgevoerd, zijn de andere knoppen voor deze taak uitgeschakeld.",
       "Wil je het doel wijzigen, vraag het dan in hetzelfde gesprek."
     ],
     "ticket": "Voor werk aan een ticket open je het ticket en druk je bij het werk van de agent op <strong>Uitvoeren als doel</strong>. Je hebt toestemming nodig om het bord van het ticket te bewerken. De status van het doel staat onder de naam van de agent. Als het doel niet wordt geladen, probeer het dan opnieuw te laden. Het doel start dan niet opnieuw.",

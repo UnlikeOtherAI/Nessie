@@ -175,7 +175,7 @@
       "V konverzácii s agentom napíšte, čo chcete, a čo by sa počítalo ako dokončené.",
       "Namiesto Odoslať stlačte v poli správy <strong>Nastaviť cieľ</strong>. Vaša správa sa odošle ako cieľ.",
       "Sledujte kartu cieľa. Ukazuje stav, prípadnú prekážku a to, čo musí byť splnené, aby sa cieľ počítal ako dokončený. Ak akcia zlyhá, na karte sa zobrazí chyba.",
-      "Stlačte <strong>Pozastaviť</strong>, ak ho chcete podržať, <strong>Obnoviť</strong>, ak chcete pokračovať, alebo <strong>Zastaviť</strong>, ak ho chcete ukončiť. Karta ponúka len to, čo sa hodí. Ak sa akcia nepodarí, Nessie znova skontroluje cieľ. Pred ďalším pokusom si prečítajte aktuálne zadanie.",
+      "Stlačte <strong>Pozastaviť</strong>, ak ho chcete podržať, <strong>Obnoviť</strong>, ak chcete pokračovať, alebo <strong>Zastaviť</strong>, ak ho chcete ukončiť. Karta ponúka len to, čo sa hodí. Ak sa akcia nepodarí, Nessie znova skontroluje cieľ. Pred ďalším pokusom si prečítajte aktuálne zadanie. Kým sa akcia pri cieli nedokončí, ostatné ovládacie prvky tejto úlohy sú nedostupné.",
       "Ak chcete cieľ zmeniť, opýtajte sa v tej istej konverzácii."
     ],
     "ticket": "Pri práci na tikete otvorte tiket a stlačte <strong>Spustiť ako cieľ</strong> pri práci agenta. Potrebujete právo upravovať nástenku tiketu. Stav cieľa sa zobrazuje pod menom agenta. Ak sa cieľ nenačíta, skúste ho načítať znova. Tým ho znova nespustíte.",

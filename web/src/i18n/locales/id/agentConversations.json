@@ -175,7 +175,7 @@
       "Dalam percakapan dengan agen, tulis apa yang Anda inginkan dan apa yang dianggap selesai.",
       "Tekan <strong>Atur tujuan</strong> di kotak pesan, bukan Kirim. Ini mengirim pesan Anda sebagai tujuan.",
       "Pantau kartu tujuan. Kartu itu menampilkan statusnya, hambatan apa pun, dan apa yang harus benar agar tujuan dianggap selesai. Jika tindakan gagal, pesan kesalahan muncul di kartu.",
-      "Tekan <strong>Jeda</strong> untuk menahannya, <strong>Lanjutkan</strong> untuk melanjutkan, atau <strong>Hentikan</strong> untuk mengakhirinya. Kartu hanya menawarkan yang berlaku. Jika tindakan gagal, Nessie memeriksa kembali tujuannya. Tinjau detail terbaru sebelum mencoba lagi.",
+      "Tekan <strong>Jeda</strong> untuk menahannya, <strong>Lanjutkan</strong> untuk melanjutkan, atau <strong>Hentikan</strong> untuk mengakhirinya. Kartu hanya menawarkan yang berlaku. Jika tindakan gagal, Nessie memeriksa kembali tujuannya. Tinjau detail terbaru sebelum mencoba lagi. Selama tindakan pada tujuan sedang diproses, kontrol lain untuk pekerjaan tersebut tidak tersedia.",
       "Untuk mengubah tujuan, tanyakan dalam percakapan yang sama."
     ],
     "ticket": "Untuk pekerjaan pada tiket, buka tiket dan tekan <strong>Jalankan sebagai tujuan</strong> pada pekerjaan agen. Anda memerlukan izin untuk mengedit papan tiket. Status tujuan muncul di bawah nama agen. Jika tujuan tidak dimuat, coba muat lagi. Tindakan ini tidak memulai ulang tujuan.",

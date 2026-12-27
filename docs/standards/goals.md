@@ -171,6 +171,12 @@ replaying the command. In `?scenario=revision`, the conversation and ticket
 each change after the first read. A second press sends the revision the
 person has now seen.
 
+The conversation and Sub-agents can display the same goal at once. A decision
+keeps the other actions on that job waiting in both views. On a refusal, the
+active job picker refreshes alongside the details. The view where the person
+pressed the button shows the error once. Trying again from either view clears
+it. The specialist-teams fixture covers this with `?goal=revision`.
+
 Pausing or blocking a goal preserves its owner's working status. Where the
 goal is shown, its state takes precedence over that generic label on the
 conversation card, in the Sub-agents job picker and on the ticket. The

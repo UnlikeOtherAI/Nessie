@@ -175,7 +175,7 @@
       "En una conversación con un agente, escribe qué quieres y qué contaría como terminado.",
       "Pulsa <strong>Fijar objetivo</strong> en el cuadro de mensaje en lugar de Enviar. Así tu mensaje se envía como objetivo.",
       "Mira la tarjeta del objetivo. Muestra el estado, cualquier bloqueo y lo que debe cumplirse para que el objetivo cuente como terminado. Si falla una acción, la tarjeta muestra el error.",
-      "Pulsa <strong>Pausar</strong> para retenerlo, <strong>Reanudar</strong> para seguir o <strong>Detener</strong> para terminarlo. La tarjeta solo ofrece lo que corresponde. Si la acción falla, Nessie vuelve a comprobar el objetivo. Revisa los detalles actuales antes de volver a intentarlo.",
+      "Pulsa <strong>Pausar</strong> para retenerlo, <strong>Reanudar</strong> para seguir o <strong>Detener</strong> para terminarlo. La tarjeta solo ofrece lo que corresponde. Si la acción falla, Nessie vuelve a comprobar el objetivo. Revisa los detalles actuales antes de volver a intentarlo. Mientras se procesa una acción sobre el objetivo, los demás controles de ese trabajo se desactivan.",
       "Para cambiar el objetivo, pídelo en la misma conversación."
     ],
     "ticket": "Para trabajar en un ticket, abre el ticket y pulsa <strong>Ejecutar como objetivo</strong> en el trabajo del agente. Necesitas permiso para editar el tablero del ticket. El estado del objetivo aparece debajo del nombre del agente. Si el objetivo no se carga, vuelve a intentar cargarlo. Esto no lo inicia de nuevo.",

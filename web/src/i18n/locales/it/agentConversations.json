@@ -175,7 +175,7 @@
       "In una conversazione con un agente, scrivi cosa vuoi e cosa conterebbe come completato.",
       "Premi <strong>Imposta obiettivo</strong> nella casella del messaggio invece di Invia. Questo invia il tuo messaggio come obiettivo.",
       "Osserva la scheda dell’obiettivo. Mostra lo stato, eventuali blocchi e cosa deve essere vero perché l’obiettivo risulti completato. Se un’azione non riesce, la scheda mostra l’errore.",
-      "Premi <strong>Metti in pausa</strong> per fermarlo, <strong>Riprendi</strong> per proseguire o <strong>Interrompi</strong> per terminarlo. La scheda offre solo ciò che si applica. Se l’azione non riesce, Nessie ricontrolla l’obiettivo. Verifica i dettagli aggiornati prima di riprovare.",
+      "Premi <strong>Metti in pausa</strong> per fermarlo, <strong>Riprendi</strong> per proseguire o <strong>Interrompi</strong> per terminarlo. La scheda offre solo ciò che si applica. Se l’azione non riesce, Nessie ricontrolla l’obiettivo. Verifica i dettagli aggiornati prima di riprovare. Mentre è in corso un’azione sull’obiettivo, gli altri comandi del lavoro non sono disponibili.",
       "Per cambiare l’obiettivo, chiedi nella stessa conversazione."
     ],
     "ticket": "Per il lavoro su un ticket, apri il ticket e premi <strong>Esegui come obiettivo</strong> sul lavoro dell’agente. Ti serve il permesso di modificare la bacheca del ticket. Lo stato dell’obiettivo appare sotto il nome dell’agente. Se l’obiettivo non si carica, prova a caricarlo di nuovo. Così non lo avvii una seconda volta.",

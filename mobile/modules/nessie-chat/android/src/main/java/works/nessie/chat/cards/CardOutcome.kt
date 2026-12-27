@@ -26,7 +26,7 @@ internal fun CardOutcome(card: ConversationCard) {
     if (job.id != id) return
     actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
     Column {
-        val busy = actions.busy != null
+        val busy = actions.busy != null || read.loading
         val setup = job.obj("setup")
         val goal = job.optJSONObject("goal")
         val originId = segment(job.text("originThreadId"))
@@ -113,7 +113,7 @@ internal fun CardOutcome(card: ConversationCard) {
             if (goal == null && job.optBoolean("canStop")) {
                 NessieButton(t("Stop"), enabled = !busy, onClick = { stop = { post("$path/stop") } })
             }
-            if (goal != null) CardGoalControls(card, goal, read.loading) { actions.refresh(); card.refresh() }
+            if (goal != null) CardGoalControls(card, goal, actions, read.loading) { actions.refresh(); card.refresh() }
         }
     }
     stop?.let { confirm ->

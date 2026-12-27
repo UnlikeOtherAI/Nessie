@@ -175,7 +175,7 @@
       "Într-o conversație cu un agent, scrieți ce vreți și ce ar însemna că lucrul s-a terminat.",
       "Apăsați <strong>Stabilește obiectivul</strong> în caseta de mesaj, în loc de Trimite. Așa trimiteți mesajul ca obiectiv.",
       "Urmăriți cardul obiectivului. Acesta arată starea, orice blocaj și ce trebuie să fie adevărat ca obiectivul să fie considerat încheiat. Dacă o acțiune eșuează, eroarea apare pe card.",
-      "Apăsați <strong>Pune pe pauză</strong> ca să-l țineți pe loc, <strong>Reia</strong> ca să continuați sau <strong>Oprește</strong> ca să-l încheiați. Cardul oferă doar ce se aplică. Dacă acțiunea eșuează, Nessie verifică din nou obiectivul. Consultă cele mai recente detalii înainte de a încerca din nou.",
+      "Apăsați <strong>Pune pe pauză</strong> ca să-l țineți pe loc, <strong>Reia</strong> ca să continuați sau <strong>Oprește</strong> ca să-l încheiați. Cardul oferă doar ce se aplică. Dacă acțiunea eșuează, Nessie verifică din nou obiectivul. Consultă cele mai recente detalii înainte de a încerca din nou. Cât timp se execută o acțiune asupra obiectivului, celelalte comenzi pentru acea sarcină nu sunt disponibile.",
       "Ca să schimbați obiectivul, cereți în aceeași conversație."
     ],
     "ticket": "Pentru lucrul la un tichet, deschideți tichetul și apăsați <strong>Rulează ca obiectiv</strong> la lucrul agentului. Trebuie să aveți permisiunea de a edita tabla tichetului. Starea obiectivului apare sub numele agentului. Dacă obiectivul nu se încarcă, încercați să îl încărcați din nou. Acest lucru nu îl repornește.",
