@@ -48,6 +48,7 @@ try {
     let renewalReads = 0
     await context.route('**/api/**', route => {
       const path = new URL(route.request().url()).pathname
+      if (/\/knowledge\/spaces\/[^/]+$/.test(path)) return route.fulfill({ json: { data: null } })
       if (path.endsWith('/download') || /\/api\/attachments\/10000000-0000-4000-8000-00000000000[67]$/.test(path)) {
         assert.equal(route.request().headers().authorization, 'Bearer attachment-viewer-fixture')
         if (state === 'failed') return route.fulfill({ status: 503 })
