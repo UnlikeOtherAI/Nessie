@@ -19,7 +19,7 @@ import { SITE_AGENT_ROUTE_TEMPLATES } from '../../packages/schemas/src/site-agen
 import { NATIVE_ADMIN_PAGES, SETTINGS_TWINS } from '../../packages/screen-bar/src/admin-pages'
 
 const LOCALES = ['en-GB', 'en-US', 'cs', 'de', 'es', 'fr', 'it'] as const
-const HELP_WORDS_DIR = fileURLToPath(new URL('../src/core/services/help-words', import.meta.url))
+const HELP_WORDS_DIR = fileURLToPath(new URL('../src/core/services/help-words', import.meta.url).href)
 const PLACEHOLDER_MATCH = ['__0__', '$1', '$2', '$3', '$4', '$5'] as unknown as RegExpMatchArray
 
 interface ExportedSurfaceRow {
