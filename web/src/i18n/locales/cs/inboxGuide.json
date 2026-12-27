@@ -97,7 +97,7 @@
   "compose": {
     "title": "Psaní a odesílání",
     "steps": [
-      "Zvolte <strong>Nový e-mail</strong>, nebo u zprávy <strong>Odpovědět</strong>, <strong>Odpovědět všem</strong> či <strong>Přeposlat</strong>.",
+      "Zvolte <strong>Nový e-mail</strong>, nebo u zprávy <strong>Odpovědět</strong>, <strong>Odpovědět všem</strong> či <strong>Přeposlat</strong>. E-mail připravený agentem můžete změnit volbou <strong>Upravit</strong>. Vymazaná pole příjemců zůstanou prázdná.",
       "Zkontrolujte <strong>Od</strong>, přidejte příjemce a pište. Text můžete formátovat, přidat obrázky a podpis nebo diktovat.",
       "Soubor přidáte přetažením, výběrem ze zařízení nebo volbou <strong>Přiložit z Dokumentů Nessie</strong>. Můžete přiložit kopii, nebo vložit odkaz na dokument.",
       "Stiskněte <strong>Odeslat</strong>. Máte 15 sekund na tlačítko <strong>Zpět</strong>, které vrátí koncept."

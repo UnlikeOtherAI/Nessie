@@ -97,7 +97,7 @@
   "compose": {
     "title": "Rédiger et envoyer",
     "steps": [
-      "Choisissez <strong>Nouvel e-mail</strong>, ou <strong>Répondre</strong>, <strong>Répondre à tous</strong> ou <strong>Transférer</strong> sur un message.",
+      "Choisissez <strong>Nouvel e-mail</strong>, ou <strong>Répondre</strong>, <strong>Répondre à tous</strong> ou <strong>Transférer</strong> sur un message. Pour modifier un e-mail préparé par un agent, choisissez <strong>Modifier</strong>. Les champs de destinataires que vous avez vidés restent vides.",
       "Vérifiez <strong>De</strong>, ajoutez les destinataires et écrivez. Vous pouvez mettre en forme, ajouter des images et votre signature, ou dicter.",
       "Pour joindre un fichier, déposez-le, choisissez-le sur votre appareil ou utilisez <strong>Joindre depuis les Documents Nessie</strong>. Joignez une copie ou insérez un lien vers le document.",
       "Appuyez sur <strong>Envoyer</strong>. Vous avez 15 secondes pour appuyer sur <strong>Annuler</strong>, qui rouvre le brouillon."

@@ -20,6 +20,13 @@ through Edit/reload, independently of editable values or another URL selection.
 Send remains the person's explicit action. Private automatic replies and bounded
 customer-question answers accept no Cc, Bcc or ordinary Reply-all mode.
 
+On the web, compare the Edit action and the card's mailbox, explicit folder and
+thread with the requested route before restoring the form. The inbox default
+for mailbox reads does not add a folder to the Edit link. The claimed values
+omit cleared fields, which reopen blank. A failed card read offers Retry. Only
+the matching card can restore its reply reference. The intercepted Edit journey
+checks a changed thread, a failed read, Retry, reload and the final request.
+
 Export an exclusive migrated `DATABASE_URL` and `TZ=UTC`, then run the package-local
 `test:mail-reply` Turbo task for schemas, agent-mail, comms-google, worker, API and
 admin with concurrency one. It covers envelope/header normalization, provider

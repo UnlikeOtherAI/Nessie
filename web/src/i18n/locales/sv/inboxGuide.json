@@ -97,7 +97,7 @@
   "compose": {
     "title": "Skriva och skicka",
     "steps": [
-      "Välj <strong>Nytt mejl</strong>, eller <strong>Svara</strong>, <strong>Svara alla</strong> eller <strong>Vidarebefordra</strong> på ett meddelande.",
+      "Välj <strong>Nytt mejl</strong>, eller <strong>Svara</strong>, <strong>Svara alla</strong> eller <strong>Vidarebefordra</strong> på ett meddelande. Välj <strong>Redigera</strong> för att ändra ett mejl som en agent har förberett. Mottagarfält som du har tömt förblir tomma.",
       "Kontrollera <strong>Från</strong>, lägg till mottagare och skriv. Du kan formatera text, lägga in bilder och signatur eller diktera.",
       "Lägg till en fil genom att dra in den, välja den på enheten eller använda <strong>Bifoga från Nessie-dokument</strong>. Bifoga en kopia eller infoga en länk till dokumentet.",
       "Tryck på <strong>Skicka</strong>. Du har 15 sekunder på dig att trycka <strong>Ångra</strong>, som tar tillbaka utkastet."

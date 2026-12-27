@@ -12,7 +12,6 @@ import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { type MailAddress, useConnectedMailFolders, useOrganiseConnectedMailThreads } from '../../../facades/mail/hooks'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { Button } from '../../primitives/Button'
-import { Skeleton } from '../../primitives/Skeleton'
 import { FormError } from '../../shared/FormActions'
 import { FormDialog } from '../../shared/FormDialog'
 import { QueryState } from '../../shared/QueryState'
@@ -240,7 +239,7 @@ export const ConnectedMailComposeView = ({
   replyMode,
   replyTo,
   resolvedCardDraft,
-  routedCardDraft,
+  onRetryCard,
 }: {
   account?: ConnectedMailAccountRecord
   accounts?: ConnectedMailAccountRecord[]
@@ -262,13 +261,20 @@ export const ConnectedMailComposeView = ({
   replyMode: MailReplyMode
   replyTo?: ConnectedMailMessage
   resolvedCardDraft?: MailComposeDraft
-  routedCardDraft?: MailComposeDraft
+  onRetryCard: () => void
 }) => {
   const { t } = useTranslation('mailConnections')
-  if (agentCardId && agentCardFetching && !resolvedCardDraft) {
-    return <Skeleton className="px-[var(--page-gutter)] py-6" label={t('mail.draftLoading')} variant="detail" />
+  const { t: channelsT } = useTranslation('channels')
+  if (agentCardId && (agentCardError || (agentCardFetching && !resolvedCardDraft))) {
+    return (
+      <QueryState className="px-[var(--page-gutter)] py-6" loadingVariant="detail"
+        errorLabel={channelsT('child.agentCard.loadFailed')} loadingLabel={t('mail.draftLoading')}
+        query={{ isError: agentCardError, isLoading: agentCardFetching, refetch: onRetryCard }}>
+        {() => null}
+      </QueryState>
+    )
   }
-  if (agentCardId && (!resolvedCardDraft || agentCardError)) {
+  if (agentCardId && !resolvedCardDraft) {
     return (
       <section className="px-[var(--page-gutter)] py-6">
         <p aria-live="polite" className="text-sm text-[color:var(--danger)]">{t('mail.draftGone')}</p>
@@ -292,18 +298,15 @@ export const ConnectedMailComposeView = ({
         account={account}
         address={address}
         composeId={composeId}
-        forwardMessage={forwardMessageId ? replyTo : undefined}
-        gmailDraftId={gmailDraftId}
-        initialDraft={resolvedCardDraft ?? routedCardDraft}
+        initialDraft={resolvedCardDraft}
+        key={agentCardId}
         onClose={closeCompose}
         onNewComposeReady={completeNewCompose}
         onOpenSettings={() => onOpenSettings(account)}
         onSent={closeCompose}
         onStartNewEmail={onStartNewEmail}
         open
-        replyMode={replyMode}
         replyReference={cardReplyReference}
-        replyTo={replyTo}
       />
     )
   }
@@ -318,7 +321,6 @@ export const ConnectedMailComposeView = ({
         composeId={composeId}
         forwardMessage={forwardMessageId ? replyTo : undefined}
         gmailDraftId={gmailDraftId}
-        initialDraft={resolvedCardDraft ?? routedCardDraft}
         key={`${composeId ?? 'default'}:${gmailDraftId ?? replyMessageId ?? forwardMessageId ?? 'new'}:${replyMode}`}
         newCompose={newCompose}
         onNewComposeReady={completeNewCompose}
@@ -327,7 +329,6 @@ export const ConnectedMailComposeView = ({
         onStartNewEmail={onStartNewEmail}
         onSwitchAccount={onSwitchAccount}
         replyMode={replyMode}
-        replyReference={cardReplyReference}
         replyTo={forwardMessageId ? undefined : replyTo}
       />
     </div>

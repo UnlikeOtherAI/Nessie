@@ -1,3 +1,5 @@
+import { createComposeCard } from './compose-card.mjs'
+
 // Deterministic boundary fixtures for the connected-mail browser suite. They
 // are HTTP responses, not a component fixture: the production router, shell,
 // React Query facade and email components all run unchanged in Chromium.
@@ -137,36 +139,7 @@ export const createMailFixtures = ({
     content: 'I found an email that needs your review.', createdAt: now,
     id: '88888888-8888-4888-8888-888888888888', role: 'assistant', threadId: ids.thread,
   }
-  const mailboxComposeCard = {
-    action: 'respond',
-    actions: [
-      { key: 'send', label: 'Send', style: 'primary', submits: true },
-      {
-        collectsValues: true,
-        href: `/mail/mailbox/${operations}/compose`,
-        key: 'edit', label: 'Edit', style: 'secondary', submits: false,
-      },
-      { key: 'cancel', label: 'Cancel', style: 'secondary', submits: false },
-    ],
-    agentId: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
-    agentName: 'Mail assistant',
-    blocks: [
-      { default: 'casey@acme.example', input: 'text', key: 'to', label: 'To', required: true, type: 'input' },
-      { default: 'team@acme.example', input: 'text', key: 'cc', label: 'Cc', type: 'input' },
-      { default: 'audit@acme.example', input: 'text', key: 'bcc', label: 'Bcc', type: 'input' },
-      { default: 'Launch plan', input: 'text', key: 'subject', label: 'Subject', required: true, type: 'input' },
-      { default: 'Please review the attached launch plan.', input: 'textarea', key: 'body', label: 'Message', required: true, type: 'input' },
-    ],
-    cardId: mailboxComposeCardId,
-    expiresAt: null,
-    messageId: doorwayMessage.id,
-    resolution: null,
-    service: { key: 'mail', label: 'Email', domain: 'nessie.local' },
-    status: 'open',
-    threadId: ids.thread,
-    title: 'Compose email',
-    waitingFor: [],
-  }
+  const mailboxComposeCard = createComposeCard(operations, mailboxComposeCardId, doorwayMessage.id, ids.thread)
 
   const shellResponse = (pathname) => {
     if (pathname === '/api/v1/identity/themes') return { themes: [], organizationDefault: null, teamDefault: null,
@@ -353,7 +326,7 @@ export const createMailFixtures = ({
         values: body.actionKey === 'send' ? { ...body.values,
           cc: String(body.values?.cc ?? '').split(',').map(value => value.trim()).filter(Boolean),
           bcc: String(body.values?.bcc ?? '').split(',').map(value => value.trim()).filter(Boolean),
-        } : body.values ?? {},
+        } : Object.fromEntries(Object.entries(body.values ?? {}).filter(([, value]) => value !== '')),
       }
       if (body.actionKey === 'cancel') return json({ cardId: mailboxComposeCardId, status: 'dismissed' })
       if (body.actionKey === 'send') return json({ cardId: mailboxComposeCardId, status: 'sent' })

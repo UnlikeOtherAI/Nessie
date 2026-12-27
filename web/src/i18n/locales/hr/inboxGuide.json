@@ -97,7 +97,7 @@
   "compose": {
     "title": "Pisanje i slanje",
     "steps": [
-      "Odaberite <strong>Nova poruka</strong> ili na poruci <strong>Odgovori</strong>, <strong>Odgovori svima</strong> ili <strong>Proslijedi</strong>.",
+      "Odaberite <strong>Nova poruka</strong> ili na poruci <strong>Odgovori</strong>, <strong>Odgovori svima</strong> ili <strong>Proslijedi</strong>. Za izmjenu e-poruke koju je pripremio agent odaberite <strong>Uredi</strong>. Polja primatelja koja ste ispraznili ostaju prazna.",
       "Provjerite <strong>Od</strong>, dodajte primatelje i pišite. Možete oblikovati tekst, dodati slike i potpis ili diktirati.",
       "Datoteku dodajte povlačenjem, odabirom s uređaja ili putem <strong>Priloži iz Nessie dokumenata</strong>. Priložite kopiju ili umetnite poveznicu na dokument.",
       "Pritisnite <strong>Pošalji</strong>. Imate 15 sekundi za <strong>Poništi</strong>, što vraća skicu."

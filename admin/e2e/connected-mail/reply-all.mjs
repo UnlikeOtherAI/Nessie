@@ -3,9 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { createMailFixtures, startMailReaderSession } from './fixtures.mjs'
 
-// Gmail uses a textarea and IMAP uses the shared rich text editor.
-export const composeBodyText = field => field.evaluate(element =>
-  element.isContentEditable ? element.innerText : element.value)
+import { composeBodyText, composeRecipients } from './compose-fields.mjs'
 
 const projectAddress = 'decisions@team.example'
 const senderAddress = 'sender@example.test'
@@ -35,7 +33,7 @@ export const replyFixture = (source, { card = false } = {}) => {
         const body = JSON.parse(response.body)
         body.data.mailCompose = { source, accountId, inReplyTo: 'original@example.test',
           threadId: 'thread-1', ...(source === 'mailbox' ? { inReplyToUid: 7, uidValidity: 42 } : {}) }
-        body.data.actions.find(action => action.key === 'edit').href = `/mail/${source}/${accountId}/compose?threadId=thread-1`
+        body.data.actions.find(action => action.key === 'edit').href = `/channels/inbox/mail/${source}/${accountId}/compose?threadId=thread-1`
         for (const block of body.data.blocks) {
           if (block.key === 'to') block.default = `${senderAddress}, ${projectAddress}`
           if (block.key === 'body') block.default = 'A reviewed reply to the original discussion.'
@@ -103,8 +101,8 @@ export const replyAllJourneys = async (browser, adminUrl, artifacts) => {
       await one().click()
       const field = name => page.getByRole('textbox', { name: words.compose[name], exact: true })
       await field('to').waitFor()
-      assert.equal(await field('to').inputValue(), senderAddress)
-      assert.equal(await field('cc').inputValue(), '')
+      assert.equal(await composeRecipients(field('to')), senderAddress)
+      assert.equal(await composeRecipients(field('cc')), '')
       const inertBeforeClick = await field('message').evaluate(element => Boolean(element.closest('[inert]')))
       await field('message').click()
       assert.equal(await field('message').evaluate(element => Boolean(element.closest('[inert]'))), false)
@@ -116,16 +114,16 @@ export const replyAllJourneys = async (browser, adminUrl, artifacts) => {
       await field('to').waitFor()
       assert.ok(page.url().includes('replyAll=1'))
       await page.getByTestId('mail-compose').getByText(fixture.ownAddress, { exact: true }).waitFor()
-      assert.equal(await field('to').inputValue(), `${senderAddress}, ${projectAddress}`)
-      assert.equal(await field('cc').inputValue(), copyAddress)
-      assert.equal(await field('bcc').inputValue(), '')
+      assert.equal(await composeRecipients(field('to')), `${senderAddress}, ${projectAddress}`)
+      assert.equal(await composeRecipients(field('cc')), copyAddress)
+      assert.equal(await composeRecipients(field('bcc')), '')
       await field('message').click()
       await field('message').fill('The decision stays with everyone in this discussion.')
       await page.goBack()
       await one().click()
       await field('message').click()
       assert.equal(await composeBodyText(field('message')), 'Sender-only draft')
-      assert.equal(await field('cc').inputValue(), '')
+      assert.equal(await composeRecipients(field('cc')), '')
       await page.goBack()
       await all().click()
       await field('message').click()
@@ -141,7 +139,7 @@ export const replyAllJourneys = async (browser, adminUrl, artifacts) => {
       await page.getByRole('button', { name: words.compose.send, exact: true }).click()
       await denied
       await page.locator('form p[aria-live="polite"]').last().waitFor()
-      assert.equal(await field('cc').inputValue(), copyAddress)
+      assert.equal(await composeRecipients(field('cc')), copyAddress)
       assert.equal(await composeBodyText(field('message')), 'The decision stays with everyone in this discussion.')
       await shot('refusal')
       const delivered = page.waitForResponse(response => response.request().method() === 'POST'

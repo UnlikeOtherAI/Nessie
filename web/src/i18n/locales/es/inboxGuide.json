@@ -97,7 +97,7 @@
   "compose": {
     "title": "Escribir y enviar",
     "steps": [
-      "Elige <strong>Nuevo correo</strong>, o <strong>Responder</strong>, <strong>Responder a todos</strong> o <strong>Reenviar</strong> en un mensaje.",
+      "Elige <strong>Nuevo correo</strong>, o <strong>Responder</strong>, <strong>Responder a todos</strong> o <strong>Reenviar</strong> en un mensaje. Para cambiar un correo preparado por un agente, elige <strong>Editar</strong>. Los campos de destinatarios que hayas vaciado seguirán en blanco.",
       "Revisa <strong>De</strong>, añade destinatarios y escribe. Puedes dar formato, añadir imágenes y tu firma, o dictar.",
       "Para adjuntar un archivo, arrástralo, elígelo en tu dispositivo o usa <strong>Adjuntar desde Documentos de Nessie</strong>. Puedes adjuntar una copia o insertar un enlace al documento.",
       "Pulsa <strong>Enviar</strong>. Tienes 15 segundos para pulsar <strong>Deshacer</strong>, que recupera el borrador."

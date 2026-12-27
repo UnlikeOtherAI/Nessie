@@ -7,11 +7,9 @@ import { useLocation, useParams } from 'react-router-dom'
 import {
   type ConnectedMailThreadFilter,
   type MailReplyMode,
-  reviewUrlForMailPresentation,
 } from '@nessie/schemas'
 
 import { lazyDoorway } from '../hooks/lazy-doorway'
-import { reviveMailComposeDraft } from '../components/features/connected-mail/ConnectedMailCompose'
 import { ConnectedMailAccounts } from '../components/features/connected-mail/ConnectedMailAccounts'
 import { MailListPane } from '../components/features/connected-mail/ConnectedMailListPane'
 import {
@@ -53,7 +51,7 @@ import {
   accountAddress,
   isUuid,
   MAIL_FILTERS,
-  readAgentCardComposeState,
+  resolveMailCardEdit,
   sourceOf,
 } from '../components/features/connected-mail/connected-mail-page-helpers'
 import { useConnectedMailPageState } from '../components/features/connected-mail/useConnectedMailPageState'
@@ -106,7 +104,8 @@ export const ConnectedMailPage = () => {
   const isDefaultComposeRoute = routeLocation.pathname === '/channels/inbox/mail/compose'
   const isAllInboxes = routeLocation.pathname === '/channels/inbox/all'
   const baseAddress = accountAddress(source, accountId)
-  const folder = searchParams.get('folder') ?? (!isAllInboxes && baseAddress ? 'INBOX' : undefined)
+  const requestedFolder = searchParams.get('folder') ?? undefined
+  const folder = requestedFolder ?? (!isAllInboxes && baseAddress ? 'INBOX' : undefined)
   const address = baseAddress ? { ...baseAddress, ...(folder ? { folder } : {}) } : null
   const accounts = useConnectedMailAccounts()
   useEffect(() => {
@@ -134,25 +133,10 @@ export const ConnectedMailPage = () => {
   const agentCardParam = searchParams.get('agentCard')
   const agentCardId = isUuid(agentCardParam) ? agentCardParam : undefined
   const agentCard = useAgentCard(agentCardId)
-  const cardCompose = readAgentCardComposeState(routeLocation.state)
-  const editDestination = address ? reviewUrlForMailPresentation({
-    ...address, mode: 'compose', threadId: agentCard.data?.mailCompose?.threadId,
-  }) : undefined
-  const cardEditAction = agentCard.data?.actions.find((action) => action.key === 'edit')
-  // The opaque card is an authorization-scoped recovery pointer. Both its
-  // server-authored destination and current account must agree before either
-  // restored values or transient router state can prefill this composer.
-  const hasMatchingCardDestination = cardEditAction?.href === editDestination
-  const cardReplyReference = hasMatchingCardDestination && agentCard.data?.mailCompose?.source === source
-    && agentCard.data.mailCompose.accountId === accountId ? agentCard.data.mailCompose : undefined
-  const resolvedCardDraft = agentCard.data?.resolution?.actionKey === 'edit'
-    && hasMatchingCardDestination
-    ? reviveMailComposeDraft(agentCard.data.resolution.values) ?? undefined
-    : undefined
-  const routedCardDraft = hasMatchingCardDestination && cardCompose.composeId === agentCardId
-    ? cardCompose.initialDraft
-    : undefined
-  const composeId = searchParams.get('compose') ?? agentCardId ?? cardCompose.composeId
+  const cardEdit = resolveMailCardEdit(
+    agentCard.data, agentCardId, baseAddress && { ...baseAddress, folder: requestedFolder }, replyThreadId,
+  )
+  const composeId = agentCardId ?? searchParams.get('compose') ?? undefined
   const newCompose = searchParams.get('new') === '1'
   const gmailDraftId = searchParams.get('draftId') ?? undefined
   const accountIdentity = isAllInboxes
@@ -175,7 +159,7 @@ export const ConnectedMailPage = () => {
     layout,
     pageSize,
     replyMessageId,
-    replyThreadId,
+    replyThreadId: agentCardId ? undefined : replyThreadId,
     routeSearch: routeLocation.search,
     threadId,
   })
@@ -193,7 +177,7 @@ export const ConnectedMailPage = () => {
         agentCardError={agentCard.isError}
         agentCardFetching={agentCard.isFetching}
         agentCardId={agentCardId}
-        cardReplyReference={cardReplyReference}
+        cardReplyReference={cardEdit?.reference}
         closeCompose={closeCompose}
         completeNewCompose={completeNewCompose}
         composeId={composeId}
@@ -206,8 +190,8 @@ export const ConnectedMailPage = () => {
         replyMessageId={replyMessageId}
         replyMode={replyMode}
         replyTo={state.replyTo}
-        resolvedCardDraft={resolvedCardDraft}
-        routedCardDraft={routedCardDraft}
+        onRetryCard={() => void agentCard.refetch()}
+        resolvedCardDraft={cardEdit?.draft}
       />
     )
   }

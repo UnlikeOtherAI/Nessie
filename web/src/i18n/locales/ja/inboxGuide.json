@@ -97,7 +97,7 @@
   "compose": {
     "title": "作成して送信する",
     "steps": [
-      "<strong>新規メール</strong>、またはメッセージの<strong>返信</strong>、<strong>全員に返信</strong>、<strong>転送</strong>を選びます。",
+      "<strong>新規メール</strong>、またはメッセージの<strong>返信</strong>、<strong>全員に返信</strong>、<strong>転送</strong>を選びます。 エージェントが作成したメールを変更するには、<strong>編集</strong>を選びます。消去した宛先欄は空のままです。",
       "<strong>差出人</strong>を確認し、宛先を追加して書きます。書式、画像、署名を追加したり、音声入力したりできます。",
       "ファイルはドラッグする、端末から選ぶ、または<strong>Nessie ドキュメントから添付</strong>で追加します。コピーを添付することも、ドキュメントへのリンクを挿入することもできます。",
       "<strong>送信</strong>を押します。15秒以内に<strong>元に戻す</strong>を押すと下書きに戻ります。"

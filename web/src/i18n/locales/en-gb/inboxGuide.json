@@ -97,7 +97,7 @@
   "compose": {
     "title": "Write and send",
     "steps": [
-      "Choose <strong>New email</strong>, or <strong>Reply</strong>, <strong>Reply all</strong> or <strong>Forward</strong> on a message.",
+      "Choose <strong>New email</strong>, or <strong>Reply</strong>, <strong>Reply all</strong> or <strong>Forward</strong> on a message. To change an email an agent prepared, choose <strong>Edit</strong>. Recipients you cleared stay blank.",
       "Check <strong>From</strong>, add recipients and write. You can format text, add pictures and your signature, or dictate.",
       "To add a file, drop it in, pick one from your device, or choose <strong>Attach from Nessie Documents</strong>. You can attach a copy, or insert a link to the document.",
       "Press <strong>Send</strong>. You have 15 seconds to press <strong>Undo</strong>, which brings the draft back."
