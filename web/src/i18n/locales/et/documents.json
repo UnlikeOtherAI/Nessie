@@ -111,7 +111,7 @@
         "Sulle kuuluva agendi jaotises Dokumendid saad avaldada tavalisi dokumente oma organisatsiooni kinnitamisreeglite järgi. Vestluses ava kinnitamiskaart, et näha, kas läbivaadatud versioon avaldati. Kui dokument on muutunud või su juurdepääs on lõppenud, selgitab kaart, miks avaldamine peatati. Enne uue ülevaatuse küsimist kontrolli dokumenti ja oma juurdepääsu.",
         "<strong>Mustandid.</strong> Dokument, mis on märgitud <strong>Mustand</strong>, ei ole veel avaldatud. Otsing leiab selle alles siis, kui see on avaldatud. Muudatused salvestatakse avaldamiseni samasse mustandisse.",
         "<strong>Sildid.</strong> Kirjuta sildid teksti alla; koma või tühik muudab iga sildi märksõnaks, mille järgi dokumente leida.",
-        "<strong>Lingid dokumentide vahel.</strong> Kirjuta <strong>[[</strong> ja pealkirja algus, et linkida teine dokument. Kui seda veel pole, pakub Nessie selle loomist. Dokument loetleb dokumendid, mis sellele linkivad, jaotises <strong>Lingitud järgmistest</strong>.",
+        "<strong>Lingid dokumentide vahel.</strong> Kirjuta <strong>[[</strong> ja pealkirja algus, et linkida teine dokument. Kui seda veel pole, pakub Nessie selle loomist. Dokument loetleb dokumendid, mis sellele linkivad, jaotises <strong>Lingitud järgmistest</strong>. Vajuta Esc, et sulgeda soovitused ja jätta sisestatud tekst alles.",
         "<strong>Page assistant.</strong> Nupp <strong>Lehe assistent</strong> paremas ülanurgas avab dokumendi kõrvale agendi. See loeb dokumenti, millel oled, ja saab seda sinu eest muuta, kasutades sama muutmise ja salvestamise viisi, mida sina."
       ]
     },

@@ -111,7 +111,7 @@
         "Du kan udgive almindelige dokumenter fra Dokumenter for en agent, du ejer, efter din organisations godkendelsesregler. I samtalen skal du åbne godkendelseskortet for at se, om den gennemgåede version blev udgivet. Hvis dokumentet er ændret, eller din adgang er ophørt, forklarer kortet, hvorfor udgivelsen blev stoppet. Kontrollér dokumentet og din adgang, før du beder om en ny gennemgang.",
         "<strong>Kladder.</strong> Et dokument markeret <strong>Kladde</strong> er ikke publiceret endnu. Søgning finder det først, når det er. Ændringer gemmes i den samme kladde, indtil den udgives.",
         "<strong>Etiketter.</strong> Skriv etiketter under teksten; et komma eller mellemrum gør hver til et mærke, du kan finde dokumenter med.",
-        "<strong>Links mellem dokumenter.</strong> Skriv <strong>[[</strong> og begyndelsen af en titel for at linke til et andet dokument. Findes det ikke endnu, tilbyder Nessie at oprette det. Et dokument lister de dokumenter, der linker til det, under <strong>Linket fra</strong>.",
+        "<strong>Links mellem dokumenter.</strong> Skriv <strong>[[</strong> og begyndelsen af en titel for at linke til et andet dokument. Findes det ikke endnu, tilbyder Nessie at oprette det. Et dokument lister de dokumenter, der linker til det, under <strong>Linket fra</strong>. Tryk på Esc for at lukke forslagene og beholde det, du har skrevet.",
         "<strong>Sideassistent.</strong> Knappen <strong>Sideassistent</strong> øverst til højre åbner en agent ved siden af dokumentet. Den læser det dokument, du er i, og kan redigere det for dig, gennem den samme Rediger og gem, du bruger."
       ]
     },

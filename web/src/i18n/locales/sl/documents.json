@@ -111,7 +111,7 @@
         "Običajne dokumente lahko objavite v razdelku Dokumenti agenta, ki ga imate v lasti, v skladu s pravili odobritve vaše organizacije. V pogovoru odprite kartico za odobritev, da preverite, ali je bila pregledana različica objavljena. Če je bil dokument spremenjen ali je vaš dostop potekel, kartica pojasni, zakaj je bilo objavljanje ustavljeno. Preden zaprosite za nov pregled, preverite dokument in svoj dostop.",
         "<strong>Osnutki.</strong> Dokument, označen z <strong>Osnutek</strong>, še ni objavljen. Iskanje ga najde šele, ko je. Spremembe se do objave shranjujejo v isti osnutek.",
         "<strong>Oznake.</strong> Oznake vnesite pod besedilom; vejica ali presledek vsako pretvori v značko, po kateri lahko iščete dokumente.",
-        "<strong>Povezave med dokumenti.</strong> Vnesite <strong>[[</strong> in začetek naslova, da povežete drug dokument. Če še ne obstaja, Nessie ponudi, da ga ustvari. Dokument pod <strong>Povezano iz</strong> našteva dokumente, ki se nanj povezujejo.",
+        "<strong>Povezave med dokumenti.</strong> Vnesite <strong>[[</strong> in začetek naslova, da povežete drug dokument. Če še ne obstaja, Nessie ponudi, da ga ustvari. Dokument pod <strong>Povezano iz</strong> našteva dokumente, ki se nanj povezujejo. Pritisnite Esc, da zaprete predloge in obdržite vneseno besedilo.",
         "<strong>Pomočnik strani.</strong> Gumb <strong>Pomočnik strani</strong> v zgornjem desnem kotu odpre agenta ob dokumentu. Prebere dokument, na katerem ste, in ga lahko ureja namesto vas, prek istega Uredi in Shrani, ki ga uporabljate vi."
       ]
     },

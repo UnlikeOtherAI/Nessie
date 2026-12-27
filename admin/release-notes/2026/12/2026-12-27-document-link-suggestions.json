@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Document links follow the title you type",
+  "changes": [
+    "In the web editor, pressing Enter after changing a title can no longer insert a result from the previous search.",
+    "Moving focus out of the editor closes the suggestions and keeps your text."
+  ]
+}

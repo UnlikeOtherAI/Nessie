@@ -111,7 +111,7 @@
         "Pots publicar documents normals des de l'apartat Documents d'un agent del qual ets propietari, d'acord amb les normes d'aprovació de la teva organització. A la conversa, obre la targeta d'aprovació per veure si s'ha publicat la versió revisada. Si el document ha canviat o si el teu accés s'ha acabat, la targeta explica per què s'ha aturat la publicació. Revisa el document i el teu accés abans de demanar una nova revisió.",
         "<strong>Esborranys.</strong> Un document marcat com a <strong>Esborrany</strong> encara no està publicat. La cerca només el troba quan ho està. Els canvis es desen al mateix esborrany fins que es publica.",
         "<strong>Etiquetes.</strong> Escriu etiquetes sota el text; una coma o un espai converteix cadascuna en una etiqueta amb què pots trobar documents.",
-        "<strong>Enllaços entre documents.</strong> Escriu <strong>[[</strong> i l'inici d'un títol per enllaçar un altre document. Si encara no existeix, Nessie ofereix crear-lo. Un document enumera els documents que l'enllacen sota <strong>Enllaçat des de</strong>.",
+        "<strong>Enllaços entre documents.</strong> Escriu <strong>[[</strong> i l'inici d'un títol per enllaçar un altre document. Si encara no existeix, Nessie ofereix crear-lo. Un document enumera els documents que l'enllacen sota <strong>Enllaçat des de</strong>. Prem Esc per tancar els suggeriments i conservar el text que has escrit.",
         "<strong>Assistent de la pàgina.</strong> El botó <strong>Assistent de la pàgina</strong> de dalt a la dreta obre un agent al costat del document. Llegeix el document on ets i te’l pot editar, amb el mateix Edita i Desa que fas servir tu."
       ]
     },
