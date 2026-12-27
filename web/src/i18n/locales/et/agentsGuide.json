@@ -157,7 +157,7 @@
       "<strong>Ülesanded</strong> — taaskasutatavad kontrollnimekirjad, mida ta läbi töötab, kui ülesanded on sisse lülitatud.",
       "<strong>Alamagendid</strong> — agendid, kellele ta saab tööd üle anda.",
       "<strong>Päästikud</strong> — kõik, mis teda iseseisvalt äratab: ajastused, sündmused, veebikonksud ja käsitsi käivitused. Vaata <automations>päästikud ja automaatika</automations>.",
-      "<strong>Täpsemalt</strong>: see, mida avad harva, tema <strong>Dokumendid</strong>, tema <strong>Mälestused</strong>, tema <strong>Juurdepääs</strong> (mida ta tohib kasutada ja kes tohib teda kasutada) ning tema <strong>Tegevus</strong> (<strong>Vestlused</strong>, <strong>Ebaõnnestunud ülesanded</strong> ja <strong>Alustatud abilised</strong>), seejärel ülesannete lüliti ja kustutamine."
+      "<strong>Täpsemalt</strong>: see, mida avad harva, tema <strong>Dokumendid</strong>, tema <strong>Mälestused</strong>, tema <strong>Juurdepääs</strong> (mida ta tohib kasutada ja kes tohib teda kasutada) ning tema <strong>Tegevus</strong> (<strong>Vestlused</strong>, <strong>Ebaõnnestunud ülesanded</strong> ja <strong>Alustatud abilised</strong>), seejärel ülesannete lüliti ja kustutamine. Sõnumite üksikasjades võib leiduda vanemaid sõnumeid ka siis, kui praegusel lehel pole ühtegi näha."
     ],
     "header": "Lehe ülaosas on otse vesteldavate agentide puhul saadaval <strong>Open conversation</strong>. Kui näed jagatud agenti, kuid ei saa seda muuta, kasuta enda koopia loomiseks valikut <strong>Create a copy you own</strong>. Nime all näed igal vahekaardil, mida agent teeb ja kes seda haldab. Töö ajal kuvatakse <strong>Stop</strong>.",
     "figureAlt": "Agendi leht vahekaardil Teave, rida vahekaartidest Teave kuni Täpsemalt",

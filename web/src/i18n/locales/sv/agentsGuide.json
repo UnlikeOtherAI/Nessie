@@ -157,7 +157,7 @@
       "<strong>Att göra</strong> — återanvändbara checklistor som den arbetar igenom, när att-göra-listor är på.",
       "<strong>Underagenter</strong> — de agenter den kan lämna arbete till.",
       "<strong>Utlösare</strong> — allt som väcker den: scheman, händelser, webhooks och manuella starter. Se <automations>utlösare och automatiseringar</automations>.",
-      "<strong>Avancerat</strong>: det du sällan öppnar, dess <strong>Dokument</strong>, dess <strong>Minnen</strong>, dess <strong>Åtkomst</strong> (vad den får använda och vem som får använda den) och dess <strong>Aktivitet</strong> (<strong>Konversationer</strong>, <strong>Uppgifter som misslyckades</strong> och <strong>Hjälpare den startade</strong>), därefter att-göra-reglaget och att ta bort den."
+      "<strong>Avancerat</strong>: det du sällan öppnar, dess <strong>Dokument</strong>, dess <strong>Minnen</strong>, dess <strong>Åtkomst</strong> (vad den får använda och vem som får använda den) och dess <strong>Aktivitet</strong> (<strong>Konversationer</strong>, <strong>Uppgifter som misslyckades</strong> och <strong>Hjälpare den startade</strong>), därefter att-göra-reglaget och att ta bort den. I meddelandeinformationen kan du hitta äldre meddelanden även om inga syns på den aktuella sidan."
     ],
     "header": "Överst på sidan finns <strong>Öppna konversation</strong> för agenter som du kan prata direkt med. Om du kan se en delad agent men inte redigera den använder du <strong>Skapa en egen kopia</strong> för att skapa din egen kopia. Under namnet, på varje flik, ser du vad agenten gör och vem som hanterar den. <strong>Stoppa</strong> visas medan den arbetar.",
     "figureAlt": "En agents sida på fliken Om, med raden av flikar från Om till Avancerat",

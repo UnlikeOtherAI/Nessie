@@ -157,7 +157,7 @@
       "<strong>Úkoly</strong> — opakovaně použitelné kontrolní seznamy, podle kterých pracuje, pokud jsou úkoly zapnuté.",
       "<strong>Podřízení agenti</strong> — agenti, jimž může předávat práci.",
       "<strong>Spouštěče</strong> — vše, co ho probouzí: plány, události, webhooky a ruční spuštění. Viz <automations>spouštěče a automatizace</automations>.",
-      "<strong>Pokročilé</strong>: věci, které otevíráte zřídka: jeho <strong>Dokumenty</strong>, jeho <strong>Vzpomínky</strong>, jeho <strong>Přístup</strong> (co smí používat a kdo ho smí používat) a jeho <strong>Aktivita</strong> (<strong>Konverzace</strong>, <strong>Úkoly, které selhaly</strong> a <strong>Pomocníci to začalo</strong>), dále přepínač úkolů a smazání agenta."
+      "<strong>Pokročilé</strong>: věci, které otevíráte zřídka: jeho <strong>Dokumenty</strong>, jeho <strong>Vzpomínky</strong>, jeho <strong>Přístup</strong> (co smí používat a kdo ho smí používat) a jeho <strong>Aktivita</strong> (<strong>Konverzace</strong>, <strong>Úkoly, které selhaly</strong> a <strong>Pomocníci to začalo</strong>), dále přepínač úkolů a smazání agenta. V podrobnostech zpráv můžete přejít ke starším zprávám, i když na aktuální stránce žádné nevidíte."
     ],
     "header": "Nahoře na stránce je pro agenty, se kterými můžete mluvit přímo, dostupná možnost <strong>Otevřít konverzaci</strong>. Pokud sdíleného agenta můžete zobrazit, ale nemůžete ho upravovat, použijte <strong>Vytvořit vlastní kopii</strong>. Pod názvem na každé kartě uvidíte, co agent dělá a kdo ho spravuje. Během práce se zobrazí <strong>Zastavit</strong>.",
     "figureAlt": "Stránka agenta na kartě O agentovi s řadou karet od O agentovi po Pokročilé",

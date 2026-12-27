@@ -157,7 +157,7 @@
       "<strong>Opravila</strong> — ponovno uporabni kontrolni seznami, ki jih obdeluje, kadar so opravila vklopljena.",
       "<strong>Podagenti</strong> — agenti, ki jim lahko preda delo.",
       "<strong>Sprožilci</strong> — vse, kar ga prebudi: urniki, dogodki, webhooki in ročni zagoni. Glejte <automations>sprožilce in avtomatizacije</automations>.",
-      "<strong>Napredno</strong>: kar redko odprete, njegovi <strong>Dokumenti</strong>, njegovi <strong>Spomini</strong>, njegov <strong>Dostop</strong> (kaj sme uporabljati in kdo ga sme uporabljati) in njegova <strong>Dejavnost</strong> (<strong>Pogovori</strong>, <strong>Neuspela opravila</strong> in <strong>Pomočniki, ki jih je zagnal</strong>), nato stikalo za opravila in brisanje."
+      "<strong>Napredno</strong>: kar redko odprete, njegovi <strong>Dokumenti</strong>, njegovi <strong>Spomini</strong>, njegov <strong>Dostop</strong> (kaj sme uporabljati in kdo ga sme uporabljati) in njegova <strong>Dejavnost</strong> (<strong>Pogovori</strong>, <strong>Neuspela opravila</strong> in <strong>Pomočniki, ki jih je zagnal</strong>), nato stikalo za opravila in brisanje. V podrobnostih sporočil lahko najdete starejša sporočila, tudi če na trenutni strani ni vidno nobeno."
     ],
     "header": "Na vrhu strani je za agente, s katerimi se lahko pogovarjate neposredno, na voljo <strong>Odpri pogovor</strong>. Če lahko vidite skupnega agenta, vendar ga ne morete urejati, uporabite <strong>Ustvari kopijo, ki jo imate</strong>, da naredite svojo kopijo. Pod imenom na vsakem zavihku vidite, kaj agent počne in kdo ga upravlja. Med delom se prikaže <strong>Ustavi</strong>.",
     "figureAlt": "Stran agenta na zavihku O agentu, z vrsto zavihkov od O agentu do Napredno",

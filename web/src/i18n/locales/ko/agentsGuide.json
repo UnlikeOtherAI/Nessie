@@ -157,7 +157,7 @@
       "<strong>할 일</strong> — 할 일 기능을 켠 경우, 에이전트가 차례대로 수행하는 재사용 가능한 체크리스트입니다.",
       "<strong>하위 에이전트</strong> — 작업을 넘겨줄 수 있는 에이전트입니다.",
       "<strong>트리거</strong> — 에이전트를 깨우는 모든 것입니다. 일정, 이벤트, 웹훅, 수동 시작이 포함됩니다. <automations>트리거와 자동화</automations>를 참고하세요.",
-      "<strong>고급</strong>: 자주 열지 않는 항목입니다. <strong>문서</strong>, <strong>기억</strong>, <strong>접근</strong>(에이전트가 사용할 수 있는 것과 사용할 수 있는 사람), <strong>활동</strong>(<strong>대화</strong>, <strong>실패한 작업</strong>, <strong>시작한 도우미</strong>)이 있으며, 그 아래에 할 일 전환 스위치와 삭제 기능이 있습니다."
+      "<strong>고급</strong>: 자주 열지 않는 항목입니다. <strong>문서</strong>, <strong>기억</strong>, <strong>접근</strong>(에이전트가 사용할 수 있는 것과 사용할 수 있는 사람), <strong>활동</strong>(<strong>대화</strong>, <strong>실패한 작업</strong>, <strong>시작한 도우미</strong>)이 있으며, 그 아래에 할 일 전환 스위치와 삭제 기능이 있습니다. 메시지 세부 정보에서 현재 페이지에 메시지가 보이지 않아도 이전 메시지를 찾을 수 있습니다."
     ],
     "header": "페이지 상단에서 직접 대화할 수 있는 에이전트에는 <strong>대화 열기</strong>가 표시됩니다. 공유 에이전트를 볼 수 있지만 편집할 수 없다면 <strong>내 소유 사본 만들기</strong>를 사용해 자신의 사본을 만드세요. 이름 아래의 모든 탭에서 에이전트가 하는 일과 관리자를 확인할 수 있습니다. 작업 중에는 <strong>중지</strong>가 표시됩니다.",
     "figureAlt": "정보 탭이 열린 에이전트 페이지. 정보부터 고급까지 이어지는 탭 줄이 보입니다",

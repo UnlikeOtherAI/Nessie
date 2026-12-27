@@ -135,7 +135,7 @@ private struct AdminAgentMessageLog: View {
       failure: adminText("agentPage.activity.messagePageUnavailable")
     ) { rows in
       if rows.isEmpty {
-        NessieEmptyState(adminText("agents.messages.empty"), icon: .message)
+        NessieEmptyState(adminText("agentPage.activity.noVisibleMessages"), icon: .message)
       } else {
         NessieSection {
           ForEach(Array(rows.enumerated()), id: \.offset) { _, message in

@@ -157,7 +157,7 @@
       "<strong>To-do</strong>：ToDoが有効な場合に、エージェントが順に取り組む再利用可能なチェックリスト。",
       "<strong>サブエージェント</strong>：作業を任せられるエージェント。",
       "<strong>トリガー</strong>：エージェントを起動するすべてのもの（スケジュール、イベント、Webhook、手動の開始）。<automations>トリガーと自動化</automations>をご覧ください。",
-      "<strong>詳細設定</strong>：めったに開かないものです。<strong>ドキュメント</strong>、<strong>メモリ</strong>、<strong>アクセス</strong>（使ってよいもの、使える人）、<strong>アクティビティ</strong>（<strong>会話</strong>、<strong>失敗したタスク</strong>、<strong>起動したヘルパー</strong>）が含まれます。そのあとに、やることのスイッチと削除があります。"
+      "<strong>詳細設定</strong>：めったに開かないものです。<strong>ドキュメント</strong>、<strong>メモリ</strong>、<strong>アクセス</strong>（使ってよいもの、使える人）、<strong>アクティビティ</strong>（<strong>会話</strong>、<strong>失敗したタスク</strong>、<strong>起動したヘルパー</strong>）が含まれます。そのあとに、やることのスイッチと削除があります。メッセージの詳細で、現在のページに何も表示されていなくても、さらに古いメッセージが見つかることがあります。"
     ],
     "header": "ページ上部では、直接話しかけられるエージェントに<strong>会話を開く</strong>が表示されます。共有エージェントを表示できても編集できない場合は、<strong>自分が所有するコピーを作成</strong>を使います。名前の下では、すべてのタブでエージェントの動作と管理者を確認できます。動作中は<strong>停止</strong>が表示されます。",
     "figureAlt": "概要タブのエージェントのページ。概要から詳細設定までのタブが並んでいる。",

@@ -80,7 +80,7 @@
     "loadingMessages": "Nachrichten werden geladen…",
     "loadingMessagesLabel": "Nachrichten werden geladen",
     "messageDetails": "Nachrichtendetails (technisch)",
-    "messagePageUnavailable": "Diese Nachrichtenseite ist nicht mehr verfügbar. Beginne erneut mit den neuesten Nachrichten oder versuche es noch einmal.",
+    "messagePageUnavailable": "Diese Nachrichtenseite konnte nicht geladen werden.",
     "noVisibleMessages": "Auf dieser Seite sind keine Nachrichten sichtbar",
     "restartNewest": "Mit den neuesten Nachrichten neu beginnen",
     "toolLog": "Werkzeugprotokoll (technisch)",

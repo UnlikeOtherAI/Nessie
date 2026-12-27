@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep going through an agent’s message history",
+  "changes": [
+    "In Activity, a page with no visible messages can still lead to older messages. If a page fails to load, you can retry. On the web, Restart from newest appears when there’s a page to return from."
+  ]
+}
