@@ -60,7 +60,15 @@ struct IncomingCall: Equatable {
 
 /// What the ring screen says once the person has answered.
 enum CallRingPresentation: Equatable {
-  case ringing, open, missed, retry
+  case ringing, open, missed, retry, retryDecline
+
+  static func failure(_ code: String?, declining: Bool) -> CallRingPresentation {
+    switch code {
+    case "CALL_ALREADY_ACCEPTED": return .open
+    case "CALL_NO_LONGER_RINGING": return .missed
+    default: return declining ? .retryDecline : .retry
+    }
+  }
 
   /// The server's own answer to an accept. No code, or a call already accepted, opens the meeting; a call
   /// that stopped ringing was missed; anything else asks the person to try again.
@@ -133,9 +141,14 @@ struct CallRingLog: Equatable {
     calls.removeValue(forKey: callID)
   }
 
+  /// A notification or retry can outlive a ring, even without a stream frame.
+  func isLive(_ call: IncomingCall, at now: Date) -> Bool {
+    call.expiresAt > now && call.revision > (tombstones[call.callID] ?? -1)
+  }
+
   /// What still rings, the one that stops first leading.
   func live(at now: Date) -> [IncomingCall] {
-    calls.values.filter { $0.expiresAt > now }
+    calls.values.filter { isLive($0, at: now) }
       .sorted { ($0.expiresAt, $0.callID) < ($1.expiresAt, $1.callID) }
   }
 

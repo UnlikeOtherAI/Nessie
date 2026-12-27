@@ -42,7 +42,7 @@
       "Tekan <strong>Terima</strong> untuk membuka rapat, atau <strong>Tolak</strong> untuk menyatakan Anda tidak akan bergabung."
     ],
     "after": [
-      "Nada dering tetap senyap selama mode Fokus dan jam tenang. Jika panggilan sudah dibuka, jendela akan menyatakannya dan Anda tetap dapat bergabung lewat tautan."
+      "Nada dering tetap senyap selama mode Fokus dan jam tenang. Jika panggilan sudah dibuka, jendela akan menyatakannya dan Anda tetap dapat bergabung lewat tautan. Jika jawaban Anda tidak tercatat, tekan lagi tombol yang sama sebelum undangan kedaluwarsa."
     ]
   },
   "missed": {

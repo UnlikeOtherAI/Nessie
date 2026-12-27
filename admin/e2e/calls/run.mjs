@@ -49,6 +49,8 @@ try {
       const base = administrationFixture('owner', { source: 'provider' })
       let reads = 0
       let actions = 0
+      let releaseDecline
+      const pendingDecline = new Promise(resolve => { releaseDecline = resolve })
       await context.route('**/api/**', async route => {
         const request = route.request()
         const path = new URL(request.url()).pathname
@@ -68,6 +70,10 @@ try {
         }
         if (path === `/api/v1/messaging/calls/${callId}/decline`) {
           actions++
+          if (actions === 1) {
+            await pendingDecline
+            return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Unavailable' } } })
+          }
           return route.fulfill({ json: { data: {} } })
         }
         return base.respond(route)
@@ -87,9 +93,18 @@ try {
         assert.equal(await dialog.getByRole('link', { name: 'Accept', exact: true }).getAttribute('href'),
           'https://meet.example/room')
         await page.screenshot({ path: resolve(output, `incoming-unavailable-name-${width}.png`) })
-        await dialog.getByRole('button', { name: 'Decline', exact: true }).click()
+        const decline = dialog.getByRole('button', { name: 'Decline', exact: true })
+        await decline.click()
+        const accept = dialog.getByRole('button', { name: 'Accept', exact: true })
+        await accept.waitFor()
+        assert.ok(await accept.isDisabled() && await decline.isDisabled())
+        assert.equal(await dialog.getByRole('link').count(), 0, 'no active meeting link during a decline')
+        releaseDecline()
+        await dialog.getByRole('alert').filter({ hasText: 'Could not update the call.' }).waitFor()
+        assert.equal(await dialog.getByRole('link').count(), 0)
+        await decline.click()
         await dialog.waitFor({ state: 'hidden' })
-        assert.equal(actions, 1)
+        assert.equal(actions, 2)
       } else {
         await page.waitForTimeout(1200)
         assert.ok(reads > 0)
@@ -118,10 +133,21 @@ try {
     await page.getByText('Call missed', { exact: true }).waitFor()
     assert.equal((await page.locator('body').innerText()).includes('Historical copied name'), false)
     await page.screenshot({ path: resolve(output, `banner-unavailable-name-${width}.png`) })
+    await page.goto(`${adminUrl}/e2e/calls/index.html?scenario=accept`)
+    const retry = page.getByRole('dialog', { name: 'Couldn’t accept call' })
+    await retry.getByRole('button', { name: 'Accept', exact: true }).click()
+    await page.getByRole('dialog', { name: 'Call is open' }).waitFor()
+    assert.equal(context.pages().length, 1, 'retrying an answer must not open another meeting')
+    await page.clock.install()
+    await page.goto(`${adminUrl}/e2e/calls/index.html?scenario=expires`)
+    const ring = page.getByRole('dialog', { name: 'Incoming call' })
+    await ring.waitFor()
+    await page.clock.fastForward(9000)
+    await ring.waitFor({ state: 'hidden' })
     assert.deepEqual(errors, [])
     await context.close()
   }
-  console.log('Calls canonical identity journeys passed: 8 states at 390/1280')
+  console.log('Calls identity, response recovery and notification expiry passed at 390/1280')
 } finally {
   await browser.close()
   streamServer.closeAllConnections()

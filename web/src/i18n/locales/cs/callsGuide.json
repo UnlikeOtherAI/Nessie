@@ -42,7 +42,7 @@
       "Stiskněte <strong>Přijmout</strong> a otevřete schůzku, nebo <strong>Odmítnout</strong>, pokud se nechcete připojit."
     ],
     "after": [
-      "Během režimu Soustředění a tichých hodin zvonění mlčí. Pokud je hovor už otevřený, okno to řekne a k připojení stále můžete použít odkaz."
+      "Během režimu Soustředění a tichých hodin zvonění mlčí. Pokud je hovor už otevřený, okno to řekne a k připojení stále můžete použít odkaz. Pokud se odpověď neuloží, stiskněte stejné tlačítko znovu, dokud pozvánka platí."
     ]
   },
   "missed": {

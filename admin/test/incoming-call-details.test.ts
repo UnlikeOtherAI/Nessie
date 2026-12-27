@@ -3,7 +3,9 @@ import test from 'node:test'
 import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 import { agentMessageDisplayText } from '../src/i18n/agent-failure-notice.js'
 import { parseChannelId } from '@nessie/schemas'
-import { initialIncomingCallState, reduceIncomingCallEvent } from '../src/facades/calls/incoming-call-reducer.js'
+import { ApiClientError } from '@nessie/client-core'
+import { callResponseFailure, mapAcceptResponse } from '../src/facades/calls/call-presentation.js'
+import { initialIncomingCallState, liveInvitation, reduceIncomingCallEvent } from '../src/facades/calls/incoming-call-reducer.js'
 import { readIncomingCallDetails } from '../src/facades/calls/incoming-call-details.js'
 
 const now = Date.parse('2026-10-18T12:00:00Z')
@@ -21,6 +23,26 @@ test('a recipient read supplies a live meeting target without inventing an unava
   const incoming = await readIncomingCallDetails(signal, userId, async () => call, () => now)
   assert.equal(incoming?.caller.displayName, null)
   assert.equal(incoming?.meetingUri, call.meetingUri)
+})
+
+test('a notification or retry expires even without a live ring or a later stream frame', async () => {
+  const incoming = await readIncomingCallDetails(signal, userId, async () => call, () => now)
+  assert.ok(incoming)
+  const state = initialIncomingCallState()
+  assert.equal(liveInvitation(state, incoming, now + 44_999), incoming)
+  assert.equal(liveInvitation(state, incoming, now + 45_000), null)
+  const cancelled = reduceIncomingCallEvent(state, { currentUserId: userId, eventId: '3', now,
+    event: { event: 'call.updated', data: { ...signal, revision: 5, status: 'cancelled' } } })
+  assert.equal(liveInvitation(cancelled, incoming, now), null)
+})
+
+test('transport failures retry the action the person chose and never imply a successful answer', () => {
+  assert.equal(mapAcceptResponse(undefined), 'open')
+  for (const error of [new TypeError('offline'), new ApiClientError('unavailable', 'UNAVAILABLE', 503)]) {
+    assert.equal(callResponseFailure(error, 'accept'), 'retry')
+    assert.equal(callResponseFailure(error, 'decline'), 'retryDecline')
+  }
+  assert.equal(callResponseFailure(new ApiClientError('ended', 'CALL_NO_LONGER_RINGING', 409), 'decline'), 'missed')
 })
 
 test('stale, ended, foreign, answered and expired calls cannot ring from a refresh hint', async () => {

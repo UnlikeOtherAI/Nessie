@@ -52,6 +52,15 @@ export const mapAcceptResponse = (code: string | undefined): AcceptResponsePrese
   return 'retry'
 }
 
+/** A transport failure has no code. Only a fulfilled response can mean success by omission. */
+export const callResponseFailure = (
+  error: unknown, action: 'accept' | 'decline',
+): AcceptResponsePresentation | 'retryDecline' => {
+  const code = error instanceof ApiClientError ? error.code : undefined
+  if (code === 'CALL_NO_LONGER_RINGING' || code === 'CALL_ALREADY_ACCEPTED') return mapAcceptResponse(code)
+  return action === 'decline' ? 'retryDecline' : 'retry'
+}
+
 const minutesSinceMidnight = (value: string): number => {
   const [hours = 0, minutes = 0] = value.split(':').map(Number)
   return hours * 60 + minutes

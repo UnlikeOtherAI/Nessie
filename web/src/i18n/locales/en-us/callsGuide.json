@@ -42,7 +42,7 @@
       "Press <strong>Accept</strong> to open the meeting, or <strong>Decline</strong> to say you will not join."
     ],
     "after": [
-      "The ringtone stays silent during Focus mode and quiet hours. If the call is already open, the window says so and you can still join from the link."
+      "The ringtone stays silent during Focus mode and quiet hours. If the call is already open, the window says so and you can still join from the link. If your answer could not be recorded, press the same button again before the invitation expires."
     ]
   },
   "missed": {

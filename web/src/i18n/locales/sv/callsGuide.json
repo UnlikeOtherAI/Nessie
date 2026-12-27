@@ -42,7 +42,7 @@
       "Tryck på <strong>Acceptera</strong> för att öppna mötet, eller <strong>Neka</strong> för att säga att du inte deltar."
     ],
     "after": [
-      "Ringsignalen är tyst under Fokusläge och tysta timmar. Om samtalet redan är öppet säger fönstret det, och du kan fortfarande gå med via länken."
+      "Ringsignalen är tyst under Fokusläge och tysta timmar. Om samtalet redan är öppet säger fönstret det, och du kan fortfarande gå med via länken. Om ditt svar inte registrerades trycker du på samma knapp igen innan inbjudan går ut."
     ]
   },
   "missed": {

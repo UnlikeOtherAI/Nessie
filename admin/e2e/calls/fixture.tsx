@@ -1,8 +1,11 @@
-import { ApiClientProvider, createApiClient } from '@nessie/client-core'
+import { ApiClientProvider, createApiClient, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
+import { BrowserRouter, MemoryRouter } from 'react-router-dom'
+import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
+import { FocusModeContext } from '../../src/providers/FocusModeProvider'
+import { IncomingCallProvider } from '../../src/providers/IncomingCallProvider'
 import { ChannelMessageBody } from '../../src/components/features/channels/ChannelMessageBody'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
@@ -36,13 +39,38 @@ const Fixture = () => {
     {open ? <CallerCallDialog call={call} channelLabel="Design" actionPending={false} actionError={null}
     onClose={() => setOpen(false)} onCancel={() => setOpen(false)} onEnd={() => setOpen(false)} /> : null}</>
 }
+// A notification opens the real recipient surface with local reads and no live stream.
+const scenario = new URLSearchParams(location.search).get('scenario')
+const recipient = { token: null, me: { user: { id: call.invites[0]!.userId, preferences: {} },
+  auth: { providerType: 'local-bootstrap' } } } as unknown as AuthSessionContextValue
+let attempts = 0
+const recipientClient = {
+  get: async () => ({ ...call, ringExpiresAt: new Date(Date.now() + (scenario === 'expires' ? 8000 : 600_000)).toISOString() }),
+  post: async () => {
+    if (++attempts === 1) throw new TypeError('Synthetic response lost')
+    return call
+  },
+} as unknown as ApiClient
+const intent = scenario === 'accept' ? 'acceptCall' : 'incomingCall'
+const Recipient = () => (
+  <AuthSessionContext.Provider value={recipient}>
+    <ApiClientProvider client={recipientClient}>
+      <FocusModeContext.Provider value={{ focusModeEnabled: true, updating: false,
+        setFocusModeEnabled: () => undefined, toggleFocusMode: () => undefined }}>
+        <MemoryRouter initialEntries={[`/channels/${call.channelId}?${intent}=${call.id}`]}>
+          <IncomingCallProvider><main>Design</main></IncomingCallProvider>
+        </MemoryRouter>
+      </FocusModeContext.Provider>
+    </ApiClientProvider>
+  </AuthSessionContext.Provider>
+)
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Call fixture root missing')
 const client = createApiClient({ baseUrl: '', token: null })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 void initializeLocalization().then(() => createRoot(root).render(
-  <QueryClientProvider client={queries}><AuthSessionProvider><ApiClientProvider client={client}>
+  <QueryClientProvider client={queries}>{scenario ? <Recipient /> : <AuthSessionProvider><ApiClientProvider client={client}>
     <AgentIdentityProvider>
     <BrowserRouter><ToastProvider><Fixture /></ToastProvider></BrowserRouter>
-  </AgentIdentityProvider></ApiClientProvider></AuthSessionProvider></QueryClientProvider>,
+  </AgentIdentityProvider></ApiClientProvider></AuthSessionProvider>}</QueryClientProvider>,
 ))

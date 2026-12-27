@@ -42,7 +42,7 @@
       "Carregue em <strong>Aceitar</strong> para abrir a reunião, ou em <strong>Recusar</strong> para dizer que não se vai juntar."
     ],
     "after": [
-      "O toque fica em silêncio durante o modo Foco e as horas de silêncio. Se a chamada já estiver aberta, a janela indica-o e pode juntar-se pela ligação."
+      "O toque fica em silêncio durante o modo Foco e as horas de silêncio. Se a chamada já estiver aberta, a janela indica-o e pode juntar-se pela ligação. Se a resposta não tiver sido registada, prima novamente o mesmo botão antes de o convite expirar."
     ]
   },
   "missed": {

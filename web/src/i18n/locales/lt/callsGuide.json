@@ -42,7 +42,7 @@
       "Paspauskite <strong>Priimti</strong>, kad atidarytumėte susitikimą, arba <strong>Atmesti</strong>, kad pasakytumėte, jog neprisijungsite."
     ],
     "after": [
-      "Skambėjimo signalas tyli veikiant Dėmesio režimui ir tylos valandoms. Jei skambutis jau atidarytas, langas tai nurodo, ir vis tiek galite prisijungti per nuorodą."
+      "Skambėjimo signalas tyli veikiant Dėmesio režimui ir tylos valandoms. Jei skambutis jau atidarytas, langas tai nurodo, ir vis tiek galite prisijungti per nuorodą. Jei atsakymas neužregistruotas, dar kartą paspauskite tą patį mygtuką, kol kvietimas dar galioja."
     ]
   },
   "missed": {

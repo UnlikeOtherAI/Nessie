@@ -58,9 +58,15 @@ internal data class IncomingCall(
 
 /** What the ring screen says once the person has answered. */
 internal enum class IncomingCallPresentation {
-    Ringing, Open, Missed, Retry;
+    Ringing, Open, Missed, Retry, RetryDecline;
 
     companion object {
+        fun failure(code: String?, declining: Boolean) = when (code) {
+            "CALL_ALREADY_ACCEPTED" -> Open
+            "CALL_NO_LONGER_RINGING" -> Missed
+            else -> if (declining) RetryDecline else Retry
+        }
+
         /** The server's own answer to an accept. No code, or a call already accepted, opens the meeting;
          * a call that stopped ringing was missed; anything else asks the person to try again. */
         fun answer(code: String) = when (code) {
@@ -261,9 +267,17 @@ internal object IncomingCalls {
     /** Once a second while calls are followed: one that stopped ringing leaves by itself. */
     fun tick() = refresh()
 
+    private fun liveInvitation(call: IncomingCall) =
+        call.expiresAt > now && call.revision > (tombstones[call.callId] ?: -1)
+
     private fun refresh() {
         now = System.currentTimeMillis()
-        val live = calls.values.filter { it.expiresAt > now }.sortedBy { it.expiresAt }
+        deepLinked = deepLinked?.takeIf(::liveInvitation)
+        presented = presented?.takeUnless { (call, result) ->
+            (result == IncomingCallPresentation.Retry || result == IncomingCallPresentation.RetryDecline) &&
+                !liveInvitation(call)
+        }
+        val live = calls.values.filter(::liveInvitation).sortedBy { it.expiresAt }
         val shown = presented?.first ?: deepLinked ?: live.firstOrNull { it.callId !in dismissed }
         if (displayed != shown) {
             displayed = shown
@@ -272,7 +286,7 @@ internal object IncomingCalls {
             toneFailed = false
         }
         presentation = presented?.second ?: IncomingCallPresentation.Ringing
-        tracking = calls.isNotEmpty() || deepLinked != null || presented != null
+        tracking = live.isNotEmpty() || deepLinked != null || presented != null
     }
 
     private fun show(call: IncomingCall, answer: IncomingCallPresentation) {
@@ -284,7 +298,7 @@ internal object IncomingCalls {
     fun accept(context: Context) {
         val target = displayed ?: return
         if (pending) return
-        join(context)
+        if (presentation == IncomingCallPresentation.Ringing) join(context)
         answer(target, "accept")
     }
 
@@ -296,7 +310,7 @@ internal object IncomingCalls {
     private fun answer(call: IncomingCall, action: String) {
         val session = session?.takeIf { it.active() }
         if (session == null) {
-            show(call, IncomingCallPresentation.Retry)
+            show(call, IncomingCallPresentation.failure(null, action == "decline"))
             return
         }
         pending = true
@@ -306,14 +320,14 @@ internal object IncomingCalls {
                 // The server's stable answer to an accept; nothing else is read from its words.
                 if (session.active()) {
                     if (action == "accept") show(call, IncomingCallPresentation.answer(result.text("code")))
-                    else close()
+                    else if (displayed?.callId == call.callId) close()
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
                 if (session.active()) {
                     val code = (error as? PageFailure)?.detail?.text("code")?.takeIf(String::isNotEmpty)
-                    show(call, IncomingCallPresentation.answer(code ?: "retry"))
+                    show(call, IncomingCallPresentation.failure(code, action == "decline"))
                 }
             }
             pending = false

@@ -9,7 +9,7 @@ struct IncomingCallScreen: View {
 
   private var title: String {
     switch center.presentation {
-    case .ringing: return L("Incoming call")
+    case .ringing, .retryDecline: return L("Incoming call")
     case .open: return L("Call is open")
     case .missed: return L("Call missed")
     case .retry: return L("Couldn’t accept call")
@@ -23,12 +23,13 @@ struct IncomingCallScreen: View {
     case .missed:
       return L("This call is no longer ringing. The link remains available if the call is still running.")
     case .retry: return L("Try accepting again, or join from the link.")
+    case .retryDecline: return L("call.actionError")
     }
   }
 
   var body: some View {
     VStack(spacing: NessieSpace.s0) {
-      NessieTopBar(title, leading: .close({ center.close() }))
+      NessieTopBar(title, leading: .close({ if !center.pending { center.close() } }))
       NessieScreen(width: .full) {
         if let call = center.call {
           let name = call.callerName.isEmpty ? L("Unknown user") : call.callerName
@@ -65,10 +66,19 @@ struct IncomingCallScreen: View {
         NessieButton(L("Decline")) { center.decline() }.disabled(center.pending)
         NessieButton(L("Accept"), variant: .primary, isLoading: center.pending) { center.accept() }
       }
-    case .open, .missed, .retry:
+    case .retryDecline:
       NessieButtonRow {
         NessieButton(L("Close")) { center.close() }.disabled(center.pending)
-        NessieButton(L("Join call"), variant: .primary) { center.join() }
+        NessieButton(L("Decline"), variant: .primary, isLoading: center.pending) { center.decline() }
+      }
+    case .open, .missed, .retry:
+      NessieButtonRow {
+        if center.presentation == .retry {
+          NessieButton(L("Accept"), isLoading: center.pending) { center.accept() }
+        } else {
+          NessieButton(L("Close")) { center.close() }.disabled(center.pending)
+        }
+        NessieButton(L("Join call"), variant: .primary) { center.join() }.disabled(center.pending)
       }
     }
   }

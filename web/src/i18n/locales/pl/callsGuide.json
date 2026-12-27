@@ -42,7 +42,7 @@
       "Naciśnij <strong>Przyjmij</strong>, aby otworzyć spotkanie, albo <strong>Odrzuć</strong>, aby powiedzieć, że nie dołączysz."
     ],
     "after": [
-      "Dzwonek milczy w trybie skupienia i w godzinach ciszy. Jeśli połączenie jest już otwarte, okno to mówi, a ty nadal możesz dołączyć z linku."
+      "Dzwonek milczy w trybie skupienia i w godzinach ciszy. Jeśli połączenie jest już otwarte, okno to mówi, a ty nadal możesz dołączyć z linku. Jeśli odpowiedź nie została zapisana, naciśnij ponownie ten sam przycisk, zanim zaproszenie wygaśnie."
     ]
   },
   "missed": {

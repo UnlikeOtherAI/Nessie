@@ -114,7 +114,7 @@ final class CallRingCenter: ObservableObject {
 
   func accept() {
     guard let target = call, !pending else { return }
-    join()
+    if presentation == .ringing { join() }
     guard let api = session(for: target) else {
       show(target, .retry)
       return
@@ -128,7 +128,7 @@ final class CallRingCenter: ObservableObject {
         guard api.isActive, !Task.isCancelled else { return }
         self.show(target, .answer(answer["code"].text))
       } catch where !Task.isCancelled && api.isActive {
-        self.show(target, .answer((error as? ChatFailure)?.code ?? "retry"))
+        self.show(target, .failure((error as? ChatFailure)?.code, declining: false))
       } catch {}
     }
   }
@@ -136,7 +136,7 @@ final class CallRingCenter: ObservableObject {
   func decline() {
     guard let target = call, !pending else { return }
     guard let api = session(for: target) else {
-      show(target, .retry)
+      show(target, .retryDecline)
       return
     }
     pending = true
@@ -146,9 +146,9 @@ final class CallRingCenter: ObservableObject {
       do {
         _ = try await api.get("/api/v1/messaging/calls/" + target.callID + "/decline", "POST", [:])
         guard api.isActive, !Task.isCancelled else { return }
-        self.close()
+        if self.call?.callID == target.callID { self.close() }
       } catch where !Task.isCancelled && api.isActive {
-        self.show(target, .answer((error as? ChatFailure)?.code ?? "retry"))
+        self.show(target, .failure((error as? ChatFailure)?.code, declining: true))
       } catch {}
     }
   }
@@ -251,6 +251,9 @@ final class CallRingCenter: ObservableObject {
 
   private func refresh() {
     now = Date()
+    if let linked = deepLinked, !log.isLive(linked, at: now) { deepLinked = nil }
+    if let response = presented, response.presentation == .retry || response.presentation == .retryDecline,
+       !log.isLive(response.call, at: now) { presented = nil }
     let current = log.live(at: now).first { !dismissed.contains($0.callID) }
     let shown = presented?.call ?? deepLinked ?? current
     if call != shown {
@@ -264,7 +267,7 @@ final class CallRingCenter: ObservableObject {
   }
 
   private func updateClock() {
-    let tracking = !log.calls.isEmpty || deepLinked != nil || presented != nil
+    let tracking = !log.live(at: now).isEmpty || deepLinked != nil || presented != nil
     if tracking, clock == nil {
       clock = Task { [weak self] in
         while !Task.isCancelled {

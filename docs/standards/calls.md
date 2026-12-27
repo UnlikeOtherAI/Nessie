@@ -15,6 +15,11 @@ Realtime incoming rings are content-free call/channel/revision hints. They never
 store a caller profile or provider URL; cold and resumed streams both hydrate
 through the same authorized call read before displaying or ringing. Browser Accept is a real anchor (or
 a synchronous user gesture in a shell), never an asynchronous `window.open`.
+While the response is pending the opposing action is disabled. If the response
+fails, the recipient can retry that same action. Retrying Accept only records
+the answer. Join call remains a separate way to open the meeting. An unanswered
+notification or a retry closes when the invitation expires or a newer terminal
+event arrives, even if the notification opened before the event stream did.
 `meeting_link_create` and `call_start` are PA-only builtins: they re-read the
 acting member and call the same `@nessie/team-admin` functions as the
 routes; `call_start` preserves the run’s original organisation and selected team

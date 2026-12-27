@@ -23,7 +23,13 @@ API/admin ports. This headless journey uses the real application over controlled
 HTTP/SSE, plus the existing caller dialog in a presentation fixture. At 390 and
 1280 pixels it verifies nullable caller/invitee names, recipient fetch before a
 ring, unavailable reads, a terminal event racing a delayed fetch, decline, and
-caller cancellation. Screenshots are saved under `e2e/screenshots/call-identity`
+caller cancellation. It holds the first decline pending, refuses it and checks
+that the next press retries Decline. The notification fixture also covers
+retrying Accept without opening a second tab and expiry without a live stream.
+Use `/e2e/calls/index.html?scenario=decline`, `?scenario=accept` or
+`?scenario=expires`. The last one expires after eight seconds. Check the same
+three outcomes with synthetic invitations on iOS and Android.
+Screenshots are saved under `e2e/screenshots/call-identity`
 or `NESSIE_IDENTITY_READER_ARTIFACTS_DIR`. This browser suite never runs in CI.
 
 These fixtures do not certify a live Google Meet account or push provider. The
