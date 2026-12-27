@@ -585,7 +585,7 @@
       "modelSaving": "Guardando modelo…",
       "modelUnavailable": "{{model}} — no disponible",
       "modelBusy": "Espera a que terminen las tareas que usan esta conexión y vuelve a elegir el modelo.",
-      "modelChanged": "La conexión o la lista de modelos ha cambiado. Actualiza la página y vuelve a elegir.",
+      "modelChanged": "La conexión o la lista de modelos ha cambiado. Vuelve a elegir un modelo de la lista actualizada.",
       "modelDenied": "Tu equipo ha desactivado la generación de respuestas a través de ordenadores. Pide a un administrador del equipo que la active.",
       "modelFailed": "No se pudo guardar el modelo. Comprueba que el ordenador esté conectado e inténtalo de nuevo."
     },

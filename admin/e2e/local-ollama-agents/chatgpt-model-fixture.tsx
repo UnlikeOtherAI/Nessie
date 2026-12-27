@@ -10,6 +10,11 @@ import '../../src/styles.css'
 
 const params = new URLSearchParams(location.search)
 let modelFailure = params.has('model-error')
+const refusal = params.get('model-error')
+const holdRefresh = refusal === 'conflict' || refusal === 'changed'
+let failRefresh = params.has('fail-refresh')
+let finishRefresh: (() => void) | undefined
+const refresh = new Promise<void>(resolve => { finishRefresh = resolve })
 const computerId = '00000000-0000-4000-8000-0000000000c1'
 const host: LocalInferenceHost = { role: 'chatgpt', displayLabel: 'ChatGPT OR Main',
   personalProfileId: '11111111-1111-4111-8111-111111111111', personalTeamId: 'team-design',
@@ -27,8 +32,17 @@ const unexpected = async (): Promise<never> => { throw new Error('Unexpected fix
 const api = { delete: unexpected, patch: unexpected, post: unexpected,
   get: async (path: string) => {
     calls.push({ method: 'GET', path })
-    if (path === '/api/v1/inference/local/hosts') return { chatgptAvailable: true,
-      hosts: [{ ...host }] }
+    if (path === '/api/v1/inference/local/hosts') {
+      if (holdRefresh && !modelFailure) {
+        Object.assign(window, { chatgptFixtureStage: 'refresh' })
+        await refresh
+        if (failRefresh) {
+          failRefresh = false
+          throw new ApiClientError('Fixture unavailable', 'UNAVAILABLE', 503)
+        }
+      }
+      return { chatgptAvailable: true, hosts: [{ ...host }] }
+    }
     if (path === '/api/v1/executors') return [{ id: computerId, label: 'Study Mac', status: 'online',
       scope: { kind: 'private', organizationId: '00000000-0000-4000-8000-000000000001' },
       profiles: ['coding_session'], authorizationRevision: 1, viewerAccess: { kind: 'owner' },
@@ -38,7 +52,17 @@ const api = { delete: unexpected, patch: unexpected, post: unexpected,
   put: async (path: string, body: unknown) => {
     calls.push({ method: 'PUT', path, body })
     if (!path.endsWith('/chatgpt-model')) throw new Error('Unexpected PUT ' + path)
-    if (modelFailure) { modelFailure = false; throw new ApiClientError('Fixture busy', 'CONNECTION_BUSY', 409) }
+    if (modelFailure) {
+      modelFailure = false
+      if (holdRefresh) {
+        const next = host.models[0]!
+        host.modelChoice = { revision: 3, modelName: next.name, manifestDigest: next.manifestDigest,
+          displayName: next.displayName! }
+        if (refusal === 'changed') host.models = host.models.slice(0, 2)
+        throw new ApiClientError('Fixture changed', refusal === 'conflict' ? 'CHOICE_CONFLICT' : 'MODEL_CHANGED', 409)
+      }
+      throw new ApiClientError('Fixture busy', 'CONNECTION_BUSY', 409)
+    }
     const input = body as { expectedRevision: number; modelName: string; manifestDigest: string }
     host.modelChoice = { revision: input.expectedRevision + 1, modelName: input.modelName,
       manifestDigest: input.manifestDigest,
@@ -57,6 +81,8 @@ createRoot(document.getElementById('root')!).render(<QueryClientProvider client=
   <ApiClientProvider client={api}><MemoryRouter>
     <main className="mx-auto max-w-4xl p-5 text-[color:var(--tx)]">
       <PersonalChatgptSection executorId={params.get('chatgpt-model') === 'computer' ? computerId : undefined} />
+      {holdRefresh ? <button type="button" className="admin-button admin-button-secondary"
+        onClick={() => finishRefresh?.()}>Finish mock refresh</button> : null}
     </main>
   </MemoryRouter></ApiClientProvider>
 </QueryClientProvider>)

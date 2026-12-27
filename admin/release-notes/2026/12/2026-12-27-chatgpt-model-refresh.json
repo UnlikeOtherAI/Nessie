@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "ChatGPT model choices refresh after a conflict",
+  "changes": [
+    "If the model list changes or someone chooses another model on your connection, Nessie reloads the current options before you choose again."
+  ]
+}

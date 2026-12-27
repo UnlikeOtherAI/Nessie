@@ -585,7 +585,7 @@
       "modelSaving": "Ukládání modelu…",
       "modelUnavailable": "{{model}} — nedostupný",
       "modelBusy": "Počkejte na dokončení úloh využívajících toto připojení a pak model vyberte znovu.",
-      "modelChanged": "Připojení nebo seznam modelů se změnil. Obnovte stránku a vyberte znovu.",
+      "modelChanged": "Připojení nebo seznam modelů se změnil. Vyberte model znovu z aktuálního seznamu.",
       "modelDenied": "Váš tým vypnul generování odpovědí přes počítače. Požádejte správce týmu o jeho zapnutí.",
       "modelFailed": "Model se nepodařilo uložit. Zkontrolujte připojení počítače a zkuste to znovu."
     },
