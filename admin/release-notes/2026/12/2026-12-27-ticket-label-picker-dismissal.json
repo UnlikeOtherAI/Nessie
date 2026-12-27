@@ -3,6 +3,6 @@
   "audience": "system",
   "title": "Keep Create task within reach after choosing labels",
   "changes": [
-    "On the web, choosing a label puts the cursor in Labels so you can type the next name. The list closes when you move to another field, and your selected labels stay on the ticket."
+    "On the web, choosing a label puts the cursor in Labels so you can type the next name. Moving to another field with the keyboard or assistive technology closes the list and keeps your choices."
   ]
 }

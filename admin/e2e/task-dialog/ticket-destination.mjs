@@ -58,6 +58,19 @@ export const checkDraftDestination = async (open, context, board, otherBoard) =>
       await dialog.getByRole('button', { name: `Remove ${name}`, exact: true }).waitFor()
       assert.equal(await labels.getAttribute('aria-expanded'), 'true', 'another label can be chosen')
       assert.ok(await labels.evaluate(node => node === document.activeElement), 'selection focuses the label field')
+      if (beforeFocus) {
+        // An assistive click need not transfer focus or send pointerdown.
+        assert.ok(await title.evaluate(node => {
+          let activated = false
+          node.addEventListener('click', () => { activated = true }, { once: true })
+          node.click()
+          return activated
+        }), 'the activation reaches Title')
+        await list.waitFor({ state: 'hidden' })
+        assert.equal(await labels.getAttribute('aria-expanded'), 'false')
+        await labels.press('ArrowDown')
+        await list.getByRole('option', { name, exact: true, selected: true }).waitFor()
+      }
       await title.focus()
       await list.waitFor({ state: 'hidden' })
       assert.equal(await labels.getAttribute('aria-expanded'), 'false')

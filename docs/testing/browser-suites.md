@@ -380,8 +380,9 @@ They run locally on request, never in GitHub Actions; the rules are in
   Anonymous details use a settled signed-out fixture. Enter to create a label
   must leave the original input mounted and focused for the next search.
   In a restored draft, search before focus as well as with the keyboard. Choosing
-  a label focuses Labels. Move to Title and the list closes, leaving
-  Create task clickable. After a board change, only the new board's label is sent.
+  a label focuses Labels. Moving focus to Title or activating it without a
+  pointer press closes the list, keeps the selection and leaves Create task
+  clickable. After a board change, only the new board's label is sent.
   Use `?scenario=lifecycle&state=failed`, `cancelled`, `archived`, `done` or
   `in_progress` to inspect the footer. The suite checks each status action and
   exact write on both widths, including the read-only mirror's lack of Cancel task.
