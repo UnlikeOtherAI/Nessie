@@ -274,7 +274,7 @@
       "見出し<strong>Set on</strong>に続くコンピューター名の部分を読むと、コンピューター本体で許可されている内容が分かります。<strong>エージェントが読めるフォルダー</strong>、<strong>エージェントが実行できるプログラム（コマンドラインツール）</strong>、<strong>エージェントが使えるアプリ</strong>、<strong>このコンピューターで動作するAI</strong>です。これらは Nessie ではなく、そのコンピューター上の Nessie Computer で変更します。一覧が見えるのは、そのコンピューターの管理者だけです。"
     ],
     "after": [
-      "Nessie Desktop で使っているコンピューターには、<strong>このデバイスでNessie Computerを開始または停止</strong>も表示されます。"
+      "Nessie Desktop で使っているコンピューターには、<strong>このデバイスでNessie Computerを開始または停止</strong>も表示されます。状態を読み込めない場合は「<strong>再試行</strong>」を選択します。操作を繰り返さずに状態だけを確認できます。"
     ]
   },
   "activity": {

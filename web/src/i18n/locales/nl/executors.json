@@ -274,7 +274,7 @@
       "Lees het deel met de kop <strong>Ingesteld op</strong> gevolgd door de naam van de computer, voor wat op de computer zelf is toegestaan: <strong>Mappen die agents mogen lezen</strong>, <strong>Programma's die agents mogen uitvoeren (opdrachtregelprogramma's)</strong>, <strong>Apps die agents mogen gebruiken</strong> en <strong>AI die op deze computer draait</strong>. Je wijzigt deze in Nessie Computer op die computer, niet in Nessie, en alleen de beheerders van de computer zien de lijsten."
     ],
     "after": [
-      "In Nessie Desktop biedt de computer die je gebruikt ook <strong>Nessie Computer op dit apparaat starten of stoppen</strong> aan."
+      "In Nessie Desktop biedt de computer die je gebruikt ook <strong>Nessie Computer op dit apparaat starten of stoppen</strong> aan. Als de status niet wordt geladen, kies je <strong>Opnieuw proberen</strong> om de status te controleren zonder de actie te herhalen."
     ]
   },
   "activity": {

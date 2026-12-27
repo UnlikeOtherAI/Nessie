@@ -274,7 +274,7 @@
       "Přečtěte si část s nadpisem <strong>Nastaveno na</strong> a názvem počítače, kde je vidět, co bylo povoleno přímo na stroji: <strong>Složky, které agenti smějí číst</strong>, <strong>Programy, které agenti smějí spouštět (nástroje příkazové řádky)</strong>, <strong>Aplikace, které agenti smějí používat</strong> a <strong>AI, která běží na tomto počítači</strong>. Tyto údaje měníte v Nessie Computer na daném počítači, ne v Nessie, a seznamy vidí jen správci počítače."
     ],
     "after": [
-      "V Nessie Desktop nabízí počítač, který právě používáte, také <strong>Spustit nebo zastavit Nessie Computer na tomto zařízení</strong>."
+      "V Nessie Desktop nabízí počítač, který právě používáte, také <strong>Spustit nebo zastavit Nessie Computer na tomto zařízení</strong>. Pokud se stav nenačte, zvolte „<strong>Zkusit znovu</strong>“. Zkontrolujete tím stav, aniž byste opakovali akci."
     ]
   },
   "activity": {

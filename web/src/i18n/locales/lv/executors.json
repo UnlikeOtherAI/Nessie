@@ -274,7 +274,7 @@
       "Izlasiet daļu ar virsrakstu <strong>Iestatīts uz</strong> un datora nosaukumu, lai redzētu, kas pašā mašīnā ir atļauts: <strong>Mapes, ko aģenti var lasīt</strong>, <strong>Programmas, ko aģenti var palaist (komandrindas rīki)</strong>, <strong>Lietotnes, ko aģenti var izmantot</strong> un <strong>MI, kas darbojas šajā datorā</strong>. Šos iestatījumus mainiet Nessie Computer tajā mašīnā, nevis Nessie, un sarakstus redz tikai datora administratori."
     ],
     "after": [
-      "Nessie Desktop datorā, ko izmantojat, ir arī <strong>Sākt vai apturēt Nessie Computer šajā ierīcē</strong>."
+      "Nessie Desktop datorā, ko izmantojat, ir arī <strong>Sākt vai apturēt Nessie Computer šajā ierīcē</strong>. Ja statusu neizdodas ielādēt, izvēlieties „<strong>Mēģināt vēlreiz</strong>“, lai to pārbaudītu, neatkārtojot darbību."
     ]
   },
   "activity": {

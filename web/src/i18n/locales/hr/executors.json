@@ -274,7 +274,7 @@
       "Pročitajte dio pod naslovom <strong>Postavljeno na</strong> i nazivom računala da vidite što je dopušteno na samom uređaju: <strong>Mape koje agenti smiju čitati</strong>, <strong>Programi koje agenti smiju pokretati (alati naredbenog retka)</strong>, <strong>Aplikacije koje agenti smiju koristiti</strong> i <strong>AI koji radi na ovom računalu</strong>. To mijenjate u Nessie Computeru na tom računalu, a ne u Nessieju, a popise vide samo administratori računala."
     ],
     "after": [
-      "U Nessie Desktopu računalo koje koristite također nudi <strong>Pokreni ili zaustavi Nessie Computer na ovom uređaju</strong>."
+      "U Nessie Desktopu računalo koje koristite također nudi <strong>Pokreni ili zaustavi Nessie Computer na ovom uređaju</strong>. Ako se status ne učita, odaberite „<strong>Pokušaj ponovno</strong>” da biste ga provjerili bez ponavljanja radnje."
     ]
   },
   "activity": {

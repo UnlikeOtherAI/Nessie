@@ -274,7 +274,7 @@
       "Lesen Sie den Abschnitt unter der Überschrift <strong>Festgelegt auf</strong> und dem Namen des Computers. Dort steht, was auf dem Gerät selbst erlaubt ist: <strong>Ordner, die Agenten lesen dürfen</strong>, <strong>Programme, die Agenten ausführen dürfen (Befehlszeilenwerkzeuge)</strong>, <strong>Apps, die Agenten nutzen dürfen</strong> und <strong>KI, die auf diesem Computer läuft</strong>. Sie ändern diese in Nessie Computer auf diesem Gerät, nicht in Nessie, und nur die Administratoren des Computers sehen die Listen."
     ],
     "after": [
-      "In Nessie Desktop bietet der Computer, den Sie gerade benutzen, außerdem <strong>Nessie Computer auf diesem Gerät starten oder stoppen</strong> an."
+      "In Nessie Desktop bietet der Computer, den Sie gerade benutzen, außerdem <strong>Nessie Computer auf diesem Gerät starten oder stoppen</strong> an. Wenn der Status nicht geladen wird, wählen Sie „<strong>Erneut versuchen</strong>“. Damit prüfen Sie den Status, ohne die Aktion zu wiederholen."
     ]
   },
   "activity": {

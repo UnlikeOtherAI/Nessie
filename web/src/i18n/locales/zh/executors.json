@@ -274,7 +274,7 @@
       "阅读标题为<strong>在该计算机名称上设置</strong>的部分，了解计算机本身允许的内容：<strong>智能体可读取的文件夹</strong>、<strong>智能体可运行的程序（命令行工具）</strong>、<strong>智能体可使用的应用</strong>，以及<strong>在此计算机上运行的 AI</strong>。这些设置需要在该机器上的 Nessie Computer 中更改，而不是在 Nessie 中；只有该计算机的管理员能看到这些列表。"
     ],
     "after": [
-      "在 Nessie Desktop 中，你正在使用的计算机还会提供<strong>在此设备上启动或停止 Nessie Computer</strong>。"
+      "在 Nessie Desktop 中，你正在使用的计算机还会提供<strong>在此设备上启动或停止 Nessie Computer</strong>。如果状态加载失败，请选择“<strong>重试</strong>”。这只会检查状态，不会重复执行操作。"
     ]
   },
   "activity": {

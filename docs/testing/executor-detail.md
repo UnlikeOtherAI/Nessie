@@ -52,6 +52,15 @@ open Studio Mac and enable Studio assistant on Agents. Retry the failed read.
 Repeat on People with the team switch. Each switch disappears during its error
 and returns enabled. The fixture contract is in `mobile/test/tablet-native/sign-in.test.mjs`.
 
+## Desktop companion
+
+`test:e2e:executor-companion` uses a simulated Desktop bridge. After the
+first status read fails, Retry should show the running computer. Stop once.
+While the shell reports a pending stop, Start and Stop must be absent and
+Forget disabled. Fail the next status read, retry and confirm that Start and
+Forget are available. Advance the clock again and check that reads have
+stopped and the shell received exactly one command, Stop for this computer.
+
 ## Other detail flows
 
 Run pnpm --filter @nessie/admin test:e2e:executor-detail on the worktree's

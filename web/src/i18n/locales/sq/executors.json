@@ -274,7 +274,7 @@
       "Lexoni pjesën me titullin <strong>Vendosur në</strong> e ndjekur nga emri i kompjuterit për atë që është lejuar në vetë makinën: <strong>Dosjet që agjentët mund t’i lexojnë</strong>, <strong>Programet që agjentët mund t’i ekzekutojnë (mjete me rresht komandash)</strong>, <strong>Aplikacionet që agjentët mund t’i përdorin</strong> dhe <strong>IA që vepron në këtë kompjuter</strong>. Këto i ndryshoni në Nessie Computer në atë makinë, jo në Nessie, dhe vetëm administratorët e kompjuterit i shohin listat."
     ],
     "after": [
-      "Në Nessie Desktop, kompjuteri që po përdorni ofron edhe <strong>Nis ose ndalo Nessie Computer në këtë pajisje</strong>."
+      "Në Nessie Desktop, kompjuteri që po përdorni ofron edhe <strong>Nis ose ndalo Nessie Computer në këtë pajisje</strong>. Nëse gjendja nuk ngarkohet, zgjidhni <strong>Provo sërish</strong> për ta kontrolluar pa e përsëritur veprimin."
     ]
   },
   "activity": {

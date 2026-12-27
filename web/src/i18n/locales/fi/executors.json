@@ -274,7 +274,7 @@
       "Lue kohta, jonka otsikko on <strong>Asetettu koneella</strong> ja sen perässä koneen nimi. Siinä näkyy, mitä itse koneella on sallittu: <strong>Kansiot, joita agentit saavat lukea</strong>, <strong>Ohjelmat, joita agentit saavat suorittaa (komentorivityökalut)</strong>, <strong>Sovellukset, joita agentit saavat käyttää</strong> ja <strong>Tekoäly, joka toimii tällä tietokoneella</strong>. Muutat näitä Nessie Computerissa siinä koneessa, et Nessiessä, ja vain koneen ylläpitäjät näkevät luettelot."
     ],
     "after": [
-      "Nessie Desktopissa käyttämäsi tietokone tarjoaa myös vaihtoehdon <strong>Käynnistä tai pysäytä Nessie Computer tällä laitteella</strong>."
+      "Nessie Desktopissa käyttämäsi tietokone tarjoaa myös vaihtoehdon <strong>Käynnistä tai pysäytä Nessie Computer tällä laitteella</strong>. Jos tila ei lataudu, valitse <strong>Yritä uudelleen</strong>. Näin voit tarkistaa tilan toistamatta toimintoa."
     ]
   },
   "activity": {

@@ -274,7 +274,7 @@
       "Lee la parte titulada <strong>Configurado en</strong> seguido del nombre del ordenador para ver lo que se permitió en la propia máquina: <strong>Carpetas que los agentes pueden leer</strong>, <strong>Programas que los agentes pueden ejecutar (herramientas de línea de comandos)</strong>, <strong>Aplicaciones que los agentes pueden usar</strong> e <strong>IA que se ejecuta en este ordenador</strong>. Estos ajustes se cambian en Nessie Computer en esa máquina, no en Nessie, y solo los administradores del ordenador ven las listas."
     ],
     "after": [
-      "En Nessie Desktop, el ordenador que estás usando también ofrece <strong>Iniciar o detener Nessie Computer en este dispositivo</strong>."
+      "En Nessie Desktop, el ordenador que estás usando también ofrece <strong>Iniciar o detener Nessie Computer en este dispositivo</strong>. Si el estado no se carga, selecciona «<strong>Reintentar</strong>» para consultarlo sin repetir la acción."
     ]
   },
   "activity": {

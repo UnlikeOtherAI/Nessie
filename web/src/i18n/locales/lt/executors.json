@@ -274,7 +274,7 @@
       "Perskaitykite skyrių, kurio antraštė <strong>Nustatyta kompiuteryje</strong>, o po ja — kompiuterio pavadinimas: ką leista pačiame kompiuteryje. Tai <strong>Aplankai, kuriuos agentai gali skaityti</strong>, <strong>Programos, kurias agentai gali paleisti (komandinės eilutės įrankiai)</strong>, <strong>Programėlės, kurias agentai gali naudoti</strong> ir <strong>DI, veikiantis šiame kompiuteryje</strong>. Šiuos dalykus keičiate Nessie Computer tame kompiuteryje, o ne Nessie, ir sąrašus mato tik kompiuterio administratoriai."
     ],
     "after": [
-      "Nessie Desktop programoje kompiuteris, kuriuo naudojatės, taip pat siūlo <strong>Paleisti arba sustabdyti Nessie Computer šiame įrenginyje</strong>."
+      "Nessie Desktop programoje kompiuteris, kuriuo naudojatės, taip pat siūlo <strong>Paleisti arba sustabdyti Nessie Computer šiame įrenginyje</strong>. Jei nepavyksta įkelti būsenos, pasirinkite „<strong>Bandyti dar kartą</strong>“, kad patikrintumėte būseną nekartodami veiksmo."
     ]
   },
   "activity": {

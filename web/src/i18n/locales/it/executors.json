@@ -274,7 +274,7 @@
       "Leggi la parte intitolata <strong>Impostato su</strong> seguita dal nome del computer, per ciò che è consentito sulla macchina stessa: <strong>Cartelle che gli agenti possono leggere</strong>, <strong>Programmi che gli agenti possono eseguire (strumenti da riga di comando)</strong>, <strong>App che gli agenti possono usare</strong> e <strong>IA in esecuzione su questo computer</strong>. Queste voci le modifichi in Nessie Computer su quella macchina, non in Nessie, e solo gli amministratori del computer vedono gli elenchi."
     ],
     "after": [
-      "In Nessie Desktop, il computer che stai usando offre anche <strong>Avvia o arresta Nessie Computer su questo dispositivo</strong>."
+      "In Nessie Desktop, il computer che stai usando offre anche <strong>Avvia o arresta Nessie Computer su questo dispositivo</strong>. Se lo stato non si carica, scegli <strong>Riprova</strong> per controllarlo senza ripetere l’azione."
     ]
   },
   "activity": {

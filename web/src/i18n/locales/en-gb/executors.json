@@ -274,7 +274,7 @@
       "Read the part headed <strong>Set on</strong> followed by the computer’s name for what was allowed on the machine itself: <strong>Folders agents may read</strong>, <strong>Programs agents may run (command-line tools)</strong>, <strong>Apps agents may use</strong> and <strong>AI that runs on this computer</strong>. You change these in Nessie Computer on that machine, not in Nessie, and only the computer’s administrators see the lists."
     ],
     "after": [
-      "In Nessie Desktop, the computer you are using also offers <strong>Start or stop Nessie Computer on this device</strong>."
+      "In Nessie Desktop, the computer you are using also offers <strong>Start or stop Nessie Computer on this device</strong>. If the status fails to load, choose <strong>Retry</strong> to check it without repeating the action."
     ]
   },
   "activity": {

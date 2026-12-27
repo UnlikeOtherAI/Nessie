@@ -274,7 +274,7 @@
       "Citiți partea cu titlul <strong>Setat pe</strong>, urmat de numele computerului, pentru ce a fost permis pe aparatul însuși: <strong>Dosare pe care agenții le pot citi</strong>, <strong>Programe pe care agenții le pot rula (instrumente din linia de comandă)</strong>, <strong>Aplicații pe care agenții le pot folosi</strong> și <strong>AI care rulează pe acest computer</strong>. Acestea se schimbă în Nessie Computer de pe aparatul respectiv, nu în Nessie, iar listele le văd doar administratorii computerului."
     ],
     "after": [
-      "În Nessie Desktop, computerul pe care îl folosiți oferă și <strong>Porniți sau opriți Nessie Computer pe acest dispozitiv</strong>."
+      "În Nessie Desktop, computerul pe care îl folosiți oferă și <strong>Porniți sau opriți Nessie Computer pe acest dispozitiv</strong>. Dacă starea nu se încarcă, alege <strong>Reîncearcă</strong> pentru a o verifica fără să repeți acțiunea."
     ]
   },
   "activity": {
