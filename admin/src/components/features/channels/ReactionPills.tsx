@@ -212,7 +212,7 @@ type ReactionPillsProps = {
   currentUserId: string
   reactions: MessageReaction[]
   resolveReactorName: ResolveReactorName
-  onToggle: (emoji: string) => void
+  onToggle?: (emoji: string) => void
 }
 
 // The row of per-emoji reaction pills under a message. Clicking a pill toggles
@@ -237,8 +237,10 @@ export const ReactionPills = ({
       className="mt-1 flex flex-wrap gap-1"
       onClick={(event: MouseEvent<HTMLDivElement>) => event.stopPropagation()}
     >
-      {summaries.map((summary) => (
+      {summaries.map((summary) => onToggle ? (
         <ReactionPill key={summary.emoji} summary={summary} onToggle={onToggle} />
+      ) : (
+        <span className="reaction-pill" key={summary.emoji}>{summary.emoji} {summary.count}</span>
       ))}
     </div>
   )

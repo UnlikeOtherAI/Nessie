@@ -63,7 +63,7 @@
       "<strong>Označenie osoby.</strong> Napíšte @ a vyberte osobu alebo agenta. Šípkami nahor a nadol sa pohybujete v zozname, Enter alebo Tab vyberie položku a Escape zoznam zatvorí. Pozri <mention>čo sa stane, keď nie sú v kanáli</mention>. Hneď po odoslaní správy môžete napísať @ a vybrať, koho spomeniete v ďalšej správe.",
       "<strong>Označenie kanála.</strong> Napíšte # a vyberte kanál.",
       "<strong>Pridanie súborov.</strong> Stlačte <strong>Priložiť súbory</strong>, pretiahnite súbory do konverzácie alebo vložte snímku obrazovky. Ak na webe vložíte príliš dlhý text, môžete ho odoslať ako súbor. Rozpísaná správa zostane v poli. Počas nahrávania môžete odoslanie súboru zrušiť.",
-      "<strong>Reakcie.</strong> Pri správe stlačte <strong>Pridať emoji reakciu</strong>. Stlačením reakcie pod správou pridáte svoju alebo ju odoberiete."
+      "<strong>Reakcie.</strong> Pri správe stlačte <strong>Pridať emoji reakciu</strong>. Stlačením reakcie pod správou pridáte svoju alebo ju odoberiete. V konverzácii iba na čítanie vidíte počet reakcií, ale vlastnú reakciu nemôžete pridať ani odstrániť."
     ],
     "after": [
       "Ak agent, ktorého označíte, nie je v kanáli, neodpovie, kým ho nepridáte. Nessie ponúkne, že ho pridá a odpovie."

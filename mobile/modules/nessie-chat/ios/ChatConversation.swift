@@ -280,8 +280,8 @@ struct ChatConversation: View {
             .background(palette.controlSurface, in: Capsule())
         }
       }
-      if readable && !readOnly && !m["reactions"].items.isEmpty {
-        reactionChips(m)
+      if readable && !m["reactions"].items.isEmpty {
+        reactionChips(m, readOnly: readOnly)
       }
       if root == nil && !m["requiresConfirmation"].yes && m["replyCount"].count > 0 {
         ChatReplySummary(api: api, message: m, participants: participants(m)) {
@@ -299,7 +299,7 @@ struct ChatConversation: View {
     return .theirs(named: channel["type"].text != "dm" || channel["isGroupDm"].yes)
   }
 
-  private func reactionChips(_ message: ChatValue) -> some View {
+  private func reactionChips(_ message: ChatValue, readOnly: Bool) -> some View {
     let reactions = message["reactions"].items
     let byEmoji = Dictionary(grouping: reactions) { $0["emoji"].text }
     var seen = Set<String>()
@@ -311,8 +311,9 @@ struct ChatConversation: View {
           let mine = matches.contains { $0["userId"].text == api.userID }
           NessieReactionChip(
             NessieReaction(glyph, count: matches.count, isMine: mine),
-            accessibilityLabel: L("Reaction") + " " + glyph + " " + String(matches.count)
-          ) { react(message.id, glyph) }
+            accessibilityLabel: L("Reaction") + " " + glyph + " " + String(matches.count),
+            isDisabled: readOnly
+          ) { if !readOnly { react(message.id, glyph) } }
         }
       }
     }

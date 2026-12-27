@@ -63,7 +63,7 @@
       "<strong>Menționați pe cineva.</strong> Scrieți @ și alegeți o persoană sau un agent. Folosiți săgețile sus și jos ca să parcurgeți lista, Enter sau Tab ca să alegeți și Escape ca s-o închideți. Vedeți <mention>ce se întâmplă când nu sunt în canal</mention>. Imediat după ce trimiteți un mesaj, puteți tasta @ pentru a alege pe cine să menționați în următorul.",
       "<strong>Menționați un canal.</strong> Scrieți # și alegeți un canal.",
       "<strong>Adăugați fișiere.</strong> Apăsați <strong>Atașați fișiere</strong>, trageți fișierele în conversație sau lipiți o captură de ecran. În aplicația web, puteți trimite ca fișier un text prea lung pe care îl lipiți. Ce ați scris deja rămâne în caseta de mesaj. Puteți anula trimiterea fișierului în timp ce acesta se încarcă.",
-      "<strong>Reacționați.</strong> Apăsați <strong>Adăugați reacție emoji</strong> la un mesaj. Apăsați o reacție de sub mesaj ca să adăugați a dvs. sau ca s-o retrageți."
+      "<strong>Reacționați.</strong> Apăsați <strong>Adăugați reacție emoji</strong> la un mesaj. Apăsați o reacție de sub mesaj ca să adăugați a dvs. sau ca s-o retrageți. Într-o conversație pe care o puteți doar citi, vedeți numărul de reacții, dar nu puteți adăuga sau elimina propria reacție."
     ],
     "after": [
       "Dacă un agent menționat nu este în canal, el nu răspunde până nu este adăugat. Nessie vă oferă să-l adauge și să răspundă."

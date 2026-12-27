@@ -109,6 +109,7 @@ export const ChannelMessageBody = ({
   const { t } = useTranslation('channels')
   const creditRefusal = message.role === 'assistant' && isCreditRefusalMessage(message.metadata)
   const displayContent = agentMessageDisplayText(message)
+  const readableMessage = projectedReceipt || message.restricted || message.deletedAt ? undefined : message
   const { id, threadId, metadata, chatSurface, role } = message
   const surface = useMemo(() => resolveMessageSurface(id, threadId, metadata, chatSurface, role),
     [id, threadId, metadata, chatSurface, role])
@@ -236,7 +237,7 @@ export const ChannelMessageBody = ({
       ) : null}
       {!isEditingMessage ? (
         <ChannelMessageActions
-          menuMessage={projectedReceipt || message.restricted || message.deletedAt ? undefined : message}
+          menuMessage={readableMessage}
           readOnly={readOnly}
           canDelete={canDelete}
           canEdit={canEdit && !message.requiresConfirmation}
@@ -244,7 +245,7 @@ export const ChannelMessageBody = ({
           currentUserId={meUserId}
           messageId={message.id}
           deleteConsequence={deleteConsequence}
-          reactions={message.reactions ?? []}
+          reactions={readableMessage?.reactions ?? []}
           resolveReactorName={resolveReactorName}
           thoughtProcess={thoughtProcess}
           touchActionsOpen={touchActionsOpen}

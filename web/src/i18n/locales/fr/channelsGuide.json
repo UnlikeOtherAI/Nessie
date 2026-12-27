@@ -63,7 +63,7 @@
       "<strong>Mentionner quelqu’un.</strong> Tapez @ et choisissez une personne ou un agent. Utilisez les flèches haut et bas pour parcourir la liste, Entrée ou Tab pour choisir, et Échap pour la fermer. Voir <mention>ce qui se passe lorsqu’ils ne sont pas dans le canal</mention>. Dès l’envoi d’un message, vous pouvez saisir @ pour choisir qui mentionner dans le suivant.",
       "<strong>Mentionner un canal.</strong> Tapez # et choisissez un canal.",
       "<strong>Ajouter des fichiers.</strong> Appuyez sur <strong>Joindre des fichiers</strong>, faites glisser des fichiers dans la conversation ou collez une capture d’écran. Sur le web, si le texte que vous collez est trop long, choisissez Envoyer en fichier. Le texte déjà saisi reste dans le champ du message. Vous pouvez annuler l’envoi du fichier pendant son téléversement.",
-      "<strong>Réagir.</strong> Appuyez sur <strong>Ajouter une réaction emoji</strong> sur un message. Appuyez sur une réaction sous le message pour ajouter la vôtre ou la retirer."
+      "<strong>Réagir.</strong> Appuyez sur <strong>Ajouter une réaction emoji</strong> sur un message. Appuyez sur une réaction sous le message pour ajouter la vôtre ou la retirer. Dans une conversation en lecture seule, vous voyez le nombre de réactions, mais vous ne pouvez ni ajouter ni retirer la vôtre."
     ],
     "after": [
       "Si un agent que vous mentionnez n’est pas dans le canal, il ne répond pas tant qu’il n’y est pas ajouté. Nessie propose de l’ajouter et de répondre."
