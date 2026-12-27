@@ -331350,49 +331350,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{service}} uses an API key entered in project settings when you add its boards. The account then appears here and under Connected accounts."
+            "value": "To connect {{service}}, open Board settings → Connected sources on a project board and enter your key or token when you connect the source. The account then appears here and under Connected accounts."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{service}} používá klíč API zadaný v nastavení projektu při přidání jeho tabulí. Účet se pak zobrazí zde a v připojených účtech."
+            "value": "Pro připojení služby {{service}} otevřete na tabuli projektu Nastavení tabule → Připojené zdroje a při připojování zdroje zadejte klíč nebo token. Účet se pak zobrazí zde i v části Propojené účty."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{service}} wird mit einem API-Schlüssel verbunden, den du beim Hinzufügen der Boards in den Projekteinstellungen eingibst. Das Konto erscheint danach hier und unter Verbundene Konten."
+            "value": "Um {{service}} zu verbinden, öffne auf einem Projektboard Board-Einstellungen → Verbundene Quellen und gib beim Verbinden der Quelle deinen Schlüssel oder dein Token ein. Das Konto erscheint dann hier und unter Verbundene Konten."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{service}} uses an API key entered in project settings when you add its boards. The account then appears here and under Connected accounts."
+            "value": "To connect {{service}}, open Board settings → Connected sources on a project board and enter your key or token when you connect the source. The account then appears here and under Connected accounts."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{service}} uses an API key entered in project settings when you add its boards. The account then appears here and under Connected accounts."
+            "value": "To connect {{service}}, open Board settings → Connected sources on a project board and enter your key or token when you connect the source. The account then appears here and under Connected accounts."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{service}} usa una clave de API que se introduce en los ajustes del proyecto al añadir sus tableros. Después, la cuenta aparecerá aquí y en las cuentas conectadas."
+            "value": "Para conectar {{service}}, abre Ajustes del tablero → Fuentes conectadas en un tablero del proyecto e introduce tu clave o token al conectar la fuente. La cuenta aparecerá aquí y en Cuentas conectadas."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{service}} utilise une clé API saisie dans les paramètres du projet lors de l’ajout de ses tableaux. Le compte apparaît ensuite ici et dans les comptes connectés."
+            "value": "Pour connecter {{service}}, ouvrez Paramètres du tableau → Sources connectées dans un tableau du projet et saisissez votre clé ou votre jeton en connectant la source. Le compte apparaîtra ici et dans Comptes connectés."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{service}} usa una chiave API inserita nelle impostazioni del progetto quando aggiungi le sue bacheche. L’account apparirà qui e tra gli account collegati."
+            "value": "Per collegare {{service}}, apri Impostazioni bacheca → Fonti collegate in una bacheca del progetto e inserisci la chiave o il token quando colleghi la fonte. L’account apparirà qui e in Conti collegati."
           }
         }
       }
@@ -334834,49 +334834,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The community {{service}} app is also in All apps. Boards sync through the account connected here."
+            "value": "You can sync boards without the community {{service}} app listed in All apps."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Komunitní aplikace {{service}} je také v nabídce Aplikace. Tabule se synchronizují přes účet připojený zde."
+            "value": "K synchronizaci tabulí nepotřebujete komunitní aplikaci {{service}} z nabídky Všechny aplikace."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Community-App {{service}} ist auch unter Alle Apps zu finden. Boards werden über das hier verbundene Konto synchronisiert."
+            "value": "Zum Synchronisieren der Boards brauchst du die Community-App für {{service}} unter Alle Apps nicht."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "The community {{service}} app is also in All apps. Boards sync through the account connected here."
+            "value": "You can sync boards without the community {{service}} app listed in All apps."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "The community {{service}} app is also in All apps. Boards sync through the account connected here."
+            "value": "You can sync boards without the community {{service}} app listed in All apps."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La aplicación comunitaria de {{service}} también está en Todas las aplicaciones. Los tableros se sincronizan con la cuenta conectada aquí."
+            "value": "Para sincronizar tableros no necesitas la aplicación de la comunidad de {{service}} que aparece en Todas las aplicaciones."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’application communautaire {{service}} figure aussi dans Toutes les applications. Les tableaux se synchronisent via le compte connecté ici."
+            "value": "La synchronisation des tableaux ne nécessite pas l’application communautaire {{service}} proposée dans Toutes les applications."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’app della community {{service}} è anche in Tutte le app. Le bacheche si sincronizzano tramite l’account collegato qui."
+            "value": "Per sincronizzare le bacheche non serve l’app della community di {{service}} disponibile in Tutte le app."
           }
         }
       }
@@ -334938,49 +334938,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A project member adds a board in project settings using an account connected here."
+            "value": "Open a project board and choose Board settings → Connected sources → Connect a source."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Člen projektu přidá tabuli v nastavení projektu pomocí účtu připojeného zde."
+            "value": "Otevřete tabuli projektu a vyberte Nastavení tabule → Připojené zdroje → Připojit zdroj."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Projektmitglied fügt in den Projekteinstellungen mit einem hier verbundenen Konto ein Board hinzu."
+            "value": "Öffne ein Projektboard und wähle Board-Einstellungen → Verbundene Quellen → Quelle verbinden."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "A project member adds a board in project settings using an account connected here."
+            "value": "Open a project board and choose Board settings → Connected sources → Connect a source."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "A project member adds a board in project settings using an account connected here."
+            "value": "Open a project board and choose Board settings → Connected sources → Connect a source."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un miembro del proyecto añade un tablero en los ajustes del proyecto con una cuenta conectada aquí."
+            "value": "Abre un tablero del proyecto y elige Ajustes del tablero → Fuentes conectadas → Conectar una fuente."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un membre du projet ajoute un tableau dans les paramètres du projet avec un compte connecté ici."
+            "value": "Ouvrez un tableau du projet et choisissez Paramètres du tableau → Sources connectées → Connecter une source."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un membro del progetto aggiunge una bacheca nelle impostazioni del progetto usando un account collegato qui."
+            "value": "Apri una bacheca del progetto e scegli Impostazioni bacheca → Fonti collegate → Collega una fonte."
           }
         }
       }
@@ -334990,49 +334990,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect your own {{service}} account below."
+            "value": "Use your own {{service}} account. Boards sync with your permissions."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Níže připojte svůj účet {{service}}."
+            "value": "Použijte vlastní účet {{service}}. Tabule se synchronizují s vašimi oprávněními."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verbinde unten dein eigenes {{service}}-Konto."
+            "value": "Verwende dein eigenes {{service}}-Konto. Boards werden mit deinen Berechtigungen synchronisiert."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect your own {{service}} account below."
+            "value": "Use your own {{service}} account. Boards sync with your permissions."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect your own {{service}} account below."
+            "value": "Use your own {{service}} account. Boards sync with your permissions."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conecta tu propia cuenta de {{service}} abajo."
+            "value": "Usa tu propia cuenta de {{service}}. Los tableros se sincronizan con tus permisos."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connectez votre compte {{service}} ci-dessous."
+            "value": "Utilisez votre propre compte {{service}}. Les tableaux se synchronisent avec vos autorisations."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Collega il tuo account {{service}} qui sotto."
+            "value": "Usa il tuo account {{service}}. Le bacheche si sincronizzano con le tue autorizzazioni."
           }
         }
       }
@@ -350694,49 +350694,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect an account once, then bring any of its boards into a project from that project’s Settings → Sources. Syncing runs as you, and sees exactly what you can see."
+            "value": "Choose an account under Board settings → Connected sources on a project board. The board can sync only what that account can access."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Připojte účet jednou a poté přeneste kteroukoli z jeho desek do projektu z Nastavení → Zdroje daného projektu. Synchronizace běží jako vy a vidí přesně to, co vidíte vy."
+            "value": "Na tabuli projektu vyberte účet v části Nastavení tabule → Připojené zdroje. Tabule synchronizuje jen to, k čemu má účet přístup."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verbinden Sie ein Konto einmalig und fügen Sie anschließend dessen Boards über Einstellungen → Quellen des Projekts zu einem Projekt hinzu. Synchronisiert wird mit Ihren Berechtigungen."
+            "value": "Wähle auf einem Projektboard unter Board-Einstellungen → Verbundene Quellen ein Konto aus. Das Board kann nur Daten synchronisieren, auf die das Konto Zugriff hat."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect an account once, then bring any of its boards into a project from that project’s Settings → Sources. Syncing runs as you, and sees exactly what you can see."
+            "value": "Choose an account under Board settings → Connected sources on a project board. The board can sync only what that account can access."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect an account once, then bring any of its boards into a project from that project’s Settings → Sources. Syncing runs as you, and sees exactly what you can see."
+            "value": "Choose an account under Board settings → Connected sources on a project board. The board can sync only what that account can access."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vincula una cuenta una sola vez y luego añade sus tableros a un proyecto desde Configuración → Fuentes del proyecto. La sincronización usa tus permisos y solo ve lo que tú puedes ver."
+            "value": "Elige una cuenta en Ajustes del tablero → Fuentes conectadas en un tablero del proyecto. El tablero solo sincroniza los datos a los que tiene acceso esa cuenta."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Associez un compte une seule fois, puis ajoutez ses tableaux à un projet depuis Paramètres → Sources du projet. La synchronisation utilise vos accès et ne voit que ce à quoi vous avez accès."
+            "value": "Dans un tableau du projet, choisissez un compte sous Paramètres du tableau → Sources connectées. Le tableau synchronise uniquement les données auxquelles ce compte a accès."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Collega un account una volta, poi aggiungi i suoi strumenti a un progetto da Impostazioni → Origini del progetto. La sincronizzazione usa i tuoi accessi e vede solo ciò che puoi vedere."
+            "value": "Scegli un account in Impostazioni bacheca → Fonti collegate in una bacheca del progetto. La bacheca sincronizza solo i dati a cui ha accesso questo account."
           }
         }
       }
@@ -350850,49 +350850,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect {{providers}} with an API key from a project’s Settings → Sources. The connection appears here afterwards."
+            "value": "For {{providers}}, enter your key or token when you connect the source on the board. The account then appears here."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Připojte {{providers}} pomocí klíče API z Nastavení → Zdroje projektu. Připojení se pak zobrazí zde."
+            "value": "Pro {{providers}} zadejte klíč nebo token při připojování zdroje na tabuli. Účet se pak zobrazí zde."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verbinden Sie {{providers}} mit einem API-Schlüssel aus Einstellungen → Quellen des Projekts. Die Verbindung erscheint anschließend hier."
+            "value": "Gib für {{providers}} beim Verbinden der Quelle auf dem Board deinen Schlüssel oder dein Token ein. Das Konto erscheint dann hier."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect {{providers}} with an API key from a project’s Settings → Sources. The connection appears here afterwards."
+            "value": "For {{providers}}, enter your key or token when you connect the source on the board. The account then appears here."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect {{providers}} with an API key from a project’s Settings → Sources. The connection appears here afterward."
+            "value": "For {{providers}}, enter your key or token when you connect the source on the board. The account then appears here."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conecta {{providers}} con una clave API desde Configuración → Fuentes del proyecto. La conexión aparecerá aquí."
+            "value": "Para {{providers}}, introduce tu clave o token al conectar la fuente en el tablero. La cuenta aparecerá aquí."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Associez {{providers}} à l’aide d’une clé API depuis Paramètres → Sources du projet. La connexion apparaîtra ensuite ici."
+            "value": "Pour {{providers}}, saisissez votre clé ou votre jeton en connectant la source dans le tableau. Le compte apparaîtra ici."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Collega {{providers}} con una chiave API da Impostazioni → Origini del progetto. La connessione apparirà qui."
+            "value": "Per {{providers}}, inserisci la chiave o il token quando colleghi la fonte nella bacheca. L’account apparirà qui."
           }
         }
       }
@@ -446993,6 +446993,110 @@
         }
       }
     },
+    "workflows.editorV2.condition": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condition {{number}}"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podmínka {{number}}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bedingung {{number}}"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condition {{number}}"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condition {{number}}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condición {{number}}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condition {{number}}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condizione {{number}}"
+          }
+        }
+      }
+    },
+    "workflows.editorV2.conditionOutcome": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outcome for condition {{number}}"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Výsledek podmínky {{number}}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ergebnis für Bedingung {{number}}"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outcome for condition {{number}}"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outcome for condition {{number}}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resultado de la condición {{number}}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Résultat de la condition {{number}}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Risultato della condizione {{number}}"
+          }
+        }
+      }
+    },
     "workflows.editorV2.crash": {
       "localizations": {
         "en": {
@@ -447457,162 +447561,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Installazione {{number}}"
-          }
-        }
-      }
-    },
-    "workflows.editorV2.condition": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Condition {{number}}"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Podmínka {{number}}"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bedingung {{number}}"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Condition {{number}}"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Condition {{number}}"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Condición {{number}}"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Condition {{number}}"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Condizione {{number}}"
-          }
-        }
-      }
-    },
-    "workflows.editorV2.conditionOutcome": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Outcome for condition {{number}}"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Výsledek podmínky {{number}}"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ergebnis für Bedingung {{number}}"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Outcome for condition {{number}}"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Outcome for condition {{number}}"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Resultado de la condición {{number}}"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Résultat de la condition {{number}}"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Risultato della condizione {{number}}"
-          }
-        }
-      }
-    },
-    "workflows.editorV2.removeCondition": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remove condition {{number}}"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Odebrat podmínku {{number}}"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bedingung {{number}} entfernen"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remove condition {{number}}"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remove condition {{number}}"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quitar condición {{number}}"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Supprimer la condition {{number}}"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rimuovi condizione {{number}}"
           }
         }
       }
@@ -448185,6 +448133,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Riprendi per verificare l’operazione originale o annulla l’esecuzione."
+          }
+        }
+      }
+    },
+    "workflows.editorV2.removeCondition": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove condition {{number}}"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odebrat podmínku {{number}}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bedingung {{number}} entfernen"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove condition {{number}}"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove condition {{number}}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar condición {{number}}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer la condition {{number}}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuovi condizione {{number}}"
           }
         }
       }

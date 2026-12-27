@@ -186,7 +186,9 @@ export const useGridController = ({
     if (plan.rows.length || plan.skipped) void writes.saveBlock(plan.rows, plan.skipped)
   }
 
-  return { range, setRange, select, editing, startEdit, changeDraft, commit, cancel, toggle, onKeyDown, onCopy, onPaste }
+  return {
+    range, setRange, select, editing, startEdit, changeDraft, commit, cancel, toggle, onKeyDown, onCopy, onPaste,
+  }
 }
 
 export type GridController = ReturnType<typeof useGridController>

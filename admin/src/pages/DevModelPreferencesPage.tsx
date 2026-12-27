@@ -33,6 +33,7 @@ export const DevModelPreferencesPage = ({
   fixture?: DevModelPreferencesFixtureProps
 } = {}) => {
   const { t } = useTranslation('dev')
+  const { t: common } = useTranslation('common')
   const rootRef = useRef<HTMLDivElement>(null)
   const state = useDevModelPreferencesState(fixture)
 
@@ -147,7 +148,7 @@ export const DevModelPreferencesPage = ({
             <Notice className="flex flex-wrap items-center justify-between gap-3" role="alert" tone="danger">
               {t('modelPreferences.loadError')}
               <Button disabled={state.query.isFetching} onClick={() => void state.query.refetch()}>
-                {t('retry', { ns: 'common' })}
+                {common('retry')}
               </Button>
             </Notice>
           ) : null}

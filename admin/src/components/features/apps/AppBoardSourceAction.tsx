@@ -69,13 +69,13 @@ const PickerReadFailure = ({ message, queries }: {
   message: string
   queries: Array<{ isFetching: boolean; refetch: () => unknown }>
 }) => {
-  const { t } = useTranslation('common')
+  const { t: common } = useTranslation('common')
   return (
     <Notice className="flex max-w-xs flex-wrap items-center justify-between gap-2" role="alert" tone="danger">
       {message}
       <Button disabled={queries.some(query => query.isFetching)}
         onClick={() => queries.forEach(query => { void query.refetch() })}>
-        {t('retry')}
+        {common('retry')}
       </Button>
     </Notice>
   )

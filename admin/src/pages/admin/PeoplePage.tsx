@@ -29,6 +29,7 @@ const LocalPeopleRoster = lazyDoorway(() => import('./LocalPeopleRoster').then((
  */
 export function usePeoplePage() {
   const { t } = useTranslation('operations')
+  const { t: common } = useTranslation('common')
   const { t: settingsT } = useTranslation('settings')
   const { me } = useAuthSession()
   const isOrganizationAdmin = useIsOrganizationAdmin()
@@ -64,7 +65,7 @@ export const PeoplePage = () => {
           <Notice tone="danger" role="alert" className="flex flex-wrap items-center justify-between gap-3">
             {settingsT(organization.isError ? 'organization.accessLoadFailed' : 'organization.teamsLoadFailed')}
             <Button disabled={failed.isFetching} onClick={() => void failed.refetch()}>
-              {t('retry', { ns: 'common' })}
+              {common('retry')}
             </Button>
           </Notice>
         ) : null}

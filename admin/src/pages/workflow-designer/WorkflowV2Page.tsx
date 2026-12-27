@@ -274,7 +274,8 @@ export function WorkflowV2Page() {
     items, pinned, published, installation, selected, chooseInstallation, graph, binding, setBinding,
     advanced, setAdvanced, runId, chooseRun, ticketId, chooseTicket, loadPlan, showUnits, setShowUnits, plan,
     save, issue, execution, closeRun, message, units, preview, revisions, changeDiagram, diagram, diagramDisabled,
-    publishDraft, install, start, accept, revoke, bind, refreshRun, loadRevision, control, decide, initialise } = useWorkflowV2()
+    publishDraft, install, start, accept, revoke, bind, refreshRun, loadRevision, control, decide, initialise,
+  } = useWorkflowV2()
   if (canManage === undefined) {
     return <div className="workflow-v2 flex h-full min-h-0 flex-col">
       <ScreenHeader title={t('workflows')} />
