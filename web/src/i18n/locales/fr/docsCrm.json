@@ -49,7 +49,8 @@
     "text": [
       "Ouvrez une personne depuis <strong>Personnes</strong>. <strong>Vue d’ensemble</strong> montre qui elle est, ses relances, la dernière note et ses relations. <strong>Chronologie</strong> est l’historique : appuyez sur <strong>Ajouter une note</strong>, ou sur <strong>Enregistrer un échange</strong> pour un appel, une réunion ou un e-mail. <strong>Conversations</strong> liste toutes les conversations avec elle, tous canaux confondus, et <strong>Détails</strong> contient ses champs.",
       "Appuyez sur <strong>Ajouter un suivi</strong> pour quelque chose à faire plus tard. Il apparaît dans <strong>Clients</strong> › <strong>Tâches</strong>.",
-      "Lorsque vous associez une adresse à une fiche, vous pouvez afficher plus de résultats ou créer une fiche sans quitter la recherche."
+      "Lorsque vous associez une adresse à une fiche, vous pouvez afficher plus de résultats ou créer une fiche sans quitter la recherche.",
+      "Si les adresses e-mail ou les numéros de téléphone associés ne se chargent pas, réessayez depuis la fiche de la personne. Les autres champs restent visibles."
     ],
     "figure": {
       "alt": "La fiche d’une personne dans le CRM, avec ses coordonnées, son étape du cycle de vie, ses relances et sa dernière note.",

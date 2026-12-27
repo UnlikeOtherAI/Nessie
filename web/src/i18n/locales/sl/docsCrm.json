@@ -49,7 +49,8 @@
     "text": [
       "Odprite nekoga iz <strong>Oseb</strong>. <strong>Pregled</strong> prikazuje, kdo je, njihove naknadne naloge, zadnjo opombo in njihove odnose. <strong>Časovnica</strong> je zgodovina: pritisnite <strong>Dodaj opombo</strong> ali <strong>Zabeleži interakcijo</strong> za klic, sestanek ali e-pošto. <strong>Pogovori</strong> našteje vsak pogovor z njimi po kanalih, <strong>Podrobnosti</strong> pa hranijo njihova polja.",
       "Za nekaj, kar je treba opraviti pozneje, pritisnite <strong>Dodaj nadaljnje opravilo</strong>. Prikaže se v <strong>Stranke</strong> › <strong>Opravila</strong>.",
-      "Ko naslov povežete z zapisom, si lahko ogledate več zadetkov ali ustvarite zapis neposredno v iskalniku."
+      "Ko naslov povežete z zapisom, si lahko ogledate več zadetkov ali ustvarite zapis neposredno v iskalniku.",
+      "Če se povezani e-poštni naslovi ali telefonske številke ne naložijo, poskusite znova v zapisu osebe. Druga polja ostanejo vidna."
     ],
     "figure": {
       "alt": "Zapis osebe v CRM z njenimi podatki, stopnjo življenjskega cikla, naknadnimi opravili in zadnjo opombo.",

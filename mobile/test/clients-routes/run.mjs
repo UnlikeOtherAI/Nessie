@@ -10,7 +10,9 @@ const dir = mkdtempSync(join(tmpdir(), 'clients-routes-'))
 try {
   const executable = join(dir, 'routes')
   execFileSync('swiftc', [route, fileURLToPath(new URL('ChatPath.swift', ios)),
+    fileURLToPath(new URL('ChatWire.swift', ios)),
     fileURLToPath(new URL('ClientsRecordsAddress.swift', ios)),
+    fileURLToPath(new URL('ClientsRecordsContacts.swift', ios)),
     fileURLToPath(new URL('main.swift', import.meta.url)), '-o', executable], { stdio: 'inherit' })
   execFileSync(executable, [], { stdio: 'inherit' })
 } finally {

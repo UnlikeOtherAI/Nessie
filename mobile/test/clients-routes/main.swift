@@ -58,3 +58,33 @@ precondition(cleared.directoryMessages(statuses: ["ready"], canConfigure: false,
 let locations = RecordsAddress(cleared.updating(["state": "active"]))
 precondition(locations.directoryMessages(statuses: ["ready"], canConfigure: false, hasRecords: false,
   emptyKey: "profiles.noLocations") == ["profiles.noLocations"])
+
+// Opening History must never make the second contact the first when a read is incomplete.
+func addressLink(_ id: String, _ contact: String) -> ChatValue {
+  .object(["id": .string(id), "contactId": .string(contact)])
+}
+func linkedResponse(_ id: String, _ links: [String], team: String = "t1") -> ChatValue {
+  .object(["status": .string("ready"), "contact": .object([
+    "id": .string(id), "teamId": .string(team),
+    "identities": .array(links.map { .object(["id": .string($0)]) })
+  ])])
+}
+let assignments: ChatValue = .object(["identities": .array([
+  addressLink("email", "a"), addressLink("phone", "b"), addressLink("other", "a")
+])])
+let secondContact = linkedResponse("b", ["phone"])
+func linked(_ first: ChatValue?) -> RecordsContacts? {
+  var responses = ["b": secondContact]
+  responses["a"] = first
+  return RecordsContacts(team: "t1", assignments: assignments, responses: responses)
+}
+precondition(linked(nil) == nil)
+precondition(linked(.object(["status": .string("merged")])) == nil)
+precondition(linked(linkedResponse("a", ["email"])) == nil)
+precondition(linked(linkedResponse("a", ["email", "other"], team: "t2")) == nil)
+precondition(linked(linkedResponse("b", ["email", "other"])) == nil)
+let recovered = linked(linkedResponse("a", ["email", "other"]))
+precondition(recovered?.contacts.map(\.id) == ["a", "b"])
+precondition(recovered?.linked == Set(["email", "phone", "other"]))
+precondition(RecordsContacts(team: "t1", assignments: .object(["identities": .array([])]),
+  responses: [:])?.contacts.isEmpty == true)

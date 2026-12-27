@@ -17,6 +17,13 @@ contact not in the CRM yet keeps its own page, headed by "Not in your CRM
 yet" with Link to a person and Create a person. This assignment is separate from contact and CRM merges; other identities
 keep their own targets.
 
+The person page reads linked contacts in assignment order. It only shows
+contact history, language controls and duplicate reviews once every linked
+address belongs to the expected contact in that team. A failed read or a
+merge between reads offers Retry while the CRM fields remain available.
+Retry reads the current assignments again. Only a successful empty list
+means there are no linked addresses.
+
 A website chat visitor who gives an email is linked by the website chat's
 CRM capture, in the name of the widget's CRM identity, through the same link
 writer a person's link takes (`createContactRecordLink` in
