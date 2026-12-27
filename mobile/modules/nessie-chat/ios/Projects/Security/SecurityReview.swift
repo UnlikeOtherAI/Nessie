@@ -8,6 +8,8 @@ struct ReviewLive {
   let start: () -> Void
   /// Opens the repository's address and token, to replace a refused one.
   let fixAccess: () -> Void
+  /// Asks before a track is stopped: it does not carry on from there.
+  let stop: (String) -> Void
 }
 
 /// A project's reviews: how the latest one stands, what it found and what was decided about it, its reports
@@ -145,7 +147,9 @@ struct SecurityReview: View {
 
   private var control: ((String, String) -> Void)? {
     guard canEdit, let live else { return nil }
-    return { action, track in Task { await live.store.control(action, track: track) } }
+    return { action, track in
+      if action == "cancel" { live.stop(track) } else { Task { await live.store.control(action, track: track) } }
+    }
   }
 
   private var tabs: some View {

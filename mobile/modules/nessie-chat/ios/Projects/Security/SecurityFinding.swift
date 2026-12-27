@@ -1,3 +1,4 @@
+import Foundation
 import NessieUI
 import SwiftUI
 
@@ -14,7 +15,12 @@ struct SecurityFinding: View {
 
   var body: some View {
     let severity = finding["severity"].text
-    NessiePageHeader(finding["title"].text, subtitle: finding["statement"].text) {
+    let title = finding["title"].text
+    let statement = finding["statement"].text
+    // The title is often the whole statement, and is not said twice.
+    let stop = CharacterSet(charactersIn: ".")
+    let repeats = statement.trimmingCharacters(in: stop) == title.trimmingCharacters(in: stop)
+    NessiePageHeader(title, subtitle: repeats ? nil : statement) {
       NessiePill(deepText("severity." + severity), tone: deepSeverityTone(severity))
       NessiePill(deepText("confidence." + finding["confidence"].text), outlined: true)
     }

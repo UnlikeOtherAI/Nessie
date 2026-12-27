@@ -11,6 +11,8 @@ internal class ReviewCommands(
     /** Shows another review; an empty id goes back to the latest. */
     val showReview: ((String) -> Unit)? = null,
     val control: (action: String, track: String) -> Unit = { _, _ -> },
+    /** Asks before a track is stopped: it does not carry on from there. */
+    val stop: (track: String) -> Unit = {},
     val fixAccess: () -> Unit = {},
     /** Starts the project's first review. */
     val start: (() -> Unit)? = null,

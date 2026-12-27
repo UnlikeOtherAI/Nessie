@@ -9,6 +9,8 @@ struct ReviewStartSheet: View {
   let store: ReviewStore
   let project: ChatValue
   @Binding var busy: Bool
+  /// Opens the security projects, whose reviews only their members see.
+  let keepPrivate: () -> Void
   let done: () -> Void
 
   @State private var scope: ReviewScope
@@ -17,10 +19,14 @@ struct ReviewStartSheet: View {
   @State private var inference = "external"
   @State private var failure = ""
 
-  init(store: ReviewStore, project: ChatValue, busy: Binding<Bool>, done: @escaping () -> Void) {
+  init(
+    store: ReviewStore, project: ChatValue, busy: Binding<Bool>, keepPrivate: @escaping () -> Void,
+    done: @escaping () -> Void
+  ) {
     self.store = store
     self.project = project
     self._busy = busy
+    self.keepPrivate = keepPrivate
     self.done = done
     _scope = State(initialValue: ReviewScope(project: project))
     _draft = State(initialValue: RepositoryDraft(current: project["repository"], security: project["security"].yes))
@@ -41,8 +47,13 @@ struct ReviewStartSheet: View {
     }
     ReviewInferenceChoice(api: store.api, chosen: $inference)
     if !security {
-      Text(deepText("architecture.seen")).nessieText(.caption, .inkSubtle).nessiePageMargin()
+      VStack(alignment: .leading, spacing: NessieSpace.s4) {
+        Text(deepText("architecture.seen")).nessieText(.caption, .inkSubtle)
+        NessieLink(deepText("architecture.private"), action: keepPrivate).disabled(busy)
+      }
+      .nessiePageMargin()
     }
+    Text(deepText("review.takes")).nessieText(.caption, .inkSubtle).nessiePageMargin()
     if !failure.isEmpty { NessieNotice(failure, tone: .danger).nessiePageMargin() }
     NessieButton(
       security ? projectsCount("deepTest.review.launchAction", scope.tracks.count) : deepText("review.start"),

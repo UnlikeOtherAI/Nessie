@@ -244,6 +244,7 @@
     "paused": "Die Prüfung von {{branch}} bei {{commit}} ist pausiert. Setzen Sie sie fort, damit sie weiterläuft.",
     "finished": "Prüfung von {{branch}} bei {{commit}} am {{date}} abgeschlossen.",
     "stuck": "Die Prüfung von {{branch}} bei {{commit}} ist am {{date}} stehen geblieben und braucht Sie.",
+    "stopped": "Die Prüfung von {{branch}} bei {{commit}} wurde am {{date}} gestoppt.",
     "failed": "Die Prüfung von {{branch}} bei {{commit}} ist am {{date}} fehlgeschlagen.",
     "start": "Prüfung starten",
     "again": "Erneut prüfen",

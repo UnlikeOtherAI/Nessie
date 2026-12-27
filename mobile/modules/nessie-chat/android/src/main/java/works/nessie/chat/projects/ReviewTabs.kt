@@ -5,7 +5,7 @@ import org.json.JSONObject
 import works.nessie.ui.*
 
 /** The names of file formats, the same in every language. */
-internal val REPORT_FORMATS = linkedMapOf("html" to "HTML", "json" to "JSON", "markdown" to "Markdown", "pdf" to "PDF")
+internal val REPORT_FORMATS = linkedMapOf("pdf" to "PDF", "html" to "HTML", "markdown" to "Markdown", "json" to "JSON")
 
 @Composable
 internal fun ReviewCoverage(session: PageSession, coverage: JSONObject?) {
@@ -89,12 +89,6 @@ internal fun ReviewList(
     }
 }
 
-private fun reportSize(report: JSONObject): String {
-    if (report.isNull("sizeBytes")) return "—"
-    val bytes = report.optLong("sizeBytes")
-    return if (bytes < 1024) "$bytes B" else "${Math.round(bytes / 1024.0)} KB"
-}
-
 internal fun PageSession.reportTitle(report: JSONObject): String {
     val track = report.text("track")
     val format = report.text("format")
@@ -117,8 +111,8 @@ internal fun ReportList(session: PageSession, reports: List<JSONObject>, command
     }
     if (reports.isEmpty()) {
         NessieEmptyState(
-            session.deep("reports.empty.title"), message = session.deep("reports.empty.text"),
-            icon = NessieIconName.File,
+            session.deep("reports.empty.title"),
+            message = if (generate == null) null else session.deep("reports.empty.text"), icon = NessieIconName.File,
         )
         return
     }
@@ -133,7 +127,7 @@ internal fun ReportList(session: PageSession, reports: List<JSONObject>, command
             val open = commands.openReport?.takeIf { status == "ready" }
             NessieListRow(
                 session.reportTitle(report),
-                subtitle = projDetails(session.copy.date(report.text("createdAt")), reportSize(report)),
+                subtitle = session.copy.date(report.text("createdAt")),
                 leading = NessieRowLeading.Icon(NessieIconName.File),
                 accessory = NessieRowAccessory.Pill(session.deep("reports.state.$status"), tone),
                 onClick = open?.let { go -> { go(report) } },

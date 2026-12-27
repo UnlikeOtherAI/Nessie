@@ -10,11 +10,13 @@ struct ReviewProgressCards: View {
 
   var body: some View {
     let parts = review["parts"].items
-    let total = parts.reduce(0) { $0 + $1["total"].count }
-    // With one track its own card says the same.
-    if total > 0, parts.count > 1 { overall(done: parts.reduce(0) { $0 + $1["done"].count }, total: total) }
-    ForEach(Array(parts.enumerated()), id: \.offset) { _, part in
-      card(part)
+    if parts.count == 1 {
+      whole(parts, only: parts[0])
+    } else {
+      whole(parts, only: nil)
+      ForEach(Array(parts.enumerated()), id: \.offset) { _, part in
+        card(part)
+      }
     }
     if ["preparing", "running"].contains(review["state"].text) {
       Text(deepText("review.runningNote")).nessieText(.footnote, .inkMuted).nessiePageMargin()
@@ -29,14 +31,35 @@ struct ReviewProgressCards: View {
     String(Int((fraction * 100).rounded())) + "%"
   }
 
-  private func overall(done: Int, total: Int) -> some View {
-    let fraction = Double(done) / Double(total)
-    return NessieCard {
-      Text(deepText("review.progress")).nessieText(.label, .ink)
-      NessieProgressBar(value: fraction, label: deepText("review.progress"))
-      Text(counted(done, total) + " (" + percent(fraction) + ")").nessieText(.caption, .inkSubtle)
+  /// The whole review. Its only track is the same thing, so that track's reason and controls are here too.
+  @ViewBuilder private func whole(_ parts: [ChatValue], only: ChatValue?) -> some View {
+    let done = parts.reduce(0) { $0 + $1["done"].count }
+    let total = parts.reduce(0) { $0 + $1["total"].count }
+    let reason = only.map(why) ?? ""
+    let actions = only.map(offered) ?? []
+    if total > 0 || !reason.isEmpty || !actions.isEmpty {
+      NessieCard {
+        if total > 0 { bar(done: done, total: total) }
+        if !reason.isEmpty { Text(reason).nessieText(.caption, .inkSubtle) }
+        if let only { controls(only, actions) }
+      }
+      .nessiePageMargin()
     }
-    .nessiePageMargin()
+  }
+
+  @ViewBuilder private func bar(done: Int, total: Int) -> some View {
+    let fraction = Double(done) / Double(total)
+    Text(deepText("review.progress")).nessieText(.label, .ink)
+    NessieProgressBar(value: fraction, label: deepText("review.progress"))
+    Text(counted(done, total) + " (" + percent(fraction) + ")").nessieText(.caption, .inkSubtle)
+  }
+
+  /// A track that has not said how it stands is where its review is.
+  private func standing(_ part: ChatValue) -> (state: String, paused: Bool) {
+    let own = !part["state"].text.isEmpty
+    return own
+      ? (part["state"].text, part["paused"].yes)
+      : (review["state"].text, review["paused"].yes)
   }
 
   private func fraction(_ part: ChatValue) -> Double {
@@ -48,12 +71,10 @@ struct ReviewProgressCards: View {
 
   private func card(_ part: ChatValue) -> some View {
     let kind = part["kind"].text
-    let own = !part["state"].text.isEmpty
-    let state = own ? part["state"].text : review["state"].text
-    let paused = own ? part["paused"].yes : review["paused"].yes
+    let (state, paused) = standing(part)
     let pill = reviewStatePill(state, paused: paused)
     let progress = fraction(part)
-    let reason = why(part, state: state)
+    let reason = why(part)
     return NessieCard {
       HStack(spacing: NessieSpace.s8) {
         NessiePill(reviewTrackName(kind), tone: reviewTrackTone(kind))
@@ -62,10 +83,8 @@ struct ReviewProgressCards: View {
       Text(status(part, state: state, paused: paused) + " · " + percent(progress)).nessieText(.caption, .inkMuted)
       NessieProgressBar(value: progress, label: reviewTrackName(kind))
       Text(projectsCount("deepTest.tracks.findingsCount", part["findings"].count)).nessieText(.caption, .inkSubtle)
-      if let control, !review["jobId"].text.isEmpty {
-        controls(kind: kind, state: state, paused: paused) { control($0, kind) }
-      }
       if !reason.isEmpty { Text(reason).nessieText(.caption, .inkSubtle) }
+      controls(part, offered(part))
     }
     .nessiePageMargin()
   }
@@ -84,7 +103,8 @@ struct ReviewProgressCards: View {
   }
 
   /// Why a track needs somebody. The two reasons people meet most have words of their own.
-  private func why(_ part: ChatValue, state: String) -> String {
+  private func why(_ part: ChatValue) -> String {
+    let state = standing(part).state
     if noRules(part, state: state) { return deepText("tracks.reason.noRules") }
     let unfinished = part["total"].count - part["done"].count
     if state == "stuck" && unfinished > 0 {
@@ -93,22 +113,32 @@ struct ReviewProgressCards: View {
     return ["failed", "preparing", "stuck"].contains(state) ? part["statusReason"].text : ""
   }
 
-  private func controls(kind: String, state: String, paused: Bool, run: @escaping (String) -> Void) -> some View {
+  /// What can be done with a track: the action DeepTest takes, and its word.
+  private func offered(_ part: ChatValue) -> [(action: String, word: String)] {
+    guard control != nil, !review["jobId"].text.isEmpty else { return [] }
+    let (state, paused) = standing(part)
+    var actions: [(action: String, word: String)] = []
+    if state == "running" { actions.append(("pause", "pause")) }
+    if paused { actions.append(("resume", "resume")) }
     // DeepTest can only try a failed track again when it is Decepticon's.
-    let retries = state == "stuck" || (state == "failed" && kind == "decepticon")
-    let cancels = paused || ["preparing", "running", "stuck"].contains(state)
-    return NessieButtonRow {
-      if state == "running" {
-        NessieButton(deepText("tracks.control.pause"), size: .compact) { run("pause") }.disabled(busy)
-      }
-      if paused {
-        NessieButton(deepText("tracks.control.resume"), size: .compact) { run("resume") }.disabled(busy)
-      }
-      if retries {
-        NessieButton(deepText("tracks.control.retry"), size: .compact) { run("retry-blocked") }.disabled(busy)
-      }
-      if cancels {
-        NessieButton(deepText("tracks.control.cancel"), size: .compact) { run("cancel") }.disabled(busy)
+    if state == "stuck" || (state == "failed" && part["kind"].text == "decepticon") {
+      actions.append(("retry-blocked", "retry"))
+    }
+    if paused || ["preparing", "running", "stuck"].contains(state) { actions.append(("cancel", "cancel")) }
+    return actions
+  }
+
+  @ViewBuilder private func controls(
+    _ part: ChatValue, _ actions: [(action: String, word: String)]
+  ) -> some View {
+    if !actions.isEmpty {
+      NessieButtonRow {
+        ForEach(actions, id: \.action) { each in
+          NessieButton(deepText("tracks.control." + each.word), size: .compact) {
+            control?(each.action, part["kind"].text)
+          }
+          .disabled(busy)
+        }
       }
     }
   }

@@ -248,6 +248,7 @@
     "paused": "Kontrola větve {{branch}} na commitu {{commit}} je pozastavená. Pokračovat bude, až ji znovu spustíte.",
     "finished": "Kontrola větve {{branch}} na commitu {{commit}} byla dokončena {{date}}.",
     "stuck": "Kontrola větve {{branch}} na commitu {{commit}} se {{date}} zastavila a čeká na vás.",
+    "stopped": "Kontrola větve {{branch}} na commitu {{commit}} byla {{date}} zastavena.",
     "failed": "Kontrola větve {{branch}} na commitu {{commit}} selhala {{date}}.",
     "start": "Spustit kontrolu",
     "again": "Zkontrolovat znovu",

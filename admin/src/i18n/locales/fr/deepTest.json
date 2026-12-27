@@ -246,6 +246,7 @@
     "paused": "L’examen de {{branch}} au commit {{commit}} est en pause. Reprenez-le pour qu’il continue.",
     "finished": "Examen de {{branch}} au commit {{commit}} terminé le {{date}}.",
     "stuck": "L’examen de {{branch}} au commit {{commit}} s’est arrêté le {{date}} et attend votre action.",
+    "stopped": "L’examen de {{branch}} au commit {{commit}} a été arrêté le {{date}}.",
     "failed": "L’examen de {{branch}} au commit {{commit}} a échoué le {{date}}.",
     "start": "Lancer un examen",
     "again": "Relancer l’examen",

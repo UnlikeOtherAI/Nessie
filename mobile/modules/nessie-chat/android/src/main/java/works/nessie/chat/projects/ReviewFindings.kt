@@ -126,7 +126,10 @@ private fun FindingRow(
     openFinding: (String) -> Unit,
 ) {
     val severity = session.deep("severity.${finding.severity}")
-    val confidence = session.deep("confidence.${finding.confidence}")
+    // "Needs your review" says it by itself; the other two are said of something.
+    val confidence = session.deep("confidence.${finding.confidence}").let {
+        if (finding.confidence == "unchecked") it else session.deep("findings.confidenceValue", "confidence" to it)
+    }
     if (view.selecting && picture.selectable) {
         val ticked = finding.id in view.ticked
         NessieChoiceRow(
@@ -208,6 +211,11 @@ internal fun DecisionBar(
             else session.copy("%lld selected", selected.size),
             role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted,
         )
+        if (view.selecting && selected.isEmpty()) {
+            NessieText(
+                session.deep("triage.hint"), role = NessieTextRole.Caption, color = NessieColorRole.InkSubtle,
+            )
+        }
         NessieButtonRow {
             if (selected.isNotEmpty()) {
                 NessieButton(
@@ -219,10 +227,12 @@ internal fun DecisionBar(
                     onClick = { ignore(selected, picture.list == "new") }, enabled = !busy,
                 )
             }
-            val create = if (selected.isEmpty()) "createAll" else "createSelected"
+            // Quiet until something is ticked: most people want tickets for some of it, not for all.
+            val all = selected.isEmpty()
             NessieButton(
-                session.projCount("deepTest.triage.$create", acting.size), onClick = { createTickets(acting) },
-                variant = NessieButtonVariant.Primary, enabled = !busy,
+                session.projCount("deepTest.triage.${if (all) "createAll" else "createSelected"}", acting.size),
+                onClick = { createTickets(acting) }, enabled = !busy,
+                variant = if (all) NessieButtonVariant.Secondary else NessieButtonVariant.Primary,
             )
         }
     }

@@ -246,6 +246,7 @@
     "paused": "La revisione di {{branch}} al commit {{commit}} è in pausa. Riprendila per farla continuare.",
     "finished": "Revisione di {{branch}} al commit {{commit}} completata il {{date}}.",
     "stuck": "La revisione di {{branch}} al commit {{commit}} si è fermata il {{date}} e richiede il tuo intervento.",
+    "stopped": "La revisione di {{branch}} al commit {{commit}} è stata interrotta il {{date}}.",
     "failed": "La revisione di {{branch}} al commit {{commit}} non è riuscita il {{date}}.",
     "start": "Avvia una revisione",
     "again": "Rivedi di nuovo",

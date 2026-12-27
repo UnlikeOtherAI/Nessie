@@ -53,6 +53,7 @@ internal fun ReviewStatus(
     // Its card says why it stopped and has the button that carries on.
     val needsSomebody = paused || state == "stuck" || state == "failed"
     val follow = !older && (running || needsSomebody || security && parts.size > 1)
+    val controls = canEdit && review.text("jobId").isNotEmpty()
     val line = session.reviewLine(review, repository)
 
     NessiePageMargin {
@@ -70,8 +71,7 @@ internal fun ReviewStatus(
             }
             NessieText(line, role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted)
             val total = parts.sumOf { it.optInt("total") }
-            // With one track its own card says the same.
-            if (follow && total > 0 && parts.size > 1) {
+            if (follow && total > 0) {
                 val done = parts.sumOf { it.optInt("done") }
                 NessieProgressBar(done.toFloat() / total, session.deep("review.progress"))
                 NessieText(
@@ -80,6 +80,8 @@ internal fun ReviewStatus(
                     role = NessieTextRole.Caption, color = NessieColorRole.InkSubtle,
                 )
             }
+            // A review's only track is the whole review: its reason and controls are the review's.
+            if (follow && parts.size == 1) TrackRest(session, review, parts.first(), controls, commands)
             if (follow && running) {
                 NessieText(
                     session.deep("review.runningNote"),
@@ -106,8 +108,7 @@ internal fun ReviewStatus(
             }
         }
     }
-    if (follow) {
-        val controls = canEdit && review.text("jobId").isNotEmpty()
+    if (follow && parts.size > 1) {
         parts.forEach { TrackCard(session, review, it, controls, commands) }
     }
 }
@@ -133,6 +134,12 @@ private fun partProgress(part: JSONObject): Float {
     return share.coerceIn(0f, 1f)
 }
 
+/** A track's state and whether it is paused; one that has not said is where its review is. */
+private fun standing(part: JSONObject, review: JSONObject): Pair<String, Boolean> {
+    val said = if (part.text("state").isEmpty()) review else part
+    return said.text("state") to said.optBoolean("paused")
+}
+
 /** Why a track stands still, where that needs saying. */
 private fun PageSession.trackReason(part: JSONObject, state: String): String? {
     val left = part.optInt("total") - part.optInt("done")
@@ -151,8 +158,7 @@ private fun TrackCard(
     session: PageSession, review: JSONObject, part: JSONObject, controls: Boolean, commands: ReviewCommands,
 ) {
     val kind = part.text("kind")
-    val state = part.text("state").ifEmpty { review.text("state") }
-    val paused = if (part.text("state").isEmpty()) review.optBoolean("paused") else part.optBoolean("paused")
+    val (state, paused) = standing(part, review)
     val total = part.optInt("total")
     val stage = part.text("decepticonStage")
     val progress = partProgress(part)
@@ -179,12 +185,21 @@ private fun TrackCard(
                 role = NessieTextRole.Caption, color = NessieColorRole.InkMuted,
             )
             NessieProgressBar(progress, session.deep("tracks.$kind.label"))
-            session.trackReason(part, state)?.let {
-                NessieText(it, role = NessieTextRole.Caption, color = NessieColorRole.InkSubtle)
-            }
-            if (controls) TrackControls(session, kind, state, paused, commands)
+            TrackRest(session, review, part, controls, commands)
         }
     }
+}
+
+/** Why a track stands still, and what can be done with it. */
+@Composable
+private fun TrackRest(
+    session: PageSession, review: JSONObject, part: JSONObject, controls: Boolean, commands: ReviewCommands,
+) {
+    val (state, paused) = standing(part, review)
+    session.trackReason(part, state)?.let {
+        NessieText(it, role = NessieTextRole.Caption, color = NessieColorRole.InkSubtle)
+    }
+    if (controls) TrackControls(session, part.text("kind"), state, paused, commands)
 }
 
 @Composable
@@ -202,7 +217,8 @@ private fun TrackControls(
     NessieButtonRow {
         actions.forEach { (action, word) ->
             NessieButton(
-                session.deep("tracks.control.$word"), onClick = { commands.control(action, kind) },
+                session.deep("tracks.control.$word"),
+                onClick = { if (action == "cancel") commands.stop(kind) else commands.control(action, kind) },
                 size = NessieButtonSize.Compact, enabled = !commands.busy,
             )
         }

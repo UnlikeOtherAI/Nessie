@@ -64,7 +64,7 @@ internal fun GenerateReportSheet(
     session: PageSession, tracks: List<String>, actions: PageActions, close: () -> Unit,
     generate: (format: String, track: String) -> Unit,
 ) {
-    var format by remember { mutableStateOf("html") }
+    var format by remember { mutableStateOf("pdf") }
     var track by remember { mutableStateOf("") }
     val busy = actions.busy != null
     NessieSheet(

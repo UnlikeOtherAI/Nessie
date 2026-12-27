@@ -43,6 +43,7 @@ private class StartChoices(project: JSONObject) {
 @Composable
 internal fun StartReviewSheet(
     session: PageSession, project: JSONObject, path: String, started: () -> Unit, close: () -> Unit,
+    keepPrivate: () -> Unit,
 ) {
     val actions = rememberActions()
     val security = project.optBoolean("security")
@@ -61,9 +62,6 @@ internal fun StartReviewSheet(
         ),
         isPresented = true, onClose = { if (!busy) close() }, size = NessieSheetSize.Large,
     ) {
-        if (security) TrackChoices(session, choices, !busy)
-        // The first review reads everything: there is no earlier one that changes could be counted from.
-        if (security || project.optJSONObject("review") != null) ScopeChoices(session, choices, !busy)
         val saved = repository.saved
         if (choosing || saved == null) {
             RepositoryFormFields(session, repository, !busy)
@@ -77,8 +75,17 @@ internal fun StartReviewSheet(
                 )
             }
         }
+        if (security) TrackChoices(session, choices, !busy)
+        // The first review reads everything: there is no earlier one that changes could be counted from.
+        if (security || project.optJSONObject("review") != null) ScopeChoices(session, choices, !busy)
         InferenceChoice(session, inference, runsOn, enabled = !busy) { picked = it }
-        if (!security) NessieNotice(session.deep("architecture.seen"))
+        if (!security) {
+            NessiePageMargin {
+                SmallPrint(session.deep("architecture.seen"))
+                NessieLink(session.deep("architecture.private"), onClick = { if (!busy) keepPrivate() })
+            }
+        }
+        NessiePageMargin { SmallPrint(session.deep("review.takes")) }
         actions.error?.let { NessieNotice(it, tone = NessieTone.Danger) }
         NessiePageMargin {
             NessieButton(
@@ -99,6 +106,10 @@ internal fun StartReviewSheet(
         }
     }
 }
+
+@Composable
+private fun SmallPrint(text: String) =
+    NessieText(text, role = NessieTextRole.Caption, color = NessieColorRole.InkSubtle)
 
 @Composable
 private fun TrackChoices(session: PageSession, choices: StartChoices, enabled: Boolean) {

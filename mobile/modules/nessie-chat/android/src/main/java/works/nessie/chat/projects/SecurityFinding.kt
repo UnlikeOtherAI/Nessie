@@ -91,8 +91,11 @@ internal fun SecurityFinding(
     session: PageSession, finding: JSONObject, commit: String, security: Boolean, example: Boolean = false,
 ) {
     val severity = finding.text("severity")
+    val title = finding.text("title")
+    // The title is often the whole statement, and is not said twice.
+    val statement = finding.text("statement").takeIf { it.trimEnd('.') != title.trimEnd('.') }
     NessiePageHeader(
-        finding.text("title"), subtitle = finding.text("statement"),
+        title, subtitle = statement,
         trailing = { NessiePill(session.deep("severity.$severity"), tone = deepSeverityTone(severity)) },
     )
     if (finding.text("confidence") == "unchecked") {

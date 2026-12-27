@@ -29,6 +29,7 @@ internal fun ReviewWorkspace(session: PageSession, projectId: String, security: 
     var importing by remember { mutableStateOf<List<FindingSummary>?>(null) }
     var report by remember { mutableStateOf<JSONObject?>(null) }
     var toast by remember { mutableStateOf<NessieToast?>(null) }
+    var stopping by remember { mutableStateOf<String?>(null) }
 
     val reviewId = view.reviewId
     val read = readPageWithPolicy(projectId to reviewId, actions.version, true) {
@@ -94,6 +95,7 @@ internal fun ReviewWorkspace(session: PageSession, projectId: String, security: 
                 session.exchange("$path/reviews/control", "POST", body)
             }
         },
+        stop = { track -> stopping = track },
         fixAccess = { show(ReviewSheet.Repository) },
         start = if (canEdit) ({ show(ReviewSheet.Start) }) else null,
         openReport = { report = it },
@@ -160,6 +162,19 @@ internal fun ReviewWorkspace(session: PageSession, projectId: String, security: 
     }
 
     if (detail == null || project == null) return
+    stopping?.let { track ->
+        val several = latest?.rows("parts").orEmpty().size > 1
+        NessieConfirm(
+            isPresented = true,
+            title = if (several) session.deep("tracks.stop.trackTitle", "track" to session.deep("tracks.$track.label"))
+            else session.deep("tracks.stop.title"),
+            message = session.deep("tracks.stop.text"),
+            confirmTitle = session.deep("tracks.control.cancel"),
+            cancelTitle = session.proj("common.cancel"),
+            onConfirm = { commands.control("cancel", track) },
+            onDismiss = { stopping = null },
+        )
+    }
     val close = { sheet = null }
     NessieSheet(
         session.deep("access.people.title"), isPresented = sheet == ReviewSheet.Members, onClose = close,
@@ -177,6 +192,10 @@ internal fun ReviewWorkspace(session: PageSession, projectId: String, security: 
                 actions.refresh()
             },
             close = close,
+            keepPrivate = {
+                sheet = null
+                session.open("/dev/deeptest")
+            },
         )
         ReviewSheet.Repository -> RepositorySheet(
             session, project, path,

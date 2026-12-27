@@ -19,6 +19,9 @@ struct ProjectReviewPage: View {
   @State private var managing = false
   @State private var importing = false
   @State private var chosen: [ReviewFinding] = []
+  /// The track somebody asked to stop, kept while the question is on screen.
+  @State private var stopping = ""
+  @State private var confirmingStop = false
   /// A sheet that is saving is not dismissed.
   @State private var saving = false
 
@@ -59,8 +62,18 @@ struct ProjectReviewPage: View {
       ) { importSheet }
   }
 
+  private var questions: some View {
+    sheets.nessieConfirm(
+      stopTitle, isPresented: $confirmingStop, message: deepText("tracks.stop.text"),
+      confirmTitle: deepText("tracks.control.cancel"), cancelTitle: projectsText("common.cancel")
+    ) {
+      let track = stopping
+      Task { await store.control("cancel", track: track) }
+    }
+  }
+
   var body: some View {
-    sheets
+    questions
       .nessieToast($store.toast)
       .nessieToast($members.toast)
       .task(id: "\(state.reviewID)#\(store.revision)") { await store.watch(reviewID: state.reviewID) }
@@ -96,7 +109,11 @@ struct ProjectReviewPage: View {
     let project = detail["project"]
     let latest = project["review"]
     let live = ReviewLive(
-      store: store, busy: store.busy, start: { starting = true }, fixAccess: { editingRepository = true })
+      store: store, busy: store.busy, start: { starting = true }, fixAccess: { editingRepository = true },
+      stop: { track in
+        stopping = track
+        confirmingStop = true
+      })
     SecurityReview(detail: detail, state: $state, live: live) {
       navigate(ProjectsRoute.reviewFinding(projectID, $0, security: security))
     }
@@ -143,9 +160,22 @@ struct ProjectReviewPage: View {
       ["project": store.detail?["project"]["name"].text ?? ""])
   }
 
+  private var stopTitle: String {
+    let several = (store.detail?["project"]["review"]["parts"].items.count ?? 0) > 1
+    return several
+      ? deepText("tracks.stop.trackTitle", ["track": reviewTrackName(stopping)])
+      : deepText("tracks.stop.title")
+  }
+
   @ViewBuilder private var startSheet: some View {
     if let project = store.detail?["project"] {
-      ReviewStartSheet(store: store, project: project, busy: $saving) {
+      ReviewStartSheet(
+        store: store, project: project, busy: $saving,
+        keepPrivate: {
+          starting = false
+          navigate("/dev/deeptest")
+        }
+      ) {
         starting = false
         state = ReviewViewState()
         store.changed()

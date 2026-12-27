@@ -101,7 +101,7 @@ struct ReviewFindingsTab: View {
     let ticked = state.ticked.contains(finding.id)
     let ignored = finding.decision == "ignored"
     let track = withTracks && !finding.track.isEmpty ? reviewTrackName(finding.track) : nil
-    let facts = projectsDetails(finding.location, deepText("confidence." + finding.confidence), track)
+    let facts = projectsDetails(finding.location, reviewConfidence(finding.confidence), track)
     // Who put it aside is too long to stand beside the title.
     let subtitle = ignored ? facts + "\n" + reviewDecisionText(finding) : facts
     let decided: String? = listing.list == .new || ignored ? nil : reviewDecisionText(finding)

@@ -19,6 +19,12 @@ func reviewStatePill(_ state: String, paused: Bool) -> (text: String, tone: Ness
   return (deepText("reviewState." + (state.isEmpty ? "none" : state)), deepReviewTone(state))
 }
 
+/// How sure DeepTest is. "Needs your review" says it by itself; the other two are said of something.
+func reviewConfidence(_ confidence: String) -> String {
+  let word = deepText("confidence." + confidence)
+  return confidence == "unchecked" ? word : deepText("findings.confidenceValue", ["confidence": word])
+}
+
 /// What a group is called: its folder, its rule or its severity, with the track where several found things.
 func reviewGroupName(_ group: ReviewGroup, withTracks: Bool) -> String {
   let name: String

@@ -14742,19 +14742,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{checked}} places checked · {{passed}} passed · {{problems}} failed · {{undecided}} undecided"
+            "value": "{{checked}} places checked · {{passed}} passed · {{problems}} failed · {{undecided}} unclear"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{checked}} places checked · {{passed}} passed · {{problems}} failed · {{undecided}} undecided"
+            "value": "{{checked}} places checked · {{passed}} passed · {{problems}} failed · {{undecided}} unclear"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{checked}} places checked · {{passed}} passed · {{problems}} failed · {{undecided}} undecided"
+            "value": "{{checked}} places checked · {{passed}} passed · {{problems}} failed · {{undecided}} unclear"
           }
         },
         "cs": {
@@ -14795,19 +14795,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Each rule is checked in every place it applies. A failure becomes a finding; several failures in one place count as one finding."
+            "value": "A place is a part of the code that is checked as one. Each rule is checked in every place it applies to. A failure becomes a finding; several failures in one place count as one."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Each rule is checked in every place it applies. A failure becomes a finding; several failures in one place count as one finding."
+            "value": "A place is a part of the code that is checked as one. Each rule is checked in every place it applies to. A failure becomes a finding; several failures in one place count as one."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Each rule is checked in every place it applies. A failure becomes a finding; several failures in one place count as one finding."
+            "value": "A place is a part of the code that is checked as one. Each rule is checked in every place it applies to. A failure becomes a finding; several failures in one place count as one."
           }
         },
         "cs": {
@@ -16803,131 +16803,25 @@
         }
       }
     },
-    "deepTest.findings.empty.noneYet.text": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Start a review and DeepTest reads {{repository}} on {{branch}}. What it finds is listed here."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Start a review and DeepTest reads {{repository}} on {{branch}}. What it finds is listed here."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Start a review and DeepTest reads {{repository}} on {{branch}}. What it finds is listed here."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spusťte kontrolu a DeepTest přečte {{repository}} na větvi {{branch}}. Co najde, se zobrazí zde."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Starten Sie eine Prüfung, und DeepTest liest {{repository}} auf {{branch}}. Was es findet, steht hier."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inicia una revisión y DeepTest lee {{repository}} en {{branch}}. Lo que encuentre aparece aquí."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lancez un examen et DeepTest lit {{repository}} sur {{branch}}. Ce qu’il trouve est listé ici."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Avvia una revisione e DeepTest legge {{repository}} su {{branch}}. Ciò che trova è elencato qui."
-          }
-        }
-      }
-    },
-    "deepTest.findings.empty.noneYet.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No review yet"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No review yet"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No review yet"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zatím žádná kontrola"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Noch keine Prüfung"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Todavía no hay revisión"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pas encore d’examen"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessuna revisione ancora"
-          }
-        }
-      }
-    },
     "deepTest.findings.empty.running.text": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The review is still running. Findings appear here as DeepTest confirms them."
+            "value": "The review is still running. What DeepTest finds appears here as it goes."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "The review is still running. Findings appear here as DeepTest confirms them."
+            "value": "The review is still running. What DeepTest finds appears here as it goes."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "The review is still running. Findings appear here as DeepTest confirms them."
+            "value": "The review is still running. What DeepTest finds appears here as it goes."
           }
         },
         "cs": {
@@ -20354,59 +20248,6 @@
         }
       }
     },
-    "deepTest.review.allFixed": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Every finding has a verified fix."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Every finding has a verified fix."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Every finding has a verified fix."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Každý nález má ověřenou opravu."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jeder Befund hat eine geprüfte Behebung."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Todos los hallazgos tienen una corrección verificada."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chaque constat a une correction vérifiée."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ogni rilievo ha una correzione verificata."
-          }
-        }
-      }
-    },
     "deepTest.review.failed": {
       "extractionState": "manual",
       "localizations": {
@@ -20509,59 +20350,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Revisione di {{branch}} al commit {{commit}} completata il {{date}}."
-          }
-        }
-      }
-    },
-    "deepTest.review.none": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No review of {{repository}} has run yet."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No review of {{repository}} has run yet."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No review of {{repository}} has run yet."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kontrola {{repository}} ještě neproběhla."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Für {{repository}} ist noch keine Prüfung gelaufen."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Todavía no se ha ejecutado ninguna revisión de {{repository}}."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucun examen de {{repository}} n’a encore été lancé."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessuna revisione di {{repository}} è ancora stata eseguita."
           }
         }
       }
@@ -20784,19 +20572,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Findings appear below as DeepTest confirms them. You can leave this page; the review keeps running."
+            "value": "What DeepTest finds appears below as it goes. You can leave this page; the review keeps running."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Findings appear below as DeepTest confirms them. You can leave this page; the review keeps running."
+            "value": "What DeepTest finds appears below as it goes. You can leave this page; the review keeps running."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Findings appear below as DeepTest confirms them. You can leave this page; the review keeps running."
+            "value": "What DeepTest finds appears below as it goes. You can leave this page; the review keeps running."
           }
         },
         "cs": {
@@ -20938,112 +20726,6 @@
       }
     },
     "deepTest.review.stillOpen_many": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{{open}} of {{count}} findings are still open."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{{open}} of {{count}} findings are still open."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{{open}} of {{count}} findings are still open."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ještě otevřeno: {{open}} z {{count}} nálezů."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{{open}} von {{count}} Befunden sind noch offen."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{{open}} de {{count}} hallazgos siguen abiertos."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{{open}} constats sur {{count}} sont encore ouverts."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{{open}} rilievi su {{count}} sono ancora aperti."
-          }
-        }
-      }
-    },
-    "deepTest.review.stillOpen_one": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{{open}} of {{count}} finding is still open."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{{open}} of {{count}} finding is still open."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{{open}} of {{count}} finding is still open."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ještě otevřen: {{open}} z {{count}} nálezu."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{{open}} von {{count}} Befund ist noch offen."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{{open}} de {{count}} hallazgo sigue abierto."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{{open}} constat sur {{count}} est encore ouvert."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{{open}} rilievo su {{count}} è ancora aperto."
-          }
-        }
-      }
-    },
-    "deepTest.review.stillOpen_other": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -61877,19 +61559,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cancel"
+            "value": "Stop"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cancel"
+            "value": "Stop"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cancel"
+            "value": "Stop"
           }
         },
         "cs": {
@@ -62079,112 +61761,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "DeepTest non è riuscito a completare {{count}} controlli. Riprova per ripeterli."
-          }
-        }
-      }
-    },
-    "deepTest.live.connected": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Live"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Live"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Live"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Živě"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Live"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En vivo"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En direct"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Live"
-          }
-        }
-      }
-    },
-    "deepTest.live.reconnecting": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reconnecting"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reconnecting"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reconnecting"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Připojování"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verbindet neu"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reconectando"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reconnexion"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Riconnessione"
           }
         }
       }
@@ -62662,112 +62238,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stato"
-          }
-        }
-      }
-    },
-    "deepTest.reports.size": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Size"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Size"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Size"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Velikost"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Größe"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tamaño"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Taille"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dimensione"
-          }
-        }
-      }
-    },
-    "deepTest.reports.created": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Created"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Created"
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Created"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vytvořeno"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erstellt"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Creado"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Créé"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Creato"
           }
         }
       }
@@ -63414,19 +62884,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "HTML and JSON reports are made automatically when each track finishes, or you can generate one above."
+            "value": "Choose a format and press Generate report. The file appears here, ready to download."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "HTML and JSON reports are made automatically when each track finishes, or you can generate one above."
+            "value": "Choose a format and press Generate report. The file appears here, ready to download."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "HTML and JSON reports are made automatically when each track finishes, or you can generate one above."
+            "value": "Choose a format and press Generate report. The file appears here, ready to download."
           }
         },
         "cs": {
@@ -63582,19 +63052,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone who can open this project sees what the review finds, and that can include security weaknesses. If only a few people should see them, review the architecture in a security project instead."
+            "value": "Everyone who can open this project sees what the review finds, and that can include security weaknesses."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone who can open this project sees what the review finds, and that can include security weaknesses. If only a few people should see them, review the architecture in a security project instead."
+            "value": "Everyone who can open this project sees what the review finds, and that can include security weaknesses."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone who can open this project sees what the review finds, and that can include security weaknesses. If only a few people should see them, review the architecture in a security project instead."
+            "value": "Everyone who can open this project sees what the review finds, and that can include security weaknesses."
           }
         }
       }
@@ -65307,19 +64777,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI providers outside Nessie read the code."
+            "value": "Your code is sent to AI providers outside Nessie."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI providers outside Nessie read the code."
+            "value": "Your code is sent to AI providers outside Nessie."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI providers outside Nessie read the code."
+            "value": "Your code is sent to AI providers outside Nessie."
           }
         }
       }
@@ -65353,19 +64823,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The code is read on Nessie's own machines."
+            "value": "Your code stays on Nessie's own machines."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "The code is read on Nessie's own machines."
+            "value": "Your code stays on Nessie's own machines."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "The code is read on Nessie's own machines."
+            "value": "Your code stays on Nessie's own machines."
           }
         }
       }
@@ -65684,6 +65154,190 @@
           "stringUnit": {
             "state": "translated",
             "value": "Architecture"
+          }
+        }
+      }
+    },
+    "deepTest.review.takes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A large repository takes hours to review. You do not have to wait here."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A large repository takes hours to review. You do not have to wait here."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A large repository takes hours to review. You do not have to wait here."
+          }
+        }
+      }
+    },
+    "deepTest.findings.confidenceValue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confidence: {{confidence}}"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confidence: {{confidence}}"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confidence: {{confidence}}"
+          }
+        }
+      }
+    },
+    "deepTest.tracks.stop.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop this review?"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop this review?"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop this review?"
+          }
+        }
+      }
+    },
+    "deepTest.tracks.stop.trackTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop {{track}}?"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop {{track}}?"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop {{track}}?"
+          }
+        }
+      }
+    },
+    "deepTest.tracks.stop.text": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What it has found so far stays. A stopped review cannot be carried on; you would start a new one."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What it has found so far stays. A stopped review cannot be carried on; you would start a new one."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What it has found so far stays. A stopped review cannot be carried on; you would start a new one."
+          }
+        }
+      }
+    },
+    "deepTest.architecture.private": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only for a few people? Start a security project"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only for a few people? Start a security project"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only for a few people? Start a security project"
+          }
+        }
+      }
+    },
+    "deepTest.triage.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tick findings to create tickets for some of them, or to ignore them."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tick findings to create tickets for some of them, or to ignore them."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tick findings to create tickets for some of them, or to ignore them."
+          }
+        }
+      }
+    },
+    "deepTest.triage.restoreHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tick findings to stop ignoring them."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tick findings to stop ignoring them."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tick findings to stop ignoring them."
           }
         }
       }

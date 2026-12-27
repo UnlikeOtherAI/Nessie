@@ -244,6 +244,7 @@
     "paused": "The review of {{branch}} at {{commit}} is paused. Resume it to carry on.",
     "finished": "Finished reviewing {{branch}} at {{commit}} on {{date}}.",
     "stuck": "The review of {{branch}} at {{commit}} stopped on {{date}} and needs you.",
+    "stopped": "The review of {{branch}} at {{commit}} was stopped on {{date}}.",
     "failed": "The review of {{branch}} at {{commit}} failed on {{date}}.",
     "start": "Start a review",
     "again": "Review again",

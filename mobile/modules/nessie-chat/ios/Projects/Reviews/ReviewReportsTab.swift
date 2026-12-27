@@ -25,7 +25,8 @@ struct ReviewReportsTab: View {
         NessieButton(deepText("reports.generate"), fullWidth: true) { asking = true }.nessiePageMargin()
       }
       if reports.isEmpty {
-        NessieEmptyState(deepText("reports.empty.title"), message: deepText("reports.empty.text"), icon: .file)
+        NessieEmptyState(
+          deepText("reports.empty.title"), message: store == nil ? nil : deepText("reports.empty.text"), icon: .file)
       } else {
         NessieSection {
           ForEach(reports, id: \.id) { report in
@@ -44,12 +45,6 @@ struct ReviewReportsTab: View {
     .onDisappear(perform: cleanup)
   }
 
-  private func size(_ bytes: ChatValue) -> String {
-    if bytes == .null { return "—" }
-    let count = bytes.count
-    return count < 1024 ? String(count) + " B" : String(Int((Double(count) / 1024).rounded())) + " KB"
-  }
-
   private func row(_ report: ChatValue) -> some View {
     let state = report["status"].text
     let format = report["format"].text
@@ -58,7 +53,7 @@ struct ReviewReportsTab: View {
     let open: (() -> Void)? = ready ? { Task { await download(report.id, format: format) } } : nil
     return NessieListRow(
       projectsDetails(format.uppercased(), track.isEmpty ? nil : reviewTrackName(track)),
-      subtitle: projectsDetails(deepDate(report["createdAt"].text, time: true), size(report["sizeBytes"])),
+      subtitle: deepDate(report["createdAt"].text, time: true),
       leading: .icon(.file),
       accessory: .pill(
         deepText("reports.state." + state), tone: ready ? .success : state == "failed" ? .danger : .info),
@@ -117,12 +112,12 @@ private struct ReviewReportRequest: View {
   let reviewID: String
   let done: () -> Void
 
-  @State private var format = "html"
+  @State private var format = "pdf"
   @State private var track = ""
   @State private var sending = false
   @State private var failed = false
 
-  private static let formats = [("html", "HTML"), ("json", "JSON"), ("markdown", "Markdown"), ("pdf", "PDF")]
+  private static let formats = [("pdf", "PDF"), ("html", "HTML"), ("markdown", "Markdown"), ("json", "JSON")]
 
   var body: some View {
     NessieFormField(deepText("reports.format")) {
