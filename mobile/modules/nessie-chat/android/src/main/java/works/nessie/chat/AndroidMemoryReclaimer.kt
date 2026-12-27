@@ -76,7 +76,7 @@ internal object AndroidMemoryReclaimer : ComponentCallbacks2 {
         NativeReadCache.shared.trimMemory()
         PageReadCache.trimMemory()
         DevSnapshots.trimMemory()
-        PageCopy.trimMemory(evictCore = severe)
+        PageCopy.trimMemory(evictCore = background || severe)
         TranscriptPicturesRegistry.trimAll()
         AvatarBitmapCache.clear()
         clearInstalledReleaseCache()
@@ -87,18 +87,34 @@ internal object AndroidMemoryReclaimer : ComponentCallbacks2 {
         evictReadingImageConnections()
         for (trimmer in connectionTrimmers) runCatching { trimmer() }
         clearFrescoMemoryCaches()
+        purgeNativeHeap()
 
         // React Native's ReactInstance ignores TRIM_MEMORY_UI_HIDDEN (level 20).
         // After JS has dropped hidden views and cached closures, ask ReactHost's
-        // MemoryPressureRouter to collect Hermes garbage so freed segments return to the OS.
+        // MemoryPressureRouter to collect Hermes garbage, then ask ART and Scudo
+        // to return freed dirty pages to the OS.
         if (background || severe) {
             main.removeCallbacks(delayedGc)
+            main.removeCallbacks(delayedNativePurge)
             main.postDelayed(delayedGc, 200L)
+            main.postDelayed(delayedNativePurge, 550L)
         }
     }
 
     private val delayedGc = Runnable {
         triggerHermesMemoryPressure(appContext)
+    }
+
+    private val delayedNativePurge = Runnable {
+        runCatching { Runtime.getRuntime().gc() }
+        purgeNativeHeap()
+    }
+
+    private fun purgeNativeHeap() {
+        runCatching {
+            val helper = Class.forName("expo.modules.nessieimmersive.NessieMemoryTrim")
+            helper.getMethod("purgeNativeHeap").invoke(null)
+        }
     }
 
     private fun clearFrescoMemoryCaches() {

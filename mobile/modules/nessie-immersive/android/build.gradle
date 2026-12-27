@@ -14,5 +14,18 @@ android {
     // fails the whole Android build at configuration time.
     versionCode 1
     versionName '0.1.0'
+    def archProp = rootProject.findProperty('reactNativeArchitectures')?.toString()?.trim()
+    if (archProp) {
+      externalNativeBuild {
+        cmake {
+          abiFilters(*archProp.split(',').collect { it.trim() }.findAll { it })
+        }
+      }
+    }
+  }
+  externalNativeBuild {
+    cmake {
+      path 'src/main/cpp/CMakeLists.txt'
+    }
   }
 }

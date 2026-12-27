@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
 import android.os.*
-import androidx.webkit.WebViewFeature
+import android.webkit.WebView
 import expo.modules.kotlin.Promise
 import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.Module
@@ -78,8 +78,21 @@ class NessieKelpieModule : Module() {
         }
     }
 
-    private fun supported(): Boolean = Build.VERSION.SDK_INT >= 28 && android.os.Process.is64Bit() &&
-        runCatching { WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE) }.getOrDefault(false)
+    private fun supported(): Boolean {
+        if (Build.VERSION.SDK_INT < 28 || !android.os.Process.is64Bit()) return false
+        // Inspect the installed WebView version via PackageManager/WebViewUpdateService IPC
+        // without calling WebViewFeature/WebViewFactory in the main process, which would map
+        // Chromium (TrichromeLibrary ~25 MB PSS / ~45 MB RSS) permanently into the main process.
+        // Chromium M119 introduced MULTI_PROFILE; KelpieBrowserService re-verifies the exact
+        // WebViewFeature flag inside the isolated :kelpie process before opening a session.
+        val versionName = runCatching { WebView.getCurrentWebViewPackage()?.versionName }.getOrNull() ?: return false
+        val major = versionName.substringBefore('.').toIntOrNull() ?: return false
+        return major >= MIN_MULTI_PROFILE_WEBVIEW_MAJOR
+    }
+
+    private companion object {
+        private const val MIN_MULTI_PROFILE_WEBVIEW_MAJOR = 119
+    }
 
     private val inbox = Messenger(object : Handler(Looper.getMainLooper()) {
         override fun handleMessage(message: Message) {

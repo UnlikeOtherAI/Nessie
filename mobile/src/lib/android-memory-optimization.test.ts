@@ -45,7 +45,9 @@ test('Android manifest optimization removes disabled Sentry/WorkManager startups
 })
 
 test('Android build gradle, R8 properties, ProGuard rules, and MainApplication patches are idempotent', () => {
-  const gradle = plugin.patchAppBuildGradle(plugin.patchAppBuildGradle('android { compileSdk 36 }'))
+  const baseGradle = 'android { buildTypes { release { proguardFiles getDefaultProguardFile("proguard-android.txt") } } }'
+  const gradle = plugin.patchAppBuildGradle(plugin.patchAppBuildGradle(baseGradle))
+  assert.match(gradle, /proguard-android-optimize\.txt/)
   assert.match(gradle, /libsherpaonnx\.so/)
   assert.match(gradle, /libavcodec\.so/)
   assert.match(gradle, /pickFirsts \+= \['\*\*\/libonnxruntime\.so'\]/)
@@ -54,6 +56,7 @@ test('Android build gradle, R8 properties, ProGuard rules, and MainApplication p
   const rootGradle = plugin.patchProjectBuildGradle(plugin.patchProjectBuildGradle('allprojects { repositories {} }'))
   assert.equal(rootGradle.match(/Sherpa Maven repository/g)?.length, 1)
   assert.match(rootGradle, /https:\/\/xdcobra\.github\.io\/maven/)
+  assert.match(rootGradle, /includeSourceInformation\.set\(false\)/)
 
   const props = plugin.enableR8FullMode(plugin.enableR8FullMode([
     { type: 'property', key: 'android.enableR8.fullMode', value: 'false' },
@@ -62,6 +65,8 @@ test('Android build gradle, R8 properties, ProGuard rules, and MainApplication p
 
   const rules = plugin.appendProguardRules(plugin.appendProguardRules('# base'))
   assert.equal(rules.match(/Nessie Android memory optimization/g)?.length, 1)
+  assert.match(rules, /-repackageclasses 'o'/)
+  assert.doesNotMatch(rules, /-keep class kotlin\.Metadata/)
   assert.match(rules, /com\.k2fsa\.sherpa\.onnx\.\*\*/)
   assert.match(rules, /org\.webrtc\.\*\*/)
 
