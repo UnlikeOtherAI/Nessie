@@ -1,4 +1,4 @@
-import type { QueryClient } from '@tanstack/react-query'
+import type { QueryClient, QueryFilters } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
 import { KnowledgeDirectoryPageSchema, KnowledgeDirectorySpaceSchema,
   type DirectoryUpdatedEvent } from '@nessie/schemas'
@@ -56,6 +56,34 @@ export const retireArchivedKnowledgePage = async (
   for (const id of targets) cacheKnowledgePage(cache, id, null)
 }
 
+const spaceReads = (spaceId: string): QueryFilters[] => [
+  { queryKey: knowledgeKeys.root }, { queryKey: knowledgeKeys.spaces },
+  { queryKey: knowledgeKeys.pages(spaceId) }, { queryKey: knowledgeKeys.latestAll },
+  { queryKey: knowledgeKeys.sharedWithMe }, { queryKey: knowledgeKeys.recentPagesAll },
+  { queryKey: knowledgeKeys.pageAll, predicate: query => query.queryKey[2] === 'info' },
+]
+
+/** A successful archive is definitive for every page, unlike losing a space
+ * membership, where a separately shared page can still be readable. */
+export const retireArchivedKnowledgeSpace = async (cache: QueryClient, spaceId: string): Promise<void> => {
+  const content = readTeamContentContext()
+  markRecentlyArchived(cache, content.generation, [spaceId])
+  await settleDirectoryReads(cache, spaceReads(spaceId))
+  if (!isCurrentTeamContent(content)) return
+  const ids = new Set(loadedKnowledgePages(cache, spaceId))
+  await cache.cancelQueries({
+    queryKey: knowledgeKeys.pageAll,
+    predicate: query => typeof query.queryKey[1] === 'string' && ids.has(query.queryKey[1]),
+  })
+  if (!isCurrentTeamContent(content)) return
+  cacheKnowledgeSpace(cache, spaceId, null)
+  for (const id of ids) {
+    if (cache.getQueryState(knowledgeKeys.pageDirectory(id))) cache.setQueryData(knowledgeKeys.pageDirectory(id), false)
+    if (cache.getQueryState(knowledgeKeys.itemAccess(id))) cache.setQueryData(knowledgeKeys.itemAccess(id), null)
+    if (cache.getQueryState(knowledgeKeys.page(id))) cache.setQueryData(knowledgeKeys.page(id), null)
+  }
+}
+
 /** Every subscriber shares a single read; later writes during that read schedule one more. */
 export const refreshKnowledgeDirectory = (cache: QueryClient, api: ApiClient, event: KnowledgeEvent): Promise<void> => {
   const content = readTeamContentContext()
@@ -75,10 +103,7 @@ export const refreshKnowledgeDirectory = (cache: QueryClient, api: ApiClient, ev
       try {
         const spaceId = event.kind === 'knowledge-page' ? event.spaceId : event.id
         await settleDirectoryReads(cache, [
-          { queryKey: knowledgeKeys.root }, { queryKey: knowledgeKeys.spaces },
-          { queryKey: knowledgeKeys.pages(spaceId) }, { queryKey: knowledgeKeys.latestAll },
-          { queryKey: knowledgeKeys.sharedWithMe }, { queryKey: knowledgeKeys.recentPagesAll },
-          { queryKey: knowledgeKeys.pageAll, predicate: query => query.queryKey[2] === 'info' },
+          ...spaceReads(spaceId),
           ...(event.kind === 'knowledge-page' ? [
             { queryKey: knowledgeKeys.page(event.id), exact: true },
             { queryKey: knowledgeKeys.itemAccess(event.id), exact: true },
@@ -86,7 +111,7 @@ export const refreshKnowledgeDirectory = (cache: QueryClient, api: ApiClient, ev
             ...(event.previousSpaceId ? [{ queryKey: knowledgeKeys.pages(event.previousSpaceId) }] : []),
           ] : []),
         ])
-        if (!isCurrentTeamContent(content)) return
+        if (!isCurrentTeamContent(content) || isRecentlyArchived(cache, content.generation, spaceId)) return
         if (event.kind === 'knowledge-page') {
           if (isRecentlyArchived(cache, content.generation, event.id)) {
             cacheKnowledgePage(cache, event.id, null)
@@ -98,7 +123,7 @@ export const refreshKnowledgeDirectory = (cache: QueryClient, api: ApiClient, ev
           if (!isCurrentTeamContent(content)) return
           void cache.invalidateQueries(routes)
           const row = await api.get(`/api/v1/knowledge/directory/pages/${event.id}`, KnowledgeDirectoryPageSchema)
-          if (!isCurrentTeamContent(content)) return
+          if (!isCurrentTeamContent(content) || isRecentlyArchived(cache, content.generation, spaceId)) return
           if (row.page.spaceId !== event.spaceId) {
             await settleDirectoryReads(cache, [{ queryKey: knowledgeKeys.pages(row.page.spaceId) }])
             if (!isCurrentTeamContent(content)) return
@@ -122,7 +147,7 @@ export const refreshKnowledgeDirectory = (cache: QueryClient, api: ApiClient, ev
           }
         } else {
           const row = await api.get(`/api/v1/knowledge/directory/spaces/${event.id}`, KnowledgeDirectorySpaceSchema)
-          if (!isCurrentTeamContent(content)) return
+          if (!isCurrentTeamContent(content) || isRecentlyArchived(cache, content.generation, spaceId)) return
           cacheKnowledgeSpace(cache, event.id, row)
         }
       } catch (error) {

@@ -501,9 +501,11 @@ is treated as a full folder.
   again, and this cannot be undone." Confirm "Yes, delete everything",
   disabled for half a second (`ConfirmDialog followUp`) so the press that
   answered the first question cannot answer this one. Cancel closes both.
-- A shared folder (space) root row: "Delete the shared folder “{name}”?",
-  body "Everything in it is deleted for everyone who could see it." Confirm
-  "Delete folder". Not built yet: the root-row menu still lists the item.
+- A shared folder (space) root row asks **Delete the shared folder “{name}”?**
+  once. The dialog explains that the folder and everything in it disappear
+  from Documents for everyone who had access. **Delete folder** archives
+  the space. A refusal keeps the question open for retry. On success the
+  Finder returns to the root only if this was the open space.
 
 What it does: `DELETE /pages/:id` per item (archive + file purge — the
 existing route; for a folder, of the folder and every live page under it,

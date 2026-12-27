@@ -85,7 +85,8 @@
     "spaceSettings": {
       "title": "Spremenite, kdo je v prostoru",
       "text": [
-        "Odprite prostor in pritisnite <strong>Deljenje in nastavitve</strong> (gumb z drsniki v orodni vrstici) ali izberite <strong>Deljenje in nastavitve…</strong> v njegovem meniju. Tam spremenite ime, opis in vidnost, dodajte ali odstranite <strong>Osebe z dostopom</strong> in <strong>Agente z dostopom</strong> ter vklopite <strong>Omeji urejanje</strong>, da lahko spremeni karkoli samo osebe, ki jih navedete; vsi drugi lahko še vedno berejo. Vsaka sprememba se shrani takoj, ko jo naredite. V drevesu spremembe veljajo za prostor, katerega meni ste odprli, tudi če brskate po drugem prostoru."
+        "Odprite prostor in pritisnite <strong>Deljenje in nastavitve</strong> (gumb z drsniki v orodni vrstici) ali izberite <strong>Deljenje in nastavitve…</strong> v njegovem meniju. Tam spremenite ime, opis in vidnost, dodajte ali odstranite <strong>Osebe z dostopom</strong> in <strong>Agente z dostopom</strong> ter vklopite <strong>Omeji urejanje</strong>, da lahko spremeni karkoli samo osebe, ki jih navedete; vsi drugi lahko še vedno berejo. Vsaka sprememba se shrani takoj, ko jo naredite. V drevesu spremembe veljajo za prostor, katerega meni ste odprli, tudi če brskate po drugem prostoru.",
+        "Če lahko urejate prostor, v njegovem meniju izberite <strong>Izbriši</strong>. Pred potrditvijo preverite ime mape. Prostor in vsa njegova vsebina bosta izginila iz Dokumentov za vse, ki so imeli dostop."
       ]
     },
     "create": {

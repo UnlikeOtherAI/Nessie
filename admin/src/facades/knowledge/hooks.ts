@@ -25,7 +25,7 @@ import {
 import type { PageCreationRecovery } from './page-creation-recovery-state'
 import { creationRecoveryStore, recoverPageCreation } from './recover-page-creation'
 import { retryFailedKnowledgeRead, useSavedKnowledgeRead } from './useSavedKnowledgeRead'
-import { retireArchivedKnowledgePage } from './directory-realtime'
+import { retireArchivedKnowledgePage, retireArchivedKnowledgeSpace } from './directory-realtime'
 import { refreshWrittenKnowledgePage, refreshWrittenKnowledgeSpace } from './written-directory'
 
 export { fetchKnowledgeSpace, fetchKnowledgeSpacePages }
@@ -256,6 +256,12 @@ const usePageMutation = <TInput>(
 
 export const useCreateKnowledgeSpace = () =>
   useSpaceMutation<CreateSpaceInput>((api, input) => api.post('/api/v1/knowledge/spaces', input))
+
+export const useArchiveKnowledgeSpace = () =>
+  useApiMutation<KnowledgeSpaceRecord, string>({
+    mutationFn: (api, spaceId) => api.delete(`/api/v1/knowledge/spaces/${spaceId}`),
+    onSuccess: (_space, spaceId, { queryClient }) => retireArchivedKnowledgeSpace(queryClient, spaceId),
+  })
 
 export const useUpdateKnowledgeSpace = () =>
   useSpaceMutation<UpdateSpaceInput>((api, { spaceId, ...body }) =>

@@ -15,6 +15,15 @@ to Shared Documents without access administration. Edit its description,
 then try **Rename** and F2. Verify the name field gets focus, both PATCHes
 address Shared Documents and the original folder stays open after closing.
 
+Use only the synthetic fixture for the space deletion journey. From the tree,
+open **Delete** on **Shared Documents**. Cancel must start with focus and
+send nothing. Confirm once, check both buttons stay disabled through the
+pending request and refuse it. Retry from the same named question. Expect
+one DELETE to the space per attempt and no page deletes. Removing a different
+space preserves the open document path. Removing the open space returns to
+the root in the same view. My Documents, project and agent homes have no
+Delete action.
+
 From **Spaces**, choose **New space…**. Private starts selected. With
 **Project** selected, the project list must start blank and omit archived
 projects. Try Enter before choosing, change visibility away and back, then

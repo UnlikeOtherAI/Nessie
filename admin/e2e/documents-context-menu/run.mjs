@@ -9,6 +9,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { checkSpaceSettings } from './space-settings.mjs'
 import { checkSpaceProject } from './space-project.mjs'
+import { checkSpaceDeletion } from './space-deletion.mjs'
 import { installDocumentFixtures, spaceId, folderId, nestedId, plainId, htmlId, projectId }
   from '../document-reader/fixtures.mjs'
 
@@ -304,6 +305,8 @@ try {
   if (!onlyWidth || Number(onlyWidth) === 1280) {
     await checkSpaceSettings(browser, ADMIN_URL)
     await checkSpaceProject(browser, ADMIN_URL)
+    await checkSpaceDeletion(browser, ADMIN_URL, false)
+    await checkSpaceDeletion(browser, ADMIN_URL, true)
   }
 
   // ── A project's Docs in the Projects menu: same menu, Projects in the tree ─

@@ -85,7 +85,8 @@
     "spaceSettings": {
       "title": "Zmeňte, kto je v priestore",
       "text": [
-        "Otvorte priestor a stlačte <strong>Zdieľanie &amp; nastavenia</strong> (tlačidlo s posuvníkmi na paneli nástrojov), alebo vyberte <strong>Zdieľanie &amp; nastavenia…</strong> z jeho ponuky. Tam zmeníte jeho názov, popis a viditeľnosť, pridáte alebo odstránite <strong>Ľudí s prístupom</strong> a <strong>Agentov s prístupom</strong> a zapnete <strong>Obmedziť úpravy</strong>, takže môže čokoľvek meniť iba ľudia, ktorých uvediete; všetci ostatní to stále môžu čítať. Každá zmena sa uloží hneď, ako ju urobíte. V strome sa zmeny týkajú priestoru, ktorého ponuku ste otvorili, aj keď si práve prezeráte iný priestor."
+        "Otvorte priestor a stlačte <strong>Zdieľanie &amp; nastavenia</strong> (tlačidlo s posuvníkmi na paneli nástrojov), alebo vyberte <strong>Zdieľanie &amp; nastavenia…</strong> z jeho ponuky. Tam zmeníte jeho názov, popis a viditeľnosť, pridáte alebo odstránite <strong>Ľudí s prístupom</strong> a <strong>Agentov s prístupom</strong> a zapnete <strong>Obmedziť úpravy</strong>, takže môže čokoľvek meniť iba ľudia, ktorých uvediete; všetci ostatní to stále môžu čítať. Každá zmena sa uloží hneď, ako ju urobíte. V strome sa zmeny týkajú priestoru, ktorého ponuku ste otvorili, aj keď si práve prezeráte iný priestor.",
+        "Ak môžete priestor upravovať, v jeho ponuke vyberte <strong>Odstrániť</strong>. Pred potvrdením skontrolujte názov priečinka. Priestor aj celý jeho obsah zmiznú z Dokumentov všetkým, ktorí k nemu mali prístup."
       ]
     },
     "create": {

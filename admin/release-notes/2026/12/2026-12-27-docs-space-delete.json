@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Delete a shared folder from Documents",
+  "changes": [
+    "Delete now names the shared folder and explains who will lose access before you confirm. If the request fails, you can retry or cancel. Deleting a different folder leaves the document you’re reading open."
+  ]
+}
