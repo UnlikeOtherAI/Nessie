@@ -17,6 +17,10 @@ Every member of the selected team can open a public project's boards and tickets
 Ticket lists and details still apply run-disclosure checks. Board changes
 require project modification authority. The active and archived lists return
 an empty array when there are no matching boards; reading creates no boards.
+In Project Settings → Boards, New board offers the project's active boards
+as column sources on both directory tabs. Cancelling clears the form and its
+validation state. The board removal journey covers reopening the dialog
+from Archived boards and choosing an active source on desktop and phone.
 
 ## Paired board creation
 

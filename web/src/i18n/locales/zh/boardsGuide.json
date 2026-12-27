@@ -31,7 +31,7 @@
     "steps": [
       "在“项目”列表中，按下<strong>看板</strong>旁边的 <strong>+</strong>。你也可以在任何看板上使用<strong>配置</strong> → <strong>新建看板…</strong>，或在项目的<strong>设置</strong> → <strong>看板</strong>中使用<strong>新建看板</strong>。",
       "填写<strong>名称</strong>，如果需要，还可以选择图标。该图标决定看板在“项目”列表中的显示方式。",
-      "在<strong>列</strong>下，可以从默认的列开始，也可以复制另一块看板的列。",
+      "在<strong>列</strong>下，可以从默认的列开始，也可以复制此项目中另一块未归档看板的列。",
       "选择<strong>创建看板</strong>。新看板随即打开。"
     ]
   },

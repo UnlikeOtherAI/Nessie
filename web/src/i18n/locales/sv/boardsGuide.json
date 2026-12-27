@@ -31,7 +31,7 @@
     "steps": [
       "I listan Projekt väljer du <strong>+</strong> bredvid <strong>Tavlor</strong>. Du kan också använda <strong>Konfigurera</strong> → <strong>Ny tavla…</strong> på vilken tavla som helst, eller <strong>Ny tavla</strong> under projektets <strong>Inställningar</strong> → <strong>Tavlor</strong>.",
       "Ge den ett <strong>Namn</strong> och, om du vill, en ikon. Ikonen är hur tavlan visas i listan Projekt.",
-      "Under <strong>Kolumner</strong> börjar du med standardkolumnerna eller kopierar kolumnerna från en annan tavla.",
+      "Under <strong>Kolumner</strong> börjar du med standardkolumnerna eller kopierar kolumnerna från en annan aktiv tavla i det här projektet.",
       "Välj <strong>Skapa tavla</strong>. Den nya tavlan öppnas."
     ]
   },

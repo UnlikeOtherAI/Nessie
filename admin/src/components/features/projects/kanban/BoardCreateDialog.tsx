@@ -47,15 +47,16 @@ export const BoardCreateDialog = ({
     setIconEmoji(null)
     setColumnSource(DEFAULT_COLUMNS)
     setError(null)
+    setAttempted(false)
     onClose()
   }
 
   const submit = (event?: FormEvent<HTMLFormElement>) => {
     event?.preventDefault()
     setAttempted(true)
+    setError(null)
     const trimmed = name.trim()
     if (!trimmed) return
-    setError(null)
     createBoard.mutate(
       {
         name: trimmed,
@@ -65,7 +66,7 @@ export const BoardCreateDialog = ({
           : { copyColumnsFromBoardId: columnSource }),
       },
       {
-          onError: () => setError(t('boards.create.error')),
+        onError: () => setError(t('boards.create.error')),
         onSuccess: (board) => {
           onCreated(board)
           close()

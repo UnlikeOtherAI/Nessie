@@ -31,7 +31,7 @@
     "steps": [
       "U spisku Projekti, izaberite <strong>+</strong> pored <strong>Table</strong>. Možete koristiti i <strong>Podesi</strong> → <strong>Nova tabla…</strong> na bilo kojoj tabli, ili <strong>Nova tabla</strong> u <strong>Podešavanja</strong> → <strong>Table</strong> projekta.",
       "Dajte joj <strong>Naziv</strong> i, ako želite, ikonicu. Ikonica je način na koji se tabla prikazuje u spisku Projekti.",
-      "Pod <strong>Kolone</strong>, počnite sa podrazumevanim kolonama ili kopirajte kolone neke druge table.",
+      "Pod <strong>Kolone</strong>, počnite sa podrazumevanim kolonama ili kopirajte kolone druge aktivne table u ovom projektu.",
       "Izaberite <strong>Napravi tablu</strong>. Nova tabla se otvara."
     ]
   },

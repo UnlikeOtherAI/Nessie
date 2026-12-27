@@ -31,7 +31,7 @@
     "steps": [
       "Nell’elenco Progetti, scegli <strong>+</strong> accanto a <strong>Bacheche</strong>. Puoi anche usare <strong>Configura</strong> → <strong>Nuova bacheca…</strong> su qualsiasi bacheca, oppure <strong>Nuova bacheca</strong> in <strong>Impostazioni</strong> → <strong>Bacheche</strong> del progetto.",
       "Dalle un <strong>Nome</strong> e, se vuoi, un’icona. L’icona è il modo in cui la bacheca compare nell’elenco Progetti.",
-      "In <strong>Colonne</strong>, parti dalle colonne predefinite oppure copia le colonne di un’altra bacheca.",
+      "In <strong>Colonne</strong>, parti dalle colonne predefinite oppure copia le colonne di un’altra bacheca attiva dello stesso progetto.",
       "Scegli <strong>Crea bacheca</strong>. Si apre la nuova bacheca."
     ]
   },

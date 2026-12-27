@@ -31,7 +31,7 @@
     "steps": [
       "Projektit-luettelossa valitse <strong>+</strong> kohdan <strong>Taulut</strong> vierestä. Voit myös käyttää mitä tahansa taulua varten kohtaa <strong>Määritä</strong> → <strong>Uusi taulu…</strong>, tai projektin <strong>Asetukset</strong> → <strong>Taulut</strong> -kohdan <strong>Uusi taulu</strong>.",
       "Anna sille <strong>Nimi</strong> ja halutessasi kuvake. Kuvake näkyy taulun paikkana Projektit-luettelossa.",
-      "Kohdassa <strong>Sarakkeet</strong> aloita oletussarakkeilla tai kopioi toisen taulun sarakkeet.",
+      "Kohdassa <strong>Sarakkeet</strong> aloita oletussarakkeilla tai kopioi tämän projektin toisen aktiivisen taulun sarakkeet.",
       "Valitse <strong>Luo taulu</strong>. Uusi taulu avautuu."
     ]
   },

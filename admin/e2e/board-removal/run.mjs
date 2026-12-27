@@ -80,6 +80,27 @@ const fixture = () => {
   }
 }
 
+const checkNewBoardFromArchive = async (page) => {
+  const open = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Boards', exact: true }) })
+    .getByRole('button', { name: 'New board', exact: true })
+  const dialog = page.getByRole('dialog', { name: 'New board' })
+  const name = dialog.getByRole('textbox', { name: 'Name' })
+  const columns = dialog.getByLabel('Starting columns')
+  const cancel = dialog.getByRole('button', { name: 'Cancel' })
+  await open.click()
+  await columns.selectOption(ids.board)
+  assert.equal(await columns.locator('option').count(), 2, 'only defaults and the active board are offered')
+  await dialog.getByRole('button', { name: 'Create board' }).click()
+  assert.equal(await name.getAttribute('aria-invalid'), 'true')
+  await cancel.click()
+  await dialog.waitFor({ state: 'hidden' })
+  await open.click()
+  assert.equal(await name.getAttribute('aria-invalid'), null, 'a new attempt starts without validation errors')
+  assert.equal(await columns.inputValue(), 'defaults')
+  await cancel.click()
+  await dialog.waitFor({ state: 'hidden' })
+}
+
 for (const viewport of ['desktop', 'phone']) {
   const browser = await launchBrowser()
   try {
@@ -120,6 +141,7 @@ for (const viewport of ['desktop', 'phone']) {
           await page.getByRole('tab', { name: 'Archived boards', exact: true }).click()
           await page.getByText('Imported work', { exact: true }).waitFor()
           await page.screenshot({ path: resolve(screenshots, `${viewport}-archived-directory.png`), fullPage: true })
+          await checkNewBoardFromArchive(page)
           await page.getByRole('link', { name: 'Open board', exact: true }).click()
           await page.getByText('This board is archived.', { exact: false }).waitFor()
           assert.equal(await page.getByRole('button', { name: 'Make default', exact: true }).count(), 0)

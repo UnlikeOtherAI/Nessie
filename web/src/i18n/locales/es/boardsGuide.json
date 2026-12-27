@@ -31,7 +31,7 @@
     "steps": [
       "En la lista de Proyectos, elige <strong>+</strong> junto a <strong>Tableros</strong>. También puedes usar <strong>Configurar</strong> → <strong>Nuevo tablero…</strong> en cualquier tablero, o <strong>Nuevo tablero</strong> en <strong>Ajustes</strong> → <strong>Tableros</strong> del proyecto.",
       "Ponle un <strong>Nombre</strong> y, si quieres, un icono. El icono es la forma en que el tablero aparece en la lista de Proyectos.",
-      "En <strong>Columnas</strong>, empieza con las columnas predeterminadas o copia las columnas de otro tablero.",
+      "En <strong>Columnas</strong>, empieza con las columnas predeterminadas o copia las columnas de otro tablero activo del mismo proyecto.",
       "Elige <strong>Crear tablero</strong>. Se abre el nuevo tablero."
     ]
   },

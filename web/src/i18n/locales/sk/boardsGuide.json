@@ -31,7 +31,7 @@
     "steps": [
       "V zozname Projektov vyberte <strong>+</strong> vedľa <strong>Nástenky</strong>. Môžete tiež použiť <strong>Nastaviť</strong> → <strong>Nová nástenka…</strong> na ľubovoľnej nástenke, alebo <strong>Nová nástenka</strong> v <strong>Nastavenia</strong> → <strong>Nástenky</strong> projektu.",
       "Zadajte <strong>Názov</strong> a ak chcete, aj ikonu. Ikona je to, ako sa nástenka zobrazuje v zozname Projektov.",
-      "V časti <strong>Stĺpce</strong> začnite so štandardnými stĺpcami, alebo skopírujte stĺpce inej nástenky.",
+      "V časti <strong>Stĺpce</strong> začnite so štandardnými stĺpcami, alebo skopírujte stĺpce inej aktívnej nástenky v tomto projekte.",
       "Vyberte <strong>Vytvoriť nástenku</strong>. Nová nástenka sa otvorí."
     ]
   },
