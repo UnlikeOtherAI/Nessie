@@ -37,6 +37,9 @@
       "Sláðu inn <strong>Rekstrareiningu</strong>, <strong>Titil</strong>, <strong>Yfirvald</strong> og <strong>Gjalddaga</strong>. Veldu <strong>Flokk</strong>, <strong>Útflutningssnið</strong> og <strong>Tíðni</strong>, og bættu við athugasemdum ef þú vilt.",
       "Í <strong>Áminning dögum fyrir (aðskilið með kommum)</strong> skaltu hafa 30, 14, 7, 3, 1 eða slá inn allt að 12 tölur frá 0 til 365.",
       "Veldu <strong>Vista skilafrest</strong>."
+    ],
+    "after": [
+      "Ef Nessie getur ekki staðfest að gögnin hafi verið vistuð skaltu skoða listann áður en þú reynir aftur. Ef þú hættir við hreinsast eyðublaðið og viðvörunin hverfur."
     ]
   },
   "adjust": {

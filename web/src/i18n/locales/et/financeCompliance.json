@@ -37,6 +37,9 @@
       "Sisesta <strong>Äriüksus</strong>, <strong>Pealkiri</strong>, <strong>Asutus</strong> ja <strong>Tähtaeg</strong>. Vali <strong>Kategooria</strong>, <strong>Ekspordivorming</strong> ja <strong>Kordumine</strong> ning lisa vajadusel märkmed.",
       "Väljale <strong>Meeldetuletused päeva enne (komadega eraldatud)</strong> jäta 30, 14, 7, 3, 1 või sisesta kuni 12 numbrit vahemikus 0 kuni 365.",
       "Vali <strong>Salvesta tähtaeg</strong>."
+    ],
+    "after": [
+      "Kui Nessie ei saa salvestamist kinnitada, kontrollige enne uut katset loendit. Tühistamisel kustutatakse vormi sisestatud andmed ja hoiatus."
     ]
   },
   "adjust": {

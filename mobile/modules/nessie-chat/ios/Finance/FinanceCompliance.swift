@@ -10,8 +10,9 @@ struct ComplianceScope {
   var rows: [ChatValue] { read.entities.rows }
   var initial: String { read.entity.isEmpty ? rows.first?.id ?? "" : read.entity }
 
-  @MainActor func send(_ path: String, _ input: [String: Any], _ status: String, method: String = "POST") {
-    actions.send(self, path: path, method: method, input: input, status: status)
+  @MainActor func send(_ path: String, _ input: [String: Any], _ status: String, method: String = "POST",
+                       deadlineError: ((String) -> Void)? = nil) {
+    actions.send(self, path: path, method: method, input: input, status: status, deadlineError: deadlineError)
   }
 }
 

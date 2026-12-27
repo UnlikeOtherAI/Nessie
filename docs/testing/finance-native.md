@@ -178,6 +178,10 @@ has no real accounts and cannot connect a provider.
 - Add a custom deadline. Try 366 reminder days and more than 12 entries.
   Save 30, 7, 0, 7 and check the three unique values. Adjust the date,
   check the statutory date and reason stay visible and mark it submitted.
+- In an intercepted session, return 502 from deadline creation and 409
+  from a date adjustment. The form keeps the entered values and shows a
+  request to check the list or a duplicate warning respectively. Cancel
+  and reopen. Neither the new form nor the page should have an error.
 - On `/registers`, run the sample automatic check twice. Check the
   changed and unchanged results. Enter a manual observation, compare
   the previous and new values, then acknowledge the change. Switch

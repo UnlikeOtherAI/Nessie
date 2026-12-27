@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import { createHashRouter, RouterProvider, useParams } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { FinanceCashAreaSchema } from '@nessie/schemas/finance-cash'
 import { makeMe } from '../live-entitlements/data'
 import { LeaveGuardProvider } from '../../src/providers/LeaveGuardProvider'
@@ -61,8 +61,14 @@ const deadline = () => ({
   exportFormat: 'xml', daysRemaining: -2, dueDate: '2026-11-01', statutoryDueDate: '2026-11-01',
   reminderDaysBefore: [7],
 })
-const client = { patch: async (path: string, body: unknown) => {
+const client = { post: async (path: string) => {
+  if (!path.endsWith('/compliance/obligations')) throw Error('Unsupported fixture write ' + path)
+  throw new ApiClientError('Deadline receipt unavailable', undefined, 502)
+}, patch: async (path: string, body: unknown) => {
   if (!path.endsWith('/compliance/obligations/' + me.user.id)) throw Error('Unsupported fixture write ' + path)
+  if ((body as { adjustedBy?: string }).adjustedBy === 'manual') {
+    throw new ApiClientError('Conflicting deadline', 'FINANCE_COMPLIANCE_CONFLICT', 409)
+  }
   submittedAt = (body as { status?: string }).status === 'submitted' ? today + 'T00:00:00Z' : null
   return deadline()
 }, get: async (path: string) => {

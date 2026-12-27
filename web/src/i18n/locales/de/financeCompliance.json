@@ -37,6 +37,9 @@
       "Geben Sie die <strong>Geschäftseinheit</strong>, den <strong>Titel</strong>, die <strong>Behörde</strong> und das <strong>Fälligkeitsdatum</strong> ein. Wählen Sie die <strong>Kategorie</strong>, das <strong>Exportformat</strong> und den <strong>Turnus</strong> und fügen Sie bei Bedarf Notizen hinzu.",
       "Lassen Sie unter <strong>Erinnerungstage vorher (kommagetrennt)</strong> die Werte 30, 14, 7, 3, 1 stehen oder geben Sie bis zu 12 Zahlen von 0 bis 365 ein.",
       "Wählen Sie <strong>Frist speichern</strong>."
+    ],
+    "after": [
+      "Wenn Nessie das Speichern nicht bestätigen kann, prüfen Sie vor einem erneuten Versuch die Liste. Beim Abbrechen werden die Eingaben und die Warnung gelöscht."
     ]
   },
   "adjust": {

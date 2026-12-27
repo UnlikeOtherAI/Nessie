@@ -37,6 +37,9 @@
       "Kirjoita <strong>Liiketoimintayksikkö</strong>, <strong>Otsikko</strong>, <strong>Viranomainen</strong> ja <strong>Eräpäivä</strong>. Valitse <strong>Luokka</strong>, <strong>Vientimuoto</strong> ja <strong>Toistuvuus</strong>, ja lisää muistiinpanot, jos haluat.",
       "Kohdassa <strong>Muistutus päiviä ennen (pilkulla erotettuna)</strong> säilytä 30, 14, 7, 3, 1 tai kirjoita enintään 12 lukua väliltä 0–365.",
       "Valitse <strong>Tallenna määräaika</strong>."
+    ],
+    "after": [
+      "Jos Nessie ei voi vahvistaa tallennusta, tarkista luettelo ennen kuin yrität uudelleen. Peruuttaminen tyhjentää lomakkeen ja poistaa varoituksen."
     ]
   },
   "adjust": {

@@ -37,6 +37,9 @@
       "Zadejte <strong>Podnikatelský subjekt</strong>, <strong>Název</strong>, <strong>Úřad</strong> a <strong>Datum splatnosti</strong>. Zvolte <strong>Kategorii</strong>, <strong>Formát exportu</strong> a <strong>Periodicitu</strong> a případně přidejte poznámky.",
       "V poli <strong>Dny připomínek předem (oddělené čárkou)</strong> nechte 30, 14, 7, 3, 1, nebo zadejte až 12 čísel od 0 do 365.",
       "Zvolte <strong>Uložit termín</strong>."
+    ],
+    "after": [
+      "Pokud Nessie nemůže potvrdit uložení, před dalším pokusem zkontrolujte seznam. Zrušením se vymažou zadané údaje i upozornění."
     ]
   },
   "adjust": {

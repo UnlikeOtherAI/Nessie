@@ -73,7 +73,10 @@ export function FinanceComplianceDashboard() {
     void open(withFinanceEntityParam(financeSettingsPath('entities'), selectedEntityId || null, entitySelectionInvalid))
   }
 
-  const runAction = async (work: () => Promise<string>): Promise<boolean> => {
+  const runAction = async (
+    work: () => Promise<string>,
+    deadlineError?: (message: string) => void,
+  ): Promise<boolean> => {
     if (!dashboard.canUse() || pending.current) return false
     pending.current = true
     setBusy(true)
@@ -83,7 +86,15 @@ export function FinanceComplianceDashboard() {
       dashboard.refetch()
       return true
     } catch (error) {
-      setNotice({ kind: 'error', key: complianceErrorKey(error) })
+      const key = complianceErrorKey(error)
+      if (deadlineError) {
+        // A gateway error on a deadline write says nothing about the national register.
+        deadlineError(key === 'unavailable' || key === 'fetchFailed' || key === 'adapterUnavailable'
+          ? t('employee.uncertain')
+          : t(`compliance.errors.${key}`))
+      } else {
+        setNotice({ kind: 'error', key })
+      }
       return false
     } finally {
       pending.current = false
@@ -106,14 +117,18 @@ export function FinanceComplianceDashboard() {
     })
   }
 
-  const handleCreate = (input: CreateComplianceObligationInput) => runAction(async () => {
+  const handleCreate = (
+    input: CreateComplianceObligationInput, report: (message: string) => void,
+  ) => runAction(async () => {
     await createComplianceObligation(api, input, dashboard.canUse)
     return t('compliance.status.deadlineCreated')
-  })
-  const handleUpdate = (id: string, input: UpdateComplianceObligationInput) => runAction(async () => {
+  }, report)
+  const handleUpdate = (
+    id: string, input: UpdateComplianceObligationInput, report?: (message: string) => void,
+  ) => runAction(async () => {
     await updateComplianceObligation(api, id, input, dashboard.canUse)
     return t('compliance.status.deadlineUpdated')
-  })
+  }, report)
   const handleUpsertMonitor = (input: CreateRegisterMonitorInput) => runAction(async () => {
     await upsertRegisterMonitor(api, input, dashboard.canUse)
     return t('compliance.status.monitorSaved')

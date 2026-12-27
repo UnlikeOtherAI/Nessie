@@ -37,6 +37,9 @@
       "Vul de <strong>Bedrijfsentiteit</strong>, <strong>Titel</strong>, <strong>Instantie</strong> en <strong>Vervaldatum</strong> in. Kies de <strong>Categorie</strong>, het <strong>Exportformaat</strong> en de <strong>Frequentie</strong>, en voeg notities toe als je wilt.",
       "Bij <strong>Herinneringsdagen vooraf (komma-gescheiden)</strong> laat je 30, 14, 7, 3, 1 staan, of vul je maximaal 12 getallen van 0 tot 365 in.",
       "Kies <strong>Deadline opslaan</strong>."
+    ],
+    "after": [
+      "Als Nessie niet kan bevestigen dat de gegevens zijn opgeslagen, controleer dan de lijst voordat je het opnieuw probeert. Bij annuleren worden de ingevulde gegevens en de waarschuwing gewist."
     ]
   },
   "adjust": {

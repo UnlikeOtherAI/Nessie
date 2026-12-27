@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See deadline save errors in the form",
+  "changes": [
+    "If you add or adjust a deadline and the save fails, the form keeps your entries and shows what went wrong. Cancel clears the warning from the calendar."
+  ]
+}

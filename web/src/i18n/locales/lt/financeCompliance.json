@@ -37,6 +37,9 @@
       "Įveskite <strong>Įmonės subjektas</strong>, <strong>Pavadinimą</strong>, <strong>Institucija</strong> ir <strong>Apmokėjimo terminas</strong>. Pasirinkite <strong>Kategorija</strong>, <strong>Eksporto formatas</strong> ir <strong>Periodiškumas</strong>, ir jei norite, pridėkite pastabas.",
       "Lauke <strong>Priminimo dienos prieš (atskirtos kableliais)</strong> palikite 30, 14, 7, 3, 1 arba įveskite iki 12 skaičių nuo 0 iki 365.",
       "Pasirinkite <strong>Išsaugoti terminą</strong>."
+    ],
+    "after": [
+      "Jei „Nessie“ negali patvirtinti, kad duomenys išsaugoti, prieš bandydami dar kartą patikrinkite sąrašą. Atšaukus išvaloma forma ir dingsta įspėjimas."
     ]
   },
   "adjust": {

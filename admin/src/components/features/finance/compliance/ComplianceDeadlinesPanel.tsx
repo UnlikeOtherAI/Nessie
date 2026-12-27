@@ -21,8 +21,10 @@ type ComplianceDeadlinesPanelProps = {
   entities: readonly FinanceEntity[]
   obligations: readonly FinanceComplianceObligation[]
   selectedEntityId: string
-  onCreate: (input: CreateComplianceObligationInput) => Promise<boolean>
-  onUpdate: (obligationId: string, input: UpdateComplianceObligationInput) => Promise<boolean>
+  onCreate: (input: CreateComplianceObligationInput, report: (message: string) => void) => Promise<boolean>
+  onUpdate: (
+    obligationId: string, input: UpdateComplianceObligationInput, report?: (message: string) => void,
+  ) => Promise<boolean>
 }
 
 function countdownBadge(
@@ -95,7 +97,7 @@ export function ComplianceDeadlinesPanel({
       reminderDaysBefore: parsedDays,
       adjustedBy: 'manual',
       adjustmentReason: editReason.trim() || null,
-    })
+    }, setEditError)
     if (ok) setEditingId(null)
   }
 
@@ -118,8 +120,8 @@ export function ComplianceDeadlinesPanel({
           defaultEntityId={selectedEntityId}
           entities={entities}
           onCancel={() => setShowAdd(false)}
-          onSubmit={async (input) => {
-            const ok = await onCreate(input)
+          onSubmit={async (input, report) => {
+            const ok = await onCreate(input, report)
             if (ok) setShowAdd(false)
             return ok
           }}

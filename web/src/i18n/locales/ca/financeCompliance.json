@@ -37,6 +37,9 @@
       "Escriu l’<strong>Entitat empresarial</strong>, el <strong>Títol</strong>, l’<strong>Autoritat</strong> i la <strong>Data de venciment</strong>. Tria la <strong>Categoria</strong>, el <strong>Format d’exportació</strong> i la <strong>Periodicitat</strong>, i afegeix notes si vols.",
       "A <strong>Dies de recordatori abans (separats per comes)</strong>, deixa 30, 14, 7, 3, 1 o escriu fins a 12 números de 0 a 365.",
       "Tria <strong>Desa el termini</strong>."
+    ],
+    "after": [
+      "Si Nessie no pot confirmar que s’hagin desat les dades, comproveu la llista abans de tornar-ho a provar. Si cancel·leu, s’esborren les dades del formulari i l’avís."
     ]
   },
   "adjust": {

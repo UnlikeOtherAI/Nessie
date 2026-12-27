@@ -37,6 +37,9 @@
       "Unesite <strong>Poslovni subjekt</strong>, <strong>Naslov</strong>, <strong>Organ</strong> i <strong>Datum dospijeća</strong>. Izaberite <strong>Kategoriju</strong>, <strong>Format izvoza</strong> i <strong>Učestalost</strong>, i dodajte napomene ako želite.",
       "U <strong>Dani prije podsjetnika (odvojeno zarezom)</strong> ostavite 30, 14, 7, 3, 1 ili unesite do 12 brojeva od 0 do 365.",
       "Izaberite <strong>Sačuvaj rok</strong>."
+    ],
+    "after": [
+      "Ako Nessie ne može potvrditi da su podaci sačuvani, provjerite spisak prije novog pokušaja. Otkazivanjem se brišu unos i upozorenje."
     ]
   },
   "adjust": {

@@ -11,6 +11,11 @@ private fun JSONObject.reminders(): String {
     return (0 until days.length()).joinToString(", ") { days.optInt(it).toString() }
 }
 
+internal fun deadlineSaveFailure(key: String) = when (key) {
+    "compliance.errors.unavailable", "compliance.errors.fetchFailed", "compliance.errors.adapterUnavailable" -> "employee.uncertain"
+    else -> key
+}
+
 internal fun complianceDays(text: String): List<Int>? {
     if (text.isBlank()) return emptyList()
     val entries = text.split(',')
@@ -105,21 +110,21 @@ private fun DeadlineForm(desk: ComplianceScope, row: JSONObject?, cancel: () -> 
     fun save() {
         issue = ""
         val fields = values.mapValues { it.value.trim() }
-        if (runCatching { LocalDate.parse(due) }.isFailure) { issue = "validation.invalidDate"; return }
+        if (runCatching { LocalDate.parse(due) }.isFailure) { issue = "compliance.validation.invalidDate"; return }
         val reminders = complianceDays(fields["reminders"].orEmpty())
-        if (reminders == null) { issue = "validation.invalidReminders"; return }
+        if (reminders == null) { issue = "compliance.validation.invalidReminders"; return }
         val input = JSONObject().put("dueDate", due).put("reminderDaysBefore", JSONArray(reminders))
         if (row == null) {
             if (desk.rows.none { it.id == entity } || fields["title"].orEmpty().length !in 1..160 ||
-                fields["authority"].orEmpty().length !in 1..120) { issue = "validation.requiredFields"; return }
+                fields["authority"].orEmpty().length !in 1..120) { issue = "compliance.validation.requiredFields"; return }
             input.put("entityId", entity).put("source", "manual").put("periodKey", "custom")
             for (name in listOf("title", "authority", "category", "exportFormat", "cadence", "exportDialect", "notes")) {
                 fields[name]?.takeIf { it.isNotEmpty() }?.let { input.put(name, it) }
             }
-            desk.send("compliance/obligations", input, "deadlineCreated")
+            desk.send("compliance/obligations", input, "deadlineCreated") { issue = it }
         } else {
             input.put("adjustedBy", "manual").put("adjustmentReason", fields["adjustmentReason"]?.ifEmpty { null } ?: JSONObject.NULL)
-            desk.send("compliance/obligations/" + row.id, input, "deadlineUpdated", "PATCH")
+            desk.send("compliance/obligations/" + row.id, input, "deadlineUpdated", "PATCH") { issue = it }
         }
     }
     NessieSection(title = session.compliance(if (row == null) "deadlines.addTitle" else "actions.adjust")) {
@@ -139,7 +144,7 @@ private fun DeadlineForm(desk: ComplianceScope, row: JSONObject?, cancel: () -> 
         }
         ComplianceField(desk, "reminders", values)
         ComplianceField(desk, if (row == null) "notes" else "adjustmentReason", values)
-        if (issue.isNotEmpty()) NessieNotice(session.compliance(issue))
+        if (issue.isNotEmpty()) NessieNotice(session.finance(issue))
         NessieButton(session.compliance(if (row == null) "actions.saveDeadline" else "actions.saveAdjustment"),
             ::save, variant = NessieButtonVariant.Primary, enabled = desk.enabled)
         NessieButton(session.finance("cancel"), cancel, enabled = desk.enabled)

@@ -37,6 +37,9 @@
       "Skriv in <strong>Företagsenhet</strong>, <strong>Titel</strong>, <strong>Myndighet</strong> och <strong>Förfallodatum</strong>. Välj <strong>Kategori</strong>, <strong>Exportformat</strong> och <strong>Frekvens</strong>, och lägg till anteckningar om du vill.",
       "Under <strong>Påminnelse antal dagar före (kommaseparerat)</strong> behåller du 30, 14, 7, 3, 1 eller skriver upp till 12 tal från 0 till 365.",
       "Välj <strong>Spara tidsfrist</strong>."
+    ],
+    "after": [
+      "Om Nessie inte kan bekräfta att uppgifterna har sparats kontrollerar du listan innan du försöker igen. När du avbryter töms formuläret och varningen försvinner."
     ]
   },
   "adjust": {

@@ -37,6 +37,9 @@
       "Enter the <strong>Business entity</strong>, <strong>Title</strong>, <strong>Authority</strong> and <strong>Due date</strong>. Choose the <strong>Category</strong>, <strong>Export format</strong> and <strong>Cadence</strong>, and add notes if you like.",
       "In <strong>Reminder days before (comma-separated)</strong>, keep 30, 14, 7, 3, 1 or enter up to 12 numbers from 0 to 365.",
       "Choose <strong>Save deadline</strong>."
+    ],
+    "after": [
+      "If Nessie can’t confirm the save, check the list before trying again. Cancelling clears the form and its warning."
     ]
   },
   "adjust": {

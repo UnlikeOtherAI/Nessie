@@ -37,6 +37,9 @@
       "Wpisz <strong>Podmiot gospodarczy</strong>, <strong>Tytuł</strong>, <strong>Urząd</strong> i <strong>Termin płatności</strong>. Wybierz <strong>Kategorię</strong>, <strong>Format eksportu</strong> i <strong>Cykliczność</strong>, a jeśli chcesz, dodaj notatki.",
       "W polu <strong>Przypomnij dni wcześniej (po przecinku)</strong> zostaw 30, 14, 7, 3, 1 albo wpisz do 12 liczb od 0 do 365.",
       "Wybierz <strong>Zapisz termin</strong>."
+    ],
+    "after": [
+      "Jeśli Nessie nie może potwierdzić zapisu, sprawdź listę przed ponowną próbą. Anulowanie usuwa wpisane dane i ostrzeżenie z formularza."
     ]
   },
   "adjust": {

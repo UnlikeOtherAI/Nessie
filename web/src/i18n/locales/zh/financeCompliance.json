@@ -37,6 +37,9 @@
       "输入<strong>企业主体</strong>、<strong>标题</strong>、<strong>主管机关</strong>和<strong>到期日</strong>。选择<strong>类别</strong>、<strong>导出格式</strong>和<strong>周期</strong>，如果需要，可以添加备注。",
       "在<strong>提前提醒天数（用逗号分隔）</strong>中，保留 30、14、7、3、1，或输入最多 12 个 0 到 365 之间的数字。",
       "选择<strong>保存截止日期</strong>。"
+    ],
+    "after": [
+      "如果 Nessie 无法确认是否已保存，请先检查列表再重试。取消后，表单中填写的内容和警告都会清除。"
     ]
   },
   "adjust": {

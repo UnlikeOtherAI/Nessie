@@ -160,6 +160,13 @@ precondition(FinanceRoute("/finance/live/settlements?applicationProposal=9") == 
 precondition(FinanceRoute("/finance/live/settlements?settlementThrough=3\(paymentQuery)") == nil)
 precondition(complianceDays("0, 30, 7, 30, 365") == [365, 30, 7, 0])
 precondition(complianceDays("") == [])
+for key in ["unavailable", "adapterUnavailable", "fetchFailed"] {
+  precondition(deadlineSaveFailure("compliance.errors." + key) == "employee.uncertain")
+}
+for key in ["notFound", "invalid", "denied", "conflict"] {
+  let failure = "compliance.errors." + key
+  precondition(deadlineSaveFailure(failure) == failure)
+}
 precondition(complianceDays("-1") == nil && complianceDays("366") == nil && complianceDays("1.5") == nil)
 precondition(complianceDays("0,1,2,3,4,5,6,7,8,9,10,11,12") == nil)
 precondition(FinanceRoute("/finance/live/compliance")?.section == .compliance)

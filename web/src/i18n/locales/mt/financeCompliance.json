@@ -37,6 +37,9 @@
       "Daħħal l-<strong>Entità tan-negozju</strong>, it-<strong>Titlu</strong>, l-<strong>Awtorità</strong> u <strong>Data tal-iskadenza</strong>. Agħżel il-<strong>Kategorija</strong>, il-<strong>Format tal-esportazzjoni</strong> u l-<strong>Frekwenza</strong>, u żid noti jekk trid.",
       "Fil-<strong>Ġranet ta’ qabel it-tifkira (separati b’virgola)</strong>, żomm 30, 14, 7, 3, 1 jew daħħal sa 12-il numru minn 0 sa 365.",
       "Agħżel <strong>Issejvja l-iskadenza</strong>."
+    ],
+    "after": [
+      "Jekk Nessie ma jistax jikkonferma li d-data ġiet issejvjata, iċċekkja l-lista qabel terġa’ tipprova. Meta tikkanċella, jitħassru l-kontenut tal-formola u t-twissija."
     ]
   },
   "adjust": {

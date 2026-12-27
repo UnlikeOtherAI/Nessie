@@ -57,6 +57,22 @@ try {
 
       await visit('/finance/live/compliance')
       await page.locator('[data-compliance-deadlines]').waitFor()
+      const compliance = page.locator('[data-finance-compliance]')
+      const add = page.locator('[data-compliance-add-form]')
+      await button('Add reminder / deadline').click()
+      await add.getByLabel('Title').fill('Local reminder')
+      await add.getByLabel('Authority').fill('Test office')
+      await add.getByRole('button', { name: 'Save deadline' }).click()
+      await add.getByRole('alert').filter({ hasText: 'Check the list before trying again' }).waitFor()
+      assert.equal(await add.getByLabel('Title').inputValue(), 'Local reminder')
+      assert.equal(await add.getByLabel('Authority').inputValue(), 'Test office')
+      await add.getByRole('button', { name: 'Cancel' }).click()
+      await add.waitFor({ state: 'detached' })
+      assert.equal(await compliance.getByRole('alert').count(), 0)
+      await button('Add reminder / deadline').click()
+      assert.equal(await add.getByLabel('Title').inputValue(), '')
+      assert.equal(await compliance.getByRole('alert').count(), 0)
+      await add.getByRole('button', { name: 'Cancel' }).click()
       const year = page.getByLabel('Tax year', { exact: true })
       if (phone) {
         assert.equal(await year.isVisible(), false)
@@ -76,11 +92,6 @@ try {
         await shot('overdue')
         await row.locator('summary').click()
         await row.getByRole('button', { name: 'Mark submitted' }).waitFor()
-        await row.getByRole('button', { name: 'Adjust date & reminders' }).click()
-        await row.locator('[data-compliance-adjust-form]').waitFor()
-        assert.equal(await row.evaluate(el => el.scrollWidth > el.clientWidth + 1), false)
-        await row.getByRole('button', { name: 'Cancel' }).click()
-        assert.equal(await year.isVisible(), false)
       }
       // A deadline marked submitted can be taken back. A phone keeps a row's
       // actions behind its own disclosure.
@@ -92,6 +103,17 @@ try {
         await action.waitFor()
         return action
       }
+      await (await reveal('Adjust date & reminders')).click()
+      const adjust = deadline.locator('[data-compliance-adjust-form]')
+      await adjust.getByLabel('Reason for adjustment').fill('New filing date')
+      await adjust.getByRole('button', { name: 'Save changes' }).click()
+      await adjust.getByRole('alert').filter({ hasText: 'A matching record already exists' }).waitFor()
+      assert.equal(await adjust.getByLabel('Reason for adjustment').inputValue(), 'New filing date')
+      assert.equal(await deadline.evaluate(el => el.scrollWidth > el.clientWidth + 1), false)
+      await adjust.getByRole('button', { name: 'Cancel' }).click()
+      await adjust.waitFor({ state: 'detached' })
+      assert.equal(await compliance.getByRole('alert').count(), 0)
+      if (phone) assert.equal(await year.isVisible(), false)
       await (await reveal('Mark submitted')).click()
       await (await reveal('Mark not submitted')).click()
       await reveal('Mark submitted')

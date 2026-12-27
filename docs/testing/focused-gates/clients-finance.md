@@ -110,6 +110,8 @@ independent denials, cross-team and self-assignment refusal, and withdrawal on P
 Run the Finance list journey with `node admin/e2e/finance-journey/list-workspaces.mjs`.
 It drives the production router with a synthetic team at 1280, 390 and 320 pixels. It checks business switching,
 calendar setup, overdue counts, country selection, payroll search and actions, narrow tables, and header fit.
+The fixture returns 502 for a new deadline and 409 for an adjustment. The form keeps its values and reports
+the save problem locally. Cancel clears the warning, and the existing deadline can still be marked submitted.
 It also covers editor links, reload, Stay and Discard, unapplied date changes, receipt status and clearing,
 bank and report panels, and cursor paging across a reload.
 Set `NAV_E2E_ADMIN_PORT` to an unused worktree port and `FINANCE_LIST_SHOTS_DIR` to save screenshots.

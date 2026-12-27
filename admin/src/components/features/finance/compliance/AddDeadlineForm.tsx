@@ -28,7 +28,7 @@ type AddDeadlineFormProps = {
   defaultEntityId: string
   entities: readonly FinanceEntity[]
   onCancel: () => void
-  onSubmit: (input: CreateComplianceObligationInput) => Promise<boolean>
+  onSubmit: (input: CreateComplianceObligationInput, report: (message: string) => void) => Promise<boolean>
 }
 
 export function AddDeadlineForm({
@@ -77,7 +77,7 @@ export function AddDeadlineForm({
       reminderDaysBefore: reminderDays,
       notes: notes.trim() || null,
       source: 'manual',
-    })
+    }, setError)
   }
 
   return (
