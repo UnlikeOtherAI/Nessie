@@ -166,7 +166,7 @@
       "Veldu <strong>Hvernig umboðsmenn svara</strong>.",
       "Kveiktu á <strong>Nota Jev í þessari rás</strong>. Jev hjálpar umboðsmönnum að velja hvenær þeir svara, staðfesta skilaboð eða vinna eftirfylgni.",
       "Skrifaðu það sem skiptir máli í <strong>Leiðbeiningar fyrir rás</strong>.",
-      "Stilltu <strong>Lágmarksvissa (%)</strong>. Undir henni tekur Nessie enga sjálfvirka aðgerð, þó að umboðsmaður sem þú ávarpar geti samt svarað."
+      "Stilltu <strong>Lágmarksvissa (%)</strong>. Undir henni tekur Nessie enga sjálfvirka aðgerð, þó að umboðsmaður sem þú ávarpar geti samt svarað. Ef gildi í reit er ógilt á vefnum heldur Nessie vistuðu stillingunum þar til þú leiðréttir það."
     ],
     "items": [
       "<strong>Staðfestingar.</strong> Veldu <strong>Viðbragð</strong> og lýstu <strong>Hvenær á að nota það</strong>. <strong>Bæta við viðbragði</strong> bætir öðru við, allt að 16.",

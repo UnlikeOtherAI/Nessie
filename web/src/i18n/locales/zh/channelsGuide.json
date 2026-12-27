@@ -166,7 +166,7 @@
       "选择<strong>智能体如何回应</strong>。",
       "为此频道开启<strong>在此频道使用 Jev</strong>。Jev 会帮助智能体选择何时回复、确认一条消息，或执行后续工作。",
       "在<strong>频道指引</strong>中写下重要内容。",
-      "设置<strong>最低置信度（%）</strong>。低于该值时，Nessie 不会自动采取任何行动，但你点名的智能体仍可以回复。"
+      "设置<strong>最低置信度（%）</strong>。低于该值时，Nessie 不会自动采取任何行动，但你点名的智能体仍可以回复。在网页版中，如果某个字段的值无效，Nessie 会保留已保存的设置，直到您更正该值。"
     ],
     "items": [
       "<strong>确认。</strong>选择一个<strong>回应</strong>，并描述<strong>何时使用</strong>。点按<strong>添加回应</strong>可再添加一个，最多 16 个。",

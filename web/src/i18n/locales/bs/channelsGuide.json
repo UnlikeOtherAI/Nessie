@@ -166,7 +166,7 @@
       "Izaberite <strong>Kako agenti odgovaraju</strong>.",
       "Uključite <strong>Koristi Jev za ovaj kanal</strong>. Jev pomaže agentima da izaberu kada će odgovoriti, potvrditi poruku ili uraditi naknadni posao.",
       "Napišite što je bitno pod <strong>Smjernice za kanal</strong>.",
-      "Postavite <strong>Minimalna pouzdanost (%)</strong>. Ispod toga Nessie ne preduzima automatske radnje, mada agent kojeg oslovite i dalje može odgovoriti."
+      "Postavite <strong>Minimalna pouzdanost (%)</strong>. Ispod toga Nessie ne preduzima automatske radnje, mada agent kojeg oslovite i dalje može odgovoriti. Na webu Nessie zadržava sačuvane postavke dok ne ispravite neispravan unos."
     ],
     "items": [
       "<strong>Potvrde.</strong> Izaberite <strong>Reakciju</strong> i opišite <strong>Kada je koristiti</strong>. <strong>Dodaj reakciju</strong> dodaje još jednu, do 16.",

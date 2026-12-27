@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT, adminMode } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkPolicySaves } from './policy-saves.mjs'
 
 // Drive a room's Details › How agents respond through the real panel. The
 // fixture substitutes only storage; API permissions, classification and
@@ -385,6 +386,8 @@ try {
     assert.equal(await readOnly.isChecked(), true, 'keep the second press through the first save')
     assert.equal(await descriptionField.inputValue(), 'While saving')
     assert.equal(await protect.isChecked(), true, 'a delayed save cannot undo a newer revision')
+    await chooseSection('How agents respond')
+    await checkPolicySaves(page)
     for (const source of ['directory', 'project']) {
       await page.goto(`${ADMIN_URL}/e2e/channel-decisions/index.html?people=${source}`)
       await details.getByText('People could not be loaded.').waitFor()

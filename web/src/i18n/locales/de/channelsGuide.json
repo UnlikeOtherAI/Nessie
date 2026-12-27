@@ -166,7 +166,7 @@
       "Wählen Sie <strong>Antworten der Agents</strong>.",
       "Schalten Sie <strong>Jev für diesen Kanal verwenden</strong> ein. Jev hilft Agenten zu entscheiden, wann sie antworten, eine Nachricht bestätigen oder Folgearbeit erledigen.",
       "Schreiben Sie das Wichtige unter <strong>Kanalleitlinien</strong>.",
-      "Legen Sie <strong>Mindestsicherheit (%)</strong> fest. Darunter ergreift Nessie keine automatische Aktion, obwohl ein angesprochener Agent trotzdem antworten kann."
+      "Legen Sie <strong>Mindestsicherheit (%)</strong> fest. Darunter ergreift Nessie keine automatische Aktion, obwohl ein angesprochener Agent trotzdem antworten kann. Bei einer ungültigen Eingabe in der Webversion behält Nessie die gespeicherten Einstellungen bei, bis Sie die Eingabe korrigieren."
     ],
     "items": [
       "<strong>Bestätigungen.</strong> Wählen Sie eine <strong>Reaktion</strong> und beschreiben Sie unter <strong>Wann es passt</strong>, wann sie verwendet wird. <strong>Reaktion hinzufügen</strong> fügt eine weitere hinzu, bis zu 16.",

@@ -166,7 +166,7 @@
       "Pasirinkite <strong>Kaip agentai reaguoja</strong>.",
       "Įjunkite <strong>Naudoti Jev šiame kanale</strong>. Jev padeda agentams nuspręsti, kada atsakyti, patvirtinti žinutę ar atlikti tolesnį darbą.",
       "Įrašykite, kas svarbu, į <strong>Kanalo nurodymus</strong>.",
-      "Nustatykite <strong>Mažiausias patikimumas (%)</strong>. Žemiau šios ribos Nessie automatiškai nieko nedaro, nors agentas, kuriam kreipiatės, vis tiek gali atsakyti."
+      "Nustatykite <strong>Mažiausias patikimumas (%)</strong>. Žemiau šios ribos Nessie automatiškai nieko nedaro, nors agentas, kuriam kreipiatės, vis tiek gali atsakyti. Žiniatinklio versijoje įvedus netinkamą reikšmę, „Nessie“ palieka išsaugotus nustatymus, kol reikšmę pataisysite."
     ],
     "items": [
       "<strong>Patvirtinimai.</strong> Pasirinkite <strong>Reakciją</strong> ir aprašykite <strong>Kada ją naudoti</strong>. <strong>Pridėti reakciją</strong> prideda dar vieną, iki 16.",

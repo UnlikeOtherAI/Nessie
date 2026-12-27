@@ -166,7 +166,7 @@
       "Izberite <strong>Kako agenti odgovarjajo</strong>.",
       "Vklopite <strong>Uporabi Jev za ta kanal</strong>. Jev pomaga agentom izbrati, kdaj odgovoriti, potrditi sporočilo ali opraviti naknadno delo.",
       "V <strong>Navodila za kanal</strong> napišite, kaj je pomembno.",
-      "Nastavite <strong>Najmanjša zanesljivost (%)</strong>. Pod to vrednostjo Nessie ne sprejme samodejnih dejanj, čeprav lahko agent, ki ga nagovorite, še vedno odgovori."
+      "Nastavite <strong>Najmanjša zanesljivost (%)</strong>. Pod to vrednostjo Nessie ne sprejme samodejnih dejanj, čeprav lahko agent, ki ga nagovorite, še vedno odgovori. Če je v spletni različici vrednost polja neveljavna, Nessie ohrani shranjene nastavitve, dokler vrednosti ne popravite."
     ],
     "items": [
       "<strong>Potrditve.</strong> Izberite <strong>Odziv</strong> in opišite <strong>Kdaj ga uporabiti</strong>. <strong>Dodaj odziv</strong> doda še enega, največ 16.",

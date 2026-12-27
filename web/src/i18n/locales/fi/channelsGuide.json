@@ -166,7 +166,7 @@
       "Valitse <strong>Miten agentit vastaavat</strong>.",
       "Ota käyttöön <strong>Käytä Jevia tässä kanavassa</strong>. Jev auttaa agentteja valitsemaan, milloin vastata, kuitata viesti tai tehdä seurantatyötä.",
       "Kirjoita olennainen kohtaan <strong>Kanavan ohjeistus</strong>.",
-      "Aseta <strong>Vähimmäisvarmuus (%)</strong>. Sen alapuolella Nessie ei tee automaattisia toimia, vaikka sinun osoittamasi agentti voi silti vastata."
+      "Aseta <strong>Vähimmäisvarmuus (%)</strong>. Sen alapuolella Nessie ei tee automaattisia toimia, vaikka sinun osoittamasi agentti voi silti vastata. Jos kentän arvo on verkkoversiossa virheellinen, Nessie säilyttää tallennetut asetukset, kunnes korjaat arvon."
     ],
     "items": [
       "<strong>Kuittaukset.</strong> Valitse <strong>Reaktio</strong> ja kuvaa kohdassa <strong>Milloin sitä käytetään</strong>. <strong>Lisää reaktio</strong> lisää toisen, enintään 16.",

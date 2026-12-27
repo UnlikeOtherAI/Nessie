@@ -166,7 +166,7 @@
       "Velg <strong>Hvordan agenter svarer</strong>.",
       "Slå på <strong>Bruk Jev for denne kanalen</strong>. Jev hjelper agentene med å velge når de skal svare, bekrefte en melding eller gjøre oppfølgingsarbeid.",
       "Skriv det som er viktig under <strong>Retningslinjer for kanalen</strong>.",
-      "Sett <strong>Minimum sikkerhet (%)</strong>. Under den tar Nessie ingen automatiske handlinger, selv om en agent du adresserer fortsatt kan svare."
+      "Sett <strong>Minimum sikkerhet (%)</strong>. Under den tar Nessie ingen automatiske handlinger, selv om en agent du adresserer fortsatt kan svare. Hvis et felt har en ugyldig verdi på nettet, beholder Nessie de lagrede innstillingene til du retter den."
     ],
     "items": [
       "<strong>Bekreftelser.</strong> Velg en <strong>Reaksjon</strong> og beskriv <strong>Når den skal brukes</strong>. <strong>Legg til reaksjon</strong> legger til en til, opptil 16.",

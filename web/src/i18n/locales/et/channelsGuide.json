@@ -166,7 +166,7 @@
       "Vali <strong>Kuidas agendid vastavad</strong>.",
       "Lülita sisse <strong>Kasuta sellel kanalil Jevi</strong>. Jev aitab agentidel valida, millal vastata, sõnumit kinnitada või järelkontakti tööd teha.",
       "Kirjuta, mis on oluline, jaotisse <strong>Kanali juhised</strong>.",
-      "Määra <strong>Miinimumkindlus (%)</strong>. Selle alla Nessie automaatset tegevust ei tee, kuigi agent, kellele pöördud, võib siiski vastata."
+      "Määra <strong>Miinimumkindlus (%)</strong>. Selle alla Nessie automaatset tegevust ei tee, kuigi agent, kellele pöördud, võib siiski vastata. Kui mõne välja väärtus on veebis vigane, jätab Nessie salvestatud seaded alles, kuni väärtuse parandad."
     ],
     "items": [
       "<strong>Kinnitused.</strong> Vali <strong>Reaktsioon</strong> ja kirjelda <strong>Millal seda kasutada</strong>. <strong>Lisa reaktsioon</strong> lisab veel ühe, kuni 16.",

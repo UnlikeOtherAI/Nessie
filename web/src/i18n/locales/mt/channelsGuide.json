@@ -166,7 +166,7 @@
       "Agħżel <strong>Kif jirrispondu l-aġenti</strong>.",
       "Ixgħel <strong>Uża Jev għal dan il-kanal</strong>. Jev jgħin lill-aġenti jagħżlu meta jwieġbu, jikkonfermaw messaġġ jew jagħmlu xogħol ta' segwitu.",
       "Ikteb dak li jimpurta f'<strong>Gwida tal-kanal</strong>.",
-      "Issettja <strong>Kunfidenza minima (%)</strong>. Taħtha, Nessie ma jieħu l-ebda azzjoni awtomatika, għalkemm aġent li tindirizzah jista' xorta jwieġeb."
+      "Issettja <strong>Kunfidenza minima (%)</strong>. Taħtha, Nessie ma jieħu l-ebda azzjoni awtomatika, għalkemm aġent li tindirizzah jista' xorta jwieġeb. Fuq il-web, jekk valur f’qasam ma jkunx validu, Nessie iżomm is-settings issejvjati sakemm tikkoreġih."
     ],
     "items": [
       "<strong>Konfermi.</strong> Agħżel <strong>Reazzjoni</strong> u iddeskrivi <strong>Meta tuża din</strong>. <strong>Żid reazzjoni</strong> iżid oħra, sa 16.",

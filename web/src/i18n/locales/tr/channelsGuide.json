@@ -166,7 +166,7 @@
       "<strong>Ajanlar nasıl yanıt verir</strong> seçeneğini seçin.",
       "<strong>Bu kanal için Jev’i kullan</strong> seçeneğini açın. Jev, ajanların ne zaman yanıt vereceğini, bir mesajı onaylamayı ya da takip işi yapmayı seçmesine yardım eder.",
       "Önemli olanı <strong>Kanal yönergesi</strong> alanına yazın.",
-      "<strong>En düşük güven (%)</strong> değerini ayarlayın. Bunun altında Nessie otomatik bir işlem yapmaz, ama size hitap eden bir ajan yine de yanıt verebilir."
+      "<strong>En düşük güven (%)</strong> değerini ayarlayın. Bunun altında Nessie otomatik bir işlem yapmaz, ama size hitap eden bir ajan yine de yanıt verebilir. Web sürümünde bir alanın değeri geçersizse Nessie, değeri düzeltene kadar kayıtlı ayarları korur."
     ],
     "items": [
       "<strong>Onaylamalar.</strong> Bir <strong>Tepki</strong> seçin ve <strong>Ne zaman kullanılır</strong> alanını açıklayın. <strong>Tepki ekle</strong> bir tane daha ekler; en fazla 16.",

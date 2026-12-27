@@ -166,7 +166,7 @@
       "Kies <strong>Hoe agents reageren</strong>.",
       "Zet <strong>Jev gebruiken voor dit kanaal</strong> aan. Jev helpt agents kiezen wanneer ze antwoorden, een bericht bevestigen of vervolgwerk doen.",
       "Schrijf wat belangrijk is bij <strong>Kanaalrichtlijnen</strong>.",
-      "Stel de <strong>Minimale zekerheid (%)</strong> in. Daaronder onderneemt Nessie geen automatische actie, al kan een agent die je aanspreekt nog wel antwoorden."
+      "Stel de <strong>Minimale zekerheid (%)</strong> in. Daaronder onderneemt Nessie geen automatische actie, al kan een agent die je aanspreekt nog wel antwoorden. Als een veld op het web een ongeldige waarde heeft, behoudt Nessie de opgeslagen instellingen totdat je de waarde corrigeert."
     ],
     "items": [
       "<strong>Bevestigingen.</strong> Kies een <strong>Reactie</strong> en beschrijf <strong>Wanneer gebruiken</strong>. Met <strong>Reactie toevoegen</strong> voeg je er nog een toe, tot 16.",

@@ -166,7 +166,7 @@
       "Wybierz <strong>Jak agenci odpowiadają</strong>.",
       "Włącz <strong>Używaj Jev w tym kanale</strong>. Jev pomaga agentom wybrać, kiedy odpowiedzieć, potwierdzić wiadomość lub wykonać dalsze zadania.",
       "Napisz, co jest ważne, w polu <strong>Wskazówki dla kanału</strong>.",
-      "Ustaw <strong>Minimalna pewność (%)</strong>. Poniżej tej wartości Nessie nie podejmuje automatycznych działań, choć agent, do którego zwrócono się bezpośrednio, może nadal odpowiedzieć."
+      "Ustaw <strong>Minimalna pewność (%)</strong>. Poniżej tej wartości Nessie nie podejmuje automatycznych działań, choć agent, do którego zwrócono się bezpośrednio, może nadal odpowiedzieć. Jeśli w wersji internetowej pole ma nieprawidłową wartość, Nessie zachowuje zapisane ustawienia do czasu jej poprawienia."
     ],
     "items": [
       "<strong>Potwierdzenia.</strong> Wybierz <strong>Reakcję</strong> i opisz, <strong>Kiedy jej używać</strong>. <strong>Dodaj reakcję</strong> dodaje kolejną, do 16.",

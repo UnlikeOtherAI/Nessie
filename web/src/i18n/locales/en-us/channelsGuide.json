@@ -166,7 +166,7 @@
       "Choose <strong>How agents respond</strong>.",
       "Turn on <strong>Use Jev for this channel</strong>. Jev helps agents choose when to reply, acknowledge a message or do follow-up work.",
       "Write what matters in <strong>Channel guidance</strong>.",
-      "Set <strong>Minimum confidence (%)</strong>. Below it, Nessie takes no automatic action, although an agent you address can still reply."
+      "Set <strong>Minimum confidence (%)</strong>. Below it, Nessie takes no automatic action, although an agent you address can still reply. On the web, if a field is invalid, Nessie keeps the saved settings until you correct it."
     ],
     "items": [
       "<strong>Acknowledgements.</strong> Choose a <strong>Reaction</strong> and describe <strong>When to use it</strong>. <strong>Add reaction</strong> adds another, up to 16.",

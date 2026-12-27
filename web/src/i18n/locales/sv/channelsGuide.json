@@ -166,7 +166,7 @@
       "Välj <strong>Hur agenter svarar</strong>.",
       "Slå på <strong>Använd Jev för den här kanalen</strong>. Jev hjälper agenter att välja när de ska svara, bekräfta ett meddelande eller göra uppföljningsarbete.",
       "Skriv vad som är viktigt under <strong>Kanalvägledning</strong>.",
-      "Ställ in <strong>Lägsta säkerhet (%)</strong>. Under den vidtar Nessie ingen automatisk åtgärd, men en agent som du adresserar kan fortfarande svara."
+      "Ställ in <strong>Lägsta säkerhet (%)</strong>. Under den vidtar Nessie ingen automatisk åtgärd, men en agent som du adresserar kan fortfarande svara. Om ett fält har ett ogiltigt värde på webben behåller Nessie de sparade inställningarna tills du rättar värdet."
     ],
     "items": [
       "<strong>Bekräftelser.</strong> Välj en <strong>Reaktion</strong> och beskriv <strong>När den ska användas</strong>. <strong>Lägg till reaktion</strong> lägger till en till, upp till 16.",
