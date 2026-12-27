@@ -118,6 +118,7 @@
   "commentByActions": "Kommentar von {{name}} — Aktionen",
   "spreadsheetEditorNotice": "Ein Spreadsheet wird in seinem Raster bearbeitet, nicht im Seiteneditor.",
   "titleRequired": "Geben Sie diesem Dokument einen Titel.",
+  "titleTooLong": "Kürzen Sie den Titel auf höchstens 240 Zeichen.",
   "saveError": "Dieses Dokument konnte nicht gespeichert werden.",
   "cancel": "Abbrechen",
   "saving": "Wird gespeichert…",

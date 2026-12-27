@@ -118,6 +118,7 @@
   "commentByActions": "Comentario de {{name}} — acciones",
   "spreadsheetEditorNotice": "El spreadsheet se edita en su cuadrícula, no en el editor de páginas.",
   "titleRequired": "Pon un título a este documento.",
+  "titleTooLong": "Acorta el título a un máximo de 240 caracteres.",
   "saveError": "No se pudo guardar este documento.",
   "cancel": "Cancelar",
   "saving": "Guardando…",

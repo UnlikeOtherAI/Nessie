@@ -43,12 +43,15 @@ export const verifyDocumentSaveOwnership = async ({ page, open, shot, waitFor })
 }
 
 /** The menu row of an action that may sit in the bar or behind its overflow on a narrow screen. */
-const chooseMoreAction = async (page, label) => {
+const moreAction = async (page, label) => {
   const own = page.getByRole('button', { name: 'More document actions', exact: true }).filter({ visible: true })
   if (await own.count()) await own.first().click()
   else await page.getByRole('button', { name: 'More page actions', exact: true }).filter({ visible: true }).click()
-  await page.getByRole('menuitem', { name: label, exact: true }).click()
+  const item = page.getByRole('menuitem', { name: label, exact: true })
+  await item.waitFor()
+  return item
 }
+const chooseMoreAction = async (page, label) => (await moreAction(page, label)).click()
 
 /**
  * An existing document autosaves through the owning KnowledgeProvider
@@ -69,6 +72,29 @@ export const verifyExistingDocumentSaveOwnership = async ({
     'an autosaving editor has no Save version')
   assert.equal(await page.getByRole('button', { name: 'Cancel', exact: true }).count(), 0,
     'there is nothing to cancel')
+
+  const done = page.getByRole('button', { name: 'Done', exact: true }).filter({ visible: true })
+  const beforeInvalid = patches().length
+  for (const [input, message] of [
+    ['   ', 'Give this document a title.'],
+    ['a'.repeat(241), 'Shorten the title to 240 characters or fewer.'],
+  ]) {
+    await typeTitle(input)
+    await page.getByText(message, { exact: true }).waitFor()
+    assert.equal(await title.getAttribute('aria-invalid'), 'true')
+    assert.equal(await done.isDisabled(), true)
+    const nameVersion = await moreAction(page, 'Name this version…')
+    assert.equal(await nameVersion.isDisabled(), true)
+    await page.keyboard.press('Escape')
+    await nameVersion.waitFor({ state: 'hidden' })
+    assert.equal(patches().length, beforeInvalid, 'an invalid title cannot seal a version or autosave')
+  }
+  const limitTitle = 'A'.repeat(240)
+  await typeTitle(limitTitle)
+  await waitFor.ready(() => patches().at(-1)?.body.title === limitTitle, 'a 240-character title autosaves')
+  assert.equal(await done.isEnabled(), true)
+  assert.equal(await title.getAttribute('aria-invalid'), null)
+  assert.equal(patches().at(-1).body.body, 'Existing document words.')
 
   hold()
   await typeTitle('Existing autosaved title')
@@ -92,6 +118,7 @@ export const verifyExistingDocumentSaveOwnership = async ({
   await chooseMoreAction(page, 'Name this version…')
   const naming = page.getByRole('dialog', { name: 'Name this version', exact: true })
   const versionName = naming.getByRole('textbox')
+  assert.equal(await versionName.getAttribute('maxlength'), '1000')
   const cancelName = naming.getByRole('button', { name: 'Cancel', exact: true })
   const namingStart = patches().length
   await versionName.fill('Abandoned name')
@@ -117,7 +144,7 @@ export const verifyExistingDocumentSaveOwnership = async ({
 
   await typeTitle('Final existing words')
   const before = patches().length
-  await page.getByRole('button', { name: 'Done', exact: true }).filter({ visible: true }).click()
+  await done.click()
   await edit.waitFor()
   await waitFor.ready(() => patches().slice(before).some((patch) => patch.body.version === true
     && patch.body.title === 'Final existing words'), 'leaving the editor seals the sitting')

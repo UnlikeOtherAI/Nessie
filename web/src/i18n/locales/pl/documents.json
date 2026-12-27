@@ -104,7 +104,7 @@
       "title": "Napisz i opublikuj dokument",
       "steps": [
         "Otwórz dokument i naciśnij <strong>Edytuj</strong>. Czytniki ekranu rozpoznają zapisany tekst jako dokument, a edytor jako pole tekstowe.",
-        "Pisz. W istniejącym dokumencie zmiany zapisują się w trakcie pisania.",
+        "Pisz. W istniejącym dokumencie zmiany zapisują się w trakcie pisania. Przed zakończeniem edycji wpisz tytuł o długości od 1 do 240 znaków. Komentarz do wersji może mieć do 1000 znaków.",
         "Naciśnij <strong>Opublikuj</strong>, gdy dokument jest gotowy dla innych, albo zachowaj go jako szkic. Naciśnij <strong>Gotowe</strong>, aby przestać edytować."
       ],
       "items": [

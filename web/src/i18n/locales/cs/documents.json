@@ -104,7 +104,7 @@
       "title": "Napište a zveřejněte dokument",
       "steps": [
         "Otevřete dokument a stiskněte <strong>Upravit</strong>. Čtečky obrazovky označují uložený obsah jako dokument a při úpravách jako textové pole.",
-        "Pište. V existujícím dokumentu se vaše změny ukládají, jak píšete.",
+        "Pište. V existujícím dokumentu se vaše změny ukládají, jak píšete. Než úpravy dokončíte, zadejte název o délce 1 až 240 znaků. Komentář k verzi může mít až 1 000 znaků.",
         "Až bude hotový pro ostatní, stiskněte <strong>Zveřejnit</strong>, nebo ho ponechte jako koncept. Úpravy ukončíte tlačítkem <strong>Hotovo</strong>."
       ],
       "items": [

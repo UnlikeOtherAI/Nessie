@@ -8,6 +8,7 @@ import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import { PresenceStrip } from '../../shared/presence/PresenceStrip'
 import { SaveStatus } from '../../shared/SaveStatus'
 import { PageEditorChrome } from './PageEditorChrome'
+import { DOCUMENT_COMMENT_LIMIT } from './PageEditorForm'
 import { DocumentPresenceMarks } from './presence/DocumentPresenceMarks'
 import { usePageAutosave } from './usePageAutosave'
 import { VersionNameDialog } from './VersionNameDialog'
@@ -61,9 +62,10 @@ export const PageAutosaveEditor = ({
     },
   })
   const canPublish = page.kind === 'document' && page.status !== 'published' && !page.publishedReadOnly
+  const invalidTitle = Boolean(titleError)
   const actions: PageHeaderAction[] = [
     ...(canPublish ? [{
-      disabled: publishPage.isPending,
+      disabled: invalidTitle || publishPage.isPending,
       id: 'publish-page',
       label: t('publish'),
       onSelect: publish,
@@ -71,6 +73,7 @@ export const PageAutosaveEditor = ({
       priority: 100,
     } satisfies PageHeaderAction] : []),
     {
+      disabled: invalidTitle,
       id: 'page-editor-done',
       label: t('done'),
       onSelect: onDone,
@@ -81,7 +84,7 @@ export const PageAutosaveEditor = ({
       compact: true,
       icon: 'ellipsis',
       id: 'page-editor-more',
-      items: [{ id: 'name-version', label: t('nameVersion'), onSelect: () => setNaming(true) }],
+      items: [{ disabled: invalidTitle, id: 'name-version', label: t('nameVersion'), onSelect: () => setNaming(true) }],
       kind: 'menu',
       label: t('moreDocumentActions'),
       priority: 10,
@@ -98,7 +101,7 @@ export const PageAutosaveEditor = ({
               className="shrink-0"
               error={conflict ? common('autosave.conflict') : null}
               onRetry={conflict ? undefined : retry}
-              state={conflict ? 'failed' : state}
+              state={conflict ? 'failed' : invalidTitle && state === 'saved' ? 'idle' : state}
             />
             <PresenceStrip presence={presence} />
           </>
@@ -130,6 +133,7 @@ export const PageAutosaveEditor = ({
         values={values}
       />
       {naming ? <VersionNameDialog
+        maxLength={DOCUMENT_COMMENT_LIMIT}
         onClose={() => setNaming(false)}
         onSubmit={(changeComment) => {
           seal({ changeComment })
