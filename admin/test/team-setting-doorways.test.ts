@@ -1,12 +1,17 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { NATIVE_ADMIN_PAGES } from '@nessie/screen-bar'
+import { matchSurface } from '../src/navigation/surfaces.js'
 import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 
 import {
   connectionsDoorway,
+  documentSharingDoorway,
   keysDoorway,
   modelsDoorway,
   ownComputersDoorway,
+  portraitsDoorway,
+  timeZoneDoorway,
 } from '../src/pages/settings/team/team-setting-doorways.js'
 import { teamInheritanceChips } from '../src/components/features/settings/setting-inheritance.js'
 import { scopedSettingLockReason } from '../src/components/features/settings/ScopedSettingGate.js'
@@ -32,6 +37,22 @@ test('a team page’s row opens the page that owns the setting, or says who hold
   assert.match('reason' in modelsDoorway(false) ? modelsDoorway(false).reason : '', /organisation owner or admin/)
   assert.match('reason' in connectionsDoorway(false) ? connectionsDoorway(false).reason : '', /owners and admins/)
   assert.match('reason' in keysDoorway(false) ? keysDoorway(false).reason : '', /organisation owner/)
+})
+
+test('the time zone row opens the same profile as native and all Overrides links resolve directly', () => {
+  assert.deepEqual(timeZoneDoorway(true), { href: NATIVE_ADMIN_PAGES.organisation })
+  const refused = timeZoneDoorway(false)
+  assert.ok('reason' in refused)
+  assert.match(refused.reason, /organisation owners and admins/)
+  for (const target of [
+    modelsDoorway(true), ownComputersDoorway(modelsDoorway(true), 'allowed'), connectionsDoorway(true),
+    keysDoorway(true), timeZoneDoorway(true), portraitsDoorway(), documentSharingDoorway('allowed'),
+  ]) {
+    assert.ok('href' in target)
+    const surface = matchSurface(target.href)?.surface
+    assert.ok(surface, target.href)
+    assert.notEqual(surface.type, 'redirect', target.href)
+  }
 })
 
 test('the own-computers row opens AI models only with the administration standing', () => {

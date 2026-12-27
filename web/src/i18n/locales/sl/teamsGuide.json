@@ -107,7 +107,7 @@
       "<strong>Skrivnosti</strong>: <strong>Razpoložljivi ključi</strong>."
     ],
     "after": [
-      "Zasivljena vrstica pove, kdo lahko odpre to nastavitev."
+      "Zasivljena vrstica pove, kdo lahko odpre to nastavitev. Časovni pas odpre profil organizacije, kjer sta prikazana privzeta časovna pasova organizacije in trenutne ekipe."
     ]
   },
   "profile": {

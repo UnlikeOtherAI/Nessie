@@ -107,7 +107,7 @@
       "<strong>Secrets</strong>: <strong>Available keys</strong>."
     ],
     "after": [
-      "A greyed row says who can open that setting."
+      "A greyed row says who can open that setting. Time zone opens the organisation profile, where you can see the defaults for the organisation and your current team."
     ]
   },
   "profile": {

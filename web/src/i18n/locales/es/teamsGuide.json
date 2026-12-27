@@ -107,7 +107,7 @@
       "<strong>Secretos</strong>: <strong>Claves disponibles</strong>."
     ],
     "after": [
-      "Una fila en gris indica quién puede abrir ese ajuste."
+      "Una fila en gris indica quién puede abrir ese ajuste. Zona horaria abre el perfil de la organización, donde puedes ver las zonas horarias predeterminadas de la organización y del equipo actual."
     ]
   },
   "profile": {

@@ -107,7 +107,7 @@
       "<strong>Sekrety</strong>: <strong>Dostępne klucze</strong>."
     ],
     "after": [
-      "Wiersz wyszarzony mówi, kto może otworzyć to ustawienie."
+      "Wiersz wyszarzony mówi, kto może otworzyć to ustawienie. Opcja Strefa czasowa otwiera profil organizacji, gdzie widać domyślne strefy czasowe organizacji i bieżącego zespołu."
     ]
   },
   "profile": {

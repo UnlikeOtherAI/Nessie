@@ -107,7 +107,7 @@
       "<strong>Gizli bilgiler</strong>: <strong>Kullanılabilir anahtarlar</strong>."
     ],
     "after": [
-      "Soluk görünen bir satır, o ayarı kimin açabileceğini gösterir."
+      "Soluk görünen bir satır, o ayarı kimin açabileceğini gösterir. Saat dilimi, kuruluşun ve geçerli ekibin varsayılan saat dilimlerini görebileceğiniz kuruluş profilini açar."
     ]
   },
   "profile": {

@@ -107,7 +107,7 @@
       "<strong>Hemligheter</strong>: <strong>Tillgängliga nycklar</strong>."
     ],
     "after": [
-      "En gråtonad rad säger vem som kan öppna den inställningen."
+      "En gråtonad rad säger vem som kan öppna den inställningen. Tidszon öppnar organisationsprofilen, där du ser standardtidszonerna för organisationen och det aktuella teamet."
     ]
   },
   "profile": {

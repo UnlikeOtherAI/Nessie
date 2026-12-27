@@ -107,7 +107,7 @@
       "<strong>Tajné klíče</strong>: <strong>Dostupné klíče</strong>."
     ],
     "after": [
-      "Šedý řádek říká, kdo může toto nastavení otevřít."
+      "Šedý řádek říká, kdo může toto nastavení otevřít. Volba Časové pásmo otevře profil organizace s výchozími časovými pásmy organizace a aktuálního týmu."
     ]
   },
   "profile": {

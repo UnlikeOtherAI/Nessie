@@ -74,10 +74,11 @@ const session = {
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
 queryClient.setQueryData(tenantHostKeys.resolve(location.hostname), { teamHostBaseDomain: 'example.test' })
 Object.assign(window, { profileFixture: { writes } })
+const teamPath = `/admin/teams/${teamId}${params.get('tab') === 'overrides' ? '?tab=overrides' : ''}`
 const router = createMemoryRouter([
   { path: '/admin/teams/:teamId', element: <TeamPage /> },
   { path: '/admin/organisation', element: <OrganizationPage /> },
-], { initialEntries: [surface === 'team' ? `/admin/teams/${teamId}` : '/admin/organisation'] })
+], { initialEntries: [surface === 'team' ? teamPath : '/admin/organisation'] })
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <ApiClientProvider client={api}>

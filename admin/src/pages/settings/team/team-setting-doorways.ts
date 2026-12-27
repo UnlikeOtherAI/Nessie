@@ -36,7 +36,7 @@ export const keysDoorway = (isOrganizationAdmin: boolean): SettingDoorway =>
 
 /** The organisation's and the team's default time zone are on Admin › Organisation, an owner's or admin's. */
 export const timeZoneDoorway = (isOrganizationAdmin: boolean): SettingDoorway =>
-  doorway('/admin/organization', isOrganizationAdmin, () =>
+  doorway('/admin/organisation', isOrganizationAdmin, () =>
     copy('ownerTimeZone', 'Only organisation owners and admins set the default time zone.'))
 
 /**

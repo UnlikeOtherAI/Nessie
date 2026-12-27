@@ -107,7 +107,7 @@
       "<strong>Tajne</strong>: <strong>Dostupni ključevi</strong>."
     ],
     "after": [
-      "Zasivljen red kaže ko može da otvori to podešavanje."
+      "Zasivljen red kaže ko može da otvori to podešavanje. Vremenska zona otvara profil organizacije sa podrazumevanim vremenskim zonama za organizaciju i trenutni tim."
     ]
   },
   "profile": {

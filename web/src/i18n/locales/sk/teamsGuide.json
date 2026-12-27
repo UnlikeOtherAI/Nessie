@@ -107,7 +107,7 @@
       "<strong>Tajomstvá</strong>: <strong>Dostupné kľúče</strong>."
     ],
     "after": [
-      "Sivý riadok hovorí, kto môže otvoriť dané nastavenie."
+      "Sivý riadok hovorí, kto môže otvoriť dané nastavenie. Voľba Časové pásmo otvorí profil organizácie s predvolenými časovými pásmami organizácie a aktuálneho tímu."
     ]
   },
   "profile": {

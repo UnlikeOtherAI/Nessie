@@ -107,7 +107,7 @@
       "<strong>Geheimnisse</strong>: <strong>Verfügbare Schlüssel</strong>."
     ],
     "after": [
-      "Eine ausgegraute Zeile sagt, wer diese Einstellung öffnen kann."
+      "Eine ausgegraute Zeile sagt, wer diese Einstellung öffnen kann. Unter „Zeitzone“ öffnet sich das Organisationsprofil mit den Standardzeitzonen der Organisation und des aktuellen Teams."
     ]
   },
   "profile": {
