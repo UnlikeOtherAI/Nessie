@@ -345,10 +345,11 @@ They run locally on request, never in GitHub Actions; the rules are in
 - **Ticket dialog coverage:** run
   `pnpm --filter @nessie/admin test:e2e:task-dialog`. A pure fixture suite
   (`NESSIE_TASK_DIALOG_E2E_FIXTURE`) that drives the real `TaskDialog` over a
-  stubbed client; The manual harness runs it after the visibility-affordance one. It pins the
-  layout Ondrej asked for — Documents directly under the Markdown description
-  in the left column, then Attachments and Comments, labels as a compact token
-  field on the right — plus the label keyboard, the read-only mirror and
+  stubbed client. The manual harness runs it after the visibility-affordance one.
+  It checks each gap from the Markdown description through Evals, Depends on,
+  Planned and Documents on desktop and phone, followed by Attachments and Comments.
+  Desktop keeps those sections beside the compact Labels field in the right column.
+  It also covers the label keyboard, the read-only mirror and
   viewer states, the phone stack, the board's own Labels tab, and removing an
   attachment with a reason: the confirm (shot 12) and the removed row that
   still shows its uploader, remover, reason and Download (shot 13), and the

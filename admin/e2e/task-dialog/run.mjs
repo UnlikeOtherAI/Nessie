@@ -8,6 +8,7 @@ import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { runChecklistProofs } from './checklist-run.mjs'
 import { runDetailsProofs } from './details-run.mjs'
+import { assertDetailsLayout } from './details-layout.mjs'
 import { runEvalProofs } from './evals-run.mjs'
 import { runEpicProofs } from './epics-run.mjs'
 import { runPickupProofs } from './pickup-run.mjs'
@@ -21,8 +22,8 @@ import { runTitleValidationProofs } from './title-validation.mjs'
  *
  * A pure fixture over a stubbed ApiClient: the real TaskDialog, KanbanCard and
  * Board → Settings → Labels, no database. What it pins is geometry and
- * behaviour a unit test cannot see — Documents sitting directly under the
- * description in the left column rather than under the whole grid, the Labels
+ * behaviour a unit test cannot see — the description, Evals, Depends on,
+ * Planned and Documents sharing the left column in that order, the Labels
  * field staying a compact growing field instead of a wall of every label, the
  * token field's keys, the three read-only states, the phone's stacked order,
  * a label list that is the ticket's board's and no other's, and a file removed
@@ -255,23 +256,7 @@ const assertDetails = async (page) => {
   await dialog.getByRole('button', { name: 'Edit description', exact: true }).waitFor()
   assert.equal(await dialog.getByRole('toolbar', { name: 'Formatting' }).count(), 0)
 
-  // Documents directly under the description, in the LEFT column — not under
-  // the whole grid, which is where it sat and why labels pushed it down.
-  const head = await box(dialog.locator('.task-dialog-head'))
-  const meta = await box(dialog.locator('.task-dialog-meta'))
-  const descriptionBox = await box(description)
-  const evals = await box(dialog.getByTestId('task-evals'))
-  const documents = await box(dialog.getByTestId('task-documents'))
-  const attachmentsBox = await box(dialog.getByTestId('task-attachments'))
-  const commentsBox = await box(dialog.getByTestId('task-comments'))
-  assert.ok(meta.x > head.x + head.width - 1, 'meta is the right column')
-  assert.ok(Math.abs(documents.x - head.x) < 2, 'Documents is in the left column')
-  assert.ok(evals.y >= descriptionBox.y + descriptionBox.height, 'Evals follows the description')
-  assert.ok(evals.y - (descriptionBox.y + descriptionBox.height) < 40, 'Evals sits directly under it')
-  assert.ok(documents.y >= evals.y + evals.height && documents.y - (evals.y + evals.height) < 40,
-    'Documents sits directly under Evals')
-  assert.ok(attachmentsBox.y > documents.y && commentsBox.y > attachmentsBox.y, 'then Attachments, then Comments')
-  assert.ok(documents.y < meta.y + meta.height, 'Documents starts beside the meta column, not below it')
+  await assertDetailsLayout(dialog, { desktop: true, box })
 
   // Labels: four pills in one compact field, not a wall of every label.
   assert.deepEqual(await pillNames(dialog), ['Bug', 'Frontend', 'Performance', 'Design'])
@@ -895,6 +880,7 @@ const run = async () => {
     const body = await box(dialog.locator('.task-dialog-body'))
     assert.ok(head.y < meta.y && meta.y < body.y, 'head, meta, body stack in that order')
     assert.ok(Math.abs(meta.x - head.x) < 2, 'one column')
+    await assertDetailsLayout(dialog, { desktop: false, box })
     const remove = await box(dialog.getByRole('button', { name: 'Remove Performance' }))
     assert.ok(remove.width >= 44, `a pill × is a 44 px target under a finger (${remove.width}px)`)
     await settled(page)
