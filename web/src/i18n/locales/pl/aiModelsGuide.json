@@ -45,7 +45,7 @@
       }
     ],
     "after": [
-      "Osoby, które prowadzą Nessie, wybierają model stojący za każdym poziomem i to, ile on myśli. Gdy to zmienią, agenci używają nowego modelu od swojego następnego uruchomienia.",
+      "Osoby, które prowadzą Nessie, wybierają model stojący za każdym poziomem i to, ile on myśli. Gdy to zmienią, agenci używają nowego modelu od swojego następnego uruchomienia. Podczas konfigurowania poziomów czytnik ekranu podaje dostawcę każdego modelu na liście.",
       "Jeden agent może być ustawiony tak, by myślał więcej lub mniej niż wynosi jego poziom. Zobacz <thinking>Myślenie</thinking>.",
       "Poziomu, przy którym widać <strong>Tu niedostępne.</strong>, nie da się wybrać: nie ma dla niego skonfigurowanego modelu tam, gdzie działają modele twojego zespołu, albo administrator go wyłączył."
     ]

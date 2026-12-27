@@ -45,7 +45,7 @@
       }
     ],
     "after": [
-      "De personer, der driver Nessie, vælger modellen bag hvert niveau, og hvor meget den tænker. Når de ændrer den, bruger agenterne den nye model fra deres næste kørsel.",
+      "De personer, der driver Nessie, vælger modellen bag hvert niveau, og hvor meget den tænker. Når de ændrer den, bruger agenterne den nye model fra deres næste kørsel. Når du indstiller niveauerne, læser skærmlæseren udbyderens navn op for hver model på listen.",
       "Én agent kan indstilles til at tænke mere eller mindre, end dens niveau gør. Se <thinking>Tænkning</thinking>.",
       "Et niveau, der viser <strong>Tilbydes ikke her.</strong>, kan ikke vælges: der er ingen model sat op til det, hvor dit teams modeller kører, eller en administrator har slået det fra."
     ]

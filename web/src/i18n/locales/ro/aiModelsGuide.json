@@ -45,7 +45,7 @@
       }
     ],
     "after": [
-      "Cei care administrează Nessie aleg modelul din spatele fiecărui nivel și cât gândește acesta. Când îl schimbă, agenții folosesc modelul nou de la următoarea rulare.",
+      "Cei care administrează Nessie aleg modelul din spatele fiecărui nivel și cât gândește acesta. Când îl schimbă, agenții folosesc modelul nou de la următoarea rulare. Când configurezi nivelurile, cititorul de ecran anunță furnizorul fiecărui model din listă.",
       "Un agent poate fi setat să gândească mai mult sau mai puțin decât nivelul lui. Vedeți <thinking>Gândire</thinking>.",
       "Un nivel care afișează <strong>Nu este oferit aici.</strong> nu poate fi ales: nu există un model configurat pentru el acolo unde rulează modelele echipei dumneavoastră, sau un administrator l-a dezactivat."
     ]

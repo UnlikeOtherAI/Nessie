@@ -45,7 +45,7 @@
       }
     ],
     "after": [
-      "Les persones que gestionen Nessie trien el model que hi ha darrere de cada nivell i quant pensa. Quan el canvien, els agents fan servir el nou model a partir de la seva propera execució.",
+      "Les persones que gestionen Nessie trien el model que hi ha darrere de cada nivell i quant pensa. Quan el canvien, els agents fan servir el nou model a partir de la seva propera execució. En configurar els nivells, el lector de pantalla anuncia el proveïdor de cada model de la llista.",
       "Un agent es pot configurar perquè pensi més o menys que el seu nivell. Consulta <thinking>Pensament</thinking>.",
       "Un nivell que mostra <strong>No ofert aquí.</strong> no es pot triar: no hi ha cap model configurat per a ell on s’executen els models del teu equip, o un administrador l’ha desactivat."
     ]

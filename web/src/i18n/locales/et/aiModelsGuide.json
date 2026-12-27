@@ -45,7 +45,7 @@
       }
     ],
     "after": [
-      "Nessie inimesed valivad iga taseme taga oleva mudeli ja selle, kui palju see mõtleb. Kui nad seda muudavad, kasutavad agendid uut mudelit alates järgmisest jooksust.",
+      "Nessie inimesed valivad iga taseme taga oleva mudeli ja selle, kui palju see mõtleb. Kui nad seda muudavad, kasutavad agendid uut mudelit alates järgmisest jooksust. Tasemete seadistamisel loeb ekraanilugeja iga loendis oleva mudeli juures ette ka pakkuja nime.",
       "Ühe agendi mõtlemist saab seada rohkem või vähem, kui tema tase teeb. Vaata <thinking>Mõtlemist</thinking>.",
       "Taset, mis näitab <strong>Siin ei ole pakutud.</strong>, ei saa valida: selle jaoks pole seadistatud mudelit seal, kus sinu meeskonna mudelid töötavad, või administraator on selle välja lülitanud."
     ]

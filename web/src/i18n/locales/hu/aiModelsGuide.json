@@ -45,7 +45,7 @@
       }
     ],
     "after": [
-      "A Nessie üzemeltetői döntik el, melyik modell van az egyes szintek mögött, és mennyit gondolkodik. Ha ezt megváltoztatják, az ügynökök a következő futásuktól az új modellt használják.",
+      "A Nessie üzemeltetői döntik el, melyik modell van az egyes szintek mögött, és mennyit gondolkodik. Ha ezt megváltoztatják, az ügynökök a következő futásuktól az új modellt használják. A szintek beállításakor a képernyőolvasó a listában szereplő minden modellnél felolvassa a szolgáltató nevét is.",
       "Egy ügynök beállítható úgy, hogy többet vagy kevesebbet gondolkodjon, mint a szintje. Lásd: <thinking>Gondolkodás</thinking>.",
       "Az a szint, amely <strong>Itt nem kínált.</strong> feliratot mutat, nem választható: ahol a csapata modelljei futnak, nincs hozzá beállított modell, vagy egy rendszergazda kikapcsolta."
     ]

@@ -45,7 +45,7 @@
       }
     ],
     "after": [
-      "Nessie’yi çalıştıran kişiler her düzeyin arkasındaki modeli ve ne kadar düşüneceğini seçer. Değiştirdiklerinde ajanlar bir sonraki çalışmalarından itibaren yeni modeli kullanır.",
+      "Nessie’yi çalıştıran kişiler her düzeyin arkasındaki modeli ve ne kadar düşüneceğini seçer. Değiştirdiklerinde ajanlar bir sonraki çalışmalarından itibaren yeni modeli kullanır. Seviyeleri ayarlarken ekran okuyucu listedeki her modelin sağlayıcısını seslendirir.",
       "Bir ajan, düzeyinin düşündüğünden daha çok ya da daha az düşünecek şekilde ayarlanabilir. Bkz. <thinking>Düşünme</thinking>.",
       "<strong>Burada sunulmuyor.</strong> gösteren bir düzey seçilemez: takımınızın modellerinin çalıştığı yerde bunun için bir model kurulu değildir ya da bir yönetici onu kapatmıştır."
     ]

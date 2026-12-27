@@ -45,7 +45,7 @@
       }
     ],
     "after": [
-      "Ljudi koji upravljaju Nessiejem biraju model iza svake razine i koliko on razmišlja. Kad ga promijene, agenti koriste novi model od svog sljedećeg pokretanja.",
+      "Ljudi koji upravljaju Nessiejem biraju model iza svake razine i koliko on razmišlja. Kad ga promijene, agenti koriste novi model od svog sljedećeg pokretanja. Pri postavljanju razina čitač zaslona izgovara naziv pružatelja usluge za svaki model na popisu.",
       "Jedan agent može biti postavljen da razmišlja više ili manje nego što mu razina dopušta. Pogledajte <thinking>Razmišljanje</thinking>.",
       "Razina koja prikazuje <strong>Ovdje nije ponuđeno.</strong> ne može se izabrati: za nju nije postavljen model tamo gdje rade modeli vašeg tima, ili ju je administrator isključio."
     ]

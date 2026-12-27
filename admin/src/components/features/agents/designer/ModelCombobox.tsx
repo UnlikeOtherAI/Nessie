@@ -19,6 +19,7 @@ type ModelComboboxProps = {
   disabled?: boolean
   ariaDescribedBy?: string
   ariaInvalid?: boolean
+  ariaLabel?: string
   emptyLabel: string
   highlighted?: boolean
   id: string
@@ -66,6 +67,7 @@ export const ModelCombobox = ({
   disabled,
   ariaDescribedBy,
   ariaInvalid,
+  ariaLabel,
   emptyLabel,
   highlighted,
   id,
@@ -166,6 +168,7 @@ export const ModelCombobox = ({
         aria-autocomplete="list"
         aria-describedby={ariaDescribedBy}
         aria-invalid={ariaInvalid || undefined}
+        aria-label={ariaLabel}
         aria-controls={`${id}-listbox`}
         aria-expanded={open}
         autoComplete="off"
@@ -248,6 +251,14 @@ export const ModelCombobox = ({
             : null}
           {filtered.map((row, index) => {
             const { option } = row
+            const title = pickerRowTitle(row)
+            const detail = pickerRowDetail(row)
+            const unverified = option.modelAvailability === 'unverified' ? connectionT('subscription.modelUnverified') : ''
+            // Arrow keys skip the visual provider headings. Different providers
+            // can offer the same model with the very same name and id.
+            const optionLabel = row.lane === 'ledger'
+              ? [...new Set([title, option.providerDisplayName, detail, unverified])].filter(Boolean).join(' · ')
+              : undefined
             const isActive = index === activeIndex
             const previous = filtered[index - 1]
             const sectionLabel = sectionLabelFor(row, previous, t, tiersT)
@@ -286,6 +297,7 @@ export const ModelCombobox = ({
                 ) : null}
                 <div
                   aria-disabled={option.selectionDisabled || undefined}
+                  aria-label={optionLabel}
                   aria-selected={option === value}
                   className={[
                     'px-3 py-1.5',
@@ -307,13 +319,13 @@ export const ModelCombobox = ({
                         row.tier ? 'font-medium' : '',
                       ].join(' ')}
                     >
-                      {pickerRowTitle(row)}
+                      {title}
                     </div>
                     {row.tier ? <CostMeter tier={row.tier} /> : null}
                   </div>
                   <div className="truncate text-[8px] leading-[12px] text-[color:var(--tx3)]">
-                    {pickerRowDetail(row)}
-                    {option.modelAvailability === 'unverified' ? ` · ${connectionT('subscription.modelUnverified')}` : ''}
+                    {detail}
+                    {unverified ? ` · ${unverified}` : ''}
                   </div>
                 </div>
               </div>
