@@ -100,7 +100,7 @@
   "manage": {
     "title": "Suorita, keskeytä tai korjaa trigger",
     "items": [
-      "<strong>Suorita nyt</strong> käynnistää sen heti. Paina triggerin nimeä avataksesi sen sivun, jossa ajo näkyy kohdassa <strong>Viimeisimmät toimitukset</strong>.",
+      "<strong>Suorita nyt</strong> käynnistää sen heti. Paina triggerin nimeä avataksesi sen sivun, jossa ajo näkyy kohdassa <strong>Viimeisimmät toimitukset</strong>. Painiketta ei voi painaa uudelleen pyynnön käsittelyn aikana.",
       "<strong>Keskeytä</strong> pysäyttää sen, kunnes painat <strong>Jatka</strong>. <strong>Muokkaa</strong> muuttaa sitä. Kun keskeytät asiakirjan muutoksiin reagoivan käynnistimen, jonossa olevat tarkistukset eivät käynnisty. Kun ajastus päättyy asetettuna ajankohtana, viimeinen ajastettu suoritus voi vielä toteutua.",
       "Kertaluonteinen aikataulu siirtyy kohtaan <strong>Valmiit</strong>, kun sen aika on mennyt: yksi rivi, jossa näkyy, milloin se ajettiin ja miten se päättyi. Avaa rivi painamalla sitä. Ajaaksesi sen uudelleen paina sen sivulla <strong>Muokkaa</strong> ja anna uusi aika; se palaa aktiivisten aikataulujen joukkoon.",
       "Agentin <strong>Triggerit</strong>-välilehdellä aktiiviset triggerit näkyvät aina kaikki, valmiiden yläpuolella. Valmiiden luettelo on jaettu sivuihin; vaihda sivua alareunassa. Kohdassa <strong>Automaatiot</strong> <strong>Valmiit</strong>-suodatin näyttää valmiit triggerit, joihin sinulla on pääsy.",

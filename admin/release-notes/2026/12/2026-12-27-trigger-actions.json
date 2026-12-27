@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Avoid starting a trigger twice",
+  "changes": [
+    "On the web, Run now stays disabled while Nessie processes your request. You can still use other triggers on the agent’s Triggers tab.",
+    "If Pause fails, you can see the error beside the trigger or on its page and try again."
+  ]
+}

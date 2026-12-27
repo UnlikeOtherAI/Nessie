@@ -317,6 +317,48 @@ const otherScreens = async (browser, viewport) => {
   if (!captureOnly) console.log(`${label}: Automations and the trigger page read Done`)
 }
 
+const actionRecovery = async (browser, viewport) => {
+  for (const detail of [false, true]) {
+    const target = 'Disk space watch'
+    const ready = detail ? page => page.getByRole('heading', { name: target })
+      : page => liveRows(page).filter({ hasText: target })
+    const query = `scenario=${detail ? 'trigger-page' : 'live'}&actions=retry`
+    const { context, errors, page } = await open(browser, viewport.options, query, ready)
+    try {
+      const scope = detail ? page : ready(page)
+      const button = name => scope.getByRole('button', { name, exact: true })
+      await button('Run now').click()
+      const firing = button('Firing…')
+      await firing.waitFor()
+      assert.ok(await firing.isDisabled(), 'Run now cannot be submitted twice')
+      await firing.evaluate(node => node.click())
+      if (!detail) {
+        assert.ok(await button('Pause').isDisabled())
+        assert.ok(await button('Edit').isDisabled())
+        const other = liveRows(page).filter({ hasText: 'Friday release reminder' })
+        assert.ok(await other.getByRole('button', { name: 'Resume', exact: true }).isEnabled())
+      }
+      await page.evaluate(() => window.__agentScheduleFixture.releaseFire())
+      await button('Run now').waitFor()
+      assert.equal((await state(page)).posted.filter(entry => entry.path.endsWith('/fire')).length, 1)
+      // The narrow header may move Pause to its overflow menu.
+      const pressPause = async () => {
+        if (await button('Pause').isVisible()) return button('Pause').click()
+        await page.getByRole('button', { name: 'More page actions' }).click()
+        await page.getByRole('menuitem', { name: 'Pause', exact: true }).click()
+      }
+      await pressPause()
+      const failure = scope.getByRole('alert').filter({ hasText: 'It could not be turned off.' })
+      await failure.waitFor()
+      await pressPause()
+      await failure.waitFor({ state: 'hidden' })
+      await scope.getByText('Turned off', { exact: true }).first().waitFor()
+      assert.equal((await state(page)).posted.filter(entry => entry.path.endsWith('/pause')).length, 2)
+      assert.deepEqual(errors, [])
+    } finally { await context.close() }
+  }
+}
+
 const server = await startAdmin({ reuseExisting: process.env.NESSIE_AGENT_SCHEDULE_REUSE_SERVER === '1' })
 let browser
 try {
@@ -346,6 +388,7 @@ try {
     if (!captureOnly) {
       await paged(browser, viewport, 'tab')
       await doorways(browser, viewport)
+      await actionRecovery(browser, viewport)
     }
   }
   console.log(`Agent schedule evidence: ${output}`)
