@@ -218,7 +218,7 @@
       "<strong>The rules live on the computer.</strong> Folders, programs, websites and local apps are set in Nessie Computer and nowhere else. Nessie decides which people and agents in the team may use the computer.",
       "<strong>Terminals are watched, not typed into.</strong> A plain command window shows its live screen in Nessie; nobody can type into it from Nessie.",
       "<strong>Each team stands alone.</strong> A computer connected to one team never appears in another, even for the same person.",
-      "<strong>Watching does not start anything.</strong> Open the session to check its status. If the computer is not answering, wait for it to reconnect before sending input. Use <strong>Close</strong> if the session offers it and you want to end the session."
+      "<strong>Watching does not start anything.</strong> Open the session to check its status. If the computer is not answering, wait for it to reconnect before sending input. Use <strong>Close</strong> if the session offers it and you want to end the session. Only the person who connected the computer can close a session in Nessie, and only if Nessie started it."
     ],
     "more": "For following tickets, machines and T3 Code, see <dev>Dev</dev>. For how Nessie Computer keeps a machine safe, see <computers>Nessie Computer</computers>. To install it, see <setup>Set up Nessie Computer</setup>."
   },

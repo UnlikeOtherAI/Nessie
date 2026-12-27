@@ -218,7 +218,7 @@
       "<strong>Reglerne bor på computeren.</strong> Mapper, programmer, hjemmesider og lokale apps sættes i Nessie Computer og ingen andre steder. Nessie afgør, hvilke personer og agenter i teamet der må bruge computeren.",
       "<strong>Terminaler følges, man skriver ikke i dem.</strong> Et almindeligt kommandovindue viser sin live-skærm i Nessie; ingen kan skrive i det fra Nessie.",
       "<strong>Hvert team står alene.</strong> En computer forbundet til ét team dukker aldrig op i et andet, heller ikke for den samme person.",
-      "<strong>Overvågning starter ikke noget.</strong> Åbn sessionen for at kontrollere dens status. Hvis computeren ikke svarer, skal du vente på, at den forbinder igen, før du sender input. Brug <strong>Luk</strong>, hvis sessionen tilbyder det, og du vil afslutte sessionen."
+      "<strong>Overvågning starter ikke noget.</strong> Åbn sessionen for at kontrollere dens status. Hvis computeren ikke svarer, skal du vente på, at den forbinder igen, før du sender input. Brug <strong>Luk</strong>, hvis sessionen tilbyder det, og du vil afslutte sessionen. Kun den, der har tilsluttet computeren, kan lukke en session i Nessie, og kun hvis Nessie har startet den."
     ],
     "more": "Om at følge tickets, maskiner og T3 Code, se <dev>Dev</dev>. Om hvordan Nessie Computer holder en maskine sikker, se <computers>Nessie Computer</computers>. For at installere den, se <setup>Opsæt Nessie Computer</setup>."
   },

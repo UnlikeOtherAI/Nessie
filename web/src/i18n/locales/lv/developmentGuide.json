@@ -218,7 +218,7 @@
       "<strong>Noteikumi atrodas datorā.</strong> Mapes, programmas, tīmekļa vietnes un vietējās lietotnes iestata Nessie Computer un nekur citur. Nessie izlemj, kuri cilvēki un aģenti komandā drīkst izmantot datoru.",
       "<strong>Termināļi tiek vēroti, nevis rakstīti.</strong> Parastais komandu logs Nessie rāda savu tiešraides ekrānu; neviens no Nessie nevar tajā rakstīt.",
       "<strong>Katra komanda ir neatkarīga.</strong> Dators, kas savienots ar vienu komandu, nekad neparādās citā, pat tai pašai personai.",
-      "<strong>Watching does not start anything.</strong> Atveriet sesiju, lai pārbaudītu tās statusu. Ja dators neatbild, pirms ievades nosūtīšanas uzgaidiet, līdz tas atkal izveido savienojumu. Izmantojiet <strong>Close</strong>, ja sesija to piedāvā un vēlaties sesiju beigt."
+      "<strong>Watching does not start anything.</strong> Atveriet sesiju, lai pārbaudītu tās statusu. Ja dators neatbild, pirms ievades nosūtīšanas uzgaidiet, līdz tas atkal izveido savienojumu. Izmantojiet <strong>Close</strong>, ja sesija to piedāvā un vēlaties sesiju beigt. Sistēmā Nessie sesiju var aizvērt tikai persona, kas pievienoja datoru, un tikai tad, ja sesiju sāka Nessie."
     ],
     "more": "Par sekošanu uzdevumiem, mašīnām un T3 Code skatiet <dev>Dev</dev>. Par to, kā Nessie Computer sargā mašīnu, skatiet <computers>Nessie Computer</computers>. Lai to instalētu, skatiet <setup>Nessie Computer iestatīšana</setup>."
   },

@@ -218,7 +218,7 @@
       "<strong>Taisyklės gyvena kompiuteryje.</strong> Aplankai, programos, svetainės ir vietinės programėlės nustatomos tik Nessie Computer. Nessie nusprendžia, kurie komandos asmenys ir agentai gali naudoti kompiuterį.",
       "<strong>Terminalai stebimi, bet į juos nerašoma.</strong> Paprastas komandų langas rodo savo gyvą ekraną Nessie; iš Nessie į jį niekas negali rašyti.",
       "<strong>Kiekviena komanda veikia atskirai.</strong> Kompiuteris, prijungtas prie vienos komandos, niekada nepasirodo kitoje — net tam pačiam asmeniui.",
-      "<strong>Stebėjimas nieko nepradeda.</strong> Atidarykite seansą, kad patikrintumėte jo būseną. Jei kompiuteris neatsako, prieš siųsdami įvestį palaukite, kol jis vėl prisijungs. Jei seansas siūlo <strong>Uždaryti</strong> ir norite jį baigti, naudokite šį veiksmą."
+      "<strong>Stebėjimas nieko nepradeda.</strong> Atidarykite seansą, kad patikrintumėte jo būseną. Jei kompiuteris neatsako, prieš siųsdami įvestį palaukite, kol jis vėl prisijungs. Jei seansas siūlo <strong>Uždaryti</strong> ir norite jį baigti, naudokite šį veiksmą. Uždaryti seansą „Nessie“ gali tik kompiuterį prijungęs asmuo ir tik tada, jei seansą pradėjo „Nessie“."
     ],
     "more": "Apie užduočių, mašinų ir T3 Code sekimą žr. <dev>Dev</dev>. Apie tai, kaip Nessie Computer saugo mašiną, žr. <computers>Nessie Computer</computers>. Kaip ją įdiegti, žr. <setup>Nustatyti Nessie Computer</setup>."
   },

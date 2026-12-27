@@ -218,7 +218,7 @@
       "<strong>Reeglid elavad arvutis.</strong> Kaustad, programmid, veebilehed ja kohalikud rakendused seatakse Nessie Computeris ja mitte kusagil mujal. Nessie otsustab, millised inimesed ja agendid meeskonnas arvutit kasutada tohivad.",
       "<strong>Terminale jälgitakse, neisse ei kirjutata.</strong> Tavaline käsuaken näitab oma elavat ekraani Nessies; keegi ei saa Nessiest sinna kirjutada.",
       "<strong>Iga meeskond on iseseisev.</strong> Ühele meeskonnale ühendatud arvuti ei ilmu kunagi teises, isegi samale inimesele.",
-      "<strong>Jälgimine ei käivita midagi.</strong> Ava seanss, et kontrollida selle olekut. Kui arvuti ei vasta, oota enne sisendi saatmist ühenduse taastumist. Kui seanss seda pakub ja soovid selle lõpetada, kasuta valikut <strong>Close</strong>."
+      "<strong>Jälgimine ei käivita midagi.</strong> Ava seanss, et kontrollida selle olekut. Kui arvuti ei vasta, oota enne sisendi saatmist ühenduse taastumist. Kui seanss seda pakub ja soovid selle lõpetada, kasuta valikut <strong>Close</strong>. Nessies saab seansi sulgeda ainult arvuti ühendanud inimene ja sedagi ainult siis, kui seansi käivitas Nessie."
     ],
     "more": "Piletite, masinate ja T3 Code'i jälgimise kohta vaata <dev>Dev</dev>. Selle kohta, kuidas Nessie Computer hoiab masina turvalisena, vaata <computers>Nessie Computer</computers>. Paigaldamiseks vaata <setup>Nessie Computeri seadistamine</setup>."
   },

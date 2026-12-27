@@ -218,7 +218,7 @@
       "<strong>Aturan tinggal di komputer.</strong> Folder, program, situs web, dan aplikasi lokal diatur di Nessie Computer dan tidak di tempat lain. Nessie memutuskan orang dan agen mana di tim yang boleh menggunakan komputer.",
       "<strong>Terminal diamati, bukan diketik.</strong> Jendela perintah biasa menampilkan layarnya secara langsung di Nessie; tidak ada yang dapat mengetik ke dalamnya dari Nessie.",
       "<strong>Setiap tim berdiri sendiri.</strong> Komputer yang terhubung ke satu tim tidak pernah muncul di tim lain, bahkan untuk orang yang sama.",
-      "<strong>Melihat tidak memulai apa pun.</strong> Buka sesi untuk memeriksa statusnya. Jika komputer tidak menjawab, tunggu sampai tersambung kembali sebelum mengirim input. Gunakan <strong>Tutup</strong> jika tersedia dan Anda ingin mengakhiri sesi."
+      "<strong>Melihat tidak memulai apa pun.</strong> Buka sesi untuk memeriksa statusnya. Jika komputer tidak menjawab, tunggu sampai tersambung kembali sebelum mengirim input. Gunakan <strong>Tutup</strong> jika tersedia dan Anda ingin mengakhiri sesi. Hanya orang yang menghubungkan komputer yang dapat menutup sesi di Nessie, dan hanya jika Nessie yang memulai sesi tersebut."
     ],
     "more": "Untuk mengikuti tiket, mesin, dan T3 Code, lihat <dev>Dev</dev>. Untuk cara Nessie Computer menjaga mesin tetap aman, lihat <computers>Nessie Computer</computers>. Untuk memasangnya, lihat <setup>Siapkan Nessie Computer</setup>."
   },

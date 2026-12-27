@@ -53,10 +53,11 @@ export function createNativeAdminFixtures() {
   const todos = createTodoFixtures({ agent, id, date, user })
   const path = '/api/v1/agents/' + agent.id
   const pairing = process.env.ADMIN_NATIVE_COMPUTER_PAIRING === '1' ? createPairingFixture(id, user) : null
-  const accessOwner = process.env.ADMIN_NATIVE_COMPUTER_RECOVERY === 'access'
+  const recovery = process.env.ADMIN_NATIVE_COMPUTER_RECOVERY
+  const accessOwner = recovery === 'access'
     ? { userId: id(75), name: 'Robin King' } : null
-  const computer = pairing || accessOwner || process.env.ADMIN_NATIVE_COMPUTER_RECOVERY === '1'
-    ? computerRecovery(id(60), user, agent, accessOwner) : null
+  const computer = pairing || accessOwner || ['1', 'sessions', 'unchecked'].includes(recovery)
+    ? computerRecovery(id(60), user, agent, accessOwner, recovery) : null
   const respond = (route, request) => {
     const { pathname, searchParams } = new URL(request.url())
     const reject = (status, code, message) => route.fulfill({ status, json: { error: { code, message } } })
@@ -256,7 +257,7 @@ export function createNativeAdminFixtures() {
 }
 
 // One accepted switch change followed by one failed refresh, independent on each tab.
-function computerRecovery(id, ownerUserId, agent, accessOwner) {
+function computerRecovery(id, ownerUserId, agent, accessOwner, recovery) {
   const root = '/api/v1/executors'
   const machine = root + '/' + id
   const grants = '/api/v1/identity/accounts/computer:' + id + '/agents'
@@ -276,6 +277,22 @@ function computerRecovery(id, ownerUserId, agent, accessOwner) {
   return (request, result, reject) => {
     const { pathname, searchParams } = new URL(request.url())
     const path = decodeURIComponent(pathname)
+    if ((recovery === 'sessions' || recovery === 'unchecked') && path.startsWith(root + '/')) {
+      if (request.method() !== 'GET') return reject(403, 'FORBIDDEN', 'Read-only fixture.')
+      const sessions = ['Review the login form', 'Existing editor session'].map((title, index) => ({
+        sessionId: '526d9dbf-5650-4410-98a9-00000000008' + index, title, agent: 'codex', root: 'website',
+        status: 'working', closing: false, updatedAt: '2026-12-18T14:10:00.000Z',
+        ownerKey: 'sha256:' + (index ? 'b' : 'a').repeat(64), ...(index ? { origin: 'external' } : {}),
+      }))
+      if (path === machine + '/access') return result({ executorId: id, canManage: true, privateAssignments: [],
+        localMcp: [{ server: 'coding-sessions', available: true,
+          ...(recovery === 'sessions' ? { codingSessions: sessions } : {}) }] })
+      if (path === machine + '/coding-sessions') return recovery === 'unchecked'
+        ? reject(403, 'FORBIDDEN', 'The bridge has not reported.') : result({ canClose: true, sessions })
+      if (path === machine + '/leases' || path === root + '/dev/machines/t3-sessions') return result([])
+      if (path === root + '/executor-sessions/catalog') return result({ sections: [] })
+      if (path === root + '/dev/features') return result({ otherSessions: true })
+    }
     if (accessOwner && path === machine + '/sharing') {
       if (request.method() !== 'GET') return reject(403, 'FORBIDDEN', 'Read-only fixture.')
       reads++

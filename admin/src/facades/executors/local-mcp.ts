@@ -1,4 +1,5 @@
 import {
+  EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME,
   ExecutorAccessViewResponseSchema,
   ExecutorDescriptorReviewResponseSchema,
 } from '@nessie/schemas'
@@ -21,3 +22,13 @@ export type ExecutorDescriptorRevisionView = ExecutorDescriptorReviewResponse
 
 export const ExecutorAccessViewWithLocalMcpSchema = ExecutorAccessViewResponseSchema
 export type ExecutorAccessViewWithLocalMcp = ExecutorAccessViewResponse
+
+/** An older computer may have no bridge status. An explicit bridge status
+ * without a session list means the computer has not checked yet. */
+export const codingSessionsUnchecked = (access: ExecutorAccessViewWithLocalMcp): boolean => {
+  const bridge = access.localMcp?.find(status => status.server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME)
+  return Boolean(bridge && !bridge.codingSessions)
+}
+
+export const canReadCodingSessionReport = (executorId: string, access?: ExecutorAccessViewWithLocalMcp): boolean =>
+  access?.executorId === executorId && access.canManage === true && !codingSessionsUnchecked(access)

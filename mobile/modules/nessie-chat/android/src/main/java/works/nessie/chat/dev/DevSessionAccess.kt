@@ -1,11 +1,18 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import org.json.JSONObject
 import works.nessie.ui.*
+
+// Older computers may omit the bridge. A bridge without a session list has not checked yet.
+internal fun JSONObject.codingSessionsUnchecked(): Boolean {
+    val bridge = rows("localMcp").firstOrNull { it.text("server") == "coding-sessions" } ?: return false
+    return bridge.optJSONArray("codingSessions") == null
+}
+
+internal fun JSONObject.canCloseCodingSession(): Boolean =
+    text("origin") != "external" && text("status") !in setOf("closed", "failed") &&
+        text("ownerKey").isNotBlank() && text("sessionId").isNotBlank()
 
 // The close key and viewer addresses are live reads and never enter DevSnapshots.
 @Composable
@@ -16,21 +23,10 @@ internal fun DevSessionAccess(
     val accessPath = "/api/v1/executors/${segment(machine)}/access"
     val closeActions = rememberActions()
     val list = readPageWithPolicy(base, closeActions.version, clearOnAccessLoss = true) {
-        coroutineScope {
-            val accessJob = async { session.get(accessPath) }
-            val collectionJob = async {
-                try { session.get(collection) }
-                catch (cancelled: CancellationException) { throw cancelled }
-                catch (_: Exception) { null }
-            }
-            val access = accessJob.await()
-            if (access.text("executorId") == machine && access.optBoolean("canManage")) {
-                collectionJob.await() ?: session.get(collection)
-            } else {
-                collectionJob.cancel()
-                JSONObject()
-            }
-        }
+        val access = session.get(accessPath)
+        if (access.text("executorId") == machine && access.optBoolean("canManage") &&
+            !access.codingSessionsUnchecked()
+        ) session.get(collection) else JSONObject()
     }
     RefreshVisiblePage(session, list.loading, 20_000L, closeActions::refresh)
     val record = list.value?.takeIf { !list.failed }?.rows("sessions")?.find { it.text("sessionId") == id }
@@ -39,9 +35,7 @@ internal fun DevSessionAccess(
         ticket.text("title"), accessory = NessieRowAccessory.Chevron, onClick = {
             session.open("/projects/${segment(ticket.text("projectId"))}/board?task=${segment(ticket.text("taskId"))}")
         })
-    val row = record?.takeIf { list.value?.optBoolean("canClose") == true }
-        ?.takeIf { it.text("origin") != "external" &&
-            it.text("status") !in setOf("closed", "failed") && it.text("ownerKey").isNotBlank() }
+    val row = record?.takeIf { list.value?.optBoolean("canClose") == true && it.canCloseCodingSession() }
     var closing by remember(base) { mutableStateOf(false) }
     if (row != null) {
         val pending = closing || row.optBoolean("closing")

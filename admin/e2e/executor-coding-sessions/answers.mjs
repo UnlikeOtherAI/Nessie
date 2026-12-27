@@ -130,7 +130,7 @@ export const openContext = async (browser, {
 }) => {
   const state = {
     closing: new Set(), dropped: new Set(), posted: [], reads: 0, viewers: [],
-    screen: 'Claude is working', revoked: false, cursors: [],
+    screen: 'Claude is working', revoked: false, accessDenied: false, cursors: [],
   }
   const unexpected = []
   const context = await browser.newContext({ hasTouch: width < 768, viewport: { width, height: 900 } })
@@ -197,6 +197,9 @@ export const openContext = async (browser, {
     })
     if (method === 'GET' && path === '/api/v1/executors') return respond([{ ...executor, viewerAccess: { kind: 'owner' } }])
     if (method === 'GET' && path === `/api/v1/executors/${executorId}/access`) {
+      if (state.accessDenied) return route.fulfill({ status: 403, json: { error: {
+        code: 'FORBIDDEN', message: 'Management unavailable',
+      } } })
       return respond(overview ? { ...accessView, canManage: false, privateAssignments: [], localMcp: [] } : accessView)
     }
     if (path === `/api/v1/executors/${executorId}/coding-sessions` && method === 'GET') {

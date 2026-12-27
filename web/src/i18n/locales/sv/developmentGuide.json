@@ -218,7 +218,7 @@
       "<strong>Reglerna finns på datorn.</strong> Mappar, program, webbplatser och lokala appar ställs bara in i Nessie Computer och ingen annanstans. Nessie avgör vilka personer och agenter i teamet som får använda datorn.",
       "<strong>Terminaler följs, de skrivs inte i.</strong> Ett vanligt kommandofönster visar sin levande skärm i Nessie; ingen kan skriva i det från Nessie.",
       "<strong>Varje team står för sig.</strong> En dator som ansluten till ett team visas aldrig i ett annat, inte ens för samma person.",
-      "<strong>Att titta startar ingenting.</strong> Öppna sessionen för att kontrollera statusen. Om datorn inte svarar väntar du på att den återansluter innan du skickar indata. Använd <strong>Stäng</strong> om sessionen erbjuder det och du vill avsluta sessionen."
+      "<strong>Att titta startar ingenting.</strong> Öppna sessionen för att kontrollera statusen. Om datorn inte svarar väntar du på att den återansluter innan du skickar indata. Använd <strong>Stäng</strong> om sessionen erbjuder det och du vill avsluta sessionen. Bara den som anslöt datorn kan stänga en session i Nessie, och bara om Nessie startade den."
     ],
     "more": "Om att följa ärenden, maskiner och T3 Code, se <dev>Dev</dev>. För hur Nessie Computer håller en maskin säker, se <computers>Nessie Computer</computers>. För att installera den, se <setup>Konfigurera Nessie Computer</setup>."
   },

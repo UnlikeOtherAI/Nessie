@@ -9,7 +9,7 @@ import type {
 import {
   accessErrorKey, isSessionRunning, lifecycleFor, toComputerDetail, type ComputerSources,
 } from '../src/components/features/executors/home/computer-page-data.js'
-import type { ExecutorAccessViewWithLocalMcp } from '../src/facades/executors/local-mcp.js'
+import { canReadCodingSessionReport, type ExecutorAccessViewWithLocalMcp } from '../src/facades/executors/local-mcp.js'
 
 /**
  * One computer's page is drawn from its model, and the model from what the
@@ -164,6 +164,19 @@ test('the lifecycle offers what the state allows, and Remove always', () => {
   assert.deepEqual(lifecycleFor('revoked'), ['remove'])
   assert.deepEqual(lifecycleFor('pending_pairing'), ['remove'])
   assert.deepEqual(lifecycleFor('draining'), ['revoke', 'remove'])
+})
+
+test('only a matching management read can request a checked coding session report', () => {
+  const manager = access(true)
+  const bridge = { available: true, observedAt: at(5), server: 'coding-sessions', toolCount: 8 }
+  assert.equal(canReadCodingSessionReport(executorId), false)
+  assert.equal(canReadCodingSessionReport(other, manager), false)
+  assert.equal(canReadCodingSessionReport(executorId, access(false)), false)
+  assert.equal(canReadCodingSessionReport(executorId, manager), true, 'older computers can omit bridge status')
+  assert.equal(canReadCodingSessionReport(executorId, { ...manager, localMcp: [bridge] }), false)
+  assert.equal(canReadCodingSessionReport(executorId, { ...manager,
+    localMcp: [{ ...bridge, codingSessions: [] }],
+  }), true, 'an empty report was checked')
 })
 
 test('sessions join the machine’s report to the ones the reader may watch, newest first', () => {

@@ -119,9 +119,13 @@ struct AdminComputerSessionsTab<Header: View>: View {
           AdminComputerInUse(session: session, computerID: data.id, actions: actions)
             .buttonStyle(.borderless)
             .listRowInsets(EdgeInsets())
-          AdminComputerOpenSessions(session: session, computerID: data.id, name: data.name, actions: actions)
-            .buttonStyle(.borderless)
-            .listRowInsets(EdgeInsets())
+          if codingSessionsUnchecked(data.access) {
+            NessieListRow(adminText("computerPage.sessions.unchecked"), titleLines: 6)
+          } else if data.access["executorId"].text == data.id {
+            AdminComputerOpenSessions(session: session, computerID: data.id, name: data.name, actions: actions)
+              .buttonStyle(.borderless)
+              .listRowInsets(EdgeInsets())
+          }
         }
       }
       DevCatalog(
@@ -197,8 +201,7 @@ private struct AdminComputerOpenSessions: View {
       let rows = reply["sessions"].items.filter { open.contains($0["status"].text) }
       if reply["checked"] != .null && !reply["checked"].yes {
         NessieListRow(adminText("computerPage.sessions.unchecked"), titleLines: 6)
-      }
-      if !rows.isEmpty {
+      } else if !rows.isEmpty {
         NessieListRow(adminText("computerPage.sessions.running"))
         if !reply["canClose"].yes {
           NessieListRow(adminText("computerPage.sessions.ownerCloses", ["name": name]), titleLines: 6)
@@ -234,7 +237,7 @@ private struct AdminComputerOpenSessions: View {
         tone: row["status"].text == "waiting_for_input" ? .warning : .success),
       subtitleLines: 4
     ) { session.open("/admin/computers/" + adminSegment(computerID) + "/sessions/" + adminSegment(id)) }
-    if canClose {
+    if canClose && canCloseCodingSession(row) {
       NessieButton(
         row["closing"].yes
           ? adminText("computerPage.sessions.closing")

@@ -218,7 +218,7 @@
       "<strong>Pravila živijo na računalniku.</strong> Mape, programi, spletna mesta in lokalne aplikacije se nastavijo v Nessie Computer in nikjer drugje. Nessie odloča, katere osebe in agenti v ekipi smejo uporabljati računalnik.",
       "<strong>Terminali se spremljajo, vanje se ne tipka.</strong> Navadno okno ukazov v Nessie prikaže svoj živi zaslon; iz Nessie vanj ne more tipkati nihče.",
       "<strong>Vsaka ekipa stoji zase.</strong> Računalnik, povezan z eno ekipo, se nikoli ne prikaže v drugi, tudi ne za isto osebo.",
-      "<strong>Spremljanje ničesar ne zažene.</strong> Odprite sejo, da preverite njeno stanje. Če računalnik ne odgovarja, pred pošiljanjem vnosa počakajte, da se znova poveže. Uporabite <strong>Zapri</strong>, če jo seja ponuja in jo želite končati."
+      "<strong>Spremljanje ničesar ne zažene.</strong> Odprite sejo, da preverite njeno stanje. Če računalnik ne odgovarja, pred pošiljanjem vnosa počakajte, da se znova poveže. Uporabite <strong>Zapri</strong>, če jo seja ponuja in jo želite končati. Sejo v aplikaciji Nessie lahko zapre samo oseba, ki je povezala računalnik, in le, če je sejo začela aplikacija Nessie."
     ],
     "more": "Za spremljanje nalog, naprav in T3 Code glejte <dev>Dev</dev>. Kako Nessie Computer varuje napravo, glejte <computers>Nessie Computer</computers>. Za namestitev glejte <setup>Nastavite Nessie Computer</setup>."
   },

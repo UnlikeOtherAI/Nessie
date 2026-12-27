@@ -218,7 +218,7 @@
       "<strong>Pravila žive na računaru.</strong> Fascikle, programi, web stranice i lokalne aplikacije postavljaju se u Nessie Computeru i nigdje drugdje. Nessie odlučuje koje osobe i agenti u timu smiju koristiti računar.",
       "<strong>Terminali se prate, ne kuca se u njih.</strong> Običan prozor komandne linije prikazuje svoj živi ekran u Nessieju; niko ne može kucati u njega iz Nessieja.",
       "<strong>Svaki tim stoji samostalno.</strong> Računar povezan s jednim timom nikad se ne pojavljuje u drugom, čak ni za istu osobu.",
-      "<strong>Praćenje ne pokreće ništa.</strong> Otvorite sesiju da provjerite njen status. Ako računar ne odgovara, sačekajte da se ponovo poveže prije slanja unosa. Upotrijebite <strong>Zatvori</strong> ako sesija to nudi i želite je završiti."
+      "<strong>Praćenje ne pokreće ništa.</strong> Otvorite sesiju da provjerite njen status. Ako računar ne odgovara, sačekajte da se ponovo poveže prije slanja unosa. Upotrijebite <strong>Zatvori</strong> ako sesija to nudi i želite je završiti. Samo osoba koja je povezala računar može zatvoriti sesiju u aplikaciji Nessie, i to samo ako ju je pokrenula Nessie."
     ],
     "more": "Za praćenje tiketa, mašina i T3 Codea pogledajte <dev>Dev</dev>. Za to kako Nessie Computer čuva mašinu sigurnom pogledajte <computers>Nessie Computer</computers>. Za instalaciju pogledajte <setup>Podešavanje Nessie Computera</setup>."
   },

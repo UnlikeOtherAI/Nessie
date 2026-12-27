@@ -218,7 +218,7 @@
       "<strong>Die Regeln liegen auf dem Computer.</strong> Ordner, Programme, Websites und lokale Apps werden in Nessie Computer festgelegt und nirgends sonst. Nessie entscheidet, welche Personen und Agenten im Team den Computer nutzen dürfen.",
       "<strong>Terminals werden beobachtet, nicht bedient.</strong> Ein einfaches Befehlsfenster zeigt seinen Live-Bildschirm in Nessie; aus Nessie heraus kann niemand hineintippen.",
       "<strong>Jedes Team steht für sich.</strong> Ein Computer, der mit einem Team verbunden ist, erscheint nie in einem anderen, auch nicht für dieselbe Person.",
-      "<strong>Das Beobachten startet nichts.</strong> Öffnen Sie die Sitzung, um ihren Status zu prüfen. Wenn der Computer nicht antwortet, warten Sie, bis er wieder verbunden ist, bevor Sie Eingaben senden. Wählen Sie <strong>Schließen</strong>, falls die Sitzung diese Option anbietet und Sie sie beenden möchten."
+      "<strong>Das Beobachten startet nichts.</strong> Öffnen Sie die Sitzung, um ihren Status zu prüfen. Wenn der Computer nicht antwortet, warten Sie, bis er wieder verbunden ist, bevor Sie Eingaben senden. Wählen Sie <strong>Schließen</strong>, falls die Sitzung diese Option anbietet und Sie sie beenden möchten. Nur die Person, die den Computer verbunden hat, kann eine Sitzung in Nessie schließen. Das geht nur bei Sitzungen, die Nessie gestartet hat."
     ],
     "more": "Wie Sie Tickets verfolgen und mit Rechnern und T3 Code arbeiten, lesen Sie unter <dev>Dev</dev>. Wie Nessie Computer einen Rechner sicher hält, lesen Sie unter <computers>Nessie Computer</computers>. Zur Installation siehe <setup>Nessie Computer einrichten</setup>."
   },
