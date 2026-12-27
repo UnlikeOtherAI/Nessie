@@ -44,7 +44,7 @@
       "Titta på <strong>Behöver dig</strong> i menyn eller skedet <strong>Behöver dig</strong> i listan. De ärendena väntar på ett svar som bara du kan ge.",
       "Öppna en rad för att se utvecklingen av det ärendet."
     ],
-    "allSessions": "Under listan visar <strong>T3 Sessions</strong> dina T3 Code-sessioner från varje dator som visar dem, med datorn, projektmärket, statusfärgen, antalet PR:er och modellikonen för varje rad. När en dator är offline ligger dess senaste lista kvar här. Om en sessionslista inte läses in på webben väljer du Försök igen. Sessioner som redan har lästs in är fortfarande synliga.",
+    "allSessions": "Under listan visar <strong>T3 Sessions</strong> dina T3 Code-sessioner från varje dator som visar dem, med datorn, projektmärket, statusfärgen, antalet PR:er och modellikonen för varje rad. När en dator är offline ligger dess senaste lista kvar här. Om en sessionslista inte läses in på webben väljer du Försök igen. Sessioner som redan har lästs in är fortfarande synliga. Sparade listor över T3-sessioner är skrivskyddade tills uppdateringen lyckas.",
     "figure": {
       "alt": "Devs sida Arbete: en lista med ärenden med skede, agenten och sessionerna som arbetar med dem och deras pull request. Två ärenden överst är markerade Behöver dig.",
       "caption": "Arbete listar ärendena som utvecklas. Ärenden som behöver dig kommer först."

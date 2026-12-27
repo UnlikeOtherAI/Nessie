@@ -44,7 +44,7 @@
       "Se på <strong>Venter på deg</strong> i menyen, eller stadiet <strong>Venter på deg</strong> i listen. Disse sakene venter på et svar bare du kan gi.",
       "Åpne en rad for å se utviklingen av den saken."
     ],
-    "allSessions": "Under saklisten viser <strong>T3 Sessions</strong> T3 Code-øktene dine fra alle datamaskiner som viser dem, med datamaskin, prosjektmerke, statusfarge, antall PR-er og modellikon for hver rad. Mens en datamaskin er frakoblet, ligger den siste listen fortsatt her. Hvis en øktliste ikke lastes inn på nettet, velger du Prøv igjen. Økter som allerede er lastet inn, forblir synlige.",
+    "allSessions": "Under saklisten viser <strong>T3 Sessions</strong> T3 Code-øktene dine fra alle datamaskiner som viser dem, med datamaskin, prosjektmerke, statusfarge, antall PR-er og modellikon for hver rad. Mens en datamaskin er frakoblet, ligger den siste listen fortsatt her. Hvis en øktliste ikke lastes inn på nettet, velger du Prøv igjen. Økter som allerede er lastet inn, forblir synlige. Lagrede lister over T3-økter er skrivebeskyttet til oppdateringen lykkes.",
     "figure": {
       "alt": "Devs side Arbeid: en liste over saker med stadium, agenten og øktene som jobber med dem, og pull requesten. To saker øverst er merket Venter på deg.",
       "caption": "Arbeid lister sakene som utvikles. Saker som venter på deg, kommer først."

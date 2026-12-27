@@ -44,7 +44,7 @@
       "Žiūrėkite meniu <strong>Reikia jūsų</strong> arba etapą <strong>Reikia jūsų</strong> sąraše. Tos užduotys laukia atsakymo, kurį galite duoti tik jūs.",
       "Atidarykite eilutę, kad matytumėte tos užduoties kūrimą."
     ],
-    "allSessions": "Po užduočių sąrašu <strong>T3 Sessions</strong> rodo visus jūsų T3 Code seansus iš kiekvieno kompiuterio, kuris juos rodo; kiekvienoje eilutėje – kompiuteris, projekto ženkliukas, būsenos spalva, PR skaičius ir modelio piktograma. Kai kompiuteris neprisijungęs, jo paskutinis sąrašas lieka čia. Jei žiniatinklyje nepavyksta įkelti seansų sąrašo, pasirinkite „Bandyti dar kartą“. Jau įkelti seansai lieka matomi.",
+    "allSessions": "Po užduočių sąrašu <strong>T3 Sessions</strong> rodo visus jūsų T3 Code seansus iš kiekvieno kompiuterio, kuris juos rodo; kiekvienoje eilutėje – kompiuteris, projekto ženkliukas, būsenos spalva, PR skaičius ir modelio piktograma. Kai kompiuteris neprisijungęs, jo paskutinis sąrašas lieka čia. Jei žiniatinklyje nepavyksta įkelti seansų sąrašo, pasirinkite „Bandyti dar kartą“. Jau įkelti seansai lieka matomi. Įrašytus T3 seansų sąrašus galima tik skaityti, kol juos pavyks atnaujinti.",
     "figure": {
       "alt": "Dev puslapis Darbas: užduočių sąrašas su etapu, su jomis dirbančiu agentu ir seansais bei pull request. Dvi viršutinės užduotys pažymėtos Reikia jūsų.",
       "caption": "Darbas išvardija kuriamas užduotis. Tos, kurioms reikia jūsų, yra pirmos."

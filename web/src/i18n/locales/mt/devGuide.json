@@ -44,7 +44,7 @@
       "Ħares lejn <strong>Qed jistennik</strong> fil-menu, jew l-istadju <strong>Qed jistennik</strong> fil-lista. Dawk il-biljetti qed jistennew tweġiba li int biss tista’ tagħti.",
       "Iftaħ ringiela biex tara l-iżvilupp ta’ dak il-biljett."
     ],
-    "allSessions": "Taħt il-lista tal-biljetti, <strong>T3 Sessions</strong> jelenka s-sessjonijiet tiegħek T3 Code minn kull kompjuter li juriehom, bil-kompjuter, il-badge tal-proġett, il-kulur tal-istatus, l-għadd ta’ PR u l-ikona tal-mudell għal kull ringiela. Waqt li kompjuter ikun offline, l-aħħar lista tiegħu tibqa’ hawn. Jekk lista ta’ sessjonijiet ma titgħabbiex fuq il-web, agħżel Erġa’ pprova. Is-sessjonijiet li diġà ttellgħu jibqgħu jidhru.",
+    "allSessions": "Taħt il-lista tal-biljetti, <strong>T3 Sessions</strong> jelenka s-sessjonijiet tiegħek T3 Code minn kull kompjuter li juriehom, bil-kompjuter, il-badge tal-proġett, il-kulur tal-istatus, l-għadd ta’ PR u l-ikona tal-mudell għal kull ringiela. Waqt li kompjuter ikun offline, l-aħħar lista tiegħu tibqa’ hawn. Jekk lista ta’ sessjonijiet ma titgħabbiex fuq il-web, agħżel Erġa’ pprova. Is-sessjonijiet li diġà ttellgħu jibqgħu jidhru. Il-listi ssejvjati tas-sessjonijiet ta’ T3 jibqgħu għall-qari biss sakemm jirnexxi l-aġġornament.",
     "figure": {
       "alt": "Il-paġna Xogħol ta’ Dev: lista ta’ biljetti bl-istadju tagħhom, l-aġent u s-sessjonijiet li qed jaħdmu fuqhom, u l-pull request. Żewġ biljetti fuq nett huma mmarkati Qed jistennik.",
       "caption": "Xogħol jelenka l-biljetti li qed jiġu żviluppati. Il-biljetti li qed jistennewk jiġu l-ewwel."

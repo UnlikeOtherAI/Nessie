@@ -43,6 +43,13 @@ the T3 transport is simulated in the database tests.
   the current row and load the older row once on Retry.
   These three fixture modes pause background refreshes by default. Retry must
   issue the second read. Add `&poll=on` to observe normal automatic recovery.
+- `admin/e2e/dev-work/restore.mjs` checks a refresh after a successful
+  read of T3 sessions. On Work, the Dev menu and Studio Mac’s Sessions
+  tab, open Actions for Check webhook logs and simulate a 503. The title
+  stays readable, the menu closes, and Show T3 sessions is disabled on
+  the computer. Retry restores the controls without opening the menu.
+  A 403 must also remove the title. Retry issues just the failed read.
+  Neither case should send any change to T3 or the computer.
 - `pnpm --filter @nessie/admin test:e2e:dev` keeps the native session checks:
   request cards, refusals (`refuse=<code>`), live changes (`live=1`), the bell
   (`bell=1`), the push switch (`page=notifications`) and New session

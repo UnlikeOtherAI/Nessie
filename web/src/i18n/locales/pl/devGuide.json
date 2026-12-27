@@ -44,7 +44,7 @@
       "Zajrzyj do <strong>Needs you</strong> w menu albo poszukaj etapu <strong>Needs you</strong> na liście. Te zgłoszenia czekają na odpowiedź, którą możesz dać tylko ty.",
       "Otwórz wiersz, aby zobaczyć rozwój tego zgłoszenia."
     ],
-    "allSessions": "Pod listą zgłoszeń <strong>T3 Sessions</strong> pokazuje twoje sesje T3 Code ze wszystkich komputerów, które je udostępniają; w każdym wierszu komputer, etykieta projektu, kolor statusu, liczba PR i ikona modelu. Gdy komputer jest offline, jego ostatnia lista pozostaje tutaj. Jeśli lista sesji nie wczyta się w aplikacji internetowej, wybierz Spróbuj ponownie. Już wczytane sesje pozostaną widoczne.",
+    "allSessions": "Pod listą zgłoszeń <strong>T3 Sessions</strong> pokazuje twoje sesje T3 Code ze wszystkich komputerów, które je udostępniają; w każdym wierszu komputer, etykieta projektu, kolor statusu, liczba PR i ikona modelu. Gdy komputer jest offline, jego ostatnia lista pozostaje tutaj. Jeśli lista sesji nie wczyta się w aplikacji internetowej, wybierz Spróbuj ponownie. Już wczytane sesje pozostaną widoczne. Zapisane listy sesji T3 są dostępne tylko do odczytu, dopóki nie uda się ich odświeżyć.",
     "figure": {
       "alt": "Strona Work w Dev: lista zgłoszeń z etapem, agentem i sesjami, które nad nimi pracują, oraz pull requestem. Dwa zgłoszenia na górze są oznaczone jako Needs you.",
       "caption": "Work wymienia rozwijane zgłoszenia. Te, które czekają na ciebie, są pierwsze."

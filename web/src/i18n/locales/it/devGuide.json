@@ -44,7 +44,7 @@
       "Guarda <strong>Aspetta te</strong> nel menu, o la fase <strong>Aspetta te</strong> nell’elenco. Quei ticket aspettano una risposta che puoi dare solo tu.",
       "Apri una riga per vedere lo sviluppo di quel ticket."
     ],
-    "allSessions": "Sotto l’elenco dei ticket, <strong>Sessioni T3</strong> mostra le tue sessioni T3 Code da ogni computer che le espone, con computer, badge del progetto, colore dello stato, numero di PR e icona del modello per ogni riga. Quando un computer è offline, il suo ultimo elenco resta qui. Se un elenco di sessioni non si carica sul web, scegli Riprova. Le sessioni già caricate restano visibili.",
+    "allSessions": "Sotto l’elenco dei ticket, <strong>Sessioni T3</strong> mostra le tue sessioni T3 Code da ogni computer che le espone, con computer, badge del progetto, colore dello stato, numero di PR e icona del modello per ogni riga. Quando un computer è offline, il suo ultimo elenco resta qui. Se un elenco di sessioni non si carica sul web, scegli Riprova. Le sessioni già caricate restano visibili. Gli elenchi salvati delle sessioni T3 restano in sola lettura fino al successivo aggiornamento riuscito.",
     "figure": {
       "alt": "La pagina Lavoro di Dev: un elenco di ticket con la fase, l’agente e le sessioni che ci lavorano e la pull request. Due ticket in alto sono contrassegnati Aspetta te.",
       "caption": "Lavoro elenca i ticket in sviluppo. Quelli che aspettano te vengono prima."

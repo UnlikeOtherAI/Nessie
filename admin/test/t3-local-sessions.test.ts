@@ -1,4 +1,4 @@
-import { resumeT3Lists } from '../src/lib/resume-t3-lists'
+import { displayT3Lists, resumeT3Lists } from '../src/lib/resume-t3-lists'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { T3LocalSessionRow, T3SessionList } from '@nessie/schemas'
@@ -81,6 +81,16 @@ test('partitionT3Sessions preserves T3 mobile sections, sorting, project badges 
   assert.equal(formatT3RelativeTime('2026-12-15T00:09:00.000Z', now), '1m')
   assert.equal(formatT3RelativeTime('2026-12-14T21:10:00.000Z', now), '3h')
   assert.equal(formatT3WorkingDuration('2026-12-15T00:04:00.000Z', now), '6m')
+})
+
+test('a failed refresh leaves saved T3 rows readable without changing the live response', () => {
+  const feed = list('Maxis', 'env', [])
+  const live = { ...row('current', '2026-12-13T17:02:00.000Z'), canOrganize: true }
+  feed.snapshot!.rows.push(live)
+  const projected = displayT3Lists([feed, { ...feed, snapshot: null }])
+  assert.deepEqual(projected[0]?.snapshot?.rows, [{ ...live, canOrganize: false }])
+  assert.equal(projected[1]?.snapshot, null)
+  assert.equal(feed.snapshot!.rows[0]?.canOrganize, true)
 })
 
 test('the last known sessions stay until the computer reports again, without retaining write access', () => {
