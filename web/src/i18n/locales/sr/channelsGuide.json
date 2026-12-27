@@ -91,7 +91,7 @@
     "steps": [
       "Pritisnite <strong>Odgovori u niti</strong> na poruci. Otvara se panel <strong>Nit</strong>.",
       "Napišite odgovor. Da se prikaže i u kanalu, označite <strong>Takođe pošalji u</strong> i naziv kanala. Izbor se čuva uz nacrt odgovora i poništava nakon slanja.",
-      "Pošaljite odgovor. Traka ispod prve poruke pokazuje koliko ima odgovora i kada je stigao poslednji. Ako isporuka nije potvrđena, pokušajte ponovo da pošaljete odgovor istim osobama."
+      "Pošaljite odgovor. Traka ispod prve poruke pokazuje koliko ima odgovora i kada je stigao poslednji. Ako isporuka nije potvrđena, pokušajte ponovo da pošaljete odgovor istim osobama. U veb-verziji zakasnela potvrda isporuke neće izbrisati vaš sledeći nacrt niti ponovo otvoriti razgovor koji ste zatvorili."
     ],
     "items": [
       "Pratite nit čim napišete njenu prvu poruku, odgovorite u njoj ili budete pomenuti u njoj.",

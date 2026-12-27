@@ -91,7 +91,7 @@
     "steps": [
       "Pri správe stlačte <strong>Odpovedať vo vlákne</strong>. Otvorí sa panel <strong>Vlákno</strong>.",
       "Napíšte odpoveď. Ak sa má zobraziť aj v kanáli, zaškrtnite <strong>Odoslať aj do</strong> a potom názov kanála. Voľba sa uloží s rozpísanou odpoveďou a po odoslaní sa zruší.",
-      "Odošlite odpoveď. Lišta pod prvou správou ukazuje, koľko je odpovedí a kedy prišla posledná. Ak doručenie nie je potvrdené, skúste odpoveď odoslať znova tým istým príjemcom."
+      "Odošlite odpoveď. Lišta pod prvou správou ukazuje, koľko je odpovedí a kedy prišla posledná. Ak doručenie nie je potvrdené, skúste odpoveď odoslať znova tým istým príjemcom. Vo webovej verzii oneskorené potvrdenie o doručení nevymaže váš ďalší koncept ani znova neotvorí čet, ktorý ste zatvorili."
     ],
     "items": [
       "Vlákno sledujete, keď v ňom napíšete prvú správu, odpoviete alebo ste v ňom označený.",

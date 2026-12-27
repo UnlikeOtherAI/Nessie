@@ -3,6 +3,38 @@ import { ADMIN_URL } from '../navigation/lib/config.mjs'
 
 const replyId = '10000000-0000-4000-8000-000000000008'
 
+const checkLateReceipt = async (page, surface) => {
+  await page.goto(`${ADMIN_URL}/e2e/reply-broadcast/index.html?surface=${surface}&delivery=handoff`)
+  const editor = page.locator('[contenteditable="true"]').first()
+  const copy = page.getByRole('checkbox', { name: /Also send to/i })
+  await copy.press('Space')
+  await editor.fill('First reply.')
+  await editor.press('Enter')
+  await page.waitForFunction(() => window.__replyBroadcast.requests.length === 1)
+  assert.equal(await page.evaluate(() => window.__replyBroadcast.requests[0].alsoSendToChannel), true)
+
+  // Another view of this thread sees the server row before the POST answers.
+  await page.evaluate(() => window.__replyBroadcast.switchSurface())
+  await page.getByRole('heading', { name: surface === 'inbox' ? '#design' : 'Threads', exact: true }).waitFor()
+  await copy.waitFor()
+  await page.evaluate(() => window.__replyBroadcast.refreshHistory())
+  await page.locator('[data-message-id="10000000-0000-4000-8000-000000000010"]').first().waitFor()
+  await page.waitForFunction(() => document.querySelector('input[type="checkbox"]')?.disabled === false)
+  assert.equal(await copy.isChecked(), false)
+  const next = 'Save this for the next review.'
+  await copy.press('Space')
+  await editor.fill(next)
+  await page.waitForFunction(text => Object.entries(localStorage).some(([key, value]) =>
+    key.includes(':draft:reply:') && JSON.parse(value).text === text && JSON.parse(value).alsoSendToChannel), next)
+  await page.evaluate(() => window.__replyBroadcast.release())
+  await page.waitForFunction(() => !window.__replyBroadcast.posting)
+  assert.equal(await page.evaluate(() => window.__replyBroadcast.requests.length), 1)
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await page.waitForFunction(text => document.querySelector('[contenteditable="true"]')?.innerText.includes(text), next)
+  assert.equal(await copy.isChecked(), true, 'the first response cannot erase the next draft or its audience')
+  assert.equal(await copy.isEnabled(), true)
+}
+
 export const checkReplyActions = async (page, surface, width) => {
   const open = scenario => page.goto(
     `${ADMIN_URL}/e2e/reply-broadcast/index.html?surface=${surface}&scenario=${scenario}`,
@@ -137,4 +169,5 @@ export const checkReplyActions = async (page, surface, width) => {
     await page.getByRole('button', { name: 'Open thread', exact: true }).click()
     await page.getByRole('heading', { name: 'Review plan conversation' }).waitFor()
   }
+  await checkLateReceipt(page, surface)
 }

@@ -91,7 +91,7 @@
     "steps": [
       "Ant žinutės paspauskite <strong>Atsakyti gijoje</strong>. Atsidaro skydelis <strong>Gija</strong>.",
       "Parašykite atsakymą. Jei norite, kad jis matytųsi ir kanale, pažymėkite <strong>Taip pat siųsti į</strong> ir kanalo pavadinimą. Pasirinkimas išsaugomas su juodraščiu ir panaikinamas išsiuntus atsakymą.",
-      "Išsiųskite atsakymą. Juosta po pirmąja žinute rodo, kiek yra atsakymų ir kada atėjo paskutinis. Jei pristatymas nepatvirtintas, bandykite dar kartą siųsti atsakymą tiems patiems žmonėms."
+      "Išsiųskite atsakymą. Juosta po pirmąja žinute rodo, kiek yra atsakymų ir kada atėjo paskutinis. Jei pristatymas nepatvirtintas, bandykite dar kartą siųsti atsakymą tiems patiems žmonėms. Žiniatinklio versijoje pavėluotas pristatymo patvirtinimas neištrins kito jūsų juodraščio ir iš naujo neatvers uždaryto pokalbio."
     ],
     "items": [
       "Giją sekate, kai joje parašėte pirmą žinutę, atsakėte ar buvote paminėti.",
