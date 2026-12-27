@@ -67,7 +67,10 @@ export const TaskFieldControl = ({
           value={asString(value)}
         />
       )
-    case 'select':
+    case 'select': {
+      // A select with no matching option shows the blank row. Keep the
+      // ticket's saved label readable without offering it for new selections.
+      const retired = definition.options.find((option) => option.id === value && option.retiredAt)
       return (
         <Select
           disabled={disabled}
@@ -76,6 +79,7 @@ export const TaskFieldControl = ({
           value={asString(value)}
         >
           <option value="">—</option>
+          {retired ? <option disabled hidden value={retired.id}>{retired.label}</option> : null}
           {live.map((option) => (
             <option key={option.id} value={option.id}>
               {option.label}
@@ -83,6 +87,7 @@ export const TaskFieldControl = ({
           ))}
         </Select>
       )
+    }
     case 'multi_select': {
       // The same growing pill field as Labels, without the create row: a
       // field's options are the project's vocabulary, managed in Settings.

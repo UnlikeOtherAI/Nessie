@@ -216,7 +216,7 @@
       "Untuk pilihan, tambahkan opsinya. Aktifkan <strong>Tampilkan di kartu</strong> untuk melihat nilainya di papan."
     ],
     "after": [
-      "Jenis sebuah bidang tidak dapat diubah setelah bidang itu ada; tambahkan bidang baru sebagai gantinya. Menghapus bidang juga menghapus nilainya dari setiap tiket di proyek."
+      "Jenis sebuah bidang tidak dapat diubah setelah bidang itu ada; tambahkan bidang baru sebagai gantinya. Menghapus bidang juga menghapus nilainya dari setiap tiket di proyek. Opsi yang dinonaktifkan tetap terlihat di tiket yang menyimpannya hingga Anda menghapus atau menggantinya."
     ]
   },
   "agents": {

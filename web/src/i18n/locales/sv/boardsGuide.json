@@ -216,7 +216,7 @@
       "För ett val lägger du till alternativen. Slå på <strong>Visa på kortet</strong> för att se värdet på tavlan."
     ],
     "after": [
-      "Ett fälts typ kan inte ändras när det finns; lägg till ett nytt fält i stället. Att ta bort ett fält tar bort dess värde från varje ärende i projektet."
+      "Ett fälts typ kan inte ändras när det finns; lägg till ett nytt fält i stället. Att ta bort ett fält tar bort dess värde från varje ärende i projektet. Ett utgånget alternativ visas fortfarande på de ärenden där det sparats tills du tar bort eller ersätter det."
     ]
   },
   "agents": {

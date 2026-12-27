@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See a ticket’s saved choice after it is retired",
+  "changes": [
+    "On the web, a custom choice field keeps showing the saved label after someone retires that option in project settings. You can clear the field or choose another option."
+  ]
+}

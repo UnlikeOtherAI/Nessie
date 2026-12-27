@@ -216,7 +216,7 @@
       "Til et valg tilføjer du mulighederne. Slå <strong>Vis på kort</strong> til for at se værdien på tavlen."
     ],
     "after": [
-      "Et felts type kan ikke ændres, når det først findes; tilføj et nyt felt i stedet. Sletter du et felt, fjernes dets værdi fra alle tickets i projektet."
+      "Et felts type kan ikke ændres, når det først findes; tilføj et nyt felt i stedet. Sletter du et felt, fjernes dets værdi fra alle tickets i projektet. En udgået valgmulighed vises stadig på de opgaver, hvor den er gemt, indtil du fjerner eller erstatter den."
     ]
   },
   "agents": {

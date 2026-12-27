@@ -216,7 +216,7 @@
       "Voor een keuze voeg je de opties toe. Zet <strong>Tonen op kaart</strong> aan om de waarde op het bord te zien."
     ],
     "after": [
-      "Het type van een veld kan niet worden gewijzigd zodra het bestaat; voeg in plaats daarvan een nieuw veld toe. Een veld verwijderen haalt de waarde ervan uit elk ticket in het project."
+      "Het type van een veld kan niet worden gewijzigd zodra het bestaat; voeg in plaats daarvan een nieuw veld toe. Een veld verwijderen haalt de waarde ervan uit elk ticket in het project. Een vervallen optie blijft zichtbaar op tickets waarop deze is opgeslagen totdat je de optie verwijdert of vervangt."
     ]
   },
   "agents": {

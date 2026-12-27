@@ -216,7 +216,7 @@
       "Izvēles laukam pievienojiet variantus. Ieslēdziet <strong>Rādīt kartītē</strong>, lai redzētu vērtību dēlī."
     ],
     "after": [
-      "Lauka veidu pēc tā izveidošanas nevar mainīt; pievienojiet jaunu lauku. Lauka dzēšana noņem tā vērtību no katra projekta uzdevuma."
+      "Lauka veidu pēc tā izveidošanas nevar mainīt; pievienojiet jaunu lauku. Lauka dzēšana noņem tā vērtību no katra projekta uzdevuma. No aprites izņemta opcija joprojām ir redzama pieteikumos, kuros tā saglabāta, līdz to noņemat vai aizstājat."
     ]
   },
   "agents": {

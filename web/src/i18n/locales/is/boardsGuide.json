@@ -216,7 +216,7 @@
       "Fyrir val bætirðu við valkostunum. Kveiktu á <strong>Sýna á spjaldi</strong> til að sjá gildið á borðinu."
     ],
     "after": [
-      "Gerð reits er ekki hægt að breyta þegar hann er til; bættu frekar við nýjum reit. Ef reit er eytt er gildi hans fjarlægt af hverjum verkmiða í verkefninu."
+      "Gerð reits er ekki hægt að breyta þegar hann er til; bættu frekar við nýjum reit. Ef reit er eytt er gildi hans fjarlægt af hverjum verkmiða í verkefninu. Valmöguleiki sem tekinn hefur verið úr notkun sést áfram á þeim verkbeiðnum þar sem hann var vistaður þar til þú fjarlægir hann eða skiptir honum út."
     ]
   },
   "agents": {

@@ -216,7 +216,7 @@
       "Za izbor dodajte opcije. Uključite <strong>Prikaži na kartici</strong> da vidite vrijednost na tabli."
     ],
     "after": [
-      "Tip polja se ne može promijeniti kad postoji; umjesto toga dodajte novo polje. Brisanje polja uklanja njegovu vrijednost iz svakog tiketa u projektu."
+      "Tip polja se ne može promijeniti kad postoji; umjesto toga dodajte novo polje. Brisanje polja uklanja njegovu vrijednost iz svakog tiketa u projektu. Povućena opcija ostaje vidljiva na karticama na kojima je sačuvana dok je ne uklonite ili zamijenite."
     ]
   },
   "agents": {

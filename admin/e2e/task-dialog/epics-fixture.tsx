@@ -47,6 +47,7 @@ const EPIC = 'e0000000-0000-4000-8000-000000000001'
 const SEARCH_EPIC = 'e0000000-0000-4000-8000-000000000002'
 const MOVED_EPIC = 'e0000000-0000-4000-8000-000000000003'
 const CLOSED_EPIC = 'e0000000-0000-4000-8000-000000000004'
+const SHOP = 'e4000000-0000-4000-8000-000000000002'
 
 const types = taskTypeFixture.get(`/api/v1/tasks/projects/${PROJECT}/boards/${BOARD}/types`).types
 const typeNamed = (name: string): TaskTypeSummary => {
@@ -64,7 +65,9 @@ const ticket = (id: string, title: string, typeName: string, extra: Partial<Task
 } as unknown as TaskRecord)
 
 const epics = [
-  ticket(EPIC, 'Payments revamp', 'Epic', { status: 'in_progress' }),
+  ticket(EPIC, 'Payments revamp', 'Epic', {
+    status: 'in_progress', fieldValues: scenario === 'retired-choice' ? { [SHOP]: 'old' } : {},
+  }),
   ticket(SEARCH_EPIC, 'Search revamp', 'Epic'),
   ticket(MOVED_EPIC, 'Onboarding revamp', 'Epic'),
   ticket(CLOSED_EPIC, 'Old checkout', 'Epic', { status: 'cancelled' }),
@@ -131,6 +134,11 @@ const get = async (path: string) => {
   const url = new URL(path, location.origin)
   const route = url.pathname
   if (taskTypeFixture.handles(route)) return taskTypeFixture.get(route)
+  if (scenario === 'retired-choice' && route === `/api/v1/tasks/projects/${PROJECT}/fields`) return [{
+    id: SHOP, projectId: PROJECT, name: 'Shop', type: 'select', config: {}, position: 0, showOnCard: true,
+    options: [{ id: 'old', label: 'Old Town', retiredAt: T0 }, { id: 'other', label: 'Hill Road', retiredAt: T0 },
+      { id: 'new', label: 'Harbour Street' }],
+  }]
   if (route === '/api/v1/tasks/search') {
     if (params.has('holdSearch') && url.searchParams.get('query') === params.get('holdSearch')) {
       await new Promise<void>((resolve) => { releaseSearch = resolve })

@@ -216,7 +216,7 @@
       "En el caso de una opción, añade las opciones. Activa <strong>Mostrar en la tarjeta</strong> para ver el valor en el tablero."
     ],
     "after": [
-      "El tipo de un campo no puede cambiar una vez existe; añade un campo nuevo en su lugar. Eliminar un campo quita su valor de todos los tickets del proyecto."
+      "El tipo de un campo no puede cambiar una vez existe; añade un campo nuevo en su lugar. Eliminar un campo quita su valor de todos los tickets del proyecto. Una opción retirada sigue visible en los tickets donde se guardó hasta que la borres o la sustituyas."
     ]
   },
   "agents": {

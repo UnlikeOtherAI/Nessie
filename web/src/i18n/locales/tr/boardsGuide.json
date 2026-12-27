@@ -216,7 +216,7 @@
       "Bir seçim için seçenekleri ekleyin. Değeri panoda görmek için <strong>Kartta göster</strong>’i açın."
     ],
     "after": [
-      "Bir alanın türü var olduktan sonra değiştirilemez; bunun yerine yeni bir alan ekleyin. Bir alanı silmek, değerini projedeki her görevden kaldırır."
+      "Bir alanın türü var olduktan sonra değiştirilemez; bunun yerine yeni bir alan ekleyin. Bir alanı silmek, değerini projedeki her görevden kaldırır. Kullanımdan kaldırılan bir seçenek, siz silene veya değiştirene kadar kaydedildiği iş kayıtlarında görünür."
     ]
   },
   "agents": {

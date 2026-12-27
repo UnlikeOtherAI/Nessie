@@ -216,7 +216,7 @@
       "Për një zgjedhje, shtoni opsionet. Aktivizoni <strong>Shfaq në kartelë</strong> për ta parë vlerën në tabelë."
     ],
     "after": [
-      "Lloji i një fushe nuk mund të ndryshojë pasi ekziston; shtoni një fushë të re. Fshirja e një fushe heq vlerën e saj nga çdo biletë e projektit."
+      "Lloji i një fushe nuk mund të ndryshojë pasi ekziston; shtoni një fushë të re. Fshirja e një fushe heq vlerën e saj nga çdo biletë e projektit. Një opsion i hequr nga lista mbetet i dukshëm në biletat ku është ruajtur derisa ta fshish ose ta zëvendësosh."
     ]
   },
   "agents": {

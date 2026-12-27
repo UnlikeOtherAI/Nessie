@@ -229,6 +229,24 @@ const childProofs = async ({ context, settled, shot, width }) => {
   await page.close()
 }
 
+const retiredChoice = async (context) => {
+  for (const replacement of ['new', '']) {
+    const page = await open(context, 'retired-choice')
+    const shop = page.getByRole('combobox', { name: 'Shop', exact: true })
+    assert.equal(await shop.inputValue(), 'old', 'the saved option is still selected after retirement')
+    const saved = shop.locator('option:checked')
+    assert.equal(await saved.textContent(), 'Old Town')
+    assert.equal(await saved.isDisabled(), true)
+    assert.equal(await shop.locator('option[value="other"]').count(), 0)
+    assert.equal(await page.evaluate(() => window.epicsFixture.calls.some(call => call.method === 'PATCH')), false)
+    await shop.selectOption(replacement)
+    const edit = await waitForWrite(page, 'PATCH', `/api/v1/tasks/${EPIC}`)
+    assert.deepEqual(edit.body.fieldValues, { 'e4000000-0000-4000-8000-000000000002': replacement || null })
+    assert.equal(await shop.locator('option[value="old"]').count(), 0, 'the retired choice cannot be added back')
+    await page.close()
+  }
+}
+
 export const runEpicProofs = async ({ browser, routeBytes, settled, shot }) => {
   for (const [width, height] of [[1280, 1000], [390, 844]]) {
     const context = await browser.newContext({ hasTouch: width < 768, viewport: { height, width } })
@@ -236,6 +254,7 @@ export const runEpicProofs = async ({ browser, routeBytes, settled, shot }) => {
     await epicProofs({ context, settled, shot, width })
     await retryEpicPages(context)
     await childProofs({ context, settled, shot, width })
+    await retiredChoice(context)
     await context.close()
   }
 }
