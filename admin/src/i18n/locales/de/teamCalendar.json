@@ -210,7 +210,8 @@
       "step5": "Sortieren Sie dieselbe Woche nach <strong>Person</strong>, <strong>Trupp</strong>, <strong>Projekt</strong>, <strong>Ort</strong> oder <strong>Fahrzeug oder Raum</strong>. Ziehen Sie eine Schicht auf einen anderen Tag oder in eine andere Zeile, um sie zu verschieben. <strong>Diese Woche kopieren</strong> plant die nächsten Wochen genauso.",
       "after1": "Nessie markiert, was einen Blick lohnt: jemand auf zwei Schichten zugleich, abwesend oder außerhalb der Arbeitszeit, eine zu kurze Fahrt, zu wenig Ruhe, ein Fahrzeug doppelt belegt oder zu wenige Leute. Es warnt nur und hält Sie nie auf.",
       "after2": "Wer eine Schicht geplant hat, wird informiert, wenn jemand darin nicht kann. Braucht eine Schicht noch Leute, kann jede Person im Team auf <strong>Diese Schicht übernehmen</strong> tippen.",
-      "after3": "Was für ein Projekt, ein Ticket oder einen Kunden geplant ist, steht auch auf der jeweiligen Seite, unter <strong>Geplant</strong>."
+      "after3": "Was für ein Projekt, ein Ticket oder einen Kunden geplant ist, steht auch auf der jeweiligen Seite, unter <strong>Geplant</strong>.",
+      "after4": "In der Tagesansicht wechseln Sie mit den Pfeilen jeweils um einen Tag. Veröffentlicht werden nur die Entwürfe für diesen Tag. Wurde der Ort gespeichert, die Schicht aber nicht, lassen Sie den gespeicherten Ort ausgewählt und versuchen Sie es erneut."
     }
   },
   "nessie": {

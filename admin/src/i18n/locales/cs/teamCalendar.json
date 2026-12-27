@@ -216,7 +216,8 @@
       "step5": "Stejný týden zobrazíte podle <strong>Osoba</strong>, <strong>Parta</strong>, <strong>Projekt</strong>, <strong>Místo</strong> nebo <strong>Vozidlo nebo místnost</strong>. Směnu přesunete přetažením na jiný den nebo do jiného řádku. <strong>Kopírovat tento týden</strong> naplánuje dalších pár týdnů stejně.",
       "after1": "Nessie označí, co stojí za pozornost: někdo na dvou směnách naráz, pryč nebo mimo pracovní dobu, cesta, která je moc krátká, málo odpočinku, dodávka rezervovaná dvakrát, nebo málo lidí. Upozorní vás a nikdy vás nezastaví.",
       "after2": "Ten, kdo směnu naplánoval, se dozví, když na ní někdo nemůže. Pokud směně ještě chybí lidé, může kdokoli v týmu stisknout <strong>Převzít tuto směnu</strong>.",
-      "after3": "Co je naplánováno pro projekt, úkol nebo zákazníka, je také na jeho vlastní stránce, v části <strong>Naplánováno</strong>."
+      "after3": "Co je naplánováno pro projekt, úkol nebo zákazníka, je také na jeho vlastní stránce, v části <strong>Naplánováno</strong>.",
+      "after4": "V denním zobrazení se šipkami posunete o jeden den. Zveřejní se jen koncepty na daný den. Pokud se místo uloží, ale směna ne, nechte uložené místo vybrané a zkuste to znovu."
     }
   },
   "nessie": {

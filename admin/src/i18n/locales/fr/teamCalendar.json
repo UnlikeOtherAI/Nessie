@@ -213,7 +213,8 @@
       "step5": "Voyez la même semaine par <strong>Personne</strong>, <strong>Équipe de terrain</strong>, <strong>Projet</strong>, <strong>Lieu</strong> ou <strong>Véhicule ou salle</strong>. Faites glisser un créneau vers un autre jour ou une autre ligne pour le déplacer. <strong>Copier cette semaine</strong> planifie les semaines suivantes de la même façon.",
       "after1": "Nessie signale ce qui mérite un coup d’œil : quelqu’un sur deux créneaux en même temps, absent ou hors de ses horaires de travail, un trajet trop court, un repos insuffisant, une camionnette prise deux fois, ou trop peu de personnes. Il vous prévient et ne vous bloque jamais.",
       "after2": "La personne qui a planifié un créneau est prévenue quand l’une des personnes concernées ne peut pas s’y rendre. Si un créneau a encore besoin de monde, chacun dans l’équipe peut appuyer sur <strong>Prendre ce créneau</strong>.",
-      "after3": "Ce qui est prévu pour un projet, un ticket ou un client figure aussi sur sa propre page, sous <strong>Prévu</strong>."
+      "after3": "Ce qui est prévu pour un projet, un ticket ou un client figure aussi sur sa propre page, sous <strong>Prévu</strong>.",
+      "after4": "En vue Jour, les flèches permettent de changer de jour. Seuls les brouillons de ce jour sont publiés. Si le lieu est enregistré mais pas le service, laissez le lieu enregistré sélectionné et réessayez."
     }
   },
   "nessie": {
