@@ -73,6 +73,7 @@ const failedFile = (canRetryIndexing: boolean, taskId: string | null = null) => 
 
 const renderInfo = async (t: test.TestContext, info: ReturnType<typeof failedFile>, options: {
   onOpenTicket?: (taskId: string, projectId: string) => void
+  readLink?: () => Promise<unknown>
 } = {}) => {
   const restoreDom = installDom()
   const container = dom.window.document.createElement('div')
@@ -86,7 +87,8 @@ const renderInfo = async (t: test.TestContext, info: ReturnType<typeof failedFil
     restoreDom()
   })
   const api = {
-    get: async (path: string) => (path.endsWith('/info') ? info : []),
+    get: async (path: string) => path.endsWith('/info') ? info
+      : path.endsWith('/public-link') && options.readLink ? options.readLink() : [],
   } as unknown as ApiClient
 
   await act(async () => {
@@ -95,11 +97,11 @@ const renderInfo = async (t: test.TestContext, info: ReturnType<typeof failedFil
         h(ApiClientProvider, { client: api },
           h(MemoryRouter, null,
             h(GetInfoDialog, {
-              ...options,
+              onOpenTicket: options.onOpenTicket,
               onClose: () => undefined,
               onRetryIndexing: () => undefined,
               open: true,
-              target: { kind: 'page', pageId: PAGE, title: 'contract.pdf' },
+              target: { kind: 'page', pageId: PAGE, title: 'contract.pdf', sharedByLink: Boolean(options.readLink) },
             }),
           ),
         ),
@@ -137,4 +139,22 @@ test('Get Info opens a ticket in the folder’s own project', async (t) => {
   assert.ok(ticket)
   ticket.click()
   assert.deepEqual(opened, [['task-3', 'project-2']])
+})
+
+test('Get Info retries the link separately and identifies email access without claiming public access', async (t) => {
+  let reads = 0
+  const body = await renderInfo(t, failedFile(false), { readLink: async () => {
+    if (++reads === 1) throw new Error('Link check failed')
+    return { canManage: true, blockedBy: null, link: { download: { mode: 'email', available: true } } }
+  } })
+  const retry = [...body.querySelectorAll('button')].find(button => button.textContent === 'Retry link check')
+  assert.ok(retry)
+  assert.doesNotMatch(body.textContent ?? '', /Only you|anyone with the link/i)
+  await act(async () => {
+    retry.click()
+    await new Promise(resolve => setTimeout(resolve, 30))
+  })
+  assert.equal(reads, 2)
+  assert.match(body.textContent ?? '', /One email recipient/)
+  assert.doesNotMatch(body.textContent ?? '', /Only you|anyone with the link|Retry link check/i)
 })

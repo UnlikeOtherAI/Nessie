@@ -290,7 +290,7 @@
       "title": "Del et dokument fra Mine dokumenter",
       "steps": [
         "Højreklik på dokumentet, filen eller mappen, og vælg <strong>Del</strong>.",
-        "Vælg <strong>Kan se</strong> for at lade dem læse og downloade det, eller <strong>Kan redigere</strong> for at lade dem ændre det også. Hvis listen over personer med adgang ikke indlæses, skal du trykke på Prøv igen. Personen får adgang, så snart du vælger vedkommende.",
+        "Vælg <strong>Kan se</strong> for at lade dem læse og downloade det, eller <strong>Kan redigere</strong> for at lade dem ændre det også. Hvis adgang eller link ikke kan kontrolleres, kan du prøve igen ved fejlmeddelelsen. Personen får adgang, så snart du vælger vedkommende.",
         "Vælg en person under <strong>Tilføj en person…</strong>.",
         "Tryk på <strong>Udført</strong>. De ser det med det samme under <strong>Delt med mig</strong>; ingen skal godkende det."
       ],

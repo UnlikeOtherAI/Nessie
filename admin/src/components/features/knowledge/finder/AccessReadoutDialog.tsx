@@ -1,4 +1,4 @@
-import { Skeleton } from '../../../primitives/Skeleton'
+import { QueryState } from '../../../shared/QueryState'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { KnowledgeAccessSummary } from '@nessie/schemas'
@@ -82,29 +82,29 @@ const ProjectMembers = ({ projectId }: { projectId: string }) => {
   const query = useProjectMembers(projectId)
   const members = query.data ?? []
 
-  if (query.isLoading) {
-    return <Skeleton label={t('readingMembers')} variant="list" />
-  }
   return (
-    <>
-      <ul className="max-h-56 overflow-y-auto">
-        {members.slice(0, MEMBER_CAP).map((member) => (
-          <PersonRow
-            displayName={member.userId === me?.user.id
-              ? t('memberNamedYou', { name: userDisplayLabel(member.displayName) })
-              : userDisplayLabel(member.displayName)}
-            key={member.userId}
-            token={token}
-            userId={member.userId}
-          />
-        ))}
-      </ul>
-      {members.length > MEMBER_CAP ? (
-        <p className="text-xs text-[color:var(--tx3)]">
-              {t('andMoreMembers', { count: members.length - MEMBER_CAP })}
-        </p>
-      ) : null}
-    </>
+    <QueryState className="py-2" errorLabel={t('accessLoadFailed')} loadingLabel={t('readingMembers')}
+      query={query} retryLabel={t('retryAccess')}>
+      {() => <>
+        <ul className="max-h-56 overflow-y-auto">
+          {members.slice(0, MEMBER_CAP).map((member) => (
+            <PersonRow
+              displayName={member.userId === me?.user.id
+                ? t('memberNamedYou', { name: userDisplayLabel(member.displayName) })
+                : userDisplayLabel(member.displayName)}
+              key={member.userId}
+              token={token}
+              userId={member.userId}
+            />
+          ))}
+        </ul>
+        {members.length > MEMBER_CAP ? (
+          <p className="text-xs text-[color:var(--tx3)]">
+            {t('andMoreMembers', { count: members.length - MEMBER_CAP })}
+          </p>
+        ) : null}
+      </>}
+    </QueryState>
   )
 }
 
@@ -171,7 +171,7 @@ export const AccessReadoutDialog = ({
     sharerName,
     projectName,
   )
-  const publicAudience = publicLinkOpens(publicLink.data)
+  const publicAudience = publicLink.isSuccess && !publicLink.isFetching && publicLinkOpens(publicLink.data)
   const teamAudience = publicAudience && access.mode === 'space' && access.visibility === 'organization'
   const explanation = pageId && access.mode === 'project' ? documentsT('publicLinks.projectMembersAccess') : readout.body
 

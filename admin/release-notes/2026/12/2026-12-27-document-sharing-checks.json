@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry document access and link checks separately",
+  "changes": [
+    "Share now tells you which check failed and lets you reload project members if the list is unavailable.",
+    "Get Info distinguishes public links, downloads for one email recipient and links that no longer open."
+  ]
+}

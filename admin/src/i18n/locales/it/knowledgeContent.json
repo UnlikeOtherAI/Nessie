@@ -17,6 +17,7 @@
     "link": "Link pubblico",
     "listFailed": "Impossibile caricare i documenti condivisi.",
     "loadFailed": "Impossibile caricare lo stato della condivisione tramite link.",
+    "retryLink": "Ricontrolla il link",
     "loading": "Caricamento del documento…",
     "loadingList": "Caricamento dei documenti condivisi…",
     "loadingPolicy": "Caricamento delle impostazioni di condivisione…",

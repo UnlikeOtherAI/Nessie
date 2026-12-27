@@ -268,7 +268,7 @@ export const ShareDialog = ({
         <div className="grid gap-1.5">
           <SectionLabel size="sm">{t('hasAccess')}</SectionLabel>
           <QueryState className="py-2" errorLabel={t('accessLoadFailed')} loadingLabel={t('readingMembers')}
-            query={accessRead}>
+            query={accessRead} retryLabel={t('retryAccess')}>
             {() => <ul>
               <li className="flex items-center gap-2 py-1">
                 <UserAvatar

@@ -51,6 +51,11 @@ test('the error block is the danger tone plus a Retry', () => {
   )
 })
 
+test('two reads on one screen can give Retry distinct names', () => {
+  assert.match(render({ query: query({ isError: true }), retryLabel: 'Retry access check' }),
+    /<button class="underline" type="button">Retry access check<\/button>/)
+})
+
 test('the empty line retains its existing geometry and tone', () => {
   assert.equal(
     render({ emptyLabel: 'No integrations registered.', isEmpty: true }),

@@ -290,7 +290,7 @@
       "title": "Zdieľajte dokument z Mojich dokumentov",
       "steps": [
         "Kliknite pravým tlačidlom na dokument, súbor alebo priečinok a zvoľte <strong>Zdieľanie</strong>.",
-        "Vyberte <strong>Môže zobraziť</strong>, aby ho mohla čítať a stiahnuť, alebo <strong>Môže upraviť</strong>, aby ho mohla meniť tiež. Ak sa zoznam ľudí s prístupom nenačíta, stlačte Skúsiť znova. Vybraná osoba získa prístup okamžite.",
+        "Vyberte <strong>Môže zobraziť</strong>, aby ho mohla čítať a stiahnuť, alebo <strong>Môže upraviť</strong>, aby ho mohla meniť tiež. Ak kontrola prístupu alebo odkazu zlyhá, skúste to znova tlačidlom vedľa chybového hlásenia. Vybraná osoba získa prístup okamžite.",
         "Vyberte osobu v <strong>Pridať osobu…</strong>.",
         "Stlačte <strong>Hotovo</strong>. Hneď ho uvidí v <strong>Zdieľané so mnou</strong>; nikto ho nemusí schváliť."
       ],

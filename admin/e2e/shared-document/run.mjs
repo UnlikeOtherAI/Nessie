@@ -301,9 +301,11 @@ try {
       await visit(admin, adminFixture(`/fixture/${audience}`))
       await see(admin, 'Shared by link')
       if (audience === 'personal') {
-        await admin.route(`**/api/v1/knowledge/pages/${PAGE}/shares`, route =>
-          route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Unavailable' } } }),
-        { times: 1 })
+        for (const read of ['shares', 'public-link']) {
+          await admin.route(`**/api/v1/knowledge/pages/${PAGE}/${read}`, route =>
+            route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Unavailable' } } }),
+          { times: 1 })
+        }
       }
       if (audience === 'team') {
         await admin.getByRole('button', { name: 'Get Info', exact: true }).click()
@@ -312,13 +314,17 @@ try {
       }
       await shareAction(admin).click()
       const modal = admin.getByRole('dialog')
+      if (audience === 'personal') {
+        await modal.getByRole('button', { name: 'Retry access check', exact: true }).waitFor()
+        await modal.getByRole('button', { name: 'Retry link check', exact: true }).click()
+      }
       await checked(modal.getByRole('switch', { name: switchName }), true)
       if (audience === 'personal') {
         const add = modal.getByRole('button', { name: 'Add a person…', exact: true })
         await modal.getByText('Couldn’t check who has access.').waitFor()
         assert.equal(await add.isDisabled(), true)
         assert.equal(await modal.getByText(/Only you/).count(), 0)
-        await modal.getByRole('button', { name: 'Retry', exact: true }).click()
+        await modal.getByRole('button', { name: 'Retry access check', exact: true }).click()
         await see(admin, 'Only you, and anyone with the link.')
         assert.equal(await add.isEnabled(), true)
       }
@@ -392,6 +398,7 @@ try {
     assert.equal((await (await updatedLink).json()).data.blockedBy, 'policy')
     const info = admin.getByRole('dialog', { name: TITLE })
     await info.getByText('Shared by link', { exact: true }).waitFor()
+    await info.getByText('This link isn’t available.', { exact: true }).waitFor()
     assert.equal(await info.getByText('Everyone on the team can see this, and so can anyone with the link.').count(), 0)
     await visit(admin, adminFixture('/admin/security?tab=document-sharing'))
     await org.getByRole('switch', { name: 'Same for every team' }).click()

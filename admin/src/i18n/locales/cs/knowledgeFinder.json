@@ -37,6 +37,7 @@
   "hasAccess": "Má přístup",
   "onlyYouSoFar": "Zatím jen vy.",
   "accessLoadFailed": "Nepodařilo se ověřit, kdo má přístup.",
+  "retryAccess": "Znovu ověřit přístup",
   "accessChangeFailed": "Přístup se nepodařilo změnit. Zkuste to znovu.",
   "dismiss": "Zavřít",
   "waiting": "Čeká",

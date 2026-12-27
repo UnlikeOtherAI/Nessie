@@ -17,6 +17,7 @@
     "link": "Lien public",
     "listFailed": "Impossible de charger les documents partagés.",
     "loadFailed": "Impossible de charger l’état du partage par lien.",
+    "retryLink": "Revérifier le lien",
     "loading": "Chargement du document…",
     "loadingList": "Chargement des documents partagés…",
     "loadingPolicy": "Chargement des paramètres de partage…",

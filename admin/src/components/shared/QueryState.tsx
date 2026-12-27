@@ -43,6 +43,8 @@ export type QueryStateProps = {
   loadingLabel: string
   loadingVariant?: SkeletonVariant
   query: QueryStateSource
+  /** Distinguish simultaneous failures with a label naming the read to retry. */
+  retryLabel?: string
 }
 
 /** Shared skeleton loading, error/retry and empty states for asynchronous content. */
@@ -55,6 +57,7 @@ export const QueryState = ({
   loadingLabel,
   loadingVariant = 'list',
   query,
+  retryLabel,
 }: QueryStateProps) => {
   const line = (tone: string) => [className, 'text-center text-sm', tone].join(' ')
 
@@ -65,7 +68,7 @@ export const QueryState = ({
   }
 
   if (query.isError) {
-    const retry = i18n.t('retry', { ns: 'common' })
+    const retry = retryLabel ?? i18n.t('retry', { ns: 'common' })
     return <ChannelPanelHost id="error" label={errorLabel} actions={[
       { id: 'error', label: errorLabel, role: 'status' },
       { id: 'retry', label: retry, role: 'retry', activate: () => void query.refetch() },

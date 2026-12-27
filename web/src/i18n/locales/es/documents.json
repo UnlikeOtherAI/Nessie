@@ -290,7 +290,7 @@
       "title": "Comparte un documento desde Mis documentos",
       "steps": [
         "Haz clic derecho en el documento, archivo o carpeta y elige <strong>Compartir</strong>.",
-        "Elige <strong>Puede ver</strong> para que pueda leerlo y descargarlo, o <strong>Puede editar</strong> para que también pueda cambiarlo. Si no se carga la lista de personas con acceso, pulsa Reintentar. La persona obtiene acceso en cuanto la eliges.",
+        "Elige <strong>Puede ver</strong> para que pueda leerlo y descargarlo, o <strong>Puede editar</strong> para que también pueda cambiarlo. Si hay un error, pulsa Volver a comprobar el acceso o Volver a comprobar el enlace. La persona obtiene acceso en cuanto la eliges.",
         "Elige una persona en <strong>Añadir una persona…</strong>.",
         "Pulsa <strong>Listo</strong>. Lo ve de inmediato en <strong>Compartidos conmigo</strong>; nadie tiene que aprobarlo."
       ],

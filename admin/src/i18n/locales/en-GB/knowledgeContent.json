@@ -17,6 +17,7 @@
     "link": "Public link",
     "listFailed": "Couldn’t load shared documents.",
     "loadFailed": "Couldn’t load link sharing.",
+    "retryLink": "Retry link check",
     "loading": "Loading document…",
     "loadingList": "Loading shared documents…",
     "loadingPolicy": "Loading document sharing settings…",

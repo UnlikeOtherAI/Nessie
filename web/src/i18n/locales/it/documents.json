@@ -290,7 +290,7 @@
       "title": "Condividere un documento da I miei Documenti",
       "steps": [
         "Fai clic destro sul documento, file o cartella e scegli <strong>Condividi</strong>.",
-        "Scegli <strong>Può visualizzare</strong> per permettere di leggerlo e scaricarlo, oppure <strong>Può modificare</strong> per permettere anche di cambiarlo. Se l’elenco delle persone con accesso non si carica, premi Riprova. La persona ottiene l’accesso appena la selezioni.",
+        "Scegli <strong>Può visualizzare</strong> per permettere di leggerlo e scaricarlo, oppure <strong>Può modificare</strong> per permettere anche di cambiarlo. In caso di errore, premi Ricontrolla gli accessi o Ricontrolla il link. La persona ottiene l’accesso appena la selezioni.",
         "Scegli una persona in <strong>Aggiungi una persona…</strong>.",
         "Premi <strong>Fine</strong>. Lo vedono subito in <strong>Condivisi con me</strong>; nessuno deve approvarlo."
       ],

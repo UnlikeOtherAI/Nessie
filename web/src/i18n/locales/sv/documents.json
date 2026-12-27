@@ -290,7 +290,7 @@
       "title": "Dela ett dokument från Mina dokument",
       "steps": [
         "Högerklicka på dokumentet, filen eller mappen och välj <strong>Dela</strong>.",
-        "Välj <strong>Kan visa</strong> för att låta dem läsa och ladda ner det, eller <strong>Kan redigera</strong> för att låta dem ändra det också. Om listan över personer med åtkomst inte läses in trycker du på Försök igen. Personen får åtkomst så fort du väljer den.",
+        "Välj <strong>Kan visa</strong> för att låta dem läsa och ladda ner det, eller <strong>Kan redigera</strong> för att låta dem ändra det också. Om kontrollen av åtkomst eller länk misslyckas kan du försöka igen bredvid felmeddelandet. Personen får åtkomst så fort du väljer den.",
         "Välj en person i <strong>Lägg till en person…</strong>.",
         "Tryck på <strong>Klar</strong>. De ser det direkt under <strong>Delat med mig</strong>; ingen behöver godkänna det."
       ],

@@ -17,6 +17,7 @@
     "link": "Veřejný odkaz",
     "listFailed": "Sdílené dokumenty se nepodařilo načíst.",
     "loadFailed": "Stav sdílení se nepodařilo načíst.",
+    "retryLink": "Znovu ověřit odkaz",
     "loading": "Načítání dokumentu…",
     "loadingList": "Načítání sdílených dokumentů…",
     "loadingPolicy": "Načítání nastavení sdílení dokumentů…",
