@@ -248,12 +248,47 @@ const closedEpicProofs = async (context) => {
     for (const name of ['Add ticket', 'Add existing…']) {
       assert.equal(await section.getByRole('button', { name, exact: true }).count(), acceptsTickets ? 1 : 0, state)
     }
-    assert.equal(await card.getByRole('button', { name: 'Move down', exact: true }).count(), acceptsTickets ? 1 : 0)
+    assert.equal(await card.getByRole('button', { name: 'Move Card form down', exact: true }).count(), acceptsTickets ? 1 : 0)
     await card.locator('[data-task-epic-remove]').click()
     assert.deepEqual((await waitForWrite(page, 'PATCH', `/api/v1/tasks/${CHILD}`)).body, { parentTaskId: null })
     await card.waitFor({ state: 'detached' })
     await page.close()
   }
+}
+
+const reorderProofs = async (context) => {
+  const page = await open(context, 'epic&epicState=done&reorder=retry')
+  const section = page.locator('[data-task-epic-children]')
+  const rows = section.locator('[data-task-epic-ticket]')
+  const move = name => section.getByRole('button', { name, exact: true })
+  const titleAt = (index, title) => rows.nth(index).getByText(title, { exact: true }).waitFor()
+  await titleAt(0, 'Card form')
+  assert.equal(await move('Move Card form up').isDisabled(), true)
+  await move('Move Card form down').click()
+  await rows.first().getByRole('alert').waitFor()
+  assert.equal(await rows.nth(1).getByRole('alert').count(), 0, 'report on the row that requested the move')
+  await move('Move Card form down').press('Enter')
+  await titleAt(1, 'Card form')
+  await titleAt(0, 'Payments step 2')
+  assert.equal(await rows.getByRole('alert').count(), 0)
+  await move('Move Card form up').click()
+  await titleAt(0, 'Card form')
+  assert.equal(await move('Move Payments step 25 down').isDisabled(), true)
+  await section.getByRole('button', { name: 'Show more tickets' }).click()
+  await titleAt(29, 'Payments step 30')
+  await move('Move Payments step 25 down').click()
+  await titleAt(24, 'Payments step 26')
+  await titleAt(25, 'Payments step 25')
+  await titleAt(29, 'Payments step 30')
+  const ids = await rows.evaluateAll(elements => elements.map(row => row.dataset.taskEpicTicket))
+  assert.equal(new Set(ids).size, 30)
+  const moves = (await page.evaluate(() => window.epicsFixture.calls)).filter(call => call.method !== 'GET')
+  assert.equal(moves.length, 4)
+  assert.deepEqual(moves[0], moves[1])
+  assert.deepEqual(moves[3], {
+    method: 'POST', path: `/api/v1/tasks/${ids[24]}/group`, body: { parentTaskId: EPIC, beforeTaskId: ids[25] },
+  })
+  await page.close()
 }
 
 const dependencyProofs = async (context) => {
@@ -331,6 +366,7 @@ export const runEpicProofs = async ({ browser, routeBytes, settled, shot }) => {
     await retryEpicPages(context)
     await childProofs({ context, settled, shot, width })
     await closedEpicProofs(context)
+    await reorderProofs(context)
     await dependencyProofs(context)
     await retiredChoice(context)
     await context.close()

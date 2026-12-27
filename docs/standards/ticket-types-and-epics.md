@@ -96,6 +96,12 @@ page replaces the rows in order. Only an appended page excludes IDs already
 on screen. The `epic-retry` and `epic-denied` ticket dialog scenes exercise
 both recovery paths. The native Projects checks cover replacement and overlap.
 
+Use the arrows in the epic dialog or the ticket's menu on mobile to swap
+adjacent loaded tickets. Move up puts this ticket before its predecessor.
+Move down puts the next ticket before this one. Never append past an unread
+page. Reread the visible pages with fresh cursors after the write. If a move
+fails, the web dialog shows the error beside the ticket the person chose.
+
 ## The List view
 
 - `BoardListView` (`?view=list`, no drag): `buildBoardListTree` orders top-level by column + board read, children by `parentPosition` then id (unranked after ranked). Omitted/unmatched epics render muted as context rows (*Shown for the tickets under it*).

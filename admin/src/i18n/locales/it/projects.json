@@ -360,6 +360,8 @@
     "epicChildrenAddExisting": "Aggiungi esistente…",
     "epicChildrenNoneFree": "Ogni ticket di questa board è già in un epic.",
     "epicChildrenRemove": "Rimuovi dall’epic",
+    "epicChildrenMoveUp": "Sposta {{title}} su",
+    "epicChildrenMoveDown": "Sposta {{title}} giù",
     "epicChildrenRemoveNamed": "Rimuovi “{{title}}” da questo epic",
     "epicChildrenLoading": "Caricamento dei ticket…",
     "epicChildrenLoadError": "Impossibile caricare i ticket di questo epic.",

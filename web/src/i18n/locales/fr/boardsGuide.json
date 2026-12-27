@@ -181,7 +181,7 @@
     ],
     "items": [
       "Pour placer un ticket dans un epic, choisissez l’<strong>Epic</strong> dans le ticket, ou faites glisser sa carte sur la carte de l’epic. Saisissez au moins deux caractères ou un numéro de ticket, puis choisissez parmi les nouveaux résultats.",
-      "Un epic affiche <strong>Tickets de cet epic</strong> et le nombre de ceux qui sont terminés. <strong>Ajouter un ticket</strong> en crée un nouveau à l’intérieur ; <strong>Ajouter un existant…</strong> importe un ticket déjà présent sur le tableau. Les tickets se chargent par groupes de 25. Si la page suivante ne se charge pas, réessayez en bas de la liste.",
+      "Un epic affiche <strong>Tickets de cet epic</strong> et le nombre de ceux qui sont terminés. <strong>Ajouter un ticket</strong> en crée un nouveau à l’intérieur ; <strong>Ajouter un existant…</strong> importe un ticket déjà présent sur le tableau. Les tickets se chargent par groupes de 25. Si la page suivante ne se charge pas, réessayez en bas de la liste. Pour déplacer un ticket vers le haut ou le bas, utilisez les flèches à côté du ticket ou ouvrez son menu sur votre téléphone.",
       "Un epic ne peut pas se trouver à l’intérieur d’un autre epic. Vous ne pouvez pas ajouter de tickets à un epic en échec, annulé ou archivé."
     ]
   },

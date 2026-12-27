@@ -56,13 +56,22 @@ export const TaskEpicChildrenSection = ({
   const retryNext = children.isFetchNextPageError && !accessLost
   const setEpic = useSetTicketEpic()
   const group = useGroupTask()
-  const reorder = (ticketId: string, beforeTaskId: string | null) => {
+  const [refusal, setRefusal] = useState<{ ticketId: string | null; message: string } | null>(null)
+  const moving = setEpic.isPending || group.isPending
+  const ticketTitle = (ticket: TaskRecord) => ticket.title ?? ticket.purpose ?? t('task.untitled')
+  const reorder = (index: number, offset: -1 | 1) => {
+    const ticket = children.tickets[index]
+    const neighbor = children.tickets[index + offset]
+    if (!ticket || !neighbor || moving) return
+    // Down puts the next sibling before this row. Appending could skip unloaded
+    // tickets. A refusal still belongs to the row whose button was pressed.
+    const first = offset === 1 ? neighbor : ticket
+    const second = offset === 1 ? ticket : neighbor
     setRefusal(null)
-    group.mutate({ taskId: ticketId, parentTaskId: epicId, beforeTaskId }, {
-      onError: (cause) => setRefusal({ ticketId, message: formErrorMessage(cause, t('ticketGrouping.failed')) }),
+    group.mutate({ taskId: first.id, parentTaskId: epicId, beforeTaskId: second.id }, {
+      onError: (cause) => setRefusal({ ticketId: ticket.id, message: formErrorMessage(cause, t('ticketGrouping.failed')) }),
     })
   }
-  const [refusal, setRefusal] = useState<{ ticketId: string | null; message: string } | null>(null)
 
   const write = (ticketId: string, parentTaskId: string | null) => {
     setRefusal(null)
@@ -88,7 +97,7 @@ export const TaskEpicChildrenSection = ({
         {canGroup ? (
           <div className="flex flex-wrap gap-2">
             <TicketSearchPicker
-              disabled={!boardId || setEpic.isPending || group.isPending}
+              disabled={!boardId || moving}
               emptyLabel={t('taskDialog.epicChildrenNoneFree')}
               label={t('taskDialog.epicChildrenAddExisting')}
               onPick={(ticket) => { if (ticket) write(ticket.id, epicId) }}
@@ -101,6 +110,7 @@ export const TaskEpicChildrenSection = ({
             <button
               className="admin-button admin-button-secondary admin-button-compact gap-1.5"
               data-task-epic-add
+              disabled={moving}
               onClick={onAddTicket}
               type="button"
             >
@@ -130,7 +140,7 @@ export const TaskEpicChildrenSection = ({
                 >
                   {ticket.type ? <TaskTypeMark type={ticket.type} /> : null}
                   <TicketKey ticketKey={ticket.key} />
-                  <span className="min-w-0 flex-1 truncate">{ticket.title ?? ticket.purpose ?? t('task.untitled')}</span>
+                  <span className="min-w-0 flex-1 truncate">{ticketTitle(ticket)}</span>
                   <span className="shrink-0 text-xs text-[color:var(--tx3)]">{statusLabel(ticket.status, t)}</span>
                 </Link>
                 <span className="ml-auto flex shrink-0 items-center gap-2">
@@ -138,24 +148,24 @@ export const TaskEpicChildrenSection = ({
                   <TicketAssigneePill className="max-w-[9rem]" task={ticket} />
                   {canGroup ? <span className="flex items-center">
                     <button
-                      aria-label={t('ticketGrouping.moveUp')} className="admin-button admin-button-secondary h-11 w-11 !p-0"
-                      disabled={index === 0 || group.isPending} type="button"
-                      onClick={() => reorder(ticket.id, children.tickets[index - 1]?.id ?? null)}
+                      aria-label={t('taskDialog.epicChildrenMoveUp', { title: ticketTitle(ticket) })}
+                      className="admin-button admin-button-secondary h-11 w-11 !p-0"
+                      disabled={index === 0 || moving} type="button"
+                      onClick={() => reorder(index, -1)}
                     >↑</button>
                     <button
-                      aria-label={t('ticketGrouping.moveDown')} className="admin-button admin-button-secondary h-11 w-11 !p-0"
-                      disabled={index === children.tickets.length - 1 || group.isPending} type="button"
-                      onClick={() => reorder(children.tickets[index + 1]!.id, ticket.id)}
+                      aria-label={t('taskDialog.epicChildrenMoveDown', { title: ticketTitle(ticket) })}
+                      className="admin-button admin-button-secondary h-11 w-11 !p-0"
+                      disabled={index === children.tickets.length - 1 || moving} type="button"
+                      onClick={() => reorder(index, 1)}
                     >↓</button>
                   </span> : null}
                   {canEdit ? (
                     <button
-                      aria-label={t('taskDialog.epicChildrenRemoveNamed', {
-                        title: ticket.title ?? ticket.purpose ?? t('task.untitled'),
-                      })}
+                      aria-label={t('taskDialog.epicChildrenRemoveNamed', { title: ticketTitle(ticket) })}
                       className="admin-button admin-button-secondary admin-button-compact"
                       data-task-epic-remove
-                      disabled={setEpic.isPending || group.isPending}
+                      disabled={moving}
                       onClick={() => write(ticket.id, null)}
                       type="button"
                     >

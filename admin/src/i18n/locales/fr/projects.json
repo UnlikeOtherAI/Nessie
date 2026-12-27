@@ -360,6 +360,8 @@
     "epicChildrenAddExisting": "Ajouter un ticket existant…",
     "epicChildrenNoneFree": "Chaque ticket de ce tableau est déjà dans un epic.",
     "epicChildrenRemove": "Retirer de l’epic",
+    "epicChildrenMoveUp": "Déplacer {{title}} vers le haut",
+    "epicChildrenMoveDown": "Déplacer {{title}} vers le bas",
     "epicChildrenRemoveNamed": "Retirer « {{title}} » de cet epic",
     "epicChildrenLoading": "Chargement des tickets…",
     "epicChildrenLoadError": "Impossible de charger les tickets de cet epic.",

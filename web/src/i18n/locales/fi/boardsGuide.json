@@ -181,7 +181,7 @@
     ],
     "items": [
       "Lisätäksesi tiketin epiciin valitse tiketistä <strong>Epic</strong>, tai vedä sen kortti epicin kortin päälle. Kirjoita vähintään kaksi merkkiä tai tiketin numero ja valitse uusista tuloksista.",
-      "Epic näyttää <strong>Tämän epicin tiketit</strong> ja kuinka monta niistä on valmiina. <strong>Lisää tiketti</strong> luo uuden sen sisälle; <strong>Lisää olemassa oleva…</strong> tuo taululla jo olevan tiketin. Tiketit ladataan 25 kerrallaan. Jos seuraava sivu ei lataudu, yritä uudelleen luettelon lopussa.",
+      "Epic näyttää <strong>Tämän epicin tiketit</strong> ja kuinka monta niistä on valmiina. <strong>Lisää tiketti</strong> luo uuden sen sisälle; <strong>Lisää olemassa oleva…</strong> tuo taululla jo olevan tiketin. Tiketit ladataan 25 kerrallaan. Jos seuraava sivu ei lataudu, yritä uudelleen luettelon lopussa. Siirrä tikettiä ylös tai alas sen vieressä olevilla nuolilla tai avaa puhelimessa tiketin valikko.",
       "Epic ei voi olla toisen epicin sisällä. Epäonnistuneeseen, peruttuun tai arkistoituun epiciin ei voi lisätä tikettejä."
     ]
   },

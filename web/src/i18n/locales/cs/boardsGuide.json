@@ -181,7 +181,7 @@
     ],
     "items": [
       "Chcete-li úkol zařadit do epicu, zvolte <strong>Epic</strong> v úkolu, nebo přetáhněte jeho kartu na kartu epicu. Zadejte alespoň dva znaky nebo číslo úkolu a vyberte z nových výsledků.",
-      "Epic zobrazuje <strong>Úkoly v tomto epicu</strong> a kolik z nich je hotovo. <strong>Přidat úkol</strong> v něm vytvoří nový; <strong>Přidat existující…</strong> přidá úkol, který už je na nástěnce. Úkoly se načítají po 25. Pokud se další stránka nenačte, zkuste to znovu na konci seznamu.",
+      "Epic zobrazuje <strong>Úkoly v tomto epicu</strong> a kolik z nich je hotovo. <strong>Přidat úkol</strong> v něm vytvoří nový; <strong>Přidat existující…</strong> přidá úkol, který už je na nástěnce. Úkoly se načítají po 25. Pokud se další stránka nenačte, zkuste to znovu na konci seznamu. Pokud chcete úkol posunout nahoru nebo dolů, použijte šipky vedle něj nebo na telefonu otevřete jeho nabídku.",
       "Epic nemůže být uvnitř jiného epicu. Do neúspěšného, zrušeného nebo archivovaného epicu nelze přidávat úkoly."
     ]
   },
