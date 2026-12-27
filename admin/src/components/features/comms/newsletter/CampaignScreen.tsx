@@ -46,6 +46,7 @@ export const CampaignScreen = ({ campaignId, now, onBackToList, onEditContent, o
       campaign={campaign.data}
       key={campaign.data.id}
       now={now}
+      onBackToList={onBackToList}
       onDuplicated={onOpenCampaign}
       onOpenCampaign={onOpenCampaign}
       onOpenRecord={onOpenRecord}
@@ -56,7 +57,7 @@ export const CampaignScreen = ({ campaignId, now, onBackToList, onEditContent, o
       // A draft opened after another has its own fields to hold: nothing typed into one may land in the next.
       key={campaign.data.id}
       now={now}
-      onDeleted={onBackToList}
+      onBackToList={onBackToList}
       onDuplicated={onOpenCampaign}
       onEditContent={() => onEditContent(campaignId)}
     />

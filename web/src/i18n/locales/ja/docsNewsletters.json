@@ -11,7 +11,7 @@
     "items": [
       "<strong>Clients</strong> › <strong>ニュースレター</strong>には4つの項目があります。<strong>キャンペーン</strong>、<strong>成果</strong>、<strong>登録フォーム</strong>、<strong>設定</strong>です。",
       "完成デザインは、<strong>新しいキャンペーン</strong> › <strong>開始元</strong> › <strong>デザイン</strong>から、または、メールがまだない下書きの<strong>メールを作成</strong>から開けます。",
-      "<strong>Clients</strong> › <strong>連絡先</strong> › <strong>問い合わせフォーム</strong>には、人々がお問い合わせに使うフォームがあります。",
+      "<strong>Clients</strong> › <strong>連絡先</strong> › <strong>問い合わせフォーム</strong>には、人々がお問い合わせに使うフォームがあります。 一覧からフォームやキャンペーンを開いた場合は、画面上部の戻るボタンでその一覧に戻れます。",
       "コンタクトリストを開き、<strong>このリストにニュースレターを送信</strong>または<strong>このリストの登録フォーム</strong>を押すと、そのリストがすでに選ばれた状態になります。連絡先リストを読み込めない場合は、ダイアログを閉じずに再試行してください。入力した名前はそのまま残ります。"
     ]
   },

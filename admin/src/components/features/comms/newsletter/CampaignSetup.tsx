@@ -57,10 +57,10 @@ const DraftPictures = ({ children, content }: {
  * the people it goes to are the ones who were on the list when it was
  * scheduled.
  */
-export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditContent }: {
+export const CampaignSetup = ({ campaign, now, onBackToList, onDuplicated, onEditContent }: {
   campaign: NewsletterCampaign
   now: number
-  onDeleted: () => void
+  onBackToList: () => void
   onDuplicated: (id: string) => void
   onEditContent: () => void
 }) => {
@@ -145,7 +145,7 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
     <DraftPictures content={campaign.content}>
       {(pictureUrl) => (
         <>
-          <ScreenHeader actions={actions} onBack={() => undefined}
+          <ScreenHeader actions={actions} onBack={onBackToList}
             rename={{ label: t('rename.label'), maxLength: NEWSLETTER_LIMITS.nameCharacters, onRename: title.rename }}
             title={title.name} />
           <PageBody className="gap-5">
@@ -247,7 +247,7 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
           <DuplicateCampaignDialog campaign={dialog === 'duplicate' ? campaign : null} onClose={() => setDialog(null)}
             onDuplicated={(id) => { setDialog(null); onDuplicated(id) }} />
           <DeleteCampaignDialog campaign={dialog === 'delete' ? campaign : null} onClose={() => setDialog(null)}
-            onDeleted={() => { setDialog(null); onDeleted() }} />
+            onDeleted={() => { setDialog(null); onBackToList() }} />
           <EmailPreviewDialog
             email={{
               content: campaign.content, fromName: campaign.fromName, previewText: campaign.previewText,

@@ -11,7 +11,7 @@
     "items": [
       "<strong>Clients</strong> › <strong>Newsletter</strong> comporte quatre lignes : <strong>Campagnes</strong>, <strong>Performances</strong>, <strong>Formulaires d’inscription</strong> et <strong>Réglages</strong>.",
       "Les modèles terminés s’ouvrent depuis <strong>Nouvelle campagne</strong> › <strong>Partir de</strong> › <strong>Modèles</strong>, et depuis <strong>Rédiger l’e-mail</strong> sur un brouillon qui n’a pas encore d’e-mail.",
-      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Formulaires de contact</strong> regroupe les formulaires par lesquels les personnes vous écrivent.",
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Formulaires de contact</strong> regroupe les formulaires par lesquels les personnes vous écrivent. Si vous avez ouvert un formulaire ou une campagne depuis une liste, utilisez le bouton de retour en haut de la page pour revenir à cette liste.",
       "Ouvrez une liste de contacts et appuyez sur <strong>Envoyer une newsletter à cette liste</strong> ou <strong>Formulaire d’inscription pour cette liste</strong> : la liste est déjà choisie. Si les listes de contacts ne se chargent pas, réessayez sans fermer la fenêtre. Le nom saisi reste en place."
     ]
   },

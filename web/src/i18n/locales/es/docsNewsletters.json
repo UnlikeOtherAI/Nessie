@@ -11,7 +11,7 @@
     "items": [
       "<strong>Clientes</strong> › <strong>Boletín</strong> tiene cuatro filas: <strong>Campañas</strong>, <strong>Rendimiento</strong>, <strong>Formularios de suscripción</strong> y <strong>Ajustes</strong>.",
       "Los diseños terminados se abren desde <strong>Nueva campaña</strong> › <strong>Empezar desde</strong> › <strong>Diseños</strong> y desde <strong>Escribir el correo</strong> en un borrador que aún no tiene correo.",
-      "<strong>Clientes</strong> › <strong>Contactos</strong> › <strong>Formularios de contacto</strong> contiene los formularios a través de los que te escriben las personas.",
+      "<strong>Clientes</strong> › <strong>Contactos</strong> › <strong>Formularios de contacto</strong> contiene los formularios a través de los que te escriben las personas. Si abriste un formulario o una campaña desde una lista, usa el botón de volver de la parte superior para regresar a esa lista.",
       "Abre una lista de contactos y pulsa <strong>Enviar un boletín a esta lista</strong> o <strong>Formulario de suscripción para esta lista</strong>, y la lista ya estará elegida. Si no se cargan las listas de contactos, vuelve a intentarlo sin cerrar la ventana. Se conserva el nombre que has escrito."
     ]
   },

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { verifyCampaignBack } from './detail-back.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
@@ -285,6 +286,7 @@ try {
     }
 
     if (flow) {
+      if (width >= 768) await verifyCampaignBack(tab, open, see, DRAFT, OCTOBER)
       await verifyListRecovery(tab, open, 'campaign')
       for (const conflict of [false, true]) {
         await open(tab, `${BLANK}/content`, 'designer=0&state=saving-content' + (conflict ? ',conflict' : ''))
