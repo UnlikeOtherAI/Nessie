@@ -1076,8 +1076,8 @@
         "detail": "Mark threads read or unread, flag, archive, move, label, or move to trash, and prepare rich Gmail or Microsoft 365 drafts on the mailboxes you tick below. Cannot send mail."
       },
       "mail_send": {
-        "label": "Send mail with Undo Send",
-        "detail": "Queue outgoing emails from the mailboxes you tick below through Nessie’s 15-second Undo Send hold across Gmail, Microsoft 365, and SMTP."
+        "label": "Send mail",
+        "detail": "Send from the selected mailboxes. Clients channels also require “Message customers” and send immediately. For other mailboxes you have 15 seconds to undo."
       },
       "channels_read": {
         "label": "Read Channels › Inbox",
