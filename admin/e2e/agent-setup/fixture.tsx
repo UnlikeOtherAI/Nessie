@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 
 import { AgentsList } from '../../src/components/features/agents/AgentsList'
+import { ApprovalGate } from '../../src/components/features/channels/ApprovalGate'
 
 import { AgentAboutTab } from '../../src/components/features/agents/page/AgentAboutTab'
 import { AgentAdvancedTab } from '../../src/components/features/agents/page/AgentAdvancedTab'
@@ -32,7 +33,7 @@ import { ConnectionsPage } from '../../src/pages/settings/ConnectionsPage'
 import { NavigationFixtureFrame } from '../support/NavigationFixtureFrame'
 import { withModelAccountAnswers } from '../support/model-account-client'
 import { withMemoryAnswers } from './memory-client'
-import { withAgentPageAnswers } from './page-client'
+import { TEMPLATE_GATE, withAgentPageAnswers } from './page-client'
 import { KnowledgeProvider } from '../../src/components/features/knowledge/KnowledgeProvider'
 import { KnowledgeBasePage } from '../../src/pages/KnowledgeBasePage'
 import '../../src/styles.css'
@@ -115,6 +116,7 @@ const entry = (() => {
 })()
 
 const routeDefinitions = [
+  { element: framed(<ApprovalGate metadata={{ approvalGate: TEMPLATE_GATE }} />), path: '/template-approval' },
   { element: framed(<RetiredReferencesFixture />), path: '/retired-references' },
   { element: framed(<div className="h-screen"><KnowledgeProvider><KnowledgeBasePage /></KnowledgeProvider></div>),
     path: '/knowledge-base/agents/:agentId' },

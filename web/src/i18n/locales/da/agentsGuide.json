@@ -611,7 +611,7 @@
       "<strong>Rediger</strong> ændrer skabelonen. Den gemmes, mens du skriver. <strong>Arkivér</strong> trækker den tilbage. Hvis der vises en nyere version, skal du gennemgå den, før du redigerer videre. Du kan gentage et trin og markere hver gentagelse som udført for sig.",
       "<strong>Gentag efter en plan</strong> kører den med et fast antal timer. Vælg <strong>Kanal</strong> og <strong>Hver (timer)</strong>, og tryk derefter på <strong>Opret plan</strong>. Organisationsejere og administratorer kan gøre dette. Kontrollér den valgte kanal. Angiv 1,5 timer for et interval på 90 minutter.",
       "Kun organisationsejere og administratorer kan administrere delte skabeloner. Dine private skabeloner kan du selv ændre.",
-      "En agent kan foreslå en delt skabelon. Den viser <strong>foreslået af agenten</strong> og <strong>venter på godkendelse</strong>, indtil en administrator svarer på kortet i samtalen. En skabelon, den foreslår til dit private arbejde, kan bruges med det samme."
+      "En agent kan foreslå en delt skabelon. Den viser <strong>foreslået af agenten</strong> og <strong>venter på godkendelse</strong>, indtil en administrator svarer på kortet i samtalen. En skabelon, den foreslår til dit private arbejde, kan bruges med det samme. Vælg „Åbn opgaver“ på kortet for at gennemgå kladden, før du svarer."
     ]
   },
   "phoneApps": {

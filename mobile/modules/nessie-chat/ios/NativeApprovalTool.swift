@@ -91,7 +91,7 @@ struct NativeToolApproval: View {
     }
     let agent = env.approval["agentId"].text
     if gate["action"].text == "agent.todo_template.publish", UUID(uuidString: agent) != nil {
-      return (L("Open to-dos"), "/admin/agents/" + agent + "?tab=activity")
+      return (L("Open to-dos"), "/admin/agents/" + agent + "?tab=todos")
     }
     return nil
   }
