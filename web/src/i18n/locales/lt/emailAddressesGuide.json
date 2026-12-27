@@ -78,9 +78,9 @@
   "fields": {
     "title": "Nuspręskite, kokius duomenis žmonės pildo",
     "text": [
-      "Skirtuke, po <strong>Parašo laukai</strong>, pridėkite lauką, pavyzdžiui mobiliojo telefono numerį, paspausdami <strong>Pridėti lauką</strong>. <strong>Pareigos</strong> ir <strong>Telefonas</strong> pridedami iš pradžių. Pavadinkite lauką klausimu, į kurį žmonės atsakys.",
+      "Skirtuke, po <strong>Parašo laukai</strong>, pridėkite lauką, pavyzdžiui mobiliojo telefono numerį, paspausdami <strong>Pridėti lauką</strong>. <strong>Pareigos</strong> ir <strong>Telefonas</strong> pridedami iš pradžių. Pavadinkite lauką klausimu, į kurį žmonės atsakys. Jei kodas jau naudojamas, pasirinkite kitą pavadinimą. Pervadinus lauką, jo kodas ir visų atsakymai išlieka.",
       "Nessie į <code>{EMAIL}</code> įrašo adresą, iš kurio siunčiamas laiškas. Kiekvienas asmuo kitus laukus įveda skyriuje <strong>Jūsų nustatymai</strong> › <strong>Profilis</strong>. Eilutė, kurios laukai visi tušti, praleidžiama.",
-      "Šiuo metu, kai asmuo pasirašo savo laišką organizacijoje, kuri prisijungia per vienkartinį prisijungimą, <code>{FULL_NAME}</code> lieka tuščias, todėl pridėkite savo lauką vardui."
+      "Lauke <code>{FULL_NAME}</code> rodomas dabartinis vardas iš siuntėjo profilio. Jei „Nessie“ negali jo perskaityti, laukas lieka tuščias."
     ],
     "after": [
       "Pašalinus lauką, ištrinami ir visų atsakymai į jį. Tai neatšaukiama."

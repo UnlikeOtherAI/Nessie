@@ -78,9 +78,9 @@
   "fields": {
     "title": "Festlegen, welche Angaben Personen eintragen",
     "text": [
-      "Fügen Sie unter <strong>Signaturfelder</strong> auf demselben Tab mit <strong>Feld hinzufügen</strong> ein Feld hinzu, etwa eine Handynummer. <strong>Reihenfolge</strong> und <strong>Smartphone</strong> sind zum Start schon da. Benennen Sie das Feld so, wie die Frage lautet, die die Personen beantworten.",
+      "Fügen Sie unter <strong>Signaturfelder</strong> auf demselben Tab mit <strong>Feld hinzufügen</strong> ein Feld hinzu, etwa eine Handynummer. <strong>Reihenfolge</strong> und <strong>Smartphone</strong> sind zum Start schon da. Benennen Sie das Feld so, wie die Frage lautet, die die Personen beantworten. Wenn der Code schon vergeben ist, wählen Sie einen anderen Namen. Beim Umbenennen eines Feldes bleiben der Code und alle Antworten erhalten.",
       "Nessie füllt <code>{EMAIL}</code> mit der Adresse aus, von der die E-Mail gesendet wird. Jede Person trägt die anderen Felder unter <strong>Ihre Einstellungen</strong> › <strong>Profil</strong> ein. Eine Zeile, deren Felder alle leer sind, wird weggelassen.",
-      "Derzeit bleibt <code>{FULL_NAME}</code> leer, wenn eine Person ihre eigene E-Mail in einer Organisation signiert, die sich über Single Sign-on anmeldet. Legen Sie deshalb ein eigenes Feld für den Namen an."
+      "<code>{FULL_NAME}</code> zeigt den aktuellen Namen aus dem Profil der absendenden Person. Kann Nessie den Namen nicht lesen, bleibt das Feld leer."
     ],
     "after": [
       "Wenn Sie ein Feld entfernen, werden auch alle Antworten darauf gelöscht. Das lässt sich nicht rückgängig machen."

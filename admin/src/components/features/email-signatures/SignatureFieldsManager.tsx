@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { signatureFieldKeyFromLabel, type SignatureField } from '@nessie/schemas'
+import { SIGNATURE_BUILTIN_FIELD_KEYS, signatureFieldKeyFromLabel, type SignatureField } from '@nessie/schemas'
 
 import {
   useCreateSignatureField,
@@ -12,6 +12,7 @@ import { Button } from '../../primitives/Button'
 import { Icon } from '../../primitives/icons'
 import { ConfirmMutationDialog } from '../../shared/ConfirmMutationDialog'
 import { FormError } from '../../shared/FormActions'
+import { Input } from '../../shared/FormControls'
 import { SettingsGroup, SettingsRow } from '../../shared/SettingsRows'
 
 const keyChip = (key: string) => (
@@ -38,33 +39,39 @@ export const useSignatureFieldManager = (fields: SignatureField[]) => {
   const reportError = (cause: unknown) => setActionError(formErrorMessage(cause, t('fields.actionError')))
 
   const previewKey = signatureFieldKeyFromLabel(label)
-  const taken = new Set([...fields.map((field) => field.key), 'FULL_NAME', 'EMAIL'])
+  const taken = SIGNATURE_BUILTIN_FIELD_KEYS.some((key) => key === previewKey)
+    || fields.some((field) => field.key === previewKey)
+  const busy = create.isPending || update.isPending || remove.isPending
+  const canAdd = Boolean(label.trim()) && !taken && !busy
 
   const add = () => {
-    const trimmed = label.trim()
-    if (!trimmed || create.isPending) return
+    if (!canAdd) return
     setActionError(null)
-    create.mutate({ label: trimmed }, { onError: reportError, onSuccess: () => setLabel('') })
+    create.mutate({ label: label.trim() }, { onError: reportError, onSuccess: () => setLabel('') })
   }
 
   const saveLabel = (field: SignatureField) => {
     const draft = drafts[field.id]?.trim()
-    if (draft === undefined) return
-    setDrafts(({ [field.id]: _done, ...rest }) => rest)
-    if (!draft || draft === field.label) return
+    if (draft === undefined || busy) return
+    const clearDraft = () => setDrafts(({ [field.id]: _done, ...rest }) => rest)
+    if (!draft || draft === field.label) {
+      clearDraft()
+      setActionError(null)
+      return
+    }
     setActionError(null)
-    update.mutate({ fieldId: field.id, label: draft }, { onError: reportError })
+    update.mutate({ fieldId: field.id, label: draft }, { onError: reportError, onSuccess: clearDraft })
   }
 
   return {
-    t, label, setLabel, removing, setRemoving, create, update, remove, drafts, setDrafts,
-    actionError, setActionError, previewKey, taken, add, saveLabel,
+    t, label, setLabel, removing, setRemoving, busy, canAdd, remove, drafts, setDrafts,
+    actionError, previewKey, taken, add, saveLabel,
   }
 }
 
 export const SignatureFieldsManager = ({ fields }: { fields: SignatureField[] }) => {
   const {
-    t, label, setLabel, removing, setRemoving, create, remove, drafts, setDrafts,
+    t, label, setLabel, removing, setRemoving, busy, canAdd, remove, drafts, setDrafts,
     actionError, previewKey, taken, add, saveLabel,
   } = useSignatureFieldManager(fields)
   return (
@@ -79,13 +86,16 @@ export const SignatureFieldsManager = ({ fields }: { fields: SignatureField[] })
         <SettingsRow
           key={field.id}
           title={(
-            <input
+            <Input
               aria-label={t('fields.renameLabel', { label: field.label })}
-              className="admin-input admin-input-compact max-w-56"
+              className="max-w-56"
+              disabled={busy}
+              maxLength={120}
+              size="compact"
               onBlur={() => saveLabel(field)}
               onChange={(event) => setDrafts((current) => ({ ...current, [field.id]: event.target.value }))}
               onKeyDown={(event) => {
-                if (event.key === 'Enter') (event.target as HTMLInputElement).blur()
+                if (event.key === 'Enter' && !event.nativeEvent.isComposing) event.currentTarget.blur()
               }}
               value={drafts[field.id] ?? field.label}
             />
@@ -93,7 +103,7 @@ export const SignatureFieldsManager = ({ fields }: { fields: SignatureField[] })
         >
           <span className="flex items-center gap-2">
             {keyChip(field.key)}
-            <Button aria-label={t('fields.remove', { label: field.label })} compact onClick={() => setRemoving(field)}>
+            <Button aria-label={t('fields.remove', { label: field.label })} compact disabled={busy} onClick={() => setRemoving(field)}>
               <Icon name="trash" size="sm" />
             </Button>
           </span>
@@ -101,28 +111,31 @@ export const SignatureFieldsManager = ({ fields }: { fields: SignatureField[] })
       ))}
       <SettingsRow
         description={
-          label.trim() && taken.has(previewKey)
+          taken
             ? t('fields.keyTaken', { key: `{${previewKey}}` })
             : previewKey
               ? t('fields.addPreview', { key: `{${previewKey}}` })
               : t('fields.addHint')
         }
         title={(
-        <input
-          aria-label={t('fields.addLabel')}
-          className="admin-input admin-input-compact max-w-56"
-          onChange={(event) => setLabel(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') add()
-          }}
-          placeholder={t('fields.addPlaceholder')}
-          value={label}
-        />
+          <Input
+            aria-label={t('fields.addLabel')}
+            className="max-w-56"
+            disabled={busy}
+            maxLength={120}
+            size="compact"
+            onChange={(event) => setLabel(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.nativeEvent.isComposing) add()
+            }}
+            placeholder={t('fields.addPlaceholder')}
+            value={label}
+          />
         )}
       >
         <Button
           compact
-          disabled={!label.trim() || taken.has(previewKey) || create.isPending}
+          disabled={!canAdd}
           onClick={add}
           variant="primary"
         >

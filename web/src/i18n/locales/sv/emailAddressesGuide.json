@@ -78,9 +78,9 @@
   "fields": {
     "title": "Bestäm vilka uppgifter folk fyller i",
     "text": [
-      "Under <strong>Signaturfält</strong> på samma flik lägger du till ett fält, till exempel ett mobilnummer, med <strong>Lägg till fält</strong>. <strong>Befattning</strong> och <strong>Telefon</strong> finns redan från början. Ge fältet namnet på frågan personen ska svara på.",
+      "Under <strong>Signaturfält</strong> på samma flik lägger du till ett fält, till exempel ett mobilnummer, med <strong>Lägg till fält</strong>. <strong>Befattning</strong> och <strong>Telefon</strong> finns redan från början. Ge fältet namnet på frågan personen ska svara på. Välj ett annat namn om koden redan används. När du byter namn på ett fält behålls koden och allas svar.",
       "Nessie fyller i <code>{EMAIL}</code> med adressen som e-posten skickas från. Varje person skriver in de andra fälten under <strong>Dina inställningar</strong> › <strong>Profil</strong>. En rad vars fält är tomma utelämnas.",
-      "Just nu lämnas <code>{FULL_NAME}</code> tomt när en person signerar sitt eget e-postmeddelande i en organisation som loggar in med enkel inloggning (SSO), så lägg till ett eget fält för namnet."
+      "<code>{FULL_NAME}</code> visar det aktuella namnet i avsändarens profil. Om Nessie inte kan läsa namnet lämnas fältet tomt."
     ],
     "after": [
       "Om du tar bort ett fält tas allas svar på det bort också. Det går inte att ångra."

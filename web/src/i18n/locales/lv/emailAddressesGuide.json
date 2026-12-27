@@ -78,9 +78,9 @@
   "fields": {
     "title": "Izlemiet, kuras detaļas cilvēki aizpilda",
     "text": [
-      "Sadaļā <strong>Paraksta lauki</strong> tajā pašā cilnē pievienojiet lauku, piemēram, mobilā tālruņa numuru, ar <strong>Pievienot lauku</strong>. <strong>Amats</strong> un <strong>Tālrunis</strong> ir jau iestatīti. Nosauciet lauku tā, kā to jautātu cilvēkiem, kas atbildēs.",
+      "Sadaļā <strong>Paraksta lauki</strong> tajā pašā cilnē pievienojiet lauku, piemēram, mobilā tālruņa numuru, ar <strong>Pievienot lauku</strong>. <strong>Amats</strong> un <strong>Tālrunis</strong> ir jau iestatīti. Nosauciet lauku tā, kā to jautātu cilvēkiem, kas atbildēs. Ja kods jau tiek lietots, izvēlieties citu nosaukumu. Pārdēvējot lauku, tā kods un visu lietotāju atbildes saglabājas.",
       "Nessie aizpilda <code>{EMAIL}</code> ar adresi, no kuras e-pasts tiek nosūtīts. Katra persona pārējos laukus ievada sadaļā <strong>Jūsu iestatījumi</strong> › <strong>Profils</strong>. Rindu, kuras lauki visi ir tukši, izlaiž.",
-      "Pašlaik <code>{FULL_NAME}</code> paliek tukšs, kad cilvēks paraksta savu e-pastu organizācijā, kas pieslēdzas ar vienoto pieteikšanos, tāpēc pievienojiet savu lauku vārdam."
+      "Laukā <code>{FULL_NAME}</code> tiek rādīts sūtītāja profilā pašlaik norādītais vārds. Ja Nessie to nevar nolasīt, lauks paliek tukšs."
     ],
     "after": [
       "Lauka noņemšana dzēš arī visu atbildes uz to. To nevar atsaukt."

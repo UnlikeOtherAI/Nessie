@@ -78,9 +78,9 @@
   "fields": {
     "title": "Decida que dados as pessoas preenchem",
     "text": [
-      "Em <strong>Campos da assinatura</strong>, no mesmo separador, adicione um campo, como um número de telemóvel, com <strong>Adicionar campo</strong>. <strong>Cargo</strong> e <strong>Telefone</strong> já estão lá para começar. Dê ao campo o nome da pergunta que as pessoas vão responder.",
+      "Em <strong>Campos da assinatura</strong>, no mesmo separador, adicione um campo, como um número de telemóvel, com <strong>Adicionar campo</strong>. <strong>Cargo</strong> e <strong>Telefone</strong> já estão lá para começar. Dê ao campo o nome da pergunta que as pessoas vão responder. Se o código já estiver em uso, escolha outro nome. Ao mudar o nome de um campo, o código e as respostas de todos mantêm-se.",
       "O Nessie preenche <code>{EMAIL}</code> com o endereço a partir do qual o email é enviado. Cada pessoa escreve os outros campos em <strong>As suas definições</strong> › <strong>Perfil</strong>. Uma linha cujos campos estão todos vazios não aparece.",
-      "Neste momento, <code>{FULL_NAME}</code> fica vazio quando uma pessoa assina o seu próprio email numa organização que inicia sessão com single sign-on. Por isso, adicione um campo próprio para o nome."
+      "<code>{FULL_NAME}</code> mostra o nome atual do perfil do remetente. Se a Nessie não conseguir ler o nome, o campo fica em branco."
     ],
     "after": [
       "Remover um campo apaga também as respostas de todos a esse campo. Isto não pode ser desfeito."

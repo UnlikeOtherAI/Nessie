@@ -90,12 +90,14 @@ export const useUpdateSignatureTemplate = () =>
 
 export const useCreateSignatureField = () =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [emailSignatureKeys.overview],
     mutationFn: (api, body: CreateSignatureFieldBody) => api.post(`${BASE}/fields`, body, undefined, SignatureFieldSchema),
   })
 
 export const useUpdateSignatureField = () =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [emailSignatureKeys.overview],
     mutationFn: (api, { fieldId, ...body }: UpdateSignatureFieldBody & { fieldId: string }) =>
       api.patch(`${BASE}/fields/${encodeURIComponent(fieldId)}`, body, undefined, SignatureFieldSchema),

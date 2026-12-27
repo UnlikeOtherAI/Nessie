@@ -78,9 +78,9 @@
   "fields": {
     "title": "Tentukan detail yang harus diisi orang",
     "text": [
-      "Di bawah <strong>Bidang tanda tangan</strong> pada tab yang sama, tambahkan bidang seperti nomor ponsel dengan <strong>Tambah bidang</strong>. <strong>Jabatan</strong> dan <strong>Telepon</strong> sudah tersedia sejak awal. Beri nama bidang sesuai pertanyaan yang akan dijawab orang.",
+      "Di bawah <strong>Bidang tanda tangan</strong> pada tab yang sama, tambahkan bidang seperti nomor ponsel dengan <strong>Tambah bidang</strong>. <strong>Jabatan</strong> dan <strong>Telepon</strong> sudah tersedia sejak awal. Beri nama bidang sesuai pertanyaan yang akan dijawab orang. Jika kode sudah digunakan, pilih nama lain. Mengganti nama kolom tidak mengubah kode maupun jawaban siapa pun.",
       "Nessie mengisi <code>{EMAIL}</code> dengan alamat tempat email dikirim. Setiap orang mengetik bidang lainnya di <strong>Pengaturan Anda</strong> › <strong>Profil</strong>. Baris yang semua bidangnya kosong tidak ditampilkan.",
-      "Saat ini, <code>{FULL_NAME}</code> dibiarkan kosong ketika seseorang menandatangani emailnya sendiri di organisasi yang masuk melalui single sign-on, jadi tambahkan bidang sendiri untuk nama."
+      "<code>{FULL_NAME}</code> menampilkan nama terkini dari profil pengirim. Jika Nessie tidak dapat membaca nama tersebut, kolom ini tetap kosong."
     ],
     "after": [
       "Menghapus bidang juga menghapus semua jawaban orang untuk bidang itu. Ini tidak dapat dibatalkan."

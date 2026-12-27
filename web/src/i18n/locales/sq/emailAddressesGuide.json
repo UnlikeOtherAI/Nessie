@@ -78,9 +78,9 @@
   "fields": {
     "title": "Vendosni cilat të dhëna plotësojnë njerëzit",
     "text": [
-      "Te <strong>Fushat e nënshkrimit</strong>, në të njëjtën skedë, shtoni një fushë, për shembull një numër celulari, me <strong>Shto fushë</strong>. <strong>Pozita</strong> dhe <strong>Telefoni</strong> janë aty që në fillim. Emërtojeni fushën me pyetjen që do t’u bëhet personave.",
+      "Te <strong>Fushat e nënshkrimit</strong>, në të njëjtën skedë, shtoni një fushë, për shembull një numër celulari, me <strong>Shto fushë</strong>. <strong>Pozita</strong> dhe <strong>Telefoni</strong> janë aty që në fillim. Emërtojeni fushën me pyetjen që do t’u bëhet personave. Nëse kodi është tashmë në përdorim, zgjidhni një emër tjetër. Kur riemërtoni një fushë, kodi i saj dhe përgjigjet e të gjithëve ruhen.",
       "Nessie e plotëson <code>{EMAIL}</code> me adresën nga e cila dërgohet emaili. Çdo person plotëson fushat e tjera te <strong>Cilësimet tuaja</strong> › <strong>Profili</strong>. Një rresht, fushat e të cilit janë bosh, lihet jashtë.",
-      "Aktualisht, <code>{FULL_NAME}</code> mbetet bosh kur një person e nënshkruan vetë emailin e tij në një organizatë që identifikohet me hyrje të vetme (single sign-on), prandaj shtoni një fushë tuajën për emrin."
+      "<code>{FULL_NAME}</code> shfaq emrin aktual në profilin e dërguesit. Nëse Nessie nuk mund ta lexojë emrin, fusha mbetet bosh."
     ],
     "after": [
       "Heqja e një fushe fshin edhe përgjigjet e të gjithëve për të. Kjo nuk mund të kthehet mbrapsht."

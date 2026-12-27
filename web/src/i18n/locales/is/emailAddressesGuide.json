@@ -78,9 +78,9 @@
   "fields": {
     "title": "Ákveddu hvaða upplýsingar fólk fyllir inn",
     "text": [
-      "Undir <strong>Reitir undirskriftar</strong> á sama flipa bætirðu við reit, til dæmis farsímanúmeri, með <strong>Bæta við reit</strong>. <strong>Staða</strong> og <strong>Sími</strong> eru þar til að byrja með. Nefndu reitinn eins og spurninguna sem fólk svarar.",
+      "Undir <strong>Reitir undirskriftar</strong> á sama flipa bætirðu við reit, til dæmis farsímanúmeri, með <strong>Bæta við reit</strong>. <strong>Staða</strong> og <strong>Sími</strong> eru þar til að byrja með. Nefndu reitinn eins og spurninguna sem fólk svarar. Ef kóðinn er þegar í notkun skaltu velja annað heiti. Þegar heiti reits er breytt haldast kóðinn og svör allra óbreytt.",
       "Nessie fyllir inn <code>{EMAIL}</code> með netfanginu sem tölvupósturinn er sendur úr. Hver manneskja slær inn hina reitina undir <strong>Stillingarnar þínar</strong> › <strong>Prófíll</strong>. Lína þar sem allir reitirnir eru tómir er sleppt.",
-      "Eins og er er <code>{FULL_NAME}</code> tómt þegar einhver undirritar eigin tölvupóst í stofnun sem skráir sig inn með einni innskráningu, svo bættu við þínum eigin reit fyrir nafnið."
+      "<code>{FULL_NAME}</code> sýnir núverandi nafn á notandasíðu sendandans. Ef Nessie getur ekki lesið nafnið er reiturinn auður."
     ],
     "after": [
       "Ef þú fjarlægir reit er líka eytt svörum allra við honum. Ekki er hægt að afturkalla það."

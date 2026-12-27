@@ -22,6 +22,7 @@ Reads: `GET /api/v1/comms/email-signature` (members), `GET /api/v1/identity/acco
 - `applyToAll` (**Use on every email address**): migration sets `false` on non-blank Markdown; blank/new default `true`. Overrides: **Use the company signature** (bool) / **Follow company setting** (`null`). Coverage counts visible selected-team accounts+hosted mailboxes effective-on w/ non-empty template (fail: **Address count unavailable**). Body-only saves keep omitted `design`/pics/`applyToAll`.
 - Doorways: address settings; composer w/o template (**Add a company signature**, owner/admin); address off (**Turn on signature** beside **The signature is off for this address.**); one-email override.
 - Choice in **Your settings › Profile** or under composer; `GET /api/v1/comms/email-signature/catalog` (org+team signatures+choice). Delete clears choices. Human sends resolve choice for sending team→default; mailbox switch still gates; referenced attachments kept.
+- **Signature fields** checks the generated code against existing and automatic fields. On the web, Enter and **Add field** use the same check. Field controls wait for a write and the refreshed overview. If a rename fails, the new label remains in the input for another attempt. A rename preserves the code and everyone’s answers.
 
 ## Paired MCP tools
 
