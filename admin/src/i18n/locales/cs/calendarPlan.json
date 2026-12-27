@@ -231,6 +231,7 @@
     "done_few": "Zkopírovány {{count}} směny",
     "done_many": "Zkopírováno {{count}} směny",
     "done_other": "Zkopírováno {{count}} směn",
+    "unconfirmed": "Nessie nemohla potvrdit zkopírování do týdne {{week}}. Než ho znovu vyberete, zkontrolujte, zda už v něm nejsou koncepty.",
     "asDrafts": "Jsou to koncepty. Zatím o nich nikdo neví."
   },
   "check": {

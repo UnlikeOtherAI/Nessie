@@ -207,6 +207,7 @@
     "copy_other": "In {{count}} Wochen kopieren",
     "done_one": "{{count}} Schicht kopiert",
     "done_other": "{{count}} Schichten kopiert",
+    "unconfirmed": "Nessie konnte die Kopie für {{week}} nicht bestätigen. Prüfen Sie vor einem weiteren Versuch, ob in dieser Woche schon Entwürfe stehen.",
     "asDrafts": "Es sind Entwürfe. Bisher wurde niemand informiert."
   },
   "check": {

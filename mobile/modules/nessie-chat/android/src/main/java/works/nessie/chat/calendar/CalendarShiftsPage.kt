@@ -75,7 +75,7 @@ internal fun CalendarShiftsPage(session: PageSession) {
                 actions.refresh()
             }
         }
-        if (copying) CopyWeek(session, clock, startOfPlanWeek(range.shown), actions, { copying = false }) { first ->
+        if (copying) CopyWeek(session, clock, startOfPlanWeek(range.shown), { copying = false }) { first ->
             copying = false
             change(mapOf("day" to planDayKey(first)))
         }
@@ -169,20 +169,27 @@ internal fun PlanChecks(
 /** Copy the week on screen onto weeks ahead, as drafts: told to nobody until published. */
 @Composable
 private fun CopyWeek(
-    session: PageSession, clock: PlanClock, monday: Date, actions: PageActions, close: () -> Unit, copied: (Date) -> Unit,
+    session: PageSession, clock: PlanClock, monday: Date, close: () -> Unit, copied: (Date) -> Unit,
 ) {
+    val actions = rememberActions()
     val said = LocalClientsToast.current
     val weeks = remember(monday) { (1..WEEKS_AHEAD).map { monday.plusPlanDays(7 * it) } }
-    var chosen by remember(monday) { mutableStateOf(setOf(weeks.first())) }
-    NessieSheet(session.plan("copy.title", "week" to clock.week(monday)), true, close, size = NessieSheetSize.Large,
-        confirm = NessieSheetAction(session.planCount("copy.copy", chosen.size), chosen.isNotEmpty() && actions.busy == null,
+    var selection by remember(monday) { mutableStateOf(CalendarWeekCopy(setOf(weeks.first()))) }
+    val onto = weeks.filter(selection.chosen::contains)
+    NessieSheet(session.plan("copy.title", "week" to clock.week(monday)), true,
+        { if (actions.busy == null) close() }, size = NessieSheetSize.Large,
+        confirm = NessieSheetAction(session.planCount("copy.copy", onto.size), onto.isNotEmpty() && actions.busy == null,
             actions.busy == "copy") {
-            actions.submit("copy", session.plan("problem.failed")) {
-                val onto = weeks.filter(chosen::contains)
-                // One week after another: a week that could not be copied leaves the ones before it as they are.
+            var target = onto.firstOrNull() ?: return@NessieSheetAction
+            actions.submitRecovering("copy", {
+                selection = selection.finish(target, null)
+                session.plan("copy.unconfirmed", "week" to clock.week(target))
+            }) {
                 val count = onto.sumOf { week ->
+                    target = week
                     session.post("$SCHEDULE/copy", JSONObject().put("from", wireTime(monday))
                         .put("to", wireTime(monday.plusPlanDays(7))).put("onto", wireTime(week))).optInt("copied")
+                        .also { selection = selection.finish(week, it) }
                 }
                 said(NessieToast("${session.planCount("copy.done", count)}. ${session.plan("copy.asDrafts")}"))
                 copied(onto.first())
@@ -192,9 +199,19 @@ private fun CopyWeek(
         PageNote(session.plan("copy.about"))
         NessieSection(title = session.plan("copy.onto")) {
             weeks.forEach { week ->
-                NessieChoiceRow(clock.week(week), week in chosen, { chosen = if (week in chosen) chosen - week else chosen + week },
-                    kind = NessieChoiceKind.Multiple)
+                NessieChoiceRow(clock.week(week), week in selection.chosen, { selection = selection.toggle(week) },
+                    kind = NessieChoiceKind.Multiple, enabled = actions.busy == null,
+                    lockedReason = selection.completed[week]?.let { session.planCount("copy.done", it) })
             }
         }
     }
+}
+
+/** A lost response can mean drafts already exist. Only untouched weeks stay selected. */
+internal data class CalendarWeekCopy(val chosen: Set<Date>, val completed: Map<Date, Int> = emptyMap()) {
+    fun toggle(week: Date) = if (week in completed) this
+        else copy(chosen = if (week in chosen) chosen - week else chosen + week)
+
+    fun finish(week: Date, count: Int?) = copy(chosen = chosen - week,
+        completed = if (count == null) completed else completed + (week to count))
 }

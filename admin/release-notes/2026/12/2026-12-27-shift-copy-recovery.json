@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Continue copying shifts without duplicating earlier weeks",
+  "changes": [
+    "If Copy this week stops partway through, you can see how many shifts were copied to each completed week. Nessie names the week to check and keeps only the remaining weeks selected."
+  ]
+}

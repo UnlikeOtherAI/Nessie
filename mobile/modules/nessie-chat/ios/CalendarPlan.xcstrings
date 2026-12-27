@@ -4447,6 +4447,59 @@
     }
    }
   },
+  "copy.unconfirmed": {
+   "extractionState": "manual",
+   "localizations": {
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie nemohla potvrdit zkopírování do týdne {{week}}. Než ho znovu vyberete, zkontrolujte, zda už v něm nejsou koncepty."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie konnte die Kopie für {{week}} nicht bestätigen. Prüfen Sie vor einem weiteren Versuch, ob in dieser Woche schon Entwürfe stehen."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie couldn’t confirm the copy to {{week}}. Check that week for drafts before copying it again."
+     }
+    },
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie couldn’t confirm the copy to {{week}}. Check that week for drafts before copying it again."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie couldn’t confirm the copy to {{week}}. Check that week for drafts before copying it again."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie no ha podido confirmar la copia en la semana del {{week}}. Comprueba si ya hay borradores en esa semana antes de volver a copiar."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie n’a pas pu confirmer la copie pour la semaine du {{week}}. Vérifiez si elle contient déjà des brouillons avant de relancer la copie."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nessie non ha potuto confermare la copia per la settimana {{week}}. Controlla se ci sono già bozze in quella settimana prima di riprovare."
+     }
+    }
+   }
+  },
   "crew.bookables": {
    "extractionState": "manual",
    "localizations": {

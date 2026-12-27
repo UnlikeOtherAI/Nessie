@@ -3,6 +3,7 @@
 // board and moved by hand, a week copied, and one shift opened in full.
 import assert from 'node:assert/strict'
 import { centre, drag, en, say, until } from './browser.mjs'
+import { checkPartialCopy } from './copy-week.mjs'
 import { checkRemovalScope, openRemoval } from './removal.mjs'
 import { at, call, DAY, dayAfter, MONDAY } from './seed.mjs'
 
@@ -150,6 +151,7 @@ export const shifts = async ({ check, kit, prisma, session, world }) => {
   check('1280 px: one day by the hour, the month and the list show the same shifts')
 
   // The week again, in the two weeks after it, as drafts.
+  await checkPartialCopy(page)
   await page.getByRole('button', { name: en.moreActions, exact: true }).last().click()
   await page.getByRole('menuitem', { name: en.copy.open }).click()
   const copying = page.getByRole('dialog')

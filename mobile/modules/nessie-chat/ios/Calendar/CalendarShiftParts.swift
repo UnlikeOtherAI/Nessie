@@ -78,44 +78,61 @@ struct CopyWeek: ViewModifier {
   @Binding var isPresented: Bool
   /// Called with the first week it was copied onto.
   let copied: (Date) -> Void
-  /// Weeks from the one on screen.
-  @State private var chosen: Set<Int> = [1]
+  @State private var selection = CalendarWeekCopy()
 
   private func week(_ ahead: Int) -> Date { ClientsCalendarClock.add(7 * ahead, to: monday) }
 
   func body(content: Content) -> some View {
     content.nessieSheet(
-      planText("copy.title", ["week": PlanClock.week(monday)]), isPresented: $isPresented, size: .large,
+      planText("copy.title", ["week": PlanClock.week(monday)]),
+      isPresented: Binding(
+        get: { isPresented },
+        set: { open in if store.busy != "copy" { isPresented = open } }
+      ), size: .large,
       confirm: NessieSheetAction(
-        planCount("copy.copy", chosen.count), disabled: chosen.isEmpty || store.busy != nil,
+        planCount("copy.copy", selection.chosen.count), disabled: selection.chosen.isEmpty || store.busy != nil,
         isLoading: store.busy == "copy", action: copy)
     ) {
-      if let problem = store.problem { NessieErrorState(problem, layout: .inline) }
+      if let failed = selection.unconfirmed {
+        NessieErrorState(planText("copy.unconfirmed", ["week": PlanClock.week(week(failed))]), layout: .inline)
+      }
       PlanNote(planText("copy.about"))
       NessieSection(planText("copy.onto")) {
         ForEach(1...Self.weeksAhead, id: \.self) { ahead in
-          NessieChoiceRow(PlanClock.week(week(ahead)), kind: .multiple, isSelected: chosen.contains(ahead)) {
-            chosen.formSymmetricDifference([ahead])
-          }
+          NessieChoiceRow(
+            PlanClock.week(week(ahead)), kind: .multiple, isSelected: selection.chosen.contains(ahead),
+            lockedReason: selection.completed[ahead].map { planCount("copy.done", $0) }
+          ) { selection.toggle(ahead) }
+          .disabled(store.busy != nil)
         }
       }
+    }
+    .onChange(of: isPresented) { _, open in
+      if !open { selection = CalendarWeekCopy() }
     }
   }
 
   private func copy() {
-    let onto = chosen.sorted().map(week)
+    let onto = selection.chosen.sorted()
+    guard let first = onto.first else { return }
     store.run("copy") {
-      // One week after another: a week that could not be copied leaves the ones before it as they are.
       var count = 0
-      for first in onto {
-        let answer = try await store.api.get(PlanAPI.schedule + "/copy", "POST", [
-          "from": monday.ISO8601Format(), "to": ClientsCalendarClock.add(7, to: monday).ISO8601Format(),
-          "onto": first.ISO8601Format()
-        ])
-        count += answer["copied"].count
+      for ahead in onto {
+        do {
+          let answer = try await store.api.get(PlanAPI.schedule + "/copy", "POST", [
+            "from": monday.ISO8601Format(), "to": ClientsCalendarClock.add(7, to: monday).ISO8601Format(),
+            "onto": week(ahead).ISO8601Format()
+          ])
+          let made = answer["copied"].count
+          selection.finish(ahead, count: made)
+          count += made
+        } catch {
+          selection.finish(ahead, count: nil)
+          return nil
+        }
       }
       isPresented = false
-      if let first = onto.first { copied(first) }
+      copied(week(first))
       return planCount("copy.done", count) + ". " + planText("copy.asDrafts")
     }
   }

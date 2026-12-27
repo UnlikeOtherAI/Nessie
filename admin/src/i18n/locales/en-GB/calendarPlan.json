@@ -195,6 +195,7 @@
     "copy_other": "Copy to {{count}} weeks",
     "done_one": "{{count}} shift copied",
     "done_other": "{{count}} shifts copied",
+    "unconfirmed": "Nessie couldn’t confirm the copy to {{week}}. Check that week for drafts before copying it again.",
     "asDrafts": "They are drafts. Nobody has been told yet."
   },
   "check": {
