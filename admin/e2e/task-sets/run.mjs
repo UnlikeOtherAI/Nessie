@@ -131,12 +131,21 @@ try {
   await headerAction('Pause batch job')
   await page.getByRole('button', { name: 'Resume batch job', exact: true }).waitFor()
   await page.getByRole('button', { name: 'Pause local models', exact: true }).click()
-  await page.getByRole('button', { name: 'Resume local models', exact: true }).waitFor()
+  const resumeHost = page.getByRole('button', { name: 'Resume local models', exact: true })
+  await resumeHost.waitFor()
   // How many requests the computer takes at once is folded under Advanced.
   await page.getByText('Advanced', { exact: true }).click()
   await page.getByLabel('Requests at once').selectOption('3')
-  assert.ok((await calls()).some((call) => call.path.endsWith('/capacity') && call.body.capacity === 3))
   await shot('set-pause-and-shared-resource')
+  await resumeHost.click()
+  await page.getByRole('button', { name: 'Pause local models', exact: true }).waitFor()
+  const hostPath = '/api/v1/inference/local/hosts/00000000-0000-4000-8000-000000000002'
+  assert.deepEqual((await calls()).filter((call) => call.method === 'POST' && call.path.startsWith(hostPath)), [
+    { method: 'POST', path: `${hostPath}/pause`, body: {} },
+    { method: 'POST', path: `${hostPath}/capacity`, body: { capacity: 3 } },
+    { method: 'POST', path: `${hostPath}/resume`, body: {} },
+  ])
+  assert.equal(await page.evaluate(() => window.taskSetFixture.snapshot().set.status), 'paused')
   await event('denied')
   await headerAction('Resume batch job')
   await page.getByText('You do not have permission to do that.', { exact: true }).waitFor()

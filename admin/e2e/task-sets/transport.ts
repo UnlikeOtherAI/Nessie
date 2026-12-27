@@ -91,11 +91,16 @@ const post = async (path: string, body: unknown) => {
     set.totalItems = items.length
     return [clone(item)]
   }
-  if (path.includes('/local-inference/hosts/')) {
-    if (path.endsWith('/capacity')) capacity = (body as { capacity: number }).capacity
-    else paused = path.endsWith('/pause')
+  const hostPath = `/api/v1/inference/local/hosts/${ids.host}`
+  if (path === `${hostPath}/capacity`) {
+    capacity = (body as { capacity: number }).capacity
     return {}
   }
+  if (path === `${hostPath}/pause` || path === `${hostPath}/resume`) {
+    paused = path.endsWith('/pause')
+    return {}
+  }
+  if (path !== `/api/v1/tasks/task-sets/${ids.set}/actions`) throw new Error(`Unexpected POST ${path}`)
   const action = (body as { action: string; itemId?: string }).action
   if (action === 'resume' && denyResume) {
     throw new ApiClientError('Source access was revoked. Choose an accessible source before resuming.', 'SOURCE_ACCESS_REVOKED', 403)
