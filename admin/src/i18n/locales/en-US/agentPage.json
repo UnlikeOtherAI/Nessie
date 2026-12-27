@@ -77,6 +77,8 @@
     "conversations": "Conversations",
     "failedRuns": "Tasks that failed",
     "helpersStarted": "Helpers it started",
+    "helpersUnavailable": "Could not load the helpers this agent started.",
+    "loadingHelpers": "Loading helpers…",
     "loadingMessages": "Loading messages…",
     "loadingMessagesLabel": "Loading messages",
     "messageDetails": "Message details (technical)",

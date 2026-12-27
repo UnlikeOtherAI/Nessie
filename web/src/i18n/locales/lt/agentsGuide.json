@@ -424,7 +424,7 @@
       "Researcher pradeda nuo interneto paieškos ir puslapių skaitymo. Kad galėtų naudoti naršyklę ar gilų tyrimą, suteikite jam šias teises <strong>Išplėstinė</strong> → <strong>Prieiga</strong> puslapyje.",
       "Agentas niekada neskolina savo prieigos. Kiekvienas pagalbininkas dirba su savo nustatymais ir prašiusio asmens prieiga.",
       "Schemoje matyti, kas kam perduoda darbą. Po ja pirmiausia rodomi paties agento pagalbininkai, kiekvienas su tuo, ką jis daro, ir su savo lygiu.",
-      "Vienam darbui agentas taip pat gali paleisti laikiną pagalbininką. Pagalbininkai rodomi skiltyje <strong>Išplėstinė</strong> → <strong>Veikla</strong> → <strong>Pradėti pagalbininkai</strong> ir niekada neišsaugomi komandai.",
+      "Vienam darbui agentas taip pat gali paleisti laikiną pagalbininką. Pagalbininkai rodomi skiltyje <strong>Išplėstinė</strong> → <strong>Veikla</strong> → <strong>Pradėti pagalbininkai</strong> ir niekada neišsaugomi komandai. Jei nepavyksta įkelti pagalbininkų sąrašo, pasirinkite <strong>Bandyti dar kartą</strong>.",
       "Kai darbas vyksta, pasirinkite jį skiltyje <strong>Rodyti</strong>, kad pamatytumėte jo šakas; <strong>Stabdyti darbą</strong> jį sustabdo. Prieš pasirinkdami kitą to paties darbo veiksmą, palaukite, kol baigsis ankstesnis. Jei veiksmas nepavyks, kortelėje matysite klaidą."
     ],
     "figureAlt": "Agento skirtukas Pagalbininkai: schema, kurios viršuje yra agentas, o žemiau – pagalbininkai, kuriems jis perduoda darbą",

@@ -77,6 +77,8 @@
     "conversations": "Unterhaltungen",
     "failedRuns": "Fehlgeschlagene Aufgaben",
     "helpersStarted": "Von ihm gestartete Helfer",
+    "helpersUnavailable": "Die von diesem Agenten gestarteten Helfer konnten nicht geladen werden.",
+    "loadingHelpers": "Helfer werden geladen…",
     "loadingMessages": "Nachrichten werden geladen…",
     "loadingMessagesLabel": "Nachrichten werden geladen",
     "messageDetails": "Nachrichtendetails (technisch)",

@@ -4848,7 +4848,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pomocníci to začalo"
+            "value": "Pomocníci, které spustil"
           }
         },
         "de": {
@@ -4885,6 +4885,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Assistenti avviati"
+          }
+        }
+      }
+    },
+    "agentPage.activity.helpersUnavailable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load the helpers this agent started."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomocníky, které agent spustil, se nepodařilo načíst."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die von diesem Agenten gestarteten Helfer konnten nicht geladen werden."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load the helpers this agent started."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load the helpers this agent started."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron cargar los ayudantes que inició este agente."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de charger les assistants lancés par cet agent."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile caricare gli assistenti avviati da questo agente."
           }
         }
       }

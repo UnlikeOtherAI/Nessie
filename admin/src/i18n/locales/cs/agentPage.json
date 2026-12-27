@@ -76,7 +76,9 @@
   "activity": {
     "conversations": "Konverzace",
     "failedRuns": "Úkoly, které selhaly",
-    "helpersStarted": "Pomocníci to začalo",
+    "helpersStarted": "Pomocníci, které spustil",
+    "helpersUnavailable": "Pomocníky, které agent spustil, se nepodařilo načíst.",
+    "loadingHelpers": "Načítání pomocníků…",
     "loadingMessages": "Načítání zpráv…",
     "loadingMessagesLabel": "Načítání zpráv",
     "messageDetails": "Podrobnosti zprávy (technické)",

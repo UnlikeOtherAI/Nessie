@@ -424,7 +424,7 @@
       "O Researcher começa com pesquisa na web e leitura de páginas. Para o deixar usar um navegador ou pesquisa aprofundada, conceda-as na página <strong>Avançado</strong> → <strong>Acesso</strong> do agente.",
       "Um agente nunca empresta o seu próprio acesso. Cada subagente trabalha com a sua configuração e com o acesso da pessoa que pediu.",
       "O gráfico mostra quem entrega trabalho a quem. Por baixo, os subagentes do próprio agente vêm primeiro, cada um com o que faz e o seu nível.",
-      "Para um único trabalho, um agente pode também iniciar um assistente temporário. Os assistentes aparecem em <strong>Avançado</strong> → <strong>Atividade</strong> → <strong>Assistentes que iniciou</strong> e nunca são guardados na equipa.",
+      "Para um único trabalho, um agente pode também iniciar um assistente temporário. Os assistentes aparecem em <strong>Avançado</strong> → <strong>Atividade</strong> → <strong>Assistentes que iniciou</strong> e nunca são guardados na equipa. Se a lista de auxiliares não carregar, selecione <strong>Tentar novamente</strong>.",
       "Quando um trabalho está em curso, escolha-o em <strong>Mostrar</strong> para ver os seus ramos; <strong>Parar trabalho</strong> para-o. Aguarde que a ação termine antes de escolher outra para o mesmo trabalho. Se falhar, o cartão apresenta o erro."
     ],
     "figureAlt": "O separador Subagentes de um agente: um gráfico com o agente no topo e os subagentes a quem entrega trabalho por baixo",

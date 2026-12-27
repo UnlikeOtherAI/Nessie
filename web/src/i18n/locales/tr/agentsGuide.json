@@ -424,7 +424,7 @@
       "Researcher, web araması ve sayfa okuma ile başlar. Bir tarayıcı ya da derin araştırma kullanmasına izin vermek için bunları <strong>Gelişmiş</strong> → <strong>Erişim</strong> sayfasında verin.",
       "Bir ajan kendi erişimini asla ödünç vermez. Her alt ajan, kendi kurulumu ve işi isteyen kişinin erişimiyle çalışır.",
       "Diyagram, kimin kime iş devrettiğini gösterir. Diyagramın altında, ajanın kendi alt ajanları önce gelir; her biri ne yaptığı ve düzeyiyle birlikte gösterilir.",
-      "Tek bir iş için bir ajan, geçici bir yardımcı da başlatabilir. Yardımcılar <strong>Gelişmiş</strong> → <strong>Etkinlik</strong> → <strong>Başlattığı yardımcılar</strong> altında görünür ve asla ekibe kaydedilmez.",
+      "Tek bir iş için bir ajan, geçici bir yardımcı da başlatabilir. Yardımcılar <strong>Gelişmiş</strong> → <strong>Etkinlik</strong> → <strong>Başlattığı yardımcılar</strong> altında görünür ve asla ekibe kaydedilmez. Yardımcı listesi yüklenmezse <strong>Yeniden dene</strong> seçeneğini belirleyin.",
       "Bir iş çalışırken, dallarını görmek için onu <strong>Göster</strong> altından seçin. <strong>İşi durdur</strong> onu durdurur. Aynı iş için başka bir işlem seçmeden önce mevcut işlemin bitmesini bekleyin. İşlem başarısız olursa hata kartta görünür."
     ],
     "figureAlt": "Bir ajanın Alt ajanlar sekmesi: en üstte ajan, altında ona iş devrettiği alt ajanların bulunduğu bir diyagram",

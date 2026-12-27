@@ -424,7 +424,7 @@
       "Researcher empieza con búsqueda web y lectura de páginas. Para que use un navegador o investigación profunda, concédeselos en su página <strong>Avanzado</strong> → <strong>Acceso</strong>.",
       "Un agente nunca presta su propio acceso. Cada subagente trabaja con su propia configuración y con el acceso de la persona que lo pidió.",
       "El diagrama muestra quién pasa trabajo a quién. Debajo, primero aparecen los subagentes del propio agente, cada uno con lo que hace y su nivel.",
-      "Para una sola tarea, un agente también puede iniciar un ayudante temporal. Los ayudantes aparecen en <strong>Avanzado</strong> → <strong>Actividad</strong> → <strong>Ayudantes que ha iniciado</strong> y nunca se guardan en el equipo.",
+      "Para una sola tarea, un agente también puede iniciar un ayudante temporal. Los ayudantes aparecen en <strong>Avanzado</strong> → <strong>Actividad</strong> → <strong>Ayudantes que ha iniciado</strong> y nunca se guardan en el equipo. Si la lista de ayudantes no se carga, selecciona <strong>Reintentar</strong>.",
       "Cuando una tarea está en marcha, elígela en <strong>Mostrar</strong> para ver sus ramas; <strong>Detener tarea</strong> la detiene. Espera a que termine la acción antes de elegir otra para el mismo trabajo. Si falla, verás el error en la tarjeta."
     ],
     "figureAlt": "Pestaña Subagentes de un agente: un gráfico con el agente arriba y los subagentes a los que pasa trabajo debajo",

@@ -424,7 +424,7 @@
       "Researcher byrjar með vefleit og lestri síðna. Til að leyfa honum að nota vafra eða djúprannsóknir, veittu þær á <strong>Ítarlegt</strong> → <strong>Aðgangur</strong> síðunni hans.",
       "Umboðsmaður lánar aldrei eigin aðgang. Hver undirmaður vinnur með sína eigin uppsetningu og aðgang þess sem bað um vinnuna.",
       "Myndin sýnir hver felur hverjum vinnu. Undir henni koma undirmenn umboðsmannsins fyrst, hver með því sem hann gerir og sínu stigi.",
-      "Fyrir eitt verk getur umboðsmaður einnig ræst tímabundinn aðstoðarmann. Aðstoðarmenn birtast undir <strong>Ítarlegt</strong> → <strong>Virkni</strong> → <strong>Aðstoðarmenn sem hann ræsti</strong> og eru aldrei vistaðir í teyminu.",
+      "Fyrir eitt verk getur umboðsmaður einnig ræst tímabundinn aðstoðarmann. Aðstoðarmenn birtast undir <strong>Ítarlegt</strong> → <strong>Virkni</strong> → <strong>Aðstoðarmenn sem hann ræsti</strong> og eru aldrei vistaðir í teyminu. Ef listinn yfir aðstoðarmenn hleðst ekki skaltu velja <strong>Reyna aftur</strong>.",
       "Þegar verk er í gangi skaltu velja það undir <strong>Sýna</strong> til að sjá greinar þess; <strong>Stöðva verk</strong> stöðvar það. Bíddu þar til aðgerð lýkur áður en þú velur aðra fyrir sama verk. Ef hún mistekst birtist villa á spjaldinu."
     ],
     "figureAlt": "Undirmenn-flipi umboðsmanns: mynd með umboðsmanninum efst og undirmönnunum sem hann felur vinnu neðar",

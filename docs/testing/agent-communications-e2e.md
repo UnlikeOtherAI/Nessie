@@ -23,6 +23,23 @@ reachable. In both the conversation browser and the Activity list
 same cursor, the earlier rows stay visible, and a 403 removes them. View the
 captured exchange, retry and denial screenshots before delivery.
 
+## Helpers in Activity
+
+The agent page journey (`test:e2e:agent-page`) checks the independent helper
+list alongside conversations, failures and the tool log. In the Agent Setup
+fixture, open Activity with `page=1&navigation=1&state=helpers-retry&docs=loading`.
+Leave the tool log open and select **Retry** by the helper error. Expect
+Delivery researcher and Carrier reviewer, each with a single description or
+fallback label. The tool log stays open. A successful empty list hides the
+whole helper section. The `activity-loading` scene holds the request open.
+
+On iOS and Android, use a synthetic agent with the same two helpers. Refuse
+its first `GET /api/v1/agents/:agentId/children`, then retry in Activity.
+Check that the other sections remain available and each helper opens its own
+agent page. Repeat with a successful empty response and expect no helper heading.
+
+## Conversation history
+
 On iOS and Android, use synthetic conversations with an empty first exchange
 page and an older page. Open Advanced → Activity, then Show more. Refuse the
 older page once with a 503, retry and open the older exchange. Repeat in

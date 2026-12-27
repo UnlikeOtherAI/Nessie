@@ -21,9 +21,10 @@ internal fun AdminAgentActivity(session: AdminSession, agentId: String) {
         session, AdminAgentPath.agent(agentId, "/run-failures"),
         failure = session.adminText("agents.runFailures.loadFailed"),
     ) { Failures(session, it.obj("data").rows("failures")) }
-    AdminAgentLoad(session, AdminAgentPath.agent(agentId, "/children"), quiet = true) {
-        StartedHelpers(session, it.rows("data"))
-    }
+    AdminAgentLoad(
+        session, AdminAgentPath.agent(agentId, "/children"),
+        failure = session.adminText("agentPage.activity.helpersUnavailable"),
+    ) { StartedHelpers(session, it.rows("data")) }
     NessieDisclosure(session.adminText("agentPage.activity.toolLog"), logs, { logs = it }) {
         AdminAgentLoad(session, AdminAgentPath.agent(agentId, "/activity")) { answer ->
             val recent = answer.obj("data").rows("recentToolCalls")
