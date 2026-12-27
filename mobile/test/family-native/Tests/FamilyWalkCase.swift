@@ -143,6 +143,22 @@ class FamilyWalkCase: XCTestCase {
     }
     // A section is asked for by its own address, as a link or a notification asks for it.
     app.open(try address(path.isEmpty ? "/family" : path))
+    refuseNotifications()
+  }
+
+  /// How often the system's question about notifications is still waited for.
+  private static var questionsAwaited = 3
+
+  /// The system asks once, after the first sign-in on a device. Left on the screen, it holds the app still: a step
+  /// then waits a minute for it, and what the app says for a few seconds is gone.
+  private func refuseNotifications() {
+    guard Self.questionsAwaited > 0 else { return }
+    Self.questionsAwaited -= 1
+    let refuse = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons
+      .matching(NSPredicate(format: "label IN %@", ["Don’t Allow", "Don't Allow"])).firstMatch
+    guard refuse.waitForExistence(timeout: 15) else { return }
+    refuse.tap()
+    Self.questionsAwaited = 0
   }
 
   private func address(_ path: String) throws -> URL {
