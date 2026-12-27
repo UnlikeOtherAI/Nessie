@@ -172,8 +172,11 @@ export const createMailComposeActions = (
             connectionId: account.accountId,
             draftActionId: draftId,
             // Graph replaces the whole attachment list when one is supplied.
-            message: { ...baseMessage, attachments: input.attachmentIds || input.documentIds || input.forwardedAttachments
-              ? providerFiles : undefined },
+            message: {
+              ...baseMessage,
+              attachments: input.attachmentIds || input.documentIds || input.forwardedAttachments
+                ? providerFiles : undefined,
+            },
             organizationId: actor.organizationId,
             teamId: actor.teamId,
             userId: actor.userId,
