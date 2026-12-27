@@ -24,7 +24,7 @@
     "title": "Hva kan vekke en agent",
     "items": [
       "<strong>Tidsplan</strong> — én gang på et fastsatt tidspunkt, eller på en gjentakende plan som <strong>Hverdager 9:00</strong>, i tidssonen du velger.",
-      "<strong>Intervall</strong> — hvert så og så mange minutt, fra en første kjøring du velger, eventuelt til et tidspunkt for <strong>Stopp etter</strong>. Angi et helt antall minutter, minst 1.",
+      "<strong>Intervall</strong> — hvert så og så mange minutt, fra en første kjøring du velger, eventuelt til et tidspunkt for <strong>Stopp etter</strong>. Angi et helt antall minutter, minst 1. Når du endrer intervallet, beregner Nessie tidspunktet for neste kjøring på nytt. Endringer i beskrivelsen påvirker ikke tidspunktet.",
       "<strong>Hendelse</strong> — når noe skjer i Nessie, for eksempel at en oppgave endrer status, at en arbeidsflyt er ferdig, at det kommer en ny kommentar på teamets Facebook-side eller Instagram-konto, eller at mottakere åpner et nyhetsbrev.",
       "<strong>Webhook</strong>: når en annen tjeneste kaller Nessie med denne utløserens egen nøkkel. For data fra personer eller tjenester du ikke stoler på, se <untrusted>Sorter utrygg innsending</untrusted>.",
       "<strong>Sakendring</strong> — når en person tilordner en sak til agenten, eller flytter den inn i en kolonne som starter arbeidet. Hver sak får sin egen arbeidstråd. Kortet <strong>Arbeid startet</strong> og nyhetene om saken kommer i én samtale per prosjekt: eierens for en privat agent, eller samtalen til personen som startet arbeidet for en delt agent.",

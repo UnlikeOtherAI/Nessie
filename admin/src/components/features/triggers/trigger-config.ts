@@ -45,6 +45,8 @@ export type TriggerFormState = {
   intervalMinutes: string
   name: string
   nextRunAt: string
+  /** Counts changes to First run so queued edits can distinguish a choice from a displayed time. */
+  firstRunEdit?: number
   /** When true, quiet recurring runs fold into one rolling status message. */
   rollingStatus: boolean
   scheduleMode: ScheduleMode

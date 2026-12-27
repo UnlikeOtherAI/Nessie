@@ -24,7 +24,7 @@
     "title": "Vad som kan väcka en agent",
     "items": [
       "<strong>Schema</strong> — en gång vid en angiven tid, eller enligt ett återkommande schema som <strong>Vardagar 9:00</strong>, i den tidszon du väljer.",
-      "<strong>Intervall</strong> — var så många minuter, från en första körning du väljer, eventuellt till en tidpunkt för <strong>Stoppa efter</strong>. Ange ett helt antal minuter, minst 1.",
+      "<strong>Intervall</strong> — var så många minuter, från en första körning du väljer, eventuellt till en tidpunkt för <strong>Stoppa efter</strong>. Ange ett helt antal minuter, minst 1. När du ändrar intervallet räknar Nessie om tiden för nästa körning. Om du redigerar beskrivningen ändras inte den tiden.",
       "<strong>Händelse</strong> — när något händer i Nessie, till exempel att en uppgift ändrar status, att ett arbetsflöde blir klart, en ny kommentar på teamets Facebook-sida eller Instagram-konto, eller att mottagare öppnar ett nyhetsbrev.",
       "<strong>Webhook</strong>: när en annan tjänst anropar Nessie med den här utlösarens egna nyckel. För data från personer eller tjänster du inte litar på, se <untrusted>Sortera opålitlig indata</untrusted>.",
       "<strong>Ärendeändring</strong> — när en person tilldelar ett ärende till agenten eller flyttar det till en kolumn som startar arbetet. Varje ärende får sin egen arbetstråd. Kortet <strong>Arbete påbörjat</strong> och nyheterna om ärendet kommer i en konversation per projekt: ägarens för en privat agent, eller den som startade arbetet för en delad agent.",

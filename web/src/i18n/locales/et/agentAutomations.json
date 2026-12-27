@@ -24,7 +24,7 @@
     "title": "Mis võib agendi äratada",
     "items": [
       "<strong>Ajastus</strong> — kord kindlal ajal või korduv ajastus, näiteks <strong>Tööpäevad 9:00</strong>, valitud ajavööndis.",
-      "<strong>Intervall</strong> — iga mitme minuti järel, alates valitud esimesest käivitusest, valikuliselt kuni ajani <strong>Peata pärast</strong>. Sisesta minutite arv täisarvuna, vähemalt 1.",
+      "<strong>Intervall</strong> — iga mitme minuti järel, alates valitud esimesest käivitusest, valikuliselt kuni ajani <strong>Peata pärast</strong>. Sisesta minutite arv täisarvuna, vähemalt 1. Kui muudad intervalli, arvutab Nessie järgmise käivituse aja uuesti. Kirjelduse muutmine seda aega ei muuda.",
       "<strong>Sündmus</strong> — kui Nessies midagi juhtub, näiteks pileti oleku muutus, töövoo lõppemine, uus kommentaar meeskonna Facebooki lehel või Instagrami kontol või saajate uudiskirja avamine.",
       "<strong>Veebikonks</strong>: kui mõni muu teenus kutsub Nessiet selle päästiku enda võtmega. Usaldamatutest inimestest või teenustest pärit andmete kohta vaata <untrusted>Sorteeri usaldamatu sisend</untrusted>.",
       "<strong>Pileti muutus</strong> — kui inimene määrab pileti agendile või viib selle töö alustamise veergu. Igal piletil on oma töölõim. Selle kaart <strong>Töö on alanud</strong> ja uudised lähevad projekti vestlusse: privaatse agendi puhul omaniku vestlusse, jagatud agendi puhul selle inimese vestlusse, kes töö alustas.",

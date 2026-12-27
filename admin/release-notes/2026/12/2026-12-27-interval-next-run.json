@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Interval triggers keep the new run time",
+  "changes": [
+    "After you change the interval, the editor shows the new run time. Editing the description no longer puts the old time back, even if the interval is still saving."
+  ]
+}

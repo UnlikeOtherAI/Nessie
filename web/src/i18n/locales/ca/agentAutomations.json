@@ -24,7 +24,7 @@
     "title": "Què pot despertar un agent",
     "items": [
       "<strong>Programació</strong> — una vegada a una hora fixada, o en un horari repetitiu com <strong>Dies laborables 9:00</strong>, amb la zona horària que triïs.",
-      "<strong>Interval</strong> — cada tants minuts, a partir d'una primera execució que triïs, opcionalment fins a una hora de <strong>Atura després de</strong>. Introdueix un nombre enter de minuts, com a mínim 1.",
+      "<strong>Interval</strong> — cada tants minuts, a partir d'una primera execució que triïs, opcionalment fins a una hora de <strong>Atura després de</strong>. Introdueix un nombre enter de minuts, com a mínim 1. Quan canvies l’interval, Nessie torna a calcular l’hora de la pròxima execució. Editar la descripció no canvia aquesta hora.",
       "<strong>Esdeveniment</strong> — quan passa alguna cosa a Nessie, com ara un canvi d'estat d'una tasca, la finalització d'un flux de treball, un comentari nou a la pàgina de Facebook o al compte d'Instagram de l'equip, o quan els destinataris obren un butlletí.",
       "<strong>Webhook</strong>: quan un altre servei crida Nessie amb la clau pròpia d’aquest disparador. Per a dades de persones o serveis que no són de confiança, consulta <untrusted>Ordena l’entrada no fiable</untrusted>.",
       "<strong>Canvi de tiquet</strong> — quan una persona assigna un tiquet a l’agent o el mou a una columna d’inici de feina. Cada tiquet té el seu propi fil de feina. La targeta <strong>Feina iniciada</strong> i les novetats van a una conversa del projecte: la del propietari, si l’agent és privat, o la de la persona que va iniciar la feina, si és compartit.",

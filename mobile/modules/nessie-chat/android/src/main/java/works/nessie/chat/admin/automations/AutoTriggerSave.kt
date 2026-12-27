@@ -17,7 +17,7 @@ internal suspend fun AutoTriggerModel.save(through: AdminSession, form: AutoTrig
     var body = try {
         val event = if (catalogueOffered && !isEmail) form.event else AutoTriggerForm.OPEN_EVENT
         val changes = form.visibility != null && form.visibility != trigger["visibility"].text
-        form.payload(session, trigger, event, changes, "")
+        form.withCurrentFirstRun(trigger, acceptedFirstRunEdit).payload(session, trigger, event, changes, "")
     } catch (refusal: AutoFormRefusal) {
         return show(refusal)
     }
@@ -37,7 +37,7 @@ internal suspend fun AutoTriggerModel.save(through: AdminSession, form: AutoTrig
         if (own) this.secret = ""
         val same = saved.takeIf { it.id == trigger.id }
         if (same != null) finished(same)
-        settled(same, if (!own) null else if (signing) "signed" else "bearer")
+        settled(same, form.firstRunEdit, if (!own) null else if (signing) "signed" else "bearer")
     } catch (stopped: CancellationException) {
         throw stopped
     } catch (error: Exception) {
