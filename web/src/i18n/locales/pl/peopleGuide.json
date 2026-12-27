@@ -224,7 +224,7 @@
         "Naciśnij wydarzenie, aby je otworzyć, a potem <strong>Edytuj</strong> lub <strong>Usuń</strong>. W sekcji <strong>Ustawienia</strong> <strong>Zmień nazwę</strong> nadaje kalendarzowi nową nazwę, <strong>Usuń</strong> usuwa go razem z wydarzeniami, a <strong>Kto może je zmieniać</strong> ogranicza kalendarz zespołu do kilku osób."
       ],
       "after": [
-        "Nie masz kalendarza Google ani Outlook? Naciśnij <strong>Prowadź kalendarz w Nessie</strong>. Twój zespół wtedy widzi, kiedy jesteś zajęty, w zakresie, jaki wybierzesz, a ty liczysz się do <strong>Wolny dla wszystkich</strong>."
+        "Nie masz kalendarza Google ani Outlook? Naciśnij <strong>Prowadź kalendarz w Nessie</strong>. Twój zespół wtedy widzi, kiedy jesteś zajęty, w zakresie, jaki wybierzesz, a ty liczysz się do <strong>Wolny dla wszystkich</strong>. Jeśli Nessie nie może sprawdzić Twoich kont kalendarza, spróbuj ponownie tutaj."
       ]
     },
     "supervised": {

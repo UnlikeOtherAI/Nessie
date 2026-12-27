@@ -188,7 +188,7 @@
       "step2": "Auf <strong>Team</strong> erscheint der Kalender als Zeile über den Personen. Tippen Sie auf das Plus neben seinem Namen, um einen Termin hinzuzufügen. Er steht auch im Menü unter <strong>Kalender</strong>: Tippen Sie dort darauf, um nur diesen Kalender zu sehen.",
       "step3": "Geben Sie dem Termin einen Titel und eine Zeit, nehmen Sie die Personen hinzu, deren Zeit er beansprucht, und tippen Sie auf <strong>Veröffentlichen</strong>. Haken Sie für einen Urlaub <strong>Diese Personen sind abwesend</strong> an, dann werden sie als abwesend angezeigt. Tippen Sie auf <strong>Wiederholung</strong> bei etwas, das jede Woche oder jeden Monat wiederkommt.",
       "step4": "Tippen Sie auf einen Termin, um ihn zu öffnen, und dann auf <strong>Ändern</strong> oder <strong>Entfernen</strong>. Unter <strong>Einrichten</strong> gibt <strong>Umbenennen</strong> einem Kalender einen neuen Namen, <strong>Entfernen</strong> nimmt ihn samt seinen Terminen weg, und mit <strong>Wer darf sie ändern</strong> bleibt ein Teamkalender wenigen Personen vorbehalten.",
-      "after": "Kein Google- oder Outlook-Kalender? Drücken Sie <strong>Ihren Kalender in Nessie führen</strong>. Ihr Team sieht dann, wann Sie beschäftigt sind, soweit Sie es wählen, und Sie zählen bei <strong>Alle frei</strong> mit."
+      "after": "Kein Google- oder Outlook-Kalender? Drücken Sie <strong>Ihren Kalender in Nessie führen</strong>. Ihr Team sieht dann, wann Sie beschäftigt sind, soweit Sie es wählen, und Sie zählen bei <strong>Alle frei</strong> mit. Wenn Nessie Ihre Kalenderkonten nicht prüfen kann, versuchen Sie es hier erneut."
     },
     "mine": {
       "title": "Tag, Woche und Monat planen",
@@ -239,6 +239,9 @@
     "removeAsk": "{{name}} und alle Termine darin entfernen? Das lässt sich nicht rückgängig machen.",
     "removeConfirm": "Kalender entfernen",
     "keepOwn": "Ihren Kalender in Nessie führen",
+    "accountsLoading": "Kalenderkonten werden geprüft…",
+    "accountsFailed": "Ihre Kalenderkonten konnten nicht geprüft werden.",
+    "retryAccounts": "Konten erneut prüfen",
     "keepOwnHelp": "Kein Google- oder Outlook-Kalender? Führen Sie Ihre Termine hier. Ihr Team sieht dann, wann Sie beschäftigt sind, soweit Sie es wählen, und Sie zählen bei „Alle frei“ mit.",
     "ownKept": "Sie führen einen Kalender in Nessie. Termine, die Sie dort eintragen, sind Ihre eigene Zeit.",
     "addEvent": "Termin hinzufügen",

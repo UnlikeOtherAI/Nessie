@@ -224,7 +224,7 @@
         "Pritisnite dogodek, da ga odprete, nato <strong>Spremeni</strong> ali <strong>Odstrani</strong>. Pod <strong>Nastavitve</strong> <strong>Preimenuj</strong> koledarju da novo ime, <strong>Odstrani</strong> ga odstrani skupaj z njegovimi dogodki, <strong>Kdo jih lahko spreminja</strong> pa ekipni koledar omeji na nekaj ljudi."
       ],
       "after": [
-        "Nimate koledarja Google ali Outlook? Pritisnite <strong>Hranite svoj koledar v Nessie</strong>. Vaša ekipa nato vidi, kdaj ste zasedeni, kolikor se sami odločite, vi pa ste všteti v <strong>Prosti za vse</strong>."
+        "Nimate koledarja Google ali Outlook? Pritisnite <strong>Hranite svoj koledar v Nessie</strong>. Vaša ekipa nato vidi, kdaj ste zasedeni, kolikor se sami odločite, vi pa ste všteti v <strong>Prosti za vse</strong>. Če Nessie ne more preveriti vaših računov za koledar, poskusite znova tukaj."
       ]
     },
     "supervised": {

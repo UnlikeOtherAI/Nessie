@@ -6,7 +6,7 @@ import SwiftUI
 struct ClientsCalendarManagement: View {
   let api: ChatAPI
   let calendars: [ChatValue]
-  let hasProvider: Bool
+  let canKeepOwn: Bool
   let focus: (ChatValue) -> Void
   let changed: () -> Void
   @State private var projects = CalendarProjects([])
@@ -26,7 +26,7 @@ struct ClientsCalendarManagement: View {
 
   var body: some View {
     NessieSection(calendarText("nessie.title")) {
-      if !hasProvider, !calendars.contains(where: { $0["mine"].yes }) {
+      if canKeepOwn, !calendars.contains(where: { $0["mine"].yes }) {
         NessieListRow(calendarText("nessie.keepOwn"), leading: .icon(.plus)) {
           run(PlanAPI.calendars, "POST", ["kind": "person"])
         }

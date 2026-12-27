@@ -15,7 +15,7 @@ internal class CalendarProjects(rows: List<JSONObject>) {
 
 @Composable
 internal fun CalendarManagement(
-    session: PageSession, calendars: List<JSONObject>, hasProvider: Boolean, actions: PageActions, focus: (String) -> Unit,
+    session: PageSession, calendars: List<JSONObject>, canKeepOwn: Boolean, actions: PageActions, focus: (String) -> Unit,
 ) {
     var name by remember { mutableStateOf("") }
     var project by remember { mutableStateOf("") }
@@ -38,7 +38,7 @@ internal fun CalendarManagement(
                 }
             }
         }
-        if (!hasProvider && calendars.none { it.optBoolean("mine") }) {
+        if (canKeepOwn && calendars.none { it.optBoolean("mine") }) {
             PageButton(session.cal("nessie.keepOwn"), actions.busy == null) {
                 actions.submit("calendar", session.cal("tryAgain")) {
                     session.post(CALENDARS, JSONObject().put("kind", "person"))

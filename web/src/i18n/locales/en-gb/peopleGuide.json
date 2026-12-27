@@ -224,7 +224,7 @@
         "Press an event to open it, then <strong>Change</strong> or <strong>Remove</strong>. Under <strong>Set up</strong>, <strong>Rename</strong> gives a calendar a new name, <strong>Remove</strong> removes it with its events, and <strong>Who can change them</strong> keeps a team calendar to a few people."
       ],
       "after": [
-        "No Google or Outlook calendar? Press <strong>Keep your calendar in Nessie</strong>. Your team then sees when you are busy, as far as you choose, and you count in <strong>Free for all</strong>."
+        "No Google or Outlook calendar? Press <strong>Keep your calendar in Nessie</strong>. Your team then sees when you are busy, as far as you choose, and you count in <strong>Free for all</strong>. If Nessie can’t check your calendar accounts, try again here."
       ]
     },
     "supervised": {

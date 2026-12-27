@@ -224,7 +224,7 @@
         "Carregue num evento para o abrir, e depois em <strong>Alterar</strong> ou <strong>Remover</strong>. Em <strong>Configurar</strong>, <strong>Renomear</strong> dá um novo nome a um calendário, <strong>Remover</strong> elimina-o com os seus eventos, e <strong>Quem pode alterá-los</strong> limita um calendário de equipa a algumas pessoas."
       ],
       "after": [
-        "Não tem Google Calendar nem Outlook? Carregue em <strong>Mantenha o seu calendário no Nessie</strong>. A sua equipa vê então quando está ocupado, na medida em que escolher, e conta para <strong>Livres para todos</strong>."
+        "Não tem Google Calendar nem Outlook? Carregue em <strong>Mantenha o seu calendário no Nessie</strong>. A sua equipa vê então quando está ocupado, na medida em que escolher, e conta para <strong>Livres para todos</strong>. Se a Nessie não conseguir verificar as suas contas de calendário, tente novamente aqui."
       ]
     },
     "supervised": {

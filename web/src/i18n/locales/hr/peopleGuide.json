@@ -224,7 +224,7 @@
         "Pritisnite događaj da ga otvorite, zatim <strong>Promijeni</strong> ili <strong>Ukloni</strong>. Pod <strong>Postavke</strong>, <strong>Preimenuj</strong> mu daje novi naziv, <strong>Ukloni</strong> ga uklanja zajedno s događajima, a <strong>Tko može mijenjati</strong> ograničava kalendar tima na nekoliko ljudi."
       ],
       "after": [
-        "Nemate Google ili Outlook kalendar? Pritisnite <strong>Vodi svoj kalendar u aplikaciji Nessie</strong>. Vaš tim tada vidi kada ste zauzeti, u mjeri koju vi odaberete, i računate se u <strong>Svi slobodni</strong>."
+        "Nemate Google ili Outlook kalendar? Pritisnite <strong>Vodi svoj kalendar u aplikaciji Nessie</strong>. Vaš tim tada vidi kada ste zauzeti, u mjeri koju vi odaberete, i računate se u <strong>Svi slobodni</strong>. Ako Nessie ne može provjeriti vaše račune kalendara, pokušajte ponovno ovdje."
       ]
     },
     "supervised": {

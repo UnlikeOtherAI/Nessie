@@ -224,7 +224,7 @@
         "Nospiediet notikumu, lai to atvērtu, tad <strong>Mainīt</strong> vai <strong>Noņemt</strong>. Sadaļā <strong>Iestatījumi</strong> <strong>Pārdēvēt</strong> piešķir kalendāram jaunu nosaukumu, <strong>Noņemt</strong> noņem to kopā ar notikumiem, un <strong>Kas tos var mainīt</strong> ierobežo komandas kalendāra izmaiņas dažiem cilvēkiem."
       ],
       "after": [
-        "Nav Google vai Outlook kalendāra? Nospiediet <strong>Glabāt kalendāru Nessie</strong>. Jūsu komanda tad redz, kad esat aizņemts, tiktāl, cik izvēlaties, un jūs skaitāties <strong>Brīvi visiem</strong>."
+        "Nav Google vai Outlook kalendāra? Nospiediet <strong>Glabāt kalendāru Nessie</strong>. Jūsu komanda tad redz, kad esat aizņemts, tiktāl, cik izvēlaties, un jūs skaitāties <strong>Brīvi visiem</strong>. Ja Nessie nevar pārbaudīt jūsu kalendāra kontus, mēģiniet šeit vēlreiz."
       ]
     },
     "supervised": {

@@ -224,7 +224,7 @@
         "Druk op een afspraak om hem te openen, en daarna op <strong>Wijzigen</strong> of <strong>Verwijderen</strong>. Onder <strong>Instellen</strong> geeft <strong>Hernoemen</strong> een agenda een nieuwe naam, <strong>Verwijderen</strong> verwijdert die met de afspraken, en <strong>Wie kan ze wijzigen</strong> houdt een teamagenda beperkt tot een paar mensen."
       ],
       "after": [
-        "Geen Google- of Outlook-agenda? Druk op <strong>Houd je agenda in Nessie</strong>. Je team ziet dan wanneer je bezet bent, voor zover jij kiest, en je telt mee in <strong>Vrij voor iedereen</strong>."
+        "Geen Google- of Outlook-agenda? Druk op <strong>Houd je agenda in Nessie</strong>. Je team ziet dan wanneer je bezet bent, voor zover jij kiest, en je telt mee in <strong>Vrij voor iedereen</strong>. Als Nessie je agenda-accounts niet kan controleren, probeer het dan hier opnieuw."
       ]
     },
     "supervised": {

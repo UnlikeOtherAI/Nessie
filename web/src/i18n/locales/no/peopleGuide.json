@@ -224,7 +224,7 @@
         "Trykk på en hendelse for å åpne den, og trykk deretter på <strong>Endre</strong> eller <strong>Fjern</strong>. Under <strong>Oppsett</strong> gir <strong>Gi nytt navn</strong> en kalender et nytt navn, <strong>Fjern</strong> fjerner den med hendelsene sine, og <strong>Hvem kan endre dem</strong> holder en teamkalender til noen få personer."
       ],
       "after": [
-        "Ingen Google- eller Outlook-kalender? Trykk på <strong>Behold kalenderen din i Nessie</strong>. Teamet ditt ser da når du er opptatt, så langt du selv velger, og du telles med i <strong>Ledig for alle</strong>."
+        "Ingen Google- eller Outlook-kalender? Trykk på <strong>Behold kalenderen din i Nessie</strong>. Teamet ditt ser da når du er opptatt, så langt du selv velger, og du telles med i <strong>Ledig for alle</strong>. Hvis Nessie ikke kan sjekke kalenderkontoene dine, kan du prøve på nytt her."
       ]
     },
     "supervised": {

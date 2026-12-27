@@ -188,7 +188,7 @@
       "step2": "On <strong>Team</strong>, the calendar appears as a row above the people. Press the plus beside its name to add an event. It is also listed under <strong>Calendars</strong> in the menu: press it there to see that calendar alone.",
       "step3": "Give the event a title and a time, add the people it takes time from, and press <strong>Publish</strong>. Tick <strong>These people are away</strong> for a holiday, so they show as away. Press <strong>Repeat</strong> for something that comes back every week or month.",
       "step4": "Press an event to open it, then <strong>Change</strong> or <strong>Remove</strong>. Under <strong>Set up</strong>, <strong>Rename</strong> gives a calendar a new name, <strong>Remove</strong> removes it with its events, and <strong>Who can change them</strong> keeps a team calendar to a few people.",
-      "after": "No Google or Outlook calendar? Press <strong>Keep your calendar in Nessie</strong>. Your team then sees when you are busy, as far as you choose, and you count in <strong>Free for all</strong>."
+      "after": "No Google or Outlook calendar? Press <strong>Keep your calendar in Nessie</strong>. Your team then sees when you are busy, as far as you choose, and you count in <strong>Free for all</strong>. If Nessie can’t check your calendar accounts, try again here."
     },
     "mine": {
       "title": "Plan your day, week and month",
@@ -239,6 +239,9 @@
     "removeAsk": "Remove {{name}} and every event on it? This cannot be undone.",
     "removeConfirm": "Remove calendar",
     "keepOwn": "Keep your calendar in Nessie",
+    "accountsLoading": "Checking calendar accounts…",
+    "accountsFailed": "Couldn’t check your calendar accounts.",
+    "retryAccounts": "Retry accounts",
     "keepOwnHelp": "No Google or Outlook calendar? Keep your events here. Your team then sees when you are busy, as far as you choose, and you count in Free for all.",
     "ownKept": "You keep a calendar in Nessie. Events you add to it are your own time.",
     "addEvent": "Add an event",

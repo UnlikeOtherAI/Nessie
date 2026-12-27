@@ -194,7 +194,7 @@
       "step2": "Na <strong>Tým</strong> se kalendář objeví jako řádek nad lidmi. Událost přidáte tlačítkem plus vedle jeho názvu. Najdete ho také v nabídce pod <strong>Kalendáře</strong>: stisknutím tam zobrazíte jen tento kalendář.",
       "step3": "Dejte události název a čas, přidejte lidi, kterým bere čas, a stiskněte <strong>Zveřejnit</strong>. Pro svátek zaškrtněte <strong>Tito lidé jsou pryč</strong>, aby se ukázali jako nepřítomní. Pro něco, co se vrací každý týden nebo měsíc, stiskněte <strong>Opakovat</strong>.",
       "step4": "Stiskněte událost a otevřete ji, pak stiskněte <strong>Změnit</strong> nebo <strong>Odebrat</strong>. V části <strong>Nastavení</strong> dá <strong>Přejmenovat</strong> kalendáři nový název, <strong>Odebrat</strong> ho odebere i s událostmi a <strong>Kdo je může měnit</strong> omezí týmový kalendář na pár lidí.",
-      "after": "Nemáte kalendář Google ani Outlook? Stiskněte <strong>Vést svůj kalendář v Nessie</strong>. Tým pak uvidí, kdy máte obsazeno, v rozsahu, který si zvolíte, a budete se počítat do řádku <strong>Volno pro všechny</strong>."
+      "after": "Nemáte kalendář Google ani Outlook? Stiskněte <strong>Vést svůj kalendář v Nessie</strong>. Tým pak uvidí, kdy máte obsazeno, v rozsahu, který si zvolíte, a budete se počítat do řádku <strong>Volno pro všechny</strong>. Pokud se Nessie nepodaří ověřit vaše účty kalendáře, zkuste to zde znovu."
     },
     "mine": {
       "title": "Naplánujte den, týden a měsíc",
@@ -245,6 +245,9 @@
     "removeAsk": "Odebrat kalendář {{name}} i se všemi událostmi? Tento krok nelze vrátit.",
     "removeConfirm": "Odebrat kalendář",
     "keepOwn": "Vést svůj kalendář v Nessie",
+    "accountsLoading": "Kontrola účtů kalendáře…",
+    "accountsFailed": "Účty kalendáře se nepodařilo ověřit.",
+    "retryAccounts": "Znovu ověřit účty",
     "keepOwnHelp": "Nemáte kalendář Google ani Outlook? Veďte si události tady. Tým pak uvidí, kdy máte obsazeno, v rozsahu, který si zvolíte, a budete se počítat do řádku Volno pro všechny.",
     "ownKept": "Vedete si kalendář v Nessie. Události, které do něj přidáte, jsou váš vlastní čas.",
     "addEvent": "Přidat událost",

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry the calendar account check",
+  "changes": [
+    "Calendar setup checks for Google and Outlook accounts before offering a personal calendar in Nessie. If that check fails, you can retry and keep working on shared calendars."
+  ]
+}

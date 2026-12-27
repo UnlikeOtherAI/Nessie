@@ -191,7 +191,7 @@
       "step2": "En <strong>Equipo</strong>, el calendario aparece como una fila encima de las personas. Pulsa el más junto a su nombre para añadir un evento. También aparece en <strong>Calendarios</strong>, en el menú: púlsalo ahí para ver solo ese calendario.",
       "step3": "Pon al evento un título y una hora, añade a las personas a las que ocupa el tiempo y pulsa <strong>Publicar</strong>. Marca <strong>Estas personas están ausentes</strong> para un festivo, para que aparezcan como ausentes. Pulsa <strong>Repetir</strong> para algo que vuelve cada semana o cada mes.",
       "step4": "Pulsa un evento para abrirlo y después <strong>Cambiar</strong> o <strong>Quitar</strong>. En <strong>Configurar</strong>, <strong>Cambiar nombre</strong> da un nombre nuevo a un calendario, <strong>Quitar</strong> lo borra con sus eventos y <strong>Quién puede cambiarlos</strong> limita un calendario de equipo a unas pocas personas.",
-      "after": "¿No tienes calendario de Google ni de Outlook? Pulsa <strong>Llevar tu calendario en Nessie</strong>. Tu equipo verá cuándo estás ocupado, en la medida que elijas, y contarás en <strong>Libre para todos</strong>."
+      "after": "¿No tienes calendario de Google ni de Outlook? Pulsa <strong>Llevar tu calendario en Nessie</strong>. Tu equipo verá cuándo estás ocupado, en la medida que elijas, y contarás en <strong>Libre para todos</strong>. Si Nessie no puede comprobar tus cuentas de calendario, vuelve a intentarlo aquí."
     },
     "mine": {
       "title": "Planifica tu día, tu semana y tu mes",
@@ -242,6 +242,9 @@
     "removeAsk": "¿Quitar {{name}} y todos sus eventos? No se puede deshacer.",
     "removeConfirm": "Quitar calendario",
     "keepOwn": "Llevar tu calendario en Nessie",
+    "accountsLoading": "Comprobando las cuentas de calendario…",
+    "accountsFailed": "No se han podido comprobar tus cuentas de calendario.",
+    "retryAccounts": "Volver a comprobar las cuentas",
     "keepOwnHelp": "¿No tienes calendario de Google ni de Outlook? Lleva aquí tus eventos. Tu equipo verá cuándo estás ocupado, en la medida que elijas, y contarás en Libre para todos.",
     "ownKept": "Llevas un calendario en Nessie. Los eventos que añadas son tu propio tiempo.",
     "addEvent": "Añadir un evento",

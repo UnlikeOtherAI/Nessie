@@ -224,7 +224,7 @@
         "Nyomjon egy eseményre a megnyitáshoz, majd a <strong>Módosítás</strong> vagy a <strong>Törlés</strong> gombra. A <strong>Beállítások</strong> alatt az <strong>Átnevezés</strong> új nevet ad a naptárnak, a <strong>Törlés</strong> pedig eltávolítja az eseményeivel együtt, a <strong>Ki módosíthatja őket</strong> pedig a csapatnaptárat néhány személyre korlátozza."
       ],
       "after": [
-        "Nincs Google- vagy Outlook-naptárja? Nyomja meg a <strong>Naptár vezetése a Nessie-ben</strong> gombot. Csapata ekkor látja, mikor van elfoglalva, a saját választása szerinti mértékben, és Ön beleszámít a <strong>Mindenki szabad</strong> részbe."
+        "Nincs Google- vagy Outlook-naptárja? Nyomja meg a <strong>Naptár vezetése a Nessie-ben</strong> gombot. Csapata ekkor látja, mikor van elfoglalva, a saját választása szerinti mértékben, és Ön beleszámít a <strong>Mindenki szabad</strong> részbe. Ha a Nessie nem tudja ellenőrizni a naptárfiókjait, próbálja újra itt."
       ]
     },
     "supervised": {

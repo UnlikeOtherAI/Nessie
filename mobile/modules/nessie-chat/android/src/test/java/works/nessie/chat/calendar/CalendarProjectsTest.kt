@@ -1,12 +1,25 @@
 package works.nessie.chat
 
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CalendarProjectsTest {
+    @Test
+    fun onlyAnEmptyConfirmedDirectoryOffersAPersonalCalendar() {
+        val empty = JSONObject().put("accounts", JSONArray())
+        val linked = JSONObject().put("accounts", JSONArray().put(JSONObject().put("state", "needs_permission")))
+        assertNull(setupCalendarAccounts(Read(empty, loading = true)))
+        assertNull(setupCalendarAccounts(Read(empty, loading = false, failed = true)))
+        assertNull(setupCalendarAccounts(Read(JSONObject(), loading = false)))
+        assertTrue(setupCalendarAccounts(Read(empty, loading = false))!!.isEmpty())
+        assertEquals(1, setupCalendarAccounts(Read(linked, loading = false))!!.size)
+    }
+
     @Test
     fun refreshRequiresAValidOwnerAndNeverConvertsAProjectCalendarToTeam() {
         val first = JSONObject().put("id", "first")

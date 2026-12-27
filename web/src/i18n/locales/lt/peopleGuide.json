@@ -224,7 +224,7 @@
         "Paspauskite įvykį, kad jį atvertumėte, tada <strong>Keisti</strong> arba <strong>Pašalinti</strong>. Skiltyje <strong>Nustatymai</strong> <strong>Pervadinti</strong> suteikia kalendoriui naują pavadinimą, <strong>Pašalinti</strong> pašalina jį kartu su įvykiais, o <strong>Kas gali juos keisti</strong> leidžia komandos kalendorių keisti tik keliems žmonėms."
       ],
       "after": [
-        "Neturite Google ar Outlook kalendoriaus? Paspauskite <strong>Laikyti kalendorių Nessie</strong>. Tada jūsų komanda mato, kada esate užimtas, tiek, kiek pasirenkate, o jūs įtraukiami į <strong>Visiems laisva</strong>."
+        "Neturite Google ar Outlook kalendoriaus? Paspauskite <strong>Laikyti kalendorių Nessie</strong>. Tada jūsų komanda mato, kada esate užimtas, tiek, kiek pasirenkate, o jūs įtraukiami į <strong>Visiems laisva</strong>. Jei „Nessie“ nepavyksta patikrinti jūsų kalendoriaus paskyrų, bandykite dar kartą čia."
       ]
     },
     "supervised": {

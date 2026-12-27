@@ -54,23 +54,32 @@ struct CalendarSetUpPage: View {
 
   @ViewBuilder private func page(_ schedule: ChatValue) -> some View {
     let plan = PlanAround(schedule: schedule)
-    let accounts = store[PlanAPI.calendars]?["accounts"].items ?? []
+    let accounts = PlanAround.accounts(in: store[PlanAPI.calendars], checking: store.checkingAccounts)
+    if things == nil, accounts == nil {
+      if store.checkingAccounts {
+        NessieSpinner(calendarText("nessie.accountsLoading"))
+      } else {
+        NessieErrorState(calendarText("nessie.accountsFailed"), layout: .inline) { store.revision += 1 }
+      }
+    }
     if let things {
       PlanThings(plan: plan, kind: things, reader: api.userID, navigate: navigate) { adding = true }
     } else if part == "calendars" {
-      ClientsCalendarManagement(api: api, calendars: plan.calendars, hasProvider: !accounts.isEmpty, focus: {
+      ClientsCalendarManagement(api: api, calendars: plan.calendars, canKeepOwn: accounts?.isEmpty == true, focus: {
         navigate(ClientsLink.path(["calendar"], query: ["tab": "team", "view": "week", "calendar": $0.id]))
       }, changed: { store.revision += 1 })
       CalendarPlanners(plan: plan, store: store)
     } else {
       let own = store[week]?["people"].items.first { $0["self"].yes }?["connections"].items ?? []
-      ClientsCalendarConnections(
-        api: api, accounts: accounts.map { account in own.first { $0.id == account.id } ?? account },
-        openAccount: {
-          navigate(ClientsLink.path(["calendar"], query: [
-            "tab": "team", "view": "week", "account": $0.id, "people": api.userID
-          ]))
-        }, changed: { store.revision += 1 })
+      if let accounts {
+        ClientsCalendarConnections(
+          api: api, accounts: accounts.map { account in own.first { $0.id == account.id } ?? account },
+          openAccount: {
+            navigate(ClientsLink.path(["calendar"], query: [
+              "tab": "team", "view": "week", "account": $0.id, "people": api.userID
+            ]))
+          }, changed: { store.revision += 1 })
+      }
       NessieButton(calendarText("schedule.openAccounts"), fullWidth: true) { navigate("/settings/accounts?tab=mail") }
         .nessiePageMargin()
       ClientsCalendarAvailability(api: api) { store.revision += 1 }

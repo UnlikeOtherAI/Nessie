@@ -224,7 +224,7 @@
         "予定を押して開き、<strong>変更</strong>または<strong>削除</strong>を押します。<strong>設定</strong>の下で、<strong>名前を変更</strong>はカレンダーに新しい名前を付け、<strong>削除</strong>は予定ごとカレンダーを削除し、<strong>変更できる人</strong>はチームのカレンダーを数人に限定します。"
       ],
       "after": [
-        "Google または Outlook のカレンダーがありませんか？<strong>Nessie でカレンダーを管理</strong>を押してください。その後、チームには選んだ範囲で予定が入っている時間が表示され、あなたは<strong>全員の空き時間</strong>に含まれます。"
+        "Google または Outlook のカレンダーがありませんか？<strong>Nessie でカレンダーを管理</strong>を押してください。その後、チームには選んだ範囲で予定が入っている時間が表示され、あなたは<strong>全員の空き時間</strong>に含まれます。Nessie がカレンダーのアカウントを確認できない場合は、ここでもう一度お試しください。"
       ]
     },
     "supervised": {

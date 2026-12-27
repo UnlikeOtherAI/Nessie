@@ -224,7 +224,7 @@
         "Tekan acara untuk membukanya, lalu <strong>Ubah</strong> atau <strong>Hapus</strong>. Di bawah <strong>Atur</strong>, <strong>Ganti nama</strong> memberi kalender nama baru, <strong>Hapus</strong> menghapusnya beserta acaranya, dan <strong>Siapa yang bisa mengubahnya</strong> membatasi kalender tim hanya untuk beberapa orang."
       ],
       "after": [
-        "Tidak punya kalender Google atau Outlook? Tekan <strong>Simpan kalender Anda di Nessie</strong>. Tim Anda kemudian dapat melihat kapan Anda sibuk, sejauh yang Anda pilih, dan Anda dihitung dalam <strong>Semua bebas</strong>."
+        "Tidak punya kalender Google atau Outlook? Tekan <strong>Simpan kalender Anda di Nessie</strong>. Tim Anda kemudian dapat melihat kapan Anda sibuk, sejauh yang Anda pilih, dan Anda dihitung dalam <strong>Semua bebas</strong>. Jika Nessie tidak dapat memeriksa akun kalender Anda, coba lagi di sini."
       ]
     },
     "supervised": {
