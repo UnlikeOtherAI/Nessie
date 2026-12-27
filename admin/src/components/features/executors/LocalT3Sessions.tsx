@@ -36,18 +36,23 @@ const SessionRows = ({ list, now }: { list: T3SessionList; now: number }) => {
   )
 }
 
+export const SessionReadError = ({ onRetry }: { onRetry: () => void }) => {
+  const { t } = useTranslation('executors')
+  return (
+    <div role="alert" className="flex items-center gap-3">
+      {t('sessions.error')}
+      <button className="admin-button admin-button-secondary" type="button"
+        onClick={onRetry}>{t('catalog.t3.retry')}</button>
+    </div>
+  )
+}
+
 export const LocalT3Sessions = ({ executorId }: { executorId?: string }) => {
   const { t } = useTranslation('executors')
   const navigate = useOpenRoute()
   const now = useNow(15_000)
   const { query, update } = useLocalT3Sessions(executorId)
-  if (query.isError && !query.data) return (
-    <div role="alert" className="flex items-center gap-3">
-      {t('sessions.error')}
-      <button className="admin-button admin-button-secondary" type="button"
-        onClick={() => void query.refetch()}>{t('catalog.t3.retry')}</button>
-    </div>
-  )
+  if (query.isError && !query.data) return <SessionReadError onRetry={() => void query.refetch()} />
   if (query.isPending) return executorId ? <p role="status">{t('sessions.loading')}</p> : null
   if (!executorId) {
     const activeLists = query.data.filter(

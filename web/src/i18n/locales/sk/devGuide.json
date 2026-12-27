@@ -44,7 +44,7 @@
       "Pozrite sa na <strong>Potrebujú vás</strong> v ponuke alebo na fázu <strong>Potrebujú vás</strong> v zozname. Tieto tikety čakajú na odpoveď, ktorú môžete dať iba vy.",
       "Otvorením riadka zobrazíte vývoj daného tiketu."
     ],
-    "allSessions": "Pod zoznamom tiketov <strong>T3 Sessions</strong> ukazuje vaše relácie T3 Code z každého počítača, ktorý ich zobrazuje, s počítačom, odznakom projektu, farbou stavu, počtom PR a ikonou modelu pri každom riadku. Kým je počítač offline, zostáva tu jeho posledný zoznam.",
+    "allSessions": "Pod zoznamom tiketov <strong>T3 Sessions</strong> ukazuje vaše relácie T3 Code z každého počítača, ktorý ich zobrazuje, s počítačom, odznakom projektu, farbou stavu, počtom PR a ikonou modelu pri každom riadku. Kým je počítač offline, zostáva tu jeho posledný zoznam. Ak sa vo webovej aplikácii nenačíta zoznam relácií, vyberte Skúsiť znova. Už načítané relácie zostanú viditeľné.",
     "figure": {
       "alt": "Stránka Práca v sekcii Dev: zoznam tiketov s ich fázou, agentom a reláciami, ktoré na nich pracujú, a ich pull requestom. Dva tikety hore sú označené ako Potrebujú vás.",
       "caption": "Práca uvádza vyvíjané tikety. Tikety, ktoré potrebujú vás, sú prvé."

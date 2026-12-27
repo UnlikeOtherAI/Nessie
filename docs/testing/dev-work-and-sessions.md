@@ -25,7 +25,10 @@ the T3 transport is simulated in the database tests.
   NES-408, confirm the merged event and read-only placement, then open
   Finish ticket links and check the closed thread. The fixture contract test
   follows every listed ticket to its detail, placement and T3 logs and checks
-  that moving one ticket leaves the others alone.
+  that moving one ticket leaves the others alone. On Work, check Retry after
+  a refused Codex read (`sessions=reported`), a failed T3 read alongside a
+  loaded Codex row (`sessions=local`) and a refused second page (`sessions=page`).
+  Keep loaded rows visible and never show an empty result for a failed read.
 - `pnpm --filter @nessie/admin test:e2e:dev` keeps the native session checks:
   request cards, refusals (`refuse=<code>`), live changes (`live=1`), the bell
   (`bell=1`), the push switch (`page=notifications`) and New session

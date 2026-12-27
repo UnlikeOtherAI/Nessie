@@ -44,7 +44,7 @@
       "Nézze meg a menüben az <strong>Önre vár</strong> részt, vagy a listában az <strong>Önre vár</strong> szakaszt. Ezek a jegyek olyan válaszra várnak, amelyet csak Ön adhat meg.",
       "Nyisson meg egy sort, hogy lássa az adott jegy fejlesztését."
     ],
-    "allSessions": "A tételista alatt a <strong>T3 Sessions</strong> listázza az összes T3 Code-munkamenetét minden olyan számítógépről, amely megjeleníti azokat; soronként a számítógéppel, a projekt jelvényével, az állapot színével, a PR-ek számával és a modell ikonjával. Ha egy számítógép offline, az utolsó listája itt marad.",
+    "allSessions": "A tételista alatt a <strong>T3 Sessions</strong> listázza az összes T3 Code-munkamenetét minden olyan számítógépről, amely megjeleníti azokat; soronként a számítógéppel, a projekt jelvényével, az állapot színével, a PR-ek számával és a modell ikonjával. Ha egy számítógép offline, az utolsó listája itt marad. Ha a weben nem töltődik be egy munkamenetlista, válaszd az Újrapróbálkozás lehetőséget. A már betöltött munkamenetek láthatók maradnak.",
     "figure": {
       "alt": "A Dev Munka oldala: jegylista a szakasszal, a rajtuk dolgozó ügynökkel és munkamenetekkel, valamint a pull requesttel. A felül lévő két jegy Önre vár jelölést kapott.",
       "caption": "A Munka a fejlesztés alatt álló jegyeket sorolja fel. Az Önre váró jegyek vannak elöl."

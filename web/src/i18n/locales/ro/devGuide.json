@@ -44,7 +44,7 @@
       "Uitați-vă la <strong>Needs you</strong> din meniu sau la etapa <strong>Needs you</strong> din listă. Acele tichete așteaptă un răspuns pe care îl puteți da doar dumneavoastră.",
       "Deschideți un rând pentru a vedea dezvoltarea acelui tichet."
     ],
-    "allSessions": "Sub listă, <strong>T3 Sessions</strong> afișează sesiunile dumneavoastră T3 Code de pe fiecare calculator care le arată, cu calculatorul, insigna proiectului, culoarea stării, numărul de PR-uri și pictograma modelului pentru fiecare rând. Cât timp un calculator este offline, ultima lui listă rămâne aici.",
+    "allSessions": "Sub listă, <strong>T3 Sessions</strong> afișează sesiunile dumneavoastră T3 Code de pe fiecare calculator care le arată, cu calculatorul, insigna proiectului, culoarea stării, numărul de PR-uri și pictograma modelului pentru fiecare rând. Cât timp un calculator este offline, ultima lui listă rămâne aici. Dacă o listă de sesiuni nu se încarcă pe web, alege Încearcă din nou. Sesiunile deja încărcate rămân vizibile.",
     "figure": {
       "alt": "Pagina Work din Dev: o listă de tichete cu etapa, agentul și sesiunile care lucrează la ele și pull requestul. Două tichete de sus sunt marcate Needs you.",
       "caption": "Work listează tichetele în dezvoltare. Cele care vă așteaptă sunt primele."

@@ -4,6 +4,7 @@ import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 
 import { checkAvailability } from './availability.mjs'
+import { checkSessionRecovery } from './session-recovery.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
@@ -52,6 +53,7 @@ try {
     await page.locator('main').getByText('This computer is not available.', { exact: true }).waitFor()
     assert.equal(await page.locator('[data-session-catalog="studio-mac"]').count(), 0)
 
+    await checkSessionRecovery(page, ADMIN_URL)
     const availability = SCREENS.find(screen => screen.name === 'machine-availability')
     await checkAvailability(page, address(availability, width))
     for (const screen of SCREENS) {

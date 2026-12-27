@@ -44,7 +44,7 @@
       "Mira <strong>Te espera</strong> en el menú, o la etapa <strong>Te espera</strong> en la lista. Esos tickets esperan una respuesta que solo tú puedes dar.",
       "Abre una fila para ver el desarrollo de ese ticket."
     ],
-    "allSessions": "Debajo de la lista de tickets, <strong>Sesiones T3</strong> muestra tus sesiones de T3 Code de todos los ordenadores que las comparten, con el ordenador, la etiqueta del proyecto, el color de estado, el número de PR y el icono del modelo de cada fila. Mientras un ordenador está desconectado, su última lista se mantiene aquí.",
+    "allSessions": "Debajo de la lista de tickets, <strong>Sesiones T3</strong> muestra tus sesiones de T3 Code de todos los ordenadores que las comparten, con el ordenador, la etiqueta del proyecto, el color de estado, el número de PR y el icono del modelo de cada fila. Mientras un ordenador está desconectado, su última lista se mantiene aquí. Si una lista de sesiones no se carga en la web, elige Reintentar. Las sesiones ya cargadas siguen visibles.",
     "figure": {
       "alt": "La página Trabajo de Dev: una lista de tickets con su etapa, el agente y las sesiones que trabajan en ellos y su pull request. Dos tickets de arriba están marcados como Te espera.",
       "caption": "Trabajo lista los tickets en desarrollo. Primero van los que te esperan."

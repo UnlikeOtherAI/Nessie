@@ -44,7 +44,7 @@
       "Veja <strong>Needs you</strong> no menu, ou a fase <strong>Needs you</strong> na lista. Esses tickets esperam uma resposta que só você pode dar.",
       "Abra uma linha para ver o desenvolvimento desse ticket."
     ],
-    "allSessions": "Abaixo da lista, <strong>T3 Sessions</strong> mostra as suas sessões do T3 Code de todos os computadores que as exibem, com o computador, o distintivo do projeto, a cor do estado, o número de PR e o ícone do modelo em cada linha. Enquanto um computador estiver offline, a respetiva última lista continua aqui.",
+    "allSessions": "Abaixo da lista, <strong>T3 Sessions</strong> mostra as suas sessões do T3 Code de todos os computadores que as exibem, com o computador, o distintivo do projeto, a cor do estado, o número de PR e o ícone do modelo em cada linha. Enquanto um computador estiver offline, a respetiva última lista continua aqui. Se uma lista de sessões não carregar na Web, selecione Tentar novamente. As sessões já carregadas continuam visíveis.",
     "figure": {
       "alt": "A página Work do Dev: uma lista de tickets com a fase, o agente e as sessões que trabalham neles e o respetivo pull request. Dois tickets no topo estão marcados como Needs you.",
       "caption": "Work lista os tickets em desenvolvimento. Os que precisam de si vêm primeiro."

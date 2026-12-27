@@ -44,7 +44,7 @@
       "Skatiet <strong>Needs you</strong> izvēlnē vai posmu <strong>Needs you</strong> sarakstā. Šie uzdevumi gaida atbildi, ko varat dot tikai jūs.",
       "Atveriet rindu, lai redzētu šī uzdevuma izstrādi."
     ],
-    "allSessions": "Zem saraksta <strong>T3 Sessions</strong> rāda jūsu T3 Code sesijas no katra datora, kas tās rāda, ar datoru, projekta etiķeti, statusa krāsu, PR skaitu un modeļa ikonu katrā rindā. Kamēr dators ir bezsaistē, tā pēdējais saraksts paliek šeit.",
+    "allSessions": "Zem saraksta <strong>T3 Sessions</strong> rāda jūsu T3 Code sesijas no katra datora, kas tās rāda, ar datoru, projekta etiķeti, statusa krāsu, PR skaitu un modeļa ikonu katrā rindā. Kamēr dators ir bezsaistē, tā pēdējais saraksts paliek šeit. Ja tīmeklī neizdodas ielādēt sesiju sarakstu, izvēlieties “Mēģināt vēlreiz”. Jau ielādētās sesijas paliek redzamas.",
     "figure": {
       "alt": "Dev lapa Work: uzdevumu saraksts ar posmu, aģentu un sesijām, kas ar tiem strādā, un pull request. Divi augšējie uzdevumi atzīmēti Needs you.",
       "caption": "Work uzskaita izstrādājamos uzdevumus. Tie, kas gaida jūs, ir pirmie."
