@@ -72,5 +72,5 @@ test('nativeProjectsQueryAllowed validates section queries and isComposePage adm
   assert.equal(isComposePage('/news?tab=news'), true)
   assert.equal(isComposePage('/feedback'), true)
   assert.equal(isComposePage(`/projects/${pid}/dashboards/${bid}/designer`), true)
-  assert.equal(NATIVE_PROJECTS_SECTIONS.length, 20)
+  assert.equal(NATIVE_PROJECTS_SECTIONS.length, 22)
 })
