@@ -300,7 +300,7 @@
     "title": "Kalenterit keskustelujesi rinnalla",
     "items": [
       "Avaa <strong>Calendars</strong> heti <strong>Outbox</strong>-osion yläpuolelta, kohdat <strong>Omat päivät</strong>, <strong>Tiimi</strong> ja <strong>Vuorot</strong>. Osio on oletuksena supistettu ja muistaa valintasi tällä laitteella. Jaettu kalenteri näyttää osallistujat. Uudet tapahtumat ja työvuorot alkavat valittuna päivänä. Viikko- ja luettelonäkymissä käytetään tätä päivää, jos se näkyy, muussa tapauksessa ensimmäistä näkyvää päivää.",
-      "Kalenterin alla luettelo selittää, mitä kukin väri tarkoittaa.",
+      "Kalenterin alla luettelo selittää, mitä kukin väri tarkoittaa. Kun ajoitat kokousta, odota, että tiimin jäsenten osoitteet latautuvat. Tarkista sitten vieraat ja lisää puuttuvat osoitteet.",
       "Jos et saa vahvistusta kokouksen luomisesta, tarkista kalenterisi ennen kuin lähetät kutsut uudelleen."
     ]
   },

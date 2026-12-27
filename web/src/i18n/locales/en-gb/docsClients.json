@@ -300,7 +300,7 @@
     "title": "Calendars beside your conversations",
     "items": [
       "Open <strong>Calendars</strong> directly above <strong>Outbox</strong> for <strong>Your days</strong>, <strong>Team</strong> and <strong>Shifts</strong>. The section starts collapsed and remembers your choice on this device. A shared calendar shows its attendees. New events and shifts start on the selected day. Week and list views use today if it’s visible, otherwise the first day shown.",
-      "Below the calendar, a list explains what each colour means.",
+      "Below the calendar, a list explains what each colour means. When scheduling a meeting, wait for your teammates’ addresses to load, then check the guests and add any missing addresses.",
       "If you don’t get confirmation that a meeting was created, check your calendar before sending the invitations again."
     ]
   },

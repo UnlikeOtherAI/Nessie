@@ -58,7 +58,9 @@ export const ScheduleMeetingDialog = ({ teamId, slot, people, guests, onClose, o
   const checking = access.isLoading || !access.isFetchedAfterMount
   const ready = !checking && !access.isError && access.data?.refusal === null
   const schedule = useScheduleMeeting()
-  const addresses = useTeamGuestAddresses(teamId, ready && people.some((person) => !person.self))
+  const invitable = useMemo(() => people.filter((person) => !person.self), [people])
+  const { addresses, loading: loadingGuests } = useTeamGuestAddresses(teamId, ready && invitable.length > 0)
+  const waiting = loadingGuests || schedule.isPending
   const [title, setTitle] = useState('')
   const [start, setStart] = useState(() => localInputValue(slot.start))
   const [end, setEnd] = useState(() => localInputValue(slot.end))
@@ -68,7 +70,6 @@ export const ScheduleMeetingDialog = ({ teamId, slot, people, guests, onClose, o
   const [error, setError] = useState<string | null>(null)
   const [refusal, setRefusal] = useState<MeetingRefusal | null>(null)
 
-  const invitable = useMemo(() => people.filter((person) => !person.self), [people])
   const filled = useMemo(() => [
     ...invitable.flatMap((person) => addresses.get(person.userId) ?? []),
     ...(guests ?? []),
@@ -79,7 +80,7 @@ export const ScheduleMeetingDialog = ({ teamId, slot, people, guests, onClose, o
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
-    if (!ready || schedule.isPending) return
+    if (!ready || waiting) return
     setRefusal(null)
     const from = new Date(start)
     const until = new Date(end)
@@ -114,7 +115,8 @@ export const ScheduleMeetingDialog = ({ teamId, slot, people, guests, onClose, o
         <div className="tcal-dialog-actions">
           <button className="admin-button" disabled={schedule.isPending} onClick={onClose} type="button">{t('schedule.cancel')}</button>
           {ready ? (
-            <button className="admin-button admin-button-primary" disabled={schedule.isPending} form="tcal-schedule-form" type="submit">
+            <button className="admin-button admin-button-primary" disabled={waiting}
+              form="tcal-schedule-form" type="submit">
               {t('schedule.create')}
             </button>
           ) : null}
@@ -133,20 +135,23 @@ export const ScheduleMeetingDialog = ({ teamId, slot, people, guests, onClose, o
       ) : (
         <form className="tcal-schedule-form" id="tcal-schedule-form" noValidate onSubmit={(event) => void submit(event)}>
           <FormField id="tcal-schedule-title" label={t('schedule.what')} required>
-            <Input autoComplete="off" onChange={(event) => setTitle(event.target.value)} value={title} />
+            <Input autoComplete="off" disabled={schedule.isPending} onChange={(event) => setTitle(event.target.value)} value={title} />
           </FormField>
           <div className="tcal-schedule-when">
             <FormField id="tcal-schedule-start" label={t('schedule.start')} required>
-              <Input onChange={(event) => setStart(event.target.value)} type="datetime-local" value={start} />
+              <Input disabled={schedule.isPending} onChange={(event) => setStart(event.target.value)} type="datetime-local" value={start} />
             </FormField>
             <FormField id="tcal-schedule-end" label={t('schedule.end')} required>
-              <Input min={start} onChange={(event) => setEnd(event.target.value)} type="datetime-local" value={end} />
+              <Input disabled={schedule.isPending} min={start} onChange={(event) => setEnd(event.target.value)} type="datetime-local" value={end} />
             </FormField>
           </div>
           <FormField help={t('schedule.guestsHelp')} id="tcal-schedule-guests" label={t('schedule.guests')}>
-            <Textarea onChange={(event) => setEdited(event.target.value)} rows={3} value={guestText} />
+            <Textarea disabled={waiting} onChange={(event) => setEdited(event.target.value)}
+              rows={3} value={guestText} />
           </FormField>
-          {unaddressed.length > 0 && edited === null ? (
+          {loadingGuests ? (
+            <p className="tcal-schedule-note" role="status">{t('common:loading')}</p>
+          ) : unaddressed.length > 0 && edited === null ? (
             <p className="tcal-schedule-note">
               {t('schedule.noAddress', {
                 names: unaddressed.map((person) => userDisplayLabel(person.displayName)).join(', '),
@@ -154,7 +159,7 @@ export const ScheduleMeetingDialog = ({ teamId, slot, people, guests, onClose, o
             </p>
           ) : null}
           <FormField id="tcal-schedule-location" label={t('schedule.where')}>
-            <Input autoComplete="off" onChange={(event) => setLocation(event.target.value)} value={location} />
+            <Input autoComplete="off" disabled={schedule.isPending} onChange={(event) => setLocation(event.target.value)} value={location} />
           </FormField>
           {refusal ? <MeetingSetup reason={refusal} /> : <p className="tcal-schedule-note">{t('schedule.howItWorks')}</p>}
           {error ? <p className="tcal-schedule-note tcal-error" role="alert">{error}</p> : null}

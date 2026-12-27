@@ -57,19 +57,27 @@ export const meetingRefusalOf = (error: unknown): MeetingRefusal | null => {
  * which the organiser reads before anything is sent; a person with no address
  * here is simply not filled in.
  */
-export const useTeamGuestAddresses = (teamId: string | null, enabled: boolean): Map<string, string> => {
+export const useTeamGuestAddresses = (teamId: string | null, enabled: boolean) => {
   const roster = useFullTeamRoster(teamId, 'ACTIVE', enabled)
   // An install with no sign-in provider has no roster to ask; its people are the local ones.
-  const users = useUsers(enabled && roster.isError)
-  return useMemo(() => {
-    const addresses = new Map<string, string>()
-    for (const member of roster.data ?? []) {
-      if (member.userId && member.email) addresses.set(member.userId, member.email)
+  const local = enabled && roster.isError
+  const users = useUsers(local)
+  // A disabled query can still hold cached rows. Only use the directory that
+  // answered this lookup, never a cached local address beside a live roster.
+  const members = enabled && roster.isSuccess ? roster.data : undefined
+  const fallback = local && users.isSuccess ? users.data : undefined
+  const addresses = useMemo(() => {
+    const result = new Map<string, string>()
+    for (const member of members ?? []) {
+      if (member.userId && member.email) result.set(member.userId, member.email)
     }
-    for (const user of users.data ?? []) {
+    for (const user of fallback ?? []) {
       const email = (user as { email?: string | null }).email
-      if (email && !addresses.has(user.id)) addresses.set(user.id, email)
+      if (email) result.set(user.id, email)
     }
-    return addresses
-  }, [roster.data, users.data])
+    return result
+  }, [fallback, members])
+  const loading = enabled && Boolean(teamId) && (roster.isPending || roster.isFetching
+    || (local && (users.isPending || users.isFetching)))
+  return { addresses, loading }
 }

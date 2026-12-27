@@ -43,9 +43,43 @@ export const checkMeetingAccess = async ({ page, goto, en, dayKey, person }) => 
   await dialog.getByText(en.schedule.accessFailed, { exact: false }).waitFor()
   assert.equal(await dialog.getByLabel(en.schedule.what).count(), 0)
   outcome = null
-  await dialog.getByRole('button', { name: 'Retry' }).click()
-  await dialog.getByLabel(en.schedule.what).waitFor()
-  assert.ok((await dialog.getByLabel(en.schedule.guests).inputValue()).includes('customer@example.test'))
+  const directory = Promise.withResolvers()
+  let members = [{ userId: person, email: 'teammate@example.test' }]
+  await page.route(url => url.pathname === '/api/v1/identity/team/members'
+    && url.searchParams.get('status') === 'ACTIVE' && url.searchParams.get('limit') === '100', async route => {
+    await directory.promise
+    await route.fulfill({ json: { data: { items: members }, meta: { hasMore: false } } })
+  })
+  const guests = dialog.getByLabel(en.schedule.guests)
+  const title = dialog.getByLabel(en.schedule.what)
+  const submit = dialog.getByRole('button', { name: en.schedule.create })
+  const missing = dialog.getByText(en.schedule.noAddress.split('{{names}}')[0], { exact: false })
+  try {
+    await dialog.getByRole('button', { name: 'Retry' }).click()
+    await title.fill('Local review')
+    assert.equal(await guests.inputValue(), 'customer@example.test')
+    assert.ok(await guests.isDisabled(), 'an edit could discard incoming teammate addresses')
+    assert.ok(await submit.isDisabled(), 'the meeting could be created without pending guests')
+    assert.equal(await missing.count(), 0, 'a pending address was reported as missing')
+    await title.press('Enter')
+    assert.equal(writes, 0)
+  } finally {
+    directory.resolve()
+  }
+  await page.waitForFunction(() => document.querySelector('#tcal-schedule-guests')?.value
+    === 'teammate@example.test, customer@example.test')
+  assert.equal(await title.inputValue(), 'Local review')
+  assert.ok(await guests.isEnabled())
+  assert.ok(await submit.isEnabled())
+  await dialog.getByRole('button', { name: en.schedule.cancel }).click()
+  await dialog.waitFor({ state: 'detached' })
+
+  members = []
+  await goto(page, `${path}&schedule=1&guest=customer@example.test`)
+  await missing.waitFor()
+  assert.equal(await guests.inputValue(), 'customer@example.test')
+  await guests.fill('customer@example.test, manual@example.test')
+  assert.equal(await missing.count(), 0)
   await dialog.getByRole('button', { name: en.schedule.cancel }).click()
   assert.equal(writes, 0)
 }

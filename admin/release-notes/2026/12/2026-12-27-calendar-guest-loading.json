@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Review everyone before sending meeting invitations",
+  "changes": [
+    "You can enter meeting details while teammate addresses load. Guests and Create and invite become available once the list is ready, so a slow lookup won’t leave someone out."
+  ]
+}

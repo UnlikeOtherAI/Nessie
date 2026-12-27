@@ -300,7 +300,7 @@
     "title": "Kalendarze obok rozmów",
     "items": [
       "Otwórz <strong>Calendars</strong> tuż nad <strong>Outbox</strong>. Są tam <strong>Twoje dni</strong>, <strong>Zespół</strong> i <strong>Zmiany</strong>. Sekcja jest domyślnie zwinięta i zapamiętuje Twój wybór na tym urządzeniu. Udostępniony kalendarz pokazuje uczestników. Nowe wydarzenia i zmiany zaczynają się w wybranym dniu. W widoku tygodnia i na liście używana jest dzisiejsza data, jeśli ją widać, a w przeciwnym razie pierwszy widoczny dzień.",
-      "Pod kalendarzem lista wyjaśnia, co oznacza każdy kolor.",
+      "Pod kalendarzem lista wyjaśnia, co oznacza każdy kolor. Planując spotkanie, poczekaj na wczytanie adresów członków zespołu. Następnie sprawdź listę gości i dodaj brakujące adresy.",
       "Jeśli nie otrzymasz potwierdzenia utworzenia spotkania, sprawdź kalendarz przed ponownym wysłaniem zaproszeń."
     ]
   },
