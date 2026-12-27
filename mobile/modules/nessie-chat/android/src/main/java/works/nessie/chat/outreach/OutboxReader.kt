@@ -116,6 +116,9 @@ internal fun OutboxReader(
             actions.refresh()
         }
     }
+    LaunchedEffect(edit.dirty, saves.error) {
+        if (edit.editable && !edit.dirty && saves.error != null) saves.clearError()
+    }
     LaunchedEffect(edit.draft, savable) {
         if (!savable) return@LaunchedEffect
         delay(SAVE_DELAY_MS)

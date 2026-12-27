@@ -98,7 +98,9 @@ export const CommsOutboxPage = () => {
   const refuse = (id: string, error: unknown) => {
     setProblem({ id, error })
   }
-  const drafts = useOutboxDrafts(itemId, refuse)
+  const drafts = useOutboxDrafts(itemId)
+  const readerError = itemId
+    ? drafts.saveProblem(itemId) ?? (problem?.id === itemId ? problem.error : undefined) : undefined
   const detailDenied = commsReadAccessDenied(opened) || commsReadAccessDenied(list)
   const exact = !detailDenied && !opened.isError && opened.data?.id === itemId ? opened.data : undefined
   const items = listed.filter(item => !detailDenied || item.id !== itemId)
@@ -146,7 +148,8 @@ export const CommsOutboxPage = () => {
       after()
       return true
     } catch (error) {
-      refuse(item.id, error)
+      // The session owns save failures, including their removal after an undo or successful retry.
+      if (drafts.saveProblem(item.id) !== error) refuse(item.id, error)
       return false
     } finally {
       setBusy(null)
@@ -269,8 +272,7 @@ export const CommsOutboxPage = () => {
       onSelectView={handleSelectView}
       onSendAll={handleSendAll}
       onToggleMine={() => void navigate(outboxPath({ ...criteria, mine: !criteria.mine }))}
-      problem={problem && problem.id === itemId && !emailMediaProblems(problem.error).length
-        ? t(problemKey(problem.error)) : undefined}
+      problem={readerError && !emailMediaProblems(readerError).length ? t(problemKey(readerError)) : undefined}
       queueNotice={queueNotice}
       readerStatus={itemId && !selected ? (opened.isError ? <div>
         <p role="alert">{t('history.itemFailed')}</p>
@@ -282,7 +284,7 @@ export const CommsOutboxPage = () => {
       selectedId={itemId}
       selectedItem={selected}
       sendAllBusy={sendAll.isPending}
-      sendError={problem?.id === itemId ? problem?.error : undefined}
+      sendError={readerError}
       senders={senders}
       signatureFor={(item) => item.channel === 'email' ? <ComposerSignature
         address={outboxSelectedSender(item, senders)?.address ?? item.from}

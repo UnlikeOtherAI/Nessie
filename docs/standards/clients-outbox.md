@@ -31,7 +31,9 @@ On web, iOS and Android, open **Not sent yet** (`/comms/outbox?unsent=true`), se
 
 ## Send all confirmation
 
-Web, iOS and Android capture the first 500 eligible loaded rows when opening the dialog. The title counts those rows. Web excludes edits awaiting a save or conflict resolution from both swipe actions and bulk sending. A queue refresh cannot add recipients to an open confirmation.
+Web, iOS and Android capture the first 500 eligible loaded rows when opening the dialog. The title counts those rows. All three exclude pending, failed and conflicting edits from swipe actions and bulk sending. A queue refresh cannot add recipients to an open confirmation.
+
+In the web `state=unsaved` fixture, edit the subject of The Crown & Anchor and wait for the save to fail. **Undo my edits** restores the agent's words. If all fields match the saved revision, the warning goes away and **Send all** counts five drafts again, up from four. Cancel each confirmation. An unsaved address, sender or tracking change still holds the draft back. If a write is in flight, wait for the result and save the restored words if that write succeeded.
 
 `POST /send-all` requires `confirmed`, an array of 1–500 distinct `{ id, expectedRevision }` pairs. Older clients sending filters alone get HTTP 400 and must update before using **Send all**. The server intersects the IDs with the live queue and its access rules, checks revisions before media admission and checks them again under the scheduling lock. Missing, changed or ineligible items count as skipped. The server never fills their places from another page.
 

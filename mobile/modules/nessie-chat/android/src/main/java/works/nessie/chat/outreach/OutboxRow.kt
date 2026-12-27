@@ -165,8 +165,9 @@ internal fun OutboxRow(
     val opened = item.text("firstOpenedAt").isNotEmpty()
     val version = item.optInt("contentVersion", 1).coerceAtLeast(1)
 
+    val saved = !OutboxEdits.blocksQueue(session.route, item.id)
     val trailingActions = buildList {
-        if (outboxCanQuickSkip(item)) {
+        if (saved && outboxCanQuickSkip(item)) {
             add(NessieSwipeAction(
                 title = outreachCopy(session, "b.actions.skip"),
                 icon = NessieIconName.X,
@@ -174,7 +175,7 @@ internal fun OutboxRow(
                 onClick = onQuickSkip,
             ))
         }
-        if (outboxCanQuickSend(item)) {
+        if (saved && outboxCanQuickSend(item)) {
             add(NessieSwipeAction(
                 title = outreachCopy(session, "b.actions.sendQuick"),
                 icon = NessieIconName.Send,

@@ -84,7 +84,7 @@
       "Buka sebuah pesan. Pesannya ditampilkan lebih dulu, dengan siapa penerimanya dan siapa pengirimnya. Di bawahnya, <strong>Mengapa pesan ini</strong> menampilkan alasan agen memilih mereka, apa yang ditemukannya, dan buktinya.",
       "Sudah selesai dengan sebagian alasan? Tekan judulnya untuk melipatnya. Ia tetap terlipat untuk setiap pesan yang Anda buka di perangkat ini; tekan lagi untuk membukanya.",
       "Untuk email, di kolom <strong>Dari</strong> pilih kotak surat terhubung yang boleh Anda gunakan untuk mengirim atas nama tim. Edit atau tambahkan alamat di <strong>Kepada</strong>, lalu tekan <strong>Cc</strong> untuk mengirim salinan kepada orang lain. Pisahkan alamat dengan koma. Di sini Anda dapat memilih kotak surat pribadi. Hanya Anda yang dapat mengirim email darinya. Saat meminta draf, Anda dapat menyebutkan alamat email pribadi Anda sebagai pengirim. Jika Anda mengembalikan draf kepada agen untuk direvisi, alamat pengirim yang Anda pilih tetap digunakan.",
-      "Sunting subjek atau teks jika Anda mau. <strong>Batalkan suntingan saya</strong> mengembalikan versi agen.",
+      "Sunting subjek atau teks jika Anda mau. <strong>Batalkan suntingan saya</strong> mengembalikan versi agen. “Kirim semua” melewati draf yang perubahannya belum disimpan. Peringatan hilang saat semua kolom sesuai dengan versi yang tersimpan.",
       "Tekan <strong>Kirim email</strong> atau <strong>Kirim pesan teks</strong>, atau <strong>Jadwalkan…</strong> untuk mengirimnya nanti. Pesan berikutnya terbuka."
     ],
     "after": [

@@ -79,6 +79,7 @@ struct ReachReader: View {
         await ReachOutboxSession.scoped(api).resolveDoorway(api, criteria: doorway.query, revalidate: changedGrant)
       }
       .task(id: ReachSaveKey(draft: edit.draft, ready: savable)) {
+        if editable && !edit.dirty { saveError = "" }
         guard savable else { return }
         do { try await Task.sleep(for: .milliseconds(700)) } catch { return }
         await save()
@@ -344,7 +345,7 @@ extension ReachReader {
       saveError = ""
     } catch {
       guard !Task.isCancelled else { return }
-      saveError = said(error)
+      saveError = editable && !edit.dirty ? "" : said(error)
       // Someone else changed it: reading it again shows both versions.
       if (error as? ChatFailure)?.code == "OUTBOX_REVISION_CONFLICT" { saveError = ""; await reload() }
     }

@@ -35,9 +35,12 @@ struct ReachQueue: View {
   var criteria: [String: String] { reachCriteria(parameters) }
   var view: String { criteria["view"] ?? "" }
   private var showSendAll: Bool { view == "to_review" || view == "scheduled" }
+  private func saved(_ row: ChatValue) -> Bool {
+    !ReachOutboxSession.scoped(api).hasUnsavedEdit(row.id)
+  }
   private var sendable: [(id: String, revision: Int)] {
     guard store.matches(criteria) else { return [] }
-    return store.rows.filter(reachOutboxCanQuickSend).prefix(500)
+    return store.rows.filter { saved($0) && reachOutboxCanQuickSend($0) }.prefix(500)
       .map { (id: $0.id, revision: $0["revision"].count) }
   }
   private var activeFilterCount: Int { reachOutboxActiveFilterCount(criteria) }
@@ -101,7 +104,7 @@ struct ReachQueue: View {
                 navigate(reachURL(reachBox + "/" + row.id, criteria))
               }
               .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                if reachOutboxCanQuickSend(row) {
+                if saved(row) && reachOutboxCanQuickSend(row) {
                   Button {
                     quickSend(row)
                   } label: {
@@ -110,7 +113,7 @@ struct ReachQueue: View {
                   .tint(palette.conversationTheme.content.accent)
                   .disabled(rowBusyId == row.id)
                 }
-                if reachOutboxCanQuickSkip(row) {
+                if saved(row) && reachOutboxCanQuickSkip(row) {
                   Button(role: .destructive) {
                     quickSkip(row)
                   } label: {
@@ -244,7 +247,7 @@ struct ReachQueue: View {
   }
 
   private func quickSkip(_ row: ChatValue) {
-    guard rowBusyId.isEmpty else { return }
+    guard rowBusyId.isEmpty, saved(row), reachOutboxCanQuickSkip(row) else { return }
     let grant = ClientsGrant(api)
     rowBusyId = row.id
     notice = ""
@@ -268,7 +271,7 @@ struct ReachQueue: View {
   }
 
   private func quickSend(_ row: ChatValue) {
-    guard rowBusyId.isEmpty, reachOutboxCanQuickSend(row) else { return }
+    guard rowBusyId.isEmpty, saved(row), reachOutboxCanQuickSend(row) else { return }
     let grant = ClientsGrant(api)
     rowBusyId = row.id
     notice = ""

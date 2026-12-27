@@ -97,6 +97,23 @@ final class OutboxProbeTests: XCTestCase {
     XCTAssertEqual(result.confirmed.map(\.expectedRevision), result.items.map(\.revision))
   }
 
+  func testUndoAfterRefusedEdit() throws {
+    try open(first)
+    let original = try server("refuse-edits").message.subject
+    field("Subject").tap()
+    app.typeText(" 2027")
+    let warning = text("Could not complete this action.")
+    XCTAssertTrue(warning.waitForExistence(timeout: 12), app.debugDescription)
+    app.navigationBars.buttons["More"].firstMatch.tap()
+    app.buttons["Undo my edits"].tap()
+    try eventually("Undo left an unsaved subject or warning.") {
+      self.field("Subject").value as? String == original && !warning.exists
+    }
+    let result = try server()
+    XCTAssertEqual(result.items[0].revision, 1)
+    XCTAssertTrue(result.sent.isEmpty && result.confirmed.isEmpty)
+  }
+
   func testWritingAndSending() throws {
     try open(first)
     picture("01-letter")
