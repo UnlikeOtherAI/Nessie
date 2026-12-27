@@ -24,7 +24,7 @@
     "title": "Apa yang dapat membangunkan agen",
     "items": [
       "<strong>Jadwal</strong> — sekali pada waktu yang ditetapkan, atau pada jadwal berulang seperti <strong>Hari kerja 9:00</strong>, dalam zona waktu yang Anda pilih.",
-      "<strong>Interval</strong> — setiap sekian menit, mulai dari eksekusi pertama yang Anda pilih, dan secara opsional hingga waktu <strong>Berhenti setelah</strong>.",
+      "<strong>Interval</strong> — setiap sekian menit, mulai dari eksekusi pertama yang Anda pilih, dan secara opsional hingga waktu <strong>Berhenti setelah</strong>. Masukkan jumlah menit sebagai bilangan bulat, minimal 1.",
       "<strong>Peristiwa</strong> — saat sesuatu terjadi di Nessie, seperti tugas berubah status, alur kerja selesai, komentar baru di Halaman Facebook atau akun Instagram tim, atau penerima membuka buletin.",
       "<strong>Webhook</strong>: saat layanan lain memanggil Nessie dengan kunci pemicu ini sendiri. Untuk data dari orang atau layanan yang tidak Anda percaya, lihat <untrusted>Pilah masukan yang tidak tepercaya</untrusted>.",
       "<strong>Perubahan tiket</strong> — saat seseorang menugaskan tiket kepada agen atau memindahkannya ke kolom mulai kerja. Setiap tiket mendapat thread kerjanya sendiri. Kartu <strong>Mulai kerja</strong> dan kabarnya masuk ke satu percakapan proyek: milik pemilik untuk agen pribadi, atau milik orang yang memulai pekerjaan untuk agen bersama.",

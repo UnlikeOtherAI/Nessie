@@ -35,3 +35,23 @@ test('explicit cadence and first-run changes remain timing patches; create keeps
   assert.equal(create.payload.config?.interval_minutes, 1)
   assert.ok(create.payload.nextRunAt)
 })
+
+test('creating and editing an interval use the complete number of minutes', () => {
+  const trigger = saved('interval', { interval_minutes: 1 })
+  const form = getEditState(trigger, [])
+  for (const mode of ['create', 'edit'] as const) {
+    const submit = (intervalMinutes: string) =>
+      buildSubmitPayload({ ...form, intervalMinutes }, mode, mode === 'edit' ? trigger : undefined)
+    for (const value of ['', '0', '-2', '1.9', '2x', '9007199254740992']) {
+      const result = submit(value)
+      assert.ok('error' in result, `${mode} must reject "${value}"`)
+      assert.equal(result.field, 'intervalMinutes')
+    }
+    const changed = submit('1e2')
+    assert.ok('payload' in changed)
+    assert.equal(changed.payload.config?.interval_minutes, 100)
+  }
+  const same = buildSubmitPayload({ ...form, intervalMinutes: '1.0' }, 'edit', trigger)
+  assert.ok('payload' in same)
+  assert.equal(Object.hasOwn(same.payload.config ?? {}, 'interval_minutes'), false)
+})

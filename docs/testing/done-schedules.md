@@ -65,6 +65,12 @@ With `&actions=retry`, the live list and the trigger page hold the first
 Other rows stay usable. The first **Pause** fails on purpose and the second
 must clear the error and show **Turned off**.
 
+In **Add a trigger yourself**, submitting a blank name must focus the name
+field and show its inline error without saving. Edit **Disk space watch**
+and leave **Every N minutes** with `1.9` entered. The field must show an
+error without saving. Correct it to `1e2` and leave the field. The editor
+must save once with an interval of 100 minutes.
+
 The two other screens that word a trigger's state are driven too, over the
 same data: **Automations › Schedules and triggers** (a done one-off reads Done
 with when it last ran and no next run; `?status=done` asks the server for done

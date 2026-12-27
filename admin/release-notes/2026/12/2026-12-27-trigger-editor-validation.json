@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Set trigger intervals in whole minutes",
+  "changes": [
+    "The web editor flags fractional minutes instead of silently shortening the interval.",
+    "If you leave the trigger name blank, the editor takes you back to the field and explains what to enter."
+  ]
+}

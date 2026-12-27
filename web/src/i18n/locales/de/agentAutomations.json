@@ -24,7 +24,7 @@
     "title": "Was einen Agenten wecken kann",
     "items": [
       "<strong>Zeitplan</strong> – einmal zu einer festgelegten Zeit oder nach einem wiederkehrenden Plan wie <strong>Werktags 9:00</strong>, in der Zeitzone Ihrer Wahl.",
-      "<strong>Intervall</strong> – alle so und so viele Minuten, ab einem ersten Lauf Ihrer Wahl, optional bis zu einer Zeit unter <strong>Stoppen nach</strong>.",
+      "<strong>Intervall</strong> – alle so und so viele Minuten, ab einem ersten Lauf Ihrer Wahl, optional bis zu einer Zeit unter <strong>Stoppen nach</strong>. Gib die Minuten als ganze Zahl ab 1 ein.",
       "<strong>Ereignis</strong> – wenn in Nessie etwas geschieht, etwa wenn eine Aufgabe ihren Status ändert, ein Workflow abgeschlossen wird, ein neuer Kommentar auf der Facebook-Seite oder dem Instagram-Konto des Teams erscheint oder Empfänger einen Newsletter öffnen.",
       "<strong>Webhook</strong>: wenn ein anderer Dienst Nessie mit dem eigenen Schlüssel dieses Auslösers aufruft. Für Daten von Personen oder Diensten, denen Sie nicht trauen, siehe <untrusted>Unsichere Eingaben sortieren</untrusted>.",
       "<strong>Ticketänderung</strong> – wenn eine Person einem Agenten ein Ticket zuweist oder es in eine Spalte für den Arbeitsbeginn verschiebt. Jedes Ticket erhält seinen eigenen Arbeits-Thread. Seine Karte <strong>Arbeit begonnen</strong> und seine Neuigkeiten kommen in eine Unterhaltung für das Projekt: bei einem privaten Agenten in die des Besitzers, bei einem geteilten Agenten in die der Person, die die Arbeit gestartet hat.",

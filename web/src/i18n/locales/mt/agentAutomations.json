@@ -24,7 +24,7 @@
     "title": "X’jista’ jqajjem aġent",
     "items": [
       "<strong>Skeda</strong> — darba f’ħin stabbilit, jew fuq skeda li tirrepeti bħal <strong>Ġranet tax-xogħol 9:00</strong>, fiż-żona tal-ħin li tagħżel.",
-      "<strong>Intervall</strong> — kull ħafna minuti, minn ewwel tmexxija li tagħżel, possibilment sa ħin ta’ <strong>Waqqaf wara</strong>.",
+      "<strong>Intervall</strong> — kull ħafna minuti, minn ewwel tmexxija li tagħżel, possibilment sa ħin ta’ <strong>Waqqaf wara</strong>. Daħħal in-numru ta’ minuti bħala numru sħiħ ta’ mill-inqas 1.",
       "<strong>Avveniment</strong> — meta jiġri xi ħaġa f’Nessie, bħal biljett li jibdel status, workflow li jintemm, kumment ġdid fuq il-Facebook Page jew l-account ta’ Instagram tat-tim, jew riċevituri li jiftħu newsletter.",
       "<strong>Webhook</strong>: meta servizz ieħor jgħajjat lil Nessie b’ċavetta tal-trigger stess. Għal dejta minn nies jew servizzi li ma tafdahomx, ara <untrusted>Ittratta input mhux affidabbli</untrusted>.",
       "<strong>Bidla fil-biljett</strong> — meta persuna tassenja biljett lill-aġent jew tqiegħdu f’kolonna ta’ bidu tax-xogħol. Kull biljett jikseb it-thread tax-xogħol tiegħu. Il-kartuna <strong>Ix-xogħol beda</strong> u l-aħbarijiet tiegħu jmorru f’konverżazzjoni għal kull proġett: dik tas-sid f’aġent privat, jew dik tal-persuna li bdiet ix-xogħol f’aġent kondiviż.",

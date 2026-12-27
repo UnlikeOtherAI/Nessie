@@ -252,7 +252,17 @@ const doorways = async (browser, viewport) => {
   {
     const { context, errors, page } = await open(browser, viewport.options, 'scenario=conversation')
     await page.getByRole('button', { name: 'Add a trigger yourself', exact: true }).click()
-    await page.getByRole('dialog', { name: 'Create a trigger' }).waitFor()
+    const dialog = page.getByRole('dialog', { name: 'Create a trigger' })
+    await dialog.getByRole('button', { name: 'Create trigger', exact: true }).click()
+    const name = dialog.locator('#trigger-name')
+    const message = dialog.locator('#trigger-name-error')
+    await message.waitFor()
+    assert.equal(await name.getAttribute('aria-invalid'), 'true')
+    assert.equal(await name.getAttribute('aria-describedby'), 'trigger-name-error')
+    assert.ok(await name.evaluate(input => input === document.activeElement))
+    await name.fill('Weekly summary')
+    await message.waitFor({ state: 'hidden' })
+    assert.deepEqual((await state(page)).posted, [])
     assert.deepEqual(errors, [], label)
     await context.close()
   }
@@ -315,6 +325,29 @@ const otherScreens = async (browser, viewport) => {
     await context.close()
   }
   if (!captureOnly) console.log(`${label}: Automations and the trigger page read Done`)
+}
+
+const intervalValidation = async (browser, viewport) => {
+  const { context, errors, page } = await open(browser, viewport.options, 'scenario=live')
+  try {
+    const row = liveRows(page).filter({ hasText: 'Disk space watch' })
+    await row.getByRole('button', { name: 'Edit', exact: true }).click()
+    const minutes = page.locator('#trigger-interval-minutes')
+    await minutes.fill('1.9')
+    await minutes.blur()
+    const message = page.locator('#trigger-interval-minutes-error')
+    await message.waitFor()
+    assert.equal(await minutes.getAttribute('aria-describedby'), 'trigger-interval-minutes-error')
+    assert.equal(await minutes.getAttribute('aria-invalid'), 'true')
+    assert.deepEqual((await state(page)).posted, [])
+    await minutes.fill('1e2')
+    await minutes.blur()
+    await message.waitFor({ state: 'hidden' })
+    await page.waitForFunction(() => window.__agentScheduleFixture.posted.length > 0)
+    const { posted } = await state(page)
+    assert.deepEqual(posted.map(entry => entry.body.config.interval_minutes), [100])
+    assert.deepEqual(errors, [])
+  } finally { await context.close() }
 }
 
 const actionRecovery = async (browser, viewport) => {
@@ -388,6 +421,7 @@ try {
     if (!captureOnly) {
       await paged(browser, viewport, 'tab')
       await doorways(browser, viewport)
+      await intervalValidation(browser, viewport)
       await actionRecovery(browser, viewport)
     }
   }
