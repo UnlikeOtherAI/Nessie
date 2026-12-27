@@ -62,7 +62,8 @@
     "text": [
       "Pekerjaan dengan model organisasi Anda dibayar dengan kredit. Tingkat yang lebih tinggi lebih mahal untuk pekerjaan yang sama.",
       "Bandingkan tingkat dengan perkiraan di setiap baris: berapa banyak balasan atau tugas yang lebih panjang yang dapat dibeli sejumlah kredit tertentu. Perkiraan ini dihitung dari harga model saat ini, jadi merupakan panduan dan bukan penawaran. Tingkat tanpa harga yang dipublikasikan tidak menampilkan perkiraan.",
-      "Halaman ini tidak mencantumkan harga untuk setiap model. Untuk membeli kredit, memeriksa saldo, atau melihat apa yang ditagihkan, buka <strong>Admin</strong> → <strong>Kredit dan penagihan</strong>; lihat <billing>Kredit dan penagihan</billing>."
+      "Halaman ini tidak mencantumkan harga untuk setiap model. Untuk membeli kredit, memeriksa saldo, atau melihat apa yang ditagihkan, buka <strong>Admin</strong> → <strong>Kredit dan penagihan</strong>; lihat <billing>Kredit dan penagihan</billing>.",
+      "Pengguna super dapat memeriksa harga model di <strong>Model dan tingkat</strong> → <strong>Semua model</strong>. Buka baris penyedia yang Anda inginkan."
     ],
     "after": [
       "Berjalan di satu wilayah menambah harga, seperti dijelaskan bagian berikutnya. Paket AI milik Anda sendiri, atau model di komputer Anda sendiri, tidak memakai kredit organisasi Anda."

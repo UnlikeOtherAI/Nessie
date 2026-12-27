@@ -62,7 +62,8 @@
     "text": [
       "La feina amb els models de la teva organització es paga amb crèdits. Un nivell més alt costa més per a la mateixa feina.",
       "Compara els nivells per l’estimació de cada fila: quantes respostes o tasques més llargues compra un nombre determinat de crèdits. Es calcula amb els preus actuals dels models, així que és una guia i no un pressupost. Un nivell sense preu publicat no mostra cap estimació.",
-      "La pàgina no enumera els preus de cada model. Per comprar crèdits, comprovar el saldo o veure què s’ha cobrat, obre <strong>Admin</strong> → <strong>Crèdits i facturació</strong>; consulta <billing>Crèdits i facturació</billing>."
+      "La pàgina no enumera els preus de cada model. Per comprar crèdits, comprovar el saldo o veure què s’ha cobrat, obre <strong>Admin</strong> → <strong>Crèdits i facturació</strong>; consulta <billing>Crèdits i facturació</billing>.",
+      "Els superusuaris poden consultar els preus d’un model a <strong>Models i nivells</strong> → <strong>Tots els models</strong>. Obre la fila del proveïdor que vulguis."
     ],
     "after": [
       "Executar en una regió afegeix al preu, com explica la següent secció. Un pla d’IA propi, o un model al teu propi ordinador, no fa servir els crèdits de la teva organització."

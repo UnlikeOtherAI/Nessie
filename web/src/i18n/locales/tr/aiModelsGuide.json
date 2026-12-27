@@ -62,7 +62,8 @@
     "text": [
       "Kuruluşunuzun modellerindeki iş, kredilerle ödenir. Daha yüksek bir düzey, aynı iş için daha fazla maliyet getirir.",
       "Düzeyleri, her satırdaki tahmine göre karşılaştırın: belirli sayıda kredinin kaç yanıt ya da daha uzun görev satın aldığı. Bu, güncel model fiyatlarından hesaplanır; bu yüzden bir rehber niteliğindedir, teklif değildir. Yayımlanmış fiyatı olmayan bir düzey tahmin göstermez.",
-      "Sayfa her model için fiyat listelemez. Kredi satın almak, bakiyeyi denetlemek ya da neyin ücretlendirildiğini görmek için <strong>Yönetici</strong> → <strong>Credits ve billing</strong>’i açın; bkz. <billing>Credits ve billing</billing>."
+      "Sayfa her model için fiyat listelemez. Kredi satın almak, bakiyeyi denetlemek ya da neyin ücretlendirildiğini görmek için <strong>Yönetici</strong> → <strong>Credits ve billing</strong>’i açın; bkz. <billing>Credits ve billing</billing>.",
+      "Süper kullanıcılar bir modelin fiyatlarını <strong>Modeller ve düzeyler</strong> → <strong>Tüm modeller</strong> bölümünde görebilir. İstediğiniz sağlayıcının satırını açın."
     ],
     "after": [
       "Tek bir bölgede çalıştırmak fiyata ekler; bunu sonraki bölüm açıklar. Kendi yapay zekâ planınız ya da kendi bilgisayarınızdaki bir model, kuruluşunuzun kredilerini kullanmaz."

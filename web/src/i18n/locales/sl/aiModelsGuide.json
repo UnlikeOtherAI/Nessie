@@ -62,7 +62,8 @@
     "text": [
       "Delo na modelih vaše organizacije plačujete s krediti. Višja raven za isto delo stane več.",
       "Ravni primerjajte po oceni v vsaki vrstici: koliko odgovorov ali daljših nalog kupi določeno število kreditov. Izračunana je iz trenutnih cen modelov, zato je vodilo in ne ponudba. Raven brez objavljene cene nima ocene.",
-      "Stran ne našteva cen za vsak model posebej. Za nakup kreditov, preverjanje stanja ali pregled zaračunanega odprite <strong>Admin</strong> → <strong>Krediti in obračunavanje</strong>; glejte <billing>Krediti in obračunavanje</billing>."
+      "Stran ne našteva cen za vsak model posebej. Za nakup kreditov, preverjanje stanja ali pregled zaračunanega odprite <strong>Admin</strong> → <strong>Krediti in obračunavanje</strong>; glejte <billing>Krediti in obračunavanje</billing>.",
+      "Superuporabniki lahko cene modela preverijo v razdelku <strong>Modeli in ravni</strong> → <strong>Vsi modeli</strong>. Odprite vrstico želenega ponudnika."
     ],
     "after": [
       "Delovanje v eni regiji poveča ceno, kot pojasnjuje naslednji razdelek. Lasten AI paket ali model na vašem računalniku ne porabi kreditov vaše organizacije."

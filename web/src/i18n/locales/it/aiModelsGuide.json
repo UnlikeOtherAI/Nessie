@@ -62,7 +62,8 @@
     "text": [
       "Il lavoro sui modelli della tua organizzazione si paga con crediti. Un livello più alto costa di più per lo stesso lavoro.",
       "Confronta i livelli con la stima su ogni riga: quante risposte o quanti compiti lunghi comprano un certo numero di crediti. È calcolata dai prezzi attuali dei modelli, quindi è una guida e non un preventivo. Un livello senza prezzo pubblicato non mostra alcuna stima.",
-      "La pagina non elenca i prezzi di ogni modello. Per acquistare crediti, controllare il saldo o vedere cosa è stato addebitato, apri <strong>Admin</strong> → <strong>Crediti e fatturazione</strong>; vedi <billing>Crediti e fatturazione</billing>."
+      "La pagina non elenca i prezzi di ogni modello. Per acquistare crediti, controllare il saldo o vedere cosa è stato addebitato, apri <strong>Admin</strong> → <strong>Crediti e fatturazione</strong>; vedi <billing>Crediti e fatturazione</billing>.",
+      "I superutenti possono consultare i prezzi di un modello in <strong>Modelli e livelli</strong> → <strong>Tutti i modelli</strong>. Apri la riga del fornitore che ti interessa."
     ],
     "after": [
       "Far girare in una sola regione aumenta il prezzo, come spiega la sezione successiva. Un piano IA tuo o un modello sul tuo computer non usa i crediti della tua organizzazione."

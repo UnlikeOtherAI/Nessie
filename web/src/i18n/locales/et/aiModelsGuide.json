@@ -62,7 +62,8 @@
     "text": [
       "Töö organisatsiooni mudelitega makstakse krediitidega. Kõrgem tase maksab sama töö eest rohkem.",
       "Võrdle tasemeid iga rea hinnangu järgi: mitu vastust või pikemat ülesannet antud arvu krediitidega ostab. See arvutatakse praeguste mudelihindade järgi, seega on see suunis, mitte pakkumine. Tase, millel pole avaldatud hinda, ei näita hinnangut.",
-      "Lehel ei ole loetletud iga mudeli hindu. Krediitide ostmiseks, jäägi kontrollimiseks või selleks, mida on maksustatud, ava <strong>Admin</strong> → <strong>Credits and billing</strong>; vaata <billing>Credits and billing</billing>."
+      "Lehel ei ole loetletud iga mudeli hindu. Krediitide ostmiseks, jäägi kontrollimiseks või selleks, mida on maksustatud, ava <strong>Admin</strong> → <strong>Credits and billing</strong>; vaata <billing>Credits and billing</billing>.",
+      "Superkasutajad näevad mudeli hindu jaotises <strong>Mudelid ja tasemed</strong> → <strong>Kõik mudelid</strong>. Ava soovitud teenusepakkuja rida."
     ],
     "after": [
       "Töötamine ühes piirkonnas lisab hinnale, nagu järgmine jaotis selgitab. Sinu enda tehisintellekti tellimus või sinu enda arvutis olev mudel ei kasuta sinu organisatsiooni krediite."

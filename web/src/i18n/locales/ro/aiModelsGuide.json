@@ -62,7 +62,8 @@
     "text": [
       "Lucrul pe modelele organizației dumneavoastră se plătește cu credite. Un nivel mai ridicat costă mai mult pentru aceeași lucrare.",
       "Comparați nivelurile după estimarea de pe fiecare rând: câte răspunsuri sau sarcini mai lungi cumpără un număr dat de credite. Estimarea se calculează din prețurile actuale ale modelelor, deci este un ghid și nu o ofertă. Un nivel fără preț publicat nu arată nicio estimare.",
-      "Pagina nu listează prețurile fiecărui model. Ca să cumpărați credite, să verificați soldul sau să vedeți ce s-a taxat, deschideți <strong>Admin</strong> → <strong>Credite și facturare</strong>; vedeți <billing>Credite și facturare</billing>."
+      "Pagina nu listează prețurile fiecărui model. Ca să cumpărați credite, să verificați soldul sau să vedeți ce s-a taxat, deschideți <strong>Admin</strong> → <strong>Credite și facturare</strong>; vedeți <billing>Credite și facturare</billing>.",
+      "Superutilizatorii pot verifica prețurile unui model în <strong>Modele și niveluri</strong> → <strong>Toate modelele</strong>. Deschide rândul furnizorului dorit."
     ],
     "after": [
       "Rularea într-o regiune adaugă la preț, după cum explică secțiunea următoare. Un plan AI propriu sau un model pe propriul computer nu folosește creditele organizației dumneavoastră."

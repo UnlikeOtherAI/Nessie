@@ -62,7 +62,8 @@
     "text": [
       "Arbete med organisationens modeller betalas med poäng. En högre nivå kostar mer för samma arbete.",
       "Jämför nivåer med uppskattningen på varje rad: hur många svar eller längre uppgifter ett visst antal poäng räcker till. Den bygger på aktuella modellpriser, så den är en vägledning och inte ett pris. En nivå utan publicerat pris visar ingen uppskattning.",
-      "Sidan listar inte priser för varje modell. Om du vill köpa poäng, kontrollera saldot eller se vad som debiterats öppnar du <strong>Admin</strong> → <strong>Poäng och fakturering</strong>. Se <billing>Poäng och fakturering</billing>."
+      "Sidan listar inte priser för varje modell. Om du vill köpa poäng, kontrollera saldot eller se vad som debiterats öppnar du <strong>Admin</strong> → <strong>Poäng och fakturering</strong>. Se <billing>Poäng och fakturering</billing>.",
+      "Superanvändare kan se priserna för en modell under <strong>Modeller och nivåer</strong> → <strong>Alla modeller</strong>. Öppna raden för den leverantör du vill använda."
     ],
     "after": [
       "Att köra i en region ökar priset, som nästa avsnitt förklarar. En AI-plan du har själv, eller en modell på din egen dator, använder inte organisationens poäng."

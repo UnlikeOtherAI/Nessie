@@ -62,7 +62,8 @@
     "text": [
       "Praca na modelach twojej organizacji jest opłacana kredytami. Wyższy poziom kosztuje więcej za tę samą pracę.",
       "Porównuj poziomy po szacunku przy każdym wierszu: ile odpowiedzi albo dłuższych zadań kupuje określona liczba kredytów. Jest liczony z bieżących cen modeli, więc to wskazówka, a nie wycena. Poziom bez opublikowanej ceny nie pokazuje szacunku.",
-      "Strona nie podaje cen dla każdego modelu osobno. Aby kupić kredyty, sprawdzić saldo albo zobaczyć, co zostało naliczone, otwórz <strong>Administracja</strong> → <strong>Kredyty i rozliczenia</strong>; zobacz <billing>Kredyty i rozliczenia</billing>."
+      "Strona nie podaje cen dla każdego modelu osobno. Aby kupić kredyty, sprawdzić saldo albo zobaczyć, co zostało naliczone, otwórz <strong>Administracja</strong> → <strong>Kredyty i rozliczenia</strong>; zobacz <billing>Kredyty i rozliczenia</billing>.",
+      "Superużytkownicy mogą sprawdzić ceny modelu w sekcji <strong>Modele i poziomy</strong> → <strong>Wszystkie modele</strong>. Otwórz wiersz wybranego dostawcy."
     ],
     "after": [
       "Działanie w jednym regionie podnosi cenę, jak wyjaśnia następna sekcja. Własny plan AI albo model na własnym komputerze nie zużywa kredytów twojej organizacji."

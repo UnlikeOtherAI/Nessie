@@ -133,6 +133,29 @@ try {
     assert.match(await anywhere.locator(`#${description}`).innerText(), /Amazon Bedrock/)
     await anywhere.close()
 
+    // The model id is not unique. Both disclosure states and the separate
+    // Test action identify the provider even when its column folds on a phone.
+    const catalogue = await open('scenario=plan&tab=models')
+    const models = catalogue.getByRole('table', { name: 'Models', exact: true })
+    const action = (name) => models.getByRole('button', { name, exact: true })
+    const providers = [['Anthropic', 'anthropic'], ['Anthropic (United States)', 'anthropic-us'],
+      ['Amazon Bedrock', 'bedrock-eu']]
+    for (const [provider, id] of providers) {
+      const target = `claude-haiku-5-5 · ${provider}`
+      await action(`Test · ${target}`).waitFor()
+      await action(`Show prices and details for ${target}`).click()
+      const hide = action(`Hide prices and details for ${target}`)
+      assert.equal(await hide.getAttribute('aria-expanded'), 'true')
+      const details = await hide.getAttribute('aria-controls')
+      assert.ok(details)
+      await catalogue.locator(`[id="${details}"]`).getByText(id, { exact: true }).waitFor()
+    }
+    for (const [provider] of providers) {
+      await action(`Hide prices and details for claude-haiku-5-5 · ${provider}`).click()
+    }
+    assert.deepEqual(await writesOf(catalogue), [])
+    await catalogue.close()
+
     // Admin › AI models, wired: a place for the organisation, asked first, then sent.
     const org = await open('scenario=residency')
     const choices = org.getByTestId('models-residency')

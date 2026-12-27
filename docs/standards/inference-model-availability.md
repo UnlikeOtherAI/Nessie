@@ -47,6 +47,12 @@ All writes to `inference.residency` and `inference.levelAccess` go through `pack
 
 ## Model test probe & customer price disclosure
 
+On **Models and levels → All models**, identify both the model and provider
+in the accessible names for showing prices, hiding prices and testing. Two
+providers can offer the same model. Each disclosure opens independently and
+shows its own provider ID. Native lists already include the provider in the
+row and open one model's details at a time.
+
 - **`POST /api/v1/inference/models/test`** (Super users → AI models → All models): Builds fresh `createModelClient` per `(provider, model)` (`responses` for OpenAI, `messages` for Claude; never hand-roll fetch — [egress.md](egress.md)) and `close()`s it. Billed with caller provenance; user-only `Hi` prompt, 1024-token cap; 1 retry on 429/5xx; returns HTTP 200 `{ ok: false, ... }` on failure.
 - **`POST /api/v1/inference/model-prices`:** Up to 100 `(provider, model)` pairs. Loads fresh backend Ledger cards → calls UOA `POST /billing/v1/model-prices` with selected team subject, `UOA_BILLING_APP_KEY_NESSIE`, and exact-path actor JWT. Verifies product/org/team/user, pair order, credit units, and 5-min expiry; raw costs/terms never reach browser; non-token/invalid/expired rates show unavailable (never 0); advisory only.
 

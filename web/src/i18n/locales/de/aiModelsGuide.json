@@ -62,7 +62,8 @@
     "text": [
       "Arbeit mit den Modellen Ihrer Organisation wird mit Credits bezahlt. Eine höhere Stufe kostet bei gleicher Arbeit mehr.",
       "Vergleichen Sie die Stufen anhand der Schätzung in jeder Zeile: wie viele Antworten oder längere Aufgaben eine bestimmte Anzahl Credits kauft. Sie wird aus den aktuellen Modellpreisen berechnet, ist also eine Orientierung und kein Angebot. Eine Stufe ohne veröffentlichten Preis zeigt keine Schätzung.",
-      "Die Seite listet die Preise nicht für jedes Modell auf. Um Credits zu kaufen, den Stand zu prüfen oder zu sehen, was berechnet wurde, öffnen Sie <strong>Admin</strong> → <strong>Guthaben und Abrechnung</strong>; siehe <billing>Guthaben und Abrechnung</billing>."
+      "Die Seite listet die Preise nicht für jedes Modell auf. Um Credits zu kaufen, den Stand zu prüfen oder zu sehen, was berechnet wurde, öffnen Sie <strong>Admin</strong> → <strong>Guthaben und Abrechnung</strong>; siehe <billing>Guthaben und Abrechnung</billing>.",
+      "Superuser finden die Preise eines Modells unter <strong>Modelle und Stufen</strong> → <strong>Alle Modelle</strong>. Öffnen Sie die Zeile des gewünschten Anbieters."
     ],
     "after": [
       "Ein Lauf in einer bestimmten Region erhöht den Preis, wie der nächste Abschnitt erklärt. Ein eigener KI-Tarif oder ein Modell auf Ihrem eigenen Computer verbraucht keine Credits Ihrer Organisation."
