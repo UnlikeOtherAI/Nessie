@@ -4,6 +4,7 @@ import { coordinateTicketThread } from './dev-ticket-coordination-tools.js'
 import { reviewInput, reviewTicket } from './dev-ticket-review.js'
 import { launchConversationScope } from './executor-host-output.js'
 import type { DevThreadLink, Prisma } from '@prisma/client'
+import { inspectImports, relinkImport } from './dev-ticket-import-tools.js'
 import { recoverTicketThread } from './dev-ticket-recovery.js'
 import { provisionDecision } from './dev-ticket-provision.js'
 import { liveDevThreadStates, devThreadAdmission, interruptPausedDevThreads, lockT3PhysicalThread,
@@ -14,7 +15,7 @@ import { followHandedOffSession } from './dev-ticket-handoff.js'
 import { moveTicketThread } from './dev-ticket-move.js'
 import { followSession, sessionMovedOn, withheldTurn } from './dev-ticket-follow.js'
 import { currentWorkspace, currentWriter, endedWriter, readWriter, recordThreadEvidence, strayBranch, unlinkedPull } from './dev-ticket-writer.js'
-import { mergedTicketEvidence } from './dev-ticket-merged-evidence.js'
+import { mergedTicketEvidence, verifyReleasedMerge } from './dev-ticket-merged-evidence.js'
 import { publication, publisher, publishTicket } from './dev-ticket-pull-request.js'
 import {
   digest, ticketWorkspaces, type TicketWorkspace, type WorkspaceReader,
@@ -40,7 +41,9 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
   const { prisma, mcpSecrets } = ctx
   if (name === 'dev_thread_provision') return provisionDecision(ctx, args)
   if (!mcpSecrets) throw new Error('T3 Code connections are unavailable.')
-  if (name === 'dev_thread_recover') return recoverTicketThread(ctx, args, connect, readRoutes)
+  const token = z.string().regex(/^[a-f0-9]{64}$/)
+  const relink = linkArgs.extend({ importToken: token }).safeParse(args)
+  if (name === 'dev_thread_recover' && !relink.success) return recoverTicketThread(ctx, args, connect, readRoutes)
   if (name === 'dev_thread_start') return launchTicketThread(ctx, args, connect, readRoutes)
   const { sessionId } = linkArgs.strip().parse(args)
   const initialLink = await prisma.devThreadLink.findFirst({ where: { id: sessionId,
@@ -52,7 +55,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
   if (auth.teamId !== link.teamId || auth.projectId !== link.projectId || auth.workId && link.agentId !== ctx.agentId
     || writer && writer.workId !== auth.workId || !await prisma.run.count({ where: {
       id: link.runId, agentId: link.agentId, ticketWorkId: auth.workId } })) throw new Error('Stale ticket session.')
-  const ended = name === 'dev_thread_read' && !!writer?.withdrawnAt
+  const ended = (name === 'dev_thread_read' || name === 'dev_thread_recover' || name === 'dev_thread_publish') && !!writer?.withdrawnAt
   let route: TicketWorkspace | undefined
   const revalidate = async () => {
     await authorizeDevThread(ctx, link.environmentId, link.taskId)
@@ -60,14 +63,29 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     else if (writer) route = await currentWriter(prisma, writer, link, readRoutes)
   }
   await revalidate()
-  if (name === 'dev_thread_read' && linkArgs.extend({ mergedEvidence: z.literal(true) }).safeParse(args).success) {
+  if ((ended && name === 'dev_thread_publish') || name === 'dev_thread_read' && linkArgs.extend({ mergedEvidence: z.literal(true) }).safeParse(args).success) {
     if (!writer || !ctx.consumedSources) throw new Error('No ticket writer for this session.')
     const workspace = await currentWorkspace(prisma, writer, link, readRoutes)
-    const evidence = await mergedTicketEvidence(writer, await publisher(workspace, { maxReadBytes: 2_000_000 }))
+    const request = await publisher(workspace, { maxReadBytes: 2_000_000 })
+    const evidence = name === 'dev_thread_publish'
+      ? await verifyReleasedMerge(writer, request, publication.parse(args))
+      : await mergedTicketEvidence(writer, request)
     await revalidate()
     await currentWorkspace(prisma, writer, link, readRoutes)
     ctx.consumedSources.addHostOutputScope(launchConversationScope(ctx.channel.id))
     return evidence
+  }
+  const inspect = linkArgs.extend({ imports: z.literal(true), importToken: token.optional() }).safeParse(args)
+  if (name === 'dev_thread_recover' || (name === 'dev_thread_read' && inspect.success)) {
+    if (!writer || !ctx.consumedSources || !ctx.executorCommandEncryptionSecret || !auth.triggerId) {
+      throw new Error('Ticket import verification requires an authorized ticket session.')
+    }
+    const deps = { db: prisma, writer, link, readRoutes, connect, resolver: mcpSecrets.resolver,
+      route: await currentWorkspace(prisma, writer, link, readRoutes), triggerId: auth.triggerId,
+      ownerUserId: auth.ownerUserId, encryption: ctx.executorCommandEncryptionSecret }
+    ctx.consumedSources.addHostOutputScope(launchConversationScope(ctx.channel.id))
+    if (name === 'dev_thread_recover' && relink.success) return relinkImport(ctx, deps, relink.data.importToken)
+    return inspectImports(ctx, deps, inspect.data?.importToken)
   }
   const coordinated = writer && await coordinationSession(prisma, writer)
   if (name === 'dev_thread_move') {
@@ -148,9 +166,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     const page = await follow(await readActiveThread())
     await revalidate()
     if (page.thread.archived || page.thread.settled) {
-      await prisma.devTicketWriter.updateMany({ where: { id: link.id, releasedAt: null },
-        data: { withdrawnAt: new Date(), pendingTurn: null, pendingDigest: null } })
-      throw new Error('This T3 thread was retired.')
+      throw new Error('This T3 thread was retired. Inspect dev_thread_read with imports:true before retrying.')
     }
     const stray = delivery && strayBranch(writer, page.thread)
     if (stray) throw new Error(stray)

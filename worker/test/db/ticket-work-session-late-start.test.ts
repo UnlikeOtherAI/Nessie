@@ -48,7 +48,8 @@ const withDispatchedStart = async (
     await prisma.agent.update({ where: { id: s.agentId }, data: { toolPolicy } })
     await seedLocalAppsExecutor(prisma, s.actorContext, { executorId, agentId: s.agentId,
       organizationId: s.organizationId, userId: s.editorId, mcpServers: ['coding-sessions'],
-      codingSessions: { ...CODING_FACTS, existingSessions: true, ticketQuestions: true } })
+      codingSessions: { ...CODING_FACTS, existingSessions: true, ticketQuestions: true,
+        models: { claude: ['claude-sonnet-4-6'] }, efforts: { claude: [] } } })
     await prisma.executor.update({ where: { id: executorId },
       data: { devSettings: { lendToTeam: true, maxSessions: 4 } } })
     const task = await newTask(prisma, s)
@@ -84,6 +85,7 @@ const withDispatchedStart = async (
     if (workerRole) {
       await assert.rejects(tools.dispatch('coding_session_start', {
         role: workerRole, agent: 'claude', root: 'nessie', task: 'Review the change',
+        ...(workerRole === 'implementer' ? { model: 'claude-sonnet-4-6' } : {}),
       }, 'interrupted-start'), /fixture worker stopped after dispatch/u)
       const command = await prisma.executorCommand.findFirstOrThrow({ where: { bindingId: binding.id } })
       assert.equal(command.ticketStartRole, workerRole)

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Check shared mailbox attachments through MCP",
+  "changes": [
+    "The PostgreSQL test now stages a 2.3 MB file, queues it on a synthetic shared IMAP mailbox and undoes the send before dispatch. It also checks that small inline uploads still work."
+  ]
+}

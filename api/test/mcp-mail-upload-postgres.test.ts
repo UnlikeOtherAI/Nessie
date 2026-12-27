@@ -24,7 +24,7 @@ test('MCP stages a 2.3 MB file once, checks the digest and denies revoked ticket
   const fileService = createFileService({ prisma, maxUploadBytes: 25 * 1024 * 1024,
     storage: getStorage({ provider: 'filesystem', localPath: directory }) })
   const h = await createAccountsHarness(prisma, (app, base) => {
-    const deps: RouteDeps = { ...base, authSecret: 'mail-test-auth-secret', fileService, config: {
+    const deps: RouteDeps = { ...base, encryptionKeyRing: 'mail-test-local-storage-key', authSecret: 'mail-test-auth-secret', fileService, config: {
       mode: 'local', api: { mcpAliasOrigins: [], rateLimit: { publicRouteIp: { max: 60, windowMs: 60_000 } } },
       integrations: { deepCrmMcpUrl: 'https://deepcrm.example.test/mcp' }, storage: {},
     } as RouteDeps['config'] }
@@ -51,17 +51,19 @@ test('MCP stages a 2.3 MB file once, checks the digest and denies revoked ticket
   await prisma.teamMember.create({ data: { teamId, userId } })
   await prisma.projectMember.create({ data: { projectId, userId } })
   const { token, credential } = await mintAgentAccessCredential(prisma, {
-    label: 'Mail upload test', organizationId, projectId, teamId, scopes: ['mail_write'], userId,
+    label: 'Mail upload test', organizationId, projectId, teamId, scopes: ['mail_read', 'mail_write', 'mail_send'], userId,
   })
   await client.connect(new StreamableHTTPClientTransport(new URL('/mcp', origin), {
     requestInit: { headers: { Authorization: 'Bearer ' + token } },
   }))
-  const upload = async (args: Record<string, unknown>) => {
+  const call = async (name: string, args: Record<string, unknown>, refusal = false) => {
     const result = await client.callTool({ name: 'nessie_tool_run_write',
-      arguments: { name: 'nessie_mail_file_upload', arguments: args } })
-    assert.equal(result.isError, false)
-    return JSON.parse((result.content as { text: string }[])[0]!.text)
+      arguments: { name, arguments: args } })
+    const data = JSON.parse((result.content as { text: string }[])[0]!.text)
+    assert.equal(Boolean(result.isError), refusal, data.code ?? name)
+    return data
   }
+  const upload = (args: Record<string, unknown>) => call('nessie_mail_file_upload', args)
   const body = Buffer.alloc(2_300_000)
   body.write('%PDF-1.7')
   const details = { filename: 'report.pdf', contentType: 'application/pdf', sizeBytes: body.length,
@@ -83,6 +85,29 @@ test('MCP stages a 2.3 MB file once, checks the digest and denies revoked ticket
   for await (const chunk of opened.stream) hash.update(chunk)
   assert.equal(hash.digest('hex'), details.sha256)
   assert.equal((await put((await upload({ ...details, sha256: '0'.repeat(64) })).headers)).status, 422)
+  const small = await upload({ filename: 'note.txt', contentBase64: 'YWJj', contentType: 'text/plain' })
+  assert.equal(small.sizeBytes, 3)
+  const connection = await prisma.mailboxConnection.update({
+    where: { id: h.ids.mailboxShared }, data: { status: 'active' },
+  })
+  const { id: mailboxId } = await prisma.agentAccessCredentialMailbox.create({ data: {
+    credentialId: credential.id, teamId, source: 'mailbox', mailboxConnectionId: connection.id,
+    sourceRevision: connection.ownershipRevision,
+  } })
+  const draft = await call('nessie_mail_draft_write', { mailboxId, action: 'create' }, true)
+  assert.match(draft.error, /nessie_mail_send/)
+  // No dispatcher runs in this fixture. The only SMTP action is held and then undone.
+  const sent = await call('nessie_mail_send', {
+    mailboxId, to: ['recipient@example.test'], subject: 'Report', body: 'Attached.',
+    includeSignature: false, attachmentIds: [attachmentId],
+  })
+  assert.equal(sent.status, 'held')
+  const held = await prisma.mailboxSendAction.findUniqueOrThrow({ where: { id: sent.actionId } })
+  assert.ok(held.heldCiphertext && held.heldCiphertext.length > body.length)
+  await call('nessie_mail_send_undo', { mailboxId, actionId: sent.actionId })
+  const undone = await prisma.mailboxSendAction.findUniqueOrThrow({ where: { id: sent.actionId } })
+  assert.equal(undone.state, 'cancelled')
+  assert.equal(undone.heldCiphertext, null)
   const revoked = await upload(details)
   await prisma.agentAccessCredential.update({ where: { id: credential.id }, data: { revokedAt: new Date() } })
   assert.equal((await put(revoked.headers)).status, 403)

@@ -1,5 +1,6 @@
 import { isWorkflowBranch, t3SessionTitle, ticketKey } from '@nessie/schemas'
 import { DevT3Refusal, isTicketAudienceLineage, t3RunObservation } from '@nessie/mcp-manage'
+import { inspectPreviousLaunch } from './dev-ticket-restart.js'
 import { verifiedTransfer } from './dev-ticket-pull-request.js'
 import { AT_REST_SECRET_PURPOSE, encryptWithKeyRing, toEncryptionKeyRing } from '@nessie/runtime'
 import { isDeepStrictEqual } from 'node:util'
@@ -130,7 +131,15 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
       throw new Error('Workflow writer choice or quota receipt changed.')
     branch = unit.branch
   }
+  const previous = !prior && !input.workUnitId && route.isolation === 'stock'
+    ? await inspectPreviousLaunch(ctx, { taskId, workId, branch, route, readRoutes, connect }) : null
   const transfer = await verifiedTransfer(prisma, route, taskId, workId, fence.generation, branch)
+    .catch(async error => {
+      if (!previous?.verify) throw error
+      return previous.verify().catch(() => { throw error })
+    })
+  if (transfer && 'readOnly' in transfer) return transfer
+  if (previous) await previous.guard()
   const stopped = await stoppedCheckout(prisma, { taskId, branch,
     generation: fence.generation, machineId: route.machineId, t3ProjectId: input.t3ProjectId, id: prior?.id })
   const launchMessage = preparedLaunch.message + '\n\nNessie made the branch ' + branch + ' for this ticket and publishes '

@@ -10,6 +10,7 @@ import { followThreadConfig } from '../run/dev-ticket-config.js'
 import { followHandedOffSession } from '../run/dev-ticket-handoff.js'
 import { currentWriter, readWriter, recordThreadEvidence } from '../run/dev-ticket-writer.js'
 import { ticketWorkspaces, type WorkspaceReader } from '../run/dev-ticket-workspace.js'
+import { reconcileTicketImports } from './ticket-import-settlement.js'
 import { reconcileTicketWriters } from './dev-ticket-reconcile.js'
 import { createHash } from 'node:crypto'
 import { Prisma, type DevThreadLink, type PrismaClient } from '@prisma/client'
@@ -265,10 +266,17 @@ export function startDevThreadRequests(deps: Pick<WorkerSweepDeps,
   const resolver = createMcpSecretResolver(prisma, deps.encryptionKeyRing)
   const seam = createTicketWorkSeam(prisma, deps.humanAuthorityAdmission)
   let running = false
+  let importsRunning = false
   const tick = async () => {
     if (abortSignal.aborted || running) return
     running = true
     try {
+      if (!importsRunning) {
+        importsRunning = true
+        void reconcileTicketImports(prisma, resolver, deps.encryptionKeyRing)
+          .catch(() => console.warn('[worker.dev-thread] import reconciliation pending'))
+          .finally(() => { importsRunning = false })
+      }
       await reconcileTicketWriters(prisma, resolver)
       await retrySetupCards(deps)
       const batch = await claimDevThreadChecks(prisma, new Date())
