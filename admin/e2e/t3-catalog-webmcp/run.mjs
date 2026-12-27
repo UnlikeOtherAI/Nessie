@@ -3,6 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve, relative, isAbsolute } from 'node:path'
 import { chromium } from 'playwright-core'
 import { REPO_ROOT, chromiumPath } from '../navigation/lib/config.mjs'
+import { chooseSessionSource, openComputerSessions } from '../session-webmcp/computer.mjs'
 
 // Root supplies its serial-lane fixture server. No install/server/browser work
 // is performed by the source worker. The existing SDK is the only browser API.
@@ -37,27 +38,13 @@ const open = async page => {
   await page.waitForFunction(() => window.t3CatalogToolFixture && window.sessionWebMcpFixture)
   if (native) assert.equal(await page.evaluate(() => window.sessionWebMcpFixture.nativeAvailable), true,
     'Native conformance requires the real installed document.modelContext; no substitute is installed')
-  const tab = page.getByRole('tab', { name: 'Computer sessions', exact: true })
-  if (await tab.isVisible()) await tab.click()
-  else {
-    await page.getByRole('button', { name: 'Computer view', exact: true }).click()
-    await page.getByRole('option', { name: 'Computer sessions', exact: true }).click()
-  }
+  await openComputerSessions(page)
   await page.locator('main [data-t3-catalog-state="available"]').waitFor()
   return page.evaluate(() => window.t3CatalogToolFixture.operations)
 }
-const source = async (page, name) => {
-  const catalog = page.locator('main [data-session-catalog]')
-  const radio = catalog.getByRole('radio', { name, exact: true })
-  if (await radio.isVisible()) await radio.click()
-  else {
-    await catalog.getByRole('button', { name: 'Session source', exact: true }).click()
-    await page.getByRole('option', { name, exact: true }).click()
-  }
-}
 try {
   for (const width of [1280, 390]) {
-    const page = await browser.newPage({ viewport: { width, height: 900 } })
+    const page = await browser.newPage({ locale: 'en-GB', viewport: { width, height: 900 } })
     const operations = await open(page)
     for (const operation of operations) {
       const result = await invoke(page, operation)
@@ -82,13 +69,20 @@ try {
     await page.evaluate(() => window.t3CatalogToolFixture.large())
     assert.equal((await invoke(page, first)).reason, 'tool_result_too_large')
     // Main and sidebar source state is route-backed; source change retires the registration.
-    await source(page, 'Codex')
+    await chooseSessionSource(page, 'Codex')
+    await page.locator('main [data-t3-environment]').waitFor({ state: 'detached' })
     assert.equal((await invoke(page, first)).state, 'not_registered')
-    await source(page, 'T3')
-    await page.locator('main [data-t3-environment]').waitFor()
-    await page.evaluate(() => window.sessionWebMcpFixture.retireTeam())
+    await chooseSessionSource(page, 'T3')
+    await page.locator('main [data-t3-environment] [data-t3-catalog-state="available"]').waitFor()
+    assert.equal((await invoke(page, first)).state, 'available')
+    const reads = await page.evaluate(() => {
+      window.sessionWebMcpFixture.retireTeam()
+      return window.t3CatalogToolFixture.calls.length
+    })
     const retired = await invoke(page, first)
     assert.ok(retired.state === 'not_registered' || retired.state === 'unavailable' || retired.status === 'failed')
+    assert.equal(await page.evaluate(() => window.t3CatalogToolFixture.calls.length), reads,
+      'retired tools cannot issue a catalog read')
     flows.push({ width, outcome: 'explicit-denial-revoke-source-retirement-and-fresh-read-retry' })
     await page.close()
   }
