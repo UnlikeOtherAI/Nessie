@@ -2,7 +2,7 @@ import { DevT3Client } from '@nessie/mcp-manage'
 
 type ProviderSpec = { instanceId: string; driver: string; models: { id: string; efforts?: string[] }[] }
 export type MockThread = {
-  pullRequests?: { url: string; state: string }[]
+  pullRequests?: { url: string; state: string | null }[]
   pending?: number
   background?: boolean
   loseSettle?: boolean

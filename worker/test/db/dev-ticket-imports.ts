@@ -91,6 +91,11 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   assert.equal(await checkTicketSession(db, { ...original, taskId: original.workId }), '')
   assert.equal(await check(), '', 'no evidence for a unique import')
   host.threads.delete(second.threadId)
+  const different = writerPullRequestUrl({ ...original, prNumber: 42 })
+  first.pullRequests = [{ url: different, state: null }]
+  assert.equal(await settle(), false, 'unknown state of a different PR blocks automatic settlement')
+  assert.match(await check(), /import receipt/)
+  first.pullRequests = [{ url: different, state: 'open' }]
   first.pending = 1
   assert.equal(await settle(), false)
   assert.match(await check(), /import receipt/, 'unpinned busy copy')
@@ -104,6 +109,7 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
     jsonb_build_object('unsettledImportAt', '2000-01-01T00:00:00.000Z') WHERE id = ${sessionId}::uuid`
   assert.equal(await check(), '', 'expired observation')
   first.pending = 0
+  first.pullRequests = []
   host.threads.set(second.threadId, second)
   const chosen = (await inspect()).candidates.find(c => c.threadId === first.threadId)!
   const pinned = await runDevThread('dev_thread_recover', { sessionId, importToken: chosen.importToken }, ctx, connect, routes)
@@ -143,7 +149,8 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   assert.equal(first.settled, true)
   assert.equal(second.settled, false)
   await db.$executeRaw`UPDATE dev_ticket_writers SET intent = intent - 'importSettlement' WHERE id = ${sessionId}::uuid`
-  assert.equal(await settle(), true, 'read back lost settle response after restart')
+  first.pullRequests = [{ url: different, state: null }]
+  assert.equal(await settle(), true, 'read back lost settle response even when PR links changed')
   first.settled = false
   assert.equal(await settle(), false)
   assert.deepEqual(host.calls.filter(c => c.tool === 't3_thread_organize').map(c => c.args.action), ['settle'])

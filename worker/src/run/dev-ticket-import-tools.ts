@@ -23,16 +23,17 @@ async function authorize(ctx: BuiltinToolRuntimeContext, deps: Discovery, c: Can
 }
 
 // A repository transfer can leave both the old and new URLs on the same T3 thread.
-async function otherWork(deps: Discovery, c: Candidate) {
+export async function otherWork(deps: Discovery, c: Candidate) {
   const links = c.page.thread.pullRequests ?? []
   if (!links.length) return false
   const { writer, route } = deps
   if (!writer.prNumber || links.some(p => p.state === 'open')) return true
   const original = writerPullRequestUrl(writer).toLowerCase()
-  const others = links.filter(p => p.url.toLowerCase() !== original)
+  const others = links.filter(p => p.state !== 'merged' && p.state !== 'closed' && p.url.toLowerCase() !== original)
   if (!others.length) return false
   const repo = writer.intent.repository
   if (repo.provider !== 'github') return true
+  if (others.some(p => !p.url.endsWith('/pull/' + writer.prNumber))) return true
   const request = await publisher(route)
   const schema = z.object({ id: z.number().int().safe(), full_name: z.string() })
   const live = schema.parse(await request(repositoryRoot(repo)))
