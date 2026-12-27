@@ -194,7 +194,7 @@
       "Kasuta valikut <strong>How often</strong>, et valida üksikhoiatused või kokkuvõte. Nessie sõnumi puhul kasuta <strong>Message from</strong>, et valida oma Personal Assistant või muu agent, kellega saad selles meeskonnas vestelda."
     ],
     "after": [
-      "Kui valitud agent muutub kättesaamatuks, vali sõnumite jätkamiseks saadaolev agent. E-postihoiatused ootavad ühendatud meeskonna postkasti ja jätkuvad automaatselt, kui see on saadaval."
+      "Kui valitud agent pole enam saadaval, vali sõnumite saamiseks teine agent. Võid ka lülituda e-postile või teavitused välja lülitada, ilma et peaksid uut agenti valima. Meiliteavitused jätkuvad automaatselt, kui tiimi ühendatud postkast on saadaval."
     ]
   },
   "contact": {

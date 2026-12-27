@@ -194,7 +194,7 @@
       "Use <strong>How often</strong> to choose individual alerts or a digest. For a message in Nessie, use <strong>Message from</strong> to choose your Personal Assistant or another agent you can chat with in this team."
     ],
     "after": [
-      "If your chosen agent becomes unavailable, select an available agent to resume messages. Email alerts wait for a connected team mailbox and resume automatically when one is available."
+      "If your agent becomes unavailable, choose another agent to resume messages. You can switch to email or turn alerts off without choosing a replacement. Email alerts resume automatically when a connected team mailbox is available."
     ]
   },
   "contact": {

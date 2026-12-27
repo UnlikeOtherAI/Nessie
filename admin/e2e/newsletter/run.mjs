@@ -8,6 +8,7 @@ import { walkEveryBlock } from './builder-blocks.mjs'
 import { verifyBuilderRecovery } from './builder-recovery.mjs'
 import { walkInContext } from './in-context.mjs'
 import { copyFirstCampaign, createWithDesign } from './starting-points.mjs'
+import { verifyAlertDelivery, verifyUnavailableSender } from './subscriber-alerts.mjs'
 
 /**
  * Pictures of Clients › Newsletter over a mocked API at 1280 and 390 px —
@@ -227,10 +228,7 @@ try {
         await shoot(tab, `dialog-save-template-empty-submit-${width}.png`)
       }
       if (screen.name === 'subscriber-agent-unavailable') {
-        const unavailableAgent = tab.getByRole('combobox', { name: 'Message from' })
-        assert.equal(await unavailableAgent.inputValue(), '60000000-0000-4000-8000-000000000099')
-        await unavailableAgent.selectOption('')
-        assert.equal(await unavailableAgent.inputValue(), '')
+        await verifyUnavailableSender({ tab, reopen: () => tab.goto(`${FIXTURE}?${screen.query}`) })
       }
     }
 
@@ -265,20 +263,7 @@ try {
 
     if (screens.some((screen) => screen.name === 'subscriber-alerts-off')) {
       if (screens.at(-1)?.name !== 'subscriber-alerts-off') await open(tab, `${HOME}?tab=settings`)
-      await see(tab, 'New subscriber alerts')
-      const delivery = tab.getByRole('combobox', { name: 'Tell me by' })
-      await delivery.selectOption('notification')
-      await see(tab, 'On weekdays, messages arrive when you are online after midnight, or by 7 a.m. in Europe/London')
-      const agent = tab.getByRole('combobox', { name: 'Message from' })
-      assert.equal(await agent.inputValue(), '')
-      await agent.selectOption('60000000-0000-4000-8000-000000000003')
-      assert.equal(await agent.inputValue(), '60000000-0000-4000-8000-000000000003')
-      await shoot(tab, `subscriber-alerts-agent-${width}.png`, { fullPage: true })
-      await tab.getByRole('combobox', { name: 'How often' }).selectOption('daily')
-      await delivery.selectOption('email')
-      await see(tab, 'Emails are spread between 1 and 4 a.m. in Europe/London.')
-      assert.equal(await tab.getByRole('combobox', { name: 'How often' }).inputValue(), 'daily')
-      await shoot(tab, `subscriber-alerts-choice-${width}.png`, { fullPage: true })
+      await verifyAlertDelivery({ tab, width, see, shoot })
     }
 
     if (everyBlock) {

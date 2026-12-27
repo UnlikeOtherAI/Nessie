@@ -194,7 +194,7 @@
       "Bruk <strong>Hvor ofte</strong> for å velge individuelle varsler eller et sammendrag. For en melding i Nessie bruker du <strong>Melding fra</strong> for å velge den personlige assistenten din eller en annen agent du kan chatte med i dette teamet."
     ],
     "after": [
-      "Hvis den valgte agenten blir utilgjengelig, velger du en tilgjengelig agent for å fortsette meldingene. E-postvarsler venter på en tilkoblet teampostkasse og fortsetter automatisk når en er tilgjengelig."
+      "Hvis agenten du har valgt, ikke lenger er tilgjengelig, velger du en annen for å få meldinger igjen. Du kan også bytte til e-post eller slå av varsler uten å velge en ny agent. E-postvarslene starter automatisk igjen når en tilkoblet postkasse for teamet er tilgjengelig."
     ]
   },
   "contact": {

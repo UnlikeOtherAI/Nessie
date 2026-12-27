@@ -194,7 +194,7 @@
       "Käytä <strong>Kuinka usein</strong> valitaksesi yksittäisiä ilmoituksia tai tiivistelmää. Jos haluat lähettää viestin Nessiessä, valitse <strong>Viesti lähettäjältä</strong> ja valitse henkilökohtainen avustajasi tai toinen agentti, jonka kanssa voit keskustella tässä tiimissä."
     ],
     "after": [
-      "Jos valitsemasi edustaja ei ole käytettävissä, jatka viestien lähettämistä valitsemalla saatavilla oleva edustaja. Sähköpostihälytykset odottavat yhdistetyn tiimin postilaatikkoa ja jatkuvat automaattisesti, kun sellainen on saatavilla."
+      "Jos valitsemasi agentti ei ole enää käytettävissä, valitse toinen, niin saat taas viestejä. Voit myös vaihtaa sähköpostiin tai poistaa ilmoitukset käytöstä valitsematta uutta agenttia. Sähköposti-ilmoitukset jatkuvat automaattisesti, kun tiimin yhdistetty postilaatikko on käytettävissä."
     ]
   },
   "contact": {

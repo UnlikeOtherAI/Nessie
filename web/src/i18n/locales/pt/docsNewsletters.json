@@ -194,7 +194,7 @@
       "Use <strong>Com que frequência</strong> para escolher alertas individuais ou um resumo. Para uma mensagem no Nessie, use <strong>Mensagem de</strong> para escolher seu Assistente pessoal ou outro agente com quem você pode conversar nesta equipe."
     ],
     "after": [
-      "Se o agente escolhido ficar indisponível, selecione um agente disponível para retomar as mensagens. Os alertas por e-mail aguardam uma caixa de correio conectada da equipe e são retomados automaticamente quando uma estiver disponível."
+      "Se o agente escolhido deixar de estar disponível, escolha outro para voltar a receber mensagens. Pode mudar para o e-mail ou desativar os alertas sem escolher outro agente. Os alertas por e-mail são retomados automaticamente assim que uma caixa de correio ligada à equipa estiver disponível."
     ]
   },
   "contact": {

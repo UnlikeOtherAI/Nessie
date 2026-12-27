@@ -194,7 +194,7 @@
       "Wählen Sie unter <strong>Wie oft?</strong>, ob Sie einzelne Benachrichtigungen oder eine Zusammenfassung erhalten möchten. Für Nachrichten in Nessie wählen Sie unter <strong>Nachricht von</strong> Ihren persönlichen Assistant oder einen anderen Agent, mit dem Sie in diesem Team chatten können."
     ],
     "after": [
-      "Wird der ausgewählte Agent nicht mehr angeboten, wählen Sie einen verfügbaren Agent, um Nachrichten wieder aufzunehmen. E-Mail-Benachrichtigungen warten auf ein verbundenes Team-Postfach und werden automatisch fortgesetzt, sobald eines verfügbar ist."
+      "Ist der gewählte Agent nicht mehr verfügbar, wählen Sie einen anderen, um wieder Nachrichten zu erhalten. Sie können auch ohne Ersatz auf E-Mail umstellen oder die Benachrichtigungen ausschalten. Sobald ein verbundenes Teampostfach verfügbar ist, werden E-Mails automatisch wieder versendet."
     ]
   },
   "contact": {

@@ -194,7 +194,7 @@
       "Utilisez <strong>Fréquence</strong> pour choisir des alertes individuelles ou un digest. Pour un message dans Nessie, utilisez <strong>Message de</strong> pour choisir votre Assistant personnel ou un autre agent avec lequel vous pouvez discuter dans cette équipe."
     ],
     "after": [
-      "Si votre agent choisi devient indisponible, sélectionnez un agent disponible pour reprendre les messages. Les alertes par e-mail attendent une boîte de réception d’équipe connectée et reprennent automatiquement lorsqu’une est disponible."
+      "Si votre agent n’est plus disponible, choisissez-en un autre pour recevoir à nouveau des messages. Vous pouvez aussi passer à l’e-mail ou désactiver les alertes sans choisir de remplaçant. Les alertes par e-mail reprennent automatiquement dès qu’une boîte de l’équipe est connectée et disponible."
     ]
   },
   "contact": {

@@ -194,7 +194,7 @@
       "Koristite <strong>Koliko često</strong> da biste odabrali pojedinačna upozorenja ili sažetak. Za poruku u Nessieju koristite <strong>Poruka od</strong> da biste odabrali svog Osobnog pomoćnika ili drugog agenta s kojim možete razgovarati u ovom timu."
     ],
     "after": [
-      "Ako izabrani agent postane nedostupan, izaberite dostupnog agenta za nastavak poruka. Upozorenja e-poštam čekaju povezani poštanski sandučić tima i automatski se nastavljaju kada jedan postane dostupan."
+      "Ako izabrani agent više nije dostupan, izaberite drugog da biste ponovo primali poruke. Možete da pređete na e-poštu ili isključite obaveštenja bez izbora drugog agenta. Obaveštenja e-poštom se automatski nastavljaju čim povezano poštansko sanduče tima bude dostupno."
     ]
   },
   "contact": {

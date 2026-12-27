@@ -194,7 +194,7 @@
       "Gunakan <strong>Seberapa sering</strong> untuk memilih peringatan individual atau ringkasan. Untuk pesan di Nessie, gunakan <strong>Pesan dari</strong> untuk memilih Asisten Pribadi atau agen lain yang dapat Anda ajak chat dalam tim ini."
     ],
     "after": [
-      "Jika agen yang Anda pilih menjadi tidak tersedia, pilih agen yang tersedia untuk melanjutkan pesan. Peringatan email menunggu kotak surat tim yang terhubung dan dilanjutkan otomatis saat tersedia."
+      "Jika agen yang Anda pilih tidak lagi tersedia, pilih agen lain untuk kembali menerima pesan. Anda juga bisa beralih ke email atau menonaktifkan notifikasi tanpa memilih pengganti. Notifikasi email akan dilanjutkan secara otomatis saat kotak surat tim yang terhubung tersedia."
     ]
   },
   "contact": {

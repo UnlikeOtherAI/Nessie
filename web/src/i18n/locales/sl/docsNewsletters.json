@@ -194,7 +194,7 @@
       "Z možnostjo <strong>Kako pogosto</strong> izberite posamezna opozorila ali povzetek. Pri sporočilu v Nessie uporabite <strong>Sporočilo od</strong>, da izberete osebnega pomočnika ali drugega agenta, s katerim lahko klepetate v tej ekipi."
     ],
     "after": [
-      "Če izbrani agent postane nedosegljiv, izberite razpoložljivega agenta za nadaljevanje sporočil. E-poštna opozorila počakajo na povezan nabiralnik ekipe in se samodejno nadaljujejo, ko je ta na voljo."
+      "Če izbrani agent ni več na voljo, izberite drugega, da boste znova prejemali sporočila. Na e-pošto lahko preklopite ali izklopite obvestila tudi brez izbire drugega agenta. Obvestila po e-pošti se samodejno nadaljujejo, ko je na voljo povezan poštni predal ekipe."
     ]
   },
   "contact": {

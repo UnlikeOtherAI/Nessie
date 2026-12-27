@@ -194,7 +194,7 @@
       "Usa <strong>Con qué frecuencia</strong> para elegir avisos individuales o un resumen. Para un mensaje en Nessie, usa <strong>Mensaje de</strong> para elegir tu Asistente personal u otro agente con el que puedas chatear en este equipo."
     ],
     "after": [
-      "Si el agente elegido deja de estar disponible, selecciona un agente disponible para reanudar los mensajes. Los avisos por correo esperan a un buzón de equipo conectado y se reanudan automáticamente cuando hay uno disponible."
+      "Si el agente que elegiste deja de estar disponible, elige otro para volver a recibir mensajes. Puedes cambiar al correo electrónico o desactivar los avisos sin elegir otro agente. Los avisos por correo se reanudan automáticamente cuando hay un buzón del equipo conectado y disponible."
     ]
   },
   "contact": {

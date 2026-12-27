@@ -194,7 +194,7 @@
       "Fes servir <strong>Amb quina freqüència</strong> per triar alertes individuals o un resum. Per a un missatge a Nessie, fes servir <strong>Missatge de</strong> per triar el teu Assistent personal o un altre agent amb qui puguis xatejar en aquest equip."
     ],
     "after": [
-      "Si l'agent que has triat deixa d'estar disponible, selecciona un agent disponible per reprendre els missatges. Les alertes per correu esperen una bústia d'equip connectada i es reprenen automàticament quan n'hi ha una de disponible."
+      "Si l’agent que has triat deixa d’estar disponible, tria’n un altre per tornar a rebre missatges. També pots passar al correu electrònic o desactivar els avisos sense triar cap altre agent. Els avisos per correu es reprenen automàticament quan hi ha una bústia de l’equip connectada i disponible."
     ]
   },
   "contact": {

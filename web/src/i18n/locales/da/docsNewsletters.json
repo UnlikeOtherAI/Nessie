@@ -194,7 +194,7 @@
       "Brug <strong>Hvor ofte</strong> til at vælge individuelle underretninger eller en oversigt. For en besked i Nessie skal du bruge <strong>Besked fra</strong> til at vælge din personlige assistent eller en anden agent, du kan chatte med i dette team."
     ],
     "after": [
-      "Hvis den valgte agent bliver utilgængelig, skal du vælge en tilgængelig agent for at genoptage beskeder. Mailunderretninger venter på en forbundet teampostkasse og genoptages automatisk, når en er tilgængelig."
+      "Hvis den valgte agent ikke længere er tilgængelig, kan du vælge en anden for at få beskeder igen. Du kan også skifte til e-mail eller slå beskederne fra uden at vælge en ny agent. Du får automatisk e-mails igen, når en tilknyttet teampostkasse er tilgængelig."
     ]
   },
   "contact": {
