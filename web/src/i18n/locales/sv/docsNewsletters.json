@@ -194,7 +194,7 @@
       "Använd <strong>Hur ofta</strong> för att välja individuella aviseringar eller en sammanfattning. För ett meddelande i Nessie använder du <strong>Meddelande från</strong> för att välja din personliga assistent eller en annan agent du kan chatta med i teamet."
     ],
     "after": [
-      "Om den valda agenten blir otillgänglig väljer du en tillgänglig agent för att återuppta meddelanden. E-postaviseringar väntar på en ansluten teambrevlåda och återupptas automatiskt när en är tillgänglig."
+      "Om din agent inte längre är tillgänglig väljer du en annan för att få meddelanden igen. Du kan också byta till e-post eller stänga av aviseringar utan att välja en ny agent. E-postaviseringarna återupptas automatiskt när en ansluten teampostlåda är tillgänglig."
     ]
   },
   "contact": {

@@ -49,8 +49,11 @@ const settingsRoutes = (state: MockState): MockRoute[] => [
   route('GET', new RegExp(`^${ROOT}/subscriber-alerts$`), () => state.subscriberAlerts),
   route('GET', new RegExp(`^${ROOT}/subscriber-alerts/agents$`), () => ({ agents: AGENTS })),
   route('PATCH', new RegExp(`^${ROOT}/subscriber-alerts$`), ({ body }) => {
-    state.subscriberAlerts = { ...parse(NewsletterSubscriberAlertPreferenceUpdateSchema, body, 'Subscriber alerts'),
-      agentUnavailable: false, emailUnavailable: false }
+    const update = parse(NewsletterSubscriberAlertPreferenceUpdateSchema, body, 'Subscriber alerts')
+    if (update.agentId && !AGENTS.some((agent) => agent.id === update.agentId)) {
+      throw new Refusal(404, 'NEWSLETTER_AGENT_NOT_ALLOWED')
+    }
+    state.subscriberAlerts = { ...update, agentUnavailable: false, emailUnavailable: false }
     return state.subscriberAlerts
   }),
   route('GET', new RegExp(`^${ROOT}/settings$`), () => state.settings),

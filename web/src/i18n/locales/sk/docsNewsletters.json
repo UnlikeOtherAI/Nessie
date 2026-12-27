@@ -194,7 +194,7 @@
       "Pomocou možnosti <strong>Ako často</strong> vyberte jednotlivé upozornenia alebo súhrn. Pri správe v Nessie použite <strong>Správa od</strong> a vyberte svojho Osobného asistenta alebo iného agenta, s ktorým môžete v tomto tíme chatovať."
     ],
     "after": [
-      "Ak vybraný agent prestane byť dostupný, vyberte dostupného agenta a obnovte správy. E-mailové upozornenia čakajú na pripojenú tímovú schránku a po jej sprístupnení sa obnovia automaticky."
+      "Ak vybraný agent prestane byť dostupný, vyberte iného a správy vám začnú znova chodiť. Môžete prejsť na e-mail alebo vypnúť upozornenia aj bez výberu iného agenta. E-mailové upozornenia sa automaticky obnovia, keď bude dostupná pripojená tímová schránka."
     ]
   },
   "contact": {

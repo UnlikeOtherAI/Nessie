@@ -187,14 +187,14 @@
     ]
   },
   "subscriberAlerts": {
-    "title": "Get alerts for yeni subscribers",
+    "title": "Yeni aboneler için bildirim alın",
     "steps": [
-      "Açın <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>ayarlar</strong> ve find <strong>yeni subscriber alerts</strong>.",
-      "Under <strong>Tell me by</strong>, choose <strong>mesaj içinde Nessie</strong>, <strong>e-posta</strong> veya <strong>Do not alert me</strong>. Bu olur sizin preference for selected ekip. Alerts count kişiler after they confirm their address.",
-      "Kullanın <strong>Nasıl often</strong> içiçinde choose individual alerts veya bir digest. İçiçinde bir mesaj içinde Nessie, use <strong>mesaj şuradan</strong> içiçinde choose sizin Personal Assistant veya another ajan siz ebilir chat ile içinde this ekip."
+      "<strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Settings</strong> bölümünü açın ve <strong>New subscriber alerts</strong> ayarını bulun.",
+      "<strong>Tell me by</strong> altında <strong>Message in Nessie</strong>, <strong>Email</strong> veya <strong>Do not alert me</strong> seçeneğini belirleyin. Bu tercih yalnızca seçili ekip için geçerlidir. Yeni aboneler adreslerini doğruladıktan sonra bildirimlere dahil edilir.",
+      "<strong>How often</strong> altında ayrı ayrı bildirim almayı veya özet almayı seçin. Nessie içinde mesaj almak için <strong>Message from</strong> altında kişisel asistanınızı veya bu ekipte sohbet edebildiğiniz başka bir ajanı seçin."
     ],
     "after": [
-      "Eğer sizin chosen ajan becomes unavailable, select bir kullanılabilir ajan içiçinde resume mesajlar. e-posta alerts wait for bir connected ekip mailbox ve resume automatically when one olur kullanılabilir."
+      "Seçtiğiniz ajan artık kullanılamıyorsa yeniden mesaj almak için başka bir ajan seçin. Başka bir ajan seçmeden de e-postaya geçebilir veya bildirimleri kapatabilirsiniz. Ekibin bağlı bir posta kutusu kullanılabilir olduğunda e-posta bildirimleri otomatik olarak devam eder."
     ]
   },
   "contact": {

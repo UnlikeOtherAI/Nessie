@@ -5,6 +5,8 @@ import {
   type NewsletterRecipientFilter,
   type NewsletterResendAudience,
   type NewsletterSkipped,
+  type NewsletterSubscriberAlertPreference,
+  type NewsletterSubscriberAlertPreferenceUpdate,
 } from '@nessie/schemas'
 
 /**
@@ -20,6 +22,19 @@ export const newsletterCampaignPath = (id: string): string => `/comms/newsletter
 
 /** Admin › Email addresses, where the team's mailboxes are connected: the door a campaign with no sender points at. */
 export const EMAIL_ADDRESSES_PATH = '/admin/email-addresses'
+
+/** Keep a valid sender across delivery changes. Never switch an active message to the assistant on a cadence edit. */
+export const subscriberAlertUpdate = (
+  saved: NewsletterSubscriberAlertPreference,
+  change: Partial<Pick<NewsletterSubscriberAlertPreferenceUpdate, 'agentId' | 'cadence' | 'channel'>>,
+  timezone: string,
+): NewsletterSubscriberAlertPreferenceUpdate => {
+  const dropUnavailable = saved.agentUnavailable && (change.channel !== undefined || saved.channel !== 'notification')
+  return {
+    agentId: dropUnavailable ? null : saved.agentId,
+    cadence: saved.cadence, channel: saved.channel, timezone, ...change,
+  }
+}
 
 /** The home's strip: everything, or one state. Sending shows under Sent. */
 export const CAMPAIGN_FILTERS = ['all', 'draft', 'scheduled', 'sent'] as const

@@ -194,7 +194,7 @@
       "Utilizați <strong>Cât de des</strong> pentru a alege alerte individuale sau un rezumat. Pentru un mesaj în Nessie, utilizați <strong>Message de la </strong> pentru a vă alege Asistentul personal sau un alt agent cu care puteți discuta în această echipă."
     ],
     "after": [
-      "Dacă agentul ales de dvs. devine indisponibil, selectați un agent disponibil pentru a relua mesajele. Alertele prin e-mail așteaptă o cutie poștală de echipă conectată și se reiau automat când una este disponibilă."
+      "Dacă agentul ales nu mai este disponibil, alegeți altul pentru a primi din nou mesaje. Puteți trece la e-mail sau dezactiva alertele fără a alege alt agent. Alertele prin e-mail se reiau automat când este disponibilă o căsuță de e-mail conectată a echipei."
     ]
   },
   "contact": {

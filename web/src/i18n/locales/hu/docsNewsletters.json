@@ -194,7 +194,7 @@
       "A <strong>Milyen gyakran</strong> segítségével választhatsz egyedi riasztásokat vagy összefoglalót. Nessie-üzenet esetén a <strong>Feladó</strong> mezőben válaszd ki a Személyi asszisztensedet vagy egy másik ügynököt, akivel beszélhetsz ebben a csapatban."
     ],
     "after": [
-      "Ha a kiválasztott ügynök elérhetetlenné válik, válassz egy elérhető ügynököt az üzenetek folytatásához. Az e-mailes riasztások megvárják a kapcsolt csapatpostafiókot, és automatikusan folytatódnak, amikor az elérhető."
+      "Ha a kiválasztott ügynök már nem érhető el, válassz másikat, hogy újra kapj üzeneteket. Új ügynök kiválasztása nélkül is válthatsz e-mailre, vagy kikapcsolhatod az értesítéseket. Az e-mailes értesítések automatikusan újraindulnak, amint a csapat egyik csatlakoztatott postafiókja elérhető."
     ]
   },
   "contact": {

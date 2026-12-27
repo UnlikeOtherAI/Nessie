@@ -194,7 +194,7 @@
       "Gebruik <strong>Hoe vaak</strong> om afzonderlijke meldingen of een samenvatting te kiezen. Gebruik voor een bericht in Nessie <strong>Bericht van</strong> om je Personal Assistant of een andere agent met wie je in dit team kunt chatten te kiezen."
     ],
     "after": [
-      "Wordt je gekozen agent niet beschikbaar, selecteer dan een beschikbare agent om de berichten te hervatten. E-mailmeldingen wachten op een verbonden teammailbox en worden automatisch hervat zodra er een beschikbaar is."
+      "Als je agent niet meer beschikbaar is, kies je een andere om weer berichten te ontvangen. Je kunt ook overstappen op e-mail of meldingen uitzetten zonder een andere agent te kiezen. De e-mailmeldingen worden automatisch hervat zodra een gekoppelde teampostbus beschikbaar is."
     ]
   },
   "contact": {

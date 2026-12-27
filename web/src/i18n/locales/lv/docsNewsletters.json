@@ -194,7 +194,7 @@
       "Izmantojiet <strong>How often</strong>, lai izvēlētos atsevišķus brīdinājumus vai apkopojumu. Nessie ziņai izmantojiet <strong>Message from</strong>, lai izvēlētos savu Personal Assistant vai citu aģentu, ar kuru šajā komandā varat sarunāties."
     ],
     "after": [
-      "Ja izvēlētais aģents kļūst nepieejams, izvēlieties pieejamu aģentu, lai atsāktu ziņas. E-pasta brīdinājumi gaida pievienotu komandas pastkasti un automātiski atsākas, kad tā ir pieejama."
+      "Ja izvēlētais aģents vairs nav pieejams, izvēlieties citu, lai atkal saņemtu ziņas. Varat arī pāriet uz e-pastu vai izslēgt paziņojumus, neizvēloties citu aģentu. Paziņojumi e-pastā automātiski atsākas, tiklīdz ir pieejama pievienotā komandas pastkaste."
     ]
   },
   "contact": {

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Change subscriber alerts when an agent is unavailable",
+  "changes": [
+    "You can switch new subscriber alerts to email or turn them off even if your chosen agent is no longer available. If you turn messages back on, your Personal Assistant takes over unless you choose another agent."
+  ]
+}

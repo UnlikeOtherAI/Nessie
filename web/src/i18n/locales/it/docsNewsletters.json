@@ -194,7 +194,7 @@
       "Usa <strong>Quanto spesso</strong> per scegliere avvisi individuali o un digest. Per un messaggio in Nessie, usa <strong>Messaggio da</strong> per scegliere il tuo Personal Assistant o un altro agente con cui puoi chattare in questo team."
     ],
     "after": [
-      "Se l'agente scelto diventa non disponibile, seleziona un agente disponibile per riprendere i messaggi. Gli avvisi email attendono un mailbox di team connesso e riprendono automaticamente quando uno è disponibile."
+      "Se il tuo agente non è più disponibile, scegline un altro per tornare a ricevere messaggi. Puoi passare all’email o disattivare gli avvisi senza scegliere un sostituto. Gli avvisi via email riprendono automaticamente quando è disponibile una casella di posta collegata del team."
     ]
   },
   "contact": {

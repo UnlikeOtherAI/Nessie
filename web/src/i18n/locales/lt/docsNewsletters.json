@@ -194,7 +194,7 @@
       "Naudokite <strong>Kaip dažnai</strong>, kad pasirinktumėte individualius įspėjimus arba suvestinę. Jei norite žinutės Nessie, naudokite <strong>Žinutė iš</strong> ir pasirinkite savo Asmeninį asistentą ar kitą agentą, su kuriuo galite kalbėtis šioje komandoje."
     ],
     "after": [
-      "Jei pasirinktas agentas tampa nepasiekiamas, pasirinkite pasiekiamą agentą žinutėms tęsti. El. pašto įspėjimai laukia prijungtos komandos pašto dėžutės ir automatiškai tęsiami, kai ji tampa pasiekiama."
+      "Jei pasirinktas agentas nebepasiekiamas, pasirinkite kitą, kad vėl gautumėte žinutes. Galite pereiti prie el. pašto arba išjungti pranešimus nepasirinkę kito agento. Pranešimai el. paštu vėl siunčiami automatiškai, kai pasiekiama prijungta komandos pašto dėžutė."
     ]
   },
   "contact": {

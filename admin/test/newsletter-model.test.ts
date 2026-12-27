@@ -27,8 +27,27 @@ import {
   skippedReasons,
   skippedTotal,
   sortCampaigns,
+  subscriberAlertUpdate,
   unsubscribeRate,
 } from '../src/components/features/comms/newsletter/newsletter-model'
+
+test('subscriber alerts can be turned off or emailed after losing access to the sender', () => {
+  const saved = {
+    agentId: 'previous', agentUnavailable: true, cadence: 'weekly', channel: 'notification',
+    emailUnavailable: false, timezone: 'Europe/Prague',
+  } as const
+  const zone = 'Europe/London'
+  for (const channel of ['email', 'off'] as const) {
+    assert.deepEqual(subscriberAlertUpdate(saved, { channel }, zone), {
+      agentId: null, channel, cadence: saved.cadence, timezone: zone,
+    })
+    assert.equal(subscriberAlertUpdate({ ...saved, agentUnavailable: false }, { channel }, zone).agentId, 'previous')
+    assert.equal(subscriberAlertUpdate({ ...saved, channel }, { channel: 'notification' }, zone).agentId, null)
+  }
+  assert.equal(subscriberAlertUpdate(saved, { agentId: 'replacement' }, zone).agentId, 'replacement')
+  assert.equal(subscriberAlertUpdate(saved, { cadence: 'daily' }, zone).agentId, 'previous',
+    'changing frequency alone never starts delivery from a different sender')
+})
 
 // docs/standards/newsletter.md; the contract is `@nessie/schemas` `newsletter.ts`.
 

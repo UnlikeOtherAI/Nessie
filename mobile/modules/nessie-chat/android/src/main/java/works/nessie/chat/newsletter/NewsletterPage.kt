@@ -237,9 +237,12 @@ private fun NewsletterSettings(session: PageSession, data: JSONObject, actions: 
         onRetry = actions::refresh)
     if (alert != null) {
         fun update(field: String, value: String?) {
+            val dropUnavailable = alert.optBoolean("agentUnavailable") &&
+                (field == "channel" || alert.text("channel") != "notification")
             actions.newsletter(session, field) {
                 session.exchange("$newsletterApi/subscriber-alerts", "PATCH", clientMarketingBody(
-                    "agentId" to alert.opt("agentId"), "channel" to alert.text("channel"),
+                    "agentId" to if (dropUnavailable) JSONObject.NULL else alert.opt("agentId"),
+                    "channel" to alert.text("channel"),
                     "cadence" to alert.text("cadence"), "timezone" to java.util.TimeZone.getDefault().id,
                 ).put(field, value ?: JSONObject.NULL))
                 actions.refresh()

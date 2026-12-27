@@ -194,7 +194,7 @@
       "Użyj <strong>How often</strong>, aby wybrać indywidualne alerty lub digest. Dla wiadomości w Nessie, użyj <strong>Message from</strong>, aby wybrać swojego Personal Assistant lub innego agenta, z którym możesz rozmawiać w tym zespole."
     ],
     "after": [
-      "Jeśli wybrany agent stanie się niedostępny, wybierz dostępny agent, aby wznowić wiadomości. Alerty e-mail czekają na połączoną skrzynkę pocztową zespołu i wznawiają się automatycznie, gdy jedna jest dostępna."
+      "Jeśli wybrany agent przestanie być dostępny, wybierz innego, aby znów otrzymywać wiadomości. Możesz też przejść na e-mail lub wyłączyć powiadomienia bez wybierania innego agenta. Powiadomienia e-mail zostaną automatycznie wznowione, gdy podłączona skrzynka zespołu będzie dostępna."
     ]
   },
   "contact": {

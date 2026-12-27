@@ -194,7 +194,7 @@
       "Përdorni <strong>Sa shpesh</strong> për të zgjedhur sinjalizime individuale ose një përmbledhje. Për një mesazh në Nessie, përdorni <strong>Mesazh nga</strong> për të zgjedhur Asistentin tuaj personal ose një agjent tjetër me të cilin mund të bisedoni në këtë ekip."
     ],
     "after": [
-      "Nëse agjenti i zgjedhur bëhet i padisponueshëm, zgjidhni një agjent të disponueshëm për të rifilluar mesazhet. Sinjalizimet me email presin një kuti postare të lidhur të ekipit dhe rifillojnë automatikisht kur njëra të jetë e disponueshme."
+      "Nëse agjenti i zgjedhur nuk është më i disponueshëm, zgjidhni një tjetër për të marrë sërish mesazhe. Mund të kaloni te emaili ose t’i çaktivizoni njoftimet pa zgjedhur një agjent tjetër. Njoftimet me email rifillojnë automatikisht kur një kuti postare e lidhur e ekipit është e disponueshme."
     ]
   },
   "contact": {
