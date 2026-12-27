@@ -179,7 +179,7 @@ final class CallRingCenter: ObservableObject {
        Self.terminalInvites.contains(value["state"].text) {
       log.end(value["callId"].text, revision: value["revision"].count)
     } else if name == "call.updated", Self.terminalCalls.contains(value["status"].text) {
-      log.end(value["callId"].text, revision: value["revision"].count)
+      log.end(value["callId"].text, revision: value["revision"].count, meetingEnded: true)
     } else { return }
     refresh()
     NotificationCenter.default.post(name: Self.roomCallChanged, object: value["channelId"].text)
@@ -188,7 +188,7 @@ final class CallRingCenter: ObservableObject {
   /// Delivery is only a hint. Every ring, a replayed one too, is read again through this recipient's
   /// session. A read that fails is asked twice more before it is given up.
   private func ring(_ signal: IncomingCall.Signal, api: ChatAPI, attempt: Int) async {
-    guard api.isActive, log.tombstones[signal.callID].map({ signal.revision > $0 }) ?? true else { return }
+    guard api.isActive, log.tombstones[signal.callID].map({ signal.revision > $0.revision }) ?? true else { return }
     do {
       let record = try await api.get("/api/v1/messaging/channels/" + signal.channelID + "/call")
       guard api.isActive, !Task.isCancelled, record.isObject else { return }
@@ -241,8 +241,10 @@ final class CallRingCenter: ObservableObject {
   private func refresh() {
     now = Date()
     if let linked = deepLinked, !log.isLive(linked, at: now) { deepLinked = nil }
-    if let response = presented, response.presentation == .retry || response.presentation == .retryDecline,
-       !log.isLive(response.call, at: now) { presented = nil }
+    if let response = presented {
+      let retry = response.presentation == .retry || response.presentation == .retryDecline
+      if log.meetingHasEnded(response.call) || (retry && !log.isLive(response.call, at: now)) { presented = nil }
+    }
     let current = log.live(at: now).first { !dismissed.contains($0.callID) }
     let shown = presented?.call ?? deepLinked ?? current
     if let shown, let answering, shown.callID != answering.callID { self.answering = nil }

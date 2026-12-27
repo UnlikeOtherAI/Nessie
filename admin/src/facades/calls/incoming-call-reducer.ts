@@ -12,7 +12,8 @@ export type IncomingCallEvent =
 export type IncomingCallState = {
   calls: Map<string, CallIncomingEvent>
   lastEventId: bigint | null
-  tombstones: Map<string, number>
+  // An invitation can stop ringing while its meeting still accepts participants.
+  tombstones: Map<string, { revision: number; meetingRevision: number | undefined }>
 }
 
 export const initialIncomingCallState = (): IncomingCallState => ({
@@ -69,7 +70,7 @@ export const reduceIncomingCallEvent = (
 
   if (event.event === 'call.incoming') {
     const current = next.calls.get(event.data.callId)
-    const tombstoneRevision = next.tombstones.get(event.data.callId)
+    const tombstoneRevision = next.tombstones.get(event.data.callId)?.revision
     if (
       Date.parse(event.data.expiresAt) > input.now
       && isNewer(current?.revision, event.data.revision)
@@ -84,19 +85,27 @@ export const reduceIncomingCallEvent = (
     ? event.data.userId === input.currentUserId && terminalInviteStates.has(event.data.state)
     : terminalCallStates.has(event.data.status)
   const { callId, revision } = event.data
-  if (terminal && isNewer(next.tombstones.get(callId), revision)
+  const previous = next.tombstones.get(callId)
+  if (terminal && isNewer(previous?.revision, revision)
     && isNewer(next.calls.get(callId)?.revision, revision)) {
-    next.tombstones.set(callId, revision)
+    next.tombstones.set(callId, {
+      revision,
+      meetingRevision: event.event === 'call.updated' ? revision : previous?.meetingRevision,
+    })
     next.calls.delete(callId)
   }
   return next
 }
 
+/** A delayed response can offer Join only while the meeting itself may still be open. */
+export const meetingHasEnded = (state: IncomingCallState, call: CallIncomingEvent) =>
+  call.revision <= (state.tombstones.get(call.callId)?.meetingRevision ?? -1)
+
 /** A notification can finish loading after its invitation ended on another device. */
 export const liveInvitation = (
   state: IncomingCallState, call: CallIncomingEvent | null, now: number,
 ): CallIncomingEvent | null =>
-  call && Date.parse(call.expiresAt) > now && call.revision > (state.tombstones.get(call.callId) ?? -1)
+  call && Date.parse(call.expiresAt) > now && call.revision > (state.tombstones.get(call.callId)?.revision ?? -1)
     ? call : null
 
 export const liveIncomingCalls = (state: IncomingCallState, now: number): CallIncomingEvent[] =>

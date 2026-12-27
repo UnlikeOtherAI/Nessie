@@ -20,6 +20,10 @@ fails, the recipient can retry that same action. Retrying Accept only records
 the answer. Join call remains a separate way to open the meeting. An unanswered
 notification or a retry closes when the invitation expires or a newer terminal
 event arrives, even if the notification opened before the event stream did.
+An answered invitation can still offer Join while the meeting is active.
+A terminal meeting event removes that link and releases the next invitation,
+even when the answer arrives late. Track the meeting revision separately
+from the invitee’s response so an acceptance alone never closes a live meeting.
 Keep every verified stream invitation eligible to ring until it expires or ends.
 Only the invitation on screen can make a sound. Opening a push alone stays silent.
 An answer silences its own ringtone immediately. If a different invitation takes

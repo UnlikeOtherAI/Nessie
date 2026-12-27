@@ -42,7 +42,7 @@
       "Avaa kokous painamalla <strong>Hyväksy</strong>, tai ilmoita, ettet liity, painamalla <strong>Hylkää</strong>."
     ],
     "after": [
-      "Jos puhelu päättyy, kun Nessie tallentaa vastaustasi, voit vastata heti seuraavaan puheluun.",
+      "Jos puhelu päättyy, kun Nessie tallentaa vastaustasi, voit vastata heti seuraavaan puheluun. Liittymislinkki poistuu näkyvistä, kun kokous päättyy.",
       "Soittoääni on hiljaa Keskittymis-tilassa ja hiljaisina tunteina. Jos puhelu on jo auki, ikkuna kertoo sen, ja voit silti liittyä linkistä. Jos vastaustasi ei tallennettu, paina samaa painiketta uudelleen ennen kutsun vanhenemista."
     ]
   },

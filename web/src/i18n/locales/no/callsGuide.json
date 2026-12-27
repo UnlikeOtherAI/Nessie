@@ -42,7 +42,7 @@
       "Trykk på <strong>Godta</strong> for å åpne møtet, eller <strong>Avslå</strong> for å si at du ikke blir med."
     ],
     "after": [
-      "Hvis en samtale avsluttes mens Nessie lagrer svaret ditt, kan du svare på neste anrop med én gang.",
+      "Hvis en samtale avsluttes mens Nessie lagrer svaret ditt, kan du svare på neste anrop med én gang. Lenken for å bli med forsvinner når møtet er over.",
       "Ringetonen er stille under fokusmodus og stille tid. Hvis samtalen allerede er åpen, sier vinduet det, og du kan fortsatt bli med via lenken. Hvis svaret ditt ikke ble registrert, trykker du på samme knapp igjen før invitasjonen utløper."
     ]
   },

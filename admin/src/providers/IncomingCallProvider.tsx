@@ -19,6 +19,7 @@ import {
   initialIncomingCallState,
   liveIncomingCalls,
   liveInvitation,
+  meetingHasEnded,
   reduceIncomingCallEvent,
   type IncomingCallState,
 } from '../facades/calls/incoming-call-reducer'
@@ -159,7 +160,8 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
   const incomingCalls = liveIncomingCalls(state, now)
   const linked = liveInvitation(state, deepLinkedCall, now)
   const retrying = presentedCall?.presentation === 'retry' || presentedCall?.presentation === 'retryDecline'
-  const result = retrying && !liveInvitation(state, presentedCall.call, now) ? null : presentedCall
+  const ended = presentedCall && meetingHasEnded(state, presentedCall.call)
+  const result = ended || (retrying && !liveInvitation(state, presentedCall.call, now)) ? null : presentedCall
   const hasTrackedCalls = incomingCalls.length > 0 || linked !== null || (retrying && result !== null)
 
   useEffect(() => {

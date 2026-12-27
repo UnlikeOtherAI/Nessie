@@ -26,8 +26,10 @@ ring, unavailable reads, a terminal event racing a delayed fetch, decline, and
 caller cancellation. It holds the first decline pending, refuses it and checks
 that the next press retries Decline. In the overlap case, Design ends while
 Decline is pending. The Research invitation must be usable immediately and
-stay usable when the first response fails. Repeat with two synthetic rings
-on iOS and Android. The earlier invitation keeps ringing until answered or
+stay usable when the first response fails. In the second overlap case, Decline reports
+that Design has stopped ringing. Confirm Join stays available until the
+meeting ends, then Research replaces the old dialog without a click. Repeat
+with two synthetic rings on iOS and Android. The earlier invitation keeps ringing until answered or
 dismissed, then the next live invitation can sound. Check that opening a
 notification alone stays silent. The notification fixture also covers
 retrying Accept without opening a second tab and expiry without a live stream.

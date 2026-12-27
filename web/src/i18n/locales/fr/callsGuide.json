@@ -42,7 +42,7 @@
       "Appuyez sur <strong>Accepter</strong> pour ouvrir la réunion, ou sur <strong>Refuser</strong> pour indiquer que vous ne rejoindrez pas."
     ],
     "after": [
-      "Si un appel se termine pendant que Nessie enregistre votre réponse, vous pouvez répondre au suivant sans attendre.",
+      "Si un appel se termine pendant que Nessie enregistre votre réponse, vous pouvez répondre au suivant sans attendre. Le lien pour rejoindre la réunion disparaît quand elle se termine.",
       "La sonnerie reste silencieuse en mode Concentration et pendant les heures calmes. Si l’appel est déjà ouvert, la fenêtre l’indique et vous pouvez tout de même le rejoindre par le lien. Si votre réponse n’a pas été enregistrée, appuyez de nouveau sur le même bouton avant l’expiration de l’invitation."
     ]
   },

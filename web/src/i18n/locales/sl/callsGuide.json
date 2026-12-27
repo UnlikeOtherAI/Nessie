@@ -42,7 +42,7 @@
       "Pritisnite <strong>Sprejmi</strong>, da odprete srečanje, ali <strong>Zavrni</strong>, da poveste, da se ne boste pridružili."
     ],
     "after": [
-      "Če se klic konča, medtem ko Nessie shranjuje vaš odgovor, se lahko takoj oglasite na naslednji klic.",
+      "Če se klic konča, medtem ko Nessie shranjuje vaš odgovor, se lahko takoj oglasite na naslednji klic. Ko se sestanek konča, povezava za pridružitev izgine.",
       "Zvonjenje ostane tiho med načinom Fokus in tihimi urami. Če je klic že odprt, okno to pove, pridružite pa se lahko še vedno prek povezave. Če se odgovor ni shranil, znova pritisnite isti gumb, preden povabilo poteče."
     ]
   },

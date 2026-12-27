@@ -115,8 +115,12 @@ enum CallRingTime {
 /// an older one.
 struct CallRingLog: Equatable {
   private(set) var calls: [String: IncomingCall] = [:]
-  /// A call that ended for this person, with the revision it ended at.
-  private(set) var tombstones: [String: Int] = [:]
+  /// A response can end an invitation while the meeting stays open.
+  struct End: Equatable {
+    let revision: Int
+    let meetingRevision: Int?
+  }
+  private(set) var tombstones: [String: End] = [:]
   private var lastEventIDs: [String: UInt64] = [:]
 
   /// Whether a frame that is not a ring still has something to say. One older than a frame already
@@ -130,20 +134,25 @@ struct CallRingLog: Equatable {
 
   mutating func arrive(_ call: IncomingCall, now: Date) {
     guard call.expiresAt > now, call.revision >= (calls[call.callID]?.revision ?? 0),
-          call.revision > (tombstones[call.callID] ?? -1) else { return }
+          call.revision > (tombstones[call.callID]?.revision ?? -1) else { return }
     calls[call.callID] = call
   }
 
   /// The call ended for this person at `revision`: cancelled, or answered somewhere else.
-  mutating func end(_ callID: String, revision: Int) {
-    guard revision >= (tombstones[callID] ?? -1), revision >= (calls[callID]?.revision ?? -1) else { return }
-    tombstones[callID] = revision
+  mutating func end(_ callID: String, revision: Int, meetingEnded: Bool = false) {
+    let previous = tombstones[callID]
+    guard revision >= (previous?.revision ?? -1), revision >= (calls[callID]?.revision ?? -1) else { return }
+    tombstones[callID] = End(revision: revision, meetingRevision: meetingEnded ? revision : previous?.meetingRevision)
     calls.removeValue(forKey: callID)
+  }
+
+  func meetingHasEnded(_ call: IncomingCall) -> Bool {
+    call.revision <= (tombstones[call.callID]?.meetingRevision ?? -1)
   }
 
   /// A notification or retry can outlive a ring, even without a stream frame.
   func isLive(_ call: IncomingCall, at now: Date) -> Bool {
-    call.expiresAt > now && call.revision > (tombstones[call.callID] ?? -1)
+    call.expiresAt > now && call.revision > (tombstones[call.callID]?.revision ?? -1)
   }
 
   /// The stream must have verified this invitation. Opening a notification alone stays silent.
