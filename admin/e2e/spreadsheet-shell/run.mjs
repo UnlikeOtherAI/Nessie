@@ -349,7 +349,8 @@ try {
     await page.goto(`${url}?open=1`)
     await page.locator('.ic-worksheet-sheet-canvas').waitFor()
 
-    const fullscreen = page.locator('[data-page-header-action="fullscreen"]').filter({ visible: true })
+    const actions = page.getByRole('toolbar', { name: 'Spreadsheet actions', exact: true })
+    const fullscreen = actions.locator('[data-page-header-action="fullscreen"]').filter({ visible: true })
     assert.equal(await fullscreen.innerText(), 'Fullscreen', 'fullscreen keeps its label on phone')
     // IronCalc's own toolbar costs grid height a phone cannot spare, so the
     // pane parks it behind "Format" and starts closed. The formula bar and the
@@ -371,11 +372,19 @@ try {
       return area.getBoundingClientRect().top - container.getBoundingClientRect().top
     })
     assert.equal(gridTop, 0, `the collapsed toolbar still reserves ${gridTop}px`)
-    await page.getByRole('button', { name: 'More page actions', exact: true }).click()
-    await page.getByRole('menuitem', { name: /Format/ }).click()
+    // The document header has its own More button. The workbook menu is portalled.
+    const more = actions.getByRole('button', { name: 'More page actions', exact: true })
+    const menu = page.getByRole('menu', { name: 'More page actions', exact: true })
+    const menuId = await more.getAttribute('aria-controls')
+    assert.ok(menuId)
+    await more.click()
+    await menu.waitFor()
+    assert.equal(await menu.getAttribute('id'), menuId)
+    await menu.getByRole('menuitem', { name: 'Format', exact: true }).click()
     assert.equal(await page.locator('.ic-toolbar-wrapper').isVisible(), true, '"Format" reveals it')
-    await page.getByRole('button', { name: 'More page actions', exact: true }).click()
-    await page.getByRole('menuitem', { name: /Format/ }).click()
+    await more.click()
+    await menu.getByRole('menuitem', { name: 'Hide Format', exact: true }).click()
+    assert.equal(await page.locator('.ic-toolbar-wrapper').isVisible(), false, '"Hide Format" collapses it')
     await page.locator('.ic-formula-bar-root').waitFor()
     await page.locator('.ic-sheet-tab-bar-container').waitFor()
 
