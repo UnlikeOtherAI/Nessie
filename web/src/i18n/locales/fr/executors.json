@@ -257,7 +257,8 @@
     "items": [
       "Ouvrez une ligne pour <strong>Vue d’ensemble</strong>, le statut de connexion de l’ordinateur et ce qu’il peut faire. Utilisez <strong>Sessions</strong> dans l’en-tête pour trouver les sessions sur vos ordinateurs.",
       "Pour les ordinateurs d’un projet, ouvrez <strong>Paramètres</strong> › <strong>Ordinateurs</strong> de ce projet. Si une modification de dossier local nécessite votre approbation, utilisez <strong>Examiner les modifications</strong> au-dessus de la liste.",
-      "<strong>En ligne</strong> signifie que la machine est connectée. Vérifiez <strong>Personnes</strong> et <strong>Agents</strong> sur la page de l’ordinateur pour l’accès. Si la machine est <strong>Hors ligne</strong> ou <strong>Éteinte</strong>, suivez <recovery>Ramener un ordinateur en ligne</recovery>."
+      "<strong>En ligne</strong> signifie que la machine est connectée. Vérifiez <strong>Personnes</strong> et <strong>Agents</strong> sur la page de l’ordinateur pour l’accès. Si la machine est <strong>Hors ligne</strong> ou <strong>Éteinte</strong>, suivez <recovery>Ramener un ordinateur en ligne</recovery>.",
+      "Si la liste des sessions est vide, demandez à un agent qui a accès à l’ordinateur de démarrer une session. Si Nessie attend T3 Code, laissez T3 Code et Nessie Computer en cours d’exécution."
     ]
   },
   "overview": {

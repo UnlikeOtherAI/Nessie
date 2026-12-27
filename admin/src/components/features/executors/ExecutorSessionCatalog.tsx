@@ -131,6 +131,17 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
   const sections = list.sections.filter(section => section.source === 't3'
     ? section.availability === 'directory' && section.environments.length > 0
     : !isDevWork)
+  const t3Status = (
+    <p role="status" className="text-sm text-[color:var(--tx2)]">
+      {!localT3.data ? t('sessions.loading')
+        : !isDevWork && !localT3.data.length ? t('sessions.empty')
+          : emptyT3 === 'off' ? dev('nav.t3Off') : t(`localT3.${emptyT3}`)}
+    </p>
+  )
+  // LocalT3Sessions omits empty lists on the overview. Only fill that gap
+  // when no other section or failed read already explains the result.
+  const showOverviewStatus = !executorId && (source === 'all' || source === 't3')
+    && !sections.length && !hasT3 && !localT3.isError
 
   return (
     <div ref={toolsRoot} className="grid min-w-0 gap-6" data-session-catalog={executorId ?? 'all'}>
@@ -159,11 +170,7 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
               <QueryState query={localT3} loadingLabel={t('sessions.loading')} errorLabel={t('sessions.error')}>
                 {() => null}
               </QueryState>
-            ) : (
-              <p role="status" className="text-sm text-[color:var(--tx2)]">
-                {!localT3.data ? t('sessions.loading') : emptyT3 === 'off' ? dev('nav.t3Off') : t(`localT3.${emptyT3}`)}
-              </p>
-            )
+            ) : t3Status
           ) : source === 'all' && t3Partition && hasT3 ? (
             <T3PartitionedSessionList partition={t3Partition} now={now} untitled={untitled} mixedRows={unifiedRows}
               onOpenSession={item => void navigate(localT3SessionPath(item.executorId, item.id))} />
@@ -189,6 +196,7 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
         <QueryState query={list.query} loadingLabel={t('sessions.loading')} errorLabel={t('sessions.error')}>
           {() => (
             <>
+              {showOverviewStatus ? t3Status : null}
               {sections.map(section => (
                 <Section key={section.source} title={t(`catalog.sources.${section.source}`)}>
                   {section.availability === 'unavailable' ? (

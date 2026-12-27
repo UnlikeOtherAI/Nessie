@@ -257,7 +257,8 @@
     "items": [
       "Проверете ја соодветната опција и следете ги упатствата во Nessie. <strong> </strong> <strong> </strong>",
       "Проверете ја соодветната опција и следете ги упатствата во Nessie. <strong> </strong> <strong> </strong> <strong> </strong>",
-      "Проверете ја соодветната опција и следете ги упатствата во Nessie. <strong> </strong> <strong> </strong> <strong> </strong> <strong> </strong> <strong> </strong> <recovery> </recovery>"
+      "Проверете ја соодветната опција и следете ги упатствата во Nessie. <strong> </strong> <strong> </strong> <strong> </strong> <strong> </strong> <strong> </strong> <recovery> </recovery>",
+      "Ако списокот со сесии е празен, побарајте од агент со пристап до компјутерот да започне сесија. Ако Nessie чека на T3 Code, оставете ги T3 Code и Nessie Computer да работат."
     ]
   },
   "overview": {

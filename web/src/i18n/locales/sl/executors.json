@@ -257,7 +257,8 @@
     "items": [
       "Odprite vrstico za <strong>Pregled</strong>, stanje povezave računalnika in njegova dejanja. Uporabite <strong>Seje</strong> v glavi, da poiščete seje v vseh svojih računalnikih.",
       "Za računalnike projekta odprite projektove <strong>Nastavitve</strong> › <strong>Računalniki</strong>. Če sprememba lokalne mape potrebuje vašo odobritev, nad seznamom uporabite <strong>Preglej spremembe</strong>.",
-      "<strong>Na spletu</strong> pomeni, da je naprava povezana. Na strani računalnika preverite <strong>Ljudje</strong> in <strong>Agenti</strong> za dostop. Če je naprava <strong>Brez povezave</strong> ali <strong>Izklopljena</strong>, sledite <recovery>Obnovite povezavo računalnika</recovery>."
+      "<strong>Na spletu</strong> pomeni, da je naprava povezana. Na strani računalnika preverite <strong>Ljudje</strong> in <strong>Agenti</strong> za dostop. Če je naprava <strong>Brez povezave</strong> ali <strong>Izklopljena</strong>, sledite <recovery>Obnovite povezavo računalnika</recovery>.",
+      "Če je seznam sej prazen, prosite agenta z dostopom do računalnika, naj začne sejo. Če Nessie čaka na T3 Code, naj programa T3 Code in Nessie Computer ostaneta zagnana."
     ]
   },
   "overview": {

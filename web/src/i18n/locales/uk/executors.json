@@ -257,7 +257,8 @@
     "items": [
       "Відкрийте рядок, щоб побачити <strong>Overview</strong>, стан підключення комп’ютера та його можливості. Використовуйте <strong>Sessions</strong> у заголовку, щоб знайти сеанси на своїх комп’ютерах.",
       "Для комп’ютерів проєкту відкрийте <strong>Settings</strong> › <strong>Computers</strong> цього проєкту. Якщо зміна локальної папки потребує схвалення, скористайтеся <strong>Review edits</strong> над списком.",
-      "<strong>Online</strong> означає, що машина підключена. Перевірте <strong>People</strong> і <strong>Agents</strong> на сторінці комп’ютера, щоб дізнатися про доступ. Якщо машина <strong>Offline</strong> або <strong>Turned off</strong>, виконайте <recovery>Поверніть комп’ютер у мережу</recovery>."
+      "<strong>Online</strong> означає, що машина підключена. Перевірте <strong>People</strong> і <strong>Agents</strong> на сторінці комп’ютера, щоб дізнатися про доступ. Якщо машина <strong>Offline</strong> або <strong>Turned off</strong>, виконайте <recovery>Поверніть комп’ютер у мережу</recovery>.",
+      "Якщо список сеансів порожній, попросіть агента з доступом до комп’ютера розпочати сеанс. Якщо Nessie очікує на T3 Code, залиште T3 Code і Nessie Computer запущеними."
     ]
   },
   "overview": {

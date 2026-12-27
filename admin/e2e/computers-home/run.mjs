@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
-import { checkSessionFilter } from './session-filter.mjs'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { checkPendingSetup } from './pending-setup.mjs'
+import { checkSessionFilter } from './session-filter.mjs'
+import { checkSessionOverview } from './session-overview.mjs'
 
 /**
  * Pictures of the Computers home and the Add-a-computer flow over mock data,
@@ -76,6 +77,7 @@ try {
       ...(confirmed ? {} : { ownerConfirmationNeeded: true }),
     } } }))
     await checkPendingSetup(page, ADMIN_URL)
+    await checkSessionOverview(page, ADMIN_URL)
     for (const screen of SCREENS) {
       // Only the owner=unconfirmed screen reads a computer that needs confirming.
       confirmed = !screen.query.includes('owner=unconfirmed')

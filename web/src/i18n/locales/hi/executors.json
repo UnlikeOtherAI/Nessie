@@ -257,7 +257,8 @@
     "items": [
       "<strong>Overview</strong>, कंप्यूटर का कनेक्शन स्टेटस और वह क्या कर सकता है देखने के लिए पंक्ति खोलें। अपने सभी कंप्यूटरों के सेशन खोजने के लिए हेडर में <strong>Sessions</strong> इस्तेमाल करें।",
       "प्रोजेक्ट के कंप्यूटरों के लिए उस प्रोजेक्ट की <strong>Settings</strong> › <strong>Computers</strong> खोलें। स्थानीय फ़ोल्डर बदलाव को आपकी मंज़ूरी चाहिए हो तो सूची के ऊपर <strong>Review edits</strong> इस्तेमाल करें।",
-      "<strong>Online</strong> का अर्थ है कि मशीन कनेक्ट है। पहुँच के लिए कंप्यूटर के पेज पर <strong>People</strong> और <strong>Agents</strong> जाँचें। मशीन <strong>Offline</strong> या <strong>Turned off</strong> हो तो <recovery>कंप्यूटर को फिर ऑनलाइन लाएँ</recovery> का पालन करें।"
+      "<strong>Online</strong> का अर्थ है कि मशीन कनेक्ट है। पहुँच के लिए कंप्यूटर के पेज पर <strong>People</strong> और <strong>Agents</strong> जाँचें। मशीन <strong>Offline</strong> या <strong>Turned off</strong> हो तो <recovery>कंप्यूटर को फिर ऑनलाइन लाएँ</recovery> का पालन करें।",
+      "अगर सत्रों की सूची खाली है, तो कंप्यूटर का ऐक्सेस रखने वाले एजेंट से सत्र शुरू करने को कहें। अगर Nessie को T3 Code का इंतज़ार है, तो T3 Code और Nessie Computer चालू रखें।"
     ]
   },
   "overview": {

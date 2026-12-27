@@ -257,7 +257,8 @@
     "items": [
       "Buka baris untuk melihat <strong>Ikhtisar</strong>, status koneksi komputer, dan hal yang dapat dilakukannya. Gunakan <strong>Sesi</strong> di tajuk untuk menemukan sesi di seluruh komputer Anda.",
       "Untuk komputer sebuah proyek, buka <strong>Pengaturan</strong> › <strong>Komputer</strong> proyek tersebut. Jika perubahan folder lokal memerlukan persetujuan Anda, gunakan <strong>Tinjau editan</strong> di atas daftar.",
-      "<strong>Online</strong> berarti mesin terhubung. Periksa <strong>Orang</strong> dan <strong>Agen</strong> di halaman komputer untuk akses. Jika mesin <strong>Offline</strong> atau <strong>Dimatikan</strong>, ikuti <recovery>Bangunkan komputer kembali online</recovery>."
+      "<strong>Online</strong> berarti mesin terhubung. Periksa <strong>Orang</strong> dan <strong>Agen</strong> di halaman komputer untuk akses. Jika mesin <strong>Offline</strong> atau <strong>Dimatikan</strong>, ikuti <recovery>Bangunkan komputer kembali online</recovery>.",
+      "Jika daftar sesi kosong, minta agen yang memiliki akses ke komputer untuk memulai sesi. Jika Nessie menunggu T3 Code, biarkan T3 Code dan Nessie Computer tetap berjalan."
     ]
   },
   "overview": {

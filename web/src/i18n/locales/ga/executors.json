@@ -257,7 +257,8 @@
     "items": [
       "Oscail sraith le haghaidh <strong>Overview</strong>, stádas ceangail an ríomhaire agus cad is féidir leis a dhéanamh. Úsáid <strong>Sessions</strong> sa cheanntásc chun seisiúin trasna do ríomhairí a aimsiú.",
       "Maidir le ríomhairí tionscadail, oscail <strong>Settings</strong> › <strong>Computers</strong> an tionscadail sin. Má theastaíonn do chead ó athrú fillteáin áitiúil, úsáid <strong>Review edits</strong> os cionn an liosta.",
-      "Ciallaíonn <strong>Online</strong> go bhfuil an meaisín ceangailte. Seiceáil <strong>People</strong> agus <strong>Agents</strong> ar leathanach an ríomhaire le haghaidh rochtana. Má tá an meaisín <strong>Offline</strong> nó <strong>Turned off</strong>, lean <recovery>Athchuir ríomhaire ar líne</recovery>."
+      "Ciallaíonn <strong>Online</strong> go bhfuil an meaisín ceangailte. Seiceáil <strong>People</strong> agus <strong>Agents</strong> ar leathanach an ríomhaire le haghaidh rochtana. Má tá an meaisín <strong>Offline</strong> nó <strong>Turned off</strong>, lean <recovery>Athchuir ríomhaire ar líne</recovery>.",
+      "Má tá liosta na seisiún folamh, iarr ar ghníomhaire a bhfuil rochtain aige ar an ríomhaire seisiún a thosú. Má tá Nessie ag fanacht le T3 Code, coinnigh T3 Code agus Nessie Computer ar siúl."
     ]
   },
   "overview": {

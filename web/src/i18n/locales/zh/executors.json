@@ -257,7 +257,8 @@
     "items": [
       "打开一行查看 <strong>Overview</strong>、计算机连接状态以及它能做什么。使用标题中的 <strong>Sessions</strong> 查找所有计算机上的会话。",
       "对于项目的计算机，打开该项目的 <strong>Settings</strong> › <strong>Computers</strong>。如果本地文件夹更改需要你批准，请在列表上方使用 <strong>Review edits</strong>。",
-      "<strong>Online</strong> 表示计算机已连接。在计算机页面查看 <strong>People</strong> 和 <strong>Agents</strong> 以了解访问权限。如果计算机为 <strong>Offline</strong> 或 <strong>Turned off</strong>，请参阅 <recovery>Get a computer back online</recovery>。"
+      "<strong>Online</strong> 表示计算机已连接。在计算机页面查看 <strong>People</strong> 和 <strong>Agents</strong> 以了解访问权限。如果计算机为 <strong>Offline</strong> 或 <strong>Turned off</strong>，请参阅 <recovery>Get a computer back online</recovery>。",
+      "如果会话列表为空，请让有权访问该计算机的智能体启动会话。如果 Nessie 正在等待 T3 Code，请保持 T3 Code 和 Nessie Computer 运行。"
     ]
   },
   "overview": {

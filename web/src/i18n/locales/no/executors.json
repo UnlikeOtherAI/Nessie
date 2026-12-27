@@ -257,7 +257,8 @@
     "items": [
       "Åpne en rad for <strong>Oversikt</strong>, datamaskinens tilkoblingsstatus og hva den kan gjøre. Bruk <strong>Økter</strong> i toppteksten for å finne økter på tvers av datamaskinene dine.",
       "For et prosjekts datamaskiner åpner du prosjektets <strong>Innstillinger</strong> › <strong>Datamaskiner</strong>. Hvis en lokal mappeendring trenger godkjenning fra deg, bruker du <strong>Se gjennom endringer</strong> over listen.",
-      "<strong>På nett</strong> betyr at maskinen er tilkoblet. Kontroller <strong>Personer</strong> og <strong>Agenter</strong> på datamaskinens side for tilgang. Hvis maskinen er <strong>Frakoblet</strong> eller <strong>Slått av</strong>, følger du <recovery>Få en datamaskin på nett</recovery>."
+      "<strong>På nett</strong> betyr at maskinen er tilkoblet. Kontroller <strong>Personer</strong> og <strong>Agenter</strong> på datamaskinens side for tilgang. Hvis maskinen er <strong>Frakoblet</strong> eller <strong>Slått av</strong>, følger du <recovery>Få en datamaskin på nett</recovery>.",
+      "Hvis øktlisten er tom, kan du be en agent med tilgang til datamaskinen om å starte en økt. Hvis Nessie venter på T3 Code, lar du T3 Code og Nessie Computer kjøre."
     ]
   },
   "overview": {
