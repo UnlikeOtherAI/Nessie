@@ -2,6 +2,7 @@ import { DevT3Client } from '@nessie/mcp-manage'
 
 type ProviderSpec = { instanceId: string; driver: string; models: { id: string; efforts?: string[] }[] }
 export type MockThread = {
+  pullRequests?: { url: string; state: string | null }[]
   pending?: number
   background?: boolean
   loseSettle?: boolean
@@ -78,7 +79,7 @@ export function createMockHost(spec: {
       if (t.latestRunId && !runIds.includes(t.latestRunId)) runIds.push(t.latestRunId)
       return ok({
         thread: { threadId: t.threadId, projectId: t.projectId, title: 'Ticket', status: t.status,
-          pendingBackgroundTasks: t.background ? [{}] : [], movedTo: t.movedTo,
+          pullRequests: t.pullRequests, pendingBackgroundTasks: t.background ? [{}] : [], movedTo: t.movedTo,
           archived: t.archived, settled: t.settled, pendingRequestCount: t.pending ?? 0,
           ...(t.readOnly ? { readOnly: true } : {}),
           branch: t.branch, worktreePath: t.worktreePath, latestRunId: t.latestRunId, activeRunId: t.activeRunId,

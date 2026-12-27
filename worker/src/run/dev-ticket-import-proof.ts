@@ -10,6 +10,7 @@ type Header = Page['thread']
 type Item = Page['items'][number]
 export const identity = (t: Header) => digest([t.threadId, t.projectId, t.branch ?? null, t.worktreePath ?? null,
   t.latestRunId ?? null, t.providerInstanceId, t.model, t.movedTo?.environmentId ?? null, t.movedTo?.threadId ?? null])
+export const pullLinks = (t: Header) => digest((t.pullRequests ?? []).map(p => [p.url, p.state ?? null]).sort())
 export const idle = (t: Header) => !t3TurnBusy(t) && !t.readOnly && !t.archived && !t.movedTo && !t.snoozed
   && !!t.latestRunId && !!t.worktreePath && !t.parentThreadId && ['idle', 'completed'].includes(t.status)
 

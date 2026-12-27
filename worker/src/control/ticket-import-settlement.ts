@@ -1,9 +1,10 @@
+import { otherWork } from '../run/dev-ticket-import-tools.js'
 import { lockT3WriterRows } from '@nessie/executor-manage'
 import { devT3Connection, type SecretResolver } from '@nessie/mcp-manage'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import { confirmImport, discoverImports, selectImport } from '../run/dev-ticket-import.js'
-import { idle } from '../run/dev-ticket-import-proof.js'
+import { idle, pullLinks } from '../run/dev-ticket-import-proof.js'
 import { currentWorkspace, readWriter } from '../run/dev-ticket-writer.js'
 import { ticketWorkspaces, type WorkspaceReader } from '../run/dev-ticket-workspace.js'
 import { mergedWriterTarget } from './ticket-merge-reconciliation.js'
@@ -25,7 +26,14 @@ export async function settleTicketImport(db: PrismaClient, id: string, resolver:
   const chosen = selectImport(await discoverImports(deps), prior?.token ?? writer.intent.importToken)
   if (!chosen || !chosen.source.archived || !chosen.source.settled) return false
   const { thread } = chosen.page
-  if (!idle(thread) || !chosen.proof.visible.has(thread.latestRunId!)) {
+  // The assigned agent can select this exact idle copy for settlement without inheriting its private turns.
+  const cleanup = writer.intent.importCleanup
+  const selected = cleanup?.token === chosen.token && cleanup.sha === sha && writer.intent.importToken === chosen.token
+  // A lost reply needs only a read-back. Changed PR links block new actions, never evidence of a prior one.
+  const blocked = !prior && ((cleanup && (!selected || cleanup.pulls !== pullLinks(thread)))
+    || (!selected && !chosen.proof.visible.has(thread.latestRunId!))
+    || await otherWork(deps, chosen).catch(() => true))
+  if (!idle(thread) || blocked) {
     // The reminder needs only the time of a verified discrepancy. Never retain a private turn or route.
     if (!thread.settled) await db.$executeRaw`UPDATE dev_ticket_writers
       SET intent = intent || jsonb_build_object('unsettledImportAt', ${new Date().toISOString()}::text)
@@ -47,6 +55,7 @@ export async function settleTicketImport(db: PrismaClient, id: string, resolver:
       const saved = await tx.$executeRaw`UPDATE dev_ticket_writers
         SET intent = intent || jsonb_build_object('importAttempt', ${JSON.stringify(attempt)}::jsonb)
         WHERE id = ${id}::uuid AND NOT (intent ? 'importAttempt' OR intent ? 'importSettlement')
+          AND intent->'importCleanup' IS NOT DISTINCT FROM ${cleanup ? JSON.stringify(cleanup) : null}::jsonb
           AND intent->>'importToken' IS NOT DISTINCT FROM ${writer.intent.importToken ?? null}::text`
       return saved === 1
     }
@@ -60,15 +69,30 @@ export async function settleTicketImport(db: PrismaClient, id: string, resolver:
   }, { timeout: 30_000 })
   if (!prior) {
     if (!await check(true)) return false
-    await db.$transaction(async tx => {
-      await confirmImport(tx, deps, chosen, true)
-      await lockT3WriterRows(tx, [writer])
-      const gate = await mergedWriterTarget(tx, writer, link, true)
-      if (gate?.sha !== sha || gate.triggerId !== triggerId || await tx.devTicketWriter.count({
-        where: { taskId: writer.taskId, id: { not: id }, releasedAt: null },
-      })) return
-      await chosen.client.organizeThread(thread.threadId, { action: 'settle' }).catch(() => undefined)
-    }, { timeout: 30_000 })
+    let dispatched = false
+    try {
+      await db.$transaction(async tx => {
+        // confirmImport compares the current PR set and status under the destination lock.
+        await confirmImport(tx, deps, chosen, true)
+        await lockT3WriterRows(tx, [writer])
+        const gate = await mergedWriterTarget(tx, writer, link, true)
+        if (gate?.sha !== sha || gate.triggerId !== triggerId || await tx.devTicketWriter.count({
+          where: { taskId: writer.taskId, id: { not: id }, releasedAt: null },
+        })) return
+        const pinned = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM dev_ticket_writers
+          WHERE id = ${id}::uuid AND intent->'importAttempt' = ${JSON.stringify(attempt)}::jsonb
+            AND NOT intent ? 'importSettlement' FOR UPDATE`
+        if (!pinned.length) return
+        dispatched = true
+        await chosen.client.organizeThread(thread.threadId, { action: 'settle' }).catch(() => undefined)
+      }, { timeout: 30_000 })
+    } finally {
+      // Only remove a reservation when no T3 call was made. A lost response must never trigger another call.
+      if (!dispatched) await db.$executeRaw`UPDATE dev_ticket_writers SET intent = intent - 'importAttempt'
+        WHERE id = ${id}::uuid AND intent->'importAttempt' = ${JSON.stringify(attempt)}::jsonb
+          AND NOT intent ? 'importSettlement'`
+    }
+    if (!dispatched) return false
   }
   return check(false)
 }
