@@ -23,6 +23,7 @@ import {
   type TriggerFormState,
 } from './trigger-config'
 import { DocumentTriggerFields } from './DocumentTriggerFields'
+import { withCurrentFirstRun } from './trigger-timing'
 import { useTriggerEditorDraft } from './useTriggerEditorDraft'
 import { useEmailTriggerSave } from './useEmailTriggerSave'
 import { EventTriggerFields } from './EventTriggerFields'
@@ -77,11 +78,11 @@ export const useTriggerEditor = ({
   const { t } = useTranslation('triggers')
   const { t: agentText } = useTranslation('agents')
   const nameInputRef = useRef<HTMLInputElement>(null)
-  const lastSaved = useRef<AgentTriggerRecord | undefined>(undefined)
+  const [savedEdit, setSavedEdit] = useState<{ record: AgentTriggerRecord; firstRunEdit?: number }>()
+  const lastSaved = useRef<typeof savedEdit>(undefined)
   const [webhookReconnect, setWebhookReconnect] = useState<'signed' | 'bearer' | null>(null)
   const [replacementSecret, setReplacementSecret] = useState('')
   const [signingSecretRejected, setSigningSecretRejected] = useState(false)
-  const [savedEdit, setSavedEdit] = useState<AgentTriggerRecord>()
   const createAgentTrigger = useCreateAgentTrigger()
   const createWorkflowTrigger = useCreateWorkflowInstallationTrigger()
   const updateTrigger = useUpdateTrigger()
@@ -138,7 +139,7 @@ export const useTriggerEditor = ({
     updateTrigger.isPending || emailSave.isPending
   const savedRecord = (recent: AgentTriggerRecord | undefined) => trigger && recent?.id === trigger.id
     && recent.updatedAt >= trigger.updatedAt ? recent : trigger
-  const savedTrigger = savedRecord(savedEdit)
+  const savedTrigger = savedRecord(savedEdit?.record)
   const signedConversion = savedTrigger?.hasWebhookSigningSecret === true
     && triggerVisibilityIsChosen(form, selectedAgent, savedTrigger)
     && isPrivateWebhookConversion(savedTrigger, form.visibility)
@@ -189,13 +190,13 @@ export const useTriggerEditor = ({
 
   // One committed change of a saved trigger: the whole trigger as it stands.
   const saveEdit = async (current: TriggerFormState, signingSecret: string | undefined) => {
-    const saved = savedRecord(lastSaved.current)
+    const saved = savedRecord(lastSaved.current?.record)
     if (!saved) return
     const convertingWebhook = triggerVisibilityIsChosen(current, selectedAgent, saved)
       && isPrivateWebhookConversion(saved, current.visibility)
     const replacingSignature = convertingWebhook && saved.hasWebhookSigningSecret === true
     if (replacingSignature && !signingSecret) return false
-    const result = payloadFor(current, saved)
+    const result = payloadFor(withCurrentFirstRun(current, saved, lastSaved.current?.firstRunEdit), saved)
     if ('error' in result) {
       showInvalid(result)
       throw new TriggerSaveHeld()
@@ -217,8 +218,8 @@ export const useTriggerEditor = ({
           : {}),
       })
       if (updated.id === saved.id) {
-        lastSaved.current = updated
-        setSavedEdit(updated)
+        lastSaved.current = { record: updated, firstRunEdit: current.firstRunEdit }
+        setSavedEdit(lastSaved.current)
         if (convertingWebhook && updated.visibility === 'private') {
           setReplacementSecret('')
           setWebhookReconnect(replacingSignature ? 'signed' : 'bearer')
@@ -364,7 +365,8 @@ export const useTriggerEditor = ({
 
   return { t, agentText, nameInputRef, clearEditedError, webhookReconnect, replacementSecret, setReplacementSecret,
     signingSecretRejected, setSigningSecretRejected, formError, setFormError, webhookSigningSecret,
-    setWebhookSigningSecret, joinChannelId, fieldErrors, mode, eligibleAgents, form, selectedAgent, setForm,
+    setWebhookSigningSecret, joinChannelId, fieldErrors, mode, eligibleAgents, selectedAgent, setForm,
+    form: withCurrentFirstRun(form, savedTrigger, savedEdit?.firstRunEdit),
     targetLocked, targetPin, templatesById, isTicketTrigger, privateTicket, isDocumentTrigger, catalogueOffered,
     isEmail, catalogueEvent, eventChannel, worksInProject, agentChannels, targetChannel, placement,
     selectedWorkflowInstallation, emailSave, isSubmitting, savedTrigger, signedConversion, replacementValid,

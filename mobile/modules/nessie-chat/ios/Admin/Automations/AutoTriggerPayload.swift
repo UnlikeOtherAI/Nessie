@@ -18,6 +18,7 @@ struct AutoTriggerForm: Equatable {
   /// A schedule that repeats, or one that runs once.
   var repeats = false
   var nextRun: Date?
+  var firstRunEdit = 0
   var until: Date?
   var rolling = false
   var cron = ""
@@ -73,6 +74,14 @@ struct AutoTriggerForm: Equatable {
   }
 
   static func date(_ raw: String) -> Date? { raw.isEmpty ? nil : chatDate(raw) }
+
+  /// A cadence change may move the clock while another edit is queued.
+  func withCurrentFirstRun(_ saved: ChatValue, acceptedEdit: Int) -> Self {
+    guard type == "interval", firstRunEdit <= acceptedEdit else { return self }
+    var current = self
+    current.nextRun = Self.date(saved["nextRunAt"].text)
+    return current
+  }
 
   // MARK: What is sent
 

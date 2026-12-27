@@ -37,6 +37,7 @@ import '../../src/styles.css'
  *   ?scenario=trigger-page  a done one-off's own page (`&made=editor` for one the editor made)
  *   &manual=on|paused|private  the access facts for a manual trigger
  *   &actions=retry          use a live schedule, hold Run now, and refuse the first Pause
+ *   &clock=hold             hold the interval change while a second edit queues
  *
  * `&viewer=author` signs in a member instead of an owner. The transport
  * answers both the split reads (`?state=live`, `/triggers/done`) and the whole
@@ -136,8 +137,10 @@ const activity = liveRows.map((row, index) => ({
 
 let releaseFire: () => void
 const fireGate = new Promise<void>((resolve) => { releaseFire = resolve })
+let releaseInterval: () => void
+const intervalGate = new Promise<void>((resolve) => { releaseInterval = resolve })
 const fixture = { location: '' as string, posted: [] as { body: unknown; path: string }[], reads: [] as string[],
-  releaseFire: () => releaseFire() }
+  releaseFire: () => releaseFire(), releaseInterval: () => releaseInterval() }
 ;(window as unknown as { __agentScheduleFixture: typeof fixture }).__agentScheduleFixture = fixture
 
 // The agent page learns whether a member has a DM from the server. All
@@ -240,6 +243,20 @@ const client = {
   },
   put: async (path: string, body: unknown) => {
     fixture.posted.push({ body, path })
+    if (path === `/api/v1/workflows/triggers/${id(2)}`) {
+      const previous = LIVE[1]!
+      const patch = body as Partial<AgentTriggerRecord>
+      const interval = patch.config?.interval_minutes
+      if (typeof interval === 'number' && params.get('clock') === 'hold') await intervalGate
+      // On a cadence change the service arms from its clock, unless an explicit start was supplied.
+      const now = Date.parse('2026-11-10T10:30:02.789Z')
+      const nextRunAt = patch.nextRunAt ?? (typeof interval === 'number'
+        ? new Date(now + interval * 60_000).toISOString() : previous.nextRunAt)
+      const saved = { ...previous, ...patch, nextRunAt, config: { ...previous.config, ...patch.config },
+        updatedAt: new Date(now + fixture.posted.length).toISOString() }
+      LIVE[1] = saved
+      return saved
+    }
     return { ok: true }
   },
 } as unknown as ApiClient

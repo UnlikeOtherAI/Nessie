@@ -24,7 +24,7 @@
     "title": "Šta može da probudi agenta",
     "items": [
       "<strong>Raspored</strong> — jednom u zadatom trenutku, ili po ponavljajućem rasporedu kao što je <strong>Radni dani 9:00</strong>, u vremenskoj zoni koju izaberete.",
-      "<strong>Interval</strong> — na svakih određeni broj minuta, od prvog izvršavanja koje izaberete, po želji do vremena <strong>Zaustavi posle</strong>. Unesite broj minuta kao ceo broj od 1 naviše.",
+      "<strong>Interval</strong> — na svakih određeni broj minuta, od prvog izvršavanja koje izaberete, po želji do vremena <strong>Zaustavi posle</strong>. Unesite broj minuta kao ceo broj od 1 naviše. Kada promenite interval, Nessie ponovo izračunava vreme sledećeg izvršavanja. Uređivanje opisa ne menja to vreme.",
       "<strong>Događaj</strong> — kada se nešto desi u Nessie-ju, poput promene stanja zadatka, završetka toka rada ili novog komentara na Facebook stranici ili Instagram nalogu tima, ili kada primaoci otvore bilten.",
       "<strong>Webhook</strong>: kada drugi servis pozove Nessie sa sopstvenim ključem ovog okidača. Za podatke od ljudi ili servisa kojima ne verujete, pogledajte <untrusted>Obradu nepouzdanog unosa</untrusted>.",
       "<strong>Promena zadatka</strong> — kada osoba dodeli zadatak agentu ili ga prebaci u kolonu za početak rada. Svaki zadatak dobija sopstvenu nit rada. Njegova kartica <strong>Rad je započet</strong> i novosti idu u razgovor projekta: vlasniku kod privatnog agenta ili osobi koja je pokrenula rad kod deljenog agenta.",

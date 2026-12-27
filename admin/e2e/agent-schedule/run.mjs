@@ -6,6 +6,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkIntervalClock } from './interval-edit.mjs'
 
 /**
  * The agent's Triggers tab, headless, at 1280 and 390 px
@@ -373,7 +374,8 @@ const otherScreens = async (browser, viewport) => {
 }
 
 const intervalValidation = async (browser, viewport) => {
-  const { context, errors, page } = await open(browser, viewport.options, 'scenario=live')
+  const { context, errors, page } = await open(browser, { ...viewport.options, timezoneId: 'UTC' },
+    'scenario=live&clock=hold')
   try {
     const row = liveRows(page).filter({ hasText: 'Disk space watch' })
     await row.getByRole('button', { name: 'Edit', exact: true }).click()
@@ -391,6 +393,7 @@ const intervalValidation = async (browser, viewport) => {
     await page.waitForFunction(() => window.__agentScheduleFixture.posted.length > 0)
     const { posted } = await state(page)
     assert.deepEqual(posted.map(entry => entry.body.config.interval_minutes), [100])
+    await checkIntervalClock(page)
     assert.deepEqual(errors, [])
   } finally { await context.close() }
 }

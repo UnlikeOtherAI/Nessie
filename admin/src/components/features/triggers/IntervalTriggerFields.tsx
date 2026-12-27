@@ -46,6 +46,7 @@ export const IntervalTriggerFields = ({
             setForm((current) => ({
               ...current,
               nextRunAt: nextEvent.target.value,
+              firstRunEdit: (current.firstRunEdit ?? 0) + 1,
             }))
           }
           type="datetime-local"

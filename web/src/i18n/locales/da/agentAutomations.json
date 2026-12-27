@@ -24,7 +24,7 @@
     "title": "Hvad der kan vække en agent",
     "items": [
       "<strong>Plan</strong> — én gang på et fastsat tidspunkt, eller efter en gentagende plan som <strong>Hverdage 9.00</strong>, i den tidszone du vælger.",
-      "<strong>Interval</strong> — hvert bestemt antal minutter, fra en første kørsel du vælger, eventuelt indtil et tidspunkt for <strong>Stop efter</strong>. Angiv et helt antal minutter, mindst 1.",
+      "<strong>Interval</strong> — hvert bestemt antal minutter, fra en første kørsel du vælger, eventuelt indtil et tidspunkt for <strong>Stop efter</strong>. Angiv et helt antal minutter, mindst 1. Når du ændrer intervallet, beregner Nessie tidspunktet for næste kørsel på ny. Ændringer i beskrivelsen påvirker ikke tidspunktet.",
       "<strong>Hændelse</strong> — når noget sker i Nessie, fx at en opgave skifter status, at en workflow afsluttes, en ny kommentar på teamets Facebook-side eller Instagram-konto, eller at modtagere åbner et nyhedsbrev.",
       "<strong>Webhook</strong>: når en anden tjeneste kalder Nessie med denne triggers egen nøgle. Ved data fra personer eller tjenester, du ikke stoler på, se <untrusted>Sortér utroet input</untrusted>.",
       "<strong>Ticketændring</strong> — når en person tildeler et ticket til agenten eller flytter det til en kolonne for påbegyndt arbejde. Hvert ticket får sin egen arbejdstråd. Dets <strong>Arbejde startet</strong>-kort og nyheder kommer i en samtale pr. projekt: ejerens for en privat agent, eller den persons, der startede arbejdet, for en delt agent.",

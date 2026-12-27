@@ -77,7 +77,13 @@ In **Add a trigger yourself**, submitting a blank name must focus the name
 field and show its inline error without saving. Edit **Disk space watch**
 and leave **Every N minutes** with `1.9` entered. The field must show an
 error without saving. Correct it to `1e2` and leave the field. The editor
-must save once with an interval of 100 minutes.
+must save once with an interval of 100 minutes. With `&clock=hold` the fixture
+keeps that save pending while the runner edits the description. Releasing
+the reply moves **First run** from 11:00 to 12:10 UTC. The description
+update must omit `nextRunAt` and `interval_minutes`, preserving the exact
+server time including seconds. Choosing 11:00 again by hand must send it
+once. Repeat on iOS and Android with a delayed interval response. If a new
+time was chosen during the wait, it must remain in the field and save next.
 
 The two other screens that word a trigger's state are driven too, over the
 same data: **Automations › Schedules and triggers** (a done one-off reads Done

@@ -324,18 +324,18 @@ const TriggerScreen = ({ triggerId }: { triggerId: string | undefined }) => {
 
       {!readOnly ? (
         <>
-          <TriggerEditorDialog
+          {editorOpen ? <TriggerEditorDialog
             agents={agents}
             channels={channels}
             onClose={() => setEditorOpen(false)}
             onSaved={() => {
               setEditorOpen(false)
             }}
-            open={editorOpen}
+            open
             trigger={trigger}
             workflowInstallations={workflowInstallations}
             workflowTemplates={workflowTemplates}
-          />
+          /> : null}
 
           <ConfirmDialog
             body={source ? <span className="break-all">{t('repository.delete', {

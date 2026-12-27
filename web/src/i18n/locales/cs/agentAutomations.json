@@ -24,7 +24,7 @@
     "title": "Co může agenta probudit",
     "items": [
       "<strong>Plán</strong> — jednou v nastavený čas, nebo podle opakujícího se rozvrhu, například <strong>Pracovní dny v 9:00</strong>, v časovém pásmu, které zvolíte.",
-      "<strong>Interval</strong> — každých několik minut, od prvního spuštění, které zvolíte, volitelně až do času <strong>Ukončit po</strong>. Zadejte celý počet minut, nejméně 1.",
+      "<strong>Interval</strong> — každých několik minut, od prvního spuštění, které zvolíte, volitelně až do času <strong>Ukončit po</strong>. Zadejte celý počet minut, nejméně 1. Když změníte interval, Nessie přepočítá čas dalšího spuštění. Úpravou popisu se tento čas nezmění.",
       "<strong>Událost</strong> — když se v Nessie něco stane, například když se změní stav úkolu, dokončí workflow, přibude nový komentář na Facebook Page nebo účtu Instagram týmu, nebo když příjemci otevřou newsletter.",
       "<strong>Webhook</strong>: když jiná služba zavolá Nessie s vlastním klíčem tohoto spouštěče. Data od lidí nebo služeb, kterým nedůvěřujete, najdete v <untrusted>Třídění nedůvěryhodného vstupu</untrusted>.",
       "<strong>Změna úkolu</strong> — když člověk přiřadí úkol agentovi nebo ho přesune do sloupce pro zahájení práce. Každý úkol dostane vlastní vlákno práce. Jeho karta <strong>Práce zahájena</strong> a novinky jdou do konverzace projektu: u soukromého agenta do konverzace vlastníka, u sdíleného agenta do konverzace toho, kdo práci spustil.",

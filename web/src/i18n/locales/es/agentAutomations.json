@@ -24,7 +24,7 @@
     "title": "Qué puede despertar a un agente",
     "items": [
       "<strong>Programación</strong> — una sola vez a una hora fijada, o con una periodicidad como <strong>Días laborables a las 9:00</strong>, en la zona horaria que elijas.",
-      "<strong>Intervalo</strong> — cada cierto número de minutos, desde una primera ejecución que elijas, opcionalmente hasta una hora de <strong>Detener después</strong>. Introduce un número entero de minutos, como mínimo 1.",
+      "<strong>Intervalo</strong> — cada cierto número de minutos, desde una primera ejecución que elijas, opcionalmente hasta una hora de <strong>Detener después</strong>. Introduce un número entero de minutos, como mínimo 1. Cuando cambias el intervalo, Nessie vuelve a calcular la hora de la próxima ejecución. Editar la descripción no cambia esa hora.",
       "<strong>Evento</strong> — cuando ocurre algo en Nessie, como un cambio de estado de una tarea, la finalización de un flujo de trabajo, un nuevo comentario en la página de Facebook o en la cuenta de Instagram del equipo, o cuando los destinatarios abren un boletín.",
       "<strong>Webhook</strong>: cuando otro servicio llama a Nessie con la clave propia de este activador. Para datos de personas o servicios en los que no confías, consulta <untrusted>Clasificar entradas no fiables</untrusted>.",
       "<strong>Cambio de ticket</strong>: cuando una persona asigna un ticket al agente o lo mueve a una columna de inicio de trabajo. Cada ticket tiene su propio hilo de trabajo. Su tarjeta <strong>Trabajo iniciado</strong> y sus novedades van a una conversación del proyecto: la del propietario, si el agente es privado, o la de la persona que inició el trabajo, si es compartido.",

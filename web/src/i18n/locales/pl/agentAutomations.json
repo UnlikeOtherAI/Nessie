@@ -24,7 +24,7 @@
     "title": "Co może obudzić agenta",
     "items": [
       "<strong>Harmonogram</strong> — jednorazowo, o ustalonej godzinie, albo cyklicznie, na przykład <strong>Dni robocze 9:00</strong>, w wybranej przez ciebie strefie czasowej.",
-      "<strong>Interwał</strong> — co określoną liczbę minut, od pierwszego uruchomienia, które wybierzesz, opcjonalnie do czasu <strong>Zatrzymaj po</strong>. Podaj liczbę minut jako liczbę całkowitą nie mniejszą niż 1.",
+      "<strong>Interwał</strong> — co określoną liczbę minut, od pierwszego uruchomienia, które wybierzesz, opcjonalnie do czasu <strong>Zatrzymaj po</strong>. Podaj liczbę minut jako liczbę całkowitą nie mniejszą niż 1. Po zmianie interwału Nessie ponownie oblicza czas następnego uruchomienia. Edycja opisu nie zmienia tego czasu.",
       "<strong>Zdarzenie</strong> — gdy w Nessie coś się wydarzy, na przykład zmieni się stan zadania, zakończy się przepływ pracy, pojawi się nowy komentarz na stronie Facebook lub koncie Instagram zespołu albo odbiorcy otworzą newsletter.",
       "<strong>Webhook</strong>: gdy inna usługa wywołuje Nessie kluczem własnym tego wyzwalacza. Dane od osób lub usług, którym nie ufasz, opisuje <untrusted>Sortowanie niezaufanych danych</untrusted>.",
       "<strong>Zmiana zgłoszenia</strong> — gdy osoba przypisze zgłoszenie agentowi albo przeniesie je do kolumny rozpoczęcia pracy. Każde zgłoszenie dostaje własny wątek pracy. Jego karta <strong>Rozpoczęta praca</strong> i wiadomości trafiają do rozmowy projektu: właściciela w przypadku prywatnego agenta albo osoby, która rozpoczęła pracę, w przypadku współdzielonego agenta.",

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { AgentTriggerRecord } from '../src/lib/api-client'
 import { buildSubmitPayload, getEditState } from '../src/components/features/triggers/trigger-config'
+import { toDatetimeLocalValue, withCurrentFirstRun } from '../src/components/features/triggers/trigger-timing'
 
 const saved = (type: 'interval' | 'scheduled', config: Record<string, unknown>): AgentTriggerRecord => ({
   id: 'saved-watch', name: 'Email watch', enabled: true, type,
@@ -34,6 +35,22 @@ test('explicit cadence and first-run changes remain timing patches; create keeps
   assert.ok('payload' in create)
   assert.equal(create.payload.config?.interval_minutes, 1)
   assert.ok(create.payload.nextRunAt)
+})
+
+test('queued edits follow the recalculated interval clock unless First run was edited again', () => {
+  const opened = saved('interval', { interval_minutes: 1 })
+  const form = { ...getEditState(opened, []), intervalMinutes: '30', description: 'Queued notes' }
+  const updated = { ...saved('interval', { interval_minutes: 30 }), nextRunAt: '2026-10-13T22:35:18.047Z' }
+  const queued = withCurrentFirstRun(form, updated)
+  assert.equal(queued.nextRunAt, toDatetimeLocalValue(updated.nextRunAt))
+  const result = buildSubmitPayload(queued, 'edit', updated)
+  assert.ok('payload' in result)
+  assert.equal(Object.hasOwn(result.payload, 'nextRunAt'), false)
+  const later = { ...form, firstRunEdit: 2 }
+  assert.equal(withCurrentFirstRun(later, updated, 1), later, 'a newer choice survives the previous save')
+  const ended = { ...updated, nextRunAt: undefined }
+  assert.equal(withCurrentFirstRun(later, ended, 2).nextRunAt, '', 'stop time left no next run')
+  assert.equal(withCurrentFirstRun(later, undefined), later, 'create keeps the chosen start')
 })
 
 test('creating and editing an interval use the complete number of minutes', () => {

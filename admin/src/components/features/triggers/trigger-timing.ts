@@ -25,6 +25,16 @@ export const readIntervalMinutes = (value: string): number | undefined => {
   return Number.isSafeInteger(minutes) && minutes > 0 ? minutes : undefined
 }
 
+/** The scheduler recalculates the clock after a cadence or end change. Even a queued form may
+ * still hold its previous value. Only a more recent edit of First run overrides the reply. */
+export const withCurrentFirstRun = (
+  form: TriggerFormState, saved?: AgentTriggerRecord, acceptedEdit = 0,
+): TriggerFormState => {
+  if (saved?.type !== 'interval' || (form.firstRunEdit ?? 0) > acceptedEdit) return form
+  const nextRunAt = toDatetimeLocalValue(saved.nextRunAt)
+  return nextRunAt === form.nextRunAt ? form : { ...form, nextRunAt }
+}
+
 /** Minute-resolution fields are a display, never a request to rewrite the saved clock. */
 export const preserveUneditedTriggerTiming = (
   payload: SubmitPayload, form: TriggerFormState, trigger: AgentTriggerRecord,
