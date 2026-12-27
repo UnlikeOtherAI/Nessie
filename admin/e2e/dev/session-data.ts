@@ -47,7 +47,7 @@ export const COMPUTERS = [
     createdAt: '2026-10-01T00:00:00.000Z', updatedAt: '2026-10-01T00:00:00.000Z' },
 ]
 
-export const SCREEN = [
+const BOARD_SESSION_SCREEN = [
   '\u001b[1mStudio Mac\u001b[0m — nessie',
   '',
   '> Rename the board column menu',
@@ -59,3 +59,26 @@ export const SCREEN = [
   'The menu now says “Rename column”. Shall I run the focused gate as well?',
   '',
 ].join('\r\n')
+
+/** Distinct previews make a stale conversation visible when switching sessions. */
+type TranscriptRow = Pick<(typeof ALL)[number], 'executorLabel' | 'root' | 'sessionId' | 'title'>
+
+export const sessionTranscript = (row: TranscriptRow) => {
+  if (row.sessionId === ALL[0]!.sessionId) {
+    return {
+      screen: BOARD_SESSION_SCREEN,
+      messages: [
+        { id: 'm1', role: 'user', at: null, parts: [{ kind: 'text', text: 'Rename the board column menu.' }] },
+        { id: 'm2', role: 'assistant', at: null, parts: [
+          { kind: 'text', text: 'I changed the menu label to **Rename column**. The focused checks pass.' },
+          { kind: 'tool_call', name: 'Edit', text: 'BoardColumnMenu.tsx' },
+        ] },
+      ],
+    }
+  }
+  const request = `Session task: ${row.title}`
+  return {
+    screen: `${row.executorLabel} — ${row.root}\r\n\r\n> ${row.title}\r\n`,
+    messages: [{ id: `${row.sessionId}-request`, role: 'user', at: null, parts: [{ kind: 'text', text: request }] }],
+  }
+}

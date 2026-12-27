@@ -8,7 +8,7 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
-import { ALL, COMPUTERS, MAXIS, minutesAgo, ORG, SCREEN, STUDIO, THINKPAD } from './session-data'
+import { ALL, COMPUTERS, MAXIS, minutesAgo, ORG, sessionTranscript, STUDIO, THINKPAD } from './session-data'
 import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
 import { ShellStateProvider } from '../../src/providers/ShellStateContext'
 import { DevBuildPage } from '../../src/pages/DevBuildPage'
@@ -295,6 +295,7 @@ const answer = (url: string, init?: RequestInit): unknown => {
         { status: gone ? 404 : 503 })
     }
     const viewed = viewedSession(url)
+    const transcript = sessionTranscript(viewed)
     const own = viewed === watched
     const viewMode = own ? mode : 'managed'
     const live = rowOf(viewed)
@@ -305,14 +306,11 @@ const answer = (url: string, init?: RequestInit): unknown => {
         capturedAt: new Date().toISOString(), truncated: own && params.get('history') === 'truncated',
         sendMode: viewMode === 'readonly' || viewMode === 'unsupported'
           ? null : viewMode, canInterrupt: viewMode === 'managed' && params.get('working') === '1',
-        messages: [{ id: 'm1', role: 'user', at: null, parts: [{ kind: 'text', text: 'Rename the board column menu.' }] },
-          { id: 'm2', role: 'assistant', at: null, parts: [{ kind: 'text',
-            text: 'I changed the menu label to **Rename column**. The focused checks pass.' },
-            { kind: 'tool_call', name: 'Edit', text: 'BoardColumnMenu.tsx' }] }],
+        messages: transcript.messages,
       } : null,
       online,
       screen: params.get('screen') === 'none' ? null
-        : { ansi: SCREEN, capturedAt: minutesAgo(0), cols: 120, kind: 'terminal', rows: 36 },
+        : { ansi: transcript.screen, capturedAt: minutesAgo(0), cols: 120, kind: 'terminal', rows: 36 },
       session: { ...(own && native ? { origin: 'external' } : {}), agent: viewed.agent, root: viewed.root,
         sessionId: viewed.sessionId, status: params.get('working') === '1' ? 'working' : live.status,
         title: viewed.title, totalCostUsd: viewed.totalCostUsd, turn: viewed.turn, updatedAt: viewed.updatedAt,
