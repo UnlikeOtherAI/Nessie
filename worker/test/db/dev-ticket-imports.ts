@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { Prisma } from '@prisma/client'
-import { setAgentToolPolicyForRegistryEntry, type devT3Connection } from '@nessie/mcp-manage'
+import { linkedThreadLog, setAgentToolPolicyForRegistryEntry, type devT3Connection } from '@nessie/mcp-manage'
+import { reconcileWithdrawnWriter } from '../../src/control/dev-ticket-reconcile.js'
 import { describeWakeEvent } from '../../src/control/ticket-work-events.js'
 import { checkTicketSession } from '../../src/control/ticket-session-check.js'
 import { settleTicketImport } from '../../src/control/ticket-import-settlement.js'
@@ -56,6 +57,26 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   assert.deepEqual(pending.candidates[0]?.questions, ['Run tests?'])
   assert.ok(!JSON.stringify(pending).includes('private'))
   assert.match(JSON.stringify(pending), /import result/)
+  const resolver = ctx.mcpSecrets!.resolver
+  const { client } = await connect(db, resolver, original.organizationId, original.intent.instanceId, null)
+  const refresh = async () => {
+    const link = await db.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })
+    await linkedThreadLog(db, client, link, { limit: 10 }, null)
+    await reconcileWithdrawnWriter(db, sessionId, resolver, connect, routes, undefined, encryption)
+    return (await readWriter(db, sessionId))!
+  }
+  const busy = await refresh()
+  assert.equal(busy.withdrawnAt, null, 'an archived source can have a verified busy native import')
+  assert.ok(busy.intent.importWatch && !JSON.stringify(busy.intent.importWatch).includes(first.threadId))
+  host.setOffline(true)
+  const offline = await refresh()
+  assert.equal(offline.withdrawnAt, null, 'an outage cannot retire a known writer after a log refresh')
+  assert.deepEqual(offline.intent.importWatch, busy.intent.importWatch)
+  host.setOffline(false)
+  first.items[1]!.text = 'unproven launch'
+  assert.equal((await refresh()).withdrawnAt, null, 'a writable match with unverified history still holds')
+  assert.equal((await inspect()).status, 'unavailable')
+  first.items[1]!.text = 'first reply'
   const reviewer = { ...first, threadId: 'reviewer', readOnly: true as const }
   host.threads.set(reviewer.threadId, reviewer)
   assert.equal((await inspect()).status, 'busy', 'a read-only reviewer may share the writer checkout')

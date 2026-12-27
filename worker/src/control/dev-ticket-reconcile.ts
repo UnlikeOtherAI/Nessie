@@ -1,5 +1,5 @@
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
-import { discoverImports } from '../run/dev-ticket-import.js'
+import { observeActiveImports } from '../run/dev-ticket-import.js'
 import { settleMergedWriter } from './ticket-merge-reconciliation.js'
 import { coordinationSession, retireCoordination } from '../run/dev-ticket-coordination.js'
 import { reconcilePublication, publisher } from '../run/dev-ticket-pull-request.js'
@@ -42,17 +42,18 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
       // move before withdrawing. Re-arm the ordinary poll even if the last turn already woke it.
       if (!parked && encryption && work?.triggerId && !writer.workUnitId && !writer.pendingTurn
         && route.isolation === 'stock' && link.threadId && (link.state === 'closed' || link.state === 'failed')) {
-        const scan = await discoverImports({ db, writer, link, route, readRoutes: routes, resolver, connect,
+        const scan = await observeActiveImports({ db, writer, link, route, readRoutes: routes, resolver, connect,
           encryption, triggerId: work.triggerId, ownerUserId: null }).catch(error => {
           if (error instanceof DevT3Refusal && error.code === 'thread_not_found') return null
           throw error
         })
-        if (scan && (scan.movedTo || scan.candidates.length)) {
+        if (scan?.movedTo || scan?.held || scan?.candidates.length || writer.intent.importWatch) {
           await db.devThreadLink.updateMany({ where: { id, threadId: link.threadId, updatedAt: link.updatedAt,
             state: link.state }, data: { state: 'idle', requestCheckAt: null } })
           return
         }
       }
+      if (!parked && writer.intent.importWatch && !writer.pendingTurn) return
       if (!parked && writer.prNumber && !writer.pendingTurn && !writer.workUnitId && link.threadId
         && await settleMergedWriter(db, writer, link, resolver, connect, routes)) return
       const coordination = await coordinationSession(db, writer)
@@ -95,7 +96,9 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
     if (!await db.$executeRaw`UPDATE dev_ticket_writers SET withdrawn_at = now()
       WHERE id = ${id}::uuid AND released_at IS NULL AND withdrawn_at IS NULL
         AND last_run_id IS NOT DISTINCT FROM ${writer.lastRunId}
-        AND session_id IS NOT DISTINCT FROM ${writer.sessionId}`) return
+        AND session_id IS NOT DISTINCT FROM ${writer.sessionId}
+        AND intent->'importWatch' IS NOT DISTINCT FROM ${writer.intent.importWatch
+          ? JSON.stringify(writer.intent.importWatch) : null}::jsonb`) return
   }
   if (await db.devTicketCoordination.count({ where: { writerId: id, leaseUntil: { gt: new Date() } } })) return
   // A crash between reservation and dispatch is provably local. The launch
@@ -154,7 +157,9 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
       WHERE id = ${id}::uuid AND released_at IS NULL AND withdrawn_at IS NOT NULL
         AND pending_turn IS NOT DISTINCT FROM ${writer.pendingTurn}::uuid
         AND last_run_id IS NOT DISTINCT FROM ${writer.lastRunId}
-        AND session_id IS NOT DISTINCT FROM ${writer.sessionId}`) return
+        AND session_id IS NOT DISTINCT FROM ${writer.sessionId}
+        AND intent->'importWatch' IS NOT DISTINCT FROM ${writer.intent.importWatch
+          ? JSON.stringify(writer.intent.importWatch) : null}::jsonb`) return
     await retireCoordination(tx, id)
     await tx.devThreadLink.update({ where: { id }, data: {
       threadId: receipt.threadId, state: 'closed', fencedAt: new Date(), waitingKind: null,

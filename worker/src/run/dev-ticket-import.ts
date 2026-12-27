@@ -46,7 +46,9 @@ async function authority(tx: Prisma.TransactionClient, deps: Discovery, env: Env
 export async function discoverImports(deps: Discovery) {
   const { db, writer, link, route, readRoutes, resolver, connect, triggerId } = deps
   const candidates: Candidate[] = []
-  const denied = { candidates, incomplete: true, movedTo: null }
+  const watch = { ...writer.intent.importWatch }
+  const outstanding = new Set(Object.keys(watch))
+  const denied = { candidates, incomplete: true, movedTo: null, watch }
   if (writer.intent.environmentId !== link.environmentId || writer.intent.t3ProjectId !== link.remoteProjectId
     || writer.teamId !== link.teamId || writer.taskId !== link.taskId || writer.projectId !== link.projectId
     || writer.organizationId !== link.organizationId || writer.workUnitId || writer.pendingTurn
@@ -84,7 +86,14 @@ export async function discoverImports(deps: Discovery) {
       if (listed.length >= 200) incomplete = true
       const projects = await matchingProjects(base, remote.client, listed.map(p => p.id))
       for (const project of projects) {
-        const pages = await remote.client.branchThreads(project.t3ProjectId, writer.branch)
+        // A complete scan of this same project is the only negative evidence. An outage,
+        // a missing grant, or a truncated list must never erase a previously observed writer.
+        const scope = digest([id, machineId, instanceId, remoteEnvironmentId, project.t3ProjectId])
+        const pages = await remote.client.branchThreads(project.t3ProjectId, writer.branch, true, ids => {
+          outstanding.delete(scope)
+          if (ids.length) watch[scope] = digest(ids.sort())
+          else delete watch[scope]
+        })
         const attempt = writer.intent.importAttempt
         if (attempt?.environmentId === id && !pages.some(p => p.thread.threadId === attempt.threadId)) {
           const saved = await remote.client.read(attempt.threadId, { limit: 1 }, 50)
@@ -109,7 +118,28 @@ export async function discoverImports(deps: Discovery) {
       }
     } catch { incomplete = true }
   }
-  return { candidates, movedTo, incomplete: incomplete || (!!movedTo && !candidates.length) }
+  return { candidates, movedTo, watch,
+    incomplete: incomplete || outstanding.size > 0 || (!!movedTo && !candidates.length) }
+}
+
+// Only the active writer poll or reconciliation maintains these opaque reservation hints.
+// They confer no read, relink, or settlement authority. A rebind discards the old hints.
+export async function observeActiveImports(deps: Discovery) {
+  const { writer, db } = deps
+  const scan = await discoverImports(deps)
+  const prior = writer.intent.importWatch
+  const held = Object.keys(scan.watch).length > 0
+  if (digest(prior ?? {}) !== digest(scan.watch)) {
+    const changed = await db.$executeRaw`UPDATE dev_ticket_writers SET intent = (intent - 'importWatch')
+      || ${JSON.stringify(held ? { importWatch: scan.watch } : {})}::jsonb
+      WHERE id = ${writer.id}::uuid AND session_id = ${writer.sessionId} AND machine_id = ${writer.machineId}::uuid
+        AND released_at IS NULL AND withdrawn_at IS NULL AND pending_turn IS NULL
+        AND last_run_id IS NOT DISTINCT FROM ${writer.lastRunId}
+        AND intent->'importWatch' IS NOT DISTINCT FROM ${prior ? JSON.stringify(prior) : null}::jsonb`
+    if (!changed) throw new Error('Ticket import observation changed. Inspect the session again.')
+    writer.intent.importWatch = held ? scan.watch : undefined
+  }
+  return { ...scan, held }
 }
 
 export type Scan = Awaited<ReturnType<typeof discoverImports>>

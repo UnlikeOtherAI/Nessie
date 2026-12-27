@@ -374,6 +374,9 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   assert.equal((await readWriter(prisma, sessionId))?.sessionId, handedA.threadId)
   hostA.setOffline(false)
   handedA.archived = true
+  handedA.latestRunId = 'private-pre-move'
+  handedA.items.push({ runId: handedA.latestRunId, type: 'user_message', text: 'private-pre-move' })
+  handedB.items.unshift({ type: 'user_message', text: 'private-pre-move', runId: null, creationSource: 'server' })
   handedA.movedTo = { environmentId: 't3-env-linux-b', threadId: handedB.threadId }
   woke = 0
   await checkDevThreadRequest(prisma, { id: sessionId, workId: work.id, triggerId: seed.triggerId,
@@ -383,7 +386,7 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   assert.equal((await readWriter(prisma, sessionId))?.sessionId, 'handed-to-b-2')
 
   const afterPrivate = await runDevThread('dev_thread_read', { sessionId }, ctx, connect, routes)
-  assert.doesNotMatch(JSON.stringify(afterPrivate), /secret human|Finished on B after handoff/)
+  assert.doesNotMatch(JSON.stringify(afterPrivate), /secret human|private-pre-move|Finished on B after handoff/)
   // The selected destination is verified again before relinking, without a second launch.
   const preHandedA: MockThread = {
     threadId: 'pre-handed-a', projectId: 'proj-a', branch: writerBeforeMove.branch, worktreePath: '/wt/pre-handed-a',
@@ -406,4 +409,10 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   assert.equal(hostA.calls.filter(c => c.tool === 't3_thread_launch').length, launchesBefore)
   assert.equal(handedB.archived, true)
   assert.equal((await readWriter(prisma, sessionId))?.sessionId, 'pre-handed-a')
+  assert.equal((await readWriter(prisma, sessionId))?.intent.importWatch, undefined)
+  preHandedA.archived = true
+  hostB.setOffline(true)
+  await linkedThreadLog(prisma, hostA.client, await getLink(), { limit: 10 }, null)
+  await reconcileWithdrawnWriter(prisma, sessionId, ctx.mcpSecrets!.resolver, connect, routes, undefined, encryption)
+  assert.ok((await readWriter(prisma, sessionId))?.releasedAt, 'unrelated offline Computer cannot hold a plain archive')
 }

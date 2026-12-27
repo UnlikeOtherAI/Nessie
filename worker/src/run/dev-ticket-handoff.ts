@@ -3,7 +3,8 @@ import { allowsExternalTicketLaunch, devThreadAdmission, liveDevThreadStates, lo
 import { devT3ChoiceId, publicThreadUrl, t3State, type DevT3Client } from '@nessie/mcp-manage'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { coordinationScope } from './dev-ticket-coordination.js'
-import { confirmImport, discoverImports, sameRepository, selectImport, type Discovery } from './dev-ticket-import.js'
+import { confirmImport, observeActiveImports, sameRepository, selectImport,
+  type Discovery } from './dev-ticket-import.js'
 import { idle, type Page } from './dev-ticket-import-proof.js'
 import { choiceScope, digest, type Choice, type TicketWorkspace, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { currentWriter, launchGrant, readWriter, type LaunchIntent, type TicketWriter } from './dev-ticket-writer.js'
@@ -83,6 +84,7 @@ export async function rebindTicketSession(
     await target.verify?.(tx)
     const nextIntent: LaunchIntent = {
       ...writer.intent,
+      importWatch: undefined,
       originalEnvironmentId: writer.intent.originalEnvironmentId ?? link.environmentId,
       grant: targetGrant,
       policy,
@@ -159,12 +161,13 @@ export async function followHandedOffSession(deps: Discovery & {
   const { db, writer, link, readRoutes, encryption, ownerUserId } = deps
   if (writer.releasedAt || writer.withdrawnAt || writer.pendingTurn || writer.workUnitId
     || deps.route.isolation !== 'stock') return null
-  const scan = await discoverImports(deps)
+  const scan = await observeActiveImports(deps)
   const chosen = selectImport(scan, deps.token)
   if (!chosen || !idle(chosen.page.thread) || chosen.page.thread.settled) {
     // A Computer we cannot inspect is not evidence that an ordinary archive was a move.
     const destination = scan.movedTo ?? deps.destination
-    if (destination || scan.candidates.length) deps.unresolved?.(digest([link.threadId, destination ?? null,
+    if (destination || scan.held || scan.candidates.length) deps.unresolved?.(digest([
+      link.threadId, destination ?? null, scan.watch,
       scan.candidates.map(c => [c.token, c.page.thread.pendingRequestCount, c.page.thread.status])]))
     return null
   }
