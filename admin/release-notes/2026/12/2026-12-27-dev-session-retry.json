@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry an unconfirmed coding session start",
+  "changes": [
+    "If Nessie can’t confirm a start, New session keeps the original details visible and read-only. Try again resends the same request without starting another session.",
+    "If the computer refuses a start, you can still correct the details and submit a new request."
+  ]
+}

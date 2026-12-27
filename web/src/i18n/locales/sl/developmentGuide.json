@@ -76,7 +76,7 @@
       "Pogovorno okno prikaže <strong>Zagon Codexa na …</strong>, nato odpre sejo. Pošiljajte nadaljnja sporočila, pritisnite <strong>Prekini</strong>, da ustavite krog, in <strong>Zapri</strong>, da sejo končate, kot pri vsaki seji."
     ],
     "assistant": "Model osebnega asistenta izberete pod <strong>O agentu → Model</strong>. Če ta model teče na lokalnem gostitelju, preverite, ali je gostitelj na spletu. Če programerska seja potrebuje odobritev ali Nessie ne more ugotoviti, ali se je začela, izberite <strong>Odpri pogovor</strong> in preverite odgovor asistenta, preden začnete znova.",
-    "before": "Osebnemu pomočniku dovolite uporabo računalnika pod <strong>Agenti</strong>. Če <strong>Nova seja</strong> ni na voljo, sledite sporočilu na strani računalnika. Računalnik brez povezave znova povežite, začasno ustavljen računalnik nadaljujte v Nessie Computer ali dodajte dovoljeno mapo, če manjka. Če začetna zahteva ni dosegla Nessie in pogovorno okno ponuja <strong>Poskusi znova</strong>, jo uporabite za ponovitev iste zahteve. Če računalnik ne more odpreti mape, popravite podmapo ali izberite drugo mapo in znova zaženite sejo."
+    "before": "Osebnemu pomočniku dovolite uporabo računalnika pod <strong>Agenti</strong>. Če <strong>Nova seja</strong> ni na voljo, sledite sporočilu na strani računalnika. Računalnik brez povezave znova povežite, začasno ustavljen računalnik nadaljujte v Nessie Computer ali dodajte dovoljeno mapo, če manjka. Če Nessie ne potrdi zagona, polja ostanejo samo za branje. Izberite <strong>Poskusi znova</strong>, da znova pošljete isto zahtevo. Če računalnik ne more odpreti mape, popravite podmapo ali izberite drugo mapo in znova zaženite sejo."
   },
   "answer": {
     "title": "Odgovorite na to, kar seja sprašuje",

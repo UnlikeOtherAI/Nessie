@@ -468,7 +468,7 @@
     "openConversation": "Apri la conversazione",
     "openAgents": "Apri gli agenti del computer",
     "sendRefused": "Nessie non ha accettato questo avvio. Modifica i dettagli e riavvialo.",
-    "sendFailed": "L’avvio non ha raggiunto Nessie. Riprova: non partirà due volte.",
+    "sendFailed": "Nessie non ha confermato l’avvio. Riprova per inviare di nuovo la stessa richiesta senza avviare una seconda sessione.",
     "message": "Avvia una sessione {{agent}} su {{computer}} in {{folder}} con il compito qui sotto. La seguirò in Dev, quindi non serve che la controlli.\n\n{{prompt}}",
     "unavailable": {
       "computer_offline": "Il computer deve essere online per avviare una sessione di programmazione.",

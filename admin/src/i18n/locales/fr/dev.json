@@ -468,7 +468,7 @@
     "openConversation": "Ouvrir la conversation",
     "openAgents": "Ouvrir les agents de l’ordinateur",
     "sendRefused": "Nessie n’a pas accepté ce démarrage. Modifiez les détails et recommencez.",
-    "sendFailed": "Le démarrage n’a pas atteint Nessie. Réessayez — il ne démarrera pas deux fois.",
+    "sendFailed": "Nessie n’a pas confirmé le démarrage. Réessayez pour renvoyer la même demande sans démarrer une deuxième session.",
     "message": "Démarre une session {{agent}} sur {{computer}} dans {{folder}} avec la tâche ci-dessous. Je la suivrai dans Dev, inutile donc de la surveiller.\n\n{{prompt}}",
     "unavailable": {
       "computer_offline": "Cet ordinateur doit être en ligne pour démarrer une session de programmation.",

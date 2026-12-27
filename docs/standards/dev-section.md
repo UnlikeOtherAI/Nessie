@@ -95,6 +95,10 @@ Wire: [live-sessions](../executor-protocol/live-sessions.md), [terminal-sessions
 
 Owner on private computer (`/dev/computers/:executorId`, **New session**, `other_coding_sessions` on): `codingSessions.rootNames`, subfolder, CLI model/effort (digest-pinned, 5 min TTL), prompt. `POST …/coding-sessions/starts` routes via PA home (`launchExecutorRun`, `preparedToolCalls: [coding_session_start…]`, idempotent per id). `GET …/starts/:id` → `starting|waiting_approval|started|refused|not_started`. Agents use `dev_thread_start`.
 
+After a lost response the web dialog keeps the original fields read-only.
+**Try again** resends the same body and id. A definite refusal allows edits
+and **Start** sends a corrected request with a fresh id.
+
 ## Machines
 
 `GET /api/v1/executors/dev/machines` (`DevMachinesResponse`, ≤200, unpaged): **Team machines**, **Your computers**, **Shared with you**. Green icon = monitor online. Load (`useExecutorMonitors`) = `null` if capture >30 s, heartbeat ≥60 s, or offline. `work` shown for own+team only (no process/account names).
