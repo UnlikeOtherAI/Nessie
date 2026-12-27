@@ -46,9 +46,9 @@ const capabilities = mode === 'before' ? [] : schemas.MICROSOFT_CAPABILITIES.map
 })
 const fixtureData = JSON.stringify({ listings: BUILTIN_APP_LISTINGS, grantedScopes: GRANTED, capabilities })
 
-const contextFor = async (viewport) => {
+const contextFor = async (viewport, admission) => {
   const context = await browser.newContext({ viewport, locale: 'en-GB', colorScheme: 'light' })
-  await installPermissionSession(context)
+  await installPermissionSession(context, admission)
   for (const pattern of ['**/settings/**', '**/admin/**']) {
     await context.route(pattern, (route) => route.request().isNavigationRequest()
       ? route.fulfill({ body: html, contentType: 'text/html' }) : route.continue())
@@ -76,24 +76,25 @@ const request = (page) => page.evaluate(() => JSON.parse(sessionStorage.getItem(
 
 try {
   for (const [size, viewport] of VIEWPORTS) {
-    const { context, page } = await contextFor(viewport)
+    const admission = mode === 'after' && size === 'desktop' ? Promise.withResolvers() : null
+    const { context, page } = await contextFor(viewport, admission?.promise)
     // 1. The Microsoft 365 page before any account is connected.
     const integrationUrl = `${ADMIN_URL}/admin/apps/integrations/microsoft-365`
-    if (mode === 'after' && size === 'desktop') {
-      // Hold the first session read so fast local responses cannot mask an
-      // early mount. No permission controls should exist before admission.
-      const admission = Promise.withResolvers()
-      await page.route('**/api/auth/me', async route => {
-        await admission.promise
-        await route.fallback()
-      }, { times: 1 })
+    if (admission) {
+      // Hold every session response during startup, including simultaneous
+      // reads. The picker must wait until the local team is admitted.
+      let ready
       try {
         await Promise.all([page.waitForRequest('**/api/auth/me'), page.goto(integrationUrl)])
         assert.equal(await page.getByRole('switch').count(), 0)
         assert.equal(await page.getByRole('button', { name: 'Grant all you can grant yourself' }).count(), 0)
+        ready = page.waitForResponse('**/api/auth/me')
       } finally {
         admission.resolve()
       }
+      const response = await ready
+      assert.equal(response.status(), 200)
+      assert.equal((await response.json()).data.context.teamId, 'design')
     } else {
       await page.goto(integrationUrl)
     }
