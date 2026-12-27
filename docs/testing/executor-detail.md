@@ -4,6 +4,12 @@ A computer's page owns Overview, Agents, People, Sessions and Activity. People f
 [executor sharing](../standards/executor-sharing.md). There are no capability
 review badges or review dialogs on the admin assignment path.
 
+For a standalone example, open `/e2e/executor-detail/index.html?sample=1`.
+It serves Studio Mac from the same in-memory responses as the browser journey.
+Check Overview, the Product switch under People and Fix the login redirect
+under Sessions. Reload to reset changes. Omit `sample` for tests that supply
+their own network responses.
+
 Run pnpm --filter @nessie/admin test:e2e:executor-detail on the worktree's
 fixed ports. The real page (`ComputerDetailContent`) is exercised headlessly at
 1280 and 390 pixels: it opens on Overview, with what the signed report in force
@@ -21,7 +27,7 @@ board ([ticket-work-machine-access.md](../standards/ticket-work-machine-access.m
 → "What the screens show"); and the Turn off or remove menu prepares
 Disconnect for its confirmation. A project's Settings › Computers reuses the
 inventory table and opens the same machine page. Screenshots are in
-e2e/screenshots/executor-detail/.
+`e2e/screenshots/executor-detail/` unless `NESSIE_FORMS_ARTIFACTS_DIR` points elsewhere.
 
 `test:e2e:executor-coding-sessions` and `test:e2e:executor-lease` drive the
 same page's Sessions tab (Close, Watch, ticket work, Apps in use and End);
