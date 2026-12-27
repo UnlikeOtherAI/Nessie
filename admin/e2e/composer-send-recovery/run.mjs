@@ -293,13 +293,31 @@ try {
   await page.getByRole('heading', { name: 'New message' }).waitFor()
   const recipient = page.getByRole('textbox', { name: 'To' })
   const composeEditor = page.locator('form.admin-compose [contenteditable="true"]').last()
+  const missingRecipient = page.getByRole('alert').filter({ hasText: 'Choose at least one recipient.' })
+  let unexpectedUploads = 0
+  const blockUpload = route => {
+    unexpectedUploads++
+    return route.abort()
+  }
+  await page.route('**/api/v1/knowledge/uploads', blockUpload)
   await composeEditor.fill(longDraft)
+  await composeEditor.press('Enter')
+  await insertFirst.waitFor()
+  assert.equal(await sendFile.count(), 0)
+  assert.equal(await missingRecipient.count(), 0)
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+  assert.equal(await composeEditor.innerText(), longDraft)
   await composeEditor.press('Enter')
   await insertFirst.click()
   assert.equal(await composeEditor.innerText(), longDraft.slice(0, limit))
+  await composeEditor.press('Enter')
+  await missingRecipient.waitFor()
+  assert.equal(await composeEditor.innerText(), longDraft.slice(0, limit))
+  assert.equal(unexpectedUploads, 0)
+  await page.unroute('**/api/v1/knowledge/uploads', blockUpload)
   assert.equal((await fixtureState()).channelCreates.length, 0, 'trim before creating the conversation')
+  assert.equal((await fixtureState()).messageRequests.length, 0)
   await composeEditor.fill('A first message that must not be duplicated')
-  const missingRecipient = page.getByRole('alert').filter({ hasText: 'Choose at least one recipient.' })
   const removeTaylor = page.getByRole('button', { name: 'Remove Taylor Example', exact: true })
   for (const attempt of [1, 2]) {
     await composeEditor.press('Enter')

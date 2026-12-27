@@ -40,7 +40,13 @@ both messages remain and the editor is empty and unlocked. Immediately type
 `@Goal` and pick **Goal helper**. The choice must stay available after the
 previous send took focus away. The retry must carry the same agent identity.
 
-On **New message**, try sending a draft before choosing a recipient. The
+On **New message**, submit a draft over the character limit before choosing
+a recipient. **Cancel** keeps the whole draft. Submit again and choose
+**Insert first** to shorten it in place. Neither choice uploads a file,
+starts a conversation or sends a message. Submit the shortened draft
+without a recipient to see the missing-recipient warning.
+
+Try sending a short draft before choosing a recipient. The
 warning clears as soon as you choose Taylor. Removing Taylor and trying again
 brings the warning back. Selecting Taylor again keeps the draft and makes no
 conversation or message request until you send.

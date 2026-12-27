@@ -157,7 +157,7 @@ export const ChannelConversationComposePage = () => {
     me?.user.id, recipients,
   )
 
-  // Enter empties the editor before the send is attempted (`MentionInput`).
+  // A restored retry or masked draft may no longer be in the editor.
   const restoreText = useCallback((text: string) => {
     if (!text || mentionRef.current?.getText().trim()) return
     mentionRef.current?.setText(text)
@@ -261,7 +261,10 @@ export const ChannelConversationComposePage = () => {
       if ((!content && attachmentIds.length === 0) || sending.current) {
         return
       }
-      if (recipients.length === 0) {
+      // Shortening only edits the draft. It does not need an address, but
+      // the full text must still pass through capture before the preview.
+      const needsShortening = content.length > CHAT_MESSAGE_MAX_CHARS
+      if (!needsShortening && recipients.length === 0) {
         restoreText(content)
         setError({ kind: 'recipient' })
         addressInputRef.current?.focus()
@@ -277,7 +280,8 @@ export const ChannelConversationComposePage = () => {
         setMessage('')
         return
       }
-      if (content.length > CHAT_MESSAGE_MAX_CHARS) {
+      if (needsShortening) {
+        restoreText(content)
         setOversizePaste(content, true)
         return
       }
