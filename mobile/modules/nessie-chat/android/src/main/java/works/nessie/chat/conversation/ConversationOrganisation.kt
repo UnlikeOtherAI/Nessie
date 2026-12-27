@@ -146,7 +146,7 @@ internal fun ConversationSummaryList(
     val open = !fold || (opened ?: (search.isNotEmpty() || rows.any { it.id == route.thread }))
     val state = when {
         rows.isNotEmpty() || mixed.isNotEmpty() -> ConversationResults.Items
-        read.failed || read.loading || read.value?.optJSONArray("data") == null ||
+        read.failed || read.initialLoading || read.value?.optJSONArray("data") == null ||
             exchanges?.loading == true || exchanges?.failed == true -> ConversationResults.Pending
         else -> ConversationResults.Empty
     }

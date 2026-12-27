@@ -39,7 +39,7 @@
   "talk": {
     "title": "4. Porozmawiaj z agentem",
     "steps": [
-      "Naciśnij <strong>Otwórz rozmowę</strong> na stronie agenta. Zielona kropka obok nazwy agenta u góry pokazuje <strong>Lokalny model online</strong>, gdy na nią wskażesz.",
+      "Naciśnij <strong>Otwórz rozmowę</strong> na stronie agenta. Zielona kropka obok nazwy agenta u góry pokazuje <strong>Lokalny model online</strong>, gdy na nią wskażesz. W aplikacji mobilnej kropka na zdjęciu agenta pokazuje stan modelu lokalnego. Zielona oznacza, że model jest dostępny, czerwona, że jest niedostępny, a szara, że jego stan jest nieznany.",
       "Wpisz „Napisz krótkie hasło na tablicę dla dzisiejszego ciasta marchewkowego, 3 £ za kawałek.” i wyślij. Agent odpowie. Pierwsza odpowiedź może trwać dłużej, bo model się ładuje."
     ]
   },

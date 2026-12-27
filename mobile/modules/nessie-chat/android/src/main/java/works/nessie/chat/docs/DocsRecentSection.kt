@@ -35,7 +35,7 @@ internal fun DocsRecentSection(session: PageSession, projectId: String) {
                     )
                 }
             }
-            read.loading -> NessieSpinner()
+            read.initialLoading -> NessieSpinner()
             else -> NessieErrorState(
                 session.docs("recent.error"), layout = NessieStateLayout.Inline, onRetry = actions::refresh,
             )

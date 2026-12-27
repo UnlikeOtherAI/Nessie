@@ -123,12 +123,23 @@ extension ChatConversation {
       }
       .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { visibleRegion = $0 }
       .defaultScrollAnchor(targetMessage == nil ? .bottom : .top)
+      .offset(y: revealed || reduceMotion ? 0 : -NessieSpace.s16)
+      .opacity(revealed || reduceMotion ? 1 : 0)
+      .clipped()
+      .onAppear {
+        guard !revealed else { return }
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { revealed = true }
+      }
       .task(id: [store.fresh, unreadResolved]) {
         guard !positioned, store.fresh, unreadResolved else { return }
         positioned = true
         await place(scroll)
       }
-      .task(id: rows.last?.id) { await follow(scroll) }
+      .task(id: rows.last?.id) {
+        guard let id = rows.last?.id, lastFollowedID != id else { return }
+        lastFollowedID = id
+        await follow(scroll)
+      }
       .task(id: jumpRequest) {
         if let request = jumpRequest { await performJump(request, scroll) }
       }
@@ -160,14 +171,41 @@ extension ChatConversation {
       // Account Activity verified the exact thread through its endpoint.
       verifiedTranscript(gate: nil)
     } else {
-      ChatThreadAccess(api: api, channel: channel, thread: thread) { gate in
+      ChatThreadAccess(api: api, channel: channel, thread: thread) {
+        if !inline, store.phase == .ready,
+          ChatSeeds.shared.transcript(api.generation, thread: thread, root: root) != nil {
+          ScrollView { transcript }
+            .defaultScrollAnchor(targetMessage == nil ? .bottom : .top)
+            .padding(.bottom, ChatSeeds.shared.composerHeight(api.generation, thread: thread, root: root))
+        } else {
+          NessieSpinner(L("Loading…"))
+        }
+      } content: { gate in
         verifiedTranscript(gate: gate)
       }
     }
   }
 
+  private func composer(_ gate: ChatTicketWorkGate?) -> some View {
+    VStack(spacing: NessieSpace.s0) {
+      if !inline && channel["viewerIsMember"] != .flag(false) {
+        ChatWaitingBanner(
+          api: api, channel: channel.id, thread: thread, root: root,
+          revision: String(waitingRevision), jump: jump(to:), navigate: navigate)
+      }
+      steeringThreadRow
+      ChatComposerSlot(
+        api: api, channel: channel, thread: thread, root: root, parent: parent, agents: agents,
+        mentions: mentions, navigate: navigate, refresh: { attempt in
+          if let attempt, hasRespondingAgent || !attempt.agentIds.isEmpty { livenessBaseline = liveness(rows) }
+          try await refresh()
+        }, gate: gate, steeringPlaceholder: steeringPlaceholder)
+    }
+  }
+
   private func verifiedTranscript(gate: ChatTicketWorkGate?) -> some View {
-    VStack(spacing: 0) {
+    let ready = store.phase == .ready
+    return VStack(spacing: 0) {
       ForEach(ConversationStackSlot.allCases, id: \.self) { slot in
         switch slot {
         case .tabs:
@@ -176,25 +214,21 @@ extension ChatConversation {
         case .transcript:
           if inline {
             transcript
+          } else if store.phase == .loading {
+            NessieSpinner(L("Loading messages…"))
+              .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
           } else {
             transcriptScroller.overlay { browserMiniature }
           }
         case .composer:
-          if surfaceCopy.agentFeed != nil {
-            EmptyView()
-          } else {
-          if !inline && channel["viewerIsMember"] != .flag(false) {
-            ChatWaitingBanner(
-              api: api, channel: channel.id, thread: thread, root: root,
-              revision: String(waitingRevision), jump: jump(to:), navigate: navigate)
-          }
-          steeringThreadRow
-          ChatComposerSlot(
-            api: api, channel: channel, thread: thread, root: root, parent: parent, agents: agents,
-            mentions: mentions, navigate: navigate, refresh: { attempt in
-              if let attempt, hasRespondingAgent || !attempt.agentIds.isEmpty { livenessBaseline = liveness(rows) }
-              try await refresh()
-            }, gate: gate, steeringPlaceholder: steeringPlaceholder)
+          if surfaceCopy.agentFeed == nil {
+            composer(gate)
+              .onGeometryChange(for: CGFloat.self) { proxy in
+                ready ? proxy.size.height : 0
+              } action: { height in
+                guard !inline, api.isActive, height > 0 else { return }
+                ChatSeeds.shared.rememberComposerHeight(height, generation: api.generation, thread: thread, root: root)
+              }
           }
         }
       }
@@ -203,9 +237,6 @@ extension ChatConversation {
     .background { palette.surface.ignoresSafeArea(edges: .bottom) }
     .environment(\.chatCardRevisions, cardRevisions)
     .onChange(of: ObjectIdentifier(api), initial: true) { _, _ in store.bind(api) }
-    .task(id: [api.owner, thread, root ?? ""]) {
-      if !store.fresh { store.requestRefresh() }
-    }
     .task(id: [api.owner, thread, root ?? "", String(api.credentialRevision),
                scenePhase == .active ? "active" : "inactive",
                surfaceCopy.excerpt?.revision ?? ""]) {

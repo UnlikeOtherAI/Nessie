@@ -39,7 +39,7 @@
   "talk": {
     "title": "4. Beszéljen az ügynökkel",
     "steps": [
-      "Nyomja meg a <strong>Beszélgetés megnyitása</strong> gombot az ügynök oldalán. Ha rámutat, az ügynök neve melletti zöld pont a tetején a <strong>Helyi modell online</strong> feliratot mutatja.",
+      "Nyomja meg a <strong>Beszélgetés megnyitása</strong> gombot az ügynök oldalán. Ha rámutat, az ügynök neve melletti zöld pont a tetején a <strong>Helyi modell online</strong> feliratot mutatja. A mobilalkalmazásban az ügynök képén lévő pont jelzi a helyi modell állapotát. A zöld azt jelenti, hogy a modell elérhető, a piros azt, hogy nem érhető el, a szürke pedig azt, hogy az állapota ismeretlen.",
       "Írja be: „Írj rövid táblaszöveget a mai répatortához, egy szelet 3 font.”, és küldje el. Az ügynök válaszol. Az első válasz tovább tarthat, amíg a modell betöltődik."
     ]
   },

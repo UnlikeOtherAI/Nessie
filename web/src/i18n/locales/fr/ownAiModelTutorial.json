@@ -39,7 +39,7 @@
   "talk": {
     "title": "4. Parler à l’agent",
     "steps": [
-      "Cliquez sur <strong>Ouvrir la conversation</strong> sur la page de l’agent. Un point vert à côté du nom de l’agent, en haut, indique <strong>Modèle local en ligne</strong> quand vous le survolez.",
+      "Cliquez sur <strong>Ouvrir la conversation</strong> sur la page de l’agent. Un point vert à côté du nom de l’agent, en haut, indique <strong>Modèle local en ligne</strong> quand vous le survolez. Dans l’application mobile, le point sur l’image de l’agent indique l’état du modèle local. Le vert signifie qu’il est en ligne, le rouge qu’il est hors ligne et le gris que son état est inconnu.",
       "Tapez « Écris une courte phrase pour l’ardoise : gâteau à la carotte du jour, 3 £ la part. » et envoyez. L’agent répond. La première réponse peut prendre plus de temps pendant que le modèle se charge."
     ]
   },

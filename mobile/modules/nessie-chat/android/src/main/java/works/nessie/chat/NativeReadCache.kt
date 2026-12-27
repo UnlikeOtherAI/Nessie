@@ -47,6 +47,12 @@ internal class NativeReadCache(private var diskRoot: File? = null) {
         if (initialized) diskExecutor.execute { sweepExpiredDiskScopes() }
     }
 
+    /** Never wait for disk while composing a returning screen. */
+    fun memoryRecord(scope: String, path: String): Record? {
+        val requestKey = makeRequestKey(path, "GET", null) ?: return null
+        return synchronized(lock) { if (scope.isNotEmpty() && holds(scope)) entries[Key(scope, requestKey)] else null }
+    }
+
     fun record(scope: String, path: String, method: String = "GET", bodyJson: String? = null): Record? {
         if (scope.isEmpty()) return null
         val requestKey = makeRequestKey(path, method, bodyJson) ?: return null

@@ -374,7 +374,7 @@ private fun DirectoryEntry(row: DirectoryRow, pictures: TranscriptPictures, copy
 private fun MailFolders(session: PageSession, row: DirectoryRow, version: Int, focus: Boolean) {
     val account = row.path.removePrefix("/channels/inbox/mail/")
     val folders = readPage(account, version) { session.get("/api/v1/comms/mail/accounts/$account/folders").rows("folders") }
-    if (folders.loading) NessieSpinner(label = session.copy("Loading…"))
+    if (folders.initialLoading) NessieSpinner(label = session.copy("Loading…"))
     val rows = folders.value.orEmpty().filter { it.optBoolean("selectable") || it.text("role") == "inbox" }
     rows.ifEmpty { listOf(JSONObject().put("id", "INBOX").put("role", "inbox")) }.forEach { folder ->
         val role = folder.text("role")

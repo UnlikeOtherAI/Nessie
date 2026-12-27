@@ -39,7 +39,7 @@
   "talk": {
     "title": "4. Pogovorite se z agentom",
     "steps": [
-      "Na strani agenta pritisnite <strong>Odpri pogovor</strong>. Zelena pika ob imenu agenta na vrhu pokaže <strong>Lokalni model na spletu</strong>, ko nanjo postavite kazalec.",
+      "Na strani agenta pritisnite <strong>Odpri pogovor</strong>. Zelena pika ob imenu agenta na vrhu pokaže <strong>Lokalni model na spletu</strong>, ko nanjo postavite kazalec. V mobilni aplikaciji pika na sliki agenta kaže stanje lokalnega modela. Zelena pomeni, da je povezan, rdeča, da ni povezan, siva pa, da stanje ni znano.",
       "Vpišite „Napišite kratek napis na tablo za današnjo korenčkovo torto, 3 £ za kos.“ in ga pošljite. Agent odgovori. Prvi odgovor lahko traja dlje, medtem ko se model naloži."
     ]
   },

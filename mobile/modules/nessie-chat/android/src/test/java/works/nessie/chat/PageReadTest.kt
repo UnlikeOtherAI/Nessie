@@ -9,6 +9,35 @@ import org.junit.Test
 class PageReadTest {
     private val current = Read(value = "previous", loading = false)
 
+    @Test fun anExpiredReadingCannotShowAnAgentAsOnline() {
+        val value = org.json.JSONObject().put("availability", "online").put("validUntil", "2026-12-25T12:00:00.000Z")
+        val expiry = java.time.Instant.parse("2026-12-25T12:00:00Z").toEpochMilli()
+        assertEquals("online", agentAvailabilityState(value, expiry - 1))
+        assertEquals("unknown", agentAvailabilityState(value, expiry))
+        assertEquals("offline", agentAvailabilityState(value.put("availability", "offline"), expiry - 1))
+    }
+
+    @Test fun onlyAnUnseededReadShowsTheLoadingState() {
+        assertTrue(Read<String>().initialLoading)
+        assertFalse(current.copy(loading = true).initialLoading)
+        assertFalse(Read(value = emptyList<String>()).initialLoading)
+        assertFalse(Read<String>(loading = false, failed = true).initialLoading)
+    }
+
+    @Test fun anEmptyTranscriptRetainsItsDeltaCursorAndCannotReturnAfterWithdrawal() {
+        val state = ConversationTranscriptState()
+        val cached = TranscriptSeed(emptyList(), null, "", "2026-12-25T12:00:00Z")
+        cached.applyTo(state)
+        assertTrue(state.ready && state.seeded)
+        assertFalse(state.confirmed)
+        assertEquals(cached.syncAt, state.deltaSyncAt)
+        state.withdraw()
+        cached.applyTo(state)
+        assertTrue(state.withdrawn)
+        assertFalse(state.ready)
+        assertEquals("", state.deltaSyncAt)
+    }
+
     @Test fun financeSettingsUseFinanceRatherThanAdminPage() {
         val page = PageRoute("owner", "/admin/agents", "team", "user", "org", 1)
         assertTrue(page.isAdminPage)

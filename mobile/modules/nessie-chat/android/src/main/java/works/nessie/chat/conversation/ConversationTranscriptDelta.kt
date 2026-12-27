@@ -9,28 +9,35 @@ import org.json.JSONObject
  * and latest-page slice persistence for Android `ConversationTranscriptState`.
  * Mirrors iOS `ChatTranscriptStore.swift`.
  */
-internal fun seedTranscriptFromCache(
-    state: ConversationTranscriptState,
-    session: PageSession,
-    route: ConversationRoute,
+internal data class TranscriptSeed(
+    val rows: List<JSONObject>, val parent: JSONObject?, val cursor: String, val syncAt: String,
 ) {
-    if (state.ready || state.rows.isNotEmpty()) return
-    val base = "${route.threadApi}/messages"
-    val path = conversationQuery(base, "rootMessageId" to route.root)
-    val cached = session.cachedRecord(path) ?: return
-    val response = runCatching { JSONObject(cached.json) }.getOrNull() ?: return
-    val batch = response.rows("data")
-    if (route.root.isNotEmpty()) {
-        val parentCached = session.cachedRecord("$base/${segment(route.root)}")
-        state.parent = parentCached?.let {
-            runCatching { JSONObject(it.json).obj("data").optJSONObject("message") }.getOrNull()
-        }
+    fun applyTo(state: ConversationTranscriptState) {
+        if (state.ready || state.withdrawn || state.rows.isNotEmpty()) return
+        state.rows = rows
+        state.parent = parent
+        state.cursor = cursor
+        state.deltaSyncAt = syncAt
+        state.seeded = true
+        state.ready = true
     }
-    state.rows = conversationMerge(batch)
+}
+
+internal fun transcriptSeed(
+    session: PageSession, route: ConversationRoute, memoryOnly: Boolean,
+): TranscriptSeed? {
+    if (!session.allowsDeltaCache) return null
+    fun record(path: String) = if (memoryOnly) NativeReadCache.shared.memoryRecord(session.cacheScope, path)
+        else session.cachedRecord(path)
+    val base = "${route.threadApi}/messages"
+    val cached = record(conversationQuery(base, "rootMessageId" to route.root)) ?: return null
+    val response = runCatching { JSONObject(cached.json) }.getOrNull() ?: return null
+    val parent = if (route.root.isEmpty()) null else record("$base/${segment(route.root)}")?.let {
+        runCatching { JSONObject(it.json).obj("data").optJSONObject("message") }.getOrNull()
+    }
     val meta = response.obj("meta")
-    state.cursor = if (meta.optBoolean("hasMore")) meta.text("nextCursor") else ""
-    state.deltaSyncAt = cached.syncAt.orEmpty()
-    state.ready = true
+    return TranscriptSeed(conversationMerge(response.rows("data")), parent,
+        if (meta.optBoolean("hasMore")) meta.text("nextCursor") else "", cached.syncAt.orEmpty())
 }
 
 internal suspend fun readTranscriptDeltaIfReady(
@@ -39,7 +46,7 @@ internal suspend fun readTranscriptDeltaIfReady(
     route: ConversationRoute,
     admittedEpoch: Int,
 ): Boolean {
-    if (state.fullResync || state.deltaSyncAt.isEmpty() || state.rows.isEmpty()) return false
+    if (state.fullResync || state.deltaSyncAt.isEmpty()) return false
     val base = "${route.threadApi}/messages"
     val oldest = state.rows.firstOrNull()?.text("createdAt").orEmpty()
     val deltaPath = conversationQuery(
@@ -78,7 +85,7 @@ internal fun persistTranscriptLatestSlice(
     route: ConversationRoute,
     base: String,
 ) {
-    if (!session.allowsDeltaCache || state.rows.isEmpty()) return
+    if (!session.allowsDeltaCache) return
     val slice = state.rows.takeLast(40)
     val sliceHasMore = state.rows.size > slice.size || state.cursor.isNotEmpty()
     val sliceCursor = if (state.rows.size > slice.size) {

@@ -39,7 +39,7 @@
   "talk": {
     "title": "4. Mit dem Agenten sprechen",
     "steps": [
-      "Drücken Sie auf der Seite des Agenten <strong>Unterhaltung öffnen</strong>. Ein grüner Punkt neben dem Namen des Agenten oben zeigt <strong>Lokales Modell online</strong>, wenn Sie darauf zeigen.",
+      "Drücken Sie auf der Seite des Agenten <strong>Unterhaltung öffnen</strong>. Ein grüner Punkt neben dem Namen des Agenten oben zeigt <strong>Lokales Modell online</strong>, wenn Sie darauf zeigen. In der mobilen App zeigt der Punkt auf dem Bild des Agenten den Status des lokalen Modells an. Grün bedeutet online, Rot offline und Grau unbekannt.",
       "Tippen Sie „Schreib eine kurze Kreidetafel-Zeile für die heutige Karottenkuchen, 3 £ das Stück.“ und senden Sie sie. Der Agent antwortet. Die erste Antwort kann länger dauern, weil das Modell geladen wird."
     ]
   },
