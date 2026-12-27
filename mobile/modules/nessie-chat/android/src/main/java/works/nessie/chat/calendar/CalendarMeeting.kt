@@ -21,7 +21,7 @@ private fun MeetingSetup(session: PageSession, reason: String, openAccounts: () 
 internal fun MeetingEditor(
     session: PageSession, draft: MeetingDraft, guest: String, minutes: Int, actions: PageActions,
     people: List<JSONObject>, loadingPeople: Boolean, openAccounts: () -> Unit, done: (Int?) -> Unit,
-) = key(draft) {
+) {
     val start = remember { draft.start ?: draft.date.atPlanHour(9) }
     var title by remember { mutableStateOf("") }
     var from by remember { mutableStateOf(start) }
@@ -48,7 +48,7 @@ internal fun MeetingEditor(
             }
         }
         PageButton(session.cal("nessie.cancel")) { done(null) }
-        return@key
+        return
     }
     val others = people.filter { !it.optBoolean("self") && it.text("userId") != session.route.user }
     val ids = others.map { it.text("userId") }.toSet()

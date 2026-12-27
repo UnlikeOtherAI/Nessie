@@ -51,6 +51,17 @@ internal fun TicketStore.typeField(fieldId: String, value: Any?) {
     typedFields = if (value == null || value == held) typedFields - fieldId else typedFields + (fieldId to value)
 }
 
+/** Only a saved ticket can patch custom fields. Creation uses the smaller CreateTicketInputSchema. */
+private suspend fun TicketStore.patchText(name: String, description: String, points: Int?) {
+    val body = JSONObject()
+    if (name != task.text("title")) body.put("title", name)
+    if (description != task.text("detail")) body.put("detail", description)
+    val previousPoints = (task.opt("storyPoints") as? Number)?.toInt()
+    if (points != previousPoints) body.put("storyPoints", points ?: JSONObject.NULL)
+    if (typedFields.isNotEmpty()) body.put("fieldValues", JSONObject(typedFields))
+    if (body.length() > 0) patch(body)
+}
+
 /**
  * The words of the ticket: its title, its description, its size in points and its custom fields. An open
  * ticket sends each only when it was changed (an empty points field clears it); a new one sends everything at
@@ -62,13 +73,7 @@ internal suspend fun TicketStore.saveText(title: String, detail: String, points:
     // An emptied title is held: a ticket keeps its own, and none is made without one.
     if (name.isEmpty()) return if (isCreate) null else taskId
     if (!isCreate) {
-        val body = JSONObject()
-        if (name != task.text("title")) body.put("title", name)
-        if (description != task.text("detail")) body.put("detail", description)
-        val held = task.opt("storyPoints")?.takeIf { it is Number }?.let { (it as Number).toInt() }
-        if (points != held) body.put("storyPoints", points ?: JSONObject.NULL)
-        if (typedFields.isNotEmpty()) body.put("fieldValues", JSONObject(typedFields))
-        if (body.length() > 0) patch(body)
+        patchText(name, description, points)
         return taskId
     }
     val body = JSONObject().put("title", name).put("projectId", projectId).put("priority", held.text("priority"))
