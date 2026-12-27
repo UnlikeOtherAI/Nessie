@@ -216,7 +216,7 @@
       "Pour un champ à choix, ajoutez les options. Activez <strong>Afficher sur la carte</strong> pour voir la valeur sur le tableau."
     ],
     "after": [
-      "Le type d’un champ ne peut pas être modifié une fois créé ; ajoutez plutôt un nouveau champ. La suppression d’un champ retire sa valeur de chaque ticket du projet."
+      "Le type d’un champ ne peut pas être modifié une fois créé ; ajoutez plutôt un nouveau champ. La suppression d’un champ retire sa valeur de chaque ticket du projet. Une option retirée reste visible sur les tickets où elle a été enregistrée jusqu’à ce que vous l’effaciez ou la remplaciez."
     ]
   },
   "agents": {

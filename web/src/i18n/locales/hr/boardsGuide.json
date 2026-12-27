@@ -216,7 +216,7 @@
       "Za izbor dodajte opcije. Uključite <strong>Prikaži na kartici</strong> da vidite vrijednost na ploči."
     ],
     "after": [
-      "Vrsta polja ne može se promijeniti nakon što postoji; umjesto toga dodajte novo polje. Brisanje polja uklanja njegovu vrijednost sa svakog zadatka u projektu."
+      "Vrsta polja ne može se promijeniti nakon što postoji; umjesto toga dodajte novo polje. Brisanje polja uklanja njegovu vrijednost sa svakog zadatka u projektu. Povučena opcija ostaje vidljiva na karticama na kojima je spremljena dok je ne uklonite ili zamijenite."
     ]
   },
   "agents": {

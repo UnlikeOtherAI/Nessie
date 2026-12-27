@@ -216,7 +216,7 @@
       "Pentru o alegere, adăugați opțiunile. Activați <strong>Afișează pe card</strong> ca să vedeți valoarea pe panou."
     ],
     "after": [
-      "Tipul unui câmp nu se poate schimba după ce există; adăugați în schimb un câmp nou. Ștergerea unui câmp îi elimină valoarea din fiecare tichet al proiectului."
+      "Tipul unui câmp nu se poate schimba după ce există; adăugați în schimb un câmp nou. Ștergerea unui câmp îi elimină valoarea din fiecare tichet al proiectului. O opțiune retrasă rămâne vizibilă pe tichetele în care a fost salvată până când o ștergi sau o înlocuiești."
     ]
   },
   "agents": {

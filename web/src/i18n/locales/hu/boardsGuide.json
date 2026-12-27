@@ -216,7 +216,7 @@
       "Választásnál adja meg a lehetőségeket. A <strong>Megjelenítés a kártyán</strong> kapcsolót bekapcsolva az értéket a táblán is látja."
     ],
     "after": [
-      "A mező típusa létrehozása után nem változtatható; helyette új mezőt adjon hozzá. Egy mező törlése eltávolítja az értékét a projekt minden jegyéről."
+      "A mező típusa létrehozása után nem változtatható; helyette új mezőt adjon hozzá. Egy mező törlése eltávolítja az értékét a projekt minden jegyéről. A megszüntetett lehetőség mindaddig látható marad azokon a jegyeken, amelyekre mentették, amíg nem törlöd vagy cseréled le."
     ]
   },
   "agents": {

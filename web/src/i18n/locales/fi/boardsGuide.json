@@ -216,7 +216,7 @@
       "Valintakenttää varten lisää vaihtoehdot. Kytke <strong>Näytä kortissa</strong> päälle, jotta arvo näkyy taululla."
     ],
     "after": [
-      "Kentän tyyppiä ei voi vaihtaa, kun se on olemassa; lisää sen sijaan uusi kenttä. Kentän poistaminen poistaa sen arvon jokaiselta projektin tiketiltä."
+      "Kentän tyyppiä ei voi vaihtaa, kun se on olemassa; lisää sen sijaan uusi kenttä. Kentän poistaminen poistaa sen arvon jokaiselta projektin tiketiltä. Käytöstä poistettu vaihtoehto näkyy edelleen tiketeissä, joihin se on tallennettu, kunnes poistat tai vaihdat sen."
     ]
   },
   "agents": {

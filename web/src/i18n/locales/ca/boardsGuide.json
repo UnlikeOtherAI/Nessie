@@ -216,7 +216,7 @@
       "Per a una opció, afegeix-ne les possibilitats. Activa <strong>Mostra a la targeta</strong> per veure el valor al tauler."
     ],
     "after": [
-      "El tipus d'un camp no es pot canviar un cop existeix; afegeix-ne un de nou. Suprimir un camp elimina el seu valor de cada tiquet del projecte."
+      "El tipus d'un camp no es pot canviar un cop existeix; afegeix-ne un de nou. Suprimir un camp elimina el seu valor de cada tiquet del projecte. Una opció retirada continua visible als tiquets on es va desar fins que l’esborris o la substitueixis."
     ]
   },
   "agents": {

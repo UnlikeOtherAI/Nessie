@@ -216,7 +216,7 @@
       "Za izbiro dodajte možnosti. Vklopite <strong>Pokaži na kartici</strong>, da vidite vrednost na tabli."
     ],
     "after": [
-      "Vrsta polja se ne more spremeniti, ko obstaja; namesto tega dodajte novo polje. Brisanje polja odstrani njegovo vrednost z vsake naloge v projektu."
+      "Vrsta polja se ne more spremeniti, ko obstaja; namesto tega dodajte novo polje. Brisanje polja odstrani njegovo vrednost z vsake naloge v projektu. Umaknjena možnost je še vedno vidna na zahtevkih, kjer je bila shranjena, dokler je ne odstranite ali zamenjate."
     ]
   },
   "agents": {

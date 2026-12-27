@@ -216,7 +216,7 @@
       "Valiku puhul lisa variandid. Lülita sisse <strong>Näita kaardil</strong>, et näha väärtust tahvlil."
     ],
     "after": [
-      "Välja tüüpi ei saa pärast selle loomist muuta; lisa selle asemel uus väli. Välja kustutamine eemaldab selle väärtuse igalt projekti pileti pealt."
+      "Välja tüüpi ei saa pärast selle loomist muuta; lisa selle asemel uus väli. Välja kustutamine eemaldab selle väärtuse igalt projekti pileti pealt. Kasutuselt kõrvaldatud valik jääb nähtavaks piletitel, kuhu see salvestati, kuni selle eemaldad või asendad."
     ]
   },
   "agents": {

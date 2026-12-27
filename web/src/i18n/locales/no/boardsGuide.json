@@ -216,7 +216,7 @@
       "For et valgfelt legger du til alternativene. Slå på <strong>Vis på kortet</strong> for å se verdien på tavlen."
     ],
     "after": [
-      "Et felts type kan ikke endres når det finnes; legg til et nytt felt i stedet. Når du sletter et felt, fjernes verdien fra hver sak i prosjektet."
+      "Et felts type kan ikke endres når det finnes; legg til et nytt felt i stedet. Når du sletter et felt, fjernes verdien fra hver sak i prosjektet. Et utgått alternativ vises fortsatt på sakene der det ble lagret, til du fjerner eller erstatter det."
     ]
   },
   "agents": {

@@ -216,7 +216,7 @@
       "Pasirinkimo laukui pridėkite variantus. Įjunkite <strong>Rodyti kortelėje</strong>, kad reikšmė matytųsi lentoje."
     ],
     "after": [
-      "Lauko tipo pakeisti, kai jis jau sukurtas, negalima; vietoj to pridėkite naują lauką. Ištrynus lauką, jo reikšmė pašalinama iš kiekvienos projekto užduoties."
+      "Lauko tipo pakeisti, kai jis jau sukurtas, negalima; vietoj to pridėkite naują lauką. Ištrynus lauką, jo reikšmė pašalinama iš kiekvienos projekto užduoties. Nebenaudojama parinktis lieka matoma bilietuose, kuriuose ji buvo išsaugota, kol ją pašalinsite ar pakeisite."
     ]
   },
   "agents": {

@@ -216,7 +216,7 @@
       "Para uma escolha, acrescente as opções. Ative <strong>Mostrar no cartão</strong> para ver o valor no quadro."
     ],
     "after": [
-      "O tipo de um campo não pode mudar depois de existir; adicione um campo novo. Eliminar um campo remove o seu valor de todos os tickets do projeto."
+      "O tipo de um campo não pode mudar depois de existir; adicione um campo novo. Eliminar um campo remove o seu valor de todos os tickets do projeto. Uma opção retirada continua visível nos pedidos em que foi guardada até a limpar ou substituir."
     ]
   },
   "agents": {

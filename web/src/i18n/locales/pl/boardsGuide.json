@@ -216,7 +216,7 @@
       "Dla wyboru dodaj opcje. Włącz <strong>Pokaż na karcie</strong>, aby zobaczyć wartość na tablicy."
     ],
     "after": [
-      "Typ pola nie może się zmienić po jego utworzeniu; dodaj nowe pole zamiast tego. Usunięcie pola kasuje jego wartość ze wszystkich zgłoszeń w projekcie."
+      "Typ pola nie może się zmienić po jego utworzeniu; dodaj nowe pole zamiast tego. Usunięcie pola kasuje jego wartość ze wszystkich zgłoszeń w projekcie. Wycofana opcja pozostaje widoczna w zgłoszeniach, w których ją zapisano, dopóki jej nie usuniesz lub nie zastąpisz."
     ]
   },
   "agents": {

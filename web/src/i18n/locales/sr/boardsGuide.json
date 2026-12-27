@@ -216,7 +216,7 @@
       "Za izbor, dodajte opcije. Uključite <strong>Prikaži na kartici</strong> da vidite vrednost na tabli."
     ],
     "after": [
-      "Vrsta polja ne može se promeniti kada postoji; umesto toga dodajte novo polje. Brisanje polja uklanja njegovu vrednost sa svakog zadatka u projektu."
+      "Vrsta polja ne može se promeniti kada postoji; umesto toga dodajte novo polje. Brisanje polja uklanja njegovu vrednost sa svakog zadatka u projektu. Повучена опција остаје видљива на тикетима на којима је сачувана док је не уклоните или замените."
     ]
   },
   "agents": {

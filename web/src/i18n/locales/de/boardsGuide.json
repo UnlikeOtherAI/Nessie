@@ -216,7 +216,7 @@
       "Bei einer Auswahl fügen Sie die Optionen hinzu. Schalten Sie <strong>Auf Karte anzeigen</strong> ein, um den Wert auf dem Board zu sehen."
     ],
     "after": [
-      "Der Typ eines Feldes lässt sich nach dem Anlegen nicht mehr ändern; legen Sie stattdessen ein neues Feld an. Beim Löschen eines Feldes wird sein Wert aus jedem Ticket des Projekts entfernt."
+      "Der Typ eines Feldes lässt sich nach dem Anlegen nicht mehr ändern; legen Sie stattdessen ein neues Feld an. Beim Löschen eines Feldes wird sein Wert aus jedem Ticket des Projekts entfernt. Eine ausgemusterte Option bleibt auf Tickets sichtbar, auf denen sie gespeichert ist, bis du sie entfernst oder ersetzt."
     ]
   },
   "agents": {

@@ -5,6 +5,10 @@
 
 Every write is **one function in `@nessie/team-admin`** (`task-access.ts`, `task-labels.ts`, `task-comments.ts`, `task-attachments.ts`, `task-activity-realtime.ts`). REST (`api/src/routes/task-activity-gate.ts` → `sendTaskActivityError`), MCP, and worker builtins build a `TaskActor` and call it; none decides refusals alone.
 
+## Saved custom fields
+
+Retiring a choice leaves its label readable on tickets that already carry it. The single-choice field keeps the current value until it is cleared or replaced. A retired choice cannot be picked again. The web dialog covers both changes in `epics.html?scenario=retired-choice`.
+
 ## Internal document and folder links
 
 - Opening/listing ticket Documents never provisions spaces/folders ([folder audit](../testing/automatic-document-folders.md)). New notes/spreadsheets/uploads file in project Documents space w/ ticket link; existing ticket folders stay readable.

@@ -216,7 +216,7 @@
       "For a choice, add the options. Turn on <strong>Show on card</strong> to see the value on the board."
     ],
     "after": [
-      "A field's type cannot change once it exists; add a new field instead. Deleting a field removes its value from every ticket in the project."
+      "A field's type cannot change once it exists; add a new field instead. Deleting a field removes its value from every ticket in the project. A retired option stays visible on tickets where it was saved until you clear or replace it."
     ]
   },
   "agents": {

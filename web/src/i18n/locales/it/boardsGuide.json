@@ -216,7 +216,7 @@
       "Per una scelta, aggiungi le opzioni. Attiva <strong>Mostra sulla scheda</strong> per vedere il valore sulla bacheca."
     ],
     "after": [
-      "Il tipo di un campo non può cambiare una volta esistente; aggiungine uno nuovo. Eliminare un campo rimuove il suo valore da ogni ticket del progetto."
+      "Il tipo di un campo non può cambiare una volta esistente; aggiungine uno nuovo. Eliminare un campo rimuove il suo valore da ogni ticket del progetto. Un’opzione ritirata resta visibile nei ticket in cui è stata salvata finché non la cancelli o la sostituisci."
     ]
   },
   "agents": {

@@ -216,7 +216,7 @@
       "U volby doplňte možnosti. Zapněte <strong>Zobrazit na kartě</strong>, abyste hodnotu viděli na nástěnce."
     ],
     "after": [
-      "Typ pole nelze po vytvoření změnit; místo toho přidejte nové pole. Smazání pole odstraní jeho hodnotu u každého úkolu v projektu."
+      "Typ pole nelze po vytvoření změnit; místo toho přidejte nové pole. Smazání pole odstraní jeho hodnotu u každého úkolu v projektu. Vyřazenou možnost na tiketu stále uvidíte, dokud ji neodeberete nebo nenahradíte."
     ]
   },
   "agents": {
