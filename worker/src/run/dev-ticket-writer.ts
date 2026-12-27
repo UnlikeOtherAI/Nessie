@@ -1,4 +1,3 @@
-import { isFableModel } from './dev-ticket-model-role.js'
 import { currentUnitAuthority } from './workflow-unit-authority.js'
 import type { encryptWithKeyRing } from '@nessie/runtime'
 import type { DevThreadLink, Prisma } from '@prisma/client'
@@ -145,13 +144,6 @@ export async function currentWorkspace(db: Db, writer: TicketWriter, link: DevTh
 }
 
 type Page = Awaited<ReturnType<DevT3Client['read']>>
-/** Preserve the launch receipt. Only stock ticket sessions allow live model changes. */
-export function writerModelAllowed(writer: TicketWriter, thread: Page['thread'], route: TicketWorkspace) {
-  if (thread.movedTo || thread.readOnly || !thread.model.trim() || isFableModel(thread.model)) return false
-  if (thread.providerInstanceId === writer.intent.provider && thread.model === writer.intent.choice.model) return true
-  return !writer.workUnitId && route.isolation === 'stock'
-}
-
 /** A coding agent can switch branches in its own worktree. The session stays readable, so the ticket agent can
  * send it back. Only the reserved branch is ever reviewed or published. */
 export const strayBranch = (row: TicketWriter, { branch }: { branch?: string | null }) =>
