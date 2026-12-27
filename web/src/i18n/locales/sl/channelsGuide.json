@@ -63,7 +63,7 @@
       "<strong>Omenite nekoga.</strong> Vpišite @ in izberite osebo ali agenta. Puščici gor in dol premikata po seznamu, Enter ali Tab izbereta, Escape pa ga zapre. Glejte <mention>kaj se zgodi, če ni v kanalu</mention>. Takoj po pošiljanju sporočila lahko vnesete @ in izberete, koga želite omeniti v naslednjem sporočilu.",
       "<strong>Omenite kanal.</strong> Vpišite # in izberite kanal.",
       "<strong>Dodajte datoteke.</strong> Pritisnite <strong>Priloži datoteke</strong>, povlecite datoteke v pogovor ali prilepite posnetek zaslona. V spletni aplikaciji lahko predolgo prilepljeno besedilo pošljete kot datoteko. Kar ste že napisali, ostane v polju za sporočilo. Med nalaganjem datoteke lahko prekličete pošiljanje.",
-      "<strong>Odzovite se.</strong> Pri sporočilu pritisnite <strong>Dodaj emoji odziv</strong>. Pritisnite odziv pod sporočilom, da dodate svojega ali ga umaknete."
+      "<strong>Odzovite se.</strong> Pri sporočilu pritisnite <strong>Dodaj emoji odziv</strong>. Pritisnite odziv pod sporočilom, da dodate svojega ali ga umaknete. V pogovoru, ki je samo za branje, vidite število odzivov, svojega odziva pa ne morete dodati ali odstraniti."
     ],
     "after": [
       "Če agent, ki ga omenite, ni v kanalu, ne odgovori, dokler ga ne dodate. Nessie ponudi, da ga doda in odgovori."

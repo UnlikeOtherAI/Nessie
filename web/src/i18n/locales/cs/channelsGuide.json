@@ -63,7 +63,7 @@
       "<strong>Zmínka o člověku.</strong> Napište @ a zvolte osobu nebo agenta. Šipkami nahoru a dolů procházíte seznam, Enter nebo Tab volí a Escape jej zavře. Viz <mention>co se stane, když nejsou v kanálu</mention>. Hned po odeslání zprávy můžete napsat @ a vybrat, koho zmíníte v další zprávě.",
       "<strong>Zmínka o kanálu.</strong> Napište # a zvolte kanál.",
       "<strong>Přidání souborů.</strong> Stiskněte <strong>Připojit soubory</strong>, přetáhněte soubory do konverzace nebo vložte snímek obrazovky. Pokud na webu vložíte příliš dlouhý text, zvolte Odeslat jako soubor. Rozepsaná zpráva zůstane v poli. Během nahrávání můžete odeslání souboru zrušit.",
-      "<strong>Reakce.</strong> Na zprávu stiskněte <strong>Přidat reakci emoji</strong>. Stiskněte reakci pod zprávou, abyste přidali svou, nebo ji vzali zpět."
+      "<strong>Reakce.</strong> Na zprávu stiskněte <strong>Přidat reakci emoji</strong>. Stiskněte reakci pod zprávou, abyste přidali svou, nebo ji vzali zpět. V konverzaci jen pro čtení vidíte počet reakcí, ale vlastní reakci nemůžete přidat ani odebrat."
     ],
     "after": [
       "Pokud zmíněný agent není v kanálu, neodpoví, dokud ho někdo nepřidá. Nessie nabídne, že ho přidá a odpoví."

@@ -130,12 +130,12 @@ export const ChannelMessageActions = ({
 
   return (
     <div ref={toolbarAnchor}>
-      {!readOnly ? <ReactionPills
+      <ReactionPills
         currentUserId={currentUserId}
         reactions={reactions}
         resolveReactorName={resolveReactorName}
-        onToggle={addReaction}
-      /> : null}
+        onToggle={readOnly ? undefined : addReaction}
+      />
 
       <SharedActionToolbar
         data-testid="message-actions"
