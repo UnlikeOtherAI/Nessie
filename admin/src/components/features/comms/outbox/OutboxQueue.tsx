@@ -45,9 +45,11 @@ export const OutboxQueue = ({
   truncated?: boolean
 }) => {
   const { t } = useTranslation('commsOutbox')
+  const { t: common } = useTranslation('common')
   const navigate = useOpenRoute()
   const rows = outboxItemsIn(items, criteria)
   const hasScopeChip = Boolean(criteria.request || criteria.unsent || criteria.lifecycle)
+  const requestLabel = t('queue.requestChip', { request: requestTitle ?? t('menu.requests') })
   return (
     <aside
       className={`relative flex h-full min-h-0 min-w-0 flex-col border-r border-[color:var(--sep)] bg-[color:var(--panel)] ${
@@ -62,7 +64,7 @@ export const OutboxQueue = ({
               <span>{t('sales.unsent')}</span>
               {onClearUnsent ? (
                 <button
-                  aria-label={t('filters.clear')}
+                  aria-label={common('removeNamed', { name: t('sales.unsent') })}
                   className="text-[color:var(--tx3)] hover:text-[color:var(--tx)]"
                   onClick={onClearUnsent}
                   type="button"
@@ -77,7 +79,7 @@ export const OutboxQueue = ({
               <span>{stageLabel ?? criteria.lifecycle}</span>
               {onClearLifecycle ? (
                 <button
-                  aria-label={t('filters.clear')}
+                  aria-label={common('removeNamed', { name: stageLabel ?? criteria.lifecycle })}
                   className="text-[color:var(--tx3)] hover:text-[color:var(--tx)]"
                   onClick={onClearLifecycle}
                   type="button"
@@ -89,10 +91,10 @@ export const OutboxQueue = ({
           ) : null}
           {criteria.request ? (
             <span className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-full bg-[color:var(--bg2)] px-2.5 py-0.5 font-medium text-[color:var(--tx)]">
-              <span className="truncate">{t('queue.requestChip', { request: requestTitle ?? t('menu.requests') })}</span>
+              <span className="truncate">{requestLabel}</span>
               {onClearRequest ? (
                 <button
-                  aria-label={t('filters.clear')}
+                  aria-label={common('removeNamed', { name: requestLabel })}
                   className="shrink-0 text-[color:var(--tx3)] hover:text-[color:var(--tx)]"
                   onClick={onClearRequest}
                   type="button"

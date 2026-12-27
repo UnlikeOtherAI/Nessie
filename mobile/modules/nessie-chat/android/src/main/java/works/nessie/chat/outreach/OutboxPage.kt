@@ -46,6 +46,9 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
     val filters = criteria + listOf("request" to request, "view" to view, "mine" to if (mine) "true" else "",
         "delivery" to if (view == "sent") delivery else "")
     val queuePath = clientMarketingQuery(outboxHome, *filters.toTypedArray())
+    fun clearScope(key: String) {
+        session.open(clientMarketingQuery(outboxHome, *filters.filter { it.first != key }.toTypedArray()))
+    }
 
     if (id.isNotEmpty()) {
         LaunchedEffect(queuePath) {
@@ -258,9 +261,8 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
             stage = outboxStageName(store, lifecycleStage),
             request = if (request.isEmpty()) "" else (store.summary?.rows("requests").orEmpty()
                 .clientMarketingOptions().firstOrNull { it.first == request }?.second ?: label("b.menu.requests")),
-            clearUnsent = { session.open(outboxHome) },
-            clearStage = { session.open(clientMarketingQuery(outboxHome,
-                *filters.filter { it.first != "lifecycle" }.toTypedArray())) },
+            clearUnsent = { clearScope("unsent") },
+            clearStage = { clearScope("lifecycle") },
             clearRequest = { request = "" },
         )
         notice?.let { (text, tone) ->

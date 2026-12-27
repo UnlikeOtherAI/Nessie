@@ -70,7 +70,7 @@ struct ReachQueue: View {
       }
       ReachScopeChips(
         criteria: criteria, summary: store.summary, requests: requests,
-        clearUnsent: { navigate(reachBox) }, clear: { filter($0, "") })
+        clear: { filter($0, "") })
       NessieList(style: .plain) {
         if matched && !store.error.isEmpty {
           NessieListSection {

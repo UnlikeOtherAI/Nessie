@@ -19,6 +19,10 @@
 - **Sending back:** `sendBackOutboxItems` marks `with_agent` + stores `OutboxItem.sentBackMessageId` (server-only). `outbox-send-back.ts` posts note (`outboxSendBackContent`, `metadata.outboxSendBack`), wakes only preparing agent (`buildCardOrchestrationPayload`, `enqueueOrchestrateDecide`, `resolveOutboxSendBackDecisions`). `outbox-conversation-note.ts` adds batch context (`requestId`, `itemIds`, live counts) so agent saves reusable lessons via `memory_save` (`kind: "procedure"`) and rechecks sibling drafts.
 - **UI & realtime:** Phones use full-screen task route (`isFullScreenTaskRoute`: `ClientsOutreachReader`, `OutboxReader`; autosave retries once after 2s with same idempotency key). Web: `/comms/outbox`, `/comms/outbox/:itemId` (`outbox-menu-group.ts`, `useOutboxSummary`, `CommsSidebarNav`, `OutboxMessageEditor`, `OutboxReasoning`, folds `nessie.comms.outboxFoldsClosed`, `useOutboxDrafts`, `OutboxConversationChip`). First send stays out of Inbox until reply ([clients-conversations.md](clients-conversations.md#what-the-inbox-lists)). Realtime: content-free `comms.outbox.updated` (`outbox-realtime.ts`). Names via `personDisplays`.
 
+## Queue filter checks
+
+On web, iOS and Android, open **Not sent yet** (`/comms/outbox?unsent=true`), select **Scheduled** and remove **Not sent yet**. **Scheduled** stays selected and the **Sent** and **Won’t send** tabs return. Repeat from **All** with a request and **Mine** active. Only **Not sent yet** disappears and **To review** becomes the default tab. Removing the request leaves **Mine** in place. **Clear filters** inside the filter sheet instead keeps the current queue. The web journey in `admin/e2e/outbox/run.mjs` covers the status and request cases at both widths.
+
 ## Sender Failure Mapping
 
 | Sender Answer | `failureCode` |
