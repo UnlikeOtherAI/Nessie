@@ -51,6 +51,7 @@ import {
   accountAddress,
   isUuid,
   MAIL_FILTERS,
+  mailComposeOriginal,
   resolveMailCardEdit,
   sourceOf,
 } from '../components/features/connected-mail/connected-mail-page-helpers'
@@ -109,24 +110,20 @@ export const ConnectedMailPage = () => {
   const address = baseAddress ? { ...baseAddress, ...(folder ? { folder } : {}) } : null
   const accounts = useConnectedMailAccounts()
   useEffect(() => {
-    if (!isDefaultComposeRoute || accounts.isPending) return
+    if (!isDefaultComposeRoute || !accounts.data) return
     const target = accounts.data?.find((item) => item.canCompose) ?? accounts.data?.[0]
     redirect(
       target
         ? { pathname: `${mailPath({ accountId: target.id, source: target.source })}/compose`, search: routeLocation.search }
         : { pathname: '/channels/inbox' },
     )
-  }, [accounts.data, accounts.isPending, isDefaultComposeRoute, redirect, routeLocation.search])
+  }, [accounts.data, isDefaultComposeRoute, redirect, routeLocation.search])
 
   const account = accounts.data?.find((item) => item.source === source && item.id === accountId)
   const isCompose = Boolean(address && routeLocation.pathname.endsWith('/compose'))
   const [filter, setFilter] = useTabParam<ConnectedMailThreadFilter>('filter', MAIL_FILTERS, 'all')
   const replyThreadId = searchParams.get('threadId') ?? undefined
   const modeParam = searchParams.get('mode')
-  const replyMessageId = searchParams.get('reply')
-    ?? ((modeParam === 'reply' || modeParam === 'reply_all') && replyThreadId ? 'latest' : undefined)
-  const forwardMessageId = searchParams.get('forward')
-    ?? (modeParam === 'forward' ? (searchParams.get('reply') ?? (replyThreadId ? 'latest' : undefined)) : undefined)
   const replyMode: MailReplyMode = searchParams.get('replyAll') === '1' || modeParam === 'reply_all'
     ? 'all'
     : 'sender'
@@ -152,23 +149,34 @@ export const ConnectedMailPage = () => {
     accountsRefetch: accounts.refetch,
     address,
     filter,
-    forwardMessageId,
     isAllInboxes,
     isCompose,
     isLegacyMailRoute,
     layout,
     pageSize,
-    replyMessageId,
-    replyThreadId: agentCardId ? undefined : replyThreadId,
     routeSearch: routeLocation.search,
     threadId,
   })
 
-  if (isLegacyMailRoute || isDefaultComposeRoute) return null
+  if (isLegacyMailRoute) return null
+  const closeCompose = () => navigation?.performRouteBack()
+  const hasAccount = isAllInboxes ? accounts.data?.some((item) => item.canRead) : Boolean(account)
+  const accountProblem = hasAccount ? null
+    : accounts.isPending ? <Skeleton className="px-[var(--page-gutter)] py-6" label={t('mail.loadingAccounts')} variant="list" />
+      : accounts.isError ? <MailAccountsUnreachable onRetry={() => void accounts.refetch()} />
+        : <MailAccountMissing />
+  if (isDefaultComposeRoute || (isCompose && !account)) {
+    if (isDefaultComposeRoute && accounts.data) return null
+    return (
+      <div className="flex h-full flex-col">
+        <ScreenHeader backLabel={t('mail.back')} onBack={closeCompose} title={t('mail.compose')} />
+        {accountProblem}
+      </div>
+    )
+  }
   if (!isAllInboxes && !address) return <ConnectedMailAccounts />
 
-  const closeCompose = () => navigation?.performRouteBack()
-  if (isCompose && address) {
+  if (isCompose && address && account) {
     return (
       <ConnectedMailComposeView
         account={account}
@@ -181,15 +189,13 @@ export const ConnectedMailPage = () => {
         closeCompose={closeCompose}
         completeNewCompose={completeNewCompose}
         composeId={composeId}
-        forwardMessageId={forwardMessageId}
         gmailDraftId={gmailDraftId}
         newCompose={newCompose}
         onOpenSettings={openMailSettings}
         onStartNewEmail={(id) => navigate(`${mailPath(address)}/compose?compose=${id}&new=1${address.folder ? `&folder=${encodeURIComponent(address.folder)}` : ''}`)}
         onSwitchAccount={(next) => navigate(`${mailPath(next)}/compose`)}
-        replyMessageId={replyMessageId}
         replyMode={replyMode}
-        replyTo={state.replyTo}
+        original={mailComposeOriginal(searchParams)}
         onRetryCard={() => void agentCard.refetch()}
         resolvedCardDraft={cardEdit?.draft}
       />
@@ -352,8 +358,6 @@ export const ConnectedMailPage = () => {
     <p className="flex items-center justify-center px-4 text-sm text-[color:var(--tx3)]">{t('mail.selectConversation')}</p>
   ) : <div />))
 
-  const hasReadableAny = (accounts.data?.some((item) => item.canRead) ?? false)
-
   return (
     <HelpRailLayout
       onClose={() => help.setOpen(false)}
@@ -389,19 +393,11 @@ export const ConnectedMailPage = () => {
           subtitle={!isAllInboxes && folder && folder.toUpperCase() !== 'INBOX' ? folder : undefined}
           title={isAllInboxes ? t('inbox.allInboxes') : (account?.label ?? t('mail.mail'))}
         />
-        {accounts.isLoading
-          ? <Skeleton className="px-[var(--page-gutter)] py-6" label={t('mail.loadingAccounts')} variant="list" />
-          : accounts.isError && !account && !isAllInboxes
-            ? <MailAccountsUnreachable onRetry={() => void accounts.refetch()} />
-            : !isAllInboxes && !account
-              ? <MailAccountMissing />
-              : isAllInboxes && !hasReadableAny
-                ? <MailAccountMissing />
-                : single && threadId
-                  ? reader
-                  : single
-                    ? <div className="flex min-h-0 flex-1 flex-col">{list}</div>
-                    : <MailboxWorkspace conversation={reader} conversationList={list} layout={layout} />}
+        {accountProblem ?? (single && threadId
+          ? reader
+          : single
+            ? <div className="flex min-h-0 flex-1 flex-col">{list}</div>
+            : <MailboxWorkspace conversation={reader} conversationList={list} layout={layout} />)}
       </div>
 
       {state.saveToDocsTarget ? (

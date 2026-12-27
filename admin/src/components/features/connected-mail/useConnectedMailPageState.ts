@@ -40,14 +40,11 @@ export const useConnectedMailPageState = ({
   accountsRefetch,
   address,
   filter,
-  forwardMessageId,
   isAllInboxes,
   isCompose,
   isLegacyMailRoute,
   layout,
   pageSize,
-  replyMessageId,
-  replyThreadId,
   routeSearch,
   threadId,
 }: {
@@ -57,14 +54,11 @@ export const useConnectedMailPageState = ({
   accountsRefetch: () => Promise<unknown>
   address: MailAddress | null
   filter: ConnectedMailThreadFilter
-  forwardMessageId?: string
   isAllInboxes: boolean
   isCompose: boolean
   isLegacyMailRoute: boolean
   layout: string
   pageSize: number
-  replyMessageId?: string
-  replyThreadId?: string
   routeSearch: string
   threadId?: string
 }) => {
@@ -164,7 +158,7 @@ export const useConnectedMailPageState = ({
   const conversationAddress = effectiveAccount?.canRead ? effectiveAddress : null
   const conversation = useConnectedMailConversation(
     conversationAddress,
-    activeThreadId ?? replyThreadId,
+    activeThreadId,
   )
   const markRead = useMarkConnectedMailRead()
   const organise = useOrganiseConnectedMailThreads()
@@ -217,10 +211,6 @@ export const useConnectedMailPageState = ({
     [activeThreadId, threads],
   )
   const latestMessage = conversation.data?.messages[conversation.data.messages.length - 1]
-  const targetMessageId = replyMessageId ?? forwardMessageId
-  const replyTo = targetMessageId === 'latest'
-    ? latestMessage
-    : conversation.data?.messages.find((message) => message.id === targetMessageId)
 
   // A read that fails because the sign-in expired marks the account on the
   // server; reading the account again is what lets the page say "Reconnect"
@@ -436,7 +426,6 @@ export const useConnectedMailPageState = ({
     query,
     readError,
     reply,
-    replyTo,
     runBulkOrganise,
     runOrganiseFor,
     saveToDocsTarget,

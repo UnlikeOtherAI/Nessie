@@ -23,7 +23,7 @@ import { mailDoorwayShowsEmails, readMailSurfaceDoorway, type MailSurfaceDoorway
 const ConnectedMailComposeDialog = lazyDoorway(() => import('../connected-mail/ConnectedMailComposeDialog')
   .then((module) => module.ConnectedMailComposeDialog))
 
-const doorwayPath = (doorway: MailSurfaceDoorway, replyMessageId?: string): string => {
+const doorwayPath = (doorway: MailSurfaceDoorway): string => {
   const root = mailPath({ accountId: doorway.accountId, source: doorway.source })
   const folderQuery = doorway.folder ? `?folder=${encodeURIComponent(doorway.folder)}` : ''
   if (doorway.mode === 'thread' && doorway.threadId) return `${root}/threads/${encodeURIComponent(doorway.threadId)}${folderQuery}`
@@ -32,10 +32,6 @@ const doorwayPath = (doorway: MailSurfaceDoorway, replyMessageId?: string): stri
   if (doorway.folder) params.set('folder', doorway.folder)
   if (doorway.threadId) params.set('threadId', doorway.threadId)
   if (doorway.draftId) params.set('draftId', doorway.draftId)
-  // `threadId` alone names the conversation to read; `reply` is what makes the
-  // compose page resolve a reply target. Without it a doorway the agent opened
-  // against a thread silently composed a brand-new message instead.
-  if (replyMessageId) params.set('reply', replyMessageId)
   return `${root}/compose${params.size ? `?${params}` : ''}`
 }
 
@@ -183,7 +179,7 @@ const MailSurfaceLauncher = ({ messageId, metadata }: {
   const conversation = useConnectedMailConversation(
     doorway ? { accountId: doorway.accountId, source: doorway.source, folder: doorway.folder } : null,
     doorway?.threadId,
-    open && Boolean(account),
+    open && Boolean(account) && doorway?.mode === 'thread',
   )
   const isGmailDraftDoorway = doorway?.source === 'gmail'
     && doorway.mode === 'compose' && Boolean(doorway.draftId)
@@ -261,18 +257,6 @@ const MailSurfaceLauncher = ({ messageId, metadata }: {
   )
   const authorizedDoorwayAccount = findAccount(accounts.data, doorway)
   const title = doorway.mode === 'compose' ? t('child.mailDoorway.draftReady') : doorway.mode === 'thread' ? t('child.mailDoorway.emailReview') : t('child.mailDoorway.mailReview')
-  // A compose doorway that names a thread is a reply. The newest message in the
-  // (oldest-first) conversation carries the provider thread and Message-ID the
-  // composer needs; without it the send would start an unrelated thread.
-  const replyTo = doorway.mode === 'compose' && doorway.threadId
-    ? conversation.data?.messages.at(-1)
-    : undefined
-  // Only while the conversation is still settling. A thread that resolves with
-  // no readable message (every member attachment-only) or fails to load has no
-  // reply target to wait for, and leaving the control disabled there would
-  // strand the doorway instead of merely delaying it.
-  const awaitingReplyTarget = doorway.mode === 'compose' && Boolean(doorway.threadId)
-    && !replyTo && !conversation.isSuccess && !conversation.isError
   const close = () => {
     try {
       if (openDoorwayMessageId === messageId) openDoorwayMessageId = null
@@ -285,7 +269,7 @@ const MailSurfaceLauncher = ({ messageId, metadata }: {
   const openMail = async () => {
     if (!await checkAndOpen()) return
     close()
-    navigate(doorwayPath(doorway, replyTo?.id))
+    navigate(doorwayPath(doorway))
   }
   const preloadComposer = doorway.mode === 'compose' ? ConnectedMailComposeDialog.preload : undefined
   return (
@@ -318,7 +302,9 @@ const MailSurfaceLauncher = ({ messageId, metadata }: {
               navigate(`${mailPath({ accountId: authorizedDoorwayAccount.id, source: authorizedDoorwayAccount.source })}/compose?compose=${id}&new=1${doorway?.folder ? `&folder=${encodeURIComponent(doorway.folder)}` : ''}`)
             }}
             open={open}
-            replyTo={replyTo}
+            original={doorway.threadId && !doorway.draftId
+              ? { threadId: doorway.threadId, messageId: 'latest' }
+              : undefined}
           />
         </Suspense>
       ) : (
@@ -342,11 +328,10 @@ const MailSurfaceLauncher = ({ messageId, metadata }: {
             {conversation.isError ? <p aria-live="polite" className="text-sm text-[color:var(--danger)]">{t('child.mailDoorway.emailLoadError')}</p> : null}
             <button
               className="mt-3 admin-button admin-button-primary"
-              disabled={awaitingReplyTarget}
               onClick={() => void openMail()}
               type="button"
             >
-              {awaitingReplyTarget ? t('child.mailDoorway.loadingEmail') : t('child.mailDoorway.fullMail')}
+              {t('child.mailDoorway.fullMail')}
             </button>
           </div>
         </Dialog>

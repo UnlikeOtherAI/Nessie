@@ -97,7 +97,7 @@
   "compose": {
     "title": "Schrijven en verzenden",
     "steps": [
-      "Kies <strong>Nieuwe e-mail</strong>, of <strong>Beantwoorden</strong>, <strong>Allen beantwoorden</strong> of <strong>Doorsturen</strong> bij een bericht. Kies <strong>Bewerken</strong> om een e-mail van een agent aan te passen. Leeggemaakte velden voor ontvangers blijven leeg.",
+      "Kies <strong>Nieuwe e-mail</strong>, of <strong>Beantwoorden</strong>, <strong>Allen beantwoorden</strong> of <strong>Doorsturen</strong> bij een bericht. Kies <strong>Bewerken</strong> om een e-mail van een agent aan te passen. Leeggemaakte velden voor ontvangers blijven leeg. Als de oorspronkelijke e-mail niet wordt geladen, probeer het dan opnieuw voordat je de mail beantwoordt of doorstuurt.",
       "Controleer <strong>Van</strong>, voeg ontvangers toe en schrijf. Je kunt tekst opmaken, afbeeldingen en je handtekening toevoegen of dicteren.",
       "Voeg een bestand toe door het te slepen, van je apparaat te kiezen of via <strong>Bijvoegen uit Nessie-documenten</strong>. Voeg een kopie bij of een link naar het document.",
       "Druk op <strong>Verzenden</strong>. Je hebt 15 seconden om op <strong>Ongedaan maken</strong> te drukken, waarna het concept terugkomt."

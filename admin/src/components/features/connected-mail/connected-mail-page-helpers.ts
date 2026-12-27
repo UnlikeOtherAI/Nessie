@@ -29,6 +29,18 @@ export const EMPTY_STRUCTURED_SEARCH: StructuredSearchState = {
 export const sourceOf = (value: string | undefined): ConnectedMailSource | null =>
   value === 'gmail' || value === 'mailbox' || value === 'microsoft' ? value : null
 
+// A saved provider draft or a claimed card already owns its reply reference.
+export const mailComposeOriginal = (params: URLSearchParams) => {
+  if (params.get('draftId') || params.get('agentCard') || params.get('compose')) return undefined
+  const threadId = params.get('threadId') ?? undefined
+  const mode = params.get('mode')
+  const forward = params.has('forward') || mode === 'forward'
+  const messageId = params.get('forward') ?? params.get('reply')
+  if (!forward && messageId === null && mode !== 'reply' && mode !== 'reply_all'
+    && (!threadId || mode === 'new')) return undefined
+  return { forward, messageId: messageId ?? 'latest', threadId }
+}
+
 export const asMailboxThread = (
   thread: ConnectedMailThreadSummary,
   showAccountBadge = false,

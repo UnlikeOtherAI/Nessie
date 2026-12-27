@@ -11,6 +11,16 @@ reload preserve each draft's own edits. Both send through the existing human
 Send transport with the original RFC Message-ID; Gmail retains its provider
 thread. Opening or typing never sends mail.
 
+The web Inbox and chat editor wait for the original before opening a reply
+or forward. On a cold link, hold the account or conversation read, fail it,
+then retry with a different message or conversation. The new-email draft and
+Send must remain inaccessible. Retry with the requested original and check
+the recipients, subject and forwarded text. A new arrival during editing
+must leave the opened original in place. The intercepted cases in
+`admin/e2e/connected-mail/reply-source.mjs` run with the Reply all suite.
+Use the same checks in the iOS and Android editors, which already resolve
+the original when opening the draft.
+
 `mailbox_compose` supports `replyAll: true` without explicit To/Cc/Bcc. SMTP
 requires the original UID and current UIDVALIDITY (and its exact folder); Gmail
 requires the thread and exact provider `replyMessageId`. The server reads that

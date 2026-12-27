@@ -97,7 +97,7 @@
   "compose": {
     "title": "Kirjoittaminen ja lähettäminen",
     "steps": [
-      "Valitse <strong>Uusi sähköposti</strong> tai viestin kohdalla <strong>Vastaa</strong>, <strong>Vastaa kaikille</strong> tai <strong>Lähetä edelleen</strong>. Voit muuttaa agentin valmistelemaa viestiä valitsemalla <strong>Muokkaa</strong>. Tyhjentämäsi vastaanottajakentät pysyvät tyhjinä.",
+      "Valitse <strong>Uusi sähköposti</strong> tai viestin kohdalla <strong>Vastaa</strong>, <strong>Vastaa kaikille</strong> tai <strong>Lähetä edelleen</strong>. Voit muuttaa agentin valmistelemaa viestiä valitsemalla <strong>Muokkaa</strong>. Tyhjentämäsi vastaanottajakentät pysyvät tyhjinä. Jos alkuperäinen viesti ei lataudu, yritä uudelleen ennen kuin vastaat siihen tai lähetät sen edelleen.",
       "Tarkista <strong>Lähettäjä</strong>, lisää vastaanottajat ja kirjoita. Voit muotoilla tekstiä, lisätä kuvia ja allekirjoituksen tai sanella.",
       "Lisää tiedosto vetämällä, valitsemalla se laitteelta tai toiminnolla <strong>Liitä Nessie-dokumenteista</strong>. Voit liittää kopion tai linkin dokumenttiin.",
       "Paina <strong>Lähetä</strong>. Sinulla on 15 sekuntia aikaa painaa <strong>Kumoa</strong>, jolloin luonnos palaa."

@@ -5,6 +5,7 @@ import { chromium } from 'playwright-core'
 import { createMailFixtures, startMailReaderSession } from './fixtures.mjs'
 import { adminUrl, startAdmin, warmAdmin } from './servers.mjs'
 import { pngOf } from '../comms/attachment-fixtures.mjs'
+import { replySourceJourneys } from './reply-source.mjs'
 import { replyAllJourneys } from './reply-all.mjs'
 import { replyEditJourneys } from './reply-edit.mjs'
 import { moveMailJourneys } from './move-mail.mjs'
@@ -197,6 +198,7 @@ try {
     } finally { await context.close() }
   }
   if (!process.argv.includes('--reply-all-only')) await moveMailJourneys(browser, adminUrl)
+  await replySourceJourneys(browser, adminUrl)
   await replyAllJourneys(browser, adminUrl, artifacts)
   await replyEditJourneys(browser, adminUrl, artifacts)
   console.log(`Evidence: ${artifacts}`)
