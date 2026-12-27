@@ -1,117 +1,187 @@
 import NessieUI
 import SwiftUI
 
-/// A security project's review: how the latest one stands, then what it found, how far it looked and the
-/// reviews before it. The live project and the example report draw the same view.
+/// What the live review page offers beyond reading it.
+struct ReviewLive {
+  let store: ReviewStore
+  let busy: Bool
+  let start: () -> Void
+  /// Opens the repository's address and token, to replace a refused one.
+  let fixAccess: () -> Void
+}
+
+/// A project's reviews: how the latest one stands, what it found and what was decided about it, its reports
+/// and what it checked. A security project, the Architecture section of any other project and the example
+/// report all draw this view; the project says which it is.
 struct SecurityReview: View {
   let detail: ChatValue
-  @Binding var tab: String
+  @Binding var state: ReviewViewState
+  /// Nil on the example, which is only read.
+  let live: ReviewLive?
   let openFinding: (String) -> Void
 
   private var project: ChatValue { detail["project"] }
-  private var review: ChatValue { project["review"] }
-  private var active: Bool { ["running", "preparing"].contains(review["state"].text) }
+  private var latest: ChatValue { project["review"] }
+  private var security: Bool { project["security"].yes }
+  private var canEdit: Bool { live != nil && project["canEdit"].yes }
+  private var repository: String { project["repository"]["label"].text }
+
+  /// The review on the page when it is not the latest one.
+  private var older: ChatValue? {
+    let id = detail["reviewId"].text
+    guard !id.isEmpty, id != latest.id else { return nil }
+    return detail["reviews"].items.first { $0.id == id }
+  }
+
+  private var review: ChatValue { older ?? latest }
+  private var paused: Bool { review["paused"].yes }
+  private var active: Bool { older == nil && ["running", "preparing"].contains(latest["state"].text) }
 
   var body: some View {
-    NessiePageHeader(project["name"].text, subtitle: project["repository"]["label"].text)
-    status
-    NessieTabStrip(selection: $tab, tabs: [
-      NessieTab("findings", deepText("review.tabs.findings")),
-      NessieTab("checked", deepText("review.tabs.checked")),
-      NessieTab("reviews", deepText("review.tabs.reviews"))
-    ])
-    switch tab {
-    case "checked": coverage
-    case "reviews": reviews
-    default: findings
+    NessiePageHeader(
+      security ? project["name"].text : deepText("architecture.title"),
+      subtitle: repository.isEmpty ? nil : repository)
+    if review == .null {
+      first
+    } else {
+      status
+      notices
+      if showsProgress {
+        ReviewProgressCards(review: review, busy: live?.busy ?? false, control: control)
+      }
+      tabs
+      switch state.tab {
+      case "reports": reports
+      case "checked": coverage
+      case "reviews": reviews
+      default: findings
+      }
+    }
+  }
+
+  private var first: some View {
+    let text = security
+      ? deepText("review.first.text", ["repository": repository, "branch": project["repository"]["branch"].text])
+      : deepText(canEdit ? "architecture.first.text" : "architecture.first.readOnly")
+    return NessieEmptyState(
+      deepText(security ? "review.first.title" : "architecture.first.title"), message: text,
+      icon: security ? .shieldCheck : .ruler
+    ) {
+      if canEdit, let live {
+        NessieButton(deepText("review.start"), variant: .primary, action: live.start)
+      }
     }
   }
 
   private var line: String {
-    let repository = project["repository"]["label"].text
     let branch = review["branch"].text
+    var values = ["branch": branch, "commit": review["commit"].text]
+    if paused { return deepText("review.paused", values) }
     switch review["state"].text {
-    case "": return deepText("review.none", ["repository": repository])
     case "preparing": return deepText("review.preparing", ["branch": branch, "repository": repository])
     case "running":
-      return deepText("review.running", [
-        "branch": branch, "commit": review["commit"].text,
-        "when": deepDate(review["startedAt"].text, time: true)
-      ])
-    case let state:
+      values["when"] = deepDate(review["startedAt"].text, time: true)
+      return deepText("review.running", values)
+    case let other:
       let finished = review["finishedAt"].text
-      return deepText("review." + state, [
-        "branch": branch, "commit": review["commit"].text,
-        "date": deepDate(finished.isEmpty ? review["startedAt"].text : finished)
-      ])
+      values["date"] = deepDate(finished.isEmpty ? review["startedAt"].text : finished)
+      return deepText("review." + other, values)
     }
   }
 
-  /// A finding stays listed once its fix is verified, so the list can be longer than what is left to do.
-  private var left: String? {
-    let all = detail["findings"].items
-    let open = all.filter { $0["ticket"]["progress"].text != "verified" }.count
-    if active || all.isEmpty || open == all.count { return nil }
-    return open == 0
-      ? deepText("review.allFixed")
-      : projectsCount("deepTest.review.stillOpen", all.count)
-        .replacingOccurrences(of: "{{open}}", with: String(open))
+  private var tracks: [String] {
+    let named = review["tracks"].items.map(\.text)
+    if !named.isEmpty { return named }
+    let parts = review["parts"].items.map { $0["kind"].text }
+    if !parts.isEmpty { return parts }
+    let chosen = project["defaultTracks"].items.map(\.text)
+    return chosen.isEmpty ? reviewTrackKinds : chosen
   }
 
-  @ViewBuilder private var status: some View {
-    let state = review["state"].text
-    NessieCard {
-      NessiePill(deepText("reviewState." + (state.isEmpty ? "none" : state)), tone: deepReviewTone(state))
-      Text([line, left ?? ""].filter { !$0.isEmpty }.joined(separator: " ")).nessieText(.footnote, .inkMuted)
-      if active {
-        let parts = review["parts"].items
-        let total = parts.reduce(0) { $0 + $1["total"].count }
-        let done = parts.reduce(0) { $0 + $1["done"].count }
-        if total > 0 {
-          NessieProgressBar(value: Double(done) / Double(total), label: deepText("review.progress"))
-          Text(deepText("review.progressCount", ["done": String(done), "total": String(total)]))
-            .nessieText(.caption, .inkSubtle)
+  private var status: some View {
+    let pill = reviewStatePill(review["state"].text, paused: paused)
+    let since = review["changedSince"].text
+    return NessieCard {
+      HStack(spacing: NessieSpace.s8) {
+        NessiePill(pill.text, tone: pill.tone)
+        if review["scopeKind"].text == "partial" {
+          NessiePill(deepText("tracks.partialBadge", ["ref": since.isEmpty ? "HEAD" : since]), tone: .info)
         }
-        Text(deepText("review.runningNote")).nessieText(.caption, .inkSubtle)
       }
+      if security {
+        HStack(spacing: NessieSpace.s8) {
+          ForEach(tracks, id: \.self) { track in
+            NessiePill(reviewTrackName(track), tone: reviewTrackTone(track))
+          }
+        }
+      }
+      Text(line).nessieText(.footnote, .inkMuted)
     }
     .nessiePageMargin()
-    // "Needs you" has many causes; only a refused repository has words of its own, as on the web.
-    if review["stuck"].text == "access" {
-      NessieNotice(
-        deepText("review.stuckAccess", ["repository": project["repository"]["label"].text]), tone: .warning
-      )
+  }
+
+  @ViewBuilder private var notices: some View {
+    if let older {
+      NessieNotice(deepText("reviews.older", ["date": deepDate(older["startedAt"].text)]), tone: .info) {
+        NessieButton(deepText("reviews.showLatest"), size: .compact) { show("") }
+      }
+      .nessiePageMargin()
+    } else if review["stuck"].text == "access" {
+      // "Needs you" has many causes; only a refused repository has words of its own, as on the web.
+      NessieNotice(deepText("review.stuckAccess", ["repository": repository]), tone: .warning) {
+        if canEdit, let live {
+          NessieButton(deepText("review.fixAccess"), size: .compact, action: live.fixAccess)
+        }
+      }
       .nessiePageMargin()
     }
   }
 
+  private var showsProgress: Bool {
+    if older != nil { return false }
+    if active || paused || ["stuck", "failed"].contains(review["state"].text) { return true }
+    return security && review["parts"].items.count > 1
+  }
+
+  private var control: ((String, String) -> Void)? {
+    guard canEdit, let live else { return nil }
+    return { action, track in Task { await live.store.control(action, track: track) } }
+  }
+
+  private var tabs: some View {
+    let selection = Binding(get: { state.tab }, set: { state.open(tab: $0) })
+    return NessieTabStrip(selection: selection, tabs: [
+      NessieTab("findings", deepText("review.tabs.findings"), count: detail["findings"].items.count),
+      NessieTab("reports", deepText("review.tabs.reports"), count: detail["reports"].items.count),
+      NessieTab("checked", deepText("review.tabs.checked")),
+      NessieTab("reviews", deepText("review.tabs.reviews"), count: detail["reviews"].items.count)
+    ])
+  }
+
+  private func show(_ reviewID: String) {
+    var next = ReviewViewState()
+    next.reviewID = reviewID
+    state = next
+  }
+
   @ViewBuilder private var findings: some View {
-    let rows = detail["findings"].items
-    if rows.isEmpty {
-      let kind = review == .null ? "noneYet" : active ? "running" : "clean"
+    let rows = detail["findings"].items.map(ReviewFinding.init)
+    if !rows.isEmpty {
+      ReviewFindingsTab(
+        listing: ReviewListing(rows, state: state, canDecide: canEdit), state: $state, openFinding: openFinding)
+    } else if active || paused {
       NessieEmptyState(
-        deepText("findings.empty." + kind + ".title"),
-        message: deepText("findings.empty." + kind + ".text", [
-          "repository": project["repository"]["label"].text, "branch": project["repository"]["branch"].text
-        ]), icon: .shieldCheck)
+        deepText("findings.empty.running.title"),
+        message: paused ? line : deepText("findings.empty.running.text"), icon: .shieldCheck)
     } else {
-      NessieSection {
-        ForEach(rows, id: \.id) { finding in
-          let severity = finding["severity"].text
-          let ticket = finding["ticket"]
-          NessieListRow(
-            finding["title"].text,
-            subtitle: projectsDetails(
-              finding["where"].text, deepText("confidence." + finding["confidence"].text)),
-            meta: ticket == .null
-              ? deepText("findings.ticketPending")
-              : ticket["key"].text + " · " + deepText("ticket." + ticket["progress"].text),
-            leading: .dot(deepSeverityTone(severity)),
-            accessory: .pill(deepText("severity." + severity), tone: deepSeverityTone(severity))
-          ) { openFinding(finding.id) }
-        }
-      }
+      NessieEmptyState(
+        deepText("findings.empty.clean.title"), message: deepText("findings.empty.clean.text"), icon: .shieldCheck)
     }
+  }
+
+  private var reports: some View {
+    ReviewReportsTab(
+      reports: detail["reports"].items, tracks: tracks, store: live?.store, reviewID: older?.id ?? "")
   }
 
   @ViewBuilder private var coverage: some View {
@@ -119,35 +189,7 @@ struct SecurityReview: View {
     if coverage == .null {
       NessieEmptyState(deepText("coverage.empty.title"), message: deepText("coverage.empty.text"), icon: .file)
     } else {
-      let files = coverage["files"]
-      NessieSectionHeader(deepText("coverage.files.title"))
-      Text(deepText("coverage.files.text", ["total": String(files["total"].count)]))
-        .nessieText(.footnote, .inkMuted).nessiePageMargin()
-      NessieStatGrid {
-        ForEach(["checked", "context", "leftOut"], id: \.self) { kind in
-          NessieStatTile(
-            deepText("coverage.files." + kind), value: String(files[kind].count),
-            caption: deepText("coverage.files." + kind + "Detail"))
-        }
-      }
-      .nessiePageMargin()
-      NessieSection(deepText("coverage.rules.title"), footer: deepText("coverage.rules.text")) {
-        ForEach(coverage["rules"].items, id: \.self) { rule in
-          let problems = rule["problems"].count
-          NessieListRow(
-            rule["title"].text,
-            subtitle: deepText("coverage.rules.narrow", [
-              "checked": String(rule["checked"].count), "passed": String(rule["passed"].count),
-              "problems": String(problems), "undecided": String(rule["undecided"].count)
-            ]),
-            leading: .dot(problems > 0 ? .danger : .success))
-        }
-      }
-      NessieSection(deepText("coverage.limits.title")) {
-        ForEach(Array(coverage["limits"].items.enumerated()), id: \.offset) { _, limit in
-          NessieListRow(limit.text)
-        }
-      }
+      SecurityCoverage(coverage: coverage)
     }
   }
 
@@ -158,15 +200,27 @@ struct SecurityReview: View {
     } else {
       NessieSection {
         ForEach(rows, id: \.id) { row in
-          let state = row["state"].text
-          let found = row["findings"].count
-          NessieListRow(
-            deepDate(row["startedAt"].text, time: true),
-            subtitle: projectsDetails(row["branch"].text, row["commit"].text),
-            meta: state == "finished" || found > 0 ? deepText("reviews.findings") + " " + String(found) : nil,
-            accessory: .pill(deepText("reviewState." + state), tone: deepReviewTone(state)))
+          reviewRow(row)
         }
       }
     }
+  }
+
+  private func reviewRow(_ row: ChatValue) -> some View {
+    let pill = reviewStatePill(row["state"].text, paused: row["paused"].yes)
+    let found = row["findings"].count
+    let shown = row.id == review.id
+    let count = row["state"].text == "finished" || found > 0
+      ? deepText("reviews.findings") + " " + String(found)
+      : nil
+    let kinds = security ? row["tracks"].items.map { reviewTrackName($0.text) }.joined(separator: ", ") : ""
+    let select: (() -> Void)? = live == nil ? nil : { show(row.id == latest.id ? "" : row.id) }
+    let facts = projectsDetails(row["branch"].text, row["commit"].text, count)
+    let extra = projectsDetails(kinds, shown ? deepText("reviews.shown") : nil)
+    return NessieListRow(
+      deepDate(row["startedAt"].text, time: true),
+      subtitle: extra.isEmpty ? facts : facts + "\n" + extra,
+      accessory: .pill(pill.text, tone: pill.tone),
+      isSelected: shown, subtitleLines: 4, action: select)
   }
 }
