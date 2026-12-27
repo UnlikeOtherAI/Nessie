@@ -92,7 +92,7 @@
     ],
     "items": [
       "Du følger en tråd, når du har skrevet dens første besked, svaret i den eller er blevet nævnt i den.",
-      "For at se dine tråde samlet åbner du <strong>Indbakke</strong> og derefter <strong>Tråde</strong>. Du kan vise <strong>Kun ulæste</strong>, trykke på <strong>Markér alt som læst</strong> eller <strong>Markér som læst</strong> og trykke på <strong>Åbn tråd</strong>. Hvis tråden ikke indlæses, kan du prøve igen samme sted.",
+      "For at se dine tråde samlet åbner du <strong>Indbakke</strong> og derefter <strong>Tråde</strong>. Du kan vise <strong>Kun ulæste</strong>, trykke på <strong>Markér alt som læst</strong> eller <strong>Markér som læst</strong> og trykke på <strong>Åbn tråd</strong>. Hvis tråden ikke indlæses, kan du prøve igen samme sted. Tryk på antallet af tidligere svar for at åbne hele tråden.",
       "Tråde går kun ét niveau dybt. Hvis den første besked slettes, bliver svarene, men ingen kan tilføje flere."
     ]
   },

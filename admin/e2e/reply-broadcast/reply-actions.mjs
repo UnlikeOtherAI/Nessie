@@ -61,4 +61,21 @@ export const checkReplyActions = async (page, surface, width) => {
       await reply.waitFor()
     }
   }
+  const back = page.getByRole('button', { name: 'Back to channel', exact: true })
+  if (surface === 'panel') {
+    await back.click()
+    await page.getByRole('heading', { name: 'Design channel' }).waitFor()
+  } else {
+    await open('earlier')
+    const more = page.getByRole('button', { name: 'Open 1 earlier reply' })
+    await more.waitFor()
+    assert.equal(await reply.count(), 0)
+    await more.click()
+    await reply.waitFor()
+    await back.click()
+    await page.getByRole('heading', { name: 'Review plan conversation' }).waitFor()
+    await open('earlier')
+    await page.getByRole('button', { name: 'Open thread', exact: true }).click()
+    await page.getByRole('heading', { name: 'Review plan conversation' }).waitFor()
+  }
 }

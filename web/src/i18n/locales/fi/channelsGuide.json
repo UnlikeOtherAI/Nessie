@@ -92,7 +92,7 @@
     ],
     "items": [
       "Seuraat ketjua, kun kirjoitat sen ensimmäisen viestin, vastaat siihen tai sinut mainitaan siinä.",
-      "Nähdäksesi ketjusi yhdessä avaa <strong>Saapuneet</strong> ja sitten <strong>Ketjut</strong>. Voit näyttää vain <strong>Vain lukemattomat</strong>, painaa <strong>Merkitse kaikki luetuiksi</strong> tai <strong>Merkitse luetuksi</strong> ja painaa <strong>Avaa ketju</strong>. Jos ketju ei lataudu, voit yrittää uudelleen poistumatta sivulta.",
+      "Nähdäksesi ketjusi yhdessä avaa <strong>Saapuneet</strong> ja sitten <strong>Ketjut</strong>. Voit näyttää vain <strong>Vain lukemattomat</strong>, painaa <strong>Merkitse kaikki luetuiksi</strong> tai <strong>Merkitse luetuksi</strong> ja painaa <strong>Avaa ketju</strong>. Jos ketju ei lataudu, voit yrittää uudelleen poistumatta sivulta. Avaa koko viestiketju painamalla aiempien vastausten määrää.",
       "Ketjut menevät yhden tason syvyyteen. Jos ensimmäinen viesti poistetaan, vastaukset jäävät, mutta kukaan ei voi lisätä niihin."
     ]
   },

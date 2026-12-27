@@ -5,7 +5,6 @@ import { ScreenSlots } from '../components/shared/interface/ScreenSlots'
 import { QueryState } from '../components/shared/QueryState'
 import { userDisplayLabel } from '../lib/user-display-label'
 import { useRedirect } from '../navigation/redirect'
-import { useOpenRoute } from '../navigation/useOpenRoute'
 
 import { useTranslation } from 'react-i18next'
 import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader'
@@ -24,7 +23,6 @@ import { useThreadInboxUnreadOnly } from './thread-inbox-filter'
 
 export const ThreadsPage = () => {
   const { t } = useTranslation('inbox')
-  const navigate = useOpenRoute()
   const redirect = useRedirect()
   const location = useLocation()
   const isLegacyThreadsPath = location.pathname === '/threads'
@@ -98,12 +96,6 @@ export const ThreadsPage = () => {
                         listViewport={listViewport}
                         token={token}
                         users={users}
-                        // A conversation opens as itself; a reply in a room's General
-                        // thread still opens its reply panel, which is the thing that
-                        // row is about (docs/plans/2026-09-08-agent-conversations.md).
-                        onOpen={() => navigate(item.threadTitle
-                          ? `/channels/${item.channelId}/threads/${item.threadId}`
-                          : `/channels/${item.channelId}/threads/${item.threadId}/replies/${item.rootMessageId}`)}
                       />
                     )) : null}
                   </div>

@@ -73,7 +73,8 @@ internal fun ConversationInboxCard(
     val channel = directory.channels[channelId]
     val room = if (channel?.text("type") == "dm") channel.conversationLabel() else "#${row.text("channelLabel")}"
     val route = ConversationRoute(channelId, threadId, rootId, "replies", false)
-    val target = if (title.isEmpty()) "${route.threadPath}/replies/${segment(rootId)}" else route.threadPath
+    val repliesPath = "${route.threadPath}/replies/${segment(rootId)}"
+    val target = if (title.isEmpty()) repliesPath else route.threadPath
     val unread = row.optBoolean("unread")
     val count = row.optInt("replyCount")
     val status = listOfNotNull(
@@ -94,7 +95,7 @@ internal fun ConversationInboxCard(
             NessieButton(session.threadWord("threadInbox.openThread"), { session.open(target) },
                 size = NessieButtonSize.Compact)
         }
-        if (channel != null) InboxThread(session, route, channel, row, directory, target)
+        if (channel != null) InboxThread(session, route, channel, row, directory, repliesPath)
         else {
             NessieText(row.obj("root").preview(session.copy))
             NessieText(row.obj("latestReply").preview(session.copy))
@@ -109,7 +110,7 @@ private fun InboxThread(
     channel: JSONObject,
     row: JSONObject,
     directory: ThreadInboxDirectory,
-    target: String,
+    repliesPath: String,
 ) {
     val copy = session.copy
     val actions = rememberActions()
@@ -152,7 +153,7 @@ private fun InboxThread(
                 val spoken = session.threadCount("threadInbox.openEarlierReplies", hidden)
                 NessieTranscriptDivider(
                     session.threadCount("threadInbox.earlierReplies", hidden),
-                    Modifier.clickable { session.open(target) }.semantics { contentDescription = spoken },
+                    Modifier.clickable { session.open(repliesPath) }.semantics { contentDescription = spoken },
                 )
             }
             for (reply in replies) key(reply.id) { message(reply) }

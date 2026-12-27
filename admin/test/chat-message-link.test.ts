@@ -1,8 +1,22 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { conversationMessageRoute } from '../src/components/features/channels/conversation-route-base'
+import {
+  conversationMessageRoute, conversationPaneRoutes,
+} from '../src/components/features/channels/conversation-route-base'
 import { chatMessageEntryPath, readChatMessageTarget } from '../src/lib/chat-message-link'
 import type { ChannelRecord } from '../src/lib/api-client'
+
+test('closing replies preserves a named conversation and each integrated owner', () => {
+  const room = { id: 'c', projectId: 'p', defaultThreadId: 'general' } as ChannelRecord
+  const close = (thread: string, channel = room, base = '/channels') =>
+    conversationPaneRoutes(base, channel.id, channel, thread).conversation
+  assert.equal(close('general'), '/channels/c')
+  assert.equal(close('other'), '/channels/c/threads/other')
+  assert.equal(close('other', room, '/family/chat'), '/family/chat/c')
+  assert.equal(close('other', { ...room, dashboardId: 'd' }), '/projects/p/dashboards/d/designer')
+  assert.equal(close('general', { ...room, scope: 'clients', clientsEndpointId: 'a' }),
+    '/comms/accounts/a/activity/threads/general')
+})
 
 test('a channel search hit and its copied link use the owning conversation and root', () => {
   const message = { id: 'hit', threadId: 'other' }

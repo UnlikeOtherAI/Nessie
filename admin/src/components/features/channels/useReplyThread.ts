@@ -1,5 +1,5 @@
 import { userDisplayLabel } from '../../../lib/user-display-label'
-import { useConversationRouteBase } from './conversation-route-base'
+import { conversationPaneRoutes, useConversationRouteBase } from './conversation-route-base'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigationType, useParams } from 'react-router-dom'
@@ -15,7 +15,6 @@ import { usePhoneLayout } from '../../../navigation/mobile-shell'
 import { usePhoneNavigation } from '../../../navigation/PhoneNavigationContext'
 import { useReducedMotion } from '../../../navigation/reduced-motion'
 import { useAgentIdentityLookup } from '../../../providers/AgentIdentityProvider'
-import { channelConversationPath } from '../../../lib/channel-route'
 import { focusComposerState } from '../../../facades/agents/conversations/conversation-intent'
 
 /**
@@ -56,11 +55,9 @@ export const useReplyThread = ({
   const activeThreadId = scopedThreadId ?? threadId ?? activeChannel?.defaultThreadId
   const openRootMessageId = rootMessageId ?? null
   const routeBase = useConversationRouteBase()
-  const integrated = Boolean(activeChannel?.dashboardId) || activeChannel?.scope === 'clients'
-  const ownerPath = activeChannel && integrated
-    ? channelConversationPath(activeChannel) : `${routeBase}/${activeChannel?.id ?? channelId}`
-  const conversationPath = activeChannel?.scope === 'clients' ? `${ownerPath}/threads/${activeThreadId}` : ownerPath
-  const replyPath = integrated ? conversationPath : `${routeBase}/${channelId}/threads/${activeThreadId}`
+  const { conversation: conversationPath, owner, thread: replyPath } = conversationPaneRoutes(
+    routeBase, channelId, activeChannel, activeThreadId,
+  )
 
   // The panel leaves before the route does. `isClosing` is what the panel
   // animates on, and the navigation is held until that finishes so the panel
@@ -124,7 +121,13 @@ export const useReplyThread = ({
       return
     }
     if (phoneLayout && phoneNavigation) {
-      phoneNavigation.performBack()
+      // Keep real origins and overlay owners. The generic channel parent
+      // cannot distinguish General from another conversation in the room.
+      const action = phoneNavigation.resolveBackAction()
+      if (action?.kind === 'route' && action.mode === 'replace' && conversationPath !== owner
+        && action.to.split('?')[0] === owner) {
+        phoneNavigation.back({ returnTo: conversationPath, fallback: owner })
+      } else phoneNavigation.performBack()
       return
     }
     if (!channelId || closeTimer.current !== null) {
@@ -140,7 +143,9 @@ export const useReplyThread = ({
       closeTimer.current = null
       navigate(conversationPath)
     }, THREAD_PANEL_CLOSE_MS)
-  }, [activeChannel?.dashboardId, channelId, conversationPath, navigate, phoneLayout, phoneNavigation, reducedMotion])
+  }, [
+    activeChannel?.dashboardId, channelId, conversationPath, navigate, owner, phoneLayout, phoneNavigation, reducedMotion,
+  ])
 
   // Tapping back into the conversation column dismisses the thread, the way
   // the tablet scrim already does — at desktop widths the column is the only

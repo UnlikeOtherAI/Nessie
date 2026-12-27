@@ -92,7 +92,7 @@
     ],
     "items": [
       "İlk mesajınızı yazdığınızda, yanıt verdiğinizde ya da içinde etiketlendiğinizde bir ileti dizisini takip etmeye başlarsınız.",
-      "İleti dizilerinizi birlikte görmek için <strong>Gelen Kutusu</strong>’nu ve ardından <strong>İleti dizileri</strong>’ni açın. <strong>Yalnızca okunmamış</strong> seçeneğini gösterebilir, <strong>Tümünü okundu olarak işaretle</strong> ya da <strong>Okundu olarak işaretle</strong> düğmesine basabilir ve <strong>İleti dizisini aç</strong>’a basabilirsiniz. Bir ileti dizisi yüklenmezse sayfadan ayrılmadan yeniden deneyebilirsiniz.",
+      "İleti dizilerinizi birlikte görmek için <strong>Gelen Kutusu</strong>’nu ve ardından <strong>İleti dizileri</strong>’ni açın. <strong>Yalnızca okunmamış</strong> seçeneğini gösterebilir, <strong>Tümünü okundu olarak işaretle</strong> ya da <strong>Okundu olarak işaretle</strong> düğmesine basabilir ve <strong>İleti dizisini aç</strong>’a basabilirsiniz. Bir ileti dizisi yüklenmezse sayfadan ayrılmadan yeniden deneyebilirsiniz. Tüm ileti dizisini açmak için önceki yanıtların sayısını seçin.",
       "İleti dizileri bir düzey derinliğindedir. İlk mesaj silinirse yanıtlar kalır, ama kimse yeni yanıt ekleyemez."
     ]
   },

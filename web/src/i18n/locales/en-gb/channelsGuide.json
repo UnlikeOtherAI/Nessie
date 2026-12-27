@@ -92,7 +92,7 @@
     ],
     "items": [
       "You follow a thread once you have written its first message, replied or been mentioned in it.",
-      "To see your threads together, open <strong>Inbox</strong> and then <strong>Threads</strong>. You can show <strong>Unread only</strong>, press <strong>Mark all as read</strong> or <strong>Mark read</strong>, and press <strong>Open thread</strong>. If a thread fails to load, you can retry without leaving the page.",
+      "To see your threads together, open <strong>Inbox</strong> and then <strong>Threads</strong>. You can show <strong>Unread only</strong>, press <strong>Mark all as read</strong> or <strong>Mark read</strong>, and press <strong>Open thread</strong>. If a thread fails to load, you can retry without leaving the page. Select the number of earlier replies to open the full thread.",
       "Threads go one level deep. If the first message is deleted, the replies stay but nobody can add more."
     ]
   },

@@ -92,7 +92,7 @@
     ],
     "items": [
       "Vlákno začnete sledovat, jakmile napíšete jeho první zprávu, odpovíte v něm nebo vás v něm někdo zmíní.",
-      "Chcete-li vidět svá vlákna pohromadě, otevřete <strong>Přijaté</strong> a poté <strong>Vlákna</strong>. Můžete zobrazit jen <strong>Pouze nepřečtené</strong>, stisknout <strong>Označit vše jako přečtené</strong> nebo <strong>Označit jako přečtené</strong> a stisknout <strong>Otevřít vlákno</strong>. Pokud se vlákno nenačte, můžete to zkusit znovu přímo na místě.",
+      "Chcete-li vidět svá vlákna pohromadě, otevřete <strong>Přijaté</strong> a poté <strong>Vlákna</strong>. Můžete zobrazit jen <strong>Pouze nepřečtené</strong>, stisknout <strong>Označit vše jako přečtené</strong> nebo <strong>Označit jako přečtené</strong> a stisknout <strong>Otevřít vlákno</strong>. Pokud se vlákno nenačte, můžete to zkusit znovu přímo na místě. Kliknutím na počet starších odpovědí otevřete celé vlákno.",
       "Vlákna jsou jen jednoúrovňová. Pokud se první zpráva smaže, odpovědi zůstanou, ale nikdo k nim nemůže přidat další."
     ]
   },
