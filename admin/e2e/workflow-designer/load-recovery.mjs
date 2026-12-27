@@ -1,6 +1,53 @@
 import assert from 'node:assert/strict'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 
+export async function checkLinkedWorkflowLoad(context) {
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', error => errors.push(String(error)))
+  const save = page.getByRole('button', { name: 'Save', exact: true })
+  const close = page.getByRole('button', { name: 'Close run', exact: true })
+  const calls = () => page.evaluate(() => window.__workflowDesignerFixture.writes.map(write => write.path.split('/').at(-1)))
+  for (const [scenario, read] of [
+    ['v2-ticket', 'workflow_plan_get'],
+    ['v2-run', 'workflow_capabilities_list'],
+    ['v2-run', 'workflow_revision_get'],
+  ]) {
+    await page.goto(`${ADMIN_URL}/e2e/workflow-designer/index.html?scenario=${scenario}&failRead=${read}`)
+    const retry = page.getByRole('button', { name: 'Retry', exact: true })
+    await retry.waitFor()
+    assert.equal(await save.count(), 0, 'a failed link must not offer a starter to save')
+    assert.equal(await page.getByTestId('workflow-canvas').count(), 0)
+    await retry.click()
+    if (scenario === 'v2-ticket') {
+      await page.getByRole('button', { name: 'Work units', exact: true }).waitFor()
+      assert.equal(await save.isEnabled(), true)
+    } else {
+      await close.waitFor()
+      assert.equal(await save.isDisabled(), true)
+      assert.equal(await page.getByRole('textbox', { name: 'Workflow name' }).inputValue(), 'Delivery')
+    }
+    const commands = await calls()
+    assert.equal(commands.filter(name => name === read).length, 2)
+    assert.ok(commands.every(name => /_(get|list|preview)$/.test(name)), 'Retry only reads the requested workflow')
+  }
+  const reads = (await calls()).filter(name => name === 'workflow_run_get').length
+  await close.click()
+  await page.locator('[data-workflow-node-id="audit"] [data-workflow-node-card]').waitFor()
+  const search = new URLSearchParams(await page.evaluate(() => window.__workflowDesignerRouter.state.location.search))
+  assert.equal(search.get('schema'), '2')
+  assert.equal(search.has('run'), false, 'Close run replaces the linked address')
+  await page.evaluate(() => window.__workflowDesignerRouter.navigate('/admin/automations'))
+  await page.getByTestId('left-to').waitFor()
+  await page.evaluate(() => window.__workflowDesignerRouter.navigate(-1))
+  await save.waitFor()
+  assert.equal(await save.isEnabled(), true)
+  assert.equal(await close.count(), 0)
+  assert.equal((await calls()).filter(name => name === 'workflow_run_get').length, reads)
+  assert.deepEqual(errors, [])
+  await page.close()
+}
+
 export async function checkWorkflowSaveRetry(context) {
   const page = await context.newPage()
   const errors = []

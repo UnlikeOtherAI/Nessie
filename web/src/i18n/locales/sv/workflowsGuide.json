@@ -135,7 +135,7 @@
   "failed": {
     "title": "Åtgärda en misslyckad eller blockerad körning",
     "steps": [
-      "Välj <strong>Vad misslyckades?</strong> i arbetsflödeslistan, eller öppna körningen från dess installation.",
+      "Välj <strong>Vad misslyckades?</strong> i arbetsflödeslistan, eller öppna körningen från dess installation. Om en länk till en körning eller ärendeplan inte öppnas kan du försöka igen. När du stänger körningen försvinner dess id från webbadressen.",
       "Läs felet på körningen och på steget som misslyckades. <strong>Indata</strong> och <strong>Utdata</strong> visar vad steget tog emot och returnerade.",
       "Åtgärda orsaken och välj sedan <strong>Försök igen</strong>. Nessie startar en ny körning och visar vilken körning den är ett nytt försök av."
     ],

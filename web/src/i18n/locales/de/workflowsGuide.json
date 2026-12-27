@@ -135,7 +135,7 @@
   "failed": {
     "title": "Einen fehlgeschlagenen oder blockierten Lauf beheben",
     "steps": [
-      "Wählen Sie in der Workflow-Liste <strong>Was ist fehlgeschlagen?</strong> oder öffnen Sie den Lauf über seine Installation.",
+      "Wählen Sie in der Workflow-Liste <strong>Was ist fehlgeschlagen?</strong> oder öffnen Sie den Lauf über seine Installation. Wenn sich ein Link zu einem Lauf oder Ticketplan nicht öffnen lässt, wählen Sie „Erneut versuchen“. Beim Schließen des Laufs wird seine ID aus der Browseradresse entfernt.",
       "Lesen Sie den Fehler im Lauf und im fehlgeschlagenen Schritt. <strong>Eingabe</strong> und <strong>Ausgabe</strong> zeigen, was der Schritt erhalten und zurückgegeben hat.",
       "Beheben Sie die Ursache und wählen Sie dann <strong>Erneut versuchen</strong>. Nessie startet einen neuen Lauf und zeigt, welchen Lauf er wiederholt."
     ],

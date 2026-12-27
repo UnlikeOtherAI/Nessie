@@ -135,7 +135,7 @@
   "failed": {
     "title": "Opravte zlyhaný alebo zablokovaný beh",
     "steps": [
-      "V zozname pracovných postupov vyberte <strong>Čo zlyhalo?</strong>, alebo otvorte beh z jeho inštalácie.",
+      "V zozname pracovných postupov vyberte <strong>Čo zlyhalo?</strong>, alebo otvorte beh z jeho inštalácie. Ak sa odkaz na spustenie alebo plán tiketu neotvorí, skúste to znova. Po zatvorení spustenia sa jeho ID odstráni z adresy v prehliadači.",
       "Prečítajte si chybu v behu a v kroku, ktorý zlyhal. <strong>Vstup</strong> a <strong>Výstup</strong> ukazujú, čo krok dostal a vrátil.",
       "Opravte príčinu a potom vyberte <strong>Skúsiť znova</strong>. Nessie spustí nový beh a ukáže, ktorého behu je opakovaním."
     ],

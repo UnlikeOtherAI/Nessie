@@ -135,7 +135,7 @@
   "failed": {
     "title": "Corriger une exécution échouée ou bloquée",
     "steps": [
-      "Choisissez <strong>Que s’est-il passé ?</strong> dans la liste des workflows, ou ouvrez l’exécution depuis son installation.",
+      "Choisissez <strong>Que s’est-il passé ?</strong> dans la liste des workflows, ou ouvrez l’exécution depuis son installation. Si un lien vers une exécution ou le plan d’un ticket ne s’ouvre pas, réessayez. Lorsque vous fermez l’exécution, son identifiant disparaît de l’adresse du navigateur.",
       "Lisez l’erreur de l’exécution et celle de l’étape en échec. <strong>Entrée</strong> et <strong>Sortie</strong> montrent ce que l’étape a reçu et renvoyé.",
       "Corrigez la cause, puis choisissez <strong>Réessayer</strong>. Nessie lance une nouvelle exécution et indique de quelle exécution il s’agit d’une nouvelle tentative."
     ],

@@ -135,7 +135,7 @@
   "failed": {
     "title": "Ištaisyti nepavykusį ar užblokuotą vykdymą",
     "steps": [
-      "Darbo eigų sąraše pasirinkite <strong>Kas nepavyko?</strong> arba atidarykite vykdymą iš jo diegimo.",
+      "Darbo eigų sąraše pasirinkite <strong>Kas nepavyko?</strong> arba atidarykite vykdymą iš jo diegimo. Jei nepavyksta atidaryti vykdymo ar bilieto plano nuorodos, bandykite dar kartą. Uždarius vykdymą jo ID pašalinamas iš naršyklės adreso.",
       "Perskaitykite klaidą vykdyme ir žingsnyje, kuris nepavyko. <strong>Įvestis</strong> ir <strong>Rezultatas</strong> rodo, ką žingsnis gavo ir grąžino.",
       "Ištaisykite priežastį, tada pasirinkite <strong>Bandyti dar kartą</strong>. Nessie pradeda naują vykdymą ir parodo, kurio vykdymo bandymas tai yra."
     ],

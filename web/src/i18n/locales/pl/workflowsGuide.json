@@ -135,7 +135,7 @@
   "failed": {
     "title": "Napraw nieudany lub zablokowany przebieg",
     "steps": [
-      "Wybierz <strong>Co się nie powiodło?</strong> na liście przepływów albo otwórz przebieg z jego instalacji.",
+      "Wybierz <strong>Co się nie powiodło?</strong> na liście przepływów albo otwórz przebieg z jego instalacji. Jeśli link do uruchomienia lub planu zgłoszenia się nie otwiera, spróbuj ponownie. Po zamknięciu uruchomienia jego identyfikator znika z adresu w przeglądarce.",
       "Przeczytaj błąd w przebiegu i w kroku, który się nie powiódł. <strong>Wejście</strong> i <strong>Wynik</strong> pokazują, co krok otrzymał i co zwrócił.",
       "Usuń przyczynę, a potem wybierz <strong>Ponów</strong>. Nessie uruchamia nowy przebieg i pokazuje, którego przebiegu jest ponowieniem."
     ],

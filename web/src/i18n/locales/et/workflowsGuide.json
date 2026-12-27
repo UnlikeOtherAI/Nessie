@@ -135,7 +135,7 @@
   "failed": {
     "title": "Paranda ebaõnnestunud või blokeeritud käitus",
     "steps": [
-      "Vali töövoogude loendis <strong>Mis ebaõnnestus?</strong> või ava käitus selle paigalduse kaudu.",
+      "Vali töövoogude loendis <strong>Mis ebaõnnestus?</strong> või ava käitus selle paigalduse kaudu. Kui käivituse või pileti plaani link ei avane, proovi uuesti. Käivituse sulgemisel eemaldatakse selle ID brauseri aadressilt.",
       "Loe käituse ja ebaõnnestunud sammu viga. <strong>Sisend</strong> ja <strong>Väljund</strong> näitavad, mida samm sai ja mida tagastas.",
       "Kõrvalda põhjus ja vali seejärel <strong>Proovi uuesti</strong>. Nessie alustab uut käitust ja näitab, mille kordusest see on."
     ],

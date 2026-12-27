@@ -135,7 +135,7 @@
   "failed": {
     "title": "Een mislukte of geblokkeerde run oplossen",
     "steps": [
-      "Kies <strong>Wat is mislukt?</strong> in de lijst met workflows, of open de run vanuit zijn installatie.",
+      "Kies <strong>Wat is mislukt?</strong> in de lijst met workflows, of open de run vanuit zijn installatie. Als een link naar een uitvoering of ticketplan niet opent, probeer het dan opnieuw. Als je de uitvoering sluit, verdwijnt de ID uit het adres in je browser.",
       "Lees de fout bij de run en bij de stap die is mislukt. <strong>Invoer</strong> en <strong>Uitvoer</strong> tonen wat de stap ontving en teruggaf.",
       "Los de oorzaak op en kies daarna <strong>Opnieuw proberen</strong>. Nessie start een nieuwe run en toont welke run het een nieuwe poging van is."
     ],

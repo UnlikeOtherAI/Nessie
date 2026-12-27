@@ -135,7 +135,7 @@
   "failed": {
     "title": "Opravte selhaný nebo zablokovaný běh",
     "steps": [
-      "V seznamu pracovních postupů zvolte <strong>Co se nezdařilo?</strong>, nebo otevřete běh z jeho instalace.",
+      "V seznamu pracovních postupů zvolte <strong>Co se nezdařilo?</strong>, nebo otevřete běh z jeho instalace. Pokud se odkaz na běh nebo plán tiketu neotevře, zkuste to znovu. Po zavření běhu v prohlížeči jeho ID z adresy zmizí.",
       "Přečtěte si chybu u běhu a u kroku, který selhal. <strong>Vstup</strong> a <strong>Výstup</strong> ukazují, co krok dostal a co vrátil.",
       "Opravte příčinu a zvolte <strong>Zkusit znovu</strong>. Nessie spustí nový běh a ukáže, který běh opakuje."
     ],

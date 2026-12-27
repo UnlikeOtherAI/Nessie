@@ -6,6 +6,7 @@ import {
   type WorkflowCommandName, type WorkflowCursor, type WorkflowGraphV2, type WorkflowTicketPlan, type WorkflowStarter,
 } from '@nessie/schemas'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
+import { QueryState } from '../../components/shared/QueryState'
 import { TabBar } from '../../components/primitives/TabBar'
 import { useTabParam } from '../../navigation/useTabParam'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
@@ -49,7 +50,7 @@ export function useWorkflowV2() {
   }
   const [canManage, setCanManage] = useState<boolean>()
   const [params] = useSearchParams()
-  const [mode, setMode] = useTabParam('view', modes, 'team')
+  const [mode, setMode, , updateSearch] = useTabParam('view', modes, 'team')
   const [ticketId, setTicketId] = useState(params.get('ticket') ?? '')
   const [items, setItems] = useState<Item[]>([])
   const [draft, setDraft] = useState<Definition>(() => starterDraft(first))
@@ -105,23 +106,28 @@ export function useWorkflowV2() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const initialise = () => perform(async () => {
-      const { canManage: manage } = await call<{ canManage: boolean }>('workflow_capabilities_list')
-      setCanManage(manage)
-      if (manage) await refresh()
-      if (ticketId) await loadPlan(manage)
-      if (!manage) return
-      const requested = params.get('run')
-      if (requested) {
-        const row = await call<Execution>('workflow_run_get', { runId: requested })
-        const revision = await call<{ definitionId: string; version: number; graph: WorkflowGraphV2 }>(
-          'workflow_revision_get', { revisionId: row.revisionId })
-        const definition = await call<Definition>('workflow_get', { definitionId: revision.definitionId })
-        setDraft(definition)
-        setInstallation(row.installationId)
-        setRunId(row.id)
-        setExecution(row)
-      }
+    const { canManage: manage } = await call<{ canManage: boolean }>('workflow_capabilities_list')
+    if (manage) await refresh()
+    if (ticketId) await loadPlan(manage)
+    const requested = params.get('run')
+    if (manage && requested) {
+      const row = await call<Execution>('workflow_run_get', { runId: requested })
+      const revision = await call<{ definitionId: string }>('workflow_revision_get', { revisionId: row.revisionId })
+      const definition = await call<Definition>('workflow_get', { definitionId: revision.definitionId })
+      setDraft(definition)
+      setInstallation(row.installationId)
+      setRunId(row.id)
+      setExecution(row)
+    }
+    // A failed deep link must never leave the initial starter open for editing.
+    setCanManage(manage)
   })
+  const clearRun = () => {
+    setExecution(undefined)
+    setRunId('')
+    setBinding('{}')
+    if (params.has('run')) updateSearch(search => search.delete('run'))
+  }
   const switchTo = async (value: string) => {
     if (workflowStarters.includes(value as WorkflowStarter)) {
       const kind = value as WorkflowStarter
@@ -129,18 +135,14 @@ export function useWorkflowV2() {
       setDraft(starterDraft(kind))
     } else setDraft(await call<Definition>('workflow_get', { definitionId: value }))
     setInstallation(items.find(item => item.id === value)?.revisions[0]?.installations[0]?.id ?? '')
-    setBinding('{}')
-    setExecution(undefined)
-    setRunId('')
+    clearRun()
     setAdvanced(undefined)
     setPlan(undefined)
     setPreview(undefined)
   }
   const closeRun = () => {
-    setExecution(undefined)
     setInstallation(selected?.revisions[0]?.installations[0]?.id ?? '')
-    setRunId('')
-    setBinding('{}')
+    clearRun()
   }
   const save = async () => {
     if (!canManage || pinned) return
@@ -272,12 +274,21 @@ export function WorkflowV2Page() {
     items, pinned, published, installation, selected, chooseInstallation, graph, binding, setBinding,
     advanced, setAdvanced, runId, chooseRun, ticketId, chooseTicket, loadPlan, showUnits, setShowUnits, plan,
     save, issue, execution, closeRun, message, units, preview, revisions, changeDiagram, diagram, diagramDisabled,
-    publishDraft, install, start, accept, revoke, bind, refreshRun, loadRevision, control, decide } = useWorkflowV2()
+    publishDraft, install, start, accept, revoke, bind, refreshRun, loadRevision, control, decide, initialise } = useWorkflowV2()
+  if (canManage === undefined) {
+    return <div className="workflow-v2 flex h-full min-h-0 flex-col">
+      <ScreenHeader title={t('workflows')} />
+      <QueryState errorLabel={message} loadingLabel={t('loadingWorkflow')}
+        query={{ isLoading: busy || !message, isError: !!message, refetch: initialise }}>
+        {() => null}
+      </QueryState>
+    </div>
+  }
   return <div className="workflow-v2 flex h-full min-h-0 flex-col">
     <ScreenHeader title={t('workflows')} />
-    {canManage === undefined ? null : !canManage ? <p className="px-3">{t('editorV2.readOnly')}</p> : <TabBar ariaLabel={t('workflows')} items={modes.map(value => ({ value, label: t('v2.' + value) }))}
+    {!canManage ? <p className="px-3">{t('editorV2.readOnly')}</p> : <TabBar ariaLabel={t('workflows')} items={modes.map(value => ({ value, label: t('v2.' + value) }))}
       value={mode} onChange={value => { chooseMode(value) }} />}
-    {canManage !== undefined && <fieldset className="wf-bar" disabled={busy}>
+    <fieldset className="wf-bar" disabled={busy}>
       {!isTicket ? <>
         <select aria-label={t('workflows')} value={draft.id || starter} onChange={e => void perform(() => switchTo(e.target.value))}>
           {items.map(item => <option key={item.id} value={item.id}>{item.name}{item.revisions.some(r => r.installations.some(i => i.healthIssue)) ? ' ⚠' : ''}</option>)}
@@ -325,7 +336,7 @@ export function WorkflowV2Page() {
         ? JSON.stringify(isTicket ? plan : graph, null, 2) : undefined)}>{advanced === undefined ? t('advancedJson') : t('cancel')}</button>
       <button type="button" className="admin-button-primary" disabled={!!pinned || isTicket && !plan}
         onClick={() => void perform(save)}>{t('v2.save')}</button></>}
-    </fieldset>}
+    </fieldset>
     {!isTicket && issue && <p role="alert">{t(issue === 'destination' ? 'editorV2.destinationHealth' : 'editorV2.authHealth')}</p>}
     {!isTicket && execution?.installationId === installation && <fieldset className="wf-bar" disabled={busy}>
       <output>{t('v2.' + execution.status)}</output>
@@ -347,7 +358,7 @@ export function WorkflowV2Page() {
       })}
     </fieldset>}
     {message && <p className="max-h-20 overflow-auto px-3 text-sm" role="status">{message}</p>}
-    {canManage === undefined || (!canManage && !plan) ? null : advanced !== undefined && !pinned && canManage
+    {!canManage && !plan ? null : advanced !== undefined && !pinned && canManage
       ? <textarea aria-label={t('advancedJson')} className="min-h-0 flex-1 p-4 font-mono" value={advanced}
         onChange={e => setAdvanced(e.target.value)} />
       : units ? <WorkflowDiagramEditor key={'units' + units.plan.ticketId} units={units}

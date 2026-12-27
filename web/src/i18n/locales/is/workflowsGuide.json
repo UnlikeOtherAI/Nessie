@@ -135,7 +135,7 @@
   "failed": {
     "title": "Lagfærðu keyrslu sem mistókst eða var stöðvuð",
     "steps": [
-      "Veldu <strong>Hvað mistókst?</strong> á listanum yfir vinnuflæði, eða opnaðu keyrsluna úr uppsetningu hennar.",
+      "Veldu <strong>Hvað mistókst?</strong> á listanum yfir vinnuflæði, eða opnaðu keyrsluna úr uppsetningu hennar. Ef tengill á keyrslu eða áætlun verkbeiðni opnast ekki skaltu reyna aftur. Þegar þú lokar keyrslunni er auðkenni hennar fjarlægt úr vefslóðinni.",
       "Lestu villuna á keyrslunni og á skrefinu sem mistókst. <strong>Inntak</strong> og <strong>Úttak</strong> sýna það sem skrefið fékk og skilaði.",
       "Lagfærðu orsökina, veldu síðan <strong>Reyna aftur</strong>. Nessie ræsir nýja keyrslu og sýnir hvaða keyrsla hún er endurtekning á."
     ],

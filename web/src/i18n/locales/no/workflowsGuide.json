@@ -135,7 +135,7 @@
   "failed": {
     "title": "Rett en mislykket eller blokkert kjøring",
     "steps": [
-      "Velg <strong>Hva mislyktes?</strong> i arbeidsflytlisten, eller åpne kjøringen fra installasjonen.",
+      "Velg <strong>Hva mislyktes?</strong> i arbeidsflytlisten, eller åpne kjøringen fra installasjonen. Hvis en lenke til en kjøring eller en saksplan ikke åpnes, kan du prøve på nytt. Når du lukker kjøringen, fjernes ID-en fra nettleseradressen.",
       "Les feilen på kjøringen og på steget som mislyktes. <strong>Inndata</strong> og <strong>Utdata</strong> viser hva steget mottok og returnerte.",
       "Rett årsaken, og velg deretter <strong>Prøv igjen</strong>. Nessie starter en ny kjøring og viser hvilken kjøring den er et nytt forsøk på."
     ],

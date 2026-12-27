@@ -140,17 +140,19 @@ internal class AutoPlanModel(val session: AdminSession) {
 
     fun initialise() = perform {
         val manage = call("workflow_capabilities_list")["canManage"].yes
-        canManage = manage
         if (manage) refresh()
         if (ticket.isNotEmpty()) readPlan(manage)
         val requested = Auto.filled(session.query["run"])
-        if (!manage || requested == null) return@perform
-        val run = call("workflow_run_get", "runId" to requested)
-        val revision = call("workflow_revision_get", "revisionId" to run["revisionId"].text)
-        draft = drafted(call("workflow_get", "definitionId" to revision["definitionId"].text))
-        installation = run["installationId"].text
-        runId = run.id
-        execution = run
+        if (manage && requested != null) {
+            val run = call("workflow_run_get", "runId" to requested)
+            val revision = call("workflow_revision_get", "revisionId" to run["revisionId"].text)
+            draft = drafted(call("workflow_get", "definitionId" to revision["definitionId"].text))
+            installation = run["installationId"].text
+            runId = run.id
+            execution = run
+        }
+        // Until every requested read succeeds, keep Retry in place of the starter.
+        canManage = manage
     }
 
     // MARK: The team's workflows

@@ -135,7 +135,7 @@
   "failed": {
     "title": "Labot neizdevušos vai bloķētu palaišanu",
     "steps": [
-      "Darbplūsmu sarakstā izvēlieties <strong>Kas neizdevās?</strong> vai atveriet palaišanu no tās instalācijas.",
+      "Darbplūsmu sarakstā izvēlieties <strong>Kas neizdevās?</strong> vai atveriet palaišanu no tās instalācijas. Ja saite uz izpildi vai pieteikuma plānu neatveras, mēģiniet vēlreiz. Aizverot izpildi, tās ID tiek noņemts no adreses pārlūkā.",
       "Izlasiet kļūdu palaišanā un solī, kas neizdevās. <strong>Ievade</strong> un <strong>Izvade</strong> parāda, ko solis saņēma un ko atgrieza.",
       "Novērsiet cēloni un pēc tam izvēlieties <strong>Mēģināt vēlreiz</strong>. Nessie sāk jaunu palaišanu un parāda, kuras palaišanas mēģinājums tas ir."
     ],

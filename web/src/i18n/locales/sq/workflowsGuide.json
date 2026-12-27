@@ -135,7 +135,7 @@
   "failed": {
     "title": "Rregulloni një ekzekutim të dështuar ose të bllokuar",
     "steps": [
-      "Zgjidhni <strong>Çfarë dështoi?</strong> te lista e rrjedhave të punës, ose hapni ekzekutimin nga instalimi i tij.",
+      "Zgjidhni <strong>Çfarë dështoi?</strong> te lista e rrjedhave të punës, ose hapni ekzekutimin nga instalimi i tij. Nëse lidhja për një ekzekutim ose planin e një bilete nuk hapet, provo sërish. Kur mbyll ekzekutimin, ID-ja e tij hiqet nga adresa në shfletues.",
       "Lexoni gabimin te ekzekutimi dhe te hapi që dështoi. <strong>Hyrja</strong> dhe <strong>Dalja</strong> tregojnë çfarë mori dhe ktheu hapi.",
       "Rregulloni shkakun, pastaj zgjidhni <strong>Provo përsëri</strong>. Nessie nis një ekzekutim të ri dhe tregon cilit ekzekutim i është provë përsëri."
     ],

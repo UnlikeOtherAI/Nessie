@@ -135,7 +135,7 @@
   "failed": {
     "title": "Perbaiki eksekusi yang gagal atau terhambat",
     "steps": [
-      "Pilih <strong>Apa yang gagal?</strong> di daftar alur kerja, atau buka eksekusi dari instalasinya.",
+      "Pilih <strong>Apa yang gagal?</strong> di daftar alur kerja, atau buka eksekusi dari instalasinya. Jika tautan ke proses atau rencana tiket tidak terbuka, coba lagi. Saat Anda menutup proses, ID proses dihapus dari alamat di peramban.",
       "Baca galat pada eksekusi dan pada langkah yang gagal. <strong>Masukan</strong> dan <strong>Keluaran</strong> menampilkan apa yang diterima dan dikembalikan langkah itu.",
       "Perbaiki penyebabnya, lalu pilih <strong>Coba lagi</strong>. Nessie memulai eksekusi baru dan menampilkan eksekusi mana yang dicobanya ulang."
     ],
