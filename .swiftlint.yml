@@ -37,3 +37,4 @@ excluded:
   - .build
   - macos/.build
   - DerivedData
+  - mobile/ios-app/Generated

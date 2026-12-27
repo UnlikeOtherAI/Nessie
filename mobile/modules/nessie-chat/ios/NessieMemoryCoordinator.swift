@@ -91,6 +91,7 @@ final class NessieMemoryCoordinator {
     DrawingPictures.clearCache()
     FamilyArt.clearCache()
     ClientsOfflineRenderer.releaseContext()
+    DrawingOfflineRenderer.releaseContext()
     ChatVoiceProvisioner.clearRetry()
     ShakeReport.clear()
     URLCache.shared.removeAllCachedResponses()

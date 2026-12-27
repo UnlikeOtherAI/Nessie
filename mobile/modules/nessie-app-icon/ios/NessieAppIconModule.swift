@@ -1,41 +1,53 @@
+#if canImport(ExpoModulesCore)
 import ExpoModulesCore
+#endif
 import UIKit
 
-/// Switches the Home Screen icon between the dark default and the light
-/// alternative. The alternative is compiled into the asset catalog by
-/// `plugins/with-light-app-icon.js`; `nil` is the primary (dark) icon.
-public class NessieAppIconModule: Module {
+/// Switches the Home Screen icon between the dark default and the light alternative.
+@MainActor
+public enum NessieAppIcon {
     private static let lightIconName = "AppIconLight"
 
+    public static var isSupported: Bool { UIApplication.shared.supportsAlternateIcons }
+
+    public static var currentIcon: String {
+        UIApplication.shared.alternateIconName == lightIconName ? "light" : "dark"
+    }
+
+    public static func setIcon(_ icon: String) async throws -> String {
+        let name: String? = icon == "light" ? lightIconName : nil
+        guard UIApplication.shared.alternateIconName != name else { return icon }
+        try await UIApplication.shared.setAlternateIconName(name)
+        return icon
+    }
+}
+
+#if canImport(ExpoModulesCore)
+public class NessieAppIconModule: Module {
     public func definition() -> ModuleDefinition {
         Name("NessieAppIcon")
 
         Function("isSupported") { () -> Bool in
             Thread.isMainThread
-                ? UIApplication.shared.supportsAlternateIcons
-                : DispatchQueue.main.sync { UIApplication.shared.supportsAlternateIcons }
+                ? MainActor.assumeIsolated { NessieAppIcon.isSupported }
+                : DispatchQueue.main.sync { NessieAppIcon.isSupported }
         }
 
         Function("getIcon") { () -> String in
-            let name = Thread.isMainThread
-                ? UIApplication.shared.alternateIconName
-                : DispatchQueue.main.sync { UIApplication.shared.alternateIconName }
-            return name == Self.lightIconName ? "light" : "dark"
+            Thread.isMainThread
+                ? MainActor.assumeIsolated { NessieAppIcon.currentIcon }
+                : DispatchQueue.main.sync { NessieAppIcon.currentIcon }
         }
 
         AsyncFunction("setIcon") { (icon: String, promise: Promise) in
-            let name: String? = icon == "light" ? Self.lightIconName : nil
-            guard UIApplication.shared.alternateIconName != name else {
-                promise.resolve(icon)
-                return
-            }
-            UIApplication.shared.setAlternateIconName(name) { error in
-                if let error {
+            Task { @MainActor in
+                do {
+                    promise.resolve(try await NessieAppIcon.setIcon(icon))
+                } catch {
                     promise.reject("ERR_APP_ICON", error.localizedDescription)
-                } else {
-                    promise.resolve(icon)
                 }
             }
         }.runOnQueue(.main)
     }
 }
+#endif

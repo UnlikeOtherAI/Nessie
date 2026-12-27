@@ -78,7 +78,7 @@ final class HomeScreenController: UIHostingController<AnyView> {
       ) { [weak self] id, value in self?.actionHandler(id, value) }))
     navigationItem.backButtonDisplayMode = .minimal
     api.authorizationFailed = { [weak self] in self?.actionHandler("renew", "") }
-    starting = Task { [store] in await store.start() }
+    starting = Task { [weak store] in await store?.start() }
   }
 
   init(
@@ -113,7 +113,7 @@ final class HomeScreenController: UIHostingController<AnyView> {
     liveAPI.authorizationFailed = { [weak self] in self?.actionHandler("renew", "") }
     store.attach(api: liveAPI)
     starting?.cancel()
-    starting = Task { [store] in await store.start() }
+    starting = Task { [weak store] in await store?.start() }
   }
 
   @MainActor required dynamic init?(coder aDecoder: NSCoder) { fatalError("init(coder:) is not supported") }

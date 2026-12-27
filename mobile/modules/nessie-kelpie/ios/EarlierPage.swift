@@ -6,17 +6,17 @@ import Foundation
 /// app's own requests. Kelpie's store is kept apart from it (`KelpieWebsiteData`), in `WebsiteDataStore`. The files go
 /// without asking WebKit, which waits on the main thread for the system's Screen Time service, for as long as that
 /// takes to answer.
-enum EarlierPage {
+public enum EarlierPage {
     private static var cookies: [HTTPCookie] { HTTPCookieStorage.shared.cookies ?? [] }
 
     /// The domains a cookie is kept for.
-    static func sites() -> [String] { Set(cookies.map(\.domain)).sorted() }
+    public static func sites() -> [String] { Set(cookies.map(\.domain)).sorted() }
 
-    static func remove(_ sites: [String]) {
+    public static func remove(_ sites: [String]) {
         for cookie in cookies where sites.contains(cookie.domain) { HTTPCookieStorage.shared.deleteCookie(cookie) }
     }
 
-    static func removeFolders() throws {
+    public static func removeFolders() throws {
         let files = FileManager.default
         let library = try files.url(for: .libraryDirectory, in: .userDomainMask, appropriateFor: nil, create: false)
         let app = Bundle.main.bundleIdentifier ?? ""

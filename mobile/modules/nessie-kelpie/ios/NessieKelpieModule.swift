@@ -1,3 +1,4 @@
+#if canImport(ExpoModulesCore)
 import ExpoModulesCore
 import NessieKelpieHost
 
@@ -36,3 +37,4 @@ public final class NessieKelpieModule: Module {
         self.binding = nil
     }
 }
+#endif

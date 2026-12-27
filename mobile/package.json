@@ -5,6 +5,7 @@
   "main": "index.ts",
   "scripts": {
     "generate:clients-renderer": "node modules/nessie-chat/renderers/build.mjs",
+    "generate:drawing-renderer": "node modules/nessie-chat/renderers/build-drawing.mjs",
     "start": "expo start",
     "ios": "expo run:ios",
     "android": "expo run:android",

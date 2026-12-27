@@ -4,11 +4,13 @@ import UIKit
 /// The iPhone side of the LAN keyboard contract (v1). Status strings, never thrown errors, cross the bridge:
 /// ok, unpaired (401: the computer removed this phone), unreachable, untrusted (certificate mismatch),
 /// denied (local network access declined), code (pairing code refused), mismatch, rejected.
-actor ComputerLink {
+public actor ComputerLink {
     private static let keys: Set<String> = ["enter", "backspace", "tab", "escape"]
     private var client: PinnedClient?
 
-    func discover(seconds: TimeInterval) async -> [String: Any] {
+    public init() {}
+
+    public func discover(seconds: TimeInterval) async -> [String: Any] {
         let found = await ComputerBrowser.browse(seconds: seconds, only: nil)
         var unique: [String: [String: Any]] = [:]
         for computer in found.computers where unique[computer.id] == nil {
@@ -20,13 +22,13 @@ actor ComputerLink {
     }
 
     /// The certificate fingerprint a computer presents, so the person can compare it before typing a code.
-    func probe(host: String, port: Int) async -> String? {
+    public func probe(host: String, port: Int) async -> String? {
         let probe = PinnedClient(host: host, port: port, fingerprint: nil)
         _ = try? await probe.send("GET", "/v1/hello", token: nil, body: nil)
         return probe.trust.seen
     }
 
-    func pair(host: String, port: Int, id: String, fingerprint: String, code: String) async -> [String: Any] {
+    public func pair(host: String, port: Int, id: String, fingerprint: String, code: String) async -> [String: Any] {
         let candidate = PinnedClient(host: host, port: port, fingerprint: fingerprint)
         let deviceName = await MainActor.run { UIDevice.current.name }
         let response: LinkResponse
@@ -53,13 +55,13 @@ actor ComputerLink {
         return ["status": "ok", "name": name]
     }
 
-    func paired() -> [String: Any]? {
+    public func paired() -> [String: Any]? {
         guard let pairing = ComputerLinkStore.load() else { return nil }
         return ["id": pairing.id, "name": pairing.name]
     }
 
     /// Finds the paired computer by its advertised id (its address can change), then the last address.
-    func connect() async -> [String: Any] {
+    public func connect() async -> [String: Any] {
         guard var pairing = ComputerLinkStore.load() else { client = nil; return ["status": "unpaired"] }
         let found = await ComputerBrowser.browse(seconds: 3, only: pairing.id)
         var addresses = found.computers.map { ($0.host, $0.port) }
@@ -85,17 +87,17 @@ actor ComputerLink {
         return ["status": found.denied ? "denied" : "unreachable"]
     }
 
-    func type(_ text: String) async -> String {
+    public func type(_ text: String) async -> String {
         guard !text.isEmpty else { return "rejected" }
         return await deliver("/v1/type", ["text": text])
     }
 
-    func key(_ key: String) async -> String {
+    public func key(_ key: String) async -> String {
         guard Self.keys.contains(key) else { return "rejected" }
         return await deliver("/v1/key", ["key": key])
     }
 
-    func forget() {
+    public func forget() {
         client = nil
         ComputerLinkStore.forget()
     }

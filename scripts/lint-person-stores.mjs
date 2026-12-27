@@ -86,6 +86,12 @@ export const STORES = [
   ['mobile/modules/nessie-dictation/ios/KeyboardHandoff.swift', 1, 'phone'],
   ['mobile/modules/nessie-dictation/ios/NessieDictationModule.swift', 2, 'phone'],
   ['mobile/modules/nessie-phone-keyboard/ios/ComputerLinkStore.swift', 1, 'phone'],
+  ['mobile/modules/nessie-kelpie/ios/EarlierPage.swift', 1, 'session'],
+
+  // Pure-native iOS shell storage: person-scoped keys cleared by `forgetPerson`, legacy RN AsyncStorage migrated once.
+  ['mobile/ios-app/Sources/Core/Storage/AppPersistence.swift', 2, 'person'],
+  // On-device Parakeet TDT speech model weights (no user text; dictation transcripts live in NessieDictationCore).
+  ['mobile/ios-app/Sources/Core/Dictation/DictationModelStore.swift', 1, 'device'],
 
   [`${CHAT_ANDROID}PersonStore.kt`, 2, 'person'],
   // Where an earlier version kept a file. It is only read from there.
@@ -151,8 +157,8 @@ const OPENS = {
 }
 const languageOf = file => ({ '.swift': 'swift', '.kt': 'kt', '.ts': 'ts', '.tsx': 'ts' })[path.extname(file)] ?? null
 
-const SOURCES = ['mobile/src', 'mobile/modules', 'mobile/plugins', 'packages/mobile-ui/ios/Sources',
-  'packages/mobile-ui/android', 'packages/mobile-ui/src']
+const SOURCES = ['mobile/src', 'mobile/modules', 'mobile/plugins', 'mobile/ios-app/Sources',
+  'packages/mobile-ui/ios/Sources', 'packages/mobile-ui/android', 'packages/mobile-ui/src']
 const SKIPPED = new Set(['node_modules', 'Pods', 'build', 'dist', 'test', 'tests', 'gallery-app', '.gradle'])
 
 /** How many lines of a source open storage. A comment is no use of it. */

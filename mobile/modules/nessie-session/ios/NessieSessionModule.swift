@@ -1,4 +1,6 @@
+#if canImport(ExpoModulesCore)
 import ExpoModulesCore
+#endif
 import os
 import UIKit
 
@@ -29,7 +31,7 @@ extension SessionAuthority {
 }
 
 extension SecretKeep {
-  fileprivate static let shared = SecretKeep(now: { Date() }, store: {
+  public static let shared = SecretKeep(now: { Date() }, store: {
     guard let origins = SessionAuthority.shared.bearers.origins else {
       throw SessionFailure(code: "NOT_CONFIGURED")
     }
@@ -56,6 +58,7 @@ private final class BackgroundTime {
   }
 }
 
+#if canImport(ExpoModulesCore)
 struct SessionOptions: Record {
   @Field var apiOrigin = ""
   @Field var adminOrigin = ""
@@ -207,3 +210,4 @@ public final class NessieSessionModule: Module {
     return Exception(name: "NessieSession", description: code, code: code)
   }
 }
+#endif

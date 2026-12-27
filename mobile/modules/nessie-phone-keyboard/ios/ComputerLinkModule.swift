@@ -1,3 +1,4 @@
+#if canImport(ExpoModulesCore)
 import ExpoModulesCore
 
 public class ComputerLinkModule: Module {
@@ -32,3 +33,4 @@ public class ComputerLinkModule: Module {
         }
     }
 }
+#endif

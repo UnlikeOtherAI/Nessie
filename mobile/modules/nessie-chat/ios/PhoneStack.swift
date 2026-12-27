@@ -122,27 +122,6 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     // Drop cached menu models that are not currently visible on screen.
     let activeMenuOwners = Set(screens.compactMap { ($0 as? MenuScreenController)?.menuOwner })
     core.menus = core.menus.filter { activeMenuOwners.contains($0.key) }
-    // Replace buried navigation stack controllers with lightweight stubs so their SwiftUI graphs free immediately.
-    if background, screens.count > 1, core.placed.count == screens.count, let top = screens.last {
-      let entryByKey = Dictionary(uniqueKeysWithValues: core.entries.map { ($0.key, $0) })
-      let stubbed: [CoreStack.Placed] = core.placed.map { placed in
-        if placed.screen === top || placed.screen is DeferredStackScreenController { return placed }
-        if placed.screen !== core.home { CoreStack.dispose(placed.screen) }
-        let address = entryByKey[placed.key]?.address ?? ""
-        let stub = core.keep(
-          DeferredStackScreenController(
-            key: placed.key, address: address, title: placed.screen.navigationItem.title, palette: palette
-          ),
-          for: placed.key
-        )
-        return (placed.key, stub)
-      }
-      core.placed = stubbed
-      screens = stubbed.map(\.screen)
-      if navigation.transitionCoordinator == nil {
-        navigation.setViewControllers(screens, animated: false)
-      }
-    }
     if let home = core.home {
       if !screens.contains(where: { $0 === home }) && pad?.homeController !== home {
         home.dispose()

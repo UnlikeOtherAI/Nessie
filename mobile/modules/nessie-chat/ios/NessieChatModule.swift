@@ -1,4 +1,6 @@
+#if canImport(ExpoModulesCore)
 import ExpoModulesCore
+#endif
 #if canImport(NessieSession)
 // The probe apps (mobile/test) share the rest of this file and are built without the session module.
 import NessieSession
@@ -7,6 +9,7 @@ import os
 import SwiftUI
 import UIKit
 
+#if canImport(ExpoModulesCore)
 public final class NessieChatModule: Module {
   private func admit(_ grant: [String: String], origin: String) {
     DispatchQueue.main.async {
@@ -134,6 +137,7 @@ public final class NessieChatModule: Module {
     }
   }
 }
+#endif
 
 private struct OpenMessagePresenter: EnvironmentKey {
   static let defaultValue: (String) -> Void = { _ in }
@@ -145,7 +149,7 @@ extension EnvironmentValues {
   }
 }
 
-private struct NativeDestination: View {
+struct NativeDestination: View {
   @ObservedObject var registry = ChatSessions.shared
   let owner: String
   let action: (String, String) -> Void
@@ -236,7 +240,7 @@ final class NativeChatSheetController<Content: View>: UIHostingController<Conten
 
 /// The admitted creation session owns the sheet even when its underlying React view changes.
 @MainActor
-private final class ChatCreationPresenter: NSObject, UIAdaptivePresentationControllerDelegate {
+final class ChatCreationPresenter: NSObject, UIAdaptivePresentationControllerDelegate {
   private static var active: ChatCreationPresenter?
   /// Tracks a dismissed owner until retired so theme/token renewals do not reopen it without retaining the presenter.
   private static var consumedOwner: String?
@@ -324,6 +328,7 @@ private final class ChatCreationPresenter: NSObject, UIAdaptivePresentationContr
   }
 }
 
+#if canImport(ExpoModulesCore)
 final class ChatSurfaceView: ExpoView {
   let onAction = EventDispatcher()
   let palette = ChatPalette(values: ChannelsHomeCache.shared.readStartupPalette())
@@ -410,6 +415,7 @@ final class ChatSurfaceView: ExpoView {
       }))
   }
 }
+#endif
 
 private final class ChatBundleMarker {}
 let nativeStrings =
@@ -419,7 +425,7 @@ let localizedChat = OSAllocatedUnfairLock(
   initialState: ChatLocalization(language: "en-GB", resources: nativeStrings))
 
 @discardableResult
-private func updateChatPalette(_ palette: ChatPalette, _ values: [String: String]) -> Bool {
+func updateChatPalette(_ palette: ChatPalette, _ values: [String: String]) -> Bool {
   guard palette.values != values else { return false }
   localizedChat.withLock { copy in
     if let language = values["language"], language != copy.language {

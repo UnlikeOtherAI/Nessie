@@ -17,7 +17,7 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const REPO_ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
-const ROOTS = ['mobile/modules', 'packages/mobile-ui/ios']
+const ROOTS = ['mobile/modules', 'mobile/ios-app', 'packages/mobile-ui/ios']
 const STARTS = new Set(['task', 'onAppear'])
 
 /** The same text with comments and the words inside strings blanked, so braces can be counted. */
@@ -122,7 +122,7 @@ export const silentLoaders = (source) => {
 
 const swiftFiles = (folder) => fs.readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
   const at = path.join(folder, entry.name)
-  if (entry.isDirectory()) return ['node_modules', 'Pods', '.build'].includes(entry.name) ? [] : swiftFiles(at)
+  if (entry.isDirectory()) return ['node_modules', 'Pods', '.build', 'Generated'].includes(entry.name) ? [] : swiftFiles(at)
   return entry.name.endsWith('.swift') ? [at] : []
 })
 

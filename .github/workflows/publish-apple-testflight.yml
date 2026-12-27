@@ -75,18 +75,19 @@ jobs:
     name: Build and submit iOS
     needs: preflight
     if: ${{ inputs.publish && (inputs.platform == 'ios' || inputs.platform == 'both') }}
-    runs-on: ubuntu-latest
+    runs-on: macos-15
     environment: app-store-production
     env:
-      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      APP_STORE_CONNECT_API_KEY_ID: ${{ vars.APP_STORE_CONNECT_API_KEY_ID }}
+      APP_STORE_CONNECT_API_ISSUER_ID: ${{ vars.APP_STORE_CONNECT_API_ISSUER_ID }}
+      APP_STORE_CONNECT_API_KEY_P8_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8_BASE64 }}
+      IOS_GOOGLE_SERVICES_PLIST_BASE64: ${{ secrets.IOS_GOOGLE_SERVICES_PLIST_BASE64 }}
+      APPLE_TEAM_ID: 23B7GTLBN7
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           submodules: recursive
-
-      - name: Require Expo access token
-        run: test -n "$EXPO_TOKEN"
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -97,18 +98,57 @@ jobs:
           node-version: 22
           cache: pnpm
 
-      - name: Setup Expo and EAS
-        uses: expo/expo-github-action@v8
-        with:
-          eas-version: latest
-          token: ${{ env.EXPO_TOKEN }}
-
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
 
-      - name: Trigger build and App Store Connect submission
-        working-directory: mobile
-        run: eas build --platform ios --profile production --auto-submit --non-interactive --no-wait
+      - uses: ./.github/actions/setup-kelpie-apple
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Prepare Firebase plist
+        run: |
+          if [ -n "$IOS_GOOGLE_SERVICES_PLIST_BASE64" ]; then
+            printf %s "$IOS_GOOGLE_SERVICES_PLIST_BASE64" | base64 --decode > mobile/GoogleService-Info.plist
+          fi
+
+      - name: Generate and archive pure-native iOS app
+        run: |
+          set -euo pipefail
+          pnpm --filter @nessie/mobile run build:packages
+          node mobile/ios-app/generate.mjs
+          KEY_PATH="$RUNNER_TEMP/AuthKey_${APP_STORE_CONNECT_API_KEY_ID}.p8"
+          printf %s "$APP_STORE_CONNECT_API_KEY_P8_BASE64" | base64 --decode > "$KEY_PATH"
+          chmod 600 "$KEY_PATH"
+          xcodebuild archive \
+            -project mobile/ios-app/Generated/Nessie.xcodeproj \
+            -scheme Nessie \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Nessie.xcarchive" \
+            -skipPackagePluginValidation \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$APP_STORE_CONNECT_API_KEY_ID" \
+            -authenticationKeyIssuerID "$APP_STORE_CONNECT_API_ISSUER_ID"
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>teamID</key><string>${APPLE_TEAM_ID}</string>
+            <key>destination</key><string>upload</string>
+            <key>signingStyle</key><string>automatic</string>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/Nessie.xcarchive" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$APP_STORE_CONNECT_API_KEY_ID" \
+            -authenticationKeyIssuerID "$APP_STORE_CONNECT_API_ISSUER_ID"
 
   macos:
     name: Build and submit macOS

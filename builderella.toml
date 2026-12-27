@@ -355,12 +355,18 @@ cpu = 2
 memory = "2GiB"
 timeout = "60m"
 inputs = [
-  "admin/src/i18n/locales", "mobile/modules", "mobile/src", "mobile/test", "packages",
+  ".swiftlint.yml", "admin/src/i18n/locales", "mobile/ios-app/Sources", "mobile/ios-app/Tests",
+  "mobile/modules", "mobile/src", "mobile/test", "packages",
 ]
 
 [[recipes.mobile-ios.steps]]
 name = "typecheck"
 run = "node mobile/test/ios-module/run.mjs"
+
+[[recipes.mobile-ios.steps]]
+name = "ios-app-core"
+needs = ["typecheck"]
+run = "node mobile/test/ios-app-core/run.mjs"
 
 [[recipes.mobile-ios.steps]]
 name = "session"
@@ -384,7 +390,7 @@ run = "node mobile/test/ios-logic.mjs"
 # ---------------------------------------------------------------------------
 
 [recipes.mobile-ios-app]
-description = "Builds the whole iOS app for the simulator, pods and JavaScript included"
+description = "Builds the pure-native Swift iOS app for the simulator"
 artifacts = [".artifacts/ios-app/Nessie.app.zip"]
 hosts = ["macos-aarch64"]
 requires = ["xcode>=16"]

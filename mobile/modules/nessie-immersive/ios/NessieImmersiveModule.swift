@@ -1,41 +1,21 @@
+#if canImport(ExpoModulesCore)
 import ExpoModulesCore
+#endif
 import UIKit
 
-/// The main scene supplies the window only while UIKit reports a hinge.
-public class NessieImmersiveModule: Module {
-    @MainActor private static weak var duoWindow: UIWindow?
-    @MainActor private static var onDuoWindowChange: (() -> Void)?
+/// Foldable inner-display geometry shared by both the Expo module and the pure-native iOS shell.
+@MainActor
+public enum NessieDuoDisplay {
+    private static weak var duoWindow: UIWindow?
+    public static var onChange: (() -> Void)?
 
-    @MainActor public static func setDuoWindow(_ window: UIWindow?) {
+    public static func setDuoWindow(_ window: UIWindow?) {
         guard duoWindow !== window else { return }
         duoWindow = window
-        onDuoWindowChange?()
+        onChange?()
     }
 
-    public func definition() -> ModuleDefinition {
-        Name("NessieImmersive")
-        Events("onDuoWindowChange")
-
-        OnStartObserving {
-            Task { @MainActor in
-                Self.onDuoWindowChange = { [weak self] in self?.sendEvent("onDuoWindowChange", [:]) }
-                Self.onDuoWindowChange?()
-            }
-        }
-
-        OnStopObserving {
-            Task { @MainActor in Self.onDuoWindowChange = nil }
-        }
-
-        Function("getDuoLayout") { () -> [String: Double]? in
-            if Thread.isMainThread {
-                return MainActor.assumeIsolated { Self.duoLayout() }
-            }
-            return DispatchQueue.main.sync { Self.duoLayout() }
-        }
-    }
-
-    @MainActor private static func duoLayout() -> [String: Double]? {
+    public static func duoLayout() -> [String: Double]? {
         guard #available(iOS 27.1, *), let window = duoWindow else { return nil }
         let bounds = window.bounds
         let margins = window.edgeInsets(for: .safeArea(cornerAdaptation: .horizontal))
@@ -59,3 +39,35 @@ public class NessieImmersiveModule: Module {
         return ["left": Double(leading), "right": Double(trailing), "railTop": Double(railTop)]
     }
 }
+
+#if canImport(ExpoModulesCore)
+/// The main scene supplies the window only while UIKit reports a hinge.
+public class NessieImmersiveModule: Module {
+    @MainActor public static func setDuoWindow(_ window: UIWindow?) {
+        NessieDuoDisplay.setDuoWindow(window)
+    }
+
+    public func definition() -> ModuleDefinition {
+        Name("NessieImmersive")
+        Events("onDuoWindowChange")
+
+        OnStartObserving {
+            Task { @MainActor in
+                NessieDuoDisplay.onChange = { [weak self] in self?.sendEvent("onDuoWindowChange", [:]) }
+                NessieDuoDisplay.onChange?()
+            }
+        }
+
+        OnStopObserving {
+            Task { @MainActor in NessieDuoDisplay.onChange = nil }
+        }
+
+        Function("getDuoLayout") { () -> [String: Double]? in
+            if Thread.isMainThread {
+                return MainActor.assumeIsolated { NessieDuoDisplay.duoLayout() }
+            }
+            return DispatchQueue.main.sync { NessieDuoDisplay.duoLayout() }
+        }
+    }
+}
+#endif

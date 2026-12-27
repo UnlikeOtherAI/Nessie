@@ -36,6 +36,8 @@ struct ChannelBrowserResting: View {
             .clipped()
         }
         .buttonStyle(.plain).disabled(open == nil).accessibilityLabel(L("Open browser"))
+      } else {
+        LoadStandIn()
       }
       if let tab {
         VStack(alignment: .leading, spacing: NessieSpace.s4) {
