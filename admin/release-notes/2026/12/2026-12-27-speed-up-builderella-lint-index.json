@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Start Builderella lint checks sooner",
+  "changes": ["The lint recipe indexes file paths without hashing every source file before checks can start."]
+}
