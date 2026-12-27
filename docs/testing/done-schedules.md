@@ -50,7 +50,12 @@ States, each photographed:
   list, a reload staying on the page with the chosen size, no unpaged read
   without `state=live`, no per-row delivery read, and (in `AgentScheduleTab`)
   the pager in view however far the body scrolls.
-- **A member.** Told who manages the agent's triggers; nothing is requested.
+- **A member without a DM** (`member`). The agent page checks access. The
+  server refuses the live, activity and done reads. Only the owner or admin
+  notice appears. In a shared room (`member-room`) no trigger read is made.
+- **A member with a DM** (`member-empty`, `member-dm`). An empty result
+  offers to ask the agent for a schedule. A live schedule and a done one-off
+  each open their own page. Neither offers management controls.
 - **Their own Personal Assistant.** Read-only rows, done rows that do not open,
   **Add an “Email received” trigger**, and no link to Automations.
 - **A conversation's Triggers tab.** The done read carries `threadId`, and

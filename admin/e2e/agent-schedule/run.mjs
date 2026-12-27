@@ -93,6 +93,24 @@ const top = async (locator) => (await locator.first().boundingBox())?.y ?? Numbe
 const noPrimaryButton = async (page, label) =>
   assert.equal(await page.locator('.admin-button-primary').count(), 0, `${label}: no primary button`)
 
+const memberPanel = async (page, label) => {
+  assert.equal(await page.getByTestId('agent-trigger-create').count(), 0, `${label}: no trigger editor`)
+  assert.equal(await page.getByTestId('agent-trigger-automations').count(), 0, `${label}: no admin inventory`)
+  assert.equal(await liveRows(page).getByRole('button').count(), 0, `${label}: no row actions`)
+  const { posted, reads } = await state(page)
+  assert.deepEqual(posted, [], `${label}: no writes`)
+  return reads.filter(path => path.includes('/triggers'))
+}
+
+const refusedPanel = async (page, label) => {
+  await page.getByText('Only an organisation owner or admin can see and change what wakes Ondrej CTO.', { exact: true })
+    .waitFor()
+  assert.equal(await liveRows(page).count(), 0)
+  assert.equal(await doneTable(page).count(), 0)
+  assert.equal(await page.getByTestId('agent-trigger-ask').count(), 0)
+  return memberPanel(page, label)
+}
+
 const scenarios = {
   empty: async (page, label) => {
     await page.getByText('Ondrej CTO has no triggers yet.', { exact: true }).waitFor()
@@ -132,11 +150,27 @@ const scenarios = {
     await noPrimaryButton(page, label)
   },
   member: async (page, label) => {
-    await page.getByText('Only an organisation owner or admin can see and change what wakes Ondrej CTO.', { exact: true })
-      .waitFor()
+    const reads = await refusedPanel(page, label)
+    assert.ok(reads.includes(`/api/v1/workflows/agents/${AGENT_ID}/triggers?state=live`),
+      `${label}: the agent page checks for the member’s own schedules`)
+    assert.ok(reads.every(path => path.startsWith(`/api/v1/workflows/agents/${AGENT_ID}/triggers`)))
+  },
+  'member-room': async (page, label) => {
+    assert.deepEqual(await refusedPanel(page, label), [], `${label}: no trigger read for a shared room`)
+  },
+  'member-empty': async (page, label) => {
+    await page.getByText('Ondrej CTO has no triggers yet.', { exact: true }).waitFor()
     assert.equal(await liveRows(page).count(), 0)
-    const reads = (await state(page)).reads
-    assert.ok(reads.every((path) => !path.includes('/triggers')), `${label}: nothing is asked that would be refused`)
+    assert.equal(await doneTable(page).count(), 0)
+    await page.getByRole('button', { name: 'Ask Ondrej CTO for a new schedule', exact: true }).waitFor()
+    await memberPanel(page, label)
+  },
+  'member-dm': async (page, label) => {
+    await doneTable(page).getByRole('button', { name: `Open ${FIRST_DONE}`, exact: true }).waitFor()
+    await liveRows(page).getByRole('link', { name: 'Morning delivery check', exact: true }).waitFor()
+    assert.equal(await liveRows(page).count(), 1)
+    assert.equal(await doneRows(page).count(), 1)
+    await memberPanel(page, label)
   },
   'pa-member': async (page, label) => {
     await doneTable(page).waitFor()

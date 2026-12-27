@@ -1,4 +1,4 @@
-import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { lazy, Suspense, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -25,7 +25,10 @@ import '../../src/styles.css'
  *   ?scenario=live          live triggers only
  *   ?scenario=mixed         live schedules and a few done one-offs
  *   ?scenario=paged         live schedules and 63 done one-offs
- *   ?scenario=member        somebody who does not manage the organisation
+ *   ?scenario=member        member without a direct conversation with this agent
+ *   ?scenario=member-empty  member with a direct conversation and no triggers
+ *   ?scenario=member-dm     member with live and done schedules in their own DM
+ *   ?scenario=member-room   member viewing a shared room
  *   ?scenario=pa-member     the same person on their own Personal Assistant
  *   ?scenario=conversation  an agent conversation's Triggers tab (one thread)
  *   ?scenario=automations   Automations › Schedules and triggers (`&status=done` for its Done filter)
@@ -48,7 +51,8 @@ const THREAD_ID = '61000000-0000-4000-8000-000000000003'
 const OTHER_THREAD_ID = '61000000-0000-4000-8000-000000000004'
 const MEMBER = '60000000-0000-4000-8000-000000000620'
 
-installTriggerPageSession(scenario === 'member' || scenario === 'pa-member' ? 'author' : params.get('viewer') ?? 'owner')
+const member = ['member', 'member-empty', 'member-dm', 'member-room', 'pa-member'].includes(scenario)
+installTriggerPageSession(member ? 'author' : params.get('viewer') ?? 'owner')
 
 const agent = {
   agentKind: 'shared', channelIds: [CHANNEL_ID], id: AGENT_ID, name: 'Ondrej CTO', role: 'Engineering lead',
@@ -67,7 +71,7 @@ const trigger = (n: number, overrides: Partial<AgentTriggerRecord>): AgentTrigge
   id: id(n), status: 'active', targetChannelId: CHANNEL_ID, targetThreadId: THREAD_ID, type: 'scheduled',
   updatedAt: new Date(Date.UTC(2026, 9, 31, 2, 38, 4)).toISOString(), ...overrides,
 } as AgentTriggerRecord)
-const author = onPersonalAssistant ? { createdByUserId: MEMBER } : {}
+const author = onPersonalAssistant || scenario === 'member-dm' ? { createdByUserId: MEMBER } : {}
 
 const LIVE: AgentTriggerRecord[] = [
   trigger(1, { name: 'Morning delivery check', description: 'Summarise overnight tickets and failing builds.',
@@ -107,8 +111,10 @@ const MANY = Array.from({ length: 63 }, (_, index) =>
   done(index, `One-off reminder ${index + 1}`, index % 9 === 4 ? 'failed' : index % 13 === 7 ? 'cancelled' : 'completed'))
 
 const SHOWS_FEW = ['mixed', 'pa-member', 'conversation', 'automations', 'trigger-page']
-const liveRows = scenario === 'empty' || scenario === 'member' ? [] : LIVE
-const doneRows = SHOWS_FEW.includes(scenario) ? FEW : scenario === 'paged' ? MANY : []
+const liveRows = scenario === 'member-dm' ? LIVE.slice(0, 1)
+  : ['empty', 'member', 'member-empty', 'member-room'].includes(scenario) ? [] : LIVE
+const doneRows = scenario === 'member-dm' ? FEW.slice(0, 1)
+  : SHOWS_FEW.includes(scenario) ? FEW : scenario === 'paged' ? MANY : []
 const everyRow = [...liveRows, ...doneRows.map((row) => row.trigger)]
 // The done one-off whose page `trigger-page` opens: the agent's own, or the editor's.
 const retryActions = params.get('actions') === 'retry'
@@ -128,9 +134,20 @@ const fixture = { location: '' as string, posted: [] as { body: unknown; path: s
   releaseFire: () => releaseFire() }
 ;(window as unknown as { __agentScheduleFixture: typeof fixture }).__agentScheduleFixture = fixture
 
-const get = async (path: string) => {
+// The agent page learns whether a member has a DM from the server. All
+// three lists share holderForRead. An empty success means access was granted.
+const readUrl = (path: string) => {
   fixture.reads.push(path)
   const url = new URL(path, location.origin)
+  const triggers = `/api/v1/workflows/agents/${subject.id}/triggers`
+  if (scenario === 'member' && [triggers, `${triggers}/activity`, `${triggers}/done`].includes(url.pathname)) {
+    throw new ApiClientError('Owner or admin access required', 'FORBIDDEN', 403)
+  }
+  return url
+}
+
+const get = async (path: string) => {
+  const url = readUrl(path)
   const route = url.pathname
   if (route === `/api/v1/workflows/agents/${subject.id}/triggers`) {
     // Before the split read, the panel asked for the whole list at once.
@@ -165,8 +182,7 @@ const client = {
   get: retryActions ? async (path: string) => structuredClone(await get(path)) : get,
   // What `GET /api/v1/workflows/agents/:agentId/triggers/done` answers: a bounded page, newest first, with a total.
   getPage: async (path: string) => {
-    fixture.reads.push(path)
-    const url = new URL(path, location.origin)
+    const url = readUrl(path)
     // What `GET /api/v1/workflows/triggers?index=1` answers: On, Turned off and Error leave a
     // done one-off out, and Done is a filter of its own.
     if (url.pathname === '/api/v1/workflows/triggers') {
@@ -228,7 +244,7 @@ const AgentScheduleTab = lazy(async () => ({
 const Scenario = () => {
   // The agent page's own frame: a full-height column whose body scrolls.
   const framed = (body: ReactNode) => <div className="flex h-dvh min-h-0 flex-col">{body}</div>
-  if (scenario === 'conversation' || scenario === 'pa-member') {
+  if (scenario === 'conversation' || scenario === 'pa-member' || scenario === 'member-room') {
     return <div className="p-5"><AgentTriggerPanel agent={subject} channelId={CHANNEL_ID} threadId={THREAD_ID} /></div>
   }
   return host === 'tab'
