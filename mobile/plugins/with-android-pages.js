@@ -19,10 +19,10 @@ project(':${name}').projectDir = new File(rootDir, '${folder}')
   return mod
 })
 
-// Every screen is Kotlin in one module. Expo's 2 GiB is not enough to compile it, and Kotlin's own process
-// takes that limit over unless it is given one.
+// Every screen is Kotlin in one module, and R8 full-mode shrinking runs inside Gradle's JVM.
+// Expo's 2 GiB default OOMs R8, and Kotlin's daemon takes its own limit unless given one.
 const memory = {
-  'org.gradle.jvmargs': '-Xmx3072m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8',
+  'org.gradle.jvmargs': '-Xmx6144m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8',
   'kotlin.daemon.jvmargs': '-Xmx4096m -XX:MaxMetaspaceSize=1024m',
 }
 function setMemory(properties) {

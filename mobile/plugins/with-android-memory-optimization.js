@@ -186,7 +186,12 @@ android {
             pickFirsts += ['**/libonnxruntime.so']
         }
         resources {
-            excludes += ['**/*.dll', '**/*.jnilib', 'META-INF/versions/9/OSGI-INF/MANIFEST.MF']
+            excludes += [
+                '**/*.dll',
+                '**/*.jnilib',
+                'META-INF/versions/9/OSGI-INF/MANIFEST.MF',
+                'META-INF/services/reactor.blockhound.integration.BlockHoundIntegration',
+            ]
         }
     }
 }
