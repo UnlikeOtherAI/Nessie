@@ -23,7 +23,7 @@ const fixture = () => {
     columns: [{ id: ids.column, boardId: id, category: 'todo', name: 'To do', systemNameKey: null, position: 0, stateBindings: [] }],
   })
   return {
-    calls, sourceCalls,
+    calls, sourceCalls, unhandled: base.unhandled,
     respond: async (route, request) => {
       const url = new URL(request.url())
       const json = (data) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data }) })
@@ -110,7 +110,13 @@ for (const viewport of ['desktop', 'phone']) {
       const { page, errors } = await context.newPage()
       try {
         await page.goto(adminUrl + settings)
-        await page.getByRole('button', { name: 'Delete board', exact: true }).click()
+        try {
+          await page.getByRole('button', { name: 'Delete board', exact: true }).click()
+        } catch (error) {
+          const headings = await page.getByRole('heading').allTextContents()
+          throw new Error(JSON.stringify({ viewport, action, path: new URL(page.url()).pathname,
+            headings, errors, unhandled: fixtures.unhandled.map(({ pathname }) => pathname) }), { cause: error })
+        }
         const choice = page.getByLabel('What should happen to the tickets?')
         await choice.selectOption(action)
         if (action === 'move') {
@@ -161,18 +167,20 @@ for (const viewport of ['desktop', 'phone']) {
     const context = await openViewportContext(browser, { name: viewport, route: fixtures.respond, token: 'board-source-home-test' })
     const { page, errors } = await context.newPage()
     try {
-      await page.goto(`${adminUrl}/projects/${ids.project}/settings?section=sources`)
+      await page.goto(`${adminUrl}${settings}?tab=sources`)
       await page.getByRole('button', { name: 'Connect a source', exact: true }).click()
       const dialog = page.getByRole('dialog', { name: 'Connect a source', exact: true })
-      await dialog.getByLabel('What to bring in').selectOption('qa')
       const submit = dialog.getByRole('button', { name: 'Add source', exact: true })
-      assert.equal(await submit.isDisabled(), true, 'an import needs an explicit destination')
-      await dialog.getByLabel('Destination board').selectOption(ids.localBoard)
+      assert.equal(await submit.isDisabled(), true, 'choose what to bring in before adding a source')
+      await dialog.getByLabel('What to bring in').selectOption('qa')
+      assert.equal(await dialog.getByLabel('Destination board').count(), 0, 'settings already identify the board')
       await page.screenshot({ path: resolve(screenshots, `${viewport}-source-destination.png`), fullPage: true })
       await submit.click()
       await dialog.waitFor({ state: 'hidden' })
       assert.equal(fixtures.sourceCalls.length, 1)
-      assert.equal(fixtures.sourceCalls[0].boardId, ids.localBoard)
+      assert.deepEqual(fixtures.sourceCalls[0], {
+        boardId: ids.localBoard, connectionId: ids.connection, container: { teamId: 'qa' }, name: 'QA team',
+      })
       assert.deepEqual(errors, [])
     } finally { await context.close() }
   } finally { await browser.close() }

@@ -2,9 +2,12 @@
 // real router and React Query facades, while provider sync itself stays an API
 // contract concern. The names make an accidental KiloMayo fixture impossible.
 
+import { DeepTestProjectsResponseSchema, MeResponseSchema, TeamDirectoryRecordSchema } from '@nessie/schemas'
+
 const now = '2026-09-07T09:30:00.000Z'
 
 export const ids = {
+  team: '61616161-6161-4161-8161-616161616161',
   githubSource: '91919191-9191-4191-8191-919191919191',
   agent: '11111111-1111-4111-8111-111111111111',
   board: '22222222-2222-4222-8222-222222222222',
@@ -34,7 +37,7 @@ export const createConnectedBoardSourceFixtures = () => {
   const project = {
     avatarAttachmentId: null, avatarEmoji: null, channelCount: 0, createdAt: now,
     id: ids.project, memberCount: 1, name: 'UnlikeOtherAI QA', organizationId: ids.organization,
-    teamCount: 0,
+    teamCount: 1, teamId: ids.team,
   }
   const board = {
     columns: [{ boardId: ids.board, category: 'todo', id: ids.column, name: 'To do', position: 0, stateBindings: [] }],
@@ -72,15 +75,20 @@ export const createConnectedBoardSourceFixtures = () => {
     ],
     states: [{ id: 'triage', name: 'Triage' }, { id: 'started', name: 'Started' }],
   }
-  const me = {
-    auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
+  const me = MeResponseSchema.parse({
+    auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
     context: {
       bootstrapMode: false, channelId: null, organizationId: ids.organization,
-      projectId: ids.project, teamId: null,
+      projectId: ids.project, teamId: ids.team,
     },
     session: { issuedAt: now, sessionId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' },
     user: { displayName: 'Alex Example', email: 'alex@example.test', id: ids.user, roleIds: ['owner'] },
-  }
+  })
+  const team = TeamDirectoryRecordSchema.parse({
+    id: ids.team, projectId: ids.project, projectIds: [ids.project], name: 'QA team', memberCount: 1,
+    createdAt: now, externallyManaged: false, callProvider: 'jitsi',
+    callProviderAvailability: { google_meet: false, jitsi: true, microsoft_teams: false },
+  })
   // Board watchers are people (docs/plans/2026-09-06-board-watchers.md §11).
   // The team agent shares the watcher's name, so an address bar that still
   // offered agents would show two matches for one query.
@@ -102,7 +110,13 @@ export const createConnectedBoardSourceFixtures = () => {
   const shell = (pathname) => {
     if (pathname === '/api/v1/agents' || pathname === '/api/v1/agents/all') return teamAgents
     if (pathname === '/api/v1/identity/users') return watcherPeople
-    if (pathname === '/api/v1/messaging/channels' || pathname === '/api/v1/identity/teams' || pathname === '/api/v1/messaging/favorites') return []
+    if (pathname === '/api/v1/identity/teams') return [team]
+    if (pathname === '/api/v1/identity/themes') return { themes: [], organizationDefault: null, teamDefault: null,
+      effectiveDefault: 'nessie', canManageOrganization: true, canManageTeam: true }
+    if (pathname === '/api/v1/integrations/deeptest/projects') return DeepTestProjectsResponseSchema.parse({
+      locked: false, projects: [], waiting: [], people: [],
+    })
+    if (pathname === '/api/v1/messaging/channels' || pathname === '/api/v1/messaging/favorites') return []
     if (pathname === '/api/v1/integrations/products') return []
     if (pathname === '/api/v1/messaging/alerts/summary') return { assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 }, unreadCount: 0 }
     if (pathname === '/api/v1/messaging/threads/activity') return { hasMore: false, items: [], unreadTotal: 0 }
