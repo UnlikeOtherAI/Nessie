@@ -153,6 +153,7 @@ Tests: `packages/team-data/test/tables-columns-db.test.ts`, `packages/team-data/
 
 - **Add row** inserts one empty row, even if the current search has no matches. Focus the first visible cell without toggling a Yes/No value. Space or a click sets the checkbox. Show the new row locally until the query returns it. After deletion, only a restore can bring it back.
 - Changing the filter or search clears both ticked rows and **Select every row showing**. Disable the gutter while the grid still shows the previous results. A matching row count alone cannot identify a selection for Delete or Export.
+- The focused grid owns cell shortcuts and clipboard operations. Its nested controls handle their own keys, including editing or pasting a column name while a cell stays selected.
 - Grid + summary use `data-theme="daylight"` (white across themes; page keeps theme) + `--sheet-*` on `.table-sheet` (`admin/src/styles.css`). Portals keep app theme; phone row list/page & native mobile grid follow app theme.
 
 ## Verification
