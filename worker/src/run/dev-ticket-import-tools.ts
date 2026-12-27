@@ -19,7 +19,8 @@ async function authorize(ctx: BuiltinToolRuntimeContext, deps: Discovery, c: Can
 
 async function contents(c: Candidate) {
   const { thread: t } = c.page
-  const page = await c.client.read(t.threadId, { limit: 15, messages: true, beforePosition: Number.MAX_SAFE_INTEGER }, 1500)
+  const page = await c.client.read(t.threadId, { limit: 15, messages: true,
+    beforePosition: Number.MAX_SAFE_INTEGER }, 1500)
   if (identity(page.thread) !== identity(t)) throw new Error(retry)
   const entries = page.items.flatMap(i => i.type === 'assistant_message' && i.sourceThreadId === t.threadId
     && i.visibility === 'local' && i.runId && c.proof.visible.has(i.runId) && i.text
