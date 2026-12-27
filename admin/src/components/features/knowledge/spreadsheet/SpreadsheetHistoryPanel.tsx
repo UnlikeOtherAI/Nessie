@@ -154,7 +154,9 @@ export const SpreadsheetHistoryPanel = ({
         body={
           confirming ? <>
             {t('restoreConfirmBody', { version: confirming.versionNumber })}
-            <FormError className="mt-3">{restore.isError ? t('actionFailed', { action: t('restore') }) : null}</FormError>
+            {restore.isError ? (
+              <FormError className="mt-3">{t('actionFailed', { action: t('restore') })}</FormError>
+            ) : null}
           </> : undefined
         }
         cancelLabel={t('cancel')}
