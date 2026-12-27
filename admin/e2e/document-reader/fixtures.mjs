@@ -1,5 +1,8 @@
 import { createMailFixtures } from '../connected-mail/fixtures.mjs'
-import { KnowledgePageSummarySchema, KnowledgeSpaceResponseSchema } from '@nessie/schemas'
+import {
+  EntityRelatedResponseSchema, KnowledgePageSummarySchema, KnowledgeSpaceResponseSchema,
+  PendingMandatoryActionSchema, TICKET_DOCUMENT_LINK, TIME_ZONE_SETTING_KEY, TimeZoneSettingSchema,
+} from '@nessie/schemas'
 
 const { ids } = createMailFixtures()
 
@@ -108,7 +111,8 @@ export const installDocumentFixtures = async (
   } }
   const listedPages = structuredClone(includeArchive ? [...pages, archive] : pages)
   const scopedSpaces = structuredClone(spaces)
-  const documentFixture = { listedPages, otherSpace: scopedSpaces[1], extraSpace: null, received }
+  const readerReads = { mandatory: 0, timeZone: 0, ticketDocuments: new Set() }
+  const documentFixture = { listedPages, otherSpace: scopedSpaces[1], extraSpace: null, received, readerReads }
   const visibleSpace = readOnly ? { ...scopedSpaces[0], canWrite: false } : scopedSpaces[0]
   if (projectDocuments) Object.assign(visibleSpace, {
     name: 'Hotel operations — Documents', metadata: { projectDocuments: true },
@@ -128,9 +132,43 @@ export const installDocumentFixtures = async (
     if (!live) window.WebSocket = QuietWebSocket
   }, liveUpdates)
   await context.route('**/api/**', async (route, request) => {
-    const path = new URL(request.url()).pathname
+    const { pathname: path, search, searchParams: params } = new URL(request.url())
     const json = (data, paging) => route.fulfill({ status: 200, contentType: 'application/json',
       body: JSON.stringify({ data, ...(paging ? { meta: paging } : {}) }) })
+    const method = request.method()
+    if (method === 'GET' && path === '/api/v1/integrations/mandatory-actions' && !search) {
+      readerReads.mandatory++
+      return json(PendingMandatoryActionSchema.array().parse([]))
+    }
+    if (path === '/api/v1/workflows/settings/scoped'
+      && params.getAll('keys').some(keys => keys.split(',').includes(TIME_ZONE_SETTING_KEY))) {
+      // The shared mail fixture otherwise answers every scoped read with [].
+      // This reader has chosen a zone, so the shell has no device zone to PUT.
+      if (method !== 'GET' || params.size !== 3 || params.get('keys') !== TIME_ZONE_SETTING_KEY
+        || params.get('scope') !== 'user' || params.get('teamId') !== ids.team) {
+        shell.unhandled.push({ method, pathname: path, search })
+        return route.fulfill({ status: 400, json: { error: { code: 'BAD_REQUEST', message: 'Unexpected zone query' } } })
+      }
+      readerReads.timeZone++
+      return json({ settings: [{
+        key: TIME_ZONE_SETTING_KEY, value: TimeZoneSettingSchema.parse({ timeZone: 'UTC' }),
+        setAtScope: 'user', lockedAtScope: null, canEdit: true, lockedHere: false,
+      }] })
+    }
+    const tickets = TICKET_DOCUMENT_LINK.inverse
+    if (method === 'GET' && path === '/api/v1/messaging/related' && params.size === 3
+      && params.get('kind') === 'document' && params.get('links') === tickets.id) {
+      const id = params.get('id')
+      const source = [...listedPages, otherPage, agentPage, ...(received.active ? [sharedDoc] : [])]
+        .find(item => item.kind === 'document' && item.id === id)
+      if (source) {
+        readerReads.ticketDocuments.add(id)
+        return json(EntityRelatedResponseSchema.parse({
+          seed: { kind: 'document', id },
+          groups: [{ group: tickets.id, state: 'empty', labelKey: tickets.labelKey }],
+        }))
+      }
+    }
     if (includeArchive && path === `/api/v1/knowledge/pages/${archiveId}/versions/${archiveId}/archive`) {
       return json({ tooLarge: false, entries: [
         { name: 'Photos/', size: 0, compressedSize: 0, isDirectory: true, isText: false },

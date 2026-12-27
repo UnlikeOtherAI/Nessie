@@ -145,6 +145,12 @@ try {
       assert.deepEqual(errors, [])
       assert.deepEqual(consoleErrors, [])
       assert.deepEqual(fixture.unhandled, [])
+      const reads = fixture.documentFixture.readerReads
+      assert.ok(reads.mandatory > 0, 'the signed-in shell checked required apps')
+      assert.ok(reads.timeZone > 0, 'the reader loaded the user’s chosen zone for the selected team')
+      assert.ok(reads.ticketDocuments.has(plainId), 'the Markdown document checked its own linked tickets')
+      assert.equal(fixture.calls.some(call => call.pathname === '/api/v1/workflows/settings/scoped/clock.timeZone'),
+        false, 'opening a document cannot replace a chosen time zone')
       console.log(`Document reader ${width}px passed: hierarchy, reload, Back/Forward, Markdown, citations, saved links, and view-only sharing without private folder reads.`)
     } catch (error) {
       await page.screenshot({ path: resolve(artifacts, `failure-${width}.png`), fullPage: true })

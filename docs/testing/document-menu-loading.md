@@ -136,3 +136,9 @@ from the separate service tests. Capture cold loading, settled Finder, opened
 body, destination loading, Project Docs reload, error and retry at 1280 and
 390 px. The existing document-reader and project-docs journeys cover further
 navigation and creation regressions. Browser tests run locally, never in CI.
+
+The document-reader fixture supplies an empty mandatory-app list, a chosen
+user time zone for the selected team and an empty ticket group for each
+known document. The reader checks those requests at both widths. Unknown
+documents, broader relationship queries and attempts to overwrite the
+chosen time zone must still fail the unexpected-request check.
