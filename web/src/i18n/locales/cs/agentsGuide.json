@@ -212,7 +212,7 @@
   },
   "access": {
     "title": "Vyberte, co smí používat",
-    "intro": "Otevřete kartu <strong>Pokročilé</strong> agenta a zvolte <strong>Přístup</strong>. Změny se ukládají ihned. Přepínač sekce zapíná nebo vypíná jen nástroje, které můžete měnit.",
+    "intro": "Otevřete kartu <strong>Pokročilé</strong> agenta a zvolte <strong>Přístup</strong>. Změny se ukládají ihned. Přepínač sekce zapíná nebo vypíná jen nástroje, které můžete měnit. Na webu se počet u přepínače týká celé skupiny i při hledání. Vymazáním hledání se vrátíte k původně otevřeným sekcím.",
     "items": [
       "<strong>Kdo ho může používat</strong> — zda je agent soukromý nebo sdílený s týmem a kdo je jeho vlastník.",
       "<strong>Nástroje a aplikace</strong> — vlastní nástroje Nessie, například vyhledávání na webu, dokumenty a úkoly, a aplikace, které váš tým připojil.",

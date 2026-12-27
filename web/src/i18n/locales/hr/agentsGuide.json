@@ -212,7 +212,7 @@
   },
   "access": {
     "title": "Odaberite što smije koristiti",
-    "intro": "Otvorite karticu <strong>Napredno</strong> agenta i odaberite <strong>Pristup</strong>. Promjene se odmah spremaju. Prekidač odjeljka uključuje ili isključuje samo alate koje možete mijenjati.",
+    "intro": "Otvorite karticu <strong>Napredno</strong> agenta i odaberite <strong>Pristup</strong>. Promjene se odmah spremaju. Prekidač odjeljka uključuje ili isključuje samo alate koje možete mijenjati. Na webu broj uz prekidač obuhvaća cijelu grupu i tijekom pretraživanja. Izbrišite pretragu za povratak na odjeljke koji su bili otvoreni.",
     "items": [
       "<strong>Tko ga smije koristiti</strong> — je li agent privatan ili dijeljen s timom i tko je njegov vlasnik.",
       "<strong>Alati i aplikacije</strong> — Nessieovi vlastiti alati, primjerice pretraga weba, dokumenti i zadaci, te aplikacije koje je vaš tim povezao.",

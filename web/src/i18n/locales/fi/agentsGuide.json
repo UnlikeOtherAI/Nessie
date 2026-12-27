@@ -212,7 +212,7 @@
   },
   "access": {
     "title": "Valitse, mitä se saa käyttää",
-    "intro": "Avaa agentin <strong>Tarkemmat</strong>-välilehti ja valitse <strong>Käyttöoikeudet</strong>. Muutokset tallentuvat heti. Osion kytkin ottaa käyttöön tai poistaa käytöstä vain ne työkalut, joita voit muuttaa.",
+    "intro": "Avaa agentin <strong>Tarkemmat</strong>-välilehti ja valitse <strong>Käyttöoikeudet</strong>. Muutokset tallentuvat heti. Osion kytkin ottaa käyttöön tai poistaa käytöstä vain ne työkalut, joita voit muuttaa. Verkossa kytkimen vieressä oleva luku koskee koko ryhmää myös haun aikana. Tyhjennä haku, niin palaat aiemmin avoinna olleisiin osioihin.",
     "items": [
       "<strong>Kuka voi käyttää sitä</strong> — onko agentti yksityinen vai jaettu tiimin kanssa ja kuka on sen omistaja.",
       "<strong>Työkalut ja sovellukset</strong> — Nessien omat työkalut, kuten verkkohaku, dokumentit ja tiketit, sekä sovellukset, jotka tiimisi on yhdistänyt.",

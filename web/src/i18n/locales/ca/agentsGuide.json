@@ -212,7 +212,7 @@
   },
   "access": {
     "title": "Tria què pot fer servir",
-    "intro": "Obre la pestanya <strong>Avançat</strong> de l’agent i tria <strong>Accés</strong>. Els canvis es desen de seguida. L’interruptor d’una secció només activa o desactiva les eines que pots modificar.",
+    "intro": "Obre la pestanya <strong>Avançat</strong> de l’agent i tria <strong>Accés</strong>. Els canvis es desen de seguida. L’interruptor d’una secció només activa o desactiva les eines que pots modificar. Al web, el recompte al costat de l’interruptor inclou tot el grup fins i tot durant la cerca. Esborra la cerca per tornar a les seccions que tenies obertes.",
     "items": [
       "<strong>Qui el pot fer servir</strong> — si l’agent és privat o compartit amb l’equip, i qui en és el propietari.",
       "<strong>Eines i aplicacions</strong> — les eines pròpies de Nessie, com la cerca web, els documents i els tiquets, i les aplicacions que el teu equip ha connectat.",

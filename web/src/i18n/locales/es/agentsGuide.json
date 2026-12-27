@@ -212,7 +212,7 @@
   },
   "access": {
     "title": "Elige lo que puede usar",
-    "intro": "Abre la pestaña <strong>Avanzado</strong> del agente y elige <strong>Acceso</strong>. Los cambios se guardan al instante. El interruptor de una sección solo activa o desactiva las herramientas que puedes modificar.",
+    "intro": "Abre la pestaña <strong>Avanzado</strong> del agente y elige <strong>Acceso</strong>. Los cambios se guardan al instante. El interruptor de una sección solo activa o desactiva las herramientas que puedes modificar. En la web, el recuento junto al interruptor incluye todo el grupo incluso al buscar. Borra la búsqueda para volver a las secciones que tenías abiertas.",
     "items": [
       "<strong>Quién puede usarlo</strong> — si el agente es privado o compartido con el equipo, y quién lo posee.",
       "<strong>Herramientas y aplicaciones</strong> — las herramientas propias de Nessie, como la búsqueda web, los documentos y los tickets, y las aplicaciones que tu equipo ha conectado.",

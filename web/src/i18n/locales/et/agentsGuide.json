@@ -212,7 +212,7 @@
   },
   "access": {
     "title": "Vali, mida ta tohib kasutada",
-    "intro": "Ava agendi vahekaart <strong>Täpsemalt</strong> ja vali <strong>Ligipääs</strong>. Muudatused salvestatakse kohe. Jaotise lüliti lülitab sisse või välja ainult need tööriistad, mida saad muuta.",
+    "intro": "Ava agendi vahekaart <strong>Täpsemalt</strong> ja vali <strong>Ligipääs</strong>. Muudatused salvestatakse kohe. Jaotise lüliti lülitab sisse või välja ainult need tööriistad, mida saad muuta. Veebis näitab lüliti kõrval olev arv ka otsingu ajal kogu rühma seisu. Tühjenda otsing, et naasta varem avatud jaotistesse.",
     "items": [
       "<strong>Kellel on õigus seda kasutada</strong> — kas agent on privaatne või jagatud meeskonnaga ning kes on tema omanik.",
       "<strong>Tööriistad ja rakendused</strong> — Nessie enda tööriistad, nagu veebiotsing, dokumendid ja piletid, ning rakendused, mille sinu meeskond on ühendanud.",

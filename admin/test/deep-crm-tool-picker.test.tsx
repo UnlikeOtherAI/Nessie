@@ -390,15 +390,48 @@ test('a member sees explicit rows disabled and the group says owners and admins 
   }
 })
 
-test('search opens only the groups that still match', async () => {
-  const { cleanup, container, type } = await mount(true)
+test('search opens only matches and both header counts describe the full group switches', async () => {
+  const { cleanup, click, container, toggles, type } = await mount(true)
   try {
     await type('delete')
     const text = container.textContent ?? ''
     assert.match(text, /crm_record_delete/)
     assert.doesNotMatch(text, /crm_schema_get/)
+    assert.match(text, /3\/6 enabled/)
     assert.equal(headerNamed(container, /^Schema/), undefined, 'a group with no match is not drawn')
-    assert.equal(headerNamed(container, /^Records/)!.getAttribute('aria-expanded'), 'true')
+    const records = headerNamed(container, /^Records/)!
+    assert.equal(records.getAttribute('aria-expanded'), 'true')
+    assert.equal(records.getAttribute('aria-label'), 'Records, 2/3 enabled')
+    await click(container.querySelector('[role="switch"][aria-label="Enable all DeepCRM tools"]')!)
+    assert.deepEqual(toggles.map(change => change.key).sort(), [id(3), id(4), id(6)])
+  } finally {
+    await cleanup()
+  }
+})
+
+test('search results collapse independently and clearing restores groups hidden by the filter', async () => {
+  const { cleanup, click, container, toggles, type } = await mount(true)
+  try {
+    const heading = (pattern: RegExp) => headerNamed(container, pattern)!
+    await click(heading(/^DeepCRM/))
+    await click(heading(/^Schema/))
+    await type('delete')
+    await click(heading(/^Records/))
+    assert.equal(heading(/^Records/).getAttribute('aria-expanded'), 'false')
+    assert.doesNotMatch(container.textContent ?? '', /crm_record_delete/)
+    await click(heading(/^DeepCRM/))
+    assert.equal(heading(/^DeepCRM/).getAttribute('aria-expanded'), 'false')
+    await click(heading(/^DeepCRM/))
+    assert.equal(heading(/^Records/).getAttribute('aria-expanded'), 'false')
+    await type('record_get')
+    assert.equal(heading(/^Records/).getAttribute('aria-expanded'), 'true')
+    await type('no matching tool')
+    assert.equal(headerNamed(container, /^DeepCRM/), undefined)
+    await type('')
+    assert.equal(heading(/^DeepCRM/).getAttribute('aria-expanded'), 'true')
+    assert.equal(heading(/^Schema/).getAttribute('aria-expanded'), 'true')
+    assert.equal(heading(/^Records/).getAttribute('aria-expanded'), 'false')
+    assert.deepEqual(toggles, [])
   } finally {
     await cleanup()
   }

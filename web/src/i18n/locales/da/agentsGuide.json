@@ -212,7 +212,7 @@
   },
   "access": {
     "title": "Vælg hvad den må bruge",
-    "intro": "Åbn agentens fane <strong>Avanceret</strong>, og vælg <strong>Adgang</strong>. Ændringer gemmes straks. Kontakten for en sektion slår kun de værktøjer til eller fra, som du kan ændre.",
+    "intro": "Åbn agentens fane <strong>Avanceret</strong>, og vælg <strong>Adgang</strong>. Ændringer gemmes straks. Kontakten for en sektion slår kun de værktøjer til eller fra, som du kan ændre. På nettet gælder tallet ved kontakten hele gruppen, også når du søger. Ryd søgningen for at vende tilbage til de sektioner, du havde åbne.",
     "items": [
       "<strong>Hvem der må bruge den</strong> — om agenten er privat eller delt med teamet, og hvem der ejer den.",
       "<strong>Værktøjer og apps</strong> — Nessies egne værktøjer, fx webøgning, dokumenter og tickets, og de apps, dit team har forbundet.",
