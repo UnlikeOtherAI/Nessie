@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Goal and trigger errors appear once",
+  "changes": [
+    "On the web, failed actions on goals and triggers now show one error beside the controls. If you run a trigger and then try to pause it, the page clears the earlier run confirmation."
+  ]
+}

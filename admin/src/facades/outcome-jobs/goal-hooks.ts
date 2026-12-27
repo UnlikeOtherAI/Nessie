@@ -1,10 +1,12 @@
 import type { GoalOwner, GoalView } from '@nessie/schemas'
+import { claimError } from '../../lib/claimed-errors'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { taskKeys } from '../tasks/keys'
 import { outcomeJobKeys } from './keys'
 
 export const useActivateTicketGoal = (id: string) =>
   useApiMutation<GoalView>({
+    onError: claimError, // TicketGoalControls shows the refusal beside Run as goal.
     waitForInvalidation: true,
     invalidate: [taskKeys.all, outcomeJobKeys.all],
     mutationFn: (api) => api.post<GoalView>(`/api/v1/tasks/goals/ticket_work/${id}/activate`),
@@ -12,6 +14,8 @@ export const useActivateTicketGoal = (id: string) =>
 
 export const useGoalControl = () =>
   useApiMutation<GoalView, { owner: GoalOwner; revision: number; action: 'pause' | 'resume' | 'stop' }>({
+    // Claim the inline error before the revision refresh delays the control's callback.
+    onError: claimError,
     waitForInvalidation: true,
     // A refusal may mean the goal changed since it was displayed. Refresh the
     // owning view, but leave the decision to act on a new revision to the reader.

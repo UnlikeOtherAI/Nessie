@@ -174,7 +174,7 @@
     "steps": [
       "Skriv i en samtale med en agent, hvad du vil have, og hvad der tæller som færdigt.",
       "Tryk på <strong>Sæt mål</strong> i beskedfeltet i stedet for Send. Det sender din besked som et mål.",
-      "Følg målkortet. Det viser status, eventuel blokering og hvad der skal være sandt, for at målet tæller som færdigt.",
+      "Følg målkortet. Det viser status, eventuel blokering og hvad der skal være sandt, for at målet tæller som færdigt. Hvis en handling mislykkes, vises fejlen på kortet.",
       "Tryk på <strong>Pause</strong> for at holde det, <strong>Genoptag</strong> for at fortsætte eller <strong>Stop</strong> for at afslutte det. Kortet viser kun det, der gælder. Hvis handlingen mislykkes, tjekker Nessie målet igen. Læs de seneste oplysninger, før du prøver igen.",
       "For at ændre målet skal du spørge i samme samtale."
     ],

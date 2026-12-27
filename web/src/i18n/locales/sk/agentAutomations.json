@@ -100,7 +100,7 @@
   "manage": {
     "title": "Spustite, pozastavte alebo opravte spúšťač",
     "items": [
-      "<strong>Spustiť teraz</strong> ho spustí hneď. Stlačte názov spúšťača a otvorí sa jeho stránka, kde sa beh zobrazí pod <strong>Posledné doručenia</strong>. Kým sa požiadavka spracúva, tlačidlo sa nedá stlačiť znova.",
+      "<strong>Spustiť teraz</strong> ho spustí hneď. Stlačte názov spúšťača a otvorí sa jeho stránka, kde sa beh zobrazí pod <strong>Posledné doručenia</strong>. Kým sa požiadavka spracúva, tlačidlo sa nedá stlačiť znova. Na stránke spúšťača uvidíte výsledok poslednej akcie.",
       "<strong>Pozastaviť</strong> ho zastaví, kým nestlačíte <strong>Obnoviť</strong>. <strong>Upraviť</strong> ho zmení. Po pozastavení spúšťača dokumentov sa čakajúce kontroly nespustia. Keď plán dosiahne nastavený koniec, posledné naplánované spustenie ešte môže prebehnúť. Ak uložený kanál nie je dostupný, zostane vybratý, kým nevyberiete iný.",
       "Plán nastavený na jednorazové spustenie sa po uplynutí svojho času presunie pod <strong>Hotovo</strong>: jeden riadok s tým, kedy bežal a ako skončil. Stlačením riadku ho otvoríte. Ak ho chcete spustiť znova, na jeho stránke stlačte <strong>Upraviť</strong> a zadajte nový čas; vráti sa medzi živé plány.",
       "Na karte <strong>Spúšťače</strong> agenta sa živé spúšťače vždy zobrazia všetky, nad tými hotovými. Zoznam hotových je stránkovaný; prepínajte strany dole. V <strong>Automatizáciách</strong> filter <strong>Hotovo</strong> zobrazí dokončené spúšťače, ku ktorým máte prístup.",

@@ -174,7 +174,7 @@
     "steps": [
       "Schrijf in een gesprek met een agent wat je wilt en wat als af telt.",
       "Druk in het berichtvak op <strong>Doel instellen</strong> in plaats van op Verzenden. Je bericht wordt dan als doel verstuurd.",
-      "Let op de doelkaart. Die toont de status, eventuele blokkades en wat waar moet zijn voordat het doel als af geldt.",
+      "Let op de doelkaart. Die toont de status, eventuele blokkades en wat waar moet zijn voordat het doel als af geldt. Als een actie mislukt, zie je de foutmelding op de kaart.",
       "Druk op <strong>Pauzeren</strong> om het vast te houden, op <strong>Hervatten</strong> om door te gaan, of op <strong>Stoppen</strong> om het te beëindigen. De kaart toont alleen wat van toepassing is. Als de actie mislukt, controleert Nessie het doel opnieuw. Bekijk de laatste gegevens voordat je het opnieuw probeert.",
       "Wil je het doel wijzigen, vraag het dan in hetzelfde gesprek."
     ],

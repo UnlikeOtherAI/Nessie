@@ -100,7 +100,7 @@
   "manage": {
     "title": "Mexxi, ipawża jew issewwi trigger",
     "items": [
-      "<strong>Mexxi issa</strong> jibdieh minnufih. Agħfas isem it-trigger biex tiftaħ il-paġna tiegħu, fejn it-tmexxija tidher taħt <strong>Kunsinni reċenti</strong>. Ma tistax tagħfas il-buttuna mill-ġdid waqt li t-talba tkun qed tiġi pproċessata.",
+      "<strong>Mexxi issa</strong> jibdieh minnufih. Agħfas isem it-trigger biex tiftaħ il-paġna tiegħu, fejn it-tmexxija tidher taħt <strong>Kunsinni reċenti</strong>. Ma tistax tagħfas il-buttuna mill-ġdid waqt li t-talba tkun qed tiġi pproċessata. Il-paġna tat-trigger turi r-riżultat tal-aħħar azzjoni tiegħek.",
       "<strong>Ipawża</strong> iwaqqfu sakemm tagħfas <strong>Kompli</strong>. <strong>Editja</strong> ibiddlu. Meta twaqqaf temporanjament grillu tad-dokumenti, ir-reviżjonijiet fil-kju ma jibdewx. Meta skeda tasal fi tmiemha fil-ħin stabbilit, l-aħħar xogħol skedat xorta jista’ jsir. Jekk il-kanal issejvjat ma jkunx disponibbli, jibqa’ magħżul sakemm tagħżel kanal ieħor.",
       "Skeda stabbilita biex tmexxi darba biss tmur taħt <strong>Lest</strong> meta jgħaddi l-ħin tagħha: linja waħda b’meta mexxiet u kif spiċċat. Agħfas il-linja biex tiftaħha. Biex terġa’ tmexxiha, agħfas <strong>Editja</strong> fuq il-paġna tagħha u agħtiha ħin ġdid; terġa’ tmur fost l-iskedi attivi.",
       "Fit-tab <strong>Triggers</strong> ta’ aġent dejjem jidhru t-triggers li għadhom attivi kollha, fuq dawk lesti. Il-lista tal-lesti hija mqassma f’paġni; ibdel il-paġna fil-qiegħ. F’<strong>Awtomazzjonijiet</strong>, il-filtru <strong>Lest</strong> juri t-triggers lesti li tista’ taċċessa.",

@@ -174,7 +174,7 @@
     "steps": [
       "Í samtali við umboðsmann, skrifaðu hvað þú vilt og hvað teldist klárað.",
       "Ýttu á <strong>Setja markmið</strong> í skilaboðareitnum í stað Senda. Þetta sendir skilaboðin þín sem markmið.",
-      "Fylgstu með markmiðsspjaldinu. Það sýnir stöðuna, hvers kyns hindrun og hvað þarf að vera satt til að markmiðið teljist klárað.",
+      "Fylgstu með markmiðsspjaldinu. Það sýnir stöðuna, hvers kyns hindrun og hvað þarf að vera satt til að markmiðið teljist klárað. Ef aðgerð mistekst birtist villan á spjaldinu.",
       "Ýttu á <strong>Gera hlé</strong> til að halda því, <strong>Resume</strong> til að halda áfram, eða <strong>Stop</strong> til að ljúka því. Spjaldið býður aðeins upp á það sem á við. Ef aðgerðin mistekst athugar Nessie markmiðið aftur. Farðu yfir nýjustu upplýsingarnar áður en þú reynir aftur.",
       "Til að breyta markmiðinu, biddu um það í sama samtali."
     ],

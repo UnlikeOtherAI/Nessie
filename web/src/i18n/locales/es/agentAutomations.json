@@ -100,7 +100,7 @@
   "manage": {
     "title": "Ejecutar, pausar o corregir un activador",
     "items": [
-      "<strong>Ejecutar ahora</strong> lo inicia de inmediato. Pulsa el nombre del activador para abrir su página, donde la ejecución aparece en <strong>Entregas recientes</strong>. Mientras se procesa la solicitud, no puedes volver a pulsar el botón.",
+      "<strong>Ejecutar ahora</strong> lo inicia de inmediato. Pulsa el nombre del activador para abrir su página, donde la ejecución aparece en <strong>Entregas recientes</strong>. Mientras se procesa la solicitud, no puedes volver a pulsar el botón. La página del activador muestra el resultado de tu última acción.",
       "<strong>Pausar</strong> lo detiene hasta que pulses <strong>Reanudar</strong>. <strong>Editar</strong> lo modifica. Si pausas un activador de documentos, las revisiones pendientes no se inician. Cuando una programación llega a su fin previsto, la última ejecución programada aún puede realizarse. Si el canal guardado no está disponible, se mantiene seleccionado hasta que elijas otro.",
       "Una programación configurada para ejecutarse una vez pasa a <strong>Finalizadas</strong> cuando su hora ha pasado: una línea con cuándo se ejecutó y cómo terminó. Pulsa la línea para abrirla. Para volver a ejecutarla, pulsa <strong>Editar</strong> en su página y pon una hora nueva; volverá a aparecer entre las programaciones activas.",
       "En la pestaña <strong>Activadores</strong> de un agente siempre se muestran todos los activadores activos, por encima de los terminados. La lista de terminados está paginada; cambia de página en la parte inferior. En <strong>Automatizaciones</strong>, usa <strong>Finalizados</strong> para filtrar los activadores terminados a los que tienes acceso.",

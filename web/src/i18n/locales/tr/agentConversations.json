@@ -174,7 +174,7 @@
     "steps": [
       "Bir ajanla olan sohbette ne istediğinizi ve neyin bitmiş sayılacağını yazın.",
       "Gönder yerine mesaj kutusundaki <strong>Hedef belirle</strong>’ye basın. Bu, mesajınızı hedef olarak gönderir.",
-      "Hedef kartını izleyin. Durumunu, varsa engelini ve hedefin tamamlanmış sayılması için neyin doğru olması gerektiğini gösterir.",
+      "Hedef kartını izleyin. Durumunu, varsa engelini ve hedefin tamamlanmış sayılması için neyin doğru olması gerektiğini gösterir. Bir işlem başarısız olursa hata kartta görünür.",
       "Tutmak için <strong>Duraklat</strong>, devam etmek için <strong>Resume</strong>, bitirmek için <strong>Durdur</strong>’a basın. Kart yalnızca geçerli olanları sunar. İşlem başarısız olursa Nessie hedefi yeniden kontrol eder. Tekrar denemeden önce güncel ayrıntıları gözden geçirin.",
       "Hedefi değiştirmek için aynı sohbette sorun."
     ],

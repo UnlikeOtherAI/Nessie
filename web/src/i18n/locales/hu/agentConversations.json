@@ -174,7 +174,7 @@
     "steps": [
       "Az ügynökkel folytatott beszélgetésben írja le, mit szeretne, és mi számítana befejezettnek.",
       "Az üzenetmezőben a Küldés helyett nyomja meg a <strong>Cél beállítása</strong> gombot. Ez az üzenetet célként küldi el.",
-      "Figyelje a célkártyát. Megmutatja az állapotot, az esetleges akadályt, és azt, aminek igaznak kell lennie ahhoz, hogy a cél befejezettnek számítson.",
+      "Figyelje a célkártyát. Megmutatja az állapotot, az esetleges akadályt, és azt, aminek igaznak kell lennie ahhoz, hogy a cél befejezettnek számítson. Ha egy művelet sikertelen, a hiba a kártyán jelenik meg.",
       "A <strong>Szüneteltetés</strong> gombbal tartsa vissza, a <strong>Folytatás</strong> gombbal folytassa, vagy a <strong>Leállítás</strong> gombbal fejezze be. A kártya csak az alkalmazandó műveleteket kínálja. Ha a művelet sikertelen, a Nessie újra ellenőrzi a célt. Mielőtt újra próbálkoznál, nézd át a legfrissebb részleteket.",
       "A cél módosításához kérdezzen ugyanabban a beszélgetésben."
     ],

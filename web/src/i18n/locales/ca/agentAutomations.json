@@ -100,7 +100,7 @@
   "manage": {
     "title": "Executa, pausa o corregeix un disparador",
     "items": [
-      "<strong>Executa ara</strong> l’inicia a l’instant. Prem el nom del disparador per obrir la seva pàgina, on l’execució apareix a <strong>Lliuraments recents</strong>. Mentre es processa la sol·licitud, no pots tornar a prémer el botó.",
+      "<strong>Executa ara</strong> l’inicia a l’instant. Prem el nom del disparador per obrir la seva pàgina, on l’execució apareix a <strong>Lliuraments recents</strong>. Mentre es processa la sol·licitud, no pots tornar a prémer el botó. La pàgina del disparador mostra el resultat de l’última acció.",
       "<strong>Pausa</strong> l'atura fins que premis <strong>Reprèn</strong>. <strong>Edita</strong> el canvia. Si poses en pausa un activador de documents, les revisions en cua no començaran. Quan una programació arriba a la data de fi prevista, l’última execució programada encara es pot dur a terme. Si el canal desat no està disponible, es manté seleccionat fins que en triïs un altre.",
       "Una programació configurada per executar-se una sola vegada passa a <strong>Fet</strong> quan ha passat l’hora: una línia amb quan s’ha executat i com ha acabat. Prem la línia per obrir-la. Per tornar-la a executar, prem <strong>Edita</strong> a la seva pàgina i posa-li una hora nova; tornarà a estar entre les programacions actives.",
       "A la pestanya <strong>Disparadors</strong> d’un agent sempre es mostren tots els disparadors actius, per sobre dels fets. La llista de fets es pagina; canvia de pàgina a la part inferior. A <strong>Automatitzacions</strong>, el filtre <strong>Fet</strong> mostra els disparadors acabats als quals tens accés.",

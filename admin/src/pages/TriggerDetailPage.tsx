@@ -25,6 +25,7 @@ import { Notice } from '../components/primitives/Notice'
 import { Pill } from '../components/primitives/Pill'
 import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { formErrorMessage } from '../facades/forms/form-errors'
+import { claimError } from '../lib/claimed-errors'
 import { deliveryStatusSentence, triggerStateSentence } from '../lib/status-sentences'
 import { useDeleteTrigger, useFireTrigger, usePauseTrigger, useReauthorizeTrigger,
   useResumeTrigger, useTrigger } from '../facades/triggers/hooks'
@@ -91,14 +92,23 @@ export function useTriggerDetail(triggerId: string | undefined) {
     trigger.status === 'needs_reauthorization' || trigger.status === 'error' || trigger.scheduledFailures?.lastError
       ? getTriggerHealthMessage(trigger)
       : null
-  // Team authorisation can be transferred to an admin in the same team.
-  const reauthorize = (takeOver = false) => {
+  const startAction = () => {
+    if (fireTrigger.isSuccess) fireTrigger.reset()
     setActionError(null)
     setNeedsTakeOver(false)
+  }
+  const reportFailure = (fallback: string) => (error: unknown) => {
+    claimError(error)
+    setActionError(formErrorMessage(error, fallback))
+  }
+  // Team authorisation can be transferred to an admin in the same team.
+  const reauthorize = (takeOver = false) => {
+    startAction()
     reauthorizeTrigger.mutate(
       { triggerId: trigger.id, ...(takeOver ? { takeOver: true } : {}) },
       {
         onError: (error) => {
+          claimError(error)
           if (error instanceof ApiClientError) {
             if (error.code === 'TRIGGER_TEAM_CHANGED') {
               setActionError(t('detail.takeOverTeam'))
@@ -117,25 +127,23 @@ export function useTriggerDetail(triggerId: string | undefined) {
   }
 
   const fire = () => {
-    setActionError(null)
+    startAction()
     fireTrigger.mutate(
       {
         triggerId: trigger.id,
         prompt: `Run trigger ${trigger.name ?? trigger.type}.`,
         payload: { triggerId: trigger.id, triggerType: trigger.type },
       },
-      {
-        onError: (error) =>
-          setActionError(formErrorMessage(error, t('detail.fireFailed'))),
-      },
+      { onError: reportFailure(t('detail.fireFailed')) },
     )
   }
 
   const remove = () => {
-    setActionError(null)
+    startAction()
     deleteTrigger.mutate(trigger.id, {
       onSuccess: () => backToList(),
       onError: (error) => {
+        claimError(error)
         setConfirmDeleteOpen(false)
         setActionError(error instanceof ApiClientError && error.code === 'TRIGGER_DELETE_BLOCKED'
           ? t('detail.deleteBlocked')
@@ -145,18 +153,13 @@ export function useTriggerDetail(triggerId: string | undefined) {
   }
 
   const pause = () => {
-    setActionError(null)
-    pauseTrigger.mutate(trigger.id, {
-      onError: (error) => setActionError(formErrorMessage(error, agentText('triggers.pauseFailed'))),
-    })
+    startAction()
+    pauseTrigger.mutate(trigger.id, { onError: reportFailure(agentText('triggers.pauseFailed')) })
   }
 
   const resume = () => {
-    setActionError(null)
-    resumeTrigger.mutate(trigger.id, {
-      onError: (error) =>
-        setActionError(formErrorMessage(error, t('detail.resumeFailed'))),
-    })
+    startAction()
+    resumeTrigger.mutate(trigger.id, { onError: reportFailure(t('detail.resumeFailed')) })
   }
 
   const source = readRepositorySource(trigger.config)

@@ -174,7 +174,7 @@
     "steps": [
       "Në një bisedë me një agjent, shkruani çfarë dëshironi dhe çfarë do të konsiderohej e përfunduar.",
       "Shtypni <strong>Cakto qëllimin</strong> te kutia e mesazhit në vend të Dërgo. Kjo e dërgon mesazhin tuaj si qëllim.",
-      "Shikoni kartën e qëllimit. Ajo tregon gjendjen, çdo pengesë dhe çfarë duhet të jetë e vërtetë që qëllimi të konsiderohet i përfunduar.",
+      "Shikoni kartën e qëllimit. Ajo tregon gjendjen, çdo pengesë dhe çfarë duhet të jetë e vërtetë që qëllimi të konsiderohet i përfunduar. Nëse një veprim dështon, gabimi shfaqet në kartë.",
       "Shtypni <strong>Pauzë</strong> për ta mbajtur, <strong>Rifillo</strong> për të vazhduar, ose <strong>Ndalo</strong> për ta mbyllur. Karta ofron vetëm ato që zbatohen. Nëse veprimi dështon, Nessie e kontrollon sërish qëllimin. Shqyrto hollësitë e fundit para se të provosh përsëri.",
       "Për të ndryshuar qëllimin, pyetni në të njëjtën bisedë."
     ],

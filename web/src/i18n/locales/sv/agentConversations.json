@@ -174,7 +174,7 @@
     "steps": [
       "Skriv i en konversation med en agent vad du vill ha och vad som räknas som klart.",
       "Tryck på <strong>Ange mål</strong> i meddelanderutan i stället för Skicka. Det skickar ditt meddelande som ett mål.",
-      "Följ målkortet. Det visar tillståndet, eventuellt hinder och vad som måste vara sant för att målet ska räknas som klart.",
+      "Följ målkortet. Det visar tillståndet, eventuellt hinder och vad som måste vara sant för att målet ska räknas som klart. Om en åtgärd misslyckas visas felet på kortet.",
       "Tryck på <strong>Pausa</strong> för att hålla det, <strong>Återuppta</strong> för att fortsätta eller <strong>Stoppa</strong> för att avsluta det. Kortet visar bara det som gäller. Om åtgärden misslyckas kontrollerar Nessie målet igen. Läs de senaste uppgifterna innan du försöker igen.",
       "Vill du ändra målet frågar du i samma konversation."
     ],
