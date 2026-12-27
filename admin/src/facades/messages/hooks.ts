@@ -169,7 +169,6 @@ export const useMessageSearch = (channelId: string | undefined, query: string) =
   const trimmed = query.trim()
   return useApiQuery<MessageSearchResult[]>({
     enabled: Boolean(channelId) && trimmed.length > 0,
-    keepPrevious: true,
     path: `/api/v1/messaging/channels/${channelId}/messages/search?query=${encodeURIComponent(trimmed)}`,
     queryKey: channelKeys.messageSearch(channelId, trimmed),
   })

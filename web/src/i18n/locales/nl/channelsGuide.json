@@ -188,7 +188,7 @@
     "steps": [
       "Druk in de koptekst van het kanaal op <strong>Berichten zoeken</strong>.",
       "Typ in <strong>Berichten in dit kanaal zoeken</strong>. Elk resultaat toont de auteur, het tijdstip en een stukje van het bericht.",
-      "Druk op een resultaat om er naartoe te gaan. Druk op Escape om het zoeken te sluiten."
+      "Kies een resultaat om het bericht te openen in het bijbehorende gesprek of de antwoordthread. Als de zoekopdracht mislukt, probeer het dan opnieuw. Druk op Esc om de zoekfunctie te sluiten."
     ]
   },
   "star": {

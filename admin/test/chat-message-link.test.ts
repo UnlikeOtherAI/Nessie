@@ -1,6 +1,25 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { conversationMessageRoute } from '../src/components/features/channels/conversation-route-base'
 import { chatMessageEntryPath, readChatMessageTarget } from '../src/lib/chat-message-link'
+import type { ChannelRecord } from '../src/lib/api-client'
+
+test('a channel search hit and its copied link use the owning conversation and root', () => {
+  const message = { id: 'hit', threadId: 'other' }
+  const reply = { ...message, rootMessageId: 'root' }
+  const room = { id: 'c', projectId: 'p' } as ChannelRecord
+  assert.equal(conversationMessageRoute('/channels', room.id, room, message), '/channels/c/threads/other?message=hit')
+  assert.equal(conversationMessageRoute('/channels', room.id, room, reply),
+    '/channels/c/threads/other/replies/root?message=hit')
+  assert.equal(conversationMessageRoute('/family/chat', room.id, room, message), '/family/chat/c?message=hit')
+  assert.equal(conversationMessageRoute('/family/chat', room.id, room, reply),
+    '/family/chat/c/threads/other/replies/root?message=hit')
+  assert.equal(conversationMessageRoute('/channels', room.id, { ...room, dashboardId: 'd' }, reply),
+    '/projects/p/dashboards/d/designer/replies/root?message=hit')
+  assert.equal(conversationMessageRoute('/channels', room.id,
+    { ...room, scope: 'clients', clientsEndpointId: 'a' }, reply),
+    '/comms/accounts/a/activity/threads/other/replies/root?message=hit')
+})
 
 test('a copied message keeps its team and exact nested reply across repeated opens', () => {
   for (const route of ['/family/chat/c?message=m', '/family/chat/c/threads/t/replies/root?message=m']) {

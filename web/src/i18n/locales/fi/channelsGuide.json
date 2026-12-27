@@ -188,7 +188,7 @@
     "steps": [
       "Paina yläpalkista <strong>Hae viestejä</strong>.",
       "Kirjoita kenttään <strong>Hae viestejä tästä kanavasta</strong>. Jokainen tulos näyttää kirjoittajan, ajan ja osan viestistä.",
-      "Paina tulosta siirtyäksesi siihen. Sulje haku painamalla Escape."
+      "Valitse hakutulos, niin viesti avautuu omassa keskustelussaan tai vastausketjussaan. Jos haku epäonnistuu, yritä uudelleen. Sulje haku painamalla Esc."
     ]
   },
   "star": {

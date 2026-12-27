@@ -188,7 +188,7 @@
     "steps": [
       "Carregue em <strong>Pesquisar mensagens</strong> no cabeçalho do canal.",
       "Escreva em <strong>Pesquisar mensagens neste canal</strong>. Cada resultado mostra o autor, a hora e um excerto da mensagem.",
-      "Carregue num resultado para ir até ele. Carregue em Escape para fechar a pesquisa."
+      "Selecione um resultado para abrir a mensagem na conversa ou no tópico de respostas correspondente. Se a pesquisa falhar, tente novamente. Prima Esc para fechar a pesquisa."
     ]
   },
   "star": {

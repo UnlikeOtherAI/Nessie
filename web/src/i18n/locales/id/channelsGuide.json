@@ -188,7 +188,7 @@
     "steps": [
       "Tekan <strong>Cari pesan</strong> di header kanal.",
       "Ketik di <strong>Cari pesan di kanal ini</strong>. Setiap hasil menampilkan penulis, waktu, dan sebagian pesan.",
-      "Tekan sebuah hasil untuk langsung menuju ke sana. Tekan Escape untuk menutup pencarian."
+      "Pilih hasil untuk membuka pesan di percakapan atau utas balasan yang sesuai. Jika pencarian gagal, coba lagi. Tekan Esc untuk menutup pencarian."
     ]
   },
   "star": {

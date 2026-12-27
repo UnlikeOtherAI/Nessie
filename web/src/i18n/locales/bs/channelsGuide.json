@@ -188,7 +188,7 @@
     "steps": [
       "Pritisnite <strong>Pretraži poruke</strong> u zaglavlju kanala.",
       "Upišite u <strong>Pretraži poruke u ovom kanalu</strong>. Svaki rezultat prikazuje autora, vrijeme i dio poruke.",
-      "Pritisnite rezultat da skočite na njega. Pritisnite Escape da zatvorite pretragu."
+      "Odaberite rezultat da otvorite poruku u razgovoru ili niti odgovora kojoj pripada. Ako pretraga ne uspije, pokušajte ponovo. Pritisnite Escape da zatvorite pretragu."
     ]
   },
   "star": {

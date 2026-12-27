@@ -188,7 +188,7 @@
     "steps": [
       "Kanal üstbilgisinde <strong>Mesajları ara</strong> düğmesine basın.",
       "<strong>Bu kanaldaki mesajlarda ara</strong> alanına yazın. Her sonuç, yazarı, zamanı ve mesajın bir parçasını gösterir.",
-      "Ona gitmek için bir sonuca basın. Aramayı kapatmak için Escape tuşuna basın."
+      "Mesajı ait olduğu konuşmada veya yanıt dizisinde açmak için bir sonuç seçin. Arama başarısız olursa yeniden deneyin. Aramayı kapatmak için Esc tuşuna basın."
     ]
   },
   "star": {

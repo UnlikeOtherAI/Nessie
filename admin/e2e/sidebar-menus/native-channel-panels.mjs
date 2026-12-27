@@ -3,6 +3,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { channels, createSidebarMenuFixtures, ids } from './fixtures.mjs'
+import { verifyMessageSearch } from './message-search.mjs'
 
 const server = await startAdmin()
 const browser = await launchBrowser()
@@ -112,6 +113,7 @@ try {
   await search.press('Escape')
   await page.waitForURL(url => url.pathname === conversation)
   await search.waitFor({ state: 'hidden' })
+  await verifyMessageSearch(browser)
 } finally {
   await browser.close()
   await stopProcess(server)

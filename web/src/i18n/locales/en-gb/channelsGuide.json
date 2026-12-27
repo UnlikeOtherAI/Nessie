@@ -188,7 +188,7 @@
     "steps": [
       "Press <strong>Search messages</strong> in the channel header.",
       "Type in <strong>Search messages in this channel</strong>. Each result shows the author, the time and a piece of the message.",
-      "Press a result to jump to it. Press Escape to close the search."
+      "Select a result to open the message in its conversation or reply thread. If the search fails, try again. Press Escape to close the search."
     ]
   },
   "star": {
