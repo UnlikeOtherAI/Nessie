@@ -150,8 +150,9 @@ Goal Stop uses the same canonical delegation cancellation scope for both convers
 The existing conversation card and ticket goal controls show the latest admitted objective after amendment; the original assignment remains frozen in the durable revision history.
 
 In the web ticket dialog, activation errors belong to the current attempt.
-After activation, Retry reloads the existing goal and never posts a second
-activation. The conversation amendment hint appears only on a conversation
+On the web, iOS and Android, Retry reloads the existing ticket goal and never
+posts a second activation. A pending goal action disables that goal's controls.
+The conversation amendment hint appears only on a conversation
 goal. The headless goals fixture covers a refused activation followed by a
 failed read (`?scenario=recovery`) and a board reader (`?viewer=reader`).
 

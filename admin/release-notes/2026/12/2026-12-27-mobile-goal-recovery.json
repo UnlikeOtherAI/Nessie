@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Check paused goals on mobile",
+  "changes": [
+    "On iOS and Android, a paused goal no longer says it’s working in the conversation or on its ticket.",
+    "If a ticket goal can’t load, use Retry to read it again without restarting the work."
+  ]
+}

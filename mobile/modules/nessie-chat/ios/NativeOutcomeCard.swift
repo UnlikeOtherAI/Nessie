@@ -92,17 +92,24 @@ struct NativeOutcomeCard: View {
     }
   }
 
+  @ViewBuilder private func jobStatus(_ job: ChatValue) -> some View {
+    // A paused goal still belongs to a working job. The goal shows its own state below.
+    if job["goal"]["revision"].count == 0 || job["status"].text != "working" {
+      NativeCardStatus(text: statusLabel(job["status"].text))
+    }
+  }
+
   @ViewBuilder private func details(_ job: ChatValue, plan: CompanionPlans.OutcomePlan) -> some View {
     VStack(alignment: .leading, spacing: 4) {
       ViewThatFits(in: .horizontal) {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
           Text(job["title"].text).font(.headline).foregroundStyle(palette.text)
           Spacer(minLength: 8)
-          NativeCardStatus(text: statusLabel(job["status"].text))
+          jobStatus(job)
         }
         VStack(alignment: .leading, spacing: 4) {
           Text(job["title"].text).font(.headline).foregroundStyle(palette.text)
-          NativeCardStatus(text: statusLabel(job["status"].text))
+          jobStatus(job)
         }
       }.accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
       let objective = job["goal"]["objective"].text.isEmpty ? job["outcome"].text : job["goal"]["objective"].text
