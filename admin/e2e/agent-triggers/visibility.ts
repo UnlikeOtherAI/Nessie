@@ -88,8 +88,9 @@ export const visibilityPut = (path: string, patch: unknown): AgentTriggerRecord 
   const position = triggers.findIndex(trigger => pathOf(trigger.id) === path)
   const trigger = triggers[position]
   if (!trigger) return undefined
-  const { enabled, visibility, nextRunAt, targetChannelId, webhookSigningSecret } = patch as Pick<AgentTriggerRecord,
-    'enabled' | 'visibility' | 'nextRunAt' | 'targetChannelId'> & { webhookSigningSecret?: string }
+  const { description, enabled, visibility, nextRunAt, targetChannelId, webhookSigningSecret } =
+    patch as Pick<AgentTriggerRecord, 'enabled' | 'visibility' | 'nextRunAt' | 'targetChannelId'>
+      & { description?: string | null; webhookSigningSecret?: string }
   const conversion = trigger.visibility === 'team' && visibility === 'private' && trigger.type === 'webhook'
   if (conversion && trigger.hasWebhookSigningSecret
     && (!webhookSigningSecret || webhookSigningSecret === 'fixture-original-signature')) {
@@ -98,6 +99,7 @@ export const visibilityPut = (path: string, patch: unknown): AgentTriggerRecord 
   }
   const updated: AgentTriggerRecord = {
     ...trigger,
+    ...(description === undefined ? {} : { description: description ?? undefined }),
     ...(targetChannelId ? { targetChannelId } : {}),
     ...(visibility ? { visibility } : {}),
     ...(enabled === undefined ? {} : { enabled, status: enabled ? 'active' : 'paused' }),
