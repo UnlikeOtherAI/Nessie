@@ -5,6 +5,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { verifyListRecovery } from './list-recovery.mjs'
+import { verifyMessageConfirmation, verifyPeopleResults } from './people-results.mjs'
 
 /**
  * Pictures of Clients › Contacts › Contact forms over the newsletter
@@ -113,6 +114,12 @@ try {
       }
     }
 
+    if (screens.some(screen => screen.name === 'form-messages')) {
+      const path = `${WEBSITE}?tab=messages`
+      await open(tab, path)
+      await verifyMessageConfirmation(tab)
+      await verifyPeopleResults({ tab, width, list: 'messages', open: () => open(tab, path, 'state=late-people') })
+    }
     if (flow) {
       await verifyListRecovery(tab, open, 'contact')
       // A first form, into a list of its own named after it; it opens on its own page with the preview drawn.

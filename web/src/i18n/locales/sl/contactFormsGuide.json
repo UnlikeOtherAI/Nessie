@@ -78,11 +78,11 @@
     "title": "Preberite sporočila",
     "steps": [
       "Odprite obrazec in izberite <strong>Sporočila</strong>.",
-      "Iščite ali uporabite <strong>Prikaži</strong>, da navedete <strong>Vse</strong>, <strong>Neprebrano</strong> ali <strong>Vprašani za trženje</strong>.",
+      "Iščite ali uporabite <strong>Prikaži</strong>, da navedete <strong>Vse</strong>, <strong>Neprebrano</strong> ali <strong>Vprašani za trženje</strong>. V spletni različici prejšnji rezultati izginejo takoj, ko začnete novo iskanje ali spremenite filter.",
       "Pritisnite sporočilo. Iz njega lahko <strong>Odgovorite po e-pošti</strong>, <strong>Odprete zapis</strong> v CRM ali <strong>Izbrišete sporočilo</strong>."
     ],
     "after": [
-      "Brisanje sporočila ga odstrani za vse. Zapis v CRM in njegovo mesto na seznamu ostaneta.",
+      "Če sporočilo zaprete pred potrditvijo, se ne izbriše. Brisanje sporočila ga odstrani za vse. Zapis v CRM in njegovo mesto na seznamu ostaneta.",
       "E-pošta na ekipni poštni predal navaja vsak odgovor, odgovor nanjo pa piše osebi."
     ]
   },

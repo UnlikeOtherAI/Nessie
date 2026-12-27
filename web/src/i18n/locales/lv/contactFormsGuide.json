@@ -78,11 +78,11 @@
     "title": "Lasīt ziņojumus",
     "steps": [
       "Atveriet veidlapu un izvēlieties <strong>Ziņojumi</strong>.",
-      "Meklējiet vai izmantojiet <strong>Rādīt</strong>, lai uzskaitītu <strong>Visi</strong>, <strong>Nelasītie</strong> vai <strong>Pieprasīja mārketingu</strong>.",
+      "Meklējiet vai izmantojiet <strong>Rādīt</strong>, lai uzskaitītu <strong>Visi</strong>, <strong>Nelasītie</strong> vai <strong>Pieprasīja mārketingu</strong>. Tīmekļa versijā iepriekšējie rezultāti pazūd, tiklīdz sākat jaunu meklēšanu vai maināt filtru.",
       "Nospiediet ziņojumu. No tā varat <strong>Atbildēt pa e-pastu</strong>, <strong>Atvērt ierakstu</strong> CRM vai <strong>Dzēst ziņojumu</strong>."
     ],
     "after": [
-      "Ziņojuma dzēšana to noņem visiem. CRM ieraksts un tā vieta sarakstā paliek.",
+      "Ja aizvērsiet ziņojumu pirms apstiprināšanas, tas netiks dzēsts. Ziņojuma dzēšana to noņem visiem. CRM ieraksts un tā vieta sarakstā paliek.",
       "E-pasts komandas pastkastei uzskaita katru atbildi, un atbildēšana uz to raksta personai."
     ]
   },

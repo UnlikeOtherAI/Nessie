@@ -78,11 +78,11 @@
     "title": "Léigh na teachtaireachtaí",
     "steps": [
       "Oscail an fhoirm agus roghnaigh <strong>Teachtaireachtaí</strong>.",
-      "Cuardaigh, nó úsáid <strong>Taispeáin</strong> chun <strong>Uile</strong>, <strong>Neamhléite</strong> nó <strong>Iarradh margaíocht</strong> a liostú.",
+      "Cuardaigh, nó úsáid <strong>Taispeáin</strong> chun <strong>Uile</strong>, <strong>Neamhléite</strong> nó <strong>Iarradh margaíocht</strong> a liostú. Ar an ngréasán, imíonn na torthaí roimhe seo a luaithe a thosaíonn tú cuardach nua nó a athraíonn tú scagaire.",
       "Brúigh teachtaireacht. Uaidh sin is féidir leat <strong>Freagair le ríomhphost</strong>, <strong>Oscail taifead</strong> sa CRM, nó <strong>Scrios teachtaireacht</strong>."
     ],
     "after": [
-      "Nuair a scriosann tú teachtaireacht, baintear di do gach duine é. Fanann taifead an CRM agus a áit ar an liosta.",
+      "Má dhúnann tú an teachtaireacht sula ndeimhníonn tú é, ní scriosfar í. Nuair a scriosann tú teachtaireacht, baintear di do gach duine é. Fanann taifead an CRM agus a áit ar an liosta.",
       "Liostaíonn an ríomhphost chuig bosca poist na foirne gach freagra, agus scríobhann freagra air chuig an duine."
     ]
   },

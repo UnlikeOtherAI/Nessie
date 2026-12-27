@@ -78,11 +78,11 @@
     "title": "Üzenetek olvasása",
     "steps": [
       "Nyissa meg az űrlapot, és válassza az <strong>Üzenetek</strong> lehetőséget.",
-      "Keressen, vagy a <strong>Megjelenítés</strong> segítségével listázza az <strong>Összes</strong>, az <strong>Olvasatlan</strong> vagy a <strong>Marketingre kért</strong> üzeneteket.",
+      "Keressen, vagy a <strong>Megjelenítés</strong> segítségével listázza az <strong>Összes</strong>, az <strong>Olvasatlan</strong> vagy a <strong>Marketingre kért</strong> üzeneteket. A webes felületen a korábbi találatok azonnal eltűnnek, amint új keresést indít vagy módosít egy szűrőt.",
       "Nyomjon egy üzenetre. Abból választhatja a <strong>Válasz e-mailben</strong> lehetőséget, a CRM-ben a <strong>Rekord megnyitása</strong> lehetőséget, vagy a <strong>Üzenet törlése</strong> lehetőséget."
     ],
     "after": [
-      "Egy üzenet törlése mindenki számára eltávolítja. A CRM-rekord és a listában lévő helye megmarad.",
+      "Ha a megerősítés előtt bezárja az üzenetet, az üzenet nem törlődik. Egy üzenet törlése mindenki számára eltávolítja. A CRM-rekord és a listában lévő helye megmarad.",
       "A csapat postafiókjába érkező e-mail minden választ felsorol, és arra válaszolva a személynek írhat."
     ]
   },

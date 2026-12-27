@@ -45,7 +45,8 @@ export const ContactSubmissionsTab = ({ form, onOpenRecord }: {
   const [open, setOpen] = useState<ContactFormSubmission | null>(null)
   const rows = submissions.data?.pages.flatMap((page) => page.submissions) ?? []
   const meta = submissions.data?.pages[0]?.meta
-  const loaded = submissions.data !== undefined
+  // Opening an old match would mark it read for the team, even during the debounce.
+  const loading = draft.trim() !== query.trim() || submissions.isPending
   const yes = t('submissions.yes')
 
   const table = (list: ContactFormSubmission[], loading = false) => (
@@ -98,7 +99,7 @@ export const ContactSubmissionsTab = ({ form, onOpenRecord }: {
   return (
     <>
       <ListToolbar
-        count={!loaded || !meta ? undefined : rows.length < meta.total
+        count={loading || !meta ? undefined : rows.length < meta.total
           ? t('submissions.showing', { shown: rows.length, total: meta.total })
           : t('submissions.count', { count: meta.total })}
         search={{ label: t('submissions.search'), onChange: setDraft, value: draft }}
@@ -114,7 +115,7 @@ export const ContactSubmissionsTab = ({ form, onOpenRecord }: {
           value={show}
         />
       </ListToolbar>
-      {!loaded && !submissions.isError ? table([], true) : (
+      {loading ? table([], true) : (
         <QueryState errorLabel={t('submissions.loadFailed')} loadingLabel={t('submissions.loading')} query={submissions}>
           {() => rows.length === 0 ? (
             <EmptyState>{t(form.counts.total === 0 ? 'submissions.nobodyYet' : 'submissions.empty')}</EmptyState>
@@ -132,7 +133,9 @@ export const ContactSubmissionsTab = ({ form, onOpenRecord }: {
           )}
         </QueryState>
       )}
-      <SubmissionDialog form={form} onClose={() => setOpen(null)} onOpenRecord={onOpenRecord} submission={open} />
+      {open ? (
+        <SubmissionDialog form={form} key={open.id} onClose={() => setOpen(null)} onOpenRecord={onOpenRecord} submission={open} />
+      ) : null}
     </>
   )
 }

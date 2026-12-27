@@ -78,11 +78,11 @@
     "title": "Llegeix els missatges",
     "steps": [
       "Obre el formulari i tria <strong>Missatges</strong>.",
-      "Cerca, o fes servir <strong>Mostra</strong> per llistar <strong>Totes</strong>, <strong>No llegits</strong> o <strong>Ha demanat màrqueting</strong>.",
+      "Cerca, o fes servir <strong>Mostra</strong> per llistar <strong>Totes</strong>, <strong>No llegits</strong> o <strong>Ha demanat màrqueting</strong>. Al web, els resultats anteriors desapareixen tan bon punt fas una cerca nova o canvies un filtre.",
       "Prem un missatge. Des d’aquí pots <strong>Respon per correu</strong>, <strong>Obre la fitxa</strong> al CRM, o <strong>Suprimeix el missatge</strong>."
     ],
     "after": [
-      "Suprimir un missatge l’elimina per a tothom. La fitxa del CRM i el seu lloc a la llista es mantenen.",
+      "Si tanques el missatge abans de confirmar-ho, no s’esborrarà. Suprimir un missatge l’elimina per a tothom. La fitxa del CRM i el seu lloc a la llista es mantenen.",
       "El correu a la bústia de l’equip enumera cada resposta, i respondre-hi escriu a la persona."
     ]
   },

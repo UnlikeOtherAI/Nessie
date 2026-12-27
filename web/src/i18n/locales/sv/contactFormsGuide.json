@@ -78,11 +78,11 @@
     "title": "Läs meddelandena",
     "steps": [
       "Öppna formuläret och välj <strong>Meddelanden</strong>.",
-      "Sök, eller använd <strong>Visa</strong> för att lista <strong>Alla</strong>, <strong>Olästa</strong> eller <strong>Bad om marknadsföring</strong>.",
+      "Sök, eller använd <strong>Visa</strong> för att lista <strong>Alla</strong>, <strong>Olästa</strong> eller <strong>Bad om marknadsföring</strong>. På webben försvinner de tidigare resultaten så snart du startar en ny sökning eller ändrar ett filter.",
       "Tryck på ett meddelande. Därifrån kan du <strong>Svara via e-post</strong>, <strong>Öppna post</strong> i CRM, eller <strong>Ta bort meddelande</strong>."
     ],
     "after": [
-      "Att ta bort ett meddelande tar bort det för alla. CRM-posten och dess plats på listan finns kvar.",
+      "Om du stänger meddelandet innan du bekräftar tas det inte bort. Att ta bort ett meddelande tar bort det för alla. CRM-posten och dess plats på listan finns kvar.",
       "E-postmeddelandet till din teambrevlåda listar varje svar, och att svara på det skriver till personen."
     ]
   },

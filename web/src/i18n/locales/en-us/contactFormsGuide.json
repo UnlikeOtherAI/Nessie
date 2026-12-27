@@ -78,11 +78,11 @@
     "title": "Read the messages",
     "steps": [
       "Open the form and choose <strong>Messages</strong>.",
-      "Search, or use <strong>Show</strong> to list <strong>All</strong>, <strong>Unread</strong> or <strong>Asked for marketing</strong>.",
+      "Search, or use <strong>Show</strong> to list <strong>All</strong>, <strong>Unread</strong> or <strong>Asked for marketing</strong>. On the web, the previous results disappear as soon as you start a new search or change a filter.",
       "Press a message. From it you can <strong>Reply by email</strong>, <strong>Open record</strong> in the CRM, or <strong>Delete message</strong>."
     ],
     "after": [
-      "Deleting a message removes it for everyone. The CRM record and its place on the list stay.",
+      "Closing a message before you confirm cancels the deletion. Deleting a message removes it for everyone. The CRM record and its place on the list stay.",
       "The email to your team mailbox lists every answer, and replying to it writes to the person."
     ]
   },

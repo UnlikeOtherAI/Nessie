@@ -78,11 +78,11 @@
     "title": "Ler as mensagens",
     "steps": [
       "Abra o formulário e escolha <strong>Mensagens</strong>.",
-      "Pesquise, ou use <strong>Mostrar</strong> para listar <strong>Todas</strong>, <strong>Não lidas</strong> ou <strong>Pediram marketing</strong>.",
+      "Pesquise, ou use <strong>Mostrar</strong> para listar <strong>Todas</strong>, <strong>Não lidas</strong> ou <strong>Pediram marketing</strong>. Na versão web, os resultados anteriores desaparecem assim que inicia uma nova pesquisa ou altera um filtro.",
       "Carregue numa mensagem. A partir dela pode <strong>Responder por email</strong>, <strong>Abrir registo</strong> no CRM, ou <strong>Eliminar mensagem</strong>."
     ],
     "after": [
-      "Eliminar uma mensagem remove-a para todos. O registo no CRM e o seu lugar na lista mantêm-se.",
+      "Se fechar a mensagem antes de confirmar, a eliminação é cancelada. Eliminar uma mensagem remove-a para todos. O registo no CRM e o seu lugar na lista mantêm-se.",
       "O email para a caixa de correio da equipa lista todas as respostas, e responder-lhe escreve para a pessoa."
     ]
   },

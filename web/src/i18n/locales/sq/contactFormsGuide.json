@@ -78,11 +78,11 @@
     "title": "Lexo mesazhet",
     "steps": [
       "Hap formularin dhe zgjidh <strong>Mesazhet</strong>.",
-      "Kërko, ose përdor <strong>Shfaq</strong> për të listuar <strong>Të gjitha</strong>, <strong>Të palexuara</strong> ose <strong>Kërkuan marketing</strong>.",
+      "Kërko, ose përdor <strong>Shfaq</strong> për të listuar <strong>Të gjitha</strong>, <strong>Të palexuara</strong> ose <strong>Kërkuan marketing</strong>. Në versionin në ueb, rezultatet e mëparshme zhduken sapo nisni një kërkim të ri ose ndryshoni një filtër.",
       "Shtyp një mesazh. Prej tij mund të <strong>Përgjigjesh me email</strong>, <strong>Hap regjistrin</strong> në CRM, ose <strong>Fshi mesazhin</strong>."
     ],
     "after": [
-      "Fshirja e një mesazhi e heq për të gjithë. Regjistri në CRM dhe vendi i tij në listë mbeten.",
+      "Nëse e mbyllni mesazhin para se të konfirmoni, ai nuk do të fshihet. Fshirja e një mesazhi e heq për të gjithë. Regjistri në CRM dhe vendi i tij në listë mbeten.",
       "Emaili te kutia postare e ekipit liston çdo përgjigje, dhe përgjigjja ndaj tij shkruhet te personi."
     ]
   },

@@ -193,7 +193,7 @@ export const installNewsletterApi = (scenario: ReadonlySet<Scenario>): void => {
     // A screen that is still waiting: every read of the section hangs, so its loading state can be pictured.
     if (scenario.has('loading') && (ours || url.pathname.startsWith('/api/v1/comms/'))) return never
     if (campaignsReady && method === 'GET' && url.pathname === `${ROOT}/campaigns`) await campaignsReady
-    if (holdPeople && method === 'GET' && ours && /\/(recipients|signups)$/.test(url.pathname)
+    if (holdPeople && method === 'GET' && ours && /\/(recipients|signups|submissions)$/.test(url.pathname)
       && (url.searchParams.get('q') || (url.searchParams.get('filter') ?? 'all') !== 'all')) {
       holdPeople = false
       document.documentElement.dataset.loadingPeople = 'true'

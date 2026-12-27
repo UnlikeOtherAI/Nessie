@@ -78,11 +78,11 @@
     "title": "Lire les messages",
     "steps": [
       "Ouvrez le formulaire et choisissez <strong>Messages</strong>.",
-      "Recherchez, ou utilisez <strong>Afficher</strong> pour lister <strong>Tous</strong>, <strong>Non lus</strong> ou <strong>Marketing demandé</strong>.",
+      "Recherchez, ou utilisez <strong>Afficher</strong> pour lister <strong>Tous</strong>, <strong>Non lus</strong> ou <strong>Marketing demandé</strong>. Sur le Web, les résultats précédents disparaissent dès que vous lancez une nouvelle recherche ou modifiez un filtre.",
       "Appuyez sur un message. Depuis celui-ci, vous pouvez <strong>Répondre par e-mail</strong>, <strong>Ouvrir la fiche</strong> dans le CRM, ou <strong>Supprimer le message</strong>."
     ],
     "after": [
-      "Supprimer un message le retire pour tout le monde. La fiche du CRM et sa place dans la liste restent.",
+      "Si vous fermez le message avant de confirmer, la suppression est annulée. Supprimer un message le retire pour tout le monde. La fiche du CRM et sa place dans la liste restent.",
       "L’e-mail envoyé à votre boîte mail d’équipe reprend chaque réponse, et y répondre écrit à la personne."
     ]
   },

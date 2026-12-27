@@ -78,11 +78,11 @@
     "title": "Læs beskederne",
     "steps": [
       "Åbn formularen, og vælg <strong>Beskeder</strong>.",
-      "Søg, eller brug <strong>Vis</strong> til at liste <strong>Alle</strong>, <strong>Ulæste</strong> eller <strong>Har bedt om markedsføring</strong>.",
+      "Søg, eller brug <strong>Vis</strong> til at liste <strong>Alle</strong>, <strong>Ulæste</strong> eller <strong>Har bedt om markedsføring</strong>. På nettet forsvinder de tidligere resultater, så snart du starter en ny søgning eller ændrer et filter.",
       "Tryk på en besked. Derfra kan du <strong>Svar på mail</strong>, <strong>Åbn post</strong> i CRM'et eller <strong>Slet besked</strong>."
     ],
     "after": [
-      "Sletter du en besked, fjernes den for alle. CRM-posten og dens plads på listen bliver.",
+      "Hvis du lukker beskeden, før du bekræfter, bliver den ikke slettet. Sletter du en besked, fjernes den for alle. CRM-posten og dens plads på listen bliver.",
       "Mailen til din teampostkasse lister hvert svar, og et svar på den skrives til personen."
     ]
   },

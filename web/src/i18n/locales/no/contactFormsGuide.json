@@ -78,11 +78,11 @@
     "title": "Les meldingene",
     "steps": [
       "Åpne skjemaet og velg <strong>Meldinger</strong>.",
-      "Søk, eller bruk <strong>Vis</strong> for å liste <strong>Alle</strong>, <strong>Uleste</strong> eller <strong>Bedt om markedsføring</strong>.",
+      "Søk, eller bruk <strong>Vis</strong> for å liste <strong>Alle</strong>, <strong>Uleste</strong> eller <strong>Bedt om markedsføring</strong>. På nettet forsvinner de forrige resultatene så snart du starter et nytt søk eller endrer et filter.",
       "Trykk på en melding. Derfra kan du <strong>Svar på e-post</strong>, <strong>Åpne posten</strong> i CRM-en, eller <strong>Slett melding</strong>."
     ],
     "after": [
-      "Å slette en melding fjerner den for alle. CRM-posten og plassen den har på listen, blir værende.",
+      "Hvis du lukker meldingen før du bekrefter, blir den ikke slettet. Å slette en melding fjerner den for alle. CRM-posten og plassen den har på listen, blir værende.",
       "E-posten til teampostkassen lister hvert svar, og hvis du svarer på den, skrives svaret til personen."
     ]
   },

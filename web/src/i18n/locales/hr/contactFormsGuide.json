@@ -78,11 +78,11 @@
     "title": "Čitajte poruke",
     "steps": [
       "Otvorite obrazac i odaberite <strong>Poruke</strong>.",
-      "Pretražite ili koristite <strong>Prikaži</strong> da popišete <strong>Sve</strong>, <strong>Nepročitano</strong> ili <strong>Zatražen marketing</strong>.",
+      "Pretražite ili koristite <strong>Prikaži</strong> da popišete <strong>Sve</strong>, <strong>Nepročitano</strong> ili <strong>Zatražen marketing</strong>. U web-verziji prethodni rezultati nestaju čim pokrenete novu pretragu ili promijenite filtar.",
       "Pritisnite poruku. Iz nje možete <strong>Odgovoriti e-poštom</strong>, <strong>Otvoriti zapis</strong> u CRM-u ili <strong>Obrisati poruku</strong>."
     ],
     "after": [
-      "Brisanje poruke uklanja je za sve. Zapis u CRM-u i njegovo mjesto na popisu ostaju.",
+      "Ako zatvorite poruku prije potvrde, ona se neće izbrisati. Brisanje poruke uklanja je za sve. Zapis u CRM-u i njegovo mjesto na popisu ostaju.",
       "E-pošta na zajednički sandučić tima navodi svaki odgovor, a odgovor na nju piše osobi."
     ]
   },

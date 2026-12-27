@@ -78,11 +78,11 @@
     "title": "Mesajları okuyun",
     "steps": [
       "Formu açın ve <strong>Mesajlar</strong> seçeneğini seçin.",
-      "Arama yapın ya da <strong>Tümü</strong>, <strong>Okunmamış</strong> ya da <strong>Pazarlama istedi</strong> listelemek için <strong>Göster</strong>’i kullanın.",
+      "Arama yapın ya da <strong>Tümü</strong>, <strong>Okunmamış</strong> ya da <strong>Pazarlama istedi</strong> listelemek için <strong>Göster</strong>’i kullanın. Web sürümünde yeni bir arama başlattığınızda veya bir filtreyi değiştirdiğinizde önceki sonuçlar hemen kaybolur.",
       "Bir mesaja basın. Buradan <strong>E-postayla yanıtla</strong>, CRM’de <strong>Kaydı aç</strong> ya da <strong>İletiyi sil</strong> seçeneklerini kullanabilirsiniz."
     ],
     "after": [
-      "Bir mesajı silmek onu herkes için kaldırır. CRM kaydı ve listedeki yeri kalır.",
+      "Onaylamadan önce mesajı kapatırsanız mesaj silinmez. Bir mesajı silmek onu herkes için kaldırır. CRM kaydı ve listedeki yeri kalır.",
       "Ekip posta kutunuza giden e-posta her yanıtı listeler ve buna yanıt vermek kişiye yazar."
     ]
   },

@@ -78,11 +78,11 @@
     "title": "Czytaj wiadomości",
     "steps": [
       "Otwórz formularz i wybierz <strong>Wiadomości</strong>.",
-      "Wyszukaj albo użyj <strong>Pokaż</strong>, aby wyświetlić <strong>Wszystkie</strong>, <strong>Nieprzeczytane</strong> lub <strong>Zapytano o marketing</strong>.",
+      "Wyszukaj albo użyj <strong>Pokaż</strong>, aby wyświetlić <strong>Wszystkie</strong>, <strong>Nieprzeczytane</strong> lub <strong>Zapytano o marketing</strong>. W wersji internetowej poprzednie wyniki znikają, gdy tylko rozpoczniesz nowe wyszukiwanie lub zmienisz filtr.",
       "Naciśnij wiadomość. Z niej możesz <strong>Odpowiedz e-mailem</strong>,<strong>Otwórz rekord</strong> w CRM albo <strong>Usuń wiadomość</strong>."
     ],
     "after": [
-      "Usunięcie wiadomości kasuje ją dla wszystkich. Rekord w CRM i jego miejsce na liście pozostają.",
+      "Jeśli zamkniesz wiadomość przed potwierdzeniem, nie zostanie usunięta. Usunięcie wiadomości kasuje ją dla wszystkich. Rekord w CRM i jego miejsce na liście pozostają.",
       "E-mail na skrzynkę zespołu wymienia każdą odpowiedź, a odpowiedź na ten e-mail trafia do tej osoby."
     ]
   },

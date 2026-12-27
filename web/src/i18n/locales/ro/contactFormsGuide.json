@@ -78,11 +78,11 @@
     "title": "Citiți mesajele",
     "steps": [
       "Deschideți formularul și alegeți <strong>Mesaje</strong>.",
-      "Căutați sau folosiți <strong>Afișați</strong> ca să listați <strong>Toate</strong>, <strong>Necitite</strong> sau <strong>Cerute pentru marketing</strong>.",
+      "Căutați sau folosiți <strong>Afișați</strong> ca să listați <strong>Toate</strong>, <strong>Necitite</strong> sau <strong>Cerute pentru marketing</strong>. În versiunea web, rezultatele anterioare dispar imediat ce începeți o nouă căutare sau modificați un filtru.",
       "Apăsați un mesaj. Din el puteți <strong>Răspunde prin e-mail</strong>, <strong>Deschide fișa</strong> din CRM sau <strong>Ștergeți mesajul</strong>."
     ],
     "after": [
-      "Ștergerea unui mesaj îl elimină pentru toți. Fișa din CRM și locul ei în listă rămân.",
+      "Dacă închideți mesajul înainte de a confirma, acesta nu va fi șters. Ștergerea unui mesaj îl elimină pentru toți. Fișa din CRM și locul ei în listă rămân.",
       "E-mailul către cutia poștală a echipei listează fiecare răspuns, iar răspunsul la el scrie către persoană."
     ]
   },

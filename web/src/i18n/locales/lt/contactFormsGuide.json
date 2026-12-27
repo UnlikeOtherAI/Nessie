@@ -78,11 +78,11 @@
     "title": "Skaitykite žinutes",
     "steps": [
       "Atidarykite formą ir pasirinkite <strong>Žinutės</strong>.",
-      "Ieškokite arba naudokite <strong>Rodyti</strong>, kad išvardytumėte <strong>Visos</strong>, <strong>Neperskaitytos</strong> ar <strong>Prašė rinkodaros</strong>.",
+      "Ieškokite arba naudokite <strong>Rodyti</strong>, kad išvardytumėte <strong>Visos</strong>, <strong>Neperskaitytos</strong> ar <strong>Prašė rinkodaros</strong>. Žiniatinklio versijoje ankstesni rezultatai dingsta vos pradėjus naują paiešką arba pakeitus filtrą.",
       "Paspauskite žinutę. Iš jos galite <strong>Atsakyti el. paštu</strong>, <strong>Atidaryti įrašą</strong> CRM arba <strong>Ištrinti žinutę</strong>."
     ],
     "after": [
-      "Ištrinus žinutę, ji pašalinama visiems. CRM įrašas ir jo vieta sąraše lieka.",
+      "Jei uždarysite žinutę prieš patvirtindami, ji nebus ištrinta. Ištrinus žinutę, ji pašalinama visiems. CRM įrašas ir jo vieta sąraše lieka.",
       "Laiške komandos pašto dėžutei išvardijami visi atsakymai, o atsakius į jį, rašoma žmogui."
     ]
   },
