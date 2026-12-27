@@ -126,7 +126,7 @@
       "Ndrysho <strong>Emrin</strong>, <strong>Temën</strong> ose <strong>Përshkrimin</strong>, ose zgjidh kush mund ta shohë kanalin te <strong>Kush e sheh</strong>."
     ],
     "items": [
-      "<strong>Persona.</strong> Kërko anëtarët, shtyp <strong>Shto persona</strong> ose <strong>Hiq nga kanali</strong>. Numri i anëtarëve në krye hap të njëjtën listë.",
+      "<strong>Persona.</strong> Kërko anëtarët, shtyp <strong>Shto persona</strong> ose <strong>Hiq nga kanali</strong>. Numri i anëtarëve në krye hap të njëjtën listë. Nëse lista nuk ngarkohet, provo sërish pa e shkruar përsëri kërkimin.",
       "<strong>Agjentët.</strong> Një pronar ose administrator i organizatës shton dhe heq agjentë. Anëtarët mund të përdorin <strong>Shto asistentin tim</strong>. Një agjent privat nuk mund t'i bashkohet një kanali të përbashkët, dhe një kanal vetëm për lexim nuk pranon agjentë.",
       "<strong>Njoftimet.</strong> Anëtarët mund të shtypin <strong>Hesht këtë bisedë</strong>. Pajisjet e tua qëndrojnë atëherë në heshtje për mesazhe të reja, dhe përmendjet e tua arrijnë prapë te njoftimet e tua. Shih <mute>heshtja e një bisede</mute>.",
       "<strong>Webhook-et.</strong> Lejo një sistem tjetër të postojë në kanal. Shih <webhooks>webhook-et e kanalit</webhooks>."

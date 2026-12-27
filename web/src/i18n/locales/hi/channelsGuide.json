@@ -126,7 +126,7 @@
       "<strong>नाम</strong>, <strong>Topic</strong> या <strong>Description</strong> बदलें, या <strong>Who can see it</strong> के अंतर्गत चुनें कि चैनल कौन देख सकता है।"
     ],
     "items": [
-      "<strong>लोग।</strong> सदस्यों को खोजें, <strong>Add people</strong> या <strong>Remove from channel</strong> दबाएँ। हेडर में सदस्यों की गिनती वही सूची खोलती है।",
+      "<strong>लोग।</strong> सदस्यों को खोजें, <strong>Add people</strong> या <strong>Remove from channel</strong> दबाएँ। हेडर में सदस्यों की गिनती वही सूची खोलती है। अगर सूची लोड नहीं होती है, तो फिर से कोशिश करें। आपको खोज के शब्द दोबारा नहीं लिखने पड़ेंगे।",
       "<strong>एजेंट।</strong> संगठन का मालिक या व्यवस्थापक एजेंट जोड़ता और हटाता है। सदस्य <strong>Add my assistant</strong> इस्तेमाल कर सकते हैं। निजी एजेंट साझा चैनल में नहीं जुड़ सकता, और सिर्फ़ पढ़े जाने वाला चैनल कोई एजेंट नहीं लेता।",
       "<strong>सूचनाएँ।</strong> सदस्य <strong>Mute this conversation</strong> दबा सकते हैं। फिर आपके उपकरण नए संदेशों पर शांत रहते हैं, पर आपका ज़िक्र होने पर सूचनाएँ फिर भी आपकी अलर्ट तक पहुँचती हैं। देखें <mute>बातचीत को म्यूट करें</mute>।",
       "<strong>Webhooks।</strong> किसी और सिस्टम को चैनल में संदेश डालने दें। देखें <webhooks>चैनल webhook</webhooks>।"

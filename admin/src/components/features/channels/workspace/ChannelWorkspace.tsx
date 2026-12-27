@@ -88,7 +88,8 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
     systemAgentsPending,
   } = useChannelPlaceableAgents()
   const isOrganizationAdmin = useIsOrganizationAdmin()
-  const { data: allUsers = [] } = useUsers()
+  const usersQuery = useUsers()
+  const { data: allUsers = [] } = usersQuery
 
   const isPersonalAssistantActiveChannel = isPersonalAssistantChannel(activeChannel)
   const isExternalAgentActiveChannel = isExternalAgentChannel(activeChannel)
@@ -291,7 +292,7 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
     onClose: onRouteBack,
     activeChannel,
     agents,
-    allUsers,
+    usersQuery,
     boundAgents,
     channelUsers,
     chatToolAgents,

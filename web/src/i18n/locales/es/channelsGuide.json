@@ -126,7 +126,7 @@
       "Cambia el <strong>Nombre</strong>, el <strong>Tema</strong> o la <strong>Descripción</strong>, o elige quién puede ver el canal en <strong>Quién puede verlo</strong>."
     ],
     "items": [
-      "<strong>Personas.</strong> Busca entre los miembros, pulsa <strong>Añadir personas</strong> o <strong>Quitar del canal</strong>. El número de miembros de la cabecera abre la misma lista.",
+      "<strong>Personas.</strong> Busca entre los miembros, pulsa <strong>Añadir personas</strong> o <strong>Quitar del canal</strong>. El número de miembros de la cabecera abre la misma lista. Si la lista no se carga, vuelve a intentarlo sin volver a escribir la búsqueda.",
       "<strong>Agentes.</strong> Un propietario o administrador de la organización añade y quita agentes. Los miembros pueden usar <strong>Añadir mi asistente</strong>. Un agente privado no puede unirse a un canal compartido, y un canal de solo lectura no admite agentes.",
       "<strong>Notificaciones.</strong> Los miembros pueden pulsar <strong>Silenciar esta conversación</strong>. Tus dispositivos dejan entonces de sonar con los mensajes nuevos, y las menciones a ti siguen llegando a tus alertas. Consulta <mute>silenciar una conversación</mute>.",
       "<strong>Webhooks.</strong> Permite que otro sistema publique en el canal. Consulta <webhooks>webhooks de canal</webhooks>."

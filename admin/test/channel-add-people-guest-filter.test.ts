@@ -30,6 +30,16 @@ const users: UserRecord[] = [
   makeUser(GUEST_OUTSIDE_ID, 'Other Guest', true),
 ]
 
+test('neither an inactive person nor an inactive project guest can be added', () => {
+  const deactivatedAt = '2026-12-27T00:00:00.000Z'
+  const candidates = filterChannelAddCandidates(users.map((user) => ({ ...user, deactivatedAt })), {
+    channel: { projectId: PROJECT_ID, scope: 'project' },
+    currentUserId: ADMIN_ID,
+    projectMemberIds: new Set([GUEST_IN_PROJECT_ID]),
+  })
+  assert.deepEqual(candidates, [])
+})
+
 test('standalone channels never offer guests in Add people', () => {
   const candidates = filterChannelAddCandidates(users, {
     channel: { projectId: ROOT_PROJECT_ID, scope: 'standalone' },

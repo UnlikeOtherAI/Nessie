@@ -126,7 +126,7 @@
       "Módosítsa a <strong>Nevet</strong>, a <strong>Témát</strong> vagy a <strong>Leírást</strong>, vagy a <strong>Ki láthatja</strong> alatt válassza ki, ki láthatja a csatornát."
     ],
     "items": [
-      "<strong>Személyek.</strong> Keressen a tagok között, nyomja meg a <strong>Személyek hozzáadása</strong> vagy az <strong>Eltávolítás a csatornáról</strong> gombot. A fejlécben lévő tagszám ugyanezt a listát nyitja meg.",
+      "<strong>Személyek.</strong> Keressen a tagok között, nyomja meg a <strong>Személyek hozzáadása</strong> vagy az <strong>Eltávolítás a csatornáról</strong> gombot. A fejlécben lévő tagszám ugyanezt a listát nyitja meg. Ha a lista nem töltődik be, próbálja újra. A keresőkifejezést nem kell újra beírnia.",
       "<strong>Ügynökök.</strong> A szervezet tulajdonosa vagy rendszergazdája ad hozzá és távolít el ügynököket. A tagok használhatják az <strong>Asszisztens hozzáadása</strong> lehetőséget. Egy privát ügynök nem csatlakozhat megosztott csatornához, és egy csak olvasható csatorna nem fogad ügynököket.",
       "<strong>Értesítések.</strong> A tagok megnyomhatják a <strong>Beszélgetés némítása</strong> gombot. Az eszközei ekkor csendesek maradnak az új üzenetekre, de a Önt érintő megemlítések továbbra is eljutnak a riasztásaihoz. Lásd: <mute>beszélgetés némítása</mute>.",
       "<strong>Webhookok.</strong> Más rendszerek üzenetet küldhetnek a csatornába. Lásd: <webhooks>csatorna-webhookok</webhooks>."

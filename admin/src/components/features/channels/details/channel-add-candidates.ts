@@ -15,7 +15,7 @@ export const filterChannelAddCandidates = (
 ): UserRecord[] => {
   const isProjectChannel = input.channel.scope === 'project' && Boolean(input.channel.projectId)
   return allUsers.filter((person) => {
-    if (person.id === input.currentUserId) return false
+    if (person.id === input.currentUserId || person.deactivatedAt) return false
     if (!person.guest) return true
     return isProjectChannel && input.projectMemberIds !== null && input.projectMemberIds.has(person.id)
   })

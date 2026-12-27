@@ -126,7 +126,7 @@
       "Change the <strong>Name</strong>, <strong>Topic</strong> or <strong>Description</strong>, or choose who can see the channel under <strong>Who can see it</strong>."
     ],
     "items": [
-      "<strong>People.</strong> Search the members, press <strong>Add people</strong> or <strong>Remove from channel</strong>. The member count in the header opens the same list.",
+      "<strong>People.</strong> Search the members, press <strong>Add people</strong> or <strong>Remove from channel</strong>. The member count in the header opens the same list. If the list won’t load, retry without retyping your search.",
       "<strong>Agents.</strong> An organisation owner or admin adds and removes agents. Members can use <strong>Add my assistant</strong>. A private agent cannot join a shared channel, and a read-only channel takes no agents.",
       "<strong>Notifications.</strong> Members can press <strong>Mute this conversation</strong>. Your devices then stay quiet for new messages, and mentions of you still reach your alerts. See <mute>mute a conversation</mute>.",
       "<strong>Webhooks.</strong> Let another system post into the channel. See <webhooks>channel webhooks</webhooks>."

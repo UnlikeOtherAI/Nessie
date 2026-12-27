@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 /// People (`/info/members` + `/info/members/add`) inside `ChannelInfoView`.
@@ -17,7 +18,9 @@ import SwiftUI
   @State private var projectMembers: Set<String> = []
   @State private var query = ""
   @State private var adding = false
-  @State private var loaded = false
+  @State private var reading = true
+  @State private var readID = UUID()
+  @State private var readProblem: String?
   @State private var busy: Set<String> = []
   @State private var problem: String?
 
@@ -41,6 +44,7 @@ import SwiftUI
   }
 
   private var availableCandidates: [ChatValue] {
+    guard !reading else { return [] }
     let inRoom = Set(members.map { $0["userId"].text })
     return candidates.filter {
       $0["deactivatedAt"] == .null && !inRoom.contains($0.id) && $0.id != api.userID
@@ -51,23 +55,33 @@ import SwiftUI
   }
 
   @MainActor private func load() async {
+    // A refresh after a write can overtake a pull-to-refresh or an earlier write.
+    let request = UUID()
+    readID = request
+    reading = true
+    readProblem = nil
+    members = []
+    candidates = []
+    projectMembers = []
+    defer { if readID == request { reading = false } }
     do {
       async let rosterTask = api.get("/api/v1/messaging/channels/" + channel.id + "/members", forceNetwork: true)
-      async let usersTask = try? api.get("/api/v1/identity/users", forceNetwork: true)
+      async let usersTask = api.get("/api/v1/identity/users", forceNetwork: true)
       let roster = try await rosterTask
+      guard readID == request, !Task.isCancelled else { return }
       members = roster.items
       onMembersChanged(roster.items.count)
-      if let allUsers = await usersTask?.items { candidates = allUsers }
+      let users = try await usersTask
+      guard readID == request, !Task.isCancelled else { return }
+      candidates = users.items
       let project = channel["scope"].text == "project" ? channel["projectId"].text : ""
-      if canManage, !project.isEmpty,
-        let rows = try? await api.get("/api/v1/tasks/projects/" + project + "/members", forceNetwork: true) {
+      if canManage, !project.isEmpty, candidates.contains(where: { $0["guest"].yes }) {
+        let rows = try await api.get("/api/v1/tasks/projects/" + project + "/members", forceNetwork: true)
+        guard readID == request, !Task.isCancelled else { return }
         projectMembers = Set(rows.items.map { $0["userId"].text })
       }
-      loaded = true
-      problem = nil
-    } catch where !Task.isCancelled {
-      problem = chatFormError(error, "Something went wrong. Try again.")
-      loaded = true
+    } catch where !Task.isCancelled && readID == request {
+      readProblem = chatFormError(error, "Something went wrong. Try again.")
     } catch {}
   }
 
@@ -93,6 +107,13 @@ import SwiftUI
           prompt: Text(L("Search people")).foregroundColor(palette.textMuted))
           .accessibilityLabel(L("Search people"))
           .listRowBackground(palette.controlSurface)
+      }
+
+      if reading {
+        NessieSpinner(L("Loading…")).listRowBackground(palette.surface)
+      } else if let readProblem {
+        NessieErrorState(readProblem, layout: .inline) { Task { await load() } }
+          .listRowBackground(palette.surface)
       }
 
       if let problem {
@@ -129,7 +150,7 @@ import SwiftUI
               .disabled(busy.contains(person.id))
             }.listRowBackground(palette.surface)
           }
-          if loaded && availableCandidates.isEmpty {
+          if !reading && readProblem == nil && availableCandidates.isEmpty {
             Text(L("No people are available to add.")).foregroundStyle(palette.textMuted)
               .listRowBackground(palette.surface)
           }
@@ -196,7 +217,7 @@ import SwiftUI
             }
           }.listRowBackground(palette.surface)
         }
-        if loaded && filteredMembers.isEmpty {
+        if !reading && readProblem == nil && filteredMembers.isEmpty {
           Text(L("Nobody here matches that search.")).foregroundStyle(palette.textMuted)
             .listRowBackground(palette.surface)
         }

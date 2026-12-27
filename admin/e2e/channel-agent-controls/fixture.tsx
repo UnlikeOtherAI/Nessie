@@ -1,3 +1,4 @@
+import { useUsers } from '../../src/facades/users/hooks'
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { ChannelRecordSchema } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -61,7 +62,7 @@ let bindingRefusal: string | null = null
 let bound: (() => void) | undefined
 const client = {
   delete: async () => ({ ok: true }),
-  get: async () => null,
+  get: async (path: string) => path === '/api/v1/identity/users' ? [] : null,
   patch: async () => ({ ok: true }),
   post: async () => {
     if (bindingRefusal) throw new ApiClientError('Controlled binding refusal', bindingRefusal, 403)
@@ -85,6 +86,7 @@ const Fixture = () => {
       .__channelAgentControlsFixture = { setCanManageAgents, setViewerIsMember: setIsMember,
         setBindingRefusal: (code: string | null) => { bindingRefusal = code } }
   }, [])
+  const usersQuery = useUsers()
   const channel = channelRecord({ canManageAgents, isMember })
   // The room's own members; the viewer is among them only when they are in it.
   const colleague = user('44444444-4444-4444-8444-444444444444', 'Colleague')
@@ -99,7 +101,7 @@ const Fixture = () => {
             Add people
           </button>
         </div>
-        <DetailsPeople channel={channel} channelUsers={channelUsers} currentUserId={VIEWER} />
+        <DetailsPeople channel={channel} channelUsers={channelUsers} currentUserId={VIEWER} usersQuery={usersQuery} />
       </section>
       <section aria-label="Agents" className="grid min-w-0 grid-cols-1 gap-3">
         <h2 className="text-sm font-semibold text-[color:var(--tx)]">Agents</h2>

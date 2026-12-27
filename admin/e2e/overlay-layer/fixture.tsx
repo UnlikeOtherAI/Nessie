@@ -1,3 +1,4 @@
+import { useUsers } from '../../src/facades/users/hooks'
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useEffect, useState, type ReactNode } from 'react'
@@ -300,7 +301,7 @@ const ConversationScreen = () => {
     onClose: () => navigation?.performRouteBack(),
     activeChannel: channel,
     agents: [],
-    allUsers: [person],
+    usersQuery: useUsers(),
     boundAgents: [],
     channelUsers: [person],
     chatToolAgents: [],

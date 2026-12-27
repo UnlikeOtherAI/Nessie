@@ -126,7 +126,7 @@
       "Wijzig de <strong>Naam</strong>, het <strong>Onderwerp</strong> of de <strong>Beschrijving</strong>, of kies onder <strong>Wie kan het zien</strong> wie het kanaal ziet."
     ],
     "items": [
-      "<strong>Mensen.</strong> Zoek de leden, druk op <strong>Personen toevoegen</strong> of <strong>Uit kanaal verwijderen</strong>. Het aantal leden in de koptekst opent dezelfde lijst.",
+      "<strong>Mensen.</strong> Zoek de leden, druk op <strong>Personen toevoegen</strong> of <strong>Uit kanaal verwijderen</strong>. Het aantal leden in de koptekst opent dezelfde lijst. Als de lijst niet wordt geladen, probeer het dan opnieuw. Je zoekterm blijft staan.",
       "<strong>Agenten.</strong> Een eigenaar of beheerder van de organisatie voegt agenten toe en verwijdert ze. Leden kunnen <strong>Mijn assistent toevoegen</strong> gebruiken. Een privéagent kan niet aan een gedeeld kanaal deelnemen, en een kanaal met alleen-lezen neemt geen agenten op.",
       "<strong>Meldingen.</strong> Leden kunnen op <strong>Dit gesprek dempen</strong> drukken. Je apparaten blijven daarna stil bij nieuwe berichten, maar vermeldingen van jou komen nog wel bij je meldingen aan. Zie <mute>een gesprek dempen</mute>.",
       "<strong>Webhooks.</strong> Laat een ander systeem berichten in het kanaal plaatsen. Zie <webhooks>webhooks van kanalen</webhooks>."

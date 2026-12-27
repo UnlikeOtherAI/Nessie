@@ -126,7 +126,7 @@
       "Ändra <strong>Namn</strong>, <strong>Ämne</strong> eller <strong>Beskrivning</strong>, eller välj vem som kan se kanalen under <strong>Vem kan se den</strong>."
     ],
     "items": [
-      "<strong>Personer.</strong> Sök bland medlemmarna, tryck på <strong>Lägg till personer</strong> eller <strong>Ta bort från kanal</strong>. Antalet medlemmar i sidhuvudet öppnar samma lista.",
+      "<strong>Personer.</strong> Sök bland medlemmarna, tryck på <strong>Lägg till personer</strong> eller <strong>Ta bort från kanal</strong>. Antalet medlemmar i sidhuvudet öppnar samma lista. Om listan inte läses in kan du försöka igen utan att skriva in sökningen på nytt.",
       "<strong>Agenter.</strong> En organisationsägare eller administratör lägger till och tar bort agenter. Medlemmar kan använda <strong>Lägg till min assistent</strong>. En privat agent kan inte gå med i en delad kanal, och en kanal med endast läsning tar inte emot agenter.",
       "<strong>Aviseringar.</strong> Medlemmar kan trycka på <strong>Tysta den här konversationen</strong>. Dina enheter håller sig då tysta för nya meddelanden, men omnämnanden av dig når fortfarande dina aviseringar. Se <mute>tysta en konversation</mute>.",
       "<strong>Webhooks.</strong> Låt ett annat system skriva i kanalen. Se <webhooks>webhooks för kanaler</webhooks>."

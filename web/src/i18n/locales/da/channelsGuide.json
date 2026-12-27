@@ -126,7 +126,7 @@
       "Ændr <strong>Navn</strong>, <strong>Emne</strong> eller <strong>Beskrivelse</strong>, eller vælg, hvem der kan se kanalen, under <strong>Hvem kan se den</strong>."
     ],
     "items": [
-      "<strong>Personer.</strong> Søg blandt medlemmerne, tryk på <strong>Tilføj personer</strong> eller <strong>Fjern fra kanal</strong>. Antallet af medlemmer i headeren åbner den samme liste.",
+      "<strong>Personer.</strong> Søg blandt medlemmerne, tryk på <strong>Tilføj personer</strong> eller <strong>Fjern fra kanal</strong>. Antallet af medlemmer i headeren åbner den samme liste. Hvis listen ikke indlæses, kan du prøve igen uden at skrive din søgning på ny.",
       "<strong>Agenter.</strong> En organisationsejer eller -administrator tilføjer og fjerner agenter. Medlemmer kan bruge <strong>Tilføj min assistent</strong>. En privat agent kan ikke deltage i en delt kanal, og en skrivebeskyttet kanal tager ingen agenter.",
       "<strong>Underretninger.</strong> Medlemmer kan trykke på <strong>Slå denne samtale på lydløs</strong>. Dine enheder forbliver så stille ved nye beskeder, men omtaler af dig når stadig dine advarsler. Se <mute>slå en samtale på lydløs</mute>.",
       "<strong>Webhooks.</strong> Lad et andet system skrive i kanalen. Se <webhooks>webhooks i kanaler</webhooks>."

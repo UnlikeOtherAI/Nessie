@@ -126,7 +126,7 @@
       "Modifiez le <strong>Nom</strong>, le <strong>Sujet</strong> ou la <strong>Description</strong>, ou choisissez qui peut voir le canal sous <strong>Qui peut le voir</strong>."
     ],
     "items": [
-      "<strong>Personnes.</strong> Recherchez les membres, appuyez sur <strong>Ajouter des personnes</strong> ou sur <strong>Retirer du canal</strong>. Le nombre de membres dans l’en-tête ouvre la même liste.",
+      "<strong>Personnes.</strong> Recherchez les membres, appuyez sur <strong>Ajouter des personnes</strong> ou sur <strong>Retirer du canal</strong>. Le nombre de membres dans l’en-tête ouvre la même liste. Si la liste ne se charge pas, réessayez sans ressaisir votre recherche.",
       "<strong>Agents.</strong> Un propriétaire ou administrateur de l’organisation ajoute et retire des agents. Les membres peuvent utiliser <strong>Ajouter mon assistant</strong>. Un agent privé ne peut pas rejoindre un canal partagé, et un canal en lecture seule n’accepte aucun agent.",
       "<strong>Notifications.</strong> Les membres peuvent appuyer sur <strong>Mettre cette conversation en sourdine</strong>. Vos appareils restent alors silencieux pour les nouveaux messages, et les mentions de vous atteignent toujours vos alertes. Voir <mute>mettre une conversation en sourdine</mute>.",
       "<strong>Webhooks.</strong> Permettez à un autre système d’écrire dans le canal. Voir <webhooks>webhooks de canal</webhooks>."

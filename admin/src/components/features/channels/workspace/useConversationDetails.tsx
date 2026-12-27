@@ -1,3 +1,4 @@
+import type { useUsers } from '../../../../facades/users/hooks'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Suspense, useEffect, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
@@ -29,7 +30,7 @@ type ConversationDetailsInput = {
   activeChannel: ChannelRecord | null
   /** Every agent that may be placed in a channel. */
   agents: AgentRecord[]
-  allUsers: UserRecord[]
+  usersQuery: ReturnType<typeof useUsers>
   boundAgents: AgentRecord[]
   channelUsers: UserRecord[]
   chatToolAgents: readonly AgentRecord[]
@@ -63,7 +64,7 @@ export const useConversationDetails = ({
   onClose,
   activeChannel,
   agents,
-  allUsers,
+  usersQuery,
   boundAgents,
   channelUsers,
   chatToolAgents,
@@ -101,7 +102,7 @@ export const useConversationDetails = ({
     <ConversationDetails
       agentTools={availableChatTools(chatToolAgents, activeChannel.type === 'dm', selfBrowser)}
       agents={agents}
-      allUsers={allUsers}
+      usersQuery={usersQuery}
       boundAgents={boundAgents}
       channel={activeChannel}
       channelUsers={channelUsers}

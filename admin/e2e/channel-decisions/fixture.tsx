@@ -1,3 +1,4 @@
+import { useUsers } from '../../src/facades/users/hooks'
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { ChannelDecisionPolicySchema, ChannelRecordSchema } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -34,7 +35,7 @@ const AGENT_ID = uuid(7)
 const CHANNEL_ID = uuid(1)
 let stored = ChannelRecordSchema.parse({
   id: CHANNEL_ID, label: 'product-decisions', topic: 'Weekly product decisions', description: 'Keep useful context.',
-  type: 'standard', visibility: 'public', organizationId: uuid(2), projectId: uuid(3),
+  type: 'standard', scope: 'project', visibility: 'public', organizationId: uuid(2), projectId: uuid(3),
   projectName: 'Product', teamId: uuid(4), teamName: 'Design', defaultThreadId: uuid(5),
   viewerCanManage: true, viewerCanManageAgents: true, viewerIsMember: true, muted: false,
   viewerCanConfigureAnnouncements: true, viewerCanPost: true,
@@ -45,10 +46,34 @@ let failNextSave = new URLSearchParams(window.location.search).get('failFirstSav
 const writes: unknown[] = []
 const actions: string[] = []
 
+const people = new URLSearchParams(window.location.search).get('people')
+let failDirectory = people === 'directory'
+let failProject = people === 'project'
 const client = {
-  get: async (path: string) => path === `/api/v1/messaging/channels/${CHANNEL_ID}`
-    ? { access: 'full', viewerIsMember: true, channel: stored }
-    : null,
+  get: async (path: string) => {
+    if (path === '/api/v1/identity/users') {
+      if (failDirectory) {
+        failDirectory = false
+        throw new Error('Directory offline')
+      }
+      return people ? [
+        { id: uuid(6), displayName: 'Channel reader', channelIds: [CHANNEL_ID] },
+        { id: uuid(8), displayName: 'Sales guest', channelIds: [], guest: true },
+        { id: uuid(9), displayName: 'Taylor', channelIds: [] },
+        { id: uuid(0), displayName: 'Retired', channelIds: [], deactivatedAt: '2026-09-21T10:00:00.000Z' },
+      ] : []
+    }
+    if (path === `/api/v1/tasks/projects/${stored.projectId}/members`) {
+      if (failProject) {
+        failProject = false
+        throw new Error('Project roster offline')
+      }
+      return [{ userId: uuid(8) }]
+    }
+    return path === `/api/v1/messaging/channels/${CHANNEL_ID}`
+      ? { access: 'full', viewerIsMember: true, channel: stored }
+      : null
+  },
   patch: async (path: string, body: Record<string, unknown>) => {
     if (failNextSave) {
       failNextSave = false
@@ -84,6 +109,7 @@ const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false 
 queryClient.setQueryData(channelKeys.all, [stored])
 
 const Conversation = () => {
+  const usersQuery = useUsers()
   const navigate = useNavigate()
   const location = useLocation()
   const channel = useChannels({ enabled: false }).data?.[0]
@@ -117,10 +143,10 @@ const Conversation = () => {
       <ConversationDetails
         agentTools={[]}
         agents={agents}
-        allUsers={[]}
+        usersQuery={usersQuery}
         boundAgents={agents}
         channel={channel}
-        channelUsers={[]}
+        channelUsers={usersQuery.data?.filter((person) => person.channelIds.includes(channel.id)) ?? []}
         currentUserId={user.id}
         onClose={() => void navigate(`/channels/${channel.id}`)}
         onOpenTool={() => {}}
@@ -131,7 +157,9 @@ const Conversation = () => {
   )
 }
 
-const initial = new URLSearchParams(window.location.search).get('at') ?? `/channels/${CHANNEL_ID}?tab=messages`
+const peopleRoute = people === 'project' ? '/info/members/add' : '/info/members'
+const initial = new URLSearchParams(window.location.search).get('at')
+  ?? `/channels/${CHANNEL_ID}${people ? peopleRoute : '?tab=messages'}`
 const router = createMemoryRouter(
   [{
     element: <LocalBackProvider><PhoneNavigationProvider><Conversation /></PhoneNavigationProvider></LocalBackProvider>,

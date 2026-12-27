@@ -126,7 +126,7 @@
       "<strong>Ad</strong>, <strong>Konu</strong> ya da <strong>Açıklama</strong>’yı değiştirin ya da <strong>Kimler görebilir</strong> altında kanalı kimin görebileceğini seçin."
     ],
     "items": [
-      "<strong>Kişiler.</strong> Üyeleri arayın, <strong>Kişi ekle</strong>’ye ya da <strong>Kanaldan çıkar</strong>’a basın. Üstbilgideki üye sayısı aynı listeyi açar.",
+      "<strong>Kişiler.</strong> Üyeleri arayın, <strong>Kişi ekle</strong>’ye ya da <strong>Kanaldan çıkar</strong>’a basın. Üstbilgideki üye sayısı aynı listeyi açar. Liste yüklenmezse aramanızı yeniden yazmadan tekrar deneyin.",
       "<strong>Ajanlar.</strong> Bir kuruluş sahibi ya da yöneticisi ajan ekler ve çıkarır. Üyeler <strong>Asistanımı ekle</strong>’yi kullanabilir. Özel bir ajan paylaşılan bir kanala katılamaz ve salt okunur bir kanal ajan kabul etmez.",
       "<strong>Bildirimler.</strong> Üyeler <strong>Bu sohbeti sessize al</strong>’a basabilir. Cihazlarınız yeni mesajlar için sessiz kalır, ama sizi anan mesajlar uyarılarınıza ulaşır. Bkz. <mute>bir sohbeti sessize alma</mute>.",
       "<strong>Webhook’lar.</strong> Başka bir sistemin kanala mesaj göndermesine izin verin. Bkz. <webhooks>kanal webhook’ları</webhooks>."

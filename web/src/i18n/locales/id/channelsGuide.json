@@ -126,7 +126,7 @@
       "Ubah <strong>Nama</strong>, <strong>Topik</strong> atau <strong>Deskripsi</strong>, atau pilih siapa yang dapat melihat kanal di bawah <strong>Siapa yang dapat melihatnya</strong>."
     ],
     "items": [
-      "<strong>Orang.</strong> Cari anggotanya, tekan <strong>Tambah orang</strong> atau <strong>Hapus dari kanal</strong>. Jumlah anggota di header membuka daftar yang sama.",
+      "<strong>Orang.</strong> Cari anggotanya, tekan <strong>Tambah orang</strong> atau <strong>Hapus dari kanal</strong>. Jumlah anggota di header membuka daftar yang sama. Jika daftar tidak dimuat, coba lagi tanpa mengetik ulang kata pencarian.",
       "<strong>Agen.</strong> Pemilik atau admin organisasi menambahkan dan menghapus agen. Anggota dapat memakai <strong>Tambahkan asisten saya</strong>. Agen pribadi tidak dapat bergabung ke kanal bersama, dan kanal hanya-baca tidak menerima agen.",
       "<strong>Pemberitahuan.</strong> Anggota dapat menekan <strong>Bisukan percakapan ini</strong>. Perangkat Anda kemudian tetap senyap untuk pesan baru, dan sebutan tentang Anda tetap sampai ke peringatan Anda. Lihat <mute>membisukan percakapan</mute>.",
       "<strong>Webhook.</strong> Biarkan sistem lain memposting ke kanal. Lihat <webhooks>webhook kanal</webhooks>."

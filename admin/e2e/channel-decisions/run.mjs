@@ -305,6 +305,31 @@ try {
   }))
   await expectRoomName('Working group', 'Decision keeper')
   assert.equal(await writeCount(page), beforeNames)
+  for (const width of [1100, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    for (const source of ['directory', 'project']) {
+      await page.goto(`${ADMIN_URL}/e2e/channel-decisions/index.html?people=${source}`)
+      await details.getByText('People could not be loaded.').waitFor()
+      const adding = source === 'project'
+      const search = details.getByRole('textbox', { name: adding ? 'Find people to add' : 'Search people' })
+      if (adding) {
+        await details.getByText('Taylor', { exact: true }).waitFor()
+        assert.equal(await details.getByText('Retired', { exact: true }).count(), 0)
+        assert.equal(await details.getByText('Channel reader', { exact: true }).count(), 0)
+      }
+      const name = adding ? 'Sales guest' : 'Channel reader'
+      await search.fill(name)
+      const empty = details.getByText(adding ? 'No people are available to add.' : 'Nobody here matches that search.')
+      assert.equal(await empty.count(), 0, 'a failed read cannot establish an empty list')
+      assert.equal(await details.getByText(name, { exact: true }).count(), 0)
+      await details.getByRole('button', { name: 'Retry', exact: true }).click()
+      await details.getByText(name, { exact: true }).waitFor()
+      assert.equal(await search.inputValue(), name)
+      await search.fill('missing person')
+      await empty.waitFor()
+      assert.equal(await writeCount(page), 0)
+    }
+  }
   assert.deepEqual(errors, [], 'the settings flow must not throw browser errors')
   console.log(`Channel decision settings passed. Screenshots: ${screenshots}`)
 } catch (error) {
