@@ -65,7 +65,8 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
   const remote = { latest: null as string | null, terminal: 'completed', active: false, archived: false,
     updatedAt: null as string | null, background: false, blocked: false, hasMore: false,
     position: null as number | null,
-    child: false, runless: false, lost: false, question: null as string | null, protectedItem: null as string | null,
+    childLists: 0, child: false, runless: false, lost: false,
+    question: null as string | null, protectedItem: null as string | null,
     classification: 'engineering' as 'engineering' | 'scope' | 'spend' | 'unknown' | 'error',
     model: 'fixture', refuseLaunch: false, questionToolActivity: false }
   const questionKey = (question: string) => createHash('sha256').update(question).digest('hex')
@@ -89,7 +90,6 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
       facts.providers[0]!.models.push({ ...facts.providers[0]!.models[0]!, id: 'claude-fable-5' })
     }
     if (facts) return response(facts)
-    if (name !== 't3_thread_launch') assert.equal(args.threadId, threadId)
     const at = remote.updatedAt ?? new Date().toISOString()
     if (name === 't3_thread_launch') {
       if (remote.refuseLaunch) return { isError: true, content: [],
@@ -106,8 +106,13 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     }
     const child = { threadId: 'reviewer', projectId: 'demo', title: 'protected prompt text',
       parentThreadId: threadId, relationshipToParent: 'subagent' }
-    if (name === 't3_thread_list') return response({ projectId: 'demo', nextCursor: null,
-      threads: remote.child ? [child, { ...child, threadId: 'fork', relationshipToParent: 'fork' }] : [] })
+    if (name === 't3_thread_list') {
+      assert.equal(args.projectId, 'demo')
+      assert.equal(args.includeSubagents, true)
+      remote.childLists++
+      return response({ projectId: 'demo', nextCursor: null,
+        threads: remote.child ? [child, { ...child, threadId: 'fork', relationshipToParent: 'fork' }] : [] })
+    }
     if (name === 't3_thread_read' && args.threadId === child.threadId) return response({
       thread: { ...child, status: 'running', archived: false, settled: false, pendingRequestCount: 2,
         activeRunId: remote.runless ? null : 'review', providerInstanceId: 'codex', model: 'fixture', updatedAt: at },
@@ -117,6 +122,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
         status: 'waiting', title: null, text: 'protected prompt text', textTruncated: false, updatedAt: at,
       })), hasMore: false, nextPosition: null,
     })
+    assert.equal(args.threadId, threadId)
     if (name === 't3_thread_read') return response({
       thread: { threadId, projectId: 'demo', title: 'Coordinated writer', archived: remote.archived, settled: false,
         blockedOnThreadWait: remote.blocked,
