@@ -244,6 +244,10 @@ changes again. The document-preview journey adds `hold=1` to inspect the
 locked controls before the refusal, then checks both exact requests and the
 new Open progress link at 390 and 1280 px.
 
+In `scene=named-first` the second worksheet is named `first`. Switching
+from the default worksheet to it must load Branch 2 and hide the Sales
+progress link. Switching back restores the original rows and link.
+
 `download-pending` and `download-error` exercise the real download helper through
 an opt-in Vite-only fixture route, gated to the exact fixture IDs and bearer.
 The pending request refuses after ten seconds; these states never generate a

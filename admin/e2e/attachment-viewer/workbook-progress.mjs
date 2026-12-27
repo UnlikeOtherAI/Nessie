@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 
 /** Switching spaces must clear the previous spreadsheet before the next list arrives. */
 export async function checkWorkbookProgress(page, origin) {
+  await checkNamedWorksheet(page, origin)
   await page.goto(`${origin}/e2e/attachment-viewer/index.html?workbook=1&scene=link-switch&hold=1`)
   const open = 'Link progress spreadsheet'
   const dialog = page.getByRole('dialog', { name: open, exact: true })
@@ -46,4 +47,26 @@ export async function checkWorkbookProgress(page, origin) {
   assert.equal(await result.getAttribute('href'),
     `/knowledge-base/spaces/10000000-0000-4000-8000-000000000024/items/${replacement}`)
   assert.deepEqual(await writes(), [request, request])
+}
+
+async function checkNamedWorksheet(page, origin) {
+  await page.goto(`${origin}/e2e/attachment-viewer/index.html?workbook=1&scene=named-first`)
+  const worksheet = page.getByRole('combobox', { name: 'Worksheet', exact: true })
+  const progress = page.getByRole('link', { name: 'Open progress: Sales research progress', exact: true })
+  const outlets = page.getByText('CZ_2', { exact: true })
+  const branch = page.getByText('Branch 2', { exact: true })
+  await outlets.waitFor()
+  await progress.waitFor()
+  assert.equal(await worksheet.inputValue(), 'outlets')
+  await worksheet.selectOption('first')
+  await branch.waitFor()
+  assert.equal(await worksheet.inputValue(), 'first')
+  assert.equal(new URL(page.url()).searchParams.get('workbookSheet'), 'first')
+  assert.equal(await outlets.count(), 0)
+  assert.equal(await progress.count(), 0)
+  assert.deepEqual(await page.evaluate(() => window.workbookFixture.worksheets), [null, 'first'])
+  await worksheet.selectOption('outlets')
+  await outlets.waitFor()
+  await progress.waitFor()
+  assert.equal(await branch.count(), 0)
 }

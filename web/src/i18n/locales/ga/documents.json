@@ -179,7 +179,7 @@
       "steps": [
         "Brúigh <strong>Próiseáil línte</strong> chun poist baisc a shocrú a oibríonn tríd an gcomhad. Féach <taskSets>poist bhaisc</taskSets>.",
         "Brúigh <strong>Link progress spreadsheet</strong> agus roghnaigh an scarbhileog ina dtaifeadann do ghníomhairí a dtaighde. Teastaíonn colúin <strong>Líne foinse</strong> agus <strong>Stádas taighde</strong> ón gcéad bhileog oibre de, agus leagan sábháilte. Teastaíonn cead eagarthóireachta don chomhad uait. Má athraíonn tú spás ar an ngréasán, roghnaigh scarbhileog sa spás nua sula nascann tú í.",
-        "Brúigh <strong>Refresh progress</strong> chun an leagan sábháilte is déanaí a léamh. Taispeánann an réamhamharc an stádas in aice le gach líne."
+        "Brúigh <strong>Refresh progress</strong> chun an leagan sábháilte is déanaí a léamh. Taispeánann an réamhamharc an stádas in aice le gach líne. Ní fheictear an dul chun cinn ach ar an mbileog oibre a nasc tú."
       ],
       "items": [
         "Is é <strong>Líne foinse</strong> uimhir na líne sa chomhad Excel bunaidh, ag comhaireamh an cheanntáisc mar líne 1.",

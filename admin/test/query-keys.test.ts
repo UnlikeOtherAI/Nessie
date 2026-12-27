@@ -145,6 +145,15 @@ test('re-nested sub-resources sit under the prefix their parent invalidates', ()
   )
 })
 
+test('a worksheet named first has its own preview even when opened from the default worksheet', () => {
+  const key = (sheet?: string) => knowledgeKeys.workbookPreview('pg-1', 'v-1', 4, sheet, 1, 25)
+  assert.deepEqual(key().slice(0, 2), knowledgeKeys.page('pg-1'))
+  assert.deepEqual(key('first').slice(0, 2), knowledgeKeys.page('pg-1'))
+  assert.notDeepEqual(key(), key('first'))
+  assert.notDeepEqual(key(), key('null'))
+  assert.notDeepEqual(key('first'), key('First'))
+})
+
 test('task and knowledge keys keep their placeholder fallbacks', () => {
   assert.deepEqual(taskKeys.all, ['tasks'])
   assert.deepEqual(taskKeys.forProject('p-1'), ['tasks', 'p-1'])

@@ -179,7 +179,7 @@
       "steps": [
         "Tekan <strong>Proses baris</strong> untuk menyiapkan tugas batch yang memproses berkas. Lihat <taskSets>tugas batch</taskSets>.",
         "Tekan <strong>Tautkan spreadsheet progres</strong> dan pilih spreadsheet tempat agen Anda mencatat risetnya. Lembar kerja pertamanya memerlukan kolom <strong>Baris sumber</strong> dan <strong>Status riset</strong>, dan memerlukan versi tersimpan. Anda memerlukan izin untuk mengedit berkas. Jika Anda berpindah ruang di web, pilih lembar kerja di ruang baru sebelum menautkannya.",
-        "Tekan <strong>Muat ulang progres</strong> untuk membaca versi tersimpan terbaru. Pratinjau menampilkan status di sebelah setiap baris."
+        "Tekan <strong>Muat ulang progres</strong> untuk membaca versi tersimpan terbaru. Pratinjau menampilkan status di sebelah setiap baris. Progres hanya muncul di lembar yang Anda tautkan."
       ],
       "items": [
         "<strong>Baris sumber</strong> adalah nomor baris di berkas Excel asli, dengan judul dihitung sebagai baris 1.",

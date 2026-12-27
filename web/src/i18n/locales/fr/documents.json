@@ -179,7 +179,7 @@
       "steps": [
         "Appuyez sur <strong>Traiter les lignes</strong> pour lancer un traitement par lots qui parcourt le fichier. Voir <taskSets>les traitements par lots</taskSets>.",
         "Appuyez sur <strong>Lier le spreadsheet de suivi</strong> et choisissez le spreadsheet où vos agents notent leurs recherches. Sa première feuille doit contenir les colonnes <strong>Ligne source</strong> et <strong>Statut de recherche</strong>, et il lui faut une version enregistrée. Vous devez avoir l’autorisation de modifier le fichier. Sur le Web, si vous changez d’espace, choisissez une feuille de calcul du nouvel espace avant de la lier.",
-        "Appuyez sur <strong>Actualiser le suivi</strong> pour lire la dernière version enregistrée. L’aperçu affiche le statut à côté de chaque ligne."
+        "Appuyez sur <strong>Actualiser le suivi</strong> pour lire la dernière version enregistrée. L’aperçu affiche le statut à côté de chaque ligne. La progression s’affiche uniquement sur l’onglet que vous avez lié."
       ],
       "items": [
         "<strong>Ligne source</strong> est le numéro de ligne dans le fichier Excel d’origine, l’en-tête comptant comme la ligne 1.",

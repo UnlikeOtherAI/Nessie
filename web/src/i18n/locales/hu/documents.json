@@ -179,7 +179,7 @@
       "steps": [
         "A <strong>Sorok feldolgozása</strong> gombbal kötegelt feladatot állíthat be, amely végigdolgozza a fájlt. Lásd: <taskSets>kötegelt feladatok</taskSets>.",
         "Nyomja meg a <strong>Link progress spreadsheet</strong> gombot, és válassza ki azt a táblázatot, amelybe az ügynökei rögzítik a kutatásukat. Első munkalapján a <strong>Forrássor</strong> és a <strong>Kutatás állapota</strong> oszlopnak kell lennie, és kell egy mentett verziónak is. A fájl szerkesztéséhez jogosultság kell. Ha a webes alkalmazásban másik térre vált, az összekapcsolás előtt válasszon táblázatot az új térben.",
-        "A <strong>Refresh progress</strong> gombbal beolvashatja a legutóbbi mentett verziót. Az előnézet minden sor mellett mutatja az állapotot."
+        "A <strong>Refresh progress</strong> gombbal beolvashatja a legutóbbi mentett verziót. Az előnézet minden sor mellett mutatja az állapotot. Az előrehaladás csak az összekapcsolt munkalapon jelenik meg."
       ],
       "items": [
         "A <strong>Forrássor</strong> az eredeti Excel-fájl sorának száma, a fejlécet az 1. sorként számolva.",

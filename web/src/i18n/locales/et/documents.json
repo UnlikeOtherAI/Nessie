@@ -179,7 +179,7 @@
       "steps": [
         "Vajuta <strong>Töötle read</strong>, et seadistada partiitöö, mis läbib faili. Vaata <taskSets>partiitöid</taskSets>.",
         "Vajuta <strong>Seosta edenemise spreadsheet</strong> ja vali spreadsheet, kuhu agendid salvestavad oma uurimistöö. Selle esimesel töölehel peavad olema veerud <strong>Allika rida</strong> ja <strong>Uurimistöö olek</strong> ning sellel peab olema salvestatud versioon. Faili muutmiseks on vaja luba. Kui vahetad veebirakenduses ruumi, vali enne linkimist uues ruumis arvutustabel.",
-        "Vajuta <strong>Värskenda edenemist</strong>, et lugeda viimane salvestatud versioon. Eelvaade näitab iga rea olekut."
+        "Vajuta <strong>Värskenda edenemist</strong>, et lugeda viimane salvestatud versioon. Eelvaade näitab iga rea olekut. Edenemine kuvatakse ainult lingitud töölehel."
       ],
       "items": [
         "<strong>Allika rida</strong> on rea number algses Exceli failis, päis loetakse reaks 1.",
