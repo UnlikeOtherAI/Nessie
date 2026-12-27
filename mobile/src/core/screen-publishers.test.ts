@@ -92,6 +92,19 @@ test('a section list goes out before the history that names it, and again only f
   assert.deepEqual(kinds(present({ menu: changed })), ['menu'])
 })
 
+test('an evicted iOS menu is sent again even if its revision has not changed', () => {
+  const { navigation, publisher, present } = stack(IPHONE)
+  navigation.select('comms')
+  assert.ok(kinds(present()).includes('menu'))
+  navigation.select('channels')
+  publisher.trimMemory(true)
+  present()
+  publisher.setForeground(true)
+  navigation.select('comms')
+  assert.ok(kinds(present()).includes('menu'))
+  assert.deepEqual(present(), [])
+})
+
 test('Your settings opens over the tab a person is in, so its bar has Back', () => {
   const { navigation, present, history } = stack(IPHONE)
   navigation.open('/settings')

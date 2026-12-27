@@ -176,7 +176,13 @@ export class StackPublisher implements ScenePresenter {
 
   private tellMenus(scene: CoreScene): void {
     const { state } = scene
-    for (const slot of this.needs(state).menus) {
+    const menus = this.needs(state).menus
+    // UIKit can evict hidden menus. A recreated list may start at the same revision.
+    const active = new Set(menus.map(slot => `menu${slot}`))
+    for (const key of this.sent.keys()) {
+      if (key.startsWith('menu') && !active.has(key)) this.sent.delete(key)
+    }
+    for (const slot of menus) {
       const menu = scene.menu(slot)
       if (!menu) continue
       const message = {
