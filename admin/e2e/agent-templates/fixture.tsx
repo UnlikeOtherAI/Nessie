@@ -23,7 +23,7 @@ import { AgentPackageDownload } from '../../src/components/features/agents/page/
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { useTeamContentContext } from '../../src/providers/useTeamContentContext'
-import { requestUrl } from '../support/request-url'
+import { installAgentFixtureFetch } from '../support/agent-fixture-fetch'
 import '../../src/styles.css'
 import '../../src/providers/notifications.css'
 
@@ -292,8 +292,7 @@ if (params.get('seed') !== 'none') {
 window.localStorage.setItem('nessie.admin.token', 'agent-templates-e2e')
 window.localStorage.setItem('nessie.admin.token-mode',
   JSON.stringify({ token: 'agent-templates-e2e', mode: 'imported' }))
-window.fetch = async (input, init) => {
-  const url = new URL(requestUrl(input), window.location.origin)
+installAgentFixtureFetch(async (url, init) => {
   if (url.pathname === '/api/auth/me') {
     return Response.json({ data: {
       auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
@@ -337,7 +336,7 @@ window.fetch = async (input, init) => {
     return new Response(new Blob(['PK']), { headers: { 'content-type': 'application/zip' } })
   }
   return Response.json({ data: [] })
-}
+})
 
 /** A doorway followed out of the screens under test lands here, and says where it went. */
 const LeftTo = () => {

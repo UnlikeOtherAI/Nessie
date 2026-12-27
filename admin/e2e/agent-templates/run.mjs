@@ -23,13 +23,14 @@ const screenshots = resolve(process.env.NESSIE_AGENT_TEMPLATES_SCREENSHOTS
 const fixture = (at, extra = {}) =>
   `${ADMIN_URL}/e2e/agent-templates/index.html?${new URLSearchParams({ at, ...extra })}`
 
-await assertFreshServersAvailable()
-const admin = await startAdmin()
+const reuseExisting = process.env.NESSIE_AGENT_TEMPLATES_REUSE_SERVER === '1'
+if (!reuseExisting) await assertFreshServersAvailable()
+const admin = await startAdmin({ reuseExisting })
 const browser = await launchBrowser()
 const errors = []
 let activePage
 const open = async (viewport, at, extra) => {
-  const page = await browser.newPage({ viewport })
+  const page = await browser.newPage({ locale: 'en-GB', viewport })
   activePage = page
   page.on('pageerror', (error) => errors.push(error.message))
   page.setDefaultTimeout(30_000)
@@ -52,6 +53,7 @@ try {
 
   // The list: built-ins are always there, and only a template with news says so.
   const page = await open(DESKTOP, LIST)
+  await page.getByRole('heading', { name: 'Agent templates', exact: true }).waitFor()
   const list = page.getByTestId('agent-templates-page')
   await list.getByText('Sales Director', { exact: true }).waitFor()
   // The state is also written under the name for a phone, hidden here: read what is shown.
