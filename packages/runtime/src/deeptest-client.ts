@@ -379,7 +379,7 @@ export const createDeepTestClient = (
     const seen = new Set<string>()
     let cursor: string | null = null
     do {
-      const qs = new URLSearchParams({ ...query, ...(cursor ? { cursor } : {}) })
+      const qs: URLSearchParams = new URLSearchParams({ ...query, ...(cursor ? { cursor } : {}) })
       const page: { items?: T[]; next_cursor?: string | null } | undefined =
         await request(ctx, 'GET', `${path}?${qs.toString()}`)
       if (Array.isArray(page?.items)) items.push(...page.items)

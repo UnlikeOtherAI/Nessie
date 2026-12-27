@@ -294,9 +294,16 @@ const UniqueTracksSchema = z
   .max(3)
   .refine((items) => new Set(items).size === items.length, 'Tracks must be unique')
 
+/**
+ * Where a repository is fetched from. The address is shown to everybody who can open the project, so a
+ * name or token inside it is refused: it belongs in the token's own field.
+ */
+const RepositoryAddressSchema = z.string().trim().min(1).max(2048)
+  .refine((address) => !/^https?:\/\/[^/]*@/i.test(address), 'Give the token in its own field, not inside the address.')
+
 export const DeepTestRepositoryBodySchema = z.object({
   host: DeepTestRepositoryHostSchema,
-  repository: z.string().trim().min(1).max(2048),
+  repository: RepositoryAddressSchema,
   branch: z.string().trim().min(1).max(255),
   /** Absent keeps the stored one while the repository stays the same; null removes it. */
   token: z.string().trim().min(1).max(4096).nullable().optional(),
@@ -305,7 +312,7 @@ export const DeepTestRepositoryBodySchema = z.object({
 export const DeepTestCreateProjectBodySchema = z.object({
   name: z.string().trim().min(1).max(120),
   host: DeepTestRepositoryHostSchema,
-  repository: z.string().trim().min(1).max(2048),
+  repository: RepositoryAddressSchema,
   branch: z.string().trim().min(1).max(255),
   token: z.string().trim().min(1).max(4096).optional(),
   userIds: z.array(z.string().uuid()).max(100).default([]),
