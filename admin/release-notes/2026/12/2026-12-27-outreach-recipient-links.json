@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Outreach links follow the current recipient list",
+  "changes": [
+    "On the web, editing a search or changing the delivery filter hides the previous recipients and their conversation links. Switching conversations or contact records also clears the previous batch link while the new history loads."
+  ]
+}

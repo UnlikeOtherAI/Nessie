@@ -58,7 +58,7 @@
   "delivery": {
     "title": "Suivre un lot pendant son envoi",
     "text": [
-      "Ouvrez le lot depuis <strong>Lots</strong>. La page compte ce qui a été envoyé, ce qui a reçu une réponse, ce qui a échoué, ce qui n’a pas été envoyé et ce qui n’est pas confirmé ; <strong>Destinataires</strong> liste chaque personne avec ce qui s’est passé. <strong>Afficher les destinataires</strong> restreint la liste, et une ligne ouvre la conversation de cette personne.",
+      "Ouvrez le lot depuis <strong>Lots</strong>. La page compte ce qui a été envoyé, ce qui a reçu une réponse, ce qui a échoué, ce qui n’a pas été envoyé et ce qui n’est pas confirmé ; <strong>Destinataires</strong> liste chaque personne avec ce qui s’est passé. <strong>Afficher les destinataires</strong> restreint la liste, et une ligne ouvre la conversation de cette personne. Sur le Web, les résultats précédents disparaissent dès que vous lancez une nouvelle recherche ou modifiez un filtre.",
       "Si le crédit SMS est épuisé, utilisez <strong>Recharger</strong> et appuyez sur <strong>Reprendre</strong>. Si l’expéditeur d’origine a perdu l’accès, quelqu’un qui peut envoyer depuis le canal peut appuyer sur <strong>Reprendre</strong>. La page montre le temps de nouvelle tentative lorsque le fournisseur demande à Nessie de ralentir ou lorsque le canal est temporairement indisponible.",
       "Pour arrêter un lot déjà en cours d’envoi, choisissez <strong>Plus</strong> › <strong>Arrêter l’envoi</strong>. Les messages déjà remis au fournisseur peuvent encore se terminer. Pour arrêter un lot planifié avant son démarrage, choisissez <strong>Plus</strong> › <strong>Annuler le lot</strong>. Créez un nouveau lot si vous voulez envoyer une formulation différente."
     ]

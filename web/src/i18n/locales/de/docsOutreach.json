@@ -58,7 +58,7 @@
   "delivery": {
     "title": "Einen Stapel während des Versands verfolgen",
     "text": [
-      "Öffnen Sie den Stapel unter <strong>Stapel</strong>. Die Seite zählt, was gesendet, beantwortet, fehlgeschlagen, nicht gesendet und unbestätigt wurde, und <strong>Empfänger</strong> listet jede Person mit dem, was passiert ist. <strong>Empfänger anzeigen</strong> engt die Liste ein, und eine Zeile öffnet die Unterhaltung dieser Person.",
+      "Öffnen Sie den Stapel unter <strong>Stapel</strong>. Die Seite zählt, was gesendet, beantwortet, fehlgeschlagen, nicht gesendet und unbestätigt wurde, und <strong>Empfänger</strong> listet jede Person mit dem, was passiert ist. <strong>Empfänger anzeigen</strong> engt die Liste ein, und eine Zeile öffnet die Unterhaltung dieser Person. Im Web verschwinden die bisherigen Ergebnisse, sobald Sie eine neue Suche starten oder einen Filter ändern.",
       "Wenn das SMS-Guthaben aufgebraucht ist, wählen Sie <strong>Aufladen</strong> und dann <strong>Fortsetzen</strong>. Hat der ursprüngliche Absender den Zugriff verloren, kann eine Person mit Sendeberechtigung für den Kanal <strong>Fortsetzen</strong> wählen. Die Seite zeigt den Zeitpunkt des erneuten Versuchs an, wenn der Anbieter Nessie zur Drosselung auffordert oder der Kanal vorübergehend nicht verfügbar ist.",
       "Um das Versenden einer bereits laufenden Nachrichtenserie zu stoppen, wählen Sie <strong>Mehr</strong> › <strong>Senden stoppen</strong>. Nachrichten, die bereits an den Anbieter übergeben wurden, können noch zugestellt werden. Um eine geplante Serie vor dem Start anzuhalten, wählen Sie <strong>Mehr</strong> › <strong>Serie abbrechen</strong>. Erstellen Sie eine neue Serie, wenn Sie einen anderen Wortlaut senden möchten."
     ]

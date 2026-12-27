@@ -58,7 +58,7 @@
   "delivery": {
     "title": "Acompanhe um lote enquanto envia",
     "text": [
-      "Abra o lote a partir de <strong>Lotes</strong>. A página contabiliza o que foi enviado, respondido, falhado, não enviado e não confirmado, e os <strong>Destinatários</strong> listam cada pessoa com o que aconteceu. <strong>Mostrar destinatários</strong> restringe a lista, e uma linha abre a conversa dessa pessoa.",
+      "Abra o lote a partir de <strong>Lotes</strong>. A página contabiliza o que foi enviado, respondido, falhado, não enviado e não confirmado, e os <strong>Destinatários</strong> listam cada pessoa com o que aconteceu. <strong>Mostrar destinatários</strong> restringe a lista, e uma linha abre a conversa dessa pessoa. Na versão web, os resultados anteriores desaparecem assim que inicia uma nova pesquisa ou altera um filtro.",
       "Se o crédito de SMS acabar, use <strong>Recarregar</strong> e pressione <strong>Retomar</strong>. Se o remetente original perder o acesso, alguém que possa enviar pelo canal poderá pressionar <strong>Retomar</strong>. A página mostra o horário para tentar novamente quando o provedor pede que o Nessie reduza a velocidade ou quando o canal está temporariamente indisponível.",
       "Para interromper um lote que já está sendo enviado, escolha <strong>Mais</strong> › <strong>Parar envio</strong>. Mensagens já entregues ao provedor ainda podem terminar. Para interromper um lote agendado antes de começar, escolha <strong>Mais</strong> › <strong>Cancelar lote</strong>. Crie um novo lote se quiser enviar um texto diferente."
     ]

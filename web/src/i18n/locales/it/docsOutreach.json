@@ -58,7 +58,7 @@
   "delivery": {
     "title": "Seguire un lotto mentre viene inviato",
     "text": [
-      "Apri il lotto da <strong>Lotti</strong>. La pagina conta cosa è stato inviato, risposto, fallito, non inviato e non confermato, e <strong>Destinatari</strong> elenca ogni persona con ciò che è successo. <strong>Mostra destinatari</strong> restringe l’elenco, e una riga apre la conversazione di quella persona.",
+      "Apri il lotto da <strong>Lotti</strong>. La pagina conta cosa è stato inviato, risposto, fallito, non inviato e non confermato, e <strong>Destinatari</strong> elenca ogni persona con ciò che è successo. <strong>Mostra destinatari</strong> restringe l’elenco, e una riga apre la conversazione di quella persona. Sul web, i risultati precedenti scompaiono appena avvii una nuova ricerca o modifichi un filtro.",
       "Se il credito SMS esaurisce, usa <strong>Top up</strong> e premi <strong>Riprendi</strong>. Se il mittente originale ha perso l'accesso, qualcuno che può inviare dal canale può premere <strong>Riprendi</strong>. La pagina mostra il tempo di riprovino quando il provider chiede a Nessie di rallentare o il canale è temporaneamente non disponibile.",
       "Per interrompere un batch già in uscita, scegli <strong>Altro</strong> › <strong>Interrompi l'invio</strong>. I messaggi già consegnati al provider possono comunque finire. Per interrompere un batch programmato prima che inizi, scegli <strong>Altro</strong> › <strong>Annulla batch</strong>. Crea un nuovo batch se vuoi inviare una formulazione diversa."
     ]

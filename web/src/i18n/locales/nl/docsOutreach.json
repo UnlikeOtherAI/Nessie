@@ -58,7 +58,7 @@
   "delivery": {
     "title": "Volg een batch terwijl hij wordt verstuurd",
     "text": [
-      "Open de batch via <strong>Batches</strong>. De pagina telt wat is verstuurd, beantwoord, mislukt, niet verstuurd en niet bevestigd, en <strong>Ontvangers</strong> toont elke persoon met wat er is gebeurd. <strong>Ontvangers tonen</strong> beperkt de lijst, en een rij opent het gesprek van die persoon.",
+      "Open de batch via <strong>Batches</strong>. De pagina telt wat is verstuurd, beantwoord, mislukt, niet verstuurd en niet bevestigd, en <strong>Ontvangers</strong> toont elke persoon met wat er is gebeurd. <strong>Ontvangers tonen</strong> beperkt de lijst, en een rij opent het gesprek van die persoon. Op het web verdwijnen de vorige resultaten zodra je een nieuwe zoekopdracht start of een filter wijzigt.",
       "Is het sms-tegoed op, gebruik dan <strong>Opwaarderen</strong> en druk op <strong>Hervatten</strong>. Heeft de oorspronkelijke afzender geen toegang meer, dan kan iemand die vanuit het kanaal mag verzenden op <strong>Hervatten</strong> drukken. De pagina toont het tijdstip voor opnieuw proberen wanneer de provider Nessie vraagt te vertragen of het kanaal tijdelijk niet beschikbaar is.",
       "Kies <strong>Meer</strong> › <strong>Verzenden stoppen</strong> om een batch die al uitgaat te stoppen. Berichten die al aan de provider zijn overgedragen, kunnen nog worden afgerond. Kies <strong>Meer</strong> › <strong>Batch annuleren</strong> om een geplande batch te stoppen voordat die start. Maak een nieuwe batch als je andere tekst wilt verzenden."
     ]

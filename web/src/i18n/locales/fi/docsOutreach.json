@@ -58,7 +58,7 @@
   "delivery": {
     "title": "Seuraa erää sen lähettämisen aikana",
     "text": [
-      "Avaa erä kohdasta <strong>Erät</strong>. Sivu laskee, kuinka monta lähetettiin, sai vastauksen, epäonnistui, jäi lähettämättä ja on vahvistamaton, ja <strong>Vastaanottajat</strong> listaa jokaisen henkilön ja sen, mitä hänelle tapahtui. <strong>Näytä vastaanottajat</strong> kaventaa listaa, ja rivi avaa kyseisen henkilön keskustelun.",
+      "Avaa erä kohdasta <strong>Erät</strong>. Sivu laskee, kuinka monta lähetettiin, sai vastauksen, epäonnistui, jäi lähettämättä ja on vahvistamaton, ja <strong>Vastaanottajat</strong> listaa jokaisen henkilön ja sen, mitä hänelle tapahtui. <strong>Näytä vastaanottajat</strong> kaventaa listaa, ja rivi avaa kyseisen henkilön keskustelun. Verkossa aiemmat tulokset katoavat heti, kun aloitat uuden haun tai muutat suodatinta.",
       "Jos tekstiviestisaldo loppuu, valitse <strong>Täytä</strong> ja paina <strong>Jatka</strong>. Jos alkuperäinen lähettäjä menetti käyttöoikeuden, joku, joka voi lähettää kanavalta, voi painaa <strong>Jatka</strong>. Sivu näyttää uudelleenyritysajan, kun palveluntarjoaja pyytää Nessieä hidastamaan tai kanava on tilapäisesti poissa käytöstä.",
       "Jos haluat estää erän jo menemisen, valitse <strong>Lisää</strong> › <strong>Lopeta lähetys</strong>. Palveluntarjoajalle jo luovutetut viestit voivat silti päättyä. Jos haluat pysäyttää ajoitetun erän ennen sen alkamista, valitse <strong>Lisää</strong> › <strong>Peruuta erä</strong>. Luo uusi erä, jos haluat lähettää toisenlaisen sanamuodon."
     ]

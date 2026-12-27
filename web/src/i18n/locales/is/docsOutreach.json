@@ -58,7 +58,7 @@
   "delivery": {
     "title": "Fylgstu með hópi meðan hann er sendur",
     "text": [
-      "Opnaðu hópinn úr <strong>Hópar</strong>. Síðan telur hvað var sent, svarað, mistókst, ekki sent og óstaðfest, og <strong>Móttakendur</strong> listar hverja manneskju með því sem gerðist. <strong>Sýna móttakendur</strong> þrengir listann, og línu má opna til að sjá samtal viðkomandi.",
+      "Opnaðu hópinn úr <strong>Hópar</strong>. Síðan telur hvað var sent, svarað, mistókst, ekki sent og óstaðfest, og <strong>Móttakendur</strong> listar hverja manneskju með því sem gerðist. <strong>Sýna móttakendur</strong> þrengir listann, og línu má opna til að sjá samtal viðkomandi. Á vefnum hverfa fyrri niðurstöður um leið og þú byrjar nýja leit eða breytir síu.",
       "Ef SMS-inneign klárast skaltu nota <strong>Top up</strong> og ýta á <strong>Resume</strong>. Ef upphaflegi sendandinn missti aðgang getur einhver sem má senda úr rásinni ýtt á <strong>Resume</strong>. Síðan sýnir hvenær reynt verður aftur þegar veitandinn biður Nessie að hægja á sér eða rásin er tímabundið ótiltæk.",
       "Til að stöðva lotu sem er þegar farin að fara út skaltu velja <strong>More</strong> › <strong>Stop sending</strong>. Skilaboð sem þegar hafa verið afhent veitandanum geta samt klárast. Til að stöðva tímasetta lotu áður en hún hefst skaltu velja <strong>More</strong> › <strong>Cancel batch</strong>. Búðu til nýja lotu ef þú vilt senda annað orðalag."
     ]

@@ -58,7 +58,7 @@
   "delivery": {
     "title": "在发送期间跟踪批次",
     "text": [
-      "从<strong>批次</strong>中打开该批次。页面会统计已发送、已回复、失败、未发送和未确认的数量，<strong>收件人</strong>则列出每个人及其发生的情况。<strong>显示收件人</strong>可缩小列表范围，点击某一行即可打开该人员的对话。",
+      "从<strong>批次</strong>中打开该批次。页面会统计已发送、已回复、失败、未发送和未确认的数量，<strong>收件人</strong>则列出每个人及其发生的情况。<strong>显示收件人</strong>可缩小列表范围，点击某一行即可打开该人员的对话。在网页版中，一旦开始新搜索或更改筛选条件，之前的结果就会消失。",
       "如果 SMS 额度用完，请使用 <strong>Top up</strong>，然后按 <strong>Resume</strong>。如果原发件人失去访问权限，任何可以从该频道发送的人都可以按 <strong>Resume</strong>。当提供商要求 Nessie 降速或频道暂时不可用时，页面会显示重试时间。",
       "要停止正在发送的批次，请选择 <strong>More</strong> › <strong>Stop sending</strong>。已经交给提供商的消息仍可能完成。要在计划批次开始前停止它，请选择 <strong>More</strong> › <strong>Cancel batch</strong>。如果要发送不同措辞，请创建新批次。"
     ]

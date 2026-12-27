@@ -58,7 +58,7 @@
   "delivery": {
     "title": "Sekojiet izsūtnei, kamēr tā tiek sūtīta",
     "text": [
-      "Atveriet izsūtni no <strong>Izsūtnēm</strong>. Lapa skaita, kas nosūtīts, atbildēts, neizdevies, nav nosūtīts un nav apstiprināts, un <strong>Saņēmēji</strong> uzskaita katru personu ar to, kas notika. <strong>Rādīt saņēmējus</strong> sašaurina sarakstu, un rinda atver šīs personas sarunu.",
+      "Atveriet izsūtni no <strong>Izsūtnēm</strong>. Lapa skaita, kas nosūtīts, atbildēts, neizdevies, nav nosūtīts un nav apstiprināts, un <strong>Saņēmēji</strong> uzskaita katru personu ar to, kas notika. <strong>Rādīt saņēmējus</strong> sašaurina sarakstu, un rinda atver šīs personas sarunu. Tīmekļa versijā iepriekšējie rezultāti pazūd, tiklīdz sākat jaunu meklēšanu vai maināt filtru.",
       "Ja beidzas SMS kredīts, izmantojiet <strong>Top up</strong> un nospiediet <strong>Resume</strong>. Ja sākotnējais sūtītājs zaudēja piekļuvi, kāds, kas var sūtīt no kanāla, var nospiest <strong>Resume</strong>. Lapa rāda atkārtošanas laiku, kad nodrošinātājs lūdz Nessie palēnināt darbu vai kanāls īslaicīgi nav pieejams.",
       "Lai apturētu jau nosūtīšanā esošu paketi, izvēlieties <strong>More</strong> › <strong>Stop sending</strong>. Ziņas, kas jau nodotas nodrošinātājam, joprojām var tikt pabeigtas. Lai apturētu ieplānotu paketi pirms sākuma, izvēlieties <strong>More</strong> › <strong>Cancel batch</strong>. Ja vēlaties sūtīt citu formulējumu, izveidojiet jaunu paketi."
     ]

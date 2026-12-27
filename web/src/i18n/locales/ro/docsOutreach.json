@@ -58,7 +58,7 @@
   "delivery": {
     "title": "Urmăriți un lot cât timp se trimite",
     "text": [
-      "Deschideți lotul din <strong>Loturi</strong>. Pagina numără ce a fost trimis, ce a primit răspuns, ce a eșuat, ce nu a fost trimis și ce nu este confirmat, iar <strong>Destinatari</strong> listează fiecare persoană cu ce s-a întâmplat. <strong>Afișează destinatarii</strong> restrânge lista, iar un rând deschide conversația acelei persoane.",
+      "Deschideți lotul din <strong>Loturi</strong>. Pagina numără ce a fost trimis, ce a primit răspuns, ce a eșuat, ce nu a fost trimis și ce nu este confirmat, iar <strong>Destinatari</strong> listează fiecare persoană cu ce s-a întâmplat. <strong>Afișează destinatarii</strong> restrânge lista, iar un rând deschide conversația acelei persoane. În versiunea web, rezultatele anterioare dispar imediat ce începeți o nouă căutare sau modificați un filtru.",
       "Dacă creditul SMS se epuizează, utilizați <strong>Top up</strong> și apăsați <strong>Resume</strong>. Dacă expeditorul inițial a pierdut accesul, cineva care poate trimite de pe canal poate apăsa <strong>Resume</strong>. Pagina arată timpul de reîncercare când furnizorul îi cere lui Nessie să încetinească sau canalul este temporar indisponibil.",
       "Pentru a opri un lot care este deja disponibil, alegeți <strong>More</strong> › <strong>Opriți trimiterea</strong>. Mesajele deja transmise furnizorului se pot termina. Pentru a opri un lot programat înainte de a începe, alegeți <strong>More</strong> › <strong>Anulați lot</strong>. Creați un lot nou dacă doriți să trimiteți o formulare diferită."
     ]

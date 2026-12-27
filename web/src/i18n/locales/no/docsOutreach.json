@@ -58,7 +58,7 @@
   "delivery": {
     "title": "Følg en batch mens den sendes",
     "text": [
-      "Åpne batchen fra <strong>Batcher</strong>. Siden teller hva som ble sendt, besvart, mislyktes, ikke sendt og ubekreftet, og <strong>Mottakere</strong> lister hver person med hva som skjedde. <strong>Vis mottakere</strong> begrenser listen, og en rad åpner den personens samtale.",
+      "Åpne batchen fra <strong>Batcher</strong>. Siden teller hva som ble sendt, besvart, mislyktes, ikke sendt og ubekreftet, og <strong>Mottakere</strong> lister hver person med hva som skjedde. <strong>Vis mottakere</strong> begrenser listen, og en rad åpner den personens samtale. På nettet forsvinner de forrige resultatene så snart du starter et nytt søk eller endrer et filter.",
       "Hvis SMS-kreditten tar slutt, bruker du <strong>Fyll på</strong> og trykker på <strong>Fortsett</strong>. Hvis den opprinnelige avsenderen mistet tilgangen, kan noen som kan sende fra kanalen, trykke på <strong>Fortsett</strong>. Siden viser tidspunktet for nytt forsøk når leverandøren ber Nessie om å redusere farten, eller kanalen er midlertidig utilgjengelig.",
       "Hvis du vil stoppe en batch som allerede sendes ut, velger du <strong>Mer</strong> › <strong>Stopp sending</strong>. Meldinger som allerede er overlevert til leverandøren, kan fortsatt bli ferdige. Hvis du vil stoppe en planlagt batch før den starter, velger du <strong>Mer</strong> › <strong>Avbryt batch</strong>. Opprett en ny batch hvis du vil sende en annen ordlyd."
     ]
