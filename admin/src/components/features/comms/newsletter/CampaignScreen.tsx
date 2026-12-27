@@ -44,6 +44,7 @@ export const CampaignScreen = ({ campaignId, now, onBackToList, onEditContent, o
   return campaign.data.status === 'sent' || campaign.data.status === 'sending' ? (
     <CampaignReport
       campaign={campaign.data}
+      key={campaign.data.id}
       now={now}
       onDuplicated={onOpenCampaign}
       onOpenCampaign={onOpenCampaign}

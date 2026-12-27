@@ -8,6 +8,7 @@ import { walkEveryBlock } from './builder-blocks.mjs'
 import { verifyBuilderRecovery } from './builder-recovery.mjs'
 import { walkInContext } from './in-context.mjs'
 import { verifyListRecovery } from './list-recovery.mjs'
+import { verifyPeopleResults } from './people-results.mjs'
 import { verifySetupRecovery } from './setup-recovery.mjs'
 import { copyFirstCampaign, createWithDesign } from './starting-points.mjs'
 import { verifyAlertDelivery, verifyUnavailableSender } from './subscriber-alerts.mjs'
@@ -232,6 +233,10 @@ try {
       if (screen.name === 'subscriber-agent-unavailable') {
         await verifyUnavailableSender({ tab, reopen: () => tab.goto(`${FIXTURE}?${screen.query}`) })
       }
+    }
+
+    if (screens.some(screen => screen.name === 'report-recipients')) {
+      await verifyPeopleResults({ tab, width, open: () => open(tab, `${OCTOBER}?tab=recipients`, 'state=late-people') })
     }
 
     if (screens.some(screen => screen.name === 'draft-ready')) {
