@@ -52,6 +52,7 @@ export const clientImportFixture = (createCommsFixtures, {
   let reads = 0
   let session = null
   let renameRefused = false
+  let renameWait = null
   const lists = []
   const members = new Map()
   const calls = []
@@ -111,6 +112,7 @@ export const clientImportFixture = (createCommsFixtures, {
     ...base, importCalls: calls, source: saved[0], lists, members, get batch() { return batch },
     get maxActive() { return maxActive },
     refuseRename: (value) => { renameRefused = value },
+    holdRename: (wait) => { renameWait = wait },
     addList: (name, recordIds = []) => {
       const list = { id: randomUUID(), name, createdAt: now }
       lists.push(list); members.set(list.id, [...recordIds])
@@ -321,7 +323,7 @@ export const clientImportFixture = (createCommsFixtures, {
       }
       return json(route, project(url))
     },
-    respondLists(route, request, pathname, method) {
+    async respondLists(route, request, pathname, method) {
       const path = /^\/api\/v1\/comms\/contact-lists(?:\/([^/]+)(\/members)?)?$/.exec(pathname)
       if (!path) return fail(route, 'NOT_FOUND', 404)
       const [, id, membership] = path
@@ -350,6 +352,7 @@ export const clientImportFixture = (createCommsFixtures, {
       if (method === 'GET') return json(route, listView(list))
       if (method === 'PATCH') {
         if (renameRefused) return fail(route, 'UNAVAILABLE', 503)
+        if (renameWait) await renameWait
         if (taken(named())) return fail(route, 'CONTACT_LIST_NAME_TAKEN')
         list.name = named()
         return json(route, listView(list))
