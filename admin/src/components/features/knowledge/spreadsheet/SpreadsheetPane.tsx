@@ -39,7 +39,7 @@ import {
 } from './SpreadsheetVersionSavedNotice'
 import { WorkbookHost, type WorkbookSession } from './WorkbookHost'
 import type { BridgeFlush, PresenceFrame } from './spreadsheet-model-bridge'
-import type { FindMatch, FindOptions } from './spreadsheet-find'
+import type { FindMatch } from './spreadsheet-find'
 
 type SpreadsheetPaneProps = {
   canWrite: boolean
@@ -88,6 +88,7 @@ export const SpreadsheetPane = ({
   const [session, setSession] = useState<WorkbookSession | null>(null)
   const [sheet, setSheet] = useState(0)
   const [selection, setSelection] = useState<SpreadsheetSelection>()
+  const [findRange, setFindRange] = useState<{ selection: SpreadsheetSelection; sheet: number }>()
   // Bumped whenever the model changed, so everything drawn over the canvas
   // (filter buttons, the find match list) re-measures instead of going stale.
   const [revision, setRevision] = useState(0)
@@ -185,8 +186,20 @@ export const SpreadsheetPane = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  const openFind = useCallback(() => {
+    // Stepping to a match changes the live selection. Preserve the rectangle
+    // the person selected before opening Find, including its sheet.
+    const view = model?.getSelectedView()
+    setFindRange(view ? { selection: normalise(view.range), sheet: view.sheet } : undefined)
+    setReplaceResult(undefined)
+    setOpen('find')
+  }, [model])
   const onAction = (id: SpreadsheetActionId): void => {
     switch (id) {
+      case 'find':
+        if (open === 'find') setOpen(null)
+        else openFind()
+        break
       case 'filter':
         filters.show()
         break
@@ -197,7 +210,7 @@ export const SpreadsheetPane = ({
         setFullscreen((value) => !value)
         break
       default:
-        setOpen(id === 'find' && open === 'find' ? null : id)
+        setOpen(id)
     }
   }
 
@@ -207,14 +220,14 @@ export const SpreadsheetPane = ({
     const onKeyDown = (event: KeyboardEvent) => {
       if (openRef.current || event.key !== 'f' || !(event.metaKey || event.ctrlKey)) return
       event.preventDefault()
-      setOpen('find')
+      openFind()
     }
     // Capture, for the same reason as Escape above: the widget swallows the
     // keystroke while the grid has focus, which is exactly when a person
     // reaches for Find.
     document.addEventListener('keydown', onKeyDown, true)
     return () => document.removeEventListener('keydown', onKeyDown, true)
-  }, [])
+  }, [openFind])
 
   // No header action of its own. History used to be one, and it is also the
   // action bar's fifth button, so the word appeared twice on one screen with
@@ -425,10 +438,7 @@ export const SpreadsheetPane = ({
         onClose={() => setOpen(null)}
         onReplace={(input) => {
           setReplaceResult(undefined)
-          replace.mutate(
-            { ...toReplaceInput(input), selection: input.all && input.scope !== 'range' ? undefined : selection, sheet },
-            { onError: onActionError(t('replace')), onSuccess: setReplaceResult },
-          )
+          replace.mutate(input, { onError: onActionError(t('replace')), onSuccess: setReplaceResult })
         }}
         onStep={(match: FindMatch) => {
           if (!model) return
@@ -440,7 +450,7 @@ export const SpreadsheetPane = ({
         replacePending={replace.isPending}
         replaceResult={replaceResult}
         revision={revision}
-        selection={selection}
+        range={findRange}
         sheet={sheet}
         sheets={sheets}
       />
@@ -472,17 +482,6 @@ const normalise = (range: [number, number, number, number]): SpreadsheetSelectio
   c1: Math.max(range[1], range[3]),
   r0: Math.min(range[0], range[2]),
   r1: Math.max(range[0], range[2]),
-})
-
-const toReplaceInput = (input: FindOptions & { all: boolean; replacement: string }) => ({
-  all: input.all,
-  inFormulas: input.inFormulas,
-  matchCase: input.matchCase,
-  query: input.query,
-  regex: input.regex,
-  replacement: input.replacement,
-  scope: input.scope,
-  wholeCell: input.wholeCell,
 })
 
 /** Exported so the pane can name a selection in a log or a tool card. */

@@ -38,6 +38,7 @@
   "andValue": "Et valeur",
   "and": "et",
   "find": "Rechercher",
+  "matchPosition": "{{position}} sur {{total}}",
   "previousMatch": "Correspondance précédente",
   "nextMatch": "Correspondance suivante",
   "invalidRegex": "Cette expression régulière n’est pas encore valide.",

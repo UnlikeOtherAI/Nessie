@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep the selected range while finding cells",
+  "changes": [
+    "Stepping through matches keeps the original search range. Replace changes the current match, and Replace all uses the full range.",
+    "The replacement buttons wait for the latest search. Pressing Enter on a button now activates it."
+  ]
+}

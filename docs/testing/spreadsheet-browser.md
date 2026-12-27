@@ -47,6 +47,12 @@ replacement is disabled, then enable formula search and replace SUM with
 the panel open. These synthetic POST replies cover the result display.
 Check journal replay separately in a live workbook.
 
+Select A2:A3 in the same workbook. Open Find with Ctrl+F and choose
+Specific range. Searching for `th` should find North and South. Press Enter
+in Find to reach South, then Enter on Replace to change only A3. A further
+search for North must still find A2. Replace all must send A2:A3. Changing
+the Find field disables both writes until the current search completes.
+
 Open the shell with `?open=1&readonly=1&history=retry` and choose History.
 The first read fails. Retry should recover three downloadable versions in
 the same panel, with no Restore buttons. With `history=empty`, a successful

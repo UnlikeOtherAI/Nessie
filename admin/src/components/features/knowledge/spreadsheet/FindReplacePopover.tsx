@@ -34,7 +34,7 @@ type FindReplacePopoverProps = {
   canWrite: boolean
   model: Model | null
   onClose: () => void
-  onReplace: (input: FindOptions & { all: boolean; replacement: string }) => void
+  onReplace: (input: FindOptions & { all: boolean; replacement: string; sheet: number }) => void
   /** Moves the grid's selection to a match. */
   onStep: (match: FindMatch) => void
   open: boolean
@@ -42,7 +42,7 @@ type FindReplacePopoverProps = {
   replaceResult?: SpreadsheetReplaceResult
   /** Bumped after every applied batch so the match list is never stale. */
   revision: number
-  selection?: SpreadsheetSelection
+  range?: { selection: SpreadsheetSelection; sheet: number }
   sheet: number
   sheets: { index: number; name: string }[]
 }
@@ -58,7 +58,7 @@ export const FindReplacePopover = ({
   replacePending = false,
   replaceResult,
   revision,
-  selection,
+  range,
   sheet,
   sheets,
 }: FindReplacePopoverProps) => {
@@ -80,23 +80,27 @@ export const FindReplacePopover = ({
     return () => clearTimeout(timer)
   }, [query])
 
+  const selection = scope === 'range' ? range?.selection : undefined
+  const searchSheet = scope === 'range' && range ? range.sheet : sheet
+  const ready = query === debounced && (scope !== 'range' || Boolean(selection))
   const options = useMemo<FindOptions>(
     () => ({ inFormulas, matchCase, query: debounced, regex, scope, selection, wholeCell }),
     [debounced, inFormulas, matchCase, regex, scope, selection, wholeCell],
   )
 
   const matches = useMemo(
-    () => (model && open ? findInModel(model, sheets, sheet, options) : []),
+    () => (model && open && ready ? findInModel(model, sheets, searchSheet, options) : []),
     // `revision` is not read in the body: it is the applied-batch counter, and
     // re-running the scan when it changes is the whole point.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [model, open, options, revision, sheet, sheets],
+    [model, open, options, ready, revision, searchSheet, sheets],
   )
 
   useEffect(() => { setCursor(0) }, [debounced, scope, matchCase, wholeCell, regex, inFormulas])
 
   const list = matches ?? []
-  const current = list[cursor]
+  const index = Math.min(cursor, Math.max(list.length - 1, 0))
+  const current = list[index]
   useEffect(() => {
     if (current) onStep(current)
     // Selecting a match emits presence and recomputes matches. Compare its cell,
@@ -107,7 +111,15 @@ export const FindReplacePopover = ({
 
   const step = (delta: number): void => {
     if (list.length === 0) return
-    setCursor((at) => (at + delta + list.length) % list.length)
+    setCursor((index + delta + list.length) % list.length)
+  }
+  const replace = (all: boolean) => {
+    if (!current || !ready || replacePending || !canWrite) return
+    const { row, column } = current
+    onReplace({
+      ...options, all, replacement, sheet: all ? searchSheet : current.sheet,
+      selection: all ? selection : { r0: row, r1: row, c0: column, c1: column },
+    })
   }
 
   return (
@@ -117,7 +129,8 @@ export const FindReplacePopover = ({
       label={t('findReplace')}
       onClose={onClose}
       onKeyDown={(event) => {
-        if (event.key === 'Enter') {
+        if (event.key === 'Enter' && !event.nativeEvent.isComposing
+          && event.target instanceof HTMLInputElement && event.target.type === 'text') {
           event.preventDefault()
           step(event.shiftKey ? -1 : 1)
         }
@@ -152,12 +165,13 @@ export const FindReplacePopover = ({
           <span
             className="w-14 shrink-0 text-right text-xs text-[color:var(--tx3)]"
             data-testid="spreadsheet-find-count"
+            role="status"
           >
-            {matches === undefined
+            {!ready || matches === undefined
               ? '—'
               : list.length === 0
                 ? '0'
-                : `${cursor + 1} of ${list.length}${list.length >= MAX_MATCHES ? '+' : ''}`}
+                : t('matchPosition', { position: index + 1, total: `${list.length}${list.length >= MAX_MATCHES ? '+' : ''}` })}
           </span>
           <button
             aria-label={t('previousMatch')}
@@ -201,7 +215,7 @@ export const FindReplacePopover = ({
         >
           <option value="sheet">{t('thisSheet')}</option>
           <option value="workbook">{t('allSheets')}</option>
-          <option value="range" disabled={!selection}>{t('specificRange')}</option>
+          <option value="range" disabled={!range}>{t('specificRange')}</option>
         </Select>
 
         <div className="grid gap-1">
@@ -236,8 +250,8 @@ export const FindReplacePopover = ({
           <div className="flex justify-end gap-2">
             <button
               className="admin-button admin-button-secondary admin-button-compact"
-              disabled={list.length === 0 || replacePending}
-              onClick={() => onReplace({ ...options, all: false, replacement })}
+              disabled={!current || replacePending}
+              onClick={() => replace(false)}
               type="button"
             >
               {t('replace')}
@@ -245,8 +259,8 @@ export const FindReplacePopover = ({
             <button
               className="admin-button admin-button-primary admin-button-compact"
               data-testid="spreadsheet-replace-all"
-              disabled={list.length === 0 || replacePending}
-              onClick={() => onReplace({ ...options, all: true, replacement })}
+              disabled={!current || replacePending}
+              onClick={() => replace(true)}
               type="button"
             >
               {t('replaceAll')}

@@ -162,6 +162,14 @@ window.fetch = async (input, init) => {
     // The projection returned by replaceInSpreadsheet. No real writes or
     // journal replay occur in this shell, so verify each posted target.
     const cell = { sheet: 0, sheetName: 'Sheet1' }
+    if (body.query === 'th' && body.replacement === 'th Coast' && !body.inFormulas
+      && body.scope === 'range' && body.sheet === 0 && body.selection?.c0 === 1 && body.selection.c1 === 1
+      && body.selection.r0 === 3 && body.selection.r1 === 3 && body.all === false) {
+      return Response.json({ data: {
+        applied: 1, refused: [], truncated: false,
+        replaced: [{ ...cell, row: 3, column: 1, a1: 'A3', text: 'South', before: 'South', after: 'South Coast' }],
+      } })
+    }
     if (body.query === 'North' && body.replacement === 'Northern' && !body.inFormulas) {
       return Response.json({ data: {
         applied: 1, refused: [], truncated: false,

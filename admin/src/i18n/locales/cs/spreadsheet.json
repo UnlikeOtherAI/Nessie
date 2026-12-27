@@ -38,6 +38,7 @@
   "andValue": "A hodnota",
   "and": "a",
   "find": "Najít",
+  "matchPosition": "{{position}} z {{total}}",
   "previousMatch": "Předchozí shoda",
   "nextMatch": "Další shoda",
   "invalidRegex": "Tento regulární výraz zatím není platný.",
