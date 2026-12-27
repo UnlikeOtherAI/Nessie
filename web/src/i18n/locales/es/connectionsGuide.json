@@ -88,7 +88,8 @@
   "registry": {
     "title": "Revisar el registro de herramientas",
     "text": [
-      "El registro enumera cada herramienta que se puede dar a un agente: las que incluye Nessie, las que proceden de aplicaciones conectadas y las de una sesión vinculada."
+      "El registro enumera cada herramienta que se puede dar a un agente: las que incluye Nessie, las que proceden de aplicaciones conectadas y las de una sesión vinculada.",
+      "Solo los superusuarios de la instalación pueden abrir <strong>Superusuarios → Comentarios sobre herramientas del sistema</strong>. Busca informes con una frase o fíltralos por el nombre exacto de la herramienta. Al editar la frase se mantiene el orden por fecha que elegiste."
     ],
     "steps": [
       "Abre <strong>Admin</strong> → <strong>Avanzado</strong> → <strong>Registro de herramientas</strong>.",

@@ -88,7 +88,8 @@
   "registry": {
     "title": "Esamina il registro degli strumenti",
     "text": [
-      "Il registro elenca ogni strumento che un agente può ricevere: quelli forniti da Nessie, quelli provenienti da app collegate e quelli di una sessione associata."
+      "Il registro elenca ogni strumento che un agente può ricevere: quelli forniti da Nessie, quelli provenienti da app collegate e quelli di una sessione associata.",
+      "Solo i super utenti dell’installazione possono aprire <strong>Super utenti → Feedback sugli strumenti di sistema</strong>. Cerca le segnalazioni con una frase o filtrale per nome esatto dello strumento. Se modifichi la frase, l’ordinamento per data che hai scelto rimane invariato."
     ],
     "steps": [
       "Apri <strong>Admin</strong> → <strong>Avanzate</strong> → <strong>Registro degli strumenti</strong>.",

@@ -88,7 +88,8 @@
   "registry": {
     "title": "Parcurgeți registrul uneltelor",
     "text": [
-      "Registrul listează fiecare unealtă pe care i-o poate da un agent: cele livrate de Nessie, cele care vin din aplicații conectate și cele dintr-o sesiune asociată."
+      "Registrul listează fiecare unealtă pe care i-o poate da un agent: cele livrate de Nessie, cele care vin din aplicații conectate și cele dintr-o sesiune asociată.",
+      "Doar superutilizatorii instalării pot deschide <strong>Superutilizatori → Feedback despre instrumentele de sistem</strong>. Căutați în rapoarte folosind o expresie sau filtrați-le după numele exact al instrumentului. Când modificați expresia, se păstrează ordinea aleasă după dată."
     ],
     "steps": [
       "Deschideți <strong>Admin</strong> → <strong>Avansat</strong> → <strong>Registrul uneltelor</strong>.",

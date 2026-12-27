@@ -36,12 +36,22 @@ try {
     await page.getByRole('button', { name: /^Open report:/ }).first().waitFor()
     assert.equal((await address(page)).pathname, path)
     await shoot('list')
-    await page.getByLabel('Search by meaning', { exact: true }).pressSequentially('connection', { delay: 20 })
-    await page.waitForFunction(() => window.__feedbackCalls.some((call) => call.includes('query=connection')))
+    const search = page.getByLabel('Search by meaning', { exact: true })
+    await search.pressSequentially('app connection', { delay: 20 })
+    assert.equal(await search.inputValue(), 'app connection')
+    await page.waitForFunction(() => window.__feedbackCalls.some((call) =>
+      new URL(call, location.origin).searchParams.get('query') === 'app connection'))
     assert.equal((await calls(page)).filter((call) => new URL(call, ADMIN_URL).searchParams.get('query')).length, 1,
       'Typing one phrase makes one debounced semantic request')
     assert.equal((await address(page)).search.includes('sort=similarity'), true)
     await page.getByLabel('Sort', { exact: true }).selectOption('oldest')
+    await search.press('End')
+    await search.pressSequentially(' instructions ', { delay: 20 })
+    assert.equal(await search.inputValue(), 'app connection instructions ')
+    await page.waitForFunction(() => window.__feedbackCalls.some((call) => {
+      const params = new URL(call, location.origin).searchParams
+      return params.get('query') === 'app connection instructions' && params.get('sort') === 'oldest'
+    }))
     await page.getByRole('button', { name: 'Open report: App connection instructions did not name the next step', exact: true }).click()
     await page.getByTestId('tool-feedback-detail').getByText('70000000-0000-4000-8000-000000000005').waitFor()
     await shoot('detail')
@@ -50,7 +60,9 @@ try {
     await page.getByRole('button', { name: /^Open report: Connection/ }).first().waitFor()
     assert.equal(await page.getByRole('button', { name: 'Open report: App connection instructions did not name the next step', exact: true }).count(), 0)
     await shoot('group')
-    await page.getByLabel('Search text within this group', { exact: true }).fill('no such procedure')
+    const groupSearch = page.getByLabel('Search text within this group', { exact: true })
+    await groupSearch.pressSequentially('no such procedure')
+    assert.equal(await groupSearch.inputValue(), 'no such procedure')
     await page.getByText('No reports match these filters.', { exact: true }).waitFor()
     await page.getByRole('button', { name: 'All reports', exact: true }).click()
     await page.getByRole('button', { name: /^Open report:/ }).first().waitFor()

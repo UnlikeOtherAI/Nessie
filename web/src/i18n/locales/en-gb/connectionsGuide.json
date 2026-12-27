@@ -88,7 +88,8 @@
   "registry": {
     "title": "Look through the tool registry",
     "text": [
-      "The registry lists every tool an agent can be given: those Nessie ships, those that come from connected apps, and those from a paired session."
+      "The registry lists every tool an agent can be given: those Nessie ships, those that come from connected apps, and those from a paired session.",
+      "Only installation superusers can open <strong>Super users → System tool feedback</strong>. Search reports by phrase or filter by exact tool name. Editing a phrase keeps your chosen date order."
     ],
     "steps": [
       "Open <strong>Admin</strong> → <strong>Advanced</strong> → <strong>Tool registry</strong>.",

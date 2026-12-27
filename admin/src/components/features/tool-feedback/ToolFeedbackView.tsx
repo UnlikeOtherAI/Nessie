@@ -39,11 +39,11 @@ export const ToolFeedbackView = ({ words: w, reports, total, filters, onChange, 
         </div> : null}
         <form className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" onSubmit={(event) => event.preventDefault()}>
           <label className="grid gap-1 text-sm">{groupTitle ? w.searchText : w.search}
-            <Input value={filters.query} onChange={(event) => onChange({ query: event.target.value, page: 1 })}
+            <Input maxLength={500} value={filters.query} onChange={(event) => onChange({ query: event.target.value, page: 1 })}
               placeholder={w.searchPlaceholder} />
           </label>
           <label className="grid gap-1 text-sm">{w.tool}
-            <Input value={filters.tool} onChange={(event) => onChange({ tool: event.target.value, page: 1 })}
+            <Input maxLength={100} value={filters.tool} onChange={(event) => onChange({ tool: event.target.value, page: 1 })}
               placeholder={w.toolPlaceholder} />
           </label>
           <label className="grid gap-1 text-sm">{w.indexing}
@@ -56,12 +56,12 @@ export const ToolFeedbackView = ({ words: w, reports, total, filters, onChange, 
           <label className="grid gap-1 text-sm">{w.sort}
             <Select aria-label={w.sort} value={filters.sort}
               onChange={(event) => onChange({ sort: event.target.value, page: 1 })}>
-              {(['newest', 'oldest', ...(filters.query || groupTitle ? ['similarity' as const] : [])] as const)
+              {(['newest', 'oldest', ...(filters.query.trim() || groupTitle ? ['similarity' as const] : [])] as const)
                 .map((value) => <option key={value} value={value}>{w[value]}</option>)}
             </Select>
           </label>
         </form>
-        {(filters.query || groupTitle || filters.sort === 'similarity') && semanticAvailable === false
+        {(filters.query.trim() || groupTitle || filters.sort === 'similarity') && semanticAvailable === false
           ? <p role="status" className="text-sm text-[color:var(--tx3)]">{w.semanticUnavailable}</p> : null}
         <p className="text-xs text-[color:var(--tx3)]">{w.indexingExplanation}</p>
         {error ? <p role="alert">{w.loadError}</p> : <DataTable
@@ -77,11 +77,11 @@ export const ToolFeedbackView = ({ words: w, reports, total, filters, onChange, 
             </div> },
             { key: 'createdAt', header: w.reported, secondary: true,
               render: (row) => new Date(row.createdAt).toLocaleDateString() },
-            ...(filters.query || groupTitle ? [{ key: 'similarity', header: w.match, secondary: true,
+            ...(filters.query.trim() || groupTitle ? [{ key: 'similarity', header: w.match, secondary: true,
               render: (row: SystemToolFeedbackReport) => row.similarity === null ? '—' : row.similarity.toFixed(2) }] : []),
           ]}
           empty={<p className="py-10 text-center text-sm text-[color:var(--tx3)]">
-            {filters.query || filters.tool || filters.status !== 'all' || groupTitle ? w.emptyFiltered : w.empty}</p>}
+            {filters.query.trim() || filters.tool.trim() || filters.status !== 'all' || groupTitle ? w.emptyFiltered : w.empty}</p>}
           expandable={false} layout="fixed" label={w.title} loading={loading} onRowClick={onOpen}
           rowActionLabel={(row) => `${w.open}: ${row.title}`} rowKey={(row) => row.id} rows={reports} />}
       </>}

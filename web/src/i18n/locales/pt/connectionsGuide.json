@@ -88,7 +88,8 @@
   "registry": {
     "title": "Consultar o registo de ferramentas",
     "text": [
-      "O registo lista todas as ferramentas que um agente pode receber: as que o Nessie oferece, as que vêm de aplicações ligadas e as de uma sessão emparelhada."
+      "O registo lista todas as ferramentas que um agente pode receber: as que o Nessie oferece, as que vêm de aplicações ligadas e as de uma sessão emparelhada.",
+      "Só os superutilizadores da instalação podem abrir <strong>Superutilizadores → Comentários sobre as ferramentas do sistema</strong>. Pesquise os relatórios por frase ou filtre-os pelo nome exato da ferramenta. Ao editar a frase, mantém-se a ordenação por data que escolheu."
     ],
     "steps": [
       "Abra <strong>Admin</strong> → <strong>Avançado</strong> → <strong>Registo de ferramentas</strong>.",

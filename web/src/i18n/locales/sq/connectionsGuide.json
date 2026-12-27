@@ -88,7 +88,8 @@
   "registry": {
     "title": "Shfleto regjistrin e veglave",
     "text": [
-      "Regjistri liston çdo vegël që mund t'i jepet një agjenti: ato që ofron Nessie, ato që vijnë nga aplikacionet e lidhura, dhe ato nga një seancë e çiftuar."
+      "Regjistri liston çdo vegël që mund t'i jepet një agjenti: ato që ofron Nessie, ato që vijnë nga aplikacionet e lidhura, dhe ato nga një seancë e çiftuar.",
+      "Vetëm superpërdoruesit e instalimit mund të hapin <strong>Superpërdoruesit → Komente për mjetet e sistemit</strong>. Kërkoni në raporte me një frazë ose filtrojini sipas emrit të saktë të mjetit. Kur ndryshoni frazën, ruhet renditja sipas datës që keni zgjedhur."
     ],
     "steps": [
       "Hap <strong>Admin</strong> → <strong>Të avancuara</strong> → <strong>Regjistri i veglave</strong>.",

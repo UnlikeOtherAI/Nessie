@@ -88,7 +88,8 @@
   "registry": {
     "title": "Revisa el registre d’eines",
     "text": [
-      "El registre enumera totes les eines que es poden donar a un agent: les que Nessie inclou, les que vénen d’aplicacions connectades i les d’una sessió vinculada."
+      "El registre enumera totes les eines que es poden donar a un agent: les que Nessie inclou, les que vénen d’aplicacions connectades i les d’una sessió vinculada.",
+      "Només els superusuaris de la instal·lació poden obrir <strong>Superusuaris → Comentaris sobre les eines del sistema</strong>. Cerqueu informes amb una frase o filtreu-los pel nom exacte de l’eina. Si modifiqueu la frase, es manté l’ordre per data que heu triat."
     ],
     "steps": [
       "Obre <strong>Admin</strong> → <strong>Avançat</strong> → <strong>Registre d’eines</strong>.",

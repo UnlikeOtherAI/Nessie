@@ -88,7 +88,8 @@
   "registry": {
     "title": "Peržiūrėkite įrankių registrą",
     "text": [
-      "Registre išvardytas kiekvienas įrankis, kurį agentas gali gauti: tie, kuriuos pateikia Nessie, tie, kurie ateina iš prijungtų programų, ir tie, kurie ateina iš susietos sesijos."
+      "Registre išvardytas kiekvienas įrankis, kurį agentas gali gauti: tie, kuriuos pateikia Nessie, tie, kurie ateina iš prijungtų programų, ir tie, kurie ateina iš susietos sesijos.",
+      "Tik šios įdiegtos sistemos supernaudotojai gali atverti skiltį <strong>Supernaudotojai → Atsiliepimai apie sistemos įrankius</strong>. Ieškokite pranešimų pagal frazę arba filtruokite juos pagal tikslų įrankio pavadinimą. Pakeitus frazę, pasirinkta rikiavimo pagal datą tvarka išlieka."
     ],
     "steps": [
       "Atidarykite <strong>Administravimas</strong> → <strong>Išplėstinė</strong> → <strong>Įrankių registras</strong>.",
