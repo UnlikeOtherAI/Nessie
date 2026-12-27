@@ -253,7 +253,7 @@
     },
     "share": {
       "title": "Sdílet {{machine}} s týmem?",
-      "text": "Zatím ho můžete používat jen vy. Povolte ho celému týmu, nebo vyberte lidi. Později to můžete změnit na jeho stránce.",
+      "text": "Povolte používání počítače celému týmu nebo vyberte konkrétní lidi. Stávající přístup změníte na kartě Lidé na stránce počítače.",
       "everyone": "Všichni v týmu {{team}} ho mohou používat",
       "people": "Nebo vyberte lidi",
       "search": "Hledat lidi",

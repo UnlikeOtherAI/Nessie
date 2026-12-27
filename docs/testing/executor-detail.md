@@ -12,6 +12,20 @@ their own network responses.
 
 ## Access recovery
 
+Run `test:e2e:executor-pairing` with its synthetic answers, never a real code.
+On a reused machine, retry the refused sharing read. Marek is already an
+administrator, so he cannot be added again and **Only me for now** is absent.
+On a new machine, retry the failed directory, select the team and Marek, and
+save twice. The team grant is sent once. A refused person grant is sent twice.
+A successful person grant with a lost response is sent once.
+
+For the installed app, set `ADMIN_NATIVE_FIXTURE=1` and
+`ADMIN_NATIVE_COMPUTER_PAIRING=1` on the tablet fixture. Add a computer with
+the synthetic digits `01234567`. Continue after Studio Mac reconnects. Retry
+the refused read, check that Robin King cannot be added again, then choose
+the team and Marek Novák. After the refusal the team stays checked and locked.
+Save again without reselecting Marek. Only the pending change can succeed.
+
 Use the standalone sample only. Append `&readFailure=agents` or `&readFailure=sharing`.
 Overview and the matching Agents or People tab show the same failed read.
 Retry restores the control on that tab. With `agents-refresh` or

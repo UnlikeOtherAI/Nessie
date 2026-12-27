@@ -283,16 +283,19 @@ const Fixture = () => {
             return { ok: true }
           }}
           onOtherCode={() => setFound(null)}
-          onShare={async () => {
-            if (params.get('hold') !== 'share' || refusedShare) return true
-            await hold('share')
-            setRefusedShare(true)
-            return false
+          sharing={{
+            scope: TEAM_ID, users: USERS, everyone: false, onlyOwner: true,
+            query: { isLoading: false, isError: false, refetch: () => undefined },
+            save: async () => {
+              if (params.get('hold') !== 'share' || refusedShare) return true
+              await hold('share')
+              setRefusedShare(true)
+              return false
+            },
           }}
           open={adding}
           shell={shell}
           teamName={TEAM}
-          users={USERS}
         />
       </main>
     </div>

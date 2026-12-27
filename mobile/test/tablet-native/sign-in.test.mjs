@@ -98,6 +98,35 @@ test('the installed Admin fixture serves Finance terms after sign-in', async t =
   assert.equal(data.document.version, data.currentVersion)
 })
 
+test('a reused computer keeps its admin while the pending person is retried', async t => {
+  const origin = await startFixture(t, {
+    CLIENTS_NATIVE_FIXTURE: '0', ADMIN_NATIVE_FIXTURE: '1', ADMIN_NATIVE_COMPUTER_PAIRING: '1',
+  })
+  const { token, me } = (await (await signInWithCode(origin)).json()).data
+  const { teamId } = me.context
+  const request = (path, method = 'GET', body) => fetch(origin + '/api/' + path, {
+    method, headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  const { data: claim } = await (await request('executor-pairing/claim', 'POST', {
+    scope: { kind: 'private' }, teamId,
+  })).json()
+  const { data: outcome } = await (await request('executor-pairing/' + claim.pairingId + '/outcome')).json()
+  const path = 'v1/executors/' + outcome.retainedExecutorId + '/sharing'
+  const read = () => request(path + '?teamId=' + encodeURIComponent(teamId))
+  const save = change => request(path, 'PUT', { teamId, change })
+  assert.equal((await read()).status, 403)
+  const { data } = await (await read()).json()
+  const team = { kind: 'team', enabled: true }
+  const person = { kind: 'person', role: 'use', userId: data.availablePeople[1].userId }
+  assert.equal((await save(team)).status, 200)
+  assert.equal((await save(person)).status, 403)
+  assert.equal((await (await read()).json()).data.everyone, true)
+  assert.equal((await save(team)).status, 400)
+  assert.equal((await save(person)).status, 200)
+  assert.deepEqual((await (await read()).json()).data.people.map(p => p.role), ['admin', 'use'])
+})
+
 test('native Computer retries return the saved choices after one failed read per tab', async t => {
   const origin = await startFixture(t, {
     CLIENTS_NATIVE_FIXTURE: '0', ADMIN_NATIVE_FIXTURE: '1', ADMIN_NATIVE_COMPUTER_RECOVERY: '1',

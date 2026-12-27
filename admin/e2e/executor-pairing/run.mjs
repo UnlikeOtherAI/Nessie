@@ -30,6 +30,7 @@ const installApi = async (context, world) => context.route('**/api/**', async (r
   const path = url.pathname
   const body = request.method() === 'GET' ? null : request.postDataJSON()
   const respond = (data) => route.fulfill({ json: { data } })
+  const refused = () => route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN', message: 'Refused' } } })
   const connectedId = world.reused ? retainedExecutorId : executorId
   if (path === `/api/executor-pairing/${pairingId}/outcome`) return respond(world.reused
     ? { status: 'reused', retainedExecutorId }
@@ -73,15 +74,29 @@ const installApi = async (context, world) => context.route('**/api/**', async (r
     if (request.method() === 'PUT') {
       assert.equal(path, `/api/v1/executors/${connectedId}/sharing`, 'sharing follows the resolved connection')
       world.shares.push(body)
+      if (body.change.kind === 'team') world.everyone = body.change.enabled
+      if (body.change.kind === 'person') {
+        const fault = world.personFault
+        world.personFault = null
+        if (fault === 'refused') return refused()
+        world.role = body.change.role
+        if (fault === 'lost') return route.fulfill({
+          status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Reply lost' } },
+        })
+      }
       return respond({ success: true })
     }
+    const resolved = path === `/api/v1/executors/${connectedId}/sharing`
+    if (resolved && world.sharingDenied) return refused()
     return respond({
       executorId: path.includes(retainedExecutorId) ? retainedExecutorId : executorId,
-      teamId, ownerUserId: viewerId, everyone: false, people: [], projects: [],
+      teamId, ownerUserId: viewerId, everyone: resolved && Boolean(world.everyone), projects: [],
+      people: resolved && world.role ? [{ userId: marekId, name: 'Marek Novák', role: world.role }] : [],
       availablePeople: [{ userId: viewerId, name: 'Ondrej Rafaj' }, { userId: marekId, name: 'Marek Novák' }],
       availableProjects: [],
     })
   }
+  if (path === '/api/v1/identity/users' && world.directoryDenied) return refused()
   if (path === '/api/v1/identity/users') return respond([viewerId, marekId].map((id, index) => ({
     channelIds: [], createdAt: stamp, displayName: index ? 'Marek Novák' : 'Ondrej Rafaj',
     email: index ? 'marek@example.com' : 'ondrej@example.com', id, role: 'member', updatedAt: stamp,
@@ -109,6 +124,15 @@ const openToCode = async (page) => {
   await dialog.getByRole('button', { name: 'Yes, it is installed', exact: true }).click()
   await dialog.getByRole('button', { name: 'I have the code', exact: true }).click()
   return dialog
+}
+
+const retryAccess = async (dialog, allow) => {
+  await dialog.getByText('Access could not be loaded.').waitFor()
+  assert.equal(await dialog.getByRole('button', { name: 'Only me for now', exact: true }).count(), 0)
+  assert.equal(await dialog.getByRole('button', { name: 'Save and choose agents', exact: true }).count(), 0)
+  assert.equal(await dialog.getByRole('switch').count(), 0)
+  allow()
+  await dialog.getByRole('button', { name: 'Retry', exact: true }).click()
 }
 
 await assertFreshServersAvailable()
@@ -198,7 +222,7 @@ try {
 
     // Reusing the same team follows the retained connection; it is never a cancelled setup.
     const reused = await browser.newContext({ locale: 'en-GB', viewport: { width, height: 900 } })
-    const duplicate = { claims: [], shares: [], status: 'revoked', reused: true }
+    const duplicate = { claims: [], shares: [], status: 'revoked', reused: true, role: 'admin', sharingDenied: true }
     await installApi(reused, duplicate)
     const duplicatePage = await reused.newPage()
     const reuseErrors = []
@@ -211,12 +235,54 @@ try {
     assert.equal(await duplicateDialog.getByRole('button', { name: 'Get a new code', exact: true }).count(), 0)
     await duplicatePage.screenshot({ path: resolve(output, `reused-${width}.png`) })
     await duplicateDialog.getByRole('button', { name: 'Continue', exact: true }).click()
+    await retryAccess(duplicateDialog, () => { duplicate.sharingDenied = false })
+    await duplicateDialog.getByRole('textbox', { name: 'Or name people' }).fill('Marek')
+    assert.equal(await duplicateDialog.getByRole('button', { name: /Marek Novák/ }).count(), 0)
+    assert.equal(await duplicateDialog.getByRole('button', { name: 'Only me for now' }).count(), 0)
     await duplicateDialog.getByRole('button', { name: 'Save and choose agents', exact: true }).click()
     await duplicatePage.getByText(`Opened ${retainedExecutorId} on agents`, { exact: true }).waitFor()
     assert.equal(duplicate.claims.length, 1)
     assert.deepEqual(duplicate.shares, [], 'reuse never changes existing grants')
     assert.deepEqual(reuseErrors, [])
     await reused.close()
+
+    // The team grant lands first. Retry the person only if the grant
+    // actually failed, including when the response alone was lost.
+    for (const personFault of ['refused', 'lost']) {
+      const retry = await browser.newContext({ locale: 'en-GB', viewport: { width, height: 900 } })
+      const pending = { claims: [], shares: [], status: 'online', directoryDenied: true, personFault }
+      await installApi(retry, pending)
+      const retryPage = await retry.newPage()
+      const errors = []
+      retryPage.on('pageerror', error => errors.push(String(error)))
+      await retryPage.goto(fixture, { timeout: 90_000 })
+      const share = await openToCode(retryPage)
+      await connectCode(retryPage, share, '01234567')
+      await share.getByText('Computer connected', { exact: true }).waitFor()
+      await share.getByRole('button', { name: 'Continue', exact: true }).click()
+      await retryAccess(share, () => { pending.directoryDenied = false })
+      await share.getByRole('button', { name: 'Only me for now', exact: true }).waitFor()
+      const team = share.getByRole('switch', { name: 'Everyone in Product can use it', exact: true })
+      await team.click()
+      await share.getByRole('textbox', { name: 'Or name people' }).fill('Marek')
+      await share.getByRole('button', { name: /Marek Novák/ }).click()
+      const save = share.getByRole('button', { name: 'Save and choose agents', exact: true })
+      await save.click()
+      await share.getByText('Sharing could not be saved.', { exact: false }).waitFor()
+      assert.equal(await team.isChecked(), true)
+      assert.equal(await team.isDisabled(), true)
+      assert.equal(await share.getByRole('button', { name: 'Only me for now' }).count(), 0)
+      await save.click()
+      await retryPage.getByText(`Opened ${executorId} on agents`, { exact: true }).waitFor()
+      const person = { teamId, change: { kind: 'person', role: 'use', userId: marekId } }
+      assert.deepEqual(pending.shares, [
+        { teamId, change: { kind: 'team', enabled: true } }, person, ...(personFault === 'refused' ? [person] : []),
+      ])
+      assert.equal(pending.claims.length, 1)
+      assert.equal(pending.role, 'use')
+      assert.deepEqual(errors, [])
+      await retry.close()
+    }
 
     // Nessie Desktop on Windows and Linux connects the computer it runs on: no download, no typing.
     for (const platform of ['windows', 'linux']) {

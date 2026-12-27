@@ -18,7 +18,12 @@ one team; distinct connections on a computer retain independent access.
 
 In **Add a computer**, code lookup locks the submitted digits and a desktop
 connection locks the other setup actions. Sharing uses the same dialog lock
-until all writes finish. A refusal restores the controls with the choices intact.
+until all writes finish. A refusal restores the controls with the outstanding choices intact.
+The last step needs both the resolved computer's sharing view and the team
+directory. Retry a failed read before offering changes. A reused connection can
+already have team, project or named grants. Offer **Only me for now** only to
+the sole owner. Recheck access before saving and after an uncertain write.
+Skip existing grants, including administrators, and leave role changes to **People**.
 
 The Computers list's Access column says who can use each connection the
 reader administers, in words that are true — "Only you", "You and 2 people"
