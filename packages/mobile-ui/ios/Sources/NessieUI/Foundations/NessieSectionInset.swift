@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The room a control asks for when it stands on its own in a section, among rows that have theirs.
-private struct NessieSectionInsetKey: _ViewTraitKey {
+struct NessieSectionInsetKey: _ViewTraitKey {
   static let defaultValue: CGFloat? = nil
 }
 
