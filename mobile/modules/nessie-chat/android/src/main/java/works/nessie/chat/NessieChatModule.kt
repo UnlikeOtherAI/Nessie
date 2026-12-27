@@ -39,6 +39,7 @@ class NessieChatModule : Module() {
         sendEvent("onDictation", mapOf("id" to id, "command" to command))
     }
     private val renderer = ClientRenderer { sendEvent("onClientRender", it) }
+    private val activitySockets = ActivitySocketBridge({ streaming }) { sendEvent("onSocket", it) }
     private var removeConnectionTrimmer: (() -> Unit)? = null
     private val clientDelegate = lazy {
         val dispatcher = okhttp3.Dispatcher().apply { maxRequests = 32; maxRequestsPerHost = 12 }
@@ -57,11 +58,14 @@ class NessieChatModule : Module() {
 
     override fun definition() = ModuleDefinition {
         Name("NessieAndroidChat")
-        Events("onDictation", "onClientRender", "onDrawing", "onShake")
+        Events("onDictation", "onClientRender", "onDrawing", "onShake", "onSocket")
         OnCreate {
             DrawingReader.send = { sendEvent("onDrawing", it) }
             removeConnectionTrimmer = AndroidMemoryReclaimer.registerConnectionTrimmer(::trimConnections)
         }
+        Function("socketOpen") { id: String, url: String -> activitySockets.open(id, url) }
+        Function("socketSend") { id: String, data: String -> activitySockets.send(id, data) }
+        Function("socketClose") { id: String -> activitySockets.close(id) }
         Function("drawingConnected") { connected: Boolean -> DrawingReader.connect(connected) }
         Function("drawingReply") { id: String, json: String -> DrawingReader.receive(id, json) }
         AsyncFunction("takeScreenshot") { generation: String, promise: Promise ->
@@ -131,6 +135,7 @@ class NessieChatModule : Module() {
             trimConnections()
         }
         OnDestroy {
+            activitySockets.closeAll()
             removeConnectionTrimmer?.invoke()
             removeConnectionTrimmer = null
             FinanceAdmissionLease.clear()
@@ -168,6 +173,7 @@ class NessieChatModule : Module() {
             OutboxEdits.enter(route)
             ChannelsLaunchCache.enter(context, route)
             ReadScopes.open(context)
+            AndroidMemoryReclaimer.scheduleSettledTrim(route.generation)
             PersonStore.files(context).arrived(route.user)
             routes.value += owner to route
         }

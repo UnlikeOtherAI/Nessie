@@ -18,6 +18,7 @@ internal object AndroidMemoryReclaimer : ComponentCallbacks2 {
     @Volatile private var appContext: Context? = null
     @Volatile private var emitToJs: ((Int) -> Unit)? = null
     @Volatile private var registered = false
+    @Volatile private var lastSettledKey: String? = null
 
     fun register(context: Context, onJsTrim: (Int) -> Unit) {
         val app = context.applicationContext
@@ -39,7 +40,16 @@ internal object AndroidMemoryReclaimer : ComponentCallbacks2 {
             runCatching { app.unregisterComponentCallbacks(this) }
         }
         appContext = null
+        lastSettledKey = null
         main.removeCallbacksAndMessages(null)
+    }
+
+    /** Reclaims one-time startup/sign-in allocation garbage and prefetched vdex/apk pages once per session. */
+    fun scheduleSettledTrim(key: String) {
+        if (key.isEmpty() || lastSettledKey == key) return
+        lastSettledKey = key
+        main.removeCallbacks(startupTrim)
+        main.postDelayed(startupTrim, 4_500L)
     }
 
     fun registerConnectionTrimmer(trimmer: () -> Unit): () -> Unit {
@@ -105,8 +115,9 @@ internal object AndroidMemoryReclaimer : ComponentCallbacks2 {
 
     private val startupTrim = Runnable {
         Thread {
-            trimReadOnlyMappings()
+            runCatching { Runtime.getRuntime().gc() }
             purgeNativeHeap()
+            trimReadOnlyMappings()
         }.apply { isDaemon = true; start() }
     }
 

@@ -10,8 +10,6 @@
 #define NESSIE_M_DECAY_TIME (-100)
 #define NESSIE_M_PURGE      (-101)
 #define NESSIE_M_PURGE_ALL  (-105)
-/* Linux 5.4+ non-destructive page reclaim (include/uapi/asm-generic/mman-common.h). */
-#define NESSIE_MADV_PAGEOUT 21
 
 typedef int (*mallopt_fn)(int, int);
 
@@ -34,7 +32,7 @@ static int ends_with(const char *str, const char *suffix) {
 static int classify_vma(const char *perms, const char *path) {
   if (strncmp(path, "/data/app/", 10) != 0) return 0;
   if (ends_with(path, "/libnessie_memtrim.so")) return 0;
-  /* Strictly non-writable clean app code/asset mappings -> MADV_DONTNEED. */
+  /* Strictly non-writable clean app code/asset mappings. */
   if (perms[0] == 'r' && perms[1] == '-' &&
       (perms[2] == '-' || perms[2] == 'x') &&
       (perms[3] == 'p' || perms[3] == 's')) {
@@ -43,11 +41,12 @@ static int classify_vma(const char *perms, const char *path) {
       return 1;
     }
   }
-  /* ART maps immutable base.vdex as rw-p on Android 12+; MADV_PAGEOUT is kernel-safe
-     and non-destructive even on rw-p mappings (never discards dirty bytes). */
+  /* ART maps immutable base.vdex as rw-p on Android 12+ with 0 dirty bytes.
+     Linux MADV_PAGEOUT skips read-only-opened files (!FMODE_WRITE), so advise_vma
+     uses MADV_DONTNEED only when Private_Dirty == Shared_Dirty == Anonymous == Swap == 0. */
   if (perms[0] == 'r' && perms[1] == 'w' && perms[2] == '-' && perms[3] == 'p' &&
       ends_with(path, ".vdex")) {
-    return 2;
+    return 1;
   }
   return 0;
 }
@@ -60,14 +59,13 @@ static jlong advise_vma(
     unsigned long dirty_kb,
     unsigned long anon_kb,
     uintptr_t page_mask) {
-  /* Never advise any VMA with dirty or anonymous pages (protects ELF RELRO r--p segments). */
+  /* Never advise any VMA with dirty, swapped, or anonymous pages (protects ELF RELRO r--p). */
   if (kind == 0 || rss_kb == 0 || dirty_kb != 0 || anon_kb != 0) return 0;
   uintptr_t aligned_start = ((uintptr_t)start + page_mask) & ~page_mask;
   uintptr_t aligned_end = (uintptr_t)end & ~page_mask;
   if (aligned_end <= aligned_start) return 0;
   size_t len = (size_t)(aligned_end - aligned_start);
-  int advice = (kind == 2) ? NESSIE_MADV_PAGEOUT : MADV_DONTNEED;
-  return madvise((void *)aligned_start, len, advice) == 0 ? (jlong)len : 0;
+  return madvise((void *)aligned_start, len, MADV_DONTNEED) == 0 ? (jlong)len : 0;
 }
 
 JNIEXPORT jboolean JNICALL

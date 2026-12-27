@@ -16,8 +16,8 @@ import { Announcements } from './announcements'
 import { Assistant } from './assistant'
 import { AttentionWatch } from './attention'
 import {
-  deviceFront, devicePush, deviceZone, forgetPersonHere, forgetSharedHere, openGuides, ringForCall, sendUsage,
-  showOnIcon, usageEndpoint, wait,
+  deviceFront, devicePush, deviceZone, forgetPersonHere, forgetSharedHere, openActivitySocket, openGuides, ringForCall,
+  sendUsage, showOnIcon, usageEndpoint, wait,
 } from './device'
 import {
   SHELL_SLOTS, type AnnouncementProps, type EntryProps, type ShellSlots, type SignedOutProps, type TeamPickerProps,
@@ -104,16 +104,7 @@ export const installShell = ({ app, apiOrigin, callbackUrl, showAssistant, repor
   })
   const ring = ringForCall
   const shared = { app, entrance, report }
-  const feed = new ActivityFeed({
-    apiOrigin, wait, report,
-    socket: (url, events) => {
-      const socket = new WebSocket(url)
-      socket.onopen = () => events.open()
-      socket.onmessage = event => events.message(event.data)
-      socket.onclose = () => events.close()
-      return socket
-    },
-  })
+  const feed = new ActivityFeed({ apiOrigin, wait, report, socket: openActivitySocket })
   // Nessie Family has no assistant that browses or opens a page.
   const browser = app === 'nessie' && nativeKelpie
     ? new KelpieHost({ native: nativeKelpie, feed, random: randomBytes, wait, report }) : null
