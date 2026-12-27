@@ -70,8 +70,8 @@ internal class AdminAgentToolAccess(
         }
     }
 
-    fun set(key: String, on: Boolean) {
-        want = want + (key to on)
+    fun set(changes: Map<String, Boolean>) {
+        want = want + changes
         if (saving) return
         saving = true
         scope.launch {
@@ -277,16 +277,27 @@ private fun lockReason(
 /** An agent's tools on its own page: switches for who may change them, the same list to read for everybody else. */
 @Composable
 internal fun AdminAgentTools(
-    session: AdminSession, agent: AdminAgentRecord, editable: Boolean,
-    /** Switches the assistant moved, waiting for somebody to agree. */
-    proposed: Map<String, Boolean>, onProposed: (Map<String, Boolean>) -> Unit,
+    session: AdminSession, agent: AdminAgentRecord, editable: Boolean, form: AdminAgentForm,
 ) {
     val scope = rememberCoroutineScope()
     val access = remember(session, agent.id, scope) { AdminAgentToolAccess(session, agent, scope) }
     var attempt by remember { mutableIntStateOf(0) }
     LaunchedEffect(access, attempt) { access.load(editable) }
     val catalog = access.catalog
-    if (editable) ToolStatus(session, access, proposed, onProposed)
+    fun changes() = if (editable && catalog != null) {
+        catalog.review(form.pendingToolSelection, form.proposedTools, access.state)
+    } else emptyMap()
+    val proposed = changes()
+    LaunchedEffect(catalog, form.pendingToolSelection) {
+        if (catalog != null && form.pendingToolSelection != null) {
+            form.proposedTools = changes()
+            form.pendingToolSelection = null
+        }
+    }
+    if (editable) ToolStatus(session, access, proposed) {
+        form.pendingToolSelection = null
+        form.proposedTools = emptyMap()
+    }
     if (agent.isAssistant) {
         val base = if (agent.todosEnabled) session.adminText("agents.tools.personalAssistantAllTools")
         else session.adminText("agents.tools.personalAssistantAllToolsExceptTodos")
@@ -299,8 +310,9 @@ internal fun AdminAgentTools(
         catalog != null -> AdminAgentToolPicker(
             session, catalog.groups, access.state + proposed, readOnly = !editable,
         ) { key, on ->
-            onProposed(proposed - key)
-            access.set(key, on)
+            form.proposedTools = changes() - key
+            form.pendingToolSelection = null
+            access.set(mapOf(key to on))
         }
         problem != null ->
             NessieErrorState(problem, layout = NessieStateLayout.Inline, onRetry = { attempt++ })
@@ -311,21 +323,21 @@ internal fun AdminAgentTools(
 @Composable
 private fun ToolStatus(
     session: AdminSession, access: AdminAgentToolAccess, proposed: Map<String, Boolean>,
-    onProposed: (Map<String, Boolean>) -> Unit,
+    clear: () -> Unit,
 ) {
     if (!session.viewer.isOwnerOrAdmin) AdminAgentNote(session.adminText("agents.tools.protectedAccessOwnerOnly"))
     if (proposed.isNotEmpty()) {
         AdminAgentNote(session.agentWords.adminCount("agents.tools.assistantProposed", proposed.size)) {
             Row(horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8)) {
                 NessieButton(
-                    session.adminText("agents.tools.discardProposed"), { onProposed(emptyMap()) },
+                    session.adminText("agents.tools.discardProposed"), clear,
                     size = NessieButtonSize.Compact,
                 )
                 NessieButton(
                     session.adminText("agents.tools.applyProposed"),
                     {
-                        for ((key, on) in proposed) access.set(key, on)
-                        onProposed(emptyMap())
+                        access.set(proposed)
+                        clear()
                     },
                     variant = NessieButtonVariant.Primary, size = NessieButtonSize.Compact,
                 )

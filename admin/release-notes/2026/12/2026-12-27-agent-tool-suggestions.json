@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Review the Design Assistant’s tool suggestions together",
+  "changes": [
+    "When you ask for a review of an existing agent’s tools, open Advanced → Access to see all the suggested changes. You can leave the tab and come back before choosing Apply or Discard.",
+    "Discard clears the whole suggestion. Protected tools still need their usual grants."
+  ]
+}

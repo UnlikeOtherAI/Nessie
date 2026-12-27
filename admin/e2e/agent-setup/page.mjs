@@ -4,7 +4,7 @@ import { isAbsolute, relative, resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
-import { agentWrites } from './harness.mjs'
+import { agentWrites, pressHeaderAction } from './harness.mjs'
 
 /**
  * The agent page, whole, in the real components over the agent-setup fixture
@@ -259,6 +259,35 @@ try {
       await page.evaluate(() => window.__fixtureHistoryBack())
       await page.getByTestId('agent-tab-advanced').waitFor()
       assert.equal(await location(), `${profile}?tab=advanced`)
+
+      await open(profile, 'assistantFixture=1&designer=selection&current=mixed')
+      await page.locator('#agent-system-prompt').waitFor()
+      const rail = page.locator('[data-testid="help-rail"]:visible:not([hidden] *):not([inert] *)')
+      const review = page.getByTestId('agent-tools-proposed')
+      for (const decision of ['Discard', 'Apply']) {
+        if (!await rail.isVisible()) await pressHeaderAction(page, 'Assistant')
+        await rail.getByRole('tab', { name: 'Design Assistant', exact: true }).click()
+        await rail.locator('textarea:visible').fill('Review the delivery tools')
+        await rail.getByRole('button', { name: 'Send', exact: true }).click()
+        await rail.getByText('Review the suggested tools under Access.', { exact: true }).last().waitFor()
+        await rail.getByRole('button', { name: 'Send', exact: true }).waitFor()
+        await rail.getByRole('button', { name: 'Hide help', exact: true }).click()
+        await page.getByTestId('agent-tab-access').waitFor()
+        await review.getByText(/switched 3 tools/).waitFor()
+        await page.getByTestId('agent-advanced-back').click()
+        await page.getByTestId('agent-advanced-access').click()
+        await review.getByText(/switched 3 tools/).waitFor()
+        assert.deepEqual(await agentWrites(page), [], 'no grants or ordinary saves before Apply')
+        await review.getByRole('button', { name: decision, exact: true }).click()
+        await review.waitFor({ state: 'hidden' })
+      }
+      await page.waitForFunction(id => window.__agentSetupFixture.writes.some(write =>
+        write.path === `/api/v1/agents/${id}` && write.method === 'PUT'), AGENT)
+      await page.waitForFunction(() =>
+        document.querySelector('[data-testid="agent-tools-save-status"]')?.textContent === '')
+      assert.deepEqual((await agentWrites(page)).map(write => write.body), [{
+        toolPolicy: { web_fetch: false, web_search: false, http_fetch: false, file_read: false },
+      }], 'the complete suggestion plus later changes leave the earlier web refusal in place')
     }
     await context.close()
     console.log(`agent page at ${width} px: ${phase} pictures taken`)

@@ -254,6 +254,20 @@ struct AdminAgentToolCatalog {
     crmTools.removeAll { $0.key == key }
     groups = groups.compactMap { $0.removing(key) }
   }
+
+  /// Resolve a complete selection only after the visible catalogue arrives. Never offer a protected grant.
+  func review(
+    selection: Set<String>?, toggles: [String: Bool], current: [String: Bool]
+  ) -> [String: Bool] {
+    let offered = ordinary.filter { !AdminAgentAdvertising.names.contains($0.key) }
+    if let selection, !selection.isSubset(of: Set(offered.map(\.key))) { return [:] }
+    var changes: [String: Bool] = [:]
+    for tool in offered where AdminAgentToolPolicy.canMove(tool, current) {
+      guard let on = toggles[tool.key] ?? selection?.contains(tool.key) else { continue }
+      if on != AdminAgentToolPolicy.isOn(tool, current) { changes[tool.key] = on }
+    }
+    return changes
+  }
 }
 
 /// The operations of AdGoes.live a hired advertising agent may be given.

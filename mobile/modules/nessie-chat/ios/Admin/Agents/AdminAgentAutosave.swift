@@ -343,8 +343,13 @@ extension AdminAgentForm {
 
   /// Exactly these tools. A list with a tool nobody knows is not followed at all.
   private func selectTools(_ keys: [String]) {
+    if agent != nil {
+      proposedTools = [:]
+      pendingToolSelection = Set(keys)
+      return
+    }
     let known = Set((toolCatalog?.tools ?? []).map(\.key))
-    guard agent == nil, keys.allSatisfy(known.contains) else { return }
+    guard keys.allSatisfy(known.contains) else { return }
     for key in known { draft.tools[key] = keys.contains(key) }
   }
 }

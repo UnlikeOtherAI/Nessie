@@ -43,6 +43,7 @@ internal class AdminAgentForm(
     /** What the assistant changed and nobody has agreed to yet. */
     var proposed by mutableStateOf<Set<AdminAgentSetting>>(emptySet())
     var proposedTools by mutableStateOf<Map<String, Boolean>>(emptyMap())
+    var pendingToolSelection by mutableStateOf<Set<String>?>(null)
     var funding by mutableStateOf(funding)
     var needsReselect by mutableStateOf(false)
     var tiers by mutableStateOf<AdminAgentTiers?>(null)

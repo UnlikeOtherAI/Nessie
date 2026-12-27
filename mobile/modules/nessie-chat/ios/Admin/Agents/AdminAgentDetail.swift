@@ -188,7 +188,7 @@ private struct AdminAgentPage: View {
     case .advanced: AdminAgentAdvanced(session: session, agent: agent, open: select, reload: reload)
     case .documents: AdminAgentKnowledge(session: session, agent: agent, files: files)
     case .activity: AdminAgentActivity(session: session, agentID: agent.id)
-    case .access: AdminAgentAccess(session: session, agent: agent, proposed: $form.proposedTools, reload: reload)
+    case .access: AdminAgentAccess(session: session, agent: agent, form: form, reload: reload)
     case .memories: AdminAgentMemories(session: session, agent: agent)
     case .skills: AdminAgentSkills(session: session, agent: agent)
     case .todos: AdminAgentTodos(session: session, agent: agent, reload: reload)
