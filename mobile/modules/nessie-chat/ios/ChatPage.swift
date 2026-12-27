@@ -72,10 +72,8 @@ struct ChatPageIdentity {
         parts[2] == "files"
           ? "Files" : (parts[2] == "info" ? "Details" : "Search messages"))
     }
-    if let channel, channel["systemChannelType"].text.isEmpty, !channel["slug"].text.isEmpty {
-      return channel.label
-    }
-    return roomAgent?.label ?? channel?.label ?? L("Messages")
+    guard let directory, let channel else { return L("Messages") }
+    return directory.roomLabel(for: channel)
   }
 
   /// What starring this conversation stars, as the Channels menu lists it: the person of a DM,

@@ -596,7 +596,7 @@ import SwiftUI
         HStack(spacing: 12) {
           identityGraphic
           VStack(alignment: .leading, spacing: 3) {
-            Text(isRoom ? "#" + activeChannel.label : activeChannel.label)
+            Text(isRoom ? "#" + activeChannel.label : directory.roomLabel(for: activeChannel))
               .font(.headline)
               .foregroundStyle(palette.text)
             Text(kindSummary())

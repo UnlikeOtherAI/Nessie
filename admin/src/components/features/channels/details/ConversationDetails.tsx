@@ -15,6 +15,7 @@ import { PageBody } from '../../../shared/PageBody'
 import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { ChannelAutomationsPanel } from '../ChannelAutomationsPanel'
+import { channelRoomLabel } from '../channel-header-presentation'
 import type { ChatTool, ChatToolId } from '../tool-rail/chat-tools'
 import { DetailsAgents } from './DetailsAgents'
 import { DetailsGeneral } from './DetailsGeneral'
@@ -83,6 +84,7 @@ export const ConversationDetails = ({
   const offered = detailsSections(channel)
   const [section, selectSection] = useDetailsSection(channel.id, offered)
   const adding = route?.step === 'add-members'
+  const label = channelRoomLabel(channel, boundAgents.length === 1 ? boundAgents[0] : null)
 
   const addPeopleAction: PageHeaderAction[] | undefined =
     section === 'people' && !adding && canAddPeople(channel)
@@ -127,6 +129,7 @@ export const ConversationDetails = ({
       agentTools={agentTools}
       channel={channel}
       currentUserId={currentUserId}
+      label={label}
       onOpenFiles={() => void navigate(`/channels/${channel.id}?tab=files`)}
       onOpenTool={onOpenTool}
       peopleCount={channelUsers.length}
@@ -145,7 +148,7 @@ export const ConversationDetails = ({
       <ScreenHeader
         actions={addPeopleAction}
         backLabel={adding ? t('overhaul.backToPeople') : t('overhaul.backToConversation')}
-        eyebrow={isRoom(channel) ? `#${channel.label}` : channel.label}
+        eyebrow={isRoom(channel) ? `#${label}` : label}
         onBack={onClose}
         tabs={adding ? undefined : (
           <TabBar

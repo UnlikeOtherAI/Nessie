@@ -11,6 +11,7 @@ internal fun ConversationInfo(
     channel: JSONObject,
     agents: List<JSONObject>,
     actions: PageActions,
+    recipient: String?,
 ) {
     val copy = session.copy
     val room = channel.text("type") == "standard" && channel.text("systemChannelType").isEmpty()
@@ -90,7 +91,8 @@ internal fun ConversationInfo(
             val agentCount = agents.count { it.conversationServes(route.channel) }
             ConversationKindLine(session, route, channel, agentCount, actions)
             NessieSection {
-                NessieListRow(copy("Name"), subtitle = channel.conversationLabel(),
+                val label = conversationHeading(null, channel.conversationLabel(), channel.text("slug"), recipient)
+                NessieListRow(copy("Name"), subtitle = label,
                     onClick = if (!canManage) null else ({ editing = true }))
                 if (channel.text("topic").isNotEmpty()) NessieListRow(copy("Topic"), subtitle = channel.text("topic"))
                 if (channel.text("description").isNotEmpty()) {

@@ -106,7 +106,7 @@
     "items": [
       "Alegeți o persoană pentru o conversație între doi, mai multe persoane pentru un grup sau pe nimeni pentru o notă pentru dvs.",
       "Persoanele dintr-un mesaj direct rămân aceleași. Ca să aduceți mai multe persoane, începeți un canal.",
-      "Un proprietar sau administrator al organizației poate începe o conversație care pune agenți alături de alte persoane. Oricine poate scrie individual unui agent partajat pe care îl poate folosi sau propriului asistent. Dacă numele agentului se schimbă, în conversația directă vei vedea noul nume. Titlurile alese de tine rămân la fel.",
+      "Un proprietar sau administrator al organizației poate începe o conversație care pune agenți alături de alte persoane. Oricine poate scrie individual unui agent partajat pe care îl poate folosi sau propriului asistent. Dacă numele agentului se schimbă, în conversația directă și în detaliile ei vei vedea noul nume. Titlurile alese de tine rămân la fel.",
       "<strong>Detalii</strong> ale unui mesaj direct are <strong>General</strong>, <strong>Persoane</strong> și <strong>Notificări</strong>. Ca să-i dați alt nume, vedeți <agentChat>lucrul cu agenții</agentChat>."
     ]
   },

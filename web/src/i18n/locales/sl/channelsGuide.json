@@ -106,7 +106,7 @@
     "items": [
       "Za pogovor z eno osebo izberite eno osebo, za skupino več ljudi ali nikogar za opombo zase.",
       "Ljudje v neposrednem sporočilu ostanejo enaki. Če želite dodati več ljudi, začnite kanal.",
-      "Lastnik ali skrbnik organizacije lahko začne pogovor, ki poveže agente z drugimi ljudmi. Kdorkoli lahko piše enega na ena deljenemu agentu, ki ga sme uporabljati, ali svojemu pomočniku. Če se ime agenta spremeni, se v neposrednem pogovoru prikaže novo ime. Naslovi, ki ste jih izbrali, ostanejo enaki.",
+      "Lastnik ali skrbnik organizacije lahko začne pogovor, ki poveže agente z drugimi ljudmi. Kdorkoli lahko piše enega na ena deljenemu agentu, ki ga sme uporabljati, ali svojemu pomočniku. Če se ime agenta spremeni, se v neposrednem pogovoru in njegovih podrobnostih prikaže novo ime. Naslovi, ki ste jih izbrali, ostanejo enaki.",
       "V <strong>Podrobnosti</strong> neposrednega sporočila so <strong>Splošno</strong>, <strong>Osebe</strong> in <strong>Obvestila</strong>. Če mu želite dati drugo ime, glejte <agentChat>delo z agenti</agentChat>."
     ]
   },

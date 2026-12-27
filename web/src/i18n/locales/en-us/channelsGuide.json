@@ -106,7 +106,7 @@
     "items": [
       "Choose one person for a one-to-one conversation, several people for a group, or nobody for a note to yourself.",
       "The people in a direct message stay the same. To bring more people in, start a channel.",
-      "An organization owner or admin can start a conversation that puts agents together with other people. Anyone can write one-to-one to a shared agent they can use, or to their own assistant. If an agent’s name changes, you’ll see the new name in your direct chat. Titles you chose stay the same.",
+      "An organization owner or admin can start a conversation that puts agents together with other people. Anyone can write one-to-one to a shared agent they can use, or to their own assistant. If an agent’s name changes, you’ll see the new name in your direct chat and its details. Titles you chose stay the same.",
       "A direct message’s <strong>Details</strong> has <strong>General</strong>, <strong>People</strong> and <strong>Notifications</strong>. To give it a different name, see <agentChat>working with agents</agentChat>."
     ]
   },

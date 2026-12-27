@@ -309,7 +309,7 @@ internal fun ConversationPage(session: PageSession) {
             detail.failed && channel == null -> NessieErrorState(copy("Conversation unavailable"), onRetry = actions::refresh)
             restricted -> ConversationLocked(session, route, detail.value ?: JSONObject(), actions)
             channel == null || waitingForAgent -> NessieSpinner(label = copy("Loading…"))
-            info -> ConversationInfo(session, route, channel, agents, actions)
+            info -> ConversationInfo(session, route, channel, agents, actions, recipient)
             search || files -> ConversationMedia(session, route, search,
                 agent?.takeIf { channel.text("type") == "dm" && !channel.optBoolean("isGroupDm") })
             browserTool -> ConversationBrowserTool(session, route.thread, browserDoorway)

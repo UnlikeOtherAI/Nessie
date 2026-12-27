@@ -106,7 +106,7 @@
     "items": [
       "Zgjidh një person për një bisedë një-për-një, disa persona për një grup, ose askënd për një shënim për vetveten.",
       "Personat në një mesazh direkt mbeten të njëjtë. Për të sjellë më shumë njerëz, nis një kanal.",
-      "Një pronar ose administrator i organizatës mund të nisë një bisedë që bashkon agjentë me persona të tjerë. Çdokush mund t'i shkruajë një-për-një një agjenti të përbashkët që mund ta përdorë, ose asistentit të vet. Nëse ndryshon emri i agjentit, në bisedën e drejtpërdrejtë do të shfaqet emri i ri. Titujt që keni zgjedhur mbeten të njëjtë.",
+      "Një pronar ose administrator i organizatës mund të nisë një bisedë që bashkon agjentë me persona të tjerë. Çdokush mund t'i shkruajë një-për-një një agjenti të përbashkët që mund ta përdorë, ose asistentit të vet. Nëse ndryshon emri i agjentit, në bisedën e drejtpërdrejtë dhe në hollësitë e saj do të shfaqet emri i ri. Titujt që keni zgjedhur mbeten të njëjtë.",
       "<strong>Detajet</strong> e një mesazhi direkt kanë <strong>Të përgjithshme</strong>, <strong>Personat</strong> dhe <strong>Njoftimet</strong>. Për t'i dhënë një emër tjetër, shih <agentChat>punën me agjentët</agentChat>."
     ]
   },
