@@ -108,7 +108,7 @@
   },
   "availability": {
     "title": "Instellen wanneer en hoeveel een machine werkt",
-    "intro": "Open de machine via <strong>Machines</strong> en kies het tabblad <strong>Availability</strong>. Wijzigingen worden meteen opgeslagen.",
+    "intro": "Open de machine via <strong>Machines</strong> en kies het tabblad <strong>Availability</strong>. Wijzigingen worden meteen opgeslagen. Kies <strong>Opnieuw proberen</strong> op hetzelfde tabblad als de instellingen op het web niet worden geladen.",
     "steps": [
       "Kies onder <strong>What this machine is</strong> (Wat deze machine is) <strong>A personal computer</strong> (Een persoonlijke computer; het werk van de eigenaar gaat voor) of <strong>A team machine</strong> (Een teammachine; voor teamwerk, tickets gaan eerst hierheen).",
       "Onder <strong>Coding sessions</strong> zet <strong>Agents may work on tickets here</strong> (Agents mogen hier aan tickets werken) het ticketwerk aan of uit.",

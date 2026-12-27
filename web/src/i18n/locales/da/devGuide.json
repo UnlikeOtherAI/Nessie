@@ -108,7 +108,7 @@
   },
   "availability": {
     "title": "Indstil, hvornår en maskine arbejder og hvor meget",
-    "intro": "Åbn maskinen fra <strong>Maskiner</strong>, og vælg fanen <strong>Tilgængelighed</strong>. Ændringer gemmes, mens du laver dem.",
+    "intro": "Åbn maskinen fra <strong>Maskiner</strong>, og vælg fanen <strong>Tilgængelighed</strong>. Ændringer gemmes, mens du laver dem. Hvis indstillingerne ikke indlæses på nettet, skal du vælge <strong>Prøv igen</strong> på samme fane.",
     "steps": [
       "Under <strong>Hvad denne maskine er</strong> vælger du <strong>En personlig computer</strong> (ejerens arbejde kommer først) eller <strong>En teammaskine</strong> (afsat til teamets arbejde; tickets går hertil først).",
       "Under <strong>Kodesessioner</strong> slår <strong>Agenter må arbejde på tickets her</strong> ticketarbejdet til eller fra.",

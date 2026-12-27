@@ -108,7 +108,7 @@
   },
   "availability": {
     "title": "Régler quand et combien une machine travaille",
-    "intro": "Ouvrez la machine depuis <strong>Machines</strong> et choisissez l’onglet <strong>Disponibilité</strong>. Les changements s’enregistrent au fur et à mesure.",
+    "intro": "Ouvrez la machine depuis <strong>Machines</strong> et choisissez l’onglet <strong>Disponibilité</strong>. Les changements s’enregistrent au fur et à mesure. Si les paramètres ne se chargent pas sur le Web, choisissez <strong>Réessayer</strong> dans le même onglet.",
     "steps": [
       "Sous <strong>Type de machine</strong>, choisissez <strong>Un ordinateur personnel</strong> (le travail de son propriétaire passe avant) ou <strong>Une machine d’équipe</strong> (réservée au travail de l’équipe ; les tickets y vont d’abord).",
       "Sous <strong>Sessions de programmation</strong>, <strong>Les agents peuvent travailler sur des tickets ici</strong> active ou désactive le travail sur les tickets.",

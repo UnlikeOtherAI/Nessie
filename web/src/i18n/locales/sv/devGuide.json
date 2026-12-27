@@ -108,7 +108,7 @@
   },
   "availability": {
     "title": "Ställ in när en maskin arbetar och hur mycket",
-    "intro": "Öppna maskinen från <strong>Maskiner</strong> och välj fliken <strong>Tillgänglighet</strong>. Ändringar sparas när du gör dem.",
+    "intro": "Öppna maskinen från <strong>Maskiner</strong> och välj fliken <strong>Tillgänglighet</strong>. Ändringar sparas när du gör dem. Om inställningarna inte läses in på webben väljer du <strong>Försök igen</strong> på samma flik.",
     "steps": [
       "Under <strong>Vad den här maskinen är</strong> väljer du <strong>En personlig dator</strong> (ägarens arbete går först) eller <strong>En teammaskin</strong> (avsatt för teamets arbete; ärenden går hit först).",
       "Under <strong>Kodsessioner</strong> slår <strong>Agenter får arbeta med ärenden här</strong> på eller av ärendearbetet.",

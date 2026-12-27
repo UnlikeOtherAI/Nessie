@@ -108,7 +108,7 @@
   },
   "availability": {
     "title": "Nustatykite, kada ir kiek mašina dirba",
-    "intro": "Atidarykite mašiną iš puslapio <strong>Mašinos</strong> ir pasirinkite skirtuką <strong>Prieinamumas</strong>. Pakeitimai išsaugomi iš karto.",
+    "intro": "Atidarykite mašiną iš puslapio <strong>Mašinos</strong> ir pasirinkite skirtuką <strong>Prieinamumas</strong>. Pakeitimai išsaugomi iš karto. Jei žiniatinklyje nepavyksta įkelti nuostatų, tame pačiame skirtuke pasirinkite <strong>Bandyti dar kartą</strong>.",
     "steps": [
       "Skiltyje <strong>Kokia tai mašina</strong> pasirinkite <strong>Asmeninis kompiuteris</strong> (pirmiausia savininko darbas) arba <strong>Komandos mašina</strong> (skirta komandos darbui; užduotys pirmiausia keliauja čia).",
       "Skiltyje <strong>Kodavimo seansai</strong> jungiklis <strong>Agentai čia gali dirbti su užduotimis</strong> įjungia arba išjungia darbą su užduotimis.",

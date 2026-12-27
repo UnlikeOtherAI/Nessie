@@ -108,7 +108,7 @@
   },
   "availability": {
     "title": "Állítsa be, mikor és mennyit dolgozzon egy gép",
-    "intro": "Nyissa meg a gépet a <strong>Gépek</strong> oldalról, és válassza az <strong>Elérhetőség</strong> lapot. A módosítások menet közben mentődnek.",
+    "intro": "Nyissa meg a gépet a <strong>Gépek</strong> oldalról, és válassza az <strong>Elérhetőség</strong> lapot. A módosítások menet közben mentődnek. Ha a weben nem töltődnek be a beállítások, válaszd ugyanazon a lapon az <strong>Újra</strong> lehetőséget.",
     "steps": [
       "A <strong>Milyen gép ez</strong> alatt válassza a <strong>Személyes számítógép</strong> (a tulajdonos munkája az első) vagy a <strong>Csapatgép</strong> (a csapat munkájára fenntartva; a jegyek először ide kerülnek) lehetőséget.",
       "A <strong>Kódolási munkamenetek</strong> alatt az <strong>Az ügynökök itt dolgozhatnak jegyeken</strong> kapcsoló be- vagy kikapcsolja a jegyeken végzett munkát.",

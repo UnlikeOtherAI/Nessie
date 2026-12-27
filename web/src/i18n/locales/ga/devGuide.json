@@ -108,7 +108,7 @@
   },
   "availability": {
     "title": "Socraigh cathain a oibríonn meaisín agus cé mhéad",
-    "intro": "Oscail an meaisín ó <strong>Machines</strong> agus roghnaigh an cluaisín <strong>Availability</strong>. Sábháiltear athruithe de réir mar a dhéanann tú iad.",
+    "intro": "Oscail an meaisín ó <strong>Machines</strong> agus roghnaigh an cluaisín <strong>Availability</strong>. Sábháiltear athruithe de réir mar a dhéanann tú iad. Mura lódáiltear na socruithe ar an ngréasán, roghnaigh <strong>Retry</strong> ar an gcluaisín céanna.",
     "steps": [
       "Faoi <strong>What this machine is</strong> (Cén sórt meaisín é seo), roghnaigh <strong>A personal computer</strong> (Ríomhaire pearsanta) (tagann obair an úinéara ar dtús) nó <strong>A team machine</strong> (Meaisín foirne) (coinnithe d’obair na foirne; téann ticéid anseo ar dtús).",
       "Faoi <strong>Coding sessions</strong>, casann <strong>Agents may work on tickets here</strong> (Féadfaidh gníomhairí oibriú ar thicéid anseo) obair ar thicéid air nó as.",

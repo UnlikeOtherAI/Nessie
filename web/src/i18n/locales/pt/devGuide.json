@@ -108,7 +108,7 @@
   },
   "availability": {
     "title": "Definir quando e quanto uma máquina trabalha",
-    "intro": "Abra a máquina a partir de <strong>Machines</strong> e escolha o separador <strong>Availability</strong>. As alterações são guardadas à medida que as faz.",
+    "intro": "Abra a máquina a partir de <strong>Machines</strong> e escolha o separador <strong>Availability</strong>. As alterações são guardadas à medida que as faz. Se as definições não forem carregadas na Web, escolha <strong>Tentar novamente</strong> no mesmo separador.",
     "steps": [
       "Em <strong>What this machine is</strong> (O que é esta máquina), escolha <strong>A personal computer</strong> (Um computador pessoal; o trabalho do dono vem primeiro) ou <strong>A team machine</strong> (Uma máquina da equipa; reservada para o trabalho da equipa, os tickets vão primeiro para aqui).",
       "Em <strong>Coding sessions</strong>, <strong>Agents may work on tickets here</strong> (Os agentes podem trabalhar em tickets aqui) ativa ou desativa o trabalho em tickets.",

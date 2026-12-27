@@ -108,7 +108,7 @@
   },
   "availability": {
     "title": "Postavite kada stroj radi i koliko",
-    "intro": "Otvorite stroj sa stranice <strong>Strojevi</strong> i odaberite karticu <strong>Dostupnost</strong>. Promjene se spremaju čim ih napravite.",
+    "intro": "Otvorite stroj sa stranice <strong>Strojevi</strong> i odaberite karticu <strong>Dostupnost</strong>. Promjene se spremaju čim ih napravite. Ako se postavke na webu ne učitaju, odaberite <strong>Pokušaj ponovno</strong> na istoj kartici.",
     "steps": [
       "Pod <strong>Kakav je ovo stroj</strong> odaberite <strong>Osobno računalo</strong> (vlasnikov je rad na prvom mjestu) ili <strong>Timski stroj</strong> (namijenjen radu tima; zadaci najprije idu ovamo).",
       "Pod <strong>Programske sesije</strong>, <strong>Agenti ovdje smiju raditi na zadacima</strong> uključuje ili isključuje rad na zadacima.",

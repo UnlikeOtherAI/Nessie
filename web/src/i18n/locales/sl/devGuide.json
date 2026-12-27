@@ -108,7 +108,7 @@
   },
   "availability": {
     "title": "Nastavite, kdaj naprava dela in koliko",
-    "intro": "Odprite napravo s strani <strong>Naprave</strong> in izberite zavihek <strong>Razpoložljivost</strong>. Spremembe se shranijo sproti.",
+    "intro": "Odprite napravo s strani <strong>Naprave</strong> in izberite zavihek <strong>Razpoložljivost</strong>. Spremembe se shranijo sproti. Če se nastavitve v spletni različici ne naložijo, na istem zavihku izberi <strong>Poskusi znova</strong>.",
     "steps": [
       "Pod <strong>Kaj je ta naprava</strong> izberite <strong>Osebni računalnik</strong> (lastnikovo delo ima prednost) ali <strong>Naprava ekipe</strong> (namenjena delu ekipe; naloge gredo najprej sem).",
       "Pod <strong>Programerske seje</strong> možnost <strong>Agenti smejo tukaj delati naloge</strong> vklopi ali izklopi delo na nalogah.",
