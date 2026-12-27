@@ -50,10 +50,12 @@ export const EventDialog = ({ start, detail, onClose, onSaved }: {
   const [opened, setOpened] = useState<readonly Extra[]>(() => EXTRAS.filter((extra) => filled(form)[extra]))
   const existing = detail?.event
   const ofShift = Boolean(existing?.shiftId)
-  const fields = fieldsOf(form, personal, ofShift)
+  const fields = fieldsOf(form, personal, existing?.leg)
+  const changeStart = (change: Partial<Pick<EventForm, 'startDay' | 'startTime'>>) =>
+    set(fields.end ? withStart(form, change) : change)
   const roster = schedule?.people ?? []
   const named = form.everyone ? roster : roster.filter((person) => form.attendees.includes(person.userId))
-  const offered = EXTRAS.filter((extra) => (extra === 'links' ? fields.links : extra === 'notes' ? true
+  const offered = EXTRAS.filter((extra) => (extra === 'links' ? fields.links : extra === 'notes' ? !ofShift
     : extra === 'bookables' ? fields.bookables && (schedule?.bookables.length ?? 0) > 0 : fields[extra]))
   const open = offered.filter((extra) => opened.includes(extra) || filled(form)[extra])
   // Shifts are for the people who plan them, as the Shifts tab is.
@@ -74,7 +76,8 @@ export const EventDialog = ({ start, detail, onClose, onSaved }: {
     event.preventDefault()
     // It also opens over a ticket, whose own form must not hear this one.
     event.stopPropagation()
-    void save('published')
+    // Enter in an input must never publish a draft or notify the team.
+    if (!pending) void save(mayDraft ? 'draft' : 'published')
   }
 
   // Whatever calendar the form names is one of the choices, also before the first event has made it.
@@ -106,9 +109,10 @@ export const EventDialog = ({ start, detail, onClose, onSaved }: {
         <div className="cal-form-actions">
           <button className="admin-button" disabled={pending} onClick={onClose} type="button">{t('cancel')}</button>
           {mayDraft ? (
-            <button className="admin-button" disabled={pending} onClick={() => void save('draft')} type="button">{t('save.draft')}</button>
+            <button className="admin-button" disabled={pending} form="cal-event-form" type="submit">{t('save.draft')}</button>
           ) : null}
-          <button className="admin-button admin-button-primary" disabled={pending} form="cal-event-form" type="submit">
+          <button className="admin-button admin-button-primary" disabled={pending} form="cal-event-form"
+            onClick={mayDraft ? () => void save('published') : undefined} type={mayDraft ? 'button' : 'submit'}>
             {t(mayDraft ? 'save.publish' : existing ? 'save.save' : 'save.add')}
           </button>
         </div>
@@ -120,34 +124,35 @@ export const EventDialog = ({ start, detail, onClose, onSaved }: {
           <TabBar ariaLabel={t('kind.label')} items={[...kinds, 'block' as const].map((kind) => ({ label: t(`kind.${kind}`), value: kind }))}
             menuLayer="modal" onChange={state.setKind} role="radiogroup" value={form.kind} />
         )}
-        <FormField error={state.problem === 'title' ? t('problem.title') : undefined} id="cal-event-title" label={t('field.title')} required>
+        {ofShift ? null : <FormField error={state.problem === 'title' ? t('problem.title') : undefined} id="cal-event-title" label={t('field.title')} required>
           <Input autoComplete="off" autoFocus={!existing} onChange={(event) => set({ title: event.target.value })} placeholder={t(`example.${form.kind}`)}
             value={form.title} />
-        </FormField>
+        </FormField>}
         <div className="cal-form-when">
-          <FormField error={state.problem === 'time' ? t('problem.time') : undefined} id="cal-event-start" label={t('field.start')} required>
+          {fields.start ? <FormField error={state.problem === 'time' ? t('problem.time') : undefined} id="cal-event-start" label={t('field.start')} required>
             <span className="cal-form-moment">
-              <Input onChange={(event) => set(withStart(form, { startDay: event.target.value }))} type="date" value={form.startDay} />
-              {form.allDay ? null : <Input aria-label={t('field.startTime')} id="cal-event-start-time" onChange={(event) => set(withStart(form, { startTime: event.target.value }))}
+              <Input onChange={(event) => changeStart({ startDay: event.target.value })} type="date" value={form.startDay} />
+              {form.allDay ? null : <Input aria-label={t('field.startTime')} id="cal-event-start-time" onChange={(event) => changeStart({ startTime: event.target.value })}
                 step={300} type="time" value={form.startTime} />}
             </span>
-          </FormField>
-          <FormField id="cal-event-end" label={t('field.end')} required>
+          </FormField> : null}
+          {fields.end ? <FormField id="cal-event-end" label={t('field.end')} required
+            error={!fields.start && state.problem === 'time' ? t('problem.time') : undefined}>
             <span className="cal-form-moment">
               <Input min={form.startDay} onChange={(event) => set({ endDay: event.target.value })} type="date" value={form.endDay} />
               {form.allDay ? null : <Input aria-label={t('field.endTime')} id="cal-event-end-time" onChange={(event) => set({ endTime: event.target.value })}
                 step={300} type="time" value={form.endTime} />}
             </span>
-          </FormField>
+          </FormField> : null}
         </div>
         {ofShift ? null : <Checkbox checked={form.allDay} label={t('allDay')} onChange={(allDay) => set({ allDay })} />}
         {fields.from ? (
           <div className="cal-form-pair">
-            <PlaceField id="cal-event-from" label={t('field.from')} location={form.fromLocation} placeId={form.fromPlaceId}
+            {fields.start ? <PlaceField id="cal-event-from" label={t('field.from')} location={form.fromLocation} placeId={form.fromPlaceId}
               onChange={({ placeId, location }) => set({ fromPlaceId: placeId, fromLocation: location })}
-              places={schedule?.places ?? []} />
-            <PlaceField id="cal-event-to" label={t('field.to')} location={form.location} onChange={set} placeId={form.placeId}
-              places={schedule?.places ?? []} />
+              places={schedule?.places ?? []} /> : null}
+            {fields.end ? <PlaceField id="cal-event-to" label={t('field.to')} location={form.location} onChange={set} placeId={form.placeId}
+              places={schedule?.places ?? []} /> : null}
             <FormField id="cal-event-km" label={t('field.distance')}>
               <Input inputMode="decimal" min={0} onChange={(event) => set({ distanceKm: event.target.value })} type="number" value={form.distanceKm} />
             </FormField>
@@ -160,7 +165,7 @@ export const EventDialog = ({ start, detail, onClose, onSaved }: {
           <Checkbox checked={state.keepPlace} label={t('place.keep')} onChange={state.setKeepPlace} />
         ) : null}
 
-        {fields.people ? (
+        {fields.people || (fields.lead && named.length > 0) ? (
           <fieldset className="cal-form-people">
             <legend>{t('field.people')}</legend>
             {fields.crew && (schedule?.crews.length ?? 0) > 0 ? (
@@ -171,7 +176,7 @@ export const EventDialog = ({ start, detail, onClose, onSaved }: {
                 </Select>
               </FormField>
             ) : null}
-            {form.everyone || !schedule ? null : (
+            {!fields.people || form.everyone || !schedule ? null : (
               <RecipientBar
                 agents={[]} label={t('field.who')} placeholder={t('field.addPerson')} token={token}
                 onChange={(next) => set({ attendees: next.filter((entry) => entry.kind === 'user').map((entry) => entry.id) })}

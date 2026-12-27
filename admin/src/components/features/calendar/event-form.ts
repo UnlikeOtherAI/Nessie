@@ -151,18 +151,24 @@ export const formOf = ({ event, journeys }: Pick<NessieEventDetail, 'event' | 'j
 export type EventFields = {
   people: boolean; crew: boolean; lead: 'leads' | 'drives' | null; headcount: boolean; away: boolean
   links: boolean; from: boolean; bookables: boolean; travel: boolean; repeat: boolean
+  start: boolean; end: boolean
 }
 /**
  * What the dialog asks for. A person's own calendar is their own time, so it
  * names nobody; travel to a shift is the shift's to say, and a journey of its
  * own says where it starts.
  */
-export const fieldsOf = (form: Pick<EventForm, 'kind'>, personal: boolean, ofShift = false): EventFields => ({
-  people: !personal && !ofShift, crew: !personal && !ofShift && form.kind !== 'block',
-  lead: personal ? null : form.kind === 'journey' ? 'drives' : form.kind === 'shift' && !ofShift ? 'leads' : null,
-  headcount: form.kind === 'shift', away: form.kind === 'event', links: !ofShift, from: form.kind === 'journey',
-  bookables: !ofShift && form.kind !== 'block', travel: form.kind === 'shift', repeat: !ofShift,
-})
+export const fieldsOf = (form: Pick<EventForm, 'kind'>, personal: boolean, leg?: NessieCalendarEvent['leg']): EventFields => {
+  const ofShift = leg !== undefined
+  return {
+    // The shift fixes the arrival on the way there and the departure on the way back.
+    start: leg !== 'back', end: leg !== 'there',
+    people: !personal && !ofShift, crew: !personal && !ofShift && form.kind !== 'block',
+    lead: personal ? null : form.kind === 'journey' ? 'drives' : form.kind === 'shift' && !ofShift ? 'leads' : null,
+    headcount: form.kind === 'shift', away: form.kind === 'event', links: !ofShift, from: form.kind === 'journey',
+    bookables: !ofShift && form.kind !== 'block', travel: form.kind === 'shift', repeat: !ofShift,
+  }
+}
 /** The kinds a calendar can hold: a shift is work somebody is put on, so a person's own calendar has none. */
 export const kindsFor = (personal: boolean): NessieEventKind[] =>
   personal ? ['block', 'event', 'journey'] : NESSIE_EVENT_KINDS.filter((kind) => kind !== 'block')

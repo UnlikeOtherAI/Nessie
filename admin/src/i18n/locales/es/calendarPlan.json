@@ -86,6 +86,7 @@
   "more_many": "{{count}} más",
   "more_other": "{{count}} más",
   "draft": "Borrador",
+  "draftJourneyNote": "Este desplazamiento es un borrador. Abre el turno para publicarlo con sus desplazamientos.",
   "draftNote": "Es un borrador. Nadie ha sido avisado, y no ocupa el tiempo de nadie hasta que se publique.",
   "leads": "Dirige",
   "drives": "Conduce",

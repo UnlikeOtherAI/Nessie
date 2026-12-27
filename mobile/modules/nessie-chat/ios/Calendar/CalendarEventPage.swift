@@ -53,8 +53,9 @@ struct CalendarEventPage: View {
   @ViewBuilder private func page(_ detail: ChatValue) -> some View {
     if store.tried != "remove", let problem = store.problem { NessieErrorState(problem, layout: .inline) }
     if event["draft"].yes {
-      NessieNotice(planText("draftNote")) {
-        if detail["canChange"].yes {
+      let ofShift = !event["shiftId"].text.isEmpty
+      NessieNotice(planText(ofShift ? "draftJourneyNote" : "draftNote")) {
+        if detail["canChange"].yes, !ofShift {
           NessieButton(
             planCount("publish.publish", 1), variant: .primary, size: .compact, isLoading: store.busy == "publish"
           ) {

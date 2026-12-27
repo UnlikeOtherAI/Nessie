@@ -27,13 +27,13 @@ internal fun CalendarEventEditor(
     val read = readPage(path, actions.version) { session.get(path) }
     val plan = remember(read.value) { read.value?.let(::PlanAround) }
     val event = detail?.obj("event")
-    val ofShift = event?.text("shiftId")?.isNotEmpty() == true
     val personal = plan?.personal(form) ?: (form.calendar == "mine")
+    val fields = PlanFields(form.kind, personal, event?.takeIf { it.text("shiftId").isNotEmpty() }?.text("leg"))
     val canPlan = plan?.schedule?.optBoolean("canPlan") == true
-    val mayDraft = !personal && !ofShift && (event == null || event.optBoolean("draft"))
+    val mayDraft = !personal && !fields.ofShift && (event == null || event.optBoolean("draft"))
     val clock = remember(session.copy) { PlanClock(session) }
     val tried = rememberTried(session, if (plan == null) null else planTrying(form, event?.id, personal), event)
-    val keepsPlace = canPlan && form.place.isEmpty() && form.location.isNotBlank()
+    val keepsPlace = fields.editableEnd && canPlan && form.place.isEmpty() && form.location.isNotBlank()
 
     fun set(next: PlanForm) {
         problem = null
@@ -53,7 +53,8 @@ internal fun CalendarEventEditor(
             if (event == null) {
                 saved(session.post("$CALENDARS/${segment(ready.calendar)}/events", planBody(ready, personal, draft)).id)
             } else {
-                val patch = planPatch(before, ready, personal, scope, publish = !draft && event.optBoolean("draft"))
+                val patch = planPatch(before, ready, personal, scope,
+                    publish = !draft && !fields.ofShift && event.optBoolean("draft"))
                 if (patch.length() > 0) session.exchange("$CALENDARS/events/${segment(event.id)}", "PATCH", patch)
                 saved(event.id)
             }
@@ -75,7 +76,6 @@ internal fun CalendarEventEditor(
         }
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
         problem?.let { NessieErrorState(session.plan("problem.$it"), layout = NessieStateLayout.Inline) }
-        val fields = PlanFields(form.kind, personal, ofShift)
         // Chips, for four names do not fit beside each other on a phone in every language.
         if (event == null) {
             val kinds = listOf("event", "shift", "journey", "block").filter { it != "shift" || canPlan || form.kind == "shift" }
@@ -83,19 +83,19 @@ internal fun CalendarEventEditor(
                 kinds.forEach { NessieChip(session.plan("kind.$it"), isSelected = it == form.kind, onClick = { set(plan.withKind(form, it)) }) }
             }
         }
-        EventBasics(session, form, plan, fields, ofShift, ::set)
+        EventBasics(session, form, plan, fields, ::set)
         if (keepsPlace) NessieSwitchRow(session.plan("place.keep"), keepPlace, { keepPlace = it })
-        if (fields.people) EventNamed(session, form, plan, fields, ::set)
+        if (fields.people || fields.ofShift && form.attendees.isNotEmpty()) EventNamed(session, form, plan, fields, ::set)
         // Beside who and when, which is what puts it right.
         if (tried.checks.isNotEmpty()) NessieSection(title = session.plan("check.label")) {
             PlanChecks(session, clock, tried.checks, tried.events, plan.people, plan.bookables, opens = null)
         }
         if (fields.headcount) EventNumbers(session, form, ::set)
-        EventExtras(session, form, plan, fields, ::set)
+        if (!fields.ofShift) EventExtras(session, form, plan, fields, ::set)
         val calendars = plan.calendars.filter { it.optBoolean("canChange") }.map { NessieOption(it.id, session.planCalendarName(it)) } +
             listOfNotNull(NessieOption("mine", session.plan("calendar.mine")).takeIf { plan.own == null },
                 NessieOption("schedule", session.plan("calendar.schedule")).takeIf { canPlan && plan.shifts == "schedule" })
-        if (!ofShift && calendars.size > 1) {
+        if (!fields.ofShift && calendars.size > 1) {
             PlanChoice(session.plan("field.calendar"), form.calendar, calendars, icon = NessieIconName.Calendar) {
                 set(plan.withCalendar(form, it))
             }
@@ -111,24 +111,29 @@ internal fun CalendarEventEditor(
 /** What it is called, when it is and where. */
 @Composable
 private fun EventBasics(
-    session: PageSession, form: PlanForm, plan: PlanAround, fields: PlanFields, ofShift: Boolean, set: (PlanForm) -> Unit,
+    session: PageSession, form: PlanForm, plan: PlanAround, fields: PlanFields, set: (PlanForm) -> Unit,
 ) {
     val title = session.plan("field.title")
-    NessiePageMargin {
+    if (!fields.ofShift) NessiePageMargin {
         NessieFormField(title, isRequired = true) {
             NessieTextField(form.title, { set(form.copy(title = it)) }, session.plan("example.${form.kind}"), maxLength = 500)
         }
     }
     val mode = if (form.allDay) NessieDateMode.Date else NessieDateMode.DateTime
     NessiePageMargin {
-        LocalDateTimeRow(session.copy, session.plan("field.start"), form.start, { set(form.withStart(it)) }, mode = mode)
-        LocalDateTimeRow(session.copy, session.plan("field.end"), form.end, { set(form.copy(end = it)) }, mode = mode)
+        if (fields.editableStart) LocalDateTimeRow(session.copy, session.plan("field.start"), form.start, {
+            set(if (fields.editableEnd) form.withStart(it) else form.copy(start = it))
+        }, mode = mode)
+        if (fields.editableEnd) LocalDateTimeRow(session.copy, session.plan("field.end"), form.end,
+            { set(form.copy(end = it)) }, mode = mode)
     }
-    if (!ofShift) NessieSwitchRow(session.plan("allDay"), form.allDay, { set(form.copy(allDay = it)) })
-    if (fields.from) PlanPlace(session, session.plan("field.from"), plan, form.fromPlace, form.fromLocation) { place, words ->
+    if (!fields.ofShift) NessieSwitchRow(session.plan("allDay"), form.allDay, { set(form.copy(allDay = it)) })
+    if (fields.from && fields.editableStart) PlanPlace(session, session.plan("field.from"), plan,
+        form.fromPlace, form.fromLocation) { place, words ->
         set(form.copy(fromPlace = place, fromLocation = words))
     }
-    PlanPlace(session, session.plan(if (fields.from) "field.to" else "field.place"), plan, form.place, form.location) { place, words ->
+    if (fields.editableEnd) PlanPlace(session, session.plan(if (fields.from) "field.to" else "field.place"), plan,
+        form.place, form.location) { place, words ->
         set(form.copy(place = place, location = words))
     }
     if (fields.from) PlanNumber(session.plan("field.distance"), form.km) { set(form.copy(km = it)) }
@@ -153,7 +158,7 @@ private fun EventNamed(session: PageSession, form: PlanForm, plan: PlanAround, f
         if (fields.crew && plan.crews.isNotEmpty()) PlanChoice(session.plan("field.crew"), form.crew, plan.crews.planOptions(),
             session.plan("none"), NessieIconName.Users) { set(plan.withCrew(form, it)) }
         if (form.kind == "event") NessieSwitchRow(session.plan("field.everyone"), form.everyone, { set(form.copy(everyone = it)) })
-        if (!form.everyone) PlanChoices(session.plan("field.who"), form.attendees, session.planPeople(plan.people),
+        if (fields.people && !form.everyone) PlanChoices(session.plan("field.who"), form.attendees, session.planPeople(plan.people),
             session.plan("field.addPerson"), NessieIconName.Person) { chosen ->
             set(form.copy(attendees = chosen, lead = form.lead.takeIf { it in chosen }.orEmpty()))
         }

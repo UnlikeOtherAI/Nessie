@@ -19,6 +19,17 @@ class CalendarPlanTest {
         weekdays.joinToString(",") { day -> "'$day':" + if (day in listOf("sat", "sun")) "null" else "{'start':'09:00','end':'17:00'}" } + "}}")
 
     @Test
+    fun aShiftFixesOneEndOfEachJourney() {
+        val there = PlanFields("journey", false, "there")
+        val back = PlanFields("journey", false, "back")
+        val separate = PlanFields("journey", false)
+        assertTrue(there.editableStart && !there.editableEnd && !there.people)
+        assertTrue(!back.editableStart && back.editableEnd && !back.people)
+        assertEquals("field.driver", there.lead)
+        assertTrue(separate.editableStart && separate.editableEnd && separate.people)
+    }
+
+    @Test
     fun onlyUnattemptedWeeksRemainSelectedAfterAPartialCopy() {
         val first = monday.plusPlanDays(7)
         val second = monday.plusPlanDays(14)

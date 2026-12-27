@@ -50,8 +50,9 @@ internal fun CalendarEventPage(session: PageSession, id: String) {
             }
         }
         if (event.optBoolean("draft")) NessiePageMargin {
-            NessieNotice(session.plan("draftNote")) {
-                if (canChange) NessieButton(session.planCount("publish.publish", 1), {
+            val ofShift = event.text("shiftId").isNotEmpty()
+            NessieNotice(session.plan(if (ofShift) "draftJourneyNote" else "draftNote")) {
+                if (canChange && !ofShift) NessieButton(session.planCount("publish.publish", 1), {
                     actions.submit("publish", session.plan("problem.failed")) {
                         session.exchange(path, "PATCH", JSONObject().put("draft", false))
                         said(NessieToast(session.planCount("publish.done", 1)))

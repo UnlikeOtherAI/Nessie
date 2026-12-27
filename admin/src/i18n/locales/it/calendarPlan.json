@@ -86,6 +86,7 @@
   "more_many": "{{count}} in più",
   "more_other": "{{count}} in più",
   "draft": "Bozza",
+  "draftJourneyNote": "Questo tragitto è una bozza. Apri il turno per pubblicarlo insieme ai suoi tragitti.",
   "draftNote": "Una bozza. Non è stato avvisato nessuno, e non occupa il tempo di nessuno finché non viene pubblicata.",
   "leads": "Coordina",
   "drives": "Guida",

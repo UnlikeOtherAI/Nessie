@@ -88,6 +88,7 @@
   "more_many": "Ještě {{count}}",
   "more_other": "Ještě {{count}}",
   "draft": "Koncept",
+  "draftJourneyNote": "Tato cesta je koncept. Otevřete směnu a zveřejněte ji i s cestami.",
   "draftNote": "Koncept. Nikdo o něm neví a nikomu nezabere čas, dokud se nezveřejní.",
   "leads": "Vede",
   "drives": "Řídí",

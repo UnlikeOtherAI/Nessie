@@ -115,14 +115,16 @@ export const useEventForm = ({ teamId, start, detail }: {
   }
 
   const pending = create.isPending || change.isPending || places.create.isPending
-  const canKeepPlace = keepsPlace(form) && (data?.canPlan ?? false)
+  const canKeepPlace = detail?.event.leg !== 'there' && keepsPlace(form) && (data?.canPlan ?? false)
   // The place can be saved before the schedule refresh reaches the selector.
   const kept = places.create.data
   const schedule = data && kept && kept.id === form.placeId && !data.places.some(place => place.id === kept.id)
     ? { ...data, places: [...data.places, kept] } : data
   /** Save it; the id of the event when it was, null when something has to be put right first. */
   const save = async (as: 'draft' | 'published'): Promise<string | null> => {
-    const checked = detail ? patchOf(before, form, { personal, scope, publish: as === 'published' && detail.event.draft === true })
+    const checked = detail ? patchOf(before, form, {
+      personal, scope, publish: as === 'published' && detail.event.draft === true && !detail.event.shiftId,
+    })
       : writeOf(form, { personal, draft: as === 'draft' })
     if ('problem' in checked) { setProblem(checked.problem); return null }
     try {

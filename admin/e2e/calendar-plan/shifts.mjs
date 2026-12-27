@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict'
 import { centre, drag, en, say, until } from './browser.mjs'
 import { checkPartialCopy } from './copy-week.mjs'
+import { checkLinkedJourneys } from './linked-journeys.mjs'
 import { checkRemovalScope, openRemoval } from './removal.mjs'
 import { at, call, DAY, dayAfter, MONDAY } from './seed.mjs'
 
@@ -17,6 +18,7 @@ export const shifts = async ({ check, kit, prisma, session, world }) => {
   const stored = (id) => prisma.nessieCalendarEvent.findUnique({ where: { id } })
   const bells = (userId) => prisma.userAlert.findMany({ where: { userId, kind: 'calendar_shift' }, orderBy: { createdAt: 'desc' } })
 
+  await checkLinkedJourneys(page, kit, world)
   await kit.goto(page, `/calendar?tab=shifts&day=${MONDAY}`)
   await page.locator('.cal-board .cal-shift').first().waitFor()
   assert.equal(await page.locator('.cal-board-row').count(), 1 + 1 + 7, 'the days, what needs people, and a row for each person')
@@ -98,7 +100,8 @@ export const shifts = async ({ check, kit, prisma, session, world }) => {
   await dialog.getByRole('button', { name: en.extra.travel }).click()
   await kit.shot(page, '1280-new-shift')
   await dialog.locator('#cal-event-crew').selectOption('')
-  await dialog.getByRole('button', { name: en.save.draft }).click()
+  // Enter in the title takes the draft action. Publishing needs a deliberate choice.
+  await dialog.locator('#cal-event-title').press('Enter')
   await dialog.waitFor({ state: 'detached' })
   const paint = await until('the new shift', () => prisma.nessieCalendarEvent.findFirst({ where: { teamId: session.teamId, title: 'Paint the hall' } }))
   assert.deepEqual([paint.kind, paint.draft, paint.startsAt.toISOString()], ['shift', true, at(DAY.fri, '08:00')])

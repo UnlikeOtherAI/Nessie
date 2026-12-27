@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Publish a shift and its journeys together",
+  "changes": [
+    "Open the shift from a draft journey to publish them together. You can change the driver, distance and the time and place away from the shift on each journey.",
+    "When Save as draft is available on the web, pressing Enter in the title saves a draft. Choose Publish to notify the team."
+  ]
+}
