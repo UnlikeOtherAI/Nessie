@@ -226,6 +226,10 @@ existing routed Dev fixture and real screen/facades. It drives the actual hosted
 `page_inspect` → `page_tool_execute` dispatcher at 1280 and 390 px. It checks
 managed/queue/push, read-only reads, denied access, opaque secret prerequisites,
 structured approvals, lost responses, receipt recovery and team revocation.
+On team retirement, the previously registered send callback must return
+`refused` with `page_retired`. Once the composer unmounts, a new inspection
+through the dispatcher must find no send tool. Both checks require zero
+action POSTs and zero delivered messages.
 `SITE_AGENT_NATIVE_WEBMCP=1` requires the installed browser's native discovery
 API and runs with `WebMCP,WebMCPTesting`; it refuses a missing API instead of
 installing a substitute. `SESSION_WEBMCP_EVIDENCE_DIR` must point outside the
