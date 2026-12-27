@@ -82,7 +82,8 @@
     ],
     "after": [
       "Norėdami pašalinti savo žinutę, paspauskite <strong>Ištrinti žinutę</strong> ir patvirtinkite <strong>Ištrinti</strong>. Tai neatšaukiama, o pokalbyje matyti, kad žinutė ištrinta.",
-      "Pranešimų, kurie reikalauja patvirtinimo, atsakymų agentų kortelėse ir tyrimų kortelėse redaguoti negalima. Kanale, kuriame galima tik skaityti, redaguoti ar ištrinti pranešimus gali tik tie, kas gali skelbti pranešimus."
+      "Pranešimų, kurie reikalauja patvirtinimo, atsakymų agentų kortelėse ir tyrimų kortelėse redaguoti negalima. Kanale, kuriame galima tik skaityti, redaguoti ar ištrinti pranešimus gali tik tie, kas gali skelbti pranešimus.",
+      "Jei netenkate teisės siųsti žinutes, negalite įrašyti pakeitimų, o atidarytas trynimo patvirtinimo langas užsidaro."
     ]
   },
   "threads": {

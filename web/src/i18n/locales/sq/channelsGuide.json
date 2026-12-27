@@ -82,7 +82,8 @@
     ],
     "after": [
       "Për të hequr mesazhin tënd, shtyp <strong>Fshi mesazhin</strong> dhe konfirmo me <strong>Fshi</strong>. Kjo nuk mund të zhbëhet, dhe bisedë tregon se mesazhi u fshi.",
-      "Njoftimet që kërkojnë konfirmim, përgjigjet te kartelat e agjentëve dhe kartelat e kërkimit nuk mund të ndryshohen. Në një kanal vetëm për lexim, vetëm personat që lejohen të postojnë njoftime mund t'i ndryshojnë ose t'i fshijnë ato."
+      "Njoftimet që kërkojnë konfirmim, përgjigjet te kartelat e agjentëve dhe kartelat e kërkimit nuk mund të ndryshohen. Në një kanal vetëm për lexim, vetëm personat që lejohen të postojnë njoftime mund t'i ndryshojnë ose t'i fshijnë ato.",
+      "Nëse humbet lejen për të dërguar mesazhe, nuk mund t’i ruash ndryshimet dhe dritarja e hapur për konfirmimin e fshirjes mbyllet."
     ]
   },
   "threads": {

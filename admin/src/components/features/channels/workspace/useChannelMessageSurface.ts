@@ -20,6 +20,7 @@ import {
   type MessageUserIdentity,
 } from '../channel-participants'
 import { buildFeedItems } from '../channel-feed'
+import { channelRoomControls } from '../channel-room-controls'
 import { channelComposerDraftKey } from '../composer-draft'
 import { useComposerPolicy } from '../composer-policy'
 import { useAgentLivenessHint } from '../useAgentLivenessHint'
@@ -176,7 +177,9 @@ export const useChannelMessageSurface = ({
     takeFiles ?? composer.attachments.addFiles,
     composer.isSendPending || composer.hasUnresolvedAttempt || Boolean(wireframeContext && !takeFiles),
   )
-  const messageActions = useChannelMessageActions(activeThreadId)
+  const room = channelRoomControls({ activeChannel, isPersonalAssistantConversation })
+  const canPostToThread = room.canPost && postingReady && !firstMessage && Boolean(activeThreadId)
+  const messageActions = useChannelMessageActions(canPostToThread && visibleActiveTab === 'messages' ? activeThreadId : undefined)
   const cancelEdit = messageActions.cancelEdit
   const shareRestricted = useShareRestrictedMessage(activeThreadId)
   const feedScroll = useStickToBottom(
@@ -284,6 +287,7 @@ export const useChannelMessageSurface = ({
 
   return {
     browserThreadId,
+    canPostToThread,
     channelLiveness,
     chatDrop,
     composer,

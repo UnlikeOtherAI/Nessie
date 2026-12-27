@@ -82,7 +82,8 @@
     ],
     "after": [
       "To remove your own message, press <strong>Delete message</strong> and confirm with <strong>Delete</strong>. This cannot be undone, and the conversation shows that the message was deleted.",
-      "Announcements that ask for confirmation, answers on agent cards and research cards cannot be edited. In a read-only channel, only the people who may post announcements can edit or delete them."
+      "Announcements that ask for confirmation, answers on agent cards and research cards cannot be edited. In a read-only channel, only the people who may post announcements can edit or delete them.",
+      "If you lose permission to post, you can’t save edits and any open delete confirmation closes."
     ]
   },
   "threads": {

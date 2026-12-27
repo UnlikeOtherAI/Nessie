@@ -13,6 +13,24 @@ class ConversationTranscriptDeltaTest {
             .put("content", content)
             .apply(extra)
 
+    @Test fun messageChangesRequirePermissionAndTheCurrentReadableRow() {
+        val state = ConversationTranscriptState()
+        val changes = ConversationMessageChanges()
+        val previous = msg("one", "01", "Original")
+        val updated = msg("one", "01", "Edited elsewhere")
+        state.parent = updated
+        assertSame(updated, changes.writableTarget(previous, state, true))
+        assertNull(changes.writableTarget(previous, state, false))
+        state.parent = null
+        assertNull(changes.writableTarget(previous, state, true))
+        state.rows = listOf(updated)
+        assertSame(updated, changes.writableTarget(previous, state, true))
+        state.rows = listOf(msg("one", "01", "") { put("deletedAt", "03") })
+        assertNull(changes.writableTarget(previous, state, true))
+        state.rows = listOf(msg("one", "01", "") { put("restricted", true) })
+        assertNull(changes.writableTarget(previous, state, true))
+    }
+
     @Test fun aNewSelectionOwnsItsHighlightAndADeletedTargetIsUnavailable() {
         val rows = listOf(msg("one", "01", "Earlier"), msg("two", "02", "") { put("deletedAt", "03") })
         val earlier = TranscriptJump("two").select("one")

@@ -82,7 +82,8 @@
     ],
     "after": [
       "Pour supprimer votre propre message, appuyez sur <strong>Supprimer le message</strong> et confirmez avec <strong>Supprimer</strong>. Cette action est irréversible, et la conversation indique que le message a été supprimé.",
-      "Les annonces qui demandent une confirmation, les réponses sur les cartes d’agent et les cartes de recherche ne peuvent pas être modifiées. Dans un canal en lecture seule, seules les personnes autorisées à publier des annonces peuvent les modifier ou les supprimer."
+      "Les annonces qui demandent une confirmation, les réponses sur les cartes d’agent et les cartes de recherche ne peuvent pas être modifiées. Dans un canal en lecture seule, seules les personnes autorisées à publier des annonces peuvent les modifier ou les supprimer.",
+      "Si vous perdez le droit de publier, vous ne pouvez plus enregistrer vos modifications. Toute fenêtre de confirmation de suppression ouverte se ferme."
     ]
   },
   "threads": {

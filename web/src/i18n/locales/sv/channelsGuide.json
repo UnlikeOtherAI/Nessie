@@ -82,7 +82,8 @@
     ],
     "after": [
       "För att ta bort ditt eget meddelande, tryck på <strong>Ta bort meddelande</strong> och bekräfta med <strong>Ta bort</strong>. Detta går inte att ångra, och konversationen visar att meddelandet togs bort.",
-      "Tillkännagivanden som kräver bekräftelse, svar på agentkort och forskningskort kan inte redigeras. I en kanal med endast läsning kan bara de personer som får publicera tillkännagivanden redigera eller ta bort dem."
+      "Tillkännagivanden som kräver bekräftelse, svar på agentkort och forskningskort kan inte redigeras. I en kanal med endast läsning kan bara de personer som får publicera tillkännagivanden redigera eller ta bort dem.",
+      "Om du förlorar rätten att skicka meddelanden kan du inte spara ändringar och ett öppet fönster för att bekräfta borttagning stängs."
     ]
   },
   "threads": {

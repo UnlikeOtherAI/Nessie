@@ -1,6 +1,12 @@
 import CoreGraphics
 import Foundation
 
+enum ChatMessageChange {
+  static func allowed(_ id: String, in rows: [ChatValue], readOnly: Bool) -> Bool {
+    !readOnly && rows.contains { $0.id == id && !$0["restricted"].yes && $0["deletedAt"] == .null }
+  }
+}
+
 struct JumpRequest: Equatable {
   let id: String
   let serial: Int

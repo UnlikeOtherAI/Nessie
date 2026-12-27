@@ -82,7 +82,8 @@
     ],
     "after": [
       "Saját üzenetének eltávolításához nyomja meg az <strong>Üzenet törlése</strong> gombot, majd erősítse meg a <strong>Törlés</strong> gombbal. Ezt nem lehet visszavonni, a beszélgetés pedig jelzi, hogy az üzenetet törölték.",
-      "A megerősítést kérő közlemények, az ügynökkártyákon adott válaszok és a kutatási kártyák nem szerkeszthetők. Egy csak olvasható csatornában csak azok szerkeszthetik vagy törölhetik a közleményeket, akik közleményt tehetnek közzé."
+      "A megerősítést kérő közlemények, az ügynökkártyákon adott válaszok és a kutatási kártyák nem szerkeszthetők. Egy csak olvasható csatornában csak azok szerkeszthetik vagy törölhetik a közleményeket, akik közleményt tehetnek közzé.",
+      "Ha elveszíti az üzenetküldési jogosultságát, nem mentheti a módosításokat, és a törlés megerősítésére szolgáló nyitott ablak bezárul."
     ]
   },
   "threads": {

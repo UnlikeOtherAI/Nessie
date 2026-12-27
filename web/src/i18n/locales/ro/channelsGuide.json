@@ -82,7 +82,8 @@
     ],
     "after": [
       "Ca să ștergeți propriul mesaj, apăsați <strong>Ștergeți mesajul</strong> și confirmați cu <strong>Șterge</strong>. Nu se poate anula, iar conversația arată că mesajul a fost șters.",
-      "Anunțurile care cer confirmare, răspunsurile de pe cardurile agenților și cardurile de cercetare nu pot fi editate. Într-un canal doar pentru citire, doar persoanele care pot posta anunțuri le pot edita sau șterge."
+      "Anunțurile care cer confirmare, răspunsurile de pe cardurile agenților și cardurile de cercetare nu pot fi editate. Într-un canal doar pentru citire, doar persoanele care pot posta anunțuri le pot edita sau șterge.",
+      "Dacă pierdeți dreptul de a trimite mesaje, nu mai puteți salva modificările și se închide orice fereastră deschisă de confirmare a ștergerii."
     ]
   },
   "threads": {

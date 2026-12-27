@@ -82,7 +82,8 @@
     ],
     "after": [
       "For å fjerne din egen melding trykker du på <strong>Slett melding</strong> og bekrefter med <strong>Slett</strong>. Dette kan ikke angres, og samtalen viser at meldingen ble slettet.",
-      "Kunngjøringer som krever bekreftelse, svar på agentkort og forskningskort kan ikke redigeres. I en kanal som bare kan leses, kan bare personene som har lov til å legge ut kunngjøringer, redigere eller slette dem."
+      "Kunngjøringer som krever bekreftelse, svar på agentkort og forskningskort kan ikke redigeres. I en kanal som bare kan leses, kan bare personene som har lov til å legge ut kunngjøringer, redigere eller slette dem.",
+      "Hvis du mister retten til å sende meldinger, kan du ikke lagre endringer, og et åpent vindu for å bekrefte sletting lukkes."
     ]
   },
   "threads": {

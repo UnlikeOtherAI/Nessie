@@ -82,7 +82,8 @@
     ],
     "after": [
       "Para eliminar tu propio mensaje, pulsa <strong>Eliminar mensaje</strong> y confirma con <strong>Eliminar</strong>. Esto no se puede deshacer, y la conversación muestra que el mensaje fue eliminado.",
-      "Los anuncios que piden confirmación, las respuestas en tarjetas de agentes y las tarjetas de investigación no se pueden editar. En un canal de solo lectura, solo las personas que pueden publicar anuncios pueden editarlos o eliminarlos."
+      "Los anuncios que piden confirmación, las respuestas en tarjetas de agentes y las tarjetas de investigación no se pueden editar. En un canal de solo lectura, solo las personas que pueden publicar anuncios pueden editarlos o eliminarlos.",
+      "Si pierdes el permiso para publicar, no puedes guardar cambios y se cierra cualquier ventana de confirmación de borrado que esté abierta."
     ]
   },
   "threads": {

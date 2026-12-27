@@ -97,7 +97,7 @@ internal fun ConversationMessage(
         }
         add(NessieMenuItem(t("Mark unread"), NessieIconName.Dot, onClick = onUnread))
         if (canPost) add(NessieMenuItem(t("Create ticket"), NessieIconName.Ticket, onClick = { ticket = true }))
-        if (mine && canPost) {
+        if (mine && role == "user" && canPost && !message.optBoolean("requiresConfirmation")) {
             add(NessieMenuItem(t("Edit message"), NessieIconName.Pencil, onClick = onEdit))
         }
         if (canPost && (mine || ticketCard)) {

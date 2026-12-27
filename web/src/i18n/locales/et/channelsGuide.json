@@ -82,7 +82,8 @@
     ],
     "after": [
       "Oma sõnumi eemaldamiseks vajuta <strong>Kustuta sõnum</strong> ja kinnita nupuga <strong>Kustuta</strong>. Seda ei saa tagasi võtta ning vestlus näitab, et sõnum kustutati.",
-      "Kinnitamist nõudvaid teadaandeid, vastuseid agendi kaartidel ega uurimiskaarte ei saa muuta. Ainult lugemisrežiimis kanalis saavad teadaandeid muuta või kustutada ainult need, kellel on õigus neid postitada."
+      "Kinnitamist nõudvaid teadaandeid, vastuseid agendi kaartidel ega uurimiskaarte ei saa muuta. Ainult lugemisrežiimis kanalis saavad teadaandeid muuta või kustutada ainult need, kellel on õigus neid postitada.",
+      "Kui kaotad sõnumite saatmise õiguse, ei saa sa muudatusi salvestada ja avatud kustutamise kinnitusaken sulgub."
     ]
   },
   "threads": {

@@ -82,7 +82,8 @@
     ],
     "after": [
       "Ak chcete odstrániť vlastnú správu, stlačte <strong>Odstrániť správu</strong> a potvrďte to tlačidlom <strong>Odstrániť</strong>. Toto sa nedá vrátiť späť a konverzácia ukáže, že správa bola odstránená.",
-      "Oznámenia, ktoré vyžadujú potvrdenie, odpovede na kartách agentov a karty výskumu sa nedajú upraviť. V kanáli len na čítanie môžu oznámenia upravovať alebo odstraňovať len ľudia, ktorí smú zverejňovať oznámenia."
+      "Oznámenia, ktoré vyžadujú potvrdenie, odpovede na kartách agentov a karty výskumu sa nedajú upraviť. V kanáli len na čítanie môžu oznámenia upravovať alebo odstraňovať len ľudia, ktorí smú zverejňovať oznámenia.",
+      "Ak stratíte oprávnenie posielať správy, nemôžete uložiť úpravy a otvorené okno na potvrdenie odstránenia sa zatvorí."
     ]
   },
   "threads": {

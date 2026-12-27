@@ -82,7 +82,8 @@
     ],
     "after": [
       "Per rimuovere un tuo messaggio, premi <strong>Elimina messaggio</strong> e conferma con <strong>Elimina</strong>. Non si può annullare, e la conversazione mostra che il messaggio è stato eliminato.",
-      "Gli annunci che chiedono conferma, le risposte nelle schede degli agenti e le schede di ricerca non possono essere modificati. In un canale di sola lettura, solo le persone autorizzate a pubblicare annunci possono modificarli o eliminarli."
+      "Gli annunci che chiedono conferma, le risposte nelle schede degli agenti e le schede di ricerca non possono essere modificati. In un canale di sola lettura, solo le persone autorizzate a pubblicare annunci possono modificarli o eliminarli.",
+      "Se perdi il permesso di inviare messaggi, non puoi salvare le modifiche e l’eventuale finestra di conferma dell’eliminazione si chiude."
     ]
   },
   "threads": {

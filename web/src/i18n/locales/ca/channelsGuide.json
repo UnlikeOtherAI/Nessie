@@ -82,7 +82,8 @@
     ],
     "after": [
       "Per eliminar el teu propi missatge, prem <strong>Suprimeix el missatge</strong> i confirma amb <strong>Suprimeix</strong>. No es pot desfer, i la conversa mostra que el missatge s’ha suprimit.",
-      "Els anuncis que demanen confirmació, les respostes a les targetes d’agent i les targetes de recerca no es poden editar. En un canal de només lectura, només les persones que poden publicar anuncis els poden editar o suprimir."
+      "Els anuncis que demanen confirmació, les respostes a les targetes d’agent i les targetes de recerca no es poden editar. En un canal de només lectura, només les persones que poden publicar anuncis els poden editar o suprimir.",
+      "Si perds el permís per publicar, no pots desar els canvis i es tanca qualsevol finestra oberta de confirmació de supressió."
     ]
   },
   "threads": {

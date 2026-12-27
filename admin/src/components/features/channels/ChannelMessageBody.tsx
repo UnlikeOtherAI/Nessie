@@ -238,7 +238,7 @@ export const ChannelMessageBody = ({
       {!isEditingMessage ? (
         <ChannelMessageActions
           menuMessage={readableMessage}
-          readOnly={readOnly}
+          readOnly={readOnly || !readableMessage}
           canDelete={canDelete}
           canEdit={canEdit && !message.requiresConfirmation}
           content={displayContent}

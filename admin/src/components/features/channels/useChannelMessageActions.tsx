@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { draftKey, useDraft } from '../../../hooks/useDraft'
@@ -11,7 +11,8 @@ import {
 } from '../../../facades/messages/hooks'
 import type { MessageDeleteConsequence } from './message-delete'
 
-export const useChannelMessageActions = (threadId?: string) => {
+/** Give actions a thread only while the surface can post to it. */
+export const useChannelMessageActions = (threadId?: string, surfaceId?: string) => {
   const { t } = useTranslation('channels')
   const { mutate: addMessageReaction } = useAddMessageReaction(threadId)
   const { isPending: updatePending, mutateAsync: updateMessage } = useUpdateMessage()
@@ -25,28 +26,33 @@ export const useChannelMessageActions = (threadId?: string) => {
   const editKey = draftKey('message-edit', editingMessageId)
   const editDraft = useDraft<string>(editKey, { initial: editingBaseline })
   const activeEdit = useRef<string | null>(null)
-  useEffect(() => {
+  useLayoutEffect(() => {
     activeEdit.current = editingMessageId
     return () => { activeEdit.current = null }
   }, [editingMessageId])
   const editingContent = editDraft.draft
-  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
-  const [pendingDeleteConsequence, setPendingDeleteConsequence] = useState<MessageDeleteConsequence | null>(null)
+  const [pendingDelete, setPendingDelete] = useState<{ id: string; consequence?: MessageDeleteConsequence } | null>(null)
+  const pendingDeleteConsequence = pendingDelete?.consequence
+  const activeDelete = useRef(pendingDelete)
 
-  // The confirm outlives a channel switch: this hook sits at page level while
-  // the dialog renders inside a surface that stays mounted. Without this, a
-  // confirm opened in one channel and accepted after switching would delete the
-  // id from the NEW thread — window.confirm could not go stale that way because
-  // it blocked.
-  useEffect(() => {
-    setPendingDeleteId(null)
+  // The drawer can switch agents without switching threads. Returning to a
+  // writable surface must not revive controls captured before a switch or revocation.
+  const visit = useMemo(() => threadId ? { threadId, surfaceId } : null, [threadId, surfaceId])
+  const currentVisit = useRef(visit)
+  const canAct = useCallback(() => visit !== null && currentVisit.current === visit, [visit])
+  useLayoutEffect(() => {
+    currentVisit.current = visit
+    activeDelete.current = null
+    setPendingDelete(null)
     setEditingMessageId(null)
-  }, [threadId])
+    return () => { currentVisit.current = null }
+  }, [visit])
 
   const startEdit = useCallback((messageId: string, content: string) => {
+    if (!canAct()) return
     setEditingBaseline(content)
     setEditingMessageId(messageId)
-  }, [])
+  }, [canAct])
 
   // Closing the editor is not discarding it: the draft stays under this
   // message's key and the next Edit reopens where the person left off.
@@ -56,7 +62,8 @@ export const useChannelMessageActions = (threadId?: string) => {
 
   const submitEdit = useCallback(
     async (messageId: string) => {
-      if (!threadId || editingMessageId !== messageId || updatePending) return
+      if (!threadId || !canAct() || updatePending) return
+      if (editingMessageId !== messageId || activeEdit.current !== messageId) return
       const submitted = editDraft.readDraft()
       const next = submitted.trim()
       if (!next) return
@@ -90,7 +97,7 @@ export const useChannelMessageActions = (threadId?: string) => {
       editDraft.clear()
       setEditingMessageId(null)
     },
-    [editDraft, editingBaseline, editingMessageId, editKey, threadId, updateMessage, updatePending],
+    [canAct, editDraft, editingBaseline, editingMessageId, editKey, threadId, updateMessage, updatePending],
   )
 
   // Asking is all this does now. `window.confirm` blocked here and returned the
@@ -98,29 +105,30 @@ export const useChannelMessageActions = (threadId?: string) => {
   // that runs only after a person has said yes — `performDelete`, wired to the
   // dialog's confirm control and referenced nowhere else.
   const confirmDelete = useCallback((messageId: string, consequence?: MessageDeleteConsequence) => {
-    setPendingDeleteId(messageId)
-    setPendingDeleteConsequence(consequence ?? null)
-  }, [])
+    if (!canAct()) return
+    const request = { id: messageId, consequence }
+    activeDelete.current = request
+    setPendingDelete(request)
+  }, [canAct])
 
   const cancelDelete = useCallback(() => {
-    setPendingDeleteId(null)
-    setPendingDeleteConsequence(null)
-  }, [])
+    if (activeDelete.current !== pendingDelete) return
+    activeDelete.current = null
+    setPendingDelete(null)
+  }, [pendingDelete])
 
   const performDelete = useCallback(() => {
-    if (!pendingDeleteId) {
-      return
-    }
-    setPendingDeleteId(null)
-    setPendingDeleteConsequence(null)
-    deleteMessage(pendingDeleteId)
-  }, [deleteMessage, pendingDeleteId])
+    if (!canAct() || !pendingDelete || activeDelete.current !== pendingDelete) return
+    cancelDelete()
+    deleteMessage(pendingDelete.id)
+  }, [canAct, cancelDelete, deleteMessage, pendingDelete])
 
   const addReaction = useCallback(
     (messageId: string, emoji: string) => {
+      if (!canAct()) return
       addMessageReaction({ emoji, messageId })
     },
-    [addMessageReaction],
+    [addMessageReaction, canAct],
   )
 
   // The hook owns the pending target, so it owns the dialog. Each consumer
@@ -137,7 +145,7 @@ export const useChannelMessageActions = (threadId?: string) => {
       destructive
       onCancel={cancelDelete}
       onConfirm={performDelete}
-      open={pendingDeleteId !== null}
+      open={Boolean(threadId) && pendingDelete !== null}
       title={t('child.messageDelete.title')}
     />
   )

@@ -82,7 +82,8 @@
     ],
     "after": [
       "Poistaaksesi oman viestisi paina <strong>Poista viesti</strong> ja vahvista painamalla <strong>Poista</strong>. Tätä ei voi perua, ja keskustelu näyttää, että viesti on poistettu.",
-      "Vahvistusta vaativia ilmoituksia, agenttikorttien vastauksia ja tutkimuskortteja ei voi muokata. Vain vain luku -kanavassa ainoastaan ilmoituksia saavat julkaista voivat muokata tai poistaa niitä."
+      "Vahvistusta vaativia ilmoituksia, agenttikorttien vastauksia ja tutkimuskortteja ei voi muokata. Vain vain luku -kanavassa ainoastaan ilmoituksia saavat julkaista voivat muokata tai poistaa niitä.",
+      "Jos menetät oikeuden lähettää viestejä, et voi tallentaa muutoksia ja avoin poiston vahvistusikkuna sulkeutuu."
     ]
   },
   "threads": {

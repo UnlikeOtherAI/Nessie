@@ -105,7 +105,7 @@ export const ThreadReplyPanel = ({
     attachments.addFiles,
     !replyCanPost || isSendPending || hasUnresolvedAttempt,
   )
-  const messageActions = useChannelMessageActions(activeThreadId)
+  const messageActions = useChannelMessageActions(replyCanPost && !isClosing ? activeThreadId : undefined)
 
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
