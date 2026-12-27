@@ -79,6 +79,16 @@ try {
       }
       await page.waitForTimeout(400)
       await page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, `${screen.name}-${width}.png`) })
+      if (screen.name === 'work-done') {
+        await surface.getByRole('button', { name: 'Open NES-408', exact: true }).click()
+        const ticket = surface.getByTestId('dev-ticket')
+        await ticket.getByText('Pull request merged', { exact: true }).waitFor()
+        assert.equal(await ticket.getByLabel('Run only on', { exact: true }).isDisabled(), true)
+        await ticket.getByRole('button', { name: 'Open Finish ticket links', exact: true }).click()
+        const log = surface.getByTestId('dev-session-log')
+        await log.getByText('Open ticket links in a new tab', { exact: true }).waitFor()
+        await log.getByText('Closed', { exact: true }).waitFor()
+      }
       if (screen.name === 'ticket-needs-you') {
         await surface.getByTestId('dev-ticket-usage').getByText('No counts yet.', { exact: false }).waitFor()
       }
