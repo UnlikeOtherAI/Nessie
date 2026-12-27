@@ -186,7 +186,9 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   }
   const { snapshot, requestIds } = observeDevThread(link, writer
     ? { ...page, items: page.items.filter(item => item.runId === writer.lastRunId) } : page)
-  const approvals = writer?.lastRunId && thread.activeRunId === writer.lastRunId && !closed && page.activeTurnVisible
+  const supervising = thread.activeRunId ? page.activeTurnVisible && thread.activeRunId === writer?.lastRunId
+    : page.latestTurnVisible && (thread.pendingBackgroundTasks || thread.blockedOnThreadWait)
+  const approvals = writer?.lastRunId && !closed && supervising
     ? await client.childApprovalKeys(thread.projectId, thread.threadId).catch(() => []) : []
   const approvalKeys = new Set(approvals.map(key => 'child-approval:' + key))
   const progress = writer
@@ -245,7 +247,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
         summary: child ? 'A T3 subagent needs approval' : quiet ? 'T3 Code has been quiet'
           : finished ? 'T3 Code ended a turn' : 'T3 Code needs an answer',
         text: child ? `A subagent of session ${id} needs approval. Check the parent for other requests too. `
-          + 'Notify the responsible person privately with the parent link. Never bypass T3 permissions or restart the writer.'
+          + 'Privately send the owner the parent link. Never bypass T3 permissions or restart the writer.'
           : quiet ? `Session ${id} has shown no activity for at least 15 minutes. Check dev_thread_read once. `
           + 'Leave running builds, tests or delegated work alone. Steer the same writer only if blocked. '
           + 'Do not start a second writer or schedule polling reminders.'

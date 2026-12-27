@@ -99,7 +99,7 @@ Reservation txn checks active assignment+run, team, canonical host, numeric repo
 
 ### Delegated approvals
 
-During an active, visible ticket turn, check up to eight direct subagents among the newest 100 running or waiting
+During a visible ticket turn or while its delegated work is still running, check up to eight direct subagents among the newest 100 running or waiting
 project sessions. A pending approval on the child's active turn wakes the assigned ticket agent once, even when
 the parent reports no requests. The wake contains only the parent session reference. Commands, child titles and
 secrets stay in T3. The agent can alert the responsible person privately. This does not confer permission to approve.

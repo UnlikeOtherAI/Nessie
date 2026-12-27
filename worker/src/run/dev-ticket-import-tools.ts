@@ -4,7 +4,11 @@ import { redactDetectedSecrets } from '@nessie/schemas'
 import { authorizeDevThread, hasDevTicketLaunchTool } from './dev-thread-authority.js'
 import { followHandedOffSession } from './dev-ticket-handoff.js'
 import { confirmImport, discoverImports, selectImport, type Candidate, type Discovery } from './dev-ticket-import.js'
-import { identity, idle } from './dev-ticket-import-proof.js'
+import { z } from 'zod'
+import { publisher } from './dev-ticket-pull-request.js'
+import { repositoryRoot } from './dev-ticket-workspace.js'
+import { writerPullRequestUrl } from './repository-feedback-changes.js'
+import { identity, idle, pullLinks } from './dev-ticket-import-proof.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 const retry = 'Verify Computer pairing, access and import history, then inspect again. Do not launch another writer.'
@@ -16,6 +20,24 @@ async function authorize(ctx: BuiltinToolRuntimeContext, deps: Discovery, c: Can
     if (auth.workId !== writer.workId || auth.teamId !== writer.teamId || auth.projectId !== writer.projectId
       || auth.triggerId !== deps.triggerId) throw new Error('Stale ticket assignment.')
   }
+}
+
+// A repository transfer can leave both the old and new URLs on the same T3 thread.
+async function otherWork(deps: Discovery, c: Candidate) {
+  const links = c.page.thread.pullRequests ?? []
+  if (!links.length) return false
+  const { writer, route } = deps
+  if (!writer.prNumber || links.some(p => p.state === 'open')) return true
+  const original = writerPullRequestUrl(writer).toLowerCase()
+  const others = links.filter(p => p.url.toLowerCase() !== original)
+  if (!others.length) return false
+  const repo = writer.intent.repository
+  if (repo.provider !== 'github') return true
+  const request = await publisher(route)
+  const schema = z.object({ id: z.number().int().safe(), full_name: z.string() })
+  const live = schema.parse(await request(repositoryRoot(repo)))
+  const current = 'https://' + repo.host + '/' + live.full_name + '/pull/' + writer.prNumber
+  return String(live.id) !== repo.repositoryId || others.some(p => p.url.toLowerCase() !== current.toLowerCase())
 }
 
 async function contents(c: Candidate) {
@@ -59,7 +81,8 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
       throw new Error(retry)
     }
     await authorize(ctx, deps, c)
-    candidates.push({ environmentId: c.env.id, threadId: t.threadId, link: publicThreadUrl(t.link),
+    const otherPullRequest = deps.writer.releasedAt ? await otherWork(deps, c).catch(() => true) : undefined
+    candidates.push({ otherPullRequest, environmentId: c.env.id, threadId: t.threadId, link: publicThreadUrl(t.link),
       importToken: c.token, busy: !idle(t), settled: t.settled, pending: t.pendingRequestCount, ...detail })
   }
   return { sessionId: deps.writer.id, candidates, incomplete: scan.incomplete,
@@ -77,6 +100,10 @@ export async function relinkImport(ctx: BuiltinToolRuntimeContext, deps: Discove
   if (settleOnly && (!writer.withdrawnAt || !writer.releasedAt || !c.source.settled || !c.source.archived)) {
     throw new Error('Only released, merged writers with a settled original can select cleanup.')
   }
+  const prior = writer.intent.importAttempt
+  if (prior && (!settleOnly || prior.token === token || prior.threadId !== c.page.thread.threadId
+    || prior.environmentId !== c.env.id)) throw new Error(retry)
+  if (settleOnly && await otherWork(deps, c).catch(() => true)) throw new Error('Check linked pull requests first.')
   if (!writer.withdrawnAt) {
     const moved = await followHandedOffSession({ ...deps, token })
     if (!moved) throw new Error(retry)
@@ -87,13 +114,15 @@ export async function relinkImport(ctx: BuiltinToolRuntimeContext, deps: Discove
     await confirmImport(tx, deps, c, true)
     const target = settleOnly ? await mergedWriterTarget(tx, writer, deps.link, true) : null
     if (settleOnly && (!target || target.triggerId !== deps.triggerId)) throw new Error(retry)
-    const selection = { importToken: token, ...(target ? { importCleanup: { token, sha: target.sha } } : {}) }
+    const selection = { importToken: token, ...(target ? { importCleanup: { token, sha: target.sha,
+      pulls: pullLinks(c.page.thread) } } : {}) }
     const changed = await tx.$executeRaw`UPDATE dev_ticket_writers SET checked_at = NULL,
-      intent = (intent - 'importCleanup') || ${JSON.stringify(selection)}::jsonb
+      intent = (intent - 'importCleanup' - 'importAttempt') || ${JSON.stringify(selection)}::jsonb
       WHERE id = ${writer.id}::uuid AND released_at IS NOT NULL AND withdrawn_at IS NOT NULL
         AND intent->'importCleanup' IS NOT DISTINCT FROM ${writer.intent.importCleanup
           ? JSON.stringify(writer.intent.importCleanup) : null}::jsonb
-        AND NOT (intent ? 'importAttempt' OR intent ? 'importSettlement')
+        AND NOT intent ? 'importSettlement'
+        AND intent->'importAttempt' IS NOT DISTINCT FROM ${prior ? JSON.stringify(prior) : null}::jsonb
         AND intent->>'importToken' IS NOT DISTINCT FROM ${writer.intent.importToken ?? null}::text`
     if (!changed) throw new Error(retry)
   }, { timeout: 30_000 })

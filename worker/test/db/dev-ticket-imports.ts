@@ -126,6 +126,9 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   await runDevThread('dev_thread_recover', { sessionId, importToken: selected.importToken }, ctx, connect, routes)
   assert.equal(await settle(), false, 'read-only pin cannot settle a private follow-up')
   assert.ok(!JSON.stringify(await inspect(selected.importToken)).includes('withheld private'))
+  first.pullRequests = [{ url: writerPullRequestUrl({ ...original, prNumber: 18 }), state: 'open' }]
+  await assert.rejects(cleanup(selected.importToken), /linked pull requests/)
+  first.pullRequests = []
   const requested = await cleanup(selected.importToken)
   assert.ok('cleanupRequested' in requested && requested.cleanupRequested)
   assert.ok(!JSON.stringify(await inspect(selected.importToken)).includes('withheld private'))

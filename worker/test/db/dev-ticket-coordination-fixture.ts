@@ -65,7 +65,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
   const remote = { latest: null as string | null, terminal: 'completed', active: false, archived: false,
     updatedAt: null as string | null, background: false, blocked: false, hasMore: false,
     position: null as number | null,
-    child: false, lost: false, question: null as string | null, protectedItem: null as string | null,
+    child: false, runless: false, lost: false, question: null as string | null, protectedItem: null as string | null,
     classification: 'engineering' as 'engineering' | 'scope' | 'spend' | 'unknown' | 'error',
     model: 'fixture', refuseLaunch: false, questionToolActivity: false }
   const questionKey = (question: string) => createHash('sha256').update(question).digest('hex')
@@ -110,9 +110,10 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
       threads: remote.child ? [child, { ...child, threadId: 'fork', relationshipToParent: 'fork' }] : [] })
     if (name === 't3_thread_read' && args.threadId === child.threadId) return response({
       thread: { ...child, status: 'running', archived: false, settled: false, pendingRequestCount: 2,
-        activeRunId: 'review', providerInstanceId: 'codex', model: 'fixture', updatedAt: at },
+        activeRunId: remote.runless ? null : 'review', providerInstanceId: 'codex', model: 'fixture', updatedAt: at },
       items: ['approval_request', 'secret_request'].map((type, position) => ({
-        itemId: type, sourceThreadId: child.threadId, runId: 'review', type, position, visibility: 'local',
+        itemId: type, sourceThreadId: child.threadId, runId: remote.runless ? null : 'review', type, position,
+        visibility: 'local',
         status: 'waiting', title: null, text: 'protected prompt text', textTruncated: false, updatedAt: at,
       })), hasMore: false, nextPosition: null,
     })

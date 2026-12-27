@@ -113,7 +113,8 @@ const outputs = {
   t3_thread_organize: z.object({ sequence: position }),
   t3_thread_group: z.object({ sequence: position }),
   t3_thread_list: z.object({ projectId: id, threads: z.array(z.object({
-    threadId: id, title: z.string(), projectId: id, parentThreadId: id.nullish(), relationshipToParent: z.string().nullish(),
+    threadId: id, title: z.string(), projectId: id, parentThreadId: id.nullish(),
+    relationshipToParent: z.string().nullish(),
   })).max(100), nextCursor: position.nullable() }),
   t3_thread_interrupt: z.object({ threadId: id, runId: id.nullable(),
     status: z.enum(['no_active_run', 'interrupt_requested', 'completed', 'failed', 'cancelled',
@@ -282,16 +283,23 @@ export class DevT3Client {
   // T3 does not count approvals from delegated reviewers in the parent request count.
   // Only opaque deduplication keys leave this client.
   async childApprovalKeys(projectId: string, parentThreadId: string) {
-    const page = await this.request('t3_thread_list', { projectId, settled: false, includeSubagents: true,
-      statuses: ['running', 'waiting'], cursor: 0, limit: 100 }, outputs.t3_thread_list, 5000)
-    if (page.projectId !== projectId) return []
+    let cursor = 0
+    const listed: z.infer<typeof outputs.t3_thread_list>['threads'] = []
+    while (listed.length < 100 && cursor < 100) {
+      const page = await this.request('t3_thread_list', { projectId, settled: false, includeSubagents: true,
+        statuses: ['running', 'waiting'], cursor, limit: 100 - listed.length }, outputs.t3_thread_list, 5000)
+      if (page.projectId !== projectId) return []
+      listed.push(...page.threads)
+      if (page.nextCursor === null || page.nextCursor <= cursor || !page.threads.length) break
+      cursor = page.nextCursor
+    }
     const matches = (t: { projectId: string; parentThreadId?: string | null; relationshipToParent?: string | null }) =>
       t.projectId === projectId && t.parentThreadId === parentThreadId && t.relationshipToParent === 'subagent'
-    const children = page.threads.filter(matches).slice(0, 8)
+    const children = listed.filter(matches).slice(0, 8)
     return (await Promise.all(children.map(async child => {
       const { thread: t, items } = await this.read(child.threadId, { limit: 100 }, 50, 5000)
-      if (!matches(t) || !t.activeRunId || !t.pendingRequestCount || t.archived || t.settled || t.movedTo) return []
-      return items.filter(i => i.type === 'approval_request' && i.runId === t.activeRunId
+      if (!matches(t) || !t.pendingRequestCount || t.archived || t.settled || t.movedTo) return []
+      return items.filter(i => i.type === 'approval_request' && (i.runId ?? null) === (t.activeRunId ?? null)
         && i.sourceThreadId === t.threadId && i.visibility === 'local' && ['pending', 'waiting'].includes(i.status))
         .map(i => createHash('sha256').update(JSON.stringify([t.threadId, t.activeRunId, i.itemId])).digest('hex'))
     }).map(request => request.catch(() => [])))).flat()

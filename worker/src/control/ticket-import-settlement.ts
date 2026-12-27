@@ -3,7 +3,7 @@ import { devT3Connection, type SecretResolver } from '@nessie/mcp-manage'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import { confirmImport, discoverImports, selectImport } from '../run/dev-ticket-import.js'
-import { idle } from '../run/dev-ticket-import-proof.js'
+import { idle, pullLinks } from '../run/dev-ticket-import-proof.js'
 import { currentWorkspace, readWriter } from '../run/dev-ticket-writer.js'
 import { ticketWorkspaces, type WorkspaceReader } from '../run/dev-ticket-workspace.js'
 import { mergedWriterTarget } from './ticket-merge-reconciliation.js'
@@ -28,6 +28,8 @@ export async function settleTicketImport(db: PrismaClient, id: string, resolver:
   // The assigned agent can select this exact idle copy for settlement without inheriting its private turns.
   const cleanup = writer.intent.importCleanup
   const selected = cleanup?.token === chosen.token && cleanup.sha === sha && writer.intent.importToken === chosen.token
+  if (cleanup && (!selected || cleanup.pulls !== pullLinks(thread))) return false
+  if (thread.pullRequests?.some(p => p.state === 'open')) return false
   if (!idle(thread) || (!selected && !chosen.proof.visible.has(thread.latestRunId!))) {
     // The reminder needs only the time of a verified discrepancy. Never retain a private turn or route.
     if (!thread.settled) await db.$executeRaw`UPDATE dev_ticket_writers
@@ -65,7 +67,8 @@ export async function settleTicketImport(db: PrismaClient, id: string, resolver:
   if (!prior) {
     if (!await check(true)) return false
     await db.$transaction(async tx => {
-      await confirmImport(tx, deps, chosen, true)
+      const latest = await confirmImport(tx, deps, chosen, true)
+      if (latest.pullRequests?.some(p => p.state === 'open')) return
       await lockT3WriterRows(tx, [writer])
       const gate = await mergedWriterTarget(tx, writer, link, true)
       if (gate?.sha !== sha || gate.triggerId !== triggerId || await tx.devTicketWriter.count({
