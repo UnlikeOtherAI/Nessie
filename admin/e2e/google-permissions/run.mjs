@@ -6,7 +6,8 @@ import { GOOGLE_CAPABILITIES } from '@nessie/schemas/google-capabilities'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
-import { installGoogleFixtureSession, runNativeConversationReturn, runNativeGoogleJourneys } from './native.mjs'
+import { installPermissionSession } from '../navigation/lib/permission-session.mjs'
+import { runNativeConversationReturn, runNativeGoogleJourneys } from './native.mjs'
 
 const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/google-permissions')
 await mkdir(screenshots, { recursive: true })
@@ -14,7 +15,7 @@ const admin = await startAdmin({ reuseExisting: false })
 const html = await (await fetch(`${ADMIN_URL}/e2e/google-permissions/index.html`)).text()
 const browser = await launchBrowser()
 const context = await browser.newContext({ viewport: { width: 1280, height: 1000 }, locale: 'en-GB' })
-await installGoogleFixtureSession(context)
+await installPermissionSession(context)
 const errors = []
 const page = await context.newPage()
 page.setDefaultTimeout(60000)
