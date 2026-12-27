@@ -661,6 +661,7 @@
     "schedule": "son calendrier",
     "scheduleCreateFailed": "Impossible de créer le calendrier.",
     "scheduleChannel": "Canal",
+    "scheduleHoursError": "Saisissez moins de 100 000 heures. Une fois arrondi, l’intervalle doit être d’au moins une minute.",
     "scheduleEveryHours": "Toutes les (heures)",
     "scheduling": "Programmation…",
     "scheduledTriggerDescription": "Exécute ce modèle de tâche selon son calendrier récurrent.",

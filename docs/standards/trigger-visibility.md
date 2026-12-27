@@ -38,6 +38,7 @@
 
 ## Surfaces and audit
 
+- A to-do template checks live triggers before offering a schedule. A failed read offers Retry. The channel shown and submitted must be the same eligible binding from the template's visibility scope. Fractional hours round to whole minutes, with a minimum of one minute and an input below 100,000 hours.
 - Editor (`TriggerVisibilityField`) asks "Who it is for" only where selectable; lists show `TriggerVisibilityPill`. `agentTriggerHolderWhere`, `isAgentTriggerAccessibleToActor`, `triggerIndexWhere` compose `visibleTriggerWhere` (missing viewer defaults to team-wide only).
 - Agent tools: shared convos manage team-wide; Agent Designer DM manages private or scope changes (live turn required; `schedule_task` still targets requester). MCP exposes `visibility` + link (change visibility in app). Agent packages/Store carry team-wide + caller's own only. Dashboard schedules keep dashboard visibility.
 - Admin › Security audit list/pages/totals/CSV exclude private trigger entries (incl. visibility toggles); integrity check still verifies all signed org entries.

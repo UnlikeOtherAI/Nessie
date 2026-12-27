@@ -31,7 +31,11 @@ const appRelease = persona === 'app-release-agent'
 const detailMissing = new URLSearchParams(location.search).get('detail') === 'missing'
 const detailFailsOnce = new URLSearchParams(location.search).get('detail') === 'fails-once'
 let detailReadFailures = 0
-const storageKey = `todo-table-evaluation:${persona}`
+const storageKey = `todo-table-evaluation:v2:${persona}`
+const visibility = persona === 'admin' ? 'team' : 'private'
+const scheduleRetry = new URLSearchParams(location.search).get('schedule') === 'retry'
+let scheduleFailed = false
+const schedules: Record<string, unknown>[] = []
 
 type TodoStep = {
   id: string
@@ -48,6 +52,7 @@ type TodoStep = {
 }
 type Todo = {
   id: string
+  visibility: 'private' | 'team'
   agentId: string
   organizationId: string
   templateId: string | null
@@ -65,6 +70,7 @@ type Todo = {
 }
 type Template = {
   id: string
+  visibility: 'private' | 'team'
   organizationId: string
   agentId: string
   name: string
@@ -96,7 +102,7 @@ const makeStep = (
 })
 
 const makeTemplate = (serial: number, name: string, ownerId: string): Template => ({
-  id: makeUuid(serial), organizationId, agentId, name, description: `Fixture template ${serial}`,
+  id: makeUuid(serial), organizationId, agentId, name, visibility, description: `Fixture template ${serial}`,
   steps: [{ key: `template-step-${serial}`, title: `Step ${serial}`, instructions: `Do fixture work ${serial}.` }],
   version: 1, status: 'active', authorType: 'user', createdByUserId: ownerId,
   proposedByRunId: null, createdAt: time, updatedAt: time,
@@ -105,7 +111,7 @@ const makeTemplate = (serial: number, name: string, ownerId: string): Template =
 const makeTodo = (serial: number, title: string, createdByUserId: string | null = userId): Todo => {
   const id = makeUuid(serial)
   return {
-    id, organizationId, agentId, templateId: null, templateVersion: null, title,
+    id, organizationId, agentId, visibility, templateId: null, templateVersion: null, title,
     status: 'open', createdByUserId, triggerId: null, threadId: null, activeRunId: null,
     completedAt: null, createdAt: time, updatedAt: time,
     steps: [makeStep(id, serial, `Step ${serial}`, `Complete fixture work ${serial}.`)],
@@ -121,7 +127,7 @@ const seedStore = (): Store => {
 
   const snapshotTodoId = '88888888-8888-4888-8888-888888888888'
   todos.unshift({
-    id: snapshotTodoId, organizationId, agentId, templateId: null, templateVersion: null,
+    id: snapshotTodoId, organizationId, agentId, visibility, templateId: null, templateVersion: null,
     title: 'Agent completed rehearsal with a deliberately long title that must remain actionable',
     status: 'completed', createdByUserId: null, triggerId, threadId, activeRunId,
     completedAt: time, createdAt: time, updatedAt: time,
@@ -202,6 +208,7 @@ const newTodo = (body: Record<string, unknown>): Todo => {
   }))
   return {
     id, organizationId, agentId, title: String(body.title ?? template?.name ?? ''),
+    visibility: body.visibility === 'private' ? 'private' : 'team',
     templateId: template?.id ?? null, templateVersion: template?.version ?? null,
     status: 'open', createdByUserId: userId, triggerId: null, threadId: null, activeRunId: null,
     completedAt: null, createdAt: time, updatedAt: time, steps,
@@ -230,8 +237,18 @@ const client = {
       enabled: false, provider: null, model: null, voice: null,
     }
     if (path.startsWith('/api/v1/workflows/settings/scoped?')) return { settings: [] }
-    if (path === '/api/v1/messaging/channels') return [{ id: channelId, label: 'A very long rehearsal channel name that must wrap on a phone', systemChannelType: 'personal_assistant' }]
-    if (path === `/api/v1/workflows/agents/${agentId}/triggers`) return []
+    if (path === '/api/v1/messaging/channels') return [{
+      id: channelId, label: 'A very long rehearsal channel name that must wrap on a phone',
+      type: persona === 'admin' ? 'channel' : 'dm', visibility: 'private', isGroupDm: false, dmUserId: null,
+      systemChannelType: persona === 'personal-assistant' ? 'personal_assistant' : 'system_agent',
+    }]
+    if (path === `/api/v1/workflows/agents/${agentId}/triggers?state=live`) {
+      if (scheduleRetry && !scheduleFailed && location.pathname.includes('/todo-templates/')) {
+        scheduleFailed = true
+        throw new ApiClientError('Temporary failure', 'UNAVAILABLE', 503)
+      }
+      return [...schedules]
+    }
     if (path.includes('/model-funding')) return {
       current: hostedModel, version: makeUuid(960), canRevoke: true, options: [hostedModel],
     }
@@ -262,9 +279,15 @@ const client = {
   },
   post: async (path: string, body: Record<string, unknown> = {}) => {
     requests.push(`POST ${path}`)
+    if (path === `/api/v1/workflows/agents/${agentId}/triggers`) {
+      const schedule = { ...body, id: triggerId, agentId, status: 'active' }
+      schedules.push(schedule)
+      return schedule
+    }
     if (path.endsWith('/todo-templates')) {
       const template = {
         id: crypto.randomUUID(), organizationId, agentId, name: String(body.name),
+        visibility: body.visibility === 'private' ? 'private' : 'team',
         description: typeof body.description === 'string' ? body.description : null,
         steps: (body.steps as Array<{ key?: string; title: string; instructions: string }>).map((step, index) => ({
           key: step.key ?? `new-template-step-${index + 1}`, title: step.title, instructions: step.instructions,
@@ -340,7 +363,8 @@ const agent = {
   ownerUserId: persona === 'admin' ? userId : null,
   surfacePolicy: persona === 'personal-assistant' ? 'dm_only' : 'channel_and_dm',
   todosEnabled: true,
-  channelIds: [channelId],
+  // The first binding can be absent from the current reader's channel list.
+  channelIds: persona === 'admin' ? [makeUuid(962), channelId] : [channelId],
 } as unknown as AgentRecord
 
 declare global {
@@ -349,6 +373,7 @@ declare global {
       storageKey: string
       snapshot: () => Store
       requests: string[]
+      schedules: Record<string, unknown>[]
       reset: () => void
     }
   }
@@ -358,6 +383,7 @@ window.__todoFixture = {
   storageKey,
   snapshot: () => JSON.parse(localStorage.getItem(storageKey) ?? '{"todos":[],"templates":[]}') as Store,
   requests,
+  schedules,
   reset: () => { localStorage.removeItem(storageKey); store = seedStore(); saveStore() },
 }
 saveStore()

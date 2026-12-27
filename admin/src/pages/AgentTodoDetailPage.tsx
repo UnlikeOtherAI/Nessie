@@ -18,7 +18,6 @@ import {
   useUpdateAgentTodoStep,
   useUpdateAgentTodoTemplate,
 } from '../facades/agent-todos/hooks'
-import { useAgentTriggers } from '../facades/triggers/hooks'
 import { useChannels } from '../facades/channels/hooks'
 import { useApprovalRequests } from '../facades/approvals/hooks'
 import { useAuthSession } from '../providers/AuthSessionProvider'
@@ -53,11 +52,10 @@ const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
   const { pushToast } = useToasts()
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const { data: channels = [] } = useChannels()
-  const { privateHomeAvailable, runnableChannels } = todoChannels(agent, channels, todo?.visibility)
+  const { privateHomeAvailable, runnableChannels } = todoChannels(agent, channels, todo?.visibility ?? template?.visibility)
   const canManageTemplates = isOrganizationAdmin || privateHomeAvailable
   const canManageTemplate = template?.visibility === 'private' || isOrganizationAdmin
   const canSchedule = isOrganizationAdmin && holdsTriggers(agent)
-  const { data: triggers = [] } = useAgentTriggers(agent.id, canSchedule)
   const approvals = useApprovalRequests(Boolean(template))
   const createTemplate = useCreateAgentTodoTemplate()
   const updateTemplate = useUpdateAgentTodoTemplate()
@@ -211,13 +209,12 @@ const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
               canManageTemplates={canManageTemplate}
               canSchedule={canSchedule}
               agent={agent}
-              channels={channels}
+              channels={runnableChannels}
               onArchive={archive}
               onEdit={() => setEditorMode('template-edit')}
               onRefuseOwnerAction={refuseOwnerAction}
               proposal={proposalFor(approvals.data, template.id)}
               template={template}
-              trigger={triggers.find((trigger) => trigger.config.todoTemplateId === template.id)}
             />
             {editorMode === 'template-edit' || editorMode === 'create-from-template' ? (
               <TodoItemEditor

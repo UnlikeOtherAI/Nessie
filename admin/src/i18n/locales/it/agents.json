@@ -661,6 +661,7 @@
     "schedule": "la pianificazione",
     "scheduleCreateFailed": "Impossibile creare la pianificazione.",
     "scheduleChannel": "Canale",
+    "scheduleHoursError": "Inserisci meno di 100.000 ore. Dopo l’arrotondamento, l’intervallo deve essere di almeno un minuto.",
     "scheduleEveryHours": "Ogni (ore)",
     "scheduling": "Pianificazione…",
     "scheduledTriggerDescription": "Esegue questo modello di attività secondo la pianificazione ricorrente.",

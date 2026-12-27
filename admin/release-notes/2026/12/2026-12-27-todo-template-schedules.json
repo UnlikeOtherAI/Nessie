@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Schedule a to-do template in the channel you chose",
+  "changes": [
+    "The schedule now uses the channel shown in the form, even when another channel linked to the agent is unavailable.",
+    "If Nessie cannot check for an existing schedule, you can retry before creating one.",
+    "You can enter fractional hours, such as 1.5 for 90 minutes. Invalid intervals show an error beside the field."
+  ]
+}

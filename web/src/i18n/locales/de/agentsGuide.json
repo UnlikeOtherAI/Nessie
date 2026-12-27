@@ -605,7 +605,7 @@
     "items": [
       "<strong>Aufgabe aus Vorlage erstellen</strong> startet eine neue Aufgabe aus einer <strong>aktiven</strong> Vorlage. Eine Vorlage kann auch <strong>Entwurf</strong> oder <strong>Archiviert</strong> sein.",
       "<strong>Bearbeiten</strong> ändert die Vorlage. Sie wird beim Tippen gespeichert. <strong>Archivieren</strong> nimmt sie außer Betrieb.",
-      "<strong>Nach Zeitplan wiederholen</strong> führt sie alle paar Stunden aus. Wählen Sie den <strong>Kanal</strong> und <strong>Alle (Stunden)</strong> und drücken Sie dann auf <strong>Zeitplan erstellen</strong>. Organisationsinhaber und Administratoren können das tun.",
+      "<strong>Nach Zeitplan wiederholen</strong> führt sie alle paar Stunden aus. Wählen Sie den <strong>Kanal</strong> und <strong>Alle (Stunden)</strong> und drücken Sie dann auf <strong>Zeitplan erstellen</strong>. Organisationsinhaber und Administratoren können das tun. Prüfen Sie den ausgewählten Kanal. Geben Sie für einen Abstand von 90 Minuten 1,5 Stunden ein.",
       "Nur Organisationsinhaber und Administratoren können geteilte Vorlagen verwalten. Ihre privaten Vorlagen dürfen Sie selbst ändern.",
       "Ein Agent kann eine geteilte Vorlage vorschlagen. Sie zeigt <strong>vom Agenten vorgeschlagen</strong> und <strong>Genehmigung ausstehend</strong>, bis ein Administrator die Karte in der Unterhaltung beantwortet. Eine Vorlage, die er für Ihre private Arbeit vorschlägt, können Sie sofort nutzen."
     ]

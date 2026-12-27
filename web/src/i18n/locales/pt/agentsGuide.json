@@ -605,7 +605,7 @@
     "items": [
       "<strong>Criar tarefa a partir do modelo</strong> inicia uma tarefa nova a partir de um modelo <strong>Ativo</strong>. Um modelo também pode estar em <strong>Rascunho</strong> ou <strong>Arquivado</strong>.",
       "<strong>Editar</strong> altera o modelo. Guarda enquanto escreve. <strong>Arquivar</strong> retira-o.",
-      "<strong>Repetir de acordo com um agendamento</strong> executa-o a cada certo número de horas. Escolha o <strong>Canal</strong> e <strong>A cada (horas)</strong>, depois carregue em <strong>Criar agendamento</strong>. Os proprietários e administradores da organização podem fazer isto.",
+      "<strong>Repetir de acordo com um agendamento</strong> executa-o a cada certo número de horas. Escolha o <strong>Canal</strong> e <strong>A cada (horas)</strong>, depois carregue em <strong>Criar agendamento</strong>. Os proprietários e administradores da organização podem fazer isto. Verifique o canal selecionado. Para um intervalo de 90 minutos, introduza 1,5 horas.",
       "Só os proprietários e administradores da organização podem gerir modelos partilhados. Os seus modelos privados são seus para alterar.",
       "Um agente pode propor um modelo partilhado. Mostra <strong>proposto pelo agente</strong> e <strong>a aguardar aprovação</strong> até um administrador responder ao cartão na conversa. Um modelo que proponha para o seu trabalho privado pode ser usado de imediato."
     ]

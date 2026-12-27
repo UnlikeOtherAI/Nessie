@@ -661,6 +661,7 @@
     "schedule": "su programación",
     "scheduleCreateFailed": "No se pudo crear la programación.",
     "scheduleChannel": "Canal",
+    "scheduleHoursError": "Introduce menos de 100.000 horas. El intervalo redondeado debe ser de al menos un minuto.",
     "scheduleEveryHours": "Cada (horas)",
     "scheduling": "Programando…",
     "scheduledTriggerDescription": "Ejecuta esta plantilla de tarea según su programación recurrente.",

@@ -605,7 +605,7 @@
     "items": [
       "<strong>Loo mallist ülesanne</strong> alustab uut ülesannet <strong>Aktiivsest</strong> mallist. Mall võib olla ka <strong>Mustand</strong> või <strong>Arhiveeritud</strong>.",
       "<strong>Muuda</strong> muudab malli. See salvestub, kui kirjutad. <strong>Arhiveeri</strong> eemaldab malli kasutusest.",
-      "<strong>Korda ajastatult</strong> käivitab malli iga nii mitme tunni järel. Vali <strong>Kanal</strong> ja <strong>Iga (tundides)</strong>, seejärel vajuta <strong>Loo ajastus</strong>. Seda saavad teha organisatsiooni omanikud ja administraatorid.",
+      "<strong>Korda ajastatult</strong> käivitab malli iga nii mitme tunni järel. Vali <strong>Kanal</strong> ja <strong>Iga (tundides)</strong>, seejärel vajuta <strong>Loo ajastus</strong>. Seda saavad teha organisatsiooni omanikud ja administraatorid. Kontrolli valitud kanalit. 90-minutilise intervalli jaoks sisesta 1,5 tundi.",
       "Jagatud malle saavad hallata ainult organisatsiooni omanikud ja administraatorid. Sinu privaatsed mallid on sinu muuta.",
       "Agent võib pakkuda jagatud malli. See näitab <strong>agendi pakutud</strong> ja <strong>ootab kinnitust</strong>, kuni administraator vastab vestluse kaardile. Mall, mille ta pakub sinu privaatseks tööks, on kohe kasutatav."
     ]
