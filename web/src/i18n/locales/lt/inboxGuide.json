@@ -88,7 +88,7 @@
   "activity": {
     "title": "Nessie pokalbių pasivijimas",
     "items": [
-      "<strong>Gijos</strong> rodo jūsų sekamas atsakymų gijas. Punktas lieka meniu, net kai neskaitytų nėra.",
+      "<strong>Gijos</strong> rodo jūsų sekamas atsakymų gijas. Punktas lieka meniu, net kai neskaitytų nėra. Nauji pranešimai nenutraukia redagavimo. Jei sąrašo įkelti nepavyksta, galite bandyti dar kartą.",
       "Eilutė atsiranda kiekvienam projektui su neskaitytomis žinutėmis ir <strong>Tiesioginiams</strong> bei <strong>Bendriems</strong> kanalams. Ji dingsta viską perskaičius.",
       "Kompiuteryje pasirinkite kanalą su neskaitytomis žinutėmis, kad pamatytumėte naujausios žinutės peržiūrą. Peržiūra užsiveria, kai pažymite kanalą kaip perskaitytą arba paslepiate jį filtru.",
       "Dešiniuoju spustelėjimu ar ilgu palietimu eilutę pažymėkite skaityta."

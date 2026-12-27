@@ -109,6 +109,20 @@ try {
       if (state === 'error') await page.getByRole('button', { name: 'Retry', exact: true }).waitFor()
       await page.screenshot({ path: resolve(artifacts, `feedback-${state}-${width}.png`), fullPage: true })
     }
+    await page.goto(`${ADMIN_URL}/e2e/index-consistency/index.html?surface=threads&state=retry&limit=10`)
+    await page.getByRole('button', { name: 'Retry', exact: true }).click()
+    await page.getByText('Conversation 1', { exact: true }).waitFor()
+    if (width === 1440) {
+      const filter = page.getByRole('switch', { name: 'Unread only', exact: true })
+      await page.getByRole('button', { name: 'Next page', exact: true }).click()
+      await page.getByText('Conversation 11', { exact: true }).waitFor()
+      await filter.click()
+      await page.getByText('No unread threads', { exact: true }).waitFor()
+      await filter.click()
+      await page.getByText('Conversation 1', { exact: true }).waitFor()
+      assert.deepEqual(Object.fromEntries(new URL(page.url()).searchParams),
+        { surface: 'threads', state: 'retry', limit: '10' })
+    }
     await page.goto(`${ADMIN_URL}/e2e/index-consistency/index.html?surface=keyboard`)
     await page.getByRole('switch', { name: 'Activate', exact: true }).focus()
     await page.keyboard.press('Enter')

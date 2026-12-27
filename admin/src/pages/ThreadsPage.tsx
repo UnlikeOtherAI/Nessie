@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { ActivityBody, ActivityList } from '../lib/interface/catalogue.generated'
 import { ScreenSlots } from '../components/shared/interface/ScreenSlots'
-import { Skeleton } from '../components/primitives/Skeleton'
+import { QueryState } from '../components/shared/QueryState'
 import { userDisplayLabel } from '../lib/user-display-label'
 import { useRedirect } from '../navigation/redirect'
 import { useOpenRoute } from '../navigation/useOpenRoute'
@@ -73,15 +73,18 @@ export const ThreadsPage = () => {
           list: (
             <div className="min-h-0 flex-1 overflow-y-auto p-4" ref={listViewport}>
               <ScreenSlots layout={ActivityBody}>{{
-                status: <>
-                  {activity.isLoading ? <Skeleton className="py-8" label={t('threads.loading')} variant="feed" /> : null}
-                  {activity.isError ? <div className="py-8 text-center text-[color:var(--danger-text)]">{t('threads.loadError')}</div> : null}
-                  {!activity.isLoading && !activity.isError && items.length === 0 ? (
-                    <div className="py-8 text-center text-[color:var(--tx3)]">
-                      {unreadOnly ? t('threads.noUnread') : t('threads.empty')}
-                    </div>
-                  ) : null}
-                </>,
+                status: (
+                  <QueryState
+                    emptyLabel={unreadOnly ? t('threads.noUnread') : t('threads.empty')}
+                    errorLabel={t('threads.loadError')}
+                    isEmpty={items.length === 0}
+                    loadingLabel={t('threads.loading')}
+                    loadingVariant="feed"
+                    query={activity}
+                  >
+                    {() => null}
+                  </QueryState>
+                ),
                 items: (
                   <div className="grid gap-5">
                     {me ? items.map((item, index) => (

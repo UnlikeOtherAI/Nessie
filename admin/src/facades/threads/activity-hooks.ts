@@ -1,14 +1,13 @@
 import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
-import { useMemo } from 'react'
 import { withQueryParams } from '../../lib/url'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { usePagedList } from '../pagination/usePagedList'
-import { createCoalescedRefresh, refreshLiveQueries } from '../realtime/coalesced-refresh'
+import { refreshLiveQueries } from '../realtime/coalesced-refresh'
 import { useEventStream } from '../realtime/event-stream'
 import { threadKeys } from './keys'
 import { channelKeys } from '../channels/keys'
-import { invalidateThreadReadProjections } from './read-invalidation'
+import { invalidateThreadReadProjections, refreshThreadActivity } from './read-invalidation'
 
 export type ThreadActivity = {
   rootMessageId: string
@@ -131,9 +130,6 @@ const UNREAD_MESSAGE_EVENTS = new Set(['message.deleted', 'message.new', 'messag
 export const useThreadActivityEvents = (): void => {
   const queryClient = useQueryClient()
   const { token } = useAuthSession()
-  const refreshActivity = useMemo(() => createCoalescedRefresh(
-    () => queryClient.resetQueries({ queryKey: threadKeys.activityRoot }),
-  ), [queryClient])
 
   useEventStream({
     enabled: Boolean(token),
@@ -148,12 +144,8 @@ export const useThreadActivityEvents = (): void => {
           return
         }
         invalidateThreadReadProjections(queryClient, read.threadId, read.rootMessageId)
-        refreshLiveQueries(queryClient, {
-          predicate: (query) => query.queryKey.length > 3,
-          queryKey: threadKeys.activityRoot,
-        })
         if (!read.rootMessageId || read.refreshReadState) {
-          refreshActivity()
+          refreshThreadActivity(queryClient)
           return
         }
         let needsRefresh = false
@@ -164,7 +156,11 @@ export const useThreadActivityEvents = (): void => {
           if (next === cached) needsRefresh ||= cached !== undefined
           else queryClient.setQueryData(key, next)
         }
-        if (needsRefresh) refreshLiveQueries(queryClient, { queryKey: threadKeys.activityRoot })
+        if (needsRefresh) refreshThreadActivity(queryClient)
+        else refreshLiveQueries(queryClient, {
+          predicate: (query) => query.queryKey.length > threadKeys.activity().length,
+          queryKey: threadKeys.activityRoot,
+        })
         return
       }
       if (INBOX_SSE_EVENTS.has(frame.event)) {
@@ -172,7 +168,7 @@ export const useThreadActivityEvents = (): void => {
         if (frame.event === 'channel.read' || frame.event === 'unread.updated') refreshLiveQueries(queryClient, filters)
         else void queryClient.invalidateQueries(filters)
       }
-      if (ACTIVITY_EVENTS.has(frame.event)) refreshActivity()
+      if (ACTIVITY_EVENTS.has(frame.event)) refreshThreadActivity(queryClient)
       if (UNREAD_MESSAGE_EVENTS.has(frame.event)) {
         refreshLiveQueries(queryClient, { queryKey: threadKeys.unreadMessages })
       }

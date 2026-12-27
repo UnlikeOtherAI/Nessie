@@ -88,7 +88,7 @@
   "activity": {
     "title": "Dobehnutie konverzácií v Nessie",
     "items": [
-      "<strong>Vlákna</strong> obsahujú vlákna odpovedí, ktoré sledujete. V ponuke zostávajú, aj keď nič nie je neprečítané.",
+      "<strong>Vlákna</strong> obsahujú vlákna odpovedí, ktoré sledujete. V ponuke zostávajú, aj keď nič nie je neprečítané. Nové upozornenia neprerušia úpravy. Ak sa zoznam nenačíta, môžete to skúsiť znova.",
       "Riadok sa zobrazí pre každý projekt s neprečítanými správami a pre kanály <strong>Priame</strong> a <strong>Zdieľané</strong>. Keď v ňom všetko prečítate, zmizne.",
       "Na počítači vyberte kanál s neprečítanými správami. Zobrazí sa náhľad poslednej správy. Náhľad sa zatvorí, keď kanál označíte ako prečítaný alebo ho skryjete filtrom.",
       "Pravým tlačidlom alebo podržaním označíte riadok ako prečítaný."

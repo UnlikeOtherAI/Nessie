@@ -88,7 +88,7 @@
   "activity": {
     "title": "Nessie sarunu panākšana",
     "items": [
-      "<strong>Pavedieni</strong> rāda atbilžu pavedienus, kuriem sekojat. Tas paliek izvēlnē arī tad, ja nekā nelasīta nav.",
+      "<strong>Pavedieni</strong> rāda atbilžu pavedienus, kuriem sekojat. Tas paliek izvēlnē arī tad, ja nekā nelasīta nav. Jauni paziņojumi nepārtrauc rediģēšanu. Ja saraksts netiek ielādēts, varat mēģināt vēlreiz.",
       "Katram projektam ar nelasītām ziņām, kā arī <strong>Tiešajiem</strong> un <strong>Koplietotajiem</strong> kanāliem parādās rinda. Tā pazūd, kad viss izlasīts.",
       "Datorā atlasiet kanālu ar nelasītiem ziņojumiem, lai priekšskatītu jaunāko ziņojumu. Priekšskatījums aizveras, kad atzīmējat kanālu kā lasītu vai paslēpjat to ar filtru.",
       "Ar labo klikšķi vai ilgu piespiedienu atzīmējiet rindu kā lasītu."

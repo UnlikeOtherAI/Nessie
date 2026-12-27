@@ -7,7 +7,7 @@ const ticketWork = (threadId?: string) => ['threads', threadId, 'ticket-work'] a
 
 export const threadKeys = {
   // The unread/activity projection across every thread. Read-marker writes
-  // patch their one cached card; other activity changes reset this key because
+  // patch their one cached card; other activity changes refresh this key because
   // they can move records across keyset page boundaries.
   activityRoot: ['threads', 'activity'] as const,
   activity: (unreadOnly = false) =>

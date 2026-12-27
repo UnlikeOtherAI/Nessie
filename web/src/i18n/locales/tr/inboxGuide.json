@@ -88,7 +88,7 @@
   "activity": {
     "title": "Nessie konuşmalarına yetişme",
     "items": [
-      "<strong>İleti dizileri</strong> takip ettiğiniz yanıt dizilerini listeler. Okunmamış olmasa da menüde kalır.",
+      "<strong>İleti dizileri</strong> takip ettiğiniz yanıt dizilerini listeler. Okunmamış olmasa da menüde kalır. Yeni bildirimler düzenlemelerinizi kesintiye uğratmaz. Liste yüklenmezse yeniden deneyebilirsiniz.",
       "Okunmamış mesajı olan her proje ile <strong>Doğrudan</strong> ve <strong>Paylaşılan</strong> kanallar için bir satır görünür. Hepsini okuyunca kaybolur.",
       "Bilgisayarda, son mesajın önizlemesini görmek için okunmamış mesajlar içeren bir kanal seçin. Kanalı okundu olarak işaretlediğinizde veya filtreyle gizlediğinizde önizleme kapanır.",
       "Satırı okundu yapmak için sağ tıklayın veya uzun basın."

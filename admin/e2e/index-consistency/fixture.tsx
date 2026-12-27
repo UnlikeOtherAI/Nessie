@@ -80,6 +80,7 @@ const calls: Array<{ method: string; path: string; body?: unknown }> = []
 let failWrite = true
 let activation = 0
 let openCount = 0
+let failActivity = state === 'retry'
 const page = (path: string) => {
   calls.push({ method: 'GET', path })
   if (state === 'error') throw new ApiClientError('Unavailable', 'UNAVAILABLE', 503)
@@ -90,8 +91,15 @@ const page = (path: string) => {
   if (path.includes('/messages')) return { data: [], meta: { hasMore: false } }
   const hasMore = offset + limit < count
   const meta = { total: count, hasMore, nextCursor: hasMore ? String(offset + limit) : null, prevCursor: null }
-  if (path.startsWith('/api/v1/messaging/threads/activity')) return {
-    data: { items: activity.slice(offset, offset + limit), hasMore, nextCursor: meta.nextCursor, unreadTotal: 0 }, meta,
+  if (path.startsWith('/api/v1/messaging/threads/activity')) {
+    if (failActivity) {
+      failActivity = false
+      throw new ApiClientError('Unavailable', 'UNAVAILABLE', 503)
+    }
+    if (query.get('unread') === 'true') return {
+      data: { items: [], hasMore: false, unreadTotal: 0 }, meta: { total: 0, hasMore: false },
+    }
+    return { data: { items: activity.slice(offset, offset + limit), hasMore, nextCursor: meta.nextCursor, unreadTotal: 0 }, meta }
   }
   if (path.startsWith('/api/v1/comms/hubspot-sync')) return {
     data: { items: syncItems.slice(offset, offset + limit), nextCursor: meta.nextCursor }, meta,
