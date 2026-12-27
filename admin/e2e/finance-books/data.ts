@@ -39,7 +39,7 @@ export const makeBooksUiFixture = (mode = 'ready', organizationRole = 'member') 
       status: 'connected', canDisconnect: false, canReconnect: true, canRefreshCapabilities: false,
       lastConnectedAt: null, errorMessage: null }],
   })
-  if (mode === 'configured' || mode === 'retired') setup.binding = {
+  if (mode === 'configured' || mode === 'retired' || mode === 'retireRefused') setup.binding = {
     generationId: BOOKS_GENERATION, connectionId: BOOKS_CONNECTION, nativeBooksId: BOOKS_ID,
     acceptedAt: '2026-11-08T00:00:00Z', retiredAt: mode === 'retired' ? '2026-11-08T01:00:00Z' : null }
   if (mode === 'homonyms') {
@@ -94,6 +94,8 @@ export const makeBooksUiFixture = (mode = 'ready', organizationRole = 'member') 
         return value }
       const retireId = source(path, '/retire')
       if (retireId) {
+        if (state.mode === 'retireRefused')
+          throw new ApiClientError('Synthetic retirement conflict', 'FINANCE_BOOKS_GENERATION_CONFLICT', 409)
         const current = setups.get(retireId)!
         current.binding!.retiredAt = new Date().toISOString()
         return { binding: structuredClone(current.binding), replayed: false, financialReadEnabled: false }

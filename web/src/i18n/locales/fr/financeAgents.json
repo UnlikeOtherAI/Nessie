@@ -61,7 +61,8 @@
       "Cochez <strong>Je confirme que tous les enregistrements de ventes concernés dans cette comptabilité Xero appartiennent à cette équipe Nessie.</strong> Choisissez <strong>Enregistrer la déclaration</strong>, puis <strong>Confirmer l’appartenance</strong>."
     ],
     "after": [
-      "Une seule équipe Nessie sur une installation peut détenir les mêmes comptes Xero. <strong>Retirer la déclaration</strong> y met fin ; l’historique est conservé."
+      "Une seule équipe Nessie sur une installation peut détenir les mêmes comptes Xero. <strong>Retirer la déclaration</strong> y met fin ; l’historique est conservé.",
+      "Si la déclaration change, la fenêtre de confirmation se ferme. Vérifiez la déclaration en cours avant de réessayer."
     ]
   },
   "cfo": {

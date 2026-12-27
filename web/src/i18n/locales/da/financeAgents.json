@@ -61,7 +61,8 @@
       "Sæt kryds i <strong>Jeg bekræfter, at alle relevante salgsposter i disse Xero-bøger hører til dette Nessie-team.</strong> Vælg <strong>Gem erklæring</strong>, og derefter <strong>Bekræft ejerskab</strong>."
     ],
     "after": [
-      "Kun ét Nessie-team på en installation kan have de samme Xero-bøger. <strong>Træk erklæringen tilbage</strong> afslutter den; historikken bevares."
+      "Kun ét Nessie-team på en installation kan have de samme Xero-bøger. <strong>Træk erklæringen tilbage</strong> afslutter den; historikken bevares.",
+      "Hvis erklæringen ændres, lukker bekræftelsesvinduet. Gennemgå den aktuelle erklæring, før du prøver igen."
     ]
   },
   "cfo": {

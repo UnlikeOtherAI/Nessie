@@ -61,7 +61,8 @@
       "Vendosni shenjën te <strong>Konfirmoj se të gjitha regjistrimet përkatëse të shitjeve në këta libra Xero i takojnë këtij ekipi Nessie.</strong> Zgjidhni <strong>Ruaj deklaratën</strong>, pastaj <strong>Konfirmo pronësinë</strong>."
     ],
     "after": [
-      "Vetëm një ekip Nessie në një instalim mund të mbajë të njëjtët libra Xero. <strong>Hiq deklaratën</strong> e mbyll atë; historia ruhet."
+      "Vetëm një ekip Nessie në një instalim mund të mbajë të njëjtët libra Xero. <strong>Hiq deklaratën</strong> e mbyll atë; historia ruhet.",
+      "Nëse deklarata ndryshon, dritarja e konfirmimit mbyllet. Kontrolloni deklaratën aktuale përpara se të provoni sërish."
     ]
   },
   "cfo": {

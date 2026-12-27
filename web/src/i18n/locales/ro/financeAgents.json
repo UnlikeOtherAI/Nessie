@@ -61,7 +61,8 @@
       "Bifați <strong>Confirm că toate înregistrările de vânzări relevante din aceste registre Xero aparțin acestei echipe Nessie.</strong> Alegeți <strong>Salvați declarația</strong>, apoi <strong>Confirmați proprietatea</strong>."
     ],
     "after": [
-      "Doar o echipă Nessie dintr-o instalare poate deține aceleași registre Xero. <strong>Retrageți declarația</strong> o încheie; istoricul se păstrează."
+      "Doar o echipă Nessie dintr-o instalare poate deține aceleași registre Xero. <strong>Retrageți declarația</strong> o încheie; istoricul se păstrează.",
+      "Dacă declarația se modifică, fereastra de confirmare se închide. Verificați declarația curentă înainte de a încerca din nou."
     ]
   },
   "cfo": {

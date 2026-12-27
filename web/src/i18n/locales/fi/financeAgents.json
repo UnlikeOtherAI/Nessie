@@ -61,7 +61,8 @@
       "Rastita <strong>Vahvistan, että kaikki tämän Xero-kirjan asiaankuuluvat myyntitiedot kuuluvat tälle Nessie-tiimille.</strong> Valitse <strong>Tallenna ilmoitus</strong> ja sitten <strong>Vahvista omistajuus</strong>."
     ],
     "after": [
-      "Vain yksi Nessie-tiimi asennuksessa voi omistaa samat Xero-kirjat. <strong>Peruuta ilmoitus</strong> lopettaa sen, ja historia säilyy."
+      "Vain yksi Nessie-tiimi asennuksessa voi omistaa samat Xero-kirjat. <strong>Peruuta ilmoitus</strong> lopettaa sen, ja historia säilyy.",
+      "Jos ilmoitus muuttuu, vahvistusikkuna sulkeutuu. Tarkista nykyinen ilmoitus ennen kuin yrität uudelleen."
     ]
   },
   "cfo": {

@@ -61,7 +61,8 @@
       "Setzen Sie den Haken bei <strong>Ich bestätige, dass alle relevanten Verkaufsdatensätze in dieser Xero-Buchhaltung zu diesem Nessie-Team gehören.</strong> Wählen Sie <strong>Erklärung speichern</strong> und danach <strong>Zugehörigkeit bestätigen</strong>."
     ],
     "after": [
-      "Auf einer Installation kann nur ein Nessie-Team dieselben Xero-Bücher halten. <strong>Erklärung außer Kraft setzen</strong> beendet sie; der Verlauf bleibt erhalten."
+      "Auf einer Installation kann nur ein Nessie-Team dieselben Xero-Bücher halten. <strong>Erklärung außer Kraft setzen</strong> beendet sie; der Verlauf bleibt erhalten.",
+      "Wenn sich die Erklärung ändert, schließt sich das Bestätigungsfenster. Prüfen Sie die aktuelle Erklärung, bevor Sie es erneut versuchen."
     ]
   },
   "cfo": {

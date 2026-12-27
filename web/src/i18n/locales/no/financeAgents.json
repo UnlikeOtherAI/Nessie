@@ -61,7 +61,8 @@
       "Kryss av for <strong>Jeg bekrefter at alle relevante salgsposter i disse Xero-regnskapene tilhører dette Nessie-teamet.</strong> Velg <strong>Lagre erklæring</strong>, deretter <strong>Bekreft eierskap</strong>."
     ],
     "after": [
-      "Bare ett Nessie-team på en installasjon kan ha de samme Xero-regnskapene. <strong>Avslutt erklæring</strong> avslutter den; historikken beholdes."
+      "Bare ett Nessie-team på en installasjon kan ha de samme Xero-regnskapene. <strong>Avslutt erklæring</strong> avslutter den; historikken beholdes.",
+      "Hvis erklæringen endres, lukkes bekreftelsesvinduet. Gå gjennom den gjeldende erklæringen før du prøver igjen."
     ]
   },
   "cfo": {

@@ -93,6 +93,16 @@ try {
       assert.equal(await page.evaluate(() => window.__financeBooksFixture.state.calls
         .filter(call => call.method === 'PUT').length), 1)
       await take(page, viewport.width, 'configured')
+      await page.evaluate(() => { window.__financeBooksFixture.state.mode = 'retireRefused' })
+      await setup.getByRole('button', { name: copy.retire, exact: true }).click()
+      await dialog.getByRole('button', { name: copy.retire, exact: true }).click()
+      await setup.getByText(copy.errors.bindingChanged, { exact: true }).waitFor()
+      await setup.getByRole('button', { name: copy.checkAgain, exact: true }).click()
+      await setup.getByText(copy.configured, { exact: true }).waitFor()
+      assert.equal(await dialog.count(), 0)
+      assert.equal(await page.evaluate(() => window.__financeBooksFixture.state.calls
+        .filter(call => call.path.endsWith('/retire')).length), 1)
+      await page.evaluate(() => { window.__financeBooksFixture.state.mode = 'configured' })
       await setup.getByRole('button', { name: copy.retire, exact: true }).click()
       await page.getByRole('dialog').getByRole('button', { name: copy.retire, exact: true }).click()
       await setup.getByText(copy.retired, { exact: true }).waitFor()

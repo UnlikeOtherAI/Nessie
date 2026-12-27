@@ -61,7 +61,8 @@
       "Marque <strong>Confirmo que todos os registos de vendas relevantes nestes livros do Xero pertencem a esta equipa do Nessie.</strong> Escolha <strong>Guardar declaração</strong> e depois <strong>Confirmar propriedade</strong>."
     ],
     "after": [
-      "Só uma equipa do Nessie numa instalação pode ter os mesmos livros do Xero. <strong>Retirar declaração</strong> termina-a; o histórico fica guardado."
+      "Só uma equipa do Nessie numa instalação pode ter os mesmos livros do Xero. <strong>Retirar declaração</strong> termina-a; o histórico fica guardado.",
+      "Se a declaração mudar, a janela de confirmação fecha-se. Reveja a declaração atual antes de voltar a tentar."
     ]
   },
   "cfo": {

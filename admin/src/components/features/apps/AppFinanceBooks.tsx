@@ -113,7 +113,6 @@ const BooksConnection = ({ connectionId, connectionLabel, disambiguate, identity
 export function useBooksControls(connectionId: string, identity: string) {
   const { query, prepare, configure, retire } = useFinanceBooks(connectionId, identity, true)
   const [preparation, setPreparation] = useState<FinanceBooksPreparation | null>(null)
-  const [retireOpen, setRetireOpen] = useState(false)
   const [readAfter, setReadAfter] = useState(0)
   const [completedProposal, setCompletedProposal] = useState<string>()
   const error = configure.error ?? retire.error ?? prepare.error ?? query.error
@@ -127,7 +126,7 @@ export function useBooksControls(connectionId: string, identity: string) {
   const policyDenied = reason === 'books.errors.viewDenied' || reason === 'books.errors.adminDenied'
   const accountRepair = ['connectionMissing', 'connectionInactive', 'booksMissing', 'credentialMissing',
     'credentialRejected', 'providerDenied', 'booksNotAuthorized'].some(code => reason === 'books.errors.' + code)
-  return { prepare, configure, retire, preparation, setPreparation, retireOpen, setRetireOpen, completedProposal,
+  return { prepare, configure, retire, preparation, setPreparation, completedProposal,
     setCompletedProposal, error, setup, reload, busy, reason, policyDenied, accountRepair }
 }
 
@@ -137,7 +136,7 @@ const BooksControls = ({ connectionId, connectionLabel, disambiguate, identity, 
   onPolicy: () => void; onOpenAccounts: () => void; proposalId?: string | undefined
 }) => {
   const { t } = useTranslation('apps')
-  const { prepare, configure, retire, preparation, setPreparation, retireOpen, setRetireOpen, completedProposal,
+  const { prepare, configure, retire, preparation, setPreparation, completedProposal,
     setCompletedProposal, error, setup, reload, busy, reason, policyDenied, accountRepair,
   } = useBooksControls(connectionId, identity)
   if (error) return <div className="grid gap-3" role="alert">
@@ -151,7 +150,7 @@ const BooksControls = ({ connectionId, connectionLabel, disambiguate, identity, 
     </div>
   </div>
   if (!setup) return <p role="status">{t('books.checking')}</p>
-  const active = setup.binding && !setup.binding.retiredAt
+  const active = setup.binding?.retiredAt === null ? setup.binding : null
   return <div className="grid gap-4">
     <AppFinanceBooksSource connectionLabel={connectionLabel} disambiguate={disambiguate}
       setup={setup} teamName={teamName} />
@@ -164,20 +163,29 @@ const BooksControls = ({ connectionId, connectionLabel, disambiguate, identity, 
       : null}
     {!setup.canAdmin ? <div className="grid gap-2"><p>{t('books.errors.adminDenied')}</p>
       <button className="admin-button admin-button-secondary" onClick={onPolicy} type="button">{t('books.accessRules')}</button>
-    </div> : active ? <>
-      <button className="admin-button admin-button-secondary justify-self-start" onClick={() => setRetireOpen(true)}
-        type="button">{t('books.retire')}</button>
-      <ConfirmDialog body={<div data-nessie-private>{t('books.retireBody', { books: setup.books.name, team: teamName })}</div>}
-        cancelLabel={t('books.cancel')}
-        confirmLabel={t('books.retire')} destructive onCancel={() => setRetireOpen(false)} open={retireOpen}
-        onConfirm={() => retire.mutate({ contractVersion: 1, generationId: setup.binding!.generationId },
-          { onSuccess: () => { setRetireOpen(false); reload() } })}
-        pending={retire.isPending} title={t('books.retireTitle')} />
-    </> : preparation ? <AppFinanceBooksDeclaration busy={busy} connectionLabel={connectionLabel}
+    </div> : active ? <RetireDeclaration key={active.generationId} books={setup.books.name} team={teamName}
+      onConfirm={() => retire.mutate({ contractVersion: 1, generationId: active.generationId }, { onSuccess: reload })}
+      pending={retire.isPending} />
+      : preparation ? <AppFinanceBooksDeclaration busy={busy} connectionLabel={connectionLabel}
       disambiguate={disambiguate}
       key={preparation.preparationId} onCancel={() => setPreparation(null)} onConfirm={input =>
         configure.mutate(input, { onSuccess: reload })} preparation={preparation} teamName={teamName} />
       : <button className="admin-button admin-button-primary justify-self-start" disabled={busy}
         onClick={() => prepare.mutate(undefined, { onSuccess: setPreparation })} type="button">{t('books.review')}</button>}
   </div>
+}
+
+/** A failed read or a replacement declaration ends the review, even when the names stay the same. */
+const RetireDeclaration = ({ books, team, onConfirm, pending }: {
+  books: string; team: string; onConfirm: () => void; pending: boolean
+}) => {
+  const { t } = useTranslation('apps')
+  const [open, setOpen] = useState(false)
+  return <>
+    <button className="admin-button admin-button-secondary justify-self-start" disabled={pending}
+      onClick={() => setOpen(true)} type="button">{t('books.retire')}</button>
+    <ConfirmDialog body={<div data-nessie-private>{t('books.retireBody', { books, team })}</div>}
+      cancelLabel={t('books.cancel')} confirmLabel={t('books.retire')} destructive onCancel={() => setOpen(false)}
+      onConfirm={onConfirm} open={open} pending={pending} title={t('books.retireTitle')} />
+  </>
 }

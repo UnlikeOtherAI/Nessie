@@ -61,7 +61,8 @@
       "Označite <strong>Potvrđujem da sve relevantne prodajne evidencije u ovim Xero knjigama pripadaju ovom Nessie timu.</strong> Izaberite <strong>Sačuvaj izjavu</strong>, zatim <strong>Potvrdi vlasništvo</strong>."
     ],
     "after": [
-      "Samo jedan Nessie tim na instalaciji može držati iste Xero knjige. <strong>Ukini izjavu</strong> je završava; historija se čuva."
+      "Samo jedan Nessie tim na instalaciji može držati iste Xero knjige. <strong>Ukini izjavu</strong> je završava; historija se čuva.",
+      "Ako se izjava promijeni, prozor za potvrdu se zatvara. Pregledajte trenutnu izjavu prije nego što pokušate ponovo."
     ]
   },
   "cfo": {

@@ -1,5 +1,13 @@
 # Xero books ownership configuration
 
+In the local web fixture at `/e2e/finance-books/index.html?mode=retireRefused`,
+choose **Retire declaration** and confirm. The mock refuses the request.
+Choose **Check again**. The saved declaration should reappear with no open
+dialog and no second retirement request. A background read that replaces the
+declaration must also close an open confirmation, even if the books and team
+names stay the same. The component suite exercises this by replacing the
+generation while the dialog is open.
+
 This is configuration for the separate optional W07c Xero connector track.
 Xero is a functional reference for native Nessie Finance; this declaration is
 not a prerequisite for native drafts, invoices, settlements or forecasts. It

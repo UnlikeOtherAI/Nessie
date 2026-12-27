@@ -61,7 +61,8 @@
       "Hakaðu í <strong>Ég staðfesti að öll viðeigandi sölugögn í þessu Xero-bókhaldi tilheyri þessu Nessie-teymi.</strong> Veldu <strong>Vista yfirlýsingu</strong>, og svo <strong>Staðfesta eignarhald</strong>."
     ],
     "after": [
-      "Aðeins eitt Nessie-teymi í uppsetningu getur átt sama Xero-bókhald. <strong>Afturkalla yfirlýsingu</strong> lýkur henni; sagan er geymd."
+      "Aðeins eitt Nessie-teymi í uppsetningu getur átt sama Xero-bókhald. <strong>Afturkalla yfirlýsingu</strong> lýkur henni; sagan er geymd.",
+      "Ef yfirlýsingin breytist lokast staðfestingarglugginn. Farðu yfir gildandi yfirlýsingu áður en þú reynir aftur."
     ]
   },
   "cfo": {
