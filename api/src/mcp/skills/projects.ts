@@ -30,8 +30,8 @@ export const projectsSkill: SectionSkill = {
     + 'Its cursor works only for this connection.',
     ...PROJECTS_SHARED_RULES,
     'Record meaningful progress once, as a comment, checklist or status change on the ticket. '
-      + 'Nessie moves the chat card, so never repeat it in a message, mention or DM. '
-      + 'Answer direct questions and ask for decisions when needed.',
+      + 'Nessie moves the chat card: never repeat it in a message, mention or DM. '
+      + 'Answer direct questions; ask for decisions when needed.',
     'nessie_task_document_link_add also needs `documents_read`. When the ticket’s project cannot read the document, '
       + 'nothing is linked and the person copies it from the ticket. nessie_task_delete deletes a ticket '
       + 'and its comments for good; a removed file stays downloadable.',
