@@ -37,7 +37,7 @@
         "Puteți părăsi pagina în timpul importului. Dacă pierdeți accesul la echipă, importul se oprește. Rândurile deja importate rămân în tabel."
       ],
       "after": [
-        "Când se termină importul, verificați câte rânduri au fost importate sau au fost omise, apoi alegeți <strong>Deschideți tabelul</strong>. Dacă previzualizarea, tabelul de destinație sau progresul importului nu se încarcă, încercați din nou. Nu va începe un al doilea import."
+        "Dacă spațiile de documente sau fișierele din ele nu se încarcă, încearcă din nou în aceeași fereastră de selecție. Când se termină importul, verificați câte rânduri au fost importate sau au fost omise, apoi alegeți <strong>Deschideți tabelul</strong>. Dacă previzualizarea, tabelul de destinație sau progresul importului nu se încarcă, încercați din nou. Nu va începe un al doilea import."
       ]
     },
     "retryImport": {

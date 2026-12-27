@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Find files across all your document spaces when importing a table",
+  "changes": [
+    "Choose from Documents now lists all accessible spaces. Switching spaces clears the previous files and any error from that space.",
+    "If the spaces or files fail to load, try again in the picker. If there’s nothing to import, the picker says so."
+  ]
+}

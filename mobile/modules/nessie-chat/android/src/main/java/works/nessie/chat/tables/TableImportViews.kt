@@ -113,18 +113,33 @@ private fun TableImportSteps(
             )
         }
         TableImportStage.Documents -> {
-            TableStack {
-                NessieFormField(session.tables("transfer.import.source.space")) {
-                    NessieSelect(
-                        session.tables("transfer.import.source.space"), model.spaceId.ifEmpty { null },
-                        { scope.launch { model.chooseSpace(it) } },
-                        model.spaces.map { NessieOption(it.id, it.name) },
-                    )
+            val directory = model.directory
+            if (directory.spaces.isNotEmpty()) {
+                TableStack {
+                    NessieFormField(session.tables("transfer.import.source.space")) {
+                        NessieSelect(
+                            session.tables("transfer.import.source.space"), directory.spaceId,
+                            { scope.launch { model.browse(it) } },
+                            directory.spaces.map { NessieOption(it.id, it.title) },
+                        )
+                    }
                 }
             }
-            if (model.documents.isNotEmpty()) {
-                NessieSection(title = session.tables("transfer.import.source.document")) {
-                    model.documents.forEach { document ->
+            val failure = directory.failure
+            when {
+                directory.pending != null -> NessieSpinner()
+                failure != null -> NessiePageMargin {
+                    val spaceId = directory.spaceId
+                    NessieErrorState(
+                        failure, layout = NessieStateLayout.Inline,
+                        onRetry = { scope.launch { model.browse(spaceId) } },
+                    )
+                }
+                directory.documents.isEmpty() -> NessieEmptyState(
+                    session.tables("importPicker.empty"), icon = NessieIconName.FileText,
+                )
+                else -> NessieSection(title = session.tables("transfer.import.source.document")) {
+                    directory.documents.forEach { document ->
                         NessieListRow(
                             document.title,
                             leading = NessieRowLeading.Icon(NessieIconName.FileText, NessieTone.Neutral),

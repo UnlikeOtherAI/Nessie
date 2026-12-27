@@ -411,6 +411,7 @@ check(
   "a removed column that can be restored")
 check(history.entries[5].kind == .importRows && history.entries[5].rowCount == 120, "an import")
 check(history.entries[6].kind == .tableCreate && history.entries[6].actor.kind == "system", "who made the table")
+checkImportDirectory()
 let proposal = try decoder.decode(TableImportProposal.self, from: fixture("import-proposal"))
 check(proposal.sheets == ["Venues", "Notes"] && proposal.sheet == "Venues", "a workbook's sheets and the one read")
 check(proposal.columns.map(\.key) == ["seats", "kind", "price"] && proposal.columns.map(\.source) == [0, 1, 2], "the columns a file holds")

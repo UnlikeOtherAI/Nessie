@@ -37,7 +37,7 @@
         "Mund të largoheni nga faqja gjatë importit. Nëse humbni qasjen te ekipi, importi ndalet. Rreshtat e importuar tashmë mbeten në tabelë."
       ],
       "after": [
-        "Kur importi të përfundojë, kontrolloni sa rreshta u importuan ose u kapërcyen, pastaj zgjidhni <strong>Hap tabelën</strong>. Nëse pamja paraprake, tabela e destinacionit ose ecuria e importit nuk ngarkohet, provoni përsëri. Kjo nuk nis një import të dytë."
+        "Nëse hapësirat e dokumenteve ose skedarët në to nuk ngarkohen, provoni sërish në të njëjtën dritare përzgjedhjeje. Kur importi të përfundojë, kontrolloni sa rreshta u importuan ose u kapërcyen, pastaj zgjidhni <strong>Hap tabelën</strong>. Nëse pamja paraprake, tabela e destinacionit ose ecuria e importit nuk ngarkohet, provoni përsëri. Kjo nuk nis një import të dytë."
       ]
     },
     "retryImport": {

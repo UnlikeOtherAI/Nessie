@@ -37,7 +37,7 @@
         "Kol vyksta importavimas, galite išeiti iš puslapio. Jei neteksite prieigos prie komandos, importavimas sustos. Jau importuotos eilutės liks lentelėje."
       ],
       "after": [
-        "Kai importavimas baigtas, patikrinkite, kiek eilučių importuota arba praleista, tada pasirinkite <strong>Atidaryti lentelę</strong>. Jei nepavyksta įkelti peržiūros, paskirties lentelės arba importavimo eigos, bandykite dar kartą. Taip nepradėsite naujo importavimo."
+        "Jei dokumentų erdvės ar jose esantys failai neįkeliami, bandykite dar kartą tame pačiame pasirinkimo lange. Kai importavimas baigtas, patikrinkite, kiek eilučių importuota arba praleista, tada pasirinkite <strong>Atidaryti lentelę</strong>. Jei nepavyksta įkelti peržiūros, paskirties lentelės arba importavimo eigos, bandykite dar kartą. Taip nepradėsite naujo importavimo."
       ]
     },
     "retryImport": {

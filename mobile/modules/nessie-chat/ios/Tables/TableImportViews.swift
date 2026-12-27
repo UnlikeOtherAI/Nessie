@@ -65,21 +65,32 @@ struct TableImportSteps: View {
   }
 
   @ViewBuilder private var documents: some View {
-    NessieFormField(tablesText("transfer.import.source.space")) {
-      NessieSelect(
-        tablesText("transfer.import.source.space"),
-        selection: Binding<String?>(
-          get: { model.spaceID.isEmpty ? nil : model.spaceID },
-          set: { id in
-            model.spaceID = id ?? ""
-            Task { await model.readDocuments(client) }
-          }),
-        options: model.spaces.map { NessieOption($0.id, $0.name) })
+    let directory = model.directory
+    if !directory.spaces.isEmpty {
+      NessieFormField(tablesText("transfer.import.source.space")) {
+        NessieSelect(
+          tablesText("transfer.import.source.space"),
+          selection: Binding<String?>(
+            get: { directory.spaceID },
+            set: { id in
+              if let id { Task { await model.browse(client, spaceID: id) } }
+            }),
+          options: directory.spaces.map { NessieOption($0.id, $0.title) })
+      }
+      .nessiePageMargin()
     }
-    .nessiePageMargin()
-    if !model.documents.isEmpty {
+    if directory.pending != nil {
+      NessieSpinner()
+    } else if let failure = directory.failure {
+      NessieErrorState(failure, layout: .inline, retry: {
+        Task { await model.browse(client, spaceID: directory.spaceID) }
+      })
+      .nessiePageMargin()
+    } else if directory.documents.isEmpty {
+      NessieEmptyState(tablesText("importPicker.empty"), icon: .fileText)
+    } else {
       NessieSection(tablesText("transfer.import.source.document")) {
-        ForEach(model.documents) { document in
+        ForEach(directory.documents) { document in
           NessieListRow(document.title, leading: .icon(.fileText, tone: .neutral), accessory: .chevron) {
             Task { await model.pick(client, document: document) }
           }

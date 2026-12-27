@@ -37,7 +37,7 @@
         "Du kan forlade siden, mens importen kører. Hvis du mister adgangen til teamet, stopper importen. De rækker, der allerede er importeret, bliver i tabellen."
       ],
       "after": [
-        "Når importen er færdig, skal du kontrollere, hvor mange rækker der blev importeret eller sprunget over, og derefter vælge <strong>Åbn tabel</strong>. Hvis forhåndsvisningen, destinationstabellen eller status for importen ikke kan indlæses, så prøv igen. Det starter ikke en ny import."
+        "Hvis dokumentområderne eller deres filer ikke indlæses, kan du prøve igen i samme filvælger. Når importen er færdig, skal du kontrollere, hvor mange rækker der blev importeret eller sprunget over, og derefter vælge <strong>Åbn tabel</strong>. Hvis forhåndsvisningen, destinationstabellen eller status for importen ikke kan indlæses, så prøv igen. Det starter ikke en ny import."
       ]
     },
     "retryImport": {

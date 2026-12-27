@@ -35,6 +35,7 @@ const LOGIC = [
   'Tables/TablesModels.swift', 'Tables/TablesQueryModel.swift', 'Tables/TablesQueryDocument.swift',
   'Tables/TablesConditions.swift', 'Tables/TableCellFormat.swift', 'Tables/TablesWriteModels.swift', 'Tables/TablesDecode.swift',
   'Tables/TableRowEdit.swift', 'Tables/TableClipboard.swift', 'Tables/TableCellOverlay.swift', 'Tables/TableGridShape.swift',
+  'Tables/TableImportDirectory.swift',
 ]
 
 // A Mac that only has Xcode leaves this one to the portable mobile check.
@@ -49,7 +50,8 @@ step('the iOS logic answers the fixtures', () => {
   try {
     const executable = join(dir, 'tables')
     execFileSync('swiftc', [
-      '-swift-version', '5', '-o', executable, join(ios, 'ChatWire.swift'), ...LOGIC.map(name => join(ios, name)), here('grid.swift'), here('main.swift'),
+      '-swift-version', '5', '-o', executable, join(ios, 'ChatWire.swift'), ...LOGIC.map(name => join(ios, name)),
+      here('grid.swift'), here('import-directory.swift'), here('main.swift'),
     ], { stdio: ['ignore', 'ignore', 'pipe'] })
     execFileSync(executable, [here('fixtures')], { stdio: 'inherit' })
   } finally {
