@@ -129,7 +129,8 @@ export const fetchAgentStatus = (apiClient: ApiClient, agentId: string): Promise
 export const useAgentStatus = (agentId?: string) =>
   useApiQuery<AgentStatusResponse>({
     enabled: Boolean(agentId),
-    keepPrevious: true,
+    // This response targets Stop. Never offer the previous agent's run
+    // under another agent's name while their status is loading.
     queryFn: (apiClient) => fetchAgentStatus(apiClient, agentId ?? ''),
     queryKey: agentKeys.status(agentId),
   })

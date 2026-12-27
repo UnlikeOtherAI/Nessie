@@ -40,6 +40,8 @@ const RUN_AGENT_NEXT = '00000000-0000-4000-8000-0000000000a4'
 const RUN_AGENT_APPROVAL = '00000000-0000-4000-8000-0000000000a5'
 const RUN_AGENT_INPUT = '00000000-0000-4000-8000-0000000000a6'
 const AGENT_PAGE_ID = '00000000-0000-4000-8000-0000000000b3'
+const REVIEWER_ID = '00000000-0000-4000-8000-0000000000b5'
+const RUN_REVIEWER = '00000000-0000-4000-8000-0000000000a8'
 
 const artifacts = process.env.NESSIE_RUN_STOP_ARTIFACTS_DIR ?? process.env.NESSIE_FINANCE_ARTIFACTS_DIR
   ?? resolve(REPO_ROOT, 'e2e/screenshots')
@@ -62,7 +64,7 @@ const openCase = async (browser, contextOptions) => {
     if (cancel && request.method() === 'POST') {
       const runId = cancel[1]
       state.cancels.push(runId)
-      if (runId === RUN_THREAD) {
+      if (runId === RUN_THREAD || runId === RUN_AGENT_NEXT) {
         return route.fulfill({
           json: { error: { code: 'RUN_ALREADY_FINISHED', message: 'Run already completed' } },
           status: 409,
@@ -318,6 +320,12 @@ try {
   await stopAgent.waitFor()
   assert.equal(await agentPage.getByText('Stopping…', { exact: true }).count(), 0)
   await agentPage.screenshot({ path: resolve(screenshots, '05-agent-next-run.png') })
+  // The agent may begin another run before the header ever reads Idle.
+  await stopAgent.click()
+  const refusal = agentPage.getByRole('alert').filter({ hasText: 'Couldn’t stop this run. Try again.' })
+  await refusal.waitFor()
+  assert.equal(state.cancels.at(-1), RUN_AGENT_NEXT)
+  await stopAgent.waitFor()
 
   // A run parked on a person's approval, then one waiting for their answer.
   // A suspension publishes `stream.done`, so the conversation's bubble is
@@ -332,6 +340,7 @@ try {
     state.agentStatus = agentStatus
     await page.evaluate((status) => { window.__runStopFixture.runUpdated(status) }, agentStatus)
     await agentPage.getByText(agentStatus === 'waiting_approval' ? 'Waiting for approval' : 'Waiting for your input', { exact: true }).waitFor()
+    await refusal.waitFor({ state: 'detached' })
     await stopAgent.waitFor()
     assert.equal(await agentPage.getByText('Stopping…', { exact: true }).count(), 0,
       `${agentStatus}: a new run never inherits the last Stopping…`)
@@ -343,7 +352,7 @@ try {
     await page.evaluate(() => { window.__runStopFixture.runUpdated('idle') })
     await agentPage.getByTestId('run-stop').waitFor({ state: 'detached' })
   }
-  assert.deepEqual(state.cancels, [RUN_CHANNEL, RUN_THREAD, RUN_AGENT, RUN_AGENT_APPROVAL, RUN_AGENT_INPUT])
+  assert.deepEqual(state.cancels, [RUN_CHANNEL, RUN_THREAD, RUN_AGENT, RUN_AGENT_NEXT, RUN_AGENT_APPROVAL, RUN_AGENT_INPUT])
   assert.deepEqual(errors, [])
   await context.close()
 
@@ -370,6 +379,31 @@ try {
   assert.ok(phoneParts.ticker.y >= phoneParts.name.y + phoneParts.name.height,
     'on a phone the ticker sits under the name')
   await phone.page.screenshot({ fullPage: true, path: resolve(screenshots, '08-phone.png') })
+  // Keep the header mounted as the selected agent changes. The first
+  // agent's run must never appear under the second agent's name.
+  const header = phone.page.getByRole('region', { name: 'Agent page' })
+  const statusPath = `**/api/v1/agents/${REVIEWER_ID}/status`
+  let releaseStatus
+  const held = new Promise(done => { releaseStatus = done })
+  await phone.page.route(statusPath, async route => {
+    await held
+    await route.fulfill({ json: { data: {
+      agentId: REVIEWER_ID, status: 'thinking', currentRunId: RUN_REVIEWER, activeSubAgents: [],
+      lastActivityAt: '2026-09-23T09:00:00.000Z', since: '2026-09-23T09:00:00.000Z',
+    } } })
+  })
+  const reading = phone.page.waitForRequest(statusPath)
+  await phone.page.evaluate(id => window.__runStopFixture.selectAgent(id), REVIEWER_ID)
+  await reading
+  await header.getByRole('heading', { name: 'Reviewer' }).waitFor()
+  try {
+    assert.equal(await header.getByTestId('run-stop').count(), 0, 'no stale Stop while the second agent loads')
+  } finally { releaseStatus() }
+  const cancelled = phone.page.waitForResponse(`**/api/v1/agents/runs/${RUN_REVIEWER}/cancel`)
+  await header.getByRole('button', { name: 'Stop Reviewer', exact: true }).click()
+  await cancelled
+  await header.getByText('Stopping…', { exact: true }).waitFor()
+  assert.deepEqual(phone.state.cancels, [RUN_REVIEWER], 'only the newly selected agent receives Stop')
   assert.deepEqual(phone.errors, [])
   await phone.context.close()
 

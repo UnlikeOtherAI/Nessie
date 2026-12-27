@@ -220,7 +220,7 @@
     "title": "Stöðvaðu keyrslu",
     "steps": [
       "Ýttu á stöðvunarhnappinn á blöðru umboðsmannsins í samtalinu eða svarþræðinum, eða á stöðu hans á síðu umboðsmannsins. Blaðran er einnig með hléhnapp.",
-      "Hún sýnir <strong>Stöðvar…</strong> á meðan umboðsmaðurinn klárar skrefið sem hann er á. Hann stöðvast á öruggum stað en ekki í miðri aðgerð.",
+      "Hún sýnir <strong>Stöðvar…</strong> á meðan umboðsmaðurinn klárar skrefið sem hann er á. Hann stöðvast á öruggum stað en ekki í miðri aðgerð. Ef stöðvun mistekst skaltu athuga hvaða keyrsla er í gangi áður en þú reynir aftur. Hnappurinn stöðvar aðeins þá keyrslu sem er í gangi.",
       "Það sem hann hefur þegar gert helst í samtalinu. Þegar tilkynning um stöðvaða eða í bið keyrslu býður upp á <strong>Halda áfram</strong> tekur umboðsmaðurinn upp þráðinn þar sem hann stöðvaðist."
     ],
     "busy": "Ef gervigreindarþjónustan er of upptekin til að svara bíður umboðsmaðurinn og heldur svo áfram þar sem frá var horfið: fyrst eftir mínútu, síðan eftir sífellt lengri bið, allt að fimmtán mínútum. Á meðan sýnir hann áfram að hann sé að vinna. Ýttu á stöðvunarhnappinn til að ljúka honum strax. Ef biðin varir í tvær klukkustundir segir umboðsmaðurinn þér það einu sinni í samtalinu og heldur áfram að bíða.",

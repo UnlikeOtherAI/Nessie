@@ -220,7 +220,7 @@
     "title": "Zaustavite pokretanje",
     "steps": [
       "Pritisnite dugme za zaustavljanje na oblačiću agenta u razgovoru ili niti odgovora, ili na njegovom statusu na stranici agenta. Oblačić ima i dugme za pauzu.",
-      "Prikazuje <strong>Zaustavljam…</strong> dok agent završava korak na kojem jeste. Zaustavlja se na sigurnoj tački, a ne usred radnje.",
+      "Prikazuje <strong>Zaustavljam…</strong> dok agent završava korak na kojem jeste. Zaustavlja se na sigurnoj tački, a ne usred radnje. Ako zaustavljanje ne uspije, prije novog pokušaja provjerite šta se trenutno izvršava. Dugme zaustavlja samo trenutno izvršavanje.",
       "Ono što je već uradio ostaje u razgovoru. Kad obavijest o zaustavljenom ili pauziranom pokretanju nudi <strong>Nastavi</strong>, agent nastavlja tamo gdje je stao."
     ],
     "busy": "Ako je AI usluga previše zauzeta da odgovori, agent čeka pa nastavlja odakle je stao: prvo nakon minute, zatim nakon sve dužih pauza do petnaest minuta. Za to vrijeme i dalje pokazuje da radi. Pritisnite dugme za zaustavljanje da ga odmah prekinete. Ako čekanje potraje dva sata, agent vam to jednom javi u razgovoru i nastavlja čekati.",

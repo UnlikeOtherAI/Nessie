@@ -220,7 +220,7 @@
     "title": "Stop a run",
     "steps": [
       "Press the stop button on the agent’s bubble in the conversation or the reply thread, or on its status on the agent’s page. The bubble also has a pause button.",
-      "It shows <strong>Stopping…</strong> while the agent finishes the step it is on. It stops at a safe point rather than mid-action.",
+      "It shows <strong>Stopping…</strong> while the agent finishes the step it is on. It stops at a safe point rather than mid-action. If stopping fails, check which run is active before trying again. The button stops only the current run.",
       "What it already did stays in the conversation. When the notice of a stopped or paused run offers <strong>Continue</strong>, the agent picks up where it stopped."
     ],
     "busy": "If the AI service is too busy to answer, the agent waits and then carries on from where it was: first after a minute, then after longer waits of up to fifteen minutes. Meanwhile it keeps showing that it is working. Press stop to end it at once. If the wait lasts two hours, the agent tells you once in the conversation and keeps waiting.",

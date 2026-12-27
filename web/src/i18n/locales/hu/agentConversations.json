@@ -220,7 +220,7 @@
     "title": "Futás leállítása",
     "steps": [
       "Nyomja meg az ügynök buborékján lévő leállító gombot a beszélgetésben vagy a válaszszálban, vagy az ügynök állapotán az ügynök oldalán. A buborékon szüneteltető gomb is van.",
-      "A <strong>Leállítás…</strong> felirat jelzi, hogy az ügynök befejezi az aktuális lépését. Biztonságos pontnál áll meg, nem egy művelet közepén.",
+      "A <strong>Leállítás…</strong> felirat jelzi, hogy az ügynök befejezi az aktuális lépését. Biztonságos pontnál áll meg, nem egy művelet közepén. Ha a leállítás sikertelen, újabb próbálkozás előtt ellenőrizze, melyik futás aktív. A gomb csak az aktuális futást állítja le.",
       "Amit már elvégzett, az a beszélgetésben marad. Ha egy leállított vagy szüneteltetett futás értesítése a <strong>Folytatás</strong> lehetőséget kínálja, az ügynök ott folytatja, ahol abbahagyta."
     ],
     "busy": "Ha az MI-szolgáltatás túlterhelt ahhoz, hogy válaszoljon, az ügynök vár, majd ott folytatja, ahol abbahagyta: először egy perc múlva, aztán egyre hosszabb, legfeljebb tizenöt perces szünetek után. Közben továbbra is jelzi, hogy dolgozik. A leállítás gombbal azonnal befejezheti. Ha a várakozás két órán át tart, az ügynök egyszer szól erről a beszélgetésben, és tovább vár.",

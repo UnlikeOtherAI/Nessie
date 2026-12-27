@@ -220,7 +220,7 @@
     "title": "Zatrzymaj uruchomienie",
     "steps": [
       "Naciśnij przycisk zatrzymania na dymku agenta w rozmowie lub wątku odpowiedzi albo na jego statusie na stronie agenta. Dymek ma też przycisk wstrzymania.",
-      "Pokazuje <strong>Zatrzymywanie…</strong>, gdy agent kończy bieżący krok. Zatrzymuje się w bezpiecznym miejscu, a nie w połowie działania.",
+      "Pokazuje <strong>Zatrzymywanie…</strong>, gdy agent kończy bieżący krok. Zatrzymuje się w bezpiecznym miejscu, a nie w połowie działania. Jeśli zatrzymanie się nie powiedzie, przed kolejną próbą sprawdź, które uruchomienie jest aktywne. Przycisk zatrzymuje tylko bieżące uruchomienie.",
       "To, co już zrobił, pozostaje w rozmowie. Gdy powiadomienie o zatrzymanym lub wstrzymanym uruchomieniu proponuje <strong>Kontynuuj</strong>, agent podejmuje pracę tam, gdzie przerwał."
     ],
     "busy": "Jeśli usługa AI jest zbyt obciążona, by odpowiedzieć, agent czeka, a potem kontynuuje od miejsca, w którym przerwał: najpierw po minucie, później po coraz dłuższych przerwach, do piętnastu minut. W tym czasie nadal pokazuje, że pracuje. Naciśnij przycisk zatrzymania, aby od razu go zakończyć. Jeśli oczekiwanie trwa dwie godziny, agent raz informuje o tym w rozmowie i czeka dalej.",

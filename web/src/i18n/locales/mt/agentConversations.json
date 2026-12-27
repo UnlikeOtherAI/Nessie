@@ -220,7 +220,7 @@
     "title": "Waqqaf tmexxija",
     "steps": [
       "Agħfas il-buttuna tal-waqfien fuq il-bużżula tal-aġent fil-konversazzjoni jew fil-thread tar-replies, jew fuq l-istatus tiegħu fuq il-paġna tal-aġent. Il-bużżula għandha wkoll buttuna ta’ pawża.",
-      "Turi <strong>Qed jieqaf…</strong> waqt li l-aġent jispiċċa l-pass li qed jagħmel. Jieqaf f’punt sigur, mhux f’nofs azzjoni.",
+      "Turi <strong>Qed jieqaf…</strong> waqt li l-aġent jispiċċa l-pass li qed jagħmel. Jieqaf f’punt sigur, mhux f’nofs azzjoni. Jekk ma jirnexxilekx twaqqaf it-tmexxija, iċċekkja liema tmexxija hi attiva qabel terġa’ tipprova. Il-buttuna twaqqaf biss it-tmexxija attwali.",
       "Dak li diġà għamel jibqa’ fil-konversazzjoni. Meta n-notifika ta’ tmexxija mwaqqfa jew f’pawża toffri <strong>Kompli</strong>, l-aġent jerġa’ jibda minn fejn waqaf."
     ],
     "busy": "Jekk is-servizz tal-IA jkun okkupat wisq biex iwieġeb, l-aġent jistenna u mbagħad ikompli minn fejn kien: l-ewwel wara minuta, imbagħad wara stennijiet itwal sa ħmistax-il minuta. Sadanittant jibqa’ juri li qed jaħdem. Agħfas il-buttuna tal-waqfien biex itemmu minnufih. Jekk l-istennija ddum sagħtejn, l-aġent jgħidlek darba waħda fil-konverżazzjoni u jibqa’ jistenna.",

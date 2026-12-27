@@ -220,7 +220,7 @@
     "title": "Peata käitus",
     "steps": [
       "Vajuta agendi mulli stopp-nuppu vestluses või vastuselõimes või agendi lehel tema oleku juures. Mullil on ka peatamisnupp.",
-      "Kuni agent lõpetab sammu, millel ta on, kuvatakse <strong>Peatamine…</strong>. Ta peatub turvalises kohas, mitte toimingu keskel.",
+      "Kuni agent lõpetab sammu, millel ta on, kuvatakse <strong>Peatamine…</strong>. Ta peatub turvalises kohas, mitte toimingu keskel. Kui peatamine nurjub, kontrolli enne uuesti proovimist, milline käitus on aktiivne. Nupp peatab ainult praeguse käituse.",
       "Mida ta juba tegi, jääb vestlusse. Kui peatatud või pausitud käitusest teatav märguanne pakub <strong>Jätka</strong>, võtab agent töö sealt, kus ta peatus."
     ],
     "busy": "Kui tehisintellekti teenus on vastamiseks liiga hõivatud, agent ootab ja jätkab siis sealt, kus pooleli jäi: esmalt minuti pärast, siis üha pikemate pausidega kuni viieteistkümne minutini. Seni näitab ta endiselt, et töötab. Peatamisnupuga saate ta kohe lõpetada. Kui ootamine kestab kaks tundi, ütleb agent seda teile vestluses ühe korra ja ootab edasi.",

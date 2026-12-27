@@ -220,7 +220,7 @@
     "title": "Detener una ejecución",
     "steps": [
       "Pulsa el botón de detener en la burbuja del agente, en la conversación o en el hilo de respuestas, o en su estado en la página del agente. La burbuja también tiene un botón de pausa.",
-      "Muestra <strong>Deteniendo…</strong> mientras el agente termina el paso en el que está. Se detiene en un punto seguro y no a mitad de una acción.",
+      "Muestra <strong>Deteniendo…</strong> mientras el agente termina el paso en el que está. Se detiene en un punto seguro y no a mitad de una acción. Si no se puede detener la ejecución, comprueba cuál está activa antes de volver a intentarlo. El botón solo detiene la ejecución actual.",
       "Lo que ya hizo permanece en la conversación. Cuando el aviso de una ejecución detenida o pausada ofrece <strong>Continuar</strong>, el agente retoma donde se quedó."
     ],
     "busy": "Si el servicio de IA está demasiado ocupado para responder, el agente espera y luego sigue desde donde estaba: primero al cabo de un minuto y después con esperas más largas, de hasta quince minutos. Mientras tanto sigue mostrando que trabaja. Pulsa el botón de detener para terminarlo al instante. Si la espera dura dos horas, el agente te lo dice una vez en la conversación y sigue esperando.",

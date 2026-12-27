@@ -61,25 +61,16 @@ const RunControlButton = ({ agentName, kind, runId }: RunControlProps & { kind: 
   const cancelRun = useCancelRun()
   const pauseRun = usePauseRun()
   const copy = COPY[kind]
-  // Keyed by run, not a boolean: a caller that keeps this mounted across two
-  // runs (the agent header) must offer the control again for the next one.
-  const [pendingRunId, setPendingRunId] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const pending = pendingRunId === runId
+  const [state, setState] = useState<'idle' | 'pending' | 'failed'>('idle')
+  const pending = state === 'pending'
 
   const act = (event: MouseEvent<HTMLButtonElement>) => {
     // A feed row toggles its hover actions on a click that reaches it; a run
     // control is its own affordance and must not do that too.
     event.stopPropagation()
     if (pending) return
-    setError(null)
-    setPendingRunId(runId)
-    const onError = () => {
-      setPendingRunId(null)
-      // Mutation messages come from API/server implementations. Keep this
-      // shared UI copy localizable instead of rendering English prose.
-      setError(t(copy.failed))
-    }
+    setState('pending')
+    const onError = () => setState('failed')
     if (kind === 'pause') pauseRun.mutate(runId, { onError })
     else cancelRun.mutate(runId, { onError })
   }
@@ -95,9 +86,9 @@ const RunControlButton = ({ agentName, kind, runId }: RunControlProps & { kind: 
           {t(copy.pending)}
         </span>
       ) : null}
-      {error ? (
+      {state === 'failed' ? (
         <span className="text-xs text-[color:var(--danger-text)]" role="alert">
-          {error}
+          {t(copy.failed)}
         </span>
       ) : null}
       <button
@@ -117,7 +108,9 @@ const RunControlButton = ({ agentName, kind, runId }: RunControlProps & { kind: 
   )
 }
 
-export const RunStopButton = (props: RunControlProps) => <RunControlButton {...props} kind="stop" />
+// The header can switch directly between live runs. Both the cooperative
+// wait and any refusal belong to the run that received the request.
+export const RunStopButton = (props: RunControlProps) => <RunControlButton key={props.runId} {...props} kind="stop" />
 
 /** Keeps the run's place: its notice carries Continue, and a reply resumes it too. */
-export const RunPauseButton = (props: RunControlProps) => <RunControlButton {...props} kind="pause" />
+export const RunPauseButton = (props: RunControlProps) => <RunControlButton key={props.runId} {...props} kind="pause" />
