@@ -307,6 +307,7 @@ try {
 
     await page.goto(`${url}?open=1&readonly=1&history=empty`)
     await canvas.waitFor()
+    assert.equal(await notice.count(), 0, 'an empty history cannot advertise a saved v3')
     await historyButton.click()
     await historyLayer.getByText('No versions yet', { exact: true }).waitFor()
     assert.equal(await retry.count(), 0)
