@@ -13,6 +13,13 @@ without expecting the inline error. The current-team People baseline is
 Run focused `@nessie/admin` UI tests locally, and `pnpm lint:translations` for
 the error copy. See [the design system](../../standards/design-system.md).
 
+Run `node admin/e2e/news-validation/run.mjs` at the repository root for the
+1280 and 390 px web announcement editor checks. They cover missing headers on
+new and existing articles, oversized images, failed deletion, visibility
+changes during a pending save, and retry after refusal. An upload or
+publication failure after creation must reuse the draft ID. The browser
+journey intercepts image uploads and the fixture records each write locally.
+
 The Comms mailbox validation journey uses the real connection dialog and its
 mocked API at 1280px and 390px. Run
 `pnpm --filter @nessie/admin test:e2e:comms-validation`; set

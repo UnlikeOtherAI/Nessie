@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkArticleRetry, checkEditedArticle, checkVisibility } from './editor.mjs'
 
 const output = resolve(process.env.NESSIE_NEWS_VALIDATION_SCREENSHOTS
   ?? resolve(REPO_ROOT, 'e2e/screenshots/news-validation'))
@@ -42,6 +43,11 @@ try {
         }
       })
       await page.screenshot({ path: resolve(output, `${viewport.name}-news-title-required-actions.png`), fullPage: true })
+    }
+    if (!before) {
+      await checkEditedArticle(page)
+      await checkVisibility(page)
+      await checkArticleRetry(page)
     }
     await page.close()
   }
