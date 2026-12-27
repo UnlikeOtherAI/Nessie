@@ -79,8 +79,12 @@ export function t3TurnBusy(value: ThreadActivity) {
     || ['preparing', 'queued', 'starting', 'running', 'waiting'].includes(value.status))
 }
 
+// Delegated activity can contain a twice-encoded Unicode request ID. Keep
+// this wire bound separate from IDs accepted for answering a request.
+const activityId = z.string().min(1).max(8192)
 const timeline = z.object({
-  itemId, messageId: itemId.nullish(), runId: id.nullish(), sourceThreadId: id, position, visibility: z.enum(['local', 'inherited', 'synthetic']),
+  itemId: activityId, messageId: activityId.nullish(), runId: id.nullish(), sourceThreadId: activityId,
+  position, visibility: z.enum(['local', 'inherited', 'synthetic']),
   creationSource: z.string().nullish(), createdBy: z.string().nullish(),
   type: z.string(), status: z.enum(['idle', 'pending', 'running', 'waiting', 'completed', 'failed',
     'cancelled', 'interrupted']), title: z.string().nullable(), text: z.string().max(20_000).nullable(),

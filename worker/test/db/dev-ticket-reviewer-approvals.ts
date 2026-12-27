@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { it } from 'node:test'
 import { readWriter } from '../../src/run/dev-ticket-writer.js'
+import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { coordinationFixture, type Parent } from './dev-ticket-coordination-fixture.js'
 import type { TicketWorkSeed } from './ticket-work-fixture.js'
 
@@ -58,13 +59,19 @@ export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed
     await f.check()
     assert.ok(!(await f.query()).some(row => row.verdict === 'approval'),
       'a native child with no proof must stay private')
+    f.remote.queued = randomUUID()
+    const queuedWakes = await f.wakes()
     f.remote.runless = false
+    const read = await runDevThread('dev_thread_read', { sessionId: f.sessionId }, f.ctx, f.connect, f.routes)
+    assert.ok('childApprovalPending' in read && read.childApprovalPending)
     await f.check()
+    assert.equal(await f.wakes(), queuedWakes + 1, 'a reviewer can block after the follow-up queues')
     const child = (await f.query()).find(row => row.verdict === 'approval')
     assert.ok(child?.approvalId)
+    assert.equal(child.runId, original)
     const approval = () => f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: child.approvalId! } })
-    f.remote.queued = randomUUID()
     await f.check()
+    assert.equal(await f.wakes(), queuedWakes + 1, 'a queued message cannot cause a duplicate notice')
     assert.equal((await approval()).status, 'pending', 'the original turn still runs with another queued')
     f.remote.queued = null
     await f.check()

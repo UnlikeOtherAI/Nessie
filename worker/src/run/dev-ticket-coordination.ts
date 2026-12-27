@@ -131,6 +131,16 @@ export async function recordCoordinationObservations(tx: Prisma.TransactionClien
   const base = { ...scope, coordinatorRunId: session.coordinatorRunId }
   const rows: Prisma.DevTicketCoordinationCreateManyInput[] = []
   const runId = writer.lastRunId
+  // A queued follow-up leaves the active turn in charge of its own reviewers.
+  // Do not reconcile or close any other questions from this partial observation.
+  if (childApproval && runId) rows.push({ ...base, runId, key: childNoticePrefix + digest([writer.sessionId, runId]),
+    kind: 'question', status: 'human', verdict: 'approval' })
+  if (runId && page.thread.latestRunId !== runId) {
+    if (rows.length && page.thread.activeRunId === runId) {
+      await tx.devTicketCoordination.createMany({ data: rows, skipDuplicates: true })
+    }
+    return []
+  }
   const classifiedKeys: string[] = []
   if (runId && page.thread.activeRunId === runId && pending.length) {
     const where = { ...scope, runId, kind: 'question', status: 'classified', requestId: { in: pending } }
@@ -155,10 +165,6 @@ export async function recordCoordinationObservations(tx: Prisma.TransactionClien
     }
   }
   if (terminal && runId) rows.push({ ...base, key: 'turn:' + runId, kind: 'turn', status: terminal, runId })
-  // A whole group of reviewers can block on the same turn. Keep just one private
-  // reminder for the owner. No child request ID or command can be answered here.
-  if (childApproval && runId) rows.push({ ...base, runId, key: childNoticePrefix + digest([writer.sessionId, runId]),
-    kind: 'question', status: 'human', verdict: 'approval' })
   if (runId) await tx.devTicketCoordination.updateMany({ where: {
     ...scope, kind: 'question', requestId: { not: null }, status: { in: ['open', 'classified', 'human', 'ready'] },
     OR: [{ runId: { not: runId } }, { requestId: { notIn: pending } }],

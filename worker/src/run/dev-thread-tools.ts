@@ -22,7 +22,7 @@ import {
 } from './dev-ticket-workspace.js'
 import { z } from 'zod'
 import { DevT3Error, DevT3Refusal, devT3Connection, linkedDevInterrupt, linkedThreadLog,
-  ticketChildApprovals, t3TurnBusy } from '@nessie/mcp-manage'
+  queuedBehindWriter, ticketChildApprovals, t3TurnBusy } from '@nessie/mcp-manage'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { settleDevThreadSend, settleRefusedSend } from './dev-thread-send-receipt.js'
 import { runDevThreadOrganize } from './dev-thread-organize.js'
@@ -248,7 +248,9 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
           return
         }
         if (writer.pendingTurn) throw new Error('Reconcile the original T3 turn before reading results.')
-        if (sessionMovedOn(writer, response.thread)) throw new Error('The session just started another turn. Read it again.')
+        if (sessionMovedOn(writer, response.thread) && !queuedBehindWriter(response, writer.lastRunId)) {
+          throw new Error('The session just started another turn. Read it again.')
+        }
         await revalidate()
         await recordThreadEvidence(prisma, writer, response)
         const notices = [strayBranch(writer, response.thread), unlinkedPull(writer, response.thread),

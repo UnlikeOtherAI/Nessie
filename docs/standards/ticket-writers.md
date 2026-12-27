@@ -119,7 +119,8 @@ can reach the owner with the personal session feed disabled. An acknowledgement 
 Check `privateCardDelivered` in `dev_thread_coordinate` status. Only a message linked to the owner's alert
 confirms delivery. A request ID alone leaves delivery unconfirmed. A finished or superseded turn closes any
 pending card, even if a coordinated writer cannot follow the new run. A queued follow-up can be cancelled
-before it starts. It leaves the current card open, as does an inconclusive scan.
+before it starts. Keep checking the visible active turn for new approvals while the follow-up waits.
+An unstarted follow-up or an inconclusive scan leaves the current card open.
 
 The ticket agent can recheck with `dev_thread_read` (machine-only). A positive observation returns
 `childApprovalPending: true` and a notice. The same visibility check applies on reads and wakes.

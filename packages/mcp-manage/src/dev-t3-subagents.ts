@@ -53,12 +53,12 @@ const threadPrefix = 'thread:delegated-task:'
 async function activeOrigin(read: ReadActivity, parent: Parent, child: Child) {
   const runId = parent.activeRunId
   const command = child.threadId.slice(threadPrefix.length)
-  if (!runId || parent.latestRunId !== runId || parent.pendingBackgroundTasks
+  if (!runId || parent.pendingBackgroundTasks
     || !child.threadId.startsWith(threadPrefix) || !command) return false
   const itemId = 'turn-item:delegated-task:' + command
   const { thread, items } = await read(parent.threadId, itemId)
   if (thread.threadId !== parent.threadId || thread.projectId !== parent.projectId || thread.activeRunId !== runId
-    || thread.latestRunId !== runId || thread.archived || thread.settled
+    || thread.latestRunId !== parent.latestRunId || thread.archived || thread.settled
     || thread.pendingBackgroundTasks?.length) return false
   const [item] = items
   return items.length === 1 && item?.type === 'subagent' && item.runId === runId
@@ -68,6 +68,8 @@ async function activeOrigin(read: ReadActivity, parent: Parent, child: Child) {
 }
 
 export async function verifiedApprovalKeys(parent: Parent, listed: (Child | null)[], read: ReadActivity) {
+  // A queued run has no authority over approvals in the active run.
+  if (parent.activeRunId && parent.latestRunId !== parent.activeRunId && parent.pendingBackgroundTasks) return []
   const origins = parent.childOrigins
   const matching = listed.filter((c): c is Child => !!c && directChild(parent, c) && (origins
     ? origins.has(fingerprint([c.threadId, parent.latestRunId])) : c.threadId.startsWith(threadPrefix))).slice(0, 8)

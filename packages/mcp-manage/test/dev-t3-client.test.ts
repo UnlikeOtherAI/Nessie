@@ -417,7 +417,10 @@ test('child approval scan follows short pages and emits only verified, local pen
 })
 
 test('long delegated IDs and invalid neighbours do not hide pending approvals', async () => {
-  const command = encodeURIComponent('command:mcp:' + 'a'.repeat(36) + ':delegate-task:' + 'x'.repeat(256))
+  const command = encodeURIComponent('command:mcp:' + 'a'.repeat(36) + ':delegate-task:'
+    + encodeURIComponent('読'.repeat(256)))
+  const itemId = 'turn-item:delegated-task:' + command
+  assert.ok(itemId.length > 2048)
   const ids = ['short', 'thread:delegated-task:' + command]
   const base = { projectId: 'app', title: 'Review', status: 'waiting', archived: false, settled: false,
     pendingRequestCount: 0, providerInstanceId: 'codex', model: 'model', updatedAt: '2026-12-27T12:00:00.000Z' }
@@ -431,7 +434,9 @@ test('long delegated IDs and invalid neighbours do not hide pending approvals', 
     if (args.threadId === 'parent') return { isError: false, content: [], structuredContent: {
       thread: { ...base, threadId: 'parent', latestRunId: 'turn', activeRunId: null,
         pendingBackgroundTasks: ids.map(childThreadId => ({ kind: 'subagent', childThreadId, runId: 'turn' })) },
-      items: [], hasMore: false, nextPosition: null,
+      items: [{ sourceThreadId: 'parent', visibility: 'local', itemId, subagentId: 'node:delegated-task:' + command,
+        runId: 'turn', type: 'subagent', position: 1, status: 'running', title: null, text: null,
+        textTruncated: false, updatedAt: base.updatedAt }], hasMore: false, nextPosition: null,
     } }
     const child = children.find(c => c.threadId === args.threadId)!
     const runId = 'run:thread:' + encodeURIComponent(child.threadId) + ':ordinal:1'
@@ -442,6 +447,7 @@ test('long delegated IDs and invalid neighbours do not hide pending approvals', 
     } }
   }, async () => {})
   const parent = await client.read('parent', { limit: 1 })
+  assert.equal(parent.items[0]?.itemId, itemId)
   const keys = await client.childApprovalKeys(parent.thread)
   assert.equal(new Set(keys).size, 2)
   assert.ok(keys.every(key => /^[a-f0-9]{64}$/.test(key)))
