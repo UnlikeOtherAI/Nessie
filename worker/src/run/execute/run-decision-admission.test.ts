@@ -54,7 +54,7 @@ test('finite decisions retain protected state and settle physical root usage bef
   context.assertContextSources = async () => { if (++checks === 2) throw new Error('Source revoked before wire') }
   client.evaluate = async (request) => {
     await request.onBeforeRequest?.({ requestId: 'fixture-request',
-      body: serializeDecisionRequest('typesafe-ai/jev', request.state, request.questions) })
+      body: serializeDecisionRequest('jev-latest', request.state, request.questions) })
     throw new Error('Unreachable provider effect')
   }
   await assert.rejects(evaluate(input), /Source revoked before wire/)

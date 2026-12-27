@@ -82,15 +82,19 @@ test('a frozen auxiliary route admits only its server purpose and still counts i
 })
 
 
-test('native finite decision usage requires its exact frozen protocol and complete wire receipt', async () => {
-  const decision = { provider: 'vercel', model: 'typesafe-ai/jev', reasoningEffort: 'none',
-    protocol: 'jev_evaluate' as const }
+for (const decision of [
+  { provider: 'vercel', model: 'typesafe-ai/jev', reasoningEffort: 'none', protocol: 'jev_evaluate' },
+  { provider: 'typesafe', model: 'jev-latest', reasoningEffort: 'none', protocol: 'jev_systemone' },
+] as const) test(`finite decisions require the frozen ${decision.protocol} receipt`, async () => {
+  const other = decision.protocol === 'jev_evaluate' ? 'jev_systemone' : 'jev_evaluate'
   const metadata = { invocationId: 'physical-1', latencyMs: 20, utilityPurpose: 'decision',
-    wireProtocol: 'jev_evaluate', providerInputBodyHash: 'f'.repeat(64), providerInputBodyBytes: 220,
+    wireProtocol: decision.protocol, providerInputBodyHash: 'f'.repeat(64), providerInputBodyBytes: 220,
     providerInputModel: decision.model, providerInputReasoningEffort: decision.reasoningEffort,
     providerRequestId: 'native-request' }
   const overrides = { provider: decision.provider, model: decision.model, metadata }
   const frozen = { ...config, auxiliaryRoutes: { decision } }
+  await assert.rejects(readPolicyRunEvidence(fixture({ ...overrides,
+    metadata: { ...metadata, wireProtocol: other } }), actor, 'root', receipt, frozen), /route/)
   assert.equal((await readPolicyRunEvidence(fixture(overrides), actor, 'root', receipt, frozen)).costCents, 2)
   await assert.rejects(readPolicyRunEvidence(fixture(overrides), actor, 'root', receipt, config), /native auxiliary/)
   await assert.rejects(readPolicyRunEvidence(fixture({ ...overrides,

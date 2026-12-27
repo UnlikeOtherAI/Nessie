@@ -102,6 +102,29 @@ dbTest('in an approved team, only the owner of an agent is offered their own Cod
   'a computer connected to another team offers nothing here')
 })
 
+dbTest('the catalogue marks only the saved agent, computer and build in the owner’s current offer', async t => {
+  const w = await world(t)
+  const agent = await w.agentOf(w.ownerId)
+  const bindingId = await w.connect(agent.id)
+  const catalogue = async (agentId = agent.id, userId = w.ownerId) => {
+    const rows = await listLocalInferenceModelOptions(w.prisma, { organizationId: w.organizationId,
+      teamId: w.team.id, userId, agentId, localInferenceBindingId: bindingId, humanAuthority: w.humanAuthority })
+    return AgentModelOptionSchema.array().parse(rows)
+  }
+  const [saved] = await catalogue()
+  assert.equal(saved?.localInferenceBindingId, bindingId)
+  assert.equal(saved?.localInferenceHostId, w.hostId)
+  assert.equal((await catalogue((await w.agentOf(w.ownerId)).id))[0]?.localInferenceBindingId, undefined)
+  assert.deepEqual(await catalogue(agent.id, w.teammateId), [])
+  await w.heartbeat({ ...codexModel(), manifestDigest: 'a'.repeat(64) })
+  const [changed] = await catalogue()
+  assert.equal(changed?.localManifestDigest, 'a'.repeat(64))
+  assert.equal(changed?.localInferenceBindingId, undefined)
+  await w.heartbeat()
+  await w.update(agent.id, { localInferenceBindingId: null })
+  assert.equal((await catalogue())[0]?.localInferenceBindingId, undefined, 'a revoked binding cannot match')
+})
+
 dbTest('the owner\'s yes puts one team agent on their own Codex, for everyone in the team', async t => {
   const w = await world(t)
   const agent = await w.agentOf(w.ownerId)

@@ -331,7 +331,7 @@
       "steps": [
         "Otvorite karticu <strong>O agentu</strong> i idite na <strong>Model</strong>.",
         "Pod <strong>Vaši računari</strong> izaberite <strong>Codex na</strong> ili <strong>Claude Code na</strong>, a zatim ime računara.",
-        "Pročitajte napomenu ispod polja: kaže da upiti i odgovori idu kod OpenAI-ja ili Anthropica prema vašem planu. Sačuvajte."
+        "Pročitajte napomenu ispod polja: kaže da upiti i odgovori idu kod OpenAI-ja ili Anthropica prema vašem planu. Sačuvajte. Kad ponovo otvorite postavke agenta, vidjet ćete računar koji ste odabrali. Ako nije dostupan, Nessie neće automatski odabrati drugi."
       ],
       "wordsIntro": "Kad program ne može odgovoriti, polje modela agenta, <strong>AI koji radi na ovom računaru</strong> na računaru i razgovor kažu zašto:",
       "words": [

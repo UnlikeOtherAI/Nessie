@@ -331,7 +331,7 @@
       "steps": [
         "Atidarykite agento skirtuką <strong>Apie</strong> ir eikite į <strong>Modelis</strong>.",
         "Skiltyje <strong>Jūsų kompiuteriai</strong> pasirinkite <strong>Codex kompiuteryje</strong> arba <strong>Claude Code kompiuteryje</strong>, o po to — kompiuterio pavadinimą.",
-        "Perskaitykite laukelio apačioje esantį pastabą: joje parašyta, kad užklausos ir atsakymai keliauja į OpenAI ar Anthropic pagal jūsų planą. Išsaugokite."
+        "Perskaitykite laukelio apačioje esantį pastabą: joje parašyta, kad užklausos ir atsakymai keliauja į OpenAI ar Anthropic pagal jūsų planą. Išsaugokite. Dar kartą atidarę agento nustatymus matysite, kurį kompiuterį pasirinkote. Jei jis nepasiekiamas, „Nessie“ automatiškai nepasirinks kito."
       ],
       "wordsIntro": "Kai programa negali atsakyti, agento modelio laukelis, kompiuterio <strong>DI, veikiantis šiame kompiuteryje</strong> ir pokalbis parodo priežastį:",
       "words": [

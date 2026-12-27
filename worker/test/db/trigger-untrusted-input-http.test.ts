@@ -139,7 +139,7 @@ runDatabaseTest('signed untrusted webhook through queued screening, CRM and priv
       await screen()
       const result = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: deliveryId } })
       const routed = outcome === 'crmCreated' || outcome === 'crmUnconfirmed'
-      const receipt = { kind: 'untrustedInput', rubric: 1, model: 'typesafe-ai/jev', outcome,
+      const receipt = { kind: 'untrustedInput', rubric: 1, model: 'jev-latest', outcome,
         ...(routed ? { category: 'Events' } : {}), ...(outcome === 'crmCreated' ? { recordId } : {}) }
       assert.deepEqual(result.payload, receipt)
       assert.equal(result.status, outcome === 'crmCreated' ? 'delivered' : 'skipped')

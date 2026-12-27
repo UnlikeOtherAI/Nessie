@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import i18n, { initializeLocalization } from '../src/i18n/i18n'
-import { modelOptionDescription, modelOptionLabel, modelOptionSearchText, modelOptionSubtitle,
+import { findModelOption, modelOptionDescription, modelOptionLabel, modelOptionSearchText, modelOptionSubtitle,
 } from '../src/components/features/agents/designer/model-options'
 import { pickerRowTitle } from '../src/components/features/agents/designer/model-picker-rows'
 
@@ -17,6 +17,20 @@ const codex = {
   localInferenceHostId: '3f0c8c7e-4d1e-4c55-9a39-2f9d0c4a0b11', localManifestDigest: 'd'.repeat(64),
   contextWindowTokens: 100_000,
 }
+
+test('reopening an agent resolves its saved Codex binding without guessing from catalogue order', () => {
+  const binding = '71000000-0000-4000-8000-000000000007'
+  const saved = { ...codex, localInferenceBindingId: binding }
+  const other = { ...codex, localInferenceHostId: '71000000-0000-4000-8000-000000000008',
+    localComputerLabel: 'Laptop' }
+  for (const choices of [[other, saved], [saved, other]]) {
+    assert.equal(findModelOption(choices, codex.model, codex.provider, '', '', '', binding), saved)
+    assert.equal(findModelOption(choices, codex.model, codex.provider, '',
+      other.localInferenceHostId, other.localManifestDigest, binding), other, 'a new choice takes precedence')
+  }
+  assert.equal(findModelOption([other], codex.model, codex.provider, '', '', '', binding), undefined)
+  assert.equal(findModelOption([codex], codex.model, codex.provider, '', '', '', binding), undefined)
+})
 
 test('a CLI engine is named for the computer it runs on and the provider its prompts go to', async () => {
   // The suite shares one i18n instance: a language left behind turns every later file's English into Czech.

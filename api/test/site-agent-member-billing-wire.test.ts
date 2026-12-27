@@ -143,14 +143,14 @@ dbTest('member chat and authorised privacy calls carry real signed selected-team
     const decisionClient = createLedgerDecisionClient({ baseUrl: `${AUDIENCE}/v1/deepseek`,
       apiKey: 'synthetic-ledger-key', requestHeaders, recordUsage,
       transport: { resolveHost: async () => ['8.8.8.8'], fetchImpl: async (url, init) => {
-        assert.equal(url.toString(), `${AUDIENCE}/v1/vercel/evaluate`)
+        assert.equal(url.toString(), `${AUDIENCE}/v1/typesafe/systemone`)
         assert.equal(init.method, 'POST')
         checkWire('jev', init.headers)
         jevCalls++
         const choice = jevCalls === 1 ? 'private' : 'safe'
-        return Response.json({ model: 'typesafe-ai/jev', answers: { privacy: { type: 'choice', choice,
+        return Response.json({ model: 'jev-latest', answers: { privacy: { type: 'choice', choice,
           probabilities: { safe: 0, private: 0, unsafe: 0, uncertain: 0, [choice]: 1 } } },
-        usage: { inputTokens: 31, outputTokens: 7 } })
+        usage: { input_tokens: 31, output_tokens: 7 } })
       } } })
     const siteAgentDecisionClient = createSiteAgentDecisionClient({ provider: 'deepseek', modelName: 'deepseek-flash',
       baseUrl: `${AUDIENCE}/v1/deepseek`, apiKey: 'synthetic-ledger-key' }, { requestHeaders, recordUsage })
@@ -180,7 +180,7 @@ dbTest('member chat and authorised privacy calls carry real signed selected-team
     assert.deepEqual(saved, { status: 'saved' })
     assert.deepEqual(wires.map(({ endpoint }) => endpoint), ['chat', 'chat', 'jev', 'chat', 'jev'])
     assert.deepEqual(metered.map(({ invocations }) => invocations[0]!.provider),
-      ['deepseek', 'deepseek', 'vercel', 'deepseek', 'vercel'])
+      ['deepseek', 'deepseek', 'typesafe', 'deepseek', 'typesafe'])
     assert.equal(exchanges.length, 2, 'Each exact human/team obtains its own delegation; later calls reuse its bounded grant')
     for (const [index, event] of metered.entries()) {
       const actor: AuthorizedActionContext = index === 0 ? member : teacher
@@ -191,8 +191,8 @@ dbTest('member chat and authorised privacy calls carry real signed selected-team
       assert.deepEqual(event.usage.uoaIdentity, actor.actionContext.uoaIdentity)
       assert.equal(event.usage.systemComponent, 'site-agent-pilot')
     }
-    assert.equal(metered[2]!.invocations[0]!.metadata?.wireProtocol, 'jev_evaluate')
-    assert.equal(metered[4]!.invocations[0]!.metadata?.wireProtocol, 'jev_evaluate')
+    assert.equal(metered[2]!.invocations[0]!.metadata?.wireProtocol, 'jev_systemone')
+    assert.equal(metered[4]!.invocations[0]!.metadata?.wireProtocol, 'jev_systemone')
     const rows = await f.prisma.siteAgentProcedure.findMany({ where: { installationId: f.installation.id } })
     assert.deepEqual(rows.map(({ text }) => text), ['Use the New agent control.'])
   } finally {

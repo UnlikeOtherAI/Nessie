@@ -136,7 +136,40 @@ const noSwitch = async (harness) => {
   await harness.close(readerAdvanced)
 }
 
+export const savedComputerCase = async (harness) => {
+  const page = await harness.open('scenario=settings&current=codex')
+  const selected = page.getByTestId('agent-capability-custom')
+  await selected.getByText('Codex on Office Mac', { exact: true }).waitFor({ timeout: SETTLE_MS })
+  assert.equal((await agentWrites(page)).length, 0)
+  await page.reload()
+  await selected.getByText('Codex on Office Mac', { exact: true }).waitFor({ timeout: SETTLE_MS })
+  assert.equal((await agentWrites(page)).length, 0, 'reading the model never changes it')
+  await harness.close(page)
+
+  // Without a tier offer, About displays the model picker directly.
+  const direct = await harness.open('scenario=settings&current=codex&levels=none')
+  const field = direct.getByRole('combobox', { name: 'Model', exact: true })
+  await expectEventually(() => field.inputValue(), 'Codex on Office Mac', 'the field names the saved computer')
+  await field.click()
+  const checked = direct.getByRole('option', { selected: true })
+  await checked.getByText('Codex on Office Mac', { exact: true }).waitFor({ timeout: SETTLE_MS })
+  await field.press('Escape')
+  await direct.reload()
+  await expectEventually(() => field.inputValue(), 'Codex on Office Mac', 'the saved computer survives reload')
+  assert.equal((await agentWrites(direct)).length, 0)
+  await harness.close(direct)
+
+  const away = await harness.open('scenario=settings&current=codex&offline=1')
+  await away.getByTestId('agent-capability').waitFor({ timeout: SETTLE_MS })
+  await away.locator('[data-testid="agent-model-more"] > summary').click()
+  await away.locator('a[href*="/settings/accounts?tab=ai"]').first().waitFor({ timeout: SETTLE_MS })
+  assert.equal(await away.getByTestId('agent-capability-custom').count(), 0)
+  assert.equal((await agentWrites(away)).length, 0)
+  await harness.close(away)
+}
+
 export const settingsCases = async (harness) => {
+  await savedComputerCase(harness)
   await level(harness)
   await todos(harness)
   await noSwitch(harness)

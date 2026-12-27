@@ -30,12 +30,18 @@ const staleGrant = { model: 'kimi-for-coding', provider: 'subscription/kimi', di
   providerDisplayName: 'Kimi for Coding', source: 'subscription' as const,
   modelSubscriptionId: '99999999-1111-4111-8111-999999999999', selectionDisabled: true }
 const builtin = params.get('builtin') === '1'
+const savedComputer = '71000000-0000-4000-8000-000000000009'
+const codex = { provider: 'local/ollama', model: 'cli:codex', displayName: 'Codex', providerDisplayName: 'Codex',
+  source: 'local', localCliEngine: 'codex', ownCodex: true, localManifestDigest: 'd'.repeat(64),
+  contextWindowTokens: 100_000 }
 
 type Recorded = { body: unknown; method: string; path: string }
 
 const state = {
   agent: { ...agent(params.get('current') ?? 'level'), ...(builtin ? {
     model: undefined, provider: undefined, systemManaged: true,
+  } : {}), ...(params.get('current') === 'codex' ? {
+    model: codex.model, provider: codex.provider, localInferenceBindingId: savedComputer, modelTier: undefined,
   } : {}), ...(params.get('current') === 'personal' ? {
     model: personalModel.model, provider: personalModel.provider, visibility: 'private' as const,
     localInferenceBindingId: '71000000-0000-4000-8000-000000000007',
@@ -80,8 +86,16 @@ const get = async (path: string): Promise<unknown> => {
   const deletion = deletionRead(url.pathname, params.get('zip'))
   if (deletion !== undefined) return deletion
   switch (url.pathname) {
+    case `/api/v1/agents/recruits/agents/${AGENT_ID}/setup`: return { recruitKey: null, items: [] }
+    case '/api/v1/executors': return []
     case '/api/v1/agents/retired-identities': return state.deleted || params.get('retired') === '1' ? [AGENT_ID] : []
     case '/api/v1/agents/models':
+      if (url.searchParams.get('agentId') === AGENT_ID && params.get('current') === 'codex') {
+        const laptop = { ...codex, localComputerLabel: 'Laptop', localInferenceHostId: '71000000-0000-4000-8000-000000000010' }
+        const desktop = { ...codex, localComputerLabel: 'Office Mac', localInferenceHostId: '71000000-0000-4000-8000-000000000011',
+          localInferenceBindingId: savedComputer }
+        return params.has('offline') ? [laptop] : [laptop, desktop]
+      }
       if (url.searchParams.get('scope') === 'private_create') return params.get('personal') ? [personalModel] : []
       if (url.searchParams.has('agentId') && params.get('personal')) return [personalModel]
       if (params.get('catalogue') === 'unavailable') throw new Error('The ordinary model catalogue is unavailable.')

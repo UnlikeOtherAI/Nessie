@@ -70,8 +70,10 @@ export const agentKeys = {
   telephoneVoiceModels: (generation: string) => ['agents', 'telephone-voice', 'models', generation] as const,
   telephoneVoiceChoice: (agentId: string, generation: string) =>
     ['agents', 'telephone-voice', 'choice', agentId, generation] as const,
-  modelOptions: (agentId?: string, contentScope: string | null = null, privateCreate = false) =>
-    ['agents', 'models', agentId ?? (privateCreate ? 'private-create' : 'create'), contentScope] as const,
+  // The catalogue marks the current binding. A new one needs a fresh read even during the cache lifetime.
+  modelOptions: (agentId?: string, contentScope: string | null = null, privateCreate = false,
+    bindingId?: string | null) => ['agents', 'models', agentId ?? (privateCreate ? 'private-create' : 'create'),
+    ...(agentId && bindingId ? [bindingId] : []), contentScope] as const,
   runFailures: (agentId?: string) => ['agents', agentId, 'run-failures'] as const,
   runTools: (agentId?: string, runId?: string) =>
     ['agents', agentId, 'runs', runId, 'tools'] as const,

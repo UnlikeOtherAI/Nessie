@@ -331,7 +331,7 @@
       "steps": [
         "Avaa agentin <strong>Tietoja</strong>-välilehti ja siirry kohtaan <strong>Malli</strong>.",
         "Kohdassa <strong>Sinun tietokoneesi</strong> valitse <strong>Codex koneella</strong> tai <strong>Claude Code koneella</strong> ja tietokoneen nimi.",
-        "Lue kentän alla oleva huomautus: se kertoo, että kehotteet ja vastaukset menevät OpenAI:lle tai Anthropicille tilauksesi mukaisesti. Tallenna."
+        "Lue kentän alla oleva huomautus: se kertoo, että kehotteet ja vastaukset menevät OpenAI:lle tai Anthropicille tilauksesi mukaisesti. Tallenna. Kun avaat agentin asetukset uudelleen, näet valitsemasi tietokoneen. Jos se ei ole käytettävissä, Nessie ei valitse automaattisesti toista."
       ],
       "wordsIntro": "Kun ohjelma ei voi vastata, agentin mallikenttä, tietokoneen <strong>Tekoäly, joka toimii tällä tietokoneella</strong> ja keskustelu kertovat syyn:",
       "words": [

@@ -51,7 +51,16 @@ test('no message search reads the english configuration or keeps its own SQL', (
 })
 
 test('the global message search route is gone and channel search admits before its limit', () => {
-  assert.deepEqual(offenders(/['"`]\/api\/v1\/messaging\/messages\/search['"`]/), [])
+  const globalRoute = /['"`]\/api\/v1\/messaging\/messages\/search['"`]/
+  for (const path of offenders(globalRoute)) {
+    // The native cache still refuses requests from older clients. Only that
+    // exclusion can name the retired route, even inside the policy module.
+    assert.equal(path, join('api', 'src', 'lib', 'native-delta', 'policy.ts'))
+    const source = read(path)
+    const prefixes = /const EXCLUDED_PREFIXES\s*=\s*\[([^\]]*)\]/.exec(source)?.[1] ?? ''
+    assert.match(prefixes, globalRoute)
+    assert.equal(source.match(new RegExp(globalRoute, 'g'))?.length, 1)
+  }
   assert.doesNotMatch(read('web/src/pages/api.tsx'), /\/api\/v1\/messaging\/messages\/search/)
   const directory = read('api/src/services/channel-directory.ts')
   const search = directory.slice(directory.indexOf('export const searchChannelsForViewer'))
