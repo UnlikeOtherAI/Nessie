@@ -66,7 +66,7 @@
       "<strong>Reakcie.</strong> Pri správe stlačte <strong>Pridať emoji reakciu</strong>. Stlačením reakcie pod správou pridáte svoju alebo ju odoberiete. V konverzácii iba na čítanie vidíte počet reakcií, ale vlastnú reakciu nemôžete pridať ani odstrániť."
     ],
     "after": [
-      "Ak agent, ktorého označíte, nie je v kanáli, neodpovie, kým ho nepridáte. Nessie ponúkne, že ho pridá a odpovie. Na webe znova otvorte panel toho istého agenta v tej istej konverzácii, aby ste dokončili koncept alebo skúsili správu odoslať znova."
+      "Ak agent, ktorého označíte, nie je v kanáli, neodpovie, kým ho nepridáte. Nessie ponúkne, že ho pridá a odpovie. Na webe znova otvorte panel toho istého agenta v tej istej konverzácii, aby ste dokončili koncept alebo skúsili správu odoslať znova. Keď Nessie doplní meno agenta, ľudia s rovnakým menom nedostanú upozornenie."
     ]
   },
   "change": {

@@ -43,6 +43,23 @@ func room(_ id: String, _ presences: [ChatValue]) -> ChatValue {
   object(["id": text(id), "personalAssistantPresences": .array(presences)])
 }
 
+// MARK: Addressing the agent from its panel
+
+func panelMessage(_ text: String, retry: ChatAgentPanelMessage? = nil) -> ChatAgentPanelMessage {
+  ChatAgentPanelMessage(text: text, agentID: helper, name: "Sam", limit: 4000, retry: retry)
+}
+let originalPanel = panelMessage("Hi")
+let originalKey = originalPanel.body["clientMessageId"] as? String
+check(originalPanel.body["content"] as? String == "@Sam Hi", "the room sees the agent's name")
+check(originalPanel.body["channelMentionUserIds"] as? [String] == [], "a human Sam is not notified")
+check((originalPanel.body["agentMentions"] as? [[String: String]])?.first?["agentId"] == helper, "agent ID retained")
+check(panelMessage("Hi", retry: originalPanel).body["clientMessageId"] as? String == originalKey, "same message retries")
+let editedPanel = panelMessage("Hi @Alex", retry: originalPanel)
+check(editedPanel.body["clientMessageId"] as? String != originalKey, "an edit after failure needs a fresh key")
+check(editedPanel.body["channelMentionUserIds"] == nil, "an explicit person can still be notified")
+let fullPanel = String(repeating: "🦊", count: 2000)
+check(panelMessage(fullPanel).body["content"] as? String == fullPanel, "the display label cannot exceed the wire limit")
+
 // MARK: Leaving a writable composer while a file or audience check is pending
 
 var visit = ChatComposerVisit()

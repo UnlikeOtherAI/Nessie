@@ -66,7 +66,7 @@
       "<strong>Reager.</strong> Trykk på <strong>Legg til emoji-reaksjon</strong> på en melding. Trykk på en reaksjon under meldingen for å legge til din egen eller ta den tilbake. I en skrivebeskyttet samtale ser du antall reaksjoner, men du kan ikke legge til eller fjerne din egen."
     ],
     "after": [
-      "Hvis en agent du nevner ikke er i kanalen, svarer den ikke før den blir lagt til. Nessie tilbyr å legge den til og svare. På nettet kan du åpne panelet til den samme agenten i den samme samtalen igjen for å fullføre et utkast eller prøve å sende en melding på nytt."
+      "Hvis en agent du nevner ikke er i kanalen, svarer den ikke før den blir lagt til. Nessie tilbyr å legge den til og svare. På nettet kan du åpne panelet til den samme agenten i den samme samtalen igjen for å fullføre et utkast eller prøve å sende en melding på nytt. Når Nessie legger til agentens navn, får ikke personer med samme navn noe varsel."
     ]
   },
   "change": {

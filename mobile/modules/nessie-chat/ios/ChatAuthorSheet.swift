@@ -20,7 +20,7 @@ struct ChatAuthorSheet: View {
   @State private var presence = ""
   @State private var agent = ChatValue.null
   @State private var draft = ""
-  @State private var key = UUID().uuidString
+  @State private var pending: ChatAgentPanelMessage?
   @State private var sending = false
   @State private var refusal: String?
 
@@ -187,19 +187,17 @@ struct ChatAuthorSheet: View {
       refusal = L("That looks like it contains a password or key. Remove it, then send again.")
       return
     }
-    let name = identity.name
-    let body: [String: Any] = [
-      "content": text.localizedCaseInsensitiveContains("@" + name) ? text : "@" + name + " " + text,
-      "clientMessageId": key,
-      "agentMentions": [["type": "agent", "agentId": identity.agentID]]
-    ]
+    let post = ChatAgentPanelMessage(
+      text: text, agentID: identity.agentID, name: identity.name, limit: ChatComposerLimits.characters, retry: pending)
+    pending = post
+    refusal = nil
     sending = true
     Task {
       defer { sending = false }
       do {
-        _ = try await api.get("/api/v1/messaging/threads/" + thread + "/messages", "POST", body)
-        draft = ""
-        key = UUID().uuidString
+        _ = try await api.get("/api/v1/messaging/threads/" + thread + "/messages", "POST", post.body)
+        if draft.trimmingCharacters(in: .whitespacesAndNewlines) == text { draft = "" }
+        pending = nil
       } catch {
         refusal = L("composer.couldNotSend")
       }

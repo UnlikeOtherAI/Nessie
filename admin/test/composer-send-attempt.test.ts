@@ -3,9 +3,10 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { ApiClientError } from '@nessie/client-core'
-import { parseAgentId, parseUserId } from '@nessie/schemas'
+import { CHAT_MESSAGE_MAX_CHARS, parseAgentId, parseUserId } from '@nessie/schemas'
 import {
   addressedMentions,
+  agentPanelContent,
   emptyComposerDraft,
   replyBroadcastChecked,
   reviveComposerDraft,
@@ -41,6 +42,14 @@ test('an agent panel keeps explicit tags and never substitutes a personal assist
   assert.deepEqual(addressedMentions([bo, assistant], ada.agentId), [ada, bo, assistant])
   assert.deepEqual(addressedMentions([], ada.agentId), [ada])
   assert.deepEqual(addressedMentions([bo]), [bo])
+})
+
+test('an agent label cannot move picked tags, fill an empty post or overflow a valid message', () => {
+  assert.equal(agentPanelContent('Ahoj!', 'Ada'), '@Ada Ahoj!')
+  assert.equal(agentPanelContent('Ahoj @Bo!', 'Ada'), 'Ahoj @Bo!')
+  assert.equal(agentPanelContent('', 'Ada'), '')
+  const full = '🦊'.repeat(CHAT_MESSAGE_MAX_CHARS / 2)
+  assert.equal(agentPanelContent(full, 'Ada'), full)
 })
 
 test('a reply restores its own audience and shows the exact destination of a locked retry', () => {

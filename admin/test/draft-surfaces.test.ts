@@ -128,7 +128,7 @@ test('the channel composer keys its draft per channel and the reply panel per ro
   assert.match(replyPanel, /draftKey: replyComposerDraftKey\(openRootMessageId\)/)
   const agent = read('components/features/channels/ChannelAgentInfoDrawer.tsx')
   assert.match(agent, /draftKey: agentPanelDraftKey\(activeThreadId, selectedAgentRecord\?\.id\)/)
-  assert.match(agent, /addressedAgentId: selectedAgentRecord\?\.id/)
+  assert.match(agent, /addressedAgent: selectedAgentRecord \?\? undefined/)
   assert.doesNotMatch(agent, /canSetGoal|channelComposerDraftKey|mentionRef\.current\?\.clear\(/)
 })
 

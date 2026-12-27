@@ -143,11 +143,11 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
     let loadedMessages: ThreadMessageRecord[] = []
     let editorKey = draftKey
     let canPost = true
-    let panel: { thread: string; agentId: ReturnType<typeof parseAgentId> } | undefined
+    let panel: { thread: string; agentId: ReturnType<typeof parseAgentId>; name: string } | undefined
     const Probe = () => {
       composer = useChannelComposer({
         activeChannel: canPost ? activeChannel : null,
-        addressedAgentId: panel?.agentId,
+        addressedAgent: panel && { id: panel.agentId, name: panel.name },
         activeThreadId: panel?.thread ?? (editorKey === draftKey ? 'thread-id' : 'another-thread'),
         currentUserId: 'user',
         draftKey: editorKey,
@@ -440,7 +440,7 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       const ada = parseAgentId('10000000-0000-4000-8000-000000000001')
       const bo = parseAgentId('10000000-0000-4000-8000-000000000002')
       const openPanel = async (thread: string, agentId: typeof ada) => {
-        panel = { thread, agentId }
+        panel = { thread, agentId, name: agentId === ada ? 'Ada' : 'Bo' }
         editorKey = agentPanelDraftKey(thread, agentId)!
         await act(async () => root.render(wrapper(h(Probe, { key: editorKey }))))
         await settle(act)
@@ -448,10 +448,13 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       await openPanel('thread-id', ada)
       assert.equal(composer?.message, '')
       let addressed!: Promise<void>
-      await act(async () => { addressed = composer!.sendText('@Ada Review this') })
+      await act(async () => { addressed = composer!.sendText('Review this') })
       await settle(act)
       const original = calls.at(-1)!
-      assert.deepEqual((original.body as Record<string, unknown>).agentMentions, [{ type: 'agent', agentId: ada }])
+      const body = original.body as Record<string, unknown>
+      assert.equal(body.content, '@Ada Review this')
+      assert.deepEqual(body.channelMentionUserIds, [])
+      assert.deepEqual(body.agentMentions, [{ type: 'agent', agentId: ada }])
       original.response.reject(new TypeError('offline'))
       await act(async () => { await addressed })
       assert.equal(composer?.hasUnresolvedAttempt, true)

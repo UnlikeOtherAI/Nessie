@@ -66,7 +66,7 @@
       "<strong>Reagujte.</strong> Pritisnite <strong>Dodaj emoji reakciju</strong> na poruci. Pritisnite reakciju ispod poruke da dodate svoju ili je vratite. U razgovoru koji možete samo čitati vidite broj reakcija, ali ne možete dodati ili ukloniti svoju reakciju."
     ],
     "after": [
-      "Ako agent kojeg spominjete nije u kanalu, neće odgovoriti dok ga ne dodate. Nessie nudi da ga doda i odgovori. Na webu ponovo otvorite panel istog agenta u istom razgovoru da nastavite pisati nacrt ili ponovo pokušate poslati poruku."
+      "Ako agent kojeg spominjete nije u kanalu, neće odgovoriti dok ga ne dodate. Nessie nudi da ga doda i odgovori. Na webu ponovo otvorite panel istog agenta u istom razgovoru da nastavite pisati nacrt ili ponovo pokušate poslati poruku. Kada Nessie doda ime agenta, osobe s istim imenom ne dobijaju obavijest."
     ]
   },
   "change": {

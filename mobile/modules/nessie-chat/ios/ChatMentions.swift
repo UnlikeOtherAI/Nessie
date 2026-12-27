@@ -1,5 +1,29 @@
 import Foundation
 
+/// A panel supplies the agent's ID. Its optional display label must never notify a person of the same name.
+struct ChatAgentPanelMessage {
+  let text: String
+  let agentID: String
+  let body: [String: Any]
+
+  init(text: String, agentID: String, name: String, limit: Int, retry: Self? = nil) {
+    if let retry, retry.text == text, retry.agentID == agentID {
+      self = retry
+      return
+    }
+    self.text = text
+    self.agentID = agentID
+    let labelled = "@" + name + " " + text
+    let addLabel = !name.isEmpty && !text.contains("@") && labelled.utf16.count <= limit
+    var request: [String: Any] = [
+      "content": addLabel ? labelled : text, "clientMessageId": UUID().uuidString,
+      "agentMentions": [["type": "agent", "agentId": agentID]],
+    ]
+    if addLabel { request["channelMentionUserIds"] = [String]() }
+    body = request
+  }
+}
+
 struct ChatMentions {
   static let scheme = "nessie-chat-mention"
   private struct Target: Hashable {

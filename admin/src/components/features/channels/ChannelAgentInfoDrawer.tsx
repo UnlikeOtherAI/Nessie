@@ -1,4 +1,4 @@
-import { useCallback, useMemo, type FormEvent, type ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type {
   AgentRecord,
@@ -9,7 +9,7 @@ import type {
 import type { PendingStreamMessage } from '../../../facades/threads/thinking'
 import { Sheet } from '../../overlays/Sheet'
 import { Button } from '../../primitives/Button'
-import type { AgentMention, MentionEntity } from '../../shared/MentionInput'
+import type { MentionEntity } from '../../shared/MentionInput'
 import { AgentAvatar } from '../../shared/AgentAvatar'
 import { AgentAvailability } from '../../shared/AgentAvailability'
 import { AgentModelChip } from '../model-tiers/AgentModelChip'
@@ -84,11 +84,6 @@ const mentionsAgent = (message: ThreadMessageRecord, agent: AgentRecord): boolea
   return agentIds.includes(agent.id) || includesAgentMention(message.content, agent.name)
 }
 
-const buildAddressedMessage = (rawText: string, agent: AgentRecord): string => {
-  const text = rawText.trim()
-  return !text || includesAgentMention(text, agent.name) ? text : `@${agent.name} ${text}`
-}
-
 const isPersonalAssistantPresence = (
   participant: ChannelAgentParticipant,
 ): participant is PersonalAssistantPresenceParticipant =>
@@ -125,13 +120,12 @@ const AgentInfoContent = ({
   const canPost = canPostToThread && selectedAgentRecord !== null && Boolean(activeThreadId)
   const composer = useChannelComposer({
     activeChannel: canPost ? activeChannel : null,
-    addressedAgentId: selectedAgentRecord?.id,
+    addressedAgent: selectedAgentRecord ?? undefined,
     activeThreadId: canPost ? activeThreadId ?? undefined : undefined,
     currentUserId: meUserId,
     draftKey: agentPanelDraftKey(activeThreadId, selectedAgentRecord?.id),
     loadedMessages: threadMessages,
   })
-  const { message, mentionRef, sendText } = composer
 
   const agentMap = useMemo(() => new Map(agents.map((entry) => [entry.id, entry])), [agents])
   const messageActions = useChannelMessageActions(
@@ -155,26 +149,8 @@ const AgentInfoContent = ({
   )
   const feedItems = useMemo(() => buildFeedItems(agentMessages, i18n.language), [agentMessages, i18n.language])
 
-  const sendAddressedText = useCallback(
-    async (rawText: string, mentions: AgentMention[]) => {
-      if (!canPost || !selectedAgentRecord) return
-      await sendText(buildAddressedMessage(rawText, selectedAgentRecord), mentions)
-    },
-    [canPost, selectedAgentRecord, sendText],
-  )
-
-  const sendAddressedForm = useCallback(
-    async (event?: FormEvent<HTMLFormElement>) => {
-      event?.preventDefault()
-      if (!canPost) return
-      const text = mentionRef.current?.getText() ?? message
-      await sendAddressedText(text, mentionRef.current?.getAgentMentions() ?? [])
-    },
-    [canPost, mentionRef, message, sendAddressedText],
-  )
-
   const drawerScroll = useStickToBottom(agent?.id, true, threadMessageLoader)
-  const researchButton = useResearchComposerButton(message, {
+  const researchButton = useResearchComposerButton(composer.message, {
     origin: activeChannel && activeThreadId
       ? { channelId: activeChannel.id, kind: 'thread', threadId: activeThreadId }
       : null,
@@ -307,11 +283,11 @@ const AgentInfoContent = ({
             onDismissSecretCapture={composer.dismissSecretCapture}
             onSubmitForm={(event) => {
               drawerScroll.pinToBottom()
-              void sendAddressedForm(event)
+              void composer.sendMessageSubmit(event)
             }}
             onSubmitText={(text, mentions) => {
               drawerScroll.pinToBottom()
-              void sendAddressedText(text, mentions)
+              void composer.sendText(text, mentions)
             }}
             placeholder={t('channels.messageAgentInChannel', {
               agent: agent.name,
