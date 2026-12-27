@@ -473,7 +473,7 @@
     "openConversation": "Otevřít konverzaci",
     "openAgents": "Otevřít agenty počítače",
     "sendRefused": "Nessie tento požadavek na spuštění nepřijalo. Upravte údaje a spusťte ho znovu.",
-    "sendFailed": "Požadavek na spuštění se do Nessie nedostal. Zkuste to znovu — dvakrát se nespustí.",
+    "sendFailed": "Nessie nepotvrdila spuštění. Zkuste to znovu. Odešle se stejný požadavek a druhá relace se nespustí.",
     "message": "Spusť relaci {{agent}} na počítači {{computer}} ve složce {{folder}} s úkolem níže. Budu ji sledovat v sekci Dev, takže ji hlídat nemusíš.\n\n{{prompt}}",
     "unavailable": {
       "computer_offline": "Pro nové relace musí být počítač online.",

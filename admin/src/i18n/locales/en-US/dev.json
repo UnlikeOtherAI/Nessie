@@ -468,7 +468,7 @@
     "openConversation": "Open the conversation",
     "openAgents": "Open the computer’s agents",
     "sendRefused": "Nessie didn’t accept that start. Change the details and start again.",
-    "sendFailed": "The start didn’t reach Nessie. Try again — it won’t start twice.",
+    "sendFailed": "Nessie hasn’t confirmed the start. Try again to resend the same request without starting a second session.",
     "message": "Start a {{agent}} session on {{computer}} in {{folder}} with the task below. I’ll follow it in Dev, so there’s no need to watch it.\n\n{{prompt}}",
     "unavailable": {
       "computer_offline": "New coding sessions need this computer to be online.",

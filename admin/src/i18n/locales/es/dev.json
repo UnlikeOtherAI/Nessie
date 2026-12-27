@@ -468,7 +468,7 @@
     "openConversation": "Abrir la conversación",
     "openAgents": "Abrir los agentes del ordenador",
     "sendRefused": "Nessie no aceptó ese inicio. Cambia los datos e inícialo de nuevo.",
-    "sendFailed": "El inicio no llegó a Nessie. Inténtalo de nuevo; no se iniciará dos veces.",
+    "sendFailed": "Nessie no ha confirmado el inicio. Vuelve a intentarlo para reenviar la misma solicitud sin iniciar una segunda sesión.",
     "message": "Inicia una sesión de {{agent}} en {{computer}} en {{folder}} con la tarea de abajo. La seguiré en Dev, así que no hace falta que la vigiles.\n\n{{prompt}}",
     "unavailable": {
       "computer_offline": "El ordenador debe estar en línea para iniciar una sesión de programación.",

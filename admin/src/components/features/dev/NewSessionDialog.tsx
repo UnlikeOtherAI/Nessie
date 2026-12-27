@@ -100,13 +100,19 @@ export const NewSessionDialog = (
     // eslint-disable-next-line react-hooks/exhaustive-deps -- handleClose and openRoute change every render
   }, [executorId, sessionId])
 
+  const busy = start.isPending || current?.state === 'starting'
+  // A refusal allows a corrected start with a new id. A lost response only
+  // allows replaying the original attempt, so edits would be discarded.
+  const refusedOutright = start.isError && actionRefusal(start.error) !== null
+  const editable = !attempt || current?.state === 'unavailable'
+    || current?.state === 'refused' && current.code !== 'outcome_unknown' || refusedOutright
   const send = (body: ExecutorSessionStartBody) => {
     setAttempt(body)
     start.mutate(body)
   }
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (choiceInvalid) return
+    if (!editable || busy || !root || choiceInvalid) return
     const trimmed = prompt.trim()
     if (!trimmed) {
       setPromptError(tCommon('required'))
@@ -128,12 +134,6 @@ export const NewSessionDialog = (
     <button className="admin-button admin-button-secondary" type="button"
       onClick={() => openConversation(current.channelId)}>{t('newSession.openConversation')}</button>
   ) : null
-  const busy = start.isPending || current?.state === 'starting'
-  const editable = !attempt || current?.state === 'unavailable'
-    || current?.state === 'refused' && current.code !== 'outcome_unknown' || start.isError
-  // A request the server refused outright stored nothing, and the same id would be refused again:
-  // the person corrects the form and starts afresh. Only a lost answer repeats its attempt.
-  const refusedOutright = start.isError && actionRefusal(start.error) !== null
   const refusedFolder = attempt?.path ? `${attempt.root}/${attempt.path}` : attempt?.root ?? root
 
   return (

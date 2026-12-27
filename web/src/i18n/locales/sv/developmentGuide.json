@@ -76,7 +76,7 @@
       "Dialogen visar <strong>Startar Codex på …</strong> och öppnar sedan sessionen. Skicka uppföljningar, tryck på <strong>Avbryt</strong> för att stoppa ett steg, och <strong>Stäng</strong> för att avsluta den, precis som med vilken session som helst."
     ],
     "assistant": "Välj den personliga assistentens modell under <strong>Om → Modell</strong>. Om modellen körs på en lokal värd, kontrollera att värden är online. Om kodningssessionen behöver godkännande eller Nessie inte kan avgöra om den har startat, välj <strong>Öppna konversationen</strong> och kontrollera assistentens svar innan du startar om.",
-    "before": "Tillåt din personliga assistent på datorn under <strong>Agenter</strong>. Om <strong>Ny session</strong> inte är tillgängligt följer du meddelandet på datorns sida. Ta en offline-dator online igen, återuppta en pausad dator i Nessie Computer eller lägg till en tillåten mapp om den saknas. Om startbegäran inte nådde Nessie och dialogen erbjuder <strong>Försök igen</strong> använder du det för att försöka med samma begäran igen. Om datorn inte kan öppna mappen, rätta undermappen eller välj en annan mapp och starta sessionen igen."
+    "before": "Tillåt din personliga assistent på datorn under <strong>Agenter</strong>. Om <strong>Ny session</strong> inte är tillgängligt följer du meddelandet på datorns sida. Ta en offline-dator online igen, återuppta en pausad dator i Nessie Computer eller lägg till en tillåten mapp om den saknas. Om Nessie inte bekräftar starten är fälten skrivskyddade. Välj <strong>Försök igen</strong> för att skicka samma begäran igen. Om datorn inte kan öppna mappen, rätta undermappen eller välj en annan mapp och starta sessionen igen."
   },
   "answer": {
     "title": "Svara på det en session frågar om",

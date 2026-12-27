@@ -158,12 +158,15 @@ export const checkNewSession = async (browser, output) => {
     })
     dialog = await fillForm(page)
     await dialog.getByRole('button', { name: 'Start', exact: true }).click()
-    await dialog.getByText('The start didn’t reach Nessie.', { exact: false }).waitFor()
+    await dialog.getByText('Nessie hasn’t confirmed the start.', { exact: false }).waitFor()
+    for (const field of ['root', 'path', 'prompt']) {
+      assert.ok(await dialog.locator(`#dev-new-session-${field}`).isDisabled(), `${field} stays fixed for a retry`)
+    }
     await dialog.getByRole('button', { name: 'Try again', exact: true }).click()
     await at(page, `/dev/${STUDIO}/${STARTED}`)
-    const ids = (await sent(page)).bodies.map((entry) => entry.id)
-    assert.equal(ids.length, 2)
-    assert.equal(ids[0], ids[1], 'the retry repeats the same start')
+    const attempts = (await sent(page)).bodies
+    assert.equal(attempts.length, 2)
+    assert.deepEqual(attempts[0], attempts[1], 'the retry repeats the exact same request, including its id')
 
     assert.deepEqual(errors, [])
     await context.close()

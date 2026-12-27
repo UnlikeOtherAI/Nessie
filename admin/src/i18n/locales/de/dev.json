@@ -468,7 +468,7 @@
     "openConversation": "Unterhaltung öffnen",
     "openAgents": "Agenten des Computers öffnen",
     "sendRefused": "Nessie hat diesen Start nicht angenommen. Ändern Sie die Angaben und starten Sie erneut.",
-    "sendFailed": "Der Start hat Nessie nicht erreicht. Versuchen Sie es erneut — er startet nicht zweimal.",
+    "sendFailed": "Nessie hat den Start nicht bestätigt. Versuchen Sie es erneut, um dieselbe Anfrage noch einmal zu senden, ohne eine zweite Sitzung zu starten.",
     "message": "Starte eine {{agent}}-Sitzung auf {{computer}} in {{folder}} mit der Aufgabe unten. Ich verfolge sie in Dev, du musst sie also nicht beobachten.\n\n{{prompt}}",
     "unavailable": {
       "computer_offline": "Für neue Programmiersitzungen muss dieser Computer online sein.",
