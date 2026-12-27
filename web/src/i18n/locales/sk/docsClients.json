@@ -300,7 +300,7 @@
     "title": "Kalendáre vedľa vašich konverzácií",
     "items": [
       "Otvorte <strong>Calendars</strong> priamo nad <strong>Outbox</strong> pre <strong>Vaše dni</strong>, <strong>Tím</strong> a <strong>Smeny</strong>. Sekcia je predvolene zbalená a na tomto zariadení si pamätá vašu voľbu. Zdieľaný kalendár zobrazí účastníkov. Nové udalosti a smeny sa začínajú vo vybraný deň. V týždennom zobrazení a v zozname sa použije dnešný dátum, ak je viditeľný, inak prvý zobrazený deň.",
-      "Pod kalendárom je zoznam, ktorý vysvetľuje, čo znamená každá farba. Pri plánovaní schôdze počkajte, kým sa načítajú adresy členov tímu. Potom skontrolujte hostí a doplňte chýbajúce adresy.",
+      "Vo webovej verzii sa voľné termíny zobrazia, keď Nessie overí dostupnosť vybraných ľudí v zvolených dňoch. Pod kalendárom je zoznam, ktorý vysvetľuje, čo znamená každá farba. Pri plánovaní schôdze počkajte, kým sa načítajú adresy členov tímu. Potom skontrolujte hostí a doplňte chýbajúce adresy.",
       "Ak nedostanete potvrdenie o vytvorení schôdzky, pred opätovným odoslaním pozvánok skontrolujte kalendár."
     ]
   },

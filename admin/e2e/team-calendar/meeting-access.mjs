@@ -81,5 +81,32 @@ export const checkMeetingAccess = async ({ page, goto, en, dayKey, person }) => 
   await guests.fill('customer@example.test, manual@example.test')
   assert.equal(await missing.count(), 0)
   await dialog.getByRole('button', { name: en.schedule.cancel }).click()
+  await dialog.waitFor({ state: 'detached' })
+
+  // Answer the new day entirely here. The previous day's events cannot tell us who is free tomorrow.
+  const nextDay = Promise.withResolvers()
+  const isWeek = url => url.pathname === '/api/v1/comms/calendar/team-week' && url.searchParams.get('people') === person
+  await page.route(isWeek, async route => {
+    const range = new URL(route.request().url()).searchParams
+    const row = { userId: person, displayName: 'New day fixture', self: false, colour: null }
+    await nextDay.promise
+    await route.fulfill({ json: { data: {
+      from: range.get('from'), to: range.get('to'), roster: [row], calendars: [], items: [], mine: [],
+      people: [{ ...row, sharing: 'busy', calendar: 'connected', events: [], workingHours: null, timeOff: [] }],
+    } } })
+  })
+  try {
+    await Promise.all([
+      page.waitForRequest(request => isWeek(new URL(request.url()))),
+      page.getByRole('button', { name: en.nextDay, exact: true }).click(),
+    ])
+    await page.locator('.tcal-state').filter({ hasText: en.loading }).waitFor()
+    assert.ok(await show.isDisabled(), 'Meetings wait for the day on screen')
+    assert.equal(await page.locator('.tcal-free, .tcal-grid').count(), 0)
+  } finally {
+    nextDay.resolve()
+  }
+  await page.locator('.tcal-who-name').filter({ hasText: 'New day fixture' }).waitFor()
+  assert.ok(await show.isEnabled())
   assert.equal(writes, 0)
 }

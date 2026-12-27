@@ -11,21 +11,26 @@ import { settingFor, useScopedSettings, useWriteScopedSetting } from '../setting
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { teamCalendarKeys } from './keys'
 import { weekInOwnDays } from './own-days'
+import { sameWeekRange } from './week-selection'
 
 export const useTeamCalendarWeek = (
   teamId: string | null,
   from: string,
   to: string,
   people: readonly string[] | null = null,
-) =>
-  useApiQuery<TeamCalendarWeek>({
+  mode: 'current' | 'retainRoster' = 'current',
+) => {
+  const queryKey = teamCalendarKeys.week(teamId, from, to, people)
+  return useApiQuery<TeamCalendarWeek>({
     enabled: Boolean(teamId),
-    keepPrevious: true,
+    placeholderData: (previous, query) =>
+      mode === 'retainRoster' && sameWeekRange(query?.queryKey, queryKey) ? previous : undefined,
     path: withQueryParams('/api/v1/comms/calendar/team-week', { from, people: people?.join(','), to }),
-    queryKey: teamCalendarKeys.week(teamId, from, to, people),
+    queryKey,
     select: weekInOwnDays,
     staleTime: 30_000,
   })
+}
 
 export const useCalendarVisibility = () => {
   const settings = useScopedSettings('user', [CALENDAR_VISIBILITY_SETTING_KEY])

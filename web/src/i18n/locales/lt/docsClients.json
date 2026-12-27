@@ -300,7 +300,7 @@
     "title": "Kalendoriai šalia jūsų pokalbių",
     "items": [
       "Atverkite <strong>Calendars</strong> tiesiai virš <strong>Outbox</strong>, skirtus <strong>Jūsų dienos</strong>, <strong>Komanda</strong> ir <strong>Pamainos</strong>. Skyrius pradžioje suskleistas, o jūsų pasirinkimą šis įrenginys įsimena. Bendrinamas kalendorius rodo dalyvius. Nauji įvykiai ir pamainos prasideda pasirinktą dieną. Savaitės ir sąrašo rodiniuose parenkama šiandiena, jei ji matoma, kitu atveju – pirmoji rodoma diena.",
-      "Po kalendoriumi sąraše paaiškinama, ką reiškia kiekviena spalva. Planuodami susitikimą palaukite, kol bus įkelti komandos narių adresai. Tada patikrinkite svečių sąrašą ir pridėkite trūkstamus adresus.",
+      "Žiniatinklio versijoje laisvas laikas rodomas, kai „Nessie“ patikrina, kada pasirinkti žmonės yra laisvi nurodytomis dienomis. Po kalendoriumi sąraše paaiškinama, ką reiškia kiekviena spalva. Planuodami susitikimą palaukite, kol bus įkelti komandos narių adresai. Tada patikrinkite svečių sąrašą ir pridėkite trūkstamus adresus.",
       "Jei negavote patvirtinimo, kad susitikimas sukurtas, prieš dar kartą siųsdami kvietimus patikrinkite kalendorių."
     ]
   },

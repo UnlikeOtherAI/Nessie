@@ -7,6 +7,8 @@ import {
   personNow, visibleHoursFor, zonePlace,
 } from '../src/components/features/team-calendar/availability'
 import { guestAddressesOf, peopleOfParam } from '../src/components/features/team-calendar/calendar-address'
+import { teamCalendarKeys } from '../src/facades/team-calendar/keys'
+import { sameWeekRange, weekForSelection } from '../src/facades/team-calendar/week-selection'
 import {
   addDays, dayKey, dayOfKey, personColours, startOfWeek, WORK_ROTATION_COLOURS,
 } from '../src/components/features/team-calendar/days'
@@ -25,6 +27,29 @@ const person = (userId: string, overrides: Partial<TeamCalendarPerson> = {}): Te
 // The zone this test runs in, so working hours line up with the local days above.
 const HERE = Intl.DateTimeFormat().resolvedOptions().timeZone
 const close = (actual: number, expected: number) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} is not ${expected}`)
+
+test('a calendar filter can reuse the roster only for the same team and date range', () => {
+  const { week } = teamCalendarKeys
+  const first = week('sales', 'mon', 'tue')
+  assert.ok(sameWeekRange(first, week('sales', 'mon', 'tue', ['a'])))
+  assert.ok(!sameWeekRange(first, week('support', 'mon', 'tue')))
+  assert.ok(!sameWeekRange(first, week('sales', 'tue', 'wed')))
+  assert.ok(!sameWeekRange(first, week('sales', 'mon', 'sun')))
+  assert.ok(!sameWeekRange(undefined, first))
+})
+
+test('free time waits for added people, while narrowing to people already read is immediate', () => {
+  const week = {
+    from: at(0, 0).toISOString(), to: at(1, 0).toISOString(), people: [person('a'), person('b')],
+    roster: [person('a'), person('b'), person('c')], items: [], calendars: [], mine: [],
+  }
+  assert.equal(weekForSelection(week, true, ['b']), week)
+  assert.equal(weekForSelection(week, true, ['a', 'c']), undefined)
+  assert.equal(weekForSelection(week, true, null), undefined)
+  assert.equal(weekForSelection(undefined, false, null), undefined)
+  // The server can omit a person who no longer belongs to the team.
+  assert.equal(weekForSelection(week, false, ['a', 'b', 'former']), week)
+})
 
 test('a day shows the working day, widened to the hour by events outside it', () => {
   assert.deepEqual(visibleHoursFor([person('a')], [MONDAY]), DEFAULT_VISIBLE_HOURS)

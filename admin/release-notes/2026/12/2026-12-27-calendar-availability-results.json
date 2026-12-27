@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Calendar checks the selected dates and people before offering a time",
+  "changes": [
+    "On the web, switching dates or adding people to the team calendar waits for their availability. Free for all and Schedule a meeting no longer use the previous view’s calendar while the new one loads."
+  ]
+}

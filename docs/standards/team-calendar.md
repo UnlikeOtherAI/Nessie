@@ -32,6 +32,7 @@ Handlers: `registerTeamCalendarRoutes` (`api/src/routes/team-calendar.ts`) → `
 
 1. **Selected team only:** none → `409 TEAM_REQUIRED`. Roster = UOA `prepareTeamMembershipSnapshot` (bound org, read as reader; upstream fail → `503`) or active local `TeamMember` rows; non-member → `403`. Reads only `CommsConnection.teamId` in selected team.
 2. **`people` narrows only:** CSV user ids, max 100 (invalid → `400`). Outsiders select nobody. `roster` still lists all (id, name, colour; reader first).
+   On the web, only a filter change within the same team and exact range can reuse the roster. The grid can immediately narrow to people already read. A new range or a wider selection waits for its answer before showing free time, enabling scheduling, handling a meeting link or publishing a page-tool snapshot.
 3. **Owner's choice (`shownEvents`, `team-calendar-events.ts`):**
    - reader's own row: full week + guests + own `connections` (`needs_permission` / `needs_reauthorization`).
    - `guests`: title, time, place, ≤20 guest addresses (owner omitted) + overflow count, `guestReplies`.

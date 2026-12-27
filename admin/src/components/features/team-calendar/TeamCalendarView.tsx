@@ -8,6 +8,7 @@ import { useOwnAvailability } from '../../../facades/team-calendar/availability-
 import { useCalendarDirectory } from '../../../facades/team-calendar/nessie-calendars'
 import { useTeamCalendarWeek } from '../../../facades/team-calendar/hooks'
 import { useTeamGuestAddresses } from '../../../facades/team-calendar/meetings'
+import { weekForSelection } from '../../../facades/team-calendar/week-selection'
 import { userDisplayLabel } from '../../../lib/user-display-label'
 import { useConsumedIntents } from '../../../navigation/intent'
 import { useNavigationLayout } from '../../../navigation/mobile-shell'
@@ -67,19 +68,20 @@ export const TeamCalendarView = ({ onNew }: {
   const today = useMemo(() => dayOfKey(todayKey) ?? startOfDay(new Date()), [todayKey])
   const address = useCalendarAddress(today)
   const [length, setLength] = useTabParam<MeetingLength>('length', MEETING_LENGTHS, DEFAULT_MEETING_LENGTH)
-  const week = useTeamCalendarWeek(teamId, address.from, address.to, address.people)
+  const week = useTeamCalendarWeek(teamId, address.from, address.to, address.people, 'retainRoster')
+  const current = weekForSelection(week.data, week.isPlaceholderData, address.people)
   const [searchParams, setSearchParams] = useSearchParams()
   const { state } = useLocation()
   const own = useOwnAvailability()
 
   const roster = useMemo(() => week.data?.roster ?? [], [week.data])
   const people = useMemo(() => {
-    const read = week.data?.people ?? []
+    const read = current?.people ?? []
     // The answer on screen may still be the one before the last change of people:
     // narrowing shows at once, from the rows already read.
     const named = address.people
     return named ? read.filter((person) => named.includes(person.userId)) : read
-  }, [address.people, week.data])
+  }, [address.people, current])
   // Colours follow the whole team, so a person keeps theirs whoever is filtered out.
   const colours = useMemo(() => personColours(roster, WORK_ROTATION_COLOURS), [roster])
   const hours = useMemo(() => visibleHoursFor(people, address.days), [address.days, people])
@@ -146,7 +148,7 @@ export const TeamCalendarView = ({ onNew }: {
   }), [locale])
 
   // Calendars kept in Nessie: the team's and the projects' as rows above the people, the reader's own on their row.
-  const calendars = useMemo(() => week.data?.calendars ?? [], [week.data])
+  const calendars = useMemo(() => current?.calendars ?? [], [current])
   const calendarLanes = useMemo(() => layoutCalendars(calendars, address.days, hours), [address.days, calendars, hours])
   const ownCalendar = calendars.find((calendar) => calendar.mine)
   const ownEvents = useMemo(() => new Set(ownCalendar?.events.map((event) => event.id) ?? []), [ownCalendar])
@@ -180,15 +182,15 @@ export const TeamCalendarView = ({ onNew }: {
 
   // The page's own tools for an assistant (WebMCP): what is drawn here, and these two handlers.
   const rootRef = useRef<HTMLDivElement | null>(null)
-  const snapshot = useMemo((): TeamCalendarSnapshot | null => (week.data ? {
+  const snapshot = useMemo((): TeamCalendarSnapshot | null => (current ? {
     view: address.view, from: new Date(address.from), to: new Date(address.to), meetingMinutes: minutes,
     everyone: address.people === null, roster, people, free, nameOf, calendars, calendarId: focused?.id ?? null,
   } : null), [address.from, address.people, address.to, address.view, calendars, focused?.id, free, minutes, nameOf,
-    people, roster, week.data])
+    people, roster, current])
   useTeamCalendarSiteAgent(rootRef, snapshot, { show: address.show, openFreeTime: (slot) => startMeeting(slot) })
 
   // A doorway elsewhere (a client's page) asks for a meeting once, with that client as a guest.
-  const meetingIntent = useConsumedIntents(MEETING_INTENT, { enabled: Boolean(week.data) })
+  const meetingIntent = useConsumedIntents(MEETING_INTENT, { enabled: Boolean(current) })
   const scheduledArrival = useRef(0)
   useEffect(() => {
     if (meetingIntent.values.schedule !== '1' || scheduledArrival.current === meetingIntent.serial) return
@@ -243,7 +245,7 @@ export const TeamCalendarView = ({ onNew }: {
           {roster.length > 0 ? (
             <PeopleFilter colours={colours} onChange={address.setPeople} roster={roster} selected={address.people} />
           ) : null}
-          <button className="admin-button admin-button-primary" disabled={!week.data}
+          <button className="admin-button admin-button-primary" disabled={!current}
             onClick={() => startMeeting(null)} type="button">
             {t('schedule.open')}
           </button>
@@ -289,12 +291,12 @@ export const TeamCalendarView = ({ onNew }: {
         </p>
       ) : null}
 
-      {week.isError && !week.data ? (
+      {week.isError && !current ? (
         <div className="tcal-state" role="alert">
           <p>{t('error')}</p>
           <button className="admin-button" onClick={() => void week.refetch()} type="button">{t('tryAgain')}</button>
         </div>
-      ) : week.isLoading && !week.data ? (
+      ) : !current ? (
         <p className="tcal-state">{t('loading')}</p>
       ) : (
         <>

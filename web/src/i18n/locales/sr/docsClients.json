@@ -300,7 +300,7 @@
     "title": "Kalendari uz vaše razgovore",
     "items": [
       "Otvorite <strong>Calendars</strong> odmah iznad <strong>Outbox</strong> za <strong>Vaše dane</strong>, <strong>Tim</strong> i <strong>Smene</strong>. Odeljak je podrazumevano skupljen i pamti vaš izbor na ovom uređaju. Deljeni kalendar prikazuje učesnike. Novi događaji i smene počinju izabranog dana. Nedeljni prikaz i lista koriste današnji dan ako je vidljiv, inače prvi prikazani dan.",
-      "Ispod kalendara spisak objašnjava šta znači svaka boja. Kada zakazujete sastanak, sačekajte da se učitaju adrese članova tima. Zatim proverite goste i dodajte adrese koje nedostaju.",
+      "U veb verziji slobodni termini se prikazuju kada Nessie proveri dostupnost izabranih osoba za izabrane datume. Ispod kalendara spisak objašnjava šta znači svaka boja. Kada zakazujete sastanak, sačekajte da se učitaju adrese članova tima. Zatim proverite goste i dodajte adrese koje nedostaju.",
       "Ako ne dobijete potvrdu da je sastanak napravljen, proverite svoj kalendar pre nego što ponovo pošaljete pozivnice."
     ]
   },
