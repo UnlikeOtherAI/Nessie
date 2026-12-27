@@ -5,6 +5,7 @@ import {
   type SpreadsheetLayout,
   type SpreadsheetSelection,
 } from '@nessie/schemas'
+import { z } from 'zod'
 import { uploadFileWithProgress, type UploadProgress } from '../../lib/upload-xhr'
 import { withQueryParams } from '../../lib/url'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -44,8 +45,13 @@ export type SpreadsheetFilterModel = {
   sort?: { column: number; direction: 'asc' | 'desc' }
 }
 
-export type SpreadsheetReplaceRefusal = { a1: string; reason: string; sheet: number }
-export type SpreadsheetReplaceResult = { refusals: SpreadsheetReplaceRefusal[]; replaced: number }
+// /replace returns the applied count and two arrays of cells. The panel
+// only needs the count and refused addresses, never the raw formula text.
+const replaceResultSchema = z.object({
+  applied: z.number().int().nonnegative(),
+  refused: z.array(z.object({ a1: z.string(), sheetName: z.string() })),
+})
+export type SpreadsheetReplaceResult = z.infer<typeof replaceResultSchema>
 
 export const useSpreadsheetBootstrap = (pageId?: string, options: { untilFilled?: boolean } = {}) =>
   useApiQuery<SpreadsheetBootstrap>({
@@ -169,7 +175,7 @@ export const useReplaceInSpreadsheet = (pageId?: string) =>
         sheet: number
         wholeCell: boolean
       },
-    ) => api.post<SpreadsheetReplaceResult>(`${base}/pages/${pageId}/spreadsheet/replace`, input),
+    ) => api.post(`${base}/pages/${pageId}/spreadsheet/replace`, input, undefined, replaceResultSchema),
   })
 
 export const spreadsheetExportPath = (

@@ -40,6 +40,13 @@ test/spreadsheet-pane.test.tsx` from `admin/`. `SPREADSHEET_EVIDENCE_DIR` keeps
 their screenshots outside the checkout. The folder welcome journey also checks
 all three creation doorways and their absence for readers.
 
+In the shell fixture, open Find and replace. Replace all occurrences of
+North with Northern. Expect one replacement. Search for SUM, check that
+replacement is disabled, then enable formula search and replace SUM with
+`SUM(((`. The warning should identify Sheet1!B6, report zero changes and keep
+the panel open. These synthetic POST replies cover the result display.
+Check journal replay separately in a live workbook.
+
 Open the shell with `?open=1&readonly=1&history=retry` and choose History.
 The first read fails. Retry should recover three downloadable versions in
 the same panel, with no Restore buttons. With `history=empty`, a successful

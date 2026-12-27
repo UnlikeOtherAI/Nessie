@@ -105,6 +105,7 @@ const options = new URLSearchParams(window.location.search)
 const canWrite = options.get('readonly') !== '1'
 let historyReads = 0
 const exportsRequested: Record<string, string>[] = []
+const replacements: unknown[] = []
 const versionNames: string[] = []
 const restores: string[] = []
 const versions = options.get('history') === 'empty' ? [] : [
@@ -153,6 +154,28 @@ window.fetch = async (input, init) => {
   const method = init?.method ?? (input instanceof Request ? input.method : 'GET')
   if (url.pathname === `/api/v1/knowledge/pages/${PAGE_ID}/spreadsheet`) {
     return Response.json({ data: bootstrap })
+  }
+  if (method === 'POST' && url.pathname === `/api/v1/knowledge/pages/${PAGE_ID}/spreadsheet/replace`) {
+    const body = input instanceof Request ? await input.json() : JSON.parse(String(init?.body))
+    replacements.push(body)
+    if (!canWrite) return new Response(null, { status: 403 })
+    // The projection returned by replaceInSpreadsheet. No real writes or
+    // journal replay occur in this shell, so verify each posted target.
+    const cell = { sheet: 0, sheetName: 'Sheet1' }
+    if (body.query === 'North' && body.replacement === 'Northern' && !body.inFormulas) {
+      return Response.json({ data: {
+        applied: 1, refused: [], truncated: false,
+        replaced: [{ ...cell, row: 2, column: 1, a1: 'A2', text: 'North', before: 'North', after: 'Northern' }],
+      } })
+    }
+    if (body.query === 'SUM' && body.replacement === 'SUM(((' && body.inFormulas) {
+      return Response.json({ data: {
+        applied: 0, replaced: [], truncated: false, batch: null,
+        refused: [{ ...cell, row: 6, column: 2, a1: 'B6', text: '=SUM(B2:B5)', after: '=SUM((((B2:B5)',
+          reason: 'the replacement does not parse as a formula' }],
+      } })
+    }
+    return new Response(null, { status: 400 })
   }
   if (url.pathname === `/api/v1/knowledge/pages/${PAGE_ID}/spreadsheet/export`) {
     const params = Object.fromEntries(url.searchParams)
@@ -220,6 +243,7 @@ declare global {
     __spreadsheetShell?: {
       cellPoint: (row: number, column: number) => { x: number; y: number }
       exportsRequested: Record<string, string>[]
+      replacements: unknown[]
       restores: string[]
       selection: () => number[]
       versionNames: string[]
@@ -234,6 +258,7 @@ const publishDriver = (session: WorkbookSession | null): void => {
   }
   window.__spreadsheetShell = {
     exportsRequested,
+    replacements,
     restores,
     versionNames,
     cellPoint: (row, column) => {
