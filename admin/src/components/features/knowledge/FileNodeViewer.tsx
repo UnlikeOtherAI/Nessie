@@ -131,6 +131,7 @@ export const FileNodeViewer = ({
     surface: 'document',
   })
   const [htmlPreviewOpen, setHtmlPreviewOpen] = useState(false)
+  const [htmlPreviewReady, setHtmlPreviewReady] = useState(false)
   const [markdownEditorOpen, setMarkdownEditorOpen] = useState(false)
   const [archiveOpen, setArchiveOpen] = useState(() => isArchiveFilename(page.title))
   const attachmentPickerRef = useRef<HTMLInputElement>(null)
@@ -279,7 +280,8 @@ export const FileNodeViewer = ({
     { icon: 'note', id: 'html-comments', label: t('comments'), onSelect: () => setBeside('comments'), priority: 45 },
   ]
   const studioMenu: PageHeaderMenuItem[] = [
-    { icon: 'eye', id: 'preview-html', label: t('htmlPreview'), onSelect: () => setHtmlPreviewOpen(true) },
+    { icon: 'eye', id: 'preview-html', disabled: !htmlPreviewReady,
+      label: t('htmlPreview'), onSelect: () => setHtmlPreviewOpen(true) },
     { icon: 'paperclip', id: 'html-attachments', label: t('attachments'), onSelect: () => setBeside('attachments') },
     ...(canWrite
       ? [{ icon: 'upload', id: 'upload-version', label: t('uploadNewVersion'), onSelect: onUploadVersion } as const]
@@ -321,6 +323,7 @@ export const FileNodeViewer = ({
               // The designer's chat stands beside the file for a writer in a browser, as for a wireframe.
               agent={canWrite && Boolean(onSaveHtml)}
               onClosePreview={() => setHtmlPreviewOpen(false)}
+              onPreviewReadyChange={setHtmlPreviewReady}
               onOpenFile={(file) => openPageDeepLink({ pageId: file.id, spaceId: file.spaceId })}
               onSave={onSaveHtml}
               page={page}

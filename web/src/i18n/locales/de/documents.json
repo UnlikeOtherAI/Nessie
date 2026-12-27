@@ -234,7 +234,7 @@
       "title": "Der Code der Seite und vorhandene Seiten",
       "text": [
         "Eine Website besteht hier aus einer einzigen HTML-Datei. <strong>Code</strong> zeigt ihr HTML in einem Editor, und <strong>Nebeneinander</strong> zeigt Code und Seite zusammen, wobei sich die Seite beim Tippen aktualisiert.",
-        "Laden Sie eine HTML-Datei hoch, um an einer vorhandenen Seite zu arbeiten. Um sie durch eine überarbeitete Fassung zu ersetzen, wählen Sie im Dateimenü <strong>Neue Version hochladen…</strong>. Link und Versionsverlauf bleiben erhalten.",
+        "Laden Sie eine HTML-Datei hoch, um an einer vorhandenen Seite zu arbeiten. Um sie durch eine überarbeitete Fassung zu ersetzen, wählen Sie im Dateimenü <strong>Neue Version hochladen…</strong>. Link und Versionsverlauf bleiben erhalten. Wenn die HTML-Datei im Browser nicht lädt, klicke auf <strong>Erneut versuchen</strong>. Du kannst dabei auf derselben Seite bleiben.",
         "Wenn andere die Datei geöffnet haben, erscheinen ihre Profilbilder in der Leiste darüber, zusammen mit dem Namen aller, die sie gerade ändern, auch des Agenten. Ihre Änderungen erscheinen, sobald sie gespeichert sind.",
         "Wenn zwei Personen dieselbe Stelle bearbeiten, pausiert das automatische Speichern. Prüfen Sie beide Änderungen in der Codeansicht und versuchen Sie erneut zu speichern."
       ]

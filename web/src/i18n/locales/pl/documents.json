@@ -234,7 +234,7 @@
       "title": "Kod strony i strony, które już masz",
       "text": [
         "Strona internetowa to tu jeden plik HTML. <strong>Code</strong> pokazuje jego HTML w edytorze, a <strong>Side by side</strong> pokazuje kod i stronę razem, przy czym strona aktualizuje się, gdy piszesz.",
-        "Wgraj plik HTML, aby pracować nad stroną, którą już masz. Aby zastąpić go poprawionym, wybierz <strong>Upload new version…</strong> z menu pliku. Link i historia wersji pozostaną dostępne.",
+        "Wgraj plik HTML, aby pracować nad stroną, którą już masz. Aby zastąpić go poprawionym, wybierz <strong>Upload new version…</strong> z menu pliku. Link i historia wersji pozostaną dostępne. Jeśli plik HTML nie wczyta się w przeglądarce, naciśnij <strong>Spróbuj ponownie</strong>, aby go otworzyć bez opuszczania strony.",
         "Kiedy inni mają plik otwarty, ich zdjęcia profilowe pojawiają się na pasku nad nim, wraz z imieniem osoby, która go zmienia, także agenta. Ich zmiany pojawiają się w miarę zapisywania.",
         "Jeśli dwie osoby edytują ten sam fragment, automatyczne zapisywanie zostaje wstrzymane. Sprawdź obie zmiany w widoku kodu i spróbuj zapisać ponownie."
       ]

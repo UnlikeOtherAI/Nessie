@@ -234,7 +234,7 @@
       "title": "Kóði síðunnar og síður sem þú átt nú þegar",
       "text": [
         "Vefsíða er hér ein HTML-skrá. <strong>Code</strong> sýnir HTML-kóðann hennar í ritli og <strong>Side by side</strong> sýnir kóðann og síðuna saman, þar sem síðan uppfærist þegar þú skrifar.",
-        "Hladdu upp HTML-skrá til að vinna með síðu sem þú átt nú þegar. Til að skipta henni út fyrir endurskoðaða útgáfu velurðu <strong>Upload new version…</strong> úr valmynd skrárinnar. Tengill og útgáfusaga haldast óbreytt.",
+        "Hladdu upp HTML-skrá til að vinna með síðu sem þú átt nú þegar. Til að skipta henni út fyrir endurskoðaða útgáfu velurðu <strong>Upload new version…</strong> úr valmynd skrárinnar. Tengill og útgáfusaga haldast óbreytt. Ef HTML-skráin hleðst ekki í vafranum skaltu ýta á <strong>Reyna aftur</strong> án þess að fara af síðunni.",
         "Þegar aðrir hafa skrána opna birtast myndir þeirra í stikunni fyrir ofan hana, ásamt nafni hvers þess sem breytir henni, þar á meðal umboðsmannsins. Breytingar þeirra birtast um leið og þær eru vistaðar.",
         "Ef tveir breyta sama textabúti stöðvast sjálfvirk vistun. Farðu yfir báðar breytingarnar í kóðaskjánum og reyndu að vista aftur."
       ]

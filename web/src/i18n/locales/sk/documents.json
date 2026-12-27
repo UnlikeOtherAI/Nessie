@@ -234,7 +234,7 @@
       "title": "Kód stránky a stránky, ktoré už máte",
       "text": [
         "Web je tu jeden súbor HTML. <strong>Code</strong> zobrazí jeho HTML v editore a <strong>Side by side</strong> zobrazí kód a stránku spolu, pričom sa stránka aktualizuje, keď píšete.",
-        "Nahrajte súbor HTML a pracujte na stránke, ktorú už máte. Ak ho chcete nahradiť upraveným, v ponuke súboru vyberte <strong>Upload new version…</strong>. Odkaz aj história verzií sa zachovajú.",
+        "Nahrajte súbor HTML a pracujte na stránke, ktorú už máte. Ak ho chcete nahradiť upraveným, v ponuke súboru vyberte <strong>Upload new version…</strong>. Odkaz aj história verzií sa zachovajú. Ak sa súbor HTML v prehliadači nenačíta, stlačte <strong>Skúsiť znova</strong>. Môžete zostať na tej istej stránke.",
         "Keď majú ostatní súbor otvorený, ich profilové fotky sa zobrazia v lište nad ním, spolu s menom každého, kto ho mení, vrátane agenta. Ich zmeny sa zobrazia podľa toho, ako sa ukladajú.",
         "Keď dvaja ľudia upravia ten istý úsek, automatické ukladanie sa pozastaví. Skontrolujte obe úpravy v zobrazení kódu a skúste ich znova uložiť."
       ]

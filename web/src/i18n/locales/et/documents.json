@@ -234,7 +234,7 @@
       "title": "Lehe kood ja juba olemasolevad lehed",
       "text": [
         "Veebisait on siin üks HTML-fail. <strong>Code</strong> näitab selle HTML-i redaktoris ja <strong>Side by side</strong> näitab koodi ja lehte koos, nii et leht uueneb sinu kirjutades.",
-        "Laadi üles HTML-fail, kui tahad töötada juba olemasoleva lehega. Selle asendamiseks muudetud failiga vali faili menüüst <strong>Upload new version…</strong>. Link ja versiooniajalugu säilivad.",
+        "Laadi üles HTML-fail, kui tahad töötada juba olemasoleva lehega. Selle asendamiseks muudetud failiga vali faili menüüst <strong>Upload new version…</strong>. Link ja versiooniajalugu säilivad. Kui HTML-faili brauseris ei laadita, vajuta lehelt lahkumata nuppu <strong>Proovi uuesti</strong>.",
         "Kui teised inimesed on faili avanud, ilmuvad nende pildid selle kohal olevale ribale koos nende nimega, kes seda muudab, sealhulgas agendi omaga. Nende muudatused ilmuvad, kui need salvestatakse.",
         "Kui kaks inimest muudavad sama lõiku, peatub automaatne salvestamine. Vaata mõlemad muudatused koodivaates üle ja proovi uuesti salvestada."
       ]

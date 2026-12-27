@@ -234,7 +234,7 @@
       "title": "Kodi i faqes dhe faqet që i keni tashmë",
       "text": [
         "Një sajt këtu është një skedar HTML. <strong>Code</strong> e shfaq HTML-në e tij në një redaktor, dhe <strong>Side by side</strong> i shfaq së bashku kodin dhe faqen, me faqen që përditësohet ndërsa shkruani.",
-        "Ngarkoni një skedar HTML për të punuar në një faqe që e keni tashmë. Për ta zëvendësuar me një të ndryshuar, zgjidhni <strong>Upload new version…</strong> nga menyja e skedarit. Lidhja dhe historiku i versioneve mbeten me skedarin.",
+        "Ngarkoni një skedar HTML për të punuar në një faqe që e keni tashmë. Për ta zëvendësuar me një të ndryshuar, zgjidhni <strong>Upload new version…</strong> nga menyja e skedarit. Lidhja dhe historiku i versioneve mbeten me skedarin. Nëse skedari HTML nuk ngarkohet në shfletues, shtyp <strong>Provo përsëri</strong> për ta hapur pa u larguar nga faqja.",
         "Kur të tjerë e kanë skedarin të hapur, fotografitë e tyre shfaqen në shiritin mbi të, bashkë me emrin e kujtdo që e ndryshon, përfshirë agjentin. Ndryshimet e tyre shfaqen ndërsa ruhen.",
         "Nëse dy persona ndryshojnë të njëjtën pjesë, ruajtja automatike pezullohet. Shqyrtoni të dyja ndryshimet në pamjen e kodit dhe provoni ta ruani përsëri."
       ]

@@ -234,7 +234,7 @@
       "title": "Kod stranice i stranice koje već imate",
       "text": [
         "Web-mesto je ovde jedan HTML fajl. <strong>Code</strong> prikazuje njegov HTML u uređivaču, a <strong>Side by side</strong> prikazuje kod i stranicu zajedno, pri čemu se stranica ažurira dok kucate.",
-        "Otpremite HTML fajl da radite na stranici koju već imate. Da je zamenite izmenjenom, u meniju fajla izaberite <strong>Upload new version…</strong>. Link i istorija verzija ostaju sačuvani.",
+        "Otpremite HTML fajl da radite na stranici koju već imate. Da je zamenite izmenjenom, u meniju fajla izaberite <strong>Upload new version…</strong>. Link i istorija verzija ostaju sačuvani. Ako se HTML fajl ne učita u pregledaču, pritisnite <strong>Pokušaj ponovo</strong> da ga otvorite bez napuštanja stranice.",
         "Kada drugi imaju fajl otvoren, njihove profilne slike pojavljuju se u traci iznad njega, zajedno s imenom onoga ko ga menja, uključujući agenta. Njihove izmene se prikazuju čim se sačuvaju.",
         "Ako dve osobe uređuju isti odlomak, automatsko čuvanje se pauzira. Pregledajte obe izmene u prikazu koda i pokušajte ponovo da sačuvate."
       ]

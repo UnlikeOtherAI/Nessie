@@ -234,7 +234,7 @@
       "title": "Il codice della pagina e le pagine che hai già",
       "text": [
         "Qui un sito web è un unico file HTML. <strong>Codice</strong> mostra il suo HTML in un editor e <strong>Affiancati</strong> mostra il codice e la pagina insieme, con la pagina che si aggiorna mentre scrivi.",
-        "Carica un file HTML per lavorare su una pagina che hai già. Per sostituirla con una versione rivista, scegli <strong>Carica nuova versione…</strong> dal menu del file. Il link e la cronologia delle versioni restano con il file.",
+        "Carica un file HTML per lavorare su una pagina che hai già. Per sostituirla con una versione rivista, scegli <strong>Carica nuova versione…</strong> dal menu del file. Il link e la cronologia delle versioni restano con il file. Se il file HTML non si carica nel browser, premi <strong>Riprova</strong> per aprirlo senza uscire dalla pagina.",
         "Quando altre persone hanno il file aperto, le loro foto profilo compaiono nella barra sopra di esso, insieme al nome di chi lo sta modificando, agente compreso. Le loro modifiche appaiono man mano che vengono salvate.",
         "Se due persone modificano lo stesso passaggio, il salvataggio automatico si interrompe. Controlla entrambe le modifiche nella vista del codice, poi riprova a salvare."
       ]

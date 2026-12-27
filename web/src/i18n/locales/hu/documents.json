@@ -234,7 +234,7 @@
       "title": "Az oldal kódja és a már meglévő oldalak",
       "text": [
         "A weboldal itt egyetlen HTML-fájl. A <strong>Code</strong> szerkesztőben mutatja a HTML-kódját, a <strong>Side by side</strong> pedig a kódot és az oldalt együtt, és az oldal frissül, ahogy gépelsz.",
-        "Tölts fel HTML-fájlt, ha már meglévő oldalon szeretnél dolgozni. Ha módosított változatra szeretnéd cserélni, válaszd a fájl menüjében az <strong>Upload new version…</strong> lehetőséget. A hivatkozás és a verzióelőzmények megmaradnak.",
+        "Tölts fel HTML-fájlt, ha már meglévő oldalon szeretnél dolgozni. Ha módosított változatra szeretnéd cserélni, válaszd a fájl menüjében az <strong>Upload new version…</strong> lehetőséget. A hivatkozás és a verzióelőzmények megmaradnak. Ha a HTML-fájl nem töltődik be a böngészőben, az oldal elhagyása nélkül nyomd meg az <strong>Újra</strong> gombot.",
         "Ha mások is megnyitották a fájlt, képük megjelenik a fölötte lévő sávban, a nevükkel együtt annak, aki éppen szerkeszti, az ügynököt is beleértve. Változtatásaik mentés közben jelennek meg.",
         "Ha két ember ugyanazt a részt szerkeszti, az automatikus mentés szünetel. Nézd át mindkét módosítást a kódnézetben, majd próbáld meg újra menteni."
       ]

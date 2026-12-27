@@ -234,7 +234,7 @@
       "title": "Kod stranice i stranice koje već imate",
       "text": [
         "Web stranica je ovdje jedna HTML datoteka. <strong>Code</strong> prikazuje njen HTML u uređivaču, a <strong>Side by side</strong> prikazuje kod i stranicu zajedno, pri čemu se stranica ažurira dok kucate.",
-        "Otpremite HTML datoteku da radite na stranici koju već imate. Da je zamijenite izmijenjenom, izaberite <strong>Upload new version…</strong> iz menija datoteke. Veza i historija verzija ostaju sačuvane.",
+        "Otpremite HTML datoteku da radite na stranici koju već imate. Da je zamijenite izmijenjenom, izaberite <strong>Upload new version…</strong> iz menija datoteke. Veza i historija verzija ostaju sačuvane. Ako se HTML datoteka ne učita u pregledniku, pritisnite <strong>Pokušaj ponovo</strong> bez napuštanja stranice.",
         "Kada drugi imaju otvorenu datoteku, njihove profilne slike pojavljuju se u traci iznad nje, zajedno s imenom onoga ko je mijenja, uključujući agenta. Njihove promjene se prikazuju čim se sačuvaju.",
         "Ako dvije osobe izmijene isti odlomak, automatsko spremanje se zaustavlja. Pregledajte obje izmjene u prikazu koda pa pokušajte ponovo spremiti."
       ]

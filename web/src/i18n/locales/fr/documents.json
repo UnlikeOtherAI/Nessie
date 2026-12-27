@@ -234,7 +234,7 @@
       "title": "Le code de la page et les pages que vous avez déjà",
       "text": [
         "Ici, un site web est un seul fichier HTML. <strong>Code</strong> montre son HTML dans un éditeur et <strong>Côte à côte</strong> montre le code et la page ensemble, la page se mettant à jour pendant que vous tapez.",
-        "Importez un fichier HTML pour travailler sur une page que vous avez déjà. Pour la remplacer par une version révisée, choisissez <strong>Importer une nouvelle version…</strong> dans le menu du fichier. Le lien et l’historique des versions sont conservés.",
+        "Importez un fichier HTML pour travailler sur une page que vous avez déjà. Pour la remplacer par une version révisée, choisissez <strong>Importer une nouvelle version…</strong> dans le menu du fichier. Le lien et l’historique des versions sont conservés. Si le fichier HTML ne se charge pas dans votre navigateur, appuyez sur <strong>Réessayer</strong> pour l’ouvrir sans quitter la page.",
         "Quand d’autres personnes ont le fichier ouvert, leurs photos apparaissent dans la barre au-dessus, avec le nom de la personne qui le modifie, y compris l’agent. Leurs modifications apparaissent au fur et à mesure qu’elles sont enregistrées.",
         "Si deux personnes modifient le même passage, l’enregistrement automatique se met en pause. Vérifiez les deux modifications dans la vue du code, puis relancez l’enregistrement."
       ]
