@@ -35,7 +35,8 @@
         "Öffnen Sie <strong>Ihre Einstellungen</strong> → <strong>Erscheinungsbild</strong> → <strong>Farben</strong>, um ein <strong>Design</strong> für Ihr Konto zu wählen. Siehe <themes>Ein Design wählen</themes>.",
         "Wählen Sie unter <strong>Stile</strong> die <strong>Textgröße</strong> oder den <strong>Navigationsstil</strong>. Bei <strong>Klassisch</strong> werden Unterhaltungen eines Agents neben dem Chat aufgelistet. Bei <strong>Baum</strong> erscheinen sie unter dem Agent im linken Menü, und Dokumente werden als Baum geöffnet.",
         "Ändern Sie, sofern von der App unterstützt, unter <strong>Stile</strong> das <strong>App-Symbol</strong>.",
-        "Um die Sprache von Nessie zu ändern, öffnen Sie das Kontomenü und wählen Sie <strong>Sprache</strong>."
+        "Um die Sprache von Nessie zu ändern, öffnen Sie das Kontomenü und wählen Sie <strong>Sprache</strong>.",
+        "Gibt es auf einer Webseite nur schriftliche Hilfe, wechselt die Schaltfläche in der Titelleiste beim Öffnen von „Hilfe anzeigen“ zu „Hilfe ausblenden“."
       ],
       "after": [
         "<strong>Agentenporträts</strong> legt fest, wie die Agenten Ihres Teams gezeichnet werden. Siehe <portraits>Agentenporträts</portraits>."

@@ -35,7 +35,8 @@
         "Odprite <strong>Vaše nastavitve</strong> → <strong>Videz</strong> → <strong>Barve</strong>, da izberete <strong>Temo</strong> za svoj račun. Glejte <themes>Izberite temo</themes>.",
         "Pod <strong>Slogi</strong> izberite <strong>Velikost besedila</strong> ali <strong>Slog navigacije</strong>. <strong>Klasično</strong> prikaže pogovore agenta ob klepetu. <strong>Drevo</strong> jih prikaže pod agentom v levem meniju in odpre dokumente kot drevo.",
         "Kjer jo aplikacija podpira, spremenite <strong>Ikono aplikacije</strong> pod <strong>Slogi</strong>.",
-        "Če želite spremeniti jezik Nessie, odprite meni računa in izberite <strong>Jezik</strong>."
+        "Če želite spremeniti jezik Nessie, odprite meni računa in izberite <strong>Jezik</strong>.",
+        "Na spletnih straneh, kjer je na voljo samo pisna pomoč, z istim gumbom v naslovni vrstici odprete in zaprete podokno s pomočjo."
       ],
       "after": [
         "<strong>Portreti agentov</strong> določa, kako se rišejo agenti vaše ekipe. Glejte <portraits>portreti agentov</portraits>."

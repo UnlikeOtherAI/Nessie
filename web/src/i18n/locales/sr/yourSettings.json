@@ -35,7 +35,8 @@
         "Otvorite <strong>Vaša podešavanja</strong> → <strong>Izgled</strong> → <strong>Boje</strong> da izaberete <strong>Temu</strong> za svoj nalog. Pogledajte <themes>Izaberite temu</themes>.",
         "U odeljku <strong>Stilovi</strong> izaberite <strong>Veličinu teksta</strong> ili <strong>Stil navigacije</strong>. <strong>Klasični</strong> prikazuje razgovore agenta uz razgovor. <strong>Stablo</strong> ih prikazuje ispod agenta u lijevom izborniku i otvara dokumente kao stablo.",
         "Ako je podržano, promijenite <strong>Ikonu aplikacije</strong> u odeljku <strong>Stilovi</strong>.",
-        "Da biste promenili jezik Nessie, otvorite meni naloga i izaberite <strong>Jezik</strong>."
+        "Da biste promenili jezik Nessie, otvorite meni naloga i izaberite <strong>Jezik</strong>.",
+        "Na veb-stranicama na kojima je dostupna samo pisana pomoć, istim dugmetom na naslovnoj traci otvarate i zatvarate panel pomoći."
       ],
       "after": [
         "<strong>Portreti agenata</strong> određuje kako se crtaju agenti vašeg tima. Pogledajte <portraits>portrete agenata</portraits>."

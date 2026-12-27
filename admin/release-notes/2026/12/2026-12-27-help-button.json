@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "The Help button tells you what it will do",
+  "changes": [
+    "On web pages with written help only, the title bar now says Hide help while the panel is open and Show help when it is closed."
+  ]
+}

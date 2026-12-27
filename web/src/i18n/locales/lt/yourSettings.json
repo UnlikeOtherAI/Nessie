@@ -35,7 +35,8 @@
         "Atidarykite <strong>Jūsų nustatymai</strong> → <strong>Išvaizda</strong> → <strong>Spalvos</strong>, kad pasirinktumėte savo paskyros <strong>Temą</strong>. Žr. <themes>Pasirinkti temą</themes>.",
         "Skiltyje <strong>Stiliai</strong> pasirinkite <strong>Teksto dydį</strong> arba <strong>Navigacijos stilių</strong>. <strong>Klasikinis</strong> agento pokalbius pateikia greta pokalbio. <strong>Medis</strong> pateikia juos po agentu kairiajame meniu ir atidaro dokumentus kaip medį.",
         "Jei programa tai palaiko, <strong>Programos piktogramą</strong> pakeiskite skiltyje <strong>Stiliai</strong>.",
-        "Norėdami pakeisti „Nessie“ kalbą, atidarykite paskyros meniu ir pasirinkite <strong>Kalba</strong>."
+        "Norėdami pakeisti „Nessie“ kalbą, atidarykite paskyros meniu ir pasirinkite <strong>Kalba</strong>.",
+        "Jei tinklalapyje pateikiama tik rašytinė pagalba, pagalbos skydelį galite atidaryti ir uždaryti tuo pačiu mygtuku pavadinimo juostoje."
       ],
       "after": [
         "<strong>Agentų portretai</strong> nustato, kaip piešiami jūsų komandos agentai. Žr. <portraits>agentų portretai</portraits>."

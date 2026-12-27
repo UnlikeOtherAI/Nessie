@@ -35,7 +35,8 @@
         "Deschideți <strong>Setările dvs.</strong> → <strong>Aspect</strong> → <strong>Culori</strong> ca să alegeți o <strong>Temă</strong> pentru contul dvs. Vedeți <themes>Alegeți o temă</themes>.",
         "Sub <strong>Styles</strong>, alegeți <strong>Mărimea textului</strong> sau <strong>Stilul de navigare</strong>. <strong>Classic</strong> listează conversațiile unui agent lângă chat. <strong>Tree</strong> le listează sub agentul din meniul din stânga și deschide documentele ca arbore.",
         "Acolo unde aplicația o acceptă, schimbați pictograma <strong>App</strong> sub <strong>Styles</strong>.",
-        "Pentru a schimba limba Nessie, deschideți meniul contului și alegeți <strong>Limbă</strong>."
+        "Pentru a schimba limba Nessie, deschideți meniul contului și alegeți <strong>Limbă</strong>.",
+        "Pe paginile web care oferă doar ajutor scris, folosește același buton din bara de titlu pentru a deschide și a închide panoul de ajutor."
       ],
       "after": [
         "<strong>Portretele agenților</strong> stabilește cum sunt desenați agenții echipei dvs. Vedeți <portraits>portretele agenților</portraits>."

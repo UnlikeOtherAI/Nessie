@@ -35,7 +35,8 @@
         "Obre <strong>La teva configuració</strong> → <strong>Aparença</strong> → <strong>Colors</strong> per triar un <strong>Tema</strong> per al teu compte. Mira <themes>Tria un tema</themes>.",
         "A <strong>Estils</strong>, tria la <strong>Mida del text</strong> o l’<strong>Estil de navegació</strong>. <strong>Clàssic</strong> mostra les converses d’un agent al costat del xat. <strong>Arbre</strong> les mostra sota l’agent al menú de l’esquerra i obre els documents com un arbre.",
         "Quan l’aplicació ho admeti, canvia la <strong>Icona de l’aplicació</strong> a <strong>Estils</strong>.",
-        "Per canviar l’idioma de Nessie, obre el menú del compte i tria <strong>Idioma</strong>."
+        "Per canviar l’idioma de Nessie, obre el menú del compte i tria <strong>Idioma</strong>.",
+        "Al web, si només hi ha ajuda escrita, el mateix botó de la barra de títol obre i tanca el panell d’ajuda."
       ],
       "after": [
         "<strong>Retrats d’agents</strong> defineix com es dibuixen els agents del teu equip. Mira <portraits>retrats d’agents</portraits>."

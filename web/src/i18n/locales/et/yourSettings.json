@@ -35,7 +35,8 @@
         "Et valida oma kontole <strong>Teema</strong>, ava <strong>Sinu seaded</strong> → <strong>Välimus</strong> → <strong>Värvid</strong>. Vaata <themes>Teema valimine</themes>.",
         "Valikus <strong>Styles</strong> vali <strong>Text size</strong> või <strong>Navigation style</strong>. <strong>Classic</strong> loetleb agendi vestlused vestluse kõrval. <strong>Tree</strong> loetleb need vasakpoolses menüüs agendi all ja avab dokumendid puuna.",
         "Kui rakendus seda toetab, muuda jaotises <strong>Styles</strong> <strong>App icon</strong>-i.",
-        "Nessie keele muutmiseks ava kontomenüü ja vali <strong>Language</strong>."
+        "Nessie keele muutmiseks ava kontomenüü ja vali <strong>Language</strong>.",
+        "Kui veebilehel on ainult kirjalik abi, saad abipaneeli avada ja sulgeda sama nupuga tiitliribal."
       ],
       "after": [
         "<strong>Agendi portreed</strong> määrab, kuidas sinu meeskonna agendeid joonistatakse. Vaata <portraits>agendi portreed</portraits>."

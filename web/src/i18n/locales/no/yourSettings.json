@@ -35,7 +35,8 @@
         "Åpne <strong>Dine innstillinger</strong> → <strong>Utseende</strong> → <strong>Farger</strong> for å velge et <strong>Tema</strong> for kontoen din. Se <themes>Velg et tema</themes>.",
         "Under <strong>Stiler</strong> velger du <strong>Tekststørrelse</strong> eller <strong>Navigasjonsstil</strong>. <strong>Klassisk</strong> lister en agents samtaler ved siden av chatten. <strong>Tre</strong> lister dem under agenten i venstremenyen og åpner dokumenter som et tre.",
         "Når appen støtter det, endrer du <strong>Appikon</strong> under <strong>Stiler</strong>.",
-        "Hvis du vil bytte språk i Nessie, åpner du kontomenyen og velger <strong>Språk</strong>."
+        "Hvis du vil bytte språk i Nessie, åpner du kontomenyen og velger <strong>Språk</strong>.",
+        "På nettsider med bare skriftlig hjelp åpner og lukker du hjelpepanelet med samme knapp i tittellinjen."
       ],
       "after": [
         "<strong>Agentportretter</strong> bestemmer hvordan teamets agenter tegnes. Se <portraits>agentportretter</portraits>."
