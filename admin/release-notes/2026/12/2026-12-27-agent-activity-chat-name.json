@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Activity shows the current agent name",
+  "changes": [
+    "After an agent is renamed, you can find its main conversation in Activity by the new name. Chat names and conversation titles you chose stay the same."
+  ]
+}

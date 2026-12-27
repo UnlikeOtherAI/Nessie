@@ -4,6 +4,7 @@ import {
   type AgentConversationListFilter, type PaginationMeta, type UoaSessionIdentity, type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { buildConversationSearchWhere, normalizeConversationSearch } from './agent-conversation-search.js'
+import { findConversationAgent, withConversationHomeLabel } from './agent-conversation-home-label.js'
 import {
   boundProjectSearchWhere, conversationListFilterWhere, resolveViewerIsOrganizationAdmin,
 } from './agent-conversation-filters.js'
@@ -95,22 +96,13 @@ export const selectAgentConversationPage = async (
   prisma: PrismaClient,
   input: AgentConversationListInput,
 ): Promise<AgentConversationSelection | null> => {
-  // Deliberately NOT `isAgentAccessibleToActor`: that refuses every
-  // system-managed agent, which would 404 the Personal Assistant in its own DM.
-  // `organizationId: null` is the app-provided global tier, which belongs to no
-  // tenant. Written as an OR rather than `{ in: [tenant, null] }` because SQL's
-  // `IN` never matches NULL.
-  const agent = await prisma.agent.findFirst({
-    where: {
-      id: input.agentId,
-      OR: [{ organizationId: input.organizationId }, { organizationId: null }],
-    },
-    select: { id: true },
-  })
-  if (!agent) return null
   const liveEntitlements = await resolveAgentReadEntitlements(prisma, input, input.uoaReadDeps)
   const viewer = { ...input, liveEntitlements }
+  // Includes the Personal Assistant in its own DM. Resolve the reader's
+  // access before loading a current name or home binding.
   if (!await isAgentVisibleForConversations(prisma, viewer)) return null
+  const agent = await findConversationAgent(prisma, input)
+  if (!agent) return null
 
   // The room and the search each narrow the list, never widen it: every
   // clause is ANDed beside the list rule rather than spread into it, which
@@ -134,7 +126,7 @@ export const selectAgentConversationPage = async (
   const narrowing: Prisma.ThreadWhereInput[] = [
     ...(input.channelId ? [{ channelId: input.channelId }] : []),
     ...filters,
-    ...(search ? [buildConversationSearchWhere(search, projectSearch ? [projectSearch] : [])] : []),
+    ...(search ? [buildConversationSearchWhere(search, projectSearch ? [projectSearch] : [], agent.homes)] : []),
     ...(search && input.publicSearchOnly ? [{ channel: {
       systemChannelType: null, type: 'standard' as const, visibility: 'public' as const,
     } }] : []),
@@ -229,7 +221,7 @@ export const selectAgentConversationPage = async (
     isOrganizationAdmin,
     rows: page.data.flatMap((row) => {
       const original = rowsById.get(row.id)
-      return original ? [original] : []
+      return original ? [withConversationHomeLabel(original, agent.homes)] : []
     }),
     lastActivityByThread,
     liveEntitlements,

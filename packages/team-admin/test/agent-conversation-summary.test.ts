@@ -26,7 +26,8 @@ const fixture = (visible = true) => {
       findFirst: async () => ({ id: id(10) }), findUnique: async () => ({ role: 'member', deactivatedAt: null }),
     },
     agent: { findFirst: async (args: { where: { systemManaged?: boolean } }) =>
-      args.where.systemManaged ? null : ({ id: input.agentId }),
+      args.where.systemManaged ? null : ({ id: input.agentId, name: 'Director', systemManaged: false,
+        bindings: [{ channelId: input.channelId }] }),
       count: async () => visible ? 1 : 0 },
     thread: { findMany: async (args: { select: { metadata?: boolean }; where: { id?: { in: string[] } } }) => {
       if (args.where.id?.in) {
@@ -81,6 +82,8 @@ test('summary shares full reader ordering, cursor, unread and grouping without r
     assert.deepEqual(summaryFixture.selections, fullFixture.selections)
     assert.deepEqual(summary.data.map((row) => row.id), [id(8), id(7)], 'activity ties resume by id; silent empty thread omitted')
     assert.equal(summary.data[0]?.unreadCount, 3)
+    assert.equal(summary.data[0]?.channel.label, 'Director')
+    assert.equal(summary.data[0]?.title, 'Conversation 8')
     assert.deepEqual(summary.data[0]?.ticket, { taskId: id(20) })
     assert.deepEqual(summary.data[1]?.document, { pageId: id(22) })
     assert.equal(JSON.stringify(summary).includes('private raw field'), false)

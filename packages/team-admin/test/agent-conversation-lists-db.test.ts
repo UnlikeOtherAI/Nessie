@@ -9,6 +9,7 @@ import { loadConversationRecordForUser } from '../src/agent-conversation-records
 import { startAgentConversation } from '../src/agent-conversation-start.js'
 import { listAgentConversationsForUser, listAgentConversationSummariesForUser } from '../src/agent-conversation-tickets.js'
 import { listConversationSources } from '../src/agent-conversation-sources.js'
+import { ensurePrivateAgentHome } from '../src/private-agent-home.js'
 import { withSourceRoom, createSourceTrigger, type SourceSeed } from './agent-source-conversation-fixture.js'
 
 /**
@@ -119,6 +120,54 @@ runDatabaseTest('a title search finds only what has been spoken in', async () =>
     assert.deepEqual(ids(await list(prisma, seed, { search: 'quarterly' })), [])
     await say(prisma, silent.id, 'Costs are up.', 'assistant')
     assert.deepEqual(ids(await list(prisma, seed, { search: 'quarterly' })), [silent.id])
+  })
+})
+
+runDatabaseTest('a quiet private home follows its agent name only for the owner in the selected team', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    await joinTeam(prisma, seed)
+    const { organizationId, teamId, personId: ownerUserId } = seed
+    const agent = await prisma.agent.create({ data: {
+      name: 'Private draft', organizationId, teamId, ownerUserId, visibility: 'private',
+    } })
+    const input = { agentId: agent.id, organizationId, teamId, userId: ownerUserId }
+    const channelId = await ensurePrivateAgentHome(prisma, { ...input, ownerUserId, label: agent.name })
+    await prisma.agent.update({ where: { id: agent.id }, data: { name: 'Delivery lead' } })
+    const page = await listAgentConversationsForUser(prisma, input)
+    const general = page?.data.find((row) => row.channel.id === channelId && row.isGeneral)
+    assert.ok(general)
+    assert.equal(general.lastActivityAt, null)
+    assert.equal(general.title, 'Delivery lead')
+    assert.equal(general.channel.label, 'Delivery lead')
+    assert.deepEqual(ids(await listAgentConversationsForUser(prisma, { ...input, search: 'Private draft' })), [])
+    const summaries = await listAgentConversationSummariesForUser(prisma, { ...input, search: 'delivery' })
+    assert.deepEqual(summaries?.data.map((row) => row.title), ['Delivery lead'])
+    const single = await loadConversationRecordForUser(prisma, { ...input, threadId: general.id })
+    assert.equal(single?.title, general.title)
+    for (const viewer of [{ userId: seed.adminId }, { teamId: seed.otherTeamId }]) {
+      assert.deepEqual(ids(await listAgentConversationsForUser(prisma, { ...input, ...viewer, search: 'delivery' })), [])
+    }
+  })
+})
+
+runDatabaseTest('a shared agent rename preserves authored conversation and room names', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    await joinTeam(prisma, seed)
+    await say(prisma, seed.chatId)
+    await prisma.thread.update({ where: { id: seed.chatId }, data: { title: 'Scout' } })
+    await prisma.agent.update({ where: { id: seed.agentId }, data: { name: 'Expeditions' } })
+    const page = await list(prisma, seed)
+    assert.equal(page?.data.find((row) => row.id === seed.generalId)?.title, 'Expeditions')
+    const named = page?.data.find((row) => row.id === seed.chatId)
+    assert.equal(named?.title, 'Scout')
+    assert.equal(named?.channel.label, 'Expeditions')
+    assert.deepEqual(ids(await list(prisma, seed, { search: 'scout' })), [seed.chatId])
+    assert.deepEqual(ids(await list(prisma, seed, { search: 'expeditions' })), [seed.generalId])
+    await prisma.channel.update({ where: { id: seed.dmId }, data: { label: 'Base camp', slug: 'base-camp' } })
+    assert.deepEqual(ids(await list(prisma, seed, { search: 'expeditions' })), [])
+    const renamed = await list(prisma, seed, { search: 'base camp' })
+    assert.equal(renamed?.data.find((row) => row.id === seed.generalId)?.title, 'Base camp')
+    assert.deepEqual(ids(await list(prisma, seed, { search: 'scout' })), [seed.chatId])
   })
 })
 
