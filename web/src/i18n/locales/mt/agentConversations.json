@@ -178,7 +178,7 @@
       "Agħfas <strong>Ipawża</strong> biex iżżommu, <strong>Kompli</strong> biex ikompli, jew <strong>Waqqaf</strong> biex tittemmu. Il-karta toffri biss dak li japplika.",
       "Biex tibdel l-għan, staqsi fl-istess konversazzjoni."
     ],
-    "ticket": "Għal xogħol fuq biljett, iftaħ il-biljett u agħfas <strong>Ħaddem bħala għan</strong> fuq ix-xogħol tal-aġent. Trid permess biex tibdel il-bord tal-biljett. Jekk l-għan ma jidhirx, erġa’ pprova iftaħ l-għan. B’hekk ma terġax tibda l-għan mill-ġdid.",
+    "ticket": "Għal xogħol fuq biljett, iftaħ il-biljett u agħfas <strong>Ħaddem bħala għan</strong> fuq ix-xogħol tal-aġent. Trid permess biex tibdel il-bord tal-biljett. L-istatus tal-għan jidher taħt isem l-aġent. Jekk l-għan ma jidhirx, erġa’ pprova iftaħ l-għan. B’hekk ma terġax tibda l-għan mill-ġdid.",
     "states": [
       "<strong>Attiva</strong>: l-aġent qed jaħdem għalih.",
       "<strong>Qed jistenna</strong>: qed jistenna xi ħaġa, bħal tweġiba jew approvazzjoni.",

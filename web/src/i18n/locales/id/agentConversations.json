@@ -178,7 +178,7 @@
       "Tekan <strong>Jeda</strong> untuk menahannya, <strong>Lanjutkan</strong> untuk melanjutkan, atau <strong>Hentikan</strong> untuk mengakhirinya. Kartu hanya menawarkan yang berlaku.",
       "Untuk mengubah tujuan, tanyakan dalam percakapan yang sama."
     ],
-    "ticket": "Untuk pekerjaan pada tiket, buka tiket dan tekan <strong>Jalankan sebagai tujuan</strong> pada pekerjaan agen. Anda memerlukan izin untuk mengedit papan tiket. Jika tujuan tidak dimuat, coba muat lagi. Tindakan ini tidak memulai ulang tujuan.",
+    "ticket": "Untuk pekerjaan pada tiket, buka tiket dan tekan <strong>Jalankan sebagai tujuan</strong> pada pekerjaan agen. Anda memerlukan izin untuk mengedit papan tiket. Status tujuan muncul di bawah nama agen. Jika tujuan tidak dimuat, coba muat lagi. Tindakan ini tidak memulai ulang tujuan.",
     "states": [
       "<strong>Aktif</strong>: agen sedang mengerjakannya.",
       "<strong>Menunggu</strong>: agen menunggu sesuatu, misalnya jawaban atau persetujuan.",

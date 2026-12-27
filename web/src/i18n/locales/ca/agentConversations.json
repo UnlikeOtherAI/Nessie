@@ -178,7 +178,7 @@
       "Prem <strong>Pausa</strong> per aturar-lo, <strong>Reprèn</strong> per continuar o <strong>Atura</strong> per acabar-lo. La targeta només ofereix el que és aplicable.",
       "Per canviar l’objectiu, demana-ho a la mateixa conversa."
     ],
-    "ticket": "Per a una feina d’un tiquet, obre el tiquet i prem <strong>Executa com a objectiu</strong> a la feina de l’agent. Necessites permís per editar el tauler del tiquet. Si l’objectiu no es carrega, torna a provar de carregar-lo. Això no el tornarà a iniciar.",
+    "ticket": "Per a una feina d’un tiquet, obre el tiquet i prem <strong>Executa com a objectiu</strong> a la feina de l’agent. Necessites permís per editar el tauler del tiquet. L’estat de l’objectiu apareix sota el nom de l’agent. Si l’objectiu no es carrega, torna a provar de carregar-lo. Això no el tornarà a iniciar.",
     "states": [
       "<strong>Activa</strong>: l’agent hi treballa.",
       "<strong>Esperant</strong>: espera alguna cosa, com una resposta o una aprovació.",

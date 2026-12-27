@@ -178,7 +178,7 @@
       "Appuyez sur <strong>Pause</strong> pour le suspendre, <strong>Reprendre</strong> pour continuer, ou <strong>Arrêter</strong> pour y mettre fin. La carte ne propose que ce qui s’applique.",
       "Pour modifier l’objectif, demandez-le dans la même conversation."
     ],
-    "ticket": "Pour un travail sur un ticket, ouvrez le ticket et appuyez sur <strong>Exécuter comme objectif</strong> dans le travail de l’agent. Vous devez avoir le droit de modifier le tableau du ticket. Si l’objectif ne se charge pas, réessayez de le charger. Cela ne le relance pas.",
+    "ticket": "Pour un travail sur un ticket, ouvrez le ticket et appuyez sur <strong>Exécuter comme objectif</strong> dans le travail de l’agent. Vous devez avoir le droit de modifier le tableau du ticket. L’état de l’objectif s’affiche sous le nom de l’agent. Si l’objectif ne se charge pas, réessayez de le charger. Cela ne le relance pas.",
     "states": [
       "<strong>Active</strong> : l’agent travaille à l’atteindre.",
       "<strong>En attente</strong> : il attend quelque chose, comme une réponse ou une approbation.",

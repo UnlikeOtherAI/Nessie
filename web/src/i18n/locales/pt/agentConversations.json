@@ -178,7 +178,7 @@
       "Carregue em <strong>Pausar</strong> para o suspender, em <strong>Retomar</strong> para continuar, ou em <strong>Parar</strong> para o terminar. O cartão oferece só o que se aplica.",
       "Para alterar o objetivo, peça na mesma conversa."
     ],
-    "ticket": "Para um trabalho num ticket, abra o ticket e carregue em <strong>Executar como objetivo</strong> no trabalho do agente. Precisa de permissão para editar o quadro do ticket. Se o objetivo não carregar, tente carregá-lo novamente. Isso não o volta a iniciar.",
+    "ticket": "Para um trabalho num ticket, abra o ticket e carregue em <strong>Executar como objetivo</strong> no trabalho do agente. Precisa de permissão para editar o quadro do ticket. O estado do objetivo aparece por baixo do nome do agente. Se o objetivo não carregar, tente carregá-lo novamente. Isso não o volta a iniciar.",
     "states": [
       "<strong>Ativa</strong>: o agente está a trabalhar para ele.",
       "<strong>A aguardar</strong>: está à espera de algo, como uma resposta ou uma aprovação.",

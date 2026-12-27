@@ -179,6 +179,11 @@ try {
     .match(/Documentation researcher|architecture and implementation evidence/))
   await saved.locator('.node').nth(2).waitFor()
   assert.doesNotMatch(await saved.innerHTML(), /Documentation researcher|architecture and implementation evidence/)
+  await page.goto(`${ADMIN_URL}/e2e/specialist-teams/index.html?goal=paused`)
+  await outcome.getByRole('link', { name: 'Open team and work' }).click()
+  await tab.getByTestId('goal-controls').getByText('Paused', { exact: true }).waitFor()
+  assert.match(await tab.locator('select option:checked').first().innerText(), /Paused$/)
+  assert.equal(await tab.getByText('Working', { exact: true }).count(), 0)
   assert.deepEqual(errors, [])
   await writeFile(resolve(screenshots, 'verification.json'), JSON.stringify({
     revision: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim(),

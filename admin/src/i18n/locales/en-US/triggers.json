@@ -608,6 +608,7 @@
         "research_effect_uncertain": "a CRM action is uncertain; this company stays held"
       },
       "headline": "{{agent}} · {{status}} · started {{time}}",
+      "goalHeadline": "{{agent}} · started {{time}}",
       "limitRemedy": "Move the ticket out of and back into a start-work column to continue.",
       "queuePositionReason": "Queued: position {{position}} — {{reason}}.",
       "queuePosition": "Queued: position {{position}}.",

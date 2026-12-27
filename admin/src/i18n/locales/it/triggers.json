@@ -608,6 +608,7 @@
         "research_effect_uncertain": "il risultato di un’azione CRM è incerto; l’azienda resta in attesa"
       },
       "headline": "{{agent}} · {{status}} · avviato alle {{time}}",
+      "goalHeadline": "{{agent}} · avviato alle {{time}}",
       "limitRemedy": "Per continuare, sposta il ticket fuori da una colonna di avvio e poi riportalo dentro.",
       "queuePositionReason": "In coda: posizione {{position}} — {{reason}}.",
       "queuePosition": "In coda: posizione {{position}}.",

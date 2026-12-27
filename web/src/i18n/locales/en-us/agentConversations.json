@@ -178,7 +178,7 @@
       "Press <strong>Pause</strong> to hold it, <strong>Resume</strong> to carry on, or <strong>Stop</strong> to end it. The card offers only what applies.",
       "To change the goal, ask in the same conversation."
     ],
-    "ticket": "For work on a ticket, open the ticket and press <strong>Run as goal</strong> on the agent’s work. You need permission to edit the ticket’s board. If the goal doesn’t load, press Retry. This reloads the goal without starting it again.",
+    "ticket": "For work on a ticket, open the ticket and press <strong>Run as goal</strong> on the agent’s work. You need permission to edit the ticket’s board. The goal’s status appears below the agent’s name. If the goal doesn’t load, press Retry. This reloads the goal without starting it again.",
     "states": [
       "<strong>Active</strong>: the agent is working towards it.",
       "<strong>Waiting</strong>: it is waiting for something, such as an answer or an approval.",

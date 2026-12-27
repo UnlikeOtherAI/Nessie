@@ -608,6 +608,7 @@
         "research_effect_uncertain": "le résultat d’une action CRM est incertain ; l’entreprise reste en attente"
       },
       "headline": "{{agent}} · {{status}} · démarré à {{time}}",
+      "goalHeadline": "{{agent}} · démarré à {{time}}",
       "limitRemedy": "Pour continuer, sortez le ticket d’une colonne de démarrage, puis replacez-le dedans.",
       "queuePositionReason": "En attente : position {{position}} — {{reason}}.",
       "queuePosition": "En attente : position {{position}}.",

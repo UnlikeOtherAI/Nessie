@@ -47,6 +47,9 @@ export const AgentSubAgentsTab = ({ agentId, jobOnly = false }: { agentId: strin
   if (jobOnly && outcomeQuery.isSuccess && !outcomeJobId) {
     return <PageBody><Section title={t('title')} description={t('unavailable')}>{null}</Section></PageBody>
   }
+  const selectedStatus = !selectedOutcome ? null : selectedOutcome.goal && selectedOutcome.status === 'working'
+    ? t(`goal.state.${selectedOutcome.goal.state}`)
+    : t(`outcome.status.${selectedOutcome.status}`)
   return (
     <PageBody>
       <Section title={t('title')} description={t('description')} actions={graph?.canEdit && !firstTime ? (
@@ -64,8 +67,8 @@ export const AgentSubAgentsTab = ({ agentId, jobOnly = false }: { agentId: strin
                     {graph.jobs.map((job) => (
                       <option key={job.rootRunId} value={job.rootRunId}>
                         {new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
-                          .format(new Date(job.createdAt))} — {selectedOutcome && job.rootRunId === rootRunId
-                          ? t(`outcome.status.${selectedOutcome.status}`)
+                          .format(new Date(job.createdAt))} — {selectedStatus && job.rootRunId === rootRunId
+                          ? selectedStatus
                           : runStatusSentence(job.status).sentence}
                       </option>
                     ))}
