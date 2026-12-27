@@ -15,6 +15,17 @@ internal fun ticketFileMatches(approval: String, id: String, type: String, path:
 internal fun ticketPreviewReviewed(required: List<String>?, reviewed: Set<String>): Boolean =
     required?.all(reviewed::contains) == true
 
+internal enum class TicketPublicationReceipt { Posted, NotCopied, Unknown }
+
+internal fun ticketPublicationReceipt(
+    posted: Boolean, notCopied: Boolean, unconfirmed: Boolean, draftState: String?,
+): TicketPublicationReceipt? = when {
+    posted && notCopied -> TicketPublicationReceipt.NotCopied
+    posted -> TicketPublicationReceipt.Posted
+    unconfirmed || draftState == "unknown" -> TicketPublicationReceipt.Unknown
+    else -> null
+}
+
 // Do not use rows() here. Discarding an unreadable item could turn a comment
 // with a missing screenshot into an apparently complete text-only publication.
 private fun JSONObject.ticketScreenshots(approval: String): List<JSONObject>? {
@@ -62,18 +73,24 @@ internal fun ApprovalTicket(
     val expires = draft?.text("expiresAt")?.let(::parseTime)?.time
     fun canApprove() = ready && draft?.text("state") == "pending" &&
         expires != null && expires > System.currentTimeMillis() && card.session.active()
+    val receipt = ticketPublicationReceipt(
+        context.optBoolean("publicationPosted"), context.optBoolean("publicationNotCopied"),
+        context.optBoolean("publicationUnconfirmed"), draft?.text("state"),
+    )
+    when (receipt) {
+        TicketPublicationReceipt.Posted -> NessieText(t("The comment was posted to Linear."))
+        TicketPublicationReceipt.NotCopied -> NessieText(t(
+            "The comment was posted to Linear. It was not added to this ticket in Nessie. " +
+                "Check Linear to view it."
+        ))
+        TicketPublicationReceipt.Unknown -> UnknownPublication(t)
+        null -> Unit
+    }
     if (read.loading) {
         NessieSpinner(label = t("Loading the exact comment…"))
     } else if (draft == null || files == null) {
         if (live) NessieErrorState(t("This draft is unavailable or its work access ended. Prepare a new draft."),
             onRetry = actions::refresh, layout = NessieStateLayout.Inline)
-        if (context.optBoolean("publicationUnconfirmed")) UnknownPublication(t)
-        if (context.optBoolean("publicationPosted")) {
-            NessieText(if (context.optBoolean("publicationNotCopied")) {
-                t("The comment was posted to Linear. It was not added to this ticket in Nessie. " +
-                    "Check Linear to view it.")
-            } else t("The comment was posted to Linear."))
-        }
     } else {
         val target = draft.obj("destination")
         val place = listOf("Linear", target.text("externalKey"), target.text("ticketTitle"))
@@ -97,7 +114,6 @@ internal fun ApprovalTicket(
         }
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
         if (draft.optBoolean("awaitsAnswer")) NessieText(t("This comment asks for an answer."))
-        if (draft.text("state") == "unknown") UnknownPublication(t)
         if (live && unavailable.isNotEmpty()) {
             NessieNotice(t("Screenshot unavailable. The comment cannot be approved."), tone = NessieTone.Warning)
         } else if (live && !ready) {

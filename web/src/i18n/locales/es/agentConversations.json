@@ -232,7 +232,7 @@
     "intro": "Antes de una acción que necesita a una persona, el agente se detiene y publica una tarjeta en la conversación en la que trabaja. La tarjeta dice qué quiere hacer y por qué.",
     "steps": [
       "Lee la tarjeta. Usa <strong>Mostrar detalles</strong>, cuando esté disponible, para revisar qué quiere hacer el agente. Si pide publicar un comentario en un ticket con capturas de pantalla, comprueba el comentario y las imágenes antes de aprobarlo. Si una captura de pantalla no se carga, vuelve a intentarlo. Podrás aprobar el comentario cuando se vean todas las capturas.",
-      "Pulsa <strong>Aprobar</strong> para que siga adelante. En un correo, el botón es <strong>Enviar</strong>, o <strong>Enviar correo</strong> cuando el agente lo escribió desde su propia dirección. El agente continúa donde se detuvo.",
+      "Pulsa <strong>Aprobar</strong> para que siga adelante. En un correo, el botón es <strong>Enviar</strong>, o <strong>Enviar correo</strong> cuando el agente lo escribió desde su propia dirección. El agente continúa donde se detuvo. Si la tarjeta no confirma que se publicó el comentario, compruébalo en Linear antes de volver a intentarlo.",
       "Pulsa <strong>Cancelar</strong> para rechazar la acción propuesta. Si quieres un cambio diferente, explícalo en la conversación para que el agente pueda preparar una nueva propuesta."
     ],
     "notes": [

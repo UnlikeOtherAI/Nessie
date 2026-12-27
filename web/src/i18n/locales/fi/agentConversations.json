@@ -232,7 +232,7 @@
     "intro": "Ennen toimenpidettä, joka vaatii ihmisen, agentti pysähtyy ja lähettää kortin keskusteluun, jossa se työskentelee. Kortissa kerrotaan, mitä se haluaa tehdä ja miksi.",
     "steps": [
       "Lue kortti. Tarkista agentin suunnittelema toiminto valitsemalla tarjottu <strong>Näytä tiedot</strong>. Jos agentti pyytää julkaisemaan tiketin kommentin kuvakaappauksineen, tarkista kommentti ja kuvat ennen hyväksymistä. Jos kuvakaappaus ei lataudu, yritä uudelleen. Voit hyväksyä kommentin vasta, kun kaikki kuvakaappaukset näkyvät.",
-      "Valitse <strong>Hyväksy</strong>, jotta se voi jatkua. Sähköpostissa painike on <strong>Lähetä</strong>, tai <strong>Lähetä sähköposti</strong>, kun agentti kirjoitti sen omasta osoitteestaan. Agentti jatkaa siitä, mihin se pysähtyi.",
+      "Valitse <strong>Hyväksy</strong>, jotta se voi jatkua. Sähköpostissa painike on <strong>Lähetä</strong>, tai <strong>Lähetä sähköposti</strong>, kun agentti kirjoitti sen omasta osoitteestaan. Agentti jatkaa siitä, mihin se pysähtyi. Jos kortti ei vahvista kommentin julkaisua, tarkista asia Linearista ennen uutta yritystä.",
       "Paina <strong>Peruuta</strong> hylätäksesi ehdotetun toiminnon. Jos haluat toisenlaisen muutoksen, kerro siitä keskustelussa, jotta agentti voi valmistella uuden ehdotuksen."
     ],
     "notes": [

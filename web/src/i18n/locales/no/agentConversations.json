@@ -232,7 +232,7 @@
     "intro": "Før en handling som krever en person, stopper agenten og legger et kort i samtalen den jobber i. Kortet sier hva den vil gjøre og hvorfor.",
     "steps": [
       "Les kortet. Bruk <strong>Vis detaljene</strong> når det tilbys, for å se hva agenten vil gjøre. Hvis den ber om å legge ut en sakskommentar med skjermbilder, kontrollerer du kommentaren og bildene før du godkjenner. Hvis et skjermbilde ikke lastes inn, kan du prøve på nytt. Du kan godkjenne kommentaren når alle skjermbildene vises.",
-      "Trykk <strong>Godkjenn</strong> for å la det gå videre. For en e-post er knappen <strong>Send</strong>, eller <strong>Send e-post</strong> når agenten skrev den fra sin egen adresse. Agenten fortsetter der den stoppet.",
+      "Trykk <strong>Godkjenn</strong> for å la det gå videre. For en e-post er knappen <strong>Send</strong>, eller <strong>Send e-post</strong> når agenten skrev den fra sin egen adresse. Agenten fortsetter der den stoppet. Hvis kortet ikke bekrefter at kommentaren ble publisert, må du sjekke Linear før du prøver igjen.",
       "Trykk på <strong>Avbryt</strong> for å avslå den foreslåtte handlingen. Hvis du ønsker en annen endring, forklarer du det i samtalen slik at agenten kan forberede et nytt forslag."
     ],
     "notes": [

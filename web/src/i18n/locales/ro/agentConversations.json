@@ -232,7 +232,7 @@
     "intro": "Înainte de o acțiune care necesită o persoană, agentul se oprește și publică un card în conversația în care lucrează. Cardul spune ce vrea să facă și de ce.",
     "steps": [
       "Citiți cardul. Folosiți <strong>Afișați detaliile</strong>, atunci când este disponibil, pentru a inspecta ce dorește să facă agentul. Dacă solicită publicarea unui comentariu pe tichet cu capturi de ecran, verificați comentariul și imaginile înainte de aprobare. Dacă o captură de ecran nu se încarcă, încearcă din nou. Poți aproba comentariul doar după ce apar toate capturile de ecran.",
-      "Apăsați <strong>Aprobă</strong> ca să-l lăsați să continue. Pentru un e-mail, butonul este <strong>Trimite</strong>, sau <strong>Trimite e-mail</strong> când agentul l-a scris de la propria adresă. Agentul continuă de unde s-a oprit.",
+      "Apăsați <strong>Aprobă</strong> ca să-l lăsați să continue. Pentru un e-mail, butonul este <strong>Trimite</strong>, sau <strong>Trimite e-mail</strong> când agentul l-a scris de la propria adresă. Agentul continuă de unde s-a oprit. Dacă fișa nu confirmă publicarea comentariului, verifică în Linear înainte de a încerca din nou.",
       "Apăsați <strong>Anulați</strong> pentru a refuza acțiunea propusă. Dacă doriți o altă modificare, explicați-o în conversație pentru ca agentul să poată pregăti o propunere nouă."
     ],
     "notes": [

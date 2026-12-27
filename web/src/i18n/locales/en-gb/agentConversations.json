@@ -232,7 +232,7 @@
     "intro": "Before an action that needs a person, the agent stops and posts a card in the conversation it is working in. The card says what it wants to do and why.",
     "steps": [
       "Read the card. Use <strong>Show the details</strong> where offered to inspect what the agent wants to do. If it is asking to post a ticket comment with screenshots, check the comment and the images before approving. If a screenshot fails to load, try again. You can approve the comment once every screenshot is visible.",
-      "Press <strong>Approve</strong> to let it go ahead. For an email the button is <strong>Send</strong>, or <strong>Send email</strong> when the agent wrote it from its own address. The agent continues where it stopped.",
+      "Press <strong>Approve</strong> to let it go ahead. For an email the button is <strong>Send</strong>, or <strong>Send email</strong> when the agent wrote it from its own address. The agent continues where it stopped. If the card can’t confirm that a comment was posted, check Linear before trying again.",
       "Press <strong>Cancel</strong> to refuse the proposed action. If you want a different change, explain it in the conversation so the agent can prepare a new proposal."
     ],
     "notes": [

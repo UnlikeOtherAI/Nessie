@@ -232,7 +232,7 @@
     "intro": "Áður en aðgerð sem þarfnast manneskju fer fram stöðvast umboðsmaðurinn og birtir spjald í samtalinu sem hann vinnur í. Spjaldið segir hvað hann vill gera og hvers vegna.",
     "steps": [
       "Lestu spjaldið. Notaðu <strong>Show the details</strong> þegar það er í boði til að skoða hvað umboðsmaðurinn vill gera. Ef hann biður um að birta athugasemd við verkmiða með skjámyndum skaltu athuga bæði athugasemdina og myndirnar áður en þú samþykkir. Ef skjámynd hleðst ekki skaltu reyna aftur. Þú getur samþykkt athugasemdina þegar allar skjámyndirnar sjást.",
-      "Ýttu á <strong>Samþykkja</strong> til að leyfa því að halda áfram. Fyrir tölvupóst er hnappurinn <strong>Senda</strong>, eða <strong>Senda tölvupóst</strong> þegar umboðsmaðurinn skrifaði hann úr eigin netfangi. Umboðsmaðurinn heldur áfram þar sem hann stoppaði.",
+      "Ýttu á <strong>Samþykkja</strong> til að leyfa því að halda áfram. Fyrir tölvupóst er hnappurinn <strong>Senda</strong>, eða <strong>Senda tölvupóst</strong> þegar umboðsmaðurinn skrifaði hann úr eigin netfangi. Umboðsmaðurinn heldur áfram þar sem hann stoppaði. Ef kortið staðfestir ekki að athugasemdin hafi verið birt skaltu athuga það í Linear áður en þú reynir aftur.",
       "Ýttu á <strong>Cancel</strong> til að hafna fyrirhugaðri aðgerð. Ef þú vilt aðra breytingu skaltu útskýra hana í samtalinu svo umboðsmaðurinn geti undirbúið nýja tillögu."
     ],
     "notes": [

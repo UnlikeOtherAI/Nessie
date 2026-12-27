@@ -114,6 +114,22 @@ try {
     await page.waitForFunction(() => window.__ticketPublication.posts.length === 1)
     assert.equal(await page.getByRole('dialog').count(), 0)
     assert.deepEqual(await page.evaluate(() => window.__ticketPublication.posts), [{ resolution: 'approved' }])
+    await page.goto(`${ADMIN_URL}/e2e/ticket-publication/index.html?mode=unknown&draft=readable`)
+    const uncertain = page.getByText('Could not confirm whether the comment was posted. Check Linear before retrying.')
+    for (const [mode, message] of [
+      ['unknown', 'Could not confirm whether the comment was posted. Check Linear before retrying.'],
+      ['posted', 'The comment was posted to Linear.'],
+      ['not-copied', 'The comment was posted to Linear. It was not added to this ticket in Nessie. Check Linear to view it.'],
+    ]) {
+      if (mode !== 'unknown') await page.evaluate(value => window.__ticketPublication.setMode(value), mode)
+      await page.getByText(message, { exact: true }).waitFor()
+      await preview.getByText('The login error is fixed.', { exact: true }).waitFor()
+      assert.equal(await uncertain.count(), mode === 'unknown' ? 1 : 0)
+      assert.equal(await approve.count(), 0)
+      assert.deepEqual(await page.evaluate(() => window.__ticketPublication.posts), [])
+    }
+    assert.deepEqual(errors, [])
+    assert.deepEqual(leaked, [])
     for (const [decision, result] of [
       ['changed', 'The document changed or moved. This approval published nothing. Any earlier published version was kept.'],
       ['denied', 'Publishing access changed. This approval published nothing. Any earlier published version was kept.'],

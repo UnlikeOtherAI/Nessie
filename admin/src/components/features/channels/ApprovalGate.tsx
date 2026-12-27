@@ -372,15 +372,15 @@ export const ApprovalGate = ({
       {active && isMailSend && mailDraft.data ? (
         <MailboxSendApprovalPreview draft={mailDraft.data} />
       ) : null}
-      {isTicketPublication && context?.['publicationUnconfirmed'] === true && !ticketDraft.isSuccess ? (
-        <p className="mt-2 text-xs text-[color:var(--danger-text)]" role="status">
-          {t('child.approvalGate.publicationUnknown')}
-        </p>
-      ) : null}
-      {isTicketPublication && context?.['publicationPosted'] === true && !ticketDraft.isSuccess ? (
-        <p className="mt-2 text-xs text-[color:var(--tx3)]">
+      {isTicketPublication && context?.['publicationPosted'] === true ? (
+        <p className="mt-2 text-xs text-[color:var(--tx3)]" role="status">
           {t(context?.['publicationNotCopied'] === true
             ? 'child.approvalGate.publicationNotCopied' : 'child.approvalGate.publicationPosted')}
+        </p>
+      ) : isTicketPublication && (context?.['publicationUnconfirmed'] === true
+        || (ticketDraft.isSuccess && ticketDraft.data.state === 'unknown')) ? (
+        <p className="mt-2 text-xs text-[color:var(--danger-text)]" role="status">
+          {t('child.approvalGate.publicationUnknown')}
         </p>
       ) : null}
       {isTicketPublication && ticketDraft.isSuccess

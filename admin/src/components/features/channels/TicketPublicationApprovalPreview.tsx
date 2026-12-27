@@ -75,9 +75,6 @@ export const TicketPublicationApprovalPreview = ({ draft, onFileState }: {
         ))}
       </div>
       {draft.awaitsAnswer ? <p className="mt-2 text-[color:var(--tx3)]">{t('child.approvalGate.ticketAwaitsAnswer')}</p> : null}
-      {draft.state === 'unknown' ? <p className="mt-2 text-[color:var(--danger-text)]" role="status">
-        {t('child.approvalGate.publicationUnknown')}
-      </p> : null}
     </section>
   )
 }

@@ -218,6 +218,13 @@ check(NativeMailSource(tool: "clients_reply").path(approval: approval) == "/api/
 
 // MARK: Ticket comment
 
+let posted = json(#"{"publicationPosted":true}"#)
+let notCopied = json(#"{"publicationPosted":true,"publicationNotCopied":true}"#)
+check(TicketPublicationReceipt.read(notCopied, draftState: "completed") == .notCopied, "readable without local copy")
+check(TicketPublicationReceipt.read(posted, draftState: "unknown") == .posted, "confirmation beats earlier uncertainty")
+check(TicketPublicationReceipt.read(.null, draftState: "unknown") == .unknown, "uncertain preview")
+check(TicketPublicationReceipt.read(.null, draftState: "approved") == nil, "approval does not confirm delivery")
+
 func ticketDraft(path: String? = nil, mime: String = "image/png", body: String? = nil, state: String = "pending")
   -> ChatValue {
   let route = path ?? "/api/v1/workflows/approvals/\(approval)/ticket-comment/files/\(file)"

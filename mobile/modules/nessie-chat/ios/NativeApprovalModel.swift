@@ -254,6 +254,18 @@ struct NativeMailDraft: Equatable {
 
 // MARK: - A comment on its way to a ticket
 
+/// Delivery is separate from the human decision and can outlive the readable comment.
+enum TicketPublicationReceipt: Equatable {
+  case posted, notCopied, unknown
+
+  static func read(_ context: ChatValue, draftState: String?) -> Self? {
+    if context["publicationPosted"].yes {
+      return context["publicationNotCopied"].yes ? .notCopied : .posted
+    }
+    return context["publicationUnconfirmed"].yes || draftState == "unknown" ? .unknown : nil
+  }
+}
+
 /// The exact comment and its screenshots, read by the person the approval belongs to.
 struct NativeTicketDraft: Equatable {
   struct File: Equatable {

@@ -232,7 +232,7 @@
     "intro": "Enne toimingut, mis vajab inimest, peatub agent ja postitab kaardi vestlusse, kus ta töötab. Kaart ütleb, mida ta tahab teha ja miks.",
     "steps": [
       "Leia kaart. Kasuta <strong>Näita detailid</strong>, kui see on saadaval, et kontrollida, mida agent soovib teha. Kui see küsib ticket-kommentaari postitamist screenshots-iga, kontrolli kommentaari ja pildid enne heakskiitu. Kui kuvatõmmis ei laadi, proovi uuesti. Kommentaari saad heaks kiita siis, kui kõik kuvatõmmised on nähtavad.",
-      "Vajuta <strong>Kinnita</strong>, et lasta sellel edasi minna. E-kirja puhul on nupp <strong>Saada</strong> või <strong>Saada e-kiri</strong>, kui agent kirjutas selle oma aadressilt. Agent jätkab sealt, kus ta peatus.",
+      "Vajuta <strong>Kinnita</strong>, et lasta sellel edasi minna. E-kirja puhul on nupp <strong>Saada</strong> või <strong>Saada e-kiri</strong>, kui agent kirjutas selle oma aadressilt. Agent jätkab sealt, kus ta peatus. Kui kaart ei kinnita kommentaari avaldamist, kontrolli enne uut katset Linearist, kas kommentaar on seal.",
       "Vajuta <strong>Tühista</strong>, et tagasi lükata tehtava ettepanek. Kui soovid teistsugust muutust, selgita seda vestluses, et agent saaks uue ettepaneku valmistada."
     ],
     "notes": [
