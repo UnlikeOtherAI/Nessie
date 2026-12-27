@@ -18,7 +18,7 @@ import { projectInTeamWhere } from '@nessie/db'
 import { liveDevThreadStates } from '@nessie/executor-manage'
 import {
   createMcpSecretResolver, DevT3Error, DevT3Refusal, devT3Connection, devThreadGrantees, observeDevThread, t3TurnBusy,
-  ticketTimeline, type SecretResolver,
+  ticketChildApprovals, ticketTimeline, type SecretResolver,
 } from '@nessie/mcp-manage'
 import { TicketChangedStoredConfigSchema, type TicketTriggerDeliveryPayload } from '@nessie/schemas'
 import { lockTicketForWork } from '@nessie/team-admin'
@@ -188,10 +188,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   }
   const { snapshot, requestIds } = observeDevThread(link, writer
     ? { ...page, items: page.items.filter(item => item.runId === writer.lastRunId) } : page)
-  const supervising = thread.activeRunId ? page.activeTurnVisible && thread.activeRunId === writer?.lastRunId
-    : page.latestTurnVisible && (thread.pendingBackgroundTasks || thread.blockedOnThreadWait)
-  const approvals = writer?.lastRunId && !closed && !unresolved && supervising
-    ? await client.childApprovalKeys(thread.projectId, thread.threadId).catch(() => []) : []
+  const approvals = writer && !unresolved ? await ticketChildApprovals(client, page, writer.lastRunId) : []
   const approvalKeys = new Set(approvals.map(key => 'child-approval:' + key))
   const progress = writer && !unresolved
     ? await readProgress(db, client, writer, link, page, coordination?.humanAuthority).catch(() => null)
@@ -252,7 +249,8 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
         text: unresolved ? `Inspect session ${id} with dev_thread_read and imports:true. Check work and access. `
           + 'Relink only a verified idle copy. Never replace a busy or uncertain writer. Check merges separately.'
           : child ? `A subagent of session ${id} needs approval. Check the parent for other requests too. `
-          + 'Privately send the owner the parent link. Never bypass T3 permissions or restart the writer.'
+          + 'Check dev_thread_read. An empty parent queue does not clear a child approval. '
+          + 'Notify the owner privately once with the parent link. Never bypass permissions or restart the writer.'
           : quiet ? `Session ${id} has shown no activity for at least 15 minutes. Check dev_thread_read once. `
           + 'Leave running builds, tests or delegated work alone. Steer the same writer only if blocked. '
           + 'Do not start a second writer or schedule polling reminders.'

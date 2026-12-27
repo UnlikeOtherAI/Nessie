@@ -21,7 +21,8 @@ import {
   digest, ticketWorkspaces, type TicketWorkspace, type WorkspaceReader,
 } from './dev-ticket-workspace.js'
 import { z } from 'zod'
-import { DevT3Error, DevT3Refusal, devT3Connection, linkedDevInterrupt, linkedThreadLog, t3TurnBusy } from '@nessie/mcp-manage'
+import { DevT3Error, DevT3Refusal, devT3Connection, linkedDevInterrupt, linkedThreadLog,
+  ticketChildApprovals, t3TurnBusy } from '@nessie/mcp-manage'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { settleDevThreadSend, settleRefusedSend } from './dev-thread-send-receipt.js'
 import { runDevThreadOrganize } from './dev-thread-organize.js'
@@ -223,7 +224,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     case 'dev_thread_read': {
       const page = linkArgs.extend({ limit: z.number().int().min(1).max(100).default(15), before: z.string().optional(),
         after: z.string().optional() }).parse(args)
-      const stray: { notice?: string } = {}
+      const stray: { notice?: string; childApprovalPending?: true } = {}
       if (writer && !ended) await follow(await readActiveThread())
       const log = await linkedThreadLog(prisma, client, link, page, null, async response => {
         if (!writer) return
@@ -238,6 +239,10 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
         await recordThreadEvidence(prisma, writer, response)
         const notices = [strayBranch(writer, response.thread), unlinkedPull(writer, response.thread),
           await withheldTurn(prisma, writer, link)].filter(Boolean)
+        if ((await ticketChildApprovals(client, response, writer.lastRunId)).length) {
+          stray.childApprovalPending = true
+          notices.push('A T3 subagent needs approval. Ask the owner privately once using the parent session link.')
+        }
         if (notices.length) stray.notice = notices.join(' ')
       })
       await revalidate()

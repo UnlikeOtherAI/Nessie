@@ -244,6 +244,11 @@ async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWorkSeed) 
   assert.equal(f.sentAnswers.size, 1)
   f.remote.protectedItem = null
   f.remote.child = true
+  const readApproval = () => runDevThread('dev_thread_read', { sessionId: f.sessionId }, f.ctx, f.connect, f.routes)
+  const waiting = await readApproval()
+  assert.ok('childApprovalPending' in waiting && waiting.childApprovalPending)
+  assert.match(String(waiting.notice), /subagent needs approval/)
+  assert.doesNotMatch(JSON.stringify(waiting), /protected prompt text|secret_request|approval_request/)
   await f.check()
   await f.check()
   assert.equal(await f.wakes(), before + 2, 'one redacted wake even when the parent has no pending request')
@@ -254,8 +259,10 @@ async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWorkSeed) 
   await f.check()
   await f.check()
   assert.equal(await f.wakes(), before + 3, 'runless reviewer while the visible parent waits')
-  f.remote.background = false
+  assert.ok('childApprovalPending' in await readApproval(), 'visible parent waiting on a runless reviewer')
   f.remote.child = false
+  assert.ok(!('childApprovalPending' in await readApproval()), 'no stale child flag on a later read')
+  f.remote.background = false
   f.finish()
   // The read was scoped to one reply capability. Start the next model turn with a fresh source sink.
   f.ctx.consumedSources = createConsumedSourceSink()

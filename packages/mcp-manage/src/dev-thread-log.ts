@@ -110,6 +110,17 @@ export async function ticketTimeline(db: PrismaClient, link: DevThreadLink,
     activeTurnVisible: !!page.thread.activeRunId && allowed.has(page.thread.activeRunId) }
 }
 
+// A zero parent count says nothing about delegated reviewers. Use the same visibility
+// fence on agent reads and event delivery. A bounded scan can prove presence only.
+export async function ticketChildApprovals(client: DevT3Client, page: Awaited<ReturnType<typeof ticketTimeline>>,
+  lastRunId: string | null) {
+  const t = page.thread
+  if (!lastRunId || t.latestRunId !== lastRunId || t.archived || t.settled || t.movedTo) return []
+  const supervising = t.activeRunId ? page.activeTurnVisible && t.activeRunId === lastRunId
+    : page.latestTurnVisible && (t.pendingBackgroundTasks || t.blockedOnThreadWait)
+  return supervising ? client.childApprovalKeys(t.projectId, t.threadId).catch(() => []) : []
+}
+
 const isRequestActivity = (type: string) => ['approval_request', 'user_input_request', 'secret_request'].includes(type)
 
 // Stock T3 projects the tool identity as the first JSON property, before input and output.
@@ -131,7 +142,7 @@ export function isTicketAudienceLineage(value: unknown, projectId: string) {
 
 export async function linkedThreadLog(prisma: PrismaClient, client: DevT3Client, link: DevThreadLink,
   query: DevSessionLogQuery, machine: { id: string; label: string } | null,
-  verify?: (page: Awaited<ReturnType<DevT3Client['read']>>) => Promise<void>): Promise<DevSessionLog> {
+  verify?: (page: Awaited<ReturnType<typeof ticketTimeline>>) => Promise<void>): Promise<DevSessionLog> {
   if (!link.threadId || (query.before !== undefined
     && query.after !== undefined)) throw new RangeError('Invalid thread page')
   const page = await ticketTimeline(prisma, link, await client.read(link.threadId, {

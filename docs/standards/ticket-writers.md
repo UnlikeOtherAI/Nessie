@@ -103,3 +103,9 @@ During a visible ticket turn or while its delegated work is still running, check
 project sessions. A pending approval on the child's active turn wakes the assigned ticket agent once, even when
 the parent reports no requests. The wake contains only the parent session reference. Commands, child titles and
 secrets stay in T3. The agent can alert the responsible person privately. This does not confer permission to approve.
+
+The ticket agent can recheck with `dev_thread_read` (machine-only). A positive observation returns
+`childApprovalPending: true` and a notice. The same visibility check applies on reads and wakes.
+A missing flag cannot confirm resolution because the scan is bounded and Computers can go offline.
+Verify the outcome in T3 before withdrawing the request. Ask the owner privately once for each unresolved
+issue and respect the scope of the grant on that Computer.
