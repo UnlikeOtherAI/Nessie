@@ -58,6 +58,8 @@ const PROGUARD_RULES = `${PROGUARD_MARKER}
 -repackageclasses 'o'
 -allowaccessmodification
 -keepattributes RuntimeVisibleAnnotations,Signature,InnerClasses,EnclosingMethod
+# Preserve @kotlin.Metadata on explicitly kept Expo Record/Module/View classes (R8 strips it from non-kept classes).
+-keep class kotlin.Metadata { *; }
 
 # Strip Kotlin null-check parameter-name strings and verbose/debug logs in release builds.
 -assumenosideeffects class kotlin.jvm.internal.Intrinsics {
@@ -83,7 +85,7 @@ const PROGUARD_RULES = `${PROGUARD_MARKER}
 -keep class expo.modules.nessiedictation.DictationCore { *; }
 -keep class expo.modules.nessiedictation.DictationKeyboard { *; }
 -keep class expo.modules.nessiekelpie.** { *; }
--keep class expo.modules.nessiesession.** { *; }
+-keep class works.nessie.session.** { *; }
 -keep class expo.modules.nessieimmersive.** { *; }
 
 # Sherpa-ONNX Kotlin/JNI bridge (loaded lazily when dictation runs).
