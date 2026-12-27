@@ -21,7 +21,11 @@ the T3 transport is simulated in the database tests.
   a machine's switch, Pause all work, Resume and a ticket's machine. It opens
   a malformed computer address directly on Sessions and checks the unavailable
   state before any session catalogue mounts. It also holds and refuses settings
-  writes while the session limit or hours are incomplete.
+  writes while the session limit or hours are incomplete. On Done, open
+  NES-408, confirm the merged event and read-only placement, then open
+  Finish ticket links and check the closed thread. The fixture contract test
+  follows every listed ticket to its detail, placement and T3 logs and checks
+  that moving one ticket leaves the others alone.
 - `pnpm --filter @nessie/admin test:e2e:dev` keeps the native session checks:
   request cards, refusals (`refuse=<code>`), live changes (`live=1`), the bell
   (`bell=1`), the push switch (`page=notifications`) and New session

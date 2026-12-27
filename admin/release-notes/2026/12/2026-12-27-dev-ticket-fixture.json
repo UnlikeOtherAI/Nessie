@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Check completed Dev tickets and their session logs",
+  "changes": [
+    "The Dev fixture now serves details and T3 logs for every listed ticket. Each ticket keeps its own machine selection. The phone and desktop journeys open a completed ticket and its closed session."
+  ]
+}

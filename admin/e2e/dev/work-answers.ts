@@ -52,8 +52,10 @@ export const createDevWorkAnswers = (options: {
     }
     const placement = /^\/api\/v1\/executors\/dev\/placement\/([^/]+)$/.exec(pathname)
     if (placement) {
-      const key = placements[placement[1]!] ? placement[1]! : Object.keys(placements)[0]!
-      if (method === 'PUT') placements[key] = { ...placements[key]!, placement: body as DevPlacementView['placement'] }
+      const key = placement[1]!
+      const current = placements[key]
+      if (!current || (method === 'PUT' && !current.canEdit)) return missing(url)
+      if (method === 'PUT') placements[key] = { ...current, placement: body as DevPlacementView['placement'] }
       return { data: placements[key] }
     }
     const settings = /^\/api\/v1\/executors\/([^/]+)\/dev-settings$/.exec(pathname)
