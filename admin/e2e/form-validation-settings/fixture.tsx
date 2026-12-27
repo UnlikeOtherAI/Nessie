@@ -56,11 +56,17 @@ const status: UserStatusRecord = {
   updatedAt: '2026-10-01T00:00:00.000Z', userId: ids.user,
 }
 const statusPath = '/api/v1/identity/statuses'
-const statusList = { reads: 0, writes: [] as string[], active: false }
+const refuseClearRefresh = surface === 'status-visibility' && params.get('refresh') === 'refuse'
+const statusList = { reads: 0, writes: [] as string[], active: refuseClearRefresh }
+let clearRefreshRefused = false
 let editedStatus = { ...status, isActive: false }
 let editAttempts = 0
 const readStatuses = () => {
   if (surface === 'status-edit') return [editedStatus]
+  if (refuseClearRefresh && !statusList.active && !clearRefreshRefused) {
+    clearRefreshRefused = true
+    throw new Error('Status read refused')
+  }
   if (surface === 'status-visibility') return [{
     ...status, activeNow: true, isActive: statusList.active,
     schedules: [{

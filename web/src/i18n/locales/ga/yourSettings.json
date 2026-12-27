@@ -228,9 +228,9 @@
       ],
       "steps": [
         "Oscail roghchlár do chuntais agus roghnaigh <strong>Socraigh stádas</strong>, nó <strong>Cuir stádais in eagar</strong> nuair a bheidh ceann agat. Is féidir leat <strong>Do shocruithe</strong> → <strong>Stádas</strong> a oscailt freisin.",
-        "Le haghaidh stádais choitianta, brúigh <strong>I gcruinniú</strong>, <strong>Tinn</strong> nó <strong>Saoire</strong> in aice le <strong>Cuir leis go tapa</strong>. Má tá an stádas sin sábháilte agat cheana féin, cuireann Nessie ar siúl é. Mura lódálann an liosta, roghnaigh <strong>Retry</strong> ar dtús.",
+        "Le haghaidh stádais choitianta, brúigh <strong>I gcruinniú</strong>, <strong>Tinn</strong> nó <strong>Saoire</strong> in aice le <strong>Cuir leis go tapa</strong>. Má tá an stádas sin sábháilte agat cheana féin, cuireann Nessie ar siúl é. Mura lódáiltear nó mura nuashonraítear an liosta, roghnaigh <strong>Bain triail eile as</strong> ar dtús.",
         "Le do stádas féin, brúigh <strong>Stádas nua</strong>, roghnaigh <strong>Deilbhín</strong>, scríobh <strong>Lipéad</strong> agus brúigh <strong>Cuir stádas leis</strong>.",
-        "Ar leathanach an stádais, roghnaigh <strong>Glan go huathoibríoch</strong>: <strong>Riamh</strong>, nó am ó 15 nóiméad go 24 uair an chloig. Socraítear stádas nua go nglanfar é tar éis 1 uair an chloig. Mura sábháiltear athrú ar an ngréasán, roghnaigh <strong>Retry</strong>.",
+        "Ar leathanach an stádais, roghnaigh <strong>Glan go huathoibríoch</strong>: <strong>Riamh</strong>, nó am ó 15 nóiméad go 24 uair an chloig. Socraítear stádas nua go nglanfar é tar éis 1 uair an chloig. Mura sábháiltear athrú ar an ngréasán, roghnaigh <strong>Bain triail eile as</strong>.",
         "Ar an ngréasán, cuir <strong>Gníomhachtú de láimh</strong> ar siúl. Bíonn tosaíocht ag do rogha ar an sceideal go dtí go nglanann tú í nó go dtéann sí in éag."
       ],
       "after": [

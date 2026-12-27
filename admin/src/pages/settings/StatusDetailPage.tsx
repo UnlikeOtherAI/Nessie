@@ -5,7 +5,10 @@ import { useTranslation } from 'react-i18next'
 
 import { useParams } from 'react-router-dom'
 import type { UserStatusRecord } from '../../lib/api-client'
-import { useActivateStatus, useClearActiveStatus, useCreateStatusSchedule, useDeleteStatus, useDeleteStatusSchedule, useStatuses, useUpdateStatus } from '../../facades/statuses/hooks'
+import {
+  canChangeActiveStatus, useActivateStatus, useClearActiveStatus, useCreateStatusSchedule, useDeleteStatus,
+  useDeleteStatusSchedule, useStatuses, useUpdateStatus,
+} from '../../facades/statuses/hooks'
 import { toFormErrors } from '../../facades/forms/form-errors'
 import { Button } from '../../components/primitives/Button'
 import { Icon } from '../../components/primitives/icons'
@@ -71,15 +74,15 @@ export const StatusDetailPage = () => {
       key={status.id}
       onBack={backToList}
       onDeleted={() => void navigate(settingsPath('/settings/status'), { replace: true })}
-      refreshing={statuses.isFetching}
+      statuses={statuses}
       status={status}
     />
   )
 }
 
-const StatusEditor = ({ status, refreshing, onBack, onDeleted }: {
+const StatusEditor = ({ status, statuses, onBack, onDeleted }: {
   status: UserStatusRecord
-  refreshing: boolean
+  statuses: ReturnType<typeof useStatuses>
   onBack: () => void
   onDeleted: () => void
 }) => {
@@ -185,18 +188,22 @@ const StatusEditor = ({ status, refreshing, onBack, onDeleted }: {
               state={autosave.state}
             />
           </div>
-          <SettingsRow
-            layout="compact-action"
-            title={t('statuses.activeManual')}
-            description={status.activeNow ? t('statuses.currentlyVisible') : t('statuses.notCurrentlyVisible')}
-          >
-            <Switch
-              checked={status.isActive}
-              disabled={refreshing || activateStatus.isPending || clearActiveStatus.isPending}
-              label={t('statuses.activeManual')}
-              onChange={(next) => (next ? activateStatus.mutate(status.id) : clearActiveStatus.mutate())}
-            />
-          </SettingsRow>
+          <QueryState query={statuses} errorLabel={t('statuses.loadFailed')} loadingLabel={t('statuses.loading')}>
+            {() => (
+              <SettingsRow
+                layout="compact-action"
+                title={t('statuses.activeManual')}
+                description={status.activeNow ? t('statuses.currentlyVisible') : t('statuses.notCurrentlyVisible')}
+              >
+                <Switch
+                  checked={status.isActive}
+                  disabled={!canChangeActiveStatus(statuses) || activateStatus.isPending || clearActiveStatus.isPending}
+                  label={t('statuses.activeManual')}
+                  onChange={(next) => (next ? activateStatus.mutate(status.id) : clearActiveStatus.mutate())}
+                />
+              </SettingsRow>
+            )}
+          </QueryState>
         </SettingsGroup>
 
         <StatusScheduleForm

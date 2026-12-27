@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { CircleX, SquarePen } from 'lucide-react'
 import { Pill } from '../../../components/primitives/Pill'
 import {
+  canChangeActiveStatus,
   useActivateStatus,
   useClearActiveStatus,
   useStatuses,
@@ -19,9 +20,9 @@ export const StatusSection = ({ onClose }: { onClose: () => void }) => {
   const clear = useClearActiveStatus()
 
   const activeStatus = statuses.find((status) => status.activeNow)
-  const pending = statusList.isFetching || activate.isPending || clear.isPending
+  const pending = !canChangeActiveStatus(statusList) || activate.isPending || clear.isPending
 
-  if (statuses.length === 0) {
+  if (statusList.isError || statuses.length === 0) {
     return (
       <Link className="admin-account-menu-row" onClick={onClose} to="/settings/status">
         <SquarePen aria-hidden="true" strokeWidth={2} />
