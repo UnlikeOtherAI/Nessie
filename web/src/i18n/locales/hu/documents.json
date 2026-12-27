@@ -107,7 +107,7 @@
       "title": "Dokumentum írása és közzététele",
       "steps": [
         "Nyissa meg a dokumentumot, és nyomja meg a <strong>Szerkesztés</strong> gombot. A képernyőolvasók a mentett szöveget dokumentumként, a szerkesztőt pedig szövegmezőként azonosítják.",
-        "Írjon. A már létező dokumentumban a módosításai gépelés közben mentődnek. A szerkesztés befejezése előtt adjon meg egy 1–240 karakteres címet. A verzióhoz fűzött megjegyzés legfeljebb 1000 karakterből állhat. Ha valaki más előbb ment, várja meg, amíg betöltődnek a módosításai. Szükség esetén próbálja újra.",
+        "Írjon. A már létező dokumentumban a módosításai gépelés közben mentődnek. A szerkesztés befejezése előtt adjon meg egy 1–240 karakteres címet. A verzióhoz fűzött megjegyzés legfeljebb 1000 karakterből állhat. Ha valaki más előbb ment, várja meg, amíg betöltődnek a módosításai. Szükség esetén próbálja újra. A dokumentum címe a mappában is frissül.",
         "Ha készen áll mások számára, nyomja meg a <strong>Közzététel</strong> gombot, vagy tartsa piszkozatként. A szerkesztés befejezéséhez nyomja meg a <strong>Kész</strong> gombot. Ha az utolsó mentés sikertelen, a szerkesztő nyitva marad, így újra próbálkozhat."
       ],
       "items": [

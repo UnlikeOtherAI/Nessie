@@ -107,7 +107,7 @@
       "title": "Rédiger et publier un document",
       "steps": [
         "Ouvrez le document et appuyez sur <strong>Modifier</strong>. Les lecteurs d’écran identifient le texte enregistré comme un document et l’éditeur comme une zone de texte.",
-        "Rédigez. Dans un document déjà existant, vos modifications sont enregistrées au fur et à mesure de la frappe. Avant de terminer la modification, saisissez un titre de 1 à 240 caractères. Un commentaire de version peut contenir jusqu’à 1 000 caractères. Si quelqu’un enregistre le document avant vous, attendez que ses modifications se chargent. Réessayez si nécessaire.",
+        "Rédigez. Dans un document déjà existant, vos modifications sont enregistrées au fur et à mesure de la frappe. Avant de terminer la modification, saisissez un titre de 1 à 240 caractères. Un commentaire de version peut contenir jusqu’à 1 000 caractères. Si quelqu’un enregistre le document avant vous, attendez que ses modifications se chargent. Réessayez si nécessaire. Le titre du document se met aussi à jour dans le dossier.",
         "Appuyez sur <strong>Publier</strong> lorsqu’il est prêt pour les autres, ou gardez-le en brouillon. Appuyez sur <strong>Terminé</strong> pour arrêter la modification. Si le dernier enregistrement échoue, l’éditeur reste ouvert pour que vous puissiez réessayer."
       ],
       "items": [

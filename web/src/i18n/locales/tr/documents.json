@@ -107,7 +107,7 @@
       "title": "Bir belge yazın ve yayınlayın",
       "steps": [
         "Belgeyi açın ve <strong>Düzenle</strong>’ye basın. Ekran okuyucular kaydedilen metni belge, düzenleyiciyi ise metin kutusu olarak tanır.",
-        "Yazın. Var olan bir belgede, değişiklikleriniz yazdıkça kaydedilir. Düzenlemeyi bitirmeden önce 1 ile 240 karakter arasında bir başlık girin. Sürüm yorumu en fazla 1.000 karakter olabilir. Başka biri sizden önce kaydederse yaptığı değişikliklerin yüklenmesini bekleyin. Gerekirse tekrar deneyin.",
+        "Yazın. Var olan bir belgede, değişiklikleriniz yazdıkça kaydedilir. Düzenlemeyi bitirmeden önce 1 ile 240 karakter arasında bir başlık girin. Sürüm yorumu en fazla 1.000 karakter olabilir. Başka biri sizden önce kaydederse yaptığı değişikliklerin yüklenmesini bekleyin. Gerekirse tekrar deneyin. Belgenin başlığı klasörde de güncellenir.",
         "Başkaları için hazır olduğunda <strong>Yayınla</strong>’ya basın ya da bir taslak olarak tutun. Düzenlemeyi bırakmak için <strong>Bitti</strong>’ye basın. Son kaydetme işlemi başarısız olursa tekrar deneyebilmeniz için düzenleyici açık kalır."
       ],
       "items": [

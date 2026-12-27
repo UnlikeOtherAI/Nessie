@@ -107,7 +107,7 @@
       "title": "Escrever e publicar um documento",
       "steps": [
         "Abra o documento e carregue em <strong>Editar</strong>. Os leitores de ecrã identificam o texto guardado como documento e o editor como caixa de texto.",
-        "Escreva. Num documento que já existe, as suas alterações são guardadas à medida que escreve. Antes de concluir a edição, introduza um título com 1 a 240 caracteres. O comentário da versão pode ter até 1000 caracteres. Se outra pessoa guardar primeiro, aguarde até que as alterações sejam carregadas. Se necessário, tente novamente.",
+        "Escreva. Num documento que já existe, as suas alterações são guardadas à medida que escreve. Antes de concluir a edição, introduza um título com 1 a 240 caracteres. O comentário da versão pode ter até 1000 caracteres. Se outra pessoa guardar primeiro, aguarde até que as alterações sejam carregadas. Se necessário, tente novamente. O título do documento também é atualizado na pasta.",
         "Carregue em <strong>Publicar</strong> quando estiver pronto para os outros, ou mantenha-o como rascunho. Carregue em <strong>Concluído</strong> para deixar de editar. Se a gravação final falhar, o editor permanece aberto para que possa tentar novamente."
       ],
       "items": [
