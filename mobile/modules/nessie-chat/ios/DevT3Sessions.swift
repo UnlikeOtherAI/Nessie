@@ -45,7 +45,7 @@ struct DevCatalog: View {
   var body: some View {
     DevFeatures(api: api) { otherSessions in
       if otherSessions {
-        if let machine { DevStart(api: api, machine: machine, navigate: navigate) }
+        if let machine { DevStart(api: api, machine: machine, navigate: navigate).id(machine) }
         sources
       }
       if !otherSessions || filter == "all" || filter == "t3" {

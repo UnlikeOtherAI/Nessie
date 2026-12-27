@@ -452,6 +452,7 @@
     "updated": "Actualizado {{time}}"
   },
   "newSession": {
+    "optionsFailed": "No se pudieron cargar las carpetas y los modelos para una nueva sesión.",
     "action": "Nueva sesión",
     "title": "Nueva sesión",
     "description": "El agente de programación trabaja en tu nombre en {{computer}}, en la carpeta que elijas. Tu asistente personal inicia la sesión.",

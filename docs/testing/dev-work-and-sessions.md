@@ -60,6 +60,22 @@ the T3 transport is simulated in the database tests.
   In either fixture Retry restores live input without sending a message.
   Unit tests: `admin/test/dev-live-sessions.test.ts`,
   `admin/test/dev-session-requests.test.ts`, `admin/test/dev-work-data.test.ts`.
+- In `admin/e2e/dev/new-session.mjs`, `page=computer&start=ready&options=retry&outcome=busy`
+  fails the first options read. Retry opens the way to New session. The test
+  chooses `web`, fills the task and subfolder, then fails the refresh. Retry
+  must retain all three fields. Offline and removal of `web` must each block
+  Start. Only selecting `nessie` and starting should send a request. Check the
+  folder in the request and the assistant message, then revoke the offer with
+  a 404. The dialog must close. In the refusal case, changing the folder
+  must leave the explanation about the folder the original request used.
+- On the installed Dev fixture, enable `DEV_NATIVE_FIXTURE=1 DEV_NATIVE_START_RECOVERY=1`.
+  In Studio Mac → Computer sessions, retry the first read and open New session.
+  Choose `web`, enter a task, then POST to the fixture's `/__dev-fixture`
+  with `x-dev-fixture: remove-folder`. After the next poll, confirm that the
+  task remains and Start waits for another folder. Choose `nessie` and start.
+  The stub returns 503. The form must stay read-only until Try again returns
+  the assistant-busy notice. Only an identical request including the ID gets
+  this response. No coding agent or computer is contacted.
 - Server gates, through Turbo with `DATABASE_URL` exported: `test:dev-t3` on
   `@nessie/api`, `@nessie/worker` and `@nessie/mcp-manage`; `test:dev-machines`
   on `@nessie/api` and `@nessie/executor-manage`.

@@ -452,6 +452,7 @@
     "updated": "Mis à jour {{time}}"
   },
   "newSession": {
+    "optionsFailed": "Impossible de charger les dossiers et les modèles pour une nouvelle session.",
     "action": "Nouvelle session",
     "title": "Nouvelle session",
     "description": "L’agent de programmation travaille en votre nom sur {{computer}}, dans le dossier choisi. Votre assistant personnel lance la session.",

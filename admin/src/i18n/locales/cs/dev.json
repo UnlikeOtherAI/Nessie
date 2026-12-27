@@ -457,6 +457,7 @@
     "updated": "Aktualizováno {{time}}"
   },
   "newSession": {
+    "optionsFailed": "Složky a modely pro novou relaci se nepodařilo načíst.",
     "action": "Nová relace",
     "title": "Nová relace",
     "description": "Programovací agent pracuje vaším jménem na počítači {{computer}} ve vybrané složce. Relaci spouští váš osobní asistent.",

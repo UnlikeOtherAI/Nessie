@@ -452,6 +452,7 @@
     "updated": "Updated {{time}}"
   },
   "newSession": {
+    "optionsFailed": "Could not load the folders and models for a new session.",
     "action": "New session",
     "title": "New session",
     "description": "Your coding agent works as you on {{computer}}, in the folder you pick. Your Personal Assistant starts the session.",

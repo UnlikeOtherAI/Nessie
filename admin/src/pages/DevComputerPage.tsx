@@ -5,14 +5,14 @@ import { useParams } from 'react-router-dom'
 
 import { ComputersDashboard } from '../components/features/dev/dashboard/ComputersDashboard'
 import { ComputerStatusIcon } from '../components/features/dev/ComputerStatusIcon'
-import { NewSessionDialog } from '../components/features/dev/NewSessionDialog'
+import { NewSessionDialog, NewSessionNotice } from '../components/features/dev/NewSessionDialog'
 import { OsGlyph } from '../components/features/executors/home/computer-glyphs'
 import { PageBody } from '../components/shared/PageBody'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { useExecutors } from '../facades/executors/hooks'
 import { useDevFeatures } from '../facades/executors/dev-features'
-import { useExecutorMonitor } from '../facades/executors/monitor'
+import { monitorAccessDenied, useExecutorMonitor } from '../facades/executors/monitor'
 import { useExecutorSessionStartOptions } from '../facades/executors/session-starts'
 import { useTabParam } from '../navigation/useTabParam'
 import { TabBar } from '../components/primitives/TabBar'
@@ -30,7 +30,7 @@ export const DevComputerPage = () => {
   // A pasted Sessions address can reach the catalogue before inventory loads.
   // Validate its computer id before mounting the per-computer transports.
   const id = DevMachineSchema.shape.id.safeParse(executorId)
-  if (id.success) return <DevComputer executorId={id.data} />
+  if (id.success) return <DevComputer executorId={id.data} key={id.data} />
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader leading={<OsGlyph os={null} />} title={t('sections.computers')} />
@@ -51,8 +51,11 @@ const DevComputer = ({ executorId }: { executorId: string }) => {
   // New session is the pairing owner's alone; the server answers nobody else.
   // It starts Codex or Claude, so it goes with the lists those sessions appear in.
   const { otherSessions } = useDevFeatures()
-  const { data: startOptions, refetch: refreshStartOptions } = useExecutorSessionStartOptions(executorId, otherSessions)
+  const choices = useExecutorSessionStartOptions(executorId, otherSessions)
+  const startOptions = otherSessions && !monitorAccessDenied(choices.error) ? choices.data : null
   const [starting, setStarting] = useState(false)
+  if (starting && !startOptions) setStarting(false)
+  const canStart = choices.isSuccess && startOptions?.unavailable === null
   // What the machine may be used for, when, and whether all its work is paused.
   const machines = useDevMachines()
   // A failed refresh must not keep management actions from the last good read.
@@ -66,17 +69,14 @@ const DevComputer = ({ executorId }: { executorId: string }) => {
           variant="header"><OsGlyph os={snapshot?.os} /></ComputerStatusIcon>
         : <OsGlyph os={snapshot?.os} />}
         title={computer?.label ?? t('sections.computers')}
-        actions={[...(computer && startOptions && !startOptions.unavailable ? [{
+        actions={[...(computer && canStart ? [{
           id: 'new-session', kind: 'button' as const, label: t('newSession.action'),
           onSelect: () => setStarting(true), priority: 90,
         }] : []), ...pause.actions]} />
       <PageBody>
         {pause.notice}
         {pause.failed}
-        {computer && startOptions?.unavailable ? (
-          <p className="mb-4 text-sm text-[color:var(--tx2)]" data-testid="dev-new-session-unavailable">
-            {t(`newSession.unavailable.${startOptions.unavailable}`)}</p>
-        ) : null}
+        {otherSessions && computer && !starting ? <NewSessionNotice choices={choices} /> : null}
         <TabBar ariaLabel={executorT('catalog.computerView')} items={[
           { value: 'monitor', label: executorT('catalog.monitor') },
           { value: 'sessions', label: executorT('sessions.list') },
@@ -109,10 +109,9 @@ const DevComputer = ({ executorId }: { executorId: string }) => {
           )}
       </PageBody>
       {/* Kept while open, so a start in flight is not lost when the computer's state moves. */}
-      {computer && startOptions && (starting || !startOptions.unavailable) ? (
-        <NewSessionDialog computerLabel={computer.label} executorId={executorId} onClose={() => setStarting(false)}
-          open={starting} rootNames={startOptions.rootNames} refreshChoices={refreshStartOptions}
-          {...(startOptions.modelCatalog ? { modelCatalog: startOptions.modelCatalog } : {})} />
+      {computer && startOptions && (starting || canStart) ? (
+        <NewSessionDialog choices={choices} computerLabel={computer.label} executorId={executorId}
+          onClose={() => setStarting(false)} open={starting} />
       ) : null}
     </div>
   )

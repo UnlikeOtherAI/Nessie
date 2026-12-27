@@ -1,6 +1,7 @@
 // Dev for the installed app: the web suite's mock tickets, sessions and machines
 // (admin/e2e/dev/work-data.ts), answered over HTTP on the loopback origin the app is
 // built for. Writes change this copy, so a pause, a limit and a pin show their result.
+import { isDeepStrictEqual } from 'node:util'
 import { createTabletNavigationFixtures } from '../../../admin/e2e/navigation/tablet-sidebar-fixtures.mjs'
 import { createDevWorkAnswers } from '../../../admin/e2e/dev/work-answers.ts'
 import { devMachines } from '../../../admin/e2e/dev/work-data.ts'
@@ -13,10 +14,12 @@ export function createNativeDevFixture() {
   let machines = structuredClone(devMachines)
   let empty = false
   let t3 = createSteeringSession(machines.machines[0])
+  const exerciseStarts = process.env.DEV_NATIVE_START_RECOVERY === '1'
+  let starts = createStartRecovery(machines.machines[0])
   /** Every write the app or the page made, newest last: method and address only. */
   let writes = []
   const answers = () => createDevWorkAnswers({ empty: () => empty, machines: () => machines.machines,
-    noT3: false, otherSessions: process.env.DEV_NATIVE_SESSION_FILTERS === '1' })
+    noT3: false, otherSessions: exerciseStarts || process.env.DEV_NATIVE_SESSION_FILTERS === '1' })
   let answer = answers()
 
   const control = (method, action) => {
@@ -24,8 +27,11 @@ export function createNativeDevFixture() {
       machines = structuredClone(devMachines)
       empty = false
       t3 = createSteeringSession(machines.machines[0])
+      starts = createStartRecovery(machines.machines[0])
       writes = []
       answer = answers()
+    } else if (exerciseStarts && method === 'POST' && action === 'remove-folder') {
+      starts.removeFolder()
     } else if (method === 'POST' && (action === 'empty' || action === 'filled')) {
       empty = action === 'empty'
     } else if (method !== 'GET') return { status: 400, data: {} }
@@ -47,7 +53,9 @@ export function createNativeDevFixture() {
   const respond = async (route, request) => {
     const { pathname, search } = new URL(request.url())
     const method = request.method()
-    const dev = t3.owns(pathname) || pathname.startsWith('/api/v1/executors/dev/') || /^\/api\/v1\/executors\/[^/]+\/dev-(?:settings|pause)$/.test(pathname)
+    const start = exerciseStarts && starts.owns(pathname)
+    const dev = start || t3.owns(pathname) || pathname.startsWith('/api/v1/executors/dev/')
+      || /^\/api\/v1\/executors\/[^/]+\/dev-(?:settings|pause)$/.test(pathname)
     const executors = pathname === '/api/v1/executors' || pathname.startsWith('/api/v1/executors/executor-sessions')
       || (pathname.startsWith('/api/v1/executors/') && pathname.endsWith('/monitor'))
     if ((dev || executors) && request.headers().authorization !== TOKEN) {
@@ -55,6 +63,7 @@ export function createNativeDevFixture() {
     }
     if (dev) {
       if (method !== 'GET') writes.push(method + ' ' + pathname)
+      if (start) return route.fulfill(starts.respond(pathname, request))
       if (t3.owns(pathname)) return route.fulfill(t3.respond(pathname, request, empty))
       const result = answer(pathname + search, { method, body: request.postData() || undefined })
       if (result instanceof Response) {
@@ -72,6 +81,32 @@ export function createNativeDevFixture() {
     return base.respond(route, request)
   }
   return { control, respond }
+}
+
+// No session is launched. The only accepted retry has exactly the original body, including its ID.
+function createStartRecovery(machine) {
+  const path = `/api/v1/executors/${machine.id}/coding-sessions`
+  let roots = ['nessie', 'web']
+  let reads = 0
+  let first
+  const failure = { status: 503, json: { error: { code: 'UNAVAILABLE', message: 'No reply.' } } }
+  return {
+    owns: url => url === path + '/start-options' || url === path + '/starts',
+    removeFolder: () => { roots = ['nessie'] },
+    respond(url, request) {
+      if (request.method() === 'GET' && url === path + '/start-options') {
+        return ++reads === 1 ? failure : { json: { data: { rootNames: roots, unavailable: null } } }
+      }
+      if (request.method() !== 'POST' || url !== path + '/starts') return { status: 404, json: {} }
+      const body = request.postDataJSON()
+      if (!first && body.id && roots.includes(body.root)) {
+        first = body
+        return failure
+      }
+      if (!isDeepStrictEqual(first, body)) return { status: 400, json: { error: { code: 'BAD_REQUEST' } } }
+      return { json: { data: { id: body.id, state: 'unavailable', reason: 'assistant_busy' } } }
+    },
+  }
 }
 
 // The first send commits but the app loses the receipt. Reopening and retrying must

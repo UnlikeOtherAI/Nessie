@@ -53,7 +53,7 @@ enum DevStartRefusal {
     case "refused":
       let code = status["code"].text
       guard known.contains(code) else { return devText("newSession.refused.other") }
-      var folder = root
+      var folder = attempt?["root"] ?? root
       if code == "coding_session_folder_unreachable", let attempt, let base = attempt["root"] {
         folder = attempt["path"].map { base + "/" + $0 } ?? base
       }

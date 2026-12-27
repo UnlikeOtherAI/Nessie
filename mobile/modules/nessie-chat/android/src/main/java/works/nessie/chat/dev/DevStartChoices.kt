@@ -44,7 +44,7 @@ internal fun devStartRefusal(
     "unavailable" -> session.devWord("newSession.unavailable", status.text("reason"))
     "refused" -> {
         val code = status.text("code")
-        var folder = root
+        var folder = attempt?.text("root") ?: root
         if (code == "coding_session_folder_unreachable" && attempt != null) {
             val path = attempt.text("path")
             folder = attempt.text("root") + if (path.isEmpty()) "" else "/$path"

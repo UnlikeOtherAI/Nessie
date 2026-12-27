@@ -26,14 +26,14 @@ struct DevStart: View {
   private var state: String { status["state"].text }
   private var busy: Bool { sending || state == "starting" }
   private var editable: Bool {
-    attempt == nil || state == "unavailable" || sendError != nil
+    attempt == nil || state == "unavailable" || sendError == "newSession.sendRefused"
       || state == "refused" && status["code"].text != "outcome_unknown"
   }
 
   var body: some View {
     Section {
       DevRead(api: api, path: base + "/start-options", loadingKey: "machines.loading",
-              errorKey: "machines.loadError", revision: reads, every: { _ in .seconds(20) },
+              errorKey: "newSession.optionsFailed", revision: reads, every: { _ in .seconds(20) },
               request: options, content: { data in
         if data != .null { doorway(data) }
       })
@@ -51,21 +51,35 @@ struct DevStart: View {
     if !unavailable.isEmpty && !expanded {
       NessieNotice(devWord("newSession.unavailable", unavailable))
     } else {
-      NessieButton(devText("newSession.action")) { expanded.toggle() }
-        .task(id: status.id) { await follow() }
-        .task { await name() }
+      NessieButton(devText("newSession.action")) {
+        if folder.isEmpty { folder = data["rootNames"].items.first?.text ?? "" }
+        expanded.toggle()
+      }
+      .task(id: status.id) { await follow() }
+      .task { await name() }
       if expanded { form(data) }
     }
   }
 
   @ViewBuilder private func form(_ data: ChatValue) -> some View {
     let roots = data["rootNames"].items.map(\.text)
-    let root = roots.contains(folder) ? folder : roots.first ?? ""
+    let root = folder
+    let missing = !roots.contains(root)
+    let unavailable = data["unavailable"].text
     let choices = DevStartChoices(catalog: data["modelCatalog"], agent: agent, model: model, effort: effort)
     Text(devText("newSession.description", ["computer": computer]))
+    if editable && data["restored"].yes {
+      NessieNotice(devText("newSession.optionsFailed"), tone: .warning)
+      NessieButton(devText("monitor.retry")) { reads += 1 }
+    } else if editable && !unavailable.isEmpty {
+      NessieNotice(devWord("newSession.unavailable", unavailable))
+    } else if editable && missing {
+      NessieNotice(devText("newSession.refused.coding_session_root_unknown", ["folder": root]), tone: .warning)
+    }
     Group {
       if choices.hasCatalog { pickers(choices) }
       Picker(devText("newSession.folder"), selection: Binding(get: { root }, set: { folder = $0 })) {
+        if missing { Text(root).tag(root).selectionDisabled() }
         ForEach(roots, id: \.self) { Text($0).tag($0) }
       }
       Text(devText("newSession.path"))
@@ -80,7 +94,7 @@ struct DevStart: View {
       NessieButton(devText("newSession.retry")) { send(attempt) }.disabled(busy)
     } else if editable {
       NessieButton(devText("newSession.start")) { start(root, choices) }
-        .disabled(busy || root.isEmpty || computer.isEmpty || choices.invalid || data["restored"].yes
+        .disabled(busy || missing || !unavailable.isEmpty || computer.isEmpty || choices.invalid || data["restored"].yes
           || trimmed(prompt).isEmpty || prompt.count > 32_000)
     }
   }
