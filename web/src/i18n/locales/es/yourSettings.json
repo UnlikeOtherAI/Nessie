@@ -414,7 +414,8 @@
     "accounts": {
       "title": "Tus cuentas conectadas",
       "text": [
-        "<strong>Cuentas conectadas</strong> enumera los inicios de sesión que tienes en otros servicios, con una pestaña para cada uso. Google tiene su propia página, <strong>Google</strong>; consulta <googleGuide>Conecta Google Workspace</googleGuide>."
+        "<strong>Cuentas conectadas</strong> enumera los inicios de sesión que tienes en otros servicios, con una pestaña para cada uso. Google tiene su propia página, <strong>Google</strong>; consulta <googleGuide>Conecta Google Workspace</googleGuide>.",
+        "Si un servicio te pide una clave o un token, introdúcelo al conectar la fuente en los ajustes del tablero. La cuenta aparecerá aquí."
       ],
       "terms": [
         {

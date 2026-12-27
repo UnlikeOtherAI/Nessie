@@ -414,7 +414,8 @@
     "accounts": {
       "title": "Yhdistetyt tilisi",
       "text": [
-        "<strong>Yhdistetyt tilit</strong> luettelee kirjautumiset, jotka sinulla on muissa palveluissa, yksi välilehti kutakin käyttötarkoitusta varten. Googlella on oma sivunsa, <strong>Google</strong>; katso <googleGuide>Yhdistä Google Workspace</googleGuide>."
+        "<strong>Yhdistetyt tilit</strong> luettelee kirjautumiset, jotka sinulla on muissa palveluissa, yksi välilehti kutakin käyttötarkoitusta varten. Googlella on oma sivunsa, <strong>Google</strong>; katso <googleGuide>Yhdistä Google Workspace</googleGuide>.",
+        "Jos palvelu pyytää avainta tai tunnistetta, anna se, kun yhdistät lähteen taulun asetuksissa. Tili näkyy sen jälkeen täällä."
       ],
       "terms": [
         {

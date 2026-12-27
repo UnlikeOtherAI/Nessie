@@ -414,7 +414,8 @@
     "accounts": {
       "title": "연결된 계정",
       "text": [
-        "<strong>연결된 계정</strong>에는 다른 서비스에 가진 로그인이 목적별 탭으로 나열됩니다. Google은 별도의 <strong>Google</strong> 페이지가 있습니다. <googleGuide>Google Workspace 연결하기</googleGuide>를 참고하세요."
+        "<strong>연결된 계정</strong>에는 다른 서비스에 가진 로그인이 목적별 탭으로 나열됩니다. Google은 별도의 <strong>Google</strong> 페이지가 있습니다. <googleGuide>Google Workspace 연결하기</googleGuide>를 참고하세요.",
+        "서비스에서 키나 토큰을 요청하면 보드 설정에서 소스를 연결할 때 입력하세요. 연결한 계정이 여기에 표시됩니다."
       ],
       "terms": [
         {

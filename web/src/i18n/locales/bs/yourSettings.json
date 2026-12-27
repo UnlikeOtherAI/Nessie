@@ -414,7 +414,8 @@
     "accounts": {
       "title": "Vaši povezani nalozi",
       "text": [
-        "<strong>Povezani nalozi</strong> navodi prijave koje imate kod drugih servisa, po jedna kartica za svaku namjenu. Google ima sopstvenu stranicu, <strong>Google</strong>; pogledajte <googleGuide>Povežite Google Workspace</googleGuide>."
+        "<strong>Povezani nalozi</strong> navodi prijave koje imate kod drugih servisa, po jedna kartica za svaku namjenu. Google ima sopstvenu stranicu, <strong>Google</strong>; pogledajte <googleGuide>Povežite Google Workspace</googleGuide>.",
+        "Ako usluga traži ključ ili token, unesite ga prilikom povezivanja izvora u postavkama table. Račun se zatim prikazuje ovdje."
       ],
       "terms": [
         {

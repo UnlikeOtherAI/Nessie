@@ -414,7 +414,8 @@
     "accounts": {
       "title": "Je gekoppelde accounts",
       "text": [
-        "<strong>Gekoppelde accounts</strong> toont de logins die je bij andere diensten hebt, met één tabblad per doel. Google heeft een eigen pagina, <strong>Google</strong>; zie <googleGuide>Google Workspace koppelen</googleGuide>."
+        "<strong>Gekoppelde accounts</strong> toont de logins die je bij andere diensten hebt, met één tabblad per doel. Google heeft een eigen pagina, <strong>Google</strong>; zie <googleGuide>Google Workspace koppelen</googleGuide>.",
+        "Als een dienst om een sleutel of token vraagt, voer die dan in wanneer je de bron koppelt in de bordinstellingen. Het account verschijnt daarna hier."
       ],
       "terms": [
         {

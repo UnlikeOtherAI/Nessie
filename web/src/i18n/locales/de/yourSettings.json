@@ -414,7 +414,8 @@
     "accounts": {
       "title": "Ihre verbundenen Konten",
       "text": [
-        "<strong>Verbundene Konten</strong> listet die Anmeldungen auf, die Sie bei anderen Diensten haben, mit einem Reiter für jeden Zweck. Google hat eine eigene Seite, <strong>Google</strong>; siehe <googleGuide>Google Workspace verbinden</googleGuide>."
+        "<strong>Verbundene Konten</strong> listet die Anmeldungen auf, die Sie bei anderen Diensten haben, mit einem Reiter für jeden Zweck. Google hat eine eigene Seite, <strong>Google</strong>; siehe <googleGuide>Google Workspace verbinden</googleGuide>.",
+        "Wenn ein Dienst einen Schlüssel oder ein Token verlangt, gib ihn bzw. es beim Verbinden der Quelle in den Board-Einstellungen ein. Das Konto erscheint danach hier."
       ],
       "terms": [
         {

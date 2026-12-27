@@ -53,3 +53,24 @@ test('every integration route copy key resolves in all supported locales', () =>
     }
   }
 })
+
+test('board integrations point to the translated source picker even when sign-in is unavailable', () => {
+  for (const language of languages) {
+    const { projects, settingsConnections } = catalogs[language]
+    const sources = resolve(projects, 'projectSettings.sectionLabels.sources')
+    const connect = resolve(projects, 'sourceSettings.connectTitle')
+    assert.ok(typeof sources === 'string' && sources.length > 0)
+    assert.ok(typeof connect === 'string' && connect.length > 0)
+    for (const key of ['integrations.keyConnection', 'projectTools.description']) {
+      const instruction = resolve(settingsConnections, key)
+      assert.ok(typeof instruction === 'string' && instruction.includes(sources), `${language}: ${key}`)
+    }
+    for (const slug of ['github', 'jira', 'linear', 'trello'] as const) {
+      const { project } = INTEGRATIONS[slug].ways
+      assert.equal(project.href, '/projects')
+      const instruction = resolve(settingsConnections, `integrations.${project.sentence}`)
+      assert.ok(typeof instruction === 'string' && instruction.includes(sources) && instruction.includes(connect),
+        `${language}: ${slug} needs the source picker on the project board`)
+    }
+  }
+})

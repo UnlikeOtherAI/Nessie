@@ -414,7 +414,8 @@
     "accounts": {
       "title": "接続済みのアカウント",
       "text": [
-        "<strong>接続済みアカウント</strong>には、ほかのサービスで持っているログインが、用途ごとのタブに一覧されます。Googleには独自のページ<strong>Google</strong>があります。<googleGuide>Google Workspaceを接続する</googleGuide>を参照してください。"
+        "<strong>接続済みアカウント</strong>には、ほかのサービスで持っているログインが、用途ごとのタブに一覧されます。Googleには独自のページ<strong>Google</strong>があります。<googleGuide>Google Workspaceを接続する</googleGuide>を参照してください。",
+        "サービスからキーまたはトークンを求められた場合は、ボード設定でソースを接続するときに入力してください。接続後、ここにアカウントが表示されます。"
       ],
       "terms": [
         {

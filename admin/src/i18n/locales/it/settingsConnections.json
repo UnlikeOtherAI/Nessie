@@ -217,10 +217,10 @@
   },
   "projectTools": {
     "title": "Strumenti del progetto",
-    "description": "Collega un account una volta, poi aggiungi i suoi strumenti a un progetto da Impostazioni → Origini del progetto. La sincronizzazione usa i tuoi accessi e vede solo ciò che puoi vedere.",
+    "description": "Scegli un account in Impostazioni bacheca → Fonti collegate in una bacheca del progetto. La bacheca sincronizza solo i dati a cui ha accesso questo account.",
     "keyOnlyPrefix": "si collega",
     "keyOnlyPlural": "si collegano",
-    "keyOnlySuffix": "con una chiave API copiata da Impostazioni → Origini di un progetto. La connessione apparirà qui.",
+    "keyOnlySuffix": "con una chiave o un token da inserire in Impostazioni bacheca → Fonti collegate. L’account apparirà qui.",
     "connect": "Connetti {{provider}}",
     "connected": "Collegato",
     "needsReconnect": "Necessita di riconnessione",
@@ -233,7 +233,7 @@
     "removeTitle": "Rimuovere il tuo account {{provider}}?",
     "connectError": "Impossibile avviare la connessione.",
     "removeError": "Impossibile rimuovere la connessione",
-    "keyOnly": "Collega {{providers}} con una chiave API da Impostazioni → Origini del progetto. La connessione apparirà qui."
+    "keyOnly": "Per {{providers}}, inserisci la chiave o il token quando colleghi la fonte nella bacheca. L’account apparirà qui."
   },
   "subscription": {
     "title": "Abbonamenti personali ai modelli",
@@ -812,7 +812,7 @@
     "connectService": "Collega {{service}}",
     "connectSlack": "Collega Slack",
     "signInMicrosoft": "Accedi con Microsoft",
-    "keyConnection": "{{service}} usa una chiave API inserita nelle impostazioni del progetto quando aggiungi le sue bacheche. L’account apparirà qui e tra gli account collegati.",
+    "keyConnection": "Per collegare {{service}}, apri Impostazioni bacheca → Fonti collegate in una bacheca del progetto e inserisci la chiave o il token quando colleghi la fonte. L’account apparirà qui e in Conti collegati.",
     "enableForTeam": "Attiva per il tuo team",
     "signInGoogle": "Accedi con Google",
     "googleDescription": "Scegli cosa possono usare i tuoi agenti. Potrai modificare queste autorizzazioni in seguito.",
@@ -830,10 +830,10 @@
     "services": {
       "tickets": {
         "about": "Aggiungi le bacheche {{service}} a un progetto e mantienile sincronizzate.",
-        "community": "L’app della community {{service}} è anche in Tutte le app. Le bacheche si sincronizzano tramite l’account collegato qui.",
+        "community": "Per sincronizzare le bacheche non serve l’app della community di {{service}} disponibile in Tutte le app.",
         "company": "Non disponibile: le bacheche si sincronizzano come la persona che ha collegato l’account.",
-        "project": "Un membro del progetto aggiunge una bacheca nelle impostazioni del progetto usando un account collegato qui.",
-        "you": "Collega il tuo account {{service}} qui sotto."
+        "project": "Apri una bacheca del progetto e scegli Impostazioni bacheca → Fonti collegate → Collega una fonte.",
+        "you": "Usa il tuo account {{service}}. Le bacheche si sincronizzano con le tue autorizzazioni."
       },
       "cloud-browser": {
         "name": "Browser cloud",
