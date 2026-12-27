@@ -6,6 +6,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { checkFolderRecovery } from './folder-recovery.mjs'
+import { checkDoneRecovery } from './done-recovery.mjs'
 
 const repo = resolve(import.meta.dirname, '../../..')
 const output = resolve(process.env.SITE_AGENT_KNOWLEDGE_EVIDENCE_DIR
@@ -341,6 +342,7 @@ try {
       await checked(savedEdit, `${view}/${width}/edited-document-detail`)
       await page.screenshot({ path: resolve(output, `edited-document-detail-${view}-${width}.png`) })
     }
+    if (!statusOnly) await checkDoneRecovery(page, `${ADMIN_URL}/e2e/project-docs/index.html`)
     const footer = page.locator('[data-finder-status-bar]:visible')
     // QueryState names its list skeleton for assistive technology. Only the
     // desktop Finder also prints the loading text in a persistent footer.

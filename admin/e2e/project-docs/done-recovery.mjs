@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict'
+
+/** These two routes are also usable by a person without a script to release
+ * a held request. Retry must repeat a write or a read according to the error. */
+export async function checkDoneRecovery(page, fixture) {
+  const title = page.getByRole('textbox', { name: 'Document title', exact: true })
+  const button = name => page.getByRole('button', { name, exact: true })
+  const settled = () => page.evaluate(() => window.__projectDocsFixture.settled())
+  const requests = () => page.evaluate(() => {
+    const { pages, writes, reads } = window.__projectDocsFixture
+    const path = `/api/v1/knowledge/pages/${pages[0].id}`
+    return { edits: writes.filter(write => write.path === path), reads: reads.filter(read => read === path).length }
+  })
+  for (const mode of ['refused', 'conflict']) {
+    await page.goto(`${fixture}?seal=${mode}`)
+    await button('New').last().click()
+    await page.getByRole('menuitem', { name: 'Document', exact: true }).click()
+    await title.waitFor()
+    await settled()
+    await title.fill('Approval draft')
+    await button('Save as draft').click()
+    await button('Edit document').waitFor()
+    await settled()
+    await button('Edit document').click()
+    await title.waitFor()
+    await settled()
+    await title.fill('Revised approval')
+    await title.press('Enter')
+    await page.getByRole('status').filter({ hasText: /^Saved$/ }).waitFor()
+    await button('Done').click()
+    const message = mode === 'conflict' ? 'Couldn’t load this page.' : 'Couldn’t save.'
+    const retry = page.getByRole('alert').filter({ hasText: message }).getByRole('button', { name: 'Retry', exact: true })
+    await retry.waitFor()
+    const before = await requests()
+    assert.deepEqual(before.edits.map(write => [write.body.title, write.body.version, write.ifMatch]),
+      [['Revised approval', false, '0'], ['Revised approval', true, '1']])
+    if (mode === 'conflict') {
+      assert.equal(await button('Done').isDisabled(), true)
+      await retry.click()
+      await page.getByRole('button', { name: 'Done', exact: true, disabled: false }).waitFor()
+      await title.waitFor()
+      assert.equal(await title.inputValue(), 'Another editor’s revision')
+      assert.deepEqual(await requests(), { ...before, reads: before.reads + 1 })
+      await button('Done').click()
+      await page.getByRole('heading', { name: 'Another editor’s revision', exact: true }).last().waitFor()
+      assert.deepEqual((await requests()).edits, before.edits)
+    } else {
+      assert.equal(await title.inputValue(), 'Revised approval')
+      await retry.click()
+      await page.getByRole('heading', { name: 'Revised approval', exact: true }).last().waitFor()
+      assert.deepEqual((await requests()).edits, [...before.edits, before.edits[1]])
+    }
+    await button('Edit document').waitFor()
+  }
+}
