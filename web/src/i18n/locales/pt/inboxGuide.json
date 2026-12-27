@@ -88,7 +88,7 @@
   "activity": {
     "title": "Pôr as conversas do Nessie em dia",
     "items": [
-      "<strong>Tópicos</strong> lista os tópicos de respostas que segue. Fica no menu mesmo sem nada por ler.",
+      "<strong>Tópicos</strong> lista os tópicos de respostas que segue. Fica no menu mesmo sem nada por ler. Os novos alertas não interrompem a edição. Se a lista não carregar, pode tentar novamente.",
       "Surge uma linha por cada projeto com mensagens por ler e para os canais <strong>Diretos</strong> e <strong>Partilhados</strong>. Desaparece quando lê tudo.",
       "No computador, selecione um canal com mensagens por ler para pré-visualizar a última mensagem. A pré-visualização fecha quando marca o canal como lido ou o oculta com um filtro.",
       "Clique com o botão direito ou mantenha premido para marcar uma linha como lida."

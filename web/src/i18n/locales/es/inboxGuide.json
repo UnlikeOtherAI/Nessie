@@ -88,7 +88,7 @@
   "activity": {
     "title": "Ponerte al día en Nessie",
     "items": [
-      "<strong>Hilos</strong> muestra los hilos de respuestas que sigues. Permanece en el menú aunque no haya nada sin leer.",
+      "<strong>Hilos</strong> muestra los hilos de respuestas que sigues. Permanece en el menú aunque no haya nada sin leer. Las nuevas alertas no interrumpen la edición. Si la lista no se carga, puedes volver a intentarlo.",
       "Aparece una fila por cada proyecto con mensajes sin leer, y para los canales <strong>Directos</strong> y <strong>Compartidos</strong>. Desaparece cuando lo has leído todo.",
       "En el ordenador, selecciona un canal con mensajes sin leer para ver una vista previa del último mensaje. La vista previa se cierra cuando marcas el canal como leído o lo ocultas con un filtro.",
       "Haz clic derecho o mantén pulsada una fila para marcarla como leída."

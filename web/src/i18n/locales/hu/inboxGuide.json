@@ -88,7 +88,7 @@
   "activity": {
     "title": "Nessie-beszélgetések behozása",
     "items": [
-      "A <strong>Szálak</strong> a követett válaszszálakat sorolja fel. Akkor is a menüben marad, ha nincs olvasatlan.",
+      "A <strong>Szálak</strong> a követett válaszszálakat sorolja fel. Akkor is a menüben marad, ha nincs olvasatlan. Az új értesítések nem szakítják meg a szerkesztést. Ha a lista nem töltődik be, újra próbálkozhatsz.",
       "Minden olvasatlan üzenetet tartalmazó projekthez, valamint a <strong>Közvetlen</strong> és <strong>Megosztott</strong> csatornákhoz megjelenik egy sor. Eltűnik, ha mindent elolvasott.",
       "Számítógépen válassz egy olvasatlan üzeneteket tartalmazó csatornát a legújabb üzenet előnézetéhez. Az előnézet bezárul, ha olvasottnak jelölöd a csatornát, vagy szűrővel elrejted.",
       "Jobb kattintással vagy hosszú nyomással a sort olvasottnak jelölheti."

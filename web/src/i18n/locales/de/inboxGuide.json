@@ -88,7 +88,7 @@
   "activity": {
     "title": "Nessie-Unterhaltungen nachholen",
     "items": [
-      "<strong>Threads</strong> listet die Antwort-Threads, denen Sie folgen. Der Eintrag bleibt auch ohne Ungelesenes im Menü.",
+      "<strong>Threads</strong> listet die Antwort-Threads, denen Sie folgen. Der Eintrag bleibt auch ohne Ungelesenes im Menü. Neue Benachrichtigungen unterbrechen die Bearbeitung nicht. Wenn die Liste nicht geladen wird, können Sie es erneut versuchen.",
       "Für jedes Projekt mit Ungelesenem sowie für <strong>Direkt</strong>- und <strong>Gemeinsame</strong> Kanäle erscheint eine Zeile. Sie verschwindet, sobald alles darin gelesen ist.",
       "Wählen Sie am Computer einen Kanal mit ungelesenen Nachrichten aus, um die neueste Nachricht in der Vorschau zu sehen. Die Vorschau schließt sich, wenn Sie den Kanal als gelesen markieren oder mit einem Filter ausblenden.",
       "Mit Rechtsklick oder langem Drücken markieren Sie eine Zeile als gelesen."

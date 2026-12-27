@@ -8,6 +8,7 @@ import { deletedMessageKeys, threadKeys } from '../threads/keys'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { cacheSentThreadMessage } from './sent-message-cache'
+import { refreshThreadActivity } from '../threads/read-invalidation'
 import { observeProductOperation } from '../../lib/product-usage'
 
 export interface PendingAgentInvite {
@@ -80,7 +81,7 @@ export const useSendMessage = (threadId?: string) =>
         })
       }
       // A new message can move activity across keyset page boundaries.
-      void queryClient.resetQueries({ queryKey: threadKeys.activityRoot })
+      refreshThreadActivity(queryClient)
       const title = response?.conversationTitle
       if (title) {
         const key = threadKeys.conversation(threadId)

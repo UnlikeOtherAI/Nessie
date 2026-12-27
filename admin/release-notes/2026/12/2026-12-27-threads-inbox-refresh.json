@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep editing a reply when an alert arrives",
+  "changes": [
+    "In Threads on the web and desktop, incoming alerts and replies can refresh the list without closing the editor on another thread.",
+    "If the list fails to load, choose Retry. Switching Unread only on or off now takes you to the newest threads."
+  ]
+}

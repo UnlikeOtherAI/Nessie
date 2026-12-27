@@ -88,7 +88,7 @@
   "activity": {
     "title": "Nessie-keskustelujen seuraaminen",
     "items": [
-      "<strong>Ketjut</strong> näyttää seuraamasi vastausketjut. Se pysyy valikossa, vaikka lukematonta ei olisi.",
+      "<strong>Ketjut</strong> näyttää seuraamasi vastausketjut. Se pysyy valikossa, vaikka lukematonta ei olisi. Uudet ilmoitukset eivät keskeytä muokkausta. Jos luettelo ei lataudu, voit yrittää uudelleen.",
       "Jokaiselle projektille, jossa on lukemattomia viestejä, sekä <strong>Yksityisille</strong> ja <strong>Jaetuille</strong> kanaville näkyy oma rivi. Rivi katoaa, kun kaikki on luettu.",
       "Valitse tietokoneella kanava, jolla on lukemattomia viestejä, niin näet uusimman viestin esikatselun. Esikatselu sulkeutuu, kun merkitset kanavan luetuksi tai piilotat sen suodattimella.",
       "Merkitse rivi luetuksi hiiren oikealla painikkeella tai pitkällä painalluksella."
