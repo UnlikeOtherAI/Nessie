@@ -294,7 +294,7 @@
       "steps": [
         "Fes clic dret al document, fitxer o carpeta i tria <strong>Comparteix</strong>.",
         "Tria <strong>Pot veure</strong> per deixar-la llegir-lo i descarregar-lo, o <strong>Pot editar</strong> per deixar-la canviar-lo també. Si falla la comprovació de l’accés o de l’enllaç, torna-ho a provar al costat de l’error. La persona obté accés tan bon punt la tries.",
-        "Tria una persona a <strong>Afegeix una persona…</strong>.",
+        "Tria una persona a <strong>Afegeix una persona…</strong>. Cerca per nom entre totes les persones de l’equip seleccionat que pots afegir.",
         "Prem <strong>Fet</strong>. Ho veu de seguida a <strong>Compartits amb mi</strong>; ningú no l'ha d'aprovar."
       ],
       "after": [

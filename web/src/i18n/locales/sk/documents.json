@@ -294,7 +294,7 @@
       "steps": [
         "Kliknite pravým tlačidlom na dokument, súbor alebo priečinok a zvoľte <strong>Zdieľanie</strong>.",
         "Vyberte <strong>Môže zobraziť</strong>, aby ho mohla čítať a stiahnuť, alebo <strong>Môže upraviť</strong>, aby ho mohla meniť tiež. Ak kontrola prístupu alebo odkazu zlyhá, skúste to znova tlačidlom vedľa chybového hlásenia. Vybraná osoba získa prístup okamžite.",
-        "Vyberte osobu v <strong>Pridať osobu…</strong>.",
+        "Vyberte osobu v <strong>Pridať osobu…</strong>. Podľa mena môžete vyhľadať všetkých členov vybraného tímu, ktorých možno pridať.",
         "Stlačte <strong>Hotovo</strong>. Hneď ho uvidí v <strong>Zdieľané so mnou</strong>; nikto ho nemusí schváliť."
       ],
       "after": [

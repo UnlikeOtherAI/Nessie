@@ -294,7 +294,7 @@
       "steps": [
         "Tee dokumendile, failile või kaustale paremklõps ja vali <strong>Jaga</strong>.",
         "Vali <strong>Võib vaadata</strong>, et lasta tal seda lugeda ja alla laadida, või <strong>Võib muuta</strong>, et lasta tal seda ka muuta. Kui juurdepääsu või lingi kontroll ebaõnnestub, proovi veateate kõrval uuesti. Valitud inimene saab juurdepääsu kohe.",
-        "Vali inimene valikus <strong>Lisa inimene…</strong>.",
+        "Vali inimene valikus <strong>Lisa inimene…</strong>. Otsi nime järgi kõigi valitud meeskonna liikmete seast, keda saad lisada.",
         "Vajuta <strong>Valmis</strong>. Nad näevad seda kohe jaotises <strong>Minuga jagatud</strong>; keegi ei pea seda kinnitama."
       ],
       "after": [

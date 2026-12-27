@@ -294,7 +294,7 @@
       "steps": [
         "Klik kanan dokumen, berkas, atau folder dan pilih <strong>Bagikan</strong>.",
         "Pilih <strong>Dapat melihat</strong> agar mereka dapat membaca dan mengunduhnya, atau <strong>Dapat menyunting</strong> agar mereka juga dapat mengubahnya. Jika pemeriksaan akses atau tautan gagal, coba lagi di samping pesan kesalahan. Orang yang dipilih langsung mendapat akses.",
-        "Pilih seseorang di <strong>Tambahkan seseorang…</strong>.",
+        "Pilih seseorang di <strong>Tambahkan seseorang…</strong>. Cari berdasarkan nama di antara semua anggota tim terpilih yang dapat Anda tambahkan.",
         "Tekan <strong>Selesai</strong>. Mereka langsung melihatnya di <strong>Dibagikan kepada saya</strong>; tidak ada yang perlu menyetujuinya."
       ],
       "after": [

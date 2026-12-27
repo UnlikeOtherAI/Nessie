@@ -294,7 +294,7 @@
       "steps": [
         "Clique com o botão direito no documento, ficheiro ou pasta e escolha <strong>Partilhar</strong>.",
         "Escolha <strong>Pode ver</strong> para a deixar ler e transferir, ou <strong>Pode editar</strong> para a deixar também alterar. Se a verificação do acesso ou da ligação falhar, tente novamente junto à mensagem de erro. A pessoa obtém acesso assim que a selecionar.",
-        "Escolha uma pessoa em <strong>Adicionar uma pessoa…</strong>.",
+        "Escolha uma pessoa em <strong>Adicionar uma pessoa…</strong>. Pesquise por nome entre todas as pessoas da equipa selecionada que pode adicionar.",
         "Carregue em <strong>Concluído</strong>. Vê-o de imediato em <strong>Partilhados comigo</strong>; ninguém tem de o aprovar."
       ],
       "after": [

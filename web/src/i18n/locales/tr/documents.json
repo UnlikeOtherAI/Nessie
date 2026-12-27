@@ -294,7 +294,7 @@
       "steps": [
         "Belgeye, dosyaya ya da klasöre sağ tıklayın ve <strong>Paylaş</strong> seçeneğini seçin.",
         "Okuyup indirebilmesi için <strong>Görüntüleyebilir</strong>’i, değiştirebilmesi için de <strong>Düzenleyebilir</strong>’i seçin. Erişim veya bağlantı denetimi başarısız olursa hata mesajının yanındaki düğmeyle tekrar deneyin. Seçtiğiniz kişi hemen erişim kazanır.",
-        "<strong>Bir kişi ekle…</strong> altından bir kişi seçin.",
+        "<strong>Bir kişi ekle…</strong> altından bir kişi seçin. Seçili ekipte ekleyebileceğiniz herkesi adına göre arayabilirsiniz.",
         "<strong>Bitti</strong>’ye basın. Kişi, <strong>Benimle paylaşılan</strong> altında hemen görür; kimsenin onaylaması gerekmez."
       ],
       "after": [

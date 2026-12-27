@@ -37,6 +37,11 @@ visibility and Restrict editing once each. Check the old choices return
 on failure, each Retry sends exactly the refused fields to the same space,
 and both accepted choices are checked before and after reopening settings.
 
+The shared-document journey also supplies a two-page team directory. Fail
+the second read and check **Add a person…** stays disabled. After **Retry
+access check**, only the eligible second-page person can be selected. Check
+the recipient ID on the synthetic grant and remove it in the same fixture.
+
 In Laundry, open **Sharing & settings** from the folder toolbar. Refuse a
 rename after Enter and blur. Check for one PATCH and the proposed name
 beside Retry. Hold the retry response while typing another name. The

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Find teammates throughout a large team",
+  "changes": [
+    "Share and space settings now load the full list of eligible teammates. If part of the list fails to load, you can retry before choosing someone."
+  ]
+}

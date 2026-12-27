@@ -294,7 +294,7 @@
       "steps": [
         "Spustelėkite dešiniuoju pelės mygtuku dokumentą, failą ar aplanką ir pasirinkite <strong>Bendrinti</strong>.",
         "Pasirinkite <strong>Gali peržiūrėti</strong>, kad jis galėtų skaityti ir atsisiųsti, arba <strong>Gali redaguoti</strong>, kad galėtų ir keisti. Jei nepavyksta patikrinti prieigos arba nuorodos, bandykite dar kartą šalia klaidos pranešimo. Pasirinktas asmuo iškart gauna prieigą.",
-        "Pasirinkite asmenį skiltyje <strong>Pridėti asmenį…</strong>.",
+        "Pasirinkite asmenį skiltyje <strong>Pridėti asmenį…</strong>. Pagal vardą ieškokite tarp visų pasirinktos komandos narių, kuriuos galite pridėti.",
         "Paspauskite <strong>Atlikta</strong>. Jie iš karto mato jį skiltyje <strong>Bendrinami su manimi</strong>; niekam nereikia to patvirtinti."
       ],
       "after": [

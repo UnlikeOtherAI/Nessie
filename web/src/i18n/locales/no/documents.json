@@ -294,7 +294,7 @@
       "steps": [
         "Høyreklikk dokumentet, filen eller mappen og velg <strong>Del</strong>.",
         "Velg <strong>Kan se</strong> for å la dem lese og laste det ned, eller <strong>Kan redigere</strong> for å la dem endre det også. Hvis kontrollen av tilgang eller lenke mislykkes, kan du prøve igjen ved feilmeldingen. Personen får tilgang så snart du velger vedkommende.",
-        "Velg en person under <strong>Legg til en person…</strong>.",
+        "Velg en person under <strong>Legg til en person…</strong>. Søk etter navn blant alle i det valgte teamet som du kan legge til.",
         "Trykk på <strong>Ferdig</strong>. De ser det med en gang under <strong>Delt med meg</strong>; ingen må godkjenne det."
       ],
       "after": [

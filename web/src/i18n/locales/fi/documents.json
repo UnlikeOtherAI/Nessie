@@ -294,7 +294,7 @@
       "steps": [
         "Napsauta dokumenttia, tiedostoa tai kansiota hiiren kakkospainikkeella ja valitse <strong>Jaa</strong>.",
         "Valitse <strong>Voi katsella</strong>, jotta hän voi lukea ja ladata sen, tai <strong>Voi muokata</strong>, jotta hän voi muuttaa sitä myös. Jos käyttöoikeuden tai linkin tarkistus epäonnistuu, yritä uudelleen virheilmoituksen vierestä. Henkilö saa käyttöoikeuden heti, kun valitset hänet.",
-        "Valitse henkilö kohdasta <strong>Lisää henkilö…</strong>.",
+        "Valitse henkilö kohdasta <strong>Lisää henkilö…</strong>. Hae nimellä kaikkia valitun tiimin jäseniä, jotka voit lisätä.",
         "Paina <strong>Valmis</strong>. He näkevät sen heti kohdassa <strong>Jaettu minulle</strong>; kenenkään ei tarvitse hyväksyä sitä."
       ],
       "after": [

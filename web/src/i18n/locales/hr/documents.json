@@ -294,7 +294,7 @@
       "steps": [
         "Desnom tipkom miša kliknite dokument, datoteku ili mapu i odaberite <strong>Dijeli</strong>.",
         "Odaberite <strong>Može pregledavati</strong> da im dopustite čitanje i preuzimanje, ili <strong>Može uređivati</strong> da mogu i mijenjati. Ako provjera pristupa ili poveznice ne uspije, pokušajte ponovno uz poruku o pogrešci. Odabrana osoba odmah dobiva pristup.",
-        "Odaberite osobu pod <strong>Dodaj osobu…</strong>.",
+        "Odaberite osobu pod <strong>Dodaj osobu…</strong>. Pretražite po imenu sve osobe iz odabranog tima koje možete dodati.",
         "Pritisnite <strong>Gotovo</strong>. Odmah ga vide pod <strong>Podijeljeno sa mnom</strong>; nitko ga ne mora odobriti."
       ],
       "after": [

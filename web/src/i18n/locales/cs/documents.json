@@ -294,7 +294,7 @@
       "steps": [
         "Klikněte pravým tlačítkem na dokument, soubor nebo složku a zvolte <strong>Sdílet</strong>.",
         "Zvolte <strong>Může zobrazit</strong>, aby ho mohla číst a stahovat, nebo <strong>Může upravovat</strong>, aby ho mohla měnit také. Pokud se kontrola nezdaří, zvolte Znovu ověřit přístup nebo Znovu ověřit odkaz. Vybraná osoba získá přístup okamžitě.",
-        "Vyberte osobu v <strong>Přidat osobu…</strong>.",
+        "Vyberte osobu v <strong>Přidat osobu…</strong>. Podle jména můžete vyhledat všechny členy vybraného týmu, které lze přidat.",
         "Stiskněte <strong>Hotovo</strong>. Hned to uvidí v <strong>Sdíleno se mnou</strong>; nikdo to schvalovat nemusí."
       ],
       "after": [

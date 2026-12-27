@@ -294,7 +294,7 @@
       "steps": [
         "Faceți clic dreapta pe document, fișier sau dosar și alegeți <strong>Partajare</strong>.",
         "Alegeți <strong>Poate vedea</strong> ca să poată să-l citească și să-l descarce, sau <strong>Poate edita</strong> ca să-l poată modifica și el. Dacă verificarea accesului sau a linkului eșuează, încercați din nou folosind butonul de lângă eroare. Persoana primește acces imediat ce o selectați.",
-        "Alegeți o persoană în <strong>Adăugați o persoană…</strong>.",
+        "Alegeți o persoană în <strong>Adăugați o persoană…</strong>. Căutați după nume printre toți membrii echipei selectate pe care îi puteți adăuga.",
         "Apăsați <strong>Gata</strong>. Îl văd imediat sub <strong>Partajate cu mine</strong>; nimeni nu trebuie să-l aprobe."
       ],
       "after": [

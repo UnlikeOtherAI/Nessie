@@ -294,7 +294,7 @@
       "steps": [
         "Faites un clic droit sur le document, le fichier ou le dossier et choisissez <strong>Partager</strong>.",
         "Choisissez <strong>Peut voir</strong> pour lui permettre de le lire et de le télécharger, ou <strong>Peut modifier</strong> pour lui permettre aussi de le changer. En cas d’erreur, cliquez sur Revérifier les accès ou Revérifier le lien. La personne obtient l’accès dès que vous la sélectionnez.",
-        "Choisissez une personne dans <strong>Ajouter une personne…</strong>.",
+        "Choisissez une personne dans <strong>Ajouter une personne…</strong>. Recherchez par nom parmi tous les membres de l’équipe sélectionnée que vous pouvez ajouter.",
         "Appuyez sur <strong>Terminé</strong>. La personne le voit aussitôt sous <strong>Partagés avec moi</strong> ; personne n’a besoin de l’approuver."
       ],
       "after": [
