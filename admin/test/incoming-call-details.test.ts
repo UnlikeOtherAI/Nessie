@@ -11,7 +11,8 @@ import {
   callResponseFailure, mapAcceptResponse, presentStartCallFailure, startCallFailureCode,
 } from '../src/facades/calls/call-presentation.js'
 import {
-  hasRingingInvite, initialIncomingCallState, liveIncomingCalls, liveInvitation, meetingHasEnded, reduceIncomingCallEvent,
+  hasRingingInvite, initialIncomingCallState, liveIncomingCalls, liveInvitation,
+  meetingHasEnded, reduceIncomingCallEvent,
 } from '../src/facades/calls/incoming-call-reducer.js'
 import { readIncomingCallDetails } from '../src/facades/calls/incoming-call-details.js'
 

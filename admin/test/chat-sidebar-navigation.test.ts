@@ -215,7 +215,7 @@ test('the new-message surface excludes the sender and keeps recipients available
   assert.equal(provider?.trim(), '<ComposerPolicyContext.Provider value={{ ...policy, holdSend }}>')
   assert.ok(composer)
   assert.equal(duplicate, undefined)
-  assert.match(footer, /sendError=\{error\?\.kind === 'recipient' \? t\('compose\.chooseRecipient'\) : error\?\.message/)
+  assert.ok(composer.includes("sendError={error?.kind === 'recipient' ? t('compose.chooseRecipient') : error?.message"))
   assert.match(footer, /\/>\s*<\/ComposerPolicyContext\.Provider>\s*$/)
   assert.match(source, /StartChannelConversation/)
 })

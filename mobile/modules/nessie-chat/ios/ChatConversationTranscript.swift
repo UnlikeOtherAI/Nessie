@@ -179,7 +179,7 @@ extension ChatConversation {
       ChatThreadAccess(api: api, channel: channel, thread: thread) {
         if !inline, store.phase == .ready,
           ChatSeeds.shared.transcript(api.generation, thread: thread, root: root) != nil {
-          ScrollView { transcript }
+          ScrollView { transcript(readOnly: true) }
             .defaultScrollAnchor(targetMessage == nil ? .bottom : .top)
             .padding(.bottom, ChatSeeds.shared.composerHeight(api.generation, thread: thread, root: root))
         } else {
