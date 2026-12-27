@@ -317,7 +317,7 @@ The headless runner enters Books ownership through the actual Accounts → About
 
 The subsequent 20261108040002_finance_books_provider_fences migration is also required. It scopes locks/version changes to first-party Xero or retained Finance evidence and adds per-connection guards for provider activation and catalogue reassignment. The 31 new PostgreSQL cases passed in the 20b593abb5 run. See the source and race handoff for Read Committed versus stronger snapshot behavior and nonblocking retry semantics.
 
-The browser fixture now mounts the actual Access rules page. An explicit synthetic organisation-admin scenario opens the existing Create rule dialog, selects Finance books, checks that only View/Admin are offered, reads the selected-team guidance and cancels without creating a grant. The ordinary member scenario keeps the page’s real administration refusal. This verifies the changed form and doorway only; it is not live grant management or a declaration on a person’s behalf.
+The browser fixture mounts the actual Access rules page. From Xero’s View refusal, both a member and an organisation admin see “Instance super-admin access required”. Neither can open Create rule and neither fetches policy rules. With the same synthetic organisation role and the separate instance permission (`?mode=viewDenied&role=admin&superAdmin=1`), open Create rule, select Finance books, check that only View and Admin are offered and read the selected-team guidance. Escape closes the dialog without creating a grant. The fixture uses only in-memory data.
 
 ## V07/V08 source handoff and changed-state evidence plan
 
