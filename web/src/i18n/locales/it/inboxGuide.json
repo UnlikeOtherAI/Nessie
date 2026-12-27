@@ -100,7 +100,7 @@
       "Scegli <strong>Nuova email</strong>, oppure <strong>Rispondi</strong>, <strong>Rispondi a tutti</strong> o <strong>Inoltra</strong> su un messaggio. Per modificare un’email preparata da un agente, scegli <strong>Modifica</strong>. I campi dei destinatari che hai svuotato restano vuoti. Se l’email originale non si carica, riprova prima di rispondere o inoltrarla.",
       "Controlla <strong>Da</strong>, aggiungi i destinatari e scrivi. Puoi formattare il testo, aggiungere immagini e firma o dettare.",
       "Per allegare un file trascinalo, sceglilo dal dispositivo o usa <strong>Allega dai Documenti Nessie</strong>. Puoi allegare una copia o inserire un link al documento.",
-      "Premi <strong>Invia</strong>. Hai 15 secondi per premere <strong>Annulla</strong>, che riporta la bozza."
+      "Premi <strong>Invia</strong>. Hai 15 secondi per premere <strong>Annulla</strong>, che riporta la bozza. Se la bozza di Gmail non si apre, riprova a caricarla. L’email non verrà inviata."
     ]
   },
   "files": {

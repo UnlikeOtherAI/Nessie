@@ -58,6 +58,19 @@ test('a local compose draft retains only its durable action identifiers across a
   }), { to: 'a@example.com', cc: '', bcc: '', subject: 'Hi', body: 'Hello' })
 })
 
+test('an accepted Gmail Undo restores only the provider reference, never a previous body or hold', () => {
+  const gmailUndoDraftId = '00000000-0000-4000-8000-000000000004'
+  const requestId = '00000000-0000-4000-8000-000000000005'
+  const fields = { to: '', cc: '', bcc: '', subject: '', body: '' }
+  const pointer = { ...fields, gmailUndoDraftId, requestId }
+  assert.deepEqual(reviveMailComposeDraft({
+    ...pointer, to: 'old@example.test', body: 'Superseded message',
+    gmailHeldSend: { draftId: gmailUndoDraftId, sendAfter: new Date().toISOString() },
+  }), pointer)
+  assert.deepEqual(reviveMailComposeDraft({ ...pointer, gmailUndoDraftId: 'invalid' }), { ...fields, requestId })
+  assert.deepEqual(reviveMailComposeDraft({ ...pointer, requestId: 'invalid' }), fields)
+})
+
 test('a held Gmail action survives reload so the owner can reconcile its outcome', () => {
   const sendAfter = new Date(Date.now() + 15_000).toISOString()
   assert.deepEqual(reviveMailComposeDraft({
@@ -151,7 +164,8 @@ test('compose and reply keep draft references structural and provider-owned', ()
     source('../src/components/features/connected-mail/connected-mail-page-helpers.ts'),
   ].join('\n')
   assert.match(compose, /useGmailDraft/)
-  assert.match(compose, /activeGmailDraftId \? null : draftKey/)
+  assert.match(compose, /gmailDraftId \? null : draftKey/)
+  assert.match(compose, /activeGmailDraftId \? providerBuffer : localDraft/)
   assert.match(compose, /useUpdateConnectedMailDraft/)
   assert.match(compose, /mailComposeReplyHeaders\(replyTo, replyReference\)/)
   assert.match(compose, /providerDraft\.data\.id !== activeGmailDraftId/)
@@ -198,10 +212,9 @@ test('compose and reply keep draft references structural and provider-owned', ()
   assert.match(toField, /onChange: \(to\) => onRecipient\('to', to\)/)
   assert.match(toField, /error: errors\.to\b/)
   assert.match(composerFields, /format: 'rich'/)
-  assert.match(compose, /const draftId = sent\?\.id \?\? heldGmailSend\?\.draftId/)
-  assert.match(compose, /setActiveGmailDraftId\(draftId\)/)
-  assert.match(compose, /if \(activeGmailDraftId\)/)
-  assert.match(compose, /await providerDraft\.refetch\(\)/)
+  assert.match(compose, /onGmailUndo\(draftId, freshRequestId\)/)
+  assert.match(mailHooks, /resetQueries\(\{ exact: true, queryKey: gmailKeys\.draft\(id\)/)
+  assertTranslationCall(compose, 'mailConnections', 'compose.draftReloadFailed', /Gmail draft/)
   assert.match(compose, /!account\.canSend/)
   const outcome = source('../src/components/features/connected-mail/GmailSendOutcomePanel.tsx')
   assertTranslationCall(outcome, 'mailConnections', 'compose.sent', /sent/)

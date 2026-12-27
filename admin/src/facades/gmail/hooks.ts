@@ -30,6 +30,7 @@ export const useGmailDraft = (id: string | null) =>
     enabled: id !== null,
     path: `/api/v1/comms/gmail/drafts/${id}`,
     queryKey: gmailKeys.draft(id ?? 'none'),
+    refetchOnMount: 'always',
     retry: false,
   })
 

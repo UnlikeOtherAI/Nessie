@@ -86,7 +86,6 @@ export const ConnectedMailCompose = ({
   const media = address.source === 'mailbox' ? composerMedia : undefined
   const { me } = useAuthSession()
   const principalScope = me ? `${me.user.id}:${me.context.organizationId}` : 'unresolved-session'
-  const [activeGmailDraftId, setActiveGmailDraftId] = useState<string | undefined>(gmailDraftId)
   const [attachDocsOpen, setAttachDocsOpen] = useState(false)
   const [undoToastError, setUndoToastError] = useState<string | null>(null)
   const [undoToastDismissed, setUndoToastDismissed] = useState(false)
@@ -97,8 +96,8 @@ export const ConnectedMailCompose = ({
   const [recreateGmailDraft, setRecreateGmailDraft] = useState(false)
   const [editedProviderDraft, setEditedProviderDraft] = useState(false)
 
-  const identity = activeGmailDraftId
-    ? `gmail-draft:${activeGmailDraftId}`
+  const identity = gmailDraftId
+    ? `gmail-draft:${gmailDraftId}`
     : composeId
       ? `new:${composeId}`
       : forwardMessage
@@ -114,8 +113,8 @@ export const ConnectedMailCompose = ({
     return emptyDraft
   }, [account.address, address, composeId, forwardMessage, initialDraft, replyMode, replyTo])
 
-  const draft = useDraft(
-    activeGmailDraftId ? null : draftKey('mail-compose', `${principalScope}:${address.source}:${address.accountId}:${identity}`),
+  const localDraft = useDraft(
+    gmailDraftId ? null : draftKey('mail-compose', `${principalScope}:${address.source}:${address.accountId}:${identity}`),
     {
       initial,
       // A reply's prefilled To/subject is a baseline, not an edited draft. The
@@ -129,19 +128,32 @@ export const ConnectedMailCompose = ({
     },
   )
 
+  // An undone new email keeps just a pointer under its original compose key.
+  // Provider content, including later edits, only ever enters the live buffer.
+  const restoredId = address.source === 'gmail' ? localDraft.draft.gmailUndoDraftId : undefined
+  const activeGmailDraftId = gmailDraftId ?? restoredId
+  const providerBuffer = useDraft<MailComposeDraft>(null, { initial: emptyDraft })
+  const draft = activeGmailDraftId ? providerBuffer : localDraft
   const providerDraft = useGmailDraft(address.source === 'gmail' && activeGmailDraftId ? activeGmailDraftId : null)
   const { files, clearFileDraft } = useMailComposeAttachments({
     accountId: address.accountId,
     draft,
     gmailDraftId: activeGmailDraftId,
     principalScope,
-    providerFiles: providerDraft.data?.attachments,
+    providerFiles: providerDraft.data?.connectionId === address.accountId && providerDraft.data.id === activeGmailDraftId
+      ? providerDraft.data.attachments : undefined,
   })
   const send = useConnectedMailSend(address)
   const undo = useConnectedMailUndo(address)
   // `useDraft`/`useQuery` hand back a fresh result object every render, so the callbacks stay stable.
-  const { clear: clearComposeDraft, setDraft: setComposeDraft } = draft
-  const clearDraft = useCallback(() => { clearComposeDraft(); clearFileDraft() }, [clearComposeDraft, clearFileDraft])
+  const { setDraft: setComposeDraft } = draft
+  const { clear: clearLocalDraft } = localDraft
+  const { clear: clearProviderBuffer } = providerBuffer
+  const clearDraft = useCallback(() => {
+    clearLocalDraft()
+    clearProviderBuffer()
+    clearFileDraft()
+  }, [clearFileDraft, clearLocalDraft, clearProviderBuffer])
 
   const {
     activeHeldSend,
@@ -150,6 +162,7 @@ export const ConnectedMailCompose = ({
     editedProviderDraftRef,
     gmailActionId,
     gmailActionStatus,
+    gmailDraftMismatch,
     heldGmailSend,
     hydratedDraftRef,
     lastAutosavedRef,
@@ -157,7 +170,6 @@ export const ConnectedMailCompose = ({
     microsoftDraft,
     providerDraftRef,
     refetchGmailAction,
-    reloadGmailDraftAfterUndo,
     setAutosaveStatus,
     universalSendAction,
     updateDraft,
@@ -165,12 +177,12 @@ export const ConnectedMailCompose = ({
     activeGmailDraftId,
     address,
     clearDraft,
-    clearFileDraft,
     draft,
     files,
     providerDraft,
     replyReference,
     replyTo,
+    restoredRequestId: restoredId ? localDraft.draft.requestId : undefined,
     sendPending: send.isPending,
     setSent,
   })
@@ -189,23 +201,19 @@ export const ConnectedMailCompose = ({
     onNewComposeReady?.()
   }, [clearDraft, newCompose, onNewComposeReady])
 
-  useEffect(() => {
-    setActiveGmailDraftId(gmailDraftId)
+  // MailComposeOpening keys each editor by its route. Undo stays in this
+  // editor, but starts a fresh read even when the draft id hasn't changed.
+  const onGmailUndo = (draftId: string, requestId: string) => {
     providerDraftRef.current = null
     hydratedDraftRef.current = null
-    editedProviderDraftRef.current = false
     setEditedProviderDraft(false)
     lastAutosavedRef.current = ''
-    setRecreateGmailDraft(false)
-    setSent(null)
-    setError(null)
-    setUndoToastError(null)
     setAutosaveStatus('idle')
-    setRecipientErrors({})
-  }, [
-    address.accountId, address.source, editedProviderDraftRef, forwardMessage?.id,
-    gmailDraftId, hydratedDraftRef, lastAutosavedRef, providerDraftRef, replyTo?.id, setAutosaveStatus,
-  ])
+    clearProviderBuffer()
+    clearFileDraft()
+    localDraft.setDraft({ ...emptyDraft, gmailUndoDraftId: draftId, requestId })
+    void localDraft.flush()
+  }
 
   useEffect(() => {
     setUndoToastDismissed(false)
@@ -299,16 +307,14 @@ export const ConnectedMailCompose = ({
     editedProviderDraftRef,
     files,
     heldGmailSend,
-    hydratedDraftRef,
     mediaBlocked: mediaReview.blocked,
+    onGmailUndo,
     onStartNewEmail,
     providerDraftRef,
-    reloadGmailDraftAfterUndo,
     replyReference,
     replyTo,
     send,
     sent,
-    setActiveGmailDraftId,
     setError,
     setRecipientErrors,
     setRecreateGmailDraft,
@@ -332,6 +338,7 @@ export const ConnectedMailCompose = ({
     return (
       <>
         <GmailSendOutcomePanel
+          error={undoToastError}
           onBackToMail={onSent}
           onStartNewEmail={startNewEmailAfterUnknownDelivery}
           onUndo={() => void undoGmailSend()}
@@ -343,10 +350,12 @@ export const ConnectedMailCompose = ({
     )
   }
 
-  if ((address.source === 'gmail' || address.source === 'microsoft')
-    && existingProviderDraft && hydratedDraftRef.current !== activeGmailDraftId) {
+  if ((address.source === 'gmail' && undo.isPending)
+    || (existingProviderDraft && hydratedDraftRef.current !== activeGmailDraftId)) {
     const activeDraft = address.source === 'gmail' ? providerDraft : microsoftDraft
-    return <DraftReadState failed={activeDraft.isError} onOpenSettings={onOpenSettings}
+    const failed = activeDraft.isError || (address.source === 'gmail' && gmailDraftMismatch)
+    return <DraftReadState failed={!undo.isPending && !activeDraft.isFetching && failed}
+      restored={Boolean(restoredId)} onOpenSettings={onOpenSettings}
       onRetry={() => void activeDraft.refetch()} />
   }
   if (unsupportedProviderDraft && providerDraft.data) return <GmailUnsupportedDraftPanel
@@ -435,14 +444,16 @@ export const ConnectedMailCompose = ({
   )
 }
 
-const DraftReadState = ({ failed, onOpenSettings, onRetry }: {
-  failed: boolean; onOpenSettings?: () => void; onRetry: () => void
+const DraftReadState = ({ failed, onOpenSettings, onRetry, restored }: {
+  failed: boolean; onOpenSettings?: () => void; onRetry: () => void; restored: boolean
 }) => {
   const { t } = useTranslation('mailConnections')
   if (!failed) return <Skeleton className="px-[var(--page-gutter)] py-6" label={t('compose.loadingGmailDraft')} variant="detail" />
   return (
     <section className="px-[var(--page-gutter)] py-6">
-      <p aria-live="polite" className="text-sm text-[color:var(--danger)]">{t('compose.gmailDraftLoadFailed')}</p>
+      <p aria-live="polite" className="text-sm text-[color:var(--danger)]">
+        {restored ? t('compose.draftReloadFailed') : t('compose.gmailDraftLoadFailed')}
+      </p>
       <div className="mt-3 flex flex-wrap gap-2">
         <Button onClick={onRetry}>{t('compose.retry')}</Button>
         {onOpenSettings ? <Button onClick={onOpenSettings}>{t('mail.openSettings')}</Button> : null}

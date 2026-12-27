@@ -100,7 +100,7 @@
       "<strong>Yeni e-posta</strong>'yı ya da bir iletide <strong>Yanıtla</strong>, <strong>Tümünü yanıtla</strong> veya <strong>İlet</strong>'i seçin. Bir aracının hazırladığı e-postayı değiştirmek için <strong>Düzenle</strong>’yi seçin. Temizlediğiniz alıcı alanları boş kalır. Orijinal e-posta yüklenmezse yanıtlamadan veya iletmeden önce tekrar deneyin.",
       "<strong>Kimden</strong> alanını kontrol edin, alıcıları ekleyip yazın. Metni biçimlendirebilir, resim ve imza ekleyebilir veya sesle yazdırabilirsiniz.",
       "Dosya eklemek için sürükleyin, cihazınızdan seçin ya da <strong>Nessie Belgelerinden ekle</strong>'yi kullanın. Kopyasını ekleyebilir veya belgeye bağlantı koyabilirsiniz.",
-      "<strong>Gönder</strong>'e basın. Taslağı geri getiren <strong>Geri al</strong> için 15 saniyeniz vardır."
+      "<strong>Gönder</strong>'e basın. Taslağı geri getiren <strong>Geri al</strong> için 15 saniyeniz vardır. Gmail taslağı açılmazsa yeniden yüklemeyi deneyin. Bu işlem e-postayı göndermez."
     ]
   },
   "files": {

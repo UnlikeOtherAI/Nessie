@@ -100,7 +100,7 @@
       "Escolha <strong>Novo e-mail</strong>, ou <strong>Responder</strong>, <strong>Responder a todos</strong> ou <strong>Reencaminhar</strong> numa mensagem. Para alterar uma mensagem preparada por um agente, escolha <strong>Editar</strong>. Os campos de destinatários que limpou permanecem vazios. Se a mensagem original não carregar, tente novamente antes de responder ou de a reencaminhar.",
       "Verifique <strong>De</strong>, adicione destinatários e escreva. Pode formatar, juntar imagens e assinatura ou ditar.",
       "Para anexar um ficheiro, arraste-o, escolha-o no dispositivo ou use <strong>Anexar dos Documentos Nessie</strong>. Pode anexar uma cópia ou inserir uma ligação para o documento.",
-      "Prima <strong>Enviar</strong>. Tem 15 segundos para premir <strong>Anular</strong>, que devolve o rascunho."
+      "Prima <strong>Enviar</strong>. Tem 15 segundos para premir <strong>Anular</strong>, que devolve o rascunho. Se o rascunho do Gmail não abrir, tente carregá-lo de novo. O email não será enviado."
     ]
   },
   "files": {

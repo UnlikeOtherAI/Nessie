@@ -100,7 +100,7 @@
       "Odaberite <strong>Nova poruka</strong> ili na poruci <strong>Odgovori</strong>, <strong>Odgovori svima</strong> ili <strong>Proslijedi</strong>. Za izmjenu e-poruke koju je pripremio agent odaberite <strong>Uredi</strong>. Polja primalaca koja ste ispraznili ostaju prazna. Ako se izvorna poruka ne učita, pokušajte ponovo prije nego što odgovorite ili je proslijedite.",
       "Provjerite <strong>Od</strong>, dodajte primaoce i pišite. Možete oblikovati tekst, dodati slike i potpis ili diktirati.",
       "Datoteku dodajte prevlačenjem, odabirom s uređaja ili putem <strong>Priloži iz Nessie dokumenata</strong>. Priložite kopiju ili umetnite link na dokument.",
-      "Pritisnite <strong>Pošalji</strong>. Imate 15 sekundi za <strong>Poništi</strong>, što vraća nacrt."
+      "Pritisnite <strong>Pošalji</strong>. Imate 15 sekundi za <strong>Poništi</strong>, što vraća nacrt. Ako se nacrt na Gmailu ne otvori, pokušajte ga ponovo učitati. Poruka se neće poslati."
     ]
   },
   "files": {
