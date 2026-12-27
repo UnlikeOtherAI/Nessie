@@ -38,7 +38,7 @@
       "Undir <strong>Skattar og reglur</strong> athugarðu landið, veldu gjaldmiðil og skráðu VSK-skráninguna með dagsetningunum sem hún gildir. Skráðu aðeins dagsetningar sem þú getur sýnt fram á. Óþekkt lokadagsetning og engin lokadagsetning eru tvö mismunandi svör.",
       "Undir <strong>Útlit og merki</strong> hleðurðu upp PNG- eða JPEG-merki, allt að 2 MiB, með 16 til 4.096 pixla hvorum megin. Veldu staðsetningu þess og stærð, <strong>Reikningssniðmát</strong> (<strong>Classic</strong>, <strong>Nútímalegt</strong>, <strong>Lágmarks</strong> eða <strong>Stjórnunarlegt</strong>), pappírsstærð, áherslulit, tungumál reikningsins og dálkana sem eiga að sjást.",
       "Undir <strong>Banka- og greiðsluupplýsingar</strong> sláðu inn reikninginn, greiðsluleiðbeiningar, sjálfgefinn fjölda gjalddagadaga og sjálfgefna greiðsluskilmála.",
-      "Veldu <strong>Sækja sýnishorns-PDF</strong> til að athuga útlitið, og síðan <strong>Vista upplýsingar útgefanda</strong>.",
+      "Veldu <strong>Sækja sýnishorns-PDF</strong> til að athuga útlitið, og síðan <strong>Vista upplýsingar útgefanda</strong>. Í nýlegum beiðnum á þessu tæki sérðu niðurstöðuna jafnvel þótt þú hafir ekki fyllt út skráð heiti.",
       "Undir <strong>Númerun</strong> velurðu tegund skjals, forskeyti úr A til Z, 0 til 9, / eða -, og fyrsta ónotaða númerið. Veldu <strong>Búa til númeraröð</strong>. Reikningar og kreditreikningar þurfa aðskildar raðir."
     ],
     "after": [

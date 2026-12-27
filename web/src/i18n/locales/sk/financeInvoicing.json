@@ -38,7 +38,7 @@
       "V časti <strong>Daň a pravidlá</strong> skontrolujte krajinu, zvoľte menu a zaznamenajte registráciu DPH s dátumami, v ktorých platí. Zadávajte iba dátumy, ktoré viete preukázať. Neznámy dátum konca a žiadny dátum konca sú rozdielne odpovede.",
       "V časti <strong>Vzhľad a logo</strong> nahrajte logo vo formáte PNG alebo JPEG do 2 MiB, s rozmerom strany od 16 do 4 096 pixelov. Zvoľte jeho umiestnenie a veľkosť, <strong>Šablónu faktúry</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> alebo <strong>Executive</strong>), veľkosť papiera, zvýrazňujúcu farbu, jazyk faktúry a stĺpce, ktoré sa majú zobraziť.",
       "V časti <strong>Bankové a platobné údaje</strong> zadajte účet, pokyny na platbu, predvolený počet dní splatnosti a predvolené platobné podmienky.",
-      "Zvoľte <strong>Stiahnuť vzorové PDF</strong>, aby ste skontrolovali rozloženie, a potom <strong>Uložiť údaje vystavovateľa</strong>.",
+      "Zvoľte <strong>Stiahnuť vzorové PDF</strong>, aby ste skontrolovali rozloženie, a potom <strong>Uložiť údaje vystavovateľa</strong>. V posledných žiadostiach na tomto zariadení uvidíte výsledok, aj keď ste nevyplnili obchodné meno.",
       "V časti <strong>Číslovanie</strong> zvoľte typ dokumentu, predponu zloženú z písmen A až Z, číslic 0 až 9, znakov / alebo - a prvé nepoužité číslo. Zvoľte <strong>Vytvoriť číselný rad</strong>. Faktúry a dobropisy potrebujú samostatné rady."
     ],
     "after": [

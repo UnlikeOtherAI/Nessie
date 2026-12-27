@@ -38,7 +38,7 @@
       "Jaotises <strong>Maks ja reeglid</strong> kontrolli riiki, vali valuuta ja salvesta käibemaksukohustuslasena registreerimine koos kehtivuse kuupäevadega. Sisesta ainult kuupäevi, mida suudad tõendada. Teadmatu lõppkuupäev ja puuduv lõppkuupäev on erinevad vastused.",
       "Jaotises <strong>Välimus ja logo</strong> laadi üles PNG- või JPEG-logo kuni 2 MiB, mõõtmetega 16 kuni 4096 pikslit küljelt. Vali selle paigutus ja suurus, <strong>Arve mall</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> või <strong>Juhiraport</strong>), paberi suurus, rõhuvärv, arve keel ja kuvatavad veerud.",
       "Jaotises <strong>Pank ja makseandmed</strong> sisesta konto, maksejuhised, vaikimisi tähtpäeva päevad ja vaikimisi makse tingimused.",
-      "Vali <strong>Laadi alla näidis-PDF</strong>, et kontrollida paigutust, seejärel <strong>Salvesta väljastaja andmed</strong>.",
+      "Vali <strong>Laadi alla näidis-PDF</strong>, et kontrollida paigutust, seejärel <strong>Salvesta väljastaja andmed</strong>. Selle seadme hiljutistes taotlustes näed tulemust ka siis, kui jätsid ametliku nime märkimata.",
       "Jaotises <strong>Numeratsioon</strong> vali dokumendi tüüp, eesliide, mis koosneb tähtedest A kuni Z, numbritest 0 kuni 9, märgist / või -, ja esimene kasutamata number. Vali <strong>Loo numbriseeria</strong>. Arvetel ja kreeditarvetel peavad olema eraldi seeriad."
     ],
     "after": [

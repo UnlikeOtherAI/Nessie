@@ -38,7 +38,7 @@
       "Em <strong>Impostos e regras</strong>, verifique o país, escolha a moeda e registe o registo de IVA com as datas em que é válido. Escreva apenas datas que consiga comprovar. Uma data de fim desconhecida e a ausência de data de fim são respostas diferentes.",
       "Em <strong>Aparência e logótipo</strong>, carregue um logótipo PNG ou JPEG até 2 MiB, com entre 16 e 4.096 pixels por lado. Escolha a sua posição e tamanho, o <strong>Modelo de fatura</strong> (<strong>Classic</strong>, <strong>Moderno</strong>, <strong>Mínimo</strong> ou <strong>Executivo</strong>), o tamanho do papel, a cor de destaque, o idioma da fatura e as colunas a mostrar.",
       "Em <strong>Dados bancários e de pagamento</strong>, escreva a conta, as instruções de pagamento, os dias predefinidos até ao vencimento e os prazos de pagamento predefinidos.",
-      "Escolha <strong>Transferir PDF de exemplo</strong> para verificar o layout e depois <strong>Guardar dados do emissor</strong>.",
+      "Escolha <strong>Transferir PDF de exemplo</strong> para verificar o layout e depois <strong>Guardar dados do emissor</strong>. Os pedidos recentes neste dispositivo mostram o resultado mesmo que tenha deixado a denominação social em branco.",
       "Em <strong>Numeração</strong>, escolha o tipo de documento, um prefixo formado por A a Z, 0 a 9, / ou -, e o primeiro número não usado. Escolha <strong>Criar série de numeração</strong>. As faturas e as notas de crédito precisam de séries separadas."
     ],
     "after": [

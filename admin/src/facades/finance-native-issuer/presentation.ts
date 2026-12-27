@@ -281,7 +281,7 @@ export function issuerPagePresentation(input: {
       rows: input.history ? buffer.history.map((row, index) => ({
         id: index, label: t(row.attempt.action === 'issuer.configure' ? 'savedIssuer' : 'savedSeries'),
         value: row.attempt.action === 'issuer.configure'
-          ? row.attempt.command.configuration.business.legalName || t('missing') : row.attempt.command.prefix || t('noPrefix'),
+          ? row.attempt.command.configuration.business.legalName : row.attempt.command.prefix || t('noPrefix'),
         status: t(row.receipt ? 'historyAccepted' : 'historyRefused'),
       })) : [] } : null,
   }

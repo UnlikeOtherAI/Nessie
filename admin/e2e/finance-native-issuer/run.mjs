@@ -51,7 +51,8 @@ try {
         continue
       }
       await selectTab('Business details')
-      await legal.fill('Fixture saved business')
+      if (state === 'first') assert.equal(await legal.inputValue(), '')
+      else await legal.fill('Fixture saved business')
       await page.evaluate(() => window.__issuerFixture.loseResponse())
       await page.getByRole('button', { name: 'Save issuer details', exact: true }).click()
       await page.getByText(/outcome could not be confirmed/).waitFor(); await take('lost-response')
@@ -60,6 +61,12 @@ try {
       await page.getByRole('button', { name: 'Save issuer details', exact: true }).waitFor({ state: 'detached' })
       await page.getByRole('button', { name: 'Check original outcome', exact: true }).click()
       await page.getByText('Recorded by Finance.', { exact: true }).first().waitFor(); await take('recovered-view-only')
+      await page.getByRole('button', { name: 'Recent requests on this device' }).click()
+      const row = page.getByText('Issuer details request', { exact: true }).locator('..')
+      await row.getByText('Recorded by Finance.', { exact: true }).waitFor()
+      assert.deepEqual(await row.locator('p').allTextContents(), [
+        'Issuer details request', ...(state === 'first' ? [] : ['Fixture saved business']), 'Recorded by Finance.',
+      ])
       assert.equal(await page.evaluate(() => window.__issuerFixture.receipts.size), 1)
       assert.equal(await page.evaluate(() => window.__issuerFixture.writes.length), 1)
       assert.deepEqual(errors, [])

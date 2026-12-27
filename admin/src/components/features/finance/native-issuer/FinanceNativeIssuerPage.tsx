@@ -112,7 +112,7 @@ const IssuerEditorPage = ({
                 onClick={() => setHistory(value => !value)}>{model.history.title}</button>
               {model.history.expanded ? <Section title={model.history.title}>
                 {model.history.rows.map(row => <div key={row.id} className="grid gap-1 break-words">
-                  <p>{row.label}</p><p>{row.value}</p><p>{row.status}</p>
+                  <p>{row.label}</p>{row.value ? <p>{row.value}</p> : null}<p>{row.status}</p>
                 </div>)}
               </Section> : null}
             </> : null}

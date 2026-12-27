@@ -129,9 +129,10 @@ private fun Previous(session: PageSession, journal: IssuerJournal) {
             val title = if (issuer) "savedIssuer" else "savedSeries"
             val saved = if (issuer) row.draftAt("command.configuration.business").text("legalName")
                 else row.obj("command").text("prefix")
-            val name = saved.ifEmpty { session.issuer(if (issuer) "missing" else "noPrefix") }
+            val name = if (!issuer && saved.isEmpty()) session.issuer("noPrefix") else saved
+            val label = if (name.isEmpty()) session.issuer(title) else session.issuer(title) + " · " + name
             val result = if (row.isNull("receipt")) "historyRefused" else "historyAccepted"
-            NessieValueRow(session.issuer(title) + " · " + name, session.issuer(result))
+            NessieValueRow(label, session.issuer(result))
         }
     }
 }

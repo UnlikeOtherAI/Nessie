@@ -38,7 +38,7 @@
       "La <strong>Taxe și reguli</strong>, verificați țara, alegeți moneda și înregistrați înregistrarea TVA cu datele la care este valabilă. Introduceți doar date pe care le puteți dovedi. O dată de sfârșit necunoscută și lipsa unei date de sfârșit sunt răspunsuri diferite.",
       "La <strong>Aspect și logo</strong>, încărcați un logo PNG sau JPEG de până la 2 MiB, între 16 și 4.096 de pixeli pe latură. Alegeți poziționarea și dimensiunea lui, <strong>Șablonul facturii</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> sau <strong>Executiv</strong>), dimensiunea hârtiei, culoarea de accent, limba facturii și coloanele de afișat.",
       "Sub <strong>Detalii bancare și de plată</strong>, introduceți contul, instrucțiunile de plată, numărul implicit de zile până la scadență și termenii de plată impliciți.",
-      "Alegeți <strong>Descărcați PDF-ul de probă</strong> ca să verificați aspectul, apoi <strong>Salvați datele emitentului</strong>.",
+      "Alegeți <strong>Descărcați PDF-ul de probă</strong> ca să verificați aspectul, apoi <strong>Salvați datele emitentului</strong>. În cererile recente de pe acest dispozitiv vezi rezultatul chiar dacă ai lăsat necompletată denumirea legală.",
       "La <strong>Numerotare</strong>, alegeți tipul de document, un prefix format din litere de la A la Z, cifre de la 0 la 9, / sau -, și primul număr nefolosit. Alegeți <strong>Creați seria de numerotare</strong>. Facturile și notele de credit au nevoie de serii separate."
     ],
     "after": [

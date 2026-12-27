@@ -38,7 +38,7 @@
       "Controleer onder <strong>Belasting en regels</strong> het land, kies de valuta en leg de btw-registratie vast met de datums waarop ze geldig is. Vul alleen datums in die je kunt aantonen. Een onbekende einddatum en geen einddatum zijn verschillende antwoorden.",
       "Upload onder <strong>Uiterlijk en logo</strong> een PNG- of JPEG-logo van maximaal 2 MiB, tussen de 16 en 4.096 pixels per zijde. Kies de plaatsing en grootte, het <strong>Factuursjabloon</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> of <strong>Executive</strong>), het papierformaat, de accentkleur, de factuurtaal en de kolommen die je wilt tonen.",
       "Vul onder <strong>Bank- en betaalgegevens</strong> de rekening, betaalinstructies, het standaard aantal dagen tot de vervaldatum en de standaard betalingsvoorwaarden in.",
-      "Kies <strong>Voorbeeld-pdf downloaden</strong> om de lay-out te controleren, en daarna <strong>Uitgeversgegevens opslaan</strong>.",
+      "Kies <strong>Voorbeeld-pdf downloaden</strong> om de lay-out te controleren, en daarna <strong>Uitgeversgegevens opslaan</strong>. Bij de recente verzoeken op dit apparaat zie je het resultaat ook als je de statutaire naam hebt leeggelaten.",
       "Kies onder <strong>Nummering</strong> het documenttype, een voorvoegsel van A tot en met Z, 0 tot en met 9, / of -, en het eerste ongebruikte nummer. Kies <strong>Nummerreeks aanmaken</strong>. Facturen en creditnota's hebben aparte reeksen nodig."
     ],
     "after": [

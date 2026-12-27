@@ -38,7 +38,7 @@
       "Under <strong>Skatt og regler</strong> kontrollerer du landet, velger valutaen og registrerer mva-registreringen med datoene den gjelder fra. Skriv bare inn datoer du kan vise. En ukjent sluttdato og ingen sluttdato er to ulike svar.",
       "Under <strong>Utseende og logo</strong> laster du opp en PNG- eller JPEG-logo på opptil 2 MiB, mellom 16 og 4 096 piksler på hver side. Velg plassering og størrelse, <strong>Fakturamal</strong> (<strong>Classic</strong>, <strong>Moderne</strong>, <strong>Minimal</strong> eller <strong>Ledelse</strong>), papirstørrelse, aksentfarge, fakturaspråk og kolonnene som skal vises.",
       "Under <strong>Bank- og betalingsopplysninger</strong> skriver du inn kontoen, betalingsinstruksene, standard antall forfallsdager og standard betalingsvilkår.",
-      "Velg <strong>Last ned eksempel-PDF</strong> for å sjekke oppsettet, og deretter <strong>Lagre utstederopplysninger</strong>.",
+      "Velg <strong>Last ned eksempel-PDF</strong> for å sjekke oppsettet, og deretter <strong>Lagre utstederopplysninger</strong>. Under nylige forespørsler på denne enheten ser du resultatet selv om du lot det juridiske navnet stå tomt.",
       "Under <strong>Nummerering</strong> velger du dokumenttype, et prefiks av bokstavene A til Z, tallene 0 til 9, / eller -, og det første ubrukte nummeret. Velg <strong>Opprett nummerserie</strong>. Fakturaer og kreditnotaer trenger hver sin serie."
     ],
     "after": [

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Check whether Finance saved your issuer details",
+  "changes": [
+    "If you saved issuer details without a legal name, recent requests now show the outcome without a conflicting “Not recorded” label."
+  ]
+}

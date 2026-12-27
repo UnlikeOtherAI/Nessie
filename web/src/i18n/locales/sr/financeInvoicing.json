@@ -38,7 +38,7 @@
       "U <strong>Porez i pravila</strong> proverite državu, izaberite valutu i unesite registraciju PDV-a sa datumima kada važi. Unosite samo datume koje možete da pokažete. Nepoznat datum završetka i odsustvo datuma završetka su različiti odgovori.",
       "U <strong>Izgled i logo</strong> otpremite logo u PNG ili JPEG formatu do 2 MiB, veličine između 16 i 4.096 piksela sa strane. Izaberite njegov položaj i veličinu, <strong>Šablon fakture</strong> (<strong>Classic</strong>, <strong>Moderni</strong>, <strong>Minimalni</strong> ili <strong>Izvršni</strong>), format papira, boju naglaska, jezik fakture i kolone koje se prikazuju.",
       "Pod <strong>Bankovni i podaci za plaćanje</strong> unesite račun, uputstva za plaćanje, podrazumevani broj dana do dospeća i podrazumevane uslove plaćanja.",
-      "Izaberite <strong>Preuzmi probni PDF</strong> da proverite raspored, pa <strong>Sačuvaj podatke izdavaoca</strong>.",
+      "Izaberite <strong>Preuzmi probni PDF</strong> da proverite raspored, pa <strong>Sačuvaj podatke izdavaoca</strong>. U nedavnim zahtevima na ovom uređaju vidite ishod čak i ako niste uneli registrovani naziv.",
       "U <strong>Numerisanje</strong> izaberite vrstu dokumenta, prefiks sastavljen od slova A do Z, cifara 0 do 9, / ili -, i prvi neiskorišćeni broj. Izaberite <strong>Napravi niz numerisanja</strong>. Fakture i knjižna odobrenja traže zasebne nizove."
     ],
     "after": [

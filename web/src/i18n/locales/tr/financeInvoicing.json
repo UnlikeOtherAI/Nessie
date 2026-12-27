@@ -38,7 +38,7 @@
       "<strong>Vergi ve kurallar</strong> altında ülkeyi kontrol edin, para birimini seçin ve KDV kaydını geçerli olduğu tarihlerle birlikte girin. Yalnızca gösterebileceğiniz tarihleri girin. Bilinmeyen bir bitiş tarihi ile hiç bitiş tarihi olmaması farklı yanıtlardır.",
       "<strong>Görünüm ve logo</strong> altında en fazla 2 MiB, kenarları 16 ile 4.096 piksel arasında bir PNG ya da JPEG logo yükleyin. Yerini ve boyutunu, <strong>Fatura şablonu</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> ya da <strong>Executive</strong>), kâğıt boyutunu, vurgu rengini, fatura dilini ve gösterilecek sütunları seçin.",
       "<strong>Banka ve ödeme bilgileri</strong> altında hesabı, ödeme talimatlarını, varsayılan vade günlerini ve varsayılan ödeme koşullarını girin.",
-      "Düzeni kontrol etmek için <strong>Örnek PDF indir</strong>’i, sonra <strong>Düzenleyen bilgilerini kaydet</strong>’i seçin.",
+      "Düzeni kontrol etmek için <strong>Örnek PDF indir</strong>’i, sonra <strong>Düzenleyen bilgilerini kaydet</strong>’i seçin. Yasal adı boş bıraksanız bile bu cihazdaki son isteklerde sonucu görebilirsiniz.",
       "<strong>Numaralandırma</strong> altında belge türünü, A’dan Z’ye, 0’dan 9’a, / ya da - karakterlerinden oluşan bir önek ve kullanılmamış ilk numarayı seçin. <strong>Numara serisi oluştur</strong>’u seçin. Faturalar ve kredi notları ayrı serilere ihtiyaç duyar."
     ],
     "after": [
