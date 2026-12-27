@@ -52,6 +52,7 @@ struct AdminAgentAccess: View {
       AdminAgentLine(
         editable ? adminText("agentPage.access.editDescription") : adminText("agentPage.access.readDescription"))
       AdminAgentTools(session: session, agent: agent, editable: editable, proposed: $proposed)
+        .id(agent.id)
     }
     .nessieSheet(panel.map(title) ?? "", isPresented: $panel.adminAgentShown(), size: .large) { sheet }
     .nessieConfirm(

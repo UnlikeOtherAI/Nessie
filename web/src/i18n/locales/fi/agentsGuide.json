@@ -223,7 +223,7 @@
       "<strong>Clients-kanavat</strong> — jokainen Clients-kanava, jolla agentti on tässä tiimissä: sen laji, agentin rooli siellä, onko agentilla ohjeita sitä varten, ja verkkosivuchatissa kansiot, joista se vastaa, sekä päivän automaattiset vastaukset. Jokainen rivi avaa kanavan sivun, jolla roolia ja ohjeita muutetaan. Osio sanoo myös: “Kun tämä agentti vastaa verkkosivun kävijöille, se voi käyttää vain valittuja vastauskansioita ja asiakasvastausten työkaluja.”"
     ],
     "check": "Jos sinulla on UnlikeOtherAI-järjestelmänvalvojan käyttöoikeudet, <strong>Työkalut ja sovellukset</strong> tarjoaa <strong>Tarkista käyttöoikeudet</strong> nähdäksesi, mitä agentti voi tavoittaa ja miksi.",
-    "protected": "Pilvisselain, projekti- ja muut suojatut työkalut ovat organisaation omistajan tai ylläpitäjän myönnettävissä.",
+    "protected": "Pilvisselain, projekti- ja muut suojatut työkalut ovat organisaation omistajan tai ylläpitäjän myönnettävissä. Jos DeepCRM-työkalu tarvitsee uuden luvan, se pysyy poissa käytöstä, kunnes lupa myönnetään.",
     "figureAlt": "Agentin Käyttöoikeudet, avattu Tarkemmat-välilehdeltä, kytkimineen sen työkaluille ja yhdistetyille sovelluksille",
     "figureCaption": "Käyttöoikeudet: jokainen kytkin tallentuu, kun painat sitä."
   },

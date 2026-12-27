@@ -223,7 +223,7 @@
       "<strong>Kanály v Clients</strong> — každý kanál v Clients, na ktorom je agent v tomto tíme: jeho druh, rola agenta, či má pre ňu agent pokyny, a pri chate na webe priečinky, z ktorých odpovedá, a dnešné automatické odpovede. Každý riadok otvorí stránku kanála, kde sa menia rola a pokyny. Sekcia tiež hovorí: „Pri odpovedaní návštevníkom webu môže tento agent používať iba vybrané priečinky s odpoveďami a nástroje na odpovede zákazníkom.“"
     ],
     "check": "Ak máte prístup správcu systému UnlikeOtherAI, v časti <strong>Nástroje a aplikácie</strong> sa ponúka možnosť <strong>Skontrolovať prístup</strong>, ktorá ukáže, kam sa agent môže dostať a prečo.",
-    "protected": "Cloudový prehliadač, projektové a ostatné chránené nástroje udeľuje vlastník alebo správca organizácie.",
+    "protected": "Cloudový prehliadač, projektové a ostatné chránené nástroje udeľuje vlastník alebo správca organizácie. Ak nástroj DeepCRM vyžaduje nové povolenie, zostane vypnutý, kým ho nedostane.",
     "figureAlt": "Prístup agenta, otvorený z Rozšírené, s prepínačmi pre jeho nástroje a pripojené aplikácie",
     "figureCaption": "Prístup: každý prepínač sa uloží hneď, ako ho stlačíte."
   },

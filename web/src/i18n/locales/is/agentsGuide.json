@@ -223,7 +223,7 @@
       "<strong>Rásir í Viðskiptavinum</strong> — hver rás í Viðskiptavinum sem umboðsmaðurinn er á í þessu teymi: tegund hennar, hlutverk umboðsmannsins þar, hvort umboðsmaðurinn hefur fyrirmæli fyrir hana, og fyrir vefspjall möppurnar sem hann svarar úr og sjálfvirk svör dagsins. Hver lína opnar síðu rásarinnar þar sem hlutverki og fyrirmælum er breytt. Hlutinn segir einnig: „Þegar þessi umboðsmaður svarar gestum vefsins getur hann aðeins notað völdu svarmöppurnar og verkfærin fyrir svör til viðskiptavina.“"
     ],
     "check": "Ef þú hefur kerfisstjóraheimild hjá UnlikeOtherAI býður <strong>Tools and apps</strong> upp á <strong>Check access</strong> til að sjá hverju umboðsmaðurinn nær og hvers vegna.",
-    "protected": "Skýjavafrinn, verkefnaverkfæri og önnur varin verkfæri eru veitt af eiganda eða stjórnanda fyrirtækisins.",
+    "protected": "Skýjavafrinn, verkefnaverkfæri og önnur varin verkfæri eru veitt af eiganda eða stjórnanda fyrirtækisins. Ef DeepCRM-verkfæri þarf nýtt leyfi er slökkt á því þar til leyfið er veitt.",
     "figureAlt": "Flipinn Aðgangur hjá umboðsmanni, með rofum fyrir verkfæri hans og tengd forrit",
     "figureCaption": "Aðgangur: hver rofi vistast um leið og þú ýtir á hann."
   },

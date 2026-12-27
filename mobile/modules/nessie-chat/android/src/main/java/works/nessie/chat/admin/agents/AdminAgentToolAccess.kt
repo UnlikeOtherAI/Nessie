@@ -29,14 +29,10 @@ internal class AdminAgentToolAccess(
         private set
 
     /** What the switches say, and what the server last confirmed. */
-    private var want by mutableStateOf(AdminAgentToolPolicy.of(agent.value.obj("toolPolicy")))
+    private var want by mutableStateOf(emptyMap<String, Boolean>())
     private var have = want
 
-    /** DeepCRM keeps its own state, so an untouched switch shows what it said. */
-    val state: Map<String, Boolean> get() = drawn(want)
-
-    private fun drawn(state: Map<String, Boolean>): Map<String, Boolean> =
-        catalog?.crmTools.orEmpty().associate { it.key to it.defaultEnabled } + state
+    val state: Map<String, Boolean> get() = want
 
     suspend fun load(editable: Boolean) {
         problem = null
@@ -44,7 +40,7 @@ internal class AdminAgentToolAccess(
         val advertising = agent.value.text("recruitKey") == "advertising-agent"
         val skipsCrm = advertising || agent.builtIn && !agent.isAssistant
         try {
-            catalog = coroutineScope {
+            val next = coroutineScope {
                 val builtIns = async { session.envelope("/api/v1/integrations/tools").rows("data") }
                 val registry = async {
                     if (admin) session.envelope("/api/v1/integrations/mcp/tools").rows("data") else emptyList()
@@ -63,6 +59,10 @@ internal class AdminAgentToolAccess(
                 }
                 (if (advertising) own.forAdvertising(session) else own).withCrm(session, crm.await())
             }
+            val policy = if (agent.isAssistant) emptyMap() else AdminAgentToolPolicy.of(agent.value.obj("toolPolicy"))
+            want = next.openingPolicy(policy)
+            have = want
+            catalog = next
         } catch (gone: CancellationException) {
             throw gone
         } catch (error: Exception) {
@@ -87,15 +87,13 @@ internal class AdminAgentToolAccess(
     private suspend fun flush(): Boolean {
         val catalog = catalog ?: return false
         val sent = want
-        val before = drawn(have)
-        val after = drawn(sent)
         fun moved(tool: AdminAgentTool) =
-            (before[tool.key] ?: tool.defaultEnabled) != (after[tool.key] ?: tool.defaultEnabled)
-        fun change(tool: AdminAgentTool) = Change(tool, after[tool.key] ?: tool.defaultEnabled)
+            (have[tool.key] ?: tool.defaultEnabled) != (sent[tool.key] ?: tool.defaultEnabled)
+        fun change(tool: AdminAgentTool) = Change(tool, sent[tool.key] ?: tool.defaultEnabled)
         val granted = catalog.tools.filter { it.guarded && moved(it) }.map { listOf(change(it)) }
         val crm = catalog.crmTools.filter { it.crm?.explicit == true && !it.locked && moved(it) }.map { change(it) }
         val batches = granted + crm.groupBy { it.tool.crm?.instance }.values.flatMap { it.chunked(100) }
-        val body = policy(catalog, before, after)
+        val body = policy(catalog, have, sent)
         if (batches.isEmpty() && body.length() == 0) return false
         notice = null
         val removed = mutableListOf<String>()
@@ -247,10 +245,12 @@ private fun ToolSections(
                 val on = AdminAgentToolPolicy.isOn(tool, state)
                 val movableHere = !readOnly && AdminAgentToolPolicy.canMove(tool, state)
                 val project = if (tool.projectOnly) session.adminText("agents.overhaul.projectDelegatedOnly") else null
+                val stale = movableHere && tool.crm?.stale == true && !on && tool.key !in state
+                val renewal = if (stale) session.adminText("agents.deepCrm.staleGrant") else null
                 NessieSwitchRow(
                     tool.label, on, { onToggle(tool.key, it) },
                     detail = agentJoined(
-                        agentJoined(tool.detail, project, separator = " "), tool.code, separator = "\n",
+                        agentJoined(tool.detail, project, renewal, separator = " "), tool.code, separator = "\n",
                     ),
                     lockedReason = if (movableHere) null else lockReason(session, tool, on, state),
                 )

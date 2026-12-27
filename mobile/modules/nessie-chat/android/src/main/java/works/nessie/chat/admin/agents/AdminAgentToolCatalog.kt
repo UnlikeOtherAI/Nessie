@@ -110,6 +110,9 @@ internal class AdminAgentToolCatalog(
     val ordinary: List<AdminAgentTool>
         get() = tools.filter { !it.guarded } + crmTools.filter { it.crm?.explicit == false }
 
+    /** A saved policy bit can outlive the grant. DeepCRM rows start at their live defaultEnabled verdict. */
+    fun openingPolicy(policy: Map<String, Boolean>): Map<String, Boolean> = policy - crmTools.map { it.key }.toSet()
+
     /** Puts DeepCRM's own sections before the connected apps. */
     fun withCrm(session: AdminSession, answer: JSONObject): AdminAgentToolCatalog {
         val teams = answer.rows("teams")

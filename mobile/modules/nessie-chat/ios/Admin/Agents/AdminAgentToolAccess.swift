@@ -20,22 +20,11 @@ import SwiftUI
   private var have: [String: Bool] = [:]
   private var agentID = ""
 
-  /// DeepCRM keeps its own state, so an untouched switch shows what it said.
-  var state: [String: Bool] { drawn(want) }
-
-  private func drawn(_ state: [String: Bool]) -> [String: Bool] {
-    var shown = state
-    for tool in catalog?.crmTools ?? [] where shown[tool.key] == nil { shown[tool.key] = tool.defaultEnabled }
-    return shown
-  }
+  var state: [String: Bool] { want }
 
   func load(_ session: AdminSession, agent: AdminAgentRecord, editable: Bool) async {
     problem = nil
-    if agentID != agent.id || !saving {
-      agentID = agent.id
-      want = AdminAgentToolPolicy.of(agent.value["toolPolicy"])
-      have = want
-    }
+    agentID = agent.id
     let admin = session.viewer.isOwnerOrAdmin && editable
     let advertising = agent.value["recruitKey"].text == "advertising-agent"
     do {
@@ -54,6 +43,10 @@ import SwiftUI
       if advertising { next.becomeAdvertising() }
       next.add(crm: try await crm)
       if Task.isCancelled { return }
+      if !saving {
+        want = next.openingPolicy(agent.isAssistant ? [:] : AdminAgentToolPolicy.of(agent.value["toolPolicy"]))
+        have = want
+      }
       catalog = next
     } catch {
       if Task.isCancelled { return }
@@ -75,20 +68,18 @@ import SwiftUI
   private func flush(_ session: AdminSession) async -> Bool {
     guard let catalog else { return false }
     let sent = want
-    let before = drawn(have)
-    let after = drawn(sent)
     func moved(_ tool: AdminAgentTool) -> Bool {
-      (before[tool.key] ?? tool.defaultEnabled) != (after[tool.key] ?? tool.defaultEnabled)
+      (have[tool.key] ?? tool.defaultEnabled) != (sent[tool.key] ?? tool.defaultEnabled)
     }
     func change(_ tool: AdminAgentTool) -> Change {
-      Change(tool: tool, on: after[tool.key] ?? tool.defaultEnabled)
+      Change(tool: tool, on: sent[tool.key] ?? tool.defaultEnabled)
     }
     let granted = catalog.tools.filter { $0.protected && moved($0) }.map { [change($0)] }
     let crm = catalog.crmTools.filter { $0.crm?.explicit == true && !$0.locked && moved($0) }.map(change)
     let batches = Dictionary(grouping: crm) { $0.tool.crm?.instance ?? "" }.values.flatMap { all in
       stride(from: 0, to: all.count, by: 100).map { Array(all[$0..<min($0 + 100, all.count)]) }
     }
-    let body = policy(catalog, before: before, after: after)
+    let body = policy(catalog, before: have, after: sent)
     guard !granted.isEmpty || !batches.isEmpty || !body.isEmpty else { return false }
     notice = nil
     var removed: [String] = []
@@ -233,7 +224,9 @@ struct AdminAgentToolPicker: View {
     let on = AdminAgentToolPolicy.isOn(tool, state)
     let movable = !readOnly && AdminAgentToolPolicy.canMove(tool, state)
     let project = tool.projectOnly ? adminText("agents.overhaul.projectDelegatedOnly") : nil
-    let words = AdminAgentWords.joined([tool.detail, project], " ")
+    let stale = movable && tool.crm?.stale == true && !on && state[tool.key] == nil
+    let renewal = stale ? adminText("agents.deepCrm.staleGrant") : nil
+    let words = AdminAgentWords.joined([tool.detail, project, renewal], " ")
     return NessieSwitchRow(
       tool.label, detail: AdminAgentWords.joined([words, tool.code], "\n"),
       isOn: Binding(get: { on }, set: { onToggle(tool.key, $0) }), lockedReason: movable ? nil : reason(tool, on))
