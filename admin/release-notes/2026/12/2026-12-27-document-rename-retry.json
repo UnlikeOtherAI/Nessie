@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep a new name when renaming fails",
+  "changes": [
+    "Rename and F2 now open the name field in Columns. If Docs cannot save a new name, you can correct it, try again or cancel without retyping it."
+  ]
+}

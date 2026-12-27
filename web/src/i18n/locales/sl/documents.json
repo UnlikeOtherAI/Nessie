@@ -359,7 +359,7 @@
         "Z desnim klikom kliknite kateri koli dokument ali mapo – ali pritisnite njen gumb <strong>⋯</strong>, ali ga na občutljivem zaslonu držite – za njen meni."
       ],
       "items": [
-        "<strong>Preimenuj</strong> (F2) spremeni njegovo ime na mestu.",
+        "<strong>Preimenuj</strong> (F2) spremeni njegovo ime na mestu. Če preimenovanje ne uspe, novo ime ostane v polju. Poskusite lahko znova ali prekličete spremembo.",
         "<strong>Premakni v…</strong> odpre izbirnik map. Elemente lahko povlečete tudi na mapo. Če bi premik spremenil, kdo ga lahko vidi, vam Nessie pove, kdo ga bo videl po tem, in najprej vpraša.",
         "<strong>Izbriši</strong> enkrat vpraša za en dokument ali majhno mapo. Brisanje mape z več vsebine ali več elementov naenkrat vpraša še enkrat, saj izbriše vse v njej za vse. Brisanja ni mogoče razveljaviti."
       ]

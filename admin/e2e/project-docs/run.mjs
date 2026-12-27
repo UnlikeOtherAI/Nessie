@@ -340,7 +340,7 @@ try {
     assert.equal(await loading.count(), 0)
     if (width === 1280) await footer.getByText('0 items', { exact: true }).waitFor()
     await page.screenshot({ path: resolve(output, `ensure-empty-${width}.png`) })
-    await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?state=error&folder=held`)
+    await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?state=error&folder=held&rename=retry`)
     const failure = page.getByText('Couldn’t load these documents.', { exact: false })
     await failure.waitFor()
     await retry.waitFor()

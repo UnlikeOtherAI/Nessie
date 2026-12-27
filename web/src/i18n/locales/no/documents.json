@@ -359,7 +359,7 @@
         "Høyreklikk på et dokument eller en mappe – eller trykk på knappen <strong>⋯</strong>, eller hold den inne på en berøringsskjerm – for menyen."
       ],
       "items": [
-        "<strong>Gi nytt navn</strong> (F2) endrer navnet på stedet.",
+        "<strong>Gi nytt navn</strong> (F2) endrer navnet på stedet. Hvis navneendringen mislykkes, blir det nye navnet stående i feltet. Du kan prøve på nytt eller avbryte.",
         "<strong>Flytt til…</strong> åpner en mappevelger. Du kan også dra elementer over på en mappe. Hvis flyttingen ville endre hvem som kan se det, forteller Nessie deg hvem som vil se det etterpå, og spør først.",
         "<strong>Slett</strong> spør én gang for et enkelt dokument eller en liten mappe. Å slette en mappe med mer inni, eller flere elementer samtidig, spør en gang til, fordi det sletter alt inni for alle. Sletting kan ikke angres."
       ]

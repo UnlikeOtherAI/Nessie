@@ -96,27 +96,49 @@ private fun DocsPageWrite(
     }
 }
 
+internal class DocsRenameDraft(title: String) {
+    var name by mutableStateOf(title)
+        private set
+    var saving by mutableStateOf(false)
+        private set
+    var failure by mutableStateOf<String?>(null)
+        private set
+
+    fun change(value: String) {
+        if (saving) return
+        name = value
+        failure = null
+    }
+
+    suspend fun save(fallback: String, write: suspend (String) -> Unit): Boolean {
+        if (saving || name.isBlank()) return false
+        saving = true
+        failure = null
+        return try {
+            write(name.trim())
+            true
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            failure = error.refusal(fallback)
+            false
+        } finally {
+            saving = false
+        }
+    }
+}
+
 @Composable
 private fun DocsRename(session: PageSession, state: DocsActionState, page: DocsPage, changed: (Boolean) -> Unit) {
-    var name by remember(page.id) { mutableStateOf(page.title) }
+    val draft = remember(page.id) { DocsRenameDraft(page.title) }
     val scope = rememberCoroutineScope()
-    var saving by remember { mutableStateOf(false) }
-    DocsRenameSheet(session, name, change = { name = it }, close = { state.request = null }) {
-        if (saving) return@DocsRenameSheet
-        saving = true
+    DocsRenameSheet(session, draft, close = { if (!draft.saving) state.request = null }) {
         scope.launch {
-            try {
-                state.failure = null
-                DocsApi.rename(session, page.id, name.trim())
+            state.failure = null
+            val saved = draft.save(session.docs("error.actionFailed")) { DocsApi.rename(session, page.id, it) }
+            if (saved) {
                 state.request = null
                 changed(false)
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Exception) {
-                state.request = null
-                state.failure = error.refusal(session.docs("error.actionFailed"))
-            } finally {
-                saving = false
             }
         }
     }

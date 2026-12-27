@@ -359,7 +359,7 @@
         "Haz clic derecho en cualquier documento o carpeta —o pulsa su botón <strong>⋯</strong>, o mantenlo pulsado en una pantalla táctil— para ver su menú."
       ],
       "items": [
-        "<strong>Renombrar</strong> (F2) cambia su nombre en el sitio.",
+        "<strong>Renombrar</strong> (F2) cambia su nombre en el sitio. Si no se puede cambiar el nombre, el nuevo nombre permanece en el campo. Puedes volver a intentarlo o cancelar el cambio.",
         "<strong>Mover a…</strong> abre un selector de carpetas. También puedes arrastrar elementos sobre una carpeta. Si el movimiento cambiaría quién puede verlo, Nessie te dice quién lo verá después y pregunta antes.",
         "<strong>Eliminar</strong> pide confirmación una vez para un documento o una carpeta pequeña. Eliminar una carpeta con más contenido dentro, o varios elementos a la vez, pide una segunda confirmación, porque elimina todo lo que contiene para todos. Eliminar no se puede deshacer."
       ]

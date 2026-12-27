@@ -39,7 +39,10 @@ They run locally on request, never in GitHub Actions; the rules are in
   read offers Retry and keeps creation controls hidden until recovery.
   After recovery, New → Folder holds a pending request, refuses it once and
   checks the retained name, retry, corrected name and cancellation against
-  actual writes. Use `?state=error&folder=retry` for a manual refusal.
+  actual writes. F2 and the row menu then open Rename. A rejected rename
+  keeps the typed name, leaves the saved folder unchanged and waits for an
+  explicit retry or cancellation. Check the folder ID and If-Match on both
+  writes. Use `?state=error&folder=retry&rename=retry` for manual refusals.
   Desktop Columns shows the New hint. At 390 px all three preferences open
   the single-folder welcome with touch instructions and six enabled actions
   for writers. Readers see the access explanation and no creation actions. Saved

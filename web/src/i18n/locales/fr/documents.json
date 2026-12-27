@@ -359,7 +359,7 @@
         "Faites un clic droit sur n’importe quel document ou dossier — ou appuyez sur son bouton <strong>⋯</strong>, ou maintenez-le appuyé sur un écran tactile — pour accéder à son menu."
       ],
       "items": [
-        "<strong>Renommer</strong> (F2) modifie son nom sur place.",
+        "<strong>Renommer</strong> (F2) modifie son nom sur place. Si le changement de nom échoue, le nouveau nom reste dans le champ. Vous pouvez réessayer ou annuler.",
         "<strong>Déplacer vers…</strong> ouvre un sélecteur de dossier. Vous pouvez aussi faire glisser des éléments sur un dossier. Si le déplacement modifiait qui peut le voir, Nessie vous indique qui le verra ensuite et vous demande d’abord confirmation.",
         "<strong>Supprimer</strong> demande une seule fois confirmation pour un document isolé ou un petit dossier. Supprimer un dossier contenant d’autres éléments, ou plusieurs éléments à la fois, demande une seconde confirmation, car cela supprime pour tout le monde tout ce qu’ils contiennent. La suppression est irréversible."
       ]

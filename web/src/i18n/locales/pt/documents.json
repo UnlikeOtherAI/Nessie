@@ -359,7 +359,7 @@
         "Clique com o botão direito em qualquer documento ou pasta — ou carregue no seu botão <strong>⋯</strong>, ou mantenha o dedo num ecrã tátil — para o seu menu."
       ],
       "items": [
-        "<strong>Mudar o nome</strong> (F2) altera o nome no próprio local.",
+        "<strong>Mudar o nome</strong> (F2) altera o nome no próprio local. Se não for possível alterar o nome, o novo nome fica no campo. Pode tentar novamente ou cancelar a alteração.",
         "<strong>Mover para…</strong> abre um seletor de pastas. Também pode arrastar itens para uma pasta. Se a mudança alterar quem o pode ver, o Nessie indica quem o verá depois e pede confirmação antes.",
         "<strong>Eliminar</strong> pede confirmação uma vez para um único documento ou uma pasta pequena. Eliminar uma pasta com mais conteúdo, ou vários itens de uma vez, pede uma segunda confirmação, porque apaga tudo o que está dentro, para todos. Eliminar não pode ser desfeito."
       ]
