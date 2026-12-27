@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * Pure-OkHttp WebSocket bridge for JS `ActivityFeed` on Android.
  *
  * React Native's built-in `WebSocketModule` invokes `ForwardingCookieHandler` ->
- * `android.webkit.CookieManager.getInstance()`, which permanently maps Chromium
+ * the system WebView CookieManager, which permanently maps Chromium
  * (`TrichromeLibrary.apk` + `partition_alloc`, ~15–25 MB PSS) into the main process.
  * Routing the token-authenticated activity socket through `NessieChatModule`'s
  * OkHttp client keeps Chromium completely out of the main process.

@@ -109,7 +109,7 @@ internal object AndroidMemoryReclaimer : ComponentCallbacks2 {
             main.removeCallbacks(delayedGc)
             main.removeCallbacks(delayedNativePurge)
             main.postDelayed(delayedGc, 200L)
-            main.postDelayed(delayedNativePurge, 550L)
+            main.postDelayed(delayedNativePurge, 900L)
         }
     }
 

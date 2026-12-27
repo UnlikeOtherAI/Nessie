@@ -63,7 +63,7 @@ let nextSocketId = 0
 
 /**
  * Opens the person's activity WebSocket. On Android this uses `NessieAndroidChat`'s OkHttp client
- * so React Native's `WebSocketModule` never invokes `android.webkit.CookieManager` (which loads
+ * so React Native's `WebSocketModule` never invokes the system WebView CookieManager (which loads
  * Chromium permanently into the main process).
  */
 export const openActivitySocket: OpenSocket = (url, events) => {
