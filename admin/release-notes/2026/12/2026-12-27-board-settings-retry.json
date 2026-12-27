@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry loading board settings",
+  "changes": [
+    "If the active board list fails to load, you can retry from board settings. An empty archive no longer makes the board appear deleted."
+  ]
+}

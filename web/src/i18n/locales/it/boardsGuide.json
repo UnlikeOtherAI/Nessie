@@ -38,7 +38,7 @@
   "boardSettings": {
     "title": "Impostazioni bacheca",
     "text": [
-      "Apri una bacheca e scegli <strong>Configura</strong> → <strong>Impostazioni bacheca…</strong>. Le sue schede sono <strong>Generale</strong>, <strong>Colonne</strong>, <strong>Osservatori</strong>, <strong>Etichette</strong>, <strong>Tipi</strong>, <strong>Fonti collegate</strong> e <strong>Condivisione</strong>. In <strong>Generale</strong> rinomini la bacheca, ne cambi l’icona e scegli <strong>Imposta come predefinita</strong> per farne la bacheca che il progetto apre per prima.",
+      "Apri una bacheca e scegli <strong>Configura</strong> → <strong>Impostazioni bacheca…</strong>. Le sue schede sono <strong>Generale</strong>, <strong>Colonne</strong>, <strong>Osservatori</strong>, <strong>Etichette</strong>, <strong>Tipi</strong>, <strong>Fonti collegate</strong> e <strong>Condivisione</strong>. In <strong>Generale</strong> rinomini la bacheca, ne cambi l’icona e scegli <strong>Imposta come predefinita</strong> per farne la bacheca che il progetto apre per prima. Se le impostazioni non si caricano, riprova ad aprire la stessa bacheca.",
       "Un ospite non vede la scheda <strong>Condivisione</strong>. Vedi <share>Condividi una bacheca con un altro team</share> per sapere cosa fa quella scheda."
     ]
   },

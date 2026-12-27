@@ -38,7 +38,7 @@
   "boardSettings": {
     "title": "Issettjar tal-bord",
     "text": [
-      "Iftaħ bord u agħżel <strong>Ikkonfigura</strong> → <strong>Issettjar tal-bord…</strong>. It-tabs tiegħu huma <strong>Ġenerali</strong>, <strong>Kolonni</strong>, <strong>Osservaturi</strong>, <strong>Tikketti</strong>, <strong>Tipi</strong>, <strong>Sorsi konnessi</strong> u <strong>Kondiviżjoni</strong>. Fuq <strong>Ġenerali</strong> tibdel l-isem tal-bord, tbiddel l-ikona tiegħu, u tagħżel <strong>Agħmlu default</strong> biex ikun il-bord li jiftaħ fih il-proġett.",
+      "Iftaħ bord u agħżel <strong>Ikkonfigura</strong> → <strong>Issettjar tal-bord…</strong>. It-tabs tiegħu huma <strong>Ġenerali</strong>, <strong>Kolonni</strong>, <strong>Osservaturi</strong>, <strong>Tikketti</strong>, <strong>Tipi</strong>, <strong>Sorsi konnessi</strong> u <strong>Kondiviżjoni</strong>. Fuq <strong>Ġenerali</strong> tibdel l-isem tal-bord, tbiddel l-ikona tiegħu, u tagħżel <strong>Agħmlu default</strong> biex ikun il-bord li jiftaħ fih il-proġett. Jekk is-settings ma jitgħabbewx, erġa’ pprova iftaħ l-istess bord.",
       "Mistieden ma jarax it-tab <strong>Kondiviżjoni</strong>. Ara <share>Aqsam bord ma’ tim ieħor</share> għal dak li jagħmel dak it-tab."
     ]
   },

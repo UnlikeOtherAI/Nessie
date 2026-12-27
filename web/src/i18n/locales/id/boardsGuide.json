@@ -38,7 +38,7 @@
   "boardSettings": {
     "title": "Pengaturan papan",
     "text": [
-      "Buka papan dan pilih <strong>Konfigurasi</strong> → <strong>Pengaturan papan…</strong>. Tabnya adalah <strong>Umum</strong>, <strong>Kolom</strong>, <strong>Pemantau</strong>, <strong>Label</strong>, <strong>Jenis</strong>, <strong>Sumber terhubung</strong>, dan <strong>Berbagi</strong>. Pada <strong>Umum</strong> Anda mengganti nama papan, mengubah ikonnya, dan memilih <strong>Jadikan default</strong> agar menjadi papan yang dibuka proyek.",
+      "Buka papan dan pilih <strong>Konfigurasi</strong> → <strong>Pengaturan papan…</strong>. Tabnya adalah <strong>Umum</strong>, <strong>Kolom</strong>, <strong>Pemantau</strong>, <strong>Label</strong>, <strong>Jenis</strong>, <strong>Sumber terhubung</strong>, dan <strong>Berbagi</strong>. Pada <strong>Umum</strong> Anda mengganti nama papan, mengubah ikonnya, dan memilih <strong>Jadikan default</strong> agar menjadi papan yang dibuka proyek. Jika pengaturan gagal dimuat, coba buka kembali papan yang sama.",
       "Tamu tidak melihat tab <strong>Berbagi</strong>. Lihat <share>Bagikan papan ke tim lain</share> untuk fungsi tab itu."
     ]
   },

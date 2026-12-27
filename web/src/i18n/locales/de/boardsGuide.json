@@ -38,7 +38,7 @@
   "boardSettings": {
     "title": "Board-Einstellungen",
     "text": [
-      "Öffnen Sie ein Board und wählen Sie <strong>Konfigurieren</strong> → <strong>Board-Einstellungen…</strong>. Die Reiter sind <strong>Allgemein</strong>, <strong>Spalten</strong>, <strong>Beobachter</strong>, <strong>Labels</strong>, <strong>Typen</strong>, <strong>Verbundene Quellen</strong> und <strong>Freigabe</strong>. Unter <strong>Allgemein</strong> benennen Sie das Board um, ändern sein Symbol und wählen <strong>Als Standard festlegen</strong>, damit das Projekt es beim Öffnen zeigt.",
+      "Öffnen Sie ein Board und wählen Sie <strong>Konfigurieren</strong> → <strong>Board-Einstellungen…</strong>. Die Reiter sind <strong>Allgemein</strong>, <strong>Spalten</strong>, <strong>Beobachter</strong>, <strong>Labels</strong>, <strong>Typen</strong>, <strong>Verbundene Quellen</strong> und <strong>Freigabe</strong>. Unter <strong>Allgemein</strong> benennen Sie das Board um, ändern sein Symbol und wählen <strong>Als Standard festlegen</strong>, damit das Projekt es beim Öffnen zeigt. Falls die Einstellungen nicht geladen werden, können Sie dasselbe Board erneut öffnen.",
       "Ein Gast sieht den Reiter <strong>Freigabe</strong> nicht. Was dieser Reiter tut, steht unter <share>Ein Board mit einem anderen Team teilen</share>."
     ]
   },

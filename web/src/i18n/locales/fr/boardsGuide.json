@@ -38,7 +38,7 @@
   "boardSettings": {
     "title": "Réglages du tableau",
     "text": [
-      "Ouvrez un tableau et choisissez <strong>Configurer</strong> → <strong>Paramètres du tableau…</strong>. Ses onglets sont <strong>Général</strong>, <strong>Colonnes</strong>, <strong>Observateurs</strong>, <strong>Libellés</strong>, <strong>Types</strong>, <strong>Sources connectées</strong> et <strong>Partage</strong>. Dans <strong>Général</strong>, vous renommez le tableau, changez son icône et choisissez <strong>Définir par défaut</strong> pour en faire le tableau qui s’ouvre avec le projet.",
+      "Ouvrez un tableau et choisissez <strong>Configurer</strong> → <strong>Paramètres du tableau…</strong>. Ses onglets sont <strong>Général</strong>, <strong>Colonnes</strong>, <strong>Observateurs</strong>, <strong>Libellés</strong>, <strong>Types</strong>, <strong>Sources connectées</strong> et <strong>Partage</strong>. Dans <strong>Général</strong>, vous renommez le tableau, changez son icône et choisissez <strong>Définir par défaut</strong> pour en faire le tableau qui s’ouvre avec le projet. Si les paramètres ne se chargent pas, réessayez d’ouvrir le même tableau.",
       "Un invité ne voit pas l’onglet <strong>Partage</strong>. Voir <share>Partager un tableau avec une autre équipe</share> pour savoir ce que fait cet onglet."
     ]
   },

@@ -38,7 +38,7 @@
   "boardSettings": {
     "title": "Dēļa iestatījumi",
     "text": [
-      "Atveriet dēli un izvēlieties <strong>Konfigurēt</strong> → <strong>Dēļa iestatījumi…</strong>. Cilnes ir <strong>Vispārīgi</strong>, <strong>Kolonnas</strong>, <strong>Novērotāji</strong>, <strong>Etiķetes</strong>, <strong>Veidi</strong>, <strong>Savienotie avoti</strong> un <strong>Kopīgošana</strong>. Cilnē <strong>Vispārīgi</strong> varat pārdēvēt dēli, mainīt tā ikonu un izvēlēties <strong>Padarīt par noklusējumu</strong>, lai tas būtu dēlis, ar ko projekts atveras.",
+      "Atveriet dēli un izvēlieties <strong>Konfigurēt</strong> → <strong>Dēļa iestatījumi…</strong>. Cilnes ir <strong>Vispārīgi</strong>, <strong>Kolonnas</strong>, <strong>Novērotāji</strong>, <strong>Etiķetes</strong>, <strong>Veidi</strong>, <strong>Savienotie avoti</strong> un <strong>Kopīgošana</strong>. Cilnē <strong>Vispārīgi</strong> varat pārdēvēt dēli, mainīt tā ikonu un izvēlēties <strong>Padarīt par noklusējumu</strong>, lai tas būtu dēlis, ar ko projekts atveras. Ja iestatījumi netiek ielādēti, mēģiniet vēlreiz atvērt to pašu dēli.",
       "Viesis neredz cilni <strong>Kopīgošana</strong>. Skatiet <share>Kopīgojiet dēli ar citu komandu</share>, lai uzzinātu, ko dara šī cilne."
     ]
   },

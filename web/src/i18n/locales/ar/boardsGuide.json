@@ -38,7 +38,7 @@
   "boardSettings": {
     "title": "إعدادات اللوحة",
     "text": [
-      "افتح لوحة واختر <strong>إعداد</strong> ← <strong>إعدادات اللوحة…</strong>. تبويباتها هي <strong>عام</strong> و<strong>الأعمدة</strong> و<strong>المراقبون</strong> و<strong>الوسوم</strong> و<strong>الأنواع</strong> و<strong>المصادر المتصلة</strong> و<strong>المشاركة</strong>. في تبويب <strong>عام</strong> تعيد تسمية اللوحة، وتغيّر أيقونتها، وتختار <strong>اجعلها الافتراضية</strong> لتكون اللوحة التي يفتح عليها المشروع.",
+      "افتح لوحة واختر <strong>إعداد</strong> ← <strong>إعدادات اللوحة…</strong>. تبويباتها هي <strong>عام</strong> و<strong>الأعمدة</strong> و<strong>المراقبون</strong> و<strong>الوسوم</strong> و<strong>الأنواع</strong> و<strong>المصادر المتصلة</strong> و<strong>المشاركة</strong>. في تبويب <strong>عام</strong> تعيد تسمية اللوحة، وتغيّر أيقونتها، وتختار <strong>اجعلها الافتراضية</strong> لتكون اللوحة التي يفتح عليها المشروع. إذا تعذّر تحميل الإعدادات، فاختر إعادة المحاولة لفتح اللوحة نفسها.",
       "لا يرى الضيف تبويب <strong>المشاركة</strong>. انظر <share>مشاركة لوحة مع فريق آخر</share> لمعرفة ما يفعله هذا التبويب."
     ]
   },

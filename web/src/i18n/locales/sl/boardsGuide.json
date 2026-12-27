@@ -38,7 +38,7 @@
   "boardSettings": {
     "title": "Nastavitve table",
     "text": [
-      "Odprite tablo in izberite <strong>Nastavi</strong> → <strong>Nastavitve table…</strong>. Zavihki so <strong>Splošno</strong>, <strong>Stolpci</strong>, <strong>Spremljevalci</strong>, <strong>Oznake</strong>, <strong>Vrste</strong>, <strong>Povezani viri</strong> in <strong>Deljenje</strong>. Na <strong>Splošno</strong> preimenujete tablo, spremenite njeno ikono in izberete <strong>Nastavi kot privzeto</strong>, da postane to tabla, ki se ob odprtju projekta prikaže sama.",
+      "Odprite tablo in izberite <strong>Nastavi</strong> → <strong>Nastavitve table…</strong>. Zavihki so <strong>Splošno</strong>, <strong>Stolpci</strong>, <strong>Spremljevalci</strong>, <strong>Oznake</strong>, <strong>Vrste</strong>, <strong>Povezani viri</strong> in <strong>Deljenje</strong>. Na <strong>Splošno</strong> preimenujete tablo, spremenite njeno ikono in izberete <strong>Nastavi kot privzeto</strong>, da postane to tabla, ki se ob odprtju projekta prikaže sama. Če se nastavitve ne naložijo, poskusite znova odpreti isto tablo.",
       "Gost ne vidi zavihka <strong>Deljenje</strong>. Glejte <share>Delitev table z drugo ekipo</share>, kaj ta zavihek počne."
     ]
   },

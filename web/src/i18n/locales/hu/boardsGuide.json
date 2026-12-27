@@ -38,7 +38,7 @@
   "boardSettings": {
     "title": "Tábla beállításai",
     "text": [
-      "Nyisson meg egy táblát, és válassza a <strong>Konfigurálás</strong> → <strong>Tábla beállításai…</strong> lehetőséget. Fülei: <strong>Általános</strong>, <strong>Oszlopok</strong>, <strong>Figyelők</strong>, <strong>Címkék</strong>, <strong>Típusok</strong>, <strong>Csatlakoztatott források</strong> és <strong>Megosztás</strong>. Az <strong>Általános</strong> fülön átnevezheti a táblát, megváltoztathatja az ikonját, és az <strong>Alapértelmezetté tétel</strong> beállítással azt a táblát jelölheti ki, amelyet a projekt megnyit.",
+      "Nyisson meg egy táblát, és válassza a <strong>Konfigurálás</strong> → <strong>Tábla beállításai…</strong> lehetőséget. Fülei: <strong>Általános</strong>, <strong>Oszlopok</strong>, <strong>Figyelők</strong>, <strong>Címkék</strong>, <strong>Típusok</strong>, <strong>Csatlakoztatott források</strong> és <strong>Megosztás</strong>. Az <strong>Általános</strong> fülön átnevezheti a táblát, megváltoztathatja az ikonját, és az <strong>Alapértelmezetté tétel</strong> beállítással azt a táblát jelölheti ki, amelyet a projekt megnyit. Ha a beállítások nem töltődnek be, próbálja meg újra megnyitni ugyanazt a táblát.",
       "Egy vendég nem látja a <strong>Megosztás</strong> fület. Lásd: <share>Tábla megosztása másik csapattal</share>, hogy mit csinál ez a fül."
     ]
   },
