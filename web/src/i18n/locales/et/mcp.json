@@ -604,7 +604,7 @@
     ],
     "steps": [
       "Ava <strong>Apps</strong> ja vali <strong>Lisa kohandatud rakendus</strong>.",
-      "Kleebi turvaline aadress väljale <strong>Rakenduse aadress</strong>, anna sellele soovi korral <strong>Nimi</strong> ja vali <strong>Lisa rakendus</strong>.",
+      "Kleebi turvaline aadress väljale <strong>Rakenduse aadress</strong>, anna sellele soovi korral <strong>Nimi</strong> ja vali <strong>Lisa rakendus</strong>. Kui Nessie aadressi tagasi lükkab, kleebi rakenduse pakkujalt saadud täielik HTTPS-aadress. Sisestatud nimi jääb vormile alles.",
       "Nessie kontrollib, kuidas rakendus ühendub, ja näitab sulle sisselogimise üksikasju enne konto loomist.",
       "Vali <strong>Connect for you</strong> või <strong>Ühenda projekti või kanali jaoks</strong>, kui seadistad selle jagatud kasutajaskonnale, ning lõpeta sisselogimine."
     ],

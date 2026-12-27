@@ -81,7 +81,14 @@ private fun AppsCustomForm(session: AdminSession, onClose: () -> Unit) {
         val label = name.trim()
         if (label.isNotEmpty()) body.put("name", label)
         write.run(session.adminText("apps.custom.addError")) {
-            val added = session.post("/api/v1/integrations/apps/custom", body)
+            val added = try {
+                session.post("/api/v1/integrations/apps/custom", body)
+            } catch (error: PageFailure) {
+                val invalidUrl = !error.details?.obj("fieldErrors")?.appsStrings("url").isNullOrEmpty()
+                if (!invalidUrl && error.appsCode != "SERVER_INVALID") throw error
+                write.failure = session.adminText("apps.custom.invalidAddress")
+                return@run
+            }
             val app = added.obj("app")
             val id = app.appsText("slug") ?: added.appsText("appId") ?: app.id
             onClose()
@@ -95,7 +102,11 @@ private fun AppsCustomForm(session: AdminSession, onClose: () -> Unit) {
             error = if (missing) session.adminText("apps.custom.enterAddress") else write.failure,
         ) {
             NessieTextField(
-                address, { address = it }, placeholder = session.adminText("apps.custom.addressPlaceholder"),
+                address, {
+                    address = it
+                    missing = false
+                    write.failure = null
+                }, placeholder = session.adminText("apps.custom.addressPlaceholder"),
                 keyboardOptions = appsAddressKeyboard,
             )
         }

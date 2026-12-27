@@ -604,7 +604,7 @@
     ],
     "steps": [
       "Avaa <strong>Apps</strong> ja valitse <strong>Lisää oma sovellus</strong>.",
-      "Liitä turvallinen osoite kenttään <strong>Sovelluksen osoite</strong>, anna halutessasi <strong>Nimi</strong> ja valitse <strong>Lisää sovellus</strong>.",
+      "Liitä turvallinen osoite kenttään <strong>Sovelluksen osoite</strong>, anna halutessasi <strong>Nimi</strong> ja valitse <strong>Lisää sovellus</strong>. Jos Nessie hylkää osoitteen, liitä sovelluksen tarjoajalta saamasi HTTPS-osoite kokonaisuudessaan. Kirjoittamasi nimi säilyy lomakkeella.",
       "Nessie tarkistaa, miten sovellus yhdistyy, ja näyttää kirjautumistiedot ennen kuin tili luodaan.",
       "Valitse <strong>Connect for you</strong> tai <strong>Yhdistä projektia tai kanavaa varten</strong>, jos haluat asettaa sovelluksen yhteiselle yleisölle, ja viimeistele kirjautuminen."
     ],

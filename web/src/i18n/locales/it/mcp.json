@@ -604,7 +604,7 @@
     ],
     "steps": [
       "Apri <strong>App</strong> e scegli <strong>Aggiungi app personalizzata</strong>.",
-      "Incolla l’indirizzo sicuro in <strong>Indirizzo app</strong>, dai un <strong>Nome</strong> se vuoi, e scegli <strong>Aggiungi app</strong>.",
+      "Incolla l’indirizzo sicuro in <strong>Indirizzo app</strong>, dai un <strong>Nome</strong> se vuoi, e scegli <strong>Aggiungi app</strong>. Se Nessie rifiuta l’indirizzo, incolla l’indirizzo HTTPS completo fornito dal provider dell’app. Il nome inserito rimane nel modulo.",
       "Nessie verifica come l’app si collega e ti mostra i dati di accesso prima di creare un account.",
       "Scegli <strong>Connetti per te</strong>, oppure <strong>Connetti per un progetto o canale</strong> per configurarla per un pubblico condiviso, e completa l’accesso."
     ],

@@ -604,7 +604,7 @@
     ],
     "steps": [
       "Open <strong>Apps</strong> en kies <strong>Een eigen app toevoegen</strong>.",
-      "Plak het beveiligde adres in <strong>App-adres</strong>, geef de app een <strong>Naam</strong> als je wilt, en kies <strong>App toevoegen</strong>.",
+      "Plak het beveiligde adres in <strong>App-adres</strong>, geef de app een <strong>Naam</strong> als je wilt, en kies <strong>App toevoegen</strong>. Als Nessie het adres weigert, plak je het volledige HTTPS-adres dat je van de aanbieder van de app hebt gekregen. De ingevoerde naam blijft in het formulier staan.",
       "Nessie controleert hoe de app verbindt en toont je de inloggegevens voordat er een account wordt aangemaakt.",
       "Kies <strong>Koppelen voor jou</strong>, of <strong>Koppelen voor een project of kanaal</strong> om de app in te stellen voor een gedeeld publiek, en rond de aanmelding af."
     ],

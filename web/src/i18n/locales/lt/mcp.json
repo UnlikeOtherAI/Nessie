@@ -604,7 +604,7 @@
     ],
     "steps": [
       "Atidarykite <strong>Apps</strong> ir pasirinkite <strong>Pridėti savo programą</strong>.",
-      "Įklijuokite saugų adresą į <strong>Programos adresas</strong>, jei norite, suteikite <strong>Pavadinimą</strong> ir pasirinkite <strong>Pridėti programą</strong>.",
+      "Įklijuokite saugų adresą į <strong>Programos adresas</strong>, jei norite, suteikite <strong>Pavadinimą</strong> ir pasirinkite <strong>Pridėti programą</strong>. Jei „Nessie“ atmeta adresą, įklijuokite visą programos teikėjo pateiktą HTTPS adresą. Įvestas pavadinimas lieka formoje.",
       "Nessie patikrina, kaip programa jungiasi, ir prieš sukurdama paskyrą parodo prisijungimo duomenis.",
       "Pasirinkite <strong>Prijungti sau</strong> arba <strong>Prijungti projektui ar kanalui</strong>, kad nustatytumėte programą bendrai auditorijai, ir baikite prisijungimą."
     ],

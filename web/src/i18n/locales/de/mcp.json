@@ -604,7 +604,7 @@
     ],
     "steps": [
       "Öffnen Sie <strong>Apps</strong> und wählen Sie <strong>Eigene App hinzufügen</strong>.",
-      "Fügen Sie die sichere Adresse in <strong>App-Adresse</strong> ein, geben Sie bei Bedarf einen <strong>Namen</strong> an und wählen Sie <strong>App hinzufügen</strong>.",
+      "Fügen Sie die sichere Adresse in <strong>App-Adresse</strong> ein, geben Sie bei Bedarf einen <strong>Namen</strong> an und wählen Sie <strong>App hinzufügen</strong>. Wenn Nessie die Adresse ablehnt, füge die vollständige HTTPS-Adresse des App-Anbieters ein. Der eingegebene Name bleibt im Formular stehen.",
       "Nessie prüft, wie sich die App verbindet, und zeigt Ihnen die Anmeldedaten, bevor ein Konto angelegt wird.",
       "Wählen Sie <strong>Für dich verbinden</strong> oder <strong>Für ein Projekt oder einen Kanal verbinden</strong>, um sie für eine gemeinsame Gruppe einzurichten, und schließen Sie die Anmeldung ab."
     ],

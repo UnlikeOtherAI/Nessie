@@ -604,7 +604,7 @@
     ],
     "steps": [
       "Åpne <strong>Apps</strong> og velg <strong>Legg til en egen app</strong>.",
-      "Lim den sikre adressen inn i <strong>App-adresse</strong>, gi den et <strong>Navn</strong> hvis du vil, og velg <strong>Legg til app</strong>.",
+      "Lim den sikre adressen inn i <strong>App-adresse</strong>, gi den et <strong>Navn</strong> hvis du vil, og velg <strong>Legg til app</strong>. Hvis Nessie avviser adressen, limer du inn hele HTTPS-adressen fra appens leverandør. Navnet du skrev inn, blir stående i skjemaet.",
       "Nessie sjekker hvordan appen kobler seg til, og viser deg innloggingsopplysningene før den oppretter en konto.",
       "Velg <strong>Koble til for deg</strong>, eller <strong>Koble til for et prosjekt eller en kanal</strong> for å sette den opp for et felles publikum, og fullfør innloggingen."
     ],

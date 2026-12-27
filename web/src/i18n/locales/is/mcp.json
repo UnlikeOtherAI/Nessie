@@ -604,7 +604,7 @@
     ],
     "steps": [
       "Opnaðu <strong>Apps</strong> og veldu <strong>Add a custom app</strong>.",
-      "Límdu örugga vistfangið í <strong>App address</strong>, gefðu því <strong>Name</strong> ef þú vilt og veldu <strong>Add app</strong>.",
+      "Límdu örugga vistfangið í <strong>App address</strong>, gefðu því <strong>Name</strong> ef þú vilt og veldu <strong>Add app</strong>. Ef Nessie hafnar slóðinni skaltu líma inn alla HTTPS-slóðina frá veitanda forritsins. Nafnið sem þú slóst inn helst á eyðublaðinu.",
       "Nessie athugar hvernig appið tengist og sýnir þér innskráningarupplýsingarnar áður en aðgangur er búinn til.",
       "Veldu <strong>Connect for you</strong>, eða <strong>Tengja fyrir verkefni eða rás</strong> til að setja það upp fyrir sameiginlegan hóp, og ljúktu innskráningunni."
     ],

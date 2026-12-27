@@ -18,7 +18,7 @@ type CustomAppDialogProps = {
 export const CustomAppDialog = ({ onAdded, onClose, open }: CustomAppDialogProps) => {
   const [address, setAddress] = useState('')
   const [name, setName] = useState('')
-  const { addCustomApp, close, submit, errors } = useAddAppForm(onAdded, () => {
+  const { addCustomApp, close, edit, submit, errors } = useAddAppForm(onAdded, () => {
     setName('')
     setAddress('')
     onClose()
@@ -46,7 +46,7 @@ export const CustomAppDialog = ({ onAdded, onClose, open }: CustomAppDialogProps
         <FormField error={errors.fieldErrors.url} label={appText('custom.address')}>
           <Input
             autoComplete="url"
-            onChange={(event) => setAddress(event.target.value)}
+            onChange={(event) => { edit('url'); setAddress(event.target.value) }}
             placeholder="https://example.com/mcp"
             type="url"
             value={address}
@@ -59,7 +59,7 @@ export const CustomAppDialog = ({ onAdded, onClose, open }: CustomAppDialogProps
         >
           <Input
             autoComplete="off"
-            onChange={(event) => setName(event.target.value)}
+            onChange={(event) => { edit('name'); setName(event.target.value) }}
             placeholder={appText('custom.namePlaceholder')}
             value={name}
           />

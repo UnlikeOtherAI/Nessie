@@ -114193,6 +114193,58 @@
         }
       }
     },
+    "apps.custom.invalidAddress": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste the full HTTPS address from the app provider."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vložte celou adresu HTTPS od poskytovatele aplikace."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Füge die vollständige HTTPS-Adresse des App-Anbieters ein."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste the full HTTPS address from the app provider."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste the full HTTPS address from the app provider."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pega la dirección HTTPS completa que te proporcionó el proveedor de la aplicación."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collez l’adresse HTTPS complète fournie par l’éditeur de l’application."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incolla l’indirizzo HTTPS completo fornito dal provider dell’app."
+          }
+        }
+      }
+    },
     "apps.custom.name": {
       "localizations": {
         "en": {

@@ -604,7 +604,7 @@
     ],
     "steps": [
       "Iftaħ <strong>Apps</strong> u agħżel <strong>Żid app personalizzata</strong>.",
-      "Ħa l-indirizz sigur u poġġih f’<strong>Indirizz tal-app</strong>, agħtih <strong>Isem</strong> jekk tixtieq, u agħżel <strong>Żid app</strong>.",
+      "Ħa l-indirizz sigur u poġġih f’<strong>Indirizz tal-app</strong>, agħtih <strong>Isem</strong> jekk tixtieq, u agħżel <strong>Żid app</strong>. Jekk Nessie tirrifjuta l-indirizz, waħħal l-indirizz HTTPS sħiħ li tak il-fornitur tal-app. L-isem li daħħalt jibqa’ fil-formola.",
       "Nessie tiċċekkja kif l-app tikkonnetja u turikk id-dettalji tad-dħul qabel ma toħloq kont.",
       "Agħżel <strong>Connect for you</strong>, jew <strong>Connect għal proġett jew kanal</strong> biex tistabbilixxih għal udjenza kondiviża, u lesti d-dħul."
     ],

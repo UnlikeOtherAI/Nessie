@@ -604,7 +604,7 @@
     ],
     "steps": [
       "Otvorite <strong>Apps</strong> i odaberite <strong>Dodaj prilagođenu aplikaciju</strong>.",
-      "Zalijepite sigurnu adresu u <strong>Adresa aplikacije</strong>, po želji upišite <strong>Naziv</strong> i odaberite <strong>Dodaj aplikaciju</strong>.",
+      "Zalijepite sigurnu adresu u <strong>Adresa aplikacije</strong>, po želji upišite <strong>Naziv</strong> i odaberite <strong>Dodaj aplikaciju</strong>. Ako Nessie odbije adresu, zalijepite cijelu HTTPS adresu koju ste dobili od pružatelja aplikacije. Uneseni naziv ostaje u obrascu.",
       "Nessie provjerava kako se aplikacija povezuje i prikazuje vam podatke za prijavu prije stvaranja računa.",
       "Odaberite <strong>Connect for you</strong> ili <strong>Poveži za projekt ili kanal</strong> da biste je postavili za zajedničku publiku, i dovršite prijavu."
     ],

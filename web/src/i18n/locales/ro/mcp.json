@@ -604,7 +604,7 @@
     ],
     "steps": [
       "Deschideți <strong>Apps</strong> și alegeți <strong>Add a custom app</strong>.",
-      "Lipiți adresa securizată în <strong>App address</strong>, dați-i un <strong>Nume</strong> dacă doriți, apoi alegeți <strong>Add app</strong>.",
+      "Lipiți adresa securizată în <strong>App address</strong>, dați-i un <strong>Nume</strong> dacă doriți, apoi alegeți <strong>Add app</strong>. Dacă Nessie respinge adresa, lipește adresa HTTPS completă primită de la furnizorul aplicației. Numele introdus rămâne în formular.",
       "Nessie verifică modul în care se conectează aplicația și vă arată datele de autentificare înainte de a crea un cont.",
       "Alegeți <strong>Connect for you</strong>, sau <strong>Conectare pentru un proiect sau canal</strong> ca s-o configurați pentru un public comun, și terminați autentificarea."
     ],

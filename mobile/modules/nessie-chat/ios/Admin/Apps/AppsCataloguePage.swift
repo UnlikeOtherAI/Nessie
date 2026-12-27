@@ -71,6 +71,10 @@ struct AppsCustomForm: View {
           .keyboardType(.URL)
           .textInputAutocapitalization(.never)
           .autocorrectionDisabled()
+          .onChange(of: address) {
+            missing = false
+            write.failure = nil
+          }
       }
       .nessiePageMargin()
       NessieFormField("\(adminText("apps.custom.name")) (\(adminText("apps.custom.optional")))") {
@@ -92,7 +96,14 @@ struct AppsCustomForm: View {
     let label = name.trimmingCharacters(in: .whitespacesAndNewlines)
     if !label.isEmpty { body["name"] = label }
     write.run(session, fallback: adminText("apps.custom.addError")) {
-      let added = try await session.post("/api/v1/integrations/apps/custom", body)
+      let added: ChatValue
+      do {
+        added = try await session.post("/api/v1/integrations/apps/custom", body)
+      } catch let failure as ChatFailure
+        where failure.code == "SERVER_INVALID" || !failure.details["fieldErrors"]["url"].appsStrings.isEmpty {
+        write.failure = adminText("apps.custom.invalidAddress")
+        return
+      }
       let id = added["app"]["slug"].appsText ?? added["appId"].appsText ?? added["app"].id
       onClose()
       session.open("/admin/apps/\(adminSegment(id))?connect=true")

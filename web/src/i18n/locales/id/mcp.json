@@ -604,7 +604,7 @@
     ],
     "steps": [
       "Buka <strong>Apps</strong> lalu pilih <strong>Tambahkan aplikasi kustom</strong>.",
-      "Tempel alamat aman ke dalam <strong>Alamat aplikasi</strong>, beri <strong>Nama</strong> jika Anda mau, lalu pilih <strong>Tambahkan aplikasi</strong>.",
+      "Tempel alamat aman ke dalam <strong>Alamat aplikasi</strong>, beri <strong>Nama</strong> jika Anda mau, lalu pilih <strong>Tambahkan aplikasi</strong>. Jika Nessie menolak alamat tersebut, tempelkan alamat HTTPS lengkap dari penyedia aplikasi. Nama yang Anda masukkan tetap ada di formulir.",
       "Nessie memeriksa bagaimana aplikasi terhubung dan menampilkan rincian login sebelum membuat akun.",
       "Pilih <strong>Connect for you</strong>, atau <strong>Hubungkan untuk proyek atau kanal</strong> untuk menyiapkannya bagi khalayak bersama, lalu selesaikan login."
     ],

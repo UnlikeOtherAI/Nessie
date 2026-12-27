@@ -604,7 +604,7 @@
     ],
     "steps": [
       "Obriu <strong>Apps</strong> i trieu <strong>Afegeix una app personalitzada</strong>.",
-      "Enganxeu l’adreça segura a <strong>Adreça de l’app</strong>, poseu-li un <strong>Nom</strong> si voleu, i trieu <strong>Afegeix l’app</strong>.",
+      "Enganxeu l’adreça segura a <strong>Adreça de l’app</strong>, poseu-li un <strong>Nom</strong> si voleu, i trieu <strong>Afegeix l’app</strong>. Si Nessie rebutja l’adreça, enganxeu l’adreça HTTPS completa del proveïdor de l’aplicació. El nom que heu escrit es manté al formulari.",
       "Nessie comprova com es connecta l’app i us mostra les dades d’inici de sessió abans de crear un compte.",
       "Trieu <strong>Connect for you</strong>, o <strong>Connectar per a un projecte o canal</strong> per configurar-la per a un públic compartit, i acabeu l’inici de sessió."
     ],

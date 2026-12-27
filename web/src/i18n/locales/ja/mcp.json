@@ -604,7 +604,7 @@
     ],
     "steps": [
       "<strong>Apps</strong>を開き、<strong>カスタムアプリを追加</strong>を選びます。",
-      "安全なアドレスを<strong>アプリのアドレス</strong>に貼り付けます。必要なら<strong>名前</strong>を付け、<strong>アプリを追加</strong>を選びます。",
+      "安全なアドレスを<strong>アプリのアドレス</strong>に貼り付けます。必要なら<strong>名前</strong>を付け、<strong>アプリを追加</strong>を選びます。 Nessie がアドレスを受け付けない場合は、アプリの提供元から案内された HTTPS アドレスを省略せずに貼り付けます。入力した名前はフォームに残ります。",
       "Nessie はアプリの接続方法を確認し、アカウントを作成する前にサインインの詳細を表示します。",
       "<strong>Connect for you</strong>を選ぶか、共有の利用者向けに設定する場合は<strong>プロジェクトまたはチャネル向けに接続</strong>を選び、サインインを完了します。"
     ],

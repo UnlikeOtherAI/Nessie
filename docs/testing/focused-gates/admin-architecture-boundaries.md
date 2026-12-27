@@ -22,7 +22,9 @@ running the same capture script against the base revision. `--surface=sprint`,
 custom app address and pricing required/rate errors at 1280 and 390 px. The
 synthetic API asserts invalid submissions do not persist; the custom app's
 malformed URL attempt is rejected by the fixture API after the browser check is
-disabled. For paired captures, apply the fixture and runner changes to the
+disabled. Discovery refusal and URL field validation both give a single
+correction beneath App address. Editing clears the error and keeps Name.
+An empty address stays local. For paired captures, apply the fixture and runner changes to the
 `30f9d27e89` checkout without product-source changes, run the selected surface
 with `--before`, then run it on the final branch without that flag. The
 unfiltered fixture also tests unrelated news, security and backlog flows.

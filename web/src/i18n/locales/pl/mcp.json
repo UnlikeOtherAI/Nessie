@@ -604,7 +604,7 @@
     ],
     "steps": [
       "Otwórz <strong>Apps</strong> i wybierz <strong>Dodaj własną aplikację</strong>.",
-      "Wklej bezpieczny adres w polu <strong>Adres aplikacji</strong>, nadaj <strong>Nazwę</strong>, jeśli chcesz, i wybierz <strong>Dodaj aplikację</strong>.",
+      "Wklej bezpieczny adres w polu <strong>Adres aplikacji</strong>, nadaj <strong>Nazwę</strong>, jeśli chcesz, i wybierz <strong>Dodaj aplikację</strong>. Jeśli Nessie odrzuci adres, wklej pełny adres HTTPS otrzymany od dostawcy aplikacji. Wpisana nazwa pozostanie w formularzu.",
       "Nessie sprawdza, jak aplikacja się łączy, i pokazuje dane logowania, zanim utworzy konto.",
       "Wybierz <strong>Connect for you</strong> albo <strong>Połącz dla projektu lub kanału</strong>, aby ustawić ją dla wspólnej grupy, i dokończ logowanie."
     ],
