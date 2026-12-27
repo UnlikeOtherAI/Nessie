@@ -36,7 +36,7 @@ export const useComposerDraftSync = ({
   useEffect(() => {
     activeAttemptIdRef.current = draftValue.sendAttempt?.clientMessageId ?? null
     restoringDraftAttachmentsRef.current = true
-    mentionRef.current?.setText(draftValue.text)
+    mentionRef.current?.setText(draftValue.text, draftValue.mentionRanges)
     restoreStaged(draftValue.attachments)
     // Reacting to the draft's own replacements only; `draftValue` is read at
     // that render and must not re-trigger this on a keystroke.

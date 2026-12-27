@@ -60,7 +60,7 @@
       "Premi Invio per inviare, oppure premi <strong>Invia messaggio</strong>. Maiusc e Invio insieme vanno a capo."
     ],
     "items": [
-      "<strong>Menziona qualcuno.</strong> Digita @ e scegli una persona o un agente. Usa le frecce su e giù per scorrere l’elenco, Invio o Tab per scegliere, ed Esc per chiuderlo. Vedi <mention>cosa succede quando non sono nel canale</mention>. Subito dopo aver inviato un messaggio, puoi digitare @ per scegliere chi menzionare nel successivo.",
+      "<strong>Menziona qualcuno.</strong> Digita @ e scegli una persona o un agente. Usa le frecce su e giù per scorrere l’elenco, Invio o Tab per scegliere, ed Esc per chiuderlo. Vedi <mention>cosa succede quando non sono nel canale</mention>. Subito dopo aver inviato un messaggio, puoi digitare @ per scegliere chi menzionare nel successivo. Sul web, la bozza conserva le menzioni che hai scelto anche se ricarichi la pagina.",
       "<strong>Menziona un canale.</strong> Digita # e scegli un canale.",
       "<strong>Allega file.</strong> Premi <strong>Allega file</strong>, trascina i file nella conversazione o incolla uno screenshot. Sul web, se il testo che incolli è troppo lungo, scegli Invia come file. Ciò che avevi già scritto rimane nella casella del messaggio. Puoi annullare l’invio mentre il file viene caricato. Se durante il caricamento la conversazione diventa di sola lettura, il file non verrà inviato.",
       "<strong>Reagisci.</strong> Premi <strong>Aggiungi reazione emoji</strong> su un messaggio. Premi una reazione sotto il messaggio per aggiungere la tua o toglierla. In una conversazione di sola lettura puoi vedere il numero di reazioni, ma non puoi aggiungere o rimuovere la tua."

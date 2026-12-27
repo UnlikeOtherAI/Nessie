@@ -17,6 +17,7 @@ export type ChannelComposerBinding = Pick<
   | 'invitingAgentId'
   | 'isSendPending'
   | 'mentionInvite'
+  | 'mentionRanges'
   | 'mentionRef'
   | 'message'
   | 'pendingAgentInvites'
@@ -65,6 +66,7 @@ export const composerCoreProps = (
   invitingAgentId: composer.invitingAgentId,
   isSendPending: overrides?.isSendPending ?? composer.isSendPending,
   mentionInvite: composer.mentionInvite,
+  mentionRanges: composer.mentionRanges,
   mentionRef: composer.mentionRef,
   message: composer.message,
   onChangeMessage: composer.setMessage,

@@ -60,7 +60,7 @@
       "Lähetä painamalla Enter tai painamalla <strong>Lähetä viesti</strong>. Shift ja Enter yhdessä aloittavat uuden rivin."
     ],
     "items": [
-      "<strong>Mainitse joku.</strong> Kirjoita @ ja valitse henkilö tai agentti. Siirry luettelossa nuolilla ylös ja alas, valitse Enter- tai Sarkain-näppäimellä ja sulje Escape-näppäimellä. Katso <mention>mitä tapahtuu, kun he eivät ole kanavassa</mention>. Heti viestin lähettämisen jälkeen voit kirjoittaa @ ja valita, kenet mainitset seuraavassa viestissä.",
+      "<strong>Mainitse joku.</strong> Kirjoita @ ja valitse henkilö tai agentti. Siirry luettelossa nuolilla ylös ja alas, valitse Enter- tai Sarkain-näppäimellä ja sulje Escape-näppäimellä. Katso <mention>mitä tapahtuu, kun he eivät ole kanavassa</mention>. Heti viestin lähettämisen jälkeen voit kirjoittaa @ ja valita, kenet mainitset seuraavassa viestissä. Verkossa valitsemasi maininnat säilyvät luonnoksessa, vaikka lataat sivun uudelleen.",
       "<strong>Mainitse kanava.</strong> Kirjoita # ja valitse kanava.",
       "<strong>Lisää tiedostoja.</strong> Paina <strong>Liitä tiedostot</strong>, vedä tiedostot keskusteluun tai liitä kuvakaappaus. Verkkosovelluksessa voit lähettää liittämäsi pitkän tekstin tiedostona. Aiemmin kirjoittamasi teksti jää viestikenttään. Voit perua tiedoston lähettämisen, kun sitä ladataan palvelimelle. Jos keskustelu muuttuu vain luku -tilaan latauksen aikana, tiedostoa ei lähetetä.",
       "<strong>Reagoi.</strong> Paina viestissä <strong>Lisää emoji-reaktio</strong>. Paina viestin alla olevaa reaktiota lisätäksesi oman tai poistaaksesi sen. Jos sinulla on keskusteluun vain lukuoikeus, näet reaktioiden määrän, mutta et voi lisätä tai poistaa omaa reaktiotasi."

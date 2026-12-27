@@ -35,6 +35,7 @@ import {
 import { useChannelComposerInvites } from './useChannelComposerInvites'
 import { useComposerDirectCopies } from './useComposerDirectCopies'
 import { useComposerDraftSync } from './useComposerDraftSync'
+import { draftText } from './composer-mention-draft'
 import { useComposerOptimisticMessages } from './useComposerOptimisticMessages'
 import { useComposerOversizeSend } from './useComposerOversizeSend'
 import { useComposerSendReconciliation } from './useComposerSendReconciliation'
@@ -116,21 +117,16 @@ export const useChannelComposer = ({
     activeAttemptIdRef.current = null
   }
 
-  const setMessage = useCallback<React.Dispatch<React.SetStateAction<string>>>(
-    (value) => {
-      if (sendAttemptLockedRef.current) {
-        mentionRef.current?.setText(draft.draft.text)
-        return
-      }
-      setDraft((current) => ({
-        ...current,
-        text: typeof value === 'function' ? value(current.text) : value,
-      }))
-    },
-    [draft.draft.text, setDraft],
-  )
-
-  const { oversize, oversizeDialog, setOversizePaste } = useComposerTextLimit(mentionRef, message, setMessage)
+  const setMessage = useCallback<React.Dispatch<React.SetStateAction<string>>>(value => {
+    if (sendAttemptLockedRef.current) {
+      mentionRef.current?.setText(draft.draft.text, draft.draft.mentionRanges)
+      return
+    }
+    setDraft(current => ({
+      ...current,
+      ...draftText(typeof value === 'function' ? value(current.text) : value, mentionRef.current),
+    }))
+  }, [draft.draft.mentionRanges, draft.draft.text, setDraft])
   useComposerDraftSync({
     activeAttemptIdRef,
     draftRevision: draft.revision,
@@ -140,6 +136,7 @@ export const useChannelComposer = ({
     setDraft,
     stagedAttachments: attachments.staged,
   })
+  const { oversize, oversizeDialog, setOversizePaste } = useComposerTextLimit(mentionRef, message, setMessage)
 
   useEffect(() => {
     setSendError(null)
@@ -154,7 +151,7 @@ export const useChannelComposer = ({
     if (current.sendAttempt?.clientMessageId !== clientMessageId) return
     attachments.clearStaged()
     if (current.sendAttempt.preserveDraftText && current.text.trim()) {
-      setDraft({ attachments: [], text: current.text })
+      setDraft({ attachments: [], text: current.text, mentionRanges: current.mentionRanges })
       void flushDraft()
     } else clearDraft()
     activeAttemptIdRef.current = null
@@ -248,7 +245,7 @@ export const useChannelComposer = ({
           setDraft((current) => ({
             ...current,
             attachments: storableComposerAttachments([...attachments.staged, ...extraAttachments]),
-            ...(!options.preserveDraftText ? { text: rawText } : {}),
+            ...(!options.preserveDraftText ? draftText(rawText, mentionRef.current) : {}),
             sendAttempt,
           }))
           // The key, exact submitted text and finished upload ids must survive
@@ -466,6 +463,7 @@ export const useChannelComposer = ({
 
   return {
     message,
+    mentionRanges: draft.draft.mentionRanges,
     requiresConfirmation,
     setRequiresConfirmation,
     setMessage,

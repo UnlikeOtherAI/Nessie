@@ -22,6 +22,7 @@ import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { ChannelComposer } from '../components/features/channels/ChannelComposer'
 import { useChannelConversationAddressBook } from '../components/features/channels/useChannelConversationAddressBook'
 import { useComposerAttachments } from '../components/features/channels/useComposerAttachments'
+import { draftText } from '../components/features/channels/composer-mention-draft'
 import { NO_MENTION_INVITE } from '../components/features/channels/useMentionInviteGate'
 import { useSecretCapture } from '../components/features/channels/useSecretCapture'
 import { useAuthSession } from '../providers/AuthSessionProvider'
@@ -103,7 +104,7 @@ export const ChannelConversationComposePage = () => {
 
   const setMessage = useCallback((value: string) => {
     if (sending.current || sendAttempt) return
-    setDraft((current) => ({ ...current, text: value }))
+    setDraft((current) => ({ ...current, ...draftText(value, mentionRef.current) }))
   }, [sendAttempt, setDraft])
   const { oversizeDialog, setOversizePaste } = useComposerTextLimit(mentionRef, message, setMessage)
   const setRecipients = useCallback((value: Recipient[]) => {
@@ -122,7 +123,7 @@ export const ChannelConversationComposePage = () => {
       setAttachmentsRevisionReady(0)
       return
     }
-    mentionRef.current?.setText(draft.draft.text)
+    mentionRef.current?.setText(draft.draft.text, draft.draft.mentionRanges)
     attachments.restoreStaged(draft.draft.attachments)
     setAttachmentsRevisionReady(draftRevision)
     // The uncontrolled editor and staged files sync only on useDraft replacements, not typing.
@@ -295,7 +296,7 @@ export const ChannelConversationComposePage = () => {
       await runAttempt(attempt, false, {
         attachments: storableComposerAttachments(attachments.staged),
         recipients,
-        text: rawText,
+        ...draftText(rawText, mentionRef.current),
         sendAttempt: attempt,
       })
     },
@@ -393,6 +394,7 @@ export const ChannelConversationComposePage = () => {
                   isSendPending={isPending}
                   hasUnresolvedAttempt={hasUnresolvedAttempt}
                   mentionEntities={mentionEntities}
+                  mentionRanges={draft.draft.mentionRanges}
                   mentionRef={mentionRef}
                   message={message}
                   onChangeMessage={setMessage}

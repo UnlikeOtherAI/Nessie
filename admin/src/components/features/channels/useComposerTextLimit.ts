@@ -2,6 +2,7 @@ import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
 import { useCallback, useState, type RefObject } from 'react'
 import type { MentionInputHandle } from '../../shared/MentionInput'
 import type { OversizePasteDialogProps } from '../../shared/OversizePasteDialog'
+import { draftText } from './composer-mention-draft'
 
 export type OversizeSource = { text: string; fromEditor: boolean }
 
@@ -24,7 +25,7 @@ export const useComposerTextLimit = (
     onInsertTrimmed: (trimmed) => {
       setOversize(null)
       if (oversize?.fromEditor) {
-        editor.current?.setText(trimmed)
+        editor.current?.setText(trimmed, draftText(trimmed, editor.current).mentionRanges)
         // setText restores editor state without firing a user edit.
         setMessage(trimmed)
       } else {

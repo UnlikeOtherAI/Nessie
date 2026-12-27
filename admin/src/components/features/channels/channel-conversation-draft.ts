@@ -8,8 +8,11 @@ import {
 import type { Recipient } from '../../../lib/channel-compose-recipients'
 import { draftKey } from '../../../hooks/useDraft'
 import type { StagedAttachment } from './useComposerAttachments'
+import type { MentionRange } from '../../../lib/markdown-editor'
+import { reviveDraftMentions } from './composer-mention-draft'
 
 export type ChannelConversationDraft = {
+  mentionRanges?: MentionRange[]
   attachments: StagedAttachment[]
   recipients: Recipient[]
   text: string
@@ -113,5 +116,6 @@ export const reviveChannelConversationDraft = (stored: unknown): ChannelConversa
     : undefined
   return text.length === 0 && recipients.length === 0 && attachments.length === 0 && !sendAttempt
     ? null
-    : { attachments, recipients, text, ...(sendAttempt ? { sendAttempt } : {}) }
+    : { attachments, recipients, text, ...reviveDraftMentions(text, stored.mentionRanges),
+      ...(sendAttempt ? { sendAttempt } : {}) }
 }

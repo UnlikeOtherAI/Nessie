@@ -1,6 +1,6 @@
 import { findMarkdownCodeRanges, type MarkdownCodeRange } from './message-markdown'
 
-type MentionRange = {
+export type MentionRange = {
   end: number
   id: string
   principalUserId?: string
@@ -287,10 +287,14 @@ const caretOffset = (editor: HTMLElement): number | null => {
 
 export const markdownEditorCaretOffset = caretOffset
 
-export const decorateMarkdownEditor = (editor: HTMLElement, text: string): void => {
+export const decorateMarkdownEditor = (
+  editor: HTMLElement,
+  text: string,
+  mentions = collectMentionRanges(editor),
+): void => {
   const cursor = caretOffset(editor)
-  const mentions = collectMentionRanges(editor)
-  appendDecoratedContent(editor, text, mentions, findMarkdownCodeRanges(text))
+  const matching = mentions.filter(range => text.slice(range.start, range.end) === range.text)
+  appendDecoratedContent(editor, text, matching, findMarkdownCodeRanges(text))
   if (cursor !== null) restoreCursor(editor, cursor)
 }
 

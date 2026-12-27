@@ -126,11 +126,32 @@ const mount = async (initial: Partial<MentionInputProps> = {}) => {
     render,
     submitted,
     text: () => handle.current?.getText() ?? '',
-    type: async (text: string) => {
-      await act(async () => { handle.current?.setText(text) })
+    type: async (text: string, tags?: ReturnType<MentionInputHandle['getMentionRanges']>) => {
+      await act(async () => { handle.current?.setText(text, tags) })
     },
+    agents: () => handle.current?.getAgentMentions() ?? [],
   }
 }
+
+test('changing drafts replaces both the text and its mention identities', async () => {
+  const composer = await mount()
+  const first = '30000000-0000-4000-8000-000000000007'
+  const second = '30000000-0000-4000-8000-000000000008'
+  const tag = { id: first, type: 'agent', text: '@Sam', start: 0, end: 4 }
+  try {
+    await composer.type('@Sam ať se daří', [tag])
+    assert.deepEqual(composer.agents(), [{ type: 'agent', agentId: first }])
+    await composer.type('Done')
+    assert.equal(composer.text(), 'Done')
+    assert.deepEqual(composer.agents(), [])
+    await composer.type('@Sam', [{ ...tag, id: second }])
+    assert.deepEqual(composer.agents(), [{ type: 'agent', agentId: second }])
+    await composer.type('@Sam')
+    assert.deepEqual(composer.agents(), [], 'the same words in a plain draft do not inherit a tag')
+  } finally {
+    await composer.close()
+  }
+})
 
 test('returning to the editor keeps the next mention open beyond the old blur delay', async (t) => {
   const composer = await mount({
