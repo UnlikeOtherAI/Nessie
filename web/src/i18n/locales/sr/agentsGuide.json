@@ -248,7 +248,7 @@
     "title": "Izaberite njegov model",
     "steps": [
       "Otvorite karticu <strong>O agentu</strong> i idite na <strong>Model</strong>.",
-      "Pod <strong>Koliko treba da bude sposoban?</strong> izaberite nivo, od <strong>Nizak</strong> do <strong>Ultra</strong>. Svaki prikazuje model na kome radi i otprilike koliko odgovora ili dužih zadataka kupuje određeni broj kredita; viši nivo košta više za isti posao. Nivo koji ne smete da izaberete je zasivljen i kaže zašto; pogledajte <levelAccess>Ko može da bira nivo</levelAccess>.",
+      "Pod <strong>Koliko treba da bude sposoban?</strong> izaberite nivo, od <strong>Nizak</strong> do <strong>Ultra</strong>. Svaki prikazuje model na kome radi i otprilike koliko odgovora ili dužih zadataka kupuje određeni broj kredita; viši nivo košta više za isti posao. Nivo koji ne smete da izaberete je zasivljen i kaže zašto; pogledajte <levelAccess>Ko može da bira nivo</levelAccess>. Ako se nivoi modela ne učitaju, izaberite <strong>Pokušaj ponovo</strong>. Sačuvani izbor ostaje isti.",
       "Pod <strong>Razmišljanje</strong> zadržite <strong>Standardno</strong> ili izaberite <strong>Brzo</strong> za brže odgovore ili <strong>Duboko</strong> za pažljivije; pogledajte <thinking>Razmišljanje</thinking>.",
       "Otvorite <strong>Više opcija</strong> da podesite <strong>Radni kontekst</strong> i <strong>Glas</strong> za poziv. Na jednom od vaših modela prikazuje se i <strong>Napor razmišljanja</strong>, koji određuje koliko se taj model trudi."
     ],

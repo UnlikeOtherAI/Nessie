@@ -248,7 +248,7 @@
     "title": "Velg modellen",
     "steps": [
       "Åpne agentens fane <strong>Om</strong> og gå til <strong>Modell</strong>.",
-      "Under <strong>Hvor kapabel skal den være?</strong> velger du et nivå, fra <strong>Lav</strong> til <strong>Ultra</strong>. Hvert viser modellen det kjører på og omtrent hvor mange svar eller lengre oppgaver et antall kreditter gir; et høyere nivå koster mer for samme arbeid. Et nivå du ikke får velge, er nedtonet og sier hvorfor; se <levelAccess>Hvem kan velge et nivå</levelAccess>.",
+      "Under <strong>Hvor kapabel skal den være?</strong> velger du et nivå, fra <strong>Lav</strong> til <strong>Ultra</strong>. Hvert viser modellen det kjører på og omtrent hvor mange svar eller lengre oppgaver et antall kreditter gir; et høyere nivå koster mer for samme arbeid. Et nivå du ikke får velge, er nedtonet og sier hvorfor; se <levelAccess>Hvem kan velge et nivå</levelAccess>. Hvis modellnivåene ikke lastes inn, velger du <strong>Prøv igjen</strong>. Det lagrede valget endres ikke.",
       "Under <strong>Tenkning</strong> beholder du <strong>Standard</strong>, eller velger <strong>Rask</strong> for raskere svar eller <strong>Grundig</strong> for mer nøye; se <thinking>Tenkning</thinking>.",
       "Åpne <strong>Flere alternativer</strong> for å sette <strong>Arbeidskontekst</strong> og <strong>Stemme</strong> for talesamtaler. På en av dine egne modeller vises også <strong>Tenkeinnsats</strong>, som angir hvor hardt modellen tenker."
     ],

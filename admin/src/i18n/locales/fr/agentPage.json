@@ -173,6 +173,7 @@
   },
   "errors": {
     "createFailed": "L'agent n'a pas pu être créé.",
+    "levelsLoadFailed": "Impossible de charger les niveaux de modèle.",
     "modelsLoadFailed": "Les modèles IA n'ont pas pu être chargés.",
     "modelsUnconfigured": "Les modèles IA ne sont pas encore configurés sur ce Nessie. Un administrateur les connecte.",
     "modelsUnreachable": "Les modèles d'IA n'ont pas pu être atteints. Réessayez dans un instant.",

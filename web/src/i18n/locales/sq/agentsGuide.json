@@ -248,7 +248,7 @@
     "title": "Zgjidhni modelin e tij",
     "steps": [
       "Hapni skedën <strong>Rreth</strong> të agjentit dhe shkoni te <strong>Modeli</strong>.",
-      "Te <strong>Sa i aftë duhet të jetë?</strong>, zgjidhni një nivel, nga <strong>E ulët</strong> deri te <strong>Ultra</strong>. Çdo nivel tregon modelin mbi të cilin punon dhe përafërsisht sa përgjigje ose detyra më të gjata blen një numër kreditesh; një nivel më i aftë kushton më shumë për të njëjtën punë. Një nivel që nuk mund ta zgjidhni është gri dhe thotë arsyen; shihni <levelAccess>Kush mund të zgjedhë një nivel</levelAccess>.",
+      "Te <strong>Sa i aftë duhet të jetë?</strong>, zgjidhni një nivel, nga <strong>E ulët</strong> deri te <strong>Ultra</strong>. Çdo nivel tregon modelin mbi të cilin punon dhe përafërsisht sa përgjigje ose detyra më të gjata blen një numër kreditesh; një nivel më i aftë kushton më shumë për të njëjtën punë. Një nivel që nuk mund ta zgjidhni është gri dhe thotë arsyen; shihni <levelAccess>Kush mund të zgjedhë një nivel</levelAccess>. Nëse nivelet e modeleve nuk ngarkohen, zgjidhni <strong>Provo përsëri</strong>. Zgjedhja e ruajtur nuk ndryshon.",
       "Te <strong>Të menduarit</strong>, mbajeni <strong>Standard</strong>, ose zgjidhni <strong>E shpejtë</strong> për përgjigje më të shpejta ose <strong>E thellë</strong> për ato më të kujdesshme; shihni <thinking>Të menduarit</thinking>.",
       "Hapni <strong>Opsione të tjera</strong> për të caktuar <strong>Konteksti i punës</strong> dhe <strong>Zërin</strong> e telefonatës. Te një nga modelet tuaja, shfaqet edhe <strong>Përpjekja e arsyetimit</strong>, që tregon sa fort mendon ai model."
     ],

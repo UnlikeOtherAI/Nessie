@@ -25,6 +25,7 @@ import {
 
 const params = new URLSearchParams(location.search)
 const levels = params.get('levels') ?? 'three'
+let refuseLevels = params.get('level-error') === 'once'
 const superAdmin = params.get('super') !== '0'
 const staleGrant = { model: 'kimi-for-coding', provider: 'subscription/kimi', displayName: 'Kimi for Coding',
   providerDisplayName: 'Kimi for Coding', source: 'subscription' as const,
@@ -117,7 +118,12 @@ const get = async (path: string): Promise<unknown> => {
         { provider: 'inception', reason: 'metered_speech_pipeline_unavailable' }],
     }
     case `/api/v1/agents/${AGENT_ID}/telephone-voice`: return state.telephoneVoice
-    case '/api/v1/inference/tiers': return tierOffers(levels)
+    case '/api/v1/inference/tiers':
+      if (refuseLevels) {
+        refuseLevels = false
+        throw new Error('Fixture levels unavailable')
+      }
+      return tierOffers(levels)
     case '/api/v1/workflows/settings/scoped': return { settings: [] }
     case '/api/v1/integrations/tools': return tools
     case '/api/v1/integrations/mcp/tools': return []

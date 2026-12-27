@@ -248,7 +248,7 @@
     "title": "Wybierz jego model",
     "steps": [
       "Otwórz kartę <strong>O agencie</strong> agenta i przejdź do <strong>Model</strong>.",
-      "W sekcji <strong>Jak zdolny ma być?</strong> wybierz poziom, od <strong>Niski</strong> do <strong>Ultra</strong>. Każdy pokazuje model, na którym działa, i mniej więcej ile odpowiedzi lub dłuższych zadań kupuje określona liczba kredytów; wyższy poziom kosztuje więcej przy tej samej pracy. Poziom, którego nie możesz wybrać, jest wyszarzony i podaje powód; zobacz <levelAccess>Kto może wybrać poziom</levelAccess>.",
+      "W sekcji <strong>Jak zdolny ma być?</strong> wybierz poziom, od <strong>Niski</strong> do <strong>Ultra</strong>. Każdy pokazuje model, na którym działa, i mniej więcej ile odpowiedzi lub dłuższych zadań kupuje określona liczba kredytów; wyższy poziom kosztuje więcej przy tej samej pracy. Poziom, którego nie możesz wybrać, jest wyszarzony i podaje powód; zobacz <levelAccess>Kto może wybrać poziom</levelAccess>. Jeśli poziomy modeli się nie wczytają, wybierz <strong>Spróbuj ponownie</strong>. Zapisany wybór się nie zmieni.",
       "W sekcji <strong>Myślenie</strong> zostaw <strong>Standardowe</strong>, albo wybierz <strong>Szybkie</strong>, aby uzyskać szybsze odpowiedzi, lub <strong>Głębokie</strong>, aby były bardziej przemyślane; zobacz <thinking>Myślenie</thinking>.",
       "Otwórz <strong>Więcej opcji</strong>, aby ustawić <strong>Kontekst roboczy</strong> oraz <strong>Głos</strong> do połączeń. Przy jednym z twoich własnych modeli pokazuje się też <strong>Poziom rozumowania</strong>, który określa, jak mocno ten model myśli."
     ],

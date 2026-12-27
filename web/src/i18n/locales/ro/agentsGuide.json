@@ -248,7 +248,7 @@
     "title": "Alegeți modelul",
     "steps": [
       "Deschideți fila <strong>Despre</strong> a agentului și mergeți la <strong>Model</strong>.",
-      "Sub <strong>Cât de capabil ar trebui să fie?</strong>, alegeți un nivel, de la <strong>Scăzut</strong> la <strong>Ultra</strong>. Fiecare arată modelul pe care rulează și aproximativ câte răspunsuri sau sarcini mai lungi cumpără un anumit număr de credite; un nivel mai înalt costă mai mult pentru aceeași muncă. Un nivel pe care nu îl puteți alege apare estompat și spune de ce; vedeți <levelAccess>Cine poate alege un nivel</levelAccess>.",
+      "Sub <strong>Cât de capabil ar trebui să fie?</strong>, alegeți un nivel, de la <strong>Scăzut</strong> la <strong>Ultra</strong>. Fiecare arată modelul pe care rulează și aproximativ câte răspunsuri sau sarcini mai lungi cumpără un anumit număr de credite; un nivel mai înalt costă mai mult pentru aceeași muncă. Un nivel pe care nu îl puteți alege apare estompat și spune de ce; vedeți <levelAccess>Cine poate alege un nivel</levelAccess>. Dacă nivelurile modelelor nu se încarcă, selectați <strong>Reîncercați</strong>. Opțiunea salvată rămâne neschimbată.",
       "Sub <strong>Gândire</strong>, păstrați <strong>Standard</strong> sau alegeți <strong>Rapid</strong> pentru răspunsuri mai rapide ori <strong>Profund</strong> pentru unele mai atente; vedeți <thinking>Gândire</thinking>.",
       "Deschideți <strong>Mai multe opțiuni</strong> ca să setați <strong>Contextul de lucru</strong> și <strong>Voce</strong> pentru apeluri. Pentru unul dintre propriile modele, apare și <strong>Efort de raționament</strong>, care arată cât de mult gândește acel model."
     ],

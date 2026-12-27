@@ -55,6 +55,8 @@ internal class AdminAgentForm(
     var organizationModels by mutableStateOf(false)
         private set
     private var tiersSettled by mutableStateOf(false)
+    var retryingLevels by mutableStateOf(false)
+        private set
     private var catalogueSettled by mutableStateOf(false)
     private var modelProblem by mutableStateOf<String?>(null)
     private var catalogue by mutableStateOf<List<AdminAgentOption>>(emptyList())
@@ -215,6 +217,17 @@ internal class AdminAgentForm(
         val path = AdminAgentPath.query("/api/v1/inference/tiers", "agentId" to agent?.id.orEmpty())
         attempt { session.get(path) }?.let { tiers = AdminAgentTiers(it) }
         tiersSettled = true
+    }
+
+    suspend fun retryLevels() {
+        if (tiers != null || !tiersSettled || retryingLevels) return
+        retryingLevels = true
+        try {
+            loadTiers()
+            presetModel()
+        } finally {
+            retryingLevels = false
+        }
     }
 
     /** The models only their owner may use, for an agent only its owner will see. */

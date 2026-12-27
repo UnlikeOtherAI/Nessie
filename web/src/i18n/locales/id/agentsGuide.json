@@ -248,7 +248,7 @@
     "title": "Pilih modelnya",
     "steps": [
       "Buka tab <strong>Tentang</strong> agen dan buka <strong>Model</strong>.",
-      "Di bawah <strong>Seberapa cakap seharusnya agen ini?</strong>, pilih satu tingkat, dari <strong>Rendah</strong> sampai <strong>Ultra</strong>. Setiap tingkat menunjukkan model yang dijalankannya dan perkiraan berapa banyak balasan atau tugas yang lebih panjang yang bisa dibeli sejumlah kredit; tingkat yang lebih tinggi lebih mahal untuk pekerjaan yang sama. Tingkat yang tidak boleh Anda pilih akan abu-abu dan menjelaskan alasannya; lihat <levelAccess>Siapa yang bisa memilih tingkat</levelAccess>.",
+      "Di bawah <strong>Seberapa cakap seharusnya agen ini?</strong>, pilih satu tingkat, dari <strong>Rendah</strong> sampai <strong>Ultra</strong>. Setiap tingkat menunjukkan model yang dijalankannya dan perkiraan berapa banyak balasan atau tugas yang lebih panjang yang bisa dibeli sejumlah kredit; tingkat yang lebih tinggi lebih mahal untuk pekerjaan yang sama. Tingkat yang tidak boleh Anda pilih akan abu-abu dan menjelaskan alasannya; lihat <levelAccess>Siapa yang bisa memilih tingkat</levelAccess>. Jika tingkat model tidak dimuat, pilih <strong>Coba lagi</strong>. Pilihan yang Anda simpan tidak berubah.",
       "Di bawah <strong>Berpikir</strong>, pertahankan <strong>Standar</strong>, atau pilih <strong>Cepat</strong> untuk balasan yang lebih cepat atau <strong>Mendalam</strong> untuk balasan yang lebih cermat; lihat <thinking>Berpikir</thinking>.",
       "Buka <strong>Opsi lainnya</strong> untuk mengatur <strong>Konteks kerja</strong> dan <strong>Suara</strong> panggilan. Pada salah satu model Anda sendiri, juga muncul <strong>Upaya penalaran</strong>, yang mengatur seberapa keras model itu berpikir."
     ],

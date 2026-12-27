@@ -248,7 +248,7 @@
     "title": "Scegliere il suo modello",
     "steps": [
       "Apri la scheda <strong>Informazioni</strong> dell’agente e vai su <strong>Modello</strong>.",
-      "In <strong>Quanto deve essere capace?</strong>, scegli un livello, da <strong>Basso</strong> a <strong>Ultra</strong>. Ciascuno indica il modello su cui gira e più o meno quante risposte o compiti più lunghi si ottengono con un certo numero di crediti; un livello più capace costa di più a parità di lavoro. Un livello che non puoi scegliere è grigio e spiega il motivo; vedi <levelAccess>Chi può scegliere un livello</levelAccess>.",
+      "In <strong>Quanto deve essere capace?</strong>, scegli un livello, da <strong>Basso</strong> a <strong>Ultra</strong>. Ciascuno indica il modello su cui gira e più o meno quante risposte o compiti più lunghi si ottengono con un certo numero di crediti; un livello più capace costa di più a parità di lavoro. Un livello che non puoi scegliere è grigio e spiega il motivo; vedi <levelAccess>Chi può scegliere un livello</levelAccess>. Se i livelli dei modelli non si caricano, seleziona <strong>Riprova</strong>. La scelta salvata rimane invariata.",
       "In <strong>Pensiero</strong>, lascia <strong>Standard</strong>, oppure scegli <strong>Rapido</strong> per risposte più veloci o <strong>Approfondito</strong> per risposte più ponderate; vedi <thinking>Pensiero</thinking>.",
       "Apri <strong>Altre opzioni</strong> per impostare il <strong>Contesto di lavoro</strong> e la <strong>Voce</strong> delle chiamate. Su uno dei tuoi modelli compare anche lo <strong>Sforzo di ragionamento</strong>, che stabilisce quanto a fondo quel modello ragiona."
     ],

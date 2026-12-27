@@ -248,7 +248,7 @@
     "title": "Pasirinkite jo modelį",
     "steps": [
       "Atidarykite agento skirtuką <strong>Apie</strong> ir eikite į <strong>Modelis</strong>.",
-      "Skiltyje <strong>Koks pajėgus jis turėtų būti?</strong> pasirinkite lygį – nuo <strong>Žemo</strong> iki <strong>Ultra</strong>. Kiekvienas rodo modelį, kuriuo jis veikia, ir apytiksliai, kiek atsakymų ar ilgesnių užduočių nupirksite už tam tikrą kreditų kiekį; aukštesnis lygis daugiau mąsto ir tam pačiam darbui kainuoja daugiau. Lygis, kurio negalite pasirinkti, yra pilkas ir nurodo priežastį; žr. <levelAccess>Kas gali pasirinkti lygį</levelAccess>.",
+      "Skiltyje <strong>Koks pajėgus jis turėtų būti?</strong> pasirinkite lygį – nuo <strong>Žemo</strong> iki <strong>Ultra</strong>. Kiekvienas rodo modelį, kuriuo jis veikia, ir apytiksliai, kiek atsakymų ar ilgesnių užduočių nupirksite už tam tikrą kreditų kiekį; aukštesnis lygis daugiau mąsto ir tam pačiam darbui kainuoja daugiau. Lygis, kurio negalite pasirinkti, yra pilkas ir nurodo priežastį; žr. <levelAccess>Kas gali pasirinkti lygį</levelAccess>. Jei nepavyksta įkelti modelių lygių, pasirinkite <strong>Bandyti dar kartą</strong>. Išsaugotas pasirinkimas nepasikeis.",
       "Skiltyje <strong>Mąstymas</strong> palikite <strong>Standartinis</strong>, arba pasirinkite <strong>Greitas</strong>, kad atsakymai ateitų greičiau, ar <strong>Gilus</strong>, kad atsakymai būtų atidesni; žr. <thinking>Mąstymas</thinking>.",
       "Atidarykite <strong>Daugiau parinkčių</strong>, kad nustatytumėte <strong>Darbo kontekstas</strong> ir skambučių <strong>Balsas</strong>. Su vienu iš jūsų pačių modelių rodomas ir <strong>Mąstymo pastangos</strong>, kuris nustato, kiek sunkiai tas modelis mąsto."
     ],

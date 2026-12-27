@@ -178,6 +178,7 @@ export const AgentModelFields = ({
       selected={form.selectedModel}
       streaming={form.state.streamingField === 'model'}
       teamAgent={form.teamAgent}
+      unreadLevels={form.unreadLevels}
     /> : null}
     {includeOptions ? <>
     <fieldset className="grid gap-5 border-0 p-0" disabled={readOnly}>

@@ -173,6 +173,7 @@
   },
   "errors": {
     "createFailed": "Agenta se nepodařilo vytvořit.",
+    "levelsLoadFailed": "Úrovně modelů se nepodařilo načíst.",
     "modelsLoadFailed": "Modely AI nelze načíst.",
     "modelsUnconfigured": "Na tomto Nessie ještě nejsou nastaveny modely umělé inteligence. Připojí je správce.",
     "modelsUnreachable": "Modely AI se nepodařilo získat. Zkuste to znovu za chvíli.",

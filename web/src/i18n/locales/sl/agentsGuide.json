@@ -248,7 +248,7 @@
     "title": "Izberite njegov model",
     "steps": [
       "Odprite zavihek <strong>O agentu</strong> in pojdite na <strong>Model</strong>.",
-      "Pod <strong>Kako zmogljiv naj bo?</strong> izberite raven od <strong>Nizka</strong> do <strong>Ultra</strong>. Vsaka prikazuje model, na katerem teče, in približno, koliko odgovorov ali daljših nalog kupi določeno število kreditov; višja raven pri enakem delu stane več. Raven, ki je ne smete izbrati, je zatemnjena in pove, zakaj; glejte <levelAccess>Kdo lahko izbere raven</levelAccess>.",
+      "Pod <strong>Kako zmogljiv naj bo?</strong> izberite raven od <strong>Nizka</strong> do <strong>Ultra</strong>. Vsaka prikazuje model, na katerem teče, in približno, koliko odgovorov ali daljših nalog kupi določeno število kreditov; višja raven pri enakem delu stane več. Raven, ki je ne smete izbrati, je zatemnjena in pove, zakaj; glejte <levelAccess>Kdo lahko izbere raven</levelAccess>. Če se ravni modelov ne naložijo, izberite <strong>Poskusi znova</strong>. Shranjena izbira ostane nespremenjena.",
       "Pod <strong>Razmišljanje</strong> pustite <strong>Standardno</strong> ali izberite <strong>Hitro</strong> za hitrejše odgovore oziroma <strong>Globoko</strong> za temeljitejše; glejte <thinking>Razmišljanje</thinking>.",
       "Odprite <strong>Več možnosti</strong>, da nastavite <strong>Delovni kontekst</strong> in <strong>Glas</strong> za klice. Pri enem od vaših lastnih modelov se prikaže tudi <strong>Napor razmišljanja</strong>, ki določa, kako zelo model razmišlja."
     ],

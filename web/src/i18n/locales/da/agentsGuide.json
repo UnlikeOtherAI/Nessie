@@ -248,7 +248,7 @@
     "title": "Vælg dens model",
     "steps": [
       "Åbn agentens fane <strong>Om</strong>, og gå til <strong>Model</strong>.",
-      "Under <strong>Hvor dygtig skal den være?</strong> vælger du et niveau, fra <strong>Lav</strong> til <strong>Ultra</strong>. Hvert viser den model, det kører på, og cirka hvor mange svar eller længere opgaver et antal kreditter køber; et højere niveau koster mere for det samme arbejde. Et niveau, du ikke må vælge, er gråt og siger hvorfor; se <levelAccess>Hvem kan vælge et niveau</levelAccess>.",
+      "Under <strong>Hvor dygtig skal den være?</strong> vælger du et niveau, fra <strong>Lav</strong> til <strong>Ultra</strong>. Hvert viser den model, det kører på, og cirka hvor mange svar eller længere opgaver et antal kreditter køber; et højere niveau koster mere for det samme arbejde. Et niveau, du ikke må vælge, er gråt og siger hvorfor; se <levelAccess>Hvem kan vælge et niveau</levelAccess>. Hvis modelniveauerne ikke indlæses, skal du vælge <strong>Prøv igen</strong>. Dit gemte valg ændres ikke.",
       "Under <strong>Tænkning</strong> beholder du <strong>Standard</strong>, eller du vælger <strong>Hurtig</strong> for hurtigere svar eller <strong>Grundig</strong> for mere omhyggelige; se <thinking>Tænkning</thinking>.",
       "Åbn <strong>Flere muligheder</strong> for at indstille <strong>Arbejdskontekst</strong> og opkaldets <strong>Stemme</strong>. På en af dine egne modeller vises også <strong>Tænkeindsats</strong>, som angiver, hvor hårdt modellen tænker."
     ],

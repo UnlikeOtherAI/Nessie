@@ -248,7 +248,7 @@
     "title": "Vyberte jeho model",
     "steps": [
       "Otvorte kartu <strong>Info</strong> agenta a prejdite na <strong>Model</strong>.",
-      "V časti <strong>Aký schopný má byť?</strong> vyberte úroveň od <strong>Nízka</strong> po <strong>Ultra</strong>. Každá zobrazuje model, na ktorom beží, a približne koľko odpovedí alebo dlhších úloh kúpi určitý počet kreditov; vyššia úroveň stojí pri rovnakej práci viac. Úroveň, ktorú nemôžete vybrať, je sivá a uvádza dôvod; pozri <levelAccess>Kto môže vybrať úroveň</levelAccess>.",
+      "V časti <strong>Aký schopný má byť?</strong> vyberte úroveň od <strong>Nízka</strong> po <strong>Ultra</strong>. Každá zobrazuje model, na ktorom beží, a približne koľko odpovedí alebo dlhších úloh kúpi určitý počet kreditov; vyššia úroveň stojí pri rovnakej práci viac. Úroveň, ktorú nemôžete vybrať, je sivá a uvádza dôvod; pozri <levelAccess>Kto môže vybrať úroveň</levelAccess>. Ak sa úrovne modelov nenačítajú, vyberte <strong>Skúsiť znova</strong>. Uložená voľba sa nezmení.",
       "V časti <strong>Premýšľanie</strong> ponechajte <strong>Štandardné</strong>, alebo vyberte <strong>Rýchle</strong> pre rýchlejšie odpovede alebo <strong>Hlboké</strong> pre dôkladnejšie; pozri <thinking>Premýšľanie</thinking>.",
       "Otvorte <strong>Ďalšie možnosti</strong> a nastavte <strong>Pracovný kontext</strong> a hovorový <strong>Hlas</strong>. Pri jednom z vašich vlastných modelov sa zobrazí aj <strong>Náročnosť uvažovania</strong>, ktorá určuje, ako intenzívne model uvažuje."
     ],

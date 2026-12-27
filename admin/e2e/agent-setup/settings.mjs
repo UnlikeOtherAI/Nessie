@@ -22,6 +22,28 @@ const noSaveButton = async (page) => assert.equal(
   await page.getByRole('button', { name: /^Save/ }).count(), 0, 'the tab has no Save button',
 )
 
+/** A missing response cannot establish that the stored level is no longer offered. */
+const recoverLevels = async (harness) => {
+  for (const current of ['level', 'custom']) {
+    const page = await harness.open(`scenario=settings&current=${current}&level-error=once`)
+    const failure = page.getByText('Could not load model levels.')
+    await failure.waitFor({ timeout: SETTLE_MS })
+    assert.equal(await page.getByText(/Its model is no longer available/).count(), 0)
+    assert.equal(await page.getByText(/No model is set up for where this team/).count(), 0)
+    if (current === 'custom') {
+      await expectEventually(() => page.locator('#agent-model').inputValue(), 'GPT-5 (ChatGPT Plus) (gpt-5)',
+        'the independently loaded private model stays selected')
+    }
+    await failure.getByRole('button', { name: 'Retry' }).click()
+    await page.getByTestId('agent-capability').waitFor({ timeout: SETTLE_MS })
+    assert.equal(await failure.count(), 0)
+    assert.equal(await checkedLevel(page), current === 'level' ? 'medium' : null)
+    if (current === 'custom') await page.getByTestId('agent-capability-custom').waitFor()
+    assert.equal((await agentWrites(page)).length, 0)
+    await harness.close(page)
+  }
+}
+
 /** Case 6: the agent's level, an agent on its owner's own plan, and the write a choice makes. */
 const level = async (harness) => {
   const page = await harness.open('scenario=settings')
@@ -195,6 +217,7 @@ export const savedComputerCase = async (harness) => {
 
 export const settingsCases = async (harness) => {
   await savedComputerCase(harness)
+  await recoverLevels(harness)
   await level(harness)
   await todos(harness)
   await noSwitch(harness)
