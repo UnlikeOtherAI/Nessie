@@ -1,5 +1,8 @@
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
-import { summarizePendingRequests, type ExecutorSessionRequest } from '@nessie/schemas'
+import {
+  ExecutorSessionCatalogQuerySchema, ExecutorSessionCatalogSchema, ExecutorSessionViewResponseSchema,
+  NativeSessionCatalogRowSchema, summarizePendingRequests, type ExecutorSessionRequest,
+} from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
@@ -7,11 +10,13 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { DevSidebarNav } from '../../src/layouts/admin-shell/DevSidebarNav'
 import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
+import { activateTeamContent } from '../../src/lib/team-content-context'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { DevSessionPage } from '../../src/pages/DevSessionPage'
 import { DevWorkPage } from '../../src/pages/DevWorkPage'
 import { ShellStateProvider } from '../../src/providers/ShellStateContext'
 import { ToastProvider } from '../../src/providers/ToastProvider'
+import { devEmptyWork, devMachines } from '../dev/work-data'
 import '../../src/styles.css'
 
 /**
@@ -87,7 +92,8 @@ const SCREEN = [
 
 const params = new URLSearchParams(window.location.search)
 const watched = SESSIONS[0]!
-let requests: ExecutorSessionRequest[] = params.get('answered') === '1' ? [{ ...COMMAND, status: 'answered' }] : [COMMAND]
+let requests: ExecutorSessionRequest[] = params.get('answered') === '1'
+  ? [{ ...COMMAND, reason: 'answered_elsewhere', status: 'answered' }] : [COMMAND]
 const entry = params.get('page') === 'watch' ? `/dev/${BUILD_MAC}/${watched.sessionId}` : '/dev'
 
 const rowOf = (row: typeof SESSIONS[number]) => {
@@ -95,10 +101,34 @@ const rowOf = (row: typeof SESSIONS[number]) => {
   return { ...row, status: pending ? 'waiting_for_input' : row.status, ...(pending ? { pending } : {}) }
 }
 
+const catalog = (params: URLSearchParams) => {
+  const { executorId, source } = ExecutorSessionCatalogQuerySchema.parse(Object.fromEntries(params))
+  const sources = source === 'all' ? ['t3', 'codex', 'claude', 'terminal'] : [source]
+  return ExecutorSessionCatalogSchema.parse({
+    sections: sources.map(program => {
+      if (program === 't3') {
+        return { source: program, availability: 'unavailable', reason: 'required_retained_read_producers' }
+      }
+      const rows = SESSIONS.filter(row => row.agent === program && (!executorId || row.executorId === executorId))
+        .map(row => NativeSessionCatalogRowSchema.strip().parse({ ...rowOf(row), source: program }))
+      return { source: program, availability: 'reported', rows, nextCursor: null }
+    }),
+  })
+}
+
 const delivered = new Set<string>()
 const answer = (url: string, init?: RequestInit): unknown => {
+  const { pathname, searchParams } = new URL(url, location.origin)
   // No ticket is being developed in the demo: the pictures are of the coding sessions.
-  if (url.startsWith('/api/v1/executors/dev/work')) return { data: { items: [], other: [], nextCursor: null } }
+  if (pathname === '/api/v1/executors/dev/work') return { data: devEmptyWork }
+  if (pathname === '/api/v1/executors/dev/features') return { data: { otherSessions: true } }
+  if (pathname === '/api/v1/executors/dev/machines/t3-sessions') return { data: [] }
+  if (pathname === '/api/v1/executors/dev/machines') {
+    return { data: { machines: COMPUTERS.map(({ id, label, status }) => ({
+      ...devMachines.machines.find(machine => machine.status === status), id, label, status,
+    })) } }
+  }
+  if (pathname === '/api/v1/executors/executor-sessions/catalog') return { data: catalog(searchParams) }
   if (url.includes('/actions')) {
     const body = init?.body ? JSON.parse(String(init.body)) as { id: string } : null
     if (body) {
@@ -109,15 +139,23 @@ const answer = (url: string, init?: RequestInit): unknown => {
     if (delivered.delete(id)) requests = requests.map((request) => ({ ...request, status: 'answered' }))
     return { data: { id, state: 'accepted', code: 'input_queued' } }
   }
-  if (url.startsWith('/api/v1/executors/executor-sessions')) {
+  if (pathname === '/api/v1/executors/executor-sessions') {
     const rows = SESSIONS.map(rowOf)
     return { data: rows, meta: { hasMore: false, nextCursor: null, prevCursor: null, total: rows.length } }
   }
-  if (url.includes('/coding-sessions/') && url.split('?')[0]!.endsWith('/view')) {
-    const live = rowOf(watched)
-    return { data: {
-      executorLabel: watched.executorLabel, canShare: true, canInteract: true, online: true,
-      conversation: {
+  const session = SESSIONS.find(row =>
+    pathname === `/api/v1/executors/${row.executorId}/coding-sessions/${row.sessionId}/detail`
+    || pathname === `/api/v1/executors/${row.executorId}/coding-sessions/${row.sessionId}/view`)
+  if (session && pathname.endsWith('/detail')) {
+    return { data: { state: 'native', identity: {
+      executorId: session.executorId, sessionId: session.sessionId, source: session.agent,
+    } } }
+  }
+  if (session) {
+    const live = rowOf(session)
+    return { data: ExecutorSessionViewResponseSchema.parse({
+      executorLabel: session.executorLabel, canShare: session === watched, canInteract: session === watched, online: true,
+      conversation: session === watched ? {
         requests, capturedAt: new Date().toISOString(), truncated: false, sendMode: 'managed', canInterrupt: false,
         messages: [
           { id: 'm1', role: 'user', at: null, parts: [{ kind: 'text',
@@ -126,28 +164,38 @@ const answer = (url: string, init?: RequestInit): unknown => {
             { kind: 'text', text: 'Opening hours now show under the date picker, and Sundays are greyed out. I added a test for Sunday closures.' },
             { kind: 'tool_call', name: 'Edit', text: 'OpeningHours.tsx' }] },
         ],
-      },
-      screen: { ansi: SCREEN, capturedAt: minutesAgo(0), cols: 120, kind: 'terminal', rows: 36 },
-      session: { agent: watched.agent, root: watched.root, sessionId: watched.sessionId, status: live.status,
-        title: watched.title, totalCostUsd: watched.totalCostUsd, turn: watched.turn, updatedAt: watched.updatedAt,
+      } : null,
+      screen: session === watched ? { ansi: SCREEN, capturedAt: minutesAgo(0), cols: 120, kind: 'terminal', rows: 36 } : null,
+      session: { agent: session.agent, root: session.root, sessionId: session.sessionId, status: live.status,
+        title: session.title, totalCostUsd: session.totalCostUsd, turn: session.turn, updatedAt: session.updatedAt,
         ...(live.pending ? { pending: live.pending } : {}) },
-    } }
+    }) }
   }
   if (url.includes('/monitor')) return { data: { online: true, stale: false, subscriptionsVisible: false, snapshot: null } }
-  if (url.includes('/access')) return { data: { canManage: false, executorId: BUILD_MAC } }
-  if (url.startsWith('/api/v1/executors')) return { data: COMPUTERS }
+  const computer = COMPUTERS.find(item => pathname === `/api/v1/executors/${item.id}/access`)
+  if (computer) return { data: { canManage: false, executorId: computer.id,
+    effectiveAccess: { privateAssignment: null, projectRole: null, organizationRole: 'member' } } }
+  if (pathname === '/api/v1/executors') return { data: COMPUTERS }
   throw new Error(`Development docs fixture has no answer for ${url}`)
 }
 
+const assetFetch = window.fetch.bind(window)
 window.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
   const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
-  const { pathname, search } = new URL(raw, window.location.origin)
+  const { origin, pathname, search } = new URL(raw, window.location.origin)
+  if (origin === location.origin && (pathname.startsWith('/__nessie_locales/') || pathname.startsWith('/assets/'))) {
+    return assetFetch(input, init)
+  }
   return Promise.resolve(new Response(JSON.stringify(answer(pathname + search, init)), {
     headers: { 'content-type': 'application/json' }, status: 200,
   }))
 }) as typeof window.fetch
 
 const noAction = () => undefined
+activateTeamContent({
+  apiOrigin: location.origin, organizationId: ORG, teamId: `development-docs:${location.search}`,
+  userId: '33333333-0000-4000-8000-000000000001',
+})
 
 const Fixture = () => {
   const { pathname } = useLocation()
