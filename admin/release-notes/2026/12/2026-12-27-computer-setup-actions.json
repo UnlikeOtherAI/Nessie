@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Add a computer keeps your choices while saving",
+  "changes": [
+    "You can no longer change a pairing code while Nessie checks it or switch setup steps while the computer connects.",
+    "The sharing dialog stays open until the save finishes. If it fails, you can retry with the same choices."
+  ]
+}

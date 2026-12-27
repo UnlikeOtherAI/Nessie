@@ -87,7 +87,7 @@
       "heading": "Il-konnessjoni tipprova l-magna, u persuna tikkonferma",
       "twoSided": "Il-konnessjoni hija prova b’żewġ naħat. Nessie Computer jitlob minn Nessie kodiċi ta’ pairing ta’ tmien ċifri, li jdum għaxar minuti u jaħdem darba waħda; Nessie iżomm biss dak li jeħtieġ biex isib dik il-prova. Meta jiskadi l-kodiċi, kompjuter li diġà ġie mqabbad ma jiġix skonnettjat.",
       "machine": "Fuq il-magna, Nessie Computer joħloq pari ta’ ċwievet Ed25519, iżommhom fi ħażna protetta mill-OS u għall-proprjetarju biss, u jikteb it-talba ffirmata eżatt fuq id-disk <em>qabel</em> ma jagħmel l-ebda sejħa tan-netwerk — sabiex talba mitlufa tkun tista’ terġa’ tintbagħat bl-istess ċavetta mħejjija minflok ma tikkonnettja darbtejn bil-moħbi. Nessie jaħżen iċ-ċavetta pubblika u l-fingerprint tagħha. Qatt ma jaħżen iċ-ċavetta privata.",
-      "confirm": "Iftaħ <strong>Żid kompjuter</strong> f’<strong>Kompjuters</strong>, jew segwi <strong>Iftaħ Nessie biex tlesti</strong> mill-app. Daħħal il-kodiċi u ċċekkja l-kompjuter u t-tim murija qabel tikkonnettja.",
+      "confirm": "Iftaħ <strong>Żid kompjuter</strong> f’<strong>Kompjuters</strong>, jew segwi <strong>Iftaħ Nessie biex tlesti</strong> mill-app. Daħħal il-kodiċi u ċċekkja l-kompjuter u t-tim murija qabel tikkonnettja. Jekk il-qsim ma jirnexxix, tista’ terġa’ tipprova mingħajr ma terġa’ tagħżel in-nies.",
       "lostKey": "Magna li titlef iċ-ċavetta tagħha ma tistax terġa’ tikseb ir-rekord tagħha. Tiġi diskonnessa u konnessa mill-ġdid bħala kompjuter ġdid. Ir-rotazzjoni taċ-ċavetta, min-naħa l-oħra, hija tranżazzjoni waħda ffirmata miċ-ċavetta l-qadima u miċ-ċavetta l-ġdida."
     },
     "descriptor": {

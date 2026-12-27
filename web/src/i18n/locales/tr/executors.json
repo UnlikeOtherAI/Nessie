@@ -87,7 +87,7 @@
       "heading": "Bağlanmak bir makineyi kanıtlar, bir kişi onaylar",
       "twoSided": "Bağlanmak iki taraflı bir kanıttır. Nessie Computer, Nessie’den on dakika geçerli ve bir kez çalışan sekiz haneli bir eşleştirme kodu ister; Nessie yalnızca o denemeyi bulmak için gereken şeyi saklar. Kodun süresinin dolması, önceden eşleştirilmiş bir bilgisayarın bağlantısını kesmez.",
       "machine": "Makinede Nessie Computer bir Ed25519 anahtar çifti üretir, bunu yalnızca sahibinin erişebildiği, işletim sistemince korunan depolamada tutar ve herhangi bir ağ çağrısı yapmadan <em>önce</em> tam imzalı isteği diske yazar — böylece kaybolan bir yanıt, sessizce iki kez bağlanmak yerine aynı hazırlanmış anahtarla yeniden denenebilir. Nessie, ortak anahtarı ve parmak izini saklar. Özel anahtarı asla saklamaz.",
-      "confirm": "Açın <strong>Ekleyin bir computer</strong> içinde <strong>Computers</strong>, veya follow <strong>Açın Nessie içiçinde finish</strong> şuradan app. Enter code ve check computer ve ekip shown before connecting.",
+      "confirm": "<strong>Bilgisayarlar</strong> bölümünde <strong>Bilgisayar ekle</strong> seçeneğini veya uygulamada <strong>Tamamlamak için Nessie’yi aç</strong> seçeneğini kullanın. Kodu girin ve bağlanmadan önce ekranda gösterilen bilgisayarı ve ekibi kontrol edin. Paylaşım başarısız olursa kişileri yeniden seçmeden tekrar deneyebilirsiniz.",
       "lostKey": "Anahtarını kaybeden bir makine, kaydını geri alamaz. Bağlantısı kesilir ve yeni bir bilgisayar olarak yeniden bağlanır. Anahtar döndürme ise buna karşılık, hem eski hem yeni anahtarla imzalanmış tek bir işlemdir."
     },
     "descriptor": {

@@ -4,12 +4,12 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkPendingSetup } from './pending-setup.mjs'
 
 /**
  * Pictures of the Computers home and the Add-a-computer flow over mock data,
  * in both states a person can be in (nothing of their own yet; some set up),
- * at 1280 and 390 px. A design-approval suite: it asserts only that each
- * screen rendered without a page error and that its headline is on screen.
+ * at 1280 and 390 px. Exercise the setup actions at each width too.
  */
 // `COMPUTERS_HOME_SCREENSHOTS` keeps a before/after pair apart, for example under the ignored `.artifacts/`.
 const output = resolve(REPO_ROOT, process.env.COMPUTERS_HOME_SCREENSHOTS ?? 'e2e/screenshots/computers-home')
@@ -150,6 +150,7 @@ try {
       await page.screenshot({ path: resolve(output, `flow-failure-${width}.png`) })
       throw error
     })
+    await checkPendingSetup(page, ADMIN_URL)
     assert.deepEqual(errors, [])
     await context.close()
   }

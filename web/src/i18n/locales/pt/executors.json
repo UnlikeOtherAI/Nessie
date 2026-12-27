@@ -87,7 +87,7 @@
       "heading": "Ligar prova uma máquina, e uma pessoa confirma-a",
       "twoSided": "Ligar é uma prova de dois lados. O Nessie Computer pede ao Nessie um código de emparelhamento de oito dígitos, que dura dez minutos e funciona uma vez; o Nessie guarda apenas o necessário para encontrar essa tentativa. A expiração do código não desliga um computador que já está emparelhado.",
       "machine": "Na máquina, o Nessie Computer gera um par de chaves Ed25519, guarda-o num armazenamento protegido pelo sistema operativo e acessível só ao proprietário, e escreve no disco o pedido assinado exato <em>antes</em> de fazer qualquer chamada de rede — assim, uma resposta perdida pode ser repetida com a mesma chave preparada, em vez de ligar duas vezes em silêncio. O Nessie guarda a chave pública e a sua impressão digital. Nunca guarda a chave privada.",
-      "confirm": "Abra <strong>Adicionar um computador</strong> em <strong>Computadores</strong> ou siga <strong>Abrir o Nessie para concluir</strong> no aplicativo. Informe o código e confira o computador e a equipe mostrados antes de conectar.",
+      "confirm": "Abra <strong>Adicionar um computador</strong> em <strong>Computadores</strong> ou siga <strong>Abrir o Nessie para concluir</strong> no aplicativo. Informe o código e confira o computador e a equipe mostrados antes de conectar. Se o compartilhamento falhar, você pode tentar de novo sem selecionar as pessoas outra vez.",
       "lostKey": "Uma máquina que perde a sua chave não consegue recuperar o seu registo. É desligada e volta a ligar-se como um computador novo. A rotação de chaves, em contrapartida, é uma única transação assinada pela chave antiga e pela nova."
     },
     "descriptor": {
