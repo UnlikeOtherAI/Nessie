@@ -94,7 +94,7 @@
         "Kui <strong>Automatic team access after sign-in</strong> ilmub jaotises <strong>Admin</strong> → <strong>People</strong>, saad kinnitatud ettevõtte e-posti domeeni abil lisada inimesi meeskondadesse nende sisselogimisel."
       ],
       "steps": [
-        "Organisatsiooni administraatorina vajuta <strong>Add a domain</strong> ja sisesta domeen, mida sinu organisatsioon kontrollib.",
+        "Organisatsiooni administraatorina sisestage oma organisatsiooni hallatav meilidomeen, näiteks example.com. Valige <strong>Lisa domeen</strong>.",
         "Lisa Nessie antud TXT-kirje oma DNS-i. Vajuta <strong>Check DNS now</strong> ja kontrolli seejärel uuesti vähemalt kümne minuti pärast.",
         "Vali <strong>Teams to add people to</strong>. Lülita sisse <strong>Add people from [domain] automatically</strong> ja kinnita valikuga <strong>Turn on and add people</strong>."
       ],

@@ -1485,6 +1485,7 @@
     "addDomainTitle": "Aggiungi dominio",
     "emailDomain": "Dominio email",
     "domainRequired": "Inserisci un dominio email.",
+    "domainInvalid": "Inserisci un dominio email completo controllato dalla tua organizzazione, ad esempio example.com.",
     "adding": "Aggiunta…",
     "domains": "Domini",
     "noDomains": "Nessun dominio",

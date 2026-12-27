@@ -94,7 +94,7 @@
         "Wenn unter <strong>Admin</strong> → <strong>Personen</strong> die Option <strong>Automatischer Teamzugriff nach Anmeldung</strong> erscheint, können Sie über eine bestätigte Firmen-E-Mail-Domain Personen bei der Anmeldung automatisch zu Teams hinzufügen."
       ],
       "steps": [
-        "Wählen Sie als Organisationsadministrator <strong>Domain hinzufügen</strong> und geben Sie eine Domain ein, die Ihrer Organisation gehört.",
+        "Geben Sie als Administrator Ihrer Organisation eine E-Mail-Domain ein, die Ihre Organisation verwaltet, etwa example.com. Wählen Sie <strong>Domain hinzufügen</strong>.",
         "Fügen Sie den von Nessie bereitgestellten TXT-Eintrag zu Ihrem DNS hinzu. Wählen Sie <strong>DNS jetzt prüfen</strong> und prüfen Sie es frühestens zehn Minuten später erneut.",
         "Wählen Sie <strong>Teams, zu denen Personen hinzugefügt werden sollen</strong>. Aktivieren Sie <strong>Personen von [domain] automatisch hinzufügen</strong> und bestätigen Sie mit <strong>Aktivieren und Personen hinzufügen</strong>."
       ],

@@ -1,5 +1,16 @@
 # Member management browser evaluation
 
+In `/e2e/form-validation-settings/index.html?surface=automatic`, submit
+an empty email domain. Check that the field is required and no request
+is made. Submit `non-domain`, an email address, `co.uk` and a personal
+email provider in turn. Each refused name should stay in the field with
+a linked explanation. Correct it to `Studio.Example.test` and check that
+`studio.example.test` is waiting for DNS. This fixture holds all data
+in memory and makes no DNS requests. On iOS and Android, simulate a
+400 `AUTOMATIC_MEMBERSHIP_DOMAIN_REJECTED` response under People →
+Automatic team access after sign-in. Editing the value should clear the
+field error, and a successful submission should reload the domain list.
+
 Open `/e2e/member-management/index.html?signedIn&scope=team&fail=organization-read`
 and repeat with `fail=teams-read`. The first visit reports a problem loading
 organisation access. The second names the team list. At 390 and 1280 px, the

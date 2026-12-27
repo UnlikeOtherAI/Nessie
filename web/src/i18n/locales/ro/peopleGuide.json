@@ -94,7 +94,7 @@
         "Dacă <strong>Accesul automat al echipei după conectare</strong> apare sub <strong>Admin</strong> → <strong>People</strong>, puteți utiliza un domeniu de e-mail verificat al companiei pentru a adăuga persoane la echipe atunci când se conectează."
       ],
       "steps": [
-        "Ca administrator de organizație, apăsați <strong>Adăugați un domeniu</strong> și introduceți un domeniu controlat de organizația dvs.",
+        "Ca administrator al organizației, introdu un domeniu de e-mail pe care organizația îl controlează, de exemplu example.com. Alege <strong>Adaugă un domeniu</strong>.",
         "Adaugă înregistrarea TXT pe care ți-o oferă Nessie la DNS-ul tău. Apăsați <strong>Verificați DNS acum</strong>, apoi verificați din nou cel puțin zece minute mai târziu.",
         "Alegeți <strong>Teams pentru a adăuga persoane la </strong>. Activați <strong>Adăugați automat persoane de pe [domeniu]</strong> și confirmați cu <strong>Activați și adăugați persoane</strong>."
       ],

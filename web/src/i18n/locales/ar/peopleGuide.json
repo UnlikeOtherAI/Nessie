@@ -94,7 +94,7 @@
         "إذا ظهر <strong>Automatic team access after sign-in</strong> تحت <strong>Admin</strong> → <strong>People</strong>، يمكنك استخدام نطاق بريد إلكتروني للشركة موثّق لإضافة الأشخاص إلى الفرق عند تسجيل دخولهم."
       ],
       "steps": [
-        "بصفتك مدير مؤسسية، اضغط <strong>Add a domain</strong> وأدخل نطاقًا تتحكم فيه مؤسستك.",
+        "بصفتك مشرفًا على المؤسسة، أدخل نطاق البريد الإلكتروني الذي تتحكم فيه مؤسستك، مثل example.com، ثم اختر <strong>إضافة نطاق</strong>.",
         "أضف سجل TXT الذي يمنيه Nessie إلى DNS الخاص بك. اضغط <strong>Check DNS now</strong>، ثم تحقق مرة أخرى بعد عشر دقائق على الأقل.",
         "اختر <strong>Teams to add people to</strong>. فعّل <strong>Add people from [domain] automatically</strong> وأكد باستخدام <strong>Turn on and add people</strong>."
       ],

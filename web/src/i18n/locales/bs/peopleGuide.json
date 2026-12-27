@@ -94,7 +94,7 @@
         "Ako se pod <strong>Admin</strong> → <strong>Ljudi</strong> pojavi <strong>Automatski pristup timu nakon prijave</strong>, možete koristiti potvrđeni domen kompanijske e-pošte da dodate ljude u timove kada se prijave."
       ],
       "steps": [
-        "Kao administrator organizacije pritisnite <strong>Dodaj domen</strong> i unesite domen kojim vaša organizacija upravlja.",
+        "Kao administrator organizacije unesite domenu e-pošte koju vaša organizacija kontroliše, npr. example.com. Odaberite <strong>Dodaj domenu</strong>.",
         "Dodajte TXT zapis koji vam Nessie da u svoj DNS. Pritisnite <strong>Provjeri DNS sada</strong>, pa provjerite ponovo najmanje deset minuta kasnije.",
         "Izaberite <strong>Timovi u koje treba dodati ljude</strong>. Uključite <strong>Automatski dodaj ljude s domena [domain]</strong> i potvrdite s <strong>Uključi i dodaj ljude</strong>."
       ],

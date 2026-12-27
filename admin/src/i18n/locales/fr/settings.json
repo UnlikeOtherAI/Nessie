@@ -1485,6 +1485,7 @@
     "addDomainTitle": "Ajouter un domaine",
     "emailDomain": "Domaine e-mail",
     "domainRequired": "Saisissez un domaine e-mail.",
+    "domainInvalid": "Saisissez un nom de domaine de messagerie complet que votre organisation contrôle, comme example.com.",
     "adding": "Ajout…",
     "domains": "Domaines",
     "noDomains": "Aucun domaine",

@@ -94,7 +94,7 @@
         "Om <strong>Automatisk teamåtkomst efter inloggning</strong> visas under <strong>Admin</strong> → <strong>Personer</strong> kan du använda en verifierad företags-e-postdomän för att lägga till personer i team när de loggar in."
       ],
       "steps": [
-        "Som organisationsadministratör trycker du på <strong>Lägg till en domän</strong> och anger en domän som organisationen kontrollerar.",
+        "Ange som administratör en e-postdomän som organisationen kontrollerar, till exempel example.com. Välj <strong>Lägg till en domän</strong>.",
         "Lägg till TXT-posten som Nessie ger dig i DNS. Tryck på <strong>Kontrollera DNS nu</strong> och kontrollera sedan igen minst tio minuter senare.",
         "Välj <strong>Team att lägga till personer i</strong>. Slå på <strong>Lägg till personer från [domän] automatiskt</strong> och bekräfta med <strong>Slå på och lägg till personer</strong>."
       ],

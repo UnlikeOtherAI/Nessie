@@ -94,7 +94,7 @@
         "Jekk <strong>Aċċess awtomatiku għat-tim wara d-dħul</strong> tidher taħt <strong>Amministrazzjoni</strong> → <strong>Nies</strong>, tista’ tuża dominju tal-email tal-kumpanija verifikat biex iżżid nies mat-timijiet meta jidħlu."
       ],
       "steps": [
-        "Bħala amministratur tal-organizzazzjoni, agħfas <strong>Żid dominju</strong> u daħħal dominju li tikkontrolla l-organizzazzjoni tiegħek.",
+        "Bħala amministratur tal-organizzazzjoni, daħħal dominju tal-email li tikkontrolla l-organizzazzjoni tiegħek, bħal example.com. Agħżel <strong>Żid dominju</strong>.",
         "Żid ir-rekord TXT li tagħtik Nessie mad-DNS tiegħek. Agħfas <strong>Iċċekkja d-DNS issa</strong>, imbagħad erġa’ ċċekkja mill-inqas għaxar minuti wara.",
         "Agħżel <strong>Timijiet fejn iżżid in-nies</strong>. Ixgħel <strong>Żid in-nies minn [domain] awtomatikament</strong> u kkonferma b’<strong>Ixgħel u żid in-nies</strong>."
       ],

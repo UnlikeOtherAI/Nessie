@@ -94,7 +94,7 @@
         "Якщо в розділі <strong>Admin</strong> → <strong>People</strong> з’являється <strong>Automatic team access after sign-in</strong>, можна використовувати перевірений домен робочої електронної пошти, щоб додавати людей до команд після входу."
       ],
       "steps": [
-        "Як адміністратор організації натисніть <strong>Add a domain</strong> і введіть домен, яким керує ваша організація.",
+        "Як адміністратор організації введіть поштовий домен, яким вона керує, наприклад example.com. Виберіть <strong>Додати домен</strong>.",
         "Додайте TXT-запис, який надає Nessie, до свого DNS. Натисніть <strong>Check DNS now</strong>, а потім перевірте ще раз щонайменше через десять хвилин.",
         "Виберіть <strong>Teams to add people to</strong>. Увімкніть <strong>Add people from [domain] automatically</strong> і підтвердьте кнопкою <strong>Turn on and add people</strong>."
       ],

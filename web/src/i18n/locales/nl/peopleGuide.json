@@ -94,7 +94,7 @@
         "Verschijnt onder <strong>Admin</strong> → <strong>Mensen</strong> <strong>Automatische teamtoegang na inloggen</strong>, dan kun je een geverifieerd bedrijfs-e-maildomein gebruiken om mensen bij het inloggen aan teams toe te voegen."
       ],
       "steps": [
-        "Druk als organisatiebeheerder op <strong>Domein toevoegen</strong> en voer een domein in dat je organisatie beheert.",
+        "Voer als beheerder een e-maildomein in dat je organisatie beheert, bijvoorbeeld example.com. Kies <strong>Domein toevoegen</strong>.",
         "Voeg het TXT-record dat Nessie geeft toe aan je DNS. Druk op <strong>DNS nu controleren</strong> en controleer minstens tien minuten later opnieuw.",
         "Kies <strong>Teams waaraan mensen worden toegevoegd</strong>. Schakel <strong>Mensen van [domain] automatisch toevoegen</strong> in en bevestig met <strong>Inschakelen en mensen toevoegen</strong>."
       ],

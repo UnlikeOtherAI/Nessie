@@ -94,7 +94,7 @@
         "Ha a <strong>Automatikus csapathozzáférés bejelentkezés után</strong> megjelenik az <strong>Admin</strong> → <strong>Személyek</strong> alatt, igazolt vállalati e-mail-tartomány használatával hozzáadhatsz személyeket a csapatokhoz, amikor bejelentkeznek."
       ],
       "steps": [
-        "Szervezeti adminisztrátorként nyomd meg a <strong>Tartomány hozzáadása</strong> gombot, és adj meg egy, a szervezeted által kezelt tartományt.",
+        "Szervezeti rendszergazdaként adjon meg egy, a szervezete által kezelt e-mail-tartományt, például example.com. Válassza a <strong>Tartomány hozzáadása</strong> lehetőséget.",
         "Add hozzá a Nessie által megadott TXT-rekordot a DNS-edhez. Nyomd meg a <strong>DNS ellenőrzése most</strong> gombot, majd legalább tíz perccel később ellenőrizd újra.",
         "Válaszd ki a <strong>Csapatok, amelyekhez személyeket adunk</strong> lehetőséget. Kapcsold be a <strong>Személyek automatikus hozzáadása a [domain] tartományból</strong> beállítást, majd erősítsd meg a <strong>Bekapcsolás és személyek hozzáadása</strong> gombbal."
       ],

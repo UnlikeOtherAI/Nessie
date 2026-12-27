@@ -94,7 +94,7 @@
         "Si <strong>Automatic team access after sign-in</strong> apparaît sous <strong>Admin</strong> → <strong>People</strong>, vous pouvez utiliser un domaine e-mail d'entreprise vérifié pour ajouter des personnes aux équipes lorsqu'elles se connectent."
       ],
       "steps": [
-        "En tant qu'administrateur d'organisation, appuyez sur <strong>Add a domain</strong> et entrez un domaine que votre organisation contrôle.",
+        "En tant qu’administrateur, saisissez un domaine de messagerie que votre organisation contrôle, comme example.com. Sélectionnez <strong>Ajouter un domaine</strong>.",
         "Ajoutez l'enregistrement TXT que Nessie vous donne à votre DNS. Appuyez sur <strong>Check DNS now</strong>, puis vérifiez à nouveau au moins dix minutes plus tard.",
         "Choisissez <strong>Teams to add people to</strong>. Activez <strong>Add people from [domain] automatically</strong> et confirmez avec <strong>Turn on and add people</strong>."
       ],

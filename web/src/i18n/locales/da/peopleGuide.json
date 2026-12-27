@@ -94,7 +94,7 @@
         "Hvis <strong>Automatisk teamadgang efter login</strong> vises under <strong>Admin</strong> → <strong>Personer</strong>, kan du bruge et bekræftet virksomheds-maildomæne til at føje personer til teams, når de logger ind."
       ],
       "steps": [
-        "Som organisationsadministrator skal du trykke på <strong>Tilføj et domæne</strong> og indtaste et domæne, som din organisation kontrollerer.",
+        "Som administrator skal du indtaste et maildomæne, som organisationen styrer, f.eks. example.com. Vælg <strong>Tilføj et domæne</strong>.",
         "Tilføj den TXT-post, Nessie giver dig, til din DNS. Tryk på <strong>Kontrollér DNS nu</strong>, og kontrollér igen mindst ti minutter senere.",
         "Vælg <strong>Teams, der skal føjes personer til</strong>. Slå <strong>Føj automatisk personer fra [domæne] til</strong> til, og bekræft med <strong>Slå til, og føj personer til</strong>."
       ],

@@ -94,7 +94,7 @@
         "यदि <strong>Admin</strong> → <strong>People</strong> में <strong>Automatic team access after sign-in</strong> दिखे, तो सत्यापित कंपनी ईमेल डोमेन से साइन-इन करते समय लोगों को टीम में जोड़ सकते हैं।"
       ],
       "steps": [
-        "संगठन एडमिन के रूप में <strong>Add a domain</strong> दबाएँ और ऐसा डोमेन दर्ज करें जिसे आपका संगठन नियंत्रित करता है।",
+        "संगठन के एडमिन के तौर पर वह ईमेल डोमेन दर्ज करें जिसे आपका संगठन नियंत्रित करता है, जैसे example.com। <strong>डोमेन जोड़ें</strong> चुनें।",
         "Nessie द्वारा दिया TXT रिकॉर्ड अपने DNS में जोड़ें। <strong>Check DNS now</strong> दबाएँ और कम-से-कम दस मिनट बाद फिर जाँचें।",
         "<strong>Teams to add people to</strong> चुनें। <strong>Add people from [domain] automatically</strong> चालू करें और <strong>Turn on and add people</strong> से पुष्टि करें।"
       ],

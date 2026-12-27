@@ -13,7 +13,8 @@
 
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { AutomaticMembershipDomainRecord } from '@nessie/schemas'
+import { ApiClientError } from '@nessie/client-core'
+import { CreateAutomaticMembershipDomainSchema, type AutomaticMembershipDomainRecord } from '@nessie/schemas'
 
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
@@ -80,17 +81,22 @@ export function useAutomaticRules(scope: AutomaticMembershipScope, teamId?: stri
 
   const submitDomain = (event?: React.FormEvent) => {
     event?.preventDefault()
+    if (pending || !query.isSuccess || !query.data.permissions.manageDomains) return
     const domain = domainInput.trim()
-    if (domain.length === 0) {
-      setDomainError(t('automaticMembership.domainRequired'))
+    setError(null)
+    if (!CreateAutomaticMembershipDomainSchema.safeParse({ domain }).success) {
+      setDomainError(t(domain ? 'automaticMembership.domainInvalid' : 'automaticMembership.domainRequired'))
       return
     }
     setDomainError(undefined)
-    setError(null)
     void addDomain
       .mutateAsync({ domain })
       .then(() => setDomainInput(''))
-      .catch((cause: unknown) => setError(formErrorMessage(cause, t('automaticMembership.actionFailed'))))
+      .catch((cause: unknown) => {
+        if (cause instanceof ApiClientError && cause.code === 'AUTOMATIC_MEMBERSHIP_DOMAIN_REJECTED') {
+          setDomainError(t('automaticMembership.domainInvalid'))
+        } else setError(formErrorMessage(cause, t('automaticMembership.actionFailed')))
+      })
   }
 
   return { t, query, domainInput, setDomainInput, error, setError, domainError, setDomainError, pendingRevoke,
