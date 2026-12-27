@@ -72,6 +72,7 @@ export const listApprovalRequests = async (
     status?: string
     action?: string
     agentId?: string
+    todoTemplateId?: string
     channelId?: string
     cursor?: string
     direction?: PaginationDirection
@@ -79,9 +80,16 @@ export const listApprovalRequests = async (
   },
 ) => {
   const limit = resolvePageLimit(filters?.limit)
+  const conditions = [approvalVisibilityWhere(actorContext)]
+  // Find this proposal inside the reader's ordinary audience before counting
+  // or paging. Other approval types also carry template IDs.
+  if (filters?.todoTemplateId) conditions.push({
+    action: APPROVAL_ACTIONS.agentTodoTemplatePublish,
+    context: { path: ['templateId'], equals: filters.todoTemplateId },
+  })
   const where: Record<string, unknown> = {
     organizationId: actorContext.tenant.organizationId,
-    AND: [approvalVisibilityWhere(actorContext)],
+    AND: conditions,
   }
   if (filters?.status) where['status'] = filters.status
   if (filters?.action) where['action'] = filters.action === APPROVAL_ACTIONS.knowledgePagePublish

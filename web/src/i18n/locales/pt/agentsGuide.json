@@ -611,7 +611,7 @@
       "<strong>Editar</strong> altera o modelo. Guarda enquanto escreve. <strong>Arquivar</strong> retira-o. Se aparecer uma versão mais recente, reveja-a antes de continuar a editar. Pode repetir um passo e marcar cada repetição como concluída em separado.",
       "<strong>Repetir de acordo com um agendamento</strong> executa-o a cada certo número de horas. Escolha o <strong>Canal</strong> e <strong>A cada (horas)</strong>, depois carregue em <strong>Criar agendamento</strong>. Os proprietários e administradores da organização podem fazer isto. Verifique o canal selecionado. Para um intervalo de 90 minutos, introduza 1,5 horas.",
       "Só os proprietários e administradores da organização podem gerir modelos partilhados. Os seus modelos privados são seus para alterar.",
-      "Um agente pode propor um modelo partilhado. Mostra <strong>proposto pelo agente</strong> e <strong>a aguardar aprovação</strong> até um administrador responder ao cartão na conversa. Um modelo que proponha para o seu trabalho privado pode ser usado de imediato. Escolha «Abrir tarefas» no cartão para rever o rascunho antes de responder."
+      "Um agente pode propor um modelo partilhado. Mostra <strong>proposto pelo agente</strong> e <strong>a aguardar aprovação</strong> até um administrador responder ao cartão na conversa. Um modelo que proponha para o seu trabalho privado pode ser usado de imediato. Escolha «Abrir tarefas» no cartão para rever o rascunho antes de responder. Ao editar ou arquivar o rascunho, o estado da revisão anterior deixa de aparecer."
     ]
   },
   "phoneApps": {

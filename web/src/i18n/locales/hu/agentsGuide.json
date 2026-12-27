@@ -611,7 +611,7 @@
       "A <strong>Szerkesztés</strong> a sablont módosítja. Gépelés közben automatikusan mentődik. Az <strong>Archiválás</strong> visszavonja. Ha újabb verzió jelenik meg, nézze át, mielőtt folytatja a szerkesztést. Egy lépést megismételhet, és minden ismétlést külön jelölhet késznek.",
       "Az <strong>Ismétlés ütemezéssel</strong> a sablon bizonyos óránként fut le. Válassza a <strong>Csatornát</strong> és a <strong>Gyakoriság (órában)</strong> mezőt, majd nyomja meg az <strong>Ütemezés létrehozása</strong> gombot. Ezt szervezettulajdonosok és rendszergazdák tehetik meg. Ellenőrizze a kiválasztott csatornát. 90 perces időközhöz adjon meg 1,5 órát.",
       "Megosztott sablonokat csak szervezettulajdonosok és rendszergazdák kezelhetnek. Az Ön privát sablonjait Ön módosíthatja.",
-      "Egy ügynök megosztott sablont javasolhat. Ez a <strong>az ügynök javasolta</strong> és a <strong>jóváhagyásra vár</strong> jelölést mutatja, amíg egy rendszergazda nem válaszol a kártyára a beszélgetésben. Az ügynök által az Ön privát munkájához javasolt sablon azonnal használható. Válaszadás előtt a kártyán a „Teendők megnyitása” lehetőséggel nézheti át a tervezetet."
+      "Egy ügynök megosztott sablont javasolhat. Ez a <strong>az ügynök javasolta</strong> és a <strong>jóváhagyásra vár</strong> jelölést mutatja, amíg egy rendszergazda nem válaszol a kártyára a beszélgetésben. Az ügynök által az Ön privát munkájához javasolt sablon azonnal használható. Válaszadás előtt a kártyán a „Teendők megnyitása” lehetőséggel nézheti át a tervezetet. A piszkozat szerkesztésekor vagy archiválásakor eltűnik az előző ellenőrzés állapota."
     ]
   },
   "phoneApps": {

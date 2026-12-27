@@ -611,7 +611,7 @@
       "<strong>Edit</strong> mengubah templat. Perubahan tersimpan saat Anda mengetik. <strong>Arsipkan</strong> menonaktifkannya. Jika versi yang lebih baru muncul, tinjau versi tersebut sebelum melanjutkan penyuntingan. Anda dapat mengulang langkah dan menandai setiap pengulangan sebagai selesai secara terpisah.",
       "<strong>Ulangi sesuai jadwal</strong> menjalankannya setiap sekian jam. Pilih <strong>Kanal</strong> dan <strong>Setiap (jam)</strong>, lalu tekan <strong>Buat jadwal</strong>. Pemilik dan admin organisasi dapat melakukan ini. Periksa saluran yang dipilih. Untuk interval 90 menit, masukkan 1,5 jam.",
       "Hanya pemilik dan admin organisasi yang dapat mengelola templat bersama. Templat pribadi Anda boleh Anda ubah.",
-      "Agen dapat mengusulkan templat bersama. Templat itu menampilkan <strong>diusulkan oleh agen</strong> dan <strong>menunggu persetujuan</strong> sampai admin menjawab kartu di percakapan. Templat yang diusulkannya untuk pekerjaan pribadi Anda dapat langsung dipakai. Pilih “Buka tugas” pada kartu untuk meninjau draf sebelum menjawab."
+      "Agen dapat mengusulkan templat bersama. Templat itu menampilkan <strong>diusulkan oleh agen</strong> dan <strong>menunggu persetujuan</strong> sampai admin menjawab kartu di percakapan. Templat yang diusulkannya untuk pekerjaan pribadi Anda dapat langsung dipakai. Pilih “Buka tugas” pada kartu untuk meninjau draf sebelum menjawab. Setelah Anda mengedit atau mengarsipkan draf, status peninjauan sebelumnya tidak lagi ditampilkan."
     ]
   },
   "phoneApps": {

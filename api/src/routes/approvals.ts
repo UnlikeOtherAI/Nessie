@@ -1,5 +1,6 @@
 import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
+import { z } from 'zod'
 
 import { ApprovalRequestRecordSchema, ResolveApprovalBodySchema } from '../contracts/approvals.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -15,6 +16,8 @@ import { applyPreparedDeepCrmDisplay, projectDeepCrmApprovalDisplays } from '../
 import { APPROVAL_RESOLVE_ERROR_MAP } from '../services/approval-resolve-errors.js'
 import { announceApprovalResolution, approvalEffects } from '../services/approval-resolution-runtime.js'
 
+const approvalListQuery = scalarQuery.and(z.object({ todoTemplateId: z.string().uuid().optional() }))
+
 export const registerApprovalRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, realtimeHub, requireActorContext } = deps
   const effects = approvalEffects(deps, app.log)
@@ -24,10 +27,12 @@ export const registerApprovalRoutes = (app: FastifyInstance, deps: RouteDeps): v
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const query = scalarQuery.parse(request.query)
+    const query = parseInput(approvalListQuery, request.query, reply, 'query')
+    if (!query) return reply
     const result = await listApprovalRequests(prisma, actorContext, {
       status: query['status'],
       agentId: query['agentId'],
+      todoTemplateId: query.todoTemplateId,
       channelId: query['channelId'],
       cursor: query['cursor'],
       direction: query['direction'] === 'backward' ? 'backward' : 'forward',

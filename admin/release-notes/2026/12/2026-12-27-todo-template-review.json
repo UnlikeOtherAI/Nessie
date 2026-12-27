@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Show the review status of the current to-do template",
+  "changes": [
+    "A shared template keeps its review status even after newer requests arrive. Editing or archiving the draft clears the old status."
+  ]
+}

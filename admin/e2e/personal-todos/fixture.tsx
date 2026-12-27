@@ -8,6 +8,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AgentsPage } from '../../src/pages/AgentsPage'
 import { createReadQueryCache } from '../../src/lib/read-query-cache'
+import { proposalReview } from './template-review-fixture'
 import { deniedReadFamilies } from '../../src/providers/read-cache-policy'
 import { AgentDetailPage } from '../../src/pages/AgentDetailPage'
 import { AgentTodoDetailPage } from '../../src/pages/AgentTodoDetailPage'
@@ -36,7 +37,8 @@ const appRelease = persona === 'app-release-agent'
 const detailMissing = new URLSearchParams(location.search).get('detail') === 'missing'
 const detailFailsOnce = new URLSearchParams(location.search).get('detail') === 'fails-once'
 let detailReadFailures = 0
-const storageKey = `todo-table-evaluation:v2:${persona}`
+const proposal = persona === 'admin' ? new URLSearchParams(location.search).get('proposal') : null
+const storageKey = `todo-table-evaluation:v2:${persona}${proposal ? ':' + proposal : ''}`
 const visibility = persona === 'admin' ? 'team' : 'private'
 const scheduleRetry = new URLSearchParams(location.search).get('schedule') === 'retry'
 let scheduleFailed = false
@@ -132,6 +134,10 @@ const seedStore = (): Store => {
   // Enough rows to exercise all four shared page sizes and multiple cursor hops.
   for (let index = 1; index <= 64; index += 1) todos.push(makeTodo(index, `Fixture to-do ${String(index).padStart(3, '0')}`))
   for (let index = 101; index <= 148; index += 1) templates.push(makeTemplate(index, `Fixture template ${String(index - 100).padStart(3, '0')}`, userId))
+  if (proposal) Object.assign(templates[0]!, {
+    name: 'A draft for review', status: 'draft', authorType: 'agent', createdByUserId: null,
+    proposedByRunId: activeRunId, version: 1,
+  })
 
   const snapshotTodoId = '88888888-8888-4888-8888-888888888888'
   todos.unshift({
@@ -229,6 +235,9 @@ const hostedModel = { displayName: 'Fixture model', model: 'fixture-model', prov
 const client = {
   get: async (path: string) => {
     requests.push(`GET ${path}`)
+    if (path.startsWith('/api/v1/workflows/approvals?')) {
+      return proposalReview(path, proposal, { agentId, organizationId, teamId: makeUuid(951), templateId: makeUuid(101) })
+    }
     if (path === '/api/v1/agents?scope=all' || path === '/api/v1/agents') return [agent]
     if (path === `/api/v1/agents/${agentId}`) {
       if (detailMissing) throw new ApiClientError('Agent not found', 'AGENT_NOT_FOUND', 404)

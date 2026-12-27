@@ -172,6 +172,20 @@ with a one-second duration and `none` under reduced motion; page errors, console
 errors and unhandled boundary requests are empty. This fixture does not prove a
 live model records running statuses correctly.
 
+## Approval status on a shared draft
+
+The template detail reads `GET /api/v1/workflows/approvals` with `agentId`,
+`todoTemplateId` and `limit=1`. The server applies the template ID and
+`agent.todo_template.publish` action inside the existing approval audience
+before counting and paging. The reader must have access to the proposal.
+The conversation card remains the only place to answer it.
+
+Open the shared draft with more than 50 newer, unrelated approvals. Check
+the status on web, iOS and Android. Edit the draft or archive it. The old
+request no longer describes the version on screen. In the personal-todos
+fixture, use `?persona=admin&proposal=pending` and `&proposal=rejected`.
+Open **A draft for review** and check that another revision clears the badge.
+
 ## Repeated template steps
 
 Create a private template with one step titled `New 1`. Reopen it, add a

@@ -289,28 +289,39 @@ private struct AdminAgentTemplateView: View {
     }
   }
 
-  private var overview: some View {
-    AdminAgentLoad(session: session, path: "/api/v1/workflows/approvals?limit=50", quiet: true) { answer in
-      let proposal = answer["data"].items.first {
-        $0["action"].text == "agent.todo_template.publish"
-          && $0["context"]["templateId"].text == template.id
-      }?["status"].text
-      NessieSection {
-        NessieListRow(
-          AdminAgentWords.adminCount("agents.todos.templates.stepCount", template["steps"].items.count),
-          subtitle: AdminAgentWords.joined(
-            [
-              AdminAgentTodoRules.visibility(template["visibility"].text), template["description"].text,
-              template["authorType"].text == "agent"
-                ? adminText("agents.todos.templates.proposedByAgent") : nil,
-              proposal == "rejected" ? adminText("agents.todos.templates.rejected") : nil,
-              proposal == "pending" ? adminText("agents.todos.templates.awaitingApproval") : nil,
-            ], "\n"),
-          leading: .icon(.copy),
-          accessory: .pill(
-            adminText("agents.todos.templateStatus." + status), tone: AdminAgentTodoRules.tone(status)),
-          subtitleLines: 12)
+  @ViewBuilder private var overview: some View {
+    if status == "draft", template["authorType"].text == "agent" {
+      let path = "/api/v1/workflows/approvals?agentId=" + AdminAgentPath.part(rules.agent.id)
+        + "&todoTemplateId=" + AdminAgentPath.part(template.id) + "&limit=1"
+      AdminAgentLoad(session: session, path: path) { answer in
+        let proposal = answer["data"].items.first {
+          $0["action"].text == "agent.todo_template.publish" && $0["agentId"].text == rules.agent.id
+            && $0["context"]["templateId"].text == template.id && template["version"].count > 0
+            && $0["context"]["version"] == template["version"]
+        }
+        summary(proposal?["status"].text)
       }
+    } else {
+      summary(nil)
+    }
+  }
+
+  private func summary(_ proposal: String?) -> some View {
+    NessieSection {
+      NessieListRow(
+        AdminAgentWords.adminCount("agents.todos.templates.stepCount", template["steps"].items.count),
+        subtitle: AdminAgentWords.joined(
+          [
+            AdminAgentTodoRules.visibility(template["visibility"].text), template["description"].text,
+            template["authorType"].text == "agent"
+              ? adminText("agents.todos.templates.proposedByAgent") : nil,
+            proposal == "rejected" ? adminText("agents.todos.templates.rejected") : nil,
+            proposal == "pending" ? adminText("agents.todos.templates.awaitingApproval") : nil,
+          ], "\n"),
+        leading: .icon(.copy),
+        accessory: .pill(
+          adminText("agents.todos.templateStatus." + status), tone: AdminAgentTodoRules.tone(status)),
+        subtitleLines: 12)
     }
   }
 

@@ -146,6 +146,29 @@ test('a member sees an approval in a private channel they belong to', async () =
   assert.deepEqual(result.data.map((entry) => entry.id), ['private'])
 })
 
+test('a template proposal is scoped to the reader, agent and action before pagination', async () => {
+  const agentId = '00000000-0000-4000-8000-000000000008'
+  const todoTemplateId = '00000000-0000-4000-8000-000000000009'
+  const match = {
+    action: 'agent.todo_template.publish', agentId,
+    context: { templateId: todoTemplateId, version: 1 }, channel: makeChannel({ visibility: 'public' }),
+  }
+  const prisma = makePrisma([
+    ...Array.from({ length: 51 }, (_, i) => makeRow({ ...match, id: String(i), context: { templateId: 'other' } })),
+    makeRow({ ...match, id: 'other-agent', agentId: requesterId }),
+    makeRow({ ...match, id: 'other-action', action: 'send_email' }),
+    makeRow({ ...match, id: 'pinned', requiredApproverUserId: requesterId }),
+    makeRow({ ...match, id: 'sibling', channel: makeScopeChannel({ organizationId, teamId: siblingTeamId }) }),
+    makeRow({ ...match, id: 'mine' }),
+  ])
+  for (const actor of [actorCtx(memberId), actorCtx(ownerId, ['owner'])]) {
+    const result = await listApprovalRequests(prisma, actor, { agentId, todoTemplateId, limit: 1 })
+    assert.deepEqual(result.data.map(row => row.id), ['mine'])
+    assert.equal(result.meta.total, 1)
+    assert.equal(result.meta.hasMore, false)
+  }
+})
+
 test('a member sees an approval in a public channel', async () => {
   const prisma = makePrisma([
     makeRow({ id: 'public', channel: makeChannel({ visibility: 'public' }) }),

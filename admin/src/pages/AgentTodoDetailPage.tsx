@@ -19,7 +19,7 @@ import {
   useUpdateAgentTodoTemplate,
 } from '../facades/agent-todos/hooks'
 import { useChannels } from '../facades/channels/hooks'
-import { useApprovalRequests } from '../facades/approvals/hooks'
+import { useTodoTemplateApprovals } from '../facades/approvals/hooks'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { useToasts } from '../providers/ToastProvider'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
@@ -62,7 +62,8 @@ const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
   const canManageTemplates = isOrganizationAdmin || privateHomeAvailable
   const canManageTemplate = template?.visibility === 'private' || isOrganizationAdmin
   const canSchedule = isOrganizationAdmin && holdsTriggers(agent)
-  const approvals = useApprovalRequests(Boolean(template))
+  const approvals = useTodoTemplateApprovals(agent.id,
+    template?.status === 'draft' && template.authorType === 'agent' ? template.id : undefined)
   const createTemplate = useCreateAgentTodoTemplate()
   const updateTemplate = useUpdateAgentTodoTemplate()
   const archiveTemplate = useArchiveAgentTodoTemplate()
@@ -215,7 +216,7 @@ const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
               onArchive={archive}
               onEdit={() => setEditorMode('template-edit')}
               onRefuseOwnerAction={refuseOwnerAction}
-              proposal={proposalFor(approvals.data, template.id)}
+              proposal={proposalFor(approvals.isSuccess ? approvals.data : undefined, template)}
               template={template}
             />
             {editorMode === 'template-edit' || editorMode === 'create-from-template' ? (
