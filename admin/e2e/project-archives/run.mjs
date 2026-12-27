@@ -14,6 +14,17 @@ try {
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
+    const readArchivedDocument = async () => {
+      const expandProject = page.getByRole('button', { name: 'Expand Website launch sections', exact: true })
+      if (await expandProject.count()) await expandProject.click()
+      await page.locator('a[href="/projects/70000000-0000-4000-8000-000000000001/docs"]').click()
+      const documentRow = page.locator('main > section [data-finder-row="73000000-0000-4000-8000-000000000001"]')
+      await documentRow.getByText('Launch checklist', { exact: true }).click()
+      await page.getByText('All launch files are still available.', { exact: true }).waitFor()
+      assert.equal(await page.getByRole('button', { name: 'New', exact: true }).count(), 0)
+      assert.equal(await page.locator('[contenteditable="true"]').count(), 0)
+      assert.equal(await page.getByRole('textbox').count(), 0)
+    }
     const capture = async (name) => {
       await page.waitForFunction(() => !document.querySelector('.sidebar-menu-collapse:not([data-phase="open"])'))
       await page.evaluate(() => Promise.all(document.getAnimations().filter((animation) =>
@@ -69,6 +80,7 @@ try {
     await page.getByRole('button', { name: 'Archived projects', exact: true }).click()
     await page.getByRole('link', { name: 'Website launch', exact: true }).waitFor()
     assert.equal(await projectMenu.count(), 0)
+    await readArchivedDocument()
     assert.deepEqual(await page.evaluate(() => window.__projectArchivesFixture.writes), [])
     // A confirmed write survives a failed read. The menu must remain usable
     // in both directions without submitting an archive or restore twice.
@@ -97,14 +109,9 @@ try {
     await page.getByTestId('confirm-dialog-confirm').click()
     await page.getByRole('dialog').waitFor({ state: 'hidden' })
     await page.getByRole('button', { name: 'Archived projects', exact: true }).click()
-    const expandProject = page.getByRole('button', { name: 'Expand Website launch sections', exact: true })
-    if (await expandProject.count()) await expandProject.click()
-    await page.locator('a[href="/projects/70000000-0000-4000-8000-000000000001/docs"]').click()
-    await page.locator('main > section').getByText('Launch checklist', { exact: true }).first().dblclick()
-    await page.getByText('All launch files are still available.', { exact: true }).waitFor()
-    assert.equal(await page.getByRole('button', { name: 'New', exact: true }).count(), 0)
-    assert.equal(await page.locator('[contenteditable="true"]').count(), 0)
-    assert.equal(await page.getByRole('textbox').count(), 0)
+    await readArchivedDocument()
+    assert.deepEqual(await page.evaluate(() => window.__projectArchivesFixture.writes.map(path => path.split('/').at(-1))),
+      ['archive', 'archive'])
     await capture('archived-document')
     await page.goto(`${ADMIN_URL}/e2e/project-archives/index.html?archived&view=board`)
     await page.getByText('Check launch files', { exact: true }).waitFor()
