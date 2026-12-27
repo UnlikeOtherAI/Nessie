@@ -92,7 +92,7 @@
     ],
     "items": [
       "Śledzisz wątek od chwili, gdy napiszesz w nim pierwszą wiadomość, odpowiesz w nim albo zostaniesz w nim wspomniany.",
-      "Aby zobaczyć swoje wątki razem, otwórz <strong>Skrzynka</strong>, a potem <strong>Wątki</strong>. Możesz pokazać <strong>Tylko nieprzeczytane</strong>, nacisnąć <strong>Oznacz wszystko jako przeczytane</strong> albo <strong>Mark read</strong> i nacisnąć <strong>Otwórz wątek</strong>. Jeśli wątek się nie załaduje, możesz spróbować ponownie bez opuszczania strony.",
+      "Aby zobaczyć swoje wątki razem, otwórz <strong>Skrzynka</strong>, a potem <strong>Wątki</strong>. Możesz pokazać <strong>Tylko nieprzeczytane</strong>, nacisnąć <strong>Oznacz wszystko jako przeczytane</strong> albo <strong>Mark read</strong> i nacisnąć <strong>Otwórz wątek</strong>. Jeśli wątek się nie załaduje, możesz spróbować ponownie bez opuszczania strony. Wybierz liczbę wcześniejszych odpowiedzi, aby otworzyć cały wątek.",
       "Wątki mają jeden poziom zagnieżdżenia. Jeśli pierwsza wiadomość zostanie usunięta, odpowiedzi zostają, ale nikt nie może dodać kolejnych."
     ]
   },

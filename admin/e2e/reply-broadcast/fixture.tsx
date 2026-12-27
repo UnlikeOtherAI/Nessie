@@ -29,21 +29,28 @@ const channel = ChannelRecordSchema.parse({
   viewerCanManage: true, viewerCanManageAgents: true, viewerIsMember: true,
   createdAt: '2026-10-23T09:00:00Z', updatedAt: '2026-10-23T09:00:00Z',
 })
+const named = scenario === 'earlier'
+const threadId = named ? id(22) : id(2)
 const root: ThreadMessageRecord = {
-  id: id(7), threadId: id(2), userId: viewer.id, role: 'user',
+  id: id(7), threadId, userId: viewer.id, role: 'user',
   content: 'The shared controls are ready for review. Can you check the reply flow?',
   createdAt: '2026-10-23T09:00:00Z', reactions: [], attachmentCount: 0, metadata: {},
   author: { id: viewer.id, displayName: viewer.displayName },
 }
 const reply = { ...root, id: id(8), rootMessageId: root.id,
   content: 'I will check both the inbox and the channel thread.', createdAt: '2026-10-23T09:01:00Z' }
+const delivered: ThreadMessageRecord[] = [reply]
+if (named) for (const n of [2, 3, 4]) {
+  delivered.push({ ...reply, id: id(40 + n), createdAt: `2026-10-23T09:0${n}:00Z`, content: `Review update ${n}` })
+}
+const latest = delivered.at(-1)!
 const activity: ThreadActivity = {
-  rootMessageId: root.id, threadId: id(2), threadTitle: null, threadAgentId: null,
+  rootMessageId: root.id, threadId, threadTitle: named ? 'Review plan' : null, threadAgentId: named ? id(23) : null,
   channelId: channel.id, channelLabel: channel.label,
   root: { id: root.id, content: root.content, createdAt: root.createdAt },
-  latestReply: { id: reply.id, content: reply.content, createdAt: reply.createdAt }, replyCount: 1, unread: false,
+  latestReply: { id: latest.id, content: latest.content, createdAt: latest.createdAt },
+  replyCount: delivered.length, unread: false,
 }
-const delivered: ThreadMessageRecord[] = [reply]
 if (scenario === 'deleted') root.deletedAt = '2026-10-23T09:02:00Z'
 if (scenario === 'announcement') root.requiresConfirmation = true
 const reads = { root: 0, replies: 0 }
@@ -142,19 +149,25 @@ const ReplyPanel = () => {
 }
 const surface = new URLSearchParams(location.search).get('surface') ?? 'inbox'
 const listViewport = createRef<HTMLDivElement>()
-const Frame = () => <LocalBackProvider><PhoneNavigationProvider><ToastProvider>
+const Frame = ({ inbox }: { inbox: boolean }) => <LocalBackProvider><PhoneNavigationProvider><ToastProvider>
   <main className="flex h-dvh min-h-0 bg-[var(--main)] text-[var(--tx)]">
     <section ref={listViewport} className="min-w-0 flex-1 overflow-auto p-4 sm:p-6">
-      <h1 className="mb-5 text-xl font-semibold">{surface === 'inbox' ? 'Threads' : '#design'}</h1>
-      {surface === 'inbox' ? <ThreadInboxCard activity={activity} agents={[]} channels={[channel]}
-        currentUser={viewer} first listViewport={listViewport} token={null} users={[]} onOpen={() => undefined} />
+      <h1 className="mb-5 text-xl font-semibold">{inbox ? 'Threads' : '#design'}</h1>
+      {inbox ? <ThreadInboxCard activity={activity} agents={[]} channels={[channel]}
+        currentUser={viewer} first listViewport={listViewport} token={null} users={[]} />
         : <p className="text-sm text-[var(--tx2)]">The shared controls are ready for review.</p>}
     </section>
-    {surface === 'panel' ? <ReplyPanel /> : null}
+    {!inbox ? <ReplyPanel /> : null}
   </main>
 </ToastProvider></PhoneNavigationProvider></LocalBackProvider>
-const router = createMemoryRouter([{ path: '/channels/:channelId/threads/:threadId/replies/:rootMessageId',
-  element: <Frame /> }], { initialEntries: [`/channels/${channel.id}/threads/${id(2)}/replies/${root.id}`] })
+const roomPath = `/channels/${channel.id}`
+const conversationPath = `${roomPath}/threads/${threadId}`
+const router = createMemoryRouter([
+  { path: '/channels/inbox/threads', element: <Frame inbox /> },
+  { path: '/channels/:channelId/threads/:threadId/replies/:rootMessageId', element: <Frame inbox={false} /> },
+  { path: conversationPath, element: <h1>Review plan conversation</h1> },
+  { path: roomPath, element: <h1>Design channel</h1> },
+], { initialEntries: [surface === 'panel' ? `${conversationPath}/replies/${root.id}` : '/channels/inbox/threads'] })
 activateTeamContent({ apiOrigin: 'http://fixture.example', organizationId: channel.organizationId,
   teamId: channel.teamId, userId: viewer.id })
 document.documentElement.dataset.theme = 'nessie'

@@ -5,6 +5,10 @@
 
 ## Reply threads (#233)
 
+In Inbox, the heading of a named conversation opens its feed. The earlier replies
+divider opens the selected root's reply panel on web, iOS and Android. Closing
+the web panel returns to the same conversation. General returns to the room.
+
 On the web the Threads inbox card and the open panel use the same reply permissions, deletion confirmation and initial load recovery. A failed root or first reply page can be retried independently. A failure to load older replies leaves the current page visible. Edits and deletions refresh the conversation, the affected message detail and its conversation's reply pages.
 
 - **Channel search** resolves the message in its conversation before opening the feed or reply pane. Web search results and copied links open the same destination. Starting another search or leaving search cancels any pending selection. A failed search offers Retry. Only a successful empty response shows no matches.

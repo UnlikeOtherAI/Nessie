@@ -18,6 +18,21 @@ export const ConversationRouteBase = createContext<string>(DEFAULT_CONVERSATION_
 
 export const useConversationRouteBase = (): string => useContext(ConversationRouteBase)
 
+/** General and Family close to the room. A named conversation keeps its own feed. */
+export const conversationPaneRoutes = (
+  routeBase: string,
+  channelId: string | undefined,
+  channel: ChannelRecord | null | undefined,
+  threadId: string | undefined,
+) => {
+  const owner = channel?.dashboardId || channel?.scope === 'clients'
+    ? channelConversationPath(channel) : `${routeBase}/${channelId}`
+  const thread = channel?.dashboardId ? owner : `${owner}/threads/${threadId}`
+  const named = routeBase === DEFAULT_CONVERSATION_ROUTE_BASE && threadId && threadId !== channel?.defaultThreadId
+  const conversation = named || channel?.scope === 'clients' ? thread : owner
+  return { conversation, owner, thread }
+}
+
 /** Copied links and search results must reach the same conversation and reply pane. */
 export const conversationMessageRoute = (
   routeBase: string,
@@ -25,10 +40,8 @@ export const conversationMessageRoute = (
   channel: ChannelRecord | null | undefined,
   message: { threadId: string; id: string; rootMessageId?: string | null },
 ) => {
-  const owner = channel?.dashboardId || channel?.scope === 'clients'
-    ? channelConversationPath(channel) : `${routeBase}/${channelId}`
-  const thread = channel?.dashboardId || (routeBase === FAMILY_CHAT_ROOT && !message.rootMessageId)
-    ? owner : `${owner}/threads/${message.threadId}`
-  const pane = message.rootMessageId ? `${thread}/replies/${message.rootMessageId}` : thread
+  const { owner, thread } = conversationPaneRoutes(routeBase, channelId, channel, message.threadId)
+  const pane = message.rootMessageId ? `${thread}/replies/${message.rootMessageId}`
+    : routeBase === FAMILY_CHAT_ROOT ? owner : thread
   return `${pane}?message=${encodeURIComponent(message.id)}`
 }

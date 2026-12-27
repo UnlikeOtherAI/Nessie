@@ -29,6 +29,7 @@ import { useResearchComposerButton } from '../../components/features/deep-water/
 import { mentionableUsers } from '../../components/features/channels/mention-invite'
 import { useChannelMentions } from '../../components/features/channels/workspace/useChannelMentions'
 import { useSeenInViewport } from '../../hooks/useSeenInViewport'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { splitThreadInboxMessages } from './thread-inbox-presentation'
 
 type ThreadInboxCardProps = {
@@ -43,7 +44,6 @@ type ThreadInboxCardProps = {
   }
   token: string | null
   users: UserRecord[]
-  onOpen: () => void
 }
 
 const channelContextLabel = (channel: ChannelRecord | undefined, fallback: string) =>
@@ -57,7 +57,13 @@ export const ThreadInboxCard = ({
   listViewport,
   ...props
 }: ThreadInboxCardProps & { first: boolean; listViewport: RefObject<HTMLDivElement | null> }) => {
-  const { activity, channels, onOpen } = props
+  const { activity, channels } = props
+  const navigate = useOpenRoute()
+  const conversation = `/channels/${activity.channelId}/threads/${activity.threadId}`
+  const replies = `${conversation}/replies/${activity.rootMessageId}`
+  // The heading opens a named conversation. The divider always opens the
+  // replies hidden by this card, even when the root is in a named conversation.
+  const onOpen = () => void navigate(activity.threadTitle ? conversation : replies)
   const { t } = useTranslation('channels')
   const channel = channels.find((entry) => entry.id === activity.channelId) ?? null
   // The first conversation can fetch immediately. Keep every heading and action
@@ -139,14 +145,15 @@ export const ThreadInboxCard = ({
         </div>
       </div>
 
-      {seen ? <ThreadInboxBody {...props} channel={channel} /> : <div aria-hidden className="h-72" />}
+      {seen ? <ThreadInboxBody {...props} channel={channel} onOpenReplies={() => void navigate(replies)} />
+        : <div aria-hidden className="h-72" />}
     </article>
   )
 }
 
 const ThreadInboxBody = ({
-  activity, agents, channels, currentUser, token, users, onOpen, channel,
-}: ThreadInboxCardProps & { channel: ChannelRecord | null }) => {
+  activity, agents, channels, currentUser, token, users, onOpenReplies, channel,
+}: ThreadInboxCardProps & { channel: ChannelRecord | null; onOpenReplies: () => void }) => {
   const { t } = useTranslation('channels')
   const rootQuery = useThreadMessage(activity.threadId, activity.rootMessageId)
   const repliesQuery = useThreadReplies(activity.threadId, activity.rootMessageId)
@@ -229,7 +236,7 @@ const ThreadInboxBody = ({
             <button
               aria-label={t('threadInbox.openEarlierReplies', { count: inboxMessages.hiddenReplyCount })}
               className="group flex w-full items-center gap-3 px-5 py-3 text-[color:var(--tx3)] outline-none transition-colors hover:text-[color:var(--lnk)] focus-visible:rounded focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-              onClick={onOpen}
+              onClick={onOpenReplies}
               type="button"
             >
               <span aria-hidden="true" className="h-px flex-1 bg-[color:var(--sep)]" />
