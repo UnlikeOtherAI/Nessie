@@ -4,6 +4,20 @@ import androidx.compose.runtime.*
 import org.json.JSONObject
 import works.nessie.ui.*
 
+internal fun JSONObject.requireContactDirectory(): JSONObject = apply {
+    require(rows("scopes").all { it.text("status") == "ready" })
+}
+
+/** null means that the edited text has not been searched yet. */
+internal data class ContactSearch(val text: String = "", val query: String? = "") {
+    fun edit(value: String): ContactSearch {
+        val term = value.trim()
+        return ContactSearch(value, if (term.isEmpty()) "" else query?.takeIf { it == term })
+    }
+
+    fun submit() = copy(query = text.trim())
+}
+
 @Composable
 internal fun ContactMatch(
     session: PageSession,
@@ -27,8 +41,7 @@ internal fun ContactMatch(
         }
         return
     }
-    var search by remember { mutableStateOf("") }
-    var query by remember { mutableStateOf("") }
+    var search by remember { mutableStateOf(ContactSearch()) }
     var peer by remember(suggestion?.id, other) { mutableStateOf(suggestion?.let {
         val one = it.obj("contact")
         if (one.id == contact.id) it.obj("other").id else one.id
@@ -37,13 +50,6 @@ internal fun ContactMatch(
     if (peer.isNotEmpty()) {
         ContactMergeReview(session, actions, contact.id, peer, suggestion, close)
         return
-    }
-    val read = readPage(listOf(session.route.owner, action, query), actions.version) {
-        if (merging && query.isEmpty()) emptyList()
-        else if (merging) session.get(clientsQuery("$CLIENTS_API/contacts/search", "teamId" to session.route.team,
-            "q" to query)).rows("contacts").filter { it.id != contact.id }
-        else session.get(clientsQuery("$CLIENTS_API/customers", "teamId" to session.route.team,
-            "query" to query)).rows("records")
     }
     fun link(recordKey: JSONObject, target: String, suggestionId: String = "") {
         actions.submit("link", session.contacts("assignment.saveFailed")) {
@@ -61,9 +67,12 @@ internal fun ContactMatch(
         return
     }
     if (merging) PageNote(session.contacts("merge.pick.description"))
-    ClientsField(session.contacts(if (merging) "merge.pick.search" else "contacts.search"), search) { search = it }
-    PageButton(session.contacts("contacts.search")) { query = search.trim() }
+    ClientsField(session.contacts(if (merging) "merge.pick.search" else "contacts.search"), search.text) {
+        search = search.edit(it)
+    }
+    PageButton(session.contacts("contacts.search")) { search = search.submit() }
     actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+    val query = search.query ?: return
     if (merging && query.isEmpty()) {
         PageNote(session.contacts("merge.pick.hint"))
         return
@@ -77,6 +86,12 @@ internal fun ContactMatch(
                 if (target != null) link(record.obj("key"), target, row.id)
             }
         }
+    val read = readPage(listOf(session.route.owner, action, query), actions.version) {
+        if (merging) session.get(clientsQuery("$CLIENTS_API/contacts/search", "teamId" to session.route.team,
+            "q" to query)).rows("contacts").filter { it.id != contact.id }
+        else session.get(clientsQuery("$CLIENTS_API/customers", "teamId" to session.route.team,
+            "query" to query)).requireContactDirectory().rows("records")
+    }
     ClientsRead(session, read, actions, session.contacts(
         if (merging) "merge.pick.failed" else "assignment.searchFailed")) { rows ->
         if (rows.isEmpty()) PageNote(session.contacts(if (merging) "merge.pick.empty" else "contacts.noMatch"))

@@ -49,7 +49,7 @@
     "text": [
       "Otvorite nekoga iz <strong>Osobe</strong>. <strong>Pregled</strong> prikazuje tko je, njihove naknadne radnje, zadnju bilješku i njihove odnose. <strong>Vremenska crta</strong> je povijest: pritisnite <strong>Dodaj bilješku</strong> ili <strong>Zabilježi interakciju</strong> za poziv, sastanak ili e-poštu. <strong>Razgovori</strong> popisuju svaki razgovor s njima preko svih kanala, a <strong>Pojedinosti</strong> sadrže njihova polja.",
       "Pritisnite <strong>Dodaj praćenje</strong> za nešto što treba učiniti kasnije. Pojavljuje se u <strong>Klijenti</strong> › <strong>Zadaci</strong>.",
-      "Kad povezujete adresu sa zapisom, možete prikazati više rezultata ili izraditi zapis izravno u pretraživanju.",
+      "Kad povezujete adresu sa zapisom, možete prikazati više rezultata ili izraditi zapis izravno u pretraživanju. Pri povezivanju ili spajanju kontakata prethodni rezultati nestaju čim promijenite tekst pretraživanja. Ako pretraživanje ne uspije, možete pokušati ponovno.",
       "Ako se povezane adrese e-pošte ili telefonski brojevi ne učitaju, pokušajte ponovno u zapisu te osobe. Ostala polja ostaju vidljiva."
     ],
     "figure": {

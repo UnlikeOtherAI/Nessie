@@ -49,7 +49,7 @@
     "text": [
       "Öffnen Sie jemanden unter <strong>Personen</strong>. <strong>Übersicht</strong> zeigt, wer die Person ist, ihre Nachfassaktionen, die letzte Notiz und ihre Beziehungen. <strong>Zeitleiste</strong> ist die Historie: Drücken Sie <strong>Notiz hinzufügen</strong> oder <strong>Kontakt erfassen</strong> für einen Anruf, ein Treffen oder eine E-Mail. <strong>Unterhaltungen</strong> listet jede Unterhaltung mit ihr über alle Kanäle, und <strong>Details</strong> enthält ihre Felder.",
       "Wählen Sie für eine spätere Aufgabe <strong>Nachfassaktion hinzufügen</strong>. Sie erscheint unter <strong>Kunden</strong> › <strong>Aufgaben</strong>.",
-      "Wenn du eine Adresse einem Datensatz zuordnest, kannst du weitere Treffer anzeigen oder direkt in der Suche einen Datensatz anlegen.",
+      "Wenn du eine Adresse einem Datensatz zuordnest, kannst du weitere Treffer anzeigen oder direkt in der Suche einen Datensatz anlegen. Wenn Sie Kontakte verknüpfen oder zusammenführen und den Suchtext ändern, verschwinden die bisherigen Treffer. Schlägt die Suche fehl, können Sie es erneut versuchen.",
       "Wenn sich verknüpfte E-Mail-Adressen oder Telefonnummern nicht laden lassen, versuche es im Datensatz der Person erneut. Die anderen Felder bleiben sichtbar."
     ],
     "figure": {

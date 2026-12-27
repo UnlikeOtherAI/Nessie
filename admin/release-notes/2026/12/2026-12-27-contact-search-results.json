@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Link and merge contacts using the current search",
+  "changes": [
+    "Editing a search clears the previous matches straight away, so pressing Enter can’t link an address to the previous result.",
+    "If a CRM search fails, you can retry it and still choose matches from the searches that worked."
+  ]
+}

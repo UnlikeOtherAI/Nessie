@@ -49,7 +49,7 @@
     "text": [
       "Otwórz kogoś z <strong>Osób</strong>. <strong>Przegląd</strong> pokazuje, kim jest, jej kolejne działania, ostatnią notatkę i relacje. <strong>Oś czasu</strong> to historia: naciśnij <strong>Dodaj notatkę</strong> albo <strong>Zapisz kontakt</strong> przy rozmowie telefonicznej, spotkaniu lub e-mailu. <strong>Rozmowy</strong> wymienia każdą rozmowę z nią we wszystkich kanałach, a <strong>Szczegóły</strong> zawierają jej pola.",
       "Naciśnij <strong>Add follow-up</strong> dla czegoś do wykonania później. Pojawia się w <strong>Clients</strong> › <strong>Tasks</strong>.",
-      "Przypisując adres do rekordu, możesz wyświetlić więcej wyników lub utworzyć rekord bez wychodzenia z wyszukiwarki.",
+      "Przypisując adres do rekordu, możesz wyświetlić więcej wyników lub utworzyć rekord bez wychodzenia z wyszukiwarki. Podczas powiązywania lub scalania kontaktów poprzednie wyniki znikają po zmianie wyszukiwanego tekstu. Jeśli wyszukiwanie się nie powiedzie, możesz je powtórzyć.",
       "Jeśli powiązane adresy e-mail lub numery telefonów się nie wczytają, spróbuj ponownie w rekordzie tej osoby. Pozostałe pola pozostaną widoczne."
     ],
     "figure": {

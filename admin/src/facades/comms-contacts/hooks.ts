@@ -141,7 +141,6 @@ export const useContactSearch = (teamId: string, query: string) => {
   const q = query.trim()
   return useApiQuery({
     enabled: Boolean(teamId && q),
-    keepPrevious: true,
     queryFn: async (api) =>
       CommsContactSearchResponseSchema.parse(await api.get(withQueryParams('/api/v1/comms/contacts/search', { teamId, q }))),
     queryKey: commsContactKeys.search(teamId, q),

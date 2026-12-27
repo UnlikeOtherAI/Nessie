@@ -49,7 +49,7 @@
     "text": [
       "Atveriet kādu no <strong>Personas</strong>. <strong>Pārskats</strong> rāda, kas viņi ir, turpmākos soļus, pēdējo piezīmi un viņu saites. <strong>Hronoloģija</strong> ir vēsture: nospiediet <strong>Pievienot piezīmi</strong> vai <strong>Reģistrēt saziņu</strong> zvanam, sanāksmei vai e-pastam. <strong>Sarunas</strong> uzskaita katru sarunu ar viņiem visos kanālos, bet <strong>Informācija</strong> satur viņu laukus.",
       "Nospiediet <strong>Add follow-up</strong>, lai izveidotu vēlāk darāmu uzdevumu. Tas parādās sadaļā <strong>Clients</strong> › <strong>Tasks</strong>.",
-      "Piesaistot adresi ierakstam, varat skatīt vairāk rezultātu vai izveidot ierakstu, neizejot no meklēšanas skata.",
+      "Piesaistot adresi ierakstam, varat skatīt vairāk rezultātu vai izveidot ierakstu, neizejot no meklēšanas skata. Sasaistot vai apvienojot kontaktpersonas, iepriekšējie rezultāti pazūd, tiklīdz maināt meklēšanas tekstu. Ja meklēšana neizdodas, varat mēģināt vēlreiz.",
       "Ja neizdodas ielādēt saistītās e-pasta adreses vai tālruņa numurus, mēģiniet vēlreiz personas ierakstā. Pārējie lauki paliek redzami."
     ],
     "figure": {
