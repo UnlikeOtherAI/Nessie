@@ -261,7 +261,9 @@ async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWorkSeed) 
   assert.equal(await f.wakes(), before + 3, 'runless reviewer while the visible parent waits')
   assert.ok('childApprovalPending' in await readApproval(), 'visible parent waiting on a runless reviewer')
   f.remote.child = false
+  const priorLists = f.remote.childLists
   assert.ok(!('childApprovalPending' in await readApproval()), 'no stale child flag on a later read')
+  assert.equal(f.remote.childLists, priorLists + 1, 'the empty child list was fetched successfully')
   f.remote.background = false
   f.finish()
   // The read was scoped to one reply capability. Start the next model turn with a fresh source sink.

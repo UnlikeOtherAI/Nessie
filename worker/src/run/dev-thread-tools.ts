@@ -241,7 +241,8 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
           await withheldTurn(prisma, writer, link)].filter(Boolean)
         if ((await ticketChildApprovals(client, response, writer.lastRunId)).length) {
           stray.childApprovalPending = true
-          notices.push('A T3 subagent needs approval. Ask the owner privately once using the parent session link.')
+          notices.push('A T3 subagent needs approval. If you have not asked about this issue yet, '
+            + 'send the owner the parent session link privately.')
         }
         if (notices.length) stray.notice = notices.join(' ')
       })
