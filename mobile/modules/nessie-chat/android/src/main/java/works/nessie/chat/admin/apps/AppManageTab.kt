@@ -6,10 +6,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.launch
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -28,22 +25,15 @@ internal fun AppManageTab(session: AdminSession, app: JSONObject, deepCrm: Boole
 /** The connection method of a custom app; a change saves at once. */
 @Composable
 private fun AppTransport(session: AdminSession, appId: String) {
-    var chosen by remember { mutableStateOf("") }
-    var save by remember { mutableStateOf(NessieSaveState.Idle) }
-    val scope = rememberCoroutineScope()
+    var chosen by remember(appId) { mutableStateOf("") }
+    var confirmed by remember(appId) { mutableStateOf<String?>(null) }
+    val autosave = rememberAdvancedAutosave(appId)
     val path = "/api/v1/integrations/mcp/catalog/${segment(appId)}"
     fun change(value: String) {
         chosen = value
-        save = NessieSaveState.Saving
-        scope.launch {
-            try {
-                session.patch("$path/transport", appsBody("transport" to value))
-                if (chosen == value) save = NessieSaveState.Saved
-            } catch (error: CancellationException) {
-                throw error
-            } catch (_: Exception) {
-                if (chosen == value) save = NessieSaveState.Failed
-            }
+        autosave.save(now = true) {
+            session.patch("$path/transport", appsBody("transport" to value))
+            confirmed = value
         }
     }
     NessieSectionHeader(session.adminText("apps.manage.transportTitle"))
@@ -52,7 +42,7 @@ private fun AppTransport(session: AdminSession, appId: String) {
         session, "transport-$appId", { session.get(path) }, session.adminText("apps.manage.transportLoadFailed"),
     ) { answer, _ ->
         val config = answer.obj("defaultTransportConfig")
-        val current = chosen.ifEmpty { config.text("transport") }
+        val current = if (autosave.state == NessieSaveState.Saving) chosen else confirmed ?: config.text("transport")
         NessieSection {
             NessieValueRow(session.adminText("apps.manage.transportAddress"), config.text("url"))
         }
@@ -60,7 +50,7 @@ private fun AppTransport(session: AdminSession, appId: String) {
             val label = session.adminText("apps.manage.transportLabel")
             NessieFormField(label) {
                 NessieSegmentedControl(
-                    label, current, ::change,
+                    label, current, { if (it != current) change(it) },
                     listOf(
                         NessieOption("http", session.adminText("apps.manage.transportHttp")),
                         NessieOption("sse", session.adminText("apps.manage.transportSse")),
@@ -68,7 +58,7 @@ private fun AppTransport(session: AdminSession, appId: String) {
                 )
             }
         }
-        NessiePageMargin { NessieSaveStatus(save, onRetry = { change(current) }) }
+        NessiePageMargin { NessieSaveStatus(autosave.state, onRetry = autosave::retry) }
     }
 }
 

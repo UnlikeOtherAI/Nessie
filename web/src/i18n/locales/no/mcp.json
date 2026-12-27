@@ -23,6 +23,7 @@
   "reconnectService": {
     "title": "Reparer eller koble fra en tjeneste",
     "items": [
+      "Åpne <strong>Administrer → Tilkoblingsmetode</strong> i den tilpassede appen. Nessie lagrer det siste valget ditt. Hvis innlasting eller lagring mislykkes, velger du <strong>Prøv igjen</strong>.",
       "Hvis leverandørvinduet ble blokkert, velger du <strong>Åpne innlogging ↗</strong> i tilkoblingsdialogen. Logg inn med kontoen du mente å koble til.",
       "Hvis tilkoblingen sier <strong>Må kobles til på nytt</strong>, åpner du den på appsiden og velger <strong>Koble til på nytt</strong>. Fullfør leverandørens innlogging eller oppgi en ny nøkkel hvis du blir bedt om det.",
       "Hvis tilkoblingskortet i chatten ikke oppdateres, velger du <strong>Prøv igjen</strong> for å se statusen. Nøkkelen sendes ikke på nytt, og rutinene gjenopptas ikke en gang til.",

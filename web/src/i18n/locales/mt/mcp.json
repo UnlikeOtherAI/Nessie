@@ -23,6 +23,7 @@
   "reconnectService": {
     "title": "Sewwi jew skonnettja servizz",
     "items": [
+      "Fl-app personalizzata tiegħek, iftaħ <strong>Immaniġġja → Metodu ta’ konnessjoni</strong>. Nessie jsalva l-aħħar għażla tiegħek. Jekk it-tagħbija jew l-issejvjar ma jirnexxix, agħżel <strong>Erġa’ pprova</strong>.",
       "Jekk it-tieqa tal-fornitur ġiet imblukkata, agħżel <strong>Iftaħ id-dħul ↗</strong> fid-djalogu tal-konnessjoni. Idħol bil-kont li kellek f’moħħok tikkonnettja.",
       "Jekk il-konnessjoni tgħid <strong>Jeħtieġ konnessjoni mill-ġdid</strong>, iftaħha fil-paġna tal-app u agħżel <strong>Erġa’ kkonnettja</strong>. Lesti d-dħul tal-fornitur jew ipprovdi ċavetta ġdida jekk tintalab.",
       "Jekk il-kard tal-konnessjoni fiċ-chat ma tiġġeddidx, agħżel <strong>Erġa’ pprova</strong> biex tiċċekkja l-istat. Iċ-ċavetta ma terġax tintbagħat u r-rutini tiegħek ma jerġgħux jitkomplew għat-tieni darba.",

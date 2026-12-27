@@ -23,6 +23,7 @@
   "reconnectService": {
     "title": "Repara o desconecta un servicio",
     "items": [
+      "En tu aplicación personalizada, abre <strong>Gestionar → Método de conexión</strong>. Nessie guarda tu última selección. Si falla la carga o el guardado, selecciona <strong>Reintentar</strong>.",
       "Si se bloqueó la ventana del proveedor, selecciona <strong>Abrir inicio de sesión ↗</strong> en el cuadro de diálogo de conexión. Inicia sesión con la cuenta que querías conectar.",
       "Si la conexión indica <strong>Necesita reconexión</strong>, ábrela en la página de la aplicación y selecciona <strong>Volver a conectar</strong>. Completa el inicio de sesión del proveedor o proporciona una clave nueva si se te solicita.",
       "Si la tarjeta de conexión del chat no se actualiza, elige <strong>Reintentar</strong> para comprobar el estado. No se volverá a enviar la clave ni se reanudarán las rutinas por segunda vez.",

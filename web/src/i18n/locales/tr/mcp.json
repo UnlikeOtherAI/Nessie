@@ -23,6 +23,7 @@
   "reconnectService": {
     "title": "Repair veya disconnect bir service",
     "items": [
+      "Özel uygulamanızda <strong>Yönet → Bağlantı yöntemi</strong> bölümünü açın. Nessie son seçiminizi kaydeder. Yükleme veya kaydetme başarısız olursa <strong>Yeniden dene</strong> seçeneğini kullanın.",
       "Eğer provider window olur blocked, select <strong>Açın sign-içinde ↗</strong> içinde connection dialog. Sign içinde ile hesap siz meant içiçinde connect.",
       "Eğer connection says <strong>Needs reconnecting</strong>, open it üzerinde app sayfa ve select <strong>Reconnect</strong>. Finish provider’s sign-içinde veya supply bir yeni key if prompted.",
       "Sohbetteki bağlantı kartı yenilenmezse durumu kontrol etmek için <strong>Tekrar dene</strong> seçeneğini belirleyin. Anahtarınız yeniden gönderilmez ve rutinleriniz ikinci kez devam ettirilmez.",

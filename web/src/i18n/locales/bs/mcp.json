@@ -23,6 +23,7 @@
   "reconnectService": {
     "title": "Popravite ili prekinite vezu s uslugom",
     "items": [
+      "U prilagođenoj aplikaciji otvorite <strong>Upravljanje → Način povezivanja</strong>. Nessie sprema vaš posljednji izbor. Ako učitavanje ili spremanje ne uspije, odaberite <strong>Pokušaj ponovo</strong>.",
       "Ako je prozor provajdera bio blokiran, izaberite <strong>Otvori prijavu ↗</strong> u dijalogu veze. Prijavite se nalogom koji ste namjeravali povezati.",
       "Ako veza kaže <strong>Potrebno je ponovno povezivanje</strong>, otvorite je na stranici aplikacije i izaberite <strong>Ponovo poveži</strong>. Dovršite prijavu provajdera ili unesite novi ključ ako se zatraži.",
       "Ako se kartica veze u razgovoru ne osvježi, odaberite <strong>Pokušaj ponovo</strong> da provjerite stanje. Time nećete ponovo poslati ključ ni nastaviti rutine.",

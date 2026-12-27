@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Custom apps keep your last connection choice",
+  "changes": [
+    "Switching back between Streamable HTTP and Legacy SSE while a change saves now keeps your latest choice.",
+    "If a save fails, Manage shows the last saved method. Select Retry to try your change again. You can also retry loading the connection from the same screen."
+  ]
+}

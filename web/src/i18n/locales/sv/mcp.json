@@ -23,6 +23,7 @@
   "reconnectService": {
     "title": "Reparera eller koppla från en tjänst",
     "items": [
+      "Öppna <strong>Hantera → Anslutningsmetod</strong> i din anpassade app. Nessie sparar ditt senaste val. Om det inte går att läsa in eller spara väljer du <strong>Försök igen</strong>.",
       "Om leverantörens fönster blockerades väljer du <strong>Öppna inloggning ↗</strong> i anslutningsdialogen. Logga in med kontot du tänkte ansluta.",
       "Om anslutningen visar <strong>Behöver anslutas igen</strong> öppnar du den på appsidan och väljer <strong>Anslut igen</strong>. Slutför leverantörens inloggning eller ange en ny nyckel om du blir ombedd.",
       "Om anslutningskortet i chatten inte uppdateras väljer du <strong>Försök igen</strong> för att kontrollera statusen. Nyckeln skickas inte igen och rutinerna återupptas inte en andra gång.",

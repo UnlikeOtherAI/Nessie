@@ -2,16 +2,29 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import type { AppDetailRecord } from '@nessie/schemas'
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { initReactI18next } from 'react-i18next'
 import { BrowserRouter } from 'react-router-dom'
 
 import { AppDetailTabs } from '../../src/components/features/apps/AppDetailTabs'
+import i18n, { catalogBackend, localizationOptions } from '../../src/i18n/i18n'
 import '../../src/styles.css'
 
 const appId = '11111111-1111-4111-8111-111111111111'
 const address = 'https://mcp.sentry.dev/mcp'
-const storageKey = 'fixture-app-transport'
+const params = new URLSearchParams(location.search)
+const failure = params.get('fail')
+const storageKey = `fixture-app-transport:${location.search}`
 const calls: Array<{ path: string; body: unknown }> = []
 const saved = (): 'http' | 'sse' => sessionStorage.getItem(storageKey) === 'http' ? 'http' : 'sse'
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } } })
+let reads = 0
+let writes = 0
+let releaseWrite: (() => void) | undefined
+let releaseRead: (() => void) | undefined
+const entry = () => ({
+  protocol: saved(),
+  defaultTransportConfig: { transport: saved(), url: address, headers: { Authorization: '[redacted]' } },
+})
 
 const app: AppDetailRecord = {
   nessieApproved: false, madeByNessie: false, nessieApproval: null,
@@ -35,33 +48,52 @@ const app: AppDetailRecord = {
 const client = {
   get: async (path: string) => {
     calls.push({ path, body: null })
-    if (path === `/api/v1/integrations/mcp/catalog/${appId}`) return {
-      protocol: saved(),
-      defaultTransportConfig: {
-        transport: saved(), url: address, headers: { Authorization: '[redacted]' },
-      },
+    if (path !== `/api/v1/integrations/mcp/catalog/${appId}`) throw new Error(`Unexpected fixture GET: ${path}`)
+    reads += 1
+    if ((failure === 'read' && reads === 1) || (failure === 'refresh' && reads === 2)) {
+      throw new Error('Fixture read refused')
     }
-    throw new Error(`Unexpected fixture GET: ${path}`)
+    const result = entry()
+    if (params.has('hold') && reads === 2) await new Promise<void>(resolve => { releaseRead = resolve })
+    return result
   },
   patch: async (path: string, body: unknown) => {
     calls.push({ path, body })
     if (path !== `/api/v1/integrations/mcp/catalog/${appId}/transport`) throw new Error(`Unexpected fixture PATCH: ${path}`)
     const request = body as { transport?: unknown }
     if (request.transport !== 'http' && request.transport !== 'sse') throw new Error('Invalid fixture transport')
+    const write = ++writes
+    if (params.has('hold') && write === 1) await new Promise<void>(resolve => { releaseWrite = resolve })
+    if ((failure === 'save' && write === 1) || (failure === 'reverse' && write === 2)) {
+      throw new Error('Fixture save refused')
+    }
     sessionStorage.setItem(storageKey, request.transport)
-    return { protocol: request.transport }
+    return entry()
   },
 } as unknown as ApiClient
 
-declare global {
-  interface Window { __appTransportFixture: { calls: typeof calls; address: string; saved: typeof saved } }
+const fixture = {
+  calls, address, saved,
+  releaseWrite: () => releaseWrite?.(),
+  releaseRead: () => releaseRead?.(),
+  refreshHeld: () => Boolean(releaseRead),
+  cached: () => [
+    ...queryClient.getQueryCache().getAll().map(query => query.state.data),
+    ...queryClient.getMutationCache().getAll().map(mutation => mutation.state.data),
+  ],
 }
-window.__appTransportFixture = { calls, address, saved }
+declare global {
+  interface Window { __appTransportFixture: typeof fixture }
+}
+window.__appTransportFixture = fixture
 
+await i18n.use(catalogBackend).use(initReactI18next).init({
+  ...localizationOptions('en-GB'), ns: ['apps', 'common'],
+})
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Fixture root missing')
 createRoot(root).render(
-  <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+  <QueryClientProvider client={queryClient}>
     <ApiClientProvider client={client}><BrowserRouter>
       <main className="min-h-screen bg-[color:var(--bg)] p-8 text-[color:var(--tx)]">
         <div className="mx-auto max-w-3xl">

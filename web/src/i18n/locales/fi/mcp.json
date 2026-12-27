@@ -23,6 +23,7 @@
   "reconnectService": {
     "title": "Korjaa palvelu tai katkaise yhteys",
     "items": [
+      "Avaa mukautetussa sovelluksessa <strong>Hallitse → Yhteystapa</strong>. Nessie tallentaa viimeisimmän valintasi. Jos lataus tai tallennus epäonnistuu, valitse <strong>Yritä uudelleen</strong>.",
       "Jos palveluntarjoajan ikkuna oli estetty, valitse yhteysvalintaikkunassa <strong>Avaa kirjautuminen ↗</strong>. Kirjaudu sisään tilillä, jonka aiot yhdistää.",
       "Jos yhteys ilmoittaa <strong>Tarvitsee yhteyden uudelleen</strong>, avaa se sovellussivulla ja valitse <strong>Yhdistä uudelleen</strong>. Viimeistele palveluntarjoajan kirjautuminen tai anna uusi avain pyydettäessä.",
       "Jos keskustelun yhteyskortti ei päivity, tarkista tila valitsemalla <strong>Yritä uudelleen</strong>. Avainta ei lähetetä eikä rutiineja jatketa toistamiseen.",

@@ -23,6 +23,7 @@
   "reconnectService": {
     "title": "修复或断开服务",
     "items": [
+      "在自定义应用中打开<strong>管理 → 连接方式</strong>。Nessie 会保存你最后选择的方式。如果加载或保存失败，请选择<strong>重试</strong>。",
       "如果提供商窗口被阻止，请在连接对话框中选择 <strong>Open sign-in ↗</strong>。使用想要连接的账户登录。",
       "如果连接显示 <strong>Needs reconnecting</strong>，请在应用页面打开它并选择 <strong>Reconnect</strong>。按提示完成提供商登录或提供新密钥。",
       "如果聊天中的连接卡片刷新失败，请选择<strong>重试</strong>以查看当前状态。此操作不会重新发送密钥，也不会重复恢复例行任务。",

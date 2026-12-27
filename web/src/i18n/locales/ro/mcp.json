@@ -23,6 +23,7 @@
   "reconnectService": {
     "title": "Reparați sau deconectați un service",
     "items": [
+      "În aplicația personalizată, deschideți <strong>Gestionare → Metodă de conectare</strong>. Nessie salvează ultima opțiune aleasă. Dacă încărcarea sau salvarea eșuează, selectați <strong>Încercați din nou</strong>.",
       "Dacă fereastra furnizorului a fost blocată, selectați <strong>Open login ↗</strong> în dialogul de conectare. Conectați-vă cu contul la care ați vrut să vă conectați.",
       "Dacă conexiunea spune <strong>Necesită reconectare</strong>, deschideți-o pe pagina aplicației și selectați <strong>Reconnect</strong>. Finalizați conectarea furnizorului sau furnizați o cheie nouă dacă vi se solicită.",
       "Dacă fișa conexiunii din chat nu se actualizează, alege <strong>Încearcă din nou</strong> pentru a verifica starea. Cheia nu va fi trimisă din nou și rutinele nu vor fi reluate a doua oară.",

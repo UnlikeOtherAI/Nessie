@@ -23,6 +23,7 @@
   "reconnectService": {
     "title": "Repair or disconnect a service",
     "items": [
+      "In your custom app, open <strong>Manage → Connection method</strong>. Nessie saves your last choice. If loading or saving fails, select <strong>Retry</strong>.",
       "If the provider window was blocked, select <strong>Open sign-in ↗</strong> in the connection dialog. Sign in with the account you meant to connect.",
       "If the connection says <strong>Needs reconnecting</strong>, open it on the app page and select <strong>Reconnect</strong>. Finish the provider’s sign-in or supply a new key if prompted.",
       "If the connection card in chat fails to refresh, choose <strong>Try again</strong> to check its status. This won’t resend your key or resume your routines a second time.",

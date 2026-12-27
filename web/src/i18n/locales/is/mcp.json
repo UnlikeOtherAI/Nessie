@@ -23,6 +23,7 @@
   "reconnectService": {
     "title": "Lagaðu eða aftengdu þjónustu",
     "items": [
+      "Í sérsniðna forritinu skaltu opna <strong>Stjórna → Tengingaraðferð</strong>. Nessie vistar síðasta val þitt. Ef ekki tekst að hlaða eða vista skaltu velja <strong>Reyna aftur</strong>.",
       "Ef gluggi veitandans var lokaður skaltu velja <strong>Open sign-in ↗</strong> í tengingarglugganum. Skráðu þig inn með reikningnum sem þú ætlaðir að tengja.",
       "Ef tengingin segir <strong>Needs reconnecting</strong> skaltu opna hana á forritssíðunni og velja <strong>Reconnect</strong>. Ljúktu innskráningu veitandans eða gefðu upp nýjan lykil ef beðið er um það.",
       "Ef tengispjaldið í spjallinu uppfærist ekki skaltu velja <strong>Reyna aftur</strong> til að athuga stöðuna. Lykillinn verður ekki sendur aftur og verkferlarnir verða ekki ræstir í annað sinn.",
