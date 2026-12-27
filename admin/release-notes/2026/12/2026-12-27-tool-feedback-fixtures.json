@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Tool feedback browser checks use the current Super users link",
+  "changes": [
+    "Both previews load the real reports page with a synthetic session. The checks verify the selected report, the return to page two and the refusal shown to people without installation access."
+  ]
+}

@@ -39,7 +39,7 @@ locked recovery sweep restores stale/dead jobs and reindexes model changes.
 Provider exception bodies are never persisted. Vectors with the wrong width
 or nonfinite entries are rejected; comparisons require matching model/width.
 
-The home is **Admin → Advanced → System tool feedback**, with separate report
+The home is **Admin → Super users → System tool feedback**, with separate report
 detail pages and the navigation framework's Back. This is platform operational
 feedback, like System health and Agent Store review: it is intentionally
 installation-wide, outside selected-team content listings. Every list, query,
@@ -77,10 +77,12 @@ external directory. Ports follow the shared resolver and browser discovery uses
 `CHROMIUM_PATH` or Playwright's installed Chromium. The evaluation starts its own
 admin unless `TOOL_FEEDBACK_REUSE_ADMIN=1` explicitly authorises this worktree's
 already-running server; it never chooses another worktree's ports automatically.
-The suite also runs the live page in a deterministic transport fixture, covering
+Both the screenshot states and the routed journey mount the live page with
+the same synthetic session and report API. The routed journey starts at the
+Super users links. The checks cover
 filter/search/group/sort/pagination and refusal for member/admin/owner sessions.
 It then opens the actual app router and shell with intercepted API responses,
-verifying the Advanced doorway, lazy routes, detail/reload/Back and superuser
+verifying the Super users doorway, lazy routes, detail/reload/Back and superuser
 visibility. These are mocked-transport browser checks; the focused PostgreSQL
 suite separately verifies the real API authorization and semantic predicates.
 

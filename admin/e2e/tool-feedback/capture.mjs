@@ -16,13 +16,30 @@ let browser
 try {
   browser = await launchBrowser()
   for (const width of [1280, 390]) {
-    const page = await browser.newPage({ viewport: { width, height: 900 } })
+    const page = await browser.newPage({ viewport: { width, height: 900 }, locale: 'en-GB' })
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
-    for (const state of ['empty', 'returning', 'detail', 'group', 'denied', 'loading', 'error', 'paged']) {
+    const second = 'The connection form was hard to find after app discovery'
+    const screens = {
+      empty: page.getByText('No procedure issues reported yet.', { exact: true }),
+      returning: page.getByRole('button', { name: `Open report: ${second}`, exact: true }),
+      detail: page.getByRole('heading', { name: 'App connection instructions did not name the next step' }),
+      group: page.getByRole('button', { name: `Open report: ${second}`, exact: true }),
+      denied: page.getByText('Only installation superusers can read these reports.', { exact: true }),
+      loading: page.getByTestId('tool-feedback-list').getByRole('table'),
+      error: page.getByText('Could not load reports. Try again.', { exact: true }),
+      paged: page.getByRole('button', { name: 'Next page', exact: true }),
+      unavailable: page.getByText('Meaning search is unavailable.', { exact: false }),
+    }
+    for (const [state, ready] of Object.entries(screens)) {
       await page.goto(`${ADMIN_URL}/e2e/tool-feedback/index.html?state=${state}`)
-      await page.locator('[data-testid^="tool-feedback-"]').waitFor()
+      await ready.waitFor()
+      if (state === 'group') await page.getByText('Similar procedure issues to', { exact: false }).waitFor()
       await page.screenshot({ path: resolve(directory, `${state}-${width}.png`), fullPage: true })
+      if (state === 'returning') {
+        await ready.click()
+        await page.getByTestId('tool-feedback-detail').getByRole('heading', { name: second }).waitFor()
+      }
       if (errors.length) throw new Error(errors.join('\n'))
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
       if (overflow) throw new Error(`Horizontal page overflow in ${state} at ${width}`)
