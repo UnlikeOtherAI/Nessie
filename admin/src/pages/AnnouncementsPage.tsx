@@ -43,10 +43,20 @@ export const AnnouncementsPage = () => {
   const [pageSize, setPageSize] = usePageSizePreference('news')
   const [requestedPage, setRequestedPage] = useState(initialPage.page)
   const pageCount = Math.max(1, Math.ceil(articles.length / pageSize))
-  const page = Math.min(requestedPage, pageCount - 1)
+  // The article ID survives a refresh or a shared link. Its list position
+  // depends on the reader's page size and may have changed since it was opened.
+  const selectedIndex = tab === 'news' && selectedId ? articles.findIndex((article) => article.id === selectedId) : -1
+  const selected = articles[selectedIndex] ?? null
+  const page = selectedIndex >= 0 ? Math.floor(selectedIndex / pageSize) : Math.min(requestedPage, pageCount - 1)
   const pageArticles = articles.slice(page * pageSize, (page + 1) * pageSize)
-  useEffect(() => { newsListStore.save({ page }) }, [page])
-  const selected = articles.find((article) => article.id === selectedId) ?? null
+  useEffect(() => {
+    if (query.isSuccess) newsListStore.save({ page })
+  }, [page, query.isSuccess])
+  const closeEditor = () => {
+    setRequestedPage(page)
+    setCreating(false)
+    setSelectedId(null)
+  }
   const tabs = (
     <TabBar<AnnouncementsTab> ariaLabel={t('tabLabel')} items={[
       { label: t('stripTab'), value: 'strip' }, { label: t('newsTab'), value: 'news' },
@@ -86,15 +96,16 @@ export const AnnouncementsPage = () => {
                 />
                 {creating || selected ? <NewsEditorDialog article={creating ? null : selected}
                   key={creating ? 'new' : selected?.id}
-                  onClose={() => { setCreating(false); setSelectedId(null) }}
+                  onClose={closeEditor}
                   onCreated={(published) => {
+                    // The operator feed lists newly created articles first.
+                    setRequestedPage(0)
                     setCreating(false)
                     setSelectedId(null)
                     setSavedMessage(published ? t('articleSaved') : t('draftSaved'))
                   }}
                   onDeleted={() => {
-                    setCreating(false)
-                    setSelectedId(null)
+                    closeEditor()
                     setSavedMessage(null)
                   }} /> : null}
               </div>

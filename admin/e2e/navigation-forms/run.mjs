@@ -113,6 +113,24 @@ try {
     for (const surface of ['policy', 'news', 'security'].filter((value) => !selectedSurface || value === selectedSurface)) {
       await page.goto(`${ADMIN_URL}/e2e/navigation-forms/index.html?surface=${surface}${surface === 'news' ? '&tab=news' : ''}`)
       const footer = page.locator('.admin-page-footer')
+      if (surface === 'news' && !captureBaseline) {
+        await footer.getByLabel('Items per page').selectOption('25')
+        await footer.getByRole('button', { name: 'Next page' }).click()
+        const article = page.getByText('Article 26', { exact: true })
+        await article.click()
+        const editor = page.getByRole('dialog', { name: 'Edit article' })
+        await editor.waitFor()
+        assert.equal(await editor.getByLabel('Header').inputValue(), 'Article 26')
+        await article.waitFor()
+        await page.reload()
+        await editor.waitFor()
+        assert.equal(await editor.getByLabel('Header').inputValue(), 'Article 26')
+        await article.waitFor()
+        await editor.locator('form').getByRole('button', { name: 'Close', exact: true }).click()
+        await editor.waitFor({ state: 'hidden' })
+        await footer.getByText('Page 2 of 2', { exact: true }).waitFor()
+        await article.waitFor()
+      }
       await footer.getByLabel('Items per page').selectOption('10')
       await footer.getByText('Page 1 of 4', { exact: true }).waitFor()
       await footer.getByRole('button', { name: 'Next page' }).click()
@@ -127,6 +145,10 @@ try {
       assert.ok(geometry.width <= width, JSON.stringify(geometry))
       await page.screenshot({ path: resolve(artifacts, `${surface}-${width}.png`), fullPage: true })
       const opener = surface === 'policy' ? 'Create rule' : surface === 'news' ? 'New article' : 'Change password'
+      if (surface === 'news' && !captureBaseline) {
+        await footer.getByRole('button', { name: 'Next page' }).click()
+        await footer.getByText('Page 2 of 4', { exact: true }).waitFor()
+      }
       await page.getByRole('button', { name: opener, exact: true }).click()
       const dialog = page.getByRole('dialog')
       await dialog.waitFor()
@@ -169,7 +191,10 @@ try {
       await dialog.getByRole('button', { name: submit, exact: true }).click()
       await dialog.waitFor({ state: 'hidden' })
       if (surface === 'policy') assert.equal((await page.evaluate(() => window.formsFixture.saved())).rules, 32)
-      if (surface === 'news') assert.equal((await page.evaluate(() => window.formsFixture.saved())).articles[0], 'Verified article')
+      if (surface === 'news') {
+        assert.equal((await page.evaluate(() => window.formsFixture.saved())).articles[0], 'Verified article')
+        if (!captureBaseline) await page.getByText('Verified article', { exact: true }).waitFor()
+      }
       if (surface === 'security') {
         if (selectedSurface === 'security') {
           await page.screenshot({ path: resolve(artifacts, `security-complete-${width}.png`), fullPage: true })
