@@ -53,6 +53,7 @@
   "archive": "Archive",
   "archiveWarning": "This removes the item and any documents inside it from the skill. Published guidance that includes them is withdrawn. Agents may lose access until you publish again.",
   "archived": "Item archived. Publish the remaining guidance when ready.",
+  "noneAvailable": "No skills are available yet.",
   "noMatches": "No skills match this search.",
   "status": "Status",
   "search": "Search skills",

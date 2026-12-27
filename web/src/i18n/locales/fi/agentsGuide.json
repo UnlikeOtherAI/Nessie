@@ -199,7 +199,7 @@
   },
   "skills": {
     "title": "Anna sille taitoja",
-    "intro": "Taito on julkaistu joukko ohjeita yhdenlaiseen työhön, esimerkiksi Nessien myyntimenetelmä. Agentin <strong>Taidot</strong>-välilehti listaa taidot, joita se saa käyttää, kullakin kaksi kytkintä.",
+    "intro": "Taito on julkaistu joukko ohjeita yhdenlaiseen työhön, esimerkiksi Nessien myyntimenetelmä. Agentin <strong>Taidot</strong>-välilehti listaa taidot, joita se saa käyttää, kullakin kaksi kytkintä. Näet kaikki saatavilla olevat taidot tyhjentämällä haun ja poistamalla luokkavalinnan.",
     "items": [
       "<strong>… saa käyttää tätä</strong>, agentin nimellä — agentti tietää, että taito on olemassa, ja avaa sen, kun tehtävä tarvitsee sitä.",
       "<strong>Lue se jokaisen tehtävän alussa</strong> — agentti saa taidon pääsivun jokaisen tehtävän alussa. Taidolla voi olla muitakin sivuja. Agentille kerrotaan niiden nimet, ja se lukee sivun vain, kun tehtävä tarvitsee sitä."

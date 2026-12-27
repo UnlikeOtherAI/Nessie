@@ -112,14 +112,17 @@ private fun SkillCatalogue(
     }
     val path = AdminAgentPath.query("$base/catalogue", "limit" to "20", "query" to search, "categoryId" to category)
     AdminAgentFeed(session, path, failure = session.adminText("platformSkills.loadError")) { rows ->
-        if (rows.isEmpty()) NessieEmptyState(
-            session.adminText("platformSkills.noMatches"), icon = NessieIconName.Book,
-        ) {
-            if (search.isNotEmpty() || category.isNotEmpty()) {
-                NessieButton(session.adminText("platformSkills.clearSearch"), {
-                    words = ""
-                    category = ""
-                })
+        if (rows.isEmpty()) {
+            val filtered = search.isNotEmpty() || category.isNotEmpty()
+            val title = if (filtered) session.adminText("platformSkills.noMatches")
+                else session.adminText("platformSkills.noneAvailable")
+            NessieEmptyState(title, icon = NessieIconName.Book) {
+                if (filtered) {
+                    NessieButton(session.adminText("platformSkills.clearSearch"), {
+                        words = ""
+                        category = ""
+                    })
+                }
             }
         }
         for (row in rows) key(row.id) {

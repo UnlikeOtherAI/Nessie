@@ -220,8 +220,10 @@ struct AdminAgentSkills: View {
       failure: adminText("platformSkills.loadError")
     ) { rows in
       if rows.isEmpty {
-        NessieEmptyState(adminText("platformSkills.noMatches"), icon: .book) {
-          if !search.isEmpty || !category.isEmpty {
+        let filtered = !search.isEmpty || !category.isEmpty
+        let title = filtered ? adminText("platformSkills.noMatches") : adminText("platformSkills.noneAvailable")
+        NessieEmptyState(title, icon: .book) {
+          if filtered {
             NessieButton(adminText("platformSkills.clearSearch")) {
               words = ""
               category = ""

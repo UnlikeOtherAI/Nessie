@@ -199,7 +199,7 @@
   },
   "skills": {
     "title": "Adjon neki készségeket",
-    "intro": "A készség egy közzétett utasításgyűjtemény egyfajta munkához, például a Nessie értékesítési módszere. Az ügynök <strong>Készségek</strong> lapja felsorolja a használható készségeket, mindegyiknél két kapcsolóval.",
+    "intro": "A készség egy közzétett utasításgyűjtemény egyfajta munkához, például a Nessie értékesítési módszere. Az ügynök <strong>Készségek</strong> lapja felsorolja a használható készségeket, mindegyiknél két kapcsolóval. Az összes elérhető készség megtekintéséhez töröld a keresést és a kategóriaszűrőt.",
     "items": [
       "<strong>… can use this</strong>, az ügynök nevével — az ügynök tudja, hogy a készség létezik, és megnyitja, ha egy feladat igényli.",
       "<strong>Read it at the start of every task</strong> — az ügynök minden feladat elején megkapja a készség főoldalát. Egy készségnek több oldala is lehet. Az ügynök megtudja a nevüket, és csak akkor olvas el egy oldalt, ha a feladat megkívánja."

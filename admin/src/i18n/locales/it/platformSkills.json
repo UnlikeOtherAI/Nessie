@@ -53,6 +53,7 @@
   "archive": "Archivia",
   "archiveWarning": "L’elemento e tutti i documenti al suo interno verranno rimossi dalla competenza. Le istruzioni pubblicate che li includono verranno ritirate. Gli agenti potrebbero perdere l’accesso fino alla prossima pubblicazione.",
   "archived": "Elemento archiviato. Pubblica le istruzioni rimanenti quando sono pronte.",
+  "noneAvailable": "Non ci sono ancora competenze disponibili.",
   "noMatches": "Nessuna competenza corrisponde alla ricerca.",
   "status": "Stato",
   "search": "Cerca competenze",

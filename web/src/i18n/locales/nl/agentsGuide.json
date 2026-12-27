@@ -199,7 +199,7 @@
   },
   "skills": {
     "title": "Geef hem skills",
-    "intro": "Een skill is een gepubliceerde set instructies voor één soort werk, zoals de verkoopmethode van Nessie. Het tabblad <strong>Skills</strong> van de agent toont de skills die hij mag gebruiken, elk met twee schakelaars.",
+    "intro": "Een skill is een gepubliceerde set instructies voor één soort werk, zoals de verkoopmethode van Nessie. Het tabblad <strong>Skills</strong> van de agent toont de skills die hij mag gebruiken, elk met twee schakelaars. Wis de zoekopdracht en het categoriefilter om alle beschikbare skills te zien.",
     "items": [
       "<strong>… mag dit gebruiken</strong>, met de naam van de agent — de agent weet dat de skill bestaat en opent hem wanneer een taak dat nodig heeft.",
       "<strong>Lees het aan het begin van elke taak</strong> — de agent krijgt de hoofdpagina van de skill aan het begin van elke taak. Een skill kan meer pagina’s hebben. De agent kent hun namen en leest een pagina alleen als de taak dat nodig heeft."

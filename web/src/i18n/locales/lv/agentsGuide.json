@@ -199,7 +199,7 @@
   },
   "skills": {
     "title": "Dodiet tam prasmes",
-    "intro": "Prasme ir publicēts norādījumu kopums vienam darba veidam, piemēram, Nessie pārdošanas metode. Aģenta cilne <strong>Prasmes</strong> uzskaita prasmes, ko tas drīkst izmantot, un katrai ir divi slēdži.",
+    "intro": "Prasme ir publicēts norādījumu kopums vienam darba veidam, piemēram, Nessie pārdošanas metode. Aģenta cilne <strong>Prasmes</strong> uzskaita prasmes, ko tas drīkst izmantot, un katrai ir divi slēdži. Lai redzētu visas pieejamās prasmes, notīriet meklēšanas lauku un kategorijas filtru.",
     "items": [
       "<strong>… var to izmantot</strong>, ar aģenta vārdu — aģents zina, ka prasme pastāv, un atver to, kad uzdevumam tā vajadzīga.",
       "<strong>Lasīt katra uzdevuma sākumā</strong> — aģents saņem prasmes galveno lapu katra uzdevuma sākumā. Prasmei var būt vairāk lapu. Aģentam pasaka to nosaukumus, un tas lasa lapu tikai tad, kad uzdevumam tā vajadzīga."
