@@ -1016,7 +1016,8 @@
     "limit": {
       "title": "Cuántas a la vez",
       "description": "El máximo de sesiones de programación que pueden ejecutarse aquí a la vez, incluidas las auxiliares. Se rechaza iniciar más de ese número, para que la máquina no se sobrecargue.",
-      "label": "Sesiones a la vez"
+      "label": "Sesiones a la vez",
+      "invalid": "Introduce un número entero entre 1 y {{max}}."
     },
     "lend": {
       "label": "Prestar al equipo",

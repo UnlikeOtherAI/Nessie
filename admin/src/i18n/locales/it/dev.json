@@ -1016,7 +1016,8 @@
     "limit": {
       "title": "Quante sessioni contemporaneamente",
       "description": "Il numero massimo di sessioni di programmazione che possono essere eseguite qui contemporaneamente, comprese quelle di supporto. Un avvio oltre questo numero viene rifiutato, per evitare di sovraccaricare la macchina.",
-      "label": "Sessioni contemporanee"
+      "label": "Sessioni contemporanee",
+      "invalid": "Inserisci un numero intero da 1 a {{max}}."
     },
     "lend": {
       "label": "Presta al team",

@@ -3,8 +3,8 @@ import {
   DEV_MAX_SESSIONS_LIMIT,
   defaultWorkingHours,
   DevMachineSettingsSchema,
+  DevMachineSettingsUpdateSchema,
   type DevMachine,
-  type DevMachineSettings,
   type DevMachineSettingsUpdate,
   type DevUse,
   type DevUseAvailability,
@@ -12,8 +12,12 @@ import {
 import { useTranslation } from 'react-i18next'
 
 import { useSaveDevMachineSettings } from '../../../../facades/dev/hooks'
+import { useAutosave } from '../../../../hooks/useAutosave'
 import { Switch } from '../../../primitives/Switch'
+import { Input } from '../../../shared/FormControls'
+import { FormField } from '../../../shared/FormField'
 import { Section } from '../../../shared/PageBody'
+import { SaveStatus } from '../../../shared/SaveStatus'
 import { deviceTimeZone } from '../../../../lib/time-zones'
 import { WeeklyHoursFields } from '../../../shared/WeeklyHoursFields'
 
@@ -21,14 +25,16 @@ type HoursMode = 'any' | 'within' | 'outside'
 const HOURS_MODES: HoursMode[] = ['any', 'within', 'outside']
 
 /** One use of the machine: on or off, and when. */
-const UseFields = ({ disabled, onChange, use, value }: {
+const UseFields = ({ disabled, onChange, saved, use, value }: {
   disabled: boolean
   onChange: (next: DevUseAvailability) => void
+  saved: DevUseAvailability
   use: DevUse
   value: DevUseAvailability
 }) => {
   const { t } = useTranslation('dev')
   const id = useId()
+  const invalid = !DevMachineSettingsSchema.shape[use].safeParse(value).success
   const mode: HoursMode = value.hours?.mode ?? 'any'
   const setMode = (next: HoursMode) => onChange({
     ...value,
@@ -40,7 +46,7 @@ const UseFields = ({ disabled, onChange, use, value }: {
     <Section description={t(`availability.${use}.description`)} title={t(`availability.${use}.title`)}>
       <div className="max-w-xl">
         <Switch checked={value.enabled} disabled={disabled} label={t(`availability.${use}.switch`)}
-          onChange={enabled => onChange({ ...value, enabled })}
+          onChange={enabled => onChange({ ...(!enabled && invalid ? saved : value), enabled })}
           rowContent={<span className="text-sm">{t(`availability.${use}.switch`)}</span>} />
       </div>
       {value.enabled ? (
@@ -67,6 +73,7 @@ const UseFields = ({ disabled, onChange, use, value }: {
               onChange={hours => onChange({ ...value, hours: { mode: value.hours!.mode, hours } })}
             />
           ) : null}
+          {invalid ? <p className="text-sm text-[color:var(--tx2)]" role="alert">{t('availability.invalid')}</p> : null}
         </div>
       ) : null}
     </Section>
@@ -83,16 +90,28 @@ export const DevMachineAvailability = ({ machine }: { machine: DevMachine }) => 
   const { t } = useTranslation('dev')
   const id = useId()
   const save = useSaveDevMachineSettings(machine.id)
-  const [draft, setDraft] = useState<DevMachineSettings | null>(null)
-  const settings = draft ?? machine.settings
+  const [draft, setDraft] = useState<DevMachineSettingsUpdate>({})
+  const [limitChecked, setLimitChecked] = useState(false)
+  const settings = { ...machine.settings, ...draft }
   const disabled = !machine.viewer.canManage
+  // Drop only the edits this answer settles. Another field may still be
+  // incomplete, or the same control may have changed again during the write.
+  const settle = (patch: DevMachineSettingsUpdate) => setDraft(current => {
+    const remaining = { ...current }
+    for (const key of Object.keys(patch) as (keyof DevMachineSettingsUpdate)[]) {
+      if (current[key] === patch[key]) delete remaining[key]
+    }
+    return remaining
+  })
+  const autosave = useAutosave<DevMachineSettingsUpdate>(async patch => {
+    await save.mutateAsync(patch)
+    settle(patch)
+  }, settle)
   const apply = (update: DevMachineSettingsUpdate) => {
-    const next = { ...settings, ...update }
-    setDraft(next)
-    if (!DevMachineSettingsSchema.safeParse(next).success) return
-    save.mutate(update, { onSuccess: () => setDraft(current => (current === next ? null : current)) })
+    setDraft(current => ({ ...current, ...update }))
+    if (DevMachineSettingsUpdateSchema.safeParse(update).success) autosave.save(update)
   }
-  const invalid = draft !== null && !DevMachineSettingsSchema.safeParse(draft).success
+  const limitValid = DevMachineSettingsSchema.shape.maxSessions.safeParse(settings.maxSessions).success
   return (
     <div className="grid min-w-0 gap-8" data-testid="dev-machine-availability">
       {disabled ? <p className="text-sm text-[color:var(--tx2)]">{t('availability.readOnly')}</p> : null}
@@ -111,15 +130,21 @@ export const DevMachineAvailability = ({ machine }: { machine: DevMachine }) => 
           ))}
         </fieldset>
       </Section>
-      <UseFields disabled={disabled} onChange={sessions => apply({ sessions })} use="sessions"
+      <UseFields disabled={disabled} onChange={sessions => apply({ sessions })} saved={machine.settings.sessions} use="sessions"
         value={settings.sessions} />
       <Section description={t('availability.limit.description')} title={t('availability.limit.title')}>
-        <div className="grid max-w-xs gap-2 text-sm">
-          <label htmlFor={`${id}-limit`}>{t('availability.limit.label')}</label>
-          <input className="admin-input min-h-11" disabled={disabled} id={`${id}-limit`} inputMode="numeric"
-            max={DEV_MAX_SESSIONS_LIMIT} min={1} type="number" value={settings.maxSessions}
-            onChange={event => apply({ maxSessions: Number(event.target.value) })} />
-        </div>
+        <FormField className="max-w-xs" id={`${id}-limit`} label={t('availability.limit.label')}
+          error={limitValid || !limitChecked ? undefined : t('availability.limit.invalid', { max: DEV_MAX_SESSIONS_LIMIT })}>
+          <Input className="min-h-11" disabled={disabled} inputMode="numeric"
+            max={DEV_MAX_SESSIONS_LIMIT} min={1} type="number"
+            value={Number.isNaN(settings.maxSessions) ? '' : settings.maxSessions}
+            onBlur={() => setLimitChecked(true)}
+            onKeyDown={event => { if (event.key === 'Enter') setLimitChecked(true) }}
+            onChange={event => {
+              setLimitChecked(false)
+              apply({ maxSessions: event.target.valueAsNumber })
+            }} />
+        </FormField>
         {settings.kind === 'personal' ? (
           <div className="max-w-xl">
             <Switch checked={settings.lendToTeam} disabled={disabled} label={t('availability.lend.label')}
@@ -133,10 +158,9 @@ export const DevMachineAvailability = ({ machine }: { machine: DevMachine }) => 
           </div>
         ) : null}
       </Section>
-      <UseFields disabled={disabled} onChange={builds => apply({ builds })} use="builds" value={settings.builds} />
-      {invalid ? <p className="text-sm text-[color:var(--tx2)]" role="alert">{t('availability.invalid')}</p> : null}
-      {save.isError ? <p className="text-sm text-[color:var(--danger)]" role="alert">
-        {t('availability.saveError')}</p> : null}
+      <UseFields disabled={disabled} onChange={builds => apply({ builds })} saved={machine.settings.builds} use="builds"
+        value={settings.builds} />
+      {!disabled ? <SaveStatus error={t('availability.saveError')} onRetry={autosave.retry} state={autosave.state} /> : null}
     </div>
   )
 }

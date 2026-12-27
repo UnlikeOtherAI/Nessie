@@ -1016,7 +1016,8 @@
     "limit": {
       "title": "Exécutions simultanées",
       "description": "Le nombre maximal de sessions de programmation pouvant s’exécuter ici simultanément, sessions d’assistance comprises. Tout démarrage au-delà de ce nombre est refusé, afin de ne pas surcharger la machine.",
-      "label": "Sessions simultanées"
+      "label": "Sessions simultanées",
+      "invalid": "Saisissez un nombre entier compris entre 1 et {{max}}."
     },
     "lend": {
       "label": "Prêter à l’équipe",

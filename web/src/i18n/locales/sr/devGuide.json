@@ -112,7 +112,7 @@
       "Pod <strong>Kakva je ovo mašina</strong> izaberite <strong>Lični računar</strong> (rad vlasnika ima prednost) ili <strong>Timska mašina</strong> (namenjena radu tima; zadaci prvo idu ovde).",
       "Pod <strong>Sesije kodiranja</strong>, <strong>Agenti ovde smeju da rade na zadacima</strong> uključuje ili isključuje rad na zadacima.",
       "Pod <strong>Kada</strong> izaberite <strong>Bilo kada</strong>, <strong>Samo tokom ovih sati</strong> ili <strong>Ne tokom ovih sati</strong>, pa označite dane i podesite vreme za svaki dan i <strong>Vremensku zonu</strong>. Da koristite radni računar noću i vikendom, izaberite <strong>Ne tokom ovih sati</strong> i unesite svoje radno vreme. Na Androidu vremensku zonu tražite po gradu.",
-      "Pod <strong>Koliko odjednom</strong> podesite <strong>Sesija odjednom</strong>: najveći broj sesija kodiranja koje smeju istovremeno da rade na mašini, uključujući pomoćne.",
+      "Pod <strong>Koliko odjednom</strong> podesite <strong>Sesija odjednom</strong>: najveći broj sesija kodiranja koje smeju istovremeno da rade na mašini, uključujući pomoćne. Unesite ceo broj od 1 do 64. U veb-verziji ostala podešavanja se čuvaju i dok ispravljate ovaj broj.",
       "Na ličnom računaru uključite <strong>Pozajmi timu</strong> da bi timski zadaci mogli da se izvršavaju na njemu tokom gore navedenih sati.",
       "Pod <strong>Buildovi</strong>, <strong>Buildovi smeju da se pokreću na ovoj mašini</strong> i njeni posebni sati određuju da li buildovi i testovi tima smeju tamo da se izvršavaju."
     ],

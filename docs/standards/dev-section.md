@@ -111,6 +111,8 @@ and **Start** sends a corrected request with a fresh id.
 - `lendToTeam`: personal takes team tickets only when on (owner unaffected).
 - `viewer.canManage` (`machineViewer`, `packages/executor-manage/src/dev-machines.ts`): owner, computer Admin, or team admin (team machine).
 
+On the web, Availability validates each setting independently. Keep an incomplete schedule or session limit in its field. Other controls still save through `useAutosave`. A refused change reverts and offers Retry. The `dev-work` journey holds and refuses synthetic writes at both widths.
+
 ### Admission (`evaluateDevAdmission`, `packages/executor-manage/src/dev-admission.ts`)
 
 Returns `DevUseNow` w/ first code + next change (executor row lock at delivery; linked T3 + native share `maxSessions` via `devRunningCount`):

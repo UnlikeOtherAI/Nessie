@@ -63,7 +63,7 @@ export const DevComputerPage = () => {
           { value: 'sessions', label: executorT('sessions.list') },
           ...(machine ? [{ value: 'availability' as const, label: t('availability.tab') }] : []),
         ]} onChange={setView} value={view} />
-        {view === 'availability' && machine ? <DevMachineAvailability machine={machine} />
+        {view === 'availability' && machine ? <DevMachineAvailability key={machine.id} machine={machine} />
           : view === 'sessions' ? <ExecutorSessionCatalog executorId={executorId} home="dev"
             windows={computer?.platformFacts?.platform.os === 'windows'} />
           : computers.isPending ? <ComputersDashboard computerId={executorId} />
