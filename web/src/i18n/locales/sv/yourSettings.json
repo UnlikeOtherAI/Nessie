@@ -244,7 +244,8 @@
         "Tryck på <strong>Lägg till schema</strong>."
       ],
       "after": [
-        "Statusen slås på av sig själv vid den schemalagda tiden. Att stänga av den för hand stoppar inte ett schema som körs."
+        "Statusen slås på av sig själv vid den schemalagda tiden. Att stänga av den för hand stoppar inte ett schema som körs.",
+        "Om bara några av dagarna sparas kan du försöka igen. Nessie hoppar över de dagar som redan har sparats."
       ]
     },
     "availability": {

@@ -244,7 +244,8 @@
         "Vajuta <strong>Lisa ajastus</strong>."
       ],
       "after": [
-        "Olek lülitub ajastatud ajal ise sisse. Kui lülitad selle käsitsi välja, ei peata see käivitunud ajakava."
+        "Olek lülitub ajastatud ajal ise sisse. Kui lülitad selle käsitsi välja, ei peata see käivitunud ajakava.",
+        "Kui salvestatakse ainult osa päevadest, proovi uuesti. Nessie jätab juba salvestatud päevad vahele."
       ]
     },
     "availability": {

@@ -43,7 +43,10 @@ const noMutation = async (page) => {
 try {
   for (const surface of surfaces.filter((name) => !selected || selected === name)) {
     for (const [width, height] of [[1280, 800], [390, 844]]) {
-      const context = await browser.newContext({ viewport: { width, height }, hasTouch: width === 390 })
+      const context = await browser.newContext({
+        viewport: { width, height }, hasTouch: width === 390,
+        ...(surface === 'status-schedule' ? { timezoneId: 'America/Los_Angeles' } : {}),
+      })
       if (surface === 'login') {
         await context.route('**/api/auth/providers', (route) => route.fulfill({
           contentType: 'application/json',
@@ -167,6 +170,22 @@ try {
         await assertLinkedError(page.locator('input[type="datetime-local"]').nth(0))
         await assertLinkedError(page.locator('input[type="datetime-local"]').nth(1))
         await capture(page, surface, 'date-range-required', width)
+        if (!baseline) {
+          await page.goto(`${ADMIN_URL}/e2e/form-validation-settings/index.html?surface=status-schedule&schedule=partial`)
+          const add = page.getByRole('button', { name: 'Add schedule', exact: true })
+          await add.click()
+          await days.waitFor()
+          assert.deepEqual(await days.getByRole('button').allTextContents(), ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'])
+          await add.click()
+          await page.getByText(/Added 2 of 5 days/).waitFor()
+          assert.deepEqual(await days.locator('[aria-pressed=true]').allTextContents(), ['We', 'Th', 'Fr'])
+          await capture(page, surface, 'remaining-days', width)
+          await add.click()
+          await days.waitFor({ state: 'hidden' })
+          const attempts = await page.evaluate(() => window.formValidationFixture.calls
+            .filter(({ path }) => path === 'schedule').map(({ body }) => body.dayOfWeek))
+          assert.deepEqual(attempts, [1, 2, 3, 3, 4, 5], 'retry skips Monday and Tuesday, which were already saved')
+        }
       } else if (surface === 'team-create') {
         const name = page.locator('form input').first()
         const submit = page.getByRole('button', { name: 'Create team', exact: true })

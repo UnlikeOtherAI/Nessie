@@ -244,7 +244,8 @@
         "<strong>Plan ekle</strong> düğmesine basın."
       ],
       "after": [
-        "Durum, zamanlanmış saatte kendiliğinden açılır. Elle kapatmak, çalışmakta olan bir planı durdurmaz."
+        "Durum, zamanlanmış saatte kendiliğinden açılır. Elle kapatmak, çalışmakta olan bir planı durdurmaz.",
+        "Yalnızca bazı günler kaydedildiyse tekrar deneyin. Nessie daha önce kaydedilen günleri atlar."
       ]
     },
     "availability": {

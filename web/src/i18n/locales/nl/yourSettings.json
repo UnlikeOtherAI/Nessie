@@ -244,7 +244,8 @@
         "Tik op <strong>Schema toevoegen</strong>."
       ],
       "after": [
-        "De status zet zichzelf aan op het geplande moment. Hem met de hand uitzetten stopt een schema dat loopt niet."
+        "De status zet zichzelf aan op het geplande moment. Hem met de hand uitzetten stopt een schema dat loopt niet.",
+        "Zijn maar enkele dagen opgeslagen? Probeer het dan opnieuw. Nessie slaat de al opgeslagen dagen over."
       ]
     },
     "availability": {

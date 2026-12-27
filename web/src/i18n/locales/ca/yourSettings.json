@@ -244,7 +244,8 @@
         "Prem <strong>Afegeix una programació</strong>."
       ],
       "after": [
-        "L’estat s’activa sol a l’hora programada. Desactivar-lo a mà no atura una programació que s’està executant."
+        "L’estat s’activa sol a l’hora programada. Desactivar-lo a mà no atura una programació que s’està executant.",
+        "Si només es desen alguns dies, torna-ho a provar. Nessie ometrà els dies que ja s’han desat."
       ]
     },
     "availability": {

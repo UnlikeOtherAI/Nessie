@@ -244,7 +244,8 @@
         "Pritisnite <strong>Dodaj raspored</strong>."
       ],
       "after": [
-        "Status se sam uključuje u zakazano vreme. Ručno isključivanje ne zaustavlja raspored koji je u toku."
+        "Status se sam uključuje u zakazano vreme. Ručno isključivanje ne zaustavlja raspored koji je u toku.",
+        "Ako se sačuvaju samo neki dani, pokušajte ponovo. Nessie će preskočiti već sačuvane dane."
       ]
     },
     "availability": {

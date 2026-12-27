@@ -244,7 +244,8 @@
         "Tekan <strong>Tambah jadwal</strong>."
       ],
       "after": [
-        "Status menyala sendiri pada waktu yang dijadwalkan. Mematikannya secara manual tidak menghentikan jadwal yang sedang berjalan."
+        "Status menyala sendiri pada waktu yang dijadwalkan. Mematikannya secara manual tidak menghentikan jadwal yang sedang berjalan.",
+        "Jika hanya beberapa hari yang tersimpan, coba lagi. Nessie akan melewati hari yang sudah tersimpan."
       ]
     },
     "availability": {

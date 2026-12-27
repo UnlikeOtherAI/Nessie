@@ -244,7 +244,8 @@
         "Nospiediet <strong>Pievienot grafiku</strong>."
       ],
       "after": [
-        "Statuss ieslēdzas pats ieplānotajā laikā. Ja to izslēdzat ar roku, darbojošos grafiku tas neaptur."
+        "Statuss ieslēdzas pats ieplānotajā laikā. Ja to izslēdzat ar roku, darbojošos grafiku tas neaptur.",
+        "Ja saglabātas tikai dažas dienas, mēģiniet vēlreiz. Nessie izlaidīs jau saglabātās dienas."
       ]
     },
     "availability": {

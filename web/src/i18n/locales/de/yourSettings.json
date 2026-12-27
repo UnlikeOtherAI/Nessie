@@ -244,7 +244,8 @@
         "Wählen Sie <strong>Zeitplan hinzufügen</strong>."
       ],
       "after": [
-        "Der Status schaltet sich zur geplanten Zeit selbst ein. Ihn von Hand auszuschalten, beendet einen laufenden Zeitplan nicht."
+        "Der Status schaltet sich zur geplanten Zeit selbst ein. Ihn von Hand auszuschalten, beendet einen laufenden Zeitplan nicht.",
+        "Wenn nur ein Teil der Tage gespeichert wurde, versuchen Sie es erneut. Nessie überspringt die bereits gespeicherten Tage."
       ]
     },
     "availability": {

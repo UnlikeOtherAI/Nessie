@@ -244,7 +244,8 @@
         "Tryk på <strong>Tilføj plan</strong>."
       ],
       "after": [
-        "Statussen slår sig selv til på det planlagte tidspunkt. At slå den fra i hånden stopper ikke en plan, der kører."
+        "Statussen slår sig selv til på det planlagte tidspunkt. At slå den fra i hånden stopper ikke en plan, der kører.",
+        "Hvis kun nogle af dagene bliver gemt, så prøv igen. Nessie springer de dage over, der allerede er gemt."
       ]
     },
     "availability": {

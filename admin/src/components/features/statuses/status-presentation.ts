@@ -3,9 +3,12 @@ import i18n from '../../../i18n/i18n'
 
 /** How a status's schedules are read back to the person. */
 
-export const dayLabels = (locale = i18n.resolvedLanguage ?? 'en-GB') =>
-  Array.from({ length: 7 }, (_, day) => new Intl.DateTimeFormat(locale, { weekday: 'long' })
-    .format(new Date(Date.UTC(2024, 0, 7 + day))))
+export const dayLabels = (locale = i18n.resolvedLanguage ?? 'en-GB') => {
+  // Day 0 is Sunday everywhere. Reading the UTC reference dates in a zone
+  // west of Greenwich would label each button with the preceding weekday.
+  const formatter = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' })
+  return Array.from({ length: 7 }, (_, day) => formatter.format(Date.UTC(2024, 0, 7 + day)))
+}
 
 export const toIsoFromLocal = (value: string) =>
   value ? new Date(value).toISOString() : null

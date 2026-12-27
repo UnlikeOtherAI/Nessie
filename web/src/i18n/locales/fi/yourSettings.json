@@ -244,7 +244,8 @@
         "Paina <strong>Lisää aikataulu</strong>."
       ],
       "after": [
-        "Tila kytkeytyy päälle itsestään aikataulun mukaan. Kytkeminen pois päältä käsin ei pysäytä käynnissä olevaa aikataulua."
+        "Tila kytkeytyy päälle itsestään aikataulun mukaan. Kytkeminen pois päältä käsin ei pysäytä käynnissä olevaa aikataulua.",
+        "Jos vain osa päivistä tallentuu, yritä uudelleen. Nessie ohittaa jo tallennetut päivät."
       ]
     },
     "availability": {
