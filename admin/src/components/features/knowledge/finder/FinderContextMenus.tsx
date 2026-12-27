@@ -253,7 +253,11 @@ export const useFinderMenus = ({
           )
         }
       },
-      rename: () => setRenamingId(first?.id ?? virtualRow?.id ?? null),
+      rename: () => {
+        if (rootRow?.kind === 'space' && rootRow.role === 'shared' && rootRow.space.canWrite) {
+          knowledge.openSpaceSettings({ spaceId: rootRow.space.spaceId, focusName: true })
+        } else setRenamingId(first?.id ?? virtualRow?.id ?? null)
+      },
       retryIndexing: () => {
         const id = first?.id ?? virtualRow?.id
         if (!id) return
@@ -269,7 +273,9 @@ export const useFinderMenus = ({
           + (folder ? `?folder=${encodeURIComponent(folder)}` : ''),
         )
       },
-      spaceSettings: () => knowledge.openSpaceSettings(),
+      spaceSettings: () => {
+        if (rootRow?.kind === 'space') knowledge.openSpaceSettings({ spaceId: rootRow.space.spaceId })
+      },
       uploadFiles: onUploadFiles ? () => onUploadFiles(parentPageId) : undefined,
       // The file-version dialog belongs to the document pane, where the
       // uploader and its progress already live; opening the file is the
@@ -342,6 +348,15 @@ export const useFinderMenus = ({
   const rowProps = useCallback((input: FinderMenuRowRef): FinderRowMenuProps => {
     const row = asRowRef(input)
     const gestures = gesturesFor(() => targetFor(row))
+    if (row.kind === 'root' && row.row.kind === 'space' && row.row.role === 'shared' && row.row.space.canWrite) {
+      const { spaceId } = row.row.space
+      return { gestures: { ...gestures, onKeyDown: event => {
+        gestures.onKeyDown?.(event)
+        if (event.defaultPrevented || event.key !== 'F2') return
+        event.preventDefault()
+        knowledge.openSpaceSettings({ spaceId, focusName: true })
+      } } }
+    }
     if (row.kind !== 'page') return { gestures }
     return {
       gestures: {
@@ -356,7 +371,7 @@ export const useFinderMenus = ({
       },
       rename: renameProps(row.page),
     }
-  }, [gesturesFor, ownPersonal, renameProps, space, targetFor])
+  }, [gesturesFor, knowledge, ownPersonal, renameProps, space, targetFor])
 
   const rowMenuButton = useCallback((input: FinderMenuRowRef): FinderRowMenuButton => ({
     label: t('actions'),
@@ -434,8 +449,8 @@ export const useFinderMenus = ({
             removeShare.mutate({ granteeUserId: me.user.id, pageId: dialog.pageId as string }, { onError: failed(t('couldNotRemoveThat')) })
             setDialog(null)
           } : undefined}
-          onSpaceSettings={space && space.id === dialog.spaceId
-            ? () => { setDialog(null); knowledge.openSpaceSettings() } : undefined}
+          onSpaceSettings={space && space.id === dialog.spaceId && (space.canWrite || space.canManageAccess)
+            ? () => { setDialog(null); knowledge.openSpaceSettings({ spaceId: space.id }) } : undefined}
           open pageId={dialog.pageId ?? undefined} projectName={dialog.projectName}
           subjectKind={dialog.subjectKind} title={dialog.title} />
       ) : null}

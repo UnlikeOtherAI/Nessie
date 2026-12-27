@@ -85,7 +85,7 @@
     "spaceSettings": {
       "title": "Keiskite, kas yra erdvėje",
       "text": [
-        "Atidarykite erdvę ir paspauskite <strong>Bendrinimas &amp; nustatymai</strong> (įrankių juostos bėgelių mygtukas) arba pasirinkite <strong>Bendrinimas &amp; nustatymai…</strong> iš jos meniu. Ten keičiate jos pavadinimą, aprašymą ir matomumą, pridedate ar pašalinate <strong>Žmones su prieiga</strong> ir <strong>Agentus su prieiga</strong>, ir įjungiate <strong>Riboti redagavimą</strong>, kad tik jūsų išvardyti žmonės galėtų ką nors keisti; visi kiti vis tiek gali skaityti. Kiekvienas pakeitimas išsaugomas, kai jį padarote."
+        "Atidarykite erdvę ir paspauskite <strong>Bendrinimas &amp; nustatymai</strong> (įrankių juostos bėgelių mygtukas) arba pasirinkite <strong>Bendrinimas &amp; nustatymai…</strong> iš jos meniu. Ten keičiate jos pavadinimą, aprašymą ir matomumą, pridedate ar pašalinate <strong>Žmones su prieiga</strong> ir <strong>Agentus su prieiga</strong>, ir įjungiate <strong>Riboti redagavimą</strong>, kad tik jūsų išvardyti žmonės galėtų ką nors keisti; visi kiti vis tiek gali skaityti. Kiekvienas pakeitimas išsaugomas, kai jį padarote. Medžio rodinyje pakeitimai taikomi erdvei, kurios meniu atvėrėte, net jei naršote kitoje erdvėje."
       ]
     },
     "create": {

@@ -85,7 +85,7 @@
     "spaceSettings": {
       "title": "Modifier les personnes d’un espace",
       "text": [
-        "Ouvrez l’espace et appuyez sur <strong>Partage &amp; réglages</strong> (le bouton en forme de curseurs dans la barre d’outils), ou choisissez <strong>Partage &amp; réglages…</strong> dans son menu. Vous y modifiez son nom, sa description et sa visibilité, ajoutez ou retirez des <strong>Personnes ayant accès</strong> et des <strong>Agents ayant accès</strong>, et activez <strong>Restreindre la modification</strong> pour que seules les personnes que vous listez puissent rien changer ; tous les autres peuvent toujours lire. Chaque modification s’enregistre au fur et à mesure."
+        "Ouvrez l’espace et appuyez sur <strong>Partage &amp; réglages</strong> (le bouton en forme de curseurs dans la barre d’outils), ou choisissez <strong>Partage &amp; réglages…</strong> dans son menu. Vous y modifiez son nom, sa description et sa visibilité, ajoutez ou retirez des <strong>Personnes ayant accès</strong> et des <strong>Agents ayant accès</strong>, et activez <strong>Restreindre la modification</strong> pour que seules les personnes que vous listez puissent rien changer ; tous les autres peuvent toujours lire. Chaque modification s’enregistre au fur et à mesure. Dans l’arborescence, les modifications s’appliquent à l’espace dont vous avez ouvert le menu, même si vous consultez un autre espace."
       ]
     },
     "create": {

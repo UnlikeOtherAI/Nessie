@@ -7,6 +7,7 @@ import { KnowledgeItemInfoSchema } from '@nessie/schemas'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkSpaceSettings } from './space-settings.mjs'
 import { installDocumentFixtures, spaceId, folderId, nestedId, plainId, htmlId, projectId }
   from '../document-reader/fixtures.mjs'
 
@@ -298,6 +299,8 @@ try {
     console.log(`PASS ${width}: document and agent menus, Move to tree, one-question deletes, two-question folder delete and cancel`)
     await context.close()
   }
+
+  if (!onlyWidth || Number(onlyWidth) === 1280) await checkSpaceSettings(browser, ADMIN_URL)
 
   // ── A project's Docs in the Projects menu: same menu, Projects in the tree ─
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })

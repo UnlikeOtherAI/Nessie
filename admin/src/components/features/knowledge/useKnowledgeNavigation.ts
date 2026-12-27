@@ -17,6 +17,7 @@ type UseKnowledgeNavigationInput = {
 }
 
 export type KnowledgeNavigation = ReturnType<typeof useKnowledgeNavigation>
+export type SpaceSettingsTarget = { spaceId: string; focusName?: boolean }
 
 /**
  * Which row of the Finder's root is open. It replaces the bare
@@ -66,7 +67,7 @@ export const useKnowledgeNavigation = ({
   const [openPageId, setOpenPageId] = useState<string | undefined>()
   const [editor, setEditor] = useState<KnowledgeEditorState>(null)
   const [historyPageId, setHistoryPageId] = useState<string | undefined>()
-  const [spaceSettingsOpen, setSpaceSettingsOpen] = useState(false)
+  const [spaceSettings, setSpaceSettings] = useState<SpaceSettingsTarget | null>(null)
   const [activeProductView, setActiveProductView] = useState<string | undefined>()
 
   const pagePathRef = useRef(pagePath)
@@ -108,7 +109,7 @@ export const useKnowledgeNavigation = ({
     setSelectedSpaceId(nextSpaceId)
     setPagePath([])
     setOpenPageId(undefined)
-    setSpaceSettingsOpen(false)
+    setSpaceSettings(null)
     setActiveProductView(undefined)
     closeOverlays()
   }, [closeOverlays, scopeSpaceId, setPagePath, setSelectedSpaceId])
@@ -118,7 +119,7 @@ export const useKnowledgeNavigation = ({
     setSelectedRoot({ agentId, kind: 'agent-space', spaceId: nextSpaceId })
     setPagePath([])
     setOpenPageId(undefined)
-    setSpaceSettingsOpen(false)
+    setSpaceSettings(null)
     setActiveProductView(undefined)
     closeOverlays()
   }, [closeOverlays, scopeSpaceId, setPagePath])
@@ -132,7 +133,7 @@ export const useKnowledgeNavigation = ({
     setSelectedRoot(kind === null ? null : { kind })
     setPagePath([])
     setOpenPageId(undefined)
-    setSpaceSettingsOpen(false)
+    setSpaceSettings(null)
     setActiveProductView(undefined)
     closeOverlays()
   }, [closeOverlays, scopeSpaceId, setPagePath])
@@ -141,12 +142,15 @@ export const useKnowledgeNavigation = ({
     setActiveProductView(view)
     setPagePath([])
     setOpenPageId(undefined)
-    setSpaceSettingsOpen(false)
+    setSpaceSettings(null)
     closeOverlays()
   }, [closeOverlays, setPagePath])
 
-  const openSpaceSettings = useCallback(() => setSpaceSettingsOpen(true), [])
-  const closeSpaceSettings = useCallback(() => setSpaceSettingsOpen(false), [])
+  const openSpaceSettings = useCallback((target: SpaceSettingsTarget) => {
+    if (scopeSpaceId && target.spaceId !== scopeSpaceId) return
+    setSpaceSettings(target)
+  }, [scopeSpaceId])
+  const closeSpaceSettings = useCallback(() => setSpaceSettings(null), [])
 
   const browseTo = useCallback((path: string[]): void => {
     setPagePath(path)
@@ -254,8 +258,7 @@ export const useKnowledgeNavigation = ({
     setOpenPageId,
     setPagePath,
     setSelectedSpaceId,
-    setSpaceSettingsOpen,
-    spaceSettingsOpen,
+    spaceSettings,
   }), [
     activeProductView,
     browseTo,
@@ -286,6 +289,6 @@ export const useKnowledgeNavigation = ({
     selectedSpaceId,
     setPagePath,
     setSelectedSpaceId,
-    spaceSettingsOpen,
+    spaceSettings,
   ])
 }

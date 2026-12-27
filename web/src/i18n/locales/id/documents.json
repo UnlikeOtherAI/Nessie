@@ -85,7 +85,7 @@
     "spaceSettings": {
       "title": "Ubah siapa yang ada di ruang",
       "text": [
-        "Buka ruang dan tekan <strong>Berbagi &amp; pengaturan</strong> (tombol sakelar di bilah alat), atau pilih <strong>Berbagi &amp; pengaturan…</strong> dari menunya. Di sana Anda mengubah nama, deskripsi, dan visibilitasnya, menambahkan atau menghapus <strong>Orang dengan akses</strong> dan <strong>Agen dengan akses</strong>, serta mengaktifkan <strong>Batasi pengeditan</strong> agar hanya orang yang Anda cantumkan yang dapat mengubah apa pun; semua orang lain tetap dapat membaca. Setiap perubahan tersimpan saat Anda membuatnya."
+        "Buka ruang dan tekan <strong>Berbagi &amp; pengaturan</strong> (tombol sakelar di bilah alat), atau pilih <strong>Berbagi &amp; pengaturan…</strong> dari menunya. Di sana Anda mengubah nama, deskripsi, dan visibilitasnya, menambahkan atau menghapus <strong>Orang dengan akses</strong> dan <strong>Agen dengan akses</strong>, serta mengaktifkan <strong>Batasi pengeditan</strong> agar hanya orang yang Anda cantumkan yang dapat mengubah apa pun; semua orang lain tetap dapat membaca. Setiap perubahan tersimpan saat Anda membuatnya. Di tampilan pohon, perubahan berlaku untuk ruang yang menunya Anda buka, meskipun Anda sedang menjelajahi ruang lain."
       ]
     },
     "create": {
