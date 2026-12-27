@@ -78,7 +78,7 @@
     "items": [
       "<strong>Nastavi</strong> → <strong>Kartice</strong>, <strong>Vrstice</strong> ali <strong>Seznam</strong>. Kartice prikazujejo naloge v njihovih stolpcih. Vrstice prikazujejo eno vrstico na kartico. Seznam prikazuje vse naloge v enem seznamu, z nalogami vsakega epika pod njim; <strong>Strni vse</strong> in <strong>Razširi vse</strong> zložijo ali razširijo epike.",
       "Filter vrst (<strong>Vse vrste</strong>) prikaže eno vrsto naloge ali naloge brez <strong>Brez vrste</strong>.",
-      "Filter dodeljenih (<strong>Vsi dodeljeni</strong>) prikaže <strong>Moje težave</strong>, <strong>Nedodeljeno</strong> ali naloge ene osebe ali agenta.",
+      "Filter dodeljenih (<strong>Vsi dodeljeni</strong>) prikaže <strong>Moje težave</strong>, <strong>Nedodeljeno</strong> ali naloge ene osebe ali agenta. Če nobena kartica ne ustreza obema filtroma, lahko enega odstranite in drugega ohranite.",
       "<strong>Nastavi</strong> → <strong>Pokaži arhivirane</strong> doda zadnji stolpec s preklicanim, neuspelim in arhiviranim delom."
     ]
   },

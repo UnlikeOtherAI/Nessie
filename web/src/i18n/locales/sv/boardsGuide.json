@@ -78,7 +78,7 @@
     "items": [
       "<strong>Konfigurera</strong> → <strong>Kort</strong>, <strong>Rader</strong> eller <strong>Lista</strong>. Kort visar ärenden i deras kolumner. Rader visar en rad per kort. Lista visar varje ärende i en lista, med varje epics ärenden under sig; <strong>Fäll ihop alla</strong> och <strong>Expandera alla</strong> viker epics.",
       "Typfiltret (<strong>Alla typer</strong>) visar en ärendetyp, eller ärenden utan <strong>Ingen typ</strong>.",
-      "Filtret för tilldelad person (<strong>Alla tilldelade</strong>) visar <strong>Mina ärenden</strong>, <strong>Ej tilldelade</strong> eller en persons eller agents ärenden.",
+      "Filtret för tilldelad person (<strong>Alla tilldelade</strong>) visar <strong>Mina ärenden</strong>, <strong>Ej tilldelade</strong> eller en persons eller agents ärenden. Om inget kort matchar båda filtren kan du ta bort det ena och behålla det andra.",
       "<strong>Konfigurera</strong> → <strong>Visa arkiverade</strong> lägger till en sista kolumn med avbrutet, misslyckat och arkiverat arbete."
     ]
   },

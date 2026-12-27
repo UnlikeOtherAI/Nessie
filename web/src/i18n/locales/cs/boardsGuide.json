@@ -78,7 +78,7 @@
     "items": [
       "<strong>Konfigurovat</strong> → <strong>Karty</strong>, <strong>Řádky</strong> nebo <strong>Seznam</strong>. Karty zobrazují úkoly v jejich sloupcích. Řádky zobrazují jeden řádek na kartu. Seznam zobrazuje všechny úkoly v jednom seznamu, s úkoly každého epicu pod ním; <strong>Sbalit vše</strong> a <strong>Rozbalit vše</strong> skládají epicy.",
       "Filtr typu (<strong>Všechny typy</strong>) zobrazí jeden typ úkolu, nebo úkoly bez typu (<strong>Bez typu</strong>).",
-      "Filtr přiřazení (<strong>Všichni přiřazení</strong>) zobrazí <strong>Moje úkoly</strong>, <strong>Nepřiřazené</strong>, nebo úkoly jedné osoby či agenta.",
+      "Filtr přiřazení (<strong>Všichni přiřazení</strong>) zobrazí <strong>Moje úkoly</strong>, <strong>Nepřiřazené</strong>, nebo úkoly jedné osoby či agenta. Pokud žádná karta nevyhovuje oběma filtrům, můžete jeden zrušit a druhý ponechat.",
       "<strong>Konfigurovat</strong> → <strong>Zobrazit archivované</strong> přidá poslední sloupec s zrušenou, neúspěšnou a archivovanou prací."
     ]
   },

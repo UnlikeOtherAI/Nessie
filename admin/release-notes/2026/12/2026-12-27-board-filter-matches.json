@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Board filters explain why no cards appear",
+  "changes": [
+    "Filtering by ticket type alone no longer blames the assignee. If no cards match both filters, you can clear either one and keep the other."
+  ]
+}

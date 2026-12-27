@@ -78,7 +78,7 @@
     "items": [
       "<strong>Seadista</strong> → <strong>Kaardid</strong>, <strong>Read</strong> või <strong>Loend</strong>. Kaardid näitavad pileteid nende veergudes. Read näitab ühte rida kaardi kohta. Loend näitab kõiki pileteid ühes loendis, iga epicu piletid selle all; <strong>Ahenda kõik</strong> ja <strong>Laienda kõik</strong> voldivad epicud kokku või lahti.",
       "Tüübifilter (<strong>Kõik tüübid</strong>) näitab ühte pileti tüüpi või pileteid, millel on <strong>Tüüp puudub</strong>.",
-      "Määratud isiku filter (<strong>Kõik määratud</strong>) näitab <strong>Minu probleemid</strong>, <strong>Määramata</strong> või ühe inimese või agendi pileteid.",
+      "Määratud isiku filter (<strong>Kõik määratud</strong>) näitab <strong>Minu probleemid</strong>, <strong>Määramata</strong> või ühe inimese või agendi pileteid. Kui ükski kaart ei vasta mõlemale filtrile, võid ühe eemaldada ja teise alles jätta.",
       "<strong>Seadista</strong> → <strong>Näita arhiveeritud</strong> lisab viimase veeru tühistatud, ebaõnnestunud ja arhiveeritud töödega."
     ]
   },

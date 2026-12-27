@@ -78,7 +78,7 @@
     "items": [
       "<strong>Määritä</strong> → <strong>Kortit</strong>, <strong>Rivit</strong> tai <strong>Lista</strong>. Kortit näyttää tiketit niiden sarakkeissa. Rivit näyttää yhden rivin kutakin korttia kohden. Lista näyttää kaikki tiketit yhdessä listassa, ja kunkin epicin tiketit ovat sen alla; <strong>Tiivistä kaikki</strong> ja <strong>Laajenna kaikki</strong> taittavat epicit.",
       "Tyyppisuodatin (<strong>Kaikki tyypit</strong>) näyttää yhden tikettityypin tai tiketit, joilla on <strong>Ei tyyppiä</strong>.",
-      "Vastuuhenkilön suodatin (<strong>Kaikki vastuuhenkilöt</strong>) näyttää <strong>Minun ongelmani</strong>, <strong>Vastuuta ei ole määritetty</strong> tai yhden henkilön tai agentin tiketit.",
+      "Vastuuhenkilön suodatin (<strong>Kaikki vastuuhenkilöt</strong>) näyttää <strong>Minun ongelmani</strong>, <strong>Vastuuta ei ole määritetty</strong> tai yhden henkilön tai agentin tiketit. Jos yksikään kortti ei vastaa molempia suodattimia, voit poistaa toisen ja jättää toisen voimaan.",
       "<strong>Määritä</strong> → <strong>Näytä arkistoidut</strong> lisää viimeisen sarakkeen peruutetuille, epäonnistuneille ja arkistoiduille töille."
     ]
   },

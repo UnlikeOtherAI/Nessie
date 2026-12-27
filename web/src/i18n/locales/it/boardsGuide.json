@@ -78,7 +78,7 @@
     "items": [
       "<strong>Configura</strong> → <strong>Schede</strong>, <strong>Righe</strong> o <strong>Elenco</strong>. Schede mostra i ticket nelle loro colonne. Righe mostra una riga per scheda. Elenco mostra tutti i ticket in un’unica lista, con sotto ciascuno i ticket del suo epic; <strong>Comprimi tutto</strong> ed <strong>Espandi tutto</strong> ripiegano gli epic.",
       "Il filtro per tipo (<strong>Tutti i tipi</strong>) mostra un solo tipo di ticket, oppure i ticket <strong>Senza tipo</strong>.",
-      "Il filtro per assegnatario (<strong>Tutti gli assegnatari</strong>) mostra <strong>Le mie issue</strong>, <strong>Non assegnati</strong> oppure i ticket di una persona o di un agente.",
+      "Il filtro per assegnatario (<strong>Tutti gli assegnatari</strong>) mostra <strong>Le mie issue</strong>, <strong>Non assegnati</strong> oppure i ticket di una persona o di un agente. Se nessuna scheda corrisponde a entrambi i filtri, puoi rimuoverne uno e mantenere l’altro.",
       "<strong>Configura</strong> → <strong>Mostra archiviati</strong> aggiunge un’ultima colonna con il lavoro annullato, fallito e archiviato."
     ]
   },

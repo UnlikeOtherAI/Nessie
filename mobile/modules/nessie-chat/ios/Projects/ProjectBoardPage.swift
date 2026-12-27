@@ -206,10 +206,7 @@ struct ProjectBoardPage: View {
   }
 
   private var filteredEmpty: some View {
-    NessieEmptyState(
-      projectsText(address.type != "all" ? "boardTypeFilter.noCards" : "board.noCardsForAssignee"),
-      message: projectsText("board.filteredEmptyDescription"), icon: .filter
-    ) {
+    NessieEmptyState(projectsText(address.filterEmptyKey), icon: .filter) {
       if address.assignee != "all" {
         NessieButton(projectsText("board.showAllAssignees")) {
           var next = address

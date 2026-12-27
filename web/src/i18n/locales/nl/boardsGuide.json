@@ -78,7 +78,7 @@
     "items": [
       "<strong>Configureren</strong> → <strong>Kaarten</strong>, <strong>Regels</strong> of <strong>Lijst</strong>. Kaarten toont tickets in hun kolommen. Regels toont één regel per kaart. Lijst toont elk ticket in één lijst, met de tickets van elke epic eronder; <strong>Alles samenvouwen</strong> en <strong>Alles uitvouwen</strong> klappen de epics dicht of open.",
       "Het typefilter (<strong>Alle typen</strong>) toont één tickettype, of tickets zonder <strong>Geen type</strong>.",
-      "Het filter op toegewezen persoon (<strong>Alle toegewezenen</strong>) toont <strong>Mijn issues</strong>, <strong>Niet toegewezen</strong> of de tickets van één persoon of agent.",
+      "Het filter op toegewezen persoon (<strong>Alle toegewezenen</strong>) toont <strong>Mijn issues</strong>, <strong>Niet toegewezen</strong> of de tickets van één persoon of agent. Als geen enkele kaart aan beide filters voldoet, kun je het ene filter wissen en het andere behouden.",
       "<strong>Configureren</strong> → <strong>Gearchiveerde tonen</strong> voegt een laatste kolom toe met geannuleerd, mislukt en gearchiveerd werk."
     ]
   },

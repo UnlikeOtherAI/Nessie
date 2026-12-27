@@ -78,7 +78,7 @@
     "items": [
       "<strong>Podesi</strong> → <strong>Kartice</strong>, <strong>Redovi</strong> ili <strong>Lista</strong>. Kartice prikazuju zadatke u njihovim kolonama. Redovi prikazuju jedan red po kartici. Lista prikazuje svaki zadatak u jednom spisku, sa zadacima svakog epika ispod njega; <strong>Skupi sve</strong> i <strong>Raširi sve</strong> sklapaju i šire epike.",
       "Filter vrste (<strong>Sve vrste</strong>) prikazuje jednu vrstu zadatka, ili zadatke bez vrste (<strong>Bez vrste</strong>).",
-      "Filter zaduženog (<strong>Svi zaduženi</strong>) prikazuje <strong>Moji problemi</strong>, <strong>Nezaduženo</strong> ili zadatke jedne osobe ili agenta.",
+      "Filter zaduženog (<strong>Svi zaduženi</strong>) prikazuje <strong>Moji problemi</strong>, <strong>Nezaduženo</strong> ili zadatke jedne osobe ili agenta. Ако ниједна картица не одговара оба филтера, можете да уклоните један и задржите други.",
       "<strong>Podesi</strong> → <strong>Prikaži arhivirano</strong> dodaje poslednju kolonu sa otkazanim, neuspelim i arhiviranim radom."
     ]
   },

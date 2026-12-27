@@ -13,6 +13,7 @@ import { MemoryRouter } from 'react-router-dom'
 
 import {
   ALL_TYPES,
+  boardFilterEmptyKey,
   matchesTypeFilter,
   NO_TYPE,
   parseTypeFilter,
@@ -119,6 +120,18 @@ test('the stylesheet mixes the type\'s colour into the surface and keeps the gly
   assert.match(rule, /background: color-mix\(in srgb, var\(--type\) 22%, var\(--panel\)\)/)
   assert.match(rule, /border: 1px solid color-mix\(in srgb, var\(--type\) 45%, transparent\)/)
   assert.match(rule, /color: var\(--tx\);/)
+})
+
+test('the empty board describes the active filters, including type and assignee together', () => {
+  const bug = '90000000-0000-4000-8000-000000000001'
+  assert.equal(boardFilterEmptyKey(bug, 'all'), 'boardTypeFilter.noCards')
+  assert.equal(boardFilterEmptyKey(NO_TYPE, 'all'), 'board.noUntypedCards')
+  assert.equal(boardFilterEmptyKey(ALL_TYPES, 'unassigned'), 'board.noUnassignedCards')
+  assert.equal(boardFilterEmptyKey(ALL_TYPES, 'me'), 'board.noCardsForAssignee')
+  for (const assignee of ['me', 'unassigned', 'user:person', 'remote:linear:person'] as const) {
+    assert.equal(boardFilterEmptyKey(bug, assignee), 'board.noCardsForFilters')
+    assert.equal(boardFilterEmptyKey(NO_TYPE, assignee), 'board.noCardsForFilters')
+  }
 })
 
 test('the type filter reads ?type= as all, none or one of this board\'s types', () => {

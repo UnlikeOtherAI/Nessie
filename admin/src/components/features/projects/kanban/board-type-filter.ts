@@ -1,4 +1,5 @@
 import type { BoardTaskRecord } from '../../../../facades/boards/hooks'
+import { ALL_ASSIGNEES, type AssigneeFilter } from './board-assignee-filter'
 
 /**
  * Which ticket types a board is narrowed to — *show me the bugs*
@@ -14,6 +15,14 @@ export type TypeFilter = 'all' | 'none' | string
 
 export const ALL_TYPES: TypeFilter = 'all'
 export const NO_TYPE: TypeFilter = 'none'
+
+/** Either filter may match cards on its own while their intersection is empty. */
+export const boardFilterEmptyKey = (type: TypeFilter, assignee: AssigneeFilter) => {
+  if (type !== ALL_TYPES && assignee !== ALL_ASSIGNEES) return 'board.noCardsForFilters'
+  if (type === NO_TYPE) return 'board.noUntypedCards'
+  if (type !== ALL_TYPES) return 'boardTypeFilter.noCards'
+  return assignee === 'unassigned' ? 'board.noUnassignedCards' : 'board.noCardsForAssignee'
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 

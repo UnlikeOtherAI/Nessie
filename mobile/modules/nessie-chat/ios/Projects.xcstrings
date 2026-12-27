@@ -55705,55 +55705,161 @@
         }
       }
     },
-    "board.filteredEmptyDescription": {
+    "board.noCardsForFilters": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This board has cards, but none are assigned to the person selected in the filter."
+            "value": "No cards match both filters."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "This board has cards, but none are assigned to the person selected in the filter."
+            "value": "No cards match both filters."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "This board has cards, but none are assigned to the person selected in the filter."
+            "value": "No cards match both filters."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Na této nástěnce jsou karty, ale žádná není přiřazena osobě vybrané ve filtru."
+            "value": "Oběma filtrům nevyhovuje žádná karta."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Auf diesem Board gibt es Karten, aber keine davon ist der im Filter ausgewählten Person zugewiesen."
+            "value": "Keine Karte entspricht beiden Filtern."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este tablero tiene tarjetas, pero ninguna está asignada a la persona seleccionada en el filtro."
+            "value": "Ninguna tarjeta coincide con ambos filtros."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce tableau contient des cartes, mais aucune n’est attribuée à la personne sélectionnée dans le filtre."
+            "value": "Aucune carte ne correspond aux deux filtres."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questa bacheca contiene schede, ma nessuna è assegnata alla persona selezionata nel filtro."
+            "value": "Nessuna scheda corrisponde a entrambi i filtri."
+          }
+        }
+      }
+    },
+    "board.noUnassignedCards": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No unassigned cards."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No unassigned cards."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No unassigned cards."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Žádné nepřiřazené karty."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Karten sind zugewiesen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay tarjetas sin asignar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes les cartes sont attribuées."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutte le schede sono assegnate."
+          }
+        }
+      }
+    },
+    "board.noUntypedCards": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every card has a type."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every card has a type."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every card has a type."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Každá karta má typ."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jede Karte hat einen Typ."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas las tarjetas tienen un tipo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes les cartes ont un type."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutte le schede hanno un tipo."
           }
         }
       }

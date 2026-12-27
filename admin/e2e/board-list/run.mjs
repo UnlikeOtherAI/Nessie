@@ -165,6 +165,40 @@ const proveFilter = async (context, width) => {
   await plain.close()
 }
 
+const proveEmptyFilters = async (context) => {
+  const page = await context.newPage()
+  const load = (query) => page.goto(`${ADMIN_URL}/e2e/board-list/index.html?${query}`)
+  const allTypes = page.getByRole('button', { name: 'Show all types', exact: true })
+  const allPeople = page.getByRole('button', { name: 'Show all assignees', exact: true })
+  const empty = page.locator('.admin-empty-state')
+  for (const view of ['cards', 'list']) {
+    await load(`scenario=untyped&view=${view}&type=${BUG}&assignee=unassigned`)
+    await empty.getByText('No cards match both filters.', { exact: true }).waitFor()
+    await allPeople.click()
+    await empty.getByText('No cards of this type.', { exact: true }).waitFor()
+    assert.doesNotMatch(await empty.innerText(), /assign/i)
+    assert.equal(await allPeople.count(), 0)
+    await allTypes.click()
+    await page.getByText('First note', { exact: true }).waitFor()
+    await page.getByText('Second note', { exact: true }).waitFor()
+  }
+  await load('scenario=untyped&assignee=me')
+  await empty.getByText('No cards for this assignee.', { exact: true }).waitFor()
+  assert.equal(await allTypes.count(), 0)
+  await allPeople.click()
+  await item(page, id(20)).waitFor()
+
+  // The sprint has one unassigned feature and one assigned bug. Each filter matches on its own.
+  for (const [clear, remaining] of [[allTypes, 2], [allPeople, 11]]) {
+    await load(`scenario=scrum&type=${BUG}&assignee=unassigned`)
+    await empty.getByText('No cards match both filters.', { exact: true }).waitFor()
+    await clear.click()
+    await item(page, id(remaining)).waitFor()
+    assert.deepEqual((await drawn(page)).filter(row => !row.context).map(row => row.id), [id(remaining)])
+  }
+  await page.close()
+}
+
 const proveArchived = async (context, width) => {
   const page = await open(context, 'scenario=kanban&fresh=1&archived=shown')
   const tree = await shape(page)
@@ -263,6 +297,7 @@ try {
     const page = await proveTree(context, width)
     await proveFolds(context, page, width)
     await proveFilter(context, width)
+    await proveEmptyFilters(context)
     await proveArchived(context, width)
     await proveScrum(context, width)
     await proveAddAndKeys(context, width)

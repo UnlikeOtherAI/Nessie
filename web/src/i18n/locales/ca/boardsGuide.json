@@ -78,7 +78,7 @@
     "items": [
       "<strong>Configura</strong> → <strong>Targetes</strong>, <strong>Línies</strong> o <strong>Llista</strong>. Targetes mostra els tiquets a les seves columnes. Línies mostra una línia per targeta. Llista mostra tots els tiquets en una sola llista, amb els tiquets de cada èpica a sota; <strong>Planega-ho tot</strong> i <strong>Desplega-ho tot</strong> plegen o desplegan les èpiques.",
       "El filtre de tipus (<strong>Tots els tipus</strong>) mostra un tipus de tiquet, o els tiquets <strong>Sense tipus</strong>.",
-      "El filtre d'assignat (<strong>Tots els assignats</strong>) mostra els <strong>Meus assumptes</strong>, els <strong>Sense assignar</strong> o els tiquets d'una persona o d'un agent.",
+      "El filtre d'assignat (<strong>Tots els assignats</strong>) mostra els <strong>Meus assumptes</strong>, els <strong>Sense assignar</strong> o els tiquets d'una persona o d'un agent. Si cap targeta no compleix tots dos filtres, pots treure’n un i mantenir l’altre.",
       "<strong>Configura</strong> → <strong>Mostra els arxivats</strong> afegeix una última columna amb la feina cancel·lada, fallida i arxivada."
     ]
   },

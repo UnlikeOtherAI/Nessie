@@ -78,7 +78,7 @@
     "items": [
       "<strong>Konfigurer</strong> → <strong>Kort</strong>, <strong>Linjer</strong> eller <strong>Liste</strong>. Kort viser sakene i kolonnene sine. Linjer viser én linje per kort. Liste viser alle saker i én liste, med hver epics saker under seg; <strong>Lukk alle</strong> og <strong>Åpne alle</strong> skjuler eller viser epicene.",
       "Typefilteret (<strong>Alle typer</strong>) viser én sakstype, eller saker med <strong>Ingen type</strong>.",
-      "Filteret for ansvarlig (<strong>Alle ansvarlige</strong>) viser <strong>Mine saker</strong>, <strong>Ikke tildelt</strong> eller én persons eller agents saker.",
+      "Filteret for ansvarlig (<strong>Alle ansvarlige</strong>) viser <strong>Mine saker</strong>, <strong>Ikke tildelt</strong> eller én persons eller agents saker. Hvis ingen kort samsvarer med begge filtrene, kan du fjerne det ene og beholde det andre.",
       "<strong>Konfigurer</strong> → <strong>Vis arkiverte</strong> legger til en siste kolonne med avbrutt, mislykket og arkivert arbeid."
     ]
   },

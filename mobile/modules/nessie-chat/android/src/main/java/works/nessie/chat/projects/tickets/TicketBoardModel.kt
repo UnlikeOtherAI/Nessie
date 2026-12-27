@@ -17,6 +17,15 @@ internal data class TicketBoardAddress(
     val type: String = "all",
     val archived: Boolean = false,
 ) {
+    val filterEmptyKey: String
+        get() = when {
+            type != "all" && assignee != "all" -> "board.noCardsForFilters"
+            type == "none" -> "board.noUntypedCards"
+            type != "all" -> "boardTypeFilter.noCards"
+            assignee == "unassigned" -> "board.noUnassignedCards"
+            else -> "board.noCardsForAssignee"
+        }
+
     /** The address of the project's board with these choices; a default is left out. */
     fun path(projectId: String): String {
         val items = listOfNotNull(
