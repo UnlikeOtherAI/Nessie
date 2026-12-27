@@ -290,7 +290,7 @@
       "title": "Share a document from My Documents",
       "steps": [
         "Right-click the document, file or folder and choose <strong>Share</strong>.",
-        "Choose <strong>Can view</strong> for reading and downloading, or <strong>Can edit</strong> to allow changes too. If the access list fails to load, press Retry. The person gets access as soon as you select them.",
+        "Choose <strong>Can view</strong> for reading and downloading, or <strong>Can edit</strong> to allow changes too. If either check fails, press Retry access check or Retry link check beside the error. The person gets access as soon as you select them.",
         "Choose a person in <strong>Add a person…</strong>.",
         "Press <strong>Done</strong>. They see it straight away under <strong>Shared with me</strong>; nobody has to approve it."
       ],

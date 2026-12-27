@@ -103,6 +103,12 @@ const dialogNamed = (page, name) => page.getByRole('dialog', { name, exact: true
 const shareFromInfo = async (page, menu, project) => {
   await menu.getByRole('menuitem', { name: /^Get Info/ }).click()
   const details = dialogNamed(page, 'Markdown notes')
+  let membersAvailable = false
+  if (project) {
+    await page.route(`**/api/v1/tasks/projects/${projectId}/members`, route => membersAvailable
+      ? route.fulfill({ json: { data: [{ userId: '00000000-0000-4000-8000-000000000321', displayName: 'Morgan Keane' }] } })
+      : route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Unavailable' } } }))
+  }
   await details.getByRole('button', { name: 'Share', exact: true }).click()
   const sharing = dialogNamed(page, 'Share “Markdown notes”')
   await sharing.waitFor()
@@ -110,6 +116,12 @@ const shareFromInfo = async (page, menu, project) => {
   if (project) {
     await sharing.getByText('Everyone in the project Hotel operations can see this.', { exact: true }).waitFor()
     assert.equal(await picker.count(), 0)
+    const retry = sharing.getByRole('button', { name: 'Retry access check', exact: true })
+    await retry.waitFor()
+    membersAvailable = true
+    await retry.click()
+    await sharing.getByText('Morgan Keane', { exact: true }).waitFor()
+    assert.equal(await retry.count(), 0)
   } else {
     await picker.waitFor()
     await sharing.getByRole('radio', { name: 'Can edit', exact: true }).waitFor()

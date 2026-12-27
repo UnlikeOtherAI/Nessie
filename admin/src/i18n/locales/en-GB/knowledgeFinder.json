@@ -37,6 +37,7 @@
   "hasAccess": "Has access",
   "onlyYouSoFar": "Only you, so far.",
   "accessLoadFailed": "Couldn’t check who has access.",
+  "retryAccess": "Retry access check",
   "accessChangeFailed": "Couldn’t change access. Try again.",
   "dismiss": "Dismiss",
   "waiting": "Waiting",

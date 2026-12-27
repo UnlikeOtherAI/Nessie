@@ -135,6 +135,37 @@ const sharingLine = (info: KnowledgeItemInfo): string => {
   }
 }
 
+type LinkRead = ReturnType<typeof useDocumentPublicLink>
+
+const SharingInfo = ({ info, query }: { info: KnowledgeItemInfo; query?: LinkRead }) => {
+  const { t } = useTranslation('knowledgeContent')
+  if (!query) return <div>{sharingLine(info)}</div>
+
+  const read = query.data
+  const link = read?.link
+  const opens = publicLinkOpens(read)
+  const team = info.access.mode === 'space' && info.access.visibility === 'organization'
+  const personal = info.access.mode === 'personal' && info.access.shareCount === 0
+  const unavailable = read?.blockedBy || link?.download?.available === false
+  // A link restricted to one email address is neither public nor owner-only.
+  const audience = opens && team ? t('publicLinks.teamAndLink')
+    : opens && personal ? t('publicLinks.youAndLink')
+      : personal && link ? null : sharingLine(info)
+  return (
+    <QueryState className="py-1" errorLabel={t('publicLinks.loadFailed')} loadingLabel={t('publicLinks.loadingSharing')}
+      query={{ isError: query.isError, isLoading: query.isPending || query.isFetching, refetch: query.refetch }}
+      retryLabel={t('publicLinks.retryLink')}>
+      {() => <>
+        {audience ? <div>{audience}</div> : null}
+        {opens && !team && !personal ? <div>{t('publicLinks.alsoPublic')}</div> : null}
+        {link ? <div>{t('publicLinks.shared')}</div> : null}
+        {link && unavailable ? <div>{t('publicLinks.unavailable')}</div>
+          : link?.download?.mode === 'email' ? <div>{t('downloads.email')}</div> : null}
+      </>}
+    </QueryState>
+  )
+}
+
 const Row = ({ label, children }: { label: string; children: ReactNode }) => (
   <>
     <dt className="text-[color:var(--tx3)]">{label}</dt>
@@ -147,25 +178,20 @@ const InfoBody = ({
   onBrowseHome,
   onOpenTicket,
   onRetryIndexing,
-  sharedByLink,
-  linkOpens,
+  link,
 }: {
   info: KnowledgeItemInfo
   onBrowseHome?: GetInfoDialogProps['onBrowseHome']
   onOpenTicket?: GetInfoDialogProps['onOpenTicket']
   onRetryIndexing?: () => void
-  sharedByLink?: boolean
-  linkOpens: boolean
+  link?: LinkRead
 }) => {
   const { t } = useTranslation('knowledgeFinder')
-  const { t: documentsT } = useTranslation('knowledgeContent')
   const family = familyOf(info)
   const containsLine = contains(info)
   const search = searchLine(info)
   const { taskId } = info
   const { projectId } = info.home
-  const teamAndLink = linkOpens && info.access.mode === 'space' && info.access.visibility === 'organization'
-  const youAndLink = linkOpens && info.access.mode === 'personal' && info.access.shareCount === 0
   const resolveActor = useActorNames()
   const sizeSuffix = info.kind === 'folder' || info.kind === 'space'
     ? finderText((info.counts.folders + info.counts.documents + info.counts.files + info.counts.spreadsheets) === 1 ? 'infoItems_one' : 'infoItems_other', ' for {{count}} items', { count: info.counts.folders + info.counts.documents + info.counts.files + info.counts.spreadsheets })
@@ -246,10 +272,7 @@ const InfoBody = ({
           </Row>
         ) : null}
         <Row label={t('infoSharing')}>
-          <div>{teamAndLink ? documentsT('publicLinks.teamAndLink')
-            : youAndLink ? documentsT('publicLinks.youAndLink') : sharingLine(info)}</div>
-          {linkOpens && !teamAndLink && !youAndLink ? <div>{documentsT('publicLinks.alsoPublic')}</div> : null}
-          {sharedByLink ? <div>{documentsT('publicLinks.shared')}</div> : null}
+          <SharingInfo info={info} query={link} />
         </Row>
       </dl>
     </div>
@@ -285,8 +308,7 @@ export const GetInfoDialog = ({
         {() => (info ? (
           <InfoBody
             info={info}
-            linkOpens={publicLinkOpens(link.data)}
-            sharedByLink={target.kind === 'page' && target.sharedByLink}
+            link={target.kind === 'page' && target.sharedByLink ? link : undefined}
             onBrowseHome={onBrowseHome}
             onOpenTicket={onOpenTicket}
             // Offered only where retrying is a real answer: a pipeline that

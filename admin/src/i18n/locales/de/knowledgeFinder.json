@@ -37,6 +37,7 @@
   "hasAccess": "Hat Zugriff",
   "onlyYouSoFar": "Bisher nur Sie.",
   "accessLoadFailed": "Es konnte nicht geprüft werden, wer Zugriff hat.",
+  "retryAccess": "Zugriff erneut prüfen",
   "accessChangeFailed": "Der Zugriff konnte nicht geändert werden. Versuchen Sie es erneut.",
   "dismiss": "Schließen",
   "waiting": "Wartet",

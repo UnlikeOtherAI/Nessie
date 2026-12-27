@@ -290,7 +290,7 @@
       "title": "Podijelite dokument iz Mojih dokumenata",
       "steps": [
         "Kliknite desnim tasterom na dokument, datoteku ili fasciklu i izaberite <strong>Podijeli</strong>.",
-        "Izaberite <strong>Može pregledati</strong> da im dozvolite da ga čitaju i preuzimaju, ili <strong>Može uređivati</strong> da im dozvolite i da ga mijenjaju. Ako se lista osoba s pristupom ne učita, pritisnite „Pokušaj ponovo“. Odabrana osoba odmah dobija pristup.",
+        "Izaberite <strong>Može pregledati</strong> da im dozvolite da ga čitaju i preuzimaju, ili <strong>Može uređivati</strong> da im dozvolite i da ga mijenjaju. Ako provjera pristupa ili linka ne uspije, pokušajte ponovo pored poruke o grešci. Odabrana osoba odmah dobija pristup.",
         "Izaberite osobu u <strong>Dodaj osobu…</strong>.",
         "Pritisnite <strong>Gotovo</strong>. Odmah ga vide pod <strong>Podijeljeno sa mnom</strong>; niko ne mora da ga odobri."
       ],

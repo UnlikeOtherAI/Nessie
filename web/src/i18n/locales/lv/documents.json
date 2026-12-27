@@ -290,7 +290,7 @@
       "title": "Kopīgojiet dokumentu no Mani dokumenti",
       "steps": [
         "Ar peles labo pogu noklikšķiniet uz dokumenta, faila vai mapes un izvēlieties <strong>Kopīgot</strong>.",
-        "Izvēlieties <strong>Var skatīt</strong>, lai ļautu lasīt un lejupielādēt, vai <strong>Var rediģēt</strong>, lai ļautu arī mainīt. Ja neizdodas ielādēt sarakstu ar personām, kurām ir piekļuve, nospiediet „Mēģināt vēlreiz”. Izvēlētā persona uzreiz iegūst piekļuvi.",
+        "Izvēlieties <strong>Var skatīt</strong>, lai ļautu lasīt un lejupielādēt, vai <strong>Var rediģēt</strong>, lai ļautu arī mainīt. Ja piekļuves vai saites pārbaude neizdodas, mēģiniet vēlreiz ar pogu blakus kļūdas ziņojumam. Izvēlētā persona uzreiz iegūst piekļuvi.",
         "Izvēlieties personu sadaļā <strong>Pievienot personu…</strong>.",
         "Nospiediet <strong>Gatavs</strong>. Viņi to uzreiz redz zem <strong>Kopīgots ar mani</strong>; neviens nav jāapstiprina."
       ],

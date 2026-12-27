@@ -17,6 +17,7 @@
     "link": "Öffentlicher Link",
     "listFailed": "Freigegebene Dokumente konnten nicht geladen werden.",
     "loadFailed": "Die Linkfreigabe konnte nicht geladen werden.",
+    "retryLink": "Link erneut prüfen",
     "loading": "Dokument wird geladen…",
     "loadingList": "Freigegebene Dokumente werden geladen…",
     "loadingPolicy": "Einstellungen zur Dokumentfreigabe werden geladen…",

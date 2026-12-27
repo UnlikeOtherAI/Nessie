@@ -17,6 +17,7 @@
     "link": "Enlace público",
     "listFailed": "No se han podido cargar los documentos compartidos.",
     "loadFailed": "No se ha podido cargar el estado del enlace.",
+    "retryLink": "Volver a comprobar el enlace",
     "loading": "Cargando documento…",
     "loadingList": "Cargando documentos compartidos…",
     "loadingPolicy": "Cargando los ajustes de uso compartido…",
