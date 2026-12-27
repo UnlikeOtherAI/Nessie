@@ -3,7 +3,7 @@ import type { GitHubRepository } from './github-repository.js'
 import { isT3GroupAction, t3OrganizeCall, T3ThreadGroupSchema, T3ThreadOrganizeSchema, t3RemoteMatches,
   type T3ThreadGroup, type T3ThreadOrganize } from '@nessie/schemas'
 import { randomUUID } from 'node:crypto'
-import { backgroundActivity, verifiedApprovalKeys } from './dev-t3-subagents.js'
+import { backgroundActivity, reviewerActivity, reviewerList, verifiedApprovalKeys } from './dev-t3-subagents.js'
 import type { McpToolResult } from '@nessie/mcp-client'
 import { isRejectedMcpCredential } from './mcp-credential-health.js'
 import { safeDevT3Field } from './dev-t3-fields.js'
@@ -80,7 +80,6 @@ export function t3TurnBusy(value: ThreadActivity) {
 }
 
 const timeline = z.object({
-  subagentId: itemId.nullish(),
   itemId, messageId: itemId.nullish(), runId: id.nullish(), sourceThreadId: id, position, visibility: z.enum(['local', 'inherited', 'synthetic']),
   creationSource: z.string().nullish(), createdBy: z.string().nullish(),
   type: z.string(), status: z.enum(['idle', 'pending', 'running', 'waiting', 'completed', 'failed',
@@ -288,27 +287,29 @@ export class DevT3Client {
     if (!parent.childOrigins?.size && !parent.activeRunId) return []
     const { projectId } = parent
     let cursor = 0
-    const listed: z.infer<typeof outputs.t3_thread_list>['threads'] = []
+    const listed: z.infer<typeof reviewerList>['threads'] = []
     while (listed.length < 100 && cursor < 100) {
       const page = await this.request('t3_thread_list', { projectId, settled: false, includeSubagents: true,
-        statuses: ['running', 'waiting'], cursor, limit: 100 - listed.length }, outputs.t3_thread_list, 5000)
+        statuses: ['running', 'waiting'], cursor, limit: 100 - listed.length }, reviewerList, 5000)
       if (page.projectId !== projectId) return []
       listed.push(...page.threads)
       if (page.nextCursor === null || page.nextCursor <= cursor || !page.threads.length) break
       cursor = page.nextCursor
     }
-    return verifiedApprovalKeys(this, parent, listed)
+    return verifiedApprovalKeys(parent, listed, (threadId, itemId) => this.request('t3_thread_read', {
+      threadId, view: 'activity', maxCharsPerItem: 50, runLimit: 1, ...(itemId ? { itemId, limit: 1 } : { limit: 100 }),
+    }, reviewerActivity, 5000))
   }
 
   async read(threadId: string,
-    args: { limit: number; beforePosition?: number; afterPosition?: number; messages?: boolean; itemId?: string },
+    args: { limit: number; beforePosition?: number; afterPosition?: number; messages?: boolean },
     maxCharsPerItem = 20_000, timeoutMs?: number) {
     // The T3 transport only supports afterPosition. For a backwards read,
     // retain a bounded tail while walking forwards, including redacted positions.
     const backwards = args.beforePosition !== undefined
     const read = (after?: number) => this.request('t3_thread_read', {
-      threadId, view: args.messages ? 'messages' : 'activity', maxCharsPerItem, limit: backwards ? 100 : args.limit,
-      ...(args.itemId ? { itemId: args.itemId } : { runLimit: 50 }),
+      threadId, view: args.messages ? 'messages' : 'activity', maxCharsPerItem, runLimit: 50,
+      limit: backwards ? 100 : args.limit,
       ...(after === undefined ? {} : { afterPosition: after }),
     }, outputs.t3_thread_read, timeoutMs)
     let page = await read(args.afterPosition)

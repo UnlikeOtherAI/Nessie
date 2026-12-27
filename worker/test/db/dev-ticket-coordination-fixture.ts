@@ -63,6 +63,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
   const routes = async () => [route]
   const calls: Calls = []
   const remote = { latest: null as string | null, terminal: 'completed', active: false, archived: false,
+    queued: null as string | null,
     updatedAt: null as string | null, background: false, blocked: false, hasMore: false,
     position: null as number | null,
     childLists: 0, child: false, runless: false, lost: false, link: undefined as string | undefined,
@@ -132,11 +133,13 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
           ? [{ kind: 'subagent', taskId: 'still-working', childThreadId: child.threadId,
             runId: remote.childOrigin ?? remote.latest }] : [],
         branch, worktreePath: '/fixture/worktree', status: remote.active ? 'running' : remote.terminal,
-        latestRunId: remote.latest, activeRunId: remote.active ? remote.latest : null,
+        latestRunId: remote.queued ?? remote.latest, activeRunId: remote.active ? remote.latest : null,
         pendingRequestCount: Number(!!remote.question) + Number(!!remote.protectedItem),
         runtimeMode: 'approval-required',
         providerInstanceId: 'codex', model: remote.model, updatedAt: at },
-      recentRuns: remote.latest ? [{ runId: remote.latest, status: remote.active ? 'running' : remote.terminal,
+      recentRuns: remote.latest ? [...(remote.queued ? [{ runId: remote.queued, status: 'queued',
+        startedAt: null, providerInstanceId: 'codex', model: 'fixture' }] : []),
+        { runId: remote.latest, status: remote.active ? 'running' : remote.terminal,
         startedAt: at, providerInstanceId: 'codex', model: 'fixture' }] : [],
       items: [...(remote.child && remote.active && !remote.runless
         && args.itemId === 'turn-item:delegated-task:command%3Afixture' ? [{

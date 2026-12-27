@@ -39,6 +39,10 @@ export async function followSession(db: PrismaClient, client: DevT3Client, write
   link: Pick<DevThreadLink, 'projectId'>, page: Page): Promise<TicketWriter> {
   const { lastRunId, sessionId } = writer
   const latest = page.thread.latestRunId
+  // A queued message may be cancelled or steered into the active turn.
+  // Keep the original writer and its pending notices until that turn changes.
+  if (page.thread.activeRunId ? page.thread.activeRunId !== latest
+    : page.recentRuns?.some(run => run.runId === latest && !run.startedAt)) return writer
   if (!latest || !lastRunId || !sessionId || !sessionMovedOn(writer, page.thread) || writer.workUnitId
     || page.thread.movedTo || page.thread.archived || page.thread.settled
     || (await coordinationSession(db, writer))?.kind === 'session') return writer

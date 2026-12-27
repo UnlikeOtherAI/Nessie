@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
-import type { DevT3Client } from './dev-t3-client.js'
 
 const task = z.object({ kind: z.literal('subagent'), childThreadId: z.string().min(1), runId: z.unknown().optional() })
 const fingerprint = (parts: unknown[]) => createHash('sha256').update(JSON.stringify(parts)).digest('hex')
@@ -21,9 +20,24 @@ export function backgroundActivity(tasks: unknown[] | null | undefined, latestRu
     ...(proofs.length ? { childOrigins: new Set(proofs) } : {}) }
 }
 
-type Parent = { projectId: string; threadId: string; latestRunId?: string | null; childOrigins?: Set<string> }
-type Child = { projectId: string; threadId: string; parentThreadId?: string | null
-  relationshipToParent?: string | null }
+// A 256-character client request ID is encoded into the child thread, then
+// encoded again in its run and activity IDs. These values stay in this scan.
+const wireId = z.string().min(1).max(8192)
+const childRef = z.object({ projectId: wireId, threadId: wireId, parentThreadId: wireId.nullish(),
+  relationshipToParent: z.string().nullish() })
+export const reviewerList = z.object({ projectId: wireId, nextCursor: z.number().int().nonnegative().safe().nullable(),
+  threads: z.array(childRef.nullable().catch(null)).max(100) })
+export const reviewerActivity = z.object({
+  thread: childRef.extend({ archived: z.boolean(), settled: z.boolean(), movedTo: z.null().optional(),
+    pendingRequestCount: z.number().int().nonnegative(), activeRunId: wireId.nullish(),
+    latestRunId: wireId.nullish(), pendingBackgroundTasks: z.array(z.unknown()).nullish() }),
+  items: z.array(z.object({ itemId: wireId, subagentId: wireId.nullish(), type: z.string(),
+    sourceThreadId: wireId, visibility: z.string(), runId: wireId.nullish(), status: z.string() })).max(100),
+})
+type ReadActivity = (threadId: string, itemId?: string) => Promise<z.infer<typeof reviewerActivity>>
+type Parent = { projectId: string; threadId: string; latestRunId?: string | null; childOrigins?: Set<string>
+  activeRunId?: string | null; pendingBackgroundTasks?: boolean | null }
+type Child = z.infer<typeof childRef>
 
 function directChild(parent: Parent, child: Child) {
   return child.projectId === parent.projectId && child.parentThreadId === parent.threadId
@@ -36,16 +50,16 @@ function directChild(parent: Parent, child: Child) {
 // child's origin from a title, prompt, timestamp or parent thread alone.
 const nodePrefix = 'node:delegated-task:'
 const threadPrefix = 'thread:delegated-task:'
-type Page = Awaited<ReturnType<DevT3Client['read']>>
-async function activeOrigin(client: DevT3Client, parent: Page['thread'], child: Child) {
+async function activeOrigin(read: ReadActivity, parent: Parent, child: Child) {
   const runId = parent.activeRunId
   const command = child.threadId.slice(threadPrefix.length)
   if (!runId || parent.latestRunId !== runId || parent.pendingBackgroundTasks
     || !child.threadId.startsWith(threadPrefix) || !command) return false
   const itemId = 'turn-item:delegated-task:' + command
-  const { thread, items } = await client.read(parent.threadId, { itemId, limit: 1 }, 50, 5000)
-  if (thread.projectId !== parent.projectId || thread.activeRunId !== runId || thread.latestRunId !== runId
-    || thread.movedTo || thread.archived || thread.settled || thread.pendingBackgroundTasks) return false
+  const { thread, items } = await read(parent.threadId, itemId)
+  if (thread.threadId !== parent.threadId || thread.projectId !== parent.projectId || thread.activeRunId !== runId
+    || thread.latestRunId !== runId || thread.archived || thread.settled
+    || thread.pendingBackgroundTasks?.length) return false
   const [item] = items
   return items.length === 1 && item?.type === 'subagent' && item.runId === runId
     && item.itemId === itemId && item.subagentId === nodePrefix + command
@@ -53,14 +67,15 @@ async function activeOrigin(client: DevT3Client, parent: Page['thread'], child: 
     && ['running', 'waiting', 'pending'].includes(item.status)
 }
 
-export async function verifiedApprovalKeys(client: DevT3Client, parent: Page['thread'], listed: Child[]) {
+export async function verifiedApprovalKeys(parent: Parent, listed: (Child | null)[], read: ReadActivity) {
   const origins = parent.childOrigins
-  const matching = listed.filter(c => directChild(parent, c) && (origins
+  const matching = listed.filter((c): c is Child => !!c && directChild(parent, c) && (origins
     ? origins.has(fingerprint([c.threadId, parent.latestRunId])) : c.threadId.startsWith(threadPrefix))).slice(0, 8)
   return (await Promise.all(matching.map(async child => {
-    if (!origins && !await activeOrigin(client, parent, child)) return []
-    const { thread: t, items } = await client.read(child.threadId, { limit: 100 }, 50, 5000)
-    if (!directChild(parent, t) || !t.pendingRequestCount || t.archived || t.settled || t.movedTo) return []
+    if (!origins && !await activeOrigin(read, parent, child)) return []
+    const { thread: t, items } = await read(child.threadId)
+    if (t.threadId !== child.threadId || !directChild(parent, t) || !t.pendingRequestCount
+      || t.archived || t.settled) return []
     return approvalKeys(t, items)
   }).map(request => request.catch(() => [])))).flat()
 }

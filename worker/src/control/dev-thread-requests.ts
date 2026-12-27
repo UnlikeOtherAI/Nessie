@@ -182,7 +182,9 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   if (!unresolved && writer && (thread.latestRunId ?? null) !== writer.lastRunId) {
     // A coordinated or workflow writer cannot adopt an outside turn. It can
     // still retire the former turn's notice without reading the new activity.
-    if (coordinated && thread.latestRunId && writer.lastRunId) {
+    const started = thread.activeRunId ? thread.activeRunId === thread.latestRunId
+      : page.recentRuns?.some(run => run.runId === thread.latestRunId && !!run.startedAt)
+    if (coordinated && started && thread.latestRunId && writer.lastRunId) {
       threadEvidence(writer, page)
       await db.$transaction(async tx => {
         await lockTicketDeliveryTrigger(tx, triggerId)

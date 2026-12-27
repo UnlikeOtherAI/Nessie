@@ -415,3 +415,34 @@ test('child approval scan follows short pages and emits only verified, local pen
   assert.equal((await scan()).length, 1, 'a matching active delegation needs no pending task projection')
   assert.deepEqual(seen, [child.threadId])
 })
+
+test('long delegated IDs and invalid neighbours do not hide pending approvals', async () => {
+  const command = encodeURIComponent('command:mcp:' + 'a'.repeat(36) + ':delegate-task:' + 'x'.repeat(256))
+  const ids = ['short', 'thread:delegated-task:' + command]
+  const base = { projectId: 'app', title: 'Review', status: 'waiting', archived: false, settled: false,
+    pendingRequestCount: 0, providerInstanceId: 'codex', model: 'model', updatedAt: '2026-12-27T12:00:00.000Z' }
+  const children = ids.map(threadId => ({ ...base, threadId, parentThreadId: 'parent',
+    relationshipToParent: 'subagent' }))
+  const client = new DevT3Client(async (tool, args) => {
+    if (tool === 't3_thread_list') return { isError: false, content: [], structuredContent: {
+      projectId: 'app', nextCursor: null, threads: [{ threadId: null }, ...children],
+    } }
+    assert.equal(tool, 't3_thread_read')
+    if (args.threadId === 'parent') return { isError: false, content: [], structuredContent: {
+      thread: { ...base, threadId: 'parent', latestRunId: 'turn', activeRunId: null,
+        pendingBackgroundTasks: ids.map(childThreadId => ({ kind: 'subagent', childThreadId, runId: 'turn' })) },
+      items: [], hasMore: false, nextPosition: null,
+    } }
+    const child = children.find(c => c.threadId === args.threadId)!
+    const runId = 'run:thread:' + encodeURIComponent(child.threadId) + ':ordinal:1'
+    return { isError: false, content: [], structuredContent: {
+      thread: { ...child, activeRunId: runId, latestRunId: runId, pendingRequestCount: 1 },
+      items: [{ sourceThreadId: child.threadId, visibility: 'local', itemId: 'approval:' + runId,
+        type: 'approval_request', status: 'pending', runId }], hasMore: false, nextPosition: null,
+    } }
+  }, async () => {})
+  const parent = await client.read('parent', { limit: 1 })
+  const keys = await client.childApprovalKeys(parent.thread)
+  assert.equal(new Set(keys).size, 2)
+  assert.ok(keys.every(key => /^[a-f0-9]{64}$/.test(key)))
+})

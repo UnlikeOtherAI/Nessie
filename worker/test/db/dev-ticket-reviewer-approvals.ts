@@ -25,6 +25,11 @@ export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed
       approvalRequestId: child.approvalId } }), 1)
     assert.equal(f.sentAnswers.size, 0)
     assert.equal(f.classificationInputs.length, 0)
+    f.remote.queued = randomUUID()
+    await f.check()
+    assert.equal((await readWriter(f.prisma, f.sessionId))?.lastRunId, f.remote.latest)
+    assert.equal((await f.query()).find(row => row.id === child.id)?.status, 'human')
+    f.remote.queued = null
     f.remote.childOrigin = f.remote.latest!
     f.remote.child = false
     f.finish()
@@ -57,6 +62,14 @@ export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed
     await f.check()
     const child = (await f.query()).find(row => row.verdict === 'approval')
     assert.ok(child?.approvalId)
+    const approval = () => f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: child.approvalId! } })
+    f.remote.queued = randomUUID()
+    await f.check()
+    assert.equal((await approval()).status, 'pending', 'the original turn still runs with another queued')
+    f.remote.queued = null
+    await f.check()
+    assert.equal((await approval()).status, 'pending', 'a cancelled follow-up preserves the original card')
+    assert.equal((await f.query()).filter(row => row.verdict === 'approval').length, 1)
     f.remote.childOrigin = original
     f.remote.latest = randomUUID()
     const before = await f.wakes()
@@ -64,7 +77,6 @@ export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed
     assert.equal((await readWriter(f.prisma, f.sessionId))?.lastRunId, original)
     assert.equal(await f.wakes(), before)
     assert.equal((await f.query()).find(row => row.id === child.id)?.status, 'closed')
-    const request = await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: child.approvalId } })
-    assert.equal(request.status, 'expired')
+    assert.equal((await approval()).status, 'expired')
   })
 }

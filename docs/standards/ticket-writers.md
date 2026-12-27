@@ -115,7 +115,8 @@ web link or T3's hosted link for the bound environment and parent thread. Both o
 can reach the owner with the personal session feed disabled. An acknowledgement never runs a command.
 Check `privateCardDelivered` in `dev_thread_coordinate` status. Only a message linked to the owner's alert
 confirms delivery. A request ID alone leaves delivery unconfirmed. A finished or superseded turn closes any
-pending card, even if a coordinated writer cannot follow the new run. An inconclusive scan leaves it open.
+pending card, even if a coordinated writer cannot follow the new run. A queued follow-up can be cancelled
+before it starts. It leaves the current card open, as does an inconclusive scan.
 
 The ticket agent can recheck with `dev_thread_read` (machine-only). A positive observation returns
 `childApprovalPending: true` and a notice. The same visibility check applies on reads and wakes.
