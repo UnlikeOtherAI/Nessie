@@ -17,7 +17,7 @@
       "Jokainen Mac- tai Windows-tietokone, johon olet kirjautunut Nessieen, ja jokainen tililläsi kirjautunut Kelpie-selain on listattu sinulle. Vain sinä näet luettelon."
     ],
     "steps": [
-      "Avaa <strong>Asetuksesi</strong> › <strong>Yhdistetyt tilit</strong> › <strong>Selaimet</strong>. Kohdasta <strong>Valitse selain</strong> voit myös painaa <strong>Hallitse selaimiasi</strong>.",
+      "Avaa <strong>Asetuksesi</strong> › <strong>Yhdistetyt tilit</strong> › <strong>Selaimet</strong>. Kohdasta <strong>Valitse selain</strong> voit myös painaa <strong>Hallitse selaimiasi</strong>. Jos selainluettelo tai toiminta ei lataudu, valitse <strong>Yritä uudelleen</strong>. Luettelo päivittyy ilman, että toimintoja toistetaan.",
       "Kohdassa <strong>Omat selaimesi</strong> paina selaimen kohdalla <strong>Katkaise yhteys</strong>, jos et enää halua Nessien käyttävän sitä, ja vahvista. Selain lakkaa ottamasta vastaan töitä Nessieltä, ja siellä jo käynnissä oleva työ pysäytetään.",
       "Jotta se voi taas toimia, paina <strong>Salli yhteys</strong>. Se näkyy offline-tilassa, kunnes tietokone yhdistyy uudelleen.",
       "Kohdassa <strong>Selaintesi toiminta</strong> voit tarkistaa, mitä selaimesi ovat tehneet tiimissä, jossa olet, ja painaa käynnissä olevan työn kohdalla <strong>Pysäytä</strong>."

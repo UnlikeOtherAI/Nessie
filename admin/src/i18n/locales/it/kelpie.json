@@ -17,6 +17,7 @@
   "stopping": "Arresto…",
   "stopNamed": "Ferma {{name}}",
   "stop": "Ferma",
+  "activityLoadFailed": "Impossibile caricare l’attività dei browser. Riprova.",
   "loadFailed": "Impossibile caricare i browser. Riprova.",
   "actionFailed": "Impossibile completare l’azione. Riprova.",
   "disconnectBody": "Questo browser smetterà di accettare lavoro da Nessie. Il lavoro in corso verrà fermato.",

@@ -17,7 +17,7 @@
       "Aparece en tu lista cada Mac o PC con Windows en el que has iniciado sesión en Nessie, y cada navegador Kelpie con sesión iniciada con tu cuenta. Solo tú puedes ver la lista."
     ],
     "steps": [
-      "Abre <strong>Tus ajustes</strong> › <strong>Cuentas conectadas</strong> › <strong>Navegadores</strong>. Desde <strong>Elegir un navegador</strong>, también puedes pulsar <strong>Gestionar tus navegadores</strong>.",
+      "Abre <strong>Tus ajustes</strong> › <strong>Cuentas conectadas</strong> › <strong>Navegadores</strong>. Desde <strong>Elegir un navegador</strong>, también puedes pulsar <strong>Gestionar tus navegadores</strong>. Si no se carga la lista de navegadores o la actividad, selecciona <strong>Reintentar</strong>. La lista se actualiza sin repetir ninguna acción.",
       "En <strong>Tus navegadores</strong>, pulsa <strong>Desconectar</strong> junto a un navegador que ya no quieras que Nessie use, y confirma. Dejará de aceptar trabajo de Nessie, y el trabajo que ya esté en marcha allí se detendrá.",
       "Para que vuelva a funcionar, pulsa <strong>Permitir conexión</strong>. Aparecerá como sin conexión hasta que ese ordenador vuelva a conectarse.",
       "En <strong>Tu actividad del navegador</strong>, revisa lo que han hecho tus navegadores en el equipo en el que estás, y pulsa <strong>Detener</strong> junto al trabajo que siga en marcha."

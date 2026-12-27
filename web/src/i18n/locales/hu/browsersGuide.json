@@ -17,7 +17,7 @@
       "Minden Mac vagy Windows számítógép, amelyen be van jelentkezve a Nessie-be, és minden Kelpie böngésző, amely az Ön fiókjával van bejelentkezve, itt látható. A listát csak Ön láthatja."
     ],
     "steps": [
-      "Nyissa meg az <strong>Az Ön beállításai</strong> › <strong>Csatlakoztatott fiókok</strong> › <strong>Böngészők</strong> menüpontot. A <strong>Válasszon böngészőt</strong> résznél a <strong>Böngészők kezelése</strong> gombra is kattinthat.",
+      "Nyissa meg az <strong>Az Ön beállításai</strong> › <strong>Csatlakoztatott fiókok</strong> › <strong>Böngészők</strong> menüpontot. A <strong>Válasszon böngészőt</strong> résznél a <strong>Böngészők kezelése</strong> gombra is kattinthat. Ha a böngészők listája vagy a tevékenység nem töltődik be, válaszd az <strong>Újra</strong> lehetőséget. A lista a műveletek megismétlése nélkül frissül.",
       "A <strong>Az Ön böngészői</strong> alatt nyomja meg a <strong>Leválasztás</strong> gombot annál a böngészőnél, amelyet már nem szeretne a Nessie számára használni, majd erősítse meg. A böngésző nem fogad többé munkát a Nessie-től, a már ott futó munkák pedig leállnak.",
       "Ha újra szeretné engedélyezni a munkát, nyomja meg a <strong>Kapcsolat engedélyezése</strong> gombot. Addig offline állapotban jelenik meg, amíg az adott számítógép újra nem csatlakozik.",
       "Az <strong>Az Ön böngészőinek tevékenysége</strong> alatt ellenőrizheti, mit csináltak a böngészői abban a csapatban, amelyben van, és a még futó munka mellett nyomja meg a <strong>Leállítás</strong> gombot."

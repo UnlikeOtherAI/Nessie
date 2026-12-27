@@ -17,6 +17,7 @@
   "stopping": "Stopping…",
   "stopNamed": "Stop {{name}}",
   "stop": "Stop",
+  "activityLoadFailed": "Could not load your browser activity. Try again.",
   "loadFailed": "Could not load your browsers. Try again.",
   "actionFailed": "Could not complete this action. Try again.",
   "disconnectBody": "This browser will stop accepting work from Nessie. Existing work will be stopped.",

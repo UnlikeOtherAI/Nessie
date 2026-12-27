@@ -68,6 +68,22 @@ test('signing out ends the bearer and the credential of that account alone', asy
   assert.equal(await accounts((await second.json()).data.token), 200)
 })
 
+test('browser inventory, team and conversation activity recover independently', async t => {
+  const origin = await startFixture(t, {
+    CLIENTS_NATIVE_FIXTURE: '0', ADMIN_NATIVE_FIXTURE: '1', ADMIN_NATIVE_BROWSER_RECOVERY: '1',
+  })
+  const { token } = (await (await signInWithCode(origin)).json()).data
+  const read = path => fetch(origin + '/api/v1/integrations/kelpie/' + path, {
+    headers: { authorization: 'Bearer ' + token },
+  })
+  for (const path of ['devices', 'jobs', 'jobs?threadId=dddddddd-0000-4000-8000-000000000001']) {
+    assert.equal((await read(path)).status, 403)
+    const { data } = await (await read(path)).json()
+    if (path === 'devices') assert.equal(data[0].label, 'Studio Mac')
+    else assert.deepEqual(data, [])
+  }
+})
+
 test('the installed Admin fixture serves Finance terms after sign-in', async t => {
   const origin = await startFixture(t, { CLIENTS_NATIVE_FIXTURE: '0', ADMIN_NATIVE_FIXTURE: '1' })
   const signIn = await signInWithCode(origin)

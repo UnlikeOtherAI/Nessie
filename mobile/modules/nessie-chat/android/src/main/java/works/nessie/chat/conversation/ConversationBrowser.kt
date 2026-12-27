@@ -41,19 +41,30 @@ internal fun ConversationBrowser(
     val copy = session.copy
     val actions = rememberActions()
     var tick by remember { mutableIntStateOf(0) }
+    var deviceRetry by remember { mutableIntStateOf(0) }
+    var activityRetry by remember(thread) { mutableIntStateOf(0) }
     LaunchedEffect(thread) {
         while (true) { delay(5000); tick++ }
     }
-    val devices = readPage("devices", tick + actions.version) { session.page("$kelpie/devices").rows("data") }
-    val jobs = readPage(thread, tick + actions.version) {
+    val devices = readPage("devices", tick + actions.version + deviceRetry) {
+        session.page("$kelpie/devices").rows("data")
+    }
+    val jobs = readPage(thread, tick + actions.version + activityRetry) {
         session.page("$kelpie/jobs?threadId=${segment(thread)}").rows("data")
     }
+    val failed = devices.failed || jobs.failed
+    val availableDevices = devices.value?.takeUnless { devices.failed }
+    val activity = jobs.value?.takeUnless { jobs.failed }
     NessieSheet(copy("Choose a browser"), true, { if (actions.busy == null) close() }) {
         NessieText(copy("Choose the browser for messages you send in this conversation. The agent can control its visible tabs; local extraction needs a ready text model."))
-        if (devices.failed || jobs.failed) NessieErrorState(copy("Could not load your browsers. Try again."),
-            onRetry = actions::refresh, layout = NessieStateLayout.Inline)
+        if (failed) NessieErrorState(
+            if (devices.failed) copy("Could not load your browsers. Try again.") else copy("kelpie.activityLoadFailed"),
+            onRetry = {
+                if (devices.failed) deviceRetry++
+                if (jobs.failed) activityRetry++
+            }, layout = NessieStateLayout.Inline)
         if (devices.loading && devices.value == null) NessieSpinner(label = copy("Loading…"))
-        if (devices.value?.isEmpty() == true) {
+        if (!failed && availableDevices?.isEmpty() == true) {
             NessieNotice(copy("Sign in to Nessie on a Mac or Windows PC and leave the app open, or open Kelpie with the same account."))
         }
         if (session.route.nativeBrowserClientId != null) {
@@ -63,7 +74,7 @@ internal fun ConversationBrowser(
             })
         }
         NessieSection(title = copy("Your browsers")) {
-            for (device in devices.value.orEmpty()) {
+            for (device in availableDevices.orEmpty()) {
                 val status = device.text("status")
                 val selected = current == device.id
                 val available = !devices.failed && actions.busy == null && browserAvailable(status)
@@ -92,11 +103,11 @@ internal fun ConversationBrowser(
             })
         }
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
-        if (jobs.value?.isEmpty() == true) NessieText(copy("No recent browser activity in this team."))
-        if (!jobs.value.isNullOrEmpty()) NessieSection(title = copy("Activity in this conversation")) {
-            for (job in jobs.value.orEmpty()) {
+        if (!failed && activity?.isEmpty() == true) NessieText(copy("No recent browser activity in this team."))
+        if (!activity.isNullOrEmpty()) NessieSection(title = copy("Activity in this conversation")) {
+            for (job in activity) {
                 val operation = copy(browserOperation(job.text("operation")))
-                val device = devices.value?.firstOrNull { it.id == job.text("deviceId") }
+                val device = availableDevices?.firstOrNull { it.id == job.text("deviceId") }
                 val state = job.text("state")
                 val running = state in listOf("queued", "accepted", "progress")
                 val stopping = running && (actions.busy == job.id || job.optBoolean("cancelling"))

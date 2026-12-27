@@ -58,11 +58,42 @@ try {
     await page.getByRole('dialog').getByRole('link', { name: 'Manage your browsers', exact: true }).click()
     await page.waitForURL('**/settings/accounts?tab=browsers')
     await page.getByRole('dialog').waitFor({ state: 'hidden' })
-    for (const state of ['empty', 'loading', 'error', 'action-error']) {
+    for (const state of ['empty', 'loading', 'error', 'devices-error', 'jobs-error', 'action-error']) {
       await page.goto(`${ADMIN_URL}/e2e/kelpie/index.html?state=${state}`)
       await page.locator('[data-ready="true"]').waitFor()
       if (state === 'empty') await page.getByText('Sign in to Nessie on a Mac or Windows PC', { exact: false }).waitFor()
-      if (state === 'error') await page.getByText('Could not load your browsers. Try again.').waitFor()
+      if (['error', 'devices-error', 'jobs-error'].includes(state)) {
+        const home = page.getByRole('region', { name: 'Your browsers', exact: true })
+        const retry = home.getByRole('button', { name: 'Retry', exact: true })
+        const noDevices = home.getByText('Sign in to Nessie on a Mac or Windows PC', { exact: false })
+        const noJobs = home.getByText('No recent browser activity in this team.')
+        const device = home.getByRole('button', { name: 'Disconnect Studio Mac', exact: true })
+        const stop = home.getByRole('button', { name: 'Stop Extract with local AI', exact: true })
+        await home.getByText(state === 'jobs-error' ? 'Could not load your browser activity. Try again.'
+          : 'Could not load your browsers. Try again.').waitFor()
+        await retry.waitFor()
+        assert.equal(await noDevices.count(), 0)
+        assert.equal(await noJobs.count(), 0)
+        if (state === 'devices-error') await stop.waitFor()
+        if (state === 'jobs-error') await device.waitFor()
+        await page.screenshot({ path: resolve(screenshots, `${state}-before-retry-${width}.png`), fullPage: true })
+        await retry.click()
+        await retry.waitFor({ state: 'detached' })
+        await (state === 'error' ? noDevices : device).waitFor()
+        await (state === 'error' ? noJobs : stop).waitFor()
+        assert.equal(await page.locator('html').getAttribute('data-devices'), state === 'jobs-error' ? '1' : '2')
+        assert.equal(await page.locator('html').getAttribute('data-jobs'), state === 'devices-error' ? '1' : '2')
+        if (state === 'error') {
+          await composer.getByRole('button', { name: 'Choose a browser', exact: true }).click()
+          await picker.getByRole('button', { name: 'Retry', exact: true }).waitFor()
+          await picker.getByRole('button', { name: 'Stop Extract with local AI', exact: true }).waitFor()
+          assert.equal(await picker.getByText('Sign in to Nessie on a Mac', { exact: false }).count(), 0)
+          await picker.getByRole('button', { name: 'Retry', exact: true }).click()
+          await picker.getByRole('button', { name: 'Use Studio Mac', exact: true }).waitFor()
+          await page.keyboard.press('Escape')
+          await picker.waitFor({ state: 'hidden' })
+        }
+      }
       if (state === 'action-error') {
         await page.getByText('Could not stop this browser job. Try again.', { exact: true }).waitFor()
         await page.getByTestId('fixture-picker').click()

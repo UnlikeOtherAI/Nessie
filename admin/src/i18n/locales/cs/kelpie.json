@@ -17,6 +17,7 @@
   "stopping": "Zastavuje se…",
   "stopNamed": "Zastavit {{name}}",
   "stop": "Zastavit",
+  "activityLoadFailed": "Aktivitu prohlížeče se nepodařilo načíst. Zkuste to znovu.",
   "loadFailed": "Prohlížeče se nepodařilo načíst. Zkuste to znovu.",
   "actionFailed": "Akci se nepodařilo dokončit. Zkuste to znovu.",
   "disconnectBody": "Tento prohlížeč přestane přijímat práci z Nessie. Probíhající práce bude zastavena.",

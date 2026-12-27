@@ -17,7 +17,7 @@
       "Zobrazí se vám každý Mac nebo počítač s Windows, na kterém jste přihlášeni do Nessie, a každý prohlížeč Kelpie přihlášený vaším účtem. Seznam vidíte jen vy."
     ],
     "steps": [
-      "Otevřete <strong>Vaše nastavení</strong> › <strong>Připojené účty</strong> › <strong>Prohlížeče</strong>. V části <strong>Vybrat prohlížeč</strong> můžete také stisknout <strong>Spravovat prohlížeče</strong>.",
+      "Otevřete <strong>Vaše nastavení</strong> › <strong>Připojené účty</strong> › <strong>Prohlížeče</strong>. V části <strong>Vybrat prohlížeč</strong> můžete také stisknout <strong>Spravovat prohlížeče</strong>. Pokud se seznam prohlížečů nebo aktivita nenačte, stiskněte <strong>Zkusit znovu</strong>. Seznam se obnoví, aniž se zopakují předchozí akce.",
       "V části <strong>Vaše prohlížeče</strong> stiskněte u prohlížeče, který už pro Nessie nechcete používat, tlačítko <strong>Odpojit</strong> a potvrďte to. Prohlížeč přestane přijímat práci od Nessie a práce, která v něm už běží, se zastaví.",
       "Chcete-li ho znovu zprovoznit, stiskněte <strong>Povolit připojení</strong>. Dokud se ten počítač znovu nepřipojí, zobrazí se jako offline.",
       "V části <strong>Vaše aktivita prohlížeče</strong> zkontrolujte, co vaše prohlížeče udělaly v týmu, ve kterém jste, a u práce, která ještě běží, stiskněte <strong>Zastavit</strong>."

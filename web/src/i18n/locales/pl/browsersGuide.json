@@ -17,7 +17,7 @@
       "Każdy Mac albo komputer z Windows, na którym jesteś zalogowany do Nessie, i każda przeglądarka Kelpie zalogowana twoim kontem są dla ciebie wymienione. Listę widzisz tylko ty."
     ],
     "steps": [
-      "Otwórz <strong>Twoje ustawienia</strong> › <strong>Połączone konta</strong> › <strong>Przeglądarki</strong>. Z <strong>Choose a browser</strong> możesz też nacisnąć <strong>Manage your browsers</strong>.",
+      "Otwórz <strong>Twoje ustawienia</strong> › <strong>Połączone konta</strong> › <strong>Przeglądarki</strong>. Z <strong>Choose a browser</strong> możesz też nacisnąć <strong>Manage your browsers</strong>. Jeśli lista przeglądarek lub aktywność się nie wczyta, wybierz <strong>Spróbuj ponownie</strong>. Lista odświeży się bez powtarzania czynności.",
       "W sekcji <strong>Your browsers</strong> naciśnij <strong>Rozłącz</strong> przy przeglądarce, której Nessie nie ma już używać, i potwierdź. Przestaje ona przyjmować pracę od Nessie, a praca już tam trwająca zostaje zatrzymana.",
       "Aby znów mogła pracować, naciśnij <strong>Zezwól na połączenie</strong>. Do czasu, aż ten komputer połączy się ponownie, pokazuje się jako offline.",
       "W sekcji <strong>Your browser activity</strong> sprawdź, co twoje przeglądarki zrobiły w zespole, w którym jesteś, i naciśnij <strong>Zatrzymaj</strong> przy pracy, która wciąż trwa."

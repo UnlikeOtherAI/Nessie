@@ -17,6 +17,7 @@
   "stopping": "Deteniendo…",
   "stopNamed": "Detener {{name}}",
   "stop": "Detener",
+  "activityLoadFailed": "No se pudo cargar la actividad de tus navegadores. Inténtalo de nuevo.",
   "loadFailed": "No se pudieron cargar tus navegadores. Inténtalo de nuevo.",
   "actionFailed": "No se pudo completar la acción. Inténtalo de nuevo.",
   "disconnectBody": "Este navegador dejará de aceptar trabajo de Nessie. El trabajo en curso se detendrá.",

@@ -17,7 +17,7 @@
       "Nessie에 로그인된 모든 Mac 또는 Windows PC와 내 계정으로 로그인된 모든 Kelpie 브라우저가 여러분에게 표시됩니다. 이 목록은 여러분만 볼 수 있습니다."
     ],
     "steps": [
-      "<strong>내 설정</strong> › <strong>연결된 계정</strong> › <strong>브라우저</strong>를 여세요. <strong>브라우저 선택</strong>에서 <strong>브라우저 관리</strong>를 눌러도 됩니다.",
+      "<strong>내 설정</strong> › <strong>연결된 계정</strong> › <strong>브라우저</strong>를 여세요. <strong>브라우저 선택</strong>에서 <strong>브라우저 관리</strong>를 눌러도 됩니다. 브라우저 목록이나 활동이 로드되지 않으면 <strong>다시 시도</strong>를 선택하세요. 이전 작업을 반복하지 않고 목록을 새로 고칩니다.",
       "<strong>내 브라우저</strong> 아래에서 더 이상 Nessie가 사용하지 않기를 원하는 브라우저 옆의 <strong>연결 해제</strong>를 누르고 확인하세요. 그 브라우저는 Nessie의 작업을 더 이상 받지 않으며, 거기서 실행 중이던 작업은 중지됩니다.",
       "다시 사용하려면 <strong>연결 허용</strong>을 누르세요. 그 컴퓨터가 다시 연결될 때까지는 오프라인으로 표시됩니다.",
       "<strong>내 브라우저 활동</strong> 아래에서 여러분이 속한 팀에서 브라우저가 무엇을 했는지 확인하고, 아직 실행 중인 작업 옆의 <strong>중지</strong>를 누르세요."

@@ -17,7 +17,7 @@
       "Hver Mac eller Windows-PC der du er logget inn i Nessie, og hver Kelpie-nettleser som er logget inn med kontoen din, står på listen. Bare du kan se listen."
     ],
     "steps": [
-      "Åpne <strong>Dine innstillinger</strong> › <strong>Tilkoblede kontoer</strong> › <strong>Nettlesere</strong>. Under <strong>Velg en nettleser</strong> kan du også trykke på <strong>Administrer nettleserne dine</strong>.",
+      "Åpne <strong>Dine innstillinger</strong> › <strong>Tilkoblede kontoer</strong> › <strong>Nettlesere</strong>. Under <strong>Velg en nettleser</strong> kan du også trykke på <strong>Administrer nettleserne dine</strong>. Hvis nettleserlisten eller aktiviteten ikke lastes inn, velger du <strong>Prøv igjen</strong>. Listen oppdateres uten at handlinger gjentas.",
       "Under <strong>Dine nettlesere</strong> trykker du på <strong>Koble fra</strong> ved siden av en nettleser du ikke lenger vil at Nessie skal bruke, og bekrefter. Den slutter å ta imot oppdrag fra Nessie, og arbeid som allerede kjører der, blir stoppet.",
       "For å la den jobbe igjen, trykk på <strong>Tillat tilkobling</strong>. Den vises som frakoblet til datamaskinen kobler til igjen.",
       "Under <strong>Din nettleseraktivitet</strong> ser du hva nettleserne dine har gjort i teamet du er i, og du kan trykke på <strong>Stopp</strong> ved siden av arbeid som fortsatt pågår."

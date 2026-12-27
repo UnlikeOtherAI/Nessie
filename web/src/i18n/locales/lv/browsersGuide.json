@@ -17,7 +17,7 @@
       "Katrs Mac vai Windows dators, kurā esat pierakstījies Nessie, un katra Kelpie pārlūkprogramma, kas pierakstīta ar jūsu kontu, ir uzskaitīta jūsu sarakstā. Šo sarakstu redzat tikai jūs."
     ],
     "steps": [
-      "Atveriet <strong>Jūsu iestatījumi</strong> › <strong>Savienotie konti</strong> › <strong>Pārlūkprogrammas</strong>. Sadaļā <strong>Izvēlieties pārlūkprogrammu</strong> varat arī nospiest <strong>Pārvaldīt pārlūkprogrammas</strong>.",
+      "Atveriet <strong>Jūsu iestatījumi</strong> › <strong>Savienotie konti</strong> › <strong>Pārlūkprogrammas</strong>. Sadaļā <strong>Izvēlieties pārlūkprogrammu</strong> varat arī nospiest <strong>Pārvaldīt pārlūkprogrammas</strong>. Ja neizdodas ielādēt pārlūkprogrammu sarakstu vai darbības, izvēlieties <strong>Mēģināt vēlreiz</strong>. Saraksts tiks atsvaidzināts, neatkārtojot darbības.",
       "Sadaļā <strong>Jūsu pārlūkprogrammas</strong> nospiediet <strong>Atvienot</strong> blakus pārlūkprogrammai, kuru Nessie vairs nevēlaties izmantot, un apstipriniet. Tā pārstāj pieņemt darbus no Nessie, un darbs, kas tajā jau notiek, tiek apturēts.",
       "Lai tā atkal varētu strādāt, nospiediet <strong>Atļaut savienojumu</strong>. Tā tiek rādīta kā bezsaistē, līdz šis dators atkal pievienojas.",
       "Sadaļā <strong>Jūsu pārlūkprogrammu aktivitāte</strong> pārbaudiet, ko jūsu pārlūkprogrammas ir darījušas komandā, kurā esat, un nospiediet <strong>Apturēt</strong> blakus darbam, kas vēl notiek."

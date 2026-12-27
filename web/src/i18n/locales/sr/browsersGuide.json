@@ -17,7 +17,7 @@
       "Svaki Mac ili Windows računar na kome ste prijavljeni u Nessie, i svaki Kelpie pregledač prijavljen vašim nalogom, prikazan je na listi. Listu vidite samo vi."
     ],
     "steps": [
-      "Otvorite <strong>Vaša podešavanja</strong> › <strong>Povezani nalozi</strong> › <strong>Pregledači</strong>. Iz <strong>Izaberite pregledač</strong> možete pritisnuti i <strong>Upravljaj pregledačima</strong>.",
+      "Otvorite <strong>Vaša podešavanja</strong> › <strong>Povezani nalozi</strong> › <strong>Pregledači</strong>. Iz <strong>Izaberite pregledač</strong> možete pritisnuti i <strong>Upravljaj pregledačima</strong>. Ako se lista pregledača ili aktivnost ne učita, izaberite <strong>Pokušaj ponovo</strong>. Lista se osvežava bez ponavljanja radnji.",
       "Pod <strong>Vaši pregledači</strong>, pritisnite <strong>Prekini vezu</strong> pored pregledača koji više ne želite da Nessie koristi, pa potvrdite. Pregledač više ne prihvata zadatke od Nessie-ja, a posao koji je već u toku na njemu se zaustavlja.",
       "Da bi ponovo radio, pritisnite <strong>Dozvoli vezu</strong>. Pregledač je prikazan kao neaktivan dok se taj računar ponovo ne poveže.",
       "Pod <strong>Aktivnost vaših pregledača</strong> proverite šta su vaši pregledači radili u timu u kome ste, i pritisnite <strong>Zaustavi</strong> pored posla koji je još u toku."
