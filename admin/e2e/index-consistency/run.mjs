@@ -200,7 +200,7 @@ try {
       await page.getByText('Conversation 1', { exact: true }).waitFor()
     }
     await page.goto(`${ADMIN_URL}/e2e/index-consistency/index.html?surface=keyboard`)
-    await page.getByRole('switch', { name: 'Activate', exact: true }).focus()
+    await page.getByRole('button', { name: 'Activate', exact: true }).focus()
     await page.keyboard.press('Enter')
     assert.deepEqual(await page.evaluate(() => window.indexFixture.counts()), { activation: 1, openCount: 0 })
     await page.getByRole('button', { name: 'Open row', exact: true }).focus()
