@@ -1132,6 +1132,7 @@
       "retention": "Pošta, kterou už přečetl, zůstává u dané aplikace podle jejích vlastních pravidel ochrany soukromí a uchovávání. Odvoláním zastavíte další čtení, ale neodstraníte, co si aplikace ponechala.",
       "noneToChoose": "V týmu {{team}} nemáte žádnou schránku, kterou by aplikace mohla číst.",
       "loadFailed": "Vaše schránky se nepodařilo načíst.",
+      "chooseAgain": "Výběr schránek už není platný. Vyberte schránky znovu.",
       "loading": "Načítání schránek…",
       "personal": "Vaše",
       "shared": "Sdílená s týmem",

@@ -1130,6 +1130,7 @@
       "retention": "La posta già letta resta a quell’app, secondo le sue regole di privacy e conservazione. Revocare ferma le letture successive, ma non elimina ciò che ha conservato.",
       "noneToChoose": "In {{team}} non hai caselle di posta che un’app possa leggere.",
       "loadFailed": "Impossibile caricare le tue caselle di posta.",
+      "chooseAgain": "La selezione delle caselle di posta non è più valida. Seleziona di nuovo le caselle.",
       "loading": "Caricamento delle caselle…",
       "personal": "Tua",
       "shared": "Condivisa con il team",

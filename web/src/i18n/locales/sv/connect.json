@@ -94,7 +94,7 @@
     "heading": "Fråga om din e-post",
     "intro": "En app kan arbeta med brevlådorna du anslutit till Nessie och svara på frågor som ”Vilken inkorg fick den reviderade offerten?”. Ställ in det under <strong>Dina inställningar › Säkerhet › Nessie MCP</strong>. Appen läser ingen post förrän du tillåter det:",
     "items": [
-      "<strong>Du bockar för varje brevlåda.</strong> På godkännandeskärmen bockar du för <strong>Läs valda brevlådor</strong> och sedan varje brevlåda som appen får läsa. Du ser varje adress och om brevlådan är din eller delad med teamet. Inget är förbockat från början, och varje extra team får ett eget val.",
+      "<strong>Du bockar för varje brevlåda.</strong> På godkännandeskärmen bockar du för <strong>Läs valda brevlådor</strong> och sedan varje brevlåda som appen får läsa. Du ser varje adress och om brevlådan är din eller delad med teamet. Inget är förbockat från början, och varje extra team får ett eget val. Välj brevlådorna igen om du ändrar parkopplingskoden, öppnar fönstret igen eller om ditt val har gått ut.",
       "<strong>Ändra listan över brevlådor.</strong> Öppna <strong>Dina inställningar › Säkerhet › Nessie MCP</strong>, återkalla programmet och anslut det igen med det nya urvalet. Nya anslutna brevlådor lämnas omarkerade.",
       "<strong>Ändra och skicka är egna behörigheter.</strong> Läsning låter appen söka i valda brevlådor utan att fråga varje gång. Den kan bara sortera, göra utkast eller skicka om du även tillåter det. Ett utskick kan ångras i 15 sekunder.",
       "<strong>E-postkanaler i Clients är separata.</strong> Appen läser en kanals konversationer med behörigheten <strong>Läs Clients</strong>, och bara det som Clients har tagit emot."

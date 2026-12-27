@@ -94,7 +94,7 @@
     "heading": "Asking about your mail",
     "intro": "An app can work with the mailboxes you have connected to Nessie, to answer questions like “Which of my inboxes received the revised quote?”. Open <strong>Your settings › Security › Nessie MCP</strong> to set it up. The app reads no mail until you allow it:",
     "items": [
-      "<strong>You tick each mailbox.</strong> On the approval screen, tick <strong>Read selected mailboxes</strong>, then each mailbox the app may read. You see each address and whether it is yours or shared with the team. Nothing is ticked to start with, and each further team gets its own choice.",
+      "<strong>You tick each mailbox.</strong> On the approval screen, tick <strong>Read selected mailboxes</strong>, then each mailbox the app may read. You see each address and whether it is yours or shared with the team. Nothing is ticked to start with, and each further team gets its own choice. Choose the mailboxes again if you edit the pairing code, reopen the window or your selection expires.",
       "<strong>Change the mailbox list.</strong> Open <strong>Your settings › Security › Nessie MCP</strong>, revoke the program and connect it again with the new selection. Newly connected mailboxes are left unticked.",
       "<strong>Changing and sending are separate permissions.</strong> Reading lets the app search the chosen mailboxes without asking you each time. It can organise mail, prepare drafts or send only if you also allow that. A sent email can be undone for 15 seconds.",
       "<strong>Clients email channels are separate.</strong> The app reads a channel’s conversations with the <strong>Read Clients</strong> permission, and only what Clients has received."

@@ -40,6 +40,10 @@ const teamAvatarConsent = params.has('avatar')
 const calls: { path: string; body?: unknown; method: string }[] = []
 let releaseResume!: () => void
 const resumeReady = new Promise<void>((resolve) => { releaseResume = resolve })
+let releaseDecision!: () => void
+const decisionReady = new Promise<void>((resolve) => { releaseDecision = resolve })
+let refuseOnce = params.has('refuseOnce')
+let changedMailbox = false
 
 const choices = (team: string) => team === SALES ? [
   { source: 'gmail', accountId: id(11), label: 'Work', address: 'dana@northwind.example', scope: 'personal',
@@ -47,8 +51,9 @@ const choices = (team: string) => team === SALES ? [
   { source: 'mailbox', accountId: id(12), label: 'Support', address: 'support@northwind.example', scope: 'shared',
     selectionToken: 'token-sales-support' },
 ] : [
-  { source: 'mailbox', accountId: id(13), label: 'Support desk', address: 'help@northwind.example', scope: 'shared',
-    selectionToken: 'token-support-desk' },
+  { source: 'mailbox', accountId: id(13), label: changedMailbox ? 'Help desk' : 'Support desk',
+    address: 'help@northwind.example', scope: 'shared',
+    selectionToken: changedMailbox ? 'token-help-desk' : 'token-support-desk' },
 ]
 
 let allTeams = params.has('allTeams')
@@ -69,6 +74,7 @@ const client = {
       return { requestId: expired || inFurtherTeam ? oauthRequest : null }
     }
     if (path === '/api/v1/integrations/mcp/agent-access/credentials') return { credentials: [credential(credentialScopes)] }
+    if (path === '/api/v1/integrations/mcp/agent-access/inheritance') return { enabled: false }
     if (path === '/api/v1/integrations/mcp/agent-access/org-credentials') {
       return { discoveryComplete: !params.has('incomplete'), credentials: [{ ...credential(credentialScopes), user: { displayName: 'Dana Novak', id: id(9) } }] }
     }
@@ -79,7 +85,8 @@ const client = {
         throw new ApiClientError('Invalid code', 'PAIRING_CODE_INVALID', 404)
       }
       return { clientName: 'Codex', credentialExpiresAt: '2027-02-20T10:00:00Z',
-        requestedScopes: ['boards_read', 'clients_read', 'mail_read'], teamAvatarConsent }
+        requestedScopes: params.has('approvals') ? [...credentialScopes, 'approvals_write'] : credentialScopes,
+        teamAvatarConsent }
     }
     if (path.startsWith('/api/v1/integrations/mcp/agent-access/authorization?')) {
       if (expired) throw new ApiClientError('Expired request', 'AUTHORIZATION_REQUEST_INVALID', 404)
@@ -102,6 +109,15 @@ const client = {
   },
   post: async (path: string, body: Record<string, unknown>) => {
     calls.push({ body, method: 'POST', path })
+    if (refuseOnce && path.endsWith('/decide')) {
+      refuseOnce = false
+      await decisionReady
+      throw new ApiClientError('Decision refused', 'DECISION_REFUSED', 409)
+    }
+    if (params.has('changedMailbox') && !changedMailbox && path.endsWith('/teams')) {
+      changedMailbox = true
+      throw new ApiClientError('Review the mailboxes again', 'MAILBOX_SELECTION_INVALID', 409)
+    }
     if (path === `/api/v1/integrations/mcp/agent-access/credentials/${CREDENTIAL}/teams`) {
       if (Array.isArray(body.mailboxSelections)) supportMailboxes = body.mailboxSelections.filter((value): value is string => typeof value === 'string')
       if (body.mode === 'all') allTeams = true
@@ -141,7 +157,7 @@ const session = {
   switchUoaTeam: async (target: unknown) => { switches.push(target) },
   token: null,
 } as unknown as AuthSessionContextValue
-Object.assign(window, { mailPrograms: { calls, releaseResume, switches } })
+Object.assign(window, { mailPrograms: { calls, releaseDecision, releaseResume, switches } })
 
 const Probe = () => {
   useTrackLocationKey()

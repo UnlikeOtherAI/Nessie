@@ -10,7 +10,6 @@ private class AdvancedAuthorization(
     val session: AdminSession, val request: String, val actions: AdvancedActions, val consent: AdvancedConsent,
 ) {
     var returning by mutableStateOf<String?>(null)
-    var mailVersion by mutableIntStateOf(0)
 
     fun team(pending: JSONObject): AdvancedTeam? = AdvancedTeam.all(session.viewer).firstOrNull {
         it.id == pending.text("teamRef") && it.organizationId == pending.text("organizationRef")
@@ -59,13 +58,7 @@ private class AdvancedAuthorization(
     /** Mailbox choices are signed for a while; refused ones are read again before the next try. */
     private fun write(id: String, work: suspend () -> Unit) = actions.run(
         id, session.adminText("settings.pairedAgents.decisionFailed"),
-        recover = {
-            if (advancedCode(it) == "MAILBOX_SELECTION_INVALID") {
-                consent.mailboxes = emptySet()
-                mailVersion++
-            }
-            null
-        },
+        recover = { consent.recoverMailboxes(it, session.adminText("settings.pairedAgents.mail.chooseAgain")) },
         work = work,
     )
 }
@@ -163,7 +156,7 @@ private fun AddHere(model: AdvancedAuthorization, mail: Boolean) {
     val consent = model.consent
     if (mail) AdvancedMailChoices(
         session, model.request, consent.mailboxes, { consent.mailboxes = it }, model.actions.busy != null,
-        version = model.mailVersion,
+        version = consent.mailVersion,
     )
     AdvancedOutcome(model.actions)
     AdvancedButton(

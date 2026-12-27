@@ -94,7 +94,7 @@
     "heading": "Spørg om din mail",
     "intro": "En app kan arbejde med de postkasser, du har forbundet til Nessie, og besvare spørgsmål som „Hvilken indbakke modtog det reviderede tilbud?“. Sæt det op under <strong>Dine indstillinger › Sikkerhed › Nessie MCP</strong>. Appen læser ingen post, før du tillader det:",
     "items": [
-      "<strong>Du vælger hver postkasse.</strong> På godkendelsesskærmen sætter du flueben ved <strong>Læs valgte postkasser</strong> og derefter ved hver postkasse, appen må læse. Du ser hver adresse, og om den er din eller delt med teamet. Ingen er valgt fra start, og hvert ekstra team får sit eget valg.",
+      "<strong>Du vælger hver postkasse.</strong> På godkendelsesskærmen sætter du flueben ved <strong>Læs valgte postkasser</strong> og derefter ved hver postkasse, appen må læse. Du ser hver adresse, og om den er din eller delt med teamet. Ingen er valgt fra start, og hvert ekstra team får sit eget valg. Vælg postkasserne igen, hvis du ændrer parringskoden, åbner vinduet igen, eller dit valg udløber.",
       "<strong>Skift postkasselisten.</strong> Åbn <strong>Dine indstillinger › Sikkerhed › Nessie MCP</strong>, tilbagekald programmet, og forbind det igen med det nye valg. Nyligt forbundne postkasser forbliver umarkerede.",
       "<strong>Ændring og afsendelse er egne tilladelser.</strong> Læsning lader appen søge i de valgte postkasser uden at spørge hver gang. Den kan kun sortere, lave kladder eller sende, hvis du også tillader det. En afsendelse kan fortrydes i 15 sekunder.",
       "<strong>Mailkanaler i Clients er adskilt.</strong> Appen læser en kanals samtaler med tilladelsen <strong>Læs Clients</strong>, og kun det, Clients har modtaget."

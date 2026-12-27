@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useAgentAccessMailboxChoices } from '../../../facades/agent-access/hooks'
+import { isInvalidMailboxSelection, useAgentAccessMailboxChoices } from '../../../facades/agent-access/hooks'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { activeTeam } from '../../../lib/teams'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { Checkbox } from '../../primitives/Checkbox'
@@ -16,11 +17,18 @@ import { mailboxProviderLabel } from './paired-agent-presentation'
  */
 export const useMailboxSelection = (requestKey: string) => {
   const { me } = useAuthSession()
+  const { t } = useTranslation('settings')
   const identity = `${requestKey}:${me?.context.teamId ?? ''}`
   const [state, setState] = useState<{ identity: string; tokens: string[] }>({ identity, tokens: [] })
   const tokens = state.identity === identity ? state.tokens : []
   const setTokens = useCallback((next: string[]) => setState({ identity, tokens: next }), [identity])
-  return [tokens, setTokens] as const
+  const decisionError = (error: unknown) => {
+    if (!isInvalidMailboxSelection(error)) return formErrorMessage(error, t('pairedAgents.decisionFailed'))
+    // The list is refreshing. Discard refused choices even if that read fails.
+    setTokens([])
+    return t('pairedAgents.mail.chooseAgain')
+  }
+  return { mailboxes: tokens, setMailboxes: setTokens, decisionError }
 }
 
 /**

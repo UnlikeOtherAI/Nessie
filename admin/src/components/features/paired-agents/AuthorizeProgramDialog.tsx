@@ -4,7 +4,6 @@ import {
   useDecideAgentOAuthAuthorization,
   usePendingAgentOAuthAuthorization,
 } from '../../../facades/agent-access/hooks'
-import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { openExternalAuthorizationUrl } from '../../../lib/open-external-url'
 import { activeTeam } from '../../../lib/teams'
 import { EntryHold } from '../../../providers/EntryStageProvider'
@@ -75,11 +74,11 @@ export function useAuthorization({ onClose, requestId, standalone = false }: {
     setAllTeams(all)
   }
   // Each team the approval reaches gets its own choice, including this one.
-  const [mailboxes, setMailboxes] = useMailboxSelection(requestId)
+  const { mailboxes, setMailboxes, decisionError } = useMailboxSelection(requestId)
 
   const progress = pending.data?.progress
   const stepping = Boolean(progress)
-  const steps = useAuthorizationTeamSteps({ progress, requestId, returnToProgram })
+  const steps = useAuthorizationTeamSteps({ progress, requestId, returnToProgram, decisionError })
 
   const submit = (approve: boolean) => {
     setActionError(null)
@@ -96,9 +95,7 @@ export function useAuthorization({ onClose, requestId, standalone = false }: {
         teamAvatarConsent: approve ? teamAvatar.proof : undefined,
       },
       {
-        // The server's own words when it has them: "connecting programs is
-        // turned off for this organisation" is an answer, "try again" is not.
-        onError: (error) => setActionError(formErrorMessage(error, t('pairedAgents.decisionFailed'))),
+        onError: (error) => setActionError(decisionError(error)),
         onSuccess: (result) => {
           // Further teams to add: the refreshed request carries the progress
           // that turns this screen into the steps.
@@ -182,7 +179,8 @@ export const AuthorizeProgramDialog = ({
           </p>
         ) : null}
 
-        <FormError>{actionError ?? (steps.state.kind === 'failed' ? steps.state.message : null)}</FormError>
+        <FormError>{actionError ?? (steps.state.kind === 'failed' || steps.state.kind === 'choosing-mail'
+          ? steps.state.message : null)}</FormError>
 
         {pending.data && progress && steps.state.kind !== 'leaving' ? (
           <AuthorizationTeamsProgress
@@ -200,6 +198,7 @@ export const AuthorizeProgramDialog = ({
           <PairingDecision
             clientName={pending.data.clientName}
             credentialExpiresAt={pending.data.credentialExpiresAt}
+            disabled={busy}
             lastsWhileUsed={pending.data.lastsWhileUsed === true}
             {...selection}
             mail={{ onSelectedChange: setMailboxes, requestKey: requestId, selected: mailboxes }}

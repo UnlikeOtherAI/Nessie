@@ -285741,6 +285741,58 @@
         }
       }
     },
+    "settings.pairedAgents.mail.chooseAgain": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The mailbox selection is no longer valid. Choose the mailboxes again."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Výběr schránek už není platný. Vyberte schránky znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Postfachauswahl ist nicht mehr gültig. Wähle die Postfächer erneut aus."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The mailbox selection is no longer valid. Choose the mailboxes again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The mailbox selection is no longer valid. Choose the mailboxes again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La selección de buzones ya no es válida. Vuelve a elegir los buzones."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sélection de boîtes mail n’est plus valide. Sélectionnez à nouveau les boîtes mail."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La selezione delle caselle di posta non è più valida. Seleziona di nuovo le caselle."
+          }
+        }
+      }
+    },
     "settings.pairedAgents.mail.chooseTitle": {
       "localizations": {
         "en": {

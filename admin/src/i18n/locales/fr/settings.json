@@ -1130,6 +1130,7 @@
       "retention": "Les e-mails déjà lus restent chez cette application, selon ses propres règles de confidentialité et de conservation. Révoquer l’accès arrête les lectures suivantes, mais ne supprime pas ce qu’elle a conservé.",
       "noneToChoose": "Vous n’avez dans {{team}} aucune boîte mail qu’une application peut lire.",
       "loadFailed": "Impossible de charger vos boîtes mail.",
+      "chooseAgain": "La sélection de boîtes mail n’est plus valide. Sélectionnez à nouveau les boîtes mail.",
       "loading": "Chargement des boîtes mail…",
       "personal": "La vôtre",
       "shared": "Partagée avec l’équipe",

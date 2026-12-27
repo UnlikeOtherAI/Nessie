@@ -1128,6 +1128,7 @@
       "retention": "Mail it has already read stays with that app under its own privacy and retention rules. Revoking stops further reads but doesn’t delete what it kept.",
       "noneToChoose": "You have no mailbox in {{team}} that an app can read.",
       "loadFailed": "Your mailboxes could not be loaded.",
+      "chooseAgain": "The mailbox selection is no longer valid. Choose the mailboxes again.",
       "loading": "Loading mailboxes…",
       "personal": "Yours",
       "shared": "Shared with the team",
