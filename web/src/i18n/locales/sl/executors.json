@@ -274,7 +274,7 @@
       "Preberite del z naslovom <strong>Nastavljeno na</strong> in imenom računalnika, kjer je zapisano, kaj je dovoljeno na samem stroju: <strong>Mape, ki jih agenti smejo brati</strong>, <strong>Programi, ki jih agenti smejo zagnati (orodja ukazne vrstice)</strong>, <strong>Aplikacije, ki jih agenti smejo uporabljati</strong> in <strong>UI, ki teče na tem računalniku</strong>. To spreminjate v Nessie Computer na tistem stroju, ne v Nessie, in sezname vidijo samo skrbniki računalnika."
     ],
     "after": [
-      "V Nessie Desktop računalnik, ki ga uporabljate, ponuja tudi <strong>Zaženi ali ustavi Nessie Computer na tej napravi</strong>."
+      "V Nessie Desktop računalnik, ki ga uporabljate, ponuja tudi <strong>Zaženi ali ustavi Nessie Computer na tej napravi</strong>. Če se stanje ne naloži, izberite <strong>Poskusi znova</strong>, da ga preverite brez ponavljanja dejanja."
     ]
   },
   "activity": {

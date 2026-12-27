@@ -274,7 +274,7 @@
       "<strong>Bilgisayarda ayarlanan</strong> bölümünü okuyun. Bu bölüm makinenin kendisinde neye izin verildiğini gösterir: <strong>Ajanların okuyabileceği klasörler</strong>, <strong>Ajanların çalıştırabileceği programlar (komut satırı araçları)</strong>, <strong>Ajanların kullanabileceği uygulamalar</strong> ve <strong>Bu bilgisayarda çalışan yapay zekâ</strong>. Bunları Nessie’de değil, o makinedeki Nessie Computer’da değiştirirsiniz. Listeleri yalnızca bilgisayarın yöneticileri görür."
     ],
     "after": [
-      "Nessie Desktop’ta, kullandığınız bilgisayar ayrıca <strong>Bu cihazda Nessie Computer’ı başlat veya durdur</strong> seçeneğini sunar."
+      "Nessie Desktop’ta, kullandığınız bilgisayar ayrıca <strong>Bu cihazda Nessie Computer’ı başlat veya durdur</strong> seçeneğini sunar. Durum yüklenmezse işlemi tekrarlamadan durumu kontrol etmek için <strong>Yeniden dene</strong>’yi seçin."
     ]
   },
   "activity": {

@@ -274,7 +274,7 @@
       "Læs afsnittet med overskriften <strong>Angivet på</strong> efterfulgt af computerens navn for det, der er tilladt på selve maskinen: <strong>Mapper agenter må læse</strong>, <strong>Programmer agenter må køre (kommandolinjeværktøjer)</strong>, <strong>Apps agenter må bruge</strong> og <strong>AI, der kører på denne computer</strong>. Du ændrer dem i Nessie Computer på den pågældende maskine, ikke i Nessie, og det er kun computerens administratorer, der ser listerne."
     ],
     "after": [
-      "I Nessie Desktop tilbyder den computer, du bruger, også <strong>Start eller stop Nessie Computer på denne enhed</strong>."
+      "I Nessie Desktop tilbyder den computer, du bruger, også <strong>Start eller stop Nessie Computer på denne enhed</strong>. Hvis status ikke indlæses, kan du vælge „<strong>Prøv igen</strong>“ for at tjekke den uden at gentage handlingen."
     ]
   },
   "activity": {

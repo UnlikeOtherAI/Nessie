@@ -274,7 +274,7 @@
       "Lisez la partie intitulée <strong>Réglé sur</strong>, suivie du nom de l’ordinateur, pour ce qui a été autorisé sur la machine elle-même : <strong>Dossiers que les agents peuvent lire</strong>, <strong>Programmes que les agents peuvent lancer (outils en ligne de commande)</strong>, <strong>Applications que les agents peuvent utiliser</strong> et <strong>IA qui tourne sur cet ordinateur</strong>. Vous les modifiez dans Nessie Computer sur cette machine, et non dans Nessie ; seuls les administrateurs de l’ordinateur voient ces listes."
     ],
     "after": [
-      "Dans Nessie Desktop, l’ordinateur que vous utilisez propose aussi <strong>Démarrer ou arrêter Nessie Computer sur cet appareil</strong>."
+      "Dans Nessie Desktop, l’ordinateur que vous utilisez propose aussi <strong>Démarrer ou arrêter Nessie Computer sur cet appareil</strong>. Si l’état ne se charge pas, sélectionnez « <strong>Réessayer</strong> » pour le vérifier sans répéter l’action."
     ]
   },
   "activity": {

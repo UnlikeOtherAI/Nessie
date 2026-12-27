@@ -274,7 +274,7 @@
       "Baca bagian dengan judul <strong>Diatur di</strong> diikuti nama komputer untuk melihat apa yang diizinkan di mesin itu sendiri: <strong>Folder yang boleh dibaca agen</strong>, <strong>Program yang boleh dijalankan agen (alat baris perintah)</strong>, <strong>Aplikasi yang boleh dipakai agen</strong>, dan <strong>AI yang berjalan di komputer ini</strong>. Anda mengubah ini di Nessie Computer pada mesin tersebut, bukan di Nessie, dan hanya admin komputer yang melihat daftarnya."
     ],
     "after": [
-      "Di Nessie Desktop, komputer yang sedang Anda pakai juga menawarkan <strong>Mulai atau hentikan Nessie Computer di perangkat ini</strong>."
+      "Di Nessie Desktop, komputer yang sedang Anda pakai juga menawarkan <strong>Mulai atau hentikan Nessie Computer di perangkat ini</strong>. Jika status gagal dimuat, pilih <strong>Coba lagi</strong> untuk memeriksa status tanpa mengulangi tindakan."
     ]
   },
   "activity": {

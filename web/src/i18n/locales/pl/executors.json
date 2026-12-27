@@ -274,7 +274,7 @@
       "Przeczytaj część z nagłówkiem <strong>Ustawione na</strong>, a potem nazwę komputera, aby zobaczyć, co dozwolono na samej maszynie: <strong>Foldery, które agenci mogą czytać</strong>, <strong>Programy, które agenci mogą uruchamiać (narzędzia wiersza poleceń)</strong>, <strong>Aplikacje, których agenci mogą używać</strong> i <strong>AI działające na tym komputerze</strong>. Zmieniasz je w Nessie Computer na tej maszynie, a nie w Nessie, a listy widzą tylko administratorzy komputera."
     ],
     "after": [
-      "W Nessie Desktop komputer, którego używasz, ma też opcję <strong>Uruchom lub zatrzymaj Nessie Computer na tym urządzeniu</strong>."
+      "W Nessie Desktop komputer, którego używasz, ma też opcję <strong>Uruchom lub zatrzymaj Nessie Computer na tym urządzeniu</strong>. Jeśli stan się nie wczyta, wybierz „<strong>Spróbuj ponownie</strong>”, aby go sprawdzić bez powtarzania czynności."
     ]
   },
   "activity": {

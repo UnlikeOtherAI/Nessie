@@ -274,7 +274,7 @@
       "Les delen med overskriften <strong>Satt på</strong> og maskinens navn for det som ble tillatt på selve maskinen: <strong>Mapper agenter kan lese</strong>, <strong>Programmer agenter kan kjøre (kommandolinjeverktøy)</strong>, <strong>Apper agenter kan bruke</strong> og <strong>KI som kjører på denne maskinen</strong>. Du endrer disse i Nessie Computer på den maskinen, ikke i Nessie, og bare maskinens administratorer ser listene."
     ],
     "after": [
-      "I Nessie Desktop tilbyr maskinen du bruker også <strong>Start eller stopp Nessie Computer på denne enheten</strong>."
+      "I Nessie Desktop tilbyr maskinen du bruker også <strong>Start eller stopp Nessie Computer på denne enheten</strong>. Hvis statusen ikke lastes inn, velger du <strong>Prøv igjen</strong> for å sjekke den uten å gjenta handlingen."
     ]
   },
   "activity": {

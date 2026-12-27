@@ -274,7 +274,7 @@
       "Llegeix l’apartat encapçalat per <strong>Definit a</strong> seguit del nom de l’ordinador per saber què s’ha permès a la mateixa màquina: <strong>Carpetes que els agents poden llegir</strong>, <strong>Programes que els agents poden executar (eines de línia d’ordres)</strong>, <strong>Aplicacions que els agents poden usar</strong> i <strong>IA que s’executa en aquest ordinador</strong>. Ho canvies a Nessie Computer en aquella màquina, no a Nessie, i només els administradors de l’ordinador veuen les llistes."
     ],
     "after": [
-      "A Nessie Desktop, l’ordinador que fas servir també ofereix <strong>Inicia o atura Nessie Computer en aquest dispositiu</strong>."
+      "A Nessie Desktop, l’ordinador que fas servir també ofereix <strong>Inicia o atura Nessie Computer en aquest dispositiu</strong>. Si no es carrega l’estat, trieu «<strong>Torna-ho a provar</strong>» per consultar-lo sense repetir l’acció."
     ]
   },
   "activity": {

@@ -274,7 +274,7 @@
       "Loe jaotist <strong>Arvutis seatud</strong> koos arvuti nimega, et näha, mis masinal endal on lubatud: <strong>Kaustad, mida agendid võivad lugeda</strong>, <strong>Programmid, mida agendid võivad käivitada (käsurea tööriistad)</strong>, <strong>Rakendused, mida agendid võivad kasutada</strong> ja <strong>Selles arvutis töötav tehisintellekt</strong>. Neid muudad Nessie Computeris sellel masinal, mitte Nessies, ja loendeid näevad ainult arvuti administraatorid."
     ],
     "after": [
-      "Nessie Desktopis pakub arvuti, mida kasutad, ka valikut <strong>Käivita või peata Nessie Computer sellel seadmel</strong>."
+      "Nessie Desktopis pakub arvuti, mida kasutad, ka valikut <strong>Käivita või peata Nessie Computer sellel seadmel</strong>. Kui olekut ei laadita, valige „<strong>Proovi uuesti</strong>“, et olekut toimingut kordamata kontrollida."
     ]
   },
   "activity": {

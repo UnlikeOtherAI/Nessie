@@ -274,7 +274,7 @@
       "Olvassa el a <strong>Beállítva rajta</strong> utáni, a számítógép nevét követő részt, amely azt mutatja, mi van engedélyezve magon a gépen: <strong>Mappák, amelyeket az ügynökök olvashatnak</strong>, <strong>Programok, amelyeket az ügynökök futtathatnak (parancssori eszközök)</strong>, <strong>Alkalmazások, amelyeket az ügynökök használhatnak</strong> és <strong>Ezen a számítógépen futó MI</strong>. Ezeket a gépen futó Nessie Computerben módosítja, nem a Nessie-ben, és a listákat csak a számítógép adminisztrátorai látják."
     ],
     "after": [
-      "A Nessie Desktopban az a számítógép, amelyet éppen használ, a <strong>Nessie Computer indítása vagy leállítása ezen az eszközön</strong> lehetőséget is kínálja."
+      "A Nessie Desktopban az a számítógép, amelyet éppen használ, a <strong>Nessie Computer indítása vagy leállítása ezen az eszközön</strong> lehetőséget is kínálja. Ha az állapot nem töltődik be, az <strong>Újra</strong> gombbal a művelet megismétlése nélkül ellenőrizheti."
     ]
   },
   "activity": {

@@ -274,7 +274,7 @@
       "Lestu kaflann undir <strong>Stillt á</strong> og nafni tölvunnar til að sjá það sem var leyft á vélinni sjálfri: <strong>Möppur sem umboðsmenn mega lesa</strong>, <strong>Forrit sem umboðsmenn mega keyra (skipanalínutól)</strong>, <strong>Öpp sem umboðsmenn mega nota</strong> og <strong>Gervigreind sem keyrir á þessari tölvu</strong>. Þessu breytirðu í Nessie Computer á þeirri vél, ekki í Nessie, og aðeins stjórnendur tölvunnar sjá listana."
     ],
     "after": [
-      "Í Nessie Desktop býður tölvan sem þú notar einnig upp á <strong>Ræsa eða stöðva Nessie Computer á þessu tæki</strong>."
+      "Í Nessie Desktop býður tölvan sem þú notar einnig upp á <strong>Ræsa eða stöðva Nessie Computer á þessu tæki</strong>. Ef staðan hleðst ekki skaltu velja <strong>Reyna aftur</strong> til að athuga hana án þess að endurtaka aðgerðina."
     ]
   },
   "activity": {
