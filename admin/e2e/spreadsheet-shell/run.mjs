@@ -245,7 +245,7 @@ try {
     await picker.getByRole('checkbox', { name: 'Ravi', exact: true }).click()
     await picker.getByTestId('spreadsheet-filter-apply').click()
     await page.getByTestId('spreadsheet-filter-chip-3').waitFor()
-    assert.match(await chips.innerText(), /A1:C5/)
+    assert.match(await chips.innerText(), /A1:C6/)
     assert.doesNotMatch(await chips.innerText(), /Ravi/)
     await page.getByTestId('spreadsheet-filter-header-3').waitFor()
     await page.getByTestId('spreadsheet-filter-chip-3').getByRole('button').click()
