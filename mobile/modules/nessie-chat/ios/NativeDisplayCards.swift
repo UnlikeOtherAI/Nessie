@@ -221,10 +221,9 @@ private struct TicketWorkStartedCard: View {
   private var taskID: String { started["taskId"].text }
   private var workID: String { started["workId"].text }
 
-  /// Refresh while work is live or the card tracks the ticket alone.
-  private var polling: Bool {
-    guard let record else { return task != nil && workID.isEmpty }
-    return TicketWorkWords.isLive(record["status"].text)
+  // The same message moves on every journal update, including after work ends.
+  private var revision: String {
+    [taskID, workID, card.message["createdAt"].text, String(attempt)].joined(separator: "/")
   }
 
   @MainActor private func load() async {
@@ -302,9 +301,9 @@ private struct TicketWorkStartedCard: View {
         }
       }
     }
-    .task(id: taskID + "/" + workID + "#" + String(attempt)) {
+    .task(id: revision) {
       await load()
-      while !Task.isCancelled, polling {
+      while !Task.isCancelled, let record, TicketWorkWords.isLive(record["status"].text) {
         do { try await Task.sleep(for: .seconds(10)) } catch { return }
         await load()
       }

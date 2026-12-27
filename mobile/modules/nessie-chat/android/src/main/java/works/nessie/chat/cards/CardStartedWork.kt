@@ -14,17 +14,16 @@ internal fun CardStartedWork(card: ConversationCard, pointer: JSONObject) {
     val id = pointer.text("taskId")
     val actions = rememberActions()
     val t = card.t
-    val read = readPage(card.session.route.owner to id, actions.version) {
+    // Each journal change moves the same message, including after work ends.
+    val workId = pointer.text("workId")
+    val revision = Triple(card.session.route.owner to id, workId, card.message.text("createdAt"))
+    val read = readPageWithPolicy(revision, actions.version, clearOnAccessLoss = true) {
         val task = card.session.page(cardQuery("/api/v1/tasks", "ids" to id)).rows("data").firstOrNull { it.id == id }
-        val workId = pointer.text("workId")
         val work = if (workId.isEmpty()) null else card.session.get("/api/v1/tasks/${segment(id)}/work")
             .rows("records").firstOrNull { it.id == workId }
         task to work
     }
-    // Refresh visible progress while work is live or the card tracks the ticket alone.
-    val record = read.value?.second
-    val polling = if (record == null) pointer.text("workId").isEmpty() && read.value?.first != null
-        else TicketWorkWords.isLive(record.text("status"))
+    val polling = read.value?.second?.let { TicketWorkWords.isLive(it.text("status")) } == true
     val visible = pageCanAcknowledge()
     LaunchedEffect(polling, visible) {
         while (polling && visible && card.session.active()) {

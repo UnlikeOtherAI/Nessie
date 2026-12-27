@@ -59,7 +59,8 @@ export const refreshTicketProgress = async (
     if (!moved.count) continue
     await publisher.publishWs([{ kind: 'channel', channelId: parseChannelId(row.channelId) }], {
       event: 'message.updated', idempotencyKey: key,
-      data: { messageId: row.id, threadId: parseThreadId(row.threadId), restricted: true, editedAt: position.toISOString() },
+      data: { messageId: row.id, threadId: parseThreadId(row.threadId),
+        restricted: true, editedAt: position.toISOString() },
     })
   }
 }
