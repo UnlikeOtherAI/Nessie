@@ -126,6 +126,7 @@
     "subtitle": "View only · The agent controls this session",
     "loading": "Connecting to session…",
     "error": "This session is unavailable or you no longer have permission to view it.",
+    "refreshError": "Could not refresh this session.",
     "connected": "Connected to the computer",
     "offline": "Computer offline · waiting to reconnect",
     "externalHint": "Native session overview · Experimental provider controls and delivery limits are shown above.",

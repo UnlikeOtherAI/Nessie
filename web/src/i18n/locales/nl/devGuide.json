@@ -33,7 +33,7 @@
       "Open in Dev je lokale T3 Code-sessie om eerdere berichten te lezen, instructies te sturen of een uitvoering te stoppen. Je hoeft niet opnieuw in te loggen. Scrol omhoog in een T3 Code-sessie om oudere berichten automatisch te laden.",
       "<strong>Een thread die Nessie voor een ticket start, is een gewone T3 Code-thread.</strong> Hij staat in de apps van T3 Code naast de andere threads van de ontwikkelaar en is genoemd naar het project en het werk, bijvoorbeeld <strong>Website: Inlogformulier repareren</strong>. Eén thread doet het hele ticket: de code, de tests en de beoordeling van de wijziging. Het ticket toont de werkbranch en het model van de laatste uitvoering. Ga na een verbindingsonderbreking verder in dezelfde sessie. Na elke push vervalt de vorige beoordeling. De eigenaar van de computer keurt elk configuratieverzoek afzonderlijk goed. In Dev kun je gesprekken over tickets alleen lezen."
     ],
-    "native": "Dev toont T3 Code-sessies. Codesessies die Nessie Computer zelf uitvoert, werken zoals voorheen: open ze vanuit hun ticket of het gesprek waarmee ze zijn begonnen."
+    "native": "Dev toont T3 Code-sessies. Codesessies die Nessie Computer zelf uitvoert, werken zoals voorheen: open ze vanuit hun ticket of het gesprek waarmee ze zijn begonnen. Kies <strong>Opnieuw proberen</strong> voordat je antwoordt als de sessie op het web niet wordt vernieuwd."
   },
   "work": {
     "title": "Zien welke tickets worden ontwikkeld",

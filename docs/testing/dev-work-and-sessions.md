@@ -46,7 +46,12 @@ the T3 transport is simulated in the database tests.
 - `pnpm --filter @nessie/admin test:e2e:dev` keeps the native session checks:
   request cards, refusals (`refuse=<code>`), live changes (`live=1`), the bell
   (`bell=1`), the push switch (`page=notifications`) and New session
-  (`start=`). Unit tests: `admin/test/dev-live-sessions.test.ts`,
+  (`start=`). Open `page=watch&conversation=managed&viewFailure=retry`
+  at both widths. On the second session read a temporary failure keeps the
+  last conversation but hides the connected label and input. With
+  `viewFailure=gone` the session is unavailable and no history should show.
+  In either fixture Retry restores live input without sending a message.
+  Unit tests: `admin/test/dev-live-sessions.test.ts`,
   `admin/test/dev-session-requests.test.ts`, `admin/test/dev-work-data.test.ts`.
 - Server gates, through Turbo with `DATABASE_URL` exported: `test:dev-t3` on
   `@nessie/api`, `@nessie/worker` and `@nessie/mcp-manage`; `test:dev-machines`

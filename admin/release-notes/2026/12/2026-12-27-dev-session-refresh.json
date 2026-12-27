@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry a coding session that stopped updating",
+  "changes": [
+    "On the web, a temporary connection failure keeps the last conversation visible. Choose Retry to reconnect before replying.",
+    "If the session is no longer available, Nessie hides the old conversation."
+  ]
+}

@@ -126,6 +126,7 @@
     "subtitle": "Solo visualizzazione · L’agente controlla questa sessione",
     "loading": "Connessione alla sessione…",
     "error": "Questa sessione non è disponibile oppure non hai più il permesso di visualizzarla.",
+    "refreshError": "Impossibile aggiornare questa sessione.",
     "connected": "Connesso al computer",
     "offline": "Computer offline · in attesa di riconnessione",
     "externalHint": "Panoramica della sessione nativa · I controlli sperimentali del provider e i limiti di consegna sono indicati sopra.",

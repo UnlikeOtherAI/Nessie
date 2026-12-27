@@ -33,7 +33,7 @@
       "U Dev-u otvorite svoju lokalnu T3 Code sesiju da pročitate ranije poruke, pošaljete uputstva ili zaustavite rad. Ne morate ponovo da se prijavljujete. Pomerite se na gore u T3 Code sesiji da se starije poruke učitaju same.",
       "<strong>Nit koju Nessie pokrene za zadatak je obična T3 Code nit.</strong> Pojavljuje se u T3 Code-ovim aplikacijama pored ostalih niti programera, nazvana po projektu i poslu, na primer <strong>Web-mesto: Popravi obrazac za prijavu</strong>. Jedna nit obavlja ceo zadatak: kod, testove i pregled promene. Zadatak prikazuje radnu granu i model prijavljen za poslednji rad. Posle prekida povežite istu sesiju. Novo slanje briše prethodni pregled. Vlasnik računara odobrava svaki zahtev za podešavanje posebno. U Dev-u su niti zadataka samo za čitanje."
     ],
-    "native": "Dev navodi sesije T3 Code. Sesije kodiranja koje Nessie Computer sam pokreće i dalje rade kao pre: otvorite ih iz njihovog zadatka ili iz razgovora koji ih je pokrenuo."
+    "native": "Dev navodi sesije T3 Code. Sesije kodiranja koje Nessie Computer sam pokreće i dalje rade kao pre: otvorite ih iz njihovog zadatka ili iz razgovora koji ih je pokrenuo. Ako se sesija na vebu ne osveži, izaberite <strong>Pokušaj ponovo</strong> pre nego što odgovorite."
   },
   "work": {
     "title": "Pogledajte koji se zadaci razvijaju",

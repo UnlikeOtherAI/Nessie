@@ -126,6 +126,7 @@
     "subtitle": "Solo lectura · El agente controla esta sesión",
     "loading": "Conectando con la sesión…",
     "error": "Esta sesión no está disponible o ya no tienes permiso para verla.",
+    "refreshError": "No se ha podido actualizar esta sesión.",
     "connected": "Conectado al ordenador",
     "offline": "Ordenador sin conexión · esperando reconectar",
     "externalHint": "Resumen de la sesión nativa · Los controles experimentales del proveedor y los límites de entrega aparecen arriba.",

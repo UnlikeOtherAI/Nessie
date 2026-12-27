@@ -33,7 +33,7 @@
       "Sadaļā Dev atveriet vietējo T3 Code sesiju, lai lasītu agrākos ziņojumus, sūtītu norādījumus vai apturētu izpildi. Atkārtoti pierakstīties nav nepieciešams. Ritinot uz augšu T3 Code sesijā, vecākie ziņojumi tiek ielādēti automātiski.",
       "<strong>Pavediens, ko Nessie sāk uzdevumam, ir parasts T3 Code pavediens.</strong> Tas redzams T3 Code lietotnēs blakus citiem izstrādātāja pavedieniem, un tā nosaukumā ir projekts un darbs, piemēram, <strong>Vietne: Salabot pierakstīšanās veidlapu</strong>. Visu uzdevumu paveic viens pavediens: kodu, testus un izmaiņu pārskatīšanu. Pieteikumā redzams darba zars un pēdējā izpildē izmantotais modelis. Ja savienojums pārtrūkst, turpiniet to pašu sesiju. Pēc katras izmaiņu nosūtīšanas ir nepieciešama jauna pārskatīšana. Datora īpašnieks katru iestatīšanas pieprasījumu apstiprina atsevišķi. Sadaļā Dev pieteikumu sarakstes var tikai lasīt."
     ],
-    "native": "Dev uzskaita T3 Code sesijas. Kodēšanas sesijas, ko darbina pats Nessie Computer, strādā kā iepriekš: atveriet tās no uzdevuma vai no sarunas, kas tās sāka."
+    "native": "Dev uzskaita T3 Code sesijas. Kodēšanas sesijas, ko darbina pats Nessie Computer, strādā kā iepriekš: atveriet tās no uzdevuma vai no sarunas, kas tās sāka. Ja tīmekļa versijā sesija netiek atsvaidzināta, pirms atbildēšanas izvēlies <strong>Retry</strong>."
   },
   "work": {
     "title": "Skatiet, kuri uzdevumi tiek izstrādāti",
