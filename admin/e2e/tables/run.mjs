@@ -351,13 +351,21 @@ const listJourneys = async (page) => {
   await see(page, 'Your team has as many tables as it can hold.')
   // A project's table is offered only with a project chosen.
   await page.goto(`${FIXTURE}?list=returning&open=New table`)
-  await page.getByText('Only one project', { exact: true }).click()
+  // ChoiceGroup lays a real radio over the whole card, including its label.
+  const dialog = page.getByRole('dialog')
+  await dialog.getByText('Only one project', { exact: true }).waitFor()
+  await dialog.getByRole('radio', {
+    exact: true, name: 'Only one project Only people in that project, and their agents.',
+  }).check()
   // The field's name carries the required mark after it.
   await page.getByRole('combobox', { name: /^Project\b/ }).waitFor()
   // Widening a project's table to the whole team is said first.
   await page.goto(`${FIXTURE}?page=table&tableId=plain&open=More`)
   await page.getByRole('menuitem', { name: 'Table settings' }).click()
-  await page.getByText('Whole team', { exact: true }).first().click()
+  await dialog.getByText('Whole team', { exact: true }).waitFor()
+  await dialog.getByRole('radio', {
+    exact: true, name: 'Whole team Everyone in your team, and their agents, can see and change it.',
+  }).click()
   await see(page, 'Everyone in Harbour Lane Sales will be able to see and change this table.')
   // A view is kept in the address, and All rows clears it.
   await page.goto(`${FIXTURE}?page=table`)
