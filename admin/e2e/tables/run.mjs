@@ -6,7 +6,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { queryRuns } from './run-query.mjs'
-import { checkNewTableRows } from './run-new-rows.mjs'
+import { checkNewTableRows, checkPagedInsert } from './run-new-rows.mjs'
 import { checkGridDeletion, checkPhoneDeletion } from './run-row-removal.mjs'
 import { checkColumnRename } from './run-grid-typing.mjs'
 import { checkLiveEdits, checkPhoneEdit } from './run-live-edits.mjs'
@@ -145,6 +145,7 @@ const gridJourneys = async (page) => {
   await page.keyboard.press('ArrowRight')
   await page.keyboard.type('E')
   await page.getByTestId('cell-editor').waitFor()
+  await cell(page, 1, 2).getByTestId('cell-editor').getByRole('listbox', { name: 'Category', exact: true }).waitFor()
   await page.keyboard.press('Escape')
   // A value that does not fit keeps the editor open with the reason under it.
   await cell(page, 0, 4).dblclick()
@@ -228,6 +229,7 @@ const gridJourneys = async (page) => {
   const added = await page.getByTestId('cell-editor').evaluate((editor) =>
     editor.closest('[role="row"]')?.querySelector('[role="gridcell"]')?.getAttribute('data-row'))
   await cell(page, Number(added), 5).locator('[data-testid="yes-no-box"]').waitFor({ timeout: 5_000 })
+  await checkPagedInsert(page, FIXTURE, VENUES)
   // The footer's total is the server's, over the rows showing.
   await page.goto(`${FIXTURE}?page=table`)
   await page.getByTestId('footer-capacity').click()
@@ -455,7 +457,8 @@ const attempt = async (name, page, run) => {
     // The first line, and what it was waiting for, which is where a timeout says what it missed.
     const lines = String(error?.message ?? error).split('\n')
     const waiting = lines.find((line) => line.includes('waiting for'))?.trim() ?? ''
-    failures.push(`${name}: ${lines[0]} ${waiting}`)
+    const sites = [...String(error?.stack ?? '').matchAll(/\brun[\w-]*\.mjs:\d+:\d+/g)].map(([site]) => site)
+    failures.push(`${name} [${sites.join(' ← ')}]: ${lines[0]} ${waiting}`)
     await page?.screenshot({ fullPage: true, path: resolve(output, `${name}-failed.png`) }).catch(() => undefined)
   }
 }

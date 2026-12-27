@@ -101,6 +101,18 @@ export const TableGrid = ({
   }
   const controller = useGridController({ canEdit, columns, locale, reveal, rows, save: cells.save, writes, yesNo })
 
+  // Once the authoritative read places a draft elsewhere, reveal that same
+  // record once. Keystrokes and ordinary scrolling must not move the viewport.
+  const previousEdit = useRef(controller.editing)
+  useEffect(() => {
+    const previous = previousEdit.current
+    const next = controller.editing
+    previousEdit.current = next
+    if (previous && next && previous.original.id === next.original.id && previous.cell.row !== next.cell.row) {
+      virtualizer.scrollToIndex(next.cell.row, { align: 'auto' })
+    }
+  }, [controller.editing, virtualizer])
+
   // A row just added: once it is among the rows, the cursor goes into its first cell.
   useEffect(() => {
     if (!editRowId) return

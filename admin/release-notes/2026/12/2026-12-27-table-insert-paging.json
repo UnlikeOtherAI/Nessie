@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep a new table row in view",
+  "changes": [
+    "In a long table, Add row keeps the first cell ready for typing while the next rows load."
+  ]
+}
