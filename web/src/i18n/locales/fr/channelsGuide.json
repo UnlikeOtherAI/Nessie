@@ -76,7 +76,7 @@
     ],
     "steps": [
       "Sur votre propre message, appuyez sur <strong>Modifier le message</strong>.",
-      "Changez le texte et appuyez sur <strong>Enregistrer</strong>. Le message est marqué comme modifié."
+      "Changez le texte et appuyez sur <strong>Enregistrer</strong>. Le message est marqué comme modifié. Sur le Web, l’éditeur reste ouvert si l’enregistrement échoue. Le texte saisi pendant l’enregistrement reste dans votre brouillon."
     ],
     "after": [
       "Pour supprimer votre propre message, appuyez sur <strong>Supprimer le message</strong> et confirmez avec <strong>Supprimer</strong>. Cette action est irréversible, et la conversation indique que le message a été supprimé.",

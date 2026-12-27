@@ -76,7 +76,7 @@
     ],
     "steps": [
       "Savā ziņojumā nospiediet <strong>Rediģēt ziņojumu</strong>.",
-      "Mainiet tekstu un nospiediet <strong>Save</strong>. Ziņojums tiek atzīmēts kā rediģēts."
+      "Mainiet tekstu un nospiediet <strong>Save</strong>. Ziņojums tiek atzīmēts kā rediģēts. Tīmeklī redaktors paliek atvērts, ja saglabāšana neizdodas. Saglabāšanas laikā ievadītais teksts paliek melnrakstā."
     ],
     "after": [
       "Lai noņemtu savu ziņojumu, nospiediet <strong>Dzēst ziņojumu</strong> un apstipriniet ar <strong>Dzēst</strong>. To nevar atsaukt, un sarunā redzams, ka ziņojums ir dzēsts.",

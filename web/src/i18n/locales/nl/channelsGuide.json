@@ -76,7 +76,7 @@
     ],
     "steps": [
       "Druk bij je eigen bericht op <strong>Bericht bewerken</strong>.",
-      "Pas de tekst aan en druk op <strong>Opslaan</strong>. Het bericht wordt gemarkeerd als bewerkt."
+      "Pas de tekst aan en druk op <strong>Opslaan</strong>. Het bericht wordt gemarkeerd als bewerkt. Op het web blijft de editor open als opslaan mislukt. Wat je tijdens het opslaan typt, blijft in je concept staan."
     ],
     "after": [
       "Om je eigen bericht te verwijderen, druk je op <strong>Bericht verwijderen</strong> en bevestig je met <strong>Verwijderen</strong>. Dit kan niet ongedaan worden gemaakt, en in het gesprek is te zien dat het bericht is verwijderd.",

@@ -76,7 +76,7 @@
     ],
     "steps": [
       "Omasta viestistäsi paina <strong>Muokkaa viestiä</strong>.",
-      "Muuta teksti ja paina <strong>Tallenna</strong>. Viesti merkitään muokatuksi."
+      "Muuta teksti ja paina <strong>Tallenna</strong>. Viesti merkitään muokatuksi. Verkossa muokkain jää auki, jos tallennus epäonnistuu. Tallennuksen aikana kirjoittamasi teksti säilyy luonnoksessa."
     ],
     "after": [
       "Poistaaksesi oman viestisi paina <strong>Poista viesti</strong> ja vahvista painamalla <strong>Poista</strong>. Tätä ei voi perua, ja keskustelu näyttää, että viesti on poistettu.",

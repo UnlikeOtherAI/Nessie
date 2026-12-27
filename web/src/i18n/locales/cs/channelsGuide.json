@@ -76,7 +76,7 @@
     ],
     "steps": [
       "U své vlastní zprávy stiskněte <strong>Upravit zprávu</strong>.",
-      "Změňte text a stiskněte <strong>Uložit</strong>. Zpráva se označí jako upravená."
+      "Změňte text a stiskněte <strong>Uložit</strong>. Zpráva se označí jako upravená. Na webu zůstane při neúspěšném uložení editor otevřený. Text napsaný během ukládání zůstane v konceptu."
     ],
     "after": [
       "Chcete-li odstranit vlastní zprávu, stiskněte <strong>Odstranit zprávu</strong> a potvrďte to tlačítkem <strong>Smazat</strong>. To nelze vrátit zpět a konverzace ukazuje, že zpráva byla smazána.",

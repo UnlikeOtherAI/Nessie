@@ -76,7 +76,7 @@
     ],
     "steps": [
       "Savo žinutėje paspauskite <strong>Redaguoti žinutę</strong>.",
-      "Pakeiskite tekstą ir paspauskite <strong>Išsaugoti</strong>. Žinutė pažymima kaip redaguota."
+      "Pakeiskite tekstą ir paspauskite <strong>Išsaugoti</strong>. Žinutė pažymima kaip redaguota. Žiniatinklyje nepavykus išsaugoti pakeitimų, rengyklė lieka atvira. Kol išsaugomi pakeitimai, įvestas tekstas lieka juodraštyje."
     ],
     "after": [
       "Norėdami pašalinti savo žinutę, paspauskite <strong>Ištrinti žinutę</strong> ir patvirtinkite <strong>Ištrinti</strong>. Tai neatšaukiama, o pokalbyje matyti, kad žinutė ištrinta.",

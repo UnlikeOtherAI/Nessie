@@ -76,7 +76,7 @@
     ],
     "steps": [
       "Fuq messaġġ tiegħek stess, agħfas <strong>Editja l-messaġġ</strong>.",
-      "Ibdel it-test u agħfas <strong>Save</strong>. Il-messaġġ jiġi mmarkat bħala editjat."
+      "Ibdel it-test u agħfas <strong>Save</strong>. Il-messaġġ jiġi mmarkat bħala editjat. Fuq il-web, l-editur jibqa’ miftuħ jekk il-bidliet ma jiġux issejvjati. Dak li tikteb waqt l-issejvjar jibqa’ fl-abbozz."
     ],
     "after": [
       "Biex titneħħa messaġġ tiegħek stess, agħfas <strong>Ħassar il-messaġġ</strong> u ikkonferma b'<strong>Ħassar</strong>. Dan ma jistax jitneħħa, u l-konverżazzjoni turi li l-messaġġ inħassar.",

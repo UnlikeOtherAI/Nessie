@@ -76,7 +76,7 @@
     ],
     "steps": [
       "På ditt eget meddelande, tryck på <strong>Redigera meddelande</strong>.",
-      "Ändra texten och tryck på <strong>Spara</strong>. Meddelandet markeras som redigerat."
+      "Ändra texten och tryck på <strong>Spara</strong>. Meddelandet markeras som redigerat. På webben förblir redigeraren öppen om det inte går att spara. Det du skriver medan meddelandet sparas finns kvar i utkastet."
     ],
     "after": [
       "För att ta bort ditt eget meddelande, tryck på <strong>Ta bort meddelande</strong> och bekräfta med <strong>Ta bort</strong>. Detta går inte att ångra, och konversationen visar att meddelandet togs bort.",

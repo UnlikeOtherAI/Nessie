@@ -76,7 +76,7 @@
     ],
     "steps": [
       "On your own message, press <strong>Edit message</strong>.",
-      "Change the text and press <strong>Save</strong>. The message is marked as edited."
+      "Change the text and press <strong>Save</strong>. The message is marked as edited. On the web, the editor stays open if saving fails. Anything you type while saving stays in your draft."
     ],
     "after": [
       "To remove your own message, press <strong>Delete message</strong> and confirm with <strong>Delete</strong>. This cannot be undone, and the conversation shows that the message was deleted.",

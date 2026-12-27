@@ -76,7 +76,7 @@
     ],
     "steps": [
       "Przy swojej wiadomości naciśnij <strong>Edytuj wiadomość</strong>.",
-      "Zmień tekst i naciśnij <strong>Zapisz</strong>. Wiadomość zostaje oznaczona jako edytowana."
+      "Zmień tekst i naciśnij <strong>Zapisz</strong>. Wiadomość zostaje oznaczona jako edytowana. W wersji internetowej edytor pozostaje otwarty, jeśli zapis się nie uda. Tekst wpisany podczas zapisywania pozostaje w wersji roboczej."
     ],
     "after": [
       "Aby usunąć swoją wiadomość, naciśnij <strong>Usuń wiadomość</strong> i potwierdź przyciskiem <strong>Usuń</strong>. Nie da się tego cofnąć, a rozmowa pokazuje, że wiadomość została usunięta.",

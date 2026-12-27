@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep editing while a message saves",
+  "changes": [
+    "On the web, saving a message keeps any newer typing and leaves edits in other conversations alone. If the save fails, the editor stays open."
+  ]
+}

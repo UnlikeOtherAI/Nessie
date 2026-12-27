@@ -76,7 +76,7 @@
     ],
     "steps": [
       "Al teu propi missatge, prem <strong>Edita el missatge</strong>.",
-      "Canvia el text i prem <strong>Desa</strong>. El missatge queda marcat com a editat."
+      "Canvia el text i prem <strong>Desa</strong>. El missatge queda marcat com a editat. Al web, si no es pot desar el canvi, l’editor continua obert. El text que escriguis mentre es desa es conserva a l’esborrany."
     ],
     "after": [
       "Per eliminar el teu propi missatge, prem <strong>Suprimeix el missatge</strong> i confirma amb <strong>Suprimeix</strong>. No es pot desfer, i la conversa mostra que el missatge s’ha suprimit.",

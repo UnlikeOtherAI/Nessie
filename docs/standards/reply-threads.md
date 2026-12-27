@@ -58,6 +58,7 @@ On the web the Threads inbox card and the open panel use the same reply permissi
 - `AgentSessionHome` / `ConversationSurfaceComposer` reuses `useChannelComposer` → `deliver` (`composer-delivery.ts`, `useAgentSessionHome`). Draft key: `draft:agent-home:<channelId>` (never General).
 - **Two doors:** bare `POST …/conversations` (reuses empty conversation) → `POST /api/v1/messaging/threads/:threadId/messages` (files, mentions, goal, 1 idempotency key; start's `message` field unused). Suggestions send same way without touching box text.
 - **Retry & loss:** `sendAttempt.threadId` persists w/ draft pre-POST (Retry reuses conversation across reload). Failed start keeps text editable (`MessageNotSentError`); lost message response locks into Retry. Navigation runs after clearing sent draft.
+- Web inline edits refresh the thread that accepted the change. A successful save clears only the submitted message's unchanged draft. Further typing, edits on other rows and rejected edits stay available.
 - **Layout:** Desktop (`alwaysOpen` centered, autofocus on fine pointer); phone (bottom 1-line at rest, no autofocus). Omits research brief, Run on computer, browser, lease chip.
 
 ## One-on-one rooms

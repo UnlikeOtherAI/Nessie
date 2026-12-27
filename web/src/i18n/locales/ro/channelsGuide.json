@@ -76,7 +76,7 @@
     ],
     "steps": [
       "La propriul mesaj, apăsați <strong>Editați mesajul</strong>.",
-      "Schimbați textul și apăsați <strong>Salvează</strong>. Mesajul se marchează ca editat."
+      "Schimbați textul și apăsați <strong>Salvează</strong>. Mesajul se marchează ca editat. Pe web, editorul rămâne deschis dacă salvarea eșuează. Textul introdus în timpul salvării rămâne în ciornă."
     ],
     "after": [
       "Ca să ștergeți propriul mesaj, apăsați <strong>Ștergeți mesajul</strong> și confirmați cu <strong>Șterge</strong>. Nu se poate anula, iar conversația arată că mesajul a fost șters.",
