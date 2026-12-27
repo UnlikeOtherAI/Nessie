@@ -84,7 +84,7 @@
       "Avaa viesti. Viesti tulee ensin, ja siinä kerrotaan, kenelle se on menossa ja keneltä. Sen alla <strong>Miksi tämä viesti</strong> näyttää, miksi agentti valitsi heidät, mitä se löysi ja todisteet.",
       "Oletko valmis jonkin perustelun osan kanssa? Paina sen otsikkoa taittaaksesi sen. Se pysyy taitettuna jokaisessa tällä laitteella avaamassasi viestissä; paina uudelleen avataksesi sen.",
       "Valitse sähköpostin <strong>Lähettäjä</strong>-kentässä yhdistetty postilaatikko, josta saat lähettää viestejä tiimin puolesta. Muokkaa tai lisää osoitteita <strong>Vastaanottaja</strong>-kentässä ja lähetä kopio muille valitsemalla <strong>Kopio</strong>. Erota osoitteet pilkuilla. Voit valita tässä oman yksityisen postilaatikkosi. Vain sinä voit lähettää siitä viestejä. Kun pyydät luonnoksia, voit antaa lähettäjän osoitteeksi oman yksityisen sähköpostiosoitteesi. Valitsemasi osoite säilyy, kun palautat luonnoksen agentille muokattavaksi.",
-      "Muokkaa aihetta tai tekstiä halutessasi. <strong>Peru muokkaukseni</strong> palauttaa agentin version.",
+      "Muokkaa aihetta tai tekstiä halutessasi. <strong>Peru muokkaukseni</strong> palauttaa agentin version. Lähetä kaikki ohittaa luonnokset, joissa on tallentamattomia muutoksia. Varoitus poistuu, kun kaikki kentät vastaavat tallennettua versiota.",
       "Paina <strong>Lähetä sähköposti</strong> tai <strong>Lähetä teksti</strong>, tai <strong>Ajasta…</strong> lähettääksesi sen myöhemmin. Seuraava viesti avautuu."
     ],
     "after": [

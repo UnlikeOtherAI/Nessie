@@ -354,6 +354,23 @@ try {
     // An edit the server cannot save stops the answer, and the edit stays.
     await tab.goto(`${FIXTURE}?${page(item('crown-and-anchor'), 'state=unsaved')}`)
     await see(tab, 'Why Rush Sales chose them')
+    const checkBatch = async count => {
+      await sendAll.click()
+      await confirm.getByText(`Send ${count} messages?`, { exact: true }).waitFor()
+      await confirm.getByRole('button', { name: 'Cancel', exact: true }).click()
+      await confirm.waitFor({ state: 'detached' })
+    }
+    const savedSubject = await subject.inputValue()
+    if (width >= 768) await checkBatch(5)
+    await subject.fill('Refused autosave')
+    const failedSave = queue.getByText('That did not work. Try again.', { exact: true })
+    await failedSave.waitFor()
+    if (width >= 768) await checkBatch(4)
+    await queue.getByRole('button', { name: 'Undo my edits', exact: true }).click()
+    await failedSave.waitFor({ state: 'detached' })
+    assert.equal(await subject.inputValue(), savedSubject)
+    if (width >= 768) await checkBatch(5)
+
     await subject.fill('Kept while the save fails')
     await tab.getByRole('button', { name: 'Don’t send', exact: true }).click()
     await see(tab, 'That did not work. Try again.')

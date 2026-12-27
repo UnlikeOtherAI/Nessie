@@ -8,7 +8,7 @@ import type { OutboxItem, OutboxMessage } from '../../../../facades/comms/outbox
 // A failed save survives closing the reader. Scope the in-memory copy to this authenticated client and team.
 const sessions = new WeakMap<object, OutboxDraftSession>()
 
-export const useOutboxDrafts = (id: string | undefined, onRefused: (id: string, error: unknown) => void) => {
+export const useOutboxDrafts = (id: string | undefined) => {
   const context = useTeamContentContext()
   const session = useMemo(() => {
     const current = sessions.get(context) ?? new OutboxDraftSession()
@@ -30,9 +30,10 @@ export const useOutboxDrafts = (id: string | undefined, onRefused: (id: string, 
     if (id) void session.close(id, save).catch(() => undefined)
   }, [id, save, session])
 
-  const change = (item: OutboxItem, message: OutboxMessage) => session.change(item, message, save, onRefused)
+  const change = (item: OutboxItem, message: OutboxMessage) => session.change(item, message, save)
   return {
     change,
+    saveProblem: (itemId: string) => session.saveProblem(itemId),
     conflict: (item: OutboxItem) => session.conflict(item),
     canReapply: (item: OutboxItem) => session.canReapply(item),
     flush: (item: OutboxItem) => session.flush(item, save), forget: (itemId: string) => session.forget(itemId),

@@ -126,7 +126,7 @@ import SwiftUI
 }
 
 /// Child pages share ChatDrafts only inside the same user, organisation, team and credential generation.
-@MainActor final class ReachOutboxSession {
+@MainActor @Observable final class ReachOutboxSession {
   private static let scopes = NSMapTable<ChatDrafts, ReachOutboxSession>.weakToStrongObjects()
   static func scoped(_ api: ChatAPI) -> ReachOutboxSession {
     if let existing = scopes.object(forKey: api.drafts) { return existing }
@@ -139,6 +139,10 @@ import SwiftUI
   private var edits: [String: ReachOutboxEdit] = [:]
   private var queuePath = ""
   private var order: [String] = []
+  func hasUnsavedEdit(_ id: String) -> Bool {
+    edits[id]?.blocksQueue == true
+  }
+
   func edit(_ id: String) -> ReachOutboxEdit {
     if let existing = edits[id] { return existing }
     let edit = ReachOutboxEdit()
@@ -182,6 +186,7 @@ import SwiftUI
   private var key = UUID()
   private var generation = UUID()
   var dirty: Bool { ReachOutboxWrite.settled(draft, on: item) != ReachOutboxWrite.settled([:], on: item) }
+  var blocksQueue: Bool { pending != nil || dirty || conflict != nil }
   /// The agent's own words differ from what stands here now.
   var editedByPerson: Bool { item["agentMessage"].reachObject.contains { draft[$0.key] != $0.value } }
 

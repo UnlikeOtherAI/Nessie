@@ -84,7 +84,7 @@
       "Otvorite poruku. Poruka dolazi prva, sa tim kome je i ko je šalje. Ispod nje, <strong>Zašto ova poruka</strong> pokazuje zašto ju je agent izabrao, šta je našao i dokaze.",
       "Završili ste sa delom obrazloženja? Pritisnite njegov naslov da ga sklopite. Ostaje sklopljen za svaku poruku koju otvorite na ovom uređaju; pritisnite ponovo da ga otvorite.",
       "Za imejl izaberite povezani sandučić sa kojeg možete da šaljete, pod <strong>Od</strong>. Izmenite ili dodajte adrese pod <strong>Za</strong>, a pritisnite <strong>Cc</strong> da kopirate nekog drugog. Adrese odvojite zarezima. Ovde možete izabrati svoj privatni sandučić. Sa njega možete da šaljete samo vi. Kada tražite nacrte, kao pošiljaoca možete navesti svoju privatnu adresu imejla. Kada vratite nacrt na ponovno pisanje, agent zadržava adresu „Od“ koju ste izabrali.",
-      "Izmenite predmet ili tekst ako želite. <strong>Poništi moje izmene</strong> vraća verziju agenta.",
+      "Izmenite predmet ili tekst ako želite. <strong>Poništi moje izmene</strong> vraća verziju agenta. „Pošalji sve“ preskače nacrte sa nesačuvanim izmenama. Upozorenje nestaje kada se sva polja poklapaju sa sačuvanom verzijom.",
       "Pritisnite <strong>Pošalji imejl</strong> ili <strong>Pošalji tekst</strong>, ili <strong>Zakaži…</strong> da pošaljete kasnije. Otvara se sledeća poruka."
     ],
     "after": [

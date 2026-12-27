@@ -78,7 +78,8 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
     val lifecycleStage = criteria.firstOrNull { it.first == "lifecycle" }?.second.orEmpty()
     val activeFilters = outboxActiveFilterCount(mine, request, delivery, lifecycleStage)
     val showSendAll = view == "to_review" || view == "scheduled"
-    val sendable = if (showSendAll) outboxSendAllVersions(store.rows) else emptyList()
+    fun hasEdit(itemId: String) = OutboxEdits.blocksQueue(session.route, itemId)
+    val sendable = if (showSendAll) outboxSendAllVersions(store.rows, ::hasEdit) else emptyList()
 
     var loadedCursors by remember(queuePath, LocalGrantRevision.current) { mutableStateOf<List<String>>(emptyList()) }
 
@@ -157,6 +158,7 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
     }
 
     fun quickSkip(item: JSONObject) {
+        if (hasEdit(item.id) || !outboxCanQuickSkip(item)) return
         actions.submit("skip-${item.id}", session.copy("Could not complete this action. Try again.")) {
             val updated = session.post(
                 "$outboxApi/items/${segment(item.id)}/skip",
@@ -168,7 +170,7 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
     }
 
     fun quickSend(item: JSONObject) {
-        if (!outboxCanQuickSend(item)) return
+        if (hasEdit(item.id) || !outboxCanQuickSend(item)) return
         actions.submit("send-${item.id}", session.copy("Could not complete this action. Try again.")) {
             val updated = session.post(
                 "$outboxApi/items/${segment(item.id)}/send",

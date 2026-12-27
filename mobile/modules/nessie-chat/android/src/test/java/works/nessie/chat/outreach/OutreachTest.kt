@@ -17,6 +17,13 @@ class OutreachTest {
         rows.add(draft("new"))
         assertEquals(listOf("ready" to 3), confirmed)
         assertEquals(listOf("ready" to 4, "new" to 3), outboxSendAllVersions(rows))
+        val edit = OutboxEdit()
+        edit.accept(first)
+        edit.draft += "body" to "Unsaved"
+        fun eligible() = outboxSendAllVersions(rows) { it == first.id && edit.blocksQueue }
+        assertEquals(listOf("new" to 3), eligible())
+        edit.draft += "body" to "Hello"
+        assertEquals(listOf("ready" to 4, "new" to 3), eligible())
         assertEquals(listOf("first" to 0), outboxSendAllVersions(listOf(draft("first").put("revision", 0))))
         assertEquals(500, outboxSendAllVersions(List(501) { draft(it.toString()) }).size)
     }

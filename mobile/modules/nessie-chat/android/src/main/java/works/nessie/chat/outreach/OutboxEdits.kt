@@ -96,7 +96,8 @@ internal class OutboxEdit {
 
     val editable get() = shown?.editable == true && conflict == null
     val dirty get() = shown?.let { it.settled(draft) != it.settled() } == true
-    val unsaved get() = saving || dirty || conflict != null || note.isNotEmpty()
+    val blocksQueue get() = saving || dirty || conflict != null
+    val unsaved get() = blocksQueue || note.isNotEmpty()
 
     fun text(name: String) = draft[name] as? String ?: ""
 
@@ -192,6 +193,9 @@ internal object OutboxEdits {
         if (scope != key) edits.clear()
         scope = key
     }
+
+    @Synchronized fun blocksQueue(route: PageRoute, id: String): Boolean =
+        route.preferenceKey(route.generation) == scope && edits["$outboxApi/items/$id"]?.blocksQueue == true
 
     /** The reader still has to fetch the message before it shows what was typed. */
     @Synchronized fun get(route: PageRoute, path: String): OutboxEdit {
