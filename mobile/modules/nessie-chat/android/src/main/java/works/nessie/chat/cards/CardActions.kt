@@ -52,7 +52,11 @@ internal fun CardRun(card: ConversationCard, part: String) {
         else NessieButton(t(if (continuing) "Continue" else "Restart"), enabled = actions.busy == null,
             onClick = {
                 actions.submit(verb, t(cardActionFailure)) {
-                    card.session.post("/api/v1/agents/runs/${segment(run)}/$verb", JSONObject())
+                    try {
+                        card.session.post("/api/v1/agents/runs/${segment(run)}/$verb", JSONObject())
+                    } catch (failure: PageFailure) {
+                        if (!continuing || failure.detail?.text("code") != "RUN_CHECKPOINT_CONSUMED") throw failure
+                    }
                     done = true
                     card.refresh()
                 }
