@@ -72,7 +72,7 @@
       "title": "Utišajte ili ponovo uključite razgovor",
       "steps": [
         "Otvorite razgovor i otvorite <strong>Pojedinosti</strong> → <strong>Obavijesti</strong>.",
-        "Uključite <strong>Utišaj ovaj razgovor</strong>.",
+        "Uključite <strong>Utišaj ovaj razgovor</strong>. Prekidač prikazuje sačuvani izbor.",
         "Da biste poništili, vratite se u postavke razgovora ili otvorite <strong>Vaše postavke</strong> → <strong>Obavijesti</strong> → <strong>Utišani razgovori</strong> i pritisnite <strong>Uključi zvuk</strong> pored njega."
       ]
     },

@@ -1,10 +1,12 @@
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { ChannelDecisionPolicySchema, ChannelRecordSchema } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider, createMemoryRouter, useLocation, useNavigate } from 'react-router-dom'
 import { ConversationDetails } from '../../src/components/features/channels/details/ConversationDetails'
+import { useChannels } from '../../src/facades/channels/hooks'
+import { channelKeys } from '../../src/facades/channels/keys'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { detailsPath } from '../../src/components/features/channels/details/details-sections'
 import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
@@ -38,14 +40,15 @@ let stored = ChannelRecordSchema.parse({
   adminOnlyPosting: false, mandatoryAnnouncements: false,
   decisionPolicy: null, createdAt: '2026-09-21T10:00:00.000Z', updatedAt: '2026-09-21T10:00:00.000Z',
 })
-let emitChannel: (channel: ChannelRecord) => void = () => {}
 let failNextSave = new URLSearchParams(window.location.search).get('failFirstSave') === '1'
 const writes: unknown[] = []
 const actions: string[] = []
 
 const client = {
-  get: async () => null,
-  patch: async (_path: string, body: Record<string, unknown>) => {
+  get: async (path: string) => path === `/api/v1/messaging/channels/${CHANNEL_ID}`
+    ? { access: 'full', viewerIsMember: true, channel: stored }
+    : null,
+  patch: async (path: string, body: Record<string, unknown>) => {
     if (failNextSave) {
       failNextSave = false
       throw new Error('Unable to save channel. Try again.')
@@ -53,7 +56,9 @@ const client = {
     if (body.decisionPolicy) ChannelDecisionPolicySchema.parse(body.decisionPolicy)
     writes.push(body)
     stored = ChannelRecordSchema.parse({ ...stored, ...body })
-    emitChannel(stored)
+    // Notification saves return only the viewer's choice. No event or follow-up read is guaranteed.
+    if (path.endsWith('/notifications')) return { muted: stored.muted }
+    queryClient.setQueryData(channelKeys.all, [stored])
     return stored
   },
 } as unknown as ApiClient
@@ -63,13 +68,13 @@ const agents = [{
   visibility: 'team', channelIds: [stored.id],
 }] as unknown as AgentRecord[]
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+queryClient.setQueryData(channelKeys.all, [stored])
 
 const Conversation = () => {
   const navigate = useNavigate()
   const location = useLocation()
-  const [channel, setChannel] = useState(stored)
+  const channel = useChannels({ enabled: false }).data?.[0] ?? stored
   useEffect(() => {
-    emitChannel = setChannel
     Object.assign(window, {
       __channelDecisionsFixture: {
         actions,
@@ -77,7 +82,7 @@ const Conversation = () => {
         failNextSave: () => { failNextSave = true },
         refresh: (update: Partial<ChannelRecord>) => {
           stored = ChannelRecordSchema.parse({ ...stored, ...update })
-          setChannel(stored)
+          queryClient.setQueryData(channelKeys.all, [stored])
         },
         saved: () => stored,
         writes,

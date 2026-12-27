@@ -72,7 +72,7 @@
       "title": "대화 음소거 또는 음소거 해제",
       "steps": [
         "대화를 열고 <strong>세부 정보</strong> → <strong>알림</strong>으로 이동하세요.",
-        "<strong>이 대화 음소거</strong>를 켜세요.",
+        "<strong>이 대화 음소거</strong>를 켜세요. 저장한 설정이 스위치에 반영됩니다.",
         "취소하려면 대화 설정으로 돌아가거나 <strong>내 설정</strong> → <strong>알림</strong> → <strong>음소거한 대화</strong>를 열고 해당 항목 옆의 <strong>음소거 해제</strong>를 누르세요."
       ]
     },

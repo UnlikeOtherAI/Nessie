@@ -72,7 +72,7 @@
       "title": "Vaigista vestlus või tühista vaigistus",
       "steps": [
         "Ava vestlus ja mine <strong>Details</strong> → <strong>Notifications</strong>.",
-        "Lülita sisse <strong>Mute this conversation</strong>.",
+        "Lülita sisse <strong>Vaigista see vestlus</strong>. Lüliti näitab sinu salvestatud valikut.",
         "Selle tühistamiseks naase vestluse seadete juurde või ava <strong>Your settings</strong> → <strong>Notifications</strong> → <strong>Muted conversations</strong> ja vajuta selle kõrval <strong>Unmute</strong>."
       ]
     },

@@ -72,7 +72,7 @@
       "title": "Apklusiniet vai atkal ieslēdziet sarunu",
       "steps": [
         "Atveriet sarunu un dodieties uz <strong>Details</strong> → <strong>Notifications</strong>.",
-        "Ieslēdziet <strong>Mute this conversation</strong>.",
+        "Ieslēdziet <strong>Mute this conversation</strong>. Slēdzis rāda saglabāto izvēli.",
         "Lai to atceltu, atgriezieties sarunas iestatījumos vai atveriet <strong>Your settings</strong> → <strong>Notifications</strong> → <strong>Muted conversations</strong> un blakus tai nospiediet <strong>Unmute</strong>."
       ]
     },

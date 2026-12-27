@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See your saved notification setting in conversation details",
+  "changes": [
+    "When you mute or unmute a conversation, the switch and its description update without a reload.",
+    "Refreshing a conversation also keeps your choice to open the latest conversation with an agent."
+  ]
+}

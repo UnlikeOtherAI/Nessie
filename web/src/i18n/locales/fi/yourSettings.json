@@ -72,7 +72,7 @@
       "title": "Mykistä keskustelu tai poista mykistys",
       "steps": [
         "Avaa keskustelu ja siirry kohtaan <strong>Tiedot</strong> → <strong>Ilmoitukset</strong>.",
-        "Ota <strong>Mykistä tämä keskustelu</strong> käyttöön.",
+        "Ota <strong>Mykistä tämä keskustelu</strong> käyttöön. Kytkin näyttää tallentamasi valinnan.",
         "Kumoa se palaamalla keskustelun asetuksiin tai avaamalla <strong>Omat asetukset</strong> → <strong>Ilmoitukset</strong> → <strong>Mykistetyt keskustelut</strong> ja paina sen vieressä <strong>Poista mykistys</strong>."
       ]
     },

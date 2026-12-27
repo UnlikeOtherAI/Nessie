@@ -161,6 +161,19 @@ try {
   assert.equal(await page.evaluate(() => window.__channelDecisionsFixture.saved().topic), 'A refreshed topic',
     'saving decisions must not overwrite channel metadata refreshed during editing')
 
+  await chooseSection('Notifications')
+  const mute = page.getByRole('switch', { name: 'Mute this conversation' })
+  await page.evaluate(() => window.__channelDecisionsFixture.failNextSave())
+  await mute.click()
+  await page.getByRole('alert').filter({ hasText: 'Notifications could not be changed.' }).waitFor()
+  assert.equal(await mute.isChecked(), false)
+  await saveAndLand(page, mute)
+  await details.getByText('Muted: your devices', { exact: false }).waitFor()
+  assert.equal(await mute.isChecked(), true, 'the switch uses the saved value before any directory refresh')
+  await saveAndLand(page, mute)
+  await details.getByText('You are notified about new messages here.').waitFor()
+  assert.equal(await mute.isChecked(), false)
+
   // General saves its own fields as they change, and a metadata-only save never replaces the policy.
   await chooseSection('General')
   await page.getByLabel('Topic', { exact: true }).fill('A metadata-only edit')

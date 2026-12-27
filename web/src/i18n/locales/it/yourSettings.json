@@ -72,7 +72,7 @@
       "title": "Silenzia o riattiva una conversazione",
       "steps": [
         "Apri la conversazione e vai a <strong>Dettagli</strong> → <strong>Notifiche</strong>.",
-        "Attiva <strong>Silenzia questa conversazione</strong>.",
+        "Attiva <strong>Silenzia questa conversazione</strong>. L’interruttore mostra la scelta salvata.",
         "Per annullarlo, torna alle impostazioni della conversazione o apri <strong>Le tue impostazioni</strong> → <strong>Notifiche</strong> → <strong>Conversazioni silenziate</strong> e premi <strong>Annulla silenziamento</strong> accanto ad essa."
       ]
     },

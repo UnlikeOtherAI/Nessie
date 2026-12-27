@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client'
-import type { Channel, MemberRole, PrismaClient } from '@prisma/client'
+import type { Channel, ChannelMember, MemberRole, PrismaClient } from '@prisma/client'
 import {
   ChannelDecisionPolicySchema,
   isAdminRole,
@@ -287,7 +287,7 @@ export const mapChannelRecord = async (
       defaultThreadId?: string
       unreadCount?: number
       lastMessageAt?: string | null
-      channelMemberRole?: MemberRole | null
+      channelMember?: Pick<ChannelMember, 'role' | 'muted' | 'startWithLatestConversation'> | null
       externalOrgId?: string | null
       localTeamRole?: MemberRole | null
     }
@@ -322,12 +322,12 @@ export const mapChannelRecord = async (
       where: { id: channel.projectId },
       select: { channelRoot: true, id: true, name: true, archivedAt: true },
     }) : Promise.resolve(null),
-    prefetched && 'channelMemberRole' in prefetched
-      ? Promise.resolve(prefetched.channelMemberRole ? { role: prefetched.channelMemberRole } : null)
+    prefetched && 'channelMember' in prefetched
+      ? Promise.resolve(prefetched.channelMember ?? null)
       : userId
         ? prisma.channelMember.findUnique({
             where: { channelId_userId: { channelId: channel.id, userId } },
-            select: { role: true },
+            select: { role: true, muted: true, startWithLatestConversation: true },
           })
         : Promise.resolve(null),
     prefetched && 'externalOrgId' in prefetched
@@ -411,6 +411,9 @@ export const mapChannelRecord = async (
     description: channel.description ?? null,
     decisionPolicy: ChannelDecisionPolicySchema.nullable().parse(channel.decisionPolicy ?? null),
     archivedAt: channel.archivedAt?.toISOString() ?? null,
+    memberRole: channelMember?.role ?? null,
+    muted: channelMember?.muted ?? false,
+    startWithLatestConversation: channelMember?.startWithLatestConversation ?? false,
     viewerIsMember: Boolean(channel.dashboardId) || viewerIsMember,
     viewerCanManage: !project?.archivedAt && viewerCanManage,
     viewerCanManageAgents: !project?.archivedAt && !channel.dashboardId && viewerCanManageAgents,

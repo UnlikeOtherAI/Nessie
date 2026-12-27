@@ -72,7 +72,7 @@
       "title": "Silencia o deja de silenciar una conversación",
       "steps": [
         "Abre la conversación y ve a <strong>Detalles</strong> → <strong>Notificaciones</strong>.",
-        "Activa <strong>Silenciar esta conversación</strong>.",
+        "Activa <strong>Silenciar esta conversación</strong>. El interruptor muestra la opción que has guardado.",
         "Para deshacerlo, vuelve a la configuración de la conversación o abre <strong>Tus ajustes</strong> → <strong>Avisos</strong> → <strong>Conversaciones silenciadas</strong> y pulsa <strong>Dejar de silenciar</strong> junto a ella."
       ]
     },

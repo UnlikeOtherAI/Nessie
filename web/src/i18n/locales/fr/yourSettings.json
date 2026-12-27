@@ -72,7 +72,7 @@
       "title": "Masquer ou démasquer une conversation",
       "steps": [
         "Ouvrez la conversation et allez dans <strong>Détails</strong> → <strong>Notifications</strong>.",
-        "Activez <strong>Masquer cette conversation</strong>.",
+        "Activez <strong>Mettre cette conversation en sourdine</strong>. L’interrupteur indique votre choix enregistré.",
         "Pour annuler, retournez aux paramètres de la conversation ou ouvrez <strong>Vos paramètres</strong> → <strong>Notifications</strong> → <strong>Conversations masquées</strong> et appuyez sur <strong>Démasquer</strong> à côté."
       ]
     },
