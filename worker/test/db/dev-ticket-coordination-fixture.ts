@@ -101,7 +101,8 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
       } else assert.equal(args.message, undefined)
       assert.equal((args.workspaceStrategy as { branch: string }).branch, branch)
       threadId = randomUUID()
-      return response({ threadId, projectId: 'demo', modelSelection: args.modelSelection, runId: remote.latest, status: remote.active ? 'running' : null })
+      return response({ threadId, projectId: 'demo', modelSelection: args.modelSelection,
+        runId: remote.latest, status: remote.active ? 'running' : null })
     }
     if (name === 't3_thread_read') return response({
       thread: { threadId, projectId: 'demo', title: 'Coordinated writer', archived: remote.archived, settled: false,

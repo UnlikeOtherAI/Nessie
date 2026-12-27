@@ -61,10 +61,12 @@ export async function reconcileMergedTicket(tx: Prisma.TransactionClient, writer
   state.mergeWake = sha
   // Re-read sibling PRs against the new base on the next sweep. Preserve rate-limit deadlines and in-flight claims.
   await tx.$executeRaw`WITH siblings AS (
-    SELECT id FROM dev_ticket_writers WHERE id <> ${writer.id}::uuid AND project_id = ${projectId}::uuid AND organization_id = ${organizationId}::uuid
+    SELECT id FROM dev_ticket_writers WHERE id <> ${writer.id}::uuid
+      AND project_id = ${projectId}::uuid AND organization_id = ${organizationId}::uuid
       AND team_id = ${teamId}::uuid AND source = 't3' AND pr_number IS NOT NULL
       AND released_at IS NULL AND withdrawn_at IS NULL AND feedback_state #>> '{snapshot,state}' = 'open'
-      AND intent #>> '{repository,host}' = ${repo.host} AND intent #>> '{repository,repositoryId}' = ${repo.repositoryId}
+      AND intent #>> '{repository,host}' = ${repo.host}
+      AND intent #>> '{repository,repositoryId}' = ${repo.repositoryId}
       AND intent #>> '{repository,base}' = ${repo.base}
       AND feedback_checked_at < now() - interval '1 minute' FOR UPDATE SKIP LOCKED
     ) UPDATE dev_ticket_writers SET feedback_checked_at = NULL FROM siblings

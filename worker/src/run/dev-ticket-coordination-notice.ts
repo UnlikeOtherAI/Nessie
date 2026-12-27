@@ -97,7 +97,9 @@ export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWrit
       if (question && digest(question) === item.questionDigest
         && question.questions.every(q => q.initialAnswer === undefined)) {
         const quote = question.questions.map(q => q.question).join('\n').slice(0, 1800)
-        if (redactDetectedSecrets(quote) === quote) content += '\n\n' + quote.split('\n').map(line => '    ' + line).join('\n')
+        if (redactDetectedSecrets(quote) === quote) {
+          content += '\n\n' + quote.split('\n').map(line => '    ' + line).join('\n')
+        }
       }
     }
     if (link.openUrl) content += '\n\n[T3 Code](' + link.openUrl + ')'
