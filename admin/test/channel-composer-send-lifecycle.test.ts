@@ -142,10 +142,11 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
     let composer: ReturnType<typeof useChannelComposer> | undefined
     let loadedMessages: ThreadMessageRecord[] = []
     let editorKey = draftKey
+    let canPost = true
     let panel: { thread: string; agentId: ReturnType<typeof parseAgentId> } | undefined
     const Probe = () => {
       composer = useChannelComposer({
-        activeChannel,
+        activeChannel: canPost ? activeChannel : null,
         addressedAgentId: panel?.agentId,
         activeThreadId: panel?.thread ?? (editorKey === draftKey ? 'thread-id' : 'another-thread'),
         currentUserId: 'user',
@@ -413,6 +414,27 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       await settle(act)
       assert.equal(composer?.message, 'original editor')
       assert.equal(composer?.hasUnresolvedAttempt, false)
+
+      // Losing access during an upload retires it even if access returns before it finishes.
+      const delayed = deferred<void>()
+      uploadPending = delayed.promise
+      await act(async () => composer!.setAlsoSendToChannel(true))
+      await act(async () => composer!.setOversizePaste(tooLong))
+      let revoked!: Promise<void>
+      await act(async () => { revoked = composer!.sendAsFile(tooLong) })
+      await settle(act)
+      assert.equal(composer?.isSendPending, true)
+      for (canPost of [false, true]) {
+        await act(async () => root.render(wrapper(h(Probe))))
+        await settle(act)
+        assert.equal(composer?.oversizeDialog.open, false)
+        assert.equal(composer?.isSendPending, false)
+      }
+      await act(async () => { delayed.resolve(); await revoked })
+      assert.equal(calls.length, 9)
+      assert.deepEqual(discarded, Array(3).fill(`/api/attachments/${fileAttachmentId}`))
+      assert.equal(composer?.message, 'original editor')
+      assert.equal(composer?.alsoSendToChannel, true)
 
       // A room and two agent panels are different editors even in the same thread.
       const ada = parseAgentId('10000000-0000-4000-8000-000000000001')

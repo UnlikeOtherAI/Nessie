@@ -89,6 +89,7 @@ enum ChatComposerLimits {
 
   var api: ChatAPI
   let draft: ChatComposerDraft
+  var visit = ChatComposerVisit()
   let refresh: (ChatSendAttempt?) async throws -> Void
   /// Told `<thread>/<message>` once the server has the message.
   var sent: (String) -> Void = { _ in }
@@ -124,7 +125,7 @@ enum ChatComposerLimits {
 
   /// Send what is typed, or repeat the send that is waiting for an answer.
   func submit(_ context: ChatComposerContext, goal: Bool = false) async {
-    guard !busy, !draft.attachmentBusy else { return }
+    guard visit.id != nil, !busy, !draft.attachmentBusy else { return }
     error = nil
     if let attempt = draft.attempt {
       await deliver(attempt, context)
@@ -171,7 +172,7 @@ enum ChatComposerLimits {
   ) async {
     // One attempt per draft: a send that began while another composer on this destination was still asking
     // about its audience must not replace the one already made.
-    guard draft.attempt == nil else { return }
+    guard visit.id != nil, draft.attempt == nil else { return }
     let announcement = context.channel["adminOnlyPosting"].yes && context.channel["visibility"].text == "public"
     let attempt = ChatSendAttempt(
       clientMessageId: UUID().uuidString, content: turn.content,

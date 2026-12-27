@@ -62,7 +62,7 @@
     "items": [
       "<strong>Jemanden erwähnen.</strong> Tippen Sie @ und wählen Sie eine Person oder einen Agenten. Mit den Pfeiltasten nach oben und unten bewegen Sie sich durch die Liste, mit der Eingabetaste oder Tab wählen Sie aus, und mit Esc schließen Sie sie. Siehe <mention>was passiert, wenn sie nicht im Kanal sind</mention>. Direkt nach dem Senden einer Nachricht können Sie @ eingeben und auswählen, wen Sie in der nächsten Nachricht erwähnen möchten.",
       "<strong>Einen Kanal erwähnen.</strong> Tippen Sie # und wählen Sie einen Kanal.",
-      "<strong>Dateien anhängen.</strong> Drücken Sie <strong>Dateien anhängen</strong>, ziehen Sie Dateien in die Unterhaltung oder fügen Sie einen Screenshot ein. Wenn Sie im Web einen zu langen Text einfügen, wählen Sie „Als Datei senden“. Ihr bisheriger Entwurf bleibt im Nachrichtenfeld. Während die Datei hochgeladen wird, können Sie den Versand abbrechen.",
+      "<strong>Dateien anhängen.</strong> Drücken Sie <strong>Dateien anhängen</strong>, ziehen Sie Dateien in die Unterhaltung oder fügen Sie einen Screenshot ein. Wenn Sie im Web einen zu langen Text einfügen, wählen Sie „Als Datei senden“. Ihr bisheriger Entwurf bleibt im Nachrichtenfeld. Während die Datei hochgeladen wird, können Sie den Versand abbrechen. Wenn du während des Hochladens nur noch Leserechte für die Unterhaltung hast, wird die Datei nicht gesendet.",
       "<strong>Reagieren.</strong> Drücken Sie auf einer Nachricht <strong>Emoji-Reaktion hinzufügen</strong>. Drücken Sie eine Reaktion unter der Nachricht, um Ihre hinzuzufügen oder zurückzunehmen. Wenn Sie eine Unterhaltung nur lesen können, sehen Sie die Anzahl der Reaktionen, können aber keine eigene hinzufügen oder entfernen."
     ],
     "after": [

@@ -300,7 +300,11 @@ extension EnvironmentValues {
       dictation.cancel()
       voice.discard()
     }
+    .onAppear { model.visit.enter() }
     .onDisappear {
+      model.visit.leave()
+      model.audience = nil
+      model.oversize = nil
       dictation.cancel()
       voice.discard()
       draft.flush()

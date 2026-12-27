@@ -62,7 +62,7 @@
     "items": [
       "<strong>Paminėkite kitą žmogų.</strong> Įveskite @ ir pasirinkite žmogų ar agentą. Sąraše judėkite rodyklėmis aukštyn ir žemyn, pasirinkite Enter arba Tab, o uždarykite Escape. Žr. <mention>kas nutinka, kai jų nėra kanale</mention>. Iškart išsiuntę žinutę galite įvesti @ ir pasirinkti, ką paminėti kitoje žinutėje.",
       "<strong>Paminėkite kanalą.</strong> Įveskite # ir pasirinkite kanalą.",
-      "<strong>Pridėkite failus.</strong> Paspauskite <strong>Pridėti failus</strong>, nuvilkite failus į pokalbį arba įklijuokite ekrano nuotrauką. Žiniatinklio programoje ilgą įklijuotą tekstą galite išsiųsti kaip failą. Tai, ką jau buvote parašę, liks žinutės laukelyje. Kol failas įkeliamas, galite atšaukti jo siuntimą.",
+      "<strong>Pridėkite failus.</strong> Paspauskite <strong>Pridėti failus</strong>, nuvilkite failus į pokalbį arba įklijuokite ekrano nuotrauką. Žiniatinklio programoje ilgą įklijuotą tekstą galite išsiųsti kaip failą. Tai, ką jau buvote parašę, liks žinutės laukelyje. Kol failas įkeliamas, galite atšaukti jo siuntimą. Jei įkeliant failą pokalbį bus galima tik skaityti, failas nebus išsiųstas.",
       "<strong>Reaguokite.</strong> Ant žinutės paspauskite <strong>Pridėti emoji reakciją</strong>. Paspauskite reakciją po žinute, kad pridėtumėte savo arba ją atšauktumėte. Pokalbyje, kurį galite tik skaityti, matote reakcijų skaičių, bet negalite pridėti ar pašalinti savo reakcijos."
     ],
     "after": [

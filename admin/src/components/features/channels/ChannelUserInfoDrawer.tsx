@@ -105,15 +105,15 @@ export const ChannelUserInfoDrawer = ({
   const feedItems = useMemo(() => buildFeedItems(threadMessages, i18n.language), [threadMessages, i18n.language])
   const agentMap = useMemo(() => new Map(agents.map((agent) => [agent.id, agent])), [agents])
   const renderContent = useCallback((text: string) => text, [])
+  const canPost = Boolean(target && dmChannel && dmChannel.viewerCanPost !== false)
   const composer = useChannelComposer({
-    activeChannel: dmChannel,
+    activeChannel: canPost ? dmChannel : null,
     activeThreadId: dmChannel?.defaultThreadId,
     currentUserId: meUserId,
     draftKey: channelComposerDraftKey(dmChannel?.id),
     loadedMessages: messageHistory.isPlaceholderData ? undefined : threadMessages,
   })
   const { message } = composer
-  const canPost = Boolean(target && dmChannel && dmChannel.viewerCanPost !== false)
   const messageActions = useChannelMessageActions(canPost ? dmChannel?.defaultThreadId : undefined, target?.id)
 
   const drawerScroll = useStickToBottom(dmChannel?.id, true, {

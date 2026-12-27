@@ -62,7 +62,7 @@
     "items": [
       "<strong>Sebut seseorang.</strong> Ketik @ dan pilih orang atau agen. Gunakan panah atas dan bawah untuk bergerak dalam daftar, Enter atau Tab untuk memilih, dan Escape untuk menutupnya. Lihat <mention>apa yang terjadi jika mereka tidak ada di kanal</mention>. Segera setelah mengirim pesan, Anda bisa mengetik @ untuk memilih siapa yang ingin Anda sebut di pesan berikutnya.",
       "<strong>Sebut kanal.</strong> Ketik # dan pilih kanal.",
-      "<strong>Tambahkan berkas.</strong> Tekan <strong>Lampirkan berkas</strong>, seret berkas ke percakapan, atau tempel tangkapan layar. Di web, Anda dapat mengirim teks panjang yang ditempelkan sebagai file. Teks yang sudah Anda ketik tetap ada di kotak pesan. Anda dapat membatalkan pengiriman saat berkas masih diunggah.",
+      "<strong>Tambahkan berkas.</strong> Tekan <strong>Lampirkan berkas</strong>, seret berkas ke percakapan, atau tempel tangkapan layar. Di web, Anda dapat mengirim teks panjang yang ditempelkan sebagai file. Teks yang sudah Anda ketik tetap ada di kotak pesan. Anda dapat membatalkan pengiriman saat berkas masih diunggah. Jika percakapan menjadi hanya-baca selama pengunggahan, file tidak akan dikirim.",
       "<strong>Beri reaksi.</strong> Tekan <strong>Tambah reaksi emoji</strong> pada sebuah pesan. Tekan reaksi di bawah pesan untuk menambahkan reaksi Anda atau membatalkannya. Dalam percakapan hanya baca, Anda bisa melihat jumlah reaksi, tetapi tidak bisa menambahkan atau menghapus reaksi Anda sendiri."
     ],
     "after": [

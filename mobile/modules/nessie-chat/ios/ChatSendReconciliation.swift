@@ -1,5 +1,21 @@
 import Foundation
 
+/// Uploads and audience checks belong to one visit, even if the same draft is reopened.
+/// An attempt already handed to the server belongs to the draft and keeps its retry key.
+struct ChatComposerVisit {
+  private(set) var id: UUID?
+
+  mutating func enter() {
+    if id == nil { id = UUID() }
+  }
+
+  mutating func leave() { id = nil }
+
+  func accepts(_ original: UUID, hasAttempt: Bool = false) -> Bool {
+    id == original && !hasAttempt
+  }
+}
+
 /// The source post of a send that has direct copies was accepted, and has since been edited or deleted.
 /// Sending the original words to the people outside the room would no longer be what the room shows.
 struct ChatSourceChanged: LocalizedError {

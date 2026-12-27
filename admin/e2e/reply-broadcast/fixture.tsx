@@ -1,7 +1,7 @@
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { ChannelRecordSchema } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { createRef } from 'react'
+import { createRef, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { ThreadInboxCard } from '../../src/pages/channels/ThreadInboxCard'
@@ -63,8 +63,13 @@ const requests: Array<Record<string, unknown>> = []
 const reactionRequests: Array<{ messageId: string; emoji: string }> = []
 let release: (() => void) | undefined
 let reject: (() => void) | undefined
+let updateRoom: ((room: typeof channel) => void) | undefined
+let releaseAudience: (() => void) | undefined
 Object.assign(window, { __replyBroadcast: {
   requests, reactionRequests, reads, ticketReads, deletions, release: () => release?.(), fail: () => reject?.(),
+  setCanPost: (viewerCanPost: boolean) => updateRoom?.({ ...channel, viewerCanPost, adminOnlyPosting: !viewerCanPost }),
+  get checkingAudience() { return Boolean(releaseAudience) },
+  releaseAudience: () => releaseAudience?.(),
 } })
 const client = {
   get: async (path: string) => {
@@ -92,7 +97,13 @@ const client = {
       if (scenario === 'root-error' && reads.root === 1) throw new Error('Synthetic root read failure')
       return { message: structuredClone(root) }
     }
-    if (path === '/api/v1/identity/users') return [viewer]
+    if (path === '/api/v1/identity/users') return scenario === 'access'
+      ? [viewer, { id: id(44), displayName: 'Morgan Example' }] : [viewer]
+    if (scenario === 'access' && path.includes('/mention-audience?')) {
+      await new Promise<void>(resolve => { releaseAudience = resolve })
+      releaseAudience = undefined
+      return { outsiderUserIds: [], unavailable: false }
+    }
     return []
   },
   getPage: async (path: string) => {
@@ -153,24 +164,32 @@ const session = { token: 'fixture-token', sessionState: 'authenticated', me: {
   context: { organizationId: channel.organizationId, teamId: channel.teamId },
   session: { sessionId: 'fixture' },
 } } as unknown as AuthSessionContextValue
-const ReplyPanel = () => {
-  const thread = useReplyThread({ activeChannel: channel, agents: [], channelUsers: [] })
-  return <ThreadReplyPanel activeChannel={channel} agentMap={new Map()} channelUsers={[]}
+const ReplyPanel = ({ room }: { room: typeof channel }) => {
+  const thread = useReplyThread({ activeChannel: room, agents: [], channelUsers: [] })
+  return <ThreadReplyPanel activeChannel={room} agentMap={new Map()} channelUsers={[]}
     conversationPendingMessages={[]} hasRespondingAgent={false} isPersonalAssistantConversation={false}
     isExternalAgentConversation={false} meAvatar={{}} meDisplayName={viewer.displayName} meUserId={viewer.id}
     mentionEntities={[]} pendingMessages={[]} renderContent={text => text} thread={thread} token={null} />
 }
 const surface = new URLSearchParams(location.search).get('surface') ?? 'inbox'
 const listViewport = createRef<HTMLDivElement>()
-const Frame = ({ inbox }: { inbox: boolean }) => <LocalBackProvider><PhoneNavigationProvider><ToastProvider>
+const Frame = ({ inbox }: { inbox: boolean }) => {
+  const [room, setRoom] = useState(channel)
+  useEffect(() => {
+    updateRoom = setRoom
+    return () => { updateRoom = undefined }
+  }, [])
+  return <ReplySurface inbox={inbox} room={room} />
+}
+const ReplySurface = ({ inbox, room }: { inbox: boolean; room: typeof channel }) => <LocalBackProvider><PhoneNavigationProvider><ToastProvider>
   <main className="flex h-dvh min-h-0 bg-[var(--main)] text-[var(--tx)]">
     <section ref={listViewport} className="min-w-0 flex-1 overflow-auto p-4 sm:p-6">
       <h1 className="mb-5 text-xl font-semibold">{inbox ? 'Threads' : '#design'}</h1>
-      {inbox ? <ThreadInboxCard activity={activity} agents={[]} channels={[channel]}
+      {inbox ? <ThreadInboxCard activity={activity} agents={[]} channels={[room]}
         currentUser={viewer} first listViewport={listViewport} token={null} users={[]} />
         : <p className="text-sm text-[var(--tx2)]">The shared controls are ready for review.</p>}
     </section>
-    {!inbox ? <ReplyPanel /> : null}
+    {!inbox ? <ReplyPanel room={room} /> : null}
   </main>
 </ToastProvider></PhoneNavigationProvider></LocalBackProvider>
 const roomPath = `/channels/${channel.id}`

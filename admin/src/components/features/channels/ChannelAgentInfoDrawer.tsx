@@ -124,7 +124,7 @@ const AgentInfoContent = ({
   const selectedAgentRecord = agent && !isPersonalAssistantPresence(agent) ? agent : null
   const canPost = canPostToThread && selectedAgentRecord !== null && Boolean(activeThreadId)
   const composer = useChannelComposer({
-    activeChannel,
+    activeChannel: canPost ? activeChannel : null,
     addressedAgentId: selectedAgentRecord?.id,
     activeThreadId: canPost ? activeThreadId ?? undefined : undefined,
     currentUserId: meUserId,

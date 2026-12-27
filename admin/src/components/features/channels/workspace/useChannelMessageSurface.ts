@@ -157,8 +157,10 @@ export const useChannelMessageSurface = ({
   })
 
   const kelpieComposer = useKelpieComposer(activeThreadId)
+  const room = channelRoomControls({ activeChannel, isPersonalAssistantConversation })
+  const canPostToThread = room.canPost && postingReady && !firstMessage && Boolean(activeThreadId)
   const composer = useChannelComposer({
-    activeChannel,
+    activeChannel: canPostToThread || firstMessage ? activeChannel : null,
     activeThreadId,
     currentUserId,
     draftKey: firstMessage
@@ -177,8 +179,6 @@ export const useChannelMessageSurface = ({
     takeFiles ?? composer.attachments.addFiles,
     composer.isSendPending || composer.hasUnresolvedAttempt || Boolean(wireframeContext && !takeFiles),
   )
-  const room = channelRoomControls({ activeChannel, isPersonalAssistantConversation })
-  const canPostToThread = room.canPost && postingReady && !firstMessage && Boolean(activeThreadId)
   const messageActions = useChannelMessageActions(canPostToThread && visibleActiveTab === 'messages' ? activeThreadId : undefined)
   const cancelEdit = messageActions.cancelEdit
   const shareRestricted = useShareRestrictedMessage(activeThreadId)

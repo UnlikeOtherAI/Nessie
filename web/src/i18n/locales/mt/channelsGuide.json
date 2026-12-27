@@ -62,7 +62,7 @@
     "items": [
       "<strong>Issemmi lil xi ħadd.</strong> Ikteb @ u agħżel persuna jew aġent. Uża l-vleġeġ 'il fuq u 'l isfel biex timxi fil-lista, Enter jew Tab biex tagħżel, u Escape biex tagħlaqha. Ara <mention>x'jiġri meta ma jkunux fil-kanal</mention>. Eżatt wara li tibgħat messaġġ, tista’ tittajpja @ biex tagħżel lil min issemmi fil-messaġġ li jmiss.",
       "<strong>Issemmi kanal.</strong> Ikteb # u agħżel kanal.",
-      "<strong>Żid fajls.</strong> Agħfas <strong>Attakka fajls</strong>, ġorr fajls fuq il-konverżazzjoni jew paste screenshot. Fuq il-web tista’ tibgħat test twil li twaħħal bħala fajl. Dak li kont diġà ktibt jibqa’ fil-kaxxa tal-messaġġ. Waqt li l-fajl ikun qed jittella’, tista’ tikkanċella l-bgħit tiegħu.",
+      "<strong>Żid fajls.</strong> Agħfas <strong>Attakka fajls</strong>, ġorr fajls fuq il-konverżazzjoni jew paste screenshot. Fuq il-web tista’ tibgħat test twil li twaħħal bħala fajl. Dak li kont diġà ktibt jibqa’ fil-kaxxa tal-messaġġ. Waqt li l-fajl ikun qed jittella’, tista’ tikkanċella l-bgħit tiegħu. Jekk il-konverżazzjoni ssir disponibbli għall-qari biss waqt li qed ittella’ l-fajl, dan ma jintbagħatx.",
       "<strong>Irreaġixxi.</strong> Agħfas <strong>Żid reazzjoni b'emoji</strong> fuq messaġġ. Agħfas reazzjoni taħt il-messaġġ biex iżżid tiegħek jew tneħħih. F’konverżazzjoni li tista’ taqra biss, tista’ tara l-għadd ta’ reazzjonijiet iżda ma tistax iżżid jew tneħħi r-reazzjoni tiegħek."
     ],
     "after": [

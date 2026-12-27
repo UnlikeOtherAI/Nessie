@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep an unfinished reply in your draft when access changes",
+  "changes": [
+    "If a conversation becomes read-only while Nessie uploads pasted text or checks who you mentioned, your reply stays unsent. When you can write again, review the draft and choose when to send it."
+  ]
+}
