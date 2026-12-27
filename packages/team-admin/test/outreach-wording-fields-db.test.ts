@@ -44,8 +44,8 @@ test('unapproved WhatsApp revisions cannot add required fields to the approved w
         providerTemplateId: 'approved-v1', providerCategory: 'utility', parameterOrder: ['first_name'] },
       { channel: 'whatsapp', language: 'en', revision: 2, body: 'Hi {{coupon}}', approvalState: 'submitted' },
     ] } } })
-  const batch = await f.readyBatch({ endpointId: endpoint.id, templateId: template.id,
-    audience: { kind: 'addresses', items: [{ name: 'Alex', to: '+447700900001' }] } })
+  const batch = await f.readyBatch({ templateId: template.id,
+    audience: { kind: 'addresses', items: [{ name: 'Alex', to: '+447700900001' }] } }, endpoint.id)
   assert.equal(batch.recipientCount, 1)
   const rendered = await prepareOutreachRenderings(f.prisma, f.scope, batch.id, {})
   assert.equal(rendered.renderings[0]?.body, 'Hi {{first_name}}')

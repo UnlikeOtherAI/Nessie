@@ -8,6 +8,7 @@ struct AdvancedProgram: View {
   let personal: Bool
   @StateObject private var actions = AdvancedActions()
   @State private var name: String?
+  @State private var confirmingRevoke = false
 
   var body: some View {
     AdminScreen(
@@ -97,6 +98,11 @@ struct AdvancedProgram: View {
       actions.busy == "revoke"
         ? adminText("settings.pairedAgents.revoking") : adminText("settings.pairedAgents.revoke"),
       destructive: true, loading: actions.busy == "revoke"
+    ) { confirmingRevoke = true }
+    .nessieConfirm(
+      adminText("settings.pairedAgents.revokeTitle", ["name": name ?? ""]), isPresented: $confirmingRevoke,
+      message: adminText("settings.pairedAgents.revokeBody"),
+      confirmTitle: adminText("settings.pairedAgents.revoke"), cancelTitle: adminText("settings.common.cancel")
     ) {
       actions.run("revoke", saying: adminText("settings.pairedAgents.revokeFailed"), exactly: true) {
         try await session.post(

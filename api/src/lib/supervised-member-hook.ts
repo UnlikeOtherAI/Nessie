@@ -185,7 +185,8 @@ const pressesAnAction = async (prisma: PrismaClient, request: FastifyRequest): P
     || card.modelReplacement != null
     || card.executorAccessChangeId != null
     || card.executorWorkspacePromotionId != null
-    || card.clientsQuestionCard != null
+    // A flag, never null: only a card that is one counts.
+    || card.clientsQuestionCard
     || card.browserLogin != null
 }
 

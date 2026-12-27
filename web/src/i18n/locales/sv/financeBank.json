@@ -16,7 +16,7 @@
   "before": {
     "title": "Innan du börjar",
     "text": [
-      "Lägg till kontot i <financeCash>kassaboken</financeCash>. Matchning, import och bankanslutning kräver rollen <strong>Bokförare</strong>. En läsare kan bara titta. Har ditt team fler än ett företag visar sidorna standardföretaget."
+      "Lägg till kontot i <financeCash>kassaboken</financeCash>. Att matcha, importera och ansluta en bank kräver rollen <strong>Bokförare</strong>; en läsare kan bara titta. Om ditt team har fler än ett företag visar dessa sidor det du valt på Ekonomiöversikten och anger namnet överst."
     ]
   },
   "connect": {

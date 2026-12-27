@@ -1,6 +1,6 @@
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import type { NessieConfig } from '@nessie/config'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { SIGNED_TRIGGER_WEBHOOK_ROUTE, TRIGGER_WEBHOOK_ROUTE, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { apiResourceTemplate } from '../lib/api-resource.js'
 import { sendApiError } from '../lib/api.js'
@@ -163,8 +163,8 @@ const POST_ROUTE_BUCKETS: ReadonlyMap<string, RateLimitBucketName> = new Map([
   ['/api/executor-daemon/commands/attachment', 'executorAttachmentIp'],
   ['/api/v1/messaging/threads/:threadId/messages', 'threadMessageIp'],
   ['/api/v1/comms/mailbox-connections/discover', 'mailboxDiscoverIp'],
-  ['/api/triggers/webhook', 'triggerWebhookIp'],
-  ['/api/triggers/:triggerId/webhook', 'triggerWebhookIp'],
+  [TRIGGER_WEBHOOK_ROUTE, 'triggerWebhookIp'],
+  [SIGNED_TRIGGER_WEBHOOK_ROUTE, 'triggerWebhookIp'],
   ['/api/comms/webhooks/slack', 'commsWebhookIp'],
   ['/api/comms/webhooks/google', 'commsWebhookIp'],
   ['/api/comms/apple-business/events/inbound', 'commsWebhookIp'],

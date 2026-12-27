@@ -3,9 +3,11 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { FINANCE_HELP_NAMESPACES } from '../../../admin/src/facades/finance-help/content'
+import { PAGE_HELP } from '../../../admin/src/facades/page-help/content'
 import { buildHelpCatalog, collectHelpKeys } from '../../scripts/help-words'
 import { meOf } from './core-fixtures'
-import { clearHelpWordsCache, helpCatalog } from './services/help-words'
+import { releaseHelpCatalogCache, helpCatalog } from './services/help-words'
 import { PageHelps } from './services/page-help'
 
 const locales = fileURLToPath(new URL('../../../admin/src/i18n/locales', import.meta.url).href)
@@ -26,9 +28,21 @@ test('the app carries every minimal help catalog in sync with Admin locales, wit
   assert.deepEqual(runtimeHelps.of('a', '/calendar', 'en-GB', meOf()), fullHelps.of('a', '/calendar', 'en-GB', meOf()))
   assert.deepEqual(runtimeHelps.of('a', '/finance/overview', 'cs', meOf()),
     fullHelps.of('a', '/finance/overview', 'cs', meOf()))
-  clearHelpWordsCache()
+  releaseHelpCatalogCache()
   runtimeHelps.trim()
   assert.deepEqual(runtimeHelps.of('a', '/calendar', 'en-GB', meOf()), fullHelps.of('a', '/calendar', 'en-GB', meOf()))
+
+  // Android packages the same namespaces as compressed APK assets in page-copy.gradle.
+  const gradle = readFileSync(
+    fileURLToPath(new URL('../../modules/nessie-chat/android/page-copy.gradle', import.meta.url).href),
+    'utf8',
+  )
+  const block = gradle.match(/def helpNamespaces = \[([\s\S]*?)\]/)?.[1] ?? ''
+  const androidNamespaces = new Set([...block.matchAll(/'(\w+)'/g)].map(([, name]) => name))
+  for (const name of [...Object.values(PAGE_HELP).map(topic => topic.words), ...FINANCE_HELP_NAMESPACES]) {
+    assert.ok(androidNamespaces.has(name), `page-copy.gradle missing help namespace ${name}`)
+  }
+  assert.ok(!androidNamespaces.has('shell'))
 })
 
 test('help that cannot be read is reported once and shows nothing', () => {

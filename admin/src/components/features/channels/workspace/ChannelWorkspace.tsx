@@ -428,7 +428,7 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
           composerDialogs={<>{messageSurface.executorLauncher.dialog}{messageSurface.kelpieComposer.dialog}</>}
           detailsSheet={details.sheet}
           chatToolDock={selectedAgent || selfBrowser ? {
-            allowCookieImport: !activeChannel?.dashboardId, embedded: Boolean(scope),
+            embedded: Boolean(scope),
             activeChannelId: activeChannel?.id ?? null, activeThreadId: activeThreadId ?? null,
             agents: chatToolAgents, hideConversations: Boolean(scope) || activeChannel?.type === 'dm',
             onClose: closeTool, onSelectAgent: selectChatToolAgent, onToggle: toggleTool,

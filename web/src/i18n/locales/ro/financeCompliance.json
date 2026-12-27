@@ -46,7 +46,7 @@
       "Când depunerea a fost făcută, alegeți <strong>Marcați ca trimisă</strong>."
     ],
     "after": [
-      "Un termen ajustat arată atât noua dată, cât și data legală. <strong>Marcați ca trimisă</strong> doar o înregistrează în Nessie, oprește reamintirile și nu poate fi anulată de pe această pagină. Ca să păstrați chiar depunerea drept dovadă, legați-o dintr-un tichet de pe pagina de sfârșit de lună: vezi <ledger>Registrul general, rapoarte și sfârșitul lunii</ledger>."
+      "Un termen ajustat arată atât noua dată, cât și data legală. <strong>Marcați ca trimisă</strong> doar înregistrează asta în Nessie și oprește reamintirile. Dacă ați ales-o din greșeală, <strong>Marcați ca netrimisă</strong> redeschide termenul cu reamintirile lui. Ca să păstrați depunerea în sine drept dovadă, legați-o dintr-un tichet de pe pagina de sfârșit de lună: vedeți <ledger>Registrul general, rapoarte și sfârșitul lunii</ledger>."
     ]
   },
   "reminders": {

@@ -9,7 +9,7 @@
     "items": [
       "<strong>Lastnik</strong> ali <strong>Admin</strong> organizacije upravlja organizacijo in njene ekipe. Oba imata enaka upravljavska dovoljenja. Lastništvo lahko preda samo lastnik.",
       "Lastnik ali skrbnik ene ekipe upravlja osebe te ekipe: njene člane, goste in nadzorovane člane. Glejte <people>Osebe in prijava</people>.",
-      "<strong>Upravljalec obračuna</strong> lahko vidi skupno stanje kreditov organizacije in izvaja plačila. Glejte <billing>Obračun</billing>."
+      "Kjer Nessie piše <strong>upravljalec obračuna</strong>, misli lastnika ali skrbnika organizacije. Samo oni lahko vidijo skupno stanje kreditov in plačujejo. Glejte <billing>Obračun</billing>."
     ]
   },
   "where": {

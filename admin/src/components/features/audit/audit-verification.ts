@@ -45,14 +45,16 @@ export const auditVerificationSentence = (result: AuditVerification): AuditVerif
       tone: 'success',
     }
   }
-  const reason = result.firstBreak
-    ? t(`breaks.${result.firstBreak.reason}`, { defaultValue: '' }) || undefined
-    : undefined
+  const found = result.firstBreak
+  // An entry this team cannot open is never described as "this one".
+  const reason = !found ? undefined
+    : !found.id ? t('otherTeam')
+      : t(`breaks.${found.reason}`, { defaultValue: '' }) || undefined
   const intact = result.checkedCount > 0
     ? t('intact', { count: result.checkedCount, entries: entries(result.checkedCount) })
     : t('noneIntact')
   return {
-    ...(result.firstBreak ? { brokenEntryId: result.firstBreak.id } : {}),
+    ...(found?.id ? { brokenEntryId: found.id } : {}),
     detail: [intact, older].filter(Boolean).join(' '),
     text: reason ?? t('trailMismatch'),
     tone: 'danger',

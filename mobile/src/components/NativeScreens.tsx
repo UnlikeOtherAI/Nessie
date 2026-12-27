@@ -20,7 +20,8 @@ export const sendNativeStack = (message: NativeStackMessage): void => {
 export const Screen = Platform.OS === 'ios' && chatModule ? loadNativeChatView() : null
 
 const CREATION_FORMS: ReadonlySet<string> = new Set([
-  '/channels/new', '/compose/channel', '/compose/project', '/compose/ticket', '/compose/clients-contacts',
+  '/channels/new', '/compose/channel', '/compose/project', '/compose/ticket', '/compose/website',
+  '/compose/clients-contacts',
   '/compose/clients-list', '/compose/clients-channel', '/compose/clients-intro',
 ])
 

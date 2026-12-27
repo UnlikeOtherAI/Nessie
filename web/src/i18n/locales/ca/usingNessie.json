@@ -51,6 +51,7 @@
     "phoneApps": {
       "title": "Les aplicacions per a telèfon",
       "items": [
+        "Les aplicacions per a iPhone, iPad i Android encara no són disponibles: només les tenen les persones a qui s'ha donat una versió de prova.",
         "Després d’actualitzar a les noves aplicacions, tothom torna a iniciar la sessió un cop. Suprimir i reinstal·lar una aplicació també tanca la sessió.",
         "Un telèfon admet fins a sis comptes; afegiu-los i canvieu-los al menú del compte. En tancar la sessió s’eliminen del telèfon les dades desades i les notificacions del compte.",
         "Les aplicacions guarden una còpia de xats, projectes, tiquets, documents, taules, taulers, llistes de Clients i Família, de manera que les pantalles s’obren a l’instant i després s’actualitzen.",
@@ -98,7 +99,7 @@
         },
         {
           "term": "Automatitzacions",
-          "meaning": "Una tasca programada s’atura, una execució d’un flux de treball falla, una tasca per lots necessita atenció, una font del tauler deixa de sincronitzar-se o un disparador de tiquets necessita accés de màquina."
+          "meaning": "Una tasca programada s'atura, una execució de flux falla, una tasca per lots necessita atenció o una font de tauler deixa de sincronitzar-se."
         },
         {
           "term": "Ordinadors i programació",
@@ -127,7 +128,7 @@
         "Prem <strong>Envia comentaris</strong>."
       ],
       "text": [
-        "Els comentaris es registren com una incidència de GitHub que porta el teu nom i la teva adreça de correu. Per defecte van al repositori públic de Nessie, així que no hi escriguis res de privat. El fitxer adjunt no es copia allà, només el seu nom."
+        "El teu títol i els detalls es registren com a incidència de GitHub, per defecte al repositori públic de Nessie, així que no hi escriguis res de privat. La incidència no porta el teu nom, el teu correu electrònic ni la teva organització. Un fitxer adjunt es queda a Nessie; ni el fitxer ni el seu nom es copien a GitHub."
       ],
       "after": [
         "<strong>Els teus comentaris</strong> enumera el que has enviat. <strong>Enviat a GitHub</strong> té un enllaç <strong>Mostra la incidència</strong>. <strong>Registrat</strong> vol dir que Nessie l’ha desat sense crear una incidència, i <strong>Error en l’enviament</strong> vol dir que no s’ha pogut crear, tot i que Nessie ha conservat el teu text."

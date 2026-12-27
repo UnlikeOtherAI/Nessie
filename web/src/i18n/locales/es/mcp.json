@@ -479,7 +479,7 @@
         },
         "channelsInbox": {
           "title": "Bandeja de canales",
-          "covers": "No leídos, salas, mensajes directos, hilos y búsqueda; marcar como leído y responder."
+          "covers": "No leídos, salas, mensajes directos, hilos y búsqueda; marcar como leído, responder y salir de un canal."
         },
         "calendar": {
           "title": "Calendario",

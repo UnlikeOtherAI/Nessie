@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import {
   agentBoundProjectWhere, channelInTeamWhere, isTeamGuest, listCustomConnectorScopes, listVisibleAgentIdsForUser,
-  memberCanUseTeamSection, projectInTeamWhere, teamContentProjectWhere, visibleKnowledgeSpaceWhere,
+  memberCanUseTeamSection, projectInTeamWhere, teamContentProjectWhere, teamScopeViewer,
 } from '@nessie/db'
 import { isAdminRole, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
 import { consumeActorHumanAuthority } from './actor-human-authority.js'
@@ -61,6 +61,12 @@ export type DisclosureViewerAuthority = {
    */
   liveEntitlements?: LiveEntitlements
   uoaIdentity?: UoaSessionIdentity
+  /** Live-checked in the current request (`false` elides nested `guest_setups` subqueries). */
+  viewerIsGuest?: boolean
+  /** Same-request preloaded local role; avoids redundant `organizationMember.findFirst`. */
+  localOrganizationRole?: string | null
+  /** Same-request preloaded visible agent ids; avoids duplicate `Agent.findMany` in knowledge reads. */
+  preloadedVisibleAgentIds?: readonly string[] | Promise<readonly string[]>
 }
 
 export const liveEntitlementsMatchReader = (
@@ -121,6 +127,11 @@ const userScopes = async (
   teamId: string | null,
   requiredScopes?: readonly BasisScopeRow[],
   signedThreadRead = false,
+  hints: {
+    viewerIsGuest?: boolean
+    localOrganizationRole?: string | null
+    preloadedVisibleAgentIds?: readonly string[] | Promise<readonly string[]>
+  } = {},
 ): Promise<DisclosureViewer> => {
   if (entitlements.kind === 'denied') return { kind: 'denied' }
   // When the caller explicitly states the material being read carries zero
@@ -145,6 +156,7 @@ const userScopes = async (
     || citedScopes.some(scope => scope.scopeType === 'project' || scope.scopeType === 'custom')
   const needsAgents = requiredScopes === undefined
     || citedScopes.some(scope => scope.scopeType === 'agent')
+  const scopeViewer = teamScopeViewer(userId, hints.viewerIsGuest)
   // Every arm below stays inside the selected team: a person in two teams
   // holds the channels (direct messages and homes included), projects and
   // agents of the one they stand in. Without one, nothing.
@@ -154,7 +166,7 @@ const userScopes = async (
       prisma.channelMember.findMany({
         where: {
           userId,
-          channel: { organizationId, ...channelInTeamWhere(teamId, userId), deletedAt: null },
+          channel: { organizationId, ...channelInTeamWhere(teamId, scopeViewer), deletedAt: null },
         },
         select: { channelId: true },
       }),
@@ -169,19 +181,29 @@ const userScopes = async (
         : prisma.projectMember.findMany({
           where: {
             userId,
-            project: { organizationId, deletedAt: null, ...projectInTeamWhere(teamId, userId) },
+            project: { organizationId, deletedAt: null, ...projectInTeamWhere(teamId, scopeViewer) },
           },
           select: { projectId: true },
         }),
       citedSpaceIds?.length === 0 ? [] : prisma.knowledgeSpace.findMany({
         where: {
-          ...visibleKnowledgeSpaceWhere({ organizationId, teamId, userId }),
+          deletedAt: null,
+          organizationId,
+          visibility: 'private',
+          userId: null,
+          ownerAgentId: null,
           ...(citedSpaceIds ? { id: { in: citedSpaceIds } } : {}),
-          visibility: 'private', userId: null, ownerAgentId: null,
+          project: { is: teamContentProjectWhere(teamId, scopeViewer) },
+          OR: [
+            { createdBy: userId },
+            { members: { some: { userId } } },
+          ],
         },
         select: { id: true },
       }),
-      isTeamGuest(prisma, { teamId, userId }),
+      hints.viewerIsGuest !== undefined
+        ? Promise.resolve(hints.viewerIsGuest)
+        : isTeamGuest(prisma, { teamId, userId }),
     ])
   const knownChannelIds = new Set(channels.map((row) => row.channelId))
   // A reply may cite a public project or one an org administrator can read
@@ -192,21 +214,29 @@ const userScopes = async (
   const requiredProjectIds = [...new Set(citedScopes
     .filter(scope => scope.scopeType === 'project' && !projectIds.has(scope.scopeId))
     .map(scope => scope.scopeId))]
-  const localMember = !uoa && teamId && ((needsAgents && teams.length > 0 && !guest) || requiredProjectIds.length)
+  const needsLocalRole = !uoa && teamId && (
+    (needsAgents && teams.length > 0 && !guest && !hints.preloadedVisibleAgentIds)
+    || requiredProjectIds.length > 0
+  )
+  const localMember = needsLocalRole && hints.localOrganizationRole === undefined
     ? await prisma.organizationMember.findFirst({
       where: { organizationId, userId, deactivatedAt: null }, select: { role: true },
     }) : null
-  const role = uoa ? entitlements.organizationRole : localMember?.role
+  const role = uoa ? entitlements.organizationRole : (hints.localOrganizationRole ?? localMember?.role)
   // Job discovery can cite every agent in the requester's picker. Apply the
   // same visibility rule to existing replies, job records and agent reads.
   const visibleAgentIds = teamId && needsAgents && teams.length
-    ? await listVisibleAgentIdsForUser(prisma, { organizationId, teamId, userId,
-      ...(uoa ? { uoaMembershipVerified: true } : {}) }, !guest && isAdminRole(role))
+    ? (hints.preloadedVisibleAgentIds !== undefined
+      ? [...await hints.preloadedVisibleAgentIds]
+      : await listVisibleAgentIdsForUser(prisma, { organizationId, teamId, userId,
+        ...(uoa ? { uoaMembershipVerified: true } : {}),
+        ...(hints.viewerIsGuest !== undefined ? { viewerIsGuest: hints.viewerIsGuest } : {}) },
+        !guest && isAdminRole(role)))
     : []
   if (teamId && requiredProjectIds.length > 0) {
     const candidates = await prisma.project.findMany({
       where: { id: { in: requiredProjectIds }, organizationId, deletedAt: null,
-        AND: [projectInTeamWhere(teamId, userId)] },
+        AND: [projectInTeamWhere(teamId, guest ? userId : null)] },
       select: { id: true, visibility: true,
         members: { where: { userId }, select: { id: true }, take: 1 } },
     })
@@ -316,7 +346,11 @@ export const resolveDisclosureViewer = async (
     && reader.actor.actorId === userId && !reader.actionContext.agentCredentialId
     && reader.tenant.organizationId === organizationId && reader.tenant.teamId === authority.teamId
   const base = await userScopes(prisma, organizationId, userId, entitlements,
-    authority.teamId, authority.requiredScopes, signedThreadRead)
+    authority.teamId, authority.requiredScopes, signedThreadRead, {
+      viewerIsGuest: authority.viewerIsGuest,
+      localOrganizationRole: authority.localOrganizationRole,
+      preloadedVisibleAgentIds: authority.preloadedVisibleAgentIds,
+    })
   const viewer = authority.requiredScopes?.length
     ? await withDevSectionAccess(prisma, base, authority.requiredScopes) : base
   if (viewer.kind === 'user' && authority.sourceActor && exactCarried) {

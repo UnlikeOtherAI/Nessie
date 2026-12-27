@@ -51,6 +51,8 @@ Active selected-team members are `@mention`able; only room readers are notified.
 
 Tests: `api/test/org-wide-mentions-postgres.test.ts`, `worker/test/mention-alerts.test.ts`, `worker/test/push-dispatch.test.ts`, `admin/test/org-wide-mentions.test.ts`.
 
+Live progress is no alert: it writes no `UserAlert` row and has its own delivery ([live progress](live-progress.md)).
+
 ## Team invitations
 
 - `UserAlert.organizationId` = **bell's org** (not inviting org, so user can see it). Inviting org rides in metadata (`organizationId`, `orgName`). Acceptance posts metadata org to `POST /api/v1/identity/team/invitations/:inviteId/accept` (ignores session active org).
@@ -60,7 +62,7 @@ Tests: `api/test/org-wide-mentions-postgres.test.ts`, `worker/test/mention-alert
 
 ## Mandatory announcements and confirmations
 
-- Public standard channel with `mandatoryAnnouncements` (org/exact-team admin) or confirmation-required read-only post: freezes active org audience (standalone) or team audience (project channel) in `AnnouncementDelivery` (author excluded). UOA keyed by subject; bell row (`announcement:<message>`) materialises on first read post-login (queries only missing rows). No channel join required.
+- Public standard channel with `mandatoryAnnouncements` (org/exact-team admin) or confirmation-required read-only post: freezes the channel's team audience in `AnnouncementDelivery` (author and guests excluded; `announcement-audience.ts`). UOA keyed by subject; bell row (`announcement:<message>`) materialises on first read post-login (queries only missing rows). No channel join required.
 - `UserAlert.isAnnouncement` marks row (wire kind stays `mention`). 1 row/message/recipient covers direct mention too. Membership rechecked on read + push. Mute & mention/message prefs do not suppress push (global off, focus, quiet hours, dead endpoint still do).
 - `AnnouncementDelivery.seenAt` = foreground viewport; `acknowledgedAt` = button press (also sets `seenAt`). Author + current admins view status and send manual DM reminder to unacknowledged eligible people (idempotent via `reminderMessageId`).
 

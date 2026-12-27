@@ -127,7 +127,7 @@
       "Atveriet <strong>Admin</strong> › <strong>Klienti</strong> un e-pasta kanālu vai tālruņa numuru, no kura aiziet ziņas.",
       "Sadaļā <strong>Aģenti</strong> nospiediet <strong>Izvēlēties aģentu</strong> un izvēlieties to. E-pasta kanālā izvēlieties <strong>Pēc pieprasījuma</strong>: “Lasa un sagatavo pēc pieprasījuma. Pārskatiet e-pastu un nospiediet Sūtīt pats.” Citos kanālos tā pati loma sauc par <strong>Palīdz, kad lūgts</strong>.",
       "Nospiediet <strong>Pievienot aģentu</strong>. Paturiet visus aģentus, kas jau atbild kanālam; šis palīdz tikai pēc pieprasījuma.",
-      "Aģenta cilnē <strong>Piekļuve</strong> meklējiet rīkus ar vārdu <strong>client</strong> un pārbaudiet, vai <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> un <strong>Rewrite Client Messages</strong> ir ieslēgti."
+      "Zem aģenta <strong>Papildu</strong> → <strong>Piekļuve</strong> meklējiet rīkus ar vārdu <strong>client</strong> un pārbaudiet, vai <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> un <strong>Rewrite Client Messages</strong> ir ieslēgti."
     ],
     "after": [
       "Rīki un kanāls ir divi atsevišķi soļi. Ja rīki ir ieslēgti, bet aģents nav kanālā, tam nav, no kurienes sagatavot ziņas.",

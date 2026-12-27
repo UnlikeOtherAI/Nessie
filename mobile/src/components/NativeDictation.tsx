@@ -1,18 +1,17 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { DeviceEventEmitter, Linking, PermissionsAndroid, Platform } from 'react-native'
 
 /**
- * Lightweight launcher for the dictation modal. Defers loading the dictation UI,
- * PhoneKeyboard, expo-camera QR pairing, and locale tables until first opened.
+ * Lightweight listener shell so dictation UI, strings, PhoneKeyboard, and expo-camera
+ * stay off the Hermes heap until the person opens Dictation or a pairing link.
  */
 export const NativeDictation = ({ standalone = false }: { standalone?: boolean }) => {
   const [visible, setVisible] = useState(standalone)
-  const close = useCallback(() => setVisible(false), [])
 
   useEffect(() => {
     const subscription = DeviceEventEmitter.addListener('nessie:open-dictation', () => setVisible(true))
     const open = (url: string | null) => {
-      // A computer-keyboard pairing link opens here too; the keyboard doorway inside the modal takes the link.
+      // A computer-keyboard pairing link opens here too; the keyboard doorway takes the link.
       if (!url || !(/^(nessie|nessie-dictation):\/\/dictation(?:[/?#]|$)/u.test(url)
         || /^nessie-dictation:\/\/pair[/?]/u.test(url))) return
       setVisible(true)
@@ -28,5 +27,5 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
 
   if (!visible) return null
   const { NativeDictationModal } = require('./NativeDictationModal') as typeof import('./NativeDictationModal')
-  return <NativeDictationModal standalone={standalone} onClose={close} />
+  return <NativeDictationModal standalone={standalone} onClose={() => setVisible(false)} />
 }

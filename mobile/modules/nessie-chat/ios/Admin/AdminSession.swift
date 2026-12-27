@@ -23,9 +23,10 @@ struct AdminViewer: Equatable {
   var standing: String { raw["context"]["standing"].text }
   var isGuest: Bool { standing == "guest" }
   var teamID: String { raw["context"]["teamId"].text }
-  var teamName: String { raw["context"]["teamName"].text }
+  // The context carries ids only; the names are in the teams the same answer lists.
+  var teamName: String { AdvancedTeam.current(self)?.label ?? "" }
   var organizationID: String { raw["context"]["organizationId"].text }
-  var organizationName: String { raw["context"]["organizationName"].text }
+  var organizationName: String { AdvancedTeam.current(self)?.organizationName ?? "" }
   var teamInterface: String { raw["context"]["teamInterface"].text }
   var providerType: String { raw["auth"]["providerType"].text }
   var isUOA: Bool { providerType == "uoa" }

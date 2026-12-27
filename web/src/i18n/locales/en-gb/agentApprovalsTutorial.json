@@ -24,7 +24,7 @@
     "steps": [
       "At the top of the agent’s page, press <strong>Open conversation</strong>. Send this, putting your own address where it says [your address]: “Email [your address] with the subject Your catering order. Say we will deliver 20 lunches on Friday at 12:00, and sign it from the café.”",
       "Wait for the card headed <strong>Email to send</strong>. Read who it goes to, the subject and the message. Nothing has been sent yet.",
-      "Press <strong>Send email</strong>. The card closes, Menu writer carries on and the email goes to your address."
+      "Press <strong>Send email</strong>. The card changes to <strong>Action approved</strong>, Menu writer carries on and the email goes to your address."
     ],
     "after": [
       "A card nobody answers expires after 30 minutes, and nothing is sent."
@@ -34,13 +34,13 @@
     "title": "3. Decline one",
     "steps": [
       "In the same conversation, send: “Email the same address again to say that delivery is free from now on.” A new <strong>Email to send</strong> card appears.",
-      "Press <strong>Cancel</strong>. The card closes and the email is not sent. To get a different message, tell Menu writer what to change."
+      "Press <strong>Cancel</strong>. The card changes to <strong>Rejected</strong> and the email is not sent. To get a different message, tell Menu writer what to change."
     ]
   },
   "history": {
     "title": "4. Find your decisions",
     "text": [
-      "The card does not stay in the conversation after you answer it. The audit log keeps the record."
+      "The card stays in the conversation and says what was decided. On the web it also says who decided and when. The audit log keeps the full record."
     ],
     "steps": [
       "Open <strong>Admin</strong>, then <strong>Security</strong>, then <strong>Audit log</strong>. This needs an organisation owner or admin.",

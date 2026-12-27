@@ -19,10 +19,10 @@ import { isDark } from '../lib/native-colour'
 type Row = { id: number; text: string }
 
 export const NativeDictationModal = ({
-  standalone = false,
+  standalone,
   onClose,
 }: {
-  standalone?: boolean
+  standalone: boolean
   onClose: () => void
 }) => {
   const { locale: language } = useNativeLocale()
@@ -36,8 +36,7 @@ export const NativeDictationModal = ({
   const [busy, setBusy] = useState(false)
   const [starting, setStarting] = useState(false)
   const segmentFailed = useRef<() => void>(() => undefined)
-  const [capture] = useState(() => new DictationCapture(
-    dictationMicrophone, () => AppState.currentState === 'active',
+  const [capture] = useState(() => new DictationCapture(dictationMicrophone, () => AppState.currentState === 'active',
     (phase) => { setRecording(phase === 'recording'); setStarting(phase === 'starting' || phase === 'stopping') },
     () => localDictationSegments(), () => segmentFailed.current()))
   const elapsed = useElapsed(recording)
@@ -64,7 +63,8 @@ export const NativeDictationModal = ({
     const refresh = async () => {
       try {
         const [s, h, p] = await Promise.all([
-          localDictation({ action: 'status' }), localDictation({ action: 'history' }),
+          localDictation({ action: 'status' }),
+          localDictation({ action: 'history' }),
           localDictation({ action: 'settings' }),
         ])
         if (current) {
@@ -117,9 +117,9 @@ export const NativeDictationModal = ({
     await act(async () => {
       const controller = new AbortController()
       transcription.current = controller
-      const recording = await capture.stop()
-      if (recording === null) return
-      const result = await recording.segments.finish(recording.tail, controller.signal).catch((error: unknown) => {
+      const rec = await capture.stop()
+      if (rec === null) return
+      const result = await rec.segments.finish(rec.tail, controller.signal).catch((error: unknown) => {
         if (controller.signal.aborted) return null
         throw error
       })
@@ -137,7 +137,6 @@ export const NativeDictationModal = ({
     }
     stopLock.current = false; setBusy(false)
   }
-  // A dictation runs until Stop. Native reports its closed segments, and the hour limit as a Stop.
   const latestStop = useRef(stop)
   latestStop.current = stop
   segmentFailed.current = () => {
@@ -203,8 +202,10 @@ export const NativeDictationModal = ({
     { text: t[4], style: 'cancel' },
     { text: t[71], style: 'destructive', onPress: () => void act(() => localDictation({ action: 'clearHistory' })) },
   ])
-  const statusKey = busy ? 17 : recording ? 16 : ready ? (status?.enabled ? 15 : 31)
+  const statusIndex = busy ? 17 : recording ? 16 : ready ? (status?.enabled ? 15 : 31)
     : status?.phase === 'unsupported' ? 58 : downloading ? 19 : 32
+  const doneMb = `${Math.floor((status?.downloadedBytes ?? 0) / 1_000_000)} MB`
+  const totalMb = `${Math.ceil((status?.totalBytes ?? 0) / 1_000_000)} MB`
   return <Modal visible onRequestClose={close}>
     {!standalone ? <StatusBar barStyle={isDark(colours.background) ? 'light-content' : 'dark-content'} /> : null}
     <SafeAreaView style={[styles.safe, { backgroundColor: colours.background }]}>
@@ -213,7 +214,7 @@ export const NativeDictationModal = ({
           <Text style={styles.brand}>Nessie</Text><Text style={styles.heading}>{t[30]}</Text>
         </View>{!standalone ? <Button title={m[3]} onPress={close} /> : null}</View>
         <View style={card}>
-          <Text style={styles.status} accessibilityLiveRegion="polite">{t[statusKey]}</Text>
+          <Text style={styles.status} accessibilityLiveRegion="polite">{t[statusIndex]}</Text>
           {elapsed ? <Text style={[styles.clock, { color: colours.muted }]}>{elapsed}</Text> : null}
           {timedOut ? <Text accessibilityRole="alert">{m[5]}</Text> : null}
           {!ready && !timedOut ? <><Text>{t[0]}</Text><Text style={{ color: colours.muted }}>{t[27]}</Text>
@@ -222,9 +223,7 @@ export const NativeDictationModal = ({
                 accessibilityValue={{ min: 0, max: 100, now: progress }}>
                 <View style={[styles.fill, { backgroundColor: colours.accent, width: `${progress}%` }]} />
               </View>
-              <Text>{t[81]
-                .replace('{done}', `${Math.floor((status?.downloadedBytes ?? 0) / 1_000_000)} MB`)
-                .replace('{total}', `${Math.ceil((status?.totalBytes ?? 0) / 1_000_000)} MB`)}</Text>
+              <Text>{t[81].replace('{done}', doneMb).replace('{total}', totalMb)}</Text>
               <Text>{t[35]}</Text>
             </> : null}
             {status && ['missing', 'error'].includes(status.phase)
@@ -253,7 +252,8 @@ export const NativeDictationModal = ({
           <Text style={styles.title}>{m[1]}</Text>
           <Text>{Platform.OS === 'ios' ? k.setup : retain ? m[2] : m[4]}</Text>
           {Platform.OS === 'ios'
-            ? <Button title={k.settings} onPress={() => void act(() => Linking.openSettings())} /> : null}
+            ? <Button title={k.settings} onPress={() => void act(() => Linking.openSettings())} />
+            : null}
           {Platform.OS === 'ios' ? <KeyboardSessionControl locale={locale}
             disabled={!ready || !status?.enabled || recording || starting || busy}
             onActive={setKeyboardActive} /> : null}
@@ -269,36 +269,36 @@ export const NativeDictationModal = ({
               onValueChange={(enabled) => void act(() => localDictation({ action: 'enable', enabled }))} /></View>
           <View style={styles.row}><Text style={styles.flex}>{t[11]}</Text>
             <Switch value={retain} accessibilityLabel={t[11]} trackColor={colours.switchTrack}
-            onValueChange={(enabled) => void act(() => localDictation({ action: 'retainHistory', enabled }))} /></View>
-          {historySync ? (
-            <Text accessibilityLiveRegion="polite" style={{ color: colours.muted }}>
-              {t[151]} {t[syncIndex]}
-            </Text>
-          ) : null}
+              onValueChange={(enabled) => void act(() =>
+                localDictation({ action: 'retainHistory', enabled }))} /></View>
+          {historySync
+            ? <Text accessibilityLiveRegion="polite" style={{ color: colours.muted }}>
+              {t[151]} {t[syncIndex]}</Text>
+            : null}
         </View>
         {ready || history.length ? <View style={card}>
           <View style={styles.row}><Text style={[styles.title, styles.flex]}>{t[12]}</Text>
             <Button danger disabled={!history.length || busy || recording} title={t[14]} onPress={clear} /></View>
           {!history.length ? <Text style={{ color: colours.muted }}>{t[retain ? 29 : 50]}</Text> : null}
-          {history.map((row) => (
-            <Pressable key={row.id} accessibilityRole="button"
-              style={[styles.transcript, { borderColor: colours.line }]}
-              onPress={() => void act(async () => { await dictationMicrophone.copy(row.text); setCopied(true) })}>
-              <Text selectable={false}>{row.text}</Text>
-            </Pressable>
-          ))}
+          {history.map((row) => <Pressable key={row.id} accessibilityRole="button"
+            style={[styles.transcript, { borderColor: colours.line }]}
+            onPress={() => void act(async () => { await dictationMicrophone.copy(row.text); setCopied(true) })}>
+            <Text selectable={false}>{row.text}</Text></Pressable>)}
         </View> : null}
       </ScrollView>
     </SafeAreaView>
   </Modal>
 }
+
 const styles = StyleSheet.create({
   result: { gap: 12 }, clock: { fontSize: 15, fontVariant: ['tabular-nums'] },
   safe: { flex: 1 }, body: { padding: 20, gap: 18, width: '100%', maxWidth: 700, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 12 },
-  brand: { fontSize: 13, fontWeight: '600', letterSpacing: 1 }, heading: { fontSize: 30, lineHeight: 38, fontWeight: '700' },
+  brand: { fontSize: 13, fontWeight: '600', letterSpacing: 1 },
+  heading: { fontSize: 30, lineHeight: 38, fontWeight: '700' },
   title: { fontSize: 19, lineHeight: 26, fontWeight: '600' }, status: { fontSize: 17, fontWeight: '600' },
-  card: { padding: 20, gap: 16, borderWidth: 1, borderRadius: 22 }, row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  card: { padding: 20, gap: 16, borderWidth: 1, borderRadius: 22 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   flex: { flex: 1 }, track: { height: 6, borderRadius: 3, overflow: 'hidden' }, fill: { height: 6 },
   transcript: { paddingVertical: 16, borderTopWidth: 1, minHeight: 48 },
 })

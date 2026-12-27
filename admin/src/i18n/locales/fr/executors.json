@@ -21,24 +21,9 @@
     "end": "Arrêter",
     "endFailed": "Impossible d’arrêter les applications locales. Réessayez."
   },
-  "panel": {
-    "title": "Applications locales en cours",
-    "description": "La personne qui lance des applications locales dans une conversation peut les utiliser pour ses propres messages jusqu’à la fin de l’accès. L’arrêter empêche toute nouvelle utilisation.",
-    "loadError": "Impossible de charger l’état des applications locales.",
-    "loading": "Chargement des applications locales…",
-    "limit": "Affichage des {{count}} utilisations les plus récentes.",
-    "agent": "Agent",
-    "conversation": "Conversation",
-    "conversationMissing": "Une conversation à laquelle vous n’avez pas accès",
-    "person": "Personne",
-    "lastUsed": "Dernière utilisation",
-    "empty": "Personne n’utilise d’applications locales sur cet ordinateur.",
-    "agentMissing": "Un agent auquel vous n’avez pas accès",
-    "endForPerson": "Arrêter les applications locales pour {{person}}"
-  },
   "standing": {
     "status": {
-      "preparing": "En attente de confirmation",
+      "preparing": "Jamais confirmé",
       "live": "Actif",
       "suspended": "Suspendu",
       "ended": "Terminé"
@@ -50,8 +35,8 @@
       "fallback": "Un élément nécessaire a changé"
     },
     "state": {
-      "suspendedLine": "{{reason}} ; {{author}} doit confirmer à nouveau.",
-      "preparingLine": "Rien ne s’exécute tant que {{author}} n’a pas confirmé.",
+      "suspendedLine": "{{reason}}, donc rien ne s’exécute ici sous son nom.",
+      "preparingLine": "{{author}} ne l’a jamais confirmé, donc rien ne s’exécute ici sous son nom.",
       "header": "État"
     },
     "ticketsHeader": "Tickets",
@@ -69,7 +54,7 @@
     "agentMissing": "Agent sans nom",
     "setUpBy": "configuré par {{author}}",
     "title": "Accès permanent",
-    "description": "Déclencheurs de tickets dont les tâches s’exécutent sur cet ordinateur avec les droits de son propriétaire, après une seule confirmation.",
+    "description": "Anciens enregistrements des déclencheurs de tickets auxquels cet ordinateur a été attribué. Pour qu’un agent traite des tickets ici, activez-le dans Agents.",
     "loadError": "Impossible de charger les accès permanents.",
     "loading": "Chargement des accès permanents…",
     "empty": "Aucun déclencheur n’exécute de tâche sur cet ordinateur.",
@@ -80,8 +65,8 @@
       "action": "Terminer",
       "aria": "Mettre fin à l’accès permanent pour {{trigger}}",
       "failed": "Impossible de mettre fin à l’accès permanent. Réessayez.",
-      "bodyNamed": "Mettre fin à cet accès annule les tickets en cours ou en attente et ferme leurs sessions de codage sur ces ordinateurs. {{author}} devra reconfigurer l’accès pour « {{trigger}} » avant que des tickets puissent être exécutés sur un ordinateur.",
-      "bodyDeleted": "Mettre fin à cet accès annule les tickets en cours ou en attente et ferme leurs sessions de codage sur ces ordinateurs. {{author}} devra reconfigurer l’accès avant que des tickets puissent être exécutés sur un ordinateur."
+      "bodyNamed": "Mettre fin à cet accès annule les tickets encore en cours ou en attente sous « {{trigger}} » et ferme leurs sessions de codage sur ces ordinateurs. Il ne peut pas être reconfiguré : les agents traitent désormais les tickets sur les ordinateurs pour lesquels ils sont activés.",
+      "bodyDeleted": "Mettre fin à cet accès annule les tickets encore en cours ou en attente sous cet accès et ferme leurs sessions de codage sur ces ordinateurs. Il ne peut pas être reconfiguré : les agents traitent désormais les tickets sur les ordinateurs pour lesquels ils sont activés."
     },
     "tickets_one": "{{count}} ticket traité ici",
     "tickets_other": "{{count}} tickets traités ici",
@@ -153,9 +138,9 @@
   "sharing": {
     "description": "Les personnes ajoutées peuvent voir la sortie du terminal de cette session, y compris son historique. Elles ne peuvent ni saisir du texte ni la contrôler.",
     "email": "E-mail de la personne",
-    "placeholder": "Une personne de votre organisation",
+    "placeholder": "Une personne de cette équipe",
     "add": "Ajouter un lecteur",
-    "error": "Impossible de modifier le partage. Utilisez une personne Nessie active de votre organisation.",
+    "error": "Impossible de modifier le partage. Utilisez un membre actif de cette équipe.",
     "loading": "Chargement des lecteurs…",
     "loadError": "Impossible de charger les lecteurs.",
     "viewers": "Lecteurs de la session",
@@ -352,6 +337,57 @@
       "revoked": "Autorisation révoquée. Cette clé ne peut plus autoriser de nouvelles vérifications d’exécution."
     }
   },
+  "permissions": {
+    "browserLimited": "L’accès au navigateur est limité aux sites approuvés sur l’ordinateur.",
+    "codingIsolated": "Le code s’exécute dans une copie isolée. Les identifiants de connexion restent sur l’ordinateur.",
+    "promotionApproval": "Appliquer les brouillons à l’ordinateur nécessite toujours l’approbation d’une personne.",
+    "loadFailed": "Les autorisations de l’ordinateur n’ont pas pu être chargées.",
+    "approveFirst": "Approuvez les autorisations de l’ordinateur avant d’ajouter un agent.",
+    "folders": "Dossiers ({{count}}) :",
+    "foldersUnnamed": "Dossiers :",
+    "foldersUnnamedText": "un dossier ; son nom n’a pas été fourni par cette ancienne configuration de l’ordinateur.",
+    "foldersSingle": "— l’exécution de programmes ou le codage exige de sélectionner un seul dossier sur l’ordinateur.",
+    "apps": "Applications locales ({{count}}) :",
+    "appsNotEnabled": "(l’utilisation de leurs outils n’est pas activée)",
+    "appsNone": "Applications locales : aucune sélectionnée.",
+    "appsNoneText": "Choisissez une application sur l’ordinateur avant qu’un agent puisse utiliser ses outils.",
+    "programs": "Programmes autorisés ({{count}}) :",
+    "programsNotEnabled": "(l’exécution de programmes n’est pas activée)",
+    "programsNone": "Programmes autorisés : aucun nommé.",
+    "programsNoneText": "Aucun programme ne peut s’exécuter tant qu’un n’est pas sélectionné sur l’ordinateur."
+  },
+  "codingAgents": {
+    "label": "Agents de codage sur cet ordinateur :",
+    "agent": "{{agent}} ({{terms}})",
+    "inFolders": "{{agents}} dans {{folders}}",
+    "noPreAllowed": "aucune commande préautorisée",
+    "preAllowed_one": "{{count}} commande préautorisée",
+    "preAllowed_other": "{{count}} commandes préautorisées",
+    "sandbox": "sandbox {{sandbox}}",
+    "claudeModes": {
+      "acceptEdits": "accepter les modifications",
+      "auto": "mode automatique",
+      "bypassPermissions": "contourne les autorisations",
+      "default": "ses propres réglages sur l’ordinateur",
+      "dontAsk": "refuse ce qui n’est pas préautorisé",
+      "manual": "validation manuelle",
+      "plan": "mode plan"
+    },
+    "codexModes": {
+      "approveForMe": "approuve ses propres demandes",
+      "bypassApprovalsAndSandbox": "aucune validation ni sandbox",
+      "default": "ses propres réglages sur l’ordinateur",
+      "fullAuto": "automatique complet"
+    },
+    "terminalRules": "tout programme autorisé par les règles de commande de cet ordinateur, dans tout dossier, avec les pleins droits de l’utilisateur de l’hôte",
+    "terminalOne": "un programme configuré sur l’ordinateur, avec les pleins droits de l’utilisateur de l’hôte",
+    "quota_one": "Chaque agent peut garder une session ouverte à la fois pour la personne pour laquelle il travaille.",
+    "quota_other": "Chaque agent peut garder jusqu’à {{count}} sessions ouvertes à la fois pour la personne pour laquelle il travaille.",
+    "mergeAllowed": "Claude Code peut pousser, ouvrir, suivre et fusionner des pull requests sans demander.",
+    "mergeAsks": "Claude Code doit demander avant de {{commands}}, donc le travail ici s’arrête à une pull request ouverte.",
+    "environment": "Avec les variables {{names}}.",
+    "account": "Ils travaillent sous l’utilisateur de cet ordinateur, avec ses fichiers et ses connexions. Configuration"
+  },
   "operations": {
     "file": {
       "list": "Parcourir les fichiers",
@@ -480,6 +516,28 @@
     "localApps": {
       "label": "Applications locales sur cet ordinateur",
       "description": "Les programmes que le propriétaire de cet ordinateur a activés dans sa configuration locale, par exemple un navigateur local ou un agent de code. L’agent voit les outils propres à chaque programme."
-    }
+    },
+    "title": "Exécuter sur un ordinateur",
+    "intro": "Choisissez un agent de cette conversation et ce qu’il peut faire sur un ordinateur. Vous ne voyez que le type d’ordinateur ; son nom et les personnes qui peuvent l’utiliser restent privés.",
+    "agent": "Agent",
+    "agentLabel": "Agent d’exécution sur ordinateur",
+    "capability": "Ce qu’il peut faire",
+    "capabilityLabel": "Capacité de l’ordinateur",
+    "computer": "Ordinateur",
+    "noneReady": "Aucun ordinateur prêt : {{reason}}.",
+    "checkFailed": "Impossible de vérifier les ordinateurs prêts. Réessayez.",
+    "readyFor": "Prêt pendant 5 minutes",
+    "scope": {
+      "private": "Ordinateur privé",
+      "project": "Ordinateur du projet",
+      "organization": "Ordinateur de l’organisation"
+    },
+    "instruction": "Instruction",
+    "instructionLabel": "Instruction d’exécution sur ordinateur",
+    "instructionPlaceholder": "Indiquez à l’agent ce qu’il doit faire sur l’ordinateur.",
+    "startFailed": "L’exécution n’a pas pu démarrer. Réessayez.",
+    "cancel": "Annuler",
+    "start": "Démarrer l’exécution sur ordinateur",
+    "starting": "Démarrage…"
   }
 }

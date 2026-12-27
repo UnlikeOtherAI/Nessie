@@ -1,9 +1,10 @@
 # DeepTest screens
 
 Nessie is the interface for DeepTest, which itself runs headless. The screens
-are in the product, under **Dev › DeepTest** and in the Projects menu, and run
-on example data: nothing reads an API yet, no identity is checked, no agreement
-is signed and no repository is read. Every page says so in a notice at its top.
+are under **Dev › DeepTest** and in the Projects menu. They read Nessie's API
+(`/api/v1/integrations/deeptest/*`), which reads identity and the agreement from
+UnlikeOtherAI's sign-in service and reviews from DeepTest. Only the example
+report is made up, and it says so.
 
 ## Where the screens are
 
@@ -13,7 +14,7 @@ is signed and no repository is read. Every page says so in a notice at its top.
 | `/dev/deeptest/agreement` | The organisation's agreement, to read and to sign |
 | `/dev/deeptest/example` | An example report, open to anybody who can open Dev |
 | `/dev/deeptest/example/findings/:findingId` | One finding of the example report |
-| `/projects/security/:projectId` | A security project: its findings, what was checked, its reviews. The gate, for a member whose identity is not verified |
+| `/projects/security/:projectId` | A security project: its review's tracks, findings, reports, what was checked, its reviews. The gate, for a member whose identity is not verified |
 | `/projects/security/:projectId/findings/:findingId` | One finding |
 
 Doorways: the **DeepTest** row in Dev's menu (`buildDevMenuModel`), and one row
@@ -40,28 +41,73 @@ decided.
 Routed pages are `admin/src/pages/DevDeepTestPage.tsx` and
 `SecurityProjectPage.tsx`. Components live in
 `admin/src/components/features/deep-test/` and take their data as props
-(`deep-test-model.ts` names the shapes).
+(`admin/src/lib/deep-test-model.ts` names the shapes).
 
-## The example data
+## Where the data comes from
 
+- `admin/src/facades/deeptest/hooks.ts` reads and writes everything the pages
+  show. The routes are in `api/src/routes/integrations/deeptest.ts`; the
+  services beside them are `deeptest-access.ts` (identity, agreement, who is in
+  a project), `deeptest-projects.ts` (projects and reviews),
+  `deeptest-launch.ts` (starting a review), `deeptest-findings.ts` (findings,
+  tickets, members) and `deeptest-mapper.ts`, which turns DeepTest's records
+  into the shapes of `packages/schemas/src/deeptest.ts`.
 - `example/` holds the made-up organisation: its people, three security
-  projects, a finished review's seven findings and the placeholder agreement.
-- `preview/preview-store.ts` keeps what the reader did, in the browser tab's
-  session storage: how far they got through the steps, and the projects. It
-  grants nothing and is sent nowhere. The Projects menu reads it on first load,
-  so it imports none of the example data.
-- `preview/useDeepTestPreview.ts` turns the two into what the pages draw, under
-  the reader's own name, and holds the actions: verify (answers after a
-  moment), sign, ask a colleague, start a project, start a review.
-- The notice on Dev › DeepTest has a **Show** menu that jumps to each state a
-  person can be in: first visit, identity refused, verified but unsigned,
-  somebody asked to sign, added to a project without a verified identity,
-  access complete with and without projects.
+  projects and a finished review's seven findings. `/dev/deeptest/example`
+  draws them, and so does the picture suite below.
+- `preview/` is left from the time before the API. No page reads it; only
+  `admin/test/dev-deep-test-preview-people.test.ts` does.
 
-When the API exists, the routed pages read it in place of
-`useDeepTestPreview`; the store, the notice and the `/projects/security/…`
-addresses go, and a security project becomes a project like any other with a
-Security section (`/projects/:projectId/security`).
+## What the screens promise
+
+- **Repository.** GitHub, GitLab and any other Git server are read the same
+  way: an address, a branch and a read-only token. The token is stored
+  encrypted (`SecurityProject.encryptedGitToken`). The team's GitHub connection
+  is not used, because its credential never leaves the connector. There is no
+  route that replaces a project's token; a new token needs a new project.
+- **First review.** Creating a project starts it, and the answer's
+  `reviewStarted` says whether it did. The server judges by the status DeepTest
+  gives the new review (`reviewWillRun` in the mapper), not by the request
+  having been accepted. The project is kept either way. `investigationId` is
+  null when no review was created (**Start a review** tries again) and set when
+  one exists but waits for a person (**Review again**).
+- **Tickets.** A finding has no ticket until somebody chooses **Ticket** on it.
+
+## Tracks, live progress and reports
+
+A review is one DeepTest job with a track for each thing it looks at: Security
+review, Architecture and Decepticon. DeepTest runs one investigation per track.
+
+- **States.** Nessie's words for DeepTest's states are in
+  `api/src/services/deeptest-mapper.ts`. A paused review or track has the state
+  `stopped` and `paused: true`, so the phone apps, which have no pausing, still
+  read it correctly. `stuck` ("Needs you") means that DeepTest could not finish
+  some of its checks; the track's card says why and offers Retry.
+- **Live progress.** The page opens
+  `/api/v1/integrations/deeptest/projects/:projectId/ws`
+  (`api/src/routes/integrations/deeptest-ws.ts`), which relays DeepTest's own
+  stream after the same identity, agreement and membership checks as every
+  other read, and repeats them every 30 seconds. A page that opens gets only
+  the findings and reports that arrive from then on; one that lost its
+  connection asks for what it missed (`after`). DeepTest's raw event data is
+  not relayed.
+- **Reports.** DeepTest makes an HTML and a JSON report when a track finishes.
+  Others (Markdown, PDF) are made on request. An HTML report is shown in a
+  sandboxed frame.
+- **A finding.** The date to fix it by counts from when it was found: 2 days
+  for Critical, 7 for High, 30 for Medium and 90 for Low
+  (`finding.target.*` names the same targets; change both together). The
+  second opinion is the DeepTest reviewer's own ruling. A finding that reviewer
+  turned down is left out of the list and the counts, and its page returns to
+  the project. DeepTest sends no scores, steps or checks for a finding, so the
+  page leaves those parts out; the example report still shows them.
+- **Reviews started elsewhere.** A review of the same repository that was
+  started in DeepTest itself is taken into the project once it is five minutes
+  old, unless another security project already has it.
+
+These are in the web app only. The phone apps' DeepTest pages keep working and
+show the project, its findings, what was checked and its reviews. This was the
+developer's decision (26 December 2026); the phone work is still to do.
 
 ## Who owns what
 
@@ -74,12 +120,10 @@ Security section (`/projects/:projectId/security`).
 
 ## Not built yet
 
-The API and its MCP and WebMCP tools; the Stripe identity check and the
-agreement in UnlikeOtherAI's sign-in service; security projects as real
-projects with a board, documents and chat; hiding those from members who are
-not verified, in search results and notifications as well; writing findings as
-tickets; the legal text of the agreement (the wording shown is a placeholder).
-The [Dev guide](https://nessie.works/docs/dev#deeptest) covers the preview.
+Tracks, live progress and reports in the phone apps; DeepTest's MCP and WebMCP
+tools; replacing a repository's access token (a new project is needed); the
+GitHub and GitLab connections. The
+[DeepTest guide](https://nessie.works/docs/deeptest) covers the screens.
 
 ## Verification
 
@@ -94,13 +138,12 @@ The [Dev guide](https://nessie.works/docs/dev#deeptest) covers the preview.
   draws the Projects menu as it will read once a security project has every
   project section; its header comment lists the query switches.
 - `pnpm --filter @nessie/admin test:e2e:deep-test-shell` walks the routed
-  pages signed in, in the real admin on a seeded team, at 1280 and 390 px: Dev's
-  menu row, the example report and Back, verify, the agreement page, a new
-  project with an invitee and a reload, Access listing both people in the new
-  project and hiding the list when there are no projects, the security rows among the
-  team's own project in the Projects menu, a finding, where the preview stops,
-  the gate for a colleague who is not verified, and no security project for
-  somebody new. At every
+  pages signed in, in the real admin on a seeded team, at 1280 and 390 px, with
+  DeepTest's answers served by the suite: Dev's menu row, the example report and
+  Back, verify, the agreement page, a new project with an invitee and a reload,
+  Access listing both people, the security rows in the Projects menu, a finding
+  and its ticket, the Members dialog, and the gate for a colleague who is not
+  verified. At every
   pictured state it also checks that nothing of DeepTest reaches past the
   screen's right edge, which is how a too-wide control cuts a phone page off.
   On the phone it checks that Back and the team switcher stay clear of a
@@ -108,6 +151,9 @@ The [Dev guide](https://nessie.works/docs/dev#deeptest) covers the preview.
   doorway opens the shell's rail with DeepTest's help in it.
   It starts a disposable PostgreSQL through Docker and needs the API's and the
   worker's packages built; pictures go to `~/.nessie/testing/deep-test-shell`.
+- `admin/test/project-security-dialogs.test.tsx` covers the new-project and
+  members dialogs; `api/test/deeptest-access-and-projects.test.ts` the services,
+  with fix dates and repository addresses.
 - `test/projects-menu-model.test.ts` covers the security rows in the Projects
   menu; `test/project-avatar.test.ts` the warning triangle;
   `test/navigation-surfaces-total.test.ts` and `test/route-code-splitting.test.ts`

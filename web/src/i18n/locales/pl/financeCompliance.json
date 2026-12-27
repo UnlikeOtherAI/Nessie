@@ -46,7 +46,7 @@
       "Gdy zgłoszenie zostanie złożone, wybierz <strong>Oznacz jako wysłane</strong>."
     ],
     "after": [
-      "Dostosowany termin pokazuje zarówno nową datę, jak i ustawową. <strong>Oznacz jako wysłane</strong> tylko zapisuje to w Nessie, zatrzymuje przypomnienia i na tej stronie nie da się tego cofnąć. Aby zachować samo zgłoszenie jako dowód, połącz je ze zgłoszeniem na stronie zamknięcia miesiąca: zobacz <ledger>Księga główna, raporty i zamknięcie miesiąca</ledger>."
+      "Skorygowany termin pokazuje zarówno nową datę, jak i ustawową. <strong>Oznacz jako wysłane</strong> tylko zapisuje to w Nessie i zatrzymuje przypomnienia. Jeśli wybrałeś to przez pomyłkę, <strong>Oznacz jako niewysłane</strong> ponownie otwiera termin z jego przypomnieniami. Aby zachować samo złożenie jako dowód, połącz je ze zgłoszeniem na stronie zamknięcia miesiąca: zobacz <ledger>Księga główna, raporty i zamknięcie miesiąca</ledger>."
     ]
   },
   "reminders": {

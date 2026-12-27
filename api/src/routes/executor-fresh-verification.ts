@@ -1,4 +1,5 @@
 import type { UoaAssuranceResolver, UoaOrgRequestDeps } from '@nessie/runtime'
+import type { ExecutorVerificationTarget } from '@nessie/executor-manage'
 import type { PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
 import type { AuthorizedActionContext, ExecutorSsoVerification } from '@nessie/schemas'
@@ -13,7 +14,7 @@ import { executorSsoVerification } from '../services/executor-sso-verification.j
 import { sendExecutorSsoError } from './executor-sso-verification.js'
 
 /**
- * Step-up verification for an executor access change: a route guard, not a
+ * Step-up verification for an executor access change or draft promotion: a route guard, not a
  * service. It takes the request and the reply, rate-limits on the HTTP
  * identity and writes the 401/409 body itself, so it belongs beside the routes
  * it guards rather than in `services/`, where it was the package's only
@@ -24,7 +25,7 @@ export const requireFreshExecutorVerification = async (input: {
   transport?: UoaOrgRequestDeps
   actorContext: AuthorizedActionContext
   currentPassword: string | undefined
-  sso?: { accessChangeId: string; confirmationToken: string; verification: ExecutorSsoVerification }
+  sso?: ExecutorVerificationTarget & { verification: ExecutorSsoVerification }
   rateLimit: NessieConfig['api']['rateLimit']
   rateLimiter: RateLimiter
   prisma: PrismaClient

@@ -10,7 +10,7 @@ import { accountantMonth, accountantPeriod, previousAccountantMonth,
   effectiveAccountantModels } from '@nessie/schemas/finance-cash-reports'
 import { useSearchParams } from 'react-router-dom'
 import { cashErrorKey } from '../../../../facades/finance-cash/api'
-import { monthlyPackageDownload, useCashOverview,
+import { accountantModelFor, monthlyPackageDownload, useCashOverview,
   useMonthEndChecklist } from '../../../../facades/finance-cash-reports/api'
 import { generalLedgerError, generalLedgerPath, useGeneralLedgerCloseReview } from '../../../../facades/finance-general-ledger'
 import { withQueryParams } from '../../../../lib/url'
@@ -23,6 +23,7 @@ import { PageBody } from '../../../shared/PageBody'
 import { FormField } from '../../../shared/FormField'
 import { Select } from '../../../shared/FormControls'
 import { FinanceReadState } from '../FinanceReadState'
+import { FinanceBusinessLine } from '../entities/FinanceBusinessLine'
 
 export function MonthlyAccountantPackage() {
   const { t, i18n } = useTranslation('finance')
@@ -42,7 +43,7 @@ export function MonthlyAccountantPackage() {
   const [includePay, setIncludePay] = useState(false)
   const payroll = canExportPay && includePay
   const models = effectiveAccountantModels(month)
-  const model = models.find(m => m.id === selected)
+  const model = accountantModelFor(month, selected)
   const countries = new Intl.DisplayNames([i18n.language], { type: 'region' })
   const failure = !params.get('month') && overview.isError ? overview : checklist.isError ? checklist : null
   const ledgerError = close.isError ? generalLedgerError(close.error) : undefined
@@ -57,15 +58,15 @@ export function MonthlyAccountantPackage() {
   return <div className="flex min-h-0 flex-1 flex-col" data-nessie-private>
     <ScreenHeader title={t('cashReports.monthEnd')} onBack={() => { void open('/finance') }} />
     <PageBody><div className="grid gap-3">
+      <FinanceBusinessLine />
     <div className="flex flex-wrap items-end gap-3">
       <FormField label={t('cashReports.packageMonth')}>
         <FinanceInput type="month" value={month} onChange={e => {
           setParams({ month: e.target.value }, { replace: true })
         }} />
       </FormField>
-      {!payrollOnly && (models.length > 1 || !model && selected !== 'internal') && <FormField className="finance-field" label={t('cashReports.packageCountry')}>
+      {!payrollOnly && models.length > 1 && <FormField className="finance-field" label={t('cashReports.packageCountry')}>
         <Select value={model?.id ?? ''} onChange={e => setSelected(e.target.value)}>
-          {!model && <option value="" disabled>{t('cashReports.packageCountry')}</option>}
           {models.map(m => <option key={m.id} value={m.id}>{m.country ? countries.of(m.country) : t('cashReports.internalPackage')}</option>)}
         </Select>
       </FormField>}
@@ -106,6 +107,9 @@ export function MonthlyAccountantPackage() {
       key={month} selection={{ month }} canUse={access.canUse} />}
     {checklist.data?.canDownload && <p className="max-w-2xl text-sm text-[color:var(--tx2)]">
       {t('cashReports.accountantCoverage')}
+    </p>}
+    {checklist.data?.canDownload && period && !models.some(m => m.country) && <p role="status">
+      {t('cashReports.noCountryPackage')}
     </p>}
     {checklist.data?.canDownload && model && period && <ArchiveDownload primary
       {...monthlyPackageDownload(model, month, payroll)} label={t('cashReports.monthlyPackage')}

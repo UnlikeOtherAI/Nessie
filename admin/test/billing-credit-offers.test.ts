@@ -3,7 +3,7 @@ import test from 'node:test'
 import { formatCreditCount } from '../src/facades/billing/credit-display.js'
 
 import {
-  aboutCredits, creditOfferRate, creditOfferTerms, creditsFigure, regionCurrencyValue, reloadOptionSentence,
+  aboutCredits, creditOfferRate, creditOfferTerms, creditsFigure, reloadOptionSentence,
 } from '../src/facades/billing/credit-offers.js'
 
 const usd = {
@@ -95,13 +95,4 @@ test('a region-currency reload option is one sentence in its currency, its credi
     refill_payment_amount: eur.payment_amount, refill_credits_received: eur.credits_received, credit_rate: rate,
     monthly_cap: { amount: '200', amount_minor: '20000', currency: 'EUR', display: '€200.00' },
   }, t, 'en-GB'), 'When credits fall below €10.00, add €50.00 (about 57,300 credits). At most €200.00 a month.')
-})
-
-test('only a GBP or EUR value is shown; a USD region\'s, or none, stays as it was', () => {
-  const euro = { amount: '29.77', amount_minor: '2977', currency: 'EUR', display: '€29.77' }
-  assert.equal(regionCurrencyValue(euro), euro)
-  assert.equal(regionCurrencyValue({ ...euro, currency: 'GBP' })?.currency, 'GBP')
-  assert.equal(regionCurrencyValue({ ...euro, currency: 'USD' }), null)
-  assert.equal(regionCurrencyValue(null), null)
-  assert.equal(regionCurrencyValue(undefined), null)
 })

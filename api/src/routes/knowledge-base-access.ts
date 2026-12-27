@@ -191,6 +191,16 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
     return false
   }
 
+  /** What `POST /pages/:pageId/reindex` admits: the page edit policy and write access to this page. */
+  const canRetryPageIndexing = async (
+    actorContext: AuthorizedActionContext,
+    page: KnowledgePageRecord,
+    viewer: SpaceViewer,
+  ): Promise<boolean> => {
+    const decision = await checkPolicy(deps.prisma, actorContext, 'knowledge_page', 'edit')
+    return decision.allowed && await accessPageSpace(actorContext, page, viewer, 'write', null) !== false
+  }
+
   /**
    * Write access that ignores shares entirely: the acts that stay the owner's
    * however generously they shared a page — publish, move, archive, and the
@@ -256,6 +266,7 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
 
   return {
     ...reader, denyAccess, accessSpace, accessSpaceForPageCreate, accessPageSpace, requirePageOwnerWrite,
+    canRetryPageIndexing,
   }
 }
 

@@ -331,8 +331,9 @@ export async function compileApi(modeOrOptions = 'build', maybeOptions = {}) {
         }
       }
 
+      // The larger of the two: since December 2026 it no longer fits the heap the services project uses.
       const report = run(
-        ['--max-old-space-size=5120', tsc, '-p', resolve(cacheDir, 'api.json'), '--listFiles'],
+        ['--max-old-space-size=6144', tsc, '-p', resolve(cacheDir, 'api.json'), '--listFiles'],
         true,
         apiDirectory,
       )

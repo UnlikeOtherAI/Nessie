@@ -69,7 +69,7 @@
       "Preencha o <strong>Nome</strong>, a <strong>Finalidade</strong> e a <strong>Escrito primeiro em</strong>, depois carregue em <strong>Criar modelo</strong>.",
       "Escreva o texto para cada canal. Uma mensagem de texto pode ter até 1.600 caracteres; um email tem assunto e mensagem.",
       "Carregue em <strong>Acrescentar uma língua</strong>, ou use <strong>Traduzir…</strong> na primeira língua, para acrescentar as restantes.",
-      "Um texto de WhatsApp tem <strong>Enviar para aprovação</strong> no seu menu. Não funciona com um número do WhatsApp ligado em <channels>Canais de clientes</channels>."
+      "Um texto do WhatsApp serve para respostas. Um número do WhatsApp ligado em <channels>Canais de clientes</channels> não pode enviar modelos para aprovação."
     ],
     "after": [
       "Um modelo pode também ser inserido numa resposta na Caixa de entrada com <strong>Inserir modelo</strong>."

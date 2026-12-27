@@ -4,6 +4,7 @@ import { devThreadAdmission } from '@nessie/executor-manage'
 import type { EncryptionKeyRingInput, HumanAuthorityAdmission } from '@nessie/runtime'
 import { z } from 'zod'
 import { type TicketWriter, currentWriter } from './dev-ticket-writer.js'
+import { followThreadConfig } from './dev-ticket-config.js'
 import { digest, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { DelegationReadDenied } from './delegation/records.js'
 import { ticketSpecialistResult } from './dev-ticket-specialists.js'
@@ -85,7 +86,7 @@ const availableWriter = (writer: TicketWriter, page: CoordinationPage) =>
   page.thread.threadId === writer.sessionId && page.thread.projectId === writer.intent.t3ProjectId
   && page.thread.branch === writer.branch && !!page.thread.worktreePath
   && (!writer.worktree || page.thread.worktreePath === writer.worktree)
-  && !page.thread.archived && !page.thread.settled
+  && !page.thread.movedTo && !page.thread.readOnly && !page.thread.archived && !page.thread.settled
   && page.thread.providerInstanceId === writer.intent.provider && page.thread.model === writer.intent.choice.model
 
 /** Only the next approved item can claim the existing writer turn slot. */
@@ -106,6 +107,14 @@ export async function deliverTicketCoordination(input: Delivery) {
   if (!answer && items.some(row => row.kind === 'question' && row.requestId
     && row.runId === writer.lastRunId && ['open', 'classified', 'human', 'ready', 'sending'].includes(row.status))) return
   const page = await client.read(link.threadId, { limit: 1 }, 50)
+  if (page.thread.providerInstanceId !== writer.intent.provider || page.thread.model !== writer.intent.choice.model) {
+    const route = await currentWriter(prisma, writer, link, routes)
+    const synced = await followThreadConfig(prisma, writer, link, route, page, ring)
+    if (synced.changed) {
+      Object.assign(writer, synced.writer)
+      Object.assign(link, synced.link)
+    }
+  }
   if (!availableWriter(writer, page)) return
   if (!writer.pendingTurn && (page.thread.latestRunId ?? null) !== writer.lastRunId) return
   if (!answer && !writer.pendingTurn && t3TurnBusy(page.thread)) return

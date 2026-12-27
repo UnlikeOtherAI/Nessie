@@ -49,14 +49,15 @@
   "countryRules": {
     "title": "Mitä maasäännöt kattavat",
     "text": [
-      "Laskuttajan maa seuraa liiketoimintayksikköä. Nessiellä on laskutussäännöt 27 EU-maalle ja Yhdistyneelle kuningaskunnalle. Asiakirjan antamis- ja toimituspäivien on osuttava vuoteen 2026 tai 2027, tai vuoteen 2026, jos käytät jompaakumpaa vanhemmista, 2026-merkityistä Yhdistyneen kuningaskunnan tai Tšekin sääntösarjasta. Kun valitset maan, kortti kohdassa <strong>Vero ja säännöt</strong> näyttää sen valuutan, yleisen ja alennetun ALV-kannan, ALV-numeron muodon, yritysrekisterin, sen, kuinka kauan kirjanpito on säilytettävä, sekä sähköisen laskutuksen tilanteen vuonna 2026."
+      "Laskutusmaa seuraa yritystä. Nessiellä on laskutussäännöt 27 EU-maalle ja Yhdistyneelle kuningaskunnalle. Jokainen valinta kohdassa <strong>Asiakirjasäännöt</strong> näyttää, mitä päivämääriä se kattaa. Laskun antamis- ja toimituspäivän täytyy osua niiden sisään: EU- ja Yhdistyneen kuningaskunnan säännöt kattavat vuodet 2026 ja 2027, kaksi vanhempaa Yhdistyneen kuningaskunnan ja Tšekin sääntöjoukkoa vain vuoden 2026. Kun valitset maan, kortti kohdassa <strong>Vero ja säännöt</strong> näyttää sen valuutan, yleisen ja alennetun ALV-kannan, ALV-numeron muodon, kaupparekisterin, kuinka kauan kirjanpito on säilytettävä ja vaaditaanko sähköinen lasku.",
+      "Jos yrityksesi käyttää vielä vanhempaa Yhdistyneen kuningaskunnan tai Tšekin sääntöjoukkoa, vaihda se ennen laskutusta vuodelle 2027. Talouden ylläpitäjä avaa <strong>Ylläpito</strong> › <strong>Talousasetukset</strong> › <strong>Laskuttaja ja numerointi</strong> › <strong>Vero ja säännöt</strong>, valitsee uudemmat säännöt kohdassa <strong>Asiakirjasäännöt</strong> ja valitsee <strong>Tallenna laskuttajan tiedot</strong>. Valmistele ensin kaikki hyvityslaskut vanhempien sääntöjen mukaisesti annetuille laskuille. Hyvityslasku tarvitsee sen säännöt, joiden mukaan sen lasku annettiin, eivätkä nuo säännöt kata hyvityslaskua, jonka päivämäärä on 31. joulukuuta 2026 jälkeen."
     ],
     "items": [
-      "Säännöt kattavat yleiset, alennetut, nollaverotetut ja verottomat laskut, laskut yritykseltä, joka ei ole ALV-rekisteröity, käännetyn verovelvollisuuden EU-yritysten välillä, ALV:n ulkopuolelle jäävät viennit sekä paikallisen ALV-muunnoksen vieraassa valuutassa olevasta laskusta.",
+      "EU- ja Yhdistyneen kuningaskunnan säännöt kattavat yleisen, alennetun ja nollaverokannan laskut, laskut yritykseltä, joka ei ole ALV-rekisteröity, käännetyn verovelvollisuuden EU-yritysten välillä, vientiin, joka on ALV:n ulkopuolella, sekä vieraassa valuutassa annetun laskun paikallisen ALV-muunnoksen. Vanhemmat Yhdistyneen kuningaskunnan ja Tšekin säännöt kattavat vain kotimaiset laskut yleisellä verokannalla tai yritykseltä, joka ei ole ALV-rekisteröity. Verovapaita suoritteita ne eivät kata.",
       "Vaihtoehdot, jotka on merkitty <strong>(ei tuettu)</strong>, kuten käteiskirjanpito, kiinteä veroprosentti, marginaalijärjestelmät, ALV-ryhmät, itselaskutus ja Pohjois-Irlanti, eivät ole käytettävissä asiakirjan antamiseen.",
       "Yhdistynyt kuningaskunta: yleisellä verokannalla laskutettava ALV vaatii myös päivätyn verotapahtumakäytännön todisteineen. Tämä sivu näyttää, onko se kirjattu, eikä sitä voi lisätä täältä. Ilman sitä yleisen verokannan UK-laskua ei voi antaa.",
       "Tšekin tasavalta: liiketoimen vastuuhenkilöt ja kirjanpitomerkinnästä vastaavat henkilöt kirjaavat kumpikin vakuutuksen ennen kuin asiakirja voidaan antaa.",
-      "Jos maa vaatii rakenteelliset sähköiset laskut, kortti kertoo siitä. Tarkista tämä ennen kuin luotat PDF-tiedostoon siellä."
+      "Jos maa vaatii jäsennellyt sähköiset laskut, kortissa sanotaan se, eikä Nessie voi valmistella laskua PDF-tiedostona. ALV-rekisteröityjen yritysten kotimaisille laskuille Nessie soveltaa tätä Saksaan ja Slovakiaan 1. tammikuuta 2027 alkaen."
     ]
   },
   "drafts": {
@@ -118,7 +119,7 @@
       "Avaa annettu hyvityslasku kohdasta <strong>Talous</strong> › <strong>Hyvityslaskut</strong>. Käytä hyvitystä valitsemalla <strong>Kohdista laskulle</strong>, tai valitse <strong>Kirjaa todettu hyvitys</strong> rahoille, jotka olet jo palauttanut."
     ],
     "after": [
-      "Hyvityslaskun antaminen, sen kohdistaminen ja rahan palauttaminen ovat erillisiä vaiheita. Kohdistamaton hyvitys ei maksa laskua, eikä hyvityksen kirjaaminen lähetä rahaa."
+      "Jos Nessie hylkää hyvityslaskun päivämäärän, lue yllä oleva osio maasäännöistä. Hyvityslaskun antaminen, sen kohdistaminen ja rahan palauttaminen ovat erillisiä vaiheita. Kohdistamaton hyvitys ei maksa laskua, eikä palautuskirjaus lähetä rahaa minnekään."
     ]
   },
   "payments": {

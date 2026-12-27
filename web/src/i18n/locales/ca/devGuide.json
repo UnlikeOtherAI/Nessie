@@ -25,7 +25,7 @@
     "title": "Què és T3 Code",
     "intro": "T3 Code és una aplicació de codi obert que executa agents de programació com Claude Code i Codex a la màquina del mateix desenvolupador. Cada feina s’executa com un fil: una conversa amb un agent de programació en una carpeta de projecte. T3 Code té aplicacions d’escriptori, web i mòbil, de manera que un desenvolupador pot seguir i respondre els seus fils des de qualsevol lloc.",
     "items": [
-      "L’agent CTO revisa la feina quan acaba un torn o després d’almenys 15 minuts d’inactivitat. Pot respondre les preguntes tècniques que resolen les instruccions. Gestiona les aprovacions i introdueix les dades secretes a T3 Code.",
+      "L’agent CTO revisa la feina quan acaba un torn o després d’almenys 15 minuts d’inactivitat. Pot respondre les preguntes tècniques que resolen les instruccions. Gestiona les aprovacions i introdueix les dades secretes a T3 Code. Si fusioneu la sol·licitud de canvis, Nessie demana a l’agent que comprovi si el canvi integrat compleix el tiquet. Vosaltres decidiu les despeses i els canvis d’abast.",
       "<strong>Cada desenvolupador l’instal·la i hi inicia la sessió pel seu compte.</strong> Nessie no instal·la T3 Code, no en conté res ni el substitueix.",
       "<strong>Nessie s’hi connecta des de fora, com a aplicació</strong>, i només quan el desenvolupador ho decideix. El desenvolupador aprova la connexió a T3 Code i la pot revocar allà.",
       "<strong>Un fil que Nessie inicia per a un tiquet és un fil normal de T3 Code.</strong> Apareix a les aplicacions de T3 Code al costat dels altres fils del desenvolupador.",
@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev a les aplicacions per a telèfon",
-    "intro": "A les aplicacions del telèfon, obre <strong>Més</strong> i tria <strong>Dev</strong>. S’obre al seu menú (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> i <strong>Preferències de models</strong>, i després els tickets que et necessiten i els tickets en curs), i pots estirar cap avall a qualsevol pantalla per tornar-lo a llegir.",
+    "intro": "Les aplicacions per a iPhone, iPad i Android encara no són disponibles: només les tenen les persones a qui s'ha donat una versió de prova. Dins d'elles, obre <strong>Més</strong> i tria <strong>Dev</strong>. S'obre al seu menú (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> i <strong>Preferències de models</strong>, després els tiquets que et necessiten i els tiquets en curs), i pots estirar cap avall a qualsevol pantalla per tornar-lo a llegir.",
     "items": [
       "<strong>Work</strong>: canvia entre <strong>In progress</strong> i <strong>Done</strong> i obre un tiquet.",
       "Un tiquet: llegeix-ne l’etapa, les sessions de programació i <strong>What happened</strong>, i tria la plataforma o la màquina a <strong>Where it runs</strong>. Quan una sessió t’espera, prem <strong>Answer in T3 Code</strong>.",

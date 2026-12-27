@@ -97,7 +97,7 @@
     ],
     "after": [
       "<strong>Naudas plūsma</strong> rāda ieņēmumus, maksājumus un neto kustību katrā sākotnējā valūtā. Pārvedumi parādās avota ierakstos un nav iekļauti naudas plūsmas kopsummās. Korekcijas tiek skaitītas korekcijas datumā.",
-      "Konvertētās kopsummas izmanto katram ierakstam saglabāto kursu pēc uzskaites datuma un norāda, cik ierakstu izlaists. Poga <strong>Iestatījumi</strong> blakus šim ziņojumam atver <strong>Finanšu iestatījumi</strong> › <strong>Pārskati</strong>, kur varat pievienot trūkstošos kursus."
+      "Pārrēķinātās kopsummas izmanto katram ierakstam saglabāto kursu tā ierakstīšanas datumā un norāda, cik ierakstu izlaists. Lai pievienotu trūkstošos kursus, blakus šim ziņojumam izvēlieties <strong>Finanšu iestatījumi › Pārskati</strong>. iOS un Android lietotnēs izvēlieties pašu ziņojumu."
     ]
   },
   "statements": {
@@ -120,7 +120,7 @@
       "Izpildiet pārbaudes: <strong>Čeki, kas gaida ierakstīšanu</strong>, <strong>Nesaistītās bankas rindas</strong> un <strong>Neierakstīti avoti līdz mēneša beigām</strong>. Izvēlieties rindu, lai atvērtu to, kas vēl palicis.",
       "Izvēlieties <strong>Perioda slēgšana</strong>, ja vēlaties bloķēt mēnesi virsgrāmatā.",
       "Lai iekļautu iesniegšanas apstiprinājumu vai citu pierādījumu, pievienojiet to biļetei šajā komandā, izvēlieties <strong>Saistīt iesniegšanas pierādījumu no biļetes</strong> un izvēlieties failu.",
-      "Ja zem <strong>Pakete valstij</strong> parādās valsts izvēle, izvēlieties valsti vai <strong>Iekšējā pārskatīšana</strong>. Valstu paketes aptver 2026. gada mēnešus.",
+      "Ja zem <strong>Pakete</strong> parādās valsts izvēle, izvēlieties valsti vai <strong>Iekšējā pārskatīšana</strong>. Valstu paketes aptver 2026. gada mēnešus. Jebkuram citam mēnesim lejupielādējiet iekšējās pārskatīšanas paketi.",
       "Ja varat eksportēt algas, atzīmējiet <strong>Iekļaut apstiprinātās algas</strong>, lai tās būtu tajā pašā ZIP failā.",
       "Izvēlieties <strong>Lejupielādēt mēneša ZIP</strong>."
     ],

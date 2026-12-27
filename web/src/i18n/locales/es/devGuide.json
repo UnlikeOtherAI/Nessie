@@ -25,7 +25,7 @@
     "title": "Qué es T3 Code",
     "intro": "T3 Code es una aplicación de código abierto que ejecuta agentes de programación como Claude Code y Codex en la máquina del propio desarrollador. Cada tarea se ejecuta como un hilo: una conversación con un agente de programación en una carpeta de proyecto. T3 Code tiene aplicaciones de escritorio, web y móvil, así que un desarrollador puede seguir y responder sus hilos desde cualquier sitio.",
     "items": [
-      "El agente CTO revisa el trabajo al terminar un turno o tras al menos 15 minutos de inactividad. Puede responder a preguntas técnicas si las instrucciones son suficientes. Gestiona las aprobaciones e introduce tú mismo los datos confidenciales en T3 Code.",
+      "El agente CTO revisa el trabajo al terminar un turno o tras al menos 15 minutos de inactividad. Puede responder a preguntas técnicas si las instrucciones son suficientes. Gestiona las aprobaciones e introduce tú mismo los datos confidenciales en T3 Code. Si fusionas la solicitud de cambios, Nessie pide al agente que compruebe si el cambio integrado cumple lo indicado en el ticket. Tú decides sobre los gastos y los cambios de alcance.",
       "<strong>Cada desarrollador lo instala e inicia sesión por su cuenta.</strong> Nessie no instala T3 Code, no contiene nada de él ni lo sustituye.",
       "<strong>Nessie se conecta a él desde fuera, como una aplicación</strong>, y solo cuando el desarrollador lo decide. El desarrollador aprueba la conexión en T3 Code y puede revocarla allí.",
       "<strong>Un hilo que Nessie inicia para un ticket es un hilo normal de T3 Code.</strong> Aparece en las aplicaciones de T3 Code junto a los demás hilos del desarrollador.",
@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev en las apps para teléfono",
-    "intro": "En las aplicaciones del teléfono, abre <strong>Más</strong> y elige <strong>Dev</strong>. Se abre en su menú (<strong>Trabajo</strong>, <strong>Máquinas</strong>, <strong>Builderella</strong>, <strong>Comprobaciones CI fallidas</strong>, <strong>DeepTest</strong> y <strong>Preferencias de modelos</strong>, y después los tickets que te necesitan y los tickets en curso). Puedes deslizar hacia abajo en cualquier pantalla para volver a leerlo.",
+    "intro": "Las apps de iPhone, iPad y Android todavía no están disponibles: solo tienen una versión de prueba las personas que la han recibido. En ellas, abre <strong>Más</strong> y elige <strong>Dev</strong>. Se abre en su menú (<strong>Trabajo</strong>, <strong>Máquinas</strong>, <strong>Builderella</strong>, <strong>Comprobaciones CI fallidas</strong>, <strong>DeepTest</strong> y <strong>Preferencias de modelos</strong>, y después los tickets que te necesitan y los tickets en curso), y puedes deslizar hacia abajo en cualquier pantalla para volver a verlo.",
     "items": [
       "<strong>Trabajo</strong>: cambia entre <strong>En curso</strong> y <strong>Terminados</strong> y abre un ticket.",
       "Un ticket: lee su etapa, sus sesiones de programación y <strong>Qué ha pasado</strong>, y elige la plataforma o la máquina en <strong>Dónde se ejecuta</strong>. Cuando una sesión te espera, pulsa <strong>Responder en T3 Code</strong>.",

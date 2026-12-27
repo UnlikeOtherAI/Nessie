@@ -37,14 +37,14 @@
     ],
     "steps": [
       "Pilih <strong>Proyek baru</strong>. Jendela proyek baru terbuka di <strong>Di mana kodenya?</strong>",
-      "Biarkan <strong>Server Git lain</strong> terpilih. Pilihan ini bekerja dengan repositori apa pun yang dapat Anda jangkau dengan alamat dan token, termasuk repositori di GitHub dan GitLab. Pilihan GitHub dan GitLab menyatakan bahwa tidak ada akun yang terhubung.",
+      "Pilih lokasi repositori: <strong>GitHub</strong>, <strong>GitLab</strong> atau <strong>Server Git lain</strong>. Ketiganya dibaca dengan cara yang sama, dengan alamat dan token.",
       "Masukkan <strong>Alamat repositori</strong> (alamat yang akan Anda clone), <strong>Token akses hanya-baca</strong> yang dapat membaca repositori itu saja, dan <strong>Cabang</strong>. Pilih <strong>Lanjutkan</strong>.",
       "Centang pernyataan bahwa organisasi Anda memiliki repositori itu, atau memiliki izin tertulis dari pemiliknya untuk mengujinya. Nama Anda yang sudah diverifikasi dan tanggalnya dicatat bersamanya. Pilih <strong>Lanjutkan</strong>.",
       "Beri proyek <strong>Nama proyek</strong>, tambahkan <strong>Orang yang dapat membukanya</strong>, dan pilih <strong>Buat proyek</strong>.",
       "Pilih <strong>Buka proyek</strong>."
     ],
     "after": [
-      "Membuat proyek juga mencoba memulai tinjauan pertamanya. Jika proyek masih menyatakan <strong>Belum ditinjau</strong>, pilih <strong>Mulai tinjauan</strong>."
+      "Membuat proyek juga memulai tinjauan pertamanya. Jika langkah terakhir mengatakan bahwa tinjauan tidak dapat dimulai, buka proyek dan pilih tombol yang disebutkan: <strong>Mulai tinjauan</strong> atau <strong>Tinjau lagi</strong>."
     ]
   },
   "review": {
@@ -59,11 +59,39 @@
       "Halaman beranda DeepTest memiliki tab <strong>Proyek</strong> yang mencantumkan setiap proyek keamanan beserta tinjauan terbarunya, berapa banyak repositori yang diperiksa, dan temuan yang masih terbuka."
     ]
   },
+  "tracks": {
+    "title": "Pilih apa yang ditinjau",
+    "text": [
+      "Satu tinjauan menjalankan hingga tiga jalur secara bersamaan. Pilih jalurnya saat membuat proyek atau memulai tinjauan."
+    ],
+    "steps": [
+      "Pilih <strong>Mulai tinjauan</strong> atau <strong>Tinjau lagi</strong>, centang jalurnya di bawah <strong>Jalur tinjauan</strong>, lalu mulai tinjauan.",
+      "Untuk memeriksa perubahan saja, pilih <strong>Tinjauan sebagian</strong> dan masukkan commit atau cabang pembandingnya.",
+      "Setiap jalur punya kartunya sendiri dengan kemajuan dan temuannya. <strong>Jeda</strong>, <strong>Lanjutkan</strong>, <strong>Coba lagi</strong>, dan <strong>Batalkan</strong> hanya berlaku untuk jalur itu."
+    ],
+    "terms": [
+      {
+        "term": "Tinjauan keamanan",
+        "meaning": "Membaca kode untuk mencari kelemahan dan pemeriksaan yang tidak ada."
+      },
+      {
+        "term": "Arsitektur",
+        "meaning": "Membaca bagaimana bagian-bagian sistem saling terhubung dan apa yang bergantung pada apa."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Menyerang sistem yang sedang berjalan untuk melihat apa yang jebol. Jalur ini hanya berjalan di tempat DeepTest disiapkan untuknya, dan hanya terhadap target yang tercakup dalam aturan yang disetujui. Jika tidak, jalur ini gagal dan menyebutkan alasannya."
+      }
+    ],
+    "after": [
+      "Selama halaman menampilkan <strong>Langsung</strong>, kemajuan dan temuan baru muncul seketika. Untuk saat ini, jalur, kemajuan langsung, dan laporan hanya ada di aplikasi web."
+    ]
+  },
   "findings": {
     "title": "Membaca temuan",
     "steps": [
       "Buka proyek dan pilih <strong>Temuan</strong>. Setiap baris memiliki tingkat keparahan, temuannya, seberapa yakin DeepTest, dan tiketnya.",
-      "Pilih sebuah temuan. Halaman dimulai dengan apa yang salah, lalu <strong>Di mana</strong>, <strong>Ditemukan</strong>, dan <strong>Aturan yang dilanggar</strong>.",
+      "Pilih temuan. Halaman dimulai dengan apa yang salah, lalu <strong>Di mana</strong>, <strong>Perbaiki sebelum</strong>, <strong>Ditemukan</strong> dan <strong>Aturan yang dilanggar</strong>.",
       "Baca <strong>Yang ditemukan DeepTest</strong> dan <strong>Bukti</strong>, yaitu kode tempat temuan itu bersandar. Di sana disebutkan apakah kode cocok dengan commit yang ditinjau atau tidak dapat dibandingkan dengannya.",
       "Baca <strong>Mengapa ini penting</strong> dan <strong>Cara memperbaikinya</strong>.",
       "Periksa <strong>Pendapat kedua</strong>. Temuan di bawah Tinggi tidak dikirim ke peninjau kedua."
@@ -71,19 +99,19 @@
     "terms": [
       {
         "term": "Kritis",
-        "meaning": "Siapa pun dapat memakainya sekarang untuk menjangkau data atau uang."
+        "meaning": "Siapa pun kini dapat memakainya untuk menjangkau data atau uang. Perbaiki dalam 48 jam."
       },
       {
         "term": "Tinggi",
-        "meaning": "Kelemahan serius yang memerlukan akses atau keahlian tertentu untuk dipakai."
+        "meaning": "Kelemahan serius yang memerlukan sebagian akses atau keahlian untuk dipakai. Perbaiki dalam 7 hari."
       },
       {
         "term": "Sedang",
-        "meaning": "Kerusakan terbatas, atau sulit dijangkau."
+        "meaning": "Kerusakan terbatas, atau sulit dijangkau. Perbaiki dalam 30 hari."
       },
       {
         "term": "Rendah",
-        "meaning": "Melemahkan sebuah perlindungan tanpa membuka jalan masuk."
+        "meaning": "Melemahkan suatu perlindungan tanpa membuka jalan masuk. Perbaiki dalam kuartal berikutnya."
       },
       {
         "term": "Dikonfirmasi",
@@ -110,7 +138,7 @@
       "Nanti, pilih <strong>Buka tiket</strong> pada temuan yang sama untuk kembali ke sana."
     ],
     "after": [
-      "Kolom tiket menampilkan <strong>Akan dikerjakan</strong>, <strong>Sedang dikerjakan</strong> atau <strong>Diperbaiki, belum diperiksa ulang</strong>."
+      "Kolom tiket menampilkan <strong>Belum ada tiket</strong> sampai saat itu, dan sesudahnya <strong>Akan dikerjakan</strong>, <strong>Sedang dikerjakan</strong> atau <strong>Diperbaiki, belum diperiksa ulang</strong>."
     ]
   },
   "coverage": {
@@ -120,6 +148,17 @@
       "Baca <strong>Berkas</strong>. <strong>Diperiksa</strong> adalah berkas sumber yang diterapkan setiap aturan, <strong>Dibaca untuk konteks</strong> mencakup konfigurasi, dokumentasi, dan pengujian, dan <strong>Dikecualikan</strong> mencakup dependensi, kode yang dihasilkan, gambar, dan berkas lain yang tidak perlu ditinjau.",
       "Baca <strong>Aturan</strong>. Untuk setiap aturan, ditampilkan jumlah tempat yang diperiksa, lulus, gagal, dan belum diputuskan.",
       "Baca <strong>Apa yang tidak bisa disampaikan tinjauan ini</strong> sebelum Anda menganggap hasil yang bersih sebagai bukti."
+    ]
+  },
+  "reports": {
+    "title": "Dapatkan laporan",
+    "steps": [
+      "Buka proyek dan pilih <strong>Laporan</strong>. DeepTest membuat laporan HTML dan JSON setiap kali sebuah jalur selesai.",
+      "Untuk membuat laporan lain, pilih jalur dan format (HTML, JSON, Markdown, atau PDF), lalu <strong>Buat laporan</strong>.",
+      "Ketika tertulis <strong>Siap</strong>, pilih <strong>Lihat</strong> untuk membacanya atau <strong>Unduh</strong> untuk menyimpannya. PDF hanya bisa diunduh."
+    ],
+    "after": [
+      "Laporan memuat titik lemah yang sama dengan temuan, jadi bagikan dengan kehati-hatian yang sama."
     ]
   },
   "people": {
@@ -150,12 +189,16 @@
         "meaning": "Sebuah tinjauan sedang berjalan."
       },
       {
+        "term": "Dijeda",
+        "meaning": "Seseorang menjeda tinjauan. <strong>Lanjutkan</strong> meneruskannya."
+      },
+      {
         "term": "Selesai",
         "meaning": "Tinjauan terbaru sudah selesai."
       },
       {
         "term": "Membutuhkan Anda",
-        "meaning": "Tinjauan berhenti dan memerlukan sesuatu dari Anda, misalnya akses baru ke repositori."
+        "meaning": "Beberapa pemeriksaan tidak dapat diselesaikan. <strong>Coba lagi</strong> mengulanginya."
       },
       {
         "term": "Dihentikan",

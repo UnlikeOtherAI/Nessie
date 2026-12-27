@@ -1,27 +1,36 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { AppState, Platform } from 'react-native'
-import { clearDrawingCache } from '../core/services/drawing/service'
-import { clearHelpWordsCache } from '../core/services/help-words'
+import { onAndroidMemoryTrim } from '../components/AndroidPages'
 import { releaseDictationEngine } from './local-dictation'
 
-/** Drops JS caches and off-screen grants on iOS memory warnings and backgrounding. */
+/**
+ * Releases JS-held engines, offline renderers, help caches, and hidden screen
+ * layers when iOS sends `memoryWarning` or Android sends `onTrimMemory`.
+ */
 export const useNativeMemoryWarning = (onTrim?: () => void): void => {
+  const callback = useRef(onTrim)
+  callback.current = onTrim
+
   useEffect(() => {
-    if (Platform.OS !== 'ios') return undefined
-    const warning = AppState.addEventListener('memoryWarning', () => {
-      clearDrawingCache()
-      clearHelpWordsCache()
-      onTrim?.()
-      void releaseDictationEngine()
-    })
-    const state = AppState.addEventListener('change', next => {
-      if (next !== 'background') return
-      clearDrawingCache()
-      clearHelpWordsCache()
-    })
-    return () => {
-      warning.remove()
-      state.remove()
+    if (Platform.OS === 'ios') {
+      const subscription = AppState.addEventListener('memoryWarning', () => {
+        void releaseDictationEngine()
+        callback.current?.()
+      })
+      return () => subscription.remove()
     }
-  }, [onTrim])
+    if (Platform.OS === 'android') {
+      return onAndroidMemoryTrim(() => {
+        void releaseDictationEngine()
+        const { releaseClientRenderer } = require('./android-client-renderer.android') as
+          typeof import('./android-client-renderer.android')
+        releaseClientRenderer()
+        const { releaseHelpCatalogCache } = require('../core/services/help-words.android') as
+          typeof import('../core/services/help-words.android')
+        releaseHelpCatalogCache()
+        callback.current?.()
+      })
+    }
+    return undefined
+  }, [])
 }

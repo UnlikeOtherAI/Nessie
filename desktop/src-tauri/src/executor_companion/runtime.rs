@@ -11,6 +11,7 @@ use std::{
 
 use serde::Serialize;
 use tauri::{AppHandle, Manager};
+use crate::native_i18n::reader_text;
 use crate::telemetry::capture_fault;
 use sentry::Level;
 
@@ -25,6 +26,8 @@ pub(super) mod menu_bar;
 /// The Win32 process-handle probe behind `daemon_is_live` on Windows.
 #[cfg(windows)]
 mod windows_process;
+mod resume;
+mod start;
 
 use availability::{classify_availability, virtualization_available};
 use integrity::{verified_runtime_directory, VerifiedRuntime};
@@ -33,6 +36,9 @@ pub(super) use local_pairing::{
     forget_local_pairing, has_deeptest_native_grant, local_policy_summary,
 };
 
+pub use resume::resume_daemons;
+pub(super) use resume::forget_running;
+pub(super) use start::{start_daemon, StartedBy};
 pub use availability::{CompanionAvailability, ExecutorCompanionAvailability, MenuBarCompanion};
 
 const EXECUTOR_DIRECTORY: &str = "executors";
@@ -103,13 +109,13 @@ pub struct ExecutorCompanionStatus {
 }
 
 pub(super) fn executor_state_dir(app: &AppHandle, executor_id: &str) -> Result<PathBuf, String> {
-    super::identifier(executor_id, "executor id")?;
+    super::identifier(executor_id, "computerIdMalformed")?;
     let state_dir = companion_root(app)?.join(executor_id);
     if state_dir.exists() {
         let metadata = fs::symlink_metadata(&state_dir)
-            .map_err(|_| "Nessie Desktop could not verify executor state.".to_owned())?;
+            .map_err(|_| reader_text("computerStateUnverified"))?;
         if metadata.file_type().is_symlink() || !metadata.is_dir() {
-            return Err("Nessie Desktop executor state must be an ordinary directory.".to_owned());
+            return Err(reader_text("computerStorageNotFolder"));
         }
     }
     Ok(state_dir)
@@ -128,20 +134,20 @@ pub(super) fn companion_root(app: &AppHandle) -> Result<PathBuf, String> {
     let root = app
         .path()
         .app_data_dir()
-        .map_err(|_| "Nessie Desktop could not resolve its private application-data directory.".to_owned())?
+        .map_err(|_| reader_text("computerStorageUnresolved"))?
         .join(EXECUTOR_DIRECTORY);
     fs::create_dir_all(&root)
-        .map_err(|_| "Nessie Desktop could not create its private executor directory.".to_owned())?;
+        .map_err(|_| reader_text("computerStorageCreateFailed"))?;
     let metadata = fs::symlink_metadata(&root)
-        .map_err(|_| "Nessie Desktop could not verify its private executor directory.".to_owned())?;
+        .map_err(|_| reader_text("computerStorageCheckFailed"))?;
     if metadata.file_type().is_symlink() || !metadata.is_dir() {
-        return Err("Nessie Desktop executor storage must be an ordinary directory.".to_owned());
+        return Err(reader_text("computerStorageNotFolder"));
     }
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
         fs::set_permissions(&root, fs::Permissions::from_mode(0o700))
-            .map_err(|_| "Nessie Desktop could not secure its private executor directory.".to_owned())?;
+            .map_err(|_| reader_text("computerStorageSecureFailed"))?;
     }
     Ok(root)
 }
@@ -187,11 +193,11 @@ pub(crate) fn executor_command(app: &AppHandle) -> Result<Command, String> {
         use std::os::unix::fs::PermissionsExt;
         let metadata = fs::metadata(&node).map_err(|_| {
             capture_fault("executor_runtime", "verify", "missing", Level::Warning);
-            "Nessie Desktop's packaged executor runtime is unavailable.".to_owned()
+            reader_text("computerPackagedUnavailable")
         })?;
         if metadata.permissions().mode() & 0o111 == 0 {
             capture_fault("executor_runtime", "verify", "not_executable", Level::Warning);
-            return Err("Nessie Desktop's packaged executor runtime is not executable.".to_owned());
+            return Err(reader_text("computerPackagedNotRunnable"));
         }
     }
     let mut command = Command::new(node);
@@ -241,7 +247,7 @@ pub(super) fn run_pair(
     let mut child = command
         .spawn()
         .inspect_err(|_| capture_fault("code_pairing", "run", "spawn", Level::Error))
-        .map_err(|_| "Nessie Desktop could not start its packaged executor companion.".to_owned())?;
+        .map_err(|_| reader_text("computerStartFailed"))?;
     let input_written = child.stdin.take().is_some_and(|mut pipe| pipe.write_all(&input).is_ok());
     if !input_written {
         capture_fault("code_pairing", "run", "input", Level::Error);
@@ -251,42 +257,17 @@ pub(super) fn run_pair(
     }
     if !child.wait()
         .inspect_err(|_| capture_fault("code_pairing", "run", "wait", Level::Error))
-        .map_err(|_| "Nessie Desktop could not wait for executor pairing.".to_owned())?
+        .map_err(|_| reader_text("computerPairWaitFailed"))?
         .success()
     {
-        return Err("Nessie executor pairing was rejected. No pairing output was retained.".to_owned());
+        return Err("Nessie did not accept this computer. Try connecting it again.".to_owned());
     }
     Ok(())
 }
 
-
-pub(super) fn claim_connection(app: &AppHandle, state_dir: &Path) -> Result<(), String> {
-    let mut command = executor_command(app)?;
-    command.args(["connect", "--state-dir"]);
-    command.arg(state_dir);
-    if command.status()
-        .inspect_err(|_| capture_fault("executor_daemon", "connect", "launch", Level::Error))
-        .map_err(|_| "Nessie Desktop could not verify the executor pairing.".to_owned())?
-        .success()
-    { Ok(()) } else { Err("Confirm this executor's fingerprint in Nessie before starting its daemon.".to_owned()) }
-}
-
-fn start_child(app: &AppHandle, state_dir: &Path) -> Result<ManagedExecutorDaemon, String> {
-    let mut command = executor_command(app)?;
-    command.args(["serve", "--parent-liveness-stdin", "--state-dir"]);
-    command.arg(state_dir);
-    command.stdin(Stdio::piped());
-    let mut child = command.spawn()
-        .inspect_err(|_| capture_fault("executor_daemon", "start", "spawn", Level::Error))
-        .map_err(|_| "Nessie Desktop could not start the executor daemon.".to_owned())?;
-    let parent_liveness = child.stdin.take()
-        .ok_or_else(|| "Nessie Desktop could not supervise the executor daemon.".to_owned())?;
-    Ok(ManagedExecutorDaemon { child, parent_liveness: Some(parent_liveness), stopping: false })
-}
-
 fn child_status(children: &mut BTreeMap<String, ManagedExecutorDaemon>, executor_id: &str) -> Result<&'static str, String> {
     let Some(daemon) = children.get_mut(executor_id) else { return Ok("stopped"); };
-    match daemon.poll().map_err(|_| "Nessie Desktop could not inspect the executor daemon.".to_owned())? {
+    match daemon.poll().map_err(|_| reader_text("computerInspectFailed"))? {
         Some(status) => {
             daemon.report_exit(status);
             children.remove(executor_id);
@@ -353,7 +334,7 @@ pub(super) fn daemon_status(
     state: &ExecutorCompanionState, executor_id: &str, state_dir: &Path,
 ) -> Result<&'static str, String> {
     let mut children = state.children.lock()
-        .map_err(|_| "Nessie Desktop executor state is unavailable.".to_owned())?;
+        .map_err(|_| reader_text("computerStateUnavailable"))?;
     let local_status = child_status(&mut children, executor_id)?;
     if local_status == "stopped" && unowned_daemon_is_stopping(state_dir) {
         Ok("stopping")
@@ -378,33 +359,6 @@ pub(super) fn menu_bar_supervises_this_mac(
     ))
 }
 
-pub(super) fn start_daemon(
-    app: &AppHandle, state: &ExecutorCompanionState, executor_id: &str,
-) -> Result<&'static str, String> {
-    let state_dir = executor_state_dir(app, executor_id)?;
-    if !has_executor_state(&state_dir) {
-        return Err("This executor has not been paired on this Nessie Desktop device.".to_owned());
-    }
-    let mut children = state.children.lock()
-        .map_err(|_| "Nessie Desktop executor state is unavailable.".to_owned())?;
-    let status = child_status(&mut children, executor_id)?;
-    if status == "running" { return Ok("running"); }
-    if status == "stopping" || unowned_daemon_is_stopping(&state_dir) {
-        return Err("The prior local daemon is still tearing down. Wait for it to finish before starting again.".to_owned());
-    }
-    drop(children);
-    claim_connection(app, &state_dir)?;
-    let mut children = state.children.lock()
-        .map_err(|_| "Nessie Desktop executor state is unavailable.".to_owned())?;
-    let status = child_status(&mut children, executor_id)?;
-    if status == "running" { return Ok("running"); }
-    if status == "stopping" || unowned_daemon_is_stopping(&state_dir) {
-        return Err("The prior local daemon is still tearing down. Wait for it to finish before starting again.".to_owned());
-    }
-    children.insert(executor_id.to_owned(), start_child(app, &state_dir)?);
-    Ok("running")
-}
-
 /// Asks the daemon to stop, the way this host has of asking. Unix sends
 /// `SIGTERM`; Windows has no signals, so the stop is closing the parent-liveness
 /// pipe the daemon already watches (`waitForExecutorDaemonShutdown`). Neither
@@ -415,7 +369,7 @@ fn signal_stop(daemon: &mut ManagedExecutorDaemon) -> Result<(), String> {
     {
         if unsafe { libc::kill(daemon.child.id() as libc::pid_t, libc::SIGTERM) } != 0 {
             capture_fault("executor_daemon", "stop", "signal", Level::Warning);
-            return Err("Nessie Desktop could not request a safe executor shutdown.".to_owned());
+            return Err(reader_text("computerStopRequestFailed"));
         }
         Ok(())
     }
@@ -429,7 +383,7 @@ fn signal_stop(daemon: &mut ManagedExecutorDaemon) -> Result<(), String> {
     #[cfg(not(any(unix, windows)))]
     {
         let _ = daemon;
-        Err("Nessie Desktop executor shutdown is not supported on this platform.".to_owned())
+        Err(reader_text("computerStopUnsupported"))
     }
 }
 
@@ -437,11 +391,11 @@ pub(super) fn stop_daemon(state: &ExecutorCompanionState, executor_id: &str) -> 
     let mut children = state.children.lock()
         .map_err(|_| {
             capture_fault("executor_daemon", "stop", "state", Level::Error);
-            "Nessie Desktop executor state is unavailable.".to_owned()
+            reader_text("computerStateUnavailable")
         })?;
     let Some(daemon) = children.get_mut(executor_id) else { return Ok("stopped"); };
     if let Some(status) = daemon.poll()
-        .map_err(|_| "Nessie Desktop could not inspect the executor daemon.".to_owned())?
+        .map_err(|_| reader_text("computerInspectFailed"))?
     {
         daemon.report_exit(status);
         children.remove(executor_id);
@@ -454,7 +408,7 @@ pub(super) fn stop_daemon(state: &ExecutorCompanionState, executor_id: &str) -> 
     let deadline = Instant::now() + STOP_TIMEOUT;
     while Instant::now() < deadline {
         if daemon.poll()
-            .map_err(|_| "Nessie Desktop could not inspect the executor daemon.".to_owned())?
+            .map_err(|_| reader_text("computerInspectFailed"))?
             .is_some()
         {
             children.remove(executor_id);
@@ -463,7 +417,7 @@ pub(super) fn stop_daemon(state: &ExecutorCompanionState, executor_id: &str) -> 
         sleep(Duration::from_millis(50));
     }
     capture_fault("executor_daemon", "stop", "timeout", Level::Warning);
-    Err("The executor is still stopping. Nessie Desktop will not force-kill a sandbox daemon.".to_owned())
+    Err(reader_text("computerStopPending"))
 }
 
 pub fn shutdown(state: &ExecutorCompanionState) {

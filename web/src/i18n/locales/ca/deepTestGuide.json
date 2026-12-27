@@ -37,14 +37,14 @@
     ],
     "steps": [
       "Tria <strong>Projecte nou</strong>. La finestra de projecte nou s’obre a <strong>On és el codi?</strong>",
-      "Deixa seleccionat <strong>Un altre servidor Git</strong>. Funciona amb qualsevol repositori al qual puguis arribar amb una adreça i un testimoni, incloent-hi repositoris de GitHub i GitLab. Les opcions de GitHub i GitLab indiquen que no hi ha cap compte connectat.",
+      "Tria on és el repositori: <strong>GitHub</strong>, <strong>GitLab</strong> o <strong>Un altre servidor Git</strong>. Els tres es llegeixen igual, amb una adreça i un token.",
       "Escriu l’<strong>Adreça del repositori</strong> (l’adreça des de la qual faries el clonat), un <strong>Testimoni d’accés de només lectura</strong> que pugui llegir aquell repositori, i la <strong>Branca</strong>. Tria <strong>Continua</strong>.",
       "Marca la declaració que la teva organització és propietària del repositori, o té el permís escrit del seu propietari per fer-hi proves. El teu nom verificat i la data es registren amb ella. Tria <strong>Continua</strong>.",
       "Posa al projecte un <strong>Nom del projecte</strong>, afegeix les <strong>Persones que el poden obrir</strong> i tria <strong>Crea el projecte</strong>.",
       "Tria <strong>Obre el projecte</strong>."
     ],
     "after": [
-      "En crear el projecte també s’intenta iniciar la primera revisió. Si el projecte encara diu <strong>Encara no revisat</strong>, tria <strong>Inicia una revisió</strong>."
+      "En crear el projecte també s’inicia la primera revisió. Si l’últim pas diu que no s’ha pogut iniciar la revisió, obre el projecte i tria el botó que indica: <strong>Inicia una revisió</strong> o <strong>Torna a revisar</strong>."
     ]
   },
   "review": {
@@ -59,11 +59,39 @@
       "La pàgina d’inici de DeepTest té una pestanya <strong>Projectes</strong> que enumera cada projecte de seguretat amb la seva revisió més recent, quant del repositori s’ha revisat i les troballes obertes."
     ]
   },
+  "tracks": {
+    "title": "Tria què es revisa",
+    "text": [
+      "Una revisió executa fins a tres pistes alhora. Tria-les en crear un projecte o en iniciar una revisió."
+    ],
+    "steps": [
+      "Tria <strong>Inicia una revisió</strong> o <strong>Torna a revisar</strong>, marca les pistes a <strong>Pistes de revisió</strong> i inicia la revisió.",
+      "Per revisar només el que ha canviat, tria <strong>Revisió parcial</strong> i indica el commit o la branca amb què comparar.",
+      "Cada pista té la seva pròpia targeta amb el progrés i les troballes. <strong>Posa en pausa</strong>, <strong>Reprèn</strong>, <strong>Torna-ho a provar</strong> i <strong>Cancel·la</strong> només afecten aquella pista."
+    ],
+    "terms": [
+      {
+        "term": "Revisió de seguretat",
+        "meaning": "Llegeix el codi per trobar-hi debilitats i comprovacions que falten."
+      },
+      {
+        "term": "Arquitectura",
+        "meaning": "Llegeix com encaixen les parts del sistema i què depèn de què."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Ataca un sistema en marxa per veure què cedeix. Només funciona on el DeepTest s’ha configurat per fer-ho i només contra objectius que cobreixen les seves regles aprovades. Si no, la pista falla i diu per què."
+      }
+    ],
+    "after": [
+      "Mentre la pàgina digui <strong>En directe</strong>, el progrés i les troballes noves apareixen a l’instant. De moment, les pistes, el progrés en directe i els informes només són a l’aplicació web."
+    ]
+  },
   "findings": {
     "title": "Llegeix les troballes",
     "steps": [
       "Obre el projecte i tria <strong>Troballes</strong>. Cada fila té una gravetat, la troballa, el grau de confiança de DeepTest i el seu tiquet.",
-      "Tria una troballa. La pàgina comença amb què està malament, i després <strong>On</strong>, <strong>Trobat</strong> i <strong>Regla incomplerta</strong>.",
+      "Tria una troballa. La pàgina comença amb el que és incorrecte, després <strong>On</strong>, <strong>Corregir abans de</strong>, <strong>Trobada</strong> i <strong>Regla incomplerta</strong>.",
       "Llegeix <strong>Què ha trobat DeepTest</strong> i <strong>Evidència</strong>, el codi en què es basa la troballa. Indica si el codi coincideix amb el commit revisat o si no s’ha pogut comparar amb ell.",
       "Llegeix <strong>Per què importa</strong> i <strong>Com corregir-ho</strong>.",
       "Revisa la <strong>Segona opinió</strong>. Les troballes per sota d’Alt no s’envien a un segon revisor."
@@ -71,19 +99,19 @@
     "terms": [
       {
         "term": "Crític",
-        "meaning": "Qualsevol pot fer-la servir ara per arribar a dades o diners."
+        "meaning": "Qualsevol pot fer-la servir ara per arribar a dades o diners. Corregeix-la en 48 hores."
       },
       {
         "term": "Alta",
-        "meaning": "Una debilitat greu que requereix alguna mena d’accés o habilitat per fer-la servir."
+        "meaning": "Una debilitat greu que requereix algun accés o habilitat per explotar-la. Corregeix-la en 7 dies."
       },
       {
         "term": "Mitjana",
-        "meaning": "Dany limitat, o difícil d’assolir."
+        "meaning": "Dany limitat, o difícil d'assolir. Corregeix-la en 30 dies."
       },
       {
         "term": "Baixa",
-        "meaning": "Debilita una protecció sense obrir cap via d’entrada."
+        "meaning": "Debilita una protecció sense obrir cap via d'entrada. Corregeix-la dins del següent trimestre."
       },
       {
         "term": "Confirmat",
@@ -110,7 +138,7 @@
       "Més tard, tria <strong>Obre el tiquet</strong> a la mateixa troballa per tornar-hi."
     ],
     "after": [
-      "La columna de tiquets mostra <strong>Per fer</strong>, <strong>En curs</strong> o <strong>Corregit, sense revisar</strong>."
+      "La columna de tiquets mostra <strong>Encara no hi ha tiquet</strong> fins aleshores, i després <strong>Per fer</strong>, <strong>En curs</strong> o <strong>Corregit, pendent de revisar</strong>."
     ]
   },
   "coverage": {
@@ -120,6 +148,17 @@
       "Llegeix <strong>Fitxers</strong>. Els fitxers <strong>Revisats</strong> són fitxers de codi font als quals s’ha aplicat cada regla, <strong>Llegit com a context</strong> inclou la configuració, la documentació i les proves, i <strong>Fora de la llista</strong> inclou les dependències, el codi generat, les imatges i altres fitxers sense res a revisar.",
       "Llegeix <strong>Regles</strong>. Per a cada regla mostra els llocs revisats, superats, fallits i encara sense decidir.",
       "Llegeix <strong>Què no pot dir-te aquesta revisió</strong> abans de considerar un resultat net com a prova."
+    ]
+  },
+  "reports": {
+    "title": "Obtén un informe",
+    "steps": [
+      "Obre el projecte i tria <strong>Informes</strong>. El DeepTest crea un informe HTML i un de JSON cada vegada que acaba una pista.",
+      "Per crear-ne un altre, tria una pista i un format (HTML, JSON, Markdown o PDF) i després <strong>Genera un informe</strong>.",
+      "Quan digui <strong>A punt</strong>, tria <strong>Mostra</strong> per llegir-lo o <strong>Baixa</strong> per desar-lo. Un PDF només es pot baixar."
+    ],
+    "after": [
+      "Un informe recull els mateixos punts febles que les troballes, així que comparteix-lo amb la mateixa cura."
     ]
   },
   "people": {
@@ -150,12 +189,16 @@
         "meaning": "Hi ha una revisió en marxa."
       },
       {
+        "term": "En pausa",
+        "meaning": "Algú ha posat la revisió en pausa. <strong>Reprèn</strong> la continua."
+      },
+      {
         "term": "Acabada",
         "meaning": "La revisió més recent ha acabat."
       },
       {
         "term": "Et necessita",
-        "meaning": "La revisió s’ha aturat i necessita alguna cosa de tu, per exemple un accés nou al repositori."
+        "meaning": "Algunes comprovacions no s’han pogut acabar. <strong>Torna-ho a provar</strong> les repeteix."
       },
       {
         "term": "Aturada",

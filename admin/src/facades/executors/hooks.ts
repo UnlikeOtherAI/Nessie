@@ -7,7 +7,7 @@ import {
   ExecutorAvailabilityResponseSchema,
   ExecutorRunLaunchResponseSchema,
   ExecutorWorkspaceReviewRecordResponseSchema,
-  ExecutorWorkspacePromotionRecordResponseSchema,
+  ExecutorWorkspacePromotionReviewSchema,
   OriginatingExecutorWorkspaceReviewRecordResponseSchema,
   PreparedExecutorWorkspacePromotionResponseSchema,
   PreparedExecutorAccessChangeResponseSchema,
@@ -89,9 +89,10 @@ export const useMyExecutorWorkspaceReviews = () =>
 
 export const useExecutorWorkspacePromotion = (promotionId?: string) =>
   useApiQuery({
-    keepPrevious: true,
+    // Each token applies one exact draft; a previous promotion cannot stand in.
+    placeholderData: undefined,
     queryKey: executorKeys.workspacePromotion(promotionId),
-    queryFn: async (apiClient) => ExecutorWorkspacePromotionRecordResponseSchema.parse(
+    queryFn: async (apiClient) => ExecutorWorkspacePromotionReviewSchema.parse(
       await apiClient.get(`/api/v1/executors/executor-workspace-promotions/${promotionId}`),
     ),
     enabled: Boolean(promotionId),
@@ -163,11 +164,19 @@ export const usePrepareExecutorWorkspacePromotion = () =>
 export const useConfirmExecutorWorkspacePromotion = () =>
   useApiMutation({
     invalidate: [executorKeys.all],
-    mutationFn: (apiClient, input: { confirmationToken: string; currentPassword: string; promotionId: string }) =>
-      apiClient.post(`/api/v1/executors/executor-workspace-promotions/${input.promotionId}/confirm`, {
-        confirmationToken: input.confirmationToken,
-        currentPassword: input.currentPassword,
-      }),
+    mutationFn: (
+      apiClient,
+      input: {
+        confirmationToken: string
+        currentPassword?: string
+        promotionId: string
+        ssoVerification?: ExecutorSsoVerification
+      },
+    ) => apiClient.post(`/api/v1/executors/executor-workspace-promotions/${input.promotionId}/confirm`, {
+      confirmationToken: input.confirmationToken,
+      ...(input.currentPassword ? { currentPassword: input.currentPassword } : {}),
+      ...(input.ssoVerification ? { ssoVerification: input.ssoVerification } : {}),
+    }),
   })
 
 export const useRejectExecutorWorkspacePromotion = () =>
@@ -211,12 +220,18 @@ export const useConfirmExecutorAccessChange = () =>
     }),
   })
 
+/** The prepared change a sign-in code is asked for. */
+export type ExecutorVerificationTarget = { accessChangeId: string } | { promotionId: string }
+
+const verificationPath = (target: ExecutorVerificationTarget): string => 'promotionId' in target
+  ? `/api/v1/executors/executor-workspace-promotions/${target.promotionId}/verification`
+  : `/api/v1/executors/executor-access-changes/${target.accessChangeId}/verification`
+
 export const useStartExecutorVerification = () =>
   useApiMutation({
-    mutationFn: async (apiClient, input: { accessChangeId: string; confirmationToken: string }) =>
+    mutationFn: async (apiClient, input: { confirmationToken: string; target: ExecutorVerificationTarget }) =>
       ExecutorVerificationChallengeSchema.parse(await apiClient.post(
-        `/api/v1/executors/executor-access-changes/${input.accessChangeId}/verification`,
-        { confirmationToken: input.confirmationToken },
+        verificationPath(input.target), { confirmationToken: input.confirmationToken },
       )),
   })
 

@@ -16,7 +16,17 @@ internal enum class DocsDesignKind(val id: String, val title: String) {
 }
 
 /** Where a new design goes, and the names that are taken there. */
-internal class DocsDesignPlace(val spaceId: String, val parentId: String?, val taken: Set<String>)
+internal class DocsDesignPlace(val spaceId: String, val parentId: String?, val taken: Set<String>) {
+    companion object {
+        /** The person's own documents, made on first use, with the names already taken at the top of them. */
+        suspend fun own(session: PageSession): DocsDesignPlace {
+            val space = session.post("/api/v1/knowledge/my-docs", JSONObject()).text("spaceId")
+            check(space.isNotEmpty())
+            val top = DocsApi.pages(session, space).filter { it.parentId.isEmpty() }
+            return DocsDesignPlace(space, null, top.mapTo(mutableSetOf()) { it.title })
+        }
+    }
+}
 
 internal class DocsDesignWish(
     val kind: DocsDesignKind,

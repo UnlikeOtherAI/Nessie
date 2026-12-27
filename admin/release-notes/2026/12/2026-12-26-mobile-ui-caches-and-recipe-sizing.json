@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Enable persistent caches for mobile-ui recipes and right-size over-reserved Builderella jobs",
+  "changes": [
+    "Added persistent Builderella workspace caches to all four recipes in packages/mobile-ui/builderella.toml (iOS DerivedData via NESSIE_UI_DERIVED_DATA, React Native node_modules, Expo gallery node_modules, and Compose Gradle cache).",
+    "Right-sized over-reserved CPU and memory reservations in builderella.toml for mobile-ui, mobile-check, mobile-android-emulator-app, admin-build, admin-typecheck, admin-unit-test, and api-build based on 500-job fleet peak telemetry. This is an internal build-infrastructure change with no effect on app use."
+  ]
+}

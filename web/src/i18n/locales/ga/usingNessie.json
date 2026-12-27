@@ -51,6 +51,7 @@
     "phoneApps": {
       "title": "Na haipeanna fóin",
       "items": [
+        "Níl aipeanna iPhone, iPad agus Android amuigh fós: níl ach daoine a fuair leagan tástála acu in ann iad a úsáid.",
         "Tar éis an nuashonraithe go dtí na haipeanna fóin nua, síníonn gach duine isteach uair amháin eile. Síníonn scriosadh agus athshuiteáil aipe amach thú freisin.",
         "Coinníonn fón amháin suas le sé chuntas; cuir leo agus athraigh iad i roghchlár an chuntais. Nuair a shíníonn tú amach baintear sonraí sábháilte agus fógraí an chuntais sin den fhón.",
         "Coinníonn na haipeanna cóip de chomhráite, tionscadail, ticéid, doiciméid, táblaí, deaiseanna, liostaí cliant agus Teaghlach, ionas go n-osclaíonn scáileáin láithreach agus go nuashonraítear ansin iad.",
@@ -98,7 +99,7 @@
         },
         {
           "term": "Uathoibriúcháin",
-          "meaning": "Stopann tasc sceidealta, teipeann ar rith sreabhadh oibre, teastaíonn aird ó phost baisc, stopann foinse clár de bheith ag sioncrónú, nó teastaíonn rochtas meaisín ó thriail ticéad."
+          "meaning": "Stopann tasc sceidealaithe, teipeann rith sreafa oibre, teastaíonn aird ó phost baisc nó stopann foinse boird ag sioncrónú."
         },
         {
           "term": "Ríomhairí agus códú",
@@ -127,7 +128,7 @@
         "Brúigh <strong>Send feedback</strong>."
       ],
       "text": [
-        "Cuirtear aiseolas isteach mar eagrán GitHub a iompraíonn d’ainm agus do sheoladh ríomhphoist. De ghnáth téann sé chuig stór poiblí Nessie, mar sin ná scríobh rud ar bith príobháideach ann. Ní chóipeáiltear an comhad ceangailte féin ansiúd, ach a ainm amháin."
+        "Comhdaítear do theideal agus do mhionsonraí mar eagrán GitHub, de réir réamhshocraithe i stór poiblí Nessie, mar sin ná scríobh aon rud príobháideach iontu. Ní thugann an t-eagrán d'ainm, do sheoladh ríomhphoist ná d'eagraíocht. Fanann comhad iatáilte in Nessie; ní chóipeáiltear an comhad ná a ainm chuig GitHub."
       ],
       "after": [
         "<strong>Your feedback</strong> liostaíonn an rud a sheol tú. Tá nasc <strong>View issue</strong> ag <strong>Sent to GitHub</strong>. Ciallaíonn <strong>Taifeadta</strong> gur shábháil Nessie é gan eagrán a chomhdú, agus ciallaíonn <strong>Seoladh theip</strong> gur theip ar an gcomhdú, cé gur choinnigh Nessie do théacs."

@@ -56,7 +56,7 @@ Executor `local_weights` / `local_cli` hosts auto-reclaim with a new one-use cha
 - **Physical slots & poll tokens:** bound slot never expires; poll token (`claim`) written pre-dispatch, unique on attempt. 4xx releases at once; timeout/lost reply keeps for replay; unbound sibling token reclaimed after 5 min (server settles never-accepted lease ≤1 min).
 - Uncertain slot→`termination_uncertain` (blocks new work until `local-inference confirm-stopped --confirm-ollama-stopped` + acked proof). Owner-private FIFO of waiting intents (no reservation; 5 s / process-death expiry). Completed receipts replay before new polls.
 - **Availability:** server-derived `online | offline | unknown` lease (busy remains `online`; no cross-org contention leak; stale/unverifiable = `unknown`).
-- **Surfaces:** Agent Settings → Model and limits; Your settings → Connected accounts → AI plans (`/settings/accounts?tab=ai`, alerts `#local-inference-host-<id>`); shared status + Pause/Resume/Revoke component (owner-only Repair).
+- **Surfaces:** Agent Settings → Model and limits; Your settings → Connected accounts → AI inference provider (`/settings/accounts?tab=ai`, alerts `#local-inference-host-<id>`); shared status + Pause/Resume/Revoke component (owner-only Repair).
 
 ## Verification
 

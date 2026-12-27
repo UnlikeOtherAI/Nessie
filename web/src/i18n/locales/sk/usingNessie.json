@@ -51,6 +51,7 @@
     "phoneApps": {
       "title": "Aplikácie pre telefóny",
       "items": [
+        "Aplikácie pre iPhone, iPad a Android ešte nie sú vydané: majú ich iba ľudia, ktorí dostali skúšobnú verziu.",
         "Po aktualizácii na nové aplikácie pre telefóny sa všetci raz znova prihlásia. Odhlási vás aj odstránenie a nová inštalácia aplikácie.",
         "Jeden telefón pojme až šesť účtov; pridávate a prepínate ich v ponuke účtu. Odhlásením sa z telefónu odstránia uložené údaje a upozornenia daného účtu.",
         "Aplikácie uchovávajú kópiu četov, projektov, tiketov, dokumentov, tabuliek, násteniek, zoznamov v Klientoch a Rodiny, takže sa obrazovky otvoria hneď a potom sa aktualizujú.",
@@ -98,7 +99,7 @@
         },
         {
           "term": "Automatizácie",
-          "meaning": "Naplánovaná úloha sa zastaví, beh pracovného postupu zlyhá, dávková úloha vyžaduje pozornosť, zdroj nástenky prestane synchronizovať alebo spúšťač lístka potrebuje strojový prístup."
+          "meaning": "Naplánovaná úloha sa zastaví, beh pracovného postupu zlyhá, dávková úloha potrebuje pozornosť alebo zdroj tabule prestane synchronizovať."
         },
         {
           "term": "Počítače a kódovanie",
@@ -127,7 +128,7 @@
         "Stlačte <strong>Poslať spätnú väzbu</strong>."
       ],
       "text": [
-        "Spätná väzba sa zapíše ako problém na GitHub, ktorý nesie vaše meno a e-mailovú adresu. Predvolene ide do verejného repozitára Nessie, takže do nej nepíšte nič súkromné. Priložený súbor sa tam nekopíruje, skopíruje sa iba jeho názov."
+        "Váš názov a podrobnosti sa zaznamenajú ako problém na GitHube, predvolene vo verejnom repozitári Nessie, preto do nich nič súkromné nepíšte. Problém neobsahuje vaše meno, e-mailovú adresu ani organizáciu. Priložený súbor zostáva v Nessie; ani súbor, ani jeho názov sa nekopíruje na GitHub."
       ],
       "after": [
         "<strong>Vaša spätná väzba</strong> vypisuje, čo ste poslali. <strong>Odoslané na GitHub</strong> má odkaz <strong>Zobraziť problém</strong>. <strong>Zaznamenané</strong> znamená, že Nessie ju uložila bez založenia problému, a <strong>Odoslanie zlyhalo</strong> znamená, že založenie zlyhalo, hoci Nessie váš text uchovala."

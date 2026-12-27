@@ -16,7 +16,7 @@
   "before": {
     "title": "Avant de commencer",
     "text": [
-      "Ajoutez le compte dans le <financeCash>livre de caisse</financeCash>. Le rapprochement, l’import et la connexion d’une banque exigent le rôle <strong>Comptable</strong> ; un lecteur ne peut que consulter. Si votre équipe a plus d’une entreprise, ces pages affichent l’entreprise par défaut."
+      "Ajoutez le compte dans le <financeCash>livre de caisse</financeCash>. La mise en correspondance, l’import et la connexion d’une banque demandent le rôle <strong>Comptable</strong> ; un lecteur ne peut que consulter. Si votre équipe a plusieurs entreprises, ces pages affichent celle que vous avez choisie dans l’aperçu Finance et la nomment en haut."
     ]
   },
   "connect": {

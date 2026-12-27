@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 
@@ -7,49 +7,89 @@ import {
   securityFindingPath,
   securityProjectPath,
 } from '../components/features/deep-test/deep-test-paths'
+import { useDeepTestWords } from '../components/features/deep-test/deep-test-words'
 import { FindingPage } from '../components/features/deep-test/FindingPage'
 import { SecurityProjectGate } from '../components/features/deep-test/SecurityProjectGate'
 import { SecurityProjectMembersDialog } from '../components/features/deep-test/SecurityProjectMembersDialog'
 import { SecurityReviewPage } from '../components/features/deep-test/SecurityReviewPage'
+import { StartReviewDialog } from '../components/features/deep-test/StartReviewDialog'
 import { Button } from '../components/primitives/Button'
 import { Notice } from '../components/primitives/Notice'
 import { PageBody } from '../components/shared/PageBody'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import {
+  downloadSecurityReport,
+  fetchSecurityReportContent,
   useAddSecurityProjectMember,
+  useControlSecurityReview,
   useDeepTestAccess,
   useDeepTestFinding,
   useDeepTestProjectDetail,
   useEnsureSecurityFindingTicket,
   useRemoveSecurityProjectMember,
+  useRequestSecurityReport,
   useStartSecurityReview,
 } from '../facades/deeptest/hooks'
+import { useDeepTestLive } from '../facades/deeptest/useDeepTestLive'
 import { useUsers } from '../facades/users/hooks'
 import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
 import { RedirectRoute } from '../navigation/RedirectRoute'
 import { useOpenRoute } from '../navigation/useOpenRoute'
+import { useAuthSession } from '../providers/AuthSessionProvider'
 import { useToasts } from '../providers/ToastProvider'
 
 /**
  * A live security project, backed by Nessie's protected project + board and
- * DeepTest2's investigations. Any member whose UOA KYC is not verified sees the
- * gate in place of every finding and review.
+ * DeepTest2's parallel multi-track review jobs, WebSocket live updates, and DB reports.
  */
 export const SecurityProjectPage = () => {
   const { projectId } = useParams()
   const { t } = useTranslation('deepTest')
   const { t: common } = useTranslation('common')
+  const words = useDeepTestWords()
   const openRoute = useOpenRoute()
   const { pushToast } = useToasts()
+  const { token } = useAuthSession()
   const [membersOpen, setMembersOpen] = useState(false)
+  const [startReviewOpen, setStartReviewOpen] = useState(false)
 
   const accessQuery = useDeepTestAccess(Boolean(projectId))
   const verified = accessQuery.data?.access.identity.state === 'verified'
   const detailQuery = useDeepTestProjectDetail(projectId, verified)
   const usersQuery = useUsers(membersOpen)
   const startReview = useStartSecurityReview(projectId ?? '')
+  const controlReview = useControlSecurityReview(projectId ?? '')
+  const requestReport = useRequestSecurityReport(projectId ?? '')
   const addMember = useAddSecurityProjectMember(projectId ?? '')
   const removeMember = useRemoveSecurityProjectMember(projectId ?? '')
+
+  const reviewId = detailQuery.data?.project.review?.id
+  const live = useDeepTestLive({
+    enabled: Boolean(projectId && verified && reviewId),
+    onFindingAnnouncement: (finding) => {
+      pushToast({
+        body: `${words.severity(finding.severity).label} · ${finding.title}`,
+        title: t('live.findingToastTitle'),
+      })
+    },
+    projectId,
+    reviewId,
+    token,
+  })
+
+  const mergedProject = useMemo(() => {
+    const detail = detailQuery.data
+    if (!detail) return null
+    const saved = detail.project.review
+    if (!saved) return detail.project
+    // Right after "Review again" the stream may still hold the review before it.
+    const baseReview = live.liveReview?.id === saved.id ? live.liveReview : saved
+    const parts = baseReview.parts.map((part) => live.trackParts[part.kind] ?? part)
+    return {
+      ...detail.project,
+      review: { ...baseReview, parts },
+    }
+  }, [detailQuery.data, live.liveReview, live.trackParts])
 
   if (!projectId) return <RedirectRoute to={DEEP_TEST_PATH} />
 
@@ -86,7 +126,7 @@ export const SecurityProjectPage = () => {
     )
   }
 
-  if (detailQuery.isError || !detailQuery.data) {
+  if (detailQuery.isError || !detailQuery.data || !mergedProject) {
     const message =
       detailQuery.error instanceof Error ? detailQuery.error.message : common('forms.actionFailed')
     return (
@@ -108,18 +148,15 @@ export const SecurityProjectPage = () => {
   return (
     <>
       <SecurityReviewPage
+        announcements={live.announcements}
+        controlBusy={controlReview.isPending}
         coverage={detail.coverage}
         findings={detail.findings}
+        liveConnected={live.connected}
         memberCount={detail.memberCount}
-        onFixAccess={() => {
-          void openRoute(DEEP_TEST_PATH)
-        }}
-        onOpenFinding={(findingId) => {
-          void openRoute(securityFindingPath(detail.project.id, findingId))
-        }}
-        onOpenMembers={() => setMembersOpen(true)}
-        onStartReview={() => {
-          startReview.mutate(undefined, {
+        onClearAnnouncements={live.clearAnnouncements}
+        onControlReview={(input) => {
+          controlReview.mutate(input, {
             onError: (err) => {
               pushToast({
                 body: err instanceof Error ? err.message : common('forms.actionFailed'),
@@ -128,8 +165,32 @@ export const SecurityProjectPage = () => {
             },
           })
         }}
-        project={detail.project}
+        onDownloadReport={(reportId) => downloadSecurityReport(detail.project.id, reportId, token)}
+        onFixAccess={() => {
+          void openRoute(DEEP_TEST_PATH)
+        }}
+        onLoadReportContent={(reportId) => fetchSecurityReportContent(detail.project.id, reportId, token)}
+        onOpenFinding={(findingId) => {
+          void openRoute(securityFindingPath(detail.project.id, findingId))
+        }}
+        onOpenMembers={() => setMembersOpen(true)}
+        onRequestReport={async (input) => {
+          await requestReport.mutateAsync(input)
+        }}
+        onStartReview={() => setStartReviewOpen(true)}
+        project={mergedProject}
+        reports={detail.reports}
         reviews={detail.reviews}
+      />
+      <StartReviewDialog
+        defaultDecepticonTarget={detail.project.decepticonTarget}
+        defaultTracks={detail.project.defaultTracks}
+        onClose={() => setStartReviewOpen(false)}
+        onStart={async (config) => {
+          await startReview.mutateAsync(config)
+        }}
+        open={startReviewOpen}
+        projectName={detail.project.name}
       />
       <SecurityProjectMembersDialog
         members={detail.members}

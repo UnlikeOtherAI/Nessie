@@ -408,7 +408,7 @@
     },
     "speech": {
       "title": "Voice and manner",
-      "description": "The voice a call is spoken in, and how this agent talks to people everywhere.",
+      "description": "How this agent talks to people everywhere. The voice it uses on calls is set under Model → More options.",
       "voiceHelp": "Used when someone calls this agent. Falls back to the deployment default.",
       "voice": "Voice",
       "deploymentDefault": "Deployment default",

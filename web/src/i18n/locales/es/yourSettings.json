@@ -197,7 +197,7 @@
       "title": "Cambia tu foto de perfil",
       "steps": [
         "Abre <strong>Tus ajustes</strong> → <strong>Perfil</strong>.",
-        "En <strong>Foto de perfil</strong>, pulsa <strong>Subir foto</strong> o <strong>Reemplazar foto</strong> y elige un archivo PNG, JPG o WebP de hasta 5 MB.",
+        "Bajo <strong>Foto de perfil</strong>, pulsa <strong>Subir foto</strong> y elige un archivo PNG, JPG o WebP de hasta 5 MB.",
         "Arrastra la imagen para moverla y usa el control deslizante para ampliarla. Pulsa <strong>Guardar foto</strong>."
       ],
       "after": [
@@ -387,6 +387,18 @@
       "after": [
         "Nessie omite una notificación solo cuando la aplicación está en primer plano y ya muestra esa conversación o página exacta. En otros lugares de Nessie recibes un aviso, y tus dispositivos registrados reciben la notificación del sistema.",
         "Una conversación silenciada no envía push, aunque te mencionen. La alerta sigue apareciendo en tu campana. Los anuncios que los administradores marcan como obligatorios te llegan incluso desde una conversación silenciada; consulta <channels>Canales y mensajes directos</channels>."
+      ]
+    },
+    "liveProgress": {
+      "title": "Progreso en directo en tu móvil",
+      "text": [
+        "En <strong>Notificaciones</strong>, bajo <strong>Progreso en directo</strong>, ves los trabajos de los agentes que sigues ahora en tu móvil. Para empezar a seguir un trabajo, <liveProgress>pide a un agente el progreso en directo</liveProgress>."
+      ],
+      "items": [
+        "Pulsa <strong>Detener</strong> junto a un trabajo para quitarlo de tu móvil. El trabajo sigue.",
+        "Desactiva <strong>Permitir que los agentes muestren el progreso en mi móvil</strong> para quitar lo que hay ahora y no permitir más.",
+        "Con <strong>Mostrar el texto de los mensajes</strong> desactivado, el progreso en directo muestra cuánto avanza el trabajo, sin su nombre ni sus pasos.",
+        "<strong>Horas de silencio</strong> y <strong>Modo de concentración</strong> no lo retienen, porque lo has pedido."
       ]
     },
     "supervisionChoices": {

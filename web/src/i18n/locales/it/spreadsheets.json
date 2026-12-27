@@ -40,7 +40,7 @@
         "Scegli <strong>Apri come spreadsheet</strong>. Nessie legge il file e apre un nuovo spreadsheet nella stessa cartella."
       ],
       "after": [
-        "Il file originale resta dov’è, invariato. È diverso dall’importare un file dal computer: quello crea subito uno spreadsheet. Per scegliere un file per una cartella, fai clic con il pulsante destro su una parte vuota della cartella e scegli <strong>Da un file .xlsx, .csv o .tsv</strong>.",
+        "Il file originale resta dov’è, invariato. È diverso dall’importare un file dal tuo computer: quello crea subito uno spreadsheet. Per scegliere un file per una cartella, fai clic destro su una parte vuota della cartella e scegli <strong>Importa foglio di calcolo…</strong>.",
         "Devi poter modificare la cartella. Un vecchio file .xls ha l’opzione disattivata: salvalo come .xlsx e caricalo."
       ]
     },

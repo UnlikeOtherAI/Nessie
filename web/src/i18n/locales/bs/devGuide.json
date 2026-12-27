@@ -25,7 +25,7 @@
     "title": "Šta je T3 Code",
     "intro": "T3 Code je aplikacija otvorenog koda koja pokreće programerske agente, kao što su Claude Code i Codex, na programerovoj vlastitoj mašini. Svaki dio posla izvršava se kao nit: razgovor s programerskim agentom u jednoj projektnoj fascikli. T3 Code ima desktop, web i mobilne aplikacije, pa programer može pratiti svoje niti i odgovarati na njih s bilo kojeg mjesta.",
     "items": [
-      "CTO agent provjerava rad na kraju koraka ili nakon najmanje 15 minuta neaktivnosti. Može odgovoriti na tehnička pitanja obuhvaćena uputama. Odobrenja i povjerljive podatke unosite sami u T3 Code.",
+      "CTO agent provjerava rad na kraju koraka ili nakon najmanje 15 minuta neaktivnosti. Može odgovoriti na tehnička pitanja obuhvaćena uputama. Odobrenja i povjerljive podatke unosite sami u T3 Code. Ako sami spojite zahtjev za izmjene, Nessie traži od agenta da provjeri odgovara li spojena izmjena zadatku. Vi odlučujete o troškovima i promjenama obima posla.",
       "<strong>Svaki programer ga sam instalira i prijavljuje se.</strong> Nessie ne instalira T3 Code, ne sadrži nijedan njegov dio i ne zamjenjuje ga.",
       "<strong>Nessie se s njim povezuje izvana, kao aplikacija</strong>, i samo kada to programer odluči. Programer odobrava vezu u T3 Codeu i tamo je može opozvati.",
       "<strong>Nit koju Nessie pokrene za tiket obična je T3 Code nit.</strong> Pojavljuje se u aplikacijama samog T3 Codea uz ostale programerove niti.",
@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev u aplikacijama za telefon",
-    "intro": "U aplikacijama za telefon otvorite <strong>Više</strong> i izaberite <strong>Dev</strong>. Otvara se njegov meni (<strong>Rad</strong>, <strong>Mašine</strong>, <strong>Builderella</strong>, <strong>CI koji ne prolazi</strong>, <strong>DeepTest</strong> i <strong>Postavke modela</strong>, pa zadaci kojima treba vaša pažnja i zadaci u toku). Na bilo kojem ekranu možete povući prstom prema dolje da ga ponovo učitate.",
+    "intro": "Aplikacije za iPhone, iPad i Android još nisu dostupne: samo osobe kojima je dat probni build imaju ih. U njima otvorite <strong>Više</strong> i izaberite <strong>Dev</strong>. Otvara se njen meni (<strong>Rad</strong>, <strong>Mašine</strong>, <strong>Builderella</strong>, <strong>CI koji ne prolazi</strong>, <strong>DeepTest</strong> i <strong>Postavke modela</strong>, pa tiketi koji čekaju vas i tiketi u toku), a na bilo kojem ekranu možete povući prema dolje da ga ponovo pročitate.",
     "items": [
       "<strong>Rad</strong>: prebacujte se između <strong>U toku</strong> i <strong>Završeno</strong> i otvorite tiket.",
       "Tiket: pročitajte njegovu fazu, njegove programerske sesije i <strong>Šta se desilo</strong>, a platformu ili mašinu izaberite pod <strong>Gdje se izvršava</strong>. Kada sesija čeka vas, pritisnite <strong>Odgovori u T3 Codeu</strong>.",

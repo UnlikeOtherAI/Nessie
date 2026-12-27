@@ -30,7 +30,7 @@
     "visibility": "Viditelnost",
     "public": "Veřejný",
     "protected": "Chráněný",
-    "publicDescription": "Kdokoli v organizaci může projekt najít a otevřít.",
+    "publicDescription": "Kdokoli v tomto týmu může projekt najít a otevřít.",
     "protectedDescription": "Projekt je označen zámkem. Lidé mimo něj vidí jen jeho název a členy; přidat je může některý ze členů.",
     "error": "Projekt se nepodařilo vytvořit.",
     "create": "Vytvořit projekt"
@@ -40,7 +40,7 @@
     "name": "Název",
     "description": "Popis",
     "descriptionPlaceholder": "K čemu tento projekt slouží?",
-    "descriptionHint": "Popis, název i členy projektu vidí všichni v organizaci.",
+    "descriptionHint": "Popis, název i členy projektu vidí všichni v tomto týmu.",
     "picture": "Obrázek projektu",
     "pictureHint": "Vyberte emoji nebo oříznutou fotografii.",
     "changeEmoji": "Změnit emoji",
@@ -208,18 +208,18 @@
   },
   "directory": {
     "notMember": "Nejste členem",
-    "subtitle": "Všechny projekty ve vaší organizaci. Požádejte člena, aby vás přidal do projektu, jehož nejste členem.",
+    "subtitle": "Projekty, které v tomto týmu vidíte. Požádejte člena, aby vás přidal do projektu, jehož nejste členem.",
     "error": "Projekty se nepodařilo načíst.",
     "noMembers": "Žádní členové",
     "loading": "Načítání projektů…",
     "membersOf": "Členové projektu {{name}}",
     "member": "Jste členem",
-    "listLabel": "Projekty v této organizaci",
+    "listLabel": "Projekty v tomto týmu",
     "adminAccess": "Jako správce organizace můžete tento projekt otevřít",
     "protected": "Chráněný projekt — požádejte člena, aby vás přidal",
     "title": "Všechny projekty",
     "back": "Zpět na projekty",
-    "empty": "V této organizaci zatím nejsou žádné projekty."
+    "empty": "V tomto týmu zatím nejsou žádné projekty."
   },
   "backlog": {
     "storyPoints": "Story pointy",
@@ -670,7 +670,7 @@
     "watchersLoading": "Načítání sledujících…",
     "watchersTell": "Upozornit",
     "watchersPlaceholder": "Zadejte jméno",
-    "watchersAgentHint": "Agenti začínají pracovat z nabídky sloupce: „Začít práci s agentem…“ u sloupce tabule.",
+    "watchersAgentHint": "Aby agenti pracovali na úkolech, zvolte na kartě Obecné možnost „Nastavit s projektovým manažerem“.",
     "stage": {
       "todo": "K provedení",
       "in_progress": "Probíhá",
@@ -750,9 +750,9 @@
       "verification": "Ověření v nasazeném prostředí"
     },
     "visibility": {
-      "publicDescription": "Projekt může najít a zobrazit kdokoli v organizaci.",
+      "publicDescription": "Projekt může najít a zobrazit kdokoli v tomto týmu.",
       "protectedDescription": "Projekt mohou zobrazit pouze jeho členové a správci.",
-      "publicConsequence": "Projekt uvidí všichni v organizaci.",
+      "publicConsequence": "Projekt uvidí všichni v tomto týmu.",
       "protectedConsequence": "Projekt uvidí pouze členové a správci."
     },
     "peopleDescription": "V projektu je {{count}} člověka.",

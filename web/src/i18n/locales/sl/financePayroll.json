@@ -8,7 +8,7 @@
   "where": {
     "title": "Kje ga najdete",
     "items": [
-      "V svoji ekipi odprite <strong>Finance</strong>. Izberite <strong>Obračun plač</strong> za obračune, <strong>Osebe v obračunu plač</strong> za osebe in pogodbe ter <strong>Čas in odsotnosti</strong> za ure in odsotnosti.",
+      "V svoji ekipi odprite <strong>Finance</strong>. Za obračunske teke izberite <strong>Obračun plač</strong>, za osebe in pogodbe <strong>Osebe v obračunu plač</strong>, za ure in odsotnosti pa <strong>Čas in odsotnosti</strong>. Če ima vaša ekipa več podjetij, so obračunski teki, osebe in delodajalci tisti od podjetja, ki ste ga izbrali na pregledu Finance, navedenega na vrhu, medtem ko <strong>Čas in odsotnosti</strong> zajema celotno ekipo.",
       "Vaši lastni plačilni listi, podatki in ure so pod <strong>Finance</strong> › <strong>Moja plača in stroški</strong>.",
       "Delodajalci, oddelki, pravila odobritve in vloge za obračun plač so v <strong>Finančne nastavitve</strong>, ki jih odprete iz menija Finance ali pod <strong>Admin</strong>."
     ]
@@ -121,7 +121,7 @@
   "import": {
     "title": "Uvozite osebe, ure ali zneske plač",
     "text": [
-      "Prilepite celice ali izberite datoteko CSV, TSV ali XLSX z enim listom v kodiranju UTF-8, s glavami stolpcev. Datoteka lahko vsebuje do 200 vrstic, 32 stolpcev in 256 KiB. Najprej shranite formule kot vrednosti."
+      "Prilepite celice ali izberite datoteko CSV, TSV ali XLSX z enim listom in kodiranjem UTF-8, z naslovi stolpcev. Datoteka lahko vsebuje do 200 vrstic, 32 stolpcev in 256 KiB. Najprej shranite formule kot vrednosti. Če ima vaša ekipa več podjetij, datoteke gredo samo v obračun plač privzetega podjetja, zato pred uvozom na pregledu Finance izberite to podjetje."
     ],
     "steps": [
       "Za osebe in pogodbe odprite <strong>Osebe v obračunu plač</strong> in izberite <strong>Uvozi osebe</strong>. Za zneske iz svojega ponudnika obračuna plač odprite osnutek obračuna plač in izberite <strong>Uvozi zneske</strong>.",

@@ -97,7 +97,7 @@
     ],
     "after": [
       "El <strong>Flux de caixa</strong> mostra els ingressos, els pagaments i el moviment net en cada moneda original. Les transferències apareixen als assentaments d’origen i no entren als totals del flux de caixa. Les correccions compten a la data de la correcció.",
-      "Els totals convertits usen el tipus de canvi desat per a la data de comptabilització de cada assentament i indiquen quants assentaments s’han deixat fora. El botó <strong>Preferències</strong> al costat d’aquest missatge obre <strong>Configuració de finances</strong> › <strong>Informes</strong>, on pots afegir els tipus que falten."
+      "Els totals convertits fan servir la taxa desada per a la data de reserva de cada assentament i diuen quants assentaments s'han deixat fora. Tria <strong>Configuració de finances › Informes</strong> al costat d'aquest missatge per afegir les taxes que falten. A les aplicacions per a iOS i Android, tria el mateix missatge."
     ]
   },
   "statements": {
@@ -120,7 +120,7 @@
       "Revisa les comprovacions: <strong>Justificants pendents d’entrada</strong>, <strong>Línies bancàries sense conciliar</strong> i <strong>Fonts sense contabilitzar fins al final del mes</strong>. Tria una fila per obrir el que queda pendent.",
       "Tria <strong>Tancament del període</strong> si vols bloquejar el mes al llibre major.",
       "Per incloure un justificant de presentació o una altra prova, adjunta’l a un tiquet d’aquest equip, tria <strong>Enllaça la prova de presentació des d’un tiquet</strong> i selecciona el fitxer.",
-      "Si apareix una opció de país a <strong>Paquet per a</strong>, tria un país o <strong>Revisió interna</strong>. Els paquets per país cobreixen mesos del 2026.",
+      "Si apareix una opció de país sota <strong>Paquet per a</strong>, tria un país o <strong>Revisió interna</strong>. Els paquets per país cobreixen mesos del 2026. Per a qualsevol altre mes, descarrega el paquet de revisió interna.",
       "Si pots exportar la nòmina, marca <strong>Inclou la nòmina finalitzada</strong> perquè quedi al mateix ZIP.",
       "Tria <strong>Descarrega el ZIP mensual</strong>."
     ],

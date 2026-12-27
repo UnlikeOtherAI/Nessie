@@ -24,7 +24,7 @@
     "steps": [
       "Øverst på agentens side trykker du på <strong>Åbn samtale</strong>. Send dette og skriv din egen adresse, hvor der står [your address]: “Mail [your address] med emnet Din catering-bestilling. Skriv, at vi leverer 20 frokoster fredag kl. 12:00, og underskriv fra caféen.”",
       "Vent på kortet med overskriften <strong>Mail, der skal sendes</strong>. Læs, hvem den går til, emnet og beskeden. Intet er sendt endnu.",
-      "Tryk på <strong>Send mail</strong>. Kortet lukkes, Menu writer fortsætter, og mailen sendes til din adresse."
+      "Tryk på <strong>Send mail</strong>. Kortet skifter til <strong>Handling godkendt</strong>, Menuskriver fortsætter, og mailen sendes til din adresse."
     ],
     "after": [
       "Et kort, som ingen svarer på, udløber efter 30 minutter, og der sendes intet."
@@ -34,13 +34,13 @@
     "title": "3. Afvis én",
     "steps": [
       "I samme samtale skal du skrive: “Send mailen til den samme adresse igen for at sige, at levering er gratis fra nu af.” Et nyt kort <strong>Mail, der skal sendes</strong> dukker op.",
-      "Tryk på <strong>Annuller</strong>. Kortet lukkes, og mailen sendes ikke. For at få en anden besked skal du fortælle Menu writer, hvad der skal ændres."
+      "Tryk på <strong>Annuller</strong>. Kortet skifter til <strong>Afvist</strong>, og mailen sendes ikke. Vil du have en anden besked, så fortæl Menuskriver, hvad der skal ændres."
     ]
   },
   "history": {
     "title": "4. Find dine beslutninger",
     "text": [
-      "Kortet bliver ikke i samtalen, når du har svaret. Revisionsloggen gemmer posten."
+      "Kortet bliver i samtalen og viser, hvad der blev besluttet. På nettet viser det også, hvem der besluttede, og hvornår. Revisionsloggen gemmer hele optegnelsen."
     ],
     "steps": [
       "Åbn <strong>Admin</strong>, derefter <strong>Sikkerhed</strong>, derefter <strong>Revisionslog</strong>. Det kræver en organisationsejer eller administrator.",

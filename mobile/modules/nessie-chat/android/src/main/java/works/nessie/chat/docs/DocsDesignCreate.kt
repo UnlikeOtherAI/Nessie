@@ -20,7 +20,7 @@ private val designIdeas = listOf("cafe", "portfolio", "event", "product")
  */
 @Composable
 internal fun DocsDesignCreate(
-    session: PageSession, kind: DocsDesignKind, place: DocsDesignPlace, close: () -> Unit,
+    session: PageSession, kind: DocsDesignKind, place: suspend () -> DocsDesignPlace, close: () -> Unit,
     created: (DocsStartedDesign) -> Unit,
 ) {
     val context = LocalContext.current
@@ -38,7 +38,7 @@ internal fun DocsDesignCreate(
         scope.launch {
             try {
                 val wish = DocsDesignWish(kind, words.trim(), name.trim(), photos)
-                created(DocsDesignStart.start(session, context, wish, place))
+                created(DocsDesignStart.start(session, context, wish, place()))
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {

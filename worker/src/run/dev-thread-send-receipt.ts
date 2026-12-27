@@ -51,9 +51,8 @@ export async function settleRefusedSend(db: PrismaClient, client: Pick<DevT3Clie
   })
   if (ended) return refusal
   return new Error(page?.thread.pendingRequestCount
-    ? 'Nothing was sent. The session has asked a question and takes no message until someone answers it in T3 Code. '
-      + 'It is still open: keep it. If your message already settles what the session needs, stop its turn with '
-      + 'dev_thread_interrupt, without retire, and send the message again. Otherwise tell the person who has to answer.'
+    ? 'Nothing was sent. The session has asked a question and is still open. Use dev_thread_coordinate status, then question and decide '
+      + 'or escalate. Never interrupt or replace a writer to bypass a pending request.'
     : 'Nothing was sent. T3 Code did not take the message, but the session is still open. '
       + 'Read it with dev_thread_read, then send the message again.')
 }

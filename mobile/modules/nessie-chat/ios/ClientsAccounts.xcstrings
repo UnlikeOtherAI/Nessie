@@ -29098,59 +29098,6 @@
     }
    }
   },
-  "accounts.add.webAdminOnly": {
-   "extractionState": "manual",
-   "localizations": {
-    "cs": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Kanály přidává administrátor."
-     }
-    },
-    "de": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Kanäle fügt eine Administratorin oder ein Administrator hinzu."
-     }
-    },
-    "en": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "An administrator adds channels."
-     }
-    },
-    "en-GB": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "An administrator adds channels."
-     }
-    },
-    "en-US": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "An administrator adds channels."
-     }
-    },
-    "es": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Los canales los añade un administrador."
-     }
-    },
-    "fr": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Les canaux sont ajoutés par un administrateur."
-     }
-    },
-    "it": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "I canali li aggiunge un amministratore."
-     }
-    }
-   }
-  },
   "accounts.meta.needsReconnecting": {
    "extractionState": "manual",
    "localizations": {

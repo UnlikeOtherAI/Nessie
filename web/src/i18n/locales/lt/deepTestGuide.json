@@ -37,14 +37,14 @@
     ],
     "steps": [
       "Pasirinkite <strong>Naujas projektas</strong>. Naujo projekto langas atsidaro ties <strong>Kur yra kodas?</strong>",
-      "Palikite pasirinktą <strong>Kitas Git serveris</strong>. Jis veikia su bet kuria saugykla, kurią pasiekiate adresu ir prieigos raktu, įskaitant saugyklas GitHub ir GitLab. GitHub ir GitLab pasirinkimuose nurodoma, kad joks paskyra neprijungta.",
+      "Pasirinkite, kur yra saugykla: <strong>GitHub</strong>, <strong>GitLab</strong> arba <strong>Kitas Git serveris</strong>. Visi trys skaitomi vienodai: nurodomas adresas ir prieigos raktas.",
       "Įveskite <strong>Saugyklos adresą</strong> (adresą, iš kurio klonuotumėte), <strong>Tik skaitymo prieigos raktą</strong>, kuris gali skaityti tik tą vieną saugyklą, ir <strong>Šaką</strong>. Pasirinkite <strong>Tęsti</strong>.",
       "Pažymėkite teiginį, kad jūsų organizacijai priklauso saugykla arba turite jos savininko rašytinį leidimą ją testuoti. Kartu įrašomas jūsų patvirtintas vardas ir data. Pasirinkite <strong>Tęsti</strong>.",
       "Suteikite projektui <strong>Projekto pavadinimą</strong>, pridėkite <strong>Kas gali tai atidaryti</strong> žmones ir pasirinkite <strong>Sukurti projektą</strong>.",
       "Pasirinkite <strong>Atidaryti projektą</strong>."
     ],
     "after": [
-      "Kuriant projektą taip pat bandoma pradėti pirmąją jo peržiūrą. Jei projekte vis dar rašoma <strong>Dar neperžiūrėta</strong>, pasirinkite <strong>Pradėti peržiūrą</strong>."
+      "Sukūrus projektą, iš karto pradedama ir pirmoji peržiūra. Jei paskutiniame žingsnyje sakoma, kad peržiūros pradėti nepavyko, atidarykite projektą ir pasirinkite mygtuką, kurį jis nurodo: <strong>Pradėti peržiūrą</strong> arba <strong>Peržiūrėti dar kartą</strong>."
     ]
   },
   "review": {
@@ -59,11 +59,39 @@
       "DeepTest pradžios puslapyje yra skirtukas <strong>Projektai</strong>, kuriame išvardytas kiekvienas saugumo projektas su naujausia peržiūra, kiek saugyklos patikrinta ir atviros išvados."
     ]
   },
+  "tracks": {
+    "title": "Pasirinkite, kas peržiūrima",
+    "text": [
+      "Peržiūra vienu metu vykdo iki trijų krypčių. Jas pasirenkate kurdami projektą arba pradėdami peržiūrą."
+    ],
+    "steps": [
+      "Pasirinkite <strong>Pradėti peržiūrą</strong> arba <strong>Peržiūrėti dar kartą</strong>, pažymėkite kryptis dalyje <strong>Peržiūros kryptys</strong> ir pradėkite peržiūrą.",
+      "Jei norite tikrinti tik pakeitimus, pasirinkite <strong>Dalinė peržiūra</strong> ir įveskite įrašą (commit) arba šaką, su kuria lyginti.",
+      "Kiekviena kryptis turi savo kortelę su eiga ir išvadomis. <strong>Pristabdyti</strong>, <strong>Tęsti</strong>, <strong>Bandyti dar kartą</strong> ir <strong>Atšaukti</strong> galioja tik jai."
+    ],
+    "terms": [
+      {
+        "term": "Saugumo peržiūra",
+        "meaning": "Skaito kodą ieškodama silpnų vietų ir trūkstamų patikrų."
+      },
+      {
+        "term": "Architektūra",
+        "meaning": "Skaito, kaip dera sistemos dalys ir kas nuo ko priklauso."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Atakuoja veikiančią sistemą, kad pamatytų, kas neatlaiko. Tai veikia tik ten, kur DeepTest tam parengtas, ir tik prieš taikinius, kuriuos apima patvirtintos taisyklės. Kitaip kryptis nepavyksta ir nurodo priežastį."
+      }
+    ],
+    "after": [
+      "Kol puslapyje rodoma <strong>Tiesiogiai</strong>, eiga ir naujos išvados pasirodo iš karto. Kryptys, tiesioginė eiga ir ataskaitos kol kas yra tik žiniatinklio programoje."
+    ]
+  },
   "findings": {
     "title": "Skaitykite išvadas",
     "steps": [
       "Atidarykite projektą ir pasirinkite <strong>Išvados</strong>. Kiekvienoje eilutėje yra sunkumas, išvada, DeepTest pasitikėjimo lygis ir jos užduotis.",
-      "Pasirinkite išvadą. Puslapis pradedamas nuo to, kas negerai, tada <strong>Kur</strong>, <strong>Rasta</strong> ir <strong>Pažeista taisyklė</strong>.",
+      "Pasirinkite radinį. Puslapis pradedamas nuo to, kas neteisinga, tada <strong>Kur</strong>, <strong>Taisyti iki</strong>, <strong>Rasta</strong> ir <strong>Pažeista taisyklė</strong>.",
       "Perskaitykite <strong>Ką rado DeepTest</strong> ir <strong>Įrodymus</strong> — kodą, kuriuo grindžiama išvada. Nurodoma, ar kodas atitinka peržiūrėtą revizijos įrašą, ar jo nepavyko palyginti su juo.",
       "Perskaitykite <strong>Kodėl tai svarbu</strong> ir <strong>Kaip tai ištaisyti</strong>.",
       "Patikrinkite <strong>Antrą nuomonę</strong>. Išvados, žemesnės nei Aukštas, antram peržiūrėtojui nesiunčiamos."
@@ -71,19 +99,19 @@
     "terms": [
       {
         "term": "Kritinis",
-        "meaning": "Bet kas gali tuo pasinaudoti dabar, kad pasiektų duomenis ar pinigus."
+        "meaning": "Bet kas dabar gali pasiekti duomenis ar pinigus. Ištaisyti per 48 valandas."
       },
       {
         "term": "Aukšta",
-        "meaning": "Rimta silpnybė, kuriai panaudoti reikia tam tikros prieigos ar įgūdžių."
+        "meaning": "Rimta spraga, kuriai išnaudoti reikia tam tikros prieigos ar įgūdžių. Ištaisyti per 7 dienas."
       },
       {
         "term": "Vidutinė",
-        "meaning": "Ribota žala arba sunku pasiekti."
+        "meaning": "Ribota žala arba sunku pasiekti. Ištaisyti per 30 dienų."
       },
       {
         "term": "Žema",
-        "meaning": "Silpnina apsaugą, bet neatveria kelio įsibrauti."
+        "meaning": "Silpnina apsaugą, bet neatveria kelio į vidų. Ištaisyti per artimiausią ketvirtį."
       },
       {
         "term": "Patvirtinta",
@@ -110,7 +138,7 @@
       "Vėliau toje pačioje išvadoje pasirinkite <strong>Atidaryti užduotį</strong>, kad vėl į ją grįžtumėte."
     ],
     "after": [
-      "Užduočių stulpelyje rodoma <strong>Atlikti</strong>, <strong>Vykdoma</strong> arba <strong>Ištaisyta, dar nepatikrinta</strong>."
+      "Užduočių stulpelyje iki tol rodoma <strong>Dar nėra užduoties</strong>, o vėliau — <strong>Atlikti</strong>, <strong>Vykdoma</strong> arba <strong>Ištaisyta, nepatikrinta</strong>."
     ]
   },
   "coverage": {
@@ -120,6 +148,17 @@
       "Perskaitykite <strong>Failai</strong>. <strong>Patikrinti</strong> failai yra šaltinio failai, kuriems buvo taikytos visos taisyklės; <strong>Skaityta kontekstui</strong> apima konfigūraciją, dokumentaciją ir testus, o <strong>Praleista</strong> apima priklausomybes, generuotą kodą, paveikslėlius ir kitus failus, kuriuose nėra ką peržiūrėti.",
       "Perskaitykite <strong>Taisykles</strong>. Kiekvienai taisyklei rodomos patikrintos, praėjusios, nepavykusios ir neapibrėžtos vietos.",
       "Prieš laikydami švarų rezultatą įrodymu, perskaitykite <strong>Ko ši peržiūra negali pasakyti</strong>."
+    ]
+  },
+  "reports": {
+    "title": "Gaukite ataskaitą",
+    "steps": [
+      "Atidarykite projektą ir pasirinkite <strong>Ataskaitos</strong>. DeepTest sukuria HTML ir JSON ataskaitą kaskart, kai kryptis baigiama.",
+      "Norėdami sukurti kitą, pasirinkite kryptį ir formatą (HTML, JSON, Markdown arba PDF), tada <strong>Sukurti ataskaitą</strong>.",
+      "Kai rodoma <strong>Paruošta</strong>, pasirinkite <strong>Peržiūrėti</strong>, kad perskaitytumėte, arba <strong>Atsisiųsti</strong>, kad išsaugotumėte. PDF galima tik atsisiųsti."
+    ],
+    "after": [
+      "Ataskaitoje yra tos pačios silpnos vietos kaip ir išvadose, todėl dalykitės ja taip pat atsargiai."
     ]
   },
   "people": {
@@ -150,12 +189,16 @@
         "meaning": "Vyksta peržiūra."
       },
       {
+        "term": "Pristabdyta",
+        "meaning": "Kažkas pristabdė peržiūrą. <strong>Tęsti</strong> ją atnaujina."
+      },
+      {
         "term": "Baigta",
         "meaning": "Naujausia peržiūra baigta."
       },
       {
         "term": "Reikia jūsų",
-        "meaning": "Peržiūra sustojo ir reikia jūsų veiksmo, pavyzdžiui naujos prieigos prie saugyklos."
+        "meaning": "Kai kurių patikrų nepavyko baigti. <strong>Bandyti dar kartą</strong> jas pakartoja."
       },
       {
         "term": "Sustabdyta",

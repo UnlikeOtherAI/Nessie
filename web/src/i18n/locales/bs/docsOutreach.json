@@ -69,7 +69,7 @@
       "Popunite <strong>Naziv</strong>, <strong>Čemu služi</strong> i <strong>Prvo napisano u</strong>, zatim pritisnite <strong>Kreiraj šablon</strong>.",
       "Napišite formulaciju za svaki kanal. Tekst može imati do 1.600 znakova; e-mail ima predmet i poruku.",
       "Pritisnite <strong>Dodaj jezik</strong>, ili koristite <strong>Prevedi…</strong> na prvom jeziku, da dodate ostale.",
-      "Tekst za WhatsApp ima <strong>Pošalji na odobrenje</strong> u svom meniju. Ne radi s WhatsApp brojem povezanim pod <channels>Kanali kupaca</channels>."
+      "Tekst za WhatsApp služi za odgovore. Broj za WhatsApp povezan pod <channels>Kanali za kupce</channels> ne može poslati šablone na odobrenje."
     ],
     "after": [
       "Šablon se takođe može staviti u odgovor u Sandučetu pomoću <strong>Umetni šablon</strong>."

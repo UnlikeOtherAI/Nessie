@@ -8,6 +8,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -24,10 +25,13 @@ internal sealed class DocsSubject(val id: String, val title: String) {
 
 /** What a page is: its size, what it holds, where it is, when it was made and who can see it. */
 @Composable
-internal fun DocsInfoContent(session: PageSession, subject: DocsSubject) {
+internal fun DocsInfoContent(session: PageSession, subject: DocsSubject, reindexed: () -> Unit = {}) {
     var found by remember(subject.id) { mutableStateOf<Pair<JSONObject, DocsNames>?>(null) }
     var failure by remember(subject.id) { mutableStateOf<String?>(null) }
-    LaunchedEffect(subject.id) {
+    var retrying by remember(subject.id) { mutableStateOf(false) }
+    var retried by remember(subject.id) { mutableStateOf(0) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(subject.id, retried) {
         try {
             val info = subject.info(session)
             found = info to DocsNames.load(session)
@@ -67,6 +71,31 @@ internal fun DocsInfoContent(session: PageSession, subject: DocsSubject) {
         infoSearch(session, info)?.let { NessieValueRow(session.docs("info.search"), it) }
         NessieValueRow(session.docs("info.sharing"), infoSharing(session, info, names, subject))
     }
+    if (subject is DocsSubject.Page && info.optBoolean("canRetryIndexing") &&
+        info.obj("ownIndexing").text("state") == "failed") {
+        NessiePageMargin {
+            NessieButton(
+                session.docs("indexing.retry"), icon = NessieIconName.Refresh, isLoading = retrying,
+                onClick = {
+                    if (retrying) return@NessieButton
+                    retrying = true
+                    scope.launch {
+                        try {
+                            DocsApi.reindex(session, subject.id)
+                            reindexed()
+                            retried += 1
+                        } catch (error: CancellationException) {
+                            throw error
+                        } catch (error: Exception) {
+                            failure = error.refusal(session.docs("indexing.couldNotStart"))
+                        } finally {
+                            retrying = false
+                        }
+                    }
+                },
+            )
+        }
+    }
 }
 
 /** The top of a space holds things as a folder does. */
@@ -95,24 +124,13 @@ private fun infoContents(session: PageSession, info: JSONObject): String {
 }
 
 private fun infoSearch(session: PageSession, info: JSONObject): String? {
+    if (!holdsPages(info)) return DocsBadges.searchSentence(session, info.obj("ownIndexing"))
     val indexing = info.obj("indexing")
     val indexed = indexing.optInt("indexed")
     val pending = indexing.optInt("pending")
     val left = indexing.optInt("notIndexed")
-    if (holdsPages(info)) {
-        if (indexed + pending + left == 0) return null
-        return session.docs("info.searchCounts", "indexed" to indexed, "pending" to pending, "notIndexed" to left)
-    }
-    return session.docs(
-        when {
-            pending > 0 -> "info.indexing"
-            indexed > 0 -> "info.searchable"
-            left == 0 -> "info.preparing"
-            info.text("kind") == "document" -> "info.notIndexedDraft"
-            info.text("kind") == "spreadsheet" -> "info.notIndexedUnsaved"
-            else -> "info.notIndexedKind"
-        },
-    )
+    if (indexed + pending + left == 0) return null
+    return session.docs("info.searchCounts", "indexed" to indexed, "pending" to pending, "notIndexed" to left)
 }
 
 private fun infoSharing(session: PageSession, info: JSONObject, names: DocsNames, subject: DocsSubject): String {

@@ -16,7 +16,7 @@
   "before": {
     "title": "Prieš pradedant",
     "text": [
-      "Pridėkite sąskaitą prie <financeCash>kasos knygos</financeCash>. Susiejimui, importavimui ir banko prijungimui reikia vaidmens <strong>Buhalteris</strong>; skaitytojas gali tik žiūrėti. Jei jūsų komandai priklauso daugiau nei vienas verslas, šiuose puslapiuose rodomas numatytasis verslas."
+      "Pridėkite sąskaitą <financeCash>kasos knygoje</financeCash>. Sutapatinti, importuoti ir prijungti banką reikia <strong>Buhalterio</strong> vaidmens; skaitytojas gali tik žiūrėti. Jei jūsų komanda turi daugiau nei vieną verslą, šiuose puslapiuose rodomas tas, kurį pasirinkote Finansų apžvalgoje, ir jo pavadinimas nurodomas viršuje."
     ]
   },
   "connect": {

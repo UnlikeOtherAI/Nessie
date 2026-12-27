@@ -40,7 +40,7 @@
         "Wybierz <strong>Otwórz jako spreadsheet</strong>. Nessie odczytuje plik i otwiera nowy spreadsheet w tym samym folderze."
       ],
       "after": [
-        "Oryginalny plik zostaje na swoim miejscu, bez zmian. To różni się od importu pliku z komputera: tam od razu powstaje spreadsheet. Aby wybrać plik dla jednego folderu, kliknij prawym przyciskiem puste miejsce w folderze i wybierz <strong>Z pliku .xlsx, .csv lub .tsv</strong>.",
+        "Oryginalny plik zostaje na miejscu, bez zmian. To nie to samo co wczytanie pliku z komputera: tamto od razu tworzy spreadsheet. Aby wybrać plik dla jednego folderu, kliknij prawym przyciskiem puste miejsce w folderze i wybierz <strong>Importuj spreadsheet…</strong>.",
         "Musisz mieć prawo edycji folderu. Stary plik .xls ma tę opcję wyszarzoną: zapisz go jako .xlsx i prześlij ten plik."
       ]
     },

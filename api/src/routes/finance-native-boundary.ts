@@ -28,8 +28,8 @@ export const financeNativeTransportOutput = <S extends z.ZodTypeAny>(schema: S, 
   return parsed.data
 }
 export const sendFinanceNativeTransportError = (reply: FastifyReply, error: unknown) => {
-  const { status, code } = financeNativeFailure(error)
-  return sendApiError(reply, status, code, code)
+  const { status, code, details } = financeNativeFailure(error)
+  return sendApiError(reply, status, code, code, undefined, details)
 }
 type MutationBody = boolean | 'empty'
 const requestActor = (deps: RouteDeps, request: FastifyRequest, reply: FastifyReply, json: MutationBody) => {

@@ -46,38 +46,52 @@ private actor FinanceRequestKeys {
 }
 
 extension FinanceSession {
-  private var cashScope: String {
+  // A reminder is looked up in the books of the business it was sent for.
+  private func cashScope(_ business: String?) -> String {
     let fields = [api.endpoint.absoluteString, api.organizationID, api.teamID, api.userID]
+      + [business].compactMap { $0 }
     let data = Data(fields.joined(separator: "\u{0}").utf8)
     let team = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     return PersonStore.key("finance.unconfirmed." + team, user: api.userID, earlier: "finance.pending." + team)
   }
 
+  // Reminders saved before the default business was named carry none, and were sent to the default.
+  private var cashScopes: [String] {
+    let named = cashScope(business)
+    guard let business, business == FinanceBusiness.teamDefault(self) else { return [named] }
+    return [named, cashScope(nil)]
+  }
+
   func resolveCash(_ key: String) async {
-    await FinanceRequestKeys.shared.mark(cashScope, key, pending: false)
+    for scope in cashScopes { await FinanceRequestKeys.shared.mark(scope, key, pending: false) }
   }
 
   func outstandingCash() async -> [String] {
-    await FinanceRequestKeys.shared.outstanding(cashScope)
+    var keys = [String]()
+    for scope in cashScopes { keys += await FinanceRequestKeys.shared.outstanding(scope) }
+    return keys
   }
 
   @MainActor func submit(
     _ path: String, command: [String: Any], current: () -> Bool,
     reserved: (String) -> Void = { _ in }, accept: (ChatValue) -> Bool
   ) async throws -> ChatValue {
-    let scope: [Any] = [api.endpoint.absoluteString, api.organizationID, api.teamID, api.userID, path, command]
+    let business = self.business
+    let address = FinanceBookPath.named(path, business)
+    var scope: [Any] = [api.endpoint.absoluteString, api.organizationID, api.teamID, api.userID, path, command]
+    if address != path, let business { scope.append(business) }
     let input = try JSONSerialization.data(withJSONObject: scope, options: [.sortedKeys])
     let reservation = try await FinanceRequestKeys.shared.reserve(input, user: api.userID)
     let key = reservation.key
     let recoverable = path == "cash" || path.hasPrefix("cash/") || path.hasPrefix("payables")
-    let reminder = cashScope
+    let reminder = cashScope(business)
     guard active, current(), !Task.isCancelled else { throw CancellationError() }
     if recoverable { await FinanceRequestKeys.shared.mark(reminder, key, pending: true) }
     guard active, current(), !Task.isCancelled else { throw CancellationError() }
     reserved(key)
     let response: ChatValue
     do {
-      response = try await api.get("/api/v1/finance/" + path, "POST", ["key": key, "command": command])
+      response = try await api.get("/api/v1/finance/" + address, "POST", ["key": key, "command": command])
     } catch {
       if recoverable && reservation.fresh && (error as? ChatFailure)?.refusedDefinitively == true {
         await FinanceRequestKeys.shared.mark(reminder, key, pending: false)

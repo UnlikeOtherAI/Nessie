@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 
 import { buildDevMenuModel } from '../../src/components/features/dev/buildDevMenuModel'
-import { openFindingCount, type SecurityProject } from '../../src/components/features/deep-test/deep-test-model'
+import { openFindingCount, type SecurityProject } from '../../src/lib/deep-test-model'
 import { Icon, type IconName } from '../../src/components/primitives/icons'
 import { ProjectAvatar } from '../../src/components/shared/ProjectAvatar'
 import {

@@ -87,19 +87,31 @@ export const countOpenDependencies = async (
 ): Promise<Map<string, number>> => {
   const counts = new Map<string, number>()
   if (taskIds.length === 0) return counts
+  // Probe the indexed edge table first so boards with no dependencies skip
+  // planning the multi-join `dependsOn` visibility predicate altogether.
   const edges = await db.taskDependency.findMany({
+    where: { taskId: { in: [...taskIds] } },
+    select: { taskId: true, dependsOnTaskId: true },
+  })
+  if (edges.length === 0) return counts
+  const targetIds = [...new Set(edges.map((edge) => edge.dependsOnTaskId))]
+  const targets = await db.task.findMany({
     where: {
-      taskId: { in: [...taskIds] },
-      dependsOn: { is: {
-        AND: [reader.visible, { OR: [{ projectId: null }, { project: { is: { deletedAt: null } } }] }],
-      } },
+      id: { in: targetIds },
+      AND: [reader.visible, { OR: [{ projectId: null }, { project: { is: { deletedAt: null } } }] }],
     },
-    select: { taskId: true, dependsOn: { select: { id: true, runId: true, status: true } } },
+    select: { id: true, runId: true, status: true },
   })
-  const open = edges.filter((edge) => isOpenDependency(edge.dependsOn.status))
-  const readable = await Promise.all(open.map((edge) => reader.isReadable(edge.dependsOn)))
-  open.forEach((edge, index) => {
-    if (readable[index]) counts.set(edge.taskId, (counts.get(edge.taskId) ?? 0) + 1)
+  const openTargets = targets.filter((target) => isOpenDependency(target.status))
+  const readable = await Promise.all(openTargets.map((target) => reader.isReadable(target)))
+  const readableOpenIds = new Set<string>()
+  openTargets.forEach((target, index) => {
+    if (readable[index]) readableOpenIds.add(target.id)
   })
+  for (const edge of edges) {
+    if (readableOpenIds.has(edge.dependsOnTaskId)) {
+      counts.set(edge.taskId, (counts.get(edge.taskId) ?? 0) + 1)
+    }
+  }
   return counts
 }

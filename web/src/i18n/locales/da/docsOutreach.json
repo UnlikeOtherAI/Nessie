@@ -69,7 +69,7 @@
       "Udfyld <strong>Navn</strong>, <strong>Hvad den er til</strong> og <strong>Skrevet først på</strong>, og tryk derefter på <strong>Opret skabelon</strong>.",
       "Skriv formuleringen for hver kanal. En sms kan være op til 1.600 tegn; en mail har et emne og en besked.",
       "Tryk på <strong>Tilføj et sprog</strong>, eller brug <strong>Oversæt…</strong> på det første sprog, for at tilføje de andre.",
-      "En WhatsApp-formulering har <strong>Indsend til godkendelse</strong> i sin menu. Det virker ikke med et WhatsApp-nummer, der er forbundet under <channels>Kundekanaler</channels>."
+      "En WhatsApp-formulering er til svar. Et WhatsApp-nummer, der er forbundet under <channels>Kundekanaler</channels>, kan ikke indsende skabeloner til godkendelse."
     ],
     "after": [
       "En skabelon kan også indsættes i et svar i indbakken med <strong>Indsæt skabelon</strong>."

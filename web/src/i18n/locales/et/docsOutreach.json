@@ -69,7 +69,7 @@
       "Täida <strong>Nimi</strong>, <strong>Milleks see on</strong> ja <strong>Kirjutatakse esmalt</strong>, seejärel vajuta <strong>Loo mall</strong>.",
       "Kirjuta sõnastus iga kanali jaoks. Tekst võib olla kuni 1600 tähemärki; e-kirjal on teema ja sõnum.",
       "Vajuta <strong>Lisa keel</strong> või kasuta esimesel keelel nuppu <strong>Tõlgi…</strong>, et lisada teised.",
-      "WhatsAppi sõnastuse menüüs on <strong>Esita kinnitamiseks</strong>. See ei tööta WhatsAppi numbriga, mis on ühendatud jaotises <channels>Customer channels</channels>."
+      "WhatsAppi sõnastus on mõeldud vastusteks. WhatsAppi number, mis on ühendatud jaotises <channels>Kliendikanalid</channels>, ei saa malle kinnitamiseks esitada."
     ],
     "after": [
       "Malli saab panna ka vastusesse postkastis nupuga <strong>Lisa mall</strong>."

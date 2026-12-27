@@ -25,7 +25,7 @@
     "title": "Hva T3 Code er",
     "intro": "T3 Code er en app med åpen kildekode som kjører kodeagenter som Claude Code og Codex på utviklerens egen maskin. Hvert arbeid kjører som en tråd: en samtale med en kodeagent i én prosjektmappe. T3 Code har apper for datamaskin, nett og telefon, så en utvikler kan følge og svare på trådene sine hvor som helst fra.",
     "items": [
-      "CTO-agenten sjekker arbeidet når en runde er ferdig eller etter minst 15 minutter uten aktivitet. Den kan svare på tekniske spørsmål hvis svaret følger av instruksjonene. Du gir selv godkjenninger og skriver inn hemmelige opplysninger i T3 Code.",
+      "CTO-agenten sjekker arbeidet når en runde er ferdig eller etter minst 15 minutter uten aktivitet. Den kan svare på tekniske spørsmål hvis svaret følger av instruksjonene. Du gir selv godkjenninger og skriver inn hemmelige opplysninger i T3 Code. Hvis du selv fletter pull-forespørselen, ber Nessie agenten kontrollere at endringen oppfyller kravene i saken. Du bestemmer over utgifter og endringer i oppdraget.",
       "<strong>Hver utvikler installerer den og logger inn selv.</strong> Nessie installerer ikke T3 Code, inneholder ingenting av den og erstatter den ikke.",
       "<strong>Nessie kobler seg til den utenfra, som en app</strong>, og bare når utvikleren velger det. Utvikleren godkjenner tilkoblingen i T3 Code og kan trekke den tilbake der.",
       "<strong>En tråd Nessie starter for en sak, er en vanlig T3 Code-tråd.</strong> Den vises i T3 Codes egne apper ved siden av utviklerens andre tråder.",
@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev i mobilappene",
-    "intro": "I telefonappene åpner du <strong>Mer</strong> og velger <strong>Dev</strong>. Den åpnes på menyen sin (<strong>Arbeid</strong>, <strong>Maskiner</strong>, <strong>Builderella</strong>, <strong>Feilende CI</strong>, <strong>DeepTest</strong> og <strong>Modellpreferanser</strong>, deretter oppgaver som trenger deg og oppgaver under arbeid). Du kan dra ned på en hvilken som helst skjerm for å lese den på nytt.",
+    "intro": "iPhone-, iPad- og Android-appene er ikke ute ennå: bare personer som har fått en testversjon, har dem. I dem åpner du <strong>Mer</strong> og velger <strong>Dev</strong>. Den åpnes på menyen sin (<strong>Arbeid</strong>, <strong>Maskiner</strong>, <strong>Builderella</strong>, <strong>Feilende CI</strong>, <strong>DeepTest</strong> og <strong>Modellpreferanser</strong>, deretter saker som trenger deg og saker som pågår), og du kan dra ned på en hvilken som helst skjerm for å lese den igjen.",
     "items": [
       "<strong>Arbeid</strong>: bytt mellom <strong>Pågår</strong> og <strong>Ferdig</strong>, og åpne en sak.",
       "En sak: les stadiet, kodeøktene og <strong>Hva som har skjedd</strong>, og velg plattform eller maskin under <strong>Hvor den kjører</strong>. Når en økt venter på deg, trykker du på <strong>Svar i T3 Code</strong>.",

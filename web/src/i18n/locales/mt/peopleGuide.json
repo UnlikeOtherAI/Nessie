@@ -462,7 +462,7 @@
       "title": "Immaniġġja l-aċċess awtomatiku",
       "items": [
         "Itfi <strong>Żid lil persuni awtomatikament</strong> biex tpawża d-dominji kollha f’daqqa. Ikkonferma b’<strong>Ipawża ż-żieda ta’ persuni</strong>.",
-        "Dominju juri <strong>Qed tistenna d-DNS</strong>, <strong>Ivverifikat — għadu mhux mixgħul</strong>, <strong>Mixgħul</strong>, <strong>Ipawżat</strong> jew <strong>Ħieles</strong>. Il-fornituri tal-email personali ma jistgħux jintużaw, u kull subdominju jiġi vverifikat separatament.",
+        "Dominju juri <strong>Qed jistenna DNS</strong>, <strong>Ivverifikat, għadu mhux mixgħul</strong>, <strong>Mixgħul</strong>, <strong>Ipawżat</strong> jew <strong>Rilaxxat</strong>. Fornituri ta’ email personali ma jistgħux jintużaw, u kull subdominju jiġi vverifikat separatament.",
         "Jekk rekord tad-DNS ma jaħdimx iktar, agħfas <strong>Ħarreġ rekord ġdid</strong>.",
         "Agħfas <strong>Żid lil min diġà hawn</strong> biex iżżid persuni li jaqblu ma’ dak li ġew qabel. Ir-run juri kemm ġew iċċekkjati, imqabbla, miżjuda, diġà kellhom aċċess jew falliet. <strong>Ieqaf iżid</strong> itemmu, u <strong>Erġa’ mexxi</strong> jerġa’ jagħmlu.",
         "Jekk il-fornitur tad-dħul tiegħek ma jaċċettax aktar l-amministratur li waqqaf dominju, agħfas <strong>Erġa’ awtorizza</strong> segwit mill-isem tat-tim.",

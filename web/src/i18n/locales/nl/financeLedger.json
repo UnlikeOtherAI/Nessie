@@ -97,7 +97,7 @@
     ],
     "after": [
       "<strong>Kasstroom</strong> toont ontvangsten, betalingen en de netto beweging in elke oorspronkelijke valuta. Overboekingen staan bij de brontransacties en vallen niet onder de totalen van de kasstroom. Correcties tellen op de datum van de correctie.",
-      "Omgerekende totalen gebruiken de koers die is opgeslagen voor de boekingsdatum van elke transactie, en melden hoeveel transacties zijn weggelaten. Met de knop <strong>Voorkeuren</strong> naast die melding open je <strong>Financiën-instellingen</strong> › <strong>Rapportage</strong>, waar je de ontbrekende koersen kunt toevoegen."
+      "Omgerekende totalen gebruiken de koers die is opgeslagen voor de boekingsdatum van elke post, en vermelden hoeveel posten zijn overgeslagen. Kies <strong>Financiën-instellingen › Rapportage</strong> naast die melding om de ontbrekende koersen toe te voegen. In de iOS- en Android-apps kies je de melding zelf."
     ]
   },
   "statements": {
@@ -120,7 +120,7 @@
       "Werk de controles af: <strong>Bonnen wachtend op invoer</strong>, <strong>Niet-gekoppelde banklijnen</strong> en <strong>Niet-geboekte brongegevens t/m de maand</strong>. Kies een rij om te zien wat er nog open staat.",
       "Kies <strong>Periodeafsluiting</strong> als je de maand in het grootboek wilt vergrendelen.",
       "Wil je een ontvangstbevestiging van de aangifte of een ander bewijs meenemen, voeg het dan toe aan een ticket in dit team, kies <strong>Aangiftebewijs koppelen uit een ticket</strong> en kies het bestand.",
-      "Verschijnt er een landkeuze onder <strong>Pakket voor</strong>, kies dan een land of <strong>Interne controle</strong>. Landpakketten gelden voor maanden in 2026.",
+      "Verschijnt onder <strong>Pakket voor</strong> een keuze voor een land, kies dan een land of <strong>Interne controle</strong>. Landpakketten gelden voor maanden in 2026. Voor elke andere maand download je het pakket voor de interne controle.",
       "Mag je loonstroken exporteren, vink dan <strong>Definitieve loonadministratie opnemen</strong> aan om die in hetzelfde ZIP-bestand te zetten.",
       "Kies <strong>Maandelijkse ZIP downloaden</strong>."
     ],

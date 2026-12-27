@@ -24,14 +24,21 @@ export const resolvePhoneActorAccess = async (deps: RouteDeps, actor: Authorized
     ? { actor, canManageTeam: access.canManageTeam } : null
 }
 
+export const PhoneCallListInput = z.object({ numberId: z.string().uuid().optional()
+  .describe('Only the calls made or received on this number (a number ID from nessie_clients_sms_team_numbers).') }).strict()
+
 export const PhoneCallUsageInput = z.object({
   month: z.string().regex(/^\d{4}-(?:0[1-9]|1[0-2])$/).optional(),
 }).strict()
-export const listPhoneCalls = async (prisma: PrismaClient, actor: AuthorizedActionContext, canManageTeam: boolean) => {
-  const calls = await prisma.phoneCall.findMany({ where: phoneCallListWhere({
+export const listPhoneCalls = async (prisma: PrismaClient, actor: AuthorizedActionContext, canManageTeam: boolean,
+  numberId?: string) => {
+  const visible = phoneCallListWhere({
     organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId!,
     subject: actor.actionContext.uoaIdentity?.subject ?? null, canManageTeam,
-  }), orderBy: { createdAt: 'desc' }, take: 50,
+  })
+  // A number's calls are chosen before the newest 50 are, so a busy number cannot push another's out.
+  const calls = await prisma.phoneCall.findMany({
+    where: numberId ? { AND: [visible, { allocation: { numberId } }] } : visible, orderBy: { createdAt: 'desc' }, take: 50,
   select: { id: true, direction: true, fromNumber: true, toNumber: true, status: true,
     billingState: true, dispatchState: true, createdAt: true, answeredAt: true, endedAt: true, agentId: true,
     callerSubject: true, initiatedBySubject: true, durationSeconds: true, consumedCredits: true,

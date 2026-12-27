@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { act } from 'react'
+import { ApiClientError } from '@nessie/client-core'
 import { retireTeamContent } from '../src/lib/team-content-context'
 import { readNativeActionJournal } from '../src/facades/finance-native-actions/journal'
 import { mountNativeAction } from './finance-native-actions-ui-fixture'
@@ -28,6 +29,22 @@ test('an original uncertain outcome recovers after source view is lost without i
     await act(async () => f.action.check())
     assert.equal(f.action.draft.readDraft().attempt?.receipt?.key, original?.reviewed.command.key)
     assert.equal(f.writes.length, 0)
+  } finally { await f.close() }
+})
+test('a refused preparation keeps the reason until the person changes a fact', async () => {
+  const details = { reason: 'later_rules', effectiveFrom: '2026-01-01', effectiveThrough: '2026-12-31' }
+  const f = await mountNativeAction(true, async () => {
+    throw new ApiClientError('FINANCE_NATIVE_RULES_REFUSED', 'FINANCE_NATIVE_RULES_REFUSED', 409, details)
+  })
+  try {
+    await act(async () => f.action.prepare())
+    await act(async () => f.action.submit())
+    assert.equal(f.action.state, 'refused')
+    assert.deepEqual(f.action.refusal, details)
+    assert.equal(f.action.draft.readDraft().attempt, null)
+    await f.waitFor(() => f.action.source.canUse())
+    await act(async () => f.action.update(current => ({ ...current })))
+    assert.equal(f.action.refusal, null)
   } finally { await f.close() }
 })
 test('late recovery preserves newer local entries', async () => {

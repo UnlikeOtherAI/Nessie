@@ -1,10 +1,10 @@
 import type { z } from 'zod'
 import { withQueryParams, type QueryParamValue } from '../../lib/url'
 import { useApiClient } from '../../providers/ApiClientProvider'
-import { useFinancePageAdmission, useFinancePageRead } from '../finance-page-read'
+import { useFinancePageAdmission, useFinancePageRead, type FinanceReadAudience } from '../finance-page-read'
 
 type ReadOptions<T> = {
-  audience?: 'books' | 'employee'
+  audience?: FinanceReadAudience
   enabled?: boolean
   headers?: Record<string, string>
   params?: Record<string, QueryParamValue>

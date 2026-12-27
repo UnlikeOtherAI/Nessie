@@ -462,7 +462,7 @@
       "title": "Bainistigh rochtain uathoibríoch",
       "items": [
         "Cas <strong>Add people automatically</strong> as chun gach fearann a chur ar sos ag an am céanna. Deimhnigh le <strong>Pause adding people</strong>.",
-        "Taispeánann fearann <strong>Waiting for DNS</strong>, <strong>Verified — not on yet</strong>, <strong>On</strong>, <strong>Paused</strong> nó <strong>Released</strong>. Ní féidir soláthraithe ríomhphoist phearsanta a úsáid, agus fíoraítear gach fo-fhearann ar leith.",
+        "Taispeánann fearann <strong>Ag fanacht ar DNS</strong>, <strong>Fíoraithe, níl ar siúl fós</strong>, <strong>Ar siúl</strong>, <strong>Curtha ar sos</strong> nó <strong>Scaoilte</strong>. Ní féidir soláthraithe ríomhphoist phearsanta a úsáid, agus fíoraítear gach fo-fhearann ar leith.",
         "Mura n-oibríonn taifead DNS a thuilleadh, brúigh <strong>Issue a new record</strong>.",
         "Brúigh <strong>Cuir daoine atá anseo cheana leis</strong> chun daoine a bhfuil an fearann ceart acu a cur leis a bhí ann cheana. Taispeánann an rith cé mhéad a seiceáladh, a meaitseáladh, a cuireadh leis, a bhí rochtain acu cheana nó a theip. Cuireann <strong>Stop adding</strong> deireadh leis, agus déanann <strong>Run again</strong> arís é.",
         "Mura nglacann do sholáthraí sínithe isteach leis an riarthóir a shocraigh fearann a thuilleadh, brúigh <strong>Re-authorize</strong> agus ansin ainm na foirne.",

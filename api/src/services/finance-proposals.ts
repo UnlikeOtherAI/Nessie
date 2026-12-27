@@ -6,11 +6,14 @@ import { z } from 'zod'
 
 import { createApprovalRequestOnce } from './approvals.js'
 import { FinanceCashError } from './finance-cash/values.js'
+import { financeBookProposalFilter, financeBookScope } from './finance-entities/scope.js'
 import { FinanceNativeAccessError, prepareFinanceNativeAccess, type FinanceNativeRequirement,
   type PreparedFinanceNativeAccess } from './finance-native-access.js'
 
 export type FinanceProposalDb = PrismaClient | Prisma.TransactionClient
 type Scope = { organizationId: string; teamId: string }
+/** `entityKey` is the business a proposal was filed for. Only a domain that `followsBook` is given one. */
+export type FinanceProposalScope = Scope & { entityKey?: string }
 type Decision = 'approved' | 'declined' | 'cancelled'
 type Status = 'pending' | 'completed' | 'declined' | 'cancelled' | 'expired' | 'dispatching' | 'delivery_unknown'
 export type FinanceProposalGrantCheck = (credentialId: string) => Promise<void>
@@ -22,6 +25,8 @@ export type FinanceProposalDecisionAdmission = {
 }
 
 export type FinanceProposalCommit<Receipt> = {
+  /** The business whose books take the effect. Absent for a proposal filed before its business was kept. */
+  entity?: { entityKey: string }
   /** Inside the canonical effect transaction, after locking its selected-team and action authority. */
   check: (tx: Prisma.TransactionClient, replaying: boolean) => Promise<void>
   /** In that same transaction, after the effect has its permanent receipt. */
@@ -41,6 +46,9 @@ export type FinanceProposalAction<Command, Review, Receipt> = {
   view: FinanceNativeRequirement & { action: 'view' }
   additionalViews?: readonly (FinanceNativeRequirement & { action: 'view' })[]
   extraProgramScopes?: AgentAccessScope[]
+  /** The effect lands in the books of one business, fixed as the default one when the proposal is filed.
+   *  Domains whose command names its own ledger or connection are already bound and leave this out. */
+  followsBook?: true
   staleDispatchMs?: number
   humanConfirmation?: z.ZodTypeAny
   normalize: (command: Command) => Command
@@ -49,8 +57,9 @@ export type FinanceProposalAction<Command, Review, Receipt> = {
   /** Review live source evidence before filing a new proposal, without holding effect locks. */
   verifyOpen?: (actor: AuthorizedActionContext, command: Command) => Promise<void>
   verifyRead?: (db: FinanceProposalDb, actor: AuthorizedActionContext, command: Command) => Promise<unknown>
-  readReview: (db: FinanceProposalDb, scope: Scope, command: Command, actor: AuthorizedActionContext) => Promise<Review>
-  lockReview: (tx: Prisma.TransactionClient, scope: Scope, command: Command) => Promise<void>
+  readReview: (db: FinanceProposalDb, scope: FinanceProposalScope, command: Command,
+    actor: AuthorizedActionContext) => Promise<Review>
+  lockReview: (tx: Prisma.TransactionClient, scope: FinanceProposalScope, command: Command) => Promise<void>
   apply: (db: PrismaClient, human: AuthorizedActionContext, key: string, command: Command,
     approval: FinanceProposalCommit<Receipt>, humanConfirmation?: unknown) => Promise<unknown>
 }
@@ -124,7 +133,8 @@ export function createFinanceProposalService<Command extends Prisma.InputJsonObj
   }
   const intent = z.object({ command: domain.command, review: domain.review }).strict()
   const stored = z.object({
-    intent, receipt: domain.receipt.nullable(), confirmationHash: z.string().optional(),
+    intent, receipt: domain.receipt.nullable(), entityKey: z.string().min(1).optional(),
+    confirmationHash: z.string().optional(),
   }).strict()
   const own = (actor: AuthorizedActionContext) => {
     const agentAccessCredentialId = actor.actionContext.agentCredentialId
@@ -138,7 +148,8 @@ export function createFinanceProposalService<Command extends Prisma.InputJsonObj
   }
   const readStored = (row: ApprovalRequest) => {
     const content = stored.parse(row.resumeState) as {
-      intent: { command: Command; review: Review }; receipt: Receipt | null; confirmationHash?: string
+      intent: { command: Command; review: Review }; receipt: Receipt | null; entityKey?: string
+      confirmationHash?: string
     }
     if (!row.argsHash || row.argsHash !== hashJsonValue(content.intent) || !row.teamId || !row.toolCallId
       || !row.requiredApproverUserId)
@@ -168,12 +179,16 @@ export function createFinanceProposalService<Command extends Prisma.InputJsonObj
       await domain.verifyRead?.(db, actor, readStored(row).intent.command)
       return project(row)
     })
+  /** `book` narrows the page to one business, resolved only after the Finance access check has passed. */
   const list = (db: PrismaClient, actor: AuthorizedActionContext,
-    filter: Prisma.ApprovalRequestWhereInput['resumeState']) =>
+    filter: Prisma.ApprovalRequestWhereInput['resumeState'], book?: { entityRef?: string }) =>
     readFor(db, actor, async () => {
-      const rows = await db.approvalRequest.findMany({ where: { ...own(actor), status: 'pending',
-      expiresAt: { gt: new Date() }, resumeState: filter },
-      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 25 })
+      const inBook = book && await financeBookProposalFilter(db, actor.tenant, book.entityRef)
+      // Each program's pending requests are capped, so the business is matched on the parsed rows.
+      const pending = await db.approvalRequest.findMany({ where: { ...own(actor), status: 'pending',
+        expiresAt: { gt: new Date() }, resumeState: filter },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: inBook ? undefined : 25 })
+      const rows = inBook ? pending.filter(row => inBook(readStored(row).entityKey)).slice(0, 25) : pending
       for (const row of rows) await domain.verifyRead?.(db, actor, readStored(row).intent.command)
       return rows.map(project)
     })
@@ -183,7 +198,7 @@ export function createFinanceProposalService<Command extends Prisma.InputJsonObj
       const credentialId = actor.actionContext.agentCredentialId
       if (!credentialId) throw new FinanceNativeAccessError('authority_denied')
       await requireProgramGrant(db, actor, credentialId)
-      const scope = scopeOf(actor.tenant)
+      const team = scopeOf(actor.tenant)
       const key = operationKey.toLowerCase()
       const command = domain.command.parse(domain.normalize(domain.command.parse(input)))
       if (domain.keyOf && domain.keyOf(command) !== key) throw new FinanceCashError('conflict')
@@ -202,13 +217,15 @@ export function createFinanceProposalService<Command extends Prisma.InputJsonObj
       }
       const inspect = await prepareViews(db, actor)
       await domain.verifyOpen?.(actor, command)
+      const scope: FinanceProposalScope = domain.followsBook ? await financeBookScope(db, team) : team
       const review = domain.review.parse(await domain.readReview(db, scope, command, actor))
       const content = { command, review }
       const opened = await createApprovalRequestOnce(db, {
         actorContext: actor, teamId: scope.teamId, channelId: null,
         requester: { agentAccessCredentialId: credentialId, requiredApproverUserId: actor.actor.actorId },
         action: domain.action, reason: domain.reason, toolCallId: key, argsHash: hashJsonValue(content),
-        resumeState: { intent: content, receipt: null }, lockKey: 'finance-proposal:' + credentialId,
+        resumeState: { intent: content, receipt: null, ...(scope.entityKey && { entityKey: scope.entityKey }) },
+        lockKey: 'finance-proposal:' + credentialId,
         matches: () => false, findExisting: previous, pendingActions: FINANCE_PROPOSAL_APPROVAL_ACTIONS,
         prepare: async tx => {
           await domain.lockReview(tx, scope, command)
@@ -272,10 +289,12 @@ export function createFinanceProposalService<Command extends Prisma.InputJsonObj
         const credentialId = row.agentAccessCredentialId
         if (!credentialId || !checkOriginalGrant) throw new FinanceNativeAccessError('authority_denied')
         await checkOriginalGrant(credentialId)
-        const content = readStored(row).intent
-        const scope = scopeOf(actor.tenant)
+        const { intent: content, entityKey } = readStored(row)
+        const entity = entityKey === undefined ? undefined : { entityKey }
+        const scope: FinanceProposalScope = { ...scopeOf(actor.tenant), ...entity }
         const operationKey = domain.keyOf?.(content.command) ?? id
         await domain.apply(db, actor, operationKey, content.command, {
+          entity,
           check: async (tx, replaying) => {
             // Revocation can also retire pending approvals. Lock the original grant before the approval row.
             await inspect.lockForCommit(tx)
@@ -298,7 +317,7 @@ export function createFinanceProposalService<Command extends Prisma.InputJsonObj
                 status: 'approved', resolution: decision, resolverId: actor.actor.actorId, effectCompletedAt: now,
                 ...(admission?.note === undefined ? {} : { resolutionNote: admission.note }),
                 ...(domain.staleDispatchMs ? {} : { resolvedAt: now, proofConsumedAt: now }),
-                resumeState: { intent: content, receipt: domain.receipt.parse(output),
+                resumeState: { intent: content, receipt: domain.receipt.parse(output), ...entity,
                   ...(confirmationHash ? { confirmationHash } : {}) },
               },
             })

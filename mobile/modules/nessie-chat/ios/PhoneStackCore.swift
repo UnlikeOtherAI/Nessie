@@ -90,7 +90,8 @@ extension PhoneStackHost {
   func coreStack(_ message: StackMessage) {
     guard let entries = message.entries, let top = entries.last, let generation = message.generation,
       (message.answered ?? 0) >= core.sent else { return }
-    suspendedTopForBackground = false
+    let staySuspended = suspendedTopForBackground && UIApplication.shared.applicationState == .background
+    if !staySuspended { suspendedTopForBackground = false }
     let fresh = core.generation != generation
     let moved = fresh || core.tab != (message.tab ?? "")
     if fresh {
@@ -108,7 +109,9 @@ extension PhoneStackHost {
     pad?.homeController?.store.selectedPath = top.address
     setPhoneClientsSplit(message.clientsSplit == true && pad == nil)
     showPhoneClientsMenu()
-    placeCore(moved: moved)
+    if !staySuspended {
+      placeCore(moved: moved)
+    }
     core.trim(keeping: Set(entries.map(\.key)).union(message.live ?? []))
   }
 

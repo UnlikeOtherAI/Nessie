@@ -235,6 +235,7 @@ export type DevPlacementView = z.infer<typeof DevPlacementViewSchema>
 const repositoryCheckout = z.enum(['matched', 'unknown']).optional()
 const omitted = z.number().int().nonnegative().optional()
 export const DevCapacityEnvironmentSchema = DevEnvironmentSchema.pick({ id: true, projects: true }).extend({
+  t3EnvironmentId: z.string().min(1).max(200).optional(),
   repositoryCheckout,
   projectsOmitted: omitted,
   workspacesOmitted: omitted,

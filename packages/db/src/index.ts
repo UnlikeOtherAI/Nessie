@@ -94,6 +94,7 @@ export {
   teamContentProjectWhere,
   isTeamGuest,
   notGuestWhere,
+  teamScopeViewer,
   teamViewerOf,
   type TeamViewer,
 } from './team-scope.js'

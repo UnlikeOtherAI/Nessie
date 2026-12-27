@@ -1,0 +1,13 @@
+"state.working" = "Pracuje";
+"state.waiting" = "Čeká";
+"state.done" = "Hotovo";
+"state.failed" = "Selhalo";
+"state.stopped" = "Zastaveno";
+"steps" = "Kroky";
+"tickets" = "Tikety";
+"changed" = "Poslední změna";
+"ended" = "Skončilo v";
+"column.todo" = "K udělání";
+"column.in_progress" = "Probíhá";
+"column.review" = "Kontrola";
+"column.done" = "Hotovo";

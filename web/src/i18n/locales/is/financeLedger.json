@@ -97,7 +97,7 @@
     ],
     "after": [
       "<strong>Sjóðstreymi</strong> sýnir innborganir, útborganir og nettóhreyfingu í hverjum upprunalegum gjaldmiðli. Millifærslur birtast í upprunafærslunum og eru ekki með í samtölum sjóðstreymis. Leiðréttingar teljast á dagsetningu leiðréttingarinnar.",
-      "Umreiknaðar samtölur nota gengi sem er vistað fyrir bókunardag hverrar færslu og segja hversu margar færslur voru skildar eftir. Hnappurinn <strong>Stillingar</strong> við hliðina á þeim skilaboðum opnar <strong>Fjármálastillingar</strong> › <strong>Skýrslugerð</strong>, þar sem þú getur bætt við vantandi gengjum."
+      "Umreiknaðar samtölur nota gengið sem er vistað fyrir bókunardag hverrar færslu og segja hversu margar færslur voru skildar eftir. Veldu <strong>Fjármálastillingar › Skýrslur</strong> við hliðina á þeim skilaboðum til að bæta við vantandi gengi. Í iOS- og Android-forritunum velurðu skilaboðin sjálf."
     ]
   },
   "statements": {
@@ -120,7 +120,7 @@
       "Afgreiddu athuganirnar: <strong>Kvittanir sem bíða skráningar</strong>, <strong>Ópöruðar bankalínur</strong> og <strong>Óbókuð gögn fram að mánaðarlokum</strong>. Veldu línu til að opna það sem eftir er.",
       "Veldu <strong>Tímabilslokun</strong> ef þú vilt læsa mánuðinum í höfuðbókinni.",
       "Til að hafa staðfestingu skilagagna eða annað sönnunargagn með skaltu festa það við beiðni í þessu teymi, velja <strong>Tengja skilagögn úr beiðni</strong> og velja skrána.",
-      "Ef val um land birtist undir <strong>Pakki fyrir</strong> skaltu velja land eða <strong>Innri yfirferð</strong>. Landapakkar ná yfir mánuði ársins 2026.",
+      "Ef val lands birtist undir <strong>Pakki fyrir</strong> skaltu velja land eða <strong>Innri yfirferð</strong>. Landapakkar ná yfir mánuði árið 2026. Fyrir aðra mánuði skaltu sækja innri yfirferðarpakkann.",
       "Ef þú mátt flytja út launagögn skaltu haka við <strong>Hafa með fullunna launaskrá</strong> til að setja hana í sömu ZIP-skrána.",
       "Veldu <strong>Sækja mánaðarlega ZIP-skrá</strong>."
     ],

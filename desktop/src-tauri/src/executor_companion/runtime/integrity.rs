@@ -1,3 +1,4 @@
+use crate::native_i18n::reader_text;
 use std::{
     fs::{self, File},
     io::Read,
@@ -122,9 +123,7 @@ pub(crate) fn verified_runtime_directory(
         .path()
         .resource_dir()
         .map_err(|_| {
-            RuntimeUnavailable::missing(
-                "Nessie Desktop could not find its packaged executor companion.",
-            )
+            RuntimeUnavailable::missing(&reader_text("computerPackagedNotFound"))
         })?
         .join("executor-runtime");
     for name in RUNTIME_FIXED_FILES {
@@ -132,14 +131,14 @@ pub(crate) fn verified_runtime_directory(
     }
     let manifest: RuntimeManifest = serde_json::from_slice(
         &fs::read(root.join("manifest.json")).map_err(|_| {
-            RuntimeUnavailable::missing("Nessie Desktop's packaged executor companion is invalid.")
+            RuntimeUnavailable::missing(&reader_text("computerPackagedInvalid"))
         })?,
     )
     .map_err(|_| {
-        RuntimeUnavailable::missing("Nessie Desktop's packaged executor companion is invalid.")
+        RuntimeUnavailable::missing(&reader_text("computerPackagedInvalid"))
     })?;
     let invalid = || {
-        RuntimeUnavailable::missing("Nessie Desktop's packaged executor companion is invalid.")
+        RuntimeUnavailable::missing(&reader_text("computerPackagedInvalid"))
     };
     let node_executable =
         packaged_name(&NODE_EXECUTABLES, &manifest.node_executable).ok_or_else(invalid)?;
@@ -166,9 +165,7 @@ pub(crate) fn verified_runtime_directory(
         || manifest.node_sha256 != file_sha256(&root.join(&node_executable))?
         || manifest.executor_bundle_sha256 != file_sha256(&root.join("nessie-executor.cjs"))?
     {
-        return Err(RuntimeUnavailable::missing(
-            "Nessie Desktop's packaged executor companion did not pass integrity verification.",
-        ));
+        return Err(RuntimeUnavailable::missing(&reader_text("computerPackagedAltered")));
     }
     require_release_signature(app, &root, &packaged).map_err(RuntimeUnavailable::unsigned)?;
     Ok(VerifiedRuntime { node_executable, root })
@@ -184,13 +181,12 @@ fn require_windows_runtime_pins(
         pins.node_sha256,
     ) else {
         return Err(RuntimeUnavailable::unsigned(
-            "Executor controls require a release build with a pinned Windows runtime.".to_owned(),
+            reader_text("computerNeedsPinnedRuntime"),
         ));
     };
     if !valid_sha256(executor_bundle) || !valid_sha256(native_helper) || !valid_sha256(node) {
         return Err(RuntimeUnavailable::unsigned(
-            "Executor controls require a release build with a valid pinned Windows runtime."
-                .to_owned(),
+            reader_text("computerNeedsValidPinnedRuntime"),
         ));
     }
     if manifest.node_executable != "nessie-executor-runtime.exe"
@@ -199,9 +195,7 @@ fn require_windows_runtime_pins(
         || manifest.native_helper_sha256.as_deref() != Some(native_helper)
         || manifest.node_sha256 != node
     {
-        return Err(RuntimeUnavailable::missing(
-            "Nessie Desktop's packaged executor companion does not match this signed release.",
-        ));
+        return Err(RuntimeUnavailable::missing(&reader_text("computerPackagedMismatch")));
     }
     Ok(())
 }
@@ -215,12 +209,10 @@ fn valid_sha256(value: &str) -> bool {
 
 fn require_ordinary_file(root: &Path, name: &str) -> Result<(), RuntimeUnavailable> {
     let metadata = fs::symlink_metadata(root.join(name)).map_err(|_| {
-        RuntimeUnavailable::missing("Nessie Desktop's packaged executor companion is unavailable.")
+        RuntimeUnavailable::missing(&reader_text("computerPackagedUnavailable"))
     })?;
     if metadata.file_type().is_symlink() || !metadata.is_file() {
-        return Err(RuntimeUnavailable::missing(
-            "Nessie Desktop's packaged executor companion is invalid.",
-        ));
+        return Err(RuntimeUnavailable::missing(&reader_text("computerPackagedInvalid")));
     }
     Ok(())
 }
@@ -228,15 +220,13 @@ fn require_ordinary_file(root: &Path, name: &str) -> Result<(), RuntimeUnavailab
 
 fn file_sha256(path: &Path) -> Result<String, RuntimeUnavailable> {
     let mut file = File::open(path).map_err(|_| {
-        RuntimeUnavailable::missing("Nessie Desktop's packaged executor companion is unavailable.")
+        RuntimeUnavailable::missing(&reader_text("computerPackagedUnavailable"))
     })?;
     let mut hash = Sha256::new();
     let mut buffer = [0_u8; 65_536];
     loop {
         let read = file.read(&mut buffer).map_err(|_| {
-            RuntimeUnavailable::missing(
-                "Nessie Desktop could not verify its packaged executor companion.",
-            )
+            RuntimeUnavailable::missing(&reader_text("computerPackagedCheckFailed"))
         })?;
         if read == 0 {
             return Ok(format!("{:x}", hash.finalize()));

@@ -68,11 +68,9 @@ export const stageImportSource = async (
       remote: null,
     }
   }
-  const ref: RemoteSourceRef = source.kind === 'hubspot'
-    ? { kind: 'hubspot', sessionId: null, target: source.listId }
-    : source.kind === 'mailchimp'
-      ? { kind: 'mailchimp', sessionId: source.sessionId, target: source.audienceId }
-      : { kind: 'linkedin', sessionId: source.sessionId, target: null }
+  const ref: RemoteSourceRef = source.kind === 'mailchimp'
+    ? { kind: 'mailchimp', sessionId: source.sessionId, target: source.audienceId }
+    : { kind: 'linkedin', sessionId: source.sessionId, target: null }
   const remote = await remoteSourceOf(deps, actor, input.teamId, ref)
   const opened = await remote.open()
   if (opened.headers.length === 0 || opened.headers.length !== opened.fields.length

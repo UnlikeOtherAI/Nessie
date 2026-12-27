@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   executorCompanionStatus,
   forgetExecutorWithCompanion,
@@ -14,17 +15,17 @@ import {
 import { companionStatusWords } from '../../../lib/status-sentences'
 import { useShellEnvironment } from '../../../providers/ShellEnvironmentProvider'
 
-
 type ExecutorDesktopCompanionPanelProps = {
   executorId?: string
 }
 
-const failureMessage = (cause: unknown): string => {
+/** What the shell said went wrong, or null when it gave no words of its own. */
+const failureMessage = (cause: unknown): string | null => {
   if (typeof cause === 'string') return cause
   if (cause instanceof Error) return cause.message
   if (cause && typeof cause === 'object' && 'message' in cause
     && typeof cause.message === 'string') return cause.message
-  return 'Nessie Desktop could not complete that computer action.'
+  return null
 }
 
 type CompanionAction = 'forget' | 'menuBar' | 'start' | 'stop'
@@ -35,20 +36,11 @@ type CompanionAction = 'forget' | 'menuBar' | 'start' | 'stop'
  * supervising the daemon it owns this Mac: Desktop says so and offers the way
  * across rather than a start button that would race it for the daemon lease.
  */
-const MENU_BAR_SUPERVISING_COPY =
-  'Nessie Computer is running this Mac. Use its menu bar icon to pause or resume it.'
+const MENU_BAR_SUPERVISING_KEY = 'companion.menuBar.supervising'
 
 /** Availability states that still put pairing and daemon controls on screen. */
 const offersControls = (availability: ExecutorCompanionAvailability): boolean =>
   availability === 'available' || availability === 'workspace_only'
-
-const availabilityHeadline: Record<ExecutorCompanionAvailability, string> = {
-  available: 'Nessie Desktop companion',
-  runtime_missing: 'Nessie Desktop companion',
-  unsigned_release: 'Nessie Desktop companion',
-  unsupported_platform: 'Nessie Desktop companion',
-  workspace_only: 'This computer can pair for file review and drafts',
-}
 
 /**
  * One card carrying the shell's own answer about this device. `reason` is
@@ -56,14 +48,17 @@ const availabilityHeadline: Record<ExecutorCompanionAvailability, string> = {
  * secret — so the admin renders it verbatim rather than restating a guess about
  * why the person's computer cannot run sandboxed work.
  */
-const AvailabilityCard = ({ status }: { status: ExecutorCompanionStatusResponse }) => (
-  <section className="grid gap-2">
-    <h2 className="text-sm font-semibold text-[color:var(--tx)]">
-      {availabilityHeadline[status.availability]}
-    </h2>
-    <p className="text-xs text-[color:var(--tx3)]">{status.reason}</p>
-  </section>
-)
+const AvailabilityCard = ({ status }: { status: ExecutorCompanionStatusResponse }) => {
+  const { t } = useTranslation('computerPage')
+  return (
+    <section className="grid gap-2">
+      <h2 className="text-sm font-semibold text-[color:var(--tx)]">
+        {t(status.availability === 'workspace_only' ? 'companion.workspaceOnlyTitle' : 'companion.title')}
+      </h2>
+      <p className="text-xs text-[color:var(--tx3)]">{status.reason}</p>
+    </section>
+  )
+}
 
 /**
  * The doorway to the menu bar app. It is offered whether or not this Mac has a
@@ -79,32 +74,35 @@ const MenuBarSection = ({
   busy: CompanionAction | null
   menuBar: ExecutorMenuBarCompanion
   onOpen: () => void
-}) => (
-  <div className="grid gap-1">
-    <button
-      className="admin-button admin-button-secondary w-fit"
-      disabled={busy !== null}
-      onClick={onOpen}
-      type="button"
-    >
-      {busy === 'menuBar' ? 'Opening…' : 'Open Nessie Computer'}
-    </button>
-    <p className="text-xs text-[color:var(--tx3)]">
-      {menuBar.supervising
-        ? MENU_BAR_SUPERVISING_COPY
-        : 'Choose folders and programs in Nessie Computer.'}
-    </p>
-  </div>
-)
+}) => {
+  const { t } = useTranslation('computerPage')
+  return (
+    <div className="grid gap-1">
+      <button
+        className="admin-button admin-button-secondary w-fit"
+        disabled={busy !== null}
+        onClick={onOpen}
+        type="button"
+      >
+        {busy === 'menuBar' ? t('companion.menuBar.opening') : t('companion.menuBar.open')}
+      </button>
+      <p className="text-xs text-[color:var(--tx3)]">
+        {t(menuBar.supervising ? MENU_BAR_SUPERVISING_KEY : 'companion.menuBar.choose')}
+      </p>
+    </div>
+  )
+}
 
 export const ExecutorDesktopCompanionPanel = ({
   executorId,
 }: ExecutorDesktopCompanionPanelProps) => {
   const { desktopPlatform } = useShellEnvironment()
+  const { t } = useTranslation('computerPage')
   const [companion, setCompanion] = useState<ExecutorCompanionStatusResponse | null>(null)
   const [status, setStatus] = useState<ExecutorCompanionStatus | null>(null)
   const [busy, setBusy] = useState<CompanionAction | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [failure, setFailure] = useState<{ message: string | null } | null>(null)
+  const error = failure ? failure.message ?? t('companion.actionFailed') : null
   const activeExecutorId = executorId
 
   useEffect(() => {
@@ -112,7 +110,7 @@ export const ExecutorDesktopCompanionPanel = ({
     let current = true
     setStatus(null)
 
-    setError(null)
+    setFailure(null)
     void executorCompanionStatus()
       .then((response) => {
         if (!current) return
@@ -126,7 +124,7 @@ export const ExecutorDesktopCompanionPanel = ({
       .catch((cause: unknown) => {
         if (current) {
           setCompanion(null)
-          setError(failureMessage(cause))
+          setFailure({ message: failureMessage(cause) })
         }
       })
     return () => {
@@ -136,11 +134,11 @@ export const ExecutorDesktopCompanionPanel = ({
 
   const openMenuBarApp = async () => {
     setBusy('menuBar')
-    setError(null)
+    setFailure(null)
     try {
       await openExecutorMenuBarApp()
     } catch (cause) {
-      setError(failureMessage(cause))
+      setFailure({ message: failureMessage(cause) })
     } finally {
       setBusy(null)
     }
@@ -150,7 +148,7 @@ export const ExecutorDesktopCompanionPanel = ({
   if (!companion) {
     return error ? (
       <section className="grid gap-2">
-        <h2 className="text-sm font-semibold text-[color:var(--tx)]">Nessie Desktop companion</h2>
+        <h2 className="text-sm font-semibold text-[color:var(--tx)]">{t('companion.title')}</h2>
         <p className="text-xs text-[color:var(--danger-text)]">{error}</p>
       </section>
     ) : null
@@ -172,7 +170,7 @@ export const ExecutorDesktopCompanionPanel = ({
         {availabilityCard}
         {menuBarSection ? (
           <section className="grid gap-3">
-            <h2 className="text-sm font-semibold text-[color:var(--tx)]">Nessie Computer on this Mac</h2>
+            <h2 className="text-sm font-semibold text-[color:var(--tx)]">{t('companion.menuBar.title')}</h2>
             {menuBarSection}
           </section>
         ) : null}
@@ -185,13 +183,13 @@ export const ExecutorDesktopCompanionPanel = ({
     action: () => Promise<ExecutorCompanionStatus>,
   ) => {
     setBusy(actionName)
-    setError(null)
+    setFailure(null)
     try {
       const nextStatus = await action()
       setStatus(nextStatus)
 
     } catch (cause) {
-      setError(failureMessage(cause))
+      setFailure({ message: failureMessage(cause) })
     } finally {
       setBusy(null)
     }
@@ -199,7 +197,7 @@ export const ExecutorDesktopCompanionPanel = ({
 
   const forget = async () => {
     setBusy('forget')
-    setError(null)
+    setFailure(null)
     try {
       await forgetExecutorWithCompanion(activeExecutorId)
       setStatus(null)
@@ -209,7 +207,7 @@ export const ExecutorDesktopCompanionPanel = ({
         executors: current.executors.filter((entry) => entry.executorId !== activeExecutorId),
       } : current)
     } catch (cause) {
-      setError(failureMessage(cause))
+      setFailure({ message: failureMessage(cause) })
     } finally {
       setBusy(null)
     }
@@ -221,10 +219,9 @@ export const ExecutorDesktopCompanionPanel = ({
       {companion.availability === 'workspace_only' ? <AvailabilityCard status={companion} /> : null}
       <section className="grid gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-[color:var(--tx)]">Nessie Desktop companion</h2>
+          <h2 className="text-sm font-semibold text-[color:var(--tx)]">{t('companion.title')}</h2>
           <p className="mt-1 text-xs text-[color:var(--tx3)]">
-            Changes require confirmation on this computer. Files an agent reads are sent to
-            Nessie and its model provider.
+            {t('companion.intro')}
           </p>
         </div>
 
@@ -233,28 +230,27 @@ export const ExecutorDesktopCompanionPanel = ({
         {status ? (
           <div className="grid gap-3">
             <p className="text-xs text-[color:var(--tx2)]">
-              Computer: <span className="font-semibold text-[color:var(--tx)]">{companionStatusWords(status.daemonStatus)}</span>
-              {' · '}Folder: <span className="font-semibold text-[color:var(--tx)]">{status.workspaceLabel}</span>
+              {t('companion.stateLabel')} <span className="font-semibold text-[color:var(--tx)]">{companionStatusWords(status.daemonStatus)}</span>
+              {' · '}{t('companion.folderLabel')} <span className="font-semibold text-[color:var(--tx)]">{status.workspaceLabel}</span>
             </p>
             {status.daemonStatus === 'awaiting_confirmation' ? (
               <p className="text-xs text-[color:var(--tx3)]">
-                Finish connecting in Nessie Computer on this computer before starting it.
+                {t('companion.finishConnecting')}
               </p>
             ) : null}
             <div className="flex flex-wrap gap-2">
               {menuBar.supervising ? (
-                <span className="text-xs text-[color:var(--tx3)]">{MENU_BAR_SUPERVISING_COPY}</span>
+                <span className="text-xs text-[color:var(--tx3)]">{t(MENU_BAR_SUPERVISING_KEY)}</span>
               ) : status.daemonStatus === 'running' ? (
-                <button className="admin-button admin-button-secondary" disabled={busy !== null} onClick={() => void run('stop', () => stopExecutorWithCompanion(activeExecutorId))} type="button">{busy === 'stop' ? 'Stopping…' : 'Stop computer'}</button>
+                <button className="admin-button admin-button-secondary" disabled={busy !== null} onClick={() => void run('stop', () => stopExecutorWithCompanion(activeExecutorId))} type="button">{busy === 'stop' ? t('companion.stopping') : t('companion.stop')}</button>
               ) : status.daemonStatus === 'stopping' ? (
-                <span className="text-xs text-[color:var(--tx3)]">Waiting for the computer to stop…</span>
+                <span className="text-xs text-[color:var(--tx3)]">{t('companion.waitingToStop')}</span>
               ) : (
-                <button className="admin-button admin-button-secondary" disabled={busy !== null} onClick={() => void run('start', () => startExecutorWithCompanion(activeExecutorId))} type="button">{busy === 'start' ? 'Starting…' : 'Start computer'}</button>
+                <button className="admin-button admin-button-secondary" disabled={busy !== null} onClick={() => void run('start', () => startExecutorWithCompanion(activeExecutorId))} type="button">{busy === 'start' ? t('companion.starting') : t('companion.start')}</button>
               )}
             </div>
             <p className="text-xs text-[color:var(--tx3)]">
-              Folders and programs are set only in Nessie Computer on this computer.
-              Nessie manages who may use this computer.
+              {t(menuBar.openable ? 'companion.settings.menuBarApp' : 'companion.settings.desktop')}
             </p>
             <div className="grid gap-1 border-t border-[color:var(--sep)] pt-3">
               <button
@@ -263,17 +259,15 @@ export const ExecutorDesktopCompanionPanel = ({
                 onClick={() => void forget()}
                 type="button"
               >
-                {busy === 'forget' ? 'Forgetting…' : 'Forget pairing on this computer'}
+                {busy === 'forget' ? t('companion.forgetting') : t('companion.forget')}
               </button>
               <p className="text-xs text-[color:var(--tx3)]">
-                Removes this computer's key and folder selection and permanently deletes local
-                draft copies. The computer and its audit history remain in Nessie for its owner
-                to revoke or retain.
+                {t('companion.forgetNote')}
               </p>
             </div>
           </div>
         ) : (
-          <p className="text-xs text-[color:var(--tx3)]">This computer is not paired with this Nessie Desktop device.</p>
+          <p className="text-xs text-[color:var(--tx3)]">{t('companion.notPaired')}</p>
         )}
 
         {error ? <p className="text-xs text-[color:var(--danger-text)]">{error}</p> : null}

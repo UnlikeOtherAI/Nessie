@@ -87,6 +87,9 @@ export function repositoryFeedbackMessage(writer: TicketWriter, snapshot: Snapsh
     `Nessie verified an update for your original ticket ${writer.taskId} and pull request ${link}.`,
     `PR is ${snapshot.state}. Head ${snapshot.head}. Base ${snapshot.base}. Conflicts ${snapshot.conflicts}. Queue ${snapshot.queue}.`,
   ]
+  if (snapshot.state === 'open' && snapshot.conflicts === 'present') lines.push(
+    'Resolve the conflicts on your existing PR branch now. Fetch and integrate the base into that branch, '
+    + 'preserve both changes, push and rerun checks and review. Respect the existing merge policy.')
   if (changes.human.length) lines.push(`Human or unattributed discussion changed (${refs(changes.human)}).`)
   if (changes.bots.length) lines.push(`Automated feedback on this candidate changed (${refs(changes.bots)}).`)
   if (changes.objections.length) lines.push(`Current change requests (${refs(changes.objections)}).`)

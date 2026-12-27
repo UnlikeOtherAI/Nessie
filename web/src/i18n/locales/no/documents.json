@@ -53,7 +53,7 @@
         "<strong>På disk</strong> vises når elementet tar mer lagringsplass enn størrelsen, for eksempel fordi tidligere versjoner beholdes.",
         "<strong>Deling</strong> sier med enkle ord hvem som kan se det.",
         "<strong>Søk</strong> sier <strong>Søkbar</strong>, <strong>Indekserer…</strong> eller <strong>Forbereder søk…</strong>. For en mappe teller den hva som er søkbart, fortsatt indekseres og ikke er indeksert.",
-        "<strong>Indeksering mislyktes</strong> betyr at Nessie ikke kunne lese den. Trykk <strong>Prøv igjen</strong>, eller velg <strong>Prøv indeksering igjen</strong> fra elementets meny hvis du kan redigere det.",
+        "<strong>Indeksering mislyktes</strong> betyr at Nessie ikke kunne lese den. Hvis du kan redigere elementet, trykk <strong>Prøv igjen</strong> her eller velg <strong>Prøv indeksering igjen</strong> fra menyen.",
         "<strong>Ikke indeksert</strong> gir årsaken: dokumentet er fortsatt et utkast, filen er en type som ikke kan søkes i, den er over 128 MiB, det ble ikke funnet tekst i den, eller et regneark har ingen lagret versjon ennå."
       ]
     },
@@ -77,7 +77,7 @@
       "steps": [
         "Åpne Dokumenter og velg <strong>Ny</strong> → <strong>Område…</strong>, eller trykk på <strong>+</strong> ved siden av <strong>Områder</strong> i treet.",
         "Gi det et <strong>Navn</strong>.",
-        "Velg <strong>Synlighet</strong>. <strong>Organisasjon</strong> åpner det for alle i teamet, og <strong>Prosjekt</strong> for alle i ett prosjekt. <strong>Privat</strong>, <strong>Team</strong> og <strong>Kanal</strong>-områder er bare åpne for personene og agentene du legger til.",
+        "Velg <strong>Synlighet</strong>. <strong>Organisasjon</strong> åpner det for alle i teamet, og <strong>Prosjekt</strong> for alle i ett prosjekt. <strong>Privat</strong> og <strong>Kanal</strong>-områder er bare åpne for deg og personene og agentene du legger til. Et <strong>Team</strong>-område åpnes også for agenter som arbeider i teamets kanaler.",
         "Hak av for de <strong>Agentene</strong> som skal kunne lese og skrive i det.",
         "Trykk på <strong>Opprett område</strong>."
       ]
@@ -413,7 +413,7 @@
         "Enter åpner elementet. Høyre åpner en mappe, og venstre går tilbake.",
         "Skriv starten av et navn for å hoppe til det.",
         "F2 gir nytt navn, Delete sletter etter å ha spurt, og Escape fjerner valget.",
-        "Ctrl+A velger alt, Ctrl+I åpner <strong>Vis info</strong>, og Ctrl+Shift+N lager en ny mappe. En nettleser kan beholde Ctrl+Shift+N for seg selv.",
+        "Ctrl+A markerer alt, og Ctrl+I åpner <strong>Vis info</strong>. Shift+N lager en ny mappe.",
         "Shift+F10 eller Meny-tasten åpner elementets meny."
       ]
     },
@@ -533,7 +533,7 @@
         "En agent kan gjennomgå et prosjekts dokumenter hver gang noen lagrer dem – kontrollere en kontrakt, oppdatere et sammendrag eller fortelle en kanal hva som endret seg."
       ],
       "steps": [
-        "I et prosjekts Dokumenter, eller i et område alle i organisasjonen kan se, høyreklikker du på en mappe, et dokument eller en fil og velger <strong>Si fra til en agent når dette endres…</strong>.",
+        "I et prosjekts Dokumenter, eller i et område alle i teamet kan se, høyreklikker du en mappe, et dokument eller en fil og velger <strong>Si fra til en agent når dette endres…</strong>.",
         "Velg agenten og kanalen den rapporterer i.",
         "Velg hva som vekker den: dokumenter, filer eller begge, ved <strong>Hver lagring</strong> eller bare ved <strong>En publisering</strong>.",
         "Sett <strong>Stillevindu</strong>: hvor lenge agenten venter etter den første lagringen, slik at en rekke redigeringer blir én gjennomgang.",

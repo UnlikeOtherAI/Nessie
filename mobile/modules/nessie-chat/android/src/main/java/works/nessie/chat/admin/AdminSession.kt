@@ -37,9 +37,10 @@ internal data class AdminViewer(val raw: JSONObject) {
     val standing: String get() = context.text("standing")
     val isGuest: Boolean get() = standing == "guest"
     val teamId: String get() = context.text("teamId")
-    val teamName: String get() = context.text("teamName")
+    // The context carries ids only; the names are in the teams the same answer lists.
+    val teamName: String get() = AdvancedTeam.current(this)?.label.orEmpty()
     val organizationId: String get() = context.text("organizationId")
-    val organizationName: String get() = context.text("organizationName")
+    val organizationName: String get() = AdvancedTeam.current(this)?.organizationName.orEmpty()
     val teamInterface: String get() = context.text("teamInterface")
     val providerType: String get() = auth.text("providerType")
     val isUoa: Boolean get() = providerType == "uoa"

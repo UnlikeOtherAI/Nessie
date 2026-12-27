@@ -221,7 +221,8 @@
   "visibility": {
     "protectedChannel": "Canale protetto",
     "protectedProject": "Progetto protetto",
-    "protectedDescription": "Protetto — chi non ne fa parte vede solo il nome e i membri"
+    "protectedDescription": "Protetto — chi non ne fa parte vede solo il nome e i membri",
+    "protectedChannelDescription": "Protetto. Gli altri vedono solo il nome e possono richiedere l’accesso."
   },
   "pdf": {
     "previewFailed": "Impossibile visualizzare l’anteprima di questo PDF. Scaricalo per aprirlo in un’altra app.",

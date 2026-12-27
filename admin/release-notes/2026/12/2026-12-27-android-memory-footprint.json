@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Nessie uses much less memory on Android",
+  "changes": [
+    "Nessie and Nessie Family now keep a much smaller memory footprint on Android so they stay open when you switch between apps on phones and tablets with less memory.",
+    "Screens, local help text, dictation engines, and cached images release memory promptly when you move Nessie to the background and reload cleanly when you come back."
+  ]
+}

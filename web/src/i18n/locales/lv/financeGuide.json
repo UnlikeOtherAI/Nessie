@@ -82,7 +82,8 @@
     ],
     "after": [
       "Sarakstā varat atvērt <strong>Rēķinu iestatījumi</strong>, atvērt uzņēmuma atbilstības kalendāru, izvēlēties <strong>Iestatīt kā noklusējumu</strong> vai <strong>Arhivēt</strong>. Šajā ekrānā saglabātu uzņēmumu nevar rediģēt. Pirmais pievienotais uzņēmums pārņem ierakstus, kas glabāti pirms tam.",
-      "<strong>Konti</strong>, <strong>Darījumi</strong>, <strong>Čeki</strong>, piegādātāji un bankas saskaņošana rāda noklusējuma uzņēmuma grāmatas. Ja pārskatā izvēlaties citu uzņēmumu, mainās rēķinu iestatījumi, rēķinu un atbilstības skati, bet ne kases grāmata. <strong>Iestatīt kā noklusējumu</strong> maina to, kuru kases grāmatu redz visa komanda."
+      "Katrs uzņēmums tur savas grāmatas. Uzņēmums, ko izvēlaties pārskatā, ir tas, kura konti, darījumi, kvītis, piegādātāji, bankas izraksti, pārskati, virsgrāmata un algas jūs redzat un maināt. Ja komandai ir vairāki uzņēmumi, šīs lapas to nosauc augšā, un saite uz vienu ierakstu, piemēram, kontu vai algu aprēķinu, nosauc arī tā uzņēmumu, tāpēc tās kopija atver tās pašas grāmatas. Izvēle ir tikai jūsu un nemaina neko citiem cilvēkiem.",
+      "Noklusētais uzņēmums ir tas, ko redzat, līdz izvēlaties citu. Darbinieku izdevumi, aģenta sagatavotie ieraksti un faili, ko ievedat algās, vienmēr nonāk tā grāmatās."
     ]
   },
   "phone": {
@@ -115,7 +116,7 @@
       },
       {
         "term": "Noklusējuma uzņēmums",
-        "meaning": "Uzņēmums, kura kases grāmatu redz komanda."
+        "meaning": "Uzņēmums, ko redzat, līdz izvēlaties citu."
       },
       {
         "term": "Saskaņot",

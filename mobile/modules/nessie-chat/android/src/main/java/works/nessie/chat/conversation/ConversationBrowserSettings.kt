@@ -7,7 +7,7 @@ import works.nessie.ui.*
 
 /**
  * What may be done with the browser besides opening it: a person's own has its notes and reset, an agent's its
- * sign-ins. A system agent has no browser of its own to manage, only the Chrome import.
+ * sign-ins. A system agent has no browser of its own to manage.
  */
 @Composable
 internal fun BrowserRestSettings(
@@ -18,12 +18,7 @@ internal fun BrowserRestSettings(
     if (agent == null) {
         key(kind) { BrowserDirectNotes(session, thread, kind, rest, changed) }
     } else if (!agent.optBoolean("systemManaged")) {
-        BrowserAgentSettings(session, agent, thread, doorway.allowsImport, changed)
-    } else if (doorway.allowsImport && agent.optBoolean("browserEnabled")) {
-        var importing by remember(agent.id) { mutableStateOf(false) }
-        NessieButton(session.copy("Import selected Chrome sign-ins"), { importing = true },
-            size = NessieButtonSize.Compact)
-        BrowserCookieImport(session, agent, thread, importing) { importing = false }
+        BrowserAgentSettings(session, agent, thread, changed)
     }
 }
 
@@ -33,13 +28,12 @@ internal fun BrowserRestSettings(
  */
 @Composable
 private fun BrowserAgentSettings(
-    session: PageSession, agent: JSONObject, thread: String, allowsImport: Boolean, changed: () -> Unit,
+    session: PageSession, agent: JSONObject, thread: String, changed: () -> Unit,
 ) {
     val copy = session.copy
     val path = "/api/v1/executors/agents/${segment(agent.id)}/browser"
     val actions = rememberActions()
     var askReset by remember(agent.id) { mutableStateOf(false) }
-    var importing by remember(agent.id) { mutableStateOf(false) }
     val read = readPageWithPolicy(path, actions.version, clearOnAccessLoss = true) { session.get(path) }
     val row = read.value?.optJSONObject("browser")
     // Before the team browser exists there is no row to ask; an ordinary team agent is the one that opens it.
@@ -49,10 +43,6 @@ private fun BrowserAgentSettings(
         when {
             row != null -> {
                 BrowserAgentDetails(session, row, team)
-                if (allowsImport && agent.text("visibility") == "private" && agent.optBoolean("browserEnabled")) {
-                    NessieButton(copy("Import selected Chrome sign-ins"), { importing = true },
-                        size = NessieButtonSize.Compact, enabled = !row.optBoolean("inUse"))
-                }
                 NessieButton(copy("Sign out & reset"), { askReset = true }, size = NessieButtonSize.Compact,
                     destructive = true, isLoading = actions.busy == "reset", enabled = !row.optBoolean("inUse"))
                 NessieText(
@@ -93,7 +83,6 @@ private fun BrowserAgentSettings(
                 "have to be signed in again before it can reach those services.")
         },
     )
-    BrowserCookieImport(session, agent, thread, importing) { importing = false }
 }
 
 @Composable

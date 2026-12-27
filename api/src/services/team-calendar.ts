@@ -63,7 +63,7 @@ export type TeamWeekOutcome =
 export const readTeamWeekForPerson = async (
   deps: TeamCalendarServiceDeps,
   actorContext: AuthorizedActionContext,
-  query: { from: string; to: string; people: readonly string[] | null },
+  query: { from: string; to: string; people: readonly string[] | null; answering?: { uid: string; startsAt: string } },
   options: TeamCalendarServiceOptions = {},
 ): Promise<TeamWeekOutcome> => {
   if (!isSelectedTeam(actorContext.tenant.teamId)) {
@@ -85,6 +85,7 @@ export const readTeamWeekForPerson = async (
       from: query.from,
       to: query.to,
       people: query.people,
+      ...(query.answering ? { answering: query.answering } : {}),
     })
     return { ok: true, week }
   } catch (error) {

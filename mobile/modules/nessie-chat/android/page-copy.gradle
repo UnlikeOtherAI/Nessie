@@ -1,38 +1,43 @@
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 
-// Keep one translation source. Package the Compose pages' plain strings one language at
-// a time so the launcher never has to evaluate the whole conversation catalogue.
+// Keep one translation source. Package Compose page strings per language and per table
+// so the app loads only the small core dictionary at startup and reads large sections
+// (Admin, Finance, Dev, Family) lazily on demand.
 def source = new File(buildscript.sourceFile.parentFile, '../ios')
 def additional = new File(buildscript.sourceFile.parentFile, 'page-strings.json')
 def features = fileTree(new File(buildscript.sourceFile.parentFile, 'page-strings')) { include '*.json' }
 def tables = fileTree(source) { include '**/*.xcstrings' }
 def emojiCatalogue = new File(source, 'Emoji.json')
+def clientsRenderer = new File(source, 'ClientsRenderer.generated.js')
 def output = layout.buildDirectory.dir('generated/pageCopy')
 def generatePageCopy = tasks.register('generatePageCopy') {
     inputs.files(tables)
     inputs.file(additional)
     inputs.files(features)
     inputs.file(emojiCatalogue)
+    if (clientsRenderer.exists()) inputs.file(clientsRenderer)
     outputs.dir(output)
     doLast {
         project.copy {
             from emojiCatalogue
+            if (clientsRenderer.exists()) from clientsRenderer
             into new File(output.get().asFile, 'nessie-chat')
         }
         def dir = new File(output.get().asFile, 'pages')
         dir.mkdirs()
         def languages = ['en-GB', 'en-US', 'cs', 'de', 'es', 'fr', 'it']
-        def strings = [:]
+        def coreStrings = [:]
+        def tableStrings = [:]
         tables.each { file ->
             def table = file.name - '.xcstrings'
             def catalogue = new JsonSlurper().parse(file, 'UTF-8')
+            def bucket = (table != 'NativeChat') ? tableStrings.computeIfAbsent(table) { [:] } : null
             catalogue.strings.each { key, entry ->
-                // Different Clients tables reuse keys such as title and common.save.
-                if (table != 'NativeChat') strings[table + ':' + key] = entry.localizations
+                if (bucket != null) bucket[key] = entry.localizations
                 if (table == 'NativeChat' || (table == 'ClientsWork' &&
                     (key.startsWith('tasks.') || key.startsWith('common.') || key.startsWith('dashboard.')))) {
-                    strings[key] = entry.localizations
+                    coreStrings[key] = entry.localizations
                 }
             }
         }
@@ -41,29 +46,41 @@ def generatePageCopy = tasks.register('generatePageCopy') {
             def words = new JsonSlurper().parse(file, 'UTF-8')
             def keys = words['en-GB'].keySet()
             languages.each { language ->
-                if (words[language]?.keySet() != keys || keys.any { !words[language][it] || android[language][it] || strings[it] }) {
+                if (words[language]?.keySet() != keys || keys.any { !words[language][it] || android[language][it] || coreStrings[it] }) {
                     throw new GradleException("Missing or duplicate Android strings in ${file.name} for ${language}")
                 }
                 android[language].putAll(words[language])
             }
         }
-        languages.each { language ->
-            def copy = new LinkedHashMap(android[language])
-            strings.each { key, translations ->
+        def extractLanguage = { Map sourceMap, String language, Map target ->
+            sourceMap.each { key, translations ->
                 def text = translations?.get(language)?.stringUnit?.value
-                if (text) copy[key] = text
+                if (text) target[key] = text
                 translations?.get(language)?.variations?.plural?.each { category, variant ->
                     def plural = variant?.stringUnit?.value
-                    if (plural) copy[key + ':' + category] = plural
+                    if (plural) target[key + ':' + category] = plural
                 }
             }
-            new File(dir, "${language}.json").setText(JsonOutput.toJson(copy), 'UTF-8')
-            def launch = copy.subMap(['Channels', 'Unread messages', 'Threads', 'Alerts', 'tasks.title', 'Clients', 'Loading…',
+        }
+        languages.each { language ->
+            def langDir = new File(dir, language)
+            langDir.mkdirs()
+            def core = new LinkedHashMap(android[language])
+            extractLanguage(coreStrings, language, core)
+            new File(langDir, 'core.json').setText(JsonOutput.toJson(core), 'UTF-8')
+            tableStrings.each { table, entries ->
+                def tableCopy = new LinkedHashMap()
+                extractLanguage(entries, language, tableCopy)
+                if (!tableCopy.isEmpty()) {
+                    new File(langDir, "${table}.json").setText(JsonOutput.toJson(tableCopy), 'UTF-8')
+                }
+            }
+            def launch = core.subMap(['Channels', 'Unread messages', 'Threads', 'Alerts', 'tasks.title', 'Clients', 'Loading…',
                 'Back', 'Try again', 'Cancel', 'Done', 'Close', 'Clear', 'Search', 'More', 'Next', 'Previous', 'Load more',
                 'Required', 'Remove', 'Inbox', 'Direct messages', 'Projects', 'Shared channels'])
             def required = ['Channels', 'Unread messages', 'Threads', 'Alerts', 'tasks.title', 'Loading…',
                             'Back', 'Try again', 'Mark read', 'Required', 'tasks.add', 'tasks.confirmCancel']
-            def missing = required.findAll { !copy[it] }
+            def missing = required.findAll { !core[it] }
             if (missing) throw new GradleException("Missing Android page strings for ${language}: ${missing.join(', ')}")
             new File(dir, "launch-${language}.json").setText(JsonOutput.toJson(launch), 'UTF-8')
         }
@@ -72,8 +89,46 @@ def generatePageCopy = tasks.register('generatePageCopy') {
 android.sourceSets.main.assets.srcDir(output)
 tasks.named('preBuild').configure { dependsOn generatePageCopy }
 
-// Package only this platform's public snapshot, alongside the native strings.
+// Package written help locale namespaces as compressed APK assets instead of embedding
+// 5.5 MB of admin locale JSON in index.android.bundle. Checked by page-help.test.ts.
 def repo = new File(source, '../../../..')
+def adminLocales = new File(repo, 'admin/src/i18n/locales')
+def helpNamespaces = [
+    'agentPage', 'agentStore', 'aiModels', 'channels', 'common', 'comms', 'commsNewsletter', 'commsOutreach',
+    'computersHome', 'deepTest', 'emailTriggerReplies', 'finance', 'financeHelp',
+    'financeNativeActions', 'financeNativeDelivery', 'financeNativeDocuments', 'financeNativeIssuer',
+    'financeNativeSettlements', 'financeNativeSummary', 'financePayroll', 'mailConnections',
+    'payrollImport', 'payrollTime', 'platformSkills', 'settingsConnections', 'sms', 'tables',
+    'teamCalendar', 'websiteChat',
+]
+def helpAssets = layout.buildDirectory.dir('generated/helpWords')
+def packageHelpWords = tasks.register('packageHelpWords') {
+    if (adminLocales.exists()) {
+        inputs.dir(adminLocales)
+    }
+    outputs.dir(helpAssets)
+    doLast {
+        def outRoot = new File(helpAssets.get().asFile, 'help')
+        outRoot.mkdirs()
+        if (!adminLocales.exists()) return
+        ['en-GB', 'en-US', 'cs', 'de', 'es', 'fr', 'it'].each { language ->
+            def srcLang = new File(adminLocales, language)
+            if (!srcLang.exists()) return
+            def dstLang = new File(outRoot, language)
+            dstLang.mkdirs()
+            helpNamespaces.each { ns ->
+                def srcFile = new File(srcLang, "${ns}.json")
+                if (srcFile.exists()) {
+                    new File(dstLang, "${ns}.json").bytes = srcFile.bytes
+                }
+            }
+        }
+    }
+}
+android.sourceSets.main.assets.srcDir(helpAssets)
+tasks.named('preBuild').configure { dependsOn packageHelpWords }
+
+// Package only this platform's public snapshot, alongside the native strings.
 def releaseNotes = layout.buildDirectory.dir('generated/releaseNotes')
 def packageNotes = tasks.register('packageReleaseNotes', Exec) {
     def script = new File(repo, 'mobile/scripts/release-notes.mjs')

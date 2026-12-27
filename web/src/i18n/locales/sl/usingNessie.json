@@ -51,6 +51,7 @@
     "phoneApps": {
       "title": "Aplikacije za telefon",
       "items": [
+        "Aplikacije za iPhone, iPad in Android še niso na voljo: imajo jih samo osebe, ki so dobile testno različico.",
         "Po posodobitvi na nove aplikacije za telefon se vsi enkrat znova prijavijo. Tudi izbris in ponovna namestitev aplikacije vas odjavi.",
         "En telefon sprejme do šest računov; dodate in preklapljate jih v meniju računa. Z odjavo se iz telefona odstranijo shranjeni podatki in obvestila tega računa.",
         "Aplikacije hranijo kopijo klepetov, projektov, zahtevkov, dokumentov, tabel, nadzornih plošč, seznamov strank in Družine, zato se zasloni odprejo takoj in se nato posodobijo.",
@@ -98,7 +99,7 @@
         },
         {
           "term": "Avtomatizacije",
-          "meaning": "Načrtovana naloga preneha teči, delovni tok ne uspe, paketno opravilo potrebuje pozornost, vir table preneha sinhronizirati ali sprožilec vstopnice potrebuje dostop do stroja."
+          "meaning": "Načrtovana naloga se ustavi, zagon poteka ne uspe, paketno opravilo potrebuje pozornost ali vir table preneha sinhronizirati."
         },
         {
           "term": "Računalniki in kodiranje",
@@ -127,7 +128,7 @@
         "Pritisnite <strong>Pošlji povratne informacije</strong>."
       ],
       "text": [
-        "Povratne informacije se shranijo kot težava na GitHubu, ki nosi vaše ime in e-poštni naslov. Privzeto gredo v javni repozitorij Nessie, zato vanje ne pišite ničesar zasebnega. Priložena datoteka sama se tja ne kopira, kopira se samo njeno ime."
+        "Vaš naslov in podrobnosti se shranijo kot zadeva na GitHubu, privzeto v javnem repozitoriju Nessie, zato vanju ne pišite ničesar zasebnega. Zadeva ne vsebuje vašega imena, e-poštnega naslova ali organizacije. Priložena datoteka ostane v Nessieju; ne datoteke ne njenega imena ne kopirajo na GitHub."
       ],
       "after": [
         "<strong>Vaše povratne informacije</strong> našteje, kar ste poslali. <strong>Poslano na GitHub</strong> ima povezavo <strong>Poglej težavo</strong>. <strong>Zabeleženo</strong> pomeni, da je Nessie shranila, ne da bi ustvarila težavo, <strong>Pošiljanje ni uspelo</strong> pa pomeni, da ustvarjanje ni uspelo, čeprav je Nessie ohranila vaše besedilo."

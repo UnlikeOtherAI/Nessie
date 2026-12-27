@@ -13,6 +13,7 @@ import { CashFacts } from './CashFacts'
 import { CashForm } from './CashForm'
 import { CashReceiptMatching } from './CashReceiptMatching'
 import { CashTransactionClassification } from './CashTransactionClassification'
+import { FinanceBusinessLine } from '../entities/FinanceBusinessLine'
 
 export function CashMovementDetail({ id }: { id: string }) {
   const { t, i18n } = useTranslation('finance')
@@ -33,6 +34,7 @@ export function CashMovementDetail({ id }: { id: string }) {
       actions={reverse || reviewReceipt ? [] : model?.actions.map(action => ({ ...action, priority: 10,
         onSelect: () => { if (canReverse()) setReverse(entry) } }))} />}
   >
+    <FinanceBusinessLine />
     {query.isError ? <FinanceReadState error={query.error} retry={query.refetch} />
       : reverse ? <CashForm action="reverseEntry" selection={reverse} preferredCurrency={null}
         onCancel={() => setReverse(undefined)} canUse={canReverse}

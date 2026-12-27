@@ -180,7 +180,10 @@ private fun AuditControls(
                 .map { NessieOption(kind + it.id, group + " · " + it.text("name")) }
         people = known("actorId").take(100)
         codes = known("action")
-        places = named("/api/v1/identity/teams", "team:", session.adminText("operations.audit.teams")) +
+        // The trail is the selected team's, so it is the only team an entry can be in.
+        val own = named("/api/v1/identity/teams", "team:", session.adminText("operations.audit.team"))
+            .filter { it.value == "team:" + session.viewer.teamId }
+        places = own +
             named("/api/v1/tasks/projects", "project:", session.adminText("operations.audit.projects"))
     }
     fun held(known: List<String>, chosen: String) =
@@ -247,6 +250,9 @@ private fun AuditResult(session: AdminSession, result: JSONObject) {
         valid && older > 0 ->
             session.adminText("operations.audit.verification.noneCheckable", "entries" to entries(older))
         valid -> session.adminText("operations.audit.verification.noneToVerify")
+        // A break with no id is in an entry this team cannot open, so it is never called "this one".
+        broken.text("reason").isNotEmpty() && broken.text("id").isEmpty() ->
+            session.adminText("operations.audit.verification.otherTeam")
         broken.text("reason") in listOf("broken_link", "entry_hash_mismatch", "unexpected_prev_hash") ->
             session.adminText("operations.audit.verification.breaks." + broken.text("reason"))
         else -> session.adminText("operations.audit.verification.trailMismatch")

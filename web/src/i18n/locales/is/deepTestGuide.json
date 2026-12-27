@@ -37,14 +37,14 @@
     ],
     "steps": [
       "Veldu <strong>Nýtt verkefni</strong>. Glugginn fyrir nýtt verkefni opnast á <strong>Hvar er kóðinn?</strong>",
-      "Hafðu <strong>Annar Git-þjónn</strong> valinn. Hann virkar með hvaða geymslu sem þú nærð til með vistfangi og lykli, þar á meðal geymslum á GitHub og GitLab. Valkostirnir fyrir GitHub og GitLab segja að enginn reikningur sé tengdur.",
+      "Veldu hvar geymslan er: <strong>GitHub</strong>, <strong>GitLab</strong> eða <strong>Annar Git-þjónn</strong>. Öll þrjú eru lesin eins, með vistfangi og aðgangslykli.",
       "Settu inn <strong>Vistfang geymslu</strong> (vistfangið sem þú myndir klóna úr), <strong>Lykil fyrir lestraraðgang</strong> sem getur lesið þá einu geymslu, og <strong>Grein</strong>. Veldu <strong>Halda áfram</strong>.",
       "Hakaðu við staðhæfinguna um að fyrirtækið þitt eigi geymsluna, eða hafi skriflegt leyfi eiganda hennar til að prófa hana. Staðfest nafn þitt og dagsetningin eru skráð með henni. Veldu <strong>Halda áfram</strong>.",
       "Gefðu verkefninu <strong>Heiti verkefnis</strong>, bættu við <strong>Fólki sem getur opnað það</strong> og veldu <strong>Búa til verkefni</strong>.",
       "Veldu <strong>Opna verkefnið</strong>."
     ],
     "after": [
-      "Þegar verkefni er búið til er líka reynt að ræsa fyrstu yfirferðina. Ef verkefnið segir enn <strong>Ekki yfirfarið enn</strong>, veldu <strong>Ræsa yfirferð</strong>."
+      "Þegar verkefnið er búið til hefst líka fyrsta yfirferðin. Ef síðasta skrefið segir að ekki hafi verið hægt að hefja yfirferð, opnaðu verkefnið og veldu hnappinn sem þar er nefndur: <strong>Hefja yfirferð</strong> eða <strong>Yfirfara aftur</strong>."
     ]
   },
   "review": {
@@ -59,11 +59,39 @@
       "Heimasíða DeepTest er með flipann <strong>Verkefni</strong> sem listar hvert öryggisverkefni með nýjustu yfirferð þess, hversu stór hluti geymslunnar var athugaður og opnar niðurstöður."
     ]
   },
+  "tracks": {
+    "title": "Veldu hvað er yfirfarið",
+    "text": [
+      "Yfirferð keyrir allt að þrjár leiðir samhliða. Þú velur þær þegar þú býrð til verkefni eða byrjar yfirferð."
+    ],
+    "steps": [
+      "Veldu <strong>Ræsa yfirferð</strong> eða <strong>Yfirfara aftur</strong>, hakaðu við leiðirnar undir <strong>Yfirferðarleiðir</strong> og byrjaðu yfirferðina.",
+      "Til að skoða aðeins breytingar skaltu velja <strong>Yfirferð að hluta</strong> og slá inn commit eða grein til að bera saman við.",
+      "Hver leið hefur sitt eigið spjald með framvindu og niðurstöðum. <strong>Gera hlé</strong>, <strong>Halda áfram</strong>, <strong>Reyna aftur</strong> og <strong>Hætta við</strong> eiga aðeins við þá leið."
+    ],
+    "terms": [
+      {
+        "term": "Öryggisyfirferð",
+        "meaning": "Les kóðann í leit að veikleikum og vörnum sem vantar."
+      },
+      {
+        "term": "Högun",
+        "meaning": "Les hvernig hlutar kerfisins falla saman og hvað er háð hverju."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Ræðst á kerfi í gangi til að sjá hvað gefur sig. Þetta keyrir aðeins þar sem DeepTest hefur verið sett upp til þess og aðeins gegn skotmörkum sem samþykktar reglur ná yfir. Annars mistekst leiðin og segir hvers vegna."
+      }
+    ],
+    "after": [
+      "Á meðan síðan sýnir <strong>Í beinni</strong> birtast framvinda og nýjar niðurstöður jafnóðum. Leiðir, framvinda í beinni og skýrslur eru enn sem komið er aðeins í vefforritinu."
+    ]
+  },
   "findings": {
     "title": "Lestu niðurstöðurnar",
     "steps": [
       "Opnaðu verkefnið og veldu <strong>Niðurstöður</strong>. Hver röð hefur alvarleikastig, niðurstöðuna, hversu viss DeepTest er og verkbeiðni hennar.",
-      "Veldu niðurstöðu. Síðan byrjar á því hvað er rangt, síðan <strong>Hvar</strong>, <strong>Fundið</strong> og <strong>Regla brotin</strong>.",
+      "Veldu niðurstöðu. Síðan byrjar á því hvað er rangt, síðan <strong>Hvar</strong>, <strong>Laga fyrir</strong>, <strong>Fundið</strong> og <strong>Regla brotin</strong>.",
       "Lestu <strong>Það sem DeepTest fann</strong> og <strong>Sönnunargögn</strong>, kóðann sem niðurstaðan byggir á. Þar kemur fram hvort kóðinn samsvarar yfirfarinni skuldbindingu eða var ekki hægt að bera hann saman við hana.",
       "Lestu <strong>Hvers vegna það skiptir máli</strong> og <strong>Hvernig á að laga það</strong>.",
       "Athugaðu <strong>Annað álit</strong>. Niðurstöður með lægra alvarleikastig en Hátt eru ekki sendar til annars yfirferðarmanns."
@@ -71,19 +99,19 @@
     "terms": [
       {
         "term": "Mikilvægt",
-        "meaning": "Hver sem er getur notað það núna til að komast í gögn eða peninga."
+        "meaning": "Hver sem er getur nú notað hana til að komast í gögn eða peninga. Lagaðu innan 48 klukkustunda."
       },
       {
         "term": "Hátt",
-        "meaning": "Alvarlegur veikleiki sem krefst ákveðins aðgangs eða kunnáttu til að nota."
+        "meaning": "Alvarlegur veikleiki sem krefst einhvers aðgangs eða kunnáttu til að nýta. Lagaðu innan 7 daga."
       },
       {
         "term": "Miðlungs",
-        "meaning": "Takmarkaður skaði, eða erfitt að komast að."
+        "meaning": "Takmarkað tjón, eða erfitt að komast að. Lagaðu innan 30 daga."
       },
       {
         "term": "Lágt",
-        "meaning": "Veikir vörn án þess að opna leið inn."
+        "meaning": "Veikir vörn án þess að opna leið inn. Lagaðu innan næsta ársfjórðungs."
       },
       {
         "term": "Staðfest",
@@ -110,7 +138,7 @@
       "Síðar skaltu velja <strong>Opna verkbeiðni</strong> á sömu niðurstöðu til að fara aftur í hana."
     ],
     "after": [
-      "Verkbeiðnadálkurinn sýnir <strong>Á að gera</strong>, <strong>Í vinnslu</strong> eða <strong>Löguð, ekki yfirfarið aftur</strong>."
+      "Verkmiðadálkurinn sýnir <strong>Enginn verkmiði enn</strong> þangað til, og síðan <strong>Á að gera</strong>, <strong>Í vinnslu</strong> eða <strong>Lagað, ekki yfirfarið</strong>."
     ]
   },
   "coverage": {
@@ -120,6 +148,17 @@
       "Lestu <strong>Skrár</strong>. <strong>Athugaðar</strong> skrár eru frumkóðaskrár sem allar reglur voru notaðar á, <strong>Lesnar til samhengis</strong> nær yfir stillingar, skjölun og prófanir, og <strong>Skilið eftir</strong> nær yfir háð, sjálfvirkt búinn kóða, myndir og aðrar skrár sem engin yfirferð er á.",
       "Lestu <strong>Reglur</strong>. Fyrir hverja reglu sýnir hún staðina sem voru athugaðir, staðist, fallið og óákveðnir.",
       "Lestu <strong>Hvað þessi yfirferð getur ekki sagt þér</strong> áður en þú telur hreina niðurstöðu vera sönnun."
+    ]
+  },
+  "reports": {
+    "title": "Fá skýrslu",
+    "steps": [
+      "Opnaðu verkefnið og veldu <strong>Skýrslur</strong>. DeepTest býr til HTML- og JSON-skýrslu í hvert sinn sem leið lýkur.",
+      "Til að búa til aðra skaltu velja leið og snið (HTML, JSON, Markdown eða PDF) og svo <strong>Búa til skýrslu</strong>.",
+      "Þegar þar stendur <strong>Tilbúið</strong> skaltu velja <strong>Skoða</strong> til að lesa hana eða <strong>Sækja</strong> til að vista hana. PDF er aðeins hægt að sækja."
+    ],
+    "after": [
+      "Skýrsla telur upp sömu veikleika og niðurstöðurnar, svo deildu henni af sömu varkárni."
     ]
   },
   "people": {
@@ -150,12 +189,16 @@
         "meaning": "Yfirferð er í gangi."
       },
       {
+        "term": "Í hléi",
+        "meaning": "Einhver gerði hlé á yfirferðinni. <strong>Halda áfram</strong> tekur hana upp aftur."
+      },
+      {
         "term": "Lokið",
         "meaning": "Nýjasta yfirferðin er lokið."
       },
       {
         "term": "Þarfnast þín",
-        "meaning": "Yfirferðin stöðvaðist og þarf eitthvað frá þér, til dæmis nýjan aðgang að geymslunni."
+        "meaning": "Ekki tókst að ljúka sumum athugunum. <strong>Reyna aftur</strong> endurtekur þær."
       },
       {
         "term": "Stöðvað",

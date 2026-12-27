@@ -40,7 +40,7 @@
         "Válassza a <strong>Megnyitás spreadsheetként</strong> lehetőséget. A Nessie beolvassa a fájlt, és új spreadsheetet nyit ugyanabban a mappában."
       ],
       "after": [
-        "Az eredeti fájl változatlanul ott marad, ahol volt. Ez más, mint a számítógépéről behozott fájl: az rögtön spreadsheetet hoz létre. Egy mappába fájlt választani úgy lehet, hogy a mappa üres részére jobb gombbal kattint, és a <strong>.xlsx, .csv vagy .tsv fájlból</strong> lehetőséget választja.",
+        "Az eredeti fájl változatlanul marad ott, ahol van. Ez eltér a számítógépről behozott fájltól: az azonnal spreadsheetet készít. Ha egy mappához szeretne fájlt választani, kattintson jobb gombbal a mappa egy üres részére, és válassza a <strong>Spreadsheet importálása…</strong> lehetőséget.",
         "A mappát szerkeszthetőnek kell látnia. Egy régi .xls fájl esetén a lehetőség szürke: mentse .xlsx formátumban, és azt töltse fel."
       ]
     },

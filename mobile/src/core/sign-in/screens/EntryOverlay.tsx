@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { BackHandler, View } from 'react-native'
 import {
   NessieButton, NessieErrorState, NessiePageHeader, NessiePageMargin, NessieSpinner, space,
-} from '@nessie/mobile-ui'
+} from '@nessie/mobile-ui/shell'
 import { fill } from '../../navigation/copy'
 import type { EntryProps } from '../../services'
 import { problemText, signInCopy } from '../copy'

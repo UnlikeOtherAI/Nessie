@@ -40,7 +40,7 @@
         "Izaberite <strong>Otvori kao spreadsheet</strong>. Nessie čita datoteku i otvara novi spreadsheet u istoj fascikli."
       ],
       "after": [
-        "Originalna datoteka ostaje na istom mjestu, nepromijenjena. Ovo je drugačije od uvoza datoteke s vašeg računara: to odmah pravi spreadsheet. Da izaberete datoteku za jednu fasciklu, kliknite desnim tasterom na prazan dio fascikle i izaberite <strong>Iz .xlsx, .csv ili .tsv</strong>.",
+        "Izvorna datoteka ostaje gdje jeste, nepromijenjena. Ovo je drugačije od uvoza datoteke s računara: to odmah pravi spreadsheet. Da izaberete datoteku za jednu fasciklu, desnim tasterom kliknite prazan dio fascikle i izaberite <strong>Uvezi spreadsheet…</strong>.",
         "Morate moći uređivati fasciklu. Stara .xls datoteka ima opciju zasivljenu: sačuvajte je kao .xlsx i otpremite tu."
       ]
     },

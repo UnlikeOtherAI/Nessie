@@ -14,7 +14,7 @@
   "before": {
     "title": "Sebelum Anda mulai",
     "text": [
-      "Menambahkan pemasok dan mencatat tagihan memerlukan peran <strong>Bookkeeper</strong>. Untuk mencatat pembayaran, Anda memerlukan rekening dalam mata uang tagihan: lihat <financeCash>buku kas</financeCash>. Jika tim Anda memiliki lebih dari satu badan usaha, Anda hanya melihat badan usaha default."
+      "Menambah pemasok dan mencatat tagihan memerlukan peran <strong>Bookkeeper</strong>. Untuk mencatat pembayaran, Anda memerlukan rekening dalam mata uang tagihan: lihat <financeCash>buku kas</financeCash>. Jika tim Anda memiliki lebih dari satu bisnis, Anda melihat pemasok dari bisnis yang Anda pilih di ikhtisar Keuangan."
     ]
   },
   "suppliers": {

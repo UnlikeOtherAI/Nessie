@@ -338,7 +338,7 @@ Public web additionally mounts `/` and `*` in `web/src/routes.tsx`.
 
 Every TSX source under the UI roots is listed below by directory. Hooks and fixture files can also use TSX; this is a completeness index, not a screen count. Native Swift/Rust surfaces are separate renderer implementations; see the catalog boundary section.
 
-[Admin source map](admin-source-map.md) (2354 TSX files)
+[Admin source map](admin-source-map.md) (2359 TSX files)
 
 ### web/src: 186 TSX files
 
@@ -392,15 +392,15 @@ Native source files are indexed separately. This is not a count of native screen
 `macos/Nessie/`: App.swift, ChatView.swift, ContentView.swift, HotwordDetector.swift, InputBar.swift, Models.swift, NessieClient.swift, NetworkMonitor.swift, SessionsSidebar.swift, StatusBar.swift, StatusPanel.swift, VoiceManager.swift, VoiceModeView.swift
 `macos/Tests/`: StreamingCheck.swift
 
-### desktop/src-tauri/src: 33 native source files
+### desktop/src-tauri/src: 36 native source files
 
 `desktop/src-tauri/src/`: app_menu.rs, browser_window.rs, dictation.rs, direct_updater.rs, document_window.rs, executor_companion.rs, kelpie.rs, lib.rs, local_inference.rs, main.rs, native_i18n.rs, owned_window.rs, shell.rs, telemetry.rs, window_icons.rs
-`desktop/src-tauri/src/executor_companion/`: code_pairing.rs, runtime.rs
-`desktop/src-tauri/src/executor_companion/runtime/`: availability.rs, integrity.rs, local_pairing.rs, managed_launch.rs, menu_bar.rs, tests.rs, windows_process.rs
+`desktop/src-tauri/src/executor_companion/`: code_pairing.rs, dialogs.rs, runtime.rs
+`desktop/src-tauri/src/executor_companion/runtime/`: availability.rs, integrity.rs, local_pairing.rs, managed_launch.rs, menu_bar.rs, resume.rs, start.rs, tests.rs, windows_process.rs
 `desktop/src-tauri/src/executor_companion/runtime/integrity/`: provenance.rs
 `desktop/src-tauri/src/kelpie/`: apple.rs, windows.rs
 `desktop/src-tauri/src/kelpie/windows/`: child.rs, job.rs
 `desktop/src-tauri/src/local_inference/`: direct_host.rs, identity.rs, origins.rs
 `desktop/src-tauri/src/telemetry/`: tests.rs
 
-[Mobile native source map](mobile-source-map.md) (3027 native source files)
+[Mobile native source map](mobile-source-map.md) (3064 native source files)

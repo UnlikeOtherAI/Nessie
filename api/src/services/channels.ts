@@ -9,7 +9,9 @@ import {
 import type { UoaAssuranceResolver } from '@nessie/runtime'
 import { readCurrentUoaTeamDirectory } from './uoa-directory-refresh.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { channelInTeamWhere } from '@nessie/db'
+import { channelInTeamWhere, teamScopeViewer } from '@nessie/db'
+import { requestAdmissionFactsOf } from './request-admission-cache.js'
+import { requestUoaReadOf } from './request-uoa-read.js'
 import {
   ChannelDecisionPolicySchema,
   isAdminRole,
@@ -44,7 +46,6 @@ import {
   UoaRosterIdentityError,
   type LivePersonDisplayResolver,
 } from '@nessie/team-admin'
-import { loadRoomCountedThreadIds } from '@nessie/team-admin/feed-visibility'
 
 // Channel creation, the manage check, and the writes it gates are shared with
 // the worker (the assistant's `channel_create` / `channel_update` /
@@ -72,7 +73,7 @@ export {
 export const buildChannelListWhere = (
   userId: string,
   organizationId: string,
-  scope: { selectedTeamId: string; teamId?: string },
+  scope: { selectedTeamId: string; teamId?: string; viewerIsGuest?: boolean },
   includeArchived = false,
 ): Prisma.ChannelWhereInput => {
   const where: Prisma.ChannelWhereInput = {
@@ -80,7 +81,7 @@ export const buildChannelListWhere = (
     // Soft-deleted channels never list, not even with `includeArchived`.
     deletedAt: null,
     dashboardId: null,
-    AND: [channelInTeamWhere(scope.selectedTeamId, userId), { OR: [
+    AND: [channelInTeamWhere(scope.selectedTeamId, teamScopeViewer(userId, scope.viewerIsGuest)), { OR: [
       { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
     ] }],
     OR: [
@@ -112,8 +113,14 @@ export const listChannelsForUser = async (
   viewer: { isOrganizationAdmin?: boolean; actorContext?: AuthorizedActionContext;
     personDisplays?:LivePersonDisplayResolver;uoaAssuranceResolver?:UoaAssuranceResolver } = {},
 ): Promise<ChannelRecord[]> => {
+  const admitted = requestAdmissionFactsOf(viewer.actorContext)
+  const admittedMatches = admitted && admitted.organizationId === organizationId
+    && admitted.teamId === scope.selectedTeamId && admitted.userId === userId
   const channels = await prisma.channel.findMany({
-    where: buildChannelListWhere(userId, organizationId, scope, includeArchived),
+    where: buildChannelListWhere(userId, organizationId, {
+      ...scope,
+      ...(admittedMatches ? { viewerIsGuest: admitted.isGuest } : {}),
+    }, includeArchived),
     orderBy: { createdAt: 'asc' },
     include: {
       // The room's General thread, and every thread of it.
@@ -235,18 +242,11 @@ export const listChannelsForUser = async (
   const personDisplayUserIds = [...new Set([...principalUserIds, ...dmUserIds, ...groupDmUserIds])]
   const uniqueGroupDmAgentIds = [...new Set(groupDmAgentIds)]
 
-  // Only the two message aggregates need to wait for workspace exclusion.
-  // Directory, display and permission reads can start with the channel list.
-  const activity = loadRoomCountedThreadIds(prisma, allThreadIds).then(async (roomCountedThreadIds) => {
-    const ids = allThreadIds.filter(id => roomCountedThreadIds.has(id))
-    const [unreadCountsByThread, lastMessageAtByThread] = await Promise.all([
-      loadUnreadCountsByThread(prisma, ids, userId),
-      loadLastMessageAtByThread(prisma, ids),
-    ])
-    return { roomCountedThreadIds, unreadCountsByThread, lastMessageAtByThread }
-  })
+  // Both message aggregates apply `roomCountedThreadSql` directly in SQL,
+  // eliminating a sequential `loadRoomCountedThreadIds` round trip.
   const [
-    { roomCountedThreadIds, unreadCountsByThread, lastMessageAtByThread },
+    unreadCountsByThread,
+    lastMessageAtByThread,
     organization,
     viewerOrgMember,
     viewerTeamMembers,
@@ -254,10 +254,13 @@ export const listChannelsForUser = async (
     hierarchy,
     groupAgents,
   ] = await Promise.all([
-    activity,
-    prisma.organization.findUnique({
-      where: { id: organizationId }, select: { externalOrgId: true },
-    }),
+    loadUnreadCountsByThread(prisma, allThreadIds, userId, { roomCountedOnly: true }),
+    loadLastMessageAtByThread(prisma, allThreadIds, { roomCountedOnly: true }),
+    admittedMatches
+      ? Promise.resolve({ externalOrgId: admitted.externalOrgId })
+      : prisma.organization.findUnique({
+          where: { id: organizationId }, select: { externalOrgId: true },
+        }),
     viewer.isOrganizationAdmin !== undefined
       ? Promise.resolve(null)
       : prisma.organizationMember.findFirst({
@@ -276,12 +279,16 @@ export const listChannelsForUser = async (
         teamId: scope.selectedTeamId,
         userIds: personDisplayUserIds,
         identity: viewer.actorContext?.actionContext.uoaIdentity,
+        ...(admittedMatches ? { externalOrgId: admitted.externalOrgId } : {}),
       })
       : Promise.resolve([]),
     viewer.actorContext?.actionContext.uoaIdentity
       ? readCurrentUoaTeamDirectory(
         viewer.actorContext.actionContext.uoaIdentity,
-        { assuranceResolver: viewer.uoaAssuranceResolver },
+        {
+          assuranceResolver: viewer.uoaAssuranceResolver,
+          uoaReadScope: requestUoaReadOf(viewer.actorContext),
+        },
       )
       : Promise.resolve(null),
     uniqueGroupDmAgentIds.length > 0
@@ -292,19 +299,8 @@ export const listChannelsForUser = async (
       : Promise.resolve([]),
   ])
 
-  // A room's recency is its newest message in any thread, as its unread badge
-  // is every thread's: an agent DM whose talk is all in conversations would
-  // otherwise read as never used and drop out of Direct messages the moment
-  // its reader left it. Every thread is readable by the room's audience, so
-  // the instant says nothing the badge does not. ISO strings compare in order.
-  //
-  // An agent DM's workspace threads (ticket work, document review, event
-  // subjects) are left out of both: their news reaches the DM under its card
-  // (`roomCountedThreadSql`, "One place counts").
-  const roomThreadsOf = (channel: (typeof channels)[number]) =>
-    channel.threads.filter((thread) => roomCountedThreadIds.has(thread.id))
   const lastMessageAtOf = (channel: (typeof channels)[number]): string | null =>
-    roomThreadsOf(channel).reduce<string | null>((latest, thread) => {
+    channel.threads.reduce<string | null>((latest, thread) => {
       const at = lastMessageAtByThread.get(thread.id)
       return at && (!latest || at > latest) ? at : latest
     }, null)
@@ -413,7 +409,7 @@ export const listChannelsForUser = async (
     teamName: organization?.externalOrgId ? teamNames.get(channel.team.externalTeamId ?? '') ?? null : channel.team.name,
     defaultThreadId: parseThreadId(defaultThreadIdByChannel.get(channel.id)!),
     // Every thread of the room, not only General: the badge is the room's.
-    unreadCount: roomThreadsOf(channel).reduce(
+    unreadCount: channel.threads.reduce(
       (total, thread) => total + (unreadCountsByThread.get(thread.id) ?? 0),
       0,
     ),

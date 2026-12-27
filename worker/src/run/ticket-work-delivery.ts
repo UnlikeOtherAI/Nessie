@@ -189,8 +189,12 @@ export const ctoReviewEvent = async (tx: Prisma.TransactionClient, taskId: strin
 
 /** A merge wakes this ticket once, through its ordinary durable reminder dispatcher. */
 export const wakeOnMerge = async (tx: Prisma.TransactionClient, work: { id: string; threadId: string },
-  agentId: string, runId: string | null) => {
-  const note = 'GitHub confirmed the merge. Check the reviewed head, your authorization and any hold before deciding Done.'
+  agentId: string, runId: string | null) => wakeTicketNow(tx, work, agentId, runId,
+    'GitHub confirmed the merge. Verify the merged change against the ticket, checks and Evals. '
+    + 'Respect holds, review and live verification requirements. An unavailable original session alone is no blocker.')
+
+export const wakeTicketNow = async (tx: Prisma.TransactionClient, work: { id: string; threadId: string },
+  agentId: string, runId: string | null, note: string) => {
   const data = { dueAt: new Date(), note, createdByRunId: runId }
   const pending = await tx.agentReminder.updateMany({ where: { workId: work.id, status: 'pending' }, data })
   if (!pending.count) {

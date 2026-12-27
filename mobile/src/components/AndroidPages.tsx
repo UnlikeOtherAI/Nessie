@@ -16,6 +16,8 @@ type Pages = {
   /** Drops what this person wrote and did not send. iOS drops it with the session (ChatSessions.swift). */
   forgetPerson(userId: string): void
   finishConsent(owner: string, state: string, kind: string, url: string): void
+  isLowRamDevice?(): boolean
+  addListener?(event: 'onMemoryTrim', listener: (event: { level: number }) => void): { remove(): void }
 }
 const pages = Platform.OS === 'android' ? requireOptionalNativeModule<Pages>('NessieAndroidPages') : null
 const origin = nativeChatApiOrigin(ADMIN_URL, process.env.EXPO_PUBLIC_CHAT_API_ORIGIN)
@@ -29,6 +31,11 @@ export const retireAndroidScope = (generation: string) => { pages?.retireScope(g
 export const forgetAndroidPerson = (userId: string) => { pages?.forgetPerson(userId) }
 export function rememberAndroidLaunch(signedIn: boolean) {
   if (origin) pages?.remember(origin, signedIn)
+}
+export const isAndroidLowRamDevice = (): boolean => Boolean(pages?.isLowRamDevice?.())
+export const onAndroidMemoryTrim = (listener: (level: number) => void): (() => void) => {
+  const subscription = pages?.addListener?.('onMemoryTrim', ({ level }) => listener(level))
+  return () => { subscription?.remove() }
 }
 
 let PagesView: ReturnType<typeof requireNativeViewManager<NativeChatViewProps>> | undefined

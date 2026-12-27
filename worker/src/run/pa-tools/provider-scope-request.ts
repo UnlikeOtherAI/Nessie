@@ -5,6 +5,7 @@ import { ensureDefaultThread } from '@nessie/team-admin'
 import { createAgentMessage } from '../execute/agent-message.js'
 import { applyRunReplyBookkeeping } from '../execute/lifecycle.js'
 import { publishMessageCreated } from '../execute/realtime.js'
+import type { RunContext } from '../execute/types.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { resolveRunTeamId } from './access.js'
 import { buildRealtimeScopesForChannel } from './message-destination.js'
@@ -83,6 +84,33 @@ const postCardInOwnersConversation = async (
 }
 
 /**
+ * One card per run for one request. A run that meets the same gap again points
+ * at the card already raised: `post` runs once, and every later call for the
+ * same card waits for that one answer. A write that failed is forgotten, so the
+ * next call tries again.
+ *
+ * A missing account is one gap whatever needed it: a calendar read and then a
+ * mail read raise one Connect button, which opens the same settings page. A
+ * missing permission is one gap per permission.
+ */
+const raiseOnce = (
+  runContext: RunContext,
+  card: ScopeRequestCard,
+  post: () => Promise<boolean>,
+): Promise<boolean> => {
+  const raised = runContext.providerCardsRaised ??= new Map()
+  const key = card.remedy === 'connect' ? `${card.kind}:connect` : `${card.kind}:${card.capabilityId}`
+  const earlier = raised.get(key)
+  if (earlier) return earlier
+  const posting = post()
+  raised.set(key, posting)
+  void posting.catch(() => {
+    raised.delete(key)
+  })
+  return posting
+}
+
+/**
  * Raise the request and return the words the model should say.
  *
  * The card is server-authored — the capability id and the remedy come from
@@ -103,7 +131,8 @@ export const requestProviderCapability = async (
     ownerUserId: string
     providerName: string
     remedy: 'connect' | 'grant'
-    settingsPath: string
+    /** The page that fixes it, as the link the reader presses (`settings-links.ts`). */
+    settingsLink: string
   },
 ): Promise<string> => {
   const connect = input.remedy === 'connect'
@@ -112,40 +141,43 @@ export const requestProviderCapability = async (
     : `I need permission to ${input.ask} before I can do that.`
   const runContext = context.runContext
   if (!runContext) {
-    return `${content} Open ${input.settingsPath} to ${connect ? 'connect it' : 'grant it'}.`
+    return `${content} Open ${input.settingsLink} to ${connect ? 'connect it' : 'grant it'}.`
   }
   if (runContext.soleReaderUserId !== input.ownerUserId) {
-    const posted = await postCardInOwnersConversation(context, {
+    const posted = await raiseOnce(runContext, input.card, () => postCardInOwnersConversation(context, {
       card: input.card,
       content: connect
         ? `Connect your ${input.providerName} account so ${runContext.agent.name} can ${input.ask}.`
         : `${runContext.agent.name} needs permission to ${input.ask}.`,
       ownerUserId: input.ownerUserId,
-    })
+    }))
     return posted
       ? `${content} That happens privately: I have put a ${connect
         ? `Connect ${input.providerName} button` : `button to your ${input.providerName} settings`} `
         + 'in your conversation with your Personal Assistant. Do it there, then ask me again here.'
-      : `${content} That happens privately: open ${input.settingsPath} to ${connect ? 'connect it' : 'grant it'}, `
+      : `${content} That happens privately: open ${input.settingsLink} to ${connect ? 'connect it' : 'grant it'}, `
         + 'then ask me again here.'
   }
-  const message = await createAgentMessage(context.prisma, runContext, {
-    agentId: context.agentId,
-    content,
-    metadata: { card: input.card },
-    role: 'assistant',
-    threadId: context.run.threadId,
-    ...(runContext.replyRootMessageId ? { rootMessageId: runContext.replyRootMessageId } : {}),
-  })
-  const reply = runContext.replyRootMessageId
-    ? await applyRunReplyBookkeeping(context.prisma, runContext, message.createdAt)
-    : undefined
-  await publishMessageCreated(context.realtimeTransport, runContext, {
-    content: message.content,
-    messageId: message.id,
-    role: 'assistant',
-    ...(message.basis.length > 0 ? { restricted: true } : {}),
-    ...(reply ? { reply } : {}),
+  await raiseOnce(runContext, input.card, async () => {
+    const message = await createAgentMessage(context.prisma, runContext, {
+      agentId: context.agentId,
+      content,
+      metadata: { card: input.card },
+      role: 'assistant',
+      threadId: context.run.threadId,
+      ...(runContext.replyRootMessageId ? { rootMessageId: runContext.replyRootMessageId } : {}),
+    })
+    const reply = runContext.replyRootMessageId
+      ? await applyRunReplyBookkeeping(context.prisma, runContext, message.createdAt)
+      : undefined
+    await publishMessageCreated(context.realtimeTransport, runContext, {
+      content: message.content,
+      messageId: message.id,
+      role: 'assistant',
+      ...(message.basis.length > 0 ? { restricted: true } : {}),
+      ...(reply ? { reply } : {}),
+    })
+    return true
   })
   return connect
     ? `${content} I have put a Connect ${input.providerName} button in the chat.`

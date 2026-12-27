@@ -3,30 +3,16 @@ import { z } from 'zod'
 /**
  * Where an import can read people from besides a file
  * (docs/standards/comms-contact-lists.md → "Import sources"). Mailchimp and
- * LinkedIn are a sign-in held only while the import reads; HubSpot is the
- * team's own connection.
+ * LinkedIn are a sign-in held only while the import reads.
  */
 export const COMMS_IMPORT_SOURCE_PROVIDERS = ['mailchimp', 'linkedin'] as const
 export const CommsImportSourceProviderSchema = z.enum(COMMS_IMPORT_SOURCE_PROVIDERS)
 export type CommsImportSourceProvider = z.infer<typeof CommsImportSourceProviderSchema>
 
-/**
- * What the person can do about HubSpot here: read from the team's connection,
- * nothing because the team's records are HubSpot's already, connect it first,
- * or ask someone who may.
- */
-export const CommsImportHubSpotStateSchema = z.enum(['ready', 'is_crm', 'not_connected', 'forbidden'])
-export type CommsImportHubSpotState = z.infer<typeof CommsImportHubSpotStateSchema>
-
 export const CommsImportSourcesSchema = z.object({
   /** The instance has an app registered with the service, so a sign-in can start. */
   mailchimp: z.object({ available: z.boolean() }).strict(),
   linkedin: z.object({ available: z.boolean() }).strict(),
-  hubspot: z.object({
-    state: CommsImportHubSpotStateSchema,
-    /** The connected portal's id, for the person to recognise it by. */
-    account: z.string().nullable(),
-  }).strict(),
   /** A model is configured, so pasted text can be read. */
   text: z.object({ available: z.boolean() }).strict(),
 }).strict()
@@ -52,7 +38,7 @@ export const CommsImportSourceSessionSchema = z.object({
 }).strict()
 export type CommsImportSourceSession = z.infer<typeof CommsImportSourceSessionSchema>
 
-/** A Mailchimp audience or a HubSpot list, with how many people it holds. */
+/** A Mailchimp audience, with how many people it holds. */
 export const CommsImportSourceChoiceSchema = z.object({
   id: z.string().min(1).max(64),
   name: z.string().max(300),

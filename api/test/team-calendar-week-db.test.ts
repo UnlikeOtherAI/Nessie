@@ -13,6 +13,8 @@ import {
 import { projectTaskVisibilityFor } from '@nessie/team-admin'
 
 import { registerTeamCalendarRoutes } from '../src/routes/team-calendar.js'
+import { readInviteConflicts } from '../src/services/mail-invite-conflicts.js'
+import { readTeamWeekForPerson } from '../src/services/team-calendar.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 /**
@@ -33,7 +35,7 @@ type Call = { url: string; token: string }
 const googleEvents = (token: string) => {
   switch (token) {
     case 'token-mum': return [
-      { id: 'mum-1', summary: 'Dentist', location: 'High St', status: 'confirmed',
+      { id: 'mum-1', iCalUID: 'dentist@google.test', summary: 'Dentist', location: 'High St', status: 'confirmed',
         attendees: [{ email: 'mum-google@example.test' }, { email: 'reception@dentist.test' }],
         start: { dateTime: '2026-11-17T09:00:00+00:00' }, end: { dateTime: '2026-11-17T10:00:00+00:00' } },
       { id: 'mum-2', summary: 'Therapy', visibility: 'private', status: 'confirmed',
@@ -193,6 +195,25 @@ dbTest('the team week shows each member as far as they choose, and nothing acros
     const byName = (week: TeamCalendarWeek) => new Map(week.people.map((person) => [person.displayName, person]))
 
     try {
+      // Mum answers an invitation from Mail. It is already on her calendar, and it does not clash with itself.
+      const clashes = (startsAt: string, endsAt: string) => readInviteConflicts(
+        (context, query) => readTeamWeekForPerson({
+          prisma, encryptionKeyRing: KEY_RING, uoaAssuranceResolver: undefined,
+          taskVisibilityFor: async () => projectTaskVisibilityFor(prisma, {
+            isOrganizationAdmin: true, organizationId: org.id, teamId: home.id, userId: users.mum!.id,
+          }),
+        }, context, query, { fetch: recordingFetch([], new Set()) }),
+        actorFor('mum', home.id),
+        users.mum!.id,
+        { uid: 'dentist@google.test', startsAt, endsAt },
+      )
+      assert.deepEqual(await clashes('2026-11-17T09:00:00.000Z', '2026-11-17T10:00:00.000Z'), [])
+      // Another occurrence of the same meeting is other time: what overlaps it is still named.
+      assert.deepEqual(
+        (await clashes('2026-11-17T09:30:00.000Z', '2026-11-17T10:30:00.000Z')).map((clash) => clash.title),
+        ['Dentist'],
+      )
+
       // Mum reads the family's week.
       const first = await read()
       assert.equal(first.status, 200)

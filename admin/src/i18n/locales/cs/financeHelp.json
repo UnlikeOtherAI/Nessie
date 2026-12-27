@@ -39,8 +39,7 @@
     "summary": "Hotovostní zůstatky, co klienti ještě dluží, a cesta ke všem úkolům ve Financích.",
     "balances": "Zůstatky peněžních účtů. „{{reports}}“ otevře peněžní toky za období a export.",
     "records": "Řádky otevírají „{{issuer}}“, „{{invoices}}“, „{{credits}}“ a „{{settlements}}“.",
-    "outstanding": "Co klienti dluží na vystavených fakturách po přiřazených příjmech a dobropisech, v každé měně.",
-    "more": "Stránky peněžní knihy, „{{drafts}}“, „{{clients}}“ a ukázka s příklady záznamů."
+    "outstanding": "Co klienti dluží na vystavených fakturách po přiřazených příjmech a dobropisech, v každé měně."
   },
   "accounts": {
     "summary": "Bankovní a peněžní účty týmu a jejich zůstatky.",

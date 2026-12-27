@@ -113,6 +113,7 @@
     "newDescription": "Un nouvel agent, pas encore enregistré. Créer un agent l'enregistre.",
     "newTitle": "Nouvelle page d'agent",
     "tabTitle": "Onglet {{tab}} de la page agent",
+    "surfaceTitle": "{{surface}} dans {{advanced}} sur la page de l’agent",
     "helpTitle": "Aide pour cet agent",
     "helpBody": "Les onglets présentent les instructions, les accès et les paramètres de l’agent. Si vous pouvez le modifier, les changements sont enregistrés automatiquement. Le Concepteur d’agents peut vous aider lorsqu’il est disponible."
   },
@@ -123,7 +124,7 @@
     "homeConversation": "Votre conversation avec lui est privée, et il y travaille avec vos autorisations."
   },
   "config": {
-    "effort": "Réflexion",
+    "effort": "Effort de raisonnement",
     "effortHelp": "À quel point le modèle réfléchit. Cela ne limite pas ce qu'une tâche peut dépenser.",
     "personalEffortRequired": "Ce modèle ChatGPT nécessite un raisonnement. Choisissez un niveau compatible ou un autre modèle.",
     "effortHints": {

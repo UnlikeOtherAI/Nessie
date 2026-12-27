@@ -46,6 +46,7 @@ export const createWorkflowRun = async (
     replyRootMessageId?: string
     triggerDeliveryId?: string
     triggerId?: string
+    useSavedGraph?: boolean
   },
   manualActionKey?: string,
 ): Promise<WorkflowRunRecord | null> => {
@@ -312,7 +313,9 @@ export const retryWorkflowRun = async (
         originThreadId: existing.originThreadId,
         originMessageId: existing.originMessageId,
         replyRootMessageId: existing.replyRootMessageId,
-        graphSnapshot: input.recovery && existing.graphSnapshot
+        // A retry runs what that run ran. For an ordinary run that is the
+        // installed graph; for a designer test run it is the graph under test.
+        graphSnapshot: existing.graphSnapshot
           ? existing.graphSnapshot as Prisma.InputJsonValue
           : await resolveInstallationPinnedGraph(tx, installation.id),
         input: (existing.input ?? {}) as Prisma.InputJsonValue,

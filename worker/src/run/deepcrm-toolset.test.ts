@@ -233,7 +233,7 @@ test('a row that changed or lost its grant mid-run is refused in DeepCRM\'s word
   const deleteRow = db.rows.find((row) => row.name === 'crm_record_delete')!
   deleteRow.grantedTo = []
   const ungranted = await toolset.dispatch('mcp_crm_record_delete', {}, 'call-1')
-  assert.match(ungranted.output, /it now needs a grant from an owner — the agent's Access tab/)
+  assert.match(ungranted.output, /it now needs a grant from an owner, in Advanced → Access on the agent's page/)
   assert.match(ungranted.output, new RegExp(`/agents/${AGENT}\\?tab=access`))
   const getRow = db.rows.find((row) => row.name === 'crm_record_get')!
   getRow.description = 'A new description after a DeepCRM deploy.'

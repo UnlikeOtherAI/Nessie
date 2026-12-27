@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { projectContentReadLevel } from '@nessie/runtime'
-import { NO_SELECTED_TEAM_ID, notGuestWhere, projectInTeamWhere } from '@nessie/db'
+import { NO_SELECTED_TEAM_ID, notGuestWhere, projectInTeamWhere, teamScopeViewer } from '@nessie/db'
 import {
   parseOrganizationId,
   parseProjectId,
@@ -90,6 +90,8 @@ export type ProjectViewer = {
   organizationId: string
   teamId: string
   userId: string
+  /** Live-checked in the current request (`false` elides nested `guest_setups` subqueries). */
+  viewerIsGuest?: boolean
 }
 
 /**
@@ -157,7 +159,7 @@ export const isMirroredUoaTeamMember = (
 const projectInViewerTeamWhere = (viewer: ProjectViewer): Prisma.ProjectWhereInput => ({
   organizationId: viewer.organizationId,
   deletedAt: null,
-  AND: [projectInTeamWhere(viewer.teamId, viewer.userId)],
+  AND: [projectInTeamWhere(viewer.teamId, teamScopeViewer(viewer.userId, viewer.viewerIsGuest))],
 })
 
 /**
@@ -203,7 +205,7 @@ export const isProjectAccessibleToUser = async (
       ...(viewer.isOrganizationAdmin
         ? { OR: [{ isSecurityProject: false }, { members: { some: { userId: viewer.userId } } }] }
         : projectMembershipWhere(viewer)),
-      AND: [projectInTeamWhere(viewer.teamId, viewer.userId)],
+      AND: [projectInTeamWhere(viewer.teamId, teamScopeViewer(viewer.userId, viewer.viewerIsGuest))],
     },
   })
   return project > 0
@@ -223,7 +225,7 @@ export const resolveProjectAccess = async (
       id: projectId,
       organizationId: viewer.organizationId,
       deletedAt: null,
-      AND: [projectInTeamWhere(viewer.teamId, viewer.userId)],
+      AND: [projectInTeamWhere(viewer.teamId, teamScopeViewer(viewer.userId, viewer.viewerIsGuest))],
     },
     select: {
       isSecurityProject: true,

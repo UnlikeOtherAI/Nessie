@@ -15,7 +15,7 @@ export type CoordinationPage = Awaited<ReturnType<DevT3Client['read']>>
 export const specialistRoles = ['design', 'architect', 'tester', 'researcher'] as const
 export type SpecialistRole = typeof specialistRoles[number]
 export const roleOrder = (session: CoordinationRow): readonly SpecialistRole[] =>
-  session.verdict === 'ui' ? ['design', 'architect', 'tester'] : ['architect', 'tester']
+  session.kind === 'questions' ? [] : session.verdict === 'ui' ? ['design', 'architect', 'tester'] : ['architect', 'tester']
 
 type Assignment = Pick<TicketWriter, 'teamId' | 'workId' | 'projectId' | 'organizationId' | 'generation'>
 
@@ -40,7 +40,20 @@ export async function readTicketSpecialistSources(db: CoordinationDb, writer: As
 }
 
 export const coordinationSession = (db: CoordinationDb, writer: TicketWriter) =>
-  db.devTicketCoordination.findFirst({ where: { ...coordinationScope(writer), key: 'session', kind: 'session' } })
+  db.devTicketCoordination.findFirst({ where: { ...coordinationScope(writer), key: 'session',
+    kind: { in: ['session', 'questions'] } } })
+
+/** A question queue owns no specialist brief and never changes how ordinary turns are sent or disclosed. */
+export async function ensureQuestionQueue(db: PrismaClient, writer: TicketWriter, link: DevThreadLink,
+  routes: WorkspaceReader) {
+  return db.$transaction(async tx => {
+    await currentWriter(tx, writer, link, routes, true)
+    await tx.devTicketCoordination.createMany({ skipDuplicates: true, data: {
+      ...coordinationScope(writer), coordinatorRunId: link.runId, key: 'session', kind: 'questions', status: 'open',
+    } })
+    return lockedCoordination(tx, writer, link, routes)
+  })
+}
 
 export const sealCoordination = (ring: EncryptionKeyRingInput, value: unknown) =>
   encryptWithKeyRing(toEncryptionKeyRing(ring), AT_REST_SECRET_PURPOSE.executorCommand, JSON.stringify(value))
@@ -121,8 +134,9 @@ export async function recordCoordinationObservations(tx: Prisma.TransactionClien
   }
   if (terminal && runId) rows.push({ ...base, key: 'turn:' + runId, kind: 'turn', status: terminal, runId })
   if (runId) await tx.devTicketCoordination.updateMany({ where: {
-    ...scope, kind: 'question', requestId: { not: null, notIn: pending }, status: { in: ['open', 'classified', 'human'] },
-  }, data: { status: 'closed' } })
+    ...scope, kind: 'question', requestId: { not: null }, status: { in: ['open', 'classified', 'human', 'ready'] },
+    OR: [{ runId: { not: runId } }, { requestId: { notIn: pending } }],
+  }, data: { status: 'closed', sealed: Prisma.DbNull } })
   if (page.thread.pendingRequestCount === 0) await tx.devTicketCoordination.updateMany({ where: {
     ...scope, kind: 'question', requestId: null, status: 'human',
   }, data: { status: 'closed' } })

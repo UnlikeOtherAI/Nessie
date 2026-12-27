@@ -20,10 +20,10 @@ export const DEV_THREAD_TOOLS = [
   tool('dev_thread_start', 'Start ticket thread',
     'Start an isolated writer for a ticket or work unit.',
     'Start the one session of a ticket, using a workspace and exact model options from dev_machines. '
-    + 'It does the whole ticket: code, tests, fixes and having the change reviewed. Drive every later step with dev_thread_send. '
+    + 'It does the whole ticket: code, tests, fixes and having the change reviewed. Steer with dev_thread_send. Use dev_thread_coordinate for pending questions. '
     + 'Use an advertised effort or the exact offered option ID. Retry a lost reply with the identical arguments and key. '
     + 'Never ask it to install tools, use personal credentials or open another PR. It merges its own PR only when the '
-    + 'ticket instructions let you merge and the review passed.',
+    + 'ticket and repository permit it and required checks, Evals and review passed. Resolve conflicts on the PR branch.',
     { taskId: { type: 'string', format: 'uuid' }, environmentId: { type: 'string', format: 'uuid' },
       workUnitId: { type: 'string', format: 'uuid', description: 'An admitted work unit of this ticket.' },
       t3ProjectId: { type: 'string', description: 'The T3 project id in that environment.' }, requestKey, message,
@@ -39,8 +39,10 @@ export const DEV_THREAD_TOOLS = [
       'selectionReason', 'modelSelection'], false),
   tool('dev_thread_recover', 'Recover ticket thread',
     'Recover a ticket thread after losing the reply to a start request.',
-    'Look up the original request from dev_machines. Reconcile a lost start with its saved selection and request key.',
-    { taskId: { type: 'string', format: 'uuid' }, environmentId: { type: 'string', format: 'uuid' }, requestKey },
+    'Reuse the request key from dev_machines. Set refresh to follow a model change or a completed T3 move. '
+    + 'The new Computer must have the same owner and repository and its own team grant.',
+    { taskId: { type: 'string', format: 'uuid' }, environmentId: { type: 'string', format: 'uuid' }, requestKey,
+      refresh: { type: 'boolean' } },
     ['taskId', 'environmentId', 'requestKey'], false),
   tool('dev_thread_provision', 'Ask the Computer owner about setup',
     'Ask the Computer owner to approve setup for a ticket.',
@@ -66,8 +68,10 @@ export const DEV_THREAD_TOOLS = [
     { sessionId, head: { type: 'string', pattern: '^[0-9a-f]{40}$' }, pullRequestUrl: { type: 'string' } },
     ['sessionId', 'head'], false),
   tool('dev_thread_coordinate', 'Coordinate ticket specialists',
-    'Assign specialists to the ticket with a brief and the agreed criteria.',
-    'Use as the ticket coordinator. Assign saved specialists with a short role brief, selected team practices, '
+    'Answer engineering questions on any ticket writer and coordinate assigned specialists.',
+    'For any ticket session, use status, then question with the open engineering item id as itemId. '
+    + 'Use decide with answers keyed by each question id, or escalate if human authority is needed. '
+    + 'Never approve, spend, share secrets or expand scope. For coordinated assignments only, assign saved specialists with a short role brief, selected team practices, '
     + 'the agreed decision, ticket criteria and needed evidence. Use ticket_read, ticket_checklist_read and '
     + 'ticket_evals_read and follow authorized decision links. For UI choose the saved Fable designer. '
     + 'Use status and result to review contributions. Use the returned sourceDelegationId when citing that result '
@@ -87,13 +91,35 @@ export const DEV_THREAD_TOOLS = [
     'Tell the ticket session what to do next: a fix, a test, a review. Read it first. A message interrupts a working '
     + 'session, so leave one that makes progress alone and do not ask it for reports. For a review, have it launch the '
     + 'reviewer as its own subagent with the model and effort your instructions name, read-only on the pushed commit, fix '
-    + 'the real findings and have it reviewed again until it passes. Then check with dev_thread_read that it happened.',
+    + 'the real findings and verify the new head. Default to one Neon high reviewer and escalate after three rounds.',
     { sessionId, requestKey, message, sourceDelegationIds }, ['sessionId', 'requestKey', 'message'], false),
+  tool('dev_thread_configure', 'Switch ticket thread provider or model',
+    'Switch the provider, model or effort of an idle ticket thread in place.',
+    'Change the provider, model or effort of this ticket’s linked T3 session in place using T3 Code’s native configure call, '
+    + 'with an exact modelSelection offered for its environment by dev_machines. Wait until the current turn finishes first.',
+    { sessionId, requestKey, modelSelection,
+      selectionReason: { type: 'string', description: 'Why this provider or model was selected.' } },
+    ['sessionId', 'requestKey', 'modelSelection', 'selectionReason'], false),
+  tool('dev_thread_move', 'Move ticket thread to another Computer',
+    'Move a ticket thread to another granted Computer and switch its provider or model.',
+    'Move this ticket’s linked T3 session to another granted Computer from dev_machines (for example when a required '
+    + 'provider, model, quota or platform is available there), keeping the same sessionId, branch and pull request. '
+    + 'If the session already moved itself with t3_thread_handoff, this adopts that thread on the destination and applies '
+    + 'modelSelection. Otherwise make sure the session is idle and has committed and pushed its branch first, and pass an '
+    + 'optional continuation message.',
+    { sessionId, requestKey, environmentId: { type: 'string', format: 'uuid' },
+      t3ProjectId: { type: 'string', description: 'The T3 project id in the destination environment.' },
+      modelSelection, selectionReason: { type: 'string', description: 'Why this Computer and provider/model were selected.' },
+      message, platform: { type: 'string', enum: ['linux', 'macos', 'windows'] },
+      requires: { type: 'array', items: { type: 'string' } } },
+    ['sessionId', 'requestKey', 'environmentId', 't3ProjectId', 'modelSelection', 'selectionReason'], false),
   tool('dev_thread_read', 'Read ticket thread', 'Read a page of activity from a linked ticket thread.',
     'Read a page of activity from a linked ticket thread (newest first, 15 items by default; pass limit up to 100 if more context is needed). ticketUsage counts the tokens the ticket has used so far, by '
     + 'role, model and effort. A null count was not reported; with incompleteRuns or missingRuns the counts are a minimum. '
-    + 'After the session ends, for example because its pull request merged, dev_machines still returns its endedSessionId.',
-    { sessionId, before: { type: 'string' }, after: { type: 'string' }, limit: { type: 'integer', maximum: 100 } },
+    + 'After the session ends, for example because its pull request merged, dev_machines still returns its endedSessionId. '
+    + 'Use mergedEvidence: true with only sessionId to verify merged PRs, checks and base ancestry directly on the host, '
+    + 'even if the original T3 session is offline. Null ancestry is unknown.',
+    { sessionId, mergedEvidence: { type: 'boolean' }, before: { type: 'string' }, after: { type: 'string' }, limit: { type: 'integer', maximum: 100 } },
     ['sessionId'], true),
   tool('dev_thread_wait', 'Wait for ticket thread', 'Wait up to 30 seconds for a linked ticket thread.', null,
     { sessionId, timeoutMs: { type: 'integer', maximum: 30_000 } }, ['sessionId'], true),

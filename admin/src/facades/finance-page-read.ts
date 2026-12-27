@@ -4,10 +4,13 @@ import { useFinancePageAdmission } from '../providers/useFinancePageAdmission'
 import { readTeamContentContext, subscribeTeamContent, runInAdmittedTeamContent, isCurrentTeamContent } from '../lib/team-content-context'
 import { financeClientKeys } from './finance-clients/keys'
 import { FINANCE_CLIENT_LEASE_MS, financeLeaseValid } from './finance-clients/model'
+import { useFinanceBookScope } from './finance-entities/book-scope'
 
 export { useFinancePageAdmission } from '../providers/useFinancePageAdmission'
 
 const renewAfter = FINANCE_CLIENT_LEASE_MS - 5_000
+
+export type FinanceReadAudience = 'books' | 'employee' | 'team'
 
 async function readWithinLease<T>(load: () => Promise<T>): Promise<T> {
   const clock = window
@@ -25,12 +28,18 @@ async function readWithinLease<T>(load: () => Promise<T>): Promise<T> {
 /**
  * Private, short-lived page reads only; never persisted, shared with demo, or reused on remount.
  * The periodic renewal asks again before the lease ends, and the accepted result stays usable until
- * its own lease does. A team, viewer, key, cover, visibility, focus or explicit refresh boundary,
- * and a refused renewal, retire it at once.
+ * its own lease does. A team, business, viewer, key, cover, visibility, focus or explicit refresh
+ * boundary, and a refused renewal, retire it at once.
+ *
+ * `books` follows the selected business and waits until it is known. `team` is for the same people but
+ * reads what every business shares, such as the list of businesses itself. `employee` is a person's own.
  */
-export const useFinancePageRead = <T>(key: readonly unknown[], load: () => Promise<T>, enabled: boolean,
-  renewal: 'keep-current' | 'retire' = 'keep-current', audience: 'books' | 'employee' = 'books') => {
+export const useFinancePageRead = <T>(key: readonly unknown[], load: () => Promise<T>, wanted: boolean,
+  renewal: 'keep-current' | 'retire' = 'keep-current', audience: FinanceReadAudience = 'books') => {
   const admission = useFinancePageAdmission()
+  const scope = useFinanceBookScope()
+  const book = audience === 'books' ? scope : null
+  const enabled = wanted && (book?.ready ?? true)
   const content = useSyncExternalStore(subscribeTeamContent, readTeamContentContext)
   const { covered } = admission
   // Each mount owns its request start, retirement, and freshness lease.
@@ -43,7 +52,7 @@ export const useFinancePageRead = <T>(key: readonly unknown[], load: () => Promi
   const minimum = useRef(Date.now())
   const accepted = useRef<{ scope: string; read: { value: T; receivedAt: number } } | null>(null)
   const fetching = useRef(false)
-  const boundary = JSON.stringify([admission.identity, covered, visible, enabled])
+  const boundary = JSON.stringify([admission.identity, covered, visible, enabled, book?.entityId ?? null])
   const previousBoundary = useRef(boundary)
   if (previousBoundary.current !== boundary) {
     previousBoundary.current = boundary
@@ -98,9 +107,9 @@ export const useFinancePageRead = <T>(key: readonly unknown[], load: () => Promi
       setCycle(value => value + 1)
     }
   }, [renewal, receivedAt])
-  const scope = hashKey(financeClientKeys.page(admission.identity, key, boundary, owner, 0))
-  if (!admitted || query.isError || scope !== accepted.current?.scope) accepted.current = null
-  if (admitted && !query.isError && query.data) accepted.current = { scope, read: query.data }
+  const readScope = hashKey(financeClientKeys.page(admission.identity, key, boundary, owner, 0))
+  if (!admitted || query.isError || readScope !== accepted.current?.scope) accepted.current = null
+  if (admitted && !query.isError && query.data) accepted.current = { scope: readScope, read: query.data }
   const latest = accepted.current?.read
   const current = latest && financeLeaseValid(latest.receivedAt, Date.now(), minimum.current) ? latest : null
   const data = current?.value

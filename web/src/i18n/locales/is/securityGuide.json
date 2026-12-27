@@ -100,7 +100,7 @@
       "Opnaðu <strong>Security</strong> → <strong>Nessie MCP</strong>.",
       "Lestu <strong>Forrit skráð inn sem þú</strong>: hvert forrit, hvort það er <strong>Virk</strong>, <strong>Útrunnið</strong> eða <strong>Afturkallað</strong>, og hvenær það rennur út.",
       "Ýttu á forrit til að sjá hvað það getur gert, hvaða teymi og pósthólf það nær til og hvenær það var síðast notað.",
-      "Til að ljúka aðgangi þess, ýttu á <strong>Afturkalla</strong>."
+      "Til að ljúka aðgangi þess ýtirðu á <strong>Afturkalla</strong> og staðfestir."
     ],
     "after": [
       "Aðgangur gildir til dagsetningarinnar sem sýnd er, eða þar til hann er afturkallaður eða hefur verið ónotaður í 90 daga.",
@@ -151,8 +151,8 @@
   "verify": {
     "title": "Athugaðu og fluttu út endurskoðunarskrána",
     "steps": [
-      "Ýttu á <strong>Sannreyna heilleika</strong>. Það athugar hverja færslu stofnunarinnar miðað við þá sem var þar á undan.",
-      "Lestu niðurstöðuna. Þar kemur fram að allar færslur hafi staðist sannprófun, hversu margar eldri færslur séu frá því fyrir sannprófun og því ekki sé hægt að athuga þær, eða hvar slóðin passar ekki. Ýttu á <strong>Opna þessa færslu</strong> til að sjá hana.",
+      "Ýttu á <strong>Sannreyna heilleika</strong>. Færslur allra liða í fyrirtækinu eru tengdar í eina keðju, þannig að kerfið ber saman hverja færslu í keðjunni við þá næstu á undan. Tölurnar í niðurstöðunni eiga aðeins við um skráningu valda liðsins.",
+      "Lestu niðurstöðuna. Þar kemur fram að allar færslur hafi staðist sannprófun, hversu margar eldri færslur séu á undan sannprófun og því ekki hægt að athuga þær, eða hvar slóðin passar ekki. Ýttu á <strong>Opna þessa færslu</strong> til að sjá hana. Ósamræmi í færslu annars liðs er tilkynnt án þess að nefna það.",
       "Til að taka afrit, stilltu síurnar og ýttu á <strong>Flytja út</strong>. Þú færð CSV-skrá með öllum samsvarandi færslum, eða öllum ef engin sía er valin."
     ],
     "after": [

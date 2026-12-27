@@ -53,7 +53,7 @@
       },
       {
         "term": "Passo de agente",
-        "meaning": "Um agente faz uma parte do trabalho. Escolha o agente e o <strong>Canal</strong>, escreva a <strong>Instrução</strong> e, se quiser, um <strong>Assunto (opcional)</strong>, um nome curto para o trabalho. O assunto não abre uma nova conversa: o agente responde no canal."
+        "meaning": "Um agente faz uma parte do trabalho. Escolha o agente e o <strong>Canal</strong>, escreva a <strong>Instrução</strong> e, se quiser, um <strong>Nome da tarefa (opcional)</strong>, um nome curto para o trabalho. O nome não inicia um novo tópico: o agente responde no canal."
       },
       {
         "term": "Web Search e Web Fetch",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Message Send",
-        "meaning": "Publica uma mensagem fixa sem executar um agente. Ainda não tem campos próprios: acrescente <code>body</code> e <code>channelId</code> em <strong>JSON avançado</strong>. O identificador do canal é a última parte do seu endereço."
+        "meaning": "Publica uma mensagem fixa sem executar um agente. Escolha o <strong>Canal</strong> e escreva a <strong>Mensagem</strong>. Uma execução que inicia publica em seu nome, por isso a lista mostra apenas os canais onde pode publicar: os que integrou e que não estão limitados a administradores."
       },
       {
         "term": "Transform",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Testar um fluxo de trabalho",
     "steps": [
-      "No desenhador, escolha <strong>Executar teste</strong>. O Nessie guarda o fluxo de trabalho, instala-o se ainda não estiver instalado e inicia uma execução.",
+      "No desenhador, escolha <strong>Executar teste</strong>. O Nessie guarda o fluxo de trabalho, instala-o se ainda não estiver instalado e executa o que acabou de guardar.",
       "Acompanhe os passos na área de desenho. Selecione um passo para ver a sua <strong>Última execução de teste</strong>, com o resultado, o erro e o resultado."
     ],
     "after": [
-      "Uma execução de teste é uma execução real. As mensagens são enviadas, os agentes trabalham e os valores guardados mudam. Aponte-a para um canal de teste se isso importar."
+      "Uma execução de teste é uma execução real. As mensagens são enviadas, os agentes trabalham e os valores guardados mudam. Use um canal de teste se isso importar. Uma execução de teste não altera o que uma instalação executa: os seus disparadores e <strong>Iniciar execução</strong> mantêm a versão com que foi instalada."
     ]
   },
   "install": {

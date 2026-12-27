@@ -143,7 +143,10 @@ const DESCRIPTION_KEYS: Record<AgentPageView, string> = {
 export const agentPageAssistantContext = (view: AgentPageView, t: TFunction<'agentPage'>): DesignerPageContext => ({
   actions: [t('assistant.actions.settings'), t('assistant.actions.instructions'), t('assistant.actions.access')],
   description: t(DESCRIPTION_KEYS[view]),
-  title: t('assistant.tabTitle', { tab: t(TAB_KEYS[view]) }),
+  // A surface is one level under Advanced, not a tab: the assistant repeats this to the person.
+  title: isAdvancedSurface(view)
+    ? t('assistant.surfaceTitle', { advanced: t(TAB_KEYS.advanced), surface: t(TAB_KEYS[view]) })
+    : t('assistant.tabTitle', { tab: t(TAB_KEYS[view]) }),
 })
 
 /** The create flow's context: the whole form is on one screen. */

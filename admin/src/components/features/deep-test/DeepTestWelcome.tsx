@@ -9,7 +9,7 @@ import { SettingsGroup, SettingsLinkRow } from '../../shared/SettingsRows'
 import { DeepTestAccessSteps } from './DeepTestAccessSteps'
 import { useHeaderMark } from './deep-test-header'
 import { DeepTestHelpRail } from './DeepTestHelpRail'
-import type { DeepTestAccess } from './deep-test-model'
+import type { DeepTestAccess } from '../../../lib/deep-test-model'
 
 export type DeepTestWelcomeProps = {
   access: DeepTestAccess

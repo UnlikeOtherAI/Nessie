@@ -1,5 +1,6 @@
 import { Section } from '../../../shared/PageBody'
 import { PayrollTimeDoorway } from '../payroll-time/PayrollTimePage'
+import { useActiveFinanceEntity } from '../../../../facades/finance-entities/active-entity'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useFinancePageActions } from '../useFinancePageActions'
@@ -46,9 +47,12 @@ export function PayrollPeople({ session, person, adding = false }: { session: Pa
   const roster = useFullTeamRoster(session.home.teamId, 'ACTIVE', !!person?.uoaSubject)
   const names = new Map(roster.data?.map(member => [member.uoaSub, member.displayName || member.email]))
   const [recipient, setRecipient] = useState<string | null>(null)
+  // An import takes no business and writes to the default one, so it is offered only on those books.
+  const { bookIsDefault: canImport } = useActiveFinanceEntity()
   const peopleActions = useFinancePageActions(canAdd ? [
     { id: 'add', priority: 1, primary: true, label: t('addPerson'), onSelect: () => { void open(list + '/new') } },
-    { id: 'import', label: t('importPeople'), priority: 2, onSelect: () => { void open(list + '/import') } },
+    ...(canImport ? [{ id: 'import', label: t('importPeople'), priority: 2,
+      onSelect: () => { void open(list + '/import') } }] : []),
   ] : [])
   if (adding) return <PayrollPage title={t('addPerson')} back={list}>
     {canAdd && !session.home.employers.length ? <EmployerDoorway /> : canAdd ? <CommandForm session={session} submit={t('addPerson')}

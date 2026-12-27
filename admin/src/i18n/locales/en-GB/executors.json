@@ -21,24 +21,9 @@
     "end": "End",
     "endFailed": "Local apps could not be ended. Try again."
   },
-  "panel": {
-    "title": "Local apps in use",
-    "description": "A person who starts local apps in a conversation keeps them for their own messages there until the lease ends. End stops any further use.",
-    "loadError": "Local apps in use could not be loaded.",
-    "loading": "Loading local apps in use…",
-    "limit": "Showing the {{count}} most recently used.",
-    "agent": "Agent",
-    "conversation": "Conversation",
-    "conversationMissing": "A conversation you are not in",
-    "person": "Person",
-    "lastUsed": "Last used",
-    "empty": "Nobody is using local apps on this computer.",
-    "agentMissing": "An agent you cannot see",
-    "endForPerson": "End local apps for {{person}}"
-  },
   "standing": {
     "status": {
-      "preparing": "Awaiting confirmation",
+      "preparing": "Never confirmed",
       "live": "Live",
       "suspended": "Suspended",
       "ended": "Ended"
@@ -50,8 +35,8 @@
       "fallback": "Something it relies on changed"
     },
     "state": {
-      "suspendedLine": "{{reason}}, so it waits until {{author}} confirms again.",
-      "preparingLine": "Nothing runs here until {{author}} confirms it.",
+      "suspendedLine": "{{reason}}, so nothing runs here under it.",
+      "preparingLine": "{{author}} never confirmed it, so nothing runs here under it.",
       "header": "State"
     },
     "ticketsHeader": "Tickets",
@@ -69,7 +54,7 @@
     "agentMissing": "An unnamed agent",
     "setUpBy": "set up by {{author}}",
     "title": "Standing access",
-    "description": "Ticket triggers whose work runs on this machine as its owner, confirmed once.",
+    "description": "Earlier records of ticket triggers that were given this computer. To have an agent work tickets here, switch it on under Agents.",
     "loadError": "Standing access could not be loaded.",
     "loading": "Loading standing access…",
     "empty": "No trigger’s work runs on this machine.",
@@ -80,8 +65,8 @@
       "action": "End",
       "aria": "End standing access for {{trigger}}",
       "failed": "That standing access could not be ended. Try again.",
-      "bodyNamed": "Ending this access cancels tickets that are working or waiting and closes their coding sessions on these machines. {{author}} must set up access for “{{trigger}}” again before any tickets can run on a machine.",
-      "bodyDeleted": "Ending this access cancels tickets that are working or waiting and closes their coding sessions on these machines. {{author}} must set up access again before any tickets can run on a machine."
+      "bodyNamed": "Ending this access cancels the tickets still working or waiting under “{{trigger}}” and closes their coding sessions on these computers. It cannot be set up again: agents now work tickets on the computers they are switched on for.",
+      "bodyDeleted": "Ending this access cancels the tickets still working or waiting under it and closes their coding sessions on these computers. It cannot be set up again: agents now work tickets on the computers they are switched on for."
     },
     "tickets_one": "{{count}} ticket working here",
     "tickets_other": "{{count}} tickets working here",
@@ -153,9 +138,9 @@
   "sharing": {
     "description": "People you add can see this session’s terminal output, including its scrollback. They cannot type or control it.",
     "email": "User’s email",
-    "placeholder": "Someone in your organisation",
+    "placeholder": "Someone in this team",
     "add": "Add viewer",
-    "error": "Could not update sharing. Use an active Nessie user in your organisation.",
+    "error": "Could not update sharing. Use an active member of this team.",
     "loading": "Loading viewers…",
     "loadError": "Could not load viewers.",
     "viewers": "Session viewers",
@@ -351,6 +336,57 @@
       "revoked": "Permission revoked. This key can no longer authorise new execution checks."
     }
   },
+  "permissions": {
+    "browserLimited": "Browser access is limited to sites approved on the computer.",
+    "codingIsolated": "Coding runs in an isolated copy. Login details stay on the computer.",
+    "promotionApproval": "Applying draft changes to the computer still requires a person’s approval.",
+    "loadFailed": "The computer’s permissions could not be loaded.",
+    "approveFirst": "Approve the computer’s permissions before adding an agent.",
+    "folders": "Folders ({{count}}):",
+    "foldersUnnamed": "Folders:",
+    "foldersUnnamedText": "one folder; its name was not provided by this older computer setup.",
+    "foldersSingle": "— running programs or coding requires selecting a single folder on the computer.",
+    "apps": "Local apps ({{count}}):",
+    "appsNotEnabled": "(using their tools is not enabled)",
+    "appsNone": "Local apps: none selected.",
+    "appsNoneText": "Choose an app on the computer before an agent can use its tools.",
+    "programs": "Permitted programs ({{count}}):",
+    "programsNotEnabled": "(running programs is not enabled)",
+    "programsNone": "Permitted programs: none named.",
+    "programsNoneText": "No programs can run until one is selected on the computer."
+  },
+  "codingAgents": {
+    "label": "Coding agents on this computer:",
+    "agent": "{{agent}} ({{terms}})",
+    "inFolders": "{{agents}} in {{folders}}",
+    "noPreAllowed": "no pre-allowed commands",
+    "preAllowed_one": "{{count}} pre-allowed command",
+    "preAllowed_other": "{{count}} pre-allowed commands",
+    "sandbox": "sandbox {{sandbox}}",
+    "claudeModes": {
+      "acceptEdits": "accept edits",
+      "auto": "auto mode",
+      "bypassPermissions": "bypasses permissions",
+      "default": "its own settings on the computer",
+      "dontAsk": "denies what is not pre-allowed",
+      "manual": "manual approval",
+      "plan": "plan mode"
+    },
+    "codexModes": {
+      "approveForMe": "approves its own requests",
+      "bypassApprovalsAndSandbox": "no approvals and no sandbox",
+      "default": "its own settings on the computer",
+      "fullAuto": "full auto"
+    },
+    "terminalRules": "any program this computer’s command rules permit, in any folder, with full host user authority",
+    "terminalOne": "one program configured on the computer, with full host user authority",
+    "quota_one": "Each agent may keep one session open at once for the person it works for.",
+    "quota_other": "Each agent may keep up to {{count}} sessions open at once for the person it works for.",
+    "mergeAllowed": "Claude Code may push, open, watch and merge pull requests without asking.",
+    "mergeAsks": "Claude Code must ask before {{commands}}, so work here stops at an open pull request.",
+    "environment": "Given the variables {{names}}.",
+    "account": "They work as this computer’s user, with its files and logins. Configuration"
+  },
   "operations": {
     "file": {
       "list": "Browse files",
@@ -479,6 +515,28 @@
     "localApps": {
       "label": "Local apps on this computer",
       "description": "Programs this computer’s owner enabled in its local configuration — for example a local browser or a coding agent. The agent sees each program’s own tools."
-    }
+    },
+    "title": "Run on a computer",
+    "intro": "Choose an agent from this conversation and what it may do on a computer. You see only what kind of computer it is; its name and who else can use it stay private.",
+    "agent": "Agent",
+    "agentLabel": "Computer run agent",
+    "capability": "What it may do",
+    "capabilityLabel": "Computer capability",
+    "computer": "Computer",
+    "noneReady": "No computer ready: {{reason}}.",
+    "checkFailed": "Could not check which computers are ready. Try again.",
+    "readyFor": "Ready for 5 minutes",
+    "scope": {
+      "private": "Private computer",
+      "project": "Project computer",
+      "organization": "Organisation computer"
+    },
+    "instruction": "Instruction",
+    "instructionLabel": "Computer run instruction",
+    "instructionPlaceholder": "Tell the agent what to do on the computer.",
+    "startFailed": "The run could not be started. Try again.",
+    "cancel": "Cancel",
+    "start": "Start computer run",
+    "starting": "Starting…"
   }
 }

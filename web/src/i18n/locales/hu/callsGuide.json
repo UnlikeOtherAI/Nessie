@@ -15,7 +15,7 @@
     "title": "Mielőtt elkezdené",
     "items": [
       "A beszélgetés tagjának kell lennie, és legalább egy másik személynek is részt kell vennie benne. Egy saját magának írt jegyzetnél nincs hívás gomb.",
-      "Egy ügynökkel folytatott beszélgetésben a gomb felirata <strong>Hívás az asszisztensének</strong>, ami hangos hívás az ügynökkel. Lásd: <voice>hangos hívások</voice>.",
+      "Egy ügynökkel folytatott beszélgetésben a gomb hanghívást indít az adott ügynökkel. A saját Személyi asszisztens beszélgetésében a felirat <strong>Hívás az asszisztensének</strong>; bármely más ügynöknél <strong>Hanghívás</strong>. Lásd: <voice>hanghívások</voice>.",
       "A csapatának hívásszolgáltatásra van szüksége, és néhány szolgáltatáshoz csatlakoztatnia kell a fiókját. Lásd az alábbi részeket."
     ]
   },

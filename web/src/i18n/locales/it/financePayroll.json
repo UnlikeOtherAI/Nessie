@@ -8,7 +8,7 @@
   "where": {
     "title": "Dove trovarlo",
     "items": [
-      "Nel tuo team, apri <strong>Finanze</strong>. Scegli <strong>Paghe</strong> per le elaborazioni, <strong>Personale a libro paga</strong> per le persone e i contratti, e <strong>Ore e assenze</strong> per ore e permessi.",
+      "Nel tuo team apri <strong>Finanze</strong>. Scegli <strong>Paghe</strong> per le distinte di paga, <strong>Personale a libro paga</strong> per persone e contratti, e <strong>Ore e assenze</strong> per ore e ferie. Se il team ha più aziende, distinte di paga, persone e datori di lavoro sono quelli dell’azienda scelta nella panoramica Finanze, indicata in alto, mentre <strong>Ore e assenze</strong> riguarda l’intero team.",
       "Le tue buste paga, i tuoi dati e le tue ore sono in <strong>Finanze</strong> › <strong>Le mie buste paga e spese</strong>.",
       "Datori di lavoro, reparti, regole di approvazione e ruoli delle paghe sono in <strong>Impostazioni finanziarie</strong>, che apri dal menu Finanze o sotto <strong>Admin</strong>."
     ]
@@ -121,7 +121,7 @@
   "import": {
     "title": "Importa persone, ore o importi della paga",
     "text": [
-      "Incolla celle oppure scegli un file CSV, TSV o XLSX con un solo foglio, in UTF-8, con intestazioni di colonna. Un file può contenere fino a 200 righe, 32 colonne e 256 KiB. Salva prima le formule come valori."
+      "Incolla le celle oppure scegli un file CSV, TSV o XLSX a un solo foglio, in UTF-8, con le intestazioni di colonna. Un file può contenere fino a 200 righe, 32 colonne e 256 KiB. Prima salva le formule come valori. Se il team ha più aziende, i file vanno solo nelle paghe dell’azienda predefinita, quindi scegli quell’azienda nella panoramica Finanze prima di importare."
     ],
     "steps": [
       "Per persone e contratti, apri <strong>Personale a libro paga</strong> e scegli <strong>Importa personale</strong>. Per i dati del tuo fornitore di servizi paghe, apri un’elaborazione in bozza e scegli <strong>Importa importi</strong>.",

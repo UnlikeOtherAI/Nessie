@@ -1,8 +1,8 @@
 import { MIRA, NOW } from './shared.js'
 import type { Scenario } from '../types.js'
 
-const REAUTH = 'Tool error: Your Google connection needs reauthorizing. Open /settings/google and reconnect, '
-  + 'then ask me again.'
+const REAUTH = 'Tool error: Your Google connection needs reauthorizing. Open [Google settings](/settings/google) '
+  + 'and reconnect, then ask me again.'
 
 export const toolFailure: Scenario = {
   name: 'tool-failure',

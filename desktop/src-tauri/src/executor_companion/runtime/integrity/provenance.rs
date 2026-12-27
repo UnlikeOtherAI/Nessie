@@ -29,9 +29,7 @@ const PRODUCTION_WINDOWS_SIGNER_EKU: Option<&str> =
     option_env!("NESSIE_DESKTOP_WINDOWS_SIGNER_EKU");
 
 #[cfg(any(test, all(not(debug_assertions), target_os = "linux")))]
-pub(crate) const PACKAGE_INSTALL_REASON: &str =
-    "Executor controls need Nessie installed from the Nessie package, so an administrator owns \
-     its executor runtime.";
+pub(crate) const PACKAGE_INSTALL_KEY: &str = "computerNeedsPackageInstall";
 
 #[cfg(all(not(debug_assertions), target_os = "macos"))]
 pub(super) fn require_release_signature(
@@ -44,7 +42,7 @@ pub(super) fn require_release_signature(
     let expected_team = PRODUCTION_SIGNING_TEAM_ID
         .filter(|team| !team.is_empty() && team.bytes().all(|byte| byte.is_ascii_alphanumeric()))
         .ok_or_else(|| {
-            "Executor controls require a release build with a pinned Developer ID team.".to_owned()
+            crate::native_i18n::reader_text("computerNeedsPinnedTeam")
         })?;
     let bundle = application_bundle_from_resource_dir(resource_dir)?;
     let verified = Command::new("/usr/bin/codesign")
@@ -54,24 +52,24 @@ pub(super) fn require_release_signature(
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .status()
-        .map_err(|_| "Nessie Desktop could not verify its release signature.".to_owned())?
+        .map_err(|_| crate::native_i18n::reader_text("computerReleaseCheckFailed"))?
         .success();
     if !verified {
-        return Err("Executor controls require a signed, intact Nessie Desktop release.".to_owned());
+        return Err(crate::native_i18n::reader_text("computerNeedsIntactRelease"));
     }
     let metadata = Command::new("/usr/bin/codesign")
         .args(["-dvv"])
         .arg(bundle)
         .stdin(Stdio::null())
         .output()
-        .map_err(|_| "Nessie Desktop could not inspect its release signature.".to_owned())?;
+        .map_err(|_| crate::native_i18n::reader_text("computerReleaseCheckFailed"))?;
     let details = String::from_utf8_lossy(&metadata.stderr);
     if details.lines().any(|line| line == format!("TeamIdentifier={expected_team}"))
         && details.lines().any(|line| line.starts_with("Authority=Developer ID Application:"))
     {
         Ok(())
     } else {
-        Err("Executor controls require the pinned Developer ID signature.".to_owned())
+        Err(crate::native_i18n::reader_text("computerNeedsPinnedSignature"))
     }
 }
 
@@ -87,9 +85,10 @@ pub(super) fn require_release_signature(
 ) -> Result<(), String> {
     use std::os::unix::fs::MetadataExt;
 
-    let root = fs::canonicalize(resource_dir).map_err(|_| PACKAGE_INSTALL_REASON.to_owned())?;
+    let refusal = || crate::native_i18n::reader_text(PACKAGE_INSTALL_KEY);
+    let root = fs::canonicalize(resource_dir).map_err(|_| refusal())?;
     if !is_package_manager_path(&root) {
-        return Err(PACKAGE_INSTALL_REASON.to_owned());
+        return Err(refusal());
     }
     let names = super::RUNTIME_FIXED_FILES
         .iter()
@@ -98,9 +97,9 @@ pub(super) fn require_release_signature(
     for path in std::iter::once(root.clone()).chain(names)
     {
         let metadata =
-            fs::symlink_metadata(&path).map_err(|_| PACKAGE_INSTALL_REASON.to_owned())?;
+            fs::symlink_metadata(&path).map_err(|_| refusal())?;
         if !is_administrator_owned(metadata.uid(), metadata.mode()) {
-            return Err(PACKAGE_INSTALL_REASON.to_owned());
+            return Err(refusal());
         }
     }
     Ok(())
@@ -118,6 +117,21 @@ pub(super) fn require_release_signature(
 ) -> Result<(), String> {
     let _ = resource_dir;
     nessie_windows_provenance::require_release_signature(PRODUCTION_WINDOWS_SIGNER_EKU)
+        .map_err(|reason| crate::native_i18n::reader_text(windows_refusal_key(&reason)))
+}
+
+/// The shared crate answers in English, for the service and tray too. Its four
+/// refusals are constants, so each has its own entry in the native string table.
+#[cfg(any(test, all(not(debug_assertions), target_os = "windows")))]
+fn windows_refusal_key(reason: &str) -> &'static str {
+    use nessie_windows_provenance::{UNPINNED_REASON, UNSIGNED_REASON, WRONG_PUBLISHER_REASON};
+
+    match reason {
+        UNPINNED_REASON => "computerNeedsPinnedPublisher",
+        UNSIGNED_REASON => "computerNeedsIntactRelease",
+        WRONG_PUBLISHER_REASON => "computerNeedsPublisherSignature",
+        _ => "computerReleaseCheckFailed",
+    }
 }
 
 #[cfg(all(not(debug_assertions), not(any(
@@ -131,7 +145,9 @@ pub(super) fn require_release_signature(
     _packaged: &[String],
 ) -> Result<(), String> {
     let _ = resource_dir;
-    Err(crate::executor_companion::runtime::availability::UNSUPPORTED_PLATFORM_REASON.to_owned())
+    Err(crate::native_i18n::reader_text(
+        crate::executor_companion::runtime::availability::UNSUPPORTED_PLATFORM_KEY,
+    ))
 }
 
 #[cfg(debug_assertions)]
@@ -163,20 +179,36 @@ pub(crate) fn application_bundle_from_resource_dir(resource_dir: &Path) -> Resul
         .parent()
         .and_then(Path::parent)
         .and_then(Path::parent)
-        .ok_or_else(|| "Nessie Desktop could not locate its application bundle.".to_owned())
+        .ok_or_else(|| crate::native_i18n::reader_text("computerBundleNotFound"))
 }
 #[cfg(test)]
 mod tests {
     use super::{
         application_bundle_from_resource_dir, is_administrator_owned, is_package_manager_path,
-        PACKAGE_INSTALL_REASON,
+        windows_refusal_key, PACKAGE_INSTALL_KEY,
     };
+    use crate::native_i18n::text;
     use std::path::Path;
 
     #[test]
     fn the_linux_refusal_names_the_remedy_and_no_local_path() {
-        assert!(PACKAGE_INSTALL_REASON.contains("Nessie package"));
-        assert!(!PACKAGE_INSTALL_REASON.contains('/'));
+        assert!(text("en-GB", PACKAGE_INSTALL_KEY).contains("Nessie package"));
+        assert!(!text("en-GB", PACKAGE_INSTALL_KEY).contains('/'));
+    }
+
+    #[test]
+    fn each_windows_refusal_has_its_own_words() {
+        use nessie_windows_provenance::{
+            UNPINNED_REASON, UNSIGNED_REASON, UNVERIFIABLE_REASON, WRONG_PUBLISHER_REASON,
+        };
+        for (reason, key) in [
+            (UNPINNED_REASON, "computerNeedsPinnedPublisher"),
+            (UNSIGNED_REASON, "computerNeedsIntactRelease"),
+            (WRONG_PUBLISHER_REASON, "computerNeedsPublisherSignature"),
+            (UNVERIFIABLE_REASON, "computerReleaseCheckFailed"),
+        ] {
+            assert_eq!(windows_refusal_key(reason), key);
+        }
     }
 
     #[test]

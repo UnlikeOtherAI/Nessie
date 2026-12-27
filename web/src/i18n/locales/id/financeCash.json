@@ -21,7 +21,7 @@
     "title": "Sebelum Anda mulai",
     "text": [
       "Terima syarat Keuangan dan miliki peran buku kas: lihat <finance>Keuangan</finance>. Pembaca hanya dapat melihat; bookkeeper dapat mencatat dan mengubah.",
-      "Jika tim Anda memiliki lebih dari satu usaha, buku kas menampilkan usaha utama."
+      "Jika tim Anda memiliki lebih dari satu bisnis, buku kas menampilkan bisnis yang Anda pilih di ikhtisar Keuangan dan menyebutkannya di bagian atas."
     ]
   },
   "accounts": {

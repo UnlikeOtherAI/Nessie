@@ -127,7 +127,7 @@
       "Open <strong>Admin</strong> › <strong>Clients</strong> en het e-mailkanaal of telefoonnummer waarvandaan de berichten vertrekken.",
       "Druk onder <strong>Agents</strong> op <strong>Kies een agent</strong> en kies hem. Kies bij een e-mailkanaal <strong>Op verzoek</strong>: „Leest en stelt concepten op wanneer erom wordt gevraagd. Beoordeel de e-mail en druk zelf op Verzenden.” Op andere kanalen heet dezelfde rol <strong>Helpt wanneer erom wordt gevraagd</strong>.",
       "Druk op <strong>Agent toevoegen</strong>. Houd elke agent die het kanaal al beantwoordt; deze helpt alleen wanneer erom wordt gevraagd.",
-      "Zoek op het tabblad <strong>Toegang</strong> van de agent in de tools naar <strong>client</strong> en controleer of <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> en <strong>Rewrite Client Messages</strong> aan staan."
+      "Zoek onder de <strong>Geavanceerd</strong> → <strong>Toegang</strong> van de agent bij de tools naar <strong>client</strong> en controleer of <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> en <strong>Rewrite Client Messages</strong> aan staan."
     ],
     "after": [
       "De tools en het kanaal zijn twee aparte stappen. Met de tools aan maar de agent niet op het kanaal, heeft hij nergens vandaan om berichten voor te bereiden.",

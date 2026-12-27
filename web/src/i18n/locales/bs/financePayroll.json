@@ -8,7 +8,7 @@
   "where": {
     "title": "Gdje ga pronaći",
     "items": [
-      "U svom timu otvorite <strong>Finansije</strong>. Izaberite <strong>Platni spisak</strong> za obračune plata, <strong>Osobe na obračunu plata</strong> za osobe i ugovore, i <strong>Radno vrijeme i odsustva</strong> za sate i odsustva.",
+      "U svom timu otvorite <strong>Finansije</strong>. Izaberite <strong>Platni spisak</strong> za obračune plata, <strong>Osobe na obračunu plata</strong> za osobe i ugovore, i <strong>Radno vrijeme i odsustva</strong> za sate i odsustva. Ako vaš tim ima više poslova, obračuni plata, osobe i poslodavci su oni posla koji ste izabrali na pregledu Finansija, navedeni na vrhu, dok <strong>Radno vrijeme i odsustva</strong> obuhvata cijeli tim.",
       "Vaši vlastiti platni listovi, podaci i sati nalaze se u <strong>Finansije</strong> › <strong>Moja plata i troškovi</strong>.",
       "Poslodavci, odjeli, pravila odobravanja i uloge za obračun plata nalaze se u <strong>Postavke finansija</strong>, koje otvarate iz menija Finansija ili pod <strong>Admin</strong>."
     ]
@@ -121,7 +121,7 @@
   "import": {
     "title": "Uvezite osobe, sate ili iznose plata",
     "text": [
-      "Nalijepite ćelije ili izaberite UTF-8 CSV, TSV ili XLSX datoteku s jednim listom i naslovima kolona. Datoteka može imati najviše 200 redova, 32 kolone i 256 KiB. Prvo formule sačuvajte kao vrijednosti."
+      "Nalijepite ćelije ili izaberite CSV, TSV ili XLSX datoteku s jednim listom, u kodiranju UTF-8, sa naslovima kolona. Datoteka može imati najviše 200 redova, 32 kolone i 256 KiB. Prvo sačuvajte formule kao vrijednosti. Ako vaš tim ima više poslova, datoteke idu samo u obračun plata zadanog posla, pa izaberite taj posao na pregledu Finansija prije uvoza."
     ],
     "steps": [
       "Za osobe i ugovore, otvorite <strong>Osobe na obračunu plata</strong> i izaberite <strong>Uvezi osobe</strong>. Za brojke od svog provajdera platnog spiska, otvorite nacrt obračuna plata i izaberite <strong>Uvezi iznose</strong>.",

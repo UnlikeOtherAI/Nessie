@@ -2,8 +2,8 @@
 
 ## Find the right repair
 
-An organisation owner or admin enables **Browser** on the agent's **Access**
-tab, reached through **Admin → Agents → the agent**. That one grant covers all
+An organisation owner or admin enables **Browser** for the agent in
+**Advanced → Access**, reached through **Admin → Agents → the agent**. That one grant covers all
 browser verbs. Connecting a browser provider does not grant it to an agent.
 
 When a tool is available but unloaded, follow the tool catalog's load

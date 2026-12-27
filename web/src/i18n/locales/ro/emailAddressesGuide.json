@@ -9,7 +9,7 @@
     "title": "Unde îl găsiți",
     "items": [
       "<strong>Admin</strong> › <strong>Adrese de e-mail</strong> listează conturile dvs. conectate și, pentru proprietarii și administratorii organizației, adresele partajate ale echipei selectate. Apăsați pe o adresă ca să deschideți pagina ei.",
-      "Fila <strong>Semnături de e-mail</strong> de pe aceeași pagină conține semnăturile. Apare pentru proprietarii și administratorii organizației și pentru persoanele care gestionează semnăturile echipei.",
+      "Fila <strong>Semnături de e-mail</strong> de pe aceeași pagină păstrează semnăturile. Apare pentru proprietarii și administratorii organizației și pentru proprietarii și administratorii echipei selectate.",
       "Detaliile semnăturii dvs. și alegerea dvs. se găsesc la <strong>Setările dvs.</strong> › <strong>Profil</strong>.",
       "Ca să răspundeți clienților dintr-o adresă, adăugați-o în Clients. Vezi <channels>Canale pentru clienți</channels>. Ca să citiți propriul e-mail, vezi <inbox>Căsuța de e-mail</inbox>."
     ]
@@ -89,7 +89,7 @@
   "library": {
     "title": "Păstrați mai multe semnături",
     "text": [
-      "Lista <strong>Semnături de e-mail</strong> din partea de sus a filei conține <strong>Semnătura implicită a companiei</strong>, <strong>Semnăturile organizației</strong> și <strong>Semnăturile echipei</strong>. Alegeți <strong>Adaugă o semnătură</strong> sub grupul dorit, dați-i un nume și salvați-o. Dacă ștergeți una, persoanele care o foloseau revin la semnătura implicită a companiei."
+      "Lista <strong>Semnături de e-mail</strong> din partea de sus a filei păstrează <strong>Implicita companiei</strong>, <strong>Semnături ale organizației</strong> și <strong>Semnături ale echipei</strong>. Alegeți <strong>Adăugați o semnătură</strong> sub grupul dorit, dați-i un nume și salvați-o. Dacă ștergeți una, persoanele care o foloseau revin la implicita companiei. Proprietarii și administratorii organizației pot adăuga semnături ale organizației și ale echipei. Proprietarii și administratorii unei echipe pot adăuga semnături pentru propria echipă."
     ]
   },
   "mine": {

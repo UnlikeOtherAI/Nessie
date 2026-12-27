@@ -14,6 +14,8 @@ export class DeepTestApiError extends Error {
   }
 }
 
+export type DeepTestReviewTrack = 'security' | 'decepticon' | 'architecture'
+
 export type DeepTestInvestigation = {
   id: string
   name?: string
@@ -33,6 +35,92 @@ export type DeepTestInvestigation = {
   completed_at?: string | null
   coverage?: DeepTestCoverageSummary | null
   progress?: DeepTestProgressSummary | null
+}
+
+export type DeepTestReportRow = {
+  id: string
+  investigation_id: string
+  job_id?: string | null
+  track?: DeepTestReviewTrack | null
+  investigation_name?: string | null
+  format: string
+  status: 'requested' | 'rendering' | 'ready' | 'failed'
+  content_type: string | null
+  size_bytes: number | null
+  digest: string | null
+  error: string | null
+  created_at: string
+  completed_at: string | null
+}
+
+export type DeepTestJobTrack = {
+  track: DeepTestReviewTrack
+  investigation_id: string
+  pack: { name: string; version: string; title: string }
+  status: string
+  status_reason: string | null
+  started_at: string | null
+  finished_at: string | null
+  completion: number
+  obligations: {
+    total: number
+    done: number
+    by_status: Record<string, number>
+  }
+  findings: {
+    total: number
+    by_severity: Record<string, number>
+    by_status: Record<string, number>
+  }
+  work_items: {
+    total: number
+    by_status: Record<string, number>
+  }
+  workers: {
+    active: number
+    gone: number
+  }
+  decepticon?: {
+    status: string | null
+    detail: Record<string, unknown> | null
+  } | null
+  reports: DeepTestReportRow[]
+}
+
+export type DeepTestJob = {
+  id: string
+  name: string
+  status: string
+  status_reason: string | null
+  source: {
+    kind: string
+    display_name: string
+    ref: string | null
+    revision: string | null
+  }
+  scope?: {
+    include?: string[]
+    exclude?: string[]
+    context?: string[]
+    changed_since?: string
+    changed_paths?: string[]
+  }
+  partial?: {
+    kind: 'full' | 'partial'
+    changed_since?: string | null
+    base_revision?: string | null
+    changed_artifacts?: number
+    unchanged_skipped?: number
+    resolution?: string
+  }
+  selected_tracks: DeepTestReviewTrack[]
+  tracks: DeepTestJobTrack[]
+  findings_total: number
+  findings_by_severity: Record<string, number>
+  reports_ready: number
+  created_at: string
+  started_at: string | null
+  finished_at: string | null
 }
 
 export type DeepTestCoverageSummary = {
@@ -78,6 +166,8 @@ export type DeepTestProgressSummary = {
 export type DeepTestFindingRow = {
   id: string
   investigation_id: string
+  job_id?: string | null
+  track?: DeepTestReviewTrack | null
   title: string
   statement?: string | null
   severity?: string | null
@@ -105,13 +195,10 @@ export type DeepTestFindingRow = {
     content?: string | null
     summary?: string | null
   }>
-  review?: {
-    verdict?: string | null
-    decision?: string | null
-    rationale?: string | null
-    notes?: string | null
-    original_severity?: string | null
-  } | null
+  /** `verdict` only when a second reviewer ruled; a finding settled by policy has none. */
+  review?: { rationale?: string | null; verdict?: 'downgrade' | 'reject' | 'uphold' | null } | null
+  /** Every version of the finding, oldest first; `reason` is `review:<verdict>` on the one a review left. */
+  revisions?: Array<{ reason?: string | null; snapshot?: { severity?: string | null } | null; version: number }>
   metadata?: Record<string, unknown> | null
 }
 
@@ -121,6 +208,12 @@ export type DeepTestRequirementRow = {
   title?: string | null
   description?: string | null
   obligations?: { total: number; by_status: Record<string, number> }
+}
+
+export type DeepTestReportContentResult = {
+  contentType: string
+  contentDisposition: string | null
+  body: Buffer
 }
 
 export type DeepTestClientCallContext = Omit<DeepTestHumanCall, 'audience'>
@@ -145,6 +238,66 @@ export type DeepTestClient = {
   getCoverage: (ctx: DeepTestClientCallContext, investigationId: string) => Promise<DeepTestCoverageSummary>
   listRequirements: (ctx: DeepTestClientCallContext, investigationId: string) => Promise<DeepTestRequirementRow[]>
   listPacks: (ctx: DeepTestClientCallContext) => Promise<Array<{ name: string; version: string; digest: string }>>
+  // Multi-track review jobs, DB reports, and WebSocket upgrade helpers
+  createJob?: (
+    ctx: DeepTestClientCallContext,
+    body: {
+      name: string
+      source: { kind: 'git'; url: string; ref?: string; credential_ref?: string }
+      tracks: DeepTestReviewTrack[]
+      scope?: { changed_since?: string }
+      decepticon?: {
+        target?: string
+        workspace?: string
+        instruction?: string
+        approve_roe?: string
+      }
+      autostart?: boolean
+    },
+  ) => Promise<DeepTestJob>
+  getJob?: (ctx: DeepTestClientCallContext, jobId: string) => Promise<DeepTestJob>
+  listJobFindings?: (
+    ctx: DeepTestClientCallContext,
+    jobId: string,
+    opts?: { track?: DeepTestReviewTrack },
+  ) => Promise<DeepTestFindingRow[]>
+  listJobReports?: (
+    ctx: DeepTestClientCallContext,
+    jobId: string,
+    opts?: { track?: DeepTestReviewTrack },
+  ) => Promise<DeepTestReportRow[]>
+  requestJobReports?: (
+    ctx: DeepTestClientCallContext,
+    jobId: string,
+    body: { format: 'html' | 'json' | 'markdown' | 'pdf'; track?: DeepTestReviewTrack },
+  ) => Promise<{ reports: DeepTestReportRow[] }>
+  controlJob?: (
+    ctx: DeepTestClientCallContext,
+    jobId: string,
+    action: 'pause' | 'resume' | 'cancel' | 'retry-blocked',
+    body?: { track?: DeepTestReviewTrack; reason?: string },
+  ) => Promise<DeepTestJob>
+  listInvestigationReports?: (
+    ctx: DeepTestClientCallContext,
+    investigationId: string,
+  ) => Promise<DeepTestReportRow[]>
+  requestInvestigationReport?: (
+    ctx: DeepTestClientCallContext,
+    investigationId: string,
+    body: { format: 'html' | 'json' | 'markdown' | 'pdf' },
+  ) => Promise<DeepTestReportRow>
+  getReportContent?: (
+    ctx: DeepTestClientCallContext,
+    reportId: string,
+  ) => Promise<DeepTestReportContentResult>
+  downloadReport?: (
+    ctx: DeepTestClientCallContext,
+    reportId: string,
+  ) => Promise<DeepTestReportContentResult>
+  wsUpgradeConfig?: (
+    ctx: DeepTestClientCallContext,
+    pathWithQuery: string,
+  ) => Promise<{ url: string; headers: Record<string, string> }>
 }
 
 export const createDeepTestClient = (
@@ -153,12 +306,12 @@ export const createDeepTestClient = (
 ): DeepTestClient => {
   const baseUrl = identity.apiBaseUrl.replace(/\/+$/, '')
 
-  const request = async <T>(
+  const rawRequest = async (
     ctx: DeepTestClientCallContext,
     method: 'GET' | 'POST' | 'DELETE',
     path: string,
-    body?: unknown,
-  ): Promise<T> => {
+    options: { body?: unknown; accept?: string } = {},
+  ): Promise<Response> => {
     const headers = await identity.humanRequestHeaders({ ...ctx, audience: baseUrl })
     const signal = AbortSignal.timeout(DEFAULT_TIMEOUT_MS)
     const response = await safeFetch(
@@ -166,11 +319,11 @@ export const createDeepTestClient = (
       {
         method,
         headers: {
-          Accept: 'application/json',
+          Accept: options.accept ?? 'application/json',
           ...headers,
-          ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+          ...(options.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
         },
-        body: body !== undefined ? JSON.stringify(body) : undefined,
+        body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
         signal,
       },
       {
@@ -178,8 +331,8 @@ export const createDeepTestClient = (
         maxRedirects: 0,
       },
     )
-    const text = await response.text()
     if (!response.ok) {
+      const text = await response.text()
       let code = 'upstream_error'
       let message = `DeepTest API returned HTTP ${response.status}`
       try {
@@ -191,6 +344,17 @@ export const createDeepTestClient = (
       }
       throw new DeepTestApiError(response.status, code, message)
     }
+    return response
+  }
+
+  const request = async <T>(
+    ctx: DeepTestClientCallContext,
+    method: 'GET' | 'POST' | 'DELETE',
+    path: string,
+    body?: unknown,
+  ): Promise<T> => {
+    const response = await rawRequest(ctx, method, path, { body })
+    const text = await response.text()
     if (!text.trim()) return undefined as T
     return JSON.parse(text) as T
   }
@@ -234,5 +398,59 @@ export const createDeepTestClient = (
       return Array.isArray(raw) ? raw : Array.isArray(raw?.items) ? raw.items : []
     },
     listPacks: (ctx) => request(ctx, 'GET', '/v1/packs'),
+
+    createJob: (ctx, body) => request(ctx, 'POST', '/v1/jobs', body),
+    getJob: (ctx, jobId) => request(ctx, 'GET', `/v1/jobs/${encodeURIComponent(jobId)}`),
+    listJobFindings: async (ctx, jobId, opts) => {
+      const qs = new URLSearchParams({ limit: '500', ...(opts?.track ? { track: opts.track } : {}) })
+      const page = await request<{ items: DeepTestFindingRow[] }>(
+        ctx,
+        'GET',
+        `/v1/jobs/${encodeURIComponent(jobId)}/findings?${qs.toString()}`,
+      )
+      return Array.isArray(page?.items) ? page.items : []
+    },
+    listJobReports: async (ctx, jobId, opts) => {
+      const qs = new URLSearchParams({ limit: '200', ...(opts?.track ? { track: opts.track } : {}) })
+      const page = await request<{ items: DeepTestReportRow[] }>(
+        ctx,
+        'GET',
+        `/v1/jobs/${encodeURIComponent(jobId)}/reports?${qs.toString()}`,
+      )
+      return Array.isArray(page?.items) ? page.items : []
+    },
+    requestJobReports: (ctx, jobId, body) =>
+      request(ctx, 'POST', `/v1/jobs/${encodeURIComponent(jobId)}/reports`, body),
+    controlJob: (ctx, jobId, action, body) =>
+      request(ctx, 'POST', `/v1/jobs/${encodeURIComponent(jobId)}/${action}`, body ?? {}),
+    listInvestigationReports: (ctx, investigationId) =>
+      request(ctx, 'GET', `/v1/investigations/${encodeURIComponent(investigationId)}/reports`),
+    requestInvestigationReport: (ctx, investigationId, body) =>
+      request(ctx, 'POST', `/v1/investigations/${encodeURIComponent(investigationId)}/reports`, body),
+    getReportContent: async (ctx, reportId) => {
+      const res = await rawRequest(ctx, 'GET', `/v1/reports/${encodeURIComponent(reportId)}/content`, {
+        accept: '*/*',
+      })
+      return {
+        contentType: res.headers.get('content-type') ?? 'text/plain; charset=utf-8',
+        contentDisposition: res.headers.get('content-disposition'),
+        body: Buffer.from(await res.arrayBuffer()),
+      }
+    },
+    downloadReport: async (ctx, reportId) => {
+      const res = await rawRequest(ctx, 'GET', `/v1/reports/${encodeURIComponent(reportId)}/download`, {
+        accept: '*/*',
+      })
+      return {
+        contentType: res.headers.get('content-type') ?? 'application/octet-stream',
+        contentDisposition: res.headers.get('content-disposition'),
+        body: Buffer.from(await res.arrayBuffer()),
+      }
+    },
+    wsUpgradeConfig: async (ctx, pathWithQuery) => {
+      const headers = await identity.humanRequestHeaders({ ...ctx, audience: baseUrl })
+      const wsBase = baseUrl.replace(/^http:\/\//i, 'ws://').replace(/^https:\/\//i, 'wss://')
+      return { url: `${wsBase}${pathWithQuery}`, headers }
+    },
   }
 }

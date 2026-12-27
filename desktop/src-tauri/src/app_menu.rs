@@ -169,6 +169,8 @@ pub fn desktop_set_menu_language(
     language: String,
 ) -> Result<(), String> {
     crate::local_inference::require_local_inference_caller(&webview)?;
+    // Refusals raised below any command are said in this language on every platform.
+    crate::native_i18n::remember_reader(&language);
     #[cfg(target_os = "macos")]
     {
         let menu = app.menu().ok_or("menu")?;
@@ -208,7 +210,7 @@ pub fn desktop_set_menu_language(
         *app.state::<MenuLanguage>().0.lock().map_err(|_| "menu")? = language;
     }
     #[cfg(not(target_os = "macos"))]
-    let _ = (app, language);
+    let _ = app;
     Ok(())
 }
 

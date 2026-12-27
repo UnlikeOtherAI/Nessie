@@ -47,6 +47,7 @@ class NessieDictationModule : Module() {
             DictationCore.request(DictationCore.database(context.filesDir), action, value, session)
         }
         // Android recognition uses the process-wide engine the keyboard shares.
+        AsyncFunction("engineVerify") { DictationEngine.verify(requireNotNull(appContext.reactContext).filesDir) }
         AsyncFunction("engineLoad") { DictationEngine.load(requireNotNull(appContext.reactContext).filesDir) }
         AsyncFunction("engineTranscribe") { audioBase64: String ->
             val bytes = Base64.decode(audioBase64, Base64.NO_WRAP)
@@ -58,6 +59,7 @@ class NessieDictationModule : Module() {
             DictationEngine.transcribe(requireNotNull(appContext.reactContext).filesDir, pcm)
         }
         AsyncFunction("engineRelease") { DictationEngine.release() }
+        AsyncFunction("engineEvict") { DictationEngine.evict() }
         AsyncFunction("copy") { text: String ->
             val context = requireNotNull(appContext.reactContext)
             (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
@@ -72,8 +74,14 @@ class NessieDictationModule : Module() {
                 .also { session.tail = ShortArray(0) }
         }
         AsyncFunction("cancelRecording") { cancel() }
-        OnActivityEntersBackground { cancel() }
-        OnDestroy { cancel() }
+        OnActivityEntersBackground {
+            cancel()
+            if (DictationEngine.loaded) Thread { DictationEngine.evict() }.start()
+        }
+        OnDestroy {
+            cancel()
+            if (DictationEngine.loaded) Thread { DictationEngine.evict() }.start()
+        }
     }
     private fun start() {
         val context = requireNotNull(appContext.reactContext)

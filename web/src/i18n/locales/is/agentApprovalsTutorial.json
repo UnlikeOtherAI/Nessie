@@ -24,7 +24,7 @@
     "steps": [
       "Efst á síðu umboðsmannsins, ýttu á <strong>Opna samtal</strong>. Sendu þetta og settu þitt eigið netfang þar sem stendur [netfangið þitt]: „Sendu tölvupóst á [netfangið þitt] með efnislínunni Veislupöntunin þín. Segðu að við afhendum 20 hádegisverði á föstudag kl. 12:00 og undirritaðu frá kaffihúsinu.“",
       "Bíddu eftir spjaldinu með fyrirsögninni <strong>Tölvupóstur til sendingar</strong>. Lestu hver fær hann, efnislínuna og skilaboðin. Ekkert hefur verið sent ennþá.",
-      "Ýttu á <strong>Senda tölvupóst</strong>. Spjaldið lokast, Matseðlahöfundur heldur áfram og tölvupósturinn fer á netfangið þitt."
+      "Ýttu á <strong>Senda tölvupóst</strong>. Spjaldið breytist í <strong>Aðgerð samþykkt</strong>, Matseðlahöfundur heldur áfram og tölvupósturinn fer á netfangið þitt."
     ],
     "after": [
       "Spjald sem enginn svarar rennur út eftir 30 mínútur og ekkert er sent."
@@ -34,13 +34,13 @@
     "title": "3. Hafnaðu einum",
     "steps": [
       "Í sama samtali, sendu: „Sendu sama netfang aftur til að segja að afhending sé ókeypis héðan í frá.“ Nýtt spjald <strong>Tölvupóstur til sendingar</strong> birtist.",
-      "Ýttu á <strong>Hætta við</strong>. Spjaldið lokast og tölvupósturinn er ekki sendur. Til að fá önnur skilaboð skaltu segja Matseðlahöfundur hvað á að breyta."
+      "Ýttu á <strong>Hætta við</strong>. Spjaldið breytist í <strong>Hafnað</strong> og tölvupósturinn er ekki sendur. Til að fá önnur skilaboð skaltu segja Matseðlahöfundi hvað á að breyta."
     ]
   },
   "history": {
     "title": "4. Finndu ákvarðanirnar þínar",
     "text": [
-      "Spjaldið er ekki í samtalinu eftir að þú svarar því. Endurskoðunarskráin geymir skráninguna."
+      "Spjaldið helst í samtalinu og sýnir hvað var ákveðið. Á vefnum sýnir það líka hver ákvað og hvenær. Endurskoðunarskráin geymir alla færsluna."
     ],
     "steps": [
       "Opnaðu <strong>Stjórnun</strong>, síðan <strong>Öryggi</strong>, síðan <strong>Endurskoðunarskrá</strong>. Þetta krefst eiganda eða stjórnanda stofnunarinnar.",

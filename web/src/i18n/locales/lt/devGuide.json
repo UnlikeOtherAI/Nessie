@@ -25,7 +25,7 @@
     "title": "Kas yra T3 Code",
     "intro": "T3 Code yra atvirojo kodo programa, kuri paleidžia kodavimo agentus, tokius kaip Claude Code ir Codex, paties kūrėjo mašinoje. Kiekvienas darbas vyksta kaip gija: pokalbis su kodavimo agentu viename projekto aplanke. T3 Code turi darbalaukio, žiniatinklio ir telefono programas, todėl kūrėjas gali sekti savo gijas ir į jas atsakyti iš bet kur.",
     "items": [
-      "CTO agentas patikrina darbą pasibaigus etapui arba kai bent 15 minučių nėra veiklos. Jis gali atsakyti į techninius klausimus, jei atsakymas pateiktas nurodymuose. Patvirtinkite veiksmus ir įveskite slaptus duomenis patys programoje „T3 Code“.",
+      "CTO agentas patikrina darbą pasibaigus etapui arba kai bent 15 minučių nėra veiklos. Jis gali atsakyti į techninius klausimus, jei atsakymas pateiktas nurodymuose. Patvirtinkite veiksmus ir įveskite slaptus duomenis patys programoje „T3 Code“. Jei pakeitimus sujungiate patys, „Nessie“ paprašo agento patikrinti, ar sujungti pakeitimai atitinka užduoties reikalavimus. Dėl išlaidų ir užduoties apimties keitimo sprendžiate jūs.",
       "<strong>Kiekvienas kūrėjas ją įdiegia ir prisijungia pats.</strong> Nessie neįdiegia T3 Code, neturi jokios jos dalies ir jos nepakeičia.",
       "<strong>Nessie jungiasi prie jos iš išorės, kaip programa</strong>, ir tik kai kūrėjas taip nusprendžia. Kūrėjas patvirtina ryšį T3 Code ir ten gali jį atšaukti.",
       "<strong>Gija, kurią Nessie pradeda užduočiai, yra įprasta T3 Code gija.</strong> Ji rodoma pačiose T3 Code programose šalia kitų kūrėjo gijų.",
@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev telefono programėlėse",
-    "intro": "Telefono programose atidarykite <strong>Daugiau</strong> ir pasirinkite <strong>Dev</strong>. Ji atsidaro savo meniu (<strong>Darbas</strong>, <strong>Mašinos</strong>, <strong>Builderella</strong>, <strong>Nesėkmingas CI</strong>, <strong>DeepTest</strong> ir <strong>Modelių nuostatos</strong>, tada užduotys, kurioms reikia jūsų, ir užduotys vykdomos), o bet kuriame ekrane galite patraukti žemyn, kad vėl ją perskaitytumėte.",
+    "intro": "iPhone, iPad ir Android programos dar nepasirodė: jas turi tik žmonės, kuriems duotas bandomasis leidimas. Jose atidarykite <strong>Daugiau</strong> ir pasirinkite <strong>Dev</strong>. Ji atsidaro savo meniu (<strong>Darbas</strong>, <strong>Mašinos</strong>, <strong>Builderella</strong>, <strong>Nesėkmingas CI</strong>, <strong>DeepTest</strong> ir <strong>Modelių nuostatos</strong>, tada užduotys, kurioms reikia jūsų, ir vykdomos užduotys). Bet kuriame ekrane galite patraukti žemyn, kad ją vėl perskaitytumėte.",
     "items": [
       "<strong>Darbas</strong>: perjunkite <strong>Vykdoma</strong> ir <strong>Baigta</strong> ir atidarykite užduotį.",
       "Užduotis: perskaitykite jos etapą, jos kodavimo seansus ir <strong>Kas įvyko</strong>, o skiltyje <strong>Kur ji vykdoma</strong> pasirinkite platformą arba mašiną. Kai seansas jūsų laukia, spauskite <strong>Atsakyti T3 Code</strong>.",

@@ -38,8 +38,8 @@ export const STORES = [
   [`${CHAT_IOS}ChannelsHomeStore.swift`, 9, 'person'],
   // The recent channels, under a key with the person's id.
   [`${CHAT_IOS}ShellAttention.swift`, 3, 'person'],
-  // The business chosen in a team, under a `PersonStore` key.
-  [`${CHAT_IOS}Finance/FinanceHomeData.swift`, 2, 'person'],
+  // The business chosen in a team, the team's default and whether it has several, each under a `PersonStore` key.
+  [`${CHAT_IOS}Finance/FinanceHomeData.swift`, 6, 'person'],
   [`${CHAT_IOS}ChannelsHomeTreeStore.swift`, 2, 'person'],
   [`${CHAT_IOS}ChatTicketCreateView.swift`, 2, 'person'],
   // The installation's own files are in `VoiceUsageRelay.swift`, and go before their number does.
@@ -82,6 +82,8 @@ export const STORES = [
   [`${CHAT_IOS}Projects/SearchPages.swift`, 2, 'device'],
   [`${CHAT_IOS}Admin/Apps/AppsStoreList.swift`, 1, 'device'],
   ['mobile/modules/nessie-session/ios/EarlierInstall.swift', 1, 'device'],
+  // The API's address, and the random keys of the progress that was on this phone. Leaving ends all of it first.
+  ['mobile/modules/nessie-live-progress/ios/LiveProgressReports.swift', 1, 'device'],
 
   ['mobile/modules/nessie-dictation/ios/KeyboardHandoff.swift', 1, 'phone'],
   ['mobile/modules/nessie-dictation/ios/NessieDictationModule.swift', 2, 'phone'],
@@ -109,12 +111,14 @@ export const STORES = [
   [`${CHAT_ANDROID}admin/apps/AppsStoreList.kt`, 1, 'device'],
   // A random label and the times of the last secret copy, never the value. It stays until the clip is gone.
   [`${CHAT_ANDROID}SecretClipboard.kt`, 1, 'device'],
+  // The same as `LiveProgressReports.swift`.
+  ['mobile/modules/nessie-live-progress/android/src/main/java/works/nessie/progress/LiveProgressMemory.kt', 1, 'device'],
 
   [`${DICTATION_ANDROID}DictationCore.kt`, 3, 'phone'],
-  [`${DICTATION_ANDROID}DictationEngine.kt`, 5, 'phone'],
+  [`${DICTATION_ANDROID}DictationEngine.kt`, 7, 'phone'],
   [`${DICTATION_ANDROID}DictationKeyboard.kt`, 6, 'phone'],
   [`${DICTATION_ANDROID}DictationModel.kt`, 1, 'phone'],
-  [`${DICTATION_ANDROID}NessieDictationModule.kt`, 3, 'phone'],
+  [`${DICTATION_ANDROID}NessieDictationModule.kt`, 4, 'phone'],
   [`${DICTATION_ANDROID}SharedEngine.kt`, 10, 'phone'],
 
   // The people who are here (`people.ts`), the billing reminder each of them closed, the announcement this
@@ -125,6 +129,7 @@ export const STORES = [
   ['mobile/src/core/navigation/storage.ts', 2, 'session'],
   // What an earlier version kept. It is only removed.
   ['mobile/src/core/navigation/earlier-builds.ts', 5, 'session'],
+  ['mobile/modules/nessie-kelpie/ios/EarlierPage.swift', 1, 'session'],
   ['mobile/src/i18n/use-native-locale.ts', 4, 'device'],
   ['mobile/src/lib/push-notifications.ts', 3, 'device'],
   ['mobile/src/lib/use-direct-android-update.ts', 4, 'device'],

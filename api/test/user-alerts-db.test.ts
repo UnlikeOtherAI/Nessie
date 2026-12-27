@@ -260,3 +260,23 @@ runDatabaseTest('automatic-membership health alerts retain their rule doorway un
     userId: seed.mentionedId,
   })).data.length, 0)
 })
+
+runDatabaseTest('a stored alert of the retired machine-access kind is neither listed nor counted', async (t) => {
+  const prisma = new PrismaClient()
+  const seed = await seedTeam(prisma)
+  t.after(() => cleanup(prisma, seed).then(() => prisma.$disconnect()))
+  const { organizationId, teamId, mentionedId: userId } = seed
+  await prisma.userAlert.createMany({
+    data: [
+      { organizationId, userId, channelId: seed.channelId, kind: 'mention', eventKey: randomUUID() },
+      { organizationId, userId, kind: 'trigger_machine_access', eventKey: randomUUID() },
+    ],
+  })
+
+  const reader = { organizationId, teamId, userId }
+  const page = await listUserAlerts(prisma, { ...reader, includeTotal: true })
+
+  assert.deepEqual(page.data.map((alert) => alert.kind), ['mention'])
+  assert.equal(page.meta.total, 1)
+  assert.equal((await getAttentionSummary(prisma, reader)).unreadCount, 1)
+})

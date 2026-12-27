@@ -2,6 +2,7 @@ import { AppState, Platform } from 'react-native'
 import { requireOptionalNativeModule } from 'expo-modules-core'
 import * as WebBrowser from 'expo-web-browser'
 import { getChatModule } from '../../../modules/nessie-chat/platform'
+import { nessieLiveProgress } from '../../../modules/nessie-live-progress'
 import { computerLink } from '../../../modules/nessie-phone-keyboard'
 import { USAGE_ENDPOINTS, type UsageBatch } from '../../../../admin/src/lib/product-usage'
 import { detectedTimeZone } from '../../../../admin/src/lib/time-zones'
@@ -11,6 +12,7 @@ import {
   subscribeToPushTokenChanges,
 } from '../../lib/push-notifications'
 import { systemClock } from '../session/store'
+import type { OpenSocket } from './activity'
 import type { Front } from './pulse'
 import type { PushSource } from './push'
 
@@ -57,13 +59,52 @@ const chat = getChatModule()
 export const ringForCall = chat
   ? (callId: string, channelId: string): void => { chat.presentIncomingCall(callId, channelId) } : null
 
+let nextSocketId = 0
+
+/**
+ * Opens the person's activity WebSocket. On Android this uses `NessieAndroidChat`'s OkHttp client
+ * so React Native's `WebSocketModule` never invokes the system WebView CookieManager (which loads
+ * Chromium permanently into the main process).
+ */
+export const openActivitySocket: OpenSocket = (url, events) => {
+  if (Platform.OS === 'android' && chat?.socketOpen && chat.socketSend && chat.socketClose) {
+    const id = String(++nextSocketId)
+    let closed = false
+    const subscription = chat.addListener('onSocket', message => {
+      if (message.id !== id || closed) return
+      if (message.type === 'open') events.open()
+      else if (message.type === 'message') events.message(message.data ?? '')
+      else if (message.type === 'close') {
+        closed = true
+        subscription.remove()
+        events.close()
+      }
+    })
+    chat.socketOpen(id, url)
+    return {
+      send: data => { if (!closed) chat.socketSend?.(id, data) },
+      close: () => {
+        if (closed) return
+        closed = true
+        subscription.remove()
+        chat.socketClose?.(id)
+      },
+    }
+  }
+  const socket = new WebSocket(url)
+  socket.onopen = () => events.open()
+  socket.onmessage = event => events.message(event.data)
+  socket.onclose = () => events.close()
+  return socket
+}
+
 /**
  * What a person left on this phone beyond their session: the native half's lists are `PersonStore.swift` and
  * `PersonStore.kt`. What they had read goes with the session (`ScreenGrants.end`). Every store of the app is on the
  * list of `scripts/lint-person-stores.mjs`, with how it is emptied.
  */
 export const forgetPersonHere = async (userId: string): Promise<void> => {
-  await dismissNativeNotificationCards()
+  await Promise.all([dismissNativeNotificationCards(), nessieLiveProgress?.clear()])
   // Last, because it is the one that can fail: whoever called tries again at the next start.
   if (Platform.OS === 'ios') chat?.forgetPerson?.(userId)
   else forgetAndroidPerson(userId)

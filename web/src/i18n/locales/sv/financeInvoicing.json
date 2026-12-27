@@ -49,14 +49,15 @@
   "countryRules": {
     "title": "Vad landsreglerna omfattar",
     "text": [
-      "Utfärdarlandet följer företagsenheten. Nessie har faktureringsregler för de 27 EU-länderna och Storbritannien. Ett dokuments utfärdandedatum och leveransdatum måste ligga under 2026 eller 2027, eller under 2026 om du använder någon av de två äldre regeluppsättningarna för Storbritannien eller Tjeckien som är markerade 2026. När du väljer ett land visar ett kort under <strong>Skatt och regler</strong> dess valuta, normala och reducerade momssatser, format för momsnummer, företagsregister, hur länge uppgifter måste sparas och läget för elektronisk fakturering 2026."
+      "Utfärdarlandet följer företagsenheten. Nessie har faktureringsregler för de 27 EU-länderna och Storbritannien. Varje val under <strong>Dokumentregler</strong> visar de datum det gäller för. En fakturas utfärdandedatum och leveransdatum måste båda ligga inom dem: 2026 och 2027 för EU- och UK-reglerna, och bara 2026 för de två äldre UK- och tjeckiska regeluppsättningarna. När du väljer ett land visar ett kort under <strong>Skatt och regler</strong> dess valuta, normala och reducerade momssatser, format för momsnummer, företagsregister, hur länge uppgifterna ska sparas och om elektroniska fakturor krävs.",
+      "Om ditt företag fortfarande använder en äldre UK- eller tjeckisk regeluppsättning ändrar du den innan du fakturerar för 2027. En ekonomiadministratör öppnar <strong>Admin</strong> › <strong>Ekonomiinställningar</strong> › <strong>Utfärdare och numrering</strong> › <strong>Skatt och regler</strong>, väljer de nyare reglerna under <strong>Dokumentregler</strong> och väljer <strong>Spara utfärdarens uppgifter</strong>. Förbered eventuella kreditnotor för fakturor som utfärdats enligt de äldre reglerna först. En kreditnota behöver reglerna som dess faktura utfärdades enligt, och de reglerna täcker inte en kreditnota daterad efter 31 december 2026."
     ],
     "items": [
-      "Reglerna omfattar fakturor med normal, reducerad, nollsatt och momsfri moms, fakturor från ett företag som inte är momsregistrerat, omvänd skattskyldighet mellan EU-företag, export utanför momsens tillämpningsområde och den lokala momsomräkningen på en faktura i utländsk valuta.",
+      "EU- och UK-reglerna gäller fakturor med normal moms, reducerad moms och nollmoms, fakturor från företag som inte är momsregistrerade, omvänd skattskyldighet mellan EU-företag, export utanför momsens tillämpningsområde och den lokala momsomräkningen på en faktura i utländsk valuta. De äldre UK- och tjeckiska reglerna gäller bara inhemska fakturor med normal momssats eller från företag som inte är momsregistrerade. Undantagna leveranser omfattas inte.",
       "Alternativ märkta <strong>(stöds inte)</strong>, till exempel kontantredovisning, schablonskatt, marginalordningar, momsgrupper, självfakturering och Nordirland, kan inte användas för att utfärda ett dokument.",
       "Storbritannien: moms med normal skattesats kräver också en daterad princip för skattepunkt med underlag. Den här sidan visar om en sådan är registrerad och kan inte lägga till den. Utan den kan du inte utfärda en brittisk faktura med normal skattesats.",
       "Tjeckien: de personer som ansvarar för transaktionen och för bokföringsposten lämnar var sin deklaration innan ett dokument kan utfärdas.",
-      "Där ett land kräver strukturerade elektroniska fakturor säger kortet det. Kontrollera detta innan du förlitar dig på en PDF där."
+      "Där ett land kräver strukturerade elektroniska fakturor säger kortet det, och Nessie kan inte förbereda fakturan som PDF. För inhemska fakturor från momsregistrerade företag tillämpar Nessie detta på Tyskland och Slovakien från den 1 januari 2027."
     ]
   },
   "drafts": {
@@ -118,7 +119,7 @@
       "Öppna den utfärdade kreditfakturan under <strong>Ekonomi</strong> › <strong>Kreditfakturor</strong>. Välj <strong>Fördela till en faktura</strong> för att använda krediten, eller <strong>Registrera en bekräftad återbetalning</strong> för pengar du redan har betalat tillbaka."
     ],
     "after": [
-      "Att utfärda en kreditfaktura, använda den och betala tillbaka pengar är separata steg. Kredit som inte har fördelats betalar inte en faktura, och en återbetalningspost skickar inga pengar."
+      "Om Nessie vägrar datumet på en kreditnota, läs avsnittet om landets regler ovan. Att utfärda en kreditnota, tillämpa den och betala tillbaka pengar är separata steg. Kredit som du inte har fördelat betalar inte en faktura, och en återbetalningspost skickar inga pengar."
     ]
   },
   "payments": {

@@ -37,14 +37,14 @@
     ],
     "steps": [
       "Velg <strong>Nytt prosjekt</strong>. Vinduet for nytt prosjekt åpnes på <strong>Hvor er koden?</strong>",
-      "La <strong>En annen Git-server</strong> være valgt. Den fungerer med ethvert repositorium du kan nå med en adresse og et token, også repositorier på GitHub og GitLab. Valgene for GitHub og GitLab sier at ingen konto er koblet til.",
+      "Velg hvor repositoriet ligger: <strong>GitHub</strong>, <strong>GitLab</strong> eller <strong>En annen Git-server</strong>. Alle tre leses likt, med en adresse og et token.",
       "Skriv inn <strong>Adresse til repositoriet</strong> (adressen du ville klonet fra), et <strong>Token med skrivebeskyttet tilgang</strong> som kan lese akkurat det repositoriet, og <strong>Grenen</strong>. Velg <strong>Fortsett</strong>.",
       "Kryss av for påstanden om at organisasjonen din eier repositoriet, eller har skriftlig tillatelse fra eieren til å teste det. Ditt bekreftede navn og datoen registreres sammen med den. Velg <strong>Fortsett</strong>.",
       "Gi prosjektet et <strong>Prosjektnavn</strong>, legg til <strong>Personer som kan åpne det</strong> og velg <strong>Opprett prosjekt</strong>.",
       "Velg <strong>Åpne prosjektet</strong>."
     ],
     "after": [
-      "Når du oppretter prosjektet, prøver det også å starte den første gjennomgangen. Hvis prosjektet fortsatt sier <strong>Ikke gjennomgått ennå</strong>, velg <strong>Start en gjennomgang</strong>."
+      "Når du oppretter prosjektet, starter også den første gjennomgangen. Hvis siste steg sier at gjennomgangen ikke kunne startes, åpner du prosjektet og velger knappen det nevner: <strong>Start en gjennomgang</strong> eller <strong>Gjennomgå igjen</strong>."
     ]
   },
   "review": {
@@ -59,11 +59,39 @@
       "Startsiden til DeepTest har en fane <strong>Prosjekter</strong> som lister hvert sikkerhetsprosjekt med siste gjennomgang, hvor stor del av repositoriet som ble sjekket, og de åpne funnene."
     ]
   },
+  "tracks": {
+    "title": "Velg hva som gjennomgås",
+    "text": [
+      "En gjennomgang kjører opptil tre spor side om side. Du velger dem når du oppretter et prosjekt eller starter en gjennomgang."
+    ],
+    "steps": [
+      "Velg <strong>Start en gjennomgang</strong> eller <strong>Gjennomgå igjen</strong>, kryss av sporene under <strong>Gjennomgangsspor</strong> og start gjennomgangen.",
+      "Vil du bare kontrollere endringer, velger du <strong>Delvis gjennomgang</strong> og skriver inn commiten eller grenen det skal sammenlignes med.",
+      "Hvert spor har sitt eget kort med framdrift og funn. <strong>Pause</strong>, <strong>Fortsett</strong>, <strong>Prøv igjen</strong> og <strong>Avbryt</strong> gjelder bare det sporet."
+    ],
+    "terms": [
+      {
+        "term": "Sikkerhetsgjennomgang",
+        "meaning": "Leser koden etter svakheter og manglende kontroller."
+      },
+      {
+        "term": "Arkitektur",
+        "meaning": "Leser hvordan delene i systemet passer sammen, og hva som avhenger av hva."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Angriper et kjørende system for å se hva som gir etter. Det kjører bare der DeepTest er satt opp for det, og bare mot mål de godkjente reglene dekker. Ellers mislykkes sporet og sier hvorfor."
+      }
+    ],
+    "after": [
+      "Så lenge siden viser <strong>Direkte</strong>, vises framdrift og nye funn med en gang. Spor, direkte framdrift og rapporter finnes foreløpig bare i nettappen."
+    ]
+  },
   "findings": {
     "title": "Les funnene",
     "steps": [
       "Åpne prosjektet og velg <strong>Funn</strong>. Hver rad har en alvorlighetsgrad, funnet, hvor sikker DeepTest er, og sin sak.",
-      "Velg et funn. Siden starter med hva som er galt, deretter <strong>Hvor</strong>, <strong>Funnet</strong> og <strong>Regel brutt</strong>.",
+      "Velg et funn. Siden starter med hva som er feil, deretter <strong>Hvor</strong>, <strong>Fiks innen</strong>, <strong>Funnet</strong> og <strong>Brutt regel</strong>.",
       "Les <strong>Hva DeepTest fant</strong> og <strong>Bevis</strong>, koden funnet bygger på. Den sier om koden stemmer med den gjennomgåtte committen, eller om den ikke kunne sammenlignes med den.",
       "Les <strong>Hvorfor det betyr noe</strong> og <strong>Hvordan fikse det</strong>.",
       "Sjekk <strong>Annen vurdering</strong>. Funn under Høy sendes ikke til en annen vurderer."
@@ -71,19 +99,19 @@
     "terms": [
       {
         "term": "Kritisk",
-        "meaning": "Hvem som helst kan bruke den nå for å nå data eller penger."
+        "meaning": "Alle kan bruke den nå for å nå data eller penger. Fiks innen 48 timer."
       },
       {
         "term": "Høy",
-        "meaning": "En alvorlig svakhet som krever en viss tilgang eller kunnskap for å utnyttes."
+        "meaning": "En alvorlig svakhet som krever litt tilgang eller ferdighet for å brukes. Fiks innen 7 dager."
       },
       {
         "term": "Middels",
-        "meaning": "Begrenset skade, eller vanskelig å nå."
+        "meaning": "Begrenset skade, eller vanskelig å nå. Fiks innen 30 dager."
       },
       {
         "term": "Lav",
-        "meaning": "Svekker en beskyttelse uten å åpne en vei inn."
+        "meaning": "Svekker et vern uten å åpne en vei inn. Fiks innen neste kvartal."
       },
       {
         "term": "Bekreftet",
@@ -110,7 +138,7 @@
       "Senere velger du <strong>Åpne sak</strong> på det samme funnet for å gå tilbake til det."
     ],
     "after": [
-      "Sakskolonnen viser <strong>Å gjøre</strong>, <strong>Pågår</strong> eller <strong>Fikset, ikke kontrollert på nytt</strong>."
+      "Sakskolonnen viser <strong>Ingen sak ennå</strong> til da, og deretter <strong>Å gjøre</strong>, <strong>Pågår</strong> eller <strong>Fikset, ikke kontrollert på nytt</strong>."
     ]
   },
   "coverage": {
@@ -120,6 +148,17 @@
       "Les <strong>Filer</strong>. <strong>Sjekket</strong> er kildefiler der hver regel ble brukt, <strong>Lest for sammenheng</strong> dekker konfigurasjon, dokumentasjon og tester, og <strong>Utelatt</strong> dekker avhengigheter, generert kode, bilder og andre filer uten noe å gjennomgå.",
       "Les <strong>Regler</strong>. For hver regel viser den stedene som ble sjekket, bestått, ikke bestått og ikke avgjort.",
       "Les <strong>Hva denne gjennomgangen ikke kan fortelle deg</strong> før du tar et rent resultat som bevis."
+    ]
+  },
+  "reports": {
+    "title": "Få en rapport",
+    "steps": [
+      "Åpne prosjektet og velg <strong>Rapporter</strong>. DeepTest lager en HTML- og en JSON-rapport hver gang et spor er ferdig.",
+      "Vil du lage en til, velger du et spor og et format (HTML, JSON, Markdown eller PDF) og deretter <strong>Lag rapport</strong>.",
+      "Når det står <strong>Klar</strong>, velger du <strong>Vis</strong> for å lese den eller <strong>Last ned</strong> for å lagre den. En PDF kan bare lastes ned."
+    ],
+    "after": [
+      "En rapport inneholder de samme svake punktene som funnene, så del den like forsiktig."
     ]
   },
   "people": {
@@ -150,12 +189,16 @@
         "meaning": "En gjennomgang kjører."
       },
       {
+        "term": "På pause",
+        "meaning": "Noen har satt gjennomgangen på pause. <strong>Fortsett</strong> tar den opp igjen."
+      },
+      {
         "term": "Avsluttet",
         "meaning": "Den siste gjennomgangen er ferdig."
       },
       {
         "term": "Venter på deg",
-        "meaning": "Gjennomgangen stoppet og trenger noe fra deg, for eksempel ny tilgang til repositoriet."
+        "meaning": "Noen kontroller kunne ikke fullføres. <strong>Prøv igjen</strong> gjentar dem."
       },
       {
         "term": "Stoppet",

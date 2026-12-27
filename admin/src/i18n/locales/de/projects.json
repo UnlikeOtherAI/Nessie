@@ -30,7 +30,7 @@
     "visibility": "Sichtbarkeit",
     "public": "Öffentlich",
     "protected": "Geschützt",
-    "publicDescription": "Alle in der Organisation können dieses Projekt finden und öffnen.",
+    "publicDescription": "Alle in diesem Team können dieses Projekt finden und öffnen.",
     "protectedDescription": "Das Projekt ist mit einem Schloss gekennzeichnet. Außenstehende sehen nur Namen und Mitglieder; ein Mitglied kann sie hinzufügen.",
     "error": "Das Projekt konnte nicht erstellt werden.",
     "create": "Projekt erstellen"
@@ -40,7 +40,7 @@
     "name": "Name",
     "description": "Beschreibung",
     "descriptionPlaceholder": "Wofür ist dieses Projekt gedacht?",
-    "descriptionHint": "Alle in der Organisation können die Beschreibung, den Projektnamen und die Mitglieder sehen.",
+    "descriptionHint": "Alle in diesem Team können die Beschreibung, den Projektnamen und die Mitglieder sehen.",
     "picture": "Projektbild",
     "pictureHint": "Wähle ein Emoji oder ein zugeschnittenes Foto.",
     "changeEmoji": "Emoji ändern",
@@ -138,12 +138,12 @@
   },
   "directory": {
     "back": "Zurück zu Projekten",
-    "subtitle": "Alle Projekte in deiner Organisation. Bitte ein Mitglied, dich zu einem Projekt hinzuzufügen, in dem du noch nicht bist.",
+    "subtitle": "Die Projekte, die du in diesem Team siehst. Bitte ein Mitglied, dich zu einem Projekt hinzuzufügen, in dem du noch nicht bist.",
     "title": "Alle Projekte",
     "error": "Projekte konnten nicht geladen werden.",
     "loading": "Projekte werden geladen …",
-    "empty": "In dieser Organisation gibt es noch keine Projekte.",
-    "listLabel": "Projekte in dieser Organisation",
+    "empty": "In diesem Team gibt es noch keine Projekte.",
+    "listLabel": "Projekte in diesem Team",
     "member": "Du bist Mitglied",
     "adminAccess": "Als Organisationsadministrator kannst du dieses Projekt öffnen",
     "protected": "Geschützt — bitte ein Mitglied, dich hinzuzufügen",
@@ -668,7 +668,7 @@
     "watchersLoading": "Beobachter werden geladen…",
     "watchersTell": "Benachrichtigen",
     "watchersPlaceholder": "Namen eingeben",
-    "watchersAgentHint": "Agenten starten ihre Arbeit über das Spaltenmenü: „Arbeit mit einem Agenten starten…“ in einer Boardspalte.",
+    "watchersAgentHint": "Damit Agenten an Tickets arbeiten, wähle auf dem Tab „Allgemein“ die Option „Mit Projektmanager einrichten“.",
     "stage": {
       "todo": "Zu erledigen",
       "in_progress": "In Arbeit",
@@ -746,9 +746,9 @@
       "verification": "Live-Prüfung"
     },
     "visibility": {
-      "publicDescription": "Jede Person in der Organisation kann dieses Projekt finden und ansehen.",
+      "publicDescription": "Jede Person in diesem Team kann dieses Projekt finden und ansehen.",
       "protectedDescription": "Nur Projektmitglieder und Administratoren können dieses Projekt ansehen.",
-      "publicConsequence": "Alle in der Organisation können dieses Projekt sehen.",
+      "publicConsequence": "Alle in diesem Team können dieses Projekt sehen.",
       "protectedConsequence": "Nur Mitglieder und Administratoren können dieses Projekt sehen."
     },
     "peopleDescription": "{{count}} Personen in diesem Projekt.",

@@ -26,7 +26,7 @@ internal fun DeepTestNewProject(
 ) {
     val actions = rememberActions()
     var step by remember { mutableStateOf("repository") }
-    var host by remember { mutableStateOf("git") }
+    var host by remember { mutableStateOf("github") }
     var address by remember { mutableStateOf("") }
     var token by remember { mutableStateOf("") }
     var branch by remember { mutableStateOf("main") }
@@ -34,11 +34,14 @@ internal fun DeepTestNewProject(
     var name by remember { mutableStateOf("") }
     var chosen by remember { mutableStateOf(emptySet<String>()) }
     var createdId by remember { mutableStateOf("") }
+    // False when the project exists but its first review could not be started.
+    var reviewStarted by remember { mutableStateOf(true) }
+    // The review is on the project page even though it did not start, so it is run again from there.
+    var reviewRecorded by remember { mutableStateOf(false) }
     val colleagues = readPage("deep-people", actions.version) { session.deepColleagues() }
     val repository = address.trim()
-    // Only another Git server can be named here: a connected GitHub or GitLab account is set up under Admin.
-    val repositoryReady = host == "git" && REPOSITORY.containsMatchIn(repository) && token.isNotBlank() &&
-        branch.isNotBlank()
+    // Every host is read the same way: an address, and a token that can read that one repository.
+    val repositoryReady = REPOSITORY.containsMatchIn(repository) && token.isNotBlank() && branch.isNotBlank()
 
     Column(verticalArrangement = Arrangement.spacedBy(NessieSpace.s16)) {
         NessiePageMargin {
@@ -73,33 +76,9 @@ internal fun DeepTestNewProject(
                         )
                     }
                 }
-                if (host == "git") {
-                    NewProjectField(session, "address", "addressHelp", address) { address = it }
-                    NewProjectField(session, "token", "tokenHelp", token, secure = true) { token = it }
-                    NewProjectField(session, "branch", null, branch) { branch = it }
-                } else {
-                    NessiePageMargin {
-                        NessieNotice(
-                            session.deep(
-                                "new.repository.notConnected", "host" to session.deep("host.$host"),
-                                "other" to session.deep("host.git"),
-                            ),
-                        ) {
-                            NessieButton(
-                                session.proj(
-                                    "setupDoorway.action",
-                                    "place" to session.proj("shell.navigation.admin") + " › " +
-                                        session.proj("adminNav.adminNavigation.groups.connections"),
-                                ),
-                                onClick = {
-                                    close()
-                                    session.open("/admin/apps")
-                                },
-                                size = NessieButtonSize.Compact,
-                            )
-                        }
-                    }
-                }
+                NewProjectField(session, "address", "addressHelp", address) { address = it }
+                NewProjectField(session, "token", "tokenHelp", token, secure = true) { token = it }
+                NewProjectField(session, "branch", null, branch) { branch = it }
                 NessiePageMargin {
                     NessieButton(
                         session.deep("continue"),
@@ -182,6 +161,8 @@ internal fun DeepTestNewProject(
                                 // The token is not kept a moment longer than the request needed it.
                                 token = ""
                                 createdId = made.text("projectId")
+                                reviewStarted = made.optBoolean("reviewStarted")
+                                reviewRecorded = !made.isNull("investigationId")
                                 step = "ready"
                                 created()
                             }
@@ -199,7 +180,14 @@ internal fun DeepTestNewProject(
             }
             else -> {
                 NessiePageHeader(
-                    session.deep("new.ready.title", "name" to name), subtitle = session.deep("new.ready.text"),
+                    session.deep("new.ready.title", "name" to name),
+                    subtitle = session.deep(
+                        when {
+                            reviewStarted -> "new.ready.text"
+                            reviewRecorded -> "new.ready.notStartedAgain"
+                            else -> "new.ready.notStarted"
+                        },
+                    ),
                 )
                 NessiePageMargin {
                     NessieNotice(

@@ -9,7 +9,7 @@
     "title": "Cá bhfaighear é",
     "items": [
       "<strong>Admin</strong> › <strong>Seoltaí ríomhphoist</strong> liostálann do chuntais cheangailte féin agus, d’úinéirí agus riarthóirí na heagraíochta, seoltaí roinnte na foirne roghnaithe. Brúigh seoladh chun a leathanach a oscailt.",
-      "Liostálann cluaisín <strong>Sínithe ríomhphoist</strong> ar an leathanach céanna na sínithe. Taispeántar é d’úinéirí agus riarthóirí na heagraíochta agus do dhaoine a bhainistíonn sínithe na foirne.",
+      "Coinníonn an cluaisín <strong>Sínithe ríomhphoist</strong> ar an leathanach céanna na sínithe. Taispeántar é d'úinéirí agus do riarthóirí eagraíochta, agus d'úinéirí agus do riarthóirí na foirne roghnaithe.",
       "Tá do shonraí sínithe féin agus do rogha faoi <strong>Do shocruithe</strong> › <strong>Próifíl</strong>.",
       "Chun freagairt do chustaiméirí ó sheoladh, cuir le Custaimeirí é. Féach <channels>Cainéil custaiméirí</channels>. Chun do phost féin a léamh, féach <inbox>Bosca isteach ríomhphoist</inbox>."
     ]
@@ -89,7 +89,7 @@
   "library": {
     "title": "Coinnigh níos mó ná sínithe amháin",
     "text": [
-      "Liostálann liosta <strong>Sínithe ríomhphoist</strong> ag barr an chluaisín <strong>Réamhshocrú na cuideachta</strong>, <strong>Sínithe na heagraíochta</strong> agus <strong>Sínithe na foirne</strong>. Roghnaigh <strong>Cuir sínithe leis</strong> faoin ngrúpa is mian leat, ainmnigh é agus sábháil é. Nuair a scriosann tú ceann, téann na daoine a d’úsáid é ar ais go réamhshocrú na cuideachta."
+      "Coinníonn liosta <strong>Sínithe ríomhphoist</strong> ag barr an chluaisín an <strong>Réamhshocrú na cuideachta</strong>, <strong>Sínithe eagraíochta</strong> agus <strong>Sínithe foirne</strong>. Roghnaigh <strong>Cuir sínithe leis</strong> faoin ngrúpa is mian leat, ainmnigh é agus sábháil é. Má scriosann tú ceann, filleann na daoine a d'úsáid é ar réamhshocrú na cuideachta. Is féidir le húinéirí agus riarthóirí eagraíochta sínithe eagraíochta agus foirne a chur leis. Is féidir le húinéirí agus riarthóirí foirne sínithe dá bhfoireann féin a chur leis."
     ]
   },
   "mine": {

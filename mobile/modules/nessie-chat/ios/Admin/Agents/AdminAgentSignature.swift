@@ -131,11 +131,17 @@ struct AdminAgentSignature: View {
           options: options)
           .disabled(!idle)
       }
-      if let person { details(overview, person: person) }
+      if let person {
+        let row = rows.first { (session.viewer.isUOA ? $0["userId"].text : $0.id) == person.value }
+        details(overview, person: person, signedName: row?["displayName"].text ?? "")
+      }
     }
   }
 
-  private func details(_ overview: ChatValue, person: NessieOption<String>) -> some View {
+  /// `signedName` is the name an email carries; the title also covers a person who has none.
+  private func details(
+    _ overview: ChatValue, person: NessieOption<String>, signedName: String
+  ) -> some View {
     let path = Self.base + "/values/" + AdminAgentPath.part(person.value)
     return AdminAgentLoad(
       session: session, path: path, version: version, failure: adminText("emailSignatures.details.loadError")
@@ -146,14 +152,14 @@ struct AdminAgentSignature: View {
           session: session, path: path, name: person.title, fields: overview["fields"].items, stored: stored
         ) { version += 1 }
       }
-      preview(overview, person: person.title, values: values(stored, name: person.title))
+      preview(overview, person: person.title, values: values(stored, name: signedName))
     }
   }
 
   private func values(_ stored: ChatValue, name: String) -> [String: String] {
     var values: [String: String] = [:]
     if case .object(let custom) = stored { values = custom.mapValues(\.text) }
-    values["FULL_NAME"] = session.viewer.isUOA ? "" : name
+    values["FULL_NAME"] = name
     return values
   }
 

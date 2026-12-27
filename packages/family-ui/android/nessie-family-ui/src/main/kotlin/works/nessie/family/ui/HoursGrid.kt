@@ -104,7 +104,10 @@ private val ROOMY = 104.dp
 /** The same where a time says "10:00 AM". */
 private val ROOMY_LONG = 132.dp
 
-/** On the shelf a block narrower than this many times that has its time below its title. */
+/**
+ * A block narrower than this many times that has no room for its time beside its title. The shelf has
+ * it below then, and a block of one line leaves it to the hours beside it.
+ */
 private const val BESIDE = 1.7f
 
 /**
@@ -158,7 +161,7 @@ fun FamHours(
         val hour = FamSize.hour * unit
         val room = Modifier.padding(top = 9.dp * unit).height(hour * shown.count())
         Tracks(days, wide, room, { Axis(shown, hour, hourLabel) }) { day ->
-            DayColumn(day, shown, hour, now) { lanes -> across(day) / lanes < roomy }
+            DayColumn(day, shown, hour, now, across(day), roomy)
         }
     }
 }
@@ -228,7 +231,7 @@ private const val NOW = "now"
 
 /** The empty day to press, the blocks at their hours and lanes, and the line of now over them. */
 @Composable
-private fun DayColumn(day: FamHoursDay, shown: IntRange, hour: Dp, now: Int?, isTight: (Int) -> Boolean) {
+private fun DayColumn(day: FamHoursDay, shown: IntRange, hour: Dp, now: Int?, across: Dp, roomy: Dp) {
     val palette = LocalFamPalette.current
     val places = remember(day.entries, shown) { FamHourMath.places(spans(day), shown) }
     val entries = remember(day.entries) { day.entries.associateBy { it.id } }
@@ -251,7 +254,8 @@ private fun DayColumn(day: FamHoursDay, shown: IntRange, hour: Dp, now: Int?, is
             for (place in places) {
                 entries[place.key]?.let { entry ->
                     val shape = if (place.end - place.start < ONE_LINE) BlockShape.Line else BlockShape.Full
-                    Block(entry, shape, isTight(place.lanes), Modifier.layoutId(place))
+                    val width = across / place.lanes
+                    Block(entry, shape, width < roomy, Modifier.layoutId(place), isNarrow = width < roomy * BESIDE)
                 }
             }
             if (line != null) NowLine(Modifier.layoutId(NOW))
@@ -364,7 +368,7 @@ private fun Words(
             FamText(
                 entry.title, type, Modifier.weight(1f, fill = false), colour = ink, weight = strong, maxLines = 1,
             )
-            time()
+            if (!isNarrow) time()
         }
         BlockShape.Shelf -> Row(
             modifier.heightIn(min = 30.dp * unit).padding(vertical = FamSpace.tight),

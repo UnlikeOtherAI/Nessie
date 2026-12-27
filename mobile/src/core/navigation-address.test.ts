@@ -70,6 +70,7 @@ test('each address has one presenter for the platform and its layout', () => {
   assert.equal(presenterOf(room(1), IPHONE), 'chat')
   assert.equal(presenterOf('/comms/inbox?view=all', IPHONE), 'page')
   assert.equal(presenterOf('/compose/project', IPHONE), 'sheet')
+  assert.equal(presenterOf('/compose/website', ANDROID_PHONE), 'sheet')
   assert.equal(presenterOf('/channels/new', IPHONE), 'sheet')
   assert.equal(presenterOf('/channels/new', ANDROID_PHONE), 'page')
   assert.equal(presenterOf('/no-such-page', IPHONE), null)
@@ -151,6 +152,7 @@ test('a ticket closed over a project overview leaves the overview in its place',
 test('what a list asks to create becomes an address, and an unknown wish does not', () => {
   assert.equal(creationAddress('message'), '/channels/new')
   assert.equal(creationAddress('ticket'), '/compose/ticket')
+  assert.equal(creationAddress('website'), '/compose/website')
   assert.equal(creationAddress('agent'), '/admin/agents/new')
   assert.equal(creationAddress('channel:p1'), '/compose/channel?projectId=p1')
   assert.equal(creationAddress('channel:p1&x=1'), null)

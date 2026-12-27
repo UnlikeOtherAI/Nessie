@@ -40,7 +40,7 @@
         "Vyberte <strong>Otvoriť ako spreadsheet</strong>. Nessie prečíta súbor a otvorí nový spreadsheet v tom istom priečinku."
       ],
       "after": [
-        "Pôvodný súbor zostane tam, kde je, nezmenený. Toto je iné ako nahratie súboru z počítača: to hneď vytvorí spreadsheet. Ak chcete vybrať súbor pre jeden priečinok, kliknite pravým tlačidlom na prázdnu časť priečinka a vyberte <strong>Z .xlsx, .csv alebo .tsv</strong>.",
+        "Pôvodný súbor zostane tam, kde je, nezmenený. To sa líši od importu súboru z počítača: ten vytvorí tabuľku hneď. Ak chcete vybrať súbor pre jeden priečinok, kliknite pravým tlačidlom na prázdnu časť priečinka a vyberte <strong>Importovať tabuľku…</strong>.",
         "Musíte mať možnosť upravovať priečinok. Starý súbor .xls má túto možnosť sivú: uložte ho ako .xlsx a nahrajte ten."
       ]
     },

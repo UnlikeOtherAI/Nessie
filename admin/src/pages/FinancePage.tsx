@@ -13,6 +13,7 @@ import { FinanceClientState } from '../components/features/finance/live/FinanceC
 import { ConnectedFinanceNativeProvider } from '../components/features/finance/native-summary/ConnectedFinanceNativeProvider'
 import { FinanceLiveHelp } from '../components/features/finance/help/FinanceLiveHelp'
 import { FinanceTermsGate } from '../components/features/finance/terms/FinanceTermsGate'
+import { useActiveFinanceEntity } from '../facades/finance-entities/active-entity'
 import { useFinanceClientAdmission } from '../facades/finance-clients/hooks'
 import { financeRouteReference } from '../facades/finance-clients/model'
 import { generalLedgerPath } from '../facades/finance-general-ledger'
@@ -71,26 +72,29 @@ const FinancePageContent = () => {
   const { t: summary } = useTranslation('financeNativeSummary')
   const { t: shell } = useTranslation('shell')
   const admission = useFinanceClientAdmission()
+  const { bookEntityId } = useActiveFinanceEntity()
+  // Another business is another set of books: nothing typed or opened for one may stay for the next.
+  const books = JSON.stringify([admission.identity, bookEntityId])
   const open = useOpenRoute()
   if (pathname === '/finance/live/issuer') return <FinanceSettingsRedirect section="issuer" />
   if (pathname === '/finance/live/cash/preferences') return <FinanceSettingsRedirect section="reporting" />
   if (pathname === generalLedgerPath + '/accounts/new') return <FinanceSettingsRedirect section="ledger" add="account" />
   if (pathname === '/finance' || pathname === '/finance/live') return <FinanceNativeHome key={admission.identity} />
-  if (pathname === '/finance/live/month-end') return <MonthlyAccountantPackage key={admission.identity} />
+  if (pathname === '/finance/live/month-end') return <MonthlyAccountantPackage key={books} />
   if (pathname === '/finance/live/compliance') return <FinanceComplianceDashboard key={admission.identity} />
   if (pathname === generalLedgerPath || ['accounts', 'history', 'sources', 'close'].includes(params.ledgerArea ?? '') || params.journalId)
-    return <GeneralLedgerWorkspace key={admission.identity + (params.journalId ?? 'ledger-views')} />
-  if (pathname === unpaidBillsPath) return <UnpaidBills key={admission.identity} />
-  if (params.cashArea === 'operations' && !params.cashRecordId) return <CashOperationLookup key={admission.identity} />
-  if (params.cashAction) return <CashListEditor key={admission.identity + pathname} />
+    return <GeneralLedgerWorkspace key={books + (params.journalId ?? 'ledger-views')} />
+  if (pathname === unpaidBillsPath) return <UnpaidBills key={books} />
+  if (params.cashArea === 'operations' && !params.cashRecordId) return <CashOperationLookup key={books} />
+  if (params.cashAction) return <CashListEditor key={books + pathname} />
   const cash = FinanceCashAreaSchema.safeParse(params.cashArea)
   if (cash.success && cash.data === 'templates') return <CashTemplates
-    key={admission.identity + (params.cashRecordId ?? '')} recordId={params.cashRecordId} />
+    key={books + (params.cashRecordId ?? '')} recordId={params.cashRecordId} />
   if (cash.success && cash.data === 'schedules') return <CashSchedules
-    key={admission.identity + (params.cashRecordId ?? '')} recordId={params.cashRecordId} />
+    key={books + (params.cashRecordId ?? '')} recordId={params.cashRecordId} />
   if (cash.success && cash.data === 'reconciliation') return <BankWorkspace
-    key={admission.identity} recordId={params.cashRecordId} />
-  if (cash.success) return <CashWorkspace key={JSON.stringify([admission.identity, cash.data, params.cashRecordId])}
+    key={books} recordId={params.cashRecordId} />
+  if (cash.success) return <CashWorkspace key={JSON.stringify([books, cash.data, params.cashRecordId])}
     area={cash.data} recordId={params.cashRecordId} />
   const nativeDocuments = /^\/finance\/live\/(?:invoices|credits)(?:\/preparations(?:\/[^/]+)?|\/[^/]+)?$/
   if (pathname === '/finance/live/invoices') return <FinanceInvoiceInventory key={admission.identity} />
@@ -146,9 +150,11 @@ export const FinancePage = () => {
   }
   if (pathname === '/finance/live/cash/receipts' && new URLSearchParams(search).get('tab') === 'review') {
     return <FinanceTermsGate>
-      <Suspense fallback={routeFallback}>
-        <EmployeeFinancePage key={employeeScope.identity + search} staff />
-      </Suspense>
+      <ConnectedFinanceNativeProvider>
+        <Suspense fallback={routeFallback}>
+          <EmployeeFinancePage key={employeeScope.identity + search} staff />
+        </Suspense>
+      </ConnectedFinanceNativeProvider>
     </FinanceTermsGate>
   }
   return <FinanceTermsGate>

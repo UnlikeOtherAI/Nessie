@@ -12,14 +12,15 @@ import { checkBankLineMatch, checkStatementChange } from './finance-cash/bank-st
 import { lockFinanceCashBook } from './finance-cash/command-book.js'
 import { saveFinanceCash } from './finance-cash/service.js'
 import { cashAmount, cashCurrency, dayString, FinanceCashError } from './finance-cash/values.js'
-import { financeBookKeyWhere, type FinanceTenantScope } from './finance-entities/scope.js'
+import { financeBookKeyWhere, resolveFinanceBookScope, type FinanceTenantScope } from './finance-entities/scope.js'
 
 const view = { resourceType: 'finance_cash', action: 'view' } as const
 
 /** What the person decides on, read with the same rules the statement writer applies. */
 async function statementReview(db: Db, scope: FinanceTenantScope,
   command: FinanceCashStatementCommand) {
-  const book = await db.financeCashBook.findUnique({ where: financeBookKeyWhere(scope), select: { id: true } })
+  const book = await db.financeCashBook.findUnique({
+    where: financeBookKeyWhere(await resolveFinanceBookScope(db, scope)), select: { id: true } })
   if (!book) throw new FinanceCashError('not_found')
   if (command.action === 'statementImport') {
     const { source } = command
@@ -54,6 +55,7 @@ export const createBankStatementProposals = (files?: FileService | null) => crea
   review: FinanceCashStatementProposalReviewSchema,
   receipt: FinanceCashStatementProposalSchema.shape.receipt.unwrap(),
   view,
+  followsBook: true,
   normalize: command => command.action === 'statementImport'
     ? { ...command, source: { ...command.source, accountId: command.source.accountId.toLowerCase() } }
     : { ...command, statementId: command.statementId.toLowerCase() },
@@ -62,17 +64,18 @@ export const createBankStatementProposals = (files?: FileService | null) => crea
   apply: (db, actor, key, command, approval) => saveFinanceCash(db, actor, key, command, files, {
     check: (tx, _bookId, replaying) => approval.check(tx, replaying),
     complete: (tx, _bookId, resultId) => approval.complete(tx, { key, resultId }),
-  }),
+  }, approval.entity),
 })
 
 export const bankStatementProposals = createBankStatementProposals()
 
 /** The person's pending statement decisions for one statement, or the pending imports when no statement is named. */
 export const listFinanceStatementProposals = (db: Parameters<typeof bankStatementProposals.list>[0],
-  actor: Parameters<typeof bankStatementProposals.list>[1], statementId?: string) =>
+  actor: Parameters<typeof bankStatementProposals.list>[1],
+  { statementId, entityRef }: { statementId?: string; entityRef?: string } = {}) =>
   bankStatementProposals.list(db, actor, statementId
     ? { path: ['intent', 'command', 'statementId'], equals: statementId }
-    : { path: ['intent', 'command', 'action'], equals: 'statementImport' })
+    : { path: ['intent', 'command', 'action'], equals: 'statementImport' }, { entityRef })
 
 export const bankMatchProposals = createFinanceProposalService({
   action: APPROVAL_ACTIONS.financeCashMatchGroup,
@@ -81,13 +84,15 @@ export const bankMatchProposals = createFinanceProposalService({
   review: FinanceCashBankMatchProposalReviewSchema,
   receipt: FinanceCashBankMatchProposalSchema.shape.receipt.unwrap(),
   view,
+  followsBook: true,
   normalize: command => ({
     ...command, lineId: command.lineId.toLowerCase(),
     entryIds: command.entryIds.map(id => id.toLowerCase()).sort(),
     expectedEntryIds: command.expectedEntryIds.map(id => id.toLowerCase()).sort(),
   }),
   readReview: async (db, scope, command) => {
-    const book = await db.financeCashBook.findUnique({ where: financeBookKeyWhere(scope), select: { id: true } })
+    const book = await db.financeCashBook.findUnique({
+      where: financeBookKeyWhere(await resolveFinanceBookScope(db, scope)), select: { id: true } })
     if (!book) throw new FinanceCashError('not_found')
     const { line, entries, changed } = await checkBankLineMatch(db, book.id, command)
     if (!changed) throw new FinanceCashError('conflict')
@@ -106,5 +111,5 @@ export const bankMatchProposals = createFinanceProposalService({
   apply: (db, actor, key, command, approval) => saveFinanceCash(db, actor, key, command, undefined, {
     check: (tx, _bookId, replaying) => approval.check(tx, replaying),
     complete: (tx, _bookId, resultId) => approval.complete(tx, { key, resultId }),
-  }),
+  }, approval.entity),
 })

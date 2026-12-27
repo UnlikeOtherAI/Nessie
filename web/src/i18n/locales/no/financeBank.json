@@ -16,7 +16,7 @@
   "before": {
     "title": "Før du begynner",
     "text": [
-      "Legg til kontoen i <financeCash>kassaboken</financeCash>. Matching, import og tilkobling av en bank krever rollen <strong>Regnskapsfører</strong>; en leser kan bare se. Hvis teamet ditt har mer enn én virksomhet, viser disse sidene standardvirksomheten."
+      "Legg til kontoen i <financeCash>kontantboken</financeCash>. Matching, import og tilkobling av en bank krever rollen <strong>Regnskapsfører</strong>; en leser kan bare se. Hvis teamet ditt har mer enn én virksomhet, viser disse sidene den du valgte på Økonomi-oversikten, og nevner den øverst."
     ]
   },
   "connect": {

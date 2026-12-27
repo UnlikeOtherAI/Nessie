@@ -25,7 +25,7 @@
     "title": "Mikä T3 Code on",
     "intro": "T3 Code on avoimen lähdekoodin sovellus, joka ajaa koodausagentteja, kuten Claude Codea ja Codexia, kehittäjän omalla koneella. Jokainen työ kulkee säikeenä: keskusteluna koodausagentin kanssa yhdessä projektikansiossa. T3 Codesta on työpöytä-, verkko- ja puhelinsovellukset, joten kehittäjä voi seurata säikeitään ja vastata niihin mistä tahansa.",
     "items": [
-      "CTO-agentti tarkistaa työn vuoron päätyttyä tai kun toimintaa ei ole ollut vähintään 15 minuuttiin. Se voi vastata teknisiin kysymyksiin, jos vastaus löytyy ohjeista. Anna hyväksynnät ja syötä salaiset tiedot itse T3 Codessa.",
+      "CTO-agentti tarkistaa työn vuoron päätyttyä tai kun toimintaa ei ole ollut vähintään 15 minuuttiin. Se voi vastata teknisiin kysymyksiin, jos vastaus löytyy ohjeista. Anna hyväksynnät ja syötä salaiset tiedot itse T3 Codessa. Jos yhdistät muutospyynnön itse, Nessie pyytää agenttia tarkistamaan, että yhdistetty muutos vastaa tiketin vaatimuksia. Sinä päätät kuluista ja tehtävän laajuuden muutoksista.",
       "<strong>Jokainen kehittäjä asentaa sen ja kirjautuu itse.</strong> Nessie ei asenna T3 Codea, ei sisällä mitään siitä eikä korvaa sitä.",
       "<strong>Nessie yhdistää siihen ulkopuolelta, sovelluksen tavoin</strong>, ja vain kun kehittäjä niin valitsee. Kehittäjä hyväksyy yhteyden T3 Codessa ja voi perua sen siellä.",
       "<strong>Nessien tikettiä varten aloittama säie on tavallinen T3 Code -säie.</strong> Se näkyy T3 Coden omissa sovelluksissa kehittäjän muiden säikeiden rinnalla.",
@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev puhelinsovelluksissa",
-    "intro": "Puhelinsovelluksissa avaa <strong>Lisää</strong> ja valitse <strong>Dev</strong>. Se avautuu omaan valikkoonsa (<strong>Työ</strong>, <strong>Koneet</strong>, <strong>Builderella</strong>, <strong>Epäonnistuva CI</strong>, <strong>DeepTest</strong> ja <strong>Malliasetukset</strong>, sitten tiketit, joissa tarvitaan sinua, ja käynnissä olevat tiketit). Voit vetää mitä tahansa näyttöä alas, jos haluat lukea sen uudelleen.",
+    "intro": "iPhone-, iPad- ja Android-sovellukset eivät ole vielä julkaistu: niitä on vain ihmisillä, jotka ovat saaneet testiversion. Niissä avaa <strong>Lisää</strong> ja valitse <strong>Dev</strong>. Se avautuu omaan valikkoonsa (<strong>Työ</strong>, <strong>Koneet</strong>, <strong>Builderella</strong>, <strong>Epäonnistuva CI</strong>, <strong>DeepTest</strong> ja <strong>Malliasetukset</strong>, sen jälkeen tiketit, jotka tarvitsevat sinua, ja tiketit työn alla). Voit vetää mitä tahansa näkymää alas, jos haluat lukea sen uudelleen.",
     "items": [
       "<strong>Työ</strong>: vaihda välillä <strong>Käynnissä</strong> ja <strong>Valmis</strong> ja avaa tiketti.",
       "Tiketti: lue sen vaihe, sen koodausistunnot ja <strong>Mitä tapahtui</strong> ja valitse alusta tai kone kohdassa <strong>Missä se pyörii</strong>. Kun istunto odottaa sinua, paina <strong>Vastaa T3 Codessa</strong>.",

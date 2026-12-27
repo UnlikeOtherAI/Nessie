@@ -10,6 +10,8 @@ import { ownPayslipPath } from '../components/features/finance/employee/useEmplo
 import { PayslipDocument } from '../components/features/finance/payroll/PayslipDocument'
 import { button, PayrollPage, PayrollReadState, usePayrollCopy } from '../components/features/finance/payroll/shared'
 import { FinanceTermsGate } from '../components/features/finance/terms/FinanceTermsGate'
+import { FinanceBooksProvider } from '../components/features/finance/native-summary/ConnectedFinanceNativeProvider'
+import { useActiveFinanceEntity } from '../facades/finance-entities/active-entity'
 import { PayrollTimePage as InnerPayrollTimePage } from '../components/features/finance/payroll-time/PayrollTimePage'
 
 function PayrollContents() {
@@ -61,10 +63,16 @@ function PayrollContents() {
   return <PayrollRuns session={session} adding={pathname.endsWith('/new')} />
 }
 
-export function StaffPayrollPage() {
+function PayrollForBusiness() {
   const { pathname } = useLocation()
   const admission = useFinancePageAdmission()
-  return <FinanceTermsGate><PayrollContents key={admission.identity + pathname} /></FinanceTermsGate>
+  const { bookEntityId } = useActiveFinanceEntity()
+  // Another business is another payroll: nothing typed for one may stay for the next.
+  return <PayrollContents key={JSON.stringify([admission.identity, bookEntityId, pathname])} />
+}
+
+export function StaffPayrollPage() {
+  return <FinanceTermsGate><FinanceBooksProvider><PayrollForBusiness /></FinanceBooksProvider></FinanceTermsGate>
 }
 
 export function PayrollTimePage() {

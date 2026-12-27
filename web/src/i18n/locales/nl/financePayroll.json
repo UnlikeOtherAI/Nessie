@@ -8,7 +8,7 @@
   "where": {
     "title": "Waar je het vindt",
     "items": [
-      "Open in je team <strong>Financiën</strong>. Kies <strong>Loonadministratie</strong> voor loonrondes, <strong>Personen in loonadministratie</strong> voor personen en contracten, en <strong>Tijd en verlof</strong> voor uren en verlof.",
+      "Open in je team <strong>Financiën</strong>. Kies <strong>Loonadministratie</strong> voor loonruns, <strong>Personen in loonadministratie</strong> voor personen en contracten, en <strong>Tijd en verlof</strong> voor uren en verlof. Heeft je team meer dan één bedrijf, dan zijn loonruns, personen en werkgevers die van het bedrijf dat je op het Financiën-overzicht hebt gekozen, bovenaan genoemd, terwijl <strong>Tijd en verlof</strong> het hele team omvat.",
       "Je eigen loonstroken, gegevens en uren staan onder <strong>Financiën</strong> › <strong>Mijn salaris en onkosten</strong>.",
       "Werkgevers, afdelingen, goedkeuringsregels en loonrollen staan in <strong>Financiën-instellingen</strong>. Je opent die via het Financiën-menu of onder <strong>Admin</strong>."
     ]
@@ -121,7 +121,7 @@
   "import": {
     "title": "Personen, uren of loonbedragen importeren",
     "text": [
-      "Plak cellen of kies een UTF-8-CSV-, TSV- of XLSX-bestand met één blad en kolomkoppen. Een bestand kan maximaal 200 rijen, 32 kolommen en 256 KiB bevatten. Sla formules eerst op als waarden."
+      "Plak cellen of kies een UTF-8 CSV-, TSV- of XLSX-bestand met één werkblad en kolomkoppen. Een bestand kan tot 200 rijen, 32 kolommen en 256 KiB bevatten. Sla formules eerst op als waarden. Heeft je team meer dan één bedrijf, dan gaan bestanden alleen naar de loonadministratie van het standaardbedrijf; kies dat bedrijf daarom op het Financiën-overzicht voordat je importeert."
     ],
     "steps": [
       "Voor personen en contracten open je <strong>Personen in loonadministratie</strong> en kies je <strong>Personen importeren</strong>. Voor bedragen van je salarisadministrateur open je een concept-loonronde en kies je <strong>Bedragen importeren</strong>.",

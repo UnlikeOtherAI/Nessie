@@ -154,7 +154,7 @@
   "signIn": {
     "title": "Logowania i hasła",
     "items": [
-      "<strong>Zaloguj się raz.</strong> Otwórz rozmowę z samym sobą, naciśnij <strong>Przeglądarka</strong>, wybierz <strong>Zespół</strong> i zaloguj się na konto jak zawsze. Nessie prosi cię o potwierdzenie, że logowanie jest udostępnione całemu zespołowi. Od tej chwili agenci z dostępem do przeglądarki pracują na tym koncie.",
+      "<strong>Zaloguj się raz.</strong> Otwórz rozmowę z samym sobą, naciśnij <strong>Przeglądarka</strong>, wybierz <strong>Zespół</strong> i zaloguj się na konto, jak zawsze. Nessie prosi o potwierdzenie, że logowanie jest udostępnione całemu zespołowi. Od tej chwili agenci z dostępem do przeglądarki pracują na tym koncie. Logowania z twojej własnej przeglądarki nie są kopiowane.",
       "<strong>Osobiste pozostaje osobiste.</strong> Wybierz <strong>Osobiste</strong> dla własnych kont. Są używane tylko w twoich prywatnych rozmowach z własnymi agentami.",
       "<strong>Hasła zostają u ludzi.</strong> Gdy strona potrzebuje hasła lub kodu, agent prosi cię o nie kartą w rozmowie. To, co wpiszesz, trafia prosto do pola na tej stronie; agent tego nie widzi i nie jest to zapisywane w rozmowie."
     ]

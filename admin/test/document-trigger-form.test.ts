@@ -170,8 +170,8 @@ test('only a project- or organisation-wide shared space can be watched from a pu
   }) as never
   assert.equal(spaceNarrowerThanChannel(space({})), null)
   assert.equal(spaceNarrowerThanChannel(space({ visibility: 'organization' })), null)
-  assert.equal(spaceNarrowerThanChannel(space({ visibility: 'team' })), 'is readable by its team only')
-  assert.equal(spaceNarrowerThanChannel(space({ visibility: 'channel' })), 'is readable by its channel only')
+  assert.equal(spaceNarrowerThanChannel(space({ visibility: 'team' })), 'is readable by its added members only')
+  assert.equal(spaceNarrowerThanChannel(space({ visibility: 'channel' })), 'is readable by its added members only')
   assert.equal(spaceNarrowerThanChannel(space({ visibility: 'private' })), 'is readable by its owner only')
   assert.match(spaceNarrowerThanChannel(space({ sensitivityTier: 'restricted' })) ?? '', /restricted/)
   assert.match(spaceNarrowerThanChannel(space({ ownerAgentId: 'agent' })) ?? '', /agent’s own/)

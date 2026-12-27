@@ -14,7 +14,7 @@ import { ScreenHeader } from '../../shared/ScreenHeader'
 import { DeepTestAccessTab } from './DeepTestAccessTab'
 import { useHeaderMark } from './deep-test-header'
 import { DeepTestHelpRail } from './DeepTestHelpRail'
-import type { AccessPerson, AgreementDocument, DeepTestAccess, SecurityProject } from './deep-test-model'
+import type { AccessPerson, AgreementDocument, DeepTestAccess, SecurityProject } from '../../../lib/deep-test-model'
 import { SecurityProjectsTable } from './SecurityProjectsTable'
 
 export const DEEP_TEST_HOME_TABS = ['projects', 'access'] as const

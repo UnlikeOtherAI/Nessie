@@ -379,6 +379,16 @@ test('a kind whose doorway is not mounted is absent, never a greyed promise', ()
   assert.deepEqual(rows.map((row) => row.id), ['new-document', 'new-upload'])
 })
 
+test('the import and upload rows are named after what they do, in both menus', () => {
+  const labels = (where: 'under-new' | 'in-folder') => Object.fromEntries(
+    newFileTypeItems(newContext([]), where).map((row) => [row.id, row.label]),
+  )
+  assert.equal(labels('in-folder')['new-spreadsheet-import'], 'Import spreadsheet…')
+  assert.equal(labels('in-folder')['new-upload'], 'Upload files…')
+  assert.equal(labels('under-new')['new-spreadsheet-import'], 'Spreadsheet from a file…')
+  assert.equal(labels('under-new')['new-upload'], 'Upload…')
+})
+
 test('the folder background reads the same registry as the toolbar', () => {
   const calls: string[] = []
   const context = newContext(calls, { parentPageId: 'folder-9' })
@@ -396,7 +406,7 @@ test('the folder background reads the same registry as the toolbar', () => {
     withRegistry.flatMap((item) => (item.kind === 'item' ? [item.label] : [])),
     [
       'New folder', 'New document', 'New spreadsheet', 'New table', 'New website', 'New wireframe',
-      'From an .xlsx, .csv or .tsv', 'Upload…', 'Get Info', 'Share',
+      'Import spreadsheet…', 'Upload files…', 'Get Info', 'Share',
     ],
   )
   const sheet = withRegistry.find((item) => item.kind === 'item' && item.id === 'new-spreadsheet')

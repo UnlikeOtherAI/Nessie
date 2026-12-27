@@ -97,7 +97,7 @@
     ],
     "after": [
       "A <strong>Pénzforgalom</strong> minden eredeti pénznemben mutatja a bevételeket, a kifizetéseket és a nettó mozgást. Az átvezetések a forrástételek között jelennek meg, de nem számítanak bele a pénzforgalmi összegekbe. A helyesbítések a helyesbítés dátumán számítanak.",
-      "Az átszámolt összegek minden tétel könyvelési dátumához mentett árfolyamot használnak, és megmondják, hány tételt hagytak ki. Az üzenet melletti <strong>Beállítások</strong> gomb megnyitja a <strong>Pénzügyi beállítások</strong> › <strong>Jelentések</strong> menüpontot, ahol pótolhatja a hiányzó árfolyamokat."
+      "Az átszámított összegek minden tétel könyvelési dátumára mentett árfolyamot használnak, és megmondják, hány tételt hagytak ki. A hiányzó árfolyamok hozzáadásához válassza az üzenet melletti <strong>Pénzügyi beállítások › Jelentéskészítés</strong> lehetőséget. Az iOS- és Android-alkalmazásokban magára az üzenetre koppintson."
     ]
   },
   "statements": {
@@ -120,7 +120,7 @@
       "Végezze el az ellenőrzéseket: <strong>Rögzítésre váró bizonylatok</strong>, <strong>Párosítatlan banki tételek</strong> és <strong>A hónap végéig nem könyvelt források</strong>. Válasszon egy sort, hogy megnyissa a még hátralévő tételeket.",
       "Ha a hónapot a főkönyvben is le szeretné zárni, válassza az <strong>Időszak lezárása</strong> lehetőséget.",
       "Ha egy beadási visszaigazolást vagy más bizonyítékot szeretne mellékelni, csatolja egy tickethez ebben a csapatban, válassza a <strong>Beadási bizonyíték csatolása ticketből</strong> lehetőséget, és válassza ki a fájlt.",
-      "Ha a <strong>Csomag ehhez</strong> alatt országválasztás jelenik meg, válasszon egy országot vagy a <strong>Belső átnézés</strong> lehetőséget. Az országcsomagok 2026-os hónapokat fednek le.",
+      "Ha a <strong>Csomag ehhez</strong> alatt országválasztás jelenik meg, válasszon egy országot vagy a <strong>Belső átvizsgálás</strong> lehetőséget. Az országcsomagok 2026-os hónapokat fednek le. Bármely más hónaphoz töltse le a belső átvizsgálási csomagot.",
       "Ha bérszámfejtést is exportálhat, jelölje be a <strong>Véglegesített bérszámfejtés hozzáadása</strong> mezőt, hogy ugyanabba a ZIP-be kerüljön.",
       "Válassza a <strong>Havi ZIP letöltése</strong> lehetőséget."
     ],

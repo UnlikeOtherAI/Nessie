@@ -9,7 +9,7 @@
     "items": [
       "Organizācijas <strong>Īpašnieks</strong> vai <strong>Administrators</strong> pārvalda organizāciju un tās komandas. Abiem ir vienādas pārvaldības tiesības. Tikai īpašnieks var nodot īpašumtiesības.",
       "Vienas komandas īpašnieks vai administrators pārvalda šīs komandas cilvēkus: tās dalībniekus, viesus un uzraudzītos dalībniekus. Skatiet <people>Cilvēki un pierakstīšanās</people>.",
-      "<strong>Norēķinu pārvaldnieks</strong> var redzēt organizācijas kopīgo kredītu atlikumu un veikt maksājumus. Skatiet <billing>Norēķini</billing>."
+      "Kur Nessie raksta <strong>Norēķinu pārvaldnieks</strong>, tas nozīmē organizācijas īpašnieku vai administratoru. Tikai viņi var redzēt kopīgo kredītu atlikumu un veikt maksājumus. Skatiet <billing>Norēķini</billing>."
     ]
   },
   "where": {

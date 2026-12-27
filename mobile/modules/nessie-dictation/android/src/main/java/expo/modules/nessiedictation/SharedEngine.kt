@@ -43,6 +43,15 @@ internal class SharedEngine(
         }
     }
 
+    /** Drops the loaded recognizer to reclaim memory without revoking model readiness. */
+    fun evict() {
+        synchronized(lock) {
+            val engine = recognizer ?: return
+            recognizer = null; owner = null; loadedFlag = false
+            engine.release()
+        }
+    }
+
     private fun loadLocked(filesDir: File): Recognizer {
         recognizer?.let { return it }
         val engine = prepare(filesDir)

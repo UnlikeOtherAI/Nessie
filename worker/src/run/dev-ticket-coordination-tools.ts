@@ -1,3 +1,4 @@
+import { redactDetectedSecrets } from '@nessie/schemas'
 import { type Prisma, type DevThreadLink } from '@prisma/client'
 import { isTicketAudienceLineage, ticketAudienceLineage, t3TurnBusy, type DevT3Client } from '@nessie/mcp-manage'
 import { z } from 'zod'
@@ -84,7 +85,7 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
   }
   const input = actions.parse(args)
   if (input.action === 'status') {
-    const items = await prisma.devTicketCoordination.findMany({ where: { ...scope, kind: { not: 'session' } },
+    const items = await prisma.devTicketCoordination.findMany({ where: { ...scope, kind: { notIn: ['session', 'questions'] } },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 50, select: {
         id: true, kind: true, status: true, verdict: true, delegationId: true, approvalId: true, runId: true,
       } })
@@ -98,6 +99,9 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
         ...item, ...(item.kind !== 'instruction' ? { verdict } : {}),
         ...(delegationId ? { delegationStatus: states.get(delegationId) } : {}),
       })) }
+  }
+  if (session.kind === 'questions' && !['question', 'decide', 'escalate'].includes(input.action)) {
+    throw new Error('Specialist operations require a coordinated assignment.')
   }
   if (input.action === 'assign') {
     if (ctx.consumedSources?.hostOutputScopes().length) {
@@ -194,7 +198,7 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
     throw new Error('This request is not an eligible engineering question.')
   }
   const page = await client.read(link.threadId, { limit: 1 }, 50)
-  if (page.thread.archived || page.thread.settled || page.thread.latestRunId !== item.runId
+  if (page.thread.movedTo || page.thread.archived || page.thread.settled || page.thread.latestRunId !== item.runId
     || page.thread.activeRunId !== item.runId || !page.thread.pendingRequestCount
     || !(await client.pendingQuestions(link.threadId)).includes(item.requestId)) {
     throw new Error('The original question is no longer pending.')
@@ -221,7 +225,8 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
     })
   }
   if (Object.keys(input.answers).length !== question.questions.length
-    || question.questions.some(q => !input.answers[q.id])) {
+    || question.questions.some(q => !Object.hasOwn(input.answers, q.id) || !input.answers[q.id]?.trim())
+    || redactDetectedSecrets(JSON.stringify(input.answers)) !== JSON.stringify(input.answers)) {
     throw new Error('Supply one eligible answer for each question in the pending request.')
   }
   return transact(async tx => {

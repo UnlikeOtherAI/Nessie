@@ -37,14 +37,14 @@
     ],
     "steps": [
       "Vali <strong>Uus projekt</strong>. Avaneb uue projekti aken jaotisega <strong>Kus on kood?</strong>",
-      "Jäta valituks <strong>Muu Giti server</strong>. See töötab iga hoidlaga, mille aadressi ja tokeniga saad kätte, sealhulgas GitHubi ja GitLabi hoidlatega. GitHubi ja GitLabi valikud ütlevad, et kontot pole ühendatud.",
+      "Vali, kus repositoorium asub: <strong>GitHub</strong>, <strong>GitLab</strong> või <strong>Muu Giti server</strong>. Kõiki kolme loetakse ühtmoodi: aadressi ja tokeniga.",
       "Sisesta <strong>Hoidla aadress</strong> (aadress, millest kloonid), <strong>Ainult lugemise juurdepääsužeton</strong>, mis saab lugeda ainult seda ühte hoidlat, ja <strong>Haru</strong>. Vali <strong>Jätka</strong>.",
       "Märgi lause, et sinu organisatsioon omab hoidlat või et sellel on omaniku kirjalik luba seda testida. Sinu kinnitatud nimi ja kuupäev salvestatakse selle juurde. Vali <strong>Jätka</strong>.",
       "Anna projektile <strong>Projekti nimi</strong>, lisa <strong>Kellel on juurdepääs</strong> ja vali <strong>Loo projekt</strong>.",
       "Vali <strong>Ava projekt</strong>."
     ],
     "after": [
-      "Projekti loomine proovib ka käivitada esimese ülevaatuse. Kui projekt ütleb veel <strong>Pole veel üle vaadatud</strong>, vali <strong>Käivita ülevaatus</strong>."
+      "Projekti loomine käivitab ka esimese ülevaatuse. Kui viimane samm ütleb, et ülevaatust ei saanud alustada, ava projekt ja vali nupp, mida see nimetab: <strong>Alusta ülevaatust</strong> või <strong>Vaata uuesti üle</strong>."
     ]
   },
   "review": {
@@ -59,11 +59,39 @@
       "DeepTesti avalehel on vahekaart <strong>Projektid</strong>, mis loetleb iga turvaprojekti viimase ülevaatuse, kui suure osa hoidlast kontrolliti ja avatud leiud."
     ]
   },
+  "tracks": {
+    "title": "Vali, mida üle vaadatakse",
+    "text": [
+      "Ülevaatus käitab kuni kolme suunda kõrvuti. Vali need projekti loomisel või ülevaatuse alustamisel."
+    ],
+    "steps": [
+      "Vali <strong>Käivita ülevaatus</strong> või <strong>Vaata uuesti üle</strong>, märgi suunad jaotises <strong>Ülevaatuse suunad</strong> ja alusta ülevaatust.",
+      "Ainult muudatuste kontrollimiseks vali <strong>Osaline ülevaatus</strong> ja sisesta commit või haru, millega võrrelda.",
+      "Igal suunal on oma kaart edenemise ja leidudega. <strong>Peata</strong>, <strong>Jätka</strong>, <strong>Proovi uuesti</strong> ja <strong>Tühista</strong> mõjutavad ainult seda suunda."
+    ],
+    "terms": [
+      {
+        "term": "Turvaülevaatus",
+        "meaning": "Loeb koodi, et leida nõrkusi ja puuduvaid kontrolle."
+      },
+      {
+        "term": "Arhitektuur",
+        "meaning": "Loeb, kuidas süsteemi osad kokku sobivad ja mis millest sõltub."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Ründab töötavat süsteemi, et näha, mis järele annab. See töötab ainult seal, kus DeepTest on selleks seadistatud, ja ainult sihtmärkide vastu, mida kinnitatud reeglid katavad. Muidu suund ebaõnnestub ja ütleb, miks."
+      }
+    ],
+    "after": [
+      "Kui lehel on <strong>Otse</strong>, ilmuvad edenemine ja uued leiud kohe. Suunad, otse edenemine ja aruanded on esialgu ainult veebirakenduses."
+    ]
+  },
   "findings": {
     "title": "Loe leide",
     "steps": [
       "Ava projekt ja vali <strong>Leiud</strong>. Igal real on raskusaste, leid, kui kindel DeepTest on, ning selle pilet.",
-      "Vali leid. Lehel on kõigepealt, mis on valesti, seejärel <strong>Kus</strong>, <strong>Leitud</strong> ja <strong>Rikutud reegel</strong>.",
+      "Vali leid. Lehel on kõigepealt, mis on valesti, seejärel <strong>Kus</strong>, <strong>Parandada hiljemalt</strong>, <strong>Leitud</strong> ja <strong>Rikutud reegel</strong>.",
       "Loe <strong>Mida DeepTest leidis</strong> ja <strong>Tõendid</strong>, see on kood, millele leid põhineb. Seal on öeldud, kas kood vastab üle vaadatud commitile või seda ei saanud sellega võrrelda.",
       "Loe <strong>Miks see oluline on</strong> ja <strong>Kuidas parandada</strong>.",
       "Vaata <strong>Teine arvamus</strong>. Madalamaid kui Kõrge leide teisele kontrollijale ei saadeta."
@@ -71,19 +99,19 @@
     "terms": [
       {
         "term": "Kriitiline",
-        "meaning": "Keegi saab seda praegu kasutada, et jõuda andmete või rahani."
+        "meaning": "Keegi saab seda praegu kasutada andmete või raha kättesaamiseks. Paranda 48 tunni jooksul."
       },
       {
         "term": "Kõrge",
-        "meaning": "Tõsine nõrkus, mille kasutamiseks on vaja mingit ligipääsu või oskust."
+        "meaning": "Tõsine nõrkus, mille ärakasutamiseks on vaja mingit ligipääsu või oskust. Paranda 7 päeva jooksul."
       },
       {
         "term": "Keskmine",
-        "meaning": "Piiratud kahju või raskesti kättesaadav."
+        "meaning": "Piiratud kahju või raskesti kättesaadav. Paranda 30 päeva jooksul."
       },
       {
         "term": "Madal",
-        "meaning": "Nõrgestab kaitset, avamata sissepääsu."
+        "meaning": "Nõrgendab kaitset, avamata sissepääsu. Paranda järgmise kvartali jooksul."
       },
       {
         "term": "Kinnitatud",
@@ -110,7 +138,7 @@
       "Hiljem vali sama leiu juures <strong>Ava pilet</strong>, et sinna tagasi minna."
     ],
     "after": [
-      "Piletite veerg näitab <strong>Teha</strong>, <strong>Töös</strong> või <strong>Parandatud, pole uuesti kontrollitud</strong>."
+      "Pileti veerg näitab kuni selleni <strong>Pilet puudub</strong> ja pärast seda <strong>Teha</strong>, <strong>Töös</strong> või <strong>Parandatud, pole veel kontrollitud</strong>."
     ]
   },
   "coverage": {
@@ -120,6 +148,17 @@
       "Loe <strong>Failid</strong>. <strong>Kontrollitud</strong> failid on lähtekoodi failid, millele rakendati iga reegel, <strong>Loetud kontekstiks</strong> hõlmab seadistusi, dokumentatsiooni ja teste ning <strong>Välja jäetud</strong> hõlmab sõltuvusi, genereeritud koodi, pilte ja muid faile, millel pole ülevaatamist.",
       "Loe <strong>Reegleid</strong>. Iga reegli kohta näitab see kohad, mis olid kontrollitud, läbitud, ebaõnnestunud ja otsustamata.",
       "Loe <strong>Mida see ülevaatus ei saa öelda</strong> enne, kui käsitled puhast tulemust tõendina."
+    ]
+  },
+  "reports": {
+    "title": "Hangi aruanne",
+    "steps": [
+      "Ava projekt ja vali <strong>Aruanded</strong>. DeepTest koostab HTML- ja JSON-aruande iga kord, kui suund lõpeb.",
+      "Uue tegemiseks vali suund ja vorming (HTML, JSON, Markdown või PDF) ning seejärel <strong>Koosta aruanne</strong>.",
+      "Kui seal on <strong>Valmis</strong>, vali <strong>Vaata</strong>, et seda lugeda, või <strong>Laadi alla</strong>, et see salvestada. PDF-i saab ainult alla laadida."
+    ],
+    "after": [
+      "Aruandes on samad nõrgad kohad mis leidudes, seega jaga seda sama ettevaatlikult."
     ]
   },
   "people": {
@@ -150,12 +189,16 @@
         "meaning": "Ülevaatus käib."
       },
       {
+        "term": "Pausil",
+        "meaning": "Keegi peatas ülevaatuse ajutiselt. <strong>Jätka</strong> jätkab seda."
+      },
+      {
         "term": "Lõpetatud",
         "meaning": "Viimane ülevaatus on lõppenud."
       },
       {
         "term": "Vajab sind",
-        "meaning": "Ülevaatus peatus ja vajab sinult midagi, näiteks uut ligipääsu hoidlale."
+        "meaning": "Mõnda kontrolli ei saanud lõpetada. <strong>Proovi uuesti</strong> kordab neid."
       },
       {
         "term": "Peatatud",

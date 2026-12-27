@@ -50,5 +50,6 @@
   "importFailed": "No se pudo importar la exportación. Revisa el formato y los permisos y vuelve a intentarlo; los ID existentes se concilian.",
   "createReplyLead": "Una respuesta corta que tu equipo reutiliza. Escribe / en una respuesta para insertarla; los agentes también pueden usarla.",
   "newReplyHelp": "Así se encuentra la respuesta al escribir /.",
-  "replyCreated": "«{{title}}» está lista para usar."
+  "replyCreated": "«{{title}}» está lista para usar.",
+  "statusColumn": "Estado"
 }

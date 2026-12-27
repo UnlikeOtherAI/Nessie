@@ -5,7 +5,7 @@ import { resolveEmailBodyMedia } from './email-media-resolve.js'
 import type { PrismaClient } from '@prisma/client'
 import { CommsMailboxReplyError, sendCommsMailboxFirstMessage,
   type CommsMailboxReplyInput } from './comms-mailbox-reply.js'
-import type { ConnectedMailDeps } from './connected-mail.js'
+import type { ConnectedMailSendDeps } from './connected-mail.js'
 import { CommsEmailStartInputSchema, ConnectedMailComposeInputSchema } from '@nessie/schemas'
 
 type StartInput = Pick<CommsReplyClaimInput, 'admitOutboxClaim'> & Omit<CommsMailboxReplyInput,
@@ -17,7 +17,7 @@ type StartInput = Pick<CommsReplyClaimInput, 'admitOutboxClaim'> & Omit<CommsMai
 
 /** Open a human-authored email, retaining the exact send key and existing mailbox delivery authority. */
 export const startCommsMailboxConversation = async (
-  prisma: PrismaClient, input: StartInput, deps: ConnectedMailDeps,
+  prisma: PrismaClient, input: StartInput, deps: ConnectedMailSendDeps,
 ) => {
   const validated = CommsEmailStartInputSchema.parse({ endpointId: input.endpointId, to: input.to,
     subject: input.subject, body: input.body, idempotencyKey: input.idempotencyKey })

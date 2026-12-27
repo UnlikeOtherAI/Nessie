@@ -14,6 +14,7 @@ import { FinanceFilterHeader } from '../FinanceFilterHeader'
 import { FinanceInventoryScreen, FinancePagedFooter, parseFinancePage } from '../FinanceInventoryScreen'
 import { FinanceReadState } from '../FinanceReadState'
 import { SupplierTabs } from './SupplierTabs'
+import { FinanceBusinessLine } from '../entities/FinanceBusinessLine'
 
 export function UnpaidBills() {
   const { t, i18n } = useTranslation('finance')
@@ -37,6 +38,7 @@ export function UnpaidBills() {
     footer={data ? <FinancePagedFooter hideWhenSingle page={data.page} pageSize={FINANCE_PAYABLE_PAGE_SIZE}
       total={data.count} onPageChange={next => patchParams({ page: String(next) })} /> : undefined}
   >
+    <FinanceBusinessLine />
     {query.isError || !data ? <FinanceReadState
       error={query.isError ? query.error : undefined}
       retry={query.refetch} /> : <>

@@ -82,7 +82,8 @@
     ],
     "after": [
       "Sąraše galite atidaryti <strong>Sąskaitų faktūrų nustatymai</strong>, atidaryti verslo atitikties kalendorių, pasirinkti <strong>Nustatyti kaip numatytąjį</strong> arba <strong>Archyvuoti</strong>. Šiame ekrane išsaugoto verslo redaguoti negalima. Pirmas jūsų pridėtas verslas perima įrašus, saugotus prieš tai.",
-      "<strong>Sąskaitos</strong>, <strong>Operacijos</strong>, <strong>Kvitai</strong>, tiekėjai ir banko suderinimas rodo numatytojo verslo knygas. Pasirinkus kitą verslą apžvalgoje, keičiami sąskaitų faktūrų nustatymai ir sąskaitų bei atitikties rodiniai, bet ne kasos knyga. <strong>Nustatyti kaip numatytąjį</strong> keičia, kurią kasos knygą mato visa komanda."
+      "Kiekviena įmonė tvarko savo knygas. Įmonė, kurią pasirenkate apžvalgoje, yra ta, kurios sąskaitas, operacijas, kvitus, tiekėjus, banko išrašus, ataskaitas, didžiąją knygą ir darbo užmokestį matote ir keičiate. Jei komandoje yra daugiau nei viena įmonė, tuose puslapiuose jos pavadinimas rodomas viršuje, o nuoroda į vieną įrašą, pavyzdžiui į sąskaitą ar darbo užmokesčio laikotarpį, nurodo ir jo įmonę, todėl jos kopija atveria tas pačias knygas. Pasirinkimas priklauso tik jums ir nieko nekeičia kitiems žmonėms.",
+      "Numatytoji įmonė yra ta, kurią matote, kol nepasirenkate kitos. Darbuotojų išlaidos, agento paruošti įrašai ir failai, kuriuos įkeliate į darbo užmokestį, visada eina į jos knygas."
     ]
   },
   "phone": {
@@ -115,7 +116,7 @@
       },
       {
         "term": "Numatytasis verslas",
-        "meaning": "Verslas, kurio kasos knygą mato komanda."
+        "meaning": "Įmonė, kurią matote, kol nepasirenkate kitos."
       },
       {
         "term": "Suderinti",

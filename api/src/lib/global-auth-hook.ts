@@ -19,6 +19,7 @@ import { timeAdmission } from './request-timing.js'
 import type { ServerContext } from './server-context.js'
 import type { AgentGrantDeps } from '../services/mcp-agent/agent-connection-grant.js'
 import { retireRequestUoaRead } from '../services/request-uoa-read.js'
+import { retireRequestAdmissionFacts } from '../services/request-admission-cache.js'
 import { isWebsocketQueryTokenRoute } from '../services/request-admission.js'
 
 type GlobalAuthHookDeps = Pick<
@@ -85,6 +86,7 @@ export const registerGlobalAuthHook = (
 ): void => {
   app.addHook('onResponse', async (request) => {
     retireRequestUoaRead(request.actorContext)
+    retireRequestAdmissionFacts(request.actorContext)
   })
   // The API-wide per-IP check, built here from the shared limiter and the
   // thresholds in config. It is bound at registration rather than handed in

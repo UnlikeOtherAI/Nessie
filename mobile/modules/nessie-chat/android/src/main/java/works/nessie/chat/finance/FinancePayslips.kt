@@ -90,7 +90,7 @@ internal fun FinancePayslipDocument(
         val files = LocalFinanceFiles.current
         NessieSection {
             NessieListRow(session.payroll("download"), subtitle = name, accessory = NessieRowAccessory.Chevron,
-                onClick = { if (current()) files.save("$FINANCE_API/$download", name) })
+                onClick = { if (current()) files.save(session.booked("$FINANCE_API/$download"), name) })
         }
     }
 }

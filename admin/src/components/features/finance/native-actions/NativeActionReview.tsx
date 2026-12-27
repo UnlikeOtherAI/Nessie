@@ -5,21 +5,24 @@ import { invoiceFieldGroups, creditFieldGroups } from '../../../../facades/finan
 import { useNativeAction } from '../../../../facades/finance-native-actions/useNativeAction'
 import { useFinancePageAdmission } from '../../../../facades/finance-page-read'
 import { Dialog } from '../../../shared/Dialog'
+import { formatFinanceUtcDate } from '../FinanceProposalSection'
 import { NativeFactsForm } from './NativeFactsForm'
 import { NativeIssuerFacts, NativePartiesSummary, NativeReviewSummary } from './NativeReviewSummary'
 
 export type NativeActionProps = { ledgerId: string; targetId: string; gateway?: FinanceNativeActionGateway
   beforeOpen?: () => Promise<void>; onRecorded?: (documentId: string) => void; onConfigureIssuer?: () => void }
+const refusalRemedy = { later_rules: 'laterRulesRemedy', outside_rules: 'dateRemedy', credit_rules_ended: 'creditRulesEnded',
+  credit_rules_differ: 'creditRulesDiffer', e_invoicing_required: 'eInvoicingRemedy' } as const
 const button = 'admin-button admin-button-secondary admin-button-wrap min-h-11'
 
 const NativeActionSession = ({ kind, ledgerId, targetId, gateway, beforeOpen, onRecorded, onConfigureIssuer }:
   NativeActionProps & { kind: NativeActionKind }) => {
-  const { t } = useTranslation('financeNativeActions')
+  const { t, i18n } = useTranslation('financeNativeActions')
   const [open, setOpen] = useState(false)
   const [step, setStep] = useState(0)
   const [openingFailed, setOpeningFailed] = useState(false)
   const action = useNativeAction(kind, ledgerId, targetId, gateway, open)
-  const { draft, review, source } = action
+  const { draft, review, source, refusal } = action
   const context = source.data
   const attempt = draft.draft.attempt
   const receipt = attempt?.receipt
@@ -65,6 +68,9 @@ const NativeActionSession = ({ kind, ledgerId, targetId, gateway, beforeOpen, on
         {openingFailed ? <p role="alert">{t('storage')}</p> : null}
         {stateKey ? <p role={['invalid', 'storage', 'mismatch', 'failed', 'corrupt'].includes(state) ? 'alert' : 'status'}>
           {t(stateKey)}</p> : null}
+        {refusal ? <p role="status">{t(refusalRemedy[refusal.reason], {
+          from: formatFinanceUtcDate(refusal.effectiveFrom, i18n.language),
+          through: formatFinanceUtcDate(refusal.effectiveThrough, i18n.language) })}</p> : null}
         {source.isLoading && gateway && !attempt ? <p role="status">{t('loading')}</p> : null}
         {source.isError && !attempt ? <div className="grid gap-3"><p role="alert">{t('sourceUnavailable')}</p>
           <button type="button" className={button} onClick={source.refetch}>{t('reload')}</button></div> : null}

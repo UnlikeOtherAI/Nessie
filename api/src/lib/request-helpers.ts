@@ -26,6 +26,7 @@ import {
   type ProjectTaskVisibility,
 } from '@nessie/team-admin'
 import { buildChannelRealtimeScopes, withSessionTeamScope } from '../services/realtime-events.js'
+import { requestAdmissionFactsOf } from '../services/request-admission-cache.js'
 
 /**
  * Request-scoped authorization + visibility helpers. These all close over the
@@ -196,21 +197,25 @@ export const createRequestHelpers = (
   // `project_list` tool asks exactly this question; these wrappers only unpack
   // the actor context. `actor.roles` is re-resolved from the live membership
   // row on every request, so a demoted admin loses the reach on the next call.
-  const projectViewer = (actorContext: AuthorizedActionContext) => ({
-    isOrganizationAdmin: isAdminActor(actorContext),
-    organizationId: actorContext.tenant.organizationId,
-    teamId: selectedTeamIdOf(actorContext.tenant),
-    userId: actorContext.actor.actorId,
-  })
+  const projectViewer = (actorContext: AuthorizedActionContext) => {
+    const teamId = selectedTeamIdOf(actorContext.tenant)
+    const admitted = requestAdmissionFactsOf(actorContext)
+    const viewerIsGuest = admitted && admitted.teamId === teamId && admitted.userId === actorContext.actor.actorId
+      ? admitted.isGuest
+      : undefined
+    return {
+      isOrganizationAdmin: isAdminActor(actorContext),
+      organizationId: actorContext.tenant.organizationId,
+      teamId,
+      userId: actorContext.actor.actorId,
+      ...(viewerIsGuest !== undefined ? { viewerIsGuest } : {}),
+    }
+  }
 
-  const hasVerifiedSecurityProjectKyc = async (
+  const verifySecurityProjectKycRow = async (
     actorContext: AuthorizedActionContext,
-    projectId: string,
+    row: { isSecurityProject: boolean } | null,
   ): Promise<boolean> => {
-    const row = await prisma.project.findUnique({
-      where: { id: projectId },
-      select: { isSecurityProject: true },
-    })
     if (!row?.isSecurityProject) return true
     if (actorContext.actor.actorType !== 'user') return false
     const uoaIdentity = actorContext.actionContext.uoaIdentity
@@ -230,10 +235,12 @@ export const createRequestHelpers = (
     actorContext: AuthorizedActionContext,
     projectId: string,
   ): Promise<boolean> => {
-    if (!(await isProjectAccessibleToUser(prisma, projectViewer(actorContext), projectId))) {
-      return false
-    }
-    return hasVerifiedSecurityProjectKyc(actorContext, projectId)
+    const [accessible, row] = await Promise.all([
+      isProjectAccessibleToUser(prisma, projectViewer(actorContext), projectId),
+      prisma.project.findUnique({ where: { id: projectId }, select: { isSecurityProject: true } }),
+    ])
+    if (!accessible) return false
+    return verifySecurityProjectKycRow(actorContext, row)
   }
 
   // Who may change a project — rename, members, lifecycle, boards, fields,
@@ -244,10 +251,12 @@ export const createRequestHelpers = (
     actorContext: AuthorizedActionContext,
     projectId: string,
   ): Promise<boolean> => {
-    if (!(await canModifyProject(prisma, projectViewer(actorContext), projectId))) {
-      return false
-    }
-    return hasVerifiedSecurityProjectKyc(actorContext, projectId)
+    const [modifiable, row] = await Promise.all([
+      canModifyProject(prisma, projectViewer(actorContext), projectId),
+      prisma.project.findUnique({ where: { id: projectId }, select: { isSecurityProject: true } }),
+    ])
+    if (!modifiable) return false
+    return verifySecurityProjectKycRow(actorContext, row)
   }
 
   // Every project of the selected team for owners and admins, otherwise the

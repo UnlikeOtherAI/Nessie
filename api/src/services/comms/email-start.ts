@@ -5,14 +5,17 @@ import type { UoaIdentityDirectory } from '../uoa-identity-directory.js'
 import type { PrismaClient } from '@prisma/client'
 import type { FileService } from '@nessie/runtime'
 import { CommsEmailStartInputSchema, type AuthorizedActionContext } from '@nessie/schemas'
-import { CommsMailboxReplyError, startCommsEmailConversation, type ConnectedMailDeps } from '@nessie/team-admin'
+import {
+  CommsMailboxReplyError, signaturePersonName, startCommsEmailConversation,
+  type ConnectedMailDeps, type LivePersonDisplayResolver,
+} from '@nessie/team-admin'
 import type { z } from 'zod'
 import { maySendFromCommsEndpoint } from './channel-sender.js'
 import { CommsReplyFilesError, loadCommsReplyFiles } from './reply-files.js'
 
 /** A person's first email to a customer, as the signed-in person: their session decides their standing. */
 export const startHumanEmailConversation = async (deps: {
-  uoaIdentityDirectory?: UoaIdentityDirectory;
+  uoaIdentityDirectory?: UoaIdentityDirectory; personDisplays?: LivePersonDisplayResolver;
   prisma: PrismaClient; encryptionSecret: ConnectedMailDeps['encryptionSecret']; threadTokenSecret: string;
   fileService: FileService; publicAssetUrl?: string | null; sendMailbox?: ConnectedMailDeps['sendMailbox']
 }, actor: AuthorizedActionContext, input: z.infer<typeof CommsEmailStartInputSchema>, person?: EmailMediaPerson
@@ -38,5 +41,6 @@ export const startHumanEmailConversation = async (deps: {
     authorize: () => maySendFromCommsEndpoint(deps.prisma, actor, endpoint, deps.uoaIdentityDirectory),
   }, { encryptionSecret: deps.encryptionSecret, files: deps.fileService, threadTokenSecret: deps.threadTokenSecret,
     sendMailbox: deps.sendMailbox, emailDocumentLinks: createApiEmailDocumentLinks(),
-    emailMediaAuthority: emailPictureAuthorityForPerson(deps.prisma, actor, teamId) })
+    emailMediaAuthority: emailPictureAuthorityForPerson(deps.prisma, actor, teamId),
+    signaturePersonName: signaturePersonName(deps.prisma, actor, deps.personDisplays) })
 }

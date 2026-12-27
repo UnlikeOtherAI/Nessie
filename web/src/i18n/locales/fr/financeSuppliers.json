@@ -14,7 +14,7 @@
   "before": {
     "title": "Avant de commencer",
     "text": [
-      "Ajouter des fournisseurs et enregistrer des factures nécessite le rôle <strong>Comptable</strong>. Pour enregistrer un paiement, il vous faut un compte dans la devise de la facture : voir le <financeCash>livre de trésorerie</financeCash>. Si votre équipe compte plusieurs entreprises, vous voyez l’entreprise par défaut."
+      "L’ajout de fournisseurs et l’enregistrement de factures fournisseurs demandent le rôle <strong>Comptable</strong>. Pour enregistrer un paiement, il vous faut un compte dans la devise de la facture : voir le <financeCash>livre de caisse</financeCash>. Si votre équipe a plusieurs entreprises, vous voyez les fournisseurs de celle que vous avez choisie dans l’aperçu Finance."
     ]
   },
   "suppliers": {

@@ -236,6 +236,18 @@
       "caption": "Fólk ákveður hver má nota tölvuna; Umboðsmenn ákveður hvaða umboðsmenn."
     }
   },
+  "standingRules": {
+    "title": "Setja varanlega reglu úr athugasemd á verkbeiðni",
+    "text": [
+      "Þegar þú biður fulltrúa í athugasemd á verkbeiðni um að fylgja reglu héðan í frá getur hann vistað orðalag þitt fyrir allt verkefnið. Hver síðari keyrsla verkbeiðnar í verkefninu fær regluna sjálfkrafa og hver ný forritunarlota sem hefst á eftir fær hana í verkefnalýsingu sinni."
+    ],
+    "items": [
+      "<strong>Hver má setja reglu:</strong> aðeins sá sem hefur heimild til að breyta töflu verkefnisins og sendir nýja athugasemd á viðkomandi verkbeiðni á meðan vinna fulltrúans er enn í gangi. Breyttar athugasemdir, athugasemdir fulltrúa, samstilltar athugasemdir frá ytri töflum og athugasemdir með API-lykli eru aldrei vistaðar.",
+      "<strong>Hvað er geymt:</strong> Nessie vistar eigið orðalag þitt orðrétt á upprunalegu tungumáli — alla athugasemdina allt að 500 stöfum, eða alla viðeigandi málsgrein og tengdar línur úr lengri athugasemd. Athugasemdum með tilvitnunum, kóðablokkum eða greindum leyndarmálum er hafnað; skrifaðu regluna skýrt í stutta sérstaka athugasemd.",
+      "<strong>Verkefnismörk og útskipting:</strong> hvert verkefni geymir allt að 10 virkar reglur innan sameiginlegs 5.500 stafa afhendingarmarks svo hver vistuð regla sé alltaf lesin. Ef ný regla færi yfir annaðhvort markið — eða þú vilt breyta eldri reglu — telur fulltrúinn upp núverandi reglur og spyr hverri eigi að skipta út. Að nefna hana tekur gömlu regluna úr gildi og vistar þá nýju í einu skrefi; endurtekning á reglu sem þegar er vistuð breytir engu.",
+      "<strong>Lotur sem eru þegar í gangi:</strong> forritunarlotur sem hófust áður en reglan var sett taka hana ekki upp sjálfar. Fulltrúinn áframsendir hana strax til lotu núverandi verkbeiðnar og til lota annarra virkra verkbeiðna þegar hann athugar þær næst."
+    ]
+  },
   "unattended": {
     "title": "Láttu umboðsmenn vinna verkefni meðan þú ert fjarri",
     "text": [

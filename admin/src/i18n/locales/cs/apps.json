@@ -400,7 +400,7 @@
     "items": {
       "google-workspace": {
         "name": "Google Workspace",
-        "description": "Gmail, Google Kalendář a Meet pro vás nebo celou společnost."
+        "description": "Gmail, Kalendář, Meet, Kontakty, Disk, Dokumenty, Tabulky a Prezentace z vašeho vlastního účtu Google."
       },
       "microsoft-365": {
         "name": "Microsoft 365",

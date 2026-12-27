@@ -84,7 +84,7 @@ internal fun FinanceDownload(session: PageSession, label: String, name: String, 
     val files = LocalFinanceFiles.current
     NessieSection {
         NessieListRow(label, subtitle = name, accessory = NessieRowAccessory.Chevron,
-            onClick = { if (current() && !files.busy) files.save("$FINANCE_API/$path", name) })
+            onClick = { if (current() && !files.busy) files.save(session.booked("$FINANCE_API/$path"), name) })
     }
 }
 
@@ -163,7 +163,7 @@ private fun MonthPackage(session: PageSession, period: FinanceMonth, payroll: Bo
                 NessieOption(it, if (it == "internal") session.reportText("internalPackage")
                     else Locale.Builder().setRegion(region).build().getDisplayCountry(session.copy.locale))
             })
-        }
+        } else NessieNotice(session.reportText("noCountryPackage"))
         NessieNotice(session.reportText(if (query.isEmpty()) "payrollSeparate" else "payrollIncluded"))
         NessieNotice(session.reportText("accountantCoverage"))
     }

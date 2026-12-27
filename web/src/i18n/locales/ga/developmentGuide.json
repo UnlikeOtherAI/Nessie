@@ -236,6 +236,18 @@
       "caption": "Cinneann Daoine cé a fhéadfaidh an ríomhaire a úsáid; cinneann Gníomhairí cé na gníomhairí."
     }
   },
+  "standingRules": {
+    "title": "Socraigh riail bhuan ó thrácht ar thicéad",
+    "text": [
+      "Nuair a iarrann tú ar ghníomhaire i dtrácht ticéid riail a leanúint as seo amach, is féidir leis do chuid focal a shábháil don tionscadal ar fad. Faigheann gach rith ticéid ina dhiaidh sin ar an tionscadal an riail go huathoibríoch, agus faigheann gach seisiún códaithe nua a thosaíonn ina dhiaidh í ina threoracha."
+    ],
+    "items": [
+      "<strong>Cé a fhéadfaidh riail a shocrú:</strong> duine amháin a bhfuil cead aige clár an tionscadail a chur in eagar, ag postáil tráchta nua ar an ticéad sin fad atá obair an ghníomhaire fós ar siúl. Ní shábháiltear riamh tráchtanna curtha in eagar, tráchtanna gníomhaire, tráchtanna sioncronaithe ó chláir sheachtracha ná tráchtanna eochair API.",
+      "<strong>Cad a choinnítear:</strong> Sábhálann Nessie d’fhoclaíocht féin focal ar fhocal ina teanga féin — an trácht iomlán suas le 500 carachtar, nó an t-alt iomlán ábhartha agus na línte ceangailte leis ó thrácht níos faide. Diúltaítear do thráchtanna le sleachta, bloic chóid nó rúin a aimsítear; scríobh an riail go glan i dtrácht gairid ar leith.",
+      "<strong>Teorainn tionscadail agus athsholáthar:</strong> coinníonn gach tionscadal suas le 10 riail ghníomhach laistigh de bhuiséad seachadta comhroinnte 5,500 carachtar ionas go léitear gach riail shábháilte i gcónaí. Má sháródh riail nua ceachtar teorainn — nó más mian leat riail níos luaithe a athrú — liostaíonn an gníomhaire na rialacha reatha agus fiafraíonn sé cé acu ceann le hathsholáthar. Trí í a ainmniú scoirtear an tseanriail agus sábháiltear an ceann nua in aon chéim amháin; ní athraíonn athrá rialach atá coinnithe cheana faic.",
+      "<strong>Seisiúin atá ar siúl cheana:</strong> ní phiocann seisiúin chódaithe a thosaigh sular shocraigh tú an riail suas í leo féin. Cuireann an gníomhaire ar aghaidh í chuig seisiún an ticéid reatha láithreach, agus chuig seisiúin na dticéad gníomhach eile an chéad uair eile a sheiceálann sé iad."
+    ]
+  },
   "unattended": {
     "title": "Lig do ghníomhairí ticeadáin a oibriú nuair a bheidh tú as láthair",
     "text": [

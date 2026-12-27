@@ -21,6 +21,8 @@ import works.nessie.ui.*
 @Composable
 internal fun rememberAgentVoiceAction(
     session: PageSession, route: ConversationRoute, agent: JSONObject?, actions: PageActions,
+    /** The Personal Assistant's own conversation; any other agent takes a voice call. */
+    yourAssistant: Boolean,
 ): NessieMenuItem? {
     val t = session.copy
     val context = LocalContext.current.applicationContext
@@ -36,7 +38,8 @@ internal fun rememberAgentVoiceAction(
         }
     }
     if (agent == null || agent.id.isBlank() || route.thread.isBlank()) return null
-    return NessieMenuItem(t("conversation.voiceCall"), NessieIconName.Phone,
+    // The web and iPhone header's two names (`header.callAssistant`, `header.voiceCall`).
+    return NessieMenuItem(t(if (yourAssistant) "Call your assistant" else "conversation.voiceCall"), NessieIconName.Phone,
         enabled = current == null && actions.busy == null) { permission.launch(Manifest.permission.RECORD_AUDIO) }
 }
 

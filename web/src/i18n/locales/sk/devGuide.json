@@ -25,7 +25,7 @@
     "title": "Čo je T3 Code",
     "intro": "T3 Code je aplikácia s otvoreným zdrojovým kódom, ktorá na vlastnom stroji vývojára spúšťa programovacích agentov, ako sú Claude Code a Codex. Každá časť práce beží ako vlákno: konverzácia s programovacím agentom v jednom priečinku projektu. T3 Code má desktopové, webové a mobilné aplikácie, takže vývojár môže svoje vlákna sledovať a odpovedať na ne odkiaľkoľvek.",
     "items": [
-      "Agent CTO skontroluje prácu po skončení ťahu alebo po najmenej 15 minútach nečinnosti. Na technické otázky môže odpovedať, ak odpoveď vyplýva zo zadania. Schválenia a zadávanie dôverných údajov vybavíte osobne v T3 Code.",
+      "Agent CTO skontroluje prácu po skončení ťahu alebo po najmenej 15 minútach nečinnosti. Na technické otázky môže odpovedať, ak odpoveď vyplýva zo zadania. Schválenia a zadávanie dôverných údajov vybavíte osobne v T3 Code. Ak pull request zlúčite sami, Nessie požiada agenta, aby overil, či zlúčená zmena zodpovedá zadaniu v tikete. O výdavkoch a zmenách zadania rozhodujete vy.",
       "<strong>Každý vývojár si ho sám nainštaluje a prihlási sa.</strong> Nessie neinštaluje T3 Code, neobsahuje z neho nič a nenahrádza ho.",
       "<strong>Nessie sa k nemu pripája zvonka ako aplikácia</strong>, a len keď sa tak vývojár rozhodne. Vývojár pripojenie schváli v T3 Code a tam ho môže aj odvolať.",
       "<strong>Vlákno, ktoré Nessie spustí pre tiket, je obyčajné vlákno T3 Code.</strong> Zobrazuje sa v aplikáciách samotného T3 Code vedľa ostatných vlákien vývojára.",
@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev v aplikáciách pre telefóny",
-    "intro": "V telefónnych aplikáciách otvorte <strong>Viac</strong> a zvoľte <strong>Dev</strong>. Otvorí sa jeho ponuka (<strong>Práca</strong>, <strong>Stroje</strong>, <strong>Builderella</strong>, <strong>Zlyhávajúce CI</strong>, <strong>DeepTest</strong> a <strong>Predvoľby modelov</strong>, potom úlohy, ktoré potrebujú vašu pozornosť, a úlohy v riešení). Na ľubovoľnej obrazovke môžete potiahnuť nadol, aby ste ju znova načítali.",
+    "intro": "Aplikácie pre iPhone, iPad a Android ešte nie sú vydané: majú ich iba ľudia, ktorí dostali skúšobnú verziu. V nich otvorte <strong>Viac</strong> a vyberte <strong>Dev</strong>. Otvorí sa jej ponuka (<strong>Práca</strong>, <strong>Stroje</strong>, <strong>Builderella</strong>, <strong>Zlyhávajúce CI</strong>, <strong>DeepTest</strong> a <strong>Predvoľby modelov</strong>, potom tikety, ktoré čakajú na vás, a tikety vo vykonávaní). Na ktoromkoľvek obrazovke ju môžete znovu zobraziť potiahnutím nadol.",
     "items": [
       "<strong>Práca</strong>: prepínajte medzi <strong>Prebieha</strong> a <strong>Hotové</strong> a otvorte tiket.",
       "Tiket: prečítajte si jeho štádium, jeho programátorské relácie a <strong>Čo sa stalo</strong> a v časti <strong>Kde beží</strong> vyberte platformu alebo stroj. Keď na vás čaká relácia, stlačte <strong>Odpovedať v T3 Code</strong>.",

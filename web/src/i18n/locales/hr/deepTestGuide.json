@@ -37,14 +37,14 @@
     ],
     "steps": [
       "Odaberite <strong>Novi projekt</strong>. Prozor za novi projekt otvara se na <strong>Gdje je kod?</strong>",
-      "Ostavite odabrano <strong>Drugi Git poslužitelj</strong>. Radi s bilo kojim repozitorijem kojem možete pristupiti uz adresu i token, uključujući repozitorije na GitHubu i GitLabu. Opcije GitHuba i GitLaba kažu da nijedan račun nije povezan.",
+      "Odaberite gdje je repozitorij: <strong>GitHub</strong>, <strong>GitLab</strong> ili <strong>Drugi Git poslužitelj</strong>. Sva tri čitaju se jednako: adresom i tokenom.",
       "Upišite <strong>Adresu repozitorija</strong> (adresu s koje biste klonirali), <strong>Token za pristup samo za čitanje</strong> koji može čitati samo taj repozitorij i <strong>Granu</strong>. Odaberite <strong>Nastavi</strong>.",
       "Označite izjavu da vaša organizacija posjeduje repozitorij ili ima pisanu dozvolu vlasnika za njegovo testiranje. Uz nju se bilježe vaše potvrđeno ime i datum. Odaberite <strong>Nastavi</strong>.",
       "Dajte projektu <strong>Naziv projekta</strong>, dodajte <strong>Osobe koje ga mogu otvoriti</strong> i odaberite <strong>Stvori projekt</strong>.",
       "Odaberite <strong>Otvori projekt</strong>."
     ],
     "after": [
-      "Stvaranje projekta također pokušava pokrenuti njegov prvi pregled. Ako projekt i dalje kaže <strong>Još nije pregledano</strong>, odaberite <strong>Pokreni pregled</strong>."
+      "Stvaranjem projekta pokreće se i prvi pregled. Ako zadnji korak kaže da pregled nije mogao početi, otvorite projekt i odaberite gumb koji navodi: <strong>Pokreni pregled</strong> ili <strong>Pregledaj ponovno</strong>."
     ]
   },
   "review": {
@@ -59,11 +59,39 @@
       "Početna stranica DeepTesta ima karticu <strong>Projekti</strong> koja navodi svaki sigurnosni projekt s njegovim zadnjim pregledom, koliko je repozitorija provjereno i otvorenim nalazima."
     ]
   },
+  "tracks": {
+    "title": "Odaberite što se pregledava",
+    "text": [
+      "Pregled istodobno izvodi do tri smjera. Birate ih kad izrađujete projekt ili pokrećete pregled."
+    ],
+    "steps": [
+      "Odaberite <strong>Pokreni pregled</strong> ili <strong>Pregledaj ponovno</strong>, označite smjerove pod <strong>Smjerovi pregleda</strong> i pokrenite pregled.",
+      "Da provjerite samo promjene, odaberite <strong>Djelomični pregled</strong> i unesite commit ili granu za usporedbu.",
+      "Svaki smjer ima svoju karticu s napretkom i nalazima. <strong>Pauziraj</strong>, <strong>Nastavi</strong>, <strong>Pokušaj ponovno</strong> i <strong>Odustani</strong> vrijede samo za taj smjer."
+    ],
+    "terms": [
+      {
+        "term": "Sigurnosni pregled",
+        "meaning": "Čita kod u potrazi za slabostima i provjerama koje nedostaju."
+      },
+      {
+        "term": "Arhitektura",
+        "meaning": "Čita kako se dijelovi sustava uklapaju i što o čemu ovisi."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Napada sustav u radu da vidi što popušta. Radi samo ondje gdje je DeepTest za to postavljen i samo protiv ciljeva koje pokrivaju odobrena pravila. Inače smjer ne uspije i kaže zašto."
+      }
+    ],
+    "after": [
+      "Dok stranica prikazuje <strong>Uživo</strong>, napredak i novi nalazi pojavljuju se odmah. Smjerovi, napredak uživo i izvješća zasad su samo u web-aplikaciji."
+    ]
+  },
   "findings": {
     "title": "Čitajte nalaze",
     "steps": [
       "Otvorite projekt i odaberite <strong>Nalazi</strong>. Svaki redak ima ozbiljnost, nalaz, koliko je DeepTest siguran i njegov zadatak.",
-      "Odaberite nalaz. Stranica počinje s onim što nije u redu, zatim <strong>Gdje</strong>, <strong>Pronađeno</strong> i <strong>Prekršeno pravilo</strong>.",
+      "Odaberite nalaz. Stranica počinje opisom što nije u redu, zatim <strong>Gdje</strong>, <strong>Popraviti do</strong>, <strong>Pronađeno</strong> i <strong>Prekršeno pravilo</strong>.",
       "Pročitajte <strong>Što je DeepTest pronašao</strong> i <strong>Dokaze</strong>, kod na kojem se nalaz temelji. Piše održava li se kod u skladu s pregledanim commitom ili se nije mogao usporediti s njim.",
       "Pročitajte <strong>Zašto je važno</strong> i <strong>Kako to popraviti</strong>.",
       "Provjerite <strong>Drugo mišljenje</strong>. Nalazi ispod Visoke ozbiljnosti ne šalju se drugom recenzentu."
@@ -71,19 +99,19 @@
     "terms": [
       {
         "term": "Kritično",
-        "meaning": "Bilo tko to sada može iskoristiti da dođe do podataka ili novca."
+        "meaning": "Svatko ga sada može iskoristiti za pristup podacima ili novcu. Popravite u roku od 48 sati."
       },
       {
         "term": "Visoka",
-        "meaning": "Ozbiljna slabost koja zahtijeva neki pristup ili vještinu da se iskoristi."
+        "meaning": "Ozbiljna slabost čije iskorištavanje traži neki pristup ili vještinu. Popravite u roku od 7 dana."
       },
       {
         "term": "Srednja",
-        "meaning": "Ograničena šteta ili teško dostupno."
+        "meaning": "Ograničena šteta ili je teško doći do nje. Popravite u roku od 30 dana."
       },
       {
         "term": "Niska",
-        "meaning": "Slabi zaštitu, ali ne otvara put unutra."
+        "meaning": "Slabi zaštitu, ali ne otvara put unutra. Popravite do sljedećeg tromjesečja."
       },
       {
         "term": "Potvrđeno",
@@ -110,7 +138,7 @@
       "Kasnije odaberite <strong>Otvori zadatak</strong> na istom nalazu da se vratite na njega."
     ],
     "after": [
-      "Stupac zadatka prikazuje <strong>Za napraviti</strong>, <strong>U tijeku</strong> ili <strong>Popravljeno, nije ponovno provjereno</strong>."
+      "Stupac zadataka prikazuje <strong>Nema zadatka još</strong> dok se ne stvori, a poslije <strong>Za napraviti</strong>, <strong>U tijeku</strong> ili <strong>Popravljeno, nije ponovno provjereno</strong>."
     ]
   },
   "coverage": {
@@ -120,6 +148,17 @@
       "Pročitajte <strong>Datoteke</strong>. <strong>Provjerene</strong> datoteke su izvorne datoteke na koje je primijenjeno svako pravilo, <strong>Pročitano radi konteksta</strong> obuhvaća konfiguraciju, dokumentaciju i testove, a <strong>Izostavljeno</strong> obuhvaća ovisnosti, generirani kod, slike i druge datoteke bez ičega za pregled.",
       "Pročitajte <strong>Pravila</strong>. Za svako pravilo prikazuje mjesta provjerena, prošla, neuspjela i neodlučena.",
       "Pročitajte <strong>Što vam ovaj pregled ne može reći</strong> prije nego čisti rezultat smatrate dokazom."
+    ]
+  },
+  "reports": {
+    "title": "Izradite izvješće",
+    "steps": [
+      "Otvorite projekt i odaberite <strong>Izvješća</strong>. DeepTest izradi HTML i JSON izvješće svaki put kad smjer završi.",
+      "Za još jedno odaberite smjer i oblik (HTML, JSON, Markdown ili PDF), a zatim <strong>Izradi izvješće</strong>.",
+      "Kad piše <strong>Spremno</strong>, odaberite <strong>Prikaži</strong> da ga pročitate ili <strong>Preuzmi</strong> da ga spremite. PDF se može samo preuzeti."
+    ],
+    "after": [
+      "Izvješće navodi iste slabe točke kao i nalazi, zato ga dijelite jednako oprezno."
     ]
   },
   "people": {
@@ -150,12 +189,16 @@
         "meaning": "Pregled je u tijeku."
       },
       {
+        "term": "Pauzirano",
+        "meaning": "Netko je pauzirao pregled. <strong>Nastavi</strong> ga nastavlja."
+      },
+      {
         "term": "Završeno",
         "meaning": "Zadnji pregled je završen."
       },
       {
         "term": "Čeka vas",
-        "meaning": "Pregled je stao i treba nešto od vas, primjerice novi pristup repozitoriju."
+        "meaning": "Neke provjere nisu se mogle dovršiti. <strong>Pokušaj ponovno</strong> ih ponavlja."
       },
       {
         "term": "Zaustavljeno",

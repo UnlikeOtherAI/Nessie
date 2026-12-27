@@ -3,7 +3,7 @@
   "title": "Zpětná vazba",
   "compose": {
     "heading": "Odeslat zpětnou vazbu",
-    "description": "Napište nám, co funguje a co ne. Vaše zpětná vazba se uloží jako úkol na GitHubu.",
+    "description": "Napište nám, co funguje a co ne. Váš název a podrobnosti se odešlou jako veřejný problém na GitHubu bez vašeho jména a e-mailové adresy. Nevkládejte nic soukromého. Přiložený soubor zůstane v Nessie.",
     "title": "Název",
     "titlePlaceholder": "Stručné shrnutí",
     "details": "Podrobnosti",

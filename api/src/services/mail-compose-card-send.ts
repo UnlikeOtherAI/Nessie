@@ -10,6 +10,7 @@ import { ImapError, normalizeMessageId, readMailboxMessage } from '@nessie/agent
 import {
   composeDraftForUser, ConnectedMailError, GmailDraftError, listConnectedMailAccounts,
   mailboxDialOptions, mailboxEndpointsFor, mailboxForActor, sendConnectedMailboxMail, sendDraftForUser,
+  signaturePersonName,
   type ConnectedMailDeps,
 } from '@nessie/team-admin'
 import type { LoadedAgentCard } from './agent-cards.js'
@@ -31,6 +32,7 @@ const recipients = (value: unknown): string[] => typeof value === 'string'
 /** Human authority is for the submitted form, with immutable server account/reply references. */
 export const sendMailComposeCard = async (
   deps: Pick<RouteDeps, 'prisma' | 'encryptionKeyRing' | 'fileService' | 'realtimeHub' | 'buildChannelRealtimeScopes'>
+    & Partial<Pick<RouteDeps, 'personDisplays'>>
     & { authSecret?: string; config?: RouteDeps['config'] },
   card: LoadedAgentCard,
   actorContext: AuthorizedActionContext,
@@ -85,7 +87,8 @@ export const sendMailComposeCard = async (
   })
   const serviceDeps = { encryptionSecret: deps.encryptionKeyRing, files: deps.fileService,
     threadTokenSecret: deps.authSecret, emailDocumentLinks: createApiEmailDocumentLinks(),
-    emailMediaAuthority: emailPictureAuthorityForPerson(deps.prisma, actorContext, actor.teamId), ...transport }
+    emailMediaAuthority: emailPictureAuthorityForPerson(deps.prisma, actorContext, actor.teamId),
+    signaturePersonName: signaturePersonName(deps.prisma, actorContext, deps.personDisplays), ...transport }
   if (record.data.source === 'mailbox') {
     const connection = await mailboxForActor(deps.prisma, actor, record.data.accountId)
     if (record.data.inReplyToUid) {

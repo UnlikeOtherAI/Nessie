@@ -129,6 +129,7 @@ export const clientsSendTools = (): McpToolDefinition[] => [
       const sent = await clientsCall(() => sendHumanCommsReply(
         {
           ...clients.send, prisma: context.prisma, publicAssetUrl: clients.outbox?.publicAssetUrl,
+          personDisplays: context.personDisplays,
           uoaIdentityDirectory: clients.outbox?.uoaIdentityDirectory,
           assuranceResolver: clients.outbox?.uoaAssuranceResolver,
           ...(clients.outbox ? { realtime: clients.outbox } : {}),
@@ -179,6 +180,7 @@ export const clientsSendTools = (): McpToolDefinition[] => [
           {
             encryptionSecret: clients.send.encryptionSecret,
             fileService: clients.send.fileService,
+            personDisplays: context.personDisplays,
             prisma: context.prisma,
             publicAssetUrl: clients.outbox?.publicAssetUrl,
             sendMailbox: clients.outbox?.sendMailbox,

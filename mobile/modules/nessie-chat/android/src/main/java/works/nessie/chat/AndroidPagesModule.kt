@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.unit.dp
 import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.modules.Module
@@ -38,9 +39,28 @@ class AndroidPagesModule : Module() {
 
     override fun definition() = ModuleDefinition {
         Name("NessieAndroidPages")
+        Events("onMemoryTrim")
         OnCreate {
             appContext.reactContext?.let { context ->
+                AndroidMemoryReclaimer.register(context) { level ->
+                    sendEvent("onMemoryTrim", mapOf("level" to level))
+                }
                 appContext.backgroundCoroutineScope.launch(Dispatchers.IO) { EarlierBuilds.forget(context) }
+            }
+        }
+        OnDestroy { AndroidMemoryReclaimer.unregister() }
+        Function("isLowRamDevice") {
+            appContext.reactContext?.let(AndroidMemoryReclaimer::isLowMemoryDevice) ?: false
+        }
+        Function("readHelpNamespace") { locale: String, namespace: String ->
+            if (locale !in PageCopy.languages || !namespace.matches(Regex("^[A-Za-z0-9_-]{1,64}$"))) {
+                null
+            } else {
+                appContext.reactContext?.applicationContext?.assets?.let { assets ->
+                    runCatching {
+                        assets.open("help/$locale/$namespace.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+                    }.getOrNull()
+                }
             }
         }
         Function("returning") { origin: String -> returning(origin) }
@@ -152,6 +172,7 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
 
     init {
         val page = ComposeView(context)
+        page.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
         addView(page, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         page.setContent {
             val id = owner ?: return@setContent

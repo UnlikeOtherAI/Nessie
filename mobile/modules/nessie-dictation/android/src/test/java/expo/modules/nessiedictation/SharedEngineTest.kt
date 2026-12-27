@@ -42,6 +42,25 @@ class SharedEngineTest {
         assertEquals(listOf(true, false), ready)
     }
 
+    @Test fun evictDropsRecognizerWithoutRevokingReady() {
+        val released = AtomicInteger(); val ready = mutableListOf<Boolean>()
+        val engine = SharedEngine(
+            prepare = {
+                object : Recognizer {
+                    override fun transcribe(samples: FloatArray) = "ok"
+                    override fun release() { released.incrementAndGet() }
+                }
+            },
+            ready = { _, value -> ready += value },
+        )
+        engine.load(folder.root)
+        assertTrue(engine.loaded)
+        engine.evict()
+        assertFalse(engine.loaded)
+        assertEquals(1, released.get())
+        assertEquals(listOf(true), ready)
+    }
+
     @Test fun pcmIsScaledToUnitFloats() {
         var seen = FloatArray(0)
         val engine = SharedEngine({ object : Recognizer {

@@ -6,8 +6,7 @@ import { FinanceConversionPreviewSchema, FinanceConversionRequestSchema, Finance
 import { sendApiError } from '../lib/api.js'
 import {
   FinanceEntityError,
-  extractFinanceEntityQuery,
-  readFinanceEntityRef,
+  readFinanceEntityQuery,
 } from '../services/finance-entities/scope.js'
 import { previewFinanceConversion, readFinanceReporting, saveFinanceReporting } from '../services/finance-reporting/service.js'
 import { createFinanceNativeRouteBoundary, financeNativeTransportOutput as output,
@@ -17,13 +16,6 @@ import type { RouteDeps } from './types.js'
 const base = '/api/v1/finance/cash/preferences'
 const empty = z.object({}).strict()
 
-const readQueryAndEntity = (request: {
-  query?: unknown
-  headers: Record<string, string | string[] | undefined>
-}) => {
-  const { entityRef, rest } = extractFinanceEntityQuery(request.query)
-  return { entityRef: entityRef ?? readFinanceEntityRef(request), query: rest }
-}
 
 const mapEntityError = (reply: Parameters<typeof sendApiError>[0], error: unknown) => {
   if (error instanceof FinanceEntityError) {
@@ -45,7 +37,7 @@ const mapEntityError = (reply: Parameters<typeof sendApiError>[0], error: unknow
 export function registerFinanceReportingRoutes(app: FastifyInstance, deps: RouteDeps) {
   const run = createFinanceNativeRouteBoundary(deps)
   app.get(base, (request, reply) => run(request, reply, false, async actor => {
-    const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+    const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
     const query = parse(FinanceReportingQuerySchema, rawQuery, reply)
     if (!query) return
     try {
@@ -59,7 +51,7 @@ export function registerFinanceReportingRoutes(app: FastifyInstance, deps: Route
     } catch (error) { return mapEntityError(reply, error) }
   }))
   app.post(base, (request, reply) => run(request, reply, true, async actor => {
-    const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+    const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
     if (!parse(empty, rawQuery, reply)) return
     const input = parse(FinanceReportingRequestSchema, request.body, reply)
     if (!input) return
@@ -75,7 +67,7 @@ export function registerFinanceReportingRoutes(app: FastifyInstance, deps: Route
     } catch (error) { return mapEntityError(reply, error) }
   }))
   app.post(base + '/conversion', (request, reply) => run(request, reply, true, async actor => {
-    const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+    const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
     if (!parse(empty, rawQuery, reply)) return
     const input = parse(FinanceConversionRequestSchema, request.body, reply)
     if (!input) return

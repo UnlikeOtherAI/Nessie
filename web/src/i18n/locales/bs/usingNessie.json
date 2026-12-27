@@ -51,6 +51,7 @@
     "phoneApps": {
       "title": "Aplikacije za telefon",
       "items": [
+        "Aplikacije za iPhone, iPad i Android još nisu dostupne: samo osobe kojima je dat probni build imaju ih.",
         "Nakon ažuriranja na nove aplikacije za telefon svi se još jednom prijavljuju. Brisanje i ponovna instalacija aplikacije također vas odjavljuje.",
         "Jedan telefon prima do šest računa; dodajete ih i mijenjate u meniju računa. Odjavom se s telefona uklanjaju sačuvani podaci i obavijesti tog računa.",
         "Aplikacije čuvaju kopiju razgovora, projekata, tiketa, dokumenata, tabela, kontrolnih ploča, listi klijenata i Porodice, pa se ekrani otvaraju odmah, a zatim se osvježavaju.",
@@ -98,7 +99,7 @@
         },
         {
           "term": "Automatizacije",
-          "meaning": "Zakazani zadatak se zaustavlja, pokretanje toka rada ne uspijeva, serijski posao treba pažnju, izvor ploče prestaje da se sinhronizuje ili okidač tiketa treba pristup računaru."
+          "meaning": "Zakazani zadatak se zaustavlja, pokretanje radnog tijeka ne uspijeva, serijski posao zahtijeva pažnju ili izvor table prestaje da se sinhronizuje."
         },
         {
           "term": "Računari i kodiranje",
@@ -127,7 +128,7 @@
         "Pritisnite <strong>Pošalji povratne informacije</strong>."
       ],
       "text": [
-        "Povratne informacije se šalju kao GitHub issue koji nosi vaše ime i adresu e-pošte. Podrazumijevano idu u javni repozitorijum Nessie-ja, zato u njih ne pišite ništa privatno. Priložena datoteka se ne kopira tamo, kopira se samo njen naziv."
+        "Vaš naslov i detalji se šalju kao GitHub problem, podrazumijevano u Nessieovom javnom repozitorijumu, pa u njih ne pišite ništa privatno. Problem ne sadrži vaše ime, adresu e-pošte ili organizaciju. Priložena datoteka ostaje u Nessie-u; ni datoteka ni njen naziv se ne kopiraju na GitHub."
       ],
       "after": [
         "<strong>Vaše povratne informacije</strong> navodi šta ste poslali. <strong>Poslato na GitHub</strong> ima link <strong>Pogledaj issue</strong>. <strong>Evidentirano</strong> znači da je Nessie sačuvao bez otvaranja issue-a, a <strong>Slanje nije uspjelo</strong> znači da slanje nije uspjelo, iako je Nessie sačuvao vaš tekst."

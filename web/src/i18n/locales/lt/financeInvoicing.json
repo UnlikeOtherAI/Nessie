@@ -49,14 +49,15 @@
   "countryRules": {
     "title": "Ką apima šalių taisyklės",
     "text": [
-      "Išrašymo šalis seka įmonės subjektą. Nessie turi sąskaitų faktūrų taisykles 27 ES šalims ir Jungtinei Karalystei. Dokumento išrašymo ir tiekimo datos turi patekti į 2026 ar 2027 metus arba į 2026 metus, jei naudojate vieną iš dviejų senesnių, pažymėtų 2026, Jungtinės Karalystės ar Čekijos taisyklių rinkinių. Kai pasirenkate šalį, kortelė skyriuje <strong>Mokesčiai ir taisyklės</strong> rodo jos valiutą, standartinius ir lengvatinius PVM tarifus, PVM numerio formatą, įmonių registrą, kiek laiko reikia saugoti įrašus ir jos 2026 m. elektroninio sąskaitų faktūrų išrašymo padėtį."
+      "Išrašymo šalis seka verslo subjektą. Nessie turi sąskaitų taisykles 27 ES šalims ir Jungtinei Karalystei. Kiekvienas pasirinkimas skiltyje <strong>Dokumentų taisyklės</strong> rodo datas, kurioms jis galioja. Sąskaitos išrašymo ir tiekimo datos turi abi patekti į jas: ES ir JK taisyklėms — 2026 ir 2027 metai, o dviem senesniems JK ir Čekijos taisyklių rinkiniams — tik 2026 metai. Pasirinkus šalį, kortelė skiltyje <strong>Mokesčiai ir taisyklės</strong> rodo jos valiutą, standartinius ir lengvatinius PVM tarifus, PVM numerio formatą, įmonių registrą, kiek laiko reikia saugoti įrašus ir ar reikalinga elektroninė sąskaita.",
+      "Jei jūsų verslas vis dar naudoja senesnį JK ar Čekijos taisyklių rinkinį, pakeiskite jį prieš išrašydami sąskaitas už 2027 metus. Finansų administratorius atidaro <strong>Administravimas</strong> › <strong>Finansų nustatymai</strong> › <strong>Išdavėjas ir numeravimas</strong> › <strong>Mokesčiai ir taisyklės</strong>, skiltyje <strong>Dokumentų taisyklės</strong> pasirenka naujesnes taisykles ir spaudžia <strong>Išsaugoti išdavėjo duomenis</strong>. Pirmiausia paruoškite kreditines sąskaitas sąskaitoms, išrašytoms pagal senesnes taisykles. Kreditinei sąskaitai reikalingos tos taisyklės, pagal kurias buvo išrašyta jos sąskaita, o tos taisyklės nepadengia kreditinės sąskaitos, datuotos po 2026 m. gruodžio 31 d."
     ],
     "items": [
-      "Taisyklės apima standartines, lengvatines, nulinio tarifo ir neapmokestinamas sąskaitas, sąskaitas iš verslo, nesančio PVM mokėtoju, atvirkštinį apmokestinimą tarp ES verslų, eksportą už PVM taikymo srities ribų ir vietinį PVM perskaičiavimą sąskaitai užsienio valiuta.",
+      "ES ir JK taisyklės apima standartines, lengvatines ir nulinio tarifo sąskaitas, sąskaitas iš verslo, nesančio PVM mokėtoju, atvirkštinį apmokestinimą tarp ES verslų, eksportą, kuris nepatenka į PVM taikymo sritį, ir vietinį PVM perskaičiavimą sąskaitai užsienio valiuta. Senesnės JK ir Čekijos taisyklės apima tik vidaus sąskaitas standartiniu tarifu arba iš verslo, nesančio PVM mokėtoju. Atleistos tiekimo operacijos neapimamos.",
       "Parinktys, pažymėtos <strong>(nepalaikoma)</strong>, pavyzdžiui kasos apskaita, fiksuotasis tarifas, maržos schemos, PVM grupės, savarankiškas išrašymas ir Šiaurės Airija, negali būti naudojamos dokumentui išrašyti.",
       "Jungtinė Karalystė: standartinio tarifo PVM taip pat reikia datuotos mokesčių momento taisyklės su įrodymais. Šis puslapis parodo, ar ji įrašyta, bet negali jos pridėti. Be jos negalite išrašyti standartinio tarifo UK sąskaitos.",
       "Čekija: asmenys, atsakingi už sandorį ir už buhalterinį įrašą, kiekvienas įrašo deklaraciją prieš dokumento išrašymą.",
-      "Kai šalis reikalauja struktūrizuotų elektroninių sąskaitų, kortelė tai nurodo. Prieš pasikliaudami PDF toje šalyje, patikrinkite tai."
+      "Kur šalis reikalauja struktūrizuotų elektroninių sąskaitų, kortelėje tai nurodoma ir Nessie negali paruošti sąskaitos kaip PDF. Vidaus sąskaitoms iš PVM mokėtojų verslų tai taikoma Vokietijai ir Slovakijai nuo 2027 m. sausio 1 d."
     ]
   },
   "drafts": {
@@ -118,7 +119,7 @@
       "Išrašytą kreditinę sąskaitą atidarykite skiltyje <strong>Finansai</strong> › <strong>Kreditinės sąskaitos</strong>. Kreditui panaudoti pasirinkite <strong>Priskirti sąskaitai</strong>, o jau grąžintai sumai įrašyti – <strong>Įrašyti pastebėtą grąžinimą</strong>."
     ],
     "after": [
-      "Kreditinės sąskaitos išrašymas, jos panaudojimas ir pinigų grąžinimas yra atskiri žingsniai. Nepriskirtas kreditas sąskaitos nepadengia, o grąžinimo įrašas jokių pinigų neperveda."
+      "Jei Nessie atmeta kreditinės sąskaitos datą, perskaitykite aukščiau esantį šalių taisyklių skyrių. Kreditinės sąskaitos išrašymas, jos panaudojimas ir pinigų grąžinimas yra atskiri veiksmai. Nepaskirtas kreditas nepadengia sąskaitos, o grąžinimo įrašas nesiunčia jokių pinigų."
     ]
   },
   "payments": {

@@ -7,6 +7,8 @@ await withPermissionDatabase('dev_t3', async ({ url }) => {
     'test/dev-work-routes.test.ts', 'test/dev-t3-local-session-http.test.ts'], env)
   pnpm(['--filter', '@nessie/executor-manage', 'exec', 'node', '--test', '--import', 'tsx',
     'test/dev-machines-postgres.test.ts', 'test/dev-ticket-usage-postgres.test.ts', 'test/executor-owner-pause.test.ts'], env)
-  pnpm(['--filter', '@nessie/worker', 'exec', 'node', '--test', '--import', 'tsx',
-    'test/db/dev-t3-threads.test.ts'], env)
+  pnpm(['--filter', '@nessie/worker', 'exec', 'node', '--test', '--test-concurrency=1', '--import', 'tsx',
+    'test/db/dev-t3-threads.test.ts', 'test/db/ticket-work-rules.test.ts', 'test/db/ticket-work-session-merge.test.ts',
+    'test/db/repository-feedback-routing.test.ts', 'test/db/ticket-merge-reconciliation.test.ts',
+    'test/repository-feedback.test.ts', 'test/dev-ticket-publisher.test.ts'], env)
 })

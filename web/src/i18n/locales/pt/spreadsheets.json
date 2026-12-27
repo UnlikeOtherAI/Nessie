@@ -40,7 +40,7 @@
         "Escolha <strong>Abrir como spreadsheet</strong>. O Nessie lê o ficheiro e abre uma nova spreadsheet na mesma pasta."
       ],
       "after": [
-        "O ficheiro original fica onde está, sem alterações. Isto é diferente de trazer um ficheiro do seu computador: essa ação cria logo uma spreadsheet. Para escolher um ficheiro para uma pasta, clique com o botão direito numa zona vazia da pasta e escolha <strong>A partir de um .xlsx, .csv ou .tsv</strong>.",
+        "O ficheiro original fica onde está, sem alterações. Isto é diferente de trazer um ficheiro do seu computador: isso cria logo uma folha de cálculo. Para escolher um ficheiro para uma pasta, clique com o botão direito numa parte vazia da pasta e escolha <strong>Importar folha de cálculo…</strong>.",
         "Precisa de poder editar a pasta. Um ficheiro .xls antigo tem a opção desativada: guarde-o como .xlsx e carregue esse."
       ]
     },

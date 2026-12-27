@@ -16,22 +16,14 @@ import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse,
 import { sendApiError } from '../lib/api.js'
 import {
   FinanceEntityError,
-  extractFinanceEntityQuery,
   financeBookKeyWhere,
-  readFinanceEntityRef,
+  readFinanceEntityQuery,
   resolveFinanceEntityKey,
   type FinanceEntityRef,
 } from '../services/finance-entities/scope.js'
 import type { RouteDeps } from './types.js'
 
 const Empty = z.object({}).strict()
-const readQueryAndEntity = (request: {
-  query?: unknown
-  headers: Record<string, string | string[] | undefined>
-}) => {
-  const { entityRef, rest } = extractFinanceEntityQuery(request.query)
-  return { entityRef: entityRef ?? readFinanceEntityRef(request), query: rest }
-}
 type Command = { key: string; ledgerId: string; contractVersion: 1 }
 export function verifiedFinanceMutation(action: FinanceNativeAction, command: Command, value: unknown) {
   const result = output(FinanceNativeMutationResultSchema, value)
@@ -52,7 +44,7 @@ export const registerFinanceNativeCommandRoutes = (app: FastifyInstance, deps: R
       entityRef?: FinanceEntityRef) => Promise<FinanceNativeMutationResult>) => {
     app.route({ method, url: Base + path,
       handler: (request, reply) => boundary(request, reply, true, async (actor, protect) => {
-      const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+      const { entityRef, query: rawQuery } = readFinanceEntityQuery(request)
       if (!parse(Empty, rawQuery, reply)) return undefined
       const command = parse(schema, request.body, reply)
       if (!command) return undefined

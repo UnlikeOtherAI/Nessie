@@ -31,7 +31,7 @@ struct NativeDeepCrmApproval: View {
     let resolver = env.approval["resolverId"].text
     guard !resolver.isEmpty, !NativeApprovalModel.sameID(resolver, env.api.userID),
       let people = try? await env.api.get("/api/v1/identity/users") else { return }
-    resolverName = people.items.first { NativeApprovalModel.sameID($0.id, resolver) }?["displayName"].text ?? ""
+    resolverName = NativeApprovalModel.personName(people, id: resolver)
   }
 
   var body: some View {

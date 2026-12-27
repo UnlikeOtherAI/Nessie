@@ -24,7 +24,7 @@
     "steps": [
       "Na vrhu stranice agenta pritisnite <strong>Otvori razgovor</strong>. Pošaljite ovo, a na mjesto gdje piše [your address] upišite svoju adresu: „Pošalji e-poruku na [your address] s naslovom Vaša narudžba za catering. Napiši da ćemo dostaviti 20 ručkova u petak u 12:00 i potpiši se u ime kavane.“",
       "Pričekajte karticu naslovljenu <strong>E-poruka za slanje</strong>. Pročitajte kome ide, naslov i poruku. Ništa još nije poslano.",
-      "Pritisnite <strong>Pošalji e-poštu</strong>. Kartica se zatvara, Menu writer nastavlja raditi i e-poruka stiže na vašu adresu."
+      "Pritisnite <strong>Pošalji e-poštu</strong>. Kartica se mijenja u <strong>Radnja odobrena</strong>, Menu writer nastavlja rad i e-poruka odlazi na vašu adresu."
     ],
     "after": [
       "Kartica na koju nitko ne odgovori istječe nakon 30 minuta i ništa se ne šalje."
@@ -34,13 +34,13 @@
     "title": "3. Odbijte jednu",
     "steps": [
       "U istom razgovoru pošaljite: „Pošalji e-poruku na istu adresu i reci da je dostava od sada besplatna.“ Pojavljuje se nova kartica <strong>E-poruka za slanje</strong>.",
-      "Pritisnite <strong>Odustani</strong>. Kartica se zatvara i e-poruka se ne šalje. Ako želite drugu poruku, recite Menu writeru što treba promijeniti."
+      "Pritisnite <strong>Odustani</strong>. Kartica se mijenja u <strong>Odbijeno</strong> i e-poruka se ne šalje. Da dobijete drugu poruku, recite agentu Menu writer što treba promijeniti."
     ]
   },
   "history": {
     "title": "4. Pronađite svoje odluke",
     "text": [
-      "Kartica ne ostaje u razgovoru nakon što odgovorite. Revizijski zapisnik čuva zapis."
+      "Kartica ostaje u razgovoru i kaže što je odlučeno. Na webu kaže i tko je odlučio te kada. Revizijski dnevnik čuva cijeli zapis."
     ],
     "steps": [
       "Otvorite <strong>Administracija</strong>, zatim <strong>Sigurnost</strong>, pa <strong>Revizijski zapisnik</strong>. Za to je potreban vlasnik ili administrator organizacije.",

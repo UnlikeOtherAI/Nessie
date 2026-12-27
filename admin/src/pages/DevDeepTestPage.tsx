@@ -5,7 +5,7 @@ import { useLocation, useParams } from 'react-router-dom'
 import { AskToSignDialog } from '../components/features/deep-test/AskToSignDialog'
 import { DeepTestAgreementPage } from '../components/features/deep-test/DeepTestAgreementPage'
 import { DeepTestHome } from '../components/features/deep-test/DeepTestHome'
-import { hasDeepTestAccess } from '../components/features/deep-test/deep-test-model'
+import { hasDeepTestAccess } from '../lib/deep-test-model'
 import {
   DEEP_TEST_AGREEMENT_PATH,
   DEEP_TEST_EXAMPLE_PATH,
@@ -51,8 +51,6 @@ const useBackTo = (parent: string): (() => void) => {
     else void openRoute(parent, { replace: true })
   }
 }
-
-const EMPTY_CONNECTED = { github: null, gitlab: null } as const
 
 /**
  * Dev › DeepTest backed by live UnlikeOtherAI Authenticator KYC/contracts and
@@ -194,17 +192,12 @@ export const DevDeepTestPage = () => {
       />
       {creating ? (
         <NewSecurityProjectDialog
-          connected={EMPTY_CONNECTED}
-          initialHost="git"
           onClose={() => setCreating(false)}
-          onConnectAccount={() => {
-            setCreating(false)
-            void openRoute('/admin/apps')
-          }}
           onCreate={async (created) => {
             try {
               const res = await createProject.mutateAsync(created)
-              return { ok: true as const, projectId: res.projectId }
+              const { investigationId, projectId, reviewStarted } = res
+              return { ok: true as const, investigationId, projectId, reviewStarted }
             } catch {
               return { ok: false as const }
             }

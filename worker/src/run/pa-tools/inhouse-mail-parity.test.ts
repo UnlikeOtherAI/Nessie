@@ -10,7 +10,6 @@ import {
   ChannelsInboxUnreadResponseSchema,
   parseOrganizationId,
 } from '@nessie/schemas'
-import type { FileService } from '@nessie/runtime'
 
 import { prepareLocalFixtureActor } from '../local-human-authority.fixture.js'
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
@@ -22,19 +21,14 @@ import {
   runChannelsMarkReadTool,
 } from './channels-inbox-tools.js'
 import {
-  CONFIRM_SHARED_FINANCE_ERROR,
   CONFIRM_SHARED_PROJECT_ERROR,
   runMailCreateTicketTool,
-  runMailSendToFinanceTool,
 } from './mail-bridge-tools.js'
+import {
+  ACCOUNT, AGENT, CHANNEL, ORGANIZATION, TEAM, USER, makeBridgeContext,
+} from './mail-bridge.fixture.js'
 
-const ORGANIZATION = '11111111-1111-4111-8111-111111111111'
-const USER = '22222222-2222-4222-8222-222222222222'
-const AGENT = '33333333-3333-4333-8333-333333333333'
-const CHANNEL = '44444444-4444-4444-8444-444444444444'
-const TEAM = '99999999-9999-4999-8999-999999999999'
 const PROJECT = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
-const ACCOUNT = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
 const THREAD = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc'
 
 const REQUIRED_WAVE3_TOOLS = [
@@ -98,57 +92,6 @@ test('runtime tool catalog includes all Wave 3 parity tools with valid summaries
   }
 })
 
-const makeBridgeContext = (prismaOverrides: Record<string, unknown> = {}) => {
-  const sink = createConsumedSourceSink()
-  sink.openRequestedReads({
-    messageId: 'message-1',
-    scopeKeys: new Set([`user:${USER}`]),
-    userId: USER,
-  })
-  const context = {
-    agentId: AGENT,
-    agentKind: 'personal_assistant',
-    atRestEncryptionKeyRing: { activeVersion: 'v1', keys: { v1: 'bridge-test-secret' } },
-    actorContext: {
-      actor: { actorId: USER, actorType: 'user', roles: [] },
-      actionContext: { effectiveUserId: USER, purpose: 'chat', requestId: 'test' },
-      tenant: { organizationId: parseOrganizationId(ORGANIZATION), teamId: TEAM },
-    },
-    channel: { id: CHANNEL, organizationId: parseOrganizationId(ORGANIZATION), owningTeamId: TEAM },
-    consumedSources: sink,
-    prisma: {
-      $queryRaw: async () => [],
-      organization: { findUnique: async () => ({ externalOrgId: null }) },
-      organizationMember: { findUnique: async () => ({ role: 'owner', deactivatedAt: null }) },
-      user: { findUnique: async () => ({ uoaSub: null }) },
-      team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
-      agent: { findUnique: async () => ({ visibility: 'team' }) },
-      teamMember: { findFirst: async () => ({ id: TEAM, role: 'member' }), findUnique: async () => ({ id: TEAM, role: 'member' }) },
-      commsConnection: {
-        findMany: async ({ where }: { where: Record<string, unknown> }) => {
-          if (where.provider !== 'google') return []
-          return [{
-            id: ACCOUNT,
-            provider: 'google',
-            status: 'active',
-            label: 'Personal Gmail',
-            externalUserId: 'alex@gmail.com',
-            ownerUserId: USER,
-            teamId: TEAM,
-            disabledCapabilities: [],
-            grantedScopes: ['https://www.googleapis.com/auth/gmail.readonly'],
-          }]
-        },
-      },
-      mailboxConnection: { findMany: async () => [] },
-      ...prismaOverrides,
-    },
-    run: { id: 'run-1', messageId: 'message-1', principalUserId: null, threadId: 'thread-1' },
-    toolCallId: null,
-  } as unknown as BuiltinToolRuntimeContext
-  return context
-}
-
 test('mail_create_ticket enforces Only you confirmation before creating a project ticket', async () => {
   let createdCount = 0
   const context = makeBridgeContext({
@@ -181,174 +124,6 @@ test('mail_create_ticket enforces Only you confirmation before creating a projec
     new RegExp(CONFIRM_SHARED_PROJECT_ERROR),
   )
   assert.equal(createdCount, 0)
-})
-
-test('mail_send_to_finance enforces Only you guard, MIME/magic-byte check, and creates a receipt', async () => {
-  const receiptCreates: unknown[] = []
-  const financeReceiptPolicy = async (query: { values: unknown[] }) =>
-      query.values.includes('finance_cash') && query.values.includes('create') ? [{
-        scope: 'team', scopeId: TEAM, resourceType: 'finance_cash', action: 'create', effect: 'allow',
-        actorType: 'user', actorId: USER, priority: 0, conditions: null,
-      }] : []
-  const context = makeBridgeContext({
-    $queryRaw: financeReceiptPolicy,
-    financeCashBook: {
-      upsert: async () => ({ id: 'book-1', currency: 'USD' }),
-    },
-    financeCashReceipt: {
-      findFirst: async () => null,
-      create: async ({ data }: { data: unknown }) => {
-        receiptCreates.push(data)
-        return { id: 'receipt-1', label: 'Hotel invoice' }
-      },
-    },
-    commsConnection: {
-      findFirst: async () => ({ id: ACCOUNT }),
-      findMany: async ({ where }: { where: Record<string, unknown> }) => {
-        if (where.provider !== 'google') return []
-        return [{
-          id: ACCOUNT,
-          provider: 'google',
-          status: 'active',
-          label: 'Personal Gmail',
-          externalUserId: 'alex@gmail.com',
-          ownerUserId: USER,
-          teamId: TEAM,
-          disabledCapabilities: [],
-          grantedScopes: ['https://www.googleapis.com/auth/gmail.readonly'],
-          credential: {
-            accessTokenCiphertext: null,
-            refreshTokenCiphertext: null,
-            expiresAt: null,
-            updatedAt: new Date(),
-          },
-        }]
-      },
-    },
-  })
-
-  await assert.rejects(
-    runMailSendToFinanceTool(context, {
-      source: 'gmail',
-      accountId: ACCOUNT,
-      threadId: 'thread-abc',
-      messageId: 'msg-1',
-      attachmentIndex: 0,
-    }),
-    new RegExp(CONFIRM_SHARED_FINANCE_ERROR),
-  )
-  assert.equal(receiptCreates.length, 0)
-
-  // Verify magic-byte refusal with confirmed flag when provider returns non-PDF bytes for PDF claim:
-  const { sealSecret, AT_REST_SECRET_PURPOSE } = await import('@nessie/comms-connect')
-  const gmailContext = makeBridgeContext({
-    $queryRaw: financeReceiptPolicy,
-    financeCashBook: {
-      upsert: async () => ({ id: 'book-1', currency: 'USD' }),
-    },
-    financeCashReceipt: {
-      findFirst: async () => null,
-      create: async ({ data }: { data: unknown }) => {
-        receiptCreates.push(data)
-        return { id: 'receipt-1', label: 'Hotel invoice' }
-      },
-    },
-    commsConnection: {
-      findFirst: async () => ({ id: ACCOUNT }),
-      findMany: async ({ where }: { where: Record<string, unknown> }) => {
-        if (where.provider !== 'google') return []
-        return [{
-          id: ACCOUNT,
-          provider: 'google',
-          status: 'active',
-          label: 'Personal Gmail',
-          externalUserId: 'alex@gmail.com',
-          ownerUserId: USER,
-          teamId: TEAM,
-          disabledCapabilities: [],
-          grantedScopes: ['https://www.googleapis.com/auth/gmail.readonly'],
-        }]
-      },
-      findUnique: async () => ({
-        id: ACCOUNT,
-        status: 'active',
-        provider: 'google',
-        organizationId: ORGANIZATION,
-        ownerUserId: USER,
-        teamId: TEAM,
-        disabledCapabilities: [],
-        grantedScopes: ['https://www.googleapis.com/auth/gmail.readonly'],
-        credential: {
-          accessTokenCiphertext: sealSecret(
-            { activeVersion: 'v1', keys: { v1: 'bridge-test-secret' } },
-            'gmail-token',
-            AT_REST_SECRET_PURPOSE.commsCredential,
-          ),
-          refreshTokenCiphertext: null,
-          expiresAt: new Date(Date.now() + 3_600_000),
-          updatedAt: new Date(),
-        },
-      }),
-      updateMany: async () => ({ count: 1 }),
-    },
-  })
-
-  const pdfBytes = Buffer.from('%PDF-1.7 invoice receipt content')
-  const fetchPdf: NonNullable<Parameters<typeof runMailSendToFinanceTool>[2]>['fetch'] = async (url: string) => {
-    const rawUrl = String(url)
-    const body = rawUrl.includes('/messages/msg-1/attachments/')
-      ? { data: pdfBytes.toString('base64url') }
-      : {
-        id: 'msg-1',
-        threadId: 'thread-abc',
-        internalDate: String(Date.now()),
-        labelIds: ['INBOX'],
-        payload: {
-          headers: [
-            { name: 'Subject', value: 'Hotel' },
-            { name: 'From', value: 'billing@hotel.example' },
-          ],
-          parts: [{
-            partId: '1',
-            filename: 'hotel.pdf',
-            mimeType: 'application/pdf',
-            body: { attachmentId: 'att-pdf-1', size: pdfBytes.byteLength },
-          }],
-        },
-      }
-    return { ok: true, status: 200, json: async () => body, text: async () => JSON.stringify(body) }
-  }
-
-  const files = {
-    store: async () => ({
-      attachment: {
-        id: 'att-file-1',
-        filename: 'hotel.pdf',
-        mime: 'application/pdf',
-        sizeBytes: BigInt(pdfBytes.byteLength),
-      },
-      bytesWritten: pdfBytes.byteLength,
-      contentDigest: 'abc123',
-    }),
-  } as unknown as FileService
-
-  const saved = await runMailSendToFinanceTool(
-    gmailContext,
-    {
-      source: 'gmail',
-      accountId: ACCOUNT,
-      threadId: 'thread-abc',
-      messageId: 'msg-1',
-      attachmentIndex: 0,
-      amount: '125.00',
-      note: 'Hotel invoice',
-      confirmSharedFinance: true,
-    },
-    { fetch: fetchPdf as never, files },
-  )
-  assert.equal(saved.toolName, 'mail_send_to_finance')
-  assert.match(saved.outputPreview, /\/finance\/cash\/receipts\/receipt-1/)
-  assert.equal(receiptCreates.length, 1)
 })
 
 test('channels_inbox_unread and channels_mark_read scope strictly to selected team and pass schema validation', async () => {

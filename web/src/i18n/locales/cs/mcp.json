@@ -479,7 +479,7 @@
         },
         "channelsInbox": {
           "title": "Doručená pošta kanálů",
-          "covers": "Nepřečtené zprávy, místnosti, přímé zprávy, vlákna a hledání; označování jako přečtené a odpovídání."
+          "covers": "Nepřečtené zprávy, místnosti, přímé zprávy, vlákna a hledání; označit jako přečtené, odpovědět a opustit kanál."
         },
         "calendar": {
           "title": "Kalendář",

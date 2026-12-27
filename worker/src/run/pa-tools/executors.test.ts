@@ -201,7 +201,7 @@ test('descriptor review preparation rejects an invalid activation request before
 test('workspace-promotion preparation is limited to an exact reviewed command and never falls back without receipt access', async () => {
   await assert.rejects(
     () => runExecutorWorkspacePromotionPrepareTool(makeContext(), { reviewCommandId: 'not-a-uuid' }),
-    /encrypted executor receipt access is not configured/,
+    /encrypted computer receipt access is not configured/,
   )
   await assert.rejects(
     () => runExecutorWorkspacePromotionPrepareTool(makeContext({

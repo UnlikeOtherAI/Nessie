@@ -197,7 +197,7 @@
       "title": "Promijenite fotografiju profila",
       "steps": [
         "Otvorite <strong>Vaše postavke</strong> → <strong>Profil</strong>.",
-        "Pod <strong>Fotografija profila</strong> pritisnite <strong>Prenesi fotografiju</strong> ili <strong>Zamijeni fotografiju</strong> i odaberite PNG, JPG ili WebP datoteku do 5 MB.",
+        "Pod <strong>Profilna fotografija</strong> pritisnite <strong>Prenesi fotografiju</strong> i odaberite datoteku PNG, JPG ili WebP veličine do 5 MB.",
         "Povucite sliku da je pomaknete i koristite klizač za zumiranje. Pritisnite <strong>Spremi fotografiju</strong>."
       ],
       "after": [
@@ -387,6 +387,18 @@
       "after": [
         "Nessie preskače obavijest samo kada je aplikacija u fokusu i već prikazuje upravo taj razgovor ili stranicu. Drugdje u Nessieju dobivate natpis, a vaši registrirani uređaji dobivaju sistemsku obavijest.",
         "Utišani razgovor ne šalje push obavijest, čak ni kada ste spomenuti. Upozorenje se ipak pojavljuje u vašem zvonu. Objave koje administratori označe kao obvezne dopiru do vas i iz utišanog razgovora; pogledajte <channels>Kanali i izravne poruke</channels>."
+      ]
+    },
+    "liveProgress": {
+      "title": "Napredak uživo na vašem telefonu",
+      "text": [
+        "Pod <strong>Napredak uživo</strong> u <strong>Obavijesti</strong> vidite rad agenata koji trenutačno pratite na telefonu. Da biste počeli pratiti rad, <liveProgress>zamolite agenta za napredak uživo</liveProgress>."
+      ],
+      "items": [
+        "Pritisnite <strong>Zaustavi</strong> pokraj rada da biste ga uklonili s telefona. Rad se nastavlja.",
+        "Isključite <strong>Dopusti agentima prikaz napretka na mom telefonu</strong> da biste uklonili ono što je sada prikazano i da se ništa novo ne dopušta.",
+        "Kad je <strong>Prikaži tekst poruke</strong> isključeno, napredak uživo pokazuje koliko je rad odmakao, bez njegova naziva i koraka.",
+        "<strong>Tihe sate</strong> i <strong>Način fokusiranja</strong> ga ne zadržavaju jer ste to tražili."
       ]
     },
     "supervisionChoices": {

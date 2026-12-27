@@ -153,5 +153,4 @@ Browser submits diffs to `/spreadsheet/ops`. Apps send typed ops (`packages/sche
 - Mobile lacks fill handle, pinch zoom, formula suggestions, optimistic borders; undo covers own app edits only (not browser/filters).
 - `sheet_tabs` refuses `setSheetColor` (apps support it).
 - Server-built structural batches emit no `structuralIntents` (unrebasable in open panes).
-- Transfer copy refuses spreadsheets (`TRANSFER_COPY_SPREADSHEET`; `planTransferCopy` omits `SpreadsheetHead`, breaking `loadHead`; move works as `pageId` stays).
 - `sheet_export` / `nessie_sheet_export` runs `exportXlsxBytes` synchronously on API (~1.2 µs/cell; ~2–3s at 2M cells) w/ no agent loop rate limit.

@@ -67,8 +67,10 @@ internal fun PayrollHistory(scope: PayrollScope, changes: Boolean) {
     if (!changes) {
         PayrollPaymentHistory(scope, allowUndo = false)
         if (scope.book.allows("entry")) {
-            PayrollImportHistory(scope, hours = false)
-            PayrollImportHistory(scope, hours = true)
+            if (scope.session.defaultFinanceBooks()) {
+                PayrollImportHistory(scope, hours = false)
+                PayrollImportHistory(scope, hours = true)
+            }
         } else if (papers.isEmpty() && events.isEmpty()) NessieNotice(scope.label("denied"))
     }
 }

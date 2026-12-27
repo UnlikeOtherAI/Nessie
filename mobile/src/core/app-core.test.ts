@@ -89,7 +89,7 @@ const setUp = (t: TestContext, options: Options = {}) => {
         ? message.entries.flatMap(({ kind, owner }) => kind === 'page' ? [owner ?? 'none'] : []) : []
       for (const owner of owners) assert.ok(granted.has(owner), `${message.t} names an unknown session`)
       sent.push(message)
-    }, { copy: COPY, badges: {}, offers: { agent: false, project: false, ticket: false } }),
+    }, { copy: COPY, badges: {}, offers: { agent: false, project: false, ticket: false, website: false } }),
     chrome: new ShellChrome(DEFAULT_NATIVE_SHELL_PRESENTATION, DEFAULT_NATIVE_SHELL_PRESENTATION),
     menus: {
       '/comms': list('/comms', '/comms/inbox?view=all'), '/dev': list('/dev', '/dev/work'),
@@ -410,8 +410,10 @@ test('a ticket is offered to somebody with a project, and an agent to somebody w
     await settled()
     return core.chrome.getState().creationOffers
   }
-  assert.deepEqual(await offers([{ id: 'p1', name: 'Rocket' }], meOf()), { agent: true, project: true, ticket: true })
-  assert.deepEqual(await offers([], meOf({ sections: ['projects'] })), { agent: false, project: true, ticket: false })
+  assert.deepEqual(await offers([{ id: 'p1', name: 'Rocket' }], meOf()),
+    { agent: true, project: true, ticket: true, website: true })
+  assert.deepEqual(await offers([], meOf({ sections: ['projects'] })),
+    { agent: false, project: true, ticket: false, website: true })
 })
 
 test('More’s order holds at once, is saved, and goes back when the server says no', async t => {

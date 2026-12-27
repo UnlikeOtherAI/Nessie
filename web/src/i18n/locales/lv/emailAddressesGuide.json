@@ -9,7 +9,7 @@
     "title": "Kur to atrast",
     "items": [
       "<strong>Admin</strong> › <strong>E-pasta adreses</strong> parāda jūsu pašu savienotos kontus un, organizācijas īpašniekiem un administratoriem, izvēlētās komandas kopīgās adreses. Nospiediet adresi, lai atvērtu tās lapu.",
-      "Cilne <strong>E-pasta paraksti</strong> šajā pašā lapā glabā parakstus. Tā redzama organizācijas īpašniekiem un administratoriem un cilvēkiem, kas pārvalda komandas parakstus.",
+      "Cilnē <strong>E-pasta paraksti</strong> tajā pašā lapā ir paraksti. Tā ir redzama organizācijas īpašniekiem un administratoriem, kā arī izvēlētās komandas īpašniekiem un administratoriem.",
       "Jūsu paša paraksta dati un izvēle atrodas sadaļā <strong>Jūsu iestatījumi</strong> › <strong>Profils</strong>.",
       "Lai atbildētu klientiem no adreses, pievienojiet to sadaļā Klienti. Skatiet <channels>Klientu kanāli</channels>. Lai lasītu savu pastu, skatiet <inbox>E-pasta iesūtne</inbox>."
     ]
@@ -89,7 +89,7 @@
   "library": {
     "title": "Glabājiet vairākus parakstus",
     "text": [
-      "Saraksts <strong>E-pasta paraksti</strong> cilnes augšā satur <strong>Uzņēmuma noklusējums</strong>, <strong>Organizācijas paraksti</strong> un <strong>Komandas paraksti</strong>. Izvēlieties <strong>Pievienot parakstu</strong> zem vēlamās grupas, nosauciet to un saglabājiet. Dzēšot parakstu, cilvēki, kas to izmantoja, atgriežas pie uzņēmuma noklusējuma."
+      "Sarakstā <strong>E-pasta paraksti</strong> cilnes augšdaļā ir <strong>Uzņēmuma noklusējums</strong>, <strong>Organizācijas paraksti</strong> un <strong>Komandas paraksti</strong>. Zem vēlamās grupas izvēlieties <strong>Pievienot parakstu</strong>, piešķiriet tam nosaukumu un saglabājiet. Ja to dzēšat, cilvēki, kas to izmantoja, atgriežas pie uzņēmuma noklusējuma. Organizāciju īpašnieki un administratori var pievienot organizācijas un komandu parakstus. Komandas īpašnieki un administratori var pievienot parakstus savai komandai."
     ]
   },
   "mine": {

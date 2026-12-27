@@ -507,7 +507,7 @@ export const createCommsFixtures = ({ meta: withMeta = false, mailAccountIds } =
     if (pathname === '/api/v1/comms/newsletter/forms' && method === 'GET') return json(route, { forms: [] })
     if (pathname === '/api/v1/comms/import-sources' && method === 'GET') return json(route, {
       mailchimp: { available: false }, linkedin: { available: false },
-      hubspot: { state: 'not_connected', account: null }, text: { available: false },
+      text: { available: false },
     })
     if (pathname === '/api/v1/comms/contact-suggestions') {
       return json(route, { rows: [], page: 1, pageCount: 1, total: 0 })

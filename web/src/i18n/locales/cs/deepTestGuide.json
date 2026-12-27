@@ -37,14 +37,14 @@
     ],
     "steps": [
       "Zvolte <strong>Nový projekt</strong>. Okno nového projektu se otevře na <strong>Kde je kód?</strong>",
-      "Ponechte vybraný <strong>Jiný Git server</strong>. Funguje s jakýmkoli repozitářem, ke kterému dosáhnete adresou a tokenem, včetně repozitářů na GitHubu a GitLabu. Volby GitHub a GitLab říkají, že není připojen žádný účet.",
+      "Vyberte, kde je repozitář: <strong>GitHub</strong>, <strong>GitLab</strong> nebo <strong>Jiný Git server</strong>. Všechny tři se zadávají stejně: adresou a tokenem.",
       "Zadejte <strong>Adresu repozitáře</strong> (adresu, ze které byste ho klonovali), <strong>Přístupový token pouze pro čtení</strong>, který může číst právě tento repozitář, a <strong>Větev</strong>. Zvolte <strong>Pokračovat</strong>.",
       "Zaškrtněte prohlášení, že vaše organizace repozitář vlastní, nebo má písemné svolení jeho vlastníka k testování. Váš ověřený název a datum se k němu zaznamenají. Zvolte <strong>Pokračovat</strong>.",
       "Dejte projektu <strong>Název projektu</strong>, přidejte lidi do pole <strong>Lidé, kteří ho mohou otevřít</strong> a zvolte <strong>Vytvořit projekt</strong>.",
       "Zvolte <strong>Otevřít projekt</strong>."
     ],
     "after": [
-      "Vytvoření projektu se také pokusí spustit jeho první kontrolu. Pokud projekt stále říká <strong>Ještě nekontrolováno</strong>, zvolte <strong>Spustit kontrolu</strong>."
+      "Vytvořením projektu se spustí i jeho první kontrola. Pokud poslední krok říká, že kontrolu nešlo spustit, otevřete projekt a zvolte tlačítko, které uvede: <strong>Spustit kontrolu</strong>, nebo <strong>Zkontrolovat znovu</strong>."
     ]
   },
   "review": {
@@ -59,11 +59,39 @@
       "Domovská stránka DeepTest má záložku <strong>Projekty</strong>, která vypisuje každý bezpečnostní projekt s jeho poslední kontrolou, kolik repozitáře bylo zkontrolováno a otevřenými nálezy."
     ]
   },
+  "tracks": {
+    "title": "Vyberte, co se má kontrolovat",
+    "text": [
+      "Kontrola může mít až tři druhy, které běží současně. Vyberete je při vytváření projektu nebo při spuštění kontroly."
+    ],
+    "steps": [
+      "Zvolte <strong>Spustit kontrolu</strong> nebo <strong>Zkontrolovat znovu</strong>, zaškrtněte položky pod <strong>Druhy kontroly</strong> a kontrolu spusťte.",
+      "Pokud chcete zkontrolovat jen změny, zvolte <strong>Částečná kontrola</strong> a zadejte commit nebo větev, se kterou se má porovnávat.",
+      "Každý druh kontroly má vlastní kartu s postupem a nálezy. <strong>Pozastavit</strong>, <strong>Pokračovat</strong>, <strong>Opakovat</strong> a <strong>Zrušit</strong> platí jen pro něj."
+    ],
+    "terms": [
+      {
+        "term": "Bezpečnostní kontrola",
+        "meaning": "Hledá v kódu slabiny a chybějící ochrany."
+      },
+      {
+        "term": "Architektura",
+        "meaning": "Sleduje, jak do sebe části systému zapadají a co na čem závisí."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Útočí na běžící systém a zjišťuje, co povolí. Běží jen tam, kde je pro něj DeepTest nastavený, a jen proti cílům, které pokrývají schválená pravidla. Jinak tato část selže a napíše proč."
+      }
+    ],
+    "after": [
+      "Dokud stránka ukazuje <strong>Živě</strong>, postup a nové nálezy se objevují okamžitě. Druhy kontroly, živý postup a zprávy jsou zatím jen ve webové aplikaci."
+    ]
+  },
   "findings": {
     "title": "Čtení nálezů",
     "steps": [
       "Otevřete projekt a zvolte <strong>Nálezy</strong>. Každý řádek má závažnost, nález, to, jak si je DeepTest jistý, a jeho úkol.",
-      "Zvolte nález. Stránka začíná tím, co je špatně, poté <strong>Kde</strong>, <strong>Nalezeno</strong> a <strong>Porušené pravidlo</strong>.",
+      "Vyberte nález. Stránka začíná tím, co je špatně, a pak následují <strong>Kde</strong>, <strong>Opravit do</strong>, <strong>Nalezeno</strong> a <strong>Porušené pravidlo</strong>.",
       "Přečtěte si <strong>Co DeepTest zjistil</strong> a <strong>Důkaz</strong>, tedy kód, na kterém nález stojí. Uvádí, zda kód odpovídá zkontrolovanému commitu, nebo zda jej nešlo s ním porovnat.",
       "Přečtěte si <strong>Proč na tom záleží</strong> a <strong>Jak to opravit</strong>.",
       "Zkontrolujte <strong>Druhý názor</strong>. Nálezy pod úrovní Vysoká se druhému recenzentovi neposílají."
@@ -71,19 +99,19 @@
     "terms": [
       {
         "term": "Kritické",
-        "meaning": "Kdokoli to může hned použít k přístupu k datům nebo penězům."
+        "meaning": "Kdokoli to nyní může použít k přístupu k datům nebo penězům. Opravit do 48 hodin."
       },
       {
         "term": "Vysoká",
-        "meaning": "Závažná slabina, k jejímuž využití je potřeba určitý přístup nebo dovednost."
+        "meaning": "Vážná slabina, jejíž využití vyžaduje určitý přístup nebo dovednost. Opravit do 7 dnů."
       },
       {
         "term": "Střední",
-        "meaning": "Omezená škoda, nebo těžko dosažitelné."
+        "meaning": "Omezená škoda, nebo se k ní špatně dostane. Opravit do 30 dnů."
       },
       {
         "term": "Nízká",
-        "meaning": "Oslabuje ochranu, aniž by otevírala cestu dovnitř."
+        "meaning": "Oslabuje ochranu, aniž by otevřela cestu dovnitř. Opravit do příštího čtvrtletí."
       },
       {
         "term": "Potvrzeno",
@@ -110,7 +138,7 @@
       "Později zvolte u stejného nálezu <strong>Otevřít úkol</strong>, abyste se k němu vrátili."
     ],
     "after": [
-      "Sloupec úkolů ukazuje <strong>Úkoly</strong>, <strong>Probíhající</strong> nebo <strong>Opraveno, znovu neověřeno</strong>."
+      "Do té doby sloupec úkolů ukazuje <strong>Zatím bez úkolu</strong>, poté <strong>K udělání</strong>, <strong>Probíhá</strong> nebo <strong>Opraveno, znovu neověřeno</strong>."
     ]
   },
   "coverage": {
@@ -120,6 +148,17 @@
       "Přečtěte si <strong>Soubory</strong>. <strong>Zkontrolováno</strong> jsou zdrojové soubory, na které se uplatnilo každé pravidlo, <strong>Čteno pro kontext</strong> pokrývá konfiguraci, dokumentaci a testy, a <strong>Vynecháno</strong> pokrývá závislosti, generovaný kód, obrázky a další soubory, které nemají co kontrolovat.",
       "Přečtěte si <strong>Pravidla</strong>. U každého pravidla ukazuje místa zkontrolovaná, úspěšná, neúspěšná a nerozhodnutá.",
       "Přečtěte si <strong>Co vám tato kontrola neřekne</strong>, než čistý výsledek budete brát jako důkaz."
+    ]
+  },
+  "reports": {
+    "title": "Získejte zprávu",
+    "steps": [
+      "Otevřete projekt a zvolte <strong>Zprávy</strong>. Po dokončení každého druhu kontroly DeepTest vytvoří zprávu v HTML a JSON.",
+      "Další zprávu vytvoříte tak, že vyberete druh kontroly a formát (HTML, JSON, Markdown nebo PDF) a zvolíte <strong>Vygenerovat zprávu</strong>.",
+      "Jakmile je u ní <strong>Připraveno</strong>, zvolte <strong>Zobrazit</strong>, nebo ji uložte přes <strong>Stáhnout</strong>. PDF lze jen stáhnout."
+    ],
+    "after": [
+      "Zpráva obsahuje stejná slabá místa jako nálezy, proto ji sdílejte stejně opatrně."
     ]
   },
   "people": {
@@ -150,12 +189,16 @@
         "meaning": "Kontrola běží."
       },
       {
+        "term": "Pozastaveno",
+        "meaning": "Někdo kontrolu pozastavil. <strong>Pokračovat</strong> ji znovu spustí."
+      },
+      {
         "term": "Dokončená",
         "meaning": "Poslední kontrola skončila."
       },
       {
         "term": "Čeká na vás",
-        "meaning": "Kontrola se zastavila a potřebuje něco od vás, například nový přístup k repozitáři."
+        "meaning": "Některé kontroly se nepodařilo dokončit. <strong>Opakovat</strong> je zkusí znovu."
       },
       {
         "term": "Zastaveno",

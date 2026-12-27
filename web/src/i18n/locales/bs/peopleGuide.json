@@ -462,7 +462,7 @@
       "title": "Upravljanje automatskim pristupom",
       "items": [
         "Isključite <strong>Automatski dodaj ljude</strong> da odjednom pauzirate sve domene. Potvrdite sa <strong>Pauziraj dodavanje ljudi</strong>.",
-        "Domen pokazuje <strong>Čeka DNS</strong>, <strong>Provjereno — još nije uključeno</strong>, <strong>Aktivan</strong>, <strong>Pauzirano</strong> ili <strong>Oslobođeno</strong>. Lični provajderi e-pošte se ne mogu koristiti, a svaka poddomena se provjerava zasebno.",
+        "Domen prikazuje <strong>Čeka se DNS</strong>, <strong>Potvrđeno, još nije aktivan</strong>, <strong>Aktivan</strong>, <strong>Pauzirano</strong> ili <strong>Oslobođeno</strong>. Lični provajderi e-pošte ne mogu se koristiti, a svaki poddomen se potvrđuje posebno.",
         "Ako DNS zapis više ne radi, pritisnite <strong>Izdaj novi zapis</strong>.",
         "Pritisnite <strong>Dodaj ljude koji su već tu</strong> da dodate odgovarajuće ljude koji su se ranije pridružili. Pokretanje pokazuje koliko ih je provjereno, uparено, dodano, koliko ih je već imalo pristup i koliko ih nije uspjelo dodati. <strong>Zaustavi dodavanje</strong> ga prekida, a <strong>Pokreni ponovo</strong> ga ponavlja.",
         "Ako vaš servis za prijavu više ne prihvata administratora koji je podesio domen, pritisnite <strong>Ponovo autorizuj</strong>, pa naziv tima.",

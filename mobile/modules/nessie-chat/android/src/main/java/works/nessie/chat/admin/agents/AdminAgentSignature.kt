@@ -158,9 +158,12 @@ private fun SignaturePerson(
                 if (editable) {
                     SignatureDetails(session, path, person.title, overview.rows("fields"), stored, onSaved)
                 }
+                // The name an email carries; the title also covers a person who has none.
+                val signedName = rows.firstOrNull { (if (uoa) it.text("userId") else it.id) == person.value }
+                    ?.text("displayName").orEmpty()
                 val values = stored.keys().asSequence().associateWith { stored.text(it) }
                 SignaturePreview(session, overview, person.title, values + mapOf(
-                    "FULL_NAME" to if (uoa) "" else person.title, "EMAIL" to mailbox.text("address"),
+                    "FULL_NAME" to signedName, "EMAIL" to mailbox.text("address"),
                 ))
             }
         }

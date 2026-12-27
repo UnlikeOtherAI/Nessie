@@ -41,13 +41,14 @@ const transferResponse = directResponse(Transfer)
 
 export type TelephoneCall = z.infer<typeof Call>
 
-export const useTelephoneCalls = (enabled: boolean) => {
+/** The newest calls the person may see: the team's, or one number's when `numberId` names it. */
+export const useTelephoneCalls = (enabled: boolean, numberId?: string) => {
   const client = useApiClient()
   const content = useTeamContentContext()
   return useQuery({ enabled: enabled && content.key !== null,
-    queryKey: voiceKeys.telephoneCalls(content.generation),
-    queryFn: () => runInAdmittedTeamContent(content,
-      () => client.get('/api/v1/comms/voice/telephone/calls', callsResponse)),
+    queryKey: voiceKeys.telephoneCalls(content.generation, numberId),
+    queryFn: () => runInAdmittedTeamContent(content, () => client.get('/api/v1/comms/voice/telephone/calls'
+      + (numberId ? `?numberId=${encodeURIComponent(numberId)}` : ''), callsResponse)),
     refetchInterval: query => query.state.data?.calls.some(call =>
       !call.endedAt && !['completed', 'failed', 'busy', 'no-answer', 'canceled'].includes(call.status))
       ? 5_000 : false,

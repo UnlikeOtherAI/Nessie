@@ -92,7 +92,7 @@ export const registerConnectedMailComposeRoutes = (
             idempotencyKey: body.idempotencyKey,
             providerThreadId: body.providerThreadId,
             userId: resolved.mailActor.userId,
-          }, serviceDeps)
+          }, resolved.composeDeps)
         : await composeDraftForUser(prisma, {
             connectionId: params.accountId,
             signatureAuthor: { kind: 'person', include: body.includeSignature },
@@ -112,7 +112,7 @@ export const registerConnectedMailComposeRoutes = (
             idempotencyKey: body.idempotencyKey,
             providerThreadId: body.providerThreadId,
             userId: resolved.mailActor.userId,
-          }, serviceDeps)
+          }, resolved.composeDeps)
       noStore(reply)
       return createApiResponse({
         id: action.id, revision: action.revision, contentFingerprint: action.contentFingerprint,
@@ -294,7 +294,7 @@ export const registerConnectedMailComposeRoutes = (
               subject: body.subject,
               to: body.to,
             },
-          }, serviceDeps)
+          }, resolved.composeDeps)
           result = await sendMicrosoftDraftForUser(prisma, {
             connectionId: params.accountId,
             draftActionId: draft.id,
@@ -325,7 +325,7 @@ export const registerConnectedMailComposeRoutes = (
       const files = await formatFiles(resolved, body)
       const result = await sendConnectedMailboxMail(
         prisma, resolved.mailActor, params.accountId, { ...body, holdMs: body.holdMs ?? UNDO_WINDOW_MS },
-        { ...serviceDeps, emailDocumentLinks: createApiEmailDocumentLinks(),
+        { ...resolved.composeDeps, emailDocumentLinks: createApiEmailDocumentLinks(),
           emailMediaAuthority: emailPictureAuthorityForPerson(prisma, resolved.context, resolved.mailActor.teamId) },
         undefined, files.map((file) => ({ filename: file.filename, contentType: file.mime, content: file.bytes })),
         () => prepareActorEmailMedia({ ...deps, publicAssetUrl: deps.config?.storage?.publicAssetUrl },

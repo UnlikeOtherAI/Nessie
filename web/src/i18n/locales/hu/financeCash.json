@@ -21,7 +21,7 @@
     "title": "Mielőtt elkezdené",
     "text": [
       "Fogadja el a Pénzügyek feltételeit, és legyen pénztárkönyvi szerepköre: lásd <finance>Pénzügyek</finance>. Az olvasó nézhet; a könyvelő rögzíthet és szerkeszthet.",
-      "Ha a csapatának több vállalkozása van, a pénztárkönyv az alapértelmezett vállalkozást mutatja."
+      "Ha a csapatának több vállalkozása van, a pénztárkönyv azt mutatja, amelyet a Pénzügyi áttekintésnél választott, és a tetején megnevezi."
     ]
   },
   "accounts": {

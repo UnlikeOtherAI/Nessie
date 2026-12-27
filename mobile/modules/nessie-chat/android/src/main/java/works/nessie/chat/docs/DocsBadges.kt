@@ -28,6 +28,16 @@ internal object DocsBadges {
 
     fun failedIndexing(row: JSONObject): Boolean = row.obj("indexing").text("state") == "failed"
 
+    /** Get Info's "Search" line: the row's words, and what a row stays quiet about. */
+    fun searchSentence(session: PageSession, state: JSONObject): String? =
+        when (state.text("state") to state.text("reason")) {
+            "indexed" to "" -> session.docs("info.searchable")
+            "failed" to "" -> session.docs("indexing.failed")
+            "not_indexed" to "draft" -> session.docs("info.notIndexedDraft")
+            "not_indexed" to "unsaved" -> session.docs("info.notIndexedUnsaved")
+            else -> indexing(session, state).ifEmpty { null }
+        }
+
     /** Quiet for what is searchable, and for a draft, which is indexed when it is published. */
     private fun indexing(session: PageSession, state: JSONObject): String = when (state.text("state")) {
         "pending" -> session.docs(if (state.text("stage") == "extract") "indexing.extract" else "indexing.embed")

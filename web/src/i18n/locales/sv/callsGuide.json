@@ -15,7 +15,7 @@
     "title": "Innan du börjar",
     "items": [
       "Du måste vara medlem i konversationen, och den behöver minst en annan person. En anteckning till dig själv har ingen samtalsknapp.",
-      "I en konversation med en agent heter knappen <strong>Ring din assistent</strong>, vilket är ett röstsamtal med agenten. Se <voice>röstsamtal</voice>.",
+      "I en konversation med en agent startar knappen ett röstsamtal med den agenten. I din konversation med din personliga assistent står det <strong>Ring din assistent</strong>; med andra agenter står det <strong>Röstsamtal</strong>. Se <voice>röstsamtal</voice>.",
       "Ditt team behöver en samtalstjänst, och vissa tjänster kräver att ditt konto är anslutet. Se avsnitten nedan."
     ]
   },

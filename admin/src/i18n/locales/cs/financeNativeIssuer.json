@@ -4,8 +4,9 @@
   "identity": "Identifikace firmy",
   "commercial": "Kontakt a zápis v rejstříku",
   "countryAndRules": "Země, měna a pravidla",
-  "countryHint": "Vyberte zemi vystavení z 27 členských států EU a Spojeného království, měnu a sadu pravidel pro rok 2026.",
-  "supportedBounds": "Pravidla pro rok 2026 pokrývají tuzemské faktury (základní, snížená, nulová sazba, osvobozené a neplátci), přenesení daňové povinnosti v EU (B2B reverse charge), vývoz mimo EU a přepočet DPH v cizí měně pro všech 27 zemí EU a Spojené království.",
+  "countryRules": "{{country}} ({{code}}): pravidla fakturace v EU a Spojeném království, {{from}} až {{through}}",
+  "countryHint": "Vyberte zemi, ze které firemní subjekt vystavuje, jeho měnu a sadu pravidel pro jeho doklady. Každá sada pravidel ukazuje, na která data se vztahuje.",
+  "supportedBounds": "Sady pravidel pro EU a Spojené království pokrývají tuzemské faktury se základní, sníženou a nulovou sazbou, faktury od neplátců DPH, B2B přenesení daňové povinnosti v EU, vývozy mimo oblast daně a přepočet DPH do místní měny. Starší sady pravidel pro Spojené království a Českou republiku pokrývají pouze tuzemské faktury se základní sazbou nebo od neplátců DPH.",
   "vat": "Časová platnost registrace k DPH",
   "datedHint": "Uveďte skutečná data platnosti. Neznámý konec platnosti není totéž jako neomezená platnost. Použijte formát RRRR-MM-DD.",
   "ukTaxPoint": "Okamžik vzniku britské DPH",
@@ -99,8 +100,8 @@
       "eu_branch": "Evropský odštěpný závod / pobočka"
     },
     "rules": {
-      "GB": "Britské tuzemské firemní doklady — 2026",
-      "CZ": "České tuzemské firemní doklady — 2026",
+      "GB": "Pouze britské tuzemské doklady: starší pravidla, {{from}} až {{through}}",
+      "CZ": "Pouze české tuzemské doklady: starší pravidla, {{from}} až {{through}}",
       "retained": "Ponechat uložená pravidla (nepodporovaná)"
     },
     "territory": {
@@ -208,10 +209,10 @@
     "prefillAction": "Předvyplnit z obchodního subjektu"
   },
   "jurisdiction": {
-    "title": "{{country}} ({{code}}) — fakturační legislativa 2026",
+    "title": "{{country}} ({{code}}): fakturační legislativa",
     "none": "Žádná",
     "eInvoicingPdfAllowed": "PDF povoleno (tuzemské B2B)",
-    "eInvoicingMandate": "Povinná e-fakturace 2026",
+    "eInvoicingMandate": "Povinná elektronická fakturace",
     "currency": "Zákonná měna",
     "standardVat": "Základní DPH",
     "reducedVat": "Snížené sazby DPH",

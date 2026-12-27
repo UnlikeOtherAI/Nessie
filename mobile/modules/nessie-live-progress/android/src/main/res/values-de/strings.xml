@@ -1,0 +1,15 @@
+<resources>
+    <string name="live_progress">Live-Fortschritt</string>
+    <string name="live_progress_stop">Stoppen</string>
+    <string name="live_progress_state_working">Arbeitet</string>
+    <string name="live_progress_state_waiting">Wartet</string>
+    <string name="live_progress_state_done">Fertig</string>
+    <string name="live_progress_state_failed">Fehlgeschlagen</string>
+    <string name="live_progress_state_stopped">Gestoppt</string>
+    <string name="live_progress_steps">Schritte</string>
+    <string name="live_progress_tickets">Tickets</string>
+    <string name="live_progress_column_todo">Zu erledigen</string>
+    <string name="live_progress_column_in_progress">In Arbeit</string>
+    <string name="live_progress_column_review">Prüfung</string>
+    <string name="live_progress_column_done">Erledigt</string>
+</resources>

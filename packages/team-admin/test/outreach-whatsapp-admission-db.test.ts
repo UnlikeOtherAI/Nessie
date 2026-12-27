@@ -22,8 +22,8 @@ const reviewedWhatsApp = async (t: TestContext) => {
       body: 'Hi {{first_name}}, your table is ready.', approvalState: 'approved',
       providerTemplateId: 'business/template-v1', providerCategory: 'utility', parameterOrder: ['first_name'] } } },
   include: { variants: true } })
-  const batch = await f.readyBatch({ endpointId: endpoint.id, templateId: template.id, body: undefined,
-    audience: { kind: 'addresses', items: [{ to: '+447700900001', name: 'Eva' }] } })
+  const batch = await f.readyBatch({ templateId: template.id, body: undefined,
+    audience: { kind: 'addresses', items: [{ to: '+447700900001', name: 'Eva' }] } }, endpoint.id)
   await prepareOutreachRenderings(f.prisma, f.scope, batch.id, {})
   return { ...f, batch, template, variant: template.variants[0]! }
 }

@@ -20,7 +20,7 @@ const LOADERS: Record<NativeLocale, () => LocaleHelpCatalog> = {
 let cachedLocale: NativeLocale | null = null
 let cachedCatalog: LocaleHelpCatalog | null = null
 
-export const clearHelpWordsCache = (): void => {
+export const releaseHelpCatalogCache = (): void => {
   cachedLocale = null
   cachedCatalog = null
 }

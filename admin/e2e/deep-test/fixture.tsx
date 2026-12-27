@@ -11,7 +11,7 @@ import { DeepTestWelcome } from '../../src/components/features/deep-test/DeepTes
 import {
   hasDeepTestAccess, type Agreement, type DeepTestAccess, type IdentityCheck, type IdentityRefusal, type Review,
   type SecurityProject,
-} from '../../src/components/features/deep-test/deep-test-model'
+} from '../../src/lib/deep-test-model'
 import { FindingPage } from '../../src/components/features/deep-test/FindingPage'
 import {
   NEW_PROJECT_STEPS, NewSecurityProjectDialog,
@@ -30,7 +30,7 @@ import '../../src/styles.css'
 import { DEEP_TEST_PATH } from '../../src/components/features/deep-test/deep-test-paths'
 import { agreementDocument } from '../../src/components/features/deep-test/example/example-agreement'
 import {
-  accessPeople, checkoutFindings, connectedRepositories, ORGANISATION, paymentsCoverage, paymentsFindings,
+  accessPeople, checkoutFindings, ORGANISATION, paymentsCoverage, paymentsFindings,
   paymentsReviews, projects as seededProjects, runningReview, SIGNER, startedReview, USERS, VIEWER, VIEWER_VERIFIED_AT,
   waitingProjects,
 } from '../../src/components/features/deep-test/example/example-data'
@@ -52,9 +52,9 @@ import { DevMenu, ProjectsMenu, securityPath } from './menus'
  *   identity=none|checking|refused|verified      the reader's identity check; none when absent
  *   reason=unreadable|mismatch|expired|cancelled why Stripe refused
  *   agreement=unsigned|asked|signed              the organisation's agreement; unsigned when absent
- *   review=none|running|stuck|clean              the opened project's latest review, instead of its own
+ *   review=none|running|paused|stuck|clean       the opened project's latest review, instead of its own
  *   projects=none                                no security project exists yet
- *   new=1&step=repository|permission|people|ready&host=github|gitlab|git&accounts=none
+ *   new=1&step=repository|permission|people|ready&host=github|gitlab|git&start=failed
  *   ask=1                                        the "ask someone to sign" dialog
  *   help=0|1                                     help rail closed or open
  *   shot=1                                       the page grows to its full height, for a picture of all of it
@@ -82,13 +82,17 @@ const agreementFrom = (): Agreement => {
 
 /** The opened project with the review state a picture asks for. */
 const withReview = (project: SecurityProject): SecurityProject => {
-  const state = one('review', ['own', 'none', 'running', 'stuck', 'clean'] as const, 'own')
+  const state = one('review', ['own', 'none', 'running', 'paused', 'stuck', 'clean'] as const, 'own')
   const none = { critical: 0, high: 0, low: 0, medium: 0 }
   if (state === 'none') return { ...project, open: none, review: null }
   // What the two findings of a review in progress (`checkoutFindings`) leave open.
   const soFar = { ...none, high: 1, medium: 1 }
   if (state === 'running') return { ...project, open: soFar, review: { ...runningReview, branch: project.repository.branch } }
   if (state === 'clean' && project.review) return { ...project, open: none, review: { ...project.review, findings: 0 } }
+  if (state === 'paused') {
+    const parts = runningReview.parts.map((part) => ({ ...part, paused: true, state: 'stopped' as const }))
+    return { ...project, open: soFar, review: { ...runningReview, jobId: 'job-checkout', parts, paused: true, state: 'stopped' } }
+  }
   if (state === 'stuck') {
     const stuck: Review = { ...runningReview, finishedAt: '2026-12-18T08:55:00.000Z', state: 'stuck', stuck: 'access' }
     return { ...project, open: soFar, review: stuck }
@@ -98,7 +102,7 @@ const withReview = (project: SecurityProject): SecurityProject => {
 const reviewOverride = params.get('review')
 const findingsOf = (projectId: string) => {
   if (reviewOverride === 'none' || reviewOverride === 'clean') return []
-  if (reviewOverride === 'running' || reviewOverride === 'stuck') return checkoutFindings
+  if (reviewOverride === 'running' || reviewOverride === 'paused' || reviewOverride === 'stuck') return checkoutFindings
   return projectId === 'payments' ? paymentsFindings : projectId === 'checkout' ? checkoutFindings : []
 }
 
@@ -151,6 +155,7 @@ const ProjectRoute = ({ finding = false, identity, projects, setProjects }: {
     <SecurityReviewPage
       coverage={project.review && project.review.state !== 'stuck' && found.id === 'payments' ? paymentsCoverage : null}
       findings={findings} {...helpOpen} memberCount={found.id === 'payments' ? 4 : 3}
+      onControlReview={() => undefined}
       onFixAccess={() => navigate(`/projects/${found.id}/settings`)}
       onOpenFinding={(id) => navigate(`${securityPath(found.id)}/findings/${id}`)}
       onOpenMembers={() => navigate(`/projects/${found.id}/settings?section=people`)}
@@ -257,21 +262,21 @@ const Fixture = () => {
           users={USERS.filter((user) => user.id !== VIEWER.id)} />
         {creating ? (
           <NewSecurityProjectDialog
-            connected={params.get('accounts') === 'none' ? { github: null, gitlab: null } : connectedRepositories}
             initialHost={one('host', ['github', 'gitlab', 'git'] as const, 'github')}
             initialStep={one('step', NEW_PROJECT_STEPS, 'repository')}
             onClose={() => setCreating(false)}
-            onConnectAccount={() => { setCreating(false); navigate('/admin/apps') }}
             onCreate={async (created) => {
               const id = `new-${projects.length + 1}`
+              // `start=failed` shows the project whose review was never created.
+              const reviewStarted = params.get('start') !== 'failed'
               setProjects((all) => [...all, {
                 id, name: created.name, open: { critical: 0, high: 0, low: 0, medium: 0 },
                 repository: { branch: created.branch, host: created.host, label: created.repository },
-                review: { ...runningReview, branch: created.branch, findings: 0, id: `review-${id}`,
+                review: reviewStarted ? { ...runningReview, branch: created.branch, findings: 0, id: `review-${id}`,
                   parts: runningReview.parts.map((part) => ({ ...part, done: 0 })),
-                  startedAt: new Date().toISOString() },
+                  startedAt: new Date().toISOString() } : null,
               }])
-              return { ok: true, projectId: id }
+              return { ok: true, projectId: id, reviewStarted, investigationId: reviewStarted ? `review-${id}` : null }
             }}
             onOpenProject={(id) => { setCreating(false); navigate(securityPath(projects.some((p) => p.id === id) ? id : 'payments')) }}
             open

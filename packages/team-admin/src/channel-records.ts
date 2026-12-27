@@ -154,22 +154,37 @@ export const loadTeamProjectScope = async (
 export const loadLastMessageAtByThread = async (
   prisma: PrismaClient,
   threadIds: string[],
+  options: { roomCountedOnly?: boolean } = {},
 ): Promise<Map<string, string>> => {
   if (threadIds.length === 0) {
     return new Map()
   }
 
-  const rows = await prisma.$queryRaw<ThreadLastMessageRow[]>(Prisma.sql`
-    SELECT t.id AS thread_id, latest.created_at AS last_message_at
-    FROM unnest(ARRAY[${Prisma.join(threadIds.map((threadId) => Prisma.sql`${threadId}::uuid`))}]) AS t(id)
-    CROSS JOIN LATERAL (
-      SELECT m.created_at
-      FROM "messages" m
-      WHERE m.thread_id = t.id AND ${feedVisibleMessageSql('m')}
-      ORDER BY m.created_at DESC, m.id DESC
-      LIMIT 1
-    ) latest
-  `)
+  const rows = options.roomCountedOnly
+    ? await prisma.$queryRaw<ThreadLastMessageRow[]>(Prisma.sql`
+        SELECT t.id AS thread_id, latest.created_at AS last_message_at
+        FROM "threads" t
+        CROSS JOIN LATERAL (
+          SELECT m.created_at
+          FROM "messages" m
+          WHERE m.thread_id = t.id AND ${feedVisibleMessageSql('m')}
+          ORDER BY m.created_at DESC, m.id DESC
+          LIMIT 1
+        ) latest
+        WHERE t.id = ANY(ARRAY[${Prisma.join(threadIds.map((threadId) => Prisma.sql`${threadId}::uuid`))}])
+          AND ${roomCountedThreadSql('t')}
+      `)
+    : await prisma.$queryRaw<ThreadLastMessageRow[]>(Prisma.sql`
+        SELECT t.id AS thread_id, latest.created_at AS last_message_at
+        FROM unnest(ARRAY[${Prisma.join(threadIds.map((threadId) => Prisma.sql`${threadId}::uuid`))}]) AS t(id)
+        CROSS JOIN LATERAL (
+          SELECT m.created_at
+          FROM "messages" m
+          WHERE m.thread_id = t.id AND ${feedVisibleMessageSql('m')}
+          ORDER BY m.created_at DESC, m.id DESC
+          LIMIT 1
+        ) latest
+      `)
 
   const activity = new Map<string, string>()
   for (const row of rows) {

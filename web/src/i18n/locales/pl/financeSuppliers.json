@@ -14,7 +14,7 @@
   "before": {
     "title": "Zanim zaczniesz",
     "text": [
-      "Dodawanie dostawców i zapisywanie faktur wymaga roli <strong>Księgowy</strong>. Aby zarejestrować płatność, potrzebujesz konta w walucie faktury: zob. <financeCash>księga kasowa</financeCash>. Jeśli twój zespół ma więcej niż jedną firmę, widzisz firmę domyślną."
+      "Dodawanie dostawców i wprowadzanie rachunków wymaga roli <strong>Księgowy</strong>. Aby zapisać płatność, potrzebujesz konta w walucie rachunku: zobacz <financeCash>księgę kasową</financeCash>. Jeśli twój zespół ma więcej niż jedną firmę, widzisz dostawców tej, którą wybrałeś na przeglądzie finansów."
     ]
   },
   "suppliers": {

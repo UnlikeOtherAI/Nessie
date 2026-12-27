@@ -30,7 +30,7 @@
     "visibility": "Visibility",
     "public": "Public",
     "protected": "Protected",
-    "publicDescription": "Anyone in the organisation can find this project and open it.",
+    "publicDescription": "Anyone in this team can find this project and open it.",
     "protectedDescription": "Shown with a lock. People outside it see only its name and members; a member can add them.",
     "error": "Unable to create the project.",
     "create": "Create project"
@@ -40,7 +40,7 @@
     "name": "Name",
     "description": "Description",
     "descriptionPlaceholder": "What is this project for?",
-    "descriptionHint": "Everyone in the organisation can read this, along with the project's name and members.",
+    "descriptionHint": "Everyone in this team can read this, along with the project's name and members.",
     "picture": "Project picture",
     "pictureHint": "Choose an emoji or a cropped photo.",
     "changeEmoji": "Change emoji",
@@ -208,18 +208,18 @@
   },
   "directory": {
     "notMember": "You are not a member",
-    "subtitle": "Every project in your organisation. Ask a member to add you to one you are not in.",
+    "subtitle": "The projects you can see in this team. Ask a member to add you to one you are not in.",
     "error": "Projects could not be loaded.",
     "noMembers": "No members",
     "loading": "Loading projects…",
     "membersOf": "Members of {{name}}",
     "member": "You are a member",
-    "listLabel": "Projects in this organisation",
+    "listLabel": "Projects in this team",
     "adminAccess": "You can open this as an organisation admin",
     "protected": "Protected — ask a member to add you",
     "title": "All projects",
     "back": "Back to Projects",
-    "empty": "There are no projects in this organisation yet."
+    "empty": "There are no projects in this team yet."
   },
   "backlog": {
     "storyPoints": "Story points",
@@ -677,7 +677,7 @@
     "watchersLoading": "Loading watchers…",
     "watchersTell": "Tell",
     "watchersPlaceholder": "Type a name",
-    "watchersAgentHint": "Agents start work from the column menu: “Start work with an agent…” on a board column.",
+    "watchersAgentHint": "To have agents work on tickets, choose “Set up with Project Manager” on the General tab.",
     "openBoard": "Open board",
     "backToBoards": "Back to boards",
     "projectManager": "Project Manager",
@@ -746,9 +746,9 @@
       "verification": "Live verification"
     },
     "visibility": {
-      "publicDescription": "Anyone in the organisation can find and view this project.",
+      "publicDescription": "Anyone in this team can find and view this project.",
       "protectedDescription": "Only project members and administrators can view this project.",
-      "publicConsequence": "Everyone in the organisation can see this project.",
+      "publicConsequence": "Everyone in this team can see this project.",
       "protectedConsequence": "Only members and administrators can see this project."
     },
     "peopleDescription": "{{count}} people in this project.",

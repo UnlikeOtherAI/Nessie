@@ -69,7 +69,7 @@
       "Wypełnij <strong>Nazwę</strong>, <strong>Do czego służy</strong> i <strong>Najpierw napisany w</strong>, a potem naciśnij <strong>Utwórz szablon</strong>.",
       "Napisz treść dla każdego kanału. SMS może mieć do 1600 znaków; e-mail ma temat i wiadomość.",
       "Naciśnij <strong>Dodaj język</strong> albo użyj <strong>Przetłumacz…</strong> przy pierwszym języku, by dodać pozostałe.",
-      "Treść WhatsApp ma w menu <strong>Wyślij do zatwierdzenia</strong>. Nie działa przy numerze WhatsApp podłączonym w <channels>Kanałach klientów</channels>."
+      "Treść wiadomości WhatsApp służy do odpowiedzi. Numer WhatsApp podłączony w <channels>Kanałach klientów</channels> nie może przesyłać szablonów do zatwierdzenia."
     ],
     "after": [
       "Szablon można też wstawić do odpowiedzi w Skrzynce przez <strong>Wstaw szablon</strong>."

@@ -462,7 +462,7 @@
       "title": "Automatischen Zugang verwalten",
       "items": [
         "Schalten Sie <strong>Personen automatisch hinzufügen</strong> aus, um alle Domains auf einmal zu pausieren. Bestätigen Sie mit <strong>Hinzufügen pausieren</strong>.",
-        "Eine Domain zeigt <strong>Wartet auf DNS</strong>, <strong>Bestätigt — noch nicht aktiv</strong>, <strong>Ein</strong>, <strong>Pausiert</strong> oder <strong>Freigegeben</strong>. Persönliche E-Mail-Anbieter lassen sich nicht nutzen, und jede Subdomain wird einzeln bestätigt.",
+        "Eine Domain zeigt <strong>Wartet auf DNS</strong>, <strong>Bestätigt, noch nicht aktiv</strong>, <strong>Ein</strong>, <strong>Pausiert</strong> oder <strong>Freigegeben</strong>. Persönliche E-Mail-Anbieter können nicht verwendet werden, und jede Subdomain wird einzeln bestätigt.",
         "Funktioniert ein DNS-Eintrag nicht mehr, drücken Sie <strong>Neuen Eintrag ausstellen</strong>.",
         "Drücken Sie <strong>Bereits vorhandene Personen hinzufügen</strong>, um passende Personen hinzuzufügen, die früher beigetreten sind. Der Lauf zeigt, wie viele geprüft, zugeordnet, hinzugefügt, schon berechtigt oder fehlgeschlagen sind. <strong>Hinzufügen stoppen</strong> beendet ihn, und <strong>Erneut ausführen</strong> wiederholt ihn.",
         "Akzeptiert Ihr Anmeldedienst den Administrator, der eine Domain eingerichtet hat, nicht mehr, drücken Sie <strong>Erneut autorisieren</strong> und dann den Teamnamen.",

@@ -1,9 +1,11 @@
 import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import { devThreadAdmission, liveDevThreadStates } from '@nessie/executor-manage'
-import { DevT3Refusal, type DevT3Client } from '@nessie/mcp-manage'
+import { DevT3Error, DevT3Refusal, type DevT3Client } from '@nessie/mcp-manage'
 import type { TicketTriggerDeliveryPayload } from '@nessie/schemas'
 import { settleDevThreadSend, type DevThreadSendReceipt } from '../run/dev-thread-send-receipt.js'
+import { followThreadConfig } from '../run/dev-ticket-config.js'
+import { followHandedOffSession } from '../run/dev-ticket-handoff.js'
 import { WriterWithdrawn, type TicketWriter } from '../run/dev-ticket-writer.js'
 import { digest } from '../run/dev-ticket-workspace.js'
 import { HumanAuthorityDeferredError } from '../run/human-authority.js'
@@ -262,12 +264,24 @@ async function settleFeedback(deps: FeedbackDeps, claim: FeedbackClaim, subject:
   }
 }
 
-async function threadReadiness(client: DevT3Client, { writer, link }: DeliverySubject): Promise<FeedbackThread> {
+async function threadReadiness(
+  deps: FeedbackDeps,
+  live: FeedbackScope,
+  client: DevT3Client,
+  subject: DeliverySubject,
+): Promise<FeedbackThread> {
+  const { writer, link } = subject
   const page = await client.read(link.threadId!, { limit: 1 }, 10).catch(error => {
     if (error instanceof DevT3Refusal && error.code === 'thread_not_found') return null
     throw error
   })
   if (!page) return 'terminal'
+  const synced = await followThreadConfig(deps.db, writer, link, live.route, page, deps.encryption)
+  if (synced.changed) {
+    Object.assign(writer, synced.writer)
+    Object.assign(live.writer, synced.writer)
+    Object.assign(link, synced.link)
+  }
   const { thread } = page
   if (thread.projectId !== writer.intent.t3ProjectId || thread.worktreePath !== writer.worktree
     || !thread.worktreePath || thread.branch !== writer.branch || thread.providerInstanceId !== writer.intent.provider
@@ -310,20 +324,57 @@ export async function handleFeedbackDelivery(deps: FeedbackDeps, claim: Feedback
   }
   const releaseUnsent = () => pending?.phase === 'armed'
     ? startDispatch(deps, claim, subject, pending, 'blocked', undefined) : undefined
-  const connection = await deps.connect(deps.db, deps.resolver, writer.organizationId,
-    writer.intent.instanceId, live.workTrigger.id).catch(async error => {
-    await releaseUnsent()
-    throw error
-  })
+  let connection: Awaited<ReturnType<FeedbackDeps['connect']>> | null = null
+  try {
+    connection = await deps.connect(deps.db, deps.resolver, writer.organizationId,
+      writer.intent.instanceId, live.workTrigger.id)
+  } catch (error) {
+    if (!pending && error instanceof DevT3Error) {
+      const moved = await followHandedOffSession({
+        db: deps.db, writer, link, route: live.route, readRoutes: deps.routes(deps.db),
+        resolver: deps.resolver, connect: deps.connect, encryption: deps.encryption,
+        triggerId: live.workTrigger.id, ownerUserId: null,
+      })
+      if (moved) {
+        Object.assign(writer, moved.writer)
+        Object.assign(live.writer, moved.writer)
+        Object.assign(link, moved.link)
+        live.route = moved.route
+        connection = { client: moved.client, credentialDigest: moved.credentialDigest }
+      }
+    }
+    if (!connection) {
+      await releaseUnsent()
+      throw error
+    }
+  }
   if (connection.credentialDigest !== link.credentialDigest) {
     await releaseUnsent()
     return
   }
-  const { client } = connection
-  const thread = await threadReadiness(client, subject).catch(async error => {
+  let { client } = connection
+  let thread = await threadReadiness(deps, live, client, subject).catch(async error => {
     await releaseUnsent()
     throw error
   })
+  if (!pending && thread === 'terminal') {
+    const moved = await followHandedOffSession({
+      db: deps.db, writer, link, route: live.route, readRoutes: deps.routes(deps.db),
+      resolver: deps.resolver, connect: deps.connect, encryption: deps.encryption,
+      triggerId: live.workTrigger.id, ownerUserId: null,
+    })
+    if (moved) {
+      Object.assign(writer, moved.writer)
+      Object.assign(live.writer, moved.writer)
+      Object.assign(link, moved.link)
+      live.route = moved.route
+      client = moved.client
+      thread = await threadReadiness(deps, live, client, subject).catch(async error => {
+        await releaseUnsent()
+        throw error
+      })
+    }
+  }
   if (!pending && thread !== 'ready') return
   const prepared = await prepare(deps, live)
   const armed = pending ?? await armFeedbackRequest(deps, claim, observation, prepared)

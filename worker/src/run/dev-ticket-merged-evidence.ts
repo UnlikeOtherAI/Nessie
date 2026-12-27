@@ -1,0 +1,42 @@
+import { z } from 'zod'
+import { readRepositoryFeedback } from './repository-feedback-read.js'
+import type { Request } from './dev-ticket-pull-request.js'
+import { repositoryRoot } from './dev-ticket-workspace.js'
+import type { TicketWriter } from './dev-ticket-writer.js'
+
+const sha = z.string().regex(/^[a-f0-9]{40,64}$/)
+const branch = z.object({ name: z.string(), commit: z.object({ sha }) })
+const comparison = z.object({ status: z.enum(['identical', 'ahead', 'behind', 'diverged']),
+  base_commit: z.object({ sha }), merge_base_commit: z.object({ sha }) })
+
+/** A publisher can confirm what landed without granting access to the writer's transcript.
+ * No arbitrary repository, ref, URL, GitHub body or credential travels through this tool. */
+export async function mergedTicketEvidence(writer: TicketWriter, request: Request) {
+  if (!writer.prNumber || writer.workUnitId) throw new Error('No linked ticket PR.')
+  const snapshot = await readRepositoryFeedback(writer, request)
+  if (snapshot.state !== 'merged' || !snapshot.mergeCommit) throw new Error('The host has not confirmed a merge.')
+  const repo = writer.intent.repository
+  const root = repositoryRoot(repo)
+  const commits = [{ number: writer.prNumber, mergeCommit: snapshot.mergeCommit }, ...(snapshot.followUps ?? [])]
+  const tip = async () => {
+    if (repo.provider !== 'github') return null
+    const ref = branch.safeParse(await request(root + '/branches/' + encodeURIComponent(repo.base))
+      .catch(() => null)).data
+    return ref?.name === repo.base ? ref.commit.sha : null
+  }
+  const baseHead = await tip()
+  const included = async (commit: string) => {
+    if (!baseHead) return null
+    if (baseHead === commit) return true
+    const observed = comparison.safeParse(await request(root + '/compare/' + commit + '...' + baseHead + '?per_page=1')
+      .catch(() => null)).data
+    if (!observed || observed.base_commit.sha !== commit) return null
+    return observed.merge_base_commit.sha === commit && ['ahead', 'identical'].includes(observed.status)
+  }
+  const merges = await Promise.all(commits.map(async pr => ({ ...pr, onBase: await included(pr.mergeCommit) })))
+  if (baseHead && baseHead !== await tip()) throw new Error('The base changed while checking the merge. Read it again.')
+  return { state: snapshot.state, base: repo.base, baseHead, merges, prHead: snapshot.head,
+    checks: Object.values(snapshot.checks).map(check => check.state), incomplete: snapshot.incomplete,
+    unresolvedReviews: Object.values(snapshot.discussion).filter(comment => comment.objection).length,
+    notice: 'onBase is ancestry at baseHead. Null is unverified. Check the ticket Evals and any later changes separately.' }
+}

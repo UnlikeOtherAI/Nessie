@@ -12,6 +12,7 @@ import {
   type TicketTriggerInstructions,
   type TicketWorkKickoffEvent,
 } from '@nessie/schemas'
+import { TICKET_RULE_HINT } from '@nessie/runtime'
 import { resolveProjectTaskDetailPlacement } from '@nessie/team-admin'
 
 import { endColumnIds } from './ticket-trigger-decision.js'
@@ -204,6 +205,11 @@ const waitingLines = (facts: TicketWorkKickoffFacts): string[] => {
     ] : [
       'You own this ticket end to end until it is done: nobody else moves it forward. Get the work implemented, '
         + 'its pull request reviewed and merged, then comment with the result and move the ticket to its done column.',
+      'Use dev_thread_coordinate status on any waiting writer. Read each engineering question with question, '
+        + 'then decide within the brief or escalate. Never work around an approval or secret request. '
+        + 'Have the writer update its branch for conflicts and merge its PR when authorized and checks and review pass. '
+        + 'After any merge, verify the merged revision even if the session ended. Record evidence, update the checklist '
+        + 'and Evals and move to Done when satisfied. Keep real holds and unmet criteria open with the specific gap.',
       'Use the computers already granted to you. Choose another available computer if one is offline. '
         + 'Active coding sessions wake you automatically when a turn ends, fails, closes, or goes quiet for 15 minutes — '
         + `do not poll a running session with short check_back_in delays (minimum ${TICKET_WORK_ACTIVE_SESSION_CHECK_BACK_MIN_MINUTES} minutes while a session is working). `
@@ -211,6 +217,8 @@ const waitingLines = (facts: TicketWorkKickoffFacts): string[] => {
         + 'short note; it replaces this ticket\'s pending reminder. Set awaitsAnswer on ticket_comment_add when your '
         + `comment asks the people on the ticket something: you are woken when ${answeredBy}. Set check_back_in `
         + `as well, if your workflow calls for checking before an answer arrives.`,
+      'A person\'s comment can ask for something from now on, not only on this ticket. Nothing you were told on one ticket '
+        + `reaches the next by itself. ${TICKET_RULE_HINT}`,
       ...(work.wakeNumber > 1
         ? ['On follow-up wakes, read only what changed: pass order="newest" with a small limit on ticket_comment_list '
           + 'and read a short tail on dev_thread_read. Skip re-reading unchanged docs or posting status-only comments when nothing changed.']

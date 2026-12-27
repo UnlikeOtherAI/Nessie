@@ -28,7 +28,7 @@ private fun adminPushSwitches(session: AdminSession): List<AdminPushSwitch> = li
         session.adminText("settings.notifications.${words.second}"))
 }
 
-/** `/settings/notifications`: focus, push, quiet hours, supervision alerts and muted conversations. */
+/** `/settings/notifications`: focus, push, live progress, quiet hours, supervision alerts, muted conversations. */
 @Composable
 internal fun AdminNotificationsScreen(session: AdminSession) {
     val actions = rememberActions()
@@ -48,6 +48,11 @@ internal fun AdminNotificationsScreen(session: AdminSession) {
         ) { preferences ->
             AdminFocusSwitch(session, preferences, actions.busy) { save("focusModeEnabled", it) }
             AdminPushSwitches(session, preferences, actions.busy, ::save)
+            AdminNotificationsLiveSwitch(
+                session, adminPushOn(preferences, "pushLiveProgress"), actions.busy == "pushLiveProgress",
+                adminPushOn(preferences, "pushEnabled"),
+            ) { save("pushLiveProgress", JSONObject().put("pushLiveProgress", it)) }
+            AdminNotificationsLiveNow(session, actions.version)
             AdminQuietHours(session, preferences.optJSONObject("pushQuietHours"), actions.busy) {
                 save("pushQuietHours", it)
             }

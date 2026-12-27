@@ -97,7 +97,7 @@
     ],
     "after": [
       "O <strong>Fluxo de caixa</strong> mostra recebimentos, pagamentos e movimento líquido em cada moeda original. As transferências aparecem nos movimentos de origem e ficam fora dos totais do fluxo de caixa. As correções contam na data da correção.",
-      "Os totais convertidos usam a taxa guardada para a data de lançamento de cada movimento e indicam quantos movimentos foram deixados de fora. O botão <strong>Preferências</strong> ao lado dessa mensagem abre <strong>Definições de finanças</strong> › <strong>Relatórios</strong>, onde pode acrescentar as taxas em falta."
+      "Os totais convertidos usam a taxa guardada para a data de cada lançamento e indicam quantos lançamentos ficaram de fora. Escolha <strong>Definições de finanças › Relatórios</strong> ao lado dessa mensagem para acrescentar as taxas em falta. Nas aplicações para iPhone e Android, escolha a própria mensagem."
     ]
   },
   "statements": {
@@ -120,7 +120,7 @@
       "Resolva as verificações: <strong>Recibos por lançar</strong>, <strong>Linhas bancárias sem correspondência</strong> e <strong>Fontes não lançadas até ao fim do mês</strong>. Escolha uma linha para abrir o que resta.",
       "Escolha <strong>Fecho do período</strong> se quiser bloquear o mês no razão.",
       "Para incluir uma confirmação de entrega ou outra prova, anexe-a a um pedido desta equipa, escolha <strong>Ligar prova de entrega a partir de um pedido</strong> e selecione o ficheiro.",
-      "Se aparecer uma escolha de país em <strong>Pacote para</strong>, escolha um país ou <strong>Revisão interna</strong>. Os pacotes por país cobrem meses de 2026.",
+      "Se aparecer uma escolha de país em <strong>Pacote para</strong>, escolha um país ou <strong>Revisão interna</strong>. Os pacotes por país cobrem meses de 2026. Para qualquer outro mês, transfira o pacote de revisão interna.",
       "Se puder exportar processamento salarial, assinale <strong>Incluir processamento salarial finalizado</strong> para o pôr no mesmo ZIP.",
       "Escolha <strong>Transferir o ZIP mensal</strong>."
     ],

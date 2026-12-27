@@ -158,7 +158,7 @@ runDatabaseTest('an agent recipient is refused in words, and nothing is written'
       )
     }
     assert.equal(await prisma.boardWatcher.count({ where: { boardId: seeded.boardId } }), 0)
-    assert.match(AGENT_WATCHERS_RETIRED_SENTENCE, /Agents start work from the column menu/)
+    assert.match(AGENT_WATCHERS_RETIRED_SENTENCE, /choose "Set up with Project Manager"/)
   } finally {
     await cleanup(prisma, seeded)
     await prisma.$disconnect()

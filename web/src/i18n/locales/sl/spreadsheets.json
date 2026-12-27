@@ -40,7 +40,7 @@
         "Izberite <strong>Odpri kot preglednico</strong>. Nessie prebere datoteko in v isti mapi odpre novo preglednico."
       ],
       "after": [
-        "Prvotna datoteka ostane, kjer je, nespremenjena. To je drugače kot uvoz datoteke z vašega računalnika: ta takoj ustvari preglednico. Če želite izbrati datoteko za eno mapo, z desno tipko kliknite prazen del mape in izberite <strong>Iz .xlsx, .csv ali .tsv</strong>.",
+        "Prvotna datoteka ostane tam, kjer je, nespremenjena. To je drugače kot uvoz datoteke z računalnika: ta takoj ustvari preglednico. Za izbiro datoteke za eno mapo z desno tipko kliknite prazen del mape in izberite <strong>Uvozi preglednico…</strong>.",
         "Potrebujete pravico urejanja mape. Stara datoteka .xls ima možnost zatemnjeno: shranite jo kot .xlsx in naložite to."
       ]
     },

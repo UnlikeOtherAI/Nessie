@@ -3,7 +3,7 @@ import { View } from 'react-native'
 import {
   NessieBottomBar, NessieButton, NessieErrorState, NessieFormField, NessiePageHeader, NessiePageMargin,
   NessieTextField, space,
-} from '@nessie/mobile-ui'
+} from '@nessie/mobile-ui/shell'
 import type { SessionOutcome } from '../../contract'
 import { problemText, signInCopy, type SignInCopy } from '../copy'
 import { looksLikeEmail } from '../password'

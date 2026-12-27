@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 
-import { agentInTeamWhere, channelInTeamWhere, NO_SELECTED_TEAM_ID, type TeamViewer } from './team-scope.js'
+import { agentInTeamWhere, channelInTeamWhere, NO_SELECTED_TEAM_ID, teamScopeViewer, type TeamViewer } from './team-scope.js'
 
 /** A website agent enters ordinary conversations only after its administrator opts in. */
 export const conversableSiteAgentFilter = () => ({ isNot: { conversationEnabled: false } })
@@ -14,11 +14,13 @@ export type AgentVisibilityScope = {
   uoaMembershipVerified?: boolean
   includeAllOrgChannels?: boolean
   uoaIdentity?: UoaSessionIdentity
+  /** Live-checked in the current request (`false` elides nested `guest_setups` subqueries). */
+  viewerIsGuest?: boolean
 }
 
 export type VisibleAgentWhereInput = Pick<
   AgentVisibilityScope,
-  'organizationId' | 'userId' | 'uoaMembershipVerified'
+  'organizationId' | 'userId' | 'uoaMembershipVerified' | 'viewerIsGuest'
 > & {
   /**
    * The selected team (docs/standards/team-model.md → "The team is the data
@@ -105,35 +107,38 @@ const buildAgentAudienceWhere = (
   input: Pick<VisibleAgentWhereInput, 'organizationId' | 'teamId'>,
   person?: AgentVisibilityScope,
   includeUnbound = false,
-): Prisma.AgentWhereInput => ({
-  organizationId: input.organizationId,
-  systemManaged: false,
-  siteAgentInstallation: conversableSiteAgentFilter(),
-  deletedAt: null,
-  AND: [
-    agentInSelectedTeamWhere(input.teamId, person?.userId ?? null),
-    ...(person && includeUnbound ? [] : [{
-      OR: [
-        {
-          bindings: {
-            some: {
-              channel: {
-                organizationId: input.organizationId,
-                ...(input.teamId ? channelInTeamWhere(input.teamId, person?.userId ?? null) : {}),
-                ...(person ? { OR: [
-                  { visibility: 'public' },
-                  { members: { some: { userId: person.userId } } },
-                ] } : { visibility: 'public' }),
+): Prisma.AgentWhereInput => {
+  const scopeViewer = person ? teamScopeViewer(person.userId, person.viewerIsGuest) : null
+  return {
+    organizationId: input.organizationId,
+    systemManaged: false,
+    siteAgentInstallation: conversableSiteAgentFilter(),
+    deletedAt: null,
+    AND: [
+      agentInSelectedTeamWhere(input.teamId, scopeViewer),
+      ...(person && includeUnbound ? [] : [{
+        OR: [
+          {
+            bindings: {
+              some: {
+                channel: {
+                  organizationId: input.organizationId,
+                  ...(input.teamId ? channelInTeamWhere(input.teamId, scopeViewer) : {}),
+                  ...(person ? { OR: [
+                    { visibility: 'public' },
+                    { members: { some: { userId: person.userId } } },
+                  ] } : { visibility: 'public' }),
+                },
               },
             },
           },
-        },
-        ...(person ? [buildOwnedAgentWhere(person), memberConversationAgentWhere()] : []),
-      ],
-    } satisfies Prisma.AgentWhereInput]),
-    person ? buildAgentVisibilityWhere(person) : { visibility: 'team' },
-  ],
-})
+          ...(person ? [buildOwnedAgentWhere(person), memberConversationAgentWhere()] : []),
+        ],
+      } satisfies Prisma.AgentWhereInput]),
+      person ? buildAgentVisibilityWhere(person) : { visibility: 'team' },
+    ],
+  }
+}
 
 export const buildVisibleAgentWhere = (
   input: VisibleAgentWhereInput, includeUnbound = false,

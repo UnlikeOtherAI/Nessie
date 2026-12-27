@@ -57,7 +57,7 @@ internal fun DocsActions(session: PageSession, state: DocsActionState, changed: 
         is DocsRequest.Info -> NessieSheet(
             session.docs("info.title"), isPresented = true, onClose = { state.request = null },
             size = NessieSheetSize.Large,
-        ) { DocsInfoContent(session, DocsSubject.Page(request.page)) }
+        ) { DocsInfoContent(session, DocsSubject.Page(request.page)) { changed(false) } }
         is DocsRequest.SpaceInfo -> NessieSheet(
             session.docs("info.title"), isPresented = true, onClose = { state.request = null },
             size = NessieSheetSize.Large,

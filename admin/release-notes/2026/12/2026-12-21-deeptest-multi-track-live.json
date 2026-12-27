@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "DeepTest: choose what a review looks at, follow it live and get reports",
+  "changes": [
+    "When you create a security project or start another review, choose any of Security review, Architecture and Decepticon. The ones you choose run side by side. Decepticon needs rules of engagement that have been approved in DeepTest.",
+    "A running review updates while you watch, and Nessie tells you when it finds something new. You can pause, resume, retry or cancel each part of it.",
+    "Security projects have a Reports section. Read a report in Nessie, download it, or make one as HTML, JSON, Markdown or PDF.",
+    "A finding opens again. It says when to fix it by and what a second reviewer made of it, and a finding that reviewer turned down is no longer listed.",
+    "A review started in DeepTest for the same repository is added to your security project, unless another security project already has it.",
+    "\"Needs you\" now means that DeepTest could not finish some of its checks. The page says why and lets you try again.",
+    "These changes are on the web. DeepTest in the phone apps works as before."
+  ]
+}

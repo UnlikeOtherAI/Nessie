@@ -11,7 +11,7 @@ import type { RouteDeps } from '../../src/routes/types.js'
 export const REVIEW_CARD = {
   schemaVersion: 1,
   title: 'Confirm a computer change',
-  subtitle: 'Pause this executor',
+  subtitle: 'Pause this computer',
   blocks: [{ type: 'text', markdown: 'Review opens exactly what changes.' }],
   actions: [{ key: 'review', label: 'Review', style: 'primary', submits: true }],
 }
@@ -66,7 +66,13 @@ const seed = async (prisma: PrismaClient, suffix: string): Promise<Seed> => {
   await prisma.channelMember.createMany({
     data: [user!, other!].map((person) => ({ channelId: channel.id, userId: person.id })),
   })
-  const run = await prisma.run.create({ data: { agentId: agent.id, status: 'completed', threadId: thread.id } })
+  // The run is one the owner asked for: a draft is reviewed only by whoever started its run.
+  const asked = await prisma.message.create({
+    data: { content: 'Tidy the workspace', role: 'user', threadId: thread.id, userId: user!.id },
+  })
+  const run = await prisma.run.create({
+    data: { agentId: agent.id, status: 'completed', threadId: thread.id, triggerMessageId: asked.id },
+  })
   const executor = await prisma.executor.create({
     data: {
       label: 'Studio Mac',
@@ -130,6 +136,8 @@ export const promotionWithCard = async (prisma: PrismaClient, s: Seed) => {
       confirmationTokenHash: `prepare-time-${randomUUID()}`,
       executorId: s.executorId,
       expiresAt: new Date(Date.now() + 600_000),
+      // What a stored promotion is checked by before it is rejected: the run it came from.
+      revisions: { runId: s.runId },
       subject: 'invocation',
       subjectDigest: 'sha256:test',
     },

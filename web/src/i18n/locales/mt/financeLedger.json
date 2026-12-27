@@ -97,7 +97,7 @@
     ],
     "after": [
       "<strong>Fluss tal-flus</strong> juri d-dħul, il-pagamenti u l-moviment nett f’kull munita oriġinali. It-trasferimenti jidhru fl-entrati sors u ma jidħlux fit-totali tal-fluss tal-flus. Il-korrezzjonijiet jitqiesu fid-data tal-korrezzjoni.",
-      "It-totali kkonvertiti jużaw ir-rata salvata għad-data ta’ kull dħul u juru kemm dħul ħarġu barra. Il-buttuna <strong>Preferenzi</strong> ħdejn dak il-messaġġ tiftaħ <strong>Impostazzjonijiet tal-finanzi</strong> › <strong>Rapportar</strong>, fejn tista’ żżid ir-rati li nqasu."
+      "Il-totali kkonvertiti jużaw ir-rata mħażna għad-data tar-reġistrazzjoni ta’ kull entrata u jgħidu kemm entrati ġew imħollija barra. Agħżel <strong>Impostazzjonijiet tal-finanzi › Rapportar</strong> ħdejn dak il-messaġġ biex iżżid ir-rati li nqasu. Fl-apps tal-iOS u Android, agħżel il-messaġġ innifsu."
     ]
   },
   "statements": {
@@ -120,7 +120,7 @@
       "Ikkompleta l-kontrolli: <strong>Riċevuti li jistennew dħul</strong>, <strong>Linji tal-bank mhux abbinati</strong> u <strong>Sorsi mhux ippubblikati sa tmiem ix-xahar</strong>. Agħżel ringiela biex tiftaħ dak li għadu fadal.",
       "Agħżel <strong>Għeluq tal-perjodu</strong> jekk trid tikkjuda x-xahar fil-ktieb ġenerali.",
       "Biex tinkludi konferma ta’ filjar jew prova oħra, aħmilha ma’ ticket f’dan it-tim, agħżel <strong>Ibbi evidenza tal-filjar minn ticket</strong>, u agħżel il-fajl.",
-      "Jekk tidher għażla ta’ pajjiż taħt <strong>Pakkett għal</strong>, agħżel pajjiż jew <strong>Reviżjoni interna</strong>. Il-pakketti tal-pajjiż jkopru xhur tal-2026.",
+      "Jekk tidher għażla ta’ pajjiż taħt <strong>Ippakkja għal</strong>, agħżel pajjiż jew <strong>Reviżjoni interna</strong>. Il-pakketti tal-pajjiż jkopru xhur fl-2026. Għal kull xahar ieħor, nizzel il-pakkett tar-reviżjoni interna.",
       "Jekk tista’ tesporta l-pagi, agħżel <strong>Inkludi l-pagi finalizzati</strong> biex jidhru fl-istess ZIP.",
       "Agħżel <strong>Niżżel iz-ZIP ta’ kull xahar</strong>."
     ],

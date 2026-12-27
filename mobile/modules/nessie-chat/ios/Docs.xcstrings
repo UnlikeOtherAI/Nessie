@@ -267,59 +267,6 @@
         }
       }
     },
-    "access.channel" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Everyone in the channel can see this."
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Everyone in the channel can see this."
-          }
-        },
-        "en-US" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Everyone in the channel can see this."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toto mohou zobrazit všichni v kanálu."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle im Kanal können dies sehen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todas las personas del canal pueden verlo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tout le monde dans le canal peut voir ceci."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tutti nel canale possono vedere questo contenuto."
-          }
-        }
-      }
-    },
     "access.defaultBody" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -856,49 +803,49 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone in the organisation can see this."
+            "value" : "Everyone in this team can see this."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone in the organisation can see this."
+            "value" : "Everyone in this team can see this."
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone in the organization can see this."
+            "value" : "Everyone in this team can see this."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toto mohou zobrazit všichni v organizaci."
+            "value" : "Toto mohou zobrazit všichni v tomto týmu."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle in der Organisation können dies sehen."
+            "value" : "Alle in diesem Team können dies sehen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todas las personas de la organización pueden verlo."
+            "value" : "Todas las personas de este equipo pueden verlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tout le monde dans l’organisation peut voir ceci."
+            "value" : "Tout le monde dans cette équipe peut voir ceci."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutti nell’organizzazione possono vedere questo contenuto."
+            "value" : "Tutti in questo team possono vedere questo contenuto."
           }
         }
       }
@@ -1704,49 +1651,49 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone on the team can see this."
+            "value" : "Agents that work in this team’s channels can see this."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone on the team can see this."
+            "value" : "Agents that work in this team’s channels can see this."
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone on the team can see this."
+            "value" : "Agents that work in this team’s channels can see this."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toto mohou zobrazit všichni v týmu."
+            "value" : "Toto mohou zobrazit agenti, kteří pracují v kanálech tohoto týmu."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle im Team können dies sehen."
+            "value" : "Agenten, die in den Kanälen dieses Teams arbeiten, können dies sehen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todas las personas del equipo pueden verlo."
+            "value" : "Los agentes que trabajan en los canales de este equipo pueden verlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tout le monde dans l’équipe peut voir ceci."
+            "value" : "Les agents qui travaillent dans les canaux de cette équipe peuvent voir ceci."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutti nel team possono vedere questo contenuto."
+            "value" : "Gli agenti che lavorano nei canali di questo team possono vedere questo contenuto."
           }
         }
       }
@@ -2913,6 +2860,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elabora righe"
+          }
+        }
+      }
+    },
+    "action.processWithBatchJob" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Process with Batch Job"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Process with Batch Job"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Process with Batch Job"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zpracovat dávkovou úlohou"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Stapelauftrag verarbeiten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procesar con trabajo por lotes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traiter avec un traitement par lots"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elabora con processo batch"
           }
         }
       }
@@ -12139,59 +12139,6 @@
         }
       }
     },
-    "info.indexing" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indexing…"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indexing…"
-          }
-        },
-        "en-US" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indexing…"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indexování…"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indexierung…"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indexando…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indexation…"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indicizzazione…"
-          }
-        }
-      }
-    },
     "info.kind" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12669,59 +12616,6 @@
         }
       }
     },
-    "info.notIndexedKind" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not indexed — this kind of file isn’t searchable"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not indexed — this kind of file isn’t searchable"
-          }
-        },
-        "en-US" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not indexed — this kind of file isn’t searchable"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neindexováno — tento typ souboru nelze prohledávat"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nicht indexiert — dieser Dateityp ist nicht durchsuchbar"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin indexar — no se pueden buscar archivos de este tipo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non indexé — ce type de fichier n’est pas consultable"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non indicizzato — questo tipo di file non è ricercabile"
-          }
-        }
-      }
-    },
     "info.notIndexedUnsaved" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12877,59 +12771,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Su disco"
-          }
-        }
-      }
-    },
-    "info.preparing" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preparing search…"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preparing search…"
-          }
-        },
-        "en-US" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preparing search…"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Příprava vyhledávání…"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suche wird vorbereitet…"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preparando la búsqueda…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Préparation de la recherche…"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preparazione della ricerca…"
           }
         }
       }
@@ -16067,49 +15908,49 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone in the organisation will see {{subject}}."
+            "value" : "Everyone in this team will see {{subject}}."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone in the organisation will see {{subject}}."
+            "value" : "Everyone in this team will see {{subject}}."
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone in the organization will see {{subject}}."
+            "value" : "Everyone in this team will see {{subject}}."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "{{subject}} uvidí všichni v organizaci."
+            "value" : "{{subject}} uvidí všichni v tomto týmu."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle in der Organisation sehen {{subject}}."
+            "value" : "Alle in diesem Team sehen {{subject}}."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todas las personas de la organización verán {{subject}}."
+            "value" : "Todas las personas de este equipo verán {{subject}}."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tout le monde dans l’organisation verra {{subject}}."
+            "value" : "Tout le monde dans cette équipe verra {{subject}}."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutti nell’organizzazione vedranno {{subject}}."
+            "value" : "Tutti in questo team vedranno {{subject}}."
           }
         }
       }
@@ -16852,59 +16693,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non copiato — lo spazio di archiviazione è pieno."
-          }
-        }
-      }
-    },
-    "move.refusal.spreadsheetCopy" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copy spreadsheets one at a time."
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copy spreadsheets one at a time."
-          }
-        },
-        "en-US" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copy spreadsheets one at a time."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spreadsheety kopírujte po jednom."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kopieren Sie Spreadsheets einzeln."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copia los spreadsheets de uno en uno."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copiez les spreadsheets un par un."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copia gli spreadsheet uno alla volta."
           }
         }
       }
@@ -23169,49 +22957,49 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone in a channel you pick"
+            "value" : "Only you and people or agents you add"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone in a channel you pick"
+            "value" : "Only you and people or agents you add"
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone in a channel you pick"
+            "value" : "Only you and people or agents you add"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Všichni ve vybraném kanálu"
+            "value" : "Jen vy a lidé nebo agenti, které přidáte"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle in einem ausgewählten Kanal"
+            "value" : "Nur du und Personen oder Agenten, die du hinzufügst"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todas las personas del canal que elijas"
+            "value" : "Solo tú y las personas o agentes que añadas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tout le monde dans le canal choisi"
+            "value" : "Vous seul, ainsi que les personnes ou agents que vous ajoutez"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutti nel canale scelto"
+            "value" : "Solo tu e le persone o gli agenti che aggiungi"
           }
         }
       }
@@ -23222,49 +23010,49 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone in the organisation"
+            "value" : "Everyone in this team"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone in the organisation"
+            "value" : "Everyone in this team"
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone in the organization"
+            "value" : "Everyone in this team"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Všichni v organizaci"
+            "value" : "Všichni v tomto týmu"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle in der Organisation"
+            "value" : "Alle in diesem Team"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todas las personas de la organización"
+            "value" : "Todas las personas de este equipo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tout le monde dans l’organisation"
+            "value" : "Tout le monde dans cette équipe"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutti nell’organizzazione"
+            "value" : "Tutti in questo team"
           }
         }
       }
@@ -23381,49 +23169,49 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone on your team"
+            "value" : "You, people you add, and agents that work in this team’s channels"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone on your team"
+            "value" : "You, people you add, and agents that work in this team’s channels"
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone on your team"
+            "value" : "You, people you add, and agents that work in this team’s channels"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Všichni ve vašem týmu"
+            "value" : "Vy, lidé, které přidáte, a agenti, kteří pracují v kanálech tohoto týmu"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle in deinem Team"
+            "value" : "Du, Personen, die du hinzufügst, und Agenten, die in den Kanälen dieses Teams arbeiten"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todas las personas de tu equipo"
+            "value" : "Tú, las personas que añadas y los agentes que trabajan en los canales de este equipo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toute votre équipe"
+            "value" : "Vous, les personnes que vous ajoutez, et les agents qui travaillent dans les canaux de cette équipe"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutti nel tuo team"
+            "value" : "Tu, le persone che aggiungi e gli agenti che lavorano nei canali di questo team"
           }
         }
       }

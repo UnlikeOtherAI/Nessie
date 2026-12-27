@@ -8,13 +8,12 @@ import { type FinanceAcceptedLine } from '@nessie/schemas/finance-money'
 import { calculateFinanceLineCredit } from '../finance-money/credit.js'
 import { amountString, decimalUnits, FinanceMoneyError, minorAmount, roundHalfUp } from '../finance-money/exact.js'
 import {
-  FINANCE_NATIVE_RULES_V2_EFFECTIVE_FROM,
   FINANCE_NATIVE_RULES_V2_VERSION,
   buildMandatoryStatutoryStatements,
   getFinanceInvoicingJurisdiction,
 } from '@nessie/schemas/finance-invoicing-jurisdictions'
 import { evaluateFinanceNativeIssueRules } from './issue.js'
-import { addYears, commitment, day, invalid, inVersion, refused, same, type Fail } from './common.js'
+import { addYears, commitment, creditDateInRules, day, invalid, refused, same, type Fail } from './common.js'
 import {
   computeDomesticIssueDeadline,
   computeStatutoryRetentionFloor,
@@ -47,10 +46,10 @@ export function evaluateFinanceNativeCorrectionRules(input: unknown): FinanceNat
   const isV2 = evidence.rulesVersion === FINANCE_NATIVE_RULES_V2_VERSION
   const spec = getFinanceInvoicingJurisdiction(evidence.country)
   if (!isV2) {
-    if (!inVersion(value.issueDate)) fail(['issueDate'], 'date_outside_rules_version')
+    if (!creditDateInRules(evidence.rulesVersion, value.issueDate)) fail(['issueDate'], 'date_outside_rules_version')
   } else {
-    if (value.eventDate < FINANCE_NATIVE_RULES_V2_EFFECTIVE_FROM
-      || value.issueDate < FINANCE_NATIVE_RULES_V2_EFFECTIVE_FROM) {
+    if (!creditDateInRules(evidence.rulesVersion, value.eventDate)
+      || !creditDateInRules(evidence.rulesVersion, value.issueDate)) {
       fail(['issueDate'], 'date_outside_rules_version')
     }
     // Enforce 2026+ national e-invoicing / e-reporting mandate at the credit note's own issue date

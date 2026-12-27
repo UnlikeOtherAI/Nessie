@@ -180,20 +180,23 @@ databaseTest('a failed message transaction resumes its reservation, which bare N
 databaseTest('losing room access between reservation and post cannot return success without a message', async t => {
   const f = await fixture(t)
   const { channelId, senderId } = f.seed
-  const db = f.prisma.$extends({ query: { thread: {
-    async findFirst({ args, query }) {
+  let denied = 0
+  const db = f.prisma.$extends({ query: {
+    async $queryRaw({ args, query }) {
       // Deny only the message lookup. The later conversation read could
       // succeed again, which used to yield a 201 with a null message.
-      if (!args.include?.emailConversation) return query(args)
+      if (!(args as { sql?: string }).sql?.includes('"hasEmailConversation"')) return query(args)
+      denied += 1
       const membership = { channelId, userId: senderId }
       await f.prisma.channelMember.deleteMany({ where: membership })
       const result = await query(args)
       await f.prisma.channelMember.create({ data: membership })
       return result
     },
-  } } }) as unknown as PrismaClient
+  } }) as unknown as PrismaClient
   const body = opener()
   const failed = await f.client({ db })(body)
+  assert.ok(denied > 0, 'the message lookup ran while the person was out of the room')
   assert.equal(failed.statusCode, 404, failed.body)
   assert.equal(failed.json().error.code, 'THREAD_NOT_FOUND')
   assert.equal((await f.receipts()).length, 1)

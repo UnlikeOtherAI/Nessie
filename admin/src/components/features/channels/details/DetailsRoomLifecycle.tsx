@@ -78,7 +78,7 @@ export const DetailsRoomLifecycle = ({ canManage, channel }: { canManage: boolea
         </div>
       </Section>
       <ConfirmDialog
-        body={`#${channel.label} will be hidden from the channel list. You can unarchive it later.`}
+        body={t('overhaul.archiveChannelBody', { channel: channel.label })}
         confirmLabel={t('overhaul.archive')}
         onCancel={() => setPending(null)}
         onConfirm={() => void setArchived(true)}
@@ -87,7 +87,7 @@ export const DetailsRoomLifecycle = ({ canManage, channel }: { canManage: boolea
         title={t('overhaul.archiveChannelQuestion')}
       />
       <ConfirmDialog
-        body={`#${channel.label} and its conversations disappear for everyone in it. Nothing here can bring it back.`}
+        body={t('overhaul.deleteChannelBody', { channel: channel.label })}
         confirmLabel={t('overhaul.deleteChannel')}
         destructive
         onCancel={() => setPending(null)}

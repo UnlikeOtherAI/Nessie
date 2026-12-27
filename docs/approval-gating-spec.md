@@ -40,7 +40,10 @@ Cross-links:
   The card is the question, answered once on it (`ApprovalGate`): one primary
   button named for the action — **Send** for an email, **Approve** otherwise
   — and one secondary **Cancel**, which rejects. There is no Approve | Reject
-  choice and no second confirmation dialog.
+  choice and no second confirmation dialog. An answered card stays in the
+  conversation as the record. An email's form closes and the ordinary card says
+  whether it was approved or rejected, by whom and when
+  (`ApprovalDecisionLine`), and never repeats the draft.
 
 - every approval request is scoped to one task or run,
 - approval requests carry the action description, requesting agent, and reason,

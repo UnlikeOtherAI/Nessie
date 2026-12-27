@@ -190,7 +190,7 @@ export const crmSettings = async (browser, viewport) => {
     const line = page.locator('[data-testid="deep-crm-team-controls"][data-surface="crm_settings"]')
     await line.waitFor()
     assert.equal(await line.locator('p').first().innerText(), 'Agents use DeepCRM for this team as the person they '
-      + 'act for. Choose which tools on each agent\'s Access tab.')
+      + 'act for. Choose which tools each agent gets on its page, in Advanced, under Access.')
     assert.equal(await line.getByRole('link', { name: 'Open agents' }).getAttribute('href'), '/admin/agents')
     assert.equal(await line.getByTestId('deep-crm-team-control').count(), 0, 'nothing to repair')
     await shoot(page, 'crm-settings-ready', viewport)

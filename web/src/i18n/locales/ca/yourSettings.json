@@ -197,7 +197,7 @@
       "title": "Canvia la teva foto de perfil",
       "steps": [
         "Obre <strong>La teva configuració</strong> → <strong>Perfil</strong>.",
-        "A <strong>Foto de perfil</strong>, prem <strong>Puja la foto</strong> o <strong>Substitueix la foto</strong> i tria un fitxer PNG, JPG o WebP de fins a 5 MB.",
+        "Sota <strong>Foto de perfil</strong>, prem <strong>Puja la foto</strong> i tria un fitxer PNG, JPG o WebP de fins a 5 MB.",
         "Arrossega la imatge per moure-la i fes servir el control lliscant per fer-hi zoom. Prem <strong>Desa la foto</strong>."
       ],
       "after": [
@@ -387,6 +387,18 @@
       "after": [
         "Nessie només omet una notificació quan l’aplicació és en primer pla i ja mostra aquella conversa o pàgina exacta. A la resta de Nessie reps un bàner, i els teus dispositius registrats reben la notificació del sistema.",
         "Una conversa silenciada no envia cap push, encara que et mencionin. L’alerta continua apareixent a la campana. Els anuncis que els administradors marquen com a obligatoris t’arriben fins i tot des d’una conversa silenciada; mira <channels>Canals i missatges directes</channels>."
+      ]
+    },
+    "liveProgress": {
+      "title": "Progrés en directe al telèfon",
+      "text": [
+        "A <strong>Notificacions</strong>, sota <strong>Progrés en directe</strong>, veus les feines dels agents que segueixes ara al telèfon. Per començar a seguir una feina, <liveProgress>demana a un agent el progrés en directe</liveProgress>."
+      ],
+      "items": [
+        "Prem <strong>Atura</strong> al costat d’una feina per treure-la del telèfon. La feina continua.",
+        "Desactiva <strong>Permet que els agents mostrin el progrés al meu telèfon</strong> per treure el que hi ha ara i no permetre’n més.",
+        "Amb <strong>Mostra el text del missatge</strong> desactivat, el progrés en directe mostra com va la feina, sense el seu nom ni els seus passos.",
+        "<strong>Hores tranquil·les</strong> i <strong>Mode de concentració</strong> no el retenen, perquè ho has demanat."
       ]
     },
     "supervisionChoices": {

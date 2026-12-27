@@ -6,9 +6,10 @@ import { FinanceNativeDocumentEvidenceSchema, FinanceNativeIssuerCommercialProfi
 import { FinanceNativeCorrectionRuleInputSchema, FinanceNativeIssueRuleInputSchema,
   type FinanceNativeCommercialFacts, type FinanceNativeCorrectionRuleInput,
   type FinanceNativeRuleContext } from '@nessie/schemas/finance-native-rules'
-import { evaluateFinanceNativeCorrectionRules, evaluateFinanceNativeIssueRules } from '../finance-native-rules/index.js'
+import { evaluateFinanceNativeCorrectionRules, evaluateFinanceNativeIssueRules, financeNativeCreditRefusal,
+  financeNativeInvoiceRefusal } from '../finance-native-rules/index.js'
 import { canonicalFinanceNativeJson, financeNativeHash } from './commitment.js'
-import { refuseFinanceNativeCore as refuse } from './errors.js'
+import { refuseFinanceNativeCore as refuse, refuseFinanceNativeRules } from './errors.js'
 import { requireFinanceNativeIssuerVersion } from './issuer.js'
 import type { FinanceNativeTransaction } from './transaction.js'
 
@@ -77,7 +78,7 @@ export const prepareFinanceNativeIssueEvidence = async (context: FinanceNativeTr
   if (version.commercialProfile === null) return refuse('incomplete_issuer_profile')
   checkProfile(version.commercialProfile, input.facts)
   const result = evaluateFinanceNativeIssueRules(input)
-  if (result.status !== 'accepted') return refuse('rules_refused')
+  if (result.status !== 'accepted') return refuseFinanceNativeRules(financeNativeInvoiceRefusal(input, result.failures))
   return seal({ documentId, operationId: context.operationId, rules: { kind: 'invoice', input, result },
     minimumRetainThrough: result.evidence.minimumRetainThrough, legalHold: result.evidence.legalHold, preparation })
 }
@@ -149,7 +150,7 @@ export const prepareFinanceNativeCorrectionEvidence = async (context: FinanceNat
     || input.originalDocument.issueDate !== original.issueDate.toISOString().slice(0, 10)
     || !same(input.priorCredits, await readFinanceNativeCorrectionState(context, original.id))) return refuse('evidence_mismatch')
   const result = evaluateFinanceNativeCorrectionRules(input)
-  if (result.status !== 'accepted') return refuse('rules_refused')
+  if (result.status !== 'accepted') return refuseFinanceNativeRules(financeNativeCreditRefusal(input, result.failures))
   // The country review found that the initial pure module falsely completed CZ recognition without efforts.
   // Preserve refusal until its owner supplies actual evidence semantics; never infer effort from eventDate/download.
   if (result.recognition === 'requires_recipient_availability_efforts' && !result.taxRecognitionPeriodPending)

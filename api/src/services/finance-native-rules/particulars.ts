@@ -1,7 +1,7 @@
 import type { FinanceNativeIssueRuleInput } from '@nessie/schemas/finance-native-rules'
-import { FINANCE_NATIVE_NUMBERING_POLICY } from '@nessie/schemas/finance-native-rules'
+import { FINANCE_NATIVE_NUMBERING_POLICY, FINANCE_NATIVE_RULES_VERSION } from '@nessie/schemas/finance-native-rules'
 import type { Fail } from './common.js'
-import { day, inVersion, same } from './common.js'
+import { day, inRulesWindow, same } from './common.js'
 
 export function validateParticulars(input: FinanceNativeIssueRuleInput, country: 'GB' | 'CZ', fail: Fail): void {
   const { context, issuer, draft, facts, numbering } = input
@@ -89,8 +89,9 @@ export function validateParticulars(input: FinanceNativeIssueRuleInput, country:
   if (facts.earlierPaymentOrInvoice) fail(['facts', 'earlierPaymentOrInvoice'], 'scenario_unsupported')
   const issueDate = draft.issueDate?.value
   if (!issueDate) { fail(['draft', 'issueDate'], 'issue_date_invalid'); return }
-  if (!inVersion(issueDate)) fail(['draft', 'issueDate'], 'date_outside_rules_version')
-  if (!inVersion(facts.supplyDate)) fail(['facts', 'supplyDate'], 'date_outside_rules_version')
+  if (!inRulesWindow(FINANCE_NATIVE_RULES_VERSION, issueDate)) fail(['draft', 'issueDate'], 'date_outside_rules_version')
+  if (!inRulesWindow(FINANCE_NATIVE_RULES_VERSION, facts.supplyDate))
+    fail(['facts', 'supplyDate'], 'date_outside_rules_version')
   const lag = day(issueDate) - day(facts.supplyDate)
   if (lag < 0) fail(['draft', 'issueDate'], 'issue_date_invalid')
   const vat = facts.taxTreatment === 'domestic_standard'

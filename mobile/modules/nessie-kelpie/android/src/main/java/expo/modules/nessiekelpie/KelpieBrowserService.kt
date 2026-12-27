@@ -3,6 +3,7 @@ package expo.modules.nessiekelpie
 import android.app.Service
 import android.content.Intent
 import android.os.*
+import androidx.webkit.WebViewFeature
 import com.kelpie.browser.KelpieBrowserSession
 import com.kelpie.browser.KelpieEnvironment
 import kotlinx.coroutines.*
@@ -106,6 +107,7 @@ class KelpieBrowserService : Service() {
             try {
                 candidate.verifyOwner()
                 check(!closing)
+                check(WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) { "WebView multi-profile unavailable" }
                 KelpieEnvironment.configureProfile(KelpieGrant.ISSUER, grant.subject)
             } catch (error: Exception) {
                 candidate.retire()
@@ -121,6 +123,7 @@ class KelpieBrowserService : Service() {
         if (existing != null) {
             require(existing.subject == subject && existing.localBinding == binding)
         } else {
+            check(WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) { "WebView multi-profile unavailable" }
             KelpieEnvironment.configureProfile(KelpieGrant.ISSUER, subject)
             provider = KelpieSession(subject, binding, ::requestHost)
         }

@@ -51,10 +51,21 @@ export const outreachFixture = async (t: TestContext) => {
     ({ decision: { status: 'allowed' }, origin: { fixture: 'origin' } }) as Awaited<ReturnType<OutreachAuthorityCapture>>
   const actorContext = { fixture: 'actor' } as unknown as AuthorizedActionContext
 
-  /** A batch whose audience is a set of plain addresses, read to the end as the fixture's person. */
-  const readyBatch = async (input: Partial<OutreachBatchInput> & { audience: OutreachAudienceDefinition }) => {
+  /**
+   * A batch whose audience is a set of plain addresses, read to the end as the fixture's person.
+   * `storedOnWhatsApp` is for the batches that already sit on a WhatsApp channel: a new one is
+   * refused, so it is made by SMS from a template and then stored on that channel.
+   */
+  const readyBatch = async (
+    input: Partial<OutreachBatchInput> & { audience: OutreachAudienceDefinition },
+    storedOnWhatsApp?: string,
+  ) => {
     const created = await createOutreachBatch(prisma, scope, { body: 'Hi {{first_name}}, the room is closed.',
       endpointId: sms.id, name: 'Saturday closure', purpose: 'service', ...input }, { status: 'draft' })
+    if (storedOnWhatsApp) {
+      await prisma.outreachBatch.update({ where: { id: created.id },
+        data: { channel: 'whatsapp', endpointId: storedOnWhatsApp, translate: false } })
+    }
     let batch = await beginOutreachAudience(prisma, scope, created.id, null)
     for (;;) {
       const progress = outreachAudienceProgress(batch)!

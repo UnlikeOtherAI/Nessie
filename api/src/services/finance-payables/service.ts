@@ -19,7 +19,8 @@ import { amountWithCurrency, cashDate, dayString, entryAmount, FinanceCashError 
 import { choosePayableDebit, eligiblePayableDebit, payableDebitContext, payableDebitFacts } from './allocations.js'
 
 import { outstandingAt } from './outstanding.js'
-import { financeBookKeyWhere, type FinanceTenantScope } from '../finance-entities/scope.js'
+import { financeBookKeyWhere, financeBookScope, resolveFinanceBookScope, type FinanceEntityRef,
+  type FinanceTenantScope } from '../finance-entities/scope.js'
 
 type Tx = Prisma.TransactionClient
 type Bill = Prisma.FinancePayableBillGetPayload<object>
@@ -39,14 +40,16 @@ export async function lockFinancePayableBook(tx: Tx, { organizationId, teamId }:
 }
 
 export async function readFinancePayableEntries(db: PrismaClient, actor: AuthorizedActionContext,
-  { supplierId, billId, page, search }: Required<FinancePayableQuery> & { search: string }) {
+  { supplierId, billId, page, search }: Required<FinancePayableQuery> & { search: string },
+  entityRef?: FinanceEntityRef) {
   const access = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_cash', action: 'view' })
   const { organizationId, teamId } = access
   try {
     return await db.$transaction(async tx => {
       await access.consume(tx)
+      const book = await financeBookScope(tx, access, entityRef?.entityId ?? entityRef?.entityKey)
       const bill = await tx.financePayableBill.findFirst({ where: {
-        id: billId, supplierId, supplier: { book: { organizationId, teamId } },
+        id: billId, supplierId, supplier: { book },
       }, include: { supplier: { include: { book: { select: { reportingTimezone: true } } } } } })
       if (!bill) throw new FinanceCashError('not_found')
       const [balance] = await position(tx, bill.bookId, [billId])
@@ -113,7 +116,7 @@ function mapBill(bill: Bill, positions: Position[]) {
 }
 
 export async function readFinancePayables(
-  db: PrismaClient, actor: AuthorizedActionContext, query: FinancePayableQuery,
+  db: PrismaClient, actor: AuthorizedActionContext, query: FinancePayableQuery, entityRef?: FinanceEntityRef,
 ) {
   const access = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_cash', action: 'view' })
   const { organizationId, teamId } = access
@@ -122,8 +125,9 @@ export async function readFinancePayables(
   try {
     const write = await canUseFinanceCashAction(db, actor, 'create')
     return await db.$transaction(async tx => {
+      const book = await financeBookScope(tx, access, entityRef?.entityId ?? entityRef?.entityKey)
       const supplier = await tx.financeCashSupplier.findFirst({
-        where: { id: supplierId, book: { organizationId, teamId } },
+        where: { id: supplierId, book },
         select: { id: true, name: true, reference: true, bookId: true },
       })
       if (!supplier) throw new FinanceCashError('not_found')
@@ -292,7 +296,8 @@ async function inspectAdjustment(tx: Tx, bookId: string, reportingTimezone: stri
 }
 
 export async function readFinancePayableProposalReview(tx: Tx, scope: Scope, command: FinancePayableCommand) {
-  const book = await tx.financeCashBook.findUnique({ where: financeBookKeyWhere(scope),
+  const book = await tx.financeCashBook.findUnique({
+    where: financeBookKeyWhere(await resolveFinanceBookScope(tx, scope)),
     select: { id: true, reportingTimezone: true } })
   if (!book) throw new FinanceCashError('not_found')
   const base = { action: command.action, bookId: book.id, reference: command.reference }
@@ -361,7 +366,7 @@ async function apply(tx: Tx, bookId: string, reportingTimezone: string, command:
 }
 
 export async function saveFinancePayable(db: PrismaClient, actor: AuthorizedActionContext, key: string,
-  command: FinancePayableCommand, approval?: PayableApproval) {
+  command: FinancePayableCommand, approval?: PayableApproval, entityRef?: FinanceEntityRef) {
   // Every supplier bill change moves what the team owes (finance-intents): the person records it.
   if (pairedFinanceCredentialId(actor)) throw new FinanceNativeAccessError('person_required')
   const access = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_cash', action: 'create' })
@@ -378,7 +383,8 @@ export async function saveFinancePayable(db: PrismaClient, actor: AuthorizedActi
       const { actor: writer } = await access.consume(tx)
       await sourceAccess?.consume(tx)
       const actorId = writer.actorId
-      const book = await tx.financeCashBook.findUnique({ where: financeBookKeyWhere({ organizationId, teamId }),
+      const scope = await financeBookScope(tx, access, entityRef?.entityId ?? entityRef?.entityKey)
+      const book = await tx.financeCashBook.findUnique({ where: financeBookKeyWhere(scope),
         select: { id: true, reportingTimezone: true } })
       if (!book) throw new FinanceCashError('not_found')
       const bookId = book.id

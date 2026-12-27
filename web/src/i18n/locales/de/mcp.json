@@ -479,7 +479,7 @@
         },
         "channelsInbox": {
           "title": "Posteingang der Kanäle",
-          "covers": "Ungelesene, Räume, Direktnachrichten, Threads und Suche. Als gelesen markieren und antworten."
+          "covers": "Ungelesene, Räume, Direktnachrichten, Threads und Suche; als gelesen markieren, antworten und einen Kanal verlassen."
         },
         "calendar": {
           "title": "Kalender",

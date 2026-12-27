@@ -9,7 +9,7 @@ import { Pill } from '../../primitives/Pill'
 import { Dialog } from '../../shared/Dialog'
 import { FormActions } from '../../shared/FormActions'
 import { RecipientBar } from '../../shared/RecipientBar'
-import type { AccessPerson } from './deep-test-model'
+import type { AccessPerson } from '../../../lib/deep-test-model'
 
 type SecurityProjectMembersDialogProps = {
   members: readonly AccessPerson[]
@@ -77,7 +77,7 @@ export const SecurityProjectMembersDialog = ({
               </div>
               <div className="flex items-center gap-2">
                 <Pill tone={stateTone(member.state)} uppercase={false}>
-                  {t(`access.person.${member.state}`)}
+                  {t(`access.people.state.${member.state}`)}
                 </Pill>
                 {members.length > 1 ? (
                   <Button

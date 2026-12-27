@@ -34,6 +34,7 @@
     "none": "Pas encore examiné",
     "preparing": "Préparation",
     "running": "Examen en cours",
+    "paused": "En pause",
     "finished": "Terminé",
     "stuck": "En attente de vous",
     "stopped": "Arrêté",
@@ -41,7 +42,7 @@
   },
   "welcome": {
     "lead": "DeepTest examine votre code à la recherche de failles de sécurité et montre le code derrière chacune.",
-    "how": "Vous connectez un dépôt. Les modèles d’IA de DeepTest le lisent, et un second relecteur d’IA, indépendant, remet en question les constats graves. Chaque constat est ajouté à un projet sous forme de ticket : ce qui ne va pas, le code qui le montre et comment le corriger. DeepTest ne modifie jamais votre code.",
+    "how": "Vous connectez un dépôt. Les modèles d’IA de DeepTest le lisent, et un second relecteur d’IA, indépendant, remet en question les constats graves. Chaque constat indique ce qui ne va pas, montre le code concerné et explique comment le corriger ; vous pouvez le transformer en ticket. DeepTest ne modifie jamais votre code.",
     "example": {
       "group": "À quoi ressemble un examen",
       "title": "Ouvrir le rapport d’exemple",
@@ -159,7 +160,7 @@
     },
     "people": {
       "title": "Personnes dans les projets de sécurité",
-      "text": "Toutes les personnes ajoutées à un projet de sécurité, et si elles peuvent déjà l’ouvrir. Les personnes s’ajoutent et se retirent dans Paramètres › Personnes de chaque projet.",
+      "text": "Toutes les personnes ajoutées à un projet de sécurité, et si elles peuvent déjà l’ouvrir. Pour ajouter ou retirer des personnes, ouvrez le projet et choisissez Membres.",
       "person": "Personne",
       "identity": "Identité",
       "verifiedOn": "Vérifiée le {{date}}",
@@ -189,16 +190,14 @@
       "title": "Où se trouve le code ?",
       "text": "DeepTest ne fait que lire le dépôt. Il ne pousse jamais de modifications, n’ouvre jamais de demandes de fusion et ne modifie jamais les paramètres. Le code qu’il lit est envoyé aux fournisseurs d’IA nommés dans l’accord.",
       "host": "Où se trouve le dépôt",
-      "githubText": "Un dépôt auquel votre compte GitHub connecté peut accéder.",
-      "gitlabText": "Un dépôt auquel votre compte GitLab connecté peut accéder.",
+      "githubText": "Un dépôt sur GitHub, lu avec un jeton que vous créez là-bas.",
+      "gitlabText": "Un dépôt sur GitLab, lu avec un jeton que vous créez là-bas.",
       "gitText": "Tout dépôt accessible avec une adresse et un jeton en lecture seule : Forgejo, Bitbucket, votre propre serveur.",
-      "repository": "Dépôt",
       "branch": "Branche",
       "address": "Adresse du dépôt",
       "addressHelp": "L’adresse que vous utiliseriez pour le cloner, par exemple https://git.example.com/team/service.git",
       "token": "Jeton d’accès en lecture seule",
-      "tokenHelp": "Utilisez un jeton qui peut lire ce seul dépôt et rien d’autre. Nessie le conserve chiffré et ne l’utilise que pour récupérer le code des examens.",
-      "notConnected": "Aucun compte {{host}} n’est encore connecté à cette équipe. Connectez-en un et revenez ici, ou choisissez plutôt {{other}}."
+      "tokenHelp": "Utilisez un jeton qui peut lire ce seul dépôt et rien d’autre. Nessie le conserve chiffré et ne l’utilise que pour récupérer le code des examens."
     },
     "permission": {
       "title": "{{organisation}} peut-elle tester ce dépôt ?",
@@ -212,7 +211,7 @@
       "name": "Nom du projet",
       "people": "Personnes autorisées à l’ouvrir",
       "search": "Ajouter des personnes par nom",
-      "note": "Chaque personne ajoutée vérifie son identité avec Stripe avant que le projet ne s’ouvre pour elle. Vous pourrez ajouter ou retirer des personnes plus tard dans Paramètres › Personnes du projet.",
+      "note": "Chaque personne que vous ajoutez vérifie son identité avec Stripe avant que le projet ne s’ouvre pour elle. Pour ajouter ou retirer des personnes plus tard, ouvrez le projet et choisissez Membres.",
       "failed": "Le projet n’a pas été créé.",
       "starts": "La création du projet lance son premier examen.",
       "create": "Créer le projet",
@@ -221,13 +220,15 @@
     "ready": {
       "title": "{{name}} est prêt",
       "fallbackName": "Le projet",
-      "text": "Le premier examen a démarré. Les constats apparaissent dans le projet au fur et à mesure que DeepTest les confirme, chacun avec un ticket sur le tableau du projet.",
+      "text": "Le premier examen a démarré. Les constats apparaissent dans le projet au fur et à mesure que DeepTest les confirme.",
       "onlyYou": "Vous seul(e) pouvez l’ouvrir pour l’instant.",
       "people_one": "{{count}} personne pourra l’ouvrir une fois son identité vérifiée.",
       "people_many": "{{count}} personnes pourront l’ouvrir une fois leur identité vérifiée.",
       "people_other": "{{count}} personnes pourront l’ouvrir une fois leur identité vérifiée.",
       "close": "Fermer",
-      "open": "Ouvrir le projet"
+      "open": "Ouvrir le projet",
+      "notStarted": "Le projet a été créé, mais son premier examen n’a pas pu démarrer. Ouvrez le projet et choisissez Démarrer un examen.",
+      "notStartedAgain": "Le projet a été créé, mais son premier examen n’a pas pu être lancé. Ouvrez le projet et choisissez Relancer l’examen."
     }
   },
   "ask": {
@@ -243,6 +244,7 @@
     "none": "Aucun examen de {{repository}} n’a encore été lancé.",
     "preparing": "Récupération de {{repository}} et détermination de ce qu’il faut vérifier sur {{branch}}.",
     "running": "Examen de {{branch}} au commit {{commit}} depuis {{when}}.",
+    "paused": "L’examen de {{branch}} au commit {{commit}} est en pause. Reprenez-le pour qu’il continue.",
     "finished": "Examen de {{branch}} au commit {{commit}} terminé le {{date}}.",
     "stillOpen_one": "{{open}} constat sur {{count}} est encore ouvert.",
     "stillOpen_many": "{{open}} constats sur {{count}} sont encore ouverts.",
@@ -259,11 +261,16 @@
       "label": "Examen de sécurité",
       "findings": "Constats",
       "checked": "Ce qui a été vérifié",
-      "reviews": "Examens"
+      "reviews": "Examens",
+      "reports": "Rapports"
     },
     "progress": "Vérifications effectuées",
     "progressCount": "{{done}} sur {{total}}",
-    "runningNote": "Les constats apparaissent ci-dessous au fur et à mesure que DeepTest les confirme. Vous pouvez quitter cette page ; l’examen continue."
+    "runningNote": "Les constats apparaissent ci-dessous au fur et à mesure que DeepTest les confirme. Vous pouvez quitter cette page ; l’examen continue.",
+    "launchTitle": "Démarrer une analyse pour {{project}}",
+    "launchAction_one": "Démarrer 1 piste",
+    "launchAction_other": "Démarrer {{count}} pistes en parallèle",
+    "startFailed": "Impossible de démarrer l’analyse."
   },
   "findings": {
     "label": "Constats",
@@ -272,7 +279,7 @@
     "confidence": "Niveau de certitude",
     "ticket": "Ticket",
     "open": "Ouvrir {{title}}",
-    "ticketPending": "Ticket en cours de rédaction",
+    "ticketPending": "Pas encore de ticket",
     "empty": {
       "noneYet": {
         "title": "Pas encore d’examen",
@@ -325,7 +332,8 @@
     "empty": {
       "title": "Pas encore d’examen",
       "text": "Chaque examen de ce dépôt est listé ici."
-    }
+    },
+    "tracks": "Pistes"
   },
   "finding": {
     "lines": "Lignes {{from}}–{{to}}",
@@ -429,7 +437,7 @@
     },
     "progress": {
       "title": "Pendant qu’un examen tourne",
-      "body": "L’examen d’un grand dépôt peut prendre des heures. Les constats apparaissent au fur et à mesure qu’ils sont confirmés, et chacun reçoit son ticket. Vous n’avez pas besoin de garder la page ouverte."
+      "body": "L’examen d’un grand dépôt peut prendre des heures. Les constats apparaissent au fur et à mesure qu’ils sont confirmés. Pour qu’un constat soit corrigé, ouvrez-le et choisissez Ticket. Vous n’avez pas besoin de garder la page ouverte."
     }
   },
   "preview": {
@@ -447,6 +455,85 @@
     "stops": {
       "title": "L’aperçu s’arrête ici",
       "text": "Les projets d’exemple n’ont ni tableau, ni membres, ni paramètres. Un vrai projet de sécurité en a, comme tout autre projet."
+    }
+  },
+  "tracks": {
+    "pickerTitle": "Pistes d’analyse",
+    "pickerHelp": "Choisissez n’importe quelle combinaison. Les pistes sélectionnées s’exécutent en parallèle avec des mises à jour en direct indépendantes.",
+    "atLeastOne": "Sélectionnez au moins une piste d’analyse.",
+    "findingsCount_one": "1 constat",
+    "findingsCount_other": "{{count}} constats",
+    "scopeMode": "Périmètre de l’analyse",
+    "scopeFull": "Analyse complète (tous les fichiers inclus)",
+    "scopePartial": "Analyse partielle (depuis un commit / une branche)",
+    "changedSince": "Commit ou branche de base",
+    "partialBadge": "Partielle · depuis {{ref}}",
+    "security": {
+      "label": "Revue de sécurité",
+      "description": "Cherche dans le code les faiblesses et les contrôles manquants"
+    },
+    "decepticon": {
+      "label": "Decepticon",
+      "description": "Attaque un système en marche dans le cadre de règles approuvées",
+      "configTitle": "Engagement Decepticon (facultatif)",
+      "configHelp": "Laissez vide pour utiliser les réglages avec lesquels DeepTest a été installé.",
+      "target": "URL ou hôte cible",
+      "workspace": "Chemin de l’espace de travail",
+      "instruction": "Instruction",
+      "instructionPlaceholder": "Se concentrer sur l’authentification et l’autorisation API",
+      "approveRoe": "Somme de contrôle des règles approuvées (SHA-256)"
+    },
+    "architecture": {
+      "label": "Architecture",
+      "description": "Examine comment les parties du système s’assemblent et ce qui dépend de quoi"
+    },
+    "control": {
+      "pause": "Pause",
+      "resume": "Reprendre",
+      "retry": "Réessayer",
+      "cancel": "Annuler"
+    },
+    "reason": {
+      "noRules": "Decepticon a besoin d’une cible et de règles approuvées dans DeepTest. Réessayez une fois que c’est fait.",
+      "unfinished_one": "DeepTest n’a pas pu terminer 1 vérification. Réessayez pour la relancer.",
+      "unfinished_other": "DeepTest n’a pas pu terminer {{count}} vérifications. Réessayez pour les relancer."
+    }
+  },
+  "live": {
+    "connected": "En direct",
+    "reconnecting": "Reconnexion",
+    "announcementsTitle_one": "1 nouveau constat annoncé en direct",
+    "announcementsTitle_other": "{{count}} nouveaux constats annoncés en direct",
+    "clear": "Effacer",
+    "findingToastTitle": "Nouveau constat DeepTest"
+  },
+  "reports": {
+    "label": "Rapports",
+    "track": "Piste",
+    "allTracks": "Toutes les pistes",
+    "format": "Format",
+    "status": "Statut",
+    "size": "Taille",
+    "created": "Créé",
+    "actions": "Actions",
+    "generate": "Générer un rapport",
+    "view": "Afficher",
+    "download": "Télécharger",
+    "close": "Fermer",
+    "loading": "Chargement du rapport…",
+    "pdfInlineNote": "Les rapports PDF ne peuvent pas être affichés ici. Utilisez Télécharger pour ouvrir le fichier.",
+    "generateFailed": "Impossible de demander le rapport.",
+    "previewFailed": "Impossible de charger le rapport.",
+    "downloadFailed": "Impossible de télécharger le rapport.",
+    "state": {
+      "requested": "En file",
+      "rendering": "Génération",
+      "ready": "Prêt",
+      "failed": "Échec"
+    },
+    "empty": {
+      "title": "Aucun rapport pour l’instant",
+      "text": "Les rapports HTML et JSON sont créés automatiquement à la fin de chaque piste, ou générez-en un ci-dessus."
     }
   }
 }

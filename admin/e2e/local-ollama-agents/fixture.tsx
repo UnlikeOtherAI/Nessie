@@ -69,7 +69,8 @@ const hosts: Host[] = [
 ]
 
 const localOption: AgentModelOption = {
-  description: 'Runs on your paired executor.',
+  description: 'Runs on your Nessie Computer.',
+  localRuntime: 'nessie_computer',
   displayName: 'Gemma 4 12B',
   localInferenceHostId: HOST_EXECUTOR,
   localManifestDigest: 'b'.repeat(64),

@@ -15,7 +15,7 @@
     "title": "Pirms sākat",
     "items": [
       "Jums jābūt sarunas dalībniekam, un tajā jābūt vismaz vienam citam cilvēkam. Piezīmei sev zvana pogas nav.",
-      "Sarunā ar aģentu poga ir <strong>Zvanīt savam asistentam</strong>, un tas ir balss zvans ar aģentu. Skatiet <voice>balss zvanus</voice>.",
+      "Sarunā ar aģentu poga sāk balss zvanu ar šo aģentu. Jūsu Personal Assistant sarunā tā ir <strong>Zvanīt savam asistentam</strong>; ar jebkuru citu aģentu tā ir <strong>Balss zvans</strong>. Skatiet <voice>balss zvaniem</voice>.",
       "Jūsu komandai ir nepieciešams zvanu pakalpojums, un dažiem pakalpojumiem jūsu konts jāsavieno. Skatiet tālāk esošās sadaļas."
     ]
   },

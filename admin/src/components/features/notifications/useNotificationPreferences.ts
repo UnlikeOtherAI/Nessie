@@ -44,6 +44,7 @@ type PreferenceValues = {
   pushClientsAttention: boolean
   pushCodingSessions: boolean
   pushEnabled: boolean
+  pushLiveProgress: boolean
   pushMentions: boolean
   pushMessages: boolean
   pushPublishedKnowledge: boolean
@@ -63,6 +64,7 @@ const valuesOf = (preferences: UserPreferences, browserTimeZone: string): Prefer
   pushClientsAttention: preferences.pushClientsAttention ?? true,
   pushCodingSessions: preferences.pushCodingSessions ?? true,
   pushEnabled: preferences.pushEnabled ?? true,
+  pushLiveProgress: preferences.pushLiveProgress ?? true,
   pushMentions: preferences.pushMentions ?? true,
   pushMessages: preferences.pushMessages ?? true,
   pushPublishedKnowledge: preferences.pushPublishedKnowledge ?? true,

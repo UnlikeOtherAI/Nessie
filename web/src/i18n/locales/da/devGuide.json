@@ -25,7 +25,7 @@
     "title": "Hvad T3 Code er",
     "intro": "T3 Code er en open source-app, der kører kodeagenter som Claude Code og Codex på udviklerens egen maskine. Hvert stykke arbejde kører som en tråd: en samtale med en kodeagent i én projektmappe. T3 Code har desktop-, web- og telefonapps, så en udvikler kan følge og besvare sine tråde hvor som helst fra.",
     "items": [
-      "CTO-agenten tjekker arbejdet, når en tur slutter, eller efter mindst 15 minutter uden aktivitet. Den kan besvare tekniske spørgsmål ud fra instruktionerne. Du giver selv godkendelser og indtaster fortrolige oplysninger i T3 Code.",
+      "CTO-agenten tjekker arbejdet, når en tur slutter, eller efter mindst 15 minutter uden aktivitet. Den kan besvare tekniske spørgsmål ud fra instruktionerne. Du giver selv godkendelser og indtaster fortrolige oplysninger i T3 Code. Hvis du selv fletter pull requesten, beder Nessie agenten kontrollere, at ændringen opfylder kravene i opgaven. Du bestemmer over udgifter og ændringer i opgavens omfang.",
       "<strong>Hver udvikler installerer den og logger selv ind.</strong> Nessie installerer ikke T3 Code, indeholder intet af den og erstatter den ikke.",
       "<strong>Nessie forbinder til den udefra som en app</strong> og kun, når udvikleren vælger det. Udvikleren godkender forbindelsen i T3 Code og kan tilbagekalde den dér.",
       "<strong>En tråd, som Nessie starter for et ticket, er en almindelig T3 Code-tråd.</strong> Den vises i T3 Codes egne apps ved siden af udviklerens andre tråde.",
@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev i telefonapps",
-    "intro": "I telefonappene åbner du <strong>Mere</strong> og vælger <strong>Dev</strong>. Den åbner på sin menu (<strong>Arbejde</strong>, <strong>Maskiner</strong>, <strong>Builderella</strong>, <strong>Fejlende CI</strong>, <strong>DeepTest</strong> og <strong>Modelpræferencer</strong>, derefter tickets der kræver dig og tickets i gang), og du kan trække ned på en vilkårlig skærm for at læse den igen.",
+    "intro": "iPhone-, iPad- og Android-apperne er ikke udgivet endnu: kun personer, der har fået en testversion, har dem. I dem åbner du <strong>Mere</strong> og vælger <strong>Dev</strong>. Den åbner på sin menu (<strong>Arbejde</strong>, <strong>Maskiner</strong>, <strong>Builderella</strong>, <strong>Fejlende CI</strong>, <strong>DeepTest</strong> og <strong>Modelpræferencer</strong>, derefter tickets, der venter på dig, og tickets i gang), og du kan trække ned på en hvilken som helst skærm for at læse den igen.",
     "items": [
       "<strong>Arbejde</strong>: skift mellem <strong>I gang</strong> og <strong>Færdig</strong>, og åbn et ticket.",
       "Et ticket: læs dets fase, dets kodesessioner og <strong>Hvad der skete</strong>, og vælg platformen eller maskinen under <strong>Hvor det kører</strong>. Når en session venter på dig, så tryk på <strong>Svar i T3 Code</strong>.",

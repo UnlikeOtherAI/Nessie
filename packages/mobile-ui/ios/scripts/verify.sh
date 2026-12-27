@@ -7,8 +7,16 @@ export PATH="$HOME/.homebrew/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 cd "$(dirname "$0")/../.."
 
 OUT="$PWD/ios/.artifacts"
+if [ -n "${NESSIE_UI_DERIVED_DATA:-}" ]; then
+  case "$NESSIE_UI_DERIVED_DATA" in
+    /*) DERIVED="$NESSIE_UI_DERIVED_DATA" ;;
+    *) DERIVED="$PWD/$NESSIE_UI_DERIVED_DATA" ;;
+  esac
+else
+  DERIVED="$OUT/derived"
+fi
 rm -rf "$OUT"
-mkdir -p "$OUT/snapshots"
+mkdir -p "$OUT/snapshots" "$DERIVED"
 
 echo "== swiftlint"
 LINT=0
@@ -45,14 +53,14 @@ run_xcodebuild() {
 
 echo "== unit tests"
 run_xcodebuild "$OUT/unit-tests.log" test -scheme NessieUI-Package -destination "id=$UDID" \
-  -derivedDataPath "$OUT/derived" -skipPackagePluginValidation
+  -derivedDataPath "$DERIVED" -skipPackagePluginValidation
 grep -E "Executed [0-9]+ tests" "$OUT/unit-tests.log" | tail -1
 
 echo "== gallery app"
 (cd ios/GalleryApp && xcodegen generate --quiet)
 run_xcodebuild "$OUT/gallery-build.log" build -project ios/GalleryApp/NessieGalleryApp.xcodeproj \
-  -scheme NessieGalleryApp -destination "id=$UDID" -derivedDataPath "$OUT/derived" CODE_SIGNING_ALLOWED=NO
-APP="$OUT/derived/Build/Products/Debug-iphonesimulator/NessieGalleryApp.app"
+  -scheme NessieGalleryApp -destination "id=$UDID" -derivedDataPath "$DERIVED" CODE_SIGNING_ALLOWED=NO
+APP="$DERIVED/Build/Products/Debug-iphonesimulator/NessieGalleryApp.app"
 
 echo "== snapshots"
 xcrun simctl bootstatus "$UDID" -b >/dev/null
@@ -67,6 +75,6 @@ COUNT=$(find "$OUT/snapshots" -name "*.png" | wc -l | tr -d ' ')
 EXPECTED=$(grep -c 'NessieGalleryPage(' ios/Sources/NessieUIGallery/Gallery.swift)
 EXPECTED=$((EXPECTED * 4))
 echo "$COUNT / $EXPECTED pictures in $OUT/snapshots"
-rm -rf "$OUT/derived"
+[ -n "${NESSIE_UI_DERIVED_DATA:-}" ] || rm -rf "$DERIVED"
 [ "$COUNT" -eq "$EXPECTED" ] || { echo "Expected exact $EXPECTED phone and tablet pictures (got $COUNT)."; exit 1; }
 [ "$LINT" = "0" ] || { echo "SwiftLint reported the violations above."; exit 1; }

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-import type { Agreement, IdentityCheck, SecurityProject } from '../deep-test-model'
+import type { Agreement, IdentityCheck, SecurityProject } from '../../../../lib/deep-test-model'
 
 /**
  * What the DeepTest preview remembers in this browser tab: how far the reader

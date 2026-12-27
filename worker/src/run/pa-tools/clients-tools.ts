@@ -21,7 +21,7 @@ import {
   sendCommsWebReply,
   type AgentClientChannel,
   sendCommsSmsReply, smsReplyDependencies, resolveCommsSmsRuntime, SmsDomainError,
-  smsAgentPrepaidAuthority,
+  smsAgentPrepaidAuthority, signaturePersonName,
 } from '@nessie/team-admin'
 import type { Prisma } from '@prisma/client'
 import { z } from 'zod'
@@ -360,6 +360,7 @@ export const runClientsReplyTool = async (
       ? await sendCommsMailboxReply(context.prisma, replyInput, {
         emailMediaAuthority: media.mediaAuthority,
         emailDocumentLinks: media.documentLinks,
+        signaturePersonName: signaturePersonName(context.prisma, context.actorContext, context.personDisplays),
         encryptionSecret: context.atRestEncryptionKeyRing ?? resolveWorkerAtRestKeyRing(),
         files: fileServiceFor(context.prisma),
         ...(context.commsMailboxSend ? { sendMailbox: context.commsMailboxSend } : {}),

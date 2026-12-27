@@ -11,7 +11,7 @@ import { FormField } from '../../shared/FormField'
 import { PageBody, Section } from '../../shared/PageBody'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import { useHeaderMark } from './deep-test-header'
-import type { AgreementDocument, DeepTestAccess } from './deep-test-model'
+import type { AgreementDocument, DeepTestAccess } from '../../../lib/deep-test-model'
 import { useDeepTestWords } from './deep-test-words'
 
 export type DeepTestAgreementPageProps = {

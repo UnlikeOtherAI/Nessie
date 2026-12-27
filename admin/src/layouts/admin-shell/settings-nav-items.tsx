@@ -23,7 +23,6 @@ export type SettingsNavItem = {
     | 'google'
     | 'accounts'
     | 'computers'
-    | 'keys'
     | 'usage'
     | 'security';
   /**

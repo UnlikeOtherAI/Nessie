@@ -462,7 +462,7 @@
       "title": "Správa automatického přístupu",
       "items": [
         "Vypněte <strong>Automaticky přidávat lidi</strong>, pozastavíte tím všechny domény najednou. Potvrďte pomocí <strong>Pozastavit přidávání lidí</strong>.",
-        "U domény se zobrazí <strong>Čeká se na DNS</strong>, <strong>Ověřeno — zatím vypnuto</strong>, <strong>Zapnuto</strong>, <strong>Pozastaveno</strong> nebo <strong>Uvolněno</strong>. Osobní poskytovatelé e-mailu nejdou použít a každá subdoména se ověřuje zvlášť.",
+        "Doména ukazuje <strong>Čeká se na DNS</strong>, <strong>Ověřeno, zatím vypnuto</strong>, <strong>Zapnuto</strong>, <strong>Pozastaveno</strong> nebo <strong>Uvolněno</strong>. Osobní poskytovatelé e-mailu nelze použít a každá subdoména se ověřuje zvlášť.",
         "Pokud některý záznam DNS přestane fungovat, stiskněte <strong>Vydat nový záznam</strong>.",
         "Stiskněte <strong>Přidat lidi, kteří už sem patří</strong>, aby se přidali odpovídající lidé, kteří se připojili dříve. Běh ukáže, kolik lidí bylo zkontrolováno, odpovídajících, přidaných, kteří už přístup měli, nebo u kterých selhalo. <strong>Zastavit přidávání</strong> ho ukončí a <strong>Spustit znovu</strong> ho zopakuje.",
         "Pokud vaše přihlašovací služba už nepřijímá správce, který doménu nastavil, stiskněte <strong>Znovu autorizovat</strong> a potom název týmu.",

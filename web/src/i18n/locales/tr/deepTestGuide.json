@@ -37,14 +37,14 @@
     ],
     "steps": [
       "<strong>Yeni proje</strong> seçeneğini seçin. Yeni proje penceresi <strong>Kod nerede?</strong> ekranında açılır.",
-      "<strong>Başka bir Git sunucusu</strong> seçili kalsın. Adres ve belirteçle erişebildiğiniz her depoyla çalışır; GitHub ve GitLab’daki depolar dahil. GitHub ve GitLab seçenekleri, bağlı bir hesap olmadığını söyler.",
+      "Deponun nerede olduğunu seçin: <strong>GitHub</strong>, <strong>GitLab</strong> ya da <strong>Başka bir Git sunucusu</strong>. Üçü de aynı şekilde okunur: bir adres ve bir belirteçle.",
       "<strong>Depo adresi</strong>ni (klonlayacağınız adres), yalnızca o depoyu okuyabilen bir <strong>Yalnızca okuma erişim belirteci</strong>ni ve <strong>Dal</strong>ı girin. <strong>Devam et</strong> seçeneğini seçin.",
       "Kuruluşunuzun depoya sahip olduğunu ya da sahibinden test etmek için yazılı izin aldığını belirten ifadeyi işaretleyin. Doğrulanmış adınız ve tarih onunla birlikte kaydedilir. <strong>Devam et</strong> seçeneğini seçin.",
       "Projeye bir <strong>Proje adı</strong> verin, <strong>Açabilen kişiler</strong> ekleyin ve <strong>Proje oluştur</strong> seçeneğini seçin.",
       "<strong>Projeyi aç</strong> seçeneğini seçin."
     ],
     "after": [
-      "Proje oluşturulduğunda ilk incelemesini de başlatmayı dener. Proje hâlâ <strong>Henüz incelenmedi</strong> diyorsa <strong>İncelemeyi başlat</strong> seçeneğini seçin."
+      "Projeyi oluşturmak ilk incelemeyi de başlatır. Son adım incelemenin başlatılamadığını söylerse projeyi açın ve adını verdiği düğmeye basın: <strong>Bir inceleme başlat</strong> veya <strong>Yeniden incele</strong>."
     ]
   },
   "review": {
@@ -59,11 +59,39 @@
       "DeepTest’in ana sayfasında, her güvenlik projesini en son incelemesi, deponun ne kadarının kontrol edildiği ve açık bulgularla listeleyen bir <strong>Projeler</strong> sekmesi bulunur."
     ]
   },
+  "tracks": {
+    "title": "Neyin inceleneceğini seçin",
+    "text": [
+      "Bir inceleme aynı anda en fazla üç kol çalıştırır. Bunları proje oluştururken veya inceleme başlatırken seçersiniz."
+    ],
+    "steps": [
+      "<strong>İncelemeyi başlat</strong> veya <strong>Yeniden incele</strong> seçeneğini seçin, <strong>İnceleme kolları</strong> altında kolları işaretleyin ve incelemeyi başlatın.",
+      "Yalnızca değişenleri denetlemek için <strong>Kısmi inceleme</strong> seçeneğini seçin ve karşılaştırılacak commit’i veya dalı girin.",
+      "Her kolun ilerlemesini ve bulgularını gösteren kendi kartı vardır. <strong>Duraklat</strong>, <strong>Devam et</strong>, <strong>Yeniden dene</strong> ve <strong>İptal</strong> yalnızca o kolu etkiler."
+    ],
+    "terms": [
+      {
+        "term": "Güvenlik incelemesi",
+        "meaning": "Kodu zayıflıklar ve eksik denetimler açısından okur."
+      },
+      {
+        "term": "Mimari",
+        "meaning": "Sistemin parçalarının nasıl bir araya geldiğini ve neyin neye bağlı olduğunu okur."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Neyin dayanamadığını görmek için çalışan bir sisteme saldırır. Yalnızca DeepTest’in bunun için kurulduğu yerde ve yalnızca onaylanmış kuralların kapsadığı hedeflere karşı çalışır. Aksi halde kol başarısız olur ve nedenini söyler."
+      }
+    ],
+    "after": [
+      "Sayfada <strong>Canlı</strong> yazdığı sürece ilerleme ve yeni bulgular anında görünür. Kollar, canlı ilerleme ve raporlar şimdilik yalnızca web uygulamasında."
+    ]
+  },
   "findings": {
     "title": "Bulguları okuyun",
     "steps": [
       "Projeyi açın ve <strong>Bulgular</strong> seçeneğini seçin. Her satırda bir önem derecesi, bulgu, DeepTest’in ne kadar emin olduğu ve bileti bulunur.",
-      "Bir bulgu seçin. Sayfa önce neyin yanlış olduğunu, sonra <strong>Nerede</strong>, <strong>Bulundu</strong> ve <strong>İhlal edilen kural</strong> bilgilerini gösterir.",
+      "Bir bulguyu seçin. Sayfa önce neyin yanlış olduğunu, sonra <strong>Nerede</strong>, <strong>Düzeltme tarihi</strong>, <strong>Bulunma tarihi</strong> ve <strong>İhlal edilen kural</strong> alanlarını gösterir.",
       "<strong>DeepTest’in bulduğu</strong> ve bulgunun dayandığı kod olan <strong>Kanıt</strong>’ı okuyun. Kodun incelenen commit ile eşleşip eşleşmediğini ya da onunla karşılaştırılamadığını söyler.",
       "<strong>Neden önemli</strong> ve <strong>Nasıl düzeltilir</strong> bölümlerini okuyun.",
       "<strong>İkinci görüş</strong>’ü kontrol edin. Yüksek seviyesinin altındaki bulgular ikinci bir incelemeciye gönderilmez."
@@ -71,19 +99,19 @@
     "terms": [
       {
         "term": "Kritik",
-        "meaning": "Şu anda herkes veriye ya da paraya ulaşmak için kullanabilir."
+        "meaning": "Şu anda herkes veri ya da para ulaşmak için kullanabilir. 48 saat içinde düzeltin."
       },
       {
         "term": "Yüksek",
-        "meaning": "Bazı erişim ya da beceri gerektiren ciddi bir zayıflık."
+        "meaning": "Ciddi bir zayıflık; kullanmak için biraz erişim ya da beceri gerekir. 7 gün içinde düzeltin."
       },
       {
         "term": "Orta",
-        "meaning": "Sınırlı zarar ya da ulaşması zor."
+        "meaning": "Sınırlı zarar ya da ulaşması zor. 30 gün içinde düzeltin."
       },
       {
         "term": "Düşük",
-        "meaning": "İçeri bir yol açmadan bir korumayı zayıflatır."
+        "meaning": "Bir korumayı zayıflatır ama içeri bir yol açmaz. Önümüzdeki çeyrek içinde düzeltin."
       },
       {
         "term": "Doğrulanmış",
@@ -110,7 +138,7 @@
       "Daha sonra, geri dönmek için aynı bulguda <strong>Bileti aç</strong> seçeneğini seçin."
     ],
     "after": [
-      "Bilet sütunu <strong>Yapılacak</strong>, <strong>Devam ediyor</strong> ya da <strong>Düzeltildi, yeniden kontrol edilmedi</strong> gösterir."
+      "Görev sütunu o zamana kadar <strong>Henüz görev yok</strong> gösterir; sonrasında <strong>Yapılacak</strong>, <strong>Devam ediyor</strong> ya da <strong>Düzeltildi, yeniden kontrol edilmedi</strong>."
     ]
   },
   "coverage": {
@@ -120,6 +148,17 @@
       "<strong>Dosyalar</strong>’ı okuyun. <strong>Kontrol edilen</strong> dosyalar, her kuralın uygulandığı kaynak dosyalardır; <strong>Bağlam için okunan</strong> yapılandırmayı, belgeleri ve testleri kapsar; <strong>Dışarıda bırakılan</strong> bağımlılıkları, üretilen kodu, görselleri ve incelenecek bir şeyi olmayan diğer dosyaları kapsar.",
       "<strong>Kurallar</strong>’ı okuyun. Her kural için kontrol edilen, geçen, başarısız olan ve karar verilemeyen yerleri gösterir.",
       "Temiz bir sonucu kanıt sayıp saymadan önce <strong>Bu inceleme size ne söyleyemez</strong> bölümünü okuyun."
+    ]
+  },
+  "reports": {
+    "title": "Rapor alın",
+    "steps": [
+      "Projeyi açın ve <strong>Raporlar</strong> seçeneğini seçin. DeepTest, bir kol her bittiğinde bir HTML ve bir JSON raporu hazırlar.",
+      "Yeni bir rapor için bir kol ve bir biçim (HTML, JSON, Markdown veya PDF) seçin, ardından <strong>Rapor oluştur</strong> seçeneğini seçin.",
+      "<strong>Hazır</strong> yazdığında okumak için <strong>Görüntüle</strong>, kaydetmek için <strong>İndir</strong> seçeneğini seçin. PDF yalnızca indirilebilir."
+    ],
+    "after": [
+      "Rapor, bulgularla aynı zayıf noktaları listeler; bu yüzden aynı özenle paylaşın."
     ]
   },
   "people": {
@@ -150,12 +189,16 @@
         "meaning": "Bir inceleme çalışıyor."
       },
       {
+        "term": "Duraklatıldı",
+        "meaning": "Birisi incelemeyi duraklattı. <strong>Devam et</strong> incelemeyi sürdürür."
+      },
+      {
         "term": "Tamamlandı",
         "meaning": "En son inceleme tamamlandı."
       },
       {
         "term": "Sizi bekliyor",
-        "meaning": "İnceleme durdu ve sizden bir şey istiyor; örneğin depoya yeni erişim."
+        "meaning": "Bazı denetimler tamamlanamadı. <strong>Yeniden dene</strong> bunları tekrarlar."
       },
       {
         "term": "Durduruldu",

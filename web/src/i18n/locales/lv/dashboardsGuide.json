@@ -68,7 +68,7 @@
     ],
     "after": [
       "Izkārtojums saglabājas katras velkšanas vai izmēra maiņas beigās: rinda zem nosaukuma rāda <strong>Saglabā…</strong>, pēc tam <strong>Saglabāts</strong>. <strong>Gatavs</strong> tikai atstāj rediģēšanu, tāpēc nav nekas, ko saglabāt vai atmest. Ja kāds cits mainīja informācijas paneli, kamēr jūs to izkārtojāt, rinda rāda <strong>Nupat atjaunoja kāds cits</strong>, un informācijas panelis ielādējas no jauna ar viņa izmaiņu.",
-      "Informācijas panelis glabā atsevišķu izkārtojumu platiem, vidējiem un tālruņa platuma ekrāniem. Jūs izkārtojat to, ko skatāties.",
+      "Panelim ir atsevišķs izkārtojums platiem, vidējiem un tālruņa platumā ekrāniem. Kārtojat to, ko šobrīd skatāties. <strong>Rediģēt</strong> un pārdēvēt var paneļa veidotājs, ikviens, kam ir piešķirtas rediģēšanas tiesības, un organizācijas īpašnieki un administratori. Pārējie to tikai lasa.",
       "Informācijas panelis, kas atvērts līdzās sarunai, tiek izkārtots tāpat, ar <strong>Rediģēt izkārtojumu</strong> un <strong>Gatavs</strong>.",
       "Paneli var izkārtot arī tālruņa un planšetdatora lietotnēs: izvēlnē augšā pa labi izvēlieties <strong>Rediģēt</strong>, pēc tam velciet logrīku aiz tā roktura vai izmantojiet pārvietošanas un izmēra iespējas tā izvēlnē. Tālrunī redzama viena kolonna, kurā maināt logrīku secību un augstumu; platākā ekrānā varat mainīt arī to platumu un novietot tos blakus."
     ]
@@ -196,7 +196,7 @@
       "Ierakstiet jauno nosaukumu un nospiediet Enter. Escape saglabā veco nosaukumu. Tālruņa un planšetdatora lietotnēs izvēlnē augšā pa labi izvēlieties <strong>Rename dashboard</strong>."
     ],
     "after": [
-      "Pārdēvēt var tas, kas paneli izveidoja, un organizācijas īpašnieki un administratori. Arhivēta projekta paneļus nevar pārdēvēt."
+      "Pārdēvēt var paneļa veidotājs, ikviens, kam ir piešķirtas rediģēšanas tiesības, un organizācijas īpašnieki un administratori. Arhivēta projekta paneļus nevar pārdēvēt."
     ]
   }
 }

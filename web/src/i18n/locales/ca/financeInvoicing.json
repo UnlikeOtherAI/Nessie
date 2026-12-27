@@ -49,14 +49,15 @@
   "countryRules": {
     "title": "Què cobreixen les normes de cada país",
     "text": [
-      "El país d’emissió segueix l’entitat empresarial. Nessie té normes de facturació per als 27 països de la UE i el Regne Unit. Les dates d’emissió i de subministrament d’un document han de caure el 2026 o el 2027, o bé el 2026 si fas servir un dels dos conjunts de normes més antics del Regne Unit o de la República Txeca marcats com a 2026. Quan tries un país, una targeta a <strong>Impostos i normes</strong> mostra la seva divisa, els tipus d’IVA general i reduït, el format del número d’IVA, el registre d’empreses, durant quant de temps s’han de conservar els registres i la seva situació de facturació electrònica del 2026."
+      "El país emissor segueix l'entitat del negoci. Nessie té normes de facturació per als 27 països de la UE i el Regne Unit. Cada opció sota <strong>Regles del document</strong> mostra les dates que cobreix. La data d'emissió i la de subministrament d'una factura han d'estar totes dues dins d'aquestes normes: 2026 i 2027 per a les normes de la UE i del Regne Unit, i només 2026 per als dos conjunts antics del Regne Unit i de la República Txeca. Quan triïs un país, una targeta a <strong>Impostos i normes</strong> mostra la seva moneda, els tipus d'IVA general i reduït, el format del número d'IVA, el registre d'empreses, quant de temps s'han de guardar els registres i si exigeix factures electròniques.",
+      "Si el teu negoci encara fa servir un conjunt antic de normes del Regne Unit o de la República Txeca, canvia'l abans de facturar per al 2027. Un administrador de Finances obre <strong>Admin</strong> › <strong>Configuració de finances</strong> › <strong>Emissor i numeració</strong> › <strong>Impostos i normes</strong>, tria les normes més noves sota <strong>Regles del document</strong> i tria <strong>Desa les dades de l'emissor</strong>. Prepara abans les notes de crèdit de les factures emeses amb les normes antigues. Una nota de crèdit necessita les normes amb què es va emetre la seva factura, i aquestes normes no cobreixen una nota de crèdit amb data posterior al 31 de desembre de 2026."
     ],
     "items": [
-      "Les normes cobreixen factures amb tipus general, reduït, zero i exempt, factures d’un negoci que no està registrat a efectes d’IVA, autoliquidació de l’IVA (reverse charge) entre empreses de la UE, exportacions fora de l’àmbit de l’IVA, i la conversió local de l’IVA en una factura en moneda estrangera.",
+      "Les normes de la UE i del Regne Unit cobreixen les factures amb tipus general, reduït i zero, les factures d'un negoci que no està registrat a efectes d'IVA, l'autoliquidació entre negocis de la UE, les exportacions fora de l'àmbit de l'IVA i la conversió local de l'IVA en una factura en moneda estrangera. Les normes antigues del Regne Unit i de la República Txeca cobreixen només factures nacionals amb tipus general, o de negocis no registrats a efectes d'IVA. Els subministraments exempts no hi són coberts.",
       "Les opcions marcades amb <strong>(no compatible)</strong>, com la comptabilitat de caixa, el règim de tipus fix, els règims de marge, els grups d’IVA, l’autofacturació i Irlanda del Nord, no es poden usar per emetre un document.",
       "Regne Unit: l’IVA de tipus general també necessita una política de punt impositiu datada amb evidències. Aquesta pàgina indica si n’hi ha una de registrada i no la pot afegir. Sense ella, no pots emetre una factura de tipus general al Regne Unit.",
       "República Txeca: les persones responsables de la transacció i de l’assentament comptable registren cadascuna una declaració abans que es pugui emetre un document.",
-      "Quan un país exigeix factures electròniques estructurades, la targeta ho indica. Comprova-ho abans de confiar en un PDF en aquell país."
+      "Quan un país exigeix factures electròniques estructurades, la targeta ho diu i Nessie no pot preparar la factura com a PDF. Per a factures nacionals de negocis registrats a efectes d'IVA, Nessie ho aplica a Alemanya i Eslovàquia a partir de l'1 de gener de 2027."
     ]
   },
   "drafts": {
@@ -118,7 +119,7 @@
       "Obre la nota de crèdit emesa des de <strong>Finances</strong> › <strong>Notes de crèdit</strong>. Tria <strong>Assigna a una factura</strong> per fer servir el crèdit, o <strong>Registra un reemborsament observat</strong> per als diners que ja has retornat."
     ],
     "after": [
-      "Emetre una nota de crèdit, aplicar-la i retornar diners són passos separats. El crèdit que no has assignat no paga cap factura, i un registre de reemborsament no envia cap diner."
+      "Si Nessie rebutja la data d'una nota de crèdit, llegeix l'apartat de normes del país de més amunt. Emetre una nota de crèdit, aplicar-la i tornar els diners són passos separats. El crèdit que no has assignat no paga una factura, i un registre de reemborsament no envia cap diner."
     ]
   },
   "payments": {

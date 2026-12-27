@@ -122,6 +122,11 @@ export const NativeCreationMenu = ({
       description: copy.creation.projectDescription,
       title: copy.creation.project,
     },
+    website: {
+      accessibilityLabel: copy.creation.createWebsite,
+      description: copy.creation.websiteDescription,
+      title: copy.creation.website,
+    },
     ticket: {
       accessibilityLabel: copy.creation.createTicket,
       description: copy.creation.ticketDescription,

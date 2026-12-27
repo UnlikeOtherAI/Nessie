@@ -97,7 +97,7 @@
     ],
     "after": [
       "<strong>Denarni tok</strong> prikazuje prejemke, plačila in neto gibanje v vsaki prvotni valuti. Prenosi so v izvornih vnosih in niso vključeni v skupne vsote denarnega toka. Popravki se štejejo na datum popravka.",
-      "Preračunane skupne vsote uporabljajo tečaj, shranjen za datum knjiženja vsakega vnosa, in povedo, koliko vnosov je bilo izpuščenih. Gumb <strong>Nastavitve</strong> ob tem sporočilu odpre <strong>Finančne nastavitve</strong> › <strong>Poročanje</strong>, kjer lahko dodate manjkajoče tečaje."
+      "Preračunani zneski uporabljajo tečaj, shranjen za datum knjiženja vsakega vnosa, in povedo, koliko vnosov je bilo izpuščenih. Za dodajanje manjkajočih tečajev izberite <strong>Finančne nastavitve › Poročanje</strong> ob tem sporočilu. V aplikacijah za iOS in Android izberite samo sporočilo."
     ]
   },
   "statements": {
@@ -120,7 +120,7 @@
       "Odpravite opozorila: <strong>Potrdila, ki čakajo na vnos</strong>, <strong>Nepovezane bančne postavke</strong> in <strong>Nezaknjiženi viri do konca meseca</strong>. Izberite vrstico, da odprete, kar je ostalo.",
       "Izberite <strong>Zaključek obdobja</strong>, če želite mesec zakleniti v glavni knjigi.",
       "Če želite vključiti potrdilo o oddaji ali drug dokaz, ga priložite nalogi v tej ekipi, izberite <strong>Poveži dokazilo o oddaji iz naloge</strong> in izberite datoteko.",
-      "Če se pod <strong>Paket za</strong> pojavi izbira države, izberite državo ali <strong>Notranji pregled</strong>. Paketi za države zajemajo mesece v letu 2026.",
+      "Če se pod <strong>Paket za</strong> prikaže izbira države, izberite državo ali <strong>Notranji pregled</strong>. Paketi za države pokrivajo mesece v letu 2026. Za katerikoli drug mesec prenesite paket notranjega pregleda.",
       "Če boste morda izvozili plače, označite <strong>Vključi dokončan obračun plač</strong>, da bodo v istem ZIP-u.",
       "Izberite <strong>Prenesi mesečni ZIP</strong>."
     ],

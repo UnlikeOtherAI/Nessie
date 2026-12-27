@@ -1,5 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import { isDesktopApp } from './desktop'
+import { getDesktopLanguage } from './desktop-language'
 
 export type ExecutorCompanionStatus = {
   daemonStatus: 'awaiting_confirmation' | 'running' | 'stopped' | 'stopping'
@@ -64,7 +65,7 @@ export const executorCompanionStatus = (): Promise<ExecutorCompanionStatusRespon
   invokeCompanion('executor_companion_status')
 
 export const startCompanionPairing = (apiBaseUrl: string): Promise<string> =>
-  invokeCompanion('executor_companion_pairing_start', { apiBaseUrl })
+  invokeCompanion('executor_companion_pairing_start', { apiBaseUrl, language: getDesktopLanguage() })
 
 export const confirmCompanionPairing = (): Promise<void> => invokeCompanion('executor_companion_pairing_confirm')
 export const cancelCompanionPairing = (): Promise<void> => invokeCompanion('executor_companion_pairing_cancel')
@@ -72,16 +73,16 @@ export const cancelCompanionPairing = (): Promise<void> => invokeCompanion('exec
 export const startExecutorWithCompanion = (
   executorId: string,
 ): Promise<ExecutorCompanionStatus> =>
-  invokeCompanion('executor_companion_start', { executorId })
+  invokeCompanion('executor_companion_start', { executorId, language: getDesktopLanguage() })
 
 export const stopExecutorWithCompanion = (
   executorId: string,
 ): Promise<ExecutorCompanionStatus> =>
-  invokeCompanion('executor_companion_stop', { executorId })
+  invokeCompanion('executor_companion_stop', { executorId, language: getDesktopLanguage() })
 
 export const forgetExecutorWithCompanion = (
   executorId: string,
-): Promise<void> => invokeCompanion('executor_companion_forget', { executorId })
+): Promise<void> => invokeCompanion('executor_companion_forget', { executorId, language: getDesktopLanguage() })
 
 /**
  * Hands this Mac over to the menu bar app. The shell chooses which copy to open

@@ -1,7 +1,8 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { authorizePhoneCalls, resolvePhoneCallAccess } from './phone-call-access.js'
-import { listPhoneCalls, PhoneCallUsageInput, readTeamPhoneUsage } from '../services/voice/telephony/phone-call-reads.js'
+import { listPhoneCalls, PhoneCallListInput, PhoneCallUsageInput, readTeamPhoneUsage }
+  from '../services/voice/telephony/phone-call-reads.js'
 import { registerPhoneCallLifecycleRoutes } from './phone-call-lifecycle.js'
 import { recoverPhoneTransfers } from '../services/voice/telephony/phone-transfer-recovery.js'
 import { SmsDomainError } from '@nessie/team-admin'
@@ -37,7 +38,9 @@ export const registerPhoneCallRoutes = (app: FastifyInstance, deps: RouteDeps, s
   app.get('/api/v1/comms/voice/telephone/calls', async (request, reply) => {
     const access = await resolvePhoneCallAccess(deps, request, reply, false)
     if (!access) return reply
-    return listPhoneCalls(deps.prisma, access.actor, access.canManageTeam)
+    const query = parseInput(PhoneCallListInput, request.query, reply, 'query')
+    if (!query) return reply
+    return listPhoneCalls(deps.prisma, access.actor, access.canManageTeam, query.numberId)
   })
   app.get('/api/v1/comms/voice/telephone/usage', async (request, reply) => {
     const access = await resolvePhoneCallAccess(deps, request, reply)

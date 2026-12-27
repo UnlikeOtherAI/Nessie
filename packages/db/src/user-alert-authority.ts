@@ -21,6 +21,8 @@ export type UserAlertVisibilityInput = {
    *  prune the visibility/team OR predicates to only those kinds so Postgres
    *  does not plan joins across ~30 unrelated tables on every bell read. */
   onlyKinds?: readonly UserAlertKind[]
+  /** Live-checked in the current request (`false` elides nested `guest_setups` subqueries). */
+  viewerIsGuest?: boolean
 }
 
 /** Narrow a list of kind-tagged alert visibility arms to the kinds present for this recipient. */

@@ -127,7 +127,7 @@
       "Avaa <strong>Ylläpito</strong> › <strong>Clients</strong> ja sähköpostikanava tai puhelinnumero, josta viestit lähtevät.",
       "Kohdassa <strong>Agentit</strong> paina <strong>Valitse agentti</strong> ja valitse se. Sähköpostikanavalla valitse <strong>Pyynnöstä</strong>: ”Lukee ja luonnostelee pyydettäessä. Tarkista sähköposti ja paina Lähetä itse.” Muilla kanavilla sama rooli on nimeltään <strong>Auttaa pyydettäessä</strong>.",
       "Paina <strong>Lisää agentti</strong>. Pidä mikä tahansa agentti, joka jo vastaa kanavalle; tämä auttaa vain pyydettäessä.",
-      "Agentin <strong>Käyttöoikeudet</strong>-välilehdellä hae työkaluista sanalla <strong>client</strong> ja tarkista, että <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> ja <strong>Rewrite Client Messages</strong> ovat päällä."
+      "Agentin <strong>Tarkemmat</strong> → <strong>Käyttöoikeudet</strong> -kohdassa hae työkaluista sanalla <strong>client</strong> ja tarkista, että <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> ja <strong>Rewrite Client Messages</strong> ovat päällä."
     ],
     "after": [
       "Työkalut ja kanava ovat kaksi erillistä vaihetta. Jos työkalut ovat päällä, mutta agentti ei ole kanavalla, sillä ei ole mistä valmistella viestejä.",

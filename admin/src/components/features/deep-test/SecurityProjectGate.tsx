@@ -6,7 +6,7 @@ import { ProjectAvatar } from '../../shared/ProjectAvatar'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import { SETUP_DOORWAY_BODY_CLASS, SETUP_DOORWAY_PAGE_CLASS, SetupDoorway } from '../../shared/SetupDoorway'
 import { useHeaderMark } from './deep-test-header'
-import type { IdentityCheck } from './deep-test-model'
+import type { IdentityCheck } from '../../../lib/deep-test-model'
 import { DEEP_TEST_PATH } from './deep-test-paths'
 import { useDeepTestWords } from './deep-test-words'
 

@@ -40,7 +40,7 @@
         "选择<strong>以 spreadsheet 打开</strong>。Nessie 会读取该文件，并在同一文件夹中打开一个新的 spreadsheet。"
       ],
       "after": [
-        "原始文件保持不变，仍留在原处。这与从电脑导入文件不同：导入会立即生成一个 spreadsheet。要为某个文件夹选择文件，请右键单击该文件夹的空白处，然后选择<strong>来自 .xlsx、.csv 或 .tsv</strong>。",
+        "原始文件保持原位，不做任何更改。这与从电脑导入文件不同：导入会立即创建一个 spreadsheet。要为某个文件夹选择文件，请右键单击文件夹的空白处，然后选择<strong>导入spreadsheet…</strong>。",
         "你需要有该文件夹的编辑权限。较旧的 .xls 文件会使此选项显示为灰色：请将其另存为 .xlsx 后再上传。"
       ]
     },

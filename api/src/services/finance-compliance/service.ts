@@ -313,7 +313,9 @@ export async function updateComplianceObligation(
       ...reminderPatch,
       nextReminderAt: isClosed ? null : computeNextReminderAt(nextDueDate, nextReminderDays, now, tz),
       status: nextStatus,
-      ...(input.status === 'submitted' ? { submittedAt: existing.submittedAt ?? now } : {}),
+      ...(input.status === 'submitted' ? { submittedAt: existing.submittedAt ?? now }
+        // Opened again: the filing was not made, so nothing may say when or as what it was.
+        : input.status ? { submittedAt: null, submissionReference: null } : {}),
       ...(input.submissionReference !== undefined ? { submissionReference: input.submissionReference } : {}),
       ...(input.notes !== undefined ? { notes: input.notes } : {}),
     },

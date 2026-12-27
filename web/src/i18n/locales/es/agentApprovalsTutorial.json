@@ -24,7 +24,7 @@
     "steps": [
       "En la parte superior de la página del agente, pulsa <strong>Abrir conversación</strong>. Envía esto, escribiendo tu propia dirección donde dice [tu dirección]: «Envía un correo a [tu dirección] con el asunto Tu pedido de catering. Di que entregaremos 20 almuerzos el viernes a las 12:00 y firma como la cafetería.»",
       "Espera a la tarjeta titulada <strong>Correo que se enviará</strong>. Lee a quién va, el asunto y el mensaje. Todavía no se ha enviado nada.",
-      "Pulsa <strong>Enviar correo</strong>. La tarjeta se cierra, Menu writer sigue trabajando y el correo llega a tu dirección."
+      "Pulsa <strong>Enviar correo</strong>. La tarjeta cambia a <strong>Acción aprobada</strong>, Menu writer sigue con su trabajo y el correo se envía a tu dirección."
     ],
     "after": [
       "Una tarjeta que nadie responde caduca a los 30 minutos, y entonces no se envía nada."
@@ -34,13 +34,13 @@
     "title": "3. Rechaza uno",
     "steps": [
       "En la misma conversación, envía: «Envía otra vez el correo a esa misma dirección para decir que, a partir de ahora, la entrega es gratis.» Aparece una nueva tarjeta <strong>Correo que se enviará</strong>.",
-      "Pulsa <strong>Cancelar</strong>. La tarjeta se cierra y el correo no se envía. Para obtener otro mensaje, dile a Menu writer qué debe cambiar."
+      "Pulsa <strong>Cancelar</strong>. La tarjeta cambia a <strong>Rechazada</strong> y el correo no se envía. Para obtener otro mensaje, dile a Menu writer qué debe cambiar."
     ]
   },
   "history": {
     "title": "4. Encuentra tus decisiones",
     "text": [
-      "La tarjeta no se queda en la conversación cuando la respondes. El registro de auditoría guarda el historial."
+      "La tarjeta se queda en la conversación y dice qué se decidió. En la web también dice quién lo decidió y cuándo. El registro de auditoría guarda el historial completo."
     ],
     "steps": [
       "Abre <strong>Admin</strong>, luego <strong>Seguridad</strong> y después <strong>Registro de auditoría</strong>. Esto requiere ser propietario o administrador de la organización.",

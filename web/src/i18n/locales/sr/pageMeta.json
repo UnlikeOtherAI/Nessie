@@ -345,7 +345,7 @@
     },
     "financePayroll": {
       "navLabel": "Platni spisak",
-      "title": "Обрачун зарада",
+      "title": "Obračun zarada",
       "summary": "Podesite poslodavce i uloge za platni spisak, pokrenite i odobrite isplate, izdajte platne liste i evidentirajte ko je plaćen."
     },
     "financeCompliance": {

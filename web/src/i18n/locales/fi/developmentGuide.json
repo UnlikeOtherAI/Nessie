@@ -236,6 +236,18 @@
       "caption": "Ihmiset päättää, kuka saa käyttää konetta; Agentit päättää, mitkä agentit."
     }
   },
+  "standingRules": {
+    "title": "Aseta pysyvä sääntö tiketin kommentista",
+    "text": [
+      "Kun pyydät tiketin kommentissa agenttia noudattamaan jotakin sääntöä tästä eteenpäin, se voi tallentaa sanamuotosi koko projektille. Jokainen myöhempi tämän projektin tikettiajo saa säännön automaattisesti, ja jokainen sen jälkeen aloitettu koodausistunto saa sen tehtävänantoonsa."
+    ],
+    "items": [
+      "<strong>Kuka voi asettaa säännön:</strong> vain henkilö, jolla on oikeus muokata projektin taulua ja joka lähettää tikettiin uuden kommentin agentin työn ollessa vielä käynnissä. Muokattuja kommentteja, agenttien kommentteja, ulkoisilta tauluilta synkronoituja kommentteja tai API-avaimella tehtyjä kommentteja ei tallenneta koskaan.",
+      "<strong>Mitä tallennetaan:</strong> Nessie tallentaa oman sanamuotosi sanatarkasti alkuperäisellä kielellään — koko kommentin enintään 500 merkkiin asti tai pidemmästä kommentista koko asiaankuuluvan kappaleen siihen liittyvine riveineen. Lainauksia, koodilohkoja tai havaittuja salaisuuksia sisältävät kommentit hylätään; kirjoita sääntö selkeästi omaan lyhyeen kommenttiinsa.",
+      "<strong>Projektin raja ja korvaaminen:</strong> kukin projekti säilyttää enintään 10 aktiivista sääntöä yhteisessä 5 500 merkin toimitusbudjetissa, jotta jokainen tallennettu sääntö luetaan aina. Jos uusi sääntö ylittäisi jommankumman rajan — tai haluat muuttaa aiempaa sääntöä — agentti luettelee nykyiset säännöt ja kysyy, mikä niistä korvataan. Sen nimeäminen poistaa vanhan säännön käytöstä ja tallentaa uuden yhdessä vaiheessa; jo tallennetun säännön toistaminen ei muuta mitään.",
+      "<strong>Jo käynnissä olevat istunnot:</strong> ennen säännön asettamista aloitetut koodausistunnot eivät poimi sitä itse. Agentti välittää sen heti nykyisen tiketin istunnolle ja muiden aktiivisten tikettien istunnoille seuraavalla tarkistuskerralla."
+    ]
+  },
   "unattended": {
     "title": "Anna agenttien hoitaa tikettejä, kun olet poissa",
     "text": [

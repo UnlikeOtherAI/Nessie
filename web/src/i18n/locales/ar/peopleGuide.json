@@ -462,7 +462,7 @@
       "title": "إدارة الوصول التلقائي",
       "items": [
         "أوقف <strong>Add people automatically</strong> لإيقاف كل النطاقات دفعة واحدة. أكّد بـ<strong>Pause adding people</strong>.",
-        "يعرض النطاق <strong>Waiting for DNS</strong> أو <strong>Verified — not on yet</strong> أو <strong>On</strong> أو <strong>Paused</strong> أو <strong>Released</strong>. لا يمكن استخدام مزودي البريد الشخصي، ويُتحقق من كل نطاق فرعي على حدة.",
+        "يعرض النطاق <strong>بانتظار DNS</strong> أو <strong>مُتحقَّق منه، غير مفعّل بعد</strong> أو <strong>نشط</strong> أو <strong>متوقف مؤقتاً</strong> أو <strong>مُفرَج عنه</strong>. ولا يمكن استخدام مزودي البريد الشخصي، ويُتحقق من كل نطاق فرعي على حدة.",
         "إذا توقف سجل DNS عن العمل، فاضغط <strong>Issue a new record</strong>.",
         "اضغط <strong>أضف الأشخاص الموجودين هنا بالفعل</strong> لإضافة الأشخاص المطابقين الذين انضموا من قبل. يعرض التشغيل عدد من تم فحصهم ومطابقتهم وإضافتهم، ومن لديه الوصول بالفعل، ومن فشل. <strong>Stop adding</strong> ينهيه، و<strong>Run again</strong> يعيده.",
         "إذا لم يعد مزود تسجيل الدخول يقبل المشرف الذي أعدّ نطاقا، فاضغط <strong>Re-authorize</strong> ثم اسم الفريق.",

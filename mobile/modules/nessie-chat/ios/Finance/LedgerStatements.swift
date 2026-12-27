@@ -45,7 +45,7 @@ struct LedgerStatements: View {
       else { throw URLError(.badServerResponse) }
     } else {
       let path = financePath("/api/v1/finance/" + base, report.period)
-      let response = try await session.api.get(path)
+      let response = try await session.api.get(session.booked(path))
       guard case .object(let body) = response, let result = body["statement"]
       else { throw URLError(.badServerResponse) }
       if result == .null { return .null }

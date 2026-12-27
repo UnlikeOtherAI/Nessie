@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useState, useSyncExternalStore } from 'react'
 import { Platform, StyleSheet, View } from 'react-native'
-import { NessieToastHost, type NessieToast } from '@nessie/mobile-ui'
+import { NessieToastHost, type NessieToast } from '@nessie/mobile-ui/shell'
 import type { NativeChatAction } from '../../../modules/nessie-chat'
 import { APP_VARIANT } from '../../app-variant'
 import { AndroidPage, returningToAndroid } from '../../components/AndroidPages'
@@ -72,8 +72,7 @@ export function CoreShell() {
   const display = useNativeShellDisplay()
   const layout = withClientsColumn(layoutOf(display), display)
   const [{ core, android, stack }] = useState(() => runningCore(layout, locale))
-  const trimMemory = useCallback(() => { core.trimMemory(false) }, [core])
-  useNativeMemoryWarning(trimMemory)
+  useNativeMemoryWarning(() => core.trimMemory())
   const { state, sections } = useSyncExternalStore(core.navigation.subscribe, core.navigation.getView)
   const session = useSyncExternalStore(core.store.subscribe, core.store.getState)
   const presentation = useSyncExternalStore(core.chrome.subscribe, core.chrome.getState)
@@ -246,17 +245,13 @@ export function CoreShell() {
       {Picker && <Picker core={core} presentation={presentation} locale={locale} open={pickerOpen && signedIn}
         onClose={closePicker} />}
       {Entry && <Entry core={core} presentation={presentation} locale={locale} onCover={setEntering} />}
-      {(toast !== null || (Announcement && announces)) && (
-        <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, { bottom: clearance }]}>
-          {Announcement && announces && <Announcement core={core} locale={locale} palette={morePalette}
+      <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, { bottom: clearance }]}>
+        <ScreenTheme palette={morePalette} locale={locale}>
+          {Announcement && announces && <Announcement core={core} locale={locale}
             above={selected === 'channels' && !display.tablet ? NATIVE_CREATION_LANE_CLEARANCE : 0} />}
-          {toast !== null && (
-            <ScreenTheme palette={morePalette} locale={locale}>
-              <NessieToastHost toast={toast} onDismiss={() => setToast(null)} />
-            </ScreenTheme>
-          )}
-        </View>
-      )}
+          <NessieToastHost toast={toast} onDismiss={() => setToast(null)} />
+        </ScreenTheme>
+      </View>
       <DictationPaletteProvider palette={presentation.chatColors}>
         <NativeDictation />
       </DictationPaletteProvider>

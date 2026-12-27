@@ -9,7 +9,7 @@
     "items": [
       "Um <strong>Proprietário</strong> ou <strong>Administrador</strong> da organização gere a organização e as suas equipas. Ambos têm as mesmas permissões de gestão. Só o proprietário pode transmitir a propriedade.",
       "Um proprietário ou administrador de uma equipa gere as pessoas dessa equipa: os seus membros, convidados e membros supervisionados. Veja <people>Pessoas e início de sessão</people>.",
-      "Um <strong>gestor de faturação</strong> pode ver o saldo de créditos partilhado da organização e fazer pagamentos. Veja <billing>Faturação</billing>."
+      "Onde o Nessie diz <strong>gestor de faturação</strong>, quer dizer um proprietário ou administrador da organização. Só eles podem ver o saldo de créditos partilhado e fazer pagamentos. Veja <billing>Faturação</billing>."
     ]
   },
   "where": {

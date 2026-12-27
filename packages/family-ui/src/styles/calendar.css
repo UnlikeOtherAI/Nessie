@@ -91,6 +91,8 @@ button.fam-block:hover { filter: brightness(0.97); }
 /* A time goes below its title where there is no room beside it, and a narrow block keeps its width for the words. */
 @container (max-width: 176px) {
   .fam-block-words { flex-direction: column; align-items: flex-start; gap: 0; }
+  /* A short block has one line, which is the title's: the hours beside it say when. */
+  .fam-block[data-short] small { display: none; }
 }
 @container (max-width: 104px) {
   .fam-block-words { margin-inline-end: -5px; }

@@ -172,7 +172,17 @@ test('a shared folder’s sentence follows its visibility, and names the restric
   assert.match(
     spaceReadout({ spaceName: 'Marketing', visibility: 'organization', writeRestricted: false })
       .headline,
-    /Everyone in the organisation can see this\./,
+    /Everyone in this team can see this\./,
+  )
+  // Neither value widens who can read it: a team folder also opens to the
+  // team's agents, and a channel folder with no channel is a private one.
+  assert.equal(
+    spaceReadout({ spaceName: 'Marketing', visibility: 'team', writeRestricted: false }).headline,
+    'Agents that work in this team’s channels can see this.',
+  )
+  assert.deepEqual(
+    spaceReadout({ spaceName: 'Marketing', visibility: 'channel', writeRestricted: false }),
+    spaceReadout({ spaceName: 'Marketing', visibility: 'private', writeRestricted: false }),
   )
   assert.match(
     spaceReadout({ spaceName: 'Marketing', visibility: 'private', writeRestricted: true }).headline,

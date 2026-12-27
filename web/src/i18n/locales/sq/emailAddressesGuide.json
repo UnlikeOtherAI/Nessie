@@ -9,7 +9,7 @@
     "title": "Ku e gjeni",
     "items": [
       "<strong>Admin</strong> › <strong>Adresat e emailit</strong> liston llogaritë tuaja të lidhura dhe, për pronarët dhe administratorët e organizatës, adresat e përbashkëta të ekipit të zgjedhur. Shtypni një adresë për të hapur faqen e saj.",
-      "Skeda <strong>Nënshkrimet e emailit</strong> në të njëjtën faqe mban nënshkrimet. Ajo shfaqet për pronarët dhe administratorët e organizatës dhe për personat që menaxhojnë nënshkrimet e ekipit.",
+      "Skeda <strong>Nënshkrimet e emailit</strong> në të njëjtën faqe mban nënshkrimet. Shfaqet për pronarët dhe administratorët e organizatës, dhe për pronarët dhe administratorët e ekipit të zgjedhur.",
       "Detajet dhe zgjedhja juaj e nënshkrimit gjenden te <strong>Cilësimet tuaja</strong> › <strong>Profili</strong>.",
       "Për t’u përgjigjur klientëve nga një adresë, shtoni atë te Klientët. Shihni <channels>Kanalet me klientët</channels>. Për të lexuar postën tuaj, shihni <inbox>Kutinë hyrëse të emailit</inbox>."
     ]
@@ -89,7 +89,7 @@
   "library": {
     "title": "Mbajeni më shumë se një nënshkrim",
     "text": [
-      "Lista <strong>Nënshkrimet e emailit</strong> në krye të skedës mban <strong>Nënshkrimin e parazgjedhur të kompanisë</strong>, <strong>Nënshkrimet e organizatës</strong> dhe <strong>Nënshkrimet e ekipit</strong>. Zgjidhni <strong>Shto një nënshkrim</strong> nën grupin që dëshironi, emërtojeni dhe ruajeni. Fshirja e tij i kthen personat që e përdornin te nënshkrimi i parazgjedhur i kompanisë."
+      "Lista <strong>Nënshkrimet e emailit</strong> në krye të skedës mban <strong>Parazgjedhjen e kompanisë</strong>, <strong>Nënshkrimet e organizatës</strong> dhe <strong>Nënshkrimet e ekipit</strong>. Zgjidhni <strong>Shto një nënshkrim</strong> nën grupin që dëshironi, emërtojeni dhe ruajeni. Kur fshini një nënshkrim, personat që e përdornin kthehen te parazgjedhja e kompanisë. Pronarët dhe administratorët e organizatës mund të shtojnë nënshkrime të organizatës dhe të ekipit. Pronarët dhe administratorët e një ekipi mund të shtojnë nënshkrime për ekipin e tyre."
     ]
   },
   "mine": {

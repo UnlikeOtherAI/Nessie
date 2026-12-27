@@ -37,14 +37,14 @@
     ],
     "steps": [
       "Agħżel <strong>Proġett ġdid</strong>. It-tieqa tal-proġett il-ġdid tinfetaħ fuq <strong>Fejn hemm il-kodiċi?</strong>",
-      "Żomm <strong>Server Git ieħor</strong> magħżul. Jaħdem ma' kull repository li tista' tilħaq b'indirizz u token, inklużi repositories fuq GitHub u GitLab. L-għażliet ta' GitHub u GitLab jgħidu li l-ebda kont mhu konness.",
+      "Agħżel fejn jinsab ir-repożitorju: <strong>GitHub</strong>, <strong>GitLab</strong> jew <strong>Server Git ieħor</strong>. It-tlieta jinqraw l-istess mod, b’indirizz u token.",
       "Daħħal l-<strong>Indirizz tar-repository</strong> (l-indirizz li minnu tagħmel clone), <strong>Token tal-aċċess li jinqara biss</strong> li jista' jaqra dik ir-repository waħda, u l-<strong>Branch</strong>. Agħżel <strong>Kompli</strong>.",
       "Immarka l-istqarrija li l-organizzazzjoni tiegħek hija sid tar-repository, jew għandha l-permess bil-miktub tas-sid biex tittestjah. L-isem il-verifikat tiegħek u d-data jinżammu magħha. Agħżel <strong>Kompli</strong>.",
       "Agħti lill-proġett <strong>Isem tal-proġett</strong>, żid lill-<strong>Persuni li jistgħu jiftħuh</strong> u agħżel <strong>Oħloq proġett</strong>.",
       "Agħżel <strong>Iftaħ il-proġett</strong>."
     ],
     "after": [
-      "Il-ħolqien tal-proġett jipprova wkoll jibda l-ewwel reviżjoni tiegħu. Jekk il-proġett għadu jgħid <strong>Għadha mhix irrevedita</strong>, agħżel <strong>Ibda reviżjoni</strong>."
+      "Il-ħolqien tal-proġett jibda wkoll l-ewwel reviżjoni tiegħu. Jekk l-aħħar pass jgħid li r-reviżjoni ma setgħetx tibda, iftaħ il-proġett u agħżel il-buttuna li tismiha: <strong>Ibda reviżjoni</strong> jew <strong>Irrevedi mill-ġdid</strong>."
     ]
   },
   "review": {
@@ -59,11 +59,39 @@
       "Il-paġna ewlenija ta' DeepTest għandha tab <strong>Proġetti</strong> li jelenka kull proġett tas-sigurtà bl-aħħar reviżjoni tiegħu, kemm ġie kkontrollat tar-repository u s-sejbiet miftuħa."
     ]
   },
+  "tracks": {
+    "title": "Agħżel x’tiġi riveduta",
+    "text": [
+      "Reviżjoni tħaddem sa tliet binarji flimkien. Tagħżilhom meta toħloq proġett jew tibda reviżjoni."
+    ],
+    "steps": [
+      "Agħżel <strong>Ibda reviżjoni</strong> jew <strong>Irrevedi mill-ġdid</strong>, immarka l-binarji taħt <strong>Binarji tar-reviżjoni</strong> u ibda r-reviżjoni.",
+      "Biex tiċċekkja biss dak li nbidel, agħżel <strong>Reviżjoni parzjali</strong> u daħħal il-commit jew il-fergħa li tqabbel magħhom.",
+      "Kull binarju għandu l-karta tiegħu bil-progress u s-sejbiet. <strong>Waqqaf għalissa</strong>, <strong>Kompli</strong>, <strong>Erġa’ pprova</strong> u <strong>Ikkanċella</strong> jgħoddu biss għalih."
+    ],
+    "terms": [
+      {
+        "term": "Reviżjoni tas-sigurtà",
+        "meaning": "Taqra l-kodiċi għal dgħufijiet u kontrolli neqsin."
+      },
+      {
+        "term": "Arkitettura",
+        "meaning": "Taqra kif jaqblu flimkien il-partijiet tas-sistema u x’jiddependi fuq xiex."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Jattakka sistema li qed taħdem biex jara x’iċedi. Jaħdem biss fejn DeepTest ġie ssettjat għalih u biss kontra miri li jkopru r-regoli approvati. Inkella l-binarju jfalli u jgħid għaliex."
+      }
+    ],
+    "after": [
+      "Sakemm il-paġna tgħid <strong>Dirett</strong>, il-progress u s-sejbiet ġodda jidhru minnufih. Il-binarji, il-progress dirett u r-rapporti għalissa qegħdin biss fl-app tal-web."
+    ]
+  },
   "findings": {
     "title": "Aqra s-sejbiet",
     "steps": [
       "Iftaħ il-proġett u agħżel <strong>Sejbiet</strong>. Kull ringiela għandha severità, is-sejba, kemm DeepTest huwa ċert u t-biljett tagħha.",
-      "Agħżel sejba. Il-paġna tibda b'dak li hu ħażin, imbagħad <strong>Fejn</strong>, <strong>Instab</strong> u <strong>Regola miksura</strong>.",
+      "Agħżel sejba. Il-paġna tibda b’dak li hu ħażin, imbagħad <strong>Fejn</strong>, <strong>Iffissa sa</strong>, <strong>Misjuba</strong> u <strong>Regola miksura</strong>.",
       "Aqra <strong>Dak li sab DeepTest</strong> u <strong>Evidenza</strong>, il-kodiċi li fuqu tibbaża s-sejba. Jgħid jekk il-kodiċi jaqbel mal-commit rivedut jew ma setax jitqabbel miegħu.",
       "Aqra <strong>Għalfejn hu importanti</strong> u <strong>Kif tirranġaha</strong>.",
       "Iċċekkja <strong>It-tieni opinjoni</strong>. Sejbiet taħt Għoli ma jintbagħtux lil reviewer ieħor."
@@ -71,19 +99,19 @@
     "terms": [
       {
         "term": "Kritiku",
-        "meaning": "Kulħadd jista' jużah issa biex jilħaq dejta jew flus."
+        "meaning": "Kulħadd jista’ juża issa biex jilħaq data jew flus. Iffissaha fi żmien 48 siegħa."
       },
       {
         "term": "Għoli",
-        "meaning": "Dgħfa serja li tieħu xi aċċess jew ħila biex tintuża."
+        "meaning": "Dgħufija serja li teħtieġ xi aċċess jew ħila biex tintuża. Iffissaha fi żmien 7 ijiem."
       },
       {
         "term": "Medju",
-        "meaning": "Ħsara limitata, jew diffiċli biex tilħaq."
+        "meaning": "Ħsara limitata, jew diffiċli biex tilħaqha. Iffissaha fi żmien 30 ġurnata."
       },
       {
         "term": "Baxx",
-        "meaning": "Iddgħajjef protezzjoni mingħajr ma jiftaħ triq ta' dħul."
+        "meaning": "Tnaqqas protezzjoni mingħajr ma tiftaħ triq ’l ġewwa. Iffissaha fi żmien il-kwart li ġej."
       },
       {
         "term": "Ikkonfermat",
@@ -110,7 +138,7 @@
       "Aktar tard, agħżel <strong>Iftaħ it-biljett</strong> fuq l-istess sejba biex terġa' tmur għaliha."
     ],
     "after": [
-      "Il-kolonna tal-biljetti turi <strong>Biex issir</strong>, <strong>Għaddej</strong> jew <strong>Irranġat, għadu ma ġiex iċċekkjat</strong>."
+      "Il-kolonna tal-biljetti turi <strong>Għadu m’hemm l-ebda biljett</strong> sakemm jiġi, u wara <strong>X’għandu jsir</strong>, <strong>Għaddej</strong> jew <strong>Iffissat, għadu ma ġiex iċċekkjat mill-ġdid</strong>."
     ]
   },
   "coverage": {
@@ -120,6 +148,17 @@
       "Aqra <strong>Fajls</strong>. <strong>Ikkontrollati</strong> huma fajls tas-sors li kull regola ġiet applikata fuqhom, <strong>Maqrija għall-kuntest</strong> jkopri konfigurazzjoni, dokumentazzjoni u testijiet, u <strong>Mhux inkluż</strong> jkopri dipendenzi, kodiċi iġġenerat, stampi u fajls oħra li m'għandhomx xi jiġi rivedut.",
       "Aqra <strong>Regoli</strong>. Għal kull regola juri l-postijiet ikkontrollati, dawk li għaddew, dawk li falliew u dawk li għadhom ma ddeċidewx.",
       "Aqra <strong>Dak li din ir-reviżjoni ma tistax tgħidlek</strong> qabel ma tqis riżultat nadif bħala prova."
+    ]
+  },
+  "reports": {
+    "title": "Ikseb rapport",
+    "steps": [
+      "Iftaħ il-proġett u agħżel <strong>Rapporti</strong>. DeepTest jagħmel rapport HTML u wieħed JSON kull darba li jispiċċa binarju.",
+      "Biex tagħmel ieħor, agħżel binarju u format (HTML, JSON, Markdown jew PDF), imbagħad <strong>Oħloq rapport</strong>.",
+      "Meta jgħid <strong>Lest</strong>, agħżel <strong>Ara</strong> biex taqrah jew <strong>Niżżel</strong> biex tissejvjah. PDF jista’ biss jitniżżel."
+    ],
+    "after": [
+      "Rapport jelenka l-istess punti dgħajfa bħas-sejbiet, għalhekk aqsmu bl-istess attenzjoni."
     ]
   },
   "people": {
@@ -150,12 +189,16 @@
         "meaning": "Reviżjoni qed taħdem."
       },
       {
+        "term": "Imwaqqfa għalissa",
+        "meaning": "Xi ħadd waqqaf ir-reviżjoni għalissa. <strong>Kompli</strong> tkomplija."
+      },
+      {
         "term": "Lest",
         "meaning": "L-aħħar reviżjoni spiċċat."
       },
       {
         "term": "Qed jistennik",
-        "meaning": "Ir-reviżjoni waqfet u teħtieġ xi ħaġa minnek, pereżempju aċċess ġdid għar-repository."
+        "meaning": "Xi kontrolli ma setgħux jitlestew. <strong>Erġa’ pprova</strong> jirrepetihom."
       },
       {
         "term": "Waqfet",

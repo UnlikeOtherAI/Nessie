@@ -25,7 +25,6 @@ import {
 } from './chat-tools'
 
 export type ChatToolDockProps = {
-  allowCookieImport?: boolean
   /** An owning drawer puts tool doorways in its header and tools fill it. */
   embedded?: boolean
   /**
@@ -122,7 +121,6 @@ const preloadChatToolColumn = (tool: ChatToolId) => {
  * becomes a full screen with its own Back.
  */
 export const ChatToolDock = ({
-  allowCookieImport = true,
   embedded = false,
   activeChannelId,
   activeThreadId,
@@ -246,7 +244,6 @@ export const ChatToolDock = ({
       ) : null}
       {browserOpen ? (
         <LazyAgentScreenPanel
-          allowCookieImport={allowCookieImport}
           embedded={embedded}
           agent={selectedAgent}
           fullscreenRequest={fullscreenRequest}

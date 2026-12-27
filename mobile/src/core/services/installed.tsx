@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { uuid } from 'expo-modules-core'
 import { Linking, Platform } from 'react-native'
 import { nativeKelpie } from '../../../modules/nessie-kelpie'
+import { nessieLiveProgress } from '../../../modules/nessie-live-progress'
 import { nessieSecrets, saveSessionLocale } from '../../../modules/nessie-session'
 import { appLanguage, chosenLanguage, LANGUAGE_KEY } from '../../i18n/use-native-locale'
 import { completeExternalAuth } from '../../lib/external-auth-session'
@@ -9,17 +10,14 @@ import { randomBytes } from '../../lib/random-bytes'
 import type { CoreService } from '../contract'
 import type { AppCore } from '../navigation/app-core'
 import { Entrance } from '../sign-in/entrance'
-import { EntryOverlay } from '../sign-in/screens/EntryOverlay'
-import { TeamPickerScreen } from '../sign-in/screens/TeamPickerScreen'
 import { AccessWatch } from './access'
 import { ActivityFeed } from './activity'
-import { AnnouncementNotice } from './AnnouncementNotice'
 import { Announcements } from './announcements'
 import { Assistant } from './assistant'
 import { AttentionWatch } from './attention'
 import {
-  deviceFront, devicePush, deviceZone, forgetPersonHere, forgetSharedHere, openGuides, ringForCall, sendUsage,
-  showOnIcon, usageEndpoint, wait,
+  deviceFront, devicePush, deviceZone, forgetPersonHere, forgetSharedHere, openActivitySocket, openGuides, ringForCall,
+  sendUsage, showOnIcon, usageEndpoint, wait,
 } from './device'
 import {
   SHELL_SLOTS, type AnnouncementProps, type EntryProps, type ShellSlots, type SignedOutProps, type TeamPickerProps,
@@ -77,6 +75,7 @@ export const installShell = ({ app, apiOrigin, callbackUrl, showAssistant, repor
     openBrowser: url => Linking.openURL(url),
     theme: theme.signInTheme, language: () => language.chosen(),
   })
+  nessieLiveProgress?.configure(apiOrigin)
   const push = new PushDevice({ source: devicePush, secrets: nessieSecrets, random: randomBytes, wait, report })
   const watching = { front: deviceFront, report }
   const attention = new AttentionWatch({ ...watching, icon: showOnIcon })
@@ -105,16 +104,7 @@ export const installShell = ({ app, apiOrigin, callbackUrl, showAssistant, repor
   })
   const ring = ringForCall
   const shared = { app, entrance, report }
-  const feed = new ActivityFeed({
-    apiOrigin, wait, report,
-    socket: (url, events) => {
-      const socket = new WebSocket(url)
-      socket.onopen = () => events.open()
-      socket.onmessage = event => events.message(event.data)
-      socket.onclose = () => events.close()
-      return socket
-    },
-  })
+  const feed = new ActivityFeed({ apiOrigin, wait, report, socket: openActivitySocket })
   // Nessie Family has no assistant that browses or opens a page.
   const browser = app === 'nessie' && nativeKelpie
     ? new KelpieHost({ native: nativeKelpie, feed, random: randomBytes, wait, report }) : null
@@ -132,9 +122,20 @@ export const installShell = ({ app, apiOrigin, callbackUrl, showAssistant, repor
         onGuides={app === 'nessie' ? () => { openGuides().catch(report) } : undefined} />
     )
   }
-  function TeamPicker(props: TeamPickerProps) { return <TeamPickerScreen {...props} {...shared} /> }
-  function Entry(props: EntryProps) { return <EntryOverlay {...props} {...shared} /> }
+  function TeamPicker(props: TeamPickerProps) {
+    // iOS keeps TeamPickerSheet mounted while closed so the native sheet dismisses on snapshot clear.
+    if (Platform.OS === 'android' && !props.open) return null
+    const { TeamPickerScreen } = require('../sign-in/screens/TeamPickerScreen') as
+      typeof import('../sign-in/screens/TeamPickerScreen')
+    return <TeamPickerScreen {...props} {...shared} />
+  }
+  function Entry(props: EntryProps) {
+    const { EntryOverlay } = require('../sign-in/screens/EntryOverlay') as
+      typeof import('../sign-in/screens/EntryOverlay')
+    return <EntryOverlay {...props} {...shared} />
+  }
   function Announcement(props: AnnouncementProps) {
+    const { AnnouncementNotice } = require('./AnnouncementNotice') as typeof import('./AnnouncementNotice')
     return <AnnouncementNotice {...props} announcements={announcements} />
   }
 

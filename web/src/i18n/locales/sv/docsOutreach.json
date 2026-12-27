@@ -69,7 +69,7 @@
       "Fyll i <strong>Namn</strong>, <strong>Till vad den är till för</strong> och <strong>Skriven först i</strong>, och tryck sedan på <strong>Skapa mall</strong>.",
       "Skriv formuleringen för varje kanal. En text kan vara upp till 1 600 tecken; ett e-postmeddelande har en ämnesrad och ett meddelande.",
       "Tryck på <strong>Lägg till ett språk</strong>, eller använd <strong>Översätt…</strong> på det första språket, för att lägga till de andra.",
-      "En WhatsApp-formulering har <strong>Skicka för godkännande</strong> i sin meny. Det fungerar inte med ett WhatsApp-nummer som är anslutet under <channels>Clients-kanaler</channels>."
+      "En WhatsApp-formulering används för svar. Ett WhatsApp-nummer som är anslutet under <channels>Kundkanaler</channels> kan inte skicka in mallar för godkännande."
     ],
     "after": [
       "En mall kan också läggas in i ett svar i inkorgen med <strong>Infoga mall</strong>."

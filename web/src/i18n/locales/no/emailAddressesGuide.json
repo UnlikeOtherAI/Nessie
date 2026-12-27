@@ -9,7 +9,7 @@
     "title": "Slik finner du den",
     "items": [
       "<strong>Admin</strong> › <strong>E-postadresser</strong> viser dine egne tilkoblede kontoer og, for eiere og administratorer i organisasjonen, det valgte teamets delte adresser. Trykk på en adresse for å åpne siden for den.",
-      "Fanen <strong>E-postsignaturer</strong> på samme side inneholder signaturene. Den vises for eiere og administratorer i organisasjonen og for personer som administrerer teamets signaturer.",
+      "Fanen <strong>E-postsignaturer</strong> på samme side har signaturene. Den vises for organisasjonseiere og administratorer, og for eiere og administratorer i det valgte teamet.",
       "Dine egne signaturopplysninger og valg finner du under <strong>Dine innstillinger</strong> › <strong>Profil</strong>.",
       "For å svare kunder fra en adresse, legg den til i Clients. Se <channels>Kundekanaler</channels>. For å lese din egen e-post, se <inbox>E-postinnboks</inbox>."
     ]
@@ -89,7 +89,7 @@
   "library": {
     "title": "Ha flere signaturer",
     "text": [
-      "Listen <strong>E-postsignaturer</strong> øverst på fanen inneholder <strong>Standard for firmaet</strong>, <strong>Organisasjonssignaturer</strong> og <strong>Teamsignaturer</strong>. Velg <strong>Legg til en signatur</strong> under gruppen du vil ha, gi den et navn og lagre. Når du sletter en signatur, får personene som brukte den, firmaets standardsignatur."
+      "Listen <strong>E-postsignaturer</strong> øverst på fanen har <strong>Firmastandard</strong>, <strong>Organisasjonssignaturer</strong> og <strong>Teamsignaturer</strong>. Velg <strong>Legg til en signatur</strong> under gruppen du vil ha, gi den et navn og lagre. Når en signatur slettes, går de som brukte den, tilbake til firmastandarden. Organisasjonseiere og administratorer kan legge til organisasjons- og teamsignaturer. Et teams eiere og administratorer kan legge til signaturer for sitt eget team."
     ]
   },
   "mine": {

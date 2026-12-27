@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react'
 
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
-import type { Agreement, DeepTestAccess, IdentityCheck, SecurityProject } from '../deep-test-model'
+import type { Agreement, DeepTestAccess, IdentityCheck, SecurityProject } from '../../../../lib/deep-test-model'
 import {
   ORGANISATION, projects as exampleProjects, runningReview, SIGNER, startedReview, USERS, VIEWER,
   VIEWER_VERIFIED_AT, waitingProjects,

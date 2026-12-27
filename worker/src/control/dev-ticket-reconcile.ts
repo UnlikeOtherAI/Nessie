@@ -1,3 +1,4 @@
+import { settleMergedWriter } from './ticket-merge-reconciliation.js'
 import { coordinationSession, retireCoordination } from '../run/dev-ticket-coordination.js'
 import { reconcilePublication, publisher } from '../run/dev-ticket-pull-request.js'
 import { lockT3PhysicalThread, lockT3WriterRows, physicalT3OrganizePolicy } from '@nessie/executor-manage'
@@ -14,6 +15,10 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
   if (!writer) return
   if (writer.releasedAt) {
     if (writer.withdrawnAt) await reconcilePublication(db, writer, routes, publicationHost)
+    if (writer.withdrawnAt && writer.prNumber && !writer.workUnitId) {
+      const archived = await db.devThreadLink.findUnique({ where: { id } })
+      if (archived) await settleMergedWriter(db, writer, archived, resolver, connect, routes)
+    }
     return
   }
   const link = await db.devThreadLink.findUnique({ where: { id } })
@@ -29,6 +34,8 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
     try {
       if (parked) await currentWorkspace(db, writer, link, routes)
       else await currentWriter(db, writer, link, routes)
+      if (!parked && writer.prNumber && !writer.pendingTurn && !writer.workUnitId && link.threadId
+        && await settleMergedWriter(db, writer, link, resolver, connect, routes)) return
       const coordination = await coordinationSession(db, writer)
       if (coordination?.status === 'stopped' && coordination.requestId && link.threadId && link.state !== 'closed') {
         const remote = await connect(db, resolver, writer.organizationId, writer.intent.instanceId, null)
@@ -51,13 +58,13 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
         })
         return
       }
-      if (link.state !== 'closed' && (coordination || link.state !== 'failed')) {
+      if (link.state !== 'closed' && (coordination?.kind === 'session' || link.state !== 'failed')) {
         if (!writer.pendingTurn || !link.threadId) return
         const remote = await connect(db, resolver, writer.organizationId, writer.intent.instanceId, null)
         if (remote.credentialDigest !== link.credentialDigest) return
         try {
           const { thread } = await remote.client.read(link.threadId, { limit: 1 }, 50)
-          if (!thread.archived && !thread.settled && (coordination || thread.status !== 'failed')) return
+          if (!thread.archived && !thread.settled && (coordination?.kind === 'session' || thread.status !== 'failed')) return
         } catch (readError) {
           if (!(readError instanceof DevT3Refusal && readError.code === 'thread_not_found')) throw readError
         }
@@ -95,7 +102,8 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
   let worktree: string | null = null
   try {
     const { thread } = await client.read(threadId, { limit: 1 }, 50)
-    if (thread.projectId !== writer.intent.t3ProjectId || !link.threadId && thread.branch !== writer.branch) return
+    if (thread.movedTo || thread.projectId !== writer.intent.t3ProjectId
+      || !link.threadId && thread.branch !== writer.branch) return
     if (thread.branch === writer.branch) worktree = thread.worktreePath ?? null
     if (!thread.archived || thread.activeRunId) {
       const cancelled = await db.$transaction(async tx => {
@@ -162,7 +170,13 @@ export async function reconcileTicketWriters(db: PrismaClient, resolver: SecretR
   const rows = await db.$queryRaw<{ id: string }[]>`
     WITH due AS (
       SELECT id FROM dev_ticket_writers WHERE source = 't3' AND (released_at IS NULL OR
-        (withdrawn_at IS NOT NULL AND pr_attempt_at IS NOT NULL AND pr_number IS NULL AND publication IS NOT NULL))
+        (withdrawn_at IS NOT NULL AND pr_attempt_at IS NOT NULL AND pr_number IS NULL AND publication IS NOT NULL)
+        OR (released_at IS NOT NULL AND withdrawn_at IS NOT NULL AND feedback_state ? 'mergeWake'
+          AND feedback_state->>'mergeWake' IS DISTINCT FROM feedback_state->>'settledMerge'
+          AND shutdown->>'archived' = 'true' AND shutdown->>'missing' IS NULL
+          AND (checked_at IS NULL OR checked_at < now() - interval '5 minutes')
+          AND EXISTS (SELECT 1 FROM agent_ticket_work w WHERE w.id = dev_ticket_writers.work_id
+            AND w.status = 'active' AND w.ended_at IS NULL)))
         AND (checked_at IS NULL OR checked_at < now() - interval '30 seconds')
       ORDER BY checked_at NULLS FIRST, id LIMIT 8 FOR UPDATE SKIP LOCKED
     ) UPDATE dev_ticket_writers w SET checked_at = now() FROM due WHERE w.id = due.id RETURNING w.id`

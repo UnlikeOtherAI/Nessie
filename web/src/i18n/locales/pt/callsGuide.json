@@ -15,7 +15,7 @@
     "title": "Antes de começar",
     "items": [
       "Tem de ser membro da conversa, e esta precisa de pelo menos mais uma pessoa. Uma nota para si próprio não tem botão de chamada.",
-      "Numa conversa com um agente, o botão é <strong>Ligar ao seu assistente</strong>, que é uma chamada de voz com o agente. Veja <voice>chamadas de voz</voice>.",
+      "Numa conversa com um agente, o botão inicia uma chamada de voz com esse agente. Na sua conversa com o Assistente Pessoal, diz <strong>Ligar ao seu assistente</strong>; com qualquer outro agente, diz <strong>Chamada de voz</strong>. Veja <voice>chamadas de voz</voice>.",
       "A sua equipa precisa de um serviço de chamadas, e alguns serviços precisam de a sua conta ligada. Veja as secções abaixo."
     ]
   },

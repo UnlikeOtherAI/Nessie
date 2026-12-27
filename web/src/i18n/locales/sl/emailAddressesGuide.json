@@ -9,7 +9,7 @@
     "title": "Kje ga najdete",
     "items": [
       "<strong>Admin</strong> › <strong>E-poštni naslovi</strong> prikaže vaše povezane račune in, za lastnike in skrbnike organizacije, skupne naslove izbrane ekipe. Pritisnite naslov, da odprete njegovo stran.",
-      "Zavihek <strong>E-poštni podpisi</strong> na isti strani hrani podpise. Prikaže se lastnikom in skrbnikom organizacije ter osebam, ki upravljajo podpise ekipe.",
+      "Zavihek <strong>E-poštni podpisi</strong> na isti strani hrani podpise. Prikaže se lastnikom in skrbnikom organizacije ter lastnikom in skrbnikom izbrane ekipe.",
       "Vaši podatki za podpis in vaša izbira sta pod <strong>Vaše nastavitve</strong> › <strong>Profil</strong>.",
       "Za odgovarjanje strankam z naslova ga dodajte v Stranke. Glejte <channels>Kanali za stranke</channels>. Za branje lastne pošte glejte <inbox>Prejeto pošto</inbox>."
     ]
@@ -89,7 +89,7 @@
   "library": {
     "title": "Shranite več podpisov",
     "text": [
-      "Seznam <strong>E-poštni podpisi</strong> na vrhu zavihka hrani <strong>Privzeti podpis podjetja</strong>, <strong>Podpise organizacije</strong> in <strong>Podpise ekipe</strong>. Izberite <strong>Dodaj podpis</strong> pod skupino, ki jo želite, ga poimenujte in shranite. Če ga izbrišete, se osebe, ki so ga uporabljale, vrnejo na privzeti podpis podjetja."
+      "Seznam <strong>E-poštni podpisi</strong> na vrhu zavihka hrani <strong>Privzeto za podjetje</strong>, <strong>Podpise organizacije</strong> in <strong>Podpise ekipe</strong>. Pod skupino, ki jo želite, izberite <strong>Dodaj podpis</strong>, ga poimenujte in shranite. Če ga izbrišete, se ljudje, ki so ga uporabljali, vrnejo na privzeti podpis podjetja. Lastniki in skrbniki organizacije lahko dodajo podpise organizacije in ekipe. Lastniki in skrbniki ekipe lahko dodajo podpise za svojo ekipo."
     ]
   },
   "mine": {

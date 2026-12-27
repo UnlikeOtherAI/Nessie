@@ -9,7 +9,7 @@
     "title": "Nerede bulunur",
     "items": [
       "<strong>Yönetici</strong> › <strong>E-posta adresleri</strong> kendi bağlı hesaplarınızı listeler. Kuruluş sahipleri ve yöneticileri için seçili ekibin ortak adreslerini de gösterir. Bir adrese basarak sayfasını açın.",
-      "Aynı sayfadaki <strong>E-posta imzaları</strong> sekmesinde imzalar bulunur. Bu sekme kuruluş sahipleri ve yöneticilere, ayrıca ekibin imzalarını yöneten kişilere görünür.",
+      "Aynı sayfadaki <strong>E-posta imzaları</strong> sekmesi imzaları tutar. Kuruluş sahipleri ve yöneticileri ile seçili ekibin sahipleri ve yöneticileri için görünür.",
       "Kendi imza bilgileriniz ve seçiminiz <strong>Ayarlarınız</strong> › <strong>Profil</strong> altındadır.",
       "Bir adresten müşterilere yanıt vermek için onu Clients’a ekleyin. Bkz. <channels>Müşteri kanalları</channels>. Kendi postanızı okumak için bkz. <inbox>E-posta gelen kutusu</inbox>."
     ]
@@ -89,7 +89,7 @@
   "library": {
     "title": "Birden fazla imza tutun",
     "text": [
-      "Sekmenin üstündeki <strong>E-posta imzaları</strong> listesinde <strong>Şirket varsayılanı</strong>, <strong>Kuruluş imzaları</strong> ve <strong>Ekip imzaları</strong> bulunur. İstediğiniz grubun altında <strong>Bir imza ekle</strong>’yi seçin, adını verin ve kaydedin. Bir imzayı silmek, onu kullanan kişileri şirket varsayılanına döndürür."
+      "Sekmenin üstündeki <strong>E-posta imzaları</strong> listesi <strong>Şirket varsayılanı</strong>, <strong>Kuruluş imzaları</strong> ve <strong>Ekip imzaları</strong>’nı tutar. İstediğiniz grubun altında <strong>İmza ekle</strong>’yi seçin, adını verin ve kaydedin. Birini silmek, onu kullanan kişileri şirket varsayılanına döndürür. Kuruluş sahipleri ve yöneticileri kuruluş ve ekip imzaları ekleyebilir. Bir ekibin sahipleri ve yöneticileri kendi ekipleri için imza ekleyebilir."
     ]
   },
   "mine": {

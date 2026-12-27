@@ -9,7 +9,7 @@
     "items": [
       "Un <strong>Owner</strong> o un <strong>Admin</strong> dell’organizzazione gestisce l’organizzazione e i suoi team. Hanno gli stessi permessi di gestione. Solo il proprietario può cedere la proprietà.",
       "Un proprietario o un amministratore di un team gestisce le persone di quel team: i suoi membri, gli ospiti e i membri supervisionati. Vedi <people>Persone e accesso</people>.",
-      "Un <strong>responsabile della fatturazione</strong> può vedere il saldo crediti condiviso dell’organizzazione e fare pagamenti. Vedi <billing>Fatturazione</billing>."
+      "Dove Nessie scrive <strong>responsabile della fatturazione</strong>, intende un proprietario o un amministratore dell’organizzazione. Solo loro possono vedere il saldo crediti condiviso e fare pagamenti. Vedi <billing>Fatturazione</billing>."
     ]
   },
   "where": {

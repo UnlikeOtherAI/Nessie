@@ -35,6 +35,17 @@ struct FinanceRoute: Equatable {
   let params: [String: String]
   let recordID: String?
 
+  /// Pages of one business's books. The others belong to the person or the team, or choose their own business.
+  var books: Bool {
+    let areas: [Section] = [.monthEnd, .ledger, .movement, .labels, .reports, .reporting, .bookReceipt, .cashPlans,
+                            .payables, .bank, .banks, .expenseReview, .cash, .cashEdit, .cashLookup,
+                            .payroll, .payrollSetup]
+    return areas.contains(section) && !takesNoBusiness
+  }
+
+  /// A payroll import takes no business and writes to the default one, so its page names none.
+  var takesNoBusiness: Bool { section == .payroll && path.hasSuffix("/import") }
+
   var staff: Bool { section == .expenseReview }
   var creating: Bool { path == "/finance/live/me/receipts/new" }
   // Missing receipt status means automatic selection. Clearing must explicitly request every status.

@@ -72,7 +72,7 @@ export const cashHelp: Record<CashHelpPage, FinanceHelpPageContent> = {
     entry(fin('cash.receiptCategory.again'), 'receipt.categoryRetry', {
       choose: fin('cash.receiptCategory.choose'), save: fin('cash.receiptCategory.save'),
       add: fin('cash.receiptCategory.addCategories'),
-      preferences: fin('menu.preferences'),
+      preferences: fin('bankSettings.settings'),
     }),
     entry(act('postReceipt'), 'receipt.post', { account: fin('cash.account'), paidDate: fin('cash.paidDate') }),
     entry(fin('cash.receiptMatch.findExpense'), 'receipt.match', { detach: fin('cash.receiptMatch.detach') }),
@@ -145,7 +145,7 @@ export const cashHelp: Record<CashHelpPage, FinanceHelpPageContent> = {
       entry(fin('ledgerStatements.title'), 'statementHelp.switch'),
       entry(fin('cashReports.cashFlow'), 'reports.flow', { sources: fin('cashReports.sourceEntries') }),
       entry(fin('cashReports.flow'), 'reports.flowType'),
-      entry(fin('cashReports.missing_rate'), 'reports.missingRate', { preferences: fin('menu.preferences') }),
+      entry(fin('cashReports.missing_rate'), 'reports.missingRate', { preferences: fin('bankSettings.settings') }),
     ]),
     group('export', [
       entry(fin('cashReports.freezeExport'), 'reports.freeze', { section: fin('cashReports.accountantExport'),
@@ -153,7 +153,7 @@ export const cashHelp: Record<CashHelpPage, FinanceHelpPageContent> = {
       entry(fin('cashReports.recentExports'), 'reports.recent'),
     ]),
   ] },
-  preferences: { title: fin('menu.preferences'), summary: own('preferences.summary'), groups: [group('here', [
+  preferences: { title: fin('bankSettings.settings'), summary: own('preferences.summary'), groups: [group('here', [
     entry(fin('reporting.settings'), 'preferences.settings', { currency: fin('reporting.currency'),
       timeZone: fin('reporting.timezone'), save: fin('reporting.settingsSubmit') }),
     entry(fin('reporting.add'), 'preferences.rate', { save: fin('reporting.rateSubmit'),

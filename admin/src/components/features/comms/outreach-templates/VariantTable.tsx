@@ -23,8 +23,9 @@ const Wording = ({ cell }: { cell: VariantCell }) => {
   </div>
 }
 
-const RowMenu = ({ cell, canWrite, onAction, sourceLanguage }: {
+const RowMenu = ({ cell, canSubmitForApproval, canWrite, onAction, sourceLanguage }: {
   cell: VariantCell
+  canSubmitForApproval: boolean
   canWrite: boolean
   sourceLanguage: string
   onAction: (action: VariantAction) => void
@@ -41,7 +42,7 @@ const RowMenu = ({ cell, canWrite, onAction, sourceLanguage }: {
             onSelect: () => onAction({ cell, kind: 'edit' }) },
           ...(cell.language === sourceLanguage ? [{ id: 'translate', iconName: 'sparkles' as const,
             kind: 'item' as const, label: t('grid.translate'), onSelect: () => onAction({ cell, kind: 'translate' }) }] : []),
-          ...(canSubmit(cell.current) ? [{ id: 'submit', iconName: 'shieldCheck' as const, kind: 'item' as const,
+          ...(canSubmitForApproval && canSubmit(cell.current) ? [{ id: 'submit', iconName: 'shieldCheck' as const, kind: 'item' as const,
             label: t('grid.submit'), onSelect: () => onAction({ cell, kind: 'submit' }) }] : []),
         ]}
         label={label}
@@ -55,7 +56,9 @@ const RowMenu = ({ cell, canWrite, onAction, sourceLanguage }: {
  * for WhatsApp where Meta stands on them and which approved words still go
  * out while a newer wording waits. A row opens its wording.
  */
-export const VariantTable = ({ canWrite, cells, channel, onAction, sourceLanguage }: {
+export const VariantTable = ({ canSubmitForApproval, canWrite, cells, channel, onAction, sourceLanguage }: {
+  /** The team has a WhatsApp channel a wording can be submitted through. */
+  canSubmitForApproval: boolean
   canWrite: boolean
   /** The template's own language: its wording is what Translate starts from. */
   sourceLanguage: string
@@ -84,7 +87,8 @@ export const VariantTable = ({ canWrite, cells, channel, onAction, sourceLanguag
         { header: t('grid.wording'), hideWhenNarrow: true, key: 'wording',
           render: (cell: VariantCell) => <Wording cell={cell} /> },
         { compact: true, header: t('grid.actions'), headerSrOnly: true, key: 'actions', width: '1px',
-          render: (cell: VariantCell) => <RowMenu canWrite={canWrite} cell={cell} onAction={onAction}
+          render: (cell: VariantCell) => <RowMenu canSubmitForApproval={canSubmitForApproval} canWrite={canWrite}
+            cell={cell} onAction={onAction}
             sourceLanguage={sourceLanguage} /> },
       ]}
       expandable={false}

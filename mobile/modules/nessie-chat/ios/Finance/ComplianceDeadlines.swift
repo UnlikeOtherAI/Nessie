@@ -29,6 +29,11 @@ struct ComplianceDeadlines: View {
             scope.send("compliance/obligations/" + row.id, ["status": "submitted"], "deadlineUpdated", method: "PATCH")
           }
         }
+        if row["status"].text == "submitted" {
+          NessieButton(complianceCopy("actions.markNotSubmitted")) {
+            scope.send("compliance/obligations/" + row.id, ["status": "upcoming"], "deadlineUpdated", method: "PATCH")
+          }
+        }
         NessieButton(complianceCopy("actions.adjust")) { editing = row.id }
       }
       if editing == row.id {

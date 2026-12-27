@@ -168,7 +168,9 @@ one control line every face of the browser shares follow
 Agents drive a real Chromium in the cloud (Browserbase) as well as the one the executor runs on a person's machine (phase 1 shipped 2026-09-02). The browser verbs are the executor's own closed grammar reused verbatim under their own `requiresExplicitGrant` key; connection scope follows the surface that accepted the key; and because browser-hours are money, release is fused to `updateRunStatus` while a reaper stops strays by calling Browserbase..
 
 Private browser access, human control, selected-site Chrome import, and their
-explicit grants are a separate contract.
+explicit grants are a separate contract. The Chrome import has an API and
+helper source only; no app offers it until the helper ships
+([chrome-cookie-import-macos.md](../running-the-apps/chrome-cookie-import-macos.md)).
 
 Every login store belongs to one team; a team's agents share its one team
 session, a person's personal session opens only in their private

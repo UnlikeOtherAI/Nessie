@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { taskInTeamWhere } from '@nessie/db'
+import { projectInTeamWhere, taskInTeamWhere } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
@@ -45,10 +45,15 @@ const selectedTeamOf = (where: Prisma.ProjectWhereInput): string | undefined =>
 const inScope = (project: (typeof projects)[number], where: Prisma.ProjectWhereInput): boolean =>
   project.organizationId === where.organizationId && project.teamId === selectedTeamOf(where)
 
-const matchesMembership = (projectId: string, where: Prisma.ProjectWhereInput): boolean => {
-  const memberOf = (where.members as { some?: { userId?: string } } | undefined)?.some?.userId
+// No project here is a security project or mirrored from a UOA team.
+const armAdmits = (projectId: string, arm: Prisma.ProjectWhereInput): boolean => {
+  if (arm.teams) return false
+  const memberOf = (arm.members as { some?: { userId?: string } } | undefined)?.some?.userId
   return memberOf === undefined || projectMembers.some((row) => row.projectId === projectId && row.userId === memberOf)
 }
+
+const matchesMembership = (projectId: string, where: Prisma.ProjectWhereInput): boolean =>
+  !where.OR || where.OR.some((arm) => armAdmits(projectId, arm))
 
 const makePrisma = (): PrismaClient =>
   ({
@@ -59,6 +64,8 @@ const makePrisma = (): PrismaClient =>
       findMany: async ({ where }: { where: Prisma.ProjectWhereInput }) => projects
         .filter((project) => inScope(project, where) && matchesMembership(project.id, where))
         .map((project) => ({ id: project.id })),
+      findUnique: async ({ where }: { where: { id: string } }) =>
+        projects.some((project) => project.id === where.id) ? { isSecurityProject: false } : null,
     },
     projectMember: {
       count: async ({ where }: { where: Prisma.ProjectMemberWhereInput }) =>
@@ -109,34 +116,51 @@ test('accessible project ids are the team’s memberships for a member, the team
 
 // ─── Task visibility ────────────────────────────────────────────────────────
 
+const inTeamProject = projectInTeamWhere(teamId, memberId)
+const inTeamTask = taskInTeamWhere(teamId, memberId)
+const notSecurityProject = { OR: [{ projectId: null }, { project: { is: { isSecurityProject: false } } }] }
+
 test('a member sees member-project, projectless, owned and assigned tasks, inside the team', () => {
   const visibility: TaskVisibility = {
     accessibleProjectIds: [memberProjectId],
     actorUserId: memberId,
     teamId,
   }
+  // Every arm asks for the team itself, so none reaches another team's ticket.
   assert.deepEqual(taskVisibilityWhere(visibility), {
-    AND: [
-      taskInTeamWhere(teamId, memberId),
-      {
-        OR: [
-          { projectId: { in: [memberProjectId] } },
-          { projectId: null },
-          { ownerUserId: memberId },
-          { assigneeUserId: memberId },
-        ],
-      },
+    OR: [
+      { projectId: { in: [memberProjectId] }, project: { is: inTeamProject } },
+      { AND: [inTeamTask, { projectId: null }] },
+      { AND: [inTeamTask, { ownerUserId: memberId }, notSecurityProject] },
+      { AND: [inTeamTask, { assigneeUserId: memberId }, notSecurityProject] },
     ],
   })
 })
 
 test('a member with no project memberships still sees their own tasks', () => {
   const visibility: TaskVisibility = { accessibleProjectIds: [], actorUserId: memberId, teamId }
-  const where = taskVisibilityWhere(visibility) as { AND: [unknown, { OR: Array<Record<string, unknown>> }] }
-  // An empty `in` list matches nothing, so another project's tasks stay hidden
-  // while owned/assigned/projectless work is still reachable — in the team.
-  assert.deepEqual(where.AND[0], taskInTeamWhere(teamId, memberId))
-  assert.deepEqual(where.AND[1].OR[0], { projectId: { in: [] } })
-  assert.deepEqual(where.AND[1].OR[2], { ownerUserId: memberId })
-  assert.deepEqual(where.AND[1].OR[3], { assigneeUserId: memberId })
+  // No project arm at all, so another project's tasks stay hidden while
+  // owned/assigned/projectless work is still reachable — in the team.
+  assert.deepEqual(taskVisibilityWhere(visibility), {
+    OR: [
+      { AND: [inTeamTask, { projectId: null }] },
+      { AND: [inTeamTask, { ownerUserId: memberId }, notSecurityProject] },
+      { AND: [inTeamTask, { assigneeUserId: memberId }, notSecurityProject] },
+    ],
+  })
+})
+
+test('security and public projects are read only through the team, and only when asked for', () => {
+  const visibility: TaskVisibility = {
+    accessibleProjectIds: [], actorUserId: memberId, includePublicProjects: true,
+    securityProjectIds: [foreignProjectId], teamId,
+  }
+  const arms = taskVisibilityWhere(visibility).OR as Prisma.TaskWhereInput[]
+  assert.deepEqual(arms.slice(0, 2), [
+    { projectId: { in: [foreignProjectId] }, project: { is: inTeamProject } },
+    { project: { is: {
+      ...inTeamProject, visibility: 'public', channelRoot: false, deletedAt: null, isSecurityProject: false,
+    } } },
+  ])
+  assert.equal(arms.length, 5)
 })

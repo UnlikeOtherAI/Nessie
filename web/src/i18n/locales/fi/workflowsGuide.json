@@ -53,7 +53,7 @@
       },
       {
         "term": "Agenttivaihe",
-        "meaning": "Agentti tekee osan työstä. Valitse agentti ja <strong>Kanava</strong>, kirjoita <strong>Ohje</strong> ja halutessasi <strong>Aihe (valinnainen)</strong>, lyhyt nimi työlle. Aihe ei aloita uutta ketjua: agentti vastaa kanavassa."
+        "meaning": "Agentti tekee työn. Valitse agentti ja <strong>Kanava</strong>, kirjoita <strong>Ohje</strong> ja halutessasi <strong>Tehtävän nimi (valinnainen)</strong>, lyhyt nimi työlle. Nimi ei aloita uutta ketjua: agentti vastaa kanavassa."
       },
       {
         "term": "Web Search ja Web Fetch",
@@ -65,7 +65,7 @@
       },
       {
         "term": "Message Send",
-        "meaning": "Lähettää kiinteän viestin ilman agentin ajamista. Sillä ei ole vielä omia kenttiä: lisää <code>body</code> ja <code>channelId</code> kohdassa <strong>Lisäasetukset JSON</strong>. Kanavan tunnus on sen osoitteen viimeinen osa."
+        "meaning": "Lähettää kiinteän viestin ilman agentin ajoa. Valitse <strong>Kanava</strong> ja kirjoita <strong>Viesti</strong>. Käynnistämäsi ajo lähettää viestin sinun nimissäsi, joten luettelossa näkyvät vain kanavat, joihin voit kirjoittaa: ne, joihin olet liittynyt ja jotka eivät ole rajattu ylläpitäjille."
       },
       {
         "term": "Transform",
@@ -99,11 +99,11 @@
   "test": {
     "title": "Testaa työnkulku",
     "steps": [
-      "Valitse suunnittelijassa <strong>Testiajo</strong>. Nessie tallentaa työnkulun, asentaa sen, jos sitä ei ole vielä asennettu, ja aloittaa ajon.",
+      "Valitse suunnittelijassa <strong>Testiajo</strong>. Nessie tallentaa työnkulun, asentaa sen, jos se ei ole vielä asennettu, ja ajaa juuri tallentamasi version.",
       "Seuraa piirtoalueen vaiheita. Valitse vaihe nähdäksesi sen <strong>Viimeisin testiajo</strong>, tuloksen, virheen ja tulosteen."
     ],
     "after": [
-      "Testiajo on oikea ajo. Viestejä lähetetään, agentit työskentelevät ja tallennetut arvot muuttuvat. Ohjaa se testikanavaan, jos sillä on väliä."
+      "Testiajo on todellinen ajo. Viestit lähetetään, agentit työskentelevät ja tallennetut arvot muuttuvat. Ohjaa se testikanavaan, jos sillä on merkitystä. Testiajo ei muuta sitä, mitä asennus ajaa: sen käynnistimet ja <strong>Aloita ajo</strong> pitävät version, jonka kanssa se asennettiin."
     ]
   },
   "install": {
