@@ -175,7 +175,7 @@
       "Schreiben Sie in einer Unterhaltung mit einem Agenten, was Sie wollen und was als fertig gilt.",
       "Drücken Sie im Nachrichtenfeld <strong>Ziel setzen</strong> statt Senden. Ihre Nachricht wird so als Ziel gesendet.",
       "Beobachten Sie die Zielkarte. Sie zeigt den Status, ein mögliches Hindernis und was zutreffen muss, damit das Ziel als erreicht gilt. Wenn eine Aktion fehlschlägt, zeigt die Karte den Fehler an.",
-      "Drücken Sie <strong>Pausieren</strong>, um es anzuhalten, <strong>Fortsetzen</strong>, um weiterzumachen, oder <strong>Stoppen</strong>, um es zu beenden. Die Karte bietet nur an, was zutrifft. Falls die Aktion fehlschlägt, prüft Nessie das Ziel erneut. Lies die aktuellen Angaben, bevor du es noch einmal versuchst.",
+      "Drücken Sie <strong>Pausieren</strong>, um es anzuhalten, <strong>Fortsetzen</strong>, um weiterzumachen, oder <strong>Stoppen</strong>, um es zu beenden. Die Karte bietet nur an, was zutrifft. Falls die Aktion fehlschlägt, prüft Nessie das Ziel erneut. Lies die aktuellen Angaben, bevor du es noch einmal versuchst. Während eine Aktion für das Ziel läuft, sind die übrigen Bedienelemente für diesen Auftrag deaktiviert.",
       "Um das Ziel zu ändern, fragen Sie in derselben Unterhaltung."
     ],
     "ticket": "Für Arbeit an einem Ticket öffnen Sie das Ticket und drücken bei der Arbeit des Agenten auf <strong>Als Ziel starten</strong>. Sie brauchen das Recht, das Board des Tickets zu bearbeiten. Der Status des Ziels steht unter dem Namen des Agenten. Wenn das Ziel nicht geladen wird, können Sie es erneut laden, ohne es noch einmal zu starten.",

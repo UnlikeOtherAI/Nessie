@@ -86,6 +86,7 @@ const outcomeJob: OutcomeJobRecord = {
   canFinish: false, canSaveTeam: false, canStop: true, createdAt: at, updatedAt: at,
 }
 const actionCase = new URLSearchParams(location.search).get('actions') === 'held'
+const goalCase = new URLSearchParams(location.search).get('goal')
 const jobTrace = { posts: [] as string[], detailReads: 0 }
 let refuseResume: (() => void) | undefined
 if (actionCase) {
@@ -95,9 +96,10 @@ if (actionCase) {
   outcomeJob.accessBlocks.push({ ...first, id: id(79), operation: 'Read archive' })
 }
 // Pause suspends the goal without changing the owning job's status.
-if (new URLSearchParams(location.search).get('goal') === 'paused') {
+if (goalCase === 'paused' || goalCase === 'revision') {
   outcomeJob.status = 'working'
   outcomeJob.accessBlocks = []
+  outcomeJob.canSaveTeam = goalCase === 'revision'
   outcomeJob.goal = {
     owner: { kind: 'outcome_job', id: outcomeJob.id }, revision: 1, state: 'paused',
     objective: outcomeJob.outcome, criteria: [{ id: 'brief', requirement: 'Cite the evidence', required: true }],
@@ -167,7 +169,25 @@ const client = {
     })
     return project(current)
   },
-  post: async (path: string, body: { actionKey: string }) => {
+  post: async (path: string, body: { actionKey: string; action?: string; revision?: number }) => {
+    if (path === `/api/v1/tasks/goals/outcome_job/${outcomeJob.id}` && outcomeJob.goal) {
+      const goal = outcomeJob.goal
+      jobTrace.posts.push(`goal/${body.action}/${body.revision}`)
+      if (goalCase === 'revision' && jobTrace.posts.length === 1) {
+        await new Promise<void>(resolve => { refuseResume = resolve })
+        refuseResume = undefined
+        outcomeJob.goal = { ...goal, revision: 2, objective: 'Compare the two sources.', state: 'active',
+          canPause: true, canResume: false }
+        throw new Error('Goal revision changed')
+      }
+      if (body.revision !== goal.revision) throw new Error('Unexpected stale revision')
+      const paused = body.action === 'pause'
+      const stopped = body.action === 'stop'
+      outcomeJob.goal = { ...goal, state: stopped ? 'cancelled' : paused ? 'paused' : 'active',
+        canPause: !paused && !stopped, canResume: paused, canStop: !stopped }
+      if (stopped) outcomeJob.status = 'stopped'
+      return structuredClone(outcomeJob.goal)
+    }
     const hired = /\/agents\/([^/]+)\/specialists\/templates\/researcher$/u.exec(path)
     if (hired) {
       const forLone = hired[1] === id(100)
@@ -231,7 +251,7 @@ const client = {
     return project(current)
   },
 } as unknown as ApiClient
-const queryClient = actionCase ? createAdminQueryClient() : new QueryClient()
+const queryClient = actionCase || goalCase === 'revision' ? createAdminQueryClient() : new QueryClient()
 queryClient.setDefaultOptions({ queries: { retry: false } })
 Object.assign(window, { __specialistFixture: { snapshot: () => structuredClone(current), jobTrace } })
 const initialSource = 'flowchart TD\nCTO[CTO: plan, coordinate, verify] --> Research[Documentation researcher]\n'
@@ -249,7 +269,8 @@ const Fixture = () => {
       </button>
       <button type="button" onClick={() => { setStreaming(false); setSource('flowchart TD\nA[x]\nclick A "javascript:alert(1)"') }}>Invalid</button>
       <button type="button" onClick={() => { revoked = true; void queryClient.invalidateQueries() }}>Revoke researcher</button>
-      {actionCase && <button type="button" onClick={() => refuseResume?.()}>Refuse held request</button>}
+      {(actionCase || goalCase === 'revision') &&
+        <button type="button" onClick={() => refuseResume?.()}>Refuse held request</button>}
       <select aria-label="Language" defaultValue="en-GB" onChange={(event) => void i18n.changeLanguage(event.target.value)}>
         {['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es'].map((language) => <option key={language}>{language}</option>)}
       </select>

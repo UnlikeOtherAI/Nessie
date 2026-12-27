@@ -175,7 +175,7 @@
       "I en samtale med en agent skriver du hva du vil ha, og hva som regnes som ferdig.",
       "Trykk <strong>Sett mål</strong> i meldingsfeltet i stedet for Send. Dette sender meldingen din som et mål.",
       "Følg målkortet. Det viser tilstanden, eventuell blokkering og hva som må være sant for at målet regnes som ferdig. Hvis en handling mislykkes, vises feilen på kortet.",
-      "Trykk <strong>Pause</strong> for å holde det, <strong>Fortsett</strong> for å gå videre, eller <strong>Stopp</strong> for å avslutte. Kortet viser bare det som gjelder. Hvis handlingen mislykkes, sjekker Nessie målet på nytt. Les de nyeste opplysningene før du prøver igjen.",
+      "Trykk <strong>Pause</strong> for å holde det, <strong>Fortsett</strong> for å gå videre, eller <strong>Stopp</strong> for å avslutte. Kortet viser bare det som gjelder. Hvis handlingen mislykkes, sjekker Nessie målet på nytt. Les de nyeste opplysningene før du prøver igjen. Mens en handling på målet pågår, er de andre kontrollene for denne jobben utilgjengelige.",
       "For å endre målet spør du i samme samtale."
     ],
     "ticket": "For arbeid på en sak åpner du saken og trykker på <strong>Kjør som mål</strong> ved agentens arbeid. Du må ha tillatelse til å redigere tavlen til saken. Statusen for målet vises under agentens navn. Hvis målet ikke lastes inn, kan du prøve å laste det inn på nytt uten å starte det på nytt.",

@@ -1,10 +1,9 @@
 import type { AgentSpecialistGraph, CustomerOutcomeJobRecord } from '@nessie/schemas'
-import { useMutationState } from '@tanstack/react-query'
 import { claimError } from '../../lib/claimed-errors'
 import { withQueryParams } from '../../lib/url'
-import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { outcomeJobKeys } from './keys'
+import { useOwnerActionState } from './owner-action-state'
 
 export const useOutcomeJob = (jobId: string | null) =>
   useApiQuery<CustomerOutcomeJobRecord>({
@@ -34,13 +33,7 @@ type JobAction = { kind: 'finish' | 'save-team' | 'stop' } | { kind: 'resume'; b
 
 /** A job can be open both in its conversation and under Sub-agents. */
 export function useOutcomeJobAction(jobId: string) {
-  const { generation } = useTeamContentContext()
-  const scope = { id: `outcome-job:${generation}:${jobId}` }
-  const latest = useMutationState({
-    filters: { predicate: mutation => mutation.options.scope?.id === scope.id },
-    select: mutation => ({ status: mutation.state.status, error: mutation.state.error }),
-  }).at(-1)
-  const busy = latest?.status === 'pending'
+  const { busy, latestError, scope } = useOwnerActionState({ kind: 'outcome_job', id: jobId })
   const action = useApiMutation<CustomerOutcomeJobRecord, { jobId: string; input: JobAction }>({
     scope,
     waitForInvalidation: true,
@@ -58,7 +51,7 @@ export function useOutcomeJobAction(jobId: string) {
     busy,
     pending: action.isPending ? current : undefined,
     // Only the initiating card reports the failure. A retry from either view clears it.
-    failure: action.isError && current && latest?.error === action.error
+    failure: action.isError && current && latestError === action.error
       ? { kind: current.kind, error: action.error } : null,
     submit: (input: JobAction) => {
       if (!busy) action.mutate({ jobId, input }, { onError: claimError })

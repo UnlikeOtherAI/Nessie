@@ -175,7 +175,7 @@
       "V pogovoru z agentom napišite, kaj želite in kaj bi štelo kot končano.",
       "V polju za sporočilo pritisnite <strong>Nastavi cilj</strong> namesto Pošlji. To pošlje vaše sporočilo kot cilj.",
       "Spremljajte kartico cilja. Prikazuje stanje, morebitno oviro in to, kar mora biti res, da cilj šteje kot končan. Če dejanje ne uspe, se napaka prikaže na kartici.",
-      "Pritisnite <strong>Začasno ustavi</strong>, da ga zadržite, <strong>Nadaljuj</strong>, da nadaljujete, ali <strong>Ustavi</strong>, da ga končate. Kartica ponudi samo, kar velja. Če dejanje ne uspe, Nessie znova preveri cilj. Pred naslednjim poskusom preglejte najnovejše podatke.",
+      "Pritisnite <strong>Začasno ustavi</strong>, da ga zadržite, <strong>Nadaljuj</strong>, da nadaljujete, ali <strong>Ustavi</strong>, da ga končate. Kartica ponudi samo, kar velja. Če dejanje ne uspe, Nessie znova preveri cilj. Pred naslednjim poskusom preglejte najnovejše podatke. Med izvajanjem dejanja za cilj drugi kontrolniki tega opravila niso na voljo.",
       "Če želite cilj spremeniti, vprašajte v istem pogovoru."
     ],
     "ticket": "Za delo na nalogi odprite nalogo in pri agentovem delu pritisnite <strong>Zaženi kot cilj</strong>. Potrebujete dovoljenje za urejanje table naloge. Stanje cilja je prikazano pod imenom agenta. Če se cilj ne naloži, ga poskusite znova naložiti. S tem ga ne zaženete znova.",

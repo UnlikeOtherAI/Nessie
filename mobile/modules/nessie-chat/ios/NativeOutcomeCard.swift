@@ -43,7 +43,7 @@ struct NativeOutcomeCard: View {
     if !message["content"].text.isEmpty { ChatMarkdown(text: message["content"].text) }
     Text(L("This job is unavailable or your access has changed.")).font(.caption).foregroundStyle(palette.textMuted)
     if let jobID, goal["owner"]["id"].text == jobID {
-      NativeGoalControls(api: api, goal: goal, onChanged: { await load(forceNetwork: true) })
+      NativeGoalControls(api: api, goal: goal, busy: $busy, onChanged: { await load(forceNetwork: true) })
     }
     if jobID != nil { NativeCardButton(title: L("Try again")) { Task { await load(forceNetwork: true) } } }
   }
@@ -117,7 +117,7 @@ struct NativeOutcomeCard: View {
     }
     let revision = job["goal"]["revision"].count
     if revision > 0 {
-      NativeGoalControls(api: api, goal: job["goal"], onChanged: { await load(forceNetwork: true) })
+      NativeGoalControls(api: api, goal: job["goal"], busy: $busy, onChanged: { await load(forceNetwork: true) })
     }
     if plan.hasSetup { setup(job, plan: plan) }
     if team != .null {
@@ -315,8 +315,8 @@ struct NativeGoalControls: View {
   @EnvironmentObject private var palette: ChatPalette
   let api: ChatAPI
   let goal: ChatValue
+  @Binding var busy: String?
   let onChanged: () async -> Void
-  @State private var busy: String?
   @State private var problem: String?
 
   private func stateLabel(_ state: String) -> String {
@@ -370,7 +370,7 @@ struct NativeGoalControls: View {
     let owner = goal["owner"]
     guard busy == nil, CompanionPlans.isSafeID(owner["kind"].text),
       CompanionPlans.isSafeID(owner["id"].text) else { return }
-    busy = action
+    busy = "goal:" + action
     problem = nil
     Task {
       defer { busy = nil }

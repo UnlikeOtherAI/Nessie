@@ -7,7 +7,7 @@ import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { checkOperatingProposal } from './operating-checks.mjs'
 import { checkFirstTimeSubAgents, checkReadyMadeInDialog } from './ready-made-checks.mjs'
-import { checkJobActions } from './job-actions.mjs'
+import { checkGoalActions, checkJobActions } from './job-actions.mjs'
 
 const reuseExisting = process.env.NESSIE_SPECIALIST_TEAM_REUSE_SERVER === '1'
 if (!reuseExisting) await assertFreshServersAvailable()
@@ -189,6 +189,7 @@ try {
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 900 })
     await checkJobActions(page, ADMIN_URL)
+    await checkGoalActions(page, ADMIN_URL)
   }
   assert.deepEqual(errors, [])
   await writeFile(resolve(screenshots, 'verification.json'), JSON.stringify({

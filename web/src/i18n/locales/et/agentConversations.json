@@ -175,7 +175,7 @@
       "Vestluses agendiga kirjuta, mida tahad ja mis loeks valmisena.",
       "Vajuta sõnumikastis saatmise asemel <strong>Sea eesmärk</strong>. See saadab sinu sõnumi eesmärgina.",
       "Jälgi eesmärgi kaarti. See näitab olekut, takistust ja seda, mis peab olema tõsi, et eesmärk loeks valmisena. Kui toiming nurjub, kuvatakse viga kaardil.",
-      "Vajuta <strong>Peata</strong>, et see kinni hoida, <strong>Jätka</strong>, et jätkata, või <strong>Lõpeta</strong>, et see lõpetada. Kaart pakub ainult neid valikuid, mis kehtivad. Kui toiming nurjub, kontrollib Nessie eesmärki uuesti. Enne uuesti proovimist vaata üle värskeimad andmed.",
+      "Vajuta <strong>Peata</strong>, et see kinni hoida, <strong>Jätka</strong>, et jätkata, või <strong>Lõpeta</strong>, et see lõpetada. Kaart pakub ainult neid valikuid, mis kehtivad. Kui toiming nurjub, kontrollib Nessie eesmärki uuesti. Enne uuesti proovimist vaata üle värskeimad andmed. Eesmärgiga seotud toimingu ajal ei saa kasutada selle töö teisi juhtnuppe.",
       "Eesmärgi muutmiseks küsi samas vestluses."
     ],
     "ticket": "Piletitöö puhul ava pilet ja vajuta agendi töö juures <strong>Käivita eesmärgina</strong>. Vajad luba selle pileti tahvli muutmiseks. Eesmärgi olek on agendi nime all. Kui eesmärki ei laadita, proovi seda uuesti laadida. See ei käivita eesmärki uuesti.",

@@ -175,7 +175,7 @@
       "En una conversa amb un agent, escriu què vols i què compta com a acabat.",
       "Prem <strong>Defineix l’objectiu</strong> a la caixa del missatge en lloc d’Envia. Això envia el missatge com a objectiu.",
       "Mira la targeta de l’objectiu. Mostra l’estat, qualsevol bloqueig i què ha de ser cert perquè l’objectiu compti com a acabat. Si falla una acció, la targeta mostra l’error.",
-      "Prem <strong>Pausa</strong> per aturar-lo, <strong>Reprèn</strong> per continuar o <strong>Atura</strong> per acabar-lo. La targeta només ofereix el que és aplicable. Si l’acció falla, Nessie torna a comprovar l’objectiu. Revisa’n els detalls actuals abans de tornar-ho a provar.",
+      "Prem <strong>Pausa</strong> per aturar-lo, <strong>Reprèn</strong> per continuar o <strong>Atura</strong> per acabar-lo. La targeta només ofereix el que és aplicable. Si l’acció falla, Nessie torna a comprovar l’objectiu. Revisa’n els detalls actuals abans de tornar-ho a provar. Mentre es processa una acció sobre l’objectiu, els altres controls de la feina queden desactivats.",
       "Per canviar l’objectiu, demana-ho a la mateixa conversa."
     ],
     "ticket": "Per a una feina d’un tiquet, obre el tiquet i prem <strong>Executa com a objectiu</strong> a la feina de l’agent. Necessites permís per editar el tauler del tiquet. L’estat de l’objectiu apareix sota el nom de l’agent. Si l’objectiu no es carrega, torna a provar de carregar-lo. Això no el tornarà a iniciar.",
