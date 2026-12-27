@@ -55,8 +55,10 @@ Stores opaque ref to encrypted MCP secret sealed by SPKI public key to reviewed 
 
 ## Settlement of verified copies
 
-The assigned ticket agent can request settlement with `dev_thread_recover` and `settleOnly: true`.
-It must select the exact import token for a released writer whose original was settled after a confirmed merge.
+For a released writer whose original was settled after a confirmed merge, the assigned ticket agent reads
+`dev_thread_read({ sessionId, imports: true })` and selects the verified idle copy. It requests settlement with
+`dev_thread_recover({ sessionId, importToken, settleOnly: true })` using the original session ID and the copy's
+current token. If the token is missing or invalid, read the imports again. Launch recovery uses separate fields.
 The sweep checks that token, merge, grants and idle state again before dispatch. Selection grants no transcript
 access, sends no input and never counts as a settlement receipt. An ordinary read-only pin remains insufficient
 for a private follow-up. A changed turn needs a fresh decision.

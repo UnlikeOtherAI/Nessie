@@ -93,7 +93,9 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
   }
   return { sessionId: deps.writer.id, candidates, incomplete: scan.incomplete,
     status: !chosen ? candidates.length ? 'ambiguous' : 'unavailable' : !idle(chosen.page.thread) ? 'busy' : 'verified',
-    notice: chosen ? 'Read only. Use settleOnly for an idle verified copy after merge. Never duplicate a writer.'
+    notice: chosen ? 'Read only. For a verified idle copy after merge and release, use dev_thread_recover '
+      + 'with the original sessionId, its importToken and settleOnly:true. Verify the receipt. '
+      + 'Never duplicate a writer.'
       : candidates.length ? 'Inspect a verified copy by importToken. Confirm the intended destination before relinking.' : retry }
 }
 

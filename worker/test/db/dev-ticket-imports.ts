@@ -54,6 +54,12 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   first.pending = 1
   const pending = await inspect()
   assert.equal(pending.status, 'busy')
+  assert.match(pending.notice, /sessionId.*importToken.*settleOnly:true/)
+  const mixed = { importToken: pending.candidates[0]?.importToken, refresh: true }
+  for (const extra of [{}, { importToken: 'wrong' }, mixed]) {
+    await assert.rejects(runDevThread('dev_thread_recover', { sessionId, settleOnly: true, ...extra },
+      ctx, connect, routes), /dev_thread_read.*imports:true.*importToken.*settleOnly:true/)
+  }
   const withLimit = await runDevThread('dev_thread_read', { sessionId, imports: true,
     limit: 15, mergedEvidence: false }, ctx, connect, routes)
   assert.ok('candidates' in withLimit && withLimit.status === 'busy')

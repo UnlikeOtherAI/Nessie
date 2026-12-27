@@ -53,7 +53,14 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
   if (!mcpSecrets) throw new Error('T3 Code connections are unavailable.')
   const read = name === 'dev_thread_read' ? readArgs.parse(args) : undefined
   const relink = linkArgs.extend({ importToken: token, settleOnly: z.literal(true).optional() }).safeParse(args)
-  if (name === 'dev_thread_recover' && !relink.success) return recoverTicketThread(ctx, args, connect, readRoutes)
+  if (name === 'dev_thread_recover' && !relink.success) {
+    if (args && typeof args === 'object' && ('sessionId' in args || 'importToken' in args || 'settleOnly' in args)) {
+      throw new Error('Use dev_thread_read with the original sessionId and imports:true. '
+        + 'For a verified idle copy, retry dev_thread_recover with only sessionId and its current importToken. '
+        + 'For cleanup after merge and release, also pass settleOnly:true. Verify the settlement receipt.')
+    }
+    return recoverTicketThread(ctx, args, connect, readRoutes)
+  }
   if (name === 'dev_thread_start') return launchTicketThread(ctx, args, connect, readRoutes)
   const { sessionId } = linkArgs.strip().parse(args)
   const initialLink = await prisma.devThreadLink.findFirst({ where: { id: sessionId,
