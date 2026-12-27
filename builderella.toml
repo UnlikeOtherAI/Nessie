@@ -39,7 +39,7 @@ description = "Repository lint rules and workspace package lint"
 hosts = ["any"]
 cpu = 2
 memory = "6GiB"
-caches = [{ name = "pnpm-node-modules-fixed", path = "node_modules", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   ".github",
   ".gitignore",
@@ -1742,7 +1742,7 @@ requires = ["docker", "node>=22", "pnpm"]
 hosts = ["any"]
 cpu = 2
 memory = "8GiB"
-caches = [{ name = "pnpm-node-modules-fixed", path = "node_modules", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "scripts/builderella-install.mjs",
   "scripts/agent-permissions/suite-database.mjs",
@@ -3081,7 +3081,7 @@ requires = ["docker", "node>=22", "pnpm"]
 hosts = ["any"]
 cpu = 4
 memory = "12GiB"
-caches = [{ name = "pnpm-node-modules-fixed", path = "node_modules", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Keep Prisma dependencies resolvable in Builderella",
+  "changes": [
+    "The fixed pnpm cache keeps hoisted packages inside a physical node_modules directory so Prisma can load its dependencies."
+  ]
+}
