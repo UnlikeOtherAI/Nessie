@@ -327,7 +327,7 @@
     "links": {
       "title": "Kirim tautan",
       "text": [
-        "<strong>Salin tautan</strong> di menu dokumen menyalin alamatnya. <strong>Bagikan tautan</strong> di bagian atas dokumen yang terbuka melakukan hal yang sama, dan di ponsel membuka lembar berbagi milik ponsel. Penerima perlu masuk dan sudah memiliki akses."
+        "<strong>Salin tautan</strong> di menu dokumen menyalin alamatnya. <strong>Bagikan tautan</strong> di bagian atas dokumen yang terbuka melakukan hal yang sama, dan di ponsel membuka lembar berbagi milik ponsel. Penerima perlu masuk dan sudah memiliki akses. Tunggu konfirmasi bahwa tautan telah disalin sebelum menempelkannya."
       ]
     },
     "publicLinks": {

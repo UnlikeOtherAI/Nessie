@@ -327,7 +327,7 @@
     "links": {
       "title": "Saada link",
       "text": [
-        "<strong>Kopeeri link</strong> dokumendi menüüs kopeerib selle aadressi. <strong>Jaga linki</strong> avatud dokumendi ülaosas teeb sama ja telefonis avab telefoni enda jagamise paneeli. Adressaat peab sisse logima ja tal peab juba olema ligipääs."
+        "<strong>Kopeeri link</strong> dokumendi menüüs kopeerib selle aadressi. <strong>Jaga linki</strong> avatud dokumendi ülaosas teeb sama ja telefonis avab telefoni enda jagamise paneeli. Adressaat peab sisse logima ja tal peab juba olema ligipääs. Enne lingi kleepimist oota kinnitust, et link on kopeeritud."
       ]
     },
     "publicLinks": {

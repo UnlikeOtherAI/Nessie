@@ -327,7 +327,7 @@
     "links": {
       "title": "Send a link",
       "text": [
-        "<strong>Copy link</strong> in a document’s menu copies its address. <strong>Share link</strong> at the top of an open document does the same, and on a phone it opens the phone’s own share sheet. The recipient needs to sign in and already have access."
+        "<strong>Copy link</strong> in a document’s menu copies its address. <strong>Share link</strong> at the top of an open document does the same, and on a phone it opens the phone’s own share sheet. The recipient needs to sign in and already have access. Wait for “Link copied” before pasting the address."
       ]
     },
     "publicLinks": {

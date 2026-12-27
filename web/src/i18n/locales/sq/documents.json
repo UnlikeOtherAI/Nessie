@@ -327,7 +327,7 @@
     "links": {
       "title": "Dërgoni një lidhje",
       "text": [
-        "<strong>Kopjo lidhjen</strong> në menunë e një dokumenti kopjon adresën e tij. <strong>Ndaj lidhjen</strong> në krye të një dokumenti të hapur bën të njëjtën gjë, dhe në telefon hap fletën e ndarjes së telefonit. Marrësi duhet të hyjë në llogarinë e vet dhe të ketë tashmë qasje."
+        "<strong>Kopjo lidhjen</strong> në menunë e një dokumenti kopjon adresën e tij. <strong>Ndaj lidhjen</strong> në krye të një dokumenti të hapur bën të njëjtën gjë, dhe në telefon hap fletën e ndarjes së telefonit. Marrësi duhet të hyjë në llogarinë e vet dhe të ketë tashmë qasje. Para se ta ngjitni lidhjen, prisni konfirmimin se është kopjuar."
       ]
     },
     "publicLinks": {

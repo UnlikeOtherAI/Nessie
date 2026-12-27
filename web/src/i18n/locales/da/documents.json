@@ -327,7 +327,7 @@
     "links": {
       "title": "Send et link",
       "text": [
-        "<strong>Kopiér link</strong> i et dokuments menu kopierer dets adresse. <strong>Del link</strong> øverst i et åbent dokument gør det samme, og på en telefon åbner det telefonens egen delingsvisning. Modtageren skal logge ind og have adgang i forvejen."
+        "<strong>Kopiér link</strong> i et dokuments menu kopierer dets adresse. <strong>Del link</strong> øverst i et åbent dokument gør det samme, og på en telefon åbner det telefonens egen delingsvisning. Modtageren skal logge ind og have adgang i forvejen. Vent på bekræftelsen af, at linket er kopieret, før du indsætter det."
       ]
     },
     "publicLinks": {

@@ -1,5 +1,5 @@
 import { useFinderPageActions } from './useFinderPageActions'
-import { pageLink } from '../../../../lib/document-link'
+import { copyDocumentLink } from '../../../../lib/document-link'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -166,13 +166,13 @@ export const useFinderMenus = ({
     const spaceId = first?.spaceId ?? targetSpace?.spaceId ?? ''
 
     return {
-      copyLink: () => {
+      copyLink: async () => {
         const id = first?.id ?? virtualRow?.id
         const linkSpaceId = virtualRow?.home.spaceId ?? spaceId
-        if (!id || !linkSpaceId) return
         const kind = first?.kind ?? virtualRow?.kind
-        void navigator.clipboard?.writeText(pageLink(linkSpaceId, id, kind === 'folder'))
-        pushToast({ body: '', title: t('linkCopied') })
+        const copied = id && linkSpaceId && await copyDocumentLink(linkSpaceId, id, kind === 'folder')
+        pushToast(copied ? { body: '', title: t('linkCopied') }
+          : { body: t('pleaseTryAgain'), title: t('linkCopyFailed') })
       },
       download: () => virtualRow ? pageActions.downloadPage(virtualRow.id)
         : pageActions.selectAction('download', pages),

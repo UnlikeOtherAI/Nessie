@@ -295,6 +295,7 @@
   "couldNotLoadAgentDocuments": "Agentendokumente konnten nicht geladen werden.",
   "cannotAddFilesHere": "Hier können keine Dateien hinzugefügt werden",
   "linkCopied": "Link kopiert",
+  "linkCopyFailed": "Der Link konnte nicht kopiert werden.",
   "couldNotRemoveThat": "Das konnte nicht entfernt werden",
   "couldNotStartIndexing": "Die Indizierung konnte nicht gestartet werden",
   "indexingAgain": "Erneut indexieren…",

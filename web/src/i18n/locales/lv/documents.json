@@ -327,7 +327,7 @@
     "links": {
       "title": "Nosūtiet saiti",
       "text": [
-        "<strong>Kopēt saiti</strong> dokumenta izvēlnē nokopē tā adresi. <strong>Kopīgot saiti</strong> atvērta dokumenta augšā dara to pašu, bet tālrunī atver tālruņa kopīgošanas paneli. Saņēmējam jāpiesakās un jau jābūt piekļuvei."
+        "<strong>Kopēt saiti</strong> dokumenta izvēlnē nokopē tā adresi. <strong>Kopīgot saiti</strong> atvērta dokumenta augšā dara to pašu, bet tālrunī atver tālruņa kopīgošanas paneli. Saņēmējam jāpiesakās un jau jābūt piekļuvei. Pirms saites ielīmēšanas sagaidiet apstiprinājumu, ka tā ir nokopēta."
       ]
     },
     "publicLinks": {

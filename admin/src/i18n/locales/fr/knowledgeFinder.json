@@ -295,6 +295,7 @@
   "couldNotLoadAgentDocuments": "Impossible de charger les documents de l’agent.",
   "cannotAddFilesHere": "Vous ne pouvez pas ajouter de fichiers ici",
   "linkCopied": "Lien copié",
+  "linkCopyFailed": "Impossible de copier le lien.",
   "couldNotRemoveThat": "Impossible de supprimer cet élément",
   "couldNotStartIndexing": "Impossible de lancer l’indexation",
   "indexingAgain": "Réindexation en cours…",

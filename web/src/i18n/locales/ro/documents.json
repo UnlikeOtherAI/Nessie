@@ -327,7 +327,7 @@
     "links": {
       "title": "Trimiteți un link",
       "text": [
-        "<strong>Copiază linkul</strong> din meniul unui document copiază adresa acestuia. <strong>Link de partajare</strong> din partea de sus a unui document deschis face același lucru, iar pe telefon deschide foaia de partajare a telefonului. Destinatarul trebuie să se conecteze și să aibă deja acces."
+        "<strong>Copiază linkul</strong> din meniul unui document copiază adresa acestuia. <strong>Link de partajare</strong> din partea de sus a unui document deschis face același lucru, iar pe telefon deschide foaia de partajare a telefonului. Destinatarul trebuie să se conecteze și să aibă deja acces. Așteptați confirmarea copierii linkului înainte de a-l lipi."
       ]
     },
     "publicLinks": {

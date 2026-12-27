@@ -327,7 +327,7 @@
     "links": {
       "title": "Pošljite povezavo",
       "text": [
-        "<strong>Kopiraj povezavo</strong> v meniju dokumenta kopira njegov naslov. <strong>Deli povezavo</strong> na vrhu odprtega dokumenta naredi enako, na telefonu pa odpre lastno okno za deljenje telefona. Prejemnik se mora prijaviti in že imeti dostop."
+        "<strong>Kopiraj povezavo</strong> v meniju dokumenta kopira njegov naslov. <strong>Deli povezavo</strong> na vrhu odprtega dokumenta naredi enako, na telefonu pa odpre lastno okno za deljenje telefona. Prejemnik se mora prijaviti in že imeti dostop. Preden prilepite povezavo, počakajte na potrditev, da je bila kopirana."
       ]
     },
     "publicLinks": {

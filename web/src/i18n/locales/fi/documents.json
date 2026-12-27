@@ -327,7 +327,7 @@
     "links": {
       "title": "Lähetä linkki",
       "text": [
-        "<strong>Kopioi linkki</strong> dokumentin valikossa kopioi sen osoitteen. <strong>Jaa linkki</strong> avoimen dokumentin yläreunassa tekee saman, ja puhelimella se avaa puhelimen oman jakovalikon. Vastaanottajan täytyy kirjautua sisään, ja hänellä täytyy jo olla pääsy dokumenttiin."
+        "<strong>Kopioi linkki</strong> dokumentin valikossa kopioi sen osoitteen. <strong>Jaa linkki</strong> avoimen dokumentin yläreunassa tekee saman, ja puhelimella se avaa puhelimen oman jakovalikon. Vastaanottajan täytyy kirjautua sisään, ja hänellä täytyy jo olla pääsy dokumenttiin. Odota vahvistusta linkin kopioinnista ennen kuin liität sen."
       ]
     },
     "publicLinks": {

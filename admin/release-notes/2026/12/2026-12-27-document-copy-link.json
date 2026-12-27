@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Copy link confirms the clipboard write",
+  "changes": [
+    "The document menu and Share dialog now tell you when your browser could not copy the link."
+  ]
+}

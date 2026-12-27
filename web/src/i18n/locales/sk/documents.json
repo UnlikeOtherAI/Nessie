@@ -327,7 +327,7 @@
     "links": {
       "title": "Pošlite odkaz",
       "text": [
-        "<strong>Kopírovať odkaz</strong> v ponuke dokumentu skopíruje jeho adresu. <strong>Zdieľať odkaz</strong> hore v otvorenom dokumente robí to isté a na telefóne otvorí zdieľací panel telefónu. Príjemca sa musí prihlásiť a už mať prístup."
+        "<strong>Kopírovať odkaz</strong> v ponuke dokumentu skopíruje jeho adresu. <strong>Zdieľať odkaz</strong> hore v otvorenom dokumente robí to isté a na telefóne otvorí zdieľací panel telefónu. Príjemca sa musí prihlásiť a už mať prístup. Pred vložením odkazu počkajte na potvrdenie, že sa skopíroval."
       ]
     },
     "publicLinks": {
