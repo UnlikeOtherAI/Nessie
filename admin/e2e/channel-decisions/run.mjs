@@ -143,7 +143,9 @@ try {
     const fixture = window.__channelDecisionsFixture
     fixture.refresh({ decisionPolicy: { ...fixture.saved().decisionPolicy, instructions: 'Updated by another editor' } })
   })
-  await page.getByRole('alert').filter({ hasText: 'Updated by someone else just now.' }).waitFor()
+  const conflict = page.getByRole('alert').filter({ hasText: 'Updated by someone else just now' })
+  await conflict.waitFor()
+  assert.equal(await conflict.getByRole('button').count(), 0, 'the replaced draft cannot be retried')
   assert.equal(await page.getByLabel('Channel guidance').inputValue(), 'Updated by another editor')
   await page.waitForTimeout(1_200)
   assert.equal(await page.evaluate(() => window.__channelDecisionsFixture.saved().decisionPolicy.instructions),
