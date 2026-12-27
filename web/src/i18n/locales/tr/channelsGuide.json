@@ -76,7 +76,7 @@
     ],
     "steps": [
       "Kendi mesajınızda <strong>Mesajı düzenle</strong>’ye basın.",
-      "Metni değiştirin ve <strong>Kaydet</strong>’e basın. Mesaj düzenlenmiş olarak işaretlenir."
+      "Metni değiştirin ve <strong>Kaydet</strong>’e basın. Mesaj düzenlenmiş olarak işaretlenir. Web’de kaydetme başarısız olursa düzenleyici açık kalır. Kaydetme sırasında yazdıklarınız taslağınızda kalır."
     ],
     "after": [
       "Kendi mesajınızı kaldırmak için <strong>İletiyi sil</strong>’e basın ve <strong>Sil</strong> ile onaylayın. Bu geri alınamaz ve sohbette mesajın silindiği görünür.",

@@ -76,7 +76,7 @@
     ],
     "steps": [
       "Drücken Sie bei Ihrer eigenen Nachricht auf <strong>Nachricht bearbeiten</strong>.",
-      "Ändern Sie den Text und drücken Sie <strong>Speichern</strong>. Die Nachricht wird als bearbeitet markiert."
+      "Ändern Sie den Text und drücken Sie <strong>Speichern</strong>. Die Nachricht wird als bearbeitet markiert. Im Web bleibt der Editor bei einem Speicherfehler geöffnet. Was Sie während des Speicherns eingeben, bleibt im Entwurf."
     ],
     "after": [
       "Um Ihre eigene Nachricht zu entfernen, drücken Sie <strong>Nachricht löschen</strong> und bestätigen Sie mit <strong>Löschen</strong>. Das lässt sich nicht rückgängig machen, und die Unterhaltung zeigt, dass die Nachricht gelöscht wurde.",

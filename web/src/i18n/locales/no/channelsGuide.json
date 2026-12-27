@@ -76,7 +76,7 @@
     ],
     "steps": [
       "På din egen melding trykker du på <strong>Rediger melding</strong>.",
-      "Endre teksten og trykk på <strong>Lagre</strong>. Meldingen merkes som redigert."
+      "Endre teksten og trykk på <strong>Lagre</strong>. Meldingen merkes som redigert. På nett forblir redigeringsfeltet åpent hvis lagringen mislykkes. Det du skriver mens meldingen lagres, blir værende i utkastet."
     ],
     "after": [
       "For å fjerne din egen melding trykker du på <strong>Slett melding</strong> og bekrefter med <strong>Slett</strong>. Dette kan ikke angres, og samtalen viser at meldingen ble slettet.",

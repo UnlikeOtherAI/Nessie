@@ -76,7 +76,7 @@
     ],
     "steps": [
       "Pri vlastnej správe stlačte <strong>Upraviť správu</strong>.",
-      "Zmeňte text a stlačte <strong>Uložiť</strong>. Správa sa označí ako upravená."
+      "Zmeňte text a stlačte <strong>Uložiť</strong>. Správa sa označí ako upravená. Na webe zostane editor pri neúspešnom uložení otvorený. Text napísaný počas ukladania zostane v koncepte."
     ],
     "after": [
       "Ak chcete odstrániť vlastnú správu, stlačte <strong>Odstrániť správu</strong> a potvrďte to tlačidlom <strong>Odstrániť</strong>. Toto sa nedá vrátiť späť a konverzácia ukáže, že správa bola odstránená.",

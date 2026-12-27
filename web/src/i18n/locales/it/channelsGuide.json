@@ -76,7 +76,7 @@
     ],
     "steps": [
       "Sul tuo messaggio, premi <strong>Modifica messaggio</strong>.",
-      "Cambia il testo e premi <strong>Salva</strong>. Il messaggio viene segnato come modificato."
+      "Cambia il testo e premi <strong>Salva</strong>. Il messaggio viene segnato come modificato. Sul web, se il salvataggio non riesce, l’editor resta aperto. Il testo digitato durante il salvataggio rimane nella bozza."
     ],
     "after": [
       "Per rimuovere un tuo messaggio, premi <strong>Elimina messaggio</strong> e conferma con <strong>Elimina</strong>. Non si può annullare, e la conversazione mostra che il messaggio è stato eliminato.",

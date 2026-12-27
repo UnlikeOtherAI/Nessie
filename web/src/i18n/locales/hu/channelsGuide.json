@@ -76,7 +76,7 @@
     ],
     "steps": [
       "A saját üzenetén nyomja meg az <strong>Üzenet szerkesztése</strong> gombot.",
-      "Módosítsa a szöveget, és nyomja meg a <strong>Mentés</strong> gombot. Az üzenet szerkesztettként lesz megjelölve."
+      "Módosítsa a szöveget, és nyomja meg a <strong>Mentés</strong> gombot. Az üzenet szerkesztettként lesz megjelölve. A weben sikertelen mentéskor a szerkesztő nyitva marad. A mentés közben beírt szöveg megmarad a piszkozatban."
     ],
     "after": [
       "Saját üzenetének eltávolításához nyomja meg az <strong>Üzenet törlése</strong> gombot, majd erősítse meg a <strong>Törlés</strong> gombbal. Ezt nem lehet visszavonni, a beszélgetés pedig jelzi, hogy az üzenetet törölték.",

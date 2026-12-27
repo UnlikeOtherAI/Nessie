@@ -76,7 +76,7 @@
     ],
     "steps": [
       "På din egen besked trykker du på <strong>Rediger besked</strong>.",
-      "Ændr teksten, og tryk på <strong>Gem</strong>. Beskeden markeres som redigeret."
+      "Ændr teksten, og tryk på <strong>Gem</strong>. Beskeden markeres som redigeret. På nettet forbliver redigeringen åben, hvis ændringen ikke kan gemmes. Det, du skriver imens, bliver i kladden."
     ],
     "after": [
       "For at fjerne din egen besked trykker du på <strong>Slet besked</strong> og bekræfter med <strong>Slet</strong>. Det kan ikke fortrydes, og samtalen viser, at beskeden blev slettet.",

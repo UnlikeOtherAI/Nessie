@@ -76,7 +76,7 @@
     ],
     "steps": [
       "Na sua própria mensagem, carregue em <strong>Editar mensagem</strong>.",
-      "Altere o texto e carregue em <strong>Guardar</strong>. A mensagem fica marcada como editada."
+      "Altere o texto e carregue em <strong>Guardar</strong>. A mensagem fica marcada como editada. Na versão web, o editor permanece aberto se não for possível salvar. O que você digitar durante o salvamento fica no rascunho."
     ],
     "after": [
       "Para remover a sua própria mensagem, carregue em <strong>Eliminar mensagem</strong> e confirme com <strong>Eliminar</strong>. Isto não pode ser desfeito, e a conversa mostra que a mensagem foi eliminada.",

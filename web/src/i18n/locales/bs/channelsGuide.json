@@ -76,7 +76,7 @@
     ],
     "steps": [
       "Na svojoj poruci pritisnite <strong>Uredi poruku</strong>.",
-      "Promijenite tekst i pritisnite <strong>Sačuvaj</strong>. Poruka se označava kao izmijenjena."
+      "Promijenite tekst i pritisnite <strong>Sačuvaj</strong>. Poruka se označava kao izmijenjena. Na webu uređivač ostaje otvoren ako spremanje ne uspije. Tekst koji unesete tokom spremanja ostaje u nacrtu."
     ],
     "after": [
       "Da uklonite svoju poruku, pritisnite <strong>Obriši poruku</strong> i potvrdite s <strong>Obriši</strong>. Ovo se ne može poništiti, a razgovor pokazuje da je poruka obrisana.",

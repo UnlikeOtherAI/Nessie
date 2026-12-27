@@ -76,7 +76,7 @@
     ],
     "steps": [
       "En tu propio mensaje, pulsa <strong>Editar mensaje</strong>.",
-      "Cambia el texto y pulsa <strong>Guardar</strong>. El mensaje se marca como editado."
+      "Cambia el texto y pulsa <strong>Guardar</strong>. El mensaje se marca como editado. En la web, el editor sigue abierto si falla el guardado. Lo que escribas mientras se guarda queda en el borrador."
     ],
     "after": [
       "Para eliminar tu propio mensaje, pulsa <strong>Eliminar mensaje</strong> y confirma con <strong>Eliminar</strong>. Esto no se puede deshacer, y la conversación muestra que el mensaje fue eliminado.",

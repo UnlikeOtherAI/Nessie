@@ -76,7 +76,7 @@
     ],
     "steps": [
       "Te mesazhi yt, shtyp <strong>Ndrysho mesazhin</strong>.",
-      "Ndrysho tekstin dhe shtyp <strong>Ruaj</strong>. Mesazhi shënohet si i ndryshuar."
+      "Ndrysho tekstin dhe shtyp <strong>Ruaj</strong>. Mesazhi shënohet si i ndryshuar. Në ueb, redaktori mbetet i hapur nëse ruajtja dështon. Teksti që shkruani gjatë ruajtjes mbetet në draft."
     ],
     "after": [
       "Për të hequr mesazhin tënd, shtyp <strong>Fshi mesazhin</strong> dhe konfirmo me <strong>Fshi</strong>. Kjo nuk mund të zhbëhet, dhe bisedë tregon se mesazhi u fshi.",

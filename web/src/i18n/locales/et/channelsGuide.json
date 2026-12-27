@@ -76,7 +76,7 @@
     ],
     "steps": [
       "Oma sõnumil vajuta <strong>Muuda sõnumit</strong>.",
-      "Muuda teksti ja vajuta <strong>Salvesta</strong>. Sõnum on märgitud muudetuks."
+      "Muuda teksti ja vajuta <strong>Salvesta</strong>. Sõnum on märgitud muudetuks. Veebis jääb redaktor salvestamise nurjumisel avatuks. Salvestamise ajal sisestatud tekst jääb mustandisse."
     ],
     "after": [
       "Oma sõnumi eemaldamiseks vajuta <strong>Kustuta sõnum</strong> ja kinnita nupuga <strong>Kustuta</strong>. Seda ei saa tagasi võtta ning vestlus näitab, et sõnum kustutati.",

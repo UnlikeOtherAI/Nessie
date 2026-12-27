@@ -76,7 +76,7 @@
     ],
     "steps": [
       "Pri svojem sporočilu pritisnite <strong>Uredi sporočilo</strong>.",
-      "Spremenite besedilo in pritisnite <strong>Shrani</strong>. Sporočilo je označeno kot urejeno."
+      "Spremenite besedilo in pritisnite <strong>Shrani</strong>. Sporočilo je označeno kot urejeno. V spletni različici ostane urejevalnik odprt, če shranjevanje ne uspe. Besedilo, vneseno med shranjevanjem, ostane v osnutku."
     ],
     "after": [
       "Če želite odstraniti svoje sporočilo, pritisnite <strong>Izbriši sporočilo</strong> in potrdite z <strong>Izbriši</strong>. Tega ni mogoče razveljaviti, pogovor pa pokaže, da je bilo sporočilo izbrisano.",

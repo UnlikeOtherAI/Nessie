@@ -76,7 +76,7 @@
     ],
     "steps": [
       "Na vlastitoj poruci pritisnite <strong>Uredi poruku</strong>.",
-      "Promijenite tekst i pritisnite <strong>Spremi</strong>. Poruka se označava kao uređena."
+      "Promijenite tekst i pritisnite <strong>Spremi</strong>. Poruka se označava kao uređena. Na webu uređivač ostaje otvoren ako spremanje ne uspije. Tekst koji upišete tijekom spremanja ostaje u skici."
     ],
     "after": [
       "Da uklonite vlastitu poruku, pritisnite <strong>Obriši poruku</strong> i potvrdite s <strong>Obriši</strong>. To se ne može poništiti, a razgovor pokazuje da je poruka obrisana.",

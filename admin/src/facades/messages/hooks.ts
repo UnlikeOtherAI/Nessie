@@ -143,10 +143,11 @@ export const useSendMessageToThread = () =>
     },
   })
 
-export const useUpdateMessage = (threadId?: string) =>
-  useApiMutation<ThreadMessageRecord, { messageId: string; content: string }>({
-    invalidate: (_message, input) => changedMessageKeys(threadId, input.messageId),
-    mutationFn: (api, input) => api.patch(`/api/v1/messaging/threads/${threadId}/messages/${input.messageId}`, { content: input.content }),
+export const useUpdateMessage = () =>
+  useApiMutation<ThreadMessageRecord, { threadId: string; messageId: string; content: string }>({
+    invalidate: (_message, input) => changedMessageKeys(input.threadId, input.messageId),
+    mutationFn: (api, { threadId, messageId, content }) =>
+      api.patch(`/api/v1/messaging/threads/${threadId}/messages/${messageId}`, { content }),
   })
 
 export const useDeleteMessage = (threadId?: string) =>

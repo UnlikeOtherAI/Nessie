@@ -76,7 +76,7 @@
     ],
     "steps": [
       "Pada pesan Anda sendiri, tekan <strong>Edit pesan</strong>.",
-      "Ubah teksnya dan tekan <strong>Simpan</strong>. Pesan itu ditandai sebagai telah diedit."
+      "Ubah teksnya dan tekan <strong>Simpan</strong>. Pesan itu ditandai sebagai telah diedit. Di web, editor tetap terbuka jika penyimpanan gagal. Teks yang Anda ketik selama proses penyimpanan tetap ada di draf."
     ],
     "after": [
       "Untuk menghapus pesan Anda sendiri, tekan <strong>Hapus pesan</strong> dan konfirmasi dengan <strong>Hapus</strong>. Ini tidak dapat dibatalkan, dan percakapan menunjukkan bahwa pesan itu telah dihapus.",

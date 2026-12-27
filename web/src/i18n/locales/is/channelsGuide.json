@@ -76,7 +76,7 @@
     ],
     "steps": [
       "Á þínu eigin skilaboði skaltu ýta á <strong>Breyta skilaboði</strong>.",
-      "Breyttu textanum og ýttu á <strong>Vista</strong>. Skilaboðin eru merkt sem breytt."
+      "Breyttu textanum og ýttu á <strong>Vista</strong>. Skilaboðin eru merkt sem breytt. Á vefnum helst ritillinn opinn ef vistun mistekst. Það sem þú skrifar á meðan er áfram í drögunum."
     ],
     "after": [
       "Til að fjarlægja eigin skilaboð skaltu ýta á <strong>Eyða skilaboðum</strong> og staðfesta með <strong>Eyða</strong>. Ekki er hægt að afturkalla það og samtalið sýnir að skilaboðin voru eydd.",
