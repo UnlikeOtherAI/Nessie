@@ -38,12 +38,12 @@ export function useCustomRecipients({ value, set }: RecipientsProps) {
   return { options, selected, choose, users, projects }
 }
 
-function CustomRecipients(props: RecipientsProps) {
+function CustomRecipients(props: RecipientsProps & { disabled: boolean }) {
   const { options, selected, choose, users, projects } = useCustomRecipients(props)
   const id = useId()
   return <div className="grid gap-1">
     <label htmlFor={id}>{appText('audience.address')}</label>
-    <TokenInput id={id} ariaLabel={appText('audience.address')} options={options}
+    <TokenInput id={id} ariaLabel={appText('audience.address')} disabled={props.disabled} options={options}
       placeholder={appText('audience.search')}
       tokens={selected.map(key => options.find(option => option.id === key) ?? { id: key, label: appText('audience.unavailable') })}
       onAdd={key => choose([...new Set([...selected, key])])}
@@ -59,15 +59,17 @@ export function useAudienceTarget(choice: AppConnectScopeChoice) {
   return { channels, projects, target }
 }
 
-export function AppAudienceField({ value, onChange }: {
-  value: AudienceDraft; onChange: (value: AudienceDraft) => void
+export function AppAudienceField({ disabled = false, value, onChange }: {
+  disabled?: boolean; value: AudienceDraft; onChange: (value: AudienceDraft) => void
 }) {
   const { choice, scopeId } = value
   const { channels, projects, target } = useAudienceTarget(choice)
   const id = useId()
-  return <div className="grid gap-3 text-[color:var(--tx2)]">
+  return <fieldset className="grid min-w-0 gap-3 text-[color:var(--tx2)]" disabled={disabled}>
     <TabBar<AppConnectScopeChoice> ariaLabel={appText('connect.chooseAudience')} role="radiogroup" size="sm"
-      value={choice} menuLayer="modal" onChange={next => onChange({ ...value, choice: next, scopeId: '' })}
+      value={choice} menuLayer="modal" onChange={next => {
+        if (!disabled && next !== choice) onChange({ ...value, choice: next, scopeId: '' })
+      }}
       items={[
         { value: 'user', label: appText('connect.justYou'), testId: 'app-connect-scope-user' },
         { value: 'team', label: appText('connect.team') },
@@ -86,7 +88,8 @@ export function AppAudienceField({ value, onChange }: {
         {choice === 'project' ? appText('connect.projectError') : appText('connect.channelError')}
       </span>}
     </label>}
-    {choice === 'custom' && <CustomRecipients value={value.recipients} set={recipients => onChange({ ...value, recipients })} />}
+    {choice === 'custom' && <CustomRecipients disabled={disabled} value={value.recipients}
+      set={recipients => onChange({ ...value, recipients })} />}
     <span data-testid="app-connect-scope-copy" id={id}>{appConnectScopeCopy(choice, target.find(row => row.id === scopeId)?.name)}</span>
-  </div>
+  </fieldset>
 }

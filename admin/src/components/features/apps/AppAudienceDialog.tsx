@@ -32,12 +32,13 @@ export function AppAudienceDialog({ connection, onClose }: {
         <input
           className="admin-input"
           data-testid="app-audience-account-label"
+          disabled={save.isPending}
           maxLength={80}
           onChange={event => setAccountLabel(event.target.value)}
           value={accountLabel}
         />
       </label>
-      <AppAudienceField value={draft} onChange={setDraft} />
+      <AppAudienceField disabled={save.isPending} value={draft} onChange={setDraft} />
       {save.isError && <p role="alert">{formErrorMessage(save.error, appText('audience.failed'))}</p>}
       <div className="flex justify-end gap-2">
         <button className="admin-button admin-button-secondary" type="button"

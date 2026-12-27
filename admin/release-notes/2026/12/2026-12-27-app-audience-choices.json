@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep the selected project or channel when connecting an app",
+  "changes": [
+    "Choosing the same audience type again keeps the project or channel you picked.",
+    "In Edit audience, the account label and audience stay fixed while Nessie saves them."
+  ]
+}

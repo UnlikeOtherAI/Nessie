@@ -19,6 +19,11 @@ read-only team and organisation rows and their empty states. In both scopes,
 accepts Retry. The field must show Admin after the refusal and Member after
 retrying, including when the record reopens.
 
+In `node admin/e2e/app-connect-scope/run.mjs`, choosing **A project** again
+must retain the existing project. The synthetic Edit audience save holds
+the response while the runner checks the account label, audience picker
+and recipient input are disabled, then reopens the saved connection.
+
 Run `node admin/e2e/news-validation/run.mjs` at the repository root for the
 1280 and 390 px web announcement editor checks. They cover missing headers on
 new and existing articles, oversized images, failed deletion, visibility
