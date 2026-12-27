@@ -45,6 +45,50 @@ const at = (page, path) => page.locator(`main[data-fixture-path="${path}"]`)
 
 const sent = (page) => page.evaluate(() => window.sessionStarts)
 
+async function checkStartOptions(page) {
+  const refresh = state => page.evaluate(next => window.refreshSessionChoices(next), state)
+  const error = 'Could not load the folders and models for a new session.'
+  await open(page, 'start=ready&options=retry&outcome=busy')
+  await page.locator('main').getByText(error).waitFor()
+  await page.locator('main').getByRole('button', { name: 'Retry', exact: true }).click()
+  await page.locator('main').getByText(error).waitFor({ state: 'detached' })
+  const dialog = await fillForm(page)
+  const submit = dialog.getByRole('button', { name: 'Start', exact: true })
+  const folder = dialog.locator('#dev-new-session-root')
+  assert.equal((await sent(page)).optionReads, 2)
+  await refresh('retry')
+  await dialog.getByText(error).waitFor()
+  assert.ok(await submit.isDisabled())
+  await dialog.getByRole('button', { name: 'Retry', exact: true }).click()
+  await dialog.getByText(error).waitFor({ state: 'detached' })
+  assert.equal((await sent(page)).optionReads, 4)
+  assert.equal(await folder.inputValue(), 'web')
+  await refresh('offline')
+  await dialog.getByTestId('dev-new-session-unavailable').waitFor()
+  assert.ok(await submit.isDisabled())
+  await refresh('removed')
+  const warning = dialog.getByText('This computer no longer offers web. Pick another folder.')
+  await warning.waitFor()
+  assert.ok(await submit.isDisabled())
+  assert.equal(await folder.inputValue(), 'web')
+  assert.equal(await dialog.locator('#dev-new-session-path').inputValue(), 'apps/admin')
+  assert.equal(await dialog.locator('#dev-new-session-prompt').inputValue(), 'Fix the failing pricing test.')
+  assert.deepEqual((await sent(page)).bodies, [])
+  await folder.selectOption('nessie')
+  await warning.waitFor({ state: 'detached' })
+  await submit.click()
+  await dialog.getByTestId('dev-new-session-refused').waitFor()
+  const { bodies } = await sent(page)
+  assert.equal(bodies.length, 1)
+  assert.equal(bodies[0].root, 'nessie')
+  assert.match(bodies[0].message, /Studio Mac in nessie\/apps\/admin/u)
+  await refresh('gone')
+  await dialog.waitFor({ state: 'detached' })
+  await refresh('offline')
+  await page.locator('main').getByTestId('dev-new-session-unavailable').waitFor()
+  assert.equal(await dialog.count(), 0)
+}
+
 export const checkNewSession = async (browser, output) => {
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ hasTouch: width === 390, locale: 'en-GB',
@@ -58,6 +102,8 @@ export const checkNewSession = async (browser, output) => {
     // Nobody but the person who paired the computer is offered a start.
     await open(page, 'conversation=managed&working=1')
     assert.equal(await page.getByRole('button', { name: 'New session', exact: true }).count(), 0)
+
+    await checkStartOptions(page)
 
     // The main path: start, land on the session, follow up, interrupt, close.
     await open(page, 'start=ready&conversation=managed&working=1')
@@ -114,6 +160,8 @@ export const checkNewSession = async (browser, output) => {
     await dialog.getByRole('button', { name: 'Start', exact: true }).click()
     await page.getByTestId('dev-new-session-refused').getByText('That subfolder doesn’t exist inside web.')
       .waitFor({ timeout: 30_000 })
+    await dialog.locator('#dev-new-session-root').selectOption('nessie')
+    await page.getByTestId('dev-new-session-refused').getByText('That subfolder doesn’t exist inside web.').waitFor()
     await dialog.getByRole('button', { name: 'Start', exact: true }).waitFor()
     await shot('refused')
 

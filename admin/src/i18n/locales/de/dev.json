@@ -452,6 +452,7 @@
     "updated": "Aktualisiert {{time}}"
   },
   "newSession": {
+    "optionsFailed": "Die Ordner und Modelle für eine neue Sitzung konnten nicht geladen werden.",
     "action": "Neue Sitzung",
     "title": "Neue Sitzung",
     "description": "Der Programmieragent arbeitet in deinem Namen auf {{computer}} im gewählten Ordner. Dein persönlicher Assistent startet die Sitzung.",

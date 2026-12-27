@@ -95,7 +95,13 @@ Wire: [live-sessions](../executor-protocol/live-sessions.md), [terminal-sessions
 
 Owner on private computer (`/dev/computers/:executorId`, **New session**, `other_coding_sessions` on): `codingSessions.rootNames`, subfolder, CLI model/effort (digest-pinned, 5 min TTL), prompt. `POST …/coding-sessions/starts` routes via PA home (`launchExecutorRun`, `preparedToolCalls: [coding_session_start…]`, idempotent per id). `GET …/starts/:id` → `starting|waiting_approval|started|refused|not_started`. Agents use `dev_thread_start`.
 
-After a lost response the web dialog keeps the original fields read-only.
+Opening the form selects the initial folder. A live refresh can remove a
+folder. Keep the draft on its original folder and require the person to
+choose a replacement. A failed options read offers a retry. Stale choices
+or an unavailable computer cannot start a fresh session. Refusal messages
+name the submitted folder even if the person edits the draft afterwards.
+
+After a lost response the web and native forms keep the original fields read-only.
 **Try again** resends the same body and id. A definite refusal allows edits
 and **Start** sends a corrected request with a fresh id.
 

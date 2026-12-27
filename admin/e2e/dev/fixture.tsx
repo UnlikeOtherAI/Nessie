@@ -36,7 +36,7 @@ import { AttentionSession, answerAttention, attention, BellBar } from './attenti
 import { NotificationsPage } from '../../src/pages/settings/NotificationsPage'
 import { computerCacheResponse, installComputerCache } from './computer-cache'
 import { OverlayLayerProvider } from '../../src/navigation/overlay-layer'
-import { answerSessionStart, STARTED_SESSION } from './session-starts'
+import { answerSessionStart, installSessionChoices, STARTED_SESSION } from './session-starts'
 import { activateTeamContent, readTeamContentContext } from '../../src/lib/team-content-context'
 import { createDevWorkAnswers } from './work-answers'
 import { devMachines } from './work-data'
@@ -465,6 +465,7 @@ const Fixture = () => {
 if (params.get('live') === '1') installFakeActivitySocket()
 const client = createApiClient({ baseUrl: '', token: 'dev-fixture' })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+installSessionChoices(queries, STUDIO)
 installComputerCache(queries, params)
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Dev fixture root is missing.')

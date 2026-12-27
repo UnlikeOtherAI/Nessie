@@ -1,25 +1,41 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EXECUTOR_SESSION_START_PROMPT_MAX, type ExecutorSessionStartBody,
-  type ExecutorCodingEffort, type ExecutorCodingModelCatalog, type ExecutorSessionStartStatus } from '@nessie/schemas'
+  type ExecutorCodingEffort, type ExecutorSessionStartStatus } from '@nessie/schemas'
 
 import { Notice } from '../../primitives/Notice'
 import { Dialog } from '../../shared/Dialog'
 import { FormField } from '../../shared/FormField'
 import { Input, Select, Textarea } from '../../shared/FormControls'
+import { QueryState } from '../../shared/QueryState'
 import { actionRefusal } from '../../../facades/executors/session-actions'
-import { useExecutorSessionStart, useStartExecutorSession } from '../../../facades/executors/session-starts'
+import {
+  useExecutorSessionStart, type useExecutorSessionStartOptions, useStartExecutorSession,
+} from '../../../facades/executors/session-starts'
 import { COMPUTERS_PATH } from '../../../navigation/computers'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 
+type Choices = ReturnType<typeof useExecutorSessionStartOptions>
+
+/** Show a failed refresh where the person is working, including in an open form. */
+export const NewSessionNotice = ({ choices }: { choices: Choices }) => {
+  const { t } = useTranslation('dev')
+  if (choices.isError) return (
+    <QueryState query={choices} className="mb-4" loadingLabel={t('machines.loading')}
+      errorLabel={t('newSession.optionsFailed')}>{() => null}</QueryState>
+  )
+  return choices.data?.unavailable ? (
+    <p className="mb-4 text-sm text-[color:var(--tx2)]" data-testid="dev-new-session-unavailable">
+      {t(`newSession.unavailable.${choices.data.unavailable}`)}</p>
+  ) : null
+}
+
 type NewSessionDialogProps = {
+  choices: Choices
   computerLabel: string
   executorId: string
   onClose: () => void
   open: boolean
-  rootNames: string[]
-  modelCatalog?: ExecutorCodingModelCatalog
-  refreshChoices?: () => Promise<unknown>
 }
 
 const PROVIDER_NAMES = { claude: 'Claude Code', codex: 'Codex' } as const
@@ -42,13 +58,20 @@ const KNOWN_REFUSALS = new Set([
  * the conversation where the assistant explains it.
  */
 export const NewSessionDialog = (
-  { computerLabel, executorId, onClose, open, rootNames, modelCatalog, refreshChoices }: NewSessionDialogProps,
+  { choices, computerLabel, executorId, onClose, open }: NewSessionDialogProps,
 ) => {
   const { t } = useTranslation('dev')
   const { t: tCommon } = useTranslation('common')
   const openRoute = useOpenRoute()
   const promptRef = useRef<HTMLTextAreaElement>(null)
+  const { refetch: refreshChoices } = choices
+  const rootNames = choices.data?.rootNames ?? []
+  const modelCatalog = choices.data?.modelCatalog
+  const available = choices.isSuccess && choices.data?.unavailable === null
   const [root, setRoot] = useState(rootNames[0] ?? '')
+  // A refreshed list must never silently move an open draft to another folder.
+  const rootAvailable = rootNames.includes(root)
+  if (!open && !rootAvailable && rootNames[0]) setRoot(rootNames[0])
   const [path, setPath] = useState('')
   const [prompt, setPrompt] = useState('')
   const [provider, setProvider] = useState<Provider>('codex')
@@ -74,7 +97,7 @@ export const NewSessionDialog = (
     || current?.state === 'refused' && current.code === 'coding_session_model_unavailable'
 
   useEffect(() => {
-    if (modelRefused) void refreshChoices?.()
+    if (modelRefused) void refreshChoices()
   }, [modelRefused, refreshChoices])
 
   const reset = () => {
@@ -106,13 +129,14 @@ export const NewSessionDialog = (
   const refusedOutright = start.isError && actionRefusal(start.error) !== null
   const editable = !attempt || current?.state === 'unavailable'
     || current?.state === 'refused' && current.code !== 'outcome_unknown' || refusedOutright
+  const canStart = editable && !busy && available && rootAvailable && !choiceInvalid
   const send = (body: ExecutorSessionStartBody) => {
     setAttempt(body)
     start.mutate(body)
   }
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (!editable || busy || !root || choiceInvalid) return
+    if (!canStart) return
     const trimmed = prompt.trim()
     if (!trimmed) {
       setPromptError(tCommon('required'))
@@ -180,8 +204,12 @@ export const NewSessionDialog = (
             </Select>
           </FormField> : null}
         </> : null}
-        <FormField id="dev-new-session-root" label={t('newSession.folder')} required>
+        {editable ? <NewSessionNotice choices={choices} /> : null}
+        <FormField id="dev-new-session-root" label={t('newSession.folder')} required
+          error={editable && available && !rootAvailable
+            ? t('newSession.refused.coding_session_root_unknown', { folder: root }) : undefined}>
           <Select disabled={!editable} onChange={(event) => setRoot(event.target.value)} value={root}>
+            {!rootAvailable ? <option disabled value={root}>{root}</option> : null}
             {rootNames.map((name) => <option key={name} value={name}>{name}</option>)}
           </Select>
         </FormField>
@@ -210,7 +238,7 @@ export const NewSessionDialog = (
         {current?.state === 'refused' ? (
           <Notice data-testid="dev-new-session-refused" role="alert" tone="danger">{KNOWN_REFUSALS.has(current.code)
             ? t(`newSession.refused.${current.code}`, {
-              folder: current.code === 'coding_session_folder_unreachable' ? refusedFolder : root,
+              folder: current.code === 'coding_session_folder_unreachable' ? refusedFolder : attempt?.root ?? root,
             }) : t('newSession.refused.other')}</Notice>
         ) : null}
         {start.isError ? <Notice role="alert" tone="danger">
@@ -228,7 +256,7 @@ export const NewSessionDialog = (
             <button className="admin-button admin-button-primary" type="button" onClick={() => send(attempt)}>
               {t('newSession.retry')}</button>
           ) : editable ? (
-            <button className="admin-button admin-button-primary" disabled={busy || !root || choiceInvalid} type="submit">
+            <button className="admin-button admin-button-primary" disabled={!canStart} type="submit">
               {t('newSession.start')}</button>
           ) : null}
         </div>
