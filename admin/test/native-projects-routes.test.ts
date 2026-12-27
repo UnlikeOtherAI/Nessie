@@ -21,6 +21,8 @@ test('native-projects-routes resolves Projects, Knowledge, Search, News, and Fee
   assert.equal(nativeProjectsSectionOf('/projects/proj-1/docs', false), 'docs')
   assert.equal(nativeProjectsSectionOf('/projects/proj-1/docs/tables', false), 'tables')
   assert.equal(nativeProjectsSectionOf('/projects/proj-1/dashboards/d1', false), 'dashboard')
+  assert.equal(nativeProjectsSectionOf('/projects/proj-1/architecture?show=ignored', false), 'architecture')
+  assert.equal(nativeProjectsSectionOf('/projects/proj-1/architecture/findings/f1', false), 'architectureFinding')
   assert.equal(nativeProjectsSectionOf('/projects/proj-1/settings?section=people', false), 'settings')
   assert.equal(nativeProjectsSectionOf('/projects/proj-1/boards/b1/settings?tab=columns', false), 'boardSettings')
   assert.equal(nativeProjectsSectionOf('/knowledge-base/latest', false), 'knowledge')
@@ -51,6 +53,7 @@ test('isNativeProjectsRoute gates by advertised sections and query params', () =
 test('replacesNativeProjectsLocation replaces in-place within one project or query switch', () => {
   assert.equal(replacesNativeProjectsLocation('/projects/p1/board?board=a', '/projects/p1/board?board=b'), true)
   assert.equal(replacesNativeProjectsLocation('/projects/p1/board', '/projects/p1/backlog'), true)
+  assert.equal(replacesNativeProjectsLocation('/projects/p1/dashboards', '/projects/p1/architecture'), true)
   assert.equal(replacesNativeProjectsLocation('/projects/p1/board', '/projects/p2/board'), false)
 })
 
