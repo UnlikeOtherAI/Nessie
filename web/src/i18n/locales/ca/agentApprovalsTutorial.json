@@ -23,7 +23,7 @@
     "title": "2. Demana un correu i aprova’l",
     "steps": [
       "A la part superior de la pàgina de l’agent, prem <strong>Obre la conversa</strong>. Envia això, posant la teva adreça on diu [your address]: «Envia un correu a [your address] amb l’assumpte La teva comanda de càtering. Digues que lliurarem 20 dinars el divendres a les 12:00, i signa’l com a la cafeteria.»",
-      "Espera la targeta amb el títol <strong>Correu per enviar</strong>. Llegeix a qui va, l’assumpte i el missatge. Encara no s’ha enviat res.",
+      "Espera la targeta amb el títol <strong>Correu per enviar</strong>. Llegeix a qui va, l’assumpte i el missatge. Encara no s’ha enviat res. Si la sol·licitud d’aprovació no es carrega, torneu-ho a provar des de la targeta. Això no envia el correu.",
       "Prem <strong>Envia el correu</strong>. La targeta passa a <strong>Acció aprovada</strong>, Menu writer continua i el correu arriba a la teva adreça."
     ],
     "after": [

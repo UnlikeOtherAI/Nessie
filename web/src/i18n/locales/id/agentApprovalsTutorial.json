@@ -23,7 +23,7 @@
     "title": "2. Minta email dan setujui",
     "steps": [
       "Di bagian atas halaman agen, tekan <strong>Buka percakapan</strong>. Kirim pesan ini, dengan mengganti [your address] dengan alamat Anda sendiri: “Kirim email ke [your address] dengan subjek Pesanan katering Anda. Tulis bahwa kami akan mengantar 20 makan siang pada Jumat pukul 12.00, dan tanda tangani dari kafe.”",
-      "Tunggu kartu berjudul <strong>Email yang akan dikirim</strong>. Baca tujuannya, subjeknya, dan pesannya. Belum ada yang terkirim.",
+      "Tunggu kartu berjudul <strong>Email yang akan dikirim</strong>. Baca tujuannya, subjeknya, dan pesannya. Belum ada yang terkirim. Jika permintaan persetujuan gagal dimuat, coba lagi dari kartu. Tindakan ini tidak akan mengirim email.",
       "Tekan <strong>Kirim email</strong>. Kartu berubah menjadi <strong>Tindakan disetujui</strong>, Menu writer tetap berjalan dan email dikirim ke alamat Anda."
     ],
     "after": [

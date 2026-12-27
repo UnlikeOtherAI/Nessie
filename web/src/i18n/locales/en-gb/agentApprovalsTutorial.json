@@ -23,7 +23,7 @@
     "title": "2. Ask for an email and approve it",
     "steps": [
       "At the top of the agent’s page, press <strong>Open conversation</strong>. Send this, putting your own address where it says [your address]: “Email [your address] with the subject Your catering order. Say we will deliver 20 lunches on Friday at 12:00, and sign it from the café.”",
-      "Wait for the card headed <strong>Email to send</strong>. Read who it goes to, the subject and the message. Nothing has been sent yet.",
+      "Wait for the card headed <strong>Email to send</strong>. Read who it goes to, the subject and the message. Nothing has been sent yet. If the approval request fails to load, press Retry on the card. This won’t send the email.",
       "Press <strong>Send email</strong>. The card changes to <strong>Action approved</strong>, Menu writer carries on and the email goes to your address."
     ],
     "after": [

@@ -23,7 +23,7 @@
     "title": "2. Pide un correo y apruébalo",
     "steps": [
       "En la parte superior de la página del agente, pulsa <strong>Abrir conversación</strong>. Envía esto, escribiendo tu propia dirección donde dice [tu dirección]: «Envía un correo a [tu dirección] con el asunto Tu pedido de catering. Di que entregaremos 20 almuerzos el viernes a las 12:00 y firma como la cafetería.»",
-      "Espera a la tarjeta titulada <strong>Correo que se enviará</strong>. Lee a quién va, el asunto y el mensaje. Todavía no se ha enviado nada.",
+      "Espera a la tarjeta titulada <strong>Correo que se enviará</strong>. Lee a quién va, el asunto y el mensaje. Todavía no se ha enviado nada. Si la solicitud de aprobación no se carga, vuelve a intentarlo desde la tarjeta. Esto no enviará el correo.",
       "Pulsa <strong>Enviar correo</strong>. La tarjeta cambia a <strong>Acción aprobada</strong>, Menu writer sigue con su trabajo y el correo se envía a tu dirección."
     ],
     "after": [

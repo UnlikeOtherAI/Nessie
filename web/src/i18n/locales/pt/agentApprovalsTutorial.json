@@ -23,7 +23,7 @@
     "title": "2. Pedir um email e aprová-lo",
     "steps": [
       "No topo da página do agente, carregue em <strong>Abrir conversa</strong>. Envie isto, pondo o seu próprio endereço onde está [your address]: «Envia um email para [your address] com o assunto A sua encomenda de catering. Diz que vamos entregar 20 almoços na sexta-feira às 12:00 e assina em nome do café.»",
-      "Aguarde o cartão com o título <strong>Email a enviar</strong>. Leia para quem vai, o assunto e a mensagem. Ainda não foi enviado nada.",
+      "Aguarde o cartão com o título <strong>Email a enviar</strong>. Leia para quem vai, o assunto e a mensagem. Ainda não foi enviado nada. Se o pedido de aprovação não carregar, tente novamente no cartão. Isto não envia o email.",
       "Carregue em <strong>Enviar email</strong>. O cartão passa a <strong>Ação aprovada</strong>, o Menu writer continua o trabalho e o email segue para o seu endereço."
     ],
     "after": [

@@ -23,7 +23,7 @@
     "title": "2. Chiedi un’email e approvala",
     "steps": [
       "In alto nella pagina dell’agente, premi <strong>Apri conversazione</strong>. Invia questo messaggio, mettendo il tuo indirizzo al posto di [your address]: “Manda un’email a [your address] con oggetto Il tuo ordine di catering. Scrivi che consegneremo 20 pranzi venerdì alle 12:00 e firmala a nome del caffè.”",
-      "Aspetta la scheda intitolata <strong>Email da inviare</strong>. Leggi a chi va, l’oggetto e il messaggio. Non è ancora stato inviato nulla.",
+      "Aspetta la scheda intitolata <strong>Email da inviare</strong>. Leggi a chi va, l’oggetto e il messaggio. Non è ancora stato inviato nulla. Se la richiesta di approvazione non si carica, riprova dalla scheda. Questa azione non invia l’email.",
       "Premi <strong>Invia email</strong>. La scheda passa a <strong>Azione approvata</strong>, Menu writer prosegue e l’email va al tuo indirizzo."
     ],
     "after": [

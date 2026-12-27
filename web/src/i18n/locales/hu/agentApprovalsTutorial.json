@@ -23,7 +23,7 @@
     "title": "2. Kérjen e-mailt, és hagyja jóvá",
     "steps": [
       "Az ügynök oldalának tetején nyomja meg a <strong>Beszélgetés megnyitása</strong> gombot. Küldje el ezt, a [your address] helyére írva a saját címét: „Küldjön e-mailt erre a címre: [your address], tárgy: Az Ön catering-rendelése. Írja meg, hogy pénteken 12:00-ra 20 ebédet szállítunk, és a kávézó nevében írja alá.”",
-      "Várja meg a <strong>Küldendő e-mail</strong> címűkártyát. Olvassa el, kinek szól, a tárgyat és az üzenetet. Még semmi nem ment el.",
+      "Várja meg a <strong>Küldendő e-mail</strong> címűkártyát. Olvassa el, kinek szól, a tárgyat és az üzenetet. Még semmi nem ment el. Ha a jóváhagyási kérelem nem töltődik be, próbálja újra a kártyán. Ezzel még nem küldi el az e-mailt.",
       "Nyomja meg az <strong>E-mail küldése</strong> gombot. A kártya <strong>Művelet jóváhagyva</strong> állapotra vált, az Étlapíró folytatja a munkát, és az e-mail elmegy a címére."
     ],
     "after": [

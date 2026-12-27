@@ -23,7 +23,7 @@
     "title": "2. Kërkoni një email dhe miratojeni",
     "steps": [
       "Në krye të faqes së agjentit, shtypni <strong>Hap bisedën</strong>. Dërgoni këtë, duke vendosur adresën tuaj aty ku thotë [your address]: “Dërgo email te [your address] me temën Porosia juaj e katering-ut. Thuaj se do të dorëzojmë 20 drekë të premten në orën 12:00, dhe nënshkruaje nga kafeneja.”",
-      "Prisni kartën me titullin <strong>Email për t’u dërguar</strong>. Lexoni kujt i shkon, temën dhe mesazhin. Asgjë nuk është dërguar ende.",
+      "Prisni kartën me titullin <strong>Email për t’u dërguar</strong>. Lexoni kujt i shkon, temën dhe mesazhin. Asgjë nuk është dërguar ende. Nëse kërkesa për miratim nuk ngarkohet, provoni sërish nga karta. Kjo nuk e dërgon emailin.",
       "Shtypni <strong>Dërgo email</strong>. Kartela ndryshon në <strong>Veprimi u miratua</strong>, Menu writer vazhdon punën dhe emaili shkon te adresa juaj."
     ],
     "after": [

@@ -23,7 +23,7 @@
     "title": "2. Zatražite imejl i odobrite ga",
     "steps": [
       "Na vrhu stranice agenta pritisnite <strong>Otvori razgovor</strong>. Pošaljite ovo, a na mestu gde piše [your address] stavite svoju adresu: „Pošalji imejl na [your address] sa naslovom Vaša narudžbina za ketering. Napiši da ćemo dostaviti 20 ručkova u petak u 12:00 i potpiši se u ime kafića.“",
-      "Sačekajte karticu sa naslovom <strong>Imejl za slanje</strong>. Pročitajte kome ide, naslov i poruku. Još ništa nije poslato.",
+      "Sačekajte karticu sa naslovom <strong>Imejl za slanje</strong>. Pročitajte kome ide, naslov i poruku. Još ništa nije poslato. Ako se zahtev za odobrenje ne učita, pokušajte ponovo na kartici. Time se imejl ne šalje.",
       "Pritisnite <strong>Pošalji imejl</strong>. Kartica se menja u <strong>Radnja odobrena</strong>, Menu writer nastavlja rad i imejl stiže na vašu adresu."
     ],
     "after": [

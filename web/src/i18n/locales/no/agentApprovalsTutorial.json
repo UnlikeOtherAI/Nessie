@@ -23,7 +23,7 @@
     "title": "2. Be om en e-post og godkjenn den",
     "steps": [
       "Øverst på agentens side trykker du <strong>Åpne samtale</strong>. Send dette, og skriv din egen adresse der det står [din adresse]: «E-post [din adresse] med emnet Cateringbestilling. Si at vi leverer 20 lunsjer fredag kl. 12:00, og signer den fra kafeen.»",
-      "Vent på kortet med overskriften <strong>E-post som skal sendes</strong>. Les hvem den går til, emnet og meldingen. Ingenting er sendt ennå.",
+      "Vent på kortet med overskriften <strong>E-post som skal sendes</strong>. Les hvem den går til, emnet og meldingen. Ingenting er sendt ennå. Hvis forespørselen om godkjenning ikke lastes inn, kan du prøve igjen på kortet. Det sender ikke e-posten.",
       "Trykk <strong>Send e-post</strong>. Kortet endres til <strong>Handling godkjent</strong>, Menu writer fortsetter, og e-posten sendes til adressen din."
     ],
     "after": [
