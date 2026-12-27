@@ -183,7 +183,20 @@ try {
     await page.getByText('Mailboxes it can read in Sales').first().waitFor()
     await page.getByText('dana@northwind.example · Yours').waitFor()
     await page.getByText(/revoke this connection below and connect the app again/).waitFor()
+    const revoke = page.getByRole('button', { name: 'Revoke', exact: true })
+    await revoke.waitFor()
     await capture(page, 'credential-mailboxes', width)
+    for (const ended of ['revoked', 'expired']) {
+      await open(page, 'credential', `&${ended}=1`)
+      await page.getByText('This connection has ended, so it can’t read any mailbox.', { exact: true }).waitFor()
+      await page.getByText(/Mail it has already read stays with that app/).waitFor()
+      assert.equal(await page.getByText(/revoke this connection below/).count(), 0)
+      assert.equal(await revoke.count(), 0)
+      assert.equal(await page.getByText(/@northwind\.example/).count(), 0)
+      assert.equal(await page.evaluate(() => window.mailPrograms.calls.some(call => call.path.endsWith('/mailboxes'))),
+        false, `${ended} connection requested mailbox addresses`)
+      await capture(page, `credential-${ended}`, width)
+    }
     await open(page, 'credential', '&addTeam=1')
     await page.getByText('To allow all teams, switch to Sales and open this program there. You can also add Support desk below.').waitFor()
     await page.getByRole('checkbox', { name: 'Support desk', exact: true }).check()

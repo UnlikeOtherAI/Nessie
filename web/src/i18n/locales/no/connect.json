@@ -99,7 +99,7 @@
       "<strong>Endring og sending er egne tillatelser.</strong> Lesing lar appen søke i valgte postbokser uten å spørre hver gang. Den kan bare sortere, lage utkast eller sende hvis du også tillater det. En sending kan angres i 15 sekunder.",
       "<strong>E-postkanaler i Clients er atskilt.</strong> Appen leser samtalene i en kanal med tillatelsen <strong>Les Clients</strong>, og bare det Clients har mottatt."
     ],
-    "retention": "E-post appen allerede har lest, blir værende hos appen etter dens egne regler for personvern og lagring. Tilbakekalling stopper videre lesing, men sletter ikke det appen har beholdt."
+    "retention": "Hvis tilkoblingen allerede er avsluttet, trenger du ikke å tilbakekalle den. E-post appen allerede har lest, blir værende hos appen etter dens egne regler for personvern og lagring. Tilbakekalling stopper videre lesing, men sletter ikke det appen har beholdt."
   },
   "manage": {
     "heading": "Se og koble fra det du har koblet til",

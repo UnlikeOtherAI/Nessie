@@ -99,7 +99,7 @@
       "<strong>Muuttaminen ja lähettäminen ovat omia oikeuksiaan.</strong> Lukuoikeudella sovellus voi hakea valituista laatikoista kysymättä joka kerta. Se voi järjestää, luonnostella tai lähettää vain, jos sallit senkin. Lähetyksen voi kumota 15 sekunnin ajan.",
       "<strong>Clientsin sähköpostikanavat ovat erillään.</strong> Sovellus lukee kanavan keskusteluja luvalla <strong>Lue Clients</strong>, ja vain sen, mitä Clients on vastaanottanut."
     ],
-    "retention": "Sähköposti, jonka sovellus on jo lukenut, jää sille sen omien tietosuoja- ja säilytyssääntöjen mukaan. Peruminen lopettaa lukemisen jatkossa, mutta ei poista sitä, mitä sovellus säilytti."
+    "retention": "Jos yhteys on jo päättynyt, sitä ei tarvitse peruuttaa. Sähköposti, jonka sovellus on jo lukenut, jää sille sen omien tietosuoja- ja säilytyssääntöjen mukaan. Peruminen lopettaa lukemisen jatkossa, mutta ei poista sitä, mitä sovellus säilytti."
   },
   "manage": {
     "heading": "Yhdistettyjen sovellusten näkeminen ja irrottaminen",

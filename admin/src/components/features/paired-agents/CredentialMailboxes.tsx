@@ -53,7 +53,7 @@ export const CredentialMailboxes = ({ active, credentialId }: { active: boolean;
         ) : (
           <p className="text-sm text-[color:var(--tx3)]">{t('pairedAgents.mail.credentialEnded')}</p>
         )}
-        <p className="text-xs text-[color:var(--tx3)]">{t('pairedAgents.mail.credentialChange')}</p>
+        {active ? <p className="text-xs text-[color:var(--tx3)]">{t('pairedAgents.mail.credentialChange')}</p> : null}
         <p className="text-xs text-[color:var(--tx3)]">{t('pairedAgents.mail.retention')}</p>
       </div>
     </Card>

@@ -54,8 +54,9 @@ const choices = (team: string) => team === SALES ? [
 let allTeams = params.has('allTeams')
 let supportMailboxes: string[] = []
 const selectedTeams = [{ id: SALES, name: 'Sales' }]
+const expiresAt = new Date(Date.now() + (params.has('expired') ? -1 : 1) * 86_400_000).toISOString()
 const credential = (scopes: string[]) => ({
-  createdAt: stamp, expiresAt: '2027-02-20T10:00:00Z', id: CREDENTIAL, label: 'Claude', lastUsedAt: stamp,
+  createdAt: stamp, expiresAt, id: CREDENTIAL, label: 'Claude', lastUsedAt: stamp,
   revokedAt: params.get('revoked') ? stamp : null, scopes,
   allTeams, homeTeamId: SALES, teams: selectedTeams, tokenPrefix: 'nsa_abcd',
 })

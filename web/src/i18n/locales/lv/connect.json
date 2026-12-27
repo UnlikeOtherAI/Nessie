@@ -99,7 +99,7 @@
       "<strong>Mainīšana un sūtīšana ir atsevišķas atļaujas.</strong> Lasīšana ļauj lietotnei meklēt izvēlētajās pastkastēs, neprasot katru reizi. Kārtot, gatavot melnrakstus vai sūtīt tā var tikai tad, ja atļaujat arī to. Sūtīšanu var atsaukt 15 sekundes.",
       "<strong>Klientu e-pasta kanāli ir atsevišķi.</strong> Lietotne lasa kanāla sarunas ar atļauju <strong>Lasīt Klientus</strong>, un tikai to, ko Klienti ir saņēmuši."
     ],
-    "retention": "Vēstules, ko lietotne jau ir izlasījusi, paliek pie tās saskaņā ar tās pašas privātuma un glabāšanas noteikumiem. Atsaukšana aptur turpmāku lasīšanu, bet neizdzēš to, ko lietotne saglabāja."
+    "retention": "Ja savienojums jau ir beidzies, tas nav jāatsauc. Vēstules, ko lietotne jau ir izlasījusi, paliek pie tās saskaņā ar tās pašas privātuma un glabāšanas noteikumiem. Atsaukšana aptur turpmāku lasīšanu, bet neizdzēš to, ko lietotne saglabāja."
   },
   "manage": {
     "heading": "Savu savienoto redzēšana un atvienošana",

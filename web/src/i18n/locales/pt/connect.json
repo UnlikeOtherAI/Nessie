@@ -99,7 +99,7 @@
       "<strong>Alterar e enviar são permissões à parte.</strong> A leitura permite à aplicação pesquisar as caixas escolhidas sem perguntar de cada vez. Só pode organizar, preparar rascunhos ou enviar se também o permitir. Um envio pode ser anulado durante 15 segundos.",
       "<strong>Os canais de email de Clientes são à parte.</strong> A aplicação lê as conversas de um canal com a permissão <strong>Ler Clientes</strong>, e apenas o que Clientes recebeu."
     ],
-    "retention": "O correio que a aplicação já leu fica nessa aplicação, segundo as suas próprias regras de privacidade e conservação. Revogar interrompe as leituras seguintes, mas não apaga o que a aplicação guardou."
+    "retention": "Se a ligação já terminou, não é preciso revogá-la. O correio que a aplicação já leu fica nessa aplicação, segundo as suas próprias regras de privacidade e conservação. Revogar interrompe as leituras seguintes, mas não apaga o que a aplicação guardou."
   },
   "manage": {
     "heading": "Ver e desligar o que ligou",

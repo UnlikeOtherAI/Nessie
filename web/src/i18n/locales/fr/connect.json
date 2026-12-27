@@ -99,7 +99,7 @@
       "<strong>Modifier et envoyer sont des autorisations à part.</strong> La lecture permet à l’application de chercher dans les boîtes choisies sans vous demander à chaque fois. Elle ne peut organiser, préparer des brouillons ou envoyer que si vous l’autorisez aussi. Un envoi peut être annulé pendant 15 secondes.",
       "<strong>Les canaux e-mail de Clients sont à part.</strong> L’application lit les conversations d’un canal avec l’autorisation <strong>Lire Clients</strong>, et seulement ce que Clients a reçu."
     ],
-    "retention": "Les e-mails déjà lus restent chez cette application, selon ses propres règles de confidentialité et de conservation. Révoquer l’accès arrête les lectures suivantes, mais ne supprime pas ce qu’elle a conservé."
+    "retention": "Si la connexion a déjà pris fin, vous n’avez pas besoin de la révoquer. Les e-mails déjà lus restent chez cette application, selon ses propres règles de confidentialité et de conservation. Révoquer l’accès arrête les lectures suivantes, mais ne supprime pas ce qu’elle a conservé."
   },
   "manage": {
     "heading": "Voir et déconnecter ce que vous avez connecté",

@@ -99,7 +99,7 @@
       "<strong>Ändern und Senden sind eigene Berechtigungen.</strong> Mit Lesen durchsucht die App die gewählten Postfächer, ohne jedes Mal zu fragen. Ordnen, Entwürfe anlegen oder senden kann sie nur, wenn Sie das zusätzlich erlauben. Eine gesendete E-Mail lässt sich 15 Sekunden lang zurückholen.",
       "<strong>E-Mail-Kanäle in Klienten sind getrennt.</strong> Die App liest die Gespräche eines Kanals mit der Berechtigung <strong>Klienten lesen</strong>, und nur das, was Klienten empfangen hat."
     ],
-    "retention": "Bereits gelesene E-Mails bleiben bei der App, nach ihren eigenen Datenschutz- und Aufbewahrungsregeln. Ein Widerruf beendet weiteres Lesen, löscht aber nicht, was die App behalten hat."
+    "retention": "Wenn die Verbindung bereits beendet ist, müssen Sie sie nicht widerrufen. Bereits gelesene E-Mails bleiben bei der App, nach ihren eigenen Datenschutz- und Aufbewahrungsregeln. Ein Widerruf beendet weiteres Lesen, löscht aber nicht, was die App behalten hat."
   },
   "manage": {
     "heading": "Einsehen und Trennen, was Sie verbunden haben",

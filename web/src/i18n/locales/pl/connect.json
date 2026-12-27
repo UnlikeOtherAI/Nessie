@@ -99,7 +99,7 @@
       "<strong>Zmiany i wysyłanie to osobne uprawnienia.</strong> Odczyt pozwala aplikacji przeszukiwać wybrane skrzynki bez pytania za każdym razem. Porządkować, tworzyć szkice lub wysyłać może tylko, jeśli też na to pozwolisz. Wysłanie można cofnąć przez 15 sekund.",
       "<strong>Kanały e-mail w Clients są osobne.</strong> Aplikacja czyta rozmowy kanału z uprawnieniem <strong>Czytanie Clients</strong>, i tylko to, co Clients odebrał."
     ],
-    "retention": "Poczta, którą aplikacja już przeczytała, zostaje w tej aplikacji zgodnie z jej własnymi zasadami prywatności i przechowywania. Cofnięcie dostępu zatrzymuje dalsze czytanie, ale nie usuwa tego, co aplikacja zachowała."
+    "retention": "Jeśli połączenie już się zakończyło, nie musisz cofać dostępu. Poczta, którą aplikacja już przeczytała, zostaje w tej aplikacji zgodnie z jej własnymi zasadami prywatności i przechowywania. Cofnięcie dostępu zatrzymuje dalsze czytanie, ale nie usuwa tego, co aplikacja zachowała."
   },
   "manage": {
     "heading": "Podgląd i odłączanie tego, co połączyłeś",

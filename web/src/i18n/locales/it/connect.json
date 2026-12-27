@@ -99,7 +99,7 @@
       "<strong>Modificare e inviare sono permessi a parte.</strong> La lettura consente all’app di cercare nelle caselle scelte senza chiedere ogni volta. Può organizzare, preparare bozze o inviare solo se consenti anche questo. Un invio si può annullare per 15 secondi.",
       "<strong>I canali e-mail di Clienti sono separati.</strong> L’app legge le conversazioni di un canale con il permesso <strong>Leggere Clienti</strong>, e solo ciò che Clienti ha ricevuto."
     ],
-    "retention": "La posta già letta resta a quell’app, secondo le sue regole di privacy e conservazione. Revocare ferma le letture successive, ma non elimina ciò che l’app ha conservato."
+    "retention": "Se la connessione è già terminata, non occorre revocarla. La posta già letta resta a quell’app, secondo le sue regole di privacy e conservazione. Revocare ferma le letture successive, ma non elimina ciò che l’app ha conservato."
   },
   "manage": {
     "heading": "Vedere e disconnettere ciò che hai collegato",

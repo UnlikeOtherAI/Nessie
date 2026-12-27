@@ -99,7 +99,7 @@
       "<strong>Tibdil u bgħit huma permessi separati.</strong> Il-qari jħalli l-app tfittex fil-kaxex magħżula mingħajr ma tistaqsi kull darba. Tista’ torganizza, tħejji abbozzi jew tibgħat biss jekk tippermetti dak ukoll. Bgħit jista’ jitħassar għal 15-il sekonda.",
       "<strong>Il-kanali tal-email ta’ Clients huma separati.</strong> L-app taqra l-konversazzjonijiet ta’ kanal bil-permess <strong>Aqra Clients</strong>, u biss dak li rċieva Clients."
     ],
-    "retention": "Il-posta li l-app diġà qrat tibqa’ għand dik l-app skont ir-regoli tagħha stess dwar il-privatezza u ż-żamma. L-irtirar iwaqqaf aktar qari iżda ma jħassarx dak li żammet l-app."
+    "retention": "Jekk il-konnessjoni diġà ntemmet, m’għandekx għalfejn tirrevokaha. Il-posta li l-app diġà qrat tibqa’ għand dik l-app skont ir-regoli tagħha stess dwar il-privatezza u ż-żamma. L-irtirar iwaqqaf aktar qari iżda ma jħassarx dak li żammet l-app."
   },
   "manage": {
     "heading": "Ara u iskonnettja dak li konnettjajt",

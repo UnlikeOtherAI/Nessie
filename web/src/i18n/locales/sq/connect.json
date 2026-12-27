@@ -99,7 +99,7 @@
       "<strong>Ndryshimi dhe dërgimi janë leje më vete.</strong> Leximi i lejon aplikacionit të kërkojë në kutitë e zgjedhura pa pyetur çdo herë. Mund të rregullojë, të përgatisë drafte ose të dërgojë vetëm nëse e lejoni edhe këtë. Dërgimi mund të zhbëhet për 15 sekonda.",
       "<strong>Kanalet e email-it te Klientët janë të veçanta.</strong> Aplikacioni lexon bisedat e një kanali me lejen <strong>Lexo Klientët</strong>, dhe vetëm atë që kanë marrë Klientët."
     ],
-    "retention": "Posta që aplikacioni e ka lexuar tashmë mbetet tek ai sipas rregullave të veta të privatësisë dhe ruajtjes. Revokimi ndal leximet e mëtejshme, por nuk fshin atë që ka ruajtur aplikacioni."
+    "retention": "Nëse lidhja ka përfunduar tashmë, nuk keni nevojë ta revokoni. Posta që aplikacioni e ka lexuar tashmë mbetet tek ai sipas rregullave të veta të privatësisë dhe ruajtjes. Revokimi ndal leximet e mëtejshme, por nuk fshin atë që ka ruajtur aplikacioni."
   },
   "manage": {
     "heading": "Shikimi dhe shkëputja e asaj që lidhët",
