@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Keep Dev session failures visible during manual checks",
+  "changes": [
+    "The recovery examples pause background polling and count the attempts to load the missing list or page."
+  ]
+}

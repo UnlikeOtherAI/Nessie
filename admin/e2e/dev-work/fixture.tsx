@@ -1,6 +1,6 @@
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
 import type { DevMachinesResponse, ExecutorSessionCatalog } from '@nessie/schemas'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 
@@ -33,6 +33,7 @@ import '../../src/styles.css'
  *   state=empty      nothing is being developed and no computer is connected
  *   t3=none          no T3 Code is connected
  *   sessions=local|reported|page  fail the first T3, Codex or next-page read
+ *   poll=on          let session polling and focus refreshes recover automatically
  *   settings=refuse  refuse the first availability save
  *   settings=hold    hold the first save until the journey releases it
  *   theme=<id>       a built-in theme; the product default when absent
@@ -64,16 +65,20 @@ const devAnswer = createDevWorkAnswers({
 })
 
 const sessions = params.get('sessions')
-let failedRead = false
+// Leave the first refusal in place for manual inspection. The normal ten-second
+// poll would otherwise retry it before a person can press Retry, or reload the
+// previous page and clear a load-more error without recovering that page.
+if (sessions && params.get('poll') !== 'on') focusManager.setFocused(false)
+const recovery = { attempts: 0 }
+if (sessions) Object.assign(window, { recovery })
 const sessionAnswer = (pathname: string, query: URLSearchParams) => {
   const catalog = pathname === '/api/v1/executors/executor-sessions/catalog'
   const codex = catalog && query.get('source') === 'codex'
   const next = query.get('pageSource') === 'codex' && query.get('cursor') === 'older'
-  if (!failedRead && (
-    (sessions === 'local' && pathname === '/api/v1/executors/dev/machines/t3-sessions')
+  const recovering = (sessions === 'local' && pathname === '/api/v1/executors/dev/machines/t3-sessions')
     || (sessions === 'reported' && codex) || (sessions === 'page' && codex && next)
-  )) {
-    failedRead = true
+  if (recovering) recovery.attempts += 1
+  if (recovering && recovery.attempts === 1) {
     return Response.json({ error: { code: 'BAD_REQUEST', message: 'Session read refused' } }, { status: 400 })
   }
   if (!catalog || (!codex && query.get('source') !== 'all')) return undefined
