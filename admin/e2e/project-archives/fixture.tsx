@@ -16,10 +16,10 @@ import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider
 import { PhoneNavigationViewport } from '../../src/layouts/admin-shell/PhoneNavigationViewport'
 import { useNavigationLayout } from '../../src/navigation/mobile-shell'
 import {
-  DeepTestProjectsResponseSchema, KnowledgePageSummarySchema, MeResponseSchema, ProjectRecordSchema,
-  StatWidgetSchema, TeamDirectoryRecordSchema,
+  DeepTestProjectsResponseSchema, KnowledgePageSummarySchema, KnowledgeSpaceResponseSchema, MeResponseSchema,
+  ProjectRecordSchema, StatWidgetSchema, TeamDirectoryRecordSchema,
 } from '@nessie/schemas'
-import type { KnowledgePageRecord, KnowledgeSpaceRecord } from '../../src/facades/knowledge/hooks'
+import type { KnowledgePageRecord } from '../../src/facades/knowledge/hooks'
 import '../../src/styles.css'
 
 const projectId = '70000000-0000-4000-8000-000000000001'
@@ -86,10 +86,13 @@ const page = { id: pageId, spaceId, organizationId, projectId, title: 'Launch ch
   publishedVersionId: null, createdAt: '2026-11-06T10:00:00Z', updatedAt: '2026-11-06T10:00:00Z',
   sourceRef: 'fixture:page', visibilityReason: 'Project readers', policyChainTrace: [],
 } satisfies KnowledgePageRecord
-const space = () => ({ id: spaceId, name: 'Project Documents', projectId, metadata: { projectDocuments: true },
+const space = () => KnowledgeSpaceResponseSchema.parse({
+  id: spaceId, name: 'Project Documents', projectId, organizationId, teamId, metadata: { projectDocuments: true },
   canWrite: projects[0]?.viewerCanWrite, canManageAccess: false, memberAgentIds: [], memberUserIds: [],
-  ownerAgentId: null, visibility: 'project',
-}) as unknown as KnowledgeSpaceRecord
+  ownerAgentId: null, visibility: 'project', writeRestricted: false, description: null, sensitivityTier: 'normal',
+  createdAt, updatedAt: createdAt, createdBy: userId, deletedAt: null,
+  sourceRef: `knowledge:${spaceId}`, visibilityReason: 'Project readers', policyChainTrace: [],
+})
 let refuse = params.has('refuse')
 const get = async (path: string) => {
   const route = path.split('?')[0]
