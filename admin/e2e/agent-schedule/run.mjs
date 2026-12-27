@@ -178,13 +178,24 @@ const scenarios = {
     assert.equal(await liveRows(page).getByRole('button').count(), 0, `${label}: rows are read-only for a member`)
     assert.equal(await doneTable(page).getByRole('button', { name: /^Open / }).count(), 0,
       `${label}: a member is not sent to a trigger page they cannot read`)
-    await page.getByRole('button', { name: 'Add an “Email received” trigger', exact: true }).waitFor()
+    const addEmail = page.getByRole('button', { name: 'Add an “Email received” trigger', exact: true })
+    await addEmail.waitFor()
     assert.equal(await page.getByTestId('agent-trigger-automations').count(), 0,
       `${label}: Automations is an owner's or admin's page`)
     // The assistant is asked for the two kinds it sets up itself.
     assert.match(await page.getByTestId('agent-trigger-ask-here').innerText(),
       /^To add a schedule or an “Email received” trigger, ask .+ in this conversation.$/u, label)
     await noPrimaryButton(page, label)
+    await addEmail.click()
+    const dialog = page.getByRole('dialog', { name: 'Create a trigger' })
+    const mailbox = dialog.getByLabel('Mailbox', { exact: true })
+    await mailbox.selectOption({ label: 'Business · business@example.test' })
+    assert.equal(await mailbox.locator('option').count(), 2, `${label}: prompt and one personal mailbox`)
+    assert.equal(await dialog.locator('#trigger-internal-event').count(), 0, `${label}: email only`)
+    assert.equal(await dialog.getByLabel('Channel', { exact: true }).count(), 0, `${label}: no shared destination`)
+    await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+    await dialog.waitFor({ state: 'detached' })
+    assert.deepEqual((await state(page)).posted, [], `${label}: closing the draft sets up no trigger`)
   },
   conversation: async (page, label) => {
     await doneTable(page).waitFor()

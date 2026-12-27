@@ -57,7 +57,10 @@ States, each photographed:
   offers to ask the agent for a schedule. A live schedule and a done one-off
   each open their own page. Neither offers management controls.
 - **Their own Personal Assistant.** Read-only rows, done rows that do not open,
-  **Add an “Email received” trigger**, and no link to Automations.
+  **Add an “Email received” trigger**, and no link to Automations. Open the
+  editor, choose the synthetic personal mailbox and close without a write.
+  The editor offers neither another event nor a shared channel. The separate
+  agent-triggers fixture covers saving and consent.
 - **A conversation's Triggers tab.** The done read carries `threadId`, and
   only that conversation's rows show.
 
