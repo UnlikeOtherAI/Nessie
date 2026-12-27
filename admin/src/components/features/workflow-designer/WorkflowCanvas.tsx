@@ -23,6 +23,7 @@ import type { WorkflowStepRunRecord } from '../../../lib/api-client'
 import { Icon } from '../../primitives/icons'
 import { WorkflowCanvasControls } from './WorkflowCanvasControls'
 import { WorkflowCanvasNode } from './WorkflowCanvasNode'
+import type { ConnectorSelection } from './connector-button'
 
 /**
  * The canvas: a dot-grid floor with a world layer on it that the viewport
@@ -63,6 +64,7 @@ type WorkflowCanvasProps = {
   stepRunsByNodeId: Map<string, WorkflowStepRunRecord>
   dragStateRef: MutableRefObject<{ nodeId: string } | null>
   onNodeActivate?: (nodeId: string) => void
+  connectorSelection?: ConnectorSelection
   onNodePointerDown: (
     event: ReactPointerEvent<HTMLDivElement>,
     nodeId: string,
@@ -104,6 +106,7 @@ export const WorkflowCanvas = ({
   stepRunsByNodeId,
   dragStateRef,
   onNodeActivate,
+  connectorSelection,
   onNodePointerDown,
   onNodeAddAfter,
   onNodeRemove,
@@ -275,6 +278,7 @@ export const WorkflowCanvas = ({
             isDragging={dragStateRef.current?.nodeId === node.id}
             readOnly={readOnly}
             onNodeActivate={onNodeActivate}
+            connectorSelection={connectorSelection}
             onNodePointerDown={onNodePointerDown}
             onConnectionStart={onConnectionStart}
             onAddAfter={onNodeAddAfter}

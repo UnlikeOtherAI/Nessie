@@ -204,7 +204,7 @@ export const useWorkflowViewport = ({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (isEditable(event.target) || event.ctrlKey || event.metaKey || event.altKey) return
       if (event.key === ' ') {
-        if (event.target instanceof Element && event.target.closest('[data-workflow-step-name]')) return
+        if (event.target instanceof Element && event.target.closest('button')) return
         if (!event.repeat) setSpaceHeld(true)
         event.preventDefault()
         return
