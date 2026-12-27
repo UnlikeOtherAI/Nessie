@@ -19,7 +19,9 @@ import { assertWorkThread } from './work-thread.mjs'
 import {
   checkDestinationRetry, checkDraftDestination, checkSiblingDestination, destinationKey, taskDialogProfile,
 } from './ticket-destination.mjs'
-import { checkLabelFocusTransfer, checkLabelRecovery, openTicketLabels, trackLabelFocus } from './label-recovery.mjs'
+import {
+  checkLabelFocusTransfer, checkLabelRecovery, checkSourceLabels, openTicketLabels, trackLabelFocus,
+} from './label-recovery.mjs'
 import { checkCreateMenu } from '../create-menu-preview/check.mjs'
 
 /**
@@ -634,6 +636,7 @@ const run = async () => {
     await checkDestinationRetry(open, desktop, PROJECT, OTHER_BOARD)
     await checkLabelRecovery(open, desktop)
     await checkLabelFocusTransfer(open, desktop)
+    await checkSourceLabels(open, desktop)
     await checkCreateMenu(desktop)
   }
 

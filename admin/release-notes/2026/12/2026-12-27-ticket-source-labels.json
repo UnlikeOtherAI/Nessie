@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Show which labels you can change on mirrored tickets",
+  "changes": [
+    "Labels from a different connected source are unavailable on a mirrored ticket, even if the ticket’s own source allows edits.",
+    "On mobile, labels from a read-only source stay in place while you add or remove Nessie labels."
+  ]
+}

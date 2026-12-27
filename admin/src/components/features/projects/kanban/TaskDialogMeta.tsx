@@ -143,9 +143,6 @@ export const TaskDialogMeta = ({
   const labelsBoardId = fieldsProjectId && !boardsQuery.isPlaceholderData
     ? resolveHomeBoardId(boardsQuery.data, homeBoardId)
     : null
-  const readOnlySourceName = task?.externalLink?.writeMode === 'read_only'
-    ? PROVIDER_LABEL[task.externalLink.provider]
-    : null
   const changeAssignee = (next: AssigneeValue) => patchDraft({ assignee: next, assigneeTouched: true })
 
   return (
@@ -277,7 +274,7 @@ export const TaskDialogMeta = ({
           onChange={(next) => patchDraft({ labelIds: next })}
           onLeave={onLeave}
           projectId={fieldsProjectId}
-          readOnlySourceName={readOnlySourceName}
+          source={task?.externalLink}
           taskLabels={task?.labels}
           value={labelIds}
         />
