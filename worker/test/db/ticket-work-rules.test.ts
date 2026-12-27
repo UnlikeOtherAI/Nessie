@@ -69,6 +69,19 @@ const seedRules = async (t: { after: (run: () => Promise<void>) => void }) => {
   return { comment, keep, other, pool, prisma, rules, s, save, scope, task, work }
 }
 
+runDatabaseTest('a pause discards the wake but preserves an admitted editor comment', async t => {
+  const { comment, prisma, save, s, task } = await seedRules(t)
+  const id = await comment(task.id, BODY)
+  const event = await prisma.taskEvent.findFirstOrThrow({ where: { taskId: task.id, eventType: 'comment_added',
+    payload: { path: ['commentId'], equals: id } } })
+  const where = { triggerId: s.triggerId, dedupeKey: 'ticket:' + s.triggerId + ':' + event.id }
+  const input = { content: RULE, fromComment: id }
+  await prisma.agentTriggerDelivery.updateMany({ where, data: { status: 'skipped', errorMessage: 'agent_not_bound' } })
+  assert.equal((await save(input)).success, false)
+  await prisma.agentTriggerDelivery.updateMany({ where, data: { errorMessage: 'trigger_paused' } })
+  assert.equal((await save(input)).success, true)
+})
+
 runDatabaseTest('a rule a person writes on one ticket reaches every later coding session of the project', async (t) => {
   const { comment, keep, other, pool, prisma, rules, s, save, scope, task } = await seedRules(t)
   const asked = await comment(task.id, BODY)

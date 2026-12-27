@@ -11,7 +11,7 @@ import {
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { z } from 'zod'
 import { canAdoptThreadModel } from './dev-ticket-config.js'
-import { coordinationSession } from './dev-ticket-coordination.js'
+import { coordinationScope, coordinationSession } from './dev-ticket-coordination.js'
 import {
   choiceScope, digest, matchingProjects, type Choice, type TicketWorkspace, type WorkspaceReader,
 } from './dev-ticket-workspace.js'
@@ -120,6 +120,12 @@ export async function rebindTicketSession(
       target.env.machineId, target.route.repository)) {
       throw new Error('Target Computer workspace or grant changed.')
     }
+    const scope = coordinationScope(writer)
+    if (await tx.devTicketCoordination.count({ where: { ...scope, OR: [
+      { status: { in: ['ready', 'sending'] } }, { leaseUntil: { gt: new Date() } },
+    ] } })) throw new Error('Finish the queued ticket answer before moving the session.')
+    await tx.devTicketCoordination.updateMany({ where: { ...scope, kind: 'question',
+      status: { in: ['open', 'classified', 'human'] } }, data: { status: 'closed' } })
     const sameMachine = target.env.machineId === writer.machineId
     const admission = await devThreadAdmission(tx, encryption, envRow, writer.taskId, ownerUserId, {
       id: link.id, active: sameMachine && liveDevThreadStates.some(s => s === link.state),
@@ -133,6 +139,7 @@ export async function rebindTicketSession(
     const policy = digest({ ...matchedRoute, t3ProjectId: target.route.t3ProjectId })
     const nextIntent: LaunchIntent = {
       ...writer.intent,
+      originalEnvironmentId: writer.intent.originalEnvironmentId ?? link.environmentId,
       grant: targetGrant,
       policy,
       instanceId: target.env.instanceId,
@@ -204,6 +211,7 @@ export type HandedOffResult = {
  * exactly one live unlinked thread on this writer's issued branch is found.
  */
 export async function followHandedOffSession(deps: {
+  destination?: { environmentId: string; threadId: string } | null
   db: PrismaClient
   writer: TicketWriter
   link: DevThreadLink
@@ -217,12 +225,13 @@ export async function followHandedOffSession(deps: {
 }): Promise<HandedOffResult | null> {
   const { db, writer, link, route, readRoutes, resolver, connect, encryption, triggerId, ownerUserId } = deps
   if (writer.workUnitId || writer.pendingTurn || writer.releasedAt || writer.withdrawnAt
-    || route.isolation !== 'stock' || await coordinationSession(db, writer)) return null
+    || route.isolation !== 'stock' || (await coordinationSession(db, writer))?.kind === 'session') return null
   const otherEnvs = await db.devEnvironment.findMany({
     where: {
       organizationId: writer.organizationId,
       teamId: writer.teamId,
       id: { not: link.environmentId },
+      ...(deps.destination ? { remoteEnvironmentId: deps.destination.environmentId } : {}),
       instanceId: { not: null },
       machineId: { not: null },
     },
@@ -289,7 +298,9 @@ export async function followHandedOffSession(deps: {
         if (error instanceof DevT3Error) return null
         throw error
       })
-      if (!found || !found.thread.worktreePath || !canAdoptThreadModel(writer, proj, found.thread)) continue
+      if (deps.destination && found?.thread.threadId !== deps.destination.threadId) continue
+      if (!found || found.thread.movedTo || !found.thread.worktreePath
+        || !canAdoptThreadModel(writer, proj, found.thread)) continue
       if (await db.devThreadLink.count({
         where: { environmentId: row.id, threadId: found.thread.threadId, id: { not: link.id } },
       })) continue

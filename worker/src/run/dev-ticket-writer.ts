@@ -10,6 +10,7 @@ export class WriterWithdrawn extends Error {}
 type Db = Prisma.TransactionClient
 export type LaunchIntent = {
   threadTitle?: string
+  originalEnvironmentId?: string
   transfer?: { from: string; marker: string; head: string; number: number }
   sealedStart?: ReturnType<typeof encryptWithKeyRing>
   launchLineage?: Awaited<ReturnType<typeof import('./dev-ticket-audience.js').outgoingTicketLineage>>
@@ -91,7 +92,7 @@ export async function currentWriter(db: Db, writer: TicketWriter, link: DevThrea
   }
   const [live] = await db.$queryRaw<{id: string}[]>`SELECT id FROM dev_ticket_writers WHERE id = ${writer.id}::uuid
     AND released_at IS NULL AND withdrawn_at IS NULL AND last_run_id IS NOT DISTINCT FROM ${writer.lastRunId}
-    AND session_id IS NOT DISTINCT FROM ${writer.sessionId}`
+    AND machine_id = ${writer.machineId}::uuid AND session_id IS NOT DISTINCT FROM ${writer.sessionId}`
   if (!live || !await currentUnitAuthority(db, writer)) throw new WriterWithdrawn('Stale ticket writer.')
   return currentWorkspace(db, writer, link, readRoutes)
 }

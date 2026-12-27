@@ -97,7 +97,7 @@ export async function feedbackRoutingFixture(t: TestContext, provider: 'github' 
   const writer = (await readWriter(db, link.id))!
   const host = feedbackHost(writer)
   const transport = {
-    connected: true, busy: false, stopped: false, readOnly: false, snoozed: false, questions: 0,
+    connected: true, busy: false, stopped: false, settled: false, readOnly: false, snoozed: false, questions: 0,
     status: 'completed', loss: null as 'accepted' | 'before' | null, textLimit: Number.POSITIVE_INFINITY,
     refused: false, beforeAccept: undefined as (() => Promise<void>) | undefined,
     afterRead: undefined as (() => Promise<void>) | undefined,
@@ -111,6 +111,11 @@ export async function feedbackRoutingFixture(t: TestContext, provider: 'github' 
   const notices: string[] = []
   const makeClient = () => new DevT3Client(async (tool, args) => {
     assert.equal(args.threadId, remoteThread)
+    if (tool === 't3_thread_organize') {
+      assert.equal(args.action, 'settle')
+      transport.settled = true
+      return { isError: false, content: [], structuredContent: { sequence: 1 } }
+    }
     if (tool === 't3_thread_read') {
       const max = Math.min(Number(args.maxCharsPerItem), transport.textLimit)
       const limit = Number(args.limit)
@@ -130,7 +135,7 @@ export async function feedbackRoutingFixture(t: TestContext, provider: 'github' 
       return { isError: false, content: [], structuredContent: {
         thread: { threadId: remoteThread, projectId: 'demo', title: 'Writer', status: transport.busy ? 'running' : transport.status,
           branch, worktreePath: '/fixture', latestRunId: latest, activeRunId: transport.busy ? latest : null,
-          archived: transport.stopped, settled: false, pendingRequestCount: transport.questions,
+          archived: transport.stopped, settled: transport.settled, pendingRequestCount: transport.questions,
           ...(transport.readOnly ? { readOnly: true } : {}), snoozed: transport.snoozed, runtimeMode: 'approval-required',
           providerInstanceId: 'codex', model: 'fixture', updatedAt: new Date().toISOString() },
         items, nextPosition: hasMore ? items.at(-1)?.position : null, hasMore,

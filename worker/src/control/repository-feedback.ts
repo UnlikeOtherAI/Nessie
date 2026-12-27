@@ -1,3 +1,4 @@
+import { reconcileMergedTicket } from './ticket-merge-reconciliation.js'
 import { refreshUnitChecks } from '../run/workflow-unit-authority.js'
 import { Prisma } from '@prisma/client'
 import type { RepositoryFeedbackHistory } from '@nessie/schemas'
@@ -74,6 +75,11 @@ export async function recordFeedbackObservation(deps: FeedbackDeps, claim: Feedb
       ? new Set(Object.keys(remote.discussion).filter(key => key.startsWith('inline:'))) : undefined
     const changes = feedbackChanges(snapshot, state.notified, live.writer.prHead, claim.createdAt, verifiedInline)
     const deliveredSnapshot = retainNotifiedFeedback(remote, state.notified)
+    if (snapshot.state === 'merged' && !live.writer.workUnitId) {
+      await reconcileMergedTicket(tx, live.writer, snapshot, state)
+      // A terminal PR needs a ticket decision, never another coding turn.
+      changes.count = 0
+    }
     // Establish a quiet baseline for healthy new work. A later status transition
     // is still actionable even when the baseline never needed a T3 turn.
     if (changes.count === 0 && !state.outbox) state.notified = deliveredSnapshot
@@ -141,7 +147,9 @@ async function reconcileRetiredFeedback(deps: FeedbackDeps, claim: FeedbackClaim
       || fresh?.source.generation !== repository.source.generation) return
     const state = stateSchema.parse(row.feedbackState ?? {})
     state.readAfter = readAfter
-    if (remote && state.snapshot?.state !== remote.state) {
+    if (remote) await reconcileMergedTicket(tx, writer, remote, state)
+    if (remote?.state === 'merged' && state.mergeWake === remote.mergeCommit) state.status = 'confirmed'
+    if (remote && (state.snapshot?.state !== remote.state || state.snapshot.mergeCommit !== remote.mergeCommit)) {
       const payload = history({ writer }, 'observed', { snapshot: remote, changed: 1, objections: 0 })
       await tx.agentTriggerDelivery.create({ data: { triggerId: claim.repositoryTriggerId,
         launchRevision: fresh.launchRevision, source: feedbackSource, subjectKey: writer.id, payload,

@@ -205,6 +205,11 @@ const waitingLines = (facts: TicketWorkKickoffFacts): string[] => {
     ] : [
       'You own this ticket end to end until it is done: nobody else moves it forward. Get the work implemented, '
         + 'its pull request reviewed and merged, then comment with the result and move the ticket to its done column.',
+      'Use dev_thread_coordinate status on any waiting writer. Read each engineering question with question, '
+        + 'then decide within the brief or escalate. Never work around an approval or secret request. '
+        + 'Have the writer update its branch for conflicts and merge its PR when authorized and checks and review pass. '
+        + 'After any merge, verify the merged revision even if the session ended. Record evidence, update the checklist '
+        + 'and Evals and move to Done when satisfied. Keep real holds and unmet criteria open with the specific gap.',
       'Use the computers already granted to you. Choose another available computer if one is offline. '
         + 'Active coding sessions wake you automatically when a turn ends, fails, closes, or goes quiet for 15 minutes — '
         + `do not poll a running session with short check_back_in delays (minimum ${TICKET_WORK_ACTIVE_SESSION_CHECK_BACK_MIN_MINUTES} minutes while a session is working). `
