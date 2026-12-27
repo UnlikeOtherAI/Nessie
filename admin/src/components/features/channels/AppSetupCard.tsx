@@ -104,8 +104,11 @@ export const AppSetupCard = ({
       onConnect={connect}
       onOpenIntegration={(path) => { void openRoute(path, { state: { consentReturnPath: `${pathname}${search}${hash}` } }) }}
       actionPending={recoveryAction.isPending || submitClient.isPending || chooseResource.isPending}
+      refreshing={request.fetchStatus !== 'idle'}
+      onRetry={() => { void request.refetch() }}
       actionError={
-        begin.isError || recoveryAction.isError || secretFailed || submitClient.isError || chooseResource.isError
+        begin.isError || recoveryAction.isError || secretFailed || chooseResource.isError
+        || (request.data?.status === 'needs_client' && clientRefusal != null)
       }
       onClient={(client) => {
         if (!requestId) return
@@ -141,7 +144,8 @@ export const AppSetupCard = ({
 
 export const AppSetupCardView = ({
   card,
-  actionPending, actionError, onClient, onResource, onResume, onSecret, secretRefusal, beginRefusal, clientRefusal,
+  actionPending, actionError, refreshing, onRetry, onClient, onResource, onResume, onSecret,
+  secretRefusal, beginRefusal, clientRefusal,
   blockedAuthorizationUrl,
   connectingCatalogEntryId,
   onConnect,
@@ -152,6 +156,8 @@ export const AppSetupCardView = ({
   card: AppSetupCardPresenter | undefined
   actionPending?: boolean
   actionError?: boolean
+  refreshing?: boolean
+  onRetry?: () => void
   onClient?: (client: { clientId: string; clientSecret: string; connectionFields?: ConnectionFieldValues }) => void
   onResource?: (resourceId: string) => void
   onResume?: () => void
@@ -176,12 +182,20 @@ export const AppSetupCardView = ({
   // Connect is pressed, and kept for its own-client form if one is needed.
   const [signInFieldsFor, setSignInFieldsFor] = useState<string | null>(null)
   const [fieldValues, setFieldValues] = useState<Record<string, string>>({})
-  useTranscriptRowRetention(Boolean(actionPending))
+  // A write can finish before its presenter refresh. The previous step is no longer safe to submit.
+  const busy = Boolean(actionPending || refreshing)
+  useTranscriptRowRetention(busy)
   if (!requestId) return null
   if (unavailable) {
     return (
-      <div className="mt-2 text-xs text-[color:var(--tx3)]" data-testid="app-setup-unavailable">
-        {t('child.appSetup.unavailable')}
+      <div className="mt-2 grid justify-items-start gap-2" data-testid="app-setup-unavailable">
+        <p className="text-sm text-[color:var(--tx2)]" role="alert">{t('child.appSetup.unavailable')}</p>
+        {onRetry ? (
+          <button className="admin-button admin-button-secondary admin-button-compact" type="button"
+            disabled={refreshing} onClick={(event) => { event.stopPropagation(); onRetry() }}>
+            {t('child.appSetup.tryAgain')}
+          </button>
+        ) : null}
       </div>
     )
   }
@@ -286,7 +300,7 @@ export const AppSetupCardView = ({
                   <button
                     className="admin-button admin-button-primary admin-button-compact mt-2"
                     data-testid="app-setup-open-integration"
-                    disabled={actionPending}
+                    disabled={busy}
                     onClick={(event) => {
                       event.stopPropagation()
                       if (candidate.integrationPath) onOpenIntegration(candidate.integrationPath)
@@ -302,7 +316,7 @@ export const AppSetupCardView = ({
               ) : (card.action === 'begin' || card.action === 'reconnect') && onConnect ? (
                 <button
                   className="admin-button admin-button-primary admin-button-compact mt-2"
-                  disabled={Boolean(connectingCatalogEntryId) || actionPending}
+                  disabled={Boolean(connectingCatalogEntryId) || busy}
                   onClick={(event) => {
                     event.stopPropagation()
                     // A sign-in or a server at the customer's own address needs to know where first.
@@ -340,7 +354,7 @@ export const AppSetupCardView = ({
           fields={signInApp.connectionFields ?? []}
           onChange={(key, value) => setFieldValues((current) => ({ ...current, [key]: value }))}
           onSubmit={(values) => onConnect(signInApp.catalogEntryId, values)}
-          pending={Boolean(connectingCatalogEntryId) || Boolean(actionPending)}
+          pending={Boolean(connectingCatalogEntryId) || busy}
           refusedFields={refusedSignInFields}
           values={fieldValues}
         />
@@ -350,18 +364,18 @@ export const AppSetupCardView = ({
       {card.status === 'needs_client' && onClient ? (
         <AppOwnClientForm agentName={card.agent.name} appName={app}
           connectionFields={selectedApp?.connectionFields ?? []} initialFieldValues={fieldValues}
-          onSubmit={onClient} pending={Boolean(actionPending)} refusedFields={refusedClientFields} />
+          onSubmit={onClient} pending={busy} refusedFields={refusedClientFields} />
       ) : null}
       {card.status === 'selecting_resources' && onResource && (card.resources?.length ?? 0) > 0 ? (
         <AppSetupResources
           agentName={card.agent.name}
           onChoose={onResource}
-          pending={Boolean(actionPending)}
+          pending={busy}
           resources={card.resources ?? []}
         />
       ) : null}
       {card.action === 'resume' && onResume ? (
-        <button type="button" className="admin-button admin-button-primary mt-3" disabled={actionPending}
+        <button type="button" className="admin-button admin-button-primary mt-3" disabled={busy}
           onClick={(event) => { event.stopPropagation(); onResume() }}>
           {t(actionPending ? 'child.appSetup.resuming' : 'child.appSetup.resume')}
         </button>
@@ -371,7 +385,7 @@ export const AppSetupCardView = ({
           {selectedApp?.catalogEntryId === ODOO_CATALOG_ID ? <AppConnectionGuide appSlug="odoo" /> : null}
           <AppSetupKeyForm appName={app} fields={selectedApp?.connectionFields ?? []} onSubmit={onSecret}
             initialValues={selectedApp?.fieldsBeforeConnect ? fieldValues : undefined}
-            pending={Boolean(actionPending)} refusedFields={refusedFields} />
+            pending={busy} refusedFields={refusedFields} />
         </>
       ) : null}
       {blockedAuthorizationUrl ? (

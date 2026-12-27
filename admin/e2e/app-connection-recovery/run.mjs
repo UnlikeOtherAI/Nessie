@@ -24,11 +24,13 @@ try {
     console.error(await page.locator('body').innerText()); await page.screenshot({ path: resolve(evidence, 'failed-load.png') }); throw error
   }
   await page.getByTestId('app-recovery-status').waitFor()
+  assert.doesNotMatch(await page.locator('main').innerText(), /child\.appSetup\./)
+  assert.equal(await page.evaluate(() => localStorage.getItem('nessie.admin.token') === null), true)
   assert.match(await page.getByTestId('app-recovery-status').innerText(), /3/)
   assert.equal(await page.evaluate(() => window.__appRecoveryFixture.calls.length), 0)
   await page.screenshot({ path: resolve(evidence, 'phone-reconnect.png'), fullPage: true })
   await page.getByRole('button', { name: 'Reconnect Linear' }).click()
-  const key = page.getByLabel('API key required')
+  const key = page.getByTestId('app-setup-key-form').getByLabel('API key or token')
   await key.waitFor()
   assert.equal(await key.getAttribute('type'), 'password')
   await page.evaluate(() => { window.__appRecoveryFixture.failSecret = true })
@@ -50,9 +52,24 @@ try {
   await resume.waitFor()
   assert.match(await page.getByTestId('app-recovery-status').innerText(), /3/)
   await page.screenshot({ path: resolve(evidence, 'phone-resume-failed.png'), fullPage: true })
-  await page.evaluate(() => { window.__appRecoveryFixture.failResume = false })
+  await page.evaluate(() => {
+    window.__appRecoveryFixture.failResume = false
+    window.__appRecoveryFixture.holdResumeRead = true
+    window.__appRecoveryFixture.failNextResumeRead = true
+  })
   await resume.click()
+  await page.waitForFunction(() => Boolean(window.__appRecoveryFixture.releaseRead))
+  await resume.waitFor()
+  assert.equal(await resume.isDisabled(), true, 'a slow read cannot offer the previous Resume again')
+  await page.evaluate(() => window.__appRecoveryFixture.releaseRead())
+  const unavailable = page.getByTestId('app-setup-unavailable')
+  await unavailable.getByText('App connection details are unavailable.').waitFor()
+  assert.equal(await resume.count(), 0)
+  const calls = await page.evaluate(() => window.__appRecoveryFixture.calls)
+  assert.equal(calls.filter((path) => path.endsWith('/resume')).length, 2, 'one refused and one accepted resume')
+  await unavailable.getByRole('button', { name: 'Try again' }).click()
   await page.getByText('Routines resumed. One catch-up has been queued for each.').waitFor()
+  assert.deepEqual(await page.evaluate(() => window.__appRecoveryFixture.calls), calls, 'retry only reads the card')
   assert.equal(await resume.count(), 0)
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true)
   await page.screenshot({ path: resolve(evidence, 'phone-resumed.png'), fullPage: true })

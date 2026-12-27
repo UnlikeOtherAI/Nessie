@@ -16,6 +16,7 @@ struct NativeAppSetupCard: View {
   let message: ChatValue
   let navigate: (String) -> Void
   @State private var card: ChatValue = .null
+  @State private var activeRead: UUID?
   @State private var busy: String?
   @State private var problem: String?
   @State private var signInOpened = false
@@ -50,20 +51,36 @@ struct NativeAppSetupCard: View {
 
   // MARK: Actions
 
-  @MainActor private func load() async {
+  @MainActor private func load(actionProblem: String? = nil) async {
+    // A revision or a return from the browser can race the read after a write.
+    let read = UUID()
+    activeRead = read
+    problem = nil
+    defer { if activeRead == read { activeRead = nil } }
     guard UUID(uuidString: requestID) != nil else {
+      card = .null
       problem = L("App connection details are unavailable.")
       return
     }
     do {
-      card = try await api.get(path, forceNetwork: true)
-      problem = nil
-    } catch { problem = L("App connection details are unavailable.") }
+      let previousStatus = status
+      let previousAction = action
+      let updated = try await api.get(path, forceNetwork: true)
+      guard activeRead == read else { return }
+      card = updated
+      if (status == previousStatus && action == previousAction) || status == "connecting" {
+        problem = actionProblem
+      }
+    } catch {
+      guard activeRead == read else { return }
+      card = .null
+      problem = L("App connection details are unavailable.")
+    }
   }
 
   /// `fields` and `app` name the connection details a step sends, so a refusal lands beside the right inputs.
   private func post(_ step: String, _ body: [String: Any], fields: [ChatValue] = [], app: String = "") {
-    guard busy == nil else { return }
+    guard busy == nil, activeRead == nil else { return }
     busy = step
     problem = nil
     refused = nil
@@ -77,7 +94,7 @@ struct NativeAppSetupCard: View {
             problem = L("Could not open your browser. Try again.")
           }
         }
-        await load()
+        await load(actionProblem: problem)
       } catch {
         if let details = NativeConnectionFields.refusals(error, fields: fields, app: app) {
           refused = details
@@ -86,7 +103,7 @@ struct NativeAppSetupCard: View {
             ? L("The connection did not finish. Open Apps to review the available connection.")
             : L("The action did not finish. Your routines remain paused; check the connection and try again.")
         }
-        await load()
+        await load(actionProblem: problem)
       }
     }
   }
@@ -117,7 +134,7 @@ struct NativeAppSetupCard: View {
   var body: some View {
     NativeCardPanel {
       if card == .null, problem == nil { ProgressView() }
-      if card != .null { cardBody }
+      if card != .null { cardBody.disabled(activeRead != nil) }
       if let problem {
         NativeCardProblem(message: problem, retry: { Task { await load() } })
       }

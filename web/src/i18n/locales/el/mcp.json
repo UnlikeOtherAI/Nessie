@@ -25,6 +25,7 @@
     "items": [
       "Στα ελληνικά: If the provider window was blocked, select <strong>Open sign-in ↗</strong> in the connection dialog. Sign in with the account you meant to connect.",
       "Στα ελληνικά: If the connection says <strong>Needs reconnecting</strong>, open it on the app page and select <strong>Reconnect</strong>. Finish the provider’s sign-in or supply a new key if prompted.",
+      "Αν η κάρτα σύνδεσης στη συνομιλία δεν ενημερωθεί, δοκιμάστε να τη φορτώσετε ξανά για να ελέγξετε την κατάσταση. Δεν θα σταλεί ξανά το κλειδί ούτε θα συνεχιστούν ξανά οι ρουτίνες σας.",
       "Για να σταματήσετε μελλοντική χρήση του λογαριασμού μέσω της εφαρμογής, ανοίξτε τη σύνδεση και επιλέξτε <strong>Αποσύνδεση</strong>."
     ]
   },

@@ -25,6 +25,7 @@
     "items": [
       "Ja nodrošinātāja logs tika bloķēts, savienojuma dialogā atlasiet <strong>Open sign-in ↗</strong>. Piesakieties ar kontu, kuru paredzējāt pievienot.",
       "Ja savienojums norāda <strong>Needs reconnecting</strong>, atveriet to lietotnes lapā un atlasiet <strong>Reconnect</strong>. Pabeidziet nodrošinātāja pieteikšanos vai, ja tiek prasīts, ievadiet jaunu atslēgu.",
+      "Ja tērzēšanā neizdodas atsvaidzināt savienojuma kartīti, mēģiniet to ielādēt vēlreiz, lai pārbaudītu statusu. Atslēga netiks nosūtīta vēlreiz, un rutīnas netiks atsāktas otrreiz.",
       "Lai pārtrauktu turpmāku konta izmantošanu caur lietotni, atveriet savienojumu un izvēlieties <strong>Disconnect</strong>."
     ]
   },

@@ -25,6 +25,7 @@
     "items": [
       "Hvis leverandørvinduet ble blokkert, velger du <strong>Åpne innlogging ↗</strong> i tilkoblingsdialogen. Logg inn med kontoen du mente å koble til.",
       "Hvis tilkoblingen sier <strong>Må kobles til på nytt</strong>, åpner du den på appsiden og velger <strong>Koble til på nytt</strong>. Fullfør leverandørens innlogging eller oppgi en ny nøkkel hvis du blir bedt om det.",
+      "Hvis tilkoblingskortet i chatten ikke oppdateres, kan du prøve å laste det inn på nytt for å se statusen. Nøkkelen sendes ikke på nytt, og rutinene gjenopptas ikke en gang til.",
       "Hvis du vil stoppe fremtidig bruk av kontoen gjennom appen, åpner du tilkoblingen og velger <strong>Koble fra</strong>."
     ]
   },

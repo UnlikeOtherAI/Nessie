@@ -25,6 +25,7 @@
     "items": [
       "Om leverantörens fönster blockerades väljer du <strong>Öppna inloggning ↗</strong> i anslutningsdialogen. Logga in med kontot du tänkte ansluta.",
       "Om anslutningen visar <strong>Behöver anslutas igen</strong> öppnar du den på appsidan och väljer <strong>Anslut igen</strong>. Slutför leverantörens inloggning eller ange en ny nyckel om du blir ombedd.",
+      "Om anslutningskortet i chatten inte uppdateras kan du försöka läsa in det igen för att kontrollera statusen. Nyckeln skickas inte igen och rutinerna återupptas inte en andra gång.",
       "Om du vill stoppa framtida användning av kontot via appen öppnar du anslutningen och väljer <strong>Koppla från</strong>."
     ]
   },
