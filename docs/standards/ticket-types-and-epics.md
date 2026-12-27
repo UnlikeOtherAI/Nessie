@@ -70,6 +70,16 @@ One-level epic tree (`Task.parentTaskId`). Separate from [dependencies](ticket-n
 
 - **Doorways:** Types admin = Board → Settings → **Types** (`?tab=types`, via *Manage types…* / Board settings); Type field (`TaskTypeMenu`) & Epic field (`TaskEpicField`, pushes `?task=`) in ticket dialog; board filter `?type=all|none|<id>` (`board-type-filter-action.ts`, `kind: 'menu'`, applied in `visibleTasks` like `?assignee=`, desktop shows name, phone folds into More); *Tickets in this epic* (`TaskEpicChildrenSection`, 25/page, `new-in:<epicId>` draft key, `Add existing…` via `TicketSearchPicker`, `Remove from epic`, Move up/down; writes child immediately); List view (`?view=list`). Create menu clears type/epic/labels on board/project change; creating epic drops active sprint (H8); `task.updated` refreshes open dialogs.
 
+### Retrying the tickets in an epic
+
+On web, iOS and Android, Retry on the initial read requests the first page.
+If a later page fails temporarily, keep the loaded rows and retry the same
+cursor. An access refusal hides the rows and requires a fresh first page.
+After a child joins or leaves, read the epic's progress again. A fresh first
+page replaces the rows in order. Only an appended page excludes IDs already
+on screen. The `epic-retry` and `epic-denied` ticket dialog scenes exercise
+both recovery paths. The native Projects checks cover replacement and overlap.
+
 ## The List view
 
 - `BoardListView` (`?view=list`, no drag): `buildBoardListTree` orders top-level by column + board read, children by `parentPosition` then id (unranked after ranked). Omitted/unmatched epics render muted as context rows (*Shown for the tickets under it*).

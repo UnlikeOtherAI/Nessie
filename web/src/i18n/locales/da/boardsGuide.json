@@ -181,7 +181,7 @@
     ],
     "items": [
       "For at lægge et ticket i en epic vælger du <strong>Epic</strong> i ticketet, eller trækker dets kort over epicens kort.",
-      "En epic viser <strong>Tickets i denne epic</strong> og hvor mange, der er færdige. <strong>Tilføj ticket</strong> opretter et nyt inde i den; <strong>Tilføj eksisterende…</strong> henter et ticket, der allerede er på tavlen.",
+      "En epic viser <strong>Tickets i denne epic</strong> og hvor mange, der er færdige. <strong>Tilføj ticket</strong> opretter et nyt inde i den; <strong>Tilføj eksisterende…</strong> henter et ticket, der allerede er på tavlen. Tickets indlæses 25 ad gangen. Hvis den næste side ikke indlæses, kan du prøve igen nederst på listen.",
       "En epic kan ikke ligge inde i en anden epic."
     ]
   },

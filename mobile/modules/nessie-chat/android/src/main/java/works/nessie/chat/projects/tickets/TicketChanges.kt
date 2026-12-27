@@ -100,6 +100,8 @@ internal suspend fun TicketStore.setEpic(id: String?, epic: JSONObject? = null) 
 internal suspend fun TicketStore.group(childId: String, epicId: String?) {
     val body = JSONObject().put("parentTaskId", epicId ?: JSONObject.NULL)
     session.exchange("/api/v1/tasks/${segment(childId)}", "PATCH", body)
+    // Progress is part of the epic's detail read.
+    reread()
 }
 
 internal suspend fun TicketStore.setPriority(priority: String) {

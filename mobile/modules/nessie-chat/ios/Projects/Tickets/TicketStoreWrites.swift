@@ -120,10 +120,13 @@ extension TicketStore {
   /// Puts another ticket of the board into an epic, or takes it out of one.
   @discardableResult
   func group(_ childID: String, under epicID: String?) async -> Bool {
-    await write(ticketsText("taskDialog.epicChildrenError")) {
+    let saved = await write(ticketsText("taskDialog.epicChildrenError")) {
       _ = try await api.get("/api/v1/tasks/" + ClientsLink.segment(childID), "PATCH",
                             ["parentTaskId": nullable(epicID)])
     }
+    // Progress is part of the epic's detail read.
+    if saved { await reread() }
+    return saved
   }
 
   func setPriority(_ priority: String) async {

@@ -1,7 +1,7 @@
 // Checks on the native Projects ticket screens that need no app build:
 //   1. on any machine: the words both platforms name are in a catalogue, in all eight languages;
 //      the ticket code hands nothing to a page, and keeps the file and line limits;
-//   2. on a Mac: the ticket's calendar arithmetic, compiled and run. `ios-module/run.mjs` compiles the
+//   2. on a Mac: the ticket's calendar arithmetic and epic pages. `ios-module/run.mjs` compiles the
 //      screens. `PROJECTS_NATIVE_PORTABLE_ONLY=1` runs the first part alone, where no compiler is.
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
@@ -113,6 +113,19 @@ function sources() {
     if (file.endsWith('.swift') && /[\w)\]]!(?!=)/.test(code)) problems.push(`${name}: force unwraps`)
     if (file.endsWith('.kt') && /!!/.test(code)) problems.push(`${name}: force unwraps`)
   }
+  // The first page and a continuation have separate retry paths.
+  const epicReads = [
+    [join(ios, 'Projects/Tickets/TicketEpicChildren.swift'), /\.task\(id: \[store\.revision, retries\]\)/,
+      /paging = \.failed\(/],
+    [join(android, 'projects/tickets/TicketEpicChildren.kt'), /LaunchedEffect\(epic\.id, store\.revision, retries\)/,
+      /paging = NessiePagingState\.Failed\(/],
+  ]
+  for (const [file, reload, pageFailure] of epicReads) {
+    const source = readFileSync(file, 'utf8')
+    if (!reload.test(source) || !pageFailure.test(source)) {
+      problems.push(`${file}: Retry must restart the failed epic read, including later pages`)
+    }
+  }
   // Both platforms change together: every ticket section on one is on the other.
   for (const [onIOS, onAndroid] of SECTIONS) {
     if (!swift.some(file => file.endsWith(`${onIOS}.swift`))) problems.push(`iOS draws no ${onIOS}`)
@@ -125,10 +138,11 @@ function sources() {
   return problems
 }
 
-/** The calendar arithmetic of a deadline. */
+/** The calendar arithmetic of a deadline and the tickets in an epic. */
 function swiftChecks(dir) {
   const day = join(dir, 'ticket-day')
   execFileSync('swiftc', ['-swift-version', '5', join(ios, 'ChatWire.swift'),
+    join(ios, 'Projects/Tickets/TicketEpicPages.swift'),
     join(ios, 'Projects/Tickets/TicketStrings.swift'), here('DayStubs.swift'), here('main.swift'), '-o', day],
   { stdio: 'inherit' })
   execFileSync(day, [], { stdio: 'inherit', env: { ...process.env, TZ: 'Pacific/Auckland' } })

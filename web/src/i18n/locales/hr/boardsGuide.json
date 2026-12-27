@@ -181,7 +181,7 @@
     ],
     "items": [
       "Da stavite zadatak u epic, odaberite <strong>Epic</strong> u zadatku ili povucite njegovu karticu na karticu epica.",
-      "Epic prikazuje <strong>Zadaci u ovom epicu</strong> i koliko ih je gotovo. <strong>Dodaj zadatak</strong> stvara novi unutar njega; <strong>Dodaj postojeći…</strong> dovodi zadatak koji je već na ploči.",
+      "Epic prikazuje <strong>Zadaci u ovom epicu</strong> i koliko ih je gotovo. <strong>Dodaj zadatak</strong> stvara novi unutar njega; <strong>Dodaj postojeći…</strong> dovodi zadatak koji je već na ploči. Zadaci se učitavaju po 25. Ako se sljedeća stranica ne učita, pokušajte ponovno na kraju popisa.",
       "Epic ne može biti unutar drugog epica."
     ]
   },

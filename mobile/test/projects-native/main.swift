@@ -52,6 +52,27 @@ expect("fraction", ticketsNumber(.number(3.5)).map { String($0) } ?? "none", "3.
 expect("negative", ticketsNumber(.number(-2)).map { String($0) } ?? "none", "-2.0")
 expect("a string is no number", ticketsNumber(.string("3")) == nil ? "none" : "number", "none")
 
+// Reloads follow edits to the epic. Only a continuation carries previous rows forward.
+func epicPage(_ ids: [String], next: String? = nil) -> ChatValue {
+  .object([
+    "data": .array(ids.map { .object(["id": .string($0)]) }),
+    "meta": .object(["hasMore": .flag(next != nil), "nextCursor": .string(next ?? "")])
+  ])
+}
+var pages = TicketEpicPages()
+func epicIDs() -> String { (pages.tickets ?? []).map(\.id).joined(separator: ",") }
+pages.accept(epicPage(["a", "b"], next: "after-b"), after: nil)
+expect("first cursor", pages.next ?? "", "after-b")
+pages.accept(epicPage(["b", "c", "c"]), after: pages.next)
+expect("overlap on next page", epicIDs(), "a,b,c")
+expect("no page after last", pages.next ?? "", "")
+pages.accept(epicPage(["a", "b"], next: "after-b"), after: nil)
+expect("refresh keeps unchanged children", epicIDs(), "a,b")
+pages.accept(epicPage(["b", "d"]), after: nil)
+expect("refresh after removing and adding a ticket", epicIDs(), "b,d")
+pages.accept(epicPage([]), after: nil)
+expect("last child removed", epicIDs(), "")
+
 if failures > 0 {
   print("ticket day checks failed: \(failures)")
   exit(1)

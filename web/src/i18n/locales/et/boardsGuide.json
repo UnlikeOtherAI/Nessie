@@ -181,7 +181,7 @@
     ],
     "items": [
       "Pileti panemiseks epicusse vali pileti sees <strong>Epic</strong> või lohista selle kaart epicu kaardile.",
-      "Epic näitab <strong>Selles epicus olevad piletid</strong> ja mitu neist on valmis. <strong>Lisa pilet</strong> loob uue selle sisse; <strong>Lisa olemasolev…</strong> toob pileti, mis on juba tahvlil.",
+      "Epic näitab <strong>Selles epicus olevad piletid</strong> ja mitu neist on valmis. <strong>Lisa pilet</strong> loob uue selle sisse; <strong>Lisa olemasolev…</strong> toob pileti, mis on juba tahvlil. Pileteid laaditakse 25 kaupa. Kui järgmine leht ei avane, proovige loendi lõpus uuesti.",
       "Epic ei saa olla teise epicu sees."
     ]
   },

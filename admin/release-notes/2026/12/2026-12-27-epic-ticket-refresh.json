@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry loading tickets in an epic",
+  "changes": [
+    "If a connection problem stops the next page loading, the tickets already in the list stay visible. Choose Retry to load the missing page.",
+    "After you add or remove a ticket in the mobile app, the epic refreshes its list and progress count."
+  ]
+}
