@@ -30,7 +30,7 @@
       ],
       "items": [
         "Açın bir alert içiçinde mark it as read ve go içiçinde item it refers içiçinde.",
-        "<strong>Alerts</strong> sayfasında okunmamış bildirimleri görmek için <strong>Unread only</strong> seçeneğini seçin. Tümünü okundu olarak işaretlemek için <strong>Mark all read</strong> seçeneğini seçin. Filtreyi değiştirdiğinizde önce en yeni bildirimler gösterilir. Tüm bildirimleri okundu olarak işaretlediğinizde okunmamış bildirimler listesi ilk sayfaya döner."
+        "<strong>Alerts</strong> sayfasında okunmamış bildirimleri görmek için <strong>Unread only</strong> seçeneğini seçin. Tümünü okundu olarak işaretlemek için <strong>Mark all read</strong> seçeneğini seçin. Filtreyi değiştirdiğinizde önce en yeni bildirimler gösterilir. Tüm bildirimleri okundu olarak işaretlediğinizde okunmamış bildirimler listesi ilk sayfaya döner. Okunmamış bildirimler görüyorsanız sayıları görünmese bile tümünü okundu olarak işaretleyebilirsiniz. İşlem başarısız olursa aynı listeden tekrar deneyin."
       ],
       "after": [
         "Okunmamış konuşmalar ve yanıtlar için <strong>Kanallar</strong>'ın tepesindeki <inbox>Gelen Kutusu</inbox>'nu açın. Denetimler için <conversations>konuşmaları okuma ve yönetme</conversations>, bildirimler için <settings>Ayarlarınız</settings> sayfasına bakın."

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Clear unread alerts even when the count is missing",
+  "changes": [
+    "If you see unread alerts, you can use Mark all read even when the bell can’t show a count.",
+    "If the change fails, Nessie tells you and leaves the list open so you can try again."
+  ]
+}

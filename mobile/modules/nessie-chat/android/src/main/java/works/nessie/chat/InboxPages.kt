@@ -15,6 +15,13 @@ import works.nessie.ui.*
 private const val alerts = "/api/v1/messaging/alerts"
 private const val inbox = "/api/v1/messaging/channels/inbox"
 
+/** A complete first page supersedes every earlier page, even when it is empty. */
+internal fun Feed.withLatestAlerts(latest: Feed?, paged: Boolean): Feed = when {
+    latest == null -> this
+    !paged || latest.next == null -> latest
+    else -> copy(items = (latest.items + items).distinctBy { it.id }, count = latest.count)
+}
+
 @Composable
 internal fun AlertsPage(session: PageSession) {
     val t = session.copy
@@ -22,37 +29,34 @@ internal fun AlertsPage(session: PageSession) {
     var unread by remember { mutableStateOf(session.uri.getQueryParameter("unread") in setOf("1", "true")) }
     // A live change reads the first page again; reloading the whole feed would drop the later ones.
     var live by remember { mutableIntStateOf(0) }
-    val (read, state) = pagedFeed(unread, actions) { cursor ->
-        coroutineScope {
-            val summary = async {
-                try { session.get("$alerts/summary").optInt("unreadCount") }
-                catch (cancelled: CancellationException) { throw cancelled }
-                catch (_: Exception) { null }
-            }
-            val path = "$alerts?includeTotal=true&limit=25" + if (unread) "&unread=true" else ""
-            val result = session.page(path + (cursor?.let { "&cursor=" + Uri.encode(it) } ?: ""))
-            val meta = result.obj("meta")
-            val items = result.rows("data")
-            Feed(items, meta.text("nextCursor").takeIf { it.isNotEmpty() && meta.optBoolean("hasMore") },
-                summary.await() ?: -1)
+    suspend fun load(cursor: String?): Feed = coroutineScope {
+        val summary = async {
+            try { session.get("$alerts/summary").optInt("unreadCount") }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { null }
         }
+        val path = "$alerts?includeTotal=true&limit=25" + if (unread) "&unread=true" else ""
+        val result = session.page(path + (cursor?.let { "&cursor=" + Uri.encode(it) } ?: ""))
+        val meta = result.obj("meta")
+        Feed(result.rows("data"), meta.text("nextCursor").takeIf { it.isNotEmpty() && meta.optBoolean("hasMore") },
+            summary.await() ?: -1)
     }
-    var newest by remember(unread, actions.version) { mutableStateOf<Feed?>(null) }
-    InboxLive(session, "alerts:$unread", 15_000L, actions.busy != null) { live++ }
-    LaunchedEffect(live, unread, actions.version) {
+    val (read, state) = pagedFeed(unread, actions) { load(it) }
+    var newest by remember(state) { mutableStateOf<Feed?>(null) }
+    InboxLive(session, "alerts:$unread", 15_000L, actions.busy != null || read.loading) { live++ }
+    LaunchedEffect(live, state) {
         if (live == 0) return@LaunchedEffect
         try {
-            val count = session.get("$alerts/summary").optInt("unreadCount")
-            val path = "$alerts?includeTotal=true&limit=25" + if (unread) "&unread=true" else ""
-            newest = Feed(session.page(path).rows("data"), null, count)
-        } catch (cancelled: CancellationException) { throw cancelled }
+            val fresh = load(null)
+            newest = fresh
+            if (fresh.next == null) state.cursor = null
+        }
+        catch (cancelled: CancellationException) { throw cancelled }
         catch (_: Exception) { }
     }
-    val feed = state.page
-    val rows = newest?.let { fresh ->
-        if (state.cursor == null) fresh.items else (fresh.items + feed.items).distinctBy { it.id }
-    } ?: feed.items
-    val unreadCount = newest?.count ?: feed.count
+    val feed = state.page.withLatestAlerts(newest, state.cursor != null)
+    val rows = feed.items
+    val unreadCount = feed.count
     val reminder = billingReminder(session)
     // The reminder says these already, and with what to do about them.
     val shown = rows.filterNot {

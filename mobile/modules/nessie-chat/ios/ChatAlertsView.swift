@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 /// Native `/alerts` inbox matching `AlertsPage.tsx` and `AlertRow.tsx` (including privacy-safe
@@ -7,68 +8,45 @@ import SwiftUI
   @ObservedObject var api: ChatAPI
   let action: ChatAction
 
-  @State private var alerts: [ChatValue] = []
-  @State private var unreadOnly = false
-  @State private var unreadCount = 0
-  @State private var nextCursor: String?
-  @State private var hasMore = false
-  @State private var loaded = false
-  @State private var loadingMore = false
+  @State private var list: ChatAlertList
   @State private var markingAll = false
   @State private var acceptingInviteID: String?
   @State private var inviteErrors: [String: String] = [:]
-  @State private var problem: String?
-  /// Later pages are loaded; a live read of the first keeps them.
-  @State private var paged = false
 
-  @MainActor private func load(append: Bool = false, live: Bool = false) async {
-    if append && (loadingMore || nextCursor == nil) { return }
-    if append { loadingMore = true }
-    defer { if append { loadingMore = false } }
-    let filterUnread = unreadOnly
-    var path = "/api/v1/messaging/alerts?includeTotal=true&limit=25"
-    if filterUnread { path += "&unread=true" }
-    if append, let cursor = nextCursor { path += "&cursor=" + cursor }
-    let requestPath = path
+  init(api: ChatAPI, action: @escaping ChatAction) {
+    self.api = api
+    self.action = action
+    _list = State(initialValue: ChatAlertList(unreadOnly: ChatPath.query(api.path, "unread") == "true"))
+  }
+
+  @MainActor private func load(_ mode: ChatAlertList.Mode = .reload) async {
+    guard let request = list.start(mode) else { return }
     do {
-      async let alertsTask = api.page(requestPath, forceNetwork: true)
+      async let alertsTask = api.page(request.path, forceNetwork: true)
       async let summaryTask = try? api.get("/api/v1/messaging/alerts/summary", forceNetwork: true)
       let page = try await alertsTask
-      if let summary = await summaryTask, summary != .null {
-        unreadCount = summary["unreadCount"].count
-      }
+      let summary = await summaryTask
       try Task.checkCancellation()
-      guard filterUnread == unreadOnly else { return }
-      var seen = Set<String>()
-      let keeps = live && paged
-      let ordered = keeps ? page["data"].items + alerts : (append ? alerts : []) + page["data"].items
-      alerts = ordered.filter { seen.insert($0.id).inserted }
-      if !keeps {
-        let meta = page["meta"]
-        hasMore = meta["hasMore"].yes
-        nextCursor = hasMore && !meta["nextCursor"].text.isEmpty ? meta["nextCursor"].text : nil
-        paged = append
-      }
-      loaded = true
-      problem = nil
-    } catch where !Task.isCancelled && filterUnread == unreadOnly && !live {
-      problem = L("Alerts could not be loaded.")
-      loaded = true
+      list.receive(request, page: page, summary: summary)
+    } catch where !Task.isCancelled {
+      list.fail(request)
     } catch {}
+    if list.finish(request), !Task.isCancelled { await load(.live) }
   }
 
   @MainActor private func markAllRead() {
-    guard unreadCount > 0, !markingAll else { return }
+    guard list.canMarkAll, !markingAll else { return }
     markingAll = true
+    list.markAllFailed = false
     Task {
       defer { markingAll = false }
       do {
         let res = try await api.get("/api/v1/messaging/alerts/read", "POST", ["all": true])
-        unreadCount = res["unreadCount"].count
+        list.markedAll(unreadCount: res["unreadCount"].count)
         NotificationCenter.default.post(name: Notification.Name("NessieChannelsShouldReload"), object: nil)
         await load()
       } catch {
-        problem = L("Could not mark alerts as read. Try again.")
+        list.markAllFailed = true
       }
     }
   }
@@ -103,10 +81,11 @@ import SwiftUI
   private func openAlert(_ alert: ChatValue) {
     if alert["readAt"] == .null {
       Task {
-        _ = try? await api.page("/api/v1/messaging/alerts/read", "POST", ["ids": [alert.id]])
+        guard let result = try? await api.get("/api/v1/messaging/alerts/read", "POST", ["ids": [alert.id]])
+        else { return }
+        list.unreadCount = result["unreadCount"].count
         NotificationCenter.default.post(name: Notification.Name("NessieChannelsShouldReload"), object: nil)
       }
-      unreadCount = max(0, unreadCount - 1)
     }
     if let destination = ChatAlertRoute.destination(alert) {
       action("navigate", destination)
@@ -120,13 +99,15 @@ import SwiftUI
   var body: some View {
     let reminder = self.reminder
     // The reminder says these already, and with what to do about them.
-    let shown = alerts.filter {
+    let unreadOnly = list.unreadOnly
+    let unreadCount = list.unreadCount
+    let shown = list.rows.filter {
       $0["kind"].text != "billing_attention" || reminder?.covers.contains($0["billingAttention"].text) != true
     }
     VStack(spacing: 0) {
       HStack(spacing: 8) {
         Button {
-          unreadOnly.toggle()
+          list = ChatAlertList(unreadOnly: !list.unreadOnly)
         } label: {
           let label = unreadOnly
             ? L("Show all")
@@ -144,7 +125,7 @@ import SwiftUI
         Button(L("Mark all read")) { markAllRead() }
           .font(.subheadline.weight(.medium))
           .foregroundStyle(palette.link)
-          .disabled(unreadCount == 0 || markingAll)
+          .disabled(!list.canMarkAll || markingAll)
       }
       .padding(.horizontal, 16).padding(.vertical, 8)
       .background(palette.controlSurface)
@@ -155,11 +136,14 @@ import SwiftUI
           BillingReminder(notice: reminder, action: action)
             .listRowBackground(palette.surface).listRowSeparator(.hidden)
         }
-        if let problem {
-          Button(problem + " · " + L("Try again")) { Task { await load() } }
-            .foregroundStyle(palette.danger)
+        if list.markAllFailed && list.canMarkAll {
+          NessieErrorState(L("Could not mark alerts as read. Try again."), layout: .inline, retry: markAllRead)
             .listRowBackground(palette.surface)
-        } else if !loaded {
+        }
+        if let mode = list.failedRead {
+          NessieErrorState(L("Alerts could not be loaded."), layout: .inline) { Task { await load(mode) } }
+            .listRowBackground(palette.surface)
+        } else if !list.loaded {
           ProgressView().tint(palette.link).frame(maxWidth: .infinity)
             .listRowBackground(palette.surface)
         } else if shown.isEmpty, reminder == nil {
@@ -216,9 +200,9 @@ import SwiftUI
           .listRowBackground(palette.surface)
         }
 
-        if hasMore && nextCursor != nil {
-          Button(L("Load more")) { Task { await load(append: true) } }
-            .disabled(loadingMore)
+        if list.nextCursor != nil && list.failedRead != .more {
+          Button(L("Load more")) { Task { await load(.more) } }
+            .disabled(list.loading)
             .listRowBackground(palette.surface)
         }
       }
@@ -230,7 +214,7 @@ import SwiftUI
     .background { palette.surface.ignoresSafeArea(edges: .bottom) }
     .task(id: [api.owner, String(unreadOnly)]) { await load() }
     .refreshable { await load() }
-    .followsPersonEvents(api, PersonEventNames.alerts) { await load(live: true) }
+    .followsPersonEvents(api, PersonEventNames.alerts) { await load(.live) }
   }
 }
 

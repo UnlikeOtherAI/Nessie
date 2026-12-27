@@ -8,6 +8,8 @@ import { activateTeamContent } from '../../src/lib/team-content-context'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { AlertsPage } from '../../src/pages/AlertsPage'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
+import { ToastProvider } from '../../src/providers/ToastProvider'
+import '../../src/providers/notifications.css'
 import '../../src/styles.css'
 
 // Every other alert is already read. A cursor from the wrong list would skip
@@ -24,10 +26,16 @@ const alerts = Array.from({ length: 64 }, (_, index) => {
 const unread = () => alerts.filter((alert) => !alert.readAt)
 const reads: string[] = []
 const writes: string[] = []
-const refuseFirstMark = new URLSearchParams(location.search).get('mark') === 'retry'
+const scenario = new URLSearchParams(location.search)
+const refuseFirstMark = scenario.get('mark') === 'retry'
 Object.assign(window, { __alertPageReads: reads, __alertWrites: writes })
 const client = {
-  get: async () => ({ unreadCount: unread().length }),
+  get: async (path: string) => {
+    if (path.endsWith('/alerts/summary') && scenario.get('summary') === 'offline') {
+      throw new Error('Synthetic summary failure')
+    }
+    return { unreadCount: unread().length }
+  },
   getPage: async (path: string) => {
     reads.push(path)
     const params = new URL(path, location.origin).searchParams
@@ -35,7 +43,7 @@ const client = {
     const start = Number(params.get('cursor') ?? 0)
     const size = Number(params.get('limit') ?? 25)
     const hasMore = start + size < rows.length
-    return { data: rows.slice(start, start + size), meta: {
+    return { data: rows.slice(start, start + size).map((row) => ({ ...row })), meta: {
       hasMore, total: rows.length, nextCursor: hasMore ? String(start + size) : null,
       prevCursor: start ? String(Math.max(0, start - size)) : null,
     } }
@@ -60,7 +68,7 @@ const session = {
 } as unknown as AuthSessionContextValue
 const router = createMemoryRouter([
   { path: '/alerts', element: <LocalBackProvider><PhoneNavigationProvider>
-    <main className="h-dvh"><AlertsPage /></main>
+    <ToastProvider><main className="h-dvh"><AlertsPage /></main></ToastProvider>
   </PhoneNavigationProvider></LocalBackProvider> },
   { path: '*', element: <p>Opened a synthetic channel message.</p> },
 ], { initialEntries: [`/alerts${location.search}`] })

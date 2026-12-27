@@ -24,6 +24,7 @@ def main():
             "ChatSeeds", "Admin/AdminViewer", "AgentConversationList", "AgentExchangeList",
         ],
         "channel-info": ["ChatWire", "ChannelInfoSettings"],
+        "chat-alerts": ["ChatWire", "ChatAlertList"],
         "chat-conversation-logic": ["ChatWire", "ChatIdentityArt", "ChatConversationLogic"],
         "pad-column-sizing": ["Catalogue.generated", "MenuColumnLanes", "PadColumnSizing"],
         "chat-markdown": ["ChatMarkdownParser", "ChatTeamDiagram", "ChatFlowchart"],

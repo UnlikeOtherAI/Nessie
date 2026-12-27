@@ -14,12 +14,8 @@ import { QueryState } from '../components/shared/QueryState'
 import { RowList } from '../components/shared/RowList'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader'
-import {
-  navigateToAlert,
-  useAttentionSummary,
-  useMarkAlertsRead,
-  type UserAlertRecord,
-} from '../facades/alerts/hooks'
+import { navigateToAlert, type UserAlertRecord } from '../facades/alerts/hooks'
+import { useAlertReadActions } from '../facades/alerts/read-actions'
 import { useAcceptTeamInvitation } from '../facades/team/invitations'
 import { formErrorMessage } from '../facades/forms/form-errors'
 import { alertKeys } from '../facades/alerts/keys'
@@ -41,7 +37,6 @@ export const AlertsPage = () => {
     else next.set('unread', 'true')
     setParams(next, { replace: true, state: location.state })
   }
-  const summary = useAttentionSummary()
   // Not a raw key: `alertKeys.all` is the factory; 'page' only distinguishes
   // this hook's own cache entry. See AuditLogPage's identical note. Nested
   // under `alertKeys.all` deliberately, so `useMarkAlertsRead`'s invalidation
@@ -64,14 +59,15 @@ export const AlertsPage = () => {
     redirect({ pathname: location.pathname, hash: location.hash, search }, { state: location.state })
   }, [location, pageGone, params, redirect])
 
-  const markRead = useMarkAlertsRead()
+  const { canMarkAll, markAllRead, markRead, unreadCount } = useAlertReadActions(
+    rows.query.isSuccess ? rows.items : [],
+  )
   const acceptInvitation = useAcceptTeamInvitation()
   const billingReminder = useShellState()?.billingReminder
   const storedAlerts = rows.query.isLoading || rows.query.isError ? [] : rows.items.filter(
     (alert) => !billingReminderCovers(billingReminder, alert),
   )
 
-  const unreadCount = summary.data?.unreadCount ?? 0
   const headerActions: PageHeaderAction[] = [
     {
       id: 'unread-only',
@@ -85,18 +81,16 @@ export const AlertsPage = () => {
       selected: unreadOnly,
     },
     {
-      disabled: unreadCount === 0 || markRead.isPending,
+      disabled: !canMarkAll,
       id: 'mark-all-read',
       label: t('alerts.markAllRead'),
-      onSelect: () => markRead.mutate({ all: true }),
+      onSelect: markAllRead,
       priority: 60,
     },
   ]
 
   const openAlert = (alert: UserAlertRecord) => {
-    if (!alert.readAt) {
-      markRead.mutate({ ids: [alert.id] })
-    }
+    markRead(alert)
     navigateToAlert(navigate, alert)
   }
 

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Unread alerts stay cleared across devices",
+  "changes": [
+    "When you mark all alerts as read on another device, the unread list clears even if you’ve loaded several pages or the count is unavailable."
+  ]
+}

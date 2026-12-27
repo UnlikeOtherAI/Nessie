@@ -49,12 +49,37 @@ try {
   const position = page.url()
   await markAll.click()
   await page.waitForFunction(() => window.__alertWrites.length === 1)
+  const dismissFailure = async () => {
+    const failure = page.getByText('Could not mark alerts as read. Try again.', { exact: true })
+    await failure.waitFor()
+    await page.getByRole('button', { name: 'Dismiss notification', exact: true }).click()
+    await failure.waitFor({ state: 'hidden' })
+  }
+  await dismissFailure()
   await caller(21).waitFor()
   assert.equal(page.url(), position)
   await markAll.click()
   await page.waitForURL(url => !url.searchParams.has('cursor'))
   await page.getByText('No unread alerts', { exact: true }).waitFor()
   assert.deepEqual(Object.fromEntries(params()), { limit: '10', unread: 'true', mark: 'retry' })
+
+  // The count is a separate read. Never infer the badge total from a partial list,
+  // or make clearing known unread rows depend on that read succeeding.
+  await page.goto(`${ADMIN_URL}/e2e/alerts/index.html?limit=10&summary=offline&mark=retry`)
+  await caller(1).waitFor()
+  await page.getByRole('button', { name: 'Unread only', exact: true }).click()
+  await next.click()
+  await caller(21).waitFor()
+  const beforeFailure = page.url()
+  await markAll.click()
+  await dismissFailure()
+  assert.equal(page.url(), beforeFailure)
+  assert.equal(await caller(21).isVisible(), true)
+  await markAll.click()
+  await page.getByText('No unread alerts', { exact: true }).waitFor()
+  await page.waitForURL(url => !url.searchParams.has('cursor'))
+  assert.equal(await markAll.isDisabled(), true)
+  assert.equal(await page.evaluate(() => window.__alertWrites.length), 2)
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()

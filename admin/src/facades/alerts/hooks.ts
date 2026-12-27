@@ -73,9 +73,10 @@ export const useBellAlerts = (limit: number, open: boolean) => {
   return { rows, warm }
 }
 
-export const useMarkAlertsRead = () =>
+export const useMarkAlertsRead = (onError?: (error: Error) => void) =>
   useApiMutation({
     invalidate: [alertKeys.all],
+    onError,
     mutationFn: (
       api,
       input: {
