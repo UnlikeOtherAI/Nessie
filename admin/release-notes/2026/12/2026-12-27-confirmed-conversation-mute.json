@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See when a conversation is muted",
+  "changes": [
+    "The mute switch shows your saved choice even if the conversation list is slow to refresh. If you mute a conversation again, it can reappear in your open settings."
+  ]
+}

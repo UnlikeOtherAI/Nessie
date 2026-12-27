@@ -72,7 +72,7 @@
       "title": "Unterhaltung stummschalten oder Stummschaltung aufheben",
       "steps": [
         "Öffnen Sie die Unterhaltung und gehen Sie zu <strong>Details</strong> → <strong>Benachrichtigungen</strong>.",
-        "Aktivieren Sie <strong>Diese Unterhaltung stummschalten</strong>. Der Schalter zeigt Ihre gespeicherte Auswahl an.",
+        "Aktivieren Sie <strong>Diese Unterhaltung stummschalten</strong>. Der Schalter zeigt Ihre gespeicherte Auswahl an. Sie müssen nicht warten, bis die Gesprächsliste aktualisiert ist.",
         "Um die Stummschaltung aufzuheben, öffnen Sie erneut die Einstellungen der Unterhaltung oder gehen Sie zu <strong>Ihre Einstellungen</strong> → <strong>Benachrichtigungen</strong> → <strong>Stummgeschaltete Unterhaltungen</strong> und wählen Sie daneben <strong>Stummschaltung aufheben</strong>."
       ]
     },

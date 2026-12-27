@@ -72,7 +72,7 @@
       "title": "Silencie ou ative o som de uma conversa",
       "steps": [
         "Abra a conversa e vá para <strong>Detalhes</strong> → <strong>Notificações</strong>.",
-        "Ative <strong>Silenciar esta conversa</strong>. O interruptor mostra a opção salva.",
+        "Ative <strong>Silenciar esta conversa</strong>. O interruptor mostra a opção salva. Não precisa de esperar que a lista de conversas seja atualizada.",
         "Para desfazer, volte às configurações da conversa ou abra <strong>Suas configurações</strong> → <strong>Notificações</strong> → <strong>Conversas silenciadas</strong> e pressione <strong>Ativar som</strong> ao lado dela."
       ]
     },

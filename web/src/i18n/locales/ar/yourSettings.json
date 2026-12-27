@@ -72,7 +72,7 @@
       "title": "كتم محادثة أو إلغاء كتمها",
       "steps": [
         "افتح المحادثة وانتقل إلى <strong>Details</strong> → <strong>Notifications</strong>.",
-        "فعِّل <strong>Mute this conversation</strong>. يعرض المفتاح الخيار المحفوظ.",
+        "فعِّل <strong>Mute this conversation</strong>. يعرض المفتاح الخيار المحفوظ. لا تحتاج إلى انتظار تحديث قائمة المحادثات.",
         "للتراجع عنه، عُد إلى إعدادات المحادثة أو افتح <strong>Your settings</strong> → <strong>Notifications</strong> → <strong>Muted conversations</strong> واضغط <strong>Unmute</strong> بجواره."
       ]
     },

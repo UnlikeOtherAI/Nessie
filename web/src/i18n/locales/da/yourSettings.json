@@ -72,7 +72,7 @@
       "title": "Slå en samtale på lydløs eller til igen",
       "steps": [
         "Åbn samtalen, og gå til <strong>Detaljer</strong> → <strong>Notifikationer</strong>.",
-        "Slå <strong>Slå denne samtale på lydløs</strong> til. Kontakten viser dit gemte valg.",
+        "Slå <strong>Slå denne samtale på lydløs</strong> til. Kontakten viser dit gemte valg. Du behøver ikke vente på, at listen over samtaler opdateres.",
         "Hvis du vil fortryde det, skal du gå tilbage til samtalens indstillinger eller åbne <strong>Dine indstillinger</strong> → <strong>Underretninger</strong> → <strong>Samtaler på lydløs</strong> og trykke på <strong>Slå lyd til</strong> ved siden af den."
       ]
     },

@@ -15,7 +15,7 @@ Bell doorway: desktop top bar, phone home header, account menu Alerts row ([nati
 On the web, `/alerts?unread=true` keeps the unread filter with the current page on reload and Back. Changing between all and unread alerts clears the previous list's pagination parameters in the same navigation and keeps the chosen page size.
 When a successful unread list refresh confirms that the page no longer exists, replace its cursor with the first page and keep the filter and size. A pending or rejected mark does not move the reader. The full list keeps its page when alerts are read.
 
-Channel lists, full channel reads and search results carry the viewer's own membership settings. A directory refresh replaces the listed row, so it must preserve both `muted` and `startWithLatestConversation`. On the web a successful notification save updates the matching room and its switch from the returned `muted` value even if the live update is delayed.
+Channel lists, full channel reads and search results carry the viewer's own membership settings. A directory refresh replaces the listed row, so it must preserve both `muted` and `startWithLatestConversation`. A successful notification save updates the matching room from the returned `muted` value on web, iOS and Android. A second GET is unnecessary for confirmation. On web, settle older channel list and detail reads before applying the change to each cache. An initial read in another view must not hold up the switch. The Settings list only overrides mute during an unmute request, so later directory updates remain visible.
 
 |Kind|Scope / rules|
 |---|---|

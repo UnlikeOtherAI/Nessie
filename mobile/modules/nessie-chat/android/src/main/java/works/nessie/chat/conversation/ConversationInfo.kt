@@ -70,6 +70,9 @@ internal fun ConversationInfo(
             else -> true
         }
     }
+    // Keep the confirmed choice through section changes and a failed refresh of this room.
+    val storedMute = channel.optBoolean("muted")
+    var muted by remember(route.channel, storedMute) { mutableStateOf(storedMute) }
     val activeSection = section.takeIf { it in sections } ?: "General"
     NessieChipStrip {
         sections.forEach { tab -> NessieChip(copy(tab), isSelected = activeSection == tab, onClick = { section = tab }) }
@@ -83,7 +86,7 @@ internal fun ConversationInfo(
         }
         "Automations" -> ConversationAutomations(session, route, actions)
         "Agents" -> ConversationAgents(session, route, channel, agents, actions)
-        "Notifications" -> ConversationNotifications(session, route, channel, actions)
+        "Notifications" -> ConversationNotifications(session, route, channel, actions, muted) { muted = it }
         "conversation.reminders" -> ConversationReminders(session, route)
         "Webhooks" -> if (canManage) ConversationWebhooks(session, route, archived)
         "conversation.decisionPolicy" -> ConversationPolicy(session, channel, agents.filter { it.conversationServes(route.channel) }, canManage, actions, patch)

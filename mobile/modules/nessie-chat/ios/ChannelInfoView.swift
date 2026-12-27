@@ -193,12 +193,13 @@ import SwiftUI
   }
 
   @MainActor private func loadAll() async {
+    let before = activeChannel
     loadingChannel = true
     defer { loadingChannel = false }
     do {
       let detail = try await api.get("/api/v1/messaging/channels/" + channelID, forceNetwork: true)
       let fresh = detail["channel"].id.isEmpty ? detail : detail["channel"]
-      if !fresh.id.isEmpty {
+      if !Task.isCancelled, fresh.id == channelID, activeChannel == before {
         channel = fresh
         syncDraftFields(from: fresh)
       }
@@ -353,11 +354,12 @@ import SwiftUI
     Task {
       defer { muteBusy = false }
       do {
-        _ = try await api.get("/api/v1/messaging/channels/" + channelID + "/notifications", "PATCH", ["muted": next])
-        if let detail = try? await api.get("/api/v1/messaging/channels/" + channelID, forceNetwork: true) {
-          let fresh = detail["channel"].id.isEmpty ? detail : detail["channel"]
-          if !fresh.id.isEmpty { applyUpdatedChannel(fresh) }
-        }
+        let saved = try await api.get(
+          "/api/v1/messaging/channels/" + channelID + "/notifications", "PATCH", ["muted": next])
+        guard let updated = activeChannel.applyingMute(saved, for: channelID) else { return }
+        // Do not rehydrate the General form or wait for a second network request.
+        channel = updated
+        onChannelUpdated(updated)
       } catch {
         muteError = chatFormError(error, "Something went wrong. Try again.")
       }

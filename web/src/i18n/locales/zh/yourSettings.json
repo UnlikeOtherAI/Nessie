@@ -72,7 +72,7 @@
       "title": "静音或取消静音对话",
       "steps": [
         "打开对话，进入 <strong>Details</strong> → <strong>Notifications</strong>。",
-        "开启<strong>将此对话静音</strong>。开关会显示已保存的设置。",
+        "开启<strong>将此对话静音</strong>。开关会显示已保存的设置。无需等待对话列表刷新。",
         "要撤销静音，请返回对话设置，或打开 <strong>Your settings</strong> → <strong>Notifications</strong> → <strong>Muted conversations</strong>，然后在该对话旁按 <strong>Unmute</strong>。"
       ]
     },
