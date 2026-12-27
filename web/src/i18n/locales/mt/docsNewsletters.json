@@ -38,7 +38,8 @@
       "Agħfas <strong>Uża dan id-disinn</strong>. Lura fil-kampanja, agħfas <strong>Oħloq kampanja</strong> jew <strong>Iftaħ il-builder</strong>."
     ],
     "after": [
-      "Id-disinn isir l-email tal-kampanja, bil-kuluri, il-fonts u l-istampi li għażilt. Iġib ukoll suġġett u test ta’ preview, li tbiddel fuq il-paġna tal-kampanja; fuq abbozz, jimla biss dawk li ma kitibtx. Biex tagħżel mill-ġdid qabel toħloq il-kampanja, agħfas <strong>Agħżel disinn ieħor</strong>."
+      "Id-disinn isir l-email tal-kampanja, bil-kuluri, il-fonts u l-istampi li għażilt. Iġib ukoll suġġett u test ta’ preview, li tbiddel fuq il-paġna tal-kampanja; fuq abbozz, jimla biss dawk li ma kitibtx. Biex tagħżel mill-ġdid qabel toħloq il-kampanja, agħfas <strong>Agħżel disinn ieħor</strong>.",
+      "Biex terġa’ tuża email, agħżel kampanja preċedenti. Jekk tibda b’disinn, stenna sakemm Nessie jsalva s-suġġett u t-test tal-previżjoni qabel ma tibda teditja."
     ],
     "figure": {
       "alt": "It-tieqa tad-Disinji b’Ikel u xorb magħżul fil-ringiela tal-industriji u erba’ disinji ta’ newsletter b’stampi ta’ kafetterija.",

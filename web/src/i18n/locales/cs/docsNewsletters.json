@@ -38,7 +38,8 @@
       "Stiskněte <strong>Použít tento návrh</strong>. Po návratu do kampaně stiskněte <strong>Vytvořit kampaň</strong> nebo <strong>Otevřít editor</strong>."
     ],
     "after": [
-      "Návrh se stane e-mailem kampaně s barvami, písmy a obrázky, které jste zvolili. Přinese také předmět a text náhledu, které změníte na stránce kampaně; u konceptu vyplní jen ty, které jste ještě nenapsali. Chcete-li před vytvořením kampaně vybrat znovu, stiskněte <strong>Vybrat jiný návrh</strong>."
+      "Návrh se stane e-mailem kampaně s barvami, písmy a obrázky, které jste zvolili. Přinese také předmět a text náhledu, které změníte na stránce kampaně; u konceptu vyplní jen ty, které jste ještě nenapsali. Chcete-li před vytvořením kampaně vybrat znovu, stiskněte <strong>Vybrat jiný návrh</strong>.",
+      "Pokud chcete e-mail použít znovu, vyberte dřívější kampaň. Když začínáte návrhem, počkejte před úpravami, až Nessie uloží předmět a text náhledu."
     ],
     "figure": {
       "alt": "Okno Návrhy s oborem Jídlo a pití vybraným v řadě oborů a čtyřmi návrhy newsletterů zobrazenými s obrázky z kavárny.",

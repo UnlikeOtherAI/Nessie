@@ -38,7 +38,8 @@
       "Prem <strong>Usa aquest disseny</strong>. De tornada a la campanya, prem <strong>Crea la campanya</strong> o <strong>Obre l'editor</strong>."
     ],
     "after": [
-      "El disseny es converteix en el correu de la campanya, amb els colors, les tipografies i les imatges que has triat. També porta un assumpte i un text de vista prèvia, que canvies a la pàgina de la campanya; en un esborrany, només omple els que no has escrit. Per triar-ne un altre abans de crear la campanya, prem <strong>Tria un altre disseny</strong>."
+      "El disseny es converteix en el correu de la campanya, amb els colors, les tipografies i les imatges que has triat. També porta un assumpte i un text de vista prèvia, que canvies a la pàgina de la campanya; en un esborrany, només omple els que no has escrit. Per triar-ne un altre abans de crear la campanya, prem <strong>Tria un altre disseny</strong>.",
+      "Per reutilitzar un correu, tria una campanya anterior. Si parteixes d’un disseny, espera que Nessie desi l’assumpte i el text de previsualització abans de fer canvis."
     ],
     "figure": {
       "alt": "La finestra de Dissenys amb Menjar i begudes triat a la fila de sectors, i quatre dissenys de butlletins amb imatges de cafeteries.",

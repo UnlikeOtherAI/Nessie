@@ -38,7 +38,8 @@
       "Pulsa <strong>Usar este diseño</strong>. De vuelta en la campaña, pulsa <strong>Crear campaña</strong> o <strong>Abrir el editor</strong>."
     ],
     "after": [
-      "El diseño se convierte en el correo de la campaña, con los colores, las fuentes y las imágenes que elegiste. También trae un asunto y un texto de vista previa, que cambias en la página de la campaña; en un borrador, solo rellena los que aún no has escrito. Para elegir de nuevo antes de crear la campaña, pulsa <strong>Elegir otro diseño</strong>."
+      "El diseño se convierte en el correo de la campaña, con los colores, las fuentes y las imágenes que elegiste. También trae un asunto y un texto de vista previa, que cambias en la página de la campaña; en un borrador, solo rellena los que aún no has escrito. Para elegir de nuevo antes de crear la campaña, pulsa <strong>Elegir otro diseño</strong>.",
+      "Para reutilizar un correo, elige una campaña anterior. Si partes de un diseño, espera a que Nessie guarde el asunto y el texto de vista previa antes de editarlo."
     ],
     "figure": {
       "alt": "La ventana Diseños con Comida y bebida elegido en la fila de sectores y cuatro diseños de boletín con imágenes de una cafetería.",

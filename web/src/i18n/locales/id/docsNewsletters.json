@@ -38,7 +38,8 @@
       "Tekan <strong>Gunakan desain ini</strong>. Kembali ke kampanye, tekan <strong>Buat kampanye</strong> atau <strong>Buka penyusun</strong>."
     ],
     "after": [
-      "Desain menjadi email kampanye, dengan warna, font, dan gambar yang Anda pilih. Desain juga membawa subjek dan teks pratinjau, yang Anda ubah di halaman kampanye; pada draf, desain hanya mengisi yang belum Anda tulis. Untuk memilih lagi sebelum membuat kampanye, tekan <strong>Pilih desain lain</strong>."
+      "Desain menjadi email kampanye, dengan warna, font, dan gambar yang Anda pilih. Desain juga membawa subjek dan teks pratinjau, yang Anda ubah di halaman kampanye; pada draf, desain hanya mengisi yang belum Anda tulis. Untuk memilih lagi sebelum membuat kampanye, tekan <strong>Pilih desain lain</strong>.",
+      "Untuk menggunakan kembali email, pilih kampanye sebelumnya. Jika Anda memulai dari desain, tunggu hingga Nessie menyimpan subjek dan teks pratinjau sebelum mengedit."
     ],
     "figure": {
       "alt": "Jendela Desain dengan Makanan dan minuman dipilih di baris bidang usaha, dan empat desain buletin ditampilkan dengan gambar kafe.",

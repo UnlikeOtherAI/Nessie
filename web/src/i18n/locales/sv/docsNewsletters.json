@@ -38,7 +38,8 @@
       "Tryck på <strong>Använd den här designen</strong>. Tillbaka i kampanjen trycker du på <strong>Skapa kampanj</strong> eller <strong>Öppna redigeraren</strong>."
     ],
     "after": [
-      "Designen blir kampanjens e-postmeddelande, med de färger, typsnitt och bilder du valt. Den tar också med ett ämne och en förhandsvisningstext, som du ändrar på kampanjsidan; på ett utkast fyller den bara i dem du inte skrivit. Vill du välja om innan du skapar kampanjen trycker du på <strong>Välj en annan design</strong>."
+      "Designen blir kampanjens e-postmeddelande, med de färger, typsnitt och bilder du valt. Den tar också med ett ämne och en förhandsvisningstext, som du ändrar på kampanjsidan; på ett utkast fyller den bara i dem du inte skrivit. Vill du välja om innan du skapar kampanjen trycker du på <strong>Välj en annan design</strong>.",
+      "Välj en tidigare kampanj om du vill återanvända ett mejl. Om du börjar med en design väntar du med att redigera tills Nessie har sparat ämnesraden och förhandsvisningstexten."
     ],
     "figure": {
       "alt": "Designs-fönstret med Mat och dryck valt på branschraden, och fyra nyhetsbrevsdesigns med bilder från ett kafé.",

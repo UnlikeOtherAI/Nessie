@@ -38,7 +38,8 @@
       "Premi <strong>Usa questo modello</strong>. Tornato nella campagna, premi <strong>Crea campagna</strong> o <strong>Apri l’editor</strong>."
     ],
     "after": [
-      "Il modello diventa l’email della campagna, con i colori, i caratteri e le immagini che hai scelto. Porta con sé anche un oggetto e un testo di anteprima, che cambi nella pagina della campagna; in una bozza riempie solo quelli che non hai ancora scritto. Per scegliere di nuovo prima di creare la campagna, premi <strong>Scegli un altro modello</strong>."
+      "Il modello diventa l’email della campagna, con i colori, i caratteri e le immagini che hai scelto. Porta con sé anche un oggetto e un testo di anteprima, che cambi nella pagina della campagna; in una bozza riempie solo quelli che non hai ancora scritto. Per scegliere di nuovo prima di creare la campagna, premi <strong>Scegli un altro modello</strong>.",
+      "Per riutilizzare un’email, scegli una campagna precedente. Se parti da un modello, attendi che Nessie salvi l’oggetto e il testo di anteprima prima di fare modifiche."
     ],
     "figure": {
       "alt": "La finestra Modelli con Cibo e bevande scelto nella riga dei settori e quattro modelli di newsletter mostrati con immagini di un caffè.",

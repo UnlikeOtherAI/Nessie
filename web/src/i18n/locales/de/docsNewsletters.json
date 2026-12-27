@@ -38,7 +38,8 @@
       "Drücken Sie <strong>Diese Vorlage verwenden</strong>. Zurück in der Kampagne drücken Sie <strong>Kampagne erstellen</strong> oder <strong>Editor öffnen</strong>."
     ],
     "after": [
-      "Die Vorlage wird zur E-Mail der Kampagne, mit den Farben, Schriften und Bildern, die Sie gewählt haben. Sie bringt auch einen Betreff und einen Vorschautext mit, die Sie auf der Kampagnenseite ändern; bei einem Entwurf füllt sie nur die aus, die Sie noch nicht geschrieben haben. Um vor dem Erstellen der Kampagne neu zu wählen, drücken Sie <strong>Andere Vorlage wählen</strong>."
+      "Die Vorlage wird zur E-Mail der Kampagne, mit den Farben, Schriften und Bildern, die Sie gewählt haben. Sie bringt auch einen Betreff und einen Vorschautext mit, die Sie auf der Kampagnenseite ändern; bei einem Entwurf füllt sie nur die aus, die Sie noch nicht geschrieben haben. Um vor dem Erstellen der Kampagne neu zu wählen, drücken Sie <strong>Andere Vorlage wählen</strong>.",
+      "Um eine E-Mail erneut zu verwenden, wählen Sie eine frühere Kampagne. Wenn Sie mit einer Vorlage beginnen, warten Sie mit der Bearbeitung, bis Nessie den Betreff und den Vorschautext gespeichert hat."
     ],
     "figure": {
       "alt": "Das Fenster Vorlagen mit Essen und Trinken in der Reihe der Branchen und vier Newsletter-Vorlagen mit Café-Bildern.",

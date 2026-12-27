@@ -61,6 +61,12 @@ export {
   sortNewsletterCampaigns as sortCampaigns,
 } from '@nessie/schemas'
 
+/** The select shows its first option when campaigns arrive. A later refresh must not replace a choice silently. */
+export const pastCampaignChoice = (campaigns: readonly NewsletterCampaignSummary[], pickedId: string) => {
+  const id = campaigns.find((row) => row.id === pickedId)?.id ?? campaigns[0]?.id ?? ''
+  return { id, missing: Boolean(pickedId) && pickedId !== id }
+}
+
 /** How many people a resend's ticked choices would reach, before the audience is worked out. */
 export const resendCount = (
   audience: NewsletterResendAudience,

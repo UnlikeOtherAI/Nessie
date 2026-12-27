@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Start a newsletter from a past campaign or design",
+  "changes": [
+    "On the web, choosing the first past campaign now copies its email even when you open New campaign before the list loads.",
+    "When you use a design, the dialog stays busy while Nessie saves the subject and preview text so you cannot create a second draft by mistake."
+  ]
+}

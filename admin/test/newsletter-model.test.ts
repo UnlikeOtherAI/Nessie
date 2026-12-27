@@ -19,6 +19,7 @@ import {
   matchesFilter,
   matchesSearch,
   openRate,
+  pastCampaignChoice,
   recipientFilterCounts,
   resendCount,
   sendingShare,
@@ -41,6 +42,16 @@ const campaign = (fields: Partial<NewsletterCampaignSummary> = {}): NewsletterCa
   hasContent: false, id: '30000000-0000-4000-8000-000000000001', listId: null, name: 'Draft', paused: null,
   previewText: '', resend: null, scheduledFor: null, sender: null, sentAt: null, status: 'draft', subject: '',
   updatedAt: '2026-10-01T00:00:00.000Z', ...fields,
+})
+
+test('the first past email loads with the list and a refresh cannot silently change the chosen email', () => {
+  const first = campaign({ hasContent: true })
+  const second = campaign({ hasContent: true, id: '30000000-0000-4000-8000-000000000002' })
+  assert.deepEqual(pastCampaignChoice([], ''), { id: '', missing: false })
+  assert.deepEqual(pastCampaignChoice([first, second], ''), { id: first.id, missing: false })
+  assert.deepEqual(pastCampaignChoice([second, first], first.id), { id: first.id, missing: false })
+  assert.deepEqual(pastCampaignChoice([second], first.id), { id: second.id, missing: true })
+  assert.deepEqual(pastCampaignChoice([], first.id), { id: '', missing: true })
 })
 
 const october = counts({

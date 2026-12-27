@@ -24,6 +24,7 @@ export const NewCampaignDialog = ({ initialListId, lists, onClose, onCreated, pa
   const starting = useStartingPoint(pastCampaigns)
   const create = useCreateNewsletterCampaign()
   const update = useUpdateNewsletterCampaign()
+  const pending = create.isPending || update.isPending
   const [name, setName] = useState('')
   const [chosenList, setChosenList] = useState<string | null>(initialListId ?? null)
   const [error, setError] = useState('')
@@ -31,6 +32,7 @@ export const NewCampaignDialog = ({ initialListId, lists, onClose, onCreated, pa
   const listId = chosenList === null ? lists[0]?.id ?? '' : lists.some((list) => list.id === chosenList) ? chosenList : ''
   const submit = (event: FormEvent) => {
     event.preventDefault()
+    if (pending || starting.pastMissing) return
     setAttempted(true)
     if (!name.trim()) return
     setError('')
@@ -57,29 +59,30 @@ export const NewCampaignDialog = ({ initialListId, lists, onClose, onCreated, pa
     <FormDialog
       cancelLabel={t('actions.cancel')}
       description={t('new.lead')}
-      error={error || null}
+      error={starting.pastMissing ? t('errors.NEWSLETTER_CAMPAIGN_NOT_FOUND') : error || null}
       onClose={onClose}
       onSubmit={submit}
       open
-      pending={create.isPending}
+      pending={pending}
       size="lg"
+      submitDisabled={starting.pastMissing}
       submitLabel={t('new.create')}
       title={t('new.title')}
     >
       <FormField error={attempted && !name.trim() ? commonT('required') : undefined}
         help={t('new.nameHelp')} label={t('new.name')} required>
-        <Input autoFocus maxLength={NEWSLETTER_LIMITS.nameCharacters}
+        <Input autoFocus disabled={pending} maxLength={NEWSLETTER_LIMITS.nameCharacters}
           onChange={(event) => setName(event.target.value)} value={name} />
       </FormField>
       <FormField help={t('new.listHelp')} label={t('new.list')}>
-        <Select onChange={(event) => setChosenList(event.target.value)} value={listId}>
+        <Select disabled={pending} onChange={(event) => setChosenList(event.target.value)} value={listId}>
           <option value="">{t('new.listLater')}</option>
           {lists.map((list) => (
             <option key={list.id} value={list.id}>{t('new.listOption', { count: list.count, name: list.name })}</option>
           ))}
         </Select>
       </FormField>
-      <StartingPoints {...starting.props} />
+      <StartingPoints {...starting.props} disabled={pending} />
     </FormDialog>
   )
 }

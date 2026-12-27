@@ -38,7 +38,8 @@
       "Trykk på <strong>Bruk dette designet</strong>. Tilbake i kampanjen trykker du på <strong>Opprett kampanje</strong> eller <strong>Åpne redigeringsverktøyet</strong>."
     ],
     "after": [
-      "Designet blir kampanjens e-post, med fargene, skriftene og bildene du valgte. Det henter også et emne og forhåndsvisningstekst, som du endrer på kampanjesiden; på et utkast fyller det bare de du ikke har skrevet. For å velge på nytt før du oppretter kampanjen, trykker du på <strong>Velg et annet design</strong>."
+      "Designet blir kampanjens e-post, med fargene, skriftene og bildene du valgte. Det henter også et emne og forhåndsvisningstekst, som du endrer på kampanjesiden; på et utkast fyller det bare de du ikke har skrevet. For å velge på nytt før du oppretter kampanjen, trykker du på <strong>Velg et annet design</strong>.",
+      "Velg en tidligere kampanje for å bruke en e-post på nytt. Hvis du begynner med et design, må du vente med å redigere til Nessie har lagret emnet og forhåndsvisningsteksten."
     ],
     "figure": {
       "alt": "Designvinduet med Mat og drikke valgt i raden med bransjer, og fire nyhetsbrevdesign vist med kafébilder.",

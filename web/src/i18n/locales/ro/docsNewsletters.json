@@ -38,7 +38,8 @@
       "Apăsați <strong>Folosește acest design</strong>. Înapoi în campanie, apăsați <strong>Creați campania</strong> sau <strong>Deschideți editorul</strong>."
     ],
     "after": [
-      "Designul devine e-mailul campaniei, cu culorile, fonturile și imaginile alese. Aduce și un subiect și un text de previzualizare, pe care le schimbați pe pagina campaniei; pe o ciornă, completează doar pe cele pe care nu le-ați scris. Ca să alegeți din nou înainte de a crea campania, apăsați <strong>Alege alt design</strong>."
+      "Designul devine e-mailul campaniei, cu culorile, fonturile și imaginile alese. Aduce și un subiect și un text de previzualizare, pe care le schimbați pe pagina campaniei; pe o ciornă, completează doar pe cele pe care nu le-ați scris. Ca să alegeți din nou înainte de a crea campania, apăsați <strong>Alege alt design</strong>.",
+      "Pentru a refolosi un e-mail, alege o campanie anterioară. Dacă pornești de la un design, așteaptă ca Nessie să salveze subiectul și textul de previzualizare înainte de a face modificări."
     ],
     "figure": {
       "alt": "Fereastra Designuri cu Mâncare și băuturi selectat în rândul domeniilor și patru designuri de buletin informativ arătate cu imagini de cafenele.",

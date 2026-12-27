@@ -38,7 +38,8 @@
       "Stlačte <strong>Použiť tento dizajn</strong>. Späť v kampani stlačte <strong>Vytvoriť kampaň</strong> alebo <strong>Otvoriť editor</strong>."
     ],
     "after": [
-      "Dizajn sa stane e-mailom kampane s farbami, písmami a obrázkami, ktoré ste zvolili. Prinesie aj predmet a text ukážky, ktoré zmeníte na stránke kampane; na koncepte vyplní len tie, ktoré ste ešte nenapísali. Ak chcete vybrať znova pred vytvorením kampane, stlačte <strong>Vybrať iný dizajn</strong>."
+      "Dizajn sa stane e-mailom kampane s farbami, písmami a obrázkami, ktoré ste zvolili. Prinesie aj predmet a text ukážky, ktoré zmeníte na stránke kampane; na koncepte vyplní len tie, ktoré ste ešte nenapísali. Ak chcete vybrať znova pred vytvorením kampane, stlačte <strong>Vybrať iný dizajn</strong>.",
+      "Ak chcete e-mail použiť znova, vyberte predchádzajúcu kampaň. Ak začínate dizajnom, pred úpravami počkajte, kým Nessie uloží predmet a text ukážky."
     ],
     "figure": {
       "alt": "Okno Dizajny s vybratým Jedlom a nápojmi v rade odvetví a štyrmi dizajnmi newslettra zobrazenými s obrázkami kaviarní.",

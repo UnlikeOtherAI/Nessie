@@ -38,7 +38,8 @@
       "Naciśnij <strong>Użyj tego projektu</strong>. Wracając do kampanii, naciśnij <strong>Utwórz kampanię</strong> albo <strong>Otwórz kreator</strong>."
     ],
     "after": [
-      "Projekt staje się e-mailem kampanii, z wybranymi kolorami, czcionkami i obrazami. Dodaje też temat i tekst podglądu, które zmienisz na stronie kampanii; w szkicu uzupełnia tylko te, których jeszcze nie napisałeś. Aby wybrać ponownie przed utworzeniem kampanii, naciśnij <strong>Wybierz inny projekt</strong>."
+      "Projekt staje się e-mailem kampanii, z wybranymi kolorami, czcionkami i obrazami. Dodaje też temat i tekst podglądu, które zmienisz na stronie kampanii; w szkicu uzupełnia tylko te, których jeszcze nie napisałeś. Aby wybrać ponownie przed utworzeniem kampanii, naciśnij <strong>Wybierz inny projekt</strong>.",
+      "Aby ponownie użyć wiadomości, wybierz wcześniejszą kampanię. Jeśli zaczynasz od projektu, przed edycją poczekaj, aż Nessie zapisze temat i tekst podglądu."
     ],
     "figure": {
       "alt": "Okno projektów z wybraną w rzędzie branż opcją Jedzenie i napoje oraz czterema projektami newslettera z obrazami kawiarni.",
