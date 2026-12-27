@@ -67,7 +67,9 @@ export const OutcomeJobDetails = ({
             <span className="text-xs font-medium text-[color:var(--tx2)]">{t(`outcome.status.${job.status}`)}</span>
           )}
         </div>
-        {job.goal ? <GoalControls projectedReceipt={projectedReceipt} goal={job.goal} rootRunId={job.rootRunId} /> : null}
+        {job.goal ? (
+          <GoalControls projectedReceipt={projectedReceipt} goal={job.goal} rootRunId={job.rootRunId} />
+        ) : null}
         {job.setup ? <div className="grid gap-2 border-t border-[color:var(--sep)] pt-3">
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[color:var(--tx2)]">
             <span>{t('outcome.setup', { status: t(`outcome.setupStatus.${job.setup.status}`) })}</span>

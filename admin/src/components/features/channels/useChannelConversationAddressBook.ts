@@ -52,7 +52,10 @@ export const useChannelConversationAddressBook = (viewerId: string | undefined, 
     })),
     [allAgents, isAdmin, tAgents, viewerId],
   )
-  const agentsById = useMemo(() => new Map(agents.map((agent) => [agent.id, agent])), [agents])
+  const agentsById = useMemo(
+    () => new Map<string, AgentRecord>(agents.map((agent) => [agent.id, agent])),
+    [agents],
+  )
   const mentionEntities = useMemo<MentionEntity[]>(
     () => recipients.map((recipient) => ({
       detail: recipient.kind === 'user' ? 'person' : 'agent',

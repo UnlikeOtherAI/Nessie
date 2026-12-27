@@ -209,7 +209,11 @@ test('the new-message surface excludes the sender and keeps recipients available
   assert.match(recipientBar, /const showOptions = focused && options\.length > 0/)
   assert.doesNotMatch(source, /\(you\)/)
   // The message is written in the one composer, at the foot of the flow.
-  assert.match(source, /<div className="mt-auto flex-shrink-0">\s*<ChannelComposer/)
+  const footer = source.split('<div className="mt-auto flex-shrink-0">')[1]?.split('</div>')[0]
+  assert.ok(footer)
+  assert.match(footer, /^\s*<ComposerPolicyContext\.Provider value=\{\{ \.\.\.policy, holdSend \}\}>\s*<ChannelComposer\b/)
+  assert.match(footer, /sendError=\{error\?\.kind === 'recipient' \? t\('compose\.chooseRecipient'\) : error\?\.message/)
+  assert.match(footer, /\/>\s*<\/ComposerPolicyContext\.Provider>\s*$/)
   assert.match(source, /StartChannelConversation/)
 })
 
