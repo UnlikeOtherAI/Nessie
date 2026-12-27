@@ -22,7 +22,7 @@ import { getPhoneTabRootPath } from '../../navigation/phone-navigation'
 import { useLocalBackRegistry, useLocalBackSnapshot } from '../../navigation/LocalBackContext'
 import { resolveBack, type BackAction } from '../../navigation/back'
 import { menuRootState, menuSelectionHistory, readMenuReturnTo } from '../../navigation/menu-return'
-import { ANNOUNCER_ATTRIBUTE } from '../../navigation/settle'
+import { ANNOUNCER_ATTRIBUTE, clearScreenAnnouncement } from '../../navigation/settle'
 import { routeBackLabelKey } from '../../navigation/route-back-labels'
 import { isStackTransitioning, whenStackSettled } from '../../navigation/transition-state'
 import { canGoBack, canGoForward, resolveSectionTarget } from '../../navigation/history'
@@ -49,6 +49,11 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
   const backRegistry = useLocalBackRegistry()
   const { t } = useTranslation('shell')
   useTrackLocationKey()
+  // In-place route swaps skip the viewport's slide completion. Query-only
+  // changes (including tab selections) stay on the current screen.
+  useLayoutEffect(() => {
+    clearScreenAnnouncement()
+  }, [location.pathname])
 
   const ledgerRef = useRef<PhoneHistoryLedger | null>(null)
   if (ledgerRef.current === null) {

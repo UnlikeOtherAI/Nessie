@@ -5,7 +5,8 @@
       "text": [
         "Kiedy otwierasz adres Nessie swojego zespołu, zaczynasz w <strong>Kanały</strong>. Użyj nawigacji po lewej stronie na komputerze lub zakładek na dole na telefonie, aby przechodzić między obszarami. W przeglądarce telefonu sprawdź <strong>Więcej</strong>, jeśli zakładka jest poza widokiem.",
         "Wróć do <strong>Kanały</strong>, aby <conversations>odebrać rozmowę</conversations>, otwórz <strong>Projekty</strong>, aby <projects>znaleźć projekt</projects>, lub otwórz <strong>Dokumenty</strong>, aby <documents>znaleźć plik</documents>.",
-        "Użyj <strong>Ostatnich kanałów</strong>, aby wrócić do rozmowy, którą odwiedziłeś. Na komputerze użyj <strong>Wstecz</strong> i <strong>Naprzód</strong> na górnym pasku, aby odtworzyć, gdzie byłeś."
+        "Użyj <strong>Ostatnich kanałów</strong>, aby wrócić do rozmowy, którą odwiedziłeś. Na komputerze użyj <strong>Wstecz</strong> i <strong>Naprzód</strong> na górnym pasku, aby odtworzyć, gdzie byłeś.",
+        "Gdy zmieniasz stronę w wersji internetowej, Nessie anuluje oczekujący komunikat czytnika ekranu z tytułem poprzedniej strony."
       ]
     },
     "search": {

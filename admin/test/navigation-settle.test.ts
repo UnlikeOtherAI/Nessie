@@ -6,6 +6,7 @@ import {
   ANNOUNCER_ATTRIBUTE,
   announceScreen,
   blurBeforePush,
+  clearScreenAnnouncement,
   layerHoldsFocus,
   settleFocus,
 } from '../src/navigation/settle'
@@ -67,6 +68,29 @@ test('the settled heading is announced once through the one live region, debounc
   assert.equal(region?.textContent, '')
   await new Promise((resolve) => setTimeout(resolve, 200))
   assert.equal(region?.textContent, 'Design Review')
+})
+
+test('an in-place swap retires the previous status and any announcement still pending', async () => {
+  const { document } = dom()
+  const region = document.querySelector(`[${ANNOUNCER_ATTRIBUTE}]`)!
+  region.textContent = 'Sessions'
+  announceScreen(document.querySelector('[data-phone-navigation-layer="incoming"]'), document)
+  clearScreenAnnouncement(document)
+  assert.equal(region.textContent, '')
+  await new Promise(resolve => setTimeout(resolve, 200))
+  assert.equal(region.textContent, '')
+})
+
+test('the settled screen announces the heading that has loaded by the time it speaks', async () => {
+  const { document } = dom()
+  const top = document.querySelector('[data-phone-navigation-layer="incoming"]')!
+  top.replaceChildren()
+  announceScreen(top, document)
+  const heading = document.createElement('h1')
+  heading.textContent = 'Default Team'
+  top.append(heading)
+  await new Promise(resolve => setTimeout(resolve, 200))
+  assert.equal(document.querySelector(`[${ANNOUNCER_ATTRIBUTE}]`)?.textContent, 'Default Team')
 })
 
 test('the stack settles after the slide, the provider hosts the live region, and the root owns scroll restoration', () => {
