@@ -55,7 +55,7 @@
       "title": "Uređivanje redova i kolona",
       "items": [
         "<strong>Ćelije.</strong> Kliknite ćeliju da je izaberete. Kucajte, pritisnite Enter ili dvaput kliknite da uredite. Enter čuva i ide dolje, Tab čuva i ide desno, Escape ostavlja vrijednost kakva je bila. Kopiranje i lijepljenje rade za jednu ćeliju i za blok ćelija.",
-        "<strong>Redovi.</strong> <strong>Dodaj red</strong> dodaje red i stavlja kursor u njegovu prvu ćeliju. Označite redove u lijevoj margini da ih zajedno obrišete ili izvezete.",
+        "<strong>Redovi.</strong> <strong>Dodaj red</strong> dodaje red i stavlja kursor u njegovu prvu ćeliju. Označite redove u lijevoj margini da ih zajedno obrišete ili izvezete. Ako je u prvoj ćeliji polje za potvrdu, ono ostaje prazno dok ga ne označite.",
         "<strong>Kolone.</strong> <strong>+</strong> na kraju zaglavlja dodaje kolonu. Meni svake kolone sortira, filtrira, skriva, umeće kolonu pored nje, uređuje je ili je uklanja. Prevucite zaglavlje da pomjerite kolonu, ili njegovu ivicu da je proširite.",
         "<strong>Tipovi.</strong> Kolona je Tekst, Dugi tekst, Broj, Cijeli broj, Da/Ne, Datum, Datum i vrijeme, Izbor, Email, Link ili Telefon. <strong>Ne može biti prazno</strong> i <strong>Bez duplikata</strong> su dva prekidača u postavkama kolone.",
         "<strong>Vrijednost koja ne odgovara</strong> ostavlja ćeliju otvorenom, s razlogom ispod, na primjer „To nije broj.“ Na telefonu ispravite vrijednost u istom polju, a zatim dodirnite drugo polje da je sačuvate.",

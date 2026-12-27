@@ -55,7 +55,7 @@
       "title": "Editja ringieli u kolonni",
       "items": [
         "<strong>Ċelloli.</strong> Ikklikkja ċellola biex tagħżilha. Ikteb, agħfas Enter jew ikklikkja darbtejn biex teditja. Enter jissejvja u jmur isfel, Tab jissejvja u jmur fuq il-lemin, Escape iħallih kif kien. Copy u paste jaħdmu għal ċellola waħda u għal blokk ta' ċelloli.",
-        "<strong>Ringieli.</strong> <strong>Żid ringiela</strong> iżid ringiela u jqiegħed il-cursor fl-ewwel ċellola tagħha. Immarka r-ringieli fil-gutter tax-xellug biex titħassarhom jew tesportahom flimkien.",
+        "<strong>Ringieli.</strong> <strong>Żid ringiela</strong> iżid ringiela u jqiegħed il-cursor fl-ewwel ċellola tagħha. Immarka r-ringieli fil-gutter tax-xellug biex titħassarhom jew tesportahom flimkien. Jekk l-ewwel ċellola fiha kaxxa tal-għażla, tibqa’ vojta sakemm timmarkaha.",
         "<strong>Kolonni.</strong> Is-sinjal <strong>+</strong> fl-aħħar tal-header iżid kolonna. Il-menu ta' kull kolonna jordna, jiffiltra, jaħbi, jidħol kolonna ħdejha, jeditja jew jneħħi. Ġibed header biex tmexxi kolonna, jew it-tarf tagħha biex issirilha wiesgħa.",
         "<strong>Tipi.</strong> Kolonna tista' tkun Test, Test twil, Numru, Numru sħiħ, Iva/Le, Data, Data u ħin, Għażla, Email, Link jew Telefon. <strong>Ma tistax tkun vojta</strong> u <strong>Ebda duplikati</strong> huma żewġ swiċċijiet fis-settings tal-kolonna.",
         "<strong>Valur li ma jaqbilx</strong> iżomm iċ-ċellola miftuħa bir-raġuni taħtha, pereżempju “Dan mhuwiex numru.” Fuq it-telefown, ikkoreġi l-valur fl-istess kaxxa u mbagħad miss kaxxa oħra biex tissejvjah.",

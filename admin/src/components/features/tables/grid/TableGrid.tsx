@@ -10,7 +10,7 @@ import type { TableGridSlotProps } from '../page/slot-props'
 import { isTableFull } from '../page-state'
 import { ColumnDialog, type ColumnDialogMode } from './ColumnDialog'
 import { reorderedIds } from './column-order'
-import type { GridColumn } from './column-types'
+import { columnType, type GridColumn } from './column-types'
 import {
   FOOTER_HEIGHT, GUTTER_WIDTH, HEADER_HEIGHT, OVERSCAN_ROWS, rowHeight, SKELETON_ROWS, stickyStyle,
 } from './grid-geometry'
@@ -97,9 +97,17 @@ export const TableGrid = ({
     const index = rows.findIndex((row) => row.id === editRowId)
     if (index < 0) return
     setEditRowId(null)
-    controller.startEdit({ row: index, col: 0 })
+    const cell = { row: index, col: 0 }
+    // Editing a Yes/No cell immediately toggles it. Adding a blank row
+    // should place the cursor there without writing a value.
+    if (columns[0] && columnType(columns[0]) === 'boolean') {
+      controller.select(cell)
+      scrollRef.current?.focus({ preventScroll: true })
+    } else {
+      controller.startEdit(cell)
+    }
     virtualizer.scrollToIndex(index, { align: 'auto' })
-  }, [controller, editRowId, rows, virtualizer])
+  }, [columns, controller, editRowId, rows, scrollRef, virtualizer])
 
   const addRow = async () => {
     const row = await writes.addRow()

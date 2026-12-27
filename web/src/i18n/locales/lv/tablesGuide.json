@@ -55,7 +55,7 @@
       "title": "Rediģējiet rindas un kolonnas",
       "items": [
         "<strong>Šūnas.</strong> Noklikšķiniet uz šūnas, lai to atlasītu. Rakstiet, nospiediet Enter vai veiciet dubultklikšķi, lai rediģētu. Enter saglabā un pārvieto uz leju, Tab saglabā un pārvieto pa labi, Escape atstāj tā, kā bija. Kopēšana un ielīmēšana darbojas gan vienai šūnai, gan šūnu blokam.",
-        "<strong>Rindas.</strong> <strong>Pievienot rindu</strong> pievieno rindu un ieliek kursoru tās pirmajā šūnā. Atzīmējiet rindas kreisajā malā, lai tās kopā dzēstu vai eksportētu.",
+        "<strong>Rindas.</strong> <strong>Pievienot rindu</strong> pievieno rindu un ieliek kursoru tās pirmajā šūnā. Atzīmējiet rindas kreisajā malā, lai tās kopā dzēstu vai eksportētu. Ja pirmajā šūnā ir izvēles rūtiņa, tā paliek tukša, līdz to atzīmējat.",
         "<strong>Kolonnas.</strong> <strong>+</strong> galvenes beigās pievieno kolonnu. Katras kolonnas izvēlne kārto, filtrē, slēpj, ievieto kolonnu blakus, rediģē to vai noņem. Velciet galveni, lai pārvietotu kolonnu, vai tās malu, lai padarītu platāku.",
         "<strong>Tipi.</strong> Kolonna var būt Teksts, Garš teksts, Skaitlis, Vesels skaitlis, Jā/Nē, Datums, Datums un laiks, Izvēle, E-pasts, Saite vai Tālrunis. <strong>Nevar būt tukšs</strong> un <strong>Bez dublikātiem</strong> ir divi slēdži kolonnas iestatījumos.",
         "<strong>Vērtība, kas neder,</strong> atstāj šūnu atvērtu, zem tās rādot iemeslu, piemēram: „Tas nav skaitlis.“ Tālrunī izlabojiet vērtību tajā pašā laukā un pieskarieties citam laukam, lai to saglabātu.",

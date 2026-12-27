@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict'
+
+const tableId = '7b000000-0000-4000-8000-000000000007'
+
+/** The starter table has a text field, a long-text field and a Yes/No box. */
+export const checkNewTableRows = async page => {
+  const empty = page.getByTestId('grid-no-rows')
+  await empty.getByText('No rows yet.', { exact: true }).waitFor()
+  const options = name => page.getByRole('button', { name: `Options for the column ${name}`, exact: true })
+  for (const name of ['Name', 'Notes', 'Done']) await options(name).waitFor()
+  const cell = (row, col) => page.locator(`[role="gridcell"][data-row="${row}"][data-col="${col}"]`)
+  const editor = page.getByTestId('cell-editor').getByRole('textbox', { name: 'Name', exact: true })
+  const writes = () => page.evaluate(id => window.tablesFixture.writes(id), tableId)
+
+  await empty.getByRole('button', { name: 'Add row', exact: true }).click()
+  await editor.fill('Quayside stall')
+  await cell(0, 1).click()
+  await editor.waitFor({ state: 'detached' })
+  await cell(0, 0).getByText('Quayside stall', { exact: true }).waitFor()
+  await page.locator('[data-page-header-action="add-row"]').filter({ visible: true }).click()
+  await editor.pressSequentially('Market stall')
+  await editor.press('Enter')
+  await cell(1, 0).getByText('Market stall', { exact: true }).waitFor()
+  await page.waitForFunction(id => window.tablesFixture.writes(id).length >= 4, tableId)
+  const edits = await writes()
+  assert.deepEqual(edits.map(write => write.mode), ['insert', 'update', 'insert', 'update'])
+  assert.deepEqual(edits[1].rows[0], { id: 'r-1', ifVersion: 1, values: { name: 'Quayside stall' } })
+  assert.deepEqual(edits[3].rows[0], { id: 'r-2', ifVersion: 1, values: { name: 'Market stall' } })
+
+  for (const name of ['Name', 'Notes']) {
+    await options(name).click()
+    await page.getByRole('menuitem', { name: 'Hide', exact: true }).click()
+    await options(name).waitFor({ state: 'detached' })
+  }
+  await page.getByTestId('grid-add-line').click()
+  const done = cell(2, 0).getByRole('checkbox', { name: 'Done', exact: true })
+  await cell(2, 0).and(page.locator('[aria-selected="true"]')).waitFor()
+  assert.equal(await cell(2, 0).getAttribute('aria-selected'), 'true')
+  assert.equal(await done.isChecked(), false)
+  assert.equal((await writes()).length, 5, 'adding a blank row sends the insert alone')
+  await page.keyboard.press('Space')
+  await page.waitForFunction(id => window.tablesFixture.writes(id).length >= 6, tableId)
+  const updated = await writes()
+  assert.equal(updated.length, 6)
+  assert.deepEqual(updated[5].rows[0], { id: 'r-3', ifVersion: 1, values: { done: true } })
+  assert.equal(await done.isChecked(), true)
+}
