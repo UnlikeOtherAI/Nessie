@@ -126,7 +126,10 @@ export const ChannelAgentInfoDrawer = ({
   const agentMap = useMemo(() => new Map(agents.map((entry) => [entry.id, entry])), [agents])
   const selectedAgentRecord = agent && !isPersonalAssistantPresence(agent) ? agent : null
   const canPost = canPostToThread && selectedAgentRecord !== null
-  const messageActions = useChannelMessageActions(canPost ? activeThreadId ?? undefined : undefined, selectedAgentRecord?.id)
+  const messageActions = useChannelMessageActions(
+    canPost ? activeThreadId ?? undefined : undefined,
+    selectedAgentRecord?.id,
+  )
   const agentMessages = useMemo(
     () =>
       selectedAgentRecord

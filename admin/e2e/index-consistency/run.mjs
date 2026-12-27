@@ -8,6 +8,9 @@ import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigat
 const computerCopy = JSON.parse(await readFile(
   new URL('../../src/i18n/locales/en-GB/computersHome.json', import.meta.url), 'utf8',
 ))
+const commonCopy = JSON.parse(await readFile(
+  new URL('../../src/i18n/locales/en-GB/common.json', import.meta.url), 'utf8',
+))
 await assertFreshServersAvailable()
 const admin = await startAdmin()
 const browser = await launchBrowser()
@@ -123,7 +126,7 @@ try {
     await dialog.getByLabel('Title', { exact: false }).fill('Saved feedback from browser')
     await dialog.getByLabel('Details', { exact: false }).fill('A verified persistent fixture write.')
     await sendFeedback.click()
-    await dialog.getByText('Something went wrong. Try again.', { exact: true }).waitFor()
+    await dialog.getByText(commonCopy.forms.serviceUnavailable, { exact: true }).waitFor()
     assert.equal((await page.evaluate(() => window.indexFixture.saved())).includes('Saved feedback from browser'), false)
     await page.evaluate(() => window.indexFixture.allowWrite())
     await dialog.getByRole('button', { name: 'Send feedback', exact: true }).click()

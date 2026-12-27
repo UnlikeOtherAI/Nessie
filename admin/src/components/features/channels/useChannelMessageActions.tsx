@@ -31,7 +31,10 @@ export const useChannelMessageActions = (threadId?: string, surfaceId?: string) 
     return () => { activeEdit.current = null }
   }, [editingMessageId])
   const editingContent = editDraft.draft
-  const [pendingDelete, setPendingDelete] = useState<{ id: string; consequence?: MessageDeleteConsequence } | null>(null)
+  const [pendingDelete, setPendingDelete] = useState<{
+    id: string
+    consequence?: MessageDeleteConsequence
+  } | null>(null)
   const pendingDeleteConsequence = pendingDelete?.consequence
   const activeDelete = useRef(pendingDelete)
 
