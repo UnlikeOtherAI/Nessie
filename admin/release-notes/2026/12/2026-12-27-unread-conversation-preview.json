@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Unread conversation previews follow the Inbox list",
+  "changes": [
+    "On the web and desktop, the preview closes when you filter out a conversation or mark it as read. Empty Direct and Shared sections no longer offer Mark all as read."
+  ]
+}

@@ -90,7 +90,7 @@
     "items": [
       "<strong>Fils</strong> llista els fils de respostes que segueixes. Es manté al menú encara que no hi hagi res per llegir.",
       "Apareix una fila per cada projecte amb missatges sense llegir i per als canals <strong>Directes</strong> i <strong>Compartits</strong>. Desapareix quan ho has llegit tot.",
-      "Obre una fila per veure’n les converses sense llegir al costat de la que llegeixes, des del primer missatge no llegit. Respon allà mateix.",
+      "A l’ordinador, seleccioneu un canal amb missatges sense llegir per previsualitzar l’últim missatge. La previsualització es tanca quan marqueu el canal com a llegit o l’amagueu amb un filtre.",
       "Fes clic dret o mantén premuda una fila per marcar-la com a llegida."
     ]
   },

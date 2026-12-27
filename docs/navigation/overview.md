@@ -46,6 +46,8 @@ Section numbers (`§1`–`§16`) are stable anchors for code comments and lints.
 - **Section order & visibility:** Per-user order & project shortcuts in Appearance → Sections ([appearance-navigation.md](../testing/appearance-navigation.md)). Team admins configure defaults in Admin → People → Team section defaults (all 8 enabled; Channels & Docs always enabled; per-member `Team default | Allow | Deny`; admin with closed Admin can reach People via Appearance → Sections).
 - **Channels › Inbox (`/channels/inbox`):** Depth-1 overview renders mailboxes + unread; depth-2 triage views: `/unread` (`?section=`, `?channelId=`), `/threads`, `/direct`, `/shared`, `/projects/:projectId`. Connected mail: `/all`, `/mail/:source/:accountId`, `/mail/:source/:accountId/threads/:threadId` (depth 3 `splitInline`), `/mail/compose` & `/mail/:source/:accountId/compose` (Flow). Legacy `/mail/...`, `/threads`, `/unread-messages` redirect here. `?agentCard=` or `/channels/inbox/unread?channelId=` fall back to web stack.
 
+- **Unread previews:** On wide web layouts the selection stores only the channel ID. The preview and its destination come from the currently visible unread row. Filtering, a failed read or marking a section read must never leave a detached preview or a bulk read action for an empty section.
+
 ## Family shell
 
 - Activated when `useTeamInterface() === 'family'` (`data-shell="family"`, `FamilyShellLayout`). Same framework, `PhoneNavigationViewport`, and `ScreenHeader` (no Help rail).

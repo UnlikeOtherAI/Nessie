@@ -83,6 +83,17 @@ const unreadCard = (page, label) => unreadRow(page, label).locator('xpath=ancest
 /** A room of a project is named with its "#", a direct message without. */
 const unreadName = (item) => item.channelId === ids.designReview ? `#${item.channelLabel}` : item.channelLabel
 
+const filterUnread = async (page, name) => {
+  const trigger = page.getByRole('button', { name: 'Filter unread channels', exact: true })
+  if (await trigger.isVisible()) {
+    await trigger.click()
+    await page.getByRole('option', { name, exact: true }).click()
+  } else {
+    await page.getByRole('tablist', { name: 'Filter unread channels' })
+      .getByRole('tab', { name, exact: true }).click()
+  }
+}
+
 export const walkUnreadInbox = async ({ desktop, directory, menu, page, shell, state }) => {
   await expectInbox(page, menu, inboxWith(String(UNREAD_THREADS), ...PROJECT_ROWS, ...DIRECT_ROWS))
   if (shell) await page.waitForFunction(() => window.__fixtureChannelsBadge === 8)
@@ -99,6 +110,12 @@ export const walkUnreadInbox = async ({ desktop, directory, menu, page, shell, s
   if (desktop) {
     const preview = page.getByRole('complementary').filter({ hasText: 'Open conversation' })
     await preview.getByText('Review ready', { exact: true }).waitFor()
+    await filterUnread(page, 'Shared')
+    await page.getByText('You are all caught up', { exact: true }).waitFor()
+    assert.equal(await preview.count(), 0, 'no project preview in an empty Shared section')
+    assert.equal(await page.getByRole('button', { name: 'Mark all as read', exact: true }).count(), 0)
+    await filterUnread(page, 'All')
+    await unreadRow(page, '#Design review').getByRole('button', { name: /^#Design review/ }).click()
     await preview.getByRole('button', { name: 'Open conversation', exact: true }).click()
   }
   await page.waitForURL((url) => url.pathname === unreadMessages[0].href)
@@ -245,7 +262,11 @@ export const verifyBulkRead = async (page, menu, directory, desktop) => {
     place.getByRole('button', { name, exact: true }).click(),
   ])
   if (desktop) {
+    const preview = page.getByRole('complementary').filter({ hasText: 'Open conversation' })
+    await unreadRow(page, groupDm.label).getByRole('button', { name: /Thanks for the update/ }).click()
+    await preview.getByText('Thanks for the update', { exact: true }).waitFor()
     await mark(unreadCard(page, groupDm.label), 'Mark all as read')
+    await preview.waitFor({ state: 'detached' })
   } else {
     await mark(unreadCard(page, '#Design review'), 'Mark all as read')
     assert.deepEqual(writes.at(-1), { path: MARK_READ, body: { scope: 'project', projectId: ids.delivery } })

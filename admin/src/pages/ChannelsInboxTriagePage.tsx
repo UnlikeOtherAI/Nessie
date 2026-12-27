@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { TabBar } from '../components/primitives/TabBar'
@@ -9,7 +9,7 @@ import {
   ChannelsInboxMailSection,
   ChannelsInboxPreviewPane,
   ChannelsInboxUnreadGroups,
-  type SelectedUnreadChannel,
+  type UnreadChannelRow,
 } from '../components/features/channels/ChannelsInboxTriagePanels'
 import {
   useChannelsInboxUnread,
@@ -49,7 +49,7 @@ export const ChannelsInboxTriagePage = () => {
   const mailAccountsQuery = useConnectedMailAccounts(mailAllowed)
   const mailSummaryQuery = useConnectedMailSummary(mailAllowed)
 
-  const [selectedChannel, setSelectedChannel] = useState<SelectedUnreadChannel | null>(null)
+  const [selectedChannelId, setSelectedChannelId] = useState<string>()
 
   const isOverviewPage = pathname === '/channels/inbox'
   const isDirectPage = pathname === '/channels/inbox/direct'
@@ -65,23 +65,18 @@ export const ChannelsInboxTriagePage = () => {
 
   const mailAccounts = mailAccountsQuery.data ?? []
   const mailSummary = mailSummaryQuery.data
-  const unread = inboxUnreadQuery.data
-
-  const unreadItemsCount = useMemo(() => {
-    if (!unread) return 0
-    return unread.projectsUnreadTotal + unread.directUnreadTotal + unread.sharedUnreadTotal
-  }, [unread])
+  const unread = inboxUnreadQuery.isError ? undefined : inboxUnreadQuery.data
 
   if (isUnreadOnlyPage && channelIdFilter) {
     return <UnreadMessagesPage />
   }
 
-  const openOrPreviewChannel = (item: SelectedUnreadChannel) => {
+  const openOrPreviewChannel = (item: UnreadChannelRow) => {
     if (single) {
       void openRoute(item.href)
       return
     }
-    setSelectedChannel(item)
+    setSelectedChannelId(item.channelId)
   }
 
   const runMarkRead = (input: Parameters<typeof markRead.mutate>[0]) => {
@@ -113,7 +108,20 @@ export const ChannelsInboxTriagePage = () => {
           : t('shell:sidebar.inbox')
 
   const scopedProjectUnread = scopedProjectId ? (visibleProjects[0]?.unreadCount ?? 0) : 0
-  const showPreviewDivider = !single && selectedChannel !== null
+  // Only the selection belongs to this page. A refresh can change the
+  // message and its destination, or remove the entire row.
+  const selectedChannel = (() => {
+    if (single || !selectedChannelId) return null
+    for (const group of [
+      ...visibleProjects,
+      { channels: visibleDirect, name: t('mailConnections:inbox.direct') },
+      { channels: visibleShared, name: t('mailConnections:inbox.shared') },
+    ]) {
+      const row = group.channels.find((channel) => channel.channelId === selectedChannelId)
+      if (row) return { ...row, groupLabel: group.name }
+    }
+    return null
+  })()
 
   return (
     <section className="flex h-full min-h-0 flex-col bg-[color:var(--main)]">
@@ -137,7 +145,7 @@ export const ChannelsInboxTriagePage = () => {
                 onSelect: () => runMarkRead({ projectId: scopedProjectId, scope: 'project' }),
                 priority: 70,
               }]
-            : !isOverviewPage && !scopedProjectId && unreadItemsCount > 0 && (activeSection === 'direct' || activeSection === 'shared')
+            : !isOverviewPage && !scopedProjectId && hasVisibleUnreadChannels && (activeSection === 'direct' || activeSection === 'shared')
               ? [{
                   collapse: 'never' as const,
                   disabled: markRead.isPending,
@@ -153,7 +161,7 @@ export const ChannelsInboxTriagePage = () => {
 
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         <div className={`min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5 ${
-          showPreviewDivider ? 'md:border-r md:border-[color:var(--sep)]' : ''
+          selectedChannel ? 'md:border-r md:border-[color:var(--sep)]' : ''
         }`}>
           <div className="flex flex-col gap-6">
             {isOverviewPage && mailAllowed ? (
@@ -226,10 +234,9 @@ export const ChannelsInboxTriagePage = () => {
           </div>
         </div>
 
-        {!single ? (
+        {selectedChannel ? (
           <ChannelsInboxPreviewPane
             markPending={markRead.isPending}
-            onClearSelection={() => setSelectedChannel(null)}
             onMarkChannelRead={(channelId) => runMarkRead({ channelId, scope: 'channel' })}
             selectedChannel={selectedChannel}
           />

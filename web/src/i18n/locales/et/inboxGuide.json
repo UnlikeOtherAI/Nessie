@@ -90,7 +90,7 @@
     "items": [
       "<strong>Lõimed</strong> näitab jälgitavaid vastuste lõimi. See jääb menüüsse ka siis, kui lugemata pole midagi.",
       "Iga lugemata sõnumitega projekti ning <strong>Otse-</strong> ja <strong>Jagatud</strong> kanalite jaoks ilmub rida. See kaob, kui kõik on loetud.",
-      "Ava rida, et näha lugemata vestlusi loetava kõrval, alates esimesest lugemata sõnumist. Vasta samas.",
+      "Vali arvutis lugemata sõnumitega kanal, et näha uusima sõnumi eelvaadet. Eelvaade sulgub, kui märgid kanali loetuks või peidad selle filtriga.",
       "Rea märgid loetuks paremklõpsu või pika vajutusega."
     ]
   },
