@@ -138,14 +138,14 @@
   },
   "ticketWork": {
     "title": "Trabajo en tickets",
-    "intro": "Cuando un agente trabaja en tickets, tienes una conversación por proyecto en <strong>En curso</strong>. Cada vez que el agente empieza a trabajar en un ticket, aparece ahí una tarjeta <strong>Trabajo iniciado</strong>, y las novedades de ese trabajo llegan como respuestas bajo la tarjeta.",
+    "intro": "En <strong>En curso</strong>, cada proyecto tiene una conversación. Las tarjetas de los tickets muestran el progreso sin alertas ni marcas de mensajes sin leer. Cuando cambia el ticket, la misma tarjeta se mueve debajo del último mensaje. 👀 indica que el agente está trabajando en el ticket.",
     "items": [
       "La tarjeta va al propietario del agente si el agente es privado, y a la persona que inició el trabajo si es compartido, siempre que pueda abrir el proyecto. El trabajo que un agente compartido retoma por su cuenta no recibe tarjeta: se queda en el canal del proyecto y en el ticket.",
-      "Bajo la tarjeta, el agente avisa cuando ha hecho una pregunta en el ticket, cuando el trabajo está atascado hasta que lo revise una persona y cuando el trabajo termina o se detiene. Sus pasos quedan en el hilo de trabajo del ticket.",
+      "Despliega la actividad de la tarjeta para ver los comentarios y los cambios más recientes primero. Las preguntas siguen llegando como respuestas.",
       "Para responder, escribe un solo mensaje bajo la tarjeta. Si es para el trabajo del ticket, el agente lo transmite tal cual al hilo de trabajo del ticket, donde lo leen las personas que pueden abrir ese hilo. Los adjuntos no se transmiten: añade los archivos en el ticket.",
       "Necesitas permiso para editar el tablero del ticket. Si enviaste varios mensajes, puede que el agente te pida repetir la respuesta en un solo mensaje o escribirla en el ticket. Si el trabajo ya terminó o el agente no puede transmitir tu respuesta, escríbela en el ticket.",
       "Para dejar de recibir novedades de un ticket en tu conversación, elimina su tarjeta. El trabajo en sí continúa.",
-      "Si un ticket pasa a un proyecto que no puedes abrir, su título deja de mostrarse. Solo se publica el final del trabajo, como un ticket que se movió a otro proyecto.",
+      "Si pierdes el acceso al ticket, la tarjeta oculta sus detalles.",
       "Una conversación de proyecto tiene la pestaña <strong>Tickets</strong> con el trabajo del agente en ese proyecto.",
       "Después de mover las actualizaciones de un proyecto, el trabajo que ya está en marcha recibe una tarjeta nueva en la conversación nueva con su siguiente novedad."
     ]
@@ -156,8 +156,7 @@
       "Solo se organizan así las conversaciones con un agente en las que hay una sola persona. Los canales y las conversaciones de grupo funcionan como antes.",
       "Los mensajes ya publicados se quedan donde están.",
       "Una rutina que ya publica en uno de tus chats sigue publicando ahí hasta que la muevas. Ese chat aparece ahora en <strong>En curso</strong>, salvo que sea la conversación principal del agente.",
-      "Una rutina que se repite y antes publicaba en la conversación principal del agente ahora publica en una conversación propia en <strong>En curso</strong>. Lo que ya publicó se queda donde estaba.",
-      "El trabajo en tickets que ya tiene una tarjeta <strong>Trabajo iniciado</strong> sigue publicando sus novedades bajo esa tarjeta."
+      "Una rutina que se repite y antes publicaba en la conversación principal del agente ahora publica en una conversación propia en <strong>En curso</strong>. Lo que ya publicó se queda donde estaba."
     ]
   },
   "watch": {

@@ -241,7 +241,7 @@
   "startedWork": {
     "title": "Når en agent begynder på dit ticket",
     "text": [
-      "Når du tildeler et ticket til en agent, eller flytter det til en kolonne, der starter dens arbejde, vises et <strong>Arbejde startet</strong>-kort i projektets samtale under <strong>Igangværende</strong>: i dine egne samtaler med en delt agent, eller i ejerens ved en privat agent."
+      "Når du tildeler et ticket til en agent, eller flytter det til en kolonne, der starter dens arbejde, vises et <strong>Sag</strong>-kort i projektets samtale under <strong>Igangværende</strong>: i dine egne samtaler med en delt agent, eller i ejerens ved en privat agent."
     ],
     "items": [
       "Kortet viser ticketet, arbejdets status og <strong>Åbn arbejdstråden</strong>, hvor agenten skriver sine fremskridt. Vælg ticketet for at åbne det.",

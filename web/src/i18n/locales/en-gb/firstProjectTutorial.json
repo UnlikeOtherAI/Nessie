@@ -47,7 +47,7 @@
       "In the same ticket, choose <strong>Open the work thread</strong>. You see the agent working, and it posts its progress there."
     ],
     "after": [
-      "A <strong>Started work</strong> card also appears in your conversation with the agent, under <strong>Ongoing</strong>. See <started>When an agent starts on your ticket</started>."
+      "A <strong>Ticket</strong> card also appears in your conversation with the agent, under <strong>Ongoing</strong>. See <started>When an agent starts on your ticket</started>."
     ]
   },
   "check": {

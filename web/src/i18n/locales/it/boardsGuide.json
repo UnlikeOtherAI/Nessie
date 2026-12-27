@@ -241,7 +241,7 @@
   "startedWork": {
     "title": "Quando un agente inizia sul tuo ticket",
     "text": [
-      "Quando assegni un ticket a un agente, o lo sposti in una colonna che ne avvia il lavoro, nella conversazione di quel progetto in <strong>In corso</strong> compare una scheda <strong>Lavoro avviato</strong>: nelle tue conversazioni con un agente condiviso, o in quelle del proprietario con un agente privato."
+      "Quando assegni un ticket a un agente, o lo sposti in una colonna che ne avvia il lavoro, nella conversazione di quel progetto in <strong>In corso</strong> compare una scheda <strong>Ticket</strong>: nelle tue conversazioni con un agente condiviso, o in quelle del proprietario con un agente privato."
     ],
     "items": [
       "La scheda mostra il ticket, lo stato del lavoro e <strong>Apri il thread di lavoro</strong>, dove l’agente pubblica i suoi progressi. Seleziona il ticket per aprirlo.",

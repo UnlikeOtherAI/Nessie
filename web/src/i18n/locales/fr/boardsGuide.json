@@ -241,7 +241,7 @@
   "startedWork": {
     "title": "Lorsqu’un agent démarre sur votre ticket",
     "text": [
-      "Lorsque vous assignez un ticket à un agent, ou que vous le déplacez dans une colonne qui lance son travail, une carte <strong>Travail démarré</strong> apparaît dans la conversation de ce projet sous <strong>En cours</strong> : dans vos propres conversations avec un agent partagé, ou dans celles du propriétaire avec un agent privé."
+      "Lorsque vous assignez un ticket à un agent, ou que vous le déplacez dans une colonne qui lance son travail, une carte <strong>Ticket</strong> apparaît dans la conversation de ce projet sous <strong>En cours</strong> : dans vos propres conversations avec un agent partagé, ou dans celles du propriétaire avec un agent privé."
     ],
     "items": [
       "La carte affiche le ticket, l’état du travail et <strong>Ouvrir le fil de travail</strong>, où l’agent publie sa progression. Sélectionnez le ticket pour l’ouvrir.",

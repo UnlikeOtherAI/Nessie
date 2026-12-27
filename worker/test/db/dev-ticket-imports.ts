@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { Prisma } from '@prisma/client'
 import { setAgentToolPolicyForRegistryEntry, type devT3Connection } from '@nessie/mcp-manage'
+import { describeWakeEvent } from '../../src/control/ticket-work-events.js'
+import { checkTicketSession } from '../../src/control/ticket-session-check.js'
 import { settleTicketImport } from '../../src/control/ticket-import-settlement.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { readWriter } from '../../src/run/dev-ticket-writer.js'
@@ -42,6 +44,9 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
     return result
   }
   const first = add('a')
+  await db.devEnvironment.update({ where: { id: environmentId }, data: { remoteEnvironmentId: null } })
+  assert.equal((await inspect()).status, 'unavailable')
+  await db.devEnvironment.update({ where: { id: environmentId }, data: { remoteEnvironmentId: 't3-env-linux-b' } })
   first.items[1]!.text = 'pasted'
   assert.equal((await inspect()).status, 'unavailable')
   first.items[1]!.text = 'first reply'
@@ -52,6 +57,10 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   assert.ok(!JSON.stringify(pending).includes('private'))
   assert.match(JSON.stringify(pending), /import result/)
   const second = add('b')
+  const path = second.worktreePath
+  second.worktreePath = first.worktreePath
+  assert.equal((await inspect()).status, 'unavailable')
+  second.worktreePath = path
   const ambiguous = await inspect()
   assert.equal(ambiguous.status, 'ambiguous')
   assert.ok(!JSON.stringify(ambiguous).includes('import result'))
@@ -82,22 +91,73 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
     pullRequestUrl: writerPullRequestUrl({ ...original, prNumber: 18 }) } })
   const settle = () => settleTicketImport(db, sessionId, ctx.mcpSecrets!.resolver, encryption, connect, routes)
   assert.equal(await settle(), false, 'ambiguous copies')
+  const where = { id: original.taskId }
+  const { status } = await db.task.findUniqueOrThrow({ where })
+  await db.task.update({ where, data: { status: 'review' } })
+  const check = () => checkTicketSession(db, original)
+  assert.equal(await checkTicketSession(db, { ...original, taskId: original.workId }), '')
+  assert.equal(await check(), '', 'no evidence for a unique import')
+  host.threads.delete(second.threadId)
+  const different = writerPullRequestUrl({ ...original, prNumber: 42 })
+  first.pullRequests = [{ url: different, state: null }]
+  assert.equal(await settle(), false, 'unknown state of a different PR blocks automatic settlement')
+  assert.match(await check(), /import receipt/)
+  first.pullRequests = [{ url: different, state: 'open' }]
+  first.pending = 1
+  assert.equal(await settle(), false)
+  assert.match(await check(), /import receipt/, 'unpinned busy copy')
+  const reminder = await db.agentReminder.create({ data: { agentId: original.agentId, workId: original.workId,
+    threadId: ctx.run.threadId, note: 'Check delivery', dueAt: at, firedAt: at, status: 'fired' } })
+  const wake = await describeWakeEvent(db, { organizationId: original.organizationId, projectId: original.projectId,
+    taskId: original.taskId, at, reason: 'reminder', source: { kind: 'reminder', reminderId: reminder.id },
+    untrusted: false, machineLess: false })
+  assert.match(wake.text, /import receipt/)
+  await db.$executeRaw`UPDATE dev_ticket_writers SET intent = intent ||
+    jsonb_build_object('unsettledImportAt', '2000-01-01T00:00:00.000Z') WHERE id = ${sessionId}::uuid`
+  assert.equal(await check(), '', 'expired observation')
+  first.pending = 0
+  first.pullRequests = []
+  host.threads.set(second.threadId, second)
   const chosen = (await inspect()).candidates.find(c => c.threadId === first.threadId)!
   const pinned = await runDevThread('dev_thread_recover', { sessionId, importToken: chosen.importToken }, ctx, connect, routes)
   assert.ok('readOnly' in pinned && pinned.readOnly)
   assert.equal((await readWriter(db, sessionId))?.sessionId, source.threadId)
   first.pending = 2
   assert.equal(await settle(), false)
+  assert.match(await check(), /import receipt/)
   first.pending = 0
   first.background = true
   assert.equal(await settle(), false)
   first.background = false
+  first.items.push({ type: 'user_message', runId: 'later', text: 'withheld private input' },
+    { type: 'assistant_message', runId: 'later', text: 'withheld private reply' })
+  first.latestRunId = 'later'
+  const selected = (await inspect()).candidates.find(c => c.threadId === first.threadId)!
+  const cleanup = (importToken: string) => runDevThread('dev_thread_recover',
+    { sessionId, importToken, settleOnly: true }, ctx, connect, routes)
+  await assert.rejects(cleanup(chosen.importToken), /Do not launch/)
+  await runDevThread('dev_thread_recover', { sessionId, importToken: selected.importToken }, ctx, connect, routes)
+  assert.equal(await settle(), false, 'read-only pin cannot settle a private follow-up')
+  assert.ok(!JSON.stringify(await inspect(selected.importToken)).includes('withheld private'))
+  first.pullRequests = [{ url: writerPullRequestUrl({ ...original, prNumber: 18 }), state: 'open' }]
+  await assert.rejects(cleanup(selected.importToken), /linked pull requests/)
+  first.pullRequests = []
+  const requested = await cleanup(selected.importToken)
+  assert.ok('cleanupRequested' in requested && requested.cleanupRequested)
+  assert.ok(!JSON.stringify(await inspect(selected.importToken)).includes('withheld private'))
+  first.pending = 1
+  assert.equal(await settle(), false, 'a pending card blocks selected cleanup')
+  first.pending = 0
   first.loseSettle = true
   assert.equal(await settle(), true)
+  assert.equal(await check(), '')
+  await db.task.update({ where, data: { status } })
+  assert.equal((await inspect(selected.importToken)).status, 'settled')
   assert.equal(first.settled, true)
   assert.equal(second.settled, false)
   await db.$executeRaw`UPDATE dev_ticket_writers SET intent = intent - 'importSettlement' WHERE id = ${sessionId}::uuid`
-  assert.equal(await settle(), true, 'read back lost settle response after restart')
+  first.pullRequests = [{ url: different, state: null }]
+  assert.equal(await settle(), true, 'read back lost settle response even when PR links changed')
   first.settled = false
   assert.equal(await settle(), false)
   assert.deepEqual(host.calls.filter(c => c.tool === 't3_thread_organize').map(c => c.args.action), ['settle'])

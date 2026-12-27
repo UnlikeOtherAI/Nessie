@@ -47,7 +47,7 @@
       "På samme ticket vælger du <strong>Åbn arbejdstråden</strong>. Du ser agenten arbejde, og den skriver sine fremskridt der."
     ],
     "after": [
-      "Et kort <strong>Arbejde startet</strong> vises også i din samtale med agenten, under <strong>Igangværende</strong>. Se <started>Når en agent starter på din ticket</started>."
+      "Et kort <strong>Sag</strong> vises også i din samtale med agenten, under <strong>Igangværende</strong>. Se <started>Når en agent starter på din ticket</started>."
     ]
   },
   "check": {

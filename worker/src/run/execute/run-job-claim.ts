@@ -8,6 +8,7 @@ import {
   type RunStatus,
 } from '@nessie/schemas'
 import { initializeRunTechnicalRoot } from './root-technical-admission.js'
+import { syncTicketWorking } from './ticket-working-marker.js'
 import { markWorking, workingMessageIdForTrigger } from './working-marker.js'
 import { claimRunJobExecution } from './ticket-question-claim.js'
 import { RunFundingChanged } from './subscription-binding.js'
@@ -93,6 +94,8 @@ export const claimAndStartRunJob = async (
       : {}),
     threadId: context.run.threadId,
   })
+  const workId = payload.actorContext.actionContext.ticketWorkId
+  if (workId) await syncTicketWorking(deps.prisma, deps.realtimeTransport, workId)
   // The transport may deliver the start and then lose its acknowledgement.
   state.streamStarted = true
   await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.start', {

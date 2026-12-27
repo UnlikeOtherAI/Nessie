@@ -138,14 +138,14 @@
   },
   "ticketWork": {
     "title": "Ticketarbeit",
-    "intro": "Arbeitet ein Agent an Tickets, bekommen Sie unter <strong>Laufend</strong> eine Unterhaltung pro Projekt. Jedes Mal, wenn der Agent mit der Arbeit an einem Ticket beginnt, erscheint dort eine Karte <strong>Arbeit begonnen</strong>, und die Neuigkeiten zu dieser Arbeit kommen als Antworten unter der Karte.",
+    "intro": "Unter <strong>Laufend</strong> hat jedes Projekt eine Unterhaltung. Ticketkarten zeigen den Fortschritt ohne Benachrichtigung oder Ungelesen-Markierung. Wenn sich das Ticket ändert, verschiebt sich dieselbe Karte unter die letzte Nachricht. 👀 zeigt an, dass der Agent am Ticket arbeitet.",
     "items": [
       "Bei einem privaten Agenten geht die Karte an seinen Besitzer, bei einem geteilten Agenten an die Person, die die Arbeit gestartet hat, sofern sie das Projekt öffnen kann. Arbeit, die ein geteilter Agent von sich aus aufnimmt, bekommt keine Karte: Sie bleibt im Kanal des Projekts und am Ticket.",
-      "Unter der Karte meldet der Agent, wenn er am Ticket eine Frage gestellt hat, wenn die Arbeit feststeckt, bis ein Mensch sie ansieht, und wenn die Arbeit fertig ist oder stoppt. Seine Schritte bleiben im Arbeits-Thread des Tickets.",
+      "Klappe die Aktivität auf der Karte auf. Die neuesten Kommentare und Änderungen stehen oben. Fragen kommen weiterhin als Antworten an.",
       "Um zu antworten, schreiben Sie eine Nachricht unter die Karte. Ist sie für die Arbeit am Ticket gedacht, gibt der Agent sie wörtlich in den Arbeits-Thread des Tickets weiter, wo die Personen sie lesen, die diesen Thread öffnen können. Anhänge werden nicht übernommen: Fügen Sie Dateien am Ticket hinzu.",
       "Sie brauchen das Recht, das Board des Tickets zu bearbeiten. Haben Sie mehrere Nachrichten geschickt, bittet der Agent Sie unter Umständen, die Antwort in einer einzigen Nachricht zu wiederholen oder sie ans Ticket zu schreiben. Ist die Arbeit beendet oder kann der Agent Ihre Antwort nicht weitergeben, schreiben Sie sie ans Ticket.",
       "Um die Neuigkeiten zu einem Ticket in deiner Unterhaltung zu beenden, lösche seine Karte. Die Arbeit selbst geht weiter.",
-      "Wandert ein Ticket in ein Projekt, das Sie nicht öffnen können, wird sein Titel nicht mehr gezeigt. Gepostet wird nur noch das Ende der Arbeit, als Ticket, das in ein anderes Projekt verschoben wurde.",
+      "Wenn du den Zugriff auf das Ticket verlierst, blendet die Karte die Details aus.",
       "Eine Projektunterhaltung hat den Tab <strong>Tickets</strong> mit der Arbeit des Agenten an diesem Projekt.",
       "Nachdem Sie die Updates eines Projekts verschoben haben, bekommt laufende Arbeit mit ihrer nächsten Neuigkeit eine neue Karte in der neuen Unterhaltung."
     ]
@@ -156,8 +156,7 @@
       "Nur Unterhaltungen mit einem Agenten, in denen eine einzige Person ist, werden so geordnet. Kanäle und Gruppenunterhaltungen funktionieren wie bisher.",
       "Bereits gepostete Nachrichten bleiben, wo sie sind.",
       "Eine Routine, die schon in einen Ihrer Chats postet, postet dort weiter, bis Sie sie verschieben. Dieser Chat steht jetzt unter <strong>Laufend</strong>, außer es ist die Hauptunterhaltung des Agenten.",
-      "Eine wiederkehrende Routine, die bisher in die Hauptunterhaltung des Agenten gepostet hat, postet jetzt in eine eigene Unterhaltung unter <strong>Laufend</strong>. Was sie schon gepostet hat, bleibt, wo es ist.",
-      "Ticketarbeit, die schon eine Karte <strong>Arbeit begonnen</strong> hat, postet ihre Neuigkeiten weiter unter dieser Karte."
+      "Eine wiederkehrende Routine, die bisher in die Hauptunterhaltung des Agenten gepostet hat, postet jetzt in eine eigene Unterhaltung unter <strong>Laufend</strong>. Was sie schon gepostet hat, bleibt, wo es ist."
     ]
   },
   "watch": {

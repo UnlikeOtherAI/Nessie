@@ -47,7 +47,7 @@
       "في التذكرة نفسها، اختر <strong>Open the work thread</strong>. سترى الوكيل يعمل، ويكتب تقدمه هناك."
     ],
     "after": [
-      "تظهر بطاقة <strong>Started work</strong> أيضاً في محادثتك مع الوكيل، تحت <strong>الجارية</strong>. انظر <started>عندما يبدأ وكيل العمل على تذكرتك</started>."
+      "تظهر بطاقة <strong>تذكرة</strong> أيضاً في محادثتك مع الوكيل، تحت <strong>الجارية</strong>. انظر <started>عندما يبدأ وكيل العمل على تذكرتك</started>."
     ]
   },
   "check": {

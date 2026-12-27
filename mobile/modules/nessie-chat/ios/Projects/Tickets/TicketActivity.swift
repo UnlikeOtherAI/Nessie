@@ -85,7 +85,8 @@ import SwiftUI
   static func author(_ actor: ChatValue, _ store: TicketStore) -> String {
     switch actor["kind"].text {
     case "user": return who("user", actor["userId"].text, store)
-    case "agent": return who("agent", actor["agentId"].text, store)
+    case "agent":
+      return actor["name"].text.isEmpty ? who("agent", actor["agentId"].text, store) : actor["name"].text
     case "delegated": return TicketWorkWords.delegatedName(actor["owner"])
     case "source": return ticketsText("common.activity.source")
     case "system": return ticketsText("common.activity.system")
@@ -138,10 +139,15 @@ struct TicketActivitySection: View {
   }
 
   private func row(_ entry: ChatValue, isLast: Bool) -> some View {
-    NessieTimelineItem(
-      TicketActivityWords.author(entry["actor"], store) + " " + TicketActivityWords.change(entry, store),
-      meta: DevTime.dateTime(entry["at"].text), isLast: isLast
-    )
+    let work = entry["work"]
+    let title = work == .null
+      ? TicketActivityWords.author(entry["actor"], store) + " " + TicketActivityWords.change(entry, store)
+      : TicketWorkWords.historyLine(work)
+    return NessieTimelineItem(title, meta: work == .null ? DevTime.dateTime(entry["at"].text) : nil, isLast: isLast) {
+      if !entry["comment"].text.isEmpty {
+        Text(entry["comment"].text).nessieText(.body, .ink).fixedSize(horizontal: false, vertical: true)
+      }
+    }
     .accessibilityIdentifier("nessie.native.ticket.activity." + entry["kind"].text)
   }
 

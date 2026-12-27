@@ -138,14 +138,14 @@
   },
   "ticketWork": {
     "title": "Görev çalışmaları",
-    "intro": "Bir ajan görevler üzerinde çalıştığında <strong>Devam edenler</strong> altında her proje için bir konuşmanız olur. Ajan bir görevde çalışmaya her başladığında orada bir <strong>Çalışma başladı</strong> kartı görünür ve o işin haberleri kartın altına yanıt olarak gelir.",
+    "intro": "<strong>Devam edenler</strong> bölümünde her projenin bir sohbeti vardır. Talep kartları, bildirim veya okunmamış mesaj rozeti oluşturmadan ilerlemeyi gösterir. Talep değiştiğinde aynı kart en son mesajın altına taşınır. 👀, ajanın talep üzerinde çalıştığını gösterir.",
     "items": [
       "Kart, ajan özelse ajanın sahibine, paylaşılan bir ajansa işi başlatan kişiye gider; yeter ki o kişi projeyi açabilsin. Paylaşılan bir ajanın kendiliğinden üstlendiği işin kartı olmaz: iş projenin kanalında ve görevde kalır.",
-      "Kartın altında ajan; görevde bir soru sorduğunda, iş bir kişi bakana kadar takıldığında ve iş bittiğinde ya da durduğunda haber verir. Adımları görevin iş konuşmasında kalır.",
+      "Yorumları ve değişiklikleri en yeniden en eskiye görmek için karttaki etkinliği genişletin. Sorular hâlâ yanıt olarak gelir.",
       "Yanıt vermek için kartın altına tek bir mesaj yazın. Mesaj görevdeki iş içinse ajan onu kelimesi kelimesine görevin iş konuşma dizisine iletir; o diziyi açabilen kişiler orada okur. Ekler iletilmez: dosyaları görevin kendisine ekleyin.",
       "Görevin panosunu düzenleme izniniz olmalıdır. Birden fazla mesaj gönderdiyseniz ajan, yanıtı tek bir mesajda tekrarlamanızı ya da görevin üzerine yazmanızı isteyebilir. İş bittiyse ya da ajan yanıtınızı iletemiyorsa yanıtı görevin üzerine yazın.",
       "Konuşmanızda bir talebin haberlerini durdurmak için kartını silin. İş devam eder.",
-      "Bir görev açamadığınız bir projeye geçerse başlığı artık gösterilmez. Yalnızca işin sonu, başka bir projeye geçen görev olarak paylaşılır.",
+      "Talebe erişiminizi kaybederseniz kart ayrıntıları gizler.",
       "Bir proje konuşmasında, ajanın o projedeki işini gösteren <strong>Görevler</strong> sekmesi vardır.",
       "Bir projenin güncellemelerini taşıdıktan sonra, süren iş bir sonraki haberiyle birlikte yeni konuşmada yeni bir kart alır."
     ]
@@ -156,8 +156,7 @@
       "Yalnızca bir ajanla tek kişinin olduğu konuşmalar bu şekilde düzenlenir. Kanallar ve grup konuşmaları eskisi gibi çalışır.",
       "Önceden paylaşılmış mesajlar olduğu yerde kalır.",
       "Sohbetlerinizden birine zaten paylaşım yapan bir rutin, siz taşıyana kadar orada paylaşım yapmaya devam eder. O sohbet, ajanın ana konuşması değilse artık <strong>Devam edenler</strong> altında listelenir.",
-      "Daha önce ajanın ana konuşmasında paylaşım yapan tekrarlayan bir rutin artık <strong>Devam edenler</strong> altında kendi konuşmasında paylaşım yapar. Daha önce paylaştıkları olduğu yerde kalır.",
-      "Zaten bir <strong>Çalışma başladı</strong> kartı olan görev çalışması, haberlerini o kartın altına paylaşmaya devam eder."
+      "Daha önce ajanın ana konuşmasında paylaşım yapan tekrarlayan bir rutin artık <strong>Devam edenler</strong> altında kendi konuşmasında paylaşım yapar. Daha önce paylaştıkları olduğu yerde kalır."
     ]
   },
   "watch": {

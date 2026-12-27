@@ -138,14 +138,14 @@
   },
   "ticketWork": {
     "title": "Darbs pie uzdevumiem",
-    "intro": "Kad aģents strādā pie uzdevumiem, katram projektam saņemat vienu sarunu sadaļā <strong>Notiekošie</strong>. Katru reizi, kad aģents sāk darbu pie uzdevuma, tur parādās kartīte <strong>Darbs sākts</strong>, un jaunumi par šo darbu pienāk kā atbildes zem kartītes.",
+    "intro": "Sadaļā <strong>Notiekošie</strong> katram projektam ir saruna. Uzdevumu kartītes rāda progresu bez paziņojumiem vai nelasītu ziņu atzīmēm. Kad uzdevums mainās, tā pati kartīte tiek pārvietota zem jaunākā ziņojuma. 👀 nozīmē, ka aģents strādā pie uzdevuma.",
     "items": [
       "Kartīte nonāk pie īpašnieka, ja aģents ir privāts, un pie personas, kas darbu sāka, ja aģents ir koplietots, ja tā var atvērt projektu. Darbs, ko koplietots aģents uzņemas pats, kartīti nesaņem: tas paliek projekta kanālā un pie uzdevuma.",
-      "Zem kartītes aģents paziņo, kad uzdevumā ir uzdevis jautājumu, kad darbs ir iestrēdzis, līdz cilvēks to apskata, un kad darbs beidzas vai apstājas. Tā soļi paliek uzdevuma darba pavedienā.",
+      "Izvērsiet aktivitātes kartītē, lai redzētu komentārus un izmaiņas, sākot ar jaunākajiem. Jautājumi joprojām pienāk kā atbildes.",
       "Lai atbildētu, uzrakstiet vienu ziņu zem kartītes. Ja tā ir domāta darbam pie uzdevuma, aģents to pārsūta burtiski uz uzdevuma darba pavedienu, kur to lasa cilvēki, kas var atvērt šo pavedienu. Pielikumi netiek pārnesti: pievienojiet failus uzdevumam.",
       "Jums ir vajadzīga atļauja rediģēt uzdevuma dēli. Ja nosūtījāt vairākas ziņas, aģents var palūgt atkārtot atbildi vienā ziņā vai uzrakstīt to pie uzdevuma. Ja darbs ir beidzies vai aģents nevar pārsūtīt jūsu atbildi, uzrakstiet to pie uzdevuma.",
       "Lai sarunā vairs nesaņemtu biļetes jaunumus, izdzēsiet tās kartīti. Pats darbs turpinās.",
-      "Ja uzdevums pāriet uz projektu, ko nevarat atvērt, tā nosaukums vairs netiek rādīts. Tiek publicētas tikai darba beigas, kā uzdevums, kas pārvietots uz citu projektu.",
+      "Ja zaudējat piekļuvi uzdevumam, kartīte paslēpj tā informāciju.",
       "Projekta sarunai ir cilne <strong>Uzdevumi</strong> ar aģenta darbu šajā projektā.",
       "Pēc projekta jaunumu pārvietošanas jau notiekošais darbs ar savu nākamo jaunumu saņem jaunu kartīti jaunajā sarunā."
     ]
@@ -156,8 +156,7 @@
       "Šādi tiek kārtotas tikai sarunas ar aģentu, kurās ir viens cilvēks. Kanāli un grupu sarunas darbojas tāpat kā iepriekš.",
       "Jau publicētās ziņas paliek savā vietā.",
       "Rutīna, kas jau raksta kādā no jūsu tērzēšanām, turpina tur rakstīt, līdz jūs to pārvietojat. Šī tērzēšana tagad ir sadaļā <strong>Notiekošie</strong>, ja vien tā nav aģenta galvenā saruna.",
-      "Atkārtota rutīna, kas agrāk rakstīja aģenta galvenajā sarunā, tagad raksta savā sarunā sadaļā <strong>Notiekošie</strong>. Tas, ko tā jau ir publicējusi, paliek, kur bija.",
-      "Darbs pie uzdevuma, kuram jau ir kartīte <strong>Darbs sākts</strong>, turpina publicēt jaunumus zem šīs kartītes."
+      "Atkārtota rutīna, kas agrāk rakstīja aģenta galvenajā sarunā, tagad raksta savā sarunā sadaļā <strong>Notiekošie</strong>. Tas, ko tā jau ir publicējusi, paliek, kur bija."
     ]
   },
   "watch": {

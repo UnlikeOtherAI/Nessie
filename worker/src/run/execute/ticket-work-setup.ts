@@ -72,7 +72,7 @@ export const TICKET_WORK_PROJECT_TOOL_IDS: ReadonlySet<string> = new Set([
  * asks through the ticket's comments instead.
  */
 export const TICKET_WORK_PERSON_TOOL_IDS: ReadonlySet<string> = new Set([
-  'card_post',
+  'card_post', 'send_message', 'agent_conversation_send',
   'schedule_message', 'schedule_task', 'list_scheduled_tasks', 'cancel_scheduled_task',
   'email_list', 'email_search', 'email_read', 'email_send', 'email_account_list', 'email_account_connect',
   'email_account_check', 'email_account_disconnect', 'email_account_agent_access',

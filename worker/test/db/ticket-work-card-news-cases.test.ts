@@ -5,7 +5,7 @@ import { endTicketWork, ticketWorkQuestionKey, ticketWorkStuckKey } from '@nessi
 import { TICKET_WORK_NEWS_TOPIC, type TicketWorkNewsEvent } from '@nessie/schemas'
 import { ensureDefaultThread } from '@nessie/team-admin'
 import {
-  MOVED_TICKET_PHRASE, postTicketWorkNews, ticketWorkNewsMessageId,
+  postTicketWorkNews, ticketWorkNewsMessageId,
 } from '@nessie/team-admin/ticket-work-conversation'
 
 import { acknowledgeTicketWorkStarted } from '../../src/control/ticket-work-started-ack.js'
@@ -95,7 +95,7 @@ runDatabaseTest('news takes the agent\'s row before the work\'s, as deleting the
     news(prisma, s, record.id, 'question', ticketWorkQuestionKey(next))), 'skipped')
 })
 
-runDatabaseTest('a ticket moved to a project its person cannot open: no new card, no ticket text, only its end', async (t) => {
+runDatabaseTest('a move to an inaccessible project leaves no new card, title or end reply', async (t) => {
   const prisma = new PrismaClient()
   const s = await seedTicketWork(prisma)
   t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
@@ -126,12 +126,8 @@ runDatabaseTest('a ticket moved to a project its person cannot open: no new card
   assert.match(hidden.facts, /moved to a project this person cannot open/)
   assert.ok(!hidden.scopes.some((scope) => scope.scopeId === elsewhere.id), 'nothing of the new project was read')
 
-  assert.equal(await news(prisma, s, carded.id, 'finished', 'end'), 'posted')
-  const end = await prisma.message.findUniqueOrThrow({ where: { id: ticketWorkNewsMessageId(carded.id, 'end') },
-    include: { basisScopes: { select: { scopeType: true, scopeId: true } } } })
-  assert.equal(end.rootMessageId, place.id)
-  assert.equal(end.content, `Finished work on ${MOVED_TICKET_PHRASE}.`)
-  assert.deepEqual(end.basisScopes, [{ scopeType: 'project', scopeId: s.projectId }])
+  assert.equal(await news(prisma, s, carded.id, 'finished', 'end'), 'skipped')
+  assert.equal(await prisma.message.count({ where: { id: ticketWorkNewsMessageId(carded.id, 'end') } }), 0)
   assert.equal(await news(prisma, s, uncarded.id, 'finished', 'end'), 'skipped', 'and no card to post an end under')
 
   // The person moved the project's updates to another conversation, then the ticket moved away: no
@@ -145,10 +141,8 @@ runDatabaseTest('a ticket moved to a project its person cannot open: no new card
     startedByUserId: s.editorId } })
   await prisma.agentConversationBinding.update({ where: { id: binding.id }, data: { threadId: newer.id } })
   await prisma.task.update({ where: { id: followed.taskId }, data: { projectId: elsewhere.id } })
-  assert.equal(await news(prisma, s, followed.id, 'cancelled', 'end'), 'posted')
-  const stopped = await prisma.message.findUniqueOrThrow({ where: { id: ticketWorkNewsMessageId(followed.id, 'end') } })
-  assert.deepEqual([stopped.threadId, stopped.rootMessageId], [before.threadId, before.id])
-  assert.equal(stopped.content, `Stopped work on ${MOVED_TICKET_PHRASE}.`)
+  assert.equal(await news(prisma, s, followed.id, 'cancelled', 'end'), 'skipped')
+  assert.equal(await prisma.message.count({ where: { rootMessageId: before.id } }), 0)
   assert.equal((await cardsOf(prisma, followed.id)).length, 1, 'no card in the conversation it cannot name')
 })
 
@@ -193,9 +187,8 @@ runDatabaseTest('the General card written before stays the card; a deleted card 
     metadata: { ticketWorkStarted: { schemaVersion: 1, workId: legacy.id, taskId: legacy.taskId } } } })
   assert.equal(await acknowledgeTicketWorkStarted(prisma, { organizationId: s.organizationId, workId: legacy.id }),
     'already_posted')
-  assert.equal(await news(prisma, s, legacy.id, 'finished', 'end'), 'posted')
-  const end = await prisma.message.findUniqueOrThrow({ where: { id: ticketWorkNewsMessageId(legacy.id, 'end') } })
-  assert.deepEqual([end.threadId, end.rootMessageId], [general, legacy.id])
+  assert.equal(await news(prisma, s, legacy.id, 'finished', 'end'), 'already_posted')
+  assert.equal(await prisma.message.count({ where: { rootMessageId: legacy.id } }), 0)
   assert.equal((await cardsOf(prisma, legacy.id)).length, 1, 'no second card in the project conversation')
 
   // The person deletes a card: nothing more under it, no fresh card, no push.
@@ -239,8 +232,8 @@ runDatabaseTest('a bulk teardown ends work quietly; a park only a person can cle
   assert.equal(await news(prisma, s, stuck.id, 'stuck', ticketWorkStuckKey(new Date('2026-12-17T10:00:00.000Z'))),
     'skipped', 'news of another parking says nothing of this one')
   assert.equal(await news(prisma, s, stuck.id, 'stuck', key), 'posted')
-  const posted = await prisma.message.findUniqueOrThrow({ where: { id: ticketWorkNewsMessageId(stuck.id, key) } })
-  assert.equal(posted.content, 'Work on `Uncertain research` is stuck until a person looks at it. The ticket says why.')
+  assert.equal((await cardsOf(prisma, stuck.id)).length, 1)
+  assert.equal(await prisma.message.count({ where: { id: ticketWorkNewsMessageId(stuck.id, key) } }), 0)
 
   // Cleared, stuck again, and then parked quietly before the job ran: the older job posts nothing.
   const again = new Date('2026-12-17T12:00:00.000Z')

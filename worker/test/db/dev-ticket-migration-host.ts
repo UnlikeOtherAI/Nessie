@@ -2,6 +2,7 @@ import { DevT3Client } from '@nessie/mcp-manage'
 
 type ProviderSpec = { instanceId: string; driver: string; models: { id: string; efforts?: string[] }[] }
 export type MockThread = {
+  pullRequests?: { url: string; state: string | null }[]
   pending?: number
   background?: boolean
   loseSettle?: boolean
@@ -73,12 +74,13 @@ export function createMockHost(spec: {
         itemId: t.threadId + ':' + position, sourceThreadId: t.threadId,
         visibility: 'local', position, status: 'completed', title: null,
         textTruncated: false, updatedAt: at, ...item,
-      })).filter(item => item.position > after)
+      })).filter(item => item.position > after).slice(0, Number(args.limit ?? 100))
       const runIds = [...new Set(t.items.flatMap(item => item.runId ?? []))]
       if (t.latestRunId && !runIds.includes(t.latestRunId)) runIds.push(t.latestRunId)
       return ok({
         thread: { threadId: t.threadId, projectId: t.projectId, title: 'Ticket', status: t.status,
-          pendingBackgroundTasks: t.background ? [{}] : [], movedTo: t.movedTo, archived: t.archived, settled: t.settled, pendingRequestCount: t.pending ?? 0,
+          pullRequests: t.pullRequests, pendingBackgroundTasks: t.background ? [{}] : [], movedTo: t.movedTo,
+          archived: t.archived, settled: t.settled, pendingRequestCount: t.pending ?? 0,
           ...(t.readOnly ? { readOnly: true } : {}),
           branch: t.branch, worktreePath: t.worktreePath, latestRunId: t.latestRunId, activeRunId: t.activeRunId,
           providerInstanceId: t.providerInstanceId, model: t.model, updatedAt: at,

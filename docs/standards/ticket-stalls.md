@@ -91,3 +91,16 @@ There is no separate quiet wake. The one removed on 2 October 2026 stays removed
 - `worker/test/db/ticket-stalls.test.ts`: the read against real records, what the
   hourly check tells the agent, and the checks that are and are not restored.
 - `admin/e2e/projects-docs`: the rows on Overview (`?quality=active`).
+
+## Ticket and T3 reconciliation
+
+On an existing ticket reminder, including the hourly check, compare the latest
+writer of the current assignment with the board and merge receipts. This also
+covers Review. A waiting session, active work in Review, or a missing settlement
+receipt is a prompt to verify, never permission to move or settle. The import
+sweep records only an observation time for an unsettled verified copy that it
+cannot close. That hint expires after an hour. A branch match alone is silent.
+
+This check runs inside the worker and adds no timer or model call. The CTO
+follows the [hourly procedure](../platform-skills/t3-mcp/SKILL.md#hourly-ticket-and-t3-check-for-the-cto)
+for judgment and follow-up. The existing reminder is the only delivery surface.

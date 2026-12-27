@@ -2,7 +2,7 @@ import { z } from 'zod'
 import type { GitHubRepository } from './github-repository.js'
 import { isT3GroupAction, t3OrganizeCall, T3ThreadGroupSchema, T3ThreadOrganizeSchema, t3RemoteMatches,
   type T3ThreadGroup, type T3ThreadOrganize } from '@nessie/schemas'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import type { McpToolResult } from '@nessie/mcp-client'
 import { isRejectedMcpCredential } from './mcp-credential-health.js'
 import { safeDevT3Field } from './dev-t3-fields.js'
@@ -61,6 +61,7 @@ const thread = z.object({
   pendingBackgroundTasks: z.array(z.unknown()).transform(tasks => tasks.length > 0).nullish(),
   readOnly: z.literal(true).nullish(), snoozed: z.boolean().optional(),
   branch: id.nullish(), worktreePath: z.string().max(4096).nullish(), parentThreadId: id.nullish(),
+  relationshipToParent: z.string().nullish(),
   latestRunId: id.nullish(), activeRunId: id.nullish(),
   pullRequests: z.array(z.object({ url: z.string().max(1024), state: z.string().nullish() })).nullish(),
   providerInstanceId: id, model: z.string(), updatedAt: z.string().datetime(), link: z.string().optional(),
@@ -112,7 +113,8 @@ const outputs = {
   t3_thread_organize: z.object({ sequence: position }),
   t3_thread_group: z.object({ sequence: position }),
   t3_thread_list: z.object({ projectId: id, threads: z.array(z.object({
-    threadId: id, title: z.string(), projectId: id,
+    threadId: id, title: z.string(), projectId: id, parentThreadId: id.nullish(),
+    relationshipToParent: z.string().nullish(),
   })).max(100), nextCursor: position.nullable() }),
   t3_thread_interrupt: z.object({ threadId: id, runId: id.nullable(),
     status: z.enum(['no_active_run', 'interrupt_requested', 'completed', 'failed', 'cancelled',
@@ -278,6 +280,31 @@ export class DevT3Client {
     return { ...result, observed: t3RunObservation(result) }
   }
 
+  // T3 does not count approvals from delegated reviewers in the parent request count.
+  // Only opaque deduplication keys leave this client.
+  async childApprovalKeys(projectId: string, parentThreadId: string) {
+    let cursor = 0
+    const listed: z.infer<typeof outputs.t3_thread_list>['threads'] = []
+    while (listed.length < 100 && cursor < 100) {
+      const page = await this.request('t3_thread_list', { projectId, settled: false, includeSubagents: true,
+        statuses: ['running', 'waiting'], cursor, limit: 100 - listed.length }, outputs.t3_thread_list, 5000)
+      if (page.projectId !== projectId) return []
+      listed.push(...page.threads)
+      if (page.nextCursor === null || page.nextCursor <= cursor || !page.threads.length) break
+      cursor = page.nextCursor
+    }
+    const matches = (t: { projectId: string; parentThreadId?: string | null; relationshipToParent?: string | null }) =>
+      t.projectId === projectId && t.parentThreadId === parentThreadId && t.relationshipToParent === 'subagent'
+    const children = listed.filter(matches).slice(0, 8)
+    return (await Promise.all(children.map(async child => {
+      const { thread: t, items } = await this.read(child.threadId, { limit: 100 }, 50, 5000)
+      if (!matches(t) || !t.pendingRequestCount || t.archived || t.settled || t.movedTo) return []
+      return items.filter(i => i.type === 'approval_request' && (i.runId ?? null) === (t.activeRunId ?? null)
+        && i.sourceThreadId === t.threadId && i.visibility === 'local' && ['pending', 'waiting'].includes(i.status))
+        .map(i => createHash('sha256').update(JSON.stringify([t.threadId, t.activeRunId, i.itemId])).digest('hex'))
+    }).map(request => request.catch(() => [])))).flat()
+  }
+
   async read(threadId: string,
     args: { limit: number; beforePosition?: number; afterPosition?: number; messages?: boolean },
     maxCharsPerItem = 20_000, timeoutMs?: number) {
@@ -414,7 +441,7 @@ export class DevT3Client {
   }
 
   /** Never interpret a partial or ambiguous scan as permission to launch. */
-  async branchThreads(projectId: string, branch: string) {
+  async branchThreads(projectId: string, branch: string, strict = true) {
     const listed: string[] = []
     let cursor = 0
     let truncated = false
@@ -430,8 +457,11 @@ export class DevT3Client {
       cursor = page.nextCursor
       truncated = true
     }
+    if (truncated && !strict) return []
     if (truncated) throw new DevT3Error('invalid_response')
     const matches: Awaited<ReturnType<DevT3Client['read']>>[] = []
+    const worktrees = new Set<string>()
+    const shared = new Set<string>()
     for (const threadId of listed) {
       const read = await this.read(threadId, { limit: 1 }, 50).catch(error => {
         if (error instanceof DevT3Refusal && error.code === 'thread_not_found') return null
@@ -439,16 +469,21 @@ export class DevT3Client {
       })
       if (!read) continue
       const { thread: item } = read
-      if (!item.archived && !item.settled && item.projectId === projectId && item.branch === branch) {
-        matches.push(read)
+      if (item.archived || item.settled || item.projectId !== projectId) continue
+      if (item.worktreePath) {
+        if (worktrees.has(item.worktreePath)) shared.add(item.worktreePath)
+        worktrees.add(item.worktreePath)
       }
+      if (item.branch === branch) matches.push(read)
     }
+    if (strict && matches.some(p => shared.has(p.thread.worktreePath ?? ''))) throw new DevT3Error('invalid_response')
     return matches
   }
 
   async findBranch(projectId: string, branch: string, excludeThreadId?: string) {
-    const rows = (await this.branchThreads(projectId, branch)).filter(p => p.thread.threadId !== excludeThreadId)
-    return rows.length === 1 && !rows[0]!.thread.readOnly ? rows[0]! : null
+    const rows = (await this.branchThreads(projectId, branch, false))
+      .filter(p => !p.thread.readOnly && p.thread.threadId !== excludeThreadId)
+    return rows.length === 1 ? rows[0]! : null
   }
 
   async interrupt(threadId: string, clientRequestId: string, timeout?: number) {

@@ -53,6 +53,14 @@ Stores opaque ref to encrypted MCP secret sealed by SPKI public key to reviewed 
 
 [Builderella revision bindings](../testing/builderella-builds.md#ticket-revision-bindings-and-trusted-checks): writer, work, assignment, generation, repo, exact published head. Controller proves result+snapshot; operator supplies source binding+check policy (writers cannot add either). Dev Work shows earlier receipts; forge checks/approvals stay independent.
 
+## Settlement of verified copies
+
+The assigned ticket agent can request settlement with `dev_thread_recover` and `settleOnly: true`.
+It must select the exact import token for a released writer whose original was settled after a confirmed merge.
+The sweep checks that token, merge, grants and idle state again before dispatch. Selection grants no transcript
+access, sends no input and never counts as a settlement receipt. An ordinary read-only pin remains insufficient
+for a private follow-up. A changed turn needs a fresh decision.
+
 ## Session access and waiting sessions
 
 - Writers and reviewers start with full access up to the connection owner's grant. If T3 refuses that mode before launch, Nessie retries with approval required. A person can change the mode later without ending the reservation.
@@ -67,7 +75,7 @@ Stores opaque ref to encrypted MCP secret sealed by SPKI public key to reviewed 
 - A session can start a turn without a message from Nessie: its background work ends, or a person writes to it in T3 Code. The record follows it (`followSession`), so the ticket agent can still read, steer, review and publish it, and is woken when that turn ends. A turn nobody wrote to keeps the audience of the turn before it. A turn somebody wrote to, and whatever carries on from it, stays in T3 Code: the agent gets a notice and asks the session with `dev_thread_send`. Coordinated sessions and workflow work units still answer only to the turn they asked for.
 - A verified merge wakes active ticket work once per merge commit, including retired writers. Recheck sibling PRs against the new base. The sweep settles the idle bound writer and uses normal archive confirmation to free its slot. A hold, an active turn or a delivery policy prevents early settlement. Use `dev_thread_read` with `mergedEvidence: true` to check host evidence under the original ticket, project and workspace grants. Includes verified GitHub follow-ups on the same marked branch and ancestry at the observed base SHA. Verify the merged revision and acceptance criteria before Done. The ticket can still read its ended session under the original grant.
 - **Switching provider/model and moving Computers.** `dev_thread_configure` calls T3 Code's `t3_thread_configure` on an idle session after verifying live `orchestrator_capabilities` (rejecting Fable, workflow work units, and unallowlisted providers on isolated routes) and updates `dev_ticket_writers` + `dev_thread_links`. If a session switches itself with `t3_thread_configure` (or in T3 Code), `followThreadConfig` syncs the allowed change on read, send, sweep, and PR feedback delivery so checks/comments keep flowing. `dev_thread_move` moves an active stock session to another granted Computer in the same team (preserving `sessionId`, branch, and PR) after verifying the source is idle and the branch is pushed. Configure separately after a handoff.
-- **Imported sessions (agent tools only).** Inspect with `dev_thread_read({ sessionId, imports: true })`. A registered destination needs current project and team access, the same owner and repository, an independent worktree, an exact move receipt or the server-imported launch and first reply from the archived writer, and an identified current turn. A branch alone never grants access. Only shareable turns and questions are visible. Select a verified idle copy with `dev_thread_recover({ sessionId, importToken })`. An ended session stays released. Source settlement and destination settlement are separate receipts. Cleanup checks the merged PR, holds, grants, pending requests and background activity again, and reads back an uncertain settlement without repeating it.
+- **Imported sessions (agent tools only).** Inspect with `dev_thread_read({ sessionId, imports: true })`. A registered destination needs current project and team access, the same owner and repository, an independent worktree, an exact move receipt or the server-imported launch and first reply from the archived writer, and an identified current turn. A branch alone never grants access. Only shareable turns and questions are visible. Select a verified idle copy with `dev_thread_recover({ sessionId, importToken })`. An ended session stays released. An unresolved move wakes the ticket agent once per observed change and keeps the active reservation. Source settlement and destination settlement are separate receipts. Cleanup checks the merged PR, holds, grants, pending requests and background activity again, and reads back an uncertain settlement without repeating it.
 - **Merged head changes.** On a released writer, publication with the exact final head or an attempted restart after a merge can return read-only host evidence. Verify base ancestry, ownership, the final revision and checks. This neither transfers a branch nor changes the historical head or gives a new commit an earlier review.
 - Changing trigger instructions or signing in again as the same person keeps sessions running. Changes to the agent, channel, project, board, pickup or end rules, limits or model subscription stop them, as do revoking a tool grant or disabling the trigger.
 
@@ -88,3 +96,10 @@ Reservation txn checks active assignment+run, team, canonical host, numeric repo
 - Repo feedback replaces CI observations for exact generation+head (partial withdraws prior CI success; new head clears prior unit evidence). Resume rechecks consumed results, reopens downstream if changed.
 - Staging readiness: `stagingVersionUrl` on operator-approved dedicated workspace (public HTTPS, no creds/query/fragment); <=4 KiB JSON, no redirects, lowercase SHA `versionSha` + optional stable `deploymentId`. Unreadable/mismatch stays pending; workflow cannot supply URL or attest.
 - WorkUnit owns pub claims, PR URLs, checks, delivery receipts (assignment = ticket-wide hold; unresolved pub blocks 2nd POST on unit; legacy unscoped keeps ticket lock). Review requests keyed by unit/generation/head (sibling push cannot rotate).
+
+### Delegated approvals
+
+During a visible ticket turn or while its delegated work is still running, check up to eight direct subagents among the newest 100 running or waiting
+project sessions. A pending approval on the child's active turn wakes the assigned ticket agent once, even when
+the parent reports no requests. The wake contains only the parent session reference. Commands, child titles and
+secrets stay in T3. The agent can alert the responsible person privately. This does not confer permission to approve.

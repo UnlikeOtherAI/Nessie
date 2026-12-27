@@ -10,7 +10,7 @@ Review for real bugs, security/tenancy regressions, and unfulfilled intent — n
 ## 1. Choose how many reviewers, which models, and chunk large diffs
 
 - **Set rules come first.** The project's delivery policy, a workflow's review slots, `development.md` or a person's instruction decides which reviews run. Never skip or swap an enforced review because the change looks small. The rest of this section covers only what those rules leave open.
-- **Default to one independent reviewer using Neon high.** Only add a second reviewer when an explicit rule requires one. The author cannot review its own work. For sensitive changes, give the reviewer the relevant security and data checks below. If the required reviewer is unavailable, report the blocker.
+- **Default to one independent reviewer using Neon high.** Only add a second reviewer when an explicit rule requires one. The author cannot review its own work. For sensitive changes, give the reviewer the relevant security and data checks below. When the preferred reviewer is unavailable, choose a qualified independent substitute. Report a blocker if substitution is explicitly prohibited or no qualified reviewer is available.
 - For ticket work, use `dev_thread_review` for the configured delivery reviewer or workflow slots. Otherwise have the ticket writer launch the reviewer as a read-only subagent on the pushed commit. Use the same writer for repairs.
 - **Chunk large diffs:** If a PR spans many files or multiple subsystems, review by subsystem/chunk rather than one shallow pass. Chunks split one reviewer's work; they do not make a second reviewer.
 - Say in the handoff how many reviewers ran, on which models, and why.

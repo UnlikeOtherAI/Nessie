@@ -394,7 +394,7 @@
     "loadFailed": "Tikety se nepodařilo načíst."
   },
   "ticketWorkStarted": {
-    "title": "Práce zahájena",
+    "title": "Tiket",
     "status": "Stav: {{status}}",
     "openThread": "Otevřít pracovní vlákno",
     "unavailable": "Tento tiket pro vás není dostupný.",

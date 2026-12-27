@@ -16,7 +16,7 @@ import {
   PrioritySchema,
   TicketStatusSchema,
   projectFor,
-  recordProjectRead,
+  admitProgressTicket, recordProjectRead,
   result,
 } from './ticket-context.js'
 import { postTicketListCard, presentedTicketListNote } from './ticket-list-card.js'
@@ -138,6 +138,7 @@ export const runTicketSearchTool = async (
     ? `${output}\n\nThe search needs a narrower query before it can finish.`
     : output
   const presented = present && tickets.length ? await postTicketListCard(context, tickets) : null
+  if (!presented && tickets.length === 1 && !page.meta.hasMore) admitProgressTicket(context, tickets[0]!, true)
   return result(
     'ticket_search',
     presented ? `${summary} (presented)` : summary,

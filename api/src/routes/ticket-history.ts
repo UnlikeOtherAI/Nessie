@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { TicketActivityPageSchema, TicketActivityQuerySchema } from '@nessie/schemas'
@@ -20,13 +21,16 @@ export const registerTicketHistoryRoutes = (app: FastifyInstance, deps: RouteDep
 
   app.get('/api/v1/tasks/:taskId/activity', async (request, reply) => {
     const { taskId } = routeParams(request.params, 'taskId')
-    const query = parseInput(TicketActivityQuerySchema, request.query ?? {}, reply, 'query')
+    const query = parseInput(TicketActivityQuerySchema.extend({ timeline: z.literal('1').optional() }),
+      request.query ?? {}, reply, 'query')
     if (!query) return reply
     const access = await gate(request, reply, taskId)
     // A service actor reads no ticket history; the gate admitted a person.
     if (!access || access.actor.userId === null) return reply
     try {
-      const page = await readTicketActivity(deps.prisma, access.actor, taskId, query, {
+      const { timeline, ...pageQuery } = query
+      const page = await readTicketActivity(deps.prisma, access.actor, taskId, pageQuery, {
+        timeline: timeline === '1',
         personNames: ticketDisplayViewer(deps.prisma, access.actorContext, deps.personDisplays).personNames,
       })
       return createApiResponse(TicketActivityPageSchema.parse(page))

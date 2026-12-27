@@ -138,14 +138,14 @@
   },
   "ticketWork": {
     "title": "Tikettityö",
-    "intro": "Kun agentti työskentelee tikettien parissa, saat yhden keskustelun projektia kohden <strong>Käynnissä</strong>-osioon. Aina kun agentti aloittaa tiketin parissa, sinne ilmestyy <strong>Työ aloitettu</strong> -kortti, ja työn uutiset tulevat vastauksina kortin alle.",
+    "intro": "Kohdassa <strong>Käynnissä</strong> jokaisella projektilla on oma keskustelu. Tikettikortit näyttävät edistymisen ilman ilmoituksia tai lukemattomien viestien merkkejä. Kun tehtävä muuttuu, sama kortti siirtyy uusimman viestin alle. 👀 kertoo, että agentti työskentelee tehtävän parissa.",
     "items": [
       "Yksityisellä agentilla kortti menee omistajalle, jaetulla agentilla työn aloittaneelle, kunhan tämä voi avata projektin. Työ, jonka jaettu agentti ottaa omatoimisesti, ei saa korttia: se pysyy projektin kanavalla ja tiketissä.",
-      "Kortin alla agentti kertoo, kun se on kysynyt jotain tiketissä, kun työ on jumissa siihen asti, että ihminen katsoo sitä, ja kun työ valmistuu tai pysähtyy. Sen vaiheet pysyvät tiketin työketjussa.",
+      "Avaa kortin tapahtumat nähdäksesi kommentit ja muutokset uusimmasta alkaen. Kysymykset tulevat edelleen vastauksina.",
       "Vastaa yhdellä viestillä kortin alle. Jos se on tarkoitettu tiketin työlle, agentti välittää sen sanasta sanaan tiketin työketjuun, jossa ketjun avaavat ihmiset lukevat sen. Liitteet eivät siirry mukana: lisää tiedostot tiketille.",
       "Tarvitset oikeuden muokata tiketin taulua. Jos lähetit useita viestejä, agentti voi pyytää sinua toistamaan vastauksen yhdessä viestissä tai kirjoittamaan sen tiketille. Jos työ on päättynyt tai agentti ei voi välittää vastaustasi, kirjoita se tiketille.",
       "Poista tiketin kortti, kun et enää halua sen uutisia keskusteluusi. Itse työ jatkuu.",
-      "Jos tiketti siirtyy projektiin, jota et voi avata, sen otsikkoa ei enää näytetä. Vain työn päättyminen kirjoitetaan, tikettinä, joka on siirtynyt toiseen projektiin.",
+      "Jos menetät tiketin käyttöoikeuden, kortti piilottaa sen tiedot.",
       "Projektin keskustelussa on <strong>Tiketit</strong>-välilehti, jossa on agentin työ siinä projektissa.",
       "Kun olet siirtänyt projektin päivitykset, käynnissä oleva työ saa seuraavan uutisensa kanssa uuden kortin uuteen keskusteluun."
     ]
@@ -156,8 +156,7 @@
       "Näin järjestetään vain agentin keskustelut, joissa on yksi ihminen. Kanavat ja ryhmäkeskustelut toimivat kuten ennenkin.",
       "Jo kirjoitetut viestit pysyvät paikallaan.",
       "Rutiini, joka jo kirjoittaa johonkin chattiisi, kirjoittaa sinne edelleen, kunnes siirrät sen. Se chatti näkyy nyt <strong>Käynnissä</strong>-osiossa, ellei se ole agentin pääkeskustelu.",
-      "Toistuva rutiini, joka ennen kirjoitti agentin pääkeskusteluun, kirjoittaa nyt omaan keskusteluunsa <strong>Käynnissä</strong>-osiossa. Jo kirjoitettu pysyy paikallaan.",
-      "Tikettityö, jolla on jo <strong>Työ aloitettu</strong> -kortti, kirjoittaa uutisensa edelleen sen kortin alle."
+      "Toistuva rutiini, joka ennen kirjoitti agentin pääkeskusteluun, kirjoittaa nyt omaan keskusteluunsa <strong>Käynnissä</strong>-osiossa. Jo kirjoitettu pysyy paikallaan."
     ]
   },
   "watch": {

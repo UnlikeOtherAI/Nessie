@@ -241,7 +241,7 @@
   "startedWork": {
     "title": "Kur një agjent fillon punën në biletën tuaj",
     "text": [
-      "Kur ia cakton një biletë një agjenti, ose e zhvendos në një kolonë që e nis punën e tij, shfaqet një kartë <strong>Puna filloi</strong> në bisedën e atij projekti nën <strong>Në vazhdim</strong>: në bisedat e tua me një agjent të përbashkët, ose në ato të pronarit me një agjent privat."
+      "Kur ia cakton një biletë një agjenti, ose e zhvendos në një kolonë që e nis punën e tij, shfaqet një kartë <strong>Kërkesë</strong> në bisedën e atij projekti nën <strong>Në vazhdim</strong>: në bisedat e tua me një agjent të përbashkët, ose në ato të pronarit me një agjent privat."
     ],
     "items": [
       "Karta tregon biletën, statusin e punës dhe <strong>Hap fijen e punës</strong>, ku agjenti publikon progresin e vet. Zgjidhni biletën për ta hapur.",

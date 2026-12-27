@@ -2,7 +2,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   buildAccessibleThreadWhere, DEFAULT_CONVERSATION_TITLE, resolveReadableMailboxIds, type LivePersonDisplayResolver,
 } from '@nessie/team-admin'
-import { messageReadStateJoins, unreadMessagePredicate } from '@nessie/team-admin/feed-visibility'
+import { automaticUnreadSql, messageReadStateJoins, unreadMessagePredicate } from '@nessie/team-admin/feed-visibility'
 import { decodeKeysetCursor, encodeKeysetCursor, parseAgentId, parseChannelId, parseThreadId } from '@nessie/schemas'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 
@@ -157,7 +157,7 @@ const followedActivitySql = (input: DisclosureRead & { rootIds: string[]; userId
   JOIN LATERAL (
     SELECT reply.id, reply.created_at FROM messages reply
     WHERE reply.root_message_id = root.id
-      AND reply.deleted_at IS NULL AND reply.role <> 'system'
+      AND reply.deleted_at IS NULL AND reply.role <> 'system' AND ${automaticUnreadSql('reply')}
       AND reply.user_id IS DISTINCT FROM ${input.userId}::uuid
       AND ${readableMessageSql(Prisma.sql`reply.id`, input)}
     ORDER BY reply.created_at DESC, reply.id DESC
@@ -310,7 +310,7 @@ const readThreadActivity = async (
     const replyCount = mode === 'badge' ? Prisma.sql`0::bigint` : Prisma.sql`(
       SELECT COUNT(*) FROM messages reply
       WHERE reply.root_message_id = page.root_id
-        AND reply.deleted_at IS NULL AND reply.role <> 'system'
+        AND reply.deleted_at IS NULL AND reply.role <> 'system' AND ${automaticUnreadSql('reply')}
         AND ${readableMessageSql(Prisma.sql`reply.id`, disclosure)}
     )`
     const rows = await prisma.$queryRaw<ActivityRow[]>(Prisma.sql`

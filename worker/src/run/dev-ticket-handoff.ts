@@ -153,13 +153,19 @@ export type HandedOffResult = {
 export async function followHandedOffSession(deps: Discovery & {
   destination?: { environmentId: string; threadId: string } | null
   token?: string
+  unresolved?: (summary: string) => void
   move?: { requestKey: string; digest: string }
 }): Promise<HandedOffResult | null> {
   const { db, writer, link, readRoutes, encryption, ownerUserId } = deps
-  if (writer.releasedAt || writer.withdrawnAt) return null
+  if (writer.releasedAt || writer.withdrawnAt || writer.pendingTurn || writer.workUnitId
+    || deps.route.isolation !== 'stock') return null
   const scan = await discoverImports(deps)
   const chosen = selectImport(scan, deps.token)
-  if (!chosen || !idle(chosen.page.thread) || chosen.page.thread.settled) return null
+  if (!chosen || !chosen.proof.shareable || !idle(chosen.page.thread) || chosen.page.thread.settled) {
+    if (scan.incomplete || scan.candidates.length) deps.unresolved?.(digest(scan.candidates.map(c =>
+      [c.token, c.page.thread.pendingRequestCount, c.page.thread.status])))
+    return null
+  }
   const { thread } = chosen.page
   if (deps.destination && (deps.destination.environmentId !== chosen.env.remoteEnvironmentId
     || deps.destination.threadId !== thread.threadId)) return null

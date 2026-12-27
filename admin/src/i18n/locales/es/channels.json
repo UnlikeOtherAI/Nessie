@@ -392,7 +392,7 @@
     "loadFailed": "No se pudieron cargar estos tickets."
   },
   "ticketWorkStarted": {
-    "title": "Trabajo iniciado",
+    "title": "Ticket",
     "status": "Estado: {{status}}",
     "openThread": "Abrir el hilo de trabajo",
     "unavailable": "No tienes acceso a este ticket.",

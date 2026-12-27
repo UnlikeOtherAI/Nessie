@@ -324,9 +324,8 @@ export const checkTicketDelivery = async (
     },
   })
   if ('error' in resultMove) return { success: false, output: 'Ticket delivery changed. Read the ticket again.' }
-  // The end of the work is its news under the ticket's card (`endTicketWork` queues it in the move).
-  return { success: true, output: 'You moved the reviewed ticket to Done. The merge is posted under the ticket\'s card '
-    + 'in the conversation that follows its work. End your turn.' }
+  return { success: true, output: 'You moved the reviewed ticket to Done. The merge appears in the ticket timeline. '
+    + 'End your turn with just ✅.' }
 }
 
 const stillHasTicketAccess = async (tx: Prisma.TransactionClient, actor: AuthorizedActionContext,

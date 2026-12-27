@@ -138,14 +138,14 @@
   },
   "ticketWork": {
     "title": "Vinna við verkmiða",
-    "intro": "Þegar umboðsmaður vinnur við verkmiða færðu eitt samtal á hvert verkefni undir <strong>Í gangi</strong>. Í hvert sinn sem umboðsmaðurinn hefst handa við verkmiða birtist þar spjald <strong>Vinna hafin</strong> og fréttir af þeirri vinnu berast sem svör undir spjaldinu.",
+    "intro": "Undir <strong>Í gangi</strong> hefur hvert verkefni sitt samtal. Spjöld verkbeiðna sýna framvindu án tilkynninga eða merkja um ólesin skilaboð. Þegar verkefnið breytist færist sama spjaldið undir nýjustu skilaboðin. 👀 merkir að fulltrúinn er að vinna í verkbeiðninni.",
     "items": [
       "Hjá einkaumboðsmanni fer spjaldið til eigandans, hjá sameiginlegum umboðsmanni til þess sem hóf vinnuna, svo fremi sem hann getur opnað verkefnið. Vinna sem sameiginlegur umboðsmaður tekur upp sjálfur fær ekkert spjald: hún verður eftir í rás verkefnisins og á verkmiðanum.",
-      "Undir spjaldinu segir umboðsmaðurinn frá því þegar hann hefur spurt spurningar á verkmiðanum, þegar vinnan er föst þar til manneskja lítur á hana og þegar vinnunni lýkur eða hún stöðvast. Skrefin sjálf eru í vinnuþræði verkmiðans.",
+      "Opnaðu virkni á spjaldinu til að sjá athugasemdir og breytingar, þær nýjustu efst. Spurningar berast áfram sem svör.",
       "Til að svara skaltu senda ein skilaboð undir spjaldinu. Ef þau eiga að fara til vinnunnar við verkmiðann sendir umboðsmaðurinn þau orðrétt áfram í vinnuþráð verkmiðans, þar sem þeir sem geta opnað þráðinn lesa þau. Viðhengi fylgja ekki með: bættu skrám við verkmiðann.",
       "Þú þarft heimild til að breyta töflu verkmiðans. Ef þú sendir fleiri skilaboð gæti umboðsmaðurinn beðið þig að endurtaka svarið í einum skilaboðum eða skrifa það á verkmiðann. Ef vinnunni er lokið eða umboðsmaðurinn getur ekki sent svarið áfram skaltu skrifa það á verkmiðann.",
       "Til að hætta að fá fréttir af verkbeiðni í samtalinu skaltu eyða spjaldi hennar. Vinnan sjálf heldur áfram.",
-      "Ef verkmiði færist í verkefni sem þú getur ekki opnað er titill hans ekki lengur sýndur. Aðeins lok vinnunnar eru birt, sem verkmiði sem færðist í annað verkefni.",
+      "Ef þú missir aðgang að verkbeiðninni felur spjaldið upplýsingarnar.",
       "Verkefnissamtal hefur flipann <strong>Verkmiðar</strong> með vinnu umboðsmannsins í því verkefni.",
       "Þegar þú hefur fært uppfærslur verkefnis fær vinna sem er í gangi nýtt spjald í nýja samtalinu með næstu frétt sinni."
     ]
@@ -156,8 +156,7 @@
       "Aðeins samtöl við umboðsmann þar sem ein manneskja er eru skipulögð svona. Rásir og hópsamtöl virka eins og áður.",
       "Skilaboð sem þegar hafa verið birt verða þar sem þau eru.",
       "Rútína sem birtir þegar í einu af spjöllunum þínum heldur áfram að birta þar þar til þú færir hana. Það spjall birtist nú undir <strong>Í gangi</strong>, nema það sé aðalsamtal umboðsmannsins.",
-      "Endurtekin rútína sem birti áður í aðalsamtali umboðsmannsins birtir nú í sínu eigin samtali undir <strong>Í gangi</strong>. Það sem hún hefur þegar birt verður þar sem það var.",
-      "Vinna við verkmiða sem hefur þegar spjald <strong>Vinna hafin</strong> heldur áfram að birta fréttir sínar undir því spjaldi."
+      "Endurtekin rútína sem birti áður í aðalsamtali umboðsmannsins birtir nú í sínu eigin samtali undir <strong>Í gangi</strong>. Það sem hún hefur þegar birt verður þar sem það var."
     ]
   },
   "watch": {

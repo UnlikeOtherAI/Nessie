@@ -47,7 +47,7 @@
       "A la mateixa tasca, tria <strong>Obre el fil de feina</strong>. Veuràs l'agent treballant, i hi publica el seu progrés."
     ],
     "after": [
-      "Una targeta <strong>Feina iniciada</strong> també apareix a la teva conversa amb l'agent, sota <strong>En curs</strong>. Vegeu <started>Quan un agent comença una tasca teva</started>."
+      "Una targeta <strong>Tiquet</strong> també apareix a la teva conversa amb l'agent, sota <strong>En curs</strong>. Vegeu <started>Quan un agent comença una tasca teva</started>."
     ]
   },
   "check": {

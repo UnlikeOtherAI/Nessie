@@ -332,3 +332,42 @@ test('findBranch locates a unique live thread on the issued branch and fails clo
   const full = Array.from({ length: 200 }, (_, i) => ({ id: 't-' + i, branch: 'other' }))
   assert.equal(await find(full, 200), null)
 })
+
+test('child approval scan follows short pages and emits only verified, local pending approvals', async () => {
+  const at = '2026-12-27T12:00:00.000Z'
+  const child = { projectId: 'app', parentThreadId: 'parent', relationshipToParent: 'subagent',
+    threadId: 'reviewer', title: 'Private reviewer' }
+  const seen: string[] = []
+  const client = new DevT3Client(async (tool, args) => {
+    if (tool === 't3_thread_list') {
+      assert.equal(args.includeSubagents, true)
+      const first = args.cursor === 0
+      return { isError: false, content: [], structuredContent: {
+        projectId: 'app', nextCursor: first ? 1 : null, threads: first
+          ? [{ ...child, threadId: 'fork', relationshipToParent: 'fork' }]
+          : [child, { ...child, threadId: 'different-parent' }],
+      } }
+    }
+    assert.equal(tool, 't3_thread_read')
+    const threadId = String(args.threadId)
+    seen.push(threadId)
+    const item = { sourceThreadId: threadId, visibility: 'local', itemId: 'approval', type: 'approval_request',
+      runId: 'current', position: 0, status: 'waiting', title: null, text: 'Private command',
+      textTruncated: false, updatedAt: at }
+    return { isError: false, content: [], structuredContent: {
+      thread: { ...child, threadId, parentThreadId: threadId === 'reviewer' ? 'parent' : 'other',
+        status: 'running', activeRunId: 'current', pendingRequestCount: 2, archived: false, settled: false,
+        providerInstanceId: 'codex', model: 'model', updatedAt: at },
+      nextPosition: null, hasMore: false, items: [item,
+        { ...item, itemId: 'secret', position: 1, type: 'secret_request' },
+        { ...item, itemId: 'inherited', position: 2, visibility: 'inherited' },
+        { ...item, itemId: 'previous', position: 3, runId: 'old' },
+        { ...item, itemId: 'finished', position: 4, status: 'completed' }],
+    } }
+  }, async () => {})
+  const keys = await client.childApprovalKeys('app', 'parent')
+  assert.deepEqual(seen.sort(), ['different-parent', 'reviewer'])
+  assert.equal(keys.length, 1)
+  assert.match(keys[0]!, /^[a-f0-9]{64}$/)
+  assert.deepEqual(await client.childApprovalKeys('app', 'parent'), keys)
+})

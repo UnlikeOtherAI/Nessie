@@ -20,6 +20,7 @@ export const invalidateTaskActivity = (queryClient: QueryClient, event: TaskActi
   const { taskId, projectId } = event
   const refresh = (queryKey: readonly unknown[]) => void queryClient.invalidateQueries({ queryKey })
 
+  refresh(taskKeys.history(taskId))
   if (parts.has('comments')) refresh(taskKeys.comments(taskId))
   if (parts.has('files')) refresh(taskKeys.attachments(taskId))
   if (parts.has('checklist')) refresh(taskKeys.checklist(taskId))

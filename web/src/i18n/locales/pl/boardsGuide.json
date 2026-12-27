@@ -241,7 +241,7 @@
   "startedWork": {
     "title": "Gdy agent zaczyna pracę nad twoim zgłoszeniem",
     "text": [
-      "Gdy przypiszesz zgłoszenie agentowi albo przeniesiesz je do kolumny, która uruchamia jego pracę, w rozmowie projektu w sekcji <strong>Bieżące</strong> pojawia się karta <strong>Rozpoczęta praca</strong>: w twoich własnych rozmowach ze współdzielonym agentem albo w rozmowie właściciela w przypadku agenta prywatnego."
+      "Gdy przypiszesz zgłoszenie agentowi albo przeniesiesz je do kolumny, która uruchamia jego pracę, w rozmowie projektu w sekcji <strong>Bieżące</strong> pojawia się karta <strong>Zgłoszenie</strong>: w twoich własnych rozmowach ze współdzielonym agentem albo w rozmowie właściciela w przypadku agenta prywatnego."
     ],
     "items": [
       "Karta pokazuje zgłoszenie, status pracy i <strong>Otwórz wątek pracy</strong>, gdzie agent publikuje postępy. Zgłoszenie otworzysz, wybierając je.",

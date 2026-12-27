@@ -5,6 +5,7 @@ import {
   RUN_AUTO_CONTINUATION_TOPIC, RunAutoContinuationJobPayloadSchema,
 } from '@nessie/schemas'
 import type { WebPushCredentials } from '@nessie/push'
+import { refreshTicketProgress, TICKET_PROGRESS_REFRESH_TOPIC } from './control/ticket-progress-refresh.js'
 import { handlePushDispatch } from './control/push-dispatch.js'
 import { handleAnnouncementReminders } from './control/announcement-reminders.js'
 import {
@@ -53,9 +54,12 @@ subscribe(
   },
   { signal: abortSignal },
 )
+subscribe(TICKET_PROGRESS_REFRESH_TOPIC, async job => {
+  await refreshTicketProgress(prisma, realtimeTransport, job.payload)
+}, { signal: abortSignal })
 subscribe(SCHEDULED_MESSAGE_PUBLISH_TOPIC, async (job) => {
-  const { messageId } = ScheduledMessagePublishJobSchema.parse(job.payload)
-  await publishScheduledMessage(prisma, realtimeTransport, messageId)
+  const { messageId, boundWorkId } = ScheduledMessagePublishJobSchema.parse(job.payload)
+  await publishScheduledMessage(prisma, realtimeTransport, messageId, boundWorkId)
 }, { signal: abortSignal })
 subscribe(
   'announcement.remind',

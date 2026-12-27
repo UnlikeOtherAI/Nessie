@@ -1,9 +1,14 @@
+import { mergedWriterTarget } from '../control/ticket-merge-reconciliation.js'
 import { publicThreadUrl } from '@nessie/mcp-manage'
 import { redactDetectedSecrets } from '@nessie/schemas'
 import { authorizeDevThread, hasDevTicketLaunchTool } from './dev-thread-authority.js'
 import { followHandedOffSession } from './dev-ticket-handoff.js'
 import { confirmImport, discoverImports, selectImport, type Candidate, type Discovery } from './dev-ticket-import.js'
-import { identity, idle } from './dev-ticket-import-proof.js'
+import { z } from 'zod'
+import { publisher } from './dev-ticket-pull-request.js'
+import { repositoryRoot } from './dev-ticket-workspace.js'
+import { writerPullRequestUrl } from './repository-feedback-changes.js'
+import { identity, idle, pullLinks } from './dev-ticket-import-proof.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 const retry = 'Verify Computer pairing, access and import history, then inspect again. Do not launch another writer.'
@@ -17,15 +22,38 @@ async function authorize(ctx: BuiltinToolRuntimeContext, deps: Discovery, c: Can
   }
 }
 
+// A repository transfer can leave both the old and new URLs on the same T3 thread.
+export async function otherWork(deps: Discovery, c: Candidate) {
+  const links = c.page.thread.pullRequests ?? []
+  if (!links.length) return false
+  const { writer, route } = deps
+  if (!writer.prNumber || links.some(p => p.state === 'open')) return true
+  const original = writerPullRequestUrl(writer).toLowerCase()
+  const others = links.filter(p => p.state !== 'merged' && p.state !== 'closed' && p.url.toLowerCase() !== original)
+  if (!others.length) return false
+  const repo = writer.intent.repository
+  if (repo.provider !== 'github') return true
+  if (others.some(p => !p.url.endsWith('/pull/' + writer.prNumber))) return true
+  const request = await publisher(route)
+  const schema = z.object({ id: z.number().int().safe(), full_name: z.string() })
+  const live = schema.parse(await request(repositoryRoot(repo)))
+  const current = 'https://' + repo.host + '/' + live.full_name + '/pull/' + writer.prNumber
+  return String(live.id) !== repo.repositoryId || others.some(p => p.url.toLowerCase() !== current.toLowerCase())
+}
+
 async function contents(c: Candidate) {
   const { thread: t } = c.page
-  const page = await c.client.read(t.threadId, {
-    limit: 15, messages: true, beforePosition: Number.MAX_SAFE_INTEGER,
-  }, 1500)
-  if (identity(page.thread) !== identity(t)) throw new Error(retry)
-  const entries = page.items.flatMap(i => i.type === 'assistant_message' && i.sourceThreadId === t.threadId
-    && i.visibility === 'local' && i.runId && c.proof.visible.has(i.runId) && i.text
-    ? [{ text: redactDetectedSecrets(i.text), truncated: i.textTruncated }] : [])
+  // A subsequent private conversation can fill the tail. Only request the earlier proven replies.
+  const entries = []
+  for (const position of c.proof.work) {
+    const page = await c.client.read(t.threadId, { limit: 1, messages: true, afterPosition: position - 1 }, 2000)
+    if (identity(page.thread) !== identity(t)) throw new Error(retry)
+    const i = page.items[0]
+    if (i?.position === position && i.type === 'assistant_message' && i.sourceThreadId === t.threadId
+      && i.visibility === 'local' && i.runId && c.proof.visible.has(i.runId) && i.text) {
+      entries.push({ text: redactDetectedSecrets(i.text), truncated: i.textTruncated })
+    }
+  }
   const withheld = !t.latestRunId || !c.proof.visible.has(t.latestRunId)
   const questions: string[] = []
   // T3 lists user input separately from secrets and approvals. Never retrieve answers or expose controls.
@@ -40,6 +68,14 @@ async function contents(c: Candidate) {
 }
 
 export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Discovery, token?: string) {
+  const receipt = deps.writer.intent.importSettlement
+  if (receipt && receipt.token === deps.writer.intent.importAttempt?.token && (!token || token === receipt.token)) {
+    const target = await mergedWriterTarget(deps.db, deps.writer, deps.link, true)
+    if (target?.triggerId === deps.triggerId && target.sha === receipt.sha) {
+      return { sessionId: deps.writer.id, candidates: [], incomplete: false, status: 'settled',
+        notice: 'Settlement was confirmed for the selected import at this merge.' }
+    }
+  }
   const scan = await discoverImports(deps)
   const chosen = selectImport(scan, token ?? deps.writer.intent.importToken)
   const candidates = []
@@ -51,21 +87,29 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
       throw new Error(retry)
     }
     await authorize(ctx, deps, c)
-    candidates.push({ environmentId: c.env.id, threadId: t.threadId, link: publicThreadUrl(t.link),
+    const otherPullRequest = deps.writer.releasedAt ? await otherWork(deps, c).catch(() => true) : undefined
+    candidates.push({ otherPullRequest, environmentId: c.env.id, threadId: t.threadId, link: publicThreadUrl(t.link),
       importToken: c.token, busy: !idle(t), settled: t.settled, pending: t.pendingRequestCount, ...detail })
   }
   return { sessionId: deps.writer.id, candidates, incomplete: scan.incomplete,
     status: !chosen ? candidates.length ? 'ambiguous' : 'unavailable' : !idle(chosen.page.thread) ? 'busy' : 'verified',
-    notice: chosen ? 'Read only. Handle outstanding requests in T3 Code. Never start a duplicate writer.'
+    notice: chosen ? 'Read only. Use settleOnly for an idle verified copy after merge. Never duplicate a writer.'
       : candidates.length ? 'Inspect a verified copy by importToken. Confirm the intended destination before relinking.' : retry }
 }
 
-export async function relinkImport(ctx: BuiltinToolRuntimeContext, deps: Discovery, token: string) {
+export async function relinkImport(ctx: BuiltinToolRuntimeContext, deps: Discovery, token: string, settleOnly = false) {
   if (!hasDevTicketLaunchTool(ctx.resolvedBuiltinToolIds)) throw new Error('Ticket launch authority is required for recovery.')
   const { writer, db } = deps
   const c = selectImport(await discoverImports(deps), token)
-  if (!c || !idle(c.page.thread) || c.page.thread.settled) throw new Error(retry)
+  if (!c || !c.proof.shareable || !idle(c.page.thread) || c.page.thread.settled) throw new Error(retry)
   await authorize(ctx, deps, c)
+  if (settleOnly && (!writer.withdrawnAt || !writer.releasedAt || !c.source.settled || !c.source.archived)) {
+    throw new Error('Only released, merged writers with a settled original can select cleanup.')
+  }
+  const prior = writer.intent.importAttempt
+  if (prior && (!settleOnly || prior.token === token || prior.threadId !== c.page.thread.threadId
+    || prior.environmentId !== c.env.id)) throw new Error(retry)
+  if (settleOnly && await otherWork(deps, c).catch(() => true)) throw new Error('Check linked pull requests first.')
   if (!writer.withdrawnAt) {
     const moved = await followHandedOffSession({ ...deps, token })
     if (!moved) throw new Error(retry)
@@ -74,12 +118,19 @@ export async function relinkImport(ctx: BuiltinToolRuntimeContext, deps: Discove
   // A released writer stays released. Pin the verified copy for reading and merge cleanup only.
   await db.$transaction(async tx => {
     await confirmImport(tx, deps, c, true)
+    const target = settleOnly ? await mergedWriterTarget(tx, writer, deps.link, true) : null
+    if (settleOnly && (!target || target.triggerId !== deps.triggerId)) throw new Error(retry)
+    const selection = { importToken: token, ...(target ? { importCleanup: { token, sha: target.sha,
+      pulls: pullLinks(c.page.thread) } } : {}) }
     const changed = await tx.$executeRaw`UPDATE dev_ticket_writers SET checked_at = NULL,
-      intent = intent || jsonb_build_object('importToken', ${token}::text)
+      intent = (intent - 'importCleanup' - 'importAttempt') || ${JSON.stringify(selection)}::jsonb
       WHERE id = ${writer.id}::uuid AND released_at IS NOT NULL AND withdrawn_at IS NOT NULL
-        AND NOT (intent ? 'importAttempt' OR intent ? 'importSettlement')
+        AND intent->'importCleanup' IS NOT DISTINCT FROM ${writer.intent.importCleanup
+          ? JSON.stringify(writer.intent.importCleanup) : null}::jsonb
+        AND NOT intent ? 'importSettlement'
+        AND intent->'importAttempt' IS NOT DISTINCT FROM ${prior ? JSON.stringify(prior) : null}::jsonb
         AND intent->>'importToken' IS NOT DISTINCT FROM ${writer.intent.importToken ?? null}::text`
     if (!changed) throw new Error(retry)
   }, { timeout: 30_000 })
-  return { sessionId: writer.id, environmentId: c.env.id, readOnly: true }
+  return { sessionId: writer.id, environmentId: c.env.id, readOnly: true, cleanupRequested: settleOnly }
 }

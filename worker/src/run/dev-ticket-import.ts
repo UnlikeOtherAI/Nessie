@@ -5,7 +5,7 @@ import { allowsExternalTicketLaunch, devThreadAdmission, physicalT3OrganizePolic
 import { DEV_T3_CATALOG_ID, t3TurnBusy, type devT3Connection, type SecretResolver } from '@nessie/mcp-manage'
 import { canAdoptThreadModel } from './dev-ticket-config.js'
 import { coordinationSession } from './dev-ticket-coordination.js'
-import { identity, idle, importProof, type Page } from './dev-ticket-import-proof.js'
+import { identity, idle, importProof, pullLinks, type Page } from './dev-ticket-import-proof.js'
 import { currentWorkspace, currentWriter, endedWriter, launchGrant, type TicketWriter } from './dev-ticket-writer.js'
 import { digest, matchingProjects, type TicketWorkspace, type WorkspaceReader } from './dev-ticket-workspace.js'
 
@@ -72,13 +72,16 @@ export async function discoverImports(deps: Discovery) {
     const { id, instanceId, machineId, remoteEnvironmentId } = row
     const base = routes.find(r => r.environmentId === id && r.machineId === machineId && r.isolation === 'stock'
       && sameRepository(r.repository, route.repository))
-    if (!base || !instanceId || !machineId || !remoteEnvironmentId) continue
+    if (!base) continue
+    if (!instanceId || !machineId || !remoteEnvironmentId) { incomplete = true; continue }
     const env = { id, instanceId, machineId, remoteEnvironmentId }
     try {
       const grant = await authority(db, deps, env)
       if (!grant) { incomplete = true; continue }
       const remote = await connect(db, resolver, organizationId, instanceId, triggerId)
-      const projects = await matchingProjects(base, remote.client, (await remote.client.projects()).map(p => p.id))
+      const listed = await remote.client.projects()
+      if (listed.length >= 200) incomplete = true
+      const projects = await matchingProjects(base, remote.client, listed.map(p => p.id))
       for (const project of projects) {
         const pages = await remote.client.branchThreads(project.t3ProjectId, writer.branch)
         const attempt = writer.intent.importAttempt
@@ -89,8 +92,7 @@ export async function discoverImports(deps: Discovery) {
         for (const page of pages) {
           const t = page.thread
           if (source.movedTo && t.threadId !== source.movedTo.threadId) continue
-          if (!canAdoptThreadModel(writer, project, t)
-            || pages.some(p => p !== page && p.thread.worktreePath === t.worktreePath)) {
+          if (!canAdoptThreadModel(writer, project, t)) {
             incomplete = true
             continue
           }
@@ -106,7 +108,7 @@ export async function discoverImports(deps: Discovery) {
       }
     } catch { incomplete = true }
   }
-  return { candidates, incomplete }
+  return { candidates, incomplete: incomplete || (!!source.movedTo && !candidates.length) }
 }
 
 export type Scan = Awaited<ReturnType<typeof discoverImports>>
@@ -130,11 +132,12 @@ export async function confirmImport(tx: Prisma.TransactionClient, deps: Discover
     await endedWriter(tx, writer, link)
     await currentWorkspace(tx, writer, link, readRoutes)
   } else await currentWriter(tx, writer, link, readRoutes)
-  const remote = (instance: string) =>
-    deps.connect(deps.db, deps.resolver, writer.organizationId, instance, deps.triggerId)
+  const remote = (instance: string) => deps.connect(deps.db, deps.resolver,
+    writer.organizationId, instance, deps.triggerId)
   const old = await remote(writer.intent.instanceId)
   const fresh = await remote(env.instanceId)
   if (old.credentialDigest !== link.credentialDigest || fresh.credentialDigest !== c.credentialDigest
+    || !(await matchingProjects(deps.route, old.client, [writer.intent.t3ProjectId])).length
     || !(await matchingProjects(route, fresh.client, [route.t3ProjectId])).length) {
     throw new Error('T3 sign-in or project changed.')
   }
@@ -143,7 +146,7 @@ export async function confirmImport(tx: Prisma.TransactionClient, deps: Discover
   if (source.settled !== c.source.settled || identity(source) !== identity(c.source)
     || t3TurnBusy(source) || source.archived !== c.source.archived
     || thread.parentThreadId || identity(thread) !== identity(t) || thread.archived || thread.readOnly || thread.movedTo
-    || (mutate && (!idle(t) || !idle(thread) || thread.settled || t.settled))) {
+    || (mutate && (pullLinks(thread) !== pullLinks(t) || !idle(t) || !idle(thread) || thread.settled || t.settled))) {
     throw new Error('The T3 import changed or is busy. Inspect it again. Do not launch another writer.')
   }
   return thread

@@ -32,6 +32,7 @@ internal class TicketStore(
     val taskId: String?,
     canWrite: Boolean,
     private val inEpic: String = "",
+    val chatTimeline: Boolean = false,
 ) {
     private val granted = canWrite
     private val vocabulary = setOf("boards", "fields", "iterations", "people", "agents", "labels", "types")
@@ -274,13 +275,23 @@ internal class TicketStore(
             boards.firstOrNull { it.id == boardId } ?: boards.firstOrNull { it.optBoolean("isDefault") }
                 ?: boards.firstOrNull()
         }
+        indexActivityNames()
+        readBoardVocabulary()
+    }
+
+    suspend fun readActivityNames() {
+        people = read("/api/v1/tasks/assignees", "people").rowsOf()
+        agents = read("/api/v1/agents", "agents").rowsOf()
+        indexActivityNames()
+    }
+
+    private fun indexActivityNames() {
         names = buildMap {
             people.filter { it.text("displayName").isNotBlank() }.forEach { put(it.id, it.text("displayName")) }
             agents.filter { it.text("name").isNotBlank() }.forEach { put(it.id, it.text("name")) }
             if (task.text("assigneeUserId").isNotEmpty()) put(task.text("assigneeUserId"), task.text("assigneeName"))
             if (task.text("assigneeAgentId").isNotEmpty()) put(task.text("assigneeAgentId"), task.text("assigneeName"))
         }.filterValues { it.isNotBlank() }
-        readBoardVocabulary()
     }
 
     /** What belongs to the ticket's home board: the labels and the types a ticket on it may wear. */
@@ -393,7 +404,8 @@ internal class TicketStore(
     suspend fun readHistory(older: Boolean = false) {
         failures = failures - "activity"
         val before = activityNext?.takeIf { older && it.isNotEmpty() }?.let { "?before=${segment(it)}" }.orEmpty()
-        val path = "$taskPath/activity$before"
+        val timeline = if (!chatTimeline) "" else if (before.isEmpty()) "?timeline=1" else "&timeline=1"
+        val path = "$taskPath/activity$before$timeline"
         val page = read(path, "activity")?.obj("data")
         if (!session.active()) return
         activityUnread = false

@@ -47,7 +47,7 @@
       "I samme sak velger du <strong>Åpne arbeidstråden</strong>. Du ser agenten jobbe, og den legger fremdriften sin der."
     ],
     "after": [
-      "Et kort med <strong>Arbeid startet</strong> vises også i samtalen din med agenten, under <strong>Pågående</strong>. Se <started>Når en agent starter på saken din</started>."
+      "Et kort med <strong>Sak</strong> vises også i samtalen din med agenten, under <strong>Pågående</strong>. Se <started>Når en agent starter på saken din</started>."
     ]
   },
   "check": {

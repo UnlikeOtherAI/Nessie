@@ -47,7 +47,7 @@
       "U istom zadatku izaberite <strong>Otvori nit rada</strong>. Vidite agenta kako radi, a napredak objavljuje tamo."
     ],
     "after": [
-      "Kartica <strong>Rad je započet</strong> se takođe pojavljuje u vašem razgovoru sa agentom, pod <strong>U toku</strong>. Pogledajte <started>Kada agent počne sa vašim zadatkom</started>."
+      "Kartica <strong>Tiket</strong> se takođe pojavljuje u vašem razgovoru sa agentom, pod <strong>U toku</strong>. Pogledajte <started>Kada agent počne sa vašim zadatkom</started>."
     ]
   },
   "check": {

@@ -138,14 +138,14 @@
   },
   "ticketWork": {
     "title": "Piletitöö",
-    "intro": "Kui agent töötab piletitega, saad iga projekti kohta ühe vestluse jaotises <strong>Käimasolevad</strong>. Iga kord, kui agent alustab tööd piletiga, ilmub sinna kaart <strong>Töö on alanud</strong> ning selle töö uudised tulevad vastustena kaardi alla.",
+    "intro": "Jaotises <strong>Käimasolevad</strong> on igal projektil oma vestlus. Ülesandekaardid näitavad edenemist ilma teavituste ja lugemata sõnumite märkideta. Kui ülesanne muutub, liigub sama kaart viimase sõnumi alla. 👀 tähendab, et agent töötab ülesandega.",
     "items": [
       "Kaart läheb privaatse agendi puhul omanikule ja jagatud agendi puhul inimesele, kes töö alustas, kui ta saab projekti avada. Töö, mille jagatud agent ise ette võtab, kaarti ei saa: see jääb projekti kanalisse ja piletile.",
-      "Kaardi all annab agent teada, kui ta on piletil küsimuse esitanud, kui töö on kinni, kuni inimene seda vaatab, ja kui töö lõpeb või peatub. Sammud jäävad pileti töölõime.",
+      "Ava kaardil tegevuste loend, et näha kommentaare ja muudatusi, uusimad eespool. Küsimused tulevad endiselt vastustena.",
       "Vastamiseks kirjuta kaardi alla üks sõnum. Kui see on mõeldud pileti tööle, edastab agent selle sõna-sõnalt pileti töölõimele, kus seda lugevad inimesed, kes selle lõime avada saavad. Manuseid ei kanta üle: lisa failid piletile.",
       "Sul on vaja õigust pileti tahvlit muuta. Kui saatsid mitu sõnumit, võib agent paluda sul vastus ühe sõnumina uuesti saata või selle piletile kirjutada. Kui töö on lõppenud või agent ei saa sinu vastust edastada, kirjuta see piletile.",
       "Kui te ei soovi oma vestluses enam pileti uudiseid, kustutage selle kaart. Töö ise jätkub.",
-      "Kui pilet liigub projekti, mida sa avada ei saa, selle pealkirja enam ei näidata. Postitatakse ainult töö lõpp, kui teise projekti liikunud pilet.",
+      "Kui kaotad juurdepääsu ülesandele, peidab kaart selle üksikasjad.",
       "Projekti vestlusel on vahekaart <strong>Piletid</strong> agendi tööga selles projektis.",
       "Pärast projekti uuenduste teisaldamist saab juba käimasolev töö oma järgmise uudisega uue kaardi uues vestluses."
     ]
@@ -156,8 +156,7 @@
       "Nii korraldatakse ainult agendiga peetud vestlusi, kus on üks inimene. Kanalid ja grupivestlused toimivad nagu varem.",
       "Juba postitatud sõnumid jäävad oma kohale.",
       "Rutiin, mis juba postitab mõnda sinu tšatti, postitab sinna edasi, kuni sa selle teisaldad. See tšatt on nüüd loendis <strong>Käimasolevad</strong>, välja arvatud juhul, kui see on agendi põhivestlus.",
-      "Korduv rutiin, mis varem postitas agendi põhivestlusesse, postitab nüüd oma vestlusesse jaotises <strong>Käimasolevad</strong>. See, mis on juba postitatud, jääb sinna, kus oli.",
-      "Pilet, millel on juba kaart <strong>Töö on alanud</strong>, postitab uudiseid edasi selle kaardi alla."
+      "Korduv rutiin, mis varem postitas agendi põhivestlusesse, postitab nüüd oma vestlusesse jaotises <strong>Käimasolevad</strong>. See, mis on juba postitatud, jääb sinna, kus oli."
     ]
   },
   "watch": {

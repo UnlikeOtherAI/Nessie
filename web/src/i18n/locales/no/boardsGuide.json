@@ -241,7 +241,7 @@
   "startedWork": {
     "title": "Når en agent begynner på saken din",
     "text": [
-      "Når du tilordner en sak til en agent, eller flytter den til en kolonne som starter arbeidet, dukker det opp et kort <strong>Arbeid startet</strong> i prosjektets samtale under <strong>Pågående</strong>: i dine egne samtaler med en delt agent, eller i eierens ved en privat agent."
+      "Når du tilordner en sak til en agent, eller flytter den til en kolonne som starter arbeidet, dukker det opp et kort <strong>Sak</strong> i prosjektets samtale under <strong>Pågående</strong>: i dine egne samtaler med en delt agent, eller i eierens ved en privat agent."
     ],
     "items": [
       "Kortet viser saken, statusen på arbeidet og <strong>Åpne arbeidstråden</strong>, der agenten legger ut fremdriften. Velg saken for å åpne den.",

@@ -18,6 +18,7 @@ import { agentTodoInventoryWhere, ConnectedMailPresentationError } from '@nessie
 import { announceFirstVisibleMessage } from '@nessie/team-admin/agent-source-conversation'
 
 import { persistInvocationLedgerEvents } from '../inference.js'
+import { ensureProgressCards } from './ticket-progress.js'
 import { createAgentMessage } from './agent-message.js'
 import { armTicketWorkCheckBack, recordTicketWorkRunSpend } from './ticket-work-setup.js'
 import { buildCancelStopNotice, finalizeCancelledRun } from './cancel-stop.js'
@@ -57,6 +58,7 @@ export const completeRunExecution = async (
     markedDone?: boolean
     /** Configured background work answered with a bare mark: nothing to report. */
     concludedQuietly?: boolean
+    progress?: string[]
     mailOutcome?: import("./mail-automation-outcome.js").MailAutomationOutcome
     toolCallsUsed: number
   },
@@ -313,6 +315,7 @@ export const completeRunExecution = async (
         }
       }
 
+      if (input.progress && !withheld && deliverMail) await ensureProgressCards(tx, context, input.progress)
       const followup = {
         completedAt: completedAt.toISOString(),
         delivery,

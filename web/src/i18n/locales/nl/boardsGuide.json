@@ -241,7 +241,7 @@
   "startedWork": {
     "title": "Wanneer een agent aan je ticket begint",
     "text": [
-      "Wanneer je een ticket aan een agent toewijst, of het in een kolom zet die zijn werk start, verschijnt er een kaartje <strong>Werk gestart</strong> in het gesprek van dat project onder <strong>Doorlopend</strong>: in je eigen gesprekken met een gedeelde agent, of in dat van de eigenaar bij een privéagent."
+      "Wanneer je een ticket aan een agent toewijst, of het in een kolom zet die zijn werk start, verschijnt er een kaartje <strong>Ticket</strong> in het gesprek van dat project onder <strong>Doorlopend</strong>: in je eigen gesprekken met een gedeelde agent, of in dat van de eigenaar bij een privéagent."
     ],
     "items": [
       "De kaart toont het ticket, de status van het werk en <strong>Werkthread openen</strong>, waar de agent zijn voortgang plaatst. Selecteer het ticket om het te openen.",
