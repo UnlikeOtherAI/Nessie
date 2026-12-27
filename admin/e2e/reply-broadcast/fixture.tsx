@@ -20,11 +20,13 @@ import '../../src/styles.css'
 // These are the production consumers, composer, feed, query hooks and draft
 // store. Only the remote API is substituted; send extras are observed there.
 const id = (n: number) => `10000000-0000-4000-8000-${String(n).padStart(12, '0')}`
+const scenario = new URLSearchParams(location.search).get('scenario')
 const viewer = { id: id(6), displayName: 'Alex Example', channelIds: [id(1)] }
 const channel = ChannelRecordSchema.parse({
   id: id(1), defaultThreadId: id(2), label: 'design', type: 'standard', visibility: 'public',
   organizationId: id(3), projectId: id(4), teamId: id(5), projectName: 'Nessie', teamName: 'Design',
-  viewerCanPost: true, viewerCanManage: true, viewerCanManageAgents: true, viewerIsMember: true,
+  viewerCanPost: scenario !== 'read-only', adminOnlyPosting: scenario === 'read-only',
+  viewerCanManage: true, viewerCanManageAgents: true, viewerIsMember: true,
   createdAt: '2026-10-23T09:00:00Z', updatedAt: '2026-10-23T09:00:00Z',
 })
 const root: ThreadMessageRecord = {
@@ -42,21 +44,36 @@ const activity: ThreadActivity = {
   latestReply: { id: reply.id, content: reply.content, createdAt: reply.createdAt }, replyCount: 1, unread: false,
 }
 const delivered: ThreadMessageRecord[] = [reply]
+if (scenario === 'deleted') root.deletedAt = '2026-10-23T09:02:00Z'
+if (scenario === 'announcement') root.requiresConfirmation = true
+const reads = { root: 0, replies: 0 }
+const deletions: string[] = []
 const delivery = new URLSearchParams(location.search).get('delivery')
 const requests: Array<Record<string, unknown>> = []
 const reactionRequests: Array<{ messageId: string; emoji: string }> = []
 let release: (() => void) | undefined
 let reject: (() => void) | undefined
 Object.assign(window, { __replyBroadcast: {
-  requests, reactionRequests, release: () => release?.(), fail: () => reject?.(),
+  requests, reactionRequests, reads, deletions, release: () => release?.(), fail: () => reject?.(),
 } })
 const client = {
   get: async (path: string) => {
-    if (path.includes('/messages/')) return { message: structuredClone(root) }
+    if (path.endsWith(`/messages/${root.id}`)) {
+      reads.root += 1
+      if (scenario === 'root-error' && reads.root === 1) throw new Error('Synthetic root read failure')
+      return { message: structuredClone(root) }
+    }
     if (path === '/api/v1/identity/users') return [viewer]
     return []
   },
-  getPage: async () => ({ data: structuredClone(delivered), meta: { hasMore: false, nextCursor: null } }),
+  getPage: async (path: string) => {
+    if (path.includes(`rootMessageId=${root.id}`)) {
+      reads.replies += 1
+      if (scenario === 'replies-error' && reads.replies === 1) throw new Error('Synthetic reply read failure')
+      return { data: structuredClone(delivered), meta: { hasMore: false, nextCursor: null } }
+    }
+    return { data: [], meta: { hasMore: false, nextCursor: null } }
+  },
   post: async (path: string, body: Record<string, unknown>) => {
     if (path.endsWith('/reactions')) {
       const messageId = path.split('/').at(-2)
@@ -82,7 +99,21 @@ const client = {
     delivered.push(message)
     return { message, pendingAgentInvites: [] }
   },
-  patch: async () => ({}), put: async () => ({}), delete: async () => ({}),
+  patch: async (path: string, body: { content: string }) => {
+    const message = [root, ...delivered].find(entry => path.endsWith(`/messages/${entry.id}`))
+    if (!message) return {}
+    message.content = body.content
+    return structuredClone(message)
+  },
+  put: async () => ({}),
+  delete: async (path: string) => {
+    const message = [root, ...delivered].find(entry => path.endsWith(`/messages/${entry.id}`))
+    if (!message) throw new Error('Unknown deletion target')
+    deletions.push(message.id)
+    message.content = ''
+    message.deletedAt = new Date().toISOString()
+    return structuredClone(message)
+  },
 } as unknown as ApiClient
 const queries = new QueryClient({ defaultOptions: {
   queries: { retry: false }, mutations: { retry: false },

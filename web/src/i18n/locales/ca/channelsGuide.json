@@ -92,7 +92,7 @@
     ],
     "items": [
       "Segueixes un fil un cop hi has escrit el primer missatge, hi has respost o t’hi han mencionat.",
-      "Per veure els teus fils junts, obre <strong>Safata d’entrada</strong> i després <strong>Fils</strong>. Pots mostrar <strong>Només no llegits</strong>, prémer <strong>Marca-ho tot com a llegit</strong> o <strong>Marca com a llegit</strong>, i prémer <strong>Obre el fil</strong>.",
+      "Per veure els teus fils junts, obre <strong>Safata d’entrada</strong> i després <strong>Fils</strong>. Pots mostrar <strong>Només no llegits</strong>, prémer <strong>Marca-ho tot com a llegit</strong> o <strong>Marca com a llegit</strong>, i prémer <strong>Obre el fil</strong>. Si el fil no es carrega, pots tornar-ho a provar des del mateix lloc.",
       "Els fils tenen un sol nivell de profunditat. Si el primer missatge se suprimeix, les respostes es mantenen, però ningú no pot afegir-n’hi més."
     ]
   },

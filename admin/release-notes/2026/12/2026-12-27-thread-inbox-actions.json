@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry a thread and manage replies from the inbox",
+  "changes": [
+    "If a thread fails to load, you can retry in the inbox or the thread panel. Read-only threads no longer offer to send a copy to the channel.",
+    "Deleting a message in the Threads inbox now asks for confirmation. Edits and deletions appear in the open thread without a reload."
+  ]
+}

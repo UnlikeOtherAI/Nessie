@@ -21,6 +21,13 @@ It captures the complete consumer in unchecked, checked, pending, unresolved
 and completed states at 1280×900 and touch-enabled 390×844. Date is fixed and
 screenshot animations/caret are suppressed for comparison.
 
+After delivery, both surfaces also exercise `&scenario=root-error` and
+`&scenario=replies-error`. Retry must fetch only the failed part. On desktop,
+edit a reply, cancel its deletion, then confirm and check that only this reply
+disappears. The fixture records edits and deletions in memory. The
+`read-only`, `deleted` and `announcement` scenarios keep the replies visible
+and remove both the composer and its channel-copy option at both widths.
+
 For paired captures, run the identical fixture against the base consumer source
 with `REPLY_BROADCAST_PHASE=before`, then against final consumer source with
 `REPLY_BROADCAST_PHASE=after`. Names are

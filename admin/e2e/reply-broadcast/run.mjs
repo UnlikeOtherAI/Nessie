@@ -4,6 +4,7 @@ import { isAbsolute, relative, resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkReplyActions } from './reply-actions.mjs'
 
 const evidence = process.env.REPLY_BROADCAST_EVIDENCE_DIR
 assert.ok(evidence, 'Set REPLY_BROADCAST_EVIDENCE_DIR outside the checkout')
@@ -99,6 +100,7 @@ try {
     await page.evaluate(() => window.__replyBroadcast.release())
     await page.waitForFunction(() => !document.querySelector('input[type="checkbox"]').disabled)
     await shot('sent')
+    if (phase === 'after') await checkReplyActions(page, surface, width)
     await context.close()
   }
   assert.deepEqual(errors, [], 'no uncaught browser errors')

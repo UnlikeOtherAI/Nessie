@@ -43,10 +43,9 @@ export const threadKeys = {
 }
 
 /**
- * What a message's deletion changes, whoever deleted it and wherever they did:
- * the thread's list and the message's own detail, which an open reply panel
- * reads its root from (`useThreadMessage`), so the panel shows the tombstone
- * and offers no reply. Read by the delete mutation and by `message.deleted`.
+ * A message can be in the conversation, read separately as an open thread's
+ * root, or on a replies page. Change events identify the message and thread
+ * but do not carry the root id, so refresh the replies under that thread.
  */
-export const deletedMessageKeys = (threadId: string | undefined, messageId: string) =>
-  [threadKeys.messages(threadId), threadKeys.message(threadId, messageId)] as const
+export const changedMessageKeys = (threadId: string | undefined, messageId: string) =>
+  [threadKeys.messages(threadId), threadKeys.message(threadId, messageId), threadKeys.replies(threadId)] as const
