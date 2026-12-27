@@ -661,6 +661,7 @@
     "schedule": "Zeitplan",
     "scheduleCreateFailed": "Zeitplan konnte nicht erstellt werden.",
     "scheduleChannel": "Kanal",
+    "scheduleHoursError": "Geben Sie weniger als 100.000 Stunden ein. Das Intervall muss gerundet mindestens eine Minute betragen.",
     "scheduleEveryHours": "Alle (Stunden)",
     "scheduling": "Wird geplant…",
     "scheduledTriggerDescription": "Führt diese To-do-Vorlage nach ihrem wiederkehrenden Zeitplan aus.",

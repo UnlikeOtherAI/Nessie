@@ -605,7 +605,7 @@
     "items": [
       "<strong>从模板创建待办</strong>会基于一个<strong>生效中</strong>的模板开始新的待办。模板也可以是<strong>草稿</strong>或<strong>已归档</strong>。",
       "<strong>编辑</strong>用于更改模板。你输入时即会自动保存。<strong>归档</strong>用于将其停用。",
-      "<strong>按计划重复</strong>会每隔若干小时运行一次该模板。选择<strong>频道</strong>和<strong>每（小时）</strong>，然后按<strong>创建计划</strong>。组织所有者和管理员可以执行此操作。",
+      "<strong>按计划重复</strong>会每隔若干小时运行一次该模板。选择<strong>频道</strong>和<strong>每（小时）</strong>，然后按<strong>创建计划</strong>。组织所有者和管理员可以执行此操作。请检查所选频道。如需每隔 90 分钟运行一次，请在小时数一栏输入 1.5。",
       "只有组织所有者和管理员可以管理共享模板。你的私人模板由你自己更改。",
       "智能体可以提议一个共享模板。在管理员于对话中回复该卡片之前，它会显示<strong>由智能体提议</strong>和<strong>等待批准</strong>。它为你的私人工作提议的模板可立即使用。"
     ]

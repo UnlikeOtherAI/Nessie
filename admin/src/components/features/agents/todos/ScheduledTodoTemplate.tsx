@@ -3,25 +3,39 @@ import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { Link } from 'react-router-dom'
 import type { AgentRecord, AgentTriggerRecord, ChannelRecord } from '../../../../lib/api-client'
-import { useCreateAgentTrigger } from '../../../../facades/triggers/hooks'
+import { useAgentTriggers, useCreateAgentTrigger } from '../../../../facades/triggers/hooks'
 import { triggerUrl } from '../../../../facades/alerts/trigger-url'
 import { triggerStateSentence } from '../../../../lib/status-sentences'
+import { FormField } from '../../../shared/FormField'
+import { Input, Select } from '../../../shared/FormControls'
+import { QueryState } from '../../../shared/QueryState'
 
 type ScheduledTodoTemplateProps = {
   agent: AgentRecord
   channels: ChannelRecord[]
   templateId: string
-  trigger?: AgentTriggerRecord
 }
 
-/** A deliberately small schedule authoring surface over the existing trigger route. */
-export const ScheduledTodoTemplate = ({
+/** An unread schedule must never be mistaken for an invitation to create another one. */
+export const ScheduledTodoTemplate = (props: ScheduledTodoTemplateProps) => {
+  const { t } = useTranslation('triggers')
+  const triggers = useAgentTriggers(props.agent.id)
+  return (
+    <QueryState className="py-2" query={triggers} loadingLabel={t('detail.loading')} errorLabel={t('detail.loadFailed')}>
+      {() => <ScheduleChoice {...props} refreshing={triggers.isFetching}
+        trigger={triggers.data?.find((trigger) => trigger.config.todoTemplateId === props.templateId)} />}
+    </QueryState>
+  )
+}
+
+const ScheduleChoice = ({
   agent,
   channels,
+  refreshing,
   templateId,
   trigger,
-}: ScheduledTodoTemplateProps) => {
-  const { t } = useTranslation(['agents', 'triggers'])
+}: ScheduledTodoTemplateProps & { refreshing: boolean; trigger?: AgentTriggerRecord }) => {
+  const { t } = useTranslation('agents')
   const [open, setOpen] = useState(false)
 
   if (trigger) {
@@ -39,7 +53,7 @@ export const ScheduledTodoTemplate = ({
 
   if (!open) {
     return (
-      <button className="admin-button admin-button-secondary" onClick={() => setOpen(true)} type="button">
+      <button className="admin-button admin-button-secondary" disabled={refreshing} onClick={() => setOpen(true)} type="button">
         {t('todos.repeatSchedule')}
       </button>
     )
@@ -50,36 +64,45 @@ export const ScheduledTodoTemplate = ({
       agent={agent}
       channels={channels}
       onCancel={() => setOpen(false)}
+      refreshing={refreshing}
       templateId={templateId}
     />
   )
 }
 
-type ScheduledTodoTemplateFormProps = Omit<ScheduledTodoTemplateProps, 'trigger'> & {
+type ScheduledTodoTemplateFormProps = ScheduledTodoTemplateProps & {
   onCancel: () => void
+  refreshing: boolean
 }
 
 const ScheduledTodoTemplateForm = ({
   agent,
   channels,
   onCancel,
+  refreshing,
   templateId,
 }: ScheduledTodoTemplateFormProps) => {
   const { t } = useTranslation('agents')
   const createTrigger = useCreateAgentTrigger()
-  const [channelId, setChannelId] = useState(agent.channelIds[0] ?? '')
+  const [selected, setSelected] = useState('')
+  const channelId = (channels.find((channel) => channel.id === selected) ?? channels[0])?.id
   const [error, setError] = useState<string | null>(null)
   const [intervalHours, setIntervalHours] = useState('24')
-  const boundChannels = channels.filter((channel) => agent.channelIds.includes(channel.id))
+  const [hoursError, setHoursError] = useState(false)
 
   const create = async () => {
-    const hours = Number(intervalHours)
-    if (!channelId || !Number.isFinite(hours) || hours <= 0) return
+    if (!channelId || refreshing || createTrigger.isPending) return
     setError(null)
+    const hours = Number(intervalHours)
+    const minutes = Math.round(hours * 60)
+    if (!Number.isFinite(hours) || hours >= 100_000 || minutes < 1) {
+      setHoursError(true)
+      return
+    }
     try {
       await createTrigger.mutateAsync({
         agentId: agent.id,
-        config: { interval_minutes: Math.round(hours * 60), todoTemplateId: templateId },
+        config: { interval_minutes: minutes, todoTemplateId: templateId },
         description: t('todos.scheduledTriggerDescription'),
         name: t('todos.scheduledTriggerName', { count: hours }),
         targetChannelId: channelId,
@@ -93,31 +116,25 @@ const ScheduledTodoTemplateForm = ({
 
   return (
     <div className="grid min-w-0 gap-3 border-t border-[color:var(--sep)] pt-3 sm:flex sm:flex-wrap sm:items-end sm:gap-2">
-      <label className="grid min-w-0 gap-1 text-xs text-[color:var(--tx2)]">
-        {t('todos.scheduleChannel')}
-        <select
-          className="admin-input admin-input-compact w-full min-w-0 max-w-full sm:w-auto"
-          onChange={(event) => setChannelId(event.target.value)}
-          value={channelId}
-        >
-          {boundChannels.map((channel) => <option key={channel.id} value={channel.id}>{channel.label}</option>)}
-        </select>
-      </label>
-      <label className="grid min-w-0 gap-1 text-xs text-[color:var(--tx2)] sm:w-auto">
-        {t('todos.scheduleEveryHours')}
-        <input
-          className="admin-input admin-input-compact w-full min-w-0 sm:w-24"
-          min="1"
-          onChange={(event) => setIntervalHours(event.target.value)}
-          type="number"
-          value={intervalHours}
-        />
-      </label>
+      {channelId ? <>
+        <FormField className="min-w-0" label={t('todos.scheduleChannel')}>
+          <Select className="w-full min-w-0 max-w-full sm:w-auto" size="compact" disabled={createTrigger.isPending}
+            onChange={(event) => { setSelected(event.target.value); setError(null) }} value={channelId}>
+            {channels.map((channel) => <option key={channel.id} value={channel.id}>{channel.label}</option>)}
+          </Select>
+        </FormField>
+        <FormField className="min-w-0" label={t('todos.scheduleEveryHours')} required
+          error={hoursError ? t('todos.scheduleHoursError') : undefined}>
+          <Input className="w-full min-w-0 sm:w-24" disabled={createTrigger.isPending} size="compact" step="any"
+            onChange={(event) => { setIntervalHours(event.target.value); setHoursError(false); setError(null) }}
+            type="number" value={intervalHours} />
+        </FormField>
+      </> : <p className="text-sm text-[color:var(--tx2)]">{t('todos.instances.noChannel')}</p>}
       <div className="flex flex-wrap gap-2">
-        <button className="admin-button admin-button-primary" disabled={!channelId || createTrigger.isPending} onClick={() => void create()} type="button">
+        <button className="admin-button admin-button-primary" disabled={!channelId || refreshing || createTrigger.isPending} onClick={() => void create()} type="button">
           {createTrigger.isPending ? t('todos.scheduling') : t('todos.createSchedule')}
         </button>
-        <button className="admin-button admin-button-secondary" onClick={onCancel} type="button">{t('todos.editor.cancel')}</button>
+        <button className="admin-button admin-button-secondary" disabled={createTrigger.isPending} onClick={onCancel} type="button">{t('todos.editor.cancel')}</button>
       </div>
       {error ? <p className="basis-full text-sm text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
     </div>

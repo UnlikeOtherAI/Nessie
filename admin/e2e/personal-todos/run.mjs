@@ -112,6 +112,7 @@ try {
     const templateRow = page.getByRole('row').filter({ hasText: longTemplateName })
     await templateRow.waitFor()
     await templateRow.getByText(text(agents, 'todos.table.templatePill'), { exact: true }).waitFor()
+    await templateRow.getByText(text(agents, 'todos.visibility.private'), { exact: true }).waitFor()
     assert.ok((await templateRow.innerText()).toLowerCase().includes(text(agents, 'todos.templateStatus.active').toLowerCase()),
       `template status stays visible in the responsive row summary: ${await templateRow.innerText()}`)
     const disclosure = templateRow.getByRole('button')
@@ -120,6 +121,7 @@ try {
     assert.equal(await page.getByText('Other user private template must stay hidden', { exact: true }).count(), 0,
       'the fixture enforces the personal assistant owner filter')
     const completedRow = page.getByRole('row').filter({ hasText: snapshotTodoTitle })
+    await completedRow.getByText(text(agents, 'todos.visibility.private'), { exact: true }).waitFor()
     assert.ok((await completedRow.innerText()).toLowerCase().includes(text(agents, 'todos.status.completed').toLowerCase()),
       'completed status stays visible in the responsive row summary')
     assert.ok((await completedRow.innerText()).includes(text(agents, 'todos.table.progressValue', { done: 1, total: 1 })),
@@ -277,6 +279,35 @@ try {
     && channelBounds.x + channelBounds.width <= scheduleBounds.x + scheduleBounds.width,
     'the scheduling channel control stays inside the detail on a phone')
   await checkNoHorizontalOverflow(adminPage)
+  const hours = adminPage.getByLabel(text(scheduleAgents, 'todos.scheduleEveryHours'))
+  const submit = adminPage.getByRole('button', { name: text(scheduleAgents, 'todos.createSchedule') })
+  for (const invalid of ['', '0', '0.001', '100000']) {
+    await hours.fill(invalid)
+    await submit.click()
+    await scheduleSection.getByText(text(scheduleAgents, 'todos.scheduleHoursError')).waitFor()
+    assert.equal(await hours.getAttribute('aria-invalid'), 'true')
+  }
+  assert.equal(await adminPage.evaluate(() => window.__todoFixture.schedules.length), 0)
+  await hours.fill('1.5')
+  assert.equal(await hours.getAttribute('aria-invalid'), null)
+  const visibleChannel = await scheduleChannel.inputValue()
+  await submit.click()
+  await scheduleSection.locator('a[href*="/admin/automations/triggers/"]').waitFor()
+  const schedules = await adminPage.evaluate(() => window.__todoFixture.schedules)
+  assert.equal(schedules.length, 1)
+  assert.equal(schedules[0].targetChannelId, visibleChannel)
+  assert.equal(schedules[0].config.interval_minutes, 90)
+  // A failed lookup has its own recovery. It cannot be treated as an empty schedule list.
+  const retryUrl = new URL(adminPage.url())
+  retryUrl.searchParams.set('persona', 'admin')
+  retryUrl.searchParams.set('schedule', 'retry')
+  await adminPage.goto(retryUrl.href)
+  const retry = scheduleSection.getByRole('button', { name: text(await readLocale('en-US', 'common'), 'retry') })
+  await retry.waitFor()
+  const repeat = scheduleSection.getByRole('button', { name: text(scheduleAgents, 'todos.repeatSchedule') })
+  assert.equal(await repeat.count(), 0)
+  await retry.click()
+  await repeat.waitFor()
   await adminPage.close()
 
   // Complete the persistence and snapshot-copy flow in a browser context whose
@@ -333,6 +364,7 @@ try {
   stored = await pageSnapshot(page)
   const sharedPopupTemplate = stored.templates.find((template) => template.name === 'Shared popup template')
   assert.ok(sharedPopupTemplate, `${privateFixtureEvidence}; template persisted in fixture storage`)
+  assert.equal(sharedPopupTemplate.visibility, 'private')
   assert.equal(stored.todos.filter((todo) => todo.title === 'Standalone fixture to-do').length, 1,
     'template creation did not create another todo')
   await page.getByRole('button', { name: text(common, 'pagination.nextPage') }).click()
@@ -352,6 +384,7 @@ try {
   stored = await pageSnapshot(page)
   const createdFromTemplate = stored.todos.find((todo) => todo.templateId === sharedPopupTemplate.id)
   assert.ok(createdFromTemplate, 'Create to-do from template persists the template relationship')
+  assert.equal(createdFromTemplate.visibility, 'private')
   assert.equal(createdFromTemplate.templateVersion, sourceTemplateBeforeCreate.version)
   assert.equal(createdFromTemplate.title, sourceTemplateBeforeCreate.name)
   assert.deepEqual(stored.templates.find((template) => template.id === sharedPopupTemplate.id),

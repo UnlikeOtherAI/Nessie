@@ -605,7 +605,7 @@
     "items": [
       "<strong>Buat daftar tugas dari templat</strong> memulai daftar tugas baru dari templat yang <strong>Aktif</strong>. Templat juga dapat berstatus <strong>Draf</strong> atau <strong>Diarsipkan</strong>.",
       "<strong>Edit</strong> mengubah templat. Perubahan tersimpan saat Anda mengetik. <strong>Arsipkan</strong> menonaktifkannya.",
-      "<strong>Ulangi sesuai jadwal</strong> menjalankannya setiap sekian jam. Pilih <strong>Kanal</strong> dan <strong>Setiap (jam)</strong>, lalu tekan <strong>Buat jadwal</strong>. Pemilik dan admin organisasi dapat melakukan ini.",
+      "<strong>Ulangi sesuai jadwal</strong> menjalankannya setiap sekian jam. Pilih <strong>Kanal</strong> dan <strong>Setiap (jam)</strong>, lalu tekan <strong>Buat jadwal</strong>. Pemilik dan admin organisasi dapat melakukan ini. Periksa saluran yang dipilih. Untuk interval 90 menit, masukkan 1,5 jam.",
       "Hanya pemilik dan admin organisasi yang dapat mengelola templat bersama. Templat pribadi Anda boleh Anda ubah.",
       "Agen dapat mengusulkan templat bersama. Templat itu menampilkan <strong>diusulkan oleh agen</strong> dan <strong>menunggu persetujuan</strong> sampai admin menjawab kartu di percakapan. Templat yang diusulkannya untuk pekerjaan pribadi Anda dapat langsung dipakai."
     ]

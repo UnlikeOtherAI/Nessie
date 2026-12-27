@@ -605,7 +605,7 @@
     "items": [
       "<strong>Create to-do from template</strong> starts a fresh to-do from an <strong>Active</strong> template. A template can also be <strong>Draft</strong> or <strong>Archived</strong>.",
       "<strong>Edit</strong> changes the template. It saves as you type. <strong>Archive</strong> retires it.",
-      "<strong>Repeat on a schedule</strong> runs it every so many hours. Choose the <strong>Channel</strong> and <strong>Every (hours)</strong>, then press <strong>Create schedule</strong>. Organisation owners and admins can do this.",
+      "<strong>Repeat on a schedule</strong> runs it every so many hours. Choose the <strong>Channel</strong> and <strong>Every (hours)</strong>, then press <strong>Create schedule</strong>. Organisation owners and admins can do this. Check the selected channel. For a 90-minute interval, enter 1.5 hours.",
       "Only organisation owners and admins can manage shared templates. Your private templates are yours to change.",
       "An agent can propose a shared template. It shows <strong>proposed by the agent</strong> and <strong>awaiting approval</strong> until an admin answers the card in the conversation. A template it proposes for your private work is usable at once."
     ]

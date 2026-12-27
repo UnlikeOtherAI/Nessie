@@ -662,6 +662,7 @@
     "schedule": "plán",
     "scheduleCreateFailed": "Plán se nepodařilo vytvořit.",
     "scheduleChannel": "Kanál",
+    "scheduleHoursError": "Zadejte méně než 100 000 hodin. Po zaokrouhlení musí být interval alespoň jedna minuta.",
     "scheduleEveryHours": "Každých (hodin)",
     "scheduling": "Plánování…",
     "scheduledTriggerDescription": "Spouští tuto šablonu úkolů podle opakujícího se plánu.",
