@@ -3,7 +3,7 @@ import test from 'node:test'
 import { JSDOM } from 'jsdom'
 import type { ApiClient } from '@nessie/client-core'
 import type { ComposerDelivery } from '../src/components/features/channels/composer-delivery'
-import type { ChannelRecord } from '../src/lib/api-client'
+import type { AgentRecord, ChannelRecord } from '../src/lib/api-client'
 
 const THREAD = '6d1f4a52-6a0b-4c55-9a58-7c9f0f2b3d11'
 
@@ -228,6 +228,103 @@ test('a first message keeps its words through a failed start and a lost answer, 
       await act(async () => { release(); await delayed })
       assert.deepEqual(opened, [`${THREAD}:null`])
       assert.equal(stored(), null)
+    } finally {
+      await act(async () => root.unmount())
+      queryClient.clear()
+    }
+  } finally {
+    retireTeamContent()
+    restoreDom()
+    dom.window.close()
+  }
+})
+
+test('a delayed suggested question cannot follow the reader into another agent or a later visit', async () => {
+  const dom = new JSDOM('<!doctype html><body></body>', { url: 'https://app.example/' })
+  const restoreDom = installDom(dom)
+  const { activateTeamContent, retireTeamContent } = await import('../src/lib/team-content-context')
+  activateTeamContent({ apiOrigin: 'https://api.example', organizationId: 'org', teamId: 'team', userId: 'user' })
+  try {
+    const { act, createElement: h } = await import('react')
+    const { createRoot } = await import('react-dom/client')
+    const { MemoryRouter, useLocation } = await import('react-router-dom')
+    const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query')
+    const { ApiClientProvider } = await import('@nessie/client-core')
+    const { I18nextProvider } = await import('react-i18next')
+    const { AuthSessionContext } = await import('../src/providers/auth-session-context')
+    const { default: i18n, initializeLocalization } = await import('../src/i18n/i18n')
+    const { useAgentSessionHome } = await import('../src/components/features/channels/workspace/useAgentSessionHome')
+    await initializeLocalization()
+    const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false, gcTime: Infinity },
+      queries: { retry: false, gcTime: Infinity } } })
+    const requests: Array<{ path: string; accept: () => void; fail: () => void }> = []
+    const api = {
+      post: (path: string) => new Promise((resolve, reject) => {
+        requests.push({
+          path,
+          accept: () => resolve(path.endsWith('/conversations')
+            ? { conversation: { id: THREAD }, message: null, reused: false }
+            : { message: { id: `row-${requests.length}`, threadId: THREAD, createdAt: new Date().toISOString() } }),
+          fail: () => reject(new Error('Synthetic failure')),
+        })
+      }),
+    } as unknown as ApiClient
+    const auth = { me: { auth: {}, user: { id: 'user' }, context: { organizationId: 'org', teamId: 'team' } } } as never
+    let home!: NonNullable<ReturnType<typeof useAgentSessionHome>>
+    const Probe = ({ agent, visible }: { agent: string; visible: boolean }) => {
+      home = useAgentSessionHome({
+        activeChannel: { id: `dm-${agent}`, type: 'dm' } as ChannelRecord,
+        conversationAgent: { id: agent } as AgentRecord,
+        messagesVisible: visible, holdsConversations: true, threadRoute: false,
+      })!
+      return h('p', null, useLocation().pathname)
+    }
+    const container = dom.window.document.createElement('div')
+    const root = createRoot(container)
+    const show = async (agent: string, visible = true) => {
+      await act(async () => root.render(h(QueryClientProvider, { client: queryClient },
+        h(ApiClientProvider, { client: api }, h(AuthSessionContext.Provider, { value: auth },
+          h(I18nextProvider, { i18n }, h(MemoryRouter, { initialEntries: ['/channels'] },
+            h(Probe, { agent, visible }))))))))
+      await settle(act)
+    }
+    const ask = async () => {
+      await act(async () => home.onAsk('Co ještě zbývá ověřit?'))
+      await settle(act)
+      assert.equal(home.busy, true)
+      assert.ok(requests.at(-1)?.path.endsWith('/conversations'))
+      return requests.at(-1)!
+    }
+    const finish = async (done: () => void) => {
+      await act(async () => done())
+      await settle(act)
+    }
+    try {
+      await show('ada')
+      const opening = await ask()
+      await show('ada', false)
+      await show('ada')
+      assert.equal(home.busy, false)
+      const second = await ask()
+      await finish(opening.accept)
+      assert.equal(requests.length, 2, 'the retired lookup must not post')
+      assert.equal(home.busy, true, 'the new visit still has a pending question')
+      await finish(second.accept)
+      const posted = requests.at(-1)!
+      assert.ok(posted.path.endsWith(`/threads/${THREAD}/messages`))
+      await show('scout')
+      assert.equal(home.busy, false)
+      await finish(posted.accept)
+      assert.equal(container.textContent, '/channels', 'the accepted question cannot reopen Ada')
+      const failed = await ask()
+      await show('ada')
+      await finish(failed.fail)
+      assert.equal(home.error, null)
+      assert.equal(home.busy, false)
+      const current = await ask()
+      await finish(current.accept)
+      await finish(requests.at(-1)!.accept)
+      assert.equal(container.textContent, `/channels/dm-ada/threads/${THREAD}`)
     } finally {
       await act(async () => root.unmount())
       queryClient.clear()

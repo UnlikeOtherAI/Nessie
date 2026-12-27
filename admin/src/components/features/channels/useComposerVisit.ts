@@ -1,8 +1,8 @@
-import { useLayoutEffect, useMemo, useRef } from 'react'
+import { useMemo } from 'react'
 import { readStored, removeStored, writeStored } from '../../../lib/draft-storage'
 import { isCurrentTeamContent } from '../../../lib/team-content-context'
-import { useTeamContentContext } from '../../../providers/useTeamContentContext'
 import { reviveComposerDraft, type ComposerDraft } from './composer-draft'
+import { useChannelVisit } from './useChannelVisit'
 
 /** A file sent from a separate paste leaves the original words and tags in the editor. */
 export const afterComposerSend = (draft: ComposerDraft): ComposerDraft | null =>
@@ -16,15 +16,13 @@ export const afterComposerSend = (draft: ComposerDraft): ComposerDraft | null =>
  * stored attempt. Its original in-memory draft no longer owns the storage key.
  */
 export const useComposerVisit = (key: string | null) => {
-  const team = useTeamContentContext()
-  const active = useRef<symbol | null>(null)
-  const visit = useMemo(() => {
-    const id = Symbol()
+  const visit = useChannelVisit(key)
+  return useMemo(() => {
     return {
-      id,
-      isOpen: () => active.current === id && isCurrentTeamContent(team),
+      id: visit.id,
+      isOpen: visit.isOpen,
       settleClosed: (clientMessageId: string, outcome: 'sent' | 'refused') => {
-        if (!key || active.current === id || !isCurrentTeamContent(team)) return
+        if (!key || visit.isOpen() || !isCurrentTeamContent(visit.team)) return
         const stored = reviveComposerDraft(readStored(key))
         if (stored?.sendAttempt?.clientMessageId !== clientMessageId) return
         if (outcome === 'refused') {
@@ -42,10 +40,5 @@ export const useComposerVisit = (key: string | null) => {
         else removeStored(key)
       },
     }
-  }, [key, team])
-  useLayoutEffect(() => {
-    active.current = visit.id
-    return () => { active.current = null }
-  }, [visit])
-  return visit
+  }, [key, visit])
 }

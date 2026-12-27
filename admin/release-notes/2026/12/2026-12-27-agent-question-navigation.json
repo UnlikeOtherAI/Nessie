@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Stay in the agent chat you chose",
+  "changes": [
+    "On the web, switching chats while a suggested question is sending keeps you in the new chat. A delay or error from the previous chat no longer blocks its suggestions."
+  ]
+}

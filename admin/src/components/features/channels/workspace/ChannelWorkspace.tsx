@@ -185,6 +185,7 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
     activeChannel,
     conversationAgent,
     holdsConversations: conversationsColumnShown || conversationsTabAvailable || conversationsInSidebar,
+    messagesVisible: visibleActiveTab === 'messages',
     threadRoute: Boolean(threadId),
   })
   const {
