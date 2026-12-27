@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { assertNoSidewaysScroll, openPage, posted, settled, shot } from './helpers.mjs'
+import { assertNoSidewaysScroll, chooseEngineeringChannel, openPage, posted, settled, shot, triggerChannel } from './helpers.mjs'
 
 const snapshot = async (page, name, width) => {
   await settled(page)
@@ -25,9 +25,9 @@ export const emailEditDraftJourneys = async (browser, { name, options }) => {
   const { context, page, errors } = await openPage(browser, options, 'email-review-edit')
   try {
     const dialog = page.getByRole('dialog', { name: 'Edit trigger', exact: true })
-    const title = dialog.getByLabel('Trigger name', { exact: true })
+    const title = dialog.locator('input#trigger-name[required]').and(dialog.getByLabel(/^Trigger name\s*\*$/u))
     const instructions = dialog.getByLabel('Instructions', { exact: true })
-    const channel = dialog.getByLabel('Channel', { exact: true })
+    const channel = triggerChannel(dialog)
     await title.waitFor()
     for (const gone of ['Save changes', 'Cancel']) {
       assert.equal(await dialog.getByRole('button', { name: gone, exact: true }).count(), 0, `${gone} is gone`)
@@ -43,7 +43,7 @@ export const emailEditDraftJourneys = async (browser, { name, options }) => {
     await instructions.blur()
     await waitForSaves(page, 2)
     assert.equal((await saves(page))[1].body.config.prompt, 'Jen nová rozhodnutí, pls 🙂')
-    await channel.selectOption('60000000-0000-4000-8000-000000000002')
+    await chooseEngineeringChannel(dialog)
     await waitForSaves(page, 3)
     const last = (await saves(page))[2]
     assert.equal(last.body.targetChannelId, '60000000-0000-4000-8000-000000000002', 'a select saves at once')
