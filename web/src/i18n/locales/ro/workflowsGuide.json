@@ -40,7 +40,7 @@
       "<strong>În aplicațiile de telefon:</strong> trageți un pas ca să-l mutați. Ca să legați doi pași, atingeți ieșirea primului și alegeți următorul din listă."
     ],
     "after": [
-      "Dacă altcineva salvează același flux de lucru cât timp îl editați, antetul spune <strong>Altcineva a salvat acest flux de lucru — pânza dvs. este păstrată</strong>. Alegeți <strong>Păstrează-l pe al meu</strong> ca să salvați a dvs., sau <strong>Ia-l pe al lor</strong> ca să îl încărcați pe al lor. Dacă un flux de lucru salvat nu se încarcă, încearcă din nou pentru a vedea pașii acestuia.",
+      "Dacă altcineva salvează același flux de lucru cât timp îl editați, antetul spune <strong>Altcineva a salvat acest flux de lucru — pânza dvs. este păstrată</strong>. Alegeți <strong>Păstrează-l pe al meu</strong> ca să salvați a dvs., sau <strong>Ia-l pe al lor</strong> ca să îl încărcați pe al lor. Avertismentul afișează ambele opțiuni. Dacă îți păstrezi modificările, acestea vor suprascrie versiunea mai nouă. Dacă un flux de lucru salvat nu se încarcă, încearcă din nou pentru a vedea pașii acestuia.",
       "Puteți cere și Asistentului Personal să schițeze un flux de lucru, apoi să-l deschideți aici."
     ]
   },

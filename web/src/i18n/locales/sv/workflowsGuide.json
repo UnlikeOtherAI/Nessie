@@ -40,7 +40,7 @@
       "<strong>I telefonens appar:</strong> dra ett steg för att flytta det. För att koppla ihop två steg, tryck på det första stegets utgång och välj nästa i listan."
     ],
     "after": [
-      "Om någon annan sparar samma arbetsflöde medan du redigerar, står det i sidhuvudet <strong>Någon annan sparade det här arbetsflödet — din arbetsyta behålls</strong>. Välj <strong>Behåll mitt</strong> för att spara ditt, eller <strong>Ta deras</strong> för att läsa in deras. Om ett sparat arbetsflöde inte läses in kan du försöka igen för att se stegen.",
+      "Om någon annan sparar samma arbetsflöde medan du redigerar, står det i sidhuvudet <strong>Någon annan sparade det här arbetsflödet — din arbetsyta behålls</strong>. Välj <strong>Behåll mitt</strong> för att spara ditt, eller <strong>Ta deras</strong> för att läsa in deras. Båda alternativen visas i varningen. Om du behåller dina ändringar skriver du över den nyare versionen. Om ett sparat arbetsflöde inte läses in kan du försöka igen för att se stegen.",
       "Du kan också be din personliga assistent skriva ett utkast till ett arbetsflöde och sedan öppna det här."
     ]
   },

@@ -54,7 +54,11 @@ export async function checkWorkflowSaveRetry(context) {
   page.on('pageerror', error => errors.push(String(error)))
   const title = page.getByRole('textbox', { name: 'Workflow name', exact: true })
   const alert = page.getByTestId('workflow-designer-error')
-  for (const mode of ['retry', 'changed']) {
+  const conflict = page.getByTestId('workflow-designer-conflict')
+  const take = conflict.getByRole('button', { name: 'Take theirs', exact: true })
+  const keep = conflict.getByRole('button', { name: 'Keep mine', exact: true })
+  for (const answer of ['retry', 'take', 'keep']) {
+    const mode = answer === 'retry' ? 'retry' : 'changed'
     await page.goto(`${ADMIN_URL}/e2e/workflow-designer/index.html?scenario=saved&save=${mode}`)
     await page.locator('[data-workflow-node-id="fetch"] [data-workflow-node-card]').first().waitFor()
     await title.fill('Review at noon')
@@ -67,7 +71,11 @@ export async function checkWorkflowSaveRetry(context) {
       await page.waitForFunction(() => Object.values(window.__workflowDesignerFixture.templates)
         .some(row => row.name === 'Review at noon' && row.version === 4))
     } else {
-      await page.getByText('Somebody else saved this workflow', { exact: false }).first().waitFor()
+      await conflict.getByText('Somebody else saved this workflow', { exact: false }).waitFor()
+      assert.equal(await conflict.getAttribute('role'), 'alert')
+      assert.equal(await take.isVisible(), true)
+      assert.equal(await keep.isVisible(), true)
+      assert.equal(await conflict.evaluate(box => box.scrollWidth <= box.clientWidth), true)
     }
     assert.equal(await title.inputValue(), 'Review at noon')
     const writes = await page.evaluate(() => window.__workflowDesignerFixture.writes)
@@ -75,6 +83,24 @@ export async function checkWorkflowSaveRetry(context) {
     assert.equal(writes[0].method, 'PUT')
     assert.equal(writes[0].ifMatch, '3')
     assert.deepEqual(writes[1], writes[0], 'Retry cannot silently overwrite a newer revision')
+    if (mode === 'retry') continue
+    if (answer === 'take') {
+      await take.click()
+      await conflict.waitFor({ state: 'hidden' })
+      assert.equal(await title.inputValue(), 'Another revision')
+      assert.equal(await page.evaluate(() => window.__workflowDesignerFixture.writes.length), 2)
+      await title.fill('After taking theirs')
+    } else {
+      await keep.click()
+      await conflict.waitFor({ state: 'hidden' })
+      assert.equal(await title.inputValue(), 'Review at noon')
+    }
+    const next = answer === 'take' ? 'After taking theirs' : 'Review at noon'
+    await page.waitForFunction(name => Object.values(window.__workflowDesignerFixture.templates)
+      .some(row => row.name === name && row.version === 5), next)
+    const final = await page.evaluate(() => window.__workflowDesignerFixture.writes)
+    assert.equal(final.length, 3)
+    assert.equal(final[2].ifMatch, answer === 'take' ? '4' : undefined, 'only Keep mine drops the precondition')
   }
   assert.deepEqual(errors, [])
   await page.close()

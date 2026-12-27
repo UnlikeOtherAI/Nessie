@@ -40,7 +40,7 @@
       "<strong>En las aplicaciones de teléfono:</strong> arrastra un paso para moverlo. Para conectar dos pasos, toca la salida del primero y elige el siguiente de la lista."
     ],
     "after": [
-      "Si otra persona guarda el mismo flujo de trabajo mientras editas, el encabezado dice <strong>Otra persona guardó este workflow. Se conserva tu lienzo.</strong> Elige <strong>Quedarme con la mía</strong> para guardar la tuya, o <strong>Usar su versión</strong> para cargar la suya. Si un flujo de trabajo guardado no se carga, vuelve a intentarlo para ver sus pasos.",
+      "Si otra persona guarda el mismo flujo de trabajo mientras editas, el encabezado dice <strong>Otra persona guardó este workflow. Se conserva tu lienzo.</strong> Elige <strong>Quedarme con la mía</strong> para guardar la tuya, o <strong>Usar su versión</strong> para cargar la suya. El aviso muestra ambas opciones. Si conservas tus cambios, sustituirán a la versión más reciente. Si un flujo de trabajo guardado no se carga, vuelve a intentarlo para ver sus pasos.",
       "También puedes pedir a tu Asistente personal que redacte un flujo de trabajo y luego abrirlo aquí."
     ]
   },

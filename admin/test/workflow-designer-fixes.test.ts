@@ -110,6 +110,14 @@ test('WorkflowDesignerHeader renders saveError in a visible role="alert" notice 
   assert.match(retryHtml, />Retry</)
   assert.doesNotMatch(retryHtml, /Saved workflow/)
 
+  const conflictHtml = renderHeader({ workflowTemplateId: 'wf-123', versionConflict: true })
+  assert.match(conflictHtml, /data-testid="workflow-designer-conflict"/)
+  assert.match(conflictHtml, /role="alert"/)
+  assert.match(conflictHtml, /Somebody else saved this workflow/)
+  assert.match(conflictHtml, />Take theirs</)
+  assert.match(conflictHtml, />Keep mine</)
+  assert.doesNotMatch(conflictHtml, /Saved workflow|page-header-eyebrow/)
+
   const savedHtml = renderHeader({ workflowTemplateId: 'wf-123' })
   assert.doesNotMatch(savedHtml, /data-testid="workflow-designer-error"/)
   assert.doesNotMatch(savedHtml, /Create workflow/)
