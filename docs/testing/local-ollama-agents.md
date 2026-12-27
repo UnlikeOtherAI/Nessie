@@ -29,6 +29,10 @@ the slot is held. The worker's `test/db/local-inference-team-share.test.ts`
 the real binding, run-proof and recipient checks, and turns the share off
 between admission and dispatch.
 The headless `pnpm --filter @nessie/admin test:e2e:local-ollama-agents` journey
+uses an in-memory viewer for the default fixture. Before exercising controls it
+waits for both the private conversation and its model chip to show the plan.
+Set `LOCAL_OLLAMA_SCREENSHOTS` to an absolute evidence directory outside Git.
+The journey
 renders the picker's share line before and after sharing (with its People-tab
 link) and a teammate's *shared*, *busy* and *not shared* badges
 (`team-share-picker-*.png`, `teammate-*.png`). It also chooses a model whose

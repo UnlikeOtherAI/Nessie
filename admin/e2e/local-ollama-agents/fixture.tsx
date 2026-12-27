@@ -21,6 +21,7 @@ import { AgentModelChip } from '../../src/components/features/model-tiers/AgentM
 import { MessageMarkdown } from '../../src/components/shared/MessageMarkdown'
 import type { ChannelRecord } from '../../src/lib/api-client'
 import { activateTeamContent } from '../../src/lib/team-content-context'
+import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import { usePrepareLocalInferenceBinding, type LocalInferenceHost } from '../../src/facades/local-inference/hooks'
 import type { AgentModelOption } from '../../src/lib/api-client'
 import '../../src/styles.css'
@@ -388,15 +389,20 @@ const Fixture = () => (
 )
 
 await initializeLocalization()
-activateTeamContent({ apiOrigin: 'https://fixture.test', userId: 'fixture-owner',
-  organizationId: 'fixture-org', teamId: 'team-design' })
+const context = { organizationId: 'fixture-org', teamId: 'team-design' }
+const user = { id: 'fixture-owner', roleIds: ['owner'] }
+// AgentModelChip scopes tier offers to the viewer, even before private funding resolves.
+const session = { me: { context, user }, sessionState: 'authenticated', token: null } as unknown as AuthSessionContextValue
+activateTeamContent({ apiOrigin: 'https://fixture.test', userId: user.id, ...context })
 
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <ApiClientProvider client={client}>
       {/* The team path is the router's basename, exactly as on a tenant host. */}
       <MemoryRouter basename="/unlikeotherai" initialEntries={['/unlikeotherai/admin/channels/pa-chat']}>
-        <Fixture />
+        <AuthSessionContext.Provider value={session}>
+          <Fixture />
+        </AuthSessionContext.Provider>
       </MemoryRouter>
     </ApiClientProvider>
   </QueryClientProvider>,
