@@ -2,11 +2,13 @@ import * as Application from 'expo-application'
 import { Platform } from 'react-native'
 import { createMobileBeforeSend, mobileDistPattern, mobileSentryDsn, setMobileFaultSink } from './error-reporting'
 
-const dsn = mobileSentryDsn(process.env.EXPO_PUBLIC_SENTRY_DSN)
+const dsn = process.env.EXPO_PUBLIC_SENTRY_DSN
+  ? mobileSentryDsn(process.env.EXPO_PUBLIC_SENTRY_DSN)
+  : undefined
 
 export const isSentryEnabled = Boolean(dsn)
 
-if (dsn) {
+if (process.env.EXPO_PUBLIC_SENTRY_DSN && dsn) {
   const Sentry = require('@sentry/react-native') as typeof import('@sentry/react-native')
   const version = Application.nativeApplicationVersion ?? ''
   const nativeBuild = Application.nativeBuildVersion ?? ''

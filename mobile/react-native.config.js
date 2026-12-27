@@ -4,6 +4,7 @@
 module.exports = {
   dependencies: {
     '@nessie/mobile-ui': { platforms: { ios: null } },
+    '@sentry/react-native': { platforms: { android: null } },
     'react-native-bottom-tabs': { platforms: { android: null } },
     'react-native-svg': { platforms: { android: null } },
     'react-native-sherpa-onnx': { platforms: { android: null } },

@@ -41,6 +41,7 @@
         "exclude": [
           "@expo/dom-webview",
           "@expo/log-box",
+          "@sentry/react-native",
           "expo-blur",
           "react-native-bottom-tabs",
           "react-native-svg",

@@ -44,6 +44,7 @@ const EXCLUDED_JNI_LIBS = [
   '**/libmmkv.so',
   '**/libsentry.so',
   '**/libsentry-android.so',
+  '**/libsentry-tm-perf-logger.so',
 ]
 
 // Dead desktop screenshots and license CSVs bundled by third-party libraries.
@@ -54,8 +55,24 @@ const IGNORED_ASSETS_PATTERN = [
 ].join(':')
 
 const PROGUARD_RULES = `${PROGUARD_MARKER}
+-repackageclasses 'o'
+-allowaccessmodification
 -keepattributes RuntimeVisibleAnnotations,Signature,InnerClasses,EnclosingMethod
--keep class kotlin.Metadata { *; }
+
+# Strip Kotlin null-check parameter-name strings and verbose/debug logs in release builds.
+-assumenosideeffects class kotlin.jvm.internal.Intrinsics {
+  public static void checkNotNullParameter(java.lang.Object, java.lang.String);
+  public static void checkParameterIsNotNull(java.lang.Object, java.lang.String);
+  public static void checkNotNullExpressionValue(java.lang.Object, java.lang.String);
+  public static void checkExpressionValueIsNotNull(java.lang.Object, java.lang.String);
+  public static void checkReturnedValueIsNotNull(java.lang.Object, java.lang.String);
+  public static void checkFieldIsNotNull(java.lang.Object, java.lang.String);
+}
+-assumenosideeffects class android.util.Log {
+  public static int v(...);
+  public static int d(...);
+  public static int i(...);
+}
 
 # Expo modules and views registered by reflection / autolinking.
 -keep class * extends expo.modules.kotlin.modules.Module { *; }
@@ -85,8 +102,9 @@ const PROGUARD_RULES = `${PROGUARD_MARKER}
 }
 -keep class com.kelpie.browser.**$$serializer { *; }
 
-# AndroidSVG reflection and resource parsing.
--keep class com.caverock.androidsvg.** { *; }
+# AndroidSVG entry points used for avatar/icon rasterization.
+-keep class com.caverock.androidsvg.SVG { public *; }
+-keep class com.caverock.androidsvg.SVGParseException { *; }
 
 # Memory reclaimer reflective trim hooks (Fresco image cache + RN ReactHost MemoryPressureRouter).
 -keepclassmembers class com.facebook.drawee.backends.pipeline.Fresco {
@@ -172,7 +190,11 @@ function trimManifestProviders(manifest) {
 }
 
 function patchAppBuildGradle(contents) {
-  if (contents.includes(GRADLE_MARKER)) return contents
+  const optimized = contents.replace(
+    /getDefaultProguardFile\((['"])proguard-android\.txt\1\)/g,
+    'getDefaultProguardFile($1proguard-android-optimize.txt$1)',
+  )
+  if (optimized.includes(GRADLE_MARKER)) return optimized
   const excludes = EXCLUDED_JNI_LIBS.map(item => `'${item}'`).join(', ')
   const block = `
 ${GRADLE_MARKER}
@@ -196,7 +218,7 @@ android {
     }
 }
 `
-  return `${contents.trimEnd()}\n${block}`
+  return `${optimized.trimEnd()}\n${block}`
 }
 
 function patchProjectBuildGradle(contents) {
@@ -208,6 +230,15 @@ allprojects {
         maven {
             url 'https://xdcobra.github.io/maven'
             content { includeGroup 'com.xdcobra.sherpa' }
+        }
+    }
+}
+subprojects { sub ->
+    sub.pluginManager.withPlugin('org.jetbrains.kotlin.plugin.compose') {
+        def ext = sub.extensions.findByName('composeCompiler')
+        if (ext != null) {
+            ext.includeSourceInformation.set(false)
+            ext.includeTraceMarkers.set(false)
         }
     }
 }
