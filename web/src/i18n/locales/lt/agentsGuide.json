@@ -575,7 +575,7 @@
     "title": "Atlikite agento darbus",
     "text": [
       "Darbas yra kontrolinis sąrašas, pagal kurį agentas dirba vieną žingsnį po kito. Šablonas yra kontrolinis sąrašas, kurį išsaugote ir pradedate iš naujo kartą po karto.",
-      "Atidarykite agento skirtuką <strong>Darbai</strong>. Jei darbai išjungti, skirtuke rodomas jungiklis <strong>Įjungti šio agento darbus</strong>. Jis taip pat yra skirtuke <strong>Išplėstinė</strong>. Įjungti ar išjungti jį gali tik organizacijos savininkas ar administratorius."
+      "Atidarykite agento skirtuką <strong>Darbai</strong>. Jei darbai išjungti, skirtuke rodomas jungiklis <strong>Įjungti šio agento darbus</strong>. Jis taip pat yra skirtuke <strong>Išplėstinė</strong>. Įjungti ar išjungti jį gali tik organizacijos savininkas ar administratorius. Kai „Nessie“ išsaugos jūsų pasirinkimą, vėl galėsite naudoti jungiklį."
     ],
     "steps": [
       "Spustelėkite <strong>Naujas darbas</strong>. Įjunkite <strong>Išsaugoti kaip šabloną</strong>, kad vietoj to sukurtumėte šabloną.",

@@ -575,7 +575,7 @@
     "title": "Een to-do van een agent afwerken",
     "text": [
       "Een to-do is een checklist die een agent stap voor stap afwerkt. Een sjabloon is een checklist die je bewaart en steeds opnieuw start.",
-      "Open het tabblad <strong>To-do’s</strong> van de agent. Staan to-do’s uit, dan toont het tabblad de schakelaar <strong>To-do’s voor deze agent inschakelen</strong>. Die staat ook op het tabblad <strong>Geavanceerd</strong>. Alleen een eigenaar of beheerder van de organisatie kan die aan of uit zetten."
+      "Open het tabblad <strong>To-do’s</strong> van de agent. Staan to-do’s uit, dan toont het tabblad de schakelaar <strong>To-do’s voor deze agent inschakelen</strong>. Die staat ook op het tabblad <strong>Geavanceerd</strong>. Alleen een eigenaar of beheerder van de organisatie kan die aan of uit zetten. Je kunt de schakelaar weer gebruiken zodra Nessie je keuze heeft opgeslagen."
     ],
     "steps": [
       "Druk op <strong>Nieuwe to-do</strong>. Zet <strong>Opslaan als sjabloon</strong> aan om in plaats daarvan een sjabloon te maken.",

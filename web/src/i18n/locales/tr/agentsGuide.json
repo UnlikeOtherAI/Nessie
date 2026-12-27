@@ -575,7 +575,7 @@
     "title": "Bir ajanın yapılacaklarını sırayla yürütün",
     "text": [
       "Yapılacak iş, bir ajanın adım adım üzerinde çalıştığı bir kontrol listesidir. Şablon ise tekrar tekrar kullanıp yeniden başlattığınız bir kontrol listesidir.",
-      "Ajanın <strong>Yapılacaklar</strong> sekmesini açın. Yapılacaklar kapalıysa sekme <strong>Bu ajan için yapılacakları etkinleştir</strong> anahtarını gösterir. Aynı anahtar <strong>Gelişmiş</strong> sekmesinde de bulunur. Bunu yalnızca bir kuruluş sahibi veya yöneticisi açabilir ya da kapatabilir."
+      "Ajanın <strong>Yapılacaklar</strong> sekmesini açın. Yapılacaklar kapalıysa sekme <strong>Bu ajan için yapılacakları etkinleştir</strong> anahtarını gösterir. Aynı anahtar <strong>Gelişmiş</strong> sekmesinde de bulunur. Bunu yalnızca bir kuruluş sahibi veya yöneticisi açabilir ya da kapatabilir. Nessie seçiminizi kaydettikten sonra anahtarı yeniden kullanabilirsiniz."
     ],
     "steps": [
       "<strong>Yeni yapılacak</strong>’a basın. Bunun yerine bir şablon oluşturmak için <strong>Şablon olarak kaydet</strong>’i açın.",

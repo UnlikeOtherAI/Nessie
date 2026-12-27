@@ -575,7 +575,7 @@
     "title": "Trabalhar nas tarefas de um agente",
     "text": [
       "Uma tarefa é uma lista de verificação que um agente percorre, passo a passo. Um modelo é uma lista de verificação que guarda e volta a iniciar sempre que quer.",
-      "Abra o separador <strong>Tarefas</strong> do agente. Se as tarefas estiverem desativadas, o separador mostra o interruptor <strong>Ativar tarefas para este agente</strong>. Também está no separador <strong>Avançado</strong>. Só um proprietário ou administrador da organização o pode ligar ou desligar."
+      "Abra o separador <strong>Tarefas</strong> do agente. Se as tarefas estiverem desativadas, o separador mostra o interruptor <strong>Ativar tarefas para este agente</strong>. Também está no separador <strong>Avançado</strong>. Só um proprietário ou administrador da organização o pode ligar ou desligar. Pode voltar a usar o interruptor assim que a Nessie guardar a sua escolha."
     ],
     "steps": [
       "Carregue em <strong>Nova tarefa</strong>. Ative <strong>Guardar como modelo</strong> para criar um modelo em vez disso.",

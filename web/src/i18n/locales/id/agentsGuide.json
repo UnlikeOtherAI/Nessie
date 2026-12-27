@@ -575,7 +575,7 @@
     "title": "Kerjakan daftar tugas agen",
     "text": [
       "Daftar tugas adalah daftar periksa yang dikerjakan agen, satu langkah demi satu langkah. Templat adalah daftar periksa yang Anda simpan dan mulai lagi berulang kali.",
-      "Buka tab <strong>Daftar tugas</strong> agen. Jika daftar tugas mati, tab itu menampilkan sakelar <strong>Aktifkan daftar tugas untuk agen ini</strong>. Sakelar itu juga ada di tab <strong>Lanjutan</strong>. Hanya pemilik atau admin organisasi yang dapat menyalakan atau mematikannya."
+      "Buka tab <strong>Daftar tugas</strong> agen. Jika daftar tugas mati, tab itu menampilkan sakelar <strong>Aktifkan daftar tugas untuk agen ini</strong>. Sakelar itu juga ada di tab <strong>Lanjutan</strong>. Hanya pemilik atau admin organisasi yang dapat menyalakan atau mematikannya. Anda dapat menggunakan sakelar lagi setelah Nessie selesai menyimpan pilihan Anda."
     ],
     "steps": [
       "Tekan <strong>Daftar tugas baru</strong>. Nyalakan <strong>Simpan sebagai templat</strong> untuk membuat templat sebagai gantinya.",

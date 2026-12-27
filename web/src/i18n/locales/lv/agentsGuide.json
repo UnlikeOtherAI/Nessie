@@ -575,7 +575,7 @@
     "title": "Strādājiet caur aģenta uzdevumiem",
     "text": [
       "Uzdevums ir kontrolsaraksts, ko aģents izpilda soli pa solim. Veidne ir kontrolsaraksts, ko glabājat un sākat atkal un atkal.",
-      "Atveriet aģenta cilni <strong>Uzdevumi</strong>. Ja uzdevumi ir izslēgti, cilnē redzams slēdzis <strong>Iespējot uzdevumus šim aģentam</strong>. Tas ir arī cilnē <strong>Papildu</strong>. Tikai organizācijas īpašnieks vai administrators to var ieslēgt vai izslēgt."
+      "Atveriet aģenta cilni <strong>Uzdevumi</strong>. Ja uzdevumi ir izslēgti, cilnē redzams slēdzis <strong>Iespējot uzdevumus šim aģentam</strong>. Tas ir arī cilnē <strong>Papildu</strong>. Tikai organizācijas īpašnieks vai administrators to var ieslēgt vai izslēgt. Slēdzi varēsiet atkal izmantot, tiklīdz Nessie saglabās jūsu izvēli."
     ],
     "steps": [
       "Nospiediet <strong>Jauns uzdevums</strong>. Ieslēdziet <strong>Saglabāt kā veidni</strong>, lai tā vietā izveidotu veidni.",

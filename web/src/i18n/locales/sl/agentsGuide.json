@@ -575,7 +575,7 @@
     "title": "Delajte skozi agentova opravila",
     "text": [
       "Opravilo je seznam korakov, ki jih agent opravlja enega za drugim. Predloga je seznam, ki ga shranite in znova ter znova zaženete.",
-      "Odprite agentov zavihek <strong>Opravila</strong>. Če so opravila izklopljena, zavihek prikaže stikalo <strong>Omogoči opravila za tega agenta</strong>. Je tudi na zavihku <strong>Napredno</strong>. Vklopiti ali izklopiti ga lahko samo lastnik ali skrbnik organizacije."
+      "Odprite agentov zavihek <strong>Opravila</strong>. Če so opravila izklopljena, zavihek prikaže stikalo <strong>Omogoči opravila za tega agenta</strong>. Je tudi na zavihku <strong>Napredno</strong>. Vklopiti ali izklopiti ga lahko samo lastnik ali skrbnik organizacije. Stikalo lahko znova uporabite, ko Nessie shrani vašo izbiro."
     ],
     "steps": [
       "Pritisnite <strong>Novo opravilo</strong>. Vklopite <strong>Shrani kot predlogo</strong>, če želite namesto tega predlogo.",

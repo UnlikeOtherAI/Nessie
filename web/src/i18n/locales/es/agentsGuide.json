@@ -575,7 +575,7 @@
     "title": "Trabajar con las tareas pendientes de un agente",
     "text": [
       "Una tarea pendiente es una lista de comprobación que un agente recorre, paso a paso. Una plantilla es una lista que guardas y vuelves a iniciar una y otra vez.",
-      "Abre la pestaña <strong>Tareas pendientes</strong> del agente. Si las tareas están desactivadas, la pestaña muestra el interruptor <strong>Activar tareas para este agente</strong>. También está en la pestaña <strong>Avanzado</strong>. Solo un propietario o administrador de la organización puede activarlo o desactivarlo."
+      "Abre la pestaña <strong>Tareas pendientes</strong> del agente. Si las tareas están desactivadas, la pestaña muestra el interruptor <strong>Activar tareas para este agente</strong>. También está en la pestaña <strong>Avanzado</strong>. Solo un propietario o administrador de la organización puede activarlo o desactivarlo. Podrás volver a usar el interruptor cuando Nessie termine de guardar tu elección."
     ],
     "steps": [
       "Pulsa <strong>Nueva tarea</strong>. Activa <strong>Guardar como plantilla</strong> para crear una plantilla en su lugar.",

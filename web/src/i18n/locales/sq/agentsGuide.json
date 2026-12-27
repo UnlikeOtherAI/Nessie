@@ -575,7 +575,7 @@
     "title": "Punoni me detyrat e një agjenti",
     "text": [
       "Një detyrë është një listë kontrolli që një agjent e përshkon, një hap në çdo herë. Një shabllon është një listë kontrolli që e mbani dhe e nisni përsëri e përsëri.",
-      "Hapni skedën <strong>Detyrat</strong> të agjentit. Nëse detyrat janë çaktivizuar, skeda shfaq çelësin <strong>Aktivizo detyrat për këtë agjent</strong>. Ai gjendet edhe te skeda <strong>Të avancuara</strong>. Vetëm një pronar ose administrator i organizatës mund ta aktivizojë ose çaktivizojë."
+      "Hapni skedën <strong>Detyrat</strong> të agjentit. Nëse detyrat janë çaktivizuar, skeda shfaq çelësin <strong>Aktivizo detyrat për këtë agjent</strong>. Ai gjendet edhe te skeda <strong>Të avancuara</strong>. Vetëm një pronar ose administrator i organizatës mund ta aktivizojë ose çaktivizojë. Mund ta përdorësh përsëri çelësin sapo Nessie të ruajë zgjedhjen tënde."
     ],
     "steps": [
       "Shtypni <strong>Detyrë e re</strong>. Aktivizoni <strong>Ruaje si shabllon</strong> për të bërë një shabllon në vend të kësaj.",

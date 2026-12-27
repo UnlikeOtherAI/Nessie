@@ -575,7 +575,7 @@
     "title": "Pracujte so zoznamami úloh agenta",
     "text": [
       "Zoznam úloh je kontrolný zoznam, ktorý agent prechádza krok za krokom. Šablóna je zoznam, ktorý si uchováte a spúšťate znova a znova.",
-      "Otvorte kartu <strong>Zoznamy úloh</strong> agenta. Ak sú zoznamy úloh vypnuté, karta zobrazí prepínač <strong>Zapnúť zoznamy úloh pre tohto agenta</strong>. Je aj na karte <strong>Rozšírené</strong>. Zapnúť alebo vypnúť ho môže iba vlastník alebo správca organizácie."
+      "Otvorte kartu <strong>Zoznamy úloh</strong> agenta. Ak sú zoznamy úloh vypnuté, karta zobrazí prepínač <strong>Zapnúť zoznamy úloh pre tohto agenta</strong>. Je aj na karte <strong>Rozšírené</strong>. Zapnúť alebo vypnúť ho môže iba vlastník alebo správca organizácie. Kým sa vaša voľba ukladá, prepínač nie je dostupný."
     ],
     "steps": [
       "Stlačte <strong>Nový zoznam úloh</strong>. Ak chcete namiesto toho vytvoriť šablónu, zapnite <strong>Uložiť ako šablónu</strong>.",

@@ -575,7 +575,7 @@
     "title": "Tee läbi agendi ülesanded",
     "text": [
       "Ülesanne on kontrollnimekiri, mille agent läbib ühe sammu kaupa. Mall on kontrollnimekiri, mille hoiad alles ja käivitad uuesti ja uuesti.",
-      "Ava agendi sakk <strong>Ülesanded</strong>. Kui ülesanded on välja lülitatud, näitab sakk lülitit <strong>Luba selle agendi ülesanded</strong>. See on ka sakil <strong>Täpsemalt</strong>. Selle sisse- ja väljalülitamiseks on vaja organisatsiooni omanikku või administraatorit."
+      "Ava agendi sakk <strong>Ülesanded</strong>. Kui ülesanded on välja lülitatud, näitab sakk lülitit <strong>Luba selle agendi ülesanded</strong>. See on ka sakil <strong>Täpsemalt</strong>. Selle sisse- ja väljalülitamiseks on vaja organisatsiooni omanikku või administraatorit. Lülitit saad uuesti kasutada, kui Nessie on su valiku salvestanud."
     ],
     "steps": [
       "Vajuta <strong>Uus ülesanne</strong>. Lülita sisse <strong>Salvesta mallina</strong>, et teha selle asemel mall.",

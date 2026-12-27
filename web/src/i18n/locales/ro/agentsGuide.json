@@ -575,7 +575,7 @@
     "title": "Lucrați prin sarcinile unui agent",
     "text": [
       "O sarcină este o listă de verificare pe care un agent o parcurge, pas cu pas. Un șablon este o listă de verificare pe care o păstrați și o porniți din nou și din nou.",
-      "Deschideți fila <strong>Sarcini</strong> a agentului. Dacă sarcinile sunt dezactivate, fila arată comutatorul <strong>Activează sarcinile pentru acest agent</strong>. Acesta se află și în fila <strong>Avansat</strong>. Doar un proprietar sau administrator al organizației îl poate activa sau dezactiva."
+      "Deschideți fila <strong>Sarcini</strong> a agentului. Dacă sarcinile sunt dezactivate, fila arată comutatorul <strong>Activează sarcinile pentru acest agent</strong>. Acesta se află și în fila <strong>Avansat</strong>. Doar un proprietar sau administrator al organizației îl poate activa sau dezactiva. Poți folosi din nou comutatorul după ce Nessie salvează opțiunea ta."
     ],
     "steps": [
       "Apăsați <strong>Sarcină nouă</strong>. Activați <strong>Salvează ca șablon</strong> ca să creați un șablon în schimb.",

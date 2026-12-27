@@ -5,6 +5,12 @@ progress card is the in-context doorway; normal completion stores its id-only
 `todoRef` on the reply, and the client resolves that instance through its normal
 access route.
 
+In the agent setup fixture, `?scenario=settings&tab=advanced&pending=todos`
+holds the to-dos switch write open. The selected value should be visible
+with the switch disabled. In the normal case it becomes editable once the
+agent detail refreshes. With `&refuse=web` it returns to the saved value
+and offers another attempt. Both Advanced and To-dos use this switch.
+
 Every agent receives one shared instruction to use available To-dos for repeatable
 multi-step work, reuse or propose a template, and record progress against completed
 deliverables. This stable prompt line does not depend on an existing template or

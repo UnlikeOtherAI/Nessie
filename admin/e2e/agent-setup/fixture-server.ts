@@ -34,15 +34,18 @@ const builtin = params.get('builtin') === '1'
 type Recorded = { body: unknown; method: string; path: string }
 
 const state = {
-  agent: { ...agent(params.get('current') ?? 'level'), ...(builtin ? {
-    model: undefined, provider: undefined, systemManaged: true,
-  } : {}), ...(params.get('current') === 'personal' ? {
-    model: personalModel.model, provider: personalModel.provider, visibility: 'private' as const,
-    localInferenceBindingId: '71000000-0000-4000-8000-000000000007',
-    channelIds: ['71000000-0000-4000-8000-000000000006'],
-    homeChannelId: '71000000-0000-4000-8000-000000000006',
-    ...(params.get('effort') === 'none' ? { effort: 'none' as const } : {}),
-  } : {}) },
+  agent: {
+    ...agent(params.get('current') ?? 'level'),
+    todosEnabled: params.get('page') === '1' && params.get('state') !== 'todos-off' && !builtin,
+    ...(builtin ? { model: undefined, provider: undefined, systemManaged: true } : {}),
+    ...(params.get('current') === 'personal' ? {
+      model: personalModel.model, provider: personalModel.provider, visibility: 'private' as const,
+      localInferenceBindingId: '71000000-0000-4000-8000-000000000007',
+      channelIds: ['71000000-0000-4000-8000-000000000006'],
+      homeChannelId: '71000000-0000-4000-8000-000000000006',
+      ...(params.get('effort') === 'none' ? { effort: 'none' as const } : {}),
+    } : {}),
+  },
   funding: { current: builtin && params.get('grant') === 'stale' ? staleGrant : null,
     // A built-in's shared row runs on a level; a person's private choice sits over it.
     sharedTier: builtin ? 'medium' as const : null,
@@ -113,6 +116,7 @@ const get = async (path: string): Promise<unknown> => {
       stripImageMetadata: false,
     }
     case `/api/v1/agents/${AGENT_ID}`: return state.agent
+    case `/api/v1/agents/recruits/agents/${AGENT_ID}/setup`: return { items: [], recruitKey: null }
     case `/api/v1/agents/${AGENT_ID}/status`: return null
     case `/api/v1/comms/agents/${AGENT_ID}/mailbox`: return null
     case `/api/v1/workflows/agents/${AGENT_ID}/triggers`: return []
@@ -172,6 +176,9 @@ const write = (method: string) => async (path: string, body: unknown): Promise<u
     return me()
   }
   if (path === `/api/v1/agents/${AGENT_ID}`) {
+    if (params.get('pending') === 'todos' && body && typeof body === 'object' && 'todosEnabled' in body) {
+      return new Promise(() => undefined)
+    }
     if (params.get('refuse') === 'web') throw new Error('The fixture refused this write.')
     state.agent = { ...state.agent, ...(body as object) }
     return state.agent

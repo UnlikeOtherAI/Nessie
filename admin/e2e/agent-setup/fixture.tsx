@@ -1,7 +1,7 @@
 import { ApiClientProvider } from '@nessie/client-core'
 import { AssistantFixtureProvider } from '../help-header/AssistantFixtureProvider'
 import { createPageTools, siteAgentHostRoots } from '@nessie/site-agent-browser'
-import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
@@ -13,7 +13,7 @@ import { AgentAdvancedTab } from '../../src/components/features/agents/page/Agen
 import { agentAdvancedSurfaces } from '../../src/components/features/agents/page/agent-page-tabs'
 import { NewAgentFlow } from '../../src/components/features/agents/page/NewAgentFlow'
 import { useAgentConfigForm } from '../../src/components/features/agents/page/useAgentConfigForm'
-import { agentKeys } from '../../src/facades/agents/keys'
+import { useAgentDetail } from '../../src/facades/agents/queries'
 import { useAgentModelFunding } from '../../src/facades/agents/model-funding'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import type { AgentRecord } from '../../src/lib/api-client'
@@ -88,11 +88,7 @@ const SettingsForm = ({ agent, funding }: { agent: AgentRecord;
 
 /** The Settings tab over the stored agent, so a write that lands redraws it as the page would. */
 const SettingsScenario = () => {
-  const agent = useQuery({
-    queryFn: () => client.get<AgentRecord>(`/api/v1/agents/${AGENT_ID}`),
-    // Under the agents' family root, so the update's own invalidation reaches it.
-    queryKey: [...agentKeys.all, 'agent-setup-fixture', AGENT_ID],
-  })
+  const agent = useAgentDetail(AGENT_ID)
   const modelOnly = params.get('builtin') === '1' || params.get('readonly') === '1'
   const funding = useAgentModelFunding(AGENT_ID, agent.data?.teamId ?? undefined, Boolean(agent.data) && modelOnly)
   return agent.data && (!modelOnly || !funding.isPending)

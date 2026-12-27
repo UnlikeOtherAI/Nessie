@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Wait for the agent’s to-do setting to save",
+  "changes": [
+    "The to-dos switch now stays disabled while Nessie saves your choice. If the save fails, the switch returns to the saved setting and you can try again."
+  ]
+}

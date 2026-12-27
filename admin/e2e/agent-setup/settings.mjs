@@ -80,10 +80,25 @@ const todos = async (harness) => {
   const [write] = await agentWrites(page)
   assert.equal(write.method, 'PUT')
   assert.deepEqual(write.body, { todosEnabled: true }, 'the switch writes only itself')
+  await expectEventually(() => control.isEnabled(), true, 'the switch is usable after the stored agent refreshes')
   await expectEventually(() => control.getAttribute('aria-checked'), 'true', 'the switch shows what was saved')
   await noSaveButton(page)
   await harness.shoot(page, 'settings-todos-on')
+  await control.click()
+  await expectEventually(async () => (await agentWrites(page)).length, 2, 'a later press can turn to-dos off')
+  await expectEventually(() => control.isEnabled(), true, 'the second update settled')
+  assert.equal(await control.getAttribute('aria-checked'), 'false')
+  assert.deepEqual((await agentWrites(page))[1].body, { todosEnabled: false })
   await harness.close(page)
+
+  const pending = await harness.open('scenario=settings&tab=advanced&pending=todos')
+  const saving = pending.getByRole('switch', { exact: true, name: 'Enable to-dos for this agent' })
+  await saving.click({ timeout: SETTLE_MS })
+  await expectEventually(() => saving.isDisabled(), true, 'a second press cannot race the first write')
+  assert.equal(await saving.getAttribute('aria-checked'), 'true')
+  assert.equal((await agentWrites(pending)).length, 1)
+  await harness.shoot(pending, 'settings-todos-saving')
+  await harness.close(pending)
 
   // The fixture refuses every write to the agent here (`&refuse=web`).
   const refused = await harness.open('scenario=settings&tab=advanced&refuse=web')
@@ -94,6 +109,7 @@ const todos = async (harness) => {
     .waitFor({ timeout: SETTLE_MS })
   await expectEventually(() => refusedControl.getAttribute('aria-checked'), 'false',
     'a refused write puts the switch back')
+  assert.equal(await refusedControl.isEnabled(), true, 'a refused write can be tried again')
   await harness.shoot(refused, 'settings-todos-refused')
   await harness.close(refused)
 }
