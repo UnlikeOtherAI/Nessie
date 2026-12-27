@@ -201,6 +201,31 @@ try {
         await page.getByTestId('agent-advanced-back').waitFor()
       }
 
+      // Opening a technical log must distinguish a slow or failed read from a successful empty one.
+      const log = page.getByTestId('agent-tool-log')
+      const noCalls = log.getByText('No tool calls recorded for this agent yet.')
+      await open(`${profile}?tab=activity`, 'state=activity-loading&docs=loading')
+      await log.locator('summary').click()
+      await log.getByRole('status', { name: 'Loading activity…' }).waitFor()
+      assert.equal(await noCalls.count(), 0)
+
+      // Keep instructions unavailable throughout so that a change of editor key cannot retry the reads.
+      await open(`${profile}?tab=activity`, 'state=activity-retry&docs=error')
+      await page.getByText('Could not load recent failures.').getByRole('button', { name: 'Retry' }).click()
+      await page.getByTestId('agent-run-failures').getByText('The carrier lookup timed out.').first().waitFor()
+      await log.locator('summary').click()
+      await log.getByText("Couldn't load activity.").waitFor()
+      assert.equal(await noCalls.count(), 0)
+      await log.getByRole('button', { name: 'Retry' }).click()
+      await log.getByText('kb_search', { exact: true }).waitFor()
+      await log.getByText('failed', { exact: true }).waitFor()
+      await log.getByText('42 ms', { exact: true }).waitFor()
+      assert.equal(await log.getByText('active', { exact: true }).count(), 0)
+      await shot('activity-recovered')
+      await open(`${profile}?tab=activity`, 'docs=loading')
+      await log.locator('summary').click()
+      await noCalls.waitFor()
+
       // Advanced's row opens its surface at an address of its own, and the way back returns.
       await open(`${profile}?tab=advanced`)
       await page.getByTestId('agent-advanced-access').click()

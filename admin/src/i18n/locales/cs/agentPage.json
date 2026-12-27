@@ -83,7 +83,7 @@
     "messagePageUnavailable": "Tato stránka zpráv už není dostupná. Začněte znovu od nejnovějších nebo to zkuste znovu.",
     "noVisibleMessages": "Na této stránce nejsou žádné viditelné zprávy",
     "restartNewest": "Začít znovu od nejnovějších",
-    "toolLog": "Protokol nářadí (technický)",
+    "toolLog": "Protokol nástrojů (technický)",
     "visibleMessageOne": "Na této stránce je viditelná {{count}} zpráva",
     "visibleMessages": "Na této stránce je viditelných {{count}} zpráv"
   },

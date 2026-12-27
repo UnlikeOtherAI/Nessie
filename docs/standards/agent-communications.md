@@ -12,6 +12,12 @@ chat transcript. Copy is available; historical projections cannot be edited,
 reacted to, or answered as if they were ordinary message rows. Run ids, tool
 logs, budgets and queue fields do not belong in this reader.
 
+On the agent page, Advanced → Activity keeps the tool log in its own fold.
+Opening it reads recent calls, falling back to the current run's calls when
+there are no recent entries. The log and failed tasks each offer Retry when
+their own read fails. Only a successful read can show an empty list. Each
+call's outcome determines its status, even when its duration is zero or absent.
+
 ## Persistence and access
 
 A normal conversation remains a `Thread`. Specialist and temporary assignments
