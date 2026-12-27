@@ -13,7 +13,7 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 import { executorKeys } from './keys'
 import { useExecutorLiveUpdates } from './live-updates'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
-import { mergeSessionCatalogPages } from '../../lib/session-catalog'
+import { mergeSessionCatalogPages, nextSessionCatalogPage } from '../../lib/session-catalog'
 
 /**
  * Dev's one read: every piece of coding work on every computer this reader may
@@ -63,10 +63,8 @@ export const useDevTasks = (source: ExecutorSessionSourceFilter = 'all', executo
     queryKey: executorKeys.catalog(context.generation, source, executorId),
     enabled,
     initialPageParam: undefined as { source: NativeSessionSource; cursor: string } | undefined,
-    getNextPageParam: (_page: ExecutorSessionCatalog, pages: ExecutorSessionCatalog[]) => {
-      const next = mergeSessionCatalogPages(pages).find(section => section.availability === 'reported' && section.nextCursor)
-      return next?.availability === 'reported' && next.nextCursor ? { source: next.source, cursor: next.nextCursor } : undefined
-    },
+    getNextPageParam: (_page: ExecutorSessionCatalog, pages, _lastParam, pageParams) =>
+      nextSessionCatalogPage(pages, pageParams),
     queryFn: ({ pageParam }) => apiClient.get(
       withQueryParams('/api/v1/executors/executor-sessions/catalog', {
         source,

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Avoid loading the same session page again",
+  "changes": [
+    "If a source points back to a page you already loaded, Nessie keeps the sessions on screen and lets you continue with other sources."
+  ]
+}

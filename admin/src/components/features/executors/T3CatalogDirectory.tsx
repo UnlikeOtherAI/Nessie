@@ -15,7 +15,7 @@ import { useOverlayLayerCovered } from '../../../navigation/overlay-layer'
 import { executorKeys } from '../../../facades/executors/keys'
 import { createT3CatalogTransport } from '../../../facades/executors/t3-session/catalog'
 import { useT3CatalogSiteAgent } from '../../../facades/executors/useT3CatalogSiteAgent'
-import { joinT3CatalogPages } from '../../../lib/t3-catalog-pages'
+import { joinT3CatalogPages, nextT3CatalogCursor } from '../../../lib/t3-catalog-pages'
 import { sessionCatalogPath } from '../../../lib/session-catalog'
 import { TabBar } from '../../primitives/TabBar'
 
@@ -74,7 +74,8 @@ export function useEnvironmentCatalog(environment: Environment, view: T3CatalogQ
     queryFn: ({ pageParam, signal }) => transport.read({ executorId: environment.executorId,
       environmentId: environment.environmentId, view, ...(threadId ? { threadId } : {}),
       ...(pageParam ? { cursor: pageParam } : {}) }, { signal }),
-    getNextPageParam: (page: T3CatalogResult) => page.state === 'available' ? page.nextCursor ?? undefined : undefined,
+    getNextPageParam: (page: T3CatalogResult, _pages, _lastParam, pageParams) =>
+      nextT3CatalogCursor(view, page, pageParams),
   })
   return { t, navigate, query }
 }

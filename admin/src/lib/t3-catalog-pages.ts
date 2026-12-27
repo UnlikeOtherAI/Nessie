@@ -1,6 +1,18 @@
 import type { T3ThreadOrganizeState } from '@nessie/schemas'
-import { decodeT3CatalogReply, t3CatalogThreads, t3CatalogPageScope,
-  type T3CatalogPage, type T3CatalogResult } from '@nessie/schemas/t3-session/catalog'
+import { decodeT3CatalogReply, t3CatalogThreads, t3CatalogPageScope, T3CatalogQuerySchema,
+  type T3CatalogPage, type T3CatalogQuery, type T3CatalogResult } from '@nessie/schemas/t3-session/catalog'
+
+const cursorSchema = T3CatalogQuerySchema.innerType().shape.cursor.unwrap()
+
+/** Keep every returned page. Stop only the next request, including when a
+ * refresh rebuilds a shorter sequence than the one currently on screen. */
+export function nextT3CatalogCursor(view: T3CatalogQuery['view'], page: T3CatalogResult,
+  requested: readonly (string | undefined)[]) {
+  if (view !== 'active' || page.state !== 'available') return undefined
+  const cursor = page.nextCursor
+  if (!cursor || requested.includes(cursor) || !cursorSchema.safeParse(cursor).success) return undefined
+  return cursor
+}
 
 /** A failed or replaced source withdraws the entire loaded list. Never retain
  * successful old pages beside a denied/stale continuation. */

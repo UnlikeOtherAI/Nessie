@@ -46,6 +46,22 @@ try {
   for (const width of [1280, 390]) {
     const page = await browser.newPage({ locale: 'en-GB', viewport: { width, height: 900 } })
     const operations = await open(page)
+    // This controlled answer repeats its cursor even on the older page.
+    // The list stops there, while a caller can still request the exact
+    // original finite page through the registered WebMCP operation below.
+    const directory = page.locator('main [data-t3-environment]')
+    const older = directory.getByRole('button', { name: 'Load older settled threads', exact: true })
+    const original = directory.getByRole('button', { name: 'View Unsorted original title', exact: true })
+    await original.waitFor()
+    await older.click()
+    await older.waitFor({ state: 'detached' })
+    assert.equal(await original.count(), 1)
+    const requested = await page.evaluate(() => window.t3CatalogToolFixture.calls.flatMap(path => {
+      const query = new URL(path, location.origin).searchParams
+      return query.has('cursor') ? [query.get('cursor')] : []
+    }))
+    assert.deepEqual(requested, ['exact/cursor+原文'])
+    flows.push({ width, outcome: 'repeated-cursor-stops-with-original-row' })
     for (const operation of operations) {
       const result = await invoke(page, operation)
       assert.equal(result.state, 'available', JSON.stringify(result))
@@ -53,6 +69,7 @@ try {
       assert.equal(result.snapshotSequence, 42)
       assert.equal(result.fence, 'a'.repeat(64))
       assert.equal(result.environmentId, operation.input.environmentId)
+      if (operation.input.cursor) assert.equal(result.nextCursor, operation.input.cursor)
       assert.equal(operation.kind, 'finite'); assert.equal(operation.receipt, 'none')
       flows.push({ width, name: operation.name, outcome: 'original-codec-controlled-read' })
     }
