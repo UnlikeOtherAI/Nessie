@@ -257,9 +257,8 @@ subprojects { sub ->
 
 function patchMainApplication(contents) {
   if (contents.includes(PROCESS_GUARD_MARKER)) return contents
-  let updated = contents
   const superCall = 'super.onCreate()'
-  const index = updated.indexOf(superCall)
+  const index = contents.indexOf(superCall)
   if (index === -1) return contents
 
   const processGuard = `${superCall}
@@ -267,9 +266,44 @@ function patchMainApplication(contents) {
     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P &&
         android.app.Application.getProcessName() != packageName) {
       return
+    }
+    // Keep React Native NetworkingModule and Fresco off android.webkit.CookieManager so
+    // fetch() never loads Chromium (TrichromeLibrary ~15-25 MB PSS) into the main process.
+    val nessieCookies = java.util.concurrent.ConcurrentHashMap<String, okhttp3.Cookie>()
+    val nessiePool = okhttp3.ConnectionPool(4, 30, java.util.concurrent.TimeUnit.SECONDS)
+    val nessieCookieJar = object : com.facebook.react.modules.network.CookieJarContainer {
+      override fun setCookieJar(cookieJar: okhttp3.CookieJar) = Unit
+      override fun removeCookieJar() { nessieCookies.clear() }
+      override fun saveFromResponse(url: okhttp3.HttpUrl, incoming: List<okhttp3.Cookie>) {
+        if (incoming.isEmpty()) return
+        val now = System.currentTimeMillis()
+        for (item in incoming) {
+          val key = "\${item.domain}|\${item.path}|\${item.name}"
+          if (item.expiresAt <= now) nessieCookies.remove(key) else nessieCookies[key] = item
+        }
+        if (nessieCookies.size > 64) {
+          val iter = nessieCookies.entries.iterator()
+          while (iter.hasNext()) {
+            val entry = iter.next()
+            if (entry.value.expiresAt <= now || nessieCookies.size > 64) iter.remove()
+          }
+        }
+      }
+      override fun loadForRequest(url: okhttp3.HttpUrl): List<okhttp3.Cookie> {
+        val now = System.currentTimeMillis()
+        return nessieCookies.values.filter { it.expiresAt > now && it.matches(url) }
+      }
+    }
+    com.facebook.react.modules.network.OkHttpClientProvider.setOkHttpClientFactory {
+      okhttp3.OkHttpClient.Builder()
+        .connectTimeout(0, java.util.concurrent.TimeUnit.MILLISECONDS)
+        .readTimeout(0, java.util.concurrent.TimeUnit.MILLISECONDS)
+        .writeTimeout(0, java.util.concurrent.TimeUnit.MILLISECONDS)
+        .connectionPool(nessiePool)
+        .cookieJar(nessieCookieJar)
+        .build()
     }`
-  updated = `${updated.slice(0, index)}${processGuard}${updated.slice(index + superCall.length)}`
-  return updated
+  return `${contents.slice(0, index)}${processGuard}${contents.slice(index + superCall.length)}`
 }
 
 function enableR8FullMode(properties) {

@@ -3,8 +3,9 @@ package expo.modules.nessieimmersive
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Configures Android Bionic's Scudo native allocator for prompt page return
- * and exposes an explicit purge hook invoked by `AndroidMemoryReclaimer`.
+ * Configures Android Bionic's Scudo native allocator for prompt page return,
+ * purges native heap caches, and releases cold read-only APK/vdex readahead
+ * pages when invoked by `AndroidMemoryReclaimer`.
  */
 object NessieMemoryTrim {
   private val configured = AtomicBoolean(false)
@@ -26,8 +27,17 @@ object NessieMemoryTrim {
   }
 
   @JvmStatic
+  fun trimReadOnlyMappings(): Long {
+    if (!loaded) return 0L
+    return runCatching { nativeTrimReadOnlyMappings() }.getOrDefault(0L)
+  }
+
+  @JvmStatic
   private external fun nativeConfigureScudo(): Boolean
 
   @JvmStatic
   private external fun nativePurgeHeap(): Boolean
+
+  @JvmStatic
+  private external fun nativeTrimReadOnlyMappings(): Long
 }

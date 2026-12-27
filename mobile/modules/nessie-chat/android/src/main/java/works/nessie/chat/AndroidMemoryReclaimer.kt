@@ -26,6 +26,8 @@ internal object AndroidMemoryReclaimer : ComponentCallbacks2 {
         if (!registered) {
             registered = true
             app.registerComponentCallbacks(this)
+            main.removeCallbacks(startupTrim)
+            main.postDelayed(startupTrim, 3_500L)
         }
     }
 
@@ -101,19 +103,36 @@ internal object AndroidMemoryReclaimer : ComponentCallbacks2 {
         }
     }
 
+    private val startupTrim = Runnable {
+        Thread {
+            trimReadOnlyMappings()
+            purgeNativeHeap()
+        }.apply { isDaemon = true; start() }
+    }
+
     private val delayedGc = Runnable {
         triggerHermesMemoryPressure(appContext)
     }
 
     private val delayedNativePurge = Runnable {
-        runCatching { Runtime.getRuntime().gc() }
-        purgeNativeHeap()
+        Thread {
+            runCatching { Runtime.getRuntime().gc() }
+            purgeNativeHeap()
+            trimReadOnlyMappings()
+        }.apply { isDaemon = true; start() }
     }
 
     private fun purgeNativeHeap() {
         runCatching {
             val helper = Class.forName("expo.modules.nessieimmersive.NessieMemoryTrim")
             helper.getMethod("purgeNativeHeap").invoke(null)
+        }
+    }
+
+    private fun trimReadOnlyMappings() {
+        runCatching {
+            val helper = Class.forName("expo.modules.nessieimmersive.NessieMemoryTrim")
+            helper.getMethod("trimReadOnlyMappings").invoke(null)
         }
     }
 
