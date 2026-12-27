@@ -121,7 +121,11 @@ test('a create is made whether or not the caller listens for it', () => {
   const create = read('components/features/projects/kanban/useTaskDialogCreate.ts')
   assert.doesNotMatch(dialog, /\?\.\(\s*await\b/)
   assert.doesNotMatch(create, /\?\.\(\s*await\b/)
-  assert.match(create, /created = await createTask\.mutateAsync\(create\)\n\s+input\.onCreated\?\.\(created\)/)
+  const submitted = create.indexOf('created = await createTask.mutateAsync(create)')
+  const announced = create.indexOf('input.onCreated?.(created)')
+  assert.ok(submitted >= 0 && announced > submitted, 'the optional listener receives the completed create')
+  assert.match(create, /try \{ input\.onCreated\?\.\(created\) \} finally \{ input\.onDone\(\) \}/,
+    'a confirmed ticket clears its draft even if the listener throws')
 })
 
 test('create-mode empty-title validation uses create copy rather than edit-mode held-title copy', () => {
