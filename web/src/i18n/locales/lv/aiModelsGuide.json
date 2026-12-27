@@ -45,7 +45,7 @@
       }
     ],
     "after": [
-      "Cilvēki, kas vada Nessie, izvēlas modeli katram līmenim un to, cik tas domā. Kad viņi to maina, aģenti no nākamā palaiduma izmanto jauno modeli. Iestatot līmeņus, ekrāna lasītājs nosauc katra sarakstā esošā modeļa nodrošinātāju.",
+      "Cilvēki, kas vada Nessie, izvēlas modeli katram līmenim un to, cik tas domā. Kad viņi to maina, aģenti no nākamā palaiduma izmanto jauno modeli. Iestatot līmeņus, ekrāna lasītājs nosauc katra sarakstā esošā modeļa nodrošinātāju. Tīmeklī iezīmējiet modeļa nosaukumu un ievadiet meklējamo tekstu. Nospiediet Esc, lai saglabātu pašreizējo modeli.",
       "Vienu aģentu var iestatīt domāt vairāk vai mazāk nekā tā līmenis. Skatiet <thinking>Domāšana</thinking>.",
       "Līmeni, kas rāda <strong>Šeit nav piedāvāts.</strong>, nevar izvēlēties: tam nav iestatīts neviens modelis vietās, kur darbojas jūsu komandas modeļi, vai administrators to ir izslēdzis."
     ]

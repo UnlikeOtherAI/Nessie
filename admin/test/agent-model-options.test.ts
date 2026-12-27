@@ -203,6 +203,14 @@ test('a search typed over the selected model reads as the search alone', () => {
   assert.equal(readTypedQuery(shown, `${shown}grok`), 'grok')
   // A keystroke landing where the person clicked, mid-name.
   assert.equal(readTypedQuery(shown, 'GPT-5 mxini (gpt-5-mini)'), 'x')
+  // Selecting the name and typing or pasting can also shorten it. Even an
+  // identical prefix is a new search if the browser reports an insertion.
+  assert.equal(readTypedQuery(shown, 'grok'), 'grok')
+  assert.equal(readTypedQuery(shown, 'GPT', { inputType: 'insertText', data: 'GPT' }), 'GPT')
+  assert.equal(readTypedQuery(shown, 'GPT', { inputType: 'insertFromPaste', data: null }), 'GPT')
+  assert.equal(readTypedQuery(shown, 'GPT-X mini (gpt-5-mini)', { inputType: 'insertText', data: 'X' }), 'X')
+  assert.equal(readTypedQuery(shown, 'GPT-5 mini', { inputType: 'deleteContentBackward', data: null }), '')
+  assert.equal(readTypedQuery(shown, 'GPT-5 mni (gpt-5-mini)'), '')
   // Deleting is "clear this and show me everything", not a search for the rest.
   assert.equal(readTypedQuery(shown, shown.slice(0, -1)), '')
   assert.equal(readTypedQuery(shown, ''), '')

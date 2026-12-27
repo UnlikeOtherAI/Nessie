@@ -45,7 +45,7 @@
       }
     ],
     "after": [
-      "Les personnes qui gèrent Nessie choisissent le modèle derrière chaque niveau et son effort de réflexion. Quand elles le changent, les agents utilisent le nouveau modèle à partir de leur prochaine exécution. Lors de la configuration des niveaux, le lecteur d’écran annonce le fournisseur de chaque modèle de la liste.",
+      "Les personnes qui gèrent Nessie choisissent le modèle derrière chaque niveau et son effort de réflexion. Quand elles le changent, les agents utilisent le nouveau modèle à partir de leur prochaine exécution. Lors de la configuration des niveaux, le lecteur d’écran annonce le fournisseur de chaque modèle de la liste. Sur le Web, sélectionnez le nom du modèle et saisissez votre recherche. Appuyez sur Échap pour conserver le modèle actuel.",
       "Un agent peut être réglé pour réfléchir plus ou moins que ne le prévoit son niveau. Voir <thinking>Réflexion</thinking>.",
       "Un niveau qui affiche <strong>Non proposé ici.</strong> ne peut pas être choisi : aucun modèle n’est configuré pour lui là où tournent les modèles de votre équipe, ou un administrateur l’a désactivé."
     ]

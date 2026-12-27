@@ -45,7 +45,7 @@
       }
     ],
     "after": [
-      "Die Personen, die Nessie betreiben, wählen das Modell hinter jeder Stufe und wie stark es nachdenkt. Ändern sie es, nutzen die Agenten das neue Modell ab ihrem nächsten Lauf. Beim Einrichten der Stufen nennt der Screenreader zu jedem Modell in der Liste den Anbieter.",
+      "Die Personen, die Nessie betreiben, wählen das Modell hinter jeder Stufe und wie stark es nachdenkt. Ändern sie es, nutzen die Agenten das neue Modell ab ihrem nächsten Lauf. Beim Einrichten der Stufen nennt der Screenreader zu jedem Modell in der Liste den Anbieter. Markiere im Browser den Modellnamen und gib den Suchbegriff ein. Mit Esc behältst du das aktuelle Modell.",
       "Ein Agent kann so eingestellt werden, dass er mehr oder weniger nachdenkt, als seine Stufe vorgibt. Siehe <thinking>Denken</thinking>.",
       "Eine Stufe mit der Anzeige <strong>Hier nicht angeboten.</strong> lässt sich nicht wählen: Für sie ist dort, wo die Modelle Ihres Teams laufen, kein Modell eingerichtet, oder ein Administrator hat sie abgeschaltet."
     ]

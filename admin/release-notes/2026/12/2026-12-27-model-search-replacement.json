@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Search over a selected model name",
+  "changes": [
+    "You can select a model name and type or paste a shorter search without losing the first characters. Escape restores the current model."
+  ]
+}

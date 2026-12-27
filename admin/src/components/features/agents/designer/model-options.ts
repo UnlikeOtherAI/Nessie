@@ -175,20 +175,28 @@ export const orderModelOptionsForPicker = (
  * away — so the first keystroke arrives as the whole name plus one character.
  * No caret trick can avoid that: the list opens over the field and swallows the
  * rest of the press, so a selection made on the way down is gone by the time
- * the person types. One insertion is simply the difference between the two
- * strings; deleting instead means "clear this and show me everything".
+ * the person types. Use the browser's inserted text when available: replacing
+ * a selection with a shorter search can look exactly like deleting a suffix.
+ * A deletion still means "clear this and show me everything".
  */
-export const readTypedQuery = (shown: string, next: string): string => {
+export const readTypedQuery = (
+  shown: string, next: string, edit?: Pick<InputEvent, 'data' | 'inputType'>,
+): string => {
   if (shown === '') return next
-  if (next.length <= shown.length) return ''
+  const inserting = edit?.inputType.startsWith('insert')
+  if (inserting && edit?.data) return edit.data
   let prefix = 0
   while (prefix < shown.length && shown[prefix] === next[prefix]) prefix += 1
   let suffix = 0
   while (
     suffix < shown.length - prefix
+    && suffix < next.length - prefix
     && shown[shown.length - 1 - suffix] === next[next.length - 1 - suffix]
   ) suffix += 1
-  return next.slice(prefix, next.length - suffix)
+  // Some browsers omit paste data. Strip the old name only if the entire
+  // name is still present around the insertion.
+  if (prefix + suffix === shown.length) return next.slice(prefix, next.length - suffix)
+  return !inserting && prefix + suffix === next.length ? '' : next
 }
 
 /** What a model selection sends to the agent: a tier, a named model, or a local binding. */
