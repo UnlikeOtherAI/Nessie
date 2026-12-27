@@ -174,7 +174,7 @@
       "Pentru fiecare rezultat, setați <strong>Următoarea acțiune</strong> la <strong>Fără lucru suplimentar</strong> sau cereți unui agent, și descrieți <strong>Lucrul pentru agent</strong>. Cel puțin un rezultat al fiecărei decizii trebuie să nu facă nimic. Canalul are nevoie de un agent înainte să puteți cere unuia."
     ],
     "after": [
-      "Setările se salvează pe măsură ce le schimbați. Dacă opriți Jev, alegerile dvs. se păstrează pentru mai târziu. Lucrul de urmărire rulează cu accesul persoanei care a salvat ultima dată setările, aprobările se aplică în continuare, iar lucrul se oprește dacă acea persoană pierde accesul. Asistentul dvs. personal poate citi și schimba aceste setări în locul dvs."
+      "Pe web, modificările se salvează automat. Pe mobil, introduceți mai întâi instrucțiunile și atingeți Salvați după editare. Dacă opriți Jev, alegerile dvs. se păstrează pentru mai târziu. Lucrul de urmărire rulează cu accesul persoanei care a salvat ultima dată setările, aprobările se aplică în continuare, iar lucrul se oprește dacă acea persoană pierde accesul. Asistentul dvs. personal poate citi și schimba aceste setări în locul dvs."
     ]
   },
   "automations": {

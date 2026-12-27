@@ -174,7 +174,7 @@
       "Katram iznākumam iestatiet <strong>Nākamā darbība</strong> uz <strong>Nekāda turpmāka darbība</strong> vai pieprasiet aģentam un aprakstiet <strong>Darbs aģentam</strong>. Vismaz vienam katra lēmuma iznākumam nekas nav jādara. Kanālam pirms jautāšanas vajag aģentu."
     ],
     "after": [
-      "Iestatījumi tiek saglabāti, kamēr tos maināt. Ja Jev izslēdzat, jūsu izvēles tiek saglabātas nākotnei. Turpmākais darbs tiek veikts ar tās personas piekļuvi, kura pēdējo reizi saglabāja iestatījumus; apstiprinājumi joprojām ir spēkā, un tas apstājas, ja šī persona zaudē piekļuvi. Jūsu personiskais asistents var arī lasīt un mainīt šos iestatījumus jūsu vietā."
+      "Tīmeklī izmaiņas tiek saglabātas automātiski. Mobilajā ierīcē vispirms ievadiet norādījumus un pēc rediģēšanas pieskarieties pogai Saglabāt. Ja Jev izslēdzat, jūsu izvēles tiek saglabātas nākotnei. Turpmākais darbs tiek veikts ar tās personas piekļuvi, kura pēdējo reizi saglabāja iestatījumus; apstiprinājumi joprojām ir spēkā, un tas apstājas, ja šī persona zaudē piekļuvi. Jūsu personiskais asistents var arī lasīt un mainīt šos iestatījumus jūsu vietā."
     ]
   },
   "automations": {

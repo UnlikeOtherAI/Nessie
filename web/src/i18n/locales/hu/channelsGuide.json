@@ -174,7 +174,7 @@
       "Minden kimenetelhez állítsa a <strong>Következő lépés</strong> értékét <strong>Nincs további munka</strong> értékre, vagy kérjen egy ügynököt, és írja le a <strong>Munka az ügynöknek</strong> részt. Minden döntésnek legalább egy kimenetelének nem szabad semmit tennie. A csatornához ügynök kell, mielőtt kérhetne egyet."
     ],
     "after": [
-      "A beállítások a módosítás pillanatában mentődnek. A Jev kikapcsolása megőrzi a választásait későbbre. Az utánkövetési munka annak a személynek a jogosultságával fut, aki utoljára mentette a beállításokat; a jóváhagyások továbbra is érvényesek, és leáll, ha az a személy elveszíti a hozzáférését. A személyi asszisztense is olvashatja és módosíthatja ezeket a beállításokat Ön helyett."
+      "A webes felületen a módosítások automatikusan mentődnek. Mobilon először adja meg az útmutatást, majd a szerkesztés után koppintson a Mentés gombra. A Jev kikapcsolása megőrzi a választásait későbbre. Az utánkövetési munka annak a személynek a jogosultságával fut, aki utoljára mentette a beállításokat; a jóváhagyások továbbra is érvényesek, és leáll, ha az a személy elveszíti a hozzáférését. A személyi asszisztense is olvashatja és módosíthatja ezeket a beállításokat Ön helyett."
     ]
   },
   "automations": {

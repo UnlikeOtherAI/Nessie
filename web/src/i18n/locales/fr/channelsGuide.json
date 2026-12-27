@@ -174,7 +174,7 @@
       "Pour chaque résultat, réglez <strong>Action suivante</strong> sur <strong>Aucun suivi nécessaire</strong> ou sur un agent à solliciter, et décrivez le <strong>Travail demandé à l’agent</strong>. Au moins un résultat de chaque décision ne doit rien faire. Le canal doit avoir un agent avant que vous puissiez en solliciter un."
     ],
     "after": [
-      "Les réglages s’enregistrent à chaque modification. Désactiver Jev conserve vos choix pour plus tard. Le travail de suivi s’exécute avec les droits de la personne qui a enregistré les réglages en dernier, les approbations s’appliquent toujours, et il s’arrête si cette personne perd l’accès. Votre assistant personnel peut aussi lire et modifier ces réglages pour vous."
+      "Sur le web, les modifications s’enregistrent automatiquement. Sur mobile, saisissez d’abord les consignes et appuyez sur Enregistrer après vos modifications. Désactiver Jev conserve vos choix pour plus tard. Le travail de suivi s’exécute avec les droits de la personne qui a enregistré les réglages en dernier, les approbations s’appliquent toujours, et il s’arrête si cette personne perd l’accès. Votre assistant personnel peut aussi lire et modifier ces réglages pour vous."
     ]
   },
   "automations": {

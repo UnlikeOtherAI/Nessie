@@ -174,7 +174,7 @@
       "Stellen Sie bei jedem Ergebnis <strong>Nächste Aktion</strong> auf <strong>Keine weitere Arbeit</strong> oder auf einen Agenten, und beschreiben Sie die <strong>Aufgabe für den Agent</strong>. Mindestens ein Ergebnis jeder Entscheidung muss nichts tun. Der Kanal braucht einen Agenten, bevor Sie einen beauftragen können."
     ],
     "after": [
-      "Einstellungen werden gespeichert, sobald Sie sie ändern. Schalten Sie Jev aus, bleiben Ihre Auswahlen für später erhalten. Folgearbeit läuft mit den Rechten der Person, die die Einstellungen zuletzt gespeichert hat; Genehmigungen gelten weiterhin, und die Arbeit stoppt, wenn diese Person den Zugriff verliert. Ihr persönlicher Assistent kann diese Einstellungen für Sie ebenfalls lesen und ändern."
+      "In der Webversion werden Änderungen automatisch gespeichert. Geben Sie in der mobilen App zuerst die Anweisungen ein und tippen Sie nach der Bearbeitung auf Speichern. Schalten Sie Jev aus, bleiben Ihre Auswahlen für später erhalten. Folgearbeit läuft mit den Rechten der Person, die die Einstellungen zuletzt gespeichert hat; Genehmigungen gelten weiterhin, und die Arbeit stoppt, wenn diese Person den Zugriff verliert. Ihr persönlicher Assistent kann diese Einstellungen für Sie ebenfalls lesen und ändern."
     ]
   },
   "automations": {

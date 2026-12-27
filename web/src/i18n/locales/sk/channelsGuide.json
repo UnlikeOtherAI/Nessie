@@ -174,7 +174,7 @@
       "Pri každom výsledku nastavte <strong>Ďalší krok</strong> na <strong>Žiadna ďalšia práca</strong> alebo na požiadanie agenta a opíšte <strong>Prácu pre agenta</strong>. Aspoň jeden výsledok každého rozhodnutia musí nerobiť nič. Kanál potrebuje agenta, kým ho o niečo požiadate."
     ],
     "after": [
-      "Nastavenia sa ukladajú pri každej zmene. Vypnutie Jevu zachová vaše voľby na neskôr. Nadväzujúca práca beží s prístupom osoby, ktorá nastavenia naposledy uložila; schválenia platia ďalej a práca sa zastaví, ak tej osobe prístup zanikne. Váš osobný asistent môže tieto nastavenia čítať a meniť aj za vás."
+      "Na webe sa zmeny ukladajú automaticky. V mobilnej aplikácii najprv zadajte pokyny a po úpravách klepnite na Uložiť. Vypnutie Jevu zachová vaše voľby na neskôr. Nadväzujúca práca beží s prístupom osoby, ktorá nastavenia naposledy uložila; schválenia platia ďalej a práca sa zastaví, ak tej osobe prístup zanikne. Váš osobný asistent môže tieto nastavenia čítať a meniť aj za vás."
     ]
   },
   "automations": {

@@ -7,15 +7,6 @@ private struct DecisionReactionDraft: Identifiable {
   var id: UUID { key }
 }
 
-private struct DecisionOptionDraft: Identifiable {
-  let key = UUID()
-  var idText: String
-  var description: String
-  var followUpAgentID: String
-  var followUpInstructions: String
-  var id: UUID { key }
-}
-
 private struct DecisionQuestionDraft: Identifiable {
   let key = UUID()
   var idText: String
@@ -34,10 +25,11 @@ private struct DecisionQuestionDraft: Identifiable {
 
   @State private var enabled = false
   @State private var instructions = ""
-  @State private var probabilityPercent = 70
+  @State private var probabilityPercent = 80
   @State private var reactions: [DecisionReactionDraft] = []
   @State private var questions: [DecisionQuestionDraft] = []
   @State private var saving = false
+  @State private var acknowledgedPolicy: ChatValue?
   @State private var problem: String?
   @State private var notice: String?
 
@@ -50,7 +42,7 @@ private struct DecisionQuestionDraft: Identifiable {
     if case .number(let prob) = policy["minimumProbability"] {
       probabilityPercent = max(0, min(100, Int((prob * 100).rounded())))
     } else {
-      probabilityPercent = 70
+      probabilityPercent = 80
     }
     reactions = policy["reactions"].items.map {
       DecisionReactionDraft(emoji: $0["emoji"].text, description: $0["description"].text)
@@ -64,7 +56,8 @@ private struct DecisionQuestionDraft: Identifiable {
             idText: opt["id"].text,
             description: opt["description"].text,
             followUpAgentID: opt["followUp"]["agentId"].text,
-            followUpInstructions: opt["followUp"]["instructions"].text
+            followUpInstructions: opt["followUp"]["instructions"].text,
+            followUpPrincipalID: opt["followUp"]["principalUserId"].text
           )
         }
       )
@@ -83,10 +76,10 @@ private struct DecisionQuestionDraft: Identifiable {
 
   private func buildPayload() -> (payload: [String: Any]?, error: String?) {
     let trimmedInstructions = instructions.trimmingCharacters(in: .whitespacesAndNewlines)
-    if trimmedInstructions.isEmpty && (enabled || !reactions.isEmpty || !questions.isEmpty) {
+    if trimmedInstructions.isEmpty {
       return (nil, L("Enter channel guidance before saving."))
     }
-    if trimmedInstructions.count > 4000 {
+    if trimmedInstructions.utf16.count > 4000 {
       return (nil, L("Channel guidance must be 4000 characters or fewer."))
     }
     var seenEmojis = Set<String>()
@@ -132,15 +125,13 @@ private struct DecisionQuestionDraft: Identifiable {
           return (nil, L("Each outcome needs a description."))
         }
         var optionObj: [String: Any] = ["id": oid, "description": oDesc]
-        let agentID = opt.followUpAgentID.trimmingCharacters(in: .whitespacesAndNewlines)
-        if agentID.isEmpty {
-          hasNoFollowUp = true
-        } else {
-          let fInst = opt.followUpInstructions.trimmingCharacters(in: .whitespacesAndNewlines)
-          if fInst.isEmpty || fInst.count > 4000 {
+        if let work = opt.followUp {
+          guard let instructions = work["instructions"], !instructions.isEmpty, instructions.utf16.count <= 4000 else {
             return (nil, L("Follow-up work requires instructions for the chosen agent."))
           }
-          optionObj["followUp"] = ["agentId": agentID, "instructions": fInst]
+          optionObj["followUp"] = work
+        } else {
+          hasNoFollowUp = true
         }
         serializedOptions.append(optionObj)
       }
@@ -164,56 +155,33 @@ private struct DecisionQuestionDraft: Identifiable {
     return (payload, nil)
   }
 
-  private func serializeStoredQuestions(_ items: [ChatValue]) -> [[String: Any]] {
-    items.map { q in
-      let opts: [[String: Any]] = q["options"].items.map { opt in
-        var obj: [String: Any] = ["id": opt["id"].text, "description": opt["description"].text]
-        let agent = opt["followUp"]["agentId"].text
-        if !agent.isEmpty {
-          obj["followUp"] = ["agentId": agent, "instructions": opt["followUp"]["instructions"].text]
-        }
-        return obj
-      }
-      return ["id": q["id"].text, "instructions": q["instructions"].text, "options": opts]
-    }
-  }
-
   @MainActor private func toggleEnabled(_ next: Bool) {
     guard canManage, !saving else { return }
-    enabled = next
-    saving = true
-    problem = nil
     notice = nil
-    Task {
-      defer { saving = false }
-      let stored = channel["decisionPolicy"]
-      let payload: [String: Any] = [
-        "version": 1,
-        "enabled": next,
-        "instructions": stored["instructions"].text,
-        "minimumProbability": Double(probabilityPercent) / 100.0,
-        "reactions": stored["reactions"].items.map { ["emoji": $0["emoji"].text, "description": $0["description"].text] },
-        "questions": serializeStoredQuestions(stored["questions"].items),
-      ]
-      do {
-        let fresh = try await api.get("/api/v1/messaging/channels/" + channel.id, "PATCH", ["decisionPolicy": payload])
-        onChannelUpdated(fresh)
-        notice = L("Saved")
-      } catch {
-        enabled = stored["enabled"].yes
-        problem = error.localizedDescription
-      }
+    let stored = channel["decisionPolicy"]
+    guard let policy = stored.switchingChannelPolicy(to: next, firstGuidance: instructions) else {
+      problem = instructions.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        ? L("Enter channel guidance before saving.") : L("Channel guidance must be 4000 characters or fewer.")
+      return
     }
+    enabled = next
+    acknowledgedPolicy = policy
+    submit(policy.json, restoring: stored["enabled"].yes)
   }
 
   @MainActor private func saveAll() {
     guard canManage, !saving else { return }
+    notice = nil
     let (payload, validationError) = buildPayload()
     if let validationError {
       problem = validationError
       return
     }
     guard let payload else { return }
+    submit(payload)
+  }
+
+  @MainActor private func submit(_ payload: Any, restoring previous: Bool? = nil) {
     saving = true
     problem = nil
     notice = nil
@@ -221,9 +189,12 @@ private struct DecisionQuestionDraft: Identifiable {
       defer { saving = false }
       do {
         let fresh = try await api.get("/api/v1/messaging/channels/" + channel.id, "PATCH", ["decisionPolicy": payload])
+        acknowledgedPolicy = fresh["decisionPolicy"]
         onChannelUpdated(fresh)
         notice = L("Saved")
       } catch {
+        acknowledgedPolicy = nil
+        if let previous { enabled = previous }
         problem = error.localizedDescription
       }
     }
@@ -402,6 +373,12 @@ private struct DecisionQuestionDraft: Identifiable {
     .background(palette.surface)
     .listRowSeparatorTint(palette.divider)
     .onAppear { loadFromChannel() }
-    .onChange(of: channel) { _, _ in loadFromChannel() }
+    .onChange(of: channel) { before, fresh in
+      let ownSave = fresh["decisionPolicy"] == acknowledgedPolicy
+      acknowledgedPolicy = nil
+      if before.id != fresh.id || !canManage || (!ownSave && before["decisionPolicy"] != fresh["decisionPolicy"]) {
+        loadFromChannel()
+      }
+    }
   }
 }

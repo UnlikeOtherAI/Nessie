@@ -174,7 +174,7 @@
       "Para cada resultado, defina a <strong>Próxima ação</strong> como <strong>Sem mais trabalho</strong> ou como pedido a um agente, e descreva o <strong>Trabalho para o agente</strong>. Pelo menos um resultado de cada decisão tem de não fazer nada. O canal precisa de um agente antes de lhe poder pedir algo."
     ],
     "after": [
-      "As definições são guardadas à medida que as altera. Desligar o Jev mantém as suas escolhas para mais tarde. O trabalho de seguimento corre com o acesso da pessoa que guardou as definições por último, as aprovações continuam a aplicar-se, e para quando essa pessoa perder o acesso. O seu Assistente Pessoal também pode ler e alterar estas definições por si."
+      "Na Web, as alterações são guardadas automaticamente. No telemóvel, introduza primeiro as orientações e toque em Guardar depois de editar. Desligar o Jev mantém as suas escolhas para mais tarde. O trabalho de seguimento corre com o acesso da pessoa que guardou as definições por último, as aprovações continuam a aplicar-se, e para quando essa pessoa perder o acesso. O seu Assistente Pessoal também pode ler e alterar estas definições por si."
     ]
   },
   "automations": {

@@ -174,7 +174,7 @@
       "Za svaki ishod postavite <strong>Sljedeća radnja</strong> na <strong>Nema daljnjeg posla</strong> ili zamolite agenta, i opišite <strong>Posao za agenta</strong>. Barem jedan ishod svake odluke ne smije ništa raditi. Kanal treba agenta prije nego ga možete zamoliti."
     ],
     "after": [
-      "Postavke se spremaju čim ih promijenite. Isključivanje Jeva čuva vaše odabire za kasnije. Daljnji posao izvodi se s pristupom osobe koja je zadnja spremila postavke, odobrenja i dalje vrijede, a zaustavlja se ako ta osoba izgubi pristup. Vaš osobni asistent također može čitati i mijenjati ove postavke umjesto vas."
+      "Na webu se promjene spremaju automatski. Na mobilnom uređaju najprije unesite upute i nakon uređivanja dodirnite Spremi. Isključivanje Jeva čuva vaše odabire za kasnije. Daljnji posao izvodi se s pristupom osobe koja je zadnja spremila postavke, odobrenja i dalje vrijede, a zaustavlja se ako ta osoba izgubi pristup. Vaš osobni asistent također može čitati i mijenjati ove postavke umjesto vas."
     ]
   },
   "automations": {

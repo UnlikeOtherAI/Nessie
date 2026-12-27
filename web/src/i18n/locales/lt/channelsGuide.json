@@ -174,7 +174,7 @@
       "Kiekvienai baigčiai nustatykite <strong>Kitas veiksmas</strong> į <strong>Jokio tolesnio darbo</strong> arba paprašykite agento, ir aprašykite <strong>Darbą agentui</strong>. Bent viena kiekvieno sprendimo baigtis turi nieko nedaryti. Prieš prašydami agento, kanale jis turi būti."
     ],
     "after": [
-      "Nustatymai išsaugomi, kai juos keičiate. Išjungus Jev, jūsų pasirinkimai išsaugomi vėlesniam laikui. Tolesnis darbas vykdomas su prieiga žmogaus, kuris paskutinis išsaugojo nustatymus, patvirtinimai vis tiek galioja, o jam netekus prieigos darbas sustoja. Jūsų Asmeninis asistentas taip pat gali skaityti ir keisti šiuos nustatymus jūsų vardu."
+      "Žiniatinklio versijoje pakeitimai įrašomi automatiškai. Mobiliajame įrenginyje pirmiausia įveskite nurodymus, o baigę redaguoti bakstelėkite „Išsaugoti“. Išjungus Jev, jūsų pasirinkimai išsaugomi vėlesniam laikui. Tolesnis darbas vykdomas su prieiga žmogaus, kuris paskutinis išsaugojo nustatymus, patvirtinimai vis tiek galioja, o jam netekus prieigos darbas sustoja. Jūsų Asmeninis asistentas taip pat gali skaityti ir keisti šiuos nustatymus jūsų vardu."
     ]
   },
   "automations": {

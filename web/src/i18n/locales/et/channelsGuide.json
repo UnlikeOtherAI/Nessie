@@ -174,7 +174,7 @@
       "Iga tulemuse jaoks määra <strong>Järgmine tegevus</strong> väärtuseks <strong>Rohkem tööd pole</strong> või palu agendil, ja kirjelda <strong>Agendi töö</strong>. Vähemalt üks iga otsuse tulemus peab midagi mitte tegema. Enne kui agendi paluda saad, peab kanalil olema agent."
     ],
     "after": [
-      "Seaded salvestuvad, kui neid muudad. Jevi väljalülitamine jätab sinu valikud alles. Järelkontakti töö töötab selle inimese õigustega, kes seadeid viimati salvestas, kinnitused kehtivad endiselt ning töö peatub, kui see inimene kaotab ligipääsu. Sinu isiklik assistent saab neid seadeid samuti lugeda ja sinu eest muuta."
+      "Veebis salvestuvad muudatused automaatselt. Mobiilirakenduses sisesta esmalt juhised ja puuduta pärast muutmist nuppu Salvesta. Jevi väljalülitamine jätab sinu valikud alles. Järelkontakti töö töötab selle inimese õigustega, kes seadeid viimati salvestas, kinnitused kehtivad endiselt ning töö peatub, kui see inimene kaotab ligipääsu. Sinu isiklik assistent saab neid seadeid samuti lugeda ja sinu eest muuta."
     ]
   },
   "automations": {

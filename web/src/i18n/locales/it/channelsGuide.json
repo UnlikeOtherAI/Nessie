@@ -174,7 +174,7 @@
       "Per ogni esito, imposta <strong>Azione successiva</strong> su <strong>Nessuna attività successiva</strong> oppure chiedi a un agente, e descrivi l’<strong>Attività per l’agente</strong>. Almeno un esito di ogni decisione non deve fare nulla. Il canale deve avere un agente prima che tu possa chiederne uno."
     ],
     "after": [
-      "Le impostazioni si salvano man mano che le cambi. Spegnere Jev conserva le tue scelte per dopo. Le attività di follow-up vengono eseguite con l’accesso della persona che ha salvato le impostazioni per ultima, le approvazioni restano valide, e si fermano se quella persona perde l’accesso. Anche il tuo Assistente personale può leggere e cambiare queste impostazioni per te."
+      "Sul web le modifiche si salvano automaticamente. Sul cellulare, inserisci prima le istruzioni e tocca Salva quando hai finito di modificare. Spegnere Jev conserva le tue scelte per dopo. Le attività di follow-up vengono eseguite con l’accesso della persona che ha salvato le impostazioni per ultima, le approvazioni restano valide, e si fermano se quella persona perde l’accesso. Anche il tuo Assistente personale può leggere e cambiare queste impostazioni per te."
     ]
   },
   "automations": {

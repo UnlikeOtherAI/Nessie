@@ -174,7 +174,7 @@
       "Dla każdego wyniku ustaw <strong>Następne działanie</strong> na <strong>Brak dalszych zadań</strong> albo na zlecenie agentowi, i opisz <strong>Zadanie dla agenta</strong>. Co najmniej jeden wynik każdej decyzji musi nic nie robić. Kanał potrzebuje agenta, zanim będzie można go o coś poprosić."
     ],
     "after": [
-      "Ustawienia zapisują się w miarę zmian. Wyłączenie Jev zachowuje Twoje wybory na później. Dalsze zadania działają z uprawnieniami osoby, która ostatnio zapisała ustawienia; zatwierdzenia nadal obowiązują, a zadanie zatrzymuje się, jeśli ta osoba straci dostęp. Twój osobisty asystent może też odczytywać i zmieniać te ustawienia za Ciebie."
+      "W wersji internetowej zmiany zapisują się automatycznie. Na urządzeniu mobilnym najpierw wpisz wskazówki, a po zakończeniu edycji stuknij Zapisz. Wyłączenie Jev zachowuje Twoje wybory na później. Dalsze zadania działają z uprawnieniami osoby, która ostatnio zapisała ustawienia; zatwierdzenia nadal obowiązują, a zadanie zatrzymuje się, jeśli ta osoba straci dostęp. Twój osobisty asystent może też odczytywać i zmieniać te ustawienia za Ciebie."
     ]
   },
   "automations": {

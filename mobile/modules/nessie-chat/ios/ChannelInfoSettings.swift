@@ -7,6 +7,44 @@ extension ChatValue {
     fields["muted"] = saved["muted"]
     return .object(fields)
   }
+
+  /// An immediate switch must not submit a half-edited confidence, outcome or follow-up.
+  /// A room with no policy needs guidance before its first switch can be saved.
+  func switchingChannelPolicy(to enabled: Bool, firstGuidance: String) -> ChatValue? {
+    if case .object(var fields) = self {
+      fields["enabled"] = .flag(enabled)
+      return .object(fields)
+    }
+    let guidance = firstGuidance.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !guidance.isEmpty, guidance.utf16.count <= 4000 else { return nil }
+    return .object([
+      "version": .number(1), "enabled": .flag(enabled), "instructions": .string(guidance),
+      "minimumProbability": .number(0.8), "reactions": .array([]), "questions": .array([]),
+    ])
+  }
+}
+
+struct DecisionOptionDraft: Identifiable {
+  let id = UUID()
+  var idText: String
+  var description: String
+  var followUpAgentID: String {
+    didSet {
+      if oldValue != followUpAgentID { followUpPrincipalID = "" }
+    }
+  }
+  var followUpInstructions: String
+  var followUpPrincipalID = ""
+
+  var followUp: [String: String]? {
+    guard !followUpAgentID.isEmpty else { return nil }
+    var task = [
+      "agentId": followUpAgentID,
+      "instructions": followUpInstructions.trimmingCharacters(in: .whitespacesAndNewlines),
+    ]
+    if !followUpPrincipalID.isEmpty { task["principalUserId"] = followUpPrincipalID }
+    return task
+  }
 }
 
 /// A refresh can replace untouched fields. A save can also replace submitted text, unless edited since.

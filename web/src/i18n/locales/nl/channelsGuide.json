@@ -174,7 +174,7 @@
       "Stel bij elke uitkomst <strong>Volgende actie</strong> in op <strong>Geen verder werk</strong> of op het vragen aan een agent, en beschrijf het <strong>Werk voor de agent</strong>. Minstens één uitkomst van elke beslissing moet niets doen. Het kanaal heeft een agent nodig voordat je er een kunt vragen."
     ],
     "after": [
-      "Instellingen worden opgeslagen terwijl je ze wijzigt. Als je Jev uitzet, blijven je keuzes bewaard voor later. Vervolgwerk loopt met de toegang van de persoon die de instellingen het laatst heeft opgeslagen, goedkeuringen blijven gelden, en het stopt als die persoon de toegang verliest. Je persoonlijke assistent kan deze instellingen ook voor jou lezen en wijzigen."
+      "Op het web worden wijzigingen automatisch opgeslagen. Voer op je mobiel eerst de instructies in en tik na het bewerken op Opslaan. Als je Jev uitzet, blijven je keuzes bewaard voor later. Vervolgwerk loopt met de toegang van de persoon die de instellingen het laatst heeft opgeslagen, goedkeuringen blijven gelden, en het stopt als die persoon de toegang verliest. Je persoonlijke assistent kan deze instellingen ook voor jou lezen en wijzigen."
     ]
   },
   "automations": {

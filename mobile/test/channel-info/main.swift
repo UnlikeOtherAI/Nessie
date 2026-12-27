@@ -35,3 +35,32 @@ draft = submitted
 draft.accept(saved, replacing: submitted)
 precondition(draft == ChannelInfoDraft(saved))
 precondition(draft.changes(from: saved, normalizedLabel: "ux").isEmpty)
+
+// A switch needs guidance on first use, and must not save any unsubmitted edits later.
+precondition(ChatValue.null.switchingChannelPolicy(to: true, firstGuidance: "  ") == nil)
+let longGuidance = String(repeating: "🌎", count: 2001)
+precondition(ChatValue.null.switchingChannelPolicy(to: true, firstGuidance: longGuidance) == nil)
+let first = ChatValue.null.switchingChannelPolicy(to: true, firstGuidance: "  Pozor na termíny  ")
+precondition(first?["instructions"].text == "Pozor na termíny")
+precondition(first?["minimumProbability"] == .number(0.8))
+precondition(first?["enabled"].yes == true)
+let work = ChatValue.object([
+  "agentId": .string("assistant"), "principalUserId": .string("taylor"), "instructions": .string("Review"),
+])
+let policy = ChatValue.object([
+  "enabled": .flag(false), "minimumProbability": .number(0.815), "instructions": .string("Stored guidance"),
+  "questions": .array([.object(["options": .array([.object(["followUp": work])])])]),
+])
+let switched = policy.switchingChannelPolicy(to: true, firstGuidance: "Draft edits")
+precondition(switched?["enabled"].yes == true)
+precondition(switched?.switchingChannelPolicy(to: false, firstGuidance: "Draft edits") == policy)
+var option = DecisionOptionDraft(
+  idText: "review", description: "Review a draft", followUpAgentID: "assistant",
+  followUpInstructions: "  Review  ", followUpPrincipalID: "taylor"
+)
+option.description = "Updated"
+precondition(option.followUp?["principalUserId"] == "taylor" && option.followUp?["instructions"] == "Review")
+option.followUpAgentID = "sales"
+precondition(option.followUp?["agentId"] == "sales" && option.followUp?["principalUserId"] == nil)
+option.followUpAgentID = ""
+precondition(option.followUp == nil)

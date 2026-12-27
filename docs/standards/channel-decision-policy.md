@@ -17,9 +17,17 @@ The Personal Assistant reads it through `channel_list` with `channelId` and edit
 the same policy through `channel_update`. Both writes call
 `@nessie/team-admin` `updateChannel`, as does `PATCH /api/v1/messaging/channels/:channelId`.
 
+On mobile, enter guidance before first use and tap Save to submit the editor.
+On iOS, switching Jev immediately updates only `enabled` on an existing
+policy. With no policy, the switch requires guidance and starts at 80%
+confidence with no custom reactions or decisions. Other draft changes stay
+in the editor for Save. Both native editors retain the assigned
+`principalUserId` on a follow-up until its agent changes. The API still
+checks the exact participant and the caller on every write.
+
 `Channel.decisionPolicy` is nullable JSON validated by
 `ChannelDecisionPolicySchema`. Null means no configured policy. The starter
-policy is disabled, uses a minimum probability of 0.8, and offers four
+policy on the web is disabled, uses a minimum probability of 0.8, and offers four
 acknowledgment reactions. A policy contains channel instructions, reaction
 descriptions, and up to eight custom questions. Each question has two to
 sixteen named options; at least one option must do nothing. A chosen option

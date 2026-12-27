@@ -174,7 +174,7 @@
       "Aseta jokaiselle lopputulokselle <strong>Seuraava toimi</strong> arvoon <strong>Ei enää työtä</strong> tai pyydä agenttia, ja kuvaa <strong>Työ agentille</strong>. Vähintään yhden jokaisen päätöksen lopputuloksen pitää tehdä ei mitään. Kanavassa on oltava agentti, ennen kuin voit pyytää sitä."
     ],
     "after": [
-      "Asetukset tallentuvat, kun muutat niitä. Jevin kytkeminen pois säilyttää valintasi myöhempää käyttöä varten. Seurantatyö toimii sen henkilön oikeuksilla, joka tallensi asetukset viimeksi, hyväksynnät ovat voimassa edelleen, ja työ pysähtyy, jos tuo henkilö menettää pääsyn. Henkilökohtainen avustajasi voi myös lukea ja muuttaa näitä asetuksia puolestasi."
+      "Verkkoversiossa muutokset tallentuvat automaattisesti. Kirjoita mobiilisovelluksessa ensin ohjeet ja napauta muokkauksen jälkeen Tallenna. Jevin kytkeminen pois säilyttää valintasi myöhempää käyttöä varten. Seurantatyö toimii sen henkilön oikeuksilla, joka tallensi asetukset viimeksi, hyväksynnät ovat voimassa edelleen, ja työ pysähtyy, jos tuo henkilö menettää pääsyn. Henkilökohtainen avustajasi voi myös lukea ja muuttaa näitä asetuksia puolestasi."
     ]
   },
   "automations": {

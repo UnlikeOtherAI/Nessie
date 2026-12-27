@@ -174,7 +174,7 @@
       "För varje utfall, ställ in <strong>Nästa åtgärd</strong> till <strong>Inget mer arbete</strong> eller låt en agent göra något, och beskriv <strong>Arbete för agenten</strong>. Minst ett utfall i varje beslut måste inte göra något. Kanalen behöver en agent innan du kan be en om något."
     ],
     "after": [
-      "Inställningarna sparas när du ändrar dem. Om du stänger av Jev sparas dina val till senare. Uppföljningsarbete körs med åtkomsten för den person som senast sparade inställningarna, godkännanden gäller fortfarande, och det stoppas om den personen förlorar åtkomsten. Din personliga assistent kan också läsa och ändra dessa inställningar åt dig."
+      "På webben sparas ändringar automatiskt. På mobilen anger du först anvisningarna och trycker på Spara när du har redigerat klart. Om du stänger av Jev sparas dina val till senare. Uppföljningsarbete körs med åtkomsten för den person som senast sparade inställningarna, godkännanden gäller fortfarande, och det stoppas om den personen förlorar åtkomsten. Din personliga assistent kan också läsa och ändra dessa inställningar åt dig."
     ]
   },
   "automations": {

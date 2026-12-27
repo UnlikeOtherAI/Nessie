@@ -174,7 +174,7 @@
       "For hvert udfald sætter du <strong>Næste handling</strong> til <strong>Ingen videre arbejde</strong> eller til at bede en agent om noget, og beskriver <strong>Arbejde til agenten</strong>. Mindst ét udfald i hver beslutning skal ikke gøre noget. Kanalen skal have en agent, før du kan bede om en."
     ],
     "after": [
-      "Indstillinger gemmes, mens du ændrer dem. Slår du Jev fra, gemmer den dine valg til senere. Opfølgningsarbejde kører med adgangen for den person, der sidst gemte indstillingerne, godkendelser gælder stadig, og det stopper, hvis den person mister adgangen. Din personlige assistent kan også læse og ændre disse indstillinger for dig."
+      "På nettet gemmes ændringer automatisk. På mobilen skal du først skrive vejledningen og trykke på Gem efter redigering. Slår du Jev fra, gemmer den dine valg til senere. Opfølgningsarbejde kører med adgangen for den person, der sidst gemte indstillingerne, godkendelser gælder stadig, og det stopper, hvis den person mister adgangen. Din personlige assistent kan også læse og ændre disse indstillinger for dig."
     ]
   },
   "automations": {
