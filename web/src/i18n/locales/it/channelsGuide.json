@@ -106,7 +106,7 @@
     "items": [
       "Scegli una persona per una conversazione one-to-one, più persone per un gruppo, oppure nessuno per una nota a te stesso.",
       "Le persone in un messaggio diretto restano le stesse. Per coinvolgerne altre, avvia un canale.",
-      "Un proprietario o amministratore dell’organizzazione può avviare una conversazione che mette insieme agenti e altre persone. Chiunque può scrivere in privato a un agente condiviso che può usare, o al proprio assistente. Se il nome di un agente cambia, nella chat diretta vedrai il nuovo nome. I titoli che hai scelto restano invariati.",
+      "Un proprietario o amministratore dell’organizzazione può avviare una conversazione che mette insieme agenti e altre persone. Chiunque può scrivere in privato a un agente condiviso che può usare, o al proprio assistente. Se il nome di un agente cambia, nella chat diretta e nei relativi dettagli vedrai il nuovo nome. I titoli che hai scelto restano invariati.",
       "Nei <strong>Dettagli</strong> di un messaggio diretto ci sono <strong>Generale</strong>, <strong>Persone</strong> e <strong>Notifiche</strong>. Per dargli un nome diverso, vedi <agentChat>lavorare con gli agenti</agentChat>."
     ]
   },

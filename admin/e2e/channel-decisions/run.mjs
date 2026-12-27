@@ -279,6 +279,29 @@ try {
   await page.getByText('Only members of this channel, or an organisation owner or admin, can change how its agents respond.').waitFor()
   assert.equal(await enable.isDisabled(), true, 'a viewer cannot change the decisions')
   assert.equal(await page.getByRole('button', { name: 'Save', exact: true }).count(), 0)
+
+  // A generated direct room still carries the name from before the agent was renamed.
+  await chooseSection('General')
+  const beforeNames = await writeCount(page)
+  await page.evaluate(() => window.__channelDecisionsFixture.refresh({
+    type: 'dm', visibility: 'private', label: 'Old name', slug: null,
+  }))
+  const expectRoomName = async (name, previous) => {
+    await details.getByRole('tabpanel').getByText(name, { exact: true }).waitFor()
+    assert.equal(await details.getByText(previous, { exact: true }).count(), 0)
+  }
+  await expectRoomName('Decision keeper', 'Old name')
+  await page.setViewportSize({ width: 1100, height: 900 })
+  await page.locator('[data-testid="conversation-details"][data-layout="split"]').waitFor()
+  await expectRoomName('Decision keeper', 'Old name')
+  assert.equal(await details.getByText('Decision keeper', { exact: true }).count(), 2, 'the header matches General')
+  await page.evaluate(() => window.__channelDecisionsFixture.refresh({ label: 'Briefs', slug: 'briefs' }))
+  await expectRoomName('Briefs', 'Decision keeper')
+  await page.evaluate(() => window.__channelDecisionsFixture.refresh({
+    label: 'Working group', slug: null, isGroupDm: true,
+  }))
+  await expectRoomName('Working group', 'Decision keeper')
+  assert.equal(await writeCount(page), beforeNames)
   assert.deepEqual(errors, [], 'the settings flow must not throw browser errors')
   console.log(`Channel decision settings passed. Screenshots: ${screenshots}`)
 } catch (error) {

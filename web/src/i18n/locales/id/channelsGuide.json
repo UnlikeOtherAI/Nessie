@@ -106,7 +106,7 @@
     "items": [
       "Pilih satu orang untuk percakapan satu lawan satu, beberapa orang untuk grup, atau tidak ada untuk catatan kepada diri sendiri.",
       "Orang dalam pesan langsung tetap sama. Untuk mengajak lebih banyak orang, mulailah sebuah kanal.",
-      "Pemilik atau admin organisasi dapat memulai percakapan yang mempertemukan agen dengan orang lain. Siapa pun dapat menulis satu lawan satu kepada agen bersama yang boleh mereka gunakan, atau kepada asisten pribadi mereka. Jika nama agen berubah, nama baru muncul di percakapan langsung. Judul yang Anda pilih tetap sama.",
+      "Pemilik atau admin organisasi dapat memulai percakapan yang mempertemukan agen dengan orang lain. Siapa pun dapat menulis satu lawan satu kepada agen bersama yang boleh mereka gunakan, atau kepada asisten pribadi mereka. Jika nama agen berubah, nama baru muncul di percakapan langsung dan di detailnya. Judul yang Anda pilih tetap sama.",
       "<strong>Detail</strong> pesan langsung memiliki <strong>Umum</strong>, <strong>Orang</strong> dan <strong>Pemberitahuan</strong>. Untuk memberinya nama lain, lihat <agentChat>bekerja dengan agen</agentChat>."
     ]
   },

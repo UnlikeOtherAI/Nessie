@@ -41,6 +41,10 @@ const directAgentName = (
   return agent?.name.trim() || null
 }
 
+/** A room rename writes a slug. An automatically named DM still carries its creation-time label. */
+export const channelRoomLabel = (channel: ChannelRecord, agent?: AgentNameSource | null): string =>
+  channel.slug ? channel.label : directAgentName(channel, agent) ?? channel.label
+
 export const channelComposerPlaceholder = ({
   channel, conversationAgent, threadAgent, personalAssistant, users, viewer, t,
 }: {
@@ -89,10 +93,7 @@ export const resolveChannelRoomTitle = ({
   }
   const liveDmLabel = resolveUserDmLabel(activeChannel, channelUsers, viewerUser)
   if (liveDmLabel) return liveDmLabel
-  // A manual room rename writes a slug. A provisioned DM has only its original label.
-  const agentName = directAgentName(activeChannel, conversationAgent)
-  if (agentName && !activeChannel?.slug) return agentName
-  return activeChannel?.label ?? t('header.channels')
+  return activeChannel ? channelRoomLabel(activeChannel, conversationAgent) : t('header.channels')
 }
 
 const isAgentOnlyConversation = ({

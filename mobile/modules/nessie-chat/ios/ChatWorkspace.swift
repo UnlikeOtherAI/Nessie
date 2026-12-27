@@ -66,6 +66,11 @@ struct ChatDirectory {
     ConversationRules.agent(in: channel, roster: agents, assistant: assistant)
   }
 
+  func roomLabel(for channel: ChatValue) -> String {
+    if channel["systemChannelType"].text.isEmpty, !channel["slug"].text.isEmpty { return channel.label }
+    return agent(for: channel)?.label ?? channel.label
+  }
+
   func transcript(at path: String) -> (thread: String, root: String?)? {
     let parts = ChatPath.parts(path)
     guard parts.count >= 2, parts[0] == "channels", let room = channels.first(where: { $0.id == parts[1] })

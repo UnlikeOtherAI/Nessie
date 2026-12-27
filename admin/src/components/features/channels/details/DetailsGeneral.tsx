@@ -49,6 +49,7 @@ type DetailsGeneralProps = {
   agentTools: readonly ChatTool[]
   channel: ChannelRecord
   currentUserId: string
+  label: string
   onOpenFiles: () => void
   onOpenTool: (tool: ChatToolId) => void
   peopleCount: number
@@ -70,6 +71,7 @@ export const DetailsGeneral = ({
   agentTools,
   channel,
   currentUserId,
+  label,
   onOpenFiles,
   onOpenTool,
   peopleCount,
@@ -90,12 +92,12 @@ export const DetailsGeneral = ({
           color="var(--accent)"
           fallback={{ kind: 'icon', icon: <GroupConversationMark /> }}
           imageUrl={null}
-          label={channel.label}
+          label={label}
           size={48}
         />
         <div className="min-w-0">
           <p className="truncate text-base font-semibold text-[color:var(--tx)]">
-            {room ? `#${channel.label}` : channel.label}
+            {room ? `#${label}` : label}
           </p>
           <p className="text-xs text-[color:var(--tx3)]">{kindLine(channel, peopleCount, agentCount, t)}</p>
         </div>

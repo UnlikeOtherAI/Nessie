@@ -106,7 +106,7 @@
     "items": [
       "Vælg én person til en samtale mellem to, flere personer til en gruppe, eller ingen til en note til dig selv.",
       "Personerne i en direkte besked forbliver de samme. For at få flere med starter du en kanal.",
-      "En organisationsejer eller -administrator kan starte en samtale, der samler agenter med andre personer. Alle kan skrive én-til-én til en delt agent, de må bruge, eller til deres egen assistent. Hvis agenten skifter navn, vises det nye navn i den direkte chat. Dine egne titler bevares.",
+      "En organisationsejer eller -administrator kan starte en samtale, der samler agenter med andre personer. Alle kan skrive én-til-én til en delt agent, de må bruge, eller til deres egen assistent. Hvis agenten skifter navn, vises det nye navn i den direkte chat og i oplysningerne om chatten. Dine egne titler bevares.",
       "Under en direkte beskeds <strong>Detaljer</strong> findes <strong>Generelt</strong>, <strong>Personer</strong> og <strong>Underretninger</strong>. For at give den et andet navn, se <agentChat>at arbejde med agenter</agentChat>."
     ]
   },

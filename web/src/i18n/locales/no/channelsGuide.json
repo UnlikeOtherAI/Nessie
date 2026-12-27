@@ -106,7 +106,7 @@
     "items": [
       "Velg én person for en samtale mellom to, flere personer for en gruppe, eller ingen for en notis til deg selv.",
       "Personene i en direktemelding forblir de samme. For å få flere med, start en kanal.",
-      "En eier eller administrator i organisasjonen kan starte en samtale som samler agenter og andre personer. Alle kan skrive til én og én til en delt agent de kan bruke, eller til sin egen assistent. Hvis agenten endrer navn, ser du det nye navnet i den direkte samtalen. Titlene du har valgt, beholdes.",
+      "En eier eller administrator i organisasjonen kan starte en samtale som samler agenter og andre personer. Alle kan skrive til én og én til en delt agent de kan bruke, eller til sin egen assistent. Hvis agenten endrer navn, ser du det nye navnet i den direkte samtalen og i samtaledetaljene. Titlene du har valgt, beholdes.",
       "Under <strong>Detaljer</strong> for en direktemelding finner du <strong>Generelt</strong>, <strong>Personer</strong> og <strong>Varsler</strong>. For å gi den et annet navn, se <agentChat>arbeid med agenter</agentChat>."
     ]
   },
