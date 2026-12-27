@@ -1,5 +1,5 @@
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
-import { KnowledgePageSummarySchema } from '@nessie/schemas'
+import { KnowledgePageSummarySchema, KnowledgeSpaceResponseSchema } from '@nessie/schemas'
 import { createPageTools } from '@nessie/site-agent-browser'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
@@ -28,11 +28,15 @@ let refused = params.get('state') === 'error'
 let releaseEnsure: (() => void) | undefined
 const ensureReady = params.get('state') === 'pending'
   ? new Promise<void>(resolve => { releaseEnsure = resolve }) : Promise.resolve()
-const space = {
+const space = KnowledgeSpaceResponseSchema.parse({
   id: spaceId, name: 'Email decisions', projectId, metadata: { projectDocuments: true },
   canWrite: params.get('state') !== 'readonly', canManageAccess: false,
   memberAgentIds: [], memberUserIds: [], ownerAgentId: null, visibility: 'project',
-} as unknown as KnowledgeSpaceRecord
+  organizationId: projectId, teamId: projectId, description: null, writeRestricted: false,
+  createdAt: '2026-10-13T12:00:00Z', updatedAt: '2026-10-13T12:00:00Z',
+  sensitivityTier: 'normal', createdBy: 'fixture-user', deletedAt: null,
+  sourceRef: 'fixture:project-documents', visibilityReason: 'Project readers', policyChainTrace: [],
+} satisfies KnowledgeSpaceRecord)
 const pages: KnowledgePageRecord[] = []
 const reads: string[] = []
 const receipts = new Map<string, { page: KnowledgePageRecord; creation: {
