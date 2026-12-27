@@ -202,7 +202,7 @@
   "labels": {
     "title": "Etiketter",
     "text": [
-      "Etiketter er mærker til at sortere tickets: en butik, en kunde, et team. De hører til tavlen. Tilføj dem fra et ticket, eller under <strong>Tavleindstillinger…</strong> → <strong>Etiketter</strong> med <strong>Ny etiket</strong>, hvor hver kan omdøbes, få ny farve eller slettes. I en sag på nettet kan du skrive en del af navnet for at søge i tavlens etiketter, før du opretter en ny. Hvis en etiket i kladden ikke længere er tilgængelig, skal du fjerne den, før du opretter dit ticket."
+      "Etiketter er mærker til at sortere tickets: en butik, en kunde, et team. De hører til tavlen. Tilføj dem fra et ticket, eller under <strong>Tavleindstillinger…</strong> → <strong>Etiketter</strong> med <strong>Ny etiket</strong>, hvor hver kan omdøbes, få ny farve eller slettes. I en sag på nettet kan du skrive en del af navnet for at søge i tavlens etiketter, før du opretter en ny. Hvis en etiket i kladden ikke længere er tilgængelig, skal du fjerne den, før du opretter dit ticket. Åbn sagens etiketter på telefonen, og skriv navnet på den første etiket."
     ]
   },
   "fields": {

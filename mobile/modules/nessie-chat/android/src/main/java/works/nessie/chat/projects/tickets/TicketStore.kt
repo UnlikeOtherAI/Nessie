@@ -52,6 +52,8 @@ internal class TicketStore(
         private set
     var labels by mutableStateOf(emptyList<JSONObject>())
         internal set
+    private var labelsBoardId by mutableStateOf("")
+    val labelsReady: Boolean get() = boardId.isNotEmpty() && labelsBoardId == boardId
     var types by mutableStateOf(emptyList<JSONObject>())
         private set
     var fields by mutableStateOf(emptyList<JSONObject>())
@@ -298,17 +300,20 @@ internal class TicketStore(
     /** What belongs to the ticket's home board: the labels and the types a ticket on it may wear. */
     suspend fun readBoardVocabulary() {
         failures = failures - setOf("labels", "types")
+        labelsBoardId = ""
         if (boardId.isEmpty()) {
             labels = emptyList()
             types = emptyList()
             return
         }
-        val home = "$projectPath/boards/${segment(boardId)}"
+        val requestedBoard = boardId
+        val home = "$projectPath/boards/${segment(requestedBoard)}"
         val parts = coroutineScope {
             listOf(async { read("$home/labels", "labels") }, async { read("$home/types", "types") }).awaitAll()
         }
-        if (!session.active()) return
+        if (!session.active() || requestedBoard != boardId) return
         labels = parts[0]?.obj("data")?.rows("labels").orEmpty()
+        if (parts[0] != null) labelsBoardId = requestedBoard
         types = parts[1]?.obj("data")?.rows("types").orEmpty()
     }
 

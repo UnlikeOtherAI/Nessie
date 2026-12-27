@@ -202,7 +202,7 @@
   "labels": {
     "title": "Oznake",
     "text": [
-      "Oznake su oznake za razvrstavanje zadataka: trgovina, kupac, tim. Pripadaju ploči. Dodajte ih iz zadatka ili u <strong>Postavke ploče…</strong> → <strong>Oznake</strong> pomoću <strong>Nova oznaka</strong>, gdje se svaka može preimenovati, obojiti ili obrisati. U kartici na webu upišite dio naziva da biste pretražili oznake ploče prije stvaranja nove. Ako oznaka u skici više nije dostupna, uklonite je prije izrade zadatka."
+      "Oznake su oznake za razvrstavanje zadataka: trgovina, kupac, tim. Pripadaju ploči. Dodajte ih iz zadatka ili u <strong>Postavke ploče…</strong> → <strong>Oznake</strong> pomoću <strong>Nova oznaka</strong>, gdje se svaka može preimenovati, obojiti ili obrisati. U kartici na webu upišite dio naziva da biste pretražili oznake ploče prije stvaranja nove. Ako oznaka u skici više nije dostupna, uklonite je prije izrade zadatka. Na mobitelu otvorite oznake zadatka i upišite naziv prve oznake."
     ]
   },
   "fields": {

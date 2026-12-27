@@ -202,7 +202,7 @@
   "labels": {
     "title": "Etiketter",
     "text": [
-      "Etiketter är taggar för att sortera ärenden: en butik, en kund, ett team. De hör till tavlan. Lägg till dem från ett ärende, eller under <strong>Tavlans inställningar…</strong> → <strong>Etiketter</strong> med <strong>Ny etikett</strong>, där var och en kan byta namn, färg eller tas bort. I ett ärende på webben kan du skriva en del av namnet för att söka bland tavlans etiketter innan du skapar en ny. Om en etikett i utkastet inte längre är tillgänglig tar du bort den innan du skapar ärendet."
+      "Etiketter är taggar för att sortera ärenden: en butik, en kund, ett team. De hör till tavlan. Lägg till dem från ett ärende, eller under <strong>Tavlans inställningar…</strong> → <strong>Etiketter</strong> med <strong>Ny etikett</strong>, där var och en kan byta namn, färg eller tas bort. I ett ärende på webben kan du skriva en del av namnet för att söka bland tavlans etiketter innan du skapar en ny. Om en etikett i utkastet inte längre är tillgänglig tar du bort den innan du skapar ärendet. Öppna ärendets etiketter på mobilen och skriv ett namn för att skapa den första etiketten."
     ]
   },
   "fields": {

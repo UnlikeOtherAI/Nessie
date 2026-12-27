@@ -214,6 +214,7 @@ internal suspend fun TicketStore.setStatus(status: String) {
 /** A new label on the ticket's board, in the palette's first colour; its id once it exists. */
 internal suspend fun TicketStore.createLabel(name: String): String? {
     val made = session.post("$projectPath/boards/${segment(boardId)}/labels", JSONObject().put("name", name))
-    readBoardVocabulary()
-    return made.id.ifEmpty { null }
+    if (!session.active() || !labelsReady || made.text("boardId") != boardId || made.id.isEmpty()) return null
+    labels = labels.filterNot { it.id == made.id } + made
+    return made.id
 }

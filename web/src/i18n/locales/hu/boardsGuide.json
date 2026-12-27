@@ -202,7 +202,7 @@
   "labels": {
     "title": "Címkék",
     "text": [
-      "A címkék a jegyek rendezésére szolgáló cimkék: egy üzlet, egy ügyfél, egy csapat. A táblához tartoznak. Jegyről adhatók hozzá, vagy a <strong>Tábla beállításai…</strong> → <strong>Címkék</strong> részben az <strong>Új címke</strong> gombbal, ahol mindegyik átnevezhető, újraszínezhető vagy törölhető. A webes felületen a jegyben írja be a név egy részét, hogy új címke létrehozása előtt kereshessen a tábla címkéi között. Ha egy címke már nem érhető el a piszkozatban, a jegy létrehozása előtt távolítsa el."
+      "A címkék a jegyek rendezésére szolgáló cimkék: egy üzlet, egy ügyfél, egy csapat. A táblához tartoznak. Jegyről adhatók hozzá, vagy a <strong>Tábla beállításai…</strong> → <strong>Címkék</strong> részben az <strong>Új címke</strong> gombbal, ahol mindegyik átnevezhető, újraszínezhető vagy törölhető. A webes felületen a jegyben írja be a név egy részét, hogy új címke létrehozása előtt kereshessen a tábla címkéi között. Ha egy címke már nem érhető el a piszkozatban, a jegy létrehozása előtt távolítsa el. Mobilon nyissa meg a jegy címkéit, és írja be az első címke nevét."
     ]
   },
   "fields": {

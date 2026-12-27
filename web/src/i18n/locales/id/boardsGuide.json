@@ -202,7 +202,7 @@
   "labels": {
     "title": "Label",
     "text": [
-      "Label adalah tag untuk mengurutkan tiket: sebuah toko, seorang pelanggan, sebuah tim. Label dimiliki oleh papan. Tambahkan dari sebuah tiket, atau di <strong>Pengaturan papan…</strong> → <strong>Label</strong> dengan <strong>Label baru</strong>, tempat setiap label dapat diganti namanya, diwarnai ulang, atau dihapus. Di tiket pada aplikasi web, ketik sebagian nama untuk mencari label papan sebelum membuat label baru. Jika label dalam draf tidak lagi tersedia, hapus label tersebut sebelum membuat tiket."
+      "Label adalah tag untuk mengurutkan tiket: sebuah toko, seorang pelanggan, sebuah tim. Label dimiliki oleh papan. Tambahkan dari sebuah tiket, atau di <strong>Pengaturan papan…</strong> → <strong>Label</strong> dengan <strong>Label baru</strong>, tempat setiap label dapat diganti namanya, diwarnai ulang, atau dihapus. Di tiket pada aplikasi web, ketik sebagian nama untuk mencari label papan sebelum membuat label baru. Jika label dalam draf tidak lagi tersedia, hapus label tersebut sebelum membuat tiket. Di ponsel, buka label tiket dan ketik nama label pertama."
     ]
   },
   "fields": {

@@ -202,7 +202,7 @@
   "labels": {
     "title": "Etichete",
     "text": [
-      "Etichetele sunt marcaje pentru sortarea tichetelor: un magazin, un client, o echipă. Ele aparțin panoului. Le adăugați dintr-un tichet sau din <strong>Setările tabloului…</strong> → <strong>Etichete</strong> cu <strong>Etichetă nouă</strong>, unde fiecare poate fi redenumită, recolorată sau ștearsă. Într-un tichet pe web, introduceți o parte din nume pentru a căuta printre etichetele panoului înainte de a crea una nouă. Dacă o etichetă din ciornă nu mai este disponibilă, eliminați-o înainte de a crea tichetul."
+      "Etichetele sunt marcaje pentru sortarea tichetelor: un magazin, un client, o echipă. Ele aparțin panoului. Le adăugați dintr-un tichet sau din <strong>Setările tabloului…</strong> → <strong>Etichete</strong> cu <strong>Etichetă nouă</strong>, unde fiecare poate fi redenumită, recolorată sau ștearsă. Într-un tichet pe web, introduceți o parte din nume pentru a căuta printre etichetele panoului înainte de a crea una nouă. Dacă o etichetă din ciornă nu mai este disponibilă, eliminați-o înainte de a crea tichetul. Pe telefon, deschide etichetele tichetului și scrie numele primei etichete."
     ]
   },
   "fields": {
