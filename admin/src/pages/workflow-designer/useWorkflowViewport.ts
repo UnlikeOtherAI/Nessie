@@ -73,10 +73,11 @@ const isEditable = (target: EventTarget | null): boolean =>
   target instanceof HTMLElement
   && (target.isContentEditable || ['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName))
 
-/** Handles, connections, the controls and the palette own their own presses. */
+/** A step's name is its keyboard button, but still part of the card for dragging and panning. */
 const isPressable = (target: EventTarget | null): boolean =>
   target instanceof Element
-  && !target.closest('[data-workflow-connection], [data-connection-delete-id], [data-workflow-canvas-control], button, a')
+  && !target.closest('[data-workflow-connection], [data-connection-delete-id], [data-workflow-canvas-control], '
+    + 'button:not([data-workflow-step-name]), a')
 
 const isStep = (target: EventTarget | null): boolean =>
   target instanceof Element && target.closest('[data-workflow-node-id]') !== null
@@ -203,6 +204,7 @@ export const useWorkflowViewport = ({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (isEditable(event.target) || event.ctrlKey || event.metaKey || event.altKey) return
       if (event.key === ' ') {
+        if (event.target instanceof Element && event.target.closest('[data-workflow-step-name]')) return
         if (!event.repeat) setSpaceHeld(true)
         event.preventDefault()
         return

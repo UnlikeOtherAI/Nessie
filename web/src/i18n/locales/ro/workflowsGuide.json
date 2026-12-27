@@ -30,7 +30,7 @@
       "Dați-i un nume în câmpul de sus. Dacă ieși înainte de a crea fluxul de lucru, deschide din nou un flux nou în aceeași echipă și în același browser pentru a recupera ciorna.",
       "Adăugați primul pas din pătrățelele din stânga pânzei sau faceți clic dreapta pe pânză. Pe un ecran tactil, apăsați și țineți apăsat. Pentru a începe cu un declanșator, alegeți <strong>Declanșatoare</strong>, apoi selectați tipul de declanșator.",
       "Adăugați pasul următor cu <strong>+</strong> de la ieșirea pasului anterior. Pasul nou este așezat după el și legat.",
-      "Selectați un pas ca să deschideți <strong>Setările pasului</strong>. Dați-i un <strong>Nume</strong> și completați câmpurile pentru tipul lui. Când editezi un pas de decizie, numărul condiției indică rezultatul și butonul de eliminare corespunzător.",
+      "Selectați un pas ca să deschideți <strong>Setările pasului</strong>. Dați-i un <strong>Nume</strong> și completați câmpurile pentru tipul lui. Când editezi un pas de decizie, numărul condiției indică rezultatul și butonul de eliminare corespunzător. Pe web, mergi cu Tab la numele pasului și apasă Enter sau bara de spațiu pentru a-i deschide setările.",
       "Alegeți <strong>Creați fluxul de lucru</strong>. De acum înainte, fluxul se salvează singur pe măsură ce îl schimbați. Când ieși din editor, Nessie trimite modificările în așteptare. Dacă se întrerupe conexiunea în timpul salvării, încearcă din nou să salvezi fără să rulezi fluxul de lucru."
     ],
     "items": [

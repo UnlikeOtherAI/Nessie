@@ -30,7 +30,7 @@
       "Üstteki alana bir ad verin. İş akışını oluşturmadan çıkarsanız taslağınızı geri yüklemek için aynı ekipte ve aynı tarayıcıda yeni bir iş akışını tekrar açın.",
       "Tuvalin solundaki kutucuklardan ilk adımı ekleyin ya da tuvale sağ tıklayın. Dokunmatik ekranda basılı tutun. Bir tetikleyiciyle başlamak için önce <strong>Tetikleyiciler</strong> seçeneğini, ardından tetikleyici türünü seçin.",
       "Önceki adımın çıktısındaki <strong>+</strong> ile sonraki adımı ekleyin. Yeni adım bundan sonra yerleşir ve bağlanır.",
-      "Bir adımı seçerek <strong>Adım ayarları</strong>'nı açın. Ona bir <strong>Ad</strong> verin ve türüne göre alanları doldurun. Bir geçidi düzenlerken koşulun numarasından ilgili sonucu ve kaldırma düğmesini belirleyebilirsiniz.",
+      "Bir adımı seçerek <strong>Adım ayarları</strong>'nı açın. Ona bir <strong>Ad</strong> verin ve türüne göre alanları doldurun. Bir geçidi düzenlerken koşulun numarasından ilgili sonucu ve kaldırma düğmesini belirleyebilirsiniz. Web’de Tab tuşuyla adımın adına gidin ve ayarlarını açmak için Enter veya Boşluk tuşuna basın.",
       "<strong>İş akışı oluştur</strong> seçeneğini seçin. Bundan sonra iş akışı, siz değiştirdikçe kendini kaydeder. Düzenleyiciden çıktığınızda Nessie bekleyen değişiklikleri gönderir. Kaydederken bağlantı kesilirse iş akışını çalıştırmadan yeniden kaydetmeyi deneyebilirsiniz."
     ],
     "items": [

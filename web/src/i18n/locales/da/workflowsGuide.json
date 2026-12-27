@@ -30,7 +30,7 @@
       "Giv den et navn i feltet øverst. Hvis du forlader siden, før du har oprettet arbejdsgangen, kan du hente kladden ved at åbne en ny arbejdsgang igen i samme team og browser.",
       "Tilføj det første trin fra flisene til venstre på lærredet, eller højreklik på lærredet. På en berøringsskærm, tryk og hold. Hvis du vil starte med en trigger, skal du vælge <strong>Triggere</strong> og derefter triggertypen.",
       "Tilføj det næste trin med <strong>+</strong> på det foregående trins output. Det nye trin placeres efter det og forbindes.",
-      "Vælg et trin for at åbne <strong>Trinindstillinger</strong>. Giv det et <strong>Navn</strong>, og udfyld felterne for dets type. Når du redigerer en port, viser betingelsens nummer, hvilket resultat og hvilken fjernknap der hører til den.",
+      "Vælg et trin for at åbne <strong>Trinindstillinger</strong>. Giv det et <strong>Navn</strong>, og udfyld felterne for dets type. Når du redigerer en port, viser betingelsens nummer, hvilket resultat og hvilken fjernknap der hører til den. På nettet kan du gå til trinnets navn med Tab og trykke på Enter eller mellemrum for at åbne indstillingerne.",
       "Vælg <strong>Opret arbejdsgang</strong>. Fra da af gemmer arbejdsgangen sig selv, mens du ændrer den. Når du forlader editoren, sender Nessie eventuelle ventende ændringer. Hvis forbindelsen afbrydes, mens du gemmer, kan du prøve igen uden at starte arbejdsgangen."
     ],
     "items": [

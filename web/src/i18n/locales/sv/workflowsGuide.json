@@ -30,7 +30,7 @@
       "Ge det ett namn i fältet överst. Om du lämnar sidan innan du har skapat arbetsflödet kan du återställa utkastet genom att öppna ett nytt arbetsflöde igen i samma team och webbläsare.",
       "Lägg till det första steget från brickorna till vänster på arbetsytan, eller högerklicka på arbetsytan. På en pekskärm, tryck och håll kvar. Om du vill börja med en utlösare väljer du <strong>Utlösare</strong> och sedan typ av utlösare.",
       "Lägg till nästa steg med <strong>+</strong> på föregående steg utgång. Det nya steget placeras efter det och kopplas ihop med det.",
-      "Markera ett steg för att öppna <strong>Steginställningar</strong>. Ge det ett <strong>Namn</strong> och fyll i fälten för dess typ. När du redigerar en förgrening ser du på villkorets nummer vilket utfall och vilken borttagningsknapp som hör till det.",
+      "Markera ett steg för att öppna <strong>Steginställningar</strong>. Ge det ett <strong>Namn</strong> och fyll i fälten för dess typ. När du redigerar en förgrening ser du på villkorets nummer vilket utfall och vilken borttagningsknapp som hör till det. På webben går du till stegets namn med Tab och trycker på Retur eller mellanslag för att öppna inställningarna.",
       "Välj <strong>Skapa arbetsflöde</strong>. Från och med då sparar arbetsflödet sig självt när du ändrar det. När du lämnar redigeraren skickar Nessie eventuella väntande ändringar. Om anslutningen bryts när du sparar kan du försöka spara igen utan att starta arbetsflödet."
     ],
     "items": [

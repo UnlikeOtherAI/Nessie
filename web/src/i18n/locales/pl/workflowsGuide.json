@@ -30,7 +30,7 @@
       "Nadaj mu nazwę w polu na górze. Jeśli wyjdziesz przed utworzeniem przepływu pracy, ponownie otwórz nowy przepływ w tym samym zespole i tej samej przeglądarce, aby odzyskać szkic.",
       "Dodaj pierwszy krok z kafelków po lewej stronie płótna albo kliknij prawym przyciskiem płótno. Na ekranie dotykowym przytrzymaj palec. Aby rozpocząć od wyzwalacza, wybierz <strong>Wyzwalacze</strong>, a następnie typ wyzwalacza.",
       "Dodaj następny krok przyciskiem <strong>+</strong> na wyjściu poprzedniego kroku. Nowy krok zostaje umieszczony za nim i połączony.",
-      "Wybierz krok, aby otworzyć <strong>Ustawienia kroku</strong>. Nadaj mu <strong>Nazwę</strong> i wypełnij pola dla jego rodzaju. Podczas edycji bramki numer warunku wskazuje jego wynik oraz przycisk usuwania.",
+      "Wybierz krok, aby otworzyć <strong>Ustawienia kroku</strong>. Nadaj mu <strong>Nazwę</strong> i wypełnij pola dla jego rodzaju. Podczas edycji bramki numer warunku wskazuje jego wynik oraz przycisk usuwania. W wersji internetowej przejdź klawiszem Tab do nazwy kroku i naciśnij Enter lub spację, aby otworzyć jego ustawienia.",
       "Wybierz <strong>Utwórz przepływ pracy</strong>. Od tej chwili przepływ zapisuje się sam, gdy go zmieniasz. Po wyjściu z edytora Nessie wysyła wszystkie oczekujące zmiany. Jeśli podczas zapisywania połączenie zostanie przerwane, spróbuj ponownie zapisać zmiany bez uruchamiania przepływu pracy."
     ],
     "items": [
