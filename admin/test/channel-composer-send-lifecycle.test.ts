@@ -49,8 +49,10 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
   })
   const restoreDom = installDom(dom)
   const previousFetch = globalThis.fetch
+  let uploadPending: Promise<void> | undefined
   globalThis.fetch = async (input, init) => {
     if (String(input).endsWith('/api/v1/knowledge/uploads')) {
+      await uploadPending
       return new Response(JSON.stringify({
         data: {
           createdAt: '2026-10-04T00:00:00.000Z',
@@ -96,8 +98,9 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       return { promise, reject, resolve }
     }
     const calls: Array<{ body: unknown; response: Deferred<unknown> }> = []
+    const discarded: string[] = []
     const apiClient = {
-      delete: async () => undefined,
+      delete: async (path: string) => { discarded.push(path) },
       get: async (path: string) => path === '/api/v1/billing-platform/billing/capability'
         ? { scope: { organisationId: 'org', teamId: 'team', tokenVersion: 1, userId: 'user' } }
         : [],
@@ -138,12 +141,13 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
     } as ChannelRecord
     let composer: ReturnType<typeof useChannelComposer> | undefined
     let loadedMessages: ThreadMessageRecord[] = []
+    let editorKey = draftKey
     const Probe = () => {
       composer = useChannelComposer({
         activeChannel,
-        activeThreadId: 'thread-id',
+        activeThreadId: editorKey === draftKey ? 'thread-id' : 'another-thread',
         currentUserId: 'user',
-        draftKey,
+        draftKey: editorKey,
         loadedMessages,
       })
       return h('p', null, composer.message)
@@ -357,6 +361,47 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       await act(async () => { await typedFile })
       assert.equal(composer?.message, '')
       assert.equal(dom.window.localStorage.getItem(draftKey), null)
+
+      // Cancel during upload, reopen with the same paste, then change the
+      // conversation before either response arrives. Neither may post.
+      const first = deferred<void>()
+      uploadPending = first.promise
+      await act(async () => composer!.setMessage('original editor'))
+      await act(async () => composer!.setOversizePaste(tooLong))
+      let cancelled!: Promise<void>
+      await act(async () => { cancelled = composer!.sendAsFile(tooLong) })
+      await settle(act)
+      await act(async () => composer!.setOversizePaste(null))
+      assert.equal(composer?.isSendPending, false)
+      const second = deferred<void>()
+      uploadPending = second.promise
+      await act(async () => composer!.setOversizePaste(tooLong))
+      let switched!: Promise<void>
+      await act(async () => { switched = composer!.sendAsFile(tooLong) })
+      await settle(act)
+      await act(async () => { first.resolve() })
+      await settle(act)
+      assert.equal(calls.length, 9)
+      await cancelled
+      assert.equal(composer?.isSendPending, true, 'the old response cannot release the second upload')
+      assert.equal(composer?.oversizePaste, tooLong)
+      editorKey = channelComposerDraftKey('another-thread')!
+      await act(async () => root.render(wrapper(h(Probe))))
+      await settle(act)
+      assert.equal(composer?.isSendPending, false)
+      await act(async () => composer!.setMessage('another editor'))
+      await act(async () => { second.resolve() })
+      await settle(act)
+      assert.equal(calls.length, 9)
+      await switched
+      assert.equal(composer?.message, 'another editor')
+      assert.equal(composer?.hasUnresolvedAttempt, false)
+      assert.deepEqual(discarded, Array(2).fill(`/api/attachments/${fileAttachmentId}`))
+      editorKey = draftKey
+      await act(async () => root.render(wrapper(h(Probe))))
+      await settle(act)
+      assert.equal(composer?.message, 'original editor')
+      assert.equal(composer?.hasUnresolvedAttempt, false)
     } finally {
       for (const call of calls) {
         call.response.resolve({ message: acceptedMessage('cleanup', 'cleanup'), pendingAgentInvites: [] })

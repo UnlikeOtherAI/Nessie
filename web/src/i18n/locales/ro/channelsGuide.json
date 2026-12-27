@@ -62,7 +62,7 @@
     "items": [
       "<strong>Menționați pe cineva.</strong> Scrieți @ și alegeți o persoană sau un agent. Folosiți săgețile sus și jos ca să parcurgeți lista, Enter sau Tab ca să alegeți și Escape ca s-o închideți. Vedeți <mention>ce se întâmplă când nu sunt în canal</mention>.",
       "<strong>Menționați un canal.</strong> Scrieți # și alegeți un canal.",
-      "<strong>Adăugați fișiere.</strong> Apăsați <strong>Atașați fișiere</strong>, trageți fișierele în conversație sau lipiți o captură de ecran. În aplicația web, puteți trimite ca fișier un text prea lung pe care îl lipiți. Ce ați scris deja rămâne în caseta de mesaj.",
+      "<strong>Adăugați fișiere.</strong> Apăsați <strong>Atașați fișiere</strong>, trageți fișierele în conversație sau lipiți o captură de ecran. În aplicația web, puteți trimite ca fișier un text prea lung pe care îl lipiți. Ce ați scris deja rămâne în caseta de mesaj. Puteți anula trimiterea fișierului în timp ce acesta se încarcă.",
       "<strong>Reacționați.</strong> Apăsați <strong>Adăugați reacție emoji</strong> la un mesaj. Apăsați o reacție de sub mesaj ca să adăugați a dvs. sau ca s-o retrageți."
     ],
     "after": [

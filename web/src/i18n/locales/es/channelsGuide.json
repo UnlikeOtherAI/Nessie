@@ -62,7 +62,7 @@
     "items": [
       "<strong>Mencionar a alguien.</strong> Escribe @ y elige una persona o un agente. Usa las flechas arriba y abajo para moverte por la lista, Intro o Tab para elegir, y Escape para cerrarla. Consulta <mention>qué pasa cuando no están en el canal</mention>.",
       "<strong>Mencionar un canal.</strong> Escribe # y elige un canal.",
-      "<strong>Añadir archivos.</strong> Pulsa <strong>Adjuntar archivos</strong>, arrastra archivos a la conversación o pega una captura de pantalla. En la web, si el texto que pegas es demasiado largo, elige Enviar como archivo. Lo que ya habías escrito se queda en el cuadro del mensaje.",
+      "<strong>Añadir archivos.</strong> Pulsa <strong>Adjuntar archivos</strong>, arrastra archivos a la conversación o pega una captura de pantalla. En la web, si el texto que pegas es demasiado largo, elige Enviar como archivo. Lo que ya habías escrito se queda en el cuadro del mensaje. Puedes cancelar el envío mientras se sube el archivo.",
       "<strong>Reaccionar.</strong> Pulsa <strong>Añadir reacción con emoji</strong> en un mensaje. Pulsa una reacción debajo del mensaje para añadir la tuya o quitarla."
     ],
     "after": [

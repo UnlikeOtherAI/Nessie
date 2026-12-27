@@ -74,6 +74,7 @@ declare global {
   interface Window {
     __composerRecoveryFixture: {
       readState: () => StoredFixture
+      discarded: string[]
       resolvePendingMessage: () => void
       holdHistory: () => void
       releaseHistory: () => void
@@ -104,6 +105,7 @@ let pendingHistory: Array<() => void> = []
 Object.assign(window, {
   __composerRecoveryFixture: {
     readState,
+    discarded: [],
     resolvePendingMessage: () => pendingMessageResolve?.(),
     holdHistory: () => { historyHeld = true },
     releaseHistory: () => {
@@ -120,7 +122,7 @@ Object.assign(window, {
 })
 
 const apiClient = {
-  delete: async () => undefined,
+  delete: async (path: string) => { window.__composerRecoveryFixture.discarded.push(path) },
   get: async (path: string) => {
     if (path === '/api/v1/billing-platform/billing/capability') return {
       canManageBilling: true, canReadTeamUsage: false, canReadStatement: true,

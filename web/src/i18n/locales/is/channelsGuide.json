@@ -62,7 +62,7 @@
     "items": [
       "<strong>Nefndu einhvern.</strong> Skrifaðu @ og veldu manneskju eða agent. Notaðu upp- og niðurörvarnar til að fara um listann, Enter eða Tab til að velja og Escape til að loka honum. Sjá <mention>hvað gerist þegar þeir eru ekki í rásinni</mention>.",
       "<strong>Nefndu rás.</strong> Skrifaðu # og veldu rás.",
-      "<strong>Bættu við skrám.</strong> Ýttu á <strong>Hengja skrár við</strong>, dragðu skrár inn í samtalið eða límdu inn skjámynd. Í vefforritinu geturðu sent langan texta sem þú límir inn sem skrá. Það sem þú hafðir þegar skrifað verður áfram í skilaboðareitnum.",
+      "<strong>Bættu við skrám.</strong> Ýttu á <strong>Hengja skrár við</strong>, dragðu skrár inn í samtalið eða límdu inn skjámynd. Í vefforritinu geturðu sent langan texta sem þú límir inn sem skrá. Það sem þú hafðir þegar skrifað verður áfram í skilaboðareitnum. Þú getur hætt við að senda skrána á meðan henni er hlaðið upp.",
       "<strong>Bregðastu við.</strong> Ýttu á <strong>Bæta við emoji-viðbrögðum</strong> á skilaboði. Ýttu á viðbrögð undir skilaboðunum til að bæta þínum við eða taka þau til baka."
     ],
     "after": [

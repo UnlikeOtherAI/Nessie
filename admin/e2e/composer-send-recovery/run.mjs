@@ -202,12 +202,40 @@ try {
   } } }), { times: 1 })
   const unsent = 'Finish writing this after sending the file'
   await existingEditor.fill(unsent)
-  await existingEditor.evaluate((editor) => {
+  const pasteLongText = () => existingEditor.evaluate((editor) => {
     const clipboardData = new DataTransfer()
     clipboardData.setData('text/plain', 'paste '.repeat(2000))
     editor.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData }))
   })
-  await page.getByRole('button', { name: 'Send as file', exact: true }).click()
+  const sendFile = page.getByRole('button', { name: 'Send as file', exact: true })
+  let finishUpload
+  const delayedUpload = new Promise(resolve => { finishUpload = resolve })
+  const cancelledFileId = '80000000-0000-4000-8000-000000000003'
+  await page.route('**/api/v1/knowledge/uploads', async route => {
+    await delayedUpload
+    await route.fulfill({ status: 201, json: { data: {
+      id: cancelledFileId, organizationId: '10000000-0000-4000-8000-000000000001', hasThumbnail: false,
+      filename: 'pasted-text.txt', kind: 'file', mime: 'text/plain',
+      sizeBytes: '12000', createdAt: '2026-10-05T08:00:00.000Z',
+    } } })
+  }, { times: 1 })
+  await pasteLongText()
+  const uploading = page.waitForRequest('**/api/v1/knowledge/uploads')
+  await sendFile.click()
+  await uploading
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancel', exact: true }).click()
+  await page.getByRole('dialog').waitFor({ state: 'hidden' })
+  await pasteLongText()
+  await sendFile.waitFor()
+  finishUpload()
+  await page.waitForFunction(id => window.__composerRecoveryFixture.discarded.includes('/api/attachments/' + id),
+    cancelledFileId)
+  assert.equal((await fixtureState()).messageRequests.length, 2)
+  assert.equal((await existingEditor.innerText()).trim(), unsent)
+  await page.route('**/api/v1/knowledge/uploads', route => route.fulfill({ status: 503 }), { times: 1 })
+  await sendFile.click()
+  await page.getByRole('dialog').getByText('Upload failed', { exact: true }).waitFor()
+  await sendFile.click()
   await retrySend.waitFor()
   await page.reload({ waitUntil: 'domcontentloaded' })
   await retrySend.click()

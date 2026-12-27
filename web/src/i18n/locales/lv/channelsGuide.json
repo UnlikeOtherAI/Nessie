@@ -62,7 +62,7 @@
     "items": [
       "<strong>Pieminēt kādu.</strong> Ierakstiet @ un izvēlieties cilvēku vai aģentu. Lai pārvietotos sarakstā, izmantojiet augšup un lejup bultiņas, lai izvēlētos, — Enter vai Tab, un lai to aizvērtu, — Escape. Skatiet <mention>kas notiek, ja viņi nav kanālā</mention>.",
       "<strong>Pieminēt kanālu.</strong> Ierakstiet # un izvēlieties kanālu.",
-      "<strong>Pievienot failus.</strong> Nospiediet <strong>Pievienot failus</strong>, velciet failus uz sarunu vai ielīmējiet ekrānuzņēmumu. Tīmekļa lietotnē garu ielīmētu tekstu varat nosūtīt kā failu. Iepriekš ievadītais teksts paliek ziņojuma laukā.",
+      "<strong>Pievienot failus.</strong> Nospiediet <strong>Pievienot failus</strong>, velciet failus uz sarunu vai ielīmējiet ekrānuzņēmumu. Tīmekļa lietotnē garu ielīmētu tekstu varat nosūtīt kā failu. Iepriekš ievadītais teksts paliek ziņojuma laukā. Kamēr fails tiek augšupielādēts, varat atcelt tā nosūtīšanu.",
       "<strong>Reaģēt.</strong> Nospiediet <strong>Pievienot emoji reakciju</strong> uz ziņojuma. Nospiediet reakciju zem ziņojuma, lai pievienotu savu vai to atsauktu."
     ],
     "after": [

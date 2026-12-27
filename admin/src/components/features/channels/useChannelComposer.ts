@@ -411,6 +411,9 @@ export const useChannelComposer = ({
 
   const { isSendingAsFile, sendAsFile } = useComposerOversizeSend({
     activeChannel,
+    activeThreadId,
+    draftKey,
+    oversize,
     deliverText,
     hasSendAttempt: Boolean(draft.draft.sendAttempt),
     interceptSecret,
