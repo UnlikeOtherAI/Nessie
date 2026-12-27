@@ -23,6 +23,9 @@ In `node admin/e2e/app-connect-scope/run.mjs`, choosing **A project** again
 must retain the existing project. The synthetic Edit audience save holds
 the response while the runner checks the account label, audience picker
 and recipient input are disabled, then reopens the saved connection.
+The fixture mounts the dialog once the mock team session loads. Reconnect
+must request the expired account once and show **Add the key** before Close.
+The Asana step blocks the provider popup and closes the review before continuing.
 
 Run `node admin/e2e/news-validation/run.mjs` at the repository root for the
 1280 and 390 px web announcement editor checks. They cover missing headers on
