@@ -147,10 +147,10 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
           : emptyT3 === 'off' ? dev('nav.t3Off') : t(`localT3.${emptyT3}`)}
     </p>
   )
-  // LocalT3Sessions omits empty lists on the overview. Only fill that gap
-  // when no other section or failed read already explains the result.
-  const showOverviewStatus = !executorId && includesT3
-    && !sections.length && !hasT3 && !localT3.isError
+  // A shared computer may have no private feed for this reader. A returned
+  // feed owns its own switch and status, even when it has no snapshot yet.
+  const missingStatus = includesT3 && !sections.length && !hasT3 && !localT3.isError && !pageFailed
+  const noComputerFeed = executorId && localT3.isSuccess && !localT3.data.length
 
   // Work combines two independent reads. Keep the rows that did load and
   // retry only the missing source (or the interrupted page of that source).
@@ -209,7 +209,12 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
           loadingLabel={t('sessions.loading')} errorLabel={t('sessions.error')}>
           {() => (
             <>
-              {showOverviewStatus ? t3Status : null}
+              {missingStatus && !executorId ? t3Status : null}
+              {missingStatus && noComputerFeed ? (
+                <p role="status" className="text-sm text-[color:var(--tx2)]">
+                  {t(source === 't3' ? 'catalog.emptyReported' : 'sessions.computerEmpty')}
+                </p>
+              ) : null}
               {sections.map(section => (
                 <Section key={section.source} title={t(`catalog.sources.${section.source}`)}>
                   {section.availability === 'unavailable' ? (

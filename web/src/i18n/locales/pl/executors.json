@@ -258,7 +258,7 @@
       "Otwórz wiersz, aby zobaczyć stan połączenia i możliwości komputera w sekcji <strong>Overview</strong>. Aby zobaczyć sesje na wszystkich komputerach, na stronie listy wybierz <strong>Computer sessions</strong>. Jeśli kolejne sesje się nie wczytają, wybierz <strong>Spróbuj ponownie</strong>, aby wczytać brakującą stronę.",
       "Dla komputerów projektu otwórz <strong>Settings</strong> › <strong>Computers</strong> tego projektu. Jeśli lokalna zmiana folderu wymaga Twojej akceptacji, użyj <strong>Review edits</strong> powyżej listy.",
       "<strong>Online</strong> oznacza, że komputer jest połączony. Sprawdź <strong>People</strong> i <strong>Agents</strong> na stronie komputera pod kątem dostępu. Jeśli komputer jest <strong>Offline</strong> lub <strong>Turned off</strong>, postępuj zgodnie z <recovery>Get a computer back online</recovery>.",
-      "Jeśli lista sesji jest pusta, poproś agenta z dostępem do komputera o rozpoczęcie sesji. Jeśli Nessie czeka na T3 Code, pozostaw uruchomione programy T3 Code i Nessie Computer."
+      "Jeśli lista sesji jest pusta, poproś agenta z dostępem do komputera o rozpoczęcie sesji. Jeśli Nessie czeka na T3 Code, pozostaw uruchomione programy T3 Code i Nessie Computer. Jeśli wybierzesz źródło, komunikat o braku sesji dotyczy tylko tego źródła."
     ]
   },
   "overview": {

@@ -53,7 +53,7 @@ export const createComputerAnswers = ({ policies = standing, readFailure = '' } 
     availableProjects: [{ projectId, name: 'Website' }] }
   const state = {
     sharing: [], ended: [], grants: [], scoutAllowed: false, policies: [...policies], prepared: null, unexpected: [],
-    label: executor.label, renamed: [], closed: [], reads: { access: 0, agents: 0, sharing: 0 },
+    label: executor.label, renamed: [], closed: [], reads: { access: 0, agents: 0, sharing: 0, t3: 0 },
   }
   const refused = { status: 403, json: { error: { code: 'FORBIDDEN', message: 'Unavailable' } } }
   const readOnly = () => readFailure === 'access' && state.sharing.length > 0
@@ -83,7 +83,16 @@ export const createComputerAnswers = ({ policies = standing, readFailure = '' } 
       conflicts: { items: [], nextCursor: null }, heldDeletes: null,
     })
     if (path === '/api/v1/executors/dev/features') return respond({ otherSessions: true })
-    if (path === '/api/v1/executors/dev/machines/t3-sessions') return respond([])
+    if (path === '/api/v1/executors/dev/machines/t3-sessions' && method === 'GET') {
+      if (searchParams.get('executorId') === executorId) {
+        state.reads.t3++
+        if (readFailure === 't3' && state.reads.t3 === 1) return refused
+        if (readFailure === 't3-refresh' && state.reads.t3 === 2) {
+          return { status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Try again' } } }
+        }
+      }
+      return respond([])
+    }
     if (path === '/api/v1/executors/executor-sessions/catalog' && searchParams.get('executorId') === executorId) {
       const source = searchParams.get('source')
       return respond({ sections: source === 't3' ? [] : [{

@@ -166,7 +166,9 @@ internal fun DevT3Rows(
     if (read.loading && read.value == null) NessieSpinner(label = session.copy("Loading…"))
     val threads = remember(read.value) { devT3Threads(read.value) }
     if (threads.isEmpty()) read.value?.let {
-        NessieText(session.dev(devT3Empty(it.rows("data"))), Modifier.padding(horizontal = NessieSpace.s16),
+        val lists = it.rows("data")
+        val reason = if (machine != null && lists.isEmpty()) "executors.localT3.empty" else devT3Empty(lists)
+        NessieText(session.dev(reason), Modifier.padding(horizontal = NessieSpace.s16),
             color = NessieColorRole.InkMuted)
     }
     read.value?.let { DevT3Doorway(session, it.rows("data"), machine, threads.isEmpty()) }

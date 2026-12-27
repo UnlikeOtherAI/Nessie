@@ -258,7 +258,7 @@
       "Opnaðu línu til að sjá tengistöðu og eiginleika tölvunnar undir <strong>Overview</strong>. Veldu <strong>Computer sessions</strong> á listasíðunni til að sjá lotur á öllum tölvunum. Ef fleiri lotur hlaðast ekki skaltu velja <strong>Reyna aftur</strong> til að sækja síðuna sem vantar.",
       "Fyrir tölvur verkefnis skaltu opna <strong>Settings</strong> › <strong>Computers</strong> í því verkefni. Ef breyting á staðbundinni möppu þarf samþykki þitt skaltu nota <strong>Review edits</strong> fyrir ofan listann.",
       "<strong>Online</strong> þýðir að vélin er tengd. Athugaðu <strong>People</strong> og <strong>Agents</strong> á síðu tölvunnar fyrir aðgang. Ef vélin er <strong>Offline</strong> eða <strong>Turned off</strong> skaltu fylgja <recovery>Komdu tölvu aftur á netið</recovery>.",
-      "Ef lotulistinn er tómur skaltu biðja fulltrúa með aðgang að tölvunni að hefja lotu. Ef Nessie bíður eftir T3 Code skaltu hafa T3 Code og Nessie Computer í gangi."
+      "Ef lotulistinn er tómur skaltu biðja fulltrúa með aðgang að tölvunni að hefja lotu. Ef Nessie bíður eftir T3 Code skaltu hafa T3 Code og Nessie Computer í gangi. Ef þú velur uppruna eiga skilaboðin um að engar lotur séu til aðeins við um þann uppruna."
     ]
   },
   "overview": {

@@ -258,7 +258,7 @@
       "Öffnen Sie eine Zeile. Die <strong>Übersicht</strong> zeigt die Verbindung und die Funktionen des Computers. Wählen Sie auf der Listenseite <strong>Computersitzungen</strong>, um die Sitzungen aller Computer zu sehen. Wenn weitere Sitzungen nicht geladen werden, wählen Sie <strong>Erneut versuchen</strong>, um die fehlende Seite zu laden.",
       "Öffnen Sie für die Computer eines Projekts dessen <strong>Einstellungen</strong> › <strong>Computer</strong>. Wenn eine lokale Ordneränderung Ihre Genehmigung benötigt, wählen Sie oberhalb der Liste <strong>Änderungen prüfen</strong>.",
       "<strong>Online</strong> bedeutet, dass der Rechner verbunden ist. Prüfen Sie auf der Computerseite unter <strong>Personen</strong> und <strong>Agents</strong> den Zugriff. Ist der Rechner <strong>Offline</strong> oder <strong>Ausgeschaltet</strong>, folgen Sie der Anleitung <recovery>Computer wieder online bringen</recovery>.",
-      "Wenn die Sitzungsliste leer ist, bitte einen Agenten mit Zugriff auf den Computer, eine Sitzung zu starten. Wenn Nessie auf T3 Code wartet, lass T3 Code und Nessie Computer laufen."
+      "Wenn die Sitzungsliste leer ist, bitte einen Agenten mit Zugriff auf den Computer, eine Sitzung zu starten. Wenn Nessie auf T3 Code wartet, lass T3 Code und Nessie Computer laufen. Wenn Sie eine Quelle auswählen, gilt der Hinweis auf fehlende Sitzungen nur für diese Quelle."
     ]
   },
   "overview": {

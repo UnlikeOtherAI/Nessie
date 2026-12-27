@@ -258,7 +258,7 @@
       "Otevřete řádek počítače. Na kartě <strong>Přehled</strong> uvidíte stav připojení a možnosti počítače. Všechny relace najdete na stránce se seznamem pod položkou <strong>Relace počítačů</strong>. Pokud se další relace nenačtou, zvolte <strong>Zkusit znovu</strong> a načtěte chybějící stránku.",
       "U počítačů projektu otevřete v daném projektu <strong>Nastavení</strong> › <strong>Počítače</strong>. Pokud místní změna složky vyžaduje schválení, použijte nad seznamem <strong>Zkontrolovat úpravy</strong>.",
       "<strong>Online</strong> znamená, že je počítač připojený. Na stránce počítače zkontrolujte <strong>Lidé</strong> a <strong>Agenti</strong> a ověřte přístup. Pokud je počítač <strong>Offline</strong> nebo <strong>Vypnuto</strong>, postupujte podle <recovery>Jak dostat počítač znovu online</recovery>.",
-      "Pokud je seznam relací prázdný, požádejte agenta s přístupem k počítači, aby relaci spustil. Pokud Nessie čeká na T3 Code, nechte T3 Code i Nessie Computer spuštěné."
+      "Pokud je seznam relací prázdný, požádejte agenta s přístupem k počítači, aby relaci spustil. Pokud Nessie čeká na T3 Code, nechte T3 Code i Nessie Computer spuštěné. Když vyberete zdroj, zpráva o prázdném seznamu se týká jen tohoto zdroje."
     ]
   },
   "overview": {

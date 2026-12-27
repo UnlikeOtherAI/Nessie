@@ -11,6 +11,8 @@ import {
 
 // Computer tabs stay in the strip on phones, too.
 const SECTIONS = 'Computer sections'
+const SOURCE = 'Session source'
+const EMPTY_SOURCE = 'No sessions have been reported for this source.'
 const generalWidths = process.argv.includes('--identity-only') ? [] : [1280, 390]
 
 const output = resolve(process.env.NESSIE_FORMS_ARTIFACTS_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots/executor-detail'))
@@ -55,6 +57,19 @@ try {
     await page.getByRole('switch', { name: 'Everyone in Product can use Studio Mac' }).waitFor()
     await clickTab(page, SECTIONS, 'Sessions')
     await page.getByRole('button', { name: 'Close Fix the login redirect' }).waitFor()
+    const catalog = page.locator(`[data-session-catalog="${executorId}"]`)
+    const reported = catalog.getByText('Fix the login redirect', { exact: true })
+    const emptySource = catalog.getByText(EMPTY_SOURCE, { exact: true })
+    await reported.waitFor()
+    for (const source of ['T3', 'Codex']) {
+      await clickTab(page, SOURCE, source)
+      await emptySource.waitFor()
+      assert.equal(await reported.count(), 0)
+      assert.equal(await catalog.getByRole('switch', { name: 'Show T3 sessions', exact: true }).count(), 0)
+      await clickTab(page, SOURCE, source === 'T3' ? 'Claude' : 'All')
+      await reported.waitFor()
+      assert.equal(await emptySource.count(), 0)
+    }
     page.off('request', recordApi)
     assert.deepEqual(escaped, [])
     await page.goto(`${ADMIN_URL}/e2e/executor-detail/index.html`)
@@ -213,6 +228,36 @@ try {
     assert.deepEqual(unexpected, [])
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'No page overflow')
     await context.close()
+  }
+
+  // A failed T3 read, even after an empty response, needs Retry. The
+  // independent Claude session must remain available in All.
+  for (const width of generalWidths) {
+    for (const readFailure of ['t3', 't3-refresh']) {
+      const { context, errors, page, state } = await openContext(browser, width, { readFailure })
+      await page.goto(`${ADMIN_URL}/e2e/executor-detail/index.html`)
+      await clickTab(page, SECTIONS, 'Sessions')
+      const catalog = page.locator(`[data-session-catalog="${executorId}"]`)
+      const empty = catalog.getByText(EMPTY_SOURCE, { exact: true })
+      const failed = catalog.getByRole('alert').filter({ hasText: 'Could not load sessions.' })
+      await catalog.getByText('Fix the login redirect', { exact: true }).waitFor()
+      if (readFailure === 't3-refresh') {
+        await clickTab(page, SOURCE, 'Codex')
+        await empty.waitFor()
+      } else await failed.waitFor()
+      await clickTab(page, SOURCE, 'T3')
+      await failed.waitFor()
+      await empty.waitFor({ state: 'detached' })
+      const before = state.reads.t3
+      await failed.getByRole('button', { name: 'Retry', exact: true }).click()
+      await empty.waitFor()
+      assert.equal(state.reads.t3, before + 1)
+      assert.equal(await failed.count(), 0)
+      assert.deepEqual(state.closed, [])
+      assert.deepEqual(state.unexpected, [])
+      assert.deepEqual(errors, [])
+      await context.close()
+    }
   }
 
   // Each management list recovers on its own. A refused refresh must not

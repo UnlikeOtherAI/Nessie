@@ -65,6 +65,16 @@ administrator and for a reader who may only use the computer (`access=team`).
 In Sessions, filter to Codex, reload the empty result, then choose Claude and All.
 The linked ticket reappears on the same computer. The catalogue reserves `page`
 for pagination and clears it when the source changes.
+In the standalone `?sample=1` example, switch from All to T3, Claude, Codex and
+back to All. The empty T3 and Codex results apply only to the chosen source.
+Neither should show the private T3 switch. Claude and All show Fix the login
+redirect. With `&readFailure=t3`, the first T3 read fails. With
+`&readFailure=t3-refresh`, switch from All to Codex then T3 to fail the refresh
+after an empty read. Check Retry in both cases and the empty result after Retry.
+For the installed Dev fixture, enable `DEV_NATIVE_SESSION_FILTERS=1` alongside
+`DEV_NATIVE_FIXTURE=1`. Open the shared Maxis computer's sessions. T3 shows
+no active sessions, without saying the feed is off. Codex and Claude explain
+their empty lists. Studio Mac still lists Review the print proof under T3.
 The common session table's failed next page is covered by the
 [Dev sessions journey](dev-work-and-sessions.md#verification). Retry requests
 the same source and cursor while keeping earlier pages visible.

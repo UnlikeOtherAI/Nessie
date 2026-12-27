@@ -258,7 +258,7 @@
       "Otvorite red da biste videli stanje veze i mogućnosti računara u odeljku <strong>Pregled</strong>. Za sve sesije izaberite <strong>Sesije na računarima</strong> na stranici sa listom. Ako se dodatne sesije ne učitaju, izaberite <strong>Pokušaj ponovo</strong> da učitate stranicu koja nedostaje.",
       "Za računari projekta otvorite njegove <strong>Postavke</strong> › <strong>Računala</strong>. Ako promjena lokalne mape treba vaše odobrenje, koristite <strong>Pregledaj izmjene</strong> iznad spiska.",
       "<strong>Na mreži</strong> znači da je stroj povezan. Na stranici računari proverite <strong>Osobe</strong> i <strong>Agenti</strong> za pristup. Ako je stroj <strong>Izvan mreže</strong> ili <strong>Isključen</strong>, slijedite <recovery>Vratite računar na mrežu</recovery>.",
-      "Ako je lista sesija prazna, zamolite agenta koji ima pristup računaru da pokrene sesiju. Ako Nessie čeka T3 Code, ostavite T3 Code i Nessie Computer da rade."
+      "Ako je lista sesija prazna, zamolite agenta koji ima pristup računaru da pokrene sesiju. Ako Nessie čeka T3 Code, ostavite T3 Code i Nessie Computer da rade. Ако изаберете извор, порука да нема сесија односи се само на тај извор."
     ]
   },
   "overview": {

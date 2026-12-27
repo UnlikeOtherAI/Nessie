@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See when a computer has no sessions for the selected source",
+  "changes": [
+    "The Sessions tab explains when a filter has no results. If the T3 list fails to load, you can retry it without leaving the computer."
+  ]
+}

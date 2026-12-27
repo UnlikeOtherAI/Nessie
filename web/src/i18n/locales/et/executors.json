@@ -258,7 +258,7 @@
       "Ava rida, et näha vaates <strong>Overview</strong> arvuti ühenduse olekut ja võimalusi. Kõigi arvutite seansside vaatamiseks vali loendi lehel <strong>Computer sessions</strong>. Kui järgmisi seansse ei õnnestu laadida, vali <strong>Proovi uuesti</strong>, et laadida puuduv leht.",
       "Projekti arvutite puhul ava projekti <strong>Settings</strong> › <strong>Computers</strong>. Kui kohaliku kausta muudatus vajab heakskiitu, kasuta loendi kohal valikut <strong>Review edits</strong>.",
       "<strong>Online</strong> tähendab, et masin on ühendatud. Kontrolli juurdepääsu arvuti lehelt jaotistest <strong>People</strong> ja <strong>Agents</strong>. Kui masin on <strong>Offline</strong> või <strong>Turned off</strong>, järgi juhendit <recovery>arvuti võrku tagasi toomiseks</recovery>.",
-      "Kui seansside loend on tühi, palu arvutile juurdepääsu omaval agendil seanss alustada. Kui Nessie ootab T3 Code’i, hoia T3 Code ja Nessie Computer töös."
+      "Kui seansside loend on tühi, palu arvutile juurdepääsu omaval agendil seanss alustada. Kui Nessie ootab T3 Code’i, hoia T3 Code ja Nessie Computer töös. Kui valite allika, kehtib seansside puudumise teade ainult selle allika kohta."
     ]
   },
   "overview": {

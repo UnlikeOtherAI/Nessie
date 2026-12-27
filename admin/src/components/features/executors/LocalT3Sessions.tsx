@@ -52,8 +52,10 @@ export const LocalT3Sessions = ({ executorId }: { executorId?: string }) => {
   const navigate = useOpenRoute()
   const now = useNow(15_000)
   const { query, update } = useLocalT3Sessions(executorId)
-  if (query.isError && !query.data) return <SessionReadError onRetry={() => void query.refetch()} />
   if (query.isPending) return executorId ? <p role="status">{t('sessions.loading')}</p> : null
+  if (!query.data || (query.isError && !query.data.length)) {
+    return <SessionReadError onRetry={() => void query.refetch()} />
+  }
   if (!executorId) {
     const activeLists = query.data.filter(
       list => list.enabled && !list.serviceOnly && list.snapshot?.rows.length,
