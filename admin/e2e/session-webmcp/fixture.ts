@@ -1,6 +1,7 @@
 import { createPageTools, registerPageWebMcp, siteAgentHostRoots } from '@nessie/site-agent-browser'
 import { createSitePageMcp } from '../../../packages/site-agent-browser/src/page-mcp'
 import { NATIVE_PAGE_TOOL_PREFIX } from '../../../packages/site-agent-browser/src/capability-index'
+import { siteAgentCapabilities } from '../../../packages/site-agent-browser/src/capability-registry'
 import { activateTeamContent, retireTeamContent } from '../../src/lib/team-content-context'
 
 activateTeamContent({ apiOrigin: location.origin, userId: '33333333-0000-4000-8000-000000000001',
@@ -47,6 +48,16 @@ window.fetch = async (input, init) => {
 Object.assign(window, { sessionWebMcpFixture: {
   inspect: () => execute('page_inspect', {}), execute, nativeAvailable: Boolean(native?.getTools),
   retireTeam: retireTeamContent,
+  // Keep the mounted callback across the synchronous team change. A fresh
+  // page inspection after React removes the composer cannot reach it.
+  retireWithObservedSend: (input: Record<string, unknown>) => {
+    const sends = siteAgentCapabilities(document).flatMap(({ definitions, signal }) =>
+      definitions.filter(tool => tool.name === 'coding_session_send').map(tool => ({ tool, signal })))
+    const send = sends[0]
+    if (!send || sends.length !== 1 || send.signal.aborted) throw new Error('Expected one active session send')
+    retireTeamContent()
+    return send.tool.execute(input, { signal: send.signal })
+  },
   actionPosts: () => actionPosts,
   loseNext: () => { loseNext = true }, denyView: () => { denyView = true },
 } })
