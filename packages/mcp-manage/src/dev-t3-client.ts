@@ -278,7 +278,8 @@ export class DevT3Client {
     return { ...result, observed: t3RunObservation(result) }
   }
 
-  async read(threadId: string, args: { limit: number; beforePosition?: number; afterPosition?: number; messages?: boolean },
+  async read(threadId: string,
+    args: { limit: number; beforePosition?: number; afterPosition?: number; messages?: boolean },
     maxCharsPerItem = 20_000, timeoutMs?: number) {
     // The T3 transport only supports afterPosition. For a backwards read,
     // retain a bounded tail while walking forwards, including redacted positions.

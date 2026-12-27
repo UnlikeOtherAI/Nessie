@@ -95,7 +95,7 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   assert.equal(await settle(), false)
   assert.match(await check(), /import receipt/, 'unpinned busy copy')
   const reminder = await db.agentReminder.create({ data: { agentId: original.agentId, workId: original.workId,
-    threadId: ctx.run.threadId, note: 'Check delivery', dueAt: at, status: 'fired' } })
+    threadId: ctx.run.threadId, note: 'Check delivery', dueAt: at, firedAt: at, status: 'fired' } })
   const wake = await describeWakeEvent(db, { organizationId: original.organizationId, projectId: original.projectId,
     taskId: original.taskId, at, reason: 'reminder', source: { kind: 'reminder', reminderId: reminder.id },
     untrusted: false, machineLess: false })
