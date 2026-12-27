@@ -9,6 +9,26 @@ import { goalAllowsTicketWake } from './ticket-work-run.js'
 import type { WorkspaceReader } from '../run/dev-ticket-workspace.js'
 import { stateSchema, type FeedbackState } from './repository-feedback-records.js'
 
+/** A pending ticket comment blocks automatic sends to the writer, but a new conflict
+ * still needs a decision from the ticket agent. Never treat it as a human answer. */
+export async function wakeForBlockedConflict(tx: Prisma.TransactionClient, writer: TicketWriter,
+  snapshot: RepositoryFeedbackSnapshot, state: FeedbackState) {
+  if (writer.workUnitId || snapshot.state !== 'open' || snapshot.conflicts !== 'present') return
+  const key = snapshot.head + '/' + snapshot.base
+  if (state.conflictWake === key) return
+  const work = await tx.agentTicketWork.findFirst({ where: { id: writer.workId, taskId: writer.taskId,
+    agentId: writer.agentId, projectId: writer.projectId, organizationId: writer.organizationId,
+    endedAt: null, status: 'active', awaitingAnswerAt: { not: null }, pullRequestUrl: writerPullRequestUrl(writer),
+    task: { status: { in: ['in_progress', 'review'] } },
+  }, select: { id: true, threadId: true, deliveryReceipt: true, status: true, goalMetadata: true } })
+  if (!work || deliveryReceipt.parse(work.deliveryReceipt ?? {}).hold
+    || !goalAllowsTicketWake(work.id, work.status, work.goalMetadata)) return
+  await wakeTicketNow(tx, work, writer.agentId, null, 'PR #' + writer.prNumber + ' now has conflicts. Review the open '
+    + 'question. If the brief permits, have the existing writer update its own branch, push, retest and review. '
+    + 'Keep human decisions and merge restrictions in force.')
+  state.conflictWake = key
+}
+
 /** Called under the feedback and work locks after the host verified the repository, PR, refs and marker.
  * The author of the merge and the availability of the original T3 transcript are immaterial. */
 export async function reconcileMergedTicket(tx: Prisma.TransactionClient, writer: TicketWriter,
@@ -40,13 +60,17 @@ export async function reconcileMergedTicket(tx: Prisma.TransactionClient, writer
   if (!gate.merge) await wakeTicketNow(tx, work, agentId, null, note)
   state.mergeWake = sha
   // Re-read sibling PRs against the new base on the next sweep. Preserve rate-limit deadlines and in-flight claims.
-  await tx.$executeRaw`UPDATE dev_ticket_writers SET feedback_checked_at = NULL
-    WHERE id <> ${writer.id}::uuid AND project_id = ${projectId}::uuid AND organization_id = ${organizationId}::uuid
+  await tx.$executeRaw`WITH siblings AS (
+    SELECT id FROM dev_ticket_writers WHERE id <> ${writer.id}::uuid
+      AND project_id = ${projectId}::uuid AND organization_id = ${organizationId}::uuid
       AND team_id = ${teamId}::uuid AND source = 't3' AND pr_number IS NOT NULL
       AND released_at IS NULL AND withdrawn_at IS NULL AND feedback_state #>> '{snapshot,state}' = 'open'
-      AND intent #>> '{repository,host}' = ${repo.host} AND intent #>> '{repository,repositoryId}' = ${repo.repositoryId}
+      AND intent #>> '{repository,host}' = ${repo.host}
+      AND intent #>> '{repository,repositoryId}' = ${repo.repositoryId}
       AND intent #>> '{repository,base}' = ${repo.base}
-      AND feedback_checked_at < now() - interval '1 minute'`
+      AND feedback_checked_at < now() - interval '1 minute' FOR UPDATE SKIP LOCKED
+    ) UPDATE dev_ticket_writers SET feedback_checked_at = NULL FROM siblings
+      WHERE dev_ticket_writers.id = siblings.id`
 }
 
 /** Settle only the idle, still-bound writer. A lost response is read back on the next sweep.

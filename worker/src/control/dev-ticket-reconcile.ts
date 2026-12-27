@@ -64,7 +64,8 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
         if (remote.credentialDigest !== link.credentialDigest) return
         try {
           const { thread } = await remote.client.read(link.threadId, { limit: 1 }, 50)
-          if (!thread.archived && !thread.settled && (coordination?.kind === 'session' || thread.status !== 'failed')) return
+          if (!thread.archived && !thread.settled
+            && (coordination?.kind === 'session' || thread.status !== 'failed')) return
         } catch (readError) {
           if (!(readError instanceof DevT3Refusal && readError.code === 'thread_not_found')) throw readError
         }

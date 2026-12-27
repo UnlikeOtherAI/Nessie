@@ -371,7 +371,8 @@ export function registerTicketSpecialistTests(fixture: () => { ctx: Parent; seed
     const item = (await f.query()).find(row => row.kind === 'question')!
     assert.equal(item.verdict, 'engineering')
     assert.equal(f.classificationInputs.length, 1)
-    await assert.rejects(f.tool({ action: 'assign', role: 'tester', agentId: seed.agentId, evidence: 'test' }), /Specialist/)
+    await assert.rejects(f.tool({ action: 'assign', role: 'tester', agentId: seed.agentId, evidence: 'test' }),
+      /Specialist/)
     const decide = () => f.tool({ action: 'decide', itemId: item.id, answers: { q: 'Ano, jen do větve.' } })
     await assert.rejects(decide(), /Read the pending question/)
     await f.tool({ action: 'question', itemId: item.id })

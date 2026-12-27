@@ -121,7 +121,7 @@ export function buildWorkerComponentRunnerPlan(rawArgs, env = process.env, worke
 
 export { buildWorkerComponentRunnerPlan as buildComponentRunnerPlan }
 
-function main() {
+async function main() {
   const plan = buildWorkerComponentRunnerPlan(process.argv.slice(2))
   if (plan.list) {
     process.stdout.write(`${plan.testFiles.join('\n')}\n`)
@@ -132,8 +132,21 @@ function main() {
     return
   }
 
+  if (plan.requiresDb && process.env.NESSIE_DISPOSABLE_WORKER_DB === '1') {
+    const { pnpm, withPermissionDatabase } = await import('../../scripts/agent-permissions/suite-database.mjs')
+    return withPermissionDatabase('worker_test', async ({ url }) => {
+      const env = { ...process.env, DATABASE_URL: url('worker_test') }
+      pnpm(['--filter', '@nessie/api', 'exec', 'prisma', 'migrate', 'deploy', '--schema', 'prisma/schema.prisma'], env)
+      return runTests(plan, env)
+    })
+  }
+  return runTests(plan, process.env)
+}
+
+async function runTests(plan, env) {
   const child = spawn(plan.executable, plan.args, {
     cwd: plan.cwd,
+    env,
     shell: false,
     stdio: 'inherit',
     windowsHide: true,
@@ -145,24 +158,20 @@ function main() {
   process.on('SIGINT', forwardSignal)
   process.on('SIGTERM', forwardSignal)
 
-  child.on('error', error => {
-    console.error(error instanceof Error ? error.message : String(error))
-    process.exit(1)
-  })
-  child.on('close', (code, signal) => {
+  try {
+    process.exitCode = await new Promise((resolve, reject) => {
+      child.once('error', reject)
+      child.once('close', code => resolve(code ?? 1))
+    })
+  } finally {
     process.off('SIGINT', forwardSignal)
     process.off('SIGTERM', forwardSignal)
-    if (signal) {
-      process.exit(1)
-      return
-    }
-    process.exit(code ?? 1)
-  })
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
-    main()
+    await main()
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error))
     process.exit(1)

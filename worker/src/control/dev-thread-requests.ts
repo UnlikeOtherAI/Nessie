@@ -47,8 +47,11 @@ export const claimDevThreadChecks = (db: PrismaClient, now: Date, workId?: strin
     WHERE l.thread_id IS NOT NULL AND dw.withdrawn_at IS NULL AND dw.released_at IS NULL
       AND ((dw.pending_turn IS NULL AND (l.state IN (${Prisma.join(liveDevThreadStates)})
         OR dw.last_wake IS DISTINCT FROM dw.last_run_id
-        OR (l.state = 'idle' AND dw.id IS NOT NULL AND (l.request_check_at IS NULL
-          OR l.request_check_at < ${new Date(now.getTime() - 60_000)})))) OR EXISTS (
+        OR (l.state = 'idle' AND dw.id IS NOT NULL
+          AND NOT EXISTS (SELECT 1 FROM dev_ticket_coordination assigned
+            WHERE assigned.writer_id = l.id AND assigned.kind = 'session')
+          AND (l.request_check_at IS NULL OR l.request_check_at < ${new Date(now.getTime() - 60_000)}))))
+        OR EXISTS (
           SELECT 1 FROM dev_ticket_coordination c
           WHERE c.writer_id = l.id AND c.team_id = l.team_id AND c.work_id = w.id
             AND c.kind IN ('session', 'questions') AND c.status = 'open'

@@ -1,4 +1,4 @@
-import { reconcileMergedTicket } from './ticket-merge-reconciliation.js'
+import { reconcileMergedTicket, wakeForBlockedConflict } from './ticket-merge-reconciliation.js'
 import { refreshUnitChecks } from '../run/workflow-unit-authority.js'
 import { Prisma } from '@prisma/client'
 import type { RepositoryFeedbackHistory } from '@nessie/schemas'
@@ -75,6 +75,8 @@ export async function recordFeedbackObservation(deps: FeedbackDeps, claim: Feedb
       ? new Set(Object.keys(remote.discussion).filter(key => key.startsWith('inline:'))) : undefined
     const changes = feedbackChanges(snapshot, state.notified, live.writer.prHead, claim.createdAt, verifiedInline)
     const deliveredSnapshot = retainNotifiedFeedback(remote, state.notified)
+    if (live.parked) await wakeForBlockedConflict(tx, live.writer, snapshot, state)
+    if (snapshot.conflicts === 'clear') delete state.conflictWake
     if (snapshot.state === 'merged' && !live.writer.workUnitId) {
       await reconcileMergedTicket(tx, live.writer, snapshot, state)
       // A terminal PR needs a ticket decision, never another coding turn.
