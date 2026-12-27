@@ -3,10 +3,12 @@ import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import {
-  DEV_T3_CATALOG_ID, DEV_T3_GRANT, DevT3Error, devT3ChoiceId,
+  DEV_T3_CATALOG_ID, DEV_T3_GRANT, DevT3Error, devT3ChoiceId, linkedThreadLog,
   projectMcpToolDescriptors, setAgentToolPolicyForRegistryEntry,
 } from '@nessie/mcp-manage'
 import { TicketPlacementCatalogueSchema } from '@nessie/schemas'
+import { reconcileWithdrawnWriter } from '../../src/control/dev-ticket-reconcile.js'
+import { followHandedOffSession } from '../../src/run/dev-ticket-handoff.js'
 import { checkDevThreadRequest } from '../../src/control/dev-thread-requests.js'
 import type { TicketWorkSeam } from '../../src/control/ticket-work-seam.js'
 import { runDevMachines } from '../../src/run/dev-machine-tools.js'
@@ -273,6 +275,18 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
 
   // 5. Self-handoff (`t3_thread_handoff`) automatic following via read + sweep, ambiguity fail-closed, & adopt mode.
   threadB.archived = true
+  // An unrelated Computer cannot turn a plain archive into an unresolved handoff.
+  const writerB = (await readWriter(prisma, sessionId))!
+  const linkB = await prisma.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })
+  const ownerA = async (user: string) => prisma.mcpServerInstance.update({ where: { id: envA.instance.id },
+    data: { installedBy: user, scopeId: user } })
+  await ownerA(seed.outsiderId)
+  const archive = await followHandedOffSession({ db: prisma, writer: writerB, link: linkB,
+    route: { ...routeOf(envB), t3ProjectId: 'proj-b' }, readRoutes: routes, resolver: ctx.mcpSecrets!.resolver,
+    connect, encryption, triggerId: seed.triggerId, ownerUserId: null,
+    unresolved: () => assert.fail('No verified copy or move receipt') })
+  assert.equal(archive, null)
+  await ownerA(seed.editorId)
   const handedA: MockThread = {
     threadId: 'handed-to-a-1', projectId: 'proj-a', branch: writerBeforeMove.branch, worktreePath: '/wt/handed-a-1',
     providerInstanceId: 'codex', model: 'gpt-5', options: [], status: 'completed',
@@ -307,9 +321,25 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   woke = 0
   const pollMoved = () => checkDevThreadRequest(prisma, { id: sessionId, workId: work.id, triggerId: seed.triggerId,
     instanceId: envB.instance.id }, { resolve: async () => null }, seam, connect, routes, { ring: encryption })
+  const lastRun = threadB.latestRunId
+  threadB.latestRunId = 'unrecorded-before-move'
+  threadB.movedTo.threadId = 'missing-1'
+  await pollMoved()
+  await pollMoved()
+  threadB.movedTo.threadId = 'missing-2'
+  await pollMoved()
+  assert.equal(woke, 2, 'distinct moves wake once each, even when the source has an unrecorded turn')
+  threadB.latestRunId = lastRun
+  threadB.movedTo.threadId = handedA.threadId
+  woke = 0
   await pollMoved()
   await pollMoved()
   assert.equal(woke, 1, 'one import inspection wake, without closing an unresolved writer')
+  const getLink = () => prisma.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })
+  await linkedThreadLog(prisma, hostB.client, await getLink(), { limit: 10 }, null)
+  assert.equal((await getLink()).state, 'closed')
+  await reconcileWithdrawnWriter(prisma, sessionId, ctx.mcpSecrets!.resolver, connect, routes, undefined, encryption)
+  assert.equal((await readWriter(prisma, sessionId))?.withdrawnAt, null, 'page refresh must not retire a moved writer')
   assert.equal((await prisma.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })).state, 'idle')
   const busy = await inspect()
   assert.ok('candidates' in busy && busy.status === 'busy')
@@ -336,13 +366,17 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
     threadId: 'handed-to-b-2', projectId: 'proj-b', branch: writerBeforeMove.branch, worktreePath: '/wt/handed-b-2',
     providerInstanceId: 'codex', model: 'gpt-5', options: [], status: 'completed',
     activeRunId: null, latestRunId: 'handoff-run-b', archived: false, settled: false,
-    items: [{ runId: 'handoff-run-b', type: 'assistant_message', text: 'Finished on B after handoff.' }],
+    items: [{ runId: null, type: 'user_message', text: 'secret human note', creationSource: 'server' },
+      { runId: 'handoff-run-b', type: 'assistant_message', text: 'Finished on B after handoff.' }],
   }
   hostB.threads.set(handedB.threadId, handedB)
   await assert.rejects(runDevThread('dev_thread_read', { sessionId }, ctx, connect, routes))
   assert.equal((await readWriter(prisma, sessionId))?.sessionId, handedA.threadId)
   hostA.setOffline(false)
   handedA.archived = true
+  handedA.latestRunId = 'private-pre-move'
+  handedA.items.push({ runId: handedA.latestRunId, type: 'user_message', text: 'private-pre-move' })
+  handedB.items.unshift({ type: 'user_message', text: 'private-pre-move', runId: null, creationSource: 'server' })
   handedA.movedTo = { environmentId: 't3-env-linux-b', threadId: handedB.threadId }
   woke = 0
   await checkDevThreadRequest(prisma, { id: sessionId, workId: work.id, triggerId: seed.triggerId,
@@ -351,6 +385,8 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   assert.equal((await prisma.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })).environmentId, envB.env.id)
   assert.equal((await readWriter(prisma, sessionId))?.sessionId, 'handed-to-b-2')
 
+  const afterPrivate = await runDevThread('dev_thread_read', { sessionId }, ctx, connect, routes)
+  assert.doesNotMatch(JSON.stringify(afterPrivate), /secret human|private-pre-move|Finished on B after handoff/)
   // The selected destination is verified again before relinking, without a second launch.
   const preHandedA: MockThread = {
     threadId: 'pre-handed-a', projectId: 'proj-a', branch: writerBeforeMove.branch, worktreePath: '/wt/pre-handed-a',
@@ -373,4 +409,10 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   assert.equal(hostA.calls.filter(c => c.tool === 't3_thread_launch').length, launchesBefore)
   assert.equal(handedB.archived, true)
   assert.equal((await readWriter(prisma, sessionId))?.sessionId, 'pre-handed-a')
+  assert.equal((await readWriter(prisma, sessionId))?.intent.importWatch, undefined)
+  preHandedA.archived = true
+  hostB.setOffline(true)
+  await linkedThreadLog(prisma, hostA.client, await getLink(), { limit: 10 }, null)
+  await reconcileWithdrawnWriter(prisma, sessionId, ctx.mcpSecrets!.resolver, connect, routes, undefined, encryption)
+  assert.ok((await readWriter(prisma, sessionId))?.releasedAt, 'unrelated offline Computer cannot hold a plain archive')
 }

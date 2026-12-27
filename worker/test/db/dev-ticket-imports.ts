@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import { Prisma } from '@prisma/client'
-import { setAgentToolPolicyForRegistryEntry, type devT3Connection } from '@nessie/mcp-manage'
+import { linkedThreadLog, setAgentToolPolicyForRegistryEntry, type devT3Connection } from '@nessie/mcp-manage'
+import { reconcileWithdrawnWriter } from '../../src/control/dev-ticket-reconcile.js'
 import { describeWakeEvent } from '../../src/control/ticket-work-events.js'
 import { checkTicketSession } from '../../src/control/ticket-session-check.js'
 import { settleTicketImport } from '../../src/control/ticket-import-settlement.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { readWriter } from '../../src/run/dev-ticket-writer.js'
-import type { WorkspaceReader } from '../../src/run/dev-ticket-workspace.js'
+import { digest, type WorkspaceReader } from '../../src/run/dev-ticket-workspace.js'
 import { writerPullRequestUrl } from '../../src/run/repository-feedback-changes.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import type { createMockHost, MockThread } from './dev-ticket-migration-host.js'
@@ -56,6 +57,44 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   assert.deepEqual(pending.candidates[0]?.questions, ['Run tests?'])
   assert.ok(!JSON.stringify(pending).includes('private'))
   assert.match(JSON.stringify(pending), /import result/)
+  const resolver = ctx.mcpSecrets!.resolver
+  const { client } = await connect(db, resolver, original.organizationId, original.intent.instanceId, null)
+  const refresh = async (afterLog?: () => void) => {
+    const link = await db.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })
+    await linkedThreadLog(db, client, link, { limit: 10 }, null)
+    afterLog?.()
+    await reconcileWithdrawnWriter(db, sessionId, resolver, connect, routes, undefined, encryption)
+    return (await readWriter(db, sessionId))!
+  }
+  const busy = await refresh()
+  assert.equal(busy.withdrawnAt, null, 'an archived source can have a verified busy native import')
+  assert.ok(busy.intent.importWatch && !JSON.stringify(busy.intent.importWatch).includes(first.threadId))
+  host.setOffline(true)
+  const offline = await refresh()
+  assert.equal(offline.withdrawnAt, null, 'an outage cannot retire a known writer after a log refresh')
+  assert.deepEqual(offline.intent.importWatch, busy.intent.importWatch)
+  assert.deepEqual(Object.keys(offline.intent.importWatch!), [digest(['t3-env-linux-b', 'proj-b'])],
+    'the watch key survives local re-registration of the same T3 environment and project')
+  await db.agentTicketWork.update({ where: { id: original.workId }, data: { status: 'parked' } })
+  assert.equal((await refresh()).withdrawnAt, null, 'parked work retains a known import')
+  await db.agentTicketWork.update({ where: { id: original.workId }, data: { status: 'active' } })
+  host.setOffline(false)
+  first.items[1]!.text = 'unproven launch'
+  assert.equal((await refresh()).withdrawnAt, null, 'a writable match with unverified history still holds')
+  assert.equal((await inspect()).status, 'unavailable')
+  first.items[1]!.text = 'first reply'
+  host.threads.delete(first.threadId)
+  const reopened = await refresh(() => { source.archived = source.settled = false })
+  assert.equal(source.archived, false, 'a stale closed log cannot retire the reopened original')
+  assert.equal((await db.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })).state, 'idle')
+  assert.equal(reopened.withdrawnAt, null)
+  assert.equal(reopened.intent.importWatch, undefined, 'a complete, empty scan clears a reopened source')
+  source.archived = source.settled = true
+  host.threads.set(first.threadId, first)
+  const reviewer = { ...first, threadId: 'reviewer', readOnly: true as const }
+  host.threads.set(reviewer.threadId, reviewer)
+  assert.equal((await inspect()).status, 'busy', 'a read-only reviewer may share the writer checkout')
+  host.threads.delete(reviewer.threadId)
   const second = add('b')
   const path = second.worktreePath
   second.worktreePath = first.worktreePath
@@ -132,7 +171,14 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   first.items.push({ type: 'user_message', runId: 'later', text: 'withheld private input' },
     { type: 'assistant_message', runId: 'later', text: 'withheld private reply' })
   first.latestRunId = 'later'
+  // A private input copied from the source must hide the continuation without blocking cleanup.
+  source.items.push({ type: 'user_message', runId: 'private-origin', text: 'private source input' })
+  first.items.splice(2, 0, { type: 'user_message', runId: null,
+    text: 'private source input', creationSource: 'server' })
   const selected = (await inspect()).candidates.find(c => c.threadId === first.threadId)!
+  const hidden = await inspect(selected.importToken)
+  assert.doesNotMatch(JSON.stringify(hidden), /private source input|import result|withheld private/)
+  assert.equal(hidden.candidates.find(c => c.threadId === first.threadId)?.withheld, true)
   const cleanup = (importToken: string) => runDevThread('dev_thread_recover',
     { sessionId, importToken, settleOnly: true }, ctx, connect, routes)
   await assert.rejects(cleanup(chosen.importToken), /Do not launch/)

@@ -89,7 +89,9 @@ export async function followThreadConfig(
   const updated = await db.$transaction(async tx => {
     const count = await tx.$executeRaw`
       UPDATE dev_ticket_writers
-      SET intent = ${JSON.stringify(nextIntent)}::jsonb,
+      SET intent = (${JSON.stringify(nextIntent)}::jsonb - 'importWatch')
+            || (CASE WHEN intent ? 'importWatch' THEN jsonb_build_object('importWatch', intent->'importWatch')
+                  ELSE '{}'::jsonb END),
           configured = ${JSON.stringify(nextConfigured)}::jsonb
       WHERE id = ${writer.id}::uuid AND released_at IS NULL AND withdrawn_at IS NULL
         AND pending_turn IS NULL AND session_id = ${writer.sessionId}
@@ -176,7 +178,9 @@ export async function configureTicketThread(
     await currentWriter(tx, writer, link, readRoutes, true)
     const updated = await tx.$executeRaw`
       UPDATE dev_ticket_writers
-      SET intent = ${JSON.stringify(nextIntent)}::jsonb,
+      SET intent = (${JSON.stringify(nextIntent)}::jsonb - 'importWatch')
+            || (CASE WHEN intent ? 'importWatch' THEN jsonb_build_object('importWatch', intent->'importWatch')
+                  ELSE '{}'::jsonb END),
           configured = ${JSON.stringify(savedConfig)}::jsonb
       WHERE id = ${writer.id}::uuid AND released_at IS NULL AND withdrawn_at IS NULL
         AND pending_turn IS NULL AND session_id = ${link.threadId}

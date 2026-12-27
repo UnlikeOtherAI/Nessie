@@ -117,6 +117,8 @@ export const DEV_THREAD_TOOLS = [
   tool('dev_thread_read', 'Read ticket thread', 'Read a page of activity from a linked ticket thread.',
     'Read a page of activity from a linked ticket thread (newest first, 15 items by default; pass limit up to 100 if more context is needed). ticketUsage counts the tokens the ticket has used so far, by '
     + 'role, model and effort. A null count was not reported; with incompleteRuns or missingRuns the counts are a minimum. '
+    + 'childApprovalPending is present only for an observed subagent approval. An empty parent queue or an absent '
+    + 'flag cannot confirm approval. Check T3 before withdrawing an escalation. '
     + 'After the session ends, for example because its pull request merged, dev_machines still returns its endedSessionId. '
     + 'Use mergedEvidence: true with only sessionId to verify merged PRs, checks and base ancestry directly on the host, '
     + 'even if the original T3 session is offline. Null ancestry is unknown. With imports:true inspect verified destinations, '

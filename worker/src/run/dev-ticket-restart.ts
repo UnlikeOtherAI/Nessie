@@ -38,7 +38,7 @@ export async function inspectPreviousLaunch(ctx: BuiltinToolRuntimeContext, inpu
       return evidence
     } : null,
     guard: async () => {
-      if (!(await readRoutes(writer)).some(r => r.environmentId !== link.environmentId
+      if (!writer.intent.importWatch && !(await readRoutes(writer)).some(r => r.environmentId !== link.environmentId
         && r.isolation === 'stock' && sameRepository(r.repository, writer.intent.repository))) return
       const { auth, route } = await validate()
       const scan = await discoverImports({ writer, link, db, route, resolver: mcpSecrets.resolver, encryption,
