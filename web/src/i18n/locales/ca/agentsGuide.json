@@ -150,7 +150,7 @@
   "page": {
     "portrait": "Selecciona el llapis del retrat d’un agent per pujar una imatge o dibuixar-ne una de nova amb l’estil de retrats del teu equip, o amb un altre estil només per a aquell retrat. Previsualitza’l abans de desar-lo. Un dibuix nou es factura a l’equip.",
     "title": "La pàgina de l'agent",
-    "intro": "Tot sobre un agent és a la seva pàgina, en sis pestanyes. Una persona que gestiona l’agent l’edita directament, i cada canvi es desa tan bon punt es fa; les altres persones veuen les mateixes pestanyes només de lectura. El nom i la descripció breu es desen quan fas una pausa en escriure.",
+    "intro": "Tot sobre un agent és a la seva pàgina, en sis pestanyes. Una persona que gestiona l’agent l’edita directament, i cada canvi es desa tan bon punt es fa; les altres persones veuen les mateixes pestanyes només de lectura. El nom i la descripció breu es desen quan fas una pausa en escriure. Els suggeriments del dissenyador d’agents només es desen quan els apliques. Tornar a provar de desar els teus canvis no accepta els suggeriments pendents.",
     "items": [
       "<strong>Quant a</strong> — què requereix atenció, el seu nom i una descripció curta, les seves instruccions, el seu model i on treballa. Un agent contractat des de <strong>Proporcionat per Nessie</strong> també hi mostra <strong>Primers passos</strong>.",
       "<strong>Habilitats</strong> — les habilitats que guien com treballa.",

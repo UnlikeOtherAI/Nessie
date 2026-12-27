@@ -150,7 +150,7 @@
   "page": {
     "portrait": "Pilih ikon pensil pada potret agen untuk mengunggah gambar atau menggambar yang baru dengan gaya potret tim Anda, atau gaya lain untuk potret itu saja. Pratinjau sebelum menyimpan. Gambar baru dikenakan biaya ke tim.",
     "title": "Halaman agen",
-    "intro": "Semua tentang satu agen ada di halamannya, dalam enam tab. Orang yang mengelola agen mengedit langsung di halaman, dan setiap perubahan tersimpan saat dibuat; orang lain melihat tab yang sama dalam mode hanya-baca. Nama dan deskripsi singkat tersimpan saat Anda berhenti mengetik sejenak.",
+    "intro": "Semua tentang satu agen ada di halamannya, dalam enam tab. Orang yang mengelola agen mengedit langsung di halaman, dan setiap perubahan tersimpan saat dibuat; orang lain melihat tab yang sama dalam mode hanya-baca. Nama dan deskripsi singkat tersimpan saat Anda berhenti mengetik sejenak. Saran dari Perancang Agen disimpan saat Anda menerapkannya. Jika Anda mencoba lagi menyimpan perubahan sendiri, saran yang tertunda tetap menunggu tinjauan Anda.",
     "items": [
       "<strong>Tentang</strong> — hal apa pun yang perlu perhatian, nama dan deskripsi singkatnya, instruksinya, modelnya, dan tempatnya bekerja. Agen yang dipekerjakan dari <strong>Disediakan oleh Nessie</strong> juga menampilkan <strong>Memulai</strong> di sini.",
       "<strong>Keterampilan</strong> — keterampilan yang memandu cara kerjanya.",

@@ -150,7 +150,7 @@
   "page": {
     "portrait": "Velg blyanten på en agents portrett for å laste opp et bilde eller tegne et nytt i teamets portrettstil, eller i en annen stil for det ene portrettet. Forhåndsvis det før du lagrer. En ny tegning belastes teamet.",
     "title": "Agentens side",
-    "intro": "Alt om én agent ligger på siden, i seks faner. Den som administrerer agenten redigerer på stedet, og hver endring lagres med en gang; alle andre ser de samme fanene skrivebeskyttet. Navnet og den korte beskrivelsen lagres når du tar en liten skrivepause.",
+    "intro": "Alt om én agent ligger på siden, i seks faner. Den som administrerer agenten redigerer på stedet, og hver endring lagres med en gang; alle andre ser de samme fanene skrivebeskyttet. Navnet og den korte beskrivelsen lagres når du tar en liten skrivepause. Forslag fra agentdesigneren lagres når du tar dem i bruk. Hvis du prøver å lagre dine egne endringer på nytt, venter forslagene fortsatt på at du vurderer dem.",
     "items": [
       "<strong>Om</strong> — det som krever oppmerksomhet, navn og kort beskrivelse, instruksjonene, modellen og hvor den jobber. En agent som er ansatt fra <strong>Levert av Nessie</strong>, viser også <strong>Kom i gang</strong> her.",
       "<strong>Ferdigheter</strong> — ferdighetene som styrer hvordan den jobber.",

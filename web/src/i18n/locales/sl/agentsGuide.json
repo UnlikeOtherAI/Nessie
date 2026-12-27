@@ -150,7 +150,7 @@
   "page": {
     "portrait": "Izberite svinčnik na portretu agenta in naložite sliko ali narišite novo v slogu portretov vaše ekipe ali v drugem slogu, samo za ta portret. Pred shranjevanjem si ga oglejte. Nova risba se zaračuna ekipi.",
     "title": "Stran agenta",
-    "intro": "Vse o enem agentu je na njegovi strani, v šestih zavihkih. Oseba, ki upravlja agenta, ureja kar na mestu in vsaka sprememba se shrani, takoj ko jo naredi; vsi drugi vidijo iste zavihke samo za branje. Ime in kratek opis se shranita, ko za trenutek prenehate tipkati.",
+    "intro": "Vse o enem agentu je na njegovi strani, v šestih zavihkih. Oseba, ki upravlja agenta, ureja kar na mestu in vsaka sprememba se shrani, takoj ko jo naredi; vsi drugi vidijo iste zavihke samo za branje. Ime in kratek opis se shranita, ko za trenutek prenehate tipkati. Predlogi oblikovalca agentov se shranijo, ko jih uporabite. Če znova poskusite shraniti svoje spremembe, predlogi še naprej čakajo na vaš pregled.",
     "items": [
       "<strong>O agentu</strong> — vse, kar potrebuje pozornost, njegovo ime in kratek opis, njegova navodila, njegov model in kje dela. Pri agentu, najetem s police <strong>Zagotavlja Nessie</strong>, je tu tudi <strong>Prvi koraki</strong>.",
       "<strong>Veščine</strong> — veščine, ki vodijo, kako dela.",

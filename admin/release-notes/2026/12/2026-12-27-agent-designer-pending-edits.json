@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep your edits separate from Agent Designer suggestions",
+  "changes": [
+    "Retrying a save on About now sends your own edits and leaves suggestions for you to review. Discard restores your text, and applying a suggestion keeps edits you made in other fields."
+  ]
+}

@@ -150,7 +150,7 @@
   "page": {
     "portrait": "Vyberte tužku u portrétu agenta a nahrajte obrázek, nebo nakreslete nový ve stylu portrétů vašeho týmu, případně v jiném stylu jen pro tento jeden portrét. Před uložením si jej prohlédněte. Nová kresba se účtuje týmu.",
     "title": "Stránka agenta",
-    "intro": "Vše o jednom agentovi je na jeho stránce, v šesti kartách. Osoba, která agenta spravuje, upravuje přímo na místě a každá změna se uloží ihned; ostatní vidí tytéž karty jen pro čtení. Jméno a krátký popis se uloží, když na chvíli přestanete psát.",
+    "intro": "Vše o jednom agentovi je na jeho stránce, v šesti kartách. Osoba, která agenta spravuje, upravuje přímo na místě a každá změna se uloží ihned; ostatní vidí tytéž karty jen pro čtení. Jméno a krátký popis se uloží, když na chvíli přestanete psát. Návrhy návrháře agentů se uloží, až když je použijete. Opakovaným pokusem o uložení vlastních úprav nepřijmete čekající návrhy.",
     "items": [
       "<strong>O agentovi</strong> — co vyžaduje pozornost, jeho název a krátký popis, jeho pokyny, jeho model a kde pracuje. U agenta najatého z police <strong>Od Nessie</strong> je zde také <strong>Začínáme</strong>.",
       "<strong>Dovednosti</strong> — dovednosti, které řídí, jak pracuje.",

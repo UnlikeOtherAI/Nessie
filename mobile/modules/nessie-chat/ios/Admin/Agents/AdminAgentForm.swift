@@ -43,6 +43,7 @@ import SwiftUI
 
   // What saving needs to remember between two writes.
   var stored: AdminAgentDraft
+  var beforeProposal = AdminAgentDraft()
   var refused = AdminAgentDraft()
   var touched: Set<AdminAgentSetting> = []
   var failed: Set<AdminAgentSetting> = []

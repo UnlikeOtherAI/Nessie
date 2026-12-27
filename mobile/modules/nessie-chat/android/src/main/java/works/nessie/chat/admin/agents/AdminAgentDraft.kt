@@ -45,6 +45,11 @@ internal data class AdminAgentDraft(
     }
 }
 
+/** Read what the person typed even while the field previews an assistant suggestion. */
+internal fun AdminAgentDraft.withoutProposals(
+    proposed: Set<AdminAgentSetting>, before: AdminAgentDraft,
+): AdminAgentDraft = proposed.fold(this) { value, setting -> setting.copied(before, value) }
+
 /** One thing that saves by itself on an agent's page. */
 internal enum class AdminAgentSetting {
     Name, Role, Instructions, Style, Model, Effort, Context, Voice, Thinking;

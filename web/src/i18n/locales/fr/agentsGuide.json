@@ -150,7 +150,7 @@
   "page": {
     "portrait": "Sélectionnez le crayon sur le portrait d’un agent pour importer une image ou dessiner un nouveau portrait dans le style de portrait de votre équipe, ou dans un autre style pour ce seul portrait. Prévisualisez-le avant de l’enregistrer. Un nouveau dessin est facturé à l’équipe.",
     "title": "La page de l’agent",
-    "intro": "Tout ce qui concerne un agent se trouve sur sa page, dans six onglets. La personne qui gère l’agent le modifie sur place, et chaque modification est enregistrée au moment où elle est faite ; toute autre personne voit les mêmes onglets en lecture seule. Le nom et la description courte sont enregistrés dès que vous faites une pause dans la saisie.",
+    "intro": "Tout ce qui concerne un agent se trouve sur sa page, dans six onglets. La personne qui gère l’agent le modifie sur place, et chaque modification est enregistrée au moment où elle est faite ; toute autre personne voit les mêmes onglets en lecture seule. Le nom et la description courte sont enregistrés dès que vous faites une pause dans la saisie. Les suggestions du concepteur d’agents sont enregistrées quand vous les appliquez. Si vous réessayez d’enregistrer vos modifications, les suggestions restent en attente de votre décision.",
     "items": [
       "<strong>À propos</strong> — tout ce qui demande votre attention, son nom et sa courte description, ses instructions, son modèle et l’endroit où il travaille. Un agent embauché depuis <strong>Proposés par Nessie</strong> affiche aussi <strong>Pour commencer</strong> ici.",
       "<strong>Compétences</strong> — les compétences qui guident son travail.",

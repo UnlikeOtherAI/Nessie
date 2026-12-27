@@ -150,7 +150,7 @@
   "page": {
     "portrait": "Wybierz ołówek przy portrecie agenta, aby przesłać obraz lub narysować nowy w stylu portretów twojego zespołu albo w innym stylu tylko dla tego jednego portretu. Obejrzyj podgląd przed zapisaniem. Nowy rysunek jest płatny dla zespołu.",
     "title": "Strona agenta",
-    "intro": "Wszystko o jednym agencie znajduje się na jego stronie, w sześciu kartach. Osoba zarządzająca agentem edytuje na miejscu, a każda zmiana zapisuje się od razu; pozostali widzą te same karty tylko do odczytu. Nazwa i krótki opis zapisują się, gdy na chwilę przestajesz pisać.",
+    "intro": "Wszystko o jednym agencie znajduje się na jego stronie, w sześciu kartach. Osoba zarządzająca agentem edytuje na miejscu, a każda zmiana zapisuje się od razu; pozostali widzą te same karty tylko do odczytu. Nazwa i krótki opis zapisują się, gdy na chwilę przestajesz pisać. Sugestie projektanta agentów są zapisywane po ich zastosowaniu. Gdy ponownie próbujesz zapisać własne zmiany, oczekujące sugestie nadal możesz przejrzeć.",
     "items": [
       "<strong>O agencie</strong> — czym jest, gdzie pracuje, kto nim zarządza i co wymaga uwagi. Agent zatrudniony z półki <strong>Dostarczane przez Nessie</strong> pokazuje tu także <strong>Pierwsze kroki</strong>.",
       "<strong>Umiejętności</strong> — umiejętności określające, jak pracuje.",
