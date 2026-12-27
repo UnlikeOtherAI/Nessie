@@ -1,193 +1,115 @@
 package works.nessie.chat
 
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import org.json.JSONObject
 import works.nessie.ui.*
 
-private fun reviewActive(review: JSONObject?): Boolean = review?.text("state") in setOf("running", "preparing")
+/** What a page can do with the review it shows. The example can only be read. */
+internal class ReviewCommands(
+    val openFinding: (String) -> Unit,
+    val busy: Boolean = false,
+    /** Shows another review; an empty id goes back to the latest. */
+    val showReview: ((String) -> Unit)? = null,
+    val control: (action: String, track: String) -> Unit = { _, _ -> },
+    val fixAccess: () -> Unit = {},
+    /** Starts the project's first review. */
+    val start: (() -> Unit)? = null,
+    val openReport: ((JSONObject) -> Unit)? = null,
+    val generateReport: (() -> Unit)? = null,
+)
 
-private fun PageSession.reviewLine(project: JSONObject): String {
-    val repository = project.obj("repository").text("label")
-    val review = project.optJSONObject("review") ?: return deep("review.none", "repository" to repository)
-    val branch = review.text("branch")
-    return when (val state = review.text("state")) {
-        "preparing" -> deep("review.preparing", "branch" to branch, "repository" to repository)
-        "running" -> deep(
-            "review.running", "branch" to branch, "commit" to review.text("commit"),
-            "when" to copy.date(review.text("startedAt")),
-        )
-        else -> deep(
-            "review.$state", "branch" to branch, "commit" to review.text("commit"),
-            "date" to copy.date(review.text("finishedAt").ifEmpty { review.text("startedAt") }),
-        )
-    }
+/** The review on the page when it is not the latest one. */
+internal fun olderReview(detail: JSONObject): JSONObject? {
+    val latest = detail.obj("project").optJSONObject("review")?.id
+    return detail.rows("reviews").firstOrNull { it.id == detail.text("reviewId") && it.id != latest }
 }
 
 /**
- * A security project's review: how the latest one stands, then what it found, how far it looked and the
- * reviews before it. The live project and the example report draw the same view.
+ * A project's reviews: how the latest one stands, what it found and what was decided about it, its reports
+ * and what it checked. A security project, the Architecture section of any other project and the example
+ * report draw this one view.
  */
 @Composable
 internal fun SecurityReview(
-    session: PageSession, detail: JSONObject, tab: String, setTab: (String) -> Unit, openFinding: (String) -> Unit,
+    session: PageSession, detail: JSONObject, view: ReviewView, picture: FindingsPicture, commands: ReviewCommands,
 ) {
     val project = detail.obj("project")
-    NessiePageHeader(project.text("name"), subtitle = project.obj("repository").text("label"))
-    ReviewStatus(session, project, detail.rows("findings"))
-    NessieTabStrip(
-        value = tab, onChange = setTab,
-        tabs = listOf("findings", "checked", "reviews").map { NessieTab(it, session.deep("review.tabs.$it")) },
-    )
-    when (tab) {
-        "checked" -> ReviewCoverage(session, detail.optJSONObject("coverage"))
-        "reviews" -> ReviewList(session, detail.rows("reviews"))
-        else -> FindingList(session, project, detail.rows("findings"), openFinding)
-    }
-}
-
-@Composable
-private fun ReviewStatus(session: PageSession, project: JSONObject, findings: List<JSONObject>) {
-    val review = project.optJSONObject("review")
-    val state = review?.text("state").orEmpty()
-    val active = reviewActive(review)
-    // A finding stays listed once its fix is verified, so the list can be longer than what is left to do.
-    val open = findings.count { it.optJSONObject("ticket")?.text("progress") != "verified" }
-    val left = when {
-        active || findings.isEmpty() || open == findings.size -> ""
-        open == 0 -> session.deep("review.allFixed")
-        else -> session.projCount("deepTest.review.stillOpen", findings.size).replace("{{open}}", open.toString())
-    }
-    NessiePageMargin {
-        NessieCard {
-            NessiePill(session.deep("reviewState.${state.ifEmpty { "none" }}"), tone = deepReviewTone(state))
-            NessieText(
-                listOf(session.reviewLine(project), left).filter(String::isNotEmpty).joinToString(" "),
-                role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted,
-            )
-            if (active && review != null) {
-                val total = review.rows("parts").sumOf { it.optInt("total") }
-                val done = review.rows("parts").sumOf { it.optInt("done") }
-                if (total > 0) {
-                    NessieProgressBar(done.toFloat() / total, session.deep("review.progress"))
-                    NessieText(
-                        session.deep("review.progressCount", "done" to done, "total" to total),
-                        role = NessieTextRole.Caption, color = NessieColorRole.InkSubtle,
-                    )
-                }
-                NessieText(
-                    session.deep("review.runningNote"),
-                    role = NessieTextRole.Caption, color = NessieColorRole.InkSubtle,
-                )
-            }
-        }
-    }
-    // "Needs you" has many causes; only a refused repository has words of its own, as on the web.
-    if (review?.text("stuck") == "access") {
+    val security = project.optBoolean("security")
+    val repository = project.obj("repository").text("label")
+    // A security project is its own page; anywhere else the project's section tabs already name it.
+    if (security) {
+        NessiePageHeader(project.text("name"), subtitle = repository.ifEmpty { null })
+    } else if (repository.isNotEmpty()) {
         NessiePageMargin {
-            NessieNotice(
-                session.deep("review.stuckAccess", "repository" to project.obj("repository").text("label")),
-                tone = NessieTone.Warning,
-            )
+            NessieText(repository, role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted)
         }
     }
-}
-
-@Composable
-private fun FindingList(
-    session: PageSession, project: JSONObject, findings: List<JSONObject>, openFinding: (String) -> Unit,
-) {
-    if (findings.isEmpty()) {
-        val review = project.optJSONObject("review")
-        val kind = if (review == null) "noneYet" else if (reviewActive(review)) "running" else "clean"
-        NessieEmptyState(
-            session.deep("findings.empty.$kind.title"),
-            message = session.deep(
-                "findings.empty.$kind.text", "repository" to project.obj("repository").text("label"),
-                "branch" to project.obj("repository").text("branch"),
-            ),
-            icon = NessieIconName.ShieldCheck,
-        )
+    val latest = project.optJSONObject("review")
+    val reviews = detail.rows("reviews")
+    val older = olderReview(detail)
+    val review = older ?: latest
+    if (review == null) {
+        NoReview(session, project, commands.start)
         return
     }
-    NessieSection {
-        findings.forEach { finding ->
-            val severity = finding.text("severity")
-            val ticket = finding.optJSONObject("ticket")
-            NessieListRow(
-                finding.text("title"),
-                subtitle = projDetails(
-                    finding.text("where"), session.deep("confidence.${finding.text("confidence")}"),
-                ),
-                meta = ticket?.let {
-                    projDetails(it.text("key"), session.deep("ticket.${it.text("progress")}"))
-                } ?: session.deep("findings.ticketPending"),
-                leading = NessieRowLeading.Dot(deepSeverityTone(severity)),
-                accessory = NessieRowAccessory.Pill(session.deep("severity.$severity"), deepSeverityTone(severity)),
-                onClick = { openFinding(finding.id) },
-            )
-        }
-    }
-}
-
-@Composable
-private fun ReviewCoverage(session: PageSession, coverage: JSONObject?) {
-    if (coverage == null) {
-        NessieEmptyState(
-            session.deep("coverage.empty.title"), message = session.deep("coverage.empty.text"),
-            icon = NessieIconName.File,
-        )
-        return
-    }
-    val files = coverage.obj("files")
-    NessieSectionHeader(session.deep("coverage.files.title"))
-    NessiePageMargin { NessieNotice(session.deep("coverage.files.text", "total" to files.optInt("total"))) }
-    NessiePageMargin {
-        NessieStatGrid {
-            listOf("checked", "context", "leftOut").forEach { kind ->
-                NessieStatTile(
-                    session.deep("coverage.files.$kind"), files.optInt(kind).toString(),
-                    caption = session.deep("coverage.files.${kind}Detail"),
-                )
+    ReviewStatus(session, project, review, older != null, commands)
+    val reports = detail.rows("reports")
+    NessieTabStrip(
+        value = view.tab, onChange = { if (it != view.tab) view.showTab(it) },
+        tabs = REVIEW_TABS.map { tab ->
+            val count = when (tab) {
+                "findings" -> picture.count("all")
+                "reports" -> reports.size
+                "reviews" -> reviews.size
+                else -> 0
             }
-        }
-    }
-    NessieSection(title = session.deep("coverage.rules.title"), footer = session.deep("coverage.rules.text")) {
-        coverage.rows("rules").forEach { rule ->
-            val problems = rule.optInt("problems")
-            NessieListRow(
-                rule.text("title"),
-                subtitle = session.deep(
-                    "coverage.rules.narrow", "checked" to rule.optInt("checked"), "passed" to rule.optInt("passed"),
-                    "problems" to problems, "undecided" to rule.optInt("undecided"),
-                ),
-                leading = NessieRowLeading.Dot(if (problems > 0) NessieTone.Danger else NessieTone.Success),
-            )
-        }
-    }
-    NessieSection(title = session.deep("coverage.limits.title")) {
-        coverage.words("limits").forEach { NessieListRow(it, titleLines = 6) }
+            NessieTab(tab, session.deep("review.tabs.$tab"), count = count)
+        },
+    )
+    when (view.tab) {
+        "reports" -> ReportList(session, reports, commands)
+        "checked" -> ReviewCoverage(session, detail.optJSONObject("coverage"))
+        "reviews" -> ReviewList(session, reviews, review.id, latest?.id.orEmpty(), security, commands)
+        else -> FindingsTab(
+            session, view, picture,
+            empty = { NoFindings(session, project, review, older != null) }, openFinding = commands.openFinding,
+        )
     }
 }
 
 @Composable
-private fun ReviewList(session: PageSession, reviews: List<JSONObject>) {
-    if (reviews.isEmpty()) {
-        NessieEmptyState(
-            session.deep("reviews.empty.title"), message = session.deep("reviews.empty.text"),
-            icon = NessieIconName.Clock,
+private fun NoReview(session: PageSession, project: JSONObject, start: (() -> Unit)?) {
+    val security = project.optBoolean("security")
+    val repository = project.obj("repository")
+    val message = when {
+        security -> session.deep(
+            "review.first.text", "branch" to repository.text("branch"), "repository" to repository.text("label"),
         )
-        return
+        project.optBoolean("canEdit") -> session.deep("architecture.first.text")
+        else -> session.deep("architecture.first.readOnly")
     }
-    NessieSection {
-        reviews.forEach { review ->
-            val state = review.text("state")
-            val found = review.optInt("findings")
-            NessieListRow(
-                session.copy.date(review.text("startedAt")),
-                subtitle = projDetails(review.text("branch"), review.text("commit")),
-                meta = if (state == "finished" || found > 0) "${session.deep("reviews.findings")} $found" else null,
-                accessory = NessieRowAccessory.Pill(session.deep("reviewState.$state"), deepReviewTone(state)),
-            )
+    NessieEmptyState(
+        session.deep(if (security) "review.first.title" else "architecture.first.title"),
+        message = message, icon = NessieIconName.ShieldCheck,
+    ) {
+        if (start != null) {
+            NessieButton(session.deep("review.start"), onClick = start, variant = NessieButtonVariant.Primary)
         }
     }
+}
+
+/** A review with nothing to list: it is still looking, or it found nothing. */
+@Composable
+private fun NoFindings(session: PageSession, project: JSONObject, review: JSONObject, older: Boolean) {
+    val paused = review.optBoolean("paused")
+    val looking = paused || !older && reviewActive(review)
+    NessieEmptyState(
+        session.deep(if (looking) "findings.empty.running.title" else "findings.empty.clean.title"),
+        message = when {
+            paused -> session.reviewLine(review, project.obj("repository").text("label"))
+            looking -> session.deep("findings.empty.running.text")
+            else -> session.deep("findings.empty.clean.text")
+        },
+        icon = NessieIconName.ShieldCheck,
+    )
 }
