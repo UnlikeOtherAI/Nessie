@@ -263,7 +263,7 @@
   },
   "modelPreferences": {
     "title": "Izvēlieties aģentu iecienītos modeļus un piepūles līmeņus",
-    "intro": "Atveriet <strong>Dev → Modeļu preferences</strong> — vai nospiediet <strong>Modeļu preferences</strong> lapu <strong>Darbs</strong> vai <strong>Ierīces</strong> augšpusē — lai noteiktu, kuru modeli un piepūles līmeni komandas izstrādes aģenti izvēlas katram darba veidam. Izmaiņas tiek saglabātas automātiski.",
+    "intro": "Atveriet <strong>Dev → Modeļu preferences</strong> — vai nospiediet <strong>Modeļu preferences</strong> lapu <strong>Darbs</strong> vai <strong>Ierīces</strong> augšpusē — lai noteiktu, kuru modeli un piepūles līmeni komandas izstrādes aģenti izvēlas katram darba veidam. Izmaiņas tiek saglabātas automātiski. Ja iestatījumus neizdodas ielādēt, izvēlieties „Mēģināt vēlreiz”, lai tos pieprasītu atkārtoti.",
     "steps": [
       "Augšpusē sadaļā <strong>Pieejamie modeļi</strong> skatiet pievienoto datoru un lokālo serveru ziņotos modeļus un to precīzos piepūles līmeņus.",
       "Sakārtojiet tabulu <strong>Prioritāte</strong>, velkot rindas vai izmantojot pogas uz augšu/leju. Vienādas atbilstības gadījumā uzvar augstākā rinda.",

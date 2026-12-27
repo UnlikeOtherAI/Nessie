@@ -263,7 +263,7 @@
   },
   "modelPreferences": {
     "title": "Veldu ákjósanleg líkön og áreynslustig fyrir umboðsmenn",
-    "intro": "Opnaðu <strong>Dev → Líkankjör</strong> — eða ýttu á <strong>Líkankjör</strong> efst á <strong>Vinna</strong> eða <strong>Vélar</strong> — til að ákveða hvaða líkan og áreynslustig forritunarumboðsmenn teymisins nota. Breytingar vistast sjálfkrafa.",
+    "intro": "Opnaðu <strong>Dev → Líkankjör</strong> — eða ýttu á <strong>Líkankjör</strong> efst á <strong>Vinna</strong> eða <strong>Vélar</strong> — til að ákveða hvaða líkan og áreynslustig forritunarumboðsmenn teymisins nota. Breytingar vistast sjálfkrafa. Ef stillingarnar hlaðast ekki skaltu velja Reyna aftur til að sækja þær á ný.",
     "steps": [
       "Skoðaðu <strong>Tiltæk líkön</strong> efst til að sjá líkön og nákvæm áreynslustig sem tengdar tölvur og staðbundnir þjónar tilkynna.",
       "Raðaðu töflunni <strong>Forgangur</strong> með því að draga línur eða nota upp/niður hnappa. Ef tvær línur passa jafn vel vinnur efri línan.",

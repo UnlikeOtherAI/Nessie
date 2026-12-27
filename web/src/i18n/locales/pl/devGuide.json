@@ -263,7 +263,7 @@
   },
   "modelPreferences": {
     "title": "Wybierz preferowane modele i poziomy wysiłku dla agentów",
-    "intro": "Otwórz <strong>Dev → Preferencje modeli</strong> — lub kliknij <strong>Preferencje modeli</strong> u góry widoku <strong>Praca</strong> albo <strong>Maszyny</strong> — aby określić, jaki model i poziom wysiłku wybierają agenci programistyczni zespołu. Zmiany zapisują się automatycznie.",
+    "intro": "Otwórz <strong>Dev → Preferencje modeli</strong> — lub kliknij <strong>Preferencje modeli</strong> u góry widoku <strong>Praca</strong> albo <strong>Maszyny</strong> — aby określić, jaki model i poziom wysiłku wybierają agenci programistyczni zespołu. Zmiany zapisują się automatycznie. Jeśli nie uda się wczytać preferencji, wybierz „Spróbuj ponownie”, aby jeszcze raz je pobrać.",
     "steps": [
       "Sprawdź sekcję <strong>Dostępne modele</strong> u góry, aby zobaczyć modele i dokładne poziomy wysiłku zgłaszane przez podłączone komputery i lokalne hosty.",
       "Ustal kolejność w tabeli <strong>Priorytet</strong>, przeciągając wiersze lub używając przycisków w górę i w dół. Przy równym dopasowaniu wygrywa wyższy wiersz.",

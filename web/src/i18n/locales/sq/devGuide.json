@@ -263,7 +263,7 @@
   },
   "modelPreferences": {
     "title": "Zgjidhni modelet dhe nivelet e përpjekjes të preferuara për agjentët",
-    "intro": "Hapni <strong>Dev → Preferencat e modeleve</strong> — ose shtypni <strong>Preferencat e modeleve</strong> në krye të <strong>Puna</strong> ose <strong>Makina</strong> — për të vendosur cilin model dhe nivel përpjekjeje përdorin agjentët e kodimit të ekipit. Ndryshimet ruhen automatikisht.",
+    "intro": "Hapni <strong>Dev → Preferencat e modeleve</strong> — ose shtypni <strong>Preferencat e modeleve</strong> në krye të <strong>Puna</strong> ose <strong>Makina</strong> — për të vendosur cilin model dhe nivel përpjekjeje përdorin agjentët e kodimit të ekipit. Ndryshimet ruhen automatikisht. Nëse preferencat nuk ngarkohen, zgjidhni „Provo përsëri“ për t’i kërkuar sërish.",
     "steps": [
       "Shikoni <strong>Modelet e disponueshme</strong> lart për modelet dhe nivelet e sakta të përpjekjes të raportuara nga kompjuterët e lidhur dhe hostet lokale.",
       "Renditni tabelën <strong>Prioriteti</strong> duke zvarritur rreshtat ose me butonat lart/poshtë. Kur dy rreshta përshtaten njësoj, fiton rreshti më lart.",

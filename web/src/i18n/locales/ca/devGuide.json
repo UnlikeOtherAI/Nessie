@@ -263,7 +263,7 @@
   },
   "modelPreferences": {
     "title": "Trieu els models i nivells d’esforç preferits pels agents",
-    "intro": "Obriu <strong>Dev → Preferències de models</strong> — o premeu <strong>Preferències de models</strong> a la part superior de <strong>Feina</strong> o <strong>Màquines</strong> — per definir quin model i esforç fan servir els agents de codi del vostre equip. Els canvis es desen automàticament.",
+    "intro": "Obriu <strong>Dev → Preferències de models</strong> — o premeu <strong>Preferències de models</strong> a la part superior de <strong>Feina</strong> o <strong>Màquines</strong> — per definir quin model i esforç fan servir els agents de codi del vostre equip. Els canvis es desen automàticament. Si les preferències no es carreguen, tria «Torna-ho a provar» per tornar a demanar-les.",
     "steps": [
       "Consulteu <strong>Models disponibles</strong> a dalt per veure els models i nivells d’esforç exactes que informen els ordinadors connectats i els servidors locals.",
       "Ordeneu la taula <strong>Prioritat</strong> arrossegant files o amb els botons amunt i avall. En cas d’empat, guanya la fila superior.",

@@ -41,6 +41,13 @@ the T3 transport is simulated in the database tests.
 - Server gates, through Turbo with `DATABASE_URL` exported: `test:dev-t3` on
   `@nessie/api`, `@nessie/worker` and `@nessie/mcp-manage`; `test:dev-machines`
   on `@nessie/api` and `@nessie/executor-manage`.
+- In `node admin/e2e/dev-model-preferences/run.mjs`, check `?state=retry` at
+  390 and 1280 pixels. The first GET fails. Expect Retry without the computer
+  setup link, a claim about edit access, an empty priority table or a prompt
+  preview. Retry loads the read-only preferences. A refused refresh keeps
+  the previous rows and Retry repeats the GET. Compare with the successful
+  `?state=nocomputers` response. Verify the first-read retry in iOS and Android
+  Dev → Model preferences with a stubbed request.
 - Machines and monitor checks: [Dev machines and monitor](../testing/dev-computers.md).
 - The phone apps: [native Dev](../testing/dev-native.md) (`node mobile/test/dev-native/run.mjs`,
   `admin/test/native-dev-routes.test.ts`, the Android model and route tests, and the installed journey

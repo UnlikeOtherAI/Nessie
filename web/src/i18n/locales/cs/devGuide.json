@@ -263,7 +263,7 @@
   },
   "modelPreferences": {
     "title": "Vyberte preferované modely a úsilí pro agenty",
-    "intro": "Otevřete <strong>Dev → Předvolby modelů</strong> — nebo stiskněte <strong>Předvolby modelů</strong> v horní liště stránek <strong>Práce</strong> či <strong>Stroje</strong> — a nastavte, který model mají programovací agenti vašeho týmu volit pro jednotlivé druhy práce a s jakým úsilím. Změny se ukládají automaticky.",
+    "intro": "Otevřete <strong>Dev → Předvolby modelů</strong> — nebo stiskněte <strong>Předvolby modelů</strong> v horní liště stránek <strong>Práce</strong> či <strong>Stroje</strong> — a nastavte, který model mají programovací agenti vašeho týmu volit pro jednotlivé druhy práce a s jakým úsilím. Změny se ukládají automaticky. Pokud se předvolby nenačtou, zvolte Zkusit znovu a Nessie je načte ještě jednou.",
     "steps": [
       "V části <strong>Dostupné modely</strong> nahoře zjistíte, které modely právě hlásí připojené počítače a lokální inference, včetně jejich přesných úrovní úsilí.",
       "Seřaďte tabulku <strong>Priorita</strong> přetažením řádků nebo tlačítky nahoru a dolů. Když dva řádky sedí stejně dobře, vyhrává vyšší.",
