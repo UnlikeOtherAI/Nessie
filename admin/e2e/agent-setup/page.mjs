@@ -174,9 +174,28 @@ try {
       const role = page.locator('#agent-role')
       const intro = page.getByTestId('agent-page-intro')
       const descriptions = ['Tracks parcels', 'Answers delivery questions', 'Checks delivery times']
+      // A late assistant mount used to focus its composer. That blur also
+      // saved the field and could make a broken pause look successful.
+      const focus = await role.evaluateHandle(input => {
+        const trace = { input, blur: null }
+        input.addEventListener('blur', event => {
+          const target = event.relatedTarget
+          trace.blur = {
+            id: target?.id, tag: target?.tagName,
+            assistant: Boolean(target?.closest?.('[data-nessie-assistant-panel]')),
+          }
+        }, { once: true })
+        return trace
+      })
       await role.fill(descriptions[0])
       await intro.getByText(descriptions[0], { exact: true }).waitFor()
-      assert.equal(await role.evaluate(input => input === document.activeElement), true)
+      const pause = await focus.evaluate(({ input, blur }) => ({
+        blur, connected: input.isConnected, focused: input === document.activeElement,
+        activeId: document.activeElement?.id, activeTag: document.activeElement?.tagName,
+      }))
+      await focus.dispose()
+      assert.equal(pause.focused && !pause.blur, true,
+        `the original description field must stay focused through the pause at ${width}px: ${JSON.stringify(pause)}`)
       await role.fill(descriptions[1])
       await page.locator('#agent-name').click()
       await intro.getByText(descriptions[1], { exact: true }).waitFor()

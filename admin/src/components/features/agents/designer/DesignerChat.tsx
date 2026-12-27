@@ -108,9 +108,12 @@ export const DesignerChat = ({
   const inputRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
-    if (!streaming) {
-      inputRef.current?.focus({ preventScroll: true })
-    }
+    const composer = inputRef.current
+    if (streaming || !composer) return
+    // The rail can finish loading after the person has started editing the
+    // agent. Neither mounting nor finishing a reply should blur that field.
+    const page = composer.ownerDocument
+    if (!page.activeElement || page.activeElement === page.body) composer.focus({ preventScroll: true })
   }, [streaming])
 
   const handleSubmit = (e: FormEvent) => {
