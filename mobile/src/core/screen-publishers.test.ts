@@ -179,13 +179,17 @@ test('an iOS stack keeps only top 2 active screens and 1 inactive tab live, and 
   }
   const active = publisher.needs(navigation.getView().state)
   assert.ok(active.screens.length <= 2)
-  // Entering background trims to only the active tab's top screen; returning re-hydrates.
+  // Entering background trims to only the active tab's top screen without re-sending unchanged home/menu messages.
   navigation.select('channels')
   present()
   publisher.trimMemory(true)
-  const bg = history(present())
+  const bgMessages = present()
+  assert.deepEqual(kinds(bgMessages), ['stack'])
+  const bg = history(bgMessages)
   assert.deepEqual(bg.entries.map(({ kind }) => kind), ['deferred', 'deferred', 'page'])
   assert.equal(bg.live?.length, 1)
+  // A second present while backgrounded sends nothing at all.
+  assert.deepEqual(present(), [])
   publisher.setForeground(true)
   const fg = history(present())
   assert.deepEqual(fg.entries.map(({ kind }) => kind), ['deferred', 'page', 'page'])

@@ -90,6 +90,7 @@ extension PhoneStackHost {
   func coreStack(_ message: StackMessage) {
     guard let entries = message.entries, let top = entries.last, let generation = message.generation,
       (message.answered ?? 0) >= core.sent else { return }
+    suspendedTopForBackground = false
     let fresh = core.generation != generation
     let moved = fresh || core.tab != (message.tab ?? "")
     if fresh {

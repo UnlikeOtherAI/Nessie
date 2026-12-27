@@ -97,6 +97,7 @@ export class AppCore {
   private stopServices: (() => void) | undefined
   private cancelRelease: (() => void) | undefined
   private editor: string | null = null
+  private foregrounded = true
 
   constructor(private readonly config: AppCoreConfig) {
     const { apiOrigin, chrome, folds, layout, links, locale, report, screens, session, storage } = config
@@ -195,7 +196,10 @@ export class AppCore {
   }
 
   setForeground(foreground: boolean): void {
+    if (foreground === this.foregrounded) return
+    this.foregrounded = foreground
     this.config.presenter.setForeground?.(foreground)
+    this.menus.setForeground(foreground)
     if (foreground) {
       this.store.retryNow()
       this.learnFacts()
@@ -204,7 +208,6 @@ export class AppCore {
       this.config.storage.flush()
       this.trimMemory(true)
     }
-    this.menus.setForeground(foreground)
     for (const listener of [...this.foreground]) listener(foreground)
   }
 
@@ -292,12 +295,10 @@ export class AppCore {
     this.notices.add(show)
     return () => { this.notices.delete(show) }
   }
-
   onTeamPicker(open: () => void): () => void {
     this.teamPickers.add(open)
     return () => { this.teamPickers.delete(open) }
   }
-
   openTeamPicker(): void {
     if (this.slots.TeamPicker === null) this.unowned('the team picker')
     else for (const open of [...this.teamPickers]) open()
@@ -491,10 +492,6 @@ export class AppCore {
   }
 
   private say(title: string): void { this.adminShell.notice({ title, body: '' }) }
-
-  private sayUnavailable(): void {
-    this.say(fill(this.navigation.copy().session.unavailable, { app: this.config.appName }))
-  }
-
+  private sayUnavailable(): void { this.say(fill(this.navigation.copy().session.unavailable, { app: this.config.appName })) }
   private unowned(what: string): void { this.config.report(new Error(`Nothing in the app owns ${what} yet.`)) }
 }

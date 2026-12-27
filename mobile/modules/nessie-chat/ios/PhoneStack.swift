@@ -59,6 +59,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
   /// The bar over a list column.
   var columnBar: StackBar?
   var reported = ""
+  var suspendedTopForBackground = false
   private var sessionObservation: AnyCancellable?
   private var memoryWarningObserver: NSObjectProtocol?
 
@@ -151,12 +152,6 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
       }
     }
     pad?.trimForMemory(background: background)
-  }
-
-  func resumeFromBackground() {
-    syncPadHome()
-    core.home?.store.resumeFromBackground()
-    pad?.homeController?.store.resumeFromBackground()
   }
 
   private func receiveWaitingMessages() {
@@ -300,6 +295,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
 
   /// Signed out or starting: an empty stack without a bar, unless the list of the last run is up.
   func idle(clearCached: Bool = false) {
+    suspendedTopForBackground = false
     let cached = !clearCached && route == nil
       && ((screens.first as? HomeScreenController)?.isCachedOnly == true || pad?.homeController?.isCachedOnly == true)
     dismissCompose()

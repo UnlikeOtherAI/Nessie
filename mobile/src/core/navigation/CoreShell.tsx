@@ -246,13 +246,17 @@ export function CoreShell() {
       {Picker && <Picker core={core} presentation={presentation} locale={locale} open={pickerOpen && signedIn}
         onClose={closePicker} />}
       {Entry && <Entry core={core} presentation={presentation} locale={locale} onCover={setEntering} />}
-      <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, { bottom: clearance }]}>
-        <ScreenTheme palette={morePalette} locale={locale}>
-          {Announcement && announces && <Announcement core={core} locale={locale}
+      {(toast !== null || (Announcement && announces)) && (
+        <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, { bottom: clearance }]}>
+          {Announcement && announces && <Announcement core={core} locale={locale} palette={morePalette}
             above={selected === 'channels' && !display.tablet ? NATIVE_CREATION_LANE_CLEARANCE : 0} />}
-          <NessieToastHost toast={toast} onDismiss={() => setToast(null)} />
-        </ScreenTheme>
-      </View>
+          {toast !== null && (
+            <ScreenTheme palette={morePalette} locale={locale}>
+              <NessieToastHost toast={toast} onDismiss={() => setToast(null)} />
+            </ScreenTheme>
+          )}
+        </View>
+      )}
       <DictationPaletteProvider palette={presentation.chatColors}>
         <NativeDictation />
       </DictationPaletteProvider>

@@ -54,6 +54,7 @@ export type EntryProps = Pick<TeamPickerProps, 'core' | 'presentation' | 'locale
 export type AnnouncementProps = Pick<TeamPickerProps, 'core' | 'locale'> & {
   /** What stands at the foot of the screen and must stay in reach, in points. */
   above: number
+  palette: Record<string, string>
 }
 
 /** Whether UOA lets the organisation use Nessie now (`services/access.ts`). */

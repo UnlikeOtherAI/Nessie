@@ -45,19 +45,19 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
   var onColumnResize: (() -> Void)?
   let supplementary = UINavigationController()
   let secondaryContainer: PadSecondaryContainer
-  private(set) var supplementaryController: InboxScreenController?
+  var supplementaryController: InboxScreenController?
   private let state = PadSectionsState()
-  private let root = UIHostingController(rootView: AnyView(EmptyView()))
+  let root = UIHostingController(rootView: AnyView(EmptyView()))
   let palette: ChatPalette
   let toShell: (_ id: String, _ value: String) -> Void
   /// The history controls under the list column (`PadColumnHistory.swift`).
   var history: StackHistory?
   private let command: (_ owner: String, _ revision: Int, _ id: String, _ value: String) -> Void
   private var sections = PadColumns.remembered
-  private var screen: MenuScreenController?
+  var screen: MenuScreenController?
   /// A section whose list reads its own rows.
-  private var listPage: UIViewController?
-  private(set) var homeController: HomeScreenController?
+  var listPage: UIViewController?
+  var homeController: HomeScreenController?
   private var menu: PhoneStackHost.Menu?
   private var listSection: String?
   private(set) var currentBounds: CGRect = .zero
@@ -85,11 +85,11 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
     gesture.delegate = self
     return gesture
   }()
-  private var wanted: [UIViewController] = []
-  private var settling: DispatchWorkItem?
+  var wanted: [UIViewController] = []
+  var settling: DispatchWorkItem?
   private var bar: StackBar?
   private var rootBar: BarKey?
-  private var listBar: BarKey?
+  var listBar: BarKey?
   private var barIdentityKey: (teamName: String, language: String) = ("", "")
 
   var activeSectionKey: String { sections.selected ?? listSection ?? "channels" }
@@ -343,33 +343,6 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
     arrange()
   }
 
-  /// Evicts off-screen column controllers and pauses home SSE/timers when backgrounded or under memory pressure.
-  func trimForMemory(background: Bool) {
-    let visibleList = Set(list.viewControllers.map(ObjectIdentifier.init))
-    if let currentScreen = screen, !visibleList.contains(ObjectIdentifier(currentScreen)) {
-      currentScreen.dispose()
-      screen = nil
-    }
-    if let currentList = listPage, !visibleList.contains(ObjectIdentifier(currentList)) {
-      listPage = nil
-    }
-    if let currentHome = homeController {
-      if !visibleList.contains(ObjectIdentifier(currentHome)) {
-        currentHome.dispose()
-        homeController = nil
-      } else if background {
-        currentHome.store.pauseForBackground()
-      }
-    }
-    if !secondaryContainer.showsSupplementary, let extra = supplementaryController {
-      extra.dispose()
-      supplementaryController = nil
-      if !supplementary.viewControllers.isEmpty {
-        supplementary.setViewControllers([], animated: false)
-      }
-    }
-  }
-
   // MARK: - The list column
 
   private func choose(_ key: String) {
@@ -389,7 +362,7 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.06, execute: work)
   }
 
-  private func settle() {
+  func settle() {
     settling?.cancel()
     settling = nil
     let showsList = signedIn && listSection != nil && !browsing

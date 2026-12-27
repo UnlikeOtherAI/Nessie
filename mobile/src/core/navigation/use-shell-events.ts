@@ -45,10 +45,12 @@ export const useShellEvents = (core: AppCore): void => {
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', state => {
-      const foreground = state === 'active'
-      core.setForeground(foreground)
-      if (!foreground) return
-      dismissCards()
+      if (state === 'active') {
+        core.setForeground(true)
+        dismissCards()
+      } else if (state === 'background') {
+        core.setForeground(false)
+      }
     })
     return () => subscription.remove()
   }, [core])

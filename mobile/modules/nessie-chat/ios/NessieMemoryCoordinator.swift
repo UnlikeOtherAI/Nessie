@@ -3,15 +3,17 @@ import Foundation
 import UIKit
 
 /// Coordinates iOS memory reclamation across navigation stacks, in-memory caches,
-/// background streams, and the system allocator so the app stays far below Jetsam limits
-/// when backgrounded or multitasking on low-RAM devices.
+/// background streams, the Hermes JS heap, and the system allocator so the app stays
+/// far below Jetsam limits when backgrounded or multitasking on low-RAM devices.
 @MainActor
 final class NessieMemoryCoordinator {
   static let shared = NessieMemoryCoordinator()
+  static let reclaimJSHeapNotification = Notification.Name("NessieReclaimJSHeap")
 
   private var started = false
   private var observers: [NSObjectProtocol] = []
-  private var deferredRelief: Task<Void, Never>?
+  private var deferredReclaim: Task<Void, Never>?
+  private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
 
   private init() {}
 
@@ -43,8 +45,43 @@ final class NessieMemoryCoordinator {
     PhoneStackHost.current?.trimForMemory(background: background)
     ChatSessions.shared.trimMemory()
     if background { CallRingCenter.shared.pauseForBackground() }
+    purgeCaches()
 
-    // Purge all discardable RAM caches while preserving disk caches for instant resume.
+    if !background {
+      postJSHeapReclaim(reason: "memory_warning")
+      malloc_zone_pressure_relief(nil, 0)
+      return
+    }
+
+    // Hold a short background task so we tear down the top SwiftUI hosting graph and
+    // run Hermes full GC only after iOS has captured the App Switcher snapshot.
+    deferredReclaim?.cancel()
+    endBackgroundTask()
+    backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "NessieBackgroundReclaim") { [weak self] in
+      Task { @MainActor in
+        self?.deferredReclaim?.cancel()
+        self?.deferredReclaim = nil
+        self?.endBackgroundTask()
+      }
+    }
+
+    deferredReclaim = Task { [weak self] in
+      defer { self?.endBackgroundTask() }
+      try? await Task.sleep(for: .milliseconds(450))
+      guard let self, !Task.isCancelled, UIApplication.shared.applicationState == .background else { return }
+      PhoneStackHost.current?.suspendTopForBackground()
+      ChatSessions.shared.trimMemory()
+      self.purgeCaches()
+      self.postJSHeapReclaim(reason: "background")
+
+      try? await Task.sleep(for: .milliseconds(350))
+      guard !Task.isCancelled, UIApplication.shared.applicationState == .background else { return }
+      URLCache.shared.removeAllCachedResponses()
+      malloc_zone_pressure_relief(nil, 0)
+    }
+  }
+
+  private func purgeCaches() {
     ChatReadCache.shared.clearMemory()
     DevSnapshots.shared.clearMemory()
     ChatSeeds.shared.clear()
@@ -57,24 +94,25 @@ final class NessieMemoryCoordinator {
     ChatVoiceProvisioner.clearRetry()
     ShakeReport.clear()
     URLCache.shared.removeAllCachedResponses()
+  }
 
-    // Immediately return empty malloc pages to the OS kernel.
-    malloc_zone_pressure_relief(nil, 0)
+  private func postJSHeapReclaim(reason: String) {
+    NotificationCenter.default.post(
+      name: Self.reclaimJSHeapNotification, object: nil, userInfo: ["reason": reason]
+    )
+  }
 
-    // Schedule a second pass after async Swift/JS deallocations settle on background entry.
-    deferredRelief?.cancel()
-    guard background else { return }
-    deferredRelief = Task {
-      try? await Task.sleep(for: .milliseconds(300))
-      guard !Task.isCancelled else { return }
-      URLCache.shared.removeAllCachedResponses()
-      malloc_zone_pressure_relief(nil, 0)
-    }
+  private func endBackgroundTask() {
+    guard backgroundTask != .invalid else { return }
+    let task = backgroundTask
+    backgroundTask = .invalid
+    UIApplication.shared.endBackgroundTask(task)
   }
 
   private func resumeForeground() {
-    deferredRelief?.cancel()
-    deferredRelief = nil
+    deferredReclaim?.cancel()
+    deferredReclaim = nil
+    endBackgroundTask()
     PhoneStackHost.current?.resumeFromBackground()
     CallRingCenter.shared.resumeFromBackground()
   }

@@ -189,16 +189,18 @@ export const NativeCreationMenu = ({
         >
           +
         </Animated.Text>
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            styles.morphingMessageContent,
-            { opacity: progress.interpolate({ inputRange: [0, 0.38, 1], outputRange: [0, 0, 1] }) },
-          ]}
-        >
-          <MaterialIcons color={onAccentColor} name="edit" size={17} />
-          <Text style={[styles.messageActionText, { color: onAccentColor }]}>{copy.creation.message}</Text>
-        </Animated.View>
+        {open ? (
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              styles.morphingMessageContent,
+              { opacity: progress.interpolate({ inputRange: [0, 0.38, 1], outputRange: [0, 0, 1] }) },
+            ]}
+          >
+            <MaterialIcons color={onAccentColor} name="edit" size={17} />
+            <Text style={[styles.messageActionText, { color: onAccentColor }]}>{copy.creation.message}</Text>
+          </Animated.View>
+        ) : null}
       </AnimatedPressable>
       {open ? (
         <>

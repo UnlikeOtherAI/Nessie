@@ -107,10 +107,8 @@ export class MenuController {
       if (!visible.has(root)) {
         this.lists.delete(root)
       } else if (background) {
-        // Keep the drawn model so the visible screen stays intact; drop raw payloads and diff string.
+        // Keep the drawn model and diff hash intact while backgrounded; drop raw API payloads.
         list.data = undefined
-        list.json = ''
-        list.read = false
       }
     }
   }
@@ -247,6 +245,7 @@ export class MenuController {
     if (!scene) return false
     const list = this.lists.get(root) ?? blank()
     this.lists.set(root, list)
+    if (!this.foreground && list.data === undefined && list.model !== null) return false
     const model = this.model(root, list, scene)
     const json = JSON.stringify(model)
     if (json === list.json) return false
