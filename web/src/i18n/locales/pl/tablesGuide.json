@@ -24,7 +24,7 @@
         "Naciśnij <strong>Utwórz tabelę</strong>. Tabela otworzy się z trzema kolumnami, które możesz zmienić nazwę lub usunąć: Nazwa, Notatki i Gotowe."
       ],
       "after": [
-        "Pierwsza tabela twojego zespołu powstaje kilka sekund dłużej, gdy Nessie pokazuje <strong>Przygotowujemy Tabele dla twojego zespołu…</strong>. Nie musisz nic naciskać."
+        "Pierwsza tabela twojego zespołu powstaje kilka sekund dłużej, gdy Nessie pokazuje <strong>Przygotowujemy Tabele dla twojego zespołu…</strong>. Nie musisz nic naciskać. Jeśli wracasz po nieudanej konfiguracji, wybierz „Spróbuj ponownie”, aby otworzyć nowy formularz."
       ]
     },
     "import": {

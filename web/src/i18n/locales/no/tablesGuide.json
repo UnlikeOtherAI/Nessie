@@ -24,7 +24,7 @@
         "Trykk på <strong>Opprett tabell</strong>. Tabellen åpnes med tre kolonner du kan gi nytt navn eller fjerne: Navn, Notater og Ferdig."
       ],
       "after": [
-        "Den første tabellen teamet ditt lager tar noen sekunder lenger mens Nessie viser <strong>Tabeller gjøres klare for teamet ditt…</strong>. Ingen må trykke på noe."
+        "Den første tabellen teamet ditt lager tar noen sekunder lenger mens Nessie viser <strong>Tabeller gjøres klare for teamet ditt…</strong>. Ingen må trykke på noe. Hvis du kommer tilbake etter at oppsettet mislyktes, velger du Prøv igjen for å åpne et nytt skjema."
       ]
     },
     "import": {

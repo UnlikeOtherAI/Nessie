@@ -24,7 +24,7 @@
         "Apăsați <strong>Creați tabela</strong>. Tabela se deschide cu trei coloane pe care le puteți redenumi sau șterge: Nume, Note și Gata."
       ],
       "after": [
-        "Prima tabelă creată de echipa dumneavoastră durează câteva secunde în plus, cât timp Nessie afișează <strong>Tabelele se pregătesc pentru echipa dumneavoastră…</strong>. Nu trebuie să apăsați nimic."
+        "Prima tabelă creată de echipa dumneavoastră durează câteva secunde în plus, cât timp Nessie afișează <strong>Tabelele se pregătesc pentru echipa dumneavoastră…</strong>. Nu trebuie să apăsați nimic. Dacă reveniți după o configurare nereușită, alegeți „Încercați din nou” pentru a deschide un formular nou."
       ]
     },
     "import": {

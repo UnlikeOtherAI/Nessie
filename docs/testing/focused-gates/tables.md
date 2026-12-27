@@ -65,6 +65,10 @@ without a create, restore or delete request. To repeat by hand use
 `?recover=both`, `?recover=list&project=events`, `?recover=bin` and
 `?recover=bin&page=deleted&admin=1` on the Tables fixture.
 
+At `?list=failed&project=public&create=refused`, Try again opens New table
+with Public sector selected. Refusing the submission keeps the name. Cancel
+and Try again must open a blank form without replaying the cancelled request.
+
 - It starts the admin's Vite dev server, or reuses one already on the admin
   port; set a free `NAV_E2E_ADMIN_PORT` to keep it off another worktree's.
 - A built preview (`NAV_E2E_ADMIN_MODE=preview`) needs

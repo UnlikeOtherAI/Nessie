@@ -24,7 +24,7 @@
         "Tryk på <strong>Opret tabel</strong>. Tabellen åbner med tre kolonner, du kan omdøbe eller fjerne: Navn, Noter og Færdig."
       ],
       "after": [
-        "Den første tabel dit team laver, tager et par sekunder længere, mens Nessie viser <strong>Klargør tabeller til dit team…</strong>. Ingen skal trykke på noget."
+        "Den første tabel dit team laver, tager et par sekunder længere, mens Nessie viser <strong>Klargør tabeller til dit team…</strong>. Ingen skal trykke på noget. Hvis du vender tilbage efter en mislykket opsætning, skal du vælge Prøv igen for at åbne en ny formular."
       ]
     },
     "import": {

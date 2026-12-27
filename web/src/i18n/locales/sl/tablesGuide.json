@@ -24,7 +24,7 @@
         "Pritisnite <strong>Ustvari tabelo</strong>. Tabela se odpre s tremi stolpci, ki jih lahko preimenujete ali odstranite: Ime, Opombe in Opravljeno."
       ],
       "after": [
-        "Prva tabela vaše ekipe vzame nekaj sekund več, medtem ko Nessie prikazuje <strong>Pripravljamo Tabele za vašo ekipo…</strong>. Ničesar vam ni treba pritisniti."
+        "Prva tabela vaše ekipe vzame nekaj sekund več, medtem ko Nessie prikazuje <strong>Pripravljamo Tabele za vašo ekipo…</strong>. Ničesar vam ni treba pritisniti. Če se vrneš po neuspešni nastavitvi, izberi »Poskusi znova«, da odpreš nov obrazec."
       ]
     },
     "import": {

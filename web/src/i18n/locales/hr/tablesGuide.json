@@ -24,7 +24,7 @@
         "Pritisnite <strong>Stvori tablicu</strong>. Tablica se otvara s tri stupca koje možete preimenovati ili ukloniti: Naziv, Bilješke i Gotovo."
       ],
       "after": [
-        "Prva tablica koju napravi vaš tim traje nekoliko sekundi dulje, dok Nessie prikazuje <strong>Pripremamo tablice podataka za vaš tim…</strong>. Nitko ništa ne mora pritisnuti."
+        "Prva tablica koju napravi vaš tim traje nekoliko sekundi dulje, dok Nessie prikazuje <strong>Pripremamo tablice podataka za vaš tim…</strong>. Nitko ništa ne mora pritisnuti. Ako se vratite nakon neuspjelog postavljanja, odaberite „Pokušaj ponovno” da biste otvorili novi obrazac."
       ]
     },
     "import": {

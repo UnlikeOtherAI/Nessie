@@ -24,7 +24,7 @@
         "Tryck på <strong>Skapa tabell</strong>. Tabellen öppnas med tre kolumner som du kan byta namn på eller ta bort: Namn, Anteckningar och Klar."
       ],
       "after": [
-        "Den första tabellen ditt team skapar tar några sekunder extra medan Nessie visar <strong>Förbereder tabeller för ditt team…</strong>. Ingen behöver trycka på något."
+        "Den första tabellen ditt team skapar tar några sekunder extra medan Nessie visar <strong>Förbereder tabeller för ditt team…</strong>. Ingen behöver trycka på något. Om du kommer tillbaka efter en misslyckad konfiguration väljer du Försök igen för att öppna ett nytt formulär."
       ]
     },
     "import": {

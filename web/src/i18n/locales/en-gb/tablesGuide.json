@@ -24,7 +24,7 @@
         "Press <strong>Create table</strong>. The table opens with three columns you can rename or remove: Name, Notes and Done."
       ],
       "after": [
-        "The first table your team makes takes a few seconds longer while Nessie shows <strong>Getting Tables ready for your team…</strong>. Nobody has to press anything."
+        "The first table your team makes takes a few seconds longer while Nessie shows <strong>Getting Tables ready for your team…</strong>. Nobody has to press anything. If you return after setup failed, choose Try again to open a new form."
       ]
     },
     "import": {

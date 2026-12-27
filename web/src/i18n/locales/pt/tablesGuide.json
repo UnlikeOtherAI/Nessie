@@ -24,7 +24,7 @@
         "Carregue em <strong>Criar tabela</strong>. A tabela abre com três colunas que pode mudar de nome ou remover: Nome, Notas e Feito."
       ],
       "after": [
-        "A primeira tabela que a sua equipa cria demora alguns segundos a mais, enquanto o Nessie mostra <strong>A preparar as Tabelas para a sua equipa…</strong>. Ninguém tem de carregar em nada."
+        "A primeira tabela que a sua equipa cria demora alguns segundos a mais, enquanto o Nessie mostra <strong>A preparar as Tabelas para a sua equipa…</strong>. Ninguém tem de carregar em nada. Se voltar depois de uma falha na configuração, escolha Tentar novamente para abrir um novo formulário."
       ]
     },
     "import": {

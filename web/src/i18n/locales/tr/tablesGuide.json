@@ -24,7 +24,7 @@
         "<strong>Tablo oluştur</strong>’a basın. Tablo, adlarını değiştirebileceğiniz ya da kaldırabileceğiniz üç sütunla açılır: Ad, Notlar ve Bitti."
       ],
       "after": [
-        "Ekibinizin oluşturduğu ilk tablo, Nessie <strong>Tablolar ekibiniz için hazırlanıyor…</strong> derken birkaç saniye daha uzun sürer. Kimsenin bir şeye basması gerekmez."
+        "Ekibinizin oluşturduğu ilk tablo, Nessie <strong>Tablolar ekibiniz için hazırlanıyor…</strong> derken birkaç saniye daha uzun sürer. Kimsenin bir şeye basması gerekmez. Kurulum başarısız olduktan sonra geri dönerseniz yeni bir form açmak için Tekrar dene’yi seçin."
       ]
     },
     "import": {

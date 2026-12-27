@@ -24,7 +24,7 @@
         "Nyomja meg a <strong>Tábla létrehozása</strong> gombot. A tábla három oszloppal nyílik meg, amelyeket átnevezhet vagy eltávolíthat: Név, Jegyzetek és Kész."
       ],
       "after": [
-        "A csapata első táblájának elkészítése néhány másodperccel tovább tart, amíg a Nessie a <strong>Adattáblák előkészítése a csapata számára…</strong> üzenetet mutatja. Senkinek nem kell semmit megnyomnia."
+        "A csapata első táblájának elkészítése néhány másodperccel tovább tart, amíg a Nessie a <strong>Adattáblák előkészítése a csapata számára…</strong> üzenetet mutatja. Senkinek nem kell semmit megnyomnia. Ha sikertelen beállítás után tér vissza, az „Újrapróbálkozás” gombbal új űrlapot nyithat meg."
       ]
     },
     "import": {
