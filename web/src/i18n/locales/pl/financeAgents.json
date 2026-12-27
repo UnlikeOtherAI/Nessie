@@ -56,7 +56,7 @@
       "Deklaracja własności rezerwuje dane sprzedażowe organizacji Xero dla jednego zespołu Nessie. Nie pozwala nikomu czytać ani zmieniać tych danych, a agenci nie potrzebują jej, by używać narzędzi Xero. Musisz mieć dla zespołu uprawnienia Finance books View i Admin; jeśli ich nie masz, strona oferuje <strong>Zasady dostępu</strong>."
     ],
     "steps": [
-      "Otwórz <strong>Apps</strong> › <strong>Xero</strong> › <strong>Przegląd</strong> i pod <strong>Własność ksiąg</strong> wybierz <strong>Połączenie</strong>.",
+      "Otwórz <strong>Apps</strong> › <strong>Xero</strong> › <strong>Przegląd</strong> i pod <strong>Własność ksiąg</strong> wybierz <strong>Połączenie</strong>. Jeśli połączenie wskazane w linku jest niedostępne, wybierz inne. Jeśli weryfikacja zespołu się nie powiedzie, spróbuj ponownie.",
       "Wybierz <strong>Sprawdź własność</strong> i sprawdź zespół, księgi Xero i połączenie.",
       "Zaznacz <strong>Potwierdzam, że wszystkie istotne dane sprzedażowe w tych księgach Xero należą do tego zespołu Nessie.</strong> Wybierz <strong>Zapisz deklarację</strong>, a potem <strong>Potwierdź własność</strong>."
     ],

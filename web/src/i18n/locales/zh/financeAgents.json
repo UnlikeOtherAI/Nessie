@@ -56,7 +56,7 @@
       "所有权声明会将某个 Xero 组织的销售记录保留给一个 Nessie 团队。它不允许任何人读取或更改这些记录，智能体使用 Xero 工具也不需要它。你需要具备该团队的“财务账簿”查看权限和管理员权限；如果没有，页面会提供<strong>访问规则</strong>。"
     ],
     "steps": [
-      "打开<strong>Apps</strong> › <strong>Xero</strong> › <strong>概览</strong>，在<strong>账簿所有权</strong>下选择<strong>连接</strong>。",
+      "打开<strong>Apps</strong> › <strong>Xero</strong> › <strong>概览</strong>，在<strong>账簿所有权</strong>下选择<strong>连接</strong>。如果链接中指定的连接不可用，请选择其他连接。如果团队验证失败，请重试。",
       "选择<strong>审阅所有权</strong>，核对团队、Xero 账簿和连接。",
       "勾选<strong>我确认这些 Xero 账簿中所有相关的销售记录均属于此 Nessie 团队。</strong>选择<strong>保存声明</strong>，然后选择<strong>确认所有权</strong>。"
     ],

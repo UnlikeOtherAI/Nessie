@@ -56,7 +56,7 @@
       "Eine Erklärung zur Verantwortung reserviert die Verkaufsdatensätze einer Xero-Organisation für ein Nessie-Team. Sie erlaubt niemandem, diese Datensätze zu lesen oder zu ändern, und Agenten brauchen sie nicht, um die Xero-Werkzeuge zu nutzen. Sie brauchen die Berechtigungen Finanzen-Bücher Ansehen und Verwalten für das Team; wenn Sie sie nicht haben, bietet die Seite <strong>Zugriffsregeln</strong> an."
     ],
     "steps": [
-      "Öffnen Sie <strong>Apps</strong> › <strong>Xero</strong> › <strong>Übersicht</strong> und wählen Sie unter <strong>Eigentum an der Buchhaltung</strong> die <strong>Verbindung</strong>.",
+      "Öffnen Sie <strong>Apps</strong> › <strong>Xero</strong> › <strong>Übersicht</strong> und wählen Sie unter <strong>Eigentum an der Buchhaltung</strong> die <strong>Verbindung</strong>. Wenn die im Link angegebene Verbindung nicht verfügbar ist, wählen Sie eine andere. Falls die Prüfung des Teams fehlschlägt, versuchen Sie es erneut.",
       "Wählen Sie <strong>Eigentum prüfen</strong> und prüfen Sie das Team, die Xero-Bücher und die Verbindung.",
       "Setzen Sie den Haken bei <strong>Ich bestätige, dass alle relevanten Verkaufsdatensätze in dieser Xero-Buchhaltung zu diesem Nessie-Team gehören.</strong> Wählen Sie <strong>Erklärung speichern</strong> und danach <strong>Zugehörigkeit bestätigen</strong>."
     ],

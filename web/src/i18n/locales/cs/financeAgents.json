@@ -56,7 +56,7 @@
       "Prohlášení o vlastnictví vyhrazuje záznamy o prodeji jedné organizace Xero pro jeden tým Nessie. Nikomu nedává právo tyto záznamy číst nebo měnit a agenti ho k používání nástrojů Xero nepotřebují. K tomu potřebujete pro tým oprávnění pro účetní knihy ve Financích: zobrazení a správu. Pokud je nemáte, stránka nabídne <strong>Pravidla přístupu</strong>."
     ],
     "steps": [
-      "Otevřete <strong>Aplikace</strong> › <strong>Xero</strong> › <strong>Přehled</strong> a pod <strong>Vlastnictví účetnictví</strong> zvolte <strong>Připojení</strong>.",
+      "Otevřete <strong>Aplikace</strong> › <strong>Xero</strong> › <strong>Přehled</strong> a pod <strong>Vlastnictví účetnictví</strong> zvolte <strong>Připojení</strong>. Pokud připojení uvedené v odkazu není dostupné, vyberte jiné. Pokud se tým nepodaří ověřit, zkuste to znovu.",
       "Zvolte <strong>Ověřit vlastnictví</strong> a zkontrolujte tým, účetní knihy Xero a připojení.",
       "Zaškrtněte <strong>Potvrzuji, že všechny příslušné záznamy o prodeji v tomto účetnictví v Xeru patří tomuto týmu Nessie.</strong> Zvolte <strong>Uložit prohlášení</strong> a pak <strong>Potvrdit vlastnictví</strong>."
     ],

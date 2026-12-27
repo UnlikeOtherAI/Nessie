@@ -11,6 +11,7 @@ import { Section } from '../../shared/PageBody'
 import { FormField } from '../../shared/FormField'
 import { Select } from '../../shared/FormControls'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
+import { QueryState } from '../../shared/QueryState'
 import { AppFinanceBooksSource } from './AppFinanceBooksSource'
 import { AppFinanceBooksDeclaration } from './AppFinanceBooksDeclaration'
 import { AppFinanceBooksProposals } from './AppFinanceBooksProposals'
@@ -36,49 +37,62 @@ export function useBooksScope(app: AppDetailRecord) {
 }
 
 export function useBooksConnection(app: AppDetailRecord, teamId: string) {
-  const { data: teams } = useTeams()
+  const teams = useTeams()
   const [params, setParams] = useSearchParams()
-  const linked = app.connections.find(row => row.id === params.get('connection'))
+  const linkedId = params.get('connection')
   const [selection, setSelection] = useState(app.connections[0]?.id)
-  const connection = linked ?? app.connections.find(row => row.id === selection)
-  const proposalId = linked ? params.get('proposal') ?? undefined : undefined
-  const teamName = teams?.find(row => row.id === teamId)?.name
-  const teamHomonym = (teams?.filter(row => row.name === teamName).length ?? 0) > 1
+  // A missing account in an ownership link must not open another account's books.
+  const wanted = linkedId ?? selection ?? app.connections[0]?.id
+  const connection = app.connections.find(row => row.id === wanted)
+  const proposalId = linkedId && connection ? params.get('proposal') ?? undefined : undefined
+  const teamName = teams.data?.find(row => row.id === teamId)?.name
+  const teamHomonym = (teams.data?.filter(row => row.name === teamName).length ?? 0) > 1
+  const teamRead = {
+    isLoading: teams.isPending || (!teamName && teams.isFetching),
+    isError: teams.isError || !teamName,
+    refetch: teams.refetch,
+  }
   const homonym = (label: string) => app.connections.filter(row => row.displayName === label).length > 1
   const select = (id: string) => {
     setSelection(id)
-    if (linked) setParams(previous => {
+    if (linkedId !== null || params.has('proposal')) setParams(previous => {
       const next = new URLSearchParams(previous)
       next.delete('connection'); next.delete('proposal')
       return next
     }, { replace: true })
   }
-  return { connection, proposalId, teamName, teamHomonym, homonym, select }
+  return { connection, proposalId, teamRead, teamName, teamHomonym, homonym, select }
 }
 
 const BooksSetup = ({ app, identity, teamId, onOpenAccounts, onOpenConnect }: {
   app: AppDetailRecord; identity: string; teamId: string; onOpenAccounts: () => void; onOpenConnect: () => void
 }) => {
   const { t } = useTranslation('apps')
-  const { connection, proposalId, teamName, teamHomonym, homonym, select } = useBooksConnection(app, teamId)
+  const { connection, proposalId, teamRead, teamName, teamHomonym, homonym, select } = useBooksConnection(app, teamId)
   return <section className="grid gap-4" data-nessie-private data-testid="finance-books-setup">
     <Section description={t('books.explanation')} title={t('books.title')}>
       <p className="mb-4 text-sm text-[color:var(--tx2)]">{t('books.nativeIndependent')}</p>
-      {!connection ? <div className="grid justify-items-start gap-3"><p>{t('books.connectFirst')}</p>
+      {app.connections.length === 0 ? <div className="grid justify-items-start gap-3"><p>{t('books.connectFirst')}</p>
         {app.availableForNewConnections !== false ? <button className="admin-button admin-button-secondary"
           onClick={onOpenConnect} type="button">{t('app.connect')}</button> : null}</div> : <div className="grid max-w-2xl gap-4">
-        <FormField label={t('books.connection')}>
-          <Select onChange={event => select(event.target.value)} value={connection.id}>
+        <FormField label={t('books.connection')} error={connection ? undefined : t('books.errors.connectionMissing')}>
+          <Select onChange={event => select(event.target.value)} value={connection?.id ?? ''}>
+            {!connection ? <option disabled value="">{t('app.unavailable')}</option> : null}
             {app.connections.map(row => <option key={row.id} value={row.id}>
               {homonym(row.displayName) ? row.displayName + ' · ' + row.id : row.displayName}
             </option>)}
           </Select>
         </FormField>
-        {teamName ? <BooksConnection connectionId={connection.id} connectionLabel={connection.displayName}
-          disambiguate={homonym(connection.displayName) || teamHomonym}
-          identity={identity} key={connection.id}
-          onOpenAccounts={onOpenAccounts} proposalId={proposalId} teamName={teamName} />
-          : <p role="status">{t('books.teamLoading')}</p>}
+        {!connection ? <button className="admin-button admin-button-secondary justify-self-start"
+          onClick={onOpenAccounts} type="button">{t('books.openAccounts')}</button> : (
+          <QueryState errorLabel={t('books.errors.unavailable')} loadingLabel={t('books.teamLoading')}
+            query={teamRead} retryLabel={t('books.checkAgain')}>
+            {() => teamName ? <BooksConnection connectionId={connection.id} connectionLabel={connection.displayName}
+              disambiguate={homonym(connection.displayName) || teamHomonym}
+              identity={identity} key={connection.id}
+              onOpenAccounts={onOpenAccounts} proposalId={proposalId} teamName={teamName} /> : null}
+          </QueryState>
+        )}
       </div>}
     </Section>
   </section>

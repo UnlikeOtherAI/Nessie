@@ -56,7 +56,7 @@
       "Deklarasi kepemilikan memesan catatan penjualan sebuah organisasi Xero untuk satu tim Nessie. Deklarasi ini tidak memungkinkan siapa pun membaca atau mengubah catatan itu, dan agen tidak memerlukannya untuk memakai alat Xero. Anda memerlukan izin Keuangan buku Lihat dan Admin untuk tim tersebut; jika tidak memilikinya, halaman menawarkan <strong>Aturan akses</strong>."
     ],
     "steps": [
-      "Buka <strong>Apps</strong> › <strong>Xero</strong> › <strong>Ikhtisar</strong> lalu, di bawah <strong>Kepemilikan buku</strong>, pilih <strong>Koneksi</strong>.",
+      "Buka <strong>Apps</strong> › <strong>Xero</strong> › <strong>Ikhtisar</strong> lalu, di bawah <strong>Kepemilikan buku</strong>, pilih <strong>Koneksi</strong>. Jika koneksi dalam tautan tidak tersedia, pilih koneksi lain. Jika pemeriksaan tim gagal, coba lagi.",
       "Pilih <strong>Tinjau kepemilikan</strong> dan periksa tim, buku Xero, serta koneksinya.",
       "Centang <strong>Saya memastikan bahwa semua catatan penjualan yang relevan di buku Xero ini milik tim Nessie ini.</strong> Pilih <strong>Simpan deklarasi</strong>, lalu <strong>Konfirmasi kepemilikan</strong>."
     ],

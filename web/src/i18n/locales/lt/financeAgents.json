@@ -56,7 +56,7 @@
       "Nuosavybės deklaracija vienai Nessie komandai rezervuoja Xero organizacijos pardavimų įrašus. Ji neleidžia kam nors skaityti ar keisti tų įrašų, o agentams jos nereikia, kad naudotų Xero įrankius. Komandai reikia Finansų knygų peržiūros ir administravimo leidimų; jei jų neturite, puslapis siūlo <strong>Prieigos taisyklės</strong>."
     ],
     "steps": [
-      "Atidarykite <strong>Apps</strong> › <strong>Xero</strong> › <strong>Apžvalga</strong> ir skyriuje <strong>Knygų nuosavybė</strong> pasirinkite <strong>Ryšys</strong>.",
+      "Atidarykite <strong>Apps</strong> › <strong>Xero</strong> › <strong>Apžvalga</strong> ir skyriuje <strong>Knygų nuosavybė</strong> pasirinkite <strong>Ryšys</strong>. Jei nuorodoje nurodytas ryšys nepasiekiamas, pasirinkite kitą. Jei nepavyksta patikrinti komandos, bandykite dar kartą.",
       "Pasirinkite <strong>Peržiūrėti nuosavybę</strong> ir patikrinkite komandą, Xero knygas ir ryšį.",
       "Pažymėkite <strong>Patvirtinu, kad visi aktualūs pardavimų įrašai šiose Xero knygose priklauso šiai Nessie komandai.</strong> Pasirinkite <strong>Išsaugoti deklaraciją</strong>, tada <strong>Patvirtinti nuosavybę</strong>."
     ],

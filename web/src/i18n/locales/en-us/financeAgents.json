@@ -56,7 +56,7 @@
       "An ownership declaration reserves a Xero organization’s sales records for one Nessie team. It does not let anyone read or change those records, and agents do not need it to use the Xero tools. You need Finance books View and Admin permission for the team; if you do not have them, the page offers <strong>Access rules</strong>."
     ],
     "steps": [
-      "Open <strong>Apps</strong> › <strong>Xero</strong> › <strong>Overview</strong> and, under <strong>Books ownership</strong>, choose the <strong>Connection</strong>.",
+      "Open <strong>Apps</strong> › <strong>Xero</strong> › <strong>Overview</strong> and, under <strong>Books ownership</strong>, choose the <strong>Connection</strong>. If the connection in the link is unavailable, choose another. If the team check fails, try again.",
       "Choose <strong>Review ownership</strong> and check the team, the Xero books, and the connection.",
       "Check <strong>I confirm that all relevant sales records in these Xero books belong to this Nessie team.</strong> Choose <strong>Save declaration</strong>, then <strong>Confirm ownership</strong>."
     ],

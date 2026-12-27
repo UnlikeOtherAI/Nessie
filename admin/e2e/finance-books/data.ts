@@ -13,6 +13,7 @@ export const makeBooksUiFixture = (mode = 'ready', organizationRole = 'member', 
   me.user.superAdmin = superAdmin
   let readBarrier: Promise<void> | null = null; let releaseRead = () => {}
   let prepareBarrier: Promise<void> | null = null; let releasePrepare = () => {}
+  let refuseTeam = mode === 'teamRefused' || mode === 'teamMissing'
   const state = { mode, calls: [] as Array<{ method: string; path: string; body?: unknown }> }
   const setup: FinanceBooksSetup = { organizationId: me.context.organizationId, teamId: me.context.teamId,
     connection: { id: BOOKS_CONNECTION, label: 'Xero', version: BOOKS_CONNECTION },
@@ -70,6 +71,11 @@ export const makeBooksUiFixture = (mode = 'ready', organizationRole = 'member', 
     },
     get: async (path: string) => {
       state.calls.push({ method: 'GET', path })
+      if (path === '/api/v1/identity/teams' && refuseTeam) {
+        refuseTeam = false
+        if (mode === 'teamRefused') throw new ApiClientError('Team lookup failed', 'INTERNAL_ERROR', 503)
+        return [{ id: BOOKS_CONNECTION_ALT, name: 'Another team' }]
+      }
       if (path === '/api/v1/identity/teams') return [{ id: me.context.teamId, name: 'Synthetic team' },
         ...(mode === 'teamHomonyms' ? [{ id: BOOKS_CONNECTION_ALT, name: 'Synthetic team' }] : [])]
       if (path === '/api/v1/integrations/apps/xero') return app

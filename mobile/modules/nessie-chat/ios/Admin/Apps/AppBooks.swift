@@ -5,18 +5,8 @@ import SwiftUI
 struct AppBooksBlock: View {
   let session: AdminSession
   let app: ChatValue
-  @State private var selected = ""
 
   private var connections: [ChatValue] { app["connections"].items }
-
-  private var connection: ChatValue? {
-    let wanted = selected.isEmpty ? (session.query["connection"] ?? "") : selected
-    return connections.first { $0.id == wanted } ?? connections.first
-  }
-
-  private func homonym(_ name: String) -> Bool {
-    connections.filter { $0["displayName"].text == name }.count > 1
-  }
 
   var body: some View {
     if !session.viewer.teamID.isEmpty && session.viewer.teamInterface != "family" {
@@ -24,24 +14,11 @@ struct AppBooksBlock: View {
         NessieSectionHeader(adminText("apps.books.title"))
         AppsProse(text: adminText("apps.books.explanation"))
         AppsProse(text: adminText("apps.books.nativeIndependent"))
-        if let connection {
-          NessieFormField(adminText("apps.books.connection")) {
-            NessieSelect(
-              adminText("apps.books.connection"),
-              selection: Binding(get: { connection.id }, set: { selected = $0 }),
-              options: connections.map { row in
-                let name = row["displayName"].text
-                return NessieOption(row.id, homonym(name) ? "\(name) · \(row.id)" : name)
-              })
-          }
-          .nessiePageMargin()
-          AppBooksConnection(
-            session: session, app: app, connectionID: connection.id,
-            connectionLabel: connection["displayName"].text,
-            disambiguate: homonym(connection["displayName"].text),
-            proposalID: connection.id == session.query["connection"] ? session.query["proposal"] : nil
+        if let first = connections.first {
+          AppBooksPicker(
+            session: session, app: app, choice: AppBooksChoice(firstID: first.id, query: session.query)
           )
-          .id(connection.id)
+          .id([session.viewer.teamID, session.route.path])
         } else {
           NessieNotice(adminText("apps.books.connectFirst")).nessiePageMargin()
           if app["availableForNewConnections"].appsBool != false {
@@ -50,6 +27,46 @@ struct AppBooksBlock: View {
             }
           }
         }
+      }
+    }
+  }
+}
+
+private struct AppBooksPicker: View {
+  let session: AdminSession
+  let app: ChatValue
+  @State var choice: AppBooksChoice
+
+  private var connections: [ChatValue] { app["connections"].items }
+  private func homonym(_ name: String) -> Bool {
+    connections.filter { $0["displayName"].text == name }.count > 1
+  }
+
+  var body: some View {
+    let connection = choice.connection(in: connections)
+    let title = adminText("apps.books.connection")
+    NessieFormField(title, error: connection == nil ? AppBooksCopy.message("connectionMissing") : nil) {
+      NessieSelect(
+        connection == nil ? adminText("apps.app.unavailable") : title,
+        selection: Binding<String?>(
+          get: { connection?.id },
+          set: { if let id = $0 { choice = AppBooksChoice(firstID: id) } }),
+        options: connections.map { row in
+          let name = row["displayName"].text
+          return NessieOption(row.id, homonym(name) ? "\(name) · \(row.id)" : name)
+        }, hasError: connection == nil)
+    }
+    .nessiePageMargin()
+    if let connection {
+      AppBooksConnection(
+        session: session, app: app, connectionID: connection.id,
+        connectionLabel: connection["displayName"].text,
+        disambiguate: homonym(connection["displayName"].text), proposalID: choice.proposalID
+      )
+      .id(connection.id)
+    } else {
+      AppsAction(title: adminText("apps.books.openAccounts")) {
+        session.open(AppsCard.path(app, tab: "accounts"))
       }
     }
   }

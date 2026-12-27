@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Choose a Xero connection when a link is out of date",
+  "changes": [
+    "If an ownership link points to an unavailable connection, you can choose another account before opening its books. On the web, you can also retry a failed team check."
+  ]
+}

@@ -56,7 +56,7 @@
       "Una dichiarazione di titolarità riserva i registri di vendita di un’organizzazione Xero a un solo team Nessie. Non permette a nessuno di leggere o modificare quei registri, e gli agenti non ne hanno bisogno per usare gli strumenti Xero. Per il team ti servono i permessi di Finance sui libri, Visualizza e Admin; se non li hai, la pagina offre <strong>Regole di accesso</strong>."
     ],
     "steps": [
-      "Apri <strong>App</strong> › <strong>Xero</strong> › <strong>Panoramica</strong> e, sotto <strong>Titolarità della contabilità</strong>, scegli la <strong>Connessione</strong>.",
+      "Apri <strong>App</strong> › <strong>Xero</strong> › <strong>Panoramica</strong> e, sotto <strong>Titolarità della contabilità</strong>, scegli la <strong>Connessione</strong>. Se la connessione indicata nel link non è disponibile, scegline un’altra. Se la verifica del team non riesce, riprova.",
       "Scegli <strong>Verifica titolarità</strong> e controlla il team, i libri Xero e la connessione.",
       "Spunta <strong>Confermo che tutti i registri di vendita pertinenti di questa contabilità Xero appartengono a questo team Nessie.</strong> Scegli <strong>Salva dichiarazione</strong>, poi <strong>Conferma appartenenza</strong>."
     ],

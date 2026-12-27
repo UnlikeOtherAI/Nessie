@@ -56,7 +56,7 @@
       "Izjava o vlasništvu rezerviše prodajne zapise jedne Xero organizacije za jedan Nessie tim. Ne dozvoljava nikome da čita ili menja te zapise, a agentima nije potrebna da bi koristili Xero alate. Potrebne su vam dozvole Finansije knjige Pregled i Admin za tim; ako ih nemate, stranica nudi <strong>Pravila pristupa</strong>."
     ],
     "steps": [
-      "Otvorite <strong>Apps</strong> › <strong>Xero</strong> › <strong>Pregled</strong> i pod <strong>Vlasništvo knjiga</strong> izaberite <strong>Vezu</strong>.",
+      "Otvorite <strong>Apps</strong> › <strong>Xero</strong> › <strong>Pregled</strong> i pod <strong>Vlasništvo knjiga</strong> izaberite <strong>Vezu</strong>. Ako veza navedena u linku nije dostupna, izaberite drugu. Ako provera tima ne uspe, pokušajte ponovo.",
       "Izaberite <strong>Pregledaj vlasništvo</strong> i proverite tim, Xero knjige i vezu.",
       "Označite <strong>Potvrđujem da svi relevantni prodajni zapisi u ovim Xero knjigama pripadaju ovom Nessie timu.</strong> Izaberite <strong>Sačuvaj izjavu</strong>, pa <strong>Potvrdi vlasništvo</strong>."
     ],
