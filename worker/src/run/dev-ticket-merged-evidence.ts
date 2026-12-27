@@ -36,7 +36,9 @@ export async function mergedTicketEvidence(writer: TicketWriter, request: Reques
   }
   const merges = await Promise.all(commits.map(async pr => ({ ...pr, onBase: await included(pr.mergeCommit) })))
   if (baseHead && baseHead !== await tip()) throw new Error('The base changed while checking the merge. Read it again.')
-  return { recordedHead: writer.prHead, headChanged: snapshot.head !== writer.prHead, state: snapshot.state, base: repo.base, baseHead, merges, prHead: snapshot.head,
+  return {
+    recordedHead: writer.prHead, headChanged: snapshot.head !== writer.prHead, state: snapshot.state,
+    base: repo.base, baseHead, merges, prHead: snapshot.head,
     checks: Object.values(snapshot.checks).map(check => check.state), incomplete: snapshot.incomplete,
     unresolvedReviews: Object.values(snapshot.discussion).filter(comment => comment.objection).length,
     notice: 'Prior reviews never verify a different head. onBase is ancestry at baseHead. Null is unverified. Check the ticket Evals and any later changes separately.' }
