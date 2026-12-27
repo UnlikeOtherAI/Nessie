@@ -34,14 +34,17 @@ test('browser transport omits credentials and referrers, refuses redirects, and 
   let target = ''
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
     getItem: (key: string) => values.get(key) ?? null,
-    setItem: (key: string, value: string) => values.set(key, value),
+    setItem: (key: string, value: string) => { values.set(key, value) },
   } })
   globalThis.fetch = async (url, options) => {
     target = String(url); request = options; return new Response(null, { status: 204 })
   }
   const usage = createBrowserProductUsage(USAGE_ENDPOINTS[1], 'android')
   try {
-    usage.restore(); await usage.flush(); assert.equal(target, USAGE_ENDPOINTS[1])
+    usage.restore()
+    assert.equal(usage.getSnapshot().saveError, false)
+    await usage.flush()
+    assert.equal(target, USAGE_ENDPOINTS[1])
     usage.begin('task_create')(true); await usage.flush()
     assert.equal(target, USAGE_ENDPOINTS[1]); assert.equal(request?.credentials, 'omit')
     assert.equal(request?.referrerPolicy, 'no-referrer'); assert.equal(request?.redirect, 'error')

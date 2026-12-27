@@ -108,7 +108,9 @@ test('the Design Assistant proposes changes to an existing agent rather than sav
   assert.match(assistant, /useDesignerChat\(form\.state, form\.assistantActions,/)
   // Its writes only mark the field proposed; Apply is what commits them.
   assert.match(autosave, /dispatch: \(action\) => \{\n\s+propose\(ACTION_FIELDS\[action\.type\]\)/)
-  assert.match(autosave, /apply: \(\) => \{\n\s+setProposed\(\[\]\)\n\s+commit\(valuesOf\(proposal\)\)/)
+  const apply = autosave.slice(autosave.indexOf('apply: () => {'), autosave.indexOf('discard: () => {'))
+  assert.match(apply, /beforeProposal\.current = \{\}\s+setProposed\(\[\]\)/)
+  assert.match(apply, /commit\(valuesOf\(proposal, latest\.current\.state\), saveAfterRest\)\s+flush\(\)/)
 })
 
 test('every assistant change lands on the view that shows its control', () => {
