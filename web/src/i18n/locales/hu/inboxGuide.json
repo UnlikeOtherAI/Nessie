@@ -100,7 +100,7 @@
       "Válassza az <strong>Új e-mail</strong>, vagy egy üzenetnél a <strong>Válasz</strong>, <strong>Válasz mindenkinek</strong> vagy <strong>Továbbítás</strong> lehetőséget. Az ügynök által előkészített levél módosításához válaszd a <strong>Szerkesztés</strong> lehetőséget. A kiürített címzettmezők üresen maradnak. Ha az eredeti e-mail nem töltődik be, próbálja újra, mielőtt válaszol rá vagy továbbítja.",
       "Ellenőrizze a <strong>Feladó</strong> mezőt, adjon meg címzetteket, és írjon. Formázhat, képet és aláírást szúrhat be, vagy diktálhat.",
       "Fájlt húzással, az eszközről választva vagy a <strong>Csatolás a Nessie-dokumentumokból</strong> paranccsal adhat hozzá. Csatolhat másolatot, vagy beszúrhat a dokumentumra mutató linket.",
-      "Nyomja meg a <strong>Küldés</strong> gombot. 15 másodperce van a <strong>Visszavonás</strong> gombra, amely visszahozza a piszkozatot."
+      "Nyomja meg a <strong>Küldés</strong> gombot. 15 másodperce van a <strong>Visszavonás</strong> gombra, amely visszahozza a piszkozatot. Ha nem nyílik meg a Gmail-piszkozat, próbálja meg újra betölteni. Ezzel nem küldi el a levelet."
     ]
   },
   "files": {

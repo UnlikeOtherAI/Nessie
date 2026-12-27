@@ -100,7 +100,7 @@
       "Izvēlieties <strong>Jauna vēstule</strong> vai pie ziņas <strong>Atbildēt</strong>, <strong>Atbildēt visiem</strong> vai <strong>Pārsūtīt</strong>. Lai mainītu aģenta sagatavotu e-pasta ziņojumu, izvēlieties <strong>Rediģēt</strong>. Iztīrītie adresātu lauki paliek tukši. Ja sākotnējo e-pasta ziņojumu neizdodas ielādēt, pirms atbildēšanas vai pārsūtīšanas mēģiniet vēlreiz.",
       "Pārbaudiet <strong>No</strong>, pievienojiet saņēmējus un rakstiet. Varat formatēt, pievienot attēlus un parakstu vai diktēt.",
       "Failu pievienojiet velkot, izvēloties no ierīces vai ar <strong>Pievienot no Nessie dokumentiem</strong>. Pievienojiet kopiju vai ievietojiet saiti uz dokumentu.",
-      "Nospiediet <strong>Sūtīt</strong>. Jums ir 15 sekundes, lai nospiestu <strong>Atsaukt</strong>, kas atgriež melnrakstu."
+      "Nospiediet <strong>Sūtīt</strong>. Jums ir 15 sekundes, lai nospiestu <strong>Atsaukt</strong>, kas atgriež melnrakstu. Ja Gmail melnraksts neatveras, mēģiniet to ielādēt vēlreiz. E-pasta ziņojums netiks nosūtīts."
     ]
   },
   "files": {

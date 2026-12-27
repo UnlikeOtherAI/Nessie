@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { MutableRefObject } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { useTranslation } from 'react-i18next'
 import {
   ConnectedMailComposeInputSchema,
   type ConnectedMailComposeInput,
@@ -31,19 +30,18 @@ export const useMailComposeSync = ({
   activeGmailDraftId,
   address,
   clearDraft,
-  clearFileDraft,
   draft,
   files,
   providerDraft,
   replyReference,
   replyTo,
+  restoredRequestId,
   sendPending,
   setSent,
 }: {
   activeGmailDraftId: string | undefined
   address: MailAddress
   clearDraft: () => void
-  clearFileDraft: () => void
   draft: {
     draft: MailComposeDraft
     flush: () => Promise<void>
@@ -54,10 +52,10 @@ export const useMailComposeSync = ({
   providerDraft: ReturnType<typeof useGmailDraft>
   replyReference?: Pick<MailComposeCardRecord, 'inReplyTo' | 'threadId'>
   replyTo?: ConnectedMailMessage
+  restoredRequestId?: string
   sendPending: boolean
   setSent: (next: ConnectedMailDraftResult | null) => void
 }) => {
-  const { t } = useTranslation('mailConnections')
   const queryClient = useQueryClient()
   const [autosaveStatus, setAutosaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle')
   const hydratedDraftRef = useRef<string | null>(null)
@@ -178,16 +176,23 @@ export const useMailComposeSync = ({
 
   // Provider draft content is editable, but it is not a local unsent draft:
   // never copy it into localStorage when a doorway opens an existing Gmail/M365 draft.
+  const gmailDraftMismatch = providerDraft.isSuccess && (
+    !providerDraft.data || providerDraft.data.id !== activeGmailDraftId || providerDraft.data.connectionId !== address.accountId
+    || providerDraft.data.state !== 'draft'
+  )
   useEffect(() => {
     if (
       !providerDraft.data
-      || providerDraft.data.id !== activeGmailDraftId
+      || !providerDraft.isSuccess
+      || providerDraft.isFetching
+      || gmailDraftMismatch
       || draft.restored
       || editedProviderDraftRef.current
       || hydratedDraftRef.current === providerDraft.data.id
     ) return
-    hydrateDraft(providerDraft.data)
-  }, [activeGmailDraftId, draft.restored, hydrateDraft, providerDraft.data])
+    hydrateDraft(providerDraft.data, restoredRequestId)
+  }, [draft.restored, gmailDraftMismatch, hydrateDraft, providerDraft.data, providerDraft.isFetching,
+    providerDraft.isSuccess, restoredRequestId])
 
   useEffect(() => {
     if (
@@ -267,13 +272,6 @@ export const useMailComposeSync = ({
     updateDraft,
   ])
 
-  const reloadGmailDraftAfterUndo = async (freshRequestId: string) => {
-    const refreshed = await providerDraft.refetch()
-    if (!refreshed.data) throw new Error(t('compose.draftReloadFailed'))
-    clearFileDraft()
-    hydrateDraft(refreshed.data, freshRequestId)
-  }
-
   return {
     activeHeldSend,
     autosaveStatus,
@@ -281,6 +279,7 @@ export const useMailComposeSync = ({
     editedProviderDraftRef: editedProviderDraftRef as MutableRefObject<boolean>,
     gmailActionId,
     gmailActionStatus,
+    gmailDraftMismatch,
     heldGmailSend,
     hydratedDraftRef: hydratedDraftRef as MutableRefObject<string | null>,
     lastAutosavedRef: lastAutosavedRef as MutableRefObject<string>,
@@ -288,7 +287,6 @@ export const useMailComposeSync = ({
     microsoftDraft,
     providerDraftRef: providerDraftRef as MutableRefObject<{ contentFingerprint: string; id: string } | null>,
     refetchGmailAction,
-    reloadGmailDraftAfterUndo,
     setAutosaveStatus,
     universalSendAction,
     updateDraft,

@@ -100,7 +100,7 @@
       "Vælg <strong>Ny e-mail</strong> eller <strong>Svar</strong>, <strong>Svar alle</strong> eller <strong>Videresend</strong> på en besked. Vælg <strong>Rediger</strong> for at ændre en mail, en agent har forberedt. Modtagerfelter, du har ryddet, forbliver tomme. Hvis den oprindelige mail ikke kan indlæses, så prøv igen, før du svarer eller videresender den.",
       "Tjek <strong>Fra</strong>, tilføj modtagere, og skriv. Du kan formatere tekst, indsætte billeder og din signatur eller diktere.",
       "Tilføj en fil ved at trække den ind, vælge den på enheden eller bruge <strong>Vedhæft fra Nessie-dokumenter</strong>. Vedhæft en kopi, eller indsæt et link til dokumentet.",
-      "Tryk på <strong>Send</strong>. Du har 15 sekunder til at trykke <strong>Fortryd</strong>, som henter kladden tilbage."
+      "Tryk på <strong>Send</strong>. Du har 15 sekunder til at trykke <strong>Fortryd</strong>, som henter kladden tilbage. Hvis kladden i Gmail ikke åbner, kan du prøve at indlæse den igen. Det sender ikke mailen."
     ]
   },
   "files": {

@@ -100,7 +100,7 @@
       "Pilih <strong>Email baru</strong>, atau <strong>Balas</strong>, <strong>Balas semua</strong>, atau <strong>Teruskan</strong> pada pesan. Untuk mengubah email yang disiapkan agen, pilih <strong>Edit</strong>. Kolom penerima yang Anda kosongkan tetap kosong. Jika email asli gagal dimuat, coba lagi sebelum membalas atau meneruskannya.",
       "Periksa <strong>Dari</strong>, tambahkan penerima, lalu tulis. Anda bisa memformat teks, menambah gambar dan tanda tangan, atau mendikte.",
       "Untuk menambah file, seret, pilih dari perangkat, atau gunakan <strong>Lampirkan dari Dokumen Nessie</strong>. Lampirkan salinan atau sisipkan tautan ke dokumen.",
-      "Tekan <strong>Kirim</strong>. Anda punya 15 detik untuk menekan <strong>Urungkan</strong>, yang mengembalikan draf."
+      "Tekan <strong>Kirim</strong>. Anda punya 15 detik untuk menekan <strong>Urungkan</strong>, yang mengembalikan draf. Jika draf Gmail tidak terbuka, coba muat lagi. Email tidak akan terkirim."
     ]
   },
   "files": {

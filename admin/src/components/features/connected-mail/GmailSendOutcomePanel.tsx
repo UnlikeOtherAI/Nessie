@@ -7,6 +7,7 @@ export type GmailSendOutcome = {
 }
 
 type GmailSendOutcomePanelProps = {
+  error?: string | null
   onBackToMail: () => void
   onStartNewEmail: () => void
   onUndo: () => void
@@ -16,7 +17,7 @@ type GmailSendOutcomePanelProps = {
 
 /** A recovered Gmail action is an outcome, never an editable resend form. */
 export const GmailSendOutcomePanel = ({
-  onBackToMail, onStartNewEmail, onUndo, outcome, undoPending,
+  error, onBackToMail, onStartNewEmail, onUndo, outcome, undoPending,
 }: GmailSendOutcomePanelProps) => {
   const { t } = useTranslation('mailConnections')
   return (
@@ -29,6 +30,7 @@ export const GmailSendOutcomePanel = ({
                 : outcome.kind === 'update_unknown' ? t('compose.updateUnconfirmed')
                   : t('compose.sent')}
     </p>
+    {outcome.kind === 'queued' && error ? <p role="alert" className="text-sm text-[color:var(--danger)]">{error}</p> : null}
     {outcome.kind === 'queued' && outcome.id ? <button className="mt-3 admin-button admin-button-secondary" disabled={undoPending} onClick={onUndo} type="button">{t('compose.undoSend')}</button> : null}
     {outcome.kind === 'delivery_unknown' ? <button className="mt-3 admin-button admin-button-secondary" onClick={onStartNewEmail} type="button">{t('compose.checkedSent')}</button> : null}
     {outcome.kind === 'update_unknown' ? <button className="mt-3 admin-button admin-button-secondary" onClick={onStartNewEmail} type="button">{t('compose.checkedGmail')}</button> : null}

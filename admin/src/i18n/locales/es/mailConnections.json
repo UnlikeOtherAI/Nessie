@@ -290,7 +290,7 @@
     "draftConflict": "Puede que ya exista una versión anterior como borrador de Gmail. Reintenta el texto original para recuperarla o crea expresamente otro borrador antes de enviar estos cambios.",
     "sendFailed": "No se pudo enviar este correo.",
     "undoFailed": "No se pudo deshacer el envío.",
-    "draftReloadFailed": "No se pudo volver a cargar el borrador de Gmail restaurado.",
+    "draftReloadFailed": "Se ha cancelado el envío. Vuelve a intentar cargar tu borrador de Gmail.",
     "gmailDraftLoadFailed": "No se pudo cargar este borrador de Gmail. Puede que ya no esté disponible.",
     "loadingGmailDraft": "Cargando borrador de Gmail…",
     "queued": "El correo está en cola para enviarse.",

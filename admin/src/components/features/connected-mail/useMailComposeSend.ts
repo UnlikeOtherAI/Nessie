@@ -42,16 +42,14 @@ export const useMailComposeSend = ({
   editedProviderDraftRef,
   files,
   heldGmailSend,
-  hydratedDraftRef,
   mediaBlocked,
+  onGmailUndo,
   onStartNewEmail,
   providerDraftRef,
-  reloadGmailDraftAfterUndo,
   replyReference,
   replyTo,
   send,
   sent,
-  setActiveGmailDraftId,
   setError,
   setRecipientErrors,
   setRecreateGmailDraft,
@@ -74,16 +72,14 @@ export const useMailComposeSend = ({
   editedProviderDraftRef: MutableRefObject<boolean>
   files: ComposeFilesState
   heldGmailSend: MailComposeDraft['gmailHeldSend']
-  hydratedDraftRef: MutableRefObject<string | null>
   mediaBlocked: boolean
+  onGmailUndo: (draftId: string, requestId: string) => void
   onStartNewEmail?: (composeId: string) => void
   providerDraftRef: MutableRefObject<{ contentFingerprint: string; id: string } | null>
-  reloadGmailDraftAfterUndo: (freshRequestId: string) => Promise<void>
   replyReference?: Pick<MailComposeCardRecord, 'inReplyTo' | 'threadId'>
   replyTo?: ConnectedMailMessage
   send: ReturnType<typeof useConnectedMailSend>
   sent: ConnectedMailDraftResult | null
-  setActiveGmailDraftId: Dispatch<SetStateAction<string | undefined>>
   setError: Dispatch<SetStateAction<string | null>>
   setRecipientErrors: Dispatch<SetStateAction<RecipientErrors>>
   setRecreateGmailDraft: Dispatch<SetStateAction<boolean>>
@@ -260,7 +256,8 @@ export const useMailComposeSend = ({
   }
 
   const undoGmailSend = async () => {
-    const draftId = sent?.id ?? heldGmailSend?.draftId
+    const draftId = heldGmailSend?.draftId ?? activeHeldSend?.draftId ?? activeGmailDraftId
+      ?? draft.draft.gmailDraftId ?? sent?.id
     const actionId = activeHeldSend?.actionId
     if (!actionId && !draftId) return
     setUndoToastError(null)
@@ -283,35 +280,20 @@ export const useMailComposeSend = ({
       return
     }
     const freshRequestId = crypto.randomUUID()
-    if (heldGmailSend || activeHeldSend) {
-      setComposeDraft((current) => ({
-        ...current,
-        gmailHeldSend: undefined,
-        heldSend: undefined,
-        requestId: freshRequestId,
-      }))
-      await draft.flush()
-    } else {
-      setComposeDraft((current) => ({ ...current, requestId: freshRequestId }))
-    }
+    setError(null)
+    setSent(null)
     editedProviderDraftRef.current = false
-    if (activeGmailDraftId) {
-      if (address.source === 'gmail') {
-        // This query is already bound to the original provider draft. Refetch
-        // and hydrate directly so cached data with the same id cannot strand an
-        // existing-draft composer on its pre-Undo content.
-        await reloadGmailDraftAfterUndo(freshRequestId)
-      }
-      setSent(null)
+    if (address.source === 'gmail' && draftId) {
+      onGmailUndo(draftId, freshRequestId)
       return
     }
-    // Turn this Gmail draft back cleanly when applicable without dropping attachments/docs.
-    if (address.source === 'gmail' && draftId) {
-      hydratedDraftRef.current = null
-      providerDraftRef.current = null
-      setActiveGmailDraftId(draftId)
-    }
-    setSent(null)
+    setComposeDraft((current) => ({
+      ...current,
+      gmailHeldSend: undefined,
+      heldSend: undefined,
+      requestId: freshRequestId,
+    }))
+    await draft.flush()
   }
 
   return {

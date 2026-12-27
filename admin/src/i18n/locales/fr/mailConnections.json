@@ -290,7 +290,7 @@
     "draftConflict": "Une version précédente est peut-être déjà dans les brouillons Gmail. Réessayez le texte d’origine pour la récupérer ou créez explicitement un nouveau brouillon avant d’envoyer ces modifications.",
     "sendFailed": "Impossible d’envoyer cet e-mail.",
     "undoFailed": "Impossible d’annuler cet envoi.",
-    "draftReloadFailed": "Impossible de recharger le brouillon Gmail restauré.",
+    "draftReloadFailed": "L’envoi a été annulé. Réessayez de charger votre brouillon Gmail.",
     "gmailDraftLoadFailed": "Impossible de charger ce brouillon Gmail. Il n’est peut-être plus disponible.",
     "loadingGmailDraft": "Chargement du brouillon Gmail…",
     "queued": "Votre e-mail est en attente d’envoi.",
