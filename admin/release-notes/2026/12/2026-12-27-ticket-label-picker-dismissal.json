@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep Create task within reach after choosing labels",
+  "changes": [
+    "On the web, the label list closes when you move to another field. Your selected labels stay on the ticket."
+  ]
+}

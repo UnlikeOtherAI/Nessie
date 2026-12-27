@@ -178,6 +178,16 @@ test('pressing Enter in TaskLabelsField creates and selects the label without su
   assert.deepEqual(selectedIds, [createdLabelId], 'created label is added to the task')
   assert.match(host.textContent ?? '', /qa-h2/, 'created label pill renders immediately')
 
+  const manage = dom.window.document.querySelector<HTMLAnchorElement>('.admin-token-input-footer a')
+  assert.ok(manage)
+  const leave = (from: Element, to: Element) =>
+    from.dispatchEvent(new dom.window.FocusEvent('focusout', { bubbles: true, relatedTarget: to }))
+  await act(async () => { leave(input, manage) })
+  assert.equal(input.getAttribute('aria-expanded'), 'true', 'the portalled management link stays usable')
+  await act(async () => { leave(manage, host) })
+  assert.equal(input.getAttribute('aria-expanded'), 'false', 'leaving the picker uncovers the form')
+  assert.deepEqual(selectedIds, [createdLabelId])
+
   await act(async () => {
     valueSetter.call(input, 'Delayed')
     input.dispatchEvent(new dom.window.Event('input', { bubbles: true }))

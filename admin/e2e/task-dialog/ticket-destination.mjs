@@ -42,10 +42,17 @@ export const checkDraftDestination = async (open, context, board, otherBoard) =>
     await page.locator(`[data-ticket-team="${first.context.teamId}"]`).waitFor({ state: 'attached' })
     const dialog = page.getByRole('dialog', { name: 'New task' })
     const chooseLabel = async name => {
-      await dialog.getByRole('combobox', { name: 'Labels' }).press('ArrowDown')
-      await page.getByRole('listbox', { name: 'Labels' }).getByRole('option', { name, exact: true }).click()
+      const labels = dialog.getByRole('combobox', { name: 'Labels', disabled: false })
+      const list = page.getByRole('listbox', { name: 'Labels' })
+      await labels.press('ArrowDown')
+      await list.getByRole('option', { name, exact: true }).click()
       await dialog.getByRole('button', { name: `Remove ${name}`, exact: true }).waitFor()
-      await dialog.getByRole('textbox', { name: 'Title' }).focus()
+      assert.equal(await labels.getAttribute('aria-expanded'), 'true', 'another label can be chosen')
+      const title = dialog.getByRole('textbox', { name: 'Title' })
+      await title.focus()
+      await list.waitFor({ state: 'hidden' })
+      assert.equal(await labels.getAttribute('aria-expanded'), 'false')
+      assert.ok(await title.evaluate(node => node === document.activeElement), 'Title keeps focus outside the picker')
     }
     return { page, dialog, chooseLabel }
   }
@@ -80,7 +87,9 @@ export const checkDraftDestination = async (open, context, board, otherBoard) =>
   await moved.chooseLabel('Bug')
   assert.equal(await moved.dialog.getByRole('combobox', { name: 'Board' }).count(), 0)
   assert.equal(await moved.dialog.getByRole('textbox', { name: 'Title' }).inputValue(), title)
-  await moved.dialog.getByRole('button', { name: 'Create task' }).click()
+  const submit = moved.dialog.getByRole('button', { name: 'Create task' })
+  assert.ok(await submit.isEnabled(), 'the fallback board accepts the restored title and its new label')
+  await submit.click()
   await moved.page.waitForFunction(() => window.taskDialogCreated)
   const creates = await moved.page.evaluate(() => window.taskDialogCalls.filter(call =>
     call.method === 'POST' && call.path === '/api/v1/tasks'))
