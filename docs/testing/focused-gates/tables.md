@@ -131,10 +131,13 @@ and `TableImportDirectoryTest.kt` cover request order, retry and file kinds.
 embedded worker, so build the worker first: the import job runs there), the
 admin and `@nessie/mock-llm`, which drafts the "Ask a question" query. One
 person signs in on a fresh database and makes the team's first table, which
-creates the team database; imports a 300-row CSV and a 40-row CSV with no
-heading row (its first row must be in the table); filters; summarises; asks
-a question and runs the draft; edits a cell; deletes a row and restores it
-from History; exports the table as CSV (301 lines); and reads the history.
+creates the team database. They add the first row, type a name and click
+Filter without pressing Enter. The check requires an accepted update, no
+results for a different name, a match for the saved name and the same value
+after reload. They then import a 300-row CSV and a 40-row CSV with no
+heading row (its first row must be in the table), filter and summarise the
+rows, ask a question and run the draft. They edit a cell, delete a row,
+restore it from History, export the table as CSV (301 lines) and read History.
 
 - `DATABASE_URL` names a fresh migrated database the run may own (`prisma
   migrate deploy` makes it). Its role must create databases and roles,

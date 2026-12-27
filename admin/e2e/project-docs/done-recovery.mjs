@@ -11,18 +11,39 @@ export async function checkDoneRecovery(page, fixture) {
     const path = `/api/v1/knowledge/pages/${pages[0].id}`
     return { edits: writes.filter(write => write.path === path), reads: reads.filter(read => read === path).length }
   })
-  const newDocument = async search => {
-    await page.goto(fixture + search)
+  const openEditor = async () => {
     await button('New').last().click()
     await page.getByRole('menuitem', { name: 'Document', exact: true }).click()
     await title.waitFor()
     await settled()
+  }
+  const newDocument = async search => {
+    await page.goto(fixture + search)
+    await openEditor()
     return page.evaluate(() => window.__projectDocsFixture.spaceId)
+  }
+  const restoredTitle = async expected => {
+    await page.waitForFunction(([field, value]) => field.value === value, [await title.elementHandle(), expected])
+    assert.equal(await title.inputValue(), expected)
   }
   // Keep a real, unsaved validation case in a previous sample. Moving to
   // another sample must not need a storage clear, even on an append-only input.
   const longTitle = 'x'.repeat(241)
   const previous = await newDocument('?seal=refused&sample=1')
+  await title.fill('Unfinished minutes')
+  const toolbar = page.getByTestId('knowledge-detail-action-bar').filter({ visible: true })
+  const cancel = toolbar.getByRole('button', { name: 'Cancel', exact: true })
+  if (await cancel.isVisible()) await cancel.click()
+  else {
+    await toolbar.getByRole('button', { name: 'More page actions', exact: true }).click()
+    await page.getByRole('menuitem', { name: 'Cancel', exact: true }).click()
+  }
+  await title.waitFor({ state: 'hidden' })
+  await settled()
+  await openEditor()
+  await restoredTitle('Unfinished minutes')
+  assert.equal(await page.evaluate(() => window.__projectDocsFixture.writes
+    .filter(write => write.path.endsWith('/pages')).length), 0, 'Cancel keeps a local draft without creating a page')
   await title.fill(longTitle)
   const spaces = new Set([previous])
   for (const [mode, extra] of [['refused', ''], ['conflict', ''], ['conflict', '&view=list&sample=2']]) {
@@ -78,5 +99,5 @@ export async function checkDoneRecovery(page, fixture) {
     await button('Edit document').waitFor()
   }
   assert.equal(await newDocument('?seal=refused&sample=1'), previous)
-  assert.equal(await title.inputValue(), longTitle, 'the earlier local draft survives both recoveries')
+  await restoredTitle(longTitle)
 }

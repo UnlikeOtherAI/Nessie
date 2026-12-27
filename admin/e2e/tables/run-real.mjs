@@ -110,6 +110,30 @@ const journey = async (page, token, steps) => {
     assert.equal((await tables()).database, 'ready', 'the first table made the team database')
     await shot(page, 'first-table')
   })
+  await step('save-first-row-on-blur', async () => {
+    const name = 'North quay lantern'
+    await page.getByTestId('grid-no-rows').getByRole('button', { name: 'Add row', exact: true }).click()
+    const editor = cell(page, 0, 0).getByRole('textbox', { name: 'Name', exact: true })
+    await editor.fill(name)
+    const [save] = await Promise.all([
+      page.waitForResponse(response => /\/api\/v1\/tables\/[^/]+\/rows$/.test(new URL(response.url()).pathname)
+        && response.request().method() === 'POST' && response.request().postDataJSON().mode === 'update'),
+      page.getByRole('button', { name: 'Filter', exact: true }).click(),
+    ])
+    assert.ok(save.ok())
+    assert.equal((await save.json()).data.accepted, 1, 'leaving Name saves the first row')
+    await editor.waitFor({ state: 'detached' })
+    await page.getByRole('button', { name: 'Add a condition' }).first().click()
+    await page.getByLabel('Column', { exact: true }).selectOption('name')
+    const value = page.getByLabel('Value', { exact: true })
+    await value.fill('Missing lantern')
+    await page.getByTestId('grid-no-match').waitFor()
+    await value.fill(name)
+    await cell(page, 0, 0).getByText(name, { exact: true }).waitFor()
+    await see(page, '1 of 1 row')
+    await page.reload()
+    await cell(page, 0, 0).getByText(name, { exact: true }).waitFor()
+  })
   await step('import', () => importCsv(page, { name: 'venues.csv', csv: venuesCsv({ headings: true, rows: ROWS }),
     headings: true, rows: ROWS }))
   await step('import-headingless', () => importCsv(page, { name: 'more venues.csv', headings: false, rows: 40,

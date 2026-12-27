@@ -33,6 +33,8 @@ They run locally on request, never in GitHub Actions; the rules are in
   isolated API fixture whose paginated spaces list omits the canonical folder.
   At 1280 and 390 px it checks creation with Columns, Tree and List selected,
   the exact canonical-space write, failed-read Retry and read-only permissions.
+  Cancel closes a new document without creating a page. Reopening it in the
+  same folder restores its title. An independent sample starts blank.
   Set `PROJECT_DOCS_CASES=status` to run the folder states and recovery at
   both widths. While the folder is pending, a busy list skeleton announces
   “Loading documents…”. The desktop footer also shows the message. A failed
