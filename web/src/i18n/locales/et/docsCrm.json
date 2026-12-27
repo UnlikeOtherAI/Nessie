@@ -49,7 +49,7 @@
     "text": [
       "Ava keegi jaotisest <strong>Inimesed</strong>. <strong>Ülevaade</strong> näitab, kes nad on, nende järelkontakte, viimast märkust ja nende seoseid. <strong>Ajajoon</strong> on ajalugu: vajuta <strong>Lisa märkus</strong> või <strong>Logi suhtlus</strong> kõne, kohtumise või e-kirja jaoks. <strong>Vestlused</strong> loetleb iga vestluse nendega kõigi kanalite lõikes ning <strong>Üksikasjad</strong> hoiab nende välju.",
       "Hiljem tehtava toimingu lisamiseks vajuta <strong>Add follow-up</strong>. See ilmub jaotises <strong>Clients</strong> › <strong>Tasks</strong>.",
-      "Aadressi sidumisel kirjega saad vaadata rohkem vasteid või luua kirje otse otsingus.",
+      "Aadressi sidumisel kirjega saad vaadata rohkem vasteid või luua kirje otse otsingus. Kontaktide linkimisel või ühendamisel kaovad eelmised tulemused kohe, kui muudate otsinguteksti. Kui otsing ebaõnnestub, saate uuesti proovida.",
       "Kui seotud meiliaadresse või telefoninumbreid ei õnnestu laadida, proovi uuesti isiku kirjes. Muud väljad jäävad nähtavaks."
     ],
     "figure": {

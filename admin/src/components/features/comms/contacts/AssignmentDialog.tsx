@@ -18,6 +18,7 @@ import { CreateCrmRecordDialog } from '../crm-records/CreateCrmRecordDialog'
 import { channelKey } from './contact-presentation'
 import { identityLinkLabel } from './IdentityRow'
 import type { ReviewContact } from './merge-review'
+import { useContactQuery } from './useContactQuery'
 
 type Choice = AssignmentTarget & { label: string; detail?: string; badge: string }
 type Snapshot = { revision: number; target: AssignmentTarget | null }
@@ -56,24 +57,23 @@ export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
     revision: contact.revision, target: assignmentGuard(active),
   } : null)
   const [draft, setDraft] = useState('')
-  const [query, setQuery] = useState('')
+  const { query, waiting } = useContactQuery(draft)
   const [creating, setCreating] = useState<Creating | null>(null)
   const [error, setError] = useState('')
   const [highlighted, setHighlighted] = useState(0)
   const errorRef = useRef<HTMLParagraphElement>(null)
   const assign = useAssignContactIdentity(contact.id, activeId)
-  const searching = Boolean(active && authority)
-  const people = useCustomers(contact.teamId, query, Boolean(searching && personObjectId && query))
+  const searching = Boolean(active && authority && query)
+  const people = useCustomers(contact.teamId, query, Boolean(searching && personObjectId))
   const businesses = useAssignmentBusinesses(contact.teamId, query, searching)
   const locations = useAssignmentLocations(contact.teamId, locationObjectId ?? '', query, searching)
-  const suggested: Choice[] = query ? [] : current.suggestions.flatMap((suggestion) =>
+  const suggested: Choice[] = waiting || query ? [] : current.suggestions.flatMap((suggestion) =>
     suggestion.kind === 'link' && suggestion.record && personObjectId ? [{
       kind: 'person' as const, provider: suggestion.record.key.provider, objectId: personObjectId,
       recordId: suggestion.record.key.recordId, label: suggestion.record.displayName,
       detail: suggestion.record.companyLabel, badge: t('assignment.suggested'),
     }] : [])
-  const options: Choice[] = [
-    ...suggested,
+  const options: Choice[] = !searching ? suggested : [
     ...(people.data?.pages.flatMap((page) => page.records) ?? []).flatMap((row) => personObjectId ? [{
       kind: 'person' as const, provider: row.key.provider, objectId: personObjectId, recordId: row.key.recordId,
       label: row.displayName, detail: row.companyLabel, badge: t('assignment.person'),
@@ -82,19 +82,19 @@ export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
       kind: 'business' as const, provider: row.provider, objectId: row.objectId, recordId: row.id,
       label: row.displayName, badge: t('assignment.business'),
     })),
-    ...(locations.data?.pages.flatMap((page) => page.records) ?? []).map((row) => ({
+    ...(locationObjectId ? locations.data?.pages.flatMap((page) => page.records) ?? [] : []).map((row) => ({
       kind: 'location' as const, provider: row.provider, objectId: row.objectId, recordId: row.id,
       label: row.displayName, badge: t('assignment.location'),
     })),
   ]
-  const pending = Boolean(query) && (Boolean(personObjectId && people.isPending) || businesses.isPending
-    || Boolean(locationObjectId && locations.isPending))
-  const failed = people.isError || businesses.isError || locations.isError
+  const sources = searching ? [
+    ...(personObjectId ? [people] : []), businesses, ...(locationObjectId ? [locations] : []),
+  ] : []
+  const pending = waiting || sources.some((source) => source.isPending)
+  // A provider can refuse a directory inside a successful HTTP response.
+  const failed = sources.filter((source) => source.isError
+    || source.data?.pages.some((page) => page.scopes.some((scope) => scope.status !== 'ready')))
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => setQuery(draft.trim()), 250)
-    return () => window.clearTimeout(timer)
-  }, [draft])
   useEffect(() => {
     if (error) errorRef.current?.focus()
   }, [error])
@@ -208,11 +208,11 @@ export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
             </div>
             <div className="grid gap-1" id="assignment-options" role="listbox" aria-label={t('assignment.search')}>
               {pending ? <p className="px-3 text-sm text-[color:var(--tx2)]">{t('assignment.searching')}</p> : null}
-              {failed ? (
+              {failed.length > 0 ? (
                 <div className="flex items-center gap-2 px-3" role="alert">
                   <span>{t('assignment.searchFailed')}</span>
                   <button className="admin-button admin-button-secondary admin-button-compact" type="button"
-                    onClick={() => void Promise.all([people.refetch(), businesses.refetch(), locations.refetch()])}>
+                    onClick={() => void Promise.all(failed.map((source) => source.refetch()))}>
                     {t('contact.retry')}
                   </button>
                 </div>
@@ -230,18 +230,18 @@ export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
                   <span className="shrink-0 text-xs text-[color:var(--tx3)]">{option.badge}</span>
                 </button>
               ))}
-              {query && !options.length && !pending && !failed ? (
+              {query && !options.length && !pending && !failed.length ? (
                 <p className="px-3 text-sm text-[color:var(--tx2)]">{t('assignment.noResults')}</p>
               ) : null}
-              {people.hasNextPage ? (
+              {searching && personObjectId && people.hasNextPage ? (
                 <button className="admin-button admin-button-secondary admin-button-compact justify-self-start"
                   onClick={() => void people.fetchNextPage()} type="button">{t('assignment.morePeople')}</button>
               ) : null}
-              {businesses.hasNextPage ? (
+              {searching && businesses.hasNextPage ? (
                 <button className="admin-button admin-button-secondary admin-button-compact justify-self-start"
                   onClick={() => void businesses.fetchNextPage()} type="button">{t('assignment.moreBusinesses')}</button>
               ) : null}
-              {locations.hasNextPage ? (
+              {searching && locationObjectId && locations.hasNextPage ? (
                 <button className="admin-button admin-button-secondary admin-button-compact justify-self-start"
                   onClick={() => void locations.fetchNextPage()} type="button">{t('assignment.moreLocations')}</button>
               ) : null}

@@ -49,7 +49,7 @@
     "text": [
       "Åbn en person fra <strong>Personer</strong>. <strong>Oversigt</strong> viser, hvem de er, deres opfølgninger, den seneste note og deres relationer. <strong>Tidslinje</strong> er historikken: tryk på <strong>Tilføj note</strong>, eller <strong>Registrér interaktion</strong> for et opkald, et møde eller en mail. <strong>Samtaler</strong> lister hver samtale med dem på tværs af kanaler, og <strong>Detaljer</strong> rummer deres felter.",
       "Tryk på <strong>Tilføj opfølgning</strong> for noget, der skal gøres senere. Det vises under <strong>Kunder</strong> › <strong>Opgaver</strong>.",
-      "Når du knytter en adresse til en post, kan du se flere resultater eller oprette en post direkte i søgningen.",
+      "Når du knytter en adresse til en post, kan du se flere resultater eller oprette en post direkte i søgningen. Når du tilknytter eller fletter kontakter, forsvinder de tidligere resultater, så snart du ændrer søgningen. Hvis søgningen mislykkes, kan du prøve igen.",
       "Hvis de tilknyttede mailadresser eller telefonnumre ikke indlæses, kan du prøve igen på personens profil. De øvrige felter er stadig synlige."
     ],
     "figure": {

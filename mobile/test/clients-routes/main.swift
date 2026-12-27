@@ -88,3 +88,21 @@ precondition(recovered?.contacts.map(\.id) == ["a", "b"])
 precondition(recovered?.linked == Set(["email", "phone", "other"]))
 precondition(RecordsContacts(team: "t1", assignments: .object(["identities": .array([])]),
   responses: [:])?.contacts.isEmpty == true)
+
+var lookup = ContactSearch()
+func directory(_ status: String) -> ChatValue {
+  .object(["scopes": .array([.object(["status": .string(status)])]), "records": .array([])])
+}
+precondition(ContactSearch.directoryReady(directory("ready")))
+precondition(!ContactSearch.directoryReady(directory("UNAVAILABLE")))
+lookup.text = "Harbour"
+lookup.append([.string("first")], next: "more", for: "Harbour", kind: "person")
+lookup.text = " Harbour "
+precondition(lookup.rows.count == 1 && lookup.cursor == "more")
+lookup.text = "New"
+lookup.append([.string("late")], next: "old", for: "Harbour", kind: "person")
+precondition(lookup.rows.isEmpty && lookup.cursor.isEmpty && !lookup.searched)
+lookup.append([.string("second")], next: "more", for: "New", kind: "person")
+lookup.kind = "business"
+lookup.append([.string("late person")], next: "old", for: "New", kind: "person")
+precondition(lookup.rows.isEmpty && lookup.cursor.isEmpty && !lookup.searched)

@@ -119,8 +119,7 @@ internal fun ContactAssignment(
     ClientsRead(session, catalog, actions, failure) { data ->
         val objects = data.obj("mapping").obj("objects")
         var kind by remember { mutableStateOf("person") }
-        var search by remember { mutableStateOf("") }
-        var query by remember { mutableStateOf("") }
+        var search by remember { mutableStateOf(ContactSearch()) }
         var creating by remember { mutableStateOf(false) }
         val location = objects.text("location")
         val kinds = listOf("person", "business") + listOfNotNull("location".takeIf { location.isNotBlank() })
@@ -137,7 +136,7 @@ internal fun ContactAssignment(
         val scope = ClientsRecordScope(family, provider, team, if (active == "location") location else "")
         if (creating) {
             PageButton(session.copy("Back"), idle) { creating = false }
-            RecordEditor(session, actions, scope, null, initialName = query,
+            RecordEditor(session, actions, scope, null, initialName = search.query.orEmpty(),
                 draftContext = "assignment/" + identity.id, afterSaveFailure = saveFailure) { id, type ->
                 val target = AssignmentTarget(active, provider, type, id)
                 recovery.created(contact.id, identity.id, target, contact.optInt("revision"), previous)
@@ -148,9 +147,10 @@ internal fun ContactAssignment(
         ClientsPicker(session.contacts("assignment.assign"), active, kinds.map {
             it to session.inbox("crm.assignment.$it")
         }) { if (idle) kind = it }
-        ClientsField(session.inbox("crm.assignment.$active"), search) { search = it }
-        PageButton(session.copy("Search"), idle) { query = search.trim() }
-        if (query.isNotEmpty() && query == search.trim()) {
+        ClientsField(session.inbox("crm.assignment.$active"), search.text) { search = search.edit(it) }
+        PageButton(session.copy("Search"), idle) { search = search.submit() }
+        val query = search.query ?: return@ClientsRead
+        if (query.isNotEmpty()) {
             val label = when (active) {
                 "person" -> "newPerson"
                 "business" -> "newBusiness"
@@ -167,15 +167,16 @@ internal fun ContactAssignment(
                     if (target != null) actions.submitRecovering("assign", refusal(saveFailure)) { assign(target) }
                 }
             }
+        if (query.isEmpty()) return@ClientsRead
         key(active, query, objectId, grant) {
             var earlier by remember { mutableStateOf(emptyList<JSONObject>()) }
             var cursor by remember { mutableStateOf("") }
             val page = readPageWithPolicy(cursor, actions.version, clearOnAccessLoss = true) {
                 val path = if (active == "person") "$CLIENTS_API/customers" else "$CLIENTS_API/crm-records/$family"
                 session.get(clientsQuery(path, "teamId" to team, "query" to query, "cursor" to cursor,
-                    "limit" to if (active == "person") "" else "10", "objectId" to scope.objectId))
+                    "limit" to if (active == "person") "" else "10", "objectId" to scope.objectId)).requireContactDirectory()
             }
-            if (query.isNotEmpty()) ClientsRead(session, page, actions,
+            ClientsRead(session, page, actions,
                 session.contacts("assignment.searchFailed")) { result ->
                 val rows = earlier + result.rows("records")
                 if (rows.isEmpty()) PageNote(session.inbox("crm.assignment.noResults"))
