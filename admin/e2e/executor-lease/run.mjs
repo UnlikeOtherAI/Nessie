@@ -2,9 +2,13 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import {
+  DevFeaturesSchema,
   ExecutorAccessViewResponseSchema,
+  ExecutorComputerRecordSchema,
   ExecutorConversationLeaseRecordSchema,
   ExecutorMachineLeaseRecordSchema,
+  ExecutorSessionCatalogSchema,
+  T3SessionListsSchema,
 } from '@nessie/schemas'
 
 import { launchBrowser } from '../navigation/lib/browser.mjs'
@@ -73,11 +77,17 @@ const machineLeases = [
   }),
 ]
 const timestamp = iso(-24 * 60 * 60_000)
-const executor = {
+const executor = ExecutorComputerRecordSchema.parse({
   id: executorId, label: 'Minis', profiles: ['workspace_sandbox'], status: 'online',
   scope: { kind: 'organization', organizationId }, authorizationRevision: 1,
   createdAt: timestamp, updatedAt: timestamp, lastSeenAt: iso(-60_000),
-}
+})
+const machineReads = new Map([
+  [`/api/v1/executors/${executorId}`, executor],
+  ['/api/v1/executors/dev/features', DevFeaturesSchema.parse({ otherSessions: false })],
+  ['/api/v1/executors/dev/machines/t3-sessions', T3SessionListsSchema.parse([])],
+  ['/api/v1/executors/executor-sessions/catalog', ExecutorSessionCatalogSchema.parse({ sections: [] })],
+])
 const access = ExecutorAccessViewResponseSchema.parse({
   executorId, canManage: true,
   effectiveAccess: { privateAssignment: 'none', projectRole: null, organizationRole: 'owner' },
@@ -95,8 +105,9 @@ const output = resolve(REPO_ROOT, 'e2e/screenshots/executor-lease')
  * the composer's lease read — the only thing that differs between the holder
  * and another member.
  */
-const openContext = async (browser, { leases, width }) => {
+const openContext = async (browser, { leases, width, computerPage = false }) => {
   const state = { leases: [...leases], machine: [...machineLeases], ended: [], leaseReads: [] }
+  const seenMachineReads = new Set()
   const unexpected = []
   const context = await browser.newContext({ hasTouch: width < 768, viewport: { width, height: 820 } })
   await context.route('**/api/**', async (route) => {
@@ -120,6 +131,17 @@ const openContext = async (browser, { leases, width }) => {
     }
     if (path === '/api/v1/executors/executor-availability') return respond({ candidates: [], explanations: [] })
     if (path === '/api/v1/executors') return respond([{ ...executor, viewerAccess: { kind: 'team' } }])
+    // Only the computer page checks owner confirmation and lists this machine's T3 sessions.
+    // Ending a lease invalidates the executor queries, so these reads can recur.
+    if (computerPage && method === 'GET' && machineReads.has(path)) {
+      const scoped = path.endsWith('/t3-sessions') || path.endsWith('/catalog')
+      const catalog = path.endsWith('/catalog')
+      if ((!scoped || url.searchParams.get('executorId') === executorId)
+        && (!catalog || url.searchParams.get('source') === 't3')) {
+        seenMachineReads.add(path)
+        return respond(machineReads.get(path))
+      }
+    }
     if (path === `/api/v1/executors/${executorId}/access`) return respond(access)
     if (path === `/api/v1/executors/${executorId}/leases`) return respond(state.machine)
     if (decodeURIComponent(path) === `/api/v1/identity/accounts/computer:${executorId}/agents`) {
@@ -140,7 +162,7 @@ const openContext = async (browser, { leases, width }) => {
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
-  return { context, errors, page, state, unexpected }
+  return { context, errors, page, seenMachineReads, state, unexpected }
 }
 
 const composerHeight = (page) => page.locator('form.admin-compose').evaluate((form) => form.getBoundingClientRect().height)
@@ -290,7 +312,7 @@ try {
 
   // The machine's own page, for someone who manages it.
   for (const width of [1280, 390]) {
-    const machine = await openContext(browser, { leases: [], width })
+    const machine = await openContext(browser, { computerPage: true, leases: [], width })
     await machine.page.goto(`${ADMIN_URL}/e2e/executor-lease/index.html?view=executor`)
     await machine.page.getByRole('heading', { name: 'Minis', exact: true }).waitFor()
     const list = machine.page.getByRole('list', { name: 'Apps in use' })
@@ -311,6 +333,7 @@ try {
     await machine.page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, `machine-lease-ended-${width}.png`) })
     assert.deepEqual(machine.errors, [])
     assert.deepEqual(machine.unexpected, [])
+    assert.deepEqual(machine.seenMachineReads, new Set(machineReads.keys()))
     await machine.context.close()
   }
   console.log(`Executor lease flows passed; screenshots: ${output}`)
