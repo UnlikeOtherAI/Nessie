@@ -150,7 +150,7 @@
   "page": {
     "portrait": "Vyberte ceruzku na portréte agenta a nahrajte obrázok alebo nakreslite nový v štýle portrétov vášho tímu, prípadne v inom štýle, ale len pre tento jeden portrét. Pred uložením si ho prezrite. Nová kresba sa účtuje tímu.",
     "title": "Stránka agenta",
-    "intro": "Všetko o jednom agentovi je na jeho stránke, v šiestich kartách. Osoba, ktorá agenta spravuje, upravuje priamo na mieste a každá zmena sa uloží hneď, ako ju urobí; ostatní vidia tie isté karty len na čítanie. Meno a krátky popis sa uložia, keď na chvíľu prestanete písať.",
+    "intro": "Všetko o jednom agentovi je na jeho stránke, v šiestich kartách. Osoba, ktorá agenta spravuje, upravuje priamo na mieste a každá zmena sa uloží hneď, ako ju urobí; ostatní vidia tie isté karty len na čítanie. Meno a krátky popis sa uložia, keď na chvíľu prestanete písať. Návrhy návrhára agentov sa uložia, až keď ich použijete. Pri opätovnom pokuse o uloženie vlastných úprav zostanú návrhy na kontrolu.",
     "items": [
       "<strong>Info</strong> — čokoľvek, čo si vyžaduje pozornosť, jeho meno a krátky popis, jeho pokyny, jeho model a kde pracuje. Pri agentovi najatom z police <strong>Poskytuje Nessie</strong> je tu aj <strong>Začíname</strong>.",
       "<strong>Zručnosti</strong> — zručnosti, ktoré usmerňujú, ako pracuje.",

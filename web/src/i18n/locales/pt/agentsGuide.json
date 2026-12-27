@@ -150,7 +150,7 @@
   "page": {
     "portrait": "Selecione o lápis no retrato de um agente para carregar uma imagem ou desenhar uma nova no estilo de retrato da sua equipa, ou noutro estilo apenas para esse retrato. Veja a pré-visualização antes de guardar. Um novo desenho é cobrado à equipa.",
     "title": "A página do agente",
-    "intro": "Tudo sobre um agente está na sua página, em seis separadores. Quem gere o agente edita no próprio local, e cada alteração é guardada à medida que é feita; os restantes veem os mesmos separadores só para leitura. O nome e a descrição breve são guardados quando faz uma pausa na escrita.",
+    "intro": "Tudo sobre um agente está na sua página, em seis separadores. Quem gere o agente edita no próprio local, e cada alteração é guardada à medida que é feita; os restantes veem os mesmos separadores só para leitura. O nome e a descrição breve são guardados quando faz uma pausa na escrita. As sugestões do criador de agentes são guardadas quando as aplica. Se tentar guardar novamente as suas alterações, as sugestões pendentes continuam a aguardar a sua análise.",
     "items": [
       "<strong>Sobre</strong> — o que é, onde trabalha, quem o gere e tudo o que precisa de atenção. Um agente contratado em <strong>Fornecido pelo Nessie</strong> mostra também aqui <strong>Primeiros passos</strong>.",
       "<strong>Competências</strong> — as competências que orientam a forma como trabalha.",

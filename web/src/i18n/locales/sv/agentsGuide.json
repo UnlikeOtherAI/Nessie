@@ -150,7 +150,7 @@
   "page": {
     "portrait": "Välj pennan på en agents porträtt för att ladda upp en bild eller rita en ny i ditt teams porträttstil, eller i en annan stil för just det porträttet. Förhandsgranska innan du sparar. En ny teckning debiteras teamet.",
     "title": "Agentens sida",
-    "intro": "Allt om en agent finns på dess sida, i sex flikar. En person som hanterar agenten redigerar på plats, och varje ändring sparas när den görs; andra ser samma flikar skrivskyddade. Namnet och den korta beskrivningen sparas när du gör en kort paus i skrivandet.",
+    "intro": "Allt om en agent finns på dess sida, i sex flikar. En person som hanterar agenten redigerar på plats, och varje ändring sparas när den görs; andra ser samma flikar skrivskyddade. Namnet och den korta beskrivningen sparas när du gör en kort paus i skrivandet. Agentdesignerns förslag sparas när du tillämpar dem. Om du försöker spara dina egna ändringar igen väntar förslagen fortfarande på din granskning.",
     "items": [
       "<strong>Om</strong> — det som kräver uppmärksamhet, dess namn och korta beskrivning, dess instruktioner, dess modell och var den arbetar. En agent som anlitats från <strong>Tillhandahålls av Nessie</strong> visar också <strong>Kom igång</strong> här.",
       "<strong>Färdigheter</strong> — de färdigheter som styr hur den arbetar.",

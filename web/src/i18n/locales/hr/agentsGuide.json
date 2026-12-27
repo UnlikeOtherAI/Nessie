@@ -150,7 +150,7 @@
   "page": {
     "portrait": "Odaberite olovku na portretu agenta da prenesete sliku ili nacrtate novu u stilu portreta vašeg tima, ili u drugom stilu samo za taj jedan portret. Pregledajte prije spremanja. Novi crtež naplaćuje se timu.",
     "title": "Stranica agenta",
-    "intro": "Sve o jednom agentu nalazi se na njegovoj stranici, u šest kartica. Osoba koja upravlja agentom uređuje na mjestu, a svaka se promjena sprema čim je napravite; svi ostali vide iste kartice samo za čitanje. Ime i kratki opis spremaju se kad nakratko prestanete pisati.",
+    "intro": "Sve o jednom agentu nalazi se na njegovoj stranici, u šest kartica. Osoba koja upravlja agentom uređuje na mjestu, a svaka se promjena sprema čim je napravite; svi ostali vide iste kartice samo za čitanje. Ime i kratki opis spremaju se kad nakratko prestanete pisati. Prijedlozi dizajnera agenata spremaju se tek kad ih primijenite. Ako ponovno pokušate spremiti svoje izmjene, prijedlozi i dalje čekaju vaš pregled.",
     "items": [
       "<strong>O agentu</strong> — ono što treba pozornost, njegov naziv i kratki opis, upute, model i mjesto na kojem radi. Agent unajmljen s police <strong>Pruža Nessie</strong> ovdje prikazuje i <strong>Prvi koraci</strong>.",
       "<strong>Vještine</strong> — vještine koje usmjeravaju kako radi.",

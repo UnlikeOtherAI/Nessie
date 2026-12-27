@@ -18,6 +18,8 @@ internal class AdminAgentAutosave(
     private val session = form.session
     private var touched: Set<AdminAgentSetting> = emptySet()
     private var failed: Set<AdminAgentSetting> = emptySet()
+    private var beforeProposal = AdminAgentDraft()
+    private val personalDraft get() = form.draft.withoutProposals(form.proposed, beforeProposal)
     private var refused = AdminAgentDraft()
     private var rest: Job? = null
     private var sending = false
@@ -85,7 +87,7 @@ internal class AdminAgentAutosave(
 
     fun retry() {
         if (!form.canRetry) return
-        for (setting in failed) form.draft = setting.copied(refused, form.draft)
+        for (setting in failed - touched) restorePersonal(setting, refused)
         touched = touched + failed
         failed = emptySet()
         form.problem = null
@@ -96,10 +98,10 @@ internal class AdminAgentAutosave(
     /** Sends what differs. True when something went out, so there may be more by now. */
     private suspend fun step(): Boolean {
         val agent = form.agent ?: return false
-        val draft = form.draft
+        val draft = personalDraft
         var ready = touched
         if (draft.name.isBlank()) ready = ready - AdminAgentSetting.Name
-        if (form.personalPlan && draft.effort == AdminAgentEffort.Off.wire) {
+        if (draft.model.provider == "executor/chatgpt" && draft.effort == AdminAgentEffort.Off.wire) {
             ready = ready - setOf(AdminAgentSetting.Model, AdminAgentSetting.Effort)
         }
         val next = draft.copy(
@@ -214,10 +216,10 @@ internal class AdminAgentAutosave(
 
     private suspend fun refuse(error: Exception, changed: Set<AdminAgentSetting>) {
         failed = changed + touched
-        refused = form.draft
+        refused = personalDraft
         touched = emptySet()
         sealing = false
-        for (setting in failed) if (!setting.isLongText) form.draft = setting.copied(form.stored, form.draft)
+        for (setting in failed) if (!setting.isLongText) restorePersonal(setting, form.stored)
         val conflict = error.agentStatus == 409 && error.agentCode in setOf(PENDING, STALE)
         form.canRetry = !conflict
         form.problem = when {
@@ -291,8 +293,13 @@ internal class AdminAgentAutosave(
 
     // What the assistant may do to the form. On an existing agent it only proposes.
 
+    private fun restorePersonal(setting: AdminAgentSetting, source: AdminAgentDraft) {
+        if (setting in form.proposed) beforeProposal = setting.copied(source, beforeProposal)
+        else form.draft = setting.copied(source, form.draft)
+    }
+
     val proposal: List<AdminAgentSetting>
-        get() = AdminAgentSetting.entries.filter { it in form.proposed && it.differs(form.draft, form.stored) }
+        get() = AdminAgentSetting.entries.filter { it in form.proposed && it.differs(form.draft, beforeProposal) }
 
     fun apply() {
         touched = touched + proposal
@@ -301,11 +308,14 @@ internal class AdminAgentAutosave(
     }
 
     fun discard() {
-        for (setting in proposal) form.draft = setting.copied(form.stored, form.draft)
+        form.draft = personalDraft
         form.proposed = emptySet()
     }
 
     private fun propose(setting: AdminAgentSetting, draft: AdminAgentDraft) {
+        if (form.agent != null && setting !in form.proposed) {
+            beforeProposal = setting.copied(form.draft, beforeProposal)
+        }
         form.draft = draft
         if (form.agent != null) form.proposed += setting
     }

@@ -15,6 +15,7 @@
 ## Editing, draft review & reconciliation
 
 - On an existing agent, About queues the name and short description as the person types. A pause, blur, Enter or leaving the page flushes pending edits. A blank name cancels the pending rename. Focusing or leaving a Design Assistant suggestion never applies it.
+- A suggestion previews the field over the person's latest edit, even while that edit is awaiting a save or retry. Retry sends the person's words. Discard returns to those words. Apply replaces any still-queued text for the accepted field without losing edits in other fields.
 - The Design Assistant may mount after About becomes editable. It focuses its composer only when the document has no focused control. Its arrival or the end of a reply must not blur the field being edited or trigger a premature save.
 - **About tab vs Knowledge:** About saves changed fields as new immutable published versions via agent PUT (`assertAgentFieldAuthority`; unchanged fields write nothing). Documents/paired edits write to the active draft (separate from published instructions). Agents may read core files but can **never** revise, restore, or publish them.
 - **Pending draft fencing:** Unpublished newer version sets `core.state: 'draft_pending'` (`PUT` returns `409 AGENT_CORE_DRAFT_PENDING` or `409 AGENT_CORE_STALE`; archive repair takes priority). History/draft details require access to every retained version (unreadable private version → `draft: null`).

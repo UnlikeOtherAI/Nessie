@@ -150,7 +150,7 @@
   "page": {
     "portrait": "Select the pencil on an agent’s portrait to upload a picture or draw a new one in your team’s portrait style, or in another style for that one portrait. Preview it before saving. A new drawing is charged to the team.",
     "title": "The agent’s page",
-    "intro": "Everything about one agent is on its page, in six tabs. A person who manages the agent edits in place, and each change saves as it is made; anybody else sees the same tabs read-only. The name and short description save when you pause typing.",
+    "intro": "Everything about one agent is on its page, in six tabs. A person who manages the agent edits in place, and each change saves as it is made; anybody else sees the same tabs read-only. The name and short description save when you pause typing. Agent Designer suggestions are saved when you apply them. Retrying a save of your own edits leaves pending suggestions for you to review.",
     "items": [
       "<strong>About</strong> — anything that needs attention, its name and short description, its instructions, its model, and where it works. An agent hired from <strong>Provided by Nessie</strong> also shows <strong>Getting started</strong> here.",
       "<strong>Skills</strong> — the skills that guide how it works.",

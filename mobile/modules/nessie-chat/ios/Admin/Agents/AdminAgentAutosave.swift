@@ -79,7 +79,7 @@ extension AdminAgentForm {
 
   func retry() {
     guard canRetry else { return }
-    for setting in failed { setting.copy(from: refused, to: &draft) }
+    for setting in failed where !touched.contains(setting) { restorePersonal(setting, from: refused) }
     touched.formUnion(failed)
     failed = []
     problem = nil
@@ -91,9 +91,11 @@ extension AdminAgentForm {
   private func step() async -> Bool {
     guard let agent else { return false }
     var ready = touched
-    if draft.name.agentTrimmed.isEmpty { ready.remove(.name) }
-    if personalPlan, draft.effort == AdminAgentEffort.none.rawValue { ready.subtract([.model, .effort]) }
-    var next = draft
+    var next = personalDraft
+    if next.name.agentTrimmed.isEmpty { ready.remove(.name) }
+    if next.model.provider == "executor/chatgpt", next.effort == AdminAgentEffort.none.rawValue {
+      ready.subtract([.model, .effort])
+    }
     next.name = next.name.agentTrimmed
     next.role = next.role.agentTrimmed.isEmpty ? "assistant" : next.role.agentTrimmed
     next.style = next.style.agentTrimmed
@@ -207,10 +209,10 @@ extension AdminAgentForm {
   private func refuse(_ error: Error, _ changed: Set<AdminAgentSetting>, _ next: AdminAgentDraft) async {
     if error is CancellationError { return }
     failed = changed.union(touched)
-    refused = draft
+    refused = personalDraft
     touched = []
     sealing = false
-    for setting in failed where !setting.isLongText { setting.copy(from: stored, to: &draft) }
+    for setting in failed where !setting.isLongText { restorePersonal(setting, from: stored) }
     let failure = error as? ChatFailure
     canRetry = true
     if failure?.status == 409, ["AGENT_CORE_DRAFT_PENDING", "AGENT_CORE_STALE"].contains(failure?.code) {
@@ -278,8 +280,23 @@ struct AdminAgentRefusal: Error { let words: String }
 
 // What the assistant may do to the form. On an existing agent it only proposes.
 extension AdminAgentForm {
+  /// The assistant can suggest a value while this field is still waiting for autosave.
+  private var personalDraft: AdminAgentDraft {
+    var value = draft
+    for setting in proposed { setting.copy(from: beforeProposal, to: &value) }
+    return value
+  }
+
+  private func restorePersonal(_ setting: AdminAgentSetting, from source: AdminAgentDraft) {
+    if proposed.contains(setting) {
+      setting.copy(from: source, to: &beforeProposal)
+    } else {
+      setting.copy(from: source, to: &draft)
+    }
+  }
+
   var proposal: [AdminAgentSetting] {
-    AdminAgentSetting.allCases.filter { proposed.contains($0) && $0.differs(draft, stored) }
+    AdminAgentSetting.allCases.filter { proposed.contains($0) && $0.differs(draft, beforeProposal) }
   }
 
   func apply() {
@@ -289,11 +306,12 @@ extension AdminAgentForm {
   }
 
   func discard() {
-    for setting in proposal { setting.copy(from: stored, to: &draft) }
+    draft = personalDraft
     proposed = []
   }
 
   private func propose(_ setting: AdminAgentSetting, _ change: (inout AdminAgentDraft) -> Void) {
+    if agent != nil && !proposed.contains(setting) { setting.copy(from: draft, to: &beforeProposal) }
     change(&draft)
     if agent != nil { proposed.insert(setting) }
   }

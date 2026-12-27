@@ -150,7 +150,7 @@
   "page": {
     "portrait": "Az ügynök portréján válassza a ceruzát, hogy képet töltsön fel, vagy újat rajzoljon a csapata portréstílusában, illetve egy másik stílusban, csak arra a portréra. Mentés előtt nézze meg az előnézetet. Az új rajz díját a csapat fizeti.",
     "title": "Az ügynök oldala",
-    "intro": "Egy ügynökről minden az oldalán található, hat lapon. Aki kezeli az ügynököt, helyben szerkeszti, és minden módosítás azonnal mentődik; mindenki más ugyanazokat a lapokat csak olvashatja. A név és a rövid leírás mentése akkor történik meg, amikor egy pillanatra abbahagyod a gépelést.",
+    "intro": "Egy ügynökről minden az oldalán található, hat lapon. Aki kezeli az ügynököt, helyben szerkeszti, és minden módosítás azonnal mentődik; mindenki más ugyanazokat a lapokat csak olvashatja. A név és a rövid leírás mentése akkor történik meg, amikor egy pillanatra abbahagyod a gépelést. Az ügynöktervező javaslatai csak akkor mentődnek, ha alkalmazod őket. Ha újra megpróbálod menteni a saját módosításaidat, a javaslatok továbbra is a döntésedre várnak.",
     "items": [
       "<strong>Névjegy</strong> — ami figyelmet igényel, a neve és rövid leírása, az utasításai, a modellje, és hogy hol dolgozik. Az <strong>A Nessie biztosítja</strong> polcról felvett ügynöknél itt az <strong>Első lépések</strong> is látszik.",
       "<strong>Készségek</strong> — azok a készségek, amelyek a működését irányítják.",
