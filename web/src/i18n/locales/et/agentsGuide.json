@@ -125,6 +125,7 @@
       "title": "Lisa mõne poolest avaldatud agent",
       "figureAlt": "Agent Store'i loend, kus Kontrollid-vahekaart on avatud ja Lisa minu meeskonda-nupp on nähtav.",
       "figureCaption": "Ava Checks, et näha, millal kirjet kontrolliti ja kas Nessie töötajad selle üle vaatasid.",
+      "recovery": "Kui agendi lehte või selle valikuid ei õnnestu laadida, vali <strong>Proovi uuesti</strong>. Isegi otselingi korral vajad õigust lisada agente valitud meeskonda.",
       "steps": [
         "Lülitu meeskonnale, kes agenti vajab. Ava <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> → <strong>Browse</strong>. Otsi nime järgi või kitsenda tulemusi väljadega <strong>Who it is for</strong> ja <strong>Category</strong>.",
         "Ava kirje ja loe täpseid juhiseid jaotisest <strong>What's inside</strong>. Vaata <strong>Checks</strong>, et näha, mida kontrolliti ja kas Nessie töötajad selle üle vaatasid.",

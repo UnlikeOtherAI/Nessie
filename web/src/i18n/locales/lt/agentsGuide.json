@@ -125,6 +125,7 @@
       "title": "Pridėkite kieno nors paskelbtą agentą",
       "figureAlt": "Agentų parduotuvės įrašas su atidarytu skirtuku Tikrinimai ir matomu mygtuku Pridėti prie mano komandos.",
       "figureCaption": "Atidarykite Tikrinimai, kad pamatytumėte, kada įrašas buvo patikrintas ir ar jį peržiūrėjo Nessie darbuotojai.",
+      "recovery": "Jei nepavyksta įkelti agento kortelės ar jos parinkčių, pasirinkite <strong>Bandyti dar kartą</strong>. Net ir turėdami tiesioginę nuorodą turite turėti teisę įtraukti agentus į pasirinktą komandą.",
       "steps": [
         "Perjunkite į komandą, kuriai reikia agento. Atidarykite <strong>Administravimas</strong> → <strong>Agentai</strong> → <strong>Agentų parduotuvė</strong> → <strong>Naršyti</strong>. Ieškokite pagal pavadinimą arba susiaurinkite rezultatus naudodami <strong>Kam jis skirtas</strong> ir <strong>Kategorija</strong>.",
         "Atidarykite įrašą ir perskaitykite <strong>Kas viduje</strong>, kad sužinotumėte tikslias instrukcijas. Peržiūrėkite <strong>Tikrinimai</strong>, kad pamatytumėte, kas patikrinta ir ar įrašą peržiūrėjo Nessie darbuotojai.",

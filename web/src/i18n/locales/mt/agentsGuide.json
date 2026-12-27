@@ -125,6 +125,7 @@
       "title": "Żid aġent li ppubblika xi ħadd",
       "figureAlt": "Lista fl-Agent Store b’tab tal-Kontrolli miftuħa u l-buttuna Żid mat-tim tiegħi viżibbli.",
       "figureCaption": "Iftaħ il-Kontrolli biex tara meta ġiet iċċekkjata l-lista u jekk il-persunal ta’ Nessie rrevediehx.",
+      "recovery": "Jekk il-paġna tal-aġent jew l-għażliet tagħha ma jitgħabbewx, agħżel <strong>Erġa’ pprova</strong>. Anki jekk għandek link diretta, trid permess biex iżżid aġenti mat-tim magħżul.",
       "steps": [
         "Aqleb għat-tim li jeħtieġ l-aġent. Iftaħ <strong>Amministrazzjoni</strong> → <strong>Aġenti</strong> → <strong>Agent Store</strong> → <strong>Ibbrawżja</strong>. Fittex bl-isem jew illimita r-riżultati b’<strong>Għal min hu</strong> u <strong>Kategorija</strong>.",
         "Iftaħ il-lista u aqra <strong>X’hemm ġewwa</strong> għall-istruzzjonijiet eżatti. Ħares lejn <strong>Kontrolli</strong> biex tara x’ġie ċċekkjat u jekk il-persunal ta’ Nessie rrevediehiex.",

@@ -125,6 +125,7 @@
       "title": "Valaki által közzétett ügynök hozzáadása",
       "figureAlt": "Az Ügynökáruház egyik listája a Megjegyzések lappal megnyitva; látható a Hozzáadás a csapatomhoz gomb.",
       "figureCaption": "Nyisd meg az Ellenőrzések lapot, hogy lásd, mikor ellenőrizték a listát, és átnézte-e a Nessie csapata.",
+      "recovery": "Ha az adatlap vagy a beállítások nem töltődnek be, válaszd az <strong>Újra</strong> lehetőséget. Közvetlen hivatkozással is csak akkor adhatsz ügynököket a kiválasztott csapathoz, ha van rá jogosultságod.",
       "steps": [
         "Válts arra a csapatra, amelynek szüksége van az ügynökre. Nyisd meg az <strong>Admin</strong> → <strong>Ügynökök</strong> → <strong>Agent Store</strong> → <strong>Böngészés</strong> menüt. Keress név szerint, vagy szűkítsd a találatokat a <strong>Kinek szól</strong> és a <strong>Kategória</strong> mezővel.",
         "Nyisd meg a listát, és a pontos útmutatóért olvasd el a <strong>Mi van benne</strong> részt. Az <strong>Ellenőrzések</strong> alatt nézd meg, mit ellenőriztek, és átnézte-e a Nessie csapata.",

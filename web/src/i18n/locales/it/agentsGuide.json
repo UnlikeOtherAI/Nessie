@@ -125,6 +125,7 @@
       "title": "Aggiungi un agente pubblicato da qualcuno",
       "figureAlt": "Un elenco dell'Agent Store con la scheda Checks aperta e il pulsante Add to my team visibile.",
       "figureCaption": "Apri Checks per vedere quando l'elenco è stato verificato e se il personale di Nessie l'ha revisionato.",
+      "recovery": "Se la scheda o le sue opzioni non si caricano, scegli <strong>Riprova</strong>. Anche se hai un link diretto, devi avere il permesso di aggiungere agenti al team selezionato.",
       "steps": [
         "Passa al team che ha bisogno dell'agente. Apri <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> → <strong>Browse</strong>. Cerca per nome o restringi i risultati con <strong>Who it is for</strong> e <strong>Category</strong>.",
         "Apri l'elenco e leggi <strong>What's inside</strong> per le istruzioni esatte. Guarda <strong>Checks</strong> per vedere cosa è stato verificato e se il personale di Nessie l'ha revisionato.",

@@ -125,6 +125,7 @@
       "title": "Dodaj agenta opublikowanego przez inną osobę",
       "figureAlt": "Wpis w Sklepie agentów z otwartą kartą Kontrole i widocznym przyciskiem Dodaj do mojego zespołu.",
       "figureCaption": "Otwórz sekcję Kontrole, aby zobaczyć, kiedy sprawdzono wpis i czy zespół Nessie go zweryfikował.",
+      "recovery": "Jeśli oferta lub jej opcje się nie wczytają, wybierz <strong>Spróbuj ponownie</strong>. Nawet z bezpośrednim linkiem potrzebujesz uprawnień do dodawania agentów do wybranego zespołu.",
       "steps": [
         "Przełącz się na zespół, który potrzebuje agenta. Otwórz <strong>Admin</strong> → <strong>Agenci</strong> → <strong>Sklep agentów</strong> → <strong>Przeglądaj</strong>. Wyszukaj po nazwie albo zawęź wyniki za pomocą opcji <strong>Dla kogo jest</strong> i <strong>Kategoria</strong>.",
         "Otwórz wpis i przeczytaj sekcję <strong>Co jest w środku</strong>, aby poznać dokładne instrukcje. Sprawdź <strong>Kontrole</strong>, aby zobaczyć, co zweryfikowano i czy zespół Nessie to przejrzał.",

@@ -125,6 +125,7 @@
       "title": "Lägg till en agent som någon har publicerat",
       "figureAlt": "En Agent Store-listning med fliken Checks öppen och knappen Add to my team synlig.",
       "figureCaption": "Öppna Kontroller för att se när listningen kontrollerades och om Nessies personal granskade den.",
+      "recovery": "Om posten eller alternativen inte läses in väljer du <strong>Försök igen</strong>. Även med en direktlänk behöver du behörighet att lägga till agenter i det valda teamet.",
       "steps": [
         "Byt till teamet som behöver agenten. Öppna <strong>Admin</strong> → <strong>Agenter</strong> → <strong>Agent Store</strong> → <strong>Bläddra</strong>. Sök efter namn eller begränsa resultaten med <strong>Vem den är till för</strong> och <strong>Kategori</strong>.",
         "Öppna listningen och läs <strong>Vad som ingår</strong> för de exakta instruktionerna. Titta under <strong>Kontroller</strong> för att se vad som kontrollerades och om Nessies personal granskade det.",

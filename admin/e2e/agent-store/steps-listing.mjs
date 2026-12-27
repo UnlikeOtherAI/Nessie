@@ -206,7 +206,15 @@ export const listingSteps = async (context, viewport) => {
   const missing = await openAt(context, '/admin/agent-store/not-here')
   await missing.getByTestId('agent-listing-missing')
     .getByText('This agent is not in the store, or is not shared with you.').waitFor()
+  assert.equal(await missing.getByRole('button', { name: 'Retry' }).count(), 0)
   await missing.close()
+
+  const interrupted = await openAt(context, LISTING, { failRead: 'listing' })
+  await interrupted.getByRole('button', { name: 'Retry', exact: true }).click()
+  await interrupted.getByTestId('agent-listing-add').waitFor()
+  assert.deepEqual(await interrupted.evaluate(() => window.__agentStore.reads),
+    { listing: 2, plan: 0, models: 0, tiers: 0 }, 'reading a listing does not prepare an install')
+  await interrupted.close()
 
   // The hero's link out to an added agent leaves for that agent's page.
   const out = await openAt(context, LISTING, { viewer: 'installed' })

@@ -18,8 +18,9 @@ import {
   type ListingGroup,
   type ListingTab,
 } from '../components/features/agent-store/listing-view'
-import { Skeleton } from '../components/primitives/Skeleton'
 import { TabBar } from '../components/primitives/TabBar'
+import { EmptyState } from '../components/shared/EmptyState'
+import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { useAgentListing } from '../facades/agent-store/hooks'
 import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
@@ -38,7 +39,8 @@ export const AgentListingPage = () => {
   const navigate = useOpenRoute()
   const phoneNavigation = usePhoneNavigation()
   const { slug } = useParams<{ slug?: string }>()
-  const { data: listing, error, isPending } = useAgentListing(slug)
+  const detail = useAgentListing(slug)
+  const listing = detail.data
   const [installOpen, setInstallOpen] = useListingInstallRoute(slug)
   const [searchParams, setSearchParams] = useSearchParams()
   const tabs = useMemo<ListingTab[]>(() => (listing ? listingTabs(listing) : []), [listing])
@@ -90,17 +92,15 @@ export const AgentListingPage = () => {
       <div className="flex h-full min-w-0 flex-col overflow-x-hidden" data-testid="agent-listing-page">
         {header}
         <div className="min-h-0 min-w-0 flex-1 overflow-y-auto px-[var(--page-gutter)] pb-8">
-          {isPending ? (
-            <Skeleton variant="detail" />
-          ) : (
-            <div
-              className="flex flex-1 items-center justify-center py-16 text-sm text-[color:var(--tx3)]"
-              data-testid="agent-listing-missing"
-            >
-              {error && agentStoreErrorCode(error) !== 'AGENT_STORE_LISTING_NOT_FOUND'
-                ? t('listing.loadError')
-                : t('listing.notFound')}
+          {agentStoreErrorCode(detail.error) === 'AGENT_STORE_LISTING_NOT_FOUND' ? (
+            <div data-testid="agent-listing-missing" role="status">
+              <EmptyState>{t('listing.notFound')}</EmptyState>
             </div>
+          ) : (
+            <QueryState errorLabel={t('listing.loadError')} loadingLabel={t('store.loading')}
+              loadingVariant="detail" query={detail}>
+              {() => null}
+            </QueryState>
           )}
         </div>
       </div>
@@ -155,7 +155,8 @@ export const AgentListingPage = () => {
           </div>
         </div>
       </div>
-      <InstallListingDialog listing={listing} onClose={() => setInstallOpen(false)} open={installOpen} />
+      <InstallListingDialog listing={listing} onClose={() => setInstallOpen(false)}
+        open={installOpen && !detail.isPlaceholderData} />
     </div>
   )
 }

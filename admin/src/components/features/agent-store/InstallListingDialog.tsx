@@ -1,5 +1,5 @@
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
-import type { AgentInstallPlan, AgentListingSummary } from '@nessie/schemas'
+import type { AgentInstallPlan, AgentListingDetail } from '@nessie/schemas'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -10,19 +10,19 @@ import type { AgentModelOption } from '../../../lib/api-client'
 import { useToasts } from '../../../providers/ToastProvider'
 import { Checkbox } from '../../primitives/Checkbox'
 import { Notice } from '../../primitives/Notice'
-import { Skeleton } from '../../primitives/Skeleton'
 import { Switch } from '../../primitives/Switch'
 import { Dialog } from '../../shared/Dialog'
 import { FormActions, FormError } from '../../shared/FormActions'
 import { Input } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
+import { QueryState } from '../../shared/QueryState'
 import { AgentVisibilityPicker } from '../agents/AgentVisibilityPicker'
 import { AgentModelField } from '../agents/designer/AgentModelField'
 import { modelOptionSource } from '../agents/designer/model-options'
 import { choosableModelOptions } from '../agents/designer/model-picker-rows'
 import { tierOptions } from '../model-tiers/tier-options'
 import { useInstallDraft } from './useInstallDraft'
-import { agentStoreErrorMessage } from './agent-store-errors'
+import { agentStoreErrorCode, agentStoreErrorMessage } from './agent-store-errors'
 import {
   installBody,
   installGroups,
@@ -30,7 +30,8 @@ import {
 } from './install-view'
 
 type InstallListingDialogProps = {
-  listing: Pick<AgentListingSummary, 'name' | 'slug'>
+  /** Only the full listing has a viewer decision. Cards learn it from the install plan. */
+  listing: Pick<AgentListingDetail, 'name' | 'slug' | 'status'> & Partial<Pick<AgentListingDetail, 'viewer'>>
   onClose: () => void | Promise<void>
   open: boolean
 }
@@ -38,7 +39,6 @@ type InstallListingDialogProps = {
 type InstallFormProps = {
   onClose: () => void | Promise<void>
   options: AgentModelOption[]
-  optionsLoading: boolean
   plan: AgentInstallPlan
   slug: string
 }
@@ -48,7 +48,7 @@ type InstallFormProps = {
  * them exactly once, so it mounts only after they have arrived — starting it
  * empty and patching it later would overwrite what a quick person had typed.
  */
-const InstallForm = ({ onClose, options, optionsLoading, plan, slug }: InstallFormProps) => {
+const InstallForm = ({ onClose, options, plan, slug }: InstallFormProps) => {
   const { t } = useTranslation('agentStore')
   const { t: commonT } = useTranslation('common')
   const navigate = useOpenRoute()
@@ -111,7 +111,7 @@ const InstallForm = ({ onClose, options, optionsLoading, plan, slug }: InstallFo
       <div className="grid gap-1" data-testid="install-model">
         <AgentModelField
           disabled={false}
-          loading={optionsLoading}
+          loading={false}
           model={state.model?.model ?? ''}
           onSelect={(model) => { patch({ model }); setModelError(false) }}
           options={options}
@@ -262,24 +262,34 @@ const InstallForm = ({ onClose, options, optionsLoading, plan, slug }: InstallFo
  */
 export const InstallListingDialog = ({ listing, onClose, open }: InstallListingDialogProps) => {
   const { t } = useTranslation('agentStore')
-  const { plan, modelOptions, offers, options } = useInstallOptions(listing.slug, open)
-  const title = plan.data?.teamName
+  const unavailable = listing.status !== 'listed' ? 'listing.notListedNotice'
+    : listing.viewer?.canInstall === false ? 'listing.cannotCreate' : null
+  const { plan, options, read } = useInstallOptions(listing.slug, open && !unavailable)
+  const planCode = agentStoreErrorCode(plan.error)
+  const refused = unavailable ? t(unavailable)
+    : planCode === 'AGENT_STORE_INSTALL_REFUSED' || planCode === 'AGENT_STORE_LISTING_NOT_FOUND'
+      ? t(`errors.${planCode}`) : null
+  const title = !refused && plan.data?.teamName
     ? t('install.title', { name: listing.name, team: plan.data.teamName })
     : t('install.titleNoTeam', { name: listing.name })
 
   return (
     <Dialog description={t('install.intro')} onClose={onClose} open={open} size="lg" title={title}>
-      {plan.isError ? (
-        <Notice data-testid="install-plan-error" role="alert" tone="danger">{t('install.planError')}</Notice>
-      ) : !plan.data || modelOptions.isPending || offers.isPending ? (
-        <Skeleton variant="detail" />
+      {refused ? (
+        <Notice data-testid="install-refused" role="alert" tone="warning">{refused}</Notice>
+      ) : !plan.data || read.isError || read.isLoading ? (
+        <div data-testid={read.isError ? 'install-plan-error' : undefined} role={read.isError ? 'alert' : undefined}>
+          <QueryState errorLabel={t('install.planError')} loadingLabel={t('store.loading')}
+            loadingVariant="detail" query={read}>
+            {() => null}
+          </QueryState>
+        </div>
       ) : (
         <InstallForm
           // A different listing is a different form: never carry one agent's choices to the next.
           key={listing.slug}
           onClose={onClose}
           options={options}
-          optionsLoading={modelOptions.isLoading}
           plan={plan.data}
           slug={listing.slug}
         />
@@ -290,9 +300,19 @@ export const InstallListingDialog = ({ listing, onClose, open }: InstallListingD
 
 export function useInstallOptions(slug: string, open: boolean) {
   const plan = useAgentInstallPlan(slug, open)
-  const modelOptions = useAgentModelOptions()
+  const loadModels = open && plan.isSuccess && !plan.isPlaceholderData
+  const modelOptions = useAgentModelOptions(undefined, { enabled: loadModels })
   const { t: tiersT } = useTranslation('modelTiers')
-  const offers = useModelTierOffers()
+  const offers = useModelTierOffers(undefined, loadModels)
+  // The initial model depends on all three responses. A failed read is
+  // different from an empty catalogue or a plan without a recommendation.
+  const sources = loadModels ? [plan, modelOptions, offers] : [plan]
+  const failed = sources.filter((source) => source.isError)
+  const read = {
+    isError: failed.length > 0,
+    isLoading: !failed.length && sources.some((source) => !source.data || source.isPlaceholderData),
+    refetch: () => { for (const source of failed) void source.refetch() },
+  }
   // A new agent starts on one of the team's tiers or the installer's own
   // plan; its own page is the doorway to a model on the owner's computer.
   const options = useMemo(
@@ -303,5 +323,5 @@ export function useInstallOptions(slug: string, open: boolean) {
     ]),
     [modelOptions.data, offers.data, tiersT],
   )
-  return { plan, modelOptions, offers, options }
+  return { plan, options, read }
 }

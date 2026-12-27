@@ -132,4 +132,47 @@ export const installSteps = async (context, viewport) => {
   assert.equal(await address(linked), '/admin/agent-store/refund-desk')
   assert.deepEqual(await calls(linked), [], 'opening and dismissing the link never installs the agent')
   await linked.close()
+
+  const target = '/admin/agent-store/refund-desk?install=refund-desk'
+  for (const [mood, reason] of [
+    [{ viewer: 'refused' }, 'You cannot add agents in this team. An owner or admin can.'],
+    [{ manage: 'withdrawn' }, 'This listing is not in the store at the moment.'],
+  ]) {
+    const denied = await openAt(context, target, mood)
+    const dialog = denied.getByRole('dialog')
+    await dialog.getByTestId('install-refused').filter({ hasText: reason }).waitFor()
+    assert.equal(await dialog.getByTestId('install-listing-form').count(), 0)
+    assert.equal(await dialog.getByRole('button', { name: 'Retry' }).count(), 0)
+    assert.deepEqual(await denied.evaluate(() => window.__agentStore.reads),
+      { listing: 1, plan: 0, models: 0, tiers: 0 })
+    assert.deepEqual(await calls(denied), [])
+    await denied.close()
+  }
+
+  // A card's summary has no viewer decision. Its plan can still refuse the request.
+  const shelf = await openAt(context, '/admin/agent-store', { viewer: 'refused' })
+  await shelf.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
+  await shelf.getByRole('dialog').getByText('You cannot add this agent here.', { exact: true }).waitFor()
+  assert.deepEqual(await shelf.evaluate(() => window.__agentStore.reads),
+    { listing: 0, plan: 1, models: 0, tiers: 0 })
+  assert.deepEqual(await calls(shelf), [])
+  await shelf.close()
+
+  // Each read can fail separately. Never initialise a draft with partial choices.
+  for (const failRead of ['plan', 'models', 'tiers']) {
+    const interrupted = await openAt(context, target, { failRead })
+    const dialog = interrupted.getByRole('dialog')
+    const error = dialog.getByTestId('install-plan-error')
+    await error.waitFor()
+    assert.equal(await dialog.getByTestId('install-listing-form').count(), 0)
+    await error.getByRole('button', { name: 'Retry', exact: true }).click()
+    const recommendation = dialog.getByTestId('install-model').getByRole('combobox')
+    assert.equal(await recommendation.inputValue(), 'Medium')
+    assert.deepEqual(await interrupted.evaluate(() => window.__agentStore.reads),
+      { listing: 1, plan: 1, models: 1, tiers: 1, [failRead]: 2 })
+    await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+    await dialog.waitFor({ state: 'hidden' })
+    assert.deepEqual(await calls(interrupted), [])
+    await interrupted.close()
+  }
 }

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry loading an agent’s setup options",
+  "changes": [
+    "If the Agent Store cannot load a listing or all its model choices, you can retry without leaving the page.",
+    "A saved Add link now explains when the listing has been withdrawn or you cannot add agents to the selected team."
+  ]
+}

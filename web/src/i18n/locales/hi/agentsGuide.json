@@ -125,6 +125,7 @@
       "title": "किसी के प्रकाशित एजेंट को जोड़ें",
       "figureAlt": "Checks टैब खुली हुई Agent Store सूची, जिसमें Add to my team बटन दिखाई दे रहा है।",
       "figureCaption": "लिस्टिंग कब जाँची गई और Nessie स्टाफ ने उसकी समीक्षा की या नहीं, यह देखने के लिए Checks खोलें।",
+      "recovery": "अगर लिस्टिंग या उसके विकल्प लोड नहीं होते हैं, तो <strong>फिर से कोशिश करें</strong> चुनें। सीधा लिंक होने पर भी आपको चुनी गई टीम में एजेंट जोड़ने की अनुमति चाहिए।",
       "steps": [
         "जिस टीम को एजेंट चाहिए, उस पर स्विच करें। <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> → <strong>Browse</strong> खोलें। नाम से खोजें या <strong>Who it is for</strong> और <strong>Category</strong> से परिणाम सीमित करें।",
         "लिस्टिंग खोलें और सटीक निर्देशों के लिए <strong>What's inside</strong> पढ़ें। क्या जाँचा गया और Nessie स्टाफ ने समीक्षा की या नहीं, यह देखने के लिए <strong>Checks</strong> देखें।",

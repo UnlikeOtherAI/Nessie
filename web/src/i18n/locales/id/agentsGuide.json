@@ -125,6 +125,7 @@
       "title": "Tambahkan agen yang diterbitkan seseorang",
       "figureAlt": "Daftar Agent Store dengan tab Checks terbuka dan tombol Add to my team terlihat.",
       "figureCaption": "Buka Checks untuk melihat kapan daftar diperiksa dan apakah staf Nessie telah meninjaunya.",
+      "recovery": "Jika halaman agen atau opsinya gagal dimuat, pilih <strong>Coba lagi</strong>. Meskipun memiliki tautan langsung, Anda tetap memerlukan izin untuk menambahkan agen ke tim yang dipilih.",
       "steps": [
         "Beralih ke tim yang membutuhkan agen tersebut. Buka <strong>Admin</strong> → <strong>Agen</strong> → <strong>Agent Store</strong> → <strong>Jelajahi</strong>. Cari berdasarkan nama atau persempit hasil dengan <strong>Untuk siapa</strong> dan <strong>Kategori</strong>.",
         "Buka daftar tersebut dan baca <strong>Apa isinya</strong> untuk melihat petunjuk yang tepat. Lihat <strong>Checks</strong> untuk mengetahui apa yang diperiksa dan apakah staf Nessie telah meninjaunya.",

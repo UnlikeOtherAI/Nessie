@@ -125,6 +125,7 @@
       "title": "Pievienojiet kāda publicētu aģentu",
       "figureAlt": "Agent Store ieraksts ar atvērtu cilni Checks un redzamu pogu Add to my team.",
       "figureCaption": "Atveriet Checks, lai redzētu, kad ieraksts tika pārbaudīts un vai to pārskatīja Nessie darbinieki.",
+      "recovery": "Ja aģenta apraksts vai tā opcijas netiek ielādētas, izvēlieties <strong>Mēģināt vēlreiz</strong>. Pat tad, ja jums ir tiešā saite, ir vajadzīga atļauja pievienot aģentus atlasītajai komandai.",
       "steps": [
         "Pārslēdzieties uz komandu, kurai nepieciešams aģents. Atveriet <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> → <strong>Browse</strong>. Meklējiet pēc nosaukuma vai sašauriniet rezultātus ar <strong>Who it is for</strong> un <strong>Category</strong>.",
         "Atveriet ierakstu un izlasiet <strong>What's inside</strong>, lai redzētu precīzus norādījumus. Sadaļā <strong>Checks</strong> pārbaudiet, kas tika pārbaudīts un vai ierakstu pārskatīja Nessie darbinieki.",
