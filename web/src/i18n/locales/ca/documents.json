@@ -62,7 +62,7 @@
       "title": "Recents, Compartits amb mi, Els meus documents, Taules, Agents i espais",
       "items": [
         "<strong>Recents</strong> — el que tu i el teu equip heu editat més recentment, el més nou primer.",
-        "<strong>Compartits amb mi</strong> — documents que altres persones han compartit directament amb tu. El número al costat els compta.",
+        "<strong>Compartits amb mi</strong> — documents que altres persones han compartit directament amb tu. El número al costat els compta. A Recents i Compartits amb mi, fes clic amb el botó dret en un element o mantén-lo premut per veure les accions disponibles i consultar l’historial de versions sense sortir de la llista.",
         "<strong>Els meus documents</strong> — els teus propis documents. Només els veus tu, i qui tu vulguis que els vegi.",
         "<strong>Taules</strong> — les llistes del vostre equip amb una columna per a cada dada, separades de les carpetes. Vegeu les <tables>taules</tables>.",
         "<strong>Projectes</strong> — una carpeta per a cada projecte del qual formes part. La veu tothom del projecte. Els propietaris i administradors de l’organització també poden llegir les carpetes dels projectes de l’equip seleccionat sense unir-se al projecte.",

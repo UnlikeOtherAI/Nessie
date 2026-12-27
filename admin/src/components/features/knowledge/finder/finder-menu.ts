@@ -47,6 +47,8 @@ export type FinderMenuPage = {
   taskId?: string | null
   /** Shared with me only: the level the viewer holds over somebody else's page. */
   access?: KnowledgePageShareAccess
+  /** A direct grant need not include any part of the owner's folder tree. */
+  hasVisibleFolder?: boolean
 }
 
 /** A row of the root column; the variants differ in what they can be asked. */
@@ -247,7 +249,7 @@ const pageItems = (
       icon: KNOWLEDGE_ICONS.download,
       shortcut: 'Mod+Shift+S',
     })] : []),
-    ...(file && isArchiveFilename(page.title) && mayEdit && on.unarchive
+    ...(file && isArchiveFilename(page.title) && mayEdit && page.hasVisibleFolder !== false && on.unarchive
       ? [item('unarchive', finderText('unarchive', 'Unarchive'), on.unarchive, {
         icon: KNOWLEDGE_ICONS.folderOpen,
       })] : []),
@@ -268,11 +270,11 @@ const pageItems = (
       : []),
     // On a virtual row the second item is the way back to where the row
     // actually lives; in a folder column it is the way into the editor.
-    ...(virtual
+    ...(virtual && page.hasVisibleFolder !== false
       ? [item('show-in-folder', finderText('showInFolder', 'Show in folder'), on.showInFolder, {
         icon: KNOWLEDGE_ICONS.search,
       })]
-      : page.kind === 'document' && mayEdit
+      : !virtual && page.kind === 'document' && mayEdit
         ? [item('edit', finderText('edit', 'Edit'), on.openEditor, { icon: KNOWLEDGE_ICONS.pencilLine })]
         // A spreadsheet has no second "Edit": opening it *is* opening the
         // editor, and a row offering both would promise two different screens.

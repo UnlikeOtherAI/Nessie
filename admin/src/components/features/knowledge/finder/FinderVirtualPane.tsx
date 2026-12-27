@@ -16,6 +16,7 @@ export const FinderVirtualPane = ({
   columnKey,
   dispatch,
   kind,
+  menus,
   onBack,
   onOpen,
   query,
@@ -28,6 +29,7 @@ export const FinderVirtualPane = ({
   columnKey: string
   dispatch: (event: FinderSelectionEvent) => void
   kind: 'latest' | 'shared-with-me'
+  menus: Parameters<typeof FinderVirtualHost>[0]['menus']
   onBack?: () => void
   onOpen: (row: FinderVirtualRow) => void
   query: Parameters<typeof FinderVirtualHost>[0]['query']
@@ -56,6 +58,7 @@ export const FinderVirtualPane = ({
         columnKey={columnKey}
         dispatch={dispatch}
         kind={kind}
+        menus={menus}
         onOpen={onOpen}
         query={query}
         rows={rows}

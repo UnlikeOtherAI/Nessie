@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Use document actions in Latest and Shared with me",
+  "changes": [
+    "Right-click or press and hold a document to see its actions. You can check who has access and read version history without opening the document. Removing a share updates the list and count."
+  ]
+}

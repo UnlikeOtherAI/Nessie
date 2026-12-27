@@ -62,7 +62,7 @@
       "title": "Sist brukt, Delt med meg, Mine dokumenter, Tabeller, Agenter og områder",
       "items": [
         "<strong>Sist brukt</strong> — det du og teamet ditt redigerte sist, nyeste først.",
-        "<strong>Delt med meg</strong> — dokumenter andre delte direkte med deg. Tallet ved siden av teller dem.",
+        "<strong>Delt med meg</strong> — dokumenter andre delte direkte med deg. Tallet ved siden av teller dem. I Sist brukt og Delt med meg kan du høyreklikke på et element eller trykke og holde på det for å se handlingene og lese versjonsloggen uten å forlate listen.",
         "<strong>Mine dokumenter</strong> — dine egne dokumenter. Bare du ser dem, og de du deler dem med.",
         "<strong>Tabeller</strong> — teamets lister med en kolonne for hver opplysning, holdt adskilt fra mappene. Se <tables>tabeller</tables>.",
         "<strong>Prosjekter</strong> — én mappe for hvert prosjekt du er i. Alle i prosjektet ser den. Organisasjonens eiere og administratorer kan også lese prosjektmapper i det valgte teamet uten å bli med i prosjektet.",

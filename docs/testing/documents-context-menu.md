@@ -15,6 +15,15 @@ root read and the updated space name without leaving the current folder.
 Open Agents and check that an agent home's menu offers **Open agent** and
 keeps Rename and Delete out. Repeat in Columns at phone width.
 
+In **Shared with me**, use a direct grant without a readable parent. Check
+Share opens the recipient's readout, Version history shows the supplied
+version without Restore, and the private home and grant list are never read.
+The desktop fixture checks F2 and the revision on a permitted rename. The
+phone fixture uses view access. Refuse and retry Remove from Shared with me
+in the synthetic fixture only. Check the recipient ID and refreshed count.
+In **Latest**, fail the first access lookup, check no grants were requested,
+retry and check the named item. **Show in folder** must open its actual parent.
+
 Keep a personal folder open. In the tree, right-click a different space and
 choose **Sharing & settings…**. Check its name, description and access
 controls against that space's permissions. The desktop fixture allows writes

@@ -4,6 +4,7 @@ import type { useKnowledge } from '../KnowledgeProvider'
 import type { useOpenDocument } from '../useOpenDocument'
 import type { FinderRootRow } from './FinderRootColumn'
 import type { FinderVirtualRow } from './FinderVirtualColumn'
+import { canExtractVirtualArchive } from './finder-menu-target'
 import type { UseFinderMenusOptions } from './finder-menu-types'
 
 type Input = {
@@ -34,7 +35,7 @@ export const openFinderMenuTarget = ({ first, virtualRow, rootRow, canWrite, kno
   if (!virtualRow) return
   if (virtualRow.kind === 'file' && isArchiveFilename(virtualRow.title) && onOpenArchive) {
     onOpenArchive(virtualRow.id, virtualRow.home.spaceId, virtualRow.title,
-      virtualRow.access === undefined ? canWrite : virtualRow.access === 'edit')
+      canExtractVirtualArchive(virtualRow, canWrite))
     return
   }
   const inPlace = () => knowledge.openPageDeepLink({ pageId: virtualRow.id,

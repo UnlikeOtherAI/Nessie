@@ -353,7 +353,7 @@ export const DocumentsFinder = ({
           columnKey={virtualColumnKey}
           dispatch={dispatch}
           key={virtualColumnKey}
-          kind={virtualKind ?? 'latest'}
+          kind={virtualKind ?? 'latest'} menus={menus}
           onBack={backToRoot}
           onOpen={(row) => {
             const inPlace = () =>
@@ -431,7 +431,7 @@ export const DocumentsFinder = ({
               onCreateSpreadsheet={spaceCanWrite ? () => spreadsheets.openCreate(activeParentPageId) : undefined}
               uploads={uploads} /> : undefined}
             onOpenAgent={openAgentHome} projectId={scope.kind === 'project' ? scope.projectId : undefined}
-            virtualListing={virtualKind ? { dispatch, kind: virtualKind, openDocument,
+            virtualListing={virtualKind ? { dispatch, kind: virtualKind, menus, openDocument,
               openPageDeepLink: knowledge.openPageDeepLink, query: virtualQuery,
               rows: virtualList, selection } : undefined} />
         ) : listView ? (

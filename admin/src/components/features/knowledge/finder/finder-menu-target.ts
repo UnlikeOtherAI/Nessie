@@ -92,6 +92,13 @@ export const rootRowDescriptor = (row: FinderRootRow): FinderMenuRootRow => {
  */
 const menuKind = (kind: KnowledgePageRecord['kind']): FinderMenuKind => kind
 
+// A direct grant never implies a right to open or extract files into the
+// owner's private home. Only an entitled parent can be a folder destination.
+const hasVisibleFolder = (row: FinderVirtualRow) => !row.access || row.home.parentPath.length > 0
+
+export const canExtractVirtualArchive = (row: FinderVirtualRow, canWrite: boolean) =>
+  row.access === undefined ? canWrite : row.access === 'edit' && hasVisibleFolder(row)
+
 const pageDescriptor = (page: KnowledgePageRecord) => ({
   publishedReadOnly: page.publishedReadOnly,
   coreDocument: page.documentRole === 'identity' || page.documentRole === 'working_rules',
@@ -127,10 +134,11 @@ export const finderMenuTargetFor = (
           // `access` is what the server will actually allow on somebody else's
           // page, and it outranks the column's own write verdict.
           access: active.row.access,
+          hasVisibleFolder: hasVisibleFolder(active.row),
           id: active.row.id,
           indexing: active.row.indexing,
           kind: menuKind(active.row.kind),
-          status: 'published',
+          status: active.row.status,
           title: active.row.title,
         },
         virtual: true,

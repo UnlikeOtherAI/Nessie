@@ -1,4 +1,4 @@
-import type { KnowledgeAccessSummary } from '@nessie/schemas'
+import type { KnowledgeAccessSummary, KnowledgeItemInfo } from '@nessie/schemas'
 import type { KnowledgePageRecord, KnowledgeSpaceRecord } from '../../../../facades/knowledge/hooks'
 import type { ContextMenuItem } from '../../../overlays/ContextMenu'
 import { ICONS, type IconName } from '../../../primitives/icons'
@@ -13,12 +13,18 @@ export const finderSharingDialog = ({ access, page, projectName, spaceId }: {
   page?: Pick<KnowledgePageRecord, 'id' | 'kind' | 'title'>
   projectName?: string | null
   spaceId?: string
-}): NonNullable<FinderDialogState> => {
+}): Extract<FinderDialogState, { kind: 'share' | 'readout' }> => {
   if (page && sharingSurfaceFor(access.mode, access.mode === 'personal' && access.canShare) === 'grant') {
     return { kind: 'share', pageId: page.id, spaceId, subjectKind: page.kind, title: page.title }
   }
   return { access, kind: 'readout', pageId: page?.id, title: page?.title, subjectKind: page?.kind, projectName, spaceId }
 }
+
+export const sharingDialogForInfo = (info: KnowledgeItemInfo) => finderSharingDialog({
+  access: info.access, projectName: info.home.projectName, spaceId: info.home.spaceId,
+  page: info.target === 'page' && info.kind !== 'space'
+    ? { id: info.id, kind: info.kind, title: info.title } : undefined,
+})
 
 /**
  * The small, testable facts the menus need about what they are acting on —
