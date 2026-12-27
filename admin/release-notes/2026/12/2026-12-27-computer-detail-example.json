@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Inspect a sample computer without a test runner",
+  "changes": [
+    "The Computer detail example now shares its data with the browser checks for People, Sessions and Activity. Changes stay in memory until reload."
+  ]
+}
