@@ -138,7 +138,7 @@ const sharingLine = (info: KnowledgeItemInfo): string => {
 type LinkRead = ReturnType<typeof useDocumentPublicLink>
 
 const SharingInfo = ({ info, query }: { info: KnowledgeItemInfo; query?: LinkRead }) => {
-  const { t } = useTranslation('knowledgeContent')
+  const { t: content } = useTranslation('knowledgeContent')
   if (!query) return <div>{sharingLine(info)}</div>
 
   const read = query.data
@@ -148,19 +148,20 @@ const SharingInfo = ({ info, query }: { info: KnowledgeItemInfo; query?: LinkRea
   const personal = info.access.mode === 'personal' && info.access.shareCount === 0
   const unavailable = read?.blockedBy || link?.download?.available === false
   // A link restricted to one email address is neither public nor owner-only.
-  const audience = opens && team ? t('publicLinks.teamAndLink')
-    : opens && personal ? t('publicLinks.youAndLink')
+  const audience = opens && team ? content('publicLinks.teamAndLink')
+    : opens && personal ? content('publicLinks.youAndLink')
       : personal && link ? null : sharingLine(info)
   return (
-    <QueryState className="py-1" errorLabel={t('publicLinks.loadFailed')} loadingLabel={t('publicLinks.loadingSharing')}
+    <QueryState className="py-1" errorLabel={content('publicLinks.loadFailed')}
+      loadingLabel={content('publicLinks.loadingSharing')}
       query={{ isError: query.isError, isLoading: query.isPending || query.isFetching, refetch: query.refetch }}
-      retryLabel={t('publicLinks.retryLink')}>
+      retryLabel={content('publicLinks.retryLink')}>
       {() => <>
         {audience ? <div>{audience}</div> : null}
-        {opens && !team && !personal ? <div>{t('publicLinks.alsoPublic')}</div> : null}
-        {link ? <div>{t('publicLinks.shared')}</div> : null}
-        {link && unavailable ? <div>{t('publicLinks.unavailable')}</div>
-          : link?.download?.mode === 'email' ? <div>{t('downloads.email')}</div> : null}
+        {opens && !team && !personal ? <div>{content('publicLinks.alsoPublic')}</div> : null}
+        {link ? <div>{content('publicLinks.shared')}</div> : null}
+        {link && unavailable ? <div>{content('publicLinks.unavailable')}</div>
+          : link?.download?.mode === 'email' ? <div>{content('downloads.email')}</div> : null}
       </>}
     </QueryState>
   )

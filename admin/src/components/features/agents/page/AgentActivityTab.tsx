@@ -83,12 +83,12 @@ const MessageDetails = ({ agentId }: { agentId: string }) => {
 }
 
 const ToolLog = ({ agentId }: { agentId: string }) => {
-  const { t } = useTranslation('common')
+  const { t: common } = useTranslation('common')
   const query = useAgentActivity(agentId)
   const activity = query.data
   return (
     <div className="mt-3">
-      <QueryState query={query} errorLabel={t('activity.loadError')} loadingLabel={t('activity.loading')}>
+      <QueryState query={query} errorLabel={common('activity.loadError')} loadingLabel={common('activity.loading')}>
         {() => <ToolExecutionLog entries={activity?.recentToolCalls.length
           ? activity.recentToolCalls
           : activity?.currentRun?.toolCalls ?? []} />}

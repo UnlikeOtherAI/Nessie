@@ -28,17 +28,17 @@ export const useChannelMessageSearch = (
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setQuery] = useState('')
   const results = useMessageSearch(activeChannelId, searchQuery)
-  const selection = useRef(0)
+  const selection = useRef<symbol | null>(null)
   const [locating, setLocating] = useState(false)
 
   const setSearchQuery = useCallback((value: string) => {
-    selection.current++
+    selection.current = null
     setLocating(false)
     setQuery(value)
   }, [])
   useLayoutEffect(() => {
     setLocating(false)
-    return () => { selection.current++ }
+    return () => { selection.current = null }
   }, [pathname])
 
   const resetSearch = useCallback(() => {
@@ -62,7 +62,8 @@ export const useChannelMessageSearch = (
     if (!channel || !result || result.channelId !== channel.id || locating) return
     // Search spans every conversation in the channel. As on mobile, read
     // the hit in its own thread to find the root of a matching reply.
-    const request = ++selection.current
+    const request = Symbol()
+    selection.current = request
     setLocating(true)
     try {
       const { message } = await locate(result.threadId, id)

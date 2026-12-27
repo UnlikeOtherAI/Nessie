@@ -58,6 +58,8 @@ export const ComputersHome = ({
 }: ComputersHomeProps) => {
   const { t } = useTranslation('computersHome')
   const { t: te } = useTranslation('executors')
+  const { t: common } = useTranslation('common')
+  const { t: projects } = useTranslation('projects')
   const scroll = useScrollMemory(scrollKey)
   const help = useHelpRail('computers-home', initialHelpOpen)
   const actions: PageHeaderAction[] = [
@@ -102,8 +104,8 @@ export const ComputersHome = ({
               ) : null}
               {onRetryList ? (
                 <Notice role="alert" tone="danger" className="flex flex-wrap items-center justify-between gap-3">
-                  {t('projectSettings.computers.loadError', { ns: 'projects' })}
-                  <Button onClick={onRetryList}>{t('retry', { ns: 'common' })}</Button>
+                  {projects('projectSettings.computers.loadError')}
+                  <Button onClick={onRetryList}>{common('retry')}</Button>
                 </Notice>
               ) : null}
               {hasComputers || loading ? (

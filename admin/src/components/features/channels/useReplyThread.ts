@@ -144,7 +144,8 @@ export const useReplyThread = ({
       navigate(conversationPath)
     }, THREAD_PANEL_CLOSE_MS)
   }, [
-    activeChannel?.dashboardId, channelId, conversationPath, navigate, owner, phoneLayout, phoneNavigation, reducedMotion,
+    activeChannel?.dashboardId, channelId, conversationPath, navigate, owner, phoneLayout,
+    phoneNavigation, reducedMotion,
   ])
 
   // Tapping back into the conversation column dismisses the thread, the way
