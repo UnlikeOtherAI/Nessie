@@ -36,10 +36,16 @@ try {
       }
       if (family === 'calendar') {
         await page.getByText('Choir practice').waitFor()
-        // Seven days in the strip; today and tomorrow as days, the five empty ones as one line.
-        assert.equal(await page.locator('.fcal-strip-day').count(), 7)
-        assert.equal(await page.locator('.fcal-day').count(), 2)
-        assert.equal(await page.locator('.fcal-quiet-day').count(), 5)
+        assert.equal(await page.locator('.fam-hours-day').count(), width === 390 ? 1 : 7)
+        const days = page.locator('.fam-day')
+        assert.equal(await days.count(), width === 390 ? 7 : 0)
+        if (width === 390) {
+          await days.nth(1).tap()
+          await page.getByTestId('fcal-day-empty').waitFor()
+          assert.equal(await days.nth(1).getAttribute('aria-current'), 'date')
+          await page.getByTestId('fcal-back-today').tap()
+          await page.getByText('Choir practice').waitFor()
+        }
       }
       if (family === 'pagination') {
         await page.getByRole('button', { name: 'Next page' }).click()

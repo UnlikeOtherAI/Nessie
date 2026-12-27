@@ -1,5 +1,5 @@
 import { CalendarExample } from './CalendarExample'
-import { ComponentDirectory } from './ComponentDirectory'
+import { ComponentDirectory, sourceRoot } from './ComponentDirectory'
 import { LineDiffView } from '../../src/components/shared/LineDiffView'
 import { useRef, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -32,9 +32,8 @@ import '../../src/styles.css'
 
 const families = ['directory', 'calendar', 'pagination', 'diff', 'controls', 'selection', 'status', 'identity', 'containers', 'lists', 'feedback', 'navigation', 'overlays']
 const sourcePath = (source: string) => source.startsWith('../') ? source.slice(3) : 'components/' + source
-const sourceRoot = 'https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/src/branch/main/admin/src/'
 const consumers: Record<string, string> = {
-  calendar: 'family/calendar/FamilyCalendarPage.tsx',
+  calendar: 'family/calendar/WeekPage.tsx',
   pagination: 'pages/TaskSetsPage.tsx',
   diff: 'components/features/agent-store/publish/PublishDiff.tsx',
   controls: 'pages/project/BoardSettingsPage.tsx',
@@ -59,7 +58,7 @@ const Section = ({ name, sources, children }: {
       <a className="underline break-all" href={`${sourceRoot}${sourcePath(source)}.tsx`} key={source}>{sourcePath(source)}</a>
     ))}</div>
     <pre className="overflow-x-auto text-xs">{`import { ${sources[0] === 'shared/FormControls' ? 'Input, Select, Textarea' : sources[0].split('/').at(-1)} } from './${sourcePath(sources[0])}'`}</pre>
-    <p><a className="underline" href={`https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/src/branch/main/admin/src/${consumers[name]}`}>
+    <p><a className="underline" href={`${sourceRoot}${consumers[name]}`}>
       Existing consumer: {consumers[name]}</a></p>
     {children}
   </section>
@@ -85,7 +84,7 @@ const Fixture = () => {
       <a className="underline" href={`?family=${name}`} key={name} aria-current={family === name ? 'page' : undefined}>{name}</a>
     ))}</nav>
     {family === 'directory' && <ComponentDirectory />}
-    {family === 'calendar' && <Section name="calendar" sources={['../family/calendar/WeekStrip', '../family/calendar/Agenda', '../family/calendar/CalendarEntry']}>
+    {family === 'calendar' && <Section name="calendar" sources={['../family/calendar/WeekStrip', '../family/calendar/HoursView']}>
       <CalendarExample />
     </Section>}
     {family === 'diff' && <Section name="diff" sources={['shared/LineDiffView']}>

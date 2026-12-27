@@ -91,7 +91,7 @@ features rather than copying their business logic into a giant gallery.
 ## Runnable preview
 
 Run the admin dev server with `NESSIE_UI_CATALOG_E2E_FIXTURE=1`, then open
-`/e2e/ui-catalog/index.html`. Search the directory by component name or source path. The index lists top-level named JSX-rendering functions, wrapped components and classes in production admin TSX, with a link to each definition. Lazy route aliases and re-exports lead back to their implementation.
+`/e2e/ui-catalog/index.html`. Search the directory by component name or source path. The index lists top-level named JSX-rendering functions, wrapped components and classes in production admin TSX, with a GitHub link to each definition. Lazy route aliases and re-exports lead back to their implementation.
 
 Use `?family=calendar`, `?family=pagination`, `?family=diff`, or `?family=controls` (or selection, status,
 identity, containers, lists, feedback, navigation, overlays). Overlay state
@@ -131,7 +131,7 @@ matching base/final captures from their feature journeys.
 | Family | Visible examples |
 | --- | --- |
 | directory | Search by definition or source path, page through matches and follow the source link |
-| calendar | Seven days on desktop and a selectable day on mobile, with an all-day family item and empty days |
+| calendar | Seven days on desktop. On a phone, select Tuesday to see an empty day, then Today to return to Monday's choir practice. Both sizes use the family's hour grid. |
 | pagination | A 64-record list with page navigation, range, page size changes and disabled boundaries |
 | diff | Added, removed and unchanged lines using the publisher and agent template renderer |
 | controls | Primary/secondary/danger/disabled buttons; normal, compact/mono, invalid and disabled fields; select; textarea |

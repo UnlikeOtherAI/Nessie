@@ -4,6 +4,8 @@ import { Input } from '../../src/components/shared/FormControls'
 import { FormField } from '../../src/components/shared/FormField'
 import { PaginationFooter } from '../../src/components/shared/PaginationFooter'
 
+export const sourceRoot = 'https://github.com/UnlikeOtherAI/Nessie/blob/main/admin/src/'
+
 export const ComponentDirectory = () => {
   const [query, setQuery] = useState('')
   const [page, setPage] = useState(0)
@@ -19,7 +21,7 @@ export const ComponentDirectory = () => {
     <ul className="divide-y divide-[color:var(--sep)]">
       {matches.slice(page * size, (page + 1) * size).map(({ file, line, name }) => (
         <li key={file + ':' + line} className="py-2">
-          <a className="underline" href={`https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/src/branch/main/admin/src/${file}#L${line}`}>{name}</a>
+          <a className="underline" href={`${sourceRoot}${file}#L${line}`}>{name}</a>
           <div className="break-all text-sm text-[color:var(--tx3)]">{file}</div>
         </li>
       ))}
