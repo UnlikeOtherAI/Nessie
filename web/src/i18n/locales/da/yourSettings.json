@@ -63,7 +63,7 @@
         "Under <strong>Push</strong> bruger du <strong>Push aktiveret</strong> til at styre leveringen, og vælger typer under <strong>Underret mig om</strong>. Se <kinds>hvad hver type sender</kinds>.",
         "Slå <strong>Vis beskedtekst</strong> fra for at holde beskedteksten ude af push-notifikationer. Notifikationer for direkte beskeder viser kun samtalens navn, når det er anderledes end afsenderens navn.",
         "Når beskedtekst vises, kan notifikationer om svar på over 20 ord vise agentens resume på én linje. Ved kortere svar vises beskedteksten.",
-        "Slå <strong>Stille timer</strong> til, og vælg <strong>Start</strong>, <strong>Slut</strong> og <strong>Tidszone</strong> for at dæmpe leveringen efter en tidsplan.",
+        "Slå <strong>Stille timer</strong> til, og vælg <strong>Start</strong>, <strong>Slut</strong> og <strong>Tidszone</strong> for at dæmpe leveringen efter en tidsplan. På nettet gendannes det forrige tidspunkt, hvis du forlader feltet, før du har indtastet hele tidspunktet.",
         "Hvis du vil sætte alle dine Nessie-enheder på pause, skal du bruge <strong>Fokustilstand</strong> → <strong>Sæt distraktioner på pause</strong>. Den sætter push-underretninger, appbadges og markering af ulæste på pause, indtil du slår den fra.",
         "I en understøttet browser skal du slå <strong>Browserunderretninger</strong> til og tillade underretninger, når browseren spørger. Hvis du tidligere blokerede dem, skal du ændre tilladelsen i browserens indstillinger."
       ]

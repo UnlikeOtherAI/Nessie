@@ -63,7 +63,7 @@
         "在<strong>推送</strong>下，使用<strong>已启用推送</strong>控制送达，并在<strong>通知我以下内容</strong>下选择类型。参见<kinds>每种类型会发送什么</kinds>。",
         "关闭<strong>显示消息文本</strong>，可使消息内容不出现在推送通知中。私信通知仅在对话名称与发送者名称不同时才显示对话名称。",
         "开启消息正文预览后，超过 20 个词的回复可在通知中显示由智能体撰写的一行摘要。较短的回复会显示消息正文。",
-        "开启 <strong>Quiet hours</strong>，选择 <strong>Start</strong>、<strong>End</strong> 和 <strong>Time zone</strong>，按计划安静通知。",
+        "开启 <strong>Quiet hours</strong>，选择 <strong>Start</strong>、<strong>End</strong> 和 <strong>Time zone</strong>，按计划安静通知。在网页版中，如果时间还没填完整就离开输入框，系统会恢复之前的时间。",
         "要在所有 Nessie 设备上暂停通知，请使用 <strong>Focus mode</strong> → <strong>Pause distractions</strong>。它会暂停推送通知、应用徽章和未读强调，直到你关闭它。",
         "在支持的浏览器中开启 <strong>Browser notifications</strong>，并在浏览器询问时允许通知。如果以前阻止过，请在浏览器设置中更改权限。"
       ]

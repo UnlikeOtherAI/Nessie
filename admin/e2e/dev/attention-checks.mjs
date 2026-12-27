@@ -52,6 +52,43 @@ const checkSetting = async (page, output, width) => {
     [{ pushCodingSessions: false }, { pushCodingSessions: true }], 'each press saves its own key, at once')
 }
 
+export const checkQuietHours = async (page, origin = ADMIN_URL) => {
+  await page.goto(`${origin}/e2e/dev/index.html?page=notifications`, { timeout: 90_000 })
+  const toggle = page.getByRole('switch', { name: 'Toggle quiet hours', exact: true })
+  const start = page.locator('#notification-quiet-start')
+  const end = page.locator('#notification-quiet-end')
+  const zone = page.locator('#notification-quiet-timezone')
+  const saved = async (count) => {
+    await page.waitForFunction(n => window.devFixture.attention.preferences.length >= n, count)
+    return page.evaluate(() => window.devFixture.attention.preferences)
+  }
+  await toggle.click()
+  const timezone = await zone.inputValue()
+  const schedule = (start, end, zone = timezone) => ({ pushQuietHours: { start, end, timezone: zone } })
+  const initial = schedule('22:00', '07:00')
+  assert.deepEqual(await saved(1), [initial])
+  await start.fill('21:45')
+  const changed = schedule('21:45', '07:00')
+  assert.deepEqual(await saved(2), [initial, changed])
+  await start.fill('')
+  assert.equal(await start.inputValue(), '')
+  await end.focus()
+  assert.equal(await start.inputValue(), '21:45', 'leaving an incomplete time restores the latest complete time')
+  await end.fill('')
+  await toggle.click()
+  assert.equal(await end.isDisabled(), true)
+  const disabled = { pushQuietHours: null }
+  assert.deepEqual(await saved(3), [initial, changed, disabled])
+  await toggle.click()
+  assert.equal(await end.inputValue(), '07:00')
+  assert.deepEqual(await saved(4), [initial, changed, disabled, changed], 'switching back on saves both times')
+  await start.fill('')
+  const anotherZone = timezone === 'Europe/London' ? 'Europe/Berlin' : 'Europe/London'
+  await zone.focus()
+  await zone.selectOption(anotherZone)
+  assert.deepEqual(await saved(5), [initial, changed, disabled, changed, schedule('21:45', '07:00', anotherZone)])
+}
+
 export const checkAttention = async (browser, output) => {
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ hasTouch: width === 390, locale: 'en-GB', viewport: { height: 900, width } })
@@ -61,6 +98,7 @@ export const checkAttention = async (browser, output) => {
     try {
       await checkBell(page, output, width)
       await checkSetting(page, output, width)
+      await checkQuietHours(page)
       assert.deepEqual(errors, [])
     } finally {
       await context.close()

@@ -63,7 +63,7 @@
         "V časti <strong>Push</strong> použite <strong>Push zapnutý</strong> na riadenie doručovania a v časti <strong>Upozorniť ma na</strong> vyberte druhy. Pozrite si <kinds>čo každý druh posiela</kinds>.",
         "Vypnite <strong>Zobraziť text správy</strong>, aby sa text správ neobjavoval v push upozorneniach. Upozornenia na priame správy zobrazujú názov konverzácie len vtedy, keď sa líši od mena odosielateľa.",
         "Keď je zapnuté zobrazovanie textu správ, upozornenia na odpovede dlhšie ako 20 slov môžu zobraziť jednoriadkové zhrnutie od agenta. Pri kratších odpovediach sa zobrazí text správy.",
-        "Zapnite <strong>Tiché hodiny</strong> a vyberte <strong>Začiatok</strong>, <strong>Koniec</strong> a <strong>Časové pásmo</strong> na stíšenie doručovania podľa plánu.",
+        "Zapnite <strong>Tiché hodiny</strong> a vyberte <strong>Začiatok</strong>, <strong>Koniec</strong> a <strong>Časové pásmo</strong> na stíšenie doručovania podľa plánu. Ak vo webovej verzii opustíte pole s neúplným časom, obnoví sa predchádzajúci čas.",
         "Ak chcete pozastaviť upozornenia na všetkých zariadeniach Nessie, použite <strong>Režim sústredenia</strong> → <strong>Pozastaviť rozptýlenia</strong>. Pozastaví push upozornenia, odznaky aplikácie a zvýraznenie neprečítaných položiek, kým ho nevypnete.",
         "V podporovanom prehliadači zapnite <strong>Upozornenia prehliadača</strong> a povoľte upozornenia, keď sa prehliadač opýta. Ak ste ich predtým zablokovali, zmeňte povolenie v nastaveniach prehliadača."
       ]

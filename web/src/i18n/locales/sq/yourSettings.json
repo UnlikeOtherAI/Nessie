@@ -63,7 +63,7 @@
         "Te <strong>Push</strong>, përdorni <strong>Push i aktivizuar</strong> për të kontrolluar dorëzimin, dhe zgjidhni llojet te <strong>Më njofto për</strong>. Shihni <kinds>çfarë dërgon çdo lloj</kinds>.",
         "Fikni <strong>Shfaq tekstin e mesazhit</strong> për ta mbajtur tekstin e mesazheve jashtë njoftimeve push. Njoftimet për mesazhet direkte e shfaqin emrin e bisedës vetëm kur ai ndryshon nga emri i dërguesit.",
         "Kur shfaqet teksti i mesazhit, njoftimet për përgjigjet me më shumë se 20 fjalë mund të shfaqin një përmbledhje me një rresht të shkruar nga agjenti. Për përgjigjet më të shkurtra shfaqet teksti i mesazhit.",
-        "Aktivizoni <strong>Orët e qeta</strong> dhe zgjidhni <strong>Fillimi</strong>, <strong>Fundi</strong> dhe <strong>Zona kohore</strong> për ta qetësuar dërgimin sipas një orari.",
+        "Aktivizoni <strong>Orët e qeta</strong> dhe zgjidhni <strong>Fillimi</strong>, <strong>Fundi</strong> dhe <strong>Zona kohore</strong> për ta qetësuar dërgimin sipas një orari. Në versionin në ueb, nëse dilni nga fusha pa e plotësuar orën, rikthehet ora e mëparshme.",
         "Për një pauzë në të gjitha pajisjet tuaja Nessie, përdorni <strong>Modaliteti i fokusit</strong> → <strong>Ndalo shpërqendrimet</strong>. Ai pezullon njoftimet push, shenjat e aplikacionit dhe theksimin e të palexuarave derisa ta çaktivizoni.",
         "Në një shfletues të mbështetur, aktivizoni <strong>Njoftimet e shfletuesit</strong> dhe lejoni njoftimet kur shfletuesi pyet. Nëse i bllokuat më parë, ndryshoni lejen në cilësimet e shfletuesit."
       ]
