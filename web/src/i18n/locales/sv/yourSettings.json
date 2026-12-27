@@ -246,7 +246,7 @@
       ],
       "after": [
         "Statusen slås på av sig själv vid den schemalagda tiden. Att stänga av den för hand stoppar inte ett schema som körs.",
-        "Om bara några av dagarna sparas kan du försöka igen. Nessie hoppar över de dagar som redan har sparats."
+        "Om bara några av dagarna sparas kan du försöka igen. Nessie hoppar över de dagar som redan har sparats. Om bara några dagar togs bort kan du försöka igen för att ta bort resten."
       ]
     },
     "availability": {

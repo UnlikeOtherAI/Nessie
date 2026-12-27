@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Finish removing a weekly status schedule",
+  "changes": [
+    "If only some days are removed, the next attempt starts with the days that remain."
+  ]
+}

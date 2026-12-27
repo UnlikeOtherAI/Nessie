@@ -246,7 +246,7 @@
       ],
       "after": [
         "Tila kytkeytyy päälle itsestään aikataulun mukaan. Kytkeminen pois päältä käsin ei pysäytä käynnissä olevaa aikataulua.",
-        "Jos vain osa päivistä tallentuu, yritä uudelleen. Nessie ohittaa jo tallennetut päivät."
+        "Jos vain osa päivistä tallentuu, yritä uudelleen. Nessie ohittaa jo tallennetut päivät. Jos vain osa päivistä poistettiin, yritä poistaa loput päivät uudelleen."
       ]
     },
     "availability": {

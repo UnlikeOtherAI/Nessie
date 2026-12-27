@@ -246,7 +246,7 @@
       ],
       "after": [
         "De status zet zichzelf aan op het geplande moment. Hem met de hand uitzetten stopt een schema dat loopt niet.",
-        "Zijn maar enkele dagen opgeslagen? Probeer het dan opnieuw. Nessie slaat de al opgeslagen dagen over."
+        "Zijn maar enkele dagen opgeslagen? Probeer het dan opnieuw. Nessie slaat de al opgeslagen dagen over. Als slechts enkele dagen zijn verwijderd, probeer je het opnieuw om de overige dagen te verwijderen."
       ]
     },
     "availability": {

@@ -246,7 +246,7 @@
       ],
       "after": [
         "El estado se activa solo a la hora programada. Desactivarlo a mano no detiene un horario que está en curso.",
-        "Si solo se guardan algunos días, vuelve a intentarlo. Nessie omitirá los días que ya se hayan guardado."
+        "Si solo se guardan algunos días, vuelve a intentarlo. Nessie omitirá los días que ya se hayan guardado. Si solo se han eliminado algunos días, vuelve a intentarlo para eliminar los restantes."
       ]
     },
     "availability": {

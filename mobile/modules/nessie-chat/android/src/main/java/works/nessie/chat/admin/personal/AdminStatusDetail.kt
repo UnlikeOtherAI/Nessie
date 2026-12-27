@@ -25,7 +25,7 @@ internal fun AdminStatusDetail(session: AdminSession, statusId: String) {
         AdminPersonalLoad(
             session, "admin-status-$statusId", actions.version,
             load = { adminPersonalList(session, ADMIN_STATUSES_PATH) },
-            failure = session.adminText("settings.statuses.loadFailed"),
+            failure = session.adminText("settings.statuses.loadFailed"), requireCurrent = true,
         ) { statuses ->
             val status = statuses.firstOrNull { it.id == statusId }
             if (status == null) {
@@ -163,10 +163,13 @@ private fun AdminStatusPlanRow(
             subtitleLines = 6)
         NessieMoreButton(listOf(listOf(
             NessieMenuItem(session.adminText("settings.statuses.removePlan"), destructive = true) {
-                actions.adminSave(
-                    session, "plan", session.adminText("settings.statuses.removeScheduleFailed"),
-                ) {
+                actions.submitRecovering("plan", {
+                    // Some days may already have been removed. Never retry the stale group.
+                    actions.refresh()
+                    session.adminText("settings.statuses.removeScheduleFailed")
+                }) {
                     group.plans.forEach { session.delete("$path/schedules/${segment(it.id)}") }
+                    actions.refresh()
                 }
             },
         )))

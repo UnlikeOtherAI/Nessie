@@ -79,6 +79,12 @@ export const useCreateStatusSchedule = () =>
 
 export const useDeleteStatusSchedule = () =>
   useApiMutation<UserStatusRecord, { scheduleId: string; statusId: string }>({
-    invalidate: STATUS_INVALIDATIONS,
+    // A weekly plan is removed one day at a time. Keep each confirmed removal
+    // even if a later day is refused and the list cannot be refreshed.
+    onSuccess: (saved, { statusId }, { queryClient }) => {
+      queryClient.setQueryData<UserStatusRecord[]>(statusKeys.all, current => current?.map(row =>
+        row.id === statusId ? { ...row, schedules: saved.schedules } : row))
+    },
+    invalidateOnSettled: STATUS_INVALIDATIONS,
     mutationFn: (api, { scheduleId, statusId }) => api.delete(`/api/v1/identity/statuses/${statusId}/schedules/${scheduleId}`),
   })

@@ -181,7 +181,7 @@ export const StatusScheduleForm = ({ createSchedule, deleteSchedule, selectedSta
                 trailing={<button
                   aria-label={t('statuses.removePlan')}
                   className="admin-button admin-button-secondary admin-button-compact"
-                  disabled={deleteSchedule.isPending}
+                  disabled={deletingGroupKey !== undefined || deleteSchedule.isPending}
                   onClick={() => void removeGroup(group)}
                   type="button"
                 >

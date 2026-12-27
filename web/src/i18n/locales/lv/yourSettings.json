@@ -246,7 +246,7 @@
       ],
       "after": [
         "Statuss ieslēdzas pats ieplānotajā laikā. Ja to izslēdzat ar roku, darbojošos grafiku tas neaptur.",
-        "Ja saglabātas tikai dažas dienas, mēģiniet vēlreiz. Nessie izlaidīs jau saglabātās dienas."
+        "Ja saglabātas tikai dažas dienas, mēģiniet vēlreiz. Nessie izlaidīs jau saglabātās dienas. Ja noņemtas tikai dažas dienas, mēģiniet vēlreiz noņemt atlikušās dienas."
       ]
     },
     "availability": {

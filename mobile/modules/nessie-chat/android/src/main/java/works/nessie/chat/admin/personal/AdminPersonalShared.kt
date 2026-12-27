@@ -33,11 +33,12 @@ internal suspend fun adminPersonalList(session: AdminSession, path: String): Lis
 @Composable
 internal fun <T> AdminPersonalLoad(
     session: AdminSession, key: Any, version: Int, load: suspend () -> T, failure: String? = null,
+    requireCurrent: Boolean = false,
     content: @Composable (T) -> Unit,
 ) {
     var attempt by remember(key) { mutableIntStateOf(0) }
-    val read = readPage(key, version + attempt, load)
-    val value = read.value
+    val read = readPageWithPolicy(key, version + attempt, clearOnAccessLoss = requireCurrent, load)
+    val value = read.value?.takeUnless { requireCurrent && (read.loading || read.failed) }
     when {
         value != null -> content(value)
         read.failed -> NessiePageMargin {

@@ -246,7 +246,7 @@
       ],
       "after": [
         "Status menyala sendiri pada waktu yang dijadwalkan. Mematikannya secara manual tidak menghentikan jadwal yang sedang berjalan.",
-        "Jika hanya beberapa hari yang tersimpan, coba lagi. Nessie akan melewati hari yang sudah tersimpan."
+        "Jika hanya beberapa hari yang tersimpan, coba lagi. Nessie akan melewati hari yang sudah tersimpan. Jika hanya beberapa hari yang terhapus, coba lagi untuk menghapus hari yang tersisa."
       ]
     },
     "availability": {

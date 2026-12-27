@@ -246,7 +246,7 @@
       ],
       "after": [
         "The status turns itself on at the scheduled time. Switching it off by hand does not stop a schedule that is running.",
-        "If only some days are saved, try again. Nessie skips the days it already saved."
+        "If only some days are saved, try again. Nessie skips the days it already saved. If only some days were removed, try again to remove the remaining days."
       ]
     },
     "availability": {

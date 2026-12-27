@@ -246,7 +246,7 @@
       ],
       "after": [
         "Starea se activează singură la ora programată. Dezactivarea manuală nu oprește un program care rulează.",
-        "Dacă s-au salvat doar câteva zile, încearcă din nou. Nessie va omite zilele deja salvate."
+        "Dacă s-au salvat doar câteva zile, încearcă din nou. Nessie va omite zilele deja salvate. Dacă au fost eliminate doar câteva zile, încearcă din nou să le elimini pe cele rămase."
       ]
     },
     "availability": {

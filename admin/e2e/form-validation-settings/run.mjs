@@ -253,6 +253,18 @@ try {
         await saved.waitFor()
         assert.equal(await name.inputValue(), 'Focused')
         assert.deepEqual(await writes(), [{ label: 'Writing' }, { label: 'Focused' }])
+
+        await page.goto(`${address}&remove=partial`)
+        const remove = page.getByRole('button', { name: 'Remove plan' })
+        await page.getByText('Mo, Tu, We · 09:00–10:00 · UTC', { exact: true }).waitFor()
+        await remove.click()
+        await page.getByText('Tu, We · 09:00–10:00 · UTC', { exact: true }).waitFor()
+        await page.getByRole('alert').waitFor()
+        assert.deepEqual(await page.evaluate(() => window.formValidationFixture.removals), [1, 2])
+        await remove.click()
+        await page.getByText('No schedules yet', { exact: false }).waitFor()
+        assert.deepEqual(await page.evaluate(() => window.formValidationFixture.removals), [1, 2, 2, 3])
+        assert.equal(await remove.count(), 0)
       } else if (surface === 'status-create') {
         if (!baseline) await page.getByRole('button', { name: 'Add status', exact: true }).click()
         await expectError(page.getByRole('dialog'), 'Enter a status name.')

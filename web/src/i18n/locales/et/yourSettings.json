@@ -246,7 +246,7 @@
       ],
       "after": [
         "Olek lülitub ajastatud ajal ise sisse. Kui lülitad selle käsitsi välja, ei peata see käivitunud ajakava.",
-        "Kui salvestatakse ainult osa päevadest, proovi uuesti. Nessie jätab juba salvestatud päevad vahele."
+        "Kui salvestatakse ainult osa päevadest, proovi uuesti. Nessie jätab juba salvestatud päevad vahele. Kui eemaldati ainult osa päevi, proovi ülejäänud päevade eemaldamiseks uuesti."
       ]
     },
     "availability": {
