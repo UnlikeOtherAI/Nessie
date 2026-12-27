@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>Persoane</strong> → <strong>Prezentare generală</strong>, la <strong>Persoane și organizație</strong>: când există invitații în așteptare, rândul lor deschide Persoane la <strong>Invitații în așteptare</strong>."
       ],
       "after": [
-        "Pagina arată mereu echipa în care lucrați. Pentru a vedea persoanele altei echipe, treceți la acea echipă din selectorul de echipe și deschideți din nou Persoane."
+        "Pagina arată mereu echipa în care lucrați. Pentru a vedea persoanele altei echipe, treceți la acea echipă din selectorul de echipe și deschideți din nou Persoane. Dacă Nessie nu vă poate încărca drepturile de acces la organizație sau lista echipelor, alegeți Reîncercați."
       ]
     },
     "team": {

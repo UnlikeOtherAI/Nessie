@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>Personat</strong> → <strong>Përmbledhja</strong> nën <strong>Personat dhe organizata</strong>: kur ka ftesa në pritje, rreshti i tyre hap Personat te <strong>Ftesat në pritje</strong>."
       ],
       "after": [
-        "Faqja tregon gjithmonë ekipën ku punoni. Për të parë njerëzit e një ekipe tjetër, kaloni te ajo ekipë me ndërruesin e ekipave dhe hapni përsëri Njerëzit."
+        "Faqja tregon gjithmonë ekipën ku punoni. Për të parë njerëzit e një ekipe tjetër, kaloni te ajo ekipë me ndërruesin e ekipave dhe hapni përsëri Njerëzit. Nëse Nessie nuk mund të ngarkojë të drejtat tuaja të qasjes në organizatë ose listën e ekipeve, zgjidhni Provo përsëri."
       ]
     },
     "team": {

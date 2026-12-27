@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>Személyek</strong> → <strong>Áttekintés</strong> a <strong>Személyek és szervezet</strong> alatt: ha meghívók várnak, a sorukra kattintva a Személyek nyílik meg a <strong>Függőben lévő meghívók</strong> résznél."
       ],
       "after": [
-        "Az oldal mindig azt a csapatot mutatja, amellyel dolgozik. Másik csapat személyeinek megtekintéséhez váltson arra a csapatra a csapatváltóval, majd nyissa meg újra a Személyek oldalt."
+        "Az oldal mindig azt a csapatot mutatja, amellyel dolgozik. Másik csapat személyeinek megtekintéséhez váltson arra a csapatra a csapatváltóval, majd nyissa meg újra a Személyek oldalt. Ha a Nessie nem tudja betölteni a szervezeti hozzáférési jogaidat vagy a csapatok listáját, válaszd az Újra lehetőséget."
       ]
     },
     "team": {

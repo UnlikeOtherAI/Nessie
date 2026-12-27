@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>Fólk</strong> → <strong>Overview</strong> undir <strong>Fólk og stofnun</strong>: þegar boð bíða opnast röðin þeirra í Fólk á <strong>Pending invitations</strong>."
       ],
       "after": [
-        "Síðan sýnir alltaf teymið sem þú vinnur í. Til að sjá fólk í öðru teymi skiptirðu yfir í það teymi með teymisvalinu og opnar Fólk aftur."
+        "Síðan sýnir alltaf teymið sem þú vinnur í. Til að sjá fólk í öðru teymi skiptirðu yfir í það teymi með teymisvalinu og opnar Fólk aftur. Ef Nessie getur ekki hlaðið upplýsingum um aðgang þinn að fyrirtækinu eða lista yfir teymi skaltu velja Reyna aftur."
       ]
     },
     "team": {

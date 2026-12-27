@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>Cilvēki</strong> → <strong>Pārskats</strong> sadaļā <strong>Cilvēki un organizācija</strong>: kad gaida uzaicinājumi, to rinda atver Cilvēki cilni <strong>Gaidošie uzaicinājumi</strong>."
       ],
       "after": [
-        "Lapā vienmēr redzama komanda, ar kuru jūs strādājat. Lai redzētu citas komandas cilvēkus, pārslēdzieties uz to ar komandas pārslēdzēju un atkal atveriet Cilvēkus."
+        "Lapā vienmēr redzama komanda, ar kuru jūs strādājat. Lai redzētu citas komandas cilvēkus, pārslēdzieties uz to ar komandas pārslēdzēju un atkal atveriet Cilvēkus. Ja Nessie nevar ielādēt jūsu piekļuves tiesības organizācijā vai komandu sarakstu, izvēlieties Mēģināt vēlreiz."
       ]
     },
     "team": {

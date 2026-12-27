@@ -59,7 +59,7 @@
         "<strong>Yönetici</strong> → <strong>Kişiler</strong> → <strong>Genel bakış</strong>, <strong>Kişiler ve kuruluş</strong> altında: davetler beklediğinde satırı Kişiler’i <strong>Bekleyen davetler</strong> ile açar."
       ],
       "after": [
-        "Sayfa her zaman içinde çalıştığınız ekibi gösterir. Başka bir ekibin kişilerini görmek için ekip değiştiriciyle o ekibe geçin ve Kişiler'i yeniden açın."
+        "Sayfa her zaman içinde çalıştığınız ekibi gösterir. Başka bir ekibin kişilerini görmek için ekip değiştiriciyle o ekibe geçin ve Kişiler'i yeniden açın. Nessie kuruluşa erişim izinlerinizi veya ekip listesini yükleyemezse Yeniden dene’yi seçin."
       ]
     },
     "team": {

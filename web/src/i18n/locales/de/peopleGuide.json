@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>Personen</strong> → <strong>Übersicht</strong> unter <strong>Personen und Organisation</strong>: Wenn Einladungen warten, öffnet ihre Zeile Personen auf <strong>Ausstehende Einladungen</strong>."
       ],
       "after": [
-        "Die Seite zeigt immer das Team, in dem Sie gerade arbeiten. Um die Personen eines anderen Teams zu sehen, wechseln Sie mit dem Teamwechsler in dieses Team und öffnen Sie Personen erneut."
+        "Die Seite zeigt immer das Team, in dem Sie gerade arbeiten. Um die Personen eines anderen Teams zu sehen, wechseln Sie mit dem Teamwechsler in dieses Team und öffnen Sie Personen erneut. Wenn Nessie Ihre Zugriffsrechte für die Organisation oder die Teamliste nicht laden kann, wählen Sie „Erneut versuchen“."
       ]
     },
     "team": {

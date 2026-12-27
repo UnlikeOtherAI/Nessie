@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>Mensen</strong> → <strong>Overzicht</strong> onder <strong>Personen en organisatie</strong>: wanneer er uitnodigingen wachten, opent hun rij Mensen op <strong>Openstaande uitnodigingen</strong>."
       ],
       "after": [
-        "De pagina toont altijd het team waarin je werkt. Wil je de mensen van een ander team zien, wissel dan met de teamwisselaar naar dat team en open Mensen opnieuw."
+        "De pagina toont altijd het team waarin je werkt. Wil je de mensen van een ander team zien, wissel dan met de teamwisselaar naar dat team en open Mensen opnieuw. Als Nessie je toegangsrechten voor de organisatie of de lijst met teams niet kan laden, kies je Opnieuw proberen."
       ]
     },
     "team": {

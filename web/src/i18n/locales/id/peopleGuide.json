@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>Orang</strong> → <strong>Ikhtisar</strong> di bawah <strong>Orang dan organisasi</strong>: jika ada undangan yang menunggu, barisnya membuka Orang di <strong>Undangan tertunda</strong>."
       ],
       "after": [
-        "Halaman selalu menampilkan tim tempat Anda bekerja. Untuk melihat orang dari tim lain, pindah ke tim itu dengan pengganti tim, lalu buka Orang lagi."
+        "Halaman selalu menampilkan tim tempat Anda bekerja. Untuk melihat orang dari tim lain, pindah ke tim itu dengan pengganti tim, lalu buka Orang lagi. Jika Nessie tidak dapat memuat hak akses Anda ke organisasi atau daftar tim, pilih Coba lagi."
       ]
     },
     "team": {

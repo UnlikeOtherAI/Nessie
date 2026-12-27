@@ -59,7 +59,7 @@
         "<strong>Správa</strong> → <strong>Lidé</strong> → <strong>Přehled</strong> v části <strong>Lidé a organizace</strong>: pokud čekají pozvánky, jejich řádek otevře Lidé na <strong>Nevyřízená pozvání</strong>."
       ],
       "after": [
-        "Stránka vždy ukazuje tým, ve kterém pracujete. Chcete-li vidět lidi jiného týmu, přepněte se do něj přepínačem týmů a otevřete Lidé znovu."
+        "Stránka vždy ukazuje tým, ve kterém pracujete. Chcete-li vidět lidi jiného týmu, přepněte se do něj přepínačem týmů a otevřete Lidé znovu. Pokud Nessie nenačte údaje o vašem přístupu k organizaci nebo seznam týmů, zvolte Zkusit znovu."
       ]
     },
     "team": {

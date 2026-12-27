@@ -59,7 +59,7 @@
         "<strong>Admin</strong> → <strong>Personer</strong> → <strong>Oversikt</strong> under <strong>Personer og organisasjon</strong>: når invitasjoner venter, åpner raden deres Personer på <strong>Ventende invitasjoner</strong>."
       ],
       "after": [
-        "Siden viser alltid teamet du jobber i. For å se en annen teams personer bytter du til det teamet med team-bytteren og åpner Personer igjen."
+        "Siden viser alltid teamet du jobber i. For å se en annen teams personer bytter du til det teamet med team-bytteren og åpner Personer igjen. Hvis Nessie ikke kan laste inn tilgangsrettighetene dine i organisasjonen eller listen over team, velger du Prøv igjen."
       ]
     },
     "team": {
