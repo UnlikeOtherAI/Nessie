@@ -439,9 +439,7 @@ export const useChannelComposer = ({
     && deliveringAttempt.clientMessageId === unresolvedAttempt?.clientMessageId
   const reconciledInMessages = useComposerSendReconciliation({
     activeThreadId,
-    attachmentCount: draft.draft.attachments.length,
     currentUserId,
-    draftText: message,
     isDeliveringCurrentAttempt,
     isSendPending: sendMessage.isPending,
     loadedMessages,

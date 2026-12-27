@@ -91,7 +91,7 @@
     "steps": [
       "Pritisnite <strong>Odgovori u niti</strong> na poruci. Otvara se panel <strong>Nit</strong>.",
       "Napišite odgovor. Da se prikaže i u kanalu, označite <strong>Pošalji i u</strong> i zatim naziv kanala. Odabir se sprema sa skicom odgovora i poništava nakon slanja.",
-      "Pošaljite odgovor. Traka ispod prve poruke pokazuje koliko ima odgovora i kada je stigao zadnji."
+      "Pošaljite odgovor. Traka ispod prve poruke pokazuje koliko ima odgovora i kada je stigao zadnji. Ako isporuka nije potvrđena, pokušajte ponovno poslati odgovor istim primateljima."
     ],
     "items": [
       "Pratite nit čim napišete prvu poruku u njoj, odgovorite u njoj ili vas se spomene u njoj.",

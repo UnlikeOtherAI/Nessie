@@ -91,7 +91,7 @@
     "steps": [
       "Tryk på <strong>Svar i tråden</strong> på en besked. Panelet <strong>Tråd</strong> åbner.",
       "Skriv dit svar. For også at vise det i kanalen sætter du flueben ved <strong>Send også til</strong> efterfulgt af kanalnavnet. Dit valg gemmes med svarudkastet og nulstilles, når svaret er sendt.",
-      "Send svaret. En bjælke under den første besked viser, hvor mange svar der er, og hvornår det seneste kom."
+      "Send svaret. En bjælke under den første besked viser, hvor mange svar der er, og hvornår det seneste kom. Hvis leveringen ikke er bekræftet, kan du prøve igen for at sende svaret til de samme modtagere."
     ],
     "items": [
       "Du følger en tråd, når du har skrevet dens første besked, svaret i den eller er blevet nævnt i den.",

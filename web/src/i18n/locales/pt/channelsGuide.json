@@ -91,7 +91,7 @@
     "steps": [
       "Carregue em <strong>Responder no tópico</strong> numa mensagem. Abre-se o painel <strong>Tópico</strong>.",
       "Escreva a sua resposta. Para a mostrar também no canal, marque <strong>Enviar também para</strong> seguido do nome do canal. A sua escolha fica guardada com o rascunho e é desmarcada após o envio da resposta.",
-      "Envie a resposta. Uma barra por baixo da primeira mensagem mostra quantas respostas há e quando chegou a última."
+      "Envie a resposta. Uma barra por baixo da primeira mensagem mostra quantas respostas há e quando chegou a última. Se a entrega não for confirmada, tente novamente enviar a resposta às mesmas pessoas."
     ],
     "items": [
       "Segue um tópico assim que escreve a primeira mensagem nele, responde ou é mencionado.",

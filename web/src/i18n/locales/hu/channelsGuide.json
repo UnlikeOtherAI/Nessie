@@ -91,7 +91,7 @@
     "steps": [
       "Egy üzeneten nyomja meg a <strong>Válasz a szálban</strong> gombot. Megnyílik a <strong>Szál</strong> panel.",
       "Írja meg a válaszát. Ha a csatornában is meg szeretné jeleníteni, jelölje be a <strong>Küldés ide is</strong> jelölőnégyzetet, majd adja meg a csatorna nevét. A választást a piszkozattal együtt mentjük, és a válasz elküldése után töröljük.",
-      "Küldje el a választ. Az első üzenet alatti sáv megmutatja, hány válasz van, és mikor érkezett az utolsó."
+      "Küldje el a választ. Az első üzenet alatti sáv megmutatja, hány válasz van, és mikor érkezett az utolsó. Ha a kézbesítés nincs megerősítve, próbáld meg újra elküldeni a választ ugyanazoknak a címzetteknek."
     ],
     "items": [
       "Egy szálat akkor követ, ha abban írt az első üzenetet, választ adott, vagy megemlítették.",

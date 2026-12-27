@@ -91,7 +91,7 @@
     "steps": [
       "Bir mesajda <strong>İleti dizisinde yanıtla</strong>’ya basın. <strong>İleti dizisi</strong> paneli açılır.",
       "Yanıtınızı yazın. Yanıtın kanalda da görünmesini istiyorsanız <strong>Ayrıca şuraya gönder</strong> kutusunu işaretleyin ve ardından kanal adını yazın. Seçiminiz taslakla birlikte kaydedilir ve yanıt gönderildiğinde işaret kaldırılır.",
-      "Yanıtı gönderin. İlk mesajın altındaki bir çubuk, kaç yanıt olduğunu ve son yanıtın ne zaman geldiğini gösterir."
+      "Yanıtı gönderin. İlk mesajın altındaki bir çubuk, kaç yanıt olduğunu ve son yanıtın ne zaman geldiğini gösterir. Teslimat onaylanmadıysa yanıtı aynı kişilere göndermek için tekrar deneyin."
     ],
     "items": [
       "İlk mesajınızı yazdığınızda, yanıt verdiğinizde ya da içinde etiketlendiğinizde bir ileti dizisini takip etmeye başlarsınız.",
