@@ -51,7 +51,7 @@
         "<strong>Sortowanie.</strong> Zaznacz zakres i naciśnij <strong>Sortuj…</strong>. Sortuj według jednej lub kilku kolumn i zaznacz <strong>Dane mają wiersz nagłówka</strong>, aby nagłówki zostały na górze.",
         "<strong>Filtr.</strong> <strong>Filtr</strong> dodaje filtr do każdej kolumny. Filtruj po wartościach, które zaznaczysz, albo po warunku, na przykład <strong>Większe niż</strong> lub <strong>Tekst zawiera</strong>. Pasek nad siatką wymienia używane filtry; <strong>Wyczyść wszystko</strong> je usuwa. Po zmianie wartości <strong>Zastosuj ponownie</strong> sprawdza wiersze względem filtrów jeszcze raz. Dla pierwszego filtra zaznacz zakres wraz z wierszem nagłówków lub jedną komórkę, aby użyć całego arkusza.",
         "<strong>Znajdź i zamień.</strong> Szukaj w tym arkuszu, we wszystkich arkuszach albo w zakresie, z opcjami dopasowania wielkości liter, całych komórek, wyszukiwania wewnątrz formuł lub wyrażeń regularnych.",
-        "<strong>Pełny ekran.</strong> Wypełnia okno siatką.",
+        "<strong>Pełny ekran.</strong> Wypełnia okno siatką. Aby wrócić, naciśnij ten sam przycisk lub klawisz Esc.",
         "<strong>Na telefonie lub tablecie.</strong> W aplikacjach dotknij komórki, aby ją zaznaczyć, i dotknij jej ponownie, aby ją edytować. Przeciągnij okrągłe uchwyty, aby zaznaczyć zakres, albo dotknij nagłówka, aby zaznaczyć cały wiersz lub kolumnę. Gdy wpisujesz formułę, dotknięcie komórki wstawia jej adres. Aby zmienić szerokość kolumny, zaznacz ją i przeciągnij uchwyt na jej nagłówku.",
         "Gdy wklejasz zakres w aplikacji mobilnej, puste komórki usuwają zawartość odpowiadających im komórek docelowych. Jeśli przeszukujesz tylko jeden arkusz, po zmianie arkusza wyszukiwanie przechodzi do nowo otwartego arkusza."
       ]

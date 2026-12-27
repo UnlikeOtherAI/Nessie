@@ -51,7 +51,7 @@
         "<strong>Sorter.</strong> Velg et område og trykk på <strong>Sorter…</strong>. Sorter etter en eller flere kolonner, og hak av for <strong>Data har overskriftsrad</strong> for å beholde overskriftene øverst.",
         "<strong>Filter.</strong> <strong>Filter</strong> legger til et filter på hver kolonne. Filtrer etter verdiene du krysser av, eller etter en betingelse som <strong>Større enn</strong> eller <strong>Tekst inneholder</strong>. Stripen over rutenettet viser filtrene i bruk; <strong>Fjern alle</strong> fjerner dem. Etter at verdiene endres, sjekker <strong>Bruk på nytt</strong> radene mot filtrene igjen. Velg et område med overskriftsraden for det første filteret, eller velg én celle for å bruke hele arket.",
         "<strong>Finn &amp; erstatt.</strong> Søk i dette arket, alle ark eller et område, med valg for å skille store og små bokstaver, samsvare hele celler, søke i formler eller bruke regulære uttrykk.",
-        "<strong>Fullskjerm.</strong> Fyller vinduet med rutenettet.",
+        "<strong>Fullskjerm.</strong> Fyller vinduet med rutenettet. Trykk på den samme knappen eller Esc for å gå tilbake.",
         "<strong>På telefon eller nettbrett.</strong> I appene trykker du på en celle for å velge den, og en gang til for å redigere den. Dra i de runde håndtakene for å velge et område, eller trykk på en overskrift for en hel rad eller kolonne. Mens du skriver en formel, setter et trykk på en celle inn adressen dens. Du endrer bredden på en kolonne ved å velge kolonnen og dra i håndtaket på overskriften.",
         "Når du limer inn et område i mobilappen, tømmer tomme celler de tilsvarende målcellene. Hvis du bare søker i ett ark, fortsetter søket i det neste arket du åpner."
       ]

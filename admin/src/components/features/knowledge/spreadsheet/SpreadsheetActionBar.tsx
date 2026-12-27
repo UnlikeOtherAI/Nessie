@@ -108,7 +108,7 @@ export const SpreadsheetActionBar = ({
       id: 'fullscreen',
       label: fullscreen ? t('exitFullscreen') : t('fullscreen'),
       pressed: fullscreen,
-      title: t('fillWindowWithGrid'),
+      title: fullscreen ? t('exitFullscreen') : t('fillWindowWithGrid'),
     },
   ]
 

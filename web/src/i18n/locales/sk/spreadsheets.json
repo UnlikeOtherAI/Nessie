@@ -51,7 +51,7 @@
         "<strong>Triedenie.</strong> Vyberte rozsah a stlačte <strong>Zoradiť…</strong>. Zoraďte podľa jedného alebo viacerých stĺpcov a zaškrtnite <strong>Dáta majú riadok hlavičky</strong>, aby zostali nadpisy hore.",
         "<strong>Filter.</strong> <strong>Filter</strong> pridá filter ku každému stĺpcu. Filtrujte podľa hodnôt, ktoré označíte, alebo podľa podmienky, napríklad <strong>Väčšie ako</strong> alebo <strong>Text obsahuje</strong>. Pás nad mriežkou uvádza používané filtre; <strong>Zrušiť všetko</strong> ich odstráni. Po zmene hodnôt <strong>Použiť znova</strong> skontroluje riadky podľa filtrov znova. Pre prvý filter vyberte oblasť vrátane hlavičky. Ak chcete filtrovať celý hárok, vyberte jednu bunku.",
         "<strong>Hľadať &amp; nahradiť.</strong> Hľadajte v tomto hárku, vo všetkých hárkoch alebo v rozsahu, s možnosťami rozlišovať veľkosť písmen, zhodu celých buniek, hľadanie vo vzorcoch alebo regulárne výrazy.",
-        "<strong>Celá obrazovka.</strong> Vyplní okno mriežkou.",
+        "<strong>Celá obrazovka.</strong> Vyplní okno mriežkou. Ak sa chcete vrátiť, stlačte rovnaké tlačidlo alebo kláves Esc.",
         "<strong>Na telefóne alebo tablete.</strong> V aplikáciách bunku ťuknutím vyberiete a ďalším ťuknutím ju začnete upravovať. Ťahaním za okrúhle úchytky vyberiete rozsah, ťuknutím na hlavičku celý riadok alebo stĺpec. Keď píšete vzorec, ťuknutie na bunku doň vloží jej adresu. Šírku stĺpca zmeníte tak, že stĺpec vyberiete a potiahnete za úchytku na jeho hlavičke.",
         "Keď v mobilnej aplikácii prilepíte rozsah, prázdne bunky vymažú obsah zodpovedajúcich cieľových buniek. Ak hľadáte iba v jednom hárku, vyhľadávanie pokračuje v hárku, ktorý otvoríte ako ďalší."
       ]

@@ -215,13 +215,30 @@ try {
     await page.keyboard.press('Escape')
     await page.getByTestId('spreadsheet-save-version-dialog').waitFor({ state: 'detached' })
 
-    // Fullscreen is an overlay, and Escape closes it.
-    await page.locator('[data-page-header-action="fullscreen"]').filter({ visible: true }).click()
+    // The shared screen bar uses the title as the accessible name. The
+    // control must describe the action it will take in either direction.
+    const fullscreenButton = async pressed => {
+      const name = pressed ? 'Exit fullscreen' : 'Fill the window with the grid'
+      const action = page.getByRole('toolbar', { name: 'Spreadsheet actions', exact: true })
+        .getByRole('button', { name, exact: true, pressed })
+      await action.waitFor()
+      assert.equal(await action.getAttribute('data-page-header-action'), 'fullscreen')
+      assert.equal(await action.getAttribute('title'), name)
+      assert.equal(await action.innerText(), pressed ? 'Exit fullscreen' : 'Fullscreen')
+      return action
+    }
+    await (await fullscreenButton(false)).click()
     await page.getByTestId('spreadsheet-fullscreen').waitFor()
     await page.locator('.ic-worksheet-sheet-canvas').waitFor()
     await assertClassicWorkbook(page, 'fullscreen')
+    await fullscreenButton(true)
     await page.keyboard.press('Escape')
     await page.getByTestId('spreadsheet-fullscreen').waitFor({ state: 'detached' })
+    await (await fullscreenButton(false)).click()
+    await page.getByTestId('spreadsheet-fullscreen').waitFor()
+    await (await fullscreenButton(true)).click()
+    await page.getByTestId('spreadsheet-fullscreen').waitFor({ state: 'detached' })
+    await fullscreenButton(false)
 
     // Start without a filter, as on a newly imported sheet. Cancelling must
     // give the grid focus back without creating a header funnel or a chip.
@@ -379,6 +396,8 @@ try {
     const actions = page.getByRole('toolbar', { name: 'Spreadsheet actions', exact: true })
     const fullscreen = actions.locator('[data-page-header-action="fullscreen"]').filter({ visible: true })
     assert.equal(await fullscreen.innerText(), 'Fullscreen', 'fullscreen keeps its label on phone')
+    assert.equal(await fullscreen.getAttribute('aria-label'), 'Fill the window with the grid')
+    assert.equal(await fullscreen.getAttribute('aria-pressed'), 'false')
     // IronCalc's own toolbar costs grid height a phone cannot spare, so the
     // pane parks it behind "Format" and starts closed. The formula bar and the
     // sheet tabs stay: those are how a value is typed and a sheet is switched.
