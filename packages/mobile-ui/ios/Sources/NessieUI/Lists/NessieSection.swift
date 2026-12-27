@@ -9,7 +9,7 @@ struct NessieDividedLayout: _VariadicView_MultiViewRoot {
   @ViewBuilder func body(children: _VariadicView.Children) -> some View {
     let last = children.last?.id
     ForEach(children) { child in
-      if let vertical = child[NessieSectionInsetKey.self] {
+      if !child[NessieOwnMarginKey.self], let vertical = child[NessieSectionInsetKey.self] {
         child.padding(.vertical, vertical).nessiePageMargin()
           .frame(maxWidth: .infinity, alignment: .leading)
       } else {
