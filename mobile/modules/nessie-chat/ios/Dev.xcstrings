@@ -40923,49 +40923,49 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Požadavek na spuštění se do Nessie nedostal. Zkuste to znovu — dvakrát se nespustí."
+            "value": "Nessie nepotvrdila spuštění. Zkuste to znovu. Odešle se stejný požadavek a druhá relace se nespustí."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Start hat Nessie nicht erreicht. Versuchen Sie es erneut — er startet nicht zweimal."
+            "value": "Nessie hat den Start nicht bestätigt. Versuchen Sie es erneut, um dieselbe Anfrage noch einmal zu senden, ohne eine zweite Sitzung zu starten."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The start didn’t reach Nessie. Try again — it won’t start twice."
+            "value": "Nessie hasn’t confirmed the start. Try again to resend the same request without starting a second session."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "The start didn’t reach Nessie. Try again — it won’t start twice."
+            "value": "Nessie hasn’t confirmed the start. Try again to resend the same request without starting a second session."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "The start didn’t reach Nessie. Try again — it won’t start twice."
+            "value": "Nessie hasn’t confirmed the start. Try again to resend the same request without starting a second session."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El inicio no llegó a Nessie. Inténtalo de nuevo; no se iniciará dos veces."
+            "value": "Nessie no ha confirmado el inicio. Vuelve a intentarlo para reenviar la misma solicitud sin iniciar una segunda sesión."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le démarrage n’a pas atteint Nessie. Réessayez — il ne démarrera pas deux fois."
+            "value": "Nessie n’a pas confirmé le démarrage. Réessayez pour renvoyer la même demande sans démarrer une deuxième session."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’avvio non ha raggiunto Nessie. Riprova: non partirà due volte."
+            "value": "Nessie non ha confermato l’avvio. Riprova per inviare di nuovo la stessa richiesta senza avviare una seconda sessione."
           }
         }
       }
