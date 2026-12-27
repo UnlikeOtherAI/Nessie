@@ -88,7 +88,7 @@
   "activity": {
     "title": "Recuperare le conversazioni Nessie",
     "items": [
-      "<strong>Discussioni</strong> elenca le discussioni che segui. Resta nel menu anche senza nulla da leggere. I nuovi avvisi non interrompono le modifiche in corso. Se l’elenco non si carica, puoi riprovare.",
+      "<strong>Discussioni</strong> elenca le discussioni che segui. Resta nel menu anche senza nulla da leggere. I nuovi avvisi non interrompono le modifiche in corso. Se l’elenco non si carica, puoi riprovare. Sul web, quando l’ultima pagina delle discussioni non lette si svuota, torni alla prima pagina.",
       "Compare una riga per ogni progetto con messaggi non letti e per i canali <strong>Diretti</strong> e <strong>Condivisi</strong>. Scompare quando hai letto tutto.",
       "Sul computer, seleziona un canale con messaggi non letti per vedere l’anteprima dell’ultimo messaggio. L’anteprima si chiude quando segni il canale come letto o lo nascondi con un filtro.",
       "Fai clic destro o tieni premuta una riga per segnarla come letta."

@@ -4,6 +4,13 @@ import { firstPageParams, pagedListParamNames } from '../facades/pagination/curs
 
 export const THREADS_UNREAD_ONLY_STORAGE_KEY = 'nessie.threads.unreadOnly'
 
+export const firstThreadPage = (params: URLSearchParams): URLSearchParams => {
+  const names = pagedListParamNames('')
+  const next = firstPageParams(params, names)
+  next.delete(names.scope)
+  return next
+}
+
 export const readThreadInboxUnreadOnly = (): boolean => {
   if (typeof window === 'undefined') return false
   try {
@@ -36,11 +43,8 @@ export const useThreadInboxUnreadOnly = () => {
   const toggleUnreadOnly = useCallback(() => {
     // Discard the old trail too. Otherwise switching back resurrects the
     // previous cursor instead of showing the newest activity.
-    const names = pagedListParamNames('')
-    if (params.has(names.scope)) {
-      const next = firstPageParams(params, names)
-      next.delete(names.scope)
-      setSearchParams(next, { replace: true, state })
+    if (params.has(pagedListParamNames('').scope)) {
+      setSearchParams(firstThreadPage(params), { replace: true, state })
     }
     setUnreadOnly((current) => !current)
   }, [params, setSearchParams, state])

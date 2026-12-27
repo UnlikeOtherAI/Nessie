@@ -88,7 +88,7 @@
   "activity": {
     "title": "Posar-se al dia a Nessie",
     "items": [
-      "<strong>Fils</strong> llista els fils de respostes que segueixes. Es manté al menú encara que no hi hagi res per llegir. Els avisos nous no interrompen l’edició. Si la llista no es carrega, podeu tornar-ho a provar.",
+      "<strong>Fils</strong> llista els fils de respostes que segueixes. Es manté al menú encara que no hi hagi res per llegir. Els avisos nous no interrompen l’edició. Si la llista no es carrega, podeu tornar-ho a provar. Al web, quan es buida l’última pàgina de fils sense llegir, tornes a la primera.",
       "Apareix una fila per cada projecte amb missatges sense llegir i per als canals <strong>Directes</strong> i <strong>Compartits</strong>. Desapareix quan ho has llegit tot.",
       "A l’ordinador, seleccioneu un canal amb missatges sense llegir per previsualitzar l’últim missatge. La previsualització es tanca quan marqueu el canal com a llegit o l’amagueu amb un filtre.",
       "Fes clic dret o mantén premuda una fila per marcar-la com a llegida."

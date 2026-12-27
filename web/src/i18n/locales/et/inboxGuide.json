@@ -88,7 +88,7 @@
   "activity": {
     "title": "Nessie vestlustega järje peale",
     "items": [
-      "<strong>Lõimed</strong> näitab jälgitavaid vastuste lõimi. See jääb menüüsse ka siis, kui lugemata pole midagi. Uued teavitused ei katkesta muutmist. Kui loendit ei õnnestu laadida, saad uuesti proovida.",
+      "<strong>Lõimed</strong> näitab jälgitavaid vastuste lõimi. See jääb menüüsse ka siis, kui lugemata pole midagi. Uued teavitused ei katkesta muutmist. Kui loendit ei õnnestu laadida, saad uuesti proovida. Kui lugemata lõimede viimane leht jääb veebis tühjaks, jõuad tagasi esimesele lehele.",
       "Iga lugemata sõnumitega projekti ning <strong>Otse-</strong> ja <strong>Jagatud</strong> kanalite jaoks ilmub rida. See kaob, kui kõik on loetud.",
       "Vali arvutis lugemata sõnumitega kanal, et näha uusima sõnumi eelvaadet. Eelvaade sulgub, kui märgid kanali loetuks või peidad selle filtriga.",
       "Rea märgid loetuks paremklõpsu või pika vajutusega."

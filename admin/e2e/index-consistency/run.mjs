@@ -122,6 +122,32 @@ try {
       await page.getByText('Conversation 1', { exact: true }).waitFor()
       assert.deepEqual(Object.fromEntries(new URL(page.url()).searchParams),
         { surface: 'threads', state: 'retry', limit: '10' })
+      const unreadFixture = `${ADMIN_URL}/e2e/index-consistency/index.html?surface=threads&state=unread&limit=10`
+      for (const bulk of [false, true]) {
+        const first = bulk ? unreadFixture : `${unreadFixture}&refuseMark=1`
+        await page.goto(first)
+        if (!await filter.isChecked()) await filter.click()
+        await page.getByRole('button', { name: 'Next page', exact: true }).click()
+        await page.getByText('Conversation 11', { exact: true }).waitFor()
+        const mark = page.getByRole('button', { name: bulk ? 'Mark all as read' : 'Mark read', exact: true })
+        if (!bulk) {
+          const second = page.url()
+          await mark.click()
+          await page.waitForFunction(() => {
+            const calls = window.indexFixture.calls
+            const write = calls.findIndex((call) => call.method === 'POST' && call.path.endsWith('/read'))
+            return write >= 0 && calls.slice(write + 1).some((call) => call.path.includes('/threads/activity?'))
+          })
+          assert.equal(page.url(), second, 'a failed mark keeps the current page')
+        }
+        await mark.click()
+        await page.waitForURL(first)
+        await page.getByText(bulk ? 'No unread threads' : 'Conversation 1', { exact: true }).waitFor()
+        assert.equal(await filter.isChecked(), true)
+        assert.equal(await page.getByRole('button', { name: 'Mark read', exact: true }).count(), bulk ? 0 : 10)
+      }
+      await filter.click()
+      await page.getByText('Conversation 1', { exact: true }).waitFor()
     }
     await page.goto(`${ADMIN_URL}/e2e/index-consistency/index.html?surface=keyboard`)
     await page.getByRole('switch', { name: 'Activate', exact: true }).focus()
