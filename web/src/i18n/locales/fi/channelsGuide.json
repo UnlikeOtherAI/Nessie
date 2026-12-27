@@ -113,7 +113,7 @@
   "settings": {
     "title": "Muuta kanavan asetuksia",
     "text": [
-      "Paina kanavan yläpalkista <strong>Tiedot</strong>. Minkä tahansa kanavan jäsen voi muuttaa sen asetuksia, ja niin voi organisaation omistaja tai ylläpitäjä. Muut voivat lukea ne. Muutokset tallentuvat heti, kun teet ne."
+      "Paina kanavan yläpalkista <strong>Tiedot</strong>. Minkä tahansa kanavan jäsen voi muuttaa sen asetuksia, ja niin voi organisaation omistaja tai ylläpitäjä. Muut voivat lukea ne. Muutokset tallentuvat heti, kun teet ne. Jos valintasi ei tallennu verkkosovelluksessa, lähetä sama valinta uudelleen painamalla Yritä uudelleen."
     ],
     "steps": [
       "Avaa <strong>Tiedot</strong> ja pysy kohdassa <strong>Yleiset</strong>.",

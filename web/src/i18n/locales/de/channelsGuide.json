@@ -113,7 +113,7 @@
   "settings": {
     "title": "Die Einstellungen eines Kanals ändern",
     "text": [
-      "Drücken Sie im Kopfbereich des Kanals auf <strong>Details</strong>. Jedes Mitglied des Kanals kann seine Einstellungen ändern, ebenso ein Inhaber oder Administrator der Organisation. Alle anderen können sie lesen. Änderungen werden sofort gespeichert."
+      "Drücken Sie im Kopfbereich des Kanals auf <strong>Details</strong>. Jedes Mitglied des Kanals kann seine Einstellungen ändern, ebenso ein Inhaber oder Administrator der Organisation. Alle anderen können sie lesen. Änderungen werden sofort gespeichert. Falls die Web-App Ihre Auswahl nicht speichern kann, drücken Sie auf „Erneut versuchen“, um dieselbe Auswahl noch einmal zu senden."
     ],
     "steps": [
       "Öffnen Sie <strong>Details</strong> und bleiben Sie bei <strong>Allgemein</strong>.",

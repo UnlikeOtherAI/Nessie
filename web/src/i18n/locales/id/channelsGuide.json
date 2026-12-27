@@ -113,7 +113,7 @@
   "settings": {
     "title": "Mengubah pengaturan kanal",
     "text": [
-      "Tekan <strong>Detail</strong> di header kanal. Setiap anggota kanal dapat mengubah pengaturannya, begitu juga pemilik atau admin organisasi. Semua orang lain dapat membacanya. Perubahan disimpan saat Anda membuatnya."
+      "Tekan <strong>Detail</strong> di header kanal. Setiap anggota kanal dapat mengubah pengaturannya, begitu juga pemilik atau admin organisasi. Semua orang lain dapat membacanya. Perubahan disimpan saat Anda membuatnya. Jika pilihan Anda gagal disimpan di web, tekan Coba lagi untuk mengirim ulang pilihan yang sama."
     ],
     "steps": [
       "Buka <strong>Detail</strong> dan tetap di <strong>Umum</strong>.",

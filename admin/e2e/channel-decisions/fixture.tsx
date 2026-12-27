@@ -39,7 +39,7 @@ let stored = ChannelRecordSchema.parse({
   decisionPolicy: null, createdAt: '2026-09-21T10:00:00.000Z', updatedAt: '2026-09-21T10:00:00.000Z',
 })
 let emitChannel: (channel: ChannelRecord) => void = () => {}
-let failNextSave = false
+let failNextSave = new URLSearchParams(window.location.search).get('failFirstSave') === '1'
 const writes: unknown[] = []
 const actions: string[] = []
 

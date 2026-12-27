@@ -113,7 +113,7 @@
   "settings": {
     "title": "Změna nastavení kanálu",
     "text": [
-      "Stiskněte <strong>Podrobnosti</strong> v záhlaví kanálu. Nastavení může změnit kterýkoli člen kanálu a také vlastník nebo správce organizace. Ostatní je mohou číst. Změny se ukládají hned, jak je uděláte."
+      "Stiskněte <strong>Podrobnosti</strong> v záhlaví kanálu. Nastavení může změnit kterýkoli člen kanálu a také vlastník nebo správce organizace. Ostatní je mohou číst. Změny se ukládají hned, jak je uděláte. Pokud se v aplikaci na webu nepodaří volbu uložit, stiskněte Zkusit znovu. Odešle se stejná volba."
     ],
     "steps": [
       "Otevřete <strong>Podrobnosti</strong> a zůstaňte na <strong>Obecné</strong>.",

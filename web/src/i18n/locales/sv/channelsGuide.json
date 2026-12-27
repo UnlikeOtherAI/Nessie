@@ -113,7 +113,7 @@
   "settings": {
     "title": "Ändra en kanals inställningar",
     "text": [
-      "Tryck på <strong>Detaljer</strong> i kanalens sidhuvud. Vilken medlem som helst i kanalen kan ändra dess inställningar, och det kan en organisationsägare eller administratör också. Alla andra kan läsa dem. Ändringar sparas när du gör dem."
+      "Tryck på <strong>Detaljer</strong> i kanalens sidhuvud. Vilken medlem som helst i kanalen kan ändra dess inställningar, och det kan en organisationsägare eller administratör också. Alla andra kan läsa dem. Ändringar sparas när du gör dem. Om ditt val inte sparas i webbappen kan du trycka på Försök igen för att skicka samma val på nytt."
     ],
     "steps": [
       "Öppna <strong>Detaljer</strong> och stanna på <strong>Allmänt</strong>.",

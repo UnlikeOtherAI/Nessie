@@ -72,20 +72,18 @@ export const DetailsRoomForm = ({ canConfigureAnnouncements, canManage, channel 
   const announcementsId = useId()
   const stored = useRef<Settings>(settingsOf(channel))
   const [draft, setDraft] = useState<Settings>(stored.current)
-  const [error, setError] = useState<{ message: string; onName: boolean } | null>(null)
-  const latest = useRef(draft)
-  latest.current = draft
-  const refused = useRef<readonly (keyof Settings)[]>([])
+  const [error, setError] = useState<{ message: string; patch: Partial<Settings> } | null>(null)
+  const nameError = error?.patch.label !== undefined ? error.message : null
+  const admitted: readonly (keyof Settings)[] = [
+    ...(canManage ? ROOM_FIELDS : []),
+    ...(canConfigureAnnouncements ? ANNOUNCEMENT_FIELDS : []),
+  ]
 
   const autosave = useAutosave<Partial<Settings>>(async (patch) => {
-    const admitted = [
-      ...(canManage ? ROOM_FIELDS : []),
-      ...(canConfigureAnnouncements ? ANNOUNCEMENT_FIELDS : []),
-    ] as readonly (keyof Settings)[]
     const changes = Object.fromEntries(Object.entries(patch)
       .filter(([key, value]) => admitted.includes(key as keyof Settings)
         && value !== stored.current[key as keyof Settings])) as Partial<Settings>
-    if (Object.keys(changes).length === 0) return
+    if (Object.keys(changes).length === 0) return false
     await updateChannel({
       channelId: channel.id,
       ...changes,
@@ -94,18 +92,20 @@ export const DetailsRoomForm = ({ canConfigureAnnouncements, canManage, channel 
     })
     stored.current = { ...stored.current, ...changes }
   }, (patch, cause) => {
-    refused.current = Object.keys(patch) as (keyof Settings)[]
-    const back = Object.fromEntries(Object.keys(patch)
-      .filter((key) => CHOICES.includes(key as keyof Settings))
-      .map((key) => [key, stored.current[key as keyof Settings]]))
+    const back = Object.fromEntries(CHOICES.filter((key) => key in patch).map((key) => [key, stored.current[key]]))
     setDraft((current) => ({ ...current, ...back }))
-    setError({ message: formErrorMessage(cause, t('overhaul.saveChannelFailed')), onName: 'label' in patch })
+    setError({ message: formErrorMessage(cause, t('overhaul.saveChannelFailed')), patch })
   })
   const { flush, save, saveAfterRest, state } = autosave
-  /** Sends the refused words again as they stand now; a refused choice is simply made again. */
-  const retry = () => save(Object.fromEntries(refused.current
-    .filter((key) => !CHOICES.includes(key))
-    .map((key) => [key, key === 'label' ? toChannelSlug(latest.current.label) : latest.current[key]])))
+  // The displayed choices rolled back on failure. Retry the original values, not the rollback.
+  const retry = () => {
+    if (!error) return
+    const choices = Object.fromEntries(CHOICES.filter((key) => admitted.includes(key) && key in error.patch)
+      .map((key) => [key, error.patch[key]]))
+    setDraft((current) => ({ ...current, ...choices }))
+    setError(null)
+    autosave.retry()
+  }
   const disabled = !canManage
   const nameMissing = !toChannelSlug(draft.label)
 
@@ -134,14 +134,14 @@ export const DetailsRoomForm = ({ canConfigureAnnouncements, canManage, channel 
       {canManage || canConfigureAnnouncements ? (
         <div className="-mb-3 flex min-h-5 justify-end">
           <SaveStatus
-            error={error && !error.onName ? error.message : null}
-            onRetry={retry}
-            state={error?.onName ? 'idle' : state}
+            error={error?.message}
+            onRetry={error && admitted.some((key) => key in error.patch) ? retry : undefined}
+            state={state === 'failed' && (!error || nameError) ? 'idle' : state}
           />
         </div>
       ) : null}
       <FormField
-        error={error?.onName ? error.message : canManage && nameMissing ? t('overhaul.nameRequired') : undefined}
+        error={nameError ?? (canManage && nameMissing ? t('overhaul.nameRequired') : undefined)}
         help={t('overhaul.nameRules')}
         label={t('overhaul.name')}
         required

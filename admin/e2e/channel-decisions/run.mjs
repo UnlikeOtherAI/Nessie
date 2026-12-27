@@ -169,6 +169,18 @@ try {
   assert.equal(await saveGeneral.count(), 0, 'General has no Save button')
   // What a visibility choice does is said before it is chosen.
   await page.getByText('Choosing Protected applies at once', { exact: false }).waitFor()
+  const retry = page.getByRole('alert').getByRole('button', { name: 'Retry', exact: true })
+  const protect = page.getByRole('radio', { name: /^Protected/u })
+  const makePublic = page.getByRole('radio', { name: /^Public/u })
+  await page.evaluate(() => window.__channelDecisionsFixture.failNextSave())
+  await protect.click()
+  await retry.waitFor()
+  assert.equal(await makePublic.isChecked(), true)
+  await saveAndLand(page, retry)
+  assert.equal(await protect.isChecked(), true)
+  assert.deepEqual(await page.evaluate(() => window.__channelDecisionsFixture.writes.at(-1)),
+    { visibility: 'protected' }, 'Retry sends only the rejected visibility choice')
+  await saveAndLand(page, makePublic)
 
   // The announcement switches save as they are pressed, and send only themselves.
   const readOnly = page.getByRole('switch', { name: 'Read-only for members', exact: true })
@@ -178,7 +190,12 @@ try {
   // The fixture's refusal is no API error, so the form says its own words.
   await page.getByRole('alert').filter({ hasText: 'The channel could not be saved.' }).waitFor()
   assert.equal(await readOnly.getAttribute('aria-checked'), 'false', 'a refused press draws the switch back')
-  await saveAndLand(page, readOnly)
+  await page.evaluate(() => window.__channelDecisionsFixture.failNextSave())
+  await retry.click()
+  await retry.waitFor()
+  assert.equal(await readOnly.getAttribute('aria-checked'), 'false', 'a refused retry also rolls back')
+  await saveAndLand(page, retry)
+  assert.equal(await readOnly.getAttribute('aria-checked'), 'true', 'Retry restores the choice it saved')
   const readOnlySave = await page.evaluate(() => window.__channelDecisionsFixture.writes.at(-1))
   assert.deepEqual(readOnlySave, { adminOnlyPosting: true }, 'a switch sends only its own field')
   await saveAndLand(page, mandatory)
