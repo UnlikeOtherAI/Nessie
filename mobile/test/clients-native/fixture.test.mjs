@@ -8,21 +8,42 @@ import { nativeStatus, renewAfter, signInWithCode, startFixture } from '../table
 import { checkActivity, checkNewsletterDraft, checkRecordTask } from './families.check.mjs'
 import { CUSTOMER_PICTURE_URL } from '../../../admin/e2e/comms/customer-pictures.mjs'
 
-test('returning Account reads back manual availability and status changes', async t => {
-  const origin = await startFixture(t, { ANDROID_CHANNELS_FIXTURE: '1', ANDROID_WORK_FIXTURE: '1' })
+async function accountFixture(t, scheduled = false) {
+  const origin = await startFixture(t, {
+    ANDROID_CHANNELS_FIXTURE: '1', ANDROID_WORK_FIXTURE: '1', ANDROID_WORK_SCHEDULED_STATUS: scheduled ? '1' : '0',
+  })
   const headers = { authorization: 'Bearer connected-mail-e2e-token', 'content-type': 'application/json' }
-  const api = async (path, method = 'GET', body) => {
+  return async (path, method = 'GET', body) => {
     const response = await fetch(origin + '/api/v1/identity/' + path, { method, headers, body: JSON.stringify(body) })
     assert.equal(response.status, 200)
     return (await response.json()).data
   }
+}
+
+test('returning Account reads back manual availability and status changes', async t => {
+  const api = await accountFixture(t)
   await api('presence/me', 'PUT', { state: 'away' })
   assert.equal((await api('presence')).users[0].state, 'away')
   const [item] = await api('statuses')
+  assert.equal(item.isActive, false)
   await api('statuses/' + item.id + '/activate', 'POST', {})
-  assert.equal((await api('statuses'))[0].activeNow, true)
+  const [chosen] = await api('statuses')
+  assert.equal(chosen.activeNow, true)
+  assert.equal(chosen.isActive, true)
   await api('statuses/active', 'DELETE')
   assert.equal((await api('presence')).users[0].statusId, null)
+})
+
+test('clearing a manual choice leaves the scheduled status visible', async t => {
+  const api = await accountFixture(t, true)
+  const [scheduled] = await api('statuses')
+  assert.equal(scheduled.isActive, false)
+  assert.equal(scheduled.activeNow, true)
+  await api('statuses/' + scheduled.id + '/activate', 'POST', {})
+  assert.equal((await api('statuses'))[0].isActive, true)
+  await api('statuses/active', 'DELETE')
+  assert.deepEqual((await api('statuses'))[0], scheduled)
+  assert.equal((await api('presence')).users[0].statusId, scheduled.id)
 })
 
 test('research presents persisted refusals and retains plans for viewers', async t => {

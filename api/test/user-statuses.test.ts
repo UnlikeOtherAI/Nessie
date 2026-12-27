@@ -6,6 +6,8 @@ import type { PrismaClient, UserStatusSchedule } from '@prisma/client'
 import { isScheduleActive } from '../src/services/user-status-schedules.js'
 import {
   createUserStatusSchedule,
+  getUserStatus,
+  listUserStatuses,
   resolveActiveStatus,
   setActiveUserStatus,
   UserStatusServiceError,
@@ -121,6 +123,41 @@ test('expired manual activation yields to a scheduled status', () => {
 
   assert.equal(resolveActiveStatus([manual, scheduled], now)?.id, scheduled.id)
   assert.equal(resolveActiveStatus([manual], now), null)
+})
+
+test('the status list, detail and presence agree when a manual choice overrides a schedule', async () => {
+  const scheduled = makeStatus({
+    schedules: [makeSchedule({ startsAt: new Date(0), endsAt: new Date('2100-01-01T00:00:00Z') })],
+  })
+  const manual = makeStatus({
+    id: '00000000-0000-4000-8000-000000000021', isActive: true, label: 'Holiday',
+  })
+  const owner = { organizationId: manual.organizationId, userId: manual.userId }
+  const prisma = { userStatus: {
+    findFirst: async () => scheduled,
+    findMany: async ({ where }: { where: typeof owner & { id?: { not: string } } }) => {
+      assert.equal(where.userId, owner.userId)
+      assert.equal(where.organizationId, owner.organizationId)
+      return [scheduled, manual].filter(row => row.id !== where.id?.not)
+    },
+  } } as unknown as PrismaClient
+  const selected = async () => (await listUserStatuses(prisma, owner)).filter(row => row.activeNow)
+  assert.deepEqual((await selected()).map(row => row.id), [manual.id])
+  assert.equal((await getUserStatus(prisma, owner, scheduled.id)).activeNow, false)
+  manual.manualExpiresAt = new Date(0)
+  assert.deepEqual((await selected()).map(row => row.id), [scheduled.id])
+  const detail = await getUserStatus(prisma, owner, scheduled.id)
+  assert.equal(detail.activeNow, true)
+  assert.equal(detail.isActive, false)
+  assert.equal(resolveActiveStatus([manual, scheduled])?.id, detail.id)
+})
+
+test('overlapping schedules select the first status in creation order regardless of read order', () => {
+  const schedules = [makeSchedule({ startsAt: now, endsAt: now })]
+  const older = makeStatus({ schedules, createdAt: new Date(0) })
+  const newer = makeStatus({ id: '00000000-0000-4000-8000-000000000021', schedules })
+  assert.equal(resolveActiveStatus([newer, older], now)?.id, older.id)
+  assert.equal(resolveActiveStatus([older, newer], now)?.id, older.id)
 })
 
 test('manual activation stores the configured automatic clear time', async () => {

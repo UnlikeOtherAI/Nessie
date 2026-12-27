@@ -231,7 +231,7 @@
         "For en almindelig en, tryk på <strong>I møde</strong>, <strong>Syg</strong> eller <strong>Ferie</strong> ved siden af <strong>Hurtigtilføj</strong>. Hvis du allerede har gemt denne status, slår Nessie den til. Hvis listen ikke indlæses, skal du først vælge <strong>Prøv igen</strong>.",
         "For din egen, tryk på <strong>Ny status</strong>, vælg et <strong>Ikon</strong>, skriv en <strong>Etiket</strong> og tryk på <strong>Tilføj status</strong>.",
         "På statusens side vælger du <strong>Ryd automatisk</strong>: <strong>Aldrig</strong>, eller et tidspunkt fra 15 minutter til 24 timer. En ny status er sat til at blive ryddet efter 1 time.",
-        "Slå <strong>Aktiv</strong> til for at vise den."
+        "Slå <strong>Manuel aktivering</strong> til på nettet. Dit valg går forud for tidsplanen, indtil du slår det fra, eller det udløber."
       ],
       "after": [
         "Kun én status kan være slået til ad gangen. Dine statusser står også i kontomenuen: vælg en for at vise den, eller brug <strong>Ryd status</strong> for at fjerne den."

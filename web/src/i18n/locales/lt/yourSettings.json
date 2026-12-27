@@ -231,7 +231,7 @@
         "Dažnai naudojamai būsenai paspauskite <strong>Susitikime</strong>, <strong>Serga</strong> ar <strong>Atostogos</strong> šalia <strong>Greitas pridėjimas</strong>. Jei šią būseną jau išsaugojote, „Nessie“ ją įjungia. Jei sąrašas neįkeliamas, pirmiausia pasirinkite <strong>Bandyti dar kartą</strong>.",
         "Savo būsenai paspauskite <strong>Nauja būsena</strong>, pasirinkite <strong>Piktogramą</strong>, įrašykite <strong>Etiketę</strong> ir paspauskite <strong>Pridėti būseną</strong>.",
         "Būsenos puslapyje pasirinkite <strong>Išvalyti automatiškai</strong>: <strong>Niekada</strong> arba laiką nuo 15 minučių iki 24 valandų. Nauja būsena nustatoma išsivalyti po 1 valandos.",
-        "Įjunkite <strong>Aktyvi</strong>, kad ją rodytumėte."
+        "Žiniatinklyje įjunkite <strong>Rankinį aktyvinimą</strong>. Jūsų pasirinkimas turi pirmenybę prieš tvarkaraštį, kol jį atšauksite arba baigsis jo galiojimas."
       ],
       "after": [
         "Vienu metu galima įjungti tik vieną būseną. Jūsų būsenos taip pat išvardytos paskyros meniu: pasirinkite vieną, kad ją rodytumėte, arba naudokite <strong>Išvalyti būseną</strong>, kad ją pašalintumėte."

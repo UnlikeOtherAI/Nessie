@@ -426,7 +426,7 @@
     "presetVacation": "Urlaub",
     "activate": "Aktivieren",
     "cancel": "Abbrechen",
-    "activeManual": "Nur manuell aktiviert",
+    "activeManual": "Manuelle Aktivierung",
     "manualOnly": "Nur manuelle Aktivierung",
     "clearAutomatically": "Automatisch beenden",
     "clearNever": "Nie",

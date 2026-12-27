@@ -231,7 +231,7 @@
         "Pro běžný stav stiskněte u <strong>Rychle přidat</strong> tlačítko <strong>Na schůzce</strong>, <strong>Nemocný</strong> nebo <strong>Dovolená</strong>. Pokud už máte tento stav uložený, Nessie ho zapne. Když se seznam nenačte, zvolte nejdřív <strong>Zkusit znovu</strong>.",
         "Pro vlastní stav stiskněte <strong>Nový stav</strong>, zvolte <strong>Ikona</strong>, napište <strong>Popisek</strong> a stiskněte <strong>Přidat stav</strong>.",
         "Na stránce stavu zvolte <strong>Zrušit automaticky</strong>: <strong>Nikdy</strong>, nebo čas od 15 minut do 24 hodin. Nový stav se nastaví na zrušení po 1 hodině.",
-        "Zapněte <strong>Aktivní</strong>, aby se zobrazil."
+        "Na webu zvolte <strong>Ruční zapnutí</strong>. Ručně vybraný stav má přednost před plánem, dokud ho nevypnete nebo nevyprší jeho platnost."
       ],
       "after": [
         "Najednou může být zapnutý jen jeden stav. Vaše stavy jsou také uvedeny v nabídce účtu: vyberte jeden, aby se zobrazil, nebo použijte <strong>Vymazat stav</strong> a odeberte ho."

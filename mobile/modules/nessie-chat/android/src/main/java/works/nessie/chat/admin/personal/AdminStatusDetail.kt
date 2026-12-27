@@ -54,23 +54,23 @@ private fun AdminStatusContent(
     var editing by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
     val path = "$ADMIN_STATUSES_PATH/${segment(status.id)}"
-    val active = status.optBoolean("activeNow")
+    val manual = status.optBoolean("isActive")
     val saveFailed = session.adminText("settings.statuses.saveFailed")
 
     NessieSection {
         NessieListRow(
             adminStatusTitle(status),
-            subtitle = if (active) session.adminText("settings.statuses.currentlyVisible")
+            subtitle = if (status.optBoolean("activeNow")) session.adminText("settings.statuses.currentlyVisible")
             else session.adminText("settings.statuses.notCurrentlyVisible"),
             accessory = NessieRowAccessory.Chevron, onClick = { editing = true })
     }
     AdminPersonalButtons {
         NessieButton(
-            if (active) session.adminText("settings.statuses.clearActive")
+            if (manual) session.adminText("settings.statuses.clearActive")
             else session.adminText("settings.statuses.activate"),
             {
                 actions.adminSave(session, "active", saveFailed) {
-                    if (active) session.delete("$ADMIN_STATUSES_PATH/active")
+                    if (manual) session.delete("$ADMIN_STATUSES_PATH/active")
                     else session.post("$path/activate")
                     session.refreshSession()
                 }

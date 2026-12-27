@@ -231,7 +231,7 @@
         "Pour un statut courant, appuyez sur <strong>En réunion</strong>, <strong>Malade</strong> ou <strong>En congé</strong> à côté de <strong>Ajout rapide</strong>. Si vous avez déjà enregistré ce statut, Nessie l’active. Si la liste ne se charge pas, choisissez d’abord <strong>Réessayer</strong>.",
         "Pour un statut à vous, appuyez sur <strong>Nouveau statut</strong>, choisissez une <strong>Icône</strong>, saisissez un <strong>Libellé</strong> et appuyez sur <strong>Ajouter un statut</strong>.",
         "Sur la page du statut, choisissez <strong>Désactiver automatiquement</strong> : <strong>Jamais</strong>, ou une durée de 15 minutes à 24 heures. Un nouveau statut est réglé pour se désactiver au bout d’une heure.",
-        "Activez <strong>Active</strong> pour l’afficher."
+        "Sur le Web, activez <strong>Activation manuelle</strong>. Votre choix prime sur la programmation jusqu’à ce que vous l’annuliez ou qu’il expire."
       ],
       "after": [
         "Un seul statut peut être activé à la fois. Vos statuts figurent aussi dans le menu de votre compte : sélectionnez-en un pour l’afficher, ou utilisez <strong>Effacer le statut</strong> pour le retirer."

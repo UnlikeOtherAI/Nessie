@@ -157,7 +157,7 @@ struct ChatAccountMenu: View {
             Button {
               Task {
                 do {
-                  if status["activeNow"].yes {
+                  if status["isActive"].yes {
                     try await api.get("/api/v1/identity/statuses/active", "DELETE")
                   } else {
                     try await api.get("/api/v1/identity/statuses/" + status.id + "/activate", "POST", [:])
@@ -172,6 +172,7 @@ struct ChatAccountMenu: View {
                 if status["activeNow"].yes { Image(systemName: "checkmark") }
               }
             }
+            .disabled(status["activeNow"].yes && !status["isActive"].yes)
           }
           Picker(
             L("Language"),

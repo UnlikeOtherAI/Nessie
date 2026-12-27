@@ -231,7 +231,7 @@
         "Fyrir algenga stöðu, ýttu á <strong>Á fundi</strong>, <strong>Veikur</strong> eða <strong>Í fríi</strong> við hliðina á <strong>Fljótleg viðbót</strong>. Ef þú hefur þegar vistað þessa stöðu kveikir Nessie á henni. Ef listinn hleðst ekki skaltu fyrst velja <strong>Retry</strong>.",
         "Fyrir þína eigin, ýttu á <strong>Ný staða</strong>, veldu <strong>Tákn</strong>, skrifaðu <strong>Merkimiða</strong> og ýttu á <strong>Bæta við stöðu</strong>.",
         "Á síðu stöðunnar, veldu <strong>Hreinsa sjálfkrafa</strong>: <strong>Aldrei</strong>, eða tíma frá 15 mínútum upp í 24 klukkustundir. Ný staða er stillt á að hreinsast eftir 1 klukkustund.",
-        "Kveiktu á <strong>Virk</strong> til að sýna hana."
+        "Kveiktu á <strong>Handvirkri virkjun</strong> á vefnum. Valið þitt hefur forgang fram yfir áætlunina þar til þú afturkallar það eða það rennur út."
       ],
       "after": [
         "Aðeins ein staða getur verið kveikt í einu. Stöðurnar þínar eru líka á listanum í reikningsvalmyndinni: veldu eina til að sýna hana, eða notaðu <strong>Hreinsa stöðu</strong> til að fjarlægja hana."
