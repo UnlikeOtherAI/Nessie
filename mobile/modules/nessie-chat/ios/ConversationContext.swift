@@ -12,6 +12,7 @@ struct ConversationCall: Hashable {
   let id: String
   let status: String
   let meetingURL: String?
+  let startedByID: String
   let startedBy: String
   let provider: String
   let invites: [Invite]
@@ -21,11 +22,18 @@ struct ConversationCall: Hashable {
     id = value.id
     status = value["status"].text
     meetingURL = value["meetingUri"].text.isEmpty ? nil : value["meetingUri"].text
+    startedByID = value["startedById"].text
     startedBy = value["startedByDisplayName"].text
     provider = value["provider"].text
     invites = value["invites"].items.map {
       Invite(id: $0["userId"].text, name: $0["displayName"].text, state: $0["state"].text)
     }
+  }
+
+  func canFinish(viewerID: String) -> Bool {
+    guard !viewerID.isEmpty else { return false }
+    return startedByID == viewerID
+      || (status == "active" && invites.contains { $0.id == viewerID && $0.state == "accepted" })
   }
 
   /// A product's own name is the same in every language.

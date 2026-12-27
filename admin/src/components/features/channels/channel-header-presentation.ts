@@ -4,7 +4,7 @@ import {
   isGlobalAgentChannel,
   isUserDmChannel,
 } from '../../../facades/personal-assistant/channel-kinds'
-import type { AgentRecord, ChannelRecord, UserRecord } from '../../../lib/api-client'
+import type { AgentRecord, CallRecord, ChannelRecord, UserRecord } from '../../../lib/api-client'
 import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import { isSelfConversation } from './tool-rail/chat-tools'
 
@@ -118,7 +118,6 @@ export const channelCallHeaderAction = ({
   activeCall,
   activeChannel,
   callEligible,
-  callMeetingUri,
   callStarting,
   isExternalAgentConversation,
   isPersonalAssistantConversation,
@@ -128,10 +127,9 @@ export const channelCallHeaderAction = ({
   voiceCallActive,
   voiceCallSupported,
 }: {
-  activeCall: boolean
+  activeCall: CallRecord | null | undefined
   activeChannel: Pick<ChannelRecord, 'dmUserId' | 'isGroupDm' | 'systemChannelType' | 'type'> | null
   callEligible: boolean
-  callMeetingUri: string | null | undefined
   callStarting: boolean
   isExternalAgentConversation: boolean
   isPersonalAssistantConversation: boolean
@@ -146,6 +144,21 @@ export const channelCallHeaderAction = ({
     return null
   }
 
+  // A meeting link alone gives the caller no way to return to Cancel or End
+  // after closing the dialog. The banner always keeps the direct Join link.
+  if (activeCall && !voiceCallSupported) {
+    const base = {
+      compact: true, icon: 'phone', id: 'call', label: t('incomingCall.join'), priority: 50, selected: true,
+    } as const
+    const caller = activeCall.startedById === viewerUserId
+    const accepted = activeCall.status === 'active' && activeCall.invites.some(
+      invite => invite.userId === viewerUserId && invite.state === 'accepted',
+    )
+    if (caller || accepted) return { ...base, onSelect: onCallButton }
+    if (!activeCall.meetingUri) return { ...base, disabled: true, onSelect: onCallButton }
+    return { ...base, kind: 'link', href: activeCall.meetingUri, rel: 'noopener noreferrer', target: '_blank' }
+  }
+
   // A voice call is with the conversation's agent, which is only "your
   // assistant" in the Personal Assistant's own conversation.
   const callLabel = voiceCallSupported
@@ -155,9 +168,7 @@ export const channelCallHeaderAction = ({
     : callStarting
       ? t('header.startingCall')
       : callEligible
-        ? activeCall
-          ? t('incomingCall.join')
-          : t('header.startCall')
+        ? t('header.startCall')
         : isAgentOnlyConversation({
             activeChannel,
             isExternalAgentConversation,
@@ -166,31 +177,14 @@ export const channelCallHeaderAction = ({
           ? t('header.humanCallsOnly')
           : t('header.callNeedsMembers')
 
-  if (activeCall && callMeetingUri && !voiceCallSupported) {
-    return {
-      compact: true,
-      href: callMeetingUri,
-      icon: 'phone',
-      id: 'call',
-      kind: 'link',
-      label: callLabel,
-      priority: 50,
-      rel: 'noopener noreferrer',
-      selected: true,
-      target: '_blank',
-    } satisfies PageHeaderAction
-  }
-
   return {
     compact: true,
-    disabled: voiceCallSupported
-      ? false
-      : !callEligible || activeCall || callStarting,
+    disabled: !voiceCallSupported && (!callEligible || callStarting),
     icon: 'phone',
     id: 'call',
     label: callLabel,
     onSelect: onCallButton,
     priority: 50,
-    selected: voiceCallSupported ? voiceCallActive : activeCall,
+    selected: voiceCallSupported && voiceCallActive,
   } satisfies PageHeaderAction
 }

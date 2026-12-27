@@ -142,7 +142,7 @@ try {
       await dialog.getByRole('alert').waitFor()
       await dialog.getByRole('button', { name: 'Close', exact: true }).last().click()
       await page.getByRole('link', { name: 'Join', exact: true }).waitFor()
-      await page.getByRole('button', { name: 'Call details' }).click()
+      await page.getByRole('button', { name: 'Join call', exact: true }).click()
       await dialog.waitFor()
       assert.equal(await dialog.getByRole('alert').count(), 0)
       await finish.click()
@@ -150,6 +150,15 @@ try {
       await start.waitFor({ timeout: 3000 })
       assert.equal(await page.getByRole('link', { name: 'Join', exact: true }).count(), 0)
     }
+    await page.goto(`${adminUrl}/e2e/calls/index.html?scenario=start-accepted`)
+    await page.getByRole('button', { name: 'Join call', exact: true }).click()
+    await dialog.getByRole('button', { name: 'End call', exact: true }).waitFor()
+    assert.equal(context.pages().length, 1, 'opening call controls should not launch the meeting')
+    await page.goto(`${adminUrl}/e2e/calls/index.html?scenario=start-declined`)
+    const join = page.getByRole('link', { name: 'Join call', exact: true })
+    await join.waitFor()
+    assert.equal(await join.getAttribute('href'), 'https://meet.example/room')
+    assert.equal(await dialog.count(), 0)
     for (const [mode, text, path] of [
       ['start-google', 'More than one Google account is connected.', '/settings/accounts'],
       ['start-teams', 'Microsoft Teams could not create a link.', '/admin/apps/integrations/microsoft-365'],

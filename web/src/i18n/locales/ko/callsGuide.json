@@ -28,7 +28,7 @@
     ],
     "items": [
       "<strong>응답</strong>에는 각 사람이 <strong>응답 대기 중</strong>, <strong>수락됨</strong>, <strong>거절됨</strong>, <strong>부재중</strong> 또는 <strong>취소됨</strong>으로 표시됩니다.",
-      "<strong>통화 취소</strong>는 아무도 참가하기 전에 울리는 전화를 멈춥니다. <strong>통화 종료</strong>는 진행 중인 통화를 끝냅니다. 창만 닫으면 통화는 계속됩니다.",
+      "<strong>통화 취소</strong>는 아무도 참가하기 전에 울리는 전화를 멈춥니다. <strong>통화 종료</strong>는 진행 중인 통화를 끝냅니다. 창만 닫으면 통화는 계속됩니다. 통화를 시작하거나 수락했다면 채팅 상단의 통화 버튼을 눌러 통화 메뉴를 다시 열 수 있습니다.",
       "채널에는 한 번에 통화가 하나만 있습니다. 이미 통화가 진행 중이면 <strong>통화가 이미 진행 중입니다</strong>가 표시되고 <strong>진행 중인 통화 참가</strong>를 제안합니다."
     ]
   },

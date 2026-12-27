@@ -52,7 +52,7 @@ const Fixture = () => {
   const reminders = useConversationReminders(threadId)
   return <main className="min-h-screen bg-[color:var(--main)] text-[color:var(--tx)]">
     <ChannelHeader
-      activeCall={false} activeChannel={channel} boundAgents={[]} callEligible={false} callMeetingUri={null}
+      activeCall={null} activeChannel={channel} boundAgents={[]} callEligible={false}
       callStarting={false} channelUsers={[]} chatToolAgents={[]} hideConversations={true}
       conversation={{ eyebrow: 'Private conversation', title: 'Report chat' }} conversationRename={null}
       conversationAgent={null} onOpenRoute={() => undefined}

@@ -136,11 +136,10 @@ const Board = ({ theme }: { theme: string }) => {
       {theme === 'sandstone' ? (
         <div data-testid="channel-header-real">
           <ChannelHeader
-            activeCall={false}
+            activeCall={null}
             activeChannel={null}
             boundAgents={[{ id: 'agent-1' } as AgentRecord]}
             callEligible={false}
-            callMeetingUri={null}
             callStarting={false}
             channelUsers={[]}
             chatToolAgents={[]}

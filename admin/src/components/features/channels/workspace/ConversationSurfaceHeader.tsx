@@ -21,12 +21,11 @@ export const ConversationSurfaceHeader = ({ conversationMove, surface }: {
     }),
   )
   return <ChannelHeader
-    activeCall={Boolean(surface.activeCall)}
+    activeCall={surface.activeCall}
     activeChannel={surface.activeChannel}
     hideConversations={surface.activeChannel?.type === 'dm'}
     boundAgents={surface.boundAgents}
     callEligible={surface.callEligible}
-    callMeetingUri={surface.activeCall?.meetingUri}
     callStarting={surface.callStarting}
     voiceCallActive={surface.voiceCallActive}
     voiceCallSupported={surface.voiceCallSupported}

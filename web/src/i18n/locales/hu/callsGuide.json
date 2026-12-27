@@ -28,7 +28,7 @@
     ],
     "items": [
       "A <strong>Válaszok</strong> mindenkit megmutat: <strong>Válaszra vár</strong>, <strong>Elfogadva</strong>, <strong>Elutasítva</strong>, <strong>Nem fogadott</strong> vagy <strong>Visszavonva</strong> állapotban.",
-      "A <strong>Hívás visszavonása</strong> leállítja a csengetést, mielőtt bárki csatlakozna. A <strong>Hívás befejezése</strong> a folyamatban lévő hívást fejezi be. Ha csak az ablakot zárod be, a hívás folytatódik.",
+      "A <strong>Hívás visszavonása</strong> leállítja a csengetést, mielőtt bárki csatlakozna. A <strong>Hívás befejezése</strong> a folyamatban lévő hívást fejezi be. Ha csak az ablakot zárod be, a hívás folytatódik. Ha te indítottad vagy fogadtad a hívást, a csevegés fejlécében lévő hívásgombbal újra megnyithatod a vezérlőket.",
       "Egy csatornában egyszerre csak egy hívás lehet. Ha már fut egy, a <strong>Hívás már folyamatban van</strong> üzenet a <strong>Meglévő híváshoz csatlakozás</strong> lehetőséget kínálja."
     ]
   },

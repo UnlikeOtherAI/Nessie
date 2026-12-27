@@ -28,7 +28,7 @@
     ],
     "items": [
       "<strong>Përgjigjet</strong> tregon secilin person si <strong>Duke pritur përgjigjen</strong>, <strong>Pranuar</strong>, <strong>Refuzuar</strong>, <strong>Humbur</strong> ose <strong>Anulua</strong>.",
-      "<strong>Anulo thirrjen</strong> ndalon zilen para se dikush të jetë bashkuar. <strong>Mbyll thirrjen</strong> mbyll një thirrje që është në zhvillim. Nëse mbyllni vetëm dritaren, telefonata vazhdon.",
+      "<strong>Anulo thirrjen</strong> ndalon zilen para se dikush të jetë bashkuar. <strong>Mbyll thirrjen</strong> mbyll një thirrje që është në zhvillim. Nëse mbyllni vetëm dritaren, telefonata vazhdon. Nëse e nisët ose e pranuat thirrjen, shtypni butonin e thirrjes në krye të bisedës për të hapur sërish komandat.",
       "Një kanal ka vetëm një thirrje në të njëjtën kohë. Nëse një tjetër po zhvillohet, <strong>Thirrja është tashmë në zhvillim</strong> ofron <strong>Bashkohu me thirrjen ekzistuese</strong>."
     ]
   },

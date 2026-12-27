@@ -54,7 +54,7 @@ export const useChannelCall = ({
     callerDialogCallId && activeCall?.id === callerDialogCallId ? activeCall : null
 
   const onCallButton = () => {
-    if (!callEligible || !activeChannel || startCall.isPending) return
+    if (!activeChannel || startCall.isPending) return
 
     // A refused end or cancel belongs to the previous dialog only.
     endCall.reset()
@@ -63,6 +63,7 @@ export const useChannelCall = ({
       setCallerDialogCallId(activeCall.id)
       return
     }
+    if (!callEligible) return
 
     const channelId = activeChannel.id
     startCall.mutate(channelId, {

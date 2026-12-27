@@ -28,9 +28,15 @@ that the next press retries Decline. The notification fixture also covers
 retrying Accept without opening a second tab and expiry without a live stream.
 To check caller controls, use `/e2e/calls/index.html?scenario=start-cancel`
 or `?scenario=start-end`. Start the synthetic call. The first Cancel or End
-fails. Close keeps Join available, and Call details should reopen without the
-old error. Repeat Cancel or End. Join must disappear before the delayed
+fails. Close keeps Join available. The header's Join call button must reopen
+the controls without the old error or a new tab. Repeat Cancel or End. Join must disappear before the delayed
 channel read completes. The default identity fixture has a permanent banner.
+
+Check `?scenario=start-accepted` and `?scenario=start-declined` without following
+any links. An invitee who accepted can reopen End call from the header. The
+declined invitee retains the web meeting link. On iOS and Android check that
+the same sheet shows End only for the caller or an accepted invitee, and
+offers Cancel during ringing only for the caller.
 
 For start failures, use `/e2e/calls/index.html?scenario=start-google`,
 `?scenario=start-teams` or `?scenario=start-offline`. Press Start a call.
