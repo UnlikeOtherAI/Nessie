@@ -115,19 +115,28 @@ const epicProofs = async ({ context, settled, shot, width }) => {
   )
 
   // Add ticket: this dialog steps to a new ticket of the epic, and back when it is made.
+  const budget = dialog.getByRole('spinbutton', { name: 'Budget' })
+  await budget.waitFor()
   await section.getByRole('button', { name: 'Add ticket' }).click()
   const create = page.getByRole('dialog', { name: 'New task' })
   await create.waitFor()
   await create.locator('[data-task-epic-field] [data-task-epic-value]').getByText('Payments revamp').waitFor()
   await create.getByRole('textbox', { name: 'Title' }).fill('Refund receipts')
   await settled(page)
+  assert.equal(await create.getByRole('spinbutton', { name: 'Budget' }).count(), 0,
+    'a new ticket cannot accept custom fields even with the project fields already cached')
   await page.screenshot({ path: shot(`47-epic-add-ticket-${width}.png`) })
   await create.getByRole('button', { name: 'Create task' }).click()
   const created = await waitForWrite(page, 'POST', '/api/v1/tasks')
   assert.equal(created.body.parentTaskId, EPIC, 'the new ticket is created in the epic')
+  assert.equal('fieldValues' in created.body, false)
+  assert.equal('columnId' in created.body, false)
   await section.getByText('Tickets in this epic · 11 of 31 done').waitFor()
   await section.getByRole('button', { name: 'Show more tickets' }).click()
   await section.getByText('Refund receipts').waitFor()
+  await budget.fill('125')
+  const saved = await waitForWrite(page, 'PATCH', `/api/v1/tasks/${EPIC}`)
+  assert.deepEqual(saved.body.fieldValues, { 'e4000000-0000-4000-8000-000000000001': 125 })
   await page.close()
 }
 

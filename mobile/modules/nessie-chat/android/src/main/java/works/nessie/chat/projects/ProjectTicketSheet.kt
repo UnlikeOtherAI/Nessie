@@ -225,11 +225,11 @@ private fun TicketSheetWords(
     }
     // The board's columns as the board page already read them, until the store has its own.
     val shown = store.columns.ifEmpty { columns }
-    if (shown.isNotEmpty()) {
+    if (!store.isCreate && shown.isNotEmpty()) {
         val current = held.obj("boardPlacement").text("columnId").ifEmpty { held.text("columnId") }
         val columnLabel = session.proj("taskFields.column")
         // A connected source's board takes only the states the ticket's own workflow allows.
-        val managed = if (store.taskId == null) "" else store.board?.text("managedSourceId").orEmpty()
+        val managed = store.board?.text("managedSourceId").orEmpty()
         val allowed = ticketTargets(shown, held, managed).map { it.id }.toSet()
         val help = if (managed.isEmpty()) "taskFields.columnHelp" else "linearBoards.moveHelp"
         NessiePageMargin {
@@ -276,7 +276,7 @@ private fun TicketSheetWords(
         TicketChoiceFields(store)
         TicketLabelField(store)
     }
-    TicketCustomFields(store)
+    if (!store.isCreate) TicketCustomFields(store)
 }
 
 /** What can be done with the ticket as a whole. */

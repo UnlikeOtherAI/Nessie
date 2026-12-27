@@ -89,8 +89,8 @@
     "title": "Skapa ett ärende",
     "steps": [
       "På tavlan väljer du <strong>Ny uppgift</strong>. Från någon annan plats använder du <strong>Skapa ny</strong> → <strong>Ärende</strong> och väljer projekt och tavla.",
-      "Skriv en <strong>Titel</strong>. Allt annat är valfritt: ett <strong>Utdrag</strong>, en <strong>Beskrivning</strong> (klistra in eller släpp bilder i den), <strong>Typ</strong>, <strong>Epic</strong>, <strong>Prioritet</strong>, <strong>Tilldelad</strong>, <strong>Deadline</strong>, <strong>Etiketter</strong> och eventuella egna fält.",
-      "Välj <strong>Skapa uppgift</strong>. Ärendet visas i tavlans första kolumn."
+      "Skriv en <strong>Titel</strong>. Allt annat är valfritt: ett <strong>Utdrag</strong>, en <strong>Beskrivning</strong> (klistra in eller släpp bilder i den), <strong>Typ</strong>, <strong>Epic</strong>, <strong>Prioritet</strong>, <strong>Tilldelad</strong>, <strong>Deadline</strong> och <strong>Etiketter</strong>.",
+      "Välj <strong>Skapa uppgift</strong>. Ärendet visas i tavlans första kolumn. Öppna ärendet för att fylla i egna fält eller flytta det till en annan kolumn."
     ],
     "after": [
       "Om du stänger dialogen innan du skapar ärendet sparas ditt utkast till nästa gång."

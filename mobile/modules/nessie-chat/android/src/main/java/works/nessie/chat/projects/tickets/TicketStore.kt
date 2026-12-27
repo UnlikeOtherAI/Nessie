@@ -163,10 +163,6 @@ internal class TicketStore(
         if (isCreate) {
             if (draft.length() == 0) draft = JSONObject().put("priority", "medium")
             readVocabulary()
-            // A new ticket starts in the board's first column; a kept draft may name one that is gone.
-            if (columns.none { it.id == held.text("columnId") }) {
-                columns.firstOrNull()?.id?.let { setDraft("columnId", it) }
-            }
             if (inEpic.isNotEmpty() && held.text("parentTaskId").isEmpty()) {
                 setDraft("parentTaskId", inEpic)
                 // The epic's own title, so the field names it.
@@ -258,7 +254,8 @@ internal class TicketStore(
         failures = failures - vocabulary
         val parts = coroutineScope {
             listOf(
-                async { read("$projectPath/boards", "boards") }, async { read("$projectPath/fields", "fields") },
+                async { read("$projectPath/boards", "boards") },
+                async { if (isCreate) null else read("$projectPath/fields", "fields") },
                 async { read("$projectPath/iterations", "iterations") },
                 async { read("/api/v1/tasks/assignees", "people") }, async { read("/api/v1/agents", "agents") },
             ).awaitAll()

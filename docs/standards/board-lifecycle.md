@@ -22,6 +22,15 @@ as column sources on both directory tabs. Cancelling clears the form and its
 validation state. The board removal journey covers reopening the dialog
 from Archived boards and choosing an active source on desktop and phone.
 
+## Ticket creation
+
+Web, iOS and Android only offer custom fields and column changes on a
+saved ticket. `CreateTicketInputSchema` accepts neither `fieldValues` nor
+`columnId`. The board places the new ticket in its first column. Opening
+the ticket allows custom field updates through the ticket PATCH and column
+changes through the move endpoint. This also applies to tickets added from
+an epic, even when its project field definitions are already cached.
+
 ## Paired board creation
 
 The Projects section exposes `nessie_board_create` to paired MCP clients.

@@ -62,8 +62,7 @@ type TaskDialogMetaProps = {
  * The ticket dialog's right column (`.task-dialog-meta`): where the ticket
  * goes, what an agent's work on it is doing, and the short fields a person
  * sets beside the description — priority, assignee, deadline, column, labels
- * and custom fields. Every value is the dialog's draft, saved with its one
- * explicit Save.
+ * and custom fields. Column moves and custom fields require a saved ticket.
  */
 export const TaskDialogMeta = ({
   archived,
@@ -88,7 +87,9 @@ export const TaskDialogMeta = ({
   const openRoute = useOpenRoute()
   const teamInterface = useTeamInterface()
   const [assigneeOpened, setAssigneeOpened] = useState(false)
-  const { data: fieldDefinitions = [] } = useTaskFields(fieldsProjectId ?? undefined)
+  // Only an existing ticket can store custom fields. A create would discard them.
+  const fields = useTaskFields(isEdit && fieldsProjectId ? fieldsProjectId : undefined)
+  const fieldDefinitions = isEdit && !fields.isPlaceholderData ? fields.data ?? [] : []
   const { assignee, due, fieldValues, labelIds, parentTaskId, priority, typeId } = draft
   const delegatedOwner = task?.assigneeDelegated && assignee?.kind === 'user' && assignee.id === task.assigneeUserId
     ? { name: task.assigneeName } : null

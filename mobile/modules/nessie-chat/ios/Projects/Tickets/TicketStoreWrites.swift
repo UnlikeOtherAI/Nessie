@@ -75,8 +75,6 @@ extension TicketStore {
   /// What the sheet's choices put on a new ticket.
   private func mergeDraft(into body: inout [String: Any]) {
     let value = held
-    let column = value["columnId"].text
-    if !column.isEmpty { body["columnId"] = column }
     for key in ["purpose", "typeId", "parentTaskId", "iterationId"] where !value[key].text.isEmpty {
       body[key] = value[key].text
     }
@@ -90,18 +88,6 @@ extension TicketStore {
     case .agent(let id): body["assigneeAgentId"] = id
     }
     if !value["dueDate"].text.isEmpty { body["dueDate"] = value["dueDate"].text }
-    let custom = fieldValues(of: value["fieldValues"])
-    if !custom.isEmpty { body["fieldValues"] = custom }
-  }
-
-  /// A custom field's values without the ones that are empty, keyed as the server keeps them.
-  private func fieldValues(of value: ChatValue) -> [String: Any] {
-    guard case .object(let held) = value else { return [:] }
-    var kept: [String: Any] = [:]
-    for (key, field) in held where field != .null && !(field == .string("") || field == .array([])) {
-      kept[key] = field.ticketsAny
-    }
-    return kept
   }
 
   func setType(_ id: String?) async {
@@ -188,15 +174,7 @@ extension TicketStore {
 
   /// `nil` clears the field.
   func setField(_ fieldID: String, to value: ChatValue?) async {
-    if isCreate {
-      guard case .object(var held) = draft["fieldValues"] else {
-        setDraft("fieldValues", .object([fieldID: value ?? .null]))
-        return
-      }
-      held[fieldID] = value ?? .null
-      setDraft("fieldValues", .object(held))
-      return
-    }
+    guard !isCreate else { return }
     if task["fieldValues"][fieldID] == (value ?? .null) { return }
     await patch(["fieldValues": [fieldID: value?.ticketsAny ?? NSNull()]],
                 fallback: ticketsText("taskDialog.unknownError"))
@@ -229,7 +207,7 @@ extension TicketStore {
 
   /// A column on the ticket's board. `position` is the place in that column; nil puts it last.
   func move(to columnID: String, position: Int? = nil) async {
-    if isCreate { setDraft("columnId", .string(columnID)); return }
+    guard !isCreate else { return }
     let placed = task["boardPlacement"]["columnId"].text
     let current = placed.isEmpty ? task["columnId"].text : placed
     guard columnID != current || position != nil else { return }

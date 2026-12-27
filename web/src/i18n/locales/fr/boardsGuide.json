@@ -89,8 +89,8 @@
     "title": "Créer un ticket",
     "steps": [
       "Sur le tableau, choisissez <strong>Nouvelle tâche</strong>. Depuis un autre endroit, utilisez <strong>Créer</strong> → <strong>Ticket</strong>, puis choisissez le projet et le tableau.",
-      "Saisissez un <strong>Titre</strong>. Tout le reste est facultatif : un <strong>Extrait</strong>, une <strong>Description</strong> (collez ou déposez-y des images), le <strong>Type</strong>, l’<strong>Epic</strong>, la <strong>Priorité</strong>, l’<strong>Assigné</strong>, l’<strong>Échéance</strong>, les <strong>Libellés</strong> et les champs personnalisés éventuels.",
-      "Choisissez <strong>Créer la tâche</strong>. Le ticket apparaît dans la première colonne du tableau."
+      "Saisissez un <strong>Titre</strong>. Tout le reste est facultatif : un <strong>Extrait</strong>, une <strong>Description</strong> (collez ou déposez-y des images), le <strong>Type</strong>, l’<strong>Epic</strong>, la <strong>Priorité</strong>, l’<strong>Assigné</strong>, l’<strong>Échéance</strong> et les <strong>Libellés</strong>.",
+      "Choisissez <strong>Créer la tâche</strong>. Le ticket apparaît dans la première colonne du tableau. Ouvrez le ticket pour remplir les champs personnalisés ou le déplacer vers une autre colonne."
     ],
     "after": [
       "Si vous fermez la fenêtre avant de créer le ticket, votre brouillon est conservé pour la prochaine fois."
