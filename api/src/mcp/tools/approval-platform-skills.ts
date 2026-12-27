@@ -1,10 +1,13 @@
 import { canUseTeamSection } from '@nessie/db'
 import { checkPlatformSkill, draftPlatformSkillSnapshot, getPlatformSkillReview, PlatformSkillError,
-  publishPlatformSkill, updatePlatformSkillPage } from '@nessie/knowledge'
+  readPlatformSkillReleasePage, updatePlatformSkillPage } from '@nessie/knowledge'
 import { CatalogContentReviewError } from '@nessie/runtime'
 import { CreatePlatformSkillSchema, CreatePlatformSkillPageSchema } from '@nessie/schemas'
 import type { AgentAccessScope, Prisma } from '@prisma/client'
 import { z } from 'zod'
+import { TooManyPendingApprovalsError } from '@nessie/team-admin'
+import { publicationPins } from '../../services/platform-skill-publication.js'
+import { requestSkillPublication } from './approval-platform-skill-request.js'
 import { lockPairedApprovalActor, PairedApprovalAuthorityError } from '../../services/mcp-agent/approval-authority.js'
 import { recheckAgentTeamAccess } from '../../services/mcp-agent/agent-write-access.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
@@ -20,15 +23,15 @@ export const skillApprovalScopes: [string, AgentAccessScope[]][] = [
 const uuid = z.string().uuid()
 const revision = z.number().int().nonnegative()
 const read = z.object({ slug: CreatePlatformSkillSchema.shape.slug, path: z.string().min(1).max(500).optional(),
-  offset: z.number().int().min(0).max(200_000).optional(), expectedRevision: revision.optional() }).strict()
+  offset: z.number().int().min(0).max(200_000).optional(), expectedRevision: revision.optional(),
+  expectedDigest: z.string().regex(/^[0-9a-f]{64}$/).optional(), view: z.enum(['draft', 'published']).optional(),
+  releaseId: uuid.optional(), versionId: uuid.optional() }).strict()
 const write = z.object({ skillId: uuid, revision, change: z.discriminatedUnion('action', [
   z.object({ action: z.literal('save'), pageId: uuid, pageRevision: revision,
     body: CreatePlatformSkillPageSchema.shape.body.unwrap(),
     changeComment: CreatePlatformSkillPageSchema.shape.changeComment }).strict(),
   z.object({ action: z.literal('check') }).strict(),
 ]) }).strict()
-const decision = z.object({ skillId: uuid, revision, digest: z.string().regex(/^[0-9a-f]{64}$/),
-  reviewId: uuid, publishedReleaseId: uuid.nullable() }).strict()
 
 type Tx = Prisma.TransactionClient
 const deny = () => new PlatformSkillError(403, 'Platform superuser access in Admin is required.')
@@ -48,20 +51,34 @@ async function readSkill(context: McpToolContext, raw: Record<string, unknown>) 
   const input = read.parse(raw)
   return context.prisma.$transaction(async tx => {
     await admit(context, false)(tx)
-    const row = await tx.platformSkill.findUnique({ where: { slug: input.slug }, select: { id: true } })
+    const row = await tx.platformSkill.findUnique({ where: { slug: input.slug },
+      select: { id: true, publishedReleaseId: true } })
     if (!row) throw new PlatformSkillError(404, 'Skill not found.')
-    const { skill, pages } = await draftPlatformSkillSnapshot(tx, row.id)
-    if ((input.offset && input.expectedRevision === undefined)
-      || input.expectedRevision !== undefined && input.expectedRevision !== skill.revision) {
-      throw new PlatformSkillError(409, 'Read the current revision before continuing.')
+    if (input.view === 'published') {
+      if (input.expectedRevision !== undefined || input.expectedDigest !== undefined
+        || (input.offset && (!input.releaseId || !input.versionId))
+        || (input.releaseId && input.releaseId !== row.publishedReleaseId)) {
+        throw new PlatformSkillError(409, 'Start again with the current published release and document.')
+      }
+      const page = await readPlatformSkillReleasePage(tx, { skillId: row.id, path: input.path,
+        releaseId: input.releaseId, offset: input.offset, versionId: input.versionId })
+      const { bundle, ...document } = page
+      return { view: 'published', skillId: row.id, slug: input.slug, name: page.name, ...bundle,
+        publishedReleaseId: page.releaseId, page: document }
     }
+    const { skill, pages } = await draftPlatformSkillSnapshot(tx, row.id)
     const status = await getPlatformSkillReview(tx, row.id)
+    if (input.releaseId || input.versionId || (input.offset && (!input.expectedDigest
+      || input.expectedRevision === undefined)) || input.expectedRevision !== undefined
+      && input.expectedRevision !== skill.revision || input.expectedDigest && input.expectedDigest !== status.digest) {
+      throw new PlatformSkillError(409, 'Read the current draft revision and digest before continuing.')
+    }
     const page = pages.find(p => p.path === (input.path ?? 'SKILL.md'))
     if (!page && input.path) throw new PlatformSkillError(404, 'Skill document not found.')
     const body = page?.versions[0]?.body ?? ''
     const start = input.offset ?? 0
     const end = start + 12_000
-    return { skillId: row.id, slug: skill.slug, name: skill.name, description: skill.description,
+    return { view: 'draft', skillId: row.id, slug: skill.slug, name: skill.name, description: skill.description,
       category: skill.category.name, origin: skill.origin, source: skill.source, revision: skill.revision,
       publishedReleaseId: skill.publishedReleaseId, hasUnpublishedChanges: status.hasUnpublishedChanges,
       digest: status.digest, reviewId: status.review?.id ?? null, check: status.review?.state ?? 'not_checked',
@@ -86,12 +103,8 @@ async function changeSkill(context: McpToolContext, raw: Record<string, unknown>
     publishedVersionId: saved.publishedVersionId, published: false }
 }
 
-async function publishSkill(context: McpToolContext, raw: Record<string, unknown>) {
-  const { skillId, revision, ...pins } = decision.parse(raw)
-  const result = await publishPlatformSkill(context.prisma, context.actorContext.actor.actorId, skillId, revision,
-    { ...pins, recheck: admit(context, true) })
-  return { skillId, published: true, publishedReleaseId: result.releaseId,
-    digest: pins.digest, reviewId: pins.reviewId }
+function publishSkill(context: McpToolContext, raw: Record<string, unknown>) {
+  return requestSkillPublication(context, raw, admit(context, true))
 }
 
 type WithPerson = (context: McpToolContext, name: string,
@@ -102,6 +115,9 @@ export function platformSkillApprovalTools(withPerson: WithPerson): McpToolDefin
     try {
       return await withPerson(context, name, current => handle(current, input))
     } catch (error) {
+      if (error instanceof TooManyPendingApprovalsError) {
+        return { status: 409, error: error.message, code: 'TOO_MANY_APPROVALS' }
+      }
       if (error instanceof PairedApprovalAuthorityError) return { status: 403, code: error.code, error: error.message }
       if (error instanceof PlatformSkillError || error instanceof CatalogContentReviewError) {
         return { status: error.status, code: 'PLATFORM_SKILL_REFUSED', error: error.message }
@@ -112,16 +128,18 @@ export function platformSkillApprovalTools(withPerson: WithPerson): McpToolDefin
   return [
     { name: get, title: 'Read a platform skill and its publication status', effect: 'read', openWorld: false,
       description: 'Platform superusers only. Read a bundle by slug, its live release, current revisions, pending edits '
-        + 'and check result. Read each path before publishing. Continue a long document with offset and expectedRevision.',
+        + 'and check result. For draft continuations include offset, expectedRevision and expectedDigest. '
+        + 'Use view published for live paths and Markdown. Continue with offset, releaseId and versionId.',
       inputSchema: read.shape, run: run(get, readSkill) },
     { name: edit, title: 'Edit or check a platform skill', effect: 'write', openWorld: true,
       description: 'Platform superusers only. Save one existing page in the current working copy, or request a content '
         + 'check of the entire bundle. Neither operation publishes. Read the skill again to see the current result.',
       inputSchema: write.shape, run: run(edit, changeSkill) },
-    { name: publish, title: 'Publish the reviewed platform skill', effect: 'write', openWorld: true,
-      description: 'Publish only when the person authorizes making this exact bundle available to all teams. Requires '
+    { name: publish, title: 'Request publication of the reviewed platform skill', effect: 'write', openWorld: true,
+      description: 'Ask the signed-in operator to publish the exact bundle for all teams. Approval in Nessie '
+        + 'publishes it. A pending request is not a release. Paired apps cannot confirm it. Requires '
         + 'a platform superuser, the current revision, prior release ID (null for first use), digest and clean review ID. '
         + 'Cannot override an unavailable check. Read back the release after publication.',
-      inputSchema: decision.shape, run: run(publish, publishSkill) },
+      inputSchema: publicationPins.shape, run: run(publish, publishSkill) },
   ]
 }

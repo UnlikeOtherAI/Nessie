@@ -31,6 +31,7 @@ export const APPROVAL_ACTIONS = {
   toolInvoke: 'tool.invoke',
   /** The named person reviews a protected request in the original coding session. */
   ticketCodingDecision: 'ticket.coding_decision',
+  platformSkillPublish: 'platform.skill.publish',
   /**
    * A run is parked on DeepCRM's `input_required` answer: a person confirms
    * or approves, and the continuation is re-issued once as that person.
@@ -131,7 +132,9 @@ export const isFinanceProposalApprovalAction = (action: string): action is Finan
 /** Cards and approval reads keep the existing action labels understood by installed clients. */
 export const approvalDisplayAction = (action: string): string => {
   if (action === APPROVAL_ACTIONS.knowledgePagePublishV2) return APPROVAL_ACTIONS.knowledgePagePublish
-  if (action === APPROVAL_ACTIONS.ticketCodingDecision) return APPROVAL_ACTIONS.toolInvoke
+  if (action === APPROVAL_ACTIONS.ticketCodingDecision || action === APPROVAL_ACTIONS.platformSkillPublish) {
+    return APPROVAL_ACTIONS.toolInvoke
+  }
   return action
 }
 
@@ -147,7 +150,7 @@ export const ApprovalActionSchema = z.enum(APPROVAL_ACTION_VALUES)
  * cases of the effect switch in `approval-effects.ts`.
  *
  * Every member of `APPROVAL_ACTIONS` belongs to exactly one of this set and
- * `EFFECT_FREE_APPROVAL_ACTIONS`, or completes inline through the owning Finance
+ * `EFFECT_FREE_APPROVAL_ACTIONS`, or completes inline through the owning approval
  * transaction. Adding an action means choosing which, and
  * the schemas test for this file pins the partition so the two cannot drift.
  */
@@ -169,6 +172,9 @@ export const APPROVAL_EFFECT_ACTIONS: readonly ApprovalAction[] = [
  * anything in neither set is unrecognised and fails loudly there.
  */
 export const EFFECT_FREE_APPROVAL_ACTIONS: readonly ApprovalAction[] = [APPROVAL_ACTIONS.ticketCodingDecision]
+
+/** The signed-in decision and publication commit together, without a background effect. */
+export const INLINE_APPROVAL_ACTIONS: readonly ApprovalAction[] = [APPROVAL_ACTIONS.platformSkillPublish]
 
 /** Recorded by delivery independently of the human decision and free-text resolution note. */
 export const DocumentPublicationOutcomeSchema = z.enum(['published', 'changed', 'denied', 'missing', 'review_required', 'processing', 'unknown'])

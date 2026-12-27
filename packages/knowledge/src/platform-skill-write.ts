@@ -183,60 +183,80 @@ type ReviewedPublication = {
   recheck: (tx: Tx) => Promise<void>
 }
 
-export const publishPlatformSkill = async (prisma: PrismaClient, actorId: string, skillId: string, revision: number,
-  decision?: ReviewedPublication) =>
-  prisma.$transaction(async (tx) => {
-    const skill = await lockSkill(tx, skillId)
-    await decision?.recheck(tx)
-    await assertOperator(tx, actorId)
-    if (decision && decision.publishedReleaseId !== skill.publishedReleaseId) {
-      throw new PlatformSkillError(409, 'The published release changed. Read this skill again.')
+async function publication(tx: Tx, actorId: string, skillId: string, revision: number,
+  decision?: ReviewedPublication) {
+  const skill = await lockSkill(tx, skillId)
+  await tx.$queryRaw`SELECT id FROM platform_skill_categories WHERE id = ${skill.categoryId}::uuid FOR SHARE`
+  await decision?.recheck(tx)
+  await assertOperator(tx, actorId)
+  if (decision && decision.publishedReleaseId !== skill.publishedReleaseId) {
+    throw new PlatformSkillError(409, 'The published release changed. Read this skill again.')
+  }
+  expectRevision(skill.revision, revision)
+  const pages = await tx.platformSkillPage.findMany({
+    where: { skillId, kind: 'document', status: { not: 'archived' } },
+    include: { versions: { orderBy: { versionNumber: 'desc' }, take: 1 } } })
+  if (!pages.some((page) => page.path === 'SKILL.md' && page.versions[0]?.body.trim())) {
+    throw new PlatformSkillError(409, 'A skill requires a nonempty root SKILL.md before publication')
+  }
+  validatePlatformSkillReferences(pages.map((page) => ({ path: page.path, body: page.versions[0]!.body })))
+  const { snapshot } = await draftPlatformSkillSnapshot(tx, skillId)
+  const digest = catalogContentDigest(snapshot)
+  const endorsed = skill.endorsedDigest === digest
+  // A paired editor cannot approve a failed or unavailable check. The person
+  // must choose the current clean review of the entire locked bundle.
+  if (decision) {
+    const latest = await tx.catalogContentReview.findFirst({ where: { subjectId: skillId,
+      subjectKind: 'skill_bundle', digest }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] })
+    if (digest !== decision.digest || latest?.id !== decision.reviewId || latest.state !== 'clean'
+      || !latest.completedAt || await tx.catalogContentReview.count({ where: { subjectId: skillId,
+        subjectKind: 'skill_bundle', digest, state: { in: ['blocked', 'oversized'] } } })) {
+      throw new PlatformSkillError(409, 'Read the current skill and its completed clean check before publishing.')
     }
-    expectRevision(skill.revision, revision)
-    const pages = await tx.platformSkillPage.findMany({
-      where: { skillId, kind: 'document', status: { not: 'archived' } },
-      include: { versions: { orderBy: { versionNumber: 'desc' }, take: 1 } } })
-    if (!pages.some((page) => page.path === 'SKILL.md' && page.versions[0]?.body.trim())) {
-      throw new PlatformSkillError(409, 'A skill requires a nonempty root SKILL.md before publication')
-    }
-    validatePlatformSkillReferences(pages.map((page) => ({ path: page.path, body: page.versions[0]!.body })))
-    const { snapshot } = await draftPlatformSkillSnapshot(tx, skillId)
-    const digest = catalogContentDigest(snapshot)
-    const endorsed = skill.endorsedDigest === digest
-    // A paired editor cannot approve a failed or unavailable check. The person
-    // must choose the current clean review of the entire locked bundle.
-    if (decision) {
-      const latest = await tx.catalogContentReview.findFirst({ where: { subjectId: skillId,
-        subjectKind: 'skill_bundle', digest }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] })
-      if (digest !== decision.digest || latest?.id !== decision.reviewId || latest.state !== 'clean'
-        || !latest.completedAt || await tx.catalogContentReview.count({ where: { subjectId: skillId,
-          subjectKind: 'skill_bundle', digest, state: { in: ['blocked', 'oversized'] } } })) {
-        throw new PlatformSkillError(409, 'Read the current skill and its completed clean check before publishing.')
-      }
-    }
-    const review = await requirePlatformSkillReview(tx, !decision && endorsed, {
-      subjectId: skillId, snapshot, reviewId: decision?.reviewId,
-    })
-    const documents = Object.fromEntries(pages.map((page) => [page.path,
-      { pageId: page.id, versionId: page.versions[0]!.id }]))
-    const release = await tx.platformSkillRelease.create({ data: {
-      skillId, name: skill.name, description: skill.description,
-      category: String(snapshot.metadata.category), documents,
-      origin: skill.origin, source: skill.source ?? Prisma.DbNull, reviewId: review.id,
-      endorsed,
-    } })
-    await tx.platformSkillVersion.updateMany({ where: { activeDraft: true, pageId: { in: pages.map(p => p.id) } },
-      data: { activeDraft: false } })
-    for (const page of pages) await tx.platformSkillPage.update({ where: { id: page.id }, data: {
-      publishedVersionId: page.versions[0]!.id, status: 'published', revision: { increment: 1 },
-    } })
-    await tx.platformSkill.update({ where: { id: skillId }, data: {
-      publishedReleaseId: release.id, revision: { increment: 1 },
-    } })
-    await audit(tx, actorId, skillId, decision ? 'skill.published_via_mcp'
-      : review.state === 'clean' ? 'skill.published' : 'skill.published_on_approval')
-    return { releaseId: release.id }
+  }
+  const review = await requirePlatformSkillReview(tx, !decision && endorsed, {
+    subjectId: skillId, snapshot, reviewId: decision?.reviewId,
   })
+  return { skill, pages, snapshot, review, endorsed }
+}
+
+/** A request checks the same locked bundle as a release, without changing it. */
+export async function reviewPlatformSkillPublication(tx: Tx, actorId: string, skillId: string, revision: number,
+  decision: ReviewedPublication) {
+  const { skill } = await publication(tx, actorId, skillId, revision, decision)
+  return { slug: skill.slug }
+}
+
+async function releaseInTransaction(tx: Tx, actorId: string, skillId: string, revision: number,
+  decision?: ReviewedPublication) {
+  const { skill, pages, snapshot, review, endorsed } = await publication(tx, actorId, skillId, revision, decision)
+  const documents = Object.fromEntries(pages.map((page) => [page.path,
+    { pageId: page.id, versionId: page.versions[0]!.id }]))
+  const release = await tx.platformSkillRelease.create({ data: {
+    skillId, name: skill.name, description: skill.description,
+    category: String(snapshot.metadata.category), documents,
+    origin: skill.origin, source: skill.source ?? Prisma.DbNull, reviewId: review.id,
+    endorsed,
+  } })
+  await tx.platformSkillVersion.updateMany({ where: { activeDraft: true, pageId: { in: pages.map(p => p.id) } },
+    data: { activeDraft: false } })
+  for (const page of pages) await tx.platformSkillPage.update({ where: { id: page.id }, data: {
+    publishedVersionId: page.versions[0]!.id, status: 'published', revision: { increment: 1 },
+  } })
+  await tx.platformSkill.update({ where: { id: skillId }, data: {
+    publishedReleaseId: release.id, revision: { increment: 1 },
+  } })
+  await audit(tx, actorId, skillId, decision ? 'skill.published_via_mcp'
+    : review.state === 'clean' ? 'skill.published' : 'skill.published_on_approval')
+  return { releaseId: release.id }
+}
+
+export const publishPlatformSkill = (prisma: PrismaClient, actorId: string, skillId: string, revision: number) =>
+  prisma.$transaction(tx => releaseInTransaction(tx, actorId, skillId, revision))
+
+/** Called exclusively inside the signed-in decision transaction. */
+export const applyPlatformSkillPublication = (tx: Tx, actorId: string, skillId: string, revision: number,
+  decision: ReviewedPublication) => releaseInTransaction(tx, actorId, skillId, revision, decision)
 
 export const unpublishPlatformSkill = async (
   prisma: PrismaClient, actorId: string, skillId: string, revision: number,

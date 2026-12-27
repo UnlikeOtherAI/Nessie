@@ -1,0 +1,75 @@
+import { selectedTeamIdOf } from '@nessie/db'
+import { PlatformSkillError, reviewPlatformSkillPublication } from '@nessie/knowledge'
+import { APPROVAL_ACTIONS, UiLanguageSchema, type UiLanguage } from '@nessie/schemas'
+import { createApprovalRequestOnce, postApprovalCards, resolveApprovalCardTargets } from '@nessie/team-admin'
+import type { Prisma } from '@prisma/client'
+import { publicationPins } from '../../services/platform-skill-publication.js'
+import type { McpToolContext } from '../tool-context.js'
+
+const question: Record<UiLanguage, string> = {
+  'en-GB': 'Publish this checked skill for every team?',
+  'en-US': 'Publish this checked skill for every team?',
+  cs: 'Zveřejnit tuto zkontrolovanou dovednost pro všechny týmy?',
+  de: 'Diese geprüfte Fähigkeit für alle Teams veröffentlichen?',
+  es: '¿Publicar esta habilidad verificada para todos los equipos?',
+  fr: 'Publier cette compétence vérifiée pour toutes les équipes ?',
+  it: 'Pubblicare questa competenza verificata per tutti i team?',
+}
+
+export async function requestSkillPublication(context: McpToolContext, raw: Record<string, unknown>,
+  recheck: (tx: Prisma.TransactionClient) => Promise<void>) {
+  const pins = publicationPins.parse(raw)
+  const { skillId, revision } = pins
+  const { prisma, actorContext } = context
+  const { organizationId, projectId } = actorContext.tenant
+  const teamId = selectedTeamIdOf(actorContext.tenant)
+  const userId = actorContext.actor.actorId
+  const credential = actorContext.actionContext.agentCredentialId
+  if (!credential || !projectId) throw new PlatformSkillError(403, 'Paired operator required.')
+  const person = await prisma.user.findUniqueOrThrow({ where: { id: userId },
+    select: { preferences: true, uoaSub: true } })
+  const prefs = person.preferences
+  const ui = !person.uoaSub && prefs && typeof prefs === 'object' && !Array.isArray(prefs)
+    ? UiLanguageSchema.safeParse(prefs['language']).data : undefined
+  const reason = question[ui ?? 'en-GB']
+  const action = APPROVAL_ACTIONS.platformSkillPublish
+  let slug = ''
+  const { approval } = await createApprovalRequestOnce(prisma, {
+    actorContext, teamId, projectId, channelId: null, action, reason, context: pins,
+    requester: { agentAccessCredentialId: credential, requiredApproverUserId: userId },
+    lockKey: 'mcp-skill-publish:' + credential,
+    // Recheck even when recovering a lost reply. No cross-team or previous-revision reuse.
+    findExisting: async tx => {
+      const checked = await reviewPlatformSkillPublication(tx, userId, skillId, revision, { ...pins, recheck })
+      slug = checked.slug
+      return tx.approvalRequest.findFirst({ where: { organizationId, teamId, projectId, action,
+        requiredApproverUserId: userId, agentAccessCredentialId: credential, context: { equals: pins },
+        status: 'pending', expiresAt: { gt: new Date() } } })
+    },
+    matches: () => false,
+  })
+  const approvalId = approval.id
+  const targets = await resolveApprovalCardTargets(prisma, { organizationId, teamId,
+    approverUserIds: [userId], originChannelId: null, originThreadId: null })
+  const privateCardDelivered = await prisma.$transaction(async tx => {
+    const [request] = await tx.$queryRaw<{ status: string }[]>`SELECT status FROM approval_requests
+      WHERE id = ${approvalId}::uuid FOR UPDATE`
+    if (request?.status !== 'pending') return false
+    const alert = await tx.userAlert.findFirst({ where: { organizationId, userId, approvalRequestId: approvalId } })
+    if (!alert) return false
+    if (alert.messageId) return true
+    const [card] = await postApprovalCards(tx, {
+      agentId: null, targets: targets.filter(t => t.userId === userId).slice(0, 1),
+      content: reason + ' [' + slug + ' · ' + revision + '](/admin/advanced/skills/' + skillId + ')',
+      gate: { action: APPROVAL_ACTIONS.toolInvoke, approvalId, status: 'pending',
+        toolName: 'nessie_platform_skill_publish' },
+    })
+    if (!card) return false
+    await tx.userAlert.update({ where: { id: alert.id },
+      data: { channelId: card.channelId, messageId: card.messageId } })
+    return true
+  })
+  return { status: 'awaiting_approval', published: false, approvalId, skillId, revision,
+    digest: pins.digest, privateCardDelivered, message: 'Only the signed-in operator can publish this checked version. '
+      + 'Read the published release after their decision.' }
+}

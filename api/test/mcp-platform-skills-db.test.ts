@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
+import { readFileSync } from 'node:fs'
+import { PrismaClient } from '@prisma/client'
+import { resolveApprovalRequest } from '../src/services/approvals.js'
 import { createPlatformSkill, createPlatformSkillPage, readPublishedPlatformSkill,
   updatePlatformSkillPage, unpublishPlatformSkill } from '@nessie/knowledge'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
@@ -19,8 +22,8 @@ const pin = ({ skillId, revision, digest, reviewId, publishedReleaseId }: State)
   ({ skillId, revision, digest, reviewId, publishedReleaseId })
 
 dbTest('a paired platform operator saves one working copy, checks it and publishes only that clean bundle', async t => {
-  const { context, owner, other, prisma } = await coreApprovalContext(t, [...scopes, 'agents_read'])
-  const slug = 'publication-' + randomUUID()
+  const { context, actor, owner, other, prisma } = await coreApprovalContext(t, [...scopes, 'agents_read'])
+  const slug = 'publication-' + randomUUID().slice(0, 8)
   const read = async () => await call(context, 'get', { slug }) as State
   const blocked = async (op: Promise<unknown>, status: number) =>
     assert.equal((await op as { status: number }).status, status)
@@ -64,10 +67,44 @@ dbTest('a paired platform operator saves one working copy, checks it and publish
     }
     await blocked(call({ ...context, actorContext: { ...context.actorContext, actionContext: {
       ...context.actorContext.actionContext, agentCredentialId: undefined } } }, 'publish', pin(pending)), 403)
-    const published = await call(context, 'publish', pin(pending)) as { publishedReleaseId: string }
+    await blocked(call(context, 'get', { slug, offset: 1, expectedRevision: edited.revision }), 409)
+    await blocked(call(context, 'get', { slug, offset: 1, expectedRevision: edited.revision,
+      expectedDigest: '0'.repeat(64) }), 409)
+    const where = { id: context.actorContext.actionContext.agentCredentialId! }
+    const credentials = prisma.agentAccessCredential
+    const saved = await credentials.findUniqueOrThrow({ where })
+    await credentials.update({ where, data: { scopes: ['agents_read', 'approvals_read'] } })
+    await blocked(call(context, 'publish', pin(pending)), 403)
+    await credentials.update({ where, data: { scopes: saved.scopes } })
+    const request = () => call(context, 'publish', pin(pending)) as Promise<{
+      status: string; approvalId: string; published: boolean
+    }>
+    const [first, second] = await Promise.all([request(), request()])
+    assert.equal(first.status, 'awaiting_approval')
+    assert.equal(first.approvalId, second.approvalId)
+    assert.equal(first.published, false)
+    assert.equal((await read()).publishedReleaseId, null)
+    const approvalId = first.approvalId
+    const human = async () => resolveApprovalRequest(prisma, approvalId, actor, 'approved')
+    const attempted = await resolveApprovalRequest(prisma, approvalId, context.actorContext, 'approved')
+    assert.ok(attempted && 'error' in attempted && attempted.error === 'APPROVER_REQUIRED')
+    const decide = approvalTools().find(tool => tool.name === 'nessie_approval_decide')!
+    await blocked(decide.run(context, { approvalId, decision: 'approve' }), 403)
+    await credentials.update({ where, data: { revokedAt: new Date() } })
+    await blocked(call(context, 'get', { slug }), 403)
+    const revoked = await human()
+    assert.ok(revoked && 'error' in revoked && revoked.error === 'APPROVER_REQUIRED')
+    assert.equal(await prisma.platformSkillRelease.count({ where: { skillId } }), 0)
+    await credentials.update({ where, data: { revokedAt: null } })
+    const claims = await Promise.all([human(), human()])
+    assert.equal(claims.filter(x => x && !('error' in x)).length, 1)
     const live = await read()
     assert.ok(live.publishedReleaseId)
-    assert.equal(live.publishedReleaseId, published.publishedReleaseId)
+    const receipt = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: approvalId } })
+    assert.equal(receipt.status, 'approved')
+    assert.equal(receipt.resolverId, owner.id)
+    assert.ok(receipt.effectCompletedAt)
+    assert.equal((receipt.context as { releasedId: string }).releasedId, live.publishedReleaseId)
     assert.equal(live.page.publishedVersionId, edited.page.versionId)
     assert.equal(live.hasUnpublishedChanges, false)
     await blocked(call(context, 'publish', pin(pending)), 409)
@@ -81,11 +118,27 @@ dbTest('a paired platform operator saves one working copy, checks it and publish
     assert.equal(next.hasUnpublishedChanges, true)
     assert.equal(next.check, 'not_checked')
     assert.equal((await readPublishedPlatformSkill(prisma, { skillId })).body, edited.page.body)
+    const published = { slug, view: 'published', releaseId: live.publishedReleaseId }
+    const actual = await call(context, 'get', published) as State & { paths: string[] }
+    assert.deepEqual(actual.paths, ['SKILL.md'])
+    assert.equal(actual.page.body, edited.page.body)
+    assert.equal(actual.page.versionId, live.page.versionId)
+    await blocked(call(context, 'get', { ...published, offset: 1 }), 409)
+    const part = await call(context, 'get', { ...published, offset: 1, versionId: live.page.versionId }) as State
+    assert.equal(part.page.body, edited.page.body.slice(1))
     await blocked(call(context, 'publish', { ...pin(pending), revision: next.revision,
       publishedReleaseId: next.publishedReleaseId }), 409)
+    await check(next)
+    const waiting = await read()
+    await prisma.catalogContentReview.update({ where: { id: waiting.reviewId },
+      data: { state: 'clean', model: 'fixture', completedAt: new Date() } })
+    const pendingApproval = await call(context, 'publish', pin(waiting)) as { approvalId: string }
     const different = await updatePlatformSkillPage(prisma, other.id, skillId, page.id, {
       revision: next.page.pageRevision, body: 'Another editor.' })
     assert.notEqual(different.latestVersion?.id, next.page.versionId)
+    const stale = await resolveApprovalRequest(prisma, pendingApproval.approvalId, actor, 'approved')
+    assert.ok(stale && 'error' in stale && stale.error === 'PUBLICATION_CHANGED')
+    assert.equal((await read()).publishedReleaseId, live.publishedReleaseId)
     await save(await read(), 'Back with the first editor.')
     assert.equal(await prisma.platformSkillVersion.count({ where: { pageId: page.id, activeDraft: true } }), 1)
     const historical = (id: string) => prisma.platformSkillVersion.findUniqueOrThrow({ where: { id } })
@@ -103,4 +156,37 @@ dbTest('a paired platform operator saves one working copy, checks it and publish
     await prisma.platformSkillAudit.deleteMany({ where: { skillId } })
     await prisma.platformSkill.delete({ where: { id: skillId } })
   }
+})
+
+dbTest('migration preserves old drafts and never reopens a withdrawn release', async () => {
+  const prisma = new PrismaClient()
+  const file = '../prisma/migrations/20261227213400_platform_skill_working_copy/migration.sql'
+  const migration = readFileSync(new URL(file, import.meta.url), 'utf8')
+  try {
+    await prisma.$transaction(async tx => {
+      await tx.$executeRaw`CREATE TEMP TABLE platform_skill_pages (
+        id text, kind text, published_version_id text) ON COMMIT DROP`
+      await tx.$executeRaw`CREATE TEMP TABLE platform_skill_versions (
+        id text, page_id text, version_number integer) ON COMMIT DROP`
+      await tx.$executeRaw`CREATE TEMP TABLE platform_skill_releases (
+        documents jsonb, revoked_at timestamptz) ON COMMIT DROP`
+      await tx.$executeRaw`INSERT INTO platform_skill_pages VALUES
+        ('one', 'document', 'a'), ('two', 'document', NULL), ('three', 'document', 'e')`
+      await tx.$executeRaw`INSERT INTO platform_skill_versions VALUES
+        ('a', 'one', 1), ('b', 'one', 2), ('c', 'one', 3), ('d', 'two', 1), ('e', 'three', 1)`
+      await tx.$executeRaw`INSERT INTO platform_skill_releases VALUES
+        ('{"SKILL.md":{"versionId":"d","pageId":"two"}}', now())`
+      for (const sql of migration.split(';').map(s => s.trim()).filter(Boolean)) {
+        await tx.$executeRawUnsafe(sql)
+      }
+      const rows = await tx.$queryRaw<{ id: string; active: boolean }[]>`
+        SELECT id, active_draft AS active FROM platform_skill_versions ORDER BY id`
+      assert.equal(rows.length, 5)
+      assert.deepEqual(rows.filter(r => r.active).map(r => r.id), ['c'])
+      await tx.$executeRaw`SAVEPOINT before_duplicate`
+      await assert.rejects(tx.$executeRaw`UPDATE platform_skill_versions SET active_draft = true WHERE id = 'b'`,
+        /23505|unique/i)
+      await tx.$executeRaw`ROLLBACK TO SAVEPOINT before_duplicate`
+    })
+  } finally { await prisma.$disconnect() }
 })

@@ -5,6 +5,6 @@
   "changes": [
     "Ticket agents can track shared work across tickets while one ticket keeps control of each coding session.",
     "Hourly checks include earlier writers. A connected Nessie Computer can request an immediate check when a writer or reviewer needs input.",
-    "Repeated saves update a single skill draft. Platform superusers can check and publish the reviewed instructions through a paired app."
+    "Repeated saves update one skill draft. You can recover older local edits without overwriting newer text. A paired app can request publication after a clean check. The signed-in platform superuser confirms it in Nessie."
   ]
 }

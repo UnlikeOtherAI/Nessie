@@ -13,7 +13,8 @@ export const approvalsSkill: SectionSkill = {
     'For direct reconciliation, nessie_agent_core_reconcile also needs `agents_write` and both reviewed version IDs.',
     'When a version changes, show the new draft before asking for another decision.',
     'Platform superusers read the bundle with nessie_platform_skill_get. Save or check with nessie_platform_skill_write. '
-      + 'After a clean check and the person’s choice, call nessie_platform_skill_publish and verify the live release.',
+      + 'After a clean check, nessie_platform_skill_publish requests a decision in Nessie. Only the signed-in '
+      + 'operator can confirm it. Compare the live page text before reporting success.',
   ],
   elsewhere: [
     { section: 'documents', for: 'request publication of a document draft' },

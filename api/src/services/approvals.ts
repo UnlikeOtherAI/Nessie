@@ -34,6 +34,7 @@ import { emitAuditEvent } from './audit.js'
 import { approvalDecisionRefusal } from './approval-eligibility.js'
 import { claimPairedApproval, type PairedApprovalDecision } from './paired-approval-decision.js'
 import { pairedApprovalWhere } from './approval-visibility.js'
+import { decideSkillPublication, signedInSkillApprover } from './platform-skill-publication.js'
 import { ticketCodingDecisionCurrent } from './ticket-coding-decision-review.js'
 
 // The approval creator — the advisory-locked, deduplicating, ceiling-checked
@@ -174,6 +175,10 @@ export const resolveApprovalRequest = async (
   })
 
   if (!approval) return null
+  const skillRequest = approval.action === APPROVAL_ACTIONS.platformSkillPublish
+  if (skillRequest && (paired || !signedInSkillApprover(actorContext, approval))) {
+    return { error: 'APPROVER_REQUIRED' as const, approval: mapApprovalRequest(approval) }
+  }
   if (isFinanceProposalApprovalAction(approval.action))
     return { error: 'FINANCE_REVIEW_REQUIRED' as const, approval: mapApprovalRequest(approval) }
   // A customer-facing send requires a person's authority.
@@ -285,7 +290,7 @@ export const resolveApprovalRequest = async (
   const claimResolution = (db: Prisma.TransactionClient) => db.approvalRequest.updateMany({
     where: resolutionWhere, data,
   })
-  const claim = paired
+  const claim = skillRequest ? await decideSkillPublication(prisma, approval, actorContext, data) : paired
     ? await claimPairedApproval(prisma, approval, actorContext, resolution, resolutionWhere, data, paired)
     : approval.action === APPROVAL_ACTIONS.ticketCodingDecision
       ? await prisma.$transaction(async tx => {
@@ -330,7 +335,7 @@ export const resolveApprovalRequest = async (
 
   // The decision row itself is the durable effect intent. Inline delivery
   // preserves immediate feedback; the maintenance sweep owns crash/retry recovery.
-  await deliverApprovalEffect(prisma, approvalId, humanAuthority, services)
+  if (!skillRequest) await deliverApprovalEffect(prisma, approvalId, humanAuthority, services)
   updated = await prisma.approvalRequest.findFirstOrThrow({ where: { id: approvalId } })
 
   const auditAction = resolution === 'approved' ? 'approval.approved' : 'approval.rejected'

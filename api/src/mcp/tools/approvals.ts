@@ -68,8 +68,9 @@ const decisionError = (code: keyof typeof APPROVAL_RESOLVE_ERROR_MAP) => {
   return { status, code, error }
 }
 
-const ticketDecisionIsCurrent = ({ prisma, actorContext }: McpToolContext, row: ApprovalRequest) =>
-  row.action !== APPROVAL_ACTIONS.ticketCodingDecision || ticketCodingDecisionCurrent(prisma, row, actorContext, 'read')
+const canDecideFromMcp = ({ prisma, actorContext }: McpToolContext, row: ApprovalRequest) =>
+  row.action !== APPROVAL_ACTIONS.platformSkillPublish && (row.action !== APPROVAL_ACTIONS.ticketCodingDecision
+    || ticketCodingDecisionCurrent(prisma, row, actorContext, 'read'))
 
 const list = async (context: McpToolContext, input: Record<string, unknown>) => {
   const { prisma, actorContext } = context
@@ -93,7 +94,7 @@ const list = async (context: McpToolContext, input: Record<string, unknown>) => 
     if (!await approvalPolicyAllows(prisma, actorContext, row, 'read')) continue
     const isEligible = await eligible(context, row)
     if (!isEligible && row.status === 'pending') continue
-    const canDecide = isEligible && await ticketDecisionIsCurrent(context, row)
+    const canDecide = isEligible && await canDecideFromMcp(context, row)
     approvals.push({ ...mapApprovalRequest(row), context: undefined, canDecide })
     if (approvals.length > limit) break
   }
@@ -121,7 +122,7 @@ const get = async (context: McpToolContext, id: string) => {
   if (!await approvalPolicyAllows(context.prisma, context.actorContext, row, 'read')) return notFound
   const isEligible = await eligible(context, row)
   if (!isEligible && row.resolverId !== context.actorContext.actor.actorId) return notFound
-  const canDecide = isEligible && await ticketDecisionIsCurrent(context, row)
+  const canDecide = isEligible && await canDecideFromMcp(context, row)
   const approval = mapApprovalRequest(row)
   if (isFinanceProposalApprovalAction(row.action)) {
     const reviewed = await context.approvalRuntime?.finance?.read(context.actorContext, row)
@@ -187,6 +188,7 @@ const decide = async (context: McpToolContext, input: Record<string, unknown>) =
       expectedDraftRevision: input.expectedDraftRevision as number | undefined,
       action: approve ? 'publish_draft' : 'keep_published' }, { entryPoint: 'approval', note: input.note as string | undefined })
   }
+  if (row.action === APPROVAL_ACTIONS.platformSkillPublish) return denied
   const resolution = approve ? 'approved' : 'rejected'
   if (isFinanceProposalApprovalAction(row.action)) {
     const finance = context.approvalRuntime?.finance

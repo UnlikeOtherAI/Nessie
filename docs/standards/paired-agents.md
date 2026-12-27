@@ -16,9 +16,10 @@
 
 A paired person with current Admin access in the selected team and platform superuser authority can use the following tools in Approvals. The platform catalogue is installation-wide. Team administration alone does not grant access.
 
-- Read every affected path with `nessie_platform_skill_get` using `approvals_read` and `agents_read`. Compare the current document with its published version and check the bundle's revision and digest.
+- Read every affected path with `nessie_platform_skill_get` using `approvals_read` and `agents_read`. Use `view: published` to read the paths and Markdown pinned to the live release. Continue a draft with the same revision and digest, or a published page with the release ID and version ID.
 - With `approvals_write` and `agents_write`, `nessie_platform_skill_write` saves one existing page with its page and bundle revisions or starts a content check. Saving and checking leave the existing release in place.
-- After the person authorizes publication, use `nessie_platform_skill_publish` with the same write scopes, current revision, digest, prior release ID and latest completed clean check ID. This path cannot endorse an unavailable check. A changed bundle or lost grant refuses publication. Read back the published release and verify the first agent use.
+- `nessie_platform_skill_publish` requests a private decision with the same write scopes, current revision, digest, prior release ID and latest completed clean check ID. Repeating a request reuses the pending decision. A paired app cannot confirm it or endorse an unavailable check. Only the named, signed-in platform superuser can approve. The server rechecks the grant, team and exact bundle before recording the decision and releasing it together. A changed bundle, lost grant or stale decision cannot publish.
+- Treat `awaiting_approval` as pending. Check `privateCardDelivered` and tell the operator if delivery failed. After approval verify the actual live release and first agent use.
 
 ## Account access for paired apps
 
