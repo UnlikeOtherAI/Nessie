@@ -30,6 +30,14 @@ test('first email sends once with owned bytes; the RFC reply returns to the same
     const deps = { prisma: f.prisma, encryptionSecret, threadTokenSecret: 'fixture-thread-key', fileService, sendMailbox }
     const input = CommsEmailStartInputSchema.parse({ endpointId: f.endpointId, to: 'customer@example.test',
       subject: 'Nabídka', body: 'Ahoj, tady je nabídka.', attachmentIds: [file.id], idempotencyKey: randomUUID() })
+    const receipt = await f.prisma.storageUsageEvent.create({ data: {
+      organizationId: f.organizationId, teamId: randomUUID(), attachmentId: file.id,
+      actorId: f.memberId, uploaderId: f.memberId, occurredAt: new Date(), operation: 'store', deltaBytes: 4n,
+    } })
+    await assert.rejects(startHumanEmailConversation(deps, actor(f.organizationId, f.memberId), input),
+      { code: 'ATTACHMENTS_UNAVAILABLE' })
+    assert.equal(sent.length, 0)
+    await f.prisma.storageUsageEvent.update({ where: { id: receipt.id }, data: { teamId: f.teamId } })
     const result = await startHumanEmailConversation(deps, actor(f.organizationId, f.memberId), input)
     assert.equal(result.deliveryState, 'sent')
     assert.equal(sent.length, 1)

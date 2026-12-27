@@ -258,8 +258,7 @@ export const registerMcpEndpointRoutes = (
           if (!admitted.ok) return null
           if (checkBillingAccess && !await checkBillingAccess(admitted.actorContext, request.log)) return null
           return { actorContext: admitted.actorContext, inheritanceEnabled }
-        }, disconnected.signal, deps.config.mode === 'local' && !deps.config.api.publicUrl
-          ? request.port ?? undefined : undefined),
+        }, disconnected.signal),
         adminOrigin: resolveAdminOrigin(deps.config),
         teamUrl: teamUrlFor(deps, teamActor),
         personDisplays: deps.personDisplays, humanAuthority: deps.humanAuthority,

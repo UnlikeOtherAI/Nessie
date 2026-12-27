@@ -32,7 +32,7 @@ const readAll = async (stream: AsyncIterable<Buffer | string>, maxBytes: number)
 
 /**
  * The uploads, in the order the person attached them. Every one must be the
- * person's own upload in this organisation, and together they must fit in one
+ * person's own upload in this team, and together they must fit in one
  * email's worth of files (`MESSAGE_UPLOAD_MAX_BYTES`), which is also what one
  * upload may be.
  */
@@ -48,6 +48,16 @@ export const loadCommsReplyFiles = async (
     select: { id: true, mime: true, filename: true, sizeBytes: true },
   })
   if (rows.length !== attachmentIds.length) throw new CommsReplyFilesError('ATTACHMENTS_UNAVAILABLE')
+  // A person can belong to multiple teams in the same organisation. Check the
+  // original storage scope before opening any bytes, including on a retry.
+  const teamId = actor.tenant.teamId
+  if (!teamId) throw new CommsReplyFilesError('ATTACHMENTS_UNAVAILABLE')
+  const receipts = await deps.prisma.storageUsageEvent.findMany({
+    where: { organizationId, teamId, operation: 'store', attachmentId: { in: [...attachmentIds] } },
+    select: { attachmentId: true },
+  })
+  const local = new Set(receipts.map(row => row.attachmentId))
+  if (rows.some(row => !local.has(row.id))) throw new CommsReplyFilesError('ATTACHMENTS_UNAVAILABLE')
   const total = rows.reduce((sum, row) => sum + Number(row.sizeBytes), 0)
   if (total > MESSAGE_UPLOAD_MAX_BYTES) throw new CommsReplyFilesError('ATTACHMENTS_TOO_LARGE')
   const byId = new Map(rows.map((row) => [row.id, row]))

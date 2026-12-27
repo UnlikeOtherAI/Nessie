@@ -95,7 +95,8 @@ export const registerMailUpload = (app: FastifyInstance, deps: RouteDeps, author
           return reply.code('error' in result ? 422 : 201).send(result)
         }
         const file = await storeMessageUpload(deps, actor, {
-          bytes, filename: ticket.filename, mime: ticket.contentType, source: ticket.destination ? 'mcp.clients.file_upload' : 'mcp.mail.upload', startedAt,
+          bytes, filename: ticket.filename, mime: ticket.contentType,
+          source: ticket.destination ? 'mcp.clients.file_upload' : 'mcp.mail.upload', startedAt,
         })
         if (ticket.destination) return reply.code(201).send(await clientsUploadReceipt(file, bytes))
         return reply.code(201).send({

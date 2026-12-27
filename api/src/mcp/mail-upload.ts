@@ -79,5 +79,5 @@ export const stageBinary = (
   return context.beginUpload(details.data, target)
 }
 
-export type BeginUpload = (details: z.infer<typeof fileDetails>, target: z.infer<typeof destination>) =>
+export type BeginUpload = (details: z.infer<typeof fileDetails>, target?: z.infer<typeof destination>) =>
   ReturnType<typeof beginMailUpload>
