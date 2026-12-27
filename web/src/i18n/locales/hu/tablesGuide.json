@@ -58,7 +58,7 @@
         "<strong>Sorok.</strong> Az <strong>Sor hozzáadása</strong> új sort ad, és a kurzort annak első cellájába helyezi. Jelöljön be sorokat a bal oldali oszlopban, ha együtt szeretné törölni vagy exportálni őket.",
         "<strong>Oszlopok.</strong> A fejléc végén lévő <strong>+</strong> új oszlopot ad. Minden oszlop menüjéből rendezhet, szűrhet, elrejthet, mellé szúrhat oszlopot, szerkeszthet vagy eltávolíthat. Egy oszlop áthelyezéséhez húzza a fejlécét, szélesítéséhez pedig a szélét.",
         "<strong>Típusok.</strong> Egy oszlop lehet Szöveg, Hosszú szöveg, Szám, Egész szám, Igen/Nem, Dátum, Dátum és idő, Választás, E-mail, Hivatkozás vagy Telefon. A <strong>Nem lehet üres</strong> és a <strong>Nincs duplikáció</strong> két kapcsoló az oszlop beállításaiban.",
-        "<strong>Az nem illő érték</strong> a cellát nyitva tartja, alatta az okkal, például „Ez nem szám.”",
+        "<strong>Az nem illő érték</strong> a cellát nyitva tartja, alatta az okkal, például „Ez nem szám.” Telefonon javítsa ki az értéket ugyanabban a mezőben, majd a mentéshez koppintson egy másik mezőre.",
         "<strong>Az oszlop típusának módosítása</strong> először megmondja, hogy minden érték átalakítható-e, vagy hányan üresek lesznek, a <strong>Ezek a sorok megjelenítése</strong> lehetőséggel, hogy megnézhesse őket.",
         "<strong>Valaki más előbb módosította a sort.</strong> A cella a legutóbbi értéket mutatja, és egy üzenet megnevezi, ki módosította. A <strong>Saját használata</strong> visszaállítja az Ön értékét."
       ]

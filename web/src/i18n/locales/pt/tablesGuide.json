@@ -58,7 +58,7 @@
         "<strong>Linhas.</strong> <strong>Adicionar linha</strong> acrescenta uma linha e coloca o cursor na primeira célula. Marque linhas na margem esquerda para as eliminar ou exportar em conjunto.",
         "<strong>Colunas.</strong> O <strong>+</strong> no fim do cabeçalho acrescenta uma coluna. O menu de cada coluna ordena, filtra, oculta, insere uma coluna ao lado, edita ou remove. Arraste um cabeçalho para mover uma coluna, ou a sua margem para a alargar.",
         "<strong>Tipos.</strong> Uma coluna pode ser Texto, Texto longo, Número, Número inteiro, Sim/Não, Data, Data e hora, Escolha, E-mail, Ligação ou Telefone. <strong>Não pode estar vazia</strong> e <strong>Sem duplicados</strong> são dois interruptores nas definições da coluna.",
-        "<strong>Um valor que não cabe</strong> mantém a célula aberta, com o motivo por baixo, por exemplo, «Isso não é um número».",
+        "<strong>Um valor que não cabe</strong> mantém a célula aberta, com o motivo por baixo, por exemplo, «Isso não é um número». No telemóvel, corrija o valor no mesmo campo e toque noutro campo para o guardar.",
         "<strong>Alterar o tipo de uma coluna</strong> diz-lhe primeiro se todos os valores se convertem, ou quantos ficariam vazios, com <strong>Mostrar estas linhas</strong> para os ver.",
         "<strong>Outra pessoa alterou a linha primeiro.</strong> A célula mostra o valor mais recente e uma mensagem indica quem o alterou. <strong>Usar o meu</strong> repõe o seu valor."
       ]

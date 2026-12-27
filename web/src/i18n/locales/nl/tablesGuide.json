@@ -58,7 +58,7 @@
         "<strong>Rijen.</strong> <strong>Rij toevoegen</strong> voegt een rij toe en zet de cursor in de eerste cel. Vink rijen aan in de linkermarge om ze samen te verwijderen of te exporteren.",
         "<strong>Kolommen.</strong> De <strong>+</strong> aan het eind van de kop voegt een kolom toe. Het menu van elke kolom sorteert, filtert, verbergt, voegt een kolom ernaast in, bewerkt de kolom of verwijdert hem. Sleep een kop om een kolom te verplaatsen, of de rand om hem breder te maken.",
         "<strong>Typen.</strong> Een kolom is Tekst, Lange tekst, Getal, Geheel getal, Ja/Nee, Datum, Datum en tijd, Keuze, E-mail, Link of Telefoon. <strong>Mag niet leeg zijn</strong> en <strong>Geen duplicaten</strong> zijn twee schakelaars in de instellingen van de kolom.",
-        "<strong>Een waarde die niet past</strong> houdt de cel open, met de reden eronder, bijvoorbeeld “Dat is geen getal.”",
+        "<strong>Een waarde die niet past</strong> houdt de cel open, met de reden eronder, bijvoorbeeld “Dat is geen getal.” Corrigeer op je telefoon de waarde in hetzelfde veld en tik op een ander veld om de waarde op te slaan.",
         "<strong>Het type van een kolom wijzigen</strong> vertelt je eerst of elke waarde omgezet kan worden, of hoeveel er leeg worden gemaakt, met <strong>Deze rijen tonen</strong> om ze te bekijken.",
         "<strong>Iemand anders heeft de rij eerder gewijzigd.</strong> De cel toont de nieuwste waarde en een melding zegt wie hem heeft gewijzigd. <strong>Mijn waarde gebruiken</strong> zet jouw waarde terug."
       ]

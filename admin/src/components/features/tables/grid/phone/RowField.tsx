@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TableRow } from '@nessie/schemas'
 import { Input, Select, Textarea } from '../../../../shared/FormControls'
@@ -30,40 +30,52 @@ export const RowField = ({ canEdit, column, locale, row, save, yesNo }: RowField
   const id = useId()
   const type = columnType(column)
   const stored = row.values[column.key]
-  const [text, setText] = useState(() => editText(column, stored, locale))
-  const [focused, setFocused] = useState(false)
+  // The grid's overlay owns pending and saved values. Only unfinished or refused input lives here.
+  const [draft, setDraft] = useState<string | null>(null)
+  const text = draft ?? editText(column, stored, locale)
+  const revision = useRef(0)
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
   const [pending, setPending] = useState(false)
 
-  // A value that changed on the server shows here, unless the person is typing in this field.
-  useEffect(() => {
-    if (!focused) setText(editText(column, stored, locale))
-  }, [column, focused, locale, stored])
   useEffect(() => {
     if (!saved) return undefined
     const timer = window.setTimeout(() => setSaved(false), SAVED_FOR_MS)
     return () => window.clearTimeout(timer)
   }, [saved])
 
+  const edit = (value: string) => {
+    revision.current += 1
+    setDraft(value)
+    setSaved(false)
+    setError(null)
+  }
+
   const commit = async (value: string) => {
+    const change = ++revision.current
+    setSaved(false)
     const parsed = parseCellInput(column, value, locale, yesNo)
     if (!parsed.ok) { setError(valueRefusalSentence(parsed.code, column)); return }
-    if (parsed.value === (stored ?? null)) { setError(null); return }
+    setDraft(null)
+    setError(null)
+    if (parsed.value === (stored ?? null)) return
     setPending(true)
     const result = await save(row, column, parsed.value)
     setPending(false)
-    if (result.kind === 'refused') { setError(result.sentence); return }
-    setError(null)
+    if (change !== revision.current) return
+    if (result.kind === 'refused') {
+      if (type !== 'boolean' && type !== 'enum') setDraft(value)
+      setError(result.sentence)
+      return
+    }
     if (result.kind === 'saved') setSaved(true)
   }
 
   const describedBy = error ? `${id}-error` : undefined
   const common = {
     'aria-describedby': describedBy, 'aria-invalid': error ? true : undefined, disabled: !canEdit, id,
-    onBlur: () => { setFocused(false); void commit(text) },
-    onFocus: () => setFocused(true),
   }
+  const saveDraft = () => { if (draft !== null) void commit(draft) }
 
   let control
   if (type === 'boolean') {
@@ -72,11 +84,11 @@ export const RowField = ({ canEdit, column, locale, row, save, yesNo }: RowField
         onChange={(checked) => void commit(checked ? yesNo.yes : yesNo.no)} />
     )
   } else if (type === 'multiline') {
-    control = <Textarea {...common} onChange={(event) => setText(event.target.value)} rows={4} value={text} />
+    control = <Textarea {...common} onBlur={saveDraft} onChange={(event) => edit(event.target.value)}
+      rows={4} value={text} />
   } else if (type === 'enum' && column.kind === 'enum') {
     control = (
-      <Select {...common} onBlur={() => setFocused(false)}
-        onChange={(event) => { setText(event.target.value); void commit(event.target.value) }} value={text}>
+      <Select {...common} onChange={(event) => void commit(event.target.value)} value={text}>
         <option value="">{t('editor.blank')}</option>
         {column.options.choices.map((choice) => <option key={choice.code} value={choice.code}>{choice.label}</option>)}
       </Select>
@@ -86,7 +98,7 @@ export const RowField = ({ canEdit, column, locale, row, save, yesNo }: RowField
       <Input {...common} autoComplete="off" className={isNumericType(type) ? 'text-right tabular-nums' : undefined}
         inputMode={type === 'integer' ? 'numeric' : type === 'decimal' ? 'decimal' : type === 'email' ? 'email'
           : type === 'url' ? 'url' : type === 'phone' ? 'tel' : undefined}
-        onChange={(event) => setText(event.target.value)}
+        onBlur={saveDraft} onChange={(event) => edit(event.target.value)}
         type={type === 'date' ? 'date' : type === 'instant' ? 'datetime-local' : 'text'} value={text} />
     )
   }

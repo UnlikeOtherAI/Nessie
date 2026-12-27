@@ -58,7 +58,7 @@
         "<strong>Rivit.</strong> <strong>Lisää rivi</strong> lisää rivin ja vie kohdistimen sen ensimmäiseen soluun. Valitse rivit vasemmasta reunasta poistaaksesi tai viedäksesi ne yhdessä.",
         "<strong>Sarakkeet.</strong> Otsikon lopussa oleva <strong>+</strong> lisää sarakkeen. Kunkin sarakkeen valikko lajittelee, suodattaa, piilottaa, lisää sarakkeen viereen, muokkaa tai poistaa sen. Vedä otsikkoa siirtääksesi saraketta tai sen reunaa leventääksesi sitä.",
         "<strong>Tyypit.</strong> Sarake on Teksti, Pitkä teksti, Numero, Kokonaisluku, Kyllä/Ei, Päivämäärä, Päivämäärä ja aika, Valinta, Sähköposti, Linkki tai Puhelin. <strong>Ei saa olla tyhjä</strong> ja <strong>Ei kaksoiskappaleita</strong> ovat kaksi kytkintä sarakkeen asetuksissa.",
-        "<strong>Arvo, joka ei mahdu</strong>, pitää solun auki, ja syy näkyy sen alla, esimerkiksi ”Tämä ei ole numero.”",
+        "<strong>Arvo, joka ei mahdu</strong>, pitää solun auki, ja syy näkyy sen alla, esimerkiksi ”Tämä ei ole numero.” Korjaa arvo puhelimessa samassa kentässä ja tallenna se napauttamalla toista kenttää.",
         "<strong>Sarakkeen tyypin muuttaminen</strong> kertoo ensin, muuttuvatko kaikki arvot, tai montako tyhjenisi, ja <strong>Näytä nämä rivit</strong> näyttää ne.",
         "<strong>Joku muu muutti riviä ensin.</strong> Solu näyttää uusimman arvon ja viesti kertoo, kuka sen muutti. <strong>Käytä omaani</strong> palauttaa arvosi."
       ]

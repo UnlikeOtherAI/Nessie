@@ -58,7 +58,7 @@
         "<strong>Filas.</strong> <strong>Añadir fila</strong> añade una fila y pone el cursor en su primera celda. Marca filas en el margen izquierdo para borrarlas o exportarlas juntas.",
         "<strong>Columnas.</strong> El <strong>+</strong> al final del encabezado añade una columna. El menú de cada columna ordena, filtra, oculta, inserta una columna junto a ella, la edita o la quita. Arrastra un encabezado para mover una columna, o su borde para ensancharla.",
         "<strong>Tipos.</strong> Una columna es Texto, Texto largo, Número, Número entero, Sí/No, Fecha, Fecha y hora, Opción, Correo, Enlace o Teléfono. <strong>No puede estar vacía</strong> y <strong>Sin duplicados</strong> son dos interruptores en los ajustes de la columna.",
-        "<strong>Un valor que no cabe</strong> deja la celda abierta con el motivo debajo, por ejemplo «Eso no es un número».",
+        "<strong>Un valor que no cabe</strong> deja la celda abierta con el motivo debajo, por ejemplo «Eso no es un número». En el móvil, corrige el valor en el mismo campo y toca otro campo para guardarlo.",
         "<strong>Cambiar el tipo de una columna</strong> te dice antes si cada valor se convierte o cuántos se vaciarían, con <strong>Mostrar estas filas</strong> para verlos.",
         "<strong>Otra persona cambió la fila antes.</strong> La celda muestra el valor más reciente y un mensaje indica quién lo cambió. <strong>Usar la mía</strong> vuelve a poner tu valor."
       ]
