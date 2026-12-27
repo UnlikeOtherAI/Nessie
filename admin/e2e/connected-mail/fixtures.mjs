@@ -421,8 +421,8 @@ export const createMailFixtures = ({
     ids: { ...ids, gmailDraft: gmailDraftId, mailboxComposeCard: mailboxComposeCardId },
     unhandled,
     respond,
-    showDoorway: () => {
-      doorway = threadDoorway
+    showDoorway: ({ reply = false } = {}) => {
+      doorway = reply ? { ...threadDoorway, mode: 'compose' } : threadDoorway
       doorwayVisible = true
       gmailApprovalCardVisible = false
       mailboxComposeCardVisible = false

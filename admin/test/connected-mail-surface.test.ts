@@ -122,10 +122,12 @@ test('the chat doorway uses session-only offer state and shared dialog navigatio
   // The account list is only fetched for a message that actually carries a
   // doorway; the chip mounts on every row in the feed.
   assert.match(doorway, /useConnectedMailAccounts\(Boolean\(doorway\)\)/)
-  // A compose doorway naming a thread is a reply, and must carry the reply
-  // target into both the inline composer and the full-mail hand-off.
-  assert.match(doorway, /replyTo=\{replyTo\}/)
-  assert.match(doorway, /doorwayPath\(doorway, replyTo\?\.id\)/)
+  // Both the page and dialog resolve the source before opening a draft.
+  const dialog = source('../src/components/features/connected-mail/ConnectedMailComposeDialog.tsx')
+  const panels = source('../src/components/features/connected-mail/ConnectedMailPagePanels.tsx')
+  assert.match(doorway, /original=\{doorway\.threadId && !doorway\.draftId/)
+  assert.match(dialog, /<MailComposeOpening/)
+  assert.match(panels, /<MailComposeOpening/)
   assert.match(doorway, /<MailboxWorkspace/)
   assert.match(doorway, /<MailboxThreadList/)
   assert.match(doorway, /doorway\.mode === 'compose' \? account\.canCompose : account\.canRead/)

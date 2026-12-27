@@ -97,7 +97,7 @@
   "compose": {
     "title": "작성과 보내기",
     "steps": [
-      "<strong>새 이메일</strong>, 또는 메시지에서 <strong>답장</strong>, <strong>전체 답장</strong>, <strong>전달</strong>을 선택하세요. 에이전트가 작성한 이메일을 변경하려면 <strong>편집</strong>을 선택하세요. 비운 수신자 입력란은 그대로 비어 있습니다.",
+      "<strong>새 이메일</strong>, 또는 메시지에서 <strong>답장</strong>, <strong>전체 답장</strong>, <strong>전달</strong>을 선택하세요. 에이전트가 작성한 이메일을 변경하려면 <strong>편집</strong>을 선택하세요. 비운 수신자 입력란은 그대로 비어 있습니다. 원본 이메일을 불러올 수 없으면 답장하거나 전달하기 전에 다시 시도하세요.",
       "<strong>보낸 사람</strong>을 확인하고 받는 사람을 추가해 작성하세요. 서식, 그림, 서명을 넣거나 받아쓰기를 할 수 있습니다.",
       "파일은 끌어다 놓거나 기기에서 고르거나 <strong>Nessie 문서에서 첨부</strong>로 추가합니다. 사본을 첨부하거나 문서 링크를 넣을 수 있습니다.",
       "<strong>보내기</strong>를 누르세요. 15초 안에 <strong>실행 취소</strong>를 누르면 임시보관 상태로 돌아옵니다."

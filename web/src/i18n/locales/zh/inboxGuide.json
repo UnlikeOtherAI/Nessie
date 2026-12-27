@@ -97,7 +97,7 @@
   "compose": {
     "title": "撰写和发送",
     "steps": [
-      "选择<strong>新邮件</strong>，或在某封邮件上选择<strong>回复</strong>、<strong>全部回复</strong>或<strong>转发</strong>。 要修改智能体准备的电子邮件，请选择<strong>编辑</strong>。已清空的收件人栏会保持空白。",
+      "选择<strong>新邮件</strong>，或在某封邮件上选择<strong>回复</strong>、<strong>全部回复</strong>或<strong>转发</strong>。 要修改智能体准备的电子邮件，请选择<strong>编辑</strong>。已清空的收件人栏会保持空白。 如果无法加载原邮件，请先重试，再回复或转发。",
       "检查<strong>发件人</strong>，添加收件人并撰写。可以设置格式、插入图片和签名，或语音输入。",
       "添加文件时可拖入、从设备中选择，或使用<strong>从 Nessie 文档添加附件</strong>。可以附上副本，或插入文档链接。",
       "按<strong>发送</strong>。您有 15 秒时间按<strong>撤销</strong>，草稿会恢复。"

@@ -16,7 +16,8 @@ import { FormError } from '../../shared/FormActions'
 import { FormDialog } from '../../shared/FormDialog'
 import { QueryState } from '../../shared/QueryState'
 import { ScreenHeader } from '../../shared/ScreenHeader'
-import { ConnectedMailCompose, type MailComposeDraft } from './ConnectedMailCompose'
+import type { MailComposeDraft } from './ConnectedMailCompose'
+import { MailComposeOpening, type MailComposeOriginal } from './MailComposeOpening'
 import { ConnectedMailComposeDialog } from './ConnectedMailComposeDialog'
 import { ConnectedMailConversationView } from './ConnectedMailConversation'
 import { type FinanceBridgeTarget } from './MailBridgeDialogs'
@@ -229,19 +230,17 @@ export const ConnectedMailComposeView = ({
   closeCompose,
   completeNewCompose,
   composeId,
-  forwardMessageId,
   gmailDraftId,
   newCompose,
   onOpenSettings,
   onStartNewEmail,
   onSwitchAccount,
-  replyMessageId,
   replyMode,
-  replyTo,
+  original,
   resolvedCardDraft,
   onRetryCard,
 }: {
-  account?: ConnectedMailAccountRecord
+  account: ConnectedMailAccountRecord
   accounts?: ConnectedMailAccountRecord[]
   address: MailAddress
   agentCardError: boolean
@@ -251,15 +250,13 @@ export const ConnectedMailComposeView = ({
   closeCompose: () => void
   completeNewCompose: () => void
   composeId?: string
-  forwardMessageId?: string
   gmailDraftId?: string
   newCompose: boolean
   onOpenSettings: (acc: ConnectedMailAccountRecord) => void
   onStartNewEmail: (id: string) => void
   onSwitchAccount: (next: MailAddress) => void
-  replyMessageId?: string
   replyMode: MailReplyMode
-  replyTo?: ConnectedMailMessage
+  original?: MailComposeOriginal
   resolvedCardDraft?: MailComposeDraft
   onRetryCard: () => void
 }) => {
@@ -281,7 +278,7 @@ export const ConnectedMailComposeView = ({
       </section>
     )
   }
-  if (account && !account.canCompose) {
+  if (!account.canCompose) {
     return (
       <div className="flex h-full flex-col">
         <ScreenHeader backLabel={t('mail.back')} onBack={closeCompose} title={t('mail.compose')} />
@@ -292,7 +289,7 @@ export const ConnectedMailComposeView = ({
       </div>
     )
   }
-  if (account && agentCardId) {
+  if (agentCardId) {
     return (
       <ConnectedMailComposeDialog
         account={account}
@@ -310,18 +307,16 @@ export const ConnectedMailComposeView = ({
       />
     )
   }
-  if (!account) return null
   return (
     <div className="flex h-full flex-col">
       <ScreenHeader backLabel={t('mail.back')} onBack={closeCompose} title={t('mail.compose')} />
-      <ConnectedMailCompose
+      <MailComposeOpening
         account={account}
         accounts={accounts}
         address={address}
         composeId={composeId}
-        forwardMessage={forwardMessageId ? replyTo : undefined}
         gmailDraftId={gmailDraftId}
-        key={`${composeId ?? 'default'}:${gmailDraftId ?? replyMessageId ?? forwardMessageId ?? 'new'}:${replyMode}`}
+        onClose={closeCompose}
         newCompose={newCompose}
         onNewComposeReady={completeNewCompose}
         onOpenSettings={() => onOpenSettings(account)}
@@ -329,7 +324,7 @@ export const ConnectedMailComposeView = ({
         onStartNewEmail={onStartNewEmail}
         onSwitchAccount={onSwitchAccount}
         replyMode={replyMode}
-        replyTo={forwardMessageId ? undefined : replyTo}
+        original={original}
       />
     </div>
   )

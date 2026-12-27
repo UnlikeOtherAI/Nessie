@@ -97,7 +97,7 @@
   "compose": {
     "title": "Schreiben und senden",
     "steps": [
-      "Wählen Sie <strong>Neue E-Mail</strong> oder bei einer Nachricht <strong>Antworten</strong>, <strong>Allen antworten</strong> oder <strong>Weiterleiten</strong>. Um eine von einem Agenten vorbereitete E-Mail zu ändern, wählen Sie <strong>Bearbeiten</strong>. Geleerte Empfängerfelder bleiben leer.",
+      "Wählen Sie <strong>Neue E-Mail</strong> oder bei einer Nachricht <strong>Antworten</strong>, <strong>Allen antworten</strong> oder <strong>Weiterleiten</strong>. Um eine von einem Agenten vorbereitete E-Mail zu ändern, wählen Sie <strong>Bearbeiten</strong>. Geleerte Empfängerfelder bleiben leer. Wenn die ursprüngliche E-Mail nicht geladen wird, versuchen Sie es erneut, bevor Sie antworten oder die Nachricht weiterleiten.",
       "Prüfen Sie <strong>Von</strong>, fügen Sie Empfänger hinzu und schreiben Sie. Sie können Text formatieren, Bilder und Signatur einfügen oder diktieren.",
       "Eine Datei fügen Sie per Ziehen, aus Ihrem Gerät oder über <strong>Aus Nessie-Dokumenten anhängen</strong> hinzu, als Kopie oder als Link zum Dokument.",
       "Drücken Sie <strong>Senden</strong>. 15 Sekunden lang holt <strong>Rückgängig</strong> den Entwurf zurück."

@@ -97,7 +97,7 @@
   "compose": {
     "title": "Scriere și trimitere",
     "steps": [
-      "Alegeți <strong>E-mail nou</strong> sau <strong>Răspunde</strong>, <strong>Răspunde tuturor</strong> ori <strong>Redirecționează</strong> la un mesaj. Pentru a modifica un e-mail pregătit de un agent, alege <strong>Editează</strong>. Câmpurile de destinatari pe care le-ai golit rămân goale.",
+      "Alegeți <strong>E-mail nou</strong> sau <strong>Răspunde</strong>, <strong>Răspunde tuturor</strong> ori <strong>Redirecționează</strong> la un mesaj. Pentru a modifica un e-mail pregătit de un agent, alege <strong>Editează</strong>. Câmpurile de destinatari pe care le-ai golit rămân goale. Dacă mesajul original nu se încarcă, încercați din nou înainte să răspundeți sau să îl redirecționați.",
       "Verificați <strong>De la</strong>, adăugați destinatari și scrieți. Puteți formata textul, adăuga imagini și semnătura sau dicta.",
       "Pentru un fișier, trageți-l, alegeți-l de pe dispozitiv sau folosiți <strong>Atașează din Documente Nessie</strong>. Puteți atașa o copie sau insera un link către document.",
       "Apăsați <strong>Trimite</strong>. Aveți 15 secunde să apăsați <strong>Anulează</strong>, care readuce ciorna."
