@@ -43,6 +43,8 @@ let stored = ChannelRecordSchema.parse({
   decisionPolicy: null, createdAt: '2026-09-21T10:00:00.000Z', updatedAt: '2026-09-21T10:00:00.000Z',
 })
 let failNextSave = new URLSearchParams(window.location.search).get('failFirstSave') === '1'
+let holdNextSave = false
+let releaseSave: (() => void) | null = null
 const writes: unknown[] = []
 const actions: string[] = []
 
@@ -85,11 +87,18 @@ const client = {
     if (reason) throw new ApiClientError('Fixture policy conflict', 'CHANNEL_ANNOUNCEMENT_POLICY', 409, { reason })
     if (body.decisionPolicy) ChannelDecisionPolicySchema.parse(body.decisionPolicy)
     writes.push(body)
-    stored = ChannelRecordSchema.parse({ ...stored, ...body })
+    stored = ChannelRecordSchema.parse({
+      ...stored, ...body, updatedAt: new Date(Date.parse(stored.updatedAt) + 1).toISOString(),
+    })
     // Notification saves return only the viewer's choice. No event or follow-up read is guaranteed.
     if (path.endsWith('/notifications')) return { muted: stored.muted }
     queryClient.setQueryData(channelKeys.all, [stored])
-    return stored
+    const result = stored
+    if (holdNextSave) {
+      holdNextSave = false
+      await new Promise<void>((resolve) => { releaseSave = resolve })
+    }
+    return result
   },
 } as unknown as ApiClient
 
@@ -119,8 +128,13 @@ const Conversation = () => {
         actions,
         agentId: AGENT_ID,
         failNextSave: () => { failNextSave = true },
+        holdNextSave: () => { holdNextSave = true },
+        saving: () => releaseSave !== null,
+        releaseSave: () => { releaseSave?.(); releaseSave = null },
         refresh: (update: Partial<ChannelRecord>) => {
-          stored = ChannelRecordSchema.parse({ ...stored, ...update })
+          stored = ChannelRecordSchema.parse({
+            ...stored, ...update, updatedAt: new Date(Date.parse(stored.updatedAt) + 1).toISOString(),
+          })
           queryClient.setQueryData(channelKeys.all, [stored])
         },
         saved: () => stored,

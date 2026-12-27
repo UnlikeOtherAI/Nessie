@@ -123,7 +123,7 @@
     ],
     "steps": [
       "Obre <strong>Detalls</strong> i queda’t a <strong>General</strong>.",
-      "Canvia el <strong>Nom</strong>, el <strong>Tema</strong> o la <strong>Descripció</strong>, o tria qui pot veure el canal a <strong>Qui pot veure’l</strong>."
+      "Canvia el <strong>Nom</strong>, el <strong>Tema</strong> o la <strong>Descripció</strong>, o tria qui pot veure el canal a <strong>Qui pot veure’l</strong>. Al web, els canvis d’altres persones apareixen als camps que no has editat."
     ],
     "items": [
       "<strong>Persones.</strong> Cerca els membres, prem <strong>Afegeix persones</strong> o <strong>Elimina del canal</strong>. El recompte de membres a la capçalera obre la mateixa llista. Si la llista no es carrega, torna-ho a provar sense tornar a escriure la cerca.",

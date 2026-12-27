@@ -123,7 +123,7 @@
     ],
     "steps": [
       "Odprite <strong>Podrobnosti</strong> in ostanite na <strong>Splošno</strong>.",
-      "Spremenite <strong>Ime</strong>, <strong>Temo</strong> ali <strong>Opis</strong> ali izberite, kdo lahko vidi kanal, pod <strong>Kdo ga lahko vidi</strong>."
+      "Spremenite <strong>Ime</strong>, <strong>Temo</strong> ali <strong>Opis</strong> ali izberite, kdo lahko vidi kanal, pod <strong>Kdo ga lahko vidi</strong>. V spletni različici se spremembe drugih prikažejo v poljih, ki jih niste urejali."
     ],
     "items": [
       "<strong>Osebe.</strong> Poiščite člane, pritisnite <strong>Dodaj osebe</strong> ali <strong>Odstrani iz kanala</strong>. Število članov v glavi odpre isti seznam. Če se seznam ne naloži, poskusite znova. Iskalnega izraza ni treba znova vnesti.",

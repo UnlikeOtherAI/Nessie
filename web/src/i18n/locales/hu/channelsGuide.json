@@ -123,7 +123,7 @@
     ],
     "steps": [
       "Nyissa meg a <strong>Részletek</strong> részt, és maradjon az <strong>Általános</strong> lapon.",
-      "Módosítsa a <strong>Nevet</strong>, a <strong>Témát</strong> vagy a <strong>Leírást</strong>, vagy a <strong>Ki láthatja</strong> alatt válassza ki, ki láthatja a csatornát."
+      "Módosítsa a <strong>Nevet</strong>, a <strong>Témát</strong> vagy a <strong>Leírást</strong>, vagy a <strong>Ki láthatja</strong> alatt válassza ki, ki láthatja a csatornát. A webes felületen mások módosításai azokban a mezőkben jelennek meg, amelyeket nem szerkesztett."
     ],
     "items": [
       "<strong>Személyek.</strong> Keressen a tagok között, nyomja meg a <strong>Személyek hozzáadása</strong> vagy az <strong>Eltávolítás a csatornáról</strong> gombot. A fejlécben lévő tagszám ugyanezt a listát nyitja meg. Ha a lista nem töltődik be, próbálja újra. A keresőkifejezést nem kell újra beírnia.",
