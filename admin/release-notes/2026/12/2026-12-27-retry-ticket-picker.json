@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry a ticket search in place",
+  "changes": [
+    "If a search fails while you choose an epic, add a ticket to it or add a dependency on the web, Retry keeps your search text and the picker open."
+  ]
+}

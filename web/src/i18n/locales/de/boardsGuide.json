@@ -192,7 +192,7 @@
     ],
     "steps": [
       "Öffnen Sie das Ticket und suchen Sie <strong>Hängt ab von</strong>.",
-      "Wählen Sie <strong>Abhängigkeit hinzufügen</strong>, suchen Sie nach Titel oder Nummer und wählen Sie ein Ticket. Wiederholen Sie das für jedes weitere.",
+      "Wählen Sie <strong>Abhängigkeit hinzufügen</strong>, suchen Sie nach Titel oder Nummer und wählen Sie ein Ticket. Wiederholen Sie das für jedes weitere. Wenn die Suche fehlschlägt, kannst du es erneut versuchen, ohne den Text noch einmal einzugeben.",
       "Um eine Abhängigkeit aufzuheben, wählen Sie daneben <strong>Entfernen</strong> (auf dem Telefon ein Kreuz)."
     ],
     "after": [

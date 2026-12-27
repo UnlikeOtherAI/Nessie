@@ -192,7 +192,7 @@
     ],
     "steps": [
       "Ouvrez le ticket et repérez <strong>Dépend de</strong>.",
-      "Choisissez <strong>Ajouter une dépendance</strong>, cherchez par titre ou numéro et sélectionnez un ticket. Recommencez pour chacun.",
+      "Choisissez <strong>Ajouter une dépendance</strong>, cherchez par titre ou numéro et sélectionnez un ticket. Recommencez pour chacun. Si la recherche échoue, vous pouvez réessayer sans ressaisir le texte.",
       "Pour en supprimer une, choisissez <strong>Retirer</strong> à côté (une croix sur téléphone)."
     ],
     "after": [

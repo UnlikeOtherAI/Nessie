@@ -192,7 +192,7 @@
     ],
     "steps": [
       "Otvorte tiket a nájdite <strong>Závisí od</strong>.",
-      "Zvoľte <strong>Pridať závislosť</strong>, hľadajte podľa názvu alebo čísla a vyberte tiket. Zopakujte pre každý ďalší.",
+      "Zvoľte <strong>Pridať závislosť</strong>, hľadajte podľa názvu alebo čísla a vyberte tiket. Zopakujte pre každý ďalší. Ak vyhľadávanie zlyhá, skúste to znova. Text nemusíte zadávať druhýkrát.",
       "Ak chcete závislosť zrušiť, zvoľte vedľa nej <strong>Odstrániť</strong> (na telefóne krížik)."
     ],
     "after": [

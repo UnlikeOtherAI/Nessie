@@ -192,7 +192,7 @@
     ],
     "steps": [
       "Nyissa meg a jegyet, és keresse meg a <strong>Függ ettől</strong> részt.",
-      "Válassza a <strong>Függőség hozzáadása</strong> lehetőséget, keressen cím vagy szám alapján, és válasszon egy jegyet. Ismételje meg mindegyiknél.",
+      "Válassza a <strong>Függőség hozzáadása</strong> lehetőséget, keressen cím vagy szám alapján, és válasszon egy jegyet. Ismételje meg mindegyiknél. Ha a keresés sikertelen, a szöveg újbóli beírása nélkül próbálkozhat újra.",
       "Eltávolításhoz válassza mellette az <strong>Eltávolítás</strong> lehetőséget (telefonon egy kereszt)."
     ],
     "after": [

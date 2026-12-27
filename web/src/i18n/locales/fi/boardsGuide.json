@@ -192,7 +192,7 @@
     ],
     "steps": [
       "Avaa tiketti ja etsi <strong>Riippuu tiketeistä</strong>.",
-      "Valitse <strong>Lisää riippuvuus</strong>, hae otsikolla tai numerolla ja valitse tiketti. Toista jokaiselle.",
+      "Valitse <strong>Lisää riippuvuus</strong>, hae otsikolla tai numerolla ja valitse tiketti. Toista jokaiselle. Jos haku epäonnistuu, voit yrittää uudelleen kirjoittamatta hakua uudestaan.",
       "Poista riippuvuus valitsemalla sen vierestä <strong>Poista</strong> (puhelimessa rasti)."
     ],
     "after": [

@@ -192,7 +192,7 @@
     ],
     "steps": [
       "Deschideți tichetul și găsiți <strong>Depends on</strong>.",
-      "Alegeți <strong>Add dependency</strong>, căutați după titlu sau număr și selectați un tichet. Repetați pentru fiecare.",
+      "Alegeți <strong>Add dependency</strong>, căutați după titlu sau număr și selectați un tichet. Repetați pentru fiecare. Dacă nu reușește căutarea, încearcă din nou fără să rescrii textul.",
       "Pentru a elimina o dependență, alegeți <strong>Remove</strong> lângă ea (o cruce pe telefon)."
     ],
     "after": [

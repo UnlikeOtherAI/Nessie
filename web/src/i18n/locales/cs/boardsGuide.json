@@ -192,7 +192,7 @@
     ],
     "steps": [
       "Otevřete úkol a najděte <strong>Závisí na</strong>.",
-      "Zvolte <strong>Přidat závislost</strong>, hledejte podle názvu nebo čísla a vyberte úkol. Zopakujte pro každý další.",
+      "Zvolte <strong>Přidat závislost</strong>, hledejte podle názvu nebo čísla a vyberte úkol. Zopakujte pro každý další. Pokud hledání selže, zkuste to znovu. Text nemusíte zadávat podruhé.",
       "Chcete-li závislost zrušit, zvolte vedle ní <strong>Odebrat</strong> (na telefonu křížek)."
     ],
     "after": [

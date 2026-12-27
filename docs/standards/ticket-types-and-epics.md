@@ -76,7 +76,9 @@ Epic and dependency pickers withdraw previous rows as soon as the text changes.
 Only the current search can offer a ticket, including during the typing delay.
 An empty search can list the board. A single letter asks for more text, and a
 single digit searches for that number. Enter on a pending or unmatched search
-must leave the current epic and its tickets unchanged.
+must leave the current epic and its tickets unchanged. If the search fails,
+Retry repeats it in place with the same text. The picker offers no tickets
+until the read succeeds. On web, Retry returns focus to the search field.
 
 ### Retrying the tickets in an epic
 

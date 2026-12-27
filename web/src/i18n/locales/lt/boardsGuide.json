@@ -192,7 +192,7 @@
     ],
     "steps": [
       "Atidarykite užduotį ir raskite <strong>Priklauso nuo</strong>.",
-      "Pasirinkite <strong>Pridėti priklausomybę</strong>, ieškokite pagal pavadinimą arba numerį ir pasirinkite užduotį. Pakartokite kiekvienai.",
+      "Pasirinkite <strong>Pridėti priklausomybę</strong>, ieškokite pagal pavadinimą arba numerį ir pasirinkite užduotį. Pakartokite kiekvienai. Jei paieška nepavyksta, bandykite dar kartą. Teksto iš naujo įvesti nereikia.",
       "Norėdami pašalinti priklausomybę, šalia jos pasirinkite <strong>Pašalinti</strong> (telefone – kryželis)."
     ],
     "after": [

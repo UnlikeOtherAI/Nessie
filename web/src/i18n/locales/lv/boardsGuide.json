@@ -192,7 +192,7 @@
     ],
     "steps": [
       "Atveriet uzdevumu un atrodiet <strong>Depends on</strong>.",
-      "Izvēlieties <strong>Add dependency</strong>, meklējiet pēc nosaukuma vai numura un izvēlieties uzdevumu. Atkārtojiet katram.",
+      "Izvēlieties <strong>Add dependency</strong>, meklējiet pēc nosaukuma vai numura un izvēlieties uzdevumu. Atkārtojiet katram. Ja meklēšana neizdodas, mēģiniet vēlreiz. Teksts nav jāievada no jauna.",
       "Lai atkarību noņemtu, blakus tai izvēlieties <strong>Remove</strong> (tālrunī – krustiņu)."
     ],
     "after": [

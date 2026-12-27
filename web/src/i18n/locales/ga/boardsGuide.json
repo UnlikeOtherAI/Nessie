@@ -192,7 +192,7 @@
     ],
     "steps": [
       "Oscail an ticéad agus aimsigh <strong>Depends on</strong>.",
-      "Roghnaigh <strong>Add dependency</strong>, cuardaigh de réir teidil nó uimhreach agus pioc ticéad. Déan arís é do gach ceann.",
+      "Roghnaigh <strong>Add dependency</strong>, cuardaigh de réir teidil nó uimhreach agus pioc ticéad. Déan arís é do gach ceann. Má theipeann ar an gcuardach, bain triail eile as gan an téacs a chlóscríobh arís.",
       "Chun ceann a bhaint, roghnaigh <strong>Remove</strong> lena thaobh (cros ar an bhfón)."
     ],
     "after": [

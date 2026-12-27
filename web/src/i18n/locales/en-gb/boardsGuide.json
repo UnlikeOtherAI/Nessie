@@ -192,7 +192,7 @@
     ],
     "steps": [
       "Open the ticket and find <strong>Depends on</strong>.",
-      "Choose <strong>Add dependency</strong>, search by title or number and pick a ticket. Repeat for each one.",
+      "Choose <strong>Add dependency</strong>, search by title or number and pick a ticket. Repeat for each one. If the search fails, you can retry without retyping it.",
       "To take one away, choose <strong>Remove</strong> beside it (a cross on a phone)."
     ],
     "after": [

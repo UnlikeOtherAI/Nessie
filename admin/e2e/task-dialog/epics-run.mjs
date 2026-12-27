@@ -229,6 +229,55 @@ const childProofs = async ({ context, settled, shot, width }) => {
   await page.close()
 }
 
+const dependencyProofs = async (context) => {
+  const page = await open(context, 'child&dependencies=retry&retrySearch=refund')
+  const section = page.locator('[data-task-dependencies]')
+  const add = section.getByRole('button', { name: 'Add dependency' })
+  await section.getByText('Could not load the dependencies.', { exact: false }).waitFor()
+  assert.ok(await add.isDisabled())
+  await section.getByRole('button', { name: 'Retry' }).click()
+  await add.click()
+  const list = page.getByRole('listbox', { name: 'Add dependency' })
+  await list.getByRole('option').first().waitFor()
+  assert.equal(await list.locator(`[data-ticket-option="${CHILD}"]`).count(), 0)
+  const search = page.getByRole('textbox', { name: 'Search by title or number…' })
+  await search.fill('r')
+  await list.getByText('Type at least two characters to search.').waitFor()
+  await search.fill('2')
+  await list.locator(`[data-ticket-option="${SEARCH_EPIC}"]`).waitFor()
+  assert.equal(await list.getByRole('option').count(), 1)
+  await search.fill('refund')
+  const picker = page.getByRole('dialog', { name: 'Add dependency', exact: true })
+  await picker.getByRole('alert').filter({ hasText: 'Could not load tickets.' }).waitFor()
+  assert.equal(await list.getByRole('option').count(), 0)
+  await picker.getByRole('button', { name: 'Retry' }).press('Enter')
+  await list.locator(`[data-ticket-option="${FREE}"]`).waitFor()
+  assert.equal(await search.inputValue(), 'refund')
+  const requests = await page.evaluate(() => window.epicsFixture.calls.filter(({ method, path }) =>
+    method === 'GET' && new URL(path, location.origin).searchParams.get('query') === 'refund'))
+  assert.equal(requests.length, 2)
+  assert.equal(requests[0].path, requests[1].path)
+  assert.ok(await search.evaluate((input) => document.activeElement === input))
+  await list.locator(`[data-ticket-option="${FREE}"]`).click()
+  const path = `/api/v1/tasks/${CHILD}/dependencies`
+  assert.deepEqual((await waitForWrite(page, 'POST', path)).body, { dependsOnTaskIds: [FREE] })
+  const refund = section.locator(`[data-task-dependency="${FREE}"]`)
+  await refund.getByRole('link').click()
+  await section.locator('[data-task-blocking]').getByText('Card form').waitFor()
+  await add.click()
+  const circle = list.locator(`[data-ticket-option="${CHILD}"]`)
+  await circle.getByText('Already waits for this ticket', { exact: false }).waitFor()
+  assert.ok(await circle.isDisabled())
+  await search.press('Escape')
+  await list.waitFor({ state: 'detached' })
+  await page.evaluate(() => window.epicsFixture.back())
+  await refund.locator('[data-task-dependency-remove]').click()
+  await waitForWrite(page, 'DELETE', `${path}/${FREE}`)
+  await section.getByText('This ticket depends on no other tickets.').waitFor()
+  assert.equal(await page.evaluate(() => window.epicsFixture.calls.some(call => call.method === 'PATCH')), false)
+  await page.close()
+}
+
 const retiredChoice = async (context) => {
   for (const replacement of ['new', '']) {
     const page = await open(context, 'retired-choice')
@@ -254,6 +303,7 @@ export const runEpicProofs = async ({ browser, routeBytes, settled, shot }) => {
     await epicProofs({ context, settled, shot, width })
     await retryEpicPages(context)
     await childProofs({ context, settled, shot, width })
+    await dependencyProofs(context)
     await retiredChoice(context)
     await context.close()
   }

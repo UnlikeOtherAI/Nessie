@@ -192,7 +192,7 @@
     ],
     "steps": [
       "Otvorite zadatak i pronađite <strong>Ovisi o</strong>.",
-      "Odaberite <strong>Dodaj ovisnost</strong>, tražite po naslovu ili broju i odaberite zadatak. Ponovite za svaki.",
+      "Odaberite <strong>Dodaj ovisnost</strong>, tražite po naslovu ili broju i odaberite zadatak. Ponovite za svaki. Ako pretraživanje ne uspije, pokušajte ponovno bez ponovnog unosa teksta.",
       "Da biste uklonili ovisnost, odaberite <strong>Ukloni</strong> pokraj nje (križić na telefonu)."
     ],
     "after": [

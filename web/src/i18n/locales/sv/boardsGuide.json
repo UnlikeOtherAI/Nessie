@@ -192,7 +192,7 @@
     ],
     "steps": [
       "Öppna ärendet och hitta <strong>Beror på</strong>.",
-      "Välj <strong>Lägg till beroende</strong>, sök på titel eller nummer och välj ett ärende. Upprepa för varje ärende.",
+      "Välj <strong>Lägg till beroende</strong>, sök på titel eller nummer och välj ett ärende. Upprepa för varje ärende. Om sökningen misslyckas kan du försöka igen utan att skriva in texten på nytt.",
       "Välj <strong>Ta bort</strong> bredvid för att ta bort ett (ett kryss på telefonen)."
     ],
     "after": [

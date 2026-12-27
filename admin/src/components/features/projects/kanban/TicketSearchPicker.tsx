@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { ticketSearchNeedsText, useTicketSearch, type TicketSearch } from '../../../../facades/tasks/epic-hooks'
 import type { TaskRecord } from '../../../../facades/tasks/hooks'
 import { Popover } from '../../../overlays/Popover'
+import { Button } from '../../../primitives/Button'
 import { Icon } from '../../../primitives/icons'
 import { TaskTypeMarkOrPlain } from '../../../shared/TaskTypeMark'
 import { taskTypeName } from '../../../shared/task-type-presentation'
@@ -91,7 +92,8 @@ export const TicketSearchPicker = ({
   }, [open])
 
   const needsText = Boolean(search && ticketSearchNeedsText(search, text))
-  const loading = Boolean(search && !needsText && (typing || query.isPending))
+  const loading = Boolean(search && !needsText && (typing || query.isPending || (query.isError && query.isFetching)))
+  const failed = search && !needsText && !loading && query.isError
   const excluded = new Set(exclude)
   // Pointer and keyboard selection share only the answer to the visible search.
   const tickets = search && !needsText && !typing && query.isSuccess
@@ -119,7 +121,7 @@ export const TicketSearchPicker = ({
       event.preventDefault()
       if (!rows.length) return
       setHighlight((index) => Math.min(Math.max(index + (event.key === 'ArrowDown' ? 1 : -1), 0), rows.length - 1))
-    } else if (event.key === 'Enter') {
+    } else if (event.key === 'Enter' && event.target === inputRef.current) {
       event.preventDefault()
       if (event.nativeEvent.isComposing) return
       const row = rows[highlight]
@@ -168,14 +170,21 @@ export const TicketSearchPicker = ({
             value={text}
           />
         </div>
+        {failed ? (
+          <div className="flex items-center justify-between gap-2 px-3 py-2">
+            <span className="text-sm text-[color:var(--danger-text)]" role="alert">{t('ticketPicker.error')}</span>
+            <Button compact onClick={() => {
+              inputRef.current?.focus()
+              void query.refetch()
+            }}>{t('taskLabels.retry')}</Button>
+          </div>
+        ) : null}
         <div aria-label={label} className="max-h-72 min-h-0 overflow-y-auto py-1" id={listboxId} role="listbox">
           {needsText ? (
             <p className="px-3 py-2 text-sm text-[color:var(--tx3)]">{t('ticketPicker.typeToSearch')}</p>
           ) : loading ? (
             <Skeleton className="px-3 py-2" label={t('ticketPicker.loading')} variant="list" />
-          ) : query.isError ? (
-            <p className="px-3 py-2 text-sm text-[color:var(--danger-text)]">{t('ticketPicker.error')}</p>
-          ) : tickets.length === 0 ? (
+          ) : !failed && tickets.length === 0 ? (
             <p className="px-3 py-2 text-sm text-[color:var(--tx3)]">
               {text.trim() ? t('taskDependencies.noMatches') : emptyLabel}
             </p>

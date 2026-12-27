@@ -192,7 +192,7 @@
     ],
     "steps": [
       "Otwórz zgłoszenie i znajdź <strong>Zależy od</strong>.",
-      "Wybierz <strong>Dodaj zależność</strong>, wyszukaj po tytule lub numerze i wybierz zgłoszenie. Powtórz dla każdego.",
+      "Wybierz <strong>Dodaj zależność</strong>, wyszukaj po tytule lub numerze i wybierz zgłoszenie. Powtórz dla każdego. Jeśli wyszukiwanie się nie powiedzie, spróbuj ponownie bez ponownego wpisywania tekstu.",
       "Aby usunąć zależność, wybierz obok niej <strong>Usuń</strong> (krzyżyk na telefonie)."
     ],
     "after": [
