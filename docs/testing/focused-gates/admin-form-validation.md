@@ -61,6 +61,12 @@ must not offer Quick add against an unknown list. Retry, choose In a meeting
 and check that the existing status is activated once. The refused refresh
 keeps the row and disables changes until Retry succeeds. Compare `&list=empty`.
 
+Use `--surface=status-edit` to check a refused label change and a refused
+automatic end time. Retry must restore the new value in the field, and
+leaving it must not send another change. With `&save=hold`, change the
+label from Focused to Writing and back while the first request is pending.
+The runner releases the request and checks both writes in order.
+
 Run the same journey with `--surface=status-visibility`. A running schedule
 shows Active now while Manual activation is off. The account menu allows
 Clear status only after a manual activation. Clearing it leaves the schedule

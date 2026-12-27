@@ -7,7 +7,7 @@ import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigat
 
 const surfaces = [
   'login', 'bootstrap', 'automatic', 'secrets', 'telephone', 'apns', 'fcm',
-  'status-create', 'status-list', 'status-visibility', 'status-schedule', 'team-create',
+  'status-create', 'status-list', 'status-visibility', 'status-edit', 'status-schedule', 'team-create',
 ]
 const selected = process.argv.find((arg) => arg.startsWith('--surface='))?.slice('--surface='.length)
 if (selected && !surfaces.includes(selected)) throw new Error(`Unknown form validation surface: ${selected}`)
@@ -197,6 +197,49 @@ try {
           '/api/v1/identity/statuses/78000000-0000-4000-8000-000000000004/activate',
           '/api/v1/identity/statuses/active',
         ])
+      } else if (surface === 'status-edit') {
+        const address = page.url()
+        const name = page.getByRole('textbox', { name: 'Status label', exact: true })
+        const duration = page.locator('#status-clear-after')
+        const retry = page.getByRole('alert').getByRole('button', { name: 'Retry' })
+        const saved = page.getByText('Saved', { exact: true })
+        const writes = () => page.evaluate(() => window.formValidationFixture.calls
+          .filter(({ path }) => path === '/api/v1/identity/statuses/78000000-0000-4000-8000-000000000004')
+          .map(({ body }) => body))
+        await name.fill('Writing')
+        await name.press('Enter')
+        await retry.waitFor()
+        assert.equal(await name.inputValue(), 'Focused')
+        await capture(page, surface, 'refused', width)
+        await retry.click()
+        await saved.waitFor()
+        await page.getByText('Writing', { exact: true }).first().waitFor()
+        assert.equal(await name.inputValue(), 'Writing')
+        await name.focus()
+        await name.blur()
+        assert.deepEqual(await writes(), [{ label: 'Writing' }, { label: 'Writing' }])
+
+        await page.reload()
+        await duration.selectOption('30')
+        await retry.waitFor()
+        assert.equal(await duration.inputValue(), '')
+        await retry.click()
+        await saved.waitFor()
+        assert.equal(await duration.inputValue(), '30')
+        assert.deepEqual(await writes(), [{ clearAfterMinutes: 30 }, { clearAfterMinutes: 30 }])
+
+        await page.goto(`${address}&save=hold`)
+        await name.fill('Writing')
+        await name.press('Enter')
+        await page.getByText('Saving…', { exact: true }).waitFor()
+        await name.fill('Focused')
+        await name.press('Enter')
+        await name.blur()
+        assert.deepEqual(await writes(), [{ label: 'Writing' }])
+        await page.evaluate(() => window.dispatchEvent(new Event('release-status')))
+        await saved.waitFor()
+        assert.equal(await name.inputValue(), 'Focused')
+        assert.deepEqual(await writes(), [{ label: 'Writing' }, { label: 'Focused' }])
       } else if (surface === 'status-create') {
         if (!baseline) await page.getByRole('button', { name: 'Add status', exact: true }).click()
         await expectError(page.getByRole('dialog'), 'Enter a status name.')

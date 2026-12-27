@@ -230,7 +230,7 @@
         "Iftaħ il-menu tal-kont tiegħek u agħżel <strong>Issettja status</strong>, jew <strong>Editja l-istatus</strong> ladarba jkollok wieħed. Tista’ wkoll tiftaħ <strong>L-impostazzjonijiet tiegħek</strong> → <strong>Status</strong>.",
         "Għal wieħed komuni, ipprema <strong>F’laqgħa</strong>, <strong>Marid</strong> jew <strong>Vaganza</strong> ħdejn <strong>Żieda mgħaġġla</strong>. Jekk diġà ssejvjajt dak l-istatus, Nessie jattivah. Jekk il-lista ma titgħabbiex, l-ewwel agħżel <strong>Erġa’ pprova</strong>.",
         "Għal tiegħek, ipprema <strong>Status ġdid</strong>, agħżel <strong>Ikona</strong>, ikteb <strong>Tikketta</strong> u ipprema <strong>Żid status</strong>.",
-        "Fuq il-paġna tal-istatus, agħżel <strong>Ħassar awtomatikament</strong>: <strong>Qatt</strong>, jew ħin minn 15 minuta sa 24 siegħa. Status ġdid jiġi issettjat biex jitħassar wara siegħa.",
+        "Fuq il-paġna tal-istatus, agħżel <strong>Ħassar awtomatikament</strong>: <strong>Qatt</strong>, jew ħin minn 15 minuta sa 24 siegħa. Status ġdid jiġi issettjat biex jitħassar wara siegħa. Jekk bidla fuq il-web ma tiġix salvata, agħżel <strong>Erġa’ pprova</strong>.",
         "Fuq il-web, ixgħel <strong>Attivazzjoni manwali</strong>. L-għażla tiegħek tieħu prijorità fuq l-iskeda sakemm tneħħiha jew tiskadi."
       ],
       "after": [

@@ -230,7 +230,7 @@
         "Ouvrez le menu de votre compte et choisissez <strong>Configurer un statut</strong>, ou <strong>Modifier les statuts</strong> une fois que vous en avez un. Vous pouvez aussi ouvrir <strong>Vos paramètres</strong> → <strong>Statut</strong>.",
         "Pour un statut courant, appuyez sur <strong>En réunion</strong>, <strong>Malade</strong> ou <strong>En congé</strong> à côté de <strong>Ajout rapide</strong>. Si vous avez déjà enregistré ce statut, Nessie l’active. Si la liste ne se charge pas, choisissez d’abord <strong>Réessayer</strong>.",
         "Pour un statut à vous, appuyez sur <strong>Nouveau statut</strong>, choisissez une <strong>Icône</strong>, saisissez un <strong>Libellé</strong> et appuyez sur <strong>Ajouter un statut</strong>.",
-        "Sur la page du statut, choisissez <strong>Désactiver automatiquement</strong> : <strong>Jamais</strong>, ou une durée de 15 minutes à 24 heures. Un nouveau statut est réglé pour se désactiver au bout d’une heure.",
+        "Sur la page du statut, choisissez <strong>Désactiver automatiquement</strong> : <strong>Jamais</strong>, ou une durée de 15 minutes à 24 heures. Un nouveau statut est réglé pour se désactiver au bout d’une heure. Si une modification ne s’enregistre pas sur le Web, choisissez <strong>Réessayer</strong>.",
         "Sur le Web, activez <strong>Activation manuelle</strong>. Votre choix prime sur la programmation jusqu’à ce que vous l’annuliez ou qu’il expire."
       ],
       "after": [

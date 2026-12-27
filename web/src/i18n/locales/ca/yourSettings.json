@@ -230,7 +230,7 @@
         "Obre el menú del teu compte i tria <strong>Configura un estat</strong>, o <strong>Edita els estats</strong> quan en tinguis un. També pots obrir <strong>La teva configuració</strong> → <strong>Estat</strong>.",
         "Per a un dels habituals, prem <strong>En una reunió</strong>, <strong>Malalt</strong> o <strong>Vacances</strong> al costat de <strong>Afegeix ràpid</strong>. Si ja tens aquest estat desat, la Nessie l’activa. Si la llista no es carrega, tria primer <strong>Torna-ho a provar</strong>.",
         "Per crear-ne un de propi, prem <strong>Estat nou</strong>, tria una <strong>Icona</strong>, escriu una <strong>Etiqueta</strong> i prem <strong>Afegeix l’estat</strong>.",
-        "A la pàgina de l’estat, tria <strong>Esborra automàticament</strong>: <strong>Mai</strong>, o un temps de 15 minuts a 24 hores. Un estat nou s’esborra després d’1 hora.",
+        "A la pàgina de l’estat, tria <strong>Esborra automàticament</strong>: <strong>Mai</strong>, o un temps de 15 minuts a 24 hores. Un estat nou s’esborra després d’1 hora. Si no es desa un canvi al web, tria <strong>Torna-ho a provar</strong>.",
         "Al web, activa <strong>Activació manual</strong>. La teva tria té prioritat sobre la programació fins que l’esborris o caduqui."
       ],
       "after": [
