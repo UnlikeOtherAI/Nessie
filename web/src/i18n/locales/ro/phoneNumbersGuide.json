@@ -154,7 +154,7 @@
       "Ca să renunțați la număr, apăsați <strong>Release number</strong>. Apelurile și mesajele viitoare se opresc, iar este posibil să nu puteți recupera același număr."
     ],
     "after": [
-      "<strong>Edit number</strong> sub <strong>Number details</strong> schimbă numele și descrierea lui. Modificările se salvează singure."
+      "<strong>Edit number</strong> sub <strong>Number details</strong> schimbă numele și descrierea lui. Modificările se salvează singure. Dacă altcineva salvează primul, verificați cele mai recente date înainte de a le edita din nou."
     ]
   },
   "good": {

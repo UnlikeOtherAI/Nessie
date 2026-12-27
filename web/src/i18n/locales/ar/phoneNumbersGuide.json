@@ -154,7 +154,7 @@
       "للتخلي عن الرقم، اضغط <strong>Release number</strong>. تتوقف المكالمات والرسائل المستقبلية، وقد لا تستطيع الحصول على الرقم نفسه مرة أخرى."
     ],
     "after": [
-      "<strong>Edit number</strong> تحت <strong>Number details</strong> يغيّر اسمه ووصفه. تُحفظ التغييرات تلقائيا."
+      "<strong>Edit number</strong> تحت <strong>Number details</strong> يغيّر اسمه ووصفه. تُحفظ التغييرات تلقائيا. إذا حفظ شخص آخر التغييرات أولًا، راجع أحدث التفاصيل قبل التعديل مجددًا."
     ]
   },
   "good": {

@@ -154,7 +154,7 @@
       "Ha le szeretné adni a számot, nyomja meg a <strong>Szám felszabadítása</strong> gombot. A jövőbeli hívások és üzenetek megszűnnek, és lehet, hogy ugyanazt a számot később nem tudja visszakapni."
     ],
     "after": [
-      "A <strong>Szám szerkesztése</strong> gomb a <strong>Szám adatai</strong> alatt megváltoztatja a nevét és leírását. A változások magától mentődnek."
+      "A <strong>Szám szerkesztése</strong> gomb a <strong>Szám adatai</strong> alatt megváltoztatja a nevét és leírását. A változások magától mentődnek. Ha valaki más előbb ment, az újabb szerkesztés előtt ellenőrizze a legfrissebb adatokat."
     ]
   },
   "good": {

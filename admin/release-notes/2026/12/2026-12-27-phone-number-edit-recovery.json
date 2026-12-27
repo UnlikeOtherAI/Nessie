@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Editing phone numbers",
+  "changes": [
+    "If someone else saves first, reopening Edit number shows their changes and keeps the old edit from overwriting them. If the connection fails, you can review your draft before retrying."
+  ]
+}

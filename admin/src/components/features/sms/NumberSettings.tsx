@@ -19,7 +19,7 @@ import { smsReviewEnabled } from '../../../lib/sms-review'
  * revision; another person's newer save is reloaded and said so.
  */
 export const NumberSettings = ({ number }: { number: SmsNumber }) => {
-  const { t, i18n, name, setName, description, setDescription, editing, setEditing, release, setRelease, conflict,
+  const { t, i18n, name, description, editing, setEditing, release, setRelease, conflict,
     action, autosave, change, busy, edit, pause, remove } = useNumberSettings(number)
   return <>
     <Section title={t('numberDetails')}>
@@ -48,12 +48,12 @@ export const NumberSettings = ({ number }: { number: SmsNumber }) => {
     <Dialog open={editing} title={t('editNumber')} onClose={() => { autosave.flush(); setEditing(false) }}>
       <div className="grid gap-5">
         <FormField label={t('numberName')}><Input value={name} placeholder={number.number}
-          onChange={(event) => { setName(event.target.value); change({ name: event.target.value }) }}
+          onChange={(event) => change({ name: event.target.value })}
           onBlur={autosave.flush} onKeyDown={(event) => { if (event.key === 'Enter') autosave.flush() }} /></FormField>
         <FormField label={t('description')}><Textarea value={description}
-          onChange={(event) => { setDescription(event.target.value); change({ description: event.target.value }) }}
+          onChange={(event) => change({ description: event.target.value })}
           onBlur={autosave.flush} /></FormField>
-        <SaveStatus state={conflict ? 'failed' : autosave.state} onRetry={conflict ? undefined : autosave.retry}
+        <SaveStatus state={autosave.state} onRetry={conflict ? undefined : autosave.retry}
           error={conflict ? t('updatedElsewhere') : smsErrorMessage(autosave.error)?.message} />
       </div>
     </Dialog>

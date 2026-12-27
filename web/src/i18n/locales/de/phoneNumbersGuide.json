@@ -154,7 +154,7 @@
       "Um die Nummer aufzugeben, drücken Sie <strong>Nummer freigeben</strong>. Künftige Anrufe und Nachrichten hören auf, und Sie bekommen womöglich nicht dieselbe Nummer zurück."
     ],
     "after": [
-      "<strong>Nummer bearbeiten</strong> unter <strong>Nummerndetails</strong> ändert ihren Namen und ihre Beschreibung. Änderungen werden automatisch gespeichert."
+      "<strong>Nummer bearbeiten</strong> unter <strong>Nummerndetails</strong> ändert ihren Namen und ihre Beschreibung. Änderungen werden automatisch gespeichert. Wenn jemand anderes zuerst speichert, prüfen Sie vor dem erneuten Bearbeiten die aktuellen Angaben."
     ]
   },
   "good": {
