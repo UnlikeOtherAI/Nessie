@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Jev decisions use Ledger’s TypeSafe connector",
+  "changes": ["Skill checks, workflow classifiers and channel decisions now use the TypeSafe key managed in Ledger."]
+}

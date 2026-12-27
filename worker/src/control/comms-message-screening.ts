@@ -1,3 +1,4 @@
+import { JEV_MODEL_ID } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import {
@@ -62,7 +63,7 @@ export const COMMS_SCREENING_QUESTION: DecisionQuestion = {
 const QUESTION_ID = 'screening'
 const EVALUATION_TIMEOUT_MS = 8_000
 const MAX_ATTEMPTS = 3
-const DECISION_MODEL_ID = 'typesafe-ai/jev'
+const DECISION_MODEL_ID = JEV_MODEL_ID
 
 /** The detectors that read characters, never meaning. Confusables read NFC text: a keyboard may send NFD. */
 const DETECTORS: ReadonlyArray<readonly [string, (text: string) => readonly unknown[]]> = [

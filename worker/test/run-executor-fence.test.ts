@@ -27,6 +27,7 @@ const createPrismaFake = (
   const updateMany: Call[] = []
   const prisma = {
     run: {
+      findUnique: async () => ({ ticketWorkId: null }),
       update: async (args: Call) => {
         update.push(args)
         return {}

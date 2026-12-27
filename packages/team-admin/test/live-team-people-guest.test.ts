@@ -3,6 +3,8 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 
 import { listLiveTeamPeople } from '../src/live-team-people.js'
+import { UoaRosterIdentityError } from '../src/uoa-org-roster.js'
+import { withRosterSettings } from './uoa-roster-fixture.js'
 
 const ORG_ID = '00000000-0000-4000-8000-c33000000001'
 const TEAM_ID = '00000000-0000-4000-8000-c33000000002'
@@ -27,31 +29,33 @@ test('listLiveTeamPeople marks live UOA guest rows with isGuest even before Gues
     },
   } as unknown as PrismaClient
 
-  const people = await listLiveTeamPeople(
-    prisma,
-    { organizationId: ORG_ID, teamId: TEAM_ID },
-    {
-      fetchImpl: (async () =>
-        new Response(
-          JSON.stringify({
-            data: [
-              { displayName: 'Regular Member', orgRole: 'member', status: 'ACTIVE', subject: 'sub-member', teamRole: 'member' },
-              { displayName: 'QA Sales Guest', orgRole: 'guest', status: 'ACTIVE', subject: 'sub-guest', teamRole: 'guest' },
-            ],
-            meta: { hasMore: false },
-          }),
-          { headers: { 'content-type': 'application/json' }, status: 200 },
-        )) as never,
-      settings: {
-        authBaseUrl: 'https://auth.example.test',
-        clientId: 'client-1',
-        clientSecret: 'secret-1',
+  const team = { organizationId: ORG_ID, teamId: TEAM_ID }
+  await assert.rejects(listLiveTeamPeople(prisma, team), UoaRosterIdentityError)
+  const uoaIdentity = { organizationId: 'uoa-org-1', teamId: 'uoa-team-1', subject: 'sub-member',
+    tokenVersion: 1, assuranceCredentialId: '00000000-0000-4000-8000-c33000000012' }
+  await withRosterSettings(async () => {
+    const people = await listLiveTeamPeople(prisma, { ...team, uoaIdentity }, {
+      assuranceResolver: async scope => {
+        assert.equal(scope.subject, uoaIdentity.subject)
+        assert.equal(scope.assuranceCredentialId, uoaIdentity.assuranceCredentialId)
+        return 'fixture-roster-assurance'
       },
-    },
-  )
-
-  assert.deepEqual(people, [
-    { userId: MEMBER_ID },
-    { isGuest: true, userId: GUEST_ID },
-  ])
+      resolveHost: async () => ['93.184.216.34'],
+      fetchImpl: async (url, init) => {
+        assert.equal(url.pathname, '/org/organisations/uoa-org-1/teams/uoa-team-1/members')
+        assert.ok(new Headers(init?.headers as Record<string, string>).has('x-uoa-subject-assertion'))
+        return Response.json({
+          data: [
+            { orgRole: 'member', status: 'ACTIVE', subject: 'sub-member', teamRole: 'member' },
+            { orgRole: 'guest', status: 'ACTIVE', subject: 'sub-guest', teamRole: 'guest' },
+          ],
+          meta: { hasMore: false },
+        })
+      },
+    })
+    assert.deepEqual(people, [
+      { userId: MEMBER_ID },
+      { isGuest: true, userId: GUEST_ID },
+    ])
+  })
 })

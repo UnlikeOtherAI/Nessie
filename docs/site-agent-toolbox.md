@@ -258,7 +258,7 @@ an editor or close a business dialog without dismissing its own conversation.
 Live verification additionally requires the existing Ledger base URL/app bearer,
 UOA config signing key id/private key, UOA client secret/domain/config URL and
 an active linked human session in the source team. Jev uses Ledger's existing
-`vercel/evaluate` route. The focused synthetic gate proves contract and database
+`typesafe/systemone` route. The focused synthetic gate proves contract and database
 behavior; it is not evidence of a real UOA charge or Jev classification.
 
 ## Current WebMCP index and reviewed guidance

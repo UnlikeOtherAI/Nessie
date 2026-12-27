@@ -118,7 +118,7 @@ persistence and recall.
 
 `api/test/site-agent-procedure-wire.test.ts` composes this service with the real
 Ledger decision client and an injected HTTP transport. It exercises the formal
-`typesafe-ai/jev` evaluation request, normalized provider response, delegation-header
+`jev-latest` evaluation request, normalized provider response, delegation-header
 callback invocation, attribution/header propagation and usage sink. The callback
 returns a synthetic header; this test does not prove cryptographic signing.
 A known-generic form procedure is kept separate from full private
