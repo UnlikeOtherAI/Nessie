@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import { createRef } from 'react'
+import { createRef, useState, type ReactNode } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
@@ -90,9 +90,21 @@ const TicketActivation = () => {
     <TicketGoalControls id={record.id} enabled={record.goalEnabled === true} canEdit={canEdit} />
   </section> : null
 }
+
+// Keep the signed-in session and query cache while the person leaves the cards
+// and comes back. A full fixture reload would also reset the server's goals.
+const GoalVisit = ({ children }: { children: ReactNode }) => {
+  const [open, setOpen] = useState(true)
+  if (!params.has('scenario')) return <>{children}</>
+  return <>
+    <button type="button" onClick={() => setOpen(!open)}>{open ? 'Leave goals' : 'Return to goals'}</button>
+    {open ? children : null}
+  </>
+}
+
 await initializeLocalization()
 createRoot(document.getElementById('root')!).render(<MemoryRouter><ApiClientProvider client={client}>
-  <QueryClientProvider client={cache}><ToastProvider><main className="mx-auto grid max-w-xl gap-5 p-5">
+  <QueryClientProvider client={cache}><ToastProvider><GoalVisit><main className="mx-auto grid max-w-xl gap-5 p-5">
     <h1 className="text-xl font-semibold">Conversation and ticket goals</h1>
     <section data-testid="conversation"><h2>Conversation goal</h2><OutcomeJobMessage metadata={{ outcomeJobId: id }} /></section>
     <section data-testid="revoked"><h2>Source access revoked</h2><Case goalId={revoked} /></section>
@@ -114,4 +126,4 @@ createRoot(document.getElementById('root')!).render(<MemoryRouter><ApiClientProv
         secretCapture={null} onConfirmSecretCapture={async () => undefined}
         onDismissSecretCapture={() => undefined} mentionInvite={NO_MENTION_INVITE} />
     </section>
-  </main></ToastProvider></QueryClientProvider></ApiClientProvider></MemoryRouter>)
+  </main></GoalVisit></ToastProvider></QueryClientProvider></ApiClientProvider></MemoryRouter>)

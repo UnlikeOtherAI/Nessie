@@ -6,6 +6,12 @@ import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 const screenshots = resolve(process.env.NESSIE_GOALS_ARTIFACTS_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots'), 'goals')
+const revisit = async (page) => {
+  await page.getByRole('button', { name: 'Leave goals', exact: true }).click()
+  await page.getByTestId('conversation').waitFor({ state: 'detached' })
+  await page.getByRole('button', { name: 'Return to goals', exact: true }).click()
+}
+
 await mkdir(screenshots, { recursive: true })
 const server = await startAdmin({ reuseExisting: process.env.NESSIE_GOALS_REUSE_SERVER === '1' })
 let browser
@@ -56,6 +62,20 @@ try {
     await activation.getByRole('button', { name: 'Pause', exact: true }).waitFor()
     assert.equal(await page.evaluate(() => window.__goalPosts.length), 2, 'only the two activation attempts posted')
     assert.equal(await page.locator('.notification-toast').count(), 0, 'Run as goal explains its own failure')
+    await revisit(page)
+    await activation.getByText('Active', { exact: true }).waitFor()
+    assert.equal(await activate.count(), 0, 'reopening the ticket does not offer another activation')
+    await activation.getByRole('button', { name: 'Pause', exact: true }).click()
+    await activation.getByText('Paused', { exact: true }).waitFor()
+    await revisit(page)
+    await activation.getByRole('button', { name: 'Resume', exact: true }).waitFor()
+    assert.equal(await activation.getByRole('alert').count(), 0)
+    assert.equal(await activate.count(), 0)
+    const recovery = await page.evaluate(() => window.__goalPosts)
+    assert.equal(recovery.length, 3, 'only the two activation attempts and an explicit Pause posted')
+    assert.equal(recovery[0].path, recovery[1].path)
+    assert.equal(recovery[1].path, `${recovery[2].path}/activate`)
+    assert.deepEqual(recovery[2].body, { action: 'pause', revision: 2 })
     await page.goto(`${ADMIN_URL}/e2e/goals/index.html?scenario=revision`)
     for (const section of ['conversation', 'ticket']) {
       const card = page.getByTestId(section)
@@ -73,6 +93,22 @@ try {
       assert.equal(await page.locator('.notification-toast').count(), 0, 'the goal card explains the revision conflict')
       assert.deepEqual(await attempts(), [...before, 2, 3], 'only a new press can act on the revised goal')
     }
+    await revisit(page)
+    for (const section of ['conversation', 'ticket']) {
+      const card = page.getByTestId(section)
+      await card.getByText('Compare eclipse dates', { exact: true }).waitFor()
+      await card.getByText('Paused', { exact: true }).waitFor()
+      assert.equal(await card.getByRole('alert').count(), 0)
+      assert.equal(await card.getByText('Working', { exact: true }).count(), 0)
+    }
+    await goal.getByRole('button', { name: 'Resume', exact: true }).click()
+    await goal.getByText('Active', { exact: true }).waitFor()
+    await page.getByTestId('ticket').getByText('Paused', { exact: true }).waitFor()
+    const revised = await page.evaluate(() => window.__goalPosts)
+    assert.equal(revised.length, 5, 're-entry never replays a refused or successful control')
+    assert.equal(revised[4].path, revised[0].path)
+    assert.notEqual(revised[4].path, revised[2].path)
+    assert.deepEqual(revised[4].body, { action: 'resume', revision: 3 })
     await page.goto(`${ADMIN_URL}/e2e/goals/index.html?viewer=reader`)
     const ticket = page.getByTestId('ticket')
     await ticket.getByTestId('goal-controls').waitFor()

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Check goal controls when reopening conversations and tickets",
+  "changes": [
+    "Browser checks now reopen goals after recovering a failed read and handling a revision conflict. They verify that reopening sends no duplicate actions and that resuming one goal leaves the other paused."
+  ]
+}
