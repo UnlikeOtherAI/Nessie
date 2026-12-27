@@ -50,6 +50,13 @@
       "Un niveau qui affiche <strong>Non proposé ici.</strong> ne peut pas être choisi : aucun modèle n’est configuré pour lui là où tournent les modèles de votre équipe, ou un administrateur l’a désactivé."
     ]
   },
+  "profiles": {
+    "title": "Profils de modèles",
+    "text": [
+      "Dans <strong>Super-utilisateurs</strong> → <strong>Profils de modèles</strong>, choisissez <strong>Nouveau profil</strong>. Nommez la tâche, sélectionnez un modèle et appuyez sur <strong>Créer le profil</strong>.",
+      "Si la liste des modèles ne se charge pas, appuyez sur <strong>Réessayer</strong>. Votre brouillon est conservé. Les profils existants s’enregistrent automatiquement. Après une nouvelle tentative d’enregistrement, vérifiez que le réglage permettant de proposer le profil correspond à votre choix."
+    ]
+  },
   "prices": {
     "title": "Ce que coûte un niveau",
     "text": [

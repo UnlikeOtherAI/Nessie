@@ -27,6 +27,7 @@ const sections: GuideSectionSpec<keyof Catalogs['aiModelsGuide'] & string>[] = [
   { id: 'own-computers', key: 'ownComputers' },
   { id: 'personal-ai-plan', key: 'personalPlan' },
   { id: 'voice-and-audio', key: 'audio' },
+  { id: 'model-profiles', key: 'profiles' },
   { id: 'what-the-words-mean', key: 'words' },
   { id: 'good-to-know', key: 'good' },
 ]

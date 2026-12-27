@@ -50,6 +50,13 @@
       "<strong>Burada sunulmuyor.</strong> gösteren bir düzey seçilemez: takımınızın modellerinin çalıştığı yerde bunun için bir model kurulu değildir ya da bir yönetici onu kapatmıştır."
     ]
   },
+  "profiles": {
+    "title": "Model profilleri",
+    "text": [
+      "<strong>Süper kullanıcılar</strong> → <strong>Model profilleri</strong> bölümünde <strong>Yeni profil</strong> seçeneğini seçin. Göreve bir ad verin, bir model seçin ve <strong>Profil oluştur</strong> düğmesine basın.",
+      "Model listesi yüklenmezse <strong>Yeniden dene</strong> düğmesine basın. Taslağınız korunur. Mevcut profillerdeki değişiklikler otomatik olarak kaydedilir. Kaydetmeyi yeniden denedikten sonra profili kullanıma sunan anahtarın seçtiğiniz konumda olduğunu kontrol edin."
+    ]
+  },
   "prices": {
     "title": "Bir düzey ne kadara mal olur",
     "text": [

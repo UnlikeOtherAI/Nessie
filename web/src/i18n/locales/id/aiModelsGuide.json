@@ -50,6 +50,13 @@
       "Tingkat yang menampilkan <strong>Tidak tersedia di sini.</strong> tidak dapat dipilih: tidak ada model yang disiapkan untuknya di tempat model tim Anda berjalan, atau admin telah mematikannya."
     ]
   },
+  "profiles": {
+    "title": "Profil model",
+    "text": [
+      "Di <strong>Pengguna super</strong> → <strong>Profil model</strong>, pilih <strong>Profil baru</strong>. Beri nama tugas, pilih model, lalu tekan <strong>Buat profil</strong>.",
+      "Jika daftar model gagal dimuat, tekan <strong>Coba lagi</strong>. Draf Anda tetap tersimpan. Perubahan pada profil yang sudah ada disimpan otomatis. Setelah mencoba menyimpan lagi, pastikan posisi sakelar untuk menawarkan profil sesuai dengan pilihan Anda."
+    ]
+  },
   "prices": {
     "title": "Biaya setiap tingkat",
     "text": [

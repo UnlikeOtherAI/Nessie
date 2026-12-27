@@ -50,6 +50,13 @@
       "Livell li juri <strong>Mhux offrut hawn.</strong> ma jistax jintgħażel: m’hemm ebda mudell issettjat għalih fejn jaħdmu l-mudelli tat-tim tiegħek, jew amministratur tfih."
     ]
   },
+  "profiles": {
+    "title": "Profili tal-mudelli",
+    "text": [
+      "Taħt <strong>Superutenti</strong> → <strong>Profili tal-mudelli</strong>, agħżel <strong>Profil ġdid</strong>. Agħti isem lill-kompitu, agħżel mudell u agħfas <strong>Oħloq profil</strong>.",
+      "Jekk il-lista tal-mudelli ma titgħabbiex, agħfas <strong>Erġa’ pprova</strong>. L-abbozz tiegħek jibqa’ hemm. Il-bidliet fil-profili eżistenti jiġu ssejvjati awtomatikament. Wara li terġa’ tipprova tissejvja, iċċekkja li l-iswiċċ biex toffri l-profil jirrifletti l-għażla tiegħek."
+    ]
+  },
   "prices": {
     "title": "Kemm jiswa livell",
     "text": [

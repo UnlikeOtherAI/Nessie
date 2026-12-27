@@ -50,6 +50,13 @@
       "Raven, ki kaže <strong>Tukaj ni na voljo.</strong>, ni mogoče izbrati: za njo na mestih, kjer tečejo modeli vaše ekipe, ni nastavljen noben model, ali pa jo je skrbnik izklopil."
     ]
   },
+  "profiles": {
+    "title": "Profili modelov",
+    "text": [
+      "V razdelku <strong>Superuporabniki</strong> → <strong>Profili modelov</strong> izberite <strong>Nov profil</strong>. Poimenujte opravilo, izberite model in pritisnite <strong>Ustvari profil</strong>.",
+      "Če se seznam modelov ne naloži, pritisnite <strong>Poskusi znova</strong>. Osnutek se ohrani. Spremembe obstoječih profilov se shranjujejo samodejno. Po ponovnem poskusu shranjevanja preverite, ali je stikalo za ponujanje profila nastavljeno po vaši izbiri."
+    ]
+  },
   "prices": {
     "title": "Kaj stane raven",
     "text": [

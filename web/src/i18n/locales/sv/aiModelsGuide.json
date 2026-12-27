@@ -50,6 +50,13 @@
       "En nivå som visar <strong>Erbjuds inte här.</strong> kan inte väljas: ingen modell är inställd för den där teamets modeller körs, eller så har en administratör stängt av den."
     ]
   },
+  "profiles": {
+    "title": "Modellprofiler",
+    "text": [
+      "Välj <strong>Ny profil</strong> under <strong>Superanvändare</strong> → <strong>Modellprofiler</strong>. Ge uppgiften ett namn, välj en modell och tryck på <strong>Skapa profil</strong>.",
+      "Om modellistan inte läses in kan du trycka på <strong>Försök igen</strong> utan att förlora utkastet. Befintliga profiler sparas automatiskt. När du har försökt spara igen kontrollerar du att reglaget för att erbjuda profilen står som du valde."
+    ]
+  },
   "prices": {
     "title": "Vad en nivå kostar",
     "text": [

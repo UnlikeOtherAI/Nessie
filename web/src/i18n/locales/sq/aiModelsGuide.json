@@ -50,6 +50,13 @@
       "Një nivel që shfaq <strong>Nuk ofrohet këtu.</strong> nuk mund të zgjidhet: nuk ka model të konfiguruar për të aty ku punojnë modelet e ekipit tuaj, ose një administrator e ka çaktivizuar."
     ]
   },
+  "profiles": {
+    "title": "Profilet e modeleve",
+    "text": [
+      "Te <strong>Superpërdoruesit</strong> → <strong>Profilet e modeleve</strong>, zgjidhni <strong>Profil i ri</strong>. Emërtoni detyrën, zgjidhni një model dhe shtypni <strong>Krijo profilin</strong>.",
+      "Nëse lista e modeleve nuk ngarkohet, shtypni <strong>Provo përsëri</strong>. Drafti ruhet. Ndryshimet në profilet ekzistuese ruhen automatikisht. Pasi të provoni përsëri ta ruani profilin, kontrolloni nëse çelësi për ofrimin e tij pasqyron zgjedhjen tuaj."
+    ]
+  },
   "prices": {
     "title": "Sa kushton një nivel",
     "text": [

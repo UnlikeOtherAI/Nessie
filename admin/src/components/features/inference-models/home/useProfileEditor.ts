@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useAutosave } from '../../../../hooks/useAutosave'
+import { claimError } from '../../../../lib/claimed-errors'
 import type { ProfileEdit } from './model-profiles'
 
 export type ProfileEditorTarget = { draft: ProfileEdit; id?: string; multiStage: boolean }
@@ -16,46 +17,46 @@ export function useProfileEditor(
   const [draft, setDraft] = useState(editor.draft)
   const [refusal, setRefusal] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
-  const [reset, redraw] = useState(0)
   const existing = editor.id
-  // The profile as last written, so a field left unchanged sends nothing.
-  const [stored, setStored] = useState(editor.draft)
-  const autosave = useAutosave<{ draft: ProfileEdit }>(async (patch) => {
+  const stored = useRef(editor.draft)
+  const revision = useRef(0)
+  const autosave = useAutosave<{ draft: ProfileEdit; revision: number }>(async (patch) => {
+    // Retry resends the whole profile, including the offer switch. Put those
+    // values back before a subsequent edit can build on the rolled-back form.
+    if (patch.revision === revision.current) setDraft(patch.draft)
     await onSave(patch.draft, existing)
-    setStored(patch.draft)
-  }, (_patch, cause) => {
+    stored.current = patch.draft
+  }, (patch, cause) => {
+    if (patch.revision !== revision.current) return
     setRefusal(formErrorMessage(cause, t('profiles.saveFailed')))
-    // Refused: the fields go back to the profile as it is stored.
-    setDraft(stored)
-    redraw(value => value + 1)
+    setDraft(stored.current)
   })
-  const { flush, saveAfterRest } = autosave
+  const { clearPending, flush, saveAfterRest } = autosave
 
   /** The whole profile, merged into the one pending write; `now` sends it, otherwise it rests. */
-  const change = (next: Partial<ProfileEdit>, mode: 'now' | 'rest' | 'onLeave') => {
+  const change = (next: Partial<ProfileEdit>, mode: 'now' | 'rest') => {
+    if (creating) return
     const profile = { ...draft, ...next }
     setDraft(profile)
     setRefusal(null)
-    if (!existing || mode === 'onLeave' || !complete(profile)) return
-    saveAfterRest({ draft: profile })
+    if (!existing) return
+    revision.current += 1
+    if (!complete(profile)) return clearPending()
+    saveAfterRest({ draft: profile, revision: revision.current })
     if (mode === 'now') flush()
-  }
-  const leave = () => {
-    if (!existing || !complete(draft)) return
-    if (JSON.stringify(draft) === JSON.stringify(stored) && autosave.state !== 'failed') return
-    saveAfterRest({ draft })
-    flush()
   }
   const create = () => {
     if (!complete(draft) || creating) return
     setCreating(true)
     setRefusal(null)
     onSave(draft).then(onClose, (cause: unknown) => {
+      claimError(cause)
       setRefusal(formErrorMessage(cause, t('profiles.saveFailed')))
       setCreating(false)
     })
   }
 
-  return { draft, creating, autosave, change, create, existing, flush, leave, refusal, reset,
+  const state = autosave.state === 'failed' && !refusal ? 'idle' : autosave.state
+  return { draft, creating, change, create, existing, flush, refusal, retry: autosave.retry, state,
     complete: complete(draft) }
 }

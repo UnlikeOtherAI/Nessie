@@ -50,6 +50,13 @@
       "Eine Stufe mit der Anzeige <strong>Hier nicht angeboten.</strong> lässt sich nicht wählen: Für sie ist dort, wo die Modelle Ihres Teams laufen, kein Modell eingerichtet, oder ein Administrator hat sie abgeschaltet."
     ]
   },
+  "profiles": {
+    "title": "Modellprofile",
+    "text": [
+      "Wählen Sie unter <strong>Superuser</strong> → <strong>Modellprofile</strong> die Option <strong>Neues Profil</strong>. Benennen Sie die Aufgabe, wählen Sie ein Modell und klicken Sie auf <strong>Profil erstellen</strong>.",
+      "Wenn die Modellliste nicht geladen wird, wählen Sie <strong>Erneut versuchen</strong>. Ihre Eingaben bleiben erhalten. Bestehende Profile werden automatisch gespeichert. Prüfen Sie nach einem erneuten Speicherversuch, ob der Schalter für das Anbieten des Profils wie gewünscht eingestellt ist."
+    ]
+  },
   "prices": {
     "title": "Was eine Stufe kostet",
     "text": [

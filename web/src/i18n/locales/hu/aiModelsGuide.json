@@ -50,6 +50,13 @@
       "Az a szint, amely <strong>Itt nem kínált.</strong> feliratot mutat, nem választható: ahol a csapata modelljei futnak, nincs hozzá beállított modell, vagy egy rendszergazda kikapcsolta."
     ]
   },
+  "profiles": {
+    "title": "Modellprofilok",
+    "text": [
+      "A <strong>Kiemelt felhasználók</strong> → <strong>Modellprofilok</strong> oldalon válassza az <strong>Új profil</strong> lehetőséget. Nevezze el a feladatot, válasszon modellt, majd nyomja meg a <strong>Profil létrehozása</strong> gombot.",
+      "Ha a modelllista nem töltődik be, nyomja meg az <strong>Újra</strong> gombot. A piszkozat megmarad. A meglévő profilok módosításait a rendszer automatikusan menti. Újabb mentési kísérlet után ellenőrizze, hogy a profil elérhetőségét szabályozó kapcsoló a kívánt állásban van-e."
+    ]
+  },
   "prices": {
     "title": "Mibe kerül egy szint",
     "text": [

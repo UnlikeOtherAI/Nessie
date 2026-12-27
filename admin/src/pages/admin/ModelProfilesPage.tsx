@@ -69,6 +69,11 @@ export const ModelProfilesPage = () => {
 
   return (
     <ModelProfilesScreen
+      modelQuery={{
+        isError: plan.isError || plan.data?.choices === null,
+        isLoading: plan.isFetching && !plan.data?.choices,
+        refetch: plan.refetch,
+      }}
       models={options}
       onBack={onBack}
       onSave={onSave}

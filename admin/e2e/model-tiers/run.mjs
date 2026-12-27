@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkProfileRecovery } from './profiles.mjs'
 
 /**
  * Model levels, places, who can choose a level and Thinking, in the real
@@ -213,6 +214,8 @@ try {
     assert.deepEqual(await writesOf(member), [])
     await shoot(member, `${viewport.name}-residency-reader`)
     await member.close()
+
+    await checkProfileRecovery(open, viewport.name, writesOf)
 
     // The agent's model field: an admin-only level is listed, disabled, with the reason.
     const picker = await open('scenario=picker&org=eu&access=ultra:admins')

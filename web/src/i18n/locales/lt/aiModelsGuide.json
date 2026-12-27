@@ -50,6 +50,13 @@
       "Lygis, kuriame rodoma <strong>Čia nesiūloma.</strong>, negali būti pasirinktas: jam nėra nustatyto modelio ten, kur veikia jūsų komandos modeliai, arba administratorius jį išjungė."
     ]
   },
+  "profiles": {
+    "title": "Modelių profiliai",
+    "text": [
+      "Skiltyje <strong>Supernaudotojai</strong> → <strong>Modelių profiliai</strong> pasirinkite <strong>Naujas profilis</strong>. Pavadinkite užduotį, pasirinkite modelį ir paspauskite <strong>Sukurti profilį</strong>.",
+      "Jei modelių sąrašo įkelti nepavyksta, paspauskite <strong>Bandyti dar kartą</strong>. Juodraštis išliks. Esamų profilių pakeitimai įrašomi automatiškai. Dar kartą pabandę įrašyti patikrinkite, ar profilio siūlymo jungiklio padėtis atitinka jūsų pasirinkimą."
+    ]
+  },
   "prices": {
     "title": "Kiek kainuoja lygis",
     "text": [

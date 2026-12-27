@@ -67,5 +67,20 @@ the team's offers and administrator contact. For a shared fixture server,
 set `NESSIE_MODELS_HOME_REUSE_SERVER=1`. Set `NESSIE_MODELS_HOME_ARTIFACTS_DIR`
 and `NESSIE_MODEL_TIERS_ARTIFACTS_DIR` outside the checkout for captures.
 
+### Model profile recovery
+
+Only installation superusers read or edit model profiles. A failed
+`tier-plan` read or a response with `choices: null` leaves the profile
+editor open. Retry reads just the model list. A successful empty list
+still uses the picker's normal empty state. Multi-stage routes stay fixed.
+
+Existing profiles save as a whole. A refusal restores the last saved
+values. Retrying reapplies the attempted edit to the form so a later
+change cannot silently undo it. A delayed response must leave newer
+typing alone. The model tiers browser journey covers the two read failures,
+an owner without superuser access, and a refused switch followed by a
+rename and reopen. Repeat those cases with mocked native responses on iOS
+and Android. No inference, live profile or provider is needed.
+
 - **Admin screens:** `/admin/advanced/models` (super-admin plan per place + All models tab + `?tab=&model=&page=&limit=`), `/admin/advanced/model-profiles`, `/admin/models` (`ModelsHomeScreen` — org + working team place, lock switch, level access, `LocalInferenceEnablement`; non-admins see read-only + `AdministratorContact`). Pickers encode tiers as `provider: 'nessie/tier', model: <tier>`.
 - **Run routing verification:** `DATABASE_URL=<exclusive> TZ=UTC pnpm exec turbo run test:organisation-model --filter=@nessie/worker --concurrency=1`. Browser: `test:e2e:model-tiers`, `test:e2e:models-home` ([browser-suites.md](../testing/browser-suites.md)).

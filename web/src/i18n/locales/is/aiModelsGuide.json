@@ -50,6 +50,13 @@
       "Stig sem sýnir <strong>Ekki í boði hér.</strong> er ekki hægt að velja: ekkert líkan er sett upp fyrir það þar sem líkön teymisins þíns keyra, eða stjórnandi hefur slökkt á því."
     ]
   },
+  "profiles": {
+    "title": "Líkanssnið",
+    "text": [
+      "Veldu <strong>Nýtt snið</strong> undir <strong>Ofurnotendur</strong> → <strong>Líkanssnið</strong>. Gefðu verkefninu nafn, veldu líkan og ýttu á <strong>Búa til snið</strong>.",
+      "Ef listinn yfir líkön hleðst ekki skaltu ýta á <strong>Reyna aftur</strong>. Drögin haldast. Breytingar á eldri sniðum vistast sjálfkrafa. Þegar þú hefur reynt að vista aftur skaltu ganga úr skugga um að rofinn sem gerir sniðið aðgengilegt sé í þeirri stöðu sem þú valdir."
+    ]
+  },
   "prices": {
     "title": "Hvað stig kostar",
     "text": [

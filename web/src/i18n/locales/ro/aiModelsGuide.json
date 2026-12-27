@@ -50,6 +50,13 @@
       "Un nivel care afișează <strong>Nu este oferit aici.</strong> nu poate fi ales: nu există un model configurat pentru el acolo unde rulează modelele echipei dumneavoastră, sau un administrator l-a dezactivat."
     ]
   },
+  "profiles": {
+    "title": "Profiluri de modele",
+    "text": [
+      "În <strong>Superutilizatori</strong> → <strong>Profiluri de modele</strong>, alegeți <strong>Profil nou</strong>. Dați un nume sarcinii, alegeți un model și apăsați <strong>Creați profilul</strong>.",
+      "Dacă lista de modele nu se încarcă, apăsați <strong>Încercați din nou</strong>. Schița se păstrează. Profilurile existente se salvează automat. După ce încercați din nou să salvați, verificați dacă poziția comutatorului de disponibilitate a profilului corespunde alegerii dvs."
+    ]
+  },
   "prices": {
     "title": "Cât costă un nivel",
     "text": [
