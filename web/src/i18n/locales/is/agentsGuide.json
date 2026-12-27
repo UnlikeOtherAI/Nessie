@@ -212,7 +212,7 @@
   },
   "access": {
     "title": "Veldu hvað hann má nota",
-    "intro": "Opnaðu flipann <strong>Ítarlegt</strong> hjá umboðsmanninum og veldu <strong>Aðgangur</strong>. Hver rofi vistast um leið og þú ýtir á hann, og rofi hvers hluta kveikir eða slekkur á öllum hlutanum.",
+    "intro": "Opnaðu flipann <strong>Ítarlegt</strong> hjá umboðsmanninum og veldu <strong>Aðgangur</strong>. Breytingar vistast strax. Rofi hlutans kveikir eða slekkur aðeins á þeim verkfærum sem þú mátt breyta.",
     "items": [
       "<strong>Hver má nota hann</strong> — hvort umboðsmaðurinn er einkamál eða deilt með teyminu, og hver á hann.",
       "<strong>Verkfæri og forrit</strong> — verkfæri Nessie sjálfs, eins og vefleit, skjöl og verkmiðar, og forritin sem teymið þitt hefur tengt.",

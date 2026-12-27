@@ -235,8 +235,12 @@ private fun ToolSections(
         NessieSection(title = part.title, footer = ownerOnly) {
             if (!readOnly && movable.size > 1) {
                 val all = movable.all { AdminAgentToolPolicy.isOn(it, state) }
-                val title = if (all) session.adminText("agents.designer.tools.disableSection", "section" to whole.title)
-                else session.adminText("agents.designer.tools.enableSection", "section" to whole.title)
+                val label = if (movable.size < whole.tools.size) {
+                    if (all) "agents.designer.tools.disableEditable" else "agents.designer.tools.enableEditable"
+                } else {
+                    if (all) "agents.designer.tools.disableSection" else "agents.designer.tools.enableSection"
+                }
+                val title = session.adminText(label, "section" to whole.title)
                 NessieListRow(title, leading = NessieRowLeading.Icon(NessieIconName.Sliders), onClick = {
                     for (tool in movable) {
                         if (AdminAgentToolPolicy.isOn(tool, state) == all) onToggle(tool.key, !all)

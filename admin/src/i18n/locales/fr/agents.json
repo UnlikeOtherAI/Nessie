@@ -379,6 +379,8 @@
       "noMatches": "Aucun outil ne correspond à « {{query}} ».",
       "enableSection": "Activer tous les outils de la section {{section}}",
       "disableSection": "Désactiver tous les outils de la section {{section}}",
+      "enableEditable": "Activer les outils de la section {{section}} que vous pouvez modifier",
+      "disableEditable": "Désactiver les outils de la section {{section}} que vous pouvez modifier",
       "sectionState": "{{enabled}} outils sur {{total}} activés dans la section {{section}}"
     },
     "model": "Modèle",

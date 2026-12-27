@@ -208,8 +208,10 @@ export const accessMember = async (browser, viewport) => {
   // The group switch moves the standard rows only, and saves them as it is
   // pressed; the explicit one keeps its owner's verdict.
   const before = (await writes(page)).length
+  assert.equal(await group(page, 'Records').switch.getAttribute('aria-label'), 'Enable the Records tools you can change')
   await group(page, 'Records').switch.click()
   assert.equal(await group(page, 'Records').switch.getAttribute('aria-checked'), 'mixed')
+  assert.equal(await group(page, 'Records').switch.getAttribute('aria-label'), 'Disable the Records tools you can change')
   assert.equal(await group(page, 'Records').header.getAttribute('aria-label'), 'Records, 11/12 enabled')
   const sent = (await waitForWrites(page, before + 1)).slice(before)
   await page.waitForTimeout(300)
@@ -217,6 +219,12 @@ export const accessMember = async (browser, viewport) => {
     'a member saves through the agent PUT alone')
   assert.equal(sent[0].path, `/api/v1/agents/${AGENT}`)
   await shoot(page, 'access-member-saved', viewport, { fullPage: false })
+  await group(page, 'Records').switch.click()
+  assert.equal(await group(page, 'Records').header.getAttribute('aria-label'), 'Records, 0/12 enabled')
+  assert.equal(await group(page, 'Records').switch.getAttribute('aria-label'), 'Enable the Records tools you can change')
+  assert.equal(await del.switch.isDisabled(), true)
+  const after = await waitForWrites(page, before + 2)
+  assert.deepEqual(after.slice(before).map((call) => call.method), ['PUT', 'PUT'])
   await close('access-member')
 }
 

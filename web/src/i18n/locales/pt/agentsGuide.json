@@ -212,7 +212,7 @@
   },
   "access": {
     "title": "Escolha o que pode usar",
-    "intro": "Abra o separador <strong>Avançado</strong> do agente e escolha <strong>Acesso</strong>. Cada interruptor é guardado ao ser carregado, e o interruptor de uma secção liga ou desliga a secção inteira.",
+    "intro": "Abra o separador <strong>Avançado</strong> do agente e escolha <strong>Acesso</strong>. As alterações são guardadas de imediato. O interruptor de uma secção só ativa ou desativa as ferramentas que pode alterar.",
     "items": [
       "<strong>Quem pode usar</strong> — se o agente é privado ou partilhado com a equipa, e quem é o seu proprietário.",
       "<strong>Ferramentas e apps</strong> — as ferramentas do próprio Nessie, como a pesquisa na web, os documentos e os tickets, e as apps que a sua equipa ligou.",

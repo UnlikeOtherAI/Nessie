@@ -212,7 +212,7 @@
   },
   "access": {
     "title": "Wybierz, z czego może korzystać",
-    "intro": "Otwórz kartę <strong>Zaawansowane</strong> agenta i wybierz <strong>Dostęp</strong>. Każdy przełącznik zapisuje się przy naciśnięciu, a przełącznik sekcji włącza lub wyłącza całą sekcję.",
+    "intro": "Otwórz kartę <strong>Zaawansowane</strong> agenta i wybierz <strong>Dostęp</strong>. Zmiany zapisują się od razu. Przełącznik sekcji włącza lub wyłącza tylko te narzędzia, które możesz zmieniać.",
     "items": [
       "<strong>Kto może z niego korzystać</strong> — czy agent jest prywatny, czy udostępniony zespołowi, i kto jest jego właścicielem.",
       "<strong>Narzędzia i aplikacje</strong> — własne narzędzia Nessie, takie jak wyszukiwarka sieci, dokumenty i zgłoszenia, oraz aplikacje podłączone przez twój zespół.",

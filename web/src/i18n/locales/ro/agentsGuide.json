@@ -212,7 +212,7 @@
   },
   "access": {
     "title": "Alegeți ce poate folosi",
-    "intro": "Deschideți fila <strong>Avansat</strong> a agentului și alegeți <strong>Acces</strong>. Fiecare comutator se salvează la apăsare, iar comutatorul unei secțiuni pornește sau oprește întreaga secțiune.",
+    "intro": "Deschideți fila <strong>Avansat</strong> a agentului și alegeți <strong>Acces</strong>. Modificările se salvează imediat. Comutatorul unei secțiuni activează sau dezactivează doar instrumentele pe care le puteți modifica.",
     "items": [
       "<strong>Cine îl poate folosi</strong> — dacă agentul este privat sau partajat cu echipa și cine îl deține.",
       "<strong>Instrumente și aplicații</strong> — instrumentele proprii ale Nessie, cum ar fi căutarea pe web, documentele și tichetele, și aplicațiile pe care echipa dvs. le-a conectat.",

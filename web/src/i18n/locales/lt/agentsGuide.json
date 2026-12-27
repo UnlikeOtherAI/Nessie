@@ -212,7 +212,7 @@
   },
   "access": {
     "title": "Pasirinkite, ką jis gali naudoti",
-    "intro": "Atidarykite agento skirtuką <strong>Išplėstinė</strong> ir pasirinkite <strong>Prieiga</strong>. Kiekvienas jungiklis išsaugomas, kai jį paspaudžiate, o skyriaus jungiklis įjungia arba išjungia visą skyrių.",
+    "intro": "Atidarykite agento skirtuką <strong>Išplėstinė</strong> ir pasirinkite <strong>Prieiga</strong>. Pakeitimai išsaugomi iškart. Skyriaus jungiklis įjungia arba išjungia tik tuos įrankius, kuriuos galite keisti.",
     "items": [
       "<strong>Kas gali naudoti</strong> — ar agentas privatus, ar bendras su komanda, ir kas jį valdo.",
       "<strong>Įrankiai ir programėlės</strong> — paties Nessie įrankiai, pavyzdžiui interneto paieška, dokumentai ir užduotys, bei programėlės, kurias komanda prijungė.",

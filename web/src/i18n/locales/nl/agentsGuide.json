@@ -212,7 +212,7 @@
   },
   "access": {
     "title": "Kies wat hij mag gebruiken",
-    "intro": "Open het tabblad <strong>Geavanceerd</strong> van de agent en kies <strong>Toegang</strong>. Elke schakelaar wordt opgeslagen zodra je erop drukt, en de eigen schakelaar van een onderdeel zet het hele onderdeel aan of uit.",
+    "intro": "Open het tabblad <strong>Geavanceerd</strong> van de agent en kies <strong>Toegang</strong>. Wijzigingen worden meteen opgeslagen. Met de schakelaar van een onderdeel zet je alleen de tools aan of uit die je mag wijzigen.",
     "items": [
       "<strong>Wie hem mag gebruiken</strong> — of de agent privé is of met het team gedeeld, en wie hem bezit.",
       "<strong>Tools en apps</strong> — de eigen tools van Nessie, zoals webzoeken, documenten en tickets, en de apps die je team heeft verbonden.",

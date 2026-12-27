@@ -212,7 +212,7 @@
   },
   "access": {
     "title": "Neleri kullanabileceğini seçin",
-    "intro": "Ajanın <strong>Gelişmiş</strong> sekmesini açın ve <strong>Erişim</strong>’i seçin. Her anahtar, basıldığı anda kaydedilir ve bir bölümün kendi anahtarı tüm bölümü açar ya da kapatır.",
+    "intro": "Ajanın <strong>Gelişmiş</strong> sekmesini açın ve <strong>Erişim</strong>’i seçin. Değişiklikler hemen kaydedilir. Bölüm anahtarı yalnızca değiştirme izniniz olan araçları açar veya kapatır.",
     "items": [
       "<strong>Kimin kullanabileceği</strong> — ajanın özel mi yoksa ekiple paylaşılan mı olduğu ve sahibinin kim olduğu.",
       "<strong>Araçlar ve uygulamalar</strong> — web araması, belgeler ve görevler gibi Nessie’nin kendi araçları ile ekibinizin bağladığı uygulamalar.",

@@ -211,9 +211,13 @@ struct AdminAgentToolPicker: View {
     NessieSection(group.title, footer: ownerOnly) {
       if !readOnly, movable.count > 1 {
         let all = movable.allSatisfy { AdminAgentToolPolicy.isOn($0, state) }
-        let title = all
-          ? adminText("agents.designer.tools.disableSection", ["section": whole.title])
-          : adminText("agents.designer.tools.enableSection", ["section": whole.title])
+        let partial = movable.count < whole.tools.count
+        let key = if partial {
+          all ? "agents.designer.tools.disableEditable" : "agents.designer.tools.enableEditable"
+        } else {
+          all ? "agents.designer.tools.disableSection" : "agents.designer.tools.enableSection"
+        }
+        let title = adminText(key, ["section": whole.title])
         NessieListRow(title, leading: .icon(.sliders)) {
           for tool in movable where AdminAgentToolPolicy.isOn(tool, state) == all { onToggle(tool.key, !all) }
         }
