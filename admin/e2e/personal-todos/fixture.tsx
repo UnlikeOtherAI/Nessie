@@ -1,4 +1,5 @@
 import { ApiClientProvider, ApiClientError, type ApiClient } from '@nessie/client-core'
+import { AgentRunFailuresResponseSchema, AgentStorePublicationSchema, NessieRecruitSetupSchema } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
@@ -233,6 +234,16 @@ const client = {
       await new Promise(resolve => setTimeout(resolve, 1_500))
       throw new ApiClientError('Agent not found', 'AGENT_NOT_FOUND', 404)
     }
+    // A shared agent opens on About before the user chooses To-dos. These
+    // reads are skipped on built-ins and have object responses, even when empty.
+    if (path === `/api/v1/agents/${agentId}/run-failures`) return AgentRunFailuresResponseSchema.parse({ failures: [] })
+    if (path === `/api/v1/agents/recruits/agents/${agentId}/setup`) {
+      return NessieRecruitSetupSchema.parse({ items: [], recruitKey: null })
+    }
+    if (path === `/api/v1/agents/${agentId}/store`) return AgentStorePublicationSchema.parse({
+      publishable: true, notPublishableReason: null, audiences: ['team'], listing: null, openVersion: null, origin: null,
+    })
+    if (path === `/api/v1/comms/agents/${agentId}/mailbox` || path === `/api/v1/agents/${agentId}/availability`) return null
     if (path === '/api/v1/agents/voice/telephone/models') return { protocolVersion: 'fixture', models: [], unavailable: [] }
     if (path === `/api/v1/agents/${agentId}/telephone-voice`) return {
       enabled: false, provider: null, model: null, voice: null,
@@ -257,7 +268,7 @@ const client = {
     if (path.includes('/inference/tiers?')) return {
       residency: 'global', residencySource: 'organisation_default', surchargePercent: 0, referenceCredits: null, tiers: [],
     }
-    if (path.includes('/docs')) return { coreDocuments: [] }
+    if (path === `/api/v1/agents/${agentId}/docs`) return { documents: [], coreDocuments: [] }
     if (path.includes('/todo-templates')) {
       const id = path.split('/').at(-1)?.split('?')[0]
       if (id && id !== 'todo-templates') return structuredClone(store.templates.find((template) => template.id === id))
@@ -402,7 +413,7 @@ saveStore()
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const cache = createReadQueryCache({ queryClient, storage: () => localStorage,
   project: () => undefined, deniedFamilies: deniedReadFamilies })
-cache.activate('agent-detail-fixture')
+cache.activate(`agent-detail-fixture:${persona}`)
 cache.start()
 
 const session = { me: {
