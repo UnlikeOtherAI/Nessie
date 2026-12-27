@@ -1,10 +1,14 @@
 import { spawnSync } from 'node:child_process';
+import { mkdirSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 
 const env = { ...process.env };
-const modulesDir = env.BELLA_CACHE_PNPM_NODE_MODULES_FIXED;
-if (modulesDir) {
-  // pnpm records the virtual store's absolute path on Windows.
+const cache = env.BELLA_CACHE_PNPM_HOISTED_MODULES_FIXED;
+if (cache) {
+  // Hoisted packages resolve dependencies through a real node_modules ancestor.
+  const modulesDir = join(cache, 'node_modules');
+  mkdirSync(modulesDir, { recursive: true });
+  symlinkSync(modulesDir, 'node_modules', process.platform === 'win32' ? 'junction' : 'dir');
   env.npm_config_virtual_store_dir = join(modulesDir, '.pnpm');
 }
 
