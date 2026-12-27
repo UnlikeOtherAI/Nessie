@@ -267,7 +267,7 @@ function patchMainApplication(contents) {
         android.app.Application.getProcessName() != packageName) {
       return
     }
-    // Keep React Native NetworkingModule and Fresco off android.webkit.CookieManager so
+    // Keep React Native NetworkingModule and Fresco off the system WebView CookieManager so
     // fetch() never loads Chromium (TrichromeLibrary ~15-25 MB PSS) into the main process.
     val nessieCookies = java.util.concurrent.ConcurrentHashMap<String, okhttp3.Cookie>()
     val nessiePool = okhttp3.ConnectionPool(4, 30, java.util.concurrent.TimeUnit.SECONDS)
