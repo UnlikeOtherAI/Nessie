@@ -362,7 +362,7 @@
         "Desnom tipkom kliknite bilo koji dokument ili mapu — ili pritisnite gumb <strong>⋯</strong>, ili ga držite na ekranu osjetljivom na dodir — za njihov izbornik."
       ],
       "items": [
-        "<strong>Preimenuj</strong> (F2) mijenja naziv na mjestu. Ako preimenovanje ne uspije, novi naziv ostaje u polju. Možete pokušati ponovno ili odustati.",
+        "<strong>Preimenuj</strong> (F2) mijenja naziv na mjestu. Ako preimenovanje ne uspije, novi naziv ostaje u polju. Možete pokušati ponovno ili odustati. Mapu možete preimenovati i u njezinim postavkama.",
         "<strong>Premjesti u…</strong> otvara izbornik mapa. Stavke možete i povući na mapu. Ako bi premještanje promijenilo tko ju može vidjeti, Nessie vas obavijesti tko će je vidjeti nakon toga i prvo pita.",
         "<strong>Obriši</strong> pita jednom za jedan dokument ili malu mapu. Brisanje mape s više sadržaja ili više stavki odjednom pita još jednom, jer briše sve unutra za sve. Brisanje se ne može poništiti."
       ]

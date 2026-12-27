@@ -362,7 +362,7 @@
         "Herhangi bir belgeye ya da klasöre sağ tıklayın — ya da <strong>⋯</strong> düğmesine basın ya da dokunmatik ekranda basılı tutun — menüsü için."
       ],
       "items": [
-        "<strong>Yeniden adlandır</strong> (F2) adını yerinde değiştirir. Yeniden adlandırma başarısız olursa yeni ad alanda kalır. Tekrar deneyebilir veya değişikliği iptal edebilirsiniz.",
+        "<strong>Yeniden adlandır</strong> (F2) adını yerinde değiştirir. Yeniden adlandırma başarısız olursa yeni ad alanda kalır. Tekrar deneyebilir veya değişikliği iptal edebilirsiniz. Klasörün adını klasör ayarlarından da değiştirebilirsiniz.",
         "<strong>Taşı…</strong> bir klasör seçiciyi açar. Öğeleri bir klasöre sürükleyerek de taşıyabilirsiniz. Taşıma kimin göreceğini değiştirecekse, Nessie sonrasında kimin göreceğini söyler ve önce sorar.",
         "<strong>Sil</strong>, tek bir belge ya da küçük bir klasör için bir kez sorar. İçinde daha fazlası olan bir klasörü ya da birden fazla öğeyi aynı anda silmek ikinci kez sorar; çünkü herkes için içindeki her şeyi siler. Silme geri alınamaz."
       ]

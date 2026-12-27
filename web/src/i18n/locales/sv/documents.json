@@ -362,7 +362,7 @@
         "Högerklicka på valfritt dokument eller valfri mapp — eller tryck på dess knapp <strong>⋯</strong>, eller håll den intryckt på en pekskärm — för dess meny."
       ],
       "items": [
-        "<strong>Byt namn</strong> (F2) ändrar dess namn på plats. Om namnbytet misslyckas står det nya namnet kvar i fältet. Du kan försöka igen eller avbryta.",
+        "<strong>Byt namn</strong> (F2) ändrar dess namn på plats. Om namnbytet misslyckas står det nya namnet kvar i fältet. Du kan försöka igen eller avbryta. Du kan också byta namn på en mapp i mappens inställningar.",
         "<strong>Flytta till…</strong> öppnar en mappväljare. Du kan också dra objekt till en mapp. Om flytten skulle ändra vem som kan se det, säger Nessie vem som kommer att se det efteråt och frågar först.",
         "<strong>Ta bort</strong> frågar en gång för ett enskilt dokument eller en liten mapp. Att ta bort en mapp med mer i, eller flera objekt samtidigt, frågar en andra gång, eftersom det tar bort allt i den för alla. Borttagning kan inte ångras."
       ]

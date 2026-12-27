@@ -362,7 +362,7 @@
         "Klikněte pravým tlačítkem na libovolný dokument nebo složku — nebo stiskněte jejich tlačítko <strong>⋯</strong>, nebo je na dotykové obrazovce podržte — a otevřete jejich nabídku."
       ],
       "items": [
-        "<strong>Přejmenovat</strong> (F2) změní název na místě. Pokud se přejmenování nezdaří, nový název zůstane v poli. Můžete to zkusit znovu nebo změnu zrušit.",
+        "<strong>Přejmenovat</strong> (F2) změní název na místě. Pokud se přejmenování nezdaří, nový název zůstane v poli. Můžete to zkusit znovu nebo změnu zrušit. Složku můžete přejmenovat také v jejím nastavení.",
         "<strong>Přesunout do…</strong> otevře výběr složky. Položky můžete také přetáhnout na složku. Pokud by přesun změnil, kdo ji může vidět, Nessie vám řekne, kdo ji po přesunu uvidí, a nejdřív se zeptá.",
         "<strong>Smazat</strong> se zeptá jednou u jednoho dokumentu nebo malé složky. Smazání složky s více položkami uvnitř, nebo několika položek najednou se zeptá ještě jednou, protože smaže vše uvnitř pro všechny. Smazání nelze vrátit zpět."
       ]

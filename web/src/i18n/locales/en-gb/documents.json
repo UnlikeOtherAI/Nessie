@@ -362,7 +362,7 @@
         "Right-click any document or folder — or press its <strong>⋯</strong> button, or hold it on a touch screen — for its menu."
       ],
       "items": [
-        "<strong>Rename</strong> (F2) changes its name in place. If renaming fails, the new name stays in the field. You can try again or cancel.",
+        "<strong>Rename</strong> (F2) changes its name in place. If renaming fails, the new name stays in the field. You can try again or cancel. You can also rename a folder in its settings.",
         "<strong>Move to…</strong> opens a folder picker. You can also drag items onto a folder. If the move would change who can see it, Nessie tells you who will see it afterwards and asks first.",
         "<strong>Delete</strong> asks once for a single document or a small folder. Deleting a folder with more inside, or several items at once, asks a second time, because it deletes everything inside for everyone. Deleting cannot be undone."
       ]

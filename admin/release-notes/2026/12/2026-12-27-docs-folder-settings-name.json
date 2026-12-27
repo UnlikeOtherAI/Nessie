@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep a folder name while a rename is saving",
+  "changes": [
+    "Folder settings keeps your proposed name if the save fails. You can correct it and try again. A delayed save no longer replaces newer typing."
+  ]
+}

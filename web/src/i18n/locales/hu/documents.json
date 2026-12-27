@@ -362,7 +362,7 @@
         "Kattintson jobb gombbal bármely dokumentumra vagy mappára — vagy nyomja meg a <strong>⋯</strong> gombot, vagy érintőképernyőn tartsa lenyomva — a menüjéhez."
       ],
       "items": [
-        "Az <strong>Átnevezés</strong> (F2) helyben változtatja meg a nevét. Ha az átnevezés sikertelen, az új név a mezőben marad. Újra megpróbálhatja, vagy elvetheti a módosítást.",
+        "Az <strong>Átnevezés</strong> (F2) helyben változtatja meg a nevét. Ha az átnevezés sikertelen, az új név a mezőben marad. Újra megpróbálhatja, vagy elvetheti a módosítást. A mappát a beállításaiban is átnevezheti.",
         "Az <strong>Áthelyezés…</strong> mappaválasztót nyit. Elemeket mappára is húzhat. Ha az áthelyezés megváltoztatná, ki láthatja, a Nessie megmondja, ki fogja látni utána, és előbb megkérdezi.",
         "A <strong>Törlés</strong> egy dokumentumnál vagy kis mappánál egyszer kérdez rá. Ha egy mappában több van, vagy egyszerre több elemet töröl, másodszor is rákérdez, mert az mindenki számára törli a benne lévő mindent. A törlés nem vonható vissza."
       ]

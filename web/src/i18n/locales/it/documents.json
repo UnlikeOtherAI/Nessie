@@ -362,7 +362,7 @@
         "Fai clic destro su qualsiasi documento o cartella — oppure premi il suo pulsante <strong>⋯</strong>, o tienilo premuto su uno schermo touch — per il suo menu."
       ],
       "items": [
-        "<strong>Rinomina</strong> (F2) ne cambia il nome sul posto. Se la modifica del nome non riesce, il nuovo nome resta nel campo. Puoi riprovare o annullare la modifica.",
+        "<strong>Rinomina</strong> (F2) ne cambia il nome sul posto. Se la modifica del nome non riesce, il nuovo nome resta nel campo. Puoi riprovare o annullare la modifica. Puoi anche rinominare una cartella dalle sue impostazioni.",
         "<strong>Sposta in…</strong> apre un selettore di cartelle. Puoi anche trascinare gli elementi su una cartella. Se lo spostamento cambierebbe chi può vederlo, Nessie te lo dice e chiede prima.",
         "<strong>Elimina</strong> chiede una volta per un singolo documento o una piccola cartella. Eliminare una cartella con più contenuto, o più elementi insieme, chiede una seconda volta, perché elimina tutto ciò che contiene per tutti. L’eliminazione non può essere annullata."
       ]

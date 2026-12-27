@@ -362,7 +362,7 @@
         "Faceți clic dreapta pe orice document sau dosar — sau apăsați butonul <strong>⋯</strong>, sau țineți apăsat pe un ecran tactil — pentru meniul lui."
       ],
       "items": [
-        "<strong>Redenumește</strong> (F2) îi schimbă numele pe loc. Dacă redenumirea eșuează, noul nume rămâne în câmp. Puteți încerca din nou sau anula modificarea.",
+        "<strong>Redenumește</strong> (F2) îi schimbă numele pe loc. Dacă redenumirea eșuează, noul nume rămâne în câmp. Puteți încerca din nou sau anula modificarea. Puteți redenumi un dosar și din setările acestuia.",
         "<strong>Mutați la…</strong> deschide un selector de dosare. Puteți trage și elemente pe un dosar. Dacă mutarea ar schimba cine îl poate vedea, Nessie vă spune cine îl va vedea după aceea și întreabă mai întâi.",
         "<strong>Șterge</strong> cere o confirmare pentru un singur document sau un dosar mic. Ștergerea unui dosar cu mai multe lucruri în el, sau a mai multor elemente deodată, cere o a doua confirmare, pentru că șterge tot ce se află în el, pentru toată lumea. Ștergerea nu poate fi anulată."
       ]
