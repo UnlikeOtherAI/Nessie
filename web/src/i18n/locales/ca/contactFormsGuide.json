@@ -24,7 +24,7 @@
   "build": {
     "title": "Crea un formulari",
     "steps": [
-      "Prem <strong>Nou formulari de contacte</strong>.",
+      "Prem <strong>Nou formulari de contacte</strong>. Si no es carreguen les llistes de contactes, torna-ho a provar sense tancar la finestra. Es mantindrà el nom que has escrit.",
       "Dona-li un <strong>Nom</strong> per a l’equip, tria <strong>Les persones s’uneixen</strong> (una llista nova pròpia, o la llista d’un altre formulari de contacte) i l’<strong>Idioma</strong>, i després prem <strong>Crea el formulari</strong>.",
       "A la pestanya <strong>Formulari</strong>, escriu què diu el formulari: el títol, la línia sota el títol, el botó i les paraules que es mostren després d’enviar. Un camp en blanc fa servir les paraules que es mostren en gris.",
       "Defineix els <strong>Camps</strong>. Tria <strong>Afegeix un camp…</strong>, posa a cada camp una <strong>Etiqueta</strong> i un <strong>Tipus</strong>, marca’l com a <strong>Obligatori</strong> si s’ha de respondre, i mou els camps amunt o avall.",

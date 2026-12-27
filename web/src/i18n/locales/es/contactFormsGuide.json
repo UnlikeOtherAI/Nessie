@@ -24,7 +24,7 @@
   "build": {
     "title": "Crear un formulario",
     "steps": [
-      "Pulsa <strong>Nuevo formulario de contacto</strong>.",
+      "Pulsa <strong>Nuevo formulario de contacto</strong>. Si no se cargan las listas de contactos, vuelve a intentarlo sin cerrar la ventana. Se conserva el nombre que has escrito.",
       "Ponle un <strong>Nombre</strong> para tu equipo, elige <strong>La gente entra en</strong> (su propia lista nueva, o la lista de otro formulario de contacto) y el <strong>Idioma</strong>, y luego pulsa <strong>Crear formulario</strong>.",
       "En la pestaña <strong>Formulario</strong>, escribe lo que dice el formulario: el título, la línea bajo el título, el botón y las palabras que aparecen tras enviarlo. Un ajuste en blanco usa las palabras que se muestran en gris.",
       "Configura los <strong>Campos</strong>. Elige <strong>Añadir un campo…</strong>, pon a cada campo una <strong>Etiqueta</strong> y un <strong>Tipo</strong>, marca <strong>Obligatorio</strong> si debe responderse, y sube o baja los campos.",

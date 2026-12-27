@@ -15,6 +15,7 @@ import { PageBody } from '../../../shared/PageBody'
 import type { PageHeaderAction } from '../../../shared/page-header-action-types'
 import { QueryState } from '../../../shared/QueryState'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
+import { ContactListsError } from '../contacts/ContactListField'
 import { lazyDoorway } from '../../../../hooks/lazy-doorway'
 import { CampaignsTable } from './CampaignsTable'
 import { NewsletterHelpRail } from './NewsletterHelpRail'
@@ -94,7 +95,7 @@ export const NewsletterHome = ({ initialHelpOpen, now, onOpenCampaign, onOpenFor
   const [duplicating, setDuplicating] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<string | null>(null)
 
-  const lists = listsQuery.data ?? []
+  const lists = listsQuery.isSuccess ? listsQuery.data : undefined
   const campaigns = sortCampaigns(campaignsQuery.data ?? [])
   const loaded = campaignsQuery.data !== undefined
   const firstTime = loaded && campaigns.length === 0
@@ -124,6 +125,7 @@ export const NewsletterHome = ({ initialHelpOpen, now, onOpenCampaign, onOpenFor
       <ScreenHeader actions={tab === 'campaigns' ? actions : tab === 'forms' ? formActions : []}
         title={tab === 'campaigns' ? t('home.title') : t(`home.titles.${tab}`)} />
       <PageBody className="gap-5">
+        {tab !== 'settings' && !creating && !creatingForm ? <ContactListsError query={listsQuery} /> : null}
         {tab === 'forms' ? (
           <>
             <SignupFormsTab forms={formsQuery} lists={lists} onCreate={() => setCreatingForm({ listId: null })}
@@ -136,7 +138,7 @@ export const NewsletterHome = ({ initialHelpOpen, now, onOpenCampaign, onOpenFor
         ) : (
           <QueryState errorLabel={t('home.loadFailed')} loadingLabel={t('home.loading')} query={campaignsQuery}>
             {() => tab === 'performance' ? (
-              <PerformanceTab campaigns={campaigns} lists={lists} now={now} onOpen={onOpenCampaign} />
+              <PerformanceTab campaigns={campaigns} lists={lists ?? []} now={now} onOpen={onOpenCampaign} />
             ) : firstTime ? (
               <EmptyState
                 action={(
@@ -177,7 +179,7 @@ export const NewsletterHome = ({ initialHelpOpen, now, onOpenCampaign, onOpenFor
       {creating ? (
         <NewCampaignDialog
           initialListId={creating.listId}
-          lists={lists}
+          lists={listsQuery}
           onClose={() => setCreating(null)}
           onCreated={(id) => { setCreating(null); onOpenCampaign(id) }}
           pastCampaigns={campaigns.filter((campaign) => campaign.hasContent)}
@@ -199,7 +201,7 @@ export const NewsletterHome = ({ initialHelpOpen, now, onOpenCampaign, onOpenFor
       {creatingForm ? (
         <NewSignupFormDialog
           initialListId={creatingForm.listId}
-          lists={lists}
+          lists={listsQuery}
           onClose={() => setCreatingForm(null)}
           onCreated={(id) => { setCreatingForm(null); onOpenForm(id) }}
         />

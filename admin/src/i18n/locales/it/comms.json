@@ -1,4 +1,8 @@
 {
+  "contactLists": {
+    "loading": "Caricamento degli elenchi di contatti…",
+    "loadFailed": "Impossibile caricare gli elenchi di contatti."
+  },
   "phoneShare": {
     "sms": "Tutti in {{team}} potranno leggere i nuovi SMS di {{number}} e rispondere. Vedranno anche i messaggi precedenti con mittenti esterni verificati e le risposte dell’assistente, comprese le disponibilità comunicate. Le risposte saranno a carico del team.",
     "funding": "In Amministrazione › Numeri di telefono, configura il credito prepagato e autorizza la spesa per l’agente che risponde per il team. Poi riprova.",

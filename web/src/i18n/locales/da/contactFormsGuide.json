@@ -24,7 +24,7 @@
   "build": {
     "title": "Byg en formular",
     "steps": [
-      "Tryk på <strong>Ny kontaktformular</strong>.",
+      "Tryk på <strong>Ny kontaktformular</strong>. Hvis kontaktlisterne ikke indlæses, kan du prøve igen uden at lukke vinduet. Det indtastede navn bliver stående.",
       "Giv den et <strong>Navn</strong> for dit team, vælg <strong>Personer tilmelder sig</strong> (sin egen nye liste eller en anden kontaktformulars liste) og <strong>Sprog</strong>, og tryk derefter på <strong>Opret formular</strong>.",
       "På fanen <strong>Formular</strong> skriver du, hvad formularen siger: titlen, linjen under titlen, knappen og ordene, der vises efter afsendelse. En tom indstilling bruger ordene vist med grå.",
       "Angiv <strong>Felter</strong>. Vælg <strong>Tilføj et felt…</strong>, giv hvert felt en <strong>Etiket</strong> og en <strong>Type</strong>, markér det som <strong>Påkrævet</strong>, hvis det skal besvares, og flyt felter op eller ned.",

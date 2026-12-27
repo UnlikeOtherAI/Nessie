@@ -24,7 +24,7 @@
   "build": {
     "title": "创建表单",
     "steps": [
-      "点按<strong>新建联系表单</strong>。",
+      "点按<strong>新建联系表单</strong>。如果联系人列表无法加载，请保持对话框打开并重试。已输入的名称会保留。",
       "为它输入供团队识别的<strong>名称</strong>，选择<strong>人员加入</strong>（新的专属名单，或其他联系表单的名单）和<strong>语言</strong>，然后点按<strong>创建表单</strong>。",
       "在<strong>表单</strong>标签页中，写下表单的内容：标题、标题下方的一行文字、按钮以及提交后显示的文字。留空的设置会使用以灰色显示的文字。",
       "设置<strong>字段</strong>。选择<strong>添加字段…</strong>，为每个字段填写<strong>标签</strong>和<strong>类型</strong>；如果必须填写，请将其标记为<strong>必填</strong>，并上下移动字段。",

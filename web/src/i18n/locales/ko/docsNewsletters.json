@@ -12,7 +12,7 @@
       "<strong>Clients</strong> › <strong>뉴스레터</strong>에는 네 개의 행이 있습니다. <strong>캠페인</strong>, <strong>성과</strong>, <strong>가입 양식</strong>, <strong>설정</strong>입니다.",
       "완성 디자인은 <strong>새 캠페인</strong> › <strong>시작 방식</strong> › <strong>디자인</strong>에서 열 수 있고, 이메일이 아직 없는 초안에서는 <strong>이메일 작성</strong>에서 열 수 있습니다.",
       "<strong>Clients</strong> › <strong>연락처</strong> › <strong>연락처 양식</strong>에는 사람들이 여러분에게 연락할 때 사용하는 양식이 있습니다.",
-      "연락처 목록을 열고 <strong>이 목록에 뉴스레터 보내기</strong> 또는 <strong>이 목록용 가입 양식</strong>을 누르면, 목록이 이미 선택되어 있습니다."
+      "연락처 목록을 열고 <strong>이 목록에 뉴스레터 보내기</strong> 또는 <strong>이 목록용 가입 양식</strong>을 누르면, 목록이 이미 선택되어 있습니다. 연락처 목록을 불러오지 못하면 창을 닫지 말고 다시 시도하세요. 입력한 이름은 그대로 유지됩니다."
     ]
   },
   "before": {

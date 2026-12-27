@@ -24,7 +24,7 @@
   "build": {
     "title": "Byggðu eyðublað",
     "steps": [
-      "Ýttu á <strong>Nýtt tengiliðaeyðublað</strong>.",
+      "Ýttu á <strong>Nýtt tengiliðaeyðublað</strong>. Ef tengiliðalistarnir hlaðast ekki skaltu reyna aftur án þess að loka glugganum. Nafnið sem þú slóst inn helst í reitnum.",
       "Gefðu því <strong>Heiti</strong> fyrir teymið þitt, veldu <strong>Fólk bætist við</strong> (sinn eigin nýja lista, eða lista annars tengiliðaeyðublaðs) og <strong>Tungumál</strong>, og ýttu síðan á <strong>Búa til eyðublað</strong>.",
       "Á flipanum <strong>Eyðublað</strong> skaltu skrifa það sem eyðublaðið segir: titilinn, línuna undir titlinum, hnappinn og orðin sem birtast eftir sendingu. Auð stilling notar orðin sem sýnd eru með gráu.",
       "Stilltu <strong>Reiti</strong>. Veldu <strong>Bæta við reit…</strong>, gefðu hverjum reit <strong>Merkimiða</strong> og <strong>Gerð</strong>, merktu hann <strong>Skylda</strong> ef svara þarf honum, og færðu reiti upp eða niður.",

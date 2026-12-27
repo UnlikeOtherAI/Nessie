@@ -1,4 +1,8 @@
 {
+  "contactLists": {
+    "loading": "Loading contact lists…",
+    "loadFailed": "Could not load contact lists."
+  },
   "phoneShare": {
     "sms": "Everyone in {{team}} can read and reply to new texts on {{number}}. Earlier texts with verified outside senders and the assistant’s replies, including any availability it shared, will also be visible. The team pays for replies.",
     "funding": "Set up prepaid credits and a funded team responder in Admin › Phone numbers, then try again.",

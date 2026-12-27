@@ -7,6 +7,7 @@ import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigat
 import { walkEveryBlock } from './builder-blocks.mjs'
 import { verifyBuilderRecovery } from './builder-recovery.mjs'
 import { walkInContext } from './in-context.mjs'
+import { verifyListRecovery } from './list-recovery.mjs'
 import { copyFirstCampaign, createWithDesign } from './starting-points.mjs'
 
 /**
@@ -289,6 +290,7 @@ try {
     }
 
     if (flow) {
+      await verifyListRecovery(tab, open, 'campaign')
       for (const conflict of [false, true]) {
         await open(tab, `${BLANK}/content`, 'designer=0&state=saving-content' + (conflict ? ',conflict' : ''))
         await verifyBuilderRecovery({ tab, width, press, see, conflict })

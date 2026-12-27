@@ -24,7 +24,7 @@
   "build": {
     "title": "Bygg ett formulär",
     "steps": [
-      "Tryck på <strong>Nytt kontaktformulär</strong>.",
+      "Tryck på <strong>Nytt kontaktformulär</strong>. Om kontaktlistorna inte läses in kan du försöka igen utan att stänga fönstret. Namnet du skrev in står kvar.",
       "Ge det ett <strong>Namn</strong> för ditt team, välj <strong>Personer går med</strong> (en egen ny lista, eller en annan kontaktformulärs lista) och <strong>Språk</strong>, och tryck sedan på <strong>Skapa formulär</strong>.",
       "På fliken <strong>Formulär</strong>, skriv vad formuläret säger: rubriken, raden under rubriken, knappen och orden som visas efter att det skickats. En tom inställning använder orden som visas i grått.",
       "Ställ in <strong>Fälten</strong>. Välj <strong>Lägg till ett fält…</strong>, ge varje fält en <strong>Etikett</strong> och en <strong>Typ</strong>, markera det som <strong>Obligatoriskt</strong> om det måste besvaras, och flytta fälten upp eller ned.",

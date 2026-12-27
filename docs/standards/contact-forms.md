@@ -13,6 +13,9 @@ live are the same machinery, called by both kinds. The contract is
 
 ## A list that requires consent
 
+The [shared list picker](newsletter.md) waits for the contact lists before
+allowing creation. A failed read offers Retry and keeps the entered name.
+
 Writing in is not agreeing to marketing. A contact form fills only a list
 whose `consentRequired` is true (`comms_contact_lists.consent_required`): its
 own, made with the form, or another contact form's. Any other list is refused

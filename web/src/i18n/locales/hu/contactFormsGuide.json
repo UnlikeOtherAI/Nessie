@@ -24,7 +24,7 @@
   "build": {
     "title": "Űrlap készítése",
     "steps": [
-      "Nyomja meg az <strong>Új kapcsolatfelvételi űrlap</strong> gombot.",
+      "Nyomja meg az <strong>Új kapcsolatfelvételi űrlap</strong> gombot. Ha a névjegylisták nem töltődnek be, próbálja újra az ablak bezárása nélkül. A beírt név megmarad.",
       "Adjon neki egy <strong>Nevet</strong> a csapata számára, válassza ki a <strong>Csatlakozás</strong> beállítást (saját új listát vagy egy másik kapcsolatfelvételi űrlap listáját), valamint a <strong>Nyelvet</strong>, majd nyomja meg a <strong>Űrlap létrehozása</strong> gombot.",
       "Az <strong>Űrlap</strong> lapon írja meg, mit mond az űrlap: a címet, a cím alatti sort, a gombot és a küldés után megjelenő szöveget. Ha egy beállítás üres, a szürkével jelölt szöveg jelenik meg.",
       "Állítsa be a <strong>Mezőket</strong>. Válassza az <strong>Mező hozzáadása…</strong> lehetőséget, adjon minden mezőnek <strong>Címkét</strong> és <strong>Típust</strong>, jelölje meg a <strong>Kötelező</strong> mezőket, ha választ kell adni rájuk, és mozgassa fel vagy le a mezőket.",

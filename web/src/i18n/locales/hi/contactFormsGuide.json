@@ -24,7 +24,7 @@
   "build": {
     "title": "फ़ॉर्म बनाएँ",
     "steps": [
-      "<strong>New contact form</strong> दबाएँ।",
+      "<strong>New contact form</strong> दबाएँ। अगर संपर्क सूचियाँ लोड नहीं होती हैं, तो विंडो बंद किए बिना फिर कोशिश करें। आपने जो नाम लिखा है, वह बना रहेगा।",
       "उसे अपनी टीम के लिए <strong>नाम</strong> दें, <strong>People join</strong> चुनें (उसकी अपनी नई सूची, या किसी और संपर्क फ़ॉर्म की सूची) और <strong>Language</strong> चुनें, फिर <strong>Create form</strong> दबाएँ।",
       "<strong>Form</strong> टैब पर लिखें कि फ़ॉर्म क्या कहता है: शीर्षक, शीर्षक के नीचे की पंक्ति, बटन और भेजने के बाद दिखने वाले शब्द। जो सेटिंग खाली है, वहाँ धूसर रंग में दिखने वाले शब्द इस्तेमाल होते हैं।",
       "<strong>Fields</strong> सेट करें। <strong>Add a field…</strong> चुनें, हर फ़ील्ड को <strong>Label</strong> और <strong>Kind</strong> दें, अगर उसका जवाब देना ज़रूरी हो तो उसे <strong>Required</strong> चिह्नित करें, और फ़ील्ड ऊपर या नीचे ले जाएँ।",

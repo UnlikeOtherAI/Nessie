@@ -24,7 +24,7 @@
   "build": {
     "title": "Membuat formulir",
     "steps": [
-      "Tekan <strong>Formulir kontak baru</strong>.",
+      "Tekan <strong>Formulir kontak baru</strong>. Jika daftar kontak tidak dimuat, coba lagi tanpa menutup jendela. Nama yang Anda masukkan tetap ada.",
       "Beri <strong>Nama</strong> untuk tim Anda, pilih <strong>Orang bergabung</strong> (daftar baru miliknya sendiri, atau daftar formulir kontak lain) dan <strong>Bahasa</strong>, lalu tekan <strong>Buat formulir</strong>.",
       "Pada tab <strong>Formulir</strong>, tulis apa yang dikatakan formulir: judul, baris di bawah judul, tombol, dan kata-kata yang ditampilkan setelah pengiriman. Pengaturan yang dibiarkan kosong memakai kata-kata yang ditampilkan dengan warna abu-abu.",
       "Atur <strong>Bidang</strong>. Pilih <strong>Tambahkan bidang…</strong>, beri setiap bidang <strong>Label</strong> dan <strong>Jenis</strong>, tandai <strong>Wajib diisi</strong> jika harus dijawab, dan pindahkan bidang ke atas atau ke bawah.",

@@ -24,7 +24,7 @@
   "build": {
     "title": "Construiți un formular",
     "steps": [
-      "Apăsați <strong>Formular de contact nou</strong>.",
+      "Apăsați <strong>Formular de contact nou</strong>. Dacă listele de contacte nu se încarcă, încercați din nou fără să închideți fereastra. Numele introdus rămâne în câmp.",
       "Dați-i un <strong>Nume</strong> pentru echipa dvs., alegeți <strong>Persoanele se alătură</strong> (propria listă nouă sau lista altui formular de contact) și <strong>Limba</strong>, apoi apăsați <strong>Creați formular</strong>.",
       "Pe fila <strong>Formular</strong>, scrieți ce spune formularul: titlul, rândul de sub titlu, butonul și cuvintele afișate după trimitere. O setare goală folosește cuvintele afișate cu gri.",
       "Setați <strong>Câmpurile</strong>. Alegeți <strong>Adăugați un câmp…</strong>, dați fiecărui câmp o <strong>Etichetă</strong> și un <strong>Tip</strong>, marcați-l <strong>Obligatoriu</strong> dacă trebuie completat și mutați câmpurile în sus sau în jos.",

@@ -24,7 +24,7 @@
   "build": {
     "title": "Ibni formola",
     "steps": [
-      "Agħfas <strong>Formola ġdida tal-kuntatt</strong>.",
+      "Agħfas <strong>Formola ġdida tal-kuntatt</strong>. Jekk il-listi tal-kuntatti ma jitgħabbewx, erġa’ pprova mingħajr ma tagħlaq it-tieqa. L-isem li daħħalt jibqa’ fil-kaxxa.",
       "Agħtiha <strong>Isem</strong> għat-tim tiegħek, agħżel <strong>In-nies jingħaqdu</strong> (lista ġdida tagħha, jew lista ta' formola oħra tal-kuntatt) u l-<strong>Lingwa</strong>, imbagħad agħfas <strong>Oħloq formola</strong>.",
       "Fit-tab <strong>Formola</strong>, ikteb dak li tgħid il-formola: it-titlu, is-sentenza taħt it-titlu, il-buttuna u l-kliem li jidher wara l-bgħit. Issettjar vojt juża l-kliem li jidher bl-griż.",
       "Issettja l-<strong>Kampi</strong>. Agħżel <strong>Żid kamp…</strong>, agħti lil kull kamp <strong>Tikketta</strong> u <strong>Tip</strong>, immarkah bħala <strong>Meħtieġ</strong> jekk irid ikun imwieġeb, u tella' jew inżel il-kampi.",

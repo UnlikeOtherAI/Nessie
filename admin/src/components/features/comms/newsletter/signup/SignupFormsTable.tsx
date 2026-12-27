@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { newsletterSignupPageUrl, type CommsContactList, type NewsletterSignupForm } from '@nessie/schemas'
 
+import { contactListName } from '../../../../../facades/comms-contact-lists/hooks'
 import { Button } from '../../../../primitives/Button'
 import { ActionMenuButton } from '../../../../shared/ActionMenuButton'
 import { DataTable } from '../../../../shared/DataTable'
@@ -44,14 +45,13 @@ const RowMenu = ({ form, onDelete }: { form: NewsletterSignupForm; onDelete: (id
  */
 export const SignupFormsTable = ({ forms, lists, loading = false, onDelete, onOpen }: {
   forms: NewsletterSignupForm[]
-  lists: readonly CommsContactList[]
+  lists: readonly CommsContactList[] | undefined
   loading?: boolean
   onDelete: (id: string) => void
   onOpen: (id: string) => void
 }) => {
   const { i18n, t } = useTranslation('commsNewsletter')
   const locale = i18n.language
-  const listName = (id: string | null) => lists.find((list) => list.id === id)?.name ?? null
   const signups = (form: NewsletterSignupForm) => (
     <div className="grid gap-0.5">
       <div>{t('forms.table.inList', { count: form.counts.added })}</div>
@@ -84,7 +84,9 @@ export const SignupFormsTable = ({ forms, lists, loading = false, onDelete, onOp
               <div className="truncate text-xs text-[color:var(--tx2)]">{form.title}</div>
               <div className="mt-1 grid gap-1 text-xs text-[color:var(--tx3)] @3xl:hidden">
                 {status(form)}
-                <div>{listName(form.listId) ?? t('forms.table.noList')} · {t('forms.table.inList', { count: form.counts.added })}</div>
+                <div>{[contactListName(lists, form.listId, t('forms.table.noList')), t('forms.table.inList', {
+                  count: form.counts.added,
+                })].filter(Boolean).join(' · ')}</div>
               </div>
             </div>
           ),
@@ -93,8 +95,8 @@ export const SignupFormsTable = ({ forms, lists, loading = false, onDelete, onOp
           header: t('forms.table.list'),
           hideWhenNarrow: true,
           key: 'list',
-          render: (form) => listName(form.listId)
-            ?? <span className="text-[color:var(--danger-text)]">{t('forms.table.noList')}</span>,
+          render: (form) => contactListName(lists, form.listId,
+            <span className="text-[color:var(--danger-text)]">{t('forms.table.noList')}</span>),
         },
         { header: t('forms.table.signups'), hideWhenNarrow: true, key: 'signups', render: signups },
         { header: t('forms.table.status'), hideWhenNarrow: true, key: 'status', render: status },
@@ -132,7 +134,7 @@ export const SignupFormsTab = ({ forms, lists, onCreate, onDelete, onOpen }: {
     isLoading: boolean
     refetch: () => Promise<unknown>
   }
-  lists: readonly CommsContactList[]
+  lists: readonly CommsContactList[] | undefined
   onCreate: () => void
   onDelete: (id: string) => void
   onOpen: (id: string) => void
