@@ -148,11 +148,12 @@
     "createdInvited_other": "Der Termin steht in Ihrem Kalender, und {{count}} Gäste wurden eingeladen.",
     "openAccounts": "Verbundene Konten öffnen",
     "refusal": {
-      "not_connected": "Verbinden Sie einen Kalender, um von hier aus einen Termin zu planen.",
-      "needs_permission": "Ihr Kalender ist nur zum Lesen verbunden. Erlauben Sie zuerst Änderungen.",
+      "not_connected": "Verbinden Sie Google Kalender oder Outlook und erlauben Sie Änderungen, um eine Besprechung zu planen.",
+      "needs_permission": "Um eine Besprechung zu planen, benötigt Nessie die Berechtigung, Ihren Google- oder Outlook-Kalender zu ändern.",
       "needs_reauthorization": "Bei Ihrem Kalender müssen Sie sich erneut anmelden.",
-      "ambiguous": "Sie haben mehr als einen Kalender verbunden. Trennen Sie den, den Sie nicht möchten, und versuchen Sie es erneut."
-    }
+      "ambiguous": "Mehrere Kalender lassen Änderungen zu. Erlauben Sie Änderungen in diesem Team nur für einen Google- oder Outlook-Kalender."
+    },
+    "accessFailed": "Nessie konnte nicht prüfen, ob Sie eine Besprechung planen können."
   },
   "help": {
     "shows": {
@@ -169,7 +170,7 @@
       "step2": "Wählen Sie <strong>Tag</strong>, <strong>Woche</strong> oder <strong>Monat</strong>. Der Monat zeigt, wie voll jeder Tag ist und wer abwesend ist: ein Klick auf einen Tag zeigt seine Stunden. Mit <strong>Alle</strong> wählen Sie die angezeigten Personen aus; ein Klick auf einen Namen zeigt die Woche dieser Person.",
       "step3": "Tippen Sie unter <strong>Einrichten</strong> und sehen Sie bei <strong>Ihre Arbeitszeiten</strong> nach. Standardmäßig ist Montag bis Freitag, 09:00 bis 17:00 Uhr eingestellt: Ändern Sie die Zeiten oder entfernen Sie den Haken bei einem Tag, an dem Sie nicht arbeiten. Urlaub tragen Sie unter <strong>Abwesenheit</strong> ein. Die Arbeitszeiten gelten in Ihrer Zeitzone. Falls das Speichern fehlschlägt, speichern Sie die in der Warnung genannte Einstellung erneut.",
       "step4": "Wählen Sie die Dauer des Termins, <strong>30 Min.</strong>, <strong>1 Std.</strong> oder <strong>2 Std.</strong>, und drücken Sie dann auf einen grünen Block in <strong>Alle frei</strong> oder auf <strong>Termin planen</strong>.",
-      "step5": "Geben Sie dem Termin einen Titel, prüfen Sie die Gäste und drücken Sie <strong>Anlegen und einladen</strong>. Der Termin wird in Ihrem eigenen Kalender angelegt, und Ihr Kalender verschickt die Einladungen."
+      "step5": "Erlauben Sie für die Planung von Besprechungen Änderungen an genau einem Google- oder Outlook-Kalender in diesem Team. Falls Sie noch etwas einrichten müssen, zeigt Nessie Ihnen das vor der Eingabe der Besprechungsdetails. Geben Sie dem Termin einen Titel, prüfen Sie die Gäste und drücken Sie <strong>Anlegen und einladen</strong>. Der Termin wird in Ihrem eigenen Kalender angelegt, und Ihr Kalender verschickt die Einladungen."
     },
     "unknown": {
       "title": "Nie als frei gezählt",

@@ -204,7 +204,7 @@
         "Valitse <strong>Päivä</strong>, <strong>Viikko</strong> tai <strong>Kuukausi</strong>. Kuukausinäkymä näyttää, kuinka täynnä kukin päivä on ja kuka on poissa: paina päivää nähdäksesi sen tunnit. Paina <strong>Kaikki</strong> valitaksesi näytettävät henkilöt tai paina nimeä nähdäksesi hänen viikkonsa.",
         "Kohdassa <strong>Asetukset</strong> tarkista <strong>Sinun työaikasi</strong>. Ne alkavat maanantaista perjantaihin klo 9.00–17.00: muuta kellonaikoja tai poista rasti päivältä, jota et tee töitä. Lisää lomapäivät kohdassa <strong>Vapaa-aika</strong>. Työajat ovat aikavyöhykkeessäsi. Jos tallennus epäonnistuu, yritä tallentaa varoituksessa mainittu asetus uudelleen.",
         "Valitse palaverin kesto, <strong>30 min</strong>, <strong>1 h</strong> tai <strong>2 h</strong>, ja paina sitten vihreää palkkia kohdassa <strong>Vapaa kaikille</strong> tai paina <strong>Sovi palaveri</strong>.",
-        "Anna palaverille otsikko, tarkista vieraat ja paina <strong>Luo ja kutsu</strong>. Palaveri menee omaan kalenteriisi, ja kalenterisi lähettää kutsut."
+        "Salli kokousten ajoitusta varten muutokset vain yhteen tämän tiimin Google- tai Outlook-kalenteriin. Jos asetuksia täytyy muuttaa, Nessie neuvoo siinä ennen kuin syötät kokouksen tiedot. Anna palaverille otsikko, tarkista vieraat ja paina <strong>Luo ja kutsu</strong>. Palaveri menee omaan kalenteriisi, ja kalenterisi lähettää kutsut."
       ],
       "after": [
         "Rivi, jossa lukee <strong>Kalenteria ei ole yhdistetty</strong>, <strong>Kalenteria ei voi lukea juuri nyt</strong> tai <strong>Näyttää tiimille kalenteristaan ei mitään</strong>, ei koskaan lasketa vapaaksi. Voit silti kutsua kyseisen henkilön.",

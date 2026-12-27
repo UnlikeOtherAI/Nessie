@@ -154,11 +154,12 @@
     "createdInvited_other": "Schůzka je ve vašem kalendáři a pozvali jsme {{count}} hostů.",
     "openAccounts": "Otevřít Připojené účty",
     "refusal": {
-      "not_connected": "Abyste odsud mohli naplánovat schůzku, připojte kalendář.",
-      "needs_permission": "Váš kalendář je připojený jen pro čtení. Nejdřív v něm povolte změny.",
+      "not_connected": "Pokud chcete naplánovat schůzku, připojte Kalendář Google nebo Outlook a povolte změny.",
+      "needs_permission": "K naplánování schůzky potřebuje Nessie oprávnění měnit váš kalendář Google nebo Outlook.",
       "needs_reauthorization": "Ke kalendáři se musíte znovu přihlásit.",
-      "ambiguous": "Máte připojených víc kalendářů. Odpojte ten, který nechcete, a zkuste to znovu."
-    }
+      "ambiguous": "Změny jsou povolené u více kalendářů. Nechte je v tomto týmu povolené jen u jednoho kalendáře Google nebo Outlook."
+    },
+    "accessFailed": "Nessie se nepodařilo ověřit, jestli můžete naplánovat schůzku."
   },
   "help": {
     "shows": {
@@ -175,7 +176,7 @@
       "step2": "Zvolte <strong>Den</strong>, <strong>Týden</strong> nebo <strong>Měsíc</strong>. Měsíc ukazuje, jak je každý den zaplněný a kdo je pryč: stisknutím dne uvidíte jeho hodiny. Tlačítkem <strong>Všichni</strong> vyberete, koho zobrazit, a stisknutím jména uvidíte týden toho člověka.",
       "step3": "V části <strong>Nastavení</strong> zkontrolujte <strong>Vaše pracovní doba</strong>. Na začátku je to pondělí až pátek, 9:00 až 17:00: změňte časy, nebo odškrtněte den, kdy nepracujete. Dovolenou přidejte v části <strong>Volno</strong>. Pracovní doba platí ve vašem časovém pásmu. Pokud se změna neuloží, zkuste znovu uložit nastavení uvedené v upozornění.",
       "step4": "Zvolte délku schůzky, <strong>30 min</strong>, <strong>1 h</strong> nebo <strong>2 h</strong>, a pak stiskněte zelený blok v řádku <strong>Volno pro všechny</strong>, nebo tlačítko <strong>Naplánovat schůzku</strong>.",
-      "step5": "Dejte schůzce název, zkontrolujte hosty a stiskněte <strong>Vytvořit a pozvat</strong>. Schůzka se uloží do vašeho kalendáře a pozvánky rozešle váš kalendář."
+      "step5": "Pro plánování schůzek povolte v tomto týmu změny jen u jednoho kalendáře Google nebo Outlook. Ještě před zadáním údajů o schůzce vám Nessie ukáže, co je potřeba nastavit. Dejte schůzce název, zkontrolujte hosty a stiskněte <strong>Vytvořit a pozvat</strong>. Schůzka se uloží do vašeho kalendáře a pozvánky rozešle váš kalendář."
     },
     "unknown": {
       "title": "Co se nikdy nepočítá jako volno",

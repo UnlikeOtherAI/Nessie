@@ -28,6 +28,7 @@
 // only when every check ran and passed.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { checkMeetingAccess } from './meeting-access.mjs'
 import { mkdir } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { isAbsolute, relative, resolve } from 'node:path'
@@ -693,6 +694,14 @@ try {
     assert.deepEqual(doorway.errors, [])
     await close(doorway.context)
     check('an address asking for a meeting opens Schedule a meeting once, with its guest')
+  }
+
+  for (const width of [1280, 390]) {
+    const { context, errors, page } = await open({ width })
+    await checkMeetingAccess({ page, goto, en, dayKey, person: people.Jana.id })
+    assert.deepEqual(errors, [])
+    await close(context)
+    check(`${width} px: meeting setup before typing, retry keeps the linked guest without a self row`)
   }
 
   // ── Calendars kept in Nessie ────────────────────────────────────────────

@@ -10,6 +10,12 @@ import works.nessie.ui.*
 /** A time offered for a meeting: the day it was asked for on, and the start when a free stretch was chosen. */
 internal data class MeetingDraft(val date: Date, val start: Date? = null)
 
+@Composable
+private fun MeetingSetup(session: PageSession, reason: String, openAccounts: () -> Unit) {
+    NessieNotice(session.cal("schedule.refusal.$reason"), tone = NessieTone.Warning)
+    PageButton(session.cal("schedule.openAccounts"), margin = false, onClick = openAccounts)
+}
+
 /** Arranges a meeting on the reader's own connected calendar and invites its guests. [done] says how many were. */
 @Composable
 internal fun MeetingEditor(
@@ -25,6 +31,25 @@ internal fun MeetingEditor(
     var refusal by remember { mutableStateOf<String?>(null) }
     var guestsInvalid by remember { mutableStateOf(false) }
     var unconfirmed by remember { mutableStateOf<CalendarInterval?>(null) }
+    var accessAttempt by remember { mutableIntStateOf(0) }
+    val path = "$CALENDAR_MEETINGS/access"
+    val access = readPageWithPolicy(path, accessAttempt, clearOnAccessLoss = true) {
+        val value = session.get(path).get("refusal")
+        MeetingAccess(if (value == JSONObject.NULL) null else value as String)
+    }
+    val reason = access.value?.refusal
+    if (access.loading || access.failed || reason != null) {
+        NessiePageMargin {
+            when {
+                access.loading -> NessieSpinner(label = session.copy("Loading…"))
+                access.failed -> NessieErrorState(session.cal("schedule.accessFailed"), layout = NessieStateLayout.Inline,
+                    onRetry = { accessAttempt++ })
+                reason != null -> MeetingSetup(session, reason, openAccounts)
+            }
+        }
+        PageButton(session.cal("nessie.cancel")) { done(null) }
+        return@key
+    }
     val others = people.filter { !it.optBoolean("self") && it.text("userId") != session.route.user }
     val ids = others.map { it.text("userId") }.toSet()
     val addresses = readPage(ids, actions.version) { session.calendarGuests(ids) }
@@ -52,13 +77,10 @@ internal fun MeetingEditor(
             val names = missing.joinToString(", ") { session.calendarPerson(it) }
             NessieNotice(session.copy.text("ClientsCalendar", "schedule.noAddress", "names" to names))
         }
-        PageNote(session.cal("schedule.howItWorks"), margin = false)
+        if (refusal == null) PageNote(session.cal("schedule.howItWorks"), margin = false)
         if (guestsInvalid) NessieErrorState(session.copy.text("ClientsCalendar", "schedule.guestsInvalid",
             "max" to MEETING_MOST_GUESTS), layout = NessieStateLayout.Inline)
-        refusal?.let { reason ->
-            NessieNotice(session.cal("schedule.refusal.$reason"), tone = NessieTone.Warning)
-            PageButton(session.cal("schedule.openAccounts"), margin = false, onClick = openAccounts)
-        }
+        refusal?.let { MeetingSetup(session, it, openAccounts) }
     }
     if (actions.busy != "event") unconfirmed?.let { attempt -> CalendarMeetingCheck(session, attempt, actions) { unconfirmed = null } }
     PageButton(session.cal("schedule.create"), enabled && !loadingGuests && title.isNotBlank() && from < until) {

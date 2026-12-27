@@ -11,6 +11,7 @@ import {
   withTimeOffAdded,
   type AuthorizedActionContext,
   type CalendarVisibility,
+  type MeetingAccess,
   type MeetingCreate,
   type MeetingCreated,
   type MeetingRefusal,
@@ -31,6 +32,7 @@ import {
   readTeamCalendarWeek,
   readTimeOff,
   readWorkingHours,
+  selectUserCalendarConnection,
   TeamCalendarAccessError,
   type TeamCalendarWeekDeps,
 } from '@nessie/team-admin'
@@ -115,10 +117,33 @@ const refusalOf = (error: unknown): MeetingRefusal | null => {
 }
 
 const REFUSAL_WORDS: Record<MeetingRefusal, string> = {
-  ambiguous: 'You have more than one calendar connected. Disconnect the one you do not want, then try again.',
-  needs_permission: 'Your calendar is connected for reading only. Allow changes to it, then try again.',
+  ambiguous: 'Allow changes on just one Google or Outlook calendar in this team.',
+  needs_permission: 'To schedule a meeting, Nessie needs permission to change your Google or Outlook calendar.',
   needs_reauthorization: 'Your calendar needs you to sign in again.',
-  not_connected: 'Connect a calendar to schedule a meeting from here.',
+  not_connected: 'Connect Google Calendar or Outlook and allow changes to schedule a meeting.',
+}
+
+const meetingAccount = (actorContext: AuthorizedActionContext) => ({
+  organizationId: actorContext.tenant.organizationId,
+  teamId: selectedTeamIdOf(actorContext.tenant),
+  userId: actorContext.actor.actorId,
+  capabilityId: 'calendar.write' as const,
+})
+
+/** Check the same account selection as a create, without opening a credential or contacting the provider. */
+export const readMeetingAccess = async (
+  prisma: TeamCalendarServiceDeps['prisma'],
+  actorContext: AuthorizedActionContext,
+): Promise<MeetingAccess | null> => {
+  if (!isSelectedTeam(actorContext.tenant.teamId)) return null
+  try {
+    await selectUserCalendarConnection(prisma, meetingAccount(actorContext))
+    return { refusal: null }
+  } catch (error) {
+    const refusal = refusalOf(error)
+    if (!refusal) throw error
+    return { refusal }
+  }
 }
 
 export type MeetingOutcome =
@@ -146,10 +171,7 @@ export const scheduleMeetingForPerson = async (
   try {
     // The organiser's one calendar connected in this team, with permission to change it.
     credential = await loadUserCalendarCredential(deps.prisma, {
-      organizationId: actorContext.tenant.organizationId,
-      teamId: selectedTeamIdOf(actorContext.tenant),
-      userId: actorContext.actor.actorId,
-      capabilityId: 'calendar.write',
+      ...meetingAccount(actorContext),
       encryptionSecret: deps.encryptionKeyRing,
     })
   } catch (error) {

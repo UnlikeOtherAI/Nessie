@@ -148,11 +148,12 @@
     "createdInvited_other": "The meeting is on your calendar and {{count}} guests were invited.",
     "openAccounts": "Open Connected accounts",
     "refusal": {
-      "not_connected": "Connect a calendar to schedule a meeting from here.",
-      "needs_permission": "Your calendar is connected for reading only. Allow changes to it first.",
+      "not_connected": "Connect Google Calendar or Outlook and allow changes to schedule a meeting.",
+      "needs_permission": "To schedule a meeting, Nessie needs permission to change your Google or Outlook calendar.",
       "needs_reauthorization": "Your calendar needs you to sign in again.",
-      "ambiguous": "You have more than one calendar connected. Disconnect the one you do not want, then try again."
-    }
+      "ambiguous": "More than one calendar allows changes. Leave changes enabled on just one Google or Outlook calendar in this team."
+    },
+    "accessFailed": "Nessie couldn’t check whether you can schedule a meeting."
   },
   "help": {
     "shows": {
@@ -169,7 +170,7 @@
       "step2": "Choose <strong>Day</strong>, <strong>Week</strong> or <strong>Month</strong>. A month shows how full each day is and who is away: press a day to see its hours. Press <strong>Everyone</strong> to pick the people to show, or press a name to see that person's week.",
       "step3": "Under <strong>Set up</strong>, check <strong>Your working hours</strong>. They start as Monday to Friday, 09:00 to 17:00: change the times, or untick a day you do not work. Add holidays under <strong>Time off</strong>. Working hours are in your time zone. If a save fails, try saving the setting named in the warning again.",
       "step4": "Choose how long the meeting is, <strong>30 min</strong>, <strong>1 h</strong> or <strong>2 h</strong>, then press a green block in <strong>Free for all</strong> or press <strong>Schedule a meeting</strong>.",
-      "step5": "Give the meeting a title, check the guests and press <strong>Create and invite</strong>. The meeting goes on your own calendar, and your calendar sends the invitations."
+      "step5": "To schedule a meeting, allow changes on exactly one Google or Outlook calendar in this team. If you need to set anything up, Nessie shows you what to do before you enter the details. Give the meeting a title, check the guests and press <strong>Create and invite</strong>. The meeting goes on your own calendar, and your calendar sends the invitations."
     },
     "unknown": {
       "title": "Never counted as free",

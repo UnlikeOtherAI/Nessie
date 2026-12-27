@@ -1,13 +1,29 @@
 import { ApiClientError } from '@nessie/client-core'
 import { useQueryClient } from '@tanstack/react-query'
-import { MeetingRefusalSchema, type MeetingCreate, type MeetingCreated, type MeetingRefusal } from '@nessie/schemas'
+import {
+  MeetingAccessSchema, MeetingRefusalSchema,
+  type MeetingAccess, type MeetingCreate, type MeetingCreated, type MeetingRefusal,
+} from '@nessie/schemas'
 import { useMemo } from 'react'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
+import { useApiQuery } from '../shared/api-hooks'
 import { useUsers } from '../users/hooks'
 import { useFullTeamRoster } from '../users/team-members'
 import { teamCalendarKeys } from './keys'
+
+/** Ask on each opening. The visible week describes availability, not permission to create a meeting. */
+export const useMeetingAccess = (teamId: string | null) => useApiQuery<MeetingAccess>({
+  queryKey: teamCalendarKeys.meetingAccess(teamId),
+  path: '/api/v1/comms/calendar/meetings/access',
+  schema: MeetingAccessSchema,
+  gcTime: 0,
+  retry: false,
+  refetchOnMount: 'always',
+  refetchOnWindowFocus: false,
+  refetchOnReconnect: false,
+})
 
 /**
  * Schedule a meeting (`POST /api/v1/comms/calendar/meetings`): one event on the

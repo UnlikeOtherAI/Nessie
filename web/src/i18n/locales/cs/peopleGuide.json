@@ -204,7 +204,7 @@
         "Zvolte <strong>Den</strong>, <strong>Týden</strong> nebo <strong>Měsíc</strong>. Měsíc ukazuje, jak je každý den zaplněný a kdo je pryč: stisknutím dne uvidíte jeho hodiny. Tlačítkem <strong>Všichni</strong> vyberete, koho zobrazit, a stisknutím jména uvidíte týden toho člověka.",
         "V části <strong>Nastavení</strong> zkontrolujte <strong>Vaše pracovní doba</strong>. Na začátku je to pondělí až pátek, 9:00 až 17:00: změňte časy, nebo odškrtněte den, kdy nepracujete. Dovolenou přidejte v části <strong>Volno</strong>. Pracovní doba platí ve vašem časovém pásmu. Pokud se změna neuloží, zkuste znovu uložit nastavení uvedené v upozornění.",
         "Zvolte délku schůzky, <strong>30 min</strong>, <strong>1 h</strong> nebo <strong>2 h</strong>, a pak stiskněte zelený blok v řádku <strong>Volno pro všechny</strong>, nebo tlačítko <strong>Naplánovat schůzku</strong>.",
-        "Dejte schůzce název, zkontrolujte hosty a stiskněte <strong>Vytvořit a pozvat</strong>. Schůzka se uloží do vašeho kalendáře a pozvánky rozešle váš kalendář."
+        "Pro plánování schůzek povolte v tomto týmu změny jen u jednoho kalendáře Google nebo Outlook. Ještě před zadáním údajů o schůzce vám Nessie ukáže, co je potřeba nastavit. Dejte schůzce název, zkontrolujte hosty a stiskněte <strong>Vytvořit a pozvat</strong>. Schůzka se uloží do vašeho kalendáře a pozvánky rozešle váš kalendář."
       ],
       "after": [
         "Řádek, u kterého stojí <strong>Žádný připojený kalendář</strong>, <strong>Kalendář teď nejde přečíst</strong> nebo <strong>Neukazuje týmu ze svého kalendáře nic</strong>, se nikdy nepočítá jako volno. Toho člověka ale pozvat můžete.",

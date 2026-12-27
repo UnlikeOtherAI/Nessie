@@ -204,7 +204,7 @@
         "Vyberte <strong>Deň</strong>, <strong>Týždeň</strong> alebo <strong>Mesiac</strong>. Mesačný pohľad ukazuje, koľko je každý deň obsadený a kto chýba. Stlačte deň, ak chcete vidieť jeho hodiny. Stlačte <strong>Všetci</strong>, ak chcete vybrať ľudí na zobrazenie, alebo stlačte meno a uvidíte týždeň danej osoby.",
         "V časti <strong>Nastavenia</strong> skontrolujte <strong>Vaše pracovné hodiny</strong>. Predvolene sú od pondelka do piatka, 9:00 až 17:00: zmeňte časy alebo odškrtnite deň, keď nepracujete. Dovolenku pridajte v časti <strong>Voľno</strong>. Pracovný čas platí vo vašom časovom pásme. Ak sa zmenu nepodarí uložiť, skúste znova uložiť nastavenie uvedené v upozornení.",
         "Vyberte, ako dlho bude stretnutie, <strong>30 min</strong>, <strong>1 h</strong> alebo <strong>2 h</strong>, a potom stlačte zelený blok v <strong>Voľný pre všetkých</strong> alebo stlačte <strong>Naplánovať stretnutie</strong>.",
-        "Dajte stretnutiu názov, skontrolujte hostí a stlačte <strong>Vytvoriť a pozvať</strong>. Stretnutie sa pridá do vášho kalendára a váš kalendár odošle pozvánky."
+        "Ak chcete naplánovať schôdzku, povoľte v tomto tíme zmeny len v jednom kalendári Google alebo Outlook. Ak treba niečo nastaviť, Nessie vám ešte pred zadaním údajov o schôdzke ukáže, čo máte urobiť. Dajte stretnutiu názov, skontrolujte hostí a stlačte <strong>Vytvoriť a pozvať</strong>. Stretnutie sa pridá do vášho kalendára a váš kalendár odošle pozvánky."
       ],
       "after": [
         "Riadok, ktorý hovorí <strong>Nie je pripojený kalendár</strong>, <strong>Kalendár sa teraz nedá prečítať</strong> alebo <strong>Tímu neukazuje nič zo svojho kalendára</strong>, sa nikdy nepočíta ako voľný. Tejto osobe môžete aj tak poslať pozvánku.",

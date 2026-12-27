@@ -204,7 +204,7 @@
         "Izaberite <strong>Dan</strong>, <strong>Sedmica</strong> ili <strong>Mesec</strong>. Mesečni prikaz pokazuje koliko je koji dan popunjen i ko je odsutan. Pritisnite dan da vidite njegove sate. Pritisnite <strong>Svi</strong> da izaberete osobe koje želite da vidite, ili pritisnite neko ime da vidite sedmicu te osobe.",
         "Pod <strong>Podešavanje</strong> proverite <strong>Vaše radno vreme</strong>. Početno je od ponedeljka do petka, od 09:00 do 17:00: promenite vremena ili isključite dan u kojem ne radite. Odmor dodajte pod <strong>Odsustva</strong>. Radno vreme važi u vašoj vremenskoj zoni. Ako čuvanje ne uspe, pokušajte ponovo da sačuvate podešavanje navedeno u upozorenju.",
         "Izaberite koliko traje sastanak, <strong>30 min</strong>, <strong>1 h</strong> ili <strong>2 h</strong>, zatim pritisnite zeleni blok u <strong>Svi slobodni</strong> ili pritisnite <strong>Zakaži sastanak</strong>.",
-        "Dajte sastanku naslov, proverite goste i pritisnite <strong>Kreiraj i pozovi</strong>. Sastanak se upisuje u vaš kalendar, a vaš kalendar šalje pozivnice."
+        "Da biste zakazali sastanak, dozvolite izmene u samo jednom Google ili Outlook kalendaru u ovom timu. Ako nešto treba podesiti, Nessie će vam pokazati šta da uradite pre nego što unesete detalje. Dajte sastanku naslov, proverite goste i pritisnite <strong>Kreiraj i pozovi</strong>. Sastanak se upisuje u vaš kalendar, a vaš kalendar šalje pozivnice."
       ],
       "after": [
         "Red na kojem piše <strong>Nema povezanog kalendara</strong>, <strong>Kalendar trenutno nije moguće pročitati</strong> ili <strong>Timu ne prikazuje ništa iz svog kalendara</strong> nikada se ne računa kao slobodan. I dalje možete pozvati tu osobu.",

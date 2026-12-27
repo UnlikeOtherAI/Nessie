@@ -204,7 +204,7 @@
         "Zgjidhni <strong>Dita</strong>, <strong>Java</strong> ose <strong>Muaji</strong>. Pamja mujore tregon sa është e zënë çdo ditë dhe kush mungon. Shtypni një ditë për të parë orët e saj. Shtypni <strong>Të gjithë</strong> për të zgjedhur personat që do të shfaqen, ose shtypni një emër për të parë javën e atij personi.",
         "Nën <strong>Konfigurimi</strong>, kontrolloni <strong>Orari juaj i punës</strong>. Fillon nga e hëna deri të premten, nga 09:00 deri në 17:00: ndryshoni orët, ose hiqni shenjën te një ditë që nuk punoni. Shtoni pushimet te <strong>Mungesa</strong>. Orari i punës është në zonën tuaj kohore. Nëse ruajtja dështon, provo të ruash sërish cilësimin e përmendur në paralajmërim.",
         "Zgjidhni sa zgjat takimi, <strong>30 min</strong>, <strong>1 orë</strong> ose <strong>2 orë</strong>, pastaj shtypni një bllok jeshil te <strong>I lirë për të gjithë</strong> ose shtypni <strong>Planifiko një takim</strong>.",
-        "Jepini takimit një titull, kontrolloni të ftuarit dhe shtypni <strong>Krijo dhe fto</strong>. Takimi shkon në kalendarin tuaj, dhe kalendari juaj dërgon ftesat."
+        "Për të caktuar një takim, lejo ndryshime vetëm në një kalendar të Google ose Outlook në këtë ekip. Nëse duhet të konfigurosh diçka, Nessie të tregon çfarë të bësh para se të plotësosh hollësitë. Jepini takimit një titull, kontrolloni të ftuarit dhe shtypni <strong>Krijo dhe fto</strong>. Takimi shkon në kalendarin tuaj, dhe kalendari juaj dërgon ftesat."
       ],
       "after": [
         "Një rresht që thotë <strong>Nuk ka kalendar të lidhur</strong>, <strong>Kalendari nuk mund të lexohet tani</strong> ose <strong>Nuk i shfaq ekipit asgjë nga kalendari i vet</strong> nuk llogaritet kurrë si i lirë. Mund ta ftoni edhe atë person.",

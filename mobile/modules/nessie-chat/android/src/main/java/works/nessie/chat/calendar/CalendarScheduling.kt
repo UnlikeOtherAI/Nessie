@@ -8,6 +8,15 @@ import org.json.JSONObject
 
 internal const val CALENDAR_MEETINGS = "/api/v1/comms/calendar/meetings"
 
+private val meetingRefusals = setOf("not_connected", "needs_permission", "needs_reauthorization", "ambiguous")
+
+/** The organiser's own meeting access, independent of the visible week and of calendar sharing. */
+internal data class MeetingAccess(val refusal: String?) {
+    init {
+        require(refusal == null || refusal in meetingRefusals)
+    }
+}
+
 internal fun meetingWasRejected(status: String, code: String?): Boolean =
     status in setOf("HTTP_401", "HTTP_403") ||
         status == "HTTP_400" && code == "VALIDATION_ERROR" ||
@@ -91,6 +100,5 @@ internal suspend fun PageSession.calendarGuests(ids: Set<String>): Map<String, S
 }
 
 internal fun PageFailure.calendarRefusal() = details?.text("reason")?.takeIf {
-    detail?.text("code") == "CALENDAR_NOT_WRITABLE" &&
-        it in setOf("not_connected", "needs_permission", "needs_reauthorization", "ambiguous")
+    detail?.text("code") == "CALENDAR_NOT_WRITABLE" && it in meetingRefusals
 }

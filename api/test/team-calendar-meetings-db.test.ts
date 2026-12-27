@@ -80,7 +80,7 @@ dbTest('a meeting is one event on the organiser\'s own calendar, with the guests
     await connect({ name: 'jana', provider: 'google', scopes: [GOOGLE_READ, GOOGLE_WRITE], token: 'token-jana' })
     await connect({ name: 'petr', provider: 'microsoft', scopes: ['User.Read', 'Calendars.ReadWrite'], token: 'token-petr' })
     // Eva's calendar can be read but not changed; Tom has none.
-    await connect({ name: 'eva', provider: 'google', scopes: [GOOGLE_READ], token: 'token-eva' })
+    const eva = await connect({ name: 'eva', provider: 'google', scopes: [GOOGLE_READ], token: 'token-eva' })
 
     const calls: Call[] = []
     const failing = new Set<string>()
@@ -110,9 +110,18 @@ dbTest('a meeting is one event on the organiser\'s own calendar, with the guests
         error?: { code: string; details?: { reason?: string } }
       } }
     }
+    const access = async (refusal: string | null) => {
+      const before = calls.length
+      const response = await app.inject({ method: 'GET', url: '/api/v1/comms/calendar/meetings/access' })
+      assert.equal(response.statusCode, 200)
+      assert.equal(response.headers['cache-control'], 'private, no-store')
+      assert.deepEqual(response.json(), { data: { refusal } }, 'only the current organiser’s remedy leaves the server')
+      assert.equal(calls.length, before, 'checking access never calls a provider')
+    }
 
     try {
       // Jana schedules on her own Google calendar.
+      await access(null)
       const created = await create(meeting)
       assert.equal(created.status, 201)
       assert.deepEqual(created.body.data, { id: 'google-event-1', provider: 'google', invited: 2 })
@@ -136,6 +145,7 @@ dbTest('a meeting is one event on the organiser\'s own calendar, with the guests
       // Petr schedules on his Microsoft calendar, and Graph sends the invitations.
       calls.length = 0
       actor = actorFor('petr', team.id)
+      await access(null)
       const graph = await create({ ...meeting, guests: ['jana@example.test'] })
       assert.equal(graph.status, 201)
       assert.equal(graph.body.data?.provider, 'microsoft')
@@ -147,16 +157,43 @@ dbTest('a meeting is one event on the organiser\'s own calendar, with the guests
       // A calendar that can only be read is refused with its remedy, and nothing is called.
       calls.length = 0
       actor = actorFor('eva', team.id)
+      await access('needs_permission')
       const readOnly = await create(meeting)
       assert.equal(readOnly.status, 409)
       assert.equal(readOnly.body.error?.code, 'CALENDAR_NOT_WRITABLE')
       assert.equal(readOnly.body.error?.details?.reason, 'needs_permission')
       // Nobody else's calendar stands in for a person who has none.
       actor = actorFor('tom', team.id)
+      await access('not_connected')
       const none = await create(meeting)
       assert.equal(none.status, 409)
       assert.equal(none.body.error?.details?.reason, 'not_connected')
       assert.equal(calls.length, 0, 'no provider is asked, and no other person\'s account is opened')
+
+      // No credential is needed for the check. Write-only and read-only are independent.
+      const grant = (data: {
+        grantedScopes?: string[]; disabledCapabilities?: string[]; status?: 'active' | 'needs_reauthorization'
+      }) => prisma.commsConnection.update({ where: { id: eva.id }, data })
+      actor = actorFor('eva', team.id)
+      await grant({ grantedScopes: [GOOGLE_WRITE] })
+      await access(null)
+      await grant({ disabledCapabilities: ['calendar.write'] })
+      await access('needs_permission')
+      await grant({ disabledCapabilities: [], status: 'needs_reauthorization' })
+      await access('needs_reauthorization')
+      const second = await prisma.commsConnection.create({ data: {
+        organizationId: org.id, teamId: team.id, ownerUserId: users.eva!.id, provider: 'microsoft',
+        externalTenantId: 'tenant', externalUserId: 'second@example.test', grantedScopes: ['Calendars.ReadWrite'],
+      } })
+      await access(null)
+      await grant({ status: 'active' })
+      await access('ambiguous')
+      assert.equal((await create(meeting)).body.error?.details?.reason, 'ambiguous', 'create rechecks selection')
+      await prisma.commsConnection.update({ where: { id: second.id }, data: { grantedScopes: ['Calendars.Read'] } })
+      await access(null)
+      actor = actorFor('eva', randomUUID())
+      await access('not_connected')
+      assert.equal(calls.length, 0)
 
       // A provider that does not answer is said so, and the create is not repeated.
       actor = actorFor('jana', team.id)
@@ -178,6 +215,7 @@ dbTest('a meeting is one event on the organiser\'s own calendar, with the guests
       // And no selected team is no meeting.
       actor = actorFor('jana', null)
       assert.equal((await create(meeting)).status, 409)
+      assert.equal((await app.inject({ method: 'GET', url: '/api/v1/comms/calendar/meetings/access' })).statusCode, 409)
       assert.equal(calls.length, 0)
     } finally {
       await app.close()
