@@ -118,6 +118,7 @@ export const usePageSubmission = ({
   // page autosaves instead (`PageAutosaveEditor`).
   const pageDraft = useDraft<PageDraft>(storageKey, {
     initial: baseline,
+    local: { protectOtherTabs: !!revisionGuard },
   })
   const { body, changeComment, labels, parentPageId: draftParentPageId, title } = pageDraft.draft
   const setDraft = pageDraft.setDraft

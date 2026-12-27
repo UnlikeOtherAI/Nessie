@@ -16,6 +16,7 @@ export const verifyDraftRecovery = async ({ page, state, id, home, open, row, vi
     await row('SKILL.md').click()
     await page.getByRole('link', { name: 'linked reference', exact: true }).waitFor()
     await action('Edit')
+    const editorUrl = page.url()
     await source.fill(local)
     doc.revision++
     doc.latestVersion = { ...doc.latestVersion, body: latest }
@@ -50,6 +51,34 @@ export const verifyDraftRecovery = async ({ page, state, id, home, open, row, vi
     assert.equal(skill.hasUnpublishedChanges, false)
     await visible(page.getByText('Published', { exact: true })).waitFor()
     await shoot('live')
+    await page.goto(editorUrl)
+    await source.waitFor()
+    const other = await page.context().newPage()
+    const unsaved = 'Review the accessibility tree in the second tab.'
+    const waitStored = text => page.waitForFunction(value =>
+      Object.keys(localStorage).some(key => key.includes('platform-skill:') && localStorage.getItem(key)?.includes(value)), text)
+    try {
+      await other.goto(editorUrl)
+      const second = visible(other.getByRole('textbox', { name: 'Markdown source', exact: true }))
+      await second.waitFor()
+      await source.fill('First tab save')
+      await waitStored('First tab save')
+      await second.fill(unsaved)
+      await waitStored(unsaved)
+      await action('Save version')
+      await visible(page.getByText('Version saved. Publish the skill when ready.', { exact: true })).waitFor()
+      assert.equal(doc.latestVersion.body, 'First tab save')
+    } finally {
+      await other.close()
+    }
+    await page.goto(editorUrl)
+    await visible(page.getByText(/This skill changed\. Refresh before saving/)).waitFor()
+    assert.equal(await source.inputValue(), unsaved)
+    await action('Reload latest')
+    await source.fill(unsaved)
+    await action('Save version')
+    await visible(page.getByText('Version saved. Publish the skill when ready.', { exact: true })).waitFor()
+    assert.equal(doc.latestVersion.body, unsaved)
   } finally {
     Object.assign(skill, original.skill, { hasUnpublishedChanges: false })
     Object.assign(doc, original.doc)

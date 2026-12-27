@@ -29,6 +29,8 @@ const DEFAULT_LOCAL_DEBOUNCE_MS = 300
 const DEFAULT_SERVER_DEBOUNCE_MS = 2000
 
 export type DraftLocalOptions = {
+  /** A successful save must not remove different words left by another tab. */
+  protectOtherTabs?: boolean
   debounceMs?: number
 }
 
@@ -155,6 +157,14 @@ export const useDraft = <T,>(
     }
   }
 
+  const removeOwnDraft = useCallback((targetKey: string) => {
+    if (optionsRef.current.local?.protectOtherTabs) {
+      const current = readStored(targetKey)
+      if (current !== null && signatureOf(current) !== storedSignatureRef.current) return true
+    }
+    return removeStored(targetKey)
+  }, [])
+
   // Writes the buffer under whichever key it belongs to. Signature-diffed, so
   // a re-render that changes nothing never touches storage.
   const persistLocal = useCallback((targetKey: string | null, value: T, verify = false): boolean => {
@@ -167,14 +177,14 @@ export const useDraft = <T,>(
     }
     if (isDraftEmpty(value)) {
       // A creation operation reference makes its recovery draft nonempty.
-      if (verify || !removeStored(targetKey)) return false
+      if (verify || !removeOwnDraft(targetKey)) return false
       storedSignatureRef.current = signature
       return true
     }
     if (!writeStored(targetKey, value)) return false
     storedSignatureRef.current = signature
     return true
-  }, [isDraftEmpty])
+  }, [isDraftEmpty, removeOwnDraft])
 
   const sendToServer = useCallback(
     async (value: T, mode: 'auto' | 'flush'): Promise<void> => {
@@ -324,7 +334,7 @@ export const useDraft = <T,>(
     cancelLocalTimer()
     cancelServerTimer()
     if (keyRef.current) {
-      removeStored(keyRef.current)
+      removeOwnDraft(keyRef.current)
     }
     const next = settled ?? optionsRef.current.initial
     draftRef.current = next
@@ -335,7 +345,7 @@ export const useDraft = <T,>(
     setRestored(false)
     setRevision((current) => current + 1)
     setSaveError(null)
-  }, [])
+  }, [removeOwnDraft])
 
   // A document restart does not unmount React. Save its latest local buffer
   // on page hide too, including edits still inside the debounce window.

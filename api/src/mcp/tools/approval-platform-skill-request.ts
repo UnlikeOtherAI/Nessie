@@ -1,5 +1,6 @@
 import { selectedTeamIdOf } from '@nessie/db'
 import { PlatformSkillError, reviewPlatformSkillPublication } from '@nessie/knowledge'
+import { createApprovalUserAlerts } from '@nessie/runtime'
 import { APPROVAL_ACTIONS, UiLanguageSchema, type UiLanguage } from '@nessie/schemas'
 import { createApprovalRequestOnce, postApprovalCards, resolveApprovalCardTargets } from '@nessie/team-admin'
 import type { Prisma } from '@prisma/client'
@@ -54,17 +55,26 @@ export async function requestSkillPublication(context: McpToolContext, raw: Reco
     const [request] = await tx.$queryRaw<{ status: string }[]>`SELECT status FROM approval_requests
       WHERE id = ${approvalId}::uuid FOR UPDATE`
     if (request?.status !== 'pending') return false
-    const alert = await tx.userAlert.findFirst({ where: { organizationId, userId, approvalRequestId: approvalId } })
-    if (!alert) return false
-    if (alert.messageId) return true
     await recheck(tx)
+    // A prior request may have committed just before its alert write failed.
+    // Serialize recovery under the same lock as the decision and card receipt.
+    await createApprovalUserAlerts(tx, { organizationId, approvalId, requiredApproverUserId: userId })
+    const alert = await tx.userAlert.findFirstOrThrow({ where: { organizationId, userId, approvalRequestId: approvalId } })
+    if (alert.messageId) return true
     const targets = await resolveApprovalCardTargets(tx, { organizationId, teamId,
       approverUserIds: [userId], approverSelf: actorContext, originChannelId: null, originThreadId: null })
-    const [card] = await postApprovalCards(tx, {
-      agentId: null, targets: targets.filter(t => t.userId === userId).slice(0, 1),
+    const target = targets.find(t => t.userId === userId)
+    if (!target) return false
+    const previous = await tx.message.findFirst({ where: {
+      threadId: target.threadId, userId: null, agentId: null, role: 'assistant',
+      AND: Object.entries({ approvalId, toolName, status: 'pending', action: APPROVAL_ACTIONS.toolInvoke })
+        .map(([field, value]) => ({ metadata: { path: ['approvalGate', field], equals: value } })),
+    }, select: { id: true } })
+    const card = previous ? { channelId: target.channelId, messageId: previous.id } : (await postApprovalCards(tx, {
+      agentId: null, targets: [target],
       content: reason + ' [' + slug + ' · ' + revision + '](/admin/advanced/skills/' + skillId + ')',
       gate: { action: APPROVAL_ACTIONS.toolInvoke, approvalId, status: 'pending', toolName },
-    })
+    }))[0]
     if (!card) return false
     await tx.userAlert.update({ where: { id: alert.id },
       data: { channelId: card.channelId, messageId: card.messageId } })

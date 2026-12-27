@@ -34,7 +34,17 @@ struct AdvancedSkillEditor: View {
   @State private var tried = false
   @State private var restored = false
   @State private var saved = false
-  private let original: AdvancedSkillDraft
+  @State private var conflict = false
+  @State private var refreshed: AdvancedSkillDraft?
+  private var original: AdvancedSkillDraft {
+    refreshed ?? Self.snapshot(edit.page, fallback: edit)
+  }
+
+  private static func snapshot(_ page: ChatValue?, fallback: AdvancedSkillEdit) -> AdvancedSkillDraft {
+    AdvancedSkillDraft(
+      title: page?["title"].text ?? fallback.title, body: page?["latestVersion"]["body"].text ?? "",
+      parent: page?["parentPageId"].text ?? fallback.folder, baseRevision: page.map(AdvancedSkill.revision))
+  }
 
   init(
     session: AdminSession, skill: ChatValue, pages: [ChatValue], edit: AdvancedSkillEdit,
@@ -45,10 +55,7 @@ struct AdvancedSkillEditor: View {
     self.pages = pages
     self.edit = edit
     self.done = done
-    original = AdvancedSkillDraft(
-      title: edit.page?["title"].text ?? edit.title, body: edit.page?["latestVersion"]["body"].text ?? "",
-      parent: edit.page?["parentPageId"].text ?? edit.folder, baseRevision: edit.page.map(AdvancedSkill.revision))
-    _draft = State(initialValue: original)
+    _draft = State(initialValue: Self.snapshot(edit.page, fallback: edit))
   }
 
   private var isFolder: Bool { edit.page?["kind"].text == "folder" }
@@ -74,12 +81,19 @@ struct AdvancedSkillEditor: View {
       }
       fields.disabled(busy || !restored)
       AdvancedOutcome(actions: actions)
-      if draft.baseRevision != original.baseRevision {
+      if conflict || draft.baseRevision != original.baseRevision {
         AdvancedNotice(adminText("platformSkills.conflict"), tone: .warning)
         AdvancedButton(adminText("platformSkills.reloadLatest"), disabled: busy) {
-          let edits = draft.words.filter { !$0.isEmpty }.joined(separator: "\n\n")
-          draft = original
-          draft.recoveredText = edits
+          guard let page = edit.page else { return }
+          actions.run("reload", recover: { AdvancedSkill.refused($0) }) {
+            let latest = try await session.get(AdvancedSkill.path(skill.id, page: page.id))
+            let edits = draft.words.filter { !$0.isEmpty }.joined(separator: "\n\n")
+            let next = Self.snapshot(latest, fallback: edit)
+            refreshed = next
+            draft = next
+            draft.recoveredText = edits
+            conflict = false
+          }
         }
       } else {
         AdvancedButton(
@@ -144,7 +158,13 @@ struct AdvancedSkillEditor: View {
       input["revision"] = revision
     } else { input["kind"] = "document" }
     let body = input
-    actions.run("save", recover: { AdvancedSkill.refused($0) }) {
+    actions.run("save", recover: { error in
+      if edit.page != nil, (error as? ChatFailure)?.status == 409 {
+        conflict = true
+        return ""
+      }
+      return AdvancedSkill.refused(error)
+    }) {
       let written: ChatValue
       if let page = edit.page {
         written = try await session.patch(AdvancedSkill.path(skill.id, page: page.id), body)

@@ -28,6 +28,12 @@ internal class AdvancedSkillEdit(
 
 private const val DRAFT_REST = 500L
 
+private fun skillSnapshot(page: JSONObject?, edit: AdvancedSkillEdit) =
+    AdvancedSkillDraft(
+        page?.text("title") ?: edit.title, page?.obj("latestVersion")?.text("body").orEmpty(), "",
+        page?.advancedCount("revision"), page?.text("parentPageId") ?: edit.folder,
+    )
+
 /** Writes one document, or renames and moves a folder. A restored edit keeps its original page revision. */
 @Composable
 internal fun AdvancedSkillEditor(
@@ -37,12 +43,10 @@ internal fun AdvancedSkillEditor(
     val actions = rememberAdvancedActions(session)
     val page = edit.page
     val folder = page?.text("kind") == "folder"
-    val original = remember(page?.id, page?.advancedCount("revision")) {
-        AdvancedSkillDraft(
-            page?.text("title") ?: edit.title, page?.obj("latestVersion")?.text("body").orEmpty(), "",
-            page?.advancedCount("revision"), page?.text("parentPageId") ?: edit.folder,
-        )
+    var original by remember(skill.id, page?.id, edit.folder, page?.advancedCount("revision")) {
+        mutableStateOf(skillSnapshot(page, edit))
     }
+    var conflict by remember(skill.id, page?.id) { mutableStateOf(false) }
     var draft by remember(skill.id, page?.id, edit.folder) { mutableStateOf(original) }
     var tried by remember { mutableStateOf(false) }
     var saved by remember { mutableStateOf(false) }
@@ -55,10 +59,17 @@ internal fun AdvancedSkillEditor(
     }
     SkillDocumentFields(session, skill, pages, page, draft, tried, !busy) { draft = it }
     AdvancedOutcome(actions)
-    if (draft.baseRevision != original.baseRevision) {
+    if (conflict || draft.baseRevision != original.baseRevision) {
         AdvancedNotice(session.adminText("platformSkills.conflict"), tone = NessieTone.Warning)
         AdvancedButton(session.adminText("platformSkills.reloadLatest"), enabled = !busy) {
-            draft = original.copy(recoveredText = draft.words.filter { it.isNotEmpty() }.joinToString("\n\n"))
+            if (page == null) return@AdvancedButton
+            actions.run("reload", recover = { AdvancedSkill.refused(session, it) }) {
+                val latest = session.get(AdvancedSkill.path(skill.id, page.id))
+                val edits = draft.words.filter { it.isNotEmpty() }.joinToString("\n\n")
+                original = skillSnapshot(latest, edit)
+                draft = original.copy(recoveredText = edits)
+                conflict = false
+            }
         }
         return
     }
@@ -78,7 +89,12 @@ internal fun AdvancedSkillEditor(
         }
         if (page == null) body.put("kind", "document")
         else body.put("revision", draft.baseRevision ?: return@AdvancedButton)
-        actions.run("save", recover = { AdvancedSkill.refused(session, it) }) {
+        actions.run("save", recover = {
+            if (page != null && advancedStatus(it) == 409) {
+                conflict = true
+                ""
+            } else AdvancedSkill.refused(session, it)
+        }) {
             val written = if (page == null) session.post(AdvancedSkill.path(skill.id) + "/pages", body)
                 else session.patch(AdvancedSkill.path(skill.id, page.id), body)
             saved = true

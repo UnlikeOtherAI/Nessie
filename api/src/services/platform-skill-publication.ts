@@ -1,11 +1,12 @@
 import { canUseTeamSection, selectedTeamIdOf } from '@nessie/db'
 import { applyPlatformSkillPublication, PlatformSkillError } from '@nessie/knowledge'
-import { CatalogContentReviewError } from '@nessie/runtime'
+import { CatalogContentReviewError, consumeActorHumanAuthority } from '@nessie/runtime'
 import { APPROVAL_ACTIONS, AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import type { ApprovalRequest, Prisma, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { replayableUoaIdentity } from './mcp-agent/agent-credential.js'
 import { standingTeamIdentity } from './mcp-agent/agent-teams.js'
+import { pairedApprovalActorWithRoles } from './mcp-agent/approval-authority.js'
 import { recheckAgentTeamAccess } from './mcp-agent/agent-write-access.js'
 
 const id = z.string().uuid()
@@ -19,7 +20,11 @@ const changed = { error: 'PUBLICATION_CHANGED' as const }
 // current authority. In particular, a paired app may not decide its own request.
 async function currentGrant(tx: Prisma.TransactionClient, actor: AuthorizedActionContext, request: ApprovalRequest) {
   const { agentAccessCredentialId: credentialId, projectId, teamId } = request
-  if (!credentialId || !projectId || !teamId || !await canUseTeamSection(tx, actor, 'admin')) return false
+  if (!credentialId || !projectId || !teamId) return false
+  const admission = await consumeActorHumanAuthority(tx, actor)
+  if (admission.status !== 'allowed') return false
+  const operator = pairedApprovalActorWithRoles(actor, admission)
+  if (!operator || !await canUseTeamSection(tx, operator, 'admin')) return false
   await tx.$queryRaw`SELECT id FROM agent_access_credentials WHERE id = ${credentialId}::uuid FOR SHARE`
   await tx.$queryRaw`SELECT team_id FROM agent_access_credential_teams WHERE credential_id = ${credentialId}::uuid
     AND team_id = ${teamId}::uuid FOR SHARE`
@@ -30,14 +35,25 @@ async function currentGrant(tx: Prisma.TransactionClient, actor: AuthorizedActio
   const selected = actor.actionContext.uoaIdentity
   const origin = replayableUoaIdentity(grant.uoaIdentity)
   const fixed = grant.teamId === teamId ? origin : replayableUoaIdentity(grant.teams[0]?.uoaIdentity)
-  const proof = fixed ?? (grant.allTeams && origin && selected
-    ? standingTeamIdentity(origin, selected.organizationId, selected.teamId) : undefined)
-  if (selected?.subject !== proof?.subject) return false
-  const requester = AuthorizedActionContextSchema.safeParse({ ...actor, tenant: { ...actor.tenant, projectId },
-    actionContext: { ...actor.actionContext, agentCredentialId: credentialId, uoaIdentity: proof } })
-  if (!requester.success) return false
-  const live = await recheckAgentTeamAccess(tx, requester.data, 'approvals_write', 'agents_write')
-  return !!live && canUseTeamSection(tx, live, 'admin')
+  // Like MCP admission, try the selected team's explicit grant first. A
+  // withdrawn team proof does not also withdraw an independent standing grant.
+  const proofs = [fixed]
+  if (grant.allTeams && origin && selected && grant.teamId !== teamId) {
+    proofs.push(standingTeamIdentity(origin, selected.organizationId, selected.teamId))
+  }
+  for (const proof of proofs) {
+    if (selected?.subject !== proof?.subject) continue
+    const requester = AuthorizedActionContextSchema.safeParse({ ...operator, tenant: { ...operator.tenant, projectId },
+      actionContext: { ...operator.actionContext, agentCredentialId: credentialId, uoaIdentity: proof } })
+    if (!requester.success) continue
+    const live = await recheckAgentTeamAccess(tx, requester.data, 'approvals_write', 'agents_write')
+    if (live && await canUseTeamSection(tx, live, 'admin')) {
+      // Credential or team locks may themselves have waited past sign-in expiry.
+      const fresh = await consumeActorHumanAuthority(tx, actor)
+      return fresh.status === 'allowed' && !!pairedApprovalActorWithRoles(actor, fresh)
+    }
+  }
+  return false
 }
 
 export function signedInSkillApprover(actor: AuthorizedActionContext, request: ApprovalRequest) {
