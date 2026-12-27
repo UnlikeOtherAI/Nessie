@@ -139,6 +139,7 @@ export type GridFixture = ReturnType<typeof installGridApi>
  */
 export const installGridApi = (switches: GridFixtureSwitches, initial: TableRow[]) => {
   const rows = [...initial]
+  const removed = new Map<string, TableRow>()
   const writes: TableWriteRowsRequest[] = []
   let nextId = initial.length + 1
 
@@ -183,11 +184,21 @@ export const installGridApi = (switches: GridFixtureSwitches, initial: TableRow[
       return { outcomes, accepted, refused: outcomes.length - accepted, rowCount: rows.length, seq: writes.length }
     }
     if (body.mode === 'delete' || body.mode === 'restore') {
-      const ids = new Set(body.ids)
-      const gone = rows.filter((row) => ids.has(row.id))
-      if (body.mode === 'delete') for (const row of gone) rows.splice(rows.indexOf(row), 1)
-      return { outcomes: [...ids].map((id) => ({ id, status: 'accepted' as const, version: 1, error: null })),
-        accepted: ids.size, refused: 0, rowCount: rows.length, seq: writes.length }
+      const outcomes = [...new Set(body.ids)].map((id) => {
+        const row = body.mode === 'delete' ? rows.find((item) => item.id === id) : removed.get(id)
+        if (!row) return { id, status: 'refused' as const, version: null, error: refusal('unknown_row') }
+        row.version += 1
+        if (body.mode === 'delete') {
+          rows.splice(rows.indexOf(row), 1)
+          removed.set(id, row)
+        } else {
+          removed.delete(id)
+          rows.push(row)
+        }
+        return { id, status: 'accepted' as const, version: row.version, error: null }
+      })
+      const accepted = outcomes.filter((outcome) => outcome.status === 'accepted').length
+      return { outcomes, accepted, refused: outcomes.length - accepted, rowCount: rows.length, seq: writes.length }
     }
     if (body.mode === 'deleteWhere') {
       const gone = rows.filter((row) => matches(row, body.where))

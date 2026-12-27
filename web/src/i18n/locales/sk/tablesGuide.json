@@ -55,7 +55,7 @@
       "title": "Úprava riadkov a stĺpcov",
       "items": [
         "<strong>Bunky.</strong> Kliknutím bunku vyberte. Píšte, stlačte Enter alebo dvakrát kliknite na úpravu. Enter uloží a posunie nadol, Tab uloží a posunie doprava, Escape ponechá pôvodnú hodnotu. Kopírovanie a vkladanie funguje pre jednu bunku aj pre blok buniek.",
-        "<strong>Riadky.</strong> <strong>Pridať riadok</strong> pridá riadok a kurzor umiestni do jeho prvej bunky. Označte riadky v ľavom okraji, aby ste ich mohli odstrániť alebo exportovať spolu. Ak je v prvej bunke začiarkavacie políčko, zostane prázdne, kým ho nezačiarknete.",
+        "<strong>Riadky.</strong> <strong>Pridať riadok</strong> pridá riadok a kurzor umiestni do jeho prvej bunky. Označte riadky v ľavom okraji, aby ste ich mohli odstrániť alebo exportovať spolu. Ak je v prvej bunke začiarkavacie políčko, zostane prázdne, kým ho nezačiarknete. Nový riadok môžete vyplniť, aj keď vyhľadávanie nič nenájde.",
         "<strong>Stĺpce.</strong> <strong>+</strong> na konci hlavičky pridá stĺpec. Ponuka každého stĺpca triedi, filtruje, skrýva, vkladá stĺpec vedľa, upravuje ho alebo odstraňuje. Potiahnite hlavičku na presun stĺpca, alebo jej okraj na rozšírenie.",
         "<strong>Typy.</strong> Stĺpec je Text, Dlhý text, Číslo, Celé číslo, Áno/Nie, Dátum, Dátum a čas, Výber, E-mail, Odkaz alebo Telefón. <strong>Nesmie byť prázdny</strong> a <strong>Bez duplicít</strong> sú dva prepínače v nastaveniach stĺpca.",
         "<strong>Hodnota, ktorá sa nezmestí,</strong> nechá bunku otvorenú s dôvodom pod ňou, napríklad „To nie je číslo.“ V telefóne opravte hodnotu v tom istom poli a ťuknutím na iné pole ju uložte.",

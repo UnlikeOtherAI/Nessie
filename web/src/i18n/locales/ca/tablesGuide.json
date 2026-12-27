@@ -55,7 +55,7 @@
       "title": "Edita files i columnes",
       "items": [
         "<strong>Cel·les.</strong> Fes clic en una cel·la per seleccionar-la. Escriu, prem Intro o fes doble clic per editar-la. Intro desa i baixa, Tab desa i va a la dreta, Esc deixa el valor tal com estava. Copiar i enganxar funcionen per a una cel·la i per a un bloc de cel·les.",
-        "<strong>Files.</strong> <strong>Afegeix fila</strong> afegeix una fila i posa el cursor a la primera cel·la. Marca files al marge esquerre per esborrar-les o exportar-les juntes. Si la primera cel·la és una casella de selecció, queda buida fins que la marquis.",
+        "<strong>Files.</strong> <strong>Afegeix fila</strong> afegeix una fila i posa el cursor a la primera cel·la. Marca files al marge esquerre per esborrar-les o exportar-les juntes. Si la primera cel·la és una casella de selecció, queda buida fins que la marquis. Pots emplenar una fila nova encara que la cerca no trobi res.",
         "<strong>Columnes.</strong> El <strong>+</strong> al final de la capçalera afegeix una columna. El menú de cada columna ordena, filtra, amaga, insereix una columna al costat, l'edita o l'elimina. Arrossega una capçalera per moure una columna, o la seva vora per ampliar-la.",
         "<strong>Tipus.</strong> Una columna és Text, Text llarg, Número, Número enter, Sí/No, Data, Data i hora, Opció, Correu, Enllaç o Telèfon. <strong>No pot estar buida</strong> i <strong>Sense duplicats</strong> són dos interruptors a la configuració de la columna.",
         "<strong>Un valor que no encaixa</strong> deixa la cel·la oberta amb el motiu a sota, per exemple «Això no és un número». Al telèfon, corregiu el valor al mateix camp i toqueu un altre camp per desar-lo.",

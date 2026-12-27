@@ -55,7 +55,7 @@
       "title": "Edit rows and columns",
       "items": [
         "<strong>Cells.</strong> Click a cell to select it. Type, press Enter or double-click to edit it. Enter saves and moves down, Tab saves and moves right, Escape leaves it as it was. Copy and paste work for one cell and for a block of cells.",
-        "<strong>Rows.</strong> <strong>Add row</strong> adds a row and puts the cursor in its first cell. Tick rows in the left-hand gutter to delete or export them together. A checkbox in the first cell stays empty until you check it.",
+        "<strong>Rows.</strong> <strong>Add row</strong> adds a row and puts the cursor in its first cell. Tick rows in the left-hand gutter to delete or export them together. A checkbox in the first cell stays empty until you check it. You can fill in a new row even when the search finds nothing.",
         "<strong>Columns.</strong> The <strong>+</strong> at the end of the header adds a column. Each column's menu sorts, filters, hides, inserts a column beside it, edits it or removes it. Drag a header to move a column, or its edge to make it wider.",
         "<strong>Types.</strong> A column is Text, Long text, Number, Whole number, Yes/No, Date, Date and time, Choice, Email, Link or Phone. <strong>Can't be empty</strong> and <strong>No duplicates</strong> are two switches in the column's settings.",
         "<strong>A value that doesn't fit</strong> keeps the cell open with the reason under it, for example “That isn't a number.” On a phone, correct the value in the same field, then tap another field to save it.",

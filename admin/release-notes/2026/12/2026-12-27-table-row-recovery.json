@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "New table rows stay editable after a search",
+  "changes": [
+    "You can fill in a new row even when the current search finds nothing.",
+    "Deleting a row you just added no longer leaves an empty copy in the grid. Undo brings back the values you saved."
+  ]
+}

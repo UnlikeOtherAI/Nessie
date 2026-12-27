@@ -16,6 +16,8 @@ type GridBulkBarProps = {
   where: TablePredicate | null
   search: string
   onClear: () => void
+  /** Accepted IDs for a ticked selection, or the whole view for deleteWhere. */
+  onDeleted: (ids: readonly string[] | null) => void
   /** The query tranche's Export, for the rows picked; absent, the button is not shown. */
   onExportRows?: (target: TableExportRowsTarget) => void
 }
@@ -26,7 +28,7 @@ type GridBulkBarProps = {
  * Undo; deleting every row a filter and search match says where they went.
  * Above 50 rows it asks once first. docs/plans/2026-11-17-team-databases/interface.md → "The grid"
  */
-export const GridBulkBar = ({ detail, onClear, onExportRows, search, selection, where }: GridBulkBarProps) => {
+export const GridBulkBar = ({ detail, onClear, onDeleted, onExportRows, search, selection, where }: GridBulkBarProps) => {
   const { t } = useTranslation('tablesGrid')
   const { t: tq } = useTranslation('tablesQuery')
   const { pushToast } = useToasts()
@@ -67,6 +69,7 @@ export const GridBulkBar = ({ detail, onClear, onExportRows, search, selection, 
       setAsking(false)
     }
     if (removed === 0) return
+    onDeleted(selection.kind === 'all' ? null : deleted)
     onClear()
     const formattedRemoved = formatCount(removed)
     pushToast(deleted.length > 0

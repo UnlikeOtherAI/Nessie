@@ -13,11 +13,18 @@ export const useGridRows = (detail: TableDetailResponse, state: TableQueryState)
   const pages = useTableRecordPages(detail.table.id, query)
   const [added, setAdded] = useState<TableRow[]>([])
   const loaded = useMemo(() => pages.data?.pages.flatMap((page) => page.rows) ?? [], [pages.data])
-  const rows = useMemo(() => {
-    if (added.length === 0) return loaded
+  const pending = useMemo(() => {
+    if (!added.length || !loaded.length) return added
     const seen = new Set(loaded.map((row) => row.id))
-    return [...loaded, ...added.filter((row) => !seen.has(row.id))]
+    const unseen = added.filter((row) => !seen.has(row.id))
+    return unseen.length === added.length ? added : unseen
   }, [added, loaded])
+  const rows = useMemo(() => pending.length ? [...loaded, ...pending] : loaded, [loaded, pending])
+  // Once the query has supplied an inserted row, it owns that row even when
+  // a later read omits it after a delete, a move or a change to its values.
+  useEffect(() => {
+    if (pending !== added) setAdded((current) => current === added ? pending : current)
+  }, [added, pending])
   const total = pages.data?.pages[0]?.total ?? null
   const { setResult } = state
 
@@ -26,7 +33,7 @@ export const useGridRows = (detail: TableDetailResponse, state: TableQueryState)
   }, [setResult, total])
 
   // A query change starts the list again; rows added under the old one are in the new read or not shown by it.
-  const queryKey = JSON.stringify(query)
+  const queryKey = JSON.stringify([detail.table.id, query])
   const lastQuery = useRef(queryKey)
   useEffect(() => {
     if (lastQuery.current === queryKey) return
@@ -34,7 +41,15 @@ export const useGridRows = (detail: TableDetailResponse, state: TableQueryState)
     setAdded([])
   }, [queryKey])
 
-  const addLocal = useCallback((row: TableRow) => setAdded((current) => [...current, row]), [])
+  const addLocal = useCallback((row: TableRow) => {
+    if (lastQuery.current === queryKey) setAdded((current) => [...current, row])
+  }, [queryKey])
+  // A new row can be below the loaded pages. A successful delete must also
+  // retire its local copy without dropping later inserts or refused rows.
+  const removeLocal = useCallback((ids: readonly string[] | null) => {
+    const removed = new Set(ids ?? pending.map((row) => row.id))
+    if (removed.size) setAdded((current) => current.filter((row) => !removed.has(row.id)))
+  }, [pending])
   const { fetchNextPage, hasNextPage, isFetchingNextPage } = pages
   const loadMore = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) void fetchNextPage()
@@ -49,6 +64,7 @@ export const useGridRows = (detail: TableDetailResponse, state: TableQueryState)
     loadMore,
     loadingMore: isFetchingNextPage,
     addLocal,
+    removeLocal,
   }
 }
 

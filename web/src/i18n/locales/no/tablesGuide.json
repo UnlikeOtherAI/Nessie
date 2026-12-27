@@ -55,7 +55,7 @@
       "title": "Rediger rader og kolonner",
       "items": [
         "<strong>Celler.</strong> Klikk på en celle for å velge den. Skriv, trykk Enter eller dobbeltklikk for å redigere. Enter lagrer og går ned, Tab lagrer og går til høyre, Escape lar den være som den var. Kopiering og liming fungerer for én celle og for et blokk av celler.",
-        "<strong>Rader.</strong> <strong>Legg til rad</strong> legger til en rad og plasserer markøren i første celle. Kryss av rader i venstre kant for å slette eller eksportere dem sammen. En avmerkingsboks i den første cellen er tom til du krysser av.",
+        "<strong>Rader.</strong> <strong>Legg til rad</strong> legger til en rad og plasserer markøren i første celle. Kryss av rader i venstre kant for å slette eller eksportere dem sammen. En avmerkingsboks i den første cellen er tom til du krysser av. Du kan fylle ut en ny rad selv når søket ikke gir treff.",
         "<strong>Kolonner.</strong> <strong>+</strong> på slutten av overskriften legger til en kolonne. Hver kolonnes meny sorterer, filtrerer, skjuler, setter inn en kolonne ved siden av, redigerer eller fjerner den. Dra en overskrift for å flytte en kolonne, eller kanten for å gjøre den bredere.",
         "<strong>Typer.</strong> En kolonne er Tekst, Lang tekst, Tall, Heltall, Ja/Nei, Dato, Dato og tid, Valg, E-post, Lenke eller Telefon. <strong>Kan ikke være tom</strong> og <strong>Ingen duplikater</strong> er to brytere i kolonnens innstillinger.",
         "<strong>En verdi som ikke passer</strong> holder cellen åpen med grunnen under, for eksempel «Det er ikke et tall». På telefonen retter du verdien i samme felt og trykker på et annet felt for å lagre den.",
