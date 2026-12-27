@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Check local ticket recovery with an explicit model",
+  "changes": [
+    "The session tests now name a Claude model so they reach ticket pickup and recovery after an interrupted start."
+  ]
+}

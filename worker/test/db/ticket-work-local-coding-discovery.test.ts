@@ -92,7 +92,8 @@ for (const history of ['originless', 'policy-only'] as const) runDatabaseTest(
     daemon = startStandInDaemon(prisma, { codingBridge, executorId, sessions: harness.manager })
     const role = history === 'originless' ? 'reviewer' : 'implementer'
     const start = (requestedRole: 'implementer' | 'reviewer' = role) => tools.dispatch('coding_session_start',
-      { agent: 'claude', role: requestedRole, root: 'work', task: 'Read the ticket.' }, randomUUID())
+      { agent: 'claude', model: 'claude-sonnet-4-6', role: requestedRole, root: 'work', task: 'Read the ticket.' },
+      randomUUID())
     const started = await start()
     assert.equal(started.success, true, started.output)
     const [sessionId] = (await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: scope.workId } })).sessionIds

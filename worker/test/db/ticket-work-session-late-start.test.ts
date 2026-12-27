@@ -83,7 +83,7 @@ const withDispatchedStart = async (
       arguments: { agent: 'claude', root: 'nessie', prompt: 'Review the change', title: 'Review: Fix login redirect' } } }
     if (workerRole) {
       await assert.rejects(tools.dispatch('coding_session_start', {
-        role: workerRole, agent: 'claude', root: 'nessie', task: 'Review the change',
+        role: workerRole, agent: 'claude', model: 'claude-sonnet-4-6', root: 'nessie', task: 'Review the change',
       }, 'interrupted-start'), /fixture worker stopped after dispatch/u)
       const command = await prisma.executorCommand.findFirstOrThrow({ where: { bindingId: binding.id } })
       assert.equal(command.ticketStartRole, workerRole)
