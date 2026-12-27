@@ -3,6 +3,6 @@
   "audience": "internal",
   "title": "Microsoft 365 permission checks wait for the selected team",
   "changes": [
-    "The browser test now restores a local session before opening the permission picker and checks the requested permissions when reconnecting an account."
+    "One fixture handler delays and returns the local session. The browser test checks the selected team before opening the picker and the exact permissions requested when reconnecting an account."
   ]
 }
