@@ -48,7 +48,8 @@ import '../../src/providers/notifications.css'
  * its owner's own plan, `&current=mixed` leaves one web tool off,
  * `&refuse=web` refuses the agent's writes, `&readonly=1` is a reader,
  * `&builtin=1` a built-in agent). `&levels=` picks the levels the team is offered
- * (`fixture-data.ts`); `&designer=no-credits` refuses the Design Assistant and
+ * (`fixture-data.ts`); `&designer=no-credits` refuses the Design Assistant
+ * (add `&billing=member` for someone who cannot manage billing), and
  * `&designer=slow` keeps it running until it is stopped.
  */
 

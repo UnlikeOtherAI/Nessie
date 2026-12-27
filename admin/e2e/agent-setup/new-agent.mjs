@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 
 import {
   PREFERENCES,
@@ -250,15 +251,38 @@ const designer = async (harness) => {
   assert.notEqual(await slow.locator('#agent-role').inputValue(), 'Customer support', 'nothing more arrives after Stop')
   await harness.close(slow)
 
-  const refused = await harness.open('scenario=new&designer=no-credits')
-  await tellDesigner(refused)
-  const notice = refused.locator('#agent-creation-mode-tabpanel-create').getByTestId('billing-recovery')
-  await notice.waitFor({ timeout: SETTLE_MS })
-  await notice.getByText('There aren’t enough credits for the next reply.').waitFor()
-  await harness.shoot(refused, 'new-create-no-credits')
-  await refused.getByRole('button', { exact: true, name: 'Configure manually' }).click()
-  await expectEventually(() => creationMode(refused), 'configure', 'a refusal leaves the fields as the way on')
-  await harness.close(refused)
+  await designerCreditCases(harness)
+}
+
+/** Real Designer and shared recovery notice, with a synthetic 402 and capability read. */
+export const designerCreditCases = async (harness) => {
+  const copy = new URL('../../src/i18n/locales/en-GB/billing.json', import.meta.url)
+  const { recovery } = JSON.parse(await readFile(copy, 'utf8'))
+  for (const member of [false, true]) {
+    const page = await harness.open(`scenario=new&designer=no-credits&super=0${member ? '&billing=member' : ''}`)
+    await tellDesigner(page)
+    const create = page.locator('#agent-creation-mode-tabpanel-create')
+    const notice = create.getByTestId('billing-recovery')
+    await notice.getByText(recovery.creditsExhausted, { exact: true }).waitFor({ timeout: SETTLE_MS })
+    assert.equal(await notice.count(), 1)
+    const askAdmin = notice.getByText(recovery.member, { exact: true })
+    if (member) {
+      await askAdmin.waitFor()
+      assert.equal(await notice.getByRole('link').count(), 0)
+    } else {
+      const manage = notice.getByRole('link', { name: recovery.manage, exact: true })
+      await manage.waitFor()
+      assert.equal(await manage.getAttribute('href'), '/admin/billing')
+      assert.equal(await askAdmin.count(), 0)
+    }
+    await harness.shoot(page, member ? 'new-create-no-credits-member' : 'new-create-no-credits')
+    await create.getByRole('button', { exact: true, name: 'Configure manually' }).click()
+    await expectEventually(() => creationMode(page), 'configure', 'a refusal leaves the fields as the way on')
+    await page.locator('#agent-name').waitFor()
+    assert.equal((await fixtureState(page)).designerRequests.length, 1)
+    assert.deepEqual(await writesTo(page, '/api/v1/agents', 'POST'), [])
+    await harness.close(page)
+  }
 }
 
 /** Case 5: this Nessie has no model for where the team's models may run. */

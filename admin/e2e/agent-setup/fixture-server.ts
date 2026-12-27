@@ -64,6 +64,7 @@ const state = {
 Object.assign(window, { __agentSetupFixture: state })
 
 const navigationReader = params.get('navigation') === '1' && params.get('readonly') === '1'
+const member = navigationReader || params.get('billing') === 'member'
 const me = () => ({
   auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' as const },
   context: { bootstrapMode: false, organizationId: ORG, projectId: PROJECT, teamId: TEAM },
@@ -73,8 +74,8 @@ const me = () => ({
     email: 'ondrej@example.test',
     id: navigationReader ? '71000000-0000-4000-8000-000000000099' : USER,
     preferences: state.preferences,
-    roleIds: navigationReader ? ['member'] : ['owner'],
-    superAdmin: navigationReader ? false : superAdmin,
+    roleIds: member ? ['member'] : ['owner'],
+    superAdmin: !member && superAdmin,
   },
 })
 
@@ -129,11 +130,11 @@ const get = async (path: string): Promise<unknown> => {
     case '/api/v1/identity/users': return []
     case '/api/v1/messaging/channels': return []
     case '/api/v1/tasks/projects': return []
-    // The credit refusal's way to billing: this person manages it.
+    // A credit refusal has the same message for everyone. Only a manager can follow it to billing.
     case '/api/v1/billing-platform/billing/capability': return {
-      canManageBilling: true,
-      canReadTeamUsage: false, canReadStatement: true,
-      scope: { organisationId: ORG, teamId: TEAM, tokenVersion: 1, userId: USER },
+      canManageBilling: !member,
+      canReadTeamUsage: false, canReadStatement: !member,
+      scope: { organisationId: ORG, teamId: TEAM, tokenVersion: 1, userId: me().user.id },
     }
     // The shell's own reads, which these screens do not draw from.
     case '/api/v1/agents': {

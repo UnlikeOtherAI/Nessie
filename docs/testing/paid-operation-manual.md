@@ -85,6 +85,11 @@ adding a person requires payment for everyone, not just the new person.
 
 ## 3. Credits and Ledger
 
+For the Agent Designer notice alone, `test:e2e:agent-setup --designer-credits-only`
+uses a synthetic credit refusal on desktop and phone. Both people can choose
+**Configure manually**. The manager sees **Go to billing** and the member sees
+advice to contact their team admin. This check never opens billing.
+
 1. With an active seat but zero credits, request paid AI through chat, an agent
    tool, a schedule, an integration trigger and a supported direct API call.
    Confirm zero supplier dispatches after refusal.
