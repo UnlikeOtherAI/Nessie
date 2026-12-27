@@ -90,3 +90,4 @@ In order inside delivery tx (`routeDocumentChange`, `document-trigger-route.ts`)
 - `api/test/knowledge-document-triggers-routes.test.ts`
 - `admin/test/{document-trigger-form,finder-menu}.test.ts`, `admin/test/{document-review-badge,trigger-type-unreleased}.test.tsx`
 - E2E: `pnpm --filter @nessie/admin test:e2e:agent-triggers`, `pnpm --filter @nessie/admin test:e2e:agent-conversations`
+- The document form keeps spaces limited to added members visible and disabled, even after the server refuses another choice. The refusal identifies the field without repeating the space name.

@@ -16,7 +16,7 @@ import { ToastProvider } from '../../src/providers/ToastProvider'
  * real Triggers editor from a row's menu.
  *
  * The project has three spaces: its own Documents space ("Engineering docs"),
- * a team-only "Leadership" space no public channel may watch, and "Research",
+ * a members-only "Leadership" space no public channel may watch, and "Research",
  * which the stub refuses on the space field the way the server refuses a space
  * the agent cannot read.
  */
@@ -144,7 +144,7 @@ export const refuseDocumentCreate = (body: { config?: { spaceId?: string }; type
   if (body.type !== 'document_changed' || body.config?.spaceId !== RESEARCH_SPACE) return
   const refusal = {
     path: 'spaceId',
-    reason: 'CTO cannot read space Research; bind it to a channel of the project, or share the space with it',
+    reason: 'CTO cannot read this space; bind it to a channel of the project, or share the space with it',
   }
   throw new ApiClientError(`${refusal.path}: ${refusal.reason}`, 'TRIGGER_CONFIG_REFUSED', 400, { refusals: [refusal] })
 }

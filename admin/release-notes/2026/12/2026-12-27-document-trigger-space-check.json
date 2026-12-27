@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Check document trigger space restrictions after a refusal",
+  "changes": [
+    "The browser check uses the current wording for spaces limited to added members. It verifies that they stay disabled while the user corrects a different choice and that the refusal omits the space name."
+  ]
+}
