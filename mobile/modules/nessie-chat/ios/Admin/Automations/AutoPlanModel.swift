@@ -141,16 +141,18 @@ import Foundation
   func initialise() {
     perform { [self] in
       let manage = try await call("workflow_capabilities_list")["canManage"].yes
-      canManage = manage
       if manage { try await refresh() }
       if !ticket.isEmpty { try await readPlan(manage) }
-      guard manage, let requested = Auto.filled(session.query["run"]) else { return }
-      let run = try await call("workflow_run_get", ["runId": requested])
-      let revision = try await call("workflow_revision_get", ["revisionId": run["revisionId"].text])
-      draft = Self.draft(try await call("workflow_get", ["definitionId": revision["definitionId"].text]))
-      installation = run["installationId"].text
-      runID = run.id
-      execution = run
+      if manage, let requested = Auto.filled(session.query["run"]) {
+        let run = try await call("workflow_run_get", ["runId": requested])
+        let revision = try await call("workflow_revision_get", ["revisionId": run["revisionId"].text])
+        draft = Self.draft(try await call("workflow_get", ["definitionId": revision["definitionId"].text]))
+        installation = run["installationId"].text
+        runID = run.id
+        execution = run
+      }
+      // Until every requested read succeeds, keep Retry in place of the starter.
+      canManage = manage
     }
   }
 

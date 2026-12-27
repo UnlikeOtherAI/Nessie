@@ -135,7 +135,7 @@
   "failed": {
     "title": "Başarısız veya engellenmiş bir çalıştırmayı düzeltin",
     "steps": [
-      "İş akışı listesinde <strong>Ne başarısız oldu?</strong> seçeneğini seçin ya da çalıştırmayı kurulumundan açın.",
+      "İş akışı listesinde <strong>Ne başarısız oldu?</strong> seçeneğini seçin ya da çalıştırmayı kurulumundan açın. Bir çalıştırma veya bilet planı bağlantısı açılmazsa yeniden deneyin. Çalıştırmayı kapattığınızda kimliği tarayıcı adresinden kaldırılır.",
       "Çalıştırmadaki ve başarısız olan adımdaki hatayı okuyun. <strong>Girdi</strong> ve <strong>Çıktı</strong>, adımın neyi aldığını ve neyi döndürdüğünü gösterir.",
       "Nedeni düzeltin, ardından <strong>Yeniden dene</strong> seçeneğini seçin. Nessie yeni bir çalıştırma başlatır ve bunun hangi çalıştırmanın yeniden denemesi olduğunu gösterir."
     ],

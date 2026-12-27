@@ -135,7 +135,7 @@
   "failed": {
     "title": "Popravite neuspjelo ili blokirano pokretanje",
     "steps": [
-      "Izaberite <strong>Šta nije uspjelo?</strong> na spisku tokova rada, ili otvorite pokretanje iz njegove instalacije.",
+      "Izaberite <strong>Šta nije uspjelo?</strong> na spisku tokova rada, ili otvorite pokretanje iz njegove instalacije. Ako se veza do pokretanja ili plana tiketa ne otvori, pokušajte ponovo. Zatvaranjem pokretanja u pregledniku uklanjate njegov ID iz adrese.",
       "Pročitajte grešku na pokretanju i na koraku koji nije uspio. <strong>Ulaz</strong> i <strong>Izlaz</strong> pokazuju šta je korak primio i vratio.",
       "Ispravite uzrok, zatim izaberite <strong>Pokušaj ponovo</strong>. Nessie pokreće novo pokretanje i pokazuje koje je pokretanje njegov ponovni pokušaj."
     ],

@@ -135,7 +135,7 @@
   "failed": {
     "title": "Issewwi run li falla jew inblokka",
     "steps": [
-      "Agħżel <strong>X’falla?</strong> fil-lista tal-workflows, jew iftaħ ir-run mill-installazzjoni tiegħu.",
+      "Agħżel <strong>X’falla?</strong> fil-lista tal-workflows, jew iftaħ ir-run mill-installazzjoni tiegħu. Jekk ħolqa għal eżekuzzjoni jew pjan ta’ biljett ma tinfetaħx, erġa’ pprova. Meta tagħlaq l-eżekuzzjoni, l-ID tagħha jitneħħa mill-indirizz fil-brawżer.",
       "Aqra l-iżball fuq ir-run u fuq il-pass li falla. <strong>Input</strong> u <strong>Output</strong> juru x’irċieva u x’ta l-pass.",
       "Issewwi l-kawża, imbagħad agħżel <strong>Erġa’ pprova</strong>. Nessie tibda run ġdid u turi liema run huwa tentattiv mill-ġdid tiegħu."
     ],

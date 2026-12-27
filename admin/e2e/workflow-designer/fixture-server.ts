@@ -114,7 +114,12 @@ const pinnedRun = () => {
   ] } }).plan
   let planVersion = 1
   let decided = false
+  let failRead = new URLSearchParams(location.search).get('failRead')
   return (command: string, args: unknown): unknown => {
+    if (command === failRead && (command.endsWith('_get') || command.endsWith('_list'))) {
+      failRead = null
+      throw new ApiClientError('Could not read this workflow', 'INTERNAL', 503)
+    }
     if (command === 'workflow_capabilities_list') return { canManage: !location.search.includes('v2-member') }
     if (command === 'workflow_list') return [definition]
     if (command === 'workflow_get') return definition

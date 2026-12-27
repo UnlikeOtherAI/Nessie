@@ -135,7 +135,7 @@
   "failed": {
     "title": "Corrigir uma execução falhada ou bloqueada",
     "steps": [
-      "Escolha <strong>O que falhou?</strong> na lista de fluxos de trabalho, ou abra a execução a partir da sua instalação.",
+      "Escolha <strong>O que falhou?</strong> na lista de fluxos de trabalho, ou abra a execução a partir da sua instalação. Se a ligação para uma execução ou para o plano de um pedido não abrir, tente novamente. Ao fechar a execução, o ID é removido do endereço no navegador.",
       "Leia o erro na execução e no passo que falhou. <strong>Entrada</strong> e <strong>Saída</strong> mostram o que o passo recebeu e devolveu.",
       "Corrija a causa e depois escolha <strong>Tentar novamente</strong>. O Nessie inicia uma nova execução e mostra de que execução é uma nova tentativa."
     ],

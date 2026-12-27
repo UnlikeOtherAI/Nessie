@@ -135,7 +135,7 @@
   "failed": {
     "title": "Correggi un’esecuzione non riuscita o bloccata",
     "steps": [
-      "Scegli <strong>Che cosa non ha funzionato?</strong> nell’elenco dei flussi di lavoro, oppure apri l’esecuzione dalla sua installazione.",
+      "Scegli <strong>Che cosa non ha funzionato?</strong> nell’elenco dei flussi di lavoro, oppure apri l’esecuzione dalla sua installazione. Se il link a un’esecuzione o al piano di un ticket non si apre, riprova. Quando chiudi l’esecuzione, il suo ID scompare dall’indirizzo nel browser.",
       "Leggi l’errore sull’esecuzione e sul passaggio che non è riuscito. <strong>Input</strong> e <strong>Output</strong> mostrano cosa ha ricevuto e restituito il passaggio.",
       "Correggi la causa, poi scegli <strong>Riprova</strong>. Nessie avvia una nuova esecuzione e indica di quale esecuzione è un tentativo."
     ],

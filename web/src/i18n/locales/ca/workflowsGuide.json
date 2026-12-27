@@ -135,7 +135,7 @@
   "failed": {
     "title": "Arregla una execució fallida o bloquejada",
     "steps": [
-      "Tria <strong>Què ha fallat?</strong> a la llista de fluxos de treball, o obre l’execució des de la seva instal·lació.",
+      "Tria <strong>Què ha fallat?</strong> a la llista de fluxos de treball, o obre l’execució des de la seva instal·lació. Si no s’obre l’enllaç a una execució o al pla d’un tiquet, torna-ho a provar. En tancar l’execució al navegador, se n’elimina l’identificador de l’adreça.",
       "Llegeix l’error de l’execució i del pas que ha fallat. <strong>Entrada</strong> i <strong>Sortida</strong> mostren el que el pas ha rebut i ha retornat.",
       "Arregla la causa i després tria <strong>Torna-ho a provar</strong>. Nessie inicia una execució nova i indica de quina n’és un reintent."
     ],

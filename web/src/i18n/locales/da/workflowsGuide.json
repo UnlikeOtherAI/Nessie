@@ -135,7 +135,7 @@
   "failed": {
     "title": "Ret en fejlet eller blokeret kørsel",
     "steps": [
-      "Vælg <strong>Hvad fejlede?</strong> på arbejdsgangslisten, eller åbn kørslen fra dens installation.",
+      "Vælg <strong>Hvad fejlede?</strong> på arbejdsgangslisten, eller åbn kørslen fra dens installation. Hvis et link til en kørsel eller en sagsplan ikke åbner, kan du prøve igen. Når du lukker kørslen i browseren, fjernes dens id fra adressen.",
       "Læs fejlen på kørslen og på det trin, der fejlede. <strong>Input</strong> og <strong>Output</strong> viser, hvad trinet modtog og returnerede.",
       "Ret årsagen, og vælg derefter <strong>Prøv igen</strong>. Nessie starter en ny kørsel og viser, hvilken kørsel den er et nyt forsøg på."
     ],

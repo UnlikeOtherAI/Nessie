@@ -135,7 +135,7 @@
   "failed": {
     "title": "Korjaa epäonnistunut tai estynyt ajo",
     "steps": [
-      "Valitse työnkulkuluettelosta <strong>Mikä epäonnistui?</strong>, tai avaa ajo sen asennuksesta.",
+      "Valitse työnkulkuluettelosta <strong>Mikä epäonnistui?</strong>, tai avaa ajo sen asennuksesta. Jos suorituksen tai tiketin suunnitelman linkki ei avaudu, yritä uudelleen. Kun suljet suorituksen selaimessa, sen tunnus poistuu osoitteesta.",
       "Lue virhe ajosta ja epäonnistuneesta vaiheesta. <strong>Syöte</strong> ja <strong>Tulos</strong> näyttävät, mitä vaihe sai ja palautti.",
       "Korjaa syy ja valitse <strong>Yritä uudelleen</strong>. Nessie aloittaa uuden ajon ja näyttää, minkä ajon yritys se on."
     ],

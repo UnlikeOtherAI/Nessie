@@ -135,7 +135,7 @@
   "failed": {
     "title": "Reparați o rulare eșuată sau blocată",
     "steps": [
-      "Alegeți <strong>Ce a eșuat?</strong> din lista fluxurilor sau deschideți rularea din instalarea ei.",
+      "Alegeți <strong>Ce a eșuat?</strong> din lista fluxurilor sau deschideți rularea din instalarea ei. Dacă linkul către o rulare sau planul unui tichet nu se deschide, încearcă din nou. Când închizi rularea, ID-ul acesteia dispare din adresa din browser.",
       "Citiți eroarea de la rulare și de la pasul care a eșuat. <strong>Intrarea</strong> și <strong>Ieșirea</strong> arată ce a primit pasul și ce a returnat.",
       "Reparați cauza, apoi alegeți <strong>Reîncearcă</strong>. Nessie pornește o rulare nouă și arată al cărei reîncercare este."
     ],

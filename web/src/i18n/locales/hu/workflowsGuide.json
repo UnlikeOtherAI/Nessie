@@ -135,7 +135,7 @@
   "failed": {
     "title": "Sikertelen vagy elakadt futás javítása",
     "steps": [
-      "Válassza a <strong>Mi hibázott?</strong> lehetőséget a munkafolyamat-listában, vagy nyissa meg a futást a telepítéséből.",
+      "Válassza a <strong>Mi hibázott?</strong> lehetőséget a munkafolyamat-listában, vagy nyissa meg a futást a telepítéséből. Ha a futásra vagy a jegy tervére mutató hivatkozás nem nyílik meg, próbáld újra. A futás bezárásakor az azonosítója eltűnik a böngésző címsorából.",
       "Olvassa el a hibát a futáson és a sikertelen lépésen. Az <strong>Bemenet</strong> és a <strong>Kimenet</strong> megmutatja, mit kapott és mit adott vissza a lépés.",
       "Javítsa ki az okot, majd válassza az <strong>Újrapróbálkozás</strong> lehetőséget. A Nessie új futást indít, és megmutatja, melyik futás újrapróbálása."
     ],

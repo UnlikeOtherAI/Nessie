@@ -135,7 +135,7 @@
   "failed": {
     "title": "Popravite neuspeli ali blokirani zagon",
     "steps": [
-      "Na seznamu delovnih tokov izberite <strong>Kaj je odpovedalo?</strong> ali odprite zagon iz njegove namestitve.",
+      "Na seznamu delovnih tokov izberite <strong>Kaj je odpovedalo?</strong> ali odprite zagon iz njegove namestitve. Če se povezava do zagona ali načrta zahtevka ne odpre, poskusite znova. Ko zaprete zagon, se njegov ID odstrani iz naslova v brskalniku.",
       "Preberite napako na zagonu in na neuspelem koraku. <strong>Vhod</strong> in <strong>Izhod</strong> prikazujeta, kaj je korak prejel in vrnil.",
       "Odpravite vzrok, nato izberite <strong>Poskusi znova</strong>. Nessie začne nov zagon in pokaže, za kateri zagon je ponovitev."
     ],

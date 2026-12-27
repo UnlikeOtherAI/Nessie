@@ -135,7 +135,7 @@
   "failed": {
     "title": "Fix a failed or blocked run",
     "steps": [
-      "Choose <strong>What failed?</strong> in the workflow list, or open the run from its installation.",
+      "Choose <strong>What failed?</strong> in the workflow list, or open the run from its installation. If a link to a run or ticket plan fails to open, choose Retry. Close run removes the run ID from your browser address.",
       "Read the error on the run and on the step that failed. <strong>Input</strong> and <strong>Output</strong> show what the step received and returned.",
       "Fix the cause, then choose <strong>Retry</strong>. Nessie starts a new run and shows which run it is a retry of."
     ],

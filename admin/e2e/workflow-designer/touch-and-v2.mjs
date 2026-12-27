@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { checkEditor, checkInspector } from './visual-checks.mjs'
-import { checkWorkflowLoad, checkWorkflowSaveRetry } from './load-recovery.mjs'
+import { checkLinkedWorkflowLoad, checkWorkflowLoad, checkWorkflowSaveRetry } from './load-recovery.mjs'
 
 async function checkGateConditions(page, tap) {
   await tap(page.locator('[data-workflow-node-id="passed"] [data-workflow-node-card]'))
@@ -85,6 +85,7 @@ export async function exerciseTouchAndV2(browser, open, shoot) {
     await page.close()
   }
   for (const context of [phone, await browser.newContext({ viewport: { width: 1440, height: 900 } })]) {
+    await checkLinkedWorkflowLoad(context)
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', error => errors.push(String(error)))
