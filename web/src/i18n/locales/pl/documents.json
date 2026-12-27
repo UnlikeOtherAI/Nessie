@@ -290,8 +290,8 @@
       "title": "Udostępnij dokument z Moich dokumentów",
       "steps": [
         "Kliknij prawym przyciskiem dokument, plik albo folder i wybierz <strong>Share</strong>.",
+        "Wybierz <strong>Może wyświetlać</strong>, aby pozwolić jej czytać i pobierać, albo <strong>Może edytować</strong>, aby mogła także zmieniać. Jeśli lista osób z dostępem się nie wczyta, kliknij Spróbuj ponownie. Wybrana osoba od razu uzyska dostęp.",
         "Wybierz osobę w <strong>Dodaj osobę…</strong>.",
-        "Wybierz <strong>Może wyświetlać</strong>, aby pozwolić jej czytać i pobierać, albo <strong>Może edytować</strong>, aby mogła także zmieniać.",
         "Naciśnij <strong>Gotowe</strong>. Od razu zobaczy go w sekcji <strong>Udostępnione mi</strong>; nikt nie musi tego zatwierdzać."
       ],
       "after": [

@@ -290,8 +290,8 @@
       "title": "Jaa dokumentti omista dokumenteistasi",
       "steps": [
         "Napsauta dokumenttia, tiedostoa tai kansiota hiiren kakkospainikkeella ja valitse <strong>Jaa</strong>.",
+        "Valitse <strong>Voi katsella</strong>, jotta hän voi lukea ja ladata sen, tai <strong>Voi muokata</strong>, jotta hän voi muuttaa sitä myös. Jos käyttöoikeusluettelo ei lataudu, valitse Yritä uudelleen. Henkilö saa käyttöoikeuden heti, kun valitset hänet.",
         "Valitse henkilö kohdasta <strong>Lisää henkilö…</strong>.",
-        "Valitse <strong>Voi katsella</strong>, jotta hän voi lukea ja ladata sen, tai <strong>Voi muokata</strong>, jotta hän voi muuttaa sitä myös.",
         "Paina <strong>Valmis</strong>. He näkevät sen heti kohdassa <strong>Jaettu minulle</strong>; kenenkään ei tarvitse hyväksyä sitä."
       ],
       "after": [

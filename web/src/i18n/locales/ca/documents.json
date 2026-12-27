@@ -290,8 +290,8 @@
       "title": "Comparteix un document des de Els meus documents",
       "steps": [
         "Fes clic dret al document, fitxer o carpeta i tria <strong>Comparteix</strong>.",
+        "Tria <strong>Pot veure</strong> per deixar-la llegir-lo i descarregar-lo, o <strong>Pot editar</strong> per deixar-la canviar-lo també. Si no es carrega la llista de persones amb accés, prem «Torna-ho a provar». La persona obté accés tan bon punt la tries.",
         "Tria una persona a <strong>Afegeix una persona…</strong>.",
-        "Tria <strong>Pot veure</strong> per deixar-la llegir-lo i descarregar-lo, o <strong>Pot editar</strong> per deixar-la canviar-lo també.",
         "Prem <strong>Fet</strong>. Ho veu de seguida a <strong>Compartits amb mi</strong>; ningú no l'ha d'aprovar."
       ],
       "after": [

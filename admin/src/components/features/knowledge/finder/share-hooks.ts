@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../../../providers/useContentMutation'
 import type {
   KnowledgePageShareAccess,
@@ -38,9 +38,6 @@ export const usePageShares = (pageId: string | undefined, enabled = true) => {
 
   return useQuery<KnowledgePageShareRecord[]>({
     enabled: Boolean(pageId) && enabled,
-    // An id-keyed query without this blanks the list every time the dialog's
-    // target changes, which reads as "nobody has access" for one frame.
-    placeholderData: keepPreviousData,
     queryFn: () => apiClient.get(sharesPath(pageId as string)),
     queryKey: knowledgeKeys.pageShares(pageId),
   })

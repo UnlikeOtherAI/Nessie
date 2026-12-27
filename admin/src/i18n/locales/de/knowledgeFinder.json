@@ -36,6 +36,8 @@
   "peopleToShareWith": "Teilen mit",
   "hasAccess": "Hat Zugriff",
   "onlyYouSoFar": "Bisher nur Sie.",
+  "accessLoadFailed": "Es konnte nicht geprüft werden, wer Zugriff hat.",
+  "accessChangeFailed": "Der Zugriff konnte nicht geändert werden. Versuchen Sie es erneut.",
   "dismiss": "Schließen",
   "waiting": "Wartet",
   "uploadsLeaveWarning": "Uploads laufen noch. Verlassen und abbrechen?",

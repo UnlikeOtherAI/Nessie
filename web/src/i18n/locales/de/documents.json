@@ -290,8 +290,8 @@
       "title": "Ein Dokument aus Meine Dokumente teilen",
       "steps": [
         "Klicken Sie mit der rechten Maustaste auf das Dokument, die Datei oder den Ordner und wählen Sie <strong>Teilen</strong>.",
+        "Wählen Sie <strong>Kann anzeigen</strong>, damit sie es lesen und herunterladen kann, oder <strong>Kann bearbeiten</strong>, damit sie es auch ändern kann. Wenn die Liste der Zugriffsberechtigten nicht geladen wird, klicken Sie auf „Erneut versuchen“. Die ausgewählte Person erhält sofort Zugriff.",
         "Wählen Sie unter <strong>Person hinzufügen…</strong> eine Person.",
-        "Wählen Sie <strong>Kann anzeigen</strong>, damit sie es lesen und herunterladen kann, oder <strong>Kann bearbeiten</strong>, damit sie es auch ändern kann.",
         "Drücken Sie <strong>Fertig</strong>. Sie sieht es sofort unter <strong>Mit mir geteilt</strong>; niemand muss es genehmigen."
       ],
       "after": [

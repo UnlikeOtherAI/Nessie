@@ -290,8 +290,8 @@
       "title": "Delite dokument iz Mojih dokumentov",
       "steps": [
         "Z desno tipko kliknite dokument, datoteko ali mapo in izberite <strong>Deli</strong>.",
+        "Izberite <strong>Lahko si ogleda</strong>, da jim omogočite branje in prenos, ali <strong>Lahko ureja</strong>, da lahko spreminjajo tudi sami. Če se seznam oseb z dostopom ne naloži, pritisnite »Poskusi znova«. Izbrana oseba takoj dobi dostop.",
         "Izberite osebo pod <strong>Dodaj osebo…</strong>.",
-        "Izberite <strong>Lahko si ogleda</strong>, da jim omogočite branje in prenos, ali <strong>Lahko ureja</strong>, da lahko spreminjajo tudi sami.",
         "Pritisnite <strong>Končano</strong>. Takoj ga vidijo pod <strong>Deljeno z mano</strong>; nihče ga ne mora odobriti."
       ],
       "after": [
