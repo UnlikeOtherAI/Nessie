@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Show waiting reviewer approvals to the ticket agent",
+  "changes": [
+    "The ticket agent can check whether a reviewer needs approval even when the parent session reports no requests. Commands and private messages stay in T3 Code."
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Reuse T3 engine dependencies across production image builds",
+  "changes": [
+    "Mount the BuildKit pnpm store during the app and admin build steps so the T3 engine can reuse packages after a source change."
+  ]
+}

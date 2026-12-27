@@ -75,9 +75,9 @@ inputs = [
   "macos",
 ]
 
-# A job's copy of the source has no Git history. The gates only need the list of files, which a new
-# repository gives them. `pnpm lint:release-notes` and `pnpm lint:migrations` compare with main: run
-# those two in the checkout. The executor stays out because a checkout lists it as a submodule, not by file.
+# A job's copy of the source has no Git history. Intent-to-add entries give the gates the file
+# list without hashing or storing the contents. Run `pnpm lint:release-notes` and `pnpm lint:migrations`
+# in the checkout because they compare with main. Exclude executor because it is a submodule.
 # Each command is a step of its own because Windows workers have no `&&`.
 [[recipes.lint.steps]]
 name = "repository"
@@ -86,7 +86,7 @@ run = "git init -q"
 [[recipes.lint.steps]]
 name = "files"
 needs = ["repository"]
-run = "git add -A -- . ':(exclude)executor'"
+run = "git add --intent-to-add -- . ':(exclude)executor'"
 
 [[recipes.lint.steps]]
 name = "install"

@@ -15,7 +15,8 @@ export const idle = (t: Header) => t.activeRunId === null && !t3TurnBusy(t) && !
   && !t.archived && !t.movedTo && !t.snoozed
   && !!t.latestRunId && !!t.worktreePath && !t.parentThreadId && ['idle', 'completed'].includes(t.status)
 
-const receipt = z.object({ audience: z.unknown(), launch: z.boolean().optional() })
+const receipt = z.object({ audience: z.unknown(), launch: z.boolean().optional(), mode: z.string().optional(),
+  environmentId: z.string().optional(), t3ProjectId: z.string().optional() })
 
 // Native imports copy messages as run-less server records. A pasted launch message, an
 // ordinary user turn or an agent-supplied title cannot stand in for the import records.
@@ -54,7 +55,7 @@ export async function importProof(db: PrismaClient, writer: TicketWriter,
   sourceClient: DevT3Client, source: Header, client: DevT3Client, target: Header, remoteId: string) {
   if (source.threadId !== writer.sessionId || source.projectId !== writer.intent.t3ProjectId
     || source.branch !== writer.branch || !source.worktreePath || source.worktreePath !== writer.worktree
-    || source.latestRunId !== writer.lastRunId || t3TurnBusy(source)
+    || !source.latestRunId || t3TurnBusy(source)
     || target.threadId === source.threadId || target.branch !== writer.branch || !target.worktreePath
     || target.parentThreadId || target.archived || target.movedTo || target.readOnly || !target.latestRunId) return
   const turns = await db.devTicketTurn.findMany({ where: { writerId: writer.id },
@@ -62,6 +63,16 @@ export async function importProof(db: PrismaClient, writer: TicketWriter,
   const records = turns.map(t => ({ runId: t.runId, data: receipt.safeParse(t.receipt).data }))
   const last = records.find(t => t.runId === writer.lastRunId)
   if (!last) return
+  // If T3 advanced just before archival, require the old recorded run and the new last
+  // run in the same immutable source history. The new continuation receives no audience.
+  const advanced = source.latestRunId !== writer.lastRunId
+  let history: Item[] | undefined
+  if (advanced) {
+    if (!writer.lastRunId || writer.withdrawnAt) return
+    history = await messages(sourceClient, source)
+    const runs = history?.flatMap(i => i.runId ?? [])
+    if (!runs?.includes(writer.lastRunId) || runs.at(-1) !== source.latestRunId) return
+  }
   const direct = !!source.movedTo
   if (source.movedTo) {
     if (source.movedTo.threadId !== target.threadId || source.movedTo.environmentId !== remoteId) return
@@ -69,7 +80,9 @@ export async function importProof(db: PrismaClient, writer: TicketWriter,
     if (!source.archived || !target.threadId.startsWith('thread:import:')) return
     const first = await sourceClient.read(source.threadId, { messages: true, afterPosition: -1, limit: 2 })
     if (identity(first.thread) !== identity(source) || !first.thread.archived
-      || !records.some(t => t.data?.launch && t.runId === first.items[0]?.runId
+      || !records.some(t => t.runId === first.items[0]?.runId && t.data
+        && (t.data.launch || (t.data.mode === 'transferred' && t.data.environmentId === writer.intent.environmentId
+          && t.data.t3ProjectId === source.projectId))
         && isTicketAudienceLineage(t.data.audience, writer.projectId))) return
     const copied = await client.read(target.threadId, { messages: true, afterPosition: -1, limit: 2 })
     if (identity(copied.thread) !== identity(target)
@@ -91,16 +104,20 @@ export async function importProof(db: PrismaClient, writer: TicketWriter,
   const copiedInputs = items.filter(i => !i.runId && i.type === 'user_message')
   let shareable = true
   if (copiedInputs.length) {
-    const history = await messages(sourceClient, source)
+    history ??= await messages(sourceClient, source)
     const inputs = history?.filter(i => i.type === 'user_message')
-    if (!inputs || inputs.length !== copiedInputs.length || inputs.some((i, n) =>
-      !i.text || i.text !== copiedInputs[n]?.text || i.textTruncated !== copiedInputs[n]?.textTruncated)) return
-    shareable = inputs.every(i => i.sourceThreadId === source.threadId && i.visibility === 'local'
-      && i.runId && records.some(t => t.runId === i.runId
-        && isTicketAudienceLineage(t.data?.audience, writer.projectId)))
+    // The launch pair was compared in full above. Never grant visibility on matching prefixes.
+    // A missing audience or a second import with run-less history still permits identity-only recovery.
+    shareable = !!inputs && inputs.length === copiedInputs.length && inputs.every((i, n) => {
+      const copy = copiedInputs[n]!
+      const exact = !direct && n === 0 || (!i.textTruncated && !copy.textTruncated && !!i.text && i.text === copy.text)
+      return exact && i.sourceThreadId === source.threadId && i.visibility === 'local'
+        && i.runId && records.some(t => t.runId === i.runId
+          && isTicketAudienceLineage(t.data?.audience, writer.projectId))
+    })
   }
   const written = new Set(items.filter(i => i.type === 'user_message' && !moved(i)).map(i => i.runId))
-  let audience = shareable && isTicketAudienceLineage(last.data?.audience, writer.projectId)
+  let audience = !advanced && shareable && isTicketAudienceLineage(last.data?.audience, writer.projectId)
     ? last.data!.audience as Prisma.InputJsonValue : undefined
   const rows: Prisma.DevTicketTurnCreateManyInput[] = []
   const visible = new Set<string>()
@@ -112,5 +129,5 @@ export async function importProof(db: PrismaClient, writer: TicketWriter,
   }
   const work = items.filter(i => i.type === 'assistant_message' && i.runId && visible.has(i.runId))
     .slice(-5).map(i => i.position)
-  return { rows, visible, work, shareable }
+  return { rows, visible, work }
 }
