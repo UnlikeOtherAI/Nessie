@@ -37,7 +37,7 @@
         "Voit poistua sivulta tuonnin aikana. Jos menetät pääsyn tiimiin, tuonti pysähtyy. Jo tuodut rivit säilyvät taulukossa."
       ],
       "after": [
-        "Kun tuonti on valmis, tarkista, kuinka monta riviä tuotiin tai ohitettiin, ja valitse sitten <strong>Avaa taulukko</strong>. Jos kohdetaulukko tai tuonnin etenemistiedot eivät lataudu, yritä uudelleen. Tämä ei aloita uutta tuontia."
+        "Kun tuonti on valmis, tarkista, kuinka monta riviä tuotiin tai ohitettiin, ja valitse sitten <strong>Avaa taulukko</strong>. Jos esikatselu, kohdetaulukko tai tuonnin etenemistiedot eivät lataudu, yritä uudelleen. Tämä ei aloita uutta tuontia."
       ]
     },
     "retryImport": {

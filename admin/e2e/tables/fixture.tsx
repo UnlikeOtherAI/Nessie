@@ -76,6 +76,7 @@ import '../../src/providers/notifications.css'
  *   into=1                 with page=import: the rows go into Venues
  *   upload=1               with page=import: a file is already uploaded (step 2)
  *   resume=done|retry      with page=import: reopen an existing import, optionally failing its first GET
+ *   previewRetry=first|sheet   refuse the first preview or a chosen workbook sheet, offer a CSV in Documents
  *   history=full           History lists one change of each kind, with Restore
  *   history=retry          History has two pages and refuses the first read of each
  *   page=card              the table card in a conversation; card=table|view|project|deleted|hidden
@@ -118,6 +119,7 @@ const switches: TablesFixtureSwitches = {
     run: pick('run', ['done', 'skipped', 'failed'] as const, 'done'),
     firstImport: params.get('firstImport') === '1',
     resume: pick('resume', ['off', 'done', 'retry'] as const, 'off'),
+    previewRetry: pick('previewRetry', ['off', 'first', 'sheet'] as const, 'off'),
     history: pick('history', ['off', 'full', 'retry'] as const, 'off'),
   },
 }

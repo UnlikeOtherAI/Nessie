@@ -37,7 +37,7 @@
         "Impordi ajal võid lehelt lahkuda. Kui kaotad juurdepääsu tiimile, siis import peatub. Juba imporditud read jäävad tabelisse."
       ],
       "after": [
-        "Kui import on valmis, kontrolli imporditud või vahele jäetud ridade arvu ja vali <strong>Ava tabel</strong>. Kui sihttabelit või impordi edenemist ei õnnestu laadida, proovi uuesti. See ei käivita uut importi."
+        "Kui import on valmis, kontrolli imporditud või vahele jäetud ridade arvu ja vali <strong>Ava tabel</strong>. Kui eelvaadet, sihttabelit või impordi edenemist ei õnnestu laadida, proovi uuesti. See ei käivita uut importi."
       ]
     },
     "retryImport": {

@@ -37,7 +37,7 @@
         "Puoi lasciare la pagina durante l’importazione. Se perdi l’accesso al team, l’importazione si interrompe. Le righe già importate restano nella tabella."
       ],
       "after": [
-        "Quando l'importazione finisce, verifica quante righe sono state importate o saltate, poi scegli <strong>Apri tabella</strong>. Se la tabella di destinazione o lo stato di avanzamento dell’importazione non si carica, riprova. Non partirà una seconda importazione."
+        "Quando l'importazione finisce, verifica quante righe sono state importate o saltate, poi scegli <strong>Apri tabella</strong>. Se l’anteprima, la tabella di destinazione o lo stato di avanzamento dell’importazione non si carica, riprova. Non partirà una seconda importazione."
       ]
     },
     "retryImport": {

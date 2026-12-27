@@ -37,7 +37,7 @@
         "Sie können die Seite während des Imports verlassen. Wenn Sie den Zugriff auf das Team verlieren, stoppt der Import. Bereits importierte Zeilen bleiben in der Tabelle."
       ],
       "after": [
-        "Prüfen Sie nach Abschluss des Imports, wie viele Zeilen importiert oder übersprungen wurden, und wählen Sie dann <strong>Tabelle öffnen</strong>. Falls die Zieltabelle oder der Importfortschritt nicht geladen wird, versuchen Sie es erneut. Dadurch startet kein zweiter Import."
+        "Prüfen Sie nach Abschluss des Imports, wie viele Zeilen importiert oder übersprungen wurden, und wählen Sie dann <strong>Tabelle öffnen</strong>. Falls die Vorschau, die Zieltabelle oder der Importfortschritt nicht geladen wird, versuchen Sie es erneut. Dadurch startet kein zweiter Import."
       ]
     },
     "retryImport": {

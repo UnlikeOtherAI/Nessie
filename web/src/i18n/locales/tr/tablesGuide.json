@@ -37,7 +37,7 @@
         "İçe aktarma sürerken sayfadan ayrılabilirsiniz. Ekibe erişiminizi kaybederseniz içe aktarma durur. O ana kadar içe aktarılan satırlar tabloda kalır."
       ],
       "after": [
-        "İçe aktarma tamamlandığında kaç satırın içe aktarıldığını veya atlandığını kontrol edin ve <strong>Tabloyu aç</strong> seçeneğini belirleyin. Hedef tablo veya içe aktarma durumu yüklenmezse yeniden deneyin. Bu işlem ikinci bir içe aktarma başlatmaz."
+        "İçe aktarma tamamlandığında kaç satırın içe aktarıldığını veya atlandığını kontrol edin ve <strong>Tabloyu aç</strong> seçeneğini belirleyin. Önizleme, hedef tablo veya içe aktarma durumu yüklenmezse yeniden deneyin. Bu işlem ikinci bir içe aktarma başlatmaz."
       ]
     },
     "retryImport": {

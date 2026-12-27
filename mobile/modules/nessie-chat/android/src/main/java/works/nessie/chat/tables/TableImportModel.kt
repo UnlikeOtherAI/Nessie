@@ -33,6 +33,7 @@ internal data class TableImportLink(
 /** The steps of an import: where the list is, check the columns, importing, done. */
 internal sealed class TableImportStage {
     object Source : TableImportStage()
+    data class PreviewFailed(val sentence: String) : TableImportStage()
     object Documents : TableImportStage()
     object Reading : TableImportStage()
     data class Sheets(val sheets: List<String>) : TableImportStage()
@@ -132,6 +133,7 @@ internal class TableImportModel(private val session: PageSession) {
     // Where is the list?
 
     suspend fun upload(uri: String, fileName: String) {
+        stage = TableImportStage.Source
         if (!tableImportableName(fileName)) {
             problem = session.tables("transfer.import.failure.unsupported")
             return
@@ -141,6 +143,7 @@ internal class TableImportModel(private val session: PageSession) {
         try {
             val uploaded = session.upload(uri, fileName, mime(fileName))
             file = "attachmentId" to uploaded.getString("id")
+            sheet = null
             preview()
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -197,10 +200,16 @@ internal class TableImportModel(private val session: PageSession) {
 
     suspend fun pick(document: TableImportDocument) {
         file = "pageId" to document.id
+        sheet = null
         preview()
     }
 
     // Reading
+
+    suspend fun retryPreview() {
+        if (stage !is TableImportStage.PreviewFailed || busy) return
+        preview()
+    }
 
     suspend fun pickSheet(name: String) {
         sheet = name
@@ -240,8 +249,13 @@ internal class TableImportModel(private val session: PageSession) {
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
-            stage = TableImportStage.Source
-            problem = sentence(TableRefusalRead.of(error))
+            val refusal = TableRefusalRead.of(error)
+            if (refusal.code == null) {
+                stage = TableImportStage.PreviewFailed(sentence(refusal))
+            } else {
+                stage = TableImportStage.Source
+                problem = sentence(refusal)
+            }
         }
     }
 

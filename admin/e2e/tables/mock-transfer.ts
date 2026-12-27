@@ -1,8 +1,9 @@
+import { KnowledgePageSummarySchema, KnowledgeSpaceResponseSchema, TableImportSourceRequestSchema } from '@nessie/schemas'
 import type {
   TableColumn, TableDetailResponse, TableHistoryEntry, TableImport, TableImportProposal, TableImportStartRequest,
   TableListItem,
 } from '@nessie/schemas'
-import { ASHA, COLUMNS, item, MIRO, ORG, SCOUT, TABLE_ID } from './mock-data'
+import { ASHA, COLUMNS, item, MIRO, ORG, PROJECT, SCOUT, TABLE_ID, TEAM, USER } from './mock-data'
 
 // The import, export, history and card half of the Tables fixture: an upload,
 // the preview in each of its answers, an import that runs a little further
@@ -19,6 +20,7 @@ export type TransferFixtureSwitches = {
   firstImport: boolean
   /** An existing import into Venues, optionally unavailable on the first read. */
   resume: 'off' | 'done' | 'retry'
+  previewRetry: 'off' | 'first' | 'sheet'
   /** `full`: the History drawer's own entries; `off`: the question half's one-line history. */
   history: 'off' | 'full' | 'retry'
 }
@@ -32,21 +34,44 @@ export const HIDDEN_TABLE = '7b000000-0000-4000-8000-0000000000ff'
 const ROWS = 4_340
 const at = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString()
 
+const access = {
+  organizationId: ORG, projectId: PROJECT.events, teamId: TEAM, visibility: 'project', sensitivityTier: 'normal',
+  createdBy: USER, deletedAt: null, createdAt: at(60), updatedAt: at(30), metadata: {},
+  visibilityReason: 'Project readers', policyChainTrace: [],
+}
+const space = KnowledgeSpaceResponseSchema.parse({
+  ...access, id: '7f000000-0000-4000-8000-000000000003', sourceRef: 'fixture:events', name: 'Event planning',
+  description: null, canWrite: true, canManageAccess: false, writeRestricted: false,
+  memberAgentIds: [], memberUserIds: [], ownerAgentId: null,
+})
+const pageId = '7f000000-0000-4000-8000-000000000004'
+const venueFile = KnowledgePageSummarySchema.parse({
+  ...access, id: pageId, sourceRef: 'fixture:venues', title: 'Venue list.csv', mime: 'text/csv',
+  spaceId: space.id, kind: 'file', status: 'draft', position: 0, parentPageId: null, labels: [], taskId: null,
+  summary: null, revision: 1, childPageIds: [], publishedVersion: null, publishedVersionId: null,
+  latestVersion: {
+    id: '7f000000-0000-4000-8000-000000000005', pageId, versionNumber: 1, attachmentId: UPLOAD,
+    body: null, bodyRef: null, sourceContentHash: null, authorType: 'user', authorId: USER,
+    changeComment: null, createdAt: access.updatedAt,
+  },
+})
+
 /** The preview: read with the first row as the headings, or, with the switch off, as data. */
-type PreviewRequest = { sheet?: string; firstRowIsHeadings?: boolean } | undefined
+type PreviewRequest = { sheet?: string; firstRowIsHeadings?: boolean; pageId?: string }
 const proposal = (switches: TransferFixtureSwitches, request: PreviewRequest): TableImportProposal => {
-  const read = readProposal(switches, request?.sheet)
-  if (request?.firstRowIsHeadings !== false) return read
+  const read = readProposal(switches, request)
+  if (request.firstRowIsHeadings !== false) return read
   return { ...read, firstRowIsHeadings: false, rowCount: read.rowCount + 1, columns: read.columns.map((column) => ({
     ...column, heading: '', name: `Column ${column.source + 1}`, key: `column_${column.source + 1}`,
     samples: [column.heading, ...column.samples].slice(0, 3) })) }
 }
 
-const readProposal = (switches: TransferFixtureSwitches, sheet: string | undefined): TableImportProposal => {
-  const workbook = switches.file === 'workbook'
+const readProposal = (switches: TransferFixtureSwitches, { sheet, pageId }: PreviewRequest): TableImportProposal => {
+  const workbook = !pageId && switches.file === 'workbook'
   return {
-    source: { kind: 'attachment', id: UPLOAD, name: workbook ? 'Venues master.xlsx' : 'Venues master.csv',
-      format: workbook ? 'xlsx' : 'csv' },
+    source: pageId ? { kind: 'page', id: pageId, name: venueFile.title, format: 'csv' }
+      : { kind: 'attachment', id: UPLOAD, name: workbook ? 'Venues master.xlsx' : 'Venues master.csv',
+        format: workbook ? 'xlsx' : 'csv' },
     sheets: workbook ? ['Venues', 'Notes'] : [], sheet: workbook ? sheet ?? 'Venues' : null, rowCount: ROWS,
     firstRowIsHeadings: true,
     columns: [
@@ -112,6 +137,7 @@ export const installTransferApi = (
   let restoredColumns = 0
   const historyReads: string[] = []
   const progressReads: string[] = []
+  const previewBodies: unknown[] = []
   const exports: unknown[] = []
   const startBodies: unknown[] = []
 
@@ -138,17 +164,30 @@ export const installTransferApi = (
     method: string, path: string, body: unknown, detailOf: (tableId: string) => TableDetailResponse | null,
     search: string,
   ): Answer | null => {
+    if (switches.previewRetry !== 'off' && method === 'GET') {
+      if (path === '/api/v1/knowledge/spaces') return { ok: [space] }
+      if (path === `/api/v1/knowledge/spaces/${space.id}/page-summaries`) return { ok: [venueFile] }
+    }
     if (path === '/api/v1/knowledge/uploads' && method === 'POST') {
       return { ok: { id: UPLOAD, organizationId: ORG, kind: 'file', mime: 'text/csv', filename: 'Venues master.csv',
         sizeBytes: '48213', createdAt: at(0), hasThumbnail: false } }
     }
     if (path === '/api/v1/tables/imports/preview' && method === 'POST') {
+      const source = TableImportSourceRequestSchema.parse(body)
+      previewBodies.push(source)
+      if ('pageId' in source ? source.pageId !== venueFile.id || source.sheet : source.attachmentId !== UPLOAD) {
+        return { refuse: { status: 422, code: 'unreadable_file' } }
+      }
+      if ((switches.previewRetry === 'first' && previewBodies.length === 1)
+        || (switches.previewRetry === 'sheet' && source.sheet && previewBodies.length === 2)) {
+        return { refuse: { status: 500, code: 'internal_error' } }
+      }
       if (switches.file === 'unsupported') return { refuse: { status: 422, code: 'unsupported_file' } }
       if (switches.file === 'unreadable') return { refuse: { status: 422, code: 'unreadable_file' } }
       if (switches.file === 'tooMany') {
         return { refuse: { status: 422, code: 'import_too_many_rows', details: { count: 310_000 } } }
       }
-      return { ok: proposal(switches, body as PreviewRequest) }
+      return { ok: proposal(switches, source) }
     }
     if (path === '/api/v1/tables/imports' && method === 'POST') {
       starts += 1
@@ -210,6 +249,7 @@ export const installTransferApi = (
     restoredColumns: () => restoredColumns,
     historyReads: () => historyReads,
     progressReads: () => progressReads,
+    previews: () => previewBodies,
     /** The export requests sent, oldest first, for a journey to check. */
     exports: () => exports,
   }

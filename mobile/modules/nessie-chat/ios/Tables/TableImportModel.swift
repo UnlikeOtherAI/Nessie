@@ -37,6 +37,7 @@ struct TableImportLink: Equatable {
 final class TableImportModel: ObservableObject {
   enum Stage: Equatable {
     case source
+    case previewFailed(String)
     case documents
     case reading
     case sheets([String])
@@ -126,6 +127,7 @@ final class TableImportModel: ObservableObject {
   // MARK: Where is the list?
 
   func upload(_ client: TablesClient, url: URL) async {
+    stage = .source
     guard tableImportableName(url.lastPathComponent) else {
       problem = tablesText("transfer.import.failure.unsupported")
       return
@@ -139,6 +141,7 @@ final class TableImportModel: ObservableObject {
       let bytes = try Data(contentsOf: url)
       let uploaded = try await client.api.upload(bytes, name: url.lastPathComponent, mime: Self.mime(url))
       file = ["attachmentId": uploaded["id"].text]
+      sheet = nil
       await preview(client)
     } catch {
       problem = tablesRefusalMessage(tablesRefusalRead(of: error))
@@ -184,10 +187,16 @@ final class TableImportModel: ObservableObject {
 
   func pick(_ client: TablesClient, document: TableImportDocument) async {
     file = ["pageId": document.id]
+    sheet = nil
     await preview(client)
   }
 
   // MARK: Reading
+
+  func retryPreview(_ client: TablesClient) async {
+    guard case .previewFailed = stage, !busy else { return }
+    await preview(client)
+  }
 
   func pick(_ client: TablesClient, sheet name: String) async {
     sheet = name
@@ -223,8 +232,13 @@ final class TableImportModel: ObservableObject {
       }
       stage = .review(proposal)
     } catch {
-      stage = .source
-      problem = sentence(tablesRefusalRead(of: error))
+      let refusal = tablesRefusalRead(of: error)
+      if refusal.code == nil {
+        stage = .previewFailed(sentence(refusal))
+      } else {
+        stage = .source
+        problem = sentence(refusal)
+      }
     }
   }
 

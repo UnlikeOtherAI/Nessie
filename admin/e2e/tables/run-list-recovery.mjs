@@ -38,6 +38,47 @@ export async function checkListRecovery(page, fixture) {
   await checkRowRecovery(page, fixture)
   await checkHistoryRecovery(page, fixture)
   await checkImportRecovery(page, fixture)
+  await checkPreviewRecovery(page, fixture)
+}
+
+async function checkPreviewRecovery(page, fixture) {
+  const file = { pageId: '7f000000-0000-4000-8000-000000000004' }
+  const upload = { attachmentId: '7f000000-0000-4000-8000-000000000001', firstRowIsHeadings: false }
+  const sheet = { ...upload, sheet: 'Notes' }
+  const retry = page.getByTestId('import-source').getByRole('alert')
+    .getByRole('button', { name: 'Retry', exact: true })
+  const chooseDocument = async () => {
+    await page.getByRole('combobox', { name: 'Documents space', exact: true }).selectOption({ label: 'Event planning' })
+    await page.getByRole('combobox', { name: 'Spreadsheet, CSV or Excel file', exact: true })
+      .selectOption({ label: 'Venue list.csv' })
+  }
+  const check = async (requests, name) => {
+    const review = page.getByTestId('import-columns')
+    await review.getByText(name, { exact: true }).waitFor()
+    const count = requests.at(-1).firstRowIsHeadings === false ? '4,341' : '4,340'
+    await review.getByRole('button', { name: `Import ${count} rows`, exact: true }).waitFor()
+    assert.deepEqual(await page.evaluate(() => window.tablesFixture.transfer.previews()), requests)
+    assert.deepEqual(await page.evaluate(() => window.tablesFixture.readActivity().mutations),
+      requests.map(() => 'POST /api/v1/tables/imports/preview'))
+  }
+  await page.goto(`${fixture}?page=import&previewRetry=first`)
+  await chooseDocument()
+  await retry.waitFor()
+  await chooseDocument()
+  await check([file, file], 'Venue list.csv')
+
+  for (const anotherFile of [false, true]) {
+    await page.goto(`${fixture}?page=import&file=workbook&upload=1&headings=no&previewRetry=sheet`)
+    await page.getByRole('button', { name: 'Notes', exact: true }).click()
+    await retry.waitFor()
+    if (anotherFile) {
+      await chooseDocument()
+      await check([upload, sheet, { ...file, firstRowIsHeadings: false }], 'Venue list.csv')
+    } else {
+      await retry.click()
+      await check([upload, sheet, sheet], 'Venues master.xlsx')
+    }
+  }
 }
 
 /** A stale upload in the address must never take priority over a running or completed import. */
