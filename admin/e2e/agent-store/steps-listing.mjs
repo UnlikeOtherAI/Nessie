@@ -11,6 +11,21 @@ const LISTING = '/admin/agent-store/refund-desk'
  */
 export const listingSteps = async (context, viewport) => {
   const before = process.argv.includes('--before')
+  // Open a second listing from Browse. Its contents must belong to that slug.
+  const teamStore = await openAt(context, '/admin/agent-store?audience=team')
+  await teamStore.getByRole('tab', { name: 'Browse', exact: true }).waitFor()
+  await teamStore.getByTestId('agent-listing-card-release-notes-writer').getByRole('link', {
+    name: 'Release Notes Writer',
+  }).click()
+  const writer = teamStore.getByTestId('agent-listing-hero')
+  await writer.getByRole('heading', { name: 'Release Notes Writer' }).waitFor()
+  await writer.getByTestId('listing-trust-team').waitFor()
+  await teamStore.getByTestId('listing-comes-instructions').click()
+  await teamStore.getByTestId('listing-item-toggle').first().click()
+  assert.match(await teamStore.getByTestId('listing-item-text').innerText(), /^# Release Notes Writer/)
+  assert.deepEqual(await calls(teamStore), [])
+  await teamStore.close()
+
   const page = await openAt(context, LISTING)
   const hero = page.getByTestId('agent-listing-hero')
   await hero.getByRole('heading', { name: 'Refund Desk' }).waitFor()

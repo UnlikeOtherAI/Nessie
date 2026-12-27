@@ -18,8 +18,8 @@ import type { AgentModelOption } from '../../src/lib/api-client'
 
 /**
  * A small store for the fixture: listings in each audience and several
- * categories, one of them longer than a collapsed shelf, and one listing —
- * Refund Desk — whose page, contents and install plan are filled in.
+ * categories, one of them longer than a collapsed shelf, and two complete
+ * listings — a public support agent and a team writer with instructions only.
  */
 
 export const TEAM_NAME = 'Customer Support'
@@ -72,6 +72,21 @@ export const REFUND_DESK: AgentListingSummary = listing(1, 'Refund Desk', 'suppo
 const engineering = Array.from({ length: 14 }, (_, offset) =>
   listing(100 + offset, `Build Helper ${offset + 1}`, 'engineering', offset % 3 === 0 ? 'global' : 'organization'))
 
+const writer = listing(6, 'Release Notes Writer', 'writing', 'team', { counts: NO_COUNTS, role: 'Technical writer' })
+export const WRITER_DETAIL: AgentListingDetail = {
+  ...writer,
+  checks: { checkedAt: '2026-10-03T14:20:00.000Z', kept: [], reviewedAt: null },
+  description: 'Turns completed tickets into release notes for the team.',
+  installs: [], manage: null, modelHint: null, needs: { apps: [], grants: [] },
+  versions: [{ changeNote: null, current: true, number: 1, publishedAt: '2026-10-04T09:00:00.000Z' }],
+  viewer: { canInstall: true, installRefusal: null },
+  worksWithTeam: false,
+}
+export const WRITER_PLAN: AgentInstallPlan = {
+  ...WRITER_DETAIL.needs, counts: writer.counts, modelHint: null, modelTier: null,
+  name: writer.name, teamName: TEAM_NAME, tools: [],
+}
+
 export const LISTINGS: AgentListingSummary[] = [
   REFUND_DESK,
   listing(2, 'Ticket Triage', 'support', 'organization', { role: 'Support coordinator' }),
@@ -79,7 +94,7 @@ export const LISTINGS: AgentListingSummary[] = [
   listing(4, 'Lead Qualifier', 'sales', 'global', { installCount: 4, role: 'Sales development' }),
   listing(5, 'Proposal Writer', 'sales', 'organization', { role: 'Sales writer' }),
   ...engineering,
-  listing(6, 'Release Notes Writer', 'writing', 'team', { counts: NO_COUNTS, role: 'Technical writer' }),
+  writer,
 ]
 
 export const CATEGORY_ORDER: AgentStoreCategory[] = [
@@ -122,7 +137,11 @@ export const REFUND_ITEMS: AgentListingItemSummary[] = [
   item(13, 'schedule', 'Morning refund sweep'),
 ]
 
+export const WRITER_ITEMS = [item(21, 'identity', 'AGENTS.md'), item(22, 'working_rules', 'personality.md')]
+
 export const ITEM_TEXT: Record<string, string> = {
+  [itemId(21)]: '# Release Notes Writer\n\nDescribe each change from a completed ticket.',
+  [itemId(22)]: 'Start with what changed for the reader. Use the labels they see in the app.',
   [itemId(1)]: [
     '# Refund Desk',
     '',
