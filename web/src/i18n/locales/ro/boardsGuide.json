@@ -181,7 +181,7 @@
     ],
     "items": [
       "Ca să puneți un tichet într-un epic, alegeți <strong>Epic</strong> din tichet sau trageți cardul lui peste cardul epicului. Introdu cel puțin două caractere sau un număr de tichet, apoi alege din rezultatele noi.",
-      "Un epic arată <strong>Tichetele din acest epic</strong> și câte dintre ele sunt finalizate. <strong>Adăugați tichet</strong> creează unul nou în interiorul lui; <strong>Adăugați existent…</strong> aduce un tichet deja existent pe panou. Tichetele se încarcă în grupuri de câte 25. Dacă pagina următoare nu se încarcă, încercați din nou la sfârșitul listei.",
+      "Un epic arată <strong>Tichetele din acest epic</strong> și câte dintre ele sunt finalizate. <strong>Adăugați tichet</strong> creează unul nou în interiorul lui; <strong>Adăugați existent…</strong> aduce un tichet deja existent pe panou. Tichetele se încarcă în grupuri de câte 25. Dacă pagina următoare nu se încarcă, încercați din nou la sfârșitul listei. Pentru a muta un tichet în sus sau în jos, folosește săgețile de lângă el sau deschide meniul tichetului pe telefon.",
       "Un epic nu poate fi în interiorul altui epic. Nu poți adăuga tichete la un epic eșuat, anulat sau arhivat."
     ]
   },

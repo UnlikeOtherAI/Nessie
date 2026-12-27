@@ -359,6 +359,8 @@
     "epicChildrenAddExisting": "Add existing…",
     "epicChildrenNoneFree": "Every ticket on this board is already in an epic.",
     "epicChildrenRemove": "Remove from epic",
+    "epicChildrenMoveUp": "Move {{title}} up",
+    "epicChildrenMoveDown": "Move {{title}} down",
     "epicChildrenRemoveNamed": "Remove “{{title}}” from this epic",
     "epicChildrenLoading": "Loading tickets…",
     "epicChildrenLoadError": "Could not load this epic’s tickets.",

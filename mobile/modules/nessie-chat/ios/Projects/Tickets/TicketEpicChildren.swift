@@ -28,13 +28,22 @@ struct TicketEpicChildren: View {
       } else if tickets?.isEmpty == true {
         NessieListRow(ticketsText("taskDialog.epicChildrenEmpty"))
       }
-      ForEach(tickets ?? [], id: \.id) { ticket in
-        NessieListRow(
-          projectsTicketTitle(ticket),
-          subtitle: projectsDetails(ticket["key"].text, projectsStatusLabel(ticket["status"].text),
-                                   projectsTypeName(ticket["type"])),
-          leading: projectsTicketMark(ticket["type"]), accessory: .chevron
-        ) { store.openTicket?(ticket.id, store.projectID) }
+      ForEach(Array((tickets ?? []).enumerated()), id: \.element.id) { index, ticket in
+        HStack(spacing: NessieSpace.s0) {
+          NessieListRow(
+            projectsTicketTitle(ticket),
+            subtitle: projectsDetails(ticket["key"].text, projectsStatusLabel(ticket["status"].text),
+                                      projectsTypeName(ticket["type"])),
+            leading: projectsTicketMark(ticket["type"]), accessory: .chevron
+          ) { store.openTicket?(ticket.id, store.projectID) }
+          if store.editable {
+            let label = ticketsText("taskDialog.epicChildrenActions", ["title": projectsTicketTitle(ticket)])
+            NessieMoreButton(items: menu(ticket, index: index))
+              .accessibilityLabel(label)
+              .padding(.trailing, NessieSpace.s8)
+              .disabled(store.writing || paging == .loading)
+          }
+        }
         .contextMenu {
           if editable {
             Button(ticketsText("taskDialog.epicChildrenRemoveNamed", ["title": projectsTicketTitle(ticket)])) {
@@ -76,6 +85,36 @@ struct TicketEpicChildren: View {
     }
   }
 
+  private func menu(_ ticket: ChatValue, index: Int) -> [NessieMenuItem] {
+    let title = ["title": projectsTicketTitle(ticket)]
+    var items: [NessieMenuItem] = []
+    if !TicketBoardModel.isArchived(epic) {
+      if index > 0 {
+        let label = ticketsText("taskDialog.epicChildrenMoveUp", title)
+        items.append(NessieMenuItem(label, icon: .arrowUp) { move(ticket.id, by: -1) })
+      }
+      if index + 1 < (pages.tickets?.count ?? 0) {
+        let label = ticketsText("taskDialog.epicChildrenMoveDown", title)
+        items.append(NessieMenuItem(label, icon: .arrowDown) { move(ticket.id, by: 1) })
+      }
+    }
+    let remove = ticketsText("taskDialog.epicChildrenRemoveNamed", title)
+    items.append(NessieMenuItem(remove, icon: .linkRemove, destructive: true) {
+      Task { await store.group(ticket.id, under: nil) }
+    })
+    return items
+  }
+
+  private func move(_ id: String, by offset: Int) {
+    guard editable, !TicketBoardModel.isArchived(epic), let pair = pages.move(id, by: offset) else { return }
+    let change = TicketBoardMove.child(pair.taskID, under: epic.id, before: pair.beforeID)
+    Task {
+      _ = await store.write(projectsText("ticketGrouping.failed")) {
+        _ = try await api.get(change.path, "POST", change.body)
+      }
+    }
+  }
+
   private var footer: String? {
     let progress = epic["progress"]
     guard progress != .null else { return nil }
@@ -91,20 +130,30 @@ struct TicketEpicChildren: View {
     }
     failed = false
     paging = .loading
+    // After a move, reload through the last visible page using the new cursors.
+    let depth = cursor == nil ? max(1, pages.loadedPages) : 1
+    var refreshed = pages
+    var after = cursor
     do {
-      var path = "/api/v1/tasks/search?parentTaskId=" + ClientsLink.segment(epic.id)
-        + "&includeArchived=true&limit=25"
-      if let cursor { path += "&cursor=" + ClientsLink.segment(cursor) }
-      let page = try await api.page(path, forceNetwork: true)
-      guard api.isActive, !Task.isCancelled, revision == store.revision else { return }
-      pages.accept(page, after: cursor)
+      for _ in 0..<depth {
+        var path = "/api/v1/tasks/search?parentTaskId=" + ClientsLink.segment(epic.id)
+          + "&includeArchived=true&limit=25"
+        if let after { path += "&cursor=" + ClientsLink.segment(after) }
+        let page = try await api.page(path, forceNetwork: true)
+        guard api.isActive, !Task.isCancelled, revision == store.revision else { return }
+        refreshed.accept(page, after: after)
+        guard let next = refreshed.next, next != after else { break }
+        after = next
+      }
+      pages = refreshed
       paging = pages.next == nil ? .finished : .more
     } catch {
       guard api.isActive, !Task.isCancelled, revision == store.revision else { return }
-      if cursor == nil || projectsAccessLost(error) {
+      if after == nil || projectsAccessLost(error) {
         pages = TicketEpicPages()
         failed = true
       } else {
+        pages = refreshed
         paging = .failed(ticketsText("taskDialog.epicChildrenLoadError"))
       }
     }

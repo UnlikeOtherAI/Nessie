@@ -181,7 +181,7 @@
     ],
     "items": [
       "Da stavite zadatak u epic, odaberite <strong>Epic</strong> u zadatku ili povucite njegovu karticu na karticu epica. Unesite barem dva znaka ili broj tiketa pa odaberite jedan od novih rezultata.",
-      "Epic prikazuje <strong>Zadaci u ovom epicu</strong> i koliko ih je gotovo. <strong>Dodaj zadatak</strong> stvara novi unutar njega; <strong>Dodaj postojeći…</strong> dovodi zadatak koji je već na ploči. Zadaci se učitavaju po 25. Ako se sljedeća stranica ne učita, pokušajte ponovno na kraju popisa.",
+      "Epic prikazuje <strong>Zadaci u ovom epicu</strong> i koliko ih je gotovo. <strong>Dodaj zadatak</strong> stvara novi unutar njega; <strong>Dodaj postojeći…</strong> dovodi zadatak koji je već na ploči. Zadaci se učitavaju po 25. Ako se sljedeća stranica ne učita, pokušajte ponovno na kraju popisa. Za pomicanje zadatka gore ili dolje upotrijebite strelice pokraj njega ili otvorite njegov izbornik na telefonu.",
       "Epic ne može biti unutar drugog epica. Ne možete dodavati zadatke u neuspjeli, otkazani ili arhivirani epic."
     ]
   },

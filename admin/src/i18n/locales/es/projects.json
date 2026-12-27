@@ -359,6 +359,8 @@
     "epicChildrenAddExisting": "Añadir existente…",
     "epicChildrenNoneFree": "Todas las tareas de este tablero ya están en una épica.",
     "epicChildrenRemove": "Quitar de la épica",
+    "epicChildrenMoveUp": "Subir {{title}}",
+    "epicChildrenMoveDown": "Bajar {{title}}",
     "epicChildrenRemoveNamed": "Quitar «{{title}}» de esta épica",
     "epicChildrenLoading": "Cargando tareas…",
     "epicChildrenLoadError": "No se pudieron cargar las tareas de esta épica.",

@@ -181,7 +181,7 @@
     ],
     "items": [
       "Para colocar um ticket num épico, escolha o <strong>Épico</strong> no ticket, ou arraste o seu cartão para o cartão do épico. Introduza pelo menos dois carateres ou o número do pedido e escolha entre os novos resultados.",
-      "Um épico mostra <strong>Tickets neste épico</strong> e quantos estão concluídos. <strong>Adicionar ticket</strong> cria um novo dentro dele; <strong>Adicionar existente…</strong> traz um ticket que já está no quadro. Os tickets são carregados 25 de cada vez. Se a página seguinte não carregar, tente novamente no fim da lista.",
+      "Um épico mostra <strong>Tickets neste épico</strong> e quantos estão concluídos. <strong>Adicionar ticket</strong> cria um novo dentro dele; <strong>Adicionar existente…</strong> traz um ticket que já está no quadro. Os tickets são carregados 25 de cada vez. Se a página seguinte não carregar, tente novamente no fim da lista. Para mover um ticket para cima ou para baixo, use as setas ao lado dele ou abra o respetivo menu no telemóvel.",
       "Um épico não pode estar dentro de outro épico. Não pode adicionar tickets a um épico que falhou, foi cancelado ou foi arquivado."
     ]
   },

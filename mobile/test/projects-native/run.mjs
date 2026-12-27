@@ -129,6 +129,9 @@ function sources() {
     if (!source.includes('TicketBoardModel.isArchived(epic)')) {
       problems.push(`${file}: a closed epic cannot take new or existing tickets`)
     }
+    for (const part of ['epicChildrenMoveUp', 'epicChildrenMoveDown', 'TicketBoardMove.child(', 'loadedPages']) {
+      if (!source.includes(part)) problems.push(`${file}: missing epic ticket reorder support for ${part}`)
+    }
   }
   // The project list separates restore rights from the read-only state of an archive.
   for (const file of [join(ios, 'Projects/ProjectsMenuPage.swift'), join(android, 'projects/ProjectsMenu.kt')]) {

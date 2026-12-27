@@ -359,6 +359,8 @@
     "epicChildrenAddExisting": "Vorhandenes hinzufügen…",
     "epicChildrenNoneFree": "Jedes Ticket auf diesem Board ist bereits in einem Epic.",
     "epicChildrenRemove": "Aus dem Epic entfernen",
+    "epicChildrenMoveUp": "{{title}} nach oben verschieben",
+    "epicChildrenMoveDown": "{{title}} nach unten verschieben",
     "epicChildrenRemoveNamed": "„{{title}}“ aus diesem Epic entfernen",
     "epicChildrenLoading": "Tickets werden geladen…",
     "epicChildrenLoadError": "Die Tickets dieses Epics konnten nicht geladen werden.",

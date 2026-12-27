@@ -181,7 +181,7 @@
     ],
     "items": [
       "Untuk memasukkan tiket ke dalam epik, pilih <strong>Epik</strong> di dalam tiket, atau seret kartunya ke kartu epik. Masukkan setidaknya dua karakter atau nomor tiket, lalu pilih dari hasil yang baru.",
-      "Sebuah epik menampilkan <strong>Tiket dalam epik ini</strong> dan berapa banyak yang sudah selesai. <strong>Tambah tiket</strong> membuat tiket baru di dalamnya; <strong>Tambah yang sudah ada…</strong> memasukkan tiket yang sudah ada di papan. Tiket dimuat 25 sekaligus. Jika halaman berikutnya gagal dimuat, coba lagi di akhir daftar.",
+      "Sebuah epik menampilkan <strong>Tiket dalam epik ini</strong> dan berapa banyak yang sudah selesai. <strong>Tambah tiket</strong> membuat tiket baru di dalamnya; <strong>Tambah yang sudah ada…</strong> memasukkan tiket yang sudah ada di papan. Tiket dimuat 25 sekaligus. Jika halaman berikutnya gagal dimuat, coba lagi di akhir daftar. Untuk memindahkan tiket ke atas atau ke bawah, gunakan panah di sampingnya atau buka menu tiket di ponsel.",
       "Sebuah epik tidak dapat berada di dalam epik lain. Anda tidak dapat menambahkan tiket ke epik yang gagal, dibatalkan, atau diarsipkan."
     ]
   },

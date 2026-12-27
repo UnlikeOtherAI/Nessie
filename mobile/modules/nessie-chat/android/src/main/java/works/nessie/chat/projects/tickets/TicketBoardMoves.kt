@@ -53,8 +53,12 @@ internal data class TicketBoardMove(val path: String, val body: JSONObject) {
             val index = group.children.indexOfFirst { it.id == task.id }.takeIf { it >= 0 } ?: return null
             val next = target(step, index, group.children.size) ?: return null
             val before = group.children.map { it.id }.filter { it != task.id }.getOrNull(next)
-            val body = JSONObject().put("parentTaskId", group.id).put("beforeTaskId", before ?: JSONObject.NULL)
-            return TicketBoardMove("${taskPath(task.id)}/group", body)
+            return child(task.id, group.id, before)
+        }
+
+        fun child(taskId: String, epicId: String, before: String?): TicketBoardMove {
+            val body = JSONObject().put("parentTaskId", epicId).put("beforeTaskId", before ?: JSONObject.NULL)
+            return TicketBoardMove("${taskPath(taskId)}/group", body)
         }
     }
 }

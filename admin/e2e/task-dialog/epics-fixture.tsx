@@ -4,7 +4,8 @@ import { useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import {
-  AddTaskDependenciesBodySchema, TaskDependenciesRecordSchema, parseTicketReference,
+  AddTaskDependenciesBodySchema, GroupTaskBodySchema, GroupTaskResultSchema,
+  TaskDependenciesRecordSchema, compareEpicChildren, parseTicketReference,
   type EpicSummary, type TaskRecord, type TaskTypeSummary,
 } from '@nessie/schemas'
 
@@ -140,6 +141,7 @@ const search = (url: URL) => {
       : !text || (row.title ?? '').toLowerCase().includes(text))
   ))
   const limit = Number(query.get('limit') ?? 50)
+  if (parent && parent !== 'none') found.sort(compareEpicChildren)
   const start = Number(query.get('cursor') ?? 0)
   const page = found.slice(start, start + limit)
   const more = start + limit < found.length
@@ -205,9 +207,32 @@ const get = async (path: string) => {
   return []
 }
 
+let refuseMove = params.get('reorder') === 'retry'
+const reorder = (taskId: string, body: unknown) => {
+  const { parentTaskId, beforeTaskId } = GroupTaskBodySchema.parse(body)
+  const siblings = tickets.filter(row => row.parentTaskId === parentTaskId).sort(compareEpicChildren)
+  const ids = siblings.map(row => String(row.id)).filter(id => id !== taskId)
+  const before = beforeTaskId ? ids.indexOf(beforeTaskId) : ids.length
+  if (parentTaskId !== EPIC || before < 0 || siblings.length === ids.length) {
+    throw new Error('Unexpected epic reorder')
+  }
+  if (refuseMove) {
+    refuseMove = false
+    throw new ApiClientError('The group changed', 'GROUP_CHANGED', 409)
+  }
+  ids.splice(before, 0, taskId)
+  // Keep the array that assigns stable ticket numbers in place. Search sorts by parent position.
+  tickets = tickets.map(row => row.parentTaskId === parentTaskId ? { ...row, parentPosition: ids.indexOf(row.id) } : row)
+  return GroupTaskResultSchema.parse({
+    taskId, parentTaskId, previousParentTaskId: parentTaskId, projectId: PROJECT, promotedTaskId: null,
+  })
+}
+
 const write = async (method: string, path: string, body?: Record<string, unknown>) => {
   calls.push({ body, method, path })
   const route = new URL(path, location.origin).pathname
+  const grouped = /^\/api\/v1\/tasks\/([^/]+)\/group$/.exec(route)
+  if (method === 'POST' && grouped) return reorder(grouped[1]!, body)
   const dependency = /^\/api\/v1\/tasks\/([^/]+)\/dependencies(?:\/([^/]+))?$/.exec(route)
   if (dependency) {
     const taskId = dependency[1]!

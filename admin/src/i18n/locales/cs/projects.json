@@ -360,6 +360,8 @@
     "epicChildrenAddExisting": "Přidat existující…",
     "epicChildrenNoneFree": "Každý úkol na této tabuli už je v nějakém epicu.",
     "epicChildrenRemove": "Odebrat z epicu",
+    "epicChildrenMoveUp": "Posunout {{title}} nahoru",
+    "epicChildrenMoveDown": "Posunout {{title}} dolů",
     "epicChildrenRemoveNamed": "Odebrat „{{title}}“ z tohoto epicu",
     "epicChildrenLoading": "Načítání úkolů…",
     "epicChildrenLoadError": "Úkoly tohoto epicu se nepodařilo načíst.",
