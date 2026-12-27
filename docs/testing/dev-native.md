@@ -53,6 +53,12 @@ The web equivalent is `node admin/e2e/t3-session-surface/run-local.mjs`.
 It checks both viewport widths, overlapping pages, the reading position,
 and retry after a failed page.
 
+The companion journey in `admin/e2e/t3-session-surface/run.mjs` drops one
+message response, reloads the page and retries. Both submissions must carry
+the same id and text. Check the receipt for that id. An accepted receipt
+with `input_queued` says “Studio Mac queued the message.” Reloading an
+unknown outcome must leave Send disabled and make no further submission.
+
 ### Ticket and machine checks
 
 The Dev fixture answers over one loopback origin with the web suite's mock
