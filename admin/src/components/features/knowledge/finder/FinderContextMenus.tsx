@@ -4,7 +4,7 @@ import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import { useArchiveKnowledgeSpace, type KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
+import { useArchiveKnowledgeSpace, useKnowledgePageLookup, type KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import { useReindexPage, useRenamePage } from '../../../../facades/knowledge/finder-hooks'
 import { openFinderMenuTarget } from './openFinderMenuTarget'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
@@ -15,13 +15,12 @@ import { FormError } from '../../../shared/FormActions'
 import { useContextMenu } from '../../../overlays/useContextMenu'
 import type { SidebarMenuAction } from '../../../shared/sidebar-menu/model'
 import { knowledgeKeys } from '../../../../facades/knowledge/keys'
-import { projectSettingsPath } from '../../../../navigation/project-sections'
 import { useKnowledge } from '../KnowledgeProvider'
 import { useOpenDocument } from '../useOpenDocument'
-import { AccessReadoutDialog } from './AccessReadoutDialog'
+import { FinderSharingDialog } from './FinderSharingDialog'
 import { useFinderDocumentTrigger } from './FinderDocumentTrigger'
+import type { FinderVirtualRow } from './FinderVirtualColumn'
 import { GetInfoDialog } from './GetInfoDialog'
-import { ShareDialog } from './ShareDialog'
 import { useRemovePageShare } from './share-hooks'
 import { buildFinderMenu, finderMenuLabel } from './finder-menu'
 import type { FinderMenuHandlers } from './finder-menu'
@@ -48,6 +47,7 @@ import {
   finderSharingDialog,
   finderTargetAccessSummary,
   resolveFinderSpaceTarget,
+  sharingDialogForInfo,
 } from './finder-menu-context'
 export type {
   FinderMenuActiveTarget, FinderMenuColumnRef, FinderMenuRowRef,
@@ -82,6 +82,7 @@ export const useFinderMenus = ({
   const openDocument = useOpenDocument()
   const menu = useContextMenu()
   const rename = useRenamePage()
+  const lookup = useKnowledgePageLookup()
   const reindex = useReindexPage()
   const removeShare = useRemovePageShare()
   const archiveSpace = useArchiveKnowledgeSpace()
@@ -139,6 +140,10 @@ export const useFinderMenus = ({
   const menuTarget = useMemo(() => finderMenuTargetFor(active), [active])
 
   const openSharingFor = useCallback((target: FinderMenuActiveTarget | null) => {
+    if (target?.kind === 'virtual' && !target.row.access) {
+      setDialog({ kind: 'lookup-sharing', pageId: target.row.id })
+      return
+    }
     const targetSpace = resolveFinderSpaceTarget(target, space, ownPersonal)
     const access = finderTargetAccessSummary(target, space, ownPersonal)
     if (!access) return
@@ -151,6 +156,14 @@ export const useFinderMenus = ({
       projectName: target?.kind === 'virtual' ? target.row.home.projectName : targetSpace?.name,
       spaceId: target?.kind === 'virtual' ? target.row.home.spaceId : targetSpace?.spaceId }))
   }, [ownPersonal, space])
+
+  const leaveShare = useCallback((pageId: string) => {
+    if (!me?.user.id || removeShare.isPending) return
+    removeShare.mutate({ granteeUserId: me.user.id, pageId }, {
+      onError: failed(t('couldNotRemoveThat')),
+      onSuccess: () => void queryClient.invalidateQueries({ queryKey: knowledgeKeys.root, exact: true }),
+    })
+  }, [failed, me?.user.id, queryClient, removeShare, t])
 
   const openFolderTicket = useCallback((taskId: string, projectId: string) => {
     setDialog(null)
@@ -256,12 +269,7 @@ export const useFinderMenus = ({
         setDialog({ kind: 'delete-space', spaceId: rootRow.space.spaceId, name: rootRow.space.name })
       },
       removeShare: () => {
-        if (virtualRow && me?.user.id) {
-          removeShare.mutate(
-            { granteeUserId: me.user.id, pageId: virtualRow.id },
-            { onError: failed(t('couldNotRemoveThat')) },
-          )
-        }
+        if (virtualRow?.access) leaveShare(virtualRow.id)
       },
       rename: () => {
         if (rootRow?.kind === 'space' && rootRow.role === 'shared' && rootRow.space.canWrite) {
@@ -277,11 +285,9 @@ export const useFinderMenus = ({
       sharing: () => openSharingFor(target),
       showInFolder: () => {
         if (!virtualRow) return
-        const folder = virtualRow.home.parentPath.at(-1)?.id ?? ''
-        void navigate(
-          `/knowledge-base/spaces/${encodeURIComponent(virtualRow.home.spaceId)}`
-          + (folder ? `?folder=${encodeURIComponent(folder)}` : ''),
-        )
+        const folder = virtualRow.home.parentPath.at(-1)?.id
+        if (folder) knowledge.openPageDeepLink({ pageId: folder, spaceId: virtualRow.home.spaceId })
+        else if (!virtualRow.access) void navigate(`/knowledge-base/spaces/${encodeURIComponent(virtualRow.home.spaceId)}`)
       },
       spaceSettings: () => {
         if (rootRow?.kind === 'space') knowledge.openSpaceSettings({ spaceId: rootRow.space.spaceId })
@@ -292,6 +298,9 @@ export const useFinderMenus = ({
       // shortest honest route to it rather than a second uploader here.
       uploadVersion: () => {
         if (first) knowledge.openPagePath([...knowledge.pagePath, first.id])
+        else if (virtualRow?.access === 'edit') {
+          knowledge.openPageDeepLink({ pageId: virtualRow.id, spaceId: virtualRow.home.spaceId })
+        }
       },
       versionHistory: () => {
         const id = first?.id ?? virtualRow?.id
@@ -300,12 +309,12 @@ export const useFinderMenus = ({
       ...documentTriggerFor(first),
     }
   }, [
-    archiveSpace, documentTriggerFor, failed, knowledge, me?.user.id, navigate, onConvertToSpreadsheet,
+    archiveSpace, documentTriggerFor, failed, knowledge, leaveShare, navigate, onConvertToSpreadsheet,
     onCreateRootFolder, onCreateWebsite, onCreateWireframe, onCreateSpreadsheet, onImportSpreadsheet, onNewFolderIn,
     onOpenArchive,
     onCreateTable, onOpenRoot, onRefresh, onUploadFiles,
     openDocument, openFolderTicket, openSharingFor, ownPersonal, pushToast, t,
-    queryClient, reindex, removeShare, renderMoveTo, space, onUnarchive, pageActions,
+    queryClient, reindex, renderMoveTo, space, onUnarchive, pageActions,
   ])
 
   const items = useMemo(() => (menuTarget
@@ -316,26 +325,34 @@ export const useFinderMenus = ({
         canCreateDocumentTriggers: offersDocumentTrigger,
         canManageAccess: space?.canManageAccess ?? false,
         canShare: ownPersonal,
-        canWrite: space?.canWrite ?? false,
+        canWrite: active?.kind !== 'virtual' && Boolean(space?.canWrite),
       },
       handlers: handlersForTarget(active),
       target: menuTarget,
     })
     : []), [active, handlersForTarget, menuTarget, offersDocumentTrigger, ownPersonal, space])
 
-  const renameProps = useCallback((page: KnowledgePageRecord): FinderRowRename | undefined => {
-    const { id: pageId, revision, spaceId } = page
+  const renameProps = useCallback((page: KnowledgePageRecord | FinderVirtualRow): FinderRowRename | undefined => {
+    const { id: pageId } = page
     if (renamingId !== pageId) return undefined
     const close = () => setRenamingId(current => current === pageId ? null : current)
     return {
       onCancel: close,
       onSubmit: async (title) => {
+        // Shared rows carry a grant but no revision. Check the exact page,
+        // never an open folder's selection, before sending a guarded rename.
+        const base = 'home' in page ? await lookup.mutateAsync(pageId) : page
+        if ('home' in page && (!base || base.id !== pageId || base.title !== page.title
+          || base.spaceId !== page.home.spaceId || base.publishedReadOnly || base.revision === undefined)) {
+          throw new Error('Shared document changed before rename')
+        }
+        const { revision, spaceId } = base
         await rename.mutateAsync({ pageId, revision, spaceId, title })
         close()
       },
       pending: rename.isPending,
     }
-  }, [rename, renamingId])
+  }, [lookup, rename, renamingId])
 
   const targetFor = useCallback((input: FinderMenuRowRef): FinderMenuActiveTarget => {
     const row = asRowRef(input)
@@ -366,6 +383,17 @@ export const useFinderMenus = ({
         event.preventDefault()
         knowledge.openSpaceSettings({ spaceId, focusName: true })
       } } }
+    }
+    if (row.kind === 'virtual' && row.row.access === 'edit') {
+      return {
+        gestures: { ...gestures, onKeyDown: event => {
+          gestures.onKeyDown?.(event)
+          if (event.defaultPrevented || event.key !== 'F2') return
+          event.preventDefault()
+          setRenamingId(row.row.id)
+        } },
+        rename: renameProps(row.row),
+      }
     }
     if (row.kind !== 'page') return { gestures }
     return {
@@ -433,36 +461,11 @@ export const useFinderMenus = ({
           onClose={() => setDialog(null)}
           onRetryIndexing={dialog.pageId ? () => reindex.mutate(dialog.pageId as string, { onError: failed(t('couldNotStartIndexing')) }) : undefined}
           onOpenTicket={openFolderTicket}
-          onSharing={(info) => setDialog(finderSharingDialog({
-            access: info.access, projectName: info.home.projectName, spaceId: info.home.spaceId,
-            page: info.target === 'page' && info.kind !== 'space'
-              ? { id: info.id, kind: info.kind, title: info.title } : undefined,
-          }))} open target={dialog.target} />
+          onSharing={(info) => setDialog(sharingDialogForInfo(info))} open target={dialog.target} />
       ) : null}
-      {dialog?.kind === 'share' ? (
-        <ShareDialog onClose={() => setDialog(null)} open pageId={dialog.pageId}
-          spaceId={dialog.spaceId} subjectKind={dialog.subjectKind} title={dialog.title} />
-      ) : null}
-      {dialog?.kind === 'readout' ? (
-        <AccessReadoutDialog access={dialog.access} onClose={() => setDialog(null)}
-          onOpenAgent={() => {
-            if (dialog.access.mode !== 'agent') return
-            setDialog(null)
-            void navigate(`/admin/agents/${dialog.access.agentId}`)
-          }}
-          onOpenProjectMembers={() => {
-            if (dialog.access.mode !== 'project') return
-            setDialog(null)
-            void navigate(projectSettingsPath(dialog.access.projectId, 'people'))
-          }}
-          onRemoveShare={dialog.pageId && me?.user.id ? () => {
-            removeShare.mutate({ granteeUserId: me.user.id, pageId: dialog.pageId as string }, { onError: failed(t('couldNotRemoveThat')) })
-            setDialog(null)
-          } : undefined}
-          onSpaceSettings={space && space.id === dialog.spaceId && (space.canWrite || space.canManageAccess)
-            ? () => { setDialog(null); knowledge.openSpaceSettings({ spaceId: space.id }) } : undefined}
-          open pageId={dialog.pageId ?? undefined} projectName={dialog.projectName}
-          subjectKind={dialog.subjectKind} title={dialog.title} />
+      {dialog?.kind === 'share' || dialog?.kind === 'readout' || dialog?.kind === 'lookup-sharing' ? (
+        <FinderSharingDialog target={dialog} onClose={() => setDialog(null)}
+          onLeave={me?.user.id && !removeShare.isPending ? leaveShare : undefined} />
       ) : null}
       {dialog?.kind === 'delete-space' ? (
         <ConfirmDialog open destructive pending={archiveSpace.isPending}

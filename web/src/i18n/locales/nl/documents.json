@@ -62,7 +62,7 @@
       "title": "Laatste, Gedeeld met mij, Mijn documenten, Tabellen, Agents en ruimten",
       "items": [
         "<strong>Laatste</strong> — wat jij en je team het meest recent hebben bewerkt, het nieuwste eerst.",
-        "<strong>Gedeeld met mij</strong> — documenten die anderen rechtstreeks met jou hebben gedeeld. Het getal ernaast telt ze.",
+        "<strong>Gedeeld met mij</strong> — documenten die anderen rechtstreeks met jou hebben gedeeld. Het getal ernaast telt ze. Klik in Laatste en Gedeeld met mij met de rechtermuisknop op een item of houd het ingedrukt. Zo zie je de beschikbare acties en kun je de versiegeschiedenis bekijken zonder de lijst te verlaten.",
         "<strong>Mijn documenten</strong> — je eigen documenten. Alleen jij ziet ze, en iedereen met wie je ze deelt.",
         "<strong>Tabellen</strong> — de lijsten van je team met een kolom voor elk gegeven, apart van de mappen bewaard. Zie <tables>tabellen</tables>.",
         "<strong>Projecten</strong> — één map voor elk project waarin je zit. Iedereen in het project ziet hem. Eigenaren en beheerders van de organisatie kunnen ook projectmappen in het geselecteerde team lezen zonder lid te worden van het project.",

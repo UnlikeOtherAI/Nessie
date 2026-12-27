@@ -180,15 +180,13 @@ wave, closing the audit's worst offender). "Retry indexing" as 2.2.
 
 ### 2.4 A virtual row (Latest, Shared with me)
 
-Same as the row's kind above, with two changes: **"Show in folder"** replaces
-"Open in editor"/"New folder inside" as the second item — it navigates to
-`/knowledge-base/spaces/${home.spaceId}?folder=${parentPath.at(-1)?.id ?? ''}`
-and selects the row there (`?pageId=` intent is not used, because that opens
-the document; a `?select=` state param is not added either — the Finder
-selects the row by id after the column loads, from a one-shot ref, so the
-URL stays an address). **New folder inside** is absent (it needs a position
-in a folder); **Move to…** stays, acting on the row's real home (a foreign
-target becomes a transfer — [transfer.md](transfer.md) §1).
+**Show in folder** opens the last readable parent from the row's home.
+A direct grant with no visible ancestors omits that action. It never points
+into the owner's private space. A top-level Latest item opens its own space.
+**Share** in Latest resolves the exact page's access before opening the grant
+form or readout. The menu uses the listing's access and never inherits write
+permission from a different open folder. Opening an item leads to its editor
+when permitted. Folder creation and Move belong in its owning folder.
 
 In Shared with me a row the viewer does not own is shaped by its `access`:
 
@@ -197,9 +195,8 @@ In Shared with me a row the viewer does not own is shaped by its `access`:
 | Open, Download, Get Info, Sharing… (the §4.5 read-out), Version history, Copy link | yes | yes |
 | Edit (document) / Upload new version… (file) | — | yes |
 | Rename | — | yes |
-| New folder inside / New document inside (a shared **folder**) | — | yes |
 | Publish, Move to…, Delete… | — | — (owner only) |
-| Remove from Shared with me (destructive) → `DELETE /shares/:pageId/:me`, confirm "Remove “{title}” from Shared with me? {Sharer} can share it again." / "Remove" | yes | yes |
+| Remove from Shared with me → `DELETE /pages/:pageId/shares/:me` immediately, refreshing the listing and count on success | yes | yes |
 
 The row's subtitle in Shared with me reads "{Sharer} · Can view" or
 "{Sharer} · Can edit".

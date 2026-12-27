@@ -5,6 +5,7 @@ import { downloadAuthedPath } from '../../../lib/uploads'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { actorKindWord, useActorNames } from '../../shared/ActorName'
 import { Dialog } from '../../shared/Dialog'
+import { QueryState } from '../../shared/QueryState'
 import { Icon } from '../../primitives/icons/Icon'
 import { useSiteAgentDrawer } from '../../../providers/site-agent-context'
 import { useKnowledge } from './KnowledgeProvider'
@@ -22,10 +23,21 @@ export const KnowledgeHistoryDialog = () => {
     closeHistory, editor, historyPageId, pageById, restorePending, restoreVersion, selectedSpace,
   } = useKnowledge()
   const fullPage = useKnowledgePage(historyPageId)
-  const page = historyPageId ? pageById(historyPageId) : undefined
-  if (!page || (editor && selectedSpace?.canWrite)) return null
-  const displayedPage = fullPage.data?.id === page.id ? fullPage.data : page
-  const revision = displayedPage.revision
+  if (!historyPageId || (editor && selectedSpace?.canWrite)) return null
+  const listed = pageById(historyPageId)
+  const page = fullPage.data?.id === historyPageId && !fullPage.isError ? fullPage.data : listed
+  // Latest and Shared with me don't populate the open folder's page map.
+  if (!page) return (
+    <Dialog onClose={closeHistory} open title={tKnowledge('versionHistory')}>
+      <QueryState errorLabel={tKnowledge('versionHistoryFailed')} loadingLabel={tCommon('loading')}
+        query={{ isLoading: fullPage.isPending, isError: !fullPage.isPending, refetch: fullPage.refetch }}>
+        {() => null}
+      </QueryState>
+    </Dialog>
+  )
+  const revision = page.revision
+  const canRestore = selectedSpace?.id === page.spaceId && selectedSpace.canWrite === true
+    && !page.publishedReadOnly && revision !== undefined
   return (
     <Dialog
       description={page.title}
@@ -43,13 +55,13 @@ export const KnowledgeHistoryDialog = () => {
       <KnowledgeVersions pageId={page.id}>
         {(versions) => <VersionHistory
           authorLabel={(version) => formatVersionAuthor(version, resolveActor, (type) => actorKindWord(type, tCommon))}
-          canRestore={selectedSpace?.canWrite === true && revision !== undefined}
+          canRestore={canRestore}
           onDownload={(version) => downloadAuthedPath(
             versionDownloadPath(page.id, version.id, version.draftRevision), page.title, token)}
           onRestore={(versionId) => {
-            if (revision !== undefined) restoreVersion({ pageId: page.id, versionId, revision })
+            if (canRestore) restoreVersion({ pageId: page.id, versionId, revision })
           }}
-          page={displayedPage}
+          page={page}
           pending={restorePending}
           versions={versions}
         />}

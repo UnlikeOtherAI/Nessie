@@ -110,6 +110,7 @@ export type FinderMoveToRequest = {
 
 export type FinderDialogState =
   | { kind: 'delete-space'; spaceId: string; name: string }
+  | { kind: 'lookup-sharing'; pageId: string }
   | {
       kind: 'info'
       target: GetInfoTarget

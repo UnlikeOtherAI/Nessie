@@ -1,9 +1,11 @@
+import { useTranslation } from 'react-i18next'
 import { FinderVirtualHost, type FinderVirtualRow } from './FinderVirtualColumn'
 import type { FinderSelection, FinderSelectionEvent } from './finder-selection'
 
 type FinderTreeVirtualDetailProps = {
   dispatch: (event: FinderSelectionEvent) => void
   kind: 'latest' | 'shared-with-me'
+  menus: Parameters<typeof FinderVirtualHost>[0]['menus']
   openDocument: (page: { id: string; spaceId: string; title: string }, inPlace: () => void) => void
   openPageDeepLink: (input: { pageId: string; spaceId: string }) => void
   query: {
@@ -21,6 +23,7 @@ type FinderTreeVirtualDetailProps = {
 export const FinderTreeVirtualDetail = ({
   dispatch,
   kind,
+  menus,
   openDocument,
   openPageDeepLink,
   query,
@@ -37,6 +40,7 @@ export const FinderTreeVirtualDetail = ({
       columnKey={`virtual:${kind}`}
       dispatch={dispatch}
       kind={kind}
+      menus={menus}
       onOpen={(row) => {
         const inPlace = () => openPageDeepLink({ pageId: row.id, spaceId: row.home.spaceId })
         if (row.kind === 'folder') return inPlace()
@@ -49,4 +53,3 @@ export const FinderTreeVirtualDetail = ({
   </div>
   )
 }
-import { useTranslation } from 'react-i18next'

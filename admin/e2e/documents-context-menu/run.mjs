@@ -11,6 +11,7 @@ import { checkSpaceSettings } from './space-settings.mjs'
 import { checkSpaceProject } from './space-project.mjs'
 import { checkSpaceDeletion } from './space-deletion.mjs'
 import { checkRootMenus } from './root-menus.mjs'
+import { checkLatestMenu, checkReceivedMenu } from './virtual-menus.mjs'
 import { installDocumentFixtures, spaceId, folderId, nestedId, plainId, htmlId, projectId }
   from '../document-reader/fixtures.mjs'
 
@@ -93,7 +94,7 @@ const installWorld = async (context, { projectDocuments = false } = {}) => {
   await context.route(`**/api/v1/knowledge/pages/${plainId}/public-link`, route =>
     route.fulfill({ json: { data: { link: null, canManage: true, blockedBy: null } } }))
   await context.route(`**/api/v1/knowledge/pages/${plainId}/shares`, route => route.fulfill({ json: { data: [] } }))
-  return { deletes, moves }
+  return { deletes, moves, pages }
 }
 
 const rowMenu = async (page, scope, name) => {
@@ -170,6 +171,8 @@ try {
   for (const width of (onlyWidth ? [Number(onlyWidth)] : [1280, 390])) {
     await checkRootMenus(browser, ADMIN_URL, width, 'columns')
     if (width === 1280) await checkRootMenus(browser, ADMIN_URL, width, 'list')
+    await checkReceivedMenu(browser, ADMIN_URL, width)
+    if (width === 1280) await checkLatestMenu(browser, ADMIN_URL, installWorld)
     const shot = (name) => resolve(output, `${width}-${name}.png`)
     const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390 })
     const { deletes, moves } = await installWorld(context)

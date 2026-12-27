@@ -10,6 +10,7 @@ import { isArchiveFilename } from '../../../shared/file-icons'
 import { ArchiveContentsDialog } from '../ArchiveContentsDialog'
 import { useOpenDocument } from '../useOpenDocument'
 import type { FinderVirtualRow } from './FinderVirtualColumn'
+import { canExtractVirtualArchive } from './finder-menu-target'
 import type { FinderFolderLevel } from './FinderFolderColumn'
 import type { FinderSelectionEvent } from './finder-selection'
 
@@ -55,8 +56,7 @@ export const useFinderPageOpening = (canWrite: boolean,
   }, [dispatch, navigation, openFileOrDocument])
   const openVirtualArchive = useCallback((row: FinderVirtualRow): boolean => {
     if (row.kind !== 'file' || !isArchiveFilename(row.title)) return false
-    openArchive(row.id, row.home.spaceId, row.title,
-      row.access === undefined ? canWrite : row.access === 'edit')
+    openArchive(row.id, row.home.spaceId, row.title, canExtractVirtualArchive(row, canWrite))
     return true
   }, [canWrite, openArchive])
   const unarchiveById = useCallback((pageId: string, title: string) => {

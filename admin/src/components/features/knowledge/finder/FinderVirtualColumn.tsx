@@ -15,6 +15,7 @@ import { knowledgeIconForFamily } from '../knowledge-icons'
 import { FinderRow } from './FinderRow'
 import type {
   FinderBackgroundMenuProps,
+  FinderMenus,
   FinderRowMenuProps,
 } from './FinderContextMenus'
 import { familyForRow, finderFamilyLabel } from './finder-sort'
@@ -173,33 +174,31 @@ type VirtualQuery = {
 }
 
 type FinderVirtualHostProps = {
-  backgroundProps?: FinderBackgroundMenuProps
+  menus: Pick<FinderMenus, 'backgroundProps' | 'rowProps'>
   columnKey: string
   dispatch: (event: FinderSelectionEvent) => void
   kind: 'latest' | 'shared-with-me'
   onOpen: (row: FinderVirtualRow) => void
   query: VirtualQuery
   rows: FinderVirtualRow[]
-  rowProps?: (row: FinderVirtualRow) => FinderRowMenuProps
   selection: FinderSelection
 }
 
 /** The virtual column's wiring: the paging, the selection and the empty line. */
 export const FinderVirtualHost = ({
-  backgroundProps,
+  menus,
   columnKey,
   dispatch,
   kind,
   onOpen,
   query,
   rows,
-  rowProps,
   selection,
 }: FinderVirtualHostProps) => {
   const { t } = useTranslation('knowledgeFinder')
   return (
   <FinderVirtualColumn
-    backgroundProps={backgroundProps}
+    backgroundProps={menus.backgroundProps({ kind: 'virtual' })}
     columnActive={selection.columnKey === columnKey}
     emptyLabel={kind === 'latest' ? t('emptyLatest') : t('emptyShared')}
     hasMore={Boolean(query.hasNextPage)}
@@ -214,7 +213,7 @@ export const FinderVirtualHost = ({
       type: 'click',
     })}
     query={{ isError: query.isError, isLoading: query.isLoading, refetch: query.refetch }}
-    rowProps={rowProps}
+    rowProps={row => menus.rowProps({ kind: 'virtual', row })}
     rows={rows}
     selectedIds={selection.columnKey === columnKey ? selection.ids : []}
   />
