@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Ticket forms show custom fields after creation",
+  "changes": [
+    "New tickets no longer ask for custom field values or a starting column that would be discarded. Open a saved ticket to fill in its custom fields or move it to another column."
+  ]
+}

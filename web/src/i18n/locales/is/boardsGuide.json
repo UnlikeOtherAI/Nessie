@@ -89,8 +89,8 @@
     "title": "Búðu til verkmiða",
     "steps": [
       "Á borðinu velurðu <strong>Nýtt verkefni</strong>. Annars staðar notarðu <strong>Búa til nýtt</strong> → <strong>Verkmiði</strong> og velur verkefni og borð.",
-      "Skrifaðu <strong>Titil</strong>. Allt annað er valfrjálst: <strong>Útdráttur</strong>, <strong>Lýsing</strong> (límdu eða dragðu myndir inn í hana), <strong>Gerð</strong>, <strong>Yfirflokkur</strong>, <strong>Forgangur</strong>, <strong>Úthlutun</strong>, <strong>Skilafrestur</strong>, <strong>Merkimiðar</strong> og sérsniðnir reitir.",
-      "Veldu <strong>Búa til verkefni</strong>. Verkmiðinn birtist í fyrsta dálki borðsins."
+      "Skrifaðu <strong>Titil</strong>. Allt annað er valfrjálst: <strong>Útdráttur</strong>, <strong>Lýsing</strong> (límdu eða dragðu myndir inn í hana), <strong>Gerð</strong>, <strong>Yfirflokkur</strong>, <strong>Forgangur</strong>, <strong>Úthlutun</strong>, <strong>Skilafrestur</strong> og <strong>Merkimiðar</strong>.",
+      "Veldu <strong>Búa til verkefni</strong>. Verkmiðinn birtist í fyrsta dálki borðsins. Opnaðu verkmiðann til að fylla út sérsniðna reiti eða færa hann í annan dálk."
     ],
     "after": [
       "Ef þú lokar glugganum áður en verkmiðinn er búinn til er drögunum haldið fyrir næst."

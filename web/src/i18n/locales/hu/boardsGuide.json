@@ -89,8 +89,8 @@
     "title": "Jegy létrehozása",
     "steps": [
       "A táblán válassza az <strong>Új feladat</strong> lehetőséget. Máshonnan az <strong>Új létrehozása</strong> → <strong>Jegy</strong> menüpontot használja, és válassza ki a projektet és a táblát.",
-      "Írjon <strong>Címet</strong>. Minden más opcionális: egy <strong>Kivonat</strong>, egy <strong>Leírás</strong> (képeket illeszthet vagy húzhat bele), a <strong>Típus</strong>, az <strong>Epic</strong>, a <strong>Prioritás</strong>, a <strong>Felelős</strong>, a <strong>Határidő</strong>, a <strong>Címkék</strong> és az egyéni mezők.",
-      "Válassza a <strong>Feladat létrehozása</strong> lehetőséget. A jegy a tábla első oszlopában jelenik meg."
+      "Írjon <strong>Címet</strong>. Minden más opcionális: egy <strong>Kivonat</strong>, egy <strong>Leírás</strong> (képeket illeszthet vagy húzhat bele), a <strong>Típus</strong>, az <strong>Epic</strong>, a <strong>Prioritás</strong>, a <strong>Felelős</strong>, a <strong>Határidő</strong> és a <strong>Címkék</strong>.",
+      "Válassza a <strong>Feladat létrehozása</strong> lehetőséget. A jegy a tábla első oszlopában jelenik meg. Nyissa meg a jegyet, ha ki szeretné tölteni az egyéni mezőket, vagy át szeretné helyezni a jegyet egy másik oszlopba."
     ],
     "after": [
       "Ha a jegy létrehozása előtt bezárja a párbeszédablakot, a piszkozata megmarad a következő alkalomra."

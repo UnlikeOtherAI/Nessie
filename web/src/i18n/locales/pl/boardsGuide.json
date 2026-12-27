@@ -89,8 +89,8 @@
     "title": "Utwórz zgłoszenie",
     "steps": [
       "Na tablicy wybierz <strong>Nowe zadanie</strong>. Z innego miejsca użyj <strong>Utwórz nowe</strong> → <strong>Zgłoszenie</strong> i wybierz projekt oraz tablicę.",
-      "Wpisz <strong>Tytuł</strong>. Wszystko inne jest opcjonalne: <strong>Streszczenie</strong>, <strong>Opis</strong> (możesz wkleić lub przeciągnąć do niego obrazy), <strong>Typ</strong>, <strong>Epik</strong>, <strong>Priorytet</strong>, <strong>Osoba przypisana</strong>, <strong>Termin</strong>, <strong>Etykiety</strong> i wszelkie pola niestandardowe.",
-      "Wybierz <strong>Utwórz zadanie</strong>. Zgłoszenie pojawi się w pierwszej kolumnie tablicy."
+      "Wpisz <strong>Tytuł</strong>. Wszystko inne jest opcjonalne: <strong>Streszczenie</strong>, <strong>Opis</strong> (możesz wkleić lub przeciągnąć do niego obrazy), <strong>Typ</strong>, <strong>Epik</strong>, <strong>Priorytet</strong>, <strong>Osoba przypisana</strong>, <strong>Termin</strong> i <strong>Etykiety</strong>.",
+      "Wybierz <strong>Utwórz zadanie</strong>. Zgłoszenie pojawi się w pierwszej kolumnie tablicy. Otwórz zgłoszenie, aby wypełnić pola niestandardowe lub przenieść je do innej kolumny."
     ],
     "after": [
       "Jeśli zamkniesz okno przed utworzeniem zgłoszenia, szkic zostanie zachowany na następny raz."

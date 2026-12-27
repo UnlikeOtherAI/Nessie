@@ -89,8 +89,8 @@
     "title": "Vytvořte úkol",
     "steps": [
       "Na nástěnce zvolte <strong>Nový úkol</strong>. Odjinud použijte <strong>Vytvořit nové</strong> → <strong>Úkol</strong> a vyberte projekt a nástěnku.",
-      "Napište <strong>Název</strong>. Vše ostatní je volitelné: <strong>Výňatek</strong>, <strong>Popis</strong> (do něj můžete vložit nebo přetáhnout obrázky), <strong>Typ</strong>, <strong>Epic</strong>, <strong>Prioritu</strong>, <strong>Přiřazeno</strong>, <strong>Termín</strong>, <strong>Štítky</strong> a případná vlastní pole.",
-      "Zvolte <strong>Vytvořit úkol</strong>. Úkol se objeví v prvním sloupci nástěnky."
+      "Napište <strong>Název</strong>. Vše ostatní je volitelné: <strong>Výňatek</strong>, <strong>Popis</strong> (do něj můžete vložit nebo přetáhnout obrázky), <strong>Typ</strong>, <strong>Epic</strong>, <strong>Prioritu</strong>, <strong>Přiřazeno</strong>, <strong>Termín</strong> a <strong>Štítky</strong>.",
+      "Zvolte <strong>Vytvořit úkol</strong>. Úkol se objeví v prvním sloupci nástěnky. Otevřete úkol a vyplňte vlastní pole nebo ho přesuňte do jiného sloupce."
     ],
     "after": [
       "Pokud dialog zavřete dřív, než úkol vytvoříte, váš koncept se uchová pro příště."

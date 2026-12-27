@@ -89,8 +89,8 @@
     "title": "Opprett en sak",
     "steps": [
       "På tavlen velger du <strong>Ny oppgave</strong>. Fra et annet sted bruker du <strong>Opprett ny</strong> → <strong>Sak</strong> og velger prosjektet og tavlen.",
-      "Skriv en <strong>Tittel</strong>. Alt annet er valgfritt: en <strong>Ingress</strong>, en <strong>Beskrivelse</strong> (lim inn eller dra bilder inn i den), <strong>Type</strong>, <strong>Epic</strong>, <strong>Prioritet</strong>, <strong>Ansvarlig</strong>, <strong>Frist</strong>, <strong>Etiketter</strong> og eventuelle egendefinerte felt.",
-      "Velg <strong>Opprett oppgave</strong>. Saken vises i tavlens første kolonne."
+      "Skriv en <strong>Tittel</strong>. Alt annet er valgfritt: en <strong>Ingress</strong>, en <strong>Beskrivelse</strong> (lim inn eller dra bilder inn i den), <strong>Type</strong>, <strong>Epic</strong>, <strong>Prioritet</strong>, <strong>Ansvarlig</strong>, <strong>Frist</strong> og <strong>Etiketter</strong>.",
+      "Velg <strong>Opprett oppgave</strong>. Saken vises i tavlens første kolonne. Åpne saken for å fylle ut egendefinerte felt eller flytte saken til en annen kolonne."
     ],
     "after": [
       "Hvis du lukker dialogen før du oppretter saken, lagres utkastet ditt til neste gang."

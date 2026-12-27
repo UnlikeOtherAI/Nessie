@@ -154,10 +154,6 @@ final class TicketStore: ObservableObject {
     if isCreate {
       if draft == .null { draft = .object(["priority": .string("medium")]) }
       await readVocabulary()
-      // A new ticket starts in the board's first column; a kept draft may name one that is gone.
-      if !columns.contains(where: { $0.id == draft["columnId"].text }), let first = columns.first?.id {
-        setDraft("columnId", .string(first))
-      }
       if !inEpic.isEmpty, draft["parentTaskId"].text.isEmpty {
         setDraft("parentTaskId", .string(inEpic))
         // The epic's own title, so the field names it.
@@ -238,7 +234,7 @@ final class TicketStore: ObservableObject {
   func readVocabulary() async {
     failures.subtract(vocabularyParts)
     async let boards = read(projectPath + "/boards", as: "boards")
-    async let fields = read(projectPath + "/fields", as: "fields")
+    async let fields: ChatValue? = isCreate ? nil : read(projectPath + "/fields", as: "fields")
     async let iterations = read(projectPath + "/iterations", as: "iterations")
     async let people = read("/api/v1/tasks/assignees", as: "people")
     async let agents = read("/api/v1/agents", as: "agents")

@@ -89,8 +89,8 @@
     "title": "Crear un ticket",
     "steps": [
       "En el tablero, elige <strong>Nueva tarea</strong>. Desde otro lugar, usa <strong>Crear nuevo</strong> → <strong>Ticket</strong> y elige el proyecto y el tablero.",
-      "Escribe un <strong>Título</strong>. Todo lo demás es opcional: un <strong>Extracto</strong>, una <strong>Descripción</strong> (pega o arrastra imágenes en ella), el <strong>Tipo</strong>, la <strong>Épica</strong>, la <strong>Prioridad</strong>, el <strong>Responsable</strong>, la <strong>Fecha límite</strong>, las <strong>Etiquetas</strong> y cualquier campo personalizado.",
-      "Elige <strong>Crear tarea</strong>. El ticket aparece en la primera columna del tablero."
+      "Escribe un <strong>Título</strong>. Todo lo demás es opcional: un <strong>Extracto</strong>, una <strong>Descripción</strong> (pega o arrastra imágenes en ella), el <strong>Tipo</strong>, la <strong>Épica</strong>, la <strong>Prioridad</strong>, el <strong>Responsable</strong>, la <strong>Fecha límite</strong> y las <strong>Etiquetas</strong>.",
+      "Elige <strong>Crear tarea</strong>. El ticket aparece en la primera columna del tablero. Abre el ticket para rellenar los campos personalizados o moverlo a otra columna."
     ],
     "after": [
       "Si cierras el diálogo antes de crear el ticket, tu borrador se guarda para la próxima vez."

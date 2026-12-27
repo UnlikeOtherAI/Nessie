@@ -89,8 +89,8 @@
     "title": "Luo tiketti",
     "steps": [
       "Valitse taululla <strong>Uusi tehtävä</strong>. Muualta käytä <strong>Luo uusi</strong> → <strong>Tiketti</strong> ja valitse projekti ja taulu.",
-      "Kirjoita <strong>Otsikko</strong>. Kaikki muu on valinnaista: <strong>Tiivistelmä</strong>, <strong>Kuvaus</strong> (liitä tai pudota kuvia siihen), <strong>Tyyppi</strong>, <strong>Epic</strong>, <strong>Prioriteetti</strong>, <strong>Vastuuhenkilö</strong>, <strong>Määräaika</strong>, <strong>Tunnisteet</strong> ja mahdolliset mukautetut kentät.",
-      "Valitse <strong>Luo tehtävä</strong>. Tiketti ilmestyy taulun ensimmäiseen sarakkeeseen."
+      "Kirjoita <strong>Otsikko</strong>. Kaikki muu on valinnaista: <strong>Tiivistelmä</strong>, <strong>Kuvaus</strong> (liitä tai pudota kuvia siihen), <strong>Tyyppi</strong>, <strong>Epic</strong>, <strong>Prioriteetti</strong>, <strong>Vastuuhenkilö</strong>, <strong>Määräaika</strong> ja <strong>Tunnisteet</strong>.",
+      "Valitse <strong>Luo tehtävä</strong>. Tiketti ilmestyy taulun ensimmäiseen sarakkeeseen. Avaa tiketti, jos haluat täyttää mukautetut kentät tai siirtää tiketin toiseen sarakkeeseen."
     ],
     "after": [
       "Jos suljet ikkunan ennen tiketin luomista, luonnoksesi säilyy seuraavaa kertaa varten."

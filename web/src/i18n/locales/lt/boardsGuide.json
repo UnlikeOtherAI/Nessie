@@ -89,8 +89,8 @@
     "title": "Sukurkite užduotį",
     "steps": [
       "Lentoje pasirinkite <strong>Nauja užduotis</strong>. Iš kitur naudokite <strong>Kurti naują</strong> → <strong>Užduotis</strong> ir pasirinkite projektą bei lentą.",
-      "Parašykite <strong>Pavadinimą</strong>. Viskas kita neprivaloma: <strong>Santrauka</strong>, <strong>Aprašymas</strong> (į jį įklijuokite ar įmeskite paveikslėlius), <strong>Tipas</strong>, <strong>Epas</strong>, <strong>Prioritetas</strong>, <strong>Vykdytojas</strong>, <strong>Terminas</strong>, <strong>Žymos</strong> ir visi pasirinktiniai laukai.",
-      "Pasirinkite <strong>Sukurti užduotį</strong>. Užduotis pasirodo pirmajame lentos stulpelyje."
+      "Parašykite <strong>Pavadinimą</strong>. Viskas kita neprivaloma: <strong>Santrauka</strong>, <strong>Aprašymas</strong> (į jį įklijuokite ar įmeskite paveikslėlius), <strong>Tipas</strong>, <strong>Epas</strong>, <strong>Prioritetas</strong>, <strong>Vykdytojas</strong>, <strong>Terminas</strong> ir <strong>Žymos</strong>.",
+      "Pasirinkite <strong>Sukurti užduotį</strong>. Užduotis pasirodo pirmajame lentos stulpelyje. Atidarykite užduotį, kad užpildytumėte pasirinktinius laukus arba perkeltumėte ją į kitą stulpelį."
     ],
     "after": [
       "Jei uždarote langą prieš sukurdami užduotį, jūsų juodraštis išsaugomas kitam kartui."

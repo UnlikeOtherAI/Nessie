@@ -52,7 +52,6 @@ internal suspend fun TicketStore.saveText(title: String, detail: String, points:
     val body = JSONObject().put("title", name).put("projectId", projectId).put("priority", held.text("priority"))
     if (description.isNotEmpty()) body.put("detail", description)
     points?.let { body.put("storyPoints", it) }
-    held.text("columnId").takeIf(String::isNotEmpty)?.let { body.put("columnId", it) }
     for (key in listOf("purpose", "typeId", "parentTaskId", "iterationId")) {
         held.text(key).takeIf(String::isNotEmpty)?.let { body.put(key, it) }
     }
@@ -65,22 +64,9 @@ internal suspend fun TicketStore.saveText(title: String, detail: String, points:
         is TicketAssignee.Agent -> body.put("assigneeAgentId", who.id)
     }
     held.text("dueDate").takeIf(String::isNotEmpty)?.let { body.put("dueDate", it) }
-    held.optJSONObject("fieldValues")?.let { values ->
-        val kept = JSONObject()
-        values.keys().forEach { key ->
-            val value = values.opt(key)
-            // An empty value is no value: it is left off a new ticket.
-            if (!value.isNullOrEmpty()) kept.put(key, value)
-        }
-        if (kept.length() > 0) body.put("fieldValues", kept)
-    }
     if (boardId.isNotEmpty()) body.put("boardId", boardId)
     return session.post("/api/v1/tasks", body).id.ifEmpty { null }
 }
-
-/** Nothing, or an empty string or array: a field left blank. */
-private fun Any?.isNullOrEmpty(): Boolean = this == null || this == JSONObject.NULL || this == "" ||
-    (this is JSONArray && this.length() == 0)
 
 internal suspend fun TicketStore.setType(id: String?) {
     if (isCreate) {
@@ -141,11 +127,7 @@ internal suspend fun TicketStore.setLabels(ids: List<String>) {
 
 /** `null` clears the field. */
 internal suspend fun TicketStore.setField(fieldId: String, value: Any?) {
-    if (isCreate) {
-        val values = JSONObject(draft.optJSONObject("fieldValues")?.toString() ?: "{}")
-        values.put(fieldId, value ?: JSONObject.NULL)
-        return setDraft("fieldValues", values)
-    }
+    if (isCreate) return
     val held = task.optJSONObject("fieldValues")?.opt(fieldId) ?: JSONObject.NULL
     if (held != (value ?: JSONObject.NULL)) {
         patch(JSONObject().put("fieldValues", JSONObject().put(fieldId, value ?: JSONObject.NULL)))
@@ -175,7 +157,7 @@ internal suspend fun TicketStore.setSprint(id: String?) {
 
 /** A column on the ticket's board. `position` is the place in that column; null puts it last. */
 internal suspend fun TicketStore.move(columnId: String, position: Int? = null) {
-    if (isCreate) return setDraft("columnId", columnId)
+    if (isCreate) return
     val body = JSONObject().put("columnId", columnId)
     position?.let { body.put("position", it) }
     session.exchange("$taskPath/move", "POST", body)

@@ -222,9 +222,9 @@ struct ProjectTicketSheet: View {
       .padding(.horizontal, NessieSpace.s32)
     }
 
-    if !store.columns.isEmpty {
+    if !store.isCreate, !store.columns.isEmpty {
       // A connected source's board takes only the states the ticket's own workflow allows.
-      let managed = store.isCreate ? "" : store.board?["managedSourceId"].text ?? ""
+      let managed = store.board?["managedSourceId"].text ?? ""
       let allowed = ticketsTargets(store.columns, for: held, managedSourceID: managed)
       NessieFormField(
         projectsText("taskFields.column"),
@@ -282,9 +282,8 @@ struct ProjectTicketSheet: View {
       TicketChoiceFields(store: store)
       TicketLabelField(store: store)
     }
-    TicketCustomFields(store: store)
-
     if !store.isCreate {
+      TicketCustomFields(store: store)
       TicketOrigin(store: store)
       TicketWorkSection(store: store)
       TicketLiveVerification(store: store)

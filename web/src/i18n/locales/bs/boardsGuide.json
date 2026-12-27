@@ -89,8 +89,8 @@
     "title": "Kreirajte tiket",
     "steps": [
       "Na tabli izaberite <strong>Novi zadatak</strong>. Odakle drugdje, koristite <strong>Kreiraj novo</strong> → <strong>Tiket</strong> i izaberite projekat i tablu.",
-      "Napišite <strong>Naslov</strong>. Sve ostalo je neobavezno: <strong>Sažetak</strong>, <strong>Opis</strong> (nalijepite ili prevucite slike u njega), <strong>Tip</strong>, <strong>Ep</strong>, <strong>Prioritet</strong>, <strong>Izvršilac</strong>, <strong>Rok</strong>, <strong>Oznake</strong> i sva prilagođena polja.",
-      "Izaberite <strong>Kreiraj zadatak</strong>. Tiket se pojavljuje u prvoj koloni table."
+      "Napišite <strong>Naslov</strong>. Sve ostalo je neobavezno: <strong>Sažetak</strong>, <strong>Opis</strong> (nalijepite ili prevucite slike u njega), <strong>Tip</strong>, <strong>Ep</strong>, <strong>Prioritet</strong>, <strong>Izvršilac</strong>, <strong>Rok</strong> i <strong>Oznake</strong>.",
+      "Izaberite <strong>Kreiraj zadatak</strong>. Tiket se pojavljuje u prvoj koloni table. Otvorite tiket da popunite prilagođena polja ili ga premjestite u drugu kolonu."
     ],
     "after": [
       "Ako zatvorite dijalog prije nego što kreirate tiket, vaš nacrt se čuva za sljedeći put."

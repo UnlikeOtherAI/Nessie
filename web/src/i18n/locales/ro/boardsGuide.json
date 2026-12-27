@@ -89,8 +89,8 @@
     "title": "Creați un tichet",
     "steps": [
       "Pe panou, alegeți <strong>Sarcină nouă</strong>. De oriunde altundeva, folosiți <strong>Creați nou</strong> → <strong>Tichet</strong> și alegeți proiectul și panoul.",
-      "Scrieți un <strong>Titlu</strong>. Restul este opțional: un <strong>Fragment</strong>, o <strong>Descriere</strong> (lipiți sau trageți imagini în ea), <strong>Tip</strong>, <strong>Epic</strong>, <strong>Prioritate</strong>, <strong>Responsabil</strong>, <strong>Termen</strong>, <strong>Etichete</strong> și orice câmpuri personalizate.",
-      "Alegeți <strong>Creați sarcina</strong>. Tichetul apare în prima coloană a panoului."
+      "Scrieți un <strong>Titlu</strong>. Restul este opțional: un <strong>Fragment</strong>, o <strong>Descriere</strong> (lipiți sau trageți imagini în ea), <strong>Tip</strong>, <strong>Epic</strong>, <strong>Prioritate</strong>, <strong>Responsabil</strong>, <strong>Termen</strong> și <strong>Etichete</strong>.",
+      "Alegeți <strong>Creați sarcina</strong>. Tichetul apare în prima coloană a panoului. Deschideți tichetul pentru a completa câmpurile personalizate sau pentru a-l muta în altă coloană."
     ],
     "after": [
       "Dacă închideți fereastra înainte să creați tichetul, ciorna dvs. este păstrată pentru data următoare."

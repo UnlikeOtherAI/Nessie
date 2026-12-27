@@ -89,8 +89,8 @@
     "title": "Opret et ticket",
     "steps": [
       "På tavlen vælger du <strong>Ny opgave</strong>. Fra andre steder bruger du <strong>Opret ny</strong> → <strong>Ticket</strong> og vælger projekt og tavle.",
-      "Skriv en <strong>Titel</strong>. Alt andet er valgfrit: et <strong>Uddrag</strong>, en <strong>Beskrivelse</strong> (indsæt eller slip billeder i den), <strong>Type</strong>, <strong>Epic</strong>, <strong>Prioritet</strong>, <strong>Ansvarlig</strong>, <strong>Frist</strong>, <strong>Etiketter</strong> og eventuelle brugerdefinerede felter.",
-      "Vælg <strong>Opret opgave</strong>. Ticketet vises i tavlens første kolonne."
+      "Skriv en <strong>Titel</strong>. Alt andet er valgfrit: et <strong>Uddrag</strong>, en <strong>Beskrivelse</strong> (indsæt eller slip billeder i den), <strong>Type</strong>, <strong>Epic</strong>, <strong>Prioritet</strong>, <strong>Ansvarlig</strong>, <strong>Frist</strong> og <strong>Etiketter</strong>.",
+      "Vælg <strong>Opret opgave</strong>. Ticketet vises i tavlens første kolonne. Åbn ticketet for at udfylde brugerdefinerede felter eller flytte det til en anden kolonne."
     ],
     "after": [
       "Lukker du dialogen, før ticketet er oprettet, gemmes dit udkast til næste gang."

@@ -91,6 +91,19 @@ function sources() {
     const code = text.replace(/"[^"\n]*"/g, '""').replace(/\/\/.*|\/\*[\s\S]*?\*\//g, '')
     if (/\b(open-or-missing|adminScreen)\b/.test(text)) problems.push(`${name}: does not draw its own address`)
     if (/\bTODO\b|\bFIXME\b/.test(text)) problems.push(`${name}: leaves a note behind`)
+    // CreateTicketInputSchema discards these values. A draft must never accept them,
+    // even when the project has columns and custom fields for saved tickets.
+    if (/\bsetDraft\("(columnId|fieldValues)"/.test(text)) {
+      problems.push(`${name}: drafts a value only supported on existing tickets`)
+    }
+    if (file.endsWith('TicketStoreWrites.swift') || file.endsWith('TicketChanges.kt')) {
+      const create = file.endsWith('.swift')
+        ? text.match(/func mergeDraft\([\s\S]*?\n  }/)?.[0]
+        : text.match(/fun TicketStore\.saveText\([\s\S]*?\n}/)?.[0]
+      if (!create || /"(columnId|fieldValues)"/.test(create)) {
+        problems.push(`${name}: check the ticket create payload against CreateTicketInputSchema`)
+      }
+    }
     const lines = text.split('\n')
     if (lines.length > 500) problems.push(`${name}: ${lines.length} lines`)
     lines.forEach((line, index) => {

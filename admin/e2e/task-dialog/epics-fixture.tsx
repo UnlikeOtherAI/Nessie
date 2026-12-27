@@ -136,6 +136,10 @@ const get = async (path: string) => {
   }
   if (route === '/api/v1/messaging/personal-assistant') return null
   if (route === '/api/v1/tasks/projects') return [{ id: PROJECT, memberCount: 1, name: 'Checkout', organizationId: ORG }]
+  if (route === `/api/v1/tasks/projects/${PROJECT}/fields`) return [{
+    id: 'e4000000-0000-4000-8000-000000000001', projectId: PROJECT, name: 'Budget', type: 'number',
+    config: {}, options: [], position: 0, showOnCard: false,
+  }]
   if (route === `/api/v1/tasks/projects/${PROJECT}/boards`) {
     return [{
       columns: [

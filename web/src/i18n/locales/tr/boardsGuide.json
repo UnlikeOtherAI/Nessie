@@ -89,8 +89,8 @@
     "title": "Bir görev oluşturun",
     "steps": [
       "Panoda <strong>Yeni görev</strong>’i seçin. Başka bir yerden <strong>Yeni oluştur</strong> → <strong>Görev</strong>’i kullanın ve projeyi ile panoyu seçin.",
-      "Bir <strong>Başlık</strong> yazın. Gerisi isteğe bağlıdır: bir <strong>Özet</strong>, bir <strong>Açıklama</strong> (içine resim yapıştırabilir ya da sürükleyebilirsiniz), <strong>Tür</strong>, <strong>Epik</strong>, <strong>Öncelik</strong>, <strong>Atanan</strong>, <strong>Son tarih</strong>, <strong>Etiketler</strong> ve varsa özel alanlar.",
-      "<strong>Görev oluştur</strong>’u seçin. Görev panonun ilk sütununda görünür."
+      "Bir <strong>Başlık</strong> yazın. Gerisi isteğe bağlıdır: bir <strong>Özet</strong>, bir <strong>Açıklama</strong> (içine resim yapıştırabilir ya da sürükleyebilirsiniz), <strong>Tür</strong>, <strong>Epik</strong>, <strong>Öncelik</strong>, <strong>Atanan</strong>, <strong>Son tarih</strong> ve <strong>Etiketler</strong>.",
+      "<strong>Görev oluştur</strong>’u seçin. Görev panonun ilk sütununda görünür. Özel alanları doldurmak veya görevi başka bir sütuna taşımak için görevi açın."
     ],
     "after": [
       "Görevi oluşturmadan iletişim kutusunu kapatırsanız, taslağınız bir sonraki sefer için saklanır."
