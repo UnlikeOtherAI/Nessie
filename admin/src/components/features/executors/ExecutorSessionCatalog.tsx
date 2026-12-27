@@ -113,6 +113,14 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
     />
   )
 
+  // Refetch only replays the pages that succeeded. An interrupted continuation
+  // needs the next cursor again, with all earlier pages still on screen.
+  const pageFailed = list.query.isFetchNextPageError
+  const retryCatalog = () => {
+    if (pageFailed) {
+      if (!list.loadingMore) list.loadMore()
+    } else void list.query.refetch()
+  }
   if (sidebar) {
     return (
       <div className="flex min-h-0 flex-1 flex-col" data-session-catalog="sidebar">
@@ -121,7 +129,7 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
           otherSessions={otherSessions}
           sections={list.sections}
           tasks={list.tasks}
-          query={list.query}
+          query={{ isPending: list.query.isPending, isError: list.query.isError, onRetry: retryCatalog }}
           now={now}
           more={list.hasMore ? { busy: list.loadingMore, onPress: list.loadMore } : undefined}
         />
@@ -150,11 +158,14 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
   const failedReported = source !== 't3' && list.query.isError
   const retryFailed = () => {
     if (failedT3) void localT3.refetch()
-    if (failedReported) {
-      if (list.query.isFetchNextPageError) list.loadMore()
-      else void list.query.refetch()
-    }
+    if (failedReported) retryCatalog()
   }
+  const loadMore = list.hasMore && !pageFailed ? (
+    <button className="admin-button admin-button-secondary justify-self-start"
+      disabled={list.loadingMore} onClick={list.loadMore} type="button">
+      {t('catalog.more')}
+    </button>
+  ) : null
 
   return (
     <div ref={toolsRoot} className="grid min-w-0 gap-6" data-session-catalog={executorId ?? 'all'}>
@@ -191,19 +202,11 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
           ) : (
             <p className="text-sm text-[color:var(--tx2)]">{dev('home.nothing')}</p>
           )}
-          {list.hasMore && source !== 't3' && !failedReported ? (
-            <button
-              className="admin-button admin-button-secondary justify-self-start"
-              disabled={list.loadingMore}
-              onClick={list.loadMore}
-              type="button"
-            >
-              {t('catalog.more')}
-            </button>
-          ) : null}
+          {source !== 't3' && !failedReported ? loadMore : null}
         </div>
       ) : (
-        <QueryState query={list.query} loadingLabel={t('sessions.loading')} errorLabel={t('sessions.error')}>
+        <QueryState query={{ ...list.query, isError: list.query.isError && !pageFailed }}
+          loadingLabel={t('sessions.loading')} errorLabel={t('sessions.error')}>
           {() => (
             <>
               {showOverviewStatus ? t3Status : null}
@@ -259,16 +262,7 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
                   )}
                 </Section>
               ))}
-              {list.hasMore ? (
-                <button
-                  className="admin-button admin-button-secondary justify-self-start"
-                  disabled={list.loadingMore}
-                  onClick={list.loadMore}
-                  type="button"
-                >
-                  {t('catalog.more')}
-                </button>
-              ) : null}
+              {pageFailed ? <SessionReadError onRetry={retryCatalog} /> : loadMore}
             </>
           )}
         </QueryState>

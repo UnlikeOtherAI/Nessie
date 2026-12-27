@@ -32,6 +32,9 @@ the T3 transport is simulated in the database tests.
   a refused Codex read (`sessions=reported`), a failed T3 read alongside a
   loaded Codex row (`sessions=local`) and a refused second page (`sessions=page`).
   Keep loaded rows visible and never show an empty result for a failed read.
+  Repeat the refused second page on Studio Mac's Computer sessions tab with
+  Codex selected and in the wide Dev menu with all sources. Both must keep
+  the current row and load the older row once on Retry.
   These three fixture modes pause background refreshes by default. Retry must
   issue the second read. Add `&poll=on` to observe normal automatic recovery.
 - `pnpm --filter @nessie/admin test:e2e:dev` keeps the native session checks:

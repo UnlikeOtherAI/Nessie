@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry loading older computer sessions",
+  "changes": [
+    "If Load more sessions fails in Computers or the Dev menu on the web, the sessions already listed stay visible. Retry loads the missing page."
+  ]
+}
