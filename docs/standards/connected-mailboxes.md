@@ -111,10 +111,24 @@ with recipients, subject, body and files. Uploading a file never sends mail.
 
 ### Clients channels and Documents
 
-A mailbox enrolled in Clients requires a Clients dispatch claim. Direct composition with
-`nessie_mail_send` returns `CLIENTS_DISPATCH_REQUIRED` before queueing. Check
-`nessie_clients_channel_list` for the intended endpoint and its `canReply` permission.
-A read-only channel cannot send. Fix its access or connection before retrying.
+For an enrolled shared IMAP mailbox, `nessie_mail_send` uses the Clients first-message
+dispatch claim. This requires both `mail_send` and `clients_send`, an active, healthy
+channel in the same team and a current responder or manager grant. Clients queues one
+durable send action and dispatches it immediately, without the Mail undo hold. Pass
+the same UUID as `idempotencyKey` on retries. When omitted for a staged attachment,
+the channel and upload IDs identify the send. A changed message needs a new upload
+and key. Check `status` and `messageId` before retrying uncertain delivery.
+
+Use To, optional Cc, plain text or Markdown and staged `attachmentIds`. For a reply use
+`nessie_clients_reply_send` with the current conversation revisions. Direct Documents
+IDs, forwarded references, Bcc and rich HTML are unavailable through this channel.
+
+Check `nessie_clients_channel_list` for the intended endpoint. For
+`monitor_needs_reauthorization`, an authorised manager must confirm a current manager
+monitor with `nessie_clients_channel_access_set` (`monitor_set`) and run a successful
+`nessie_clients_channel_update` sync. A read-only mailbox also needs complete history,
+a sync within 24 hours and `nessie_clients_channel_email_activate` with the actual
+prior sender stop time and handover reference. Verify healthy status and `canReply`.
 
 Both tools below use the same five-minute PUT protocol with `filename`, `mime`, `sizeBytes`
 and optional `sha256`, up to 10 MiB. For small files use `contentBase64` instead of

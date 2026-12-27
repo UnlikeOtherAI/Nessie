@@ -41,7 +41,8 @@ export const beginMailUpload = (
   target?: z.infer<typeof destination>,
 ) => {
   const ticket = envelope.parse({
-    ...details, destination: target, nonce: randomUUID(), issued: Date.now(), credentialId: actor.actionContext.agentCredentialId,
+    ...details, destination: target, nonce: randomUUID(), issued: Date.now(),
+    credentialId: actor.actionContext.agentCredentialId,
     organizationId: actor.tenant.organizationId, userId: actor.actor.actorId, teamId: actor.tenant.teamId,
     directoryTeamId: actor.actionContext.uoaIdentity?.teamId ?? actor.tenant.teamId,
   })
@@ -59,8 +60,9 @@ export const beginMailUpload = (
 
 export const openMailUpload = (secret: string, token: string, now = Date.now()): MailUpload | null => {
   try {
-    const ticket = envelope.parse(openOpaqueCursor(token.startsWith('fu1.') ? binaryCodec(secret) : codec(secret), token))
-    if (Boolean(ticket.destination) !== token.startsWith('fu1.')) return null
+    const binary = token.startsWith('fu1.')
+    const ticket = envelope.parse(openOpaqueCursor(binary ? binaryCodec(secret) : codec(secret), token))
+    if (Boolean(ticket.destination) !== binary) return null
     if (ticket.destination && ticket.sizeBytes > MCP_ATTACHMENT_MAX_BYTES) return null
     return ticket.issued + lifetime > now ? ticket : null
   } catch {

@@ -396,7 +396,7 @@
         "financeWrite": "Sagatavot Finanšu ierakstus un saglabāt atskaišu iestatījumus, eksportus un rēķinu melnrakstus. Persona joprojām importē izrakstus un apstiprina finanšu darbības.",
         "mailRead": "Meklējiet lasiet reāllaika e-pastu pasta kastītēs, kuras esat apstiprinājuši vai kuras piekļuves konta iestatījums padara pieejamu.",
         "mailWrite": "Pasta kārtošana šajās pastkastēs, melnraksti un darbības ar vēstuli",
-        "mailSend": "Sūtīšana no šīm pastkastēm, neprasot katru reizi. Katru vēstuli var atsaukt 15 sekundes",
+        "mailSend": "Sūtīšana no šīm pastkastēm, neprasot katru reizi. Klientu kanāliem vajag clients_send atļauju, un vēstules tiek nosūtītas uzreiz bez iespējas atsaukt",
         "channelsRead": "Nelasītā kopsavilkums, pavedieni, kanāli un tiešās ziņas",
         "channelsWrite": "Sarunu atzīmēšana kā lasītas un ziņu publicēšana jūsu vārdā",
         "approvalsRead": "Pieprasījumi, kas komandā gaida jūsu lēmumu",
@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Pasts",
-          "covers": "Pieslēgtās pastkastes: meklēšana, lasīšana, kārtošana, melnraksti, sūtīšana ar atsaukšanas iespēju un pasta pārvietošana uz Nessie. Pievienojiet vietējos failus vai dokumentus, kurus varat lasīt šajā komandā. Izmantojot IMAP, sūtiet uzreiz, nesaglabājot melnrakstu. Sūtiet klientu kanālu vēstules sadaļā Klienti. Augšupielādējiet līdz 10 MiB lielus failus tieši sadaļās Klienti un Dokumenti."
+          "covers": "Pieslēgtās pastkastes: meklēšana, lasīšana, kārtošana, melnraksti, sūtīšana ar atsaukšanas iespēju un pasta pārvietošana uz Nessie. Pievienojiet vietējos failus vai dokumentus, kurus varat lasīt šajā komandā. Izmantojot IMAP, sūtiet uzreiz, nesaglabājot melnrakstu. Augšupielādējiet līdz 10 MiB lielus failus tieši sadaļās Klienti un Dokumenti."
         },
         "channelsInbox": {
           "title": "Kanālu iesūtne",

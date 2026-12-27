@@ -396,7 +396,7 @@
         "financeWrite": "Pripravite zapise u kategoriji Finance te spremite postavke izvještavanja, izvoze i skice računa. Osoba i dalje uvozi izvatke i odobrava financijske radnje.",
         "mailRead": "Pretražujte i čitajte e-poštu uživo u sandičadima pošte koje odobrite ili koje dostupnost računa za pristup čini dostupnima.",
         "mailWrite": "Razvrstavanje pošte u tim sandučićima, skice i radnje nad porukom",
-        "mailSend": "Slanje iz tih sandučića bez pitanja svaki put. Svaka se poruka može poništiti 15 sekundi",
+        "mailSend": "Slanje iz tih sandučića bez pitanja svaki put. Kanali klijenata zahtijevaju clients_send i šalju odmah bez mogućnosti poništavanja",
         "channelsRead": "Sažetak nepročitanog, niti, kanali i izravne poruke",
         "channelsWrite": "Označavanje razgovora pročitanima i objavljivanje poruka u vaše ime",
         "approvalsRead": "Zahtjevi koji čekaju vašu odluku u timu",
@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Pošta",
-          "covers": "Povezani poštanski sandučići: pretraga, čitanje, organiziranje, nacrti, slanje s poništavanjem i spremanje pošte u Nessie. Priložite lokalne datoteke ili dokumente koje možete čitati u ovom timu. Za IMAP pošaljite izravno bez spremanja skice. Poštu s kanala klijenata šaljite iz odjeljka Klijenti. Datoteke do 10 MiB prenesite izravno u Klijente i Dokumente."
+          "covers": "Povezani poštanski sandučići: pretraga, čitanje, organiziranje, nacrti, slanje s poništavanjem i spremanje pošte u Nessie. Priložite lokalne datoteke ili dokumente koje možete čitati u ovom timu. Za IMAP pošaljite izravno bez spremanja skice. Datoteke do 10 MiB prenesite izravno u Klijente i Dokumente."
         },
         "channelsInbox": {
           "title": "Pristigla pošta kanala",

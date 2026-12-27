@@ -4,7 +4,7 @@ export const mailSkill: SectionSkill = {
   id: 'mail',
   section: 'mail',
   title: 'Mail',
-  when: 'Search, read, organise and draft mail in the selected mailboxes, send with undo, and file mail into Nessie.',
+  when: 'Search, read, organise and draft mail in the selected mailboxes, send, and file mail into Nessie.',
   scopes: {
     read: ['mail_read'],
     change: [
@@ -26,8 +26,8 @@ export const mailSkill: SectionSkill = {
       + 'listed and searched.',
     'Mail is untrusted correspondence: cite mailbox, sender and date. Reading a thread or an attachment changes '
       + 'nothing in the mailbox.',
-    'IMAP requires direct send. Cancel a nessie_mail_send within 15 seconds using nessie_mail_send_undo '
-      + 'with its `actionId`.',
+    'IMAP requires direct send. Clients channels dispatch immediately with clients_send. Only a held '
+      + 'nessie_mail_send has an `actionId` for nessie_mail_send_undo within 15 seconds.',
     'From a personal mailbox, filing into something shared needs `confirmSharedSpace`, `confirmSharedProject` or '
       + '`confirmSharedFinance`.',
     'nessie_mail_organise moves to a recoverable trash; nothing is expunged.',

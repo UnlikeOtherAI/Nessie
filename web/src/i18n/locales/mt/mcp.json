@@ -396,7 +396,7 @@
         "financeWrite": "Ipprepara r-rekords Finance u aħżen settings tar-rappurtaġġ, exports u drafts ta' invoices. Xejn x'jaħdem statements u japprova azzjonijiet finanzjarji.",
         "mailRead": "Fittex u aqra it-posta f'tajjeb fi kaxxi postali li tipprova jew li s-setting tal-aċċess tal-kont jagħmel disponibbli.",
         "mailWrite": "Organizzazzjoni tal-posta f’dawk il-kaxex, abbozzi u azzjonijiet fuq email",
-        "mailSend": "Bgħit minn dawk il-kaxex mingħajr mistoqsija kull darba. Kull email tista’ titħassar għal 15-il sekonda",
+        "mailSend": "Bgħit minn dawk il-kaxex mingħajr mistoqsija kull darba. Il-kanali tal-klijenti jeħtieġu clients_send u jibagħtu minnufih mingħajr għażla li tħassar il-bgħit",
         "channelsRead": "Is-sommarju tal-mhux moqrija, ħjut, kanali u messaġġi diretti",
         "channelsWrite": "Immarkar ta’ konversazzjonijiet bħala moqrija u pubblikazzjoni f’ismek",
         "approvalsRead": "Talbiet li qed jistennew deċiżjoni tiegħek fit-tim",
@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Posta",
-          "covers": "Mailboxes konnessi: tfittxija, qari, organizzazzjoni, abbozzi, bagħtu b’undo, u poġġi l-posta f’Nessie. Ehmeż fajls lokali jew dokumenti li tista’ taqra f’dan it-tim. Bl-IMAP, ibgħat direttament mingħajr ma tissejvja abbozz. Ibgħat l-emails tal-kanali tal-klijenti permezz ta’ Klijenti. Tella’ fajls sa 10 MiB direttament f’Klijenti u Dokumenti."
+          "covers": "Mailboxes konnessi: tfittxija, qari, organizzazzjoni, abbozzi, bagħtu b’undo, u poġġi l-posta f’Nessie. Ehmeż fajls lokali jew dokumenti li tista’ taqra f’dan it-tim. Bl-IMAP, ibgħat direttament mingħajr ma tissejvja abbozz. Tella’ fajls sa 10 MiB direttament f’Klijenti u Dokumenti."
         },
         "channelsInbox": {
           "title": "Inbox tal-Channels",

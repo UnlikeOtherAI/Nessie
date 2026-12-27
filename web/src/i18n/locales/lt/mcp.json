@@ -396,7 +396,7 @@
         "financeWrite": "Rengti Finansų įrašus ir išsaugoti ataskaitų nustatymus, eksportus bei sąskaitų faktūrų projektus. Asmuo vis tiek importuoja išrašus ir patvirtina finansinius veiksmus.",
         "mailRead": "Ieškokite ir skaitykite gyvus laiškus pašto dėžutėse, kurias patvirtinate arba kurias prieinamas daryti paskyros prieigos nustatymas.",
         "mailWrite": "Pašto tvarkymas tose dėžutėse, juodraščiai ir veiksmai su laišku",
-        "mailSend": "Siuntimas iš tų dėžučių neklausiant kaskart. Kiekvieną laišką galima anuliuoti 15 sekundžių",
+        "mailSend": "Siuntimas iš tų dėžučių neklausiant kaskart. Klientų kanalams reikia clients_send leidimo, o laiškai siunčiami iškart be galimybės atšaukti",
         "channelsRead": "Neskaitytų suvestinė, gijos, kanalai ir tiesioginės žinutės",
         "channelsWrite": "Pokalbių žymėjimas skaitytais ir žinučių skelbimas jūsų vardu",
         "approvalsRead": "Prašymai, laukiantys jūsų sprendimo komandoje",
@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Paštas",
-          "covers": "Prijungtos pašto dėžutės: paieška, skaitymas, tvarkymas, juodraščiai, siuntimas su atšaukimu ir laiškų įkėlimas į Nessie. Pridėkite vietinius failus arba dokumentus, kuriuos galite skaityti šioje komandoje. Naudodami IMAP siųskite tiesiogiai neišsaugodami juodraščio. Klientų kanalų laiškus siųskite skiltyje „Klientai“. Iki 10 MiB dydžio failus įkelkite tiesiai į skiltis „Klientai“ ir „Dokumentai“."
+          "covers": "Prijungtos pašto dėžutės: paieška, skaitymas, tvarkymas, juodraščiai, siuntimas su atšaukimu ir laiškų įkėlimas į Nessie. Pridėkite vietinius failus arba dokumentus, kuriuos galite skaityti šioje komandoje. Naudodami IMAP siųskite tiesiogiai neišsaugodami juodraščio. Iki 10 MiB dydžio failus įkelkite tiesiai į skiltis „Klientai“ ir „Dokumentai“."
         },
         "channelsInbox": {
           "title": "Kanalų gautieji",

@@ -396,7 +396,7 @@
         "financeWrite": "Undirbýr fjármálaskrár og vistar skýrslustillinga, útflyttinga og drög að reikningum. Einstaklingur flytur enn inn yfirlit og samþykkir fjárhagsáætlanir.",
         "mailRead": "Leitaðu og lesdu póst í rauntíma í póstkössum sem þú samþykkir eða sem aðgangsstillingin gerir aðgengilega.",
         "mailWrite": "Skipulag pósts í þessum pósthólfum, drög og aðgerðir á pósti",
-        "mailSend": "Sending úr þessum pósthólfum án þess að spyrja í hvert sinn. Hvern póst má afturkalla í 15 sekúndur",
+        "mailSend": "Sending úr þessum pósthólfum án þess að spyrja í hvert sinn. Viðskiptavinarásir krefjast clients_send og senda strax án þess að hægt sé að afturkalla sendinguna",
         "channelsRead": "Yfirlit ólesinna, þræðir, rásir og bein skilaboð",
         "channelsWrite": "Merkja samtöl lesin og birta skilaboð í þínu nafni",
         "approvalsRead": "Beiðnir sem bíða ákvörðunar þinnar í teyminu",
@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Póstur",
-          "covers": "Tengd pósthólf: leit, lestur, skipulag, uppkast, sending með afturköllun og færsla pósts inn í Nessie. Hengdu við staðbundnar skrár eða skjöl sem þú mátt lesa í þessu teymi. Með IMAP skaltu senda beint án þess að vista drög. Sendu tölvupóst frá viðskiptavinarásum í gegnum Viðskiptavini. Hladdu skrám allt að 10 MiB beint upp í Viðskiptavini og Skjöl."
+          "covers": "Tengd pósthólf: leit, lestur, skipulag, uppkast, sending með afturköllun og færsla pósts inn í Nessie. Hengdu við staðbundnar skrár eða skjöl sem þú mátt lesa í þessu teymi. Með IMAP skaltu senda beint án þess að vista drög. Hladdu skrám allt að 10 MiB beint upp í Viðskiptavini og Skjöl."
         },
         "channelsInbox": {
           "title": "Innhólf rása",

@@ -229,13 +229,14 @@ export const registerMcpEndpointRoutes = (
           if (deps.config.mode === 'local' && !deps.config.api.publicUrl && request.port) origin.port = String(request.port)
           return beginMailUpload(deps.authSecret, origin.href, teamActor, details, target)
         },
-        mail: mailFor(teamActor, inheritMailboxAccess, async () => {
+        mail: mailFor(teamActor, inheritMailboxAccess, async clientsSend => {
           const token = request.headers.authorization?.slice('Bearer '.length).trim()
           if (!token) return null
           const current = await verifyAgentAccessCredential(prisma, token, deps.authorizeUoa, authority)
           if (!current.ok || current.credential.id !== credential.id || !hasAnyMailAccessScope(current.scopes)) {
             return null
           }
+          if (clientsSend && (!current.scopes.includes('clients_send') || !current.scopes.includes('mail_send'))) return null
           if (!credentialMatchesMcpRoute(request, deps.config, current.credential)) return null
           const inheritanceEnabled = canInheritMcpResources(current.credential, current.inheritanceEnabled)
             && hasAnyMailAccessScope(current.scopes)

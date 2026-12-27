@@ -5,6 +5,7 @@ import { z } from 'zod'
 
 import type { GrantedMailbox, McpMailComposePayload, McpMailRuntime } from '../mail-runtime.js'
 import type { McpToolDefinition } from '../tool-context.js'
+import { sendEnrolledMail } from './mail-clients.js'
 import {
   folderSchema,
   MAIL_UNAVAILABLE,
@@ -23,9 +24,8 @@ const imapDraftError = {
 
 const composeFailure = (error: unknown, fallback: string) => {
   if (error instanceof ClientsDispatchRequired) {
-    return { code: 'CLIENTS_DISPATCH_REQUIRED',
-      error: 'Clients manages this mailbox. Check nessie_clients_channel_list for a channel with canReply enabled. '
-        + 'Use nessie_clients_message_start with its endpointId for new mail. A read-only channel cannot send.' }
+    return { code: 'CLIENTS_CHANNEL_CHANGED',
+      error: 'Channel enrolment changed. Check nessie_clients_channel_list and retry with the same idempotencyKey.' }
   }
   if (error instanceof EmailAttachmentError) {
     return { code: error.code, error: error.code === 'ATTACHMENTS_TOO_LARGE'
@@ -242,12 +242,13 @@ export const mailComposeTools = (): McpToolDefinition[] => [
   },
   {
     name: 'nessie_mail_send',
-    title: 'Send mail with undo hold',
+    title: 'Send mail',
     effect: 'write',
     openWorld: true,
     description:
-      'Send either a prepared draftId or a direct compose payload through Nessie’s universal 15-second Undo Send '
-      + 'hold. For Clients channels use nessie_clients_message_start instead. Supports '
+      'Send a draft or compose directly. Clients-managed shared mailboxes require clients_send and dispatch '
+      + 'through Clients immediately without Undo Send. Reuse idempotencyKey on retries. Other mailboxes hold '
+      + 'for 15 seconds. Supports '
       + 'Gmail, Microsoft 365, and IMAP/SMTP (direct only). Direct sends accept attachmentIds '
       + 'from nessie_mail_file_upload and readable documentIds from this team only (10 files, 25 MiB total). '
       + 'Update a draft before sending to change its attachments.',
@@ -292,7 +293,13 @@ export const mailComposeTools = (): McpToolDefinition[] => [
         const prepared = await resolveComposeInputs(mail, grant, grants, input)
         if ('refusal' in prepared) return prepared.refusal
         try {
-          const sent = await mail.run(grant, signal => mail.actions!.send(grant, prepared.payload, signal))
+          const sent = await mail.run(grant, async signal => {
+            if (grant.source === 'mailbox' && grant.scope === 'shared' && mail.channelFor) {
+              const channel = await mail.channelFor(grant)
+              if (channel) return sendEnrolledMail(context, mail, grant, channel, prepared.payload)
+            }
+            return mail.actions!.send(grant, prepared.payload, signal)
+          })
           const remaining = await mail.releaseGrants()
           if (!remaining?.some(row => row.grantId === grant.grantId)) return MAIL_UNAVAILABLE
           return sent

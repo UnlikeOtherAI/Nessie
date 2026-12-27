@@ -396,7 +396,7 @@
         "financeWrite": "Stel Finance-records op en sla rapportage-instellingen, exports en conceptfacturen op. Een persoon importeert nog steeds afschriften en keurt financiële acties goed.",
         "mailRead": "Zoek in en lees live mail in mailboxen die u goedkeurt of die door de accounttoegangsinstelling beschikbaar worden gesteld.",
         "mailWrite": "Mail in die mailboxen ordenen, concepten maken en handelingen op een e-mail uitvoeren",
-        "mailSend": "Vanuit die mailboxen verzenden zonder telkens te vragen. Elke e-mail is 15 seconden terug te halen",
+        "mailSend": "Vanuit die mailboxen verzenden zonder telkens te vragen. Klantkanalen vereisen clients_send en verzenden direct zonder mogelijkheid om de verzending ongedaan te maken",
         "channelsRead": "Je overzicht van ongelezen berichten, threads, kanalen en directe berichten",
         "channelsWrite": "Gesprekken als gelezen markeren en berichten namens jou plaatsen",
         "approvalsRead": "Verzoeken die in het team op jouw beslissing wachten",
@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "E-mail",
-          "covers": "Gekoppelde mailboxen: zoeken, lezen, ordenen, concepten maken, versturen met ongedaan maken, en mail in Nessie opslaan. Voeg lokale bestanden toe of documenten die je in dit team mag lezen. Verstuur bij IMAP direct zonder een concept op te slaan. Verstuur e-mail van klantkanalen via Klanten. Upload bestanden tot 10 MiB rechtstreeks naar Klanten en Documenten."
+          "covers": "Gekoppelde mailboxen: zoeken, lezen, ordenen, concepten maken, versturen met ongedaan maken, en mail in Nessie opslaan. Voeg lokale bestanden toe of documenten die je in dit team mag lezen. Verstuur bij IMAP direct zonder een concept op te slaan. Upload bestanden tot 10 MiB rechtstreeks naar Klanten en Documenten."
         },
         "channelsInbox": {
           "title": "Postvak kanalen",

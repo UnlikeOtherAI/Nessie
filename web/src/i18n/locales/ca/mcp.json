@@ -396,7 +396,7 @@
         "financeWrite": "Prepara registres financers i desa la configuració d'informes, les exportacions i els esborranys de factures. Una persona igualment importa els extractes i aprova les accions financeres.",
         "mailRead": "Cerca i llegeix correus en directe als bucs de correu que tu aprovis o que l'opció d'accés al compte posa a la teva disposició.",
         "mailWrite": "Organitzar el correu d’aquestes bústies, preparar esborranys i actuar sobre un correu",
-        "mailSend": "Enviar des d’aquestes bústies sense preguntar cada vegada. Cada correu es pot desfer durant 15 segons",
+        "mailSend": "Enviar des d’aquestes bústies sense preguntar cada vegada. Els canals de Clients requereixen clients_send i envien immediatament sense opció de desfer",
         "channelsRead": "El resum de no llegits, fils, canals i missatges directes",
         "channelsWrite": "Marcar converses com a llegides i publicar missatges en nom teu",
         "approvalsRead": "Sol·licituds que esperen la vostra decisió a l’equip",
@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Correu",
-          "covers": "Correus connectats: cercar, llegir, organitzar, redactar, enviar amb opció de desfer, i arxivar el correu a Nessie. Adjunteu fitxers locals o documents que pugueu llegir en aquest equip. Amb IMAP, envieu directament sense esborrany. Envieu el correu dels canals de Clients des de Clients. Pugeu fitxers de fins a 10 MiB directament a Clients i Documents."
+          "covers": "Correus connectats: cercar, llegir, organitzar, redactar, enviar amb opció de desfer, i arxivar el correu a Nessie. Adjunteu fitxers locals o documents que pugueu llegir en aquest equip. Amb IMAP, envieu directament sense esborrany. Pugeu fitxers de fins a 10 MiB directament a Clients i Documents."
         },
         "channelsInbox": {
           "title": "Safata de canals",

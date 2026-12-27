@@ -86,7 +86,8 @@ databaseTest('a paired credential uploads an email picture, edits and sends a re
         const person = actor(organizationId, memberId, teamId)
         const actorContext = { ...person, tenant: { ...person.tenant, projectId } }
         const deps = { ...commsRouteDeps(f, memberId), config, authSecret, encryptionKeyRing, fileService,
-          personDisplays: createLivePersonDisplayResolver(), requireActorContext: (request: { actorContext?: typeof person }) =>
+          personDisplays: createLivePersonDisplayResolver(),
+          requireActorContext: (request: { actorContext?: typeof person }) =>
             request.actorContext ?? null,
           allowedCorsOrigins: new Set([site]), parseHeaderValue: (value: string | string[] | undefined) =>
             typeof value === 'string' ? value : value?.[0], isJsonContentType: () => true, rateLimiter }
@@ -199,15 +200,17 @@ databaseTest('a paired credential uploads an email picture, edits and sends a re
         assert.ok(firstMail.htmlBody?.includes(site + DOCUMENT_PUBLIC_LINK_PATHS.page(link.token)))
         assert.equal(firstMail.attachments.find(part => part.filename === 'catalogue.txt')?.content.toString(),
           'Catalogue notes')
-        assert.equal((await prisma.attachment.findUniqueOrThrow({ where: { id: ownFile.attachmentId } })).commsMessageId,
-          started.messageId)
+        const linked = await prisma.attachment.findUniqueOrThrow({ where: { id: ownFile.attachmentId } })
+        assert.equal(linked.commsMessageId, started.messageId)
 
         const conversation = await prisma.commsConversation.update({ where: { id: f.conversationId },
           data: { assignedUserId: memberId, state: 'needs_reply' } })
-        const inbound = await prisma.commsMessage.create({ data: { conversationId: f.conversationId, streamId: f.streamId,
+        const inbound = await prisma.commsMessage.create({ data: {
+          conversationId: f.conversationId, streamId: f.streamId,
           kind: 'inbound', body: 'Is the catalogue available?', salesInboundKind: 'customer', providerMessageId: randomUUID(),
           rfcMessageId: '<question@example.test>', occurredAt: new Date() } })
-        const target = { conversationId: f.conversationId, streamId: f.streamId, expectedRevision: conversation.revision,
+        const target = { conversationId: f.conversationId, streamId: f.streamId,
+          expectedRevision: conversation.revision,
           expectedSendFenceRevision: conversation.sendFenceRevision, inReplyToMessageId: inbound.id }
         const followup = { ...target, idempotencyKey: randomUUID(), message: { body: 'Yes, here it is.' } }
         const drafted = await call('nessie_clients_outbox_followup_prepare', followup)

@@ -396,7 +396,7 @@
         "financeWrite": "Prepara registros financieros y guarda la configuración de informes, las exportaciones y los borradores de facturas. Una persona sigue importando extractos y aprobando las acciones financieras.",
         "mailRead": "Busca y lee correo en directo en los buzones que apruebes o que la configuración de acceso a la cuenta ponga a disposición.",
         "mailWrite": "Organizar el correo de esos buzones, preparar borradores y actuar sobre un correo",
-        "mailSend": "Enviar desde esos buzones sin preguntar cada vez. Cada correo se puede deshacer durante 15 segundos",
+        "mailSend": "Enviar desde esos buzones sin preguntar cada vez. Los canales de Clientes requieren clients_send y envían de inmediato sin opción de deshacer",
         "channelsRead": "Tu resumen de no leídos, hilos, canales y mensajes directos",
         "channelsWrite": "Marcar conversaciones como leídas y publicar mensajes en tu nombre",
         "approvalsRead": "Solicitudes que esperan tu decisión en el equipo",
@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Correo",
-          "covers": "Buzones conectados: buscar, leer, organizar, redactar, enviar con opción de deshacer y archivar correo en Nessie. Adjunta archivos locales o documentos que puedas leer en este equipo. Con IMAP, envía directamente sin guardar un borrador. Envíe el correo de los canales de Clientes desde Clientes. Suba archivos de hasta 10 MiB directamente a Clientes y Documentos."
+          "covers": "Buzones conectados: buscar, leer, organizar, redactar, enviar con opción de deshacer y archivar correo en Nessie. Adjunta archivos locales o documentos que puedas leer en este equipo. Con IMAP, envía directamente sin guardar un borrador. Suba archivos de hasta 10 MiB directamente a Clientes y Documentos."
         },
         "channelsInbox": {
           "title": "Bandeja de canales",

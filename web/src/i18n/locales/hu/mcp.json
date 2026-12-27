@@ -396,7 +396,7 @@
         "financeWrite": "Pénzügyi nyilvántartások elkészítése, valamint jelentési beállítások, exportok és számlapiszkozatok mentése. Egy személy továbbra is importálja a kivonatokat, és jóváhagyja a pénzügyi műveleteket.",
         "mailRead": "Keressen és olvasson élő e-maileket azokon a postaládákon, amelyeket Ön hagyott jóvá, illetve amelyeket a fiókhöz való hozzáférés beállítása tesz elérhetővé.",
         "mailWrite": "Levelek rendezése ezekben a postafiókokban, piszkozatok és e-mailhez kötött műveletek",
-        "mailSend": "Küldés ezekből a postafiókokból kérdés nélkül. Minden e-mail 15 másodpercig visszavonható",
+        "mailSend": "Küldés ezekből a postafiókokból kérdés nélkül. Az ügyfélcsatornákhoz clients_send jogosultság kell, a küldés azonnali és nem vonható vissza",
         "channelsRead": "Az olvasatlanok összesítője, szálak, csatornák és közvetlen üzenetek",
         "channelsWrite": "Beszélgetések olvasottnak jelölése és üzenetek közzététele az Ön nevében",
         "approvalsRead": "A csapatban az Ön döntésére váró kérelmek",
@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Levelezés",
-          "covers": "Csatlakoztatott postafiókok: keresés, olvasás, rendezés, vázlatírás, küldés visszavonási lehetőséggel, és levelek áthelyezése a Nessie-be. Csatoljon helyi fájlokat vagy a csapatban olvasható dokumentumokat. IMAP esetén küldje el közvetlenül, piszkozat mentése nélkül. Az ügyfélcsatornák leveleit az Ügyfelek részből küldje. Legfeljebb 10 MiB méretű fájlokat tölthet fel közvetlenül az Ügyfelek és a Dokumentumok részbe."
+          "covers": "Csatlakoztatott postafiókok: keresés, olvasás, rendezés, vázlatírás, küldés visszavonási lehetőséggel, és levelek áthelyezése a Nessie-be. Csatoljon helyi fájlokat vagy a csapatban olvasható dokumentumokat. IMAP esetén küldje el közvetlenül, piszkozat mentése nélkül. Legfeljebb 10 MiB méretű fájlokat tölthet fel közvetlenül az Ügyfelek és a Dokumentumok részbe."
         },
         "channelsInbox": {
           "title": "Csatornák beérkezett üzenetei",
