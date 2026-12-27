@@ -13,6 +13,7 @@ Authoritative standard for durable `UserAlert` rows, bell reads, mentions, invit
 Bell doorway: desktop top bar, phone home header, account menu Alerts row ([native-shell.md](../navigation/native-shell.md) §10). API: `GET /api/v1/messaging/alerts`, `POST /api/v1/messaging/alerts/read`, realtime `alert.created` / `alert.read`.
 
 On the web, `/alerts?unread=true` keeps the unread filter with the current page on reload and Back. Changing between all and unread alerts clears the previous list's pagination parameters in the same navigation and keeps the chosen page size.
+When a successful unread list refresh confirms that the page no longer exists, replace its cursor with the first page and keep the filter and size. A pending or rejected mark does not move the reader. The full list keeps its page when alerts are read.
 
 |Kind|Scope / rules|
 |---|---|

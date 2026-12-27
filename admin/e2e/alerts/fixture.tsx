@@ -23,7 +23,9 @@ const alerts = Array.from({ length: 64 }, (_, index) => {
 })
 const unread = () => alerts.filter((alert) => !alert.readAt)
 const reads: string[] = []
-Object.assign(window, { __alertPageReads: reads })
+const writes: string[] = []
+const refuseFirstMark = new URLSearchParams(location.search).get('mark') === 'retry'
+Object.assign(window, { __alertPageReads: reads, __alertWrites: writes })
 const client = {
   get: async () => ({ unreadCount: unread().length }),
   getPage: async (path: string) => {
@@ -39,6 +41,8 @@ const client = {
     } }
   },
   post: async (_path: string, input: { all?: boolean; ids?: string[] }) => {
+    writes.push(_path)
+    if (refuseFirstMark && writes.length === 1) throw new Error('Synthetic mark-read failure')
     const affected = unread().filter((row) => input.all || input.ids?.includes(row.id))
     for (const row of affected) row.readAt = new Date().toISOString()
     return { read: affected.length, unreadCount: unread().length }

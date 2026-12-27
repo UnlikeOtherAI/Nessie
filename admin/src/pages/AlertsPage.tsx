@@ -1,7 +1,9 @@
-import { useOpenRoute } from '../navigation/useOpenRoute'
-import { useSearchParams } from 'react-router-dom'
+import { useEffect } from 'react'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
+import { useOpenRoute } from '../navigation/useOpenRoute'
+import { useRedirect } from '../navigation/redirect'
 import { AlertRow } from '../components/shared/AlertRow'
 import { BillingAccessAlert } from '../components/shared/BillingAccessNotice'
 import { billingReminderCovers } from '../facades/billing/access-view'
@@ -27,6 +29,8 @@ import { usePagedList } from '../facades/pagination/usePagedList'
 export const AlertsPage = () => {
   const { t } = useTranslation('inbox')
   const navigate = useOpenRoute()
+  const redirect = useRedirect()
+  const location = useLocation()
   const [params, setParams] = useSearchParams()
   const unreadOnly = params.get('unread') === 'true'
   const toggleUnread = () => {
@@ -35,7 +39,7 @@ export const AlertsPage = () => {
     const next = firstPageParams(params, pagedListParamNames(''))
     if (unreadOnly) next.delete('unread')
     else next.set('unread', 'true')
-    setParams(next, { replace: true })
+    setParams(next, { replace: true, state: location.state })
   }
   const summary = useAttentionSummary()
   // Not a raw key: `alertKeys.all` is the factory; 'page' only distinguishes
@@ -50,6 +54,16 @@ export const AlertsPage = () => {
     path: '/api/v1/messaging/alerts',
     queryKey: cacheKey,
   })
+  // Reading alerts here, from the bell or on another device can remove
+  // the current page. Wait for the list's own count before moving the reader.
+  const pageGone = unreadOnly && rows.query.isSuccess && !rows.query.isFetching
+    && rows.total !== undefined && (rows.page >= rows.pageCount || (rows.total === 0 && params.has('cursor')))
+  useEffect(() => {
+    if (!pageGone) return
+    const search = firstPageParams(params, pagedListParamNames('')).toString()
+    redirect({ pathname: location.pathname, hash: location.hash, search }, { state: location.state })
+  }, [location, pageGone, params, redirect])
+
   const markRead = useMarkAlertsRead()
   const acceptInvitation = useAcceptTeamInvitation()
   const billingReminder = useShellState()?.billingReminder
@@ -131,7 +145,7 @@ export const AlertsPage = () => {
           {() => null}
         </QueryState>
       </PageBody>
-      <PageFooter><PaginationFooter {...rows} /></PageFooter>
+      <PageFooter>{pageGone ? null : <PaginationFooter {...rows} />}</PageFooter>
     </section>
   )
 }

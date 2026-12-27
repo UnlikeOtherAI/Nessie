@@ -30,7 +30,7 @@
       ],
       "items": [
         "Ava hoiatus, et märkida see loetuks ja minna selle viidatud üksuse juurde.",
-        "Järelejäänu nägemiseks vali lehel <strong>Alerts</strong> <strong>Unread only</strong>. Kõigi lugemata hoiatuste korraga eemaldamiseks vali <strong>Mark all read</strong>. Filtri vahetamisel kuvatakse kõigepealt uusimad teavitused."
+        "Järelejäänu nägemiseks vali lehel <strong>Alerts</strong> <strong>Unread only</strong>. Kõigi lugemata hoiatuste korraga eemaldamiseks vali <strong>Mark all read</strong>. Filtri vahetamisel kuvatakse kõigepealt uusimad teavitused. Kui märgid kõik teavitused loetuks, naaseb lugemata teavituste loend esimesele lehele."
       ],
       "after": [
         "Lugemata vestlused ja vastused leiad jaotisest <inbox>Postkast</inbox> <strong>Kanalite</strong> ülaosas. Juhtnuppe kirjeldab <conversations>vestluste lugemine ja haldamine</conversations>, teavitusi <settings>Sinu seaded</settings>."

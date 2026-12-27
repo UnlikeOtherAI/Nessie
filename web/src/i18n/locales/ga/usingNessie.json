@@ -30,7 +30,7 @@
       ],
       "items": [
         "Oscail foláireamh chun é a mharcáil mar léite agus dul chuig an mír dá dtagraíonn sé.",
-        "Roghnaigh <strong>Unread only</strong> ar an leathanach <strong>Alerts</strong> chun a bhfuil fágtha a fheiceáil. Roghnaigh <strong>Mark all read</strong> chun na foláirimh neamh-léite a ghlanadh le chéile. Nuair a athraíonn tú an scagaire, feicfidh tú na foláirimh is déanaí ar dtús."
+        "Roghnaigh <strong>Unread only</strong> ar an leathanach <strong>Alerts</strong> chun a bhfuil fágtha a fheiceáil. Roghnaigh <strong>Mark all read</strong> chun na foláirimh neamh-léite a ghlanadh le chéile. Nuair a athraíonn tú an scagaire, feicfidh tú na foláirimh is déanaí ar dtús. Nuair a mharcálann tú gach foláireamh mar léite, filleann liosta na bhfoláireamh gan léamh ar an gcéad leathanach."
       ],
       "after": [
         "Le haghaidh comhráite agus freagraí neamhléite, oscail an <inbox>Bosca isteach</inbox> ag barr <strong>Cainéil</strong>. Féach <conversations>comhráite a léamh agus a bhainistiú</conversations> faoi na rialuithe, nó <settings>Do shocruithe</settings> faoi fhógraí."
