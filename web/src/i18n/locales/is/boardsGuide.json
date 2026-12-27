@@ -10,7 +10,7 @@
     "items": [
       "Í <strong>Verkefnum</strong>, opnaðu verkefni og veldu <strong>Borð</strong>. Hvert borð er skráð undir; sjálfgefna borð verkefnisins opnast fyrst.",
       "Í síma, opnaðu verkefnið; borðin eru röð efst á borðinu. Sjá <phone>Borð og verkefni í síma</phone>.",
-      "<strong>Búa til nýtt</strong> → <strong>Verkmiði</strong> birtist ef þú getur bætt verkbeiðnum við virkt verkefni. Veldu verkefni og borð hvar sem er í forritinu.",
+      "<strong>Búa til nýtt</strong> → <strong>Verkmiði</strong> birtist ef þú getur bætt verkbeiðnum við virkt verkefni. Veldu verkefni og borð hvar sem er í forritinu. Ef annar hvor listinn hleðst ekki skaltu reyna aftur án þess að loka drögunum.",
       "Ef þú leitar að verkmiða eftir titli opnast hann á sínu borði."
     ]
   },

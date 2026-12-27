@@ -10,7 +10,7 @@
     "items": [
       "A <strong>Projectes</strong>, desplega un projecte i tria <strong>Taulers</strong>. Cada tauler apareix a sota; el tauler per defecte del projecte s'obre primer.",
       "Al telèfon, obre el projecte; els taulers són una franja a la part superior del tauler. Consulta <phone>Taulers i projectes al telèfon</phone>.",
-      "<strong>Crea nou</strong> → <strong>Tiquet</strong> apareix si pots afegir tiquets a un projecte actiu. Tria el projecte i el tauler des de qualsevol punt de l’aplicació.",
+      "<strong>Crea nou</strong> → <strong>Tiquet</strong> apareix si pots afegir tiquets a un projecte actiu. Tria el projecte i el tauler des de qualsevol punt de l’aplicació. Si alguna llista no es carrega, torna-ho a provar sense tancar l’esborrany.",
       "Cercar un tiquet pel seu títol l'obre al seu tauler."
     ]
   },

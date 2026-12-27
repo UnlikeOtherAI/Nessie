@@ -8,6 +8,17 @@ import org.junit.Assert.assertSame
 import org.junit.Test
 
 class TicketCreationTest {
+    @Test fun cachedDestinationsWaitForBothReadsAndCanRecover() {
+        val loaded = Read(value = listOf("available"), loading = false)
+        val checking = loaded.copy(loading = true)
+        val failed = loaded.copy(failed = true)
+        for (unready in listOf(checking, failed, failed.copy(value = null))) {
+            assertEquals(false, ticketDestinationReady(unready, loaded))
+            assertEquals(false, ticketDestinationReady(loaded, unready))
+        }
+        assertEquals(true, ticketDestinationReady(loaded, loaded))
+    }
+
     @Test fun missingReceiptsAndLostRepliesKeepTheDraftWithoutResending() = runBlocking {
         for (id in listOf("", "bogus", "1-2-3-4-5")) {
             var calls = 0

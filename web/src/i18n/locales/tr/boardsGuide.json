@@ -10,7 +10,7 @@
     "items": [
       "<strong>Projeler</strong> bölümünde bir projeyi genişletin ve <strong>Panolar</strong>’ı seçin. Her pano altında listelenir; projenin varsayılan panosu ilk açılır.",
       "Telefonda projeyi açın; paneller, panonun üstündeki bir şeritte yer alır. Bkz. <phone>Telefonda panolar ve projeler</phone>.",
-      "Etkin bir projeye görev ekleyebiliyorsanız <strong>Yeni oluştur</strong> → <strong>Görev</strong> seçeneği görünür. Uygulamanın her yerinden proje ve pano seçebilirsiniz.",
+      "Etkin bir projeye görev ekleyebiliyorsanız <strong>Yeni oluştur</strong> → <strong>Görev</strong> seçeneği görünür. Uygulamanın her yerinden proje ve pano seçebilirsiniz. Listelerden biri yüklenmezse taslağı kapatmadan yeniden deneyin.",
       "Bir görevi başlığıyla aramak, onu panosunda açar."
     ]
   },

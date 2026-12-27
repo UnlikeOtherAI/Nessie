@@ -10,7 +10,7 @@
     "items": [
       "În <strong>Proiecte</strong>, extindeți un proiect și alegeți <strong>Tablouri</strong>. Fiecare panou este listat dedesubt; panoul implicit al proiectului se deschide primul.",
       "Pe telefon, deschideți proiectul; tablourile sunt o bandă în partea de sus a tabloului. Vedeți <phone>Tablouri și proiecte pe telefon</phone>.",
-      "<strong>Creați nou</strong> → <strong>Tichet</strong> apare dacă puteți adăuga tichete într-un proiect activ. Alegeți proiectul și panoul de oriunde din aplicație.",
+      "<strong>Creați nou</strong> → <strong>Tichet</strong> apare dacă puteți adăuga tichete într-un proiect activ. Alegeți proiectul și panoul de oriunde din aplicație. Dacă una dintre liste nu se încarcă, încercați din nou fără a închide ciorna.",
       "Căutarea unui tichet după titlu îl deschide pe panoul său."
     ]
   },

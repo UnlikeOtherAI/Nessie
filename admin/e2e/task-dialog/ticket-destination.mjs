@@ -78,3 +78,36 @@ export const checkDraftDestination = async (open, context, board, otherBoard) =>
     [[board, ['50000000-0000-4000-8000-000000000001']]], 'only the new board’s label is sent')
   await moved.page.close()
 }
+
+export const checkDestinationRetry = async (open, context, projectId, boardId) => {
+  for (const [missing, message] of [
+    ['projects', 'Projects could not be loaded.'],
+    ['boards', 'This project’s boards could not be loaded.'],
+  ]) {
+    const page = await open(context, `scenario=ticket&destination=${missing}`)
+    const dialog = page.getByRole('dialog', { name: 'New task' })
+    const alert = dialog.getByRole('alert').filter({ hasText: message })
+    const title = dialog.getByRole('textbox', { name: 'Title' })
+    const submit = dialog.getByRole('button', { name: 'Create task' })
+    const text = `Recover ${missing} without losing this ticket`
+    await alert.waitFor()
+    await title.fill(text)
+    assert.ok(await submit.isDisabled(), 'a title alone cannot submit into an unknown destination')
+    await title.press('Enter')
+    assert.equal(await page.evaluate(() => window.taskDialogCalls.filter(call => call.method === 'POST').length), 0)
+    await alert.getByRole('button', { name: 'Retry', exact: true }).click()
+    await alert.waitFor({ state: 'detached' })
+    await dialog.getByRole('combobox', { name: 'Board' }).selectOption(boardId)
+    assert.equal(await title.inputValue(), text)
+    const path = missing === 'projects' ? '/api/v1/tasks/projects' : `/api/v1/tasks/projects/${projectId}/boards`
+    const reads = await page.evaluate(url => window.taskDialogCalls.filter(call =>
+      call.path === url && call.method === 'GET'), path)
+    assert.equal(reads.length, 2, 'one failed destination read and one retry')
+    await submit.click()
+    await page.waitForFunction(() => window.taskDialogCreated)
+    const calls = await page.evaluate(() => window.taskDialogCalls)
+    const posts = calls.filter(call => call.path === '/api/v1/tasks' && call.method === 'POST')
+    assert.deepEqual(posts.map(({ body }) => [body.title, body.projectId, body.boardId]), [[text, projectId, boardId]])
+    await page.close()
+  }
+}

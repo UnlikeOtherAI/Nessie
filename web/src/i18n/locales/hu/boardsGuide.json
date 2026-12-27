@@ -10,7 +10,7 @@
     "items": [
       "A <strong>Projektek</strong> részben bontsa ki a projektet, és válassza a <strong>Táblák</strong> menüpontot. Minden tábla alatta sorakozik; a projekt alapértelmezett táblája nyílik meg először.",
       "Telefonon nyissa meg a projektet; a táblák a tábla tetején lévő sávban vannak. Lásd: <phone>Táblák és projektek telefonon</phone>.",
-      "A <strong>Új létrehozása</strong> → <strong>Jegy</strong> menüpont akkor jelenik meg, ha hozzáadhat jegyeket egy aktív projekthez. A projektet és a táblát bárhol kiválaszthatja az alkalmazásban.",
+      "A <strong>Új létrehozása</strong> → <strong>Jegy</strong> menüpont akkor jelenik meg, ha hozzáadhat jegyeket egy aktív projekthez. A projektet és a táblát bárhol kiválaszthatja az alkalmazásban. Ha valamelyik lista nem töltődik be, próbálja újra a piszkozat bezárása nélkül.",
       "A jegy címére keresve az a táblájánál nyílik meg."
     ]
   },
