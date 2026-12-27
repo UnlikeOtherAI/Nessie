@@ -190,6 +190,7 @@
         "O Nessie assinala o que merece atenção: alguém em dois turnos ao mesmo tempo, ausente ou fora do horário de trabalho, uma deslocação demasiado curta, pouco descanso, uma carrinha reservada duas vezes ou pessoas a menos. Avisa-o e nunca o impede.",
         "Quem planeou um turno é avisado quando alguém nele não pode ir. Se um turno ainda precisar de pessoas, qualquer elemento da equipa pode carregar em <strong>Assumir este turno</strong>.",
         "O que está planeado para um projeto, um ticket ou um cliente também aparece na sua própria página, em <strong>Planeado</strong>.",
+        "Ao remover um evento ou turno recorrente na Web, de cada vez só fica selecionada essa data. Para remover também outras datas, volte a selecioná-las.",
         "Na vista diária, as setas mudam a data um dia de cada vez. Só são publicados os rascunhos desse dia. Se o local foi guardado mas o turno não, mantenha o local guardado selecionado e tente novamente."
       ]
     },

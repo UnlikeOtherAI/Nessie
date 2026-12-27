@@ -190,6 +190,7 @@
         "Nessie bakmaya değer olanı işaretler: birinin aynı anda iki vardiyada olması, izinli olması ya da çalışma saatleri dışında olması, çok kısa bir yolculuk, yetersiz dinlenme, bir minibüsün iki kez ayrılması ya da yeterli kişi olmaması. Sizi uyarır ve asla engellemez.",
         "Bir vardiyayı planlayan kişi, vardiyadaki biri yapamayınca haberdar edilir. Vardiya hâlâ kişiye ihtiyaç duyuyorsa, ekipteki herhangi biri <strong>Bu vardiyayı al</strong>'a basabilir.",
         "Bir proje, ticket ya da müşteri için planlanan işler, kendi sayfasında da <strong>Planlanan</strong> altında listelenir.",
+        "Web’de yinelenen bir etkinliği veya vardiyayı kaldırırken her seferinde yalnızca o tarih seçilir. Diğer tarihleri de kaldırmak için onları yeniden seçin.",
         "Gün görünümünde oklar tarihi birer gün ileri veya geri alır. Yalnızca o günün taslakları yayımlanır. Yer kaydedildiği hâlde vardiya kaydedilmediyse kayıtlı yeri seçili bırakıp tekrar deneyin."
       ]
     },

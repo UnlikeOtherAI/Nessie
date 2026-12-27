@@ -3,6 +3,7 @@
 // answer, starting and finishing. And the same pages on a tablet.
 import assert from 'node:assert/strict'
 import { catalog, en, until } from './browser.mjs'
+import { checkRemovalScope } from './removal.mjs'
 import { at, DAY, MONDAY, TODAY } from './seed.mjs'
 
 const calendar = catalog('en-GB', 'teamCalendar')
@@ -101,6 +102,10 @@ export const phone = async ({ check, kit, prisma, session, world }) => {
     await kit.fits(page, 'a crew on a phone')
     await kit.shot(page, '390-crew')
     check('390 px: a shift is planned and published from a phone, and Set up fits one')
+    await kit.goto(page, `/calendar/events/${events.install.id}`)
+    await page.locator('.cal-facts').waitFor()
+    await checkRemovalScope(page, events.install.id)
+    check('390 px: a cancelled series removal starts again with just one date selected')
     await close()
   }
   {
