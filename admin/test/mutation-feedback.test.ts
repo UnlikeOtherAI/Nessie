@@ -138,9 +138,6 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'facades/executors/useT3OrganizeSiteAgent.ts':
     'The page tool returns the typed refusal from mutateT3Session to its caller. The facade maps transport failures '
     + 'to not_sent or unknown, and the tool reports page_retired if the target went away.',
-  'components/features/comms/newsletter/SetupRows.tsx':
-    'Each row hands its write to SavedSelect or SavedTextField (SavedFields.tsx), which catches the rejection and '
-    + 'says the refusal under the control that made it.',
   'components/features/comms/newsletter/SubscriberAlertSettings.tsx':
     'Each preference write goes through SavedSelect (SavedFields.tsx), which catches a rejected save and shows '
     + 'the failure beside the select that made it.',

@@ -101,7 +101,7 @@ test('every composer a person posts from carries the Research button, coming bac
     // An agent's drawer: the conversation the drawer posts to.
     {
       file: 'components/features/channels/ChannelAgentInfoDrawer.tsx',
-      place: /useResearchComposerButton\(message, \{\s*origin: activeChannel && activeThreadId/,
+      place: /useResearchComposerButton\(composer\.message, \{\s*origin: activeChannel && activeThreadId/,
     },
     // A Threads inbox card: its reply thread.
     {
