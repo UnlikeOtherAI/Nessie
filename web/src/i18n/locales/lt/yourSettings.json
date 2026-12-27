@@ -246,7 +246,7 @@
       ],
       "after": [
         "Būsena įsijungia pati suplanuotu laiku. Rankiniu būdu ją išjungus, veikiantis tvarkaraštis nesustoja.",
-        "Jei išsaugotos tik kelios dienos, bandykite dar kartą. „Nessie“ praleis jau išsaugotas dienas."
+        "Jei išsaugotos tik kelios dienos, bandykite dar kartą. „Nessie“ praleis jau išsaugotas dienas. Jei pašalintos tik kai kurios dienos, bandykite dar kartą pašalinti likusias."
       ]
     },
     "availability": {

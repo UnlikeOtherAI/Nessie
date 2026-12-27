@@ -246,7 +246,7 @@
       ],
       "after": [
         "Status włącza się sam o zaplanowanej godzinie. Wyłączenie go ręcznie nie zatrzymuje działającego harmonogramu.",
-        "Jeśli zapisano tylko niektóre dni, spróbuj ponownie. Nessie pominie już zapisane dni."
+        "Jeśli zapisano tylko niektóre dni, spróbuj ponownie. Nessie pominie już zapisane dni. Jeśli usunięto tylko niektóre dni, spróbuj ponownie usunąć pozostałe."
       ]
     },
     "availability": {

@@ -246,7 +246,7 @@
       ],
       "after": [
         "Stav se zapne sám v naplánovaný čas. Ruční vypnutí neukončí běžící plán.",
-        "Pokud se uloží jen některé dny, zkuste to znovu. Nessie už uložené dny přeskočí."
+        "Pokud se uloží jen některé dny, zkuste to znovu. Nessie už uložené dny přeskočí. Pokud se odebraly jen některé dny, zkuste to znovu a odeberte zbývající dny."
       ]
     },
     "availability": {

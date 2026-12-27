@@ -52,12 +52,16 @@ export function createNativeAdminFixtures() {
   const path = '/api/v1/agents/' + agent.id
   const computer = process.env.ADMIN_NATIVE_COMPUTER_RECOVERY === '1'
     ? computerRecovery(id(60), user, agent) : null
+  const schedule = process.env.ADMIN_NATIVE_STATUS_RECOVERY === '1'
+    ? scheduleRecovery(id, user, date) : null
   const respond = (route, request) => {
     const { pathname, searchParams } = new URL(request.url())
     const reject = (status, code, message) => route.fulfill({ status, json: { error: { code, message } } })
     const result = (data, meta) => route.fulfill({ json: { data, meta } })
     const computerResponse = computer?.(request, result, reject)
     if (computerResponse) return computerResponse
+    const scheduleResponse = schedule?.(request, result, reject)
+    if (scheduleResponse) return scheduleResponse
     if (publishing.active) {
       const handled = publishing.respond(request, result)
       if (handled) return handled
@@ -237,6 +241,37 @@ export function createNativeAdminFixtures() {
     get teamId() { return identity?.context.teamId },
     agent, body, page, stats, todos, mail, publishing, access, report, review, changes,
     templateWrites, templateChecks, supervision, respond,
+  }
+}
+
+// A partly removed weekly schedule, followed by one failed refresh.
+function scheduleRecovery(id, userId, date) {
+  const root = '/api/v1/identity/statuses'
+  const status = { id: id(70), userId, label: 'Focused', emoji: '🌿', activeNow: false, isActive: false,
+    clearAfterMinutes: null, rules: [], schedules: [1, 2, 3].map(dayOfWeek => ({
+      id: id(70 + dayOfWeek), dayOfWeek, statusId: id(70), kind: 'weekly', enabled: true,
+      label: 'Studio mornings', startTime: '09:00', endTime: '10:00', timezone: 'UTC',
+      createdAt: date, updatedAt: date,
+    })) }
+  let refused = false
+  let failRead = false
+  return (request, result, reject) => {
+    const path = new URL(request.url()).pathname
+    if (request.method() === 'GET' && path === root) {
+      if (!failRead) return result([status])
+      failRead = false
+      return reject(503, 'UNAVAILABLE', 'Read unavailable')
+    }
+    if (request.method() !== 'DELETE' || !path.startsWith(root + '/' + status.id + '/schedules/')) return
+    const index = status.schedules.findIndex(day => path === root + '/' + status.id + '/schedules/' + day.id)
+    if (index < 0) return reject(404, 'SCHEDULE_NOT_FOUND', 'Schedule not found')
+    if (!refused && status.schedules.length === 2) {
+      refused = true
+      failRead = true
+      return reject(409, 'CONFLICT', 'Day refused')
+    }
+    status.schedules.splice(index, 1)
+    return result(status)
   }
 }
 

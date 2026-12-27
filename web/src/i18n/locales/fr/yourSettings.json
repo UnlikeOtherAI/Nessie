@@ -246,7 +246,7 @@
       ],
       "after": [
         "Le statut s’active automatiquement à l’heure prévue. Le désactiver à la main n’arrête pas un planning en cours.",
-        "Si seuls certains jours sont enregistrés, réessayez. Nessie ignore les jours déjà enregistrés."
+        "Si seuls certains jours sont enregistrés, réessayez. Nessie ignore les jours déjà enregistrés. Si seuls certains jours ont été supprimés, réessayez pour supprimer les jours restants."
       ]
     },
     "availability": {

@@ -246,7 +246,7 @@
       ],
       "after": [
         "O estado ativa-se sozinho à hora agendada. Desativá-lo à mão não para um agendamento que esteja a decorrer.",
-        "Se apenas alguns dias forem guardados, tente novamente. A Nessie ignora os dias já guardados."
+        "Se apenas alguns dias forem guardados, tente novamente. A Nessie ignora os dias já guardados. Se apenas alguns dias tiverem sido removidos, tente novamente para remover os restantes."
       ]
     },
     "availability": {

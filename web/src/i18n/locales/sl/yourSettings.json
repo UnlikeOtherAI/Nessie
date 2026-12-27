@@ -246,7 +246,7 @@
       ],
       "after": [
         "Stanje se ob načrtovanem času vklopi samo. Če ga ročno izklopite, to ne ustavi urnika, ki teče.",
-        "Če se shranijo le nekateri dnevi, poskusite znova. Nessie bo preskočil že shranjene dni."
+        "Če se shranijo le nekateri dnevi, poskusite znova. Nessie bo preskočil že shranjene dni. Če so bili odstranjeni le nekateri dnevi, poskusite znova odstraniti preostale."
       ]
     },
     "availability": {

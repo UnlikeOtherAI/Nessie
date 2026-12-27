@@ -246,7 +246,7 @@
       ],
       "after": [
         "L’estat s’activa sol a l’hora programada. Desactivar-lo a mà no atura una programació que s’està executant.",
-        "Si només es desen alguns dies, torna-ho a provar. Nessie ometrà els dies que ja s’han desat."
+        "Si només es desen alguns dies, torna-ho a provar. Nessie ometrà els dies que ja s’han desat. Si només s’han eliminat alguns dies, torna-ho a provar per eliminar els que queden."
       ]
     },
     "availability": {

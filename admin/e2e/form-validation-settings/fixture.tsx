@@ -75,6 +75,15 @@ const readStatuses = () => {
   if (statusList.reads === 1 || statusList.reads === 3) throw new Error('Status read refused')
   return [{ ...status, emoji: '📅', label: 'In a meeting', activeNow: statusList.active, isActive: statusList.active }]
 }
+const removeDays = surface === 'status-edit' && params.get('remove') === 'partial'
+const removals: number[] = []
+let refuseScheduleRead = false
+const weekly = [1, 2, 3].map(dayOfWeek => ({
+  id: `78000000-0000-4000-8000-00000000001${dayOfWeek}`, statusId: status.id, kind: 'weekly' as const,
+  dayOfWeek, startTime: '09:00', endTime: '10:00', label: 'Studio mornings', enabled: true,
+  timezone: 'UTC', startsAt: null, endsAt: null, createdAt: status.createdAt, updatedAt: status.updatedAt,
+}))
+const scheduled = () => ({ ...status, schedules: [...weekly] } satisfies UserStatusRecord)
 const api = {
   get: async (path: string) => {
     calls.push({ path })
@@ -84,6 +93,13 @@ const api = {
     }
     if (path === '/api/v1/comms/voice/telephone/profile') return { canVerify: true, phone: null }
     if (path === '/api/v1/comms/voice/telephone/calls') return { calls: [] }
+    if (path === statusPath && removeDays) {
+      if (refuseScheduleRead) {
+        refuseScheduleRead = false
+        throw new Error('Refresh unavailable')
+      }
+      return [scheduled()]
+    }
     if (path === statusPath) return readStatuses()
     if (path === '/api/v1/identity/themes') return { organization: null, team: null }
     return []
@@ -114,6 +130,15 @@ const api = {
   },
   delete: async (path: string) => {
     calls.push({ path })
+    if (removeDays) {
+      const index = weekly.findIndex(day => path === `${statusPath}/${status.id}/schedules/${day.id}`)
+      if (index < 0) throw new Error('Schedule already removed')
+      removals.push(weekly[index]!.dayOfWeek)
+      refuseScheduleRead = removals.length <= 2
+      if (removals.length === 2) throw new Error('Day refused')
+      weekly.splice(index, 1)
+      return scheduled()
+    }
     if (path === `${statusPath}/active`) {
       statusList.writes.push(path)
       statusList.active = false
@@ -168,7 +193,7 @@ const Screen = () => {
   return <p>Unknown fixture surface: {surface}</p>
 }
 
-Object.assign(window, { formValidationFixture: { calls, statusList } })
+Object.assign(window, { formValidationFixture: { calls, statusList, removals } })
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
 })

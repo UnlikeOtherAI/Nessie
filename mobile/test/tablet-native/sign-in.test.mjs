@@ -106,6 +106,25 @@ test('native Computer retries return the saved choices after one failed read per
   assert.equal((await read(sharing)).everyone, true)
 })
 
+test('native status plan keeps the remaining days after a failed removal and refresh', async t => {
+  const origin = await startFixture(t, {
+    CLIENTS_NATIVE_FIXTURE: '0', ADMIN_NATIVE_FIXTURE: '1', ADMIN_NATIVE_STATUS_RECOVERY: '1',
+  })
+  const { token } = (await (await signInWithCode(origin)).json()).data
+  const read = (suffix = '', method = 'GET') => fetch(origin + '/api/v1/identity/statuses' + suffix, {
+    method, headers: { authorization: 'Bearer ' + token },
+  })
+  const [status] = (await (await read()).json()).data
+  const remove = day => read('/' + status.id + '/schedules/' + day.id, 'DELETE')
+  assert.equal((await remove(status.schedules[0])).status, 200)
+  assert.equal((await remove(status.schedules[1])).status, 409)
+  assert.equal((await read()).status, 503)
+  const [updated] = (await (await read()).json()).data
+  assert.deepEqual(updated.schedules.map(day => day.dayOfWeek), [2, 3])
+  for (const day of updated.schedules) assert.equal((await remove(day)).status, 200)
+  assert.deepEqual((await (await read()).json()).data[0].schedules, [])
+})
+
 test('the combined Channels directory shows the same room as the individual read', async t => {
   const origin = await startFixture(t, { ANDROID_CHANNELS_FIXTURE: '1' })
   const { token } = (await (await signInWithCode(origin)).json()).data

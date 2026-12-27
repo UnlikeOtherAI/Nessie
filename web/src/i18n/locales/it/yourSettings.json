@@ -246,7 +246,7 @@
       ],
       "after": [
         "Lo stato si attiva da solo all’ora pianificata. Disattivarlo a mano non ferma una pianificazione in corso.",
-        "Se vengono salvati solo alcuni giorni, riprova. Nessie salterà i giorni già salvati."
+        "Se vengono salvati solo alcuni giorni, riprova. Nessie salterà i giorni già salvati. Se sono stati rimossi solo alcuni giorni, riprova per rimuovere quelli rimanenti."
       ]
     },
     "availability": {

@@ -246,7 +246,7 @@
       ],
       "after": [
         "Statusen slås på av seg selv til planlagt tid. Å slå den av manuelt stopper ikke en plan som kjører.",
-        "Hvis bare noen av dagene lagres, kan du prøve på nytt. Nessie hopper over dagene som allerede er lagret."
+        "Hvis bare noen av dagene lagres, kan du prøve på nytt. Nessie hopper over dagene som allerede er lagret. Hvis bare noen av dagene ble fjernet, kan du prøve igjen for å fjerne resten."
       ]
     },
     "availability": {

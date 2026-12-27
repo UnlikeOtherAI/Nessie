@@ -72,6 +72,12 @@ automatic end time. Retry must restore the new value in the field, and
 leaving it must not send another change. With `&save=hold`, change the
 label from Focused to Writing and back while the first request is pending.
 The runner releases the request and checks both writes in order.
+With `&remove=partial`, remove Studio mornings. Monday succeeds, Tuesday
+fails and the refresh also fails. Remove the remaining Tuesday and Wednesday
+and check that the four requests target Monday, Tuesday, Tuesday, Wednesday.
+On iOS and Android set `ADMIN_NATIVE_FIXTURE=1 ADMIN_NATIVE_STATUS_RECOVERY=1`.
+Open Focused under Status and remove Studio mornings. Retry the failed read,
+check that only Tuesday and Wednesday remain, and remove those days.
 
 Run the same journey with `--surface=status-visibility`. A running schedule
 shows Active now while Manual activation is off. The account menu allows

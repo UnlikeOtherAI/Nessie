@@ -246,7 +246,7 @@
       ],
       "after": [
         "Durum, zamanlanmış saatte kendiliğinden açılır. Elle kapatmak, çalışmakta olan bir planı durdurmaz.",
-        "Yalnızca bazı günler kaydedildiyse tekrar deneyin. Nessie daha önce kaydedilen günleri atlar."
+        "Yalnızca bazı günler kaydedildiyse tekrar deneyin. Nessie daha önce kaydedilen günleri atlar. Yalnızca bazı günler kaldırıldıysa kalan günleri kaldırmak için yeniden deneyin."
       ]
     },
     "availability": {

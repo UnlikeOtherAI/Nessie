@@ -246,7 +246,7 @@
       ],
       "after": [
         "Status se sam uključuje u zakazano vreme. Ručno isključivanje ne zaustavlja raspored koji je u toku.",
-        "Ako se sačuvaju samo neki dani, pokušajte ponovo. Nessie će preskočiti već sačuvane dane."
+        "Ako se sačuvaju samo neki dani, pokušajte ponovo. Nessie će preskočiti već sačuvane dane. Ако су уклоњени само неки дани, покушајте поново да уклоните преостале дане."
       ]
     },
     "availability": {
