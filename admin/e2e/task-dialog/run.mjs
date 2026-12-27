@@ -18,6 +18,7 @@ import { runTitleValidationProofs } from './title-validation.mjs'
 import { assertWorkThread } from './work-thread.mjs'
 import { checkDraftDestination, checkSiblingDestination, destinationKey, taskDialogProfile } from './ticket-destination.mjs'
 import { checkLabelRecovery, openTicketLabels } from './label-recovery.mjs'
+import { checkCreateMenu } from '../create-menu-preview/check.mjs'
 
 /**
  * The ticket dialog, rendered (docs/plans/2026-09-21-ticket-comments-
@@ -624,6 +625,7 @@ const run = async () => {
     await again.close()
     await checkDraftDestination(open, desktop, BOARD, OTHER_BOARD)
     await checkLabelRecovery(open, desktop)
+    await checkCreateMenu(desktop)
   }
 
   // 34 — Ticket on a phone: where it goes, first in the meta group.
