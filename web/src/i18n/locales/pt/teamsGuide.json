@@ -107,7 +107,7 @@
       "<strong>Segredos</strong>: <strong>Chaves disponíveis</strong>."
     ],
     "after": [
-      "Uma linha a cinzento indica quem pode abrir essa definição."
+      "Uma linha a cinzento indica quem pode abrir essa definição. Fuso horário abre o perfil da organização, onde pode ver os fusos horários predefinidos da organização e da equipa atual."
     ]
   },
   "profile": {

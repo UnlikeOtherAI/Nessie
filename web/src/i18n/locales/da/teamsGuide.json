@@ -107,7 +107,7 @@
       "<strong>Hemmeligheder</strong>: <strong>Tilgængelige nøgler</strong>."
     ],
     "after": [
-      "En nedtonet række siger, hvem der kan åbne den indstilling."
+      "En nedtonet række siger, hvem der kan åbne den indstilling. Tidszone åbner organisationsprofilen med standardtidszonerne for organisationen og det aktuelle team."
     ]
   },
   "profile": {

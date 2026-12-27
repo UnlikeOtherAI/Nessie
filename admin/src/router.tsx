@@ -16,6 +16,7 @@ import { preloadMatchedScreens, registerScreenElement, registerScreenRoutes } fr
 import { AdminShellLayout } from './layouts/AdminShellLayout'
 import { RootLayout } from './layouts/RootLayout'
 import { RedirectRoute } from './navigation/RedirectRoute'
+import { OrganizationPageRedirect } from './navigation/OrganizationPageRedirect'
 import { KnowledgePageRedirect } from './navigation/KnowledgePageRedirect'
 import type { SkeletonVariant } from './components/primitives/Skeleton'
 import { RouteLoading } from './components/shared/RouteLoading'
@@ -128,6 +129,7 @@ export const createAppRouter = (basename = '/') => {
   ...createPublicRoutes(suspended),
   // A redirect has no stack screen; resolve the saved bookmark before mounting the shell.
   { path: '/knowledge-base/pages/:pageId', element: <KnowledgePageRedirect /> },
+  { path: '/admin/organization', element: <OrganizationPageRedirect /> },
   {
     element: <AdminShellLayout />,
     children: [

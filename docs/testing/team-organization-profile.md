@@ -10,6 +10,16 @@ checks visible labels above inputs, card bounds, horizontal overflow, name
 autosave and explicit address confirmation. `--before` captures the same
 fixture without the new geometry assertions. It never contacts UOA or runs in CI.
 
+## Time zone in Overrides
+
+On the current team, open **Overrides → Time zone**. Web, iOS and Android
+open `/admin/organisation` on Profile with the organisation and current team
+defaults. The web profile fixture opens the Overrides tab directly and checks
+that following the link writes nothing. In the full web app, paste the old
+`/admin/organization` link. Check that it replaces the address with the same
+profile, that `?tab=appearance` still opens Appearance and that Back skips
+the old address. The destination checks organisation access as usual.
+
 ## Calls in General
 
 Use a synthetic team with Google Meet saved. On web, iOS and Android check

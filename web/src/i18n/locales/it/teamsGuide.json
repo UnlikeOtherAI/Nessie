@@ -107,7 +107,7 @@
       "<strong>Segreti</strong>: <strong>Chiavi disponibili</strong>."
     ],
     "after": [
-      "Una riga in grigio indica chi può aprire quell’impostazione."
+      "Una riga in grigio indica chi può aprire quell’impostazione. Fuso orario apre il profilo dell’organizzazione, dove trovi i fusi orari predefiniti dell’organizzazione e del team attuale."
     ]
   },
   "profile": {

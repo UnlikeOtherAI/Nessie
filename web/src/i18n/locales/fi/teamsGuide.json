@@ -107,7 +107,7 @@
       "<strong>Salaisuudet</strong>: <strong>Käytettävissä olevat avaimet</strong>."
     ],
     "after": [
-      "Harmaana näkyvä rivi kertoo, kuka voi avata kyseisen asetuksen."
+      "Harmaana näkyvä rivi kertoo, kuka voi avata kyseisen asetuksen. Aikavyöhyke avaa organisaation profiilin, jossa näet organisaation ja nykyisen tiimin oletusaikavyöhykkeet."
     ]
   },
   "profile": {

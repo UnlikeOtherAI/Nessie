@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Open time zone settings from your team",
+  "changes": [
+    "On the web, Time zone under Team → Overrides now opens the organisation profile with both default time zones. Saved links from this row also work again."
+  ]
+}

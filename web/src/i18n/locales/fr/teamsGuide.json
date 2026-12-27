@@ -107,7 +107,7 @@
       "<strong>Secrets</strong> : <strong>Clés disponibles</strong>."
     ],
     "after": [
-      "Une ligne grisée indique qui peut ouvrir ce réglage."
+      "Une ligne grisée indique qui peut ouvrir ce réglage. Fuseau horaire ouvre le profil de l’organisation, où figurent les fuseaux horaires par défaut de l’organisation et de l’équipe actuelle."
     ]
   },
   "profile": {

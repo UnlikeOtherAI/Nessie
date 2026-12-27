@@ -107,7 +107,7 @@
       "<strong>Hemmeligheter</strong>: <strong>Tilgjengelige nøkler</strong>."
     ],
     "after": [
-      "En nedtonet rad sier hvem som kan åpne den innstillingen."
+      "En nedtonet rad sier hvem som kan åpne den innstillingen. Tidssone åpner organisasjonsprofilen, der du ser standardtidssonene for organisasjonen og det gjeldende teamet."
     ]
   },
   "profile": {
