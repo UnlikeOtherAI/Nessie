@@ -1,0 +1,133 @@
+import { DevT3Client } from '@nessie/mcp-manage'
+
+type ProviderSpec = { instanceId: string; driver: string; models: { id: string; efforts?: string[] }[] }
+export type MockThread = {
+  pending?: number
+  background?: boolean
+  loseSettle?: boolean
+  movedTo?: { environmentId: string; threadId: string }
+  threadId: string; projectId: string; branch: string; worktreePath: string; providerInstanceId: string; model: string
+  options: { id: string; value: string | boolean }[]; status: 'running' | 'completed' | 'idle'
+  activeRunId: string | null; latestRunId: string | null; archived: boolean; settled: boolean; readOnly?: true
+  items: Array<{ runId: string | null; type: string; text: string; itemId?: string; messageId?: string
+    createdBy?: string; creationSource?: string; updatedAt?: string }>
+}
+
+export function createMockHost(spec: {
+  projectId: string; remoteUrl: string; providers: ProviderSpec[]; rejectOriginBranch?: () => boolean
+}) {
+  const threads = new Map<string, MockThread>()
+  const calls: Array<{ tool: string; args: Record<string, unknown> }> = []
+  let seq = 0
+  let offline = false
+  const client = new DevT3Client(async (tool, args) => {
+    calls.push({ tool, args })
+    if (offline) throw new Error('Host unreachable')
+    const ok = (structuredContent: Record<string, unknown>) => ({ isError: false, content: [], structuredContent })
+    const err = (code: string, message = code) => ({ isError: true, content: [], structuredContent: { code, message } })
+    const at = new Date().toISOString()
+    if (tool === 't3_project_list') return ok({ projects: [{ id: spec.projectId, title: 'App' }], nextCursor: null })
+    if (tool === 't3_project_read') {
+      if (args.projectId !== spec.projectId) return err('invalid_request', 'The project was not found.')
+      return ok({ id: spec.projectId,
+        repositoryIdentity: { locator: { source: 'git-remote', remoteUrl: spec.remoteUrl } } })
+    }
+    if (tool === 'orchestrator_capabilities') {
+      return ok({ providers: spec.providers.map(p => ({
+        providerInstanceId: p.instanceId, driverKind: p.driver, canRunChildTask: true, constraints: [],
+        models: p.models.map(m => ({ id: m.id,
+          ...(m.efforts ? { options: [{ id: 'effort', values: m.efforts }] } : {}) })),
+      })) })
+    }
+    if (tool === 't3_thread_list') {
+      return ok({ projectId: spec.projectId, nextCursor: null, threads: [...threads.values()]
+        .filter(t => !t.archived && (args.settled !== false || !t.settled))
+        .map(t => ({ threadId: t.threadId, title: 'Ticket', projectId: t.projectId })) })
+    }
+    if (tool === 't3_thread_launch') {
+      const ws = args.workspaceStrategy as { type: string; baseRef?: string; branch: string; startFromOrigin?: boolean }
+      if (ws.baseRef?.startsWith('origin/nessie/') && spec.rejectOriginBranch?.()) {
+        return err('invalid_request', 'Missing branch')
+      }
+      const sel = args.modelSelection as {
+        instanceId: string; model: string; options?: { id: string; value: string | boolean }[]
+      }
+      const threadId = 'thread-' + (++seq)
+      const runId = 'run-' + seq
+      const created: MockThread = {
+        threadId, projectId: spec.projectId, branch: ws.branch, worktreePath: '/wt/' + threadId,
+        providerInstanceId: sel.instanceId, model: sel.model, options: sel.options ?? [],
+        status: 'running', activeRunId: runId, latestRunId: runId, archived: false, settled: false,
+        items: [{ runId, type: 'assistant_message', text: 'started-' + threadId }],
+      }
+      threads.set(threadId, created)
+      return ok({ threadId, projectId: spec.projectId, runId, status: 'running', modelSelection: sel,
+        link: `t3-thread://v2/env/${threadId}` })
+    }
+    const threadId = String(args.threadId ?? '')
+    const t = threads.get(threadId)
+    if (!t) return err('thread_not_found', 'Missing thread')
+    if (tool === 't3_thread_read') {
+      const after = typeof args.afterPosition === 'number' ? args.afterPosition : -1
+      const items = t.items.map((item, position) => ({
+        itemId: t.threadId + ':' + position, sourceThreadId: t.threadId,
+        visibility: 'local', position, status: 'completed', title: null,
+        textTruncated: false, updatedAt: at, ...item,
+      })).filter(item => item.position > after)
+      const runIds = [...new Set(t.items.flatMap(item => item.runId ?? []))]
+      if (t.latestRunId && !runIds.includes(t.latestRunId)) runIds.push(t.latestRunId)
+      return ok({
+        thread: { threadId: t.threadId, projectId: t.projectId, title: 'Ticket', status: t.status,
+          pendingBackgroundTasks: t.background ? [{}] : [], movedTo: t.movedTo, archived: t.archived, settled: t.settled, pendingRequestCount: t.pending ?? 0,
+          ...(t.readOnly ? { readOnly: true } : {}),
+          branch: t.branch, worktreePath: t.worktreePath, latestRunId: t.latestRunId, activeRunId: t.activeRunId,
+          providerInstanceId: t.providerInstanceId, model: t.model, updatedAt: at,
+          link: `t3-thread://v2/env/${t.threadId}` },
+        recentRuns: runIds.map(runId => ({ runId, startedAt: at,
+          status: t.activeRunId === runId ? 'running' : 'completed',
+          providerInstanceId: t.providerInstanceId, model: t.model })),
+        items, nextPosition: t.items.length ? t.items.length - 1 : null, hasMore: false,
+      })
+    }
+    if (tool === 't3_thread_configure') {
+      const sel = args.modelSelection as {
+        instanceId: string; model: string; options?: Record<string, string | boolean>
+      } | undefined
+      if (sel) {
+        t.providerInstanceId = sel.instanceId
+        t.model = sel.model
+        t.options = sel.options ? Object.entries(sel.options).map(([id, value]) => ({ id, value })) : []
+      }
+      return ok({ threadId: t.threadId,
+        modelSelection: { instanceId: t.providerInstanceId, model: t.model, options: t.options } })
+    }
+    if (tool === 't3_thread_send') {
+      const runId = 'sent-' + (++seq)
+      t.latestRunId = runId
+      t.activeRunId = null
+      t.status = 'completed'
+      t.items.push({ runId, type: 'assistant_message', text: 'reply:' + String(args.message).slice(0, 40) })
+      return ok({ threadId: t.threadId, runId, messageId: 'msg-' + seq, status: 'completed', delivery: 'started' })
+    }
+    if (tool === 't3_pending_request') {
+      if (args.action === 'list') return ok({ requestIds: ['q'] })
+      if (args.action === 'read') return ok({ requestId: 'q',
+        questions: [{ id: '1', header: 'Process', question: 'Run tests?', options: [], initialAnswer: 'private' }] })
+    }
+    if (tool === 't3_thread_organize') {
+      if (args.action === 'settle') {
+        t.settled = true
+        if (t.loseSettle) throw new Error('Lost reply')
+      }
+      if (args.action === 'archive') t.archived = true
+      return ok({ sequence: ++seq })
+    }
+    if (tool === 't3_thread_interrupt') {
+      t.activeRunId = null
+      t.status = 'completed'
+      return ok({ threadId: t.threadId, runId: t.latestRunId, status: 'completed' })
+    }
+    throw new Error('Unexpected mock tool: ' + tool)
+  }, async () => {})
+  return { client, threads, calls, setOffline: (value: boolean) => { offline = value } }
+}

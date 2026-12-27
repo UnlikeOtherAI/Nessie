@@ -1,0 +1,147 @@
+import type { DevThreadLink, Prisma, PrismaClient } from '@prisma/client'
+import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import { allowsExternalTicketLaunch, devThreadAdmission, physicalT3OrganizePolicy,
+  verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
+import { DEV_T3_CATALOG_ID, t3TurnBusy, type devT3Connection, type SecretResolver } from '@nessie/mcp-manage'
+import { canAdoptThreadModel } from './dev-ticket-config.js'
+import { coordinationSession } from './dev-ticket-coordination.js'
+import { identity, idle, importProof, type Page } from './dev-ticket-import-proof.js'
+import { currentWorkspace, currentWriter, endedWriter, launchGrant, type TicketWriter } from './dev-ticket-writer.js'
+import { digest, matchingProjects, type TicketWorkspace, type WorkspaceReader } from './dev-ticket-workspace.js'
+
+export const sameRepository = (a: TicketWorkspace['repository'], b: TicketWorkspace['repository']) =>
+  a.provider === b.provider && a.host === b.host && a.repositoryId === b.repositoryId
+  && a.repository.toLowerCase() === b.repository.toLowerCase() && a.base === b.base
+
+export type Discovery = {
+  db: PrismaClient; writer: TicketWriter; link: DevThreadLink; route: TicketWorkspace; readRoutes: WorkspaceReader
+  resolver: SecretResolver; connect: typeof devT3Connection; encryption: EncryptionKeyRingInput
+  triggerId: string | null; ownerUserId: string | null
+}
+type Env = { id: string; instanceId: string; machineId: string; remoteEnvironmentId: string }
+export type Candidate = {
+  env: Env; page: Page; route: TicketWorkspace; token: string; grant: string; source: Page['thread']
+  proof: NonNullable<Awaited<ReturnType<typeof importProof>>>
+} & Awaited<ReturnType<typeof devT3Connection>>
+
+async function authority(tx: Prisma.TransactionClient, deps: Discovery, env: Env) {
+  const { writer, link } = deps
+  const { organizationId, teamId } = writer
+  const row = await tx.devEnvironment.findFirst({ where: { ...env, organizationId, teamId } })
+  if (!row || env.id === link.environmentId || !env.remoteEnvironmentId) return
+  const owner = async (id: string) => {
+    const app = await tx.mcpServerInstance.findFirst({ where: { id, organizationId, scopeType: 'user',
+      catalogEntryId: DEV_T3_CATALOG_ID }, select: { installedBy: true, scopeId: true } })
+    return app && app.installedBy === app.scopeId ? app.scopeId : null
+  }
+  const sourceOwner = await owner(writer.intent.instanceId)
+  if (!sourceOwner || await owner(env.instanceId) !== sourceOwner
+    || !await verifiedDevEnvironmentMachine(tx, { organizationId, teamId }, env.instanceId, env.machineId)
+    || !await allowsExternalTicketLaunch(tx, writer.projectId, env.id, env.machineId, deps.route.repository)) return
+  const reason = await devThreadAdmission(tx, deps.encryption, row, writer.taskId, deps.ownerUserId)
+  if (reason && reason !== 'slots_full') return
+  return launchGrant(tx, writer, env.instanceId)
+}
+
+export async function discoverImports(deps: Discovery) {
+  const { db, writer, link, route, readRoutes, resolver, connect, triggerId } = deps
+  const candidates: Candidate[] = []
+  const denied = { candidates, incomplete: true }
+  if (writer.intent.environmentId !== link.environmentId || writer.intent.t3ProjectId !== link.remoteProjectId
+    || writer.teamId !== link.teamId || writer.taskId !== link.taskId || writer.projectId !== link.projectId
+    || writer.organizationId !== link.organizationId || writer.workUnitId || writer.pendingTurn || !link.threadId || writer.sessionId !== link.threadId
+    || route.isolation !== 'stock' || (await coordinationSession(db, writer))?.kind === 'session') return denied
+  if (writer.withdrawnAt) {
+    await endedWriter(db, writer, link)
+    await currentWorkspace(db, writer, link, readRoutes)
+  } else await currentWriter(db, writer, link, readRoutes)
+  const { organizationId, teamId } = writer
+  const old = await connect(db, resolver, organizationId, writer.intent.instanceId, triggerId)
+  if (old.credentialDigest !== link.credentialDigest) return denied
+  const { thread: source } = await old.client.read(link.threadId, { limit: 1 }, 50)
+  if ((!source.movedTo && !source.archived) || t3TurnBusy(source)) return denied
+  const routes = await readRoutes(writer)
+  const environments = await db.devEnvironment.findMany({ where: {
+    organizationId, teamId, id: { not: link.environmentId }, instanceId: { not: null }, machineId: { not: null },
+    ...(source.movedTo ? { remoteEnvironmentId: source.movedTo.environmentId } : {}),
+  }, orderBy: { id: 'asc' }, take: 51 })
+  if (environments.length > 50) return denied
+  let incomplete = false
+  for (const row of environments) {
+    const { id, instanceId, machineId, remoteEnvironmentId } = row
+    const base = routes.find(r => r.environmentId === id && r.machineId === machineId && r.isolation === 'stock'
+      && sameRepository(r.repository, route.repository))
+    if (!base || !instanceId || !machineId || !remoteEnvironmentId) continue
+    const env = { id, instanceId, machineId, remoteEnvironmentId }
+    try {
+      const grant = await authority(db, deps, env)
+      if (!grant) { incomplete = true; continue }
+      const remote = await connect(db, resolver, organizationId, instanceId, triggerId)
+      const projects = await matchingProjects(base, remote.client, (await remote.client.projects()).map(p => p.id))
+      for (const project of projects) {
+        const pages = await remote.client.branchThreads(project.t3ProjectId, writer.branch)
+        const attempt = writer.intent.importAttempt
+        if (attempt?.environmentId === id && !pages.some(p => p.thread.threadId === attempt.threadId)) {
+          const saved = await remote.client.read(attempt.threadId, { limit: 1 }, 50)
+          if (saved.thread.settled && saved.thread.projectId === project.t3ProjectId) pages.push(saved)
+        }
+        for (const page of pages) {
+          const t = page.thread
+          if (source.movedTo && t.threadId !== source.movedTo.threadId) continue
+          if (!canAdoptThreadModel(writer, project, t)
+            || pages.some(p => p !== page && p.thread.worktreePath === t.worktreePath)) {
+            incomplete = true
+            continue
+          }
+          const proof = await importProof(db, writer, old.client, source, remote.client, t, remoteEnvironmentId)
+          if (!proof || await db.devThreadLink.count({ where: { environmentId: id, threadId: t.threadId } })) {
+            incomplete = true
+            continue
+          }
+          const token = digest([writer.id, writer.generation, identity(source), id, remoteEnvironmentId, instanceId,
+            machineId, remote.credentialDigest, grant, digest(project), identity(t)])
+          candidates.push({ ...remote, env, route: project, source, page, proof, grant, token })
+        }
+      }
+    } catch { incomplete = true }
+  }
+  return { candidates, incomplete }
+}
+
+export type Scan = Awaited<ReturnType<typeof discoverImports>>
+export function selectImport(scan: Scan, token?: string) {
+  const matches = token ? scan.candidates.filter(c => c.token === token) : scan.candidates
+  return matches.length === 1 && (token || !scan.incomplete) ? matches[0] : undefined
+}
+
+// Call again under the physical thread lock before mutation, including after a prior lost reply.
+export async function confirmImport(tx: Prisma.TransactionClient, deps: Discovery, c: Candidate, mutate: boolean) {
+  const { writer, link, readRoutes } = deps
+  const { env, page, route } = c
+  const t = page.thread
+  const policy = await physicalT3OrganizePolicy(tx, { threadId: t.threadId, registrationId: env.id,
+    executorId: env.machineId }, { lock: mutate })
+  const routes = await readRoutes(writer)
+  const current = routes.find(r => r.environmentId === env.id && r.machineId === env.machineId)
+  if (policy.links.length || !current || digest({ ...current, t3ProjectId: route.t3ProjectId }) !== digest(route)
+    || await authority(tx, deps, env) !== c.grant) throw new Error('Destination access changed.')
+  if (writer.withdrawnAt) {
+    await endedWriter(tx, writer, link)
+    await currentWorkspace(tx, writer, link, readRoutes)
+  } else await currentWriter(tx, writer, link, readRoutes)
+  const remote = (instance: string) => deps.connect(deps.db, deps.resolver, writer.organizationId, instance, deps.triggerId)
+  const old = await remote(writer.intent.instanceId)
+  const fresh = await remote(env.instanceId)
+  if (old.credentialDigest !== link.credentialDigest || fresh.credentialDigest !== c.credentialDigest
+    || !(await matchingProjects(route, fresh.client, [route.t3ProjectId])).length) {
+    throw new Error('T3 sign-in or project changed.')
+  }
+  const { thread: source } = await old.client.read(c.source.threadId, { limit: 1 }, 50)
+  const { thread } = await fresh.client.read(t.threadId, { limit: 1 }, 50)
+  if (source.settled !== c.source.settled || identity(source) !== identity(c.source) || t3TurnBusy(source) || source.archived !== c.source.archived
+    || thread.parentThreadId || identity(thread) !== identity(t) || thread.archived || thread.readOnly || thread.movedTo
+    || (mutate && (!idle(t) || !idle(thread) || thread.settled || t.settled))) {
+    throw new Error('The T3 import changed or is busy. Inspect it again. Do not launch another writer.')
+  }
+  return thread
+}

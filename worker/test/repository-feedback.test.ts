@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { test } from 'node:test'
 import { feedbackChanges, repositoryFeedbackMessage, retainNotifiedFeedback,
   retainUnverified } from '../src/run/repository-feedback-changes.js'
-import { mergedTicketEvidence } from '../src/run/dev-ticket-merged-evidence.js'
+import { mergedTicketEvidence, verifyReleasedMerge } from '../src/run/dev-ticket-merged-evidence.js'
 import { readRepositoryFeedback } from '../src/run/repository-feedback-read.js'
 import type { TicketWriter } from '../src/run/dev-ticket-writer.js'
 import { feedbackHost, HEAD, injection, OTHER_HEAD } from './db/repository-feedback-host-fixture.js'
@@ -30,6 +30,28 @@ for (const provider of ['forgejo', 'github'] as const) {
     assert.equal((await evidence(OTHER_HEAD)).merges[0]?.onBase, false)
     host.state.pull.body = 'Unrelated PR'
     await assert.rejects(evidence(HEAD), /ownership/)
+  })
+
+  if (provider === 'github') test('released PR verifies the final head without transferring reviews or changing the receipt', async () => {
+    const ended = { ...writer, releasedAt: new Date(), withdrawnAt: new Date() }
+    const host = feedbackHost(ended)
+    host.state.pull.head.sha = OTHER_HEAD
+    const request: typeof host.request = async (path, body, policy) => path.endsWith('/branches/main')
+      ? { name: 'main', commit: { sha: HEAD } } : host.request(path, body, policy)
+    const verify = (head: string) => verifyReleasedMerge(ended, request, { head })
+    await assert.rejects(verify(OTHER_HEAD), /not confirmed/)
+    Object.assign(host.state.pull, { state: 'closed', merged: true })
+    host.state.mergeCommit = HEAD
+    await assert.rejects(verify(HEAD), /final PR head/)
+    const proof = await verify(OTHER_HEAD)
+    assert.equal(proof.recordedHead, HEAD)
+    assert.equal(proof.prHead, OTHER_HEAD)
+    assert.ok(proof.headChanged && proof.readOnly && !proof.launched && !proof.published && !proof.reviewCarried)
+    assert.equal(ended.prHead, HEAD)
+    host.state.mergeCommit = 'e'.repeat(40)
+    await assert.rejects(verify(OTHER_HEAD), /current base/)
+    host.state.pull.body = 'different ticket'
+    await assert.rejects(verify(OTHER_HEAD), /ownership/)
   })
 
   test(`${provider} confirms current pages and preserves an objection when a read is partial`, async () => {

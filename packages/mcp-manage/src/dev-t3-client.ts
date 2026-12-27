@@ -79,6 +79,7 @@ export function t3TurnBusy(value: ThreadActivity) {
 
 const timeline = z.object({
   itemId, messageId: itemId.nullish(), runId: id.nullish(), sourceThreadId: id, position, visibility: z.enum(['local', 'inherited', 'synthetic']),
+  creationSource: z.string().nullish(), createdBy: z.string().nullish(),
   type: z.string(), status: z.enum(['idle', 'pending', 'running', 'waiting', 'completed', 'failed',
     'cancelled', 'interrupted']), title: z.string().nullable(), text: z.string().max(20_000).nullable(),
   textTruncated: z.boolean(), updatedAt: z.string().datetime(),
@@ -277,13 +278,13 @@ export class DevT3Client {
     return { ...result, observed: t3RunObservation(result) }
   }
 
-  async read(threadId: string, args: { limit: number; beforePosition?: number; afterPosition?: number },
+  async read(threadId: string, args: { limit: number; beforePosition?: number; afterPosition?: number; messages?: boolean },
     maxCharsPerItem = 20_000, timeoutMs?: number) {
     // The T3 transport only supports afterPosition. For a backwards read,
     // retain a bounded tail while walking forwards, including redacted positions.
     const backwards = args.beforePosition !== undefined
     const read = (after?: number) => this.request('t3_thread_read', {
-      threadId, view: 'activity', maxCharsPerItem, runLimit: 50, limit: backwards ? 100 : args.limit,
+      threadId, view: args.messages ? 'messages' : 'activity', maxCharsPerItem, runLimit: 50, limit: backwards ? 100 : args.limit,
       ...(after === undefined ? {} : { afterPosition: after }),
     }, outputs.t3_thread_read, timeoutMs)
     let page = await read(args.afterPosition)
@@ -411,24 +412,24 @@ export class DevT3Client {
     return matches.length === 1 ? matches[0]! : null
   }
 
-  /** A unique live thread on this issued branch (e.g. after `t3_thread_handoff`). Fails closed on ambiguity. */
-  async findBranch(projectId: string, branch: string, excludeThreadId?: string) {
+  /** Never interpret a partial or ambiguous scan as permission to launch. */
+  async branchThreads(projectId: string, branch: string) {
     const listed: string[] = []
     let cursor = 0
     let truncated = false
     while (listed.length < 200) {
       const page = await this.request('t3_thread_list', { projectId, settled: false, cursor,
         limit: Math.min(50, 200 - listed.length) }, outputs.t3_thread_list)
-      if (page.projectId !== projectId) return null
+      if (page.projectId !== projectId) throw new DevT3Error('invalid_response')
       for (const row of page.threads) {
-        if (row.projectId === projectId && row.threadId !== excludeThreadId) listed.push(row.threadId)
+        if (row.projectId === projectId) listed.push(row.threadId)
       }
       if (page.nextCursor === null) { truncated = false; break }
       if (!page.threads.length || page.nextCursor <= cursor) throw new DevT3Error('invalid_response')
       cursor = page.nextCursor
       truncated = true
     }
-    if (truncated) return null
+    if (truncated) throw new DevT3Error('invalid_response')
     const matches: Awaited<ReturnType<DevT3Client['read']>>[] = []
     for (const threadId of listed) {
       const read = await this.read(threadId, { limit: 1 }, 50).catch(error => {
@@ -437,12 +438,16 @@ export class DevT3Client {
       })
       if (!read) continue
       const { thread: item } = read
-      if (!item.archived && !item.settled && !item.readOnly && item.projectId === projectId && item.branch === branch) {
+      if (!item.archived && !item.settled && item.projectId === projectId && item.branch === branch) {
         matches.push(read)
-        if (matches.length > 1) return null
       }
     }
-    return matches.length === 1 ? matches[0]! : null
+    return matches
+  }
+
+  async findBranch(projectId: string, branch: string, excludeThreadId?: string) {
+    const rows = (await this.branchThreads(projectId, branch)).filter(p => p.thread.threadId !== excludeThreadId)
+    return rows.length === 1 && !rows[0]!.thread.readOnly ? rows[0]! : null
   }
 
   async interrupt(threadId: string, clientRequestId: string, timeout?: number) {
