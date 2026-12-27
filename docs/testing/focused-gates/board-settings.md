@@ -7,7 +7,13 @@ Back to [focused gates](../focused-gates.md).
   `BOARD_COLUMNS_EVIDENCE` directory. The real board settings journey covers
   desktop and phone, pointer/touch and keyboard moves, cancellation, saved
   order after reload, failed-save recovery, adding and renaming columns, and
-  mapping scoped to this board. It also checks type drag/reload and the pencil
+  mapping scoped to this board. Check the name fields with blank and oversized
+  input, a pause while focused, Enter, a refusal and Retry, an undo during a
+  delayed rename and a newer edit after a delayed refusal. Verify the name on
+  reload. On iOS and Android, try a blank rename, 120/121 units for a board
+  and 80/81 for both a new and an existing column, then Save a correction and
+  reopen. Android's `BoardNameRuleTest` covers the UTF-16 boundaries.
+  The browser journey also checks type drag/reload and the pencil
   Edit action, cancellation, failed rename with draft retention and Save retry.
   The local-only `test:ui:board-settings` Turbo task on `@nessie/admin` covers
   type-row permissions, Edit and shared handles; it never runs in CI.

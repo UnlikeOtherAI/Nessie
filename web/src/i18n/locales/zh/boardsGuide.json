@@ -39,6 +39,7 @@
     "title": "看板设置",
     "text": [
       "打开一个看板，选择<strong>配置</strong> → <strong>看板设置…</strong>。其标签页包括<strong>常规</strong>、<strong>列</strong>、<strong>关注者</strong>、<strong>标签</strong>、<strong>类型</strong>、<strong>已连接的来源</strong>和<strong>共享</strong>。在<strong>常规</strong>中，你可以重命名看板、更改其图标，并选择<strong>设为默认</strong>，使其成为项目打开时显示的看板。如果设置加载失败，请重试以打开同一看板。",
+      "看板名称最多可输入 120 个字符，列名称最多可输入 80 个字符。在网页版中，暂停输入或按 Enter 键即可保存新名称。如果保存失败，请选择<strong>重试</strong>。在 iOS 和 Android 上，轻点<strong>保存</strong>。",
       "访客看不到<strong>共享</strong>标签页。参见<share>与另一个团队共享看板</share>，了解该标签页的作用。"
     ]
   },

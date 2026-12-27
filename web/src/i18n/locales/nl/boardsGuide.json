@@ -39,6 +39,7 @@
     "title": "Bordinstellingen",
     "text": [
       "Open een bord en kies <strong>Configureren</strong> → <strong>Bordinstellingen…</strong>. De tabbladen zijn <strong>Algemeen</strong>, <strong>Kolommen</strong>, <strong>Volgers</strong>, <strong>Labels</strong>, <strong>Typen</strong>, <strong>Gekoppelde bronnen</strong> en <strong>Delen</strong>. Op <strong>Algemeen</strong> hernoem je het bord, wijzig je het pictogram en kies je <strong>Als standaard instellen</strong> om het het bord te maken dat het project als eerste opent. Als de instellingen niet laden, probeer dan hetzelfde bord opnieuw te openen.",
+      "Een bordnaam mag maximaal 120 tekens bevatten en een kolomnaam 80. Op het web wordt de nieuwe naam opgeslagen als je even stopt met typen of op Enter drukt. Lukt het opslaan niet, kies dan <strong>Opnieuw proberen</strong>. Tik op iOS en Android op <strong>Opslaan</strong>.",
       "Een gast ziet het tabblad <strong>Delen</strong> niet. Zie <share>Een bord met een ander team delen</share> voor wat dat tabblad doet."
     ]
   },

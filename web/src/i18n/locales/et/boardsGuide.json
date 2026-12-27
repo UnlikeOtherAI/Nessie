@@ -39,6 +39,7 @@
     "title": "Tahvli seaded",
     "text": [
       "Ava tahvel ja vali <strong>Seadista</strong> → <strong>Tahvli seaded…</strong>. Selle sakid on <strong>Üldine</strong>, <strong>Veerud</strong>, <strong>Jälgijad</strong>, <strong>Sildid</strong>, <strong>Tüübid</strong>, <strong>Ühendatud allikad</strong> ja <strong>Jagamine</strong>. Jaotises <strong>Üldine</strong> nimetad tahvli ümber, muudad selle ikooni ja võid valida <strong>Määra vaikimisi</strong>, et see oleks tahvel, mille projekt avab. Kui seadeid ei õnnestu laadida, proovi sama tahvel uuesti avada.",
+      "Tahvli nimi võib olla kuni 120 ja veeru nimi kuni 80 tähemärki pikk. Veebis tee uue nime salvestamiseks kirjutamises väike paus või vajuta sisestusklahvi. Kui salvestamine nurjub, vali <strong>Proovi uuesti</strong>. iOS-is ja Androidis puuduta nuppu <strong>Salvesta</strong>.",
       "Külaline ei näe sakki <strong>Jagamine</strong>. Vaata <share>Jaga tahvlit teise meeskonnaga</share>, mida see sakk teeb."
     ]
   },

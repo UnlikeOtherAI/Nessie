@@ -39,6 +39,7 @@
     "title": "Postavke ploče",
     "text": [
       "Otvorite ploču i izaberite <strong>Konfiguriraj</strong> → <strong>Postavke ploče…</strong>. Kartice su <strong>Općenito</strong>, <strong>Stupci</strong>, <strong>Pratitelji</strong>, <strong>Oznake</strong>, <strong>Vrste</strong>, <strong>Povezani izvori</strong> i <strong>Dijeljenje</strong>. Na <strong>Općenito</strong> preimenujete ploču, mijenjate joj ikonu i birate <strong>Postavi kao zadanu</strong> da bude ploča koju projekt otvara. Ako se postavke ne učitaju, pokušajte ponovno otvoriti istu ploču.",
+      "Naziv ploče može imati do 120 znakova, a naziv stupca do 80. Na webu nakratko prestanite tipkati ili pritisnite Enter da biste spremili novi naziv. Ako spremanje ne uspije, odaberite <strong>Pokušaj ponovno</strong>. Na iOS-u i Androidu dodirnite <strong>Spremi</strong>.",
       "Gost ne vidi karticu <strong>Dijeljenje</strong>. Pogledajte <share>Podijelite ploču s drugim timom</share> za ono što ta kartica radi."
     ]
   },

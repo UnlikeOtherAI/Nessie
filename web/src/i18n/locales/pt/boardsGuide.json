@@ -39,6 +39,7 @@
     "title": "Definições do quadro",
     "text": [
       "Abra um quadro e escolha <strong>Configurar</strong> → <strong>Definições do quadro…</strong>. Os separadores são <strong>Geral</strong>, <strong>Colunas</strong>, <strong>Observadores</strong>, <strong>Etiquetas</strong>, <strong>Tipos</strong>, <strong>Fontes ligadas</strong> e <strong>Partilha</strong>. Em <strong>Geral</strong>, muda o nome do quadro, altera o ícone e escolhe <strong>Definir como predefinido</strong> para ser o quadro que o projeto abre. Se as definições não carregarem, tente abrir novamente o mesmo quadro.",
+      "O nome do quadro pode ter até 120 caracteres e o da coluna, até 80. Na Web, faça uma pausa na digitação ou pressione Enter para salvar o novo nome. Se não conseguir salvar, escolha <strong>Tentar novamente</strong>. No iOS e no Android, toque em <strong>Salvar</strong>.",
       "Um convidado não vê o separador <strong>Partilha</strong>. Veja <share>Partilhar um quadro com outra equipa</share> para saber o que esse separador faz."
     ]
   },

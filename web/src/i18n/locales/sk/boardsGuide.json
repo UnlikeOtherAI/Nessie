@@ -39,6 +39,7 @@
     "title": "Nastavenia nástenky",
     "text": [
       "Otvorte nástenku a vyberte <strong>Nastaviť</strong> → <strong>Nastavenia nástenky…</strong>. Jej karty sú <strong>Všeobecné</strong>, <strong>Stĺpce</strong>, <strong>Sledovatelia</strong>, <strong>Štítky</strong>, <strong>Typy</strong>, <strong>Prepojené zdroje</strong> a <strong>Zdieľanie</strong>. Na karte <strong>Všeobecné</strong> premenujete nástenku, zmeníte jej ikonu a vyberiete <strong>Nastaviť ako predvolenú</strong>, aby sa projekt otváral na nej. Ak sa nastavenia nenačítajú, skúste znova otvoriť tú istú nástenku.",
+      "Názov nástenky môže mať najviac 120 znakov a názov stĺpca 80. Na webe sa nový názov uloží, keď na chvíľu prestanete písať alebo stlačíte Enter. Ak sa názov neuloží, vyberte <strong>Skúsiť znova</strong>. V systémoch iOS a Android ťuknite na <strong>Uložiť</strong>.",
       "Hosť nevidí kartu <strong>Zdieľanie</strong>. Čo táto karta robí, pozrite si <share>Zdieľajte nástenku s iným tímom</share>."
     ]
   },

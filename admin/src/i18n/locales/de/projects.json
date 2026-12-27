@@ -660,6 +660,8 @@
     "changeCategoryError": "Spaltenkategorie konnte nicht geändert werden",
     "bindingError": "Anzeige dieser Spalte konnte nicht geändert werden",
     "columnName": "Spaltenname",
+    "columnNameRequired": "Ein Spaltenname ist erforderlich.",
+    "nameLimit": "Verwenden Sie höchstens {{limit}} Zeichen.",
     "columnCategory": "Spaltenkategorie",
     "shows": "Zeigt",
     "everythingInStage": "alles in dieser Phase",

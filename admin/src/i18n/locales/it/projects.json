@@ -660,6 +660,8 @@
     "changeCategoryError": "Impossibile cambiare la categoria della colonna",
     "bindingError": "Impossibile modificare il contenuto della colonna",
     "columnName": "Nome colonna",
+    "columnNameRequired": "Il nome della colonna è obbligatorio.",
+    "nameLimit": "Usa al massimo {{limit}} caratteri.",
     "columnCategory": "Categoria colonna",
     "shows": "Mostra",
     "everythingInStage": "tutto in questa fase",

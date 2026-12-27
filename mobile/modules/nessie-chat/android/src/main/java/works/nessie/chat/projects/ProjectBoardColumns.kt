@@ -78,9 +78,13 @@ internal fun BoardColumnsTab(settings: BoardSettings, loaded: BoardSettingsBoard
     }
 
     if (!editable) return
+    val nameError = BoardNameRule.Column.error(session, name, required = false)
     NessiePageMargin {
-        NessieFormField(session.proj("boardSettings.newColumnName")) {
-            NessieTextField(name, { name = it }, session.proj("boardSettings.newColumnNamePlaceholder"))
+        NessieFormField(session.proj("boardSettings.newColumnName"), error = nameError) {
+            NessieTextField(
+                name, { name = it }, session.proj("boardSettings.newColumnNamePlaceholder"),
+                hasError = nameError != null,
+            )
         }
     }
     NessiePageMargin {
@@ -111,7 +115,7 @@ internal fun BoardColumnsTab(settings: BoardSettings, loaded: BoardSettingsBoard
             variant = NessieButtonVariant.Primary,
             fullWidth = true,
             isLoading = settings.busy,
-            enabled = name.isNotBlank(),
+            enabled = name.isNotBlank() && nameError == null,
         )
     }
 }
@@ -135,6 +139,7 @@ private fun BoardColumnEditor(
     val session = settings.session
     val path = "${settings.boardPath}/columns/${segment(column.id)}"
     var name by remember(column.id) { mutableStateOf(column.text("name")) }
+    val nameError = BoardNameRule.Column.error(session, name)
     var icon by remember(column.id) { mutableStateOf(column.text("iconEmoji")) }
     var confirming by remember { mutableStateOf(false) }
     val position = order.indexOf(column.id)
@@ -143,8 +148,8 @@ private fun BoardColumnEditor(
     }
 
     NessiePageMargin {
-        NessieFormField(session.proj("boardSettings.columnName"), isRequired = true) {
-            NessieTextField(name, { name = it }, session.proj("boardSettings.columnName"))
+        NessieFormField(session.proj("boardSettings.columnName"), isRequired = true, error = nameError) {
+            NessieTextField(name, { name = it }, session.proj("boardSettings.columnName"), hasError = nameError != null)
         }
     }
     NessiePageMargin {
@@ -162,7 +167,7 @@ private fun BoardColumnEditor(
             variant = NessieButtonVariant.Primary,
             fullWidth = true,
             isLoading = settings.busy,
-            enabled = name.isNotBlank(),
+            enabled = nameError == null,
         )
     }
     if (mapped) {

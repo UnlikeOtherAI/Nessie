@@ -39,6 +39,7 @@
     "title": "Dēļa iestatījumi",
     "text": [
       "Atveriet dēli un izvēlieties <strong>Konfigurēt</strong> → <strong>Dēļa iestatījumi…</strong>. Cilnes ir <strong>Vispārīgi</strong>, <strong>Kolonnas</strong>, <strong>Novērotāji</strong>, <strong>Etiķetes</strong>, <strong>Veidi</strong>, <strong>Savienotie avoti</strong> un <strong>Kopīgošana</strong>. Cilnē <strong>Vispārīgi</strong> varat pārdēvēt dēli, mainīt tā ikonu un izvēlēties <strong>Padarīt par noklusējumu</strong>, lai tas būtu dēlis, ar ko projekts atveras. Ja iestatījumi netiek ielādēti, mēģiniet vēlreiz atvērt to pašu dēli.",
+      "Dēļa nosaukumā var būt līdz 120 rakstzīmēm, bet kolonnas nosaukumā līdz 80. Tīmeklī uz brīdi pārtrauciet rakstīt vai nospiediet Enter, lai saglabātu jauno nosaukumu. Ja saglabāšana neizdodas, izvēlieties <strong>Mēģināt vēlreiz</strong>. Operētājsistēmā iOS un Android pieskarieties <strong>Saglabāt</strong>.",
       "Viesis neredz cilni <strong>Kopīgošana</strong>. Skatiet <share>Kopīgojiet dēli ar citu komandu</share>, lai uzzinātu, ko dara šī cilne."
     ]
   },

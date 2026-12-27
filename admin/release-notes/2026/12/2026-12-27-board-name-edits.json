@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Save board and column names as you type",
+  "changes": [
+    "On the web, pause or press Enter to save a new name. If the save fails, the previous name returns and you can choose Retry.",
+    "Board settings now flag names longer than 120 characters for boards or 80 for columns, including in the iOS and Android apps."
+  ]
+}

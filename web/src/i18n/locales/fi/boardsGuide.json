@@ -39,6 +39,7 @@
     "title": "Taulun asetukset",
     "text": [
       "Avaa taulu ja valitse <strong>Määritä</strong> → <strong>Taulun asetukset…</strong>. Sen välilehdet ovat <strong>Yleiset</strong>, <strong>Sarakkeet</strong>, <strong>Seuraajat</strong>, <strong>Tunnisteet</strong>, <strong>Tyypit</strong>, <strong>Yhdistetyt lähteet</strong> ja <strong>Jakaminen</strong>. Kohdassa <strong>Yleiset</strong> voit nimetä taulun uudelleen, vaihtaa sen kuvakkeen ja valita <strong>Tee oletukseksi</strong>, jolloin projekti avautuu tähän tauluun. Jos asetukset eivät lataudu, yritä avata sama taulu uudelleen.",
+      "Taulun nimessä voi olla enintään 120 merkkiä ja sarakkeen nimessä 80. Verkossa uusi nimi tallentuu, kun pidät lyhyen tauon kirjoittamisessa tai painat Enteriä. Jos tallennus epäonnistuu, valitse <strong>Yritä uudelleen</strong>. Napauta iOS- ja Android-sovelluksissa <strong>Tallenna</strong>.",
       "Vieras ei näe välilehteä <strong>Jakaminen</strong>. Katso, mitä se välilehti tekee, kohdasta <share>Jaa taulu toiselle tiimille</share>."
     ]
   },

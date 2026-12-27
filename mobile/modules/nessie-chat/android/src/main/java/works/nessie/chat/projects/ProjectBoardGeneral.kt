@@ -4,6 +4,21 @@ import androidx.compose.runtime.*
 import org.json.JSONObject
 import works.nessie.ui.*
 
+/** Trim first, then use UTF-16 length like the board API. */
+internal enum class BoardNameRule(private val limit: Int, private val missing: String) {
+    Board(120, "boardSettings.nameRequired"),
+    Column(80, "boardSettings.columnNameRequired");
+
+    fun errorKey(name: String, required: Boolean = true): String? = when {
+        required && name.isBlank() -> missing
+        name.trim().length > limit -> "boardSettings.nameLimit"
+        else -> null
+    }
+
+    fun error(session: PageSession, name: String, required: Boolean = true): String? =
+        errorKey(name, required)?.let { session.proj(it, "limit" to limit) }
+}
+
 /** The board's name, its icon and whether it opens first; below them, what removes it. */
 @Composable
 internal fun BoardGeneralTab(settings: BoardSettings, loaded: BoardSettingsBoard) {
@@ -22,6 +37,7 @@ internal fun BoardGeneralTab(settings: BoardSettings, loaded: BoardSettingsBoard
         return
     }
     var name by remember(board.text("name")) { mutableStateOf(board.text("name")) }
+    val nameError = BoardNameRule.Board.error(session, name)
     var icon by remember(board.text("iconEmoji")) { mutableStateOf(board.text("iconEmoji")) }
     val update = { body: JSONObject ->
         settings.change("boardSettings.saveError") { session.exchange(settings.boardPath, "PATCH", body) }
@@ -30,9 +46,9 @@ internal fun BoardGeneralTab(settings: BoardSettings, loaded: BoardSettingsBoard
         NessieFormField(
             session.proj("boardSettings.boardName"),
             isRequired = true,
-            error = session.proj("boardSettings.nameRequired").takeIf { name.isBlank() },
+            error = nameError,
         ) {
-            NessieTextField(name, { name = it }, session.proj("boardSettings.boardName"))
+            NessieTextField(name, { name = it }, session.proj("boardSettings.boardName"), hasError = nameError != null)
         }
     }
     NessiePageMargin {
@@ -50,7 +66,7 @@ internal fun BoardGeneralTab(settings: BoardSettings, loaded: BoardSettingsBoard
             variant = NessieButtonVariant.Primary,
             fullWidth = true,
             isLoading = settings.busy,
-            enabled = name.isNotBlank(),
+            enabled = nameError == null,
         )
     }
     if (board.optBoolean("isDefault")) {

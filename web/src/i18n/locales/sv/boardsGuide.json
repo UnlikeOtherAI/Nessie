@@ -39,6 +39,7 @@
     "title": "Tavlans inställningar",
     "text": [
       "Öppna en tavla och välj <strong>Konfigurera</strong> → <strong>Tavlans inställningar…</strong>. Dess flikar är <strong>Allmänt</strong>, <strong>Kolumner</strong>, <strong>Bevakare</strong>, <strong>Etiketter</strong>, <strong>Typer</strong>, <strong>Anslutna källor</strong> och <strong>Delning</strong>. Under <strong>Allmänt</strong> byter du namn på tavlan, ändrar dess ikon och väljer <strong>Gör till standard</strong> för att göra den till tavlan som projektet öppnas på. Om inställningarna inte läses in kan du försöka öppna samma tavla igen.",
+      "Ett tavelnamn får innehålla högst 120 tecken och ett kolumnnamn högst 80. På webben sparas det nya namnet när du gör en kort paus i skrivandet eller trycker på Enter. Om det inte går att spara väljer du <strong>Försök igen</strong>. På iOS och Android trycker du på <strong>Spara</strong>.",
       "En gäst ser inte fliken <strong>Delning</strong>. Se <share>Dela en tavla med ett annat team</share> för vad den fliken gör."
     ]
   },

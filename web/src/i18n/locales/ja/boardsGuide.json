@@ -39,6 +39,7 @@
     "title": "ボードの設定",
     "text": [
       "ボードを開き、<strong>設定</strong> → <strong>ボードの設定…</strong>を選びます。タブは、<strong>一般</strong>、<strong>列</strong>、<strong>ウォッチャー</strong>、<strong>ラベル</strong>、<strong>種類</strong>、<strong>接続済みソース</strong>、<strong>共有</strong>です。<strong>一般</strong>では、ボードの名前を変え、アイコンを変更し、<strong>既定にする</strong>を選ぶと、プロジェクトを開いたときに表示されるボードになります。設定を読み込めない場合は、同じボードをもう一度開いてください。",
+      "ボード名は120文字以内、列名は80文字以内で入力します。ウェブでは、入力を少し止めるか Enter キーを押すと新しい名前が保存されます。保存に失敗した場合は、<strong>再試行</strong>を選びます。iOS と Android では<strong>保存</strong>をタップします。",
       "ゲストには<strong>共有</strong>タブは表示されません。そのタブの機能は<share>別のチームとボードを共有する</share>を参照してください。"
     ]
   },

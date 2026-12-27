@@ -39,6 +39,7 @@
     "title": "Ustawienia tablicy",
     "text": [
       "Otwórz tablicę i wybierz <strong>Konfiguruj</strong> → <strong>Ustawienia tablicy…</strong>. Jej zakładki to <strong>Ogólne</strong>, <strong>Kolumny</strong>, <strong>Obserwujący</strong>, <strong>Etykiety</strong>, <strong>Typy</strong>, <strong>Połączone źródła</strong> i <strong>Udostępnianie</strong>. Na <strong>Ogólne</strong> zmienisz nazwę tablicy i jej ikonę, a <strong>Ustaw jako domyślną</strong> sprawi, że projekt otwiera się na tej tablicy. Jeśli ustawienia się nie wczytają, spróbuj ponownie otworzyć tę samą tablicę.",
+      "Nazwa tablicy może mieć do 120 znaków, a nazwa kolumny do 80. W przeglądarce przerwij na chwilę pisanie lub naciśnij Enter, aby zapisać nową nazwę. Jeśli zapis się nie powiedzie, wybierz <strong>Spróbuj ponownie</strong>. Na iOS i Androidzie stuknij <strong>Zapisz</strong>.",
       "Gość nie widzi zakładki <strong>Udostępnianie</strong>. Co ta zakładka robi, zobacz w <share>Udostępnij tablicę innemu zespołowi</share>."
     ]
   },

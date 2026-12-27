@@ -662,6 +662,8 @@
     "changeCategoryError": "Kategorie sloupce se nepodařila změnit",
     "bindingError": "Zobrazení sloupce se nepodařilo změnit",
     "columnName": "Název sloupce",
+    "columnNameRequired": "Název sloupce je povinný.",
+    "nameLimit": "Použijte nejvýše {{limit}} znaků.",
     "columnCategory": "Kategorie sloupce",
     "shows": "Zobrazuje",
     "everythingInStage": "vše v této fázi",

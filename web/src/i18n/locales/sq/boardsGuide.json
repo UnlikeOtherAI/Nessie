@@ -39,6 +39,7 @@
     "title": "Cilësimet e tabelës",
     "text": [
       "Hapni një tabelë dhe zgjidhni <strong>Konfiguro</strong> → <strong>Cilësimet e tabelës…</strong>. Skedat e saj janë <strong>Të përgjithshme</strong>, <strong>Kolonat</strong>, <strong>Vëzhguesit</strong>, <strong>Etiketat</strong>, <strong>Llojet</strong>, <strong>Burimet e lidhura</strong> dhe <strong>Ndarja</strong>. Te <strong>Të përgjithshme</strong> e riemërtoni tabelën, ndryshoni ikonën e saj, dhe zgjidhni <strong>Bëje parazgjedhje</strong> për ta bërë tabelën që hapet kur hapet projekti. Nëse cilësimet nuk ngarkohen, provo ta hapësh përsëri të njëjtën tabelë.",
+      "Emri i tabelës mund të ketë deri në 120 karaktere dhe ai i kolonës deri në 80. Në ueb, ndaloni së shkruari për një çast ose shtypni Enter për të ruajtur emrin e ri. Nëse ruajtja dështon, zgjidhni <strong>Provo përsëri</strong>. Në iOS dhe Android, prekni <strong>Ruaj</strong>.",
       "Një mysafir nuk e sheh skedën <strong>Ndarja</strong>. Shihni <share>Ndani një tabelë me një ekip tjetër</share> për atë që bën ajo skedë."
     ]
   },

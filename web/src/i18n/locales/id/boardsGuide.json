@@ -39,6 +39,7 @@
     "title": "Pengaturan papan",
     "text": [
       "Buka papan dan pilih <strong>Konfigurasi</strong> → <strong>Pengaturan papan…</strong>. Tabnya adalah <strong>Umum</strong>, <strong>Kolom</strong>, <strong>Pemantau</strong>, <strong>Label</strong>, <strong>Jenis</strong>, <strong>Sumber terhubung</strong>, dan <strong>Berbagi</strong>. Pada <strong>Umum</strong> Anda mengganti nama papan, mengubah ikonnya, dan memilih <strong>Jadikan default</strong> agar menjadi papan yang dibuka proyek. Jika pengaturan gagal dimuat, coba buka kembali papan yang sama.",
+      "Nama papan boleh berisi hingga 120 karakter dan nama kolom hingga 80 karakter. Di web, berhenti mengetik sejenak atau tekan Enter untuk menyimpan nama baru. Jika gagal, pilih <strong>Coba lagi</strong>. Di iOS dan Android, ketuk <strong>Simpan</strong>.",
       "Tamu tidak melihat tab <strong>Berbagi</strong>. Lihat <share>Bagikan papan ke tim lain</share> untuk fungsi tab itu."
     ]
   },
