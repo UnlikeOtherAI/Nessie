@@ -34,7 +34,7 @@
       "Izaberite <strong>Kreiraj tok rada</strong>. Od tada se tok rada čuva sam dok ga mijenjate. Kad napustite uređivač, Nessie šalje sve izmjene na čekanju. Ako se veza prekine pri spremanju, odaberite ponovni pokušaj da spremite promjene bez pokretanja radnog toka."
     ],
     "items": [
-      "<strong>Veze:</strong> prevucite od izlaza jednog koraka do sljedećeg. Svaki korak mora biti dio jednog lanca. Korak ima jednu vezu ka van, osim klasifikatora, koji ima po jednu za svaki ishod. Grane se ne mogu ponovo spojiti i lanac se ne može vrtjeti u krug. Pri bodovanju prvi raspon uvijek počinje od 0. Dodavanje raspona dijeli posljednji u kojem ima mjesta za novu početnu vrijednost.",
+      "<strong>Veze:</strong> prevucite od izlaza jednog koraka do sljedećeg. Na webu možete i odabrati izlaz pa ulaz sljedećeg koraka klikom, dodirom, tipkom Enter ili razmaknicom. Za odustajanje pritisnite Esc. Svaki korak mora biti dio jednog lanca. Korak ima jednu vezu ka van, osim klasifikatora, koji ima po jednu za svaki ishod. Grane se ne mogu ponovo spojiti i lanac se ne može vrtjeti u krug. Pri bodovanju prvi raspon uvijek počinje od 0. Dodavanje raspona dijeli posljednji u kojem ima mjesta za novu početnu vrijednost.",
       "<strong>Kretanje:</strong> <strong>Izaberi (V)</strong> prevlači korake, a <strong>Pomjeraj (H)</strong> prevlači platno. <strong>Prikaži sve korake</strong> smješta cijeli tok rada na ekran.",
       "<strong>Uklanjanje koraka:</strong> izaberite ga i izaberite <strong>Ukloni korak</strong>, ili pritisnite Delete. Nessie prvo pita, jer nema poništavanja.",
       "<strong>U aplikacijama za telefon:</strong> prevucite korak da ga pomjerite. Da spojite dva koraka, dodirnite izlaz prvog i izaberite sljedeći sa spiska."

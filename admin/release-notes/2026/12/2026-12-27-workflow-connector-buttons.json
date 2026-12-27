@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Connect workflow steps without dragging on the web",
+  "changes": [
+    "Select an output, then the next step’s input. You can use a tap, a click, Enter or Space. Press Escape to cancel.",
+    "If you switch windows while dragging a connection, Nessie leaves the steps as they were."
+  ]
+}

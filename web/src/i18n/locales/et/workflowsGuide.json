@@ -34,7 +34,7 @@
       "Vali <strong>Loo töövoog</strong>. Edaspidi salvestab töövoog end ise, kui seda muudad. Redaktorist lahkudes saadab Nessie kõik ootel muudatused. Kui ühendus salvestamise ajal katkeb, proovi uuesti. Töövoogu ei käivitata."
     ],
     "items": [
-      "<strong>Ühendused:</strong> lohista sammu väljundist järgmisele sammule. Iga samm peab kuuluma ühte ahelasse. Sammul on üks väljuv ühendus, välja arvatud klassifitseerijal, millel on üks iga tulemuse kohta. Harud ei saa uuesti kokku ühineda ja ahel ei saa tsükkel olla. Hindamisel algab esimene vahemik alati 0-st. Vahemiku lisamisel jagatakse viimane vahemik, kuhu mahub veel üks algväärtus.",
+      "<strong>Ühendused:</strong> lohista sammu väljundist järgmisele sammule. Veebis saad valida väljundi ja seejärel järgmise sammu sisendi ka klõpsu, puudutuse, sisestusklahvi või tühikuklahviga. Tühistamiseks vajuta Esc. Iga samm peab kuuluma ühte ahelasse. Sammul on üks väljuv ühendus, välja arvatud klassifitseerijal, millel on üks iga tulemuse kohta. Harud ei saa uuesti kokku ühineda ja ahel ei saa tsükkel olla. Hindamisel algab esimene vahemik alati 0-st. Vahemiku lisamisel jagatakse viimane vahemik, kuhu mahub veel üks algväärtus.",
       "<strong>Liikumine:</strong> <strong>Vali (V)</strong> lohistab samme ja <strong>Liigu ringi (H)</strong> lohistab lõuendit. <strong>Näita kõiki samme</strong> mahutab kogu töövoo ekraanile.",
       "<strong>Sammu eemaldamine:</strong> vali see ja vali <strong>Eemalda samm</strong> või vajuta Delete. Nessie küsib enne, sest tagasi ei saa.",
       "<strong>Telefoni rakendustes:</strong> lohista samm, et seda liigutada. Kahe sammu ühendamiseks puuduta esimese väljundit ja vali järgmine loendist."

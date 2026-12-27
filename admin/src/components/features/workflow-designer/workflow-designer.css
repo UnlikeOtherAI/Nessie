@@ -11,6 +11,12 @@
   width: 24px;
 }
 
+.workflow-node-handle[aria-pressed="true"] {
+  border-radius: 50%;
+  outline: 2px solid var(--accent);
+  background: var(--panel);
+}
+
 .workflow-node-action {
   height: 28px;
   width: 28px;

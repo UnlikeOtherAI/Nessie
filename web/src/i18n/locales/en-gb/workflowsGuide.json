@@ -34,7 +34,7 @@
       "Choose <strong>Create workflow</strong>. From then on the workflow saves itself as you change it. When you leave the editor, Nessie sends any pending changes. If the connection drops during a save, choose Retry to save without running the workflow."
     ],
     "items": [
-      "<strong>Connections:</strong> drag from a step’s output to the next step. Every step must be part of one chain. A step has one connection out, except a classifier, which has one for each outcome. Branches cannot join again and the chain cannot loop. For scores, the first range always starts at 0. Adding a range splits the last one with room for a new starting value.",
+      "<strong>Connections:</strong> drag from a step’s output to the next step. On the web, you can also select the output and then the next step’s input with a click, a tap, Enter or Space. Press Escape to cancel. Every step must be part of one chain. A step has one connection out, except a classifier, which has one for each outcome. Branches cannot join again and the chain cannot loop. For scores, the first range always starts at 0. Adding a range splits the last one with room for a new starting value.",
       "<strong>Moving around:</strong> <strong>Select (V)</strong> drags steps and <strong>Move around (H)</strong> drags the canvas. <strong>Show every step</strong> fits the whole workflow on screen.",
       "<strong>Removing a step:</strong> select it and choose <strong>Remove step</strong>, or press Delete. Nessie asks first, because there is no undo.",
       "<strong>In the phone apps:</strong> drag a step to move it. To connect two steps, tap the output of the first and choose the next one from the list."

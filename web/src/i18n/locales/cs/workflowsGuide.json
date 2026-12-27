@@ -34,7 +34,7 @@
       "Zvolte <strong>Vytvořit workflow</strong>. Od té chvíle se pracovní postup ukládá sám, jak ho měníte. Při odchodu z editoru Nessie odešle všechny čekající změny. Pokud se při ukládání přeruší připojení, zkuste uložení znovu. Pracovní postup se nespustí."
     ],
     "items": [
-      "<strong>Spojení:</strong> přetáhněte výstup kroku na další krok. Každý krok musí být součástí jednoho řetězce. Krok má jedno spojení ven, kromě klasifikátoru, který má jedno pro každý výsledek. Větve se nemohou znovu spojit a řetězec nemůže tvořit smyčku. Při bodování začíná první rozsah vždy na 0. Když přidáte rozsah, rozdělí se poslední, do kterého se vejde další počáteční hodnota.",
+      "<strong>Spojení:</strong> přetáhněte výstup kroku na další krok. Na webu můžete také vybrat výstup a pak vstup dalšího kroku kliknutím, klepnutím, klávesou Enter nebo mezerníkem. Výběr zrušíte klávesou Esc. Každý krok musí být součástí jednoho řetězce. Krok má jedno spojení ven, kromě klasifikátoru, který má jedno pro každý výsledek. Větve se nemohou znovu spojit a řetězec nemůže tvořit smyčku. Při bodování začíná první rozsah vždy na 0. Když přidáte rozsah, rozdělí se poslední, do kterého se vejde další počáteční hodnota.",
       "<strong>Pohyb po plátně:</strong> <strong>Vybírat (V)</strong> přetahuje kroky a <strong>Posouvat (H)</strong> přetahuje plátno. <strong>Zobrazit všechny kroky</strong> umístí celý pracovní postup na obrazovku.",
       "<strong>Odebrání kroku:</strong> vyberte ho a zvolte <strong>Odebrat krok</strong>, nebo stiskněte Delete. Nessie se nejdřív zeptá, protože není možné vrácení zpět.",
       "<strong>V aplikacích pro telefon:</strong> přetažením krok přesunete. Chcete-li spojit dva kroky, klepněte na výstup prvního a z seznamu vyberte další."

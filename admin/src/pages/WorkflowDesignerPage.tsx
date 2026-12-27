@@ -402,6 +402,7 @@ const SequentialDesigner = ({ template, templateId, onBack, onCreated }: Sequent
           onNodeAddAfter={(nodeId, element, port) => openMenuFor(element, { kind: 'after', nodeId, port })}
           onNodeRemove={setPendingRemoval}
           onConnectionStart={canvas.handleConnectionStart}
+          connectorSelection={canvas.connectorSelection}
           onConnectionDelete={canvas.handleConnectionDelete}
           viewport={viewport.viewport}
         />

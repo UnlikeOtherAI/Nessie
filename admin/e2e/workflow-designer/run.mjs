@@ -1,3 +1,4 @@
+import { checkConnectorButtons } from './connector-buttons.mjs'
 import { exerciseTouchAndV2 } from './touch-and-v2.mjs'
 import { checkNewWorkflowDraft, checkSavedWorkflowExit } from './draft-recovery.mjs'
 import { checkWorkflowLoad, checkWorkflowSaveRetry } from './load-recovery.mjs'
@@ -455,6 +456,7 @@ try {
     assert.equal(positions.hourly.y, positions.tell.y)
     assert.equal(await page.locator('[data-workflow-connection]').count(), 3, 'the saved sequence is drawn')
     await shoot(page, 'desktop-legacy')
+    await checkConnectorButtons(page)
     assert.deepEqual(errors, [])
     await page.close()
   }

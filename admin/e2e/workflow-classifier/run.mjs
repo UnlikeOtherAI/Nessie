@@ -73,9 +73,7 @@ const connect = async (page, from, to) => {
   await page.mouse.down()
   await page.mouse.move((start.x + end.x) / 2, (start.y + end.y) / 2, { steps: 4 })
   await page.mouse.move(end.x, end.y, { steps: 4 })
-  // The canvas reads the connector under the pointer from state its last
-  // move set; a person pauses there before letting go, and so does this.
-  await page.waitForTimeout(120)
+  // Release without waiting for a render of the last pointer move.
   await page.mouse.up()
   await page.waitForTimeout(60)
 }
@@ -173,6 +171,15 @@ try {
   await moveCardBy(page, 'Researcher', 300, 190)
   await addFromPalette(page, 'tools', /^Web Fetch/)
   await moveCardBy(page, 'Web Fetch', -420, -80)
+  // Losing the window before release must never turn a hover into a saved link.
+  const startDrag = await centre(card(page, 'Web Fetch').locator('[data-workflow-handle-kind="output"]'))
+  const endDrag = await centre(inputConnector(page, triage))
+  await page.mouse.move(startDrag.x, startDrag.y)
+  await page.mouse.down()
+  await page.mouse.move(endDrag.x, endDrag.y, { steps: 4 })
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+  await page.mouse.up()
+  assert.equal(await connectionCount(page), 1, 'an interrupted drag does not connect')
   await connect(page, card(page, 'Web Fetch').locator('[data-workflow-handle-kind="output"]'), inputConnector(page, triage))
   assert.equal(await connectionCount(page), 2)
   // The same outcome cannot take a second step, and a step cannot take a second path.
@@ -261,10 +268,21 @@ try {
   // Letting "no" continue gives it a connector of its own.
   await page.getByLabel('What happens after No').selectOption('continue')
   assert.equal(await outcomeCount(page, 'Gate'), 2)
+  await addFromPalette(page, 'agents', /Researcher/)
+  const negative = outcomeConnector(page, 'Gate', 'no')
+  const researcher = inputConnector(page, 'Researcher')
+  await negative.press('Enter')
+  assert.equal(await negative.getAttribute('aria-pressed'), 'true')
+  assert.equal(await outcomeConnector(page, 'Gate', 'yes').getAttribute('aria-pressed'), 'false')
+  await researcher.press('Space')
+  assert.equal(await negative.getAttribute('aria-pressed'), 'false')
+  assert.equal(await connectionCount(page), 2, 'keyboard activation joins the chosen outcome exactly once')
   // A new workflow keeps one button: it is created, and from then on saves itself.
   await page.getByRole('button', { name: 'Create workflow', exact: true }).first().click()
   await page.waitForFunction(() => window.__workflowClassifierFixture.writes.some((write) => write.path === '/api/v1/workflows'))
-  const gate = (await fixtureWrites(page)).find((write) => write.path === '/api/v1/workflows').body.graph.steps[0]
+  const gateSteps = (await fixtureWrites(page)).find((write) => write.path === '/api/v1/workflows').body.graph.steps
+  const gate = gateSteps[0]
+  assert.deepEqual(gateSteps[2].branch, { outcome: 'no', step: gate.id })
   assert.deepEqual(
     { kind: gate.input.kind, stops: gate.input.stopOutcomes, threshold: gate.input.threshold },
     { kind: 'yes_no', stops: undefined, threshold: 80 },
