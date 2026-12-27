@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Check who can change where models run",
+  "changes": [
+    "The browser checks press the radio on each region card and verify the saved choice. They also cover team admins, a locked team, an unavailable region and a member who can only read the team's offers."
+  ]
+}

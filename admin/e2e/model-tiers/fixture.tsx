@@ -54,10 +54,6 @@ const scenario = params.get('scenario') ?? 'plan'
 const TEAM_ID = '70000000-0000-4000-8000-000000000001'
 const AGENT_ID = '70000000-0000-4000-8000-000000000002'
 const USER_ID = '70000000-0000-4000-8000-000000000004'
-const reader = params.get('viewer') === 'reader' || params.get('viewer') === 'member'
-// A team's own owner or admin is a member of the organisation.
-const organisationMember = reader || params.get('viewer') === 'teamAdmin'
-const viewerAdmin = params.get('viewer') !== 'reader' && params.get('viewer') !== 'member'
 
 type Write = { body: unknown; path: string }
 const fixture = {
@@ -65,6 +61,9 @@ const fixture = {
   seed: seedFromSearch(location.search),
   writes: [] as Write[],
 }
+// The team admin can change Studio's choices without managing the organisation.
+const organisationMember = fixture.seed.viewer !== 'manager'
+const viewerAdmin = fixture.seed.viewer !== 'member'
 /** The one read, as the server answers it for the seed's viewer: a member is refused. */
 const residencyNow = () => residencySettings(fixture.seed)
 Object.assign(window, { __modelTiersFixture: fixture })
@@ -73,7 +72,7 @@ const get = async (path: string): Promise<unknown> => {
   const url = new URL(path, location.origin)
   if (url.pathname === '/api/v1/inference/tier-plan') return fixture.plan
   if (url.pathname === '/api/v1/inference/residency') {
-    if (fixture.seed.viewer === 'member') throw new ApiClientError('Forbidden', 'FORBIDDEN', 403)
+    if (!viewerAdmin) throw new ApiClientError('Forbidden', 'FORBIDDEN', 403)
     return residencyNow()
   }
   if (url.pathname === '/api/v1/inference/tiers') return offersFor(fixture.seed, viewerAdmin)
@@ -102,6 +101,12 @@ const put = async (path: string, body: unknown): Promise<unknown> => {
       value,
     }
     return fixture.plan
+  }
+  const { canEdit } = residencyNow()
+  const teamWrite = path !== '/api/v1/inference/residency/required'
+    && (body as WriteModelResidencyBody).scope === 'team'
+  if (!viewerAdmin || !(teamWrite ? canEdit.team : canEdit.organisation)) {
+    throw new ApiClientError('Forbidden', 'FORBIDDEN', 403)
   }
   if (path === '/api/v1/inference/residency') {
     const write = body as WriteModelResidencyBody
