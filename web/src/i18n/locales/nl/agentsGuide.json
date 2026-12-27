@@ -147,7 +147,7 @@
   "page": {
     "portrait": "Selecteer het potlood op het portret van een agent om een afbeelding te uploaden of een nieuwe te tekenen in de portretstijl van je team, of in een andere stijl voor dat ene portret. Bekijk het voorbeeld voordat je opslaat. Een nieuwe tekening wordt aan het team in rekening gebracht.",
     "title": "De pagina van de agent",
-    "intro": "Alles over één agent staat op zijn pagina, verdeeld over zes tabbladen. Wie de agent beheert, bewerkt ter plaatse en elke wijziging wordt meteen opgeslagen; iedereen anders ziet dezelfde tabbladen alleen-lezen.",
+    "intro": "Alles over één agent staat op zijn pagina, verdeeld over zes tabbladen. Wie de agent beheert, bewerkt ter plaatse en elke wijziging wordt meteen opgeslagen; iedereen anders ziet dezelfde tabbladen alleen-lezen. De naam en de korte beschrijving worden opgeslagen zodra je even stopt met typen.",
     "items": [
       "<strong>Info</strong> — wat aandacht nodig heeft, zijn naam en korte beschrijving, zijn instructies, zijn model en waar hij werkt. Een agent die is ingehuurd uit <strong>Aangeboden door Nessie</strong> toont hier ook <strong>Aan de slag</strong>.",
       "<strong>Vaardigheden</strong> — de vaardigheden die bepalen hoe hij werkt.",

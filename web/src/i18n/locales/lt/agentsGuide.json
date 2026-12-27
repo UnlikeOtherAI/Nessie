@@ -147,7 +147,7 @@
   "page": {
     "portrait": "Spustelėkite pieštuką ant agento portreto, kad įkeltumėte nuotrauką arba nupieštumėte naują pagal komandos portretų stilių ar kitą stilių tik tam portretui. Prieš išsaugodami peržiūrėkite. Naujas piešinys apmokestinamas komandai.",
     "title": "Agento puslapis",
-    "intro": "Viskas apie vieną agentą yra jo puslapyje, šešiuose skirtukuose. Asmuo, kuris valdo agentą, redaguoja vietoje, o kiekvienas pakeitimas išsaugomas iš karto; kiti mato tuos pačius skirtukus tik skaitymui.",
+    "intro": "Viskas apie vieną agentą yra jo puslapyje, šešiuose skirtukuose. Asmuo, kuris valdo agentą, redaguoja vietoje, o kiekvienas pakeitimas išsaugomas iš karto; kiti mato tuos pačius skirtukus tik skaitymui. Vardas ir trumpas aprašymas išsaugomi, kai trumpam nustojate rašyti.",
     "items": [
       "<strong>Apie</strong> — kas reikalauja dėmesio, jo pavadinimas ir trumpas aprašymas, instrukcijos, modelis ir kur jis dirba. Agentas, pasamdytas iš <strong>Teikia Nessie</strong>, čia taip pat rodo <strong>Darbo pradžia</strong>.",
       "<strong>Įgūdžiai</strong> — įgūdžiai, kurie nukreipia, kaip jis dirba.",

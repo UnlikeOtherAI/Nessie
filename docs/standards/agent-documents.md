@@ -14,6 +14,7 @@
 
 ## Editing, draft review & reconciliation
 
+- On an existing agent, About queues the name and short description as the person types. A pause, blur, Enter or leaving the page flushes pending edits. A blank name cancels the pending rename. Focusing or leaving a Design Assistant suggestion never applies it.
 - **About tab vs Knowledge:** About saves changed fields as new immutable published versions via agent PUT (`assertAgentFieldAuthority`; unchanged fields write nothing). Documents/paired edits write to the active draft (separate from published instructions). Agents may read core files but can **never** revise, restore, or publish them.
 - **Pending draft fencing:** Unpublished newer version sets `core.state: 'draft_pending'` (`PUT` returns `409 AGENT_CORE_DRAFT_PENDING` or `409 AGENT_CORE_STALE`; archive repair takes priority). History/draft details require access to every retained version (unreadable private version → `draft: null`).
 - **Reconcile (`POST /api/v1/agents/:agentId/core-documents/reconcile`):** Takes `{ role, pageId, expectedPublishedVersionId, expectedLatestVersionId, expectedDraftRevision, action: 'publish_draft' | 'keep_published' }`. Allowed for signed-in human editor or paired MCP with `approvals_write` + `agents_write` (never worker/machine). Checks agent + source-policy + page locks, checks project/agent publication denies/approvals, preserves lineage (omits unpublished ID from audit when keeping published; idempotent via SHA-256 of draft ID + revision). `nessie_agent_get` exposes `coreState`, `pendingDrafts`, `aboutPath`.

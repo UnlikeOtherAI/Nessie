@@ -147,7 +147,7 @@
   "page": {
     "portrait": "Pulsa el lápiz en el retrato de un agente para subir una imagen o dibujar una nueva en el estilo de retrato de tu equipo, o en otro estilo solo para ese retrato. Previsualízala antes de guardar. Un dibujo nuevo se factura al equipo.",
     "title": "La página del agente",
-    "intro": "Todo lo relativo a un agente está en su página, en seis pestañas. Quien gestiona el agente edita directamente en ella, y cada cambio se guarda al hacerlo; los demás ven las mismas pestañas en modo de solo lectura.",
+    "intro": "Todo lo relativo a un agente está en su página, en seis pestañas. Quien gestiona el agente edita directamente en ella, y cada cambio se guarda al hacerlo; los demás ven las mismas pestañas en modo de solo lectura. El nombre y la descripción breve se guardan cuando haces una pausa al escribir.",
     "items": [
       "<strong>Acerca de</strong> — todo lo que requiere atención, su nombre y descripción breve, sus instrucciones, su modelo y dónde trabaja. Un agente contratado desde <strong>De Nessie</strong> también muestra aquí <strong>Primeros pasos</strong>.",
       "<strong>Habilidades</strong> — las habilidades que guían su forma de trabajar.",

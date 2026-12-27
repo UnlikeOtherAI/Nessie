@@ -147,7 +147,7 @@
   "page": {
     "portrait": "Noklikšķiniet uz zīmuļa aģenta portretā, lai augšupielādētu attēlu vai uzzīmētu jaunu jūsu komandas portreta stilā vai citā stilā tikai šim portretam. Pirms saglabāšanas to apskatiet. Jauns zīmējums tiek izrakstīts komandai.",
     "title": "Aģenta lapa",
-    "intro": "Viss par vienu aģentu atrodas tā lapā, sešās cilnēs. Persona, kas pārvalda aģentu, rediģē uz vietas, un katra izmaiņa tiek saglabāta, tiklīdz tā veikta; citi redz tās pašas cilnes tikai lasīšanai.",
+    "intro": "Viss par vienu aģentu atrodas tā lapā, sešās cilnēs. Persona, kas pārvalda aģentu, rediģē uz vietas, un katra izmaiņa tiek saglabāta, tiklīdz tā veikta; citi redz tās pašas cilnes tikai lasīšanai. Vārds un īsais apraksts tiek saglabāti, kad uz brīdi pārtraucat rakstīt.",
     "items": [
       "<strong>Par</strong> — kas prasa uzmanību, tā nosaukums un īss apraksts, norādījumi, modelis un vieta, kur tas strādā. Aģents, kas pieņemts darbā no <strong>Nodrošina Nessie</strong>, šeit rāda arī <strong>Darba sākšana</strong>.",
       "<strong>Prasmes</strong> — prasmes, kas vada tā darbu.",
