@@ -202,7 +202,7 @@
   "labels": {
     "title": "Etiketler",
     "text": [
-      "Etiketler, görevleri sıralamak için kullanılan işaretlerdir: bir mağaza, bir müşteri, bir ekip. Panoya aittirler. Bir görevden ekleyin ya da <strong>Pano ayarları…</strong> → <strong>Etiketler</strong> bölümünde <strong>Yeni etiket</strong> ile ekleyin; her biri orada yeniden adlandırılabilir, yeniden renklendirilebilir ya da silinebilir. Web’de bir kayıtta yeni etiket oluşturmadan önce adın bir bölümünü yazarak panodaki etiketleri arayın."
+      "Etiketler, görevleri sıralamak için kullanılan işaretlerdir: bir mağaza, bir müşteri, bir ekip. Panoya aittirler. Bir görevden ekleyin ya da <strong>Pano ayarları…</strong> → <strong>Etiketler</strong> bölümünde <strong>Yeni etiket</strong> ile ekleyin; her biri orada yeniden adlandırılabilir, yeniden renklendirilebilir ya da silinebilir. Web’de bir kayıtta yeni etiket oluşturmadan önce adın bir bölümünü yazarak panodaki etiketleri arayın. Taslağınızdaki bir etiket artık kullanılamıyorsa görevi oluşturmadan önce etiketi kaldırın."
     ]
   },
   "fields": {

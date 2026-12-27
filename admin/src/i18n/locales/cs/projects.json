@@ -624,6 +624,7 @@
     "createError": "Štítek se nepodařilo vytvořit",
     "loading": "Načítání štítků…",
     "add": "Přidat štítky",
+    "unavailable": "Nedostupný štítek",
     "loadError": "Štítky se nepodařilo načíst.",
     "retry": "Zkusit znovu"
   },

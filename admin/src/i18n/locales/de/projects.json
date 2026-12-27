@@ -622,6 +622,7 @@
     "createError": "Label konnte nicht erstellt werden",
     "loading": "Labels werden geladen…",
     "add": "Labels hinzufügen",
+    "unavailable": "Nicht verfügbares Label",
     "loadError": "Labels konnten nicht geladen werden.",
     "retry": "Erneut versuchen"
   },

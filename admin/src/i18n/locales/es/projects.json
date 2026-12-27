@@ -622,6 +622,7 @@
     "createError": "No se pudo crear la etiqueta",
     "loading": "Cargando etiquetas…",
     "add": "Añadir etiquetas",
+    "unavailable": "Etiqueta no disponible",
     "loadError": "No se pudieron cargar las etiquetas.",
     "retry": "Reintentar"
   },

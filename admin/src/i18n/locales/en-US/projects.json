@@ -622,6 +622,7 @@
     "createError": "Could not create the label",
     "loading": "Loading labels…",
     "add": "Add labels",
+    "unavailable": "Unavailable label",
     "loadError": "Could not load labels.",
     "retry": "Retry"
   },

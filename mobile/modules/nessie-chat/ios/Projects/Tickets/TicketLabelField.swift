@@ -5,7 +5,10 @@ extension TicketStore {
   /// The labels the ticket wears, as its board names them.
   var heldLabels: [ChatValue] {
     if !isCreate { return held["labels"].items }
-    return held["labelIds"].items.map { id in labels.first { $0.id == id.text } ?? .object(["id": id]) }
+    return held["labelIds"].items.map { id in
+      labels.first { $0.id == id.text }
+        ?? .object(["id": id, "name": .string(ticketsText("taskLabels.unavailable"))])
+    }
   }
 }
 

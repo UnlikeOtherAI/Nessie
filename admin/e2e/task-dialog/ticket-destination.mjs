@@ -66,6 +66,16 @@ export const checkDraftDestination = async (open, context, board, otherBoard) =>
   assert.equal(await same.dialog.getByRole('combobox', { name: 'Board' }).inputValue(), otherBoard)
   await same.page.close()
 
+  const retired = await ticket('&keep=1&retiredInterview=1')
+  const unavailable = retired.dialog.getByRole('button', { name: 'Remove Unavailable label', exact: true })
+  await unavailable.click()
+  await unavailable.waitFor({ state: 'detached' })
+  await retired.chooseLabel('Research')
+  await retired.page.waitForFunction(() => Object.entries(localStorage).some(([key, value]) =>
+    key.endsWith(':draft:task:new:global') && JSON.parse(value).labelIds.join() === '50000000-0000-4000-8000-000000000008'))
+  assert.equal(await retired.dialog.getByRole('textbox', { name: 'Title' }).inputValue(), title)
+  await retired.page.close()
+
   const moved = await ticket('&keep=1&archivedResearch=1')
   await moved.chooseLabel('Bug')
   assert.equal(await moved.dialog.getByRole('combobox', { name: 'Board' }).count(), 0)

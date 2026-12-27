@@ -150,6 +150,8 @@ export const TokenInput = ({
     setCreateError(null)
     onCreate(text)
       .then(({ id: createdId }) => {
+        // A replaced picker no longer owns a selection (for example, after a board change).
+        if (!inputRef.current) return
         if (!selectedIdsRef.current.includes(createdId)) onAddRef.current(createdId)
         setQuery((current) => current.trim() === text ? '' : current)
         setActiveIndex(null)

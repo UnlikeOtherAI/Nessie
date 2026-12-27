@@ -202,7 +202,7 @@
   "labels": {
     "title": "Etiquetas",
     "text": [
-      "As etiquetas são marcas para ordenar os tickets: uma loja, um cliente, uma equipa. Pertencem ao quadro. Adicione-as a partir de um ticket, ou em <strong>Definições do quadro…</strong> → <strong>Etiquetas</strong> com <strong>Nova etiqueta</strong>, onde cada uma pode ser renomeada, recolorida ou eliminada. Num ticket na web, escreva parte do nome para pesquisar nas etiquetas do quadro antes de criar uma nova."
+      "As etiquetas são marcas para ordenar os tickets: uma loja, um cliente, uma equipa. Pertencem ao quadro. Adicione-as a partir de um ticket, ou em <strong>Definições do quadro…</strong> → <strong>Etiquetas</strong> com <strong>Nova etiqueta</strong>, onde cada uma pode ser renomeada, recolorida ou eliminada. Num ticket na web, escreva parte do nome para pesquisar nas etiquetas do quadro antes de criar uma nova. Se uma etiqueta do rascunho já não estiver disponível, remova-a antes de criar o ticket."
     ]
   },
   "fields": {

@@ -133,7 +133,8 @@ internal class TicketStore(
         get() = if (!isCreate) held.rows("labels")
         else (held.optJSONArray("labelIds") ?: JSONArray()).let { ids -> List(ids.length()) { ids.optString(it) } }
             .map { labelId ->
-                labels.firstOrNull { it.id == labelId } ?: JSONObject().put("id", labelId).put("name", labelId)
+                labels.firstOrNull { it.id == labelId } ?: JSONObject()
+                    .put("id", labelId).put("name", session.ticket("taskLabels.unavailable"))
             }
 
     /** The name a person or an agent is known by; null when no directory names them. */
