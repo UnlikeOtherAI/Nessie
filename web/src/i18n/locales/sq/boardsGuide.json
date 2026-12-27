@@ -182,7 +182,7 @@
     "items": [
       "Për ta vendosur një biletë në një epikë, zgjidhni <strong>Epikën</strong> te biletë, ose tërhiqni kartelën e saj mbi kartelën e epikës. Shkruaj të paktën dy karaktere ose numrin e kërkesës dhe zgjidh nga rezultatet e reja.",
       "Një epikë shfaq <strong>Biletat në këtë epikë</strong> dhe sa prej tyre janë të kryera. <strong>Shto biletë</strong> krijon një të re brenda saj; <strong>Shto ekzistuese…</strong> sjell brenda një biletë që është tashmë në tabelë. Biletat ngarkohen nga 25 njëherësh. Nëse faqja tjetër nuk ngarkohet, provoni përsëri në fund të listës.",
-      "Një epikë nuk mund të jetë brenda një epike tjetër."
+      "Një epikë nuk mund të jetë brenda një epike tjetër. Nuk mund të shtoni bileta në një epikë që ka dështuar, është anuluar ose është arkivuar."
     ]
   },
   "dependencies": {

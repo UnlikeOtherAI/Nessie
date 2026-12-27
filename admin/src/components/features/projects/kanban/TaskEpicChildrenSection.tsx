@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { ApiClientError } from '@nessie/client-core'
-import type { EpicProgress } from '@nessie/schemas'
+import type { EpicProgress, TaskRecord } from '@nessie/schemas'
 
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useGroupTask } from '../../../../facades/tasks/grouping-hooks'
@@ -14,7 +14,7 @@ import { SectionLabel } from '../../../primitives/SectionLabel'
 import { TaskTypeMark } from '../../../shared/TaskTypeMark'
 import { statusLabel } from './kanban-config'
 import { TicketAssigneePill, TicketKey, TicketPriorityGlyph } from './ticket-meta'
-import { TicketSearchPicker } from './TicketSearchPicker'
+import { takesTickets, TicketSearchPicker } from './TicketSearchPicker'
 import { taskHierarchyRefusal } from './task-hierarchy-errors'
 import { useTicketLink } from './useTicketLink'
 
@@ -22,7 +22,7 @@ type TaskEpicChildrenSectionProps = {
   /** The epic's home board: *Add existing…* offers its tickets in no epic. */
   boardId: string | null
   canEdit: boolean
-  epicId: string
+  epic: Pick<TaskRecord, 'id' | 'archivedAt' | 'status'>
   /** *Add ticket*: the create dialog with this epic preset. */
   onAddTicket: () => void
   /** From the epic's detail read, as the viewer may count them. */
@@ -41,13 +41,16 @@ type TaskEpicChildrenSectionProps = {
 export const TaskEpicChildrenSection = ({
   boardId,
   canEdit,
-  epicId,
+  epic,
   onAddTicket,
   progress,
   projectId,
 }: TaskEpicChildrenSectionProps) => {
   const { t } = useTranslation('projects')
   const ticketLink = useTicketLink(projectId)
+  const epicId = epic.id
+  // Adding and reordering both name the parent. Removing a ticket clears it.
+  const canGroup = canEdit && takesTickets(epic, true)
   const children = useEpicTickets(epicId)
   const accessLost = children.error instanceof ApiClientError && [401, 403, 404, 410].includes(children.error.status)
   const retryNext = children.isFetchNextPageError && !accessLost
@@ -82,7 +85,7 @@ export const TaskEpicChildrenSection = ({
     <section aria-label={t('taskDialog.epicChildren')} className="grid gap-2" data-task-epic-children>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <SectionLabel as="span" size="sm">{heading}</SectionLabel>
-        {canEdit ? (
+        {canGroup ? (
           <div className="flex flex-wrap gap-2">
             <TicketSearchPicker
               disabled={!boardId || setEpic.isPending || group.isPending}
@@ -133,7 +136,7 @@ export const TaskEpicChildrenSection = ({
                 <span className="ml-auto flex shrink-0 items-center gap-2">
                   <TicketPriorityGlyph evals={ticket.evalProgress} priority={ticket.priority} />
                   <TicketAssigneePill className="max-w-[9rem]" task={ticket} />
-                  {canEdit ? <span className="flex items-center">
+                  {canGroup ? <span className="flex items-center">
                     <button
                       aria-label={t('ticketGrouping.moveUp')} className="admin-button admin-button-secondary h-11 w-11 !p-0"
                       disabled={index === 0 || group.isPending} type="button"

@@ -182,7 +182,7 @@
     "items": [
       "Norėdami įdėti užduotį į epą, užduotyje pasirinkite <strong>Epas</strong> arba vilkite jos kortelę ant epo kortelės. Įveskite bent du simbolius arba bilieto numerį ir pasirinkite iš naujų rezultatų.",
       "Epe rodomos <strong>Šiame epe esančios užduotys</strong> ir kiek jų atlikta. <strong>Pridėti užduotį</strong> sukuria naują jame; <strong>Pridėti esamą…</strong> įtraukia užduotį, jau esančią lentoje. Užduotys įkeliamos po 25. Jei kito puslapio nepavyksta įkelti, sąrašo apačioje bandykite dar kartą.",
-      "Epas negali būti kito epo viduje."
+      "Epas negali būti kito epo viduje. Į nepavykusį, atšauktą ar archyvuotą epą negalima įtraukti užduočių."
     ]
   },
   "dependencies": {

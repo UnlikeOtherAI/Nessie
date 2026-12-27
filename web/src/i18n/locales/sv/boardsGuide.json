@@ -182,7 +182,7 @@
     "items": [
       "För att lägga ett ärende i en epic väljer du <strong>Epic</strong> i ärendet, eller drar dess kort till epicens kort. Skriv minst två tecken eller ett ärendenummer och välj bland de nya träffarna.",
       "En epic visar <strong>Ärenden i den här epicen</strong> och hur många som är klara. <strong>Lägg till ärende</strong> skapar ett nytt i den; <strong>Lägg till befintligt…</strong> hämtar ett ärende som redan finns på tavlan. Ärendena läses in 25 åt gången. Om nästa sida inte läses in kan du försöka igen längst ned i listan.",
-      "En epic kan inte ligga inuti en annan epic."
+      "En epic kan inte ligga inuti en annan epic. Du kan inte lägga till ärenden i en misslyckad, avbruten eller arkiverad epic."
     ]
   },
   "dependencies": {

@@ -39,8 +39,8 @@ const openFirst = (a: TaskRecord, b: TaskRecord): number =>
   Number(a.status === 'done' || isArchivedStatus(a.status)) - Number(b.status === 'done' || isArchivedStatus(b.status))
 
 /** A failed or cancelled epic takes no new tickets (PARENT_CLOSED), so it is shown but not offered. */
-export const takesTickets = (ticket: TaskRecord, isEpic: boolean): boolean =>
-  !isEpic || !(ticket.archivedAt || ticket.status === 'failed' || ticket.status === 'cancelled')
+export const takesTickets = (ticket: Pick<TaskRecord, 'archivedAt' | 'status'>, isEpic: boolean): boolean =>
+  !isEpic || !(ticket.archivedAt || isArchivedStatus(ticket.status))
 
 /**
  * Pick one ticket, found through the human ticket search

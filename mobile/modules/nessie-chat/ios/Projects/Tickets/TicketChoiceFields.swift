@@ -71,7 +71,7 @@ struct TicketChoiceFields: View {
     .nessieSheet(ticketsText("taskDialog.epic"), isPresented: $choosingEpic, size: .large) {
       TicketSearchSheet(
         api: store.api, filter: "isEpic=true&boardId=" + ClientsLink.segment(store.boardID),
-        exclude: Set([store.taskID ?? ""]),
+        exclude: Set([store.taskID ?? ""]), selectingEpic: true,
         leading: {
           if !store.heldEpicID.isEmpty {
             NessieListRow(ticketsText("taskDialog.epicNone"), leading: .icon(.close)) {

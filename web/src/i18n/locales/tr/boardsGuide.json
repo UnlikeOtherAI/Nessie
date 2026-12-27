@@ -182,7 +182,7 @@
     "items": [
       "Bir görevi bir epiğe koymak için görevde <strong>Epik</strong>’i seçin ya da kartını epiğin kartının üzerine sürükleyin. En az iki karakter veya bir bilet numarası girin, ardından yeni sonuçlar arasından seçim yapın.",
       "Bir epik, <strong>Bu epikteki görevler</strong> ve bunların kaçının tamamlandığını gösterir. <strong>Görev ekle</strong>, içinde yeni bir görev oluşturur; <strong>Mevcut olanı ekle…</strong>, panoda zaten bulunan bir görevi getirir. Görevler 25’er 25’er yüklenir. Sonraki sayfa yüklenmezse listenin sonunda yeniden deneyin.",
-      "Bir epik başka bir epiğin içinde olamaz."
+      "Bir epik başka bir epiğin içinde olamaz. Başarısız olan, iptal edilen veya arşivlenen bir epiğe görev ekleyemezsiniz."
     ]
   },
   "dependencies": {

@@ -1,11 +1,10 @@
 import NessieUI
 import SwiftUI
 
-/// A search over the team's tickets inside a sheet: a title, a number or a key finds any of them.
-/// `filter` narrows it before anything is typed, the way the web's epic picker does (`isEpic=true`).
+/// Search the team's tickets, optionally restricted to a board or ticket role.
 struct TicketSearchSheet<Leading: View>: View {
   let api: ChatAPI
-  /// The query that stands in for text, as "isEpic=true&boardId=…"; may be empty.
+  let selectingEpic: Bool
   let filter: String
   let exclude: Set<String>
   /// Drawn over the results, before anything is typed: the way out of a choice.
@@ -14,14 +13,15 @@ struct TicketSearchSheet<Leading: View>: View {
 
   init(api: ChatAPI, filter: String, exclude: Set<String>, pick: @escaping (ChatValue) -> Void)
     where Leading == EmptyView {
-    self.init(api: api, filter: filter, exclude: exclude, leading: { EmptyView() }, pick: pick)
+    self.init(api: api, filter: filter, exclude: exclude, selectingEpic: false, leading: { EmptyView() }, pick: pick)
   }
 
   init(
-    api: ChatAPI, filter: String, exclude: Set<String>, @ViewBuilder leading: () -> Leading,
+    api: ChatAPI, filter: String, exclude: Set<String>, selectingEpic: Bool, @ViewBuilder leading: () -> Leading,
     pick: @escaping (ChatValue) -> Void
   ) {
     self.api = api
+    self.selectingEpic = selectingEpic
     self.filter = filter
     self.exclude = exclude
     self.leading = leading()
@@ -40,12 +40,14 @@ struct TicketSearchSheet<Leading: View>: View {
         NessieSection { leading }
       }
       TicketSearchRows(api: api, filter: filter, text: text, exclude: exclude) { ticket in
-        NessieListRow(
+        let closed = selectingEpic && TicketBoardModel.isArchived(ticket)
+        let status = closed ? ticketsText("taskHierarchy.parentClosed") : projectsStatusLabel(ticket["status"].text)
+        return NessieListRow(
           projectsTicketTitle(ticket),
-          subtitle: projectsDetails(ticket["key"].text, projectsStatusLabel(ticket["status"].text),
-                                    projectsTypeName(ticket["type"])),
-          leading: projectsTicketMark(ticket["type"])
-        ) { pick(ticket) }
+          subtitle: projectsDetails(ticket["key"].text, status, projectsTypeName(ticket["type"])),
+          leading: projectsTicketMark(ticket["type"]),
+          action: closed ? nil : { pick(ticket) }
+        )
       }
     }
   }

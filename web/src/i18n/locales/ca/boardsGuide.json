@@ -182,7 +182,7 @@
     "items": [
       "Per posar un tiquet en una èpica, tria l'<strong>Èpica</strong> dins del tiquet, o arrossega la seva targeta sobre la targeta de l'èpica. Per cercar, escriu almenys dos caràcters o el número del tiquet i tria entre els nous resultats.",
       "Una èpica mostra els <strong>Tiquets d'aquesta èpica</strong> i quants estan fets. <strong>Afegeix un tiquet</strong> en crea un de nou dins seu; <strong>Afegeix-ne un d'existent…</strong> porta un tiquet que ja hi és al tauler. Els tiquets es carreguen de 25 en 25. Si no es carrega la pàgina següent, torneu-ho a provar al final de la llista.",
-      "Una èpica no pot estar dins d'una altra èpica."
+      "Una èpica no pot estar dins d'una altra èpica. No pots afegir tiquets a una èpica fallida, cancel·lada o arxivada."
     ]
   },
   "dependencies": {

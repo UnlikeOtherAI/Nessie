@@ -126,6 +126,9 @@ function sources() {
     if (!reload.test(source) || !pageFailure.test(source)) {
       problems.push(`${file}: Retry must restart the failed epic read, including later pages`)
     }
+    if (!source.includes('TicketBoardModel.isArchived(epic)')) {
+      problems.push(`${file}: a closed epic cannot take new or existing tickets`)
+    }
   }
   // Epic and dependency pickers must withdraw the prior rows before the next read settles.
   const searches = [
@@ -138,6 +141,10 @@ function sources() {
     const source = readFileSync(file, 'utf8')
     if (!current.test(source) || !request.test(source) || !readFileSync(dependency, 'utf8').includes('TicketSearchRows(')) {
       problems.push(`${file}: only the current search may offer tickets to pick`)
+    }
+    if (!source.includes('selectingEpic && TicketBoardModel.isArchived(ticket)')
+        || !source.includes('"taskHierarchy.parentClosed"')) {
+      problems.push(`${file}: explain unavailable parents without hiding them from other ticket searches`)
     }
   }
   // An existing goal has its own read. Retry must not activate work or suggest amending it in chat.

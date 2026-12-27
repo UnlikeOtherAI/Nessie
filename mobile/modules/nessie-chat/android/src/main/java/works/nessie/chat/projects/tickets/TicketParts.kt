@@ -133,27 +133,25 @@ internal object TicketEvalRule {
     fun isPath(value: String): Boolean = value.startsWith("/") && valid(value)
 }
 
-/**
- * A search over the team's tickets: a title, a number or a key finds any of them. `filter` narrows it
- * before anything is typed, the way the web's epic picker does (`isEpic=true`).
- */
+/** Search the team's tickets, optionally restricted to a board or ticket role. */
 @Composable
 internal fun TicketSearchResults(
-    session: PageSession, filter: String, exclude: Set<String>, pick: (JSONObject) -> Unit,
+    session: PageSession, filter: String, exclude: Set<String>, selectingEpic: Boolean = false,
+    pick: (JSONObject) -> Unit,
 ) {
     var text by remember { mutableStateOf("") }
     NessiePageMargin {
         NessieSearchField(text, { text = it }, placeholder = session.proj("ticketPicker.search"))
     }
     TicketSearchRows(session, filter, text, exclude) { ticket ->
+        val closed = selectingEpic && TicketBoardModel.isArchived(ticket)
+        val status = if (closed) session.ticket("taskHierarchy.parentClosed")
+            else session.projStatusLabel(ticket.text("status"))
         NessieListRow(
             session.projTicketTitle(ticket),
-            subtitle = projDetails(
-                ticket.text("key"), session.projStatusLabel(ticket.text("status")),
-                session.projTypeName(ticket.obj("type")),
-            ),
+            subtitle = projDetails(ticket.text("key"), status, session.projTypeName(ticket.obj("type"))),
             leading = projTicketMark(ticket),
-            onClick = { pick(ticket) },
+            onClick = if (closed) null else ({ pick(ticket) }),
         )
     }
 }

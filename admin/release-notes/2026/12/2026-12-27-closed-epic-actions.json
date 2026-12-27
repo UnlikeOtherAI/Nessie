@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Closed epics keep their existing tickets",
+  "changes": [
+    "Failed, cancelled and archived epics no longer offer to add tickets or reorder them. You can still open the tickets and remove them from the epic if you have edit access.",
+    "On iOS and Android the epic picker now explains why a closed epic cannot be selected."
+  ]
+}

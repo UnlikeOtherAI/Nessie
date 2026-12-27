@@ -67,9 +67,12 @@ const ticket = (id: string, title: string, typeName: string, extra: Partial<Task
   viewerCanEdit: true, ...extra,
 } as unknown as TaskRecord)
 
+const state = params.get('epicState')
 const epics = [
   ticket(EPIC, 'Payments revamp', 'Epic', {
-    status: 'in_progress', fieldValues: scenario === 'retired-choice' ? { [SHOP]: 'old' } : {},
+    status: state === 'failed' || state === 'cancelled' || state === 'done' ? state : 'in_progress',
+    archivedAt: state === 'archived' ? T0 : null,
+    fieldValues: scenario === 'retired-choice' ? { [SHOP]: 'old' } : {},
   }),
   ticket(SEARCH_EPIC, 'Search revamp', 'Epic'),
   ticket(MOVED_EPIC, 'Onboarding revamp', 'Epic'),
@@ -108,7 +111,7 @@ const progressOf = (epicId: string) => {
   return { total: held.length, done: held.filter((row) => row.status === 'done').length }
 }
 const summaryOf = (epic: TaskRecord): EpicSummary => ({
-  archivedAt: null, columnId: COLUMN_DOING, id: epic.id, progress: progressOf(epic.id), status: epic.status,
+  archivedAt: epic.archivedAt, columnId: COLUMN_DOING, id: epic.id, progress: progressOf(epic.id), status: epic.status,
   title: epic.title, type: epic.type!,
 } as unknown as EpicSummary)
 /** The entitled detail read: where it sits, its epic, and an epic's progress. */
