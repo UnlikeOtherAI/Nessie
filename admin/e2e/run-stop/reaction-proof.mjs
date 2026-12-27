@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
 
 const THREAD = '50000000-0000-4000-8000-000000000001'
 const ROOT = '50000000-0000-4000-8000-000000000002'
@@ -21,7 +21,7 @@ const me = {
 
 // The real hook consumes real SSE frames. Only transport is controlled; no
 // fixture calls a reaction reducer or supplies reactions to the component.
-export const verifyReactionFeedback = async (browser) => {
+export const verifyReactionFeedback = async (browser, screenshotDir) => {
   const context = await browser.newContext({ viewport: { width: 1200, height: 800 } })
   const held = []
   const errors = []
@@ -48,6 +48,7 @@ export const verifyReactionFeedback = async (browser) => {
       const url = new URL(route.request().url())
       if (url.pathname === '/api/auth/me') return route.fulfill({ json: { data: me } })
       if (url.pathname === '/api/v1/tasks/projects') return route.fulfill({ json: { data: [] } })
+      if (url.pathname === `/api/v1/agents/runs/${RUN}/started-by`) return route.fulfill({ json: { data: [] } })
       if (url.pathname.endsWith('/thinking')) {
         const data = url.pathname.includes('/runs/')
           ? { entries: thinking, run: { id: RUN, agentId: AGENT, rootMessageId: ROOT, status: 'running' }, truncated: false }
@@ -120,7 +121,6 @@ export const verifyReactionFeedback = async (browser) => {
     held.splice(0).forEach((release) => release())
     await page.waitForTimeout(500)
     assert.equal(await channel.getByRole('button', { name: /👀/ }).count(), 1, 'stale reads cannot erase eyes')
-    const screenshotDir = resolve(REPO_ROOT, 'e2e/screenshots/run-stop')
     await mkdir(screenshotDir, { recursive: true })
     await page.screenshot({ fullPage: true, path: resolve(screenshotDir, 'reaction-before-refetch.png') })
     await emit('stream.reasoning', { runId: RUN, chunkId: '1', content: 'I will choose a joke.' })
