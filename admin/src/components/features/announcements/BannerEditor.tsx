@@ -1,14 +1,14 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useSaveBanner, type Banner } from '../../../facades/announcements/hooks'
-import { useAutosave } from '../../../hooks/useAutosave'
 import { Card } from '../../shared/Card'
 import { FormField } from '../../shared/FormField'
 import { Input } from '../../shared/FormControls'
 import { Section } from '../../shared/PageBody'
 import { SaveStatus } from '../../shared/SaveStatus'
 import { SwitchRow } from '../../shared/SwitchRow'
+import { useAnnouncementAutosave } from './useAnnouncementAutosave'
 
 type BannerInput = Pick<Banner, 'active' | 'linkUrl' | 'text'>
 
@@ -27,30 +27,24 @@ export const BannerEditor = ({ banner }: { banner: Banner | null }) => {
   const [active, setActive] = useState(banner?.active ?? false)
   const [missingText, setMissingText] = useState(false)
   const save = useSaveBanner()
-  // The banner as last written, so leaving a field nobody changed sends nothing.
-  const held = useRef<BannerInput>({ active: banner?.active ?? false, linkUrl: banner?.linkUrl ?? null, text: banner?.text ?? '' })
-  const autosave = useAutosave<BannerInput>(async (input) => {
-    await save.mutateAsync(input)
-    held.current = input
-  }, () => {
-    // Refused: the fields go back to the banner as it is stored.
-    setText(held.current.text)
-    setLinkUrl(held.current.linkUrl ?? '')
-    setActive(held.current.active)
-  })
+  const autosave = useAnnouncementAutosave<BannerInput>(
+    { active, linkUrl: linkUrl || null, text }, save.mutateAsync, (input) => {
+      setText(input.text)
+      setLinkUrl(input.linkUrl ?? '')
+      setActive(input.active)
+      setMissingText(false)
+    },
+  )
 
   const commit = (change: Partial<BannerInput>) => {
     const input: BannerInput = { active, linkUrl: linkUrl.trim() || null, text: text.trim(), ...change }
     if (!input.text) {
       // Nothing is shown without words: the switch stays where the stored banner has it.
       setMissingText(true)
-      setActive(held.current.active)
       return
     }
     setMissingText(false)
-    const same = input.text === held.current.text && input.linkUrl === held.current.linkUrl
-      && input.active === held.current.active
-    if (same && autosave.state !== 'failed') return
+    setActive(input.active)
     autosave.save(input)
   }
   const enter = (event: { key: string }) => {
@@ -69,10 +63,7 @@ export const BannerEditor = ({ banner }: { banner: Banner | null }) => {
             <Input onBlur={() => commit({})} onChange={(event) => setLinkUrl(event.target.value)} onKeyDown={enter}
               type="text" value={linkUrl} />
           </FormField>
-          <SwitchRow checked={active} label={t('showEveryone')} onChange={(next) => {
-            setActive(next)
-            commit({ active: next })
-          }} />
+          <SwitchRow checked={active} label={t('showEveryone')} onChange={(next) => commit({ active: next })} />
           <SaveStatus error={autosave.state === 'failed' ? t('stripSaveFailed') : null}
             onRetry={autosave.retry} state={autosave.state} />
         </div>

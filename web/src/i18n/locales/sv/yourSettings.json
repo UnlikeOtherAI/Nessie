@@ -5,7 +5,8 @@
       "title": "Nyheter och versionsinformation för Nessie",
       "text": [
         "Öppna kontomenyn och välj <strong>Nyheter</strong>. Olästa nyheter visas först. Annars öppnas <strong>Versionsinformation</strong>. Fäll ut en version för att se ändringarna. Välj <strong>Läs in fler</strong> för att se äldre versioner.",
-        "På iPhone, iPad och Android visas ändringarna för din enhet en gång efter en appuppdatering. Stäng av automatisk visning med reglaget. Öppna <strong>Nyheter</strong> → <strong>Versionsinformation</strong> för att läsa informationen eller slå på automatisk visning igen."
+        "På iPhone, iPad och Android visas ändringarna för din enhet en gång efter en appuppdatering. Stäng av automatisk visning med reglaget. Öppna <strong>Nyheter</strong> → <strong>Versionsinformation</strong> för att läsa informationen eller slå på automatisk visning igen.",
+        "Superanvändare publicerar nyheter för alla under <strong>Superanvändare → Meddelanden</strong>. Om en bild inte går att ladda upp kan du försöka igen i samma redigeringsfönster för att undvika ett extra utkast."
       ]
     },
     "where": {
