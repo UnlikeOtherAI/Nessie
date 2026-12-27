@@ -7,7 +7,7 @@
 //   node mobile/test/ios-app/build-simulator.mjs   writes .artifacts/ios-app/Nessie.app.zip
 //                                                  or .artifacts/ios-app/NessieFamily.app.zip
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -43,11 +43,22 @@ const run = (command, args, cwd) => {
 }
 
 mkdirSync(out, { recursive: true })
+const derived = join(out, 'derived')
+const rootStamp = join(derived, '.build-root')
+if (existsSync(derived) && (!existsSync(rootStamp) || readFileSync(rootStamp, 'utf8') !== root)) {
+  // DerivedData module caches and XCBuildData bake in absolute paths; drop them when Bella
+  // restores the cache into a new work directory while keeping SourcePackages intact.
+  for (const stale of ['ModuleCache.noindex', 'SDKStatCaches.noindex', 'Build']) {
+    rmSync(join(derived, stale), { recursive: true, force: true })
+  }
+}
+mkdirSync(derived, { recursive: true })
+writeFileSync(rootStamp, root)
 run('pnpm', ['exec', 'expo', 'prebuild', '--clean', '--platform', 'ios', '--no-install'], mobile)
 run('pod', ['install'], join(mobile, 'ios'))
 // Ad-hoc signing stays on: an unsigned app cannot open the Keychain, where the sign-in is stored.
 run('xcodebuild', ['-workspace', `${name}.xcworkspace`, '-scheme', name, '-configuration', 'Release',
-  '-destination', 'generic/platform=iOS Simulator', '-derivedDataPath', join(out, 'derived'), '-jobs', '4', '-quiet',
+  '-destination', 'generic/platform=iOS Simulator', '-derivedDataPath', derived, '-jobs', '4', '-quiet',
   'ARCHS=arm64', 'ONLY_ACTIVE_ARCH=NO', 'CODE_SIGN_IDENTITY=-', 'CODE_SIGN_STYLE=Manual', 'DEVELOPMENT_TEAM=',
   'PROVISIONING_PROFILE_SPECIFIER=', 'COMPILER_INDEX_STORE_ENABLE=NO', 'build'], join(mobile, 'ios'))
 run('ditto', ['-c', '-k', '--keepParent', join(out, `derived/Build/Products/Release-iphonesimulator/${name}.app`),

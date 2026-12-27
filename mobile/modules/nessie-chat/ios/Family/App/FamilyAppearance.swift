@@ -38,14 +38,23 @@ enum FamilyArt {
   static let helpers = ["nessie", "digit", "lingo", "atom", "sage", "coach", "basil", "tick", "clip", "atlas"]
   static let avatars = (1...12).map { String(format: "avatar-%02d", $0) }
 
-  private static let cache = NSCache<NSString, UIImage>()
+  private static let cache: NSCache<NSString, UIImage> = {
+    let cache = NSCache<NSString, UIImage>()
+    cache.countLimit = 24
+    cache.totalCostLimit = 4 * 1024 * 1024
+    return cache
+  }()
+
+  static func clearCache() {
+    cache.removeAllObjects()
+  }
 
   static func image(_ name: String) -> UIImage? {
     if let known = cache.object(forKey: name as NSString) { return known }
-    guard let path = nativeStrings.path(forResource: name, ofType: "webp"),
-      let image = UIImage(contentsOfFile: path)
+    guard let url = nativeStrings.url(forResource: name, withExtension: "webp"),
+      let image = ChatAvatarImages.downsample(url: url, maxPixelSize: 512)
     else { return nil }
-    cache.setObject(image, forKey: name as NSString)
+    cache.setObject(image, forKey: name as NSString, cost: ChatAvatarImages.pixelCost(image))
     return image
   }
 

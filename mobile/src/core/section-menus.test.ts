@@ -287,6 +287,24 @@ test('addresses sort by company and then by person', () => {
     ['bob@Acme.com', 'zoe@acme.com', 'Ann@zeta.com'])
 })
 
+test('trimMemory drops off-screen lists and keeps visible menu stable while backgrounded', async () => {
+  const { menus } = setUp(() => Promise.resolve(['one']))
+  menus.show(SCENE, ['/comms'])
+  await settled()
+  menus.show(SCENE, ['/dev'])
+  await settled()
+  const before = menus.drawn('/dev')
+  assert.ok(menus.drawn('/comms'))
+  assert.ok(before)
+  menus.setForeground(false)
+  menus.trimMemory(true)
+  assert.equal(menus.drawn('/comms'), null)
+  // Re-calling show() while backgrounded must not clobber the drawn visible menu or bump its revision.
+  menus.show(SCENE, ['/dev'])
+  assert.equal(menus.drawn('/dev')?.revision, before.revision)
+  assert.deepEqual(ids(menus.drawn('/dev')?.model), ['top', 'group', 'one'])
+})
+
 test('an answer is its data, a count is its total, and a refusal keeps its status and no text', async () => {
   const counted = (): Promise<Response> =>
     Promise.resolve(new Response(JSON.stringify({ data: [], meta: { total: 3 } }), { status: 200 }))

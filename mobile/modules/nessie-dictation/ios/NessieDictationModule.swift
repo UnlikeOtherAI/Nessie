@@ -106,7 +106,7 @@ public class NessieDictationModule: Module {
             return ["tail": self.segmenter.take().base64EncodedString(), "segments": self.emitted]
         }.runOnQueue(.main)
         AsyncFunction("cancelRecording") { self.cancel() }.runOnQueue(.main)
-        OnCreate { KeyboardHandoff.shared()?.sweep(); self.observeAudio() }
+        OnCreate { KeyboardHandoff.shared()?.sweep(); self.observeAudio(); self.observeMemoryReclaim() }
         OnAppEntersForeground { KeyboardHandoff.shared()?.sweep() }
         OnAppEntersBackground {
             KeyboardHandoff.shared()?.sweep()
@@ -120,6 +120,17 @@ public class NessieDictationModule: Module {
         guard Thread.isMainThread else { DispatchQueue.main.sync { self.destroyOnMain() }; return }
         audioOwner?.end(); cancel()
         observers.forEach { NotificationCenter.default.removeObserver($0) }; observers = []
+    }
+    private func observeMemoryReclaim() {
+        observers.append(NotificationCenter.default.addObserver(
+            forName: Notification.Name("NessieReclaimJSHeap"), object: nil, queue: .main
+        ) { [weak self] note in
+            guard let runtime = self?.appContext?._runtime else { return }
+            let reason = (note.userInfo?["reason"] as? String) ?? "background"
+            runtime.schedule(priority: .normal) {
+                NDHermesMemory.collectGarbage(onRuntime: runtime, reason: reason)
+            }
+        })
     }
     private func observeAudio() {
         let center = NotificationCenter.default

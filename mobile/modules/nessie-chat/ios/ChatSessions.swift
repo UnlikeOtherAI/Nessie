@@ -47,12 +47,18 @@ final class ChatSessions: ObservableObject {
       // What a sign-in or team had read does not outlive it.
       ChatSeeds.shared.clear()
       ChatReadCache.shared.clear()
+      DevSnapshots.shared.clearMemory()
       Task { @MainActor in
         ChatVoiceProvisioner.retire()
         ChatAvatarStore.shared.clear()
         ChatAvatarImages.clearCache()
       }
     }
+  }
+
+  func trimMemory() {
+    for api in sessions.values { api.trimMemory() }
+    for api in kept.values { api.trimMemory() }
   }
 
   /// `keepsReads` when the session goes on in another team: `keepReads` decides then whose reads stay.

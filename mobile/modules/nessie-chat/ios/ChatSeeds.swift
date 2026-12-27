@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(UIKit)
+import UIKit
+#endif
 
 /// What the app already knows about a team's conversations, kept in memory so a
 /// screen opens with its name, its controls and its last messages in place and
@@ -18,7 +21,18 @@ final class ChatSeeds: @unchecked Sendable {
   }
 
   private var entries: [String: Entry] = [:]
-  private static let rememberedTranscripts = 24
+  private static let rememberedTranscripts = 6
+
+  init() {
+    #if canImport(UIKit)
+    NotificationCenter.default.addObserver(
+      forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: nil
+    ) { [weak self] _ in self?.clear() }
+    NotificationCenter.default.addObserver(
+      forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: nil
+    ) { [weak self] _ in self?.clear() }
+    #endif
+  }
 
   private func read<Value>(_ body: ([String: Entry]) -> Value) -> Value {
     lock.lock()

@@ -13,10 +13,18 @@ import NessieVoiceCall
 
   /// A sign-in or a team ended, and its call with it. Without a generation any call ends.
   static func retire(generation: String? = nil) {
-    if generation == nil || retryGeneration == generation { retry = nil }
+    if generation == nil || retryGeneration == generation {
+      retry = nil
+      retryGeneration = nil
+    }
 #if canImport(NessieVoiceCall)
     VoiceCallController.shared.retire(generation: generation)
 #endif
+  }
+
+  static func clearRetry() {
+    retry = nil
+    retryGeneration = nil
   }
 
   static func startCall(api: ChatAPI, context: ConversationContext, agent: ChatValue?) async throws {
@@ -29,6 +37,8 @@ import NessieVoiceCall
     retryGeneration = api.generation
     do {
       try await provision(api: api, context: context, agent: agent)
+      retry = nil
+      retryGeneration = nil
     } catch let failure as ChatFailure where failure.status != nil {
       // The server's own sentence is English; its code says the same thing in the person's language.
       throw ChatFailure(message: voiceRefusalText(failure.code) ?? L("Voice calls could not be started right now."))

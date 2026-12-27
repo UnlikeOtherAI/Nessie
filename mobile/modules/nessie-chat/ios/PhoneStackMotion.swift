@@ -67,6 +67,8 @@ extension PhoneStackHost {
       navigation.pushViewController(top, animated: visible)
     } else if next.count < current.count, zip(next, current).allSatisfy({ $0 === $1 }), let top = next.last {
       navigation.popToViewController(top, animated: visible)
+    } else if current.last === next.last {
+      navigation.setViewControllers(next, animated: false)
     } else {
       navigation.setViewControllers(next, animated: visible)
     }

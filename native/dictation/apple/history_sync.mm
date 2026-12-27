@@ -1,4 +1,8 @@
 #import <Foundation/Foundation.h>
+#include <TargetConditionals.h>
+#if TARGET_OS_IPHONE
+#import <UIKit/UIKit.h>
+#endif
 #include "history_sync.h"
 #include "nessie_dictation.h"
 
@@ -11,6 +15,7 @@
 @property(nonatomic, strong) dispatch_queue_t queue;
 @property(atomic, copy) NSString *status;
 @property(atomic) BOOL stopped;
+@property(atomic) BOOL paused;
 @property(atomic) BOOL running;
 @property(atomic) BOOL gathered;
 - (void)start;
@@ -52,18 +57,47 @@
     if (![self.boundToken isEqual:token]) { self.status = @"icloud_account_changed"; return NO; }
     return YES;
 }
+- (void)armTimer {
+    if (self.stopped || self.paused || self.timer) return;
+    __weak NDHistorySync *weak = self;
+    self.timer = [NSTimer scheduledTimerWithTimeInterval:10 repeats:YES block:^(NSTimer *) { [weak schedule]; }];
+}
+#if TARGET_OS_IPHONE
+- (void)didEnterBackground {
+    self.paused = YES;
+    [self.timer invalidate];
+    self.timer = nil;
+    [self.query disableUpdates];
+    [self.query stopQuery];
+}
+- (void)willEnterForeground {
+    if (self.stopped) return;
+    self.paused = NO;
+    [self armTimer];
+    if (self.query) {
+        [self.query startQuery];
+        [self.query enableUpdates];
+    }
+    [self schedule];
+}
+#endif
 - (void)start {
     if (self.stopped) return;
     self.queue = dispatch_queue_create("works.nessie.dictation.history", DISPATCH_QUEUE_SERIAL);
     self.status = @"icloud_connecting";
-    __weak NDHistorySync *weak = self;
-    self.timer = [NSTimer scheduledTimerWithTimeInterval:10 repeats:YES block:^(NSTimer *) { [weak schedule]; }];
+    [self armTimer];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(schedule)
         name:NSUbiquityIdentityDidChangeNotification object:nil];
+#if TARGET_OS_IPHONE
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(didEnterBackground)
+        name:UIApplicationDidEnterBackgroundNotification object:nil];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(willEnterForeground)
+        name:UIApplicationWillEnterForegroundNotification object:nil];
+#endif
     [self schedule];
 }
 - (void)installQuery:(NSURL *)root {
-    if (self.stopped || self.query) return;
+    if (self.stopped || self.paused || self.query) return;
     self.query = [NSMetadataQuery new];
     self.query.searchScopes = @[NSMetadataQueryUbiquitousDataScope];
     self.query.predicate = [NSPredicate predicateWithFormat:@"%K BEGINSWITH %@", NSMetadataItemPathKey,
@@ -77,7 +111,7 @@
 - (void)gatheredNotification:(NSNotification *)notification { self.gathered = YES; [self schedule]; }
 - (void)schedule {
     if (!NSThread.isMainThread) { dispatch_async(dispatch_get_main_queue(), ^{ [self schedule]; }); return; }
-    if (self.stopped || self.running) return;
+    if (self.stopped || self.paused || self.running) return;
     self.running = YES;
     NSMutableArray<NSURL *> *files = [NSMutableArray array];
     if (self.query) {

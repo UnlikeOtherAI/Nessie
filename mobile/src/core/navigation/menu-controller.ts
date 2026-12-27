@@ -100,6 +100,19 @@ export class MenuController {
     this.schedule()
   }
 
+  /** Drops off-screen list caches and raw API payloads under memory pressure or when backgrounded. */
+  trimMemory(background: boolean): void {
+    const visible = new Set(this.visible)
+    for (const [root, list] of this.lists) {
+      if (!visible.has(root)) {
+        this.lists.delete(root)
+      } else if (background) {
+        // Keep the drawn model and diff hash intact while backgrounded; drop raw API payloads.
+        list.data = undefined
+      }
+    }
+  }
+
   /** Something changed that a list on screen may show. */
   refresh(): void { for (const root of this.visible) void this.read(root) }
 
@@ -232,6 +245,7 @@ export class MenuController {
     if (!scene) return false
     const list = this.lists.get(root) ?? blank()
     this.lists.set(root, list)
+    if (!this.foreground && list.data === undefined && list.model !== null) return false
     const model = this.model(root, list, scene)
     const json = JSON.stringify(model)
     if (json === list.json) return false

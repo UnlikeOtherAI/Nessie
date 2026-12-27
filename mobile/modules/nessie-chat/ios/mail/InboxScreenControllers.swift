@@ -111,6 +111,11 @@ final class InboxScreenController: UIHostingController<AnyView> {
     NativeChatStatusInk.refresh?()
   }
 
+  func dispose() {
+    api.authorizationFailed = nil
+    rootView = AnyView(EmptyView())
+  }
+
   private func render() {
     let send: (String, String) -> Void = { [weak self] id, value in
       guard let self else { return }

@@ -41,6 +41,22 @@ final class CallRingCenter: ObservableObject {
 
   private init() {}
 
+  /// Cancels SSE streams and clears transient caches while backgrounded; streams reconnect on foreground.
+  func pauseForBackground() {
+    for task in followers.values { task.cancel() }
+    followers.removeAll(keepingCapacity: false)
+    tokens.removeAll(keepingCapacity: false)
+    quietHours.removeAll(keepingCapacity: false)
+    if call == nil { dismissed.removeAll(keepingCapacity: false) }
+  }
+
+  /// Restores SSE listeners for active sessions when returning to the foreground.
+  func resumeFromBackground() {
+    for api in ChatSessions.shared.sessions.values where api.isActive {
+      admit(api)
+    }
+  }
+
   /// One stream per signed-in person and team, however many pages that session has. A stream that
   /// closes is opened again from the last frame it delivered, more slowly each time it fails at once.
   func admit(_ api: ChatAPI) {
