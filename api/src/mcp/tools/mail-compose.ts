@@ -262,7 +262,8 @@ export const mailComposeTools = (): McpToolDefinition[] => [
         }
         if (typeof input.draftId === 'string') {
           if (grant.source === 'mailbox') return imapDraftError
-          if ([input.attachmentIds, input.documentIds, input.forwardedAttachments].some(v => Array.isArray(v) && v.length)) {
+          if ([input.attachmentIds, input.documentIds, input.forwardedAttachments]
+            .some(v => Array.isArray(v) && v.length)) {
             return { code: 'VALIDATION_ERROR', error: 'Add files with nessie_mail_draft_write before sending a draft.' }
           }
           try {
