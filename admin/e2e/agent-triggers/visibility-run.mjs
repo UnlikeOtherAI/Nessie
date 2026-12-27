@@ -284,15 +284,25 @@ const missingDestination = async (browser, { name, options }) => {
   const { context, errors, page } = await openPage(browser, options, 'visibility&destination=missing')
   try {
     const row = page.getByTestId('agent-trigger-row').filter({ hasText: 'Deploy finished' })
-    await row.getByRole('button', { name: 'Edit', exact: true }).click()
+    const edit = row.getByRole('button', { name: 'Edit', exact: true })
+    await edit.click()
     const dialog = page.getByRole('dialog', { name: 'Edit trigger', exact: true })
     const channel = dialog.locator('#trigger-channel')
     assert.equal(await channel.locator('option:checked').innerText(), 'Unavailable channel')
     const description = dialog.locator('#trigger-description')
+    const reopen = async text => {
+      await closeEditor(dialog)
+      await row.getByText(text, { exact: true }).waitFor()
+      await edit.click()
+      assert.equal(await description.inputValue(), text)
+    }
     await description.fill('A change to the notes only')
     await description.blur()
     const [notes] = await savedEdits(page, TEAM_TRIGGER, 1)
+    assert.equal(notes.description, 'A change to the notes only')
     assert.equal(notes.targetChannelId, undefined, `${name}: editing notes must not move the trigger`)
+    await reopen(notes.description)
+    assert.equal(await channel.locator('option:checked').innerText(), 'Unavailable channel')
     const engineering = '60000000-0000-4000-8000-000000000002'
     await channel.selectOption(engineering)
     const [, moved] = await savedEdits(page, TEAM_TRIGGER, 2)
@@ -300,8 +310,11 @@ const missingDestination = async (browser, { name, options }) => {
     await description.fill('With a new destination')
     await description.blur()
     const [, , after] = await savedEdits(page, TEAM_TRIGGER, 3)
+    assert.equal(after.description, 'With a new destination')
     assert.equal(after.targetChannelId, undefined)
+    await reopen(after.description)
     assert.equal(await channel.inputValue(), engineering)
+    assert.equal((await savedEdits(page, TEAM_TRIGGER, 3)).length, 3, 'reopening never changes the destination')
     assert.deepEqual(errors, [])
   } finally { await context.close() }
 }
