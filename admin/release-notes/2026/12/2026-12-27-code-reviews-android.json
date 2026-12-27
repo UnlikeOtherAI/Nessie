@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Code reviews on Android",
+  "changes": [
+    "Projects have an Architecture section, as on the web. Start a review, follow it and read what it found.",
+    "Create tickets in epics for the findings you choose or for all of them, and ignore the rest. This works in security projects too.",
+    "You can pause, resume, retry or stop a review, and read or share its reports, starting with the PDF."
+  ]
+}
