@@ -20,7 +20,9 @@ import {
 } from '../src/components/features/comms/outreach/outreach-model.js'
 import { outreachBatchPath, outreachNewBatchForListPath } from '../src/facades/comms/outreach-paths.js'
 import { recipientDestination } from '../src/components/features/comms/outreach/OutreachRecipientsTab.js'
-import { draftMatches, draftOf, messagePatch } from '../src/components/features/comms/outreach/useBatchDraft.js'
+import {
+  batchPatch, draftMatches, draftOf, messagePatch, remainingEdits,
+} from '../src/components/features/comms/outreach/useBatchDraft.js'
 import { isCommsOutreachRowActive } from '../src/layouts/admin-shell/comms-menu.js'
 
 // docs/standards/outreach.md and docs/plans/2026-11-03-outreach-batches-and-templates.md §12.
@@ -101,6 +103,19 @@ test('a message needs words, real fields and an email subject; WhatsApp needs a 
   assert.equal(messageProblem(own('Hi {{first_name}}', 'Closed Saturday'), 'email'), null)
   assert.equal(messageProblem(own('Hi'), 'whatsapp'), 'template', 'WhatsApp sends an approved template only')
   assert.equal(messageProblem({ body: '', subject: '', templateId: ID }, 'whatsapp'), null)
+})
+
+test('a settled batch edit keeps newer typing and releases the fields held by the server', () => {
+  const message = { body: 'Before', subject: 'Saturday', templateId: null }
+  const newer = { ...message, body: 'After' }
+  const current = { message: newer, translate: true }
+  assert.deepEqual(remainingEdits(current, { message, translate: true }), { message: newer })
+  assert.deepEqual(remainingEdits(current, current), {})
+  assert.deepEqual(remainingEdits({}, current), {}, 'a successful retry reads the saved values from the batch')
+  assert.deepEqual(batchPatch({ listId: 'regulars', message, scheduledFor: null }, true), {
+    audience: { kind: 'list', listId: 'regulars' }, ...message, scheduledFor: null,
+  })
+  assert.deepEqual(batchPatch({ message: { ...message, templateId: 'weekly' } }, true), { templateId: 'weekly' })
 })
 
 test('the page holds the batch as the server does until a person edits it, and saves only what changed shape', () => {

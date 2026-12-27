@@ -39,7 +39,8 @@
       "Press <strong>Send to … people</strong>, or <strong>Schedule for … people</strong> if you chose a time."
     ],
     "after": [
-      "Messages go out a few a minute, and you can leave the page. Each one is an ordinary conversation, so a reply lands in the Clients inbox, marked with the batch it came from."
+      "Messages go out a few a minute, and you can leave the page. Each one is an ordinary conversation, so a reply lands in the Clients inbox, marked with the batch it came from.",
+      "On the web, if someone else edits the draft, check the latest version before you retry your change."
     ],
     "figure": {
       "alt": "The Review and send dialog for a batch, with its channel, recipients, the people left out and a sample message in each language.",

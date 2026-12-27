@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry an Outreach draft change",
+  "changes": [
+    "If someone else edits your batch, the web form shows their latest version before you retry. After a successful retry, the form shows your saved change and you can review the batch."
+  ]
+}

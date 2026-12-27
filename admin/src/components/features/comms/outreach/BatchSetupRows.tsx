@@ -9,7 +9,7 @@ import { CLIENT_LANGUAGE_CHOICES, languageName } from '../LanguagePicker'
 import { fromLocalInput, localTimeZone, toLocalInput } from '../newsletter/newsletter-format'
 import { MessageFields } from './MessageFields'
 import { BatchMergeFields } from './BatchMergeFields'
-import { messagePatch, type useBatchDraft } from './useBatchDraft'
+import type { useBatchDraft } from './useBatchDraft'
 
 const TRANSLATION_SETTINGS_PATH = '/comms/translation-settings'
 
@@ -39,7 +39,7 @@ export const BatchSetupRows = ({ attempted, batch, editor, lists, locked, now, t
   const later = draft.scheduledFor !== null
   const scheduleAt = (value: string) => {
     const iso = fromLocalInput(value)
-    if (iso && new Date(iso).getTime() > now) change({ scheduledFor: iso }, { scheduledFor: iso })
+    if (iso && new Date(iso).getTime() > now) change({ scheduledFor: iso })
   }
   return (
     <SettingsGroup title={t('setup.title')}>
@@ -53,7 +53,7 @@ export const BatchSetupRows = ({ attempted, batch, editor, lists, locked, now, t
         <Select aria-label={t('purpose.label')} className="max-w-md" disabled={locked}
           onChange={(event) => {
             const purpose = event.target.value === 'service' ? 'service' : 'marketing'
-            change({ purpose }, { purpose })
+            change({ purpose })
           }} value={draft.purpose}>
           <option value="marketing">{t('purpose.marketing')}</option>
           <option value="service">{t('purpose.service')}</option>
@@ -69,7 +69,7 @@ export const BatchSetupRows = ({ attempted, batch, editor, lists, locked, now, t
           <Select aria-label={t('setup.recipients')} className="max-w-md" disabled={locked}
             onChange={(event) => {
               if (!event.target.value) return
-              change({ listId: event.target.value }, { audience: { kind: 'list', listId: event.target.value } })
+              change({ listId: event.target.value })
             }} value={list ? list.id : ''}>
             {list ? null : <option value="">{t('new.chooseList')}</option>}
             {lists.map((row) => (
@@ -81,18 +81,17 @@ export const BatchSetupRows = ({ attempted, batch, editor, lists, locked, now, t
       <SettingsRow description={t('setup.messageHelp')} layout="stacked" title={t('setup.message')}>
         <div className="w-full max-w-2xl" onBlur={editor.autosave.flush}>
           <MessageFields channel={batch.channel} disabled={locked} endpoint={batch.endpoint} errors={attempted}
-            onChange={(message) => change({ message }, messagePatch(message, batch.channel === 'email'),
-              message.templateId === draft.message.templateId)}
+            onChange={(message) => change({ message }, message.templateId === draft.message.templateId)}
             templates={templates} value={draft.message} />
         </div>
       </SettingsRow>
       <BatchMergeFields channel={batch.channel} disabled={locked} fields={draft.fields} message={draft.message}
-        onBlur={editor.autosave.flush} onChange={(fields) => change({ fields }, { fields }, true)}
+        onBlur={editor.autosave.flush} onChange={(fields) => change({ fields }, true)}
         templates={templates} />
       <SettingsRow description={t('setup.languageHelp')} layout="stacked" title={t('setup.language')}>
         <div className="grid w-full max-w-md gap-3">
           <Select aria-label={t('setup.sourceLanguage')} disabled={locked}
-            onChange={(event) => change({ sourceLanguage: event.target.value }, { sourceLanguage: event.target.value })}
+            onChange={(event) => change({ sourceLanguage: event.target.value })}
             value={draft.sourceLanguage}>
             {languages.map((tag) => <option key={tag} value={tag}>{languageName(tag, locale)}</option>)}
           </Select>
@@ -108,7 +107,7 @@ export const BatchSetupRows = ({ attempted, batch, editor, lists, locked, now, t
                 </span>
               </span>
               <Switch checked={draft.translate} disabled={locked} label={t('setup.translate')}
-                onChange={(translate) => change({ translate }, { translate })} />
+                onChange={(translate) => change({ translate })} />
             </label>
           )}
         </div>
@@ -116,7 +115,7 @@ export const BatchSetupRows = ({ attempted, batch, editor, lists, locked, now, t
       <SettingsRow description={t('setup.whenHelp', { zone: localTimeZone() })} layout="stacked" title={t('setup.when')}>
         <div className="grid w-full max-w-md gap-3">
           <Select aria-label={t('setup.when')} disabled={locked} onChange={(event) => {
-            if (event.target.value === 'now') change({ scheduledFor: null }, { scheduledFor: null })
+            if (event.target.value === 'now') change({ scheduledFor: null })
             else scheduleAt(toLocalInput(new Date(now + 86_400_000).toISOString()))
           }} value={later ? 'later' : 'now'}>
             <option value="now">{t('setup.whenNow')}</option>

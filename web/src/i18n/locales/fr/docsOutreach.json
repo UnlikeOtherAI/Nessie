@@ -39,7 +39,8 @@
       "Appuyez sur <strong>Envoyer à … personnes</strong>, ou sur <strong>Planifier pour … personnes</strong> si vous avez choisi une heure."
     ],
     "after": [
-      "Les messages partent quelques-uns par minute, et vous pouvez quitter la page. Chacun est une conversation ordinaire : une réponse arrive dans la boîte de réception Clients, marquée du lot dont elle provient."
+      "Les messages partent quelques-uns par minute, et vous pouvez quitter la page. Chacun est une conversation ordinaire : une réponse arrive dans la boîte de réception Clients, marquée du lot dont elle provient.",
+      "Sur le web, si quelqu’un d’autre modifie le brouillon, vérifiez la dernière version avant de réessayer d’enregistrer votre modification."
     ],
     "figure": {
       "alt": "La fenêtre Examiner et envoyer d’un lot, avec son canal, ses destinataires, les personnes laissées de côté et un message type dans chaque langue.",

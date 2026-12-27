@@ -39,7 +39,8 @@
       "Shtypni <strong>Dërgo te … persona</strong>, ose <strong>Programo për … persona</strong> nëse keni zgjedhur një kohë."
     ],
     "after": [
-      "Mesazhet dalin disa në minutë, dhe mund ta lini faqen. Çdo mesazh është një bisedë e zakonshme, kështu që një përgjigje arrin në Kutinë hyrëse të Klientëve, e shënuar me grupin nga erdhi."
+      "Mesazhet dalin disa në minutë, dhe mund ta lini faqen. Çdo mesazh është një bisedë e zakonshme, kështu që një përgjigje arrin në Kutinë hyrëse të Klientëve, e shënuar me grupin nga erdhi.",
+      "Nëse dikush tjetër e ndryshon draftin, kontrolloni versionin më të fundit në aplikacionin në ueb para se të provoni sërish ta ruani ndryshimin tuaj."
     ],
     "figure": {
       "alt": "Dialogu Shqyrto dhe dërgo për një grup, me kanalin e tij, marrësit, personat që u lanë jashtë dhe një mesazh shembull në çdo gjuhë.",

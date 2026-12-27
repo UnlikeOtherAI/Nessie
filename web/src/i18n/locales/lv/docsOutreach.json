@@ -39,7 +39,8 @@
       "Nospiediet <strong>Sūtīt … cilvēkiem</strong> vai <strong>Ieplānot … cilvēkiem</strong>, ja izvēlējāties laiku."
     ],
     "after": [
-      "Ziņas tiek sūtītas pa dažām minūtē, un jūs varat aiziet no lapas. Katra ir parasta saruna, tāpēc atbilde nonāk Klientu iesūtnē, atzīmēta ar izsūtni, no kuras tā nākusi."
+      "Ziņas tiek sūtītas pa dažām minūtē, un jūs varat aiziet no lapas. Katra ir parasta saruna, tāpēc atbilde nonāk Klientu iesūtnē, atzīmēta ar izsūtni, no kuras tā nākusi.",
+      "Ja kāds cits ir rediģējis melnrakstu, tīmekļa lietotnē pārbaudiet jaunāko versiju, pirms vēlreiz mēģināt saglabāt savas izmaiņas."
     ],
     "figure": {
       "alt": "Izsūtnes Pārskatīt un nosūtīt dialoglodziņš ar kanālu, saņēmējiem, cilvēkiem, kas izlaisti, un paraugziņu katrā valodā.",

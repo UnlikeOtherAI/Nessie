@@ -39,7 +39,8 @@
       "Naciśnij <strong>Wyślij do … osób</strong> albo <strong>Zaplanuj dla … osób</strong>, jeśli wybrałeś godzinę."
     ],
     "after": [
-      "Wiadomości wychodzą po kilka na minutę, a ty możesz opuścić stronę. Każda z nich jest zwykłą rozmową, więc odpowiedź trafia do skrzynki Clients, oznaczona partią, z której pochodzi."
+      "Wiadomości wychodzą po kilka na minutę, a ty możesz opuścić stronę. Każda z nich jest zwykłą rozmową, więc odpowiedź trafia do skrzynki Clients, oznaczona partią, z której pochodzi.",
+      "Jeśli ktoś inny edytował szkic, sprawdź jego najnowszą wersję w aplikacji internetowej, zanim ponownie spróbujesz zapisać swoją zmianę."
     ],
     "figure": {
       "alt": "Okno Przegląd i wysyłka dla partii, z kanałem, odbiorcami, osobami pominiętymi i przykładową wiadomością w każdym języku.",

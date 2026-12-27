@@ -31,7 +31,7 @@ import { BATCH, CONVERSATION_ID, ENDPOINTS, LISTS, NOW_ISO, RECORD_ID, TEAM, TEM
  */
 
 export const SCENARIOS = ['empty', 'reading', 'list-moved', 'review-replaced', 'recipient-progress', 'batch-fields',
-  'loading', 'failing'] as const
+  'save-conflict', 'loading', 'failing'] as const
 export type Scenario = (typeof SCENARIOS)[number]
 
 const ROOT = '/api/v1/comms/outreach'
@@ -119,6 +119,7 @@ export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
   let progressReads = 0
   let moved = scenario.has('list-moved')
   let replaced = scenario.has('review-replaced')
+  let concurrentEdit = scenario.has('save-conflict')
   const find = (batchId: string | undefined) => {
     const found = batches.find((row) => row.id === batchId)
     if (!found) throw new Refusal(404, 'OUTREACH_BATCH_NOT_FOUND')
@@ -166,7 +167,11 @@ export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
     }),
     route('PATCH', new RegExp(`^${ROOT}/batches/([^/]+)$`), ({ body, params }) => {
       const { expectedRevision, ...changes } = parse(OutreachBatchUpdateSchema, body, 'Batch update')
-      const batch = find(params[0])
+      let batch = find(params[0])
+      if (concurrentEdit) {
+        concurrentEdit = false
+        batch = put({ ...batch, body: 'New opening hours from another editor.', revision: batch.revision + 1 })
+      }
       if (expectedRevision !== batch.revision) throw new Refusal(409, 'OUTREACH_REVISION_CONFLICT')
       const onlyName = Object.keys(changes).every((key) => key === 'name')
       const { scheduledFor, subject, templateId, ...rest } = changes

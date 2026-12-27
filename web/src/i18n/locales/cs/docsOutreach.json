@@ -39,7 +39,8 @@
       "Stiskněte <strong>Odeslat … lidem</strong>, nebo <strong>Naplánovat … lidem</strong>, pokud jste zvolili čas."
     ],
     "after": [
-      "Zprávy odcházejí několik za minutu a stránku můžete opustit. Každá zpráva je běžná konverzace, takže odpověď přistane ve Schránce Klientů a je označena dávkou, ze které pochází."
+      "Zprávy odcházejí několik za minutu a stránku můžete opustit. Každá zpráva je běžná konverzace, takže odpověď přistane ve Schránce Klientů a je označena dávkou, ze které pochází.",
+      "Pokud koncept na webu upraví někdo jiný, zkontrolujte nejnovější verzi, než se změnu pokusíte znovu uložit."
     ],
     "figure": {
       "alt": "Dialog Zkontrolovat a odeslat pro dávku s kanálem, příjemci, lidmi, kteří byli vynecháni, a ukázkovou zprávou v každém jazyce.",

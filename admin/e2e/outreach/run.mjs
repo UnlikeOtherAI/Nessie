@@ -121,6 +121,22 @@ try {
     }
 
     if (flow !== '0' && flow !== 'templates' && flow !== 'fields') {
+      // A colleague changes a different field before our first save. Retry must keep both changes.
+      await open(tab, DRAFT, 'state=save-conflict')
+      await see(tab, 'Ready to review.')
+      const purpose = tab.getByRole('combobox', { name: 'Purpose' })
+      const wording = tab.getByRole('textbox', { name: /^Message/ })
+      await purpose.selectOption('marketing')
+      await see(tab, 'Someone else changed this batch.')
+      assert.equal(await purpose.inputValue(), 'service')
+      assert.equal(await wording.inputValue(), 'New opening hours from another editor.')
+      await tab.getByRole('alert').getByRole('button', { name: 'Retry' }).click()
+      await tab.getByRole('status').filter({ hasText: /^Saved$/ }).waitFor()
+      await see(tab, 'Ready to review.')
+      assert.equal(await purpose.inputValue(), 'marketing')
+      assert.equal(await wording.inputValue(), 'New opening hours from another editor.')
+      assert.ok(await tab.getByRole('button', { exact: true, name: 'Review…' }).isEnabled())
+
       // A first batch from the home: name, list and words, then its page.
       await open(tab, HOME, 'help=0')
       await see(tab, 'Saturday closure')

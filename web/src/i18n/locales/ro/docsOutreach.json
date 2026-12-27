@@ -39,7 +39,8 @@
       "Apăsați <strong>Trimiteți la … persoane</strong> sau <strong>Programează pentru … persoane</strong> dacă ați ales o oră."
     ],
     "after": [
-      "Mesajele pleacă câteva pe minut și puteți părăsi pagina. Fiecare este o conversație obișnuită, astfel încât un răspuns ajunge în căsuța de intrare Clienți, marcat cu lotul din care provine."
+      "Mesajele pleacă câteva pe minut și puteți părăsi pagina. Fiecare este o conversație obișnuită, astfel încât un răspuns ajunge în căsuța de intrare Clienți, marcat cu lotul din care provine.",
+      "Pe web, dacă altcineva editează schița, verifică ultima versiune înainte de a încerca din nou să salvezi modificarea."
     ],
     "figure": {
       "alt": "Dialogul Revizuiți și trimiteți pentru un lot, cu canalul, destinatarii, persoanele excluse și un mesaj de probă în fiecare limbă.",

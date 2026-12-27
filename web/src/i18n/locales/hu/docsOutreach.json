@@ -39,7 +39,8 @@
       "Nyomja meg a <strong>Küldés ennyi személynek: …</strong> gombot, vagy az <strong>Ütemezés ennyi személynek: …</strong> gombot, ha időpontot választott."
     ],
     "after": [
-      "Az üzenetek percenként néhányan mennek ki, és elhagyhatja az oldalt. Mindegyik egy közönséges beszélgetés, így a válasz a Clients postafiókjába érkezik, megjelölve azzal a köteggel, amelyből származik."
+      "Az üzenetek percenként néhányan mennek ki, és elhagyhatja az oldalt. Mindegyik egy közönséges beszélgetés, így a válasz a Clients postafiókjába érkezik, megjelölve azzal a köteggel, amelyből származik.",
+      "Ha valaki más is szerkeszti a piszkozatot, a webes felületen ellenőrizd a legfrissebb változatot, mielőtt újra megpróbálod menteni a módosításodat."
     ],
     "figure": {
       "alt": "A köteg Áttekintés és küldés párbeszédablaka a csatornával, a címzettekkel, a kimaradt személyekkel és egy mintaüzenettel nyelvenként.",

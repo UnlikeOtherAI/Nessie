@@ -39,7 +39,8 @@
       "Tryk på <strong>Send til … personer</strong>, eller <strong>Planlæg til … personer</strong>, hvis du valgte et tidspunkt."
     ],
     "after": [
-      "Beskeder går ud et par stykker i minuttet, og du kan forlade siden. Hver er en almindelig samtale, så et svar havner i Clients-indbakken, markeret med den batch, det kom fra."
+      "Beskeder går ud et par stykker i minuttet, og du kan forlade siden. Hver er en almindelig samtale, så et svar havner i Clients-indbakken, markeret med den batch, det kom fra.",
+      "Hvis en anden redigerer kladden i webversionen, så tjek den nyeste version, før du prøver at gemme din ændring igen."
     ],
     "figure": {
       "alt": "Dialogen Gennemgå og send for en batch med dens kanal, modtagere, de personer, der er udeladt, og en prøvebesked på hvert sprog.",

@@ -39,7 +39,8 @@
       "Stlačte <strong>Odoslať … ľuďom</strong>, alebo <strong>Naplánovať pre … ľudí</strong>, ak ste vybrali čas."
     ],
     "after": [
-      "Správy odchádzajú niekoľko za minútu a stránku môžete opustiť. Každá je bežná konverzácia, takže odpoveď pristane v schránke Clients a je označená dávkou, z ktorej vznikla."
+      "Správy odchádzajú niekoľko za minútu a stránku môžete opustiť. Každá je bežná konverzácia, takže odpoveď pristane v schránke Clients a je označená dávkou, z ktorej vznikla.",
+      "Ak koncept upraví niekto iný, vo webovej verzii skontrolujte najnovšiu verziu konceptu, kým sa zmenu pokúsite znova uložiť."
     ],
     "figure": {
       "alt": "Dialóg Kontrola a odoslanie pre dávku s jej kanálom, príjemcami, osobami, ktoré sú vynechané, a ukážkovou správou v každom jazyku.",
