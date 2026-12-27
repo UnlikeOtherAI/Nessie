@@ -119,7 +119,7 @@
   "settings": {
     "title": "Cambia le impostazioni di un canale",
     "text": [
-      "Premi <strong>Dettagli</strong> nell’intestazione del canale. Ogni membro del canale può cambiarne le impostazioni, e così anche un proprietario o amministratore dell’organizzazione. Gli altri possono leggerle. Le modifiche si salvano man mano che le fai. Se l’app web non salva la tua scelta, premi Riprova per inviare di nuovo la stessa scelta."
+      "Premi <strong>Dettagli</strong> nell’intestazione del canale. Ogni membro del canale può cambiarne le impostazioni, e così anche un proprietario o amministratore dell’organizzazione. Gli altri possono leggerle. Sul web le modifiche si salvano automaticamente. Se il testo o la tua scelta non si salva, premi Riprova. Sul cellulare, tocca Salva dopo aver modificato il testo."
     ],
     "steps": [
       "Apri <strong>Dettagli</strong> e resta su <strong>Generale</strong>.",

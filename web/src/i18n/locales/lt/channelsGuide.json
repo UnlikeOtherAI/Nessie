@@ -119,7 +119,7 @@
   "settings": {
     "title": "Pakeiskite kanalo nustatymus",
     "text": [
-      "Paspauskite <strong>Išsami informacija</strong> kanalo antraštėje. Bet kuris kanalo narys gali keisti jo nustatymus, taip pat organizacijos savininkas ar administratorius. Visi kiti gali juos peržiūrėti. Pakeitimai išsaugomi iš karto. Jei žiniatinklio programoje pasirinkimo išsaugoti nepavyksta, paspauskite „Bandyti dar kartą“, kad tą patį pasirinkimą išsiųstumėte iš naujo."
+      "Paspauskite <strong>Išsami informacija</strong> kanalo antraštėje. Bet kuris kanalo narys gali keisti jo nustatymus, taip pat organizacijos savininkas ar administratorius. Visi kiti gali juos peržiūrėti. Žiniatinklyje pakeitimai išsaugomi automatiškai. Jei nepavyksta išsaugoti teksto arba pasirinkimo, paspauskite „Bandyti dar kartą“. Mobiliojoje programoje pakeitę tekstą palieskite „Išsaugoti“."
     ],
     "steps": [
       "Atidarykite <strong>Išsami informacija</strong> ir likite skirtuke <strong>Bendra</strong>.",

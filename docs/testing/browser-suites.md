@@ -347,6 +347,11 @@ They run locally on request, never in GitHub Actions; the rules are in
   that flag for a manual preview build, and list it in `@nessie/admin#build`
   `env` in `turbo.json`. Verify with `NAV_E2E_ADMIN_MODE=preview` against
   that build. The executor flags are in [their browser guide](../testing/executor-attention.md).
+- **Channel settings recovery.** In channel-decisions, refuse a Topic save, then
+  change visibility. The room must still hold its previous topic and offer Retry.
+  Retry sends only the edited topic. Correcting it instead retires the old retry.
+  On iOS refresh the room while editing and edit again while Save is in flight.
+  On Android the sheet fields stay disabled during Save. Both send only changed fields.
 - **Channel People recovery.** The channel-decisions fixture accepts `?people=directory`
   (People) and `?people=project` (Add people). Each first read fails. Search, retry
   and check that the search stays, the guest only appears after project membership

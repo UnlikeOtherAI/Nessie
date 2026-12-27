@@ -108,7 +108,7 @@
     ],
     "items": [
       "Kada izaberete agenta iz menija @, nećete označiti i osobu istog imena.",
-      "Ako se razgovor ne otvori pre slanja, i dalje možete da menjate poruku i primaoce. Ако се листа прималаца не учита, можете да покушате поново без губитка нацрта.",
+      "Ako se razgovor ne otvori pre slanja, i dalje možete da menjate poruku i primaoce. Ako se lista primalaca ne učita, možete da pokušate ponovo bez gubitka nacrta.",
       "Ako slanje nije potvrđeno, ponovo otvorite „<strong>Nova poruka</strong>“ na istom uređaju i pokušajte ponovo. Primaoci ostaju isti.",
       "Izaberite jednu osobu za privatan razgovor, više osoba za grupu ili svoje ime za belešku sebi. Na vebu možete skratiti dugu radnu verziju poruke pre nego što izaberete primaoca.",
       "Osobe u direktnoj poruci ostaju iste. Da uključite još ljudi, pokrenite kanal.",
@@ -119,7 +119,7 @@
   "settings": {
     "title": "Promenite podešavanja kanala",
     "text": [
-      "Pritisnite <strong>Detalji</strong> u zaglavlju kanala. Svaki član kanala može promeniti njegova podešavanja, kao i vlasnik ili administrator organizacije. Svi ostali ih mogu čitati. Izmene se čuvaju čim ih napravite. Ako se izbor ne sačuva u veb-aplikaciji, pritisnite „Pokušaj ponovo“ da ponovo pošaljete isti izbor."
+      "Pritisnite <strong>Detalji</strong> u zaglavlju kanala. Svaki član kanala može promeniti njegova podešavanja, kao i vlasnik ili administrator organizacije. Svi ostali ih mogu čitati. Na vebu se izmene čuvaju automatski. Ako se tekst ili izbor ne sačuva, pritisnite „Pokušaj ponovo“. Na telefonu nakon uređivanja teksta dodirnite „Sačuvaj“."
     ],
     "steps": [
       "Otvorite <strong>Detalji</strong> i ostanite na <strong>Opšte</strong>.",

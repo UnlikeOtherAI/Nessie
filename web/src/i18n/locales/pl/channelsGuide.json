@@ -119,7 +119,7 @@
   "settings": {
     "title": "Zmień ustawienia kanału",
     "text": [
-      "Naciśnij <strong>Szczegóły</strong> w nagłówku kanału. Każdy członek kanału może zmieniać jego ustawienia, podobnie właściciel albo administrator organizacji. Wszyscy pozostali mogą je czytać. Zmiany zapisują się w trakcie ich wprowadzania. Jeśli nie uda się zapisać wyboru w aplikacji internetowej, naciśnij „Spróbuj ponownie”, aby jeszcze raz wysłać ten sam wybór."
+      "Naciśnij <strong>Szczegóły</strong> w nagłówku kanału. Każdy członek kanału może zmieniać jego ustawienia, podobnie właściciel albo administrator organizacji. Wszyscy pozostali mogą je czytać. W przeglądarce zmiany zapisują się automatycznie. Jeśli nie uda się zapisać tekstu lub wyboru, naciśnij „Spróbuj ponownie”. W aplikacji mobilnej po edycji tekstu stuknij „Zapisz”."
     ],
     "steps": [
       "Otwórz <strong>Szczegóły</strong> i zostań na <strong>Ogólne</strong>.",

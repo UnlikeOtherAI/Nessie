@@ -119,7 +119,7 @@
   "settings": {
     "title": "Bir kanalın ayarlarını değiştirin",
     "text": [
-      "Kanal üstbilgisindeki <strong>Ayrıntılar</strong>’a basın. Kanalın herhangi bir üyesi ayarlarını değiştirebilir; kuruluş sahibi ya da yöneticisi de değiştirebilir. Diğerleri yalnızca okuyabilir. Değişiklikler yaptığınız anda kaydedilir. Web uygulamasında seçiminiz kaydedilmezse aynı seçimi yeniden göndermek için Tekrar dene’ye basın."
+      "Kanal üstbilgisindeki <strong>Ayrıntılar</strong>’a basın. Kanalın herhangi bir üyesi ayarlarını değiştirebilir; kuruluş sahibi ya da yöneticisi de değiştirebilir. Diğerleri yalnızca okuyabilir. Web’de değişiklikler otomatik olarak kaydedilir. Metniniz veya seçiminiz kaydedilmezse Tekrar dene’ye basın. Mobilde metni düzenledikten sonra Kaydet’e dokunun."
     ],
     "steps": [
       "<strong>Ayrıntılar</strong>’ı açın ve <strong>Genel</strong>’de kalın.",

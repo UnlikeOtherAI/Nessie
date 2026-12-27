@@ -119,7 +119,7 @@
   "settings": {
     "title": "Ndrysho cilësimet e një kanali",
     "text": [
-      "Shtyp <strong>Detajet</strong> në krye të kanalit. Çdo anëtar i kanalit mund të ndryshojë cilësimet e tij, dhe po ashtu një pronar ose administrator i organizatës. Të tjerët mund t'i lexojnë. Ndryshimet ruhen ndërsa i bën. Nëse zgjedhja nuk ruhet në aplikacionin në ueb, shtyp Provo përsëri për të ridërguar të njëjtën zgjedhje."
+      "Shtyp <strong>Detajet</strong> në krye të kanalit. Çdo anëtar i kanalit mund të ndryshojë cilësimet e tij, dhe po ashtu një pronar ose administrator i organizatës. Të tjerët mund t'i lexojnë. Në ueb, ndryshimet ruhen automatikisht. Nëse teksti ose zgjedhja nuk ruhet, shtyp Provo përsëri. Në telefon, pasi të redaktosh tekstin, prek Ruaj."
     ],
     "steps": [
       "Hap <strong>Detajet</strong> dhe qëndro te <strong>Të përgjithshme</strong>.",

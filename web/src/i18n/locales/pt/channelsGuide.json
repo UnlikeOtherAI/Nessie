@@ -119,7 +119,7 @@
   "settings": {
     "title": "Alterar as definições de um canal",
     "text": [
-      "Carregue em <strong>Detalhes</strong> no cabeçalho do canal. Qualquer membro do canal pode alterar as definições, e também um proprietário ou administrador da organização. Todos os outros as podem ler. As alterações ficam guardadas à medida que as faz. Se a aplicação web não guardar a sua escolha, carregue em Tentar novamente para reenviar a mesma escolha."
+      "Carregue em <strong>Detalhes</strong> no cabeçalho do canal. Qualquer membro do canal pode alterar as definições, e também um proprietário ou administrador da organização. Todos os outros as podem ler. Na web, as alterações são guardadas automaticamente. Se o texto ou a sua escolha não ficar guardado, carregue em Tentar novamente. No telemóvel, toque em Guardar depois de editar o texto."
     ],
     "steps": [
       "Abra <strong>Detalhes</strong> e fique em <strong>Geral</strong>.",

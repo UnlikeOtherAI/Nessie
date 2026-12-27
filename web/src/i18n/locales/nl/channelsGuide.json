@@ -119,7 +119,7 @@
   "settings": {
     "title": "De instellingen van een kanaal wijzigen",
     "text": [
-      "Druk in de koptekst van het kanaal op <strong>Details</strong>. Elk lid van het kanaal kan de instellingen wijzigen, en een eigenaar of beheerder van de organisatie ook. Alle anderen kunnen ze lezen. Wijzigingen worden direct opgeslagen. Als de webapp je keuze niet kan opslaan, druk je op Opnieuw proberen om dezelfde keuze nogmaals te versturen."
+      "Druk in de koptekst van het kanaal op <strong>Details</strong>. Elk lid van het kanaal kan de instellingen wijzigen, en een eigenaar of beheerder van de organisatie ook. Alle anderen kunnen ze lezen. Op het web worden wijzigingen automatisch opgeslagen. Als je tekst of keuze niet wordt opgeslagen, druk je op Opnieuw proberen. Tik op je telefoon na het bewerken van de tekst op Opslaan."
     ],
     "steps": [
       "Open <strong>Details</strong> en blijf op <strong>Algemeen</strong>.",

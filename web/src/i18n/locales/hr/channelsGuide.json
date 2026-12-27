@@ -119,7 +119,7 @@
   "settings": {
     "title": "Promijenite postavke kanala",
     "text": [
-      "Pritisnite <strong>Pojedinosti</strong> u zaglavlju kanala. Svaki član kanala može promijeniti njegove postavke, kao i vlasnik ili administrator organizacije. Svi ostali ih mogu čitati. Promjene se spremaju čim ih napravite. Ako se odabir ne spremi u web-aplikaciji, pritisnite „Pokušaj ponovno” kako biste ponovno poslali isti odabir."
+      "Pritisnite <strong>Pojedinosti</strong> u zaglavlju kanala. Svaki član kanala može promijeniti njegove postavke, kao i vlasnik ili administrator organizacije. Svi ostali ih mogu čitati. Na webu se promjene spremaju automatski. Ako se tekst ili odabir ne spremi, pritisnite „Pokušaj ponovno”. Na mobitelu nakon uređivanja teksta dodirnite „Spremi”."
     ],
     "steps": [
       "Otvorite <strong>Pojedinosti</strong> i ostanite na <strong>Općenito</strong>.",
