@@ -25,6 +25,9 @@ import {
 } from '../../components/features/channels/ConversationPane'
 import { ThreadLoadError, threadLoadState } from '../../components/features/channels/thread-panel/ThreadLoadError'
 import { useThreadReplyAccess } from '../../components/features/channels/thread-panel/useThreadReplyAccess'
+import { workThreadComposer } from '../../components/features/channels/workspace/useThreadPosting'
+import { WorkThreadReadOnlyNotice } from '../../components/features/ticket-work/WorkThreadReadOnlyNotice'
+import { useTicketWorkThreadGate } from '../../facades/ticket-work/hooks'
 import { useResearchComposerButton } from '../../components/features/deep-water/useResearchComposerButton'
 import { mentionableUsers } from '../../components/features/channels/mention-invite'
 import { useChannelMentions } from '../../components/features/channels/workspace/useChannelMentions'
@@ -151,9 +154,25 @@ export const ThreadInboxCard = ({
   )
 }
 
-const ThreadInboxBody = ({
-  activity, agents, channels, currentUser, token, users, onOpenReplies, channel,
-}: ThreadInboxCardProps & { channel: ChannelRecord | null; onOpenReplies: () => void }) => {
+type InboxBodyProps = ThreadInboxCardProps & { channel: ChannelRecord | null; onOpenReplies: () => void }
+
+const ThreadInboxBody = (props: InboxBodyProps) => {
+  const { t } = useTranslation('channels')
+  const { activity, channel } = props
+  // A followed conversation can belong to a board the room member cannot edit.
+  // A null answer means ordinary chat. A failed check never grants posting.
+  const check = Boolean(channel && !channel.dashboardId && activity.threadId !== channel.defaultThreadId)
+  const gate = useTicketWorkThreadGate(activity.threadId, check, activity.channelId)
+  if (check && gate.isError) return <ThreadLoadError onRetry={() => void gate.refetch()} />
+  if (check && (gate.data === undefined || gate.isPlaceholderData)) {
+    return <Skeleton className="p-5" count={2} label={t('thread.loading')} variant="feed" />
+  }
+  return <InboxTranscript {...props} work={workThreadComposer(check ? gate.data : null)} />
+}
+
+const InboxTranscript = ({
+  activity, agents, channels, currentUser, token, users, onOpenReplies, channel, work,
+}: InboxBodyProps & { work: ReturnType<typeof workThreadComposer> }) => {
   const { t } = useTranslation('channels')
   const rootQuery = useThreadMessage(activity.threadId, activity.rootMessageId)
   const repliesQuery = useThreadReplies(activity.threadId, activity.rootMessageId)
@@ -197,7 +216,8 @@ const ThreadInboxBody = ({
   })
   const agentMap = useMemo(() => new Map(agents.map((agent) => [agent.id, agent])), [agents])
   const load = threadLoadState(rootQuery, repliesQuery)
-  const access = useThreadReplyAccess(channel, rootQuery.data?.message ?? null)
+  const workNotice = work ? <WorkThreadReadOnlyNotice {...work} /> : null
+  const access = useThreadReplyAccess(channel, rootQuery.data?.message ?? null, work?.readOnly ? workNotice : null)
   const messageActions = useChannelMessageActions(
     access.canReply && !load.failed && !load.loading ? activity.threadId : undefined, activity.rootMessageId,
   )
@@ -286,6 +306,7 @@ const ThreadInboxBody = ({
           />
           {!access.canReply ? access.notice : (
             <>
+              {workNotice}
               <AlsoSendToChannel
                 checked={composer.alsoSendToChannel}
                 disabled={composer.isSendPending || composer.hasUnresolvedAttempt}

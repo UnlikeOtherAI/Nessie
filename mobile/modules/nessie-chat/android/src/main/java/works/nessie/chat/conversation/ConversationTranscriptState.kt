@@ -114,7 +114,9 @@ internal class ConversationTranscriptState {
 
     fun latestReadable(root: String): JSONObject? {
         val owner = parent
-        if (root.isNotEmpty() && (owner == null || owner.id != root || owner.optBoolean("restricted"))) return null
+        if (root.isNotEmpty() && (!conversationReplyRoot(root, owner) || owner?.optBoolean("restricted") == true)) {
+            return null
+        }
         fun readable(row: JSONObject) = !row.optBoolean("requiresConfirmation") && !row.optBoolean("restricted") &&
             row.text("deletedAt").isEmpty() && row.text("role") != "system"
         return rows.lastOrNull(::readable) ?: owner?.takeIf { root.isNotEmpty() && readable(it) }

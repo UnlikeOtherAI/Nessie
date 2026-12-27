@@ -1,10 +1,17 @@
 import { ApiClientError } from '@nessie/client-core'
 import { useTranslation } from 'react-i18next'
 import { useConversation } from '../../../../facades/threads/hooks'
-import { useTicketWorkThreadGate } from '../../../../facades/ticket-work/hooks'
+import { useTicketWorkThreadGate, type TicketWorkThreadGate } from '../../../../facades/ticket-work/hooks'
 import { QueryState } from '../../../shared/QueryState'
 import { WorkThreadReadOnlyNotice } from '../../ticket-work/WorkThreadReadOnlyNotice'
 import type { useChannelWorkspaceScope, ChannelWorkspaceScope } from './useChannelWorkspaceScope'
+
+export const workThreadComposer = (work: TicketWorkThreadGate | null | undefined) => work ? {
+  messageOutcome: work.messageOutcome,
+  readOnly: !work.viewerCanPost,
+  taskTitle: work.taskTitle,
+  ticketHref: `/projects/${work.projectId}/board?task=${encodeURIComponent(work.taskId)}`,
+} : null
 
 /** A private conversation must match the room before any transcript or reply read.
  * In a public room, a withheld ticket record still permits a read-only transcript. */
@@ -39,12 +46,7 @@ export function useThreadPosting(route: ReturnType<typeof useChannelWorkspaceSco
   const blocked = check && !record && work === undefined
     ? waiting(needsGate ? gate : query, Boolean(current)) : null
   const checking = check && (needsGate ? work === undefined : !record)
-  const workThread = work ? {
-    messageOutcome: work.messageOutcome,
-    readOnly: !work.viewerCanPost,
-    taskTitle: work.taskTitle,
-    ticketHref: `/projects/${work.projectId}/board?task=${encodeURIComponent(work.taskId)}`,
-  } : null
+  const workThread = workThreadComposer(work)
   const pending = checking ? waiting(needsGate ? gate : query) : null
   const replyNotice = workThread?.readOnly ? <WorkThreadReadOnlyNotice {...workThread} /> : pending
   return { blocked, conversationRecord: record ?? null, pending, replyNotice, workThread }

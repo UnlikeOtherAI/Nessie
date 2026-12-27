@@ -17,8 +17,13 @@ struct JumpRequest: Equatable {
 }
 
 enum ChatTranscriptRead {
+  static func isRoot(_ id: String, parent: ChatValue?) -> Bool {
+    guard let parent else { return false }
+    return parent.id == id && parent["rootMessageId"].text.isEmpty
+  }
+
   static func latest(_ rows: [ChatValue], parent: ChatValue?, root: String?) -> String? {
-    if let root, parent?.id != root || parent?["restricted"].yes == true { return nil }
+    if let root, !isRoot(root, parent: parent) || parent?["restricted"].yes == true { return nil }
     func readable(_ row: ChatValue) -> Bool {
       !row["requiresConfirmation"].yes && !row["restricted"].yes
         && row["deletedAt"].text.isEmpty && row["role"].text != "system"

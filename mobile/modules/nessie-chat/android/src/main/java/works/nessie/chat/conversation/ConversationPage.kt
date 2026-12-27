@@ -252,6 +252,7 @@ internal fun ConversationPage(session: PageSession) {
     val composing = !info && !search && !files && !tools && tab == "messages" &&
         (route.thread.isNotEmpty() || agentHome) && !waitingForAgent && !controller.withdrawn
     val refusal = channel?.takeIf { composing }?.let { conversationPostRefusal(it, route.root, controller.parent) }
+    val canCompose = canWrite && refusal == null && (route.root.isEmpty() || controller.parent != null)
     val reminders = rememberReminderDoorway(session, route, route.thread.isNotEmpty() && !agentHome &&
         channel != null && channel.text("systemChannelType").isEmpty() &&
         (channel.text("type") == "dm" || channel.optBoolean("viewerIsMember")))
@@ -283,7 +284,7 @@ internal fun ConversationPage(session: PageSession) {
         },
         bottomBar = if (refusal != null) {
             { NessieBottomBar { ConversationPostRefusalNotice(session, refusal) } }
-        } else if (channel != null && composing && canWrite) {
+        } else if (channel != null && composing && canCompose) {
             { NessieBottomBar {
                 if (!agentHome && route.thread.isNotEmpty() && channel.optBoolean("viewerIsMember", true)) {
                     ConversationWaiting(session, route, controller)
@@ -327,22 +328,7 @@ internal fun ConversationPage(session: PageSession) {
                 }
                 ConversationMoveStatus(session, route, move)
                 if (ticket.failed) NessieErrorState(copy("Conversation unavailable"), layout = NessieStateLayout.Inline, onRetry = actions::refresh)
-                if (ticketWork != null && (!ticketWork.optBoolean("viewerCanPost", true) ||
-                        ticketWork.text("messageOutcome") in setOf("work_ended", "not_followed", "trigger_disabled", "config_invalid"))) {
-                    val outcome = ticketWork.text("messageOutcome").takeIf { ticketWork.optBoolean("viewerCanPost") }
-                    val message = when (outcome) {
-                        "work_ended" -> "This ticket’s work has ended, so a message here wakes nobody. Move the ticket into a start-work column to start it again."
-                        "not_followed" -> "This ticket’s trigger does not read messages in its work thread, so a message here wakes nobody. Comment on the ticket instead."
-                        "trigger_disabled" -> "This ticket’s trigger is off, so a message here wakes nobody."
-                        "config_invalid" -> "This ticket’s trigger no longer matches its board, so a message here wakes nobody."
-                        else -> "conversation.ticketReadOnly"
-                    }
-                    NessieListRow(copy(message), subtitle = ticketWork.text("taskTitle"), titleLines = Int.MAX_VALUE,
-                        onClick = if (!ticketWork.optBoolean("viewerCanPost")) null else ({
-                        val board = "/projects/${segment(ticketWork.text("projectId"))}/board"
-                        session.open(conversationQuery(board, "task" to ticketWork.text("taskId")))
-                    }))
-                }
+                if (ticketWork != null) ConversationTicketNotice(session, ticketWork)
                 when {
                     tab == "tickets" && project.isNotEmpty() && agent != null ->
                         ConversationTicketThreads(session, route, agent.id, project, organisationRevision)
@@ -357,7 +343,7 @@ internal fun ConversationPage(session: PageSession) {
                             Column(Modifier.fillMaxSize()) {
                                 CompositionLocalProvider(LocalTranscriptPictures provides portraits) {
                                     ConversationTranscript(
-                                        session, route, if (canWrite) channel else
+                                        session, route, if (canCompose) channel else
                                             JSONObject(channel.toString()).put("viewerCanPost", false),
                                         agents, controller, list, draft,
                                         empty = if (channel.text("systemChannelType") == "external_agent" && canWrite) ({

@@ -6,6 +6,23 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ConversationTranscriptDeltaTest {
+    @Test fun aReplyNeedsAnOpenTopLevelMessageAndPostingAccess() {
+        val room = JSONObject().put("viewerCanPost", true).put("viewerIsMember", true)
+        val root = msg("root", "01", "original")
+        val child = msg("child", "02", "reply") { put("rootMessageId", "root") }
+        assertNull(conversationPostRefusal(room, "root", root))
+        assertFalse(conversationReplyRoot("root", null))
+        assertNotNull(conversationPostRefusal(room, "child", child))
+        assertNotNull(conversationPostRefusal(room, "root", root.put("requiresConfirmation", true)))
+        root.remove("requiresConfirmation")
+        assertNotNull(conversationPostRefusal(room, "root", root.put("deletedAt", "03")))
+        root.remove("deletedAt")
+        assertNotNull(conversationPostRefusal(room.put("viewerIsMember", false), "root", root))
+        val state = ConversationTranscriptState()
+        state.parent = child
+        assertNull(state.latestReadable("child"))
+    }
+
     private fun msg(id: String, createdAt: String, content: String, extra: JSONObject.() -> Unit = {}): JSONObject =
         JSONObject()
             .put("id", id)
