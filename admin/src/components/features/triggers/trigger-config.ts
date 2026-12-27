@@ -275,29 +275,9 @@ export const getEditState = (trigger: AgentTriggerRecord): TriggerFormState => {
   }
 }
 
-/**
- * Label for the form's current type selection (unlike the record-based
- * `getTriggerTypeLabel` in trigger-presentation, this reflects the not-yet-
- * saved schedule mode).
- */
-export const getFormTriggerTypeLabel = (input: {
-  scheduleMode?: ScheduleMode
-  type: AgentTriggerRecord['type']
-}): string => {
-  if (input.type === 'manual') return triggerText('typeLabels.manual')
-  if (input.type === 'scheduled') {
-    return input.scheduleMode === 'cron' ? 'Repeating schedule' : 'One-off schedule'
-  }
-  if (input.type === 'interval') return triggerText('typeLabels.interval')
-  if (input.type === 'webhook') return triggerText('typeLabels.webhook')
-  if (input.type === 'ticket_changed') return triggerText('typeLabels.ticketChanged')
-  if (input.type === 'document_changed') return triggerText('typeLabels.documentChanged')
-  return triggerText('typeLabels.event')
-}
-
 export type BuildSubmitResult =
   | { payload: SubmitPayload }
-  | { error: string; field?: 'name' | 'intervalMinutes' | TicketFormField | DocumentFormField }
+  | { error: string; field?: 'name' | 'intervalMinutes' | 'nextRunAt' | 'cron' | TicketFormField | DocumentFormField }
 
 /**
  * Validate the form and produce the API submit payload. Returns either a
@@ -328,44 +308,9 @@ const buildBaseSubmitPayload = (
   }
 
   if (form.triggerType === 'scheduled') {
-    if (mode === 'edit' && trigger?.type === 'scheduled') {
-      if (form.scheduleMode === 'cron') {
-        if (!form.cron.trim()) {
-          return { error: 'Choose when it repeats, or set its timing under Advanced.' }
-        }
-
-        return {
-          payload: {
-            name,
-            description: description || undefined,
-            enabled: form.enabled,
-            config: {
-              cron: form.cron.trim(),
-              timezone: form.timezone.trim() || getLocalTimezone(),
-              rollingStatus: form.rollingStatus,
-            },
-          },
-        }
-      }
-
-      const editNextRunAt = toIsoString(form.nextRunAt)
-      if (!editNextRunAt && !(trigger.done && visibilityChanging && !form.nextRunAt)) {
-        return { error: triggerText('errors.oneOffTimeRequired') }
-      }
-
-      return {
-        payload: {
-          name,
-          description: description || undefined,
-          enabled: form.enabled,
-          nextRunAt: editNextRunAt,
-        },
-      }
-    }
-
     if (form.scheduleMode === 'cron') {
       if (!form.cron.trim()) {
-        return { error: 'Choose when it repeats, or set its timing under Advanced.' }
+        return { error: triggerText('fields.chooseRepeat'), field: 'cron' }
       }
 
       return {
@@ -383,8 +328,10 @@ const buildBaseSubmitPayload = (
     }
 
     const nextRunAt = toIsoString(form.nextRunAt)
-    if (!nextRunAt) {
-      return { error: triggerText('errors.oneOffTimeRequired') }
+    const sharingCompletedRun = mode === 'edit' && trigger?.type === 'scheduled'
+      && trigger.done && visibilityChanging && !form.nextRunAt
+    if (!nextRunAt && !sharingCompletedRun) {
+      return { error: triggerText('errors.oneOffTimeRequired'), field: 'nextRunAt' }
     }
 
     return {

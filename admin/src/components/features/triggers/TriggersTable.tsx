@@ -18,7 +18,7 @@ export const TriggersTable = ({ emptyMessage, isLoading, onOpen, registry, trigg
   const titleOf = (row: AgentTriggerRecord) => {
     const key = managedTriggerNameKey(row)
     return row.privateManualStart ? t('detail.privateManualStart')
-      : key ? t(key) : row.name ?? (row.type === 'manual' ? t('typeLabels.manual') : getTriggerTypeLabel(row))
+      : key ? t(key) : row.name ?? getTriggerTypeLabel(row)
   }
   const status = (row: AgentTriggerRecord) => <Pill height="control" tone={row.privateManualStart ? deliveryStatusSentence('delivered').tone : getTriggerTone(row)} uppercase={false}>
     {row.privateManualStart ? deliveryStatusSentence('delivered').label : triggerStateSentence(row).label}
@@ -41,7 +41,7 @@ export const TriggersTable = ({ emptyMessage, isLoading, onOpen, registry, trigg
         <span className="block text-xs text-[color:var(--danger-text)]">{getTriggerHealthMessage(row)}</span> : null}
       <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
         {status(row)}{row.scheduledFailures?.count
-          ? <span>{t('circuit.count', { count: row.scheduledFailures.count })}</span> : null}{row.privateManualStart ? null : <TriggerVisibilityPill visibility={row.visibility} />}{row.privateManualStart ? null : <span>{row.type === 'manual' ? t('typeLabels.manual') : getTriggerTypeLabel(row)}</span>}
+          ? <span>{t('circuit.count', { count: row.scheduledFailures.count })}</span> : null}{row.privateManualStart ? null : <TriggerVisibilityPill visibility={row.visibility} />}{row.privateManualStart ? null : <span>{getTriggerTypeLabel(row)}</span>}
         {/* A done one-off has no next run; when it ran is what is left to say. */}
         {row.privateManualStart ? <span>{formatTimestamp(row.lastFiredAt)}</span> : row.done
           ? <span data-testid="trigger-last-run">{t('table.lastRan')}: {formatTimestamp(row.lastFiredAt)}</span>

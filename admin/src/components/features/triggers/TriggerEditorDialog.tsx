@@ -16,12 +16,12 @@ import type {
 } from '../../../lib/api-client'
 import {
   buildSubmitPayload,
-  getFormTriggerTypeLabel,
   triggerTargetChannels,
   type BuildSubmitResult,
   type DefaultTarget,
   type TriggerFormState,
 } from './trigger-config'
+import { getFormTriggerTypeLabel } from './trigger-presentation'
 import { DocumentTriggerFields } from './DocumentTriggerFields'
 import { withCurrentFirstRun } from './trigger-timing'
 import { useTriggerEditorDraft } from './useTriggerEditorDraft'
@@ -291,9 +291,10 @@ export const useTriggerEditor = ({
     if ('error' in result) {
       showInvalid(result)
       if (result.field === 'name') nameInputRef.current?.focus()
-      if (result.field === 'intervalMinutes') {
-        event?.currentTarget.querySelector<HTMLInputElement>('#trigger-interval-minutes')?.focus()
-      }
+      const selector = result.field === 'intervalMinutes' ? '#trigger-interval-minutes'
+        : result.field === 'nextRunAt' ? '#trigger-next-run'
+          : result.field === 'cron' ? '#trigger-repeats button' : null
+      if (selector) event?.currentTarget.querySelector<HTMLElement>(selector)?.focus()
       return
     }
     // Show the translated field errors first, then check any remaining HTML constraints.
@@ -349,10 +350,8 @@ export const useTriggerEditor = ({
     }
   }
 
-  const currentTriggerLabel = isEmail ? t('emailReceived.label') : getFormTriggerTypeLabel({
-    type: form.triggerType,
-    scheduleMode: form.scheduleMode,
-  })
+  const currentTriggerLabel = isEmail ? t('emailReceived.label') : getFormTriggerTypeLabel(form.triggerType, form.scheduleMode)
+  const clearTimingError = () => { if (fieldErrors.cron || fieldErrors.nextRunAt) setFieldErrors({}) }
   // A doorway that opened the editor on one type (the Finder's) keeps it.
   const typeLocked = mode === 'create' && defaultTarget?.targetKind === 'agent' && Boolean(defaultTarget.prefill)
   // Said once, in the description, where no field names it.
@@ -362,7 +361,7 @@ export const useTriggerEditor = ({
       ? selectedAgent?.name
       : templatesById.get(selectedWorkflowInstallation?.workflowTemplateId ?? '')?.name
 
-  return { t, agentText, nameInputRef, clearEditedError, webhookReconnect, replacementSecret, setReplacementSecret,
+  return { t, agentText, nameInputRef, clearEditedError, clearTimingError, webhookReconnect, replacementSecret, setReplacementSecret,
     signingSecretRejected, setSigningSecretRejected, formError, setFormError, webhookSigningSecret,
     setWebhookSigningSecret, joinChannelId, fieldErrors, mode, eligibleAgents, selectedAgent, setForm,
     form: withCurrentFirstRun(form, savedTrigger, savedEdit?.firstRunEdit),
@@ -374,7 +373,7 @@ export const useTriggerEditor = ({
 
 export const TriggerEditorDialog = (props: TriggerEditorDialogProps) => {
   const { defaultTarget, open, workflowInstallations } = props
-  const { t, agentText, nameInputRef, clearEditedError, webhookReconnect, replacementSecret, setReplacementSecret,
+  const { t, agentText, nameInputRef, clearEditedError, clearTimingError, webhookReconnect, replacementSecret, setReplacementSecret,
     signingSecretRejected, setSigningSecretRejected, formError, setFormError, webhookSigningSecret,
     setWebhookSigningSecret, joinChannelId, fieldErrors, mode, eligibleAgents, form, selectedAgent, setForm,
     targetLocked, targetPin, templatesById, isTicketTrigger, privateTicket, isDocumentTrigger, catalogueOffered,
@@ -433,7 +432,8 @@ export const TriggerEditorDialog = (props: TriggerEditorDialogProps) => {
             workflowInstallations={workflowInstallations}
           />
           {form.triggerType === 'scheduled' ? (
-            <ScheduledTriggerFields form={form} isEditMode={mode === 'edit'} setForm={setForm} />
+            <ScheduledTriggerFields clearTimingError={clearTimingError} errors={fieldErrors}
+              form={form} isEditMode={mode === 'edit'} setForm={setForm} />
           ) : null}
           {form.triggerType === 'interval' ? (
             <IntervalTriggerFields error={fieldErrors.intervalMinutes} form={form} setForm={setForm} />

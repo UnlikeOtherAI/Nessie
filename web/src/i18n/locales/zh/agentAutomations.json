@@ -53,7 +53,7 @@
       "填写<strong>触发器名称</strong>，例如“早间交付检查”，并在<strong>触发器类型</strong>下选择<strong>计划</strong>。",
       "检查表单顶部的智能体名称，并选择它发布内容的<strong>频道</strong>。",
       "在<strong>计划模式</strong>下，选择<strong>一次性</strong>并在<strong>运行时间</strong>下设定时间；如需重复计划，则选择 <strong>Cron</strong>。",
-      "如需重复计划，请在<strong>重复</strong>下选择一项——<strong>每小时</strong>、<strong>每天 9:00</strong>、<strong>工作日 9:00</strong>、<strong>每周一 9:00</strong>或<strong>每月 1 日 9:00</strong>——并检查<strong>时区</strong>。<strong>高级</strong>可设置其他任何时间安排。选项下方的说明会告诉你运行时间。",
+      "如需重复计划，请在<strong>重复</strong>下选择一项——<strong>每小时</strong>、<strong>每天 9:00</strong>、<strong>工作日 9:00</strong>、<strong>每周一 9:00</strong>或<strong>每月 1 日 9:00</strong>——并检查<strong>时区</strong>。<strong>高级</strong>可设置其他任何时间安排。选项下方的说明会告诉你运行时间。选择预设后，系统会替换您手动输入的自定义时间安排。",
       "对于通常没有新发现的检查，请开启<strong>将安静运行合并为一条状态消息</strong>：没有新内容的运行会编辑其上一条消息，而不是新增一条。",
       "如果计划会重复，并且你选择发布到只有你和智能体的地方，计划会在那里拥有自己的对话，表单会显示<strong>计划的更新将显示在单独的对话中。</strong>从非主对话的<strong>触发器</strong>标签页打开时，表单还提供<strong>改为发布到此对话</strong>。",
       "按下<strong>创建触发器</strong>。"

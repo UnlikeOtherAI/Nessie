@@ -53,7 +53,7 @@
       "<strong>트리거 이름</strong>을 입력합니다(예: “아침 배송 확인”). <strong>트리거 유형</strong>에서 <strong>일정</strong>을 선택합니다.",
       "양식 상단의 에이전트 이름을 확인하고, 게시할 <strong>채널</strong>을 선택합니다.",
       "<strong>일정 방식</strong>에서 <strong>일회성</strong>을 선택하고 <strong>실행 시각</strong>에 시간을 정하거나, 반복 일정을 위해 <strong>Cron</strong>을 선택합니다.",
-      "반복 일정이라면 <strong>반복</strong>에서 <strong>매시간</strong>, <strong>매일 9:00</strong>, <strong>평일 9:00</strong>, <strong>매주 월 9:00</strong> 또는 <strong>매월 1일 9:00</strong> 중 하나를 고르고 <strong>시간대</strong>를 확인합니다. <strong>고급</strong>에서는 다른 모든 시각을 지정할 수 있습니다. 선택지 아래의 문장이 실행 시점을 알려 줍니다.",
+      "반복 일정이라면 <strong>반복</strong>에서 <strong>매시간</strong>, <strong>매일 9:00</strong>, <strong>평일 9:00</strong>, <strong>매주 월 9:00</strong> 또는 <strong>매월 1일 9:00</strong> 중 하나를 고르고 <strong>시간대</strong>를 확인합니다. <strong>고급</strong>에서는 다른 모든 시각을 지정할 수 있습니다. 선택지 아래의 문장이 실행 시점을 알려 줍니다. 사전 설정을 선택하면 직접 입력한 일정이 해당 설정으로 바뀝니다.",
       "대부분 새로운 내용이 없는 확인 작업이라면 <strong>조용한 실행을 하나의 상태 메시지로 묶기</strong>를 켭니다. 새로운 내용이 없는 실행은 메시지를 새로 추가하지 않고 마지막 메시지를 수정합니다.",
       "일정이 반복되고 나와 에이전트만 있는 곳을 선택했다면 일정이 그곳에 자체 대화를 갖고, 양식에 <strong>업데이트는 자체 대화에 표시됩니다.</strong>라고 표시됩니다. 에이전트의 기본 대화가 아닌 대화의 <strong>트리거</strong> 탭에서 열면 <strong>대신 이 대화에 게시</strong>도 선택할 수 있습니다.",
       "<strong>트리거 만들기</strong>를 누릅니다."
