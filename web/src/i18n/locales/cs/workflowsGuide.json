@@ -27,7 +27,7 @@
     "title": "Nakreslete pracovní postup",
     "steps": [
       "Otevřete <strong>Správa</strong> → <strong>Automatizace</strong> → <strong>Pracovní postupy</strong> a zvolte <strong>Nový workflow</strong>.",
-      "Dejte mu název do pole nahoře.",
+      "Dejte mu název do pole nahoře. Pokud odejdete před vytvořením pracovního postupu, otevřete ve stejném týmu a prohlížeči znovu nový postup. Obnoví se váš koncept.",
       "Přidejte první krok z dlaždic vlevo na plátně, nebo klikněte pravým tlačítkem na plátno. Na dotykové obrazovce podržte prst. Chcete-li začít spouštěčem, vyberte <strong>Spouštěče</strong> a pak typ spouštěče.",
       "Další krok přidejte tlačítkem <strong>+</strong> na výstupu předchozího kroku. Nový krok se umístí za něj a připojí se.",
       "Vyberte krok a otevřete <strong>Nastavení kroku</strong>. Dejte mu <strong>Název</strong> a vyplňte pole pro jeho druh.",

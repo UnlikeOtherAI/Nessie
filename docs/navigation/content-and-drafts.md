@@ -82,7 +82,7 @@
 | Knowledge page editor | `draft:kb-page:<pageId \| new>` |
 | Trigger editor | `draft:trigger:<triggerId \| new>` (or `agent:<id>`, `workflow:<id>`, `board:<id>:<column>`, `document:<pageId>`) |
 | Dashboard edit mode | `draft:dashboard-layout:<dashboardId>` |
-| Workflow designer (legacy own store) | `nessie.workflow-designer.draft.<templateId \| new>` |
+| Workflow designer (new sequential workflow, shared buffer) | `nessie.admin.workflow-designer.draft.new` |
 
 - **Two lanes, no retry loop:** signature diff skips unchanged writes. Server rejections are remembered and never auto-retried (only explicit `flush()`); surfaced as `saveError` (never blocking dialog). Storage errors degrade to memory.
 - **Key swap ordering:** persists outgoing draft under old key synchronously before reading new key. `revision` increments only on hook replacement (swap, restore, `clear()`).

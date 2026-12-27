@@ -27,7 +27,7 @@
     "title": "Een workflow tekenen",
     "steps": [
       "Open <strong>Admin</strong> → <strong>Automatiseringen</strong> → <strong>Workflows</strong> en kies <strong>Nieuwe workflow</strong>.",
-      "Geef hem een naam in het veld bovenaan.",
+      "Geef hem een naam in het veld bovenaan. Als je de pagina verlaat voordat je de workflow hebt gemaakt, open dan opnieuw een nieuwe workflow in hetzelfde team en dezelfde browser om je concept terug te halen.",
       "Voeg de eerste stap toe vanuit de tegels links van het canvas, of klik met de rechtermuisknop op het canvas. Op een touchscreen houd je ingedrukt. Als je met een trigger wilt beginnen, kies je <strong>Triggers</strong> en daarna het type trigger.",
       "Voeg de volgende stap toe met de <strong>+</strong> op de uitvoer van de vorige stap. De nieuwe stap wordt na die stap geplaatst en verbonden.",
       "Selecteer een stap om <strong>Staplinstellingen</strong> te openen. Geef hem een <strong>Naam</strong> en vul de velden in voor zijn soort.",

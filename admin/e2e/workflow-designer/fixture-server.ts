@@ -187,7 +187,7 @@ export const client = {
 /** The session read, which the app fetches without the API client. */
 export const installSession = () => {
   try {
-    window.localStorage.clear()
+    if (!new URLSearchParams(location.search).has('resume')) window.localStorage.clear()
     window.localStorage.setItem('nessie.admin.token', 'workflow-designer-e2e')
   } catch {
     // A fixture without storage still renders.

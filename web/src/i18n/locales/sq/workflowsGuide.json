@@ -27,7 +27,7 @@
     "title": "Vizatoni një rrjedhë pune",
     "steps": [
       "Hapni <strong>Admin</strong> → <strong>Automatizimet</strong> → <strong>Rrjedhat e punës</strong> dhe zgjidhni <strong>Rrjedhë e re pune</strong>.",
-      "Jepini një emër në fushën e sipërme.",
+      "Jepini një emër në fushën e sipërme. Nëse largohesh para se ta krijosh, hap sërish një rrjedhë të re pune në të njëjtin ekip dhe shfletues për të rikthyer draftin.",
       "Shtoni hapin e parë nga pllakat në të majtë të fletës, ose klikoni me të djathtën mbi fletë. Në ekran me prekje, shtypni dhe mbani. Për të nisur me një aktivizues, zgjidhni <strong>Aktivizuesit</strong> dhe më pas llojin e aktivizuesit.",
       "Shtoni hapin tjetër me <strong>+</strong> te dalja e hapit të mëparshëm. Hapi i ri vendoset pas tij dhe lidhet.",
       "Zgjidhni një hap për të hapur <strong>Cilësimet e hapit</strong>. Jepini një <strong>Emër</strong> dhe plotësoni fushat për llojin e tij.",

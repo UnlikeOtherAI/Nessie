@@ -27,7 +27,7 @@
     "title": "Nacrtajte tok rada",
     "steps": [
       "Otvorite <strong>Admin</strong> → <strong>Automatizacije</strong> → <strong>Tokovi rada</strong> i izaberite <strong>Novi tok rada</strong>.",
-      "Dajte mu naziv u polju na vrhu.",
+      "Dajte mu naziv u polju na vrhu. Ako odete prije kreiranja toka rada, ponovo otvorite novi tok rada u istom timu i pregledniku da biste vratili nacrt.",
       "Dodajte prvi korak iz pločica lijevo od platna, ili kliknite desnim tasterom na platno. Na ekranu osjetljivom na dodir, pritisnite i zadržite. Da biste počeli s okidačem, odaberite <strong>Okidači</strong>, a zatim vrstu okidača.",
       "Dodajte sljedeći korak pomoću <strong>+</strong> na izlazu prethodnog koraka. Novi korak se postavlja poslije njega i povezuje se.",
       "Izaberite korak da otvorite <strong>Postavke koraka</strong>. Dajte mu <strong>Naziv</strong> i popunite polja za njegovu vrstu.",

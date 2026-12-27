@@ -27,7 +27,7 @@
     "title": "Bir iş akışı çizin",
     "steps": [
       "<strong>Yönetici</strong> → <strong>Otomasyonlar</strong> → <strong>İş akışları</strong> bölümünü açın ve <strong>Yeni iş akışı</strong> seçeneğini seçin.",
-      "Üstteki alana bir ad verin.",
+      "Üstteki alana bir ad verin. İş akışını oluşturmadan çıkarsanız taslağınızı geri yüklemek için aynı ekipte ve aynı tarayıcıda yeni bir iş akışını tekrar açın.",
       "Tuvalin solundaki kutucuklardan ilk adımı ekleyin ya da tuvale sağ tıklayın. Dokunmatik ekranda basılı tutun. Bir tetikleyiciyle başlamak için önce <strong>Tetikleyiciler</strong> seçeneğini, ardından tetikleyici türünü seçin.",
       "Önceki adımın çıktısındaki <strong>+</strong> ile sonraki adımı ekleyin. Yeni adım bundan sonra yerleşir ve bağlanır.",
       "Bir adımı seçerek <strong>Adım ayarları</strong>'nı açın. Ona bir <strong>Ad</strong> verin ve türüne göre alanları doldurun.",

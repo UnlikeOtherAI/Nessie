@@ -27,7 +27,7 @@
     "title": "Narysuj przepływ pracy",
     "steps": [
       "Otwórz <strong>Administracja</strong> → <strong>Automatyzacje</strong> → <strong>Przepływy pracy</strong> i wybierz <strong>Nowy przepływ pracy</strong>.",
-      "Nadaj mu nazwę w polu na górze.",
+      "Nadaj mu nazwę w polu na górze. Jeśli wyjdziesz przed utworzeniem przepływu pracy, ponownie otwórz nowy przepływ w tym samym zespole i tej samej przeglądarce, aby odzyskać szkic.",
       "Dodaj pierwszy krok z kafelków po lewej stronie płótna albo kliknij prawym przyciskiem płótno. Na ekranie dotykowym przytrzymaj palec. Aby rozpocząć od wyzwalacza, wybierz <strong>Wyzwalacze</strong>, a następnie typ wyzwalacza.",
       "Dodaj następny krok przyciskiem <strong>+</strong> na wyjściu poprzedniego kroku. Nowy krok zostaje umieszczony za nim i połączony.",
       "Wybierz krok, aby otworzyć <strong>Ustawienia kroku</strong>. Nadaj mu <strong>Nazwę</strong> i wypełnij pola dla jego rodzaju.",

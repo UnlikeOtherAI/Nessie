@@ -13,6 +13,8 @@ import {
 } from '../../facades/workflows/hooks'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { workflowKeys } from '../../facades/workflows/keys'
+import { useDraft } from '../../hooks/useDraft'
+import { readStoredString } from '../../lib/draft-storage'
 import { useWorkflowDesignerBack } from '../../components/features/workflow-designer/useWorkflowDesignerBack'
 import {
   CANVAS_NODE_INSERT_OFFSET,
@@ -21,8 +23,8 @@ import {
 } from '../../lib/workflow-designer/constants'
 import {
   clearWorkflowDraft,
-  loadWorkflowDraft,
-  storeWorkflowDraft,
+  reviveWorkflowDraft,
+  workflowDraftStorageKey,
 } from '../../lib/workflow-designer/draft-storage'
 import { WorkflowCanvasStructureError, type WorkflowPreservedStep } from '../../lib/workflow-designer/graph-serialization'
 import { extractWorkflowSaveError } from '../../facades/workflows/save-error'
@@ -31,7 +33,12 @@ import { parseWorkflowTemplate } from '../../lib/workflow-designer/template-pars
 import type {
   WorkflowCanvasNode,
   WorkflowConnection,
+  WorkflowDesignerDraft,
 } from '../../lib/workflow-designer/types'
+
+const emptyWorkflow: WorkflowDesignerDraft = { connections: [], nodes: [], workflowName: DEFAULT_WORKFLOW_NAME }
+const isEmptyWorkflow = (draft: WorkflowDesignerDraft) =>
+  draft.nodes.length === 0 && draft.workflowName.trim() === DEFAULT_WORKFLOW_NAME
 
 type UseWorkflowGraphIoInput = {
   templateId?: string
@@ -107,7 +114,10 @@ export const useWorkflowGraphIo = ({
   // Set when the server refused a save as stale: the header offers the choice
   // in place — keep mine (save unconditionally) or take theirs (rehydrate).
   const [versionConflict, setVersionConflict] = useState(false)
-  const lastStoredDraftSignatureRef = useRef<string | null>(null)
+  const draftKey = workflowTemplateId ? null : workflowDraftStorageKey(undefined, contentContext)
+  const { readDraft, setDraft, clear: clearNewDraft } = useDraft(draftKey, {
+    initial: emptyWorkflow, revive: reviveWorkflowDraft, isEmpty: isEmptyWorkflow,
+  })
   // Signature of the last graph the server rejected — autosave skips it so a
   // validation error doesn't turn into a request loop; manual save always retries.
   const lastFailedSignatureRef = useRef<string | null>(null)
@@ -144,19 +154,15 @@ export const useWorkflowGraphIo = ({
     }
 
     hydratedWorkflowIdRef.current = 'draft'
-
-    const draft = loadWorkflowDraft(undefined, contentContext)
-    if (!draft) {
-      lastSavedWorkflowSignatureRef.current = null
-      lastStoredDraftSignatureRef.current = JSON.stringify({
-        connections: [],
-        nodes: [],
-        workflowName: DEFAULT_WORKFLOW_NAME,
-      })
-      setSelectedNodeId(null)
-      return
-    }
-
+    const draft = readDraft()
+    restored('draft')
+    preservedStepsRef.current = []
+    loadedStepOrderRef.current = []
+    expectedVersionRef.current = null
+    lastFailedSignatureRef.current = null
+    setVersionConflict(false)
+    setSaveMessage(null)
+    setSaveError(null)
     setConnections(draft.connections)
     setNodes(draft.nodes)
     setWorkflowName(draft.workflowName)
@@ -164,14 +170,9 @@ export const useWorkflowGraphIo = ({
     nextInsertOffsetRef.current =
       (draft.nodes.length % CANVAS_NODE_INSERT_STEPS) * CANVAS_NODE_INSERT_OFFSET
     lastSavedWorkflowSignatureRef.current = null
-    lastStoredDraftSignatureRef.current = JSON.stringify({
-      connections: draft.connections,
-      nodes: draft.nodes,
-      workflowName: draft.workflowName.trim(),
-    })
   }, [
-    contentContext,
     nextInsertOffsetRef,
+    readDraft,
     setConnections,
     setNodes,
     setSelectedNodeId,
@@ -211,7 +212,6 @@ export const useWorkflowGraphIo = ({
       nodes: parsedWorkflow.nodes,
       workflowName: workflowTemplate.name.trim(),
     })
-    lastStoredDraftSignatureRef.current = null
     clearWorkflowDraft(workflowTemplateId, contentContext)
   }, [
     contentContext,
@@ -307,8 +307,8 @@ export const useWorkflowGraphIo = ({
         nodes,
         workflowName: workflowName.trim(),
       })
-      lastStoredDraftSignatureRef.current = workflowSignature
-      clearWorkflowDraft(workflowTemplateId, contentContext)
+      if (workflowTemplateId) clearWorkflowDraft(workflowTemplateId, contentContext)
+      else clearNewDraft()
       setSaveMessage(mode === 'auto' ? i18n.t('draftSaved', { ns: 'workflows' }) : i18n.t('workflowSaved', { ns: 'workflows' }))
 
       if (!workflowTemplateId) {
@@ -328,6 +328,7 @@ export const useWorkflowGraphIo = ({
     [
       contentContext,
       connections,
+      clearNewDraft,
       createWorkflowTemplate,
       hasWorkflowToSave,
       isSavingWorkflow,
@@ -373,46 +374,23 @@ export const useWorkflowGraphIo = ({
   }, [saveMessage])
 
   useEffect(() => {
-    // A workflow always saves as it changes (a new one into its local draft
-    // until Create); only a drag in progress waits for the drop.
-    if (isDraggingNode) {
-      return
-    }
-
-    if (!workflowTemplateId) {
-      const isMeaningfulDraft =
-        nodes.length > 0 || workflowName.trim() !== DEFAULT_WORKFLOW_NAME
-
-      if (!isMeaningfulDraft) {
-        clearWorkflowDraft(workflowTemplateId, contentContext)
-        lastStoredDraftSignatureRef.current = workflowSignature
-        return
-      }
-
-      if (workflowSignature === lastStoredDraftSignatureRef.current) {
-        return
-      }
-
-      const timeoutId = window.setTimeout(() => {
-        storeWorkflowDraft(
-          {
-            connections,
-            nodes,
-            workflowName,
-          },
-          workflowTemplateId,
-          contentContext,
-        )
-        lastStoredDraftSignatureRef.current = workflowSignature
+    // Wait for the restored canvas, so the first empty render cannot clear it.
+    // Hand edits to the shared buffer immediately. It flushes on Back and pagehide.
+    if (!draftKey || restoredId !== 'draft' || isDraggingNode) return
+    const draft = { connections, nodes, workflowName }
+    if (JSON.stringify(readDraft()) === JSON.stringify(draft)) return
+    setDraft(draft)
+    if (isEmptyWorkflow(draft)) return
+    const timer = window.setTimeout(() => {
+      if (readStoredString(draftKey) === JSON.stringify(draft)) {
         setSaveMessage(i18n.t('draftCached', { ns: 'workflows' }))
-      }, 450)
-
-      return () => {
-        window.clearTimeout(timeoutId)
       }
-    }
+    }, 450)
+    return () => window.clearTimeout(timer)
+  }, [connections, draftKey, isDraggingNode, nodes, readDraft, restoredId, setDraft, workflowName])
 
-    if (!hasUnsavedChanges) {
+  useEffect(() => {
+    if (!workflowTemplateId || isDraggingNode || !hasUnsavedChanges) {
       return
     }
 
@@ -428,13 +406,9 @@ export const useWorkflowGraphIo = ({
       window.clearTimeout(timeoutId)
     }
   }, [
-    contentContext,
-    connections,
     hasUnsavedChanges,
     isDraggingNode,
-    nodes,
     persistWorkflow,
-    workflowName,
     workflowSignature,
     workflowTemplateId,
   ])
