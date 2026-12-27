@@ -38,7 +38,9 @@ struct AgentChatHome: View {
   }
 
   private var query: AgentConversationList.Query {
-    .init(owner: ObjectIdentifier(api), generation: api.generation, channel: channel.id, agent: agent.id, search: trimmedQuery, split: split)
+    .init(
+      owner: ObjectIdentifier(api), generation: api.generation, channel: channel.id,
+      agent: agent.id, search: trimmedQuery, split: split)
   }
   private var read: AgentConversationList.Read {
     { [api] path in
@@ -264,7 +266,7 @@ struct AgentChatHome: View {
     let shown = listed(rows, with: mixes ? exchanges.rows : [])
     let header = shown.isEmpty || list.ongoing.rows.isEmpty ? nil : L(bound ? "Ongoing" : "Chats")
     let hidden = bound && pages.rows.count > rows.count
-    let loading = pages.loading || (mixes && exchanges.loading && exchanges.rows.isEmpty)
+    let loading = pages.loading || (mixes && exchanges.loading && (exchanges.rows.isEmpty || exchanges.hasMore))
     let failed = pages.failed || (mixes && exchanges.failed)
     let more = hidden || pages.cursor != nil || (mixes && exchanges.hasMore)
     if !shown.isEmpty || loading || failed || more {
@@ -335,7 +337,7 @@ struct AgentChatHome: View {
   }
 
   private func moreExchanges(deeper: Bool) {
-    Task { await exchanges.load(api: api, agent: agent.id, search: trimmedQuery, deeper: deeper) }
+    Task { await exchanges.load(query, deeper: deeper, read: read) }
   }
 
   private var conversationList: some View {
@@ -353,11 +355,11 @@ struct AgentChatHome: View {
       if let readError {
         NessieNotice(readError, tone: .danger, onDismiss: { self.readError = nil })
       }
-      if list.query == query {
+      if list.query == query && (!readsExchanges || exchanges.query == query) {
         if split { section(.ongoing) }
         section(split ? .chats : .ordinary)
         if !split { ForEach(ConversationListPart.folds, id: \.self) { fold($0) } }
-        if list.empty && (!readsExchanges || exchanges.rows.isEmpty) {
+        if list.empty && (!readsExchanges || exchanges.empty) {
           if trimmedQuery.isEmpty {
             starterCard
           } else {
@@ -407,10 +409,10 @@ struct AgentChatHome: View {
         await list.refresh(read)
       }
     }
-    .task(id: [api.owner, agent.id, trimmedQuery, String(readsExchanges), String(scenePhase == .active)]) {
+    .task(id: readsExchanges && scenePhase == .active ? query : nil) {
       guard readsExchanges, scenePhase == .active else { return }
       while !Task.isCancelled && api.isActive {
-        await exchanges.load(api: api, agent: agent.id, search: trimmedQuery)
+        await exchanges.load(query, read: read)
         do { try await Task.sleep(for: .seconds(15)) } catch { return }
       }
     }
@@ -422,5 +424,22 @@ struct AgentChatHome: View {
       if split { active = ChatSeeds.shared.selected(api.generation, in: channel.id) }
     }
     .onDisappear { list.stop() }
+  }
+}
+
+/// One exchange as a row of the conversation list: who it was with, what it was about and its last line.
+struct AgentExchangeRow: View {
+  let exchange: ChatValue
+  let agent: String
+  let navigate: (String) -> Void
+
+  var body: some View {
+    let others = exchange["participants"].items.filter { $0.id != agent }.map { $0["name"].text }
+    let title = exchange["title"].text
+    NessieConversationRow(
+      others.isEmpty ? title : ListFormatter.localizedString(byJoining: others) + " · " + title,
+      preview: exchange["lastMessagePreview"].text,
+      time: ChatTranscript.relative(exchange["lastActivityAt"].text)
+    ) { navigate("/admin/agents/" + agent + "/communications/" + exchange.id) }
   }
 }

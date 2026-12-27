@@ -4,6 +4,14 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ConversationTabsTest {
+    @Test fun anEmptyPageStillLeadsToOlderConversationsAndExchanges() {
+        assertEquals(ConversationResults.Pending, conversationResults(false, false, "", true))
+        assertEquals(ConversationResults.Pending, conversationResults(false, false, "older", false))
+        assertEquals(ConversationResults.Pending, conversationResults(false, true, "", false))
+        assertEquals(ConversationResults.Items, conversationResults(true, true, "", true))
+        assertEquals(ConversationResults.Empty, conversationResults(false, false, "", false))
+    }
+
     @Test fun generatedRoomNamesFollowTheAgentWithoutReplacingExplicitTitles() {
         assertEquals("New name", conversationHeading(null, "Old name", "", "New name"))
         assertEquals("Briefs", conversationHeading(null, "Briefs", "briefs", "New name"))

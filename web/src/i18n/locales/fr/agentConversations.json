@@ -18,6 +18,7 @@
       "Chaque agent avec lequel vous échangez a ses conversations sous son nom dans le menu. <strong>Nouvelle conversation</strong> en démarre une autre.",
       "Dans votre propre liste de conversations avec un agent, <strong>En cours</strong> se trouve au-dessus de <strong>Discussions</strong>. On y trouve les conversations où publient les routines et le travail sur les tickets. La conversation principale de l’agent est celle qui porte son nom.",
       "Sur la page d’un agent, <strong>Ouvrir la conversation</strong>.",
+      "Pour voir les échanges plus anciens entre agents, ouvrez <strong>Avancé</strong> → <strong>Activité</strong> sur la page de l’agent et choisissez <strong>Afficher plus</strong>. Si les échanges ne se chargent pas, réessayez depuis la liste.",
       "Dans un canal, tapez <strong>@</strong> suivi du nom de l’agent.",
       "Pour appeler un agent, ouvrez sa conversation dans l’équipe sélectionnée et utilisez le bouton d’appel. Pour enregistrer la transcription, vous devez pouvoir publier dans cette conversation.",
       "<strong>Favoris</strong> affiche les personnes, les agents et les salons auxquels vous avez accès dans l’équipe sélectionnée.",

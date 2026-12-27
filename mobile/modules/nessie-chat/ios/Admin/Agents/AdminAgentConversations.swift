@@ -28,7 +28,12 @@ struct AdminAgentConversations: View {
   }
 
   private var read: AgentConversationList.Read {
-    { [session] path in try await session.page(path) }
+    { [session] path in
+      guard session.active else { throw CancellationError() }
+      let answer = try await session.page(path)
+      guard session.active else { throw CancellationError() }
+      return answer
+    }
   }
 
   var body: some View {
@@ -38,11 +43,11 @@ struct AdminAgentConversations: View {
           .nessiePageMargin()
       }
       AdminAgentProblem(actions: actions)
-      if list.query == query {
+      if list.query == query, exchanges.query == query {
         if history { ongoing }
         chats
         if !history { ForEach(ConversationListPart.folds, id: \.self) { fold($0) } }
-        if list.empty, exchanges.rows.isEmpty, !exchanges.loading { nothing }
+        if list.empty, exchanges.empty { nothing }
       } else {
         NessieSkeleton(.list, count: 4)
       }
@@ -54,9 +59,9 @@ struct AdminAgentConversations: View {
         await list.refresh(read)
       }
     }
-    .task(id: wanted) {
+    .task(id: query) {
       while !Task.isCancelled, session.active {
-        await exchanges.load(api: session.api, agent: agentID, search: wanted)
+        await exchanges.load(query, read: read)
         do { try await Task.sleep(for: .seconds(15)) } catch { return }
       }
     }
@@ -111,12 +116,12 @@ struct AdminAgentConversations: View {
         }
         if failed || deeper {
           further(pages, part, elseFailed: exchanges.failed) {
-            if pages.cursor != nil { Task { await list.load(part, append: true, read: read) } }
+            if !exchanges.failed, pages.cursor != nil { Task { await list.load(part, append: true, read: read) } }
             if exchanges.failed || exchanges.hasMore { moreExchanges(deeper: !exchanges.failed) }
           }
         }
       }
-    } else if pages.loading {
+    } else if pages.loading || exchanges.loading {
       NessieSkeleton(.list, count: 4)
     }
   }
@@ -125,7 +130,8 @@ struct AdminAgentConversations: View {
   private func further(
     _ pages: ConversationPages, _ part: ConversationListPart, elseFailed: Bool = false, more: @escaping () -> Void
   ) -> some View {
-    let state: NessiePagingState = pages.loading
+    let waitingForExchanges = (part == .ordinary || part == .chats) && exchanges.loading
+    let state: NessiePagingState = pages.loading || waitingForExchanges
       ? .loading
       : pages.failed || elseFailed ? .failed(adminText("agentConversations.list.loadFailed")) : .more
     return NessieLoadMore(state, title: adminText("agentConversations.list.showMore")) {
@@ -139,7 +145,7 @@ struct AdminAgentConversations: View {
   }
 
   private func moreExchanges(deeper: Bool) {
-    Task { await exchanges.load(api: session.api, agent: agentID, search: wanted, deeper: deeper) }
+    Task { await exchanges.load(query, deeper: deeper, read: read) }
   }
 
   private func title(_ part: ConversationListPart) -> String {

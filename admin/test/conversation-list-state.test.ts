@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
+import { ApiClientError } from '@nessie/client-core'
 
 import {
-  conversationListLayout, conversationListState, sameConversationList, splitHalfSlot, splitListState, type ListSource,
+  conversationListLayout, conversationListState, conversationPageSource,
+  sameConversationList, splitHalfSlot, splitListState, type ListSource,
 } from '../src/facades/agents/conversations/conversation-list-state'
 import { agentKeys } from '../src/facades/agents/keys'
 
@@ -11,6 +13,35 @@ import { agentKeys } from '../src/facades/agents/keys'
 
 const loaded = (rowCount: number, more = false): ListSource =>
   ({ isPending: false, isError: false, hasNextPage: more, rowCount })
+
+describe('an older page in Activity and agent history', () => {
+  for (const split of [false, true]) {
+    const layout = (status: number, count: number) => conversationListLayout({
+      ongoing: split ? loaded(0) : null, chats: loaded(0), folds: split ? [] : [loaded(0)],
+      exchanges: conversationPageSource({
+        error: new ApiClientError('read failed', undefined, status), isError: true, isFetchNextPageError: true,
+        hasNextPage: true, isPending: false, isLoadingError: false,
+      }, count, split),
+    })
+
+    it(`keeps the list and offers retry even if the first page had no visible rows (split=${split})`, () => {
+      for (const count of [0, 2]) {
+        const result = layout(503, count)
+        assert.equal(result.state, 'ready')
+        assert.equal(result.exchanges, 'rows')
+        assert.equal(result.note, 'failed')
+      }
+    })
+
+    it(`hides earlier exchanges when access is lost (split=${split})`, () => {
+      for (const status of [401, 403, 404]) {
+        const result = layout(status, 2)
+        if (split) assert.equal(result.exchanges, 'failed')
+        else assert.equal(result.state, 'error')
+      }
+    })
+  }
+})
 
 describe('the Activity page state over chats, tickets, documents and events', () => {
   it('is not empty while only a fold holds rows', () => {

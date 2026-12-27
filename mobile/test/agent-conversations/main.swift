@@ -296,6 +296,10 @@ func page(_ rows: [ChatValue], next: String? = nil) -> ChatValue {
   precondition(!list.empty && list.ongoing.failed && list.chats.settled)
   await list.load(.ongoing) { _ in page([]) }
   precondition(list.empty)
+  await list.start(query(firstOwner, search: "")) { path in
+    page([], next: ChatPath.query(path, "bound") == "exclude" ? "older" : nil)
+  }
+  precondition(!list.empty)
   list.stop()
   await list.load(.ongoing) { _ in fatalError("read after the home disappeared") }
 }
@@ -319,6 +323,51 @@ func page(_ rows: [ChatValue], next: String? = nil) -> ChatValue {
   precondition(list.empty && list.query?.generation == "new")
 }
 
+@MainActor func exchangePages() async {
+  let list = AgentExchangeList()
+  let owner = NSObject()
+  func query(_ generation: String, _ search: String = "a+b") -> AgentConversationList.Query {
+    .init(
+      owner: ObjectIdentifier(owner), generation: generation, channel: "", agent: agentID, search: search, split: true)
+  }
+  func answer(_ items: [ChatValue], next: String? = nil) -> ChatValue {
+    page([], next: next).setting("data", .object(["items": .array(items)]))
+  }
+  let current = query("one")
+  var attempts = 0
+  let read: AgentConversationList.Read = { path in
+    precondition(ChatPath.query(path, "q") == "a+b")
+    guard let cursor = ChatPath.query(path, "cursor") else { return answer([], next: "older") }
+    precondition(cursor == "older")
+    attempts += 1
+    if attempts == 1 { throw URLError(.timedOut) }
+    return answer([record])
+  }
+  await list.load(current, read: read)
+  precondition(list.rows.isEmpty && list.hasMore && !list.empty)
+  await list.load(current, deeper: true, read: read)
+  precondition(list.failed && !list.empty && attempts == 1)
+  await list.load(current, read: read)
+  precondition(list.rows == [record] && !list.hasMore && !list.failed && attempts == 2)
+  await list.load(current) { _ in throw ChatFailure(message: "refused", status: 403) }
+  precondition(list.empty)
+
+  // A slow request cannot block the next search or finish in a different session.
+  for next in [query("one", "new"), query("two")] {
+    var held: CheckedContinuation<ChatValue, Never>?
+    let old = Task { @MainActor in
+      await list.load(current) { _ in await withCheckedContinuation { held = $0 } }
+    }
+    while held == nil { await Task.yield() }
+    precondition(list.loading && !list.empty)
+    await list.load(next) { _ in answer([record]) }
+    precondition(list.rows == [record] && !list.loading)
+    held?.resume(returning: answer([]))
+    await old.value
+    precondition(list.query == next && list.rows == [record] && !list.failed)
+  }
+}
+
 identityAndTitles()
 eligibility()
 ticketCard()
@@ -327,6 +376,7 @@ realtime()
 Task { @MainActor in
   do { try await lists() } catch { fatalError(error.localizedDescription) }
   await latePages()
+  await exchangePages()
   print("Agent conversations passed")
   exit(0)
 }
