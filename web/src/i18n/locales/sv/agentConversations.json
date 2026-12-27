@@ -231,7 +231,7 @@
     "title": "Svara på det den frågar om",
     "intro": "Innan en åtgärd som kräver en person stannar agenten och lägger ett kort i konversationen den arbetar i. Kortet säger vad den vill göra och varför.",
     "steps": [
-      "Läs kortet. Använd <strong>Visa detaljerna</strong> när det erbjuds för att granska vad agenten vill göra. Om den ber om att publicera en ärendekommentar med skärmbilder kontrollerar du kommentaren och bilderna innan du godkänner. Om en skärmbild inte laddas kan du försöka igen. Du kan godkänna kommentaren först när alla skärmbilder visas.",
+      "Läs kortet. Använd <strong>Visa detaljerna</strong> när det erbjuds för att granska vad agenten vill göra. Om den ber om att publicera en ärendekommentar med skärmbilder kontrollerar du kommentaren och bilderna innan du godkänner. Om en skärmbild inte laddas kan du försöka igen. Du kan godkänna kommentaren först när alla skärmbilder visas. Om förhandsvisningen inte laddas kan du försöka igen på kortet. Om utkastet har gått ut ber du agenten om ett nytt.",
       "Tryck på <strong>Godkänn</strong> för att låta den gå vidare. För ett e-postmeddelande är knappen <strong>Skicka</strong>, eller <strong>Skicka e-post</strong> när agenten skrev det från sin egen adress. Agenten fortsätter där den slutade. Om kortet inte bekräftar att kommentaren har publicerats ska du kontrollera i Linear innan du försöker igen.",
       "Tryck på <strong>Avbryt</strong> för att neka den föreslagna åtgärden. Om du vill ha en annan ändring förklarar du det i konversationen så att agenten kan förbereda ett nytt förslag."
     ],

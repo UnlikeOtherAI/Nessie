@@ -2,7 +2,8 @@ import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { Skeleton, SkeletonBlock } from '../../primitives/Skeleton'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useTranscriptRowState } from '../../primitives/transcript-row-state'
-import { Suspense, useCallback, useState, type ReactNode } from 'react'
+import { Suspense, type ReactNode } from 'react'
+import { Button } from '../../primitives/Button'
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { lazyDoorway } from '../../../hooks/lazy-doorway'
@@ -14,7 +15,6 @@ import {
   useApprovalPresentation,
   useMailSendApprovalDraft,
   useResolveApproval,
-  useTicketPublicationDraft,
 } from '../../../facades/approvals/hooks'
 import {
   useGrantFromApproval,
@@ -26,6 +26,7 @@ import { answeredSendLine } from '../../../facades/approvals/presentation'
 import { MailboxSendApprovalPreview } from './MailboxSendApprovalPreview'
 import { AdvertisingApprovalTerms } from './AdvertisingApprovalTerms'
 import { TicketPublicationApprovalPreview } from './TicketPublicationApprovalPreview'
+import { useTicketPublicationReview } from './useTicketPublicationReview'
 import type { ApprovalGateMetadata } from '@nessie/schemas'
 import { ActorName, useActorNames } from '../../shared/ActorName'
 import { ChatCardShell } from '../../shared/ChatCardShell'
@@ -113,6 +114,7 @@ export const ApprovalGate = ({
 }) => {
   const { t } = useTranslation('channels')
   const { me } = useAuthSession()
+  const { t: common } = useTranslation('common')
   const { t: computers } = useTranslation('executors')
   const { t: recruits } = useTranslation('recruits')
   const { t: comms } = useTranslation('comms')
@@ -136,17 +138,8 @@ export const ApprovalGate = ({
   // Server-set for a write whose details are the exact content being approved
   // (a Google Doc's text, a Sheet's cells): shown open, never behind a toggle.
   const isContentPreview = approval.data?.context?.['contentPreview'] === true
-  const ticketDraft = useTicketPublicationDraft(isTicketPublication ? gate?.approvalId : undefined,
-    Boolean(!projectedReceipt && isTicketPublication && ['pending', 'approved'].includes(approval.data?.status ?? '')))
-  const [readyFiles, setReadyFiles] = useState<{ approvalId?: string; ids: string[] }>({ ids: [] })
-  const onFileState = useCallback((id: string, ready: boolean) => {
-    setReadyFiles((previous) => {
-      const ids = previous.approvalId === gate?.approvalId ? previous.ids : []
-      if (previous.approvalId === gate?.approvalId && ids.includes(id) === ready) return previous
-      const next = ready ? [...new Set([...ids, id])] : ids.filter((value) => value !== id)
-      return { approvalId: gate?.approvalId, ids: next }
-    })
-  }, [gate?.approvalId])
+  const review = useTicketPublicationReview(!projectedReceipt && isTicketPublication
+    && (active || approval.data?.status === 'approved') ? gate.approvalId : undefined)
   const resolve = useResolveApproval()
   const { pushToast } = useToasts()
   const grant = useGrantFromApproval()
@@ -250,15 +243,14 @@ export const ApprovalGate = ({
   const boundaryReason = setup ? null : readString(context, 'boundaryReason')
   const reason = approval.data?.reason
   const canApprove = (!setup || Boolean(setupPrompt)) && clients.kind !== 'unknown' && (!isMailSend || Boolean(mailDraft.data))
-    && (!isTicketPublication || (ticketDraft.isSuccess && ticketDraft.data.state === 'pending'
-      && ticketDraft.data.files.every((file) => readyFiles.approvalId === gate?.approvalId
-        && readyFiles.ids.includes(file.id))))
+    && (!isTicketPublication || review.ready)
   // Which agent is asking. The same resolution the audit trail uses, for the
   // same reason: an id answers nothing about whether to say yes, so an agent the
   // surface cannot name (a family chat has no agent directory) is left out.
   const resolvedAsker = approval.data?.agentId ? resolveActor('agent', approval.data.agentId) : null
   const asker = resolvedAsker?.named ? resolvedAsker : null
   const submit = (resolution: Resolution) => {
+    if (resolution === 'approved' && isTicketPublication && !review.canSubmit()) return
     resolve.mutate(
       { id: gate.approvalId, resolution },
       {
@@ -378,18 +370,22 @@ export const ApprovalGate = ({
             ? 'child.approvalGate.publicationNotCopied' : 'child.approvalGate.publicationPosted')}
         </p>
       ) : isTicketPublication && (context?.['publicationUnconfirmed'] === true
-        || (ticketDraft.isSuccess && ticketDraft.data.state === 'unknown')) ? (
+        || review.draft?.state === 'unknown') ? (
         <p className="mt-2 text-xs text-[color:var(--danger-text)]" role="status">
           {t('child.approvalGate.publicationUnknown')}
         </p>
       ) : null}
-      {isTicketPublication && ticketDraft.isSuccess
-        ? <TicketPublicationApprovalPreview draft={ticketDraft.data} onFileState={onFileState} /> : null}
-      {active && isTicketPublication && ticketDraft.isLoading ? (
+      {review.draft ? (
+        <TicketPublicationApprovalPreview draft={review.draft} onFileState={review.onFileState} />
+      ) : active && isTicketPublication && review.loading ? (
         <Skeleton className="mt-2" label={t('child.approvalGate.ticketDraftLoading')} variant="detail" />
-      ) : null}
-      {active && isTicketPublication && ticketDraft.isError ? (
-        <p className="mt-2 text-xs text-[color:var(--danger-text)]">{t('child.approvalGate.ticketDraftUnavailable')}</p>
+      ) : active && isTicketPublication ? (
+        <p className="mt-2 text-xs text-[color:var(--danger-text)]" role="alert">
+          {review.retry ? <>
+            {t('child.agentCard.loadFailed')}{' '}
+            <Button compact onClick={review.retry}>{common('retry')}</Button>
+          </> : t('child.approvalGate.ticketDraftUnavailable')}
+        </p>
       ) : null}
       {active && isMailSend && mailDraft.isLoading ? (
         <Skeleton className="mt-2" label={t('child.approvalGate.loadingFullEmail')} variant="detail" />

@@ -231,7 +231,7 @@
     "title": "Svar på det, den spørger om",
     "intro": "Før en handling, der kræver en person, stopper agenten og sender et kort i den samtale, den arbejder i. Kortet siger, hvad den vil gøre, og hvorfor.",
     "steps": [
-      "Læs kortet. Brug <strong>Vis detaljerne</strong>, når det tilbydes, for at se, hvad agenten vil gøre. Hvis den beder om at skrive en ticketkommentar med skærmbilleder, skal du kontrollere kommentaren og billederne, før du godkender. Hvis et skærmbillede ikke indlæses, så prøv igen. Du kan først godkende kommentaren, når alle skærmbilleder vises.",
+      "Læs kortet. Brug <strong>Vis detaljerne</strong>, når det tilbydes, for at se, hvad agenten vil gøre. Hvis den beder om at skrive en ticketkommentar med skærmbilleder, skal du kontrollere kommentaren og billederne, før du godkender. Hvis et skærmbillede ikke indlæses, så prøv igen. Du kan først godkende kommentaren, når alle skærmbilleder vises. Hvis forhåndsvisningen ikke indlæses, kan du prøve igen fra kortet. Er kladden udløbet, så bed agenten om en ny.",
       "Tryk på <strong>Godkend</strong> for at lade det gå videre. Ved en mail er knappen <strong>Send</strong>, eller <strong>Send mail</strong>, når agenten skrev den fra sin egen adresse. Agenten fortsætter, hvor den slap. Hvis du ikke har fået bekræftet, at kommentaren blev lagt op, så tjek Linear, før du prøver igen.",
       "Tryk på <strong>Annuller</strong> for at afvise den foreslåede handling. Hvis du ønsker en anden ændring, skal du forklare det i samtalen, så agenten kan forberede et nyt forslag."
     ],

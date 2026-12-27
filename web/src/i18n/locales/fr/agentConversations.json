@@ -231,7 +231,7 @@
     "title": "Répondre à ce qu’il demande",
     "intro": "Avant une action qui nécessite une personne, l’agent s’arrête et publie une carte dans la conversation où il travaille. La carte indique ce qu’il veut faire et pourquoi.",
     "steps": [
-      "Lisez la carte. Utilisez <strong>Afficher les détails</strong> lorsqu’elle est proposée pour inspecter ce que l’agent veut faire. S’il demande de publier un commentaire de ticket avec des captures d’écran, vérifiez le commentaire et les images avant d’approuver. Si une capture d’écran ne se charge pas, réessayez. Vous pourrez approuver le commentaire une fois toutes les captures affichées.",
+      "Lisez la carte. Utilisez <strong>Afficher les détails</strong> lorsqu’elle est proposée pour inspecter ce que l’agent veut faire. S’il demande de publier un commentaire de ticket avec des captures d’écran, vérifiez le commentaire et les images avant d’approuver. Si une capture d’écran ne se charge pas, réessayez. Vous pourrez approuver le commentaire une fois toutes les captures affichées. Si l’aperçu ne se charge pas, réessayez depuis la carte. Si le brouillon a expiré, demandez à l’agent d’en préparer un autre.",
       "Appuyez sur <strong>Approuver</strong> pour le laisser aller de l’avant. Pour un e-mail, le bouton est <strong>Envoyer</strong>, ou <strong>Envoyer l’e-mail</strong> lorsque l’agent l’a rédigé depuis sa propre adresse. L’agent reprend là où il s’était arrêté. Si la carte ne confirme pas la publication du commentaire, vérifiez dans Linear avant de réessayer.",
       "Appuyez sur <strong>Annuler</strong> pour refuser l’action proposée. Si vous voulez un changement différent, expliquez-le dans la conversation afin que l’agent puisse préparer une nouvelle proposition."
     ],

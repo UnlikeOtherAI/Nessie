@@ -284,10 +284,12 @@ struct NativeTicketDraft: Equatable {
   let title: String
   let key: String
   let files: [File]
+  let expiresAt: Date
 
   init?(_ value: ChatValue, approvalID: String) {
     guard NativeApprovalModel.sameID(value["approvalId"].text, approvalID), case .string(let body) = value["body"],
-      ["pending", "approved", "rejected", "unknown", "completed"].contains(value["state"].text),
+      let deadline = NativeApprovalTime.parse(value["expiresAt"].text),
+      ["pending", "approved", "unknown", "completed"].contains(value["state"].text),
       value["destination"]["provider"].text == "linear", case .array(let entries) = value["files"]
     else { return nil }
     var files: [File] = []
@@ -302,6 +304,7 @@ struct NativeTicketDraft: Equatable {
         inline: entry["inline"].yes))
     }
     self.body = body
+    expiresAt = deadline
     awaitsAnswer = value["awaitsAnswer"].yes
     state = value["state"].text
     title = value["destination"]["ticketTitle"].text
@@ -312,6 +315,8 @@ struct NativeTicketDraft: Equatable {
   func reviewed(pictures: Set<String>, missing: Set<String>) -> Bool {
     missing.isEmpty && files.allSatisfy { pictures.contains($0.id) }
   }
+
+  func isReadable(at instant: Date = Date()) -> Bool { instant < expiresAt }
 
   /// Markdown images are not drawn inside the text: a screenshot of this comment stands where it is named,
   /// and any other picture is named by its address so nothing the comment posts goes unseen.

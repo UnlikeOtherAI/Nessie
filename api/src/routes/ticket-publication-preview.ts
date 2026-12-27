@@ -43,7 +43,9 @@ export const registerTicketPublicationPreviewRoutes = (app: FastifyInstance, dep
       body,
       awaitsAnswer: value.draft.awaitsAnswer,
       destination: { ticketTitle: task.title ?? '', externalKey: task.externalLink?.externalKey ?? null, provider: 'linear' },
-      expiresAt: value.approval.expiresAt.toISOString(),
+      // The frozen comment can expire while the approval is still pending.
+      // Both the preview and its files close at the earlier deadline.
+      expiresAt: new Date(Math.min(value.approval.expiresAt.getTime(), value.row.expiresAt.getTime())).toISOString(),
       state: value.row.state === 'unknown' ? 'unknown'
         : value.row.state === 'completed' ? 'completed' : value.approval.status,
       files: value.draft.files.map((file) => ({ id: file.attachmentId, filename: file.filename,
