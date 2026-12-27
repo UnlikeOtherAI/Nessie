@@ -49,7 +49,7 @@
         "Preberite podrobnosti. Pritisnite pot ob <strong>Kje</strong>, če želite odpreti to mapo, ali pritisnite <strong>Deli</strong>, če želite spremeniti, kdo ima dostop."
       ],
       "items": [
-        "<strong>Vrsta</strong>, <strong>Velikost</strong>, <strong>Ustvarjeno</strong> in <strong>Spremenjeno</strong> opisujejo element. Mapa poleg tega prikaže, kaj <strong>Vsebuje</strong>.",
+        "<strong>Vrsta</strong>, <strong>Velikost</strong>, <strong>Ustvarjeno</strong> in <strong>Spremenjeno</strong> opisujejo element. Mapa poleg tega prikaže, kaj <strong>Vsebuje</strong>. Če mapa pripada nalogi, jo lahko odprete tukaj.",
         "<strong>Na disku</strong> se prikaže, kadar element zavzema več prostora, kot znaša njegova velikost, na primer zato, ker se shranjujejo prejšnje različice.",
         "<strong>Deljenje</strong> z navadnimi besedami pove, kdo ga lahko vidi.",
         "<strong>Iskanje</strong> pravi <strong>Iskalno</strong>, <strong>Indeksiranje…</strong> ali <strong>Priprava iskanja…</strong>. Za mapo šteje, kaj je iskalno, kaj se še indeksira in kaj ni indeksirano.",

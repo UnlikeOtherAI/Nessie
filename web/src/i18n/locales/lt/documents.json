@@ -49,7 +49,7 @@
         "Perskaitykite informaciją. Paspauskite kelią šalia <strong>Kur</strong>, kad patektumėte į tą aplanką, arba paspauskite <strong>Bendrinti</strong>, kad pakeistumėte, kas turi prieigą."
       ],
       "items": [
-        "<strong>Tipas</strong>, <strong>Dydis</strong>, <strong>Sukurta</strong> ir <strong>Pakeista</strong> apibūdina elementą. Aplankas taip pat rodo, ką jis <strong>Turi viduje</strong>.",
+        "<strong>Tipas</strong>, <strong>Dydis</strong>, <strong>Sukurta</strong> ir <strong>Pakeista</strong> apibūdina elementą. Aplankas taip pat rodo, ką jis <strong>Turi viduje</strong>. Jei aplankas susietas su užduotimi, ją galite atverti čia.",
         "<strong>Diske</strong> atsiranda, kai elementas užima daugiau vietos nei jo dydis, pavyzdžiui todėl, kad saugomos ankstesnės versijos.",
         "<strong>Bendrinimas</strong> paprastais žodžiais pasako, kas gali jį matyti.",
         "<strong>Paieška</strong> rodo <strong>Ieškomas</strong>, <strong>Indeksuojama…</strong> arba <strong>Ruošiama paieška…</strong>. Aplankui suskaičiuojama, kas ieškoma, kas dar indeksuojama ir kas neindeksuota.",

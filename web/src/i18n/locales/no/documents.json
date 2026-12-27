@@ -49,7 +49,7 @@
         "Les detaljene. Trykk på stien ved siden av <strong>Hvor</strong> for å gå til den mappen, eller trykk <strong>Del</strong> for å endre hvem som har tilgang."
       ],
       "items": [
-        "<strong>Type</strong>, <strong>Størrelse</strong>, <strong>Opprettet</strong> og <strong>Endret</strong> beskriver elementet. En mappe viser også hva den <strong>Inneholder</strong>.",
+        "<strong>Type</strong>, <strong>Størrelse</strong>, <strong>Opprettet</strong> og <strong>Endret</strong> beskriver elementet. En mappe viser også hva den <strong>Inneholder</strong>. Hvis mappen tilhører en sak, kan du åpne saken her.",
         "<strong>På disk</strong> vises når elementet tar mer lagringsplass enn størrelsen, for eksempel fordi tidligere versjoner beholdes.",
         "<strong>Deling</strong> sier med enkle ord hvem som kan se det.",
         "<strong>Søk</strong> sier <strong>Søkbar</strong>, <strong>Indekserer…</strong> eller <strong>Forbereder søk…</strong>. For en mappe teller den hva som er søkbart, fortsatt indekseres og ikke er indeksert.",

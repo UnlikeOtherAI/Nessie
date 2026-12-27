@@ -49,7 +49,7 @@
         "세부 정보를 읽으세요. <strong>위치</strong> 옆의 경로를 누르면 그 폴더로 이동하고, <strong>공유</strong>를 누르면 접근 권한을 바꿀 수 있습니다."
       ],
       "items": [
-        "<strong>종류</strong>, <strong>크기</strong>, <strong>생성일</strong>, <strong>수정일</strong>은 항목을 설명합니다. 폴더에는 <strong>포함 항목</strong>도 표시됩니다.",
+        "<strong>종류</strong>, <strong>크기</strong>, <strong>생성일</strong>, <strong>수정일</strong>은 항목을 설명합니다. 폴더에는 <strong>포함 항목</strong>도 표시됩니다. 폴더가 티켓에 연결되어 있으면 여기에서 해당 티켓을 열 수 있습니다.",
         "<strong>디스크 사용량</strong>은 항목이 크기보다 많은 저장 공간을 차지할 때 나타납니다. 예를 들어 이전 버전을 보관하고 있기 때문입니다.",
         "<strong>공유</strong>에는 누가 볼 수 있는지 쉬운 말로 적혀 있습니다.",
         "<strong>검색</strong>에는 <strong>검색 가능</strong>, <strong>색인 중…</strong> 또는 <strong>검색 준비 중…</strong>이 표시됩니다. 폴더의 경우 검색 가능, 아직 색인 중, 색인되지 않음 항목 수를 셉니다.",

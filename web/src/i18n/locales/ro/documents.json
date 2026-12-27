@@ -49,7 +49,7 @@
         "Citiți detaliile. Apăsați calea de lângă <strong>Unde</strong> ca să mergeți la acel dosar, sau apăsați <strong>Partajare</strong> ca să schimbați cine are acces."
       ],
       "items": [
-        "<strong>Tip</strong>, <strong>Dimensiune</strong>, <strong>Creat</strong> și <strong>Modificat</strong> descriu elementul. Un dosar arată și ce <strong>Conține</strong>.",
+        "<strong>Tip</strong>, <strong>Dimensiune</strong>, <strong>Creat</strong> și <strong>Modificat</strong> descriu elementul. Un dosar arată și ce <strong>Conține</strong>. Dacă dosarul aparține unui tichet, îl poți deschide de aici.",
         "<strong>Pe disc</strong> apare când elementul ocupă mai mult spațiu decât dimensiunea lui, de exemplu pentru că sunt păstrate versiuni anterioare.",
         "<strong>Partajare</strong> spune pe scurt cine îl poate vedea.",
         "<strong>Search</strong> spune <strong>Searchable</strong>, <strong>Indexing…</strong> sau <strong>Preparing search…</strong>. Pentru un dosar numără ce poate fi căutat, ce este încă în indexare și ce nu este indexat.",

@@ -49,7 +49,7 @@
         "Ayrıntıları okuyun. <strong>Nerede</strong>'nin yanındaki yola basarak o klasöre gidin ya da erişimi kimin değiştirebileceğini değiştirmek için <strong>Paylaş</strong> düğmesine basın."
       ],
       "items": [
-        "<strong>Tür</strong>, <strong>Boyut</strong>, <strong>Oluşturulma</strong> ve <strong>Değiştirilme</strong> öğeyi tanımlar. Bir klasör ayrıca <strong>İçerir</strong> bölümünde neyi içerdiğini gösterir.",
+        "<strong>Tür</strong>, <strong>Boyut</strong>, <strong>Oluşturulma</strong> ve <strong>Değiştirilme</strong> öğeyi tanımlar. Bir klasör ayrıca <strong>İçerir</strong> bölümünde neyi içerdiğini gösterir. Klasör bir göreve bağlıysa görevi buradan açabilirsiniz.",
         "<strong>Diskte</strong> öğe, boyutundan daha fazla depolama kullandığında görünür; örneğin eski sürümler tutulduğu için.",
         "<strong>Paylaşım</strong>, bunu kimin görebildiğini sade sözcüklerle söyler.",
         "<strong>arama</strong> şunlardan birini söyler: <strong>Aranabilir</strong>, <strong>Dizinleniyor…</strong> ya da <strong>Arama hazırlanıyor…</strong>. Bir klasör için aranabilir, hâlâ dizinlenen ve dizinlenmemiş olanları sayar.",

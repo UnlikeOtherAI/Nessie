@@ -49,7 +49,7 @@
         "Lue tiedot. Paina polkua kohdan <strong>Missä</strong> vieressä siirtyäksesi kyseiseen kansioon, tai paina <strong>Jaa</strong> muuttaaksesi käyttöoikeuksia."
       ],
       "items": [
-        "<strong>Tyyppi</strong>, <strong>Koko</strong>, <strong>Luotu</strong> ja <strong>Muokattu</strong> kuvaavat kohdetta. Kansio näyttää lisäksi, mitä se <strong>Sisältää</strong>.",
+        "<strong>Tyyppi</strong>, <strong>Koko</strong>, <strong>Luotu</strong> ja <strong>Muokattu</strong> kuvaavat kohdetta. Kansio näyttää lisäksi, mitä se <strong>Sisältää</strong>. Jos kansio kuuluu tikettiin, voit avata tiketin tästä.",
         "<strong>Levyllä</strong> näkyy, kun kohde vie enemmän tallennustilaa kuin sen koko, esimerkiksi siksi että vanhemmat versiot säilytetään.",
         "<strong>Jakaminen</strong> kertoo selkeästi, kuka sen voi nähdä.",
         "<strong>Haku</strong> kertoo <strong>Haettavissa</strong>, <strong>Indeksoidaan…</strong> tai <strong>Valmistellaan hakua…</strong>. Kansiolle se laskee, kuinka monta on haettavissa, indeksoitavana ja indeksoimatta.",

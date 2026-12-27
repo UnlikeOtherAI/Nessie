@@ -49,7 +49,7 @@
         "Lisez les détails. Appuyez sur le chemin à côté de <strong>Où</strong> pour aller à ce dossier, ou appuyez sur <strong>Partager</strong> pour modifier qui y a accès."
       ],
       "items": [
-        "<strong>Type</strong>, <strong>Taille</strong>, <strong>Créée</strong> et <strong>Modifié</strong> décrivent l’élément. Un dossier affiche aussi ce qu’il <strong>Contient</strong>.",
+        "<strong>Type</strong>, <strong>Taille</strong>, <strong>Créée</strong> et <strong>Modifié</strong> décrivent l’élément. Un dossier affiche aussi ce qu’il <strong>Contient</strong>. Si le dossier est lié à un ticket, vous pouvez ouvrir le ticket ici.",
         "<strong>Sur le disque</strong> apparaît lorsque l’élément occupe plus d’espace que sa taille, par exemple parce que des versions antérieures sont conservées.",
         "<strong>Partage</strong> indique en clair qui peut le voir.",
         "<strong>Recherche</strong> affiche <strong>Consultable</strong>, <strong>Indexation…</strong> ou <strong>Préparation de la recherche…</strong>. Pour un dossier, il compte ce qui est consultable, ce qui est encore en cours d’indexation et ce qui n’est pas indexé.",

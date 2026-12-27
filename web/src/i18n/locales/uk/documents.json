@@ -49,7 +49,7 @@
         "Прочитайте відомості. Натисніть шлях поруч із <strong>Де</strong>, щоб перейти до цієї папки, або натисніть <strong>Share</strong>, щоб змінити, хто має доступ."
       ],
       "items": [
-        "<strong>Типом</strong>, <strong>Розмір</strong>, <strong>Created</strong> і <strong>Modified</strong> описують елемент. Папка також показує, що вона <strong>Contains</strong>.",
+        "<strong>Типом</strong>, <strong>Розмір</strong>, <strong>Created</strong> і <strong>Modified</strong> описують елемент. Папка також показує, що вона <strong>Contains</strong>. Якщо папку пов’язано із завданням, його можна відкрити звідси.",
         "<strong>On disk</strong> з’являється, коли елемент займає більше місця, ніж його розмір, наприклад через збережені попередні версії.",
         "<strong>Спільний доступ</strong> простими словами пояснює, хто його бачить.",
         "<strong>Search</strong> показує <strong>Searchable</strong>, <strong>Indexing…</strong> або <strong>Preparing search…</strong>. Для папки він рахує, скільки елементів доступні для пошуку, скільки ще індексуються і скільки не проіндексовано.",

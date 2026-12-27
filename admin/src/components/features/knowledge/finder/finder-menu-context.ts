@@ -1,9 +1,24 @@
 import type { KnowledgeAccessSummary } from '@nessie/schemas'
-import type { KnowledgeSpaceRecord } from '../../../../facades/knowledge/hooks'
+import type { KnowledgePageRecord, KnowledgeSpaceRecord } from '../../../../facades/knowledge/hooks'
 import type { ContextMenuItem } from '../../../overlays/ContextMenu'
 import { ICONS, type IconName } from '../../../primitives/icons'
 import type { SidebarMenuAction } from '../../../shared/sidebar-menu/model'
 import type { FinderMenuActiveTarget } from './finder-menu-target'
+import { sharingSurfaceFor } from './finder-menu'
+import type { FinderDialogState } from './finder-menu-types'
+
+/** Both the row menu and Get Info must name the item that opened them. */
+export const finderSharingDialog = ({ access, page, projectName, spaceId }: {
+  access: KnowledgeAccessSummary
+  page?: Pick<KnowledgePageRecord, 'id' | 'kind' | 'title'>
+  projectName?: string | null
+  spaceId?: string
+}): NonNullable<FinderDialogState> => {
+  if (page && sharingSurfaceFor(access.mode, access.mode === 'personal' && access.canShare) === 'grant') {
+    return { kind: 'share', pageId: page.id, spaceId, subjectKind: page.kind, title: page.title }
+  }
+  return { access, kind: 'readout', pageId: page?.id, title: page?.title, subjectKind: page?.kind, projectName, spaceId }
+}
 
 /**
  * The small, testable facts the menus need about what they are acting on —

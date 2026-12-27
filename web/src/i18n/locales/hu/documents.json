@@ -49,7 +49,7 @@
         "Olvassa el a részleteket. A <strong>Hol</strong> melletti útvonalra nyomva lépjen a mappába, vagy nyomja meg a <strong>Share</strong> gombot a hozzáférés módosításához."
       ],
       "items": [
-        "A <strong>Kind</strong>, a <strong>Size</strong>, a <strong>Created</strong> és a <strong>Modified</strong> az elemet írja le. Egy mappánál megjelenik a <strong>Contains</strong> is, vagyis mi van benne.",
+        "A <strong>Kind</strong>, a <strong>Size</strong>, a <strong>Created</strong> és a <strong>Modified</strong> az elemet írja le. Egy mappánál megjelenik a <strong>Contains</strong> is, vagyis mi van benne. Ha a mappa egy jegyhez tartozik, itt megnyithatja a jegyet.",
         "A <strong>On disk</strong> akkor jelenik meg, ha az elem több tárhelyet foglal, mint a mérete, például mert a korábbi verziók megmaradnak.",
         "A <strong>Megosztás</strong> egyszerű szavakkal megmondja, ki láthatja.",
         "A <strong>Keresés</strong> a <strong>Kereshető</strong>, az <strong>Indexelés…</strong> vagy a <strong>Keresés előkészítése…</strong> állapotot mutatja. Mappánál megszámolja, mi kereshető, mi van még indexelés alatt, és mi nincs indexelve.",

@@ -49,7 +49,7 @@
         "Lexoni detajet. Shtypni shtegun pranë <strong>Ku</strong> për të shkuar te ajo dosje, ose shtypni <strong>Ndaj</strong> për të ndryshuar kush ka qasje."
       ],
       "items": [
-        "<strong>Lloji</strong>, <strong>Madhësia</strong>, <strong>Krijuar</strong> dhe <strong>Ndryshuar</strong> e përshkruajnë elementin. Një dosje tregon edhe çfarë <strong>Përmban</strong>.",
+        "<strong>Lloji</strong>, <strong>Madhësia</strong>, <strong>Krijuar</strong> dhe <strong>Ndryshuar</strong> e përshkruajnë elementin. Një dosje tregon edhe çfarë <strong>Përmban</strong>. Nëse dosja i përket një bilete, mund ta hapni biletën këtu.",
         "<strong>Në disk</strong> shfaqet kur elementi zë më shumë hapësirë se madhësia e tij, për shembull sepse mbahen versionet e mëparshme.",
         "<strong>Ndarja</strong> thotë me fjalë të thjeshta kush e shikon.",
         "<strong>Kërkimi</strong> thotë <strong>E kërkueshme</strong>, <strong>Indeksohet…</strong> ose <strong>Duke përgatitur kërkimin…</strong>. Për një dosje numëron çfarë është e kërkueshme, çfarë indeksohet akoma dhe çfarë nuk është indeksuar.",

@@ -49,7 +49,7 @@
         "Pročitajte pojedinosti. Pritisnite putanju pokraj <strong>Gdje</strong> da idete u tu mapu ili pritisnite <strong>Dijeli</strong> da promijenite tko ima pristup."
       ],
       "items": [
-        "<strong>Vrsta</strong>, <strong>Veličina</strong>, <strong>Stvoreno</strong> i <strong>Izmijenjeno</strong> opisuju stavku. Mapa također prikazuje što <strong>Sadrži</strong>.",
+        "<strong>Vrsta</strong>, <strong>Veličina</strong>, <strong>Stvoreno</strong> i <strong>Izmijenjeno</strong> opisuju stavku. Mapa također prikazuje što <strong>Sadrži</strong>. Ako mapa pripada zadatku, ovdje ga možete otvoriti.",
         "<strong>Na disku</strong> se pojavljuje kad stavka zauzima više pohrane nego što iznosi njezina veličina, na primjer zato što su čuvane ranije verzije.",
         "<strong>Dijeljenje</strong> jednostavnim riječima kaže tko je može vidjeti.",
         "<strong>Pretraga</strong> kaže <strong>Pretraživo</strong>, <strong>Indeksiranje…</strong> ili <strong>Priprema pretrage…</strong>. Za mapu broji što je pretraživo, što se još indeksira i što nije indeksirano.",

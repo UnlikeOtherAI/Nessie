@@ -49,7 +49,7 @@
         "Read the details. Press the path beside <strong>Where</strong> to go to that folder, or press <strong>Share</strong> to change who has access."
       ],
       "items": [
-        "<strong>Kind</strong>, <strong>Size</strong>, <strong>Created</strong> and <strong>Modified</strong> describe the item. A folder also shows what it <strong>Contains</strong>.",
+        "<strong>Kind</strong>, <strong>Size</strong>, <strong>Created</strong> and <strong>Modified</strong> describe the item. A folder also shows what it <strong>Contains</strong>. If the folder belongs to a ticket, you can open the ticket here.",
         "<strong>On disk</strong> appears when the item takes more storage than its size, for example because earlier versions are kept.",
         "<strong>Sharing</strong> says in plain words who can see it.",
         "<strong>Search</strong> says <strong>Searchable</strong>, <strong>Indexing…</strong> or <strong>Preparing search…</strong>. For a folder it counts what is searchable, still indexing and not indexed.",

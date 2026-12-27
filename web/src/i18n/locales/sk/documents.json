@@ -49,7 +49,7 @@
         "Prečítajte si podrobnosti. Stlačením cesty vedľa <strong>Kde</strong> prejdete do toho priečinka, alebo stlačte <strong>Zdieľanie</strong> a zmeňte, kto má prístup."
       ],
       "items": [
-        "<strong>Druh</strong>, <strong>Veľkosť</strong>, <strong>Vytvorené</strong> a <strong>Upravené</strong> popisujú položku. Priečinok navyše ukazuje, čo <strong>Obsahuje</strong>.",
+        "<strong>Druh</strong>, <strong>Veľkosť</strong>, <strong>Vytvorené</strong> a <strong>Upravené</strong> popisujú položku. Priečinok navyše ukazuje, čo <strong>Obsahuje</strong>. Ak priečinok patrí k tiketu, môžete ho odtiaľto otvoriť.",
         "<strong>Na disku</strong> sa zobrazí, keď položka zaberá viac miesta, než je jej veľkosť, napríklad preto, že sa uchovávajú staršie verzie.",
         "<strong>Zdieľanie</strong> jednoducho uvádza, kto to môže vidieť.",
         "<strong>Hľadať</strong> ukazuje <strong>Dá sa prehľadávať</strong>, <strong>Indexuje sa…</strong> alebo <strong>Pripravuje sa hľadanie…</strong>. Pri priečinku počíta, čo sa dá prehľadávať, čo sa ešte indexuje a čo nie je indexované.",

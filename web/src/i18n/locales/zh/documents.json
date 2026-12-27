@@ -49,7 +49,7 @@
         "阅读详细信息。按<strong>位置</strong>旁边的路径可前往该文件夹，或按<strong>共享</strong>更改谁可以访问。"
       ],
       "items": [
-        "<strong>种类</strong>、<strong>大小</strong>、<strong>创建时间</strong>和<strong>修改时间</strong>描述该项目。文件夹还会显示其<strong>包含</strong>的内容。",
+        "<strong>种类</strong>、<strong>大小</strong>、<strong>创建时间</strong>和<strong>修改时间</strong>描述该项目。文件夹还会显示其<strong>包含</strong>的内容。如果文件夹属于某个工单，你可以在此处打开该工单。",
         "当某项占用的存储空间超过其大小时（例如因为保留了早期版本），会显示<strong>On disk</strong>。",
         "<strong>共享</strong>用通俗的语言说明谁可以看到它。",
         "<strong>Search</strong>会显示<strong>可搜索</strong>、<strong>正在建立索引…</strong>或<strong>正在准备搜索…</strong>。对于文件夹，它会统计可搜索、仍在建立索引以及未建立索引的内容数量。",

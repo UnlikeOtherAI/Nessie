@@ -49,7 +49,7 @@
         "Lesen Sie die Angaben. Drücken Sie den Pfad neben <strong>Speicherort</strong>, um in diesen Ordner zu gehen, oder drücken Sie <strong>Teilen</strong>, um zu ändern, wer Zugriff hat."
       ],
       "items": [
-        "<strong>Art</strong>, <strong>Größe</strong>, <strong>Erstellt</strong> und <strong>Geändert</strong> beschreiben das Element. Ein Ordner zeigt zusätzlich, was er <strong>Enthält</strong>.",
+        "<strong>Art</strong>, <strong>Größe</strong>, <strong>Erstellt</strong> und <strong>Geändert</strong> beschreiben das Element. Ein Ordner zeigt zusätzlich, was er <strong>Enthält</strong>. Wenn der Ordner zu einem Ticket gehört, können Sie es hier öffnen.",
         "<strong>Auf dem Datenträger</strong> erscheint, wenn das Element mehr Speicher belegt als seine Größe, etwa weil frühere Versionen aufbewahrt werden.",
         "<strong>Freigabe</strong> sagt in einfachen Worten, wer es sehen kann.",
         "<strong>Suche</strong> zeigt <strong>Durchsuchbar</strong>, <strong>Indexierung…</strong> oder <strong>Suche wird vorbereitet…</strong>. Bei einem Ordner wird gezählt, was durchsuchbar ist, was noch indexiert wird und was nicht indexiert ist.",

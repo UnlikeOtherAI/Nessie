@@ -49,7 +49,7 @@
         "Lee los detalles. Pulsa la ruta junto a <strong>Dónde</strong> para ir a esa carpeta, o pulsa <strong>Compartir</strong> para cambiar quién tiene acceso."
       ],
       "items": [
-        "<strong>Tipo</strong>, <strong>Tamaño</strong>, <strong>Creada</strong> y <strong>Modificado</strong> describen el elemento. Una carpeta muestra además lo que <strong>Contiene</strong>.",
+        "<strong>Tipo</strong>, <strong>Tamaño</strong>, <strong>Creada</strong> y <strong>Modificado</strong> describen el elemento. Una carpeta muestra además lo que <strong>Contiene</strong>. Si la carpeta pertenece a un ticket, puedes abrirlo desde aquí.",
         "<strong>En disco</strong> aparece cuando el elemento ocupa más almacenamiento que su tamaño, por ejemplo porque se guardan versiones anteriores.",
         "<strong>Compartir</strong> dice en palabras sencillas quién puede verlo.",
         "<strong>Buscar</strong> dice <strong>Se puede buscar</strong>, <strong>Indexando…</strong> o <strong>Preparando la búsqueda…</strong>. En una carpeta cuenta lo que se puede buscar, lo que todavía se está indexando y lo que no está indexado.",

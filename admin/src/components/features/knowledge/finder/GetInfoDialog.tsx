@@ -43,11 +43,11 @@ export type GetInfoTarget =
 type GetInfoDialogProps = {
   onClose: () => void
   /** Opens the sharing surface for this item; absent where there is none. */
-  onSharing?: () => void
+  onSharing?: (info: KnowledgeItemInfo) => void
   onRetryIndexing?: () => void
   /** Browse to one of the segments of the "Where" line. */
   onBrowseHome?: (input: { spaceId: string; folderId: string | null }) => void
-  onOpenTicket?: (taskId: string) => void
+  onOpenTicket?: (taskId: string, projectId: string) => void
   open: boolean
   target: GetInfoTarget
 }
@@ -162,6 +162,8 @@ const InfoBody = ({
   const family = familyOf(info)
   const containsLine = contains(info)
   const search = searchLine(info)
+  const { taskId } = info
+  const { projectId } = info.home
   const teamAndLink = linkOpens && info.access.mode === 'space' && info.access.visibility === 'organization'
   const youAndLink = linkOpens && info.access.mode === 'personal' && info.access.shareCount === 0
   const resolveActor = useActorNames()
@@ -208,11 +210,11 @@ const InfoBody = ({
             </button>
           </Row>
         ) : null}
-        {info.taskId ? (
+        {taskId && projectId && onOpenTicket ? (
           <Row label={t('infoTicket')}>
             <button
               className="text-left text-[color:var(--accent)] hover:underline"
-              onClick={() => onOpenTicket?.(info.taskId as string)}
+              onClick={() => onOpenTicket(taskId, projectId)}
               type="button"
             >
               {t('openFolderTicket')}
@@ -268,7 +270,7 @@ export const GetInfoDialog = ({
   const spaceQuery = useSpaceInfo(target.kind === 'space' && open ? target.spaceId : undefined)
   const link = useDocumentPublicLink(target.kind === 'page' && open && target.sharedByLink ? target.pageId : undefined)
   const query = target.kind === 'page' ? pageQuery : spaceQuery
-  const info = query.data
+  const info = query.isPlaceholderData || query.isError ? undefined : query.data
   const unavailable = query.isFetched && !query.isFetching && info === null
 
   return (
@@ -277,7 +279,8 @@ export const GetInfoDialog = ({
         className="py-6"
         errorLabel={t('getInfoLoadError')}
         loadingLabel={t('getInfoLoading')}
-        query={{ isError: query.isError || unavailable, isLoading: query.isLoading, refetch: query.refetch }}
+        query={{ isError: query.isError || unavailable, isLoading: query.isLoading || query.isPlaceholderData,
+          refetch: query.refetch }}
       >
         {() => (info ? (
           <InfoBody
@@ -297,10 +300,10 @@ export const GetInfoDialog = ({
       </QueryState>
 
       <div className="flex justify-end gap-2 pt-5">
-        {onSharing ? (
+        {onSharing && info ? (
           <button
             className="admin-button admin-button-secondary"
-            onClick={onSharing}
+            onClick={() => onSharing(info)}
             type="button"
           >
             {t('sharingMenu')}
