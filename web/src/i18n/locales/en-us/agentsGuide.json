@@ -575,7 +575,7 @@
     "title": "Work through an agent’s to-dos",
     "text": [
       "A to-do is a checklist an agent works through, one step at a time. A template is a checklist you keep and start again and again.",
-      "Open the agent’s <strong>To-dos</strong> tab. If to-dos are off, the tab shows the <strong>Enable to-dos for this agent</strong> switch. It is also on the <strong>Advanced</strong> tab. Only an organization owner or admin can turn it on or off."
+      "Open the agent’s <strong>To-dos</strong> tab. If to-dos are off, the tab shows the <strong>Enable to-dos for this agent</strong> switch. It is also on the <strong>Advanced</strong> tab. Only an organization owner or admin can turn it on or off. You can use the switch again once Nessie finishes saving your choice."
     ],
     "steps": [
       "Press <strong>New to-do</strong>. Switch on <strong>Save as template</strong> to make a template instead.",

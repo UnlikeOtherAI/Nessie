@@ -575,7 +575,7 @@
     "title": "Lavora sulle attività di un agente",
     "text": [
       "Un’attività è una checklist che un agente svolge, un passo alla volta. Un modello è una checklist che conservi e riavvii ogni volta che serve.",
-      "Apri la scheda <strong>Cose da fare</strong> dell’agente. Se le attività sono disattivate, la scheda mostra l’interruttore <strong>Attiva le attività per questo agente</strong>. Si trova anche nella scheda <strong>Avanzate</strong>. Solo un proprietario o un amministratore dell’organizzazione può attivarlo o disattivarlo."
+      "Apri la scheda <strong>Cose da fare</strong> dell’agente. Se le attività sono disattivate, la scheda mostra l’interruttore <strong>Attiva le attività per questo agente</strong>. Si trova anche nella scheda <strong>Avanzate</strong>. Solo un proprietario o un amministratore dell’organizzazione può attivarlo o disattivarlo. Puoi usare di nuovo l’interruttore quando Nessie ha salvato la tua scelta."
     ],
     "steps": [
       "Premi <strong>Nuova attività</strong>. Attiva <strong>Salva come modello</strong> per creare invece un modello.",

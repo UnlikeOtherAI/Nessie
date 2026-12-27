@@ -575,7 +575,7 @@
     "title": "Arbeta igenom en agents att-göra-listor",
     "text": [
       "En att göra är en checklista som en agent arbetar igenom, ett steg i taget. En mall är en checklista du sparar och startar om och om igen.",
-      "Öppna agentens flik <strong>Att göra</strong>. Om att-göra-listor är avstängda visar fliken reglaget <strong>Aktivera att-göra för den här agenten</strong>. Det finns också på fliken <strong>Avancerat</strong>. Bara en ägare eller administratör för organisationen kan slå på eller av det."
+      "Öppna agentens flik <strong>Att göra</strong>. Om att-göra-listor är avstängda visar fliken reglaget <strong>Aktivera att-göra för den här agenten</strong>. Det finns också på fliken <strong>Avancerat</strong>. Bara en ägare eller administratör för organisationen kan slå på eller av det. Du kan använda reglaget igen när Nessie har sparat ditt val."
     ],
     "steps": [
       "Tryck på <strong>Ny att-göra</strong>. Slå på <strong>Spara som mall</strong> för att skapa en mall i stället.",

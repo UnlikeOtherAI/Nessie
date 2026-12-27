@@ -575,7 +575,7 @@
     "title": "Projděte úkoly agenta",
     "text": [
       "Úkol je kontrolní seznam, který agent postupně plní krok za krokem. Šablona je kontrolní seznam, který si uchováte a znovu a znovu spouštíte.",
-      "Otevřete kartu agenta <strong>Úkoly</strong>. Pokud jsou úkoly vypnuté, karta ukazuje přepínač <strong>Zapnout úkoly pro tohoto agenta</strong>. Je také na kartě <strong>Pokročilé</strong>. Zapnout nebo vypnout ho může jen vlastník nebo správce organizace."
+      "Otevřete kartu agenta <strong>Úkoly</strong>. Pokud jsou úkoly vypnuté, karta ukazuje přepínač <strong>Zapnout úkoly pro tohoto agenta</strong>. Je také na kartě <strong>Pokročilé</strong>. Zapnout nebo vypnout ho může jen vlastník nebo správce organizace. Dokud se volba ukládá, přepínač nelze použít."
     ],
     "steps": [
       "Stiskněte <strong>Nový úkol</strong>. Chcete-li místo toho vytvořit šablonu, zapněte <strong>Uložit jako šablonu</strong>.",

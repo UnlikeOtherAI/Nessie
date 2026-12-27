@@ -575,7 +575,7 @@
     "title": "Käy agentin tehtävät läpi",
     "text": [
       "Tehtävä on tarkistuslista, jonka agentti käy läpi askel kerrallaan. Malli on tarkistuslista, jonka säilytät ja käynnistät uudelleen ja uudelleen.",
-      "Avaa agentin välilehti <strong>Tehtävät</strong>. Jos tehtävät ovat pois käytöstä, välilehdellä näkyy kytkin <strong>Ota tehtävät käyttöön tälle agentille</strong>. Se on myös välilehdellä <strong>Tarkemmat</strong>. Vain organisaation omistaja tai ylläpitäjä voi kytkeä sen päälle tai pois."
+      "Avaa agentin välilehti <strong>Tehtävät</strong>. Jos tehtävät ovat pois käytöstä, välilehdellä näkyy kytkin <strong>Ota tehtävät käyttöön tälle agentille</strong>. Se on myös välilehdellä <strong>Tarkemmat</strong>. Vain organisaation omistaja tai ylläpitäjä voi kytkeä sen päälle tai pois. Voit käyttää kytkintä uudelleen, kun Nessie on tallentanut valintasi."
     ],
     "steps": [
       "Valitse <strong>Uusi tehtävä</strong>. Kytke päälle <strong>Tallenna mallina</strong>, jos haluat luoda mallin.",

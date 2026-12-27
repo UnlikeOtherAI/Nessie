@@ -575,7 +575,7 @@
     "title": "Traiter les tâches d’un agent",
     "text": [
       "Une tâche est une liste de contrôle que l’agent traite étape par étape. Un modèle est une liste de contrôle que vous conservez et relancez encore et encore.",
-      "Ouvrez l’onglet <strong>Tâches à faire</strong> de l’agent. Si les tâches sont désactivées, l’onglet affiche le bouton <strong>Activer les tâches pour cet agent</strong>. Il se trouve aussi dans l’onglet <strong>Avancé</strong>. Seul un propriétaire ou un administrateur de l’organisation peut l’activer ou le désactiver."
+      "Ouvrez l’onglet <strong>Tâches à faire</strong> de l’agent. Si les tâches sont désactivées, l’onglet affiche le bouton <strong>Activer les tâches pour cet agent</strong>. Il se trouve aussi dans l’onglet <strong>Avancé</strong>. Seul un propriétaire ou un administrateur de l’organisation peut l’activer ou le désactiver. Vous pourrez réutiliser le bouton une fois que Nessie aura enregistré votre choix."
     ],
     "steps": [
       "Appuyez sur <strong>Nouvelle tâche</strong>. Activez <strong>Enregistrer comme modèle</strong> pour créer un modèle à la place.",

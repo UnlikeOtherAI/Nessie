@@ -90,7 +90,6 @@ export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
         return {
           ...stored,
           channelIds: builtIn ? [] : [CHANNEL, SUPPORT],
-          todosEnabled: state !== 'todos-off' && !builtIn,
           ...(state === 'working' ? { status: 'executing' } : {}),
           ...(state === 'helper' ? { parentAgentId: PARENT } : {}),
           ...(state === 'attention' ? { model: 'retired-model', provider: 'openai' } : {}),

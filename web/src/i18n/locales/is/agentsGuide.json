@@ -575,7 +575,7 @@
     "title": "Vinndu í gegnum verkefni umboðsmanns",
     "text": [
       "Verkefni er gátlisti sem umboðsmaður vinnur í gegnum, eitt skref í einu. Sniðmát er gátlisti sem þú geymir og ræsir aftur og aftur.",
-      "Opnaðu flipann <strong>Verkefni</strong> hjá umboðsmanninum. Ef verkefni eru slökkt sýnir flipinn rofann <strong>Virkja verkefni fyrir þennan umboðsmann</strong>. Hann er líka á flipanum <strong>Ítarlegt</strong>. Aðeins eigandi eða stjórnandi stofnunarinnar getur kveikt eða slökkt á honum."
+      "Opnaðu flipann <strong>Verkefni</strong> hjá umboðsmanninum. Ef verkefni eru slökkt sýnir flipinn rofann <strong>Virkja verkefni fyrir þennan umboðsmann</strong>. Hann er líka á flipanum <strong>Ítarlegt</strong>. Aðeins eigandi eða stjórnandi stofnunarinnar getur kveikt eða slökkt á honum. Þú getur notað rofann aftur þegar Nessie hefur vistað valið þitt."
     ],
     "steps": [
       "Ýttu á <strong>Nýtt verkefni</strong>. Kveiktu á <strong>Vista sem sniðmát</strong> til að búa til sniðmát í staðinn.",

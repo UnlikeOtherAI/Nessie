@@ -575,7 +575,7 @@
     "title": "Arbejd med en agents opgavelister",
     "text": [
       "En opgaveliste er en tjekliste, en agent arbejder sig igennem, ét trin ad gangen. En skabelon er en tjekliste, du gemmer og starter igen og igen.",
-      "Åbn agentens fane <strong>Opgavelister</strong>. Hvis opgavelister er slået fra, viser fanen kontakten <strong>Slå opgavelister til for denne agent</strong>. Den findes også på fanen <strong>Avanceret</strong>. Kun en organisationsejer eller administrator kan slå den til eller fra."
+      "Åbn agentens fane <strong>Opgavelister</strong>. Hvis opgavelister er slået fra, viser fanen kontakten <strong>Slå opgavelister til for denne agent</strong>. Den findes også på fanen <strong>Avanceret</strong>. Kun en organisationsejer eller administrator kan slå den til eller fra. Du kan ikke bruge kontakten, mens dit valg gemmes."
     ],
     "steps": [
       "Tryk på <strong>Ny opgaveliste</strong>. Slå <strong>Gem som skabelon</strong> til for at lave en skabelon i stedet.",

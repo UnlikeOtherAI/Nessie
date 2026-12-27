@@ -575,7 +575,7 @@
     "title": "Arbeid deg gjennom en agents gjøremål",
     "text": [
       "Et gjøremål er en sjekkliste en agent arbeider seg gjennom, ett trinn om gangen. En mal er en sjekkliste du beholder og starter på nytt igjen og igjen.",
-      "Åpne agentens fane <strong>Gjøremål</strong>. Hvis gjøremål er av, viser fanen bryteren <strong>Slå på gjøremål for denne agenten</strong>. Den finnes også på fanen <strong>Avansert</strong>. Bare en eier eller administrator i organisasjonen kan slå den av eller på."
+      "Åpne agentens fane <strong>Gjøremål</strong>. Hvis gjøremål er av, viser fanen bryteren <strong>Slå på gjøremål for denne agenten</strong>. Den finnes også på fanen <strong>Avansert</strong>. Bare en eier eller administrator i organisasjonen kan slå den av eller på. Du kan bruke bryteren igjen når Nessie har lagret valget ditt."
     ],
     "steps": [
       "Trykk <strong>Nytt gjøremål</strong>. Slå på <strong>Lagre som mal</strong> for å lage en mal i stedet.",

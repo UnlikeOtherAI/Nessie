@@ -575,7 +575,7 @@
     "title": "Przerabiaj zadania agenta",
     "text": [
       "Zadanie to lista kontrolna, którą agent przechodzi krok po kroku. Szablon to lista kontrolna, którą zachowujesz i uruchamiasz od nowa.",
-      "Otwórz zakładkę <strong>Zadania</strong> agenta. Jeśli zadania są wyłączone, zakładka pokazuje przełącznik <strong>Enable to-dos for this agent</strong>. Jest też w zakładce <strong>Zaawansowane</strong>. Włączyć lub wyłączyć go może tylko właściciel albo administrator organizacji."
+      "Otwórz zakładkę <strong>Zadania</strong> agenta. Jeśli zadania są wyłączone, zakładka pokazuje przełącznik <strong>Enable to-dos for this agent</strong>. Jest też w zakładce <strong>Zaawansowane</strong>. Włączyć lub wyłączyć go może tylko właściciel albo administrator organizacji. Przełącznik będzie znów dostępny, gdy Nessie zapisze Twój wybór."
     ],
     "steps": [
       "Naciśnij <strong>Nowe zadanie</strong>. Włącz <strong>Zapisz jako szablon</strong>, aby zamiast tego zrobić szablon.",

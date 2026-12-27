@@ -230,13 +230,13 @@ export const AgentTodosSetting = ({
   readOnly,
 }: { agent: AgentRecord; canManageTodos: boolean; readOnly: boolean }) => {
   const { t } = useTranslation('agentPage')
-  const { mutate: updateAgent } = useUpdateAgent()
-  // The value pressed, until the refetched agent says the same.
+  const update = useUpdateAgent()
+  // Keep the submitted value if the write succeeded but the detail read is still behind.
   const [pressed, setPressed] = useState<boolean | null>(null)
-  const [error, setError] = useState<string | null>(null)
   useEffect(() => {
     if (pressed === agent.todosEnabled) setPressed(null)
   }, [agent.todosEnabled, pressed])
+  const error = update.isError ? formErrorMessage(update.error, t('errors.saveFailed')) : null
   return (
     <SettingsRow
       description={(
@@ -251,17 +251,11 @@ export const AgentTodosSetting = ({
     >
       <Switch
         checked={pressed ?? agent.todosEnabled}
-        disabled={!canManageTodos || readOnly}
+        disabled={!canManageTodos || readOnly || update.isPending}
         label={t('config.enableTodos')}
         onChange={(todosEnabled) => {
           setPressed(todosEnabled)
-          setError(null)
-          updateAgent({ agentId: agent.id, todosEnabled }, {
-            onError: (cause) => {
-              setPressed(null)
-              setError(formErrorMessage(cause, t('errors.saveFailed')))
-            },
-          })
+          update.mutate({ agentId: agent.id, todosEnabled }, { onError: () => setPressed(null) })
         }}
       />
     </SettingsRow>

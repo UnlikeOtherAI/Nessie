@@ -575,7 +575,7 @@
     "title": "Radite kroz listu obaveza agenta",
     "text": [
       "Lista obaveza je spisak koji agent obrađuje, korak po korak. Šablon je spisak koji čuvate i iznova pokrećete.",
-      "Otvorite karticu <strong>Liste obaveza</strong> agenta. Ako su liste isključene, kartica prikazuje prekidač <strong>Uključi liste obaveza za ovog agenta</strong>. Nalazi se i na kartici <strong>Napredno</strong>. Samo vlasnik ili administrator organizacije može da ga uključi ili isključi."
+      "Otvorite karticu <strong>Liste obaveza</strong> agenta. Ako su liste isključene, kartica prikazuje prekidač <strong>Uključi liste obaveza za ovog agenta</strong>. Nalazi se i na kartici <strong>Napredno</strong>. Samo vlasnik ili administrator organizacije može da ga uključi ili isključi. Prekidač možete ponovo da koristite kada Nessie sačuva vaš izbor."
     ],
     "steps": [
       "Pritisnite <strong>Nova lista obaveza</strong>. Uključite <strong>Sačuvaj kao šablon</strong> da napravite šablon umesto toga.",

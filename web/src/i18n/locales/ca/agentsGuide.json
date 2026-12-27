@@ -575,7 +575,7 @@
     "title": "Treballa amb les tasques pendents d’un agent",
     "text": [
       "Una tasca pendent és una llista de comprovació que un agent va completant, pas a pas. Una plantilla és una llista de comprovació que guardes i inicies una vegada i una altra.",
-      "Obre la pestanya <strong>Tasques pendents</strong> de l’agent. Si les tasques pendents estan desactivades, la pestanya mostra l’interruptor <strong>Activa les tasques pendents d’aquest agent</strong>. També és a la pestanya <strong>Avançat</strong>. Només un propietari o administrador de l’organització les pot activar o desactivar."
+      "Obre la pestanya <strong>Tasques pendents</strong> de l’agent. Si les tasques pendents estan desactivades, la pestanya mostra l’interruptor <strong>Activa les tasques pendents d’aquest agent</strong>. També és a la pestanya <strong>Avançat</strong>. Només un propietari o administrador de l’organització les pot activar o desactivar. L’interruptor queda desactivat mentre es desa la teva tria."
     ],
     "steps": [
       "Prem <strong>Nova tasca</strong>. Activa <strong>Desa com a plantilla</strong> per crear una plantilla.",

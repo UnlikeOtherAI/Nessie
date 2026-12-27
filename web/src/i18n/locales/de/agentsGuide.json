@@ -575,7 +575,7 @@
     "title": "Die To-dos eines Agenten abarbeiten",
     "text": [
       "Ein To-do ist eine Checkliste, die ein Agent Schritt für Schritt abarbeitet. Eine Vorlage ist eine Checkliste, die Sie behalten und immer wieder neu starten.",
-      "Öffnen Sie den Reiter <strong>To-dos</strong> des Agenten. Sind To-dos ausgeschaltet, zeigt der Reiter den Schalter <strong>Aufgaben für diesen Agenten aktivieren</strong>. Er steht auch auf dem Reiter <strong>Erweitert</strong>. Nur ein Organisationsinhaber oder Administrator kann ihn ein- oder ausschalten."
+      "Öffnen Sie den Reiter <strong>To-dos</strong> des Agenten. Sind To-dos ausgeschaltet, zeigt der Reiter den Schalter <strong>Aufgaben für diesen Agenten aktivieren</strong>. Er steht auch auf dem Reiter <strong>Erweitert</strong>. Nur ein Organisationsinhaber oder Administrator kann ihn ein- oder ausschalten. Während deine Auswahl gespeichert wird, ist der Schalter gesperrt."
     ],
     "steps": [
       "Drücken Sie auf <strong>Neue Aufgabe</strong>. Schalten Sie <strong>Als Vorlage speichern</strong> ein, um stattdessen eine Vorlage anzulegen.",

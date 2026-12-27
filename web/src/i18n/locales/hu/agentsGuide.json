@@ -575,7 +575,7 @@
     "title": "Dolgozzon végig egy ügynök teendőin",
     "text": [
       "A teendő egy ellenőrzőlista, amelyen az ügynök lépésenként dolgozik végig. A sablon olyan ellenőrzőlista, amelyet megőriz, és újra meg újra elindít.",
-      "Nyissa meg az ügynök <strong>Teendők</strong> fülét. Ha a teendők ki vannak kapcsolva, a fülön a <strong>Teendők engedélyezése ehhez az ügynökhöz</strong> kapcsoló látszik. A <strong>Speciális</strong> fülön is megtalálható. Ezt csak szervezettulajdonos vagy rendszergazda kapcsolhatja be vagy ki."
+      "Nyissa meg az ügynök <strong>Teendők</strong> fülét. Ha a teendők ki vannak kapcsolva, a fülön a <strong>Teendők engedélyezése ehhez az ügynökhöz</strong> kapcsoló látszik. A <strong>Speciális</strong> fülön is megtalálható. Ezt csak szervezettulajdonos vagy rendszergazda kapcsolhatja be vagy ki. A kapcsolót újra használhatod, amint a Nessie mentette a választásodat."
     ],
     "steps": [
       "Nyomja meg a <strong>Új teendő</strong> gombot. Ha sablont szeretne készíteni, kapcsolja be a <strong>Mentés sablonként</strong> kapcsolót.",

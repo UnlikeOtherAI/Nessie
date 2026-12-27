@@ -575,7 +575,7 @@
     "title": "Radite kroz popis obaveza agenta",
     "text": [
       "Popis obaveza je kontrolna lista koju agent obrađuje korak po korak. Predložak je kontrolna lista koju čuvate i iznova pokrećete.",
-      "Otvorite karticu agenta <strong>Popisi obaveza</strong>. Ako su popisi isključeni, kartica prikazuje prekidač <strong>Omogući popise obaveza za ovog agenta</strong>. Nalazi se i na kartici <strong>Napredno</strong>. Samo vlasnik ili administrator organizacije može ga uključiti ili isključiti."
+      "Otvorite karticu agenta <strong>Popisi obaveza</strong>. Ako su popisi isključeni, kartica prikazuje prekidač <strong>Omogući popise obaveza za ovog agenta</strong>. Nalazi se i na kartici <strong>Napredno</strong>. Samo vlasnik ili administrator organizacije može ga uključiti ili isključiti. Prekidač možete ponovno upotrijebiti kad Nessie spremi vaš odabir."
     ],
     "steps": [
       "Pritisnite <strong>Novi popis obaveza</strong>. Uključite <strong>Spremi kao predložak</strong> da umjesto toga napravite predložak.",
