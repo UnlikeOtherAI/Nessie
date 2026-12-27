@@ -42,6 +42,7 @@
       "Drücken Sie <strong>Annehmen</strong>, um das Meeting zu öffnen, oder <strong>Ablehnen</strong>, um zu sagen, dass Sie nicht teilnehmen."
     ],
     "after": [
+      "Endet ein Anruf, während Nessie deine Antwort speichert, kannst du den nächsten sofort annehmen.",
       "Während des Fokusmodus und der Ruhezeiten bleibt der Klingelton stumm. Ist der Anruf schon geöffnet, sagt das Fenster das, und Sie können trotzdem über den Link beitreten. Falls Ihre Antwort nicht gespeichert wird, drücken Sie dieselbe Taste erneut, bevor die Einladung abläuft."
     ]
   },

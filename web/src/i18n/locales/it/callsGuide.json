@@ -42,6 +42,7 @@
       "Premi <strong>Accetta</strong> per aprire la riunione, o <strong>Rifiuta</strong> per dire che non ti unirai."
     ],
     "after": [
+      "Se una chiamata termina mentre Nessie salva la tua risposta, puoi rispondere subito alla successiva.",
       "La suoneria resta muta durante la modalità Concentrazione e le ore silenziose. Se la chiamata è già aperta, la finestra lo dice e puoi comunque partecipare dal link. Se la risposta non è stata registrata, premi di nuovo lo stesso pulsante prima che scada l’invito."
     ]
   },

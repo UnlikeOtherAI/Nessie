@@ -42,6 +42,7 @@
       "Prem <strong>Accepta</strong> per obrir la reunió, o <strong>Refusa</strong> per dir que no te’n uniràs."
     ],
     "after": [
+      "Si una trucada acaba mentre Nessie desa la teva resposta, pots respondre a la següent de seguida.",
       "El to de trucada queda en silenci durant el mode Concentració i les hores de silenci. Si la trucada ja és oberta, la finestra ho diu i encara pots unir-te des de l’enllaç. Si no es registra la resposta, torneu a prémer el mateix botó abans que caduqui la invitació."
     ]
   },

@@ -42,6 +42,7 @@
       "Nyomja meg az <strong>Elfogadás</strong> gombot az értekezlet megnyitásához, vagy az <strong>Elutasítás</strong> gombot, ha nem szeretne csatlakozni."
     ],
     "after": [
+      "Ha egy hívás véget ér, miközben a Nessie menti a válaszodat, azonnal fogadhatod a következőt.",
       "A csengőhang a Fókusz módban és a csendes órákban néma marad. Ha a hívás már nyitva van, az ablak ezt jelzi, és a hivatkozáson keresztül továbbra is csatlakozhat. Ha a rendszer nem rögzítette a válaszát, nyomja meg újra ugyanazt a gombot, mielőtt a meghívó lejár."
     ]
   },

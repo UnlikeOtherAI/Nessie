@@ -136,7 +136,7 @@ struct CallRingLog: Equatable {
 
   /// The call ended for this person at `revision`: cancelled, or answered somewhere else.
   mutating func end(_ callID: String, revision: Int) {
-    guard revision >= (tombstones[callID] ?? -1) else { return }
+    guard revision >= (tombstones[callID] ?? -1), revision >= (calls[callID]?.revision ?? -1) else { return }
     tombstones[callID] = revision
     calls.removeValue(forKey: callID)
   }
@@ -144,6 +144,13 @@ struct CallRingLog: Equatable {
   /// A notification or retry can outlive a ring, even without a stream frame.
   func isLive(_ call: IncomingCall, at now: Date) -> Bool {
     call.expiresAt > now && call.revision > (tombstones[call.callID] ?? -1)
+  }
+
+  /// The stream must have verified this invitation. Opening a notification alone stays silent.
+  func canRing(_ shown: IncomingCall, at now: Date) -> Bool {
+    guard let ring = calls[shown.callID], ring.source == shown.source, ring.channelID == shown.channelID
+    else { return false }
+    return isLive(ring, at: now)
   }
 
   /// What still rings, the one that stops first leading.

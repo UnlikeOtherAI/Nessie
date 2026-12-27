@@ -14,6 +14,9 @@ const browser = await chromium.launch({ headless: true })
 const callId = '11111111-1111-4111-8111-000000000401'
 const channelId = '11111111-1111-4111-8111-000000000008'
 const callerId = '11111111-1111-4111-8111-000000000402'
+const secondCall = '11111111-1111-4111-8111-000000000403'
+const secondChannel = '11111111-1111-4111-8111-000000000009'
+let advanceQueue
 // Keep the SSE connection open, as production does. A completed mock response
 // exercises connection-outage recovery instead of a person's call interaction.
 const streamServer = createServer((request, response) => {
@@ -27,6 +30,14 @@ const streamServer = createServer((request, response) => {
   const event = { type: 'event', event: 'call.incoming', ts: new Date().toISOString(),
     data: { callId, channelId, revision: 1 } }
   response.write(`id: 17\nevent: call.incoming\ndata: ${JSON.stringify(event)}\n\n`)
+  if (mode === 'overlap') advanceQueue = () => {
+    response.write(`id: 18\nevent: call.incoming\ndata: ${JSON.stringify({
+      ...event, data: { callId: secondCall, channelId: secondChannel, revision: 1 },
+    })}\n\n`)
+    response.write(`id: 19\nevent: call.updated\ndata: ${JSON.stringify({
+      ...event, event: 'call.updated', data: { callId, channelId, revision: 2, status: 'cancelled' },
+    })}\n\n`)
+  }
   if (mode === 'cancel-race') response.write(`id: 18\nevent: call.updated\ndata: ${JSON.stringify({
     type: 'event', event: 'call.updated', ts: new Date().toISOString(),
     data: { callId, channelId, revision: 2, status: 'cancelled' },
@@ -42,7 +53,7 @@ assert.equal(await fetch(`${API_URL}/health`).then(response => response.text()),
 try {
   await warmAdmin(browser, '/admin/organisation?tab=profile')
   for (const width of [390, 1280]) {
-    for (const mode of ['live', 'unavailable', 'cancel-race']) {
+    for (const mode of ['live', 'overlap', 'unavailable', 'cancel-race']) {
       console.log(`${width}: ${mode}`)
       const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
       await context.addInitScript(() => localStorage.setItem('nessie.admin.token', 'call-recipient-fixture'))
@@ -57,16 +68,22 @@ try {
         if (path === '/api/v1/messaging/events/stream') return route.continue({
           url: `${API_URL}/api/v1/messaging/events/stream?mode=${mode}`,
         })
-        if (path === `/api/v1/messaging/channels/${channelId}/call`) {
+        const second = mode === 'overlap' && path === `/api/v1/messaging/channels/${secondChannel}/call`
+        if (second || path === `/api/v1/messaging/channels/${channelId}/call`) {
           reads++
           if (mode === 'unavailable') return route.fulfill({ status: 503,
             json: { error: { code: 'UOA_PEOPLE_UNAVAILABLE', message: 'Unavailable' } } })
           if (mode === 'cancel-race') await new Promise(resolve => setTimeout(resolve, 400))
-          return route.fulfill({ json: { data: { id: callId, channelId, channelName: 'Design', roomId: null,
+          return route.fulfill({ json: { data: { id: second ? secondCall : callId,
+            channelId: second ? secondChannel : channelId, channelName: second ? 'Research' : 'Design', roomId: null,
             provider: 'jitsi', meetingUri: 'https://meet.example/room', status: 'ringing', startedById: callerId,
             startedByDisplayName: null, startedAt: new Date().toISOString(),
             ringExpiresAt: new Date(Date.now() + 600_000).toISOString(), endedAt: null, revision: 1,
             participants: [], invites: [{ userId: ids.user, displayName: null, state: 'ringing', respondedAt: null }] } } })
+        }
+        if (mode === 'overlap' && path === `/api/v1/messaging/calls/${secondCall}/decline`) {
+          actions++
+          return route.fulfill({ json: { data: {} } })
         }
         if (path === `/api/v1/messaging/calls/${callId}/decline`) {
           actions++
@@ -86,7 +103,23 @@ try {
       await page.goto(`${adminUrl}/admin/organisation?tab=profile`, { waitUntil: 'domcontentloaded', timeout: 120_000 })
       await read
       await page.waitForFunction(() => document.readyState === 'complete')
-      if (mode === 'live') {
+      if (mode === 'overlap') {
+        const dialog = page.getByRole('dialog', { name: 'Incoming call', exact: true })
+        await dialog.getByText(/Design/).waitFor()
+        const decline = dialog.getByRole('button', { name: 'Decline', exact: true })
+        const first = page.waitForRequest(request => request.url().endsWith(`/calls/${callId}/decline`))
+        await decline.click()
+        await first
+        advanceQueue()
+        await dialog.getByText(/Research/).waitFor()
+        assert.ok(await decline.isEnabled(), 'the first response cannot block a different invitation')
+        const late = page.waitForResponse(response => response.url().endsWith(`/calls/${callId}/decline`))
+        releaseDecline()
+        await late
+        await decline.click()
+        await dialog.waitFor({ state: 'hidden' })
+        assert.equal(actions, 2)
+      } else if (mode === 'live') {
         const dialog = page.getByRole('dialog', { name: 'Incoming call', exact: true })
         await dialog.getByText(/Unknown user/).waitFor({ timeout: 30_000 })
         assert.ok(reads > 0, 'a content-free signal must fetch current recipient details')

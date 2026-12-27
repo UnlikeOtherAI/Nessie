@@ -5,6 +5,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ConversationCallsTest {
+    @Test fun aSecondInvitationDoesNotSilenceTheFirstOrLoseItsOwnRingtone() {
+        val first = IncomingCall("first", "design", "Design", "ada", "Ada", "https://meet.example/a", 100L, 1)
+        val next = first.copy(callId = "second", channelId = "research", channelName = "Research", expiresAt = 150L)
+        assertFalse(hasRingingInvite(emptyList(), first))
+        assertTrue(hasRingingInvite(listOf(first, next), first))
+        assertTrue(hasRingingInvite(listOf(next), next))
+        assertFalse(hasRingingInvite(listOf(next), first))
+        assertFalse(hasRingingInvite(listOf(first), first.copy(channelId = "other")))
+    }
+
     @Test fun cancellationBelongsToTheCallerAndOnlyAcceptedInviteesCanAlsoEndAnActiveCall() {
         assertTrue(canFinishConversationCall("ringing", "me", "me", null))
         assertFalse(canFinishConversationCall("ringing", "other", "me", "ringing"))

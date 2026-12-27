@@ -2,6 +2,7 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useReducer,
   useRef,
   useState,
@@ -14,6 +15,7 @@ import type { IncomingCallPresentation } from '../components/shared/IncomingCall
 import { lazyDoorway } from '../hooks/lazy-doorway'
 import { callResponseFailure, mapAcceptResponse, isWithinCallQuietHours } from '../facades/calls/call-presentation'
 import {
+  hasRingingInvite,
   initialIncomingCallState,
   liveIncomingCalls,
   liveInvitation,
@@ -152,7 +154,7 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
   const [presentedCall, setPresentedCall] = useState<PresentedCall | null>(null)
   const [dismissedCallIds, setDismissedCallIds] = useState<Set<string>>(() => new Set())
   const [pending, setPending] = useState(false)
-  const [verifiedSoundCallId, setVerifiedSoundCallId] = useState<string | null>(null)
+  const answering = useRef<{ callId: string } | null>(null)
 
   const incomingCalls = liveIncomingCalls(state, now)
   const linked = liveInvitation(state, deepLinkedCall, now)
@@ -171,7 +173,7 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
     dispatch({ type: 'reset' })
     setPending(false)
     setDismissedCallIds(new Set())
-    setVerifiedSoundCallId(null)
+    answering.current = null
     setDeepLinkedCall(null)
     setPresentedCall(null)
   }, [content, currentUserId])
@@ -192,7 +194,6 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
       if (!isCurrentTeamContent(content) || !incoming) return
       dispatch({ type: 'event', value: { currentUserId, eventId, now: Date.now(),
         event: { event: 'call.incoming', data: incoming } } })
-      setVerifiedSoundCallId(incoming.callId)
     }).catch(() => {
       // A later event/reconnect retries through the same authorized read.
     })
@@ -202,6 +203,13 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
 
   const currentIncomingCall = incomingCalls.find((call) => !dismissedCallIds.has(call.callId)) ?? null
   const displayedCall = result?.call ?? linked ?? currentIncomingCall
+  const displayedId = displayedCall?.callId
+  useLayoutEffect(() => {
+    // A terminal frame can advance the queue before the HTTP answer arrives.
+    if (!displayedId || !answering.current || answering.current.callId === displayedId) return
+    answering.current = null
+    setPending(false)
+  }, [displayedId])
   const presentation: IncomingCallPresentation = result?.presentation ?? 'ringing'
   const quietHours = me?.user.preferences?.pushQuietHours
   const attentionMuted = focusModeEnabled
@@ -210,7 +218,7 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
     displayedCall
     && presentation === 'ringing'
     && !pending
-    && verifiedSoundCallId === displayedCall.callId
+    && hasRingingInvite(incomingCalls, displayedCall)
     && !attentionMuted,
   )
   useRingtone(ringtoneEnabled)
@@ -221,27 +229,31 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
     }
     setDeepLinkedCall(current => current?.callId === displayedCall?.callId ? null : current)
     setPresentedCall(current => current?.call.callId === displayedCall?.callId ? null : current)
-    setVerifiedSoundCallId(current => current === displayedCall?.callId ? null : current)
   }
 
   const answer = async (action: 'accept' | 'decline') => {
-    if (!displayedCall || pending) return
+    if (!displayedCall || answering.current) return
     const target = displayedCall
+    const request = { callId: target.callId }
+    answering.current = request
     if (action === 'accept' && presentation === 'ringing' && (isDesktopApp() || isReactNativeWebView())) {
       void openExternalUrl(target.meetingUri)
     }
     setPending(true)
     try {
       const response = await apiClient.post<CallAcceptResponse>(`/api/v1/messaging/calls/${target.callId}/${action}`, {})
-      if (!isCurrentTeamContent(content)) return
+      if (!isCurrentTeamContent(content) || answering.current !== request) return
       if (action === 'decline') closeDialog()
       else setPresentedCall({ call: target, presentation: mapAcceptResponse(response.code) })
     } catch (error) {
-      if (isCurrentTeamContent(content)) {
+      if (isCurrentTeamContent(content) && answering.current === request) {
         setPresentedCall({ call: target, presentation: callResponseFailure(error, action) })
       }
     } finally {
-      if (isCurrentTeamContent(content)) setPending(false)
+      if (answering.current === request) {
+        answering.current = null
+        setPending(false)
+      }
     }
   }
 
