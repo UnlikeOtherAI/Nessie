@@ -26,13 +26,34 @@ internal fun TicketStore.change(failure: String, work: suspend () -> Unit) {
 
 /** An update, then the ticket read back as it stands. */
 private suspend fun TicketStore.patch(body: JSONObject) {
-    session.exchange(taskPath, "PATCH", body)
+    // The custom fields' values the body carries are no longer only typed once the server has them, nor once it
+    // refused them, so a field it will not take cannot hold the sheet open.
+    val fields = body.optJSONObject("fieldValues")
+    fun settle() {
+        if (fields != null) typedFields = typedFields.filterNot { (id, value) -> fields.opt(id) == value }
+    }
+    try {
+        session.exchange(taskPath, "PATCH", body)
+        settle()
+    } catch (error: PageFailure) {
+        if (error.code in setOf("HTTP_400", "HTTP_404", "HTTP_409", "HTTP_422")) settle()
+        throw error
+    }
     reread()
 }
 
 /**
- * The words of the ticket: its title, its description and its size in points. An open ticket sends
- * each only when it was changed (an empty points field clears it); a new one sends everything at
+ * Only saved tickets accept custom fields. Keep edits until blur, Save or dismissal.
+ */
+internal fun TicketStore.typeField(fieldId: String, value: Any?) {
+    if (isCreate) return
+    val held = task.optJSONObject("fieldValues")?.opt(fieldId) ?: JSONObject.NULL
+    typedFields = if (value == null || value == held) typedFields - fieldId else typedFields + (fieldId to value)
+}
+
+/**
+ * The words of the ticket: its title, its description, its size in points and its custom fields. An open
+ * ticket sends each only when it was changed (an empty points field clears it); a new one sends everything at
  * once. The id of the ticket, or of the one made.
  */
 internal suspend fun TicketStore.saveText(title: String, detail: String, points: Int?): String? {
@@ -46,6 +67,7 @@ internal suspend fun TicketStore.saveText(title: String, detail: String, points:
         if (description != task.text("detail")) body.put("detail", description)
         val held = task.opt("storyPoints")?.takeIf { it is Number }?.let { (it as Number).toInt() }
         if (points != held) body.put("storyPoints", points ?: JSONObject.NULL)
+        if (typedFields.isNotEmpty()) body.put("fieldValues", JSONObject(typedFields))
         if (body.length() > 0) patch(body)
         return taskId
     }

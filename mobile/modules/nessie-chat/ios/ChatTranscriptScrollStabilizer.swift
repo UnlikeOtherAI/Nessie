@@ -1,11 +1,17 @@
 import SwiftUI
 import UIKit
 
+/// Whether the end of a conversation is on screen. It is asked when something happens and nothing is drawn
+/// from it: as state, each change drew the lazy rows again, which could move the end in and out for ever.
+final class ChatTranscriptEnd {
+  var isShown = true
+}
+
 /// Keeps the enclosing `UIScrollView` anchored and laid out across sheet presentations and
 /// keyboard frame transitions so `LazyVStack` neither jumps past the end nor renders blank.
 struct ChatTranscriptScrollStabilizer: UIViewRepresentable {
   let isSheetPresented: Bool
-  let atEnd: Bool
+  let end: ChatTranscriptEnd
   let itemCount: Int
 
   func makeCoordinator() -> Coordinator {
@@ -25,7 +31,7 @@ struct ChatTranscriptScrollStabilizer: UIViewRepresentable {
     context.coordinator.update(
       probe: uiView,
       isSheetPresented: isSheetPresented,
-      atEnd: atEnd,
+      end: end,
       itemCount: itemCount
     )
   }
@@ -52,7 +58,7 @@ struct ChatTranscriptScrollStabilizer: UIViewRepresentable {
     private var wasSheetPresented = false
     private var snapshot: SheetScrollSnapshot?
     private var dismissedAt: Date?
-    private var lastAtEnd = true
+    private var end = ChatTranscriptEnd()
     private var lastItemCount = 0
     private var isAdjusting = false
 
@@ -63,11 +69,11 @@ struct ChatTranscriptScrollStabilizer: UIViewRepresentable {
       for token in keyboardObservers { center.removeObserver(token) }
     }
 
-    func update(probe: UIView, isSheetPresented: Bool, atEnd: Bool, itemCount: Int) {
+    func update(probe: UIView, isSheetPresented: Bool, end: ChatTranscriptEnd, itemCount: Int) {
       attachIfNeeded(from: probe)
       let itemsChanged = itemCount != lastItemCount
       lastItemCount = itemCount
-      lastAtEnd = atEnd
+      self.end = end
       if isSheetPresented && !wasSheetPresented {
         if let scrollView {
           let insets = scrollView.adjustedContentInset
@@ -79,7 +85,7 @@ struct ChatTranscriptScrollStabilizer: UIViewRepresentable {
             bottomInset: insets.bottom
           )
           snapshot = SheetScrollSnapshot(
-            wasAtEnd: atEnd || nearEnd,
+            wasAtEnd: end.isShown || nearEnd,
             offsetY: scrollView.contentOffset.y
           )
         }
@@ -89,7 +95,7 @@ struct ChatTranscriptScrollStabilizer: UIViewRepresentable {
         scheduleRestorePasses()
       } else if isSheetPresented {
         restoreIfNeeded()
-      } else if itemsChanged, atEnd, let scrollView {
+      } else if itemsChanged, end.isShown, let scrollView {
         forceVisibleLayout(on: scrollView)
       }
       wasSheetPresented = isSheetPresented
@@ -140,7 +146,7 @@ struct ChatTranscriptScrollStabilizer: UIViewRepresentable {
       } else if let dismissedAt, Date().timeIntervalSince(dismissedAt) < 0.45 {
         restoreIfNeeded()
         scheduleRestorePasses()
-      } else if lastAtEnd, let scrollView, !scrollView.isDragging, !scrollView.isTracking {
+      } else if end.isShown, let scrollView, !scrollView.isDragging, !scrollView.isTracking {
         forceVisibleLayout(on: scrollView)
       }
     }

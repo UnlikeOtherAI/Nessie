@@ -1,6 +1,7 @@
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
 const sessionId = { type: 'string', description: 'The session id Nessie returned when it started the ticket thread.' }
+const importToken = { type: 'string', description: 'Exact opaque destination token from dev_thread_read with imports:true.' }
 const requestKey = { type: 'string', format: 'uuid', description: 'A UUID for this operation. Reuse it on retry.' }
 const sourceDelegationIds = { type: 'array', maxItems: 20, items: { type: 'string', format: 'uuid' },
   description: 'IDs of the specialist results actually used in this message or brief. Use IDs from your result reads. Leave empty when no result was used.' }
@@ -23,7 +24,7 @@ export const DEV_THREAD_TOOLS = [
     + 'It does the whole ticket: code, tests, fixes and having the change reviewed. Steer with dev_thread_send. Use dev_thread_coordinate for pending questions. '
     + 'Use an advertised effort or the exact offered option ID. Retry a lost reply with the identical arguments and key. '
     + 'Never ask it to install tools, use personal credentials or open another PR. It merges its own PR only when the '
-    + 'ticket and repository permit it and required checks, Evals and review passed. Resolve conflicts on the PR branch.',
+    + 'ticket and repository permit it and required checks, Evals and review passed. Resolve conflicts on the PR branch. A readOnly merged result means no writer launched.',
     { taskId: { type: 'string', format: 'uuid' }, environmentId: { type: 'string', format: 'uuid' },
       workUnitId: { type: 'string', format: 'uuid', description: 'An admitted work unit of this ticket.' },
       t3ProjectId: { type: 'string', description: 'The T3 project id in that environment.' }, requestKey, message,
@@ -40,10 +41,10 @@ export const DEV_THREAD_TOOLS = [
   tool('dev_thread_recover', 'Recover ticket thread',
     'Recover a ticket thread after losing the reply to a start request.',
     'Reuse the request key from dev_machines. Set refresh to follow a model change or a completed T3 move. '
-    + 'The new Computer must have the same owner and repository and its own team grant.',
+    + 'The new Computer must have the same owner and repository and its own team grant. Alternatively pass only '
+    + 'sessionId and importToken to select a verified idle import. Ended sessions remain read-only.',
     { taskId: { type: 'string', format: 'uuid' }, environmentId: { type: 'string', format: 'uuid' }, requestKey,
-      refresh: { type: 'boolean' } },
-    ['taskId', 'environmentId', 'requestKey'], false),
+      refresh: { type: 'boolean' }, sessionId, importToken }, [], false),
   tool('dev_thread_provision', 'Ask the Computer owner about setup',
     'Ask the Computer owner to approve setup for a ticket.',
     'Ask for a human decision before an operator installs a dependency or SDK or provisions a Computer. For a standalone start, omit taskId and environmentId. Setup still requires the owner’s decision.',
@@ -61,7 +62,7 @@ export const DEV_THREAD_TOOLS = [
     ['sessionId', 'head'], false),
   tool('dev_thread_publish', 'Publish ticket pull request',
     'Open or recover the ticket’s pull request for the pushed revision.',
-    'After the writer pushes its assigned branch, verify the full head SHA with the host and open or recover this ticket’s one PR. '
+    'For a released session, the final merged head returns read-only evidence without publishing or carrying reviews. After the writer pushes its assigned branch, verify the full head SHA with the host and open or recover this ticket’s one PR. '
     + 'If the session opened the pull request itself, this links it to the ticket, also while the session works. Then Nessie '
     + 'follows its state, conflicts and comments, and tells the session. The answer has the state on the host right now: '
     + 'head, base, draft and conflicts. Call it again with the current head to check, or to retry after a lost reply.',
@@ -104,8 +105,7 @@ export const DEV_THREAD_TOOLS = [
     'Move a ticket thread to another granted Computer and switch its provider or model.',
     'Move this ticket’s linked T3 session to another granted Computer from dev_machines (for example when a required '
     + 'provider, model, quota or platform is available there), keeping the same sessionId, branch and pull request. '
-    + 'If the session already moved itself with t3_thread_handoff, this adopts that thread on the destination and applies '
-    + 'modelSelection. Otherwise make sure the session is idle and has committed and pushed its branch first, and pass an '
+    + 'For an existing handoff use dev_thread_read imports:true and dev_thread_recover first. Configure separately. Otherwise make sure the session is idle and has committed and pushed its branch first, and pass an '
     + 'optional continuation message.',
     { sessionId, requestKey, environmentId: { type: 'string', format: 'uuid' },
       t3ProjectId: { type: 'string', description: 'The T3 project id in the destination environment.' },
@@ -118,8 +118,9 @@ export const DEV_THREAD_TOOLS = [
     + 'role, model and effort. A null count was not reported; with incompleteRuns or missingRuns the counts are a minimum. '
     + 'After the session ends, for example because its pull request merged, dev_machines still returns its endedSessionId. '
     + 'Use mergedEvidence: true with only sessionId to verify merged PRs, checks and base ancestry directly on the host, '
-    + 'even if the original T3 session is offline. Null ancestry is unknown.',
-    { sessionId, mergedEvidence: { type: 'boolean' }, before: { type: 'string' }, after: { type: 'string' }, limit: { type: 'integer', maximum: 100 } },
+    + 'even if the original T3 session is offline. Null ancestry is unknown. With imports:true inspect verified destinations, '
+    + 'their shareable work and pending questions. Pass importToken to inspect one copy. Never duplicate a busy writer.',
+    { sessionId, imports: { type: 'boolean' }, importToken, mergedEvidence: { type: 'boolean' }, before: { type: 'string' }, after: { type: 'string' }, limit: { type: 'integer', maximum: 100 } },
     ['sessionId'], true),
   tool('dev_thread_wait', 'Wait for ticket thread', 'Wait up to 30 seconds for a linked ticket thread.', null,
     { sessionId, timeoutMs: { type: 'integer', maximum: 30_000 } }, ['sessionId'], true),

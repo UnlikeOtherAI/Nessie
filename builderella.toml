@@ -202,10 +202,11 @@ inputs = [
 name = "install"
 run = "pnpm install --frozen-lockfile --ignore-scripts --filter nessie --filter @nessie/mobile... --filter @nessie/admin..."
 
+# The same script as every app build, so that a package it forgets fails here and not at the end of a release.
 [[recipes.mobile-check.steps]]
 name = "packages"
 needs = ["install"]
-run = "pnpm exec turbo run build --filter=@nessie/schemas --filter=@nessie/wireframes --filter=@nessie/client-core --filter=@nessie/error-reporting --filter=@unlikeotherai/billing-statement-protocol --concurrency=2"
+run = "pnpm --filter @nessie/mobile run build:packages"
 
 [[recipes.mobile-check.steps]]
 name = "typecheck"
@@ -269,12 +270,13 @@ hosts = ["any"]
 requires = ["android-sdk", "jdk>=17"]
 cpu = 2
 memory = "6GiB"
-timeout = "40m"
+# The compile alone takes over half an hour on a machine that is shared with other builds.
+timeout = "100m"
 caches = [{ name = "android-pages-gradle", path = "mobile/test/android-pages/.gradle", scope = "recipe" }]
 inputs = [
   "package.json", "admin/package.json", "admin/scripts", "admin/release-notes", "mobile/package.json",
-  "mobile/scripts", "mobile/modules/nessie-chat", "mobile/modules/nessie-session", "mobile/test/android-pages",
-  "mobile/modules/nessie-live-progress/android/src",
+  "mobile/scripts", "mobile/modules/nessie-chat", "mobile/modules/nessie-session", "mobile/modules/nessie-live-progress",
+  "mobile/test/android-pages",
   "mobile/test/docs-native", "mobile/test/fixtures", "mobile/test/session-authority", "packages/mobile-ui/android",
   "packages/family-ui/android",
 ]
@@ -329,14 +331,15 @@ needs = ["packages"]
 run = "node mobile/scripts/compile-android-app.mjs"
 
 [recipes.mobile-android-emulator-app]
-description = "Builds the whole Android app for an arm64 emulator, against the journeys' fixture server"
+description = "Builds the whole Android app for an arm64 emulator, against the journeys' fixture server; `mobile-android` runs its tests"
 artifacts = ["mobile/android/app/build/outputs/apk/emulator/*.apk"]
 hosts = ["any"]
 requires = ["android-sdk", "jdk>=17"]
-cpu = 4
-memory = "16GiB"
-timeout = "120m"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "android-emulator-gradle", path = "mobile/android/.gradle", scope = "recipe" }]
+cpu = 2
+memory = "13GiB"
+timeout = "240m"
+# Nothing under mobile/android: the build makes that folder itself and refuses one that is already there.
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }]
 inputs = [
   "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "turbo.json", "tsconfig.json", "tsconfig.base.json",
   "eslint.config.js", "scripts", "assets", "admin", "api/package.json", "api/patches", "worker/package.json",
@@ -346,7 +349,28 @@ inputs = [
   "executor/patches/t3-session", "executor/src/t3-session/requests", "packages",
   "vendor/kelpie",
 ]
-run = ["node", "mobile/test/android-pages/build-emulator.mjs", "--abi=arm64-v8a"]
+run = ["node", "mobile/test/android-pages/build-emulator.mjs", "--abi=arm64-v8a", "--app-only"]
+
+[recipes.mobile-android-play-bundle]
+description = "Builds the Google Play bundle, signed with a key of its own; `release-play.mjs` signs it again and uploads it"
+artifacts = ["mobile/android/app/build/outputs/bundle/release/*.aab"]
+hosts = ["any"]
+requires = ["android-sdk", "jdk>=17"]
+cpu = 2
+memory = "13GiB"
+timeout = "240m"
+# Nothing under mobile/android: the build makes that folder itself and refuses one that is already there.
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }]
+inputs = [
+  "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "turbo.json", "tsconfig.json", "tsconfig.base.json",
+  "eslint.config.js", "scripts", "assets", "admin", "api/package.json", "api/patches", "worker/package.json",
+  "web/package.json", "cli/package.json", "gateway/package.json", "desktop/package.json", "mobile", "native",
+  "executor/package.json", "executor/pnpm-lock.yaml", "executor/LICENSE", "executor/tray-windows/package.json",
+  "executor/packages", "executor/scripts/compile.mjs", "executor/tsconfig.base.json", "executor/packaging/session-engine",
+  "executor/patches/t3-session", "executor/src/t3-session/requests", "packages",
+  "vendor/kelpie",
+]
+run = ["node", "mobile/scripts/build-play-bundle.mjs"]
 
 [recipes.mobile-ios]
 description = "Compiles every Swift screen of the app against NessieUI and runs the Swift checks"
@@ -385,14 +409,15 @@ run = "node mobile/test/ios-logic.mjs"
 # ---------------------------------------------------------------------------
 
 [recipes.mobile-ios-app]
-description = "Builds the whole iOS app for the simulator, pods and JavaScript included"
-artifacts = [".artifacts/ios-app/Nessie.app.zip"]
+description = "Builds the whole iOS app for the simulator, pods and JavaScript included; NESSIE_APP_VARIANT=family builds Nessie Family"
+artifacts = [".artifacts/ios-app/*.app.zip"]
 hosts = ["macos-aarch64"]
 requires = ["xcode>=16"]
 cpu = 2
 memory = "8GiB"
 timeout = "90m"
-caches = [{ name = "ios-derived-data", path = ".artifacts/ios-app/derived", scope = "recipe" }, { name = "node-modules", path = "node_modules", scope = "project" }]
+# Not Xcode's build folder: it holds full paths, and every job has a folder of its own.
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }]
 inputs = [
   "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "turbo.json", "tsconfig.json", "tsconfig.base.json",
   "eslint.config.js", "scripts", "assets", "admin", "api/package.json", "api/patches", "worker/package.json",
@@ -416,6 +441,35 @@ run = "pnpm --filter @nessie/mobile run build:packages"
 name = "build"
 needs = ["packages"]
 run = "node mobile/test/ios-app/build-simulator.mjs"
+
+[recipes.mobile-ios-release]
+description = "Builds the App Store version of the iOS app on the Mac that holds the signing certificate; `release-ios.mjs upload` sends it"
+artifacts = [".artifacts/ios-release/export/Nessie.ipa"]
+hosts = ["macos-aarch64"]
+requires = ["xcode>=16"]
+cpu = 2
+memory = "8GiB"
+timeout = "180m"
+# Not Xcode's build folder, as in `mobile-ios-app`.
+caches = [{ name = "node-modules", path = "node_modules", scope = "project" }]
+inputs = [
+  "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "turbo.json", "tsconfig.json", "tsconfig.base.json",
+  "eslint.config.js", "scripts", "assets", "admin", "api/package.json", "api/patches", "worker/package.json",
+  "web/package.json", "cli/package.json", "gateway/package.json", "desktop/package.json", "mobile", "native",
+  "executor/package.json", "executor/pnpm-lock.yaml", "executor/LICENSE", "executor/tray-windows/package.json",
+  "executor/packages", "executor/scripts/compile.mjs", "executor/tsconfig.base.json", "executor/packaging/session-engine",
+  "executor/patches/t3-session", "executor/src/t3-session/requests", "packages",
+  "vendor/kelpie",
+]
+
+[[recipes.mobile-ios-release.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile --filter nessie --filter @nessie/mobile... --filter @nessie/admin..."
+
+[[recipes.mobile-ios-release.steps]]
+name = "build"
+needs = ["install"]
+run = "node mobile/scripts/release-ios.mjs build"
 
 [recipes.mobile-ios-js]
 description = "Packs only the JavaScript of the simulator app, to swap into one already built"
@@ -1900,6 +1954,10 @@ inputs = [
   "mobile/package.json",
   "mobile/patches",
   "mobile/test/fixtures/native-delta-vectors.json",
+  # The apps' live listeners, whose event names the delta test compares with the schema.
+  "mobile/modules/nessie-chat/ios/ClientsInboxLive.swift",
+  "mobile/modules/nessie-chat/ios/ChannelsHomeStore.swift",
+  "mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/inbox/InboxActivitySocket.kt",
   "native/dictation-mobile/package.json",
   "desktop/package.json",
   "gateway/package.json",

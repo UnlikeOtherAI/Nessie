@@ -108,8 +108,6 @@ export type ShellSlots = {
   sent: ((value: string) => void) | null
   /** A person used the Nessie assistant or a page's help, as JSON (`assistant.ts`). Null: there is neither. */
   assistant: ((owner: string, value: string) => void) | null
-  /** A hosted Admin screen names its written help, or none, where its address does not say. Null: nobody asks. */
-  helpTopic: ((owner: string, topic: unknown) => void) | null
   /** Holds the app while the organisation's access is held. Null: nothing ever does. */
   access: AccessGate | null
   /** What Nessie announces, over the first screen of a section. Null: nobody hears of it. */
@@ -131,7 +129,6 @@ export const SHELL_SLOTS: ShellSlots = {
   browser: null,
   sent: null,
   assistant: null,
-  helpTopic: null,
   access: null,
   Announcement: null,
 }

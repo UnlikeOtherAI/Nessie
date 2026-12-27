@@ -26,6 +26,18 @@ test('a document, a folder and a space named in the query of Documents have an a
   assert.equal(resolveAddress(file, IPHONE)?.missing, false)
 })
 
+test('an address keeps what a page asks of the next one', () => {
+  for (const address of [
+    `/admin/automations?agent=${id(1)}&new=1`,
+    `/projects/${id(1)}/settings?section=boards`,
+  ]) {
+    for (const layout of [IPHONE, IPAD, ANDROID_PHONE]) assert.equal(resolveAddress(address, layout)?.address, address)
+  }
+  // A field no screen reads is left out, and the page still opens.
+  assert.equal(resolveAddress(`/admin/automations?agent=${id(1)}&new=2`, IPHONE)?.address,
+    `/admin/automations?agent=${id(1)}`)
+})
+
 test('a link the server writes opens its screen', () => {
   const channel = room(1)
   assert.equal(canonicalAddress(`${channel}?rootMessageId=${id(2)}`, IPHONE), channel)

@@ -4,7 +4,7 @@ await withPermissionDatabase('dev_t3', async ({ url }) => {
   const env = { ...process.env, DATABASE_URL: url('dev_t3') }
   pnpm(['--filter', '@nessie/api', 'exec', 'prisma', 'migrate', 'deploy', '--schema', 'prisma/schema.prisma'], env)
   pnpm(['--filter', '@nessie/api', 'exec', 'node', '--test', '--import', 'tsx',
-    'test/dev-work-routes.test.ts', 'test/dev-t3-local-session-http.test.ts'], env)
+    'test/dev-work-routes.test.ts', 'test/dev-t3-local-session-http.test.ts', 'test/ticket-start.test.ts'], env)
   pnpm(['--filter', '@nessie/executor-manage', 'exec', 'node', '--test', '--import', 'tsx',
     'test/dev-machines-postgres.test.ts', 'test/dev-ticket-usage-postgres.test.ts', 'test/executor-owner-pause.test.ts'], env)
   pnpm(['--filter', '@nessie/worker', 'exec', 'node', '--test', '--test-concurrency=1', '--import', 'tsx',

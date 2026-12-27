@@ -26,6 +26,7 @@ import { ANNOUNCER_ATTRIBUTE, clearScreenAnnouncement } from '../../navigation/s
 import { routeBackLabelKey } from '../../navigation/route-back-labels'
 import { isStackTransitioning, whenStackSettled } from '../../navigation/transition-state'
 import { canGoBack, canGoForward, resolveSectionTarget } from '../../navigation/history'
+import { useScreenDocumentTitle } from '../../navigation/screen'
 import {
   deferredRedirect,
   useTrackLocationKey,
@@ -49,6 +50,7 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
   const backRegistry = useLocalBackRegistry()
   const { t } = useTranslation('shell')
   useTrackLocationKey()
+  useScreenDocumentTitle(location.pathname)
   // In-place route swaps skip the viewport's slide completion. Query-only
   // changes (including tab selections) stay on the current screen.
   useLayoutEffect(() => {

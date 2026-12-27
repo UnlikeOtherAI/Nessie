@@ -9,6 +9,7 @@
   "where": {
     "title": "Unde se află fiecare parte",
     "items": [
+      "În linia de comandă, verifică echipa și tichetele înainte de a confirma pornirea. <code>nessie cto --help</code> · <code>nessie cto context --json</code>",
       "<strong>Agent → Abilități</strong>: activează sau dezactivează cele 14 abilități de inginerie integrate pentru orice agent.",
       "<strong>Documente</strong> și <strong>Proiect → Documente</strong>: publică ghidurile de inginerie <code>development.md</code> ale echipei și ale proiectului.",
       "<strong>Dev → Preferințe modele</strong>: alege modelele și nivelurile de efort implicite pentru programare și recenzii în echipa ta.",

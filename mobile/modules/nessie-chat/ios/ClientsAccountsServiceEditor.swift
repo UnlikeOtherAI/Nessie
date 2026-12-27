@@ -48,7 +48,7 @@ struct AccountsServiceEditor: View {
 
   var body: some View {
     NavigationStack {
-      Form {
+      ThemedForm {
         Section(accountsText("services.dialog.name")) {
           TextField(accountsText("services.dialog.namePlaceholder"), text: $draft.name)
           issue("name")

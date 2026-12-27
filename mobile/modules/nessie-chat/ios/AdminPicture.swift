@@ -1,4 +1,3 @@
-import NessieUI
 import SwiftUI
 import UIKit
 
@@ -61,20 +60,5 @@ extension AdminCrop {
       context.cgContext.clip()
       photo.draw(in: CGRect(origin: origin, size: drawn))
     }
-  }
-}
-
-/// A picture on its own, in place of the finished bytes an older page sends.
-struct AdminDrawingPreview: View {
-  let drawing: AdminDrawing
-  let label: String
-  @State private var picture: Image?
-
-  var body: some View {
-    // The stack is there before the picture is, so the task has a view to belong to.
-    ZStack {
-      if let picture { NessieAvatar(name: label, image: picture, size: .xxl, shape: .tile) }
-    }
-    .task(id: drawing) { picture = await drawing.painted().map(Image.init(uiImage:)) }
   }
 }

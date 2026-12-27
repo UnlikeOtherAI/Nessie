@@ -119,7 +119,7 @@ internal fun DevTicket(session: PageSession, id: String) {
                     NessieListRow(line, subtitle = session.copy.date(event.text("at")))
                     val trigger = event.text("repositoryTriggerId")
                     if (trigger.isNotEmpty()) {
-                        PageButton(session.dev("triggers.facts.recentDeliveries")) {
+                        PageButton(session.dev("triggers.facts.recentDeliveries"), margin = false) {
                             session.open("/admin/automations/triggers/${segment(trigger)}")
                         }
                     }

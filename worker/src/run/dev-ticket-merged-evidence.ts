@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { readRepositoryFeedback } from './repository-feedback-read.js'
+import { writerPullRequestUrl } from './repository-feedback-changes.js'
 import type { Request } from './dev-ticket-pull-request.js'
 import { repositoryRoot } from './dev-ticket-workspace.js'
 import type { TicketWriter } from './dev-ticket-writer.js'
@@ -35,8 +36,24 @@ export async function mergedTicketEvidence(writer: TicketWriter, request: Reques
   }
   const merges = await Promise.all(commits.map(async pr => ({ ...pr, onBase: await included(pr.mergeCommit) })))
   if (baseHead && baseHead !== await tip()) throw new Error('The base changed while checking the merge. Read it again.')
-  return { state: snapshot.state, base: repo.base, baseHead, merges, prHead: snapshot.head,
+  return { recordedHead: writer.prHead, headChanged: snapshot.head !== writer.prHead, state: snapshot.state, base: repo.base, baseHead, merges, prHead: snapshot.head,
     checks: Object.values(snapshot.checks).map(check => check.state), incomplete: snapshot.incomplete,
     unresolvedReviews: Object.values(snapshot.discussion).filter(comment => comment.objection).length,
-    notice: 'onBase is ancestry at baseHead. Null is unverified. Check the ticket Evals and any later changes separately.' }
+    notice: 'Prior reviews never verify a different head. onBase is ancestry at baseHead. Null is unverified. Check the ticket Evals and any later changes separately.' }
+}
+
+/** A retired session can verify a final revision. It cannot republish, transfer its branch or approve that revision. */
+export async function verifyReleasedMerge(writer: TicketWriter, request: Request,
+  expected?: { head: string; pullRequestUrl?: string }) {
+  const url = writerPullRequestUrl(writer)
+  if (!writer.releasedAt || !writer.withdrawnAt || writer.pendingTurn || writer.publication || !writer.prHead
+    || !writer.prNumber || (expected?.pullRequestUrl && expected.pullRequestUrl !== url)) {
+    throw new Error('No released ticket PR to verify.')
+  }
+  const evidence = await mergedTicketEvidence(writer, request)
+  if (evidence.merges[0]?.onBase !== true || expected && evidence.prHead !== expected.head) {
+    throw new Error('Could not confirm the final PR head and merge on the current base.')
+  }
+  return { ...evidence, head: evidence.prHead, number: writer.prNumber, pullRequestUrl: url,
+    readOnly: true, launched: false, published: false, reviewCarried: false, endedSessionId: writer.id }
 }

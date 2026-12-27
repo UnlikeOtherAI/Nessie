@@ -366,7 +366,8 @@ internal fun ConversationComposer(
     }
     NessieSheet(copy("conversation.tools"), tools, { tools = false }) {
         Column {
-            if (design == null) NessieListRow(copy("conversation.attachFiles"), onClick = {
+            if (design == null) NessieListRow(copy("conversation.attachFiles"),
+                leading = NessieRowLeading.Icon(NessieIconName.Paperclip), onClick = {
                 tools = false
                 pickFiles.launch(arrayOf("*/*"))
             })
@@ -375,28 +376,36 @@ internal fun ConversationComposer(
             val room = design == null && draft.files.size + uploads.rows.size < 10
             if (recipients == null && activeCall == null && room) NessieListRow(copy("Record voice message"),
                 leading = NessieRowLeading.Icon(NessieIconName.Microphone), onClick = { tools = false; recording = true })
-            NessieListRow(copy("Mention person or agent"), onClick = { trigger("@") })
-            if (!plain) NessieListRow(copy("Mention channel"), onClick = { trigger("#") })
-            if (top && bound.isNotEmpty()) NessieListRow(copy("Run on a computer"), onClick = {
+            NessieListRow(copy("Mention person or agent"), leading = NessieRowLeading.Icon(NessieIconName.Person),
+                onClick = { trigger("@") })
+            if (!plain) NessieListRow(copy("Mention channel"), leading = NessieRowLeading.Icon(NessieIconName.Channel),
+                onClick = { trigger("#") })
+            if (top && bound.isNotEmpty()) NessieListRow(copy("Run on a computer"),
+                leading = NessieRowLeading.Icon(NessieIconName.Terminal), onClick = {
                 tools = false
                 computer = true
             })
-            if (top) NessieListRow(copy("Browser"), onClick = { tools = false; browser = true })
+            if (top) NessieListRow(copy("Browser"), leading = NessieRowLeading.Icon(NessieIconName.Globe),
+                onClick = { tools = false; browser = true })
             if (route.root.isNotEmpty()) {
-                NessieListRow(copy("conversation.alsoSendToChannel"), isSelected = draft.alsoSend, onClick = {
+                NessieListRow(copy("conversation.alsoSendToChannel"),
+                    leading = NessieRowLeading.Icon(NessieIconName.Announcements), isSelected = draft.alsoSend, onClick = {
                     draft.alsoSend = !draft.alsoSend; draft.save()
                 })
             }
             if (channel.optBoolean("adminOnlyPosting") && channel.text("visibility") == "public" && route.root.isEmpty()) {
-                NessieListRow(copy("conversation.requireConfirmation"), isSelected = draft.confirmation, onClick = {
+                NessieListRow(copy("conversation.requireConfirmation"),
+                    leading = NessieRowLeading.Icon(NessieIconName.ShieldCheck), isSelected = draft.confirmation, onClick = {
                     draft.confirmation = !draft.confirmation; draft.save()
                 })
             }
             if (agent != null && !plain && route.root.isEmpty()) {
-                NessieListRow(copy("conversation.goal"), isSelected = draft.goal, onClick = { draft.goal = !draft.goal; draft.save() })
+                NessieListRow(copy("conversation.goal"), leading = NessieRowLeading.Icon(NessieIconName.Target),
+                    isSelected = draft.goal, onClick = { draft.goal = !draft.goal; draft.save() })
             }
             if (workTools && !plain && route.thread.isNotEmpty()) {
-                NessieListRow(copy("Research with DeepWater"), onClick = { tools = false; research = true })
+                NessieListRow(copy("Research with DeepWater"), leading = NessieRowLeading.Icon(NessieIconName.Search),
+                    onClick = { tools = false; research = true })
             }
         }
     }

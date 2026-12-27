@@ -1076,8 +1076,8 @@
         "detail": "Threads als gelesen oder ungelesen markieren, kennzeichnen, archivieren, verschieben, in den Papierkorb legen und Entwürfe in Gmail oder Microsoft 365 vorbereiten. Sendet keine E-Mails."
       },
       "mail_send": {
-        "label": "E-Mails mit Widerrufsfrist senden",
-        "detail": "Ausgehende E-Mails aus den unten angekreuzten Postfächern über Nessies 15-Sekunden-Widerrufsfrist über Gmail, Microsoft 365 und SMTP in die Warteschlange stellen."
+        "label": "E-Mails senden",
+        "detail": "Aus den ausgewählten Postfächern senden. Kundenkanäle erfordern zusätzlich „Kunden schreiben“ und senden sofort. Bei anderen Postfächern können Sie den Versand 15 Sekunden lang rückgängig machen."
       },
       "channels_read": {
         "label": "Kanäle › Posteingang lesen",

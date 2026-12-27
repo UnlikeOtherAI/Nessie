@@ -9,7 +9,7 @@ import java.util.UUID
 internal fun JSONObject.accountStrings(key: String): List<String> =
     optJSONArray(key)?.let { array -> (0 until array.length()).mapNotNull { array.opt(it) as? String } }.orEmpty()
 
-/** The jobs this channel's agent may do for a customer: one row per service and one form to add or change one. */
+/** The jobs this channel's agent may do for a customer: one row per service and one sheet to add or change one. */
 @Composable
 internal fun ClientsAccountServices(session: PageSession, endpoint: JSONObject, actions: PageActions) {
     fun label(key: String) = clientsAccountsCopy(session, key)

@@ -10,7 +10,7 @@ struct NewsletterForm: View {
   private var fields: [ChatValue] { form["fields"].items }
   private var names: [ChatValue] { store.rows("properties").filter { $0["isName"].yes && $0["identity"].text != "email" } }
   var body: some View {
-    List {
+    ThemedList {
       if form["blocked"] != .null { Text(newsletterText("forms.blocked." + form["blocked"].text)) }
       else {
         Text(newsletterText("forms.status.open"))

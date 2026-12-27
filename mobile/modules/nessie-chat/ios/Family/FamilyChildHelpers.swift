@@ -112,7 +112,7 @@ struct FamilyChildHelpers: View {
     let start = pending["start"] ?? kept["start"].text
     let end = pending["end"] ?? kept["end"].text
     NessieFormField(familyText("shell.memberRules.hours.days")) {
-      NessieChipStrip {
+      NessieChipStrip(hasMargin: false) {
         ForEach(FamilyHours.days, id: \.self) { day in
           NessieChip(FamilyHours.name(day), isSelected: days.contains(day)) {
             let next = FamilyHours.days.filter { $0 == day ? !days.contains(day) : days.contains($0) }

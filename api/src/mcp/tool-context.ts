@@ -144,6 +144,7 @@ export type McpToolContext = {
   knowledge: KnowledgeAccess | null
   prisma: PrismaClient
   /** The API origin from the HTTP origin policy, for provider callbacks and website chat embeds. */
+  beginUpload?: import('./mail-upload.js').BeginUpload
   publicOrigin?: string
   /**
    * The realtime hub the routes publish through, so a comment an agent adds

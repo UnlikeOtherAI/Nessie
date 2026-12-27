@@ -396,7 +396,7 @@
         "financeWrite": "Finans kayıtları hazırlar; raporlama ayarlarını, dışa aktarımları ve fatura taslaklarını kaydeder. Bir kişi yine de ekstreları içe aktarır ve finansal işlemleri onaylar.",
         "mailRead": "Onayladığınız posta kutularında veya hesap erişimi ayarının kullanımınıza açtığı postalarda canlı arama yapın ve okuyun.",
         "mailWrite": "Bu kutulardaki postayı düzenleme, taslak hazırlama ve e-posta üzerinde işlem yapma",
-        "mailSend": "Bu kutulardan her seferinde sormadan gönderme. Her e-posta 15 saniye içinde geri alınabilir",
+        "mailSend": "Bu kutulardan her seferinde sormadan gönderme. Müşteri kanalları clients_send izni gerektirir ve geri alma seçeneği olmadan hemen gönderir",
         "channelsRead": "Okunmamış özeti, ileti dizileri, kanallar ve doğrudan mesajlar",
         "channelsWrite": "Konuşmaları okundu yapma ve sizin adınıza mesaj gönderme",
         "approvalsRead": "Ekipte kararınızı bekleyen istekler",
@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Posta",
-          "covers": "Bağlı posta kutuları: arama, okuma, düzenleme, taslak yazma, geri alma seçeneğiyle gönderme ve e-postaları Nessie’ye kaydetme. Yerel dosyaları veya bu ekipte okuyabildiğiniz belgeleri ekleyin. IMAP için taslak kaydetmeden doğrudan gönderin."
+          "covers": "Bağlı posta kutuları: arama, okuma, düzenleme, taslak yazma, geri alma seçeneğiyle gönderme ve e-postaları Nessie’ye kaydetme. Yerel dosyaları veya bu ekipte okuyabildiğiniz belgeleri ekleyin. IMAP için taslak kaydetmeden doğrudan gönderin. En fazla 10 MiB boyutundaki dosyaları doğrudan Müşteriler ve Belgeler bölümlerine yükleyin."
         },
         "channelsInbox": {
           "title": "Kanal gelen kutusu",

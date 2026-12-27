@@ -9,6 +9,7 @@
   "where": {
     "title": "Kje se nahaja posamezen del",
     "items": [
+      "V ukazni vrstici pred potrditvijo začetka dela preverite ekipo in naloge. <code>nessie cto --help</code> · <code>nessie cto context --json</code>",
       "<strong>Agent → Veščine</strong>: vklopite ali izklopite 14 vgrajenih razvojnih veščin za katerega koli agenta.",
       "<strong>Dokumenti</strong> in <strong>Projekt → Dokumenti</strong>: objavite ekipne in projektne priročnike <code>development.md</code>.",
       "<strong>Razvoj → Nastavitve modelov</strong>: izberite privzete modele za kodiranje in preglede ter ravni truda za svojo ekipo.",

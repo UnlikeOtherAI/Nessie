@@ -396,7 +396,7 @@
         "financeWrite": "Priprema evidencije za finansije i čuvanje podešavanja izveštavanja, izvoza i nacrta računa. Osoba i dalje uvozi izvode i odobrava finansijske radnje.",
         "mailRead": "Pretraga i čitanje pošte uživo u poštanskim sandučićima koje odobravate ili koje podešavanje pristupa naloga čini dostupnim.",
         "mailWrite": "Razvrstavanje pošte u tim sandučadima, nacrti i radnje nad porukom",
-        "mailSend": "Slanje iz tih sandučadi bez pitanja svaki put. Svaka poruka može se poništiti 15 sekundi",
+        "mailSend": "Slanje iz tih sandučadi bez pitanja svaki put. Канали клијената захтевају clients_send и шаљу одмах без могућности опозива",
         "channelsRead": "Sažetak nepročitanog, niti, kanali i direktne poruke",
         "channelsWrite": "Označavanje razgovora pročitanim i objavljivanje poruka u vaše ime",
         "approvalsRead": "Zahtevi koji čekaju vašu odluku u timu",
@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Pošta",
-          "covers": "Povezani poštanski sandučići: pretraga, čitanje, sortiranje, nacrti, slanje uz mogućnost poništavanja i smeštanje pošte u Nessie. Приложите локалне датотеке или документе које можете да читате у овом тиму. За IMAP пошаљите директно без чувања нацрта."
+          "covers": "Povezani poštanski sandučići: pretraga, čitanje, sortiranje, nacrti, slanje uz mogućnost poništavanja i smeštanje pošte u Nessie. Приложите локалне датотеке или документе које можете да читате у овом тиму. За IMAP пошаљите директно без чувања нацрта. Отпремите датотеке до 10 MiB директно у одељке Клијенти и Документи."
         },
         "channelsInbox": {
           "title": "Ulazno sanduče kanala",

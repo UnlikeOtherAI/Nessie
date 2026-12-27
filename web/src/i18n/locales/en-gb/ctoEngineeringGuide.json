@@ -9,6 +9,7 @@
   "where": {
     "title": "Where each part lives",
     "items": [
+      "At the command line, check the team and tickets before you confirm a start. <code>nessie cto --help</code> · <code>nessie cto context --json</code>",
       "<strong>Agent → Skills</strong>: turn the 14 built-in engineering skills on or off for any agent.",
       "<strong>Docs</strong> and <strong>Project → Docs</strong>: publish your team-wide and project-specific <code>development.md</code> engineering playbooks.",
       "<strong>Dev → Model preferences</strong>: pick default coding and review models and effort levels for your team.",

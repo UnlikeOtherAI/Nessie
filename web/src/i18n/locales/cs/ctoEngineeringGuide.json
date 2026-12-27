@@ -9,6 +9,7 @@
   "where": {
     "title": "Kde co najdete",
     "items": [
+      "V příkazové řádce před potvrzením spuštění zkontrolujte tým a úkoly. <code>nessie cto --help</code> · <code>nessie cto context --json</code>",
       "<strong>Agent → Dovednosti</strong>: zapněte nebo vypněte 14 vestavěných inženýrských dovedností pro libovolného agenta.",
       "<strong>Dokumenty</strong> a <strong>Projekt → Dokumenty</strong>: publikujte týmové a projektové inženýrské příručky <code>development.md</code>.",
       "<strong>Vývoj → Předvolby modelů</strong>: vyberte výchozí modely a úroveň úsilí pro programování a revize v týmu.",

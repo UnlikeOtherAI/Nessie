@@ -396,7 +396,7 @@
         "financeWrite": "Pripravovať finančné záznamy a ukladať nastavenia výkazov, exporty a koncepty faktúr. Osoba stále importuje výpisy a schvaľuje finančné akcie.",
         "mailRead": "Vyhľadávanie a čítanie aktívnej pošty v schránkach, ktoré schválite, alebo ktoré sprístupní nastavenie prístupu k účtu.",
         "mailWrite": "Triedenie pošty v týchto schránkach, príprava konceptov a akcie s e-mailom",
-        "mailSend": "Odosielanie z týchto schránok bez ďalšieho pýtania. Každý e-mail sa dá 15 sekúnd vrátiť",
+        "mailSend": "Odosielanie z týchto schránok bez ďalšieho pýtania. Kanály klientov vyžadujú clients_send a odosielajú ihneď bez možnosti zrušenia",
         "channelsRead": "Váš prehľad neprečítaných, vlákna, kanály a priame správy",
         "channelsWrite": "Označovanie konverzácií ako prečítaných a písanie správ vo vašom mene",
         "approvalsRead": "Žiadosti čakajúce na vaše rozhodnutie v tíme",
@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Pošta",
-          "covers": "Pripojené poštové schránky: hľadanie, čítanie, triedenie, koncepty, odoslanie s možnosťou vrátenia a zaradenie pošty do Nessie. Priložte miestne súbory alebo dokumenty, ktoré môžete v tomto tíme čítať. Cez IMAP odošlite správu priamo bez uloženia konceptu."
+          "covers": "Pripojené poštové schránky: hľadanie, čítanie, triedenie, koncepty, odoslanie s možnosťou vrátenia a zaradenie pošty do Nessie. Priložte miestne súbory alebo dokumenty, ktoré môžete v tomto tíme čítať. Cez IMAP odošlite správu priamo bez uloženia konceptu. Súbory do 10 MiB nahrajte priamo do sekcií Klienti a Dokumenty."
         },
         "channelsInbox": {
           "title": "Doručená pošta kanálov",

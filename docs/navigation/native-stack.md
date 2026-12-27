@@ -63,6 +63,7 @@ Unread/search opens at target msg (read separately from room/thread/reply addres
 
 - Tab switch dissolves & restores state; reselect active tab pops to root.
 - Push/pop ends in `didShow`; sheet close (More/team picker/account) waits via `afterTransition`.
+- What a page presents (sheet, question) closes when another screen takes its place, as after a link or a notification: `StackPageController`.
 - Signed out/loading: `NativeShellFrame` `front` covers stack.
 
 ## iPad

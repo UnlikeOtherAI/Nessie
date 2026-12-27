@@ -5,6 +5,7 @@ import {
 } from '../../lib/native-stack'
 import { besideIn, pathnameOf } from './address'
 import type { Admittance } from './grants'
+import { listColumnOf, type ListColumn } from './list-columns'
 import { menuTitle } from './menu-controller'
 import { menuSlotOf, type MenuSlot } from './menu-slots'
 import type { NavEntry } from './presenter'
@@ -24,25 +25,14 @@ export type StackChrome = {
 type Send = (message: NativeStackMessage) => void
 type StackKind = NativeStackEntry['kind']
 
-/** Sections whose iPad list is a native view with its own reads, by the address its session is for. */
-const NATIVE_LISTS: Readonly<Record<string, string>> = { projects: '/projects', finance: '/finance' }
-
-const sectionOf = (tab: string): string => tab.startsWith('project:') ? 'projects' : tab
-
 /** Your settings has no tab, so its list stands beside a settings page whichever tab opened it. */
 const inSettings = (state: NavState): boolean =>
   pathnameOf(topOf(state)?.address ?? '').startsWith('/settings/')
 
-/** The iPad's list column: a list the core draws, a native one, the Channels list, or none. */
-export const padListOf = (state: NavState): { section: string | null; slot?: MenuSlot; path?: string } => {
-  if (inSettings(state)) return { section: 'settings', slot: '/settings' }
-  const section = sectionOf(state.selected)
-  if (section === 'channels') return { section }
-  const path = NATIVE_LISTS[section]
-  if (path) return { section, path }
-  const slot = menuSlotOf(`/${section}`)
-  return slot ? { section, slot } : { section: null }
-}
+/** The iPad's list column, or none. */
+export const padListOf = (state: NavState): ListColumn | { section: null; slot?: undefined; path?: undefined } =>
+  inSettings(state) ? { section: 'settings', slot: '/settings' }
+    : listColumnOf(state.selected) ?? { section: null }
 
 /** A phone held sideways: the Clients list in a column beside its screens (`PhoneStackClientsColumn.swift`). */
 const clientsColumnOf = (state: NavState): MenuSlot | null =>

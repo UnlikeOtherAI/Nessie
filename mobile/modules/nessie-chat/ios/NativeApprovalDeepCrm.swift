@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 /// DeepCRM's `input_required` answer: its own words, which agent asked for whom and in which team, the tool and
@@ -84,10 +85,8 @@ struct NativeDeepCrmApproval: View {
       ProgressView()
     }
     if !confirm, standing == .mayPress {
-      VStack(alignment: .leading, spacing: 4) {
-        Text(L("Note (optional)")).font(.caption).foregroundStyle(palette.textMuted)
-        TextField("", text: $note).textFieldStyle(.roundedBorder).disabled(env.busy)
-          .accessibilityLabel(L("Note (optional)"))
+      NessieFormField(L("Note (optional)")) {
+        NessieTextField(L("Note (optional)"), text: $note).disabled(env.busy)
           .onChange(of: note) { _, value in if value.count > 2000 { note = String(value.prefix(2000)) } }
       }
     }

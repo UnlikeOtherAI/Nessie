@@ -209,7 +209,7 @@ struct NativeUnreadTriageView: View {
         Text(error)
       } actions: {
         Button(L("Try again")) { Task { await load() } }
-          .buttonStyle(.borderedProminent)
+          .buttonStyle(.prominent)
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity)
     } else if visibleEntries.isEmpty {
@@ -220,7 +220,7 @@ struct NativeUnreadTriageView: View {
       } actions: {
         if let nextPath = nextUnreadQueuePath {
           Button(L("Next unread")) { navigate(nextPath) }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.prominent)
         }
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -73,7 +73,10 @@ export function arrangeStepped(
   return column === item.column ? items : arrangeSettled(replacing(items, { ...item, column }), id)
 }
 
-/** A tile let go at a cell: above a tile whose upper half it is over, below one whose lower half it is. */
+/**
+ * A tile let go at a cell: above a tile whose upper half it is over, below one whose lower half it is.
+ * The others count where they stand once it has left, so carrying it past one is enough to trade places.
+ */
 export function arrangeDropped(
   items: NessieArrangeItem[],
   id: string,
@@ -84,13 +87,15 @@ export function arrangeDropped(
   const item = items.find((each) => each.id === id)
   if (!item) return items
   const placed = { ...item, column: Math.min(Math.max(column, 0), Math.max(columns - item.width, 0)) }
+  const others = arrangeSettled(items.filter((each) => each.id !== id))
   let target = Math.max(row, 0)
-  for (const other of items) {
-    if (other.id === id || !sharesColumns(placed, other)) continue
+  for (const other of others) {
+    if (!sharesColumns(placed, other)) continue
     if (target < other.row || target >= other.row + other.height) continue
     target = target * 2 <= other.row * 2 + other.height ? other.row : other.row + other.height
   }
-  return arrangeSettled(replacing(items, { ...placed, row: target }), id)
+  const left = new Map(others.map((other) => [other.id, other]))
+  return arrangeSettled(items.map((each) => left.get(each.id) ?? { ...placed, row: target }), id)
 }
 
 /** A new size, held to the tile's limits; a tile at the right edge grows to the left. */

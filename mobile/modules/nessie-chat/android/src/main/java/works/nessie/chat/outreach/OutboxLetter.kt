@@ -82,7 +82,7 @@ internal fun OutboxLetter(
         OutboxFact(label("b.brief.from"), fromAddress)
     }
     val audience = outboxAudience(session, item, from)
-    if (audience.isNotEmpty()) NessiePageMargin { PageNote(audience) }
+    if (audience.isNotEmpty()) NessiePageMargin { PageNote(audience, margin = false) }
     if (email && editable) NessieInlineField(label("b.message.subject"), edit.text("subject"), { change("subject", it) })
     else if (email) OutboxFact(label("b.message.subject"), edit.text("subject"))
 

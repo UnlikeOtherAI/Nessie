@@ -33,7 +33,7 @@ struct ClientsInboxSavedReplies: View {
 
   var body: some View {
     NavigationStack {
-      List {
+      ThemedList {
         if !spaces.isEmpty {
           Picker(inboxText("saved.space"), selection: $space) {
             ForEach(spaces, id: \.id) { Text($0.label).tag($0.id) }

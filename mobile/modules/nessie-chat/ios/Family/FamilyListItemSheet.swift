@@ -87,11 +87,9 @@ struct FamilyListItemSheet: View {
       NessieSwitchRow(familyText("lists.sheet.day"), isOn: $hasDay)
       if hasDay {
         NessieDateField(familyText("lists.sheet.day"), selection: $day, mode: .date)
-          .padding(.horizontal, NessieSpace.s16)
         NessieSwitchRow(familyText("lists.sheet.time"), isOn: $hasTime)
         if hasTime {
           NessieDateField(familyText("lists.sheet.time"), selection: $time, mode: .time)
-            .padding(.horizontal, NessieSpace.s16)
         }
       }
     }

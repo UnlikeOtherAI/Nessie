@@ -17,7 +17,7 @@ struct ContactsPerson: View {
   var base: String { "/api/v1/comms/contacts/" + contactsID(id) }
   var history: Bool { location["section"] == "history" }
   var body: some View {
-    List {
+    ThemedList {
       if !problem.isEmpty { Text(problem).foregroundStyle(.red); Button(contactsText("contacts.retry")) { Task { await load() } } }
       if person == .null && problem.isEmpty { ProgressView() }
       if person != .null {
@@ -238,7 +238,7 @@ struct ContactsLanguages: View {
   @State private var saving = false
   var body: some View {
     NavigationStack {
-      Form {
+      ThemedForm {
         Menu(contactsText("comms.translation.clientLanguages")) {
           ForEach(contactsLanguageChoices.sorted { name($0) < name($1) }, id: \.self) { code in
             Button(name(code)) { if !languages.contains(code) { languages.append(code) } }

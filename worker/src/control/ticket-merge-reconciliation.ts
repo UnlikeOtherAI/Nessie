@@ -78,29 +78,9 @@ export async function reconcileMergedTicket(tx: Prisma.TransactionClient, writer
 export async function settleMergedWriter(db: PrismaClient, writer: TicketWriter, link: DevThreadLink,
   resolver: SecretResolver, connect: typeof devT3Connection, routes: WorkspaceReader) {
   const threadId = link.threadId
-  if (!threadId || !writer.prNumber || writer.workUnitId || writer.pendingTurn || writer.publication) return false
+  if (!threadId) return false
   const retired = Boolean(writer.releasedAt && writer.withdrawnAt)
-  if (writer.id !== link.id || writer.sessionId !== threadId || writer.intent.environmentId !== link.environmentId
-    || writer.intent.t3ProjectId !== link.remoteProjectId || writer.teamId !== link.teamId
-    || writer.organizationId !== link.organizationId || writer.projectId !== link.projectId
-    || writer.taskId !== link.taskId || writer.agentId !== link.agentId) return false
-  const eligible = async (tx: Prisma.TransactionClient) => {
-    const row = await tx.devTicketWriter.findFirst({ where: { id: writer.id, pendingTurn: null,
-      releasedAt: retired ? { not: null } : null, withdrawnAt: retired ? { not: null } : null,
-      sessionId: threadId, prNumber: writer.prNumber, lastRunId: writer.lastRunId },
-      select: { feedbackState: true } })
-    const state = stateSchema.safeParse(row?.feedbackState).data
-    if (!state?.mergeWake || state.settledMerge === state.mergeWake || state.outbox
-      || state.status !== 'confirmed' || state.snapshot?.state !== 'merged'
-      || state.snapshot.mergeCommit !== state.mergeWake) return
-    const work = await tx.agentTicketWork.findFirst({ where: { id: writer.workId, status: 'active', endedAt: null,
-      taskId: writer.taskId, projectId: writer.projectId, agentId: writer.agentId, lastPrState: 'MERGED',
-      pullRequestUrl: writerPullRequestUrl(writer) }, select: { deliveryReceipt: true, triggerId: true } })
-    const gate = deliveryReceipt.parse(work?.deliveryReceipt ?? {})
-    if (work?.triggerId && !gate.hold && !gate.deliveryPolicy) {
-      return { triggerId: work.triggerId, sha: state.mergeWake }
-    }
-  }
+  const eligible = (tx: Prisma.TransactionClient) => mergedWriterTarget(tx, writer, link)
   const target = await eligible(db)
   if (!target) return false
   const { triggerId, sha } = target
@@ -135,4 +115,31 @@ export async function settleMergedWriter(db: PrismaClient, writer: TicketWriter,
     data: { withdrawnAt: new Date(), checkedAt: null } })
     return changed.count === 1
   }, { timeout: 30_000 })
+}
+
+export async function mergedWriterTarget(tx: Prisma.TransactionClient, writer: TicketWriter, link: DevThreadLink,
+  imported = false) {
+  const threadId = link.threadId
+  if (!threadId || !writer.prNumber || writer.workUnitId || writer.pendingTurn || writer.publication) return
+  const retired = Boolean(writer.releasedAt && writer.withdrawnAt)
+  if (writer.id !== link.id || writer.sessionId !== threadId || writer.intent.environmentId !== link.environmentId
+  || writer.intent.t3ProjectId !== link.remoteProjectId || writer.teamId !== link.teamId
+  || writer.organizationId !== link.organizationId || writer.projectId !== link.projectId
+  || writer.taskId !== link.taskId || writer.agentId !== link.agentId) return
+
+  const row = await tx.devTicketWriter.findFirst({ where: { id: writer.id, pendingTurn: null,
+    releasedAt: retired ? { not: null } : null, withdrawnAt: retired ? { not: null } : null,
+    sessionId: threadId, prNumber: writer.prNumber, lastRunId: writer.lastRunId },
+    select: { feedbackState: true } })
+  const state = stateSchema.safeParse(row?.feedbackState).data
+  if (!state?.mergeWake || (state.settledMerge === state.mergeWake) !== imported || state.outbox
+    || state.status !== 'confirmed' || state.snapshot?.state !== 'merged'
+    || state.snapshot.mergeCommit !== state.mergeWake) return
+  const work = await tx.agentTicketWork.findFirst({ where: { id: writer.workId, status: 'active', endedAt: null,
+    taskId: writer.taskId, projectId: writer.projectId, agentId: writer.agentId, lastPrState: 'MERGED',
+    pullRequestUrl: writerPullRequestUrl(writer) }, select: { deliveryReceipt: true, triggerId: true } })
+  const gate = deliveryReceipt.parse(work?.deliveryReceipt ?? {})
+  if (work?.triggerId && !gate.hold && !gate.deliveryPolicy) {
+    return { triggerId: work.triggerId, sha: state.mergeWake }
+  }
 }

@@ -31,30 +31,9 @@ final class StackTopBackdrop {
   }
 }
 
-/// The room every native screen leaves for the tab bar that floats over the stack.
-struct StackBottomClearance: View {
-  @EnvironmentObject private var palette: ChatPalette
-  @State private var keyboardVisible = false
-  private var clearance: CGFloat {
-    guard !keyboardVisible, palette.clearance > 0 else { return 0 }
-    let windowBottom = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-      .flatMap(\.windows).first(where: \.isKeyWindow)?.safeAreaInsets.bottom ?? 0
-    return max(0, palette.clearance - windowBottom)
-  }
-  var body: some View {
-    Color.clear.frame(height: clearance)
-      .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
-        keyboardVisible = true
-      }
-      .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
-        keyboardVisible = false
-      }
-  }
-}
-
 /// The Channels tab's root. It owns the home's data for as long as the home is in the stack,
 /// whatever is pushed over it.
-final class HomeScreenController: UIHostingController<AnyView> {
+final class HomeScreenController: StackPageController {
   private(set) var api: ChatAPI?
   let store: ChannelsHomeStore
   let homeNavigation = ChannelsHomeNavigation()
@@ -149,7 +128,7 @@ final class HomeScreenController: UIHostingController<AnyView> {
 }
 
 /// A section's list. The app core works out its rows and its bar.
-final class MenuScreenController: UIHostingController<AnyView> {
+final class MenuScreenController: StackPageController {
   private struct DrawnBar: Equatable {
     let bar: StackBar
     /// The Help or Assistant button.
@@ -248,7 +227,7 @@ private struct StackMenuSurface: View {
 
 /// A conversation, or any other page with an address. A conversation's bar is set from what is already
 /// known before the screen is pushed, and follows the page afterwards.
-final class ChatScreenController: UIHostingController<AnyView> {
+final class ChatScreenController: StackPageController {
   private(set) var api: ChatAPI
   private(set) var path: String
   /// The core's name for this visit; nil until the core answers the tap on the Channels home that opened it.

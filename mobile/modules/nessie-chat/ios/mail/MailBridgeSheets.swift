@@ -137,7 +137,7 @@ struct MailFinanceSheet: View {
 
   private func send(_ confirmed: Bool) async throws -> MailBridgeResult {
     var fields: [String: Any] = [
-      "messageId": message.id, "attachmentIndex": file ?? 0, "amount": String(sum.prefix(40))
+      "messageId": message.id, "attachmentIndex": file ?? 0, "amount": String(sum.replacingOccurrences(of: ",", with: ".").prefix(40))
     ]
     let remark = note.trimmingCharacters(in: .whitespacesAndNewlines)
     if !remark.isEmpty { fields["note"] = String(remark.prefix(1000)) }

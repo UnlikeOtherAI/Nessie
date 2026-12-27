@@ -64,6 +64,8 @@ test('Android build gradle, R8 properties, ProGuard rules, and MainApplication p
   assert.deepEqual(props, [{ type: 'property', key: 'android.enableR8.fullMode', value: 'true' }])
 
   const rules = plugin.appendProguardRules(plugin.appendProguardRules('# base'))
+  // Android keeps a page's reads by the class of the code that reads (PageReadCache.kt): R8 may not merge them.
+  assert.match(rules, /-keep,allowshrinking class works\.nessie\.chat\.\*\* extends kotlin\.\S+\.SuspendLambda/)
   assert.equal(rules.match(/Nessie Android memory optimization/g)?.length, 1)
   assert.match(rules, /-repackageclasses 'o'/)
   assert.match(rules, /-keep class kotlin\.Metadata/)

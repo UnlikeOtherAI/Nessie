@@ -5,7 +5,7 @@ const { withDangerousMod, withXcodeProject } = require('expo/config-plugins')
 /**
  * Compiles the light Home Screen icon into the iOS asset catalog as an
  * alternate icon set, so `setAlternateIconName('AppIconLight')` can select it
- * (modules/nessie-app-icon). The dark icon stays the primary `AppIcon`.
+ * (`AdminAppearanceScreen.swift`). The dark icon stays the primary `AppIcon`.
  *
  * An asset-catalog alternate needs no hand-written `CFBundleAlternateIcons`:
  * actool writes those Info.plist keys when the set is named in

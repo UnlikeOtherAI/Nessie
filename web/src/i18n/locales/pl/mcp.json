@@ -396,7 +396,7 @@
         "financeWrite": "Przygotowywanie rekordów finansowych oraz zapisywanie ustawień raportowania, eksportów i wersji roboczych faktur. Osoba nadal importuje wyciągi i zatwierdza operacje finansowe.",
         "mailRead": "Wyszukuj i odczytuj wiadomości e-mail w czasie rzeczywistym w skrzynkach odbiorczych, które zatwierdzisz lub które udostępni ustawienie dostępu do konta.",
         "mailWrite": "Porządkowanie poczty w tych skrzynkach, tworzenie szkiców i działania na e-mailu",
-        "mailSend": "Wysyłanie z tych skrzynek bez pytania za każdym razem. Każdy e-mail można cofnąć przez 15 sekund",
+        "mailSend": "Wysyłanie z tych skrzynek bez pytania za każdym razem. Kanały klientów wymagają uprawnienia clients_send i wysyłają od razu bez możliwości cofnięcia",
         "channelsRead": "Zestawienie nieprzeczytanych, wątki, kanały i wiadomości bezpośrednie",
         "channelsWrite": "Oznaczanie rozmów jako przeczytanych i publikowanie wiadomości w Twoim imieniu",
         "approvalsRead": "Prośby czekające na twoją decyzję w zespole",
@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Poczta",
-          "covers": "Podłączone skrzynki: szukanie, czytanie, porządkowanie, szkice, wysyłanie z możliwością cofnięcia i zapisywanie poczty w Nessie. Dołącz lokalne pliki lub dokumenty, które możesz czytać w tym zespole. W przypadku IMAP wyślij wiadomość bezpośrednio bez zapisywania wersji roboczej."
+          "covers": "Podłączone skrzynki: szukanie, czytanie, porządkowanie, szkice, wysyłanie z możliwością cofnięcia i zapisywanie poczty w Nessie. Dołącz lokalne pliki lub dokumenty, które możesz czytać w tym zespole. W przypadku IMAP wyślij wiadomość bezpośrednio bez zapisywania wersji roboczej. Przesyłaj pliki do 10 MiB bezpośrednio do sekcji Klienci i Dokumenty."
         },
         "channelsInbox": {
           "title": "Skrzynka kanałów",

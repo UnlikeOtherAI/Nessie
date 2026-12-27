@@ -9,6 +9,7 @@
   "where": {
     "title": "On es troba cada part",
     "items": [
+      "A la línia d’ordres, revisa l’equip i les tasques abans de confirmar l’inici. <code>nessie cto --help</code> · <code>nessie cto context --json</code>",
       "<strong>Agent → Habilitats</strong>: activa o desactiva les 14 habilitats d'enginyeria integrades per a qualsevol agent.",
       "<strong>Documents</strong> i <strong>Projecte → Documents</strong>: publica els manuals d'enginyeria <code>development.md</code> d'equip i de projecte.",
       "<strong>Dev → Preferències de models</strong>: tria els models i nivells d'esforç predeterminats per programar i revisar per al teu equip.",

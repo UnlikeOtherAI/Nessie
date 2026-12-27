@@ -1,17 +1,21 @@
 #!/usr/bin/env node
 
-import { initNodeErrorReporting, installProcessFatalHandlers } from '@nessie/error-reporting/node'
 import { CliExpectedError } from './expected-error.js'
 
-const reporter = initNodeErrorReporting({
-  dsn: process.env.NESSIE_CLI_SENTRY_DSN?.trim(),
-  component: 'cli',
-  surface: 'cli',
-})
-if (reporter.enabled) installProcessFatalHandlers({ component: 'cli', surface: 'cli', flushTimeoutMs: 1_500 })
+// A short-lived command should only load the reporting SDK when opted in.
+const reporting = async () => {
+  const dsn = process.env.NESSIE_CLI_SENTRY_DSN?.trim()
+  if (!dsn) return
+  const { initNodeErrorReporting, installProcessFatalHandlers } = await import('@nessie/error-reporting/node')
+  const reporter = initNodeErrorReporting({ dsn, component: 'cli', surface: 'cli' })
+  if (reporter.enabled) installProcessFatalHandlers({ component: 'cli', surface: 'cli', flushTimeoutMs: 1_500 })
+  return reporter
+}
+const reporter = await reporting()
 
 const printHelp = (commandHelp: string[]): void => {
   console.log([
+    'nessie cto --help    Inspect ticket work, message an agent and confirm pickup',
     'nessie local up [--docker|--no-docker] [--no-open]',
     'nessie local down',
     'nessie local status',
@@ -25,6 +29,12 @@ const printHelp = (commandHelp: string[]): void => {
 
 const main = async (): Promise<void> => {
   const [scope, ...rest] = process.argv.slice(2)
+
+  if (scope === 'cto') {
+    const { runCto } = await import('./cto/command.js')
+    await runCto(rest)
+    return
+  }
 
   if (scope === 'local') {
     const { runLocalCommand } = await import('./local.js')
@@ -51,7 +61,7 @@ const main = async (): Promise<void> => {
 await main().catch(async (error: unknown) => {
   console.error(error instanceof Error ? error.message : String(error))
   process.exitCode = 1
-  if (error instanceof CliExpectedError || !reporter.enabled) return
+  if (error instanceof CliExpectedError || !reporter?.enabled) return
 
   const captured = reporter.captureFault(error instanceof Error ? error : null, {
     component: 'cli',

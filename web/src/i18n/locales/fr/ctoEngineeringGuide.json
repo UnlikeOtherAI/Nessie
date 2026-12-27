@@ -9,6 +9,7 @@
   "where": {
     "title": "Où trouver chaque élément",
     "items": [
+      "En ligne de commande, vérifiez l’équipe et les tickets avant de confirmer le démarrage. <code>nessie cto --help</code> · <code>nessie cto context --json</code>",
       "<strong>Agent → Compétences</strong> : activez ou désactivez les 14 compétences d’ingénierie intégrées pour n’importe quel agent.",
       "<strong>Documents</strong> et <strong>Projet → Documents</strong> : publiez les manuels d’ingénierie <code>development.md</code> de votre équipe et ceux propres à chaque projet.",
       "<strong>Dev → Préférences de modèle</strong> : choisissez les modèles et niveaux d’effort par défaut pour coder et relire au sein de votre équipe.",

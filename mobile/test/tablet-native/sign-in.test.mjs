@@ -67,3 +67,32 @@ test('signing out ends the bearer and the credential of that account alone', asy
   assert.deepEqual(await slots(), [slot])
   assert.equal(await accounts((await second.json()).data.token), 200)
 })
+
+test('the installed Admin fixture serves Finance terms after sign-in', async t => {
+  const origin = await startFixture(t, { CLIENTS_NATIVE_FIXTURE: '0', ADMIN_NATIVE_FIXTURE: '1' })
+  const signIn = await signInWithCode(origin)
+  assert.equal(signIn.status, 200)
+  const { token } = (await signIn.json()).data
+  const terms = await fetch(origin + '/api/v1/finance/terms/status', {
+    headers: { authorization: 'Bearer ' + token },
+  })
+  assert.equal(terms.status, 200)
+  const { data } = await terms.json()
+  assert.equal(data.accepted, false)
+  assert.equal(data.document.version, data.currentVersion)
+})
+
+test('the combined Channels directory shows the same room as the individual read', async t => {
+  const origin = await startFixture(t, { ANDROID_CHANNELS_FIXTURE: '1' })
+  const { token } = (await (await signInWithCode(origin)).json()).data
+  const read = async path => {
+    const response = await fetch(origin + '/api/v1/messaging/channels' + path, {
+      headers: { authorization: 'Bearer ' + token },
+    })
+    assert.equal(response.status, 200)
+    return (await response.json()).data
+  }
+  const home = await read('/home')
+  assert.equal(home.channels[0].name, 'print-studio')
+  assert.deepEqual(home.channels, await read(''))
+})

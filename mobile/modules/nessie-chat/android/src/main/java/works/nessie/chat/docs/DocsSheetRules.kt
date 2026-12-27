@@ -64,6 +64,20 @@ internal object DocsSheetRules {
         maxOf(range.left, minOf(range.right, maxOf(1, columns))),
     )
 
+    /**
+     * What a copy takes. Empty cells a person selected are part of it, since pasting them empties what is there;
+     * a whole row or column ends where the sheet does.
+     */
+    fun copied(range: NessieSheetRange, rows: Int, columns: Int, usedRows: Int, usedColumns: Int): NessieSheetRange {
+        val whole = wire(range, rows, columns)
+        val inUse = used(range, usedRows, usedColumns)
+        return NessieSheetRange(
+            range.top, range.left,
+            if (whole.bottom == LAST_ROW) inUse.bottom else range.bottom,
+            if (whole.right == LAST_COLUMN) inUse.right else range.right,
+        )
+    }
+
     fun json(range: NessieSheetRange): JSONObject =
         JSONObject().put("r0", range.top).put("c0", range.left).put("r1", range.bottom).put("c1", range.right)
 

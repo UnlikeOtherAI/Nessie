@@ -38,7 +38,7 @@ enum MailComposeSheetPresenter {
 }
 
 /// Hosts native Inbox/Mail views inside `PhoneStackHost` (iPhone) and `PadColumns` (iPad).
-final class InboxScreenController: UIHostingController<AnyView> {
+final class InboxScreenController: StackPageController {
   private(set) var api: ChatAPI
   private(set) var path: String
   private(set) var inboxRoute: ChatPath.InboxRoute
@@ -196,7 +196,7 @@ final class InboxScreenController: UIHostingController<AnyView> {
     }
     rootView = AnyView(LocalizedChatRoot(
       palette: palette,
-      content: contentView.id(ObjectIdentifier(api)).modifier(AssistantToolbar(owner: api.owner))))
+      content: contentView.id(path).id(ObjectIdentifier(api)).modifier(AssistantToolbar(owner: api.owner))))
     api.authorizationFailed = { send("renew", "") }
   }
 }

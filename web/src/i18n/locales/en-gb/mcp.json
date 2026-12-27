@@ -396,7 +396,7 @@
         "financeWrite": "Prepare Finance records and save reporting settings, exports and invoice drafts. A person still imports statements and approves financial actions.",
         "mailRead": "Search and read live mail in mailboxes you approve or that the account access setting makes available.",
         "mailWrite": "Organising mail in those mailboxes, preparing drafts and acting on an email",
-        "mailSend": "Sending from those mailboxes, without asking each time. Each email can be undone for 15 seconds",
+        "mailSend": "Sending from those mailboxes, without asking each time. Clients channels require clients_send and send immediately without undo",
         "channelsRead": "Your unread summary, threads, channels and direct messages",
         "channelsWrite": "Marking conversations as read and posting messages as you",
         "approvalsRead": "Requests waiting for your decision in the team",
@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Mail",
-          "covers": "Connected mailboxes: search, read, organise, draft, send with undo, and file mail into Nessie. Attach local files or documents you can read in this team. For IMAP, send directly without saving a draft."
+          "covers": "Connected mailboxes: search, read, organise, draft, send with undo, and file mail into Nessie. Attach local files or documents you can read in this team. For IMAP, send directly without saving a draft. Upload files up to 10 MiB directly to Clients and Documents."
         },
         "channelsInbox": {
           "title": "Channels inbox",

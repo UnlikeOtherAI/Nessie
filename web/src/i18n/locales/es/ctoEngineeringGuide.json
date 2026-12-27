@@ -9,6 +9,7 @@
   "where": {
     "title": "Dónde vive cada parte",
     "items": [
+      "En la línea de comandos, revisa el equipo y las tareas antes de confirmar el inicio. <code>nessie cto --help</code> · <code>nessie cto context --json</code>",
       "<strong>Agente → Habilidades</strong>: activa o desactiva las 14 habilidades de ingeniería integradas para cualquier agente.",
       "<strong>Documentos</strong> y <strong>Proyecto → Documentos</strong>: publica los manuales de ingeniería <code>development.md</code> de todo el equipo y los específicos de cada proyecto.",
       "<strong>Dev → Preferencias de modelo</strong>: elige los modelos y niveles de esfuerzo predeterminados para programar y revisar en tu equipo.",

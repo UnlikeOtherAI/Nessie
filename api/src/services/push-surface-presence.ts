@@ -149,7 +149,7 @@ const resolveRecordableSurface = async (
 }
 
 /**
- * Record one browser/WebView's current foreground destination. Rows are keyed
+ * Record one browser's or phone app's current foreground destination. Rows are keyed
  * by a session-local client id, so an iPhone and iPad can independently report
  * their pages and either one can suppress the matching notification. Session
  * locking makes a revoked session's stale access token unable to recreate the

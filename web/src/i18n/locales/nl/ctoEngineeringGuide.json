@@ -9,6 +9,7 @@
   "where": {
     "title": "Waar elk onderdeel staat",
     "items": [
+      "Controleer op de opdrachtregel het team en de tickets voordat je de start bevestigt. <code>nessie cto --help</code> · <code>nessie cto context --json</code>",
       "<strong>Agent → Vaardigheden</strong>: zet de 14 ingebouwde engineering-vaardigheden aan of uit voor elke agent.",
       "<strong>Documenten</strong> en <strong>Project → Documenten</strong>: publiceer je team- en projectspecifieke <code>development.md</code>-draaiboeken.",
       "<strong>Dev → Modelvoorkeuren</strong>: kies standaardmodellen en inspanningsniveaus voor coding en review voor je team.",

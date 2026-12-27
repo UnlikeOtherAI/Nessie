@@ -58,9 +58,20 @@ internal data class DocsSheetFind(
 
 private const val FOUND_LIMIT = "200"
 
+/** The sheet the results on the screen depend on, or null when the whole workbook was searched. */
+internal val DocsSheetSession.searchedSheet: Int?
+    get() = sheet.takeUnless { find.query.scope == DocsSheetScope.Workbook }
+
+/** Another sheet's results are not to be stepped through, or replaced, while this one is read. */
+internal fun DocsSheetSession.forgetOtherSheets() {
+    val open = searchedSheet ?: return
+    if (find.matches.any { it.sheet != open }) find = find.copy(matches = emptyList(), place = null, result = null)
+}
+
 internal suspend fun DocsSheetSession.search() {
     if (!find.isOpen) return
     val asked = find.query
+    val open = searchedSheet
     if (asked.words.isEmpty()) {
         find = find.copy(matches = emptyList(), place = null, isInvalid = false)
         return
@@ -70,13 +81,13 @@ internal suspend fun DocsSheetSession.search() {
         val found = read(
             docsQuery(
                 path.base + "find", "q" to asked.words, "limit" to FOUND_LIMIT,
-                "sheet" to if (asked.scope == DocsSheetScope.Workbook) "" else sheet.toString(),
+                "sheet" to open?.toString().orEmpty(),
                 "a1" to if (asked.scope == DocsSheetScope.Range) (asked.range ?: selection).name else "",
                 "matchCase" to flag(asked.matchCase), "wholeCell" to flag(asked.wholeCell),
                 "regex" to flag(asked.isPattern), "inFormulas" to flag(asked.inFormulas),
             ),
         )
-        if (asked != find.query) return
+        if (asked != find.query || open != searchedSheet) return
         val matches = found.rows("matches").map {
             DocsSheetMatch(it.optInt("sheet"), NessieSheetCell(it.optInt("row"), it.optInt("column")))
         }
@@ -86,7 +97,7 @@ internal suspend fun DocsSheetSession.search() {
     } catch (error: CancellationException) {
         throw error
     } catch (error: Exception) {
-        if (asked != find.query) return
+        if (asked != find.query || open != searchedSheet) return
         val isInvalid = asked.isPattern && error.refusalStatus == 400
         find = find.copy(matches = emptyList(), place = null, isInvalid = isInvalid)
         if (!isInvalid) refusal = page.sheets("needsConnection")
@@ -139,7 +150,8 @@ internal fun DocsSheetFindBar(sheet: DocsSheetSession) {
     val session = sheet.page
     val find = sheet.find
     val found = find.matches.isNotEmpty()
-    LaunchedEffect(find.query) {
+    LaunchedEffect(find.query, sheet.searchedSheet) {
+        sheet.forgetOtherSheets()
         delay(200)
         sheet.search()
     }

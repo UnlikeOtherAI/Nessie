@@ -20,7 +20,7 @@ struct AdminComputerDrafts: View {
         }
       } else {
         AdminComputerNote(adminText("executors.drafts.description"))
-        if let error = actions.error { NessieNotice(error, tone: .danger) }
+        if let error = actions.error { NessieNotice(error, tone: .danger).nessiePageMargin() }
         AdminComputerLoad(
           id: "drafts:\(actions.revision)", failure: adminText("executors.drafts.loadFailed"), load: read
         ) { data in
@@ -103,7 +103,7 @@ struct AdminComputerPromotionReview: View {
         ]))
         NessieCodeBlock(promotion["manifestDigest"].text).nessiePageMargin()
         if token.isEmpty {
-          NessieNotice(adminText("executors.review.missingPromotion"), tone: .danger)
+          NessieNotice(adminText("executors.review.missingPromotion"), tone: .danger).nessiePageMargin()
         } else {
           confirmation(promotion["verificationMethod"].text)
         }
@@ -112,7 +112,7 @@ struct AdminComputerPromotionReview: View {
   }
 
   @ViewBuilder private func confirmation(_ method: String) -> some View {
-    if !error.isEmpty { NessieNotice(error, tone: .danger) }
+    if !error.isEmpty { NessieNotice(error, tone: .danger).nessiePageMargin() }
     switch method {
     case "password":
       NessieFormField(adminText("executors.review.currentPassword")) {
@@ -128,7 +128,7 @@ struct AdminComputerPromotionReview: View {
       AdminComputerNote(adminText("executors.review.verifyDescription"))
       AdminComputerButton(title: adminText("executors.review.sendCode"), busy: busy) { Task { await send() } }
     default:
-      NessieNotice(adminText("executors.review.verificationUnsupported"), tone: .danger)
+      NessieNotice(adminText("executors.review.verificationUnsupported"), tone: .danger).nessiePageMargin()
     }
     AdminComputerButton(title: adminText("executors.review.reject"), variant: .secondary) {
       Task { await decide("/reject", ["confirmationToken": token]) }

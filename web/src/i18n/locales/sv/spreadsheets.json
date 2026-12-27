@@ -52,7 +52,8 @@
         "<strong>Filter.</strong> <strong>Filter</strong> lägger till ett filter på varje kolumn. Filtrera efter de värden du markerar, eller efter ett villkor som <strong>Större än</strong> eller <strong>Text innehåller</strong>. Raden ovanför rutnätet visar filtren som används; <strong>Rensa alla</strong> tar bort dem. När värden ändras, <strong>Använd igen</strong> kontrollerar raderna mot filtren på nytt. Välj ett område med rubrikraden för det första filtret eller välj en enda cell för att använda hela bladet.",
         "<strong>Sök och ersätt.</strong> Sök i det här bladet, alla blad eller ett område, med alternativ för skiftlägeskänslighet, hela celler, sökning i formler eller reguljära uttryck.",
         "<strong>Helskärm.</strong> Låter rutnätet fylla fönstret.",
-        "<strong>På telefon eller surfplatta.</strong> I apparna trycker du på en cell för att markera den och en gång till för att redigera den. Dra i de runda handtagen för att markera ett område, eller tryck på en rubrik för en hel rad eller kolumn. När du skriver en formel infogar ett tryck på en cell dess adress. Du ändrar en kolumns bredd genom att markera kolumnen och dra i handtaget på dess rubrik."
+        "<strong>På telefon eller surfplatta.</strong> I apparna trycker du på en cell för att markera den och en gång till för att redigera den. Dra i de runda handtagen för att markera ett område, eller tryck på en rubrik för en hel rad eller kolumn. När du skriver en formel infogar ett tryck på en cell dess adress. Du ändrar en kolumns bredd genom att markera kolumnen och dra i handtaget på dess rubrik.",
+        "När du klistrar in ett område i mobilappen rensar tomma celler innehållet i motsvarande målceller. Om du bara söker i ett blad fortsätter sökningen i nästa blad du öppnar."
       ]
     },
     "formulas": {

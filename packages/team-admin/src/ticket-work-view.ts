@@ -229,6 +229,7 @@ export const loadTaskTicketWork = async (
       lastWakeReason: true,
       queuePosition: true,
       startedAt: true,
+      startedByEventId: true,
       startedBy: { select: { id: true } },
       stateReason: true,
       status: true,
@@ -314,6 +315,8 @@ export const loadTaskTicketWork = async (
     status: TicketWorkStatusSchema.parse(row.status),
     stateReason: nullableReason(TicketWorkStateReasonSchema, row.stateReason),
     startedAt: row.startedAt.toISOString(),
+    ...(viewerCanEditBoard && row.startedBy?.id === input.viewerUserId && row.startedByEventId
+      ? { startedByEventId: row.startedByEventId } : {}),
     startedByName: row.startedBy ? startedNames.get(row.startedBy.id) ?? null : null,
     endedAt: row.endedAt?.toISOString() ?? null,
     lastWakeAt: row.lastWakeAt?.toISOString() ?? null,

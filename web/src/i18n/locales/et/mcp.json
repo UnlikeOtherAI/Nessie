@@ -396,7 +396,7 @@
         "financeWrite": "Koonda finantskanded ning salvesta aruandlusseaded, eksportimised ja arveparandused. Inimene impordib siiski väljavõtted heaks kiidab finantstegevused.",
         "mailRead": "Otsi ja loe otsepostkiri postkastides, mille heaks kiidad või mille kontoseadistus muudab kättesaadavaks.",
         "mailWrite": "Posti korrastamine neis postkastides, mustandid ja toimingud e-kirjaga",
-        "mailSend": "Saatmine neist postkastidest iga kord küsimata. Iga kirja saab 15 sekundi jooksul tagasi võtta",
+        "mailSend": "Saatmine neist postkastidest iga kord küsimata. Kliendikanalid vajavad õigust clients_send ja saadavad kohe ilma tagasivõtmise võimaluseta",
         "channelsRead": "Lugemata ülevaade, lõimed, kanalid ja otsesõnumid",
         "channelsWrite": "Vestluste loetuks märkimine ja sõnumite postitamine sinu nimel",
         "approvalsRead": "Meeskonnas sinu otsust ootavad taotlused",
@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Post",
-          "covers": "Ühendatud postkastid: otsing, lugemine, korrastamine, mustandid, saatmine tagasivõtmisega ning kirjade salvestamine Nessie'sse. Lisa kohalikud failid või dokumendid, mida saad selles tiimis lugeda. IMAP-i puhul saada otse ilma mustandit salvestamata."
+          "covers": "Ühendatud postkastid: otsing, lugemine, korrastamine, mustandid, saatmine tagasivõtmisega ning kirjade salvestamine Nessie'sse. Lisa kohalikud failid või dokumendid, mida saad selles tiimis lugeda. IMAP-i puhul saada otse ilma mustandit salvestamata. Laadige kuni 10 MiB faile otse jaotistesse Kliendid ja Dokumendid."
         },
         "channelsInbox": {
           "title": "Kanalite postkast",

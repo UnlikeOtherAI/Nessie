@@ -10,6 +10,8 @@ test('each way to name a web engine is found, with its line', () => {
     ['let page = WKWebView(frame: .zero)', 'WKWebView'],
     ['import WebKit', 'import WebKit'],
     ['#import <WebKit/WebKit.h>', '<WebKit/'],
+    ['#import "WebKit/WebKit.h"', '"WebKit/WebKit.h"'],
+    ['@import WebKit;', 'import WebKit'],
     ["s.frameworks = 'WebKit'", "'WebKit'"],
     ['let old = UIWebView()', 'UIWebView'],
     ['import android.webkit.WebView', 'android.webkit'],
@@ -53,6 +55,16 @@ test('a manifest or a patch that brings one back fails', () => {
     'pnpm-workspace.yaml':
       'patchedDependencies:\n  react-native-webview@13.16.0: mobile/patches/web.patch\n  a@1: a.patch',
   }), ['pnpm-workspace.yaml patches a web engine: react-native-webview@13.16.0: mobile/patches/web.patch'])
+})
+
+test('a library that brings a web view along fails, and so does a shared package that names one', () => {
+  assert.deepEqual(problems({
+    'pnpm-lock.yaml': "packages:\n\n  react-native-webview@13.16.0:\n    resolution: {integrity: x}\n",
+  }), ['pnpm-lock.yaml installs react-native-webview. Find who brings it with pnpm why -r.'])
+  assert.deepEqual(problems({ 'pnpm-lock.yaml': "  a@1:\n    react-native-webview: '*'\n" }), [])
+  assert.deepEqual(problems({ 'packages/screen-bar/src/page.ts': "import 'react-native-webview'" }), [
+    'packages/screen-bar/src/page.ts:1 names react-native-webview.',
+  ])
 })
 
 test('the web views Expo brings along stay out of the app', () => {

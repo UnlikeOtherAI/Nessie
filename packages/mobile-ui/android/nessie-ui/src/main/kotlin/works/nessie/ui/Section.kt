@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,6 +41,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
+import androidx.compose.ui.unit.offset
 import kotlinx.coroutines.launch
 
 /**
@@ -110,7 +112,7 @@ enum class NessieSectionStyle { Grouped, Plain }
 
 /**
  * Internal: stacks its children with a hairline between each two, inset at the leading edge.
- * A child that draws nothing takes no hairline.
+ * A child that draws nothing takes no hairline, and a control on its own gets the room of a row.
  */
 @Composable
 internal fun DividedColumn(
@@ -121,6 +123,7 @@ internal fun DividedColumn(
     content: @Composable () -> Unit,
 ) {
     val breaks = remember { mutableStateOf(IntArray(0)) }
+    val side = look.margin
     Layout(
         content = content,
         modifier = modifier.drawBehind {
@@ -135,7 +138,15 @@ internal fun DividedColumn(
     ) { measurables, constraints ->
         val hairline = NessieSize.borderWidth.roundToPx()
         val loose = constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity)
-        val placeables = measurables.map { it.measure(loose) }
+        val free = loose.copy(minWidth = 0)
+        val margin = side.roundToPx()
+        val room = measurables.map { it.nessieMargin?.section?.roundToPx() }
+        val sides = measurables.mapIndexed { index, part ->
+            if (room[index] != null && part.nessieMargin?.sides == true) margin else 0
+        }
+        val placeables = measurables.mapIndexed { index, part ->
+            part.measure(if (sides[index] == 0) loose else free.offset(horizontal = -2 * margin))
+        }
         val tops = IntArray(placeables.size)
         val lines = ArrayList<Int>()
         var height = 0
@@ -144,14 +155,19 @@ internal fun DividedColumn(
                 lines.add(height)
                 height += hairline
             }
-            tops[index] = height
-            height += placeable.height
+            val above = if (placeable.height > 0) room[index] ?: 0 else 0
+            tops[index] = height + above
+            height += placeable.height + 2 * above
         }
         val found = lines.toIntArray()
         if (!found.contentEquals(breaks.value)) breaks.value = found
-        val width = placeables.maxOfOrNull { it.width } ?: 0
+        val width = placeables.indices.maxOfOrNull { index ->
+            placeables[index].width + 2 * sides[index]
+        } ?: 0
         layout(constraints.constrainWidth(width), constraints.constrainHeight(height)) {
-            placeables.forEachIndexed { index, placeable -> placeable.placeRelative(0, tops[index]) }
+            placeables.forEachIndexed { index, placeable ->
+                placeable.placeRelative(sides[index], tops[index])
+            }
         }
     }
 }
@@ -172,6 +188,7 @@ fun NessieSection(
     // On a card of its own; otherwise on the page.
     val grouped = style == NessieSectionStyle.Grouped && !look.isOpen
     val raised = grouped && LocalNessieScreenSurface.current == NessieScreenSurface.Plain
+    val fill = if (raised) palette.surfaceRaised else palette.surface
     val margin = look.margin
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(NessieSpace.s4)) {
         if (title != null) NessieSectionHeader(title)
@@ -180,12 +197,13 @@ fun NessieSection(
                 .padding(horizontal = if (grouped) NessieSpace.s16 else NessieSpace.s0)
                 .fillMaxWidth()
                 .clip(if (grouped) RoundedCornerShape(look.cardRadius) else RectangleShape)
-                .background(if (raised) palette.surfaceRaised else palette.surface),
+                .background(fill),
             inset = margin,
             insetEnd = if (look.isOpen) margin else NessieSpace.s0,
             color = palette.divider,
-            content = content,
-        )
+        ) {
+            CompositionLocalProvider(LocalNessieRowFill provides fill, content = content)
+        }
         if (footer != null) {
             NessieText(
                 footer,

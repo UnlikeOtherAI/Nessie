@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useRef } from 'react'
 import { ScrollView, View } from 'react-native'
 import { NessieIconButton } from '../actions/NessieButton'
 import { NessieMenuPopover, useAnchor } from '../actions/NessieMenu'
@@ -127,10 +128,25 @@ export function NessieTabStrip<Value extends string | number>(props: {
   tabs: NessieTab<Value>[]
 }) {
   const palette = useNessiePalette()
+  const strip = useRef<ScrollView>(null)
+  const width = useRef(0)
+  const middles = useRef(new Map<Value, number>())
+  // Brings the chosen tab into view whole, with the ones beside it.
+  const reveal = useCallback((value: Value, animated: boolean) => {
+    const middle = middles.current.get(value)
+    if (middle === undefined || !width.current) return
+    strip.current?.scrollTo({ x: Math.max(0, middle - width.current / 2), animated })
+  }, [])
+  useEffect(() => reveal(props.value, true), [props.value, reveal])
   return (
     <View>
       <ScrollView
+        ref={strip}
         horizontal
+        onLayout={(event) => {
+          width.current = event.nativeEvent.layout.width
+          reveal(props.value, false)
+        }}
         showsHorizontalScrollIndicator={false}
         accessibilityRole="tablist"
         contentContainerStyle={{ gap: space.s20, paddingHorizontal: space.s16 }}
@@ -142,6 +158,10 @@ export function NessieTabStrip<Value extends string | number>(props: {
               key={String(tab.value)}
               feedback="fade"
               onPress={() => props.onChange(tab.value)}
+              onLayout={({ nativeEvent: { layout } }) => {
+                middles.current.set(tab.value, layout.x + layout.width / 2)
+                if (selected) reveal(tab.value, false)
+              }}
               accessibilityRole="tab"
               accessibilityState={{ selected }}
               style={{

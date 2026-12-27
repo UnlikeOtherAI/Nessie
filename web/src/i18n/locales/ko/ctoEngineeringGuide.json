@@ -9,6 +9,7 @@
   "where": {
     "title": "각 기능이 있는 위치",
     "items": [
+      "명령줄에서 시작을 확정하기 전에 팀과 티켓을 확인하세요. <code>nessie cto --help</code> · <code>nessie cto context --json</code>",
       "<strong>에이전트 → 스킬</strong>: 어떤 에이전트에서든 기본 제공되는 14개 엔지니어링 스킬을 켜거나 끕니다.",
       "<strong>문서</strong> 및 <strong>프로젝트 → 문서</strong>: 팀 전체 및 프로젝트별 <code>development.md</code> 엔지니어링 플레이북을 게시합니다.",
       "<strong>Dev → 모델 기본 설정</strong>: 팀의 기본 코딩·리뷰 모델과 사고 수준을 선택합니다.",

@@ -56,7 +56,6 @@ struct TicketAttachmentsSection: View {
   var body: some View {
     VStack(alignment: .leading, spacing: NessieSpace.s8) {
       NessieSectionHeader(ticketsText("attachments.title"))
-        .padding(.horizontal, NessieSpace.s16)
       if store.attachments == nil {
         NessieSection {
           if store.readFailed("attachments") {
@@ -72,7 +71,6 @@ struct TicketAttachmentsSection: View {
         controls
       }
     }
-    .padding(.horizontal, NessieSpace.s16)
     .fileImporter(isPresented: $choosing, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
       Task { await upload(result) }
     }
@@ -108,11 +106,13 @@ struct TicketAttachmentsSection: View {
         icon: ticketsFileIcon(file["mime"].text, file["filename"].text),
         action: { open(file) }, onRemove: editable ? { removing = file; store.removalReason = "" } : nil
       )
+      .nessiePageMargin()
     }
     ForEach(removed, id: \.id) { file in
       NessieAttachmentPill(
         name: ticketsText("attachments.removed") + " · " + file["filename"].text, detail: removal(file["removed"]),
         icon: ticketsFileIcon(file["mime"].text, file["filename"].text), action: { open(file) })
+        .nessiePageMargin()
     }
   }
 

@@ -66,17 +66,11 @@ internal fun NewsletterSetup(
         }
     }
 
-    if (draft) {
-        for ((field, labelKey, limit) in listOf(Triple("name", "new.name", 120), Triple("fromName", "setup.senderName", 100),
-            Triple("subject", "setup.subjectLine", 200), Triple("previewText", "setup.previewText", 200))) {
-            key(field) { NewsletterSavedField(session, labelKey, data.text(field), limit, actions) { patch(field, it) } }
-        }
-    } else {
-        NessieValueRow(label("setup.senderName"), data.text("fromName"))
-        NessieValueRow(label("setup.subjectLine"), data.text("subject"))
-        if (data.text("previewText").isNotBlank()) NessieValueRow(label("setup.previewText"), data.text("previewText"))
-        NessieValueRow(label("setup.sender"), sender.text("address").ifEmpty { label("setup.chooseSender") })
+    @Composable fun Field(name: String, title: String, limit: Int, group: String? = null) = key(name) {
+        NewsletterSavedField(session, title, data.text(name), limit, actions, group) { patch(name, it) }
     }
+
+    if (draft) Field("name", "new.name", 120)
     if (resend) {
         PageNote(label("setup.isResend"))
         val again = data.obj("resend")
@@ -100,6 +94,18 @@ internal fun NewsletterSetup(
                 it.text("connectionId") to clientsSenderLabel(it)
             }) { patch("senderConnectionId", it.ifEmpty { null }) }
         if (options.rows("senders").isEmpty()) NewsletterSenderLink(session)
+    }
+    if (draft) {
+        Field("fromName", "setup.senderName", 100, group = "setup.sender")
+        Field("subject", "setup.subjectLine", 200)
+        Field("previewText", "setup.previewText", 200)
+    } else {
+        NessieValueRow(label("setup.sender"), sender.text("address").ifEmpty { label("setup.chooseSender") })
+        NessieValueRow(label("setup.sender") + " · " + label("setup.senderName"), data.text("fromName"))
+        NessieValueRow(label("setup.subjectLine"), data.text("subject"))
+        if (data.text("previewText").isNotBlank()) NessieValueRow(label("setup.previewText"), data.text("previewText"))
+    }
+    if (options != null) {
         val agents = options.rows("agents").clientMarketingOptions()
         val settings = options.obj("settings")
         val inherited = settings.followUpFor(data, "")

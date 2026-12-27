@@ -1,6 +1,6 @@
 # Mobile app — push, TestFlight, Android
 
-> [Running the Native Apps](overview.md). No web engine (`pnpm lint:no-web-engine`), except Kelpie (`mobile/modules/nessie-kelpie`, agent browser only).
+> [Running the Native Apps](overview.md). No web page and no web engine of its own (`pnpm lint:no-web-engine`), except Kelpie (`mobile/modules/nessie-kelpie`, agent browser only). Two libraries still link the system's: `expo-constants` has a user-agent helper nothing calls, and React Native reads Android's `CookieManager` for its sockets and requests. Neither shows a page.
 
 ## Architecture & runtime invariants
 
@@ -9,7 +9,7 @@
 - **Launch:** native icon on `#07152C` → cached Channels menu/theme/tab order (no creds/bodies; iOS `ChannelsHomeCache.swift`) while restoring session; sign-out clears.
 - **Origin (`ADMIN_URL`, `mobile/src/app-variant.ts`):** `dev` → `DEV_ADMIN_ORIGIN` (`mobile/src/lib/variant-identity.ts`, Mac LAN IP, Vite proxies `/api`); `prod` → `https://app.nessie.works` (or family). Overrides: `EXPO_PUBLIC_ADMIN_URL`, `EXPO_PUBLIC_CHAT_API_ORIGIN`.
 - **Tabs:** iPhone 4 + More; Android ≤5 (`NessieTabBar`, More at slot 5); iPad sidebar; unfolded iPhone Duo side rail.
-- **Downloads:** native uses OS; Admin uses [file-export](../navigation/native-shell.md#file-export) (≤64 MiB; Android picker; iOS share sheet/Save to Files).
+- **Downloads:** the system's own save and share sheets.
 - **External links:** Meet, Teams, `EXPO_PUBLIC_JITSI_DOMAIN` (default `meet.jit.si`; match `NESSIE_JITSI_DOMAIN`) → OS; other sites → system/in-app browser.
 - **Auth/consent:** `nessie://auth/callback` / `nessie-family://auth/callback` (cancel restores buttons). Refresh cred in Keychain / Keystore (`mobile/modules/nessie-session`). Team switch replaces session server-side (browser only for new account/re-proof). Consent return triggers re-read (not proof).
 - **One-off login code:** code or `{url,token}` JSON (30-min TTL, single-use, invalidated by Renew; [debug-login.md](../standards/debug-login.md)).
@@ -85,7 +85,7 @@ Swap IDs to accessible records; verify cold (terminated + banner) and warm (othe
 
 - **Ownership:** Crashlytics = native crashes (iOS/Android); Sentry = JS faults only (Sentry native handlers disabled). Release = `appId + version + buildNumber`; env = Expo build mode.
 - **Config:**
-  - `EXPO_PUBLIC_SENTRY_DSN` (bundle-time; EAS plaintext env: `production`→`production`, `preview`→`device`; direct APK uses Actions secret; unset = off; [Expo env vars](https://docs.expo.dev/eas/environment-variables/usage/)). Admin controllers share project.
+  - `EXPO_PUBLIC_SENTRY_DSN` (bundle-time; EAS plaintext env: `production`→`production`, `preview`→`device`; direct APK uses Actions secret; unset = off; [Expo env vars](https://docs.expo.dev/eas/environment-variables/usage/)). Every screen shares one project.
   - `SENTRY_ORG`/`SENTRY_PROJECT` (Metro/plugin); uploads off without `SENTRY_AUTH_TOKEN`. Verify JS maps in Sentry, dSYM/mapping in Crashlytics.
   - iOS plist: `com.unlikeotherai.nessie` in `nessie-509313`; local `mobile/GoogleService-Info.plist` (gitignored); EAS **file** var `NESSIE_IOS_GOOGLE_SERVICES_PLIST` (`production`/`preview`; `mobile/app.config.js`).
   - Keep `with-firebase-cocoapods` (RN Firebase 26 defaults to SPM, incompatible w/ static Expo pods; raises pod targets to iOS 17.0 for Xcode 27).
@@ -123,7 +123,7 @@ See [publishing-apple-testflight.md](../publishing-apple-testflight.md).
 
 ## Android
 
-- Package `com.unlikeotherai.nessie` (not on Play yet; repo link: `https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/releases/latest/download/Nessie-Android.apk`).
+- Package `com.unlikeotherai.nessie` (Play: internal testing only; repo link: `https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/releases/latest/download/Nessie-Android.apk`).
 - **Env (keystore outside repo; place `mobile/google-services.json`):** `NESSIE_ANDROID_KEYSTORE_PATH`, `NESSIE_ANDROID_KEYSTORE_PASSWORD`, `NESSIE_ANDROID_KEY_ALIAS`, `NESSIE_ANDROID_KEY_PASSWORD`, `EXPO_PUBLIC_ADMIN_URL=https://app.nessie.works`, `EXPO_PUBLIC_RELEASE_CHANNEL=direct` (Play: `store`).
 
 ```sh
@@ -132,7 +132,16 @@ adb install -r mobile/android/app/build/outputs/apk/release/app-release.apk
 adb shell monkey -p com.unlikeotherai.nessie 1
 ```
 
-- Prebuild + `assembleRelease` (CI verifies cert, emulator-tests, publishes `Nessie-Android.apk` on tagged GitHub Release). Future Play `.aab`: `pnpm --dir mobile build:play:android` (separate upload key; match direct APK cert in Play App Signing).
+- Prebuild + `assembleRelease` (CI verifies cert, emulator-tests, publishes `Nessie-Android.apk` on tagged GitHub Release). Play bundle: below.
+
+### Google Play
+
+Raise `expo.android.versionCode` in `mobile/app.json` and commit it. Then:
+
+1. Build the bundle on the fleet: `bella submit mobile-android-play-bundle --env NESSIE_GOOGLE_SERVICES_BASE64=… --env EXPO_PUBLIC_SENTRY_DSN=…`. It is signed with a key made for that one build. On a machine that holds the upload key, `pnpm --dir mobile build:play:android` builds it signed.
+2. `node mobile/scripts/release-play.mjs <bundle.aab>` signs it with the upload key and puts it on internal testing. It needs the four `NESSIE_ANDROID_*` variables of the **upload** key (not the direct APK's key, which stays the app signing key in Play) and `NESSIE_PLAY_SERVICE_ACCOUNT`. Signed on another machine that keeps the key, the bundle is sent as it is: then leave the four variables out. Take the build's own signature (`META-INF/THROWAWA.*` and `MANIFEST.MF`) out before you sign there: Play refuses a bundle with two.
+
+Nobody signs in to Play Console. The service account may release Nessie to testing tracks only, and has no key: `gcloud` makes it a token of 15 minutes, for a person with the Service Account Token Creator role on it. The testers get the release at once. `release-play.mjs <bundle.aab> internal draft` leaves it for somebody to roll out in Play Console.
 
 ## Connection recovery
 

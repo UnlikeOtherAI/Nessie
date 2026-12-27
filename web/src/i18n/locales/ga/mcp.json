@@ -396,7 +396,7 @@
         "financeWrite": "Ullmhaigh taifid Airgeadais agus sábháil socruithe tuairiscithe, onnmhairtí agus dréachtaí sonrasc. Fósain duine a onnmhairíonn ráitis agus a fheicheann gníomhartha airgeadais.",
         "mailRead": "Cuardaigh agus léam ríomhphoist bheo i mboscaí poist a cheadaí tú nó a bhíonn ar fáil ag an socrú rochtana cuntais.",
         "mailWrite": "Post sna boscaí sin a eagrú, dréachtaí a ullmhú agus gníomhú ar ríomhphost",
-        "mailSend": "Seoladh ó na boscaí sin gan fiafraí gach uair. Is féidir gach ríomhphost a chealú ar feadh 15 soicind",
+        "mailSend": "Seoladh ó na boscaí sin gan fiafraí gach uair. Teastaíonn clients_send ó chainéil Chliaint agus seolann siad láithreach gan rogha cealaithe",
         "channelsRead": "Do achoimre neamhléite, snáitheanna, cainéil agus teachtaireachtaí díreacha",
         "channelsWrite": "Comhráite a mharcáil léite agus teachtaireachtaí a phostáil i d’ainm",
         "approvalsRead": "Iarrataí ag fanacht le do chinneadh san fhoireann",
@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Post",
-          "covers": "Boscaí poist nasctha: cuardach, léamh, eagrú, dréacht, seoladh le cúlghairm, agus comhad a chur i Nessie. Ceangail comhaid áitiúla nó cáipéisí atá cead agat a léamh san fhoireann seo. Le IMAP, seol go díreach gan dréacht a shábháil."
+          "covers": "Boscaí poist nasctha: cuardach, léamh, eagrú, dréacht, seoladh le cúlghairm, agus comhad a chur i Nessie. Ceangail comhaid áitiúla nó cáipéisí atá cead agat a léamh san fhoireann seo. Le IMAP, seol go díreach gan dréacht a shábháil. Uaslódáil comhaid suas le 10 MiB go díreach chuig Cliaint agus Doiciméid."
         },
         "channelsInbox": {
           "title": "Bosca isteach na gcainéal",

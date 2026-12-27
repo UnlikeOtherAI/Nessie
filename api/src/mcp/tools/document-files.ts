@@ -12,11 +12,12 @@ import { writeKnowledgeFileVersion } from '../../services/knowledge-file-version
 import { createKnowledgePackageFromArchive, KnowledgePackageImportError } from '../../services/knowledge-package-create.js'
 import { resolveKnowledgeSpaceWrite } from '../../services/knowledge-space-write.js'
 import { clientsCall } from '../clients-runtime.js'
+import { binaryFields, stageBinary } from '../mail-upload.js'
 import { requireScope } from '../scopes.js'
-import type { McpToolDefinition } from '../tool-context.js'
+import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 import { openMcpDocument, openMcpEditableDocument } from './document-access.js'
 import { locateHtmlLiteral } from './document-html-literal.js'
-import { MCP_ATTACHMENT_MAX_BYTES } from './task-activity.js'
+import { MCP_ATTACHMENT_MAX_BYTES } from '../upload-limit.js'
 
 const draftRevision = z.number().int().nonnegative()
 const literal = z.string().max(12000).refine(value => Buffer.byteLength(value) <= 12000
@@ -24,11 +25,100 @@ const literal = z.string().max(12000).refine(value => Buffer.byteLength(value) <
 const base64 = z.string().max(Math.ceil(MCP_ATTACHMENT_MAX_BYTES / 3) * 4)
   .regex(/^[A-Za-z0-9+/]*={0,2}$/).refine(value => value.length % 4 === 0)
 
+export const createDocumentUpload = async (
+  context: Pick<McpToolContext, 'actorContext' | 'prisma' | 'knowledge' | 'fileService' | 'checkPolicy'
+    | 'auditRequest' | 'beginUpload'>, input: Record<string, unknown>, uploaded?: Buffer,
+) => {
+  const { actorContext: actor, prisma, knowledge, fileService } = context
+  if (!knowledge || !fileService) return { code: 'STORAGE_UNAVAILABLE', error: 'Document storage is unavailable.' }
+  const decision = await context.checkPolicy(prisma, actor, 'knowledge_page', 'create')
+  if (!decision.allowed) {
+    return { code: 'POLICY_DENIED', error: `Knowledge base access denied: ${decision.reasonCode}` }
+  }
+  const { provider } = knowledge
+  const viewer = await knowledge.buildViewer(actor)
+  const destination = await resolveKnowledgeSpaceWrite(provider, actor.tenant.organizationId,
+    input.spaceId as string, viewer)
+  if (destination.kind === 'missing') return { code: 'KNOWLEDGE_SPACE_NOT_FOUND', error: 'Space not found.' }
+  if (destination.kind === 'denied') {
+    return { code: 'WRITE_NOT_PERMITTED', error: 'You cannot write to this space.' }
+  }
+  const filename = input.filename as string
+  const parentPageId = input.parentPageId as string | undefined
+  const archiveMode = input.archiveMode ?? 'keep'
+  if (archiveMode === 'extract' && !/\.zip$/iu.test(filename)) {
+    return { code: 'VALIDATION_ERROR', error: 'Extract mode requires a .zip filename.' }
+  }
+  if (archiveMode === 'wireframe' && !/\.wf\.zip$/iu.test(filename)) {
+    return { code: 'VALIDATION_ERROR', error: 'Wireframe mode requires a .wf.zip filename.' }
+  }
+  if (!uploaded && input.sizeBytes !== undefined) {
+    if (archiveMode === 'wireframe' && Number(input.sizeBytes) > PACKAGE_ZIP_MAX_BYTES) {
+      return { code: 'FILE_TOO_LARGE', error: 'Wireframe packages are limited to 8 MiB.' }
+    }
+    return stageBinary(context, input, { kind: 'documents', spaceId: input.spaceId as string,
+      ...(parentPageId ? { parentPageId } : {}), archiveMode: archiveMode as 'keep' | 'extract' | 'wireframe' })
+  }
+  const content = input.contentBase64
+  const bytes = uploaded ?? (typeof content === 'string' ? Buffer.from(content, 'base64') : null)
+  if (!bytes || (!uploaded && (bytes.toString('base64') !== content || input.sha256 !== undefined))) {
+    return { code: 'VALIDATION_ERROR', error: 'Supply sizeBytes for PUT or canonical contentBase64.' }
+  }
+  if (bytes.length > MCP_ATTACHMENT_MAX_BYTES) {
+    return { code: 'FILE_TOO_LARGE', error: 'Files sent through MCP are limited to 10 MiB.' }
+  }
+  if (archiveMode === 'wireframe' && bytes.length > PACKAGE_ZIP_MAX_BYTES) {
+    return { code: 'FILE_TOO_LARGE', error: 'Wireframe packages are limited to 8 MiB.' }
+  }
+  const space = destination.space
+  return clientsCall(async () => {
+    try {
+      if (archiveMode === 'wireframe') {
+        const page = await createKnowledgePackageFromArchive({ prisma, provider }, {
+          actor, space, parentPageId: parentPageId ?? null, filename, bytes, auditRequest: context.auditRequest,
+        })
+        return { pageId: page.id, spaceId: page.spaceId, parentPageId: page.parentPageId, title: page.title,
+          versionId: page.latestVersion?.id ?? null, attachmentId: null, kind: page.kind, revision: page.revision }
+      }
+      const outcome = await createKnowledgeFilePage({ prisma, provider, fileService }, {
+        actor, space, filename, mime: archiveMode === 'extract' ? 'application/zip' : input.mime as string,
+        body: Object.assign(Readable.from([bytes]), { truncated: false }),
+        parentPageId, auditRequest: context.auditRequest,
+      })
+      if (outcome.kind === 'truncated') return { code: 'FILE_TOO_LARGE', error: 'File exceeds the upload limit.' }
+      const page = outcome.row
+      const receipt = { pageId: page.id, spaceId: page.spaceId, parentPageId: page.parentPageId,
+        title: page.title, versionId: page.latestVersion?.id ?? null, attachmentId: outcome.attachmentId }
+      if (archiveMode !== 'extract') return receipt
+      const extraction = await extractKnowledgeArchive({ prisma, provider, fileService },
+        { actor, space, parentPageId: page.parentPageId, filename, bytes })
+      if ('error' in extraction) {
+        return { ...receipt, persisted: true, code: extraction.code, error: extraction.error }
+      }
+      return { ...receipt, extraction }
+    } catch (error) {
+      if (error instanceof KnowledgeInferenceOriginError) {
+        return {
+          code: error.code, error: 'Knowledge indexing requires an originating user and active team context.',
+        }
+      }
+      if (error instanceof KnowledgePackageImportError) return { code: 'PACKAGE_INVALID', error: error.message }
+      const cause = error instanceof KnowledgeFileRowError ? error.cause : error
+      if (isKnowledgeConflictError(cause)) {
+        return { code: 'KNOWLEDGE_MUTATION_CONFLICT', error: cause.message }
+      }
+      if (!(error instanceof KnowledgeFileRowError)) throw error
+      return { code: 'KNOWLEDGE_PAGE_INVALID', error: 'File node could not be created.' }
+    }
+  })
+}
+
 /** Original bytes are editable for every uploaded format; no extracted-text conversion is written back. */
 export const documentFileTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_doc_file_create', title: 'Upload a file to Documents', effect: 'write',
-    description: 'Create a Documents file page from a complete base64 file up to 10 MiB. '
+    description: 'Create a Documents file up to 10 MiB. Supply sizeBytes and optional sha256 for a single-use PUT '
+      + 'that returns the pageId, or contentBase64 for small files. '
       + 'Use nessie_space_list to find the destination and optionally give a folder page id as parentPageId. '
       + 'Set archiveMode to keep (default) to store the original file, extract to also unpack a .zip into a sibling '
       + 'folder, or wireframe to import a .wf.zip up to 8 MiB as an editable package. If extraction fails after upload, '
@@ -38,82 +128,10 @@ export const documentFileTools = (): McpToolDefinition[] => [
         .refine(value => !/[/\\\p{Cc}]/u.test(value), 'Supply a filename without a path or control characters.'),
       mime: z.string().trim().max(255).regex(/^[\w!#$&^.+-]+\/[\w!#$&^.+-]+$/),
       archiveMode: z.enum(['keep', 'extract', 'wireframe']).optional(),
-      contentBase64: base64 },
+      ...binaryFields, contentBase64: base64.optional() },
     run: async (context, input) => {
       requireScope(context.scopes, 'documents_write')
-      const { actorContext: actor, prisma, knowledge, fileService } = context
-      if (!knowledge || !fileService) return { code: 'STORAGE_UNAVAILABLE', error: 'Document storage is unavailable.' }
-      const decision = await context.checkPolicy(prisma, actor, 'knowledge_page', 'create')
-      if (!decision.allowed) {
-        return { code: 'POLICY_DENIED', error: `Knowledge base access denied: ${decision.reasonCode}` }
-      }
-      const { provider } = knowledge
-      const viewer = await knowledge.buildViewer(actor)
-      const destination = await resolveKnowledgeSpaceWrite(provider, actor.tenant.organizationId,
-        input.spaceId as string, viewer)
-      if (destination.kind === 'missing') return { code: 'KNOWLEDGE_SPACE_NOT_FOUND', error: 'Space not found.' }
-      if (destination.kind === 'denied') {
-        return { code: 'WRITE_NOT_PERMITTED', error: 'You cannot write to this space.' }
-      }
-      const content = input.contentBase64 as string
-      const bytes = Buffer.from(content, 'base64')
-      if (bytes.toString('base64') !== content) return { code: 'VALIDATION_ERROR', error: 'Use canonical base64.' }
-      if (bytes.length > MCP_ATTACHMENT_MAX_BYTES) {
-        return { code: 'FILE_TOO_LARGE', error: 'Files sent through MCP are limited to 10 MiB.' }
-      }
-      const filename = input.filename as string
-      const parentPageId = input.parentPageId as string | undefined
-      const archiveMode = input.archiveMode ?? 'keep'
-      if (archiveMode === 'extract' && !/\.zip$/iu.test(filename)) {
-        return { code: 'VALIDATION_ERROR', error: 'Extract mode requires a .zip filename.' }
-      }
-      if (archiveMode === 'wireframe' && !/\.wf\.zip$/iu.test(filename)) {
-        return { code: 'VALIDATION_ERROR', error: 'Wireframe mode requires a .wf.zip filename.' }
-      }
-      if (archiveMode === 'wireframe' && bytes.length > PACKAGE_ZIP_MAX_BYTES) {
-        return { code: 'FILE_TOO_LARGE', error: 'Wireframe packages are limited to 8 MiB.' }
-      }
-      const space = destination.space
-      return clientsCall(async () => {
-        try {
-          if (archiveMode === 'wireframe') {
-            const page = await createKnowledgePackageFromArchive({ prisma, provider }, {
-              actor, space, parentPageId: parentPageId ?? null, filename, bytes, auditRequest: context.auditRequest,
-            })
-            return { pageId: page.id, spaceId: page.spaceId, parentPageId: page.parentPageId, title: page.title,
-              versionId: page.latestVersion?.id ?? null, attachmentId: null, kind: page.kind, revision: page.revision }
-          }
-          const outcome = await createKnowledgeFilePage({ prisma, provider, fileService }, {
-            actor, space, filename, mime: archiveMode === 'extract' ? 'application/zip' : input.mime as string,
-            body: Object.assign(Readable.from([bytes]), { truncated: false }),
-            parentPageId, auditRequest: context.auditRequest,
-          })
-          if (outcome.kind === 'truncated') return { code: 'FILE_TOO_LARGE', error: 'File exceeds the upload limit.' }
-          const page = outcome.row
-          const receipt = { pageId: page.id, spaceId: page.spaceId, parentPageId: page.parentPageId,
-            title: page.title, versionId: page.latestVersion?.id ?? null, attachmentId: outcome.attachmentId }
-          if (archiveMode !== 'extract') return receipt
-          const extraction = await extractKnowledgeArchive({ prisma, provider, fileService },
-            { actor, space, parentPageId: page.parentPageId, filename, bytes })
-          if ('error' in extraction) {
-            return { ...receipt, persisted: true, code: extraction.code, error: extraction.error }
-          }
-          return { ...receipt, extraction }
-        } catch (error) {
-          if (error instanceof KnowledgeInferenceOriginError) {
-            return {
-              code: error.code, error: 'Knowledge indexing requires an originating user and active team context.',
-            }
-          }
-          if (error instanceof KnowledgePackageImportError) return { code: 'PACKAGE_INVALID', error: error.message }
-          const cause = error instanceof KnowledgeFileRowError ? error.cause : error
-          if (isKnowledgeConflictError(cause)) {
-            return { code: 'KNOWLEDGE_MUTATION_CONFLICT', error: cause.message }
-          }
-          if (!(error instanceof KnowledgeFileRowError)) throw error
-          return { code: 'KNOWLEDGE_PAGE_INVALID', error: 'File node could not be created.' }
-        }
-      })
+      return createDocumentUpload(context, input)
     },
   },
   {

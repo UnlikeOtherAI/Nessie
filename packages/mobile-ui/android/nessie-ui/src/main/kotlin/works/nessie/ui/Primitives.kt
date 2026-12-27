@@ -94,7 +94,7 @@ fun NessieText(
         textAlign = textAlign,
         fontFeatureSettings = if (tabularNumbers) "tnum" else null,
     )
-    val semantics = if (isHeading) modifier.semantics { heading() } else modifier
+    val semantics = modifier.nessieMargin().let { if (isHeading) it.semantics { heading() } else it }
     if (selectable && !LocalNessieInBubble.current) {
         SelectionContainer(semantics) {
             BasicText(text, style = style, maxLines = maxLines, overflow = overflow)

@@ -396,7 +396,7 @@
         "financeWrite": "Préparer des enregistrements financiers et enregistrer les paramètres de reporting, les exports et les brouillons de factures. Une personne continue d’importer les relevés et d’approuver les actions financières.",
         "mailRead": "Recherchez et lisez des e-mails en direct dans les boîtes aux lettres que vous approuvez ou que le paramètre d'accès au compte rend disponibles.",
         "mailWrite": "Organiser le courrier de ces boîtes, préparer des brouillons et agir sur un e-mail",
-        "mailSend": "Envoyer depuis ces boîtes sans demander à chaque fois. Chaque e-mail peut être annulé pendant 15 secondes",
+        "mailSend": "Envoyer depuis ces boîtes sans demander à chaque fois. Les canaux de Clients nécessitent clients_send et envoient immédiatement sans possibilité d’annulation",
         "channelsRead": "Votre résumé des non-lus, les fils, canaux et messages directs",
         "channelsWrite": "Marquer des conversations comme lues et publier des messages en votre nom",
         "approvalsRead": "Demandes en attente de votre décision dans l’équipe",
@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Courrier",
-          "covers": "Boîtes e-mail connectées : recherche, lecture, classement, brouillon, envoi avec annulation, et classement des e-mails dans Nessie. Joignez des fichiers locaux ou des documents que vous pouvez lire dans cette équipe. Avec IMAP, envoyez directement sans enregistrer de brouillon."
+          "covers": "Boîtes e-mail connectées : recherche, lecture, classement, brouillon, envoi avec annulation, et classement des e-mails dans Nessie. Joignez des fichiers locaux ou des documents que vous pouvez lire dans cette équipe. Avec IMAP, envoyez directement sans enregistrer de brouillon. Importez des fichiers de 10 MiB maximum directement dans Clients et Documents."
         },
         "channelsInbox": {
           "title": "Boîte de réception des canaux",

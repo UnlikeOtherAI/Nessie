@@ -14,7 +14,7 @@ struct SettingsReplies: View {
   @State private var name = ""
   @State private var loaded = false
   var body: some View {
-    Form {
+    ThemedForm {
       Text(replyText("intro"))
       SettingsStatus(request: request) { Task { await load() } }
       if loaded {
@@ -126,7 +126,7 @@ private struct SettingsSpaceReplies: View {
     .task(id: query + refresh.uuidString) { await search(more: false) }
     .sheet(isPresented: $editor) {
       NavigationStack {
-        Form {
+        ThemedForm {
           Text(replyText("createReplyLead"))
           TextField(replyText("newReply"), text: $title).disabled(unpublished != .null)
           TextField(replyText("save.body"), text: $content, axis: .vertical).disabled(unpublished != .null)

@@ -51,7 +51,6 @@ struct DocumentsOnTicket: View {
           Task { await unlink(link["pageId"].text) }
         }
         .disabled(busy)
-        .nessiePageMargin()
       }
     }
   }
@@ -88,12 +87,10 @@ struct DocumentsOnTicket: View {
         NessieTextField(
           docsText(sheet ? "ticket.spreadsheetTitlePlaceholder" : "ticket.noteTitlePlaceholder"), text: $name)
       }
-      .nessiePageMargin()
       NessieButton(docsText("ticket.create"), variant: .primary, fullWidth: true, isLoading: busy) {
         Task { await create(kind) }
       }
       .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || busy)
-      .nessiePageMargin()
       NessieButton(docsText("action.cancel"), variant: .plain, fullWidth: true) { naming = nil }
     } else {
       NessieListRow(docsText("ticket.linkExisting"), leading: .icon(.link, tone: .accent)) { linking = true }

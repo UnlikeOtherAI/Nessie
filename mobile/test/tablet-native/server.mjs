@@ -4,6 +4,7 @@ import { createServer } from 'node:http'
 import { createNativeClientsFixture } from '../clients-native/fixture.mjs'
 import { createLiveProgressFixture } from '../live-progress-native/fixture.mjs'
 import { adminFinance } from './admin-finance.mjs'
+import { CHANNELS_HOME, channelsHome } from './channels-home.mjs'
 import { createNativeSignIn, FIRST_RUN_TOKEN, FIXTURE_BEARER, SIGN_IN_CODE } from './sign-in.mjs'
 
 // Dev's fixture shares the web suite's TypeScript mock data, so start the server with `tsx` for it.
@@ -19,7 +20,7 @@ const { createProjectShortcutFixtures, ids } = projectShortcuts
   ? await import('../../../admin/e2e/navigation/project-shortcut-fixtures.mjs') : {}
 const adminFixture = process.env.ADMIN_NATIVE_FIXTURE === '1'
 const fixtures = adminFixture
-  ? (await import('../../../admin/e2e/navigation/native-admin-fixtures.mjs')).createNativeAdminFixtures()
+  ? (await import('./native-admin-fixtures.mjs')).createNativeAdminFixtures()
   : dev ? (await import('../dev-native/fixture.mjs')).createNativeDevFixture()
   : clients ? createNativeClientsFixture()
   : projectIcons ? await (await import('../../../admin/e2e/appearance/project-icons-fixture.mjs')).createProjectIconsFixture()
@@ -163,7 +164,9 @@ const server = createServer(async (incoming, response) => {
         if (response.destroyed) return
         recordLaunch('reader-resumed')
       }
-      const directory = androidChannels && url.pathname === '/api/v1/messaging/channels'
+      const combined = incoming.method === 'GET' && url.pathname === CHANNELS_HOME
+      const directory = androidChannels && !incoming.headers['x-fixture-part']
+        && (combined || url.pathname === '/api/v1/messaging/channels')
       if (directory) recordLaunch('directory')
       if (androidChannels && /^\/api\/v1\/messaging\/threads\/[^/]+\/(?:messages|read)$/.test(url.pathname)) {
         const record = event => {
@@ -203,6 +206,10 @@ const server = createServer(async (incoming, response) => {
         response.end(json !== undefined ? JSON.stringify(json) : options.body)
       }
       const route = { request: () => request, fulfill }
+      if (combined) {
+        const data = await channelsHome(`http://127.0.0.1:${server.address().port}`, incoming.headers.authorization)
+        return fulfill({ json: { data } })
+      }
       if (adminFixture) {
         // The device fixture has no provider accounts. The generic navigation fixture
         // answers some of these requests with an object instead of a model list.

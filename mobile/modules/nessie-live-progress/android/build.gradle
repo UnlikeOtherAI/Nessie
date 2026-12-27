@@ -16,6 +16,7 @@ android {
 
 dependencies {
     // The service takes the place of Expo's and hands it every message that is not live progress.
+    // Expo ships it compiled, so `buildFromSource` in mobile/package.json is what makes it a project here.
     implementation project(':expo-notifications')
     // The versions expo-notifications is built with.
     implementation 'com.google.firebase:firebase-messaging:25.0.1'

@@ -42,15 +42,18 @@ struct AccountsLoad<Content: View>: View {
   let load: () async throws -> ChatValue
   let recovery: (() -> Void)?
   let cancelLoading: (() -> Void)?
+  let readsOnReturn: Bool
   @ViewBuilder let content: (ChatValue) -> Content
+  @Environment(\.nativeClientsPageVisible) private var visible
   @State private var data: ChatValue?
   @State private var failure: String?
 
   init(load: @escaping () async throws -> ChatValue, recovery: (() -> Void)? = nil, cancelLoading: (() -> Void)? = nil,
-    @ViewBuilder content: @escaping (ChatValue) -> Content) {
+    readsOnReturn: Bool = false, @ViewBuilder content: @escaping (ChatValue) -> Content) {
     self.load = load
     self.recovery = recovery
     self.cancelLoading = cancelLoading
+    self.readsOnReturn = readsOnReturn
     self.content = content
   }
 
@@ -72,6 +75,11 @@ struct AccountsLoad<Content: View>: View {
           } catch { if !Task.isCancelled { failure = accountsRefusal(error) } }
         }
       }
+    }
+    // Something may have been added, renamed or removed on the page the person comes back from.
+    .onChange(of: visible) { shown in
+      guard shown, readsOnReturn, data != nil else { return }
+      Task { if let value = try? await load() { data = value } }
     }
     .toolbar {
       if data == nil, let cancelLoading {
@@ -140,8 +148,8 @@ struct AccountsList: View {
   }
 
   var body: some View {
-    List {
-      AccountsLoad(load: directory) { data in
+    ThemedList {
+      AccountsLoad(load: directory, readsOnReturn: true) { data in
         let rows = data["endpoints"].items
         if rows.isEmpty && data["forms"].items.isEmpty {
           Text(accountsText("accounts.empty")).font(.headline)

@@ -62,6 +62,13 @@ extension EnvironmentValues {
   }
 }
 
+/// The Projects or Finance menu in the colours of the app's own navigation, like the lists of the other sections.
+struct ListColumnLook: ViewModifier {
+  @EnvironmentObject private var palette: ChatPalette
+
+  func body(content: Content) -> some View { content.nessieScope(.navigation).nessieAppearance(palette) }
+}
+
 /// The Projects or Finance menu in the iPad's list column. Each reads its own rows.
 final class CoreListController: UIHostingController<AnyView> {
   let owner: String
@@ -76,7 +83,7 @@ final class CoreListController: UIHostingController<AnyView> {
     api.authorizationFailed = { action("renew", "") }
     let list = Group {
       if section == "projects" {
-        ProjectsMenuPage(api: api) { action("navigate", $0) }
+        ProjectsMenuPage(api: api) { action("navigate", $0) }.modifier(ListColumnLook())
       } else if let route = FinanceRoute("/finance") {
         FinancePage(api: api, route: route, action: action)
       }
