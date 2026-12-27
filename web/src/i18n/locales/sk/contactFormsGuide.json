@@ -78,11 +78,11 @@
     "title": "Čítanie správ",
     "steps": [
       "Otvorte formulár a vyberte <strong>Správy</strong>.",
-      "Hľadajte alebo použite <strong>Zobraziť</strong> a zobrazte <strong>Všetko</strong>, <strong>Neprečítané</strong> alebo <strong>Žiadali o marketing</strong>.",
+      "Hľadajte alebo použite <strong>Zobraziť</strong> a zobrazte <strong>Všetko</strong>, <strong>Neprečítané</strong> alebo <strong>Žiadali o marketing</strong>. Vo webovej verzii predchádzajúce výsledky zmiznú, keď začnete nové vyhľadávanie alebo zmeníte filter.",
       "Stlačte správu. Z nej môžete <strong>Odpovedať e-mailom</strong>, <strong>Otvoriť záznam</strong> v CRM alebo <strong>Odstrániť správu</strong>."
     ],
     "after": [
-      "Odstránenie správy ju odstráni pre všetkých. Záznam v CRM a jeho miesto v zozname zostanú.",
+      "Ak správu zatvoríte pred potvrdením, neodstráni sa. Odstránenie správy ju odstráni pre všetkých. Záznam v CRM a jeho miesto v zozname zostanú.",
       "E-mail pre schránku vášho tímu uvádza každú odpoveď a odpoveď na neho zapíše osobe."
     ]
   },

@@ -78,11 +78,11 @@
     "title": "Leggi i messaggi",
     "steps": [
       "Apri il modulo e scegli <strong>Messaggi</strong>.",
-      "Cerca, oppure usa <strong>Mostra</strong> per elencare <strong>Tutte</strong>, <strong>Non letti</strong> o <strong>Marketing richiesto</strong>.",
+      "Cerca, oppure usa <strong>Mostra</strong> per elencare <strong>Tutte</strong>, <strong>Non letti</strong> o <strong>Marketing richiesto</strong>. Sul web, i risultati precedenti scompaiono appena avvii una nuova ricerca o modifichi un filtro.",
       "Premi un messaggio. Da lì puoi <strong>Rispondi via email</strong>, <strong>Apri scheda</strong> nel CRM, oppure <strong>Elimina messaggio</strong>."
     ],
     "after": [
-      "Eliminare un messaggio lo rimuove per tutti. La scheda nel CRM e il suo posto nella lista restano.",
+      "Se chiudi il messaggio prima di confermare, l’eliminazione viene annullata. Eliminare un messaggio lo rimuove per tutti. La scheda nel CRM e il suo posto nella lista restano.",
       "L’email alla casella del team elenca ogni risposta, e rispondere a quella email scrive alla persona."
     ]
   },

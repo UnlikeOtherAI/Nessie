@@ -78,11 +78,11 @@
     "title": "De berichten lezen",
     "steps": [
       "Open het formulier en kies <strong>Berichten</strong>.",
-      "Zoek, of gebruik <strong>Tonen</strong> om <strong>Alles</strong>, <strong>Ongelezen</strong> of <strong>Om marketing gevraagd</strong> te tonen.",
+      "Zoek, of gebruik <strong>Tonen</strong> om <strong>Alles</strong>, <strong>Ongelezen</strong> of <strong>Om marketing gevraagd</strong> te tonen. Op het web verdwijnen de vorige resultaten zodra je een nieuwe zoekopdracht start of een filter wijzigt.",
       "Druk op een bericht. Daarvandaan kun je <strong>Per e-mail beantwoorden</strong>, <strong>Record openen</strong> in de CRM, of <strong>Bericht verwijderen</strong>."
     ],
     "after": [
-      "Een bericht verwijderen haalt het weg voor iedereen. Het CRM-record en de plek ervan op de lijst blijven bestaan.",
+      "Als je het bericht sluit voordat je bevestigt, wordt het niet verwijderd. Een bericht verwijderen haalt het weg voor iedereen. Het CRM-record en de plek ervan op de lijst blijven bestaan.",
       "De e-mail naar het teampostvak somt elk antwoord op, en antwoorden daarop schrijft naar de persoon."
     ]
   },

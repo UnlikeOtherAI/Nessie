@@ -78,11 +78,11 @@
     "title": "Loe sõnumeid",
     "steps": [
       "Ava vorm ja vali <strong>Sõnumid</strong>.",
-      "Otsi või kasuta <strong>Näita</strong>, et loetleda <strong>Kõik</strong>, <strong>Lugemata</strong> või <strong>Küsitud turunduse kohta</strong>.",
+      "Otsi või kasuta <strong>Näita</strong>, et loetleda <strong>Kõik</strong>, <strong>Lugemata</strong> või <strong>Küsitud turunduse kohta</strong>. Veebis kaovad eelmised tulemused kohe, kui alustad uut otsingut või muudad filtrit.",
       "Vajuta sõnumit. Sealt saad <strong>Vasta e-kirjaga</strong>, <strong>Ava kirje</strong> CRM-is või <strong>Kustuta sõnum</strong>."
     ],
     "after": [
-      "Sõnumi kustutamine eemaldab selle kõigi jaoks. CRM-i kirje ja selle koht nimekirjas jäävad alles.",
+      "Kui sulged sõnumi enne kinnitamist, jääb see kustutamata. Sõnumi kustutamine eemaldab selle kõigi jaoks. CRM-i kirje ja selle koht nimekirjas jäävad alles.",
       "Meeskonna postkasti e-kiri loetleb iga vastuse ja sellele vastamine kirjutab inimesele."
     ]
   },

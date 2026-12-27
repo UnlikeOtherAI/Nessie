@@ -78,11 +78,11 @@
     "title": "Leer los mensajes",
     "steps": [
       "Abre el formulario y elige <strong>Mensajes</strong>.",
-      "Busca, o usa <strong>Mostrar</strong> para listar <strong>Todas</strong>, <strong>Sin leer</strong> o <strong>Marketing solicitado</strong>.",
+      "Busca, o usa <strong>Mostrar</strong> para listar <strong>Todas</strong>, <strong>Sin leer</strong> o <strong>Marketing solicitado</strong>. En la web, los resultados anteriores desaparecen en cuanto haces una nueva búsqueda o cambias un filtro.",
       "Pulsa un mensaje. Desde él puedes <strong>Responder por correo</strong>, <strong>Abrir registro</strong> en el CRM o <strong>Eliminar mensaje</strong>."
     ],
     "after": [
-      "Eliminar un mensaje lo quita para todos. El registro del CRM y su lugar en la lista se mantienen.",
+      "Si cierras el mensaje antes de confirmar, no se elimina. Eliminar un mensaje lo quita para todos. El registro del CRM y su lugar en la lista se mantienen.",
       "El correo al buzón de tu equipo enumera cada respuesta, y responder a él escribe a la persona."
     ]
   },

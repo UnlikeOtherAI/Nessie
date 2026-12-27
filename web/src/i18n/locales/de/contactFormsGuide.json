@@ -78,11 +78,11 @@
     "title": "Die Nachrichten lesen",
     "steps": [
       "Öffnen Sie das Formular und wählen Sie <strong>Nachrichten</strong>.",
-      "Suchen Sie oder nutzen Sie <strong>Anzeigen</strong>, um <strong>Alle</strong>, <strong>Ungelesen</strong> oder <strong>Marketing gewünscht</strong> aufzulisten.",
+      "Suchen Sie oder nutzen Sie <strong>Anzeigen</strong>, um <strong>Alle</strong>, <strong>Ungelesen</strong> oder <strong>Marketing gewünscht</strong> aufzulisten. Im Web verschwinden die bisherigen Ergebnisse, sobald Sie eine neue Suche starten oder einen Filter ändern.",
       "Drücken Sie auf eine Nachricht. Von dort aus können Sie <strong>Per E-Mail antworten</strong>, im CRM <strong>Datensatz öffnen</strong> oder <strong>Nachricht löschen</strong>."
     ],
     "after": [
-      "Das Löschen einer Nachricht entfernt sie für alle. Der CRM-Datensatz und sein Platz auf der Liste bleiben erhalten.",
+      "Wenn Sie die Nachricht vor der Bestätigung schließen, wird sie nicht gelöscht. Das Löschen einer Nachricht entfernt sie für alle. Der CRM-Datensatz und sein Platz auf der Liste bleiben erhalten.",
       "Die E-Mail an Ihr Team-Postfach führt jede Antwort auf, und eine Antwort darauf schreibt an die Person."
     ]
   },

@@ -78,11 +78,11 @@
     "title": "阅读消息",
     "steps": [
       "打开表单，选择<strong>消息</strong>。",
-      "搜索，或使用<strong>显示</strong>列出<strong>全部</strong>、<strong>未读</strong>或<strong>已请求营销</strong>。",
+      "搜索，或使用<strong>显示</strong>列出<strong>全部</strong>、<strong>未读</strong>或<strong>已请求营销</strong>。在网页版中，一旦开始新搜索或更改筛选条件，之前的结果就会消失。",
       "点按某条消息。在其中你可以<strong>通过电子邮件回复</strong>、在 CRM 中<strong>打开记录</strong>，或<strong>删除消息</strong>。"
     ],
     "after": [
-      "删除消息会为所有人移除它。CRM 记录及其在名单中的位置会保留。",
+      "如果在确认前关闭消息，删除操作就会取消。删除消息会为所有人移除它。CRM 记录及其在名单中的位置会保留。",
       "发到团队邮箱的电子邮件会列出每项回答，回复该邮件会写给对方本人。"
     ]
   },

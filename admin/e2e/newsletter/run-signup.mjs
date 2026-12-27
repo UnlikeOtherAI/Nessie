@@ -125,7 +125,7 @@ try {
     }
 
     if (screens.some(screen => screen.name === 'form-signups')) {
-      await verifyPeopleResults({ tab, width, signup: true, open: () => open(tab, `${WEBSITE}?tab=signups`, 'state=late-people') })
+      await verifyPeopleResults({ tab, width, list: 'signups', open: () => open(tab, `${WEBSITE}?tab=signups`, 'state=late-people') })
     }
     if (flow) {
       await verifyListRecovery(tab, open, 'signup')

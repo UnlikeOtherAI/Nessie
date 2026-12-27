@@ -209,6 +209,11 @@ touched). Forms are audited when created, changed and deleted, a submission
 when taken out (`comms.contact_form.*`) — by setting name, never by what
 anybody wrote.
 
+The web list hides previous matches when a search or filter changes, including
+the delay before a search is sent. Opening a message marks it read for the team.
+Delete confirmation belongs to that open message and ends when it closes.
+While deletion is pending the dialog stays open until the request resolves.
+
 Public (`CONTACT_FORM_PUBLIC_PATHS`): `GET /api/contact/forms/:id/public` and
 `/challenge`, `POST /api/contact/post`, `POST` and `GET
 /api/contact/post-json`, and `GET /api/contact/confirm/:token`. The form

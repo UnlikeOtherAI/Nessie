@@ -78,11 +78,11 @@
     "title": "Čtení zpráv",
     "steps": [
       "Otevřete formulář a zvolte <strong>Zprávy</strong>.",
-      "Hledejte, nebo použijte <strong>Zobrazit</strong> pro výpis <strong>Vše</strong>, <strong>Nepřečtené</strong> nebo <strong>Chtějí marketing</strong>.",
+      "Hledejte, nebo použijte <strong>Zobrazit</strong> pro výpis <strong>Vše</strong>, <strong>Nepřečtené</strong> nebo <strong>Chtějí marketing</strong>. Ve webové verzi předchozí výsledky zmizí, jakmile začnete znovu hledat nebo změníte filtr.",
       "Stiskněte zprávu. Z ní můžete <strong>Odpovědět e-mailem</strong>, <strong>Otevřít záznam</strong> v CRM nebo <strong>Odstranit zprávu</strong>."
     ],
     "after": [
-      "Smazání zprávy ji odstraní pro všechny. Záznam v CRM a jeho místo v seznamu zůstanou.",
+      "Když zprávu zavřete před potvrzením, nesmaže se. Smazání zprávy ji odstraní pro všechny. Záznam v CRM a jeho místo v seznamu zůstanou.",
       "E-mail do schránky týmu uvádí každou odpověď a odpověď na něj zapíše osobě."
     ]
   },

@@ -78,11 +78,11 @@
     "title": "Membaca pesan",
     "steps": [
       "Buka formulir dan pilih <strong>Pesan</strong>.",
-      "Cari, atau gunakan <strong>Tampilkan</strong> untuk mencantumkan <strong>Semua</strong>, <strong>Belum dibaca</strong> atau <strong>Meminta pemasaran</strong>.",
+      "Cari, atau gunakan <strong>Tampilkan</strong> untuk mencantumkan <strong>Semua</strong>, <strong>Belum dibaca</strong> atau <strong>Meminta pemasaran</strong>. Di web, hasil sebelumnya langsung hilang saat Anda memulai pencarian baru atau mengubah filter.",
       "Tekan sebuah pesan. Dari situ Anda dapat <strong>Balas lewat email</strong>, <strong>Buka catatan</strong> di CRM, atau <strong>Hapus pesan</strong>."
     ],
     "after": [
-      "Menghapus pesan menghapusnya untuk semua orang. Catatan CRM dan tempatnya dalam daftar tetap ada.",
+      "Jika Anda menutup pesan sebelum mengonfirmasi, pesan tidak akan dihapus. Menghapus pesan menghapusnya untuk semua orang. Catatan CRM dan tempatnya dalam daftar tetap ada.",
       "Email ke kotak surat tim mencantumkan setiap jawaban, dan membalasnya menulis kepada orang tersebut."
     ]
   },
