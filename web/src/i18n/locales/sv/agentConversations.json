@@ -178,7 +178,7 @@
       "Tryck på <strong>Pausa</strong> för att hålla det, <strong>Återuppta</strong> för att fortsätta eller <strong>Stoppa</strong> för att avsluta det. Kortet visar bara det som gäller.",
       "Vill du ändra målet frågar du i samma konversation."
     ],
-    "ticket": "För arbete på ett ärende öppnar du ärendet och trycker på <strong>Kör som mål</strong> för agentens arbete. Du behöver behörighet att redigera ärendets tavla.",
+    "ticket": "För arbete på ett ärende öppnar du ärendet och trycker på <strong>Kör som mål</strong> för agentens arbete. Du behöver behörighet att redigera ärendets tavla. Om målet inte läses in kan du försöka läsa in det igen utan att starta om det.",
     "states": [
       "<strong>Aktiv</strong>: agenten arbetar mot det.",
       "<strong>Väntar</strong>: den väntar på något, till exempel ett svar eller ett godkännande.",

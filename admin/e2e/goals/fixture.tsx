@@ -12,13 +12,20 @@ import { NO_MENTION_INVITE } from '../../src/components/features/channels/useMen
 import type { MentionInputHandle } from '../../src/components/shared/MentionInput'
 import { TicketGoalControls } from '../../src/components/features/ticket-work/TicketGoalControls'
 import { useGoalView } from '../../src/facades/outcome-jobs/goal-hooks'
+import { useTaskTicketWork } from '../../src/facades/ticket-work/hooks'
 import '../../src/styles.css'
 
 const id = '11111111-1111-4111-8111-111111111111'
 const ticket = '22222222-2222-4222-8222-222222222222'
 const revoked = '33333333-3333-4333-8333-333333333333'
-const goals = new Map<string, GoalView>([id, ticket, revoked].map((key) => [key, {
-  owner: { kind: key === ticket ? 'ticket_work' : 'outcome_job', id: key }, revision: 2,
+const work = '44444444-4444-4444-8444-444444444444'
+const params = new URLSearchParams(location.search)
+const canEdit = params.get('viewer') !== 'reader'
+let failActivation = params.get('scenario') === 'recovery'
+let failRead = failActivation
+let activated = false
+const goals = new Map<string, GoalView>([id, ticket, revoked, work].map((key) => [key, {
+  owner: { kind: key === ticket || key === work ? 'ticket_work' : 'outcome_job', id: key }, revision: 2,
   objective: key === revoked ? 'Goal assignment unavailable' : 'Explain eclipses',
   criteria: key === revoked ? [] : [{ id: 'answer', requirement: 'Explain lunar and solar eclipses', required: true }],
   state: 'active', blocker: key === revoked ? 'Assignment source access was revoked' : null,
@@ -31,6 +38,11 @@ window.__goalComposerSends = []
 const mentionRef = createRef<MentionInputHandle>()
 const client = {
   get: async (path: string) => {
+    if (path === '/api/v1/tasks/example/work') return { records: [{ id: work, goalEnabled: activated }] }
+    if (path.endsWith(`/ticket_work/${work}`) && failRead) {
+      failRead = false
+      throw new Error('Goal read failed once')
+    }
     if (path.endsWith('/graph')) return null
     if (path.startsWith('/api/v1/agents/outcome-jobs/')) return { id, title: 'Explain eclipses', outcome: 'Old objective',
       status: 'working', goal: goals.get(id), accessBlocks: [], artifacts: [], profileDetails: [],
@@ -39,6 +51,13 @@ const client = {
   },
   post: async (path: string, body: { action?: string } = {}) => {
     window.__goalPosts.push({ path, body })
+    if (path.endsWith(`/ticket_work/${work}/activate`)) {
+      if (failActivation) {
+        failActivation = false
+        throw new Error('Activation failed once')
+      }
+      activated = true
+    }
     const key = path.endsWith('/activate') ? path.split('/').at(-2)! : path.split('/').at(-1)!
     const goal = goals.get(key)!
     const state = body.action === 'pause' ? 'paused' : body.action === 'stop' ? 'cancelled' : 'active'
@@ -53,14 +72,20 @@ const Case = ({ goalId }: { goalId: string }) => {
   const query = useGoalView({ kind: 'outcome_job', id: goalId }, true)
   return query.data ? <GoalControls goal={query.data} /> : null
 }
+const TicketActivation = () => {
+  const record = useTaskTicketWork('example').data?.records[0]
+  return record ? <section data-testid="ticket-activation"><h2>Activate a ticket goal</h2>
+    <TicketGoalControls id={record.id} enabled={record.goalEnabled === true} canEdit={canEdit} />
+  </section> : null
+}
 await initializeLocalization()
 createRoot(document.getElementById('root')!).render(<MemoryRouter><ApiClientProvider client={client}>
   <QueryClientProvider client={cache}><main className="mx-auto grid max-w-xl gap-5 p-5">
     <h1 className="text-xl font-semibold">Conversation and ticket goals</h1>
     <section data-testid="conversation"><h2>Conversation goal</h2><OutcomeJobMessage metadata={{ outcomeJobId: id }} /></section>
     <section data-testid="revoked"><h2>Source access revoked</h2><Case goalId={revoked} /></section>
-    <section data-testid="ticket"><h2>Ticket goal</h2><TicketGoalControls id={ticket} enabled canEdit />
-      <div data-testid="ticket-activation"><TicketGoalControls id={ticket} enabled={false} canEdit /></div></section>
+    <section data-testid="ticket"><h2>Ticket goal</h2><TicketGoalControls id={ticket} enabled canEdit={canEdit} /></section>
+    <TicketActivation />
     <section data-testid="set-goal-composer"><h2>Set goal doorway</h2>
       <ChannelComposer canSetGoal mentionRef={mentionRef} mentionEntities={[]} placeholder="Ask"
         message="Find cake boxes" isSendPending={false} hasUnresolvedAttempt={false} sendError={null}

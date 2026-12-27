@@ -28,7 +28,8 @@ export const GoalControls = ({ goal, projectedReceipt = false }: { goal: GoalVie
       {!projectedReceipt && goal.canStop ? <button className="admin-button admin-button-secondary admin-button-compact"
         disabled={control.isPending} type="button" onClick={() => press('stop')}>{t('goal.stop')}</button> : null}
     </div>
-    {!projectedReceipt && goal.canStop && goal.criteria.length ? <p className="text-xs text-[color:var(--tx2)]">
+    {goal.owner.kind === 'outcome_job' && !projectedReceipt && goal.canStop && goal.criteria.length
+      ? <p className="text-xs text-[color:var(--tx2)]">
       {t('goal.amendHint')}</p> : null}
     {failure ? <p role="alert" className="text-xs text-[color:var(--danger-text)]">{failure}</p> : null}
   </div>

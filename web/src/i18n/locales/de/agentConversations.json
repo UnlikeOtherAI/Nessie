@@ -178,7 +178,7 @@
       "Drücken Sie <strong>Pausieren</strong>, um es anzuhalten, <strong>Fortsetzen</strong>, um weiterzumachen, oder <strong>Stoppen</strong>, um es zu beenden. Die Karte bietet nur an, was zutrifft.",
       "Um das Ziel zu ändern, fragen Sie in derselben Unterhaltung."
     ],
-    "ticket": "Für Arbeit an einem Ticket öffnen Sie das Ticket und drücken bei der Arbeit des Agenten auf <strong>Als Ziel starten</strong>. Sie brauchen das Recht, das Board des Tickets zu bearbeiten.",
+    "ticket": "Für Arbeit an einem Ticket öffnen Sie das Ticket und drücken bei der Arbeit des Agenten auf <strong>Als Ziel starten</strong>. Sie brauchen das Recht, das Board des Tickets zu bearbeiten. Wenn das Ziel nicht geladen wird, können Sie es erneut laden, ohne es noch einmal zu starten.",
     "states": [
       "<strong>Aktiv</strong>: Der Agent arbeitet darauf hin.",
       "<strong>Wartet</strong>: Er wartet auf etwas, etwa eine Antwort oder eine Freigabe.",

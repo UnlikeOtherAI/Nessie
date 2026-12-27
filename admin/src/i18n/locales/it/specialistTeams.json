@@ -133,6 +133,7 @@
     "jobOnlyHint": "Apri un lavoro dalla conversazione originale per esaminare questo gruppo di lavoro."
   },
   "goal": {
+    "loadFailed": "Impossibile caricare questo obiettivo.",
     "pause": "Metti in pausa",
     "resume": "Riprendi",
     "stop": "Interrompi",

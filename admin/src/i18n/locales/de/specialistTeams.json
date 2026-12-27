@@ -133,6 +133,7 @@
     "jobOnlyHint": "Öffnen Sie einen Auftrag aus seiner ursprünglichen Unterhaltung, um dieses Aufgabenteam zu prüfen."
   },
   "goal": {
+    "loadFailed": "Dieses Ziel konnte nicht geladen werden.",
     "pause": "Pausieren",
     "resume": "Fortsetzen",
     "stop": "Stoppen",

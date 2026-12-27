@@ -178,7 +178,7 @@
       "Druk op <strong>Pauzeren</strong> om het vast te houden, op <strong>Hervatten</strong> om door te gaan, of op <strong>Stoppen</strong> om het te beëindigen. De kaart toont alleen wat van toepassing is.",
       "Wil je het doel wijzigen, vraag het dan in hetzelfde gesprek."
     ],
-    "ticket": "Voor werk aan een ticket open je het ticket en druk je bij het werk van de agent op <strong>Uitvoeren als doel</strong>. Je hebt toestemming nodig om het bord van het ticket te bewerken.",
+    "ticket": "Voor werk aan een ticket open je het ticket en druk je bij het werk van de agent op <strong>Uitvoeren als doel</strong>. Je hebt toestemming nodig om het bord van het ticket te bewerken. Als het doel niet wordt geladen, probeer het dan opnieuw te laden. Het doel start dan niet opnieuw.",
     "states": [
       "<strong>Actief</strong>: de agent werkt eraan.",
       "<strong>In afwachting</strong>: hij wacht op iets, zoals een antwoord of een goedkeuring.",

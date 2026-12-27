@@ -178,7 +178,7 @@
       "Brúigh <strong>Pause</strong> chun é a stopadh, <strong>Resume</strong> chun leanúint ar aghaidh, nó <strong>Stop</strong> chun deireadh a chur leis. Ní thairgeann an cárta ach an rud a bhaineann leis.",
       "Chun an sprioc a athrú, iarr sa chomhrá céanna."
     ],
-    "ticket": "Maidir le hobair ar ticéad, oscail an ticéad agus brúigh <strong>Rith mar sprioc</strong> ar obair an ghníomhaire. Tá cead eagarthóireachta ar chlár an ticéid de dhíth ort.",
+    "ticket": "Maidir le hobair ar ticéad, oscail an ticéad agus brúigh <strong>Rith mar sprioc</strong> ar obair an ghníomhaire. Tá cead eagarthóireachta ar chlár an ticéid de dhíth ort. Mura lódálann an sprioc, bain triail as í a lódáil arís. Ní thosóidh sí arís dá bharr.",
     "states": [
       "<strong>Gníomhach</strong>: tá an gníomhaire ag obair ar a son.",
       "<strong>Ag fanacht</strong>: tá sé ag fanacht le rud éigin, mar fhreagra nó ceadú.",
