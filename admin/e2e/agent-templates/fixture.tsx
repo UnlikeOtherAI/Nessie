@@ -286,6 +286,9 @@ const fixtureClient = {
 if (params.get('seed') !== 'none') {
   const edited = structuredClone(BUILT_INS[1]!)
   edited.agents[0]!.instructions += '\n\nAlways name the page each fact came from.'
+  if (params.get('tools') === 'apps') {
+    edited.agents[0]!.apps = [{ catalogueKey: 'helpdesk', name: 'Help desk', toolIds: ['read_ticket'] }]
+  }
   writeDraft('researcher', edited, 0)
 }
 

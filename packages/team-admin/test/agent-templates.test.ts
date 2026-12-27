@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import type { PrismaClient } from '@prisma/client'
 import { NESSIE_RECRUIT_KEYS, SUB_AGENT_TEMPLATE_KEYS } from '@nessie/schemas'
 import {
   AGENT_PACKAGE_FORMAT,
@@ -28,6 +29,7 @@ import {
   skillsFromFiles,
 } from '../src/agent-templates/index.js'
 import { afterImportNote, installNote, withTriggerSections } from '../src/agent-templates/export-notes.js'
+import { packageToolPolicy } from '../src/agent-templates/install-content.js'
 
 /**
  * The package shape every template has (docs/standards/agent-templates.md):
@@ -61,6 +63,35 @@ const salesTeam = (): AgentPackage => AgentPackageSchema.parse({
     { from: 'writer', purpose: 'Hand it a draft. It returns what is wrong.', to: 'checker' },
     { from: 'researcher', purpose: 'Hand it findings. It returns what is wrong.', to: 'checker' },
   ],
+})
+
+test('a package applies category limits and app selections independently', async () => {
+  const row = (toolId: string, requiresExplicitGrant = false) => ({
+    id: 'app-' + toolId, metadata: { requiresExplicitGrant }, mcpInstance: { catalogEntry: { slug: 'desk' } },
+    scopeKey: 'team:desk', toolId,
+  })
+  const prisma = {
+    toolRegistryEntry: { findMany: async () => [row('read'), row('send'), row('approve', true)] },
+  } as unknown as PrismaClient
+  const place = { organizationId: 'org', teamId: 'team' }
+  const apps = [{ catalogueKey: 'desk', name: 'Desk', toolIds: ['read', 'approve'] }]
+  const member = agent('finder')
+  const limited = await packageToolPolicy(prisma, place, { ...member, apps, toolCategories: ['web'] })
+  assert.ok(limited)
+  assert.equal(limited['web_search'], undefined)
+  assert.equal(limited['delegate'], false)
+  assert.equal(limited['app-read'], undefined)
+  assert.equal(limited['app-send'], false)
+  assert.equal(limited['app-approve'], undefined)
+  assert.ok(Object.values(limited).every((enabled) => !enabled))
+  const empty = await packageToolPolicy(prisma, place, { ...member, apps: [], toolCategories: [] })
+  assert.equal(empty?.['web_search'], false)
+  assert.equal(empty?.['app-read'], false)
+  assert.deepEqual(await packageToolPolicy(prisma, place, { ...member, apps }), { 'app-send': false })
+  assert.deepEqual(await packageToolPolicy(prisma, place, {
+    ...member, apps, tools: { off: ['web_search'], on: [] },
+  }), { 'app-send': false, web_search: false })
+  assert.equal(await packageToolPolicy(prisma, place, member), undefined)
 })
 
 test('everything that ships with Nessie is a valid package under the key its hires are marked with', () => {

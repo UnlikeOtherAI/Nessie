@@ -81,7 +81,8 @@
       "Palkkaaminen ei anna mitään muuta kuin sen, mitä kortti luettelee. Tutkimuksen, asiakastiedot ja muun kohdasta <strong>Aloittaminen</strong> antavat ne henkilöt, jotka ne aina antavat.",
       "Se lukee myyntimenetelmänsä jokaisen tehtävän alussa. Jos menetelmä peruutetaan, se ei voi aloittaa tehtävää, ennen kuin menetelmä on taas julkaistu.",
       "Nessien tarjoamalla agentilla voi olla omia aliagentteja. Sen kortti kertoo, kuinka monta niitä on, ja palkkaaminen luo ne kaikki valmiiksi agenttiin yhdistettyinä. Löydät ne agentin <strong>Aliagentit</strong>-välilehdeltä.",
-      "Agentti voi tulla mukana aloitusohjeilla. Kun niin on, keskustelusi agentin kanssa avautuu heti, kun palkkaat sen, ja agentti käy ohjeet läpi kanssasi: mitä yhdistetään ja mitkä aikataulut otetaan käyttöön. Se ottaa aikataulun käyttöön vasta, kun sovit siitä. Molemmat ohjeet pysyvät sen dokumenteissa nimillä <strong>INSTALL.md</strong> ja <strong>IMPORT.md</strong>."
+      "Agentti voi tulla mukana aloitusohjeilla. Kun niin on, keskustelusi agentin kanssa avautuu heti, kun palkkaat sen, ja agentti käy ohjeet läpi kanssasi: mitä yhdistetään ja mitkä aikataulut otetaan käyttöön. Se ottaa aikataulun käyttöön vasta, kun sovit siitä. Molemmat ohjeet pysyvät sen dokumenteissa nimillä <strong>INSTALL.md</strong> ja <strong>IMPORT.md</strong>.",
+      "Malli voi rajata sisäänrakennettuja työkaluja luokan mukaan. Rajaukset ovat voimassa, vaikka mallissa luetellaan myös sovellusten työkaluja."
     ],
     "access": {
       "title": "Mitä palkattu agentti pyytää",

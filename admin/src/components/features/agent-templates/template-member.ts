@@ -24,7 +24,7 @@ export function packageWithMember(
   pkg: AgentPackage, existing: AgentPackageAgent | undefined, draft: TemplateMemberDraft,
 ) {
   const { name, role, instructions, personality, level, skill, pageSkills, categories, limitTools, handedBy } = draft
-  const exactTools = Boolean(existing?.tools || existing?.apps)
+  const exactTools = Boolean(existing?.tools)
   const exactSkills = Boolean(existing?.skillPolicy)
   const id = existing?.id ?? slugFromName(name, new Set(pkg.agents.map((agent) => agent.id)), 30)
   const agent: AgentPackageAgent = {

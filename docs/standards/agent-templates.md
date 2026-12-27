@@ -23,6 +23,12 @@ Each agent has `name`, `role`, `instructions` (`AGENTS.md`), `personality` (`per
 - **Skills:** `skill` + `pageSkills`, OR `skillPolicy`. Hire waits until every always-read skill is published (`readPackageSkillPublication`).
 - **Documents / Checklists / Portrait:** published text `documents` (folders, title, role), shared active `checklists`, `portraitBackground`.
 
+Each agent can combine `apps` with either built-in selection. Only `tools`
+replaces the category editor. Saving a job or category change keeps the
+app list intact. Installation applies both selections, including empty
+lists. An empty category list switches off ordinary built-ins except the
+skill readers. Omitting the field leaves the normal defaults in place.
+
 `agentPackageProblems` + schema reject: unreachable agents, edges back to lead, cycles, duplicate names, depth > `AGENT_PACKAGE_MAX_DEPTH`, count > `AGENT_PACKAGE_MAX_AGENTS`, dual tool/skill styles, total text > 4 MiB.
 
 ### The two notes

@@ -56,7 +56,7 @@ export const TemplateTeamTab = ({ pkg }: { pkg: AgentPackage }) => {
     {
       header: t('templates.agent.tools'),
       key: 'tools',
-      render: (agent) => (agent.tools || agent.apps ? t('templates.team.toolsExact')
+      render: (agent) => (agent.tools ? t('templates.team.toolsExact')
         : agent.toolCategories
           ? t('templates.team.toolsOnly', { count: agent.toolCategories.length })
           : t('templates.team.toolsOrdinary')),

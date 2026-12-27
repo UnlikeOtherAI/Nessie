@@ -81,7 +81,8 @@
       "İşe almak, kartta listelenenin ötesinde hiçbir şey vermez. Araştırmayı, müşteri kayıtlarını ve <strong>Başlarken</strong> bölümünün geri kalanını her zaman bunları veren kişiler verir.",
       "Satış yöntemini her görevin başında okur. Yöntem geri çekilirse yeniden yayımlanana kadar görev başlatamaz.",
       "Nessie’nin sağladığı bir ajan kendi alt ajanlarıyla gelebilir. Kartı kaç tane olduğunu söyler ve ajanı işe almak hepsini oluşturur, üstelik ona önceden bağlı olarak. Onları ajanın <strong>Alt ajanlar</strong> sekmesinde bulursunuz.",
-      "Bir ajan, başlangıç notlarıyla birlikte gelebilir. Böyle olduğunda, onu işe alır almaz onunla olan sohbetiniz açılır ve ajan bu notlardan sizinle birlikte geçer: neyin bağlanacağını ve hangi zamanlamaların kurulacağını. Ajan bir zamanlamayı yalnızca siz onaylarsanız kurar. Her iki not da ajanın belgelerinde <strong>INSTALL.md</strong> ve <strong>IMPORT.md</strong> olarak kalır."
+      "Bir ajan, başlangıç notlarıyla birlikte gelebilir. Böyle olduğunda, onu işe alır almaz onunla olan sohbetiniz açılır ve ajan bu notlardan sizinle birlikte geçer: neyin bağlanacağını ve hangi zamanlamaların kurulacağını. Ajan bir zamanlamayı yalnızca siz onaylarsanız kurar. Her iki not da ajanın belgelerinde <strong>INSTALL.md</strong> ve <strong>IMPORT.md</strong> olarak kalır.",
+      "Bir şablon, yerleşik araçları kategoriye göre sınırlandırabilir. Şablonda uygulama araçları da listelense bu sınırlar geçerliliğini korur."
     ],
     "access": {
       "title": "İşe alınan bir ajanın istedikleri",
