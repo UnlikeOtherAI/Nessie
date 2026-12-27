@@ -3,6 +3,7 @@ import { Api, check, context, Refusal, uuid } from './api.js'
 import { computers, questions, reconnect, sessions } from './computers.js'
 import { backlog, boards, message, rooms, ticket, writers } from './project.js'
 import { receipt, resume, start } from './work.js'
+import { doctor } from './doctor.js'
 
 const usage = {
   context: '',
@@ -15,12 +16,13 @@ const usage = {
   receipt: '--ticket ID --event ID',
   resume: '--ticket ID --work ID (--dry-run | --revision N --yes)',
   computers: '',
+  doctor: '--computer ID --agent ID [--local]',
   sessions: '[--computer ID]',
   questions: '--computer ID --thread ID',
   reconnect: '--computer ID [--enable-linger] (--dry-run | --yes)',
 }
 type Command = keyof typeof usage
-const teamOnly = ['computers', 'sessions', 'questions', 'reconnect']
+const teamOnly = ['computers', 'doctor', 'sessions', 'questions', 'reconnect']
 const help = [
   'nessie cto COMMAND [--json]',
   'Use NESSIE_CTO_SESSION from a person sign-in and NESSIE_CTO_API for a self-hosted origin.',
@@ -30,13 +32,14 @@ const help = [
     '  ' + name + ' ' + flags + (teamOnly.includes(name) ? '  (team)' : '')),
   'Review the exact ticket and rule before confirming. Retry with the same review or message request ID.',
   'Resume applies to a resumable ticket Goal. Pending questions and holds require their own review.',
+  'doctor compares Computer access with visible ticket grants. Add --local only on the paired host.',
   'Reconnect runs on the paired host as its owner. --enable-linger enables Linux user services after logout.',
   'Exit 2 means unverified pickup or blocked recovery. Exit 1 means refusal or request failure.',
 ].join('\n')
 
 function parse(args: string[]) {
   const { values, positionals, tokens } = parseArgs({ args, allowPositionals: true, tokens: true, options: {
-    json: { type: 'boolean' }, 'dry-run': { type: 'boolean' }, yes: { type: 'boolean' },
+    json: { type: 'boolean' }, 'dry-run': { type: 'boolean' }, yes: { type: 'boolean' }, local: { type: 'boolean' },
     'enable-linger': { type: 'boolean' }, team: { type: 'string' }, project: { type: 'string' },
     board: { type: 'string' }, ticket: { type: 'string' }, trigger: { type: 'string' },
     channel: { type: 'string' }, agent: { type: 'string' }, request: { type: 'string' },
@@ -78,6 +81,7 @@ async function execute(api: Api, { command, values: v }: ReturnType<typeof parse
       check(v.yes ? /^[1-9]\d*$/.test(v.revision ?? '') : !v.revision, 'Confirm the reviewed Goal with --revision N --yes.')
       return resume(scope, uuid(v.ticket), uuid(v.work), v.yes ? Number(v.revision) : undefined)
     case 'computers': return computers(scope)
+    case 'doctor': return doctor(scope, uuid(v.computer), uuid(v.agent), !!v.local)
     case 'sessions': return sessions(scope, v.computer && uuid(v.computer))
     case 'questions': return questions(scope, uuid(v.computer), v.thread ?? '')
     case 'reconnect': return reconnect(scope, uuid(v.computer), !!v.yes, !!v['enable-linger'])

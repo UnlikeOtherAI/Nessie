@@ -89,11 +89,27 @@ requiring a fresh column entry needs its usual authorized action.
 
 ```sh
 nessie cto computers --team "$TEAM" --json
+nessie cto doctor --team "$TEAM" --computer "$COMPUTER" --agent "$CTO" --json
 nessie cto sessions --team "$TEAM" --computer "$COMPUTER" --json
 nessie cto questions --team "$TEAM" --computer "$COMPUTER" --thread "$THREAD" --json
 nessie cto reconnect --team "$TEAM" --computer "$COMPUTER" --dry-run
 nessie cto reconnect --team "$TEAM" --computer "$COMPUTER" --yes
 ```
+
+Use `doctor` to compare stored Computer operations and Dev management access
+with the effective ticket grants on each verified T3 environment. Review every
+`otherAgent` entry. Use for Dev can also grant other eligible project operators.
+A null list means the read was unavailable. An empty list covers only what
+you can see. Grant lists of 50 or environment lists of 200 may be incomplete.
+Neither a grant nor a heartbeat proves that a particular launch will pass.
+
+Add `--local` on the paired host to check only that pairing's local app policy.
+Keep listed-only access if enabling T3 would trust all future apps. A missing
+T3 Connect report cannot distinguish a managed tunnel quota from a connection
+failure. Check T3 Connect's own status for the current limit. Check for a
+matching service archive separately on Intel Macs. The signed local bridge
+can handle an owner's live standalone request against a verified repository.
+Ticket runs need the registered Dev environment and its own agent grant.
 
 Use the local T3 thread ID from `sessions`. Check even completed turns.
 A missing snapshot, unavailable bridge or missing question body is inconclusive.

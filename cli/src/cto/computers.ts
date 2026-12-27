@@ -5,13 +5,15 @@ import { promisify } from 'node:util'
 import { check, Refusal, type Context } from './api.js'
 
 type Computer = { id: string; label: string; status: string; pairedByViewer?: boolean; ownerPausedAt?: string
-  lastSeenAt?: string; platformFacts?: { platform: { os: string }; supervisor: string }; ownerConfirmationNeeded?: boolean }
+  lastSeenAt?: string; platformFacts?: { platform: { os: string; architecture: string }; supervisor: string }
+  ownerConfirmationNeeded?: boolean }
 type LocalList = { executorId: string; enabled: boolean; available: boolean; serviceOnly: boolean
   snapshot: { more: boolean; observedAt?: string; rows: { id: string; status?: string; running: boolean }[] } | null }
 
 const summary = (c: Computer) => ({
   id: c.id, label: c.label, status: c.status, lastSeenAt: c.lastSeenAt, owner: c.pairedByViewer === true,
-  ownerPaused: Boolean(c.ownerPausedAt), os: c.platformFacts?.platform.os, supervisor: c.platformFacts?.supervisor,
+  ownerPaused: Boolean(c.ownerPausedAt), os: c.platformFacts?.platform.os,
+  architecture: c.platformFacts?.platform.architecture, supervisor: c.platformFacts?.supervisor,
 })
 
 export async function computers({ api }: Context) {
@@ -49,7 +51,7 @@ export async function questions({ api }: Context, computer: string, thread: stri
   return { computer, thread, pending, next: pending.length ? 'Review the pending requests in T3 Code.' : undefined }
 }
 
-const run = async (file: string, args: string[]) => {
+export const run = async (file: string, args: string[]) => {
   try {
     return (await promisify(execFile)(file, args, { timeout: 20_000, windowsHide: true })).stdout
   } catch {

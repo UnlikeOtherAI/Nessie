@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { reconnect } from '../src/cto/computers.js'
+import { doctor } from '../src/cto/doctor.js'
 import type { Context } from '../src/cto/api.js'
 
 const team = randomUUID(), project = randomUUID(), organization = randomUUID(), user = randomUUID()
@@ -75,6 +76,16 @@ const testApi = async () => {
       platformFacts: { platform: { os: 'windows' }, supervisor: 'desktop' } }
     if (path === 'v1/executors') return ok([windows])
     if (path === 'v1/executors/' + computer) return ok(windows)
+    if (path.startsWith('v1/executors/' + computer + '/agents?')) {
+      const more = !path.includes('cursor=')
+      return ok([{ agentId: more ? agent : user, assigned: true, manageDevWork: false, allowedOperationKeys: [] }],
+        { hasMore: more, nextCursor: more ? 'more' : null })
+    }
+    if (path === 'v1/executors/dev/environments') return ok({ environments: [
+      { id: work, machineId: computer, state: 'connected', agents: [{ id: user }, { id: agent }] },
+      { id: task, machineId: null, state: 'connected', agents: [{ id: user }] },
+    ] })
+    if (path === 'v1/executors/dev/machines/t3-connect') return ok([])
     if (path === 'v1/executors/dev/machines/t3-sessions?executorId=' + computer) return ok([{ executorId: computer,
       snapshot: { rows: [{ id: thread, running: false, status: 'input' }] } }])
     if (path === 'v1/executors/' + computer + '/t3-sessions/' + thread) return ok({ threadId: thread,
@@ -148,6 +159,13 @@ test('lost response retries one signed event, exact pickup, guarded Goal resume'
 test('pending even after completion, private payload omitted and Windows requires the owner', async t => {
   const { cli, calls, close } = await testApi()
   t.after(close)
+  const report = await cli(['doctor', ...pair, '--agent', agent])
+  assert.equal(report.storedComputerGrants.length, 2)
+  assert.equal(report.environments.length, 1)
+  assert.equal(report.environments[0].visibleTicketGrants[0].otherAgent, true)
+  assert.equal(report.environments[0].agentGranted, true)
+  assert.equal(report.t3ConnectReported, false)
+  assert.equal(report.capacity, null)
   assert.equal((await cli(['sessions', ...pair]))[0].threads[0].status, 'input')
   const q = await cli(['questions', ...pair, '--thread', thread])
   assert.equal(q.pending.length, 2)
@@ -155,6 +173,24 @@ test('pending even after completion, private payload omitted and Windows require
   await cli(['questions', ...pair, '--thread', 'missing'], 1)
   assert.match((await cli(['reconnect', ...pair, '--yes'], 2)).next, /interactively/)
   assert.ok(calls.every(call => call.startsWith('GET')))
+})
+
+test('missing Dev visibility and a listed-only local policy never imply ticket authority', async () => {
+  const scope = { api: { origin: 'https://fixture.invalid', page: async () => { throw new Error() },
+    read: async (path: string) => {
+      if (path !== 'v1/executors') throw new Error()
+      return [{ id: computer, status: 'online', pairedByViewer: true,
+        platformFacts: { platform: { os: 'macos', architecture: 'x64' } } }]
+    } } } as unknown as Context
+  const result = await doctor(scope, computer, agent, true, async (_file, args) => {
+    assert.deepEqual(args, ['access', 'show', '--team', computer, '--json'])
+    return JSON.stringify({ executorId: computer, apiBaseUrl: scope.api.origin, mcpPolicy: { mode: 'listed' },
+      localApps: [{ name: 't3-code', installed: true, enabled: false }], unrelated: secret })
+  })
+  assert.equal(result.environments, null)
+  assert.equal(result.localPolicy?.restriction, 'listed_only')
+  assert.ok(result.checks.some(c => c.includes('darwin-x64')))
+  assert.ok(!JSON.stringify(result).includes(secret))
 })
 
 test('Linux starts the exact stopped service without unpausing or re-pairing', async () => {

@@ -17,7 +17,7 @@ export async function rooms({ api, team, project }: Context) {
 
 export async function message(scope: Context, channel: string, agent: string, request: string, apply: boolean) {
   const room = (await rooms(scope)).find(c => c.channel === channel)
-  check(room?.agents.some(a => a.id === agent), 'Choose a joined project channel and a bound agent from inspect.')
+  check(room && room.agents.some(a => a.id === agent), 'Choose a joined project channel and a bound agent from inspect.')
   const thread = uuid(room.thread)
   check(!process.stdin.isTTY, 'Pipe the message on standard input.')
   let content = ''
@@ -26,7 +26,8 @@ export async function message(scope: Context, channel: string, agent: string, re
     content += chunk
     check(content.length <= 64_000, 'Message too long.')
   }
-  check(content.trim() && scope.api.redact(content) === content, 'Supply a nonempty message without credentials.')
+  content = content.trim()
+  check(content && scope.api.redact(content) === content, 'Supply a nonempty message without credentials.')
   const target = { channel, thread, agent, request }
   if (!apply) return { ...target, characters: content.length }
   const result = await scope.api.read<{ message: { id: string; content: string; threadId: string }
