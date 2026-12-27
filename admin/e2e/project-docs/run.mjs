@@ -308,26 +308,50 @@ try {
       await page.screenshot({ path: resolve(output, `edited-document-detail-${view}-${width}.png`) })
     }
     const footer = page.locator('[data-finder-status-bar]:visible')
+    // QueryState names its list skeleton for assistive technology. Only the
+    // desktop Finder also prints the loading text in a persistent footer.
+    const loading = page.getByRole('status', { name: 'Loading documents…', exact: true })
+    const retry = page.getByRole('button', { name: 'Retry', exact: true })
+    const checkUnresolved = async () => {
+      assert.equal(await page.getByRole('button', { name: 'New', exact: true }).count(), 0)
+      assert.equal(await page.getByText('0 items', { exact: true }).count(), 0)
+      assert.equal(await page.getByText('Nothing here yet.', { exact: false }).count(), 0)
+      assert.equal(await page.getByTestId('finder-folder-welcome').count(), 0)
+      if (width === 390) assert.equal(await footer.count(), 0)
+    }
     await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?state=pending`)
     await page.waitForFunction(() => window.__projectDocsFixture?.writes
       .some(write => write.path.endsWith('/documents')))
     await page.locator('[data-phone-navigation-layer="current"]').waitFor()
-    await page.getByText('Loading documents…', { exact: true }).first().waitFor()
-    assert.equal(await page.getByText('0 items', { exact: true }).count(), 0)
-    if (width === 1280) await footer.getByText('Loading documents…', { exact: true }).waitFor()
+    await loading.waitFor()
+    assert.equal(await loading.getAttribute('aria-busy'), 'true')
+    assert.equal(await loading.getAttribute('data-skeleton'), 'list')
+    assert.equal(await retry.count(), 0)
+    await checkUnresolved()
+    if (width === 1280) {
+      await footer.getByText('Loading documents…', { exact: true }).waitFor()
+      assert.equal(await footer.getAttribute('aria-busy'), 'true')
+    }
     await page.screenshot({ path: resolve(output, `ensure-pending-${width}.png`) })
     await page.evaluate(() => window.__projectDocsFixture.releaseEnsure())
     await page.getByRole('button', { name: 'New', exact: true }).last().waitFor()
     await checkEmptyFolder(page, width, true)
+    assert.equal(await loading.count(), 0)
     if (width === 1280) await footer.getByText('0 items', { exact: true }).waitFor()
     await page.screenshot({ path: resolve(output, `ensure-empty-${width}.png`) })
     await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?state=error`)
-    await page.getByText('Couldn’t load these documents.', { exact: false }).waitFor()
-    assert.equal(await page.getByRole('button', { name: 'New', exact: true }).count(), 0)
-    assert.equal(await page.getByText('0 items', { exact: true }).count(), 0)
-    if (width === 1280) await footer.getByText('Couldn’t load your documents.', { exact: true }).waitFor()
+    const failure = page.getByText('Couldn’t load these documents.', { exact: false })
+    await failure.waitFor()
+    await retry.waitFor()
+    assert.equal(await retry.isEnabled(), true)
+    assert.equal(await loading.count(), 0)
+    await checkUnresolved()
+    if (width === 1280) {
+      await footer.getByText('Couldn’t load your documents.', { exact: true }).waitFor()
+      assert.equal(await footer.getAttribute('aria-busy'), 'false')
+    }
     await page.screenshot({ path: resolve(output, `retry-${width}.png`) })
-    await page.getByRole('button', { name: 'Retry', exact: true }).click()
+    await retry.click()
     await page.getByRole('button', { name: 'New', exact: true }).last().waitFor()
     await page.waitForFunction(() => {
       const { reads, spaceId } = window.__projectDocsFixture
@@ -338,6 +362,9 @@ try {
       return writes.filter(write => write.path === `/api/v1/knowledge/projects/${projectId}/documents`).length
     }), 2, 'Retry resolves the same project folder once after the failed request')
     await checkEmptyFolder(page, width, true)
+    assert.equal(await retry.count(), 0)
+    assert.equal(await failure.count(), 0)
+    assert.equal(await loading.count(), 0)
     if (width === 1280) await footer.getByText('0 items', { exact: true }).waitFor()
     await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?state=readonly`)
     await page.getByRole('heading', { name: 'Email decisions', exact: true }).first().waitFor()
