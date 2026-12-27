@@ -40,6 +40,12 @@ test/spreadsheet-pane.test.tsx` from `admin/`. `SPREADSHEET_EVIDENCE_DIR` keeps
 their screenshots outside the checkout. The folder welcome journey also checks
 all three creation doorways and their absence for readers.
 
+Open the shell with `?open=1&readonly=1&history=retry` and choose History.
+The first read fails. Retry should recover three downloadable versions in
+the same panel, with no Restore buttons. With `history=empty`, a successful
+read should show an empty history without directing viewers to Save version.
+Documents and files use the same loading and retry control.
+
 ## Classic white workbook
 
 The same local headless `test:e2e:spreadsheet-shell` journey checks that the

@@ -86,7 +86,7 @@
       "items": [
         "<strong>Versie opslaan</strong> bewaart een benoemde versie waarnaar je kunt terugkeren.",
         "Nessie maakt ook zelf een versie voordat er iets destructiefs gebeurt, zoals rijen verwijderen, na een paar stille minuten, en elke 200 bewerkingen. Een melding laat zien wat er is veranderd en wie dat heeft gedaan. Je ziet <strong>Herstellen</strong> alleen als je het werkblad kunt bewerken.",
-        "<strong>Geschiedenis</strong> toont de versies. Download er elke als .xlsx, of herstel er een; de huidige stand wordt eerst als versie opgeslagen, dus herstellen kost nooit iets."
+        "<strong>Geschiedenis</strong> toont de versies. Download er elke als .xlsx, of herstel er een; de huidige stand wordt eerst als versie opgeslagen, dus herstellen kost nooit iets. Als de geschiedenis niet wordt geladen, probeer het dan opnieuw in hetzelfde paneel."
       ]
     },
     "export": {

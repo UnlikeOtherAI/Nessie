@@ -256,7 +256,7 @@
     "versions": {
       "title": "Go back to an earlier version",
       "steps": [
-        "Open the document’s menu and choose <strong>Version history</strong>, or press the clock button at the bottom of an open document.",
+        "Open the document’s menu and choose <strong>Version history</strong>, or press the clock button at the bottom of an open document. If history fails to load, you can retry in the same panel.",
         "Choose a version. The two columns show what it said and what the document says now, with the differences marked.",
         "Press <strong>Restore as new version</strong> to bring it back. The current text stays in the history too, so nothing is lost."
       ],

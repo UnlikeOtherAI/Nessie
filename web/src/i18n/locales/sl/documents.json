@@ -256,7 +256,7 @@
     "versions": {
       "title": "Vrnite se na prejšnjo različico",
       "steps": [
-        "Odprite meni dokumenta in izberite <strong>Zgodovina različic</strong> ali pritisnite gumb z uro na dnu odprtega dokumenta.",
+        "Odprite meni dokumenta in izberite <strong>Zgodovina različic</strong> ali pritisnite gumb z uro na dnu odprtega dokumenta. Če se zgodovina ne naloži, poskusite znova na isti plošči.",
         "Izberite različico. Dva stolpca pokažeta, kaj je pisalo prej in kaj dokument pravi zdaj, z označenimi razlikami.",
         "Pritisnite <strong>Obnovi kot novo različico</strong>, da jo vrnete. Trenutno besedilo ostane tudi v zgodovini, zato se nič ne izgubi."
       ],

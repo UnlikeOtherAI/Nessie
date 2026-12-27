@@ -86,7 +86,7 @@
       "items": [
         "<strong>Zapisz wersję</strong> zapisuje nazwaną wersję, do której możesz wrócić.",
         "Nessie zapisuje też wersję sam, przed czymkolwiek destrukcyjnym, na przykład przed usunięciem wierszy, po kilku spokojnych minutach i co 200 edycji. Powiadomienie pokazuje, co się zmieniło i kto wprowadził zmianę. Przycisk <strong>Przywróć</strong> pojawia się tylko wtedy, gdy możesz edytować arkusz.",
-        "<strong>Historia</strong> wymienia wersje. Pobierz dowolną jako .xlsx albo przywróć jedną; bieżący stan jest najpierw zapisywany jako wersja, więc przywrócenie nigdy niczego nie kasuje."
+        "<strong>Historia</strong> wymienia wersje. Pobierz dowolną jako .xlsx albo przywróć jedną; bieżący stan jest najpierw zapisywany jako wersja, więc przywrócenie nigdy niczego nie kasuje. Jeśli historia się nie wczyta, spróbuj ponownie w tym samym panelu."
       ]
     },
     "export": {

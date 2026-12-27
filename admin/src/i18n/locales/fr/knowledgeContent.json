@@ -326,6 +326,7 @@
   "added": "Ajouté",
   "formattingChanged": "Mise en forme modifiée",
   "noVersionsYetShort": "Aucune version pour le moment",
+  "versionHistoryFailed": "Impossible de charger l’historique des versions.",
   "attachments": "Pièces jointes",
   "attachmentLayout": "Disposition des pièces jointes",
   "listView": "Vue liste",

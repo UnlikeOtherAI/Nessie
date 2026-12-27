@@ -86,7 +86,7 @@
       "items": [
         "<strong>Spara version</strong> sparar en namngiven version som du kan återgå till.",
         "Nessie sparar också en version automatiskt före något som kan förstöra data, till exempel när rader tas bort, efter några lugna minuter och var 200:e ändring. Ett meddelande visar vad som ändrades och vem som gjorde det. Knappen <strong>Återställ</strong> visas bara om du kan redigera kalkylarket.",
-        "<strong>Historik</strong> listar versionerna. Hämta valfri version som .xlsx eller återställ den; det aktuella läget sparas först som en version så att återställningen aldrig förlorar något."
+        "<strong>Historik</strong> listar versionerna. Hämta valfri version som .xlsx eller återställ den; det aktuella läget sparas först som en version så att återställningen aldrig förlorar något. Om historiken inte läses in kan du försöka igen i samma panel."
       ]
     },
     "export": {

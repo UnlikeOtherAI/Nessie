@@ -86,7 +86,7 @@
       "items": [
         "<strong>Salva versione</strong> salva una versione con nome a cui puoi tornare.",
         "Nessie prende anche una versione da solo, prima di qualsiasi operazione distruttiva, come l’eliminazione di righe, dopo alcuni minuti di calma, e ogni 200 modifiche. Un avviso mostra cosa è cambiato e chi ha apportato la modifica. Il pulsante <strong>Ripristina</strong> compare solo se puoi modificare il foglio di calcolo.",
-        "<strong>Cronologia</strong> elenca le versioni. Scaricane una qualsiasi come .xlsx, oppure ripristinane una; lo stato attuale viene prima salvato come versione, quindi ripristinare non fa mai perdere nulla."
+        "<strong>Cronologia</strong> elenca le versioni. Scaricane una qualsiasi come .xlsx, oppure ripristinane una; lo stato attuale viene prima salvato come versione, quindi ripristinare non fa mai perdere nulla. Se la cronologia non si carica, riprova nello stesso pannello."
       ]
     },
     "export": {

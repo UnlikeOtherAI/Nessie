@@ -46,6 +46,7 @@ export const SpreadsheetHistoryPanel = ({
   versions,
 }: SpreadsheetHistoryPanelProps) => {
   const { t, i18n } = useTranslation('spreadsheet')
+  const { t: knowledge } = useTranslation('knowledgeContent')
   const [confirming, setConfirming] = useState<KnowledgeVersionRecord | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const selected = versions.find((version) => version.id === selectedId) ?? versions[0] ?? null
@@ -54,7 +55,7 @@ export const SpreadsheetHistoryPanel = ({
     return (
       <div className="p-4">
         <EmptyState>
-          {t('noVersionsYet')}
+          {canRestore ? t('noVersionsYet') : knowledge('noVersionsYetShort')}
         </EmptyState>
       </div>
     )

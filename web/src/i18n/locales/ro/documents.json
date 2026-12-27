@@ -256,7 +256,7 @@
     "versions": {
       "title": "Reveniți la o versiune anterioară",
       "steps": [
-        "Deschideți meniul documentului și alegeți <strong>Istoricul versiunilor</strong>, sau apăsați butonul cu ceas din partea de jos a unui document deschis.",
+        "Deschideți meniul documentului și alegeți <strong>Istoricul versiunilor</strong>, sau apăsați butonul cu ceas din partea de jos a unui document deschis. Dacă istoricul nu se încarcă, încercați din nou în același panou.",
         "Alegeți o versiune. Cele două coloane arată ce spunea și ce spune acum documentul, cu diferențele marcate.",
         "Apăsați <strong>Restaurează ca versiune nouă</strong> ca s-o aduceți înapoi. Textul curent rămâne și el în istoric, așa că nimic nu se pierde."
       ],

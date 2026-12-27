@@ -326,6 +326,7 @@
   "added": "Přidáno",
   "formattingChanged": "Formátování změněno",
   "noVersionsYetShort": "Zatím žádné verze",
+  "versionHistoryFailed": "Historii verzí se nepodařilo načíst.",
   "attachments": "Přílohy",
   "attachmentLayout": "Rozložení příloh",
   "listView": "Zobrazení seznamu",

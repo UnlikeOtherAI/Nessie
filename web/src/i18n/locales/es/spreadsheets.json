@@ -86,7 +86,7 @@
       "items": [
         "<strong>Guardar versión</strong> guarda una versión con nombre a la que puedes volver.",
         "Nessie también guarda una versión por sí solo antes de cualquier acción destructiva, como eliminar filas, tras unos minutos sin actividad, y cada 200 ediciones. Un aviso indica qué cambió y quién hizo el cambio. Solo verás <strong>Restaurar</strong> si puedes editar la hoja de cálculo.",
-        "<strong>Historial</strong> enumera las versiones. Descarga cualquiera como .xlsx, o restaura una; el estado actual se guarda antes como versión, así que restaurar nunca pierde nada."
+        "<strong>Historial</strong> enumera las versiones. Descarga cualquiera como .xlsx, o restaura una; el estado actual se guarda antes como versión, así que restaurar nunca pierde nada. Si no se carga el historial, vuelve a intentarlo desde el mismo panel."
       ]
     },
     "export": {

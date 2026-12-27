@@ -86,7 +86,7 @@
       "items": [
         "<strong>Sürüm kaydet</strong>, dönebileceğiniz adlandırılmış bir sürüm kaydeder.",
         "Nessie, satır silmek gibi yıkıcı bir şeyden önce, birkaç sessiz dakikadan sonra ve her 200 düzenlemede de kendiliğinden bir sürüm alır. Bildirimde neyin değiştiği ve değişikliği kimin yaptığı gösterilir. <strong>Geri yükle</strong> düğmesi yalnızca e-tabloyu düzenleyebiliyorsanız görünür.",
-        "<strong>Geçmiş</strong> sürümleri listeler. Herhangi birini .xlsx olarak indirin ya da birini geri yükleyin; geçerli durum önce bir sürüm olarak kaydedilir, bu yüzden geri yüklemek hiçbir şeyi kaybettirmez."
+        "<strong>Geçmiş</strong> sürümleri listeler. Herhangi birini .xlsx olarak indirin ya da birini geri yükleyin; geçerli durum önce bir sürüm olarak kaydedilir, bu yüzden geri yüklemek hiçbir şeyi kaybettirmez. Geçmiş yüklenmezse aynı panelde tekrar deneyin."
       ]
     },
     "export": {

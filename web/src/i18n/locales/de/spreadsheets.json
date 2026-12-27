@@ -86,7 +86,7 @@
       "items": [
         "<strong>Version speichern</strong> sichert eine benannte Version, zu der Sie zurückkehren können.",
         "Nessie speichert automatisch eine Version vor Aktionen wie dem Löschen von Zeilen, nach einigen Minuten ohne Änderungen und nach jeweils 200 Bearbeitungen. Ein Hinweis zeigt, was sich geändert hat und wer die Änderung vorgenommen hat. <strong>Wiederherstellen</strong> erscheint nur, wenn du die Tabelle bearbeiten kannst.",
-        "<strong>Verlauf</strong> listet die Versionen auf. Laden Sie jede davon als .xlsx herunter oder stellen Sie eine wieder her; der aktuelle Stand wird vorher als Version gespeichert, sodass beim Wiederherstellen nie etwas verloren geht."
+        "<strong>Verlauf</strong> listet die Versionen auf. Laden Sie jede davon als .xlsx herunter oder stellen Sie eine wieder her; der aktuelle Stand wird vorher als Version gespeichert, sodass beim Wiederherstellen nie etwas verloren geht. Falls der Verlauf nicht geladen wird, können Sie es im selben Bereich erneut versuchen."
       ]
     },
     "export": {

@@ -256,7 +256,7 @@
     "versions": {
       "title": "Kthehuni te një version më i hershëm",
       "steps": [
-        "Hapni menunë e dokumentit dhe zgjidhni <strong>Historiku i versioneve</strong>, ose shtypni butonin e orës në fund të një dokumenti të hapur.",
+        "Hapni menunë e dokumentit dhe zgjidhni <strong>Historiku i versioneve</strong>, ose shtypni butonin e orës në fund të një dokumenti të hapur. Nëse historiku nuk ngarkohet, provoni sërish në të njëjtin panel.",
         "Zgjidhni një version. Dy kolonat tregojnë çfarë thoshte ai dhe çfarë thotë dokumenti tani, me ndryshimet të shënuara.",
         "Shtypni <strong>Rikthe si version të ri</strong> për ta sjellë përsëri. Teksti aktual mbetet edhe në historik, kështu që asgjë nuk humbet."
       ],

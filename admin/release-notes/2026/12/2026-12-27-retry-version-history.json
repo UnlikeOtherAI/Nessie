@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry version history",
+  "changes": [
+    "If a document, file or spreadsheet can’t load its version history, you can retry from the open history panel."
+  ]
+}

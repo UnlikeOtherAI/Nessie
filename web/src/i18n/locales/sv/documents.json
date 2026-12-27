@@ -256,7 +256,7 @@
     "versions": {
       "title": "Gå tillbaka till en tidigare version",
       "steps": [
-        "Öppna dokumentets meny och välj <strong>Versionshistorik</strong>, eller tryck på klockknappen längst ner i ett öppet dokument.",
+        "Öppna dokumentets meny och välj <strong>Versionshistorik</strong>, eller tryck på klockknappen längst ner i ett öppet dokument. Om historiken inte läses in kan du försöka igen i samma panel.",
         "Välj en version. De två kolumnerna visar vad den sa och vad dokumentet säger nu, med skillnaderna markerade.",
         "Tryck på <strong>Återställ som ny version</strong> för att föra tillbaka den. Den aktuella texten finns kvar i historiken också, så inget går förlorat."
       ],

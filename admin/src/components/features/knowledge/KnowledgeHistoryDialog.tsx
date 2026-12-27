@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { useKnowledgePage, useKnowledgeVersions } from '../../../facades/knowledge/hooks'
+import { useKnowledgePage } from '../../../facades/knowledge/hooks'
 import { versionDownloadPath } from '../../../facades/knowledge/file-hooks'
 import { downloadAuthedPath } from '../../../lib/uploads'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
@@ -8,6 +8,7 @@ import { Dialog } from '../../shared/Dialog'
 import { Icon } from '../../primitives/icons/Icon'
 import { useSiteAgentDrawer } from '../../../providers/site-agent-context'
 import { useKnowledge } from './KnowledgeProvider'
+import { KnowledgeVersions } from './KnowledgeVersions'
 import { formatVersionAuthor, VersionHistory } from './VersionHistory'
 
 /** One history consumer, mounted in the owning document's overlay layer. */
@@ -20,7 +21,6 @@ export const KnowledgeHistoryDialog = () => {
   const {
     closeHistory, editor, historyPageId, pageById, restorePending, restoreVersion, selectedSpace,
   } = useKnowledge()
-  const versions = useKnowledgeVersions(historyPageId)
   const fullPage = useKnowledgePage(historyPageId)
   const page = historyPageId ? pageById(historyPageId) : undefined
   if (!page || (editor && selectedSpace?.canWrite)) return null
@@ -40,18 +40,20 @@ export const KnowledgeHistoryDialog = () => {
         </button>
       ) : undefined}
     >
-      <VersionHistory
-        authorLabel={(version) => formatVersionAuthor(version, resolveActor, (type) => actorKindWord(type, tCommon))}
-        canRestore={selectedSpace?.canWrite === true && revision !== undefined}
-        onDownload={(version) => void downloadAuthedPath(
-          versionDownloadPath(page.id, version.id, version.draftRevision), page.title, token)}
-        onRestore={(versionId) => {
-          if (revision !== undefined) restoreVersion({ pageId: page.id, versionId, revision })
-        }}
-        page={displayedPage}
-        pending={restorePending}
-        versions={versions.data ?? []}
-      />
+      <KnowledgeVersions pageId={page.id}>
+        {(versions) => <VersionHistory
+          authorLabel={(version) => formatVersionAuthor(version, resolveActor, (type) => actorKindWord(type, tCommon))}
+          canRestore={selectedSpace?.canWrite === true && revision !== undefined}
+          onDownload={(version) => void downloadAuthedPath(
+            versionDownloadPath(page.id, version.id, version.draftRevision), page.title, token)}
+          onRestore={(versionId) => {
+            if (revision !== undefined) restoreVersion({ pageId: page.id, versionId, revision })
+          }}
+          page={displayedPage}
+          pending={restorePending}
+          versions={versions}
+        />}
+      </KnowledgeVersions>
     </Dialog>
   )
 }

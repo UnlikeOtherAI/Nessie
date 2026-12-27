@@ -86,7 +86,7 @@
       "items": [
         "<strong>Uložit verzi</strong> uloží pojmenovanou verzi, ke které se můžete vrátit.",
         "Nessie také sama vytvoří verzi před každou destruktivní akcí, například smazáním řádků, po několika tichých minutách a po každých 200 úpravách. Upozornění ukazuje, co se změnilo a kdo změnu provedl. Tlačítko <strong>Obnovit</strong> se zobrazí jen tehdy, když můžete tabulku upravovat.",
-        "<strong>Historie</strong> vypisuje verze. Kteroukoli z nich můžete stáhnout jako .xlsx, nebo ji obnovit; aktuální stav se nejdřív uloží jako verze, takže obnovení nikdy nic neztratí."
+        "<strong>Historie</strong> vypisuje verze. Kteroukoli z nich můžete stáhnout jako .xlsx, nebo ji obnovit; aktuální stav se nejdřív uloží jako verze, takže obnovení nikdy nic neztratí. Pokud se historie nenačte, zkuste to znovu ve stejném panelu."
       ]
     },
     "export": {
