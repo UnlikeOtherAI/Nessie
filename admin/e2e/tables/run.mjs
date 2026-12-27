@@ -10,6 +10,7 @@ import { checkNewTableRows, checkPagedInsert } from './run-new-rows.mjs'
 import { checkGridDeletion, checkPhoneDeletion } from './run-row-removal.mjs'
 import { checkColumnRename } from './run-grid-typing.mjs'
 import { checkLiveEdits, checkPhoneEdit } from './run-live-edits.mjs'
+import { checkListRecovery } from './run-list-recovery.mjs'
 import { TRANSFER_SCREENS, transferJourneys } from './run-transfer.mjs'
 
 /**
@@ -474,6 +475,7 @@ try {
       if (screen.desktopOnly && width === 390) continue
       await attempt(`${screen.name}-${width}`, page, () => checkScreen(page, screen, width))
     }
+    await attempt(`list-recovery-${width}`, page, () => checkListRecovery(page, FIXTURE))
     if (errors.length > 0) failures.push(`page errors at ${width}px: ${errors.join(' | ')}`)
     await context.close()
   }

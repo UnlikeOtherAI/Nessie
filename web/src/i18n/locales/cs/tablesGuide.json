@@ -4,7 +4,7 @@
     "find": {
       "title": "Kde ji najdete",
       "items": [
-        "Otevřete <strong>Dokumenty</strong> a v jejich prvním sloupci vyberte <strong>Tabulky</strong>. Tabulky konkrétního projektu jsou v něm: otevřete jeho <strong>Dokumenty</strong> a nahoře vyberte <strong>Tabulky</strong>.",
+        "Otevřete <strong>Dokumenty</strong> a v jejich prvním sloupci vyberte <strong>Tabulky</strong>. Tabulky konkrétního projektu jsou v něm: otevřete jeho <strong>Dokumenty</strong> a nahoře vyberte <strong>Tabulky</strong>. Když se seznam stávajících nebo nedávno smazaných tabulek nenačte, zkuste to znovu na stejné stránce.",
         "V Dok. má otevřený spreadsheet, soubor CSV nebo Excel mezi akcemi <strong>Udělat z toho tabulku</strong>. Otevře se import s vybraným souborem.",
         "Když agent v konverzaci vytvoří nebo změní tabulku, pošle kartu s tlačítkem <strong>Otevřít tabulku</strong>."
       ]

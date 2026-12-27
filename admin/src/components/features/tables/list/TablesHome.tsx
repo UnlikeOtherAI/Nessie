@@ -21,7 +21,7 @@ import { TablesMark } from '../TablesIcon'
 import { TablesFirstTime } from './TablesFirstTime'
 import { TablesHelpRail } from './TablesHelpRail'
 import { TablesProjectEmpty } from './TablesProjectEmpty'
-import { TablesCreateFailed, TablesGettingReady } from './TablesStates'
+import { TablesCreateFailed, TablesGettingReady, TablesReadFailed } from './TablesStates'
 import { TablesTable } from './TablesTable'
 
 /** Above this many tables the list gets a field that finds one by name. */
@@ -56,10 +56,10 @@ export const TablesHome = ({ initialHelpOpen }: { initialHelpOpen?: boolean }) =
   const listed = list.data?.tables ?? []
   // A project's list is the explicit filter its Docs asks for; the team's shows every table the reader may use.
   const tables = projectId ? listed.filter((table) => table.project?.id === projectId) : listed
-  const gettingReady = list.data?.database === 'creating'
+  const gettingReady = (!list.isError && list.data?.database === 'creating')
     || (create.isPending && isTablesGettingReady(create.failureReason))
   const createFailed = isTablesUnavailable(create.error)
-    || (!create.isPending && list.data?.database === 'failed' && listed.length === 0)
+    || (!list.isError && !create.isPending && list.data?.database === 'failed' && listed.length === 0)
   const hasDeleted = (bin.data?.deletedTables.length ?? 0) > 0
 
   const startCreate = (request: TableCreateRequest) => {
@@ -69,6 +69,10 @@ export const TablesHome = ({ initialHelpOpen }: { initialHelpOpen?: boolean }) =
     })
   }
   const retry = () => { if (lastRequest) startCreate(lastRequest); else setDialogOpen(true) }
+  const retryList = () => {
+    void list.refetch()
+    if (bin.isError && !bin.isFetching) void bin.refetch()
+  }
   const dialogError = create.error && !isTablesUnavailable(create.error) && !isTablesGettingReady(create.error)
     ? tableRefusalMessage(create.error) : null
 
@@ -84,7 +88,7 @@ export const TablesHome = ({ initialHelpOpen }: { initialHelpOpen?: boolean }) =
       <TablesCreateFailed {...(list.data?.failureCode ? { failureCode: list.data.failureCode } : {})}
         onRetry={retry} retrying={create.isPending} />
     ) : list.isPending ? <TablesTable loading onOpen={open} onPrewarm={() => undefined} tables={[]} />
-      : list.isError ? <p className="text-sm text-[color:var(--tx2)]" role="alert">{tableRefusalMessage(list.error)}</p>
+      : list.isError ? <TablesReadFailed onRetry={retryList} query={list} />
         : tables.length === 0 ? (projectId ? (
           <TablesProjectEmpty onImport={() => void openRoute(paths.import)} onNewTable={() => setDialogOpen(true)}
             pending={create.isPending} />
@@ -127,8 +131,12 @@ export const TablesHome = ({ initialHelpOpen }: { initialHelpOpen?: boolean }) =
         subtitle={projectName}
         title={t('title')}
       />
-      <PageBody>{body}</PageBody>
-      {tables.length > 0 && !gettingReady && !createFailed ? (
+      <PageBody>
+        {body}
+        {list.isSuccess && !gettingReady && !createFailed && bin.isError
+          ? <TablesReadFailed label={t('list.recentlyDeleted')} query={bin} /> : null}
+      </PageBody>
+      {list.isSuccess && tables.length > 0 && !gettingReady && !createFailed ? (
         <PageFooter>
           <PaginationFooter canNext={page < pageCount - 1} canPrevious={page > 0}
             label={t('list.range', { end: Math.min((page + 1) * pageSize, shown.length),

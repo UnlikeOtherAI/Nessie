@@ -4,7 +4,7 @@
     "find": {
       "title": "On trobar-la",
       "items": [
-        "Obre <strong>Docs</strong> i tria <strong>Taules</strong> a la primera columna. Les taules d'un projecte són dins d'aquest projecte: obre els seus <strong>Docs</strong> i tria <strong>Taules</strong> a dalt.",
+        "Obre <strong>Docs</strong> i tria <strong>Taules</strong> a la primera columna. Les taules d'un projecte són dins d'aquest projecte: obre els seus <strong>Docs</strong> i tria <strong>Taules</strong> a dalt. Si no es carrega la llista de taules actuals o suprimides recentment, torna-ho a provar a la mateixa pàgina.",
         "A Docs, un spreadsheet, un fitxer CSV o un fitxer Excel obert té <strong>Fes una taula amb això</strong> entre les seves accions. Obre la importació amb aquest fitxer seleccionat.",
         "Quan un agent crea o canvia una taula en una conversa, publica una targeta amb <strong>Obre la taula</strong>."
       ]

@@ -58,6 +58,13 @@ journeys a person makes: the bar, Save as a view, a full table and Ask a
 question (`admin/e2e/tables/run-query.mjs`), and import, export, history and
 the conversation card (`admin/e2e/tables/run-transfer.mjs`).
 
+At both widths `run-list-recovery.mjs` refuses the initial Tables and
+Recently deleted reads together and separately. Retry must repeat only
+failed reads, preserve the project's filter and reveal the recovered rows
+without a create, restore or delete request. To repeat by hand use
+`?recover=both`, `?recover=list&project=events`, `?recover=bin` and
+`?recover=bin&page=deleted&admin=1` on the Tables fixture.
+
 - It starts the admin's Vite dev server, or reuses one already on the admin
   port; set a free `NAV_E2E_ADMIN_PORT` to keep it off another worktree's.
 - A built preview (`NAV_E2E_ADMIN_MODE=preview`) needs

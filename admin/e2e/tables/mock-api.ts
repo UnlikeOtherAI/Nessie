@@ -22,6 +22,7 @@ export type TablesFixtureSwitches = {
   create: 'ok' | 'preparing' | 'unavailable' | 'refused'
   table: 'ok' | 'deleted' | 'missing' | 'error'
   bin: 'some' | 'empty'
+  recover: 'none' | 'list' | 'bin' | 'both'
   /** The Venues table holds as many rows as a table may. */
   full: boolean
   /** Every answer waits this long, as a distant server does; 0 answers at once. */
@@ -70,6 +71,8 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
     return current
   }
   let creates = 0
+  const reads = { list: 0, bin: 0 }
+  const mutations: string[] = []
   const updates: TableUpdateRequest[] = []
   const query = installQueryApi(switches.query)
   const transfer = installTransferApi(switches.transfer, (table) => tables.set(table.id, table))
@@ -90,6 +93,14 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
   })
 
   const answer = (method: string, path: string, body: unknown): Response => {
+    if (method !== 'GET' && path.startsWith('/api/v1/tables')) mutations.push(`${method} ${path}`)
+    if (method === 'GET' && (path === '/api/v1/tables' || path === '/api/v1/tables/bin')) {
+      const key = path === '/api/v1/tables' ? 'list' : 'bin'
+      reads[key] += 1
+      if (reads[key] === 1 && (switches.recover === key || switches.recover === 'both')) {
+        return refuse(500, 'internal_error')
+      }
+    }
     const moved = transfer.answer(method, path, body, detail)
     if (moved) {
       return 'ok' in moved ? ok(moved.ok) : refuse(moved.refuse.status, moved.refuse.code, moved.refuse.details)
@@ -233,6 +244,7 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
   }) as typeof window.fetch
   return {
     creates: () => creates,
+    readActivity: () => ({ ...reads, mutations }),
     updates: () => updates,
     transfer,
     holdWrites: () => { writeGate = new Promise<void>(resolve => { resumeWrites = resolve }) },

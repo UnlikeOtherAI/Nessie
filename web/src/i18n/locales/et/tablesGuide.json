@@ -4,7 +4,7 @@
     "find": {
       "title": "Kust seda leida",
       "items": [
-        "Ava <strong>Dokumendid</strong> ja vali esimeses veerus <strong>Andmetabelid</strong>. Projekti enda andmetabelid on selles projektis: ava selle <strong>Dokumendid</strong> ja vali üleval <strong>Andmetabelid</strong>.",
+        "Ava <strong>Dokumendid</strong> ja vali esimeses veerus <strong>Andmetabelid</strong>. Projekti enda andmetabelid on selles projektis: ava selle <strong>Dokumendid</strong> ja vali üleval <strong>Andmetabelid</strong>. Kui praeguste või hiljuti kustutatud tabelite loendit ei laadita, saad samal lehel uuesti proovida.",
         "Dokumentides on avatud spreadsheetil või CSV- või Exceli failil toimingute hulgas <strong>Tee sellest andmetabel</strong>. See avab impordi koos valitud failiga.",
         "Kui agent teeb vestluses andmetabeli või muudab seda, postitab ta kaardi nupuga <strong>Ava andmetabel</strong>."
       ]

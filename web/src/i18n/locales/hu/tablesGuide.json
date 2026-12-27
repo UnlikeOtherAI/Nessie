@@ -4,7 +4,7 @@
     "find": {
       "title": "Hol találja",
       "items": [
-        "Nyissa meg a <strong>Dokumentumok</strong> részt, és válassza az első oszlopában az <strong>Adattáblák</strong> lehetőséget. Egy projekt saját adattáblái abban a projektben vannak: nyissa meg annak a <strong>Dokumentumok</strong> részét, és a tetején válassza az <strong>Adattáblák</strong> lehetőséget.",
+        "Nyissa meg a <strong>Dokumentumok</strong> részt, és válassza az első oszlopában az <strong>Adattáblák</strong> lehetőséget. Egy projekt saját adattáblái abban a projektben vannak: nyissa meg annak a <strong>Dokumentumok</strong> részét, és a tetején válassza az <strong>Adattáblák</strong> lehetőséget. Ha a meglévő vagy a nemrég törölt táblázatok listája nem töltődik be, próbálja meg újra ugyanazon az oldalon.",
         "A Dokumentumokban egy megnyitott spreadsheet, CSV- vagy Excel-fájl műveletei között ott van a <strong>Tábla készítése ebből</strong>. Ez az importálást megnyitja, a fájllal már kiválasztva.",
         "Amikor egy ügynök beszélgetésben tábla létrehoz vagy módosít, <strong>Tábla megnyitása</strong> gombbal ellátott kártyát küld."
       ]

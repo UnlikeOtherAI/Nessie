@@ -4,7 +4,7 @@
     "find": {
       "title": "Var hittar du den",
       "items": [
-        "Öppna <strong>Dokument</strong> och välj <strong>Tabeller</strong> i den första kolumnen. En projekts egna tabeller finns i projektet: öppna dess <strong>Dokument</strong> och välj <strong>Tabeller</strong> överst.",
+        "Öppna <strong>Dokument</strong> och välj <strong>Tabeller</strong> i den första kolumnen. En projekts egna tabeller finns i projektet: öppna dess <strong>Dokument</strong> och välj <strong>Tabeller</strong> överst. Om listan över befintliga eller nyligen borttagna tabeller inte läses in kan du försöka igen på samma sida.",
         "I Dokument har ett öppet spreadsheet, CSV-fil eller Excel-fil <strong>Gör en tabell av det här</strong> bland sina åtgärder. Den öppnar importen med den filen vald.",
         "När en agent skapar eller ändrar en tabell i ett samtal lägger den upp ett kort med <strong>Öppna tabell</strong>."
       ]

@@ -4,7 +4,7 @@
     "find": {
       "title": "Dove trovarla",
       "items": [
-        "Apri <strong>Docs</strong> e scegli <strong>Tabelle</strong> nella prima colonna. Le tabelle di un progetto si trovano nel progetto: apri i suoi <strong>Docs</strong> e scegli <strong>Tabelle</strong> in alto.",
+        "Apri <strong>Docs</strong> e scegli <strong>Tabelle</strong> nella prima colonna. Le tabelle di un progetto si trovano nel progetto: apri i suoi <strong>Docs</strong> e scegli <strong>Tabelle</strong> in alto. Se l’elenco delle tabelle attuali o eliminate di recente non si carica, riprova sulla stessa pagina.",
         "In Docs, uno spreadsheet, un file CSV o Excel aperto ha <strong>Creane una tabella</strong> tra le sue azioni. Apre l’importazione con quel file già scelto.",
         "Quando un agente crea o modifica una tabella in una conversazione, pubblica una scheda con <strong>Apri la tabella</strong>."
       ]

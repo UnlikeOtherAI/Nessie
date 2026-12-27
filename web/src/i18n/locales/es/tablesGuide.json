@@ -4,7 +4,7 @@
     "find": {
       "title": "Dónde encontrarla",
       "items": [
-        "Abre <strong>Documentos</strong> y elige <strong>Tablas</strong> en su primera columna. Las tablas de un proyecto están en ese proyecto: abre sus <strong>Documentos</strong> y elige <strong>Tablas</strong> arriba.",
+        "Abre <strong>Documentos</strong> y elige <strong>Tablas</strong> en su primera columna. Las tablas de un proyecto están en ese proyecto: abre sus <strong>Documentos</strong> y elige <strong>Tablas</strong> arriba. Si no se carga la lista de tablas actuales o eliminadas recientemente, vuelve a intentarlo en la misma página.",
         "En Docs, un spreadsheet, un archivo CSV o uno de Excel abierto tiene <strong>Convertir en una tabla</strong> entre sus acciones. Abre la importación con ese archivo elegido.",
         "Cuando un agente crea o cambia una tabla en una conversación, publica una tarjeta con <strong>Abrir la tabla</strong>."
       ]

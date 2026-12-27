@@ -4,7 +4,7 @@
     "find": {
       "title": "Sådan finder du den",
       "items": [
-        "Åbn <strong>Docs</strong> og vælg <strong>Tabeller</strong> i den første kolonne. Et projekts egne tabeller ligger i projektet: åbn dets <strong>Docs</strong> og vælg <strong>Tabeller</strong> øverst.",
+        "Åbn <strong>Docs</strong> og vælg <strong>Tabeller</strong> i den første kolonne. Et projekts egne tabeller ligger i projektet: åbn dets <strong>Docs</strong> og vælg <strong>Tabeller</strong> øverst. Hvis listen over aktuelle eller nyligt slettede tabeller ikke indlæses, kan du prøve igen på samme side.",
         "I Docs har et åbent spreadsheet, en CSV-fil eller en Excel-fil <strong>Lav en tabel af dette</strong> blandt sine handlinger. Den åbner importen med filen valgt.",
         "Når en agent laver eller ændrer en tabel i en samtale, poster den et kort med <strong>Åbn tabel</strong>."
       ]

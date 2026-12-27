@@ -4,7 +4,7 @@
     "find": {
       "title": "Nerede bulunur",
       "items": [
-        "<strong>Belgeler</strong>’i açın ve ilk sütunda <strong>Tablolar</strong>’ı seçin. Bir projenin kendi tabloları o projenin içindedir: projenin <strong>Belgeler</strong>’ini açın ve en üstte <strong>Tablolar</strong>’ı seçin.",
+        "<strong>Belgeler</strong>’i açın ve ilk sütunda <strong>Tablolar</strong>’ı seçin. Bir projenin kendi tabloları o projenin içindedir: projenin <strong>Belgeler</strong>’ini açın ve en üstte <strong>Tablolar</strong>’ı seçin. Mevcut veya yakın zamanda silinen tabloların listesi yüklenmezse aynı sayfada tekrar deneyebilirsiniz.",
         "Belgeler’de açık bir spreadsheet, CSV ya da Excel dosyasının eylemlerinde <strong>Bundan tablo oluştur</strong> bulunur. Bu dosya seçili olarak içe aktarma ekranını açar.",
         "Bir ajan bir konuşmada tablo oluşturur ya da değiştirirse <strong>Tabloyu aç</strong> düğmeli bir kart paylaşır."
       ]

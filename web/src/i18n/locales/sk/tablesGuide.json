@@ -4,7 +4,7 @@
     "find": {
       "title": "Kde ju nájdete",
       "items": [
-        "Otvorte <strong>Dokumenty</strong> a v ich prvom stĺpci vyberte <strong>Tabuľky</strong>. Tabuľky projektu sú v samotnom projekte: otvorte jeho <strong>Dokumenty</strong> a navrchu vyberte <strong>Tabuľky</strong>.",
+        "Otvorte <strong>Dokumenty</strong> a v ich prvom stĺpci vyberte <strong>Tabuľky</strong>. Tabuľky projektu sú v samotnom projekte: otvorte jeho <strong>Dokumenty</strong> a navrchu vyberte <strong>Tabuľky</strong>. Ak sa zoznam existujúcich alebo nedávno odstránených tabuliek nenačíta, skúste to znova na tej istej stránke.",
         "V Dokumentoch má otvorený spreadsheet, súbor CSV alebo Excel medzi akciami <strong>Vytvoriť z toho tabuľku</strong>. Otvorí sa import s vybraným súborom.",
         "Keď agent v konverzácii vytvorí alebo zmení tabuľku, zverejní kartu s tlačidlom <strong>Otvoriť tabuľku</strong>."
       ]

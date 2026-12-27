@@ -4,7 +4,7 @@
     "find": {
       "title": "Gde je pronaći",
       "items": [
-        "Otvorite <strong>Dokumenti</strong> i izaberite <strong>Tabele</strong> u njihovoj prvoj koloni. Tabele projekta nalaze se u samom projektu: otvorite njegove <strong>Dokumenti</strong> i na vrhu izaberite <strong>Tabele</strong>.",
+        "Otvorite <strong>Dokumenti</strong> i izaberite <strong>Tabele</strong> u njihovoj prvoj koloni. Tabele projekta nalaze se u samom projektu: otvorite njegove <strong>Dokumenti</strong> i na vrhu izaberite <strong>Tabele</strong>. Ako se lista postojećih ili nedavno izbrisanih tabela ne učita, pokušajte ponovo na istoj stranici.",
         "U Dokumentima, otvoren spreadsheet, CSV ili Excel fajl ima <strong>Napravi tabelu od ovoga</strong> među radnjama. Otvara uvoz sa izabranom datotekom.",
         "Kada agent napravi ili izmeni tabelu u razgovoru, objavljuje karticu sa dugmetom <strong>Otvori tabelu</strong>."
       ]

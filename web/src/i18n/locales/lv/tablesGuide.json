@@ -4,7 +4,7 @@
     "find": {
       "title": "Kur to atrast",
       "items": [
-        "Atveriet <strong>Dokumenti</strong> un pirmajā kolonnā izvēlieties <strong>Tabulas</strong>. Projekta tabulas atrodas pašā projektā: atveriet tā <strong>Dokumenti</strong> un augšā izvēlieties <strong>Tabulas</strong>.",
+        "Atveriet <strong>Dokumenti</strong> un pirmajā kolonnā izvēlieties <strong>Tabulas</strong>. Projekta tabulas atrodas pašā projektā: atveriet tā <strong>Dokumenti</strong> un augšā izvēlieties <strong>Tabulas</strong>. Ja neizdodas ielādēt esošo vai nesen izdzēsto tabulu sarakstu, mēģiniet vēlreiz tajā pašā lapā.",
         "Dokumentos atvērtam spreadsheet, CSV vai Excel failam darbībās ir <strong>Izveidot tabulu no šī</strong>. Tā atver importu ar izvēlēto failu.",
         "Kad aģents sarunā izveido vai maina tabulu, tas publicē kartīti ar <strong>Atvērt tabulu</strong>."
       ]
