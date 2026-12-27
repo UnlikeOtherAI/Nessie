@@ -129,6 +129,13 @@ example a dated handover. That changes only the new instance title; it does not
 rename the template, change its version or steps, or rename an existing to-do.
 The title passes the same private-text provenance check as standalone steps.
 
+In the web template editor each change replaces the whole draft. Clearing a
+required field must retire the preceding pending edit, including on blur and
+close. When another window saves a newer revision, the editor displays that
+revision and retires pending edits from the older one. The next intentional
+edit saves against the new revision. The personal-todos browser journey
+checks both cases with a controlled clock and a versioned fixture.
+
 The conversation card counts only `completed` steps as completed. Failed and
 skipped steps retain their distinct marks. Pending notes remain visible outside
 the fold so waiting for input is not hidden. The same accessible step mark is

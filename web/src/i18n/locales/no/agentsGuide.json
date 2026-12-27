@@ -604,7 +604,7 @@
     "title": "Bruk og gjenta en mal",
     "items": [
       "<strong>Opprett gjøremål fra mal</strong> starter et nytt gjøremål fra en <strong>Aktiv</strong> mal. En mal kan også være et <strong>Utkast</strong> eller <strong>Arkivert</strong>.",
-      "<strong>Rediger</strong> endrer malen. Den lagres mens du skriver. <strong>Arkiver</strong> tar den ut av bruk.",
+      "<strong>Rediger</strong> endrer malen. Den lagres mens du skriver. <strong>Arkiver</strong> tar den ut av bruk. Hvis en nyere versjon vises, bør du se gjennom den før du fortsetter å redigere.",
       "<strong>Gjenta etter en plan</strong> kjører den hver så mange timer. Velg <strong>Kanal</strong> og <strong>Hver (timer)</strong>, og trykk deretter <strong>Opprett plan</strong>. Eiere og administratorer i organisasjonen kan gjøre dette. Sjekk den valgte kanalen. Skriv inn 1,5 timer for et intervall på 90 minutter.",
       "Bare eiere og administratorer i organisasjonen kan administrere delte maler. Dine private maler kan du endre selv.",
       "En agent kan foreslå en delt mal. Den viser <strong>foreslått av agenten</strong> og <strong>venter på godkjenning</strong> til en administrator svarer på kortet i samtalen. En mal den foreslår for ditt private arbeid, kan brukes med en gang."

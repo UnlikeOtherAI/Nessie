@@ -604,7 +604,7 @@
     "title": "Koristite i ponavljajte predložak",
     "items": [
       "<strong>Stvori popis obaveza iz predloška</strong> pokreće novi popis iz <strong>Aktivnog</strong> predloška. Predložak može biti i <strong>Nacrt</strong> ili <strong>Arhiviran</strong>.",
-      "<strong>Uredi</strong> mijenja predložak. Sprema se dok tipkate. <strong>Arhiviraj</strong> ga povlači iz upotrebe.",
+      "<strong>Uredi</strong> mijenja predložak. Sprema se dok tipkate. <strong>Arhiviraj</strong> ga povlači iz upotrebe. Ako se pojavi novija verzija, pregledajte je prije nastavka uređivanja.",
       "<strong>Ponavljaj prema rasporedu</strong> pokreće ga svakih nekoliko sati. Izaberite <strong>Kanal</strong> i <strong>Svakih (sati)</strong>, zatim pritisnite <strong>Stvori raspored</strong>. To mogu vlasnici i administratori organizacije. Provjerite odabrani kanal. Za razmak od 90 minuta unesite 1,5 sati.",
       "Samo vlasnici i administratori organizacije mogu upravljati zajedničkim predlošcima. Vaši privatni predlošci su vaši za promjenu.",
       "Agent može predložiti zajednički predložak. Prikazuje <strong>predložio agent</strong> i <strong>čeka odobrenje</strong> dok administrator ne odgovori na karticu u razgovoru. Predložak koji predloži za vaš privatni rad možete odmah koristiti."

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep newer to-do template edits",
+  "changes": [
+    "An edit waiting to save no longer overwrites a newer version of the template from another window.",
+    "Clearing a required field stops the previous draft from saving when you leave the field."
+  ]
+}

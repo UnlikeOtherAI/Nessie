@@ -7,6 +7,7 @@ import { createReadQueryCache } from '../../src/lib/read-query-cache'
 import { deniedReadFamilies } from '../../src/providers/read-cache-policy'
 import { AgentDetailPage } from '../../src/pages/AgentDetailPage'
 import { AgentTodoDetailPage } from '../../src/pages/AgentTodoDetailPage'
+import { agentTodoKeys } from '../../src/facades/agent-todos/keys'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
@@ -259,7 +260,7 @@ const client = {
     if (path.includes('/docs')) return { coreDocuments: [] }
     if (path.includes('/todo-templates')) {
       const id = path.split('/').at(-1)?.split('?')[0]
-      if (id && id !== 'todo-templates') return store.templates.find((template) => template.id === id)
+      if (id && id !== 'todo-templates') return structuredClone(store.templates.find((template) => template.id === id))
       return store.templates.filter((template) => path.includes('includeArchived=true') || template.status !== 'archived')
     }
     if (path.includes('/todos/')) {
@@ -341,9 +342,10 @@ const client = {
     requests.push(`PUT ${path}`)
     const template = store.templates.find((entry) => entry.id === path.split('/').at(-1))
     if (!template) throw new Error(`Fixture template not found: ${path}`)
+    if (body.version !== template.version) throw new ApiClientError('Template changed', 'CONFLICT', 409)
     Object.assign(template, body, { updatedAt: time, version: template.version + 1 })
     saveStore()
-    return template
+    return structuredClone(template)
   },
 } as unknown as ApiClient
 
@@ -374,6 +376,7 @@ declare global {
       snapshot: () => Store
       requests: string[]
       schedules: Record<string, unknown>[]
+      reviseTemplate: (id: string) => Promise<void>
       reset: () => void
     }
   }
@@ -384,6 +387,14 @@ window.__todoFixture = {
   snapshot: () => JSON.parse(localStorage.getItem(storageKey) ?? '{"todos":[],"templates":[]}') as Store,
   requests,
   schedules,
+  reviseTemplate: async (id) => {
+    const template = store.templates.find((entry) => entry.id === id)
+    if (!template) throw new Error('Expected an existing template')
+    template.name = 'Revised in another window'
+    template.version++
+    saveStore()
+    await queryClient.invalidateQueries({ queryKey: agentTodoKeys.template(agentId, id) })
+  },
   reset: () => { localStorage.removeItem(storageKey); store = seedStore(); saveStore() },
 }
 saveStore()

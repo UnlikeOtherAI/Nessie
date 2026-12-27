@@ -293,6 +293,7 @@ export const AgentTodoDetailPage = () => {
   }
   return (
     <DetailPage
+      key={item.id}
       agent={agent}
       onBack={back}
       todo={todoId ? todoQuery.data : undefined}
