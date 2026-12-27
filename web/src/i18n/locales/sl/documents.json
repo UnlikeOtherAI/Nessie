@@ -294,7 +294,7 @@
       "steps": [
         "Z desno tipko kliknite dokument, datoteko ali mapo in izberite <strong>Deli</strong>.",
         "Izberite <strong>Lahko si ogleda</strong>, da jim omogočite branje in prenos, ali <strong>Lahko ureja</strong>, da lahko spreminjajo tudi sami. Če preverjanje dostopa ali povezave ne uspe, poskusite znova z gumbom ob sporočilu o napaki. Izbrana oseba takoj dobi dostop.",
-        "Izberite osebo pod <strong>Dodaj osebo…</strong>.",
+        "Izberite osebo pod <strong>Dodaj osebo…</strong>. Po imenu lahko poiščete vse člane izbrane ekipe, ki jih lahko dodate.",
         "Pritisnite <strong>Končano</strong>. Takoj ga vidijo pod <strong>Deljeno z mano</strong>; nihče ga ne mora odobriti."
       ],
       "after": [

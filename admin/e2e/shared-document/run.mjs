@@ -11,6 +11,7 @@ import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigat
 import { API_ORIGIN, GRANTEE, ORGANIZATION, PAGE, TEAM, TEAM_NAME, TITLE } from './fixtures.ts'
 import { video } from './media.mjs'
 import { fixtureFiles, mockSharedDocuments, originalDownloadName } from './mock-api.mjs'
+import { checkPagedRoster } from './team-roster.mjs'
 
 const adminOrigin = `http://localhost:${ADMIN_PORT}`
 const publicOrigin = `http://harbour.localhost:${ADMIN_PORT}`
@@ -354,6 +355,7 @@ try {
         assert.equal(await modal.getByText('Couldn’t change access. Try again.').count(), 0)
       }
     }
+    await checkPagedRoster(admin, `${adminFixture('/fixture/personal')}&provider=uoa`)
     api.setAudience('read-only')
     await openDocument()
     await dialog(admin).getByText(switchName, { exact: true }).waitFor()

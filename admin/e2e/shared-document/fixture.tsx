@@ -23,7 +23,7 @@ const params = new URLSearchParams(location.search)
 const token = 'shared-document-fixture'
 const client = createApiClient({ baseUrl: '', token })
 const session = {
-  me: { auth: { providerType: 'local-bootstrap' },
+  me: { auth: { providerType: params.get('provider') === 'uoa' ? 'uoa' : 'local-bootstrap' },
     user: { id: PERSON, displayName: SHARER }, context: { teamId: TEAM } },
   token,
   sessionState: 'authenticated',

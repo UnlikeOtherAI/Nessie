@@ -1,4 +1,3 @@
-import { userDisplayLabel } from '../../../../lib/user-display-label'
 import { copyDocumentLink } from '../../../../lib/document-link'
 import { useRef, useState } from 'react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
@@ -8,8 +7,7 @@ import { DocumentPublicLinkSection, publicLinkOpens, sharedAsWebPage } from '../
 import { useDocumentPublicLink } from '../../../../facades/knowledge/public-links'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { claimError } from '../../../../lib/claimed-errors'
-import { useUsers } from '../../../../facades/users/hooks'
-import { useTeamMembers } from '../../../../facades/users/team-members'
+import { useKnowledgePeople } from '../useKnowledgePeople'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
 import { ChoiceGroup } from '../../../shared/ChoiceGroup'
 import { Dialog } from '../../../shared/Dialog'
@@ -153,10 +151,7 @@ export const ShareDialog = ({
   const session = useOptionalAuthSession()
   const me = session?.me ?? null
   const token = session?.token ?? null
-  const isUoaSession = me?.auth.providerType === 'uoa'
-  const usersQuery = useUsers(open && !isUoaSession)
-  const teamMembersQuery = useTeamMembers(open && isUoaSession)
-  const directory = isUoaSession ? teamMembersQuery : usersQuery
+  const { directory, people } = useKnowledgePeople(me, open)
   const sharesQuery = usePageShares(pageId, open)
   const publicLink = useDocumentPublicLink(open ? pageId : undefined)
   const addShare = useAddPageShare()
@@ -174,12 +169,6 @@ export const ShareDialog = ({
     const copied = await copyDocumentLink(spaceId, pageId, subjectKind === 'folder')
     setInternalCopy(copied ? 'copied' : 'failed')
   }
-
-  const people: PersonOption[] = isUoaSession
-    ? (teamMembersQuery.data ?? []).flatMap((member) => (member.userId
-      ? [{ id: member.userId, name: member.displayName ?? member.email ?? 'Team member' }]
-      : []))
-    : (usersQuery.data ?? []).map((user) => ({ id: user.id, name: userDisplayLabel(user.displayName) }))
 
   // Adding an existing grantee can change their access. Wait for this page's
   // current list before offering names, including after a grant is updated.

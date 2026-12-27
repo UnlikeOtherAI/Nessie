@@ -1,9 +1,6 @@
-import { userDisplayLabel } from '../../../lib/user-display-label'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAgents } from '../../../facades/agents/hooks'
-import { useUsers } from '../../../facades/users/hooks'
-import { useTeamMembers } from '../../../facades/users/team-members'
 import { useOptionalAuthSession } from '../../../providers/AuthSessionProvider'
 import { toFormErrors } from '../../../facades/forms/form-errors'
 import { useAutosave } from '../../../hooks/useAutosave'
@@ -18,10 +15,8 @@ import { SectionLabel } from '../../primitives/SectionLabel'
 import { Switch } from '../../primitives/Switch'
 import { useKnowledgeSpace, type KnowledgeSpaceRecord, type UpdateSpaceInput } from '../../../facades/knowledge/hooks'
 import type { SpaceSettingsTarget } from './useKnowledgeNavigation'
-import {
-  MemberChecklist,
-  type KnowledgeMemberOption,
-} from './MemberChecklist'
+import { MemberChecklist } from './MemberChecklist'
+import { useKnowledgePeople } from './useKnowledgePeople'
 
 type SpaceChange = {
   description?: string | null
@@ -98,18 +93,8 @@ export const SpaceSettingsDialog = ({
 }: SpaceSettingsDialogProps) => {
   const { t } = useTranslation('knowledgeContent')
   const me = useOptionalAuthSession()?.me ?? null
-  const isUoaSession = me?.auth.providerType === 'uoa'
   const agentsQuery = useAgents({ enabled: open && canManageAccess })
-  const usersQuery = useUsers(open && canManageAccess && !isUoaSession)
-  const teamMembersQuery = useTeamMembers(open && canManageAccess && isUoaSession)
-  const userOptions: KnowledgeMemberOption[] = isUoaSession
-    ? (teamMembersQuery.data ?? []).flatMap((member) => member.userId
-        ? [{
-            label: member.displayName ?? member.email ?? t('teamMember'),
-            id: member.userId,
-          }]
-        : [])
-    : (usersQuery.data ?? []).map((user) => ({ id: user.id, label: userDisplayLabel(user.displayName) }))
+  const { directory, people } = useKnowledgePeople(me, open && canManageAccess)
 
   // Built from the actual values, not the query wrapper's object identity:
   // what a refused choice goes back to, and what opening the dialog shows.
@@ -278,9 +263,9 @@ export const SpaceSettingsDialog = ({
               <SectionLabel size="sm">{t('peopleWithAccess')}</SectionLabel>
               <MemberChecklist
                 directory="people"
-                members={userOptions}
+                members={people.map(({ id, name }) => ({ id, label: name }))}
                 onChange={(ids) => choose({ memberUserIds: withMe(ids) })}
-                query={isUoaSession ? teamMembersQuery : usersQuery}
+                query={directory}
                 selectedIds={memberUserIds}
               />
             </div>

@@ -294,7 +294,7 @@
       "steps": [
         "Klicken Sie mit der rechten Maustaste auf das Dokument, die Datei oder den Ordner und wählen Sie <strong>Teilen</strong>.",
         "Wählen Sie <strong>Kann anzeigen</strong>, damit sie es lesen und herunterladen kann, oder <strong>Kann bearbeiten</strong>, damit sie es auch ändern kann. Bei einem Fehler wählen Sie „Zugriff erneut prüfen“ oder „Link erneut prüfen“. Die ausgewählte Person erhält sofort Zugriff.",
-        "Wählen Sie unter <strong>Person hinzufügen…</strong> eine Person.",
+        "Wählen Sie unter <strong>Person hinzufügen…</strong> eine Person. Suchen Sie nach Namen unter allen Personen im ausgewählten Team, die Sie hinzufügen können.",
         "Drücken Sie <strong>Fertig</strong>. Sie sieht es sofort unter <strong>Mit mir geteilt</strong>; niemand muss es genehmigen."
       ],
       "after": [

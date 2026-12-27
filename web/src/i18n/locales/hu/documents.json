@@ -294,7 +294,7 @@
       "steps": [
         "Kattintson jobb gombbal a dokumentumra, fájlra vagy mappára, és válassza a <strong>Megosztás</strong> lehetőséget.",
         "Válassza a <strong>Megtekintheti</strong> lehetőséget, hogy olvashassa és letölthesse, vagy a <strong>Szerkesztheti</strong> lehetőséget, hogy módosíthassa is. Ha a hozzáférés vagy a hivatkozás ellenőrzése sikertelen, próbálja újra a hibaüzenet melletti gombbal. A kiválasztott személy azonnal hozzáférést kap.",
-        "Válasszon személyt a <strong>Személy hozzáadása…</strong> mezőben.",
+        "Válasszon személyt a <strong>Személy hozzáadása…</strong> mezőben. Név szerint kereshet a kiválasztott csapat összes hozzáadható tagja között.",
         "Nyomja meg a <strong>Kész</strong> gombot. Azonnal látják a <strong>Velem megosztva</strong> alatt; senkinek nem kell jóváhagynia."
       ],
       "after": [
