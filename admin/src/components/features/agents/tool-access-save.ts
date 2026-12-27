@@ -172,6 +172,18 @@ export const remainingDeepCrmTools = (
  */
 export type ToolAccessState = { deepCrm: Record<string, boolean>; tools: Record<string, boolean> }
 
+/** Let the live catalogue own a saved verdict again. Preserve a newer press in the queue. */
+export const releaseConfirmedDeepCrm = (
+  confirmed: readonly DesignerToolOption[],
+  state: ToolAccessState,
+): ToolAccessState => {
+  const deepCrm = { ...state.deepCrm }
+  for (const tool of confirmed) {
+    if (deepCrm[tool.key] === tool.defaultEnabled) delete deepCrm[tool.key]
+  }
+  return { ...state, deepCrm }
+}
+
 export type ToolAccessOptions = {
   deepCrm: readonly DesignerToolOption[]
   /** Every non-DeepCRM row on the page, protected ones included. */

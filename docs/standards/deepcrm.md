@@ -30,6 +30,8 @@
 
 Web, iOS and Android open the agent’s tool switches and group counts from the current DeepCRM `enabled` verdict. A saved `true` cannot turn on a stale grant. The owner can grant it again directly. A refused grant returns to the last confirmed state, and explicit grants stay out of the ordinary agent update.
 
+On the web, the local switch value lasts until the agent-tools read confirms it. A later catalogue update can turn the same switch off while Access stays open. Keep any newer press queued and never submit a grant in response to an update alone.
+
 Filtering the tool list leaves the scope of each group switch unchanged. The web picker shows the full group count beside the switch. Collapsing a search result leaves the original list alone. Clearing the search restores each section and subgroup the reader had open.
 
 When the writer identifies a retired DeepCRM entry, the open editor removes that registry ID from the group and future saves, even if a catalogue refresh still lists it. Retry only the remaining entries of that atomic batch. A missing builtin registry link or any other failure stops the save.

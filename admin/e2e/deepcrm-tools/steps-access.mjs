@@ -368,6 +368,14 @@ export const toolsChangedLive = async (browser, viewport) => {
   await openSection(page)
   await openGroup(page, 'Records')
   await toolRow(page, 'crm_record_at').row.waitFor()
+  const revised = toolRow(page, 'crm_record_delete')
+  const waitForGrant = async (count) => {
+    await revised.switch.click()
+    await waitForWrites(page, count)
+    await page.waitForFunction(() => document.querySelector('[data-testid="agent-tools-save-status"]')?.textContent === '')
+    assert.equal(await revised.switch.getAttribute('aria-checked'), 'true')
+  }
+  await waitForGrant(1)
   try {
     // Something must be listening: the shell opens the stream only for a subscriber.
     await page.waitForFunction(() => window.__deepCrmTools?.streamOpen === true, undefined, { timeout: 15_000 })
@@ -380,7 +388,13 @@ export const toolsChangedLive = async (browser, viewport) => {
   }
   await page.waitForFunction(() => ![...document.querySelectorAll('[id^="agent-tool-"] span')]
     .some((node) => node.textContent === 'crm_record_at'))
+  await revised.row.getByText('DeepCRM changed this tool; grant it again.', { exact: true }).waitFor()
+  assert.equal(await revised.switch.getAttribute('aria-checked'), 'false')
+  assert.equal((await writes(page)).length, 1, 'a live change cannot grant the tool again')
   assert.equal(await group(page, 'Records').header.getAttribute('aria-label'), 'Records, 9/12 enabled')
   await shoot(page, 'tools-changed-live', viewport, { fullPage: false })
+  await waitForGrant(2)
+  assert.deepEqual((await writes(page)).map(call => [call.method, call.body.enabled]),
+    [['PATCH', true], ['PATCH', true]], 'only the two user presses grant access')
   await close('tools-changed-live')
 }

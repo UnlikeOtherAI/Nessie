@@ -15,6 +15,7 @@ import {
   applyLandedToolAccess,
   drawnToolState,
   planToolAccessSave,
+  releaseConfirmedDeepCrm,
   runToolAccessSave,
   toolAccessChanges,
   type ToolAccessState,
@@ -106,6 +107,16 @@ export const useToolAccessAutosave = (input: {
     setSettled((count) => count + 1)
   }, [agent.id, agent.recruitKey, catalogReady, onRemoved, refreshDeepCrm,
     setExplicitPolicies, setExplicitPolicy, t, updateAgent])
+
+  // A local override bridges the write and its confirming read. Keeping it
+  // afterwards would mask a later revocation or a change requiring renewal.
+  useEffect(() => {
+    if (inFlight.current || !catalogReady) return
+    const confirmed = options.deepCrm.filter(tool => have.current.deepCrm[tool.key] === tool.defaultEnabled)
+    if (!confirmed.length) return
+    have.current = releaseConfirmedDeepCrm(confirmed, have.current)
+    setWant(previous => releaseConfirmedDeepCrm(confirmed, previous))
+  }, [catalogReady, options.deepCrm, settled])
 
   useEffect(() => {
     void flush()
