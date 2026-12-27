@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See an agent’s new name in existing chats",
+  "changes": [
+    "After you rename an agent, the direct chat and message box show the new name. Titles you gave rooms and conversations stay the same."
+  ]
+}

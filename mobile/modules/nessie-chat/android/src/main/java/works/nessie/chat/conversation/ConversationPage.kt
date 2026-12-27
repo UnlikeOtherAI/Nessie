@@ -220,6 +220,9 @@ internal fun ConversationPage(session: PageSession) {
     val call = rememberConversationCall(
         session, route, channel, agent != null, actions, organisationRevision + controller.calls, admin)
     val header = conversationHeaderActions(session, route, channel, agent, current, viewer.value, actions) + call.items
+    val recipient = dmAgent?.text("name")?.takeIf {
+        it.isNotBlank() && channel?.text("systemChannelType").isNullOrEmpty()
+    }
     val title = when {
         info -> copy("Details")
         search -> copy("Search messages")
@@ -229,8 +232,10 @@ internal fun ConversationPage(session: PageSession) {
         address.root.isNotEmpty() ->
             copy(if (controller.parent?.optBoolean("requiresConfirmation") == true) "Announcement" else "Thread")
         restricted -> detail.value?.conversationLabel().orEmpty()
-        else -> current?.let { conversationTitle(copy, it) }?.ifEmpty { null } ?: agent?.conversationLabel()?.ifEmpty { null } ?: channel?.conversationLabel()?.ifEmpty { null }
-            ?: copy("Messages")
+        else -> conversationHeading(
+            current?.let { conversationTitle(copy, it) }, channel?.conversationLabel(),
+            channel?.text("slug"), recipient ?: dmAgent?.conversationLabel(),
+        ) ?: copy("Messages")
     }
     // An external agent's room is proxied to its own product and never steered.
     val soleAgent = agent?.id.takeIf {
@@ -286,7 +291,7 @@ internal fun ConversationPage(session: PageSession) {
                 if (!agentHome) SteeringThreadRow(session, route, agents,
                     steeringReach(controller.runs.values, route.root, controller.soleAgent, session.route.user))
                 ConversationComposer(session, route, channel, agent, agentHome, agents, draft, controller,
-                    family = family, workTools = workTools)
+                    family = family, workTools = workTools, placeholder = recipient?.let { copy("Message %@", it) })
             } }
         } else null,
     ) {

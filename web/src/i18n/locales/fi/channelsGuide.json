@@ -106,7 +106,7 @@
     "items": [
       "Valitse yksi henkilö kahdenkeskistä keskustelua varten, useita ihmisiä ryhmää varten tai ei ketään muistiinpanoa itsellesi varten.",
       "Yksityisviestin ihmiset pysyvät samoina. Jos haluat tuoda mukaan lisää ihmisiä, aloita kanava.",
-      "Organisaation omistaja tai ylläpitäjä voi aloittaa keskustelun, jossa agentit ovat muiden ihmisten kanssa. Kuka tahansa voi kirjoittaa kahdenkeskisesti jaetulle agentille, jota hän voi käyttää, tai omalle avustajalleen.",
+      "Organisaation omistaja tai ylläpitäjä voi aloittaa keskustelun, jossa agentit ovat muiden ihmisten kanssa. Kuka tahansa voi kirjoittaa kahdenkeskisesti jaetulle agentille, jota hän voi käyttää, tai omalle avustajalleen. Jos agentin nimi muuttuu, näet uuden nimen kahdenkeskisessä keskustelussa. Valitsemasi otsikot säilyvät.",
       "Yksityisviestin <strong>Tiedot</strong>-osiossa on <strong>Yleiset</strong>, <strong>Ihmiset</strong> ja <strong>Ilmoitukset</strong>. Jos haluat antaa sille toisen nimen, katso <agentChat>työskentely agenttien kanssa</agentChat>."
     ]
   },

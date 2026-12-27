@@ -25,7 +25,7 @@ import type { ConversationRenameDoorway } from '../rename-conversation'
 import { useConversationTitleEdit } from '../useConversationTitleEdit'
 import { chatToolHeaderActions, isSelfConversation } from '../tool-rail/chat-tools'
 import { agentPageHeaderActions } from '../agent-page-doorway'
-import { resolveUserDmLabel } from '../channel-header-presentation'
+import { channelComposerPlaceholder } from '../channel-header-presentation'
 import { ResearchBriefHost } from '../../deep-water/ResearchBriefHost'
 import { conversationDisplayTitle, conversationRoomEyebrow } from '../../../../facades/agents/conversations/conversation-presentation'
 import { ChannelOverlays } from './ChannelOverlays'
@@ -81,10 +81,7 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
     activeChannel, channelId, dashboardId, isComposeRoute, location, navigate,
     phoneLayout, redirect, searchParams, threadId, toolId,
   } = route
-  // Not `useAgents()`: a global agent is placeable in an ordinary channel, and
-  // `GET /api/v1/agents` omits every system-managed row — so Details' Agents,
-  // the roster and the @mention typeahead would each have been blind to one
-  // that is standing right there. See `useChannelPlaceableAgents`.
+  // The roster and mentions need global agents too. The ordinary agent list omits them.
   const {
     data: agents = [],
     isPending: agentsPending,
@@ -109,10 +106,7 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
   const { data: personalAssistantState, isPending: personalAssistantPending } =
     usePersonalAssistant(isPersonalAssistantActiveChannel)
   const { conversationRecord, workThread } = posting
-  // The agent this conversation is *with*, resolved from the record's id. The
-  // placeable-agent list answers for every ordinary and global agent; the
-  // Personal Assistant is absent from it (it is system-managed), so its own
-  // facade answers for its DM — the same two sources `conversationAgent` uses.
+  // The Personal Assistant has its own directory and is absent from the placeable-agent list.
   const conversationThreadAgent = inConversation && conversationRecord
     ? agentMap.get(conversationRecord.agentId)
       ?? (personalAssistantState?.agent?.id === conversationRecord.agentId
@@ -286,17 +280,10 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
     threadId,
     visibleActiveTab,
   })
-  // In a conversation the message reaches exactly one agent — that is what a
-  // conversation is — so the placeholder names it rather than the room. While a
-  // run works the surface says what a message does to it (`useFeedSteering`).
-  const dmDisplayName = resolveUserDmLabel(activeChannel, allUsers, me?.user)
-  const composePlaceholder = scope?.placeholder ?? (inConversation && conversationThreadAgent
-    ? t('channels.messageRecipient', { recipient: conversationThreadAgent.name })
-    : isPersonalAssistantConversation
-      ? t('channels.messagePersonalAssistant')
-      : activeChannel?.type === 'dm'
-        ? t('channels.messageRecipient', { recipient: dmDisplayName ?? activeChannel.label })
-        : t('channels.messageRoom', { channel: activeChannel?.label ?? t('channels.channelFallback') }))
+  const composePlaceholder = scope?.placeholder ?? channelComposerPlaceholder({
+    channel: activeChannel, conversationAgent, threadAgent: conversationThreadAgent,
+    personalAssistant: isPersonalAssistantConversation, users: allUsers, viewer: me?.user, t,
+  })
 
   // A conversation's Details: the pushed screen on `single`, a sheet on
   // `split`, and the header's two doorways into it.

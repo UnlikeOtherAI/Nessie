@@ -4,6 +4,13 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ConversationTabsTest {
+    @Test fun generatedRoomNamesFollowTheAgentWithoutReplacingExplicitTitles() {
+        assertEquals("New name", conversationHeading(null, "Old name", "", "New name"))
+        assertEquals("Briefs", conversationHeading(null, "Briefs", "briefs", "New name"))
+        assertEquals("Monday", conversationHeading("Monday", "Old name", "", "New name"))
+        assertEquals("Working group", conversationHeading(null, "Working group", "", null))
+    }
+
     @Test fun latestEntryRequiresAnOrdinaryConversationWithTheSameRoomAndAgent() {
         val thread = "846babe9-0635-4674-b3ce-5bf8f8345522"
         val entry = DirectEntry("studio", "general")

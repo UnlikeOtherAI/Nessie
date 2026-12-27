@@ -106,7 +106,7 @@
     "items": [
       "Pro rozhovor jedna na jednoho zvolte jednu osobu, pro skupinu více lidí, nebo nikoho pro poznámku sami pro sebe.",
       "Lidé v přímé zprávě zůstávají stejní. Chcete-li přizvat další lidi, založte kanál.",
-      "Vlastník nebo správce organizace může založit konverzaci, ve které jsou agenti spolu s jinými lidmi. Každý může psát jeden na jednoho sdílenému agentovi, kterého smí používat, nebo svému vlastnímu asistentovi.",
+      "Vlastník nebo správce organizace může založit konverzaci, ve které jsou agenti spolu s jinými lidmi. Každý může psát jeden na jednoho sdílenému agentovi, kterého smí používat, nebo svému vlastnímu asistentovi. Když se změní jméno agenta, v přímém chatu uvidíte nové jméno. Vámi zvolené názvy zůstanou stejné.",
       "Záložka <strong>Podrobnosti</strong> přímé zprávy má <strong>Obecné</strong>, <strong>Lidé</strong> a <strong>Oznámení</strong>. Chcete-li jí dát jiný název, viz <agentChat>práce s agenty</agentChat>."
     ]
   },

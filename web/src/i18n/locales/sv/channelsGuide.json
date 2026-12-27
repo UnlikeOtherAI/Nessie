@@ -106,7 +106,7 @@
     "items": [
       "Välj en person för en konversation mellan två, flera personer för en grupp, eller ingen för en anteckning till dig själv.",
       "Personerna i ett direktmeddelande är desamma hela tiden. För att få med fler, starta en kanal.",
-      "En organisationsägare eller administratör kan starta en konversation som samlar agenter tillsammans med andra personer. Vem som helst kan skriva enskilt till en delad agent som de får använda, eller till sin egen assistent.",
+      "En organisationsägare eller administratör kan starta en konversation som samlar agenter tillsammans med andra personer. Vem som helst kan skriva enskilt till en delad agent som de får använda, eller till sin egen assistent. Om agenten byter namn visas det nya namnet i direktchatten. Titlar som du själv har valt finns kvar.",
       "Under ett direktmeddelandes <strong>Detaljer</strong> finns <strong>Allmänt</strong>, <strong>Personer</strong> och <strong>Aviseringar</strong>. För att ge det ett annat namn, se <agentChat>arbeta med agenter</agentChat>."
     ]
   },

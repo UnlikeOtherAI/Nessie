@@ -106,7 +106,7 @@
     "items": [
       "Pre rozhovor jeden na jedného vyberte jednu osobu, pre skupinu viacero ľudí alebo nikoho, ak ide o poznámku pre seba.",
       "Ľudia v priamej správe zostávajú rovnakí. Ak chcete pridať ďalších, začnite kanál.",
-      "Vlastník alebo správca organizácie môže začať konverzáciu, v ktorej sú agenti spolu s inými ľuďmi. Ktokoľvek môže napísať jeden na jedného zdieľanému agentovi, ktorého môže používať, alebo svojmu vlastnému asistentovi.",
+      "Vlastník alebo správca organizácie môže začať konverzáciu, v ktorej sú agenti spolu s inými ľuďmi. Ktokoľvek môže napísať jeden na jedného zdieľanému agentovi, ktorého môže používať, alebo svojmu vlastnému asistentovi. Keď sa zmení meno agenta, v priamom chate uvidíte nové meno. Názvy, ktoré ste si zvolili, zostanú rovnaké.",
       "Časť <strong>Podrobnosti</strong> priamej správy obsahuje <strong>Všeobecné</strong>, <strong>Ľudia</strong> a <strong>Upozornenia</strong>. Ak jej chcete dať iný názov, pozri <agentChat>prácu s agentmi</agentChat>."
     ]
   },

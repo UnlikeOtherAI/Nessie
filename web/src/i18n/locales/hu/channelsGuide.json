@@ -106,7 +106,7 @@
     "items": [
       "Válasszon egy személyt egy-egy beszélgetéshez, több személyt csoportos beszélgetéshez, vagy senkit, ha egy saját magának írt jegyzetet szeretne.",
       "A közvetlen üzenetben lévő személyek nem változnak. Újabb személyek bevonásához indítson csatornát.",
-      "A szervezet tulajdonosa vagy rendszergazdája olyan beszélgetést indíthat, amelyben ügynökök más személyekkel vannak együtt. Bárki írhat egy-egy beszélgetésben egy megosztott ügynöknek, akit használhat, vagy saját asszisztensének.",
+      "A szervezet tulajdonosa vagy rendszergazdája olyan beszélgetést indíthat, amelyben ügynökök más személyekkel vannak együtt. Bárki írhat egy-egy beszélgetésben egy megosztott ügynöknek, akit használhat, vagy saját asszisztensének. Ha az ügynök neve megváltozik, a közvetlen csevegésben az új név jelenik meg. A saját címek változatlanok maradnak.",
       "A közvetlen üzenet <strong>Részletek</strong> része tartalmazza az <strong>Általános</strong>, a <strong>Személyek</strong> és az <strong>Értesítések</strong> részt. Másik nevet adni neki lásd: <agentChat>munka ügynökökkel</agentChat>."
     ]
   },

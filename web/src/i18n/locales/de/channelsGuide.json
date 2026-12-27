@@ -106,7 +106,7 @@
     "items": [
       "Wählen Sie eine Person für ein Gespräch unter vier Augen, mehrere Personen für eine Gruppe oder niemanden für eine Notiz an sich selbst.",
       "Die Personen in einer Direktnachricht bleiben gleich. Um weitere Personen hinzuzuholen, legen Sie einen Kanal an.",
-      "Ein Inhaber oder Administrator der Organisation kann eine Unterhaltung starten, in der Agenten mit anderen Personen zusammenarbeiten. Jede Person kann einem gemeinsamen Agenten, den sie nutzen darf, oder ihrem eigenen Assistenten einzeln schreiben.",
+      "Ein Inhaber oder Administrator der Organisation kann eine Unterhaltung starten, in der Agenten mit anderen Personen zusammenarbeiten. Jede Person kann einem gemeinsamen Agenten, den sie nutzen darf, oder ihrem eigenen Assistenten einzeln schreiben. Wenn sich der Name eines Agenten ändert, erscheint der neue Name im direkten Chat. Ihre eigenen Titel bleiben erhalten.",
       "Unter <strong>Details</strong> einer Direktnachricht finden Sie <strong>Allgemein</strong>, <strong>Personen</strong> und <strong>Benachrichtigungen</strong>. Um ihr einen anderen Namen zu geben, siehe <agentChat>Arbeiten mit Agenten</agentChat>."
     ]
   },

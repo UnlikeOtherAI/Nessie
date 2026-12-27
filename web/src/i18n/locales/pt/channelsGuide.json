@@ -106,7 +106,7 @@
     "items": [
       "Escolha uma pessoa para uma conversa a dois, várias pessoas para um grupo, ou ninguém para uma nota para si próprio.",
       "As pessoas numa mensagem direta mantêm-se as mesmas. Para trazer mais pessoas, inicie um canal.",
-      "Um proprietário ou administrador da organização pode iniciar uma conversa que junta agentes com outras pessoas. Qualquer pessoa pode escrever a dois a um agente partilhado que possa usar, ou ao seu próprio assistente.",
+      "Um proprietário ou administrador da organização pode iniciar uma conversa que junta agentes com outras pessoas. Qualquer pessoa pode escrever a dois a um agente partilhado que possa usar, ou ao seu próprio assistente. Se o nome de um agente mudar, o novo nome aparecerá na conversa direta. Os títulos que você escolheu serão mantidos.",
       "Os <strong>Detalhes</strong> de uma mensagem direta têm <strong>Geral</strong>, <strong>Pessoas</strong> e <strong>Notificações</strong>. Para lhe dar outro nome, veja <agentChat>trabalhar com agentes</agentChat>."
     ]
   },

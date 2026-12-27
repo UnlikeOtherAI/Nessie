@@ -106,7 +106,7 @@
     "items": [
       "Bire bir sohbet için bir kişi, grup için birkaç kişi ya da kendinize not için kimseyi seçin.",
       "Doğrudan mesajdaki kişiler aynı kalır. Daha fazla kişi eklemek için bir kanal başlatın.",
-      "Kuruluş sahibi ya da yöneticisi, ajanları diğer kişilerle bir araya getiren bir sohbet başlatabilir. Herkes, kullanabildiği paylaşılan bir ajanla ya da kendi asistanıyla bire bir yazabilir.",
+      "Kuruluş sahibi ya da yöneticisi, ajanları diğer kişilerle bir araya getiren bir sohbet başlatabilir. Herkes, kullanabildiği paylaşılan bir ajanla ya da kendi asistanıyla bire bir yazabilir. Bir ajanın adı değişirse doğrudan sohbette yeni adı görürsünüz. Seçtiğiniz başlıklar aynı kalır.",
       "Bir doğrudan mesajın <strong>Ayrıntılar</strong> bölümünde <strong>Genel</strong>, <strong>Kişiler</strong> ve <strong>Bildirimler</strong> bulunur. Farklı bir ad vermek için bkz. <agentChat>ajanlarla çalışma</agentChat>."
     ]
   },

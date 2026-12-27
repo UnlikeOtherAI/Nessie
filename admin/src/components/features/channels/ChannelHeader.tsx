@@ -138,6 +138,7 @@ export const ChannelHeader = ({
   const roomTitle = resolveChannelRoomTitle({
     activeChannel,
     channelUsers,
+    conversationAgent,
     externalAgentIdentity,
     isExternalAgentConversation,
     isPersonalAssistantConversation,

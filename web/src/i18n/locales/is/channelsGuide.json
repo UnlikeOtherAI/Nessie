@@ -106,7 +106,7 @@
     "items": [
       "Veldu eina manneskju fyrir samtal milli tveggja, fleiri fyrir hóp, eða engan fyrir minnispunkt til sjálfs þín.",
       "Fólkið í beinskilaboðum helst það sama. Til að bæta fleirum við skaltu hefja rás.",
-      "Eigandi eða stjórnandi fyrirtækisins getur hafið samtal sem setur agenta saman með öðru fólki. Hver sem er getur skrifað í samtal milli tveggja aðila við sameiginlegan agent sem hann má nota, eða við sinn eigin aðstoðarmann.",
+      "Eigandi eða stjórnandi fyrirtækisins getur hafið samtal sem setur agenta saman með öðru fólki. Hver sem er getur skrifað í samtal milli tveggja aðila við sameiginlegan agent sem hann má nota, eða við sinn eigin aðstoðarmann. Ef nafn fulltrúa breytist birtist nýja nafnið í einkaspjallinu. Titlar sem þú valdir haldast óbreyttir.",
       "<strong>Upplýsingar</strong> beinskilaboðanna hafa <strong>Almennt</strong>, <strong>Fólk</strong> og <strong>Viðvaranir</strong>. Til að gefa þeim annað heiti skaltu sjá <agentChat>vinna með agentum</agentChat>."
     ]
   },

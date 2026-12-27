@@ -11,7 +11,8 @@ struct ChatComposerContext {
   /// Every room the person can see, for the `#` list.
   var rooms: [ChatValue] = []
   /// The room is a conversation with one agent, which is what a goal is set with.
-  var conversationHasAgent = false
+  var conversationAgent: ChatValue?
+  var conversationHasAgent: Bool { conversationAgent != nil }
   /// The Personal Assistant's own conversation, where a run on a computer is not offered.
   var assistantRoom = false
   /// What the surface lets the box offer; a family team's chats get a plain one.
