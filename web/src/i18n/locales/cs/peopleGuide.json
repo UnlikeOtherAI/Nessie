@@ -224,7 +224,7 @@
         "Stiskněte událost a otevřete ji, pak stiskněte <strong>Změnit</strong> nebo <strong>Odebrat</strong>. V části <strong>Nastavení</strong> dá <strong>Přejmenovat</strong> kalendáři nový název, <strong>Odebrat</strong> ho odebere i s událostmi a <strong>Kdo je může měnit</strong> omezí týmový kalendář na pár lidí."
       ],
       "after": [
-        "Nemáte kalendář Google ani Outlook? Stiskněte <strong>Vést svůj kalendář v Nessie</strong>. Tým pak uvidí, kdy máte obsazeno, v rozsahu, který si zvolíte, a budete se počítat do řádku <strong>Volno pro všechny</strong>."
+        "Nemáte kalendář Google ani Outlook? Stiskněte <strong>Vést svůj kalendář v Nessie</strong>. Tým pak uvidí, kdy máte obsazeno, v rozsahu, který si zvolíte, a budete se počítat do řádku <strong>Volno pro všechny</strong>. Pokud se Nessie nepodaří ověřit vaše účty kalendáře, zkuste to zde znovu."
       ]
     },
     "supervised": {

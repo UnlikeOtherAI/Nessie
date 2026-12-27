@@ -224,7 +224,7 @@
         "Avaa tapahtuma painamalla sitä ja paina sitten <strong>Muuta</strong> tai <strong>Poista</strong>. Kohdassa <strong>Asetukset</strong> <strong>Nimeä uudelleen</strong> antaa kalenterille uuden nimen, <strong>Poista</strong> poistaa sen tapahtumineen, ja <strong>Kuka voi muuttaa niitä</strong> rajoittaa tiimikalenterin muokkaamisen muutamalle henkilölle."
       ],
       "after": [
-        "Ei Google- tai Outlook-kalenteria? Paina <strong>Pidä kalenterisi Nessiessä</strong>. Tiimisi näkee sitten, milloin olet varattu, siltä osin kuin valitset, ja olet mukana kohdassa <strong>Vapaa kaikille</strong>."
+        "Ei Google- tai Outlook-kalenteria? Paina <strong>Pidä kalenterisi Nessiessä</strong>. Tiimisi näkee sitten, milloin olet varattu, siltä osin kuin valitset, ja olet mukana kohdassa <strong>Vapaa kaikille</strong>. Jos Nessie ei pysty tarkistamaan kalenteritilejäsi, yritä tässä uudelleen."
       ]
     },
     "supervised": {

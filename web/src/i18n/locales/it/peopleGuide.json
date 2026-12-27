@@ -224,7 +224,7 @@
         "Premi un evento per aprirlo, poi <strong>Modifica</strong> o <strong>Rimuovi</strong>. In <strong>Configura</strong>, <strong>Rinomina</strong> dà un nuovo nome a un calendario, <strong>Rimuovi</strong> lo elimina con i suoi eventi e <strong>Chi può modificarli</strong> limita un calendario del team a poche persone."
       ],
       "after": [
-        "Nessun calendario Google o Outlook? Premi <strong>Tieni il tuo calendario in Nessie</strong>. Il team vede quando sei occupato, per quanto scegli tu, e vieni contato in <strong>Liberi tutti</strong>."
+        "Nessun calendario Google o Outlook? Premi <strong>Tieni il tuo calendario in Nessie</strong>. Il team vede quando sei occupato, per quanto scegli tu, e vieni contato in <strong>Liberi tutti</strong>. Se Nessie non riesce a verificare gli account del calendario, riprova qui."
       ]
     },
     "supervised": {

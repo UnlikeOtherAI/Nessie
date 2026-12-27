@@ -224,7 +224,7 @@
         "Appuyez sur un événement pour l’ouvrir, puis sur <strong>Modifier</strong> ou <strong>Supprimer</strong>. Sous <strong>Configuration</strong>, <strong>Renommer</strong> donne un nouveau nom à un calendrier, <strong>Supprimer</strong> le retire avec ses événements, et <strong>Qui peut les modifier</strong> réserve un calendrier d’équipe à quelques personnes."
       ],
       "after": [
-        "Pas de calendrier Google ni Outlook ? Appuyez sur <strong>Tenir votre calendrier dans Nessie</strong>. Votre équipe voit alors quand vous êtes occupé, dans la mesure que vous choisissez, et vous comptez dans <strong>Libre pour tous</strong>."
+        "Pas de calendrier Google ni Outlook ? Appuyez sur <strong>Tenir votre calendrier dans Nessie</strong>. Votre équipe voit alors quand vous êtes occupé, dans la mesure que vous choisissez, et vous comptez dans <strong>Libre pour tous</strong>. Si Nessie ne peut pas vérifier vos comptes de calendrier, réessayez ici."
       ]
     },
     "supervised": {

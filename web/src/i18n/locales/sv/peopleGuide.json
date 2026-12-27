@@ -224,7 +224,7 @@
         "Tryck på en händelse för att öppna den och tryck sedan på <strong>Ändra</strong> eller <strong>Ta bort</strong>. Under <strong>Inställningar</strong> ger <strong>Byt namn</strong> en kalender ett nytt namn, <strong>Ta bort</strong> tar bort den med dess händelser, och <strong>Vem kan ändra dem</strong> håller en teamkalender till några få personer."
       ],
       "after": [
-        "Har du ingen Google- eller Outlook-kalender? Tryck på <strong>Behåll din kalender i Nessie</strong>. Ditt team ser då när du är upptagen, så mycket du väljer, och du räknas i <strong>Ledig för alla</strong>."
+        "Har du ingen Google- eller Outlook-kalender? Tryck på <strong>Behåll din kalender i Nessie</strong>. Ditt team ser då när du är upptagen, så mycket du väljer, och du räknas i <strong>Ledig för alla</strong>. Om Nessie inte kan kontrollera dina kalenderkonton kan du försöka igen här."
       ]
     },
     "supervised": {

@@ -3,7 +3,7 @@ import { NESSIE_CALENDAR_NAME_MAX, type NessieCalendar } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
 import { useProjects } from '../../../facades/projects/hooks'
-import { useNessieCalendarActions } from '../../../facades/team-calendar/nessie-calendars'
+import { useCalendarDirectory, useNessieCalendarActions } from '../../../facades/team-calendar/nessie-calendars'
 import { Input, Select } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
 import { QueryState } from '../../shared/QueryState'
@@ -14,10 +14,9 @@ import { QueryState } from '../../shared/QueryState'
  * and removal (which asks first), and the reader's own for somebody with no
  * Google or Outlook calendar. Their events are in the grid above.
  */
-export const CalendarsSection = ({ calendars, hasProviderCalendar, calendarName, onAddEvent }: {
+export const CalendarsSection = ({ calendars, teamId, calendarName, onAddEvent }: {
   calendars: readonly NessieCalendar[]
-  /** The reader has a Google or Microsoft calendar connected, so needs none of their own here. */
-  hasProviderCalendar: boolean
+  teamId: string | null
   calendarName: (calendar: NessieCalendar) => string
   onAddEvent: (calendar: NessieCalendar) => void
 }) => {
@@ -31,6 +30,8 @@ export const CalendarsSection = ({ calendars, hasProviderCalendar, calendarName,
   const [failed, setFailed] = useState(false)
   const shared = calendars.filter((calendar) => calendar.kind !== 'person')
   const own = calendars.find((calendar) => calendar.mine)
+  // Only a confirmed empty account list is a reason to offer a personal calendar.
+  const directory = useCalendarDirectory(own ? null : teamId)
   const busy = createCalendar.isPending || renameCalendar.isPending || removeCalendar.isPending
   const openProjects = projects.isError ? [] : (projects.data ?? [])
     .filter(project => !project.archivedAt && project.viewerCanWrite !== false)
@@ -67,14 +68,21 @@ export const CalendarsSection = ({ calendars, hasProviderCalendar, calendarName,
             <p className="tcal-yours-line">{t('nessie.ownKept')}</p>
             <button className="admin-button" onClick={() => onAddEvent(own)} type="button">{t('nessie.addEvent')}</button>
           </div>
-        ) : hasProviderCalendar ? null : (
-          <div className="tcal-yours-step">
-            <p className="tcal-yours-line">{t('nessie.keepOwnHelp')}</p>
-            <button className="admin-button admin-button-primary" disabled={busy}
-              onClick={() => void run(() => createCalendar.mutateAsync({ kind: 'person' }))} type="button">
-              {t('nessie.keepOwn')}
-            </button>
-          </div>
+        ) : (
+          <QueryState className="py-1" errorLabel={t('nessie.accountsFailed')} loadingLabel={t('nessie.accountsLoading')}
+            query={{ isLoading: directory.isPending || directory.isFetching,
+              isError: directory.isError || !Array.isArray(directory.data?.accounts), refetch: directory.refetch }}
+            retryLabel={t('nessie.retryAccounts')}>
+            {() => directory.data?.accounts.length === 0 ? (
+              <div className="tcal-yours-step">
+                <p className="tcal-yours-line">{t('nessie.keepOwnHelp')}</p>
+                <button className="admin-button admin-button-primary" disabled={busy}
+                  onClick={() => void run(() => createCalendar.mutateAsync({ kind: 'person' }))} type="button">
+                  {t('nessie.keepOwn')}
+                </button>
+              </div>
+            ) : null}
+          </QueryState>
         )}
       </div>
       <div className="tcal-calendars-manage">

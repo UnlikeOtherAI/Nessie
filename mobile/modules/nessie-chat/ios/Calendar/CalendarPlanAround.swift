@@ -15,6 +15,12 @@ struct PlanAround {
   var crews: [ChatValue] { schedule["crews"].items }
   var bookables: [ChatValue] { schedule["bookables"].items }
 
+  /// A cached list can show existing accounts. Only a completed read can say there are none.
+  static func accounts(in directory: ChatValue?, checking: Bool) -> [ChatValue]? {
+    guard let directory, case .array(let accounts) = directory["accounts"] else { return nil }
+    return checking && accounts.isEmpty ? nil : accounts
+  }
+
   func personal(_ form: PlanForm) -> Bool { form.calendar == "mine" || form.calendar == own }
 
   /// The kinds a calendar can hold: a shift is work somebody is put on, so a person's own calendar has none.

@@ -8,6 +8,7 @@ import { installTestGlobals } from './support/install-test-globals.js'
 import { initializeTestLocalization } from './support/localization-assertions.js'
 import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context'
 import { projectKeys } from '../src/facades/projects/keys'
+import { teamCalendarKeys } from '../src/facades/team-calendar/keys'
 
 test('new calendar keeps its name through a failed project read and requires a real owner after refresh', async () => {
   const dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost:5455/calendar?tab=setup&part=calendars' })
@@ -23,10 +24,15 @@ test('new calendar keeps its name through a failed project read and requires a r
   const queries = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
   const root = createRoot(document.getElementById('root')!)
   let attempts = 0
+  let accountReads = 0
   const writes: unknown[] = []
   const project = { id: 'chosen', name: 'Workshop', archivedAt: null, viewerCanWrite: true }
   const client = {
     get: async (path: string) => {
+      if (path === '/api/v1/comms/calendars') {
+        if (++accountReads === 1) throw new Error('Accounts unavailable')
+        return { accounts: [{ id: 'provider', state: 'needs_permission' }], calendars: [] }
+      }
       assert.equal(path, '/api/v1/tasks/projects')
       if (++attempts === 1) throw new Error('Temporary refusal')
       return [project, { ...project, id: 'readonly', viewerCanWrite: false },
@@ -42,10 +48,14 @@ test('new calendar keeps its name through a failed project read and requires a r
   }
   try {
     await act(async () => root.render(h(QueryClientProvider, { client: queries },
-      h(ApiClientProvider, { client }, h(CalendarsSection, { calendars: [], hasProviderCalendar: true,
+      h(ApiClientProvider, { client }, h(CalendarsSection, { calendars: [], teamId: 'team',
         calendarName: () => '', onAddEvent: () => {} })))))
     const retry = () => Array.from(document.querySelectorAll('button')).find(item => item.textContent === 'Try again')
-    await waitFor(() => Boolean(retry()))
+    const retryAccounts = () => Array.from(document.querySelectorAll('button'))
+      .find(item => item.textContent === 'Retry accounts')
+    const keepOwn = () => document.body.textContent?.includes('Keep your calendar in Nessie') === true
+    await waitFor(() => Boolean(retry() && retryAccounts()))
+    assert.equal(keepOwn(), false)
     const name = document.querySelector('input')!
     const picker = document.querySelector('select')!
     const submit = document.querySelector<HTMLButtonElement>('button[type=submit]')!
@@ -64,6 +74,14 @@ test('new calendar keeps its name through a failed project read and requires a r
     })
     await choose(project.id)
     assert.equal(submit.disabled, false)
+    await act(async () => retryAccounts()!.click())
+    await waitFor(() => accountReads === 2 && !retryAccounts())
+    assert.equal(keepOwn(), false)
+    assert.equal(picker.value, project.id)
+    await act(async () => {
+      queries.setQueryData(teamCalendarKeys.directory('team'), { accounts: [], calendars: [] })
+    })
+    await waitFor(keepOwn)
     await act(async () => { queries.setQueryData(projectKeys.all, [{ ...project, viewerCanWrite: false }]) })
     await waitFor(() => submit.disabled)
     assert.equal(picker.getAttribute('aria-invalid'), 'true')

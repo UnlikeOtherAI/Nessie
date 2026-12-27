@@ -224,7 +224,7 @@
         "Pulsa un evento para abrirlo y después <strong>Cambiar</strong> o <strong>Quitar</strong>. En <strong>Configurar</strong>, <strong>Cambiar nombre</strong> da un nombre nuevo a un calendario, <strong>Quitar</strong> lo borra con sus eventos y <strong>Quién puede cambiarlos</strong> limita un calendario de equipo a unas pocas personas."
       ],
       "after": [
-        "¿No tienes calendario de Google ni de Outlook? Pulsa <strong>Llevar tu calendario en Nessie</strong>. Tu equipo verá cuándo estás ocupado, en la medida que elijas, y contarás en <strong>Libre para todos</strong>."
+        "¿No tienes calendario de Google ni de Outlook? Pulsa <strong>Llevar tu calendario en Nessie</strong>. Tu equipo verá cuándo estás ocupado, en la medida que elijas, y contarás en <strong>Libre para todos</strong>. Si Nessie no puede comprobar tus cuentas de calendario, vuelve a intentarlo aquí."
       ]
     },
     "supervised": {

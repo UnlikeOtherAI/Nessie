@@ -39,6 +39,7 @@ enum PlanAPI {
 final class PlanStore: ObservableObject {
   @Published private var values: [String: ChatValue] = [:]
   @Published private var failures: [String: Int] = [:]
+  @Published private(set) var checkingAccounts = true
   @Published private(set) var busy: String?
   @Published var problem: String?
   /// The change tried last, so its problem is said beside it.
@@ -75,6 +76,10 @@ final class PlanStore: ObservableObject {
   }
 
   private func read(_ path: String, _ api: ChatAPI) async {
+    if path == PlanAPI.calendars { checkingAccounts = true }
+    defer {
+      if path == PlanAPI.calendars, !Task.isCancelled, api.isActive { checkingAccounts = false }
+    }
     do {
       let value = try await api.get(path, forceNetwork: true)
       guard !Task.isCancelled, api.isActive else { return }
@@ -83,7 +88,8 @@ final class PlanStore: ObservableObject {
     } catch {
       guard !Task.isCancelled, api.isActive else { return }
       failures[path] = (error as? ChatFailure)?.status ?? 0
-      if gone(path) { values[path] = nil }
+      // A cached empty directory cannot justify offering a personal calendar after a failed refresh.
+      if gone(path) || path == PlanAPI.calendars { values[path] = nil }
     }
   }
 

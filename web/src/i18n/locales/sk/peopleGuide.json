@@ -224,7 +224,7 @@
         "Stlačte udalosť, ak ju chcete otvoriť, a potom <strong>Zmeniť</strong> alebo <strong>Odstrániť</strong>. V časti <strong>Nastavenia</strong> <strong>Premenovať</strong> dá kalendáru nový názov, <strong>Odstrániť</strong> ho odstráni aj s jeho udalosťami a <strong>Kto ich môže meniť</strong> obmedzí tímový kalendár na niekoľko ľudí."
       ],
       "after": [
-        "Nemáte kalendár Google alebo Outlook? Stlačte <strong>Uchovávať váš kalendár v Nessie</strong>. Váš tím potom vidí, kedy ste obsadení, v rozsahu, aký si zvolíte, a počítate sa do <strong>Voľný pre všetkých</strong>."
+        "Nemáte kalendár Google alebo Outlook? Stlačte <strong>Uchovávať váš kalendár v Nessie</strong>. Váš tím potom vidí, kedy ste obsadení, v rozsahu, aký si zvolíte, a počítate sa do <strong>Voľný pre všetkých</strong>. Ak sa aplikácii Nessie nepodarí overiť vaše účty kalendára, skúste to tu znova."
       ]
     },
     "supervised": {

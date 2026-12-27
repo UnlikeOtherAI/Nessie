@@ -224,7 +224,7 @@
         "Bir etkinliğe basarak açın, sonra <strong>Değiştir</strong> ya da <strong>Kaldır</strong>'a basın. <strong>Kurulum</strong> altında <strong>Yeniden adlandır</strong>, takvime yeni bir ad verir; <strong>Kaldır</strong>, takvimi etkinlikleriyle birlikte siler ve <strong>Kimler değiştirebilir</strong> bir ekip takvimini birkaç kişiyle sınırlar."
       ],
       "after": [
-        "Google ya da Outlook takviminiz yok mu? <strong>Takvimini Nessie'de tut</strong> düğmesine basın. Ekibiniz, seçtiğiniz kadarıyla ne zaman meşgul olduğunuzu görür ve <strong>Herkes boş</strong> kapsamında sayılırsınız."
+        "Google ya da Outlook takviminiz yok mu? <strong>Takvimini Nessie'de tut</strong> düğmesine basın. Ekibiniz, seçtiğiniz kadarıyla ne zaman meşgul olduğunuzu görür ve <strong>Herkes boş</strong> kapsamında sayılırsınız. Nessie takvim hesaplarınızı kontrol edemiyorsa burada tekrar deneyin."
       ]
     },
     "supervised": {

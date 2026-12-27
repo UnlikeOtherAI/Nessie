@@ -60,6 +60,10 @@ saying this is where their time is kept:
   week unknown. A calendar kept here never papers over that.
 - It is never created for anybody. A person who keeps their calendar somewhere
   Nessie cannot see would otherwise be shown as free.
+- Under **Set up** → **Calendars**, offer **Keep your calendar in Nessie**
+  only after the selected team's calendar directory confirms an empty account
+  list and the reader has no personal calendar. Retry a failed account check
+  in place. Shared calendars and the new calendar form stay available.
 - Its events name nobody: they are that person's time alone. It cannot hold a
   shift.
 - **Setting aside time does not connect anybody.** A person's own calendar made

@@ -18,6 +18,16 @@ func expectEqual<Value: Equatable>(_ left: Value, _ right: Value, _ what: String
 }
 
 do {
+  let empty = ChatValue.object(["accounts": .array([])])
+  let account = ChatValue.object(["id": .string("provider"), "state": .string("needs_permission")])
+  let linked = ChatValue.object(["accounts": .array([account])])
+  expect(PlanAround.accounts(in: nil, checking: false) == nil, "A failed read does not offer a personal calendar")
+  expect(PlanAround.accounts(in: empty, checking: true) == nil, "Wait for the account check")
+  expectEqual(PlanAround.accounts(in: empty, checking: false), [], "A confirmed empty account list permits setup")
+  expectEqual(PlanAround.accounts(in: linked, checking: false), [account], "Keep a calendar needing permission")
+}
+
+do {
   var search = PlanCustomerResults(query: "Casey")
   search.include(.object(["scopes": .array([.object(["status": .string("CRM_MAPPING_INVALID")])])]))
   expect(search.failed && search.matches.isEmpty, "An unavailable CRM is not an empty directory")

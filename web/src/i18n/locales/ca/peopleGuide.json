@@ -224,7 +224,7 @@
         "Prem un esdeveniment per obrir-lo, i després <strong>Canvia</strong> o <strong>Elimina</strong>. Sota <strong>Configura</strong>, <strong>Canvia el nom</strong> dona un nom nou a un calendari, <strong>Elimina</strong> l’elimina amb els seus esdeveniments, i <strong>Qui pot canviar-los</strong> limita un calendari d’equip a unes poques persones."
       ],
       "after": [
-        "No tens calendari de Google o d’Outlook? Prem <strong>Guarda el teu calendari a Nessie</strong>. Aleshores el teu equip veu quan estàs ocupat, en la mesura que tu triis, i tu hi comptes a <strong>Lliure per a tothom</strong>."
+        "No tens calendari de Google o d’Outlook? Prem <strong>Guarda el teu calendari a Nessie</strong>. Aleshores el teu equip veu quan estàs ocupat, en la mesura que tu triis, i tu hi comptes a <strong>Lliure per a tothom</strong>. Si Nessie no pot comprovar els teus comptes de calendari, torna-ho a provar aquí."
       ]
     },
     "supervised": {

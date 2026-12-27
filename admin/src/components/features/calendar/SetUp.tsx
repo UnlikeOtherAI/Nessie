@@ -40,8 +40,7 @@ export const SetUp = ({ firstHours, part, onPart, onNew, onNewResource }: {
   const onlyMe = useMemo(() => (userId ? [userId] : null), [userId])
   // Which of the reader's accounts are shown, and which need a step, is the week read's to say.
   const range = setup.data ?? { from: '', to: '' }
-  const personal = part === 'own' || part === 'calendars'
-  const week = useTeamCalendarWeek(setup.data && personal ? teamId : null, range.from, range.to, onlyMe)
+  const week = useTeamCalendarWeek(setup.data && part === 'own' ? teamId : null, range.from, range.to, onlyMe)
   const self = week.data?.people.find((person) => person.self)
   return (
     <div className="cal">
@@ -56,7 +55,7 @@ export const SetUp = ({ firstHours, part, onPart, onNew, onNewResource }: {
               <>
                 <CalendarsSection
                   calendarName={words.calendarName} calendars={setup.data.calendars}
-                  hasProviderCalendar={(self?.connections?.length ?? 0) > 0}
+                  teamId={teamId}
                   onAddEvent={(calendar) => onNew({ kind: 'event', calendarId: calendar.id, ...nextSpan('event', now) })}
                 />
                 <CalendarPlanners calendars={setup.data.calendars} people={setup.data.people} words={words} />

@@ -224,7 +224,7 @@
         "Apăsați un eveniment ca să-l deschideți, apoi <strong>Modificați</strong> sau <strong>Eliminați</strong>. Sub <strong>Configurare</strong>, <strong>Redenumiți</strong> îi dă un nume nou calendarului, <strong>Eliminați</strong> îl șterge împreună cu evenimentele sale, iar <strong>Cine le poate modifica</strong> limitează calendarul echipei la câteva persoane."
       ],
       "after": [
-        "Nu aveți un calendar Google sau Outlook? Apăsați <strong>Păstrați-vă calendarul în Nessie</strong>. Echipa dvs. vede atunci când sunteți ocupat, în măsura pe care o alegeți, și intrați în <strong>Liber pentru toți</strong>."
+        "Nu aveți un calendar Google sau Outlook? Apăsați <strong>Păstrați-vă calendarul în Nessie</strong>. Echipa dvs. vede atunci când sunteți ocupat, în măsura pe care o alegeți, și intrați în <strong>Liber pentru toți</strong>. Dacă Nessie nu poate verifica conturile dvs. de calendar, încercați din nou aici."
       ]
     },
     "supervised": {

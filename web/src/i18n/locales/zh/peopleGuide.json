@@ -224,7 +224,7 @@
         "点按某个事件即可<strong>更改</strong>或<strong>移除</strong>。在<strong>设置</strong>下，<strong>重命名</strong>可为日历设置新名称，<strong>移除</strong>会连同其中的事件一并删除该日历，<strong>谁可以更改</strong>可将团队日历限制为少数人可编辑。"
       ],
       "after": [
-        "没有 Google 或 Outlook 日历？请点按<strong>将你的日历保存在 Nessie 中</strong>。之后，团队可以看到你在哪些时段忙碌（范围由你选择），而你也会计入<strong>全员空闲</strong>。"
+        "没有 Google 或 Outlook 日历？请点按<strong>将你的日历保存在 Nessie 中</strong>。之后，团队可以看到你在哪些时段忙碌（范围由你选择），而你也会计入<strong>全员空闲</strong>。如果 Nessie 无法检查你的日历账号，请在这里重试。"
       ]
     },
     "supervised": {

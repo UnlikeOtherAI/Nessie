@@ -7,6 +7,13 @@ import works.nessie.ui.*
 
 private val setUpParts = listOf("own", "calendars", "crews", "places", "bookables")
 
+/** A failed read or an unconfirmed empty cache cannot establish that there are no accounts. */
+internal fun setupCalendarAccounts(directory: Read<JSONObject>): List<JSONObject>? {
+    val data = directory.value ?: return null
+    if (directory.failed || data.optJSONArray("accounts") == null) return null
+    return data.rows("accounts").takeUnless { directory.loading && it.isEmpty() }
+}
+
 /** Named only by the availability grid, which was the whole page before it had parts. */
 private val teamOnly = listOf("people", "calendar", "account", "length", "schedule", "guest")
 
@@ -69,23 +76,32 @@ private fun CalendarSetUpPage(session: PageSession) {
             }
         }
         if (plan == null) return@ClientsNativeScreen
-        val accounts = directory.value?.rows("accounts").orEmpty()
+        val accounts = setupCalendarAccounts(directory)
+        if (things == null && accounts == null) {
+            if (!directory.loading) {
+                NessieErrorState(session.cal("nessie.accountsFailed"), layout = NessieStateLayout.Inline,
+                    onRetry = actions::refresh)
+            } else NessieSpinner(label = session.cal("nessie.accountsLoading"))
+        }
         when {
             things != null -> {
                 PlanThings(session, plan, things, canPlan) { adding = true }
                 if (adding) NewThing(session, things, actions) { adding = false }
             }
             part == "calendars" -> {
-                CalendarManagement(session, plan.calendars, accounts.isNotEmpty(), actions) {
+                CalendarManagement(session, plan.calendars, accounts?.isEmpty() == true, actions) {
                     session.open(clientsQuery("/calendar", mapOf("tab" to "team", "view" to "week", "calendar" to it)))
                 }
                 CalendarPlanners(session, plan, actions::refresh)
             }
             else -> {
                 val connections = week.value?.rows("people")?.firstOrNull { it.optBoolean("self") }?.rows("connections").orEmpty()
-                CalendarConnections(session, accounts.map { account -> connections.firstOrNull { it.id == account.id } ?: account }, actions) {
-                    session.open(clientsQuery("/calendar",
-                        mapOf("tab" to "team", "view" to "week", "account" to it, "people" to session.route.user)))
+                if (accounts != null) {
+                    val rows = accounts.map { account -> connections.firstOrNull { it.id == account.id } ?: account }
+                    CalendarConnections(session, rows, actions) {
+                        session.open(clientsQuery("/calendar",
+                            mapOf("tab" to "team", "view" to "week", "account" to it, "people" to session.route.user)))
+                    }
                 }
                 PageButton(session.cal("schedule.openAccounts")) { session.open("/settings/accounts?tab=mail") }
                 CalendarAvailability(session, actions, hoursSetForYou)

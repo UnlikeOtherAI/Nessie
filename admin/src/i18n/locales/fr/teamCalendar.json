@@ -190,7 +190,7 @@
       "step2": "Sur <strong>Équipe</strong>, le calendrier apparaît comme une ligne au-dessus des personnes. Appuyez sur le plus à côté de son nom pour ajouter un événement. Il figure aussi dans le menu, sous <strong>Calendriers</strong> : appuyez dessus pour voir ce calendrier seul.",
       "step3": "Donnez un titre et une heure à l’événement, ajoutez les personnes qu’il concerne, puis appuyez sur <strong>Publier</strong>. Cochez <strong>Ces personnes sont absentes</strong> pour un congé, afin qu’elles apparaissent comme absentes. Appuyez sur <strong>Répéter</strong> pour ce qui revient chaque semaine ou chaque mois.",
       "step4": "Appuyez sur un événement pour l’ouvrir, puis sur <strong>Modifier</strong> ou <strong>Supprimer</strong>. Sous <strong>Configuration</strong>, <strong>Renommer</strong> donne un nouveau nom à un calendrier, <strong>Supprimer</strong> le retire avec ses événements, et <strong>Qui peut les modifier</strong> réserve un calendrier d’équipe à quelques personnes.",
-      "after": "Pas de calendrier Google ni Outlook ? Appuyez sur <strong>Tenir votre calendrier dans Nessie</strong>. Votre équipe voit alors quand vous êtes occupé, dans la mesure que vous choisissez, et vous comptez dans <strong>Libre pour tous</strong>."
+      "after": "Pas de calendrier Google ni Outlook ? Appuyez sur <strong>Tenir votre calendrier dans Nessie</strong>. Votre équipe voit alors quand vous êtes occupé, dans la mesure que vous choisissez, et vous comptez dans <strong>Libre pour tous</strong>. Si Nessie ne peut pas vérifier vos comptes de calendrier, réessayez ici."
     },
     "mine": {
       "title": "Planifier votre journée, votre semaine et votre mois",
@@ -241,6 +241,9 @@
     "removeAsk": "Supprimer {{name}} et tous ses événements ? Cette action est définitive.",
     "removeConfirm": "Supprimer le calendrier",
     "keepOwn": "Tenir votre calendrier dans Nessie",
+    "accountsLoading": "Vérification des comptes de calendrier…",
+    "accountsFailed": "Impossible de vérifier vos comptes de calendrier.",
+    "retryAccounts": "Vérifier à nouveau les comptes",
     "keepOwnHelp": "Pas de calendrier Google ni Outlook ? Tenez vos événements ici. Votre équipe voit alors quand vous êtes occupé, dans la mesure que vous choisissez, et vous comptez dans Libre pour tous.",
     "ownKept": "Vous tenez un calendrier dans Nessie. Les événements que vous y ajoutez sont votre propre temps.",
     "addEvent": "Ajouter un événement",
