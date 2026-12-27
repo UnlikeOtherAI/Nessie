@@ -52,7 +52,8 @@
         "<strong>Filter.</strong> <strong>Filter</strong> dodaje filter svakoj koloni. Filtrirajte po vrijednostima koje označite ili po uslovu, kao što je <strong>Veće od</strong> ili <strong>Tekst sadrži</strong>. Traka iznad mreže navodi aktivne filtere; <strong>Obriši sve</strong> ih uklanja. Nakon promjene vrijednosti, <strong>Primijeni ponovo</strong> ponovo provjerava redove prema filterima.",
         "<strong>Pronađi &amp; zamijeni.</strong> Pretražite ovaj list, sve listove ili opseg, uz opcije da poklapate veličinu slova, cijele ćelije, pretražujete unutar formula ili koristite regularne izraze.",
         "<strong>Preko cijelog ekrana.</strong> Ispunjava prozor mrežom.",
-        "<strong>Na telefonu ili tabletu.</strong> U aplikacijama dodirnite ćeliju da je izaberete, a zatim je ponovo dodirnite da je uredite. Prevucite okrugle ručice da izaberete raspon ili dodirnite zaglavlje za cijeli red ili kolonu. Dok pišete formulu, dodir na ćeliju unosi njenu adresu. Da promijenite širinu kolone, izaberite je i prevucite ručicu na njenom zaglavlju."
+        "<strong>Na telefonu ili tabletu.</strong> U aplikacijama dodirnite ćeliju da je izaberete, a zatim je ponovo dodirnite da je uredite. Prevucite okrugle ručice da izaberete raspon ili dodirnite zaglavlje za cijeli red ili kolonu. Dok pišete formulu, dodir na ćeliju unosi njenu adresu. Da promijenite širinu kolone, izaberite je i prevucite ručicu na njenom zaglavlju.",
+        "Kada u mobilnoj aplikaciji zalijepite raspon, prazne ćelije brišu sadržaj odgovarajućih ćelija. Ako pretražujete samo jedan list, pretraga se nastavlja na listu koji otvorite."
       ]
     },
     "formulas": {
