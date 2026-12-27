@@ -99,7 +99,7 @@
       "<strong>Wijzigen en verzenden zijn aparte rechten.</strong> Met lezen doorzoekt de app de gekozen mailboxen zonder telkens te vragen. Ordenen, concepten maken of verzenden kan alleen als je dat ook toestaat. Een verzending kun je 15 seconden lang terughalen.",
       "<strong>E-mailkanalen in Clients staan los.</strong> De app leest de gesprekken van een kanaal met de machtiging <strong>Clients lezen</strong>, en alleen wat Clients heeft ontvangen."
     ],
-    "retention": "Mail die de app al heeft gelezen, blijft bij die app volgens haar eigen privacy- en bewaarregels. Intrekken stopt verder lezen, maar verwijdert niet wat de app heeft bewaard."
+    "retention": "Als de verbinding al is beëindigd, hoef je die niet in te trekken. Mail die de app al heeft gelezen, blijft bij die app volgens haar eigen privacy- en bewaarregels. Intrekken stopt verder lezen, maar verwijdert niet wat de app heeft bewaard."
   },
   "manage": {
     "heading": "Zien en verbreken wat je hebt verbonden",

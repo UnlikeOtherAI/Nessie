@@ -99,7 +99,7 @@
       "<strong>Ändra och skicka är egna behörigheter.</strong> Läsning låter appen söka i valda brevlådor utan att fråga varje gång. Den kan bara sortera, göra utkast eller skicka om du även tillåter det. Ett utskick kan ångras i 15 sekunder.",
       "<strong>E-postkanaler i Clients är separata.</strong> Appen läser en kanals konversationer med behörigheten <strong>Läs Clients</strong>, och bara det som Clients har tagit emot."
     ],
-    "retention": "E-post som appen redan har läst stannar hos appen enligt dess egna regler för integritet och lagring. Att återkalla stoppar fortsatt läsning men raderar inte det appen har sparat."
+    "retention": "Om anslutningen redan har avslutats behöver du inte återkalla den. E-post som appen redan har läst stannar hos appen enligt dess egna regler för integritet och lagring. Att återkalla stoppar fortsatt läsning men raderar inte det appen har sparat."
   },
   "manage": {
     "heading": "Se och koppla bort det du anslöt",

@@ -253,9 +253,8 @@ struct AdvancedProgramAccess: View {
     } else {
       AdvancedText(adminText("settings.pairedAgents.mail.credentialEnded"))
     }
-    AdvancedText(
-      adminText("settings.pairedAgents.mail.credentialChange") + " "
-        + adminText("settings.pairedAgents.mail.retention"))
+    let retention = adminText("settings.pairedAgents.mail.retention")
+    AdvancedText(active ? adminText("settings.pairedAgents.mail.credentialChange") + " " + retention : retention)
   }
 }
 

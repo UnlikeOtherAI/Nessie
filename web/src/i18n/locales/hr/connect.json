@@ -99,7 +99,7 @@
       "<strong>Izmjene i slanje zasebna su dopuštenja.</strong> Čitanje omogućuje aplikaciji pretraživanje odabranih sandučića bez pitanja svaki put. Razvrstavati, pripremati skice ili slati može samo ako i to dopustite. Slanje se može poništiti 15 sekundi.",
       "<strong>E-mail kanali u Clients su odvojeni.</strong> Aplikacija čita razgovore kanala uz dopuštenje <strong>Čitanje Clients</strong>, i samo ono što je Clients primio."
     ],
-    "retention": "Pošta koju je aplikacija već pročitala ostaje kod nje prema njezinim vlastitim pravilima o privatnosti i čuvanju. Opoziv zaustavlja daljnje čitanje, ali ne briše ono što je aplikacija zadržala."
+    "retention": "Ako je veza već završila, ne morate je opozvati. Pošta koju je aplikacija već pročitala ostaje kod nje prema njezinim vlastitim pravilima o privatnosti i čuvanju. Opoziv zaustavlja daljnje čitanje, ali ne briše ono što je aplikacija zadržala."
   },
   "manage": {
     "heading": "Pregled i prekid onoga što ste povezali",

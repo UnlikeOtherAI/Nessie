@@ -99,7 +99,7 @@
       "<strong>Changing and sending are separate permissions.</strong> Reading lets the app search the chosen mailboxes without asking you each time. It can organise mail, prepare drafts or send only if you also allow that. A sent email can be undone for 15 seconds.",
       "<strong>Clients email channels are separate.</strong> The app reads a channel’s conversations with the <strong>Read Clients</strong> permission, and only what Clients has received."
     ],
-    "retention": "Mail the app has already read stays with that app under its own privacy and retention rules. Revoking stops further reads but does not delete what the app kept."
+    "retention": "If the connection has already ended, you don’t need to revoke it. Mail the app has already read stays with that app under its own privacy and retention rules. Revoking stops further reads but does not delete what the app kept."
   },
   "manage": {
     "heading": "Seeing and disconnecting what you connected",

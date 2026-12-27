@@ -252,9 +252,10 @@ private fun ReadableMailboxes(
             }
         }
     } else AdvancedText(session.adminText("settings.pairedAgents.mail.credentialEnded"))
+    val retention = session.adminText("settings.pairedAgents.mail.retention")
     AdvancedText(
-        session.adminText("settings.pairedAgents.mail.credentialChange") + " " +
-            session.adminText("settings.pairedAgents.mail.retention"),
+        if (active) session.adminText("settings.pairedAgents.mail.credentialChange") + " " + retention
+        else retention,
     )
 }
 

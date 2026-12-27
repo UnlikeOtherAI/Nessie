@@ -99,7 +99,7 @@
       "<strong>Keitimas ir siuntimas yra atskiri leidimai.</strong> Skaitymas leidžia programėlei ieškoti pasirinktose dėžutėse neklausiant kaskart. Tvarkyti, rengti juodraščius ar siųsti ji gali tik jei leidžiate ir tai. Siuntimą galima anuliuoti 15 sekundžių.",
       "<strong>Klientų el. pašto kanalai atskiri.</strong> Programa skaito kanalo pokalbius su leidimu <strong>Skaityti Klientus</strong>, ir tik tai, ką Klientai gavo."
     ],
-    "retention": "Laiškai, kuriuos programa jau perskaitė, lieka toje programoje pagal jos pačios privatumo ir saugojimo taisykles. Atšaukus prieigą tolesnis skaitymas sustoja, bet tai, ką programa išsaugojo, neištrinama."
+    "retention": "Jei ryšys jau nutrūko, jo atšaukti nereikia. Laiškai, kuriuos programa jau perskaitė, lieka toje programoje pagal jos pačios privatumo ir saugojimo taisykles. Atšaukus prieigą tolesnis skaitymas sustoja, bet tai, ką programa išsaugojo, neištrinama."
   },
   "manage": {
     "heading": "Ką prijungėte — matyti ir atjungti",

@@ -99,7 +99,7 @@
       "<strong>Spreminjanje in pošiljanje sta ločeni dovoljenji.</strong> Branje aplikaciji omogoča iskanje po izbranih predalih brez vsakokratnega vprašanja. Urejati, pripravljati osnutke ali pošiljati sme le, če tudi to dovolite. Pošiljanje lahko prekličete 15 sekund.",
       "<strong>E-poštni kanali v Clients so ločeni.</strong> Aplikacija bere pogovore kanala z dovoljenjem <strong>Branje Clients</strong>, in le tisto, kar je Clients prejel."
     ],
-    "retention": "Pošta, ki jo je aplikacija že prebrala, ostane pri njej po njenih lastnih pravilih o zasebnosti in hrambi. Preklic ustavi nadaljnje branje, ne izbriše pa tega, kar je aplikacija obdržala."
+    "retention": "Če se je povezava že končala, je ni treba preklicati. Pošta, ki jo je aplikacija že prebrala, ostane pri njej po njenih lastnih pravilih o zasebnosti in hrambi. Preklic ustavi nadaljnje branje, ne izbriše pa tega, kar je aplikacija obdržala."
   },
   "manage": {
     "heading": "Pregled in odklop tistega, kar ste povezali",

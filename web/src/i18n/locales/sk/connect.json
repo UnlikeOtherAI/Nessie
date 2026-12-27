@@ -99,7 +99,7 @@
       "<strong>Zmeny a odosielanie sú samostatné oprávnenia.</strong> Čítanie umožní aplikácii prehľadávať vybrané schránky bez ďalšieho pýtania. Triediť poštu, pripravovať koncepty alebo odosielať môže len vtedy, keď to tiež povolíte. Odoslanie sa dá 15 sekúnd vrátiť.",
       "<strong>E-mailové kanály v Clients sú osobitne.</strong> Konverzácie kanála aplikácia číta s oprávnením <strong>Čítať Clients</strong>, a len to, čo Clients prijal."
     ],
-    "retention": "Pošta, ktorú aplikácia už prečítala, u nej zostáva podľa jej vlastných pravidiel ochrany súkromia a uchovávania. Odvolanie zastaví ďalšie čítanie, ale neodstráni, čo si aplikácia ponechala."
+    "retention": "Ak sa už pripojenie skončilo, nemusíte ho rušiť. Pošta, ktorú aplikácia už prečítala, u nej zostáva podľa jej vlastných pravidiel ochrany súkromia a uchovávania. Odvolanie zastaví ďalšie čítanie, ale neodstráni, čo si aplikácia ponechala."
   },
   "manage": {
     "heading": "Pozrite si a odpojte to, čo ste pripojili",

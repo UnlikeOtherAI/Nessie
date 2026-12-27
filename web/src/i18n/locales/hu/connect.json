@@ -99,7 +99,7 @@
       "<strong>A módosítás és a küldés külön jogosultság.</strong> Az olvasással az alkalmazás kérdés nélkül kereshet a kiválasztott postafiókokban. Rendezni, piszkozatot készíteni vagy küldeni csak akkor tud, ha azt is engedélyezi. Az elküldés 15 másodpercig visszavonható.",
       "<strong>A Clients e-mail-csatornái külön vannak.</strong> Az alkalmazás egy csatorna beszélgetéseit a <strong>Clients olvasása</strong> engedéllyel olvassa, és csak azt, amit a Clients megkapott."
     ],
-    "retention": "Az alkalmazás által már elolvasott levelek az alkalmazásnál maradnak, annak saját adatvédelmi és megőrzési szabályai szerint. A visszavonás leállítja a további olvasást, de nem törli, amit az alkalmazás megtartott."
+    "retention": "Ha a kapcsolat már megszűnt, nem kell visszavonnia a hozzáférést. Az alkalmazás által már elolvasott levelek az alkalmazásnál maradnak, annak saját adatvédelmi és megőrzési szabályai szerint. A visszavonás leállítja a további olvasást, de nem törli, amit az alkalmazás megtartott."
   },
   "manage": {
     "heading": "Az Ön által csatlakoztatott dolgok megtekintése és bontása",

@@ -99,7 +99,7 @@
       "<strong>Ændring og afsendelse er egne tilladelser.</strong> Læsning lader appen søge i de valgte postkasser uden at spørge hver gang. Den kan kun sortere, lave kladder eller sende, hvis du også tillader det. En afsendelse kan fortrydes i 15 sekunder.",
       "<strong>Mailkanaler i Clients er adskilt.</strong> Appen læser en kanals samtaler med tilladelsen <strong>Læs Clients</strong>, og kun det, Clients har modtaget."
     ],
-    "retention": "Mail, som appen allerede har læst, bliver hos appen under dens egne regler for privatliv og opbevaring. Tilbagekaldelse stopper yderligere læsning, men sletter ikke det, appen har gemt."
+    "retention": "Hvis forbindelsen allerede er afsluttet, behøver du ikke at tilbagekalde den. Mail, som appen allerede har læst, bliver hos appen under dens egne regler for privatliv og opbevaring. Tilbagekaldelse stopper yderligere læsning, men sletter ikke det, appen har gemt."
   },
   "manage": {
     "heading": "Se og afbryd det, du har forbundet",

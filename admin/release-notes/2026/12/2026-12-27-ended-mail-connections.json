@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Clearer mailbox details after an app loses access",
+  "changes": [
+    "Expired and revoked connections now explain that the app can no longer read mail and may keep earlier copies. Only active connections show how to revoke access."
+  ]
+}

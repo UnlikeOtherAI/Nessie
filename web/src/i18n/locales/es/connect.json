@@ -99,7 +99,7 @@
       "<strong>Cambiar y enviar son permisos aparte.</strong> Leer permite a la aplicación buscar en los buzones elegidos sin preguntarte cada vez. Solo puede organizar, preparar borradores o enviar si también lo permites. Un envío se puede deshacer durante 15 segundos.",
       "<strong>Los canales de correo de Clientes van aparte.</strong> La app lee las conversaciones de un canal con el permiso <strong>Leer Clientes</strong>, y solo lo que Clientes ha recibido."
     ],
-    "retention": "El correo que la app ya ha leído se queda en esa app según sus propias normas de privacidad y conservación. Revocar detiene las lecturas siguientes, pero no borra lo que haya guardado."
+    "retention": "Si la conexión ya ha terminado, no hace falta revocarla. El correo que la app ya ha leído se queda en esa app según sus propias normas de privacidad y conservación. Revocar detiene las lecturas siguientes, pero no borra lo que haya guardado."
   },
   "manage": {
     "heading": "Ver y desconectar lo que conectaste",

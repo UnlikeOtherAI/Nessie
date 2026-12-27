@@ -99,7 +99,7 @@
       "<strong>Breytingar og sendingar eru sérstakar heimildir.</strong> Lestur leyfir forritinu að leita í völdum pósthólfum án þess að spyrja í hvert sinn. Það getur aðeins skipulagt, gert drög eða sent ef þú leyfir það líka. Sendingu má afturkalla í 15 sekúndur.",
       "<strong>Tölvupóstrásir Viðskiptavina eru aðskildar.</strong> Forritið les samtöl rásar með heimildinni <strong>Lesa Viðskiptavini</strong>, og aðeins það sem Viðskiptavinir hafa tekið á móti."
     ],
-    "retention": "Póstur sem forritið hefur þegar lesið verður eftir hjá því samkvæmt eigin reglum þess um persónuvernd og varðveislu. Afturköllun stöðvar frekari lestur en eyðir ekki því sem forritið geymdi."
+    "retention": "Ef tengingunni er þegar lokið þarftu ekki að afturkalla hana. Póstur sem forritið hefur þegar lesið verður eftir hjá því samkvæmt eigin reglum þess um persónuvernd og varðveislu. Afturköllun stöðvar frekari lestur en eyðir ekki því sem forritið geymdi."
   },
   "manage": {
     "heading": "Að sjá og aftengja það sem þú tengdir",

@@ -99,7 +99,7 @@
       "<strong>Mengubah dan mengirim adalah izin terpisah.</strong> Izin baca membuat aplikasi bisa mencari di kotak surat pilihan tanpa bertanya setiap kali. Ia hanya bisa merapikan, menyiapkan draf, atau mengirim jika itu juga Anda izinkan. Pengiriman bisa diurungkan selama 15 detik.",
       "<strong>Saluran email Klien terpisah.</strong> Aplikasi membaca percakapan saluran dengan izin <strong>Baca Klien</strong>, dan hanya yang telah diterima Klien."
     ],
-    "retention": "Email yang sudah dibaca aplikasi tetap ada di aplikasi itu sesuai aturan privasi dan penyimpanannya sendiri. Mencabut akses menghentikan pembacaan berikutnya, tetapi tidak menghapus apa yang telah disimpan aplikasi."
+    "retention": "Jika koneksi sudah berakhir, Anda tidak perlu mencabutnya. Email yang sudah dibaca aplikasi tetap ada di aplikasi itu sesuai aturan privasi dan penyimpanannya sendiri. Mencabut akses menghentikan pembacaan berikutnya, tetapi tidak menghapus apa yang telah disimpan aplikasi."
   },
   "manage": {
     "heading": "Melihat dan memutus koneksi yang Anda hubungkan",

@@ -99,7 +99,7 @@
       "<strong>Muutmine ja saatmine on eraldi õigused.</strong> Lugemisõigusega otsib rakendus valitud postkastidest iga kord küsimata. Korrastada, mustandeid koostada või saata saab ta ainult siis, kui lubad ka seda. Saatmise saab 15 sekundi jooksul tagasi võtta.",
       "<strong>Klientide e-posti kanalid on eraldi.</strong> Rakendus loeb kanali vestlusi loaga <strong>Loe kliente</strong> ja ainult seda, mida Kliendid on vastu võtnud."
     ],
-    "retention": "Kirjad, mille rakendus on juba lugenud, jäävad sellele rakendusele selle enda privaatsus- ja säilitusreeglite järgi. Tühistamine peatab edasise lugemise, kuid ei kustuta seda, mida rakendus alles hoidis."
+    "retention": "Kui ühendus on juba lõppenud, ei pea seda tühistama. Kirjad, mille rakendus on juba lugenud, jäävad sellele rakendusele selle enda privaatsus- ja säilitusreeglite järgi. Tühistamine peatab edasise lugemise, kuid ei kustuta seda, mida rakendus alles hoidis."
   },
   "manage": {
     "heading": "Nägemine ja ühenduste katkestamine, mille ühendasid",

@@ -99,7 +99,7 @@
       "<strong>Canviar i enviar són permisos a part.</strong> Llegir permet a l’aplicació cercar a les bústies triades sense preguntar cada vegada. Només pot organitzar, preparar esborranys o enviar si també ho permets. Un enviament es pot desfer durant 15 segons.",
       "<strong>Els canals de correu de Clients són a part.</strong> L’aplicació llegeix les converses d’un canal amb el permís <strong>Llegir Clients</strong>, i només el que Clients ha rebut."
     ],
-    "retention": "El correu que l’aplicació ja ha llegit es queda en aquesta aplicació segons les seves pròpies normes de privadesa i conservació. Revocar atura les lectures següents, però no esborra el que ha guardat."
+    "retention": "Si la connexió ja ha finalitzat, no cal revocar-la. El correu que l’aplicació ja ha llegit es queda en aquesta aplicació segons les seves pròpies normes de privadesa i conservació. Revocar atura les lectures següents, però no esborra el que ha guardat."
   },
   "manage": {
     "heading": "Veure i desconnectar el que has connectat",

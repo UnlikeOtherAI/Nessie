@@ -103,5 +103,7 @@ Cancellation closes active provider reads. An outstanding credential refresh
 continues to occupy its account's slot until it settles.
 
 Read-only clients may run searches automatically. The person can revoke the
-program in Settings › Security › Programs. An external app may retain messages
-it has already received.
+program in Your settings › Security › Nessie MCP. Only an active connection
+shows the owner how to revoke it and select different mailboxes. Expired and
+revoked connections show that access ended and omit the mailbox lookup.
+In either case the app may retain messages it has already received.

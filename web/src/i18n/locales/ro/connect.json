@@ -99,7 +99,7 @@
       "<strong>Modificarea și trimiterea sunt permisiuni separate.</strong> Citirea permite aplicației să caute în căsuțele alese fără să întrebe de fiecare dată. Poate organiza, pregăti ciorne sau trimite doar dacă permiteți și asta. O trimitere poate fi anulată timp de 15 secunde.",
       "<strong>Canalele de e-mail din Clienți sunt separate.</strong> Aplicația citește conversațiile unui canal cu permisiunea <strong>Citește Clienți</strong>, și doar ce a primit Clienți."
     ],
-    "retention": "E-mailurile deja citite de aplicație rămân la ea, după propriile reguli de confidențialitate și păstrare. Revocarea oprește citirile următoare, dar nu șterge ce a păstrat aplicația."
+    "retention": "Dacă conexiunea s-a încheiat deja, nu trebuie să o revocați. E-mailurile deja citite de aplicație rămân la ea, după propriile reguli de confidențialitate și păstrare. Revocarea oprește citirile următoare, dar nu șterge ce a păstrat aplicația."
   },
   "manage": {
     "heading": "Vedeți și deconectați ce ați conectat",
