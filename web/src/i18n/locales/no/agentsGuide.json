@@ -212,7 +212,7 @@
   },
   "access": {
     "title": "Velg hva den kan bruke",
-    "intro": "Åpne agentens fane <strong>Avansert</strong> og velg <strong>Tilgang</strong>. Endringene lagres med en gang. Bryteren for en seksjon slår bare av eller på verktøyene du kan endre.",
+    "intro": "Åpne agentens fane <strong>Avansert</strong> og velg <strong>Tilgang</strong>. Endringene lagres med en gang. Bryteren for en seksjon slår bare av eller på verktøyene du kan endre. På nett gjelder tallet ved bryteren hele gruppen også når du søker. Tøm søkefeltet for å gå tilbake til seksjonene du hadde åpne.",
     "items": [
       "<strong>Hvem som kan bruke den</strong> — om agenten er privat eller delt med teamet, og hvem som eier den.",
       "<strong>Verktøy og apper</strong> — Nessies egne verktøy, som nettsøk, dokumenter og saker, og appene teamet ditt har koblet til.",

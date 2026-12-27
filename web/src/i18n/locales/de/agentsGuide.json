@@ -212,7 +212,7 @@
   },
   "access": {
     "title": "Wählen Sie, was er verwenden darf",
-    "intro": "Öffnen Sie den Tab <strong>Erweitert</strong> des Agenten und wählen Sie <strong>Zugriff</strong>. Änderungen werden sofort gespeichert. Der Schalter eines Bereichs aktiviert oder deaktiviert nur die Tools, die Sie ändern dürfen.",
+    "intro": "Öffnen Sie den Tab <strong>Erweitert</strong> des Agenten und wählen Sie <strong>Zugriff</strong>. Änderungen werden sofort gespeichert. Der Schalter eines Bereichs aktiviert oder deaktiviert nur die Tools, die Sie ändern dürfen. Im Web gilt die Zahl neben dem Schalter auch bei einer Suche für die ganze Gruppe. Leeren Sie das Suchfeld, um zu den zuvor geöffneten Abschnitten zurückzukehren.",
     "items": [
       "<strong>Wer ihn verwenden darf</strong> — ob der Agent privat oder mit dem Team geteilt ist und wem er gehört.",
       "<strong>Werkzeuge und Apps</strong> – Nessies eigene Werkzeuge, etwa Websuche, Dokumente und Tickets, sowie die Apps, die Ihr Team verbunden hat.",

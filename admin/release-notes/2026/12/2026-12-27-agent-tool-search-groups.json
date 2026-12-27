@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Tool search keeps group counts and open sections in sync",
+  "changes": [
+    "When you search an agent’s tools on the web, each group switch shows the full group count. Collapse or reopen the results, then clear the search to return to the sections you had open."
+  ]
+}

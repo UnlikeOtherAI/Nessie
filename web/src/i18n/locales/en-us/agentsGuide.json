@@ -212,7 +212,7 @@
   },
   "access": {
     "title": "Choose what it may use",
-    "intro": "Open the agent’s <strong>Advanced</strong> tab and choose <strong>Access</strong>. Changes save immediately. A section’s switch turns only the tools you can change on or off.",
+    "intro": "Open the agent’s <strong>Advanced</strong> tab and choose <strong>Access</strong>. Changes save immediately. A section’s switch turns only the tools you can change on or off. On the web, the count beside a switch covers the whole group even during a search. Clear the search to return to the sections you had open.",
     "items": [
       "<strong>Who may use it</strong> — whether the agent is private or shared with the team, and who owns it.",
       "<strong>Tools and apps</strong> — Nessie’s own tools, such as web search, documents and tickets, and the apps your team has connected.",

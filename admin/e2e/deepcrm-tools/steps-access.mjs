@@ -116,6 +116,24 @@ export const accessOwner = async (browser, viewport) => {
   await stale.row.scrollIntoViewIfNeeded()
   await shoot(page, 'access-owner-stale', viewport, { fullPage: false })
 
+  // Search narrows the rows, while counts describe the switches' actual scope.
+  const search = page.getByRole('searchbox', { name: 'Search tools…' })
+  await search.fill('crm_record_delete')
+  assert.match(await sectionRow(page).innerText(), /12\/75 enabled/)
+  const records = group(page, 'Records').header
+  assert.equal(await records.getAttribute('aria-label'), 'Records, 8/12 enabled')
+  await records.click()
+  assert.equal(await records.getAttribute('aria-expanded'), 'false')
+  assert.equal(await del.row.count(), 0)
+  await header.click()
+  assert.equal(await header.getAttribute('aria-expanded'), 'false')
+  await search.fill('crm_schema_get')
+  await toolRow(page, 'crm_schema_get').row.waitFor()
+  await search.clear()
+  await del.row.waitFor()
+  await stale.row.waitFor()
+  assert.equal((await writes(page)).length, 0, 'opening search results does not change a permission')
+
   // A mixed switch turns its whole group on, and saves as it is pressed: the
   // explicit row through the registry writer first, then the ordinary policy
   // in the agent PUT. Both classes move for an owner.

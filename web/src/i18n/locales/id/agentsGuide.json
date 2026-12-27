@@ -212,7 +212,7 @@
   },
   "access": {
     "title": "Pilih apa yang boleh digunakannya",
-    "intro": "Buka tab <strong>Lanjutan</strong> agen dan pilih <strong>Akses</strong>. Perubahan langsung disimpan. Sakelar bagian hanya mengaktifkan atau menonaktifkan alat yang dapat Anda ubah.",
+    "intro": "Buka tab <strong>Lanjutan</strong> agen dan pilih <strong>Akses</strong>. Perubahan langsung disimpan. Sakelar bagian hanya mengaktifkan atau menonaktifkan alat yang dapat Anda ubah. Di web, angka di samping sakelar mencakup seluruh grup meskipun Anda sedang mencari. Hapus pencarian untuk kembali ke bagian yang sebelumnya terbuka.",
     "items": [
       "<strong>Siapa yang boleh menggunakannya</strong> — apakah agen bersifat pribadi atau dibagikan dengan tim, dan siapa pemiliknya.",
       "<strong>Alat dan aplikasi</strong> — alat Nessie sendiri, seperti pencarian web, dokumen, dan tiket, serta aplikasi yang telah dihubungkan tim Anda.",

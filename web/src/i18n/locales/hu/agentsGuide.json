@@ -212,7 +212,7 @@
   },
   "access": {
     "title": "Válassza ki, mit használhat",
-    "intro": "Nyissa meg az ügynök <strong>Speciális</strong> lapját, és válassza a <strong>Hozzáférés</strong> lehetőséget. A módosítások azonnal mentésre kerülnek. A szakasz kapcsolója csak azokat az eszközöket kapcsolja be vagy ki, amelyeket módosíthat.",
+    "intro": "Nyissa meg az ügynök <strong>Speciális</strong> lapját, és válassza a <strong>Hozzáférés</strong> lehetőséget. A módosítások azonnal mentésre kerülnek. A szakasz kapcsolója csak azokat az eszközöket kapcsolja be vagy ki, amelyeket módosíthat. A weben a kapcsoló melletti szám keresés közben is az egész csoportra vonatkozik. A keresést törölve visszatérhetsz a korábban megnyitott szakaszokhoz.",
     "items": [
       "<strong>Ki használhatja</strong> — az ügynök privát-e vagy megosztott a csapattal, és kié.",
       "<strong>Eszközök és alkalmazások</strong> — a Nessie saját eszközei, például a webes keresés, a dokumentumok és a jegyek, valamint a csapata által csatlakoztatott alkalmazások.",
