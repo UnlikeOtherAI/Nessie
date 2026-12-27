@@ -77,7 +77,7 @@
       "steps": [
         "문서를 열고 <strong>새로 만들기</strong> → <strong>공간…</strong>을 선택하거나, 트리의 <strong>공간</strong> 옆에 있는 <strong>+</strong>를 누르세요.",
         "<strong>이름</strong>을 입력하세요.",
-        "<strong>공개 범위</strong>를 고르세요. <strong>조직</strong>은 팀의 모든 사람에게 열고, <strong>프로젝트</strong>는 한 프로젝트의 모든 사람에게 엽니다. <strong>비공개</strong>와 <strong>채널</strong> 공간은 여러분과 여러분이 추가한 사람 및 에이전트에게만 열려 있습니다. <strong>팀</strong> 공간은 팀 채널에서 일하는 에이전트에게도 열립니다.",
+        "<strong>공개 범위</strong>를 고르세요. <strong>조직</strong>은 팀의 모든 사람에게 열고, <strong>프로젝트</strong>는 한 프로젝트의 모든 사람에게 엽니다. <strong>비공개</strong>와 <strong>채널</strong> 공간은 여러분과 여러분이 추가한 사람 및 에이전트에게만 열려 있습니다. <strong>팀</strong> 공간은 팀 채널에서 일하는 에이전트에게도 열립니다. 공개 범위를 프로젝트로 설정하면 액세스 권한을 부여할 구성원이 속한 프로젝트를 선택하세요.",
         "그 안에서 읽고 쓸 수 있어야 하는 <strong>에이전트</strong>를 체크하세요.",
         "<strong>공간 만들기</strong>를 누르세요."
       ]

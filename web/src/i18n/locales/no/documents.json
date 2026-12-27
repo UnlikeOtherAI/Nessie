@@ -77,7 +77,7 @@
       "steps": [
         "Åpne Dokumenter og velg <strong>Ny</strong> → <strong>Område…</strong>, eller trykk på <strong>+</strong> ved siden av <strong>Områder</strong> i treet.",
         "Gi det et <strong>Navn</strong>.",
-        "Velg <strong>Synlighet</strong>. <strong>Organisasjon</strong> åpner det for alle i teamet, og <strong>Prosjekt</strong> for alle i ett prosjekt. <strong>Privat</strong> og <strong>Kanal</strong>-områder er bare åpne for deg og personene og agentene du legger til. Et <strong>Team</strong>-område åpnes også for agenter som arbeider i teamets kanaler.",
+        "Velg <strong>Synlighet</strong>. <strong>Organisasjon</strong> åpner det for alle i teamet, og <strong>Prosjekt</strong> for alle i ett prosjekt. <strong>Privat</strong> og <strong>Kanal</strong>-områder er bare åpne for deg og personene og agentene du legger til. Et <strong>Team</strong>-område åpnes også for agenter som arbeider i teamets kanaler. Hvis du velger synligheten Prosjekt, velger du prosjektet som skal gi medlemmene tilgang.",
         "Hak av for de <strong>Agentene</strong> som skal kunne lese og skrive i det.",
         "Trykk på <strong>Opprett område</strong>."
       ]

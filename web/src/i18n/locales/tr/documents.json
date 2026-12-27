@@ -77,7 +77,7 @@
       "steps": [
         "Belgeler’i açın ve <strong>Yeni</strong> → <strong>Alan…</strong>’u seçin ya da ağaçta <strong>Alanlar</strong>’ın yanındaki <strong>+</strong>’ya basın.",
         "Bir <strong>Ad</strong> verin.",
-        "<strong>Görünürlüğünü</strong> seçin. <strong>Kuruluş</strong> onu ekibin herkesine açar, <strong>Proje</strong> ise bir projedeki herkese. <strong>Özel</strong> ve <strong>Kanal</strong> alanları yalnızca sizin ve eklediğiniz kişi ve ajanlara açıktır. <strong>Ekip</strong> alanı, ekibin kanallarında çalışan ajanlara da açılır.",
+        "<strong>Görünürlüğünü</strong> seçin. <strong>Kuruluş</strong> onu ekibin herkesine açar, <strong>Proje</strong> ise bir projedeki herkese. <strong>Özel</strong> ve <strong>Kanal</strong> alanları yalnızca sizin ve eklediğiniz kişi ve ajanlara açıktır. <strong>Ekip</strong> alanı, ekibin kanallarında çalışan ajanlara da açılır. Görünürlük için Proje’yi seçerseniz üyelerine erişim vermek istediğiniz projeyi belirtin.",
         "İçinde okuyup yazabilmesi gereken <strong>Ajanlar</strong>’ı işaretleyin.",
         "<strong>Alan oluştur</strong>’a basın."
       ]

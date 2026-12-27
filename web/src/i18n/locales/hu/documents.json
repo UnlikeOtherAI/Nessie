@@ -77,7 +77,7 @@
       "steps": [
         "Nyissa meg a Dokumentumokat, és válassza az <strong>Új</strong> → <strong>Tér…</strong> lehetőséget, vagy nyomja meg a <strong>Terek</strong> melletti <strong>+</strong> gombot a fában.",
         "Adjon neki <strong>Nevet</strong>.",
-        "Válassza ki a <strong>Láthatóságát</strong>. A <strong>Szervezet</strong> mindenki számára megnyitja a csapatban, a <strong>Projekt</strong> pedig egy projekt minden tagja számára. A <strong>Privát</strong> és a <strong>Csatornát</strong> típusú terek csak Önnek és az Ön által hozzáadott személyeknek és ügynököknek nyíltak meg. A <strong>Csapat</strong> típusú tér azoknak az ügynököknek is megnyílik, amelyek a csapat csatornáiban dolgoznak.",
+        "Válassza ki a <strong>Láthatóságát</strong>. A <strong>Szervezet</strong> mindenki számára megnyitja a csapatban, a <strong>Projekt</strong> pedig egy projekt minden tagja számára. A <strong>Privát</strong> és a <strong>Csatornát</strong> típusú terek csak Önnek és az Ön által hozzáadott személyeknek és ügynököknek nyíltak meg. A <strong>Csapat</strong> típusú tér azoknak az ügynököknek is megnyílik, amelyek a csapat csatornáiban dolgoznak. A Projekt láthatóság esetén válassza ki azt a projektet, amelynek tagjai hozzáférést kapnak.",
         "Jelölje be azokat az <strong>Ügynököket</strong>, amelyek olvashatnak és írhatnak benne.",
         "Nyomja meg a <strong>Tér létrehozása</strong> gombot."
       ]

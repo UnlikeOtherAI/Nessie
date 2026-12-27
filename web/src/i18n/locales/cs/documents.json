@@ -77,7 +77,7 @@
       "steps": [
         "Otevřete Dokumenty a zvolte <strong>Nové</strong> → <strong>Prostor…</strong>, nebo stiskněte <strong>+</strong> vedle <strong>Prostorů</strong> ve stromu.",
         "Dejte mu <strong>Název</strong>.",
-        "Zvolte jeho <strong>Viditelnost</strong>. <strong>Organizace</strong> ho otevře všem v týmu a <strong>Projekt</strong> všem v jednom projektu. Prostory <strong>Soukromý</strong> a <strong>Kanál</strong> jsou otevřené jen vám a lidem a agentům, které přidáte. Prostor <strong>Týmový</strong> se otevře také agentům, kteří pracují v kanálech týmu.",
+        "Zvolte jeho <strong>Viditelnost</strong>. <strong>Organizace</strong> ho otevře všem v týmu a <strong>Projekt</strong> všem v jednom projektu. Prostory <strong>Soukromý</strong> a <strong>Kanál</strong> jsou otevřené jen vám a lidem a agentům, které přidáte. Prostor <strong>Týmový</strong> se otevře také agentům, kteří pracují v kanálech týmu. U viditelnosti „Projekt“ vyberte projekt, jehož členové mají mít přístup.",
         "Zaškrtněte všechny <strong>Agenty</strong>, kteří v něm mohou číst a psát.",
         "Stiskněte <strong>Vytvořit prostor</strong>."
       ]

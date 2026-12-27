@@ -209,9 +209,7 @@ export const KnowledgeWorkspace = ({
         <Suspense fallback={null}>
           <CreateSpaceDialog
             onClose={() => setCreateSpaceOpen(false)}
-            onCreate={async (name, memberAgentIds, visibility) => {
-              await createSpace(name, memberAgentIds, visibility)
-            }}
+            onCreate={async input => { await createSpace(input) }}
             open
             pending={createSpacePending}
           />

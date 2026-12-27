@@ -8,6 +8,7 @@ import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { checkSpaceSettings } from './space-settings.mjs'
+import { checkSpaceProject } from './space-project.mjs'
 import { installDocumentFixtures, spaceId, folderId, nestedId, plainId, htmlId, projectId }
   from '../document-reader/fixtures.mjs'
 
@@ -300,7 +301,10 @@ try {
     await context.close()
   }
 
-  if (!onlyWidth || Number(onlyWidth) === 1280) await checkSpaceSettings(browser, ADMIN_URL)
+  if (!onlyWidth || Number(onlyWidth) === 1280) {
+    await checkSpaceSettings(browser, ADMIN_URL)
+    await checkSpaceProject(browser, ADMIN_URL)
+  }
 
   // ── A project's Docs in the Projects menu: same menu, Projects in the tree ─
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })

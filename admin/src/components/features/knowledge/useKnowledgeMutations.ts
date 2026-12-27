@@ -10,6 +10,7 @@ import {
   useUpdateKnowledgeSpace,
   type KnowledgePageRecord,
   type KnowledgeSpaceRecord,
+  type NewSpaceDetails,
   type SavePageInput,
   type UpdateSpaceInput,
 } from '../../../facades/knowledge/hooks'
@@ -63,16 +64,12 @@ export const useKnowledgeMutations = ({
   const restoreVersionMutation = useRestoreKnowledgeVersion()
   const recoverCreationMutation = useRecoverKnowledgePageCreation(selectedSpaceId)
 
-  const createSpace = useCallback(async (
-    name: string,
-    memberAgentIds?: string[],
-    visibility?: KnowledgeSpaceRecord['visibility'],
-  ): Promise<KnowledgeSpaceRecord> => {
+  const createSpace = useCallback(async (input: NewSpaceDetails): Promise<KnowledgeSpaceRecord> => {
+    // Other visibility modes need a backing project for attribution. Project
+    // visibility makes that id the audience, so only an explicit choice fits.
     const created = await createSpaceMutation.mutateAsync({
-      name,
-      memberAgentIds,
-      projectId: projectId ?? sessionProjectId,
-      visibility,
+      ...input,
+      projectId: input.visibility === 'project' ? input.projectId : projectId ?? sessionProjectId,
     })
     selectSpace(created.id)
     closeOverlays()

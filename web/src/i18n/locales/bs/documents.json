@@ -77,7 +77,7 @@
       "steps": [
         "Otvorite Dokumente i izaberite <strong>Novo</strong> → <strong>Prostor…</strong>, ili pritisnite <strong>+</strong> pored <strong>Prostori</strong> u stablu.",
         "Dajte mu <strong>Naziv</strong>.",
-        "Izaberite njegovu <strong>Vidljivost</strong>. <strong>Organizacija</strong> ga otvara svima u timu, a <strong>Projekat</strong> svima u jednom projektu. Prostori <strong>Privatni</strong> i <strong>Kanal</strong> otvoreni su samo vama i osobama i agentima koje dodate. Prostor <strong>Tim</strong> otvara se i agentima koji rade u kanalima tima.",
+        "Izaberite njegovu <strong>Vidljivost</strong>. <strong>Organizacija</strong> ga otvara svima u timu, a <strong>Projekat</strong> svima u jednom projektu. Prostori <strong>Privatni</strong> i <strong>Kanal</strong> otvoreni su samo vama i osobama i agentima koje dodate. Prostor <strong>Tim</strong> otvara se i agentima koji rade u kanalima tima. Za vidljivost „Projekt“ odaberite projekt čijim članovima želite dati pristup.",
         "Označite sve <strong>Agente</strong> koji treba da mogu čitati i pisati u njemu.",
         "Pritisnite <strong>Kreiraj prostor</strong>."
       ]

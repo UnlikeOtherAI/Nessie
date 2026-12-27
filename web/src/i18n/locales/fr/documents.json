@@ -77,7 +77,7 @@
       "steps": [
         "Ouvrez Documents et choisissez <strong>Nouveau</strong> → <strong>Espace…</strong>, ou appuyez sur <strong>+</strong> à côté de <strong>Espaces</strong> dans l’arborescence.",
         "Donnez-lui un <strong>Nom</strong>.",
-        "Choisissez sa <strong>Visibilité</strong>. <strong>Organisation</strong> l’ouvre à toute l’équipe, et <strong>Projet</strong> à toutes les personnes d’un projet. Les espaces <strong>Privé</strong> et <strong>Canal</strong> ne sont ouverts qu’à vous et aux personnes et agents que vous ajoutez. Un espace <strong>Équipe</strong> s’ouvre aussi aux agents qui travaillent dans les canaux de l’équipe.",
+        "Choisissez sa <strong>Visibilité</strong>. <strong>Organisation</strong> l’ouvre à toute l’équipe, et <strong>Projet</strong> à toutes les personnes d’un projet. Les espaces <strong>Privé</strong> et <strong>Canal</strong> ne sont ouverts qu’à vous et aux personnes et agents que vous ajoutez. Un espace <strong>Équipe</strong> s’ouvre aussi aux agents qui travaillent dans les canaux de l’équipe. Pour la visibilité Projet, choisissez le projet dont les membres auront accès à l’espace.",
         "Cochez les <strong>Agents</strong> qui doivent pouvoir lire et écrire dedans.",
         "Appuyez sur <strong>Créer l’espace</strong>."
       ]

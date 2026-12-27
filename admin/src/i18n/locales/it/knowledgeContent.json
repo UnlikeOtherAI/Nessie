@@ -366,6 +366,7 @@
     "linkUncreated": "Collega “{{title}}” (il documento non esiste ancora)"
   },
   "createSpaceTitle": "Crea uno spazio",
+  "chooseProject": "Scegli un progetto",
   "createSpace": "Crea spazio",
   "spaceNamePlaceholder": "es. Ingegneria",
   "createSpaceError": "Impossibile creare lo spazio.",
