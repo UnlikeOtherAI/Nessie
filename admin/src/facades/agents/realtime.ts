@@ -19,7 +19,7 @@ import { invalidateTaskActivity } from '../tasks/activity-realtime'
 import { taskKeys } from '../tasks/keys'
 import { invalidateTicketRuleReads } from '../ticket-work/realtime'
 import { iterationKeys } from '../iterations/keys'
-import { deletedMessageKeys, threadKeys } from '../threads/keys'
+import { changedMessageKeys, threadKeys } from '../threads/keys'
 import {
   patchRootMessageReplyMeta,
   patchThreadMessageReplyMeta,
@@ -326,21 +326,11 @@ export const useAgentRealtime = (input: {
     }
 
 
-    // A message changed in place, or its disclosure grant changed. Both are
-    // content-free events: refetching the open thread applies the current
-    // reader entitlement without making a grant look like new activity.
-    if (message.event === 'message.updated' || message.event === 'message.disclosure.changed') {
-      if (message.data.threadId === threadIdRef.current) {
-        void queryClient.invalidateQueries({
-          queryKey: threadKeys.messages(message.data.threadId),
-        })
-      }
-      return
-    }
-
-    // A message deleted, here or on another device: the thread's list and an open reply panel's root.
-    if (message.event === 'message.deleted') {
-      for (const queryKey of deletedMessageKeys(message.data.threadId, message.data.messageId)) {
+    // Inbox cards can show conversations other than the selected one. Read
+    // changed messages through the current reader's permissions on each surface.
+    if (message.event === 'message.updated' || message.event === 'message.disclosure.changed'
+      || message.event === 'message.deleted') {
+      for (const queryKey of changedMessageKeys(message.data.threadId, message.data.messageId)) {
         void queryClient.invalidateQueries({ queryKey })
       }
       return

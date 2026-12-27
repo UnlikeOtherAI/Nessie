@@ -92,7 +92,7 @@
     ],
     "items": [
       "Segue um tópico assim que escreve a primeira mensagem nele, responde ou é mencionado.",
-      "Para ver os seus tópicos juntos, abra a <strong>Caixa de entrada</strong> e depois <strong>Tópicos</strong>. Pode mostrar apenas os <strong>Só não lidos</strong>, carregar em <strong>Marcar tudo como lido</strong> ou <strong>Marcar como lido</strong>, e carregar em <strong>Abrir tópico</strong>.",
+      "Para ver os seus tópicos juntos, abra a <strong>Caixa de entrada</strong> e depois <strong>Tópicos</strong>. Pode mostrar apenas os <strong>Só não lidos</strong>, carregar em <strong>Marcar tudo como lido</strong> ou <strong>Marcar como lido</strong>, e carregar em <strong>Abrir tópico</strong>. Se a conversa não carregar, você pode tentar novamente sem sair da página.",
       "Os tópicos têm apenas um nível. Se a primeira mensagem for eliminada, as respostas ficam, mas ninguém pode acrescentar mais."
     ]
   },

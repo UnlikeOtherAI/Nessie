@@ -92,7 +92,7 @@
     ],
     "items": [
       "只要你在讨论串中发出第一条消息、回复或被提及，你就会关注该讨论串。",
-      "要一起查看你的讨论串，请打开<strong>收件箱</strong>，然后打开<strong>讨论串</strong>。你可以显示<strong>仅未读</strong>，点按<strong>全部标为已读</strong>或<strong>标为已读</strong>，并点按<strong>打开讨论串</strong>。",
+      "要一起查看你的讨论串，请打开<strong>收件箱</strong>，然后打开<strong>讨论串</strong>。你可以显示<strong>仅未读</strong>，点按<strong>全部标为已读</strong>或<strong>标为已读</strong>，并点按<strong>打开讨论串</strong>。如果会话串加载失败，你可以留在当前页面重试。",
       "讨论串只有一层。如果第一条消息被删除，回复会保留，但无人可以再添加回复。"
     ]
   },

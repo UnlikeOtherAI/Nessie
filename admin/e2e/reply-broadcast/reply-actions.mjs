@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
+
+const replyId = '10000000-0000-4000-8000-000000000008'
+
+export const checkReplyActions = async (page, surface, width) => {
+  const open = scenario => page.goto(
+    `${ADMIN_URL}/e2e/reply-broadcast/index.html?surface=${surface}&scenario=${scenario}`,
+    { waitUntil: 'domcontentloaded' },
+  )
+  const reply = page.locator(`[data-message-id="${replyId}"]`)
+  const copy = page.getByRole('checkbox', { name: /Also send to/i })
+  for (const scenario of ['root-error', 'replies-error']) {
+    await open(scenario)
+    await page.getByRole('alert').filter({ hasText: 'This thread could not be loaded' }).waitFor()
+    assert.equal(await copy.count(), 0)
+    await page.getByRole('button', { name: 'Retry', exact: true }).click()
+    await reply.waitFor()
+    await copy.waitFor()
+    assert.deepEqual(await page.evaluate(() => window.__replyBroadcast.reads),
+      scenario === 'root-error' ? { root: 2, replies: 1 } : { root: 1, replies: 2 })
+  }
+  if (width === 1280) {
+    const act = async name => {
+      await reply.focus()
+      await reply.press('Shift+F10')
+      await reply.getByRole('button', { name, exact: true }).click()
+    }
+    await act('Edit message')
+    await reply.getByRole('textbox').fill('Reviewed from the thread.')
+    await reply.getByRole('button', { name: 'Save', exact: true }).click()
+    await reply.getByRole('textbox').waitFor({ state: 'detached' })
+    await reply.getByText('Reviewed from the thread.', { exact: true }).waitFor()
+    const dialog = page.getByRole('dialog', { name: 'Delete this message?' })
+    await act('Delete message')
+    await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+    await dialog.waitFor({ state: 'detached' })
+    assert.deepEqual(await page.evaluate(() => window.__replyBroadcast.deletions), [])
+    await act('Delete message')
+    await dialog.getByRole('button', { name: 'Delete', exact: true }).click()
+    await reply.waitFor({ state: 'detached' })
+    assert.deepEqual(await page.evaluate(() => window.__replyBroadcast.deletions), [replyId])
+  }
+  for (const [scenario, notice] of [
+    ['read-only', 'Only administrators can reply in this read-only channel.'],
+    ['deleted', 'You can’t reply to a deleted message.'],
+    ['announcement', 'Confirm this announcement above. Replies are turned off.'],
+  ]) {
+    await open(scenario)
+    await page.getByText(notice, { exact: true }).waitFor()
+    await reply.waitFor()
+    assert.equal(await copy.count(), 0)
+    assert.equal(await page.locator('[contenteditable="true"]').count(), 0)
+  }
+}

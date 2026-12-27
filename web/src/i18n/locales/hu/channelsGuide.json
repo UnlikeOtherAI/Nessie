@@ -92,7 +92,7 @@
     ],
     "items": [
       "Egy szálat akkor követ, ha abban írt az első üzenetet, választ adott, vagy megemlítették.",
-      "A szálai együtt megtekintéséhez nyissa meg a <strong>Beérkezett</strong> menüt, majd a <strong>Szálak</strong> részt. Megjelenítheti csak az <strong>Olvasatlan</strong> szálakat, megnyomhatja az <strong>Az összes megjelölése olvasottként</strong> gombot vagy a <strong>Megjelölés olvasottként</strong> gombot, és megnyithatja a <strong>Szál megnyitása</strong> lehetőséget.",
+      "A szálai együtt megtekintéséhez nyissa meg a <strong>Beérkezett</strong> menüt, majd a <strong>Szálak</strong> részt. Megjelenítheti csak az <strong>Olvasatlan</strong> szálakat, megnyomhatja az <strong>Az összes megjelölése olvasottként</strong> gombot vagy a <strong>Megjelölés olvasottként</strong> gombot, és megnyithatja a <strong>Szál megnyitása</strong> lehetőséget. Ha egy szál nem töltődik be, az oldal elhagyása nélkül újra próbálkozhatsz.",
       "A szálak egy szintnyire mélyek. Ha az első üzenetet törlik, a válaszok megmaradnak, de senki nem tud újabbat hozzáadni."
     ]
   },

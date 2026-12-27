@@ -7,7 +7,6 @@ import type { PendingStreamMessage } from '../../../../facades/threads/thinking'
 import type { useReplyThread } from '../useReplyThread'
 import { useFileDrop } from '../../../../hooks/useFileDrop'
 import { useStickToBottom } from '../../../../hooks/useStickToBottom'
-import { Button } from '../../../primitives/Button'
 import { SidePanelShell } from '../../../shared/SidePanelShell'
 import { DropZoneOverlay } from '../../../shared/DropZoneOverlay'
 import type { MentionEntity } from '../../../shared/MentionInput'
@@ -33,6 +32,8 @@ import { useChannelMessageActions } from '../useChannelMessageActions'
 import { useFeedSteering } from '../useFeedSteering'
 import { ExecutorLeaseIndicator } from '../../executors/ExecutorLeaseIndicator'
 import { useArrivalComposerFocus } from './useArrivalComposerFocus'
+import { ThreadLoadError, threadLoadState } from './ThreadLoadError'
+import { useThreadReplyAccess } from './useThreadReplyAccess'
 
 export interface ThreadReplyPanelProps {
   activeChannel: ChannelRecord
@@ -87,6 +88,9 @@ export const ThreadReplyPanel = ({
     viewportWidth,
   } = thread
   const root = rootQuery.data?.message ?? null
+  const load = threadLoadState(rootQuery, repliesQuery)
+  const access = useThreadReplyAccess(activeChannel, root, postingNotice)
+  const replyCanPost = access.canReply && !load.loading && !load.failed
   const replies = useMemo(() => repliesQuery.data ?? [], [repliesQuery.data])
   const composer = useChannelComposer({
     activeChannel,
@@ -99,8 +103,7 @@ export const ThreadReplyPanel = ({
   const { attachments, hasUnresolvedAttempt, isSendPending, mentionInvite, mentionRef, message } = composer
   const replyDrop = useFileDrop(
     attachments.addFiles,
-    !root || Boolean(root.deletedAt) || root.requiresConfirmation === true
-      || Boolean(postingNotice) || activeChannel.viewerCanPost === false || isSendPending || hasUnresolvedAttempt,
+    !replyCanPost || isSendPending || hasUnresolvedAttempt,
   )
   const messageActions = useChannelMessageActions(activeThreadId)
 
@@ -153,8 +156,6 @@ export const ThreadReplyPanel = ({
     },
   })
   const rootDeleted = Boolean(root?.deletedAt)
-  const replyCanPost = Boolean(root) && !rootDeleted && !root?.requiresConfirmation
-    && !postingNotice && activeChannel.viewerCanPost !== false
   const focusReplyComposer = useCallback(() => mentionRef.current?.focus(), [mentionRef])
   useArrivalComposerFocus(focusReplyComposer, replyCanPost)
   const roomAgents = useMemo(
@@ -203,15 +204,10 @@ export const ThreadReplyPanel = ({
           title={commonT(root?.requiresConfirmation ? 'threadPanel.announcement' : 'threadPanel.thread')}
         />
 
-        {rootQuery.isLoading ? (
+        {load.loading ? (
           <Skeleton className="p-5" label={t('thread.loading')} variant="feed" />
-        ) : rootQuery.isError || !root ? (
-          <div className="flex flex-col items-start gap-3 p-5">
-            <p className="text-sm text-[color:var(--tx2)]">{t('thread.loadError')}</p>
-            <Button className="h-8 px-3 text-xs" onClick={closeThread} variant="secondary">
-              {t('thread.backToChannel')}
-            </Button>
-          </div>
+        ) : load.failed || !root ? (
+          <ThreadLoadError onBack={closeThread} onRetry={load.retry} />
         ) : (
           <>
             <ConversationScrollPane
@@ -260,19 +256,7 @@ export const ThreadReplyPanel = ({
               />
             </ConversationScrollPane>
 
-            {rootDeleted ? (
-              <div className="flex-shrink-0 px-5 pb-[14px] text-xs text-[color:var(--tx3)]">
-                {t('thread.deletedReply')}
-              </div>
-            ) : root.requiresConfirmation ? (
-              <div className="flex-shrink-0 px-5 pb-[14px] text-xs text-[color:var(--tx3)]">
-                {t('overhaul.confirmAnnouncement')}
-              </div>
-            ) : activeChannel.scope === 'clients' ? null : postingNotice ? postingNotice : activeChannel.viewerCanPost === false ? (
-              <div className="flex-shrink-0 px-5 pb-[14px] text-xs text-[color:var(--tx3)]">
-                {activeChannel.adminOnlyPosting ? t('overhaul.adminsReplyOnly') : t('overhaul.joinToReply')}
-              </div>
-            ) : (
+            {!replyCanPost ? access.notice : (
               <>
                 {activeThreadId && openRootMessageId ? (
                   <WaitingOnYou

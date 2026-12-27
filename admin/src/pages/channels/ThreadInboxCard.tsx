@@ -1,6 +1,5 @@
 import { useMemo, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
 import type {
   AgentRecord,
   ChannelRecord,
@@ -21,7 +20,11 @@ import { ChannelComposer } from '../../components/features/channels/ChannelCompo
 import { ChannelMessageFeed } from '../../components/features/channels/ChannelMessageFeed'
 import { buildFeedItems } from '../../components/features/channels/channel-feed'
 import { useChannelMessageActions } from '../../components/features/channels/useChannelMessageActions'
-import { OversizePasteDialog } from '../../components/shared/OversizePasteDialog'
+import {
+  composerCoreProps, ComposerOversizePasteDialog, feedActionProps,
+} from '../../components/features/channels/ConversationPane'
+import { ThreadLoadError, threadLoadState } from '../../components/features/channels/thread-panel/ThreadLoadError'
+import { useThreadReplyAccess } from '../../components/features/channels/thread-panel/useThreadReplyAccess'
 import { useResearchComposerButton } from '../../components/features/deep-water/useResearchComposerButton'
 import { mentionableUsers } from '../../components/features/channels/mention-invite'
 import { useChannelMentions } from '../../components/features/channels/workspace/useChannelMentions'
@@ -187,29 +190,28 @@ const ThreadInboxBody = ({
   })
   const messageActions = useChannelMessageActions(activity.threadId)
   const agentMap = useMemo(() => new Map(agents.map((agent) => [agent.id, agent])), [agents])
-  const isLoading = rootQuery.isLoading || repliesQuery.isLoading
-  const hasFailed = rootQuery.isError || repliesQuery.isError
+  const load = threadLoadState(rootQuery, repliesQuery)
+  const access = useThreadReplyAccess(channel, rootQuery.data?.message ?? null)
 
   return (
     <>
-      {isLoading ? (
+      {load.loading ? (
         <Skeleton className="p-5" count={2} variant="feed" />
-      ) : null}
-      {hasFailed ? (
-        <div className="p-5 text-sm text-[color:var(--danger-text)]">
-          {t('threadInbox.loadError')}
-        </div>
-      ) : null}
-      {!isLoading && !hasFailed ? (
+      ) : load.failed ? (
+        <ThreadLoadError onRetry={load.retry} />
+      ) : (
         <>
           <ChannelMessageFeed bounded follow={false} initialPosition="preserve"
-            readOnly={channel?.viewerCanPost === false}
+            {...feedActionProps(messageActions)}
+            readOnly={!access.canReply}
+            channel={channel}
+            channelAdminOnlyPosting={channel?.adminOnlyPosting}
+            viewerCanConfigureAnnouncements={channel?.viewerCanConfigureAnnouncements}
+            threadId={activity.threadId}
             channelId={activity.channelId}
             agentById={agentMap}
             agentMap={agentMap}
             channelUsers={channelUsers}
-            editingContent={messageActions.editingContent}
-            editingMessageId={messageActions.editingMessageId}
             feedItems={buildFeedItems(inboxMessages.root)}
             isPersonalAssistantConversation={false}
             meAvatar={{
@@ -222,13 +224,6 @@ const ThreadInboxBody = ({
             pendingMessages={[]}
             renderContent={renderContent}
             token={token}
-            updatePending={messageActions.updatePending}
-            onAddReaction={messageActions.addReaction}
-            onCancelEdit={messageActions.cancelEdit}
-            onChangeEditingContent={messageActions.changeEditingContent}
-            onConfirmDelete={messageActions.confirmDelete}
-            onStartEdit={messageActions.startEdit}
-            onSubmitEdit={(messageId) => void messageActions.submitEdit(messageId)}
           />
           {inboxMessages.hiddenReplyCount > 0 ? (
             <button
@@ -257,13 +252,16 @@ const ThreadInboxBody = ({
             </button>
           ) : null}
           <ChannelMessageFeed bounded follow={false} initialPosition="preserve"
-            readOnly={channel?.viewerCanPost === false}
+            {...feedActionProps(messageActions)}
+            readOnly={!access.canReply}
+            channel={channel}
+            channelAdminOnlyPosting={channel?.adminOnlyPosting}
+            viewerCanConfigureAnnouncements={channel?.viewerCanConfigureAnnouncements}
+            threadId={activity.threadId}
             channelId={activity.channelId}
             agentById={agentMap}
             agentMap={agentMap}
             channelUsers={channelUsers}
-            editingContent={messageActions.editingContent}
-            editingMessageId={messageActions.editingMessageId}
             feedItems={buildFeedItems(inboxMessages.recentReplies)}
             isPersonalAssistantConversation={false}
             meAvatar={{
@@ -276,61 +274,33 @@ const ThreadInboxBody = ({
             pendingMessages={[]}
             renderContent={renderContent}
             token={token}
-            updatePending={messageActions.updatePending}
-            onAddReaction={messageActions.addReaction}
-            onCancelEdit={messageActions.cancelEdit}
-            onChangeEditingContent={messageActions.changeEditingContent}
-            onConfirmDelete={messageActions.confirmDelete}
-            onStartEdit={messageActions.startEdit}
-            onSubmitEdit={(messageId) => void messageActions.submitEdit(messageId)}
           />
-          <AlsoSendToChannel
-            checked={composer.alsoSendToChannel}
-            disabled={composer.isSendPending || composer.hasUnresolvedAttempt}
-            label={t('threadInbox.alsoSendTo', { channel: channelContextLabel(channel ?? undefined, activity.channelLabel) })}
-            onChange={composer.setAlsoSendToChannel}
-          />
-          {channel?.viewerCanPost !== false ? <ChannelComposer
-            attachments={composer.attachments}
-            inviteErrors={composer.inviteErrors}
-            invitingAgentId={composer.invitingAgentId}
-            isSendPending={composer.isSendPending}
-            hasUnresolvedAttempt={composer.hasUnresolvedAttempt}
-            sendError={composer.sendError}
-            mentionEntities={mentionEntities}
-            mentionRef={composer.mentionRef}
-            message={composer.message}
-            pendingAgentInvites={composer.pendingAgentInvites}
-            placeholder={t('thread.replyPlaceholder')}
-            onChangeMessage={composer.setMessage}
-            onDismissPendingAgent={composer.dismissPendingAgent}
-            onDismissSecretCapture={composer.dismissSecretCapture}
-            mentionInvite={composer.mentionInvite}
-            onInsertAtSign={() => composer.mentionRef.current?.insertAtSign()}
-            onInsertEmoji={composer.insertEmoji}
-            onInsertHashSign={() => composer.mentionRef.current?.insertHashSign()}
-            onInvitePendingAgent={(agentId) => void composer.invitePendingAgent(agentId)}
-            onConfirmSecretCapture={composer.confirmSecretCapture}
-            onOversizePaste={composer.setOversizePaste}
-            onSubmitForm={(event) => void composer.sendMessageSubmit(event)}
-            onSubmitText={(text, agentMentions) => void composer.sendText(text, agentMentions)}
-            researchButton={researchButton}
-            secretCapture={composer.secretCapture}
-          /> : null}
+          {!access.canReply ? access.notice : (
+            <>
+              <AlsoSendToChannel
+                checked={composer.alsoSendToChannel}
+                disabled={composer.isSendPending || composer.hasUnresolvedAttempt}
+                label={t('threadInbox.alsoSendTo', { channel: channelContextLabel(channel ?? undefined, activity.channelLabel) })}
+                onChange={composer.setAlsoSendToChannel}
+              />
+              <ChannelComposer
+                {...composerCoreProps(composer)}
+                mentionEntities={mentionEntities}
+                placeholder={t('thread.replyPlaceholder')}
+                onDismissSecretCapture={composer.dismissSecretCapture}
+                onConfirmSecretCapture={composer.confirmSecretCapture}
+                onSubmitForm={(event) => void composer.sendMessageSubmit(event)}
+                onSubmitText={(text, agentMentions) => void composer.sendText(text, agentMentions)}
+                researchButton={researchButton}
+                secretCapture={composer.secretCapture}
+              />
+            </>
+          )}
         </>
-      ) : null}
+      )}
 
-      <OversizePasteDialog
-        limit={CHAT_MESSAGE_MAX_CHARS}
-        open={composer.oversizePaste !== null}
-        pastedText={composer.oversizePaste ?? ''}
-        onCancel={() => composer.setOversizePaste(null)}
-        onInsertTrimmed={(trimmed) => {
-          composer.setOversizePaste(null)
-          composer.mentionRef.current?.insertText(trimmed)
-        }}
-        onSendAsFile={composer.sendAsFile}
-      />
+      {messageActions.deleteConfirm}
+      <ComposerOversizePasteDialog composer={composer} />
     </>
   )
 }

@@ -4,7 +4,7 @@ import type { MessageSearchResult, ThreadMessageRecord } from '../../lib/api-cli
 import { uploadAttachment, type AttachmentRecord } from '../../lib/uploads'
 import { agentKeys } from '../agents/keys'
 import { channelKeys } from '../channels/keys'
-import { deletedMessageKeys, threadKeys } from '../threads/keys'
+import { changedMessageKeys, threadKeys } from '../threads/keys'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { cacheSentThreadMessage } from './sent-message-cache'
@@ -144,23 +144,19 @@ export const useSendMessageToThread = () =>
 
 export const useUpdateMessage = (threadId?: string) =>
   useApiMutation<ThreadMessageRecord, { messageId: string; content: string }>({
-    invalidate: [threadKeys.messages(threadId)],
+    invalidate: (_message, input) => changedMessageKeys(threadId, input.messageId),
     mutationFn: (api, input) => api.patch(`/api/v1/messaging/threads/${threadId}/messages/${input.messageId}`, { content: input.content }),
   })
 
 export const useDeleteMessage = (threadId?: string) =>
   useApiMutation<ThreadMessageRecord, string>({
-    invalidate: (_message, messageId) => deletedMessageKeys(threadId, messageId),
+    invalidate: (_message, messageId) => changedMessageKeys(threadId, messageId),
     mutationFn: (api, messageId) => api.delete(`/api/v1/messaging/threads/${threadId}/messages/${messageId}`),
   })
 
 export const useAddMessageReaction = (threadId?: string) =>
   useApiMutation<{ ok: boolean }, { emoji: string; messageId: string }>({
-    invalidate: (_res, input) => [
-      threadKeys.messages(threadId),
-      threadKeys.replies(threadId),
-      threadKeys.message(threadId, input.messageId),
-    ],
+    invalidate: (_res, input) => changedMessageKeys(threadId, input.messageId),
     mutationFn: (api, input) => api.post(`/api/v1/messaging/threads/${threadId}/messages/${input.messageId}/reactions`, { emoji: input.emoji }),
   })
 
