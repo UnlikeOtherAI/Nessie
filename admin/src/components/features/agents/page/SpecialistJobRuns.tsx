@@ -4,6 +4,7 @@ import type { AgentSpecialistGraph } from '@nessie/schemas'
 import { useRunToolCalls } from '../../../../facades/agents/hooks'
 import { useCancelRun } from '../../../../facades/runs/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
+import { claimError } from '../../../../lib/claimed-errors'
 import { runStatusSentence } from '../../../../lib/status-sentences'
 import { Dialog } from '../../../shared/Dialog'
 import { QueryState } from '../../../shared/QueryState'
@@ -39,7 +40,7 @@ export const SpecialistJobRuns = ({ graph, refresh }: { graph: AgentSpecialistGr
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" className="admin-button admin-button-secondary admin-button-compact"
           disabled={cancel.isPending || cancel.isSuccess}
-          onClick={() => cancel.mutate(graph.rootRunId!, { onSuccess: () => { refresh() } })}>
+          onClick={() => cancel.mutate(graph.rootRunId!, { onError: claimError, onSuccess: () => { refresh() } })}>
           {cancel.isPending || cancel.isSuccess ? t('stopRequested') : t('stopJob')}
         </button>
         <span className="text-xs text-[color:var(--tx2)]">{t('stopHint')}</span>

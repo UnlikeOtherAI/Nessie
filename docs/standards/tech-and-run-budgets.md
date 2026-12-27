@@ -63,6 +63,8 @@ Stop UI (`admin/src/components/shared/RunStopButton.tsx`, `useCancelRun`) draws 
 
 The agent header waits for the selected agent's own status before offering Stop. Both the pending state and a failure belong to one run and clear when the run changes, even without an intervening idle state.
 
+Run buttons that report their own outcome claim the mutation error to suppress the generic web error toast. Continue uses the shared compact button with a 44 px touch target. The [checkpoint rules](run-checkpoints.md#handover-checkpoints) distinguish a completed continuation from a retryable refusal.
+
 The run-stop and working-composer browser checks use the current conversation feed. Set `NESSIE_RUN_STOP_REUSE_SERVER=1` to use a shared admin serving the revision under test and `NESSIE_RUN_STOP_ARTIFACTS_DIR` to write all screenshots outside the checkout. The runner supplies the API responses, including the two prompts’ empty attachment lists, run controls and thought process. Opening the run-stop index directly uses a read-only mock.
 
 ## Deep.Agent compaction

@@ -3,6 +3,7 @@ import { readRunStop } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useContinueRun } from '../../../facades/runs/hooks'
+import { claimError } from '../../../lib/claimed-errors'
 import { Notice } from '../../primitives/Notice'
 
 /**
@@ -40,17 +41,12 @@ const ContinueAction = ({ runId }: { runId: string }) => {
   return (
     <div className="mt-2">
       <button
-        className={[
-          'inline-flex h-8 items-center justify-center rounded-md px-3',
-          'text-xs font-semibold',
-          'bg-[var(--accent)] text-[var(--on-accent)]',
-          'disabled:cursor-not-allowed disabled:opacity-50',
-        ].join(' ')}
+        className="admin-button admin-button-primary admin-button-compact"
         data-testid="run-stop-continue"
         disabled={continueRun.isPending}
         onClick={(event) => {
           event.stopPropagation()
-          continueRun.mutate(runId)
+          continueRun.mutate(runId, { onError: claimError })
         }}
         type="button"
       >

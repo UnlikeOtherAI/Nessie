@@ -319,6 +319,8 @@ try {
   await page.waitForTimeout(900)
   assert.equal(await agentPage.getByText('Stopping…', { exact: true }).count(), 1)
   await agentPage.screenshot({ path: resolve(screenshots, '04-agent-stopping.png') })
+  assert.equal(await page.getByText('Something went wrong', { exact: true }).count(), 0,
+    'the refused Stop already explained the failure beside the control')
 
   // `run.updated`: the status read names no current run, so Stop leaves.
   state.agentRunId = null
@@ -395,6 +397,8 @@ try {
   phone.state.continueErrors.push('RUN_BUSY', 'RUN_CHECKPOINT_CONSUMED')
   const phoneNotice = phone.page.getByRole('region', { name: 'Paused run' })
   const phoneContinue = phoneNotice.getByTestId('run-stop-continue')
+  const continueBox = await boxOf(phoneContinue)
+  assert.ok(continueBox.width >= 44 && continueBox.height >= 44, 'Continue has a 44px touch target')
   await phoneContinue.click()
   await phoneNotice.getByRole('alert').waitFor()
   assert.equal(await phoneContinue.isEnabled(), true)
@@ -429,6 +433,8 @@ try {
   await cancelled
   await header.getByText('Stopping…', { exact: true }).waitFor()
   assert.deepEqual(phone.state.cancels, [RUN_REVIEWER], 'only the newly selected agent receives Stop')
+  assert.equal(await phone.page.getByText('Something went wrong', { exact: true }).count(), 0,
+    'neither a busy thread nor an already continued run raises a second failure toast')
   assert.deepEqual(phone.errors, [])
   await phone.context.close()
 
