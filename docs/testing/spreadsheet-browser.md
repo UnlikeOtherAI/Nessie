@@ -59,6 +59,13 @@ the same panel, with no Restore buttons. With `history=empty`, a successful
 read should show an empty history without directing viewers to Save version.
 Documents and files use the same loading and retry control.
 
+The desktop large-snapshot case also searches the 250 synthetic rows for
+`Synthetic import record` and chooses Replace all. The bounded result must
+show the applied count and say that more matches remain. Check the same
+on iOS and Android. Exactly 200 matching cells should finish normally.
+When the response includes both refused formulas and `truncated: true`,
+keep the refused addresses and show the remaining-matches warning too.
+
 The shell's `?open=1&readonly=1&download=retry` scene refuses version
 downloads and the first CSV export. Check that each failure is visible on
 the requested version or in the open export dialog. Repeat the CSV export

@@ -124,6 +124,7 @@
   "stillReadingFile": "Soubor se stále načítá…",
   "openSpreadsheet": "Otevřít spreadsheet",
   "replaceResultSuccess": "Nahrazeno: {{replaced}}.",
+  "replaceResultTruncated": "Zbývají další shody. Pokračujte výběrem menší oblasti.",
   "replaceResultWithRefusals": "Nahrazeno: {{replaced}}; {{refused}} odmítnuto — {{details}}.",
   "clearFilter": "Vymazat filtr",
   "replaceAll": "Nahradit vše",

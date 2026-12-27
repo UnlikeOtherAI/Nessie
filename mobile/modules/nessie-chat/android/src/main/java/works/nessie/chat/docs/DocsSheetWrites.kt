@@ -5,6 +5,23 @@ import org.json.JSONObject
 import works.nessie.ui.NessieSheetCell
 import works.nessie.ui.NessieSheetRange
 
+/** A bounded replace may stop early even when every attempted cell was accepted. */
+internal data class DocsSheetReplacement(
+    val applied: Int,
+    val refused: List<String>,
+    val truncated: Boolean,
+) {
+    fun message(text: (String, Map<String, String>) -> String): String {
+        val fields = mutableMapOf("replaced" to applied.toString())
+        if (refused.isNotEmpty()) {
+            fields["refused"] = refused.size.toString()
+            fields["details"] = refused.take(3).joinToString(", ")
+        }
+        val summary = text(if (refused.isEmpty()) "find.replaced" else "find.replacedSome", fields)
+        return if (truncated) summary + " " + text("find.remainingMatches", emptyMap()) else summary
+    }
+}
+
 /** How cells are asked to look. What is null stays as it is. The same rules live in ios/Docs/DocsSheetWrites.swift. */
 internal data class DocsSheetStyle(
     val bold: Boolean? = null,

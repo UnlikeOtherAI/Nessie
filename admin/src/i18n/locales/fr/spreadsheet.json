@@ -124,6 +124,7 @@
   "stillReadingFile": "Lecture du fichier en cours…",
   "openSpreadsheet": "Ouvrir le spreadsheet",
   "replaceResultSuccess": "{{replaced}} remplacement(s) effectué(s).",
+  "replaceResultTruncated": "Il reste des résultats. Sélectionnez une plage plus petite pour continuer.",
   "replaceResultWithRefusals": "{{replaced}} remplacement(s) effectué(s) ; {{refused}} refusé(s) — {{details}}.",
   "clearFilter": "Effacer le filtre",
   "replaceAll": "Tout remplacer",

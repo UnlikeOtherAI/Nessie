@@ -13,6 +13,17 @@ func checkSheets() -> Int {
   let first = NessieSheetCell(row: 1, column: 1)
   let block = NessieSheetRange(top: 2, left: 2, bottom: 4, right: 3)
 
+  func message(_ key: String, _ fields: [String: String]) -> String {
+    ([key] + ["replaced", "refused", "details"].compactMap { fields[$0] }).joined(separator: " ")
+  }
+  let full = DocsSheetReplacement(applied: 200, refused: [], truncated: false)
+  let partial = DocsSheetReplacement(applied: 200, refused: [], truncated: true)
+  let mixed = DocsSheetReplacement(applied: 196, refused: ["A!B6", "B!B6", "B!C1", "B!C2"], truncated: true)
+  expect("exact replacement limit", full.message(message), "find.replaced 200")
+  expect("more matches remain", partial.message(message), "find.replaced 200 find.remainingMatches")
+  expect("partial replacement and refusals", mixed.message(message),
+         "find.replacedSome 196 4 A!B6, B!B6, B!C1 find.remainingMatches")
+
   // What the grid offers, and which blocks it reads.
   expect("empty sheet", DocsSheetRules.offered(used: 0, shown: 0, before: 0, block: 100, most: 1_000), 100)
   expect("room at the end", DocsSheetRules.offered(used: 480, shown: 90, before: 100, block: 100, most: 1_000), 530)

@@ -112,14 +112,11 @@ extension DocsSheetSession {
     work { api, path in
       try await api.get(path.base + "replace", "POST", body)
     } then: { answer in
-      let done = String(answer["replaced"].items.count)
-      let left = answer["refused"].items
-      self.find.result = left.isEmpty
-        ? sheetsText("find.replaced", ["replaced": done])
-        : sheetsText("find.replacedSome", [
-          "replaced": done, "refused": String(left.count),
-          "details": left.prefix(3).map { $0["a1"].text }.joined(separator: ", ")
-        ])
+      self.find.result = DocsSheetReplacement(
+        applied: answer["applied"].count,
+        refused: answer["refused"].items.map { $0["sheetName"].text + "!" + $0["a1"].text },
+        truncated: answer["truncated"].yes
+      ).message(sheetsText)
       Task { await self.search() }
     }
   }

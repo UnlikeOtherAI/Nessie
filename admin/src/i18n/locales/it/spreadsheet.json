@@ -124,6 +124,7 @@
   "stillReadingFile": "Lettura del file in corso…",
   "openSpreadsheet": "Apri spreadsheet",
   "replaceResultSuccess": "Sostituzioni effettuate: {{replaced}}.",
+  "replaceResultTruncated": "Ci sono altre corrispondenze. Seleziona un intervallo più piccolo per continuare.",
   "replaceResultWithRefusals": "Sostituzioni effettuate: {{replaced}}; rifiutate: {{refused}} — {{details}}.",
   "clearFilter": "Cancella filtro",
   "replaceAll": "Sostituisci tutto",
