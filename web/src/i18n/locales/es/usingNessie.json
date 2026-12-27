@@ -29,7 +29,7 @@
       ],
       "items": [
         "Abre un aviso para marcarlo como leído y acceder al elemento al que se refiere.",
-        "Elige <strong>Solo no leídos</strong> en la página de <strong>Avisos</strong> para ver lo que queda. Elige <strong>Marcar todo como leído</strong> para borrar a la vez los avisos no leídos. Al cambiar el filtro, verás primero los avisos más recientes."
+        "Elige <strong>Solo no leídos</strong> en la página de <strong>Avisos</strong> para ver lo que queda. Elige <strong>Marcar todo como leído</strong> para borrar a la vez los avisos no leídos. Al cambiar el filtro, verás primero los avisos más recientes. Al marcar todas las alertas como leídas, la lista de alertas sin leer vuelve a la primera página."
       ],
       "after": [
         "Para las conversaciones y respuestas sin leer, abre la <inbox>Bandeja de entrada</inbox> arriba en <strong>Canales</strong>. Consulta <conversations>leer y gestionar conversaciones</conversations> para esos controles, o <settings>Tus ajustes</settings> para las notificaciones."

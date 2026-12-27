@@ -29,7 +29,7 @@
       ],
       "items": [
         "Åpne et varsel for å merke det som lest og gå til elementet det gjelder.",
-        "Velg <strong>Kun uleste</strong> på siden <strong>Varsler</strong> for å se hva som gjenstår. Velg <strong>Merk alle som lest</strong> for å fjerne alle uleste varsler samtidig. Når du bytter filter, vises de nyeste varslene først."
+        "Velg <strong>Kun uleste</strong> på siden <strong>Varsler</strong> for å se hva som gjenstår. Velg <strong>Merk alle som lest</strong> for å fjerne alle uleste varsler samtidig. Når du bytter filter, vises de nyeste varslene først. Når du merker alle varsler som lest, går listen over uleste varsler tilbake til første side."
       ],
       "after": [
         "Uleste samtaler og svar finner du i <inbox>Innboks</inbox> øverst i <strong>Kanaler</strong>. Se <conversations>lese og administrere samtaler</conversations> om kontrollene, eller <settings>Dine innstillinger</settings> om varsler."

@@ -29,7 +29,7 @@
       ],
       "items": [
         "Otwórz alert, aby oznaczyć go jako przeczytany i przejść do elementu, do którego się odnosi.",
-        "Wybierz <strong>Tylko nieprzeczytane</strong> na stronie <strong>Alerty</strong>, aby zobaczyć, co pozostało. Wybierz <strong>Oznacz wszystkie jako przeczytane</strong>, aby razem wyczyścić nieprzeczytane alerty. Po zmianie filtra na początku listy zobaczysz najnowsze alerty."
+        "Wybierz <strong>Tylko nieprzeczytane</strong> na stronie <strong>Alerty</strong>, aby zobaczyć, co pozostało. Wybierz <strong>Oznacz wszystkie jako przeczytane</strong>, aby razem wyczyścić nieprzeczytane alerty. Po zmianie filtra na początku listy zobaczysz najnowsze alerty. Gdy oznaczysz wszystkie powiadomienia jako przeczytane, lista nieprzeczytanych powiadomień wróci na pierwszą stronę."
       ],
       "after": [
         "Nieprzeczytane rozmowy i odpowiedzi znajdziesz w <inbox>Skrzynce odbiorczej</inbox> na górze <strong>Kanałów</strong>. O obsłudze przeczytasz w <conversations>czytanie i zarządzanie rozmowami</conversations>, a powiadomienia ustawisz w <settings>Twoich ustawieniach</settings>."

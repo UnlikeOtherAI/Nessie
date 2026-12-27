@@ -29,7 +29,7 @@
       ],
       "items": [
         "Odprite opozorilo, da ga označite kot prebrano in odprete element, na katerega se nanaša.",
-        "Na strani <strong>Opozorila</strong> izberite <strong>Samo neprebrano</strong>, da vidite, kaj je ostalo. Izberite <strong>Označi vse kot prebrano</strong>, da skupaj počistite neprebrana opozorila. Ko spremenite filter, se najprej prikažejo najnovejša opozorila."
+        "Na strani <strong>Opozorila</strong> izberite <strong>Samo neprebrano</strong>, da vidite, kaj je ostalo. Izberite <strong>Označi vse kot prebrano</strong>, da skupaj počistite neprebrana opozorila. Ko spremenite filter, se najprej prikažejo najnovejša opozorila. Ko vsa obvestila označite kot prebrana, se seznam neprebranih obvestil vrne na prvo stran."
       ],
       "after": [
         "Neprebrane pogovore in odgovore najdete v <inbox>Prejetem</inbox> na vrhu <strong>Kanalov</strong>. Za upravljanje glejte <conversations>branje in upravljanje pogovorov</conversations>, za obvestila pa <settings>Vaše nastavitve</settings>."
