@@ -38,7 +38,7 @@
   "boardSettings": {
     "title": "Setările panoului",
     "text": [
-      "Deschideți un tablou și alegeți <strong>Configurați</strong> → <strong>Setările tabloului…</strong>. Filele sale sunt <strong>General</strong>, <strong>Coloane</strong>, <strong>Urmăritori</strong>, <strong>Etichete</strong>, <strong>Tipuri</strong>, <strong>Surse conectate</strong> și <strong>Partajare</strong>. Pe <strong>General</strong> redenumiți tabloul, schimbați pictograma și alegeți <strong>Setează ca implicit</strong> ca să fie tabloul la care se deschide proiectul.",
+      "Deschideți un tablou și alegeți <strong>Configurați</strong> → <strong>Setările tabloului…</strong>. Filele sale sunt <strong>General</strong>, <strong>Coloane</strong>, <strong>Urmăritori</strong>, <strong>Etichete</strong>, <strong>Tipuri</strong>, <strong>Surse conectate</strong> și <strong>Partajare</strong>. Pe <strong>General</strong> redenumiți tabloul, schimbați pictograma și alegeți <strong>Setează ca implicit</strong> ca să fie tabloul la care se deschide proiectul. Dacă setările nu se încarcă, încearcă să deschizi din nou același panou.",
       "Un invitat nu vede fila <strong>Partajare</strong>. Vedeți <share>Partajați un tablou cu altă echipă</share> pentru ce face acea filă."
     ]
   },

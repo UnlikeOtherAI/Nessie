@@ -38,7 +38,7 @@
   "boardSettings": {
     "title": "Nastavení nástěnky",
     "text": [
-      "Otevřete nástěnku a zvolte <strong>Nastavit</strong> → <strong>Nastavení tabule…</strong>. Karty jsou <strong>Obecné</strong>, <strong>Sloupce</strong>, <strong>Sledující</strong>, <strong>Štítky</strong>, <strong>Typy</strong>, <strong>Připojené zdroje</strong> a <strong>Sdílení</strong>. Na kartě <strong>Obecné</strong> přejmenujete nástěnku, změníte její ikonu a stiskem <strong>Nastavit jako výchozí</strong> ji nastavíte jako nástěnku, kterou se projekt otevírá.",
+      "Otevřete nástěnku a zvolte <strong>Nastavit</strong> → <strong>Nastavení tabule…</strong>. Karty jsou <strong>Obecné</strong>, <strong>Sloupce</strong>, <strong>Sledující</strong>, <strong>Štítky</strong>, <strong>Typy</strong>, <strong>Připojené zdroje</strong> a <strong>Sdílení</strong>. Na kartě <strong>Obecné</strong> přejmenujete nástěnku, změníte její ikonu a stiskem <strong>Nastavit jako výchozí</strong> ji nastavíte jako nástěnku, kterou se projekt otevírá. Pokud se nastavení nenačte, zkuste stejnou nástěnku otevřít znovu.",
       "Host nevidí kartu <strong>Sdílení</strong>. Co tato karta dělá, najdete v <share>Sdílení nástěnky s jiným týmem</share>."
     ]
   },

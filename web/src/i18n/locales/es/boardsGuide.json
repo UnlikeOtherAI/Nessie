@@ -38,7 +38,7 @@
   "boardSettings": {
     "title": "Ajustes del tablero",
     "text": [
-      "Abre un tablero y elige <strong>Configurar</strong> → <strong>Ajustes del tablero…</strong>. Sus pestañas son <strong>General</strong>, <strong>Columnas</strong>, <strong>Observadores</strong>, <strong>Etiquetas</strong>, <strong>Tipos</strong>, <strong>Fuentes conectadas</strong> y <strong>Compartir</strong>. En <strong>General</strong> cambias el nombre del tablero, cambias su icono y eliges <strong>Establecer como predeterminado</strong> para que sea el tablero que se abre con el proyecto.",
+      "Abre un tablero y elige <strong>Configurar</strong> → <strong>Ajustes del tablero…</strong>. Sus pestañas son <strong>General</strong>, <strong>Columnas</strong>, <strong>Observadores</strong>, <strong>Etiquetas</strong>, <strong>Tipos</strong>, <strong>Fuentes conectadas</strong> y <strong>Compartir</strong>. En <strong>General</strong> cambias el nombre del tablero, cambias su icono y eliges <strong>Establecer como predeterminado</strong> para que sea el tablero que se abre con el proyecto. Si no se carga la configuración, vuelve a intentar abrir el mismo tablero.",
       "Un invitado no ve la pestaña <strong>Compartir</strong>. Consulta <share>Compartir un tablero con otro equipo</share> para saber qué hace esa pestaña."
     ]
   },

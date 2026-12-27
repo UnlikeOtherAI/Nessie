@@ -38,7 +38,7 @@
   "boardSettings": {
     "title": "Definições do quadro",
     "text": [
-      "Abra um quadro e escolha <strong>Configurar</strong> → <strong>Definições do quadro…</strong>. Os separadores são <strong>Geral</strong>, <strong>Colunas</strong>, <strong>Observadores</strong>, <strong>Etiquetas</strong>, <strong>Tipos</strong>, <strong>Fontes ligadas</strong> e <strong>Partilha</strong>. Em <strong>Geral</strong>, muda o nome do quadro, altera o ícone e escolhe <strong>Definir como predefinido</strong> para ser o quadro que o projeto abre.",
+      "Abra um quadro e escolha <strong>Configurar</strong> → <strong>Definições do quadro…</strong>. Os separadores são <strong>Geral</strong>, <strong>Colunas</strong>, <strong>Observadores</strong>, <strong>Etiquetas</strong>, <strong>Tipos</strong>, <strong>Fontes ligadas</strong> e <strong>Partilha</strong>. Em <strong>Geral</strong>, muda o nome do quadro, altera o ícone e escolhe <strong>Definir como predefinido</strong> para ser o quadro que o projeto abre. Se as definições não carregarem, tente abrir novamente o mesmo quadro.",
       "Um convidado não vê o separador <strong>Partilha</strong>. Veja <share>Partilhar um quadro com outra equipa</share> para saber o que esse separador faz."
     ]
   },

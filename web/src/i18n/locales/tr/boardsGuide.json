@@ -38,7 +38,7 @@
   "boardSettings": {
     "title": "Pano ayarları",
     "text": [
-      "Bir panoyu açın ve <strong>Yapılandır</strong> → <strong>Pano ayarları…</strong> seçeneğini seçin. Sekmeleri <strong>Genel</strong>, <strong>Sütunlar</strong>, <strong>İzleyiciler</strong>, <strong>Etiketler</strong>, <strong>Türler</strong>, <strong>Bağlı kaynaklar</strong> ve <strong>Paylaşım</strong>’dır. <strong>Genel</strong> sekmesinde panonun adını değiştirir, simgesini değiştirir ve proje açıldığında gösterilecek pano olması için <strong>Varsayılan yap</strong> seçeneğini seçersiniz.",
+      "Bir panoyu açın ve <strong>Yapılandır</strong> → <strong>Pano ayarları…</strong> seçeneğini seçin. Sekmeleri <strong>Genel</strong>, <strong>Sütunlar</strong>, <strong>İzleyiciler</strong>, <strong>Etiketler</strong>, <strong>Türler</strong>, <strong>Bağlı kaynaklar</strong> ve <strong>Paylaşım</strong>’dır. <strong>Genel</strong> sekmesinde panonun adını değiştirir, simgesini değiştirir ve proje açıldığında gösterilecek pano olması için <strong>Varsayılan yap</strong> seçeneğini seçersiniz. Ayarlar yüklenmezse aynı panoyu yeniden açmayı deneyin.",
       "Konuk, <strong>Paylaşım</strong> sekmesini görmez. Bu sekmenin ne yaptığı için bkz. <share>Bir panoyu başka bir takımla paylaşın</share>."
     ]
   },

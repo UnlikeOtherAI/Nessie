@@ -10,7 +10,7 @@ const settings = `/projects/${ids.project}/boards/${ids.localBoard}/settings`
 const screenshots = resolve('../e2e/screenshots/board-removal')
 await mkdir(screenshots, { recursive: true })
 
-const fixture = () => {
+const fixture = ({ failActiveRead = false } = {}) => {
   const base = createConnectedBoardSourceFixtures()
   const calls = []
   const sourceCalls = []
@@ -24,6 +24,7 @@ const fixture = () => {
   })
   return {
     calls, sourceCalls, unhandled: base.unhandled,
+    recoverActiveRead: () => { failActiveRead = false },
     respond: async (route, request) => {
       const url = new URL(request.url())
       const json = (data) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data }) })
@@ -63,6 +64,9 @@ const fixture = () => {
         return json({ id: ids.source })
       }
       if (url.pathname === `/api/v1/tasks/projects/${ids.project}/boards`) {
+        if (failActiveRead && url.searchParams.get('archived') !== 'true') {
+          return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Try again.' } } })
+        }
         const local = board(ids.localBoard, 'Imported work', false)
         return json(url.searchParams.get('archived') === 'true'
           ? archived && !removed ? [local] : []
@@ -105,11 +109,19 @@ for (const viewport of ['desktop', 'phone']) {
   const browser = await launchBrowser()
   try {
     for (const action of ['delete', 'archive', 'move']) {
-      const fixtures = fixture()
+      const fixtures = fixture({ failActiveRead: action === 'move' })
       const context = await openViewportContext(browser, { name: viewport, route: fixtures.respond, token: 'board-removal-test' })
       const { page, errors } = await context.newPage()
       try {
         await page.goto(adminUrl + settings)
+        if (action === 'move') {
+          const retry = page.getByText("Couldn't load board settings.").getByRole('button', { name: 'Retry' })
+          await retry.waitFor()
+          assert.equal(await page.getByText('This board no longer exists.').count(), 0)
+          assert.deepEqual(fixtures.calls, [])
+          fixtures.recoverActiveRead()
+          await retry.click()
+        }
         try {
           await page.getByRole('button', { name: 'Delete board', exact: true }).click()
         } catch (error) {

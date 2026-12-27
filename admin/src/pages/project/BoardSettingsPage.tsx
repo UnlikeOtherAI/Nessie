@@ -163,8 +163,11 @@ export const BoardSettingsPage = () => {
   )
   const { markError, markSaved, state: saveState } = useTransientSaveBanner()
   const boards = boardsQuery.data ?? []
-  const board = boards.find((item) => item.id === boardId)
-    ?? archivedBoardsQuery.data?.find((item) => item.id === boardId) ?? null
+  const activeBoard = boards.find((item) => item.id === boardId)
+  const board = activeBoard ?? archivedBoardsQuery.data?.find((item) => item.id === boardId) ?? null
+  // An empty archive says nothing about a pending or failed active-board read.
+  // A match in either list can open immediately. Absence needs both answers.
+  const boardQuery = activeBoard || (!board && !boardsQuery.isSuccess) ? boardsQuery : archivedBoardsQuery
   const project = projects.find((item) => item.id === projectId)
   const openBoardHref = board && !board.archivedAt && projectId
     ? board.isDefault
@@ -239,7 +242,7 @@ export const BoardSettingsPage = () => {
         <QueryState loadingVariant="detail"
           errorLabel={t('boardSettings.loadError')}
           loadingLabel={t('boardSettings.loading')}
-          query={boardsQuery.data?.some((item) => item.id === boardId) ? boardsQuery : archivedBoardsQuery}
+          query={boardQuery}
         >
           {() => !board ? (
             <p className="text-sm text-[color:var(--tx3)]">{t('boardSettings.missing')}</p>

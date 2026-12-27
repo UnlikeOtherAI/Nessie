@@ -38,7 +38,7 @@
   "boardSettings": {
     "title": "Tavleindstillinger",
     "text": [
-      "Åbn en tavle, og vælg <strong>Konfigurér</strong> → <strong>Tavleindstillinger…</strong>. Dens faner er <strong>Generelt</strong>, <strong>Kolonner</strong>, <strong>Overvågere</strong>, <strong>Etiketter</strong>, <strong>Typer</strong>, <strong>Forbundne kilder</strong> og <strong>Deling</strong>. Under <strong>Generelt</strong> omdøber du tavlen, ændrer dens ikon og vælger <strong>Gør til standard</strong> for at gøre den til den tavle, projektet åbner på.",
+      "Åbn en tavle, og vælg <strong>Konfigurér</strong> → <strong>Tavleindstillinger…</strong>. Dens faner er <strong>Generelt</strong>, <strong>Kolonner</strong>, <strong>Overvågere</strong>, <strong>Etiketter</strong>, <strong>Typer</strong>, <strong>Forbundne kilder</strong> og <strong>Deling</strong>. Under <strong>Generelt</strong> omdøber du tavlen, ændrer dens ikon og vælger <strong>Gør til standard</strong> for at gøre den til den tavle, projektet åbner på. Hvis indstillingerne ikke indlæses, kan du prøve at åbne den samme tavle igen.",
       "En gæst ser ikke fanen <strong>Deling</strong>. Se <share>Del en tavle med et andet team</share> for, hvad den fane gør."
     ]
   },

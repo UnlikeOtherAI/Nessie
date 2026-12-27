@@ -38,7 +38,7 @@
   "boardSettings": {
     "title": "Tahvli seaded",
     "text": [
-      "Ava tahvel ja vali <strong>Seadista</strong> → <strong>Tahvli seaded…</strong>. Selle sakid on <strong>Üldine</strong>, <strong>Veerud</strong>, <strong>Jälgijad</strong>, <strong>Sildid</strong>, <strong>Tüübid</strong>, <strong>Ühendatud allikad</strong> ja <strong>Jagamine</strong>. Jaotises <strong>Üldine</strong> nimetad tahvli ümber, muudad selle ikooni ja võid valida <strong>Määra vaikimisi</strong>, et see oleks tahvel, mille projekt avab.",
+      "Ava tahvel ja vali <strong>Seadista</strong> → <strong>Tahvli seaded…</strong>. Selle sakid on <strong>Üldine</strong>, <strong>Veerud</strong>, <strong>Jälgijad</strong>, <strong>Sildid</strong>, <strong>Tüübid</strong>, <strong>Ühendatud allikad</strong> ja <strong>Jagamine</strong>. Jaotises <strong>Üldine</strong> nimetad tahvli ümber, muudad selle ikooni ja võid valida <strong>Määra vaikimisi</strong>, et see oleks tahvel, mille projekt avab. Kui seadeid ei õnnestu laadida, proovi sama tahvel uuesti avada.",
       "Külaline ei näe sakki <strong>Jagamine</strong>. Vaata <share>Jaga tahvlit teise meeskonnaga</share>, mida see sakk teeb."
     ]
   },

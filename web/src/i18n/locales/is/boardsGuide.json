@@ -38,7 +38,7 @@
   "boardSettings": {
     "title": "Stillingar borðs",
     "text": [
-      "Opnaðu borð og veldu <strong>Stilla</strong> → <strong>Stillingar borðs…</strong>. Flipar þess eru <strong>General</strong>, <strong>Dálkar</strong>, <strong>Fylgjendur</strong>, <strong>Merkimiðar</strong>, <strong>Gerðir</strong>, <strong>Tengdar uppsprettur</strong> og <strong>Deiling</strong>. Á <strong>General</strong> endurnefnir þú borðið, breytir tákninu þess og velur <strong>Gera sjálfgefið</strong> til að gera það að borðinu sem verkefnið opnast á.",
+      "Opnaðu borð og veldu <strong>Stilla</strong> → <strong>Stillingar borðs…</strong>. Flipar þess eru <strong>General</strong>, <strong>Dálkar</strong>, <strong>Fylgjendur</strong>, <strong>Merkimiðar</strong>, <strong>Gerðir</strong>, <strong>Tengdar uppsprettur</strong> og <strong>Deiling</strong>. Á <strong>General</strong> endurnefnir þú borðið, breytir tákninu þess og velur <strong>Gera sjálfgefið</strong> til að gera það að borðinu sem verkefnið opnast á. Ef stillingarnar hlaðast ekki skaltu reyna aftur að opna sömu töflu.",
       "Gestur sér ekki flipann <strong>Deiling</strong>. Sjá <share>Deila borði með öðru teymi</share> um hvað sá flipi gerir."
     ]
   },

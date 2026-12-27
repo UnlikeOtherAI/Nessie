@@ -33,6 +33,10 @@ the ticket allows custom field updates through the ticket PATCH and column
 changes through the move endpoint. This also applies to tickets added from
 an epic, even when its project field definitions are already cached.
 
+Board settings looks up a board in both lists. A match in either list can
+open immediately. Only two successful reads without a match establish that
+the board is missing. A failed lookup offers Retry for the failed list.
+
 ## Paired board creation
 
 The Projects section exposes `nessie_board_create` to paired MCP clients.

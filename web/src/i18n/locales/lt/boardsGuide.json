@@ -38,7 +38,7 @@
   "boardSettings": {
     "title": "Lentos nustatymai",
     "text": [
-      "Atidarykite lentą ir pasirinkite <strong>Konfigūruoti</strong> → <strong>Lentos nustatymai…</strong>. Jos skirtukai yra <strong>Bendra</strong>, <strong>Stulpeliai</strong>, <strong>Stebėtojai</strong>, <strong>Žymos</strong>, <strong>Tipai</strong>, <strong>Prijungti šaltiniai</strong> ir <strong>Bendrinimas</strong>. Skiltyje <strong>Bendra</strong> galite pervadinti lentą, pakeisti jos piktogramą ir pasirinkti <strong>Padaryti numatytąja</strong>, kad projektas atsidarytų šioje lentoje.",
+      "Atidarykite lentą ir pasirinkite <strong>Konfigūruoti</strong> → <strong>Lentos nustatymai…</strong>. Jos skirtukai yra <strong>Bendra</strong>, <strong>Stulpeliai</strong>, <strong>Stebėtojai</strong>, <strong>Žymos</strong>, <strong>Tipai</strong>, <strong>Prijungti šaltiniai</strong> ir <strong>Bendrinimas</strong>. Skiltyje <strong>Bendra</strong> galite pervadinti lentą, pakeisti jos piktogramą ir pasirinkti <strong>Padaryti numatytąja</strong>, kad projektas atsidarytų šioje lentoje. Jei nepavyksta įkelti nustatymų, pabandykite dar kartą atidaryti tą pačią lentą.",
       "Svečias nemato skirtuko <strong>Bendrinimas</strong>. Žr. <share>Bendrinti lentą su kita komanda</share>, ką tas skirtukas daro."
     ]
   },
