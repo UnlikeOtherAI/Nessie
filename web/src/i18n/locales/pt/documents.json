@@ -77,7 +77,7 @@
       "steps": [
         "Abra os Documentos e escolha <strong>Novo</strong> → <strong>Espaço…</strong>, ou carregue em <strong>+</strong> ao lado de <strong>Espaços</strong> na árvore.",
         "Dê-lhe um <strong>Nome</strong>.",
-        "Escolha a sua <strong>Visibilidade</strong>. <strong>Organização</strong> abre-o a toda a equipa, e <strong>Projeto</strong> a todos num projeto. Os espaços <strong>Privado</strong> e <strong>Canal</strong> ficam abertos apenas a si e às pessoas e agentes que adicionar. Um espaço de <strong>Equipa</strong> abre-se também aos agentes que trabalham nos canais da equipa.",
+        "Escolha a sua <strong>Visibilidade</strong>. <strong>Organização</strong> abre-o a toda a equipa, e <strong>Projeto</strong> a todos num projeto. Os espaços <strong>Privado</strong> e <strong>Canal</strong> ficam abertos apenas a si e às pessoas e agentes que adicionar. Um espaço de <strong>Equipa</strong> abre-se também aos agentes que trabalham nos canais da equipa. Se escolher a visibilidade Projeto, selecione o projeto cujos membros terão acesso.",
         "Marque os <strong>Agentes</strong> que devem poder ler e escrever nele.",
         "Carregue em <strong>Criar espaço</strong>."
       ]

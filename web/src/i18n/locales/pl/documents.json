@@ -77,7 +77,7 @@
       "steps": [
         "Otwórz Dokumenty i wybierz <strong>Nowy</strong> → <strong>Przestrzeń…</strong> albo naciśnij <strong>+</strong> obok <strong>Przestrzenie</strong> w drzewie.",
         "Nadaj jej <strong>Nazwę</strong>.",
-        "Wybierz jego <strong>Widoczność</strong>. <strong>Organizacja</strong> udostępnia go wszystkim w zespole, a <strong>Projekt</strong> wszystkim w jednym projekcie. Przestrzenie <strong>Prywatne</strong> i <strong>Kanał</strong> są otwarte tylko dla ciebie oraz dla osób i agentów, których dodasz. Przestrzeń <strong>Zespół</strong> otwiera się też agentom, które pracują w kanałach zespołu.",
+        "Wybierz jego <strong>Widoczność</strong>. <strong>Organizacja</strong> udostępnia go wszystkim w zespole, a <strong>Projekt</strong> wszystkim w jednym projekcie. Przestrzenie <strong>Prywatne</strong> i <strong>Kanał</strong> są otwarte tylko dla ciebie oraz dla osób i agentów, których dodasz. Przestrzeń <strong>Zespół</strong> otwiera się też agentom, które pracują w kanałach zespołu. Jeśli wybierzesz widoczność Projekt, wskaż projekt, którego członkowie mają uzyskać dostęp.",
         "Zaznacz te <strong>Agenty</strong>, które mogą w niej czytać i zapisywać.",
         "Naciśnij <strong>Utwórz przestrzeń</strong>."
       ]

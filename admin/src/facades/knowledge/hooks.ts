@@ -93,6 +93,11 @@ export type KnowledgePageRecord = {
   transfer?: KnowledgePageTransferState | null
 }
 
+export type NewSpaceDetails = { name: string; memberAgentIds: string[] } & (
+  | { visibility: 'project'; projectId: string }
+  | { visibility: Exclude<KnowledgeSpaceRecord['visibility'], 'project'> }
+)
+
 type CreateSpaceInput = {
   name: string
   description?: string | null

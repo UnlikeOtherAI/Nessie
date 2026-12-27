@@ -77,7 +77,7 @@
       "steps": [
         "Odprite Dokumente in izberite <strong>Novo</strong> → <strong>Prostor…</strong>, ali pritisnite <strong>+</strong> ob <strong>Prostori</strong> v drevesu.",
         "Dajte mu <strong>Ime</strong>.",
-        "Izberite njegovo <strong>Vidnost</strong>. <strong>Organizacija</strong> ga odpre vsem v ekipi, <strong>Projekt</strong> pa vsem v enem projektu. Prostora <strong>Zasebno</strong> in <strong>Kanal</strong> sta odprta samo vam ter osebam in agentom, ki jih dodate. Prostor <strong>Ekipni</strong> se odpre tudi agentom, ki delajo v kanalih ekipe.",
+        "Izberite njegovo <strong>Vidnost</strong>. <strong>Organizacija</strong> ga odpre vsem v ekipi, <strong>Projekt</strong> pa vsem v enem projektu. Prostora <strong>Zasebno</strong> in <strong>Kanal</strong> sta odprta samo vam ter osebam in agentom, ki jih dodate. Prostor <strong>Ekipni</strong> se odpre tudi agentom, ki delajo v kanalih ekipe. Pri vidnosti »Projekt« izberite projekt, katerega člani naj imajo dostop.",
         "Označite vse <strong>Agente</strong>, ki naj lahko berejo in pišejo vanj.",
         "Pritisnite <strong>Ustvari prostor</strong>."
       ]

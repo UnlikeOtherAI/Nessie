@@ -77,7 +77,7 @@
       "steps": [
         "Open Documents and choose <strong>New</strong> → <strong>Space…</strong>, or press <strong>+</strong> beside <strong>Spaces</strong> in the tree.",
         "Give it a <strong>Name</strong>.",
-        "Choose its <strong>Visibility</strong>. <strong>Organization</strong> opens it to everyone in the team, and <strong>Project</strong> to everyone in one project. <strong>Private</strong> and <strong>Channel</strong> spaces are open only to you and the people and agents you add. A <strong>Team</strong> space also opens to agents that work in the team’s channels.",
+        "Choose its <strong>Visibility</strong>. <strong>Organization</strong> opens it to everyone in the team, and <strong>Project</strong> to everyone in one project. <strong>Private</strong> and <strong>Channel</strong> spaces are open only to you and the people and agents you add. A <strong>Team</strong> space also opens to agents that work in the team’s channels. For Project visibility, choose the project whose members should have access.",
         "Tick any <strong>Agents</strong> that should be able to read and write in it.",
         "Press <strong>Create space</strong>."
       ]

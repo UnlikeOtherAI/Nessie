@@ -19,6 +19,7 @@ import {
   useKnowledgeSpaces,
   type KnowledgePageRecord,
   type KnowledgeSpaceRecord,
+  type NewSpaceDetails,
   type SavePageInput,
   type UpdateSpaceInput,
 } from '../../../facades/knowledge/hooks'
@@ -89,11 +90,7 @@ type KnowledgeContextValue = {
   // instead of a space's pages; selecting any space clears it.
   activeProductView?: string
   selectProductView: (view: string) => void
-  createSpace: (
-    name: string,
-    memberAgentIds?: string[],
-    visibility?: KnowledgeSpaceRecord['visibility'],
-  ) => Promise<KnowledgeSpaceRecord>
+  createSpace: (input: NewSpaceDetails) => Promise<KnowledgeSpaceRecord>
   createSpacePending: boolean
   spaceSettings: SpaceSettingsTarget | null
   openSpaceSettings: (target: SpaceSettingsTarget) => void

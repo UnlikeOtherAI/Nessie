@@ -366,6 +366,7 @@
     "linkUncreated": "Enlazar «{{title}}» (el documento aún no existe)"
   },
   "createSpaceTitle": "Crear un espacio",
+  "chooseProject": "Elige un proyecto",
   "createSpace": "Crear espacio",
   "spaceNamePlaceholder": "p. ej., Ingeniería",
   "createSpaceError": "No se pudo crear el espacio.",

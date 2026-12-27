@@ -366,6 +366,7 @@
     "linkUncreated": "„{{title}}“ verlinken (Dokument existiert noch nicht)"
   },
   "createSpaceTitle": "Bereich erstellen",
+  "chooseProject": "Projekt auswählen",
   "createSpace": "Bereich erstellen",
   "spaceNamePlaceholder": "z. B. Entwicklung",
   "createSpaceError": "Der Bereich konnte nicht erstellt werden.",

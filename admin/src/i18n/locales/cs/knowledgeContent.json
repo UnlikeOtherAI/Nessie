@@ -366,6 +366,7 @@
     "linkUncreated": "Odkaz „{{title}}“ (dokument zatím neexistuje)"
   },
   "createSpaceTitle": "Vytvořit prostor",
+  "chooseProject": "Vyberte projekt",
   "createSpace": "Vytvořit prostor",
   "spaceNamePlaceholder": "např. Vývoj",
   "createSpaceError": "Prostor se nepodařilo vytvořit.",

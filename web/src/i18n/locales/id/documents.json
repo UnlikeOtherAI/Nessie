@@ -77,7 +77,7 @@
       "steps": [
         "Buka Dokumen dan pilih <strong>Baru</strong> → <strong>Ruang…</strong>, atau tekan <strong>+</strong> di samping <strong>Ruang</strong> pada pohon.",
         "Beri <strong>Nama</strong>.",
-        "Pilih <strong>Visibilitas</strong>-nya. <strong>Organisasi</strong> membukanya untuk semua orang di tim, dan <strong>Proyek</strong> untuk semua orang dalam satu proyek. Ruang <strong>Pribadi</strong> dan <strong>Kanal</strong> hanya terbuka untuk Anda dan orang serta agen yang Anda tambahkan. Ruang <strong>Tim</strong> juga terbuka bagi agen yang bekerja di kanal tim.",
+        "Pilih <strong>Visibilitas</strong>-nya. <strong>Organisasi</strong> membukanya untuk semua orang di tim, dan <strong>Proyek</strong> untuk semua orang dalam satu proyek. Ruang <strong>Pribadi</strong> dan <strong>Kanal</strong> hanya terbuka untuk Anda dan orang serta agen yang Anda tambahkan. Ruang <strong>Tim</strong> juga terbuka bagi agen yang bekerja di kanal tim. Untuk visibilitas Proyek, pilih proyek yang anggotanya akan mendapatkan akses.",
         "Centang <strong>Agen</strong> mana pun yang boleh membaca dan menulis di dalamnya.",
         "Tekan <strong>Buat ruang</strong>."
       ]

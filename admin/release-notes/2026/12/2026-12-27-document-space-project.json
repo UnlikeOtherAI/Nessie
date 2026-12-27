@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Choose the project for a new document space",
+  "changes": [
+    "When you choose Project visibility in Docs, you now pick the project whose members should have access. You can retry if the project list fails to load."
+  ]
+}

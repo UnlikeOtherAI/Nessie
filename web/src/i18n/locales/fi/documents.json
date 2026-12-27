@@ -77,7 +77,7 @@
       "steps": [
         "Avaa Dokumentit ja valitse <strong>Uusi</strong> → <strong>Tila…</strong>, tai paina puussa <strong>Tilat</strong>-kohdan vieressä <strong>+</strong>.",
         "Anna sille <strong>Nimi</strong>.",
-        "Valitse sen <strong>Näkyvyys</strong>. <strong>Organisaatio</strong> avaa tilan kaikille tiimissä, ja <strong>Projekti</strong> kaikille yhdessä projektissa. <strong>Yksityinen</strong> ja <strong>Kanava</strong>-tilat ovat auki vain sinulle sekä henkilöille ja agenteille, jotka lisäät. <strong>Tiimi</strong>-tila aukeaa myös agenteille, jotka työskentelevät tiimin kanavissa.",
+        "Valitse sen <strong>Näkyvyys</strong>. <strong>Organisaatio</strong> avaa tilan kaikille tiimissä, ja <strong>Projekti</strong> kaikille yhdessä projektissa. <strong>Yksityinen</strong> ja <strong>Kanava</strong>-tilat ovat auki vain sinulle sekä henkilöille ja agenteille, jotka lisäät. <strong>Tiimi</strong>-tila aukeaa myös agenteille, jotka työskentelevät tiimin kanavissa. Jos valitset näkyvyydeksi Projektin, valitse projekti, jonka jäsenet saavat käyttöoikeuden.",
         "Rastita ne <strong>Agentit</strong>, joiden pitää voida lukea ja kirjoittaa siihen.",
         "Paina <strong>Luo tila</strong>."
       ]

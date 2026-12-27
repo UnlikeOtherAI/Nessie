@@ -15,6 +15,13 @@ to Shared Documents without access administration. Edit its description,
 then try **Rename** and F2. Verify the name field gets focus, both PATCHes
 address Shared Documents and the original folder stays open after closing.
 
+From **Spaces**, choose **New space…**. Private starts selected. With
+**Project** selected, the project list must start blank and omit archived
+projects. Try Enter before choosing, change visibility away and back, then
+choose a different project from the session project. Only that explicit
+choice should create the space. If the project read fails, Retry must
+restore the choices without selecting one or losing the name.
+
 From **Get Info**, choose **Share**. Check the document title and the controls
 for that item's actual home. A personal document opens the person picker.
 A project document lists the project's members. On a ticket folder, check
