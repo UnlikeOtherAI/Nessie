@@ -62,7 +62,8 @@
     "text": [
       "Werk met de modellen van je organisatie wordt betaald met credits. Een hoger niveau kost meer voor hetzelfde werk.",
       "Vergelijk niveaus aan de hand van de schatting op elke rij: hoeveel antwoorden of langere taken een vast aantal credits koopt. Die is berekend op de huidige modelprijzen, dus het is een richtlijn en geen offerte. Een niveau zonder gepubliceerde prijs toont geen schatting.",
-      "De pagina toont niet de prijs van elk model. Om credits te kopen, het saldo te controleren of te zien wat er is afgeschreven, open je <strong>Admin</strong> → <strong>Credits en facturering</strong>; zie <billing>Credits en facturering</billing>."
+      "De pagina toont niet de prijs van elk model. Om credits te kopen, het saldo te controleren of te zien wat er is afgeschreven, open je <strong>Admin</strong> → <strong>Credits en facturering</strong>; zie <billing>Credits en facturering</billing>.",
+      "Supergebruikers kunnen de prijzen van een model bekijken onder <strong>Modellen en niveaus</strong> → <strong>Alle modellen</strong>. Open de rij van de gewenste aanbieder."
     ],
     "after": [
       "Werken in één regio verhoogt de prijs, zoals de volgende sectie uitlegt. Een eigen AI-abonnement, of een model op je eigen computer, gebruikt geen credits van je organisatie."

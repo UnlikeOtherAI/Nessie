@@ -44,7 +44,8 @@
     "text": [
       "Work on your organisation’s models is paid for with credits. A higher level costs more for the same work.",
       "Compare levels by the estimate on each row: how many replies or longer tasks a set number of credits buys. It is worked out from current model prices, so it is a guide and not a quote. A level with no published price shows no estimate.",
-      "The page does not list prices for each model. To buy credits, check the balance or see what was charged, open <strong>Admin</strong> → <strong>Credits and billing</strong>; see <billing>Credits and billing</billing>."
+      "The page does not list prices for each model. To buy credits, check the balance or see what was charged, open <strong>Admin</strong> → <strong>Credits and billing</strong>; see <billing>Credits and billing</billing>.",
+      "Superusers can check a model’s prices under <strong>Models and levels</strong> → <strong>All models</strong>. Open the row for the provider you want."
     ],
     "after": [
       "Running in one region adds to the price, as the next section explains. An AI plan of your own, or a model on your own computer, does not use your organisation’s credits."

@@ -62,7 +62,8 @@
     "text": [
       "Organisaatiosi mallien käyttö maksetaan krediiteillä. Korkeampi taso maksaa enemmän samasta työstä.",
       "Vertaa tasoja kunkin rivin arviolla: kuinka monta vastausta tai pidempää tehtävää tietty määrä krediittejä ostaa. Arvio perustuu nykyisiin mallihintoihin, joten se on suuntaa antava eikä tarjous. Tasolla, jolla ei ole julkaistua hintaa, ei ole arviota.",
-      "Sivulla ei ole luetteloa kunkin mallin hinnoista. Jos haluat ostaa krediittejä, tarkistaa saldon tai nähdä, mitä on veloitettu, avaa <strong>Ylläpito</strong> → <strong>Hyvitykset ja laskutus</strong>; katso <billing>Hyvitykset ja laskutus</billing>."
+      "Sivulla ei ole luetteloa kunkin mallin hinnoista. Jos haluat ostaa krediittejä, tarkistaa saldon tai nähdä, mitä on veloitettu, avaa <strong>Ylläpito</strong> → <strong>Hyvitykset ja laskutus</strong>; katso <billing>Hyvitykset ja laskutus</billing>.",
+      "Pääkäyttäjät näkevät mallin hinnat kohdassa <strong>Mallit ja tasot</strong> → <strong>Kaikki mallit</strong>. Avaa haluamasi palveluntarjoajan rivi."
     ],
     "after": [
       "Ajo yhdessä alueessa nostaa hintaa, kuten seuraava osio selittää. Oma tekoälyjärjestelmäsi tai oma tietokoneellasi oleva malli ei käytä organisaatiosi krediittejä."

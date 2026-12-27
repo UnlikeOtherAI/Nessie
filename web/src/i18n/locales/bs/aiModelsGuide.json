@@ -62,7 +62,8 @@
     "text": [
       "Rad na modelima vaše organizacije plaća se kreditima. Viši nivo košta više za isti posao.",
       "Nivoe upoređujte po procjeni na svakom redu: koliko odgovora ili dužih zadataka dobijete za određeni broj kredita. Računa se iz trenutnih cijena modela, pa je to orijentir, a ne ponuda. Nivo bez objavljene cijene nema procjenu.",
-      "Stranica ne navodi cijene za svaki model. Da kupite kredite, provjerite stanje ili vidite šta je naplaćeno, otvorite <strong>Admin</strong> → <strong>Krediti i naplata</strong>; pogledajte <billing>Krediti i naplata</billing>."
+      "Stranica ne navodi cijene za svaki model. Da kupite kredite, provjerite stanje ili vidite šta je naplaćeno, otvorite <strong>Admin</strong> → <strong>Krediti i naplata</strong>; pogledajte <billing>Krediti i naplata</billing>.",
+      "Superkorisnici mogu provjeriti cijene modela u odjeljku <strong>Modeli i nivoi</strong> → <strong>Svi modeli</strong>. Otvorite red željenog pružaoca usluge."
     ],
     "after": [
       "Rad u jednoj regiji poskupljuje, kao što objašnjava sljedeći odjeljak. Vlastiti AI plan ili model na vašem računaru ne troši kredite vaše organizacije."

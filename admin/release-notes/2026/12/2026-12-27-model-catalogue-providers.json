@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Hear which provider offers a model",
+  "changes": [
+    "On All models, screen readers announce the provider and model when you show or hide prices or move to the Test button."
+  ]
+}

@@ -62,7 +62,8 @@
     "text": [
       "Práce s modely vaší organizace se platí kredity. Vyšší úroveň stojí za stejnou práci více.",
       "Úrovně porovnejte podle odhadu na každém řádku: kolik odpovědí nebo delších úkolů koupíte za určitý počet kreditů. Počítá se z aktuálních cen modelů, takže jde o orientační údaj, ne o nabídku. Úroveň bez zveřejněné ceny odhad nezobrazuje.",
-      "Stránka neuvádí ceny jednotlivých modelů. Chcete-li kredity koupit, zkontrolovat zůstatek nebo zjistit, co bylo účtováno, otevřete <strong>Správa</strong> → <strong>Kredity a fakturace</strong>; viz <billing>Kredity a fakturace</billing>."
+      "Stránka neuvádí ceny jednotlivých modelů. Chcete-li kredity koupit, zkontrolovat zůstatek nebo zjistit, co bylo účtováno, otevřete <strong>Správa</strong> → <strong>Kredity a fakturace</strong>; viz <billing>Kredity a fakturace</billing>.",
+      "Superuživatelé najdou ceny modelu v nabídce <strong>Modely a úrovně</strong> → <strong>Všechny modely</strong>. Otevřete řádek vybraného poskytovatele."
     ],
     "after": [
       "Běh v jednom regionu cenu zvyšuje, jak vysvětluje další část. Vlastní plán AI nebo model na vašem počítači kredity vaší organizace nepoužívá."

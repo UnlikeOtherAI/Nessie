@@ -62,7 +62,8 @@
     "text": [
       "Le travail sur les modèles de votre organisation se paie en crédits. Un niveau plus élevé coûte plus cher pour le même travail.",
       "Comparez les niveaux grâce à l’estimation de chaque ligne : combien de réponses ou de tâches plus longues un nombre fixe de crédits permet d’obtenir. Elle est calculée à partir des prix actuels des modèles ; c’est donc une indication et non un devis. Un niveau sans prix publié n’affiche aucune estimation.",
-      "La page ne liste pas les prix de chaque modèle. Pour acheter des crédits, consulter le solde ou voir ce qui a été facturé, ouvrez <strong>Admin</strong> → <strong>Crédits et facturation</strong> ; voir <billing>Crédits et facturation</billing>."
+      "La page ne liste pas les prix de chaque modèle. Pour acheter des crédits, consulter le solde ou voir ce qui a été facturé, ouvrez <strong>Admin</strong> → <strong>Crédits et facturation</strong> ; voir <billing>Crédits et facturation</billing>.",
+      "Les superutilisateurs peuvent consulter les tarifs d’un modèle dans <strong>Modèles et niveaux</strong> → <strong>Tous les modèles</strong>. Ouvrez la ligne du fournisseur souhaité."
     ],
     "after": [
       "Une exécution dans une seule région augmente le prix, comme l’explique la section suivante. Un abonnement IA personnel, ou un modèle sur votre propre ordinateur, n’utilise pas les crédits de votre organisation."

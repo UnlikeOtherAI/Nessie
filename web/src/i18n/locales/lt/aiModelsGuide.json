@@ -62,7 +62,8 @@
     "text": [
       "Darbas su organizacijos modeliais apmokamas kreditais. Aukštesnis lygis tam pačiam darbui kainuoja daugiau.",
       "Lygius palyginkite pagal kiekvienos eilutės įvertinimą: kiek atsakymų ar ilgesnių užduočių nusipirksite už nustatytą kreditų kiekį. Jis apskaičiuojamas pagal dabartines modelių kainas, todėl tai orientyras, o ne pasiūlymas. Lygis be paskelbtos kainos įvertinimo nerodo.",
-      "Puslapyje kiekvieno modelio kainos nerodomos. Norėdami nusipirkti kreditų, patikrinti balansą ar pamatyti, kas buvo nurašyta, atidarykite <strong>Administravimas</strong> → <strong>Kreditai ir atsiskaitymai</strong>; žr. <billing>Kreditai ir atsiskaitymai</billing>."
+      "Puslapyje kiekvieno modelio kainos nerodomos. Norėdami nusipirkti kreditų, patikrinti balansą ar pamatyti, kas buvo nurašyta, atidarykite <strong>Administravimas</strong> → <strong>Kreditai ir atsiskaitymai</strong>; žr. <billing>Kreditai ir atsiskaitymai</billing>.",
+      "Supernaudotojai modelio kainas gali patikrinti skiltyje <strong>Modeliai ir lygiai</strong> → <strong>Visi modeliai</strong>. Atverkite norimo paslaugų teikėjo eilutę."
     ],
     "after": [
       "Veikimas viename regione prideda prie kainos, kaip paaiškinama kitame skyriuje. Organizacijos kreditų nenaudoja nei jūsų pačių AI planas, nei modelis jūsų kompiuteryje."

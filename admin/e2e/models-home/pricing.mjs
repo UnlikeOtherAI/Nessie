@@ -9,8 +9,9 @@ const before = process.env.MODEL_PRICING_BEFORE === '1'
 const output = process.env.MODEL_PRICING_SCREENSHOTS
 if (!output) throw new Error('MODEL_PRICING_SCREENSHOTS must name a durable directory outside the worktree')
 await mkdir(output, { recursive: true })
-await assertFreshServersAvailable()
-const server = await startAdmin({ reuseExisting: false })
+const reuseExisting = process.env.NESSIE_MODELS_HOME_REUSE_SERVER === '1'
+if (!reuseExisting) await assertFreshServersAvailable()
+const server = await startAdmin({ reuseExisting })
 const browser = await launchBrowser()
 try {
   assert.match(await (await fetch(ADMIN_URL)).text(), /@vite\/client/)
@@ -28,16 +29,16 @@ try {
       try { await table.waitFor() } catch (error) {
         throw new Error(`${error.message}\nPage errors: ${errors.join('\n')}\nServer: ${server.output().slice(-5000)}`)
       }
-      await page.getByRole('searchbox', { name: 'Find a model', exact: true }).fill('gpt-5-nano')
+      await page.getByRole('searchbox', { name: 'Find a model', exact: true }).fill('mistral-large-4-0')
       const first = table.locator('tbody > tr').first()
       await first.scrollIntoViewIfNeeded()
       if (!before) {
         const button = first.locator('button[aria-expanded]')
         assert.equal(await first.getByRole('button', {
-          name: 'Show prices and details for gpt-5-nano', exact: true,
+          name: 'Show prices and details for mistral-large-4-0 · Mistral', exact: true,
         }).count(), 1)
         assert.equal(await button.getAttribute('aria-expanded'), 'false')
-        assert.equal(await first.getByText('GPT-5 nano', { exact: true }).count(), 0, 'collapsed row leads with the alias only')
+        assert.equal(await first.getByText('Mistral Large 4', { exact: true }).count(), 0, 'collapsed row leads with the alias only')
         if (state !== 'collapsed') {
           await button.press('Enter')
           assert.equal(await button.getAttribute('aria-expanded'), 'true')
@@ -58,7 +59,7 @@ try {
         }
         // The independent Test button must not trigger the row's disclosure.
         if (state === 'collapsed') {
-          await first.getByRole('button', { exact: true, name: 'Test' }).click()
+          await first.getByRole('button', { exact: true, name: 'Test · mistral-large-4-0 · Mistral' }).click()
           assert.equal(await button.getAttribute('aria-expanded'), 'false')
         }
       }
