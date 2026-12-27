@@ -44,7 +44,7 @@
       "Pogledajte <strong>Potrebni ste</strong> u meniju ili fazu <strong>Potrebni ste</strong> na spisku. Ti zadaci čekaju odgovor koji samo vi možete da date.",
       "Otvorite red da biste videli razvoj tog zadatka."
     ],
-    "allSessions": "Ispod spiska, <strong>T3 Sessions</strong> prikazuje vaše sesije T3 Code sa svih računara koji ih prikazuju, sa računarom, oznakom projekta, bojom statusa, brojem PR-ova i ikonicom modela u svakom redu. Dok je računar isključen, njegov poslednji spisak ostaje ovde.",
+    "allSessions": "Ispod spiska, <strong>T3 Sessions</strong> prikazuje vaše sesije T3 Code sa svih računara koji ih prikazuju, sa računarom, oznakom projekta, bojom statusa, brojem PR-ova i ikonicom modela u svakom redu. Dok je računar isključen, njegov poslednji spisak ostaje ovde. Ako se lista sesija ne učita u veb-aplikaciji, izaberite „Pokušaj ponovo“. Već učitane sesije ostaju vidljive.",
     "figure": {
       "alt": "Stranica Rad u odeljku Dev: spisak zadataka s njihovom fazom, agentom i sesijama koje rade na njima i njihovim pull request-om. Dva zadatka na vrhu označena su s Potrebni ste.",
       "caption": "Stranica Rad navodi zadatke koji se razvijaju. Zadaci kojima ste potrebni dolaze prvi."

@@ -47,6 +47,7 @@ export const createDevWorkAnswers = (options: {
     if (pathname === '/api/v1/executors/dev/machines') {
       return { data: { machines: options.empty() ? [] : options.machines() } satisfies DevMachinesResponse }
     }
+    if (pathname === '/api/v1/executors/dev/machines/t3-sessions') return { data: [] }
     if (pathname === '/api/v1/executors/dev/environments') {
       return { data: options.noT3 ? { environments: [], unregistered: [] } : devEnvironments }
     }

@@ -44,7 +44,7 @@
       "Pogledajte <strong>Treba vas</strong> u meniju ili fazu <strong>Treba vas</strong> na spisku. Ti tiketi čekaju odgovor koji samo vi možete dati.",
       "Otvorite red da vidite razvoj tog tiketa."
     ],
-    "allSessions": "Ispod spiska tiketa, <strong>T3 Sessions</strong> prikazuje vaše sesije T3 Code sa svih računara koji ih prikazuju, s računarom, oznakom projekta, bojom statusa, brojem PR-ova i ikonom modela za svaki red. Dok je računar offline, njegov posljednji spisak ostaje ovdje.",
+    "allSessions": "Ispod spiska tiketa, <strong>T3 Sessions</strong> prikazuje vaše sesije T3 Code sa svih računara koji ih prikazuju, s računarom, oznakom projekta, bojom statusa, brojem PR-ova i ikonom modela za svaki red. Dok je računar offline, njegov posljednji spisak ostaje ovdje. Ako se lista sesija ne učita u web-aplikaciji, odaberite „Pokušaj ponovo“. Već učitane sesije ostaju vidljive.",
     "figure": {
       "alt": "Stranica Rad u odjeljku Dev: spisak tiketa s njihovom fazom, agentom i sesijama koje rade na njima te njihovim pull requestom. Dva tiketa na vrhu označena su s Treba vas.",
       "caption": "Stranica Rad navodi tikete koji se razvijaju. Tiketi koji trebaju vas dolaze prvi."

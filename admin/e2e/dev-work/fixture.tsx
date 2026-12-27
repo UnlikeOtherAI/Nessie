@@ -1,5 +1,5 @@
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
-import type { DevMachinesResponse } from '@nessie/schemas'
+import type { DevMachinesResponse, ExecutorSessionCatalog } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
@@ -32,6 +32,7 @@ import '../../src/styles.css'
  *   path=<route>     where the section stands; `/dev` when absent
  *   state=empty      nothing is being developed and no computer is connected
  *   t3=none          no T3 Code is connected
+ *   sessions=local|reported|page  fail the first T3, Codex or next-page read
  *   settings=refuse  refuse the first availability save
  *   settings=hold    hold the first save until the journey releases it
  *   theme=<id>       a built-in theme; the product default when absent
@@ -59,13 +60,42 @@ const missing = (url: string) => new Response(JSON.stringify({
 }), { status: 404, headers: { 'content-type': 'application/json' } })
 const devAnswer = createDevWorkAnswers({
   empty: () => empty, machines: () => machines.machines, noT3: params.get('t3') === 'none',
+  otherSessions: params.has('sessions'),
 })
+
+const sessions = params.get('sessions')
+let failedRead = false
+const sessionAnswer = (pathname: string, query: URLSearchParams) => {
+  const catalog = pathname === '/api/v1/executors/executor-sessions/catalog'
+  const codex = catalog && query.get('source') === 'codex'
+  const next = query.get('pageSource') === 'codex' && query.get('cursor') === 'older'
+  if (!failedRead && (
+    (sessions === 'local' && pathname === '/api/v1/executors/dev/machines/t3-sessions')
+    || (sessions === 'reported' && codex) || (sessions === 'page' && codex && next)
+  )) {
+    failedRead = true
+    return Response.json({ error: { code: 'BAD_REQUEST', message: 'Session read refused' } }, { status: 400 })
+  }
+  if (!catalog || (!codex && query.get('source') !== 'all')) return undefined
+  const machine = machines.machines[0]!
+  return { data: { sections: [{
+    source: 'codex', availability: 'reported', nextCursor: sessions === 'page' && !next ? 'older' : null,
+    rows: [{
+      executorId: machine.id, executorLabel: machine.label, source: 'codex', agent: 'codex',
+      sessionId: next ? 'cccc0002-0000-4000-8000-000000000002' : 'cccc0001-0000-4000-8000-000000000001',
+      title: next ? 'Review older changes' : 'Review current changes', root: 'website', shared: false,
+      status: 'working', updatedAt: new Date(Date.now() - (next ? 60_000 : 0)).toISOString(),
+    }],
+  }] } satisfies ExecutorSessionCatalog }
+}
 
 const organizeAnswer = params.has('organize') ? createOrganizeAnswers(params.get('organize')!) : null
 const answer = (url: string, init?: RequestInit): unknown => {
   const { pathname, searchParams } = new URL(url, window.location.origin)
   const organized = organizeAnswer?.(pathname, searchParams, init)
   if (organized !== undefined) return organized
+  const session = sessions ? sessionAnswer(pathname, searchParams) : undefined
+  if (session !== undefined) return session
   const dev = devAnswer(url, init)
   if (dev !== undefined) return dev
   if (pathname.startsWith('/api/v1/executors/executor-sessions/catalog')) return { data: { sections: [] } }
@@ -139,7 +169,8 @@ const Fixture = () => {
 
 const entry = new URL(params.get('path') ?? '/dev', window.location.origin)
 const client = createApiClient({ baseUrl: '', token: 'dev-work-fixture' })
-const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+// The lazy sidebar can mount just after Work and otherwise retry its failed read.
+const queries = new QueryClient({ defaultOptions: { queries: { retry: false, retryOnMount: !sessions } } })
 if (params.has('restore')) {
   const cache = bindDevSnapshots(queries, readTeamContentContext())
   cache.activate('fixture')

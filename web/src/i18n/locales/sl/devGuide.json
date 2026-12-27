@@ -44,7 +44,7 @@
       "Poglejte <strong>Potrebujejo vas</strong> v meniju ali fazo <strong>Potrebujejo vas</strong> na seznamu. Te naloge čakajo na odgovor, ki ga lahko daste samo vi.",
       "Odprite vrstico, da vidite razvoj te naloge."
     ],
-    "allSessions": "Pod seznamom nalog <strong>T3 Sessions</strong> prikaže vaše seje T3 Code z vseh računalnikov, ki jih prikazujejo, z računalnikom, oznako projekta, barvo statusa, številom PR-jev in ikono modela pri vsaki vrstici. Medtem ko je računalnik offline, ostane tukaj njegov zadnji seznam.",
+    "allSessions": "Pod seznamom nalog <strong>T3 Sessions</strong> prikaže vaše seje T3 Code z vseh računalnikov, ki jih prikazujejo, z računalnikom, oznako projekta, barvo statusa, številom PR-jev in ikono modela pri vsaki vrstici. Medtem ko je računalnik offline, ostane tukaj njegov zadnji seznam. Če se seznam sej v spletni aplikaciji ne naloži, izberite »Poskusi znova«. Že naložene seje ostanejo vidne.",
     "figure": {
       "alt": "Stran Delo v razdelku Dev: seznam nalog z njihovo fazo, agentom in sejami, ki delajo na njih, ter njihovim pull requestom. Dve nalogi na vrhu sta označeni s Potrebujejo vas.",
       "caption": "Stran Delo našteje naloge v razvoju. Naloge, ki potrebujejo vas, so prve."

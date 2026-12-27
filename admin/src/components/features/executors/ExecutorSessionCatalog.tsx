@@ -21,7 +21,7 @@ import {
 } from '../dev/T3SessionRow'
 import { T3PartitionedSessionList, UnifiedChronologicalSessionList } from '../dev/T3SessionList'
 import { SessionCatalogSidebar, toUnifiedNativeRow, type SessionCatalogSidebarHost } from './SessionCatalogSidebar'
-import { LocalT3Sessions } from './LocalT3Sessions'
+import { LocalT3Sessions, SessionReadError } from './LocalT3Sessions'
 import { RetainedImportDoorway } from './RetainedImportDoorway'
 import { useRetainedImportSiteAgent } from '../../../facades/executors/useRetainedImportSiteAgent'
 
@@ -50,9 +50,10 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
   const toolsRoot = useRef<HTMLDivElement>(null)
   useRetainedImportSiteAgent(toolsRoot, sidebar ? undefined : executorId, source)
   const isDevWork = home === 'dev' && !executorId
+  const includesT3 = source === 'all' || source === 't3'
   // T3's rows have their own read; the catalog adds other programs' and a computer's imported history.
   const list = useDevTasks(sidebar ? 'all' : source, executorId, otherSessions || (!sidebar && !isDevWork))
-  const { query: localT3 } = useLocalT3Sessions(executorId)
+  const { query: localT3 } = useLocalT3Sessions(executorId, !isDevWork || includesT3 || Boolean(sidebar))
   const untitled = t('localT3.untitled')
   const emptyT3 = t3EmptyReason(localT3.data ?? [])
 
@@ -140,24 +141,37 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
   )
   // LocalT3Sessions omits empty lists on the overview. Only fill that gap
   // when no other section or failed read already explains the result.
-  const showOverviewStatus = !executorId && (source === 'all' || source === 't3')
+  const showOverviewStatus = !executorId && includesT3
     && !sections.length && !hasT3 && !localT3.isError
+
+  // Work combines two independent reads. Keep the rows that did load and
+  // retry only the missing source (or the interrupted page of that source).
+  const failedT3 = includesT3 && localT3.isError
+  const failedReported = source !== 't3' && list.query.isError
+  const retryFailed = () => {
+    if (failedT3) void localT3.refetch()
+    if (failedReported) {
+      if (list.query.isFetchNextPageError) list.loadMore()
+      else void list.query.refetch()
+    }
+  }
 
   return (
     <div ref={toolsRoot} className="grid min-w-0 gap-6" data-session-catalog={executorId ?? 'all'}>
       {otherSessions ? filter : null}
-      {!isDevWork && (source === 'all' || source === 't3')
+      {!isDevWork && includesT3
         ? <LocalT3Sessions executorId={executorId} key={executorId} /> : null}
-      {executorId && (source === 'all' || source === 't3') ? (
+      {executorId && includesT3 ? (
         <Suspense fallback={<p>{t('sessions.loading')}</p>}>
           <ExecutionIssuerDoorway executorId={executorId} windows={windows} />
         </Suspense>
       ) : null}
-      {source === 'all' || source === 't3'
+      {includesT3
         ? <RetainedImportDoorway executorId={executorId} onOpen={() => setSource('t3')} /> : null}
 
       {isDevWork ? (
         <div className="grid min-w-0 gap-4">
+          {failedT3 || failedReported ? <SessionReadError onRetry={retryFailed} /> : null}
           {source === 't3' || (source === 'all' && hasT3 && !hasNative) ? (
             t3Partition && t3Partition.all.length > 0 ? (
               <T3PartitionedSessionList
@@ -166,22 +180,18 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
                 untitled={untitled}
                 onOpenSession={item => void navigate(localT3SessionPath(item.executorId, item.id))}
               />
-            ) : localT3.isError && !localT3.data ? (
-              <QueryState query={localT3} loadingLabel={t('sessions.loading')} errorLabel={t('sessions.error')}>
-                {() => null}
-              </QueryState>
-            ) : t3Status
+            ) : failedT3 ? null : t3Status
           ) : source === 'all' && t3Partition && hasT3 ? (
             <T3PartitionedSessionList partition={t3Partition} now={now} untitled={untitled} mixedRows={unifiedRows}
               onOpenSession={item => void navigate(localT3SessionPath(item.executorId, item.id))} />
           ) : unifiedRows.length > 0 ? (
             <UnifiedChronologicalSessionList rows={unifiedRows} now={now} />
-          ) : list.query.isPending || localT3.isPending ? (
+          ) : failedT3 || failedReported ? null : list.query.isPending || (includesT3 && localT3.isPending) ? (
             <p role="status" className="text-sm text-[color:var(--tx2)]">{t('sessions.loading')}</p>
           ) : (
             <p className="text-sm text-[color:var(--tx2)]">{dev('home.nothing')}</p>
           )}
-          {list.hasMore && source !== 't3' ? (
+          {list.hasMore && source !== 't3' && !failedReported ? (
             <button
               className="admin-button admin-button-secondary justify-self-start"
               disabled={list.loadingMore}

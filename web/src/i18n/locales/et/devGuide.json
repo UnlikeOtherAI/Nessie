@@ -44,7 +44,7 @@
       "Vaata menüüs jaotist <strong>Needs you</strong> või loendis etappi <strong>Needs you</strong>. Need piletid ootavad vastust, mille saad anda ainult sina.",
       "Ava rida, et näha selle pileti arendust."
     ],
-    "allSessions": "Loendi all näitab <strong>T3 Sessions</strong> kõiki sinu T3 Code'i seansse igast arvutist, mis neid näitab, ja igal real arvutit, projekti silti, oleku värvi, PR-ide arvu ja mudeli ikooni. Kui arvuti on võrgust väljas, jääb selle viimane loend siia.",
+    "allSessions": "Loendi all näitab <strong>T3 Sessions</strong> kõiki sinu T3 Code'i seansse igast arvutist, mis neid näitab, ja igal real arvutit, projekti silti, oleku värvi, PR-ide arvu ja mudeli ikooni. Kui arvuti on võrgust väljas, jääb selle viimane loend siia. Kui seansside loendit ei õnnestu veebis laadida, vali „Proovi uuesti“. Juba laaditud seansid jäävad nähtavale.",
     "figure": {
       "alt": "Devi leht Work: piletite loend koos etapi, nende kallal töötava agendi ja seansside ning pull requestiga. Kaks ülemist piletit on märgitud Needs you.",
       "caption": "Work loetleb arendatavad piletid. Sind vajavad on esimesed."
