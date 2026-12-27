@@ -28,8 +28,8 @@ const childRef = z.object({ projectId: wireId, threadId: wireId, parentThreadId:
 export const reviewerList = z.object({ projectId: wireId, nextCursor: z.number().int().nonnegative().safe().nullable(),
   threads: z.array(childRef.nullable().catch(null)).max(100) })
 export const reviewerActivity = z.object({
-  hasMore: z.boolean().optional(), nextPosition: z.number().int().nonnegative().safe().nullish(),
-  thread: childRef.extend({ archived: z.boolean(), settled: z.boolean(), movedTo: z.null().optional(),
+  hasMore: z.boolean(), nextPosition: z.number().int().nonnegative().safe().nullish(),
+  thread: childRef.extend({ archived: z.boolean(), settled: z.boolean(), movedTo: z.unknown().optional(),
     pendingRequestCount: z.number().int().nonnegative(), activeRunId: wireId.nullish(),
     latestRunId: wireId.nullish(), pendingBackgroundTasks: z.array(z.unknown()).nullish() }),
   items: z.array(z.object({ itemId: wireId, subagentId: wireId.nullish(), type: z.string(),
@@ -45,11 +45,12 @@ export async function listReviewers(projectId: string,
   const listed: (Child | null)[] = []
   let cursor = 0
   while (listed.length < 100 && cursor < 100) {
-    const page = await read(cursor, 100 - listed.length)
-    if (page.projectId !== projectId) {
+    const page = await read(cursor, 100 - listed.length).catch(() => null)
+    if (!page || page.projectId !== projectId) {
       incomplete?.()
-      return []
+      return listed
     }
+    if (page.threads.includes(null)) incomplete?.()
     listed.push(...page.threads)
     if (page.nextCursor === null) return listed
     if (page.nextCursor <= cursor || !page.threads.length) {
@@ -83,7 +84,7 @@ async function activeOrigin(read: ReadActivity, parent: Parent, child: Child) {
   const { thread, items } = await read(parent.threadId, itemId)
   if (thread.threadId !== parent.threadId || thread.projectId !== parent.projectId || thread.activeRunId !== runId
     || thread.latestRunId !== parent.latestRunId || thread.archived || thread.settled
-    || thread.pendingBackgroundTasks?.length) return false
+    || thread.movedTo != null || thread.pendingBackgroundTasks?.length) return false
   const [item] = items
   return items.length === 1 && item?.type === 'subagent' && item.runId === runId
     && item.itemId === itemId && item.subagentId === nodePrefix + command
@@ -104,13 +105,20 @@ export async function verifiedApprovalKeys(parent: Parent, listed: (Child | null
     let run: string | null = null
     const keys = new Set<string>()
     for (let page = 0; page < 4; page++) {
-      const { thread: t, items, hasMore, nextPosition } = await read(child.threadId, undefined, after)
+      const result = await read(child.threadId, undefined, after).catch(() => null)
+      if (!result) {
+        // An interrupted continuation cannot invalidate positive evidence
+        // already seen on this turn. A conflicting turn below does.
+        incomplete?.()
+        break
+      }
+      const { thread: t, items, hasMore, nextPosition } = result
       if (t.threadId !== child.threadId || !directChild(parent, t)
         || page && (t.activeRunId ?? null) !== run) {
         incomplete?.()
         return []
       }
-      if (!t.pendingRequestCount || t.archived || t.settled) return []
+      if (!t.pendingRequestCount || t.archived || t.settled || t.movedTo != null) return []
       run = t.activeRunId ?? null
       for (const key of approvalKeys(t, items)) keys.add(key)
       if (!hasMore || keys.size >= t.pendingRequestCount) break

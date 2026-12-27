@@ -448,7 +448,9 @@ test('long delegated IDs and invalid neighbours do not hide pending approvals', 
   }, async () => {})
   const parent = await client.read('parent', { limit: 1 })
   assert.equal(parent.items[0]?.itemId, itemId)
-  const keys = await client.childApprovalKeys(parent.thread)
+  let incomplete = false
+  const keys = await client.childApprovalKeys(parent.thread, () => { incomplete = true })
+  assert.equal(incomplete, true, 'an invalid neighbour leaves the signal due')
   assert.equal(new Set(keys).size, 2)
   assert.ok(keys.every(key => /^[a-f0-9]{64}$/.test(key)))
 })
@@ -459,6 +461,7 @@ test('busy projects and large reviewer groups respect scan limits without forcin
     relationshipToParent: 'subagent', archived: false, settled: false, pendingRequestCount: 1 }))
   let reads = 0
   let retries = 0
+  let partial = false
   const client = new DevT3Client(async (tool, args) => {
     if (tool === 't3_thread_list') return { isError: false, content: [], structuredContent: {
       projectId: 'app', nextCursor: 100, threads: children,
@@ -472,9 +475,13 @@ test('busy projects and large reviewer groups respect scan limits without forcin
     } }
     const thread = children.find(child => child.threadId === args.threadId)!
     reads++
+    const next = args.afterPosition === 99
+    if (partial && next && thread === children[0]) throw new Error('continuation failed')
+    const changed = partial && next && thread === children[1]
     return { isError: false, content: [], structuredContent: {
-      thread, hasMore: args.afterPosition === undefined, nextPosition: args.afterPosition === undefined ? 99 : null,
-      items: args.afterPosition === 99 ? [{ sourceThreadId: thread.threadId, visibility: 'local',
+      thread: { ...thread, pendingRequestCount: 2, activeRunId: changed ? 'replacement' : 'review' },
+      hasMore: partial && next && thread === children[2] ? undefined : !next, nextPosition: next ? null : 99,
+      items: next || partial ? [{ sourceThreadId: thread.threadId, visibility: 'local', runId: 'review',
         itemId: 'approval', type: 'approval_request', status: 'pending' }] : [],
     } }
   }, async () => {})
@@ -483,4 +490,8 @@ test('busy projects and large reviewer groups respect scan limits without forcin
   assert.equal(new Set(keys).size, 8)
   assert.equal(reads, 16)
   assert.equal(retries, 0)
+  partial = true
+  const retained = await client.childApprovalKeys(parent.thread, () => { retries++ })
+  assert.deepEqual(retained, keys.filter((_, i) => i !== 1), 'only a changed run invalidates a verified request')
+  assert.equal(retries, 3, 'failed continuation, changed run and missing pagination flag')
 })
