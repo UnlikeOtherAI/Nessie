@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 
 import { TicketWriters } from '../../src/components/features/dev/work/TicketWriters'
+import { executorKeys } from '../../src/facades/executors/keys'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { DevSidebarNav } from '../../src/layouts/admin-shell/DevSidebarNav'
 import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
@@ -34,6 +35,7 @@ import '../../src/styles.css'
  *   state=history    the last computer is gone but two tickets finished
  *   t3=none          no T3 Code is connected
  *   sessions=local|reported|page  fail the first T3, Codex or next-page read
+ *   sessions=refresh&organize=live&restore=1  refuse a selected T3 refresh on demand
  *   poll=on          let session polling and focus refreshes recover automatically
  *   settings=refuse  refuse the first availability save
  *   machines=retry   refuse the first machine read
@@ -76,6 +78,7 @@ const machineRead = params.get('machines')
 // previous page and clear a load-more error without recovering that page.
 if ((sessions || machineRead) && params.get('poll') !== 'on') focusManager.setFocused(false)
 const recovery = { attempts: 0 }
+const refresh = { status: 0, target: '', attempts: 0, writes: 0 }
 if (sessions) Object.assign(window, { recovery })
 const sessionAnswer = (pathname: string, query: URLSearchParams) => {
   const catalog = pathname === '/api/v1/executors/executor-sessions/catalog'
@@ -132,6 +135,19 @@ window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     && (pathname.startsWith('/__nessie_locales/') || pathname.startsWith('/admin-assets/'))) return staticFetch(input, init)
   if (params.has('restore') && pathname.startsWith('/api/v1/executors/') && sessionStorage.getItem('hold-dev')) {
     await new Promise<void>(resolve => window.addEventListener('resume-dev', () => resolve(), { once: true }))
+  }
+  if (sessions === 'refresh' && pathname.includes('/t3-sessions')) {
+    const method = init?.method ?? (input instanceof Request ? input.method : 'GET')
+    if (method !== 'GET') refresh.writes++
+    else if (pathname === '/api/v1/executors/dev/machines/t3-sessions'
+      && (new URLSearchParams(search).get('executorId') ?? 'all') === refresh.target) {
+      refresh.attempts++
+      const status = refresh.status
+      refresh.status = 0
+      if (status) return Response.json({ error: {
+        code: status === 403 ? 'FORBIDDEN' : 'UNAVAILABLE', message: 'Session refresh refused',
+      } }, { status })
+    }
   }
   if (machineRead && pathname === '/api/v1/executors/dev/machines') {
     if (machineRead === 'missing') return Response.json({ data: { machines: [] } })
@@ -197,6 +213,14 @@ const entry = new URL(params.get('path') ?? '/dev', window.location.origin)
 const client = createApiClient({ baseUrl: '', token: 'dev-work-fixture' })
 // The lazy sidebar can mount just after Work and otherwise retry its failed read.
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false, retryOnMount: !sessions && !machineRead } } })
+if (sessions === 'refresh') {
+  const failT3Read = (status: 403 | 503, executorId?: string) => {
+    Object.assign(refresh, { status, target: executorId ?? 'all', attempts: 0 })
+    const queryKey = executorKeys.localT3Sessions(readTeamContentContext().generation, executorId)
+    return queries.refetchQueries({ queryKey, exact: true })
+  }
+  Object.assign(window, { failT3Read, t3Refresh: refresh })
+}
 if (params.has('restore')) {
   const cache = bindDevSnapshots(queries, readTeamContentContext())
   cache.activate('fixture')

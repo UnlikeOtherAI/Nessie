@@ -44,7 +44,7 @@
       "Skoðaðu <strong>Needs you</strong> í valmyndinni eða stigið <strong>Needs you</strong> í listanum. Þeir verkmiðar bíða eftir svari sem aðeins þú getur gefið.",
       "Opnaðu línu til að sjá þróun þess verkmiða."
     ],
-    "allSessions": "Fyrir neðan verkmiðalistann sýnir <strong>T3 Sessions</strong> T3 Code-forritunarlotur þínar frá öllum tölvum sem birta þær, með tölvunni, verkefnamerki, stöðulit, fjölda PR og módeltákni í hverri línu. Meðan tölva er ótengd heldur síðasti listinn hennar sér hér. Ef lotulisti hleðst ekki á vefnum skaltu velja Reyna aftur. Lotur sem þegar hafa verið sóttar eru áfram sýnilegar.",
+    "allSessions": "Fyrir neðan verkmiðalistann sýnir <strong>T3 Sessions</strong> T3 Code-forritunarlotur þínar frá öllum tölvum sem birta þær, með tölvunni, verkefnamerki, stöðulit, fjölda PR og módeltákni í hverri línu. Meðan tölva er ótengd heldur síðasti listinn hennar sér hér. Ef lotulisti hleðst ekki á vefnum skaltu velja Reyna aftur. Lotur sem þegar hafa verið sóttar eru áfram sýnilegar. Aðeins er hægt að lesa vistaða lista yfir T3-lotur þar til uppfærsla tekst.",
     "figure": {
       "alt": "Síðan Work í Dev: listi yfir verkmiða með stigi þeirra, umboðsmanninum og lotunum sem vinna að þeim og pull request. Tveir efstu verkmiðarnir eru merktir Needs you.",
       "caption": "Work telur upp verkmiðana sem eru í þróun. Þeir sem þarfnast þín koma fyrst."

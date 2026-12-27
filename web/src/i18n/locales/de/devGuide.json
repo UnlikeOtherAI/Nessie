@@ -44,7 +44,7 @@
       "Sehen Sie im Menü unter <strong>Wartet auf Sie</strong> nach oder in der Liste nach der Phase <strong>Wartet auf Sie</strong>. Diese Tickets warten auf eine Antwort, die nur Sie geben können.",
       "Öffnen Sie eine Zeile, um die Entwicklung dieses Tickets zu sehen."
     ],
-    "allSessions": "Unter der Ticketliste zeigt <strong>T3-Sitzungen</strong> Ihre T3-Code-Sitzungen von jedem Computer, der sie anzeigt, mit Computer, Projektabzeichen, Statusfarbe, PR-Anzahl und Modellsymbol pro Zeile. Ist ein Computer offline, bleibt hier seine letzte Liste stehen. Wenn eine Sitzungsliste im Web nicht geladen wird, wählen Sie „Erneut versuchen“. Bereits geladene Sitzungen bleiben sichtbar.",
+    "allSessions": "Unter der Ticketliste zeigt <strong>T3-Sitzungen</strong> Ihre T3-Code-Sitzungen von jedem Computer, der sie anzeigt, mit Computer, Projektabzeichen, Statusfarbe, PR-Anzahl und Modellsymbol pro Zeile. Ist ein Computer offline, bleibt hier seine letzte Liste stehen. Wenn eine Sitzungsliste im Web nicht geladen wird, wählen Sie „Erneut versuchen“. Bereits geladene Sitzungen bleiben sichtbar. Gespeicherte Listen von T3-Sitzungen sind bis zur nächsten erfolgreichen Aktualisierung schreibgeschützt.",
     "figure": {
       "alt": "Die Seite Arbeit in Dev: eine Liste von Tickets mit ihrer Phase, dem Agenten und den Sitzungen, die daran arbeiten, und ihrem Pull Request. Zwei Tickets oben sind mit Wartet auf Sie markiert.",
       "caption": "Arbeit listet die Tickets in Entwicklung auf. Die, die auf Sie warten, stehen zuerst."

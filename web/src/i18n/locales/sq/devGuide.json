@@ -44,7 +44,7 @@
       "Shikoni <strong>Kanë nevojë për ju</strong> në menu, ose fazën <strong>Kanë nevojë për ju</strong> në listë. Këto bileta presin një përgjigje që vetëm ju mund ta jepni.",
       "Hapni një rresht për të parë zhvillimin e asaj bilete."
     ],
-    "allSessions": "Poshtë listës së biletave, <strong>T3 Sessions</strong> liston seancat tuaja T3 Code nga çdo kompjuter që i shfaq, me kompjuterin, etiketën e projektit, ngjyrën e statusit, numrin e PR-ve dhe ikonën e modelit në çdo rresht. Ndërsa një kompjuter është jashtë linje, lista e fundit e tij mbetet këtu. Nëse një listë sesionesh nuk ngarkohet në ueb, zgjidhni Provo sërish. Sesionet e ngarkuara tashmë mbeten të dukshme.",
+    "allSessions": "Poshtë listës së biletave, <strong>T3 Sessions</strong> liston seancat tuaja T3 Code nga çdo kompjuter që i shfaq, me kompjuterin, etiketën e projektit, ngjyrën e statusit, numrin e PR-ve dhe ikonën e modelit në çdo rresht. Ndërsa një kompjuter është jashtë linje, lista e fundit e tij mbetet këtu. Nëse një listë sesionesh nuk ngarkohet në ueb, zgjidhni Provo sërish. Sesionet e ngarkuara tashmë mbeten të dukshme. Listat e ruajtura të seancave T3 mbeten vetëm për lexim derisa të rifreskohen me sukses.",
     "figure": {
       "alt": "Faqja Puna e Dev: listë biletash me fazën e tyre, agjentin dhe seancat që punojnë me to, dhe pull request-in. Dy bileta në krye janë shënuar me Kanë nevojë për ju.",
       "caption": "Puna rendit biletat në zhvillim. Biletat që kanë nevojë për ju vijnë të parat."

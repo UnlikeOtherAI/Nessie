@@ -44,7 +44,7 @@
       "Look at <strong>Needs you</strong> in the menu, or the <strong>Needs you</strong> stage in the list. Those tickets wait for an answer only you can give.",
       "Open a row to see that ticket's development."
     ],
-    "allSessions": "Below the ticket list, <strong>T3 Sessions</strong> lists your T3 Code sessions from every computer that shows them, with the computer, project badge, status color, PR count and model icon for each row. While a computer is offline, its last list stays here. If a session list fails to load on the web, choose Retry. Sessions that have already loaded stay visible.",
+    "allSessions": "Below the ticket list, <strong>T3 Sessions</strong> lists your T3 Code sessions from every computer that shows them, with the computer, project badge, status color, PR count and model icon for each row. While a computer is offline, its last list stays here. If a session list fails to load on the web, choose Retry. Sessions that have already loaded stay visible. Saved T3 session lists stay read-only until a refresh succeeds.",
     "figure": {
       "alt": "Dev's Work page: a list of tickets with their stage, the agent and sessions working on them, and their pull request. Two tickets at the top are marked Needs you.",
       "caption": "Work lists the tickets being developed. Tickets that need you come first."

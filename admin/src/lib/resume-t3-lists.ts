@@ -24,6 +24,11 @@ const readOnly = (snapshot: Snapshot, online: boolean): Snapshot => ({
   ...snapshot, rows: snapshot.rows.map(row => ({ ...(online ? row : settled(row)), canOrganize: false })),
 })
 
+/** A failed list refresh gives us the same authority as a saved copy. */
+export const displayT3Lists = (lists: T3SessionList[]): T3SessionList[] => lists.map(list => ({
+  ...list, snapshot: list.snapshot && readOnly(list.snapshot, list.available),
+}))
+
 /**
  * The last known sessions stay on screen until the computer reports again, as in T3 Code. Turning the
  * list off, or losing the computer, takes them away at once.

@@ -44,7 +44,7 @@
       "Pogledajte <strong>Trebaju vas</strong> u izborniku ili fazu <strong>Trebaju vas</strong> na popisu. Ti zadaci čekaju odgovor koji samo vi možete dati.",
       "Otvorite redak da vidite razvoj tog zadatka."
     ],
-    "allSessions": "Ispod popisa zadataka, <strong>T3 Sessions</strong> prikazuje vaše sesije T3 Code sa svih računala koja ih prikazuju, s računalom, oznakom projekta, bojom statusa, brojem PR-ova i ikonom modela za svaki redak. Dok je računalo isključeno, njegov zadnji popis ostaje ovdje. Ako se popis sesija ne učita u web-aplikaciji, odaberite „Pokušaj ponovno”. Već učitane sesije ostaju vidljive.",
+    "allSessions": "Ispod popisa zadataka, <strong>T3 Sessions</strong> prikazuje vaše sesije T3 Code sa svih računala koja ih prikazuju, s računalom, oznakom projekta, bojom statusa, brojem PR-ova i ikonom modela za svaki redak. Dok je računalo isključeno, njegov zadnji popis ostaje ovdje. Ako se popis sesija ne učita u web-aplikaciji, odaberite „Pokušaj ponovno”. Već učitane sesije ostaju vidljive. Spremljeni popisi T3 sesija dostupni su samo za čitanje do uspješnog osvježavanja.",
     "figure": {
       "alt": "Stranica Rad u odjeljku Dev: popis zadataka s njihovom fazom, agentom i sesijama koje rade na njima te njihovim pull requestom. Dva zadatka na vrhu označena su s Trebaju vas.",
       "caption": "Stranica Rad navodi zadatke koji se razvijaju. Zadaci koji trebaju vas dolaze prvi."

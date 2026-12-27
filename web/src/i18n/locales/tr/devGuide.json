@@ -44,7 +44,7 @@
       "Menüdeki <strong>Needs you</strong>’ya ya da listedeki <strong>Needs you</strong> aşamasına bakın. Bu görevler yalnızca sizin verebileceğiniz bir yanıtı bekler.",
       "O görevin geliştirmesini görmek için satırı açın."
     ],
-    "allSessions": "Görev listesinin altında <strong>T3 Sessions</strong>, bunları gösteren her bilgisayardaki T3 Code oturumlarınızı listeler; her satırda bilgisayar, proje rozeti, durum rengi, PR sayısı ve model simgesi yer alır. Bir bilgisayar çevrimdışıyken son listesi burada kalır. Web’de bir oturum listesi yüklenemezse Yeniden dene’yi seçin. Yüklenmiş oturumlar görünür kalır.",
+    "allSessions": "Görev listesinin altında <strong>T3 Sessions</strong>, bunları gösteren her bilgisayardaki T3 Code oturumlarınızı listeler; her satırda bilgisayar, proje rozeti, durum rengi, PR sayısı ve model simgesi yer alır. Bir bilgisayar çevrimdışıyken son listesi burada kalır. Web’de bir oturum listesi yüklenemezse Yeniden dene’yi seçin. Yüklenmiş oturumlar görünür kalır. Kaydedilen T3 oturum listeleri, yenileme başarılı olana kadar salt okunur durumda kalır.",
     "figure": {
       "alt": "Dev’in Work sayfası: aşaması, üzerinde çalışan ajan ve oturumlar ve pull request’iyle bir görev listesi. Üstteki iki görev Needs you olarak işaretli.",
       "caption": "Work, geliştirilen görevleri listeler. Sizi bekleyenler önce gelir."

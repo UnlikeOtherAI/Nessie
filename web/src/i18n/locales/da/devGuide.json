@@ -44,7 +44,7 @@
       "Se på <strong>Har brug for dig</strong> i menuen eller stadiet <strong>Har brug for dig</strong> i listen. De tickets venter på et svar, som kun du kan give.",
       "Åbn en række for at se udviklingen af det ticket."
     ],
-    "allSessions": "Under listen viser <strong>T3 Sessions</strong> dine T3 Code-sessioner fra alle computere, der viser dem, med computer, projektmærke, statusfarve, antal PR'er og modelikon for hver række. Mens en computer er offline, bliver dens sidste liste stående her. Hvis en sessionsliste ikke indlæses på nettet, skal du vælge Prøv igen. De sessioner, der allerede er indlæst, forbliver synlige.",
+    "allSessions": "Under listen viser <strong>T3 Sessions</strong> dine T3 Code-sessioner fra alle computere, der viser dem, med computer, projektmærke, statusfarve, antal PR'er og modelikon for hver række. Mens en computer er offline, bliver dens sidste liste stående her. Hvis en sessionsliste ikke indlæses på nettet, skal du vælge Prøv igen. De sessioner, der allerede er indlæst, forbliver synlige. Gemte lister over T3-sessioner er skrivebeskyttede, indtil de er opdateret.",
     "figure": {
       "alt": "Devs side Arbejde: en liste over tickets med deres stadie, agenten og sessionerne, der arbejder på dem, og deres pull request. To tickets øverst er markeret Har brug for dig.",
       "caption": "Arbejde viser de tickets, der er under udvikling. Tickets, der har brug for dig, kommer først."

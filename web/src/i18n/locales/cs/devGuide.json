@@ -44,7 +44,7 @@
       "Podívejte se na <strong>Čeká na vás</strong> v nabídce nebo na fázi <strong>Čeká na vás</strong> v seznamu. Tyto tikety čekají na odpověď, kterou můžete dát jen vy.",
       "Otevřete řádek a uvidíte vývoj daného tiketu."
     ],
-    "allSessions": "Pod seznamem ukazuje část <strong>Relace T3</strong> vaše relace T3 Code ze všech počítačů, které je zobrazují, s počítačem, odznakem projektu, barvou stavu, počtem PR a ikonou modelu u každého řádku. Když je počítač offline, zůstává tady jeho poslední seznam. Pokud se ve webové aplikaci nenačte seznam relací, vyberte Zkusit znovu. Již načtené relace zůstanou viditelné.",
+    "allSessions": "Pod seznamem ukazuje část <strong>Relace T3</strong> vaše relace T3 Code ze všech počítačů, které je zobrazují, s počítačem, odznakem projektu, barvou stavu, počtem PR a ikonou modelu u každého řádku. Když je počítač offline, zůstává tady jeho poslední seznam. Pokud se ve webové aplikaci nenačte seznam relací, vyberte Zkusit znovu. Již načtené relace zůstanou viditelné. Uložené seznamy relací T3 jsou až do úspěšné aktualizace jen pro čtení.",
     "figure": {
       "alt": "Stránka Práce v sekci Vývoj: seznam tiketů s jejich fází, agentem a relacemi, které na nich pracují, a pull requestem. Dva tikety nahoře jsou označené Čeká na vás.",
       "caption": "Práce vypisuje vyvíjené tikety. Ty, které čekají na vás, jsou první."

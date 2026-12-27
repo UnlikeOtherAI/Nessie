@@ -44,7 +44,7 @@
       "Kijk in het menu bij <strong>Needs you</strong>, of naar de fase <strong>Needs you</strong> in de lijst. Die tickets wachten op een antwoord dat alleen jij kunt geven.",
       "Open een rij om de ontwikkeling van dat ticket te zien."
     ],
-    "allSessions": "Onder de ticketlijst toont <strong>T3 Sessions</strong> je T3 Code-sessies van elke computer die ze toont, met per rij de computer, het projectlabel, de statuskleur, het aantal PR’s en het modelpictogram. Zolang een computer offline is, blijft de laatste lijst hier staan. Als een sessielijst op het web niet wordt geladen, kies je Opnieuw proberen. Al geladen sessies blijven zichtbaar.",
+    "allSessions": "Onder de ticketlijst toont <strong>T3 Sessions</strong> je T3 Code-sessies van elke computer die ze toont, met per rij de computer, het projectlabel, de statuskleur, het aantal PR’s en het modelpictogram. Zolang een computer offline is, blijft de laatste lijst hier staan. Als een sessielijst op het web niet wordt geladen, kies je Opnieuw proberen. Al geladen sessies blijven zichtbaar. Opgeslagen lijsten met T3-sessies blijven alleen-lezen totdat het vernieuwen lukt.",
     "figure": {
       "alt": "De pagina Work van Dev: een lijst tickets met hun fase, de agent en sessies die eraan werken en hun pull request. Twee tickets bovenaan zijn gemarkeerd als Needs you.",
       "caption": "Work toont de tickets in ontwikkeling. Die op jou wachten staan eerst."

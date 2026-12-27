@@ -44,7 +44,7 @@
       "Regardez <strong>Vous attend</strong> dans le menu, ou l’étape <strong>Vous attend</strong> dans la liste. Ces tickets attendent une réponse que vous seul pouvez donner.",
       "Ouvrez une ligne pour voir le développement de ce ticket."
     ],
-    "allSessions": "Sous la liste, <strong>Sessions T3</strong> affiche vos sessions T3 Code de chaque ordinateur qui les partage, avec l'ordinateur, le badge de projet, la couleur d'état, le nombre de PR et l'icône du modèle pour chaque ligne. Tant qu'un ordinateur est hors ligne, sa dernière liste reste affichée ici. Si une liste de sessions ne se charge pas sur le Web, choisissez Réessayer. Les sessions déjà chargées restent visibles.",
+    "allSessions": "Sous la liste, <strong>Sessions T3</strong> affiche vos sessions T3 Code de chaque ordinateur qui les partage, avec l'ordinateur, le badge de projet, la couleur d'état, le nombre de PR et l'icône du modèle pour chaque ligne. Tant qu'un ordinateur est hors ligne, sa dernière liste reste affichée ici. Si une liste de sessions ne se charge pas sur le Web, choisissez Réessayer. Les sessions déjà chargées restent visibles. Les listes de sessions T3 enregistrées restent en lecture seule jusqu’à la prochaine actualisation réussie.",
     "figure": {
       "alt": "La page Travail de Dev : une liste de tickets avec leur étape, l’agent et les sessions qui y travaillent, et leur demande de fusion. Deux tickets en haut sont marqués Vous attend.",
       "caption": "Travail liste les tickets en développement. Ceux qui vous attendent viennent en premier."

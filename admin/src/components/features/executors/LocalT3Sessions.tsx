@@ -51,19 +51,19 @@ export const LocalT3Sessions = ({ executorId }: { executorId?: string }) => {
   const { t } = useTranslation('executors')
   const navigate = useOpenRoute()
   const now = useNow(15_000)
-  const { query, update } = useLocalT3Sessions(executorId)
+  const { query, readOnly, update } = useLocalT3Sessions(executorId)
   if (query.isPending) return executorId ? <p role="status">{t('sessions.loading')}</p> : null
-  if (!query.data || (query.isError && !query.data.length)) {
-    return <SessionReadError onRetry={() => void query.refetch()} />
-  }
+  const error = query.isError ? <SessionReadError onRetry={() => void query.refetch()} /> : null
+  if (!query.data?.length) return error
   if (!executorId) {
     const activeLists = query.data.filter(
       list => list.enabled && !list.serviceOnly && list.snapshot?.rows.length,
     )
-    if (!activeLists.length) return null
+    if (!activeLists.length) return error
     const partition = partitionT3Sessions(activeLists, now)
     return (
       <section className="grid min-w-0 gap-2" data-nessie-private="t3-sessions">
+        {error}
         <T3PartitionedSessionList
           partition={partition}
           now={now}
@@ -75,10 +75,11 @@ export const LocalT3Sessions = ({ executorId }: { executorId?: string }) => {
   }
   return query.data.map(list => (
     <section className="grid min-w-0 gap-2" key={list.executorId} data-nessie-private="t3-sessions">
+      {error}
       <Switch
         label={t('localT3.show')}
         checked={update.isPending ? update.variables : list.enabled}
-        disabled={update.isPending || (list.serviceOnly && !list.enabled)}
+        disabled={readOnly || update.isPending || (list.serviceOnly && !list.enabled)}
         onChange={enabled => update.mutate(enabled)}
         rowContent={
           <span className="grid gap-1">
@@ -89,6 +90,7 @@ export const LocalT3Sessions = ({ executorId }: { executorId?: string }) => {
       />
       {update.isError ? <p role="alert">{t('localT3.error')}</p> : null}
       {list.enabled && !list.serviceOnly && !(update.isPending && !update.variables)
+        && (!query.isError || list.snapshot?.rows.length)
         ? <SessionRows list={list} now={now} /> : null}
     </section>
   ))

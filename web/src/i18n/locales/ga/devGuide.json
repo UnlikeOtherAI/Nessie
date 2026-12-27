@@ -44,7 +44,7 @@
       "Féach ar <strong>Needs you</strong> sa roghchlár, nó ar an gcéim <strong>Needs you</strong> sa liosta. Tá na ticéid sin ag fanacht le freagra nach féidir ach leatsa a thabhairt.",
       "Oscail sraith chun forbairt an ticéid sin a fheiceáil."
     ],
-    "allSessions": "Faoin liosta ticéad, taispeánann <strong>T3 Sessions</strong> do sheisiúin T3 Code ó gach ríomhaire a thaispeánann iad, leis an ríomhaire, badóg an tionscadail, dath na stádais, líon na PR agus deilbhín an mhodheil do gach sraith. Fad a bhíonn ríomhaire as líne, fanann a liosta deiridh anseo. Mura lódálann liosta seisiún ar an ngréasán, roghnaigh Bain triail eile as. Fanann na seisiúin atá lódáilte cheana le feiceáil.",
+    "allSessions": "Faoin liosta ticéad, taispeánann <strong>T3 Sessions</strong> do sheisiúin T3 Code ó gach ríomhaire a thaispeánann iad, leis an ríomhaire, badóg an tionscadail, dath na stádais, líon na PR agus deilbhín an mhodheil do gach sraith. Fad a bhíonn ríomhaire as líne, fanann a liosta deiridh anseo. Mura lódálann liosta seisiún ar an ngréasán, roghnaigh Bain triail eile as. Fanann na seisiúin atá lódáilte cheana le feiceáil. Ní féidir ach liostaí sábháilte seisiún T3 a léamh go dtí go n-éireoidh leis an athnuachan.",
     "figure": {
       "alt": "Leathanach Work i Dev: liosta ticéad lena gcéim, an gníomhaire agus na seisiúin atá ag obair orthu, agus a n-iarratas tarraingthe. Tá dhá thicéad ag an mbarr marcáilte Needs you.",
       "caption": "Liostaíonn Work na ticéid atá á bhforbairt. Tagann na cinn atá ag fanacht leat ar dtús."

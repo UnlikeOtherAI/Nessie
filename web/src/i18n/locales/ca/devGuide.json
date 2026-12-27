@@ -44,7 +44,7 @@
       "Mira <strong>Needs you</strong> al menú, o la fase <strong>Needs you</strong> a la llista. Aquests tiquets esperen una resposta que només tu pots donar.",
       "Obre una fila per veure el desenvolupament d’aquell tiquet."
     ],
-    "allSessions": "Sota la llista de tiquets, <strong>T3 Sessions</strong> mostra les teves sessions de T3 Code de cada ordinador que les mostra, amb l’ordinador, l’etiqueta del projecte, el color d’estat, el nombre de PR i la icona del model a cada fila. Mentre un ordinador està fora de línia, la seva última llista es manté aquí. Si una llista de sessions no es carrega al web, trieu «Torna-ho a provar». Les sessions ja carregades continuen visibles.",
+    "allSessions": "Sota la llista de tiquets, <strong>T3 Sessions</strong> mostra les teves sessions de T3 Code de cada ordinador que les mostra, amb l’ordinador, l’etiqueta del projecte, el color d’estat, el nombre de PR i la icona del model a cada fila. Mentre un ordinador està fora de línia, la seva última llista es manté aquí. Si una llista de sessions no es carrega al web, trieu «Torna-ho a provar». Les sessions ja carregades continuen visibles. Les llistes de sessions de T3 desades són de només lectura fins que s’actualitzen correctament.",
     "figure": {
       "alt": "La pàgina Work de Dev: una llista de tiquets amb la fase, l’agent i les sessions que hi treballen i la pull request. Dos tiquets de dalt estan marcats com a Needs you.",
       "caption": "Work llista els tiquets en desenvolupament. Els que t’esperen van primer."
