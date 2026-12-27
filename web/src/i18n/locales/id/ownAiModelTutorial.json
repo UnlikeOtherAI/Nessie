@@ -39,7 +39,7 @@
   "talk": {
     "title": "4. Bicara dengan agen",
     "steps": [
-      "Tekan <strong>Buka percakapan</strong> di halaman agen. Titik hijau di samping nama agen di bagian atas bertuliskan <strong>Model lokal daring</strong> saat Anda mengarahkan kursor ke sana.",
+      "Tekan <strong>Buka percakapan</strong> di halaman agen. Titik hijau di samping nama agen di bagian atas bertuliskan <strong>Model lokal daring</strong> saat Anda mengarahkan kursor ke sana. Di aplikasi seluler, titik pada gambar agen menunjukkan status model lokal. Hijau berarti model terhubung, merah berarti tidak terhubung, dan abu-abu berarti statusnya belum diketahui.",
       "Ketik “Tulis baris pendek papan tulis untuk kue wortel hari ini, £3 per potong.” dan kirim. Agen menjawab. Jawaban pertama bisa lebih lama karena model sedang dimuat."
     ]
   },

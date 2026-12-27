@@ -65,7 +65,7 @@ internal fun <T> ClientsRead(
     content: @Composable (T) -> Unit,
 ) {
     if (read.failed) NessieErrorState(failure, onRetry = actions::refresh)
-    if (read.loading) NessieSpinner(label = session.copy("Loading…"))
+    if (read.initialLoading) NessieSpinner(label = session.copy("Loading…"))
     read.value?.let { content(it) }
 }
 

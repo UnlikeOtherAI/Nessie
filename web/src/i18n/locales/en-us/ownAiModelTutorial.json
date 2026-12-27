@@ -39,7 +39,7 @@
   "talk": {
     "title": "4. Talk to the agent",
     "steps": [
-      "Press <strong>Open conversation</strong> on the agent’s page. A green dot beside the agent’s name at the top says <strong>Local model online</strong> when you point at it.",
+      "Press <strong>Open conversation</strong> on the agent’s page. On the web, the green dot beside the agent’s name says <strong>Local model online</strong> when you point at it. In the mobile app, look for a dot on the agent’s picture. Green means the local model is online, red means it’s offline, and gray means its status is unknown.",
       "Type “Write a short chalkboard line for today’s carrot cake, £3 a slice.” and send it. The agent answers. The first answer can take longer while the model loads."
     ]
   },

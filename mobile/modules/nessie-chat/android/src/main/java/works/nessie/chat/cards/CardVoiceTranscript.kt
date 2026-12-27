@@ -34,7 +34,7 @@ internal fun CardVoiceTranscript(card: ConversationCard, attachment: String, par
         }
         val text = read.value
         if (text == null) {
-            if (read.loading) NessieSpinner(label = t("Loading…"))
+            if (read.initialLoading) NessieSpinner(label = t("Loading…"))
         } else {
             SelectionContainer {
                 NessieText(text.take(TRANSCRIPT_LIMIT), Modifier.padding(horizontal = NessieSpace.s16))

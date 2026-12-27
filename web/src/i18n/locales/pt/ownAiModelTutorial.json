@@ -39,7 +39,7 @@
   "talk": {
     "title": "4. Falar com o agente",
     "steps": [
-      "Carregue em <strong>Abrir conversa</strong> na página do agente. Um ponto verde ao lado do nome do agente, no topo, diz <strong>Modelo local online</strong> quando passa o cursor por cima.",
+      "Carregue em <strong>Abrir conversa</strong> na página do agente. Um ponto verde ao lado do nome do agente, no topo, diz <strong>Modelo local online</strong> quando passa o cursor por cima. Na aplicação móvel, o ponto na imagem do agente indica o estado do modelo local. Verde significa que está online, vermelho que está offline e cinzento que o estado é desconhecido.",
       "Escreva “Escreva uma frase curta para o quadro sobre o bolo de cenoura de hoje, £3 a fatia.” e envie. O agente responde. A primeira resposta pode demorar mais enquanto o modelo carrega."
     ]
   },

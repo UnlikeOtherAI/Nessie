@@ -52,7 +52,7 @@ internal fun FormSubmissions(session: PageSession, path: String, form: JSONObjec
     ClientMarketingField(label("search"), search, { search = it.take(200) })
     PageButton(label("search")) { query = search.trim(); selected = null }
     if (read.failed) NessieErrorState(failure, onRetry = actions::refresh)
-    if (read.loading) NessieSpinner(label = session.copy("Loading…"))
+    if (read.initialLoading) NessieSpinner(label = session.copy("Loading…"))
     if (read.accessLost) {
         LaunchedEffect(base) {
             previous = emptyList()

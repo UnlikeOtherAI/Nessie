@@ -39,7 +39,7 @@
   "talk": {
     "title": "4. Ajanla konuşun",
     "steps": [
-      "Ajanın sayfasında <strong>Sohbeti aç</strong> düğmesine basın. Üstte ajanın adının yanındaki yeşil nokta, üzerine geldiğinizde <strong>Yerel model çevrimiçi</strong> yazar.",
+      "Ajanın sayfasında <strong>Sohbeti aç</strong> düğmesine basın. Üstte ajanın adının yanındaki yeşil nokta, üzerine geldiğinizde <strong>Yerel model çevrimiçi</strong> yazar. Mobil uygulamada ajanın resmindeki nokta yerel modelin durumunu gösterir. Yeşil çevrimiçi, kırmızı çevrimdışı, gri ise durumun bilinmediği anlamına gelir.",
       "“Bugünkü havuçlu kek için kısa bir kara tahta cümlesi yazın: dilimi £3.” yazıp gönderin. Ajan yanıtlar. Model yüklenirken ilk yanıt daha uzun sürebilir."
     ]
   },

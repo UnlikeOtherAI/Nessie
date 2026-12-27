@@ -23,7 +23,7 @@ public final class NessieKelpieIOSHost {
                 forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
             ) { [weak self] _ in
                 Task { @MainActor in self?.controller?.suspendForMemoryPressure() }
-            },
+            }
         ]
     }
 

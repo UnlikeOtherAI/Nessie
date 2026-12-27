@@ -4,7 +4,10 @@ import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -108,7 +111,10 @@ internal fun TranscriptAvatar(
     val paths = if (isAgent) agentPicturePaths(identity, session.route.user) else personPicturePaths(identity, userId)
     key(paths, cache) {
         val picture = rememberPersonPicture(cache, paths)
+        val status = LocalAgentAvailability.current?.takeIf { isAgent && identity?.id == it.agent }
         NessieAvatar(label, image = menuPicture(picture), icon = if (isAgent) NessieIconName.Bot else null,
+            modifier = if (status == null) Modifier else Modifier.semantics { stateDescription = status.label },
+            presence = status?.presence,
             shape = if (isAgent) NessieAvatarShape.Tile else NessieAvatarShape.Circle, size = size)
     }
 }

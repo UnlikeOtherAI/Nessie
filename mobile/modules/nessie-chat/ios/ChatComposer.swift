@@ -74,19 +74,23 @@ extension EnvironmentValues {
 }
 
 /// Resolve the room and its posting rights together, before the first message read.
-@MainActor struct ChatThreadAccess<Content: View>: View {
+@MainActor struct ChatThreadAccess<Preview: View, Content: View>: View {
   @ObservedObject var api: ChatAPI
   let channel: ChatValue
   let thread: String
+  @ViewBuilder let preview: () -> Preview
   @ViewBuilder let content: (ChatTicketWorkGate?) -> Content
   @Environment(\.scenePhase) private var scenePhase
   @State private var gate: ChatTicketWorkGate?
 
-  private var scope: [String] { [api.generation, api.owner, channel.id, thread] }
+  // Renew the transport on Back without tearing down a verified view of the same room.
+  private var scope: [String] { [api.generation, api.cacheScope, channel.id, thread] }
   @State private var checked: [String] = []
   @State private var failed = false
   @State private var denied = false
   @State private var retry = UUID()
+
+  private var route: String { "/api/v1/tasks/threads/" + thread + "/ticket-work?channelId=" + channel.id }
 
   private var mayBeWorkThread: Bool { !thread.isEmpty && thread != channel["defaultThreadId"].text }
 
@@ -95,7 +99,13 @@ extension EnvironmentValues {
       if !mayBeWorkThread {
         content(nil)
       } else if checked != scope {
-        NessieSpinner(L("Loading…"))
+        // Only an explicitly verified ordinary thread can preview the same session's messages.
+        // No composer, stream, acknowledgement or ticket actions before the live check.
+        if api.sessionValue(route) == .null {
+          preview().disabled(true).allowsHitTesting(false)
+        } else {
+          NessieSpinner(L("Loading…"))
+        }
       } else if denied {
         NessieNotice(L("Conversation unavailable"))
       } else if failed {
@@ -104,7 +114,7 @@ extension EnvironmentValues {
         content(gate)
       }
     }
-    .task(id: scope + [retry.uuidString, scenePhase == .active ? "active" : "inactive"]) {
+    .task(id: scope + [api.owner, retry.uuidString, scenePhase == .active ? "active" : "inactive"]) {
       await readGate()
     }
   }
@@ -120,7 +130,7 @@ extension EnvironmentValues {
     }
     guard scenePhase == .active else { return }
     do {
-      let value = try await api.get("/api/v1/tasks/threads/" + thread + "/ticket-work?channelId=" + channel.id)
+      let value = try await api.get(route)
       guard !Task.isCancelled, api.isActive else { return }
       gate = ChatTicketWorkGate(value)
       checked = scope
@@ -131,7 +141,7 @@ extension EnvironmentValues {
       checked = scope
       gate = nil
       let status = (error as? ChatFailure)?.status
-      denied = status == 403 || status == 404
+      denied = status == 403 || status == 404 || status == 410
       failed = !denied
     }
   }
