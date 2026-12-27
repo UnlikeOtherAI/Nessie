@@ -43,6 +43,11 @@ const record = (value: unknown): Record<string, unknown> | null =>
 const matchesValue = (value: unknown, condition: unknown): boolean => {
   const filter = record(condition)
   if (!filter) return value === condition
+  if (Object.hasOwn(filter, 'path')) {
+    assert.deepEqual(Object.keys(filter).sort(), ['equals', 'path'])
+    assert.deepEqual(filter.path, ['templateId'])
+    return record(value)?.templateId === filter.equals
+  }
   if (Object.hasOwn(filter, 'is')) {
     assert.deepEqual(Object.keys(filter), ['is'])
     return filter.is === null ? value === null : matchesVisibilityWhere(value, filter.is)

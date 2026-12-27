@@ -607,7 +607,7 @@
       "<strong>Muuda</strong> muudab malli. See salvestub, kui kirjutad. <strong>Arhiveeri</strong> eemaldab malli kasutusest. Kui kuvatakse uuem versioon, vaata see enne muutmise jätkamist üle. Saate sammu korrata ja iga korduse eraldi tehtuks märkida.",
       "<strong>Korda ajastatult</strong> käivitab malli iga nii mitme tunni järel. Vali <strong>Kanal</strong> ja <strong>Iga (tundides)</strong>, seejärel vajuta <strong>Loo ajastus</strong>. Seda saavad teha organisatsiooni omanikud ja administraatorid. Kontrolli valitud kanalit. 90-minutilise intervalli jaoks sisesta 1,5 tundi.",
       "Jagatud malle saavad hallata ainult organisatsiooni omanikud ja administraatorid. Sinu privaatsed mallid on sinu muuta.",
-      "Agent võib pakkuda jagatud malli. See näitab <strong>agendi pakutud</strong> ja <strong>ootab kinnitust</strong>, kuni administraator vastab vestluse kaardile. Mall, mille ta pakub sinu privaatseks tööks, on kohe kasutatav."
+      "Agent võib pakkuda jagatud malli. See näitab <strong>agendi pakutud</strong> ja <strong>ootab kinnitust</strong>, kuni administraator vastab vestluse kaardile. Mall, mille ta pakub sinu privaatseks tööks, on kohe kasutatav. Mustandi muutmisel või arhiveerimisel kaob eelmise ülevaatuse olek."
     ]
   },
   "phoneApps": {

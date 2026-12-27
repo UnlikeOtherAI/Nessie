@@ -35,9 +35,14 @@ export const canChangeTodo = (
   isOrganizationAdmin || Boolean(currentUserId && (hasPersonalAgentTodoScope(agent)
     || todo.createdByUserId === currentUserId || agent.ownerUserId === currentUserId))
 
-export const proposalFor = (requests: ApprovalRequest[] | undefined, templateId: string): ApprovalRequest | undefined =>
-  requests?.find((approval) => approval.action === 'agent.todo_template.publish'
-    && approval.context?.templateId === templateId)
+export const proposalFor = (
+  requests: ApprovalRequest[] | undefined, template: AgentTodoTemplateRecord,
+): ApprovalRequest | undefined => {
+  if (template.status !== 'draft' || template.authorType !== 'agent') return undefined
+  return requests?.find(approval => approval.action === 'agent.todo_template.publish'
+    && approval.agentId === template.agentId && approval.context?.templateId === template.id
+    && approval.context.version === template.version)
+}
 
 export function todoFromTemplate(
   agentId: string, source: AgentTodoTemplateRecord | undefined,

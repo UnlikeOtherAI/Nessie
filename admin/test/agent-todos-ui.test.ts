@@ -22,7 +22,7 @@ import {
 
 import { AgentTodosSetting } from '../src/components/features/agents/page/AgentConfigFields.js'
 import { TodoInstanceCard, canChangeTodo } from '../src/components/features/agents/todos/TodoInstanceCard.js'
-import { todoCanStart, todoChannels } from '../src/components/features/agents/todos/todo-detail.js'
+import { proposalFor, todoCanStart, todoChannels } from '../src/components/features/agents/todos/todo-detail.js'
 import { TodoTemplateCard } from '../src/components/features/agents/todos/TodoTemplateCard.js'
 import { TodoItemEditor } from '../src/components/features/agents/todos/TodoItemEditor.js'
 import { agentTodoKeys } from '../src/facades/agent-todos/keys.js'
@@ -381,6 +381,8 @@ test('agent proposals show their review state and never a second decision', () =
   const proposal = {
     action: 'agent.todo_template.publish',
     agentId,
+    organizationId, teamId: null, projectId: null, taskId: null, channelId: null, runId: null,
+    agentAccessCredentialId: null, requiredApproverRole: 'admin', toolName: null,
     context: { templateId, version: 1 },
     createdAt: timestamp,
     expiresAt: timestamp,
@@ -390,9 +392,19 @@ test('agent proposals show their review state and never a second decision', () =
     resolution: null,
     resolutionNote: null,
     resolverId: null,
+    resolvedAt: null,
+    updatedAt: timestamp,
     status: 'pending',
   }
   const proposedTemplate = { ...template, authorType: 'agent' as const, status: 'draft' as const }
+  assert.equal(proposalFor([proposal], proposedTemplate), proposal)
+  assert.equal(proposalFor([{ ...proposal, agentId: null }], proposedTemplate), undefined)
+  assert.equal(proposalFor([proposal], { ...proposedTemplate, version: 2 }), undefined)
+  assert.equal(proposalFor([proposal], { ...proposedTemplate, status: 'archived' }), undefined)
+  assert.equal(proposalFor([proposal], { ...proposedTemplate, authorType: 'user' }), undefined)
+  const rejected = { ...proposal, status: 'rejected' }
+  assert.equal(proposalFor([rejected], proposedTemplate), rejected)
+  assert.equal(proposalFor([rejected], { ...proposedTemplate, status: 'active' }), undefined)
   const owner = renderToStaticMarkup(createElement(TodoTemplateCard, {
     canManageTemplates: true, canSchedule: false, agent, channels: [],
     onArchive: () => undefined,

@@ -607,7 +607,7 @@
       "<strong>Redigera</strong> ändrar mallen. Den sparas medan du skriver. <strong>Arkivera</strong> tar ur bruk den. Om en nyare version visas bör du granska den innan du fortsätter att redigera. Du kan upprepa ett steg och bocka av varje upprepning för sig.",
       "<strong>Upprepa enligt schema</strong> kör den var tredje timme eller med annat antal timmar. Välj <strong>Kanal</strong> och <strong>Var (timme)</strong>, och tryck sedan på <strong>Skapa schema</strong>. Ägare och administratörer för organisationen kan göra detta. Kontrollera den valda kanalen. Ange 1,5 timmar för ett intervall på 90 minuter.",
       "Bara ägare och administratörer för organisationen kan hantera delade mallar. Dina privata mallar är dina att ändra.",
-      "En agent kan föreslå en delad mall. Den visar <strong>föreslagen av agenten</strong> och <strong>väntar på godkännande</strong> tills en administratör svarar på kortet i konversationen. En mall som den föreslår för ditt privata arbete kan du använda direkt."
+      "En agent kan föreslå en delad mall. Den visar <strong>föreslagen av agenten</strong> och <strong>väntar på godkännande</strong> tills en administratör svarar på kortet i konversationen. En mall som den föreslår för ditt privata arbete kan du använda direkt. När du redigerar eller arkiverar utkastet försvinner statusen för den tidigare granskningen."
     ]
   },
   "phoneApps": {

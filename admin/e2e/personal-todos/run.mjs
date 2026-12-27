@@ -6,6 +6,7 @@ import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { checkRepeatedStep } from './repeated-steps.mjs'
 import { checkTodoRun } from './run-channels.mjs'
+import { checkProposalReview } from './proposal-review.mjs'
 
 const output = process.env.PERSONAL_TODOS_EVIDENCE
   ?? '/Volumes/External/Projects/nessie-evidence/todos-table'
@@ -252,6 +253,7 @@ try {
     await waitForTable(page, agents)
     await checkTodoRun(page, `${ADMIN_URL}/admin/agents/${agentId}`, key => text(agents, `todos.instances.${key}`),
       text(common, 'retry'), checkNoHorizontalOverflow)
+    await checkProposalReview(page, ADMIN_URL, agentId, key => text(agents, `todos.templates.${key}`))
     assert.deepEqual(errors, [], `to-do run page errors at ${viewport.name}`)
     await page.close()
   }
