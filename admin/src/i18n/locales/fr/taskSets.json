@@ -136,6 +136,13 @@
     "chooseConversation": "Choisissez une conversation",
     "noEligibleConversation": "Cet agent ne fait partie d’aucune de vos conversations. Ajoutez-le à l’une d’elles, ou choisissez un autre agent.",
     "receiverInstructions": "Instructions du récepteur",
+    "nameRequired": "Donnez un nom au traitement par lots.",
+    "objectiveRequired": "Décrivez ce que le traitement par lots doit faire.",
+    "processorRequired": "Choisissez un modèle de processeur.",
+    "receiverInstructionsRequired": "Indiquez au destinataire ce qu’il doit faire des résultats.",
+    "folderRequired": "Choisissez un dossier de sortie.",
+    "integerRange": "Saisissez un nombre entier entre 1 et {{max}}.",
+    "tooLong": "Utilisez au maximum {{max}} caractères.",
     "checkField": "Vérifiez ce champ.",
     "creating": "Création…"
   },

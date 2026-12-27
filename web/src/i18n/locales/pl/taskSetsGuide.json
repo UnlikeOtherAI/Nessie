@@ -26,7 +26,7 @@
     "title": "Utwórz zadanie wsadowe",
     "steps": [
       "Wybierz <strong>Nowe zadanie wsadowe</strong>.",
-      "Podaj <strong>Nazwę</strong> i <strong>Cel</strong>.",
+      "Podaj <strong>Nazwę</strong> i <strong>Cel</strong>. Oba pola są wymagane. Musisz też wybrać model przetwarzający.",
       "W sekcji <strong>Wspólne instrukcje</strong> napisz, co zrobić z każdą pozycją, jak ma wyglądać wynik i jak zapisać, że niczego nie znaleziono.",
       "Wybierz przetwarzającego, wejście, wyjście i, jeśli chcesz, agenta, który przejmie wyniki później.",
       "Wybierz <strong>Utwórz zadanie wsadowe</strong>. Zostaje zapisane jako <strong>Szkic</strong>; nic nie rusza, dopóki go nie uruchomisz."

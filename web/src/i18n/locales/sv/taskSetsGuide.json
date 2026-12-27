@@ -26,7 +26,7 @@
     "title": "Skapa ett batchjobb",
     "steps": [
       "Välj <strong>Ny batchjobb</strong>.",
-      "Ge den ett <strong>Namn</strong> och ett <strong>Mål</strong>.",
+      "Ge den ett <strong>Namn</strong> och ett <strong>Mål</strong>. Båda fälten är obligatoriska. Du måste också välja en bearbetningsmodell.",
       "Under <strong>Gemensamma instruktioner</strong>, skriv vad som ska göras med varje objekt, hur resultatet ska se ut och hur man noterar att inget hittades.",
       "Välj bearbetaren, indata, utdata och, om du vill, en agent som tar över efteråt.",
       "Välj <strong>Skapa batchjobb</strong>. Det sparas som ett <strong>Utkast</strong>; inget körs förrän du startar det."

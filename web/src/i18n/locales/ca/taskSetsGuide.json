@@ -26,7 +26,7 @@
     "title": "Crea una tasca per lots",
     "steps": [
       "Tria <strong>Nova tasca per lots</strong>.",
-      "Posa-li un <strong>Nom</strong> i un <strong>Objectiu</strong>.",
+      "Posa-li un <strong>Nom</strong> i un <strong>Objectiu</strong>. Tots dos camps són obligatoris. També has de triar un model de processament.",
       "A <strong>Instruccions compartides</strong>, explica què cal fer amb cada element, com ha de ser el resultat i com s’ha de registrar que no s’ha trobat res.",
       "Tria el processador, l’entrada, la sortida i, si vols, un agent que s’hi faci càrrec després.",
       "Tria <strong>Crea la tasca per lots</strong>. Es desa com a <strong>Esborrany</strong>; no s'executa res fins que la iniciïs."

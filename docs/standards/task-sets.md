@@ -12,6 +12,11 @@ field mappings when typing rests — sending only what differs, and a set or
 item that does not validate is held with its rules on their fields; creating
 a set or adding an item keeps its button.
 
+The web form maps local validation issues to the control that can correct them.
+The processor picker represents both provider and model, so it has one message.
+The receiver conversation and instructions each have their own. A failed create
+keeps the draft and clears each corrected field's message without another submit.
+
 ## Execution contract
 
 One set processes one item at a time, in its persisted sequence. Dependencies

@@ -26,7 +26,7 @@
     "title": "Opret et batchjob",
     "steps": [
       "Vælg <strong>Nyt batchjob</strong>.",
-      "Giv det et <strong>Navn</strong> og et <strong>Formål</strong>.",
+      "Giv det et <strong>Navn</strong> og et <strong>Formål</strong>. Begge felter er obligatoriske. Du skal også vælge en model til behandlingen.",
       "Under <strong>Fælles instruktioner</strong> skriver du, hvad der skal gøres med hver post, hvordan resultatet skal se ud, og hvordan man noterer, at intet blev fundet.",
       "Vælg processoren, input, output og, hvis du vil, en agent, der overtager bagefter.",
       "Vælg <strong>Opret batchjob</strong>. Det gemmes som en <strong>Kladde</strong>; intet kører, før du starter det."

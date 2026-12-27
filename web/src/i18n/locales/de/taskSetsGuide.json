@@ -26,7 +26,7 @@
     "title": "Stapelauftrag anlegen",
     "steps": [
       "Wählen Sie <strong>Neuer Stapelauftrag</strong>.",
-      "Geben Sie ihm einen <strong>Namen</strong> und ein <strong>Ziel</strong>.",
+      "Geben Sie ihm einen <strong>Namen</strong> und ein <strong>Ziel</strong>. Beide Felder sind Pflichtfelder. Wählen Sie auch ein Prozessormodell aus.",
       "Beschreiben Sie unter <strong>Gemeinsame Anweisungen</strong>, was mit jedem Artikel geschehen soll, wie das Ergebnis aussehen soll und wie festgehalten wird, dass nichts gefunden wurde.",
       "Wählen Sie den Prozessor, die Eingabe, die Ausgabe und, falls gewünscht, einen Agenten, der danach übernimmt.",
       "Wählen Sie <strong>Stapelauftrag erstellen</strong>. Er wird als <strong>Entwurf</strong> gespeichert; nichts läuft, bis Sie ihn starten."

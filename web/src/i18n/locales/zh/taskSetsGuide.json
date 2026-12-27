@@ -26,7 +26,7 @@
     "title": "创建批处理任务",
     "steps": [
       "选择<strong>新建批处理任务</strong>。",
-      "填写<strong>名称</strong>和<strong>目标</strong>。",
+      "填写<strong>名称</strong>和<strong>目标</strong>。这两项均为必填项，还需选择处理器模型。",
       "在<strong>共享说明</strong>下，写明对每一项要做什么、结果应呈现什么样子，以及在未找到任何内容时如何记录。",
       "选择处理器、输入、输出，如果需要，还可以选择完成后接手的智能体。",
       "选择<strong>创建批处理任务</strong>。它会保存为<strong>草稿</strong>；在你开始之前，不会运行任何内容。"

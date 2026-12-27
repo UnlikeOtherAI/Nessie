@@ -26,7 +26,7 @@
     "title": "Pravljenje serijskog posla",
     "steps": [
       "Izaberite <strong>Novi serijski posao</strong>.",
-      "Dajte mu <strong>Naziv</strong> i <strong>Cilj</strong>.",
+      "Dajte mu <strong>Naziv</strong> i <strong>Cilj</strong>. Oba polja su obavezna. Morate izabrati i model za obradu.",
       "Pod <strong>Zajednička uputstva</strong>, navedite šta treba uraditi sa svakom stavkom, kako rezultat treba da izgleda i kako zabeležiti da ništa nije pronađeno.",
       "Izaberite obrađivača, ulaz, izlaz i, ako želite, agenta koji će preuzeti posao posle.",
       "Izaberite <strong>Napravi serijski posao</strong>. Posao se čuva kao <strong>Nacrt</strong>. Ništa se ne pokreće dok ga ne pokrenete."

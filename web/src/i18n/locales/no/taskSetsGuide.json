@@ -26,7 +26,7 @@
     "title": "Opprett en batchjobb",
     "steps": [
       "Velg <strong>Ny batchjobb</strong>.",
-      "Gi det et <strong>Navn</strong> og et <strong>Mål</strong>.",
+      "Gi det et <strong>Navn</strong> og et <strong>Mål</strong>. Begge feltene er obligatoriske. Du må også velge en behandlermodell.",
       "Under <strong>Felles instruksjoner</strong> skriver du hva som skal gjøres med hver post, hvordan resultatet skal se ut, og hvordan det skal noteres at ingenting ble funnet.",
       "Velg behandleren, inndataen, utdataen og, hvis du vil, en agent som overtar etterpå.",
       "Velg <strong>Opprett batchjobb</strong>. Den lagres som et <strong>Utkast</strong>; ingenting kjører før du starter den."

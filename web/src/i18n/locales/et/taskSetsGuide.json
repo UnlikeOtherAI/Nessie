@@ -26,7 +26,7 @@
     "title": "Loo partiitöö",
     "steps": [
       "Vali <strong>Uus partiitöö</strong>.",
-      "Anna sellele <strong>Nimi</strong> ja <strong>Eesmärk</strong>.",
+      "Anna sellele <strong>Nimi</strong> ja <strong>Eesmärk</strong>. Mõlemad väljad on kohustuslikud. Vali ka töötlejamudel.",
       "Jaotises <strong>Ühised juhised</strong> kirjelda, mida iga kirjega teha, milline tulemus peab välja nägema ja kuidas märkida, et midagi ei leitud.",
       "Vali töötleja, sisend, väljund ja soovi korral agent, kes võtab tööd hiljem üle.",
       "Vali <strong>Loo partiitöö</strong>. See salvestatakse <strong>Mustandina</strong>; midagi ei käivitu enne, kui sa selle alustad."
