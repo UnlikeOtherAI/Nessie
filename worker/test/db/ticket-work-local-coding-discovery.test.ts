@@ -12,7 +12,7 @@ import { loadRunContext } from '../../src/run/execute/run-context.js'
 import type { ExecutionDependencies } from '../../src/run/execute/types.js'
 import { createRunToolCatalog } from '../../src/run/tool-catalog-adapter.js'
 import { bridgeReport } from '../../../packages/team-admin/test/standing-policy-binding-fixture.js'
-import { createCodingHarness, type CodingHarness } from '../../../executor/test/coding-session-harness.js'
+import { createCodingHarness, SCRIPTED_AGENT, type CodingHarness } from '../../../executor/test/coding-session-harness.js'
 import { CODING_SESSIONS_CONFIG_DIGEST_ENV } from '../../../executor/src/coding-session/config.js'
 import { acceptSessionPairingSource } from '../../../executor/src/coding-session/session-authority.js'
 import { createCodingSessionsDaemon } from '../../../executor/src/coding-sessions-daemon.js'
@@ -30,11 +30,15 @@ for (const history of ['originless', 'policy-only'] as const) runDatabaseTest(
   let harness: CodingHarness | undefined
   let daemon: ReturnType<typeof startStandInDaemon> | undefined
   try {
-    harness = await createCodingHarness({ reviewedDigest: true, codingSessions: { ticketQuestions: true } })
+    const model = 'claude-sonnet-4-6'
+    harness = await createCodingHarness({ reviewedDigest: true, codingSessions: {
+      ticketQuestions: true, agents: { claude: { command: [process.execPath, SCRIPTED_AGENT], models: [model] } },
+    } })
     const pairingSource = { kind: 'unbound_local' as const, executorId,
       acceptedPairing: { kind: 'code' as const, id: randomUUID() }, machinePublicKeyDigest: 'a'.repeat(64) }
     await acceptSessionPairingSource(dirname(harness.configPath), pairingSource)
     const facts: ExecutorCodingSessionsFacts = { agents: ['claude'], allowedToolCount: 0, rootNames: ['work'], serverName: 'coding-sessions',
+      models: { claude: [model] }, efforts: { claude: [] },
       environmentNames: [], permissionMode: { claude: 'default' }, ticketQuestions: true, existingSessions: true,
       configDigest: harness.server.env![CODING_SESSIONS_CONFIG_DIGEST_ENV]! }
     const codingBridge = createCodingSessionsDaemon({ executorId, commandRules: newLocalCommandPolicy,
@@ -92,7 +96,7 @@ for (const history of ['originless', 'policy-only'] as const) runDatabaseTest(
     daemon = startStandInDaemon(prisma, { codingBridge, executorId, sessions: harness.manager })
     const role = history === 'originless' ? 'reviewer' : 'implementer'
     const start = (requestedRole: 'implementer' | 'reviewer' = role) => tools.dispatch('coding_session_start',
-      { agent: 'claude', model: 'claude-sonnet-4-6', role: requestedRole, root: 'work', task: 'Read the ticket.' },
+      { agent: 'claude', ...(requestedRole === 'implementer' ? { model } : {}), role: requestedRole, root: 'work', task: 'Read the ticket.' },
       randomUUID())
     const started = await start()
     assert.equal(started.success, true, started.output)
