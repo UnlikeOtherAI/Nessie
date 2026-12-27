@@ -87,7 +87,7 @@
       "title": "Schimbați cine se află într-un spațiu",
       "text": [
         "Deschideți spațiul și apăsați <strong>Partajare și setări</strong> (butonul cu glisoare din bara de instrumente), sau alegeți <strong>Partajare și setări…</strong> din meniul lui. Acolo schimbați numele, descrierea și vizibilitatea, adăugați sau eliminați <strong>Persoane cu acces</strong> și <strong>Agenți cu acces</strong> și activați <strong>Restricționează editarea</strong>, ca doar persoanele pe care le listați să poată modifica ceva; ceilalți pot citi în continuare. Fiecare modificare se salvează pe măsură ce o faceți. În arbore, modificările se aplică spațiului al cărui meniu l-ați deschis, chiar dacă navigați în alt spațiu.",
-        "Dacă modificarea accesului eșuează, se restabilește setarea anterioară. Puteți încerca din nou aceeași modificare.",
+        "Dacă modificarea accesului eșuează, se restabilește setarea anterioară. Puteți încerca din nou aceeași modificare. Dacă lista de persoane sau de agenți nu se încarcă, puteți reîncărca doar acea listă.",
         "Dacă puteți edita un spațiu, alegeți <strong>Ștergeți</strong> din meniul său. Verificați numele folderului înainte de a confirma. Spațiul și tot conținutul său vor dispărea din Documente pentru toate persoanele care au avut acces."
       ]
     },

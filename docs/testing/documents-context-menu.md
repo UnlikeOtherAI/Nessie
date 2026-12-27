@@ -30,7 +30,9 @@ controls against that space's permissions. The desktop fixture allows writes
 to Shared Documents without access administration. Edit its description,
 then try **Rename** and F2. Verify the name field gets focus, both PATCHes
 address Shared Documents and the original folder stays open after closing.
-Grant the fixture writer access administration and reload. Refuse Team
+Grant the fixture writer access administration and reload. Refuse the
+people directory, check there is no empty claim and use **Reload people**.
+The signed-in member must appear without a PATCH. Refuse Team
 visibility and Restrict editing once each. Check the old choices return
 on failure, each Retry sends exactly the refused fields to the same space,
 and both accepted choices are checked before and after reopening settings.

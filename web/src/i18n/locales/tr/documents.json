@@ -87,7 +87,7 @@
       "title": "Bir alanda kimin olduğunu değiştirin",
       "text": [
         "Alanı açın ve <strong>Paylaşım &amp; ayarlar</strong>’a basın (araç çubuğundaki kaydırıcı düğmesi) ya da menüsünden <strong>Paylaşım &amp; ayarlar…</strong>’ı seçin. Orada adını, açıklamasını ve görünürlüğünü değiştirirsiniz; <strong>Erişimi olan kişiler</strong> ve <strong>Erişimi olan ajanlar</strong> ekleyip kaldırırsınız ve yalnızca listelediğiniz kişilerin herhangi bir şeyi değiştirebilmesi için <strong>Düzenlemeyi kısıtla</strong>’yı açarsınız; diğer herkes yine okuyabilir. Her değişiklik, yaptığınız anda kaydedilir. Ağaç görünümünde başka bir alana göz atıyor olsanız bile değişiklikler menüsünü açtığınız alana uygulanır.",
-        "Erişim değişikliği başarısız olursa önceki ayar geri yüklenir. Aynı değişikliği tekrar deneyebilirsiniz.",
+        "Erişim değişikliği başarısız olursa önceki ayar geri yüklenir. Aynı değişikliği tekrar deneyebilirsiniz. Kişi veya ajan listesi yüklenmezse yalnızca o listeyi yeniden yükleyebilirsiniz.",
         "Bir alanı düzenleyebiliyorsanız menüsünden <strong>Sil</strong> seçeneğini seçin. Onaylamadan önce klasör adını kontrol edin. Alan ve tüm içeriği, erişimi olan herkesin Belgeler bölümünden kaybolur."
       ]
     },

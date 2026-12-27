@@ -87,7 +87,7 @@
       "title": "Ändern, wer in einem Bereich ist",
       "text": [
         "Öffnen Sie den Bereich und drücken Sie <strong>Teilen &amp; Einstellungen</strong> (die Schieberegler-Schaltfläche in der Werkzeugleiste) oder wählen Sie <strong>Teilen &amp; Einstellungen…</strong> aus seinem Menü. Dort ändern Sie Namen, Beschreibung und Sichtbarkeit, fügen <strong>Personen mit Zugriff</strong> und <strong>Agenten mit Zugriff</strong> hinzu oder entfernen sie und schalten <strong>Bearbeiten einschränken</strong> ein, damit nur die aufgelisteten Personen etwas ändern können; alle anderen können weiterhin lesen. Jede Änderung wird sofort gespeichert. Im Baum gelten Änderungen für den Bereich, dessen Menü Sie geöffnet haben, auch wenn Sie gerade einen anderen Bereich ansehen.",
-        "Wenn eine Änderung der Zugriffsrechte fehlschlägt, wird die vorherige Einstellung wiederhergestellt. Sie können dieselbe Änderung erneut versuchen.",
+        "Wenn eine Änderung der Zugriffsrechte fehlschlägt, wird die vorherige Einstellung wiederhergestellt. Sie können dieselbe Änderung erneut versuchen. Wenn die Liste der Personen oder Agenten nicht geladen wird, können Sie gezielt diese Liste neu laden.",
         "Wenn Sie einen Bereich bearbeiten können, wählen Sie in seinem Menü <strong>Löschen</strong>. Prüfen Sie vor dem Bestätigen den Ordnernamen. Der Bereich und sein gesamter Inhalt verschwinden für alle, die Zugriff hatten, aus „Dokumente“."
       ]
     },

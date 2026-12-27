@@ -82,6 +82,10 @@ export async function checkSpaceSettings(browser, origin) {
     // With access administration, a successful retry must change the visible
     // controls in this open dialog as well as the next one.
     target.canManageAccess = true
+    let refusePeople = true
+    await context.route('**/api/v1/identity/users', route => refusePeople
+      ? route.fulfill({ status: 503, json: { error: { code: 'FAILED', message: 'Directory unavailable' } } })
+      : route.fulfill({ json: { data: [{ id: target.createdBy, displayName: 'Alex Example' }] } }))
     await page.reload()
     const team = dialog.getByRole('radio', { name: /^Team / })
     const restricted = dialog.getByRole('switch', { name: 'Restrict editing', exact: true })
@@ -94,6 +98,16 @@ export async function checkSpaceSettings(browser, origin) {
       assert.equal(await name.inputValue(), 'Travel documents')
     }
     await openAccess()
+    const reloadPeople = dialog.getByRole('button', { name: 'Reload people', exact: true })
+    await reloadPeople.waitFor()
+    assert.equal(await dialog.getByText('No people available.', { exact: true }).count(), 0)
+    const me = dialog.getByRole('checkbox', { name: 'Alex Example', exact: true })
+    assert.equal(await me.count(), 0)
+    refusePeople = false
+    await reloadPeople.click()
+    await me.waitFor()
+    assert.equal(await me.isChecked(), false)
+    assert.equal(patches.length, 2, 'reloading the directory cannot grant access')
     const tryAccess = async (control, body) => {
       const before = patches.length
       assert.equal(await control.isChecked(), false)
@@ -112,10 +126,12 @@ export async function checkSpaceSettings(browser, origin) {
     await tryAccess(team, { visibility: 'team' })
     await tryAccess(restricted, { memberUserIds: [target.createdBy], writeRestricted: true })
     assert.equal(await team.isChecked(), true)
+    assert.equal(await me.isChecked(), true)
     await close()
     await openAccess()
     assert.equal(await team.isChecked(), true)
     assert.equal(await restricted.isChecked(), true)
+    assert.equal(await me.isChecked(), true)
     assert.equal(patches.length, 6)
     await close()
     assert.deepEqual(errors, [])

@@ -87,7 +87,7 @@
       "title": "Změňte, kdo je v prostoru",
       "text": [
         "Otevřete prostor a stiskněte <strong>Sdílení &amp; nastavení</strong> (tlačítko s posuvníky v nástrojové liště), nebo zvolte <strong>Sdílení &amp; nastavení…</strong> z jeho nabídky. Tam změníte jeho název, popis a viditelnost, přidáte nebo odeberete <strong>Lidi s přístupem</strong> a <strong>Agenty s přístupem</strong>, a zapnete <strong>Omezit úpravy</strong>, takže mohou cokoli měnit jen lidé, které uvedete; všichni ostatní mohou dál číst. Každá změna se uloží hned, jak ji uděláte. Ve stromu se změny týkají prostoru, jehož nabídku otevřete, i když si právě prohlížíte jiný prostor.",
-        "Pokud se přístup nepodaří změnit, obnoví se předchozí nastavení. Stejnou změnu můžete zkusit znovu.",
+        "Pokud se přístup nepodaří změnit, obnoví se předchozí nastavení. Stejnou změnu můžete zkusit znovu. Pokud se seznam lidí nebo agentů nenačte, můžete znovu načíst jen tento seznam.",
         "Pokud můžete prostor upravovat, vyberte v jeho nabídce <strong>Smazat</strong>. Před potvrzením zkontrolujte název složky. Prostor i celý jeho obsah zmizí z Dokumentů všem, kdo k němu měli přístup."
       ]
     },

@@ -87,7 +87,7 @@
       "title": "Vaihda, kuka on tilassa",
       "text": [
         "Avaa tila ja paina <strong>Jakaminen ja asetukset</strong> (työkalupalkin liukusäätönappi), tai valitse <strong>Jakaminen ja asetukset…</strong> sen valikosta. Siellä voit vaihtaa sen nimen, kuvauksen ja näkyvyyden, lisätä tai poistaa <strong>Käyttöoikeuden omaavat henkilöt</strong> ja <strong>Käyttöoikeuden omaavat agentit</strong>, ja kytkeä päälle <strong>Rajoita muokkausta</strong>, jotta vain luettelemasi henkilöt voivat muuttaa mitään; kaikki muut voivat yhä lukea. Jokainen muutos tallentuu, kun teet sen. Puunäkymässä muutokset koskevat tilaa, jonka valikon avasit, vaikka selaisit toista tilaa.",
-        "Jos käyttöoikeuksien muutos epäonnistuu, aiempi asetus palautuu. Voit yrittää samaa muutosta uudelleen.",
+        "Jos käyttöoikeuksien muutos epäonnistuu, aiempi asetus palautuu. Voit yrittää samaa muutosta uudelleen. Jos henkilöiden tai agenttien luettelo ei lataudu, voit ladata uudelleen pelkästään kyseisen luettelon.",
         "Jos voit muokata tilaa, valitse sen valikosta <strong>Poista</strong>. Tarkista kansion nimi ennen vahvistamista. Tila ja kaikki sen sisältö katoavat Asiakirjat-näkymästä kaikilta, joilla oli siihen pääsy."
       ]
     },
