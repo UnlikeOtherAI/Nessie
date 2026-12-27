@@ -49,7 +49,8 @@
     "text": [
       "Åpne noen fra <strong>Personer</strong>. <strong>Oversikt</strong> viser hvem de er, oppfølgingene deres, det siste notatet og relasjonene deres. <strong>Tidslinje</strong> er historikken: trykk på <strong>Legg til notat</strong>, eller <strong>Logg interaksjon</strong> for en samtale, et møte eller en e-post. <strong>Samtaler</strong> lister hver samtale med dem på tvers av kanaler, og <strong>Detaljer</strong> inneholder feltene deres.",
       "Trykk på <strong>Legg til oppfølging</strong> for noe som skal gjøres senere. Det vises i <strong>Clients</strong> › <strong>Oppgaver</strong>.",
-      "Når du knytter en adresse til en oppføring, kan du se flere treff eller opprette en oppføring direkte i søket."
+      "Når du knytter en adresse til en oppføring, kan du se flere treff eller opprette en oppføring direkte i søket.",
+      "Hvis tilknyttede e-postadresser eller telefonnumre ikke lastes inn, kan du prøve på nytt fra personens oppføring. De andre feltene er fortsatt synlige."
     ],
     "figure": {
       "alt": "En persons post i CRM-et, med detaljene, livssyklustrinnet, oppfølgingene og det siste notatet.",

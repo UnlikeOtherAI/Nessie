@@ -41,6 +41,16 @@ checkout; Chromium runs headless.
 An admitted create whose response cannot be confirmed sends one request and
 asks the person to check the CRM before another attempt.
 
+The `test:e2e:crm-person` journey at both widths refuses the first linked
+contact on Details with one and two links. The job title stays available.
+Check for a single Retry, no empty message, no substitute language editor
+and no duplicate review. Restore the contact and retry to see both addresses.
+Open History, then simulate the second contact merging into the first
+between the assignments and contact reads. Retry must re-read the assignments
+and restore History with one contact. Repeat on iOS and Android with recorded
+responses. The native checks are `mobile/test/clients-routes/run.mjs` and
+`RecordContactsTest`.
+
 On iOS and Android, open Locations with the same selected-team directory
 responses as `admin/e2e/crm-records/mapping-errors.mjs`. A failed CRM scope
 with zero records should show just the setup guidance. Members should see

@@ -10,6 +10,22 @@ import works.nessie.ui.*
 
 internal data class RecordContacts(val contacts: List<JSONObject>, val linked: Set<String>)
 
+/** Never promote a different contact if a move or merge invalidated the first link. */
+internal fun resolveRecordContacts(
+    team: String, rows: List<JSONObject>, responses: Map<String, JSONObject>,
+): RecordContacts {
+    val contacts = rows.groupBy { it.text("contactId") }.map { (id, links) ->
+        val response = requireNotNull(responses[id])
+        val contact = response.obj("contact")
+        require(id.isNotEmpty() && response.text("status") == "ready" && contact.id == id &&
+            contact.text("teamId") == team)
+        val identities = contact.rows("identities").map { it.id }.toSet()
+        require(links.all { it.id.isNotEmpty() && it.id in identities })
+        contact
+    }
+    return RecordContacts(contacts, rows.map { it.id }.toSet())
+}
+
 /** The addresses linked to the record and the contacts that hold them. */
 @Composable
 internal fun readRecordContacts(
@@ -17,17 +33,15 @@ internal fun readRecordContacts(
 ): Read<RecordContacts> {
     val path = clientsQuery("$CLIENTS_API/contact-assignments", "kind" to role, "teamId" to scope.team,
         "provider" to scope.provider, "objectId" to scope.objectId, "recordId" to id)
-    return readPage(session.route.owner to path, actions.version) {
-        val rows = if (role.isEmpty()) emptyList() else session.get(path).rows("identities")
-        val contacts = rows.map { it.text("contactId") }.filter { segment(it).isNotEmpty() }.distinct()
-            .mapNotNull { contactId ->
-                val response = session.get(contactApi(contactId))
-                response.obj("contact").takeIf {
-                    response.text("status") == "ready" && it.id == contactId && it.text("teamId") == scope.team
-                }
-            }
-        RecordContacts(contacts, rows.map { it.id }.toSet())
+    val read = readPage(session.route.owner to path, actions.version) {
+        val rows = if (role.isEmpty()) emptyList() else session.get(path).getJSONArray("identities").rows()
+        val responses = rows.map { it.text("contactId") }.distinct().associateWith { id ->
+            require(segment(id).isNotEmpty())
+            session.get(contactApi(id))
+        }
+        resolveRecordContacts(scope.team, rows, responses)
     }
+    return if (read.failed) read.copy(value = null) else read
 }
 
 /** "5 min. ago", in the language the app speaks. */

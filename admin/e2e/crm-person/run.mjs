@@ -5,6 +5,7 @@ import { chromium } from 'playwright-core'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 import { createCommsPage } from '../comms/page.mjs'
 import { createPersonFixture } from './fixtures.mjs'
+import { verifyContactRecovery } from './contact-recovery.mjs'
 import { captureDoorways } from './screens.mjs'
 import { settled } from '../deepcrm-tools/helpers.mjs'
 
@@ -142,6 +143,7 @@ try {
     await page.getByRole('button', { name: 'Open timeline', exact: true }).click()
     await page.getByText('No notes or interactions recorded yet.', { exact: true }).waitFor()
     await take('empty-timeline')
+    await verifyContactRecovery({ page, fixture, person, section })
     assert.deepEqual(errors, [])
     await context.close()
   }

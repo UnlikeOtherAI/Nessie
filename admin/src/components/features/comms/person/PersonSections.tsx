@@ -8,6 +8,7 @@ import { formatRelativeTime } from '../../../../i18n/formatters'
 import { Notice } from '../../../primitives/Notice'
 import { EmptyState } from '../../../shared/EmptyState'
 import { Section } from '../../../shared/PageBody'
+import { QueryState } from '../../../shared/QueryState'
 import { RowList } from '../../../shared/RowList'
 import { ContactLanguagePolicySection } from '../contacts/ContactLanguagePolicySection'
 import { personReach, standingEndpoint } from '../contacts/contact-presentation'
@@ -44,6 +45,12 @@ export const PersonIntro = ({ onReview, person }: {
   const { t, i18n } = useTranslation('commsCrm')
   const { t: commsT } = useTranslation('comms')
   if (person.isPending) return null
+  if (person.isError) return (
+    <QueryState className="py-2" query={{ ...person, isLoading: false }}
+      errorLabel={t('assignment.recordAddressesFailed')} loadingLabel={t('assignment.loadingAddresses')}>
+      {() => null}
+    </QueryState>
+  )
   const reach = personReach(linkedRows(person).map((row) => row.identity))
   const time = reach.lastSeenAt ? formatRelativeTime(reach.lastSeenAt, i18n.language) : ''
   const line = !reach.lastSeenAt ? t('person.notReached')
@@ -80,6 +87,8 @@ export const PersonChannels = ({ onAssign, person }: {
   const { t } = useTranslation('commsCrm')
   const { t: commsT } = useTranslation('comms')
   const standing = useStanding()
+  // The recovery action above the tabs also works when a linked tab is unavailable.
+  if (person.isError) return null
   const rows = linkedRows(person)
   const first = person.contacts[0]
   return (
@@ -87,12 +96,6 @@ export const PersonChannels = ({ onAssign, person }: {
       <Section title={t('contact.identities')}>
         {person.isPending ? (
           <Skeleton label={t('assignment.loadingAddresses')} variant="list" />
-        ) : person.isError ? (
-          <div className="flex flex-wrap items-center gap-2 text-sm" role="alert">
-            <span>{t('assignment.recordAddressesFailed')}</span>
-            <button className="admin-button admin-button-secondary admin-button-compact" onClick={person.refetch}
-              type="button">{t('contact.retry')}</button>
-          </div>
         ) : rows.length ? (
           <RowList label={t('contact.identities')}>
             {rows.map(({ contact, identity }) => (
@@ -121,7 +124,7 @@ export const PersonChannels = ({ onAssign, person }: {
       </Section>
       {first ? (
         <Section title={commsT('translation.clientCommunication')}>
-          <ContactLanguagePolicySection contact={first} standing={standing(first).languages} />
+          <ContactLanguagePolicySection key={first.id} contact={first} standing={standing(first).languages} />
         </Section>
       ) : null}
     </>

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry missing contact details on a person’s record",
+  "changes": [
+    "If linked emails or phone numbers fail to load, you can retry from the person’s record. The CRM fields stay available while Nessie checks which contacts hold those addresses."
+  ]
+}

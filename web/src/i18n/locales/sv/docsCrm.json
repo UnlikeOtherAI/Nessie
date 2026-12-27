@@ -49,7 +49,8 @@
     "text": [
       "Öppna någon från <strong>Personer</strong>. <strong>Översikt</strong> visar vem de är, deras uppföljningar, den senaste anteckningen och deras relationer. <strong>Tidslinje</strong> är historiken: tryck på <strong>Lägg till anteckning</strong>, eller <strong>Logga kontakt</strong> för ett samtal, möte eller e-post. <strong>Konversationer</strong> listar varje konversation med dem över kanalerna, och <strong>Detaljer</strong> innehåller deras fält.",
       "Tryck på <strong>Lägg till uppföljning</strong> för något som ska göras senare. Det visas i <strong>Klienter</strong> › <strong>Uppgifter</strong>.",
-      "När du kopplar en adress till en post kan du visa fler träffar eller skapa en post direkt i sökningen."
+      "När du kopplar en adress till en post kan du visa fler träffar eller skapa en post direkt i sökningen.",
+      "Om länkade e-postadresser eller telefonnummer inte läses in kan du försöka igen från personens post. Övriga fält är fortfarande synliga."
     ],
     "figure": {
       "alt": "En persons post i CRM, med deras uppgifter, livscykelsteg, uppföljningar och senaste anteckning.",
