@@ -6,7 +6,7 @@
         "Când deschideți adresa Nessie a echipei dvs., începeți în <strong>Channels</strong>. Utilizați navigarea din stânga pe un computer sau filele din partea de jos a unui telefon, pentru a vă deplasa între zone. Într-un browser de telefon, verificați <strong>More</strong> dacă o filă nu este vizibilă.",
         "Reveniți la <strong>Channels</strong> pentru a <conversations>relua o conversație</conversations>, deschideți <strong>Projects</strong> pentru a <projects>găsi un proiect</projects> sau deschideți <strong>Docs</strong> pentru a <documents>găsi un fișier</documents>.",
         "Utilizați <strong>Canale recente</strong> pentru a reveni la o conversație pe care ați vizitat-o. Pe un computer, utilizați <strong>Back</strong> și <strong>Forward</strong> în bara de sus pentru a reveni unde ați fost.",
-        "Când schimbați pagina în versiunea web, Nessie anulează orice anunț în așteptare al cititorului de ecran despre titlul paginii anterioare."
+        "Când schimbați pagina în versiunea web, Nessie anulează orice anunț în așteptare al cititorului de ecran despre titlul paginii anterioare. Dacă pagina nouă încă se încarcă, Nessie așteaptă să apară titlul acesteia înainte de a-l citi."
       ]
     },
     "search": {

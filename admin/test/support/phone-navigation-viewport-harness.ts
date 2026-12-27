@@ -188,6 +188,7 @@ export type PhoneNavigationViewportHarness = {
 
 export type PhoneNavigationViewportOptions = {
   onRender?: () => void
+  renderRoute?: (pathname: string) => ReactNode
   // Replaces the detail route's default nested-stage fixture. An adopter that
   // mounts its own stages (the column browser) renders itself here and drives
   // them with `render`, while `setStage` keeps serving the default fixture.
@@ -312,7 +313,7 @@ export const mountPhoneNavigationViewport = async (
       if (typeof next === 'number') navigate(next)
       else navigate(next)
     }
-    if (!location.pathname.startsWith('/channels')) {
+    if (!options.renderRoute && !location.pathname.startsWith('/channels')) {
       return h('div', { 'data-outside-route': location.pathname })
     }
     return h(
@@ -323,7 +324,7 @@ export const mountPhoneNavigationViewport = async (
           ? { seed: (seeded: string) => h('div', { 'data-seeded': seeded }, `seeded:${seeded}`) }
           : {}),
       },
-      h(ScreenForPath, { path: location.pathname }),
+      options.renderRoute ? options.renderRoute(location.pathname) : h(ScreenForPath, { path: location.pathname }),
     )
   }
 

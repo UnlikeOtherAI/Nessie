@@ -64,6 +64,7 @@ test('the settled heading is announced once through the one live region, debounc
   const top = window.document.querySelector('[data-phone-navigation-layer="incoming"]')
   announceScreen(top, window.document)
   announceScreen(top, window.document)
+  top?.setAttribute('data-phone-navigation-layer', 'current')
   const region = window.document.querySelector(`[${ANNOUNCER_ATTRIBUTE}]`)
   assert.equal(region?.textContent, '')
   await new Promise((resolve) => setTimeout(resolve, 200))
@@ -74,7 +75,9 @@ test('an in-place swap retires the previous status and any announcement still pe
   const { document } = dom()
   const region = document.querySelector(`[${ANNOUNCER_ATTRIBUTE}]`)!
   region.textContent = 'Sessions'
-  announceScreen(document.querySelector('[data-phone-navigation-layer="incoming"]'), document)
+  const top = document.querySelector('[data-phone-navigation-layer="incoming"]')!
+  announceScreen(top, document)
+  top.setAttribute('data-phone-navigation-layer', 'current')
   clearScreenAnnouncement(document)
   assert.equal(region.textContent, '')
   await new Promise(resolve => setTimeout(resolve, 200))
@@ -86,11 +89,45 @@ test('the settled screen announces the heading that has loaded by the time it sp
   const top = document.querySelector('[data-phone-navigation-layer="incoming"]')!
   top.replaceChildren()
   announceScreen(top, document)
+  top.setAttribute('data-phone-navigation-layer', 'current')
   const heading = document.createElement('h1')
   heading.textContent = 'Default Team'
   top.append(heading)
   await new Promise(resolve => setTimeout(resolve, 200))
   assert.equal(document.querySelector(`[${ANNOUNCER_ATTRIBUTE}]`)?.textContent, 'Default Team')
+})
+
+test('a late settle cannot announce a covered layer or one reused for a different pathname', async () => {
+  for (const change of ['underlay', 'reused']) {
+    const { document } = dom()
+    const top = document.querySelector('[data-phone-navigation-layer="incoming"]')!
+    top.setAttribute('data-phone-navigation-pathname', '/admin/computers')
+    announceScreen(top, document)
+    if (change === 'underlay') {
+      top.setAttribute('data-phone-navigation-layer', 'underlay')
+    } else {
+      top.setAttribute('data-phone-navigation-layer', 'current')
+      top.setAttribute('data-phone-navigation-pathname', '/admin/people')
+    }
+    await new Promise(resolve => setTimeout(resolve, 200))
+    assert.equal(document.querySelector(`[${ANNOUNCER_ATTRIBUTE}]`)?.textContent, '', change)
+  }
+})
+
+test('leaving a slow screen cancels its pending heading even if the layer stays mounted', async () => {
+  const { document } = dom()
+  const top = document.querySelector('[data-phone-navigation-layer="incoming"]')!
+  top.innerHTML = '<div style="display:none"><h1>Computers</h1></div><div data-route-loading></div>'
+  assert.equal(settleFocus({ direction: 'back', top, outgoingHadFocus: true }), false)
+  announceScreen(top, document)
+  top.setAttribute('data-phone-navigation-layer', 'current')
+  await new Promise(resolve => setTimeout(resolve, 200))
+  const region = document.querySelector(`[${ANNOUNCER_ATTRIBUTE}]`)!
+  assert.equal(region.textContent, '')
+  clearScreenAnnouncement(document)
+  top.innerHTML = '<h1>People</h1>'
+  await Promise.resolve()
+  assert.equal(region.textContent, '')
 })
 
 test('the stack settles after the slide, the provider hosts the live region, and the root owns scroll restoration', () => {

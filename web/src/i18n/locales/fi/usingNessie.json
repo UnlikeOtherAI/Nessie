@@ -6,7 +6,7 @@
         "Kun avaat tiimisi Nessie-osoitteen, aloitat kohdassa <strong>Kanavat</strong>. Käytä tietokoneen vasemmalla olevaa navigointipainiketta tai puhelimen alareunassa olevia välilehtiä liikkuaksesi alueiden välillä. Valitse puhelimen selaimessa <strong>Lisää</strong>, jos välilehti ei ole näkyvissä.",
         "Palaa kohtaan <strong>Kanavat</strong> <conversations>poimiaksesi keskustelun</conversations>, avaamalla <strong>Projektit</strong> <projects>etsiksesi projektin</projects> tai avaamalla <strong>Dokumentit</strong> <documents>etsiksesi tiedoston</documents>.",
         "Käytä <strong>Viimeaikaisia ​​kanavia</strong> palataksesi keskusteluun, jossa olet käynyt. Käytä tietokoneessa yläpalkin <strong>Takaisin</strong>- ja <strong>Eteenpäin</strong>-painikkeita jäljittääksesi, missä olet ollut.",
-        "Kun vaihdat sivua verkkoversiossa, Nessie peruu edellisen sivun otsikon lukemisen, jos se on vielä ruudunlukijan jonossa."
+        "Kun vaihdat sivua verkkoversiossa, Nessie peruu edellisen sivun otsikon lukemisen, jos se on vielä ruudunlukijan jonossa. Jos uusi sivu latautuu vielä, Nessie odottaa otsikon ilmestymistä ennen sen lukemista ääneen."
       ]
     },
     "search": {

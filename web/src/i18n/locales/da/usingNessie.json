@@ -6,7 +6,7 @@
         "Når du åbner dit teams Nessie-adresse, starter du i <strong>Kanaler</strong>. Brug navigationen til venstre på en computer eller fanerne nederst på en telefon til at skifte mellem områder. I en telefonbrowser skal du kontrollere <strong>Mere</strong>, hvis en fane ikke er synlig.",
         "Gå tilbage til <strong>Kanaler</strong> for at <conversations>fortsætte en samtale</conversations>, åbn <strong>Projekter</strong> for at <projects>finde et projekt</projects>, eller åbn <strong>Docs</strong> for at <documents>finde en fil</documents>.",
         "Brug <strong>Seneste kanaler</strong> for at springe tilbage til en samtale, du har besøgt. På en computer skal du bruge <strong>Tilbage</strong> og <strong>Frem</strong> i den øverste bjælke for at gå tilbage gennem de steder, du har været.",
-        "Når du skifter side i webversionen, annullerer Nessie en eventuel ventende meddelelse til skærmlæseren om den forrige sides titel."
+        "Når du skifter side i webversionen, annullerer Nessie en eventuel ventende meddelelse til skærmlæseren om den forrige sides titel. Hvis den nye side stadig indlæses, venter Nessie med at læse overskriften op, til den vises."
       ]
     },
     "search": {

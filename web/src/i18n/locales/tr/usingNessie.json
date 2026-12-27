@@ -6,7 +6,7 @@
         "Ne zaman siz open sizin ekip’s Nessie address, siz başlat içinde <strong>kanallar</strong>. Kullanın navigation üzerinde left üzerinde bir computer, veya tabs at bottom üzerinde bir telefon, içiçinde move between areas. In bir telefon browser, check <strong>More</strong> if bir tab olur out of view.",
         "Şuraya dönün: <strong>kanallar</strong> içiçinde <conversations>pick up bir konuşma</conversations>, open <strong>projeler</strong> içiçinde <projects>find bir proje</projects>, veya open <strong>Docs</strong> içiçinde <documents>find bir dosya</documents>.",
         "Kullanın <strong>Recent kanallar</strong> içiçinde jump back içiçinde bir konuşma siz visited. On bir computer, use <strong>Back</strong> ve <strong>Forward</strong> içinde top bar içiçinde retrace where siz’ve olur.",
-        "Web’de sayfa değiştirdiğinizde Nessie, önceki sayfanın başlığı için bekleyen ekran okuyucu duyurusunu iptal eder."
+        "Web’de sayfa değiştirdiğinizde Nessie, önceki sayfanın başlığı için bekleyen ekran okuyucu duyurusunu iptal eder. Yeni sayfa hâlâ yükleniyorsa Nessie başlığı seslendirmeden önce görünmesini bekler."
       ]
     },
     "search": {
