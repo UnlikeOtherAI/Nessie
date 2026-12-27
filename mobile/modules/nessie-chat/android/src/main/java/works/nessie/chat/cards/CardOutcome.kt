@@ -40,7 +40,7 @@ internal fun CardOutcome(card: ConversationCard) {
             val status = when (job.text("status")) {
                 "planning" -> "Planning"
                 "awaiting_setup" -> "Needs your review"
-                "working" -> "Working"
+                "working" -> if (goal == null) "Working" else ""
                 "needs_access" -> "Needs access"
                 "completed" -> "Completed"
                 "stopped" -> "Stopped"

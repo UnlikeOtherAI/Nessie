@@ -59,7 +59,8 @@ function words() {
     }
   }
   // A key built from a code the server sends is checked by its prefix, since the code is unknown until it arrives.
-  for (const prefix of ['common.activity.change.moved.fromTo', 'common.activity.change.labels.added']) {
+  for (const prefix of ['common.activity.change.moved.fromTo', 'common.activity.change.labels.added',
+    'triggers.ticket.workUi.goalHeadline']) {
     if (!tables.Tickets[prefix]) problems.push(`Tickets.xcstrings: no "${prefix}"`)
   }
   for (const colour of COLOURS) {
@@ -137,6 +138,24 @@ function sources() {
     const source = readFileSync(file, 'utf8')
     if (!current.test(source) || !request.test(source) || !readFileSync(dependency, 'utf8').includes('TicketSearchRows(')) {
       problems.push(`${file}: only the current search may offer tickets to pick`)
+    }
+  }
+  // An existing goal has its own read. Retry must not activate work or suggest amending it in chat.
+  for (const [file, retry] of [
+    [join(ios, 'Projects/Tickets/TicketWork.swift'), /\{\s*Task\s*\{\s*await load\(\)/],
+    [join(android, 'projects/tickets/TicketWork.kt'), /\{\s*retries\+\+/],
+  ]) {
+    const source = readFileSync(file, 'utf8')
+    const afterError = source.split('"specialistTeams.goal.loadFailed"')[1]?.split('}')[0] ?? ''
+    if (!retry.test(afterError) || source.includes('specialistTeams.goal.amendHint')) {
+      problems.push(`${file}: retry the ticket goal read and keep the conversation hint off tickets`)
+    }
+  }
+  for (const file of [join(ios, 'Projects/Tickets/TicketWorkWords.swift'),
+    join(android, 'projects/tickets/TicketWorkWords.kt')]) {
+    const headline = readFileSync(file, 'utf8').split(/\bfunc? headline\(/)[1]
+    if (!headline || !/"goalEnabled"[^\n]+"active"[\s\S]*?"goalHeadline"/.test(headline)) {
+      problems.push(`${file}: the goal owns its state while ticket work is active`)
     }
   }
   // Both platforms change together: every ticket section on one is on the other.
