@@ -23,6 +23,11 @@ cannot submit the previous match while a new lookup is pending. When a
 directory returns a failed scope inside an HTTP 200 response, show the
 search failure and allow retry. Other directories can still supply matches.
 
+People and the unlinked preview hide earlier matches as soon as the web
+search changes. The CRM list can arrive before the preview. The preview
+must never show Link or Create person for a previous search beside that list.
+Merge suggestions and their actions belong to the selected status and page.
+
 The person page reads linked contacts in assignment order. It only shows
 contact history, language controls and duplicate reviews once every linked
 address belongs to the expected contact in that team. A failed read or a

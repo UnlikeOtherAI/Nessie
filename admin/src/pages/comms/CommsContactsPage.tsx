@@ -185,18 +185,19 @@ const ContactsView = ({ listId, search, view }: {
       teamId: listId ? '' : stage ? stageTeam : teamId, view: view === 'unlinked' ? 'unlinked' : 'people' },
     view !== 'suggestions' && !noAuthority && !listGone && (!stage || Boolean(stageTeam)),
   )
-  const refreshFailed = retainCommsReadAfterError(list.query)
+  const { draft, setDraft } = useDebouncedSearchParam('q', { clear: PAGING })
+  const editingSearch = browsing && !stage && draft.trim() !== q.trim()
+  const refreshFailed = !editingSearch && retainCommsReadAfterError(list.query)
   // Who still needs a decision comes first, on People itself, where the team in view keeps a CRM —
   // answering the same search, and absent from a stage, which nobody outside the CRM is in.
   const viewTeamHasCrm = Boolean(authorities.data?.authorities.some((row) => row.teamId === (teamId || activeTeamId)))
   const sectionWanted = view === 'people' && !listId && !stage && viewTeamHasCrm
   const preview = useUnlinkedContactsPreview({ endpointId, q, teamId }, sectionWanted)
   // A refused refetch keeps React Query's last answer; the section shows none of it.
-  const previewContacts = sectionWanted && preview.isSuccess
+  const previewContacts = sectionWanted && !editingSearch && preview.isSuccess
     ? preview.data.rows.flatMap((row) => contactOf(row) ?? []) : []
   const suggested = useOpenLinkSuggestions(
     view === 'unlinked' ? list.items.flatMap((row) => contactOf(row) ?? []) : previewContacts, teamId)
-  const { draft, setDraft } = useDebouncedSearchParam('q', { clear: PAGING })
 
   const chips: Array<FilterChip<Criterion>> = []
   if (teamId && teams.length > 1) {
@@ -388,26 +389,26 @@ const ContactsView = ({ listId, search, view }: {
             <div className="grid gap-0">
             <QueryState errorLabel={t('contacts.loadFailed')} loadingLabel={tComms('queue.loading')}
               query={{ ...list.query, isLoading: false,
-                isError: list.query.isError && !refreshFailed && !noAuthority && !listGone }}>
+                isError: !editingSearch && list.query.isError && !refreshFailed && !noAuthority && !listGone }}>
               {() => <ContactsTable
                 actions={rowActions}
                 empty={<PeopleEmpty canAddChannel={canAddChannel} canConfigureCrm={canConfigureCrm}
                   onAdd={() => setAdding(true)} peopleHref={commsContactsPath({ view: 'people' })} reason={emptyReason} />}
                 label={view === 'unlinked' ? t('unlinked.title') : listId ? title : t('contacts.tableLabel')}
                 lifecycleColumn={view !== 'unlinked'}
-                loading={!noAuthority && !listGone && (list.query.isLoading
+                loading={!noAuthority && !listGone && (editingSearch || list.query.isLoading
                   || (Boolean(stage) && lifecycle.isLoading) || (Boolean(listId) && lists.isLoading))}
                 note={view === 'unlinked'
                   ? (row) => row.kind === 'contact' ? <LinkSuggestionNote record={suggested.get(row.id)} /> : null
                   : undefined}
-                rows={noAuthority || listGone ? [] : list.items}
+                rows={editingSearch || noAuthority || listGone ? [] : list.items}
                 teams={teams}
               />}
             </QueryState>
             </div>
           </PageBody>
           <PageFooter>
-            {!noAuthority && !listGone && list.items.length > 0 ? (
+            {!editingSearch && !noAuthority && !listGone && list.items.length > 0 ? (
               <PaginationFooter
                 canNext={list.canNext}
                 canPrevious={list.canPrevious}

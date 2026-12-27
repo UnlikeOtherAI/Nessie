@@ -69,8 +69,8 @@
   "tidy": {
     "title": "保持记录整洁",
     "items": [
-      "<strong>尚未加入 CRM</strong>列出了写信给你但尚无记录的人员。按下<strong>关联</strong>可将其附加到正确的人员上，或按下<strong>创建个人</strong>。",
-      "在 <strong>Contacts</strong> 下打开 <strong>Merge suggestions</strong>，或使用 <strong>Dashboard</strong> 上的卡片。检查记录为何匹配，例如共享的电话号码、电子邮件地址或姓名。<strong>Merge</strong> 会打开审核页面，让你选择要保留的联系人。<strong>Unmerge</strong> 可撤销合并。<strong>Link</strong> 会打开联系人，让你选择其 CRM 记录。关闭建议可将其从待处理列表中移除。",
+      "<strong>尚未加入 CRM</strong>列出了写信给你但尚无记录的人员。按下<strong>关联</strong>可将其附加到正确的人员上，或按下<strong>创建个人</strong>。在网页版中，一旦开始新搜索或更改筛选条件，之前的结果就会消失。",
+      "在 <strong>Contacts</strong> 下打开 <strong>Merge suggestions</strong>，或使用 <strong>Dashboard</strong> 上的卡片。检查记录为何匹配，例如共享的电话号码、电子邮件地址或姓名。<strong>Merge</strong> 会打开审核页面，让你选择要保留的联系人。<strong>Unmerge</strong> 可撤销合并。<strong>Link</strong> 会打开联系人，让你选择其 CRM 记录。关闭建议可将其从待处理列表中移除。若要重新打开某条建议，请在已忽略的建议列表中找到它。",
       "当客户在消息中提到一个新的细节——一位新同事、一个电话号码——<strong>在此消息中发现</strong>区块会提议将其添加。按下<strong>添加</strong>，或将其关闭。",
       "位于“个人”和“企业”顶部的<strong>字段</strong>，允许团队所有者或管理员添加自定义字段，例如会员编号或合同日期。",
       "打开某个人或企业，然后从页面操作中选择<strong>删除</strong>（在窄屏幕上位于<strong>更多</strong>之下）。确认后，它会从活动视图中移除，但并不会被抹去。人际关系规则可能会阻止删除，或同时移除相关记录和关联。备注是独立的记录：在时间线条目上使用<strong>打开记录</strong>，即可单独删除它。",
