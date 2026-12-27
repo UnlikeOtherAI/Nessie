@@ -137,7 +137,7 @@
   },
   "ticketWork": {
     "title": "Darbas su užduotimis",
-    "intro": "Skiltyje <strong>Vykstantys</strong> kiekvienas projektas turi pokalbį. Užduočių kortelės rodo eigą be pranešimų ar neskaitytų žinučių ženklelių.",
+    "intro": "Skiltyje <strong>Vykstantys</strong> kiekvienas projektas turi pokalbį. Užduočių kortelės rodo eigą be pranešimų ar neskaitytų žinučių ženklelių. Pasikeitus užduočiai, ta pati kortelė perkeliama po naujausiu pranešimu. 👀 reiškia, kad agentas dirba su užduotimi.",
     "items": [
       "Kortelė keliauja savininkui, jei agentas privatus, ir asmeniui, kuris pradėjo darbą, jei agentas bendrinamas, jeigu jis gali atidaryti projektą. Darbas, kurį bendrinamas agentas pasiima pats, kortelės negauna: jis lieka projekto kanale ir užduotyje.",
       "Išskleiskite kortelės veiklą, kad matytumėte komentarus ir pakeitimus nuo naujausių. Klausimai ir toliau pateikiami kaip atsakymai.",

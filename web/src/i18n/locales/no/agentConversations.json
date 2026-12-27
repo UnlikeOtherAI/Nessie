@@ -137,7 +137,7 @@
   },
   "ticketWork": {
     "title": "Arbeid med saker",
-    "intro": "Under <strong>Pågående</strong> har hvert prosjekt en samtale. Sakskort viser fremdriften uten varsler eller merker for uleste meldinger.",
+    "intro": "Under <strong>Pågående</strong> har hvert prosjekt en samtale. Sakskort viser fremdriften uten varsler eller merker for uleste meldinger. Når oppgaven endres, flyttes det samme kortet under den nyeste meldingen. 👀 betyr at agenten jobber med saken.",
     "items": [
       "For en privat agent går kortet til eieren, for en delt agent til personen som startet arbeidet, så lenge vedkommende kan åpne prosjektet. Arbeid en delt agent tar på seg selv, får ikke noe kort: det blir i prosjektets kanal og på saken.",
       "Utvid aktiviteten på kortet for å se kommentarer og endringer med de nyeste øverst. Spørsmål kommer fortsatt som svar.",

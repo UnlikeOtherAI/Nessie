@@ -85,7 +85,8 @@ import SwiftUI
   static func author(_ actor: ChatValue, _ store: TicketStore) -> String {
     switch actor["kind"].text {
     case "user": return who("user", actor["userId"].text, store)
-    case "agent": return who("agent", actor["agentId"].text, store)
+    case "agent":
+      return actor["name"].text.isEmpty ? who("agent", actor["agentId"].text, store) : actor["name"].text
     case "delegated": return TicketWorkWords.delegatedName(actor["owner"])
     case "source": return ticketsText("common.activity.source")
     case "system": return ticketsText("common.activity.system")

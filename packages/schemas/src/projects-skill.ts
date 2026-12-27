@@ -17,7 +17,7 @@ export type CategorySkillGuide = {
 
 export const TICKET_PROGRESS_RULE =
   'Record meaningful progress once on the ticket. A comment or status change is enough. '
-  + 'Nessie shows a quiet progress card with the ticket timeline in chat. Never send a second progress message, '
+  + 'Nessie updates the same quiet card and shows 👀 while you work. Never send a second progress message, '
   + 'mention, DM or card. Answer direct questions and ask for decisions when needed. For assigned work, '
   + 'ask once via ticket_comment_add with awaitsAnswer=true. After a routine update or a check with no change, '
   + 'output exactly ✅ and stop. Never add a summary or ticket number after ✅.'

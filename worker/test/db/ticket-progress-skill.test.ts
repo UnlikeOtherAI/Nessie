@@ -28,7 +28,8 @@ runDatabaseTest('SCRIPTED project skill read and one quiet card for a ticket upd
       const read = skillRead(lastTool(messages))
       assert.equal(read.receipt.releaseId, guide.releaseId)
       assert.equal(read.receipt.nextOffset, null)
-      assert.ok(read.body.includes('Never add a ticket number'))
+      assert.ok(read.body.includes('Never answer a question with ✅'))
+      assert.ok(read.body.includes('automatically moves the same quiet card'))
       assert.ok(read.body.includes('Never send a second progress message'))
       assert.ok(read.body.includes('finish with just ✅'))
       return '✅'
@@ -41,7 +42,7 @@ runDatabaseTest('SCRIPTED project skill read and one quiet card for a ticket upd
   context.progressTickets = new Map([[ticketId, { projectId: context.channel.projectId!, changed: false }]])
   recordTicketProgress(context, 'ticket_comment_add', { ticketId }, true)
   const ids = await ticketProgressDisposition(context, async () => assert.fail('no inference needed'),
-    { prompt, responseText: trace.result.finalText, invocations: [] })
+    { prompt, responseText: trace.result.finalText })
   assert.deepEqual(ids, [ticketId])
   for (let i = 0; i < 2; i++) await prisma.$transaction(tx => ensureProgressCards(tx, context, ids!))
   const rows = await prisma.message.findMany({ where: { threadId: thread.id, role: 'assistant' } })

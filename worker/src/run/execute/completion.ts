@@ -152,7 +152,6 @@ export const completeRunExecution = async (
         announce = await postUnavailableReturn(tx, returning.target, 'interrupted')
         delivery = { kind: 'silent' }
       } else if (input.concludedQuietly) {
-        if (input.progress) await ensureProgressCards(tx, context, input.progress)
         delivery = { kind: 'silent' }
       } else if (input.reactionWasTheAnswer) {
         delivery = { kind: 'reaction', sourceMessageId: payload.messageId }
@@ -316,6 +315,7 @@ export const completeRunExecution = async (
         }
       }
 
+      if (input.progress && !withheld && deliverMail) await ensureProgressCards(tx, context, input.progress)
       const followup = {
         completedAt: completedAt.toISOString(),
         delivery,

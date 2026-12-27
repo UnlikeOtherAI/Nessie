@@ -137,7 +137,7 @@
   },
   "ticketWork": {
     "title": "Ticketwerk",
-    "intro": "Onder <strong>Doorlopend</strong> heeft elk project een gesprek. Ticketkaarten tonen de voortgang zonder meldingen of badges voor ongelezen berichten.",
+    "intro": "Onder <strong>Doorlopend</strong> heeft elk project een gesprek. Ticketkaarten tonen de voortgang zonder meldingen of badges voor ongelezen berichten. Als het ticket verandert, verschuift dezelfde kaart naar de plek onder het laatste bericht. 👀 betekent dat de agent aan het ticket werkt.",
     "items": [
       "Bij een privéagent gaat het kaartje naar de eigenaar, bij een gedeelde agent naar degene die het werk startte, zolang die het project kan openen. Werk dat een gedeelde agent uit zichzelf oppakt, krijgt geen kaartje: het blijft in het kanaal van het project en op het ticket.",
       "Klap de activiteit op de kaart uit voor opmerkingen en wijzigingen, met de nieuwste bovenaan. Vragen komen nog steeds binnen als reacties.",

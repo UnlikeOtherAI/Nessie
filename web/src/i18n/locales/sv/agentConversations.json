@@ -137,7 +137,7 @@
   },
   "ticketWork": {
     "title": "Arbete med ärenden",
-    "intro": "Under <strong>Pågående</strong> har varje projekt en konversation. Ärendekorten visar förloppet utan aviseringar eller markeringar för olästa meddelanden.",
+    "intro": "Under <strong>Pågående</strong> har varje projekt en konversation. Ärendekorten visar förloppet utan aviseringar eller markeringar för olästa meddelanden. När ärendet ändras flyttas samma kort till platsen under det senaste meddelandet. 👀 betyder att agenten arbetar med ärendet.",
     "items": [
       "För en privat agent går kortet till ägaren, för en delad agent till den som startade arbetet, så länge hen kan öppna projektet. Arbete som en delad agent tar sig an på egen hand får inget kort: det stannar i projektets kanal och på ärendet.",
       "Fäll ut aktiviteten på kortet för att se kommentarer och ändringar med de senaste överst. Frågor kommer fortfarande som svar.",

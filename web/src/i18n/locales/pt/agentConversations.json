@@ -137,7 +137,7 @@
   },
   "ticketWork": {
     "title": "Trabalho em tickets",
-    "intro": "Em <strong>Em curso</strong>, cada projeto tem uma conversa. Os cartões dos pedidos mostram o progresso sem alertas nem indicadores de mensagens por ler.",
+    "intro": "Em <strong>Em curso</strong>, cada projeto tem uma conversa. Os cartões dos pedidos mostram o progresso sem alertas nem indicadores de mensagens por ler. Quando o pedido muda, o mesmo cartão passa para baixo da última mensagem. 👀 indica que o agente está a trabalhar no pedido.",
     "items": [
       "O cartão vai para o proprietário do agente, se for privado, e para quem iniciou o trabalho, se o agente for partilhado, desde que essa pessoa possa abrir o projeto. O trabalho que um agente partilhado assume por si não tem cartão: fica no canal do projeto e no ticket.",
       "Expanda a atividade no cartão para ver os comentários e as alterações mais recentes primeiro. As perguntas continuam a chegar como respostas.",

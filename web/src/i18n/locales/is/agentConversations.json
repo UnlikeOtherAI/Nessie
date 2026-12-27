@@ -137,7 +137,7 @@
   },
   "ticketWork": {
     "title": "Vinna við verkmiða",
-    "intro": "Undir <strong>Í gangi</strong> hefur hvert verkefni sitt samtal. Spjöld verkbeiðna sýna framvindu án tilkynninga eða merkja um ólesin skilaboð.",
+    "intro": "Undir <strong>Í gangi</strong> hefur hvert verkefni sitt samtal. Spjöld verkbeiðna sýna framvindu án tilkynninga eða merkja um ólesin skilaboð. Þegar verkefnið breytist færist sama spjaldið undir nýjustu skilaboðin. 👀 merkir að fulltrúinn er að vinna í verkbeiðninni.",
     "items": [
       "Hjá einkaumboðsmanni fer spjaldið til eigandans, hjá sameiginlegum umboðsmanni til þess sem hóf vinnuna, svo fremi sem hann getur opnað verkefnið. Vinna sem sameiginlegur umboðsmaður tekur upp sjálfur fær ekkert spjald: hún verður eftir í rás verkefnisins og á verkmiðanum.",
       "Opnaðu virkni á spjaldinu til að sjá athugasemdir og breytingar, þær nýjustu efst. Spurningar berast áfram sem svör.",

@@ -137,7 +137,7 @@
   },
   "ticketWork": {
     "title": "Ticket work",
-    "intro": "Under <strong>Ongoing</strong>, each project has a conversation. Ticket cards show progress without alerts or unread badges.",
+    "intro": "Under <strong>Ongoing</strong>, each project has a conversation. Ticket cards show progress without alerts or unread badges. When the ticket changes, the same card moves below the latest message. 👀 means the agent is working on the ticket.",
     "items": [
       "The card goes to the agent’s owner for a private agent, and to the person who started the work for a shared agent, as long as they can open the project. Work a shared agent picks up on its own gets no card: it stays in the project’s channel and on the ticket.",
       "Expand Activity on a card for comments and changes, newest first. Questions still arrive as replies.",

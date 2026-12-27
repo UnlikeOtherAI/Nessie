@@ -137,7 +137,7 @@
   },
   "ticketWork": {
     "title": "Munka a jegyeken",
-    "intro": "A(z) <strong>Folyamatban</strong> részben minden projekthez külön beszélgetés tartozik. A jegykártyák értesítés és olvasatlan jelzés nélkül mutatják az előrehaladást.",
+    "intro": "A(z) <strong>Folyamatban</strong> részben minden projekthez külön beszélgetés tartozik. A jegykártyák értesítés és olvasatlan jelzés nélkül mutatják az előrehaladást. A jegy módosításakor ugyanaz a kártya a legutóbbi üzenet alá kerül. A 👀 azt jelzi, hogy az ügynök dolgozik a jegyen.",
     "items": [
       "A kártya privát ügynöknél a tulajdonoshoz kerül, megosztott ügynöknél ahhoz, aki a munkát elindította, ha meg tudja nyitni a projektet. Az a munka, amelyet egy megosztott ügynök magától vesz fel, nem kap kártyát: a projekt csatornáján és a jegyen marad.",
       "Nyisd le a kártyán a tevékenységeket. A legújabb hozzászólások és változások kerülnek felülre. A kérdések továbbra is válaszként érkeznek.",
