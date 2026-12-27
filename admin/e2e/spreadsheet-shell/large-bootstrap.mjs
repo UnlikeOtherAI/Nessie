@@ -86,6 +86,18 @@ try {
         const filename = `${baseline ? 'before' : 'after'}-${engine}-${viewport.width}.png`
         await page.screenshot({ path: resolve(output, filename) })
       }
+      if (!baseline && !recovery && viewport.width === 1280) {
+        await page.keyboard.press('Control+f')
+        const find = page.getByTestId('spreadsheet-find-popover')
+        await find.getByLabel('Find', { exact: true }).fill('Synthetic import record')
+        await find.getByTestId('spreadsheet-find-count').filter({ hasText: /^1 of 200\+$/ }).waitFor()
+        await find.getByLabel('Replace with', { exact: true }).fill('Reviewed')
+        await find.getByRole('button', { name: 'Replace all', exact: true }).click()
+        const notice = find.getByRole('status').filter({ hasText: 'More matches remain.' })
+        await notice.waitFor()
+        assert.equal(await notice.innerText(), 'Replaced 200. More matches remain. Select a smaller range to continue.')
+        assert.equal(await page.evaluate(() => window.__spreadsheetShell.replacements.length), 1)
+      }
       assert.deepEqual(errors, [], `unexpected page errors: ${errors.join(' | ')}`)
       console.log(JSON.stringify({ engine, viewport: viewport.width, snapshotChars: bytes.length,
         baseline, recovery, passed: true }))

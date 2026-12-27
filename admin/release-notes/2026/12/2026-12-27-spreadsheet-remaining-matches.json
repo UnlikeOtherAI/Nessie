@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See when Replace all leaves more matches",
+  "changes": [
+    "After a spreadsheet replacement reaches the 200-match limit, Nessie now tells you if more matches remain. Select a smaller range to continue."
+  ]
+}

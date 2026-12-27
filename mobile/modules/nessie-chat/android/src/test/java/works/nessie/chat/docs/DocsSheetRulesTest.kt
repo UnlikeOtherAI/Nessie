@@ -15,6 +15,17 @@ class DocsSheetRulesTest {
     private val first = NessieSheetCell(1, 1)
     private val block = NessieSheetRange(2, 2, 4, 3)
 
+    @Test fun replacementsDistinguishTheExactLimitFromMoreMatchesAndRefusedCells() {
+        fun message(key: String, values: Map<String, String>) =
+            listOfNotNull(key, values["replaced"], values["refused"], values["details"]).joinToString(" ")
+        val full = DocsSheetReplacement(200, emptyList(), false)
+        val partial = DocsSheetReplacement(200, emptyList(), true)
+        val mixed = DocsSheetReplacement(196, listOf("A!B6", "B!B6", "B!C1", "B!C2"), true)
+        assertEquals("find.replaced 200", full.message(::message))
+        assertEquals("find.replaced 200 find.remainingMatches", partial.message(::message))
+        assertEquals("find.replacedSome 196 4 A!B6, B!B6, B!C1 find.remainingMatches", mixed.message(::message))
+    }
+
     @Test fun theGridOffersRoomAfterWhatIsInUseAndNeverShrinks() {
         assertEquals(100, DocsSheetRules.offered(0, 0, 0, 100, 1_000))
         assertEquals(530, DocsSheetRules.offered(480, 90, 100, 100, 1_000))

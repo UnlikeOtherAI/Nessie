@@ -232,7 +232,7 @@ export const FindReplacePopover = ({
         ) : null}
 
         {replaceResult ? (
-          <Notice size="sm" tone={replaceResult.refused.length > 0 ? 'warning' : 'success'}>
+          <Notice role="status" size="sm" tone={replaceResult.truncated || replaceResult.refused.length > 0 ? 'warning' : 'success'}>
             {replaceResult.refused.length > 0
               ? t('replaceResultWithRefusals', {
                   replaced: replaceResult.applied,
@@ -243,6 +243,7 @@ export const FindReplacePopover = ({
                     .join(', '),
                 })
               : t('replaceResultSuccess', { replaced: replaceResult.applied })}
+            {replaceResult.truncated ? ` ${t('replaceResultTruncated')}` : null}
           </Notice>
         ) : null}
 

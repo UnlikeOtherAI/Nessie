@@ -124,6 +124,7 @@
   "stillReadingFile": "El archivo todavía se está leyendo…",
   "openSpreadsheet": "Abrir spreadsheet",
   "replaceResultSuccess": "Reemplazos realizados: {{replaced}}.",
+  "replaceResultTruncated": "Quedan más coincidencias. Selecciona un intervalo más pequeño para continuar.",
   "replaceResultWithRefusals": "Reemplazos realizados: {{replaced}}; rechazados: {{refused}} — {{details}}.",
   "clearFilter": "Borrar filtro",
   "replaceAll": "Reemplazar todo",

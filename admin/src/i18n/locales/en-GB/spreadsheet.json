@@ -124,6 +124,7 @@
   "stillReadingFile": "Still reading the file…",
   "openSpreadsheet": "Open spreadsheet",
   "replaceResultSuccess": "Replaced {{replaced}}.",
+  "replaceResultTruncated": "More matches remain. Select a smaller range to continue.",
   "replaceResultWithRefusals": "Replaced {{replaced}}; {{refused}} refused — {{details}}.",
   "clearFilter": "Clear filter",
   "replaceAll": "Replace all",

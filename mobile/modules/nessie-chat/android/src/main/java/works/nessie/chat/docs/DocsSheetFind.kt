@@ -131,14 +131,11 @@ internal fun DocsSheetSession.replace(all: Boolean) {
         .put("wholeCell", asked.wholeCell).put("regex", asked.isPattern).put("inFormulas", asked.inFormulas)
         .put("selection", DocsSheetRules.json(range))
     work({ page.post(path.base + "replace", body) }) { answer ->
-        val done = answer.rows("replaced").size
-        val left = answer.rows("refused")
-        val result = if (left.isEmpty()) page.sheets("find.replaced", "replaced" to done) else {
-            page.sheets(
-                "find.replacedSome", "replaced" to done, "refused" to left.size,
-                "details" to left.take(3).joinToString(", ") { it.text("a1") },
-            )
-        }
+        val result = DocsSheetReplacement(
+            applied = answer.getInt("applied"),
+            refused = answer.rows("refused").map { it.text("sheetName") + "!" + it.text("a1") },
+            truncated = answer.optBoolean("truncated"),
+        ).message { key, values -> page.sheets(key, *values.toList().toTypedArray()) }
         find = find.copy(result = result)
         reader.launch { search() }
     }

@@ -124,6 +124,7 @@
   "stillReadingFile": "Datei wird noch gelesen …",
   "openSpreadsheet": "Spreadsheet öffnen",
   "replaceResultSuccess": "{{replaced}} ersetzt.",
+  "replaceResultTruncated": "Es gibt weitere Treffer. Wählen Sie einen kleineren Bereich aus, um fortzufahren.",
   "replaceResultWithRefusals": "{{replaced}} ersetzt; {{refused}} abgelehnt — {{details}}.",
   "clearFilter": "Filter löschen",
   "replaceAll": "Alle ersetzen",

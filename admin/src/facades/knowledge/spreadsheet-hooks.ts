@@ -50,6 +50,7 @@ export type SpreadsheetFilterModel = {
 const replaceResultSchema = z.object({
   applied: z.number().int().nonnegative(),
   refused: z.array(z.object({ a1: z.string(), sheetName: z.string() })),
+  truncated: z.boolean(),
 })
 export type SpreadsheetReplaceResult = z.infer<typeof replaceResultSchema>
 
