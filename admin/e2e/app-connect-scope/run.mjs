@@ -15,6 +15,29 @@ const projectScreenshotPath = resolve(screenshots, 'project-audience-compact-pro
 const reviewScreenshotPath = resolve(screenshots, 'mixed-pending-review-doorway.png')
 const recoveryScreenshotPath = resolve(screenshots, 'account-recovery-actions.png')
 const recoveryFailureScreenshotPath = resolve(screenshots, 'account-recovery-failure.png')
+
+// The fixture shares the Admin origin. Opening a card or browsing the
+// catalogue in this fresh context must leave browser sign-in untouched.
+const checkFixtureIsolation = async (page) => {
+  const base = `${ADMIN_URL}/e2e/app-connect-scope/`
+  const check = async () => {
+    assert.deepEqual(await page.evaluate(() =>
+      ['token', 'token-mode', 'session-snapshot', 'account-slot'].filter(key =>
+        Object.hasOwn(localStorage, 'nessie.admin.' + key))), [])
+  }
+  await page.goto(base + 'index.html?view=offer&connector=odoo')
+  await page.getByRole('button', { name: 'Connect GitHub', exact: true }).waitFor()
+  await page.getByTestId('app-setup-other-apps').click()
+  await page.getByRole('button', { name: 'Connect RepoReader fixture', exact: true }).waitFor()
+  await check()
+  await page.goto(base + 'index.html?view=builtin&connector=odoo')
+  await page.getByTestId('app-setup-open-integration').waitFor()
+  await check()
+  await page.goto(base + 'catalogue.html')
+  await page.getByRole('textbox', { name: 'Search apps', exact: true }).waitFor()
+  await check()
+}
+
 const admin = await startAdmin({ reuseExisting: false, env: { NESSIE_APP_CONNECT_SCOPE_E2E_FIXTURE: '1' } })
 const browser = await launchBrowser()
 let page
@@ -23,6 +46,7 @@ try {
   // Exercise the blocked popup path without opening any real provider.
   await context.addInitScript(() => { window.open = () => null })
   page = await context.newPage()
+  await checkFixtureIsolation(page)
   await page.goto(`${ADMIN_URL}/e2e/app-connect-scope/index.html`)
   await page.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue('--layer-modal') === '70')
   const audience = page.getByLabel('Choose who this app connection is for')

@@ -32,7 +32,10 @@ In `node admin/e2e/app-connect-scope/run.mjs`, choosing **A project** again
 must retain the existing project. The synthetic Edit audience save holds
 the response while the runner checks the account label, audience picker
 and recipient input are disabled, then reopens the saved connection.
-The fixture mounts the dialog once the mock team session loads. Reconnect
+The fixture and its catalogue admit an in-memory team before mounting the
+dialog. In a fresh browser context, opening the GitHub offer, expanding
+the third-party apps, viewing the Gmail card and opening the catalogue
+must leave the Admin sign-in storage keys absent. Reconnect
 must request the expired account once and show **Add the key** before Close.
 The Asana step blocks the provider popup and closes the review before continuing.
 With `?connector=asana&view=mandatory&failAppRead=1`, opening Stripe refuses the
