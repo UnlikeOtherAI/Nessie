@@ -4,6 +4,7 @@
   "title": "Check computer access after a failed refresh",
   "changes": [
     "If Nessie can’t load agent access or sharing settings, choose Retry on Overview, Agents or People to check which changes were saved.",
-    "If you lose management access to a computer, reopening Sessions no longer shows Close from an earlier visit."
+    "If you lose management access to a computer, reopening Sessions no longer shows Close from an earlier visit.",
+    "When you lose permission to manage a computer, the sharing menu closes. If you regain permission, you can open it again after refreshing the list."
   ]
 }

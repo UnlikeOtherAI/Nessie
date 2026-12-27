@@ -80,7 +80,8 @@ struct AdminComputerList: View {
       AdminComputerDraftsRow(session: session, revision: actions.revision) { drafts = true }
       if let error = actions.error { NessieNotice(error, tone: .danger).nessiePageMargin() }
       AdminComputerLoad(
-        id: "\(paging.key):\(actions.revision)", every: .seconds(20), load: { try await read(paging) }
+        id: "\(paging.key):\(actions.revision)", every: .seconds(20), retainOnFailure: false,
+        load: { try await read(paging) }
       ) { data in
         list(data)
       }
@@ -126,10 +127,13 @@ struct AdminComputerList: View {
     if !data.items.isEmpty {
       NessieSection {
         ForEach(data.items, id: \.id) { record in
+          let role = record["viewerAccess"]["kind"].text
+          let revision = record["authorizationRevision"].count
           AdminComputerRow(
             session: session, record: record, running: data.running[record.id] ?? 0,
             syncing: data.syncing.contains(record.id), actions: actions
           )
+          .id([session.viewer.teamID, session.viewer.userID, record.id, role, String(revision)])
         }
       }
       AdminPager(

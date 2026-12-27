@@ -252,7 +252,7 @@
     "title": "Trouvez vos ordinateurs",
     "text": [
       "Sélectionnez votre équipe, puis ouvrez <strong>Admin</strong> › <strong>Ordinateurs</strong> ou ouvrez votre menu d’avatar et choisissez <strong>Paramètres</strong> › <strong>Vos ordinateurs</strong>. Les ordinateurs partagés avec vous apparaissent au-dessus des étapes de configuration. Si la liste ne se charge pas, choisissez <strong>Réessayer</strong>.",
-      "La liste montre le statut de chaque ordinateur, sa dernière apparition, comment vous pouvez l’utiliser et combien de sessions vous pouvez ouvrir. <strong>Vos</strong> identifie une machine que vous avez connectée. Un ordinateur partagé nomme son propriétaire, son équipe ou son projet là où vous avez accès à cette information."
+      "La liste montre le statut de chaque ordinateur, sa dernière apparition, comment vous pouvez l’utiliser et combien de sessions vous pouvez ouvrir. <strong>Vos</strong> identifie une machine que vous avez connectée. Un ordinateur partagé nomme son propriétaire, son équipe ou son projet là où vous avez accès à cette information. Le menu de partage apparaît uniquement si vous pouvez gérer l’ordinateur."
     ],
     "items": [
       "Ouvrez une ligne pour consulter l’état de la connexion et les fonctions de l’ordinateur dans <strong>Vue d’ensemble</strong>. Sur la page de la liste, choisissez <strong>Sessions des ordinateurs</strong> pour voir toutes les sessions. Si les sessions suivantes ne s’affichent pas, choisissez <strong>Réessayer</strong> pour charger la page manquante.",

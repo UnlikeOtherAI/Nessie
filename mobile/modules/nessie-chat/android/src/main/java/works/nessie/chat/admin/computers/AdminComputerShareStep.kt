@@ -14,18 +14,12 @@ internal fun adminComputerPersonLabel(user: JSONObject): String =
 
 private data class PairingChoices(val people: List<JSONObject>, val onlyOwner: Boolean, val everyone: Boolean)
 
-private suspend fun AdminSession.pairingAccess(executorId: String): JSONObject {
-    val sharing = AdminComputerSharing.read(this, executorId)
-    check(sharing.text("executorId") == executorId && sharing.text("teamId") == viewer.teamId)
-    return sharing
-}
-
 private fun AdminSession.availableForPairing(sharing: JSONObject): Set<String> =
     sharing.rows("availablePeople").map { it.text("userId") }.toSet() -
         sharing.rows("people").map { it.text("userId") }.toSet() - viewer.userId - sharing.text("ownerUserId")
 
 private suspend fun AdminSession.pairingChoices(executorId: String): PairingChoices {
-    val sharing = pairingAccess(executorId)
+    val sharing = AdminComputerSharing.read(this, executorId)
     val allowed = availableForPairing(sharing)
     val people = computerRows("/api/v1/identity/users").filter { it.id in allowed }
     val team = sharing.optBoolean("everyone")
@@ -36,7 +30,7 @@ private suspend fun AdminSession.pairingChoices(executorId: String): PairingChoi
 }
 
 private suspend fun AdminSession.addAccess(executorId: String, addTeam: Boolean, pending: Set<String>) {
-    val sharing = pairingAccess(executorId)
+    val sharing = AdminComputerSharing.read(this, executorId)
     val remaining = pending - sharing.rows("people").map { it.text("userId") }.toSet()
     check(availableForPairing(sharing).containsAll(remaining))
     if (addTeam && !sharing.optBoolean("everyone")) {

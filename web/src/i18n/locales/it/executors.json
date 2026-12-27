@@ -252,7 +252,7 @@
     "title": "Trova i tuoi computer",
     "text": [
       "Seleziona il tuo team, poi apri <strong>Admin</strong> › <strong>Computer</strong> oppure apri il menu del tuo avatar e scegli <strong>Le tue impostazioni</strong> › <strong>I tuoi computer</strong>. I computer condivisi con te compaiono sopra le istruzioni di configurazione. Se l’elenco non si carica, scegli <strong>Riprova</strong>.",
-      "L'elenco mostra lo stato di ogni computer, quando è stato visto per l'ultima volta, come puoi usarlo e quante sessioni puoi aprire. <strong>Yours</strong> identifica una macchina che hai connesso. Un computer condiviso indica il suo proprietario, team o progetto dove hai accesso a quella informazione."
+      "L'elenco mostra lo stato di ogni computer, quando è stato visto per l'ultima volta, come puoi usarlo e quante sessioni puoi aprire. <strong>Yours</strong> identifica una macchina che hai connesso. Un computer condiviso indica il suo proprietario, team o progetto dove hai accesso a quella informazione. Il menu di condivisione appare solo se puoi gestire il computer."
     ],
     "items": [
       "Apri una riga per vedere lo stato della connessione e le funzioni del computer in <strong>Panoramica</strong>. Nella pagina dell’elenco scegli <strong>Sessioni dei computer</strong> per vedere tutte le sessioni. Se le sessioni successive non vengono caricate, scegli <strong>Riprova</strong> per caricare la pagina mancante.",

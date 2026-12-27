@@ -252,7 +252,7 @@
     "title": "Je computers vinden",
     "text": [
       "Selecteer je team en open <strong>Admin</strong> › <strong>Computers</strong>, of open je avatarmenu en kies <strong>Je instellingen</strong> › <strong>Je computers</strong>. Computers die anderen met je hebben gedeeld, staan boven de installatiestappen. Kies <strong>Opnieuw proberen</strong> als de lijst niet wordt geladen.",
-      "De lijst toont de status van elke computer, wanneer die voor het laatst is gezien, hoe je hem kunt gebruiken en hoeveel sessies je kunt openen. <strong>Van jou</strong> markeert een machine die je hebt verbonden. Een gedeelde computer vermeldt de eigenaar, het team of project waarvan je toegang hebt tot die informatie."
+      "De lijst toont de status van elke computer, wanneer die voor het laatst is gezien, hoe je hem kunt gebruiken en hoeveel sessies je kunt openen. <strong>Van jou</strong> markeert een machine die je hebt verbonden. Een gedeelde computer vermeldt de eigenaar, het team of project waarvan je toegang hebt tot die informatie. Het deelmenu verschijnt alleen als je de computer mag beheren."
     ],
     "items": [
       "Open een rij om de verbindingsstatus en mogelijkheden van de computer te bekijken onder <strong>Overzicht</strong>. Kies <strong>Computersessies</strong> op de lijstpagina voor de sessies op al je computers. Als de volgende sessies niet worden geladen, kies je <strong>Opnieuw proberen</strong> om de ontbrekende pagina te laden.",

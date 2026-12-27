@@ -252,7 +252,7 @@
     "title": "Hitta dina datorer",
     "text": [
       "Välj teamet och öppna sedan <strong>Admin</strong> › <strong>Datorer</strong>, eller öppna din avatar-meny och välj <strong>Dina inställningar</strong> › <strong>Dina datorer</strong>. Datorer som andra har delat med dig visas ovanför installationsstegen. Välj <strong>Försök igen</strong> om listan inte läses in.",
-      "Listan visar varje dators status, när den senast sågs, hur du kan använda den och hur många sessioner du kan öppna. <strong>Dina</strong> markerar en maskin som du anslöt. En delad dator anger ägaren, teamet eller projektet där du har åtkomst till den informationen."
+      "Listan visar varje dators status, när den senast sågs, hur du kan använda den och hur många sessioner du kan öppna. <strong>Dina</strong> markerar en maskin som du anslöt. En delad dator anger ägaren, teamet eller projektet där du har åtkomst till den informationen. Delningsmenyn visas bara om du får administrera datorn."
     ],
     "items": [
       "Öppna en rad för att se anslutningsstatus och funktioner under <strong>Översikt</strong>. Välj <strong>Datorsessioner</strong> på listsidan för att se sessioner på alla dina datorer. Om fler sessioner inte läses in väljer du <strong>Försök igen</strong> för att läsa in sidan som saknas.",

@@ -8,7 +8,8 @@ export const executorKeys = {
   navigation: ['executors', 'navigation'] as const,
   index: ['executors', 'index'] as const,
   project: (projectId: string) => ['executors', 'project', projectId] as const,
-  sharing: (executorId: string, teamId?: string) => ['executors', executorId, 'sharing', teamId ?? 'none'] as const,
+  sharing: (executorId: string, teamId?: string, accessVersion?: string) =>
+    ['executors', executorId, 'sharing', teamId ?? 'none', ...(accessVersion ? [accessVersion] : [])] as const,
   sharingUpdate: ['executors', 'sharing-update'] as const,
   attention: ['executors', 'attention'] as const,
   detail: (executorId: string) => ['executors', executorId] as const,

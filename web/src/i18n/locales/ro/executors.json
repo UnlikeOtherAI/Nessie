@@ -252,7 +252,7 @@
     "title": "Găsiți-vă computerele",
     "text": [
       "Selectați-vă echipa, apoi deschideți <strong>Admin</strong> › <strong>Computers</strong> sau deschideți meniul avatar și alegeți <strong>Setările dvs.</strong> › <strong>Computerele dvs.</strong>. Computerele partajate cu dvs. apar deasupra pașilor de configurare. Dacă lista nu se încarcă, alegeți <strong>Reîncercați</strong>.",
-      "Lista arată starea fiecărui computer, când a fost văzut ultima dată, cum îl puteți utiliza și câte sesiuni puteți deschide. <strong>Yours</strong> identifică un aparat pe care l-ați conectat. Un computer partajat își numește proprietarul, echipa sau proiectul în care aveți acces la acele informații."
+      "Lista arată starea fiecărui computer, când a fost văzut ultima dată, cum îl puteți utiliza și câte sesiuni puteți deschide. <strong>Yours</strong> identifică un aparat pe care l-ați conectat. Un computer partajat își numește proprietarul, echipa sau proiectul în care aveți acces la acele informații. Meniul de partajare apare doar dacă poți administra computerul."
     ],
     "items": [
       "Deschideți un rând pentru a vedea starea conexiunii și funcțiile computerului în <strong>Prezentare generală</strong>. Pentru toate sesiunile, alegeți <strong>Sesiuni pe computere</strong> pe pagina listei. Dacă următoarele sesiuni nu se încarcă, alegeți <strong>Reîncercați</strong> pentru a încărca pagina lipsă.",

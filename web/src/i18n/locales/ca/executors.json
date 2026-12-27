@@ -252,7 +252,7 @@
     "title": "Troba els teus ordinadors",
     "text": [
       "Selecciona l’equip i obre <strong>Admin</strong> › <strong>Ordinadors</strong>, o obre el menú del teu avatar i tria <strong>La teva configuració</strong> › <strong>Els teus ordinadors</strong>. Els ordinadors que altres persones han compartit amb tu apareixen a sobre dels passos de configuració. Si la llista no es carrega, tria <strong>Torna-ho a provar</strong>.",
-      "La llista mostra l’estat de cada ordinador, quan s’ha vist per última vegada, com el pots fer servir i quantes sessions hi pots obrir. <strong>Teus</strong> identifica una màquina que has connectat tu. Un ordinador compartit indica el seu propietari, l’equip o el projecte on tens accés a aquesta informació."
+      "La llista mostra l’estat de cada ordinador, quan s’ha vist per última vegada, com el pots fer servir i quantes sessions hi pots obrir. <strong>Teus</strong> identifica una màquina que has connectat tu. Un ordinador compartit indica el seu propietari, l’equip o el projecte on tens accés a aquesta informació. El menú per compartir només apareix si podeu gestionar l’ordinador."
     ],
     "items": [
       "Obre una fila per veure la connexió i les funcions de l’ordinador a <strong>Informació general</strong>. Per veure totes les sessions, tria <strong>Sessions dels ordinadors</strong> a la pàgina de la llista. Si no es carreguen més sessions, tria <strong>Torna-ho a provar</strong> per carregar la pàgina que falta.",

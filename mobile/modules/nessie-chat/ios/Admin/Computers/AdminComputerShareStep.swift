@@ -79,14 +79,6 @@ struct AdminComputerShareStep: View {
     }
   }
 
-  private func access() async throws -> ChatValue {
-    let sharing = try await AdminComputerSharing.read(session, executorID)
-    guard sharing["executorId"].text == executorID, sharing["teamId"].text == session.viewer.teamID else {
-      throw URLError(.cannotParseResponse)
-    }
-    return sharing
-  }
-
   private func available(_ sharing: ChatValue) -> Set<String> {
     let granted = sharing["people"].items.map { $0["userId"].text }
     let offered = sharing["availablePeople"].items.map { $0["userId"].text }
@@ -94,7 +86,7 @@ struct AdminComputerShareStep: View {
   }
 
   private func read() async throws -> Choices {
-    let sharing = try await access()
+    let sharing = try await AdminComputerSharing.read(session, executorID)
     let users = try await session.get("/api/v1/identity/users")
     let allowed = available(sharing)
     let team = sharing["everyone"].yes
@@ -106,7 +98,7 @@ struct AdminComputerShareStep: View {
 
   private func save(addTeam: Bool, pending: Set<String>) {
     actions.run("share", session, failure: adminText("computersHome.add.share.failed")) {
-      let sharing = try await access()
+      let sharing = try await AdminComputerSharing.read(session, executorID)
       let remaining = pending.subtracting(sharing["people"].items.map { $0["userId"].text })
       guard remaining.isSubset(of: available(sharing)) else { throw URLError(.badServerResponse) }
       if addTeam && !sharing["everyone"].yes {

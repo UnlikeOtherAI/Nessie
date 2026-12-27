@@ -167,6 +167,25 @@ try {
     await control('Marek’s PC').click()
     await menu.waitFor()
     assert.equal(await menu.getByRole('menuitemradio', { name: 'Just me' }).count(), 0)
+    // Recheck the same open row on foreground. Losing administration must
+    // unmount both triggers. Restoring it must not reopen the previous menu.
+    const before = writes.length
+    const saved = grants.get('marek-pc')
+    const foreground = () => page.evaluate(() => window.dispatchEvent(new Event('visibilitychange')))
+    grants.delete('marek-pc')
+    await foreground()
+    await control('Marek’s PC').waitFor({ state: 'detached' })
+    await menu.waitFor({ state: 'detached' })
+    assert.equal(await page.locator('[data-testid="computer-access-button"][aria-label^="Who can use Marek"]').count(), 0)
+    grants.set('marek-pc', saved)
+    await foreground()
+    await allSay('Marek’s PC', 'You and 1 person')
+    assert.equal(await control('Marek’s PC').getAttribute('aria-expanded'), 'false')
+    assert.equal(await menu.count(), 0)
+    assert.equal(writes.length, before)
+    await control('Marek’s PC').click()
+    await menu.waitFor()
+    assert.equal(await menu.getByRole('menuitemradio', { name: 'Just me' }).count(), 0)
     await page.keyboard.press('Escape')
     await menu.waitFor({ state: 'detached' })
 

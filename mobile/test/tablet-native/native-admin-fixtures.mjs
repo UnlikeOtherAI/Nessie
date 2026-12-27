@@ -53,8 +53,10 @@ export function createNativeAdminFixtures() {
   const todos = createTodoFixtures({ agent, id, date, user })
   const path = '/api/v1/agents/' + agent.id
   const pairing = process.env.ADMIN_NATIVE_COMPUTER_PAIRING === '1' ? createPairingFixture(id, user) : null
-  const computer = pairing || process.env.ADMIN_NATIVE_COMPUTER_RECOVERY === '1'
-    ? computerRecovery(id(60), user, agent) : null
+  const accessOwner = process.env.ADMIN_NATIVE_COMPUTER_RECOVERY === 'access'
+    ? { userId: id(75), name: 'Robin King' } : null
+  const computer = pairing || accessOwner || process.env.ADMIN_NATIVE_COMPUTER_RECOVERY === '1'
+    ? computerRecovery(id(60), user, agent, accessOwner) : null
   const respond = (route, request) => {
     const { pathname, searchParams } = new URL(request.url())
     const reject = (status, code, message) => route.fulfill({ status, json: { error: { code, message } } })
@@ -254,7 +256,7 @@ export function createNativeAdminFixtures() {
 }
 
 // One accepted switch change followed by one failed refresh, independent on each tab.
-function computerRecovery(id, ownerUserId, agent) {
+function computerRecovery(id, ownerUserId, agent, accessOwner) {
   const root = '/api/v1/executors'
   const machine = root + '/' + id
   const grants = '/api/v1/identity/accounts/computer:' + id + '/agents'
@@ -263,10 +265,24 @@ function computerRecovery(id, ownerUserId, agent) {
   const scout = { agentId: agent.id, name: agent.name, allowed: false, role: agent.role }
   const sharing = { executorId: id, ownerUserId, everyone: false, projects: [], availableProjects: [],
     availablePeople: [], people: [{ userId: ownerUserId, role: 'admin', name: 'Alex Example' }] }
+  let reads = 0
+  if (accessOwner) {
+    record.pairedByViewer = false
+    record.viewerAccess = { kind: 'person', owner: accessOwner }
+    sharing.ownerUserId = accessOwner.userId
+    sharing.people.push({ ...accessOwner, role: 'admin' })
+  }
   const refuse = new Set()
   return (request, result, reject) => {
     const { pathname, searchParams } = new URL(request.url())
     const path = decodeURIComponent(pathname)
+    if (accessOwner && path === machine + '/sharing') {
+      if (request.method() !== 'GET') return reject(403, 'FORBIDDEN', 'Read-only fixture.')
+      reads++
+      if (reads === 2) return reject(403, 'FORBIDDEN', 'Management removed.')
+      if (reads === 3) return reject(503, 'UNAVAILABLE', 'Try again.')
+      if (reads >= 4) sharing.everyone = true
+    }
     if (request.method() === 'PUT' && path === grants + '/' + agent.id) {
       scout.allowed = request.postDataJSON().allowed
       refuse.add(grants)

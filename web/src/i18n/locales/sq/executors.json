@@ -252,7 +252,7 @@
     "title": "Gjeni kompjuterët tuaj",
     "text": [
       "Zgjidhni ekipin tuaj, pastaj hapni <strong>Administrimi</strong> › <strong>Kompjuterët</strong> ose hapni menynë e avatarit dhe zgjidhni <strong>Cilësimet tuaja</strong> › <strong>Kompjuterët tuaj</strong>. Kompjuterët që të tjerët kanë ndarë me ju shfaqen mbi hapat e konfigurimit. Nëse lista nuk ngarkohet, zgjidhni <strong>Provo përsëri</strong>.",
-      "Lista tregon statusin e çdo kompjuteri, kur u pa për herë të fundit, si mund ta përdorni dhe sa seanca mund të hapni. <strong>Të tutë</strong> identifikon një makinë që e lidhët ju. Një kompjuter i përbashkët emërton pronarin, ekipin ose projektin ku keni qasje në atë informacion."
+      "Lista tregon statusin e çdo kompjuteri, kur u pa për herë të fundit, si mund ta përdorni dhe sa seanca mund të hapni. <strong>Të tutë</strong> identifikon një makinë që e lidhët ju. Një kompjuter i përbashkët emërton pronarin, ekipin ose projektin ku keni qasje në atë informacion. Menyja e ndarjes shfaqet vetëm nëse keni të drejtë ta menaxhoni kompjuterin."
     ],
     "items": [
       "Hapni një rresht për të parë gjendjen e lidhjes dhe funksionet e kompjuterit te <strong>Përmbledhja</strong>. Për të parë të gjitha seancat, zgjidhni <strong>Seancat e kompjuterëve</strong> në faqen e listës. Nëse nuk ngarkohen seanca të tjera, zgjidhni <strong>Provo përsëri</strong> për të ngarkuar faqen që mungon.",

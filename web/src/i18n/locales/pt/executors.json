@@ -252,7 +252,7 @@
     "title": "Encontre seus computadores",
     "text": [
       "Selecione sua equipe e abra <strong>Administração</strong> › <strong>Computadores</strong> ou abra o menu do avatar e escolha <strong>Suas configurações</strong> › <strong>Seus computadores</strong>. Os computadores compartilhados com você aparecem acima das etapas de configuração. Se a lista não carregar, escolha <strong>Tentar novamente</strong>.",
-      "A lista mostra o status de cada computador, quando foi visto pela última vez, como você pode usá-lo e quantas sessões pode abrir. <strong>Seus</strong> identifica uma máquina que você conectou. Um computador compartilhado informa o proprietário, a equipe ou o projeto ao qual você tem acesso."
+      "A lista mostra o status de cada computador, quando foi visto pela última vez, como você pode usá-lo e quantas sessões pode abrir. <strong>Seus</strong> identifica uma máquina que você conectou. Um computador compartilhado informa o proprietário, a equipe ou o projeto ao qual você tem acesso. O menu de partilha só aparece se puder gerir o computador."
     ],
     "items": [
       "Abra uma linha para ver o estado da conexão e os recursos do computador em <strong>Visão geral</strong>. Na página da lista, escolha <strong>Sessões dos computadores</strong> para ver todas as sessões. Se as sessões seguintes não forem carregadas, escolha <strong>Tentar novamente</strong> para carregar a página em falta.",

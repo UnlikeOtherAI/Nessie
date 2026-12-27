@@ -252,7 +252,7 @@
     "title": "Számítógépek megkeresése",
     "text": [
       "Válaszd ki a csapatodat, majd nyisd meg az <strong>Admin</strong> › <strong>Számítógépek</strong> menüt, vagy nyisd meg az avatármenüt, és válaszd a <strong>Saját beállítások</strong> › <strong>Saját számítógépek</strong> lehetőséget. A veled megosztott számítógépek a beállítási lépések felett jelennek meg. Ha a lista nem töltődik be, válaszd az <strong>Újra</strong> lehetőséget.",
-      "A lista minden számítógép állapotát, utolsó észlelési idejét, használati módját és a megnyitható munkamenetek számát mutatja. A <strong>Sajátjaim</strong> jelöli a te általad csatlakoztatott gépet. A megosztott számítógép a tulajdonosát, csapatát vagy azt a projektet nevezi meg, amelyhez van hozzáférésed."
+      "A lista minden számítógép állapotát, utolsó észlelési idejét, használati módját és a megnyitható munkamenetek számát mutatja. A <strong>Sajátjaim</strong> jelöli a te általad csatlakoztatott gépet. A megosztott számítógép a tulajdonosát, csapatát vagy azt a projektet nevezi meg, amelyhez van hozzáférésed. A megosztási menü csak akkor jelenik meg, ha jogosult a számítógép kezelésére."
     ],
     "items": [
       "Nyiss meg egy sort. Az <strong>Áttekintés</strong> lapon láthatod a kapcsolat állapotát és a gép képességeit. Az összes munkamenethez válaszd a lista oldalán a <strong>Számítógépes munkamenetek</strong> lehetőséget. Ha nem töltődnek be a további munkamenetek, válaszd az <strong>Újra</strong> lehetőséget a hiányzó oldal betöltéséhez.",
