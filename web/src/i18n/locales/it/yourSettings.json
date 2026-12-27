@@ -230,7 +230,7 @@
         "Apri il menu del tuo account e scegli <strong>Imposta uno stato</strong>, oppure <strong>Modifica stati</strong> quando ne hai uno. Puoi anche aprire <strong>Le tue impostazioni</strong> → <strong>Stato</strong>.",
         "Per uno comune, premi <strong>In riunione</strong>, <strong>Malato</strong> o <strong>In ferie</strong> sotto <strong>Aggiunta rapida</strong>. Se hai già salvato questo stato, Nessie lo attiva. Se l’elenco non si carica, scegli prima <strong>Riprova</strong>.",
         "Per uno tuo, premi <strong>Nuovo stato</strong>, scegli un’<strong>Icona</strong>, scrivi un’<strong>Etichetta</strong> e premi <strong>Aggiungi stato</strong>.",
-        "Nella pagina dello stato, scegli <strong>Disattiva automaticamente</strong>: <strong>Mai</strong>, oppure un tempo da 15 minuti a 24 ore. Un nuovo stato viene impostato per disattivarsi dopo 1 ora.",
+        "Nella pagina dello stato, scegli <strong>Disattiva automaticamente</strong>: <strong>Mai</strong>, oppure un tempo da 15 minuti a 24 ore. Un nuovo stato viene impostato per disattivarsi dopo 1 ora. Se una modifica non viene salvata sul web, scegli <strong>Riprova</strong>.",
         "Sul web scegli <strong>Attivazione manuale</strong>. La tua scelta ha la precedenza sulla programmazione finché non la annulli o scade."
       ],
       "after": [

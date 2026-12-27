@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry a status edit on the web",
+  "changes": [
+    "After a successful retry, the status name, icon or automatic end time shows the value you saved.",
+    "If you change the name back while Nessie is still saving, it keeps your last choice."
+  ]
+}

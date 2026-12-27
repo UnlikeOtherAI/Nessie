@@ -230,7 +230,7 @@
         "Otvorite meni svog naloga i izaberite <strong>Postavi status</strong>, ili <strong>Uredi statuse</strong> kada ga imate. Možete otvoriti i <strong>Vaše postavke</strong> → <strong>Status</strong>.",
         "Za uobičajen status pritisnite <strong>Na sastanku</strong>, <strong>Bolovanje</strong> ili <strong>Odmor</strong> pored <strong>Brzo dodavanje</strong>. Ako ste već sačuvali taj status, Nessie ga uključuje. Ako se lista ne učita, prvo izaberite <strong>Pokušaj ponovo</strong>.",
         "Za svoj status pritisnite <strong>Novi status</strong>, izaberite <strong>Ikonu</strong>, upišite <strong>Oznaku</strong> i pritisnite <strong>Dodaj status</strong>.",
-        "Na stranici statusa izaberite <strong>Automatski poništi</strong>: <strong>Nikad</strong>, ili vrijeme od 15 minuta do 24 sata. Novi status je podešen da se poništi poslije 1 sata.",
+        "Na stranici statusa izaberite <strong>Automatski poništi</strong>: <strong>Nikad</strong>, ili vrijeme od 15 minuta do 24 sata. Novi status je podešen da se poništi poslije 1 sata. Ako se izmjena u web aplikaciji ne sačuva, odaberite <strong>Pokušaj ponovo</strong>.",
         "Na webu uključite <strong>Ručno aktiviranje</strong>. Vaš izbor ima prednost nad rasporedom dok ga ne uklonite ili dok ne istekne."
       ],
       "after": [

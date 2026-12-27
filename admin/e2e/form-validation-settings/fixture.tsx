@@ -57,7 +57,10 @@ const status: UserStatusRecord = {
 }
 const statusPath = '/api/v1/identity/statuses'
 const statusList = { reads: 0, writes: [] as string[], active: false }
+let editedStatus = { ...status, isActive: false }
+let editAttempts = 0
 const readStatuses = () => {
+  if (surface === 'status-edit') return [editedStatus]
   if (surface === 'status-visibility') return [{
     ...status, activeNow: true, isActive: statusList.active,
     schedules: [{
@@ -96,7 +99,19 @@ const api = {
   },
   postPage: async () => ({ data: [], meta: { hasMore: false, nextCursor: null, total: 0 } }),
   put: async (path: string, body?: unknown) => { calls.push({ body, path }); return {} },
-  patch: async (path: string, body?: unknown) => { calls.push({ body, path }); return {} },
+  patch: async (path: string, body: Partial<UserStatusRecord>) => {
+    calls.push({ body, path })
+    if (surface !== 'status-edit' || path !== `${statusPath}/${ids.status}`) return {}
+    editAttempts += 1
+    if (editAttempts === 1) {
+      if (params.get('save') !== 'hold') throw new Error('Status edit refused')
+      await new Promise<void>((resolve) => {
+        window.addEventListener('release-status', () => resolve(), { once: true })
+      })
+    }
+    editedStatus = { ...editedStatus, ...body }
+    return editedStatus
+  },
   delete: async (path: string) => {
     calls.push({ path })
     if (path === `${statusPath}/active`) {
@@ -161,10 +176,10 @@ createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <ApiClientProvider client={api}>
       <AuthSessionContext.Provider value={session}>
-        {surface === 'status-visibility' ? (
+        {surface === 'status-visibility' || surface === 'status-edit' ? (
           <MemoryRouter initialEntries={[`/settings/status/${ids.status}`]}>
             <LocalBackProvider><LocalizationProvider>
-              <aside><StatusSection onClose={() => undefined} /></aside>
+              {surface === 'status-visibility' && <aside><StatusSection onClose={() => undefined} /></aside>}
               <Routes><Route path="/settings/status/:statusId" element={<StatusDetailPage />} /></Routes>
             </LocalizationProvider></LocalBackProvider>
           </MemoryRouter>

@@ -230,7 +230,7 @@
         "Hesap menünüzü açın ve <strong>Durum oluştur</strong> seçeneğini seçin ya da bir durumunuz olduktan sonra <strong>Durumları düzenle</strong>'yi seçin. <strong>Ayarlarınız</strong> → <strong>Durum</strong> bölümünü de açabilirsiniz.",
         "Yaygın bir durum için <strong>Hızlı ekle</strong> altındaki <strong>Toplantıda</strong>, <strong>Hastayım</strong> veya <strong>Tatilde</strong> düğmesine basın. Bu durumu daha önce kaydettiyseniz Nessie onu etkinleştirir. Liste yüklenmezse önce <strong>Yeniden dene</strong> seçeneğini belirleyin.",
         "Kendi durumunuz için <strong>Yeni durum</strong> düğmesine basın, bir <strong>Simge</strong> seçin, bir <strong>Etiket</strong> yazın ve <strong>Durum ekle</strong> düğmesine basın.",
-        "Durumun sayfasında <strong>Otomatik olarak temizle</strong> seçeneğini seçin: <strong>Asla</strong> ya da 15 dakika ile 24 saat arasında bir süre. Yeni bir durum, 1 saat sonra temizlenecek şekilde ayarlanır.",
+        "Durumun sayfasında <strong>Otomatik olarak temizle</strong> seçeneğini seçin: <strong>Asla</strong> ya da 15 dakika ile 24 saat arasında bir süre. Yeni bir durum, 1 saat sonra temizlenecek şekilde ayarlanır. Web’de bir değişiklik kaydedilmezse <strong>Yeniden dene</strong> seçeneğini belirleyin.",
         "Web’de <strong>Elle etkinleştirme</strong> seçeneğini açın. Seçiminiz, siz kaldırana veya süresi dolana kadar zamanlamadan önceliklidir."
       ],
       "after": [

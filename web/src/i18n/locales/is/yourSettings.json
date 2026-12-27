@@ -230,7 +230,7 @@
         "Opnaðu reikningsvalmyndina þína og veldu <strong>Setja upp stöðu</strong>, eða <strong>Breyta stöðum</strong> þegar þú átt eina. Þú getur líka opnað <strong>Stillingarnar þínar</strong> → <strong>Staða</strong>.",
         "Fyrir algenga stöðu, ýttu á <strong>Á fundi</strong>, <strong>Veikur</strong> eða <strong>Í fríi</strong> við hliðina á <strong>Fljótleg viðbót</strong>. Ef þú hefur þegar vistað þessa stöðu kveikir Nessie á henni. Ef listinn hleðst ekki skaltu fyrst velja <strong>Retry</strong>.",
         "Fyrir þína eigin, ýttu á <strong>Ný staða</strong>, veldu <strong>Tákn</strong>, skrifaðu <strong>Merkimiða</strong> og ýttu á <strong>Bæta við stöðu</strong>.",
-        "Á síðu stöðunnar, veldu <strong>Hreinsa sjálfkrafa</strong>: <strong>Aldrei</strong>, eða tíma frá 15 mínútum upp í 24 klukkustundir. Ný staða er stillt á að hreinsast eftir 1 klukkustund.",
+        "Á síðu stöðunnar, veldu <strong>Hreinsa sjálfkrafa</strong>: <strong>Aldrei</strong>, eða tíma frá 15 mínútum upp í 24 klukkustundir. Ný staða er stillt á að hreinsast eftir 1 klukkustund. Ef breyting vistast ekki á vefnum skaltu velja <strong>Retry</strong>.",
         "Kveiktu á <strong>Handvirkri virkjun</strong> á vefnum. Valið þitt hefur forgang fram yfir áætlunina þar til þú afturkallar það eða það rennur út."
       ],
       "after": [

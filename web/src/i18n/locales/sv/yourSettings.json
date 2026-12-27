@@ -230,7 +230,7 @@
         "Öppna din kontomeny och välj <strong>Skapa en status</strong>, eller <strong>Redigera statusar</strong> när du har en. Du kan också öppna <strong>Dina inställningar</strong> → <strong>Status</strong>.",
         "För en vanlig status, tryck på <strong>I ett möte</strong>, <strong>Sjuk</strong> eller <strong>Semester</strong> bredvid <strong>Snabbtillägg</strong>. Om du redan har sparat statusen aktiverar Nessie den. Om listan inte läses in väljer du först <strong>Försök igen</strong>.",
         "För en egen status, tryck på <strong>Ny status</strong>, välj en <strong>Ikon</strong>, skriv en <strong>Etikett</strong> och tryck på <strong>Lägg till status</strong>.",
-        "På statusens sida, välj <strong>Rensa automatiskt</strong>: <strong>Aldrig</strong>, eller en tid från 15 minuter till 24 timmar. En ny status är inställd på att rensas efter 1 timme.",
+        "På statusens sida, välj <strong>Rensa automatiskt</strong>: <strong>Aldrig</strong>, eller en tid från 15 minuter till 24 timmar. En ny status är inställd på att rensas efter 1 timme. Välj <strong>Försök igen</strong> om en ändring på webben inte sparas.",
         "Slå på <strong>Manuell aktivering</strong> på webben. Ditt val har företräde framför schemat tills du tar bort det eller det löper ut."
       ],
       "after": [

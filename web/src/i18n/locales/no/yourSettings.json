@@ -230,7 +230,7 @@
         "Åpne kontomenyen din og velg <strong>Opprett en status</strong>, eller <strong>Rediger statuser</strong> når du har en. Du kan også åpne <strong>Dine innstillinger</strong> → <strong>Status</strong>.",
         "For en vanlig en trykker du <strong>I et møte</strong>, <strong>Syk</strong> eller <strong>Ferie</strong> ved siden av <strong>Hurtigvalg</strong>. Hvis du allerede har lagret denne statusen, slår Nessie den på. Hvis listen ikke lastes inn, velger du først <strong>Prøv igjen</strong>.",
         "For din egen trykker du <strong>Ny status</strong>, velger et <strong>Ikon</strong>, skriver en <strong>Etikett</strong> og trykker <strong>Legg til status</strong>.",
-        "På statusens side velger du <strong>Fjern automatisk</strong>: <strong>Aldri</strong>, eller et tidspunkt fra 15 minutter til 24 timer. En ny status settes til å fjernes etter 1 time.",
+        "På statusens side velger du <strong>Fjern automatisk</strong>: <strong>Aldri</strong>, eller et tidspunkt fra 15 minutter til 24 timer. En ny status settes til å fjernes etter 1 time. Hvis en endring ikke lagres på nettet, velger du <strong>Prøv igjen</strong>.",
         "Slå på <strong>Manuell aktivering</strong> på nettet. Valget ditt går foran tidsplanen til du fjerner det eller det utløper."
       ],
       "after": [

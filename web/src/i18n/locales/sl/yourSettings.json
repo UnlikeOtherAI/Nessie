@@ -230,7 +230,7 @@
         "Odprite meni računa in izberite <strong>Nastavi stanje</strong> ali, ko ga imate, <strong>Uredi stanja</strong>. Lahko odprete tudi <strong>Vaše nastavitve</strong> → <strong>Stanje</strong>.",
         "Za pogosto stanje pritisnite <strong>Na sestanku</strong>, <strong>Bolan</strong> ali <strong>Dopust</strong> ob <strong>Hitro dodajanje</strong>. Če ste to stanje že shranili, ga Nessie vklopi. Če se seznam ne naloži, najprej izberite <strong>Poskusi znova</strong>.",
         "Za svoje stanje pritisnite <strong>Novo stanje</strong>, izberite <strong>Ikono</strong>, vpišite <strong>Oznako</strong> in pritisnite <strong>Dodaj stanje</strong>.",
-        "Na strani stanja izberite <strong>Samodejno počisti</strong>: <strong>Nikoli</strong> ali čas od 15 minut do 24 ur. Novo stanje je nastavljeno, da se počisti po eni uri.",
+        "Na strani stanja izberite <strong>Samodejno počisti</strong>: <strong>Nikoli</strong> ali čas od 15 minut do 24 ur. Novo stanje je nastavljeno, da se počisti po eni uri. Če se sprememba v spletni različici ne shrani, izberi <strong>Poskusi znova</strong>.",
         "V spletu vklopite <strong>Ročno aktiviranje</strong>. Vaša izbira ima prednost pred urnikom, dokler je ne prekličete ali ne poteče."
       ],
       "after": [

@@ -230,7 +230,7 @@
         "Hapni menynë e llogarisë suaj dhe zgjidhni <strong>Cakto një status</strong>, ose <strong>Redakto statuset</strong> kur të keni një. Mund të hapni edhe <strong>Cilësimet tuaja</strong> → <strong>Statusi</strong>.",
         "Për një status të zakonshëm, shtypni <strong>Në takim</strong>, <strong>I sëmurë</strong> ose <strong>Pushim</strong> pranë <strong>Shtim i shpejtë</strong>. Nëse e keni ruajtur më parë këtë status, Nessie e aktivizon. Nëse lista nuk ngarkohet, zgjidhni fillimisht <strong>Provo përsëri</strong>.",
         "Për një status tuajin, shtypni <strong>Status i ri</strong>, zgjidhni një <strong>Ikonë</strong>, shkruani një <strong>Etiketë</strong> dhe shtypni <strong>Shto statusin</strong>.",
-        "Te faqja e statusit, zgjidhni <strong>Pastro automatikisht</strong>: <strong>Kurrë</strong>, ose një kohë nga 15 minuta deri në 24 orë. Një status i ri caktohet të pastrohet pas 1 ore.",
+        "Te faqja e statusit, zgjidhni <strong>Pastro automatikisht</strong>: <strong>Kurrë</strong>, ose një kohë nga 15 minuta deri në 24 orë. Një status i ri caktohet të pastrohet pas 1 ore. Nëse një ndryshim nuk ruhet në ueb, zgjidh <strong>Provo përsëri</strong>.",
         "Në ueb aktivizoni <strong>Aktivizimin manual</strong>. Zgjedhja juaj ka përparësi ndaj orarit derisa ta hiqni ose të skadojë."
       ],
       "after": [

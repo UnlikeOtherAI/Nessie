@@ -230,7 +230,7 @@
         "Avaa tilivalikko ja valitse <strong>Aseta tila</strong>, tai <strong>Muokkaa tiloja</strong>, kun sinulla on jo yksi. Voit myös avata <strong>Asetuksesi</strong> → <strong>Tila</strong>.",
         "Yleistä tilaa varten paina kohdassa <strong>Pikalisäys</strong> <strong>Palaverissa</strong>, <strong>Sairas</strong> tai <strong>Lomalla</strong>. Jos olet jo tallentanut tämän tilan, Nessie ottaa sen käyttöön. Jos luettelo ei lataudu, valitse ensin <strong>Yritä uudelleen</strong>.",
         "Omaa tilaa varten paina <strong>Uusi tila</strong>, valitse <strong>Kuvake</strong>, kirjoita <strong>Teksti</strong> ja paina <strong>Lisää tila</strong>.",
-        "Tilan sivulla valitse <strong>Tyhjennä automaattisesti</strong>: <strong>Ei koskaan</strong> tai aika 15 minuutista 24 tuntiin. Uusi tila tyhjennetään oletuksena tunnin kuluttua.",
+        "Tilan sivulla valitse <strong>Tyhjennä automaattisesti</strong>: <strong>Ei koskaan</strong> tai aika 15 minuutista 24 tuntiin. Uusi tila tyhjennetään oletuksena tunnin kuluttua. Jos muutos ei tallennu verkkoversiossa, valitse <strong>Yritä uudelleen</strong>.",
         "Ota verkossa käyttöön <strong>Manuaalinen aktivointi</strong>. Valintasi ohittaa aikataulun, kunnes poistat sen tai se vanhenee."
       ],
       "after": [
