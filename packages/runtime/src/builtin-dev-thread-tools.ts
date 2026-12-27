@@ -103,7 +103,7 @@ export const DEV_THREAD_TOOLS = [
       selectionReason: { type: 'string', description: 'Why this provider or model was selected.' } },
     ['sessionId', 'requestKey', 'modelSelection', 'selectionReason'], false),
   tool('dev_thread_move', 'Move ticket thread to another Computer',
-    'Move a ticket thread to another granted Computer and switch its provider or model.',
+    'Move a ticket thread to an approved Computer and change its provider or model.',
     'Move this ticket’s linked T3 session to another granted Computer from dev_machines (for example when a required '
     + 'provider, model, quota or platform is available there), keeping the same sessionId, branch and pull request. '
     + 'For an existing handoff use dev_thread_read imports:true and dev_thread_recover first. Configure separately. Otherwise make sure the session is idle and has committed and pushed its branch first, and pass an '
