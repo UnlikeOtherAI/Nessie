@@ -138,7 +138,10 @@ const client = {
     if (path === '/api/v1/executors/folder-sync') return { computers: [] }
     if (path === '/api/v1/executors' || path.startsWith('/api/v1/executors?')) return computers
     if (path.startsWith('/api/v1/identity/teams')) return Array.from({ length: count }, (_, i) => ({ id: id(i), name: `Team ${i + 1}`, memberCount: i + 1 }))
-    if (path.startsWith('/api/v1/identity/statuses')) return [{ id: id(0), label: 'Working', emoji: '💼', activeNow: false, isActive: false, schedules: [] }]
+    if (path.startsWith('/api/v1/identity/statuses')) return Array.from({ length: count }, (_, index) => ({
+      id: id(index), label: index === 0 ? 'Working' : `Status ${index + 1}`,
+      emoji: '💼', activeNow: false, isActive: false, schedules: [],
+    }))
     return []
   },
   delete: async (path: string) => {

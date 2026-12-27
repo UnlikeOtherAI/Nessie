@@ -36,14 +36,12 @@ try {
       assert.ok(Math.abs(geometry.floor - height) <= 1, JSON.stringify(geometry))
       assert.ok(geometry.bodyBottom <= geometry.footerTop + 1, JSON.stringify(geometry))
       assert.ok(geometry.width <= geometry.viewportWidth, JSON.stringify(geometry))
-      if (surface !== 'statuses') {
-        await footer.getByLabel('Items per page').selectOption('10')
-        await footer.getByText('Page 1 of 4', { exact: true }).waitFor()
-        await footer.getByRole('button', { name: 'Next page' }).click()
-        await footer.getByText('Page 2 of 4', { exact: true }).waitFor()
-        await footer.getByRole('button', { name: 'Previous page' }).click()
-        await footer.getByText('Page 1 of 4', { exact: true }).waitFor()
-      }
+      await footer.getByLabel('Items per page').selectOption('10')
+      await footer.getByText('Page 1 of 4', { exact: true }).waitFor()
+      await footer.getByRole('button', { name: 'Next page' }).click()
+      await footer.getByText('Page 2 of 4', { exact: true }).waitFor()
+      await footer.getByRole('button', { name: 'Previous page' }).click()
+      await footer.getByText('Page 1 of 4', { exact: true }).waitFor()
       if (surface === 'pricing') {
         await page.getByText('Cached output $/M: $0.25', { exact: true }).first().waitFor()
         await page.getByText('Cache write $/M: $0.75', { exact: true }).first().waitFor()
@@ -70,6 +68,9 @@ try {
         await pairing.waitFor({ state: 'hidden' })
       }
     }
+    await page.goto(`${ADMIN_URL}/e2e/index-consistency/index.html?surface=statuses&state=short&native=1`)
+    await page.getByRole('button', { name: 'Open: Working', exact: true }).waitFor()
+    assert.equal(await page.getByLabel('Items per page').count(), 0)
     await page.goto(`${ADMIN_URL}/e2e/index-consistency/index.html?surface=pricing&state=short&native=1`)
     await page.getByRole('button', { name: 'Delete', exact: true }).click()
     const deletion = page.getByRole('dialog')
