@@ -28,6 +28,7 @@ final class ConversationController: ObservableObject {
   @Published var sheet: ConversationSheet?
   @Published var prompt: ConversationPrompt?
   @Published var renameDraft = ""
+  private(set) var renameError: String?
   /// Where a sheet that closes sends the person, once UIKit has finished dismissing it.
   var afterSheet: String?
   private(set) var api: ChatAPI
@@ -98,6 +99,7 @@ final class ConversationController: ObservableObject {
     recordSerial += 1
     callSerial += 1
     extras.callStarting = false
+    extras.renaming = false
     pendingRefresh?.cancel()
     pendingRefresh = nil
     pendingDirectory = false
@@ -273,7 +275,9 @@ final class ConversationController: ObservableObject {
     extras.call = nil
     await refreshCall()
   }
+}
 
+extension ConversationController {
   func perform(_ command: ConversationCommand) {
     let page = identity()
     switch command {
@@ -285,8 +289,9 @@ final class ConversationController: ObservableObject {
     case .agent: sheet = .agent
     case .moveUpdates: moveUpdates()
     case .rename:
-      guard let record = extras.conversation else { return }
+      guard let record = extras.conversation, !extras.renaming else { return }
       initialTitle = ConversationRules.title(record)
+      renameError = nil
       renameDraft = initialTitle
       prompt = .rename
     case .leave: prompt = .leave
@@ -315,9 +320,29 @@ final class ConversationController: ObservableObject {
     attempt { try await self.archive(context, archived: true) }
   }
 
+  var renameTitle: String? {
+    guard let record = extras.conversation, !extras.renaming else { return nil }
+    return ConversationRules.rename(renameDraft, opened: initialTitle, current: ConversationRules.title(record))
+  }
+
   func saveRename() {
-    guard let context = identity().conversationContext else { return }
-    attempt { try await self.rename(context) }
+    guard let context = identity().conversationContext, context.canRename(extras),
+      let title = renameTitle, current(api, address) else { return }
+    let origin = api
+    let path = address
+    extras.renaming = true
+    Task {
+      defer { if current(origin, path) { extras.renaming = false } }
+      guard current(origin, path) else { return }
+      do {
+        try await origin.get("/api/v1/agents/threads/" + context.thread, "PATCH", ["title": title])
+        if current(origin, path) { await refreshRecord() }
+      } catch {
+        guard current(origin, path), prompt == nil, sheet == nil else { return }
+        renameError = error.localizedDescription
+        prompt = .rename
+      }
+    }
   }
 
   func openCall(_ url: URL) { UIApplication.shared.open(url) }
@@ -354,17 +379,6 @@ final class ConversationController: ObservableObject {
   private func leave(_ context: ConversationContext) async throws {
     try await api.get("/api/v1/messaging/channels/" + context.channel.id + "/members/" + context.userID, "DELETE")
     navigate("/channels")
-  }
-
-  private func rename(_ context: ConversationContext) async throws {
-    let title = renameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !title.isEmpty, title.count <= 80, title != initialTitle.trimmingCharacters(in: .whitespacesAndNewlines),
-      let existing = extras.conversation, title != ConversationRules.title(existing), context.canRename(extras)
-    else { return }
-    let origin = api
-    let path = address
-    try await api.get("/api/v1/agents/threads/" + context.thread, "PATCH", ["title": title])
-    if current(origin, path) { await refreshRecord() }
   }
 
   private func call(_ context: ConversationContext) async throws {

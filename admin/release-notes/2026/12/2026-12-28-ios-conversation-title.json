@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Check a conversation title before saving",
+  "changes": [
+    "Rename shows the 80-character limit and keeps Save unavailable until the new title fits. Some emoji count as more than one character.",
+    "If saving fails while you’re in the conversation, you can retry with the name you entered."
+  ]
+}

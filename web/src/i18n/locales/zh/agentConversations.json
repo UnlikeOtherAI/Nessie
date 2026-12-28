@@ -83,7 +83,7 @@
       "要更改哪些代理可以回复，请由组织所有者或管理员打开 <strong>Details</strong> → <strong>Agents</strong>。私信中的人员保持不变。如果需要让更多人参与讨论，请新建频道。",
       "如果你是频道成员，可以通过 <strong>Details</strong> → <strong>Agents</strong> → <strong>添加我的助理</strong> 添加自己的个人助理。其他成员可以向助理询问共享对话中的内容。你的私密文档仍然保密。选择助理旁边的 <strong>Remove from channel</strong>，即可将其移出频道。如果需要重新授权，请先移除助理，再重新添加。",
       "要让繁忙的对话安静下来，请打开 <strong>Details</strong> → <strong>Notifications</strong>，然后开启 <strong>Mute this conversation</strong>。有人提及你时，仍会显示在提醒中。",
-      "要为对话设置一个便于日后查找的名称，请在其标题中选择 <strong>Rename</strong>。发起对话的人以及可以管理其频道的人都可以使用此功能。要重命名频道本身，请打开 <strong>Details</strong> → <strong>General</strong>。在网页版中，按 Enter 键或离开对话标题输入框即可保存标题。按 Esc 键可放弃尚未保存的更改。"
+      "要为对话设置一个便于日后查找的名称，请在其标题中选择 <strong>Rename</strong>。发起对话的人以及可以管理其频道的人都可以使用此功能。要重命名频道本身，请打开 <strong>Details</strong> → <strong>General</strong>。在网页版中，按 Enter 键或离开对话标题输入框即可保存标题。按 Esc 键可放弃尚未保存的更改。在移动端，输入一个不超过 80 个字符的新标题，然后轻点<strong>保存</strong>。"
     ]
   },
   "direct": {
