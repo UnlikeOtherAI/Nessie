@@ -11,6 +11,7 @@ type Db = Prisma.TransactionClient
 export type LaunchIntent = {
   importBinding?: string
   importWatch?: Record<string, string>
+  unconfirmedMoveRun?: string
   importToken?: string
   importCleanup?: { token: string; sha: string; pulls: string }
   importAttempt?: { token: string; threadId: string; environmentId: string }

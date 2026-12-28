@@ -161,7 +161,16 @@ status and private approval delivery. They introduce no separate user controls.
 
 ### Backfill an existing ticket inventory
 
-This operator import is machine-only. Read the selected project's active, settled and archived T3 sessions.
+If T3 moves a writer before Nessie receives a send result, the worker keeps the reservation.
+It can follow the exact recorded move once both Computers confirm the handoff, the destination
+is idle, and current access and ticket controls allow it. A branch match alone cannot resolve a send.
+The old request key remains closed with delivery unknown. The new turn inherits no audience.
+The assigned agent checks the ticket, PR and permitted evidence before continuing any missing
+work. Never replay the old instruction.
+
+Before replacing a verified Computer binding, Nessie records the original and destination
+in the same transaction. Later moves keep the earlier parent. The operator import below fills
+older gaps and is machine-only. Read the selected project's active, settled and archived T3 sessions.
 Match the Computer, remote project and thread to the original ticket writer. Follow exact move receipts
 and direct delegation parents, including cross-Computer delegations. Check completed standalone work
 against its original brief or the PRs it actually handled. A shared review can have several references.

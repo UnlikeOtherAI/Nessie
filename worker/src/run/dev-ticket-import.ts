@@ -43,7 +43,7 @@ async function authority(tx: Prisma.TransactionClient, deps: Discovery, env: Env
   return launchGrant(tx, writer, env.instanceId)
 }
 
-export async function discoverImports(deps: Discovery) {
+export async function discoverImports(deps: Discovery, pendingMove?: { environmentId: string; threadId: string }) {
   const { db, writer, link, route, readRoutes, resolver, connect, triggerId } = deps
   const candidates: Candidate[] = []
   const watch = { ...writer.intent.importWatch }
@@ -51,7 +51,7 @@ export async function discoverImports(deps: Discovery) {
   const denied = { candidates, incomplete: true, movedTo: null, watch }
   if (writer.intent.environmentId !== link.environmentId || writer.intent.t3ProjectId !== link.remoteProjectId
     || writer.teamId !== link.teamId || writer.taskId !== link.taskId || writer.projectId !== link.projectId
-    || writer.organizationId !== link.organizationId || writer.workUnitId || writer.pendingTurn
+    || writer.organizationId !== link.organizationId || writer.workUnitId || (writer.pendingTurn && !pendingMove)
     || !link.threadId || writer.sessionId !== link.threadId
     || route.isolation !== 'stock' || (await coordinationSession(db, writer))?.kind === 'session') return denied
   if (writer.withdrawnAt) {
@@ -63,6 +63,11 @@ export async function discoverImports(deps: Discovery) {
   if (old.credentialDigest !== link.credentialDigest) return denied
   const { thread: source } = await old.client.read(link.threadId, { limit: 1 }, 50)
   const movedTo = source.movedTo ?? null
+  if (pendingMove && (!writer.pendingTurn || writer.withdrawnAt || writer.releasedAt
+    || !movedTo || source.snoozed || t3TurnBusy(source)
+    || movedTo.environmentId !== pendingMove.environmentId || movedTo.threadId !== pendingMove.threadId)) {
+    return denied
+  }
   const watchOnly = (!movedTo && !source.archived) || t3TurnBusy(source)
   if (watchOnly && !outstanding.size) return { ...denied, movedTo }
   const routes = await readRoutes(writer)
@@ -187,7 +192,8 @@ export async function confirmImport(tx: Prisma.TransactionClient, deps: Discover
   }
   const { thread: source } = await old.client.read(c.source.threadId, { limit: 1 }, 50)
   const { thread } = await fresh.client.read(t.threadId, { limit: 1 }, 50)
-  if (source.settled !== c.source.settled || identity(source) !== identity(c.source)
+  if ((writer.pendingTurn && source.snoozed) || source.settled !== c.source.settled
+    || identity(source) !== identity(c.source)
     || t3TurnBusy(source) || source.archived !== c.source.archived
     || thread.parentThreadId || identity(thread) !== identity(t) || thread.archived || thread.readOnly || thread.movedTo
     || (mutate && (pullLinks(thread) !== pullLinks(t) || !idle(t) || !idle(thread) || thread.settled || t.settled))) {

@@ -332,6 +332,9 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
           : quiet ? `Session ${id} has shown no activity for at least 15 minutes. Check dev_thread_read once. `
           + 'Leave running builds, tests or delegated work alone. Steer the same writer only if blocked. '
           + 'Do not start a second writer or schedule polling reminders.'
+          : finished && writer?.intent.unconfirmedMoveRun === writer?.lastRunId
+            ? `Session ${id} moved before a send was confirmed. Do not replay it. Check the ticket and PR `
+            + 'against the current session, then continue only the missing work. Keep private turns private.'
           : finished ? `T3 Code reported ${finished} for a turn in session ${id}. Read the result with dev_thread_read. `
           + 'Check the evidence against the ticket and acceptance criteria before accepting any claim of completion. '
           + 'Use the same writer for repairs and resolve conflicts on its branch. When authorized, have it merge '

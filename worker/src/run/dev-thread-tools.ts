@@ -313,6 +313,9 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
           writerId: writer.id, requestKey: input.requestKey,
         } } })
         if (!saved) return null
+        if (saved.runId === 'superseded:' + input.requestKey) {
+          throw new Error('The session moved before delivery was confirmed. Verify the work. Do not replay this send.')
+        }
         if (saved.digest !== hash || !saved.receipt) throw new Error('Turn key belongs to another request.')
         const receipt = { ...saved.receipt as Record<string, unknown> }
         delete receipt.audience
