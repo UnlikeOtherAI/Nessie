@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry cancelling a program connection",
+  "changes": [
+    "If Nessie can’t confirm cancellation while you’re adding teams, choose Retry cancellation. This retries only the cancellation and shares no additional teams or mailboxes."
+  ]
+}

@@ -236,6 +236,45 @@ try {
     await page.getByRole('button', { name: 'Add team with these mailboxes', exact: true }).click()
     await page.getByText('Returned to the program').waitFor()
 
+    // A failed cancellation must never resume adding a team, even after a mailbox was selected.
+    const cancel = dialog.getByRole('button', { name: 'Cancel', exact: true })
+    const retryCancel = dialog.getByRole('button', { name: 'Retry cancellation', exact: true })
+    const cancellation = '/api/v1/integrations/mcp/agent-access/authorization/cancel'
+    const writes = () => page.evaluate(() => window.mailPrograms.calls.filter(call => call.method === 'POST'))
+    for (const extra of ['', '&blockedTeam=1']) {
+      await open(page, 'oauth-team', '&cancel=refuseOnce&holdCancel=1' + extra)
+      if (!extra) await desk.check()
+      await cancel.click()
+      await page.waitForFunction(() => window.mailPrograms.calls.some(call => call.path.endsWith('/cancel')))
+      assert.ok(await dialog.getByRole('button', { name: /^Cancell?ing…$/u }).isDisabled())
+      await page.keyboard.press('Escape')
+      assert.ok(await dialog.isVisible())
+      await page.evaluate(() => window.mailPrograms.releaseDecision())
+      await retryCancel.waitFor()
+      await dialog.getByRole('alert').filter({ hasText: 'Nessie couldn’t confirm' }).waitFor()
+      assert.equal(await desk.count(), 0)
+      assert.equal(await dialog.getByRole('button', { name: /Add team|Continue without|Skip|Done/ }).count(), 0)
+      const [attempt] = await writes()
+      assert.equal(attempt.path, cancellation)
+      assert.deepEqual(Object.keys(attempt.body), ['requestId'])
+      const reviewed = await page.evaluate(() => window.mailPrograms.calls.find(call => call.path.includes('/authorization?request=')))
+      assert.equal(attempt.body.requestId, new URL(reviewed.path, page.url()).searchParams.get('request'))
+      assert.deepEqual(await writes(), [attempt])
+      if (!extra) await capture(page, 'retry-cancellation', width)
+      await retryCancel.click()
+      await page.getByText('Returned to the program').waitFor()
+      const recorded = await page.evaluate(() => JSON.parse(sessionStorage.getItem('mailProgramsCancellation')))
+      assert.deepEqual(recorded, [attempt, attempt])
+    }
+    await open(page, 'oauth-team', '&cancel=ended')
+    await cancel.click()
+    await dialog.getByText(/This connection request has expired or was already answered/).waitFor()
+    assert.equal(await retryCancel.count(), 0)
+    assert.equal(await desk.count(), 0)
+    await dialog.getByRole('button', { name: 'Done', exact: true }).click()
+    await dialog.waitFor({ state: 'hidden' })
+    assert.deepEqual((await writes()).map(call => call.path), [cancellation])
+
     // A refused mailbox choice refreshes in place in both ways of adding a team.
     for (const surface of ['oauth-team', 'credential']) {
       const resume = surface === 'oauth-team'

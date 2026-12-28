@@ -1121,6 +1121,9 @@
     "skipTeamMail": "Postfachzugriff in {{team}} überspringen. Andere Berechtigungen gelten weiterhin.",
     "continueWithout": "Ohne {{team}} fortfahren",
     "cancelConnecting": "Abbrechen",
+    "cancelFailed": "Nessie konnte den Abbruch der Verbindungsanfrage nicht bestätigen.",
+    "cancelling": "Wird abgebrochen…",
+    "retryCancel": "Abbruch erneut versuchen",
     "superUserTemplates": "Als Super-User der Plattform lassen Sie ihn außerdem Arbeitskopien der Agentenvorlagen von Nessie speichern. Das Veröffentlichen bleibt bei Ihnen, im Admin-Bereich.",
     "mail": {
       "chooseTitle": "Postfächer, die es in {{team}} lesen darf",

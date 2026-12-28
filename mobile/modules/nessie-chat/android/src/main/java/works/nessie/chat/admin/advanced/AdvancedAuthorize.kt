@@ -5,11 +5,24 @@ import androidx.compose.runtime.*
 import org.json.JSONObject
 import works.nessie.ui.*
 
+internal enum class ProgramCancellation {
+    Pending, Retry, Ended;
+
+    companion object {
+        fun afterFailure(error: Exception) = when (advancedCode(error)) {
+            "PAIRING_ALREADY_DECIDED", "AUTHORIZATION_REQUEST_INVALID" -> Ended
+            else -> Retry
+        }
+    }
+}
+
 /** The steps of one browser sign-in. The server keeps them too, so closing the sheet never loses them. */
 private class AdvancedAuthorization(
     val session: AdminSession, val request: String, val actions: AdvancedActions, val consent: AdvancedConsent,
 ) {
     var returning by mutableStateOf<String?>(null)
+    var cancellation by mutableStateOf<ProgramCancellation?>(null)
+        private set
 
     fun team(pending: JSONObject): AdvancedTeam? = AdvancedTeam.all(session.viewer).firstOrNull {
         it.id == pending.text("teamRef") && it.organizationId == pending.text("organizationRef")
@@ -43,11 +56,29 @@ private class AdvancedAuthorization(
         actions.refresh()
     }
 
-    fun finish(id: String) = write(id) {
+    fun finish() = write("finish") {
         val body = JSONObject().put("requestId", request)
-        val address = session.post(AdvancedProgramRules.BASE + "authorization/" + id, body).text("redirectTo")
+        val address = session.post(AdvancedProgramRules.BASE + "authorization/finish", body).text("redirectTo")
         check(address.isNotEmpty())
         leave(address)
+    }
+
+    /** A lost answer may mean the request already ended. Never resume adding teams after Cancel. */
+    fun cancel() {
+        if (actions.busy != null) return
+        cancellation = ProgramCancellation.Pending
+        actions.run("cancel", recover = { error ->
+            cancellation = ProgramCancellation.afterFailure(error)
+            if (cancellation == ProgramCancellation.Ended) session.adminText("settings.pairedAgents.invalidAuthorization")
+            else session.adminText("settings.pairedAgents.cancelFailed")
+        }) {
+            val body = JSONObject().put("requestId", request)
+            val address = session.post(AdvancedProgramRules.BASE + "authorization/cancel", body).text("redirectTo")
+            if (address.isEmpty()) {
+                cancellation = ProgramCancellation.Ended
+                actions.error = session.adminText("settings.pairedAgents.invalidAuthorization")
+            } else leave(address)
+        }
     }
 
     private fun leave(address: String) {
@@ -81,6 +112,18 @@ internal fun AdvancedAuthorizeProgram(session: AdminSession, request: String, cl
             ),
         ) { session.openExternal(returning) }
         AdvancedButton(session.adminText("settings.pairedAgents.done"), onClick = close)
+        return
+    }
+    val cancellation = model.cancellation
+    if (cancellation != null) {
+        AdvancedOutcome(actions)
+        if (cancellation == ProgramCancellation.Ended) {
+            AdvancedButton(session.adminText("settings.pairedAgents.done"), onClick = close)
+        } else {
+            val label = if (cancellation == ProgramCancellation.Pending) session.adminText("settings.pairedAgents.cancelling")
+                else session.adminText("settings.pairedAgents.retryCancel")
+            AdvancedButton(label, variant = NessieButtonVariant.Primary, loading = actions.busy != null, onClick = model::cancel)
+        }
         return
     }
     AdvancedRead(
@@ -139,15 +182,15 @@ private fun AuthorizationSteps(model: AdvancedAuthorization, answer: JSONObject)
         AdvancedButton(
             session.adminText("settings.pairedAgents.done"), variant = NessieButtonVariant.Primary,
             loading = actions.busy == "finish",
-        ) { model.finish("finish") }
+        ) { model.finish() }
         return
     }
     if (remaining.any { model.isHere(it) }) AddHere(model, progress.optBoolean("mailRead"))
     else Elsewhere(model, next, answer.optBoolean("allTeams") || model.consent.allTeams)
     AdvancedButton(
         session.adminText("settings.pairedAgents.cancelConnecting"), variant = NessieButtonVariant.Plain,
-        loading = actions.busy == "cancel",
-    ) { model.finish("cancel") }
+        enabled = actions.busy == null, onClick = model::cancel,
+    )
 }
 
 @Composable

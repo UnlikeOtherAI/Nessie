@@ -44,6 +44,8 @@ let releaseDecision!: () => void
 const decisionReady = new Promise<void>((resolve) => { releaseDecision = resolve })
 let refuseOnce = params.has('refuseOnce')
 let changedMailbox = false
+let cancelled = false
+let refuseCancel = params.get('cancel') === 'refuseOnce'
 
 const choices = (team: string) => team === SALES ? [
   { source: 'gmail', accountId: id(11), label: 'Work', address: 'dana@northwind.example', scope: 'personal',
@@ -72,7 +74,7 @@ const client = {
     calls.push({ method: 'GET', path })
     if (path === '/api/v1/integrations/mcp/agent-access/authorization/in-progress') {
       if (expired) await resumeReady
-      return { requestId: expired || inFurtherTeam ? oauthRequest : null }
+      return { requestId: expired || (inFurtherTeam && !cancelled) ? oauthRequest : null }
     }
     if (path === '/api/v1/integrations/mcp/agent-access/credentials') return { credentials: [credential(credentialScopes)] }
     if (path === '/api/v1/integrations/mcp/agent-access/inheritance') return { enabled: false }
@@ -94,7 +96,8 @@ const client = {
       return { clientName: 'Claude', credentialExpiresAt: '2027-02-20T10:00:00Z', lastsWhileUsed: true,
         redirectHost: 'claude.ai', requestedScopes: ['boards_read', 'clients_read', 'mail_read'], teamAvatarConsent,
         ...(inFurtherTeam ? { progress: { homeTeamRefs: [SALES], mailRead: true,
-          recorded: [{ id: SALES, name: 'Sales' }], remaining: [{ organizationRef: ORG, teamRef: SUPPORT }] } } : {}) }
+          recorded: [{ id: SALES, name: 'Sales' }],
+          remaining: [{ organizationRef: ORG, teamRef: params.has('blockedTeam') ? id(8) : SUPPORT }] } } : {}) }
     }
     if (path === '/api/v1/integrations/mcp/agent-access/mailboxes') return choices(inFurtherTeam || params.has('addTeam') ? SUPPORT : SALES)
     if (path === `/api/v1/integrations/mcp/agent-access/credentials/${CREDENTIAL}/mailboxes`) {
@@ -133,6 +136,19 @@ const client = {
       return { approved: true, redirectTo: back, remaining: [] }
     }
     if (path === '/api/v1/integrations/mcp/agent-access/authorization/teams') return { remaining: [] }
+    if (path === '/api/v1/integrations/mcp/agent-access/authorization/cancel') {
+      if (params.has('holdCancel')) await decisionReady
+      if (refuseCancel) {
+        refuseCancel = false
+        throw new ApiClientError('Cancellation unavailable', 'UNAVAILABLE', 503)
+      }
+      if (params.get('cancel') === 'ended') {
+        throw new ApiClientError('Already decided', 'PAIRING_ALREADY_DECIDED', 409)
+      }
+      cancelled = true
+      sessionStorage.setItem('mailProgramsCancellation', JSON.stringify(calls.filter(call => call.method === 'POST')))
+      return { approved: false, redirectTo: back, remaining: [] }
+    }
     if (path === '/api/v1/integrations/mcp/agent-access/authorization/finish') return { approved: true, redirectTo: back, remaining: [] }
     throw new Error(`Unhandled POST ${path}`)
   },

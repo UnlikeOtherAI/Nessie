@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  isAuthorizationEnded,
   isInvalidMailboxSelection,
   useAgentAuthorizationTeamSteps,
   type AgentAuthorizationProgress,
   type AuthorizationPendingTeam,
 } from '../../../facades/agent-access/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { claimError } from '../../../lib/claimed-errors'
 import { activeTeam, type Team } from '../../../lib/teams'
 import { recoverTeamSwitchFailure } from '../../../lib/team-switch-recovery'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
@@ -29,6 +31,7 @@ export type AuthorizationTeamsState =
   /** In a further team, choosing which of its mailboxes the program may read. */
   | { kind: 'choosing-mail'; team: string; message?: string }
   | { kind: 'blocked'; message: string | null; pending: AuthorizationPendingTeam }
+  | { kind: 'cancelling'; failed: boolean }
   | { kind: 'failed'; message: string }
   | { kind: 'leaving' }
 
@@ -143,10 +146,23 @@ export const useAuthorizationTeamSteps = ({ progress, requestId, returnToProgram
       }
       await advance(next.remaining)
     }),
-    cancel: () => run(async () => {
-      setState({ kind: 'working', team: null })
-      leave((await cancel.mutateAsync(requestId)).redirectTo)
-    }),
+    // After Cancel, the only write still offered is another cancellation of this request.
+    // A lost response may mean the server already ended it. Never resume adding teams.
+    cancel: () => {
+      setState({ kind: 'cancelling', failed: false })
+      cancel.mutate(requestId, {
+        onSuccess: ({ redirectTo }) => {
+          if (redirectTo) leave(redirectTo)
+          else setState({ kind: 'failed', message: t('pairedAgents.invalidAuthorization') })
+        },
+        onError: (error) => {
+          claimError(error)
+          setState(isAuthorizationEnded(error)
+            ? { kind: 'failed', message: t('pairedAgents.invalidAuthorization') }
+            : { kind: 'cancelling', failed: true })
+        },
+      })
+    },
     skip: (pending: AuthorizationPendingTeam) => run(async () => {
       setState({ kind: 'working', team: null })
       const next = await addTeam.mutateAsync({ requestId, skip: pending.teamRef })

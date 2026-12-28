@@ -9,6 +9,7 @@ import { activeTeam } from '../../../lib/teams'
 import { EntryHold } from '../../../providers/EntryStageProvider'
 import { openingTeamIdentity } from '../../../lib/opening-team'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { Button } from '../../primitives/Button'
 import { Dialog } from '../../shared/Dialog'
 import { FormActions, FormError } from '../../shared/FormActions'
 import { AuthorizationTeamsProgress } from './AuthorizationTeamsProgress'
@@ -115,6 +116,7 @@ export function useAuthorization({ onClose, requestId, standalone = false }: {
   }
 
   const busy = decide.isPending || (continuing && !stepping)
+    || (steps.state.kind === 'cancelling' && !steps.state.failed)
     || (stepping && (steps.state.kind === 'working' || steps.state.kind === 'leaving'))
   const choosingMail = stepping && steps.state.kind === 'choosing-mail'
   const currentTeam = activeTeam(me)?.label
@@ -152,6 +154,9 @@ export const AuthorizeProgramDialog = ({
     </Dialog>
   }
 
+  const cancellation = steps.state.kind === 'cancelling' ? steps.state : null
+  const stepError = steps.state.kind === 'failed' || steps.state.kind === 'choosing-mail'
+    ? steps.state.message : cancellation?.failed ? t('pairedAgents.cancelFailed') : null
   return (
     <Dialog
       // Nothing is asking any more when the request is gone, so nothing is
@@ -179,10 +184,9 @@ export const AuthorizeProgramDialog = ({
           </p>
         ) : null}
 
-        <FormError>{actionError ?? (steps.state.kind === 'failed' || steps.state.kind === 'choosing-mail'
-          ? steps.state.message : null)}</FormError>
+        <FormError>{stepError ?? actionError}</FormError>
 
-        {pending.data && progress && steps.state.kind !== 'leaving' ? (
+        {pending.data && progress && !cancellation && steps.state.kind !== 'leaving' && steps.state.kind !== 'failed' ? (
           <AuthorizationTeamsProgress
             clientName={pending.data.clientName}
             progress={progress}
@@ -194,7 +198,7 @@ export const AuthorizeProgramDialog = ({
           <MailboxChoices onSelectedChange={setMailboxes} requestKey={requestId} selected={mailboxes} />
         ) : null}
 
-        {pending.data && !progress ? (
+        {pending.data && !progress && !cancellation ? (
           <PairingDecision
             clientName={pending.data.clientName}
             credentialExpiresAt={pending.data.credentialExpiresAt}
@@ -210,7 +214,11 @@ export const AuthorizeProgramDialog = ({
         ) : null}
 
         <FormActions>
-          {pending.isError || steps.state.kind === 'failed' ? (
+          {cancellation ? (
+            <Button loading={!cancellation.failed} onClick={steps.cancel} variant="primary">
+              {t(cancellation.failed ? 'pairedAgents.retryCancel' : 'pairedAgents.cancelling')}
+            </Button>
+          ) : pending.isError || steps.state.kind === 'failed' ? (
             <button className="admin-button admin-button-primary" onClick={onClose} type="button">
               {t('pairedAgents.done')}
             </button>
