@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Open the sample project’s Docs tab",
+  "changes": [
+    "The Spring menu screenshot fixture now shows the four sample items from Overview in Docs and leaves the browser’s stored session and language alone."
+  ]
+}
