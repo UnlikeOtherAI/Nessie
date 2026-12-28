@@ -199,7 +199,9 @@ export const pendingRunAdmissionJoins = Prisma.sql`
     JOIN agents pending_agent ON pending_agent.id = p.agent_id AND pending_agent.deleted_at IS NULL
     JOIN threads t ON t.id = p.thread_id AND t.channel_id = p.channel_id
     JOIN channels c ON c.id = t.channel_id
-    CROSS JOIN independent_run_admission_fence fence
+    -- The fence has a single true primary key. Bound the estimate even before
+    -- ANALYZE, while still returning no admissions if the fence is absent.
+    CROSS JOIN (SELECT cutoff FROM independent_run_admission_fence WHERE singleton LIMIT 1) fence
     CROSS JOIN LATERAL (
       SELECT NULL::uuid AS run_id, p.agent_id, p.principal_user_id AS principal_id, p.message_id,
         CASE WHEN p.actor_context #>> '{actor,actorType}' = 'user'
@@ -216,8 +218,10 @@ const pendingOriginIsAdmitted = Prisma.sql`COALESCE(reminder.allowed, chat.allow
 const pendingContributorIsCurrent = Prisma.sql`
   chat.allowed IS DISTINCT FROM false AND reminder.allowed IS DISTINCT FROM false AND (p.trigger_delivery_id IS NULL OR
     launch_delivery_is_current(p.trigger_delivery_id, p.trigger_id))
-  AND NOT EXISTS (SELECT 1 FROM runs parent WHERE parent.id = p.launch_parent_run_id
-    AND NOT (launch_run_contributors_current(parent.id)))
+  -- Keep the check correlated to the single parent. A hashed anti-join can
+  -- otherwise evaluate the full contributor history of every unrelated run.
+  AND (SELECT launch_run_contributors_current(parent.id) FROM runs parent
+    WHERE parent.id = p.launch_parent_run_id) IS NOT FALSE
   AND launch_task_set_mail_parent_current(p.message_id, p.thread_id, p.agent_id, ${owningTeam})
 `
 const staleStandingDelivery = Prisma.sql`
