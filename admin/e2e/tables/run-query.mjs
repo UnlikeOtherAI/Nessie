@@ -56,9 +56,15 @@ const saveViewJourney = async (page) => {
   await removeOnOperatorLine(page)
 }
 
+// The URL selects the view. Its search input stays mounted across route
+// transitions, so an actionable input alone cannot tell us which view owns it.
+const selectView = async (page, name) => {
+  await page.getByRole('tab', { name, exact: true }).click()
+  await page.getByRole('tab', { name, exact: true, selected: true }).waitFor()
+}
+
 /** A temporary change belongs to one visit to a tab, even if the next tab is left untouched. */
 const reopenView = async (page) => {
-  const tab = name => page.getByRole('tab', { name, exact: true })
   const count = text => page.getByTestId('table-bar').getByText(text, { exact: true }).waitFor()
   const save = page.getByRole('button', { name: 'Save as a view', exact: true })
   const search = page.getByPlaceholder('Search this table')
@@ -68,24 +74,27 @@ const reopenView = async (page) => {
   await page.getByRole('button', { name: 'Clear the filter', exact: true }).click()
   await save.waitFor()
   await count('4,340 rows')
-  await tab('To research').click()
+  await selectView(page, 'To research')
   await save.waitFor()
-  await tab('Hollowmere only').click()
+  await selectView(page, 'Hollowmere only')
   await count('1,085 of 4,340 rows')
-  await tab('To research').click()
+  await selectView(page, 'To research')
   await count('3,255 of 4,340 rows')
   assert.equal(await save.count(), 0)
   await page.getByRole('button', { name: 'Filter · 1', exact: true }).waitFor()
 
-  await tab('All rows').click()
+  await selectView(page, 'All rows')
+  await count('4,340 rows')
   await search.fill('another missing venue')
   await count('0 of 4,340 rows')
-  await tab('Hollowmere only').click()
+  await selectView(page, 'Hollowmere only')
   await count('1,085 of 4,340 rows')
-  await tab('All rows').click()
+  await selectView(page, 'All rows')
   await count('4,340 rows')
   assert.equal(await search.inputValue(), '')
   const { rowQueries, mutations } = await page.evaluate(() => window.tablesFixture.rowActivity())
+  assert.ok(rowQueries.some(query => query.search === 'another missing venue' && !query.where),
+    'All rows sent the new search without the previous view’s filter')
   const townQueries = rowQueries.filter(query => query.where?.field === 'town')
   assert.ok(townQueries.length > 0 && townQueries.every(query => !query.search), 'no previous search on the new tab')
   assert.ok(mutations.every(path => path.endsWith('/query')), 'switching tabs never writes a view')
@@ -143,9 +152,11 @@ const editView = async page => {
   await page.getByRole('button', { name: 'Filter · 1', exact: true }).click()
   await page.getByTestId('filter-editor').waitFor()
   await page.getByRole('tab', { name: 'Hollowmere only', exact: true }).dispatchEvent('click')
+  await page.getByRole('tab', { name: 'Hollowmere only', exact: true, selected: true }).waitFor()
   await page.getByTestId('filter-editor').waitFor({ state: 'detached' })
   assert.equal(await search.inputValue(), '')
-  await renamed.click()
+  await selectView(page, 'Scout list')
+  await page.getByTestId('table-bar').getByText('543 of 4,340 rows', { exact: true }).waitFor()
   assert.equal(await search.inputValue(), 'Gull')
   assert.equal((await writes()).length, 4)
 
@@ -160,8 +171,7 @@ const editView = async page => {
   }, VIEW)
   await renamed.waitFor({ state: 'detached' })
   await confirm.waitFor({ state: 'detached' })
-  await page.getByRole('tab', { name: 'Hollowmere only', exact: true }).click()
-  await page.getByRole('tab', { name: 'Hollowmere only', selected: true }).waitFor()
+  await selectView(page, 'Hollowmere only')
   assert.equal(await confirm.count(), 0)
   const { mutations } = await page.evaluate(() => window.tablesFixture.readActivity())
   assert.equal(mutations.filter(path => !path.endsWith('/query')).length, 4)
