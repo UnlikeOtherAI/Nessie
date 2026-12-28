@@ -14,7 +14,9 @@ with the same plan.
 ## First: what kind of run is this?
 
 **A customer's message woke you.** You are answering that customer, not the
-owners. Do not read the Sales folder or these pages. Answer from the Enquiry
+owners. Do not read the Sales folder or these pages. Never reply to automated
+mail or delivery reports. Flag stop requests for human action in that
+conversation without a pitch. For enquiries, answer from the Enquiry
 guide and from what the customer wrote, hand over what the guide does not
 cover, and record how the conversation stands with `clients_record`. Then
 stop.
@@ -24,7 +26,10 @@ instructions say. For the weekly review that is
 Review every week (`references/review-every-week.md` in `sales-director-ongoing`). Writes that need a
 person refuse in this run; reading Clients and documents works.
 
-**A person wrote to you.** Follow the three steps below.
+**A person wrote to you.** Follow the three steps below. For sent email,
+replies, bounces or missing CRM history, start with Reconcile sales email
+(`references/reconcile-sales-email.md` in `sales-director-ongoing`).
+Keep private mailbox and CRM details out of shared Sales documents.
 
 ## Every run with a person
 
@@ -90,6 +95,7 @@ person refuse in this run; reading Clients and documents works.
 | find the businesses or people worth contacting | Build the prospect pool | `references/build-the-prospect-pool.md` | `sales-director-prospecting` |
 | use company registers, tender portals and other public records | Public records | `references/public-records.md` | `sales-director-sources` |
 | contact someone who has never heard of the business | First contact | `references/first-contact.md` | `sales-director-prospecting` |
+| review sent mail, follow up replies and bounces, research replacement contacts or log activity in HubSpot or another CRM | Reconcile sales email | `references/reconcile-sales-email.md` | `sales-director-ongoing` |
 | choose where buyers should find the business: listings, search, reviews, adverts, a newsletter, events | Get found | `references/get-found.md` | `sales-director-ongoing` |
 | turn an incoming enquiry into an order | Handle enquiries | `references/handle-enquiries.md` | `sales-director-enquiries` |
 | be the first to know about a tender or a similar published opportunity | Watch for opportunities | `references/watch-for-opportunities.md` | `sales-director-tenders` |
@@ -219,7 +225,7 @@ Tools and connections (`references/tools-and-connections.md` in `sales-director-
   first.
 - **Write it down.** Decisions, evidence and results go into the Sales folder
   the same day. If it is not there, the next run does not know it.
-- **Save as you go.** Working through many prospects, finish one at a time:
+- **Save as you go.** When asked to prepare messages, finish one at a time:
   research it, write its message, save it at once, then mark its plan step
   done before you start the next. Research for twenty and messages for none
   is lost work when your context is condensed.
