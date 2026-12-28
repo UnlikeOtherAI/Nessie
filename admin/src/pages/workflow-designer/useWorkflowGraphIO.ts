@@ -89,7 +89,6 @@ export const useWorkflowGraphIo = ({
     ? template.data : undefined
   const isWorkflowTemplateLoading = template.isLoading
   const [restoredId, restored] = useState<string>()
-  const [reload, setReload] = useState(0)
   const [reloading, setReloading] = useState(false)
   const saving = useRef<{ signature: string; request: Promise<unknown> } | null>(null)
   const createWorkflowTemplate = useCreateWorkflowTemplate()
@@ -173,29 +172,28 @@ export const useWorkflowGraphIo = ({
     workflowTemplateId,
   ])
 
-  useEffect(() => {
-    if (!workflowTemplateId || !workflowTemplate || !isCurrentTeamContent(contentContext)) {
-      return
-    }
-
-    if (hydratedWorkflowIdRef.current === workflowTemplateId) {
-      return
-    }
-
+  // Adopt the name, graph and next If-Match from one read. A refetch can
+  // resolve before the query observer renders its new data.
+  const adoptTemplate = useCallback((record: WorkflowTemplateRecord) => {
+    if (record.id !== workflowTemplateId || !isCurrentTeamContent(contentContext)) return
     const parsedWorkflow = parseWorkflowTemplate(
-      workflowTemplate.graph,
-      workflowTemplate.triggers,
+      record.graph,
+      record.triggers,
     )
     preservedStepsRef.current = parsedWorkflow.preservedSteps
     loadedStepOrderRef.current = parsedWorkflow.loadedStepOrder
-    hydratedWorkflowIdRef.current = workflowTemplateId
-    restored(workflowTemplateId)
+    hydratedWorkflowIdRef.current = record.id
+    restored(record.id)
     setReloading(false)
-    expectedVersionRef.current = workflowTemplate.version
+    expectedVersionRef.current = record.version
+    lastFailedSignatureRef.current = null
+    setSaveError(null)
+    setRetryableSignature(null)
+    setSaveMessage(null)
     setVersionConflict(false)
     setConnections(parsedWorkflow.connections)
     setNodes(parsedWorkflow.nodes)
-    setWorkflowName(workflowTemplate.name)
+    setWorkflowName(record.name)
     setSelectedNodeId(null)
     nextInsertOffsetRef.current =
       (parsedWorkflow.nodes.length % CANVAS_NODE_INSERT_STEPS) *
@@ -203,9 +201,9 @@ export const useWorkflowGraphIo = ({
     lastSavedWorkflowSignatureRef.current = JSON.stringify({
       connections: parsedWorkflow.connections,
       nodes: parsedWorkflow.nodes,
-      workflowName: workflowTemplate.name.trim(),
+      workflowName: record.name.trim(),
     })
-    clearWorkflowDraft(workflowTemplateId, contentContext)
+    clearWorkflowDraft(record.id, contentContext)
   }, [
     contentContext,
     nextInsertOffsetRef,
@@ -213,10 +211,14 @@ export const useWorkflowGraphIo = ({
     setNodes,
     setSelectedNodeId,
     setWorkflowName,
-    workflowTemplate,
-    reload,
     workflowTemplateId,
   ])
+
+  useEffect(() => {
+    if (workflowTemplate && hydratedWorkflowIdRef.current !== workflowTemplate.id) {
+      adoptTemplate(workflowTemplate)
+    }
+  }, [adoptTemplate, workflowTemplate])
 
   const persistWorkflow = useCallback(
     async (mode: 'auto' | 'manual' | 'overwrite') => {
@@ -426,13 +428,8 @@ export const useWorkflowGraphIo = ({
       setSaveError(i18n.t('loadWorkflowsError', { ns: 'workflows' }))
       return
     }
-    // Clear the guard only after a successful read. The version number and graph
-    // must move together, even if the refetch hit an identical cached response.
-    hydratedWorkflowIdRef.current = null
-    lastFailedSignatureRef.current = null
-    setSaveError(null)
-    setReload(current => current + 1)
-  }, [contentContext, refetch, reloading, workflowTemplateId])
+    adoptTemplate(result.data)
+  }, [adoptTemplate, contentContext, refetch, reloading, workflowTemplateId])
 
   const keepMyWorkflow = useCallback(
     () => persistWorkflow('overwrite').catch(() => undefined),
@@ -443,7 +440,6 @@ export const useWorkflowGraphIo = ({
     template,
     retrySave: ready && saveError && retryableSignature === workflowSignature
       ? () => { void persistWorkflow('manual').catch(() => undefined) } : undefined,
-    reload,
     reloading,
     restored: !workflowTemplateId || restoredId === workflowTemplateId,
     keepMyWorkflow,

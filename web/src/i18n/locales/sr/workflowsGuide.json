@@ -40,7 +40,7 @@
       "<strong>U aplikacijama za telefon:</strong> prevucite korak da ga pomerite. Da biste povezali dva koraka, dodirnite izlaz prvog i izaberite sledeći sa spiska."
     ],
     "after": [
-      "Ako neko drugi sačuva isti tok rada dok vi menjate, zaglavlje kaže <strong>Neko drugi je sačuvao ovaj tok rada — vaše platno je sačuvano</strong>. Izaberite <strong>Zadrži moju verziju</strong> da sačuvate svoju, ili <strong>Uzmi njihovu verziju</strong> da učitate njihovu. Упозорење приказује обе могућности. Ако задржите своје измене, оне ће заменити новију верзију. Ако се сачувани ток рада не учита, покушајте поново да бисте видели његове кораке.",
+      "Ako neko drugi sačuva isti tok rada dok vi menjate, zaglavlje kaže <strong>Neko drugi je sačuvao ovaj tok rada — vaše platno je sačuvano</strong>. Izaberite <strong>Zadrži moju verziju</strong> da sačuvate svoju, ili <strong>Uzmi njihovu verziju</strong> da učitate njihovu. Упозорење приказује обе могућности. Ако задржите своје измене, оне ће заменити новију верзију. Ако се сачувани ток рада не учита, покушајте поново да бисте видели његове кораке. Kada učitate tuđu verziju, naziv toka rada i koraci iz te verzije zamenjuju vaše izmene.",
       "Možete i da zamolite svog Ličnog asistenta da napiše nacrt toka rada, pa da ga ovde otvorite."
     ]
   },
