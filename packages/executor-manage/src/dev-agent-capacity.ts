@@ -4,6 +4,7 @@ import { consumeActorHumanAuthority, keyedDigest, type EncryptionKeyRingInput } 
 import { ExecutorLocalMcpReportSchema,
   type AuthorizedActionContext, type DevAllowance, type DevPlacement, type T3PlacementAllowance } from '@nessie/schemas'
 import { executorLogicalToolId } from './executor-logical-tools.js'
+import { executorTakesWork } from './executor-liveness.js'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
 import { devHostTelemetry, devMachineAdmission, devMachineLoad, devRunningCount,
   readDevHardware, standaloneT3Admission } from './dev-machine-state.js'
@@ -68,8 +69,12 @@ export const readDevAgentCapacity = async (db: Prisma.TransactionClient, encrypt
         where: { executorId: machine.id }, select: { everyone: true },
       }))?.everyone)) machines.push(machine)
   }
-  const watched = machines.filter(machine => !ticket || observations?.some(row => row.observeT3
-    && row.machineId === machine.id && row.ownerId === machine.pairingOwnerUserId))
+  const placementAllowed = (machine: typeof candidates[number]) =>
+    machine.scopeKind === 'private' && executorTakesWork(machine, now) && !machine.t3SessionsServiceOnly
+      && !(machine.devPausedAt && (!machine.devPausedUntil || machine.devPausedUntil > now))
+  const watched = machines.filter(machine => !ticket || placementAllowed(machine)
+    && observations?.some(row => row.observeT3
+      && row.machineId === machine.id && row.ownerId === machine.pairingOwnerUserId))
   if (watched.length) await requestExecutorMonitor(db, watched.map(machine => machine.id), now, 75_000)
   const rows = []
   for (const machine of machines) {
@@ -83,7 +88,7 @@ export const readDevAgentCapacity = async (db: Prisma.TransactionClient, encrypt
       && row.machineId === machine.id && row.ownerId === machine.pairingOwnerUserId)
     const planning = ticket && !!recipients?.length
     const sample = hardware.dev
-    if (planning && machine.scopeKind === 'private' && load && sample?.t3Allowances) {
+    if (planning && placementAllowed(machine) && load && sample?.t3Allowances) {
       const age = now.getTime() - Date.parse(sample.capturedAt)
       if (age >= -5_000 && age <= 30_000) {
         for (const recipient of recipients) recipient.observeT3?.(sample.t3Allowances)

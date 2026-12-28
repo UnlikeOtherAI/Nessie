@@ -2,7 +2,7 @@ import { currentWriter, readableEndedSession, readWriter, WriterWithdrawn } from
 import { approvedT3Projects, choiceScope, matchingProjects, offeredModels, providersFor, ticketWorkspaces,
   type WorkspaceReader } from './dev-ticket-workspace.js'
 import { devT3ChoiceId, devT3Connection, DevT3Error, linkedDevInterrupt, safeDevT3Field } from '@nessie/mcp-manage'
-import { describeAllowances, ticketAccountObserver } from './dev-ticket-accounts.js'
+import { describeAllowances, ticketAccountObserver, type AccountReadings } from './dev-ticket-accounts.js'
 import { TicketPlacementCatalogueSchema, DevAgentCapacitySchema, DevCapacityEnvironmentSchema,
   DevPlacementSchema, type DevMachinesInput } from '@nessie/schemas'
 import { authorizeDevEnvironment, authorizeDevReadiness, devReadinessEnvironments,
@@ -31,7 +31,8 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
   }) ?? { platform: null, pinnedMachineId: null }) : null
   const environments: Array<{ machineId: string | null; item: z.infer<typeof DevCapacityEnvironmentSchema> }> = []
   const observers: Array<Awaited<ReturnType<typeof ticketAccountObserver>>['observer']> = []
-  const reportUsage: Array<() => void> = []
+  const observations: AccountReadings[] = []
+  const reportUsage: Array<(all: AccountReadings['readings']) => void> = []
   const signal = context.signal ?? new AbortController().signal
   const { environmentId, t3ProjectId, machineId: requestedMachine, machineOffset, modelOffset } = input
   if (modelOffset !== undefined && (!work || !environmentId || !t3ProjectId)) {
@@ -127,12 +128,13 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
             if (machineId && machineId === auth.env.machineId) {
               const { usage, observer } = await ticketAccountObserver(context, auth.env)
               observers.push(observer)
+              observations.push(usage)
               item.workspaces.forEach((workspace, i) => {
                 const route = workspaces[i]!
                 const scope = choiceScope(route, executorCommandEncryptionSecret)
                 const ids = new Map(providersFor(route, capabilities)
                   .map(id => [devT3ChoiceId(scope, id), id] as const))
-                reportUsage.push(() => describeAllowances(workspace.choices, ids, usage, route.quotaSources))
+                reportUsage.push(all => describeAllowances(workspace.choices, ids, usage, route.quotaSources, all))
               })
             }
             item.repositoryCheckout = 'matched'
@@ -147,7 +149,8 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
     context.agentId, new Date(), environments.flatMap(e => e.machineId ? [e.machineId] : []), placement,
     work ? observers : undefined, setup?.privateChat, requestedMachine
       ? [requestedMachine, ...environments.flatMap(e => e.machineId && e.item.writer ? [e.machineId] : [])] : undefined)
-  for (const report of reportUsage) report()
+  const readings = observations.flatMap(observation => observation.readings)
+  for (const report of reportUsage) report(readings)
   const machines = rows.filter(machine => ((!requestedMachine || requestedMachine === machine.id)
     && (!environmentId || environments.some(entry => entry.machineId === machine.id)))
     || environments.some(entry => entry.machineId === machine.id && entry.item.writer)).map(machine => {

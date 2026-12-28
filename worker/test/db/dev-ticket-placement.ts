@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
-import { createHash, randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
+import { accountSample } from './dev-verified-host.js'
 import { devT3ChoiceId, DevT3Client } from '@nessie/mcp-manage'
 import { encryptExecutorCommandJson } from '../../../packages/executor-manage/src/executor-command-codec.js'
 import { planTicketLaunch, pressure, exhausted } from '../../src/run/dev-ticket-placement.js'
-import { accountDecision, describeAllowances, type AccountReadings } from '../../src/run/dev-ticket-accounts.js'
+import { accountDecision, describeAllowances, writerAccountReadings,
+  type AccountReadings } from '../../src/run/dev-ticket-accounts.js'
 import { startArgs, type TicketWorkspace } from '../../src/run/dev-ticket-workspace.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 
@@ -41,6 +43,7 @@ export async function checkPlacement(ctx: BuiltinToolRuntimeContext, route: Tick
   } })
   const input = startArgs.parse(args)
   const alternate = { ...input.modelSelection, choiceId: devT3ChoiceId({ ...route, encryption: 'dev-fixture' }, 'second') }
+  assert.equal(startArgs.safeParse({ ...input, alternatives: [{ ...alternate, pinAccount: true }] }).success, false)
   const choice = { ...route, providers: ['codex', 'second'] }
   let reads = 0
   let sameProvider = false
@@ -75,20 +78,11 @@ export async function checkPlacement(ctx: BuiltinToolRuntimeContext, route: Tick
     sameProvider = true
     const remoteEnvironmentId = original.remoteEnvironmentId ?? randomUUID()
     await prisma.devEnvironment.update({ where, data: { remoteEnvironmentId } })
-    const reading = (instance: string, remainingPercent: number, group = 0) => ({
-      providerKey: createHash('sha256').update(JSON.stringify(['codex', remoteEnvironmentId + ':' + instance])).digest('hex'),
-      remainingPercent, comparableGroup: group, checkedAt: capturedAt, expiresAt: new Date(at.getTime() + 240_000).toISOString(),
-    })
+    const { reading, data } = accountSample(remoteEnvironmentId, at)
     const allowances = [reading('codex', 6), reading('second', 83)]
-    const update = (t3Allowances: typeof allowances) => prisma.executor.update({ where: { id: route.machineId }, data: {
-      monitorCiphertext: encryptExecutorCommandJson('dev-fixture', {
-        ...load, os: 'linux', processor: 'fixture', gpu: null, history: [], processes: [],
-        diskUsedBytes: null, diskTotalBytes: null, uptimeSeconds: 20, subscriptions: [],
-      }),
-      devMonitorCiphertext: encryptExecutorCommandJson('dev-fixture', {
-        capturedAt, activeT3Sessions: 0, toolchain: {}, t3Allowances,
-      }),
-    } })
+    const update = (t3Allowances: typeof allowances) => prisma.executor.update({
+      where: { id: route.machineId }, data: data(t3Allowances),
+    })
     await update(allowances)
     reads = 0
     await assert.rejects(plan({}), (error: Error) => {
@@ -126,6 +120,15 @@ export async function checkPlacement(ctx: BuiltinToolRuntimeContext, route: Tick
     const ids = new Map(options.map(o => [o.choice.choiceId, o.instance]))
     describeAllowances(offered, ids, { ...usage, readings: [{ ...shared, provider: 'codex' }] }, { second: 'first' })
     assert.deepEqual(offered[1], { driver: 'codex', choiceId: alternate.choiceId, allowance: 'exhausted' })
+    const local = { ...peer, provider: 'codex' }
+    const remote = { ...shared, provider: 'codex', sourceKey: 'another-host' }
+    describeAllowances(offered, ids, { ...usage, readings: [local] }, { second: 'first' }, [local, remote])
+    assert.deepEqual(offered[1], { driver: 'codex', choiceId: alternate.choiceId, allowance: 'exhausted' })
+    assert.deepEqual(offered[0], { driver: 'codex', choiceId: input.modelSelection.choiceId, allowance: 'remaining' })
+    describeAllowances(offered, ids, { ...usage, readings: [local] }, { second: 'first' },
+      [local, { ...remote, shared: 'other-account' }])
+    assert.deepEqual(offered[1], { driver: 'codex', choiceId: alternate.choiceId,
+      allowance: 'remaining', allowanceRank: 1 })
     await update([reading('codex', 0), reading('second', 74)])
     await assert.rejects(plan({ modelSelection: pinned }), /exhausted/)
     assert.equal((await plan({ alternatives: [alternate] })).checked.modelSelection.instanceId, 'second')
@@ -141,6 +144,21 @@ export async function checkPlacement(ctx: BuiltinToolRuntimeContext, route: Tick
     // Lost reply retries recover the original request and never change its account.
     const recovered = await planTicketLaunch(ctx, input, choice, [choice], connect, true)
     assert.deepEqual(recovered.choice, input.modelSelection)
+    // Revocation takes effect even without a new monitor sample.
+    const host = { id: route.machineId }
+    const originalGate = await prisma.executor.findUniqueOrThrow({ where: host, select: {
+      status: true, devPausedAt: true, ownerPausedAt: true, t3SessionsServiceOnly: true,
+    } })
+    try {
+      assert.equal((await writerAccountReadings(ctx, route)).allowances.length, 2)
+      for (const gate of [{ devPausedAt: at }, { ownerPausedAt: at }, { t3SessionsServiceOnly: true },
+        { status: 'draining' }] as const) {
+        await prisma.executor.update({ where: host, data: { ...originalGate, ...gate } })
+        assert.deepEqual((await writerAccountReadings(ctx, route)).allowances, [])
+      }
+    } finally {
+      await prisma.executor.update({ where: host, data: originalGate })
+    }
   } finally {
     await prisma.devEnvironment.update({ where, data: { remoteEnvironmentId: original.remoteEnvironmentId } })
     await prisma.executor.update({ where: { id: route.machineId }, data: {

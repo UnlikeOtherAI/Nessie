@@ -109,17 +109,20 @@ export async function approvedT3Projects(routes: TicketWorkspace[], client: Proj
 export const digest = (value: unknown) => createHash('sha256').update(canonicalExecutorJson(value)).digest('hex')
 const byOptionId = (left: { id: string }, right: { id: string }) =>
   left.id < right.id ? -1 : left.id === right.id ? 0 : 1
-export const writerSelection = z.object({
-  pinAccount: z.literal(true).optional(),
+const selection = z.object({
   choiceId: field, model: field, effort: field.refine(text => text.length <= 64).optional(), options: z.array(z.object({
     id: field, value: z.union([field, z.boolean()]),
   }).strict()).max(32).default([]),
-}).strict().transform(choice => ({ ...choice, options: [...choice.options].sort(byOptionId) }))
+}).strict()
+const ordered = <T extends z.infer<typeof selection>>(choice: T) =>
+  ({ ...choice, options: [...choice.options].sort(byOptionId) })
+export const writerSelection = selection.extend({ pinAccount: z.literal(true).optional() })
+  .transform(choice => ordered(choice))
 export const startArgs = z.object({
   workUnitId: id.optional(),
   taskId: id, environmentId: id, t3ProjectId: field, requestKey: id, role: z.literal('implementer'),
   title: z.string().trim().min(1).max(300), message: z.string().trim().min(1).max(20_000),
-  modelSelection: writerSelection, alternatives: z.array(writerSelection).max(8).default([]),
+  modelSelection: writerSelection, alternatives: z.array(selection.transform(ordered)).max(8).default([]),
   selectionReason: z.string().trim().min(1).max(300), observedAt: z.string().datetime().optional(),
   workspaceStrategy: z.object({ type: z.literal('worktree') }).strict(),
   platform: DevPlatformSchema.optional(), requires: labels.default([]),

@@ -75,13 +75,13 @@ type OfferedAccount = { driver: string; choiceId: string
 // The report and launch use the same zero-balance check. Ranks only compare
 // choices inside the same plan and window group on this Computer.
 export function describeAllowances(choices: OfferedAccount[], ids: Map<string, string>, usage: AccountReadings,
-  sources?: TicketWorkspace['quotaSources']) {
+  sources?: TicketWorkspace['quotaSources'], all = usage.readings) {
   const now = Date.now()
   const entries = choices.filter(c => ['codex', 'claudeAgent'].includes(c.driver)).map(c => {
     const instance = ids.get(c.choiceId)
     const row = instance ? placementReading(usage, c.driver, instance, now) : undefined
     const spent = row?.remainingPercent === 0 || exhausted(c.driver, instance && (sources?.[instance] ?? instance),
-      usage.readings, usage.readings, now)
+      usage.readings, all, now)
     c.allowance = spent ? 'exhausted' : row ? 'remaining' : 'unknown'
     delete c.allowanceRank
     return { c, row, spent }

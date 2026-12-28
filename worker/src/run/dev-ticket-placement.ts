@@ -102,7 +102,7 @@ export async function planTicketLaunch(ctx: BuiltinToolRuntimeContext, input: St
   if (!recovering && input.modelSelection.pinAccount && input.alternatives.length) {
     throw new Error('A pinned account cannot have fallback choices.')
   }
-  const choices = [input.modelSelection, ...input.alternatives]
+  const choices: Choice[] = [input.modelSelection, ...input.alternatives]
   for (const [index, requested] of choices.entries()) {
     if (spent.has(requested.choiceId)) continue
     ctx.signal?.throwIfAborted()

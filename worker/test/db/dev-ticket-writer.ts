@@ -64,7 +64,7 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
     pairingTeamId: seed.teamId, pairingOwnerUserId: seed.editorId, label: 'Isolated', scopeKind: 'organization',
     status: 'online', lastSeenAt: new Date(), devKind: 'team', profiles: ['workspace_sandbox'], devSettings: { maxSessions: 1 } } })
   await bindFixtureDevHost(prisma, environmentId, machine.id)
-  const route = fixtureRoute(seed, environmentId, machine.id)
+  const route = { ...fixtureRoute(seed, environmentId, machine.id), providers: ['codex', 'second'] }
   const routes = async () => [route]
   const seen = new Set<string>()
   let lost = true

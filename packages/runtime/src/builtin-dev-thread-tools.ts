@@ -13,12 +13,14 @@ const tool = (id: string, label: string, summary: string, description: string | 
   parameters: { type: 'object', properties, required },
 })
 
-const modelSelection = { type: 'object', required: ['choiceId', 'model'], properties: {
+const alternative = { type: 'object', required: ['choiceId', 'model'], properties: {
   choiceId: { type: 'string', description: 'Opaque provider instance handle from dev_machines.' },
-  pinAccount: { type: 'boolean', enum: [true],
-    description: 'Only for an explicit account restriction. Omit alternatives. Exhausted accounts cannot start.' },
   model: { type: 'string' }, effort: { type: 'string', description: 'One advertised effort. Omit its option ID from options when using this field.' }, options: { type: 'array', items: { type: 'object', required: ['id', 'value'],
     properties: { id: { type: 'string' }, value: { anyOf: [{ type: 'string' }, { type: 'boolean' }] } } } },
+} }
+const modelSelection = { ...alternative, properties: { ...alternative.properties,
+  pinAccount: { type: 'boolean', enum: [true],
+    description: 'Only for an explicit account restriction. Omit alternatives. Exhausted accounts cannot start.' },
 } }
 export const DEV_THREAD_TOOLS = [
   tool('dev_thread_start', 'Start ticket thread',
@@ -39,7 +41,7 @@ export const DEV_THREAD_TOOLS = [
         description: 'Use ui only when the agreed ticket needs a mockup. The coordinator assigns specialists before source work.' },
       selectionReason: { type: 'string' }, observedAt: { type: 'string' },
       platform: { type: 'string', enum: ['linux', 'macos', 'windows'] }, requires: { type: 'array', items: { type: 'string' } },
-      alternatives: { type: 'array', items: modelSelection, description: 'Comparable, authorised alternatives only on confirmed quota exhaustion. Omit for a pinned choice.' },
+      alternatives: { type: 'array', items: alternative, description: 'Comparable, authorised alternatives only on confirmed quota exhaustion. Omit for a pinned choice.' },
       projectGroup: { type: 'boolean', enum: [false], description: 'Only when this project’s instructions or a person ask to leave its sessions ungrouped.' } },
     ['taskId', 'environmentId', 't3ProjectId', 'requestKey', 'message', 'title', 'role', 'workspaceStrategy',
       'selectionReason', 'modelSelection'], false),
