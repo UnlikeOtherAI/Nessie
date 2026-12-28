@@ -1,8 +1,9 @@
 {
   "schema": 1,
   "audience": "system",
-  "title": "Retry loading personal models for a private agent",
+  "title": "Retry loading personal models in the agent editor",
   "changes": [
-    "If your personal models fail to load while you create a private agent, you can try again without losing the draft or changing the level you chose."
+    "If your personal models fail to load while you create a private agent, you can try again without losing the draft or changing the level you chose.",
+    "When you edit an agent, a failed model list now offers Retry. The editor waits for the list before saying that a saved model is missing."
   ]
 }

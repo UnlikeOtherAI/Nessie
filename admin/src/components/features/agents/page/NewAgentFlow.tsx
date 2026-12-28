@@ -10,7 +10,6 @@ import { Disclosure } from '../../../shared/Disclosure'
 import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
 import { PageBody } from '../../../shared/PageBody'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
-import { QueryState } from '../../../shared/QueryState'
 import { SettingsGroup, SettingsRow } from '../../../shared/SettingsRows'
 import { AgentAvatarDraftPanel } from '../AgentAvatarDraftPanel'
 import { AgentCreationModeTabs, CREATION_MODE_VALUES, type CreationMode } from '../designer/AgentCreationModeTabs'
@@ -20,6 +19,7 @@ import {
   AgentInstructionsField,
   AgentMannerFields,
   AgentModelFields,
+  AgentModelReadState,
   AgentNameRoleFields,
 } from './AgentConfigFields'
 import { newAgentAssistantContext } from './agent-page-tabs'
@@ -205,12 +205,7 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
 
               <SettingsGroup title={setupT('advancedForm.model')}>
                 <div className="settings-group-inset grid gap-4">
-                  {form.unreadPrivateModels ? (
-                    <QueryState className="py-2" query={form.unreadPrivateModels}
-                      errorLabel={t('errors.privateModelsLoadFailed')} loadingLabel={setupT('capability.loading')}>
-                      {() => null}
-                    </QueryState>
-                  ) : null}
+                  <AgentModelReadState form={form} />
                   <CapabilitySection form={form} onOpenAdvanced={() => setModelOptionsOpen(true)} />
                   <Disclosure
                     data-testid="agent-model-more"

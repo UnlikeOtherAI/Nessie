@@ -217,11 +217,9 @@ export const useAgentConfigForm = ({
   })
   // The ordinary catalogue cannot supply a new private agent's ChatGPT choice.
   // Its success says nothing about whether the owner's choices could be read.
-  const unreadPrivate = privateCreate && privateModelsQuery.data === undefined
-  const modelOptionsError = modelOnly && !funding
-    ? i18n.t('funding.failed', { ns: 'settingsConnections' })
-    : !privateCreate && modelOptionsQuery.isError && modelOptions.length === 0
-      ? modelCatalogErrorWords(modelOptionsQuery.error) : undefined
+  const catalogue = privateCreate ? privateModelsQuery : modelOptionsQuery
+  const unreadCatalogue = catalogue.data === undefined
+  const modelOptionsError = modelOnly && !funding ? i18n.t('funding.failed', { ns: 'settingsConnections' }) : undefined
 
   // The level the selection runs on here, which decides what Thinking offers.
   const selectedTier = tierOfOption(selectedModel)
@@ -311,12 +309,14 @@ export const useAgentConfigForm = ({
     modelOnly,
     modelOptionsError,
     // Only the source of the saved selection can establish that it is gone.
-    unconfirmedModel: tierOfOption(state) !== null ? offers === undefined : unreadPrivate,
+    unconfirmedModel: tierOfOption(state) !== null ? offers === undefined : unreadCatalogue,
     unreadLevels: offers === undefined ? offersQuery : undefined,
-    unreadPrivateModels: unreadPrivate && (modelOptions.length > 0 || privateModelsQuery.isError)
-      ? privateModelsQuery : undefined,
-    modelsLoading: modelOptions.length === 0 && (privateCreate
-      ? privateModelsQuery.isLoading : modelOptionsQuery.isLoading),
+    unreadModels: unreadCatalogue && (modelOptions.length > 0 || catalogue.isError) ? {
+      query: catalogue,
+      errorLabel: privateCreate ? i18n.t('errors.privateModelsLoadFailed', { ns: 'agentPage' })
+        : modelCatalogErrorWords(catalogue.error),
+    } : undefined,
+    modelsLoading: modelOptions.length === 0 && catalogue.isLoading,
     /** This Nessie has no model for where the team's models run, so no tier can be chosen. */
     noTierOffered: tiersSettled && offers !== undefined && offers.length === 0,
     /** Where the team's models run, for the region line and the notices that name it; null until read. */

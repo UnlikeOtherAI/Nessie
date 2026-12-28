@@ -37,6 +37,23 @@ recover even when no other models load. On iOS and Android, refuse the first
 repeat both cases. Switching to a team draft during Retry must leave no
 personal choices or private error. Neither recovery should create an agent.
 
+### Retry a saved model list
+
+In the same personal-model journey, use
+`/e2e/agent-setup/index.html?scenario=settings&current=personal&personal=1&levels=none&catalogue=once`.
+Check **About** → **Model**. The list failed to load, so the page should
+offer **Retry** and avoid saying the computer or account is unavailable.
+Retry restores GPT-6.1 Sol on the same computer. With
+`?scenario=settings&current=custom&catalogue=once` the levels stay visible
+and the personal choice returns without opening **More options**. Neither
+case should write to the agent. Repeat on iOS and Android with a first-read
+failure on `GET /api/v1/agents/models?agentId=…`.
+
+Use `?scenario=settings&current=personal&levels=none` for a successful
+response with the saved computer missing. The repair link should lead to
+**Connected accounts**. Add `&catalogue=unavailable` for a persistent read
+failure. Retry should remain available after the second refusal.
+
 ### Account doorways
 
 Run `pnpm --filter @nessie/admin test:e2e:model-account-navigation` locally on the development host. `MODEL_NAV_EVIDENCE_DIR` must be an absolute directory outside the checkout. `MODEL_NAV_PHASE=before` runs the baseline characterization; the default `after` asserts the repaired contract. `MODEL_NAV_CASES` optionally narrows the creation/install runner during diagnosis. `MODEL_NAV_MENU_ONLY=1` refreshes only the doorway-visible menu frames and does not overwrite passing journey results. The creation/install and Settings runners use 1280×900 and 390×900 touch, Nebula, en-GB and reduced motion.

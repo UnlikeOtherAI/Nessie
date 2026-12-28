@@ -8,7 +8,7 @@ import works.nessie.ui.*
 /** Whether the model an agent was given is gone. */
 internal fun agentModelIsMissing(form: AdminAgentForm): Boolean =
     !form.loadingModels && form.selected == null && !form.draft.model.isEmpty
-        && (if (form.draft.model.tier == null) !form.privateModelsUnread else form.tiers != null)
+        && (if (form.draft.model.tier == null) !form.modelListUnread else form.tiers != null)
 
 /** The model is there, but the agent's runs fail because it cannot answer. */
 private fun agentModelIsFailing(form: AdminAgentForm): Boolean =
@@ -145,15 +145,21 @@ private fun ModelNotices(form: AdminAgentForm) {
             onRetry = { scope.launch { form.retryLevels() } },
         )
     }
+    val problem = form.catalogueFailure
     if (form.privateModelsFailed) {
         NessieErrorState(
             session.adminText("agentPage.errors.privateModelsLoadFailed"), layout = NessieStateLayout.Inline,
             onRetry = { form.privateModelRetry++ },
         )
-    } else if (form.privateModelsUnread) {
+    } else if (problem != null && !form.retryingCatalogue) {
+        NessieErrorState(
+            problem, layout = NessieStateLayout.Inline,
+            onRetry = { scope.launch { form.retryCatalogue() } },
+        )
+    } else if (form.modelListUnread) {
         NessieSpinner(label = session.adminText("agentSetup.capability.loading"))
     }
-    val refusal = form.modelRefusal
+    val refusal = form.fundingRefusal
     if (refusal != null && !form.personalPlan) AdminAgentNote(refusal, tone = NessieTone.Danger)
     if (!form.modelOnly) {
         form.tiers?.keptNotice(session, form.selected?.tier, form.storedTier)?.let { AdminAgentNote(it) }

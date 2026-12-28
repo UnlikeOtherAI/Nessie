@@ -57,6 +57,8 @@ internal class AdminAgentForm(
     private var tiersSettled by mutableStateOf(false)
     var retryingLevels by mutableStateOf(false)
         private set
+    var retryingCatalogue by mutableStateOf(false)
+        private set
     private var catalogueSettled by mutableStateOf(false)
     private var modelProblem by mutableStateOf<String?>(null)
     private var catalogue by mutableStateOf<List<AdminAgentOption>>(emptyList())
@@ -94,7 +96,9 @@ internal class AdminAgentForm(
         get() = agent?.takeIf { it.provider.isEmpty() }?.let { AdminAgentTier.of(it.value.text("modelTier")) }
     val personalPlan: Boolean get() = draft.model.provider == "executor/chatgpt"
     val privateModelsFailed: Boolean get() = privateCreate && privateRead == PrivateRead.Failed
-    val privateModelsUnread: Boolean get() = privateCreate && privateRead != PrivateRead.Ready
+    val catalogueFailure: String? get() = if (!privateCreate && catalogue.isEmpty()) modelProblem else null
+    val modelListUnread: Boolean
+        get() = if (privateCreate) privateRead != PrivateRead.Ready else !catalogueSettled || catalogueFailure != null
     val loadingModels: Boolean
         get() {
             val waiting = if (privateCreate) privateRead == PrivateRead.Loading else !catalogueSettled
@@ -176,12 +180,8 @@ internal class AdminAgentForm(
     }
 
     /** What stopped the models from being offered, when that leaves nothing to choose. */
-    val modelRefusal: String?
-        get() = when {
-            modelOnly && funding == null -> session.adminText("settingsConnections.funding.failed")
-            !privateCreate && options.isEmpty() -> modelProblem
-            else -> null
-        }
+    val fundingRefusal: String?
+        get() = if (modelOnly && funding == null) session.adminText("settingsConnections.funding.failed") else null
 
     /** Apply the accepted window to both catalogues without bringing back a model the person left. */
     fun entered(key: AdminAgentModelKey, tokens: Int) {
@@ -220,6 +220,17 @@ internal class AdminAgentForm(
             modelProblem = modelWords(error)
         }
         catalogueSettled = true
+    }
+
+    suspend fun retryCatalogue() {
+        if (catalogueFailure == null || retryingCatalogue) return
+        retryingCatalogue = true
+        try {
+            loadCatalogue()
+            checkComputer()
+        } finally {
+            retryingCatalogue = false
+        }
     }
 
     private suspend fun loadTiers() {
@@ -286,6 +297,7 @@ internal class AdminAgentForm(
         val chosen = selected
         if (agent == null || chosen == null || !chosen.usesComputer) return
         val reason = attempt { session.get(AdminAgentPath.agent(agent.id, "/availability")) }?.text("reason")
+        if (selected?.key != chosen.key) return
         needsReselect = reason == "needs_reauthorization" ||
             (chosen.teamCodex || chosen.ownCodex) && reason == "policy_denied"
     }

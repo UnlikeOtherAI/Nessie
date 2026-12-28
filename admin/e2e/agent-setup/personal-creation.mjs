@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { checkedLevel, pressHeaderAction, waitForWrites, writesTo } from './harness.mjs'
+import { agentWrites, checkedLevel, expectEventually, pressHeaderAction, waitForWrites, writesTo } from './harness.mjs'
 
 /** An independent team catalogue must neither hide nor be required to repair a failed private read. */
 const recoverPersonalModels = async (harness) => {
@@ -33,9 +33,35 @@ const recoverPersonalModels = async (harness) => {
   }
 }
 
+/** Only a successful read can establish whether a saved personal model is still offered. */
+const recoverSavedModels = async (harness) => {
+  for (const current of ['custom', 'personal']) {
+    const direct = current === 'personal'
+    const options = direct ? '&personal=1&levels=none' : ''
+    const page = await harness.open(`scenario=settings&current=${current}&catalogue=once${options}`)
+    const failure = page.getByText('AI models could not be loaded.')
+    await failure.waitFor()
+    assert.equal(await page.getByText(/Its model is no longer available/).count(), 0)
+    assert.equal(await page.getByText(/Your ChatGPT computer or account is unavailable/).count(), 0)
+    if (!direct) await page.getByTestId('agent-capability').waitFor()
+    await failure.getByRole('button', { name: 'Retry' }).click()
+    if (direct) {
+      await expectEventually(() => page.locator('#agent-model').inputValue(), 'GPT-6.1 Sol',
+        'the saved computer binding is restored')
+    } else {
+      await page.getByTestId('agent-capability-custom').waitFor()
+    }
+    assert.equal(await failure.count(), 0)
+    assert.equal(await checkedLevel(page), null)
+    assert.deepEqual(await agentWrites(page), [])
+    await harness.close(page)
+  }
+}
+
 /** The actual form creates the private agent without a preliminary paid model. */
 export const personalCreationCases = async (harness) => {
   await recoverPersonalModels(harness)
+  await recoverSavedModels(harness)
   const page = await harness.open('scenario=new&mode=configure&levels=none&personal=1&catalogue=unavailable')
   await page.locator('#agent-name').fill('Office helper')
   const picker = page.locator('#agent-model')
@@ -71,7 +97,7 @@ export const personalCreationCases = async (harness) => {
   for (const key of ['provider', 'model', 'modelSubscriptionId']) assert.equal(key in created.body, false)
   await harness.close(page)
 
-  const missing = await harness.open('scenario=settings&current=personal&levels=none&catalogue=unavailable')
+  const missing = await harness.open('scenario=settings&current=personal&levels=none')
   await missing.getByText('Your ChatGPT computer or account is unavailable.', { exact: false }).waitFor()
   await harness.shoot(missing, 'private-chatgpt-missing')
   assert.deepEqual(await missing.getByText(/private-profile|chatgpt:|71000000-0000-4000-8000-000000000007/)
@@ -83,6 +109,10 @@ export const personalCreationCases = async (harness) => {
 
   const about = await harness.open('scenario=settings&tab=about&current=personal&levels=none&catalogue=unavailable')
   await about.getByText('Using ChatGPT plan', { exact: true }).waitFor()
+  const retry = about.getByText('AI models could not be loaded.').getByRole('button', { name: 'Retry' })
+  await retry.click()
+  await retry.waitFor()
+  assert.equal(await about.getByText(/Your ChatGPT computer or account is unavailable/).count(), 0)
   assert.deepEqual(await about.getByText(/private-profile|chatgpt:|71000000-0000-4000-8000-000000000007/)
     .allTextContents(), [])
   await harness.shoot(about, 'private-chatgpt-about')

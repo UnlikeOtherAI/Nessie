@@ -25,6 +25,7 @@ import {
   AgentInstructionsField,
   AgentMannerFields,
   AgentModelFields,
+  AgentModelReadState,
   AgentNameRoleFields,
 } from './AgentConfigFields'
 import { AgentCoreDrafts } from './AgentCoreDrafts'
@@ -265,6 +266,7 @@ const ModelSection = ({
   const voiceReadOnly = readOnly && !(builtIn && agent.agentKind === 'personal_assistant' && isOrganizationAdmin)
   return (
     <Section className="agent-form-terse" title={<span id={MODEL_SECTION_ID}>{t('config.model')}</span>}>
+      <AgentModelReadState form={form} />
       {!readOnly && form.removeComputerModel
         ? <RemoveComputerModel key={agent.localInferenceBindingId} remove={form.removeComputerModel} /> : null}
       {readOnly ? (

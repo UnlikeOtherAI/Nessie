@@ -6,6 +6,7 @@ import { useUpdateAgent } from '../../../../facades/agents/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import type { AgentRecord } from '../../../../lib/api-client'
 import { SettingsRow } from '../../../shared/SettingsRows'
+import { QueryState } from '../../../shared/QueryState'
 import { Switch } from '../../../primitives/Switch'
 import { FormField } from '../../../shared/FormField'
 import { Input, Select, Textarea } from '../../../shared/FormControls'
@@ -148,6 +149,16 @@ export function useAgentModelFields(form: AgentConfigForm) {
       ? [{ hint: t('config.effortHints.max'), label: t('config.efforts.max'), value: 'max' as const }] : []),
   ]
   return { t, personalPlan, ownModel, efforts }
+}
+
+/** The catalogue can fail even with a full set of levels and a collapsed exact picker. */
+export const AgentModelReadState = ({ form }: { form: AgentConfigForm }) => {
+  const { t } = useTranslation('agentSetup')
+  return form.unreadModels ? (
+    <QueryState className="py-2" {...form.unreadModels} loadingLabel={t('capability.loading')}>
+      {() => null}
+    </QueryState>
+  ) : null
 }
 
 export const AgentModelFields = ({
