@@ -16,6 +16,15 @@ const errors = []
 const manifest = []
 const studio = '11111111-0000-4000-8000-000000000001'
 const maxis = '11111111-0000-4000-8000-000000000002'
+const expectFleet = async (page, accounts) => {
+  const board = page.getByTestId('computers-dashboard')
+  await page.waitForFunction(() => Boolean(document.querySelector('.monitor-inventory-error'))
+    || document.querySelectorAll('.monitor-machine[data-state]').length === 5)
+  assert.deepEqual(await board.getByRole('alert').allTextContents(), [], 'Every fleet monitor read should succeed')
+  assert.equal(await board.locator('.monitor-machine[data-state="live"]').count(), 4)
+  assert.equal(await board.locator('.monitor-machine[data-state="offline"]').count(), 1)
+  assert.equal(await board.getByTestId('dashboard-account').count(), accounts, 'Shared accounts appear once')
+}
 const settleLayout = async (page, layout) => {
   await page.waitForFunction(value => document.querySelector('.computers-dashboard')?.dataset.layout === value, layout)
   await page.waitForFunction(() => {
@@ -52,8 +61,7 @@ try {
     const page = await open(width, 'dashboard=full')
     await openLiveLoad(page)
     await page.getByTestId(`dashboard-computer-${studio}`).waitFor()
-    await page.waitForFunction(() => document.querySelectorAll('[data-testid="dashboard-account"]').length === 6)
-    assert.equal(await page.getByTestId('dashboard-account').count(), 6, 'Shared accounts appear once')
+    await expectFleet(page, 6)
     const claude = page.getByTestId('dashboard-account').filter({ hasText: 'owner@example.test' }).filter({ hasText: 'Claude' })
     assert.equal(await claude.count(), 1)
     assert.match(await claude.innerText(), /Studio Mac · Maxis/)
@@ -86,7 +94,7 @@ try {
   }
   for (const width of [1280, 390]) {
     const providers = await open(width, 'dashboard=providers&page=dashboard')
-    await providers.waitForFunction(() => document.querySelectorAll('[data-testid="dashboard-account"]').length === 10)
+    await expectFleet(providers, 10)
     for (const name of ['Cursor', 'Antigravity', 'OpenCode Go', 'Grok Build', 'Grok website']) {
       assert.equal(await providers.getByTestId('dashboard-account').getByRole('heading', { name, exact: true }).count(), 1)
     }

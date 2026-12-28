@@ -84,7 +84,12 @@ It opens Live load through the actual Machines row and tab, selects all layouts 
 side placement, account deduplication, selected-computer scope and process
 memory, reload persistence, covered-screen silence, phone-root and Work-home silence,
 access-denial retirement and retry. The fixture covers first-time, stale, offline,
-unavailable, signed-out and private-account states. Evidence goes outside the
+unavailable, signed-out and private-account states. In the Dev fixture, open
+`?page=dashboard&dashboard=full` and then `?page=dashboard&dashboard=providers`.
+Both show five computers, including the offline ThinkPad, without a read error.
+Expect six and ten quota cards respectively, with Studio Mac and Maxis sharing
+the owner's allowance. Only the separate Failing CI fixture supplies GitHub checks.
+Evidence goes outside the
 checkout under `~/.nessie/testing/computers-dashboard/after`, overridable with
 `DASHBOARD_EVIDENCE_DIR`. No browser tests run in CI.
 
