@@ -160,7 +160,8 @@
     ],
     "after": [
       "Les vérifications ne déplacent jamais un ticket : vous pouvez le passer en Terminé avec des vérifications encore décochées. Un lien vers un document l’ouvre dans Documents, où un fichier peut être téléchargé ; un lien ne donne à personne l’accès à un document qu’il ne pouvait pas ouvrir avant.",
-      "Un workflow est plus strict. Il ne peut pas déplacer un ticket vers Terminé tant qu’une évaluation n’est pas cochée, sauf si le workflow l’autorise avec une raison, publiée sur le ticket. Les évaluations qui vérifient le site en ligne empêchent le ticket d’atteindre Terminé pour tout le monde tant qu’elles ne réussissent pas. <live>La vérification en conditions réelles</live> explique comment les configurer."
+      "Un workflow est plus strict. Il ne peut pas déplacer un ticket vers Terminé tant qu’une évaluation n’est pas cochée, sauf si le workflow l’autorise avec une raison, publiée sur le ticket. Les évaluations qui vérifient le site en ligne empêchent le ticket d’atteindre Terminé pour tout le monde tant qu’elles ne réussissent pas. <live>La vérification en conditions réelles</live> explique comment les configurer.",
+      "Si les vérifications ne se chargent pas, choisissez Réessayer. Sur le web, si l’ajout d’une vérification échoue, vous pouvez modifier son titre ou sa méthode avant de réessayer."
     ]
   },
   "finish": {

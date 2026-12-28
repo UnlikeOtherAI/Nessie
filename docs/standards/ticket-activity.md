@@ -124,6 +124,7 @@ Server-stamped `origin` + `by` (`taskEventAuthorship`, `TaskEventOriginSchema` i
 
 ## Ticket evals
 
+- A failed read offers Retry in the ticket. On the web, Add and Enter share a single pending submission. The title and verification method stay together across list changes and refusals. Retry uses the visible form. A separate page-tool addition leaves the form alone.
 - Max 100/ticket, ≤10 links each; informational only (never gate Done). `TaskEval` cascades w/ ticket, read-only on archived board/project.
 - `writeTaskEvals`: `findAccessibleTask`, lock + recheck, 1 action (`add`/`update`/`reorder`/`remove`), `evals_updated` (`by`, origin, action, `evalId`, tick; re-tick keeps first `checkedAt`; never starts work), emits `task.activity`.
 - `isTaskEvalLinkUrl`: single-`/` Nessie path or `http(s)` only (refuses `//host`, `/\host`, other schemes). Opens via `MessageLink`; *Link a document* (`KnowledgeDocumentPicker`) stores `knowledgeDocumentPath('/knowledge-base', spaceId, [pageId])` w/ empty label (`useKnowledgePage` or `"Document"`; grants no access).

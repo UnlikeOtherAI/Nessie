@@ -160,7 +160,8 @@
     ],
     "after": [
       "Kontrollid ei liiguta kunagi piletit: sa võid pileti liigutada veergu Valmis ka siis, kui kontrollid on veel märkimata. Dokumendi lingi valimine avab dokumendi Dokumentides, kus faili saab alla laadida; link ei anna kellelegi juurdepääsu dokumendile, mida ta ei saanud varem avada.",
-      "Töövoog on rangem. See ei saa liigutada piletit valmis olekusse, kui Eval on märkimata, välja arvatud juhul, kui see oli töövoos põhjendusega lubatud; põhjendus postitatakse piletile. Evaalid, mis kontrollivad elavat saiti, hoiavad piletit valmis olekust väljas kõigi jaoks, kuni need läbivad. <live>Live-kontroll</live> selgitab, kuidas neid seadistada."
+      "Töövoog on rangem. See ei saa liigutada piletit valmis olekusse, kui Eval on märkimata, välja arvatud juhul, kui see oli töövoos põhjendusega lubatud; põhjendus postitatakse piletile. Evaalid, mis kontrollivad elavat saiti, hoiavad piletit valmis olekust väljas kõigi jaoks, kuni need läbivad. <live>Live-kontroll</live> selgitab, kuidas neid seadistada.",
+      "Kui kontrollid ei laadi, vali Proovi uuesti. Kui kontrolli lisamine veebis ebaõnnestub, saad enne uut katset muuta pealkirja või meetodit."
     ]
   },
   "finish": {

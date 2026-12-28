@@ -160,7 +160,8 @@
     ],
     "after": [
       "Tjek flytter aldrig et ticket: du kan flytte det til Færdig, selvom tjekkene stadig står uafkrydsede. Når du vælger et dokumentlink, åbnes dokumentet i Documents, hvor en fil kan downloades; et link giver ingen adgang til et dokument, de ikke kunne åbne før.",
-      "En workflow er strengere. Den kan ikke flytte en ticket til Færdig, mens en Eval ikke er markeret, medmindre det var tilladt i workflowen med en begrundelse, som bliver skrevet på ticketen. Evals, der kontrollerer det levende website, holder ticketen ude af Færdig for alle, indtil de består. <live>Livekontrol</live> forklarer, hvordan du opsætter dem."
+      "En workflow er strengere. Den kan ikke flytte en ticket til Færdig, mens en Eval ikke er markeret, medmindre det var tilladt i workflowen med en begrundelse, som bliver skrevet på ticketen. Evals, der kontrollerer det levende website, holder ticketen ude af Færdig for alle, indtil de består. <live>Livekontrol</live> forklarer, hvordan du opsætter dem.",
+      "Hvis dine tjek ikke indlæses, skal du vælge Prøv igen. Hvis du ikke kan tilføje et tjek på nettet, kan du ændre titlen eller metoden, før du prøver igen."
     ]
   },
   "finish": {

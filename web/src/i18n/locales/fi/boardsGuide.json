@@ -160,7 +160,8 @@
     ],
     "after": [
       "Tarkistuskohdat eivät koskaan siirrä tikettiä: voit siirtää tiketin Valmis-sarakkeeseen, vaikka tarkistuskohdat ovat vielä rastittamatta. Dokumenttilinkin valitseminen avaa dokumentin Dokumenteissa, josta tiedoston voi ladata; linkki ei anna kenellekään pääsyä dokumenttiin, jota hän ei jo voinut avata.",
-      "Työnkulku on tiukempi. Se ei voi siirtää tikettiä kohtaan Valmis, kun jokin Eval on ruksaamatta, ellei työnkulussa ole sallittu sitä syyn kanssa, ja syy kirjoitetaan tikettiin. Live-sivustoa tarkistavat Evalit pitävät tiketin poissa kohdasta Valmis kaikilta, kunnes ne läpäisevät tarkistuksen. <live>Live-tarkistus</live> kertoo, miten ne määritetään."
+      "Työnkulku on tiukempi. Se ei voi siirtää tikettiä kohtaan Valmis, kun jokin Eval on ruksaamatta, ellei työnkulussa ole sallittu sitä syyn kanssa, ja syy kirjoitetaan tikettiin. Live-sivustoa tarkistavat Evalit pitävät tiketin poissa kohdasta Valmis kaikilta, kunnes ne läpäisevät tarkistuksen. <live>Live-tarkistus</live> kertoo, miten ne määritetään.",
+      "Jos tarkistuskohdat eivät lataudu, valitse Yritä uudelleen. Jos tarkistuskohdan lisääminen verkkoversiossa epäonnistuu, voit muuttaa otsikkoa tai menetelmää ennen uutta yritystä."
     ]
   },
   "finish": {

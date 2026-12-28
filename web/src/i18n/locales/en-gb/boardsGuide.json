@@ -160,7 +160,8 @@
     ],
     "after": [
       "Evals never move a ticket: you can move it to Done with evals still unticked. Choosing a document link opens the document in Documents, where a file can be downloaded; a link does not give anyone access to a document they could not open before.",
-      "A workflow is stricter. It cannot move a ticket to Done while an Eval is unticked, unless that was allowed in the workflow with a reason, which is posted on the ticket. Evals that check the live site keep the ticket out of Done for everyone until they pass. <live>Live verification</live> explains how to set them up."
+      "A workflow is stricter. It cannot move a ticket to Done while an Eval is unticked, unless that was allowed in the workflow with a reason, which is posted on the ticket. Evals that check the live site keep the ticket out of Done for everyone until they pass. <live>Live verification</live> explains how to set them up.",
+      "If Evals won’t load, choose Retry. On the web, if adding an eval fails, you can change its title or method before trying again."
     ]
   },
   "finish": {

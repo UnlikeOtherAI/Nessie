@@ -1,5 +1,46 @@
 import assert from 'node:assert/strict'
 
+async function checkEvalRecovery(page, base) {
+  await page.goto(`${base}?scenario=details&evals=recovery&holdEval`)
+  await page.getByText('The evals could not be loaded.').waitFor()
+  await page.getByRole('button', { name: 'Retry', exact: true }).click()
+  const section = page.getByTestId('task-evals')
+  const title = section.getByLabel('New eval', { exact: true })
+  const method = section.getByLabel('Eval method', { exact: true })
+  const add = section.getByRole('button', { name: 'Add eval', exact: true })
+  const retry = section.getByRole('button', { name: 'Retry', exact: true })
+  await title.fill('Review the checkout')
+  await method.selectOption('sandbox_ticket')
+  await section.getByRole('button', { name: 'Earlier check', exact: true }).click()
+  await section.getByLabel('Remove Earlier check', { exact: true }).click()
+  await section.getByText('No evals yet. Add the checks that tell you this ticket is done.').waitFor()
+  assert.equal(await method.inputValue(), 'sandbox_ticket', 'removing another eval must not reset the method')
+  await title.press('Enter')
+  await page.waitForFunction(() => Boolean(window.releaseEval))
+  for (const control of [title, method, add]) assert.equal(await control.isDisabled(), true)
+  await page.keyboard.press('Enter')
+  await page.evaluate(() => window.releaseEval())
+  await retry.waitFor()
+  assert.equal(await title.inputValue(), 'Review the checkout')
+  assert.equal(await method.inputValue(), 'sandbox_ticket')
+  await method.selectOption('http_get')
+  assert.equal(await retry.count(), 0, 'a missing path must not retry the old method')
+  assert.equal(await add.isDisabled(), true)
+  await title.fill('Review the basket')
+  await method.selectOption('observed_flow')
+  await retry.click()
+  await section.getByRole('checkbox', { name: 'Review the basket', exact: true }).waitFor()
+  assert.equal(await title.inputValue(), '')
+  assert.equal(await method.inputValue(), '')
+  assert.equal(await section.getByTestId('task-eval').count(), 1)
+  const calls = await page.evaluate(() => window.taskDialogCalls.filter(call => call.path.endsWith('/evals')))
+  assert.equal(calls.filter(call => call.method === 'GET').length, 2)
+  assert.deepEqual(calls.filter(call => call.body?.action === 'add').map(({ body }) => [body.title, body.liveVerification]), [
+    ['Review the checkout', { method: 'sandbox_ticket' }],
+    ['Review the basket', { method: 'observed_flow', mutates: false }],
+  ])
+}
+
 /**
  * Evals in the ticket dialog (docs/standards/ticket-activity.md → "Ticket
  * evals"): add by Enter and by the button, tick, open an eval, describe it,
@@ -9,6 +50,7 @@ import assert from 'node:assert/strict'
 export const runEvalProofs = async ({ page, base, shot }) => {
   for (const [name, viewport] of [['desktop', { width: 1440, height: 980 }], ['phone', { width: 390, height: 844 }]]) {
     await page.setViewportSize(viewport)
+    await checkEvalRecovery(page, base)
     await page.goto(`${base}?scenario=details`)
     const section = page.getByTestId('task-evals')
     await section.getByText('No evals yet. Add the checks that tell you this ticket is done.').waitFor()

@@ -160,7 +160,8 @@
     ],
     "after": [
       "Preverjanja nikoli ne premaknejo naloge: lahko jo premaknete v Opravljeno tudi z neoznačenimi preverjanji. Izbira povezave do dokumenta ga odpre v Dokumentih, kjer je datoteko mogoče prenesti; povezava nikomur ne da dostopa do dokumenta, ki ga prej ni mogel odpreti.",
-      "Delovni tok je strožji. Nalog ne sme premakniti v Opravljeno, dokler je Eval neodkljukan, razen če je bilo to v delovnem toku dovoljeno z razlogom, ki se objavi na nalogi. Evali, ki preverjajo živo spletno stran, nalogo držijo zunaj stolpca Opravljeno za vse, dokler ne uspejo. <live>Preverba v živo</live> razloži, kako jih nastavite."
+      "Delovni tok je strožji. Nalog ne sme premakniti v Opravljeno, dokler je Eval neodkljukan, razen če je bilo to v delovnem toku dovoljeno z razlogom, ki se objavi na nalogi. Evali, ki preverjajo živo spletno stran, nalogo držijo zunaj stolpca Opravljeno za vse, dokler ne uspejo. <live>Preverba v živo</live> razloži, kako jih nastavite.",
+      "Če se preverjanja ne naložijo, izberite Poskusi znova. Če v spletni različici ne morete dodati preverjanja, lahko pred ponovnim poskusom spremenite naslov ali način preverjanja."
     ]
   },
   "finish": {

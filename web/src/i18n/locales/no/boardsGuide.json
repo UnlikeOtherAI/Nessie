@@ -160,7 +160,8 @@
     ],
     "after": [
       "Kontroller flytter aldri en sak: du kan flytte den til Ferdig med kontroller som fortsatt ikke er avkrysset. Når du velger en dokumentlenke, åpnes dokumentet i Dokumenter, der en fil kan lastes ned; en lenke gir ingen tilgang til et dokument som ingen kunne åpne fra før.",
-      "En arbeidsflyt er strengere. Den kan ikke flytte en sak til Ferdig mens en Eval ikke er avkrysset, med mindre det var tillatt i arbeidsflyten med en begrunnelse, som legges ut på saken. Evals som sjekker det levende nettstedet, holder saken utenfor Ferdig for alle til de består. <live>Verifisering i drift</live> forklarer hvordan du setter dem opp."
+      "En arbeidsflyt er strengere. Den kan ikke flytte en sak til Ferdig mens en Eval ikke er avkrysset, med mindre det var tillatt i arbeidsflyten med en begrunnelse, som legges ut på saken. Evals som sjekker det levende nettstedet, holder saken utenfor Ferdig for alle til de består. <live>Verifisering i drift</live> forklarer hvordan du setter dem opp.",
+      "Hvis kontrollene ikke lastes inn, velger du Prøv på nytt. Hvis du ikke får lagt til en kontroll på nettet, kan du endre tittelen eller metoden før du prøver igjen."
     ]
   },
   "finish": {

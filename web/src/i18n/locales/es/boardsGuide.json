@@ -160,7 +160,8 @@
     ],
     "after": [
       "Las comprobaciones nunca mueven una tarea: puedes pasarla a Hecho aunque queden comprobaciones sin marcar. Un enlace a un documento lo abre en Documentos, donde se puede descargar un archivo; un enlace no da a nadie acceso a un documento que antes no podía abrir.",
-      "Un flujo de trabajo es más estricto. No puede mover un ticket a Hecho mientras una Evaluación esté sin marcar, salvo que el flujo de trabajo lo haya permitido con un motivo, que se publica en el ticket. Las evaluaciones que comprueban el sitio en vivo mantienen el ticket fuera de Hecho para todos hasta que pasen. <live>La verificación en vivo</live> explica cómo configurarlas."
+      "Un flujo de trabajo es más estricto. No puede mover un ticket a Hecho mientras una Evaluación esté sin marcar, salvo que el flujo de trabajo lo haya permitido con un motivo, que se publica en el ticket. Las evaluaciones que comprueban el sitio en vivo mantienen el ticket fuera de Hecho para todos hasta que pasen. <live>La verificación en vivo</live> explica cómo configurarlas.",
+      "Si no se cargan las comprobaciones, elige Reintentar. En la web, si no se puede añadir una comprobación, puedes cambiar el título o el método antes de volver a intentarlo."
     ]
   },
   "finish": {
