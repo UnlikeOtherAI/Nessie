@@ -57,6 +57,20 @@ Stores opaque ref to encrypted MCP secret sealed by SPKI public key to reviewed 
 
 These recovery modes are agent-only operations on existing ticket tools. They use the same Dev session, ticket and PR surfaces. They never publish code, replay a send or grant access to private turns.
 
+An exact T3 move can lead to a settled destination that is absent from the open-session list.
+Check the recorded destination only after checking the current project, repository and grants
+and excluding competing writers. A historical association cannot authorize this lookup.
+
+- If an open follow-up still needs work, pass the full observed `followUp` to recovery.
+  Its `reopenSettledAt` selects the exact settlement. Only the assigned agent with organizing
+  access can reopen it. Reserve the same writer thread first. If the result is lost, read
+  `references: true` and inspect again. A freshly verified open thread needs no second reopen.
+- If the destination was already settled when a send went unconfirmed, inspect `imports: true`.
+  Confirm the merged PR and absence of outstanding work on both Computers before returning
+  `settlementRef` to `dev_thread_publish`. Read back the original settlement and both bindings.
+  A receipt for an externally settled copy records the observed state, never a fictitious
+  dispatch. Delivery of the original message remains unknown.
+
 - When a single unrecorded PR merged before the current writer could report it, use `dev_thread_publish({ sessionId, merged: true, pullRequestUrl, head })`. The active ticket run must match the assignment. A personal assignment permits reconciliation of the session that person started on their own ticket. Verify the idle turn, publisher, repository ID, marker, branch, base, final head and merge ancestry. Record evidence only. A withheld turn after a move that overtook a send or a resumed follow-up requires a separate decision, even if the PR was linked before the move. Use the same call with the linked PR and its verified final head, even when the original publication recorded an earlier head. Keep the earlier publication intact. Recheck the final head and merge against the repository before settlement. Later ticket turns follow their own audience and normal settlement rules. Return `settlementRef` without changing the merge record. Bind confirmation to the credential, assignment, grant, moved turn, links, head and merge. The worker verifies the same facts, current open PRs on the branch and outstanding T3 work before settling. A private turn outside this explicit move stays open. Never propagate the transcript audience through this decision.
 - A released writer can be archived but unsettled. The inventory shows its last observed state to the owning ticket. The hourly check flags it if a later writer exists on that assignment. For a retired writer with no publication, use `dev_thread_organize({ sessionId, action: 'settle', retire: true })` only after verifying the replacement and absence of further work. Recheck the grant, turn, queue, branch and linked PRs. Other writers’ PRs can establish that a link closed, never that this writer delivered the change. Confirm settlement by reading T3 again.
 - For a released writer with a settled original and a confirmed T3 move, `dev_thread_read({ sessionId, imports: true })` can report a single open `followUp`. The assigned agent may use `dev_thread_recover({ sessionId, importRef, followUp })` with the observed number and head. Recheck the move, idle destination, grants, exact PR and assignment. Reserve the existing session for that PR and keep the released record as history. No launch, command, review or transfer of transcript access occurs. A stale response requires a new inventory read.
@@ -176,6 +190,12 @@ is idle, and current access and ticket controls allow it. A branch match alone c
 The old request key remains closed with delivery unknown. The new turn inherits no audience.
 The assigned agent checks the ticket, PR and permitted evidence before continuing any missing
 work. Never replay the old instruction.
+
+The ticket poll records a delegation in the same project when T3 confirms both the visible
+parent turn and the direct child. A completed review can appear in the parent activity before
+the first poll. The worker checks the local list for that exact delegation without opening the
+review transcript. The index stores scoped identifiers as hashes and conveys no control.
+An incomplete list or an absent row cannot establish that no other work exists.
 
 Before replacing a verified Computer binding, Nessie records the original and destination
 in the same transaction. Later moves keep the earlier parent. The operator import below fills

@@ -7,6 +7,24 @@ import { coordinationFixture, type Parent } from './dev-ticket-coordination-fixt
 import type { TicketWorkSeed } from './ticket-work-fixture.js'
 
 export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed: TicketWorkSeed }) {
+  it('records a short completed delegation only when its originating turn is visible', async () => {
+    const { ctx, seed } = fixture()
+    const f = await coordinationFixture(ctx, seed, 'ordinary')
+    f.remote.completedChild = true
+    f.remote.childOrigin = randomUUID()
+    const children = () => f.prisma.devTicketSessionHistory.count({ where: {
+      writerId: f.sessionId, role: 'child',
+    } })
+    await f.check()
+    assert.equal(await children(), 0)
+    f.remote.childOrigin = undefined
+    await f.check()
+    assert.equal(await children(), 1, 'a second thread without a delegation item cannot be inferred')
+    assert.equal((await f.query()).filter(row => row.verdict === 'approval').length, 0)
+    assert.equal(f.calls.some(c => c.name === 't3_thread_read'
+      && c.args.threadId === 'thread:delegated-task:command%3Afixture'), false)
+  })
+
   it('routes a delegated approval privately for an ordinary writer with no parent questions', async () => {
     const { ctx, seed } = fixture()
     const f = await coordinationFixture(ctx, seed, 'ordinary')
@@ -16,6 +34,14 @@ export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed
     await Promise.all([f.check(), f.check()])
     await f.check()
     const rows = await f.query()
+    const history = await f.prisma.devTicketSessionHistory.findMany({ where: { writerId: f.sessionId } })
+    assert.equal(history.length, 2, 'repeated sweeps index the parent and exact delegate once, never a fork')
+    const parent = history.find(item => item.role === 'writer')!
+    const reviewer = history.find(item => item.role === 'child')!
+    assert.equal(reviewer.parentKey, parent.sessionKey)
+    assert.equal(reviewer.wasBound, false)
+    assert.equal(parent.wasBound, true)
+    assert.doesNotMatch(JSON.stringify(history), /command%3Afixture|protected prompt text/)
     assert.equal(rows.filter(row => row.kind === 'questions').length, 1)
     assert.equal(rows.filter(row => row.verdict === 'approval').length, 1)
     const child = rows.find(row => row.verdict === 'approval')!

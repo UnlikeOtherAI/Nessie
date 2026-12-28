@@ -75,6 +75,27 @@ function directChild(parent: Parent, child: Child) {
 // child's origin from a title, prompt, timestamp or parent thread alone.
 const nodePrefix = 'node:delegated-task:'
 const threadPrefix = 'thread:delegated-task:'
+type TicketActivity = {
+  itemId: string; subagentId?: string | null; type: string; sourceThreadId: string; visibility: string
+}
+
+// A short review may finish before the first approval poll. Collect only
+// edges with both a visible local delegation and a matching child in this
+// project. Remote destinations cannot be inferred from an allocator ID.
+export async function localTicketChildren(parent: Parent, visible: TicketActivity[],
+  read: Parameters<typeof listReviewers>[1]) {
+  const ids = new Set<string>()
+  for (const item of visible) {
+    if (item.type !== 'subagent' || item.visibility !== 'local' || item.sourceThreadId !== parent.threadId
+      || !item.subagentId?.startsWith(nodePrefix)) continue
+    const command = item.subagentId.slice(nodePrefix.length)
+    if (command && item.itemId === 'turn-item:delegated-task:' + command) ids.add(threadPrefix + command)
+  }
+  if (!ids.size) return []
+  const listed = await listReviewers(parent.projectId, read)
+  return listed.flatMap(c => c && directChild(parent, c) && ids.has(c.threadId) ? [c.threadId] : [])
+}
+
 async function activeOrigin(read: ReadActivity, parent: Parent, child: Child) {
   const runId = parent.activeRunId
   const command = child.threadId.slice(threadPrefix.length)
@@ -93,7 +114,7 @@ async function activeOrigin(read: ReadActivity, parent: Parent, child: Child) {
 }
 
 export async function verifiedApprovalKeys(parent: Parent, listed: (Child | null)[], read: ReadActivity,
-  incomplete?: () => void) {
+  incomplete?: () => void, remember?: (id: string) => void) {
   // A queued run has no authority over approvals in the active run.
   if (parent.activeRunId && parent.latestRunId !== parent.activeRunId && parent.pendingBackgroundTasks) return []
   const origins = parent.childOrigins
@@ -118,6 +139,7 @@ export async function verifiedApprovalKeys(parent: Parent, listed: (Child | null
         incomplete?.()
         return []
       }
+      if (!page) remember?.(child.threadId)
       if (!t.pendingRequestCount || t.archived || t.settled || t.movedTo != null) return []
       run = t.activeRunId ?? null
       for (const key of approvalKeys(t, items)) keys.add(key)

@@ -68,7 +68,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     position: null as number | null,
     childLists: 0, child: false, hideChild: false, runless: false, lost: false, link: undefined as string | undefined,
     activity: false, failRead: false, failChild: false, noCard: false, openPr: false,
-    childOrigin: undefined as string | undefined,
+    childOrigin: undefined as string | undefined, completedChild: false,
     protectedType: 'secret_request' as 'secret_request' | 'approval_request',
     beforeChildRead: undefined as undefined | (() => Promise<void>),
     beforeClassification: undefined as undefined | (() => Promise<void>),
@@ -118,6 +118,10 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
       assert.equal(args.projectId, 'demo')
       assert.equal(args.includeSubagents, true)
       remote.childLists++
+      if (remote.completedChild && !args.statuses) {
+        return response({ projectId: 'demo', nextCursor: null,
+          threads: [child, { ...child, threadId: 'unrelated' }] })
+      }
       return response({ projectId: 'demo', nextCursor: null,
         threads: remote.child && !remote.hideChild ? [child, { ...child, threadId: 'fork', relationshipToParent: 'fork' }] : [] })
     }
@@ -155,7 +159,11 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
         startedAt: null, providerInstanceId: 'codex', model: 'fixture' }] : []),
         { runId: remote.latest, status: remote.active ? 'running' : remote.terminal,
         startedAt: at, providerInstanceId: 'codex', model: 'fixture' }] : [],
-      items: [...(remote.activity ? [{
+      items: [...(remote.completedChild && !args.itemId ? [{
+        sourceThreadId: threadId, visibility: 'local', itemId: 'turn-item:delegated-task:command%3Afixture',
+        subagentId: 'node:delegated-task:command%3Afixture', runId: remote.childOrigin ?? remote.latest,
+        type: 'subagent', status: 'completed', title: null, text: null, textTruncated: false, position: 0, updatedAt: at,
+      }] : []), ...(remote.activity ? [{
         sourceThreadId: threadId, itemId: 'checked', runId: remote.latest, visibility: 'local',
         type: 'dynamic_tool', status: 'completed', text: null, title: null, textTruncated: false,
         position: remote.position, updatedAt: at,

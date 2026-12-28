@@ -3,7 +3,8 @@ import type { GitHubRepository } from './github-repository.js'
 import { isT3GroupAction, t3OrganizeCall, T3ThreadGroupSchema, T3ThreadOrganizeSchema, t3RemoteMatches,
   type T3ThreadGroup, type T3ThreadOrganize } from '@nessie/schemas'
 import { randomUUID } from 'node:crypto'
-import { backgroundActivity, listReviewers, reviewerActivity, reviewerList, verifiedApprovalKeys } from './dev-t3-subagents.js'
+import { backgroundActivity, listReviewers, localTicketChildren, reviewerActivity, reviewerList,
+  verifiedApprovalKeys } from './dev-t3-subagents.js'
 import type { McpToolResult } from '@nessie/mcp-client'
 import { isRejectedMcpCredential } from './mcp-credential-health.js'
 import { safeDevT3Field } from './dev-t3-fields.js'
@@ -84,6 +85,7 @@ export function t3TurnBusy(value: ThreadActivity) {
 const activityId = z.string().min(1).max(8192)
 const timeline = z.object({
   itemId: activityId, messageId: activityId.nullish(), runId: id.nullish(), sourceThreadId: activityId,
+  subagentId: activityId.nullish().catch(null),
   position, visibility: z.enum(['local', 'inherited', 'synthetic']),
   creationSource: z.string().nullish(), createdBy: z.string().nullish(),
   type: z.string(), status: z.enum(['idle', 'pending', 'running', 'waiting', 'completed', 'failed',
@@ -285,9 +287,13 @@ export class DevT3Client {
     return { ...result, observed: t3RunObservation(result) }
   }
 
-  // T3 does not count approvals from delegated reviewers in the parent request count.
-  // Only opaque deduplication keys leave this client.
-  async childApprovalKeys(parent: z.infer<typeof thread>, incomplete?: () => void) {
+  ticketChildren(parent: z.infer<typeof thread>, visible: z.infer<typeof timeline>[]) {
+    return localTicketChildren(parent, visible, (cursor, limit) => this.request('t3_thread_list',
+      { projectId: parent.projectId, includeSubagents: true, cursor, limit }, reviewerList, 5000))
+  }
+
+  // The optional observer records ancestry only. Approval keys remain opaque.
+  async childApprovalKeys(parent: z.infer<typeof thread>, incomplete?: () => void, remember?: (id: string) => void) {
     if (!parent.childOrigins?.size && !parent.activeRunId) return []
     const listed = await listReviewers(parent.projectId, (cursor, limit) => this.request('t3_thread_list', {
       projectId: parent.projectId, settled: false, includeSubagents: true, statuses: ['running', 'waiting'], cursor, limit,
@@ -295,7 +301,7 @@ export class DevT3Client {
     return verifiedApprovalKeys(parent, listed, (threadId, itemId, afterPosition) => this.request('t3_thread_read', {
       threadId, view: 'activity', maxCharsPerItem: 50, runLimit: 1,
       ...(afterPosition === undefined ? {} : { afterPosition }), ...(itemId ? { itemId, limit: 1 } : { limit: 100 }),
-    }, reviewerActivity, 5000), incomplete)
+    }, reviewerActivity, 5000), incomplete, remember)
   }
 
   async read(threadId: string,

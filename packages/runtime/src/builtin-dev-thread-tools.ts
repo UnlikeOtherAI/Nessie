@@ -46,10 +46,12 @@ export const DEV_THREAD_TOOLS = [
     + 'sessionId and importRef to select a verified idle import. For an already merged and released writer, '
     + 'add settleOnly:true to request cleanup of that copy without reading private turns. Verify the receipt. '
     + 'If inspection returns an open followUp for a completed move, pass that object instead of settleOnly to '
-    + 'bind the existing copy to its follow-up PR. This requires current launch authority and a fresh review.',
+    + 'bind the existing copy to its follow-up PR. If it includes reopenSettledAt, this also reopens that exact '
+    + 'settlement. Only request this for authorized unfinished work. Requires launch authority and fresh review.',
     { taskId: { type: 'string', format: 'uuid' }, environmentId: { type: 'string', format: 'uuid' }, requestKey,
       refresh: { type: 'boolean' }, sessionId, importRef, settleOnly: { type: 'boolean' },
-      followUp: { type: 'object', properties: { number: { type: 'integer' }, head: { type: 'string' } },
+      followUp: { type: 'object', properties: { number: { type: 'integer' }, head: { type: 'string' },
+        reopenSettledAt: { type: 'string', format: 'date-time' } },
         additionalProperties: false, required: ['number', 'head'] } }, [], false),
   tool('dev_thread_provision', 'Ask the Computer owner about setup',
     'Ask the Computer owner to approve setup for a ticket.',
@@ -73,7 +75,8 @@ export const DEV_THREAD_TOOLS = [
     + 'follows its state, conflicts and comments, and tells the session. The answer has the state on the host right now: '
     + 'head, base, draft and conflicts. Call it again with the current head to check, or to retry after a lost reply. '
     + 'For a single PR that merged before linking, set merged:true with pullRequestUrl and its final head on the '
-    + 'idle ticket writer. This cannot create or merge a PR. If it returns settlementRef, verify that the move is '
+    + 'idle ticket writer. This also covers a move to a settled destination during an unconfirmed send. '
+    + 'This cannot create or merge a PR. If it returns settlementRef, verify that the move is '
     + 'finished with no remaining work before repeating the exact call with that reference for settlement.',
     { sessionId, head: { type: 'string', pattern: '^[0-9a-f]{40}$' }, pullRequestUrl: { type: 'string' },
       merged: { type: 'boolean', enum: [true] }, settlementRef: { type: 'string', format: 'uuid' } },

@@ -26,6 +26,29 @@ export function sessionHistoryKey(scope: Scope, environment: string, project: st
   return digest(['ticket-session-history:1', scope.organizationId, scope.teamId, scope.projectId, environment, project, thread])
 }
 
+// The caller holds the current assignment and checked the grant after the T3
+// read. Preserve ancestry without changing a previous binding or granting a
+// reviewer control. A duplicate observation (including a retry) is a no-op.
+export async function rememberTicketChildren(db: Prisma.TransactionClient,
+  writer: Scope & { id: string; taskId: string; sessionId: string | null; machineId: string },
+  link: { environmentId: string; remoteProjectId: string; threadId: string | null },
+  children: Set<string>) {
+  if (!children.size || !link.threadId || writer.sessionId !== link.threadId) return
+  const env = await db.devEnvironment.findFirst({ where: { id: link.environmentId, machineId: writer.machineId,
+    organizationId: writer.organizationId, teamId: writer.teamId }, select: { remoteEnvironmentId: true } })
+  const remote = env?.remoteEnvironmentId
+  if (!remote) return
+  const keyFor = (id: string) => sessionHistoryKey(writer, remote, link.remoteProjectId, id)
+  const parentKey = keyFor(link.threadId)
+  const scope = { taskId: writer.taskId, writerId: writer.id }
+  await db.devTicketSessionHistory.createMany({ skipDuplicates: true, data: [
+    { ...scope, sessionKey: parentKey, role: 'writer', wasBound: true },
+    ...[...children].filter(id => id !== link.threadId).map(id => ({
+      ...scope, sessionKey: keyFor(id), parentKey, role: 'child',
+    })),
+  ] })
+}
+
 // Preserve both addresses before a verified rebind changes the live link.
 // A second move keeps the original parent. This index is advisory, including
 // when another registration has already recorded the same physical address.

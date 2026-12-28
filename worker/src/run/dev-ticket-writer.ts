@@ -19,7 +19,7 @@ export type LaunchIntent = {
   importToken?: string
   importCleanup?: { token: string; sha: string; pulls: string }
   importAttempt?: { token: string; threadId: string; environmentId: string }
-  importSettlement?: { token: string; sha: string }
+  importSettlement?: { token: string; sha: string; settledAt?: string }
   threadTitle?: string
   originalEnvironmentId?: string
   transfer?: { from: string; marker: string; head: string; number: number }

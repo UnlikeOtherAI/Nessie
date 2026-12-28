@@ -10,6 +10,7 @@ import { provisionDecision } from './dev-ticket-provision.js'
 import { liveDevThreadStates, devThreadAdmission, interruptPausedDevThreads, lockT3PhysicalThread,
   physicalT3OrganizePolicy, readDevTicketUsage } from '@nessie/executor-manage'
 import { recordTicketMerge } from './dev-ticket-record-merge.js'
+import { recordSettledMove } from './dev-ticket-settled-move.js'
 import { launchTicketThread } from './dev-ticket-launch.js'
 import { configureTicketThread, followThreadConfig } from './dev-ticket-config.js'
 import { followHandedOffSession } from './dev-ticket-handoff.js'
@@ -39,7 +40,7 @@ const importSelector = { importRef: importRef.optional(), importToken: z.string(
 const completedPull = publication.extend({ pullRequestUrl: z.string().url().max(1024), merged: z.literal(true),
   settlementRef: importRef.optional() })
 const followUp = z.object({ number: z.number().int().positive().max(2147483647),
-  head: z.string().regex(/^[a-f0-9]{40}$/) }).strict()
+  head: z.string().regex(/^[a-f0-9]{40}$/), reopenSettledAt: z.string().datetime().optional() }).strict()
 const relinkArgs = linkArgs.extend({ ...importSelector, settleOnly: z.literal(true).optional(),
   followUp: followUp.optional() })
   .refine(input => !input.followUp || !!input.importRef && !input.settleOnly)
@@ -125,6 +126,11 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     if (name === 'dev_thread_recover' && relink.success) {
       return relinkImport(ctx, deps, relink.data.importRef ?? relink.data.importToken!,
         relink.data.settleOnly, relink.data.followUp, host)
+    }
+    if (writer.pendingTurn && !ended && !read?.importRef && !read?.importToken) {
+      const origin = await connect(prisma, deps.resolver, auth.organizationId, auth.env.instanceId, auth.triggerId)
+      if (origin.credentialDigest !== link.credentialDigest) throw new Error('The T3 sign-in changed.')
+      return recordSettledMove(ctx, deps, origin.client, null, host)
     }
     return inspectImports(ctx, deps, read?.importRef ?? read?.importToken, host)
   }
@@ -245,6 +251,14 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     case 'dev_thread_publish': {
       const merged = completedPull.safeParse(args)
       const input = merged.success ? merged.data : publication.parse(args)
+      if (writer?.pendingTurn && merged.success && !ended && auth.triggerId && ctx.consumedSources
+        && ctx.executorCommandEncryptionSecret && coordinated?.kind !== 'session' && !writer.withdrawnAt) {
+        await admission()
+        ctx.consumedSources.addHostOutputScope(launchConversationScope(ctx.channel.id))
+        return recordSettledMove(ctx, { db: prisma, writer, link, readRoutes, connect, resolver: mcpSecrets.resolver,
+          route: await currentWriter(prisma, writer, link, readRoutes), triggerId: auth.triggerId,
+          ownerUserId: auth.ownerUserId, encryption: ctx.executorCommandEncryptionSecret }, client, merged.data, host)
+      }
       if (!writer || writer.pendingTurn) throw new Error('Reconcile the original writer first.')
       await admission()
       const page = await confirmWorkspace()

@@ -112,25 +112,33 @@ export async function recordTicketMerge(ctx: BuiltinToolRuntimeContext, writer: 
       return { recorded: true, state: 'merged', number, head: input.head, mergeCommit, published: false,
         reviewCarried: false, notice: 'Selection recorded. Verify the settlement receipt and acceptance evidence.' }
     }
-    // The agent handling this merge is already awake. No synthetic review,
-    // test, board transition, approval, or settlement receipt is created.
-    const evidence = { status: 'confirmed', snapshot, mergeWake: mergeCommit }
-    const recorded = await tx.$executeRaw`UPDATE dev_ticket_writers
-      SET pr_number = ${number}, pr_head = ${input.head}, checked_at = NULL,
-        feedback_state = ${JSON.stringify(evidence)}::jsonb,
-        intent = intent || ${JSON.stringify({ recoveredMergeRun: runId, approvedMoveSettlement: selected })}::jsonb
-      WHERE id = ${writer.id}::uuid AND pr_number IS NULL AND publication IS NULL
-        AND pending_turn IS NULL AND released_at IS NULL AND withdrawn_at IS NULL
-        AND session_id = ${threadId} AND last_run_id = ${runId}
-        AND feedback_claim IS NULL AND (feedback_state IS NULL OR feedback_state = '{}'::jsonb)`
-    if (!recorded) throw refused()
-    const work = await tx.agentTicketWork.updateMany({ where: { id: writer.workId, pullRequestUrl: null },
-      data: { pullRequestUrl: url, lastPrState: 'MERGED', prSeenAt: new Date() } })
-    if (!work.count) throw refused()
+    await storeVerifiedMerge(tx, writer, url, { number, snapshot, mergeCommit }, selected)
     return { recorded: true, state: 'merged', pullRequestUrl: url, number, head: input.head, mergeCommit,
       published: false, reviewCarried: false, notice: visible || selected
         ? 'Check the settlement receipt, tests, reviews and ticket Evals.'
         : 'Merge recorded. A private turn prevents automatic settlement. Verify its outcome with the owner once.' }
   }, { timeout: 30_000 })
   return { sessionId: writer.id, ...result }
+}
+
+export async function storeVerifiedMerge(tx: Prisma.TransactionClient, writer: TicketWriter, url: string,
+  { number, snapshot, mergeCommit }: Pick<Awaited<ReturnType<typeof verifiedTicketMerge>>,
+    'number' | 'snapshot' | 'mergeCommit'>, selected?: string) {
+  const { lastRunId: runId, sessionId: threadId } = writer
+  if (!threadId || !runId) throw refused()
+  // The agent handling this merge is already awake. No synthetic review,
+  // test, board transition, approval, or settlement receipt is created.
+  const evidence = { status: 'confirmed', snapshot, mergeWake: mergeCommit }
+  const recorded = await tx.$executeRaw`UPDATE dev_ticket_writers
+    SET pr_number = ${number}, pr_head = ${snapshot.head}, checked_at = NULL,
+      feedback_state = ${JSON.stringify(evidence)}::jsonb,
+      intent = intent || ${JSON.stringify({ recoveredMergeRun: runId, approvedMoveSettlement: selected })}::jsonb
+    WHERE id = ${writer.id}::uuid AND pr_number IS NULL AND publication IS NULL
+      AND pending_turn IS NULL AND released_at IS NULL AND withdrawn_at IS NULL
+      AND session_id = ${threadId} AND last_run_id = ${runId}
+      AND feedback_claim IS NULL AND (feedback_state IS NULL OR feedback_state = '{}'::jsonb)`
+  if (!recorded) throw refused()
+  const work = await tx.agentTicketWork.updateMany({ where: { id: writer.workId, pullRequestUrl: null },
+    data: { pullRequestUrl: url, lastPrState: 'MERGED', prSeenAt: new Date() } })
+  if (!work.count) throw refused()
 }
