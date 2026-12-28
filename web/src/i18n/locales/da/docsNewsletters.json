@@ -158,7 +158,7 @@
     "title": "Se hvordan en kampagne gik",
     "text": [
       "Åbn en afsendt kampagne. <strong>Oversigt</strong> viser, hvor mange der åbnede, klikkede, afmeldte sig og fik bounce, hver sammenlignet med dit gennemsnit, de første 24 timer, hvilke links der blev klikket på, og hvorfor folk forlod. <strong>Modtagere</strong> lister hver person og hvad de gjorde, og <strong>Vis</strong> indsnævrer den til fx alle, der ikke åbnede.",
-      "<strong>Send igen…</strong> sender kampagnen igen til personer, der er kommet på listen siden, eller til personer, der ikke åbnede den. <strong>Nyhedsbrev</strong> › <strong>Resultater</strong> sammenligner alle dine kampagner over en periode, du vælger.",
+      "<strong>Send igen…</strong> sender kampagnen igen til personer, der er kommet på listen siden, eller til personer, der ikke åbnede den. <strong>Nyhedsbrev</strong> › <strong>Resultater</strong> sammenligner alle dine kampagner over en periode, du vælger. Kampagner med den højeste andel af åbnede mails blandt de leverede vises først. Alle kampagner med leverede mails vægter lige i gennemsnittet.",
       "Fold en modtager ud for at se leveringsoplysningerne eller åbne kontaktkortet. På nettet forsvinder de tidligere resultater, så snart du starter en ny søgning eller ændrer et filter.",
       "Åbn en planlagt kampagne for at kontrollere modtagerne og sende dig selv en testmail. Åbn en genudsendelse fra den oprindelige rapport for at se, hvem der følger op."
     ],

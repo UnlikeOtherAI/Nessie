@@ -407,6 +407,11 @@ try {
       await firstDay.getByRole('rowheader', { exact: true, name: '1 hour after sending' }).waitFor({ state: 'attached' })
       await open(tab, `${HOME}?tab=performance`)
       await see(tab, 'Opened on average')
+      await see(tab, 'Open rate is the percentage of delivered emails that recipients opened.')
+      await see(tab, 'on average per campaign')
+      const ranked = tab.getByRole('table', { name: 'Campaigns by open rate' })
+      // The small alumni list outranks Cold brew cans despite far fewer opens.
+      assert.match(await ranked.getByRole('row').nth(1).innerText(), /Alumni: advanced latte art/)
       const trend = tab.getByRole('table', { name: 'Over time' })
       assert.ok(await trend.getByRole('row').count() > 1)
       assert.equal(await trend.getByRole('columnheader').allTextContents().then((names) => names.join('|')),

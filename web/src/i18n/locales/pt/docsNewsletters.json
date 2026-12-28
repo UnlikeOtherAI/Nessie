@@ -158,7 +158,7 @@
     "title": "Veja como correu uma campanha",
     "text": [
       "Abra uma campanha enviada. A <strong>Visão geral</strong> mostra quantos abriram, clicaram, cancelaram a subscrição e falharam, cada um comparado com a sua média, as primeiras 24 horas, que ligações foram clicadas e porque saíram as pessoas. Os <strong>Destinatários</strong> listam cada pessoa e o que fez, e <strong>Mostrar</strong> restringe a lista a, por exemplo, quem não abriu.",
-      "<strong>Reenviar…</strong> envia a campanha de novo às pessoas que entraram na lista entretanto, ou às que não a abriram. <strong>Newsletter</strong> › <strong>Desempenho</strong> compara todas as suas campanhas num período que escolher.",
+      "<strong>Reenviar…</strong> envia a campanha de novo às pessoas que entraram na lista entretanto, ou às que não a abriram. <strong>Newsletter</strong> › <strong>Desempenho</strong> compara todas as suas campanhas num período que escolher. As campanhas com a maior percentagem de aberturas entre os e-mails entregues aparecem primeiro. Cada campanha com entregas tem o mesmo peso no cálculo das taxas médias.",
       "Expanda um destinatário para consultar os detalhes da entrega ou abrir a ficha de contacto. Na versão web, os resultados anteriores desaparecem assim que inicia uma nova pesquisa ou altera um filtro.",
       "Abra uma campanha agendada para verificar os destinatários e enviar um email de teste para si. No relatório original, abra um reenvio para ver quem faz o acompanhamento."
     ],

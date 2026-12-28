@@ -158,7 +158,7 @@
     "title": "Hogyan teljesített egy kampány",
     "text": [
       "Nyisson meg egy elküldött kampányt. Az <strong>Áttekintés</strong> mutatja, hányan nyitották meg, kattintottak, iratkoztak le és pattantak vissza, mindegyiket az átlagához mérve, az első 24 órát, azt, mely linkekre kattintottak, és miért hagyták el az emberek. A <strong>Címzettek</strong> minden személyt felsorol és azt, mit tett, a <strong>Megjelenítés</strong> pedig leszűkíti például arra, aki nem nyitotta meg.",
-      "Az <strong>Újraküldés…</strong> a kampányt újra elküldi azoknak, akik azóta csatlakoztak a listához, vagy azoknak, akik nem nyitották meg. A <strong>Hírlevél</strong> › <strong>Teljesítmény</strong> az összes kampányát összehasonlítja egy Ön által választott időszakra.",
+      "Az <strong>Újraküldés…</strong> a kampányt újra elküldi azoknak, akik azóta csatlakoztak a listához, vagy azoknak, akik nem nyitották meg. A <strong>Hírlevél</strong> › <strong>Teljesítmény</strong> az összes kampányát összehasonlítja egy Ön által választott időszakra. Elöl azok a kampányok jelennek meg, amelyekben a kézbesített e-mailek legnagyobb hányadát nyitották meg. Az átlagos arányok kiszámításakor minden olyan kampány azonos súllyal számít, amelyben legalább egy levelet kézbesítettek.",
       "Bontsa ki a címzett sorát a kézbesítési adatok megtekintéséhez vagy a névjegy megnyitásához. A webes felületen a korábbi találatok azonnal eltűnnek, amint új keresést indít vagy módosít egy szűrőt.",
       "Nyissa meg az ütemezett kampányt, ellenőrizze a címzetteket, és küldjön magának próbaüzenetet. Az eredeti jelentésből nyissa meg az újraküldést, és nézze meg, ki végzi az utánkövetést."
     ],

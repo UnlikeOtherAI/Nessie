@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See how Newsletter ranks campaigns",
+  "changes": [
+    "Performance now labels campaigns by open rate, highest first. The summary distinguishes average rates per campaign from totals for the selected period."
+  ]
+}
