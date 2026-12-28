@@ -1,5 +1,11 @@
 import type { ExecutorT3Relay, Prisma } from '@prisma/client'
 
+// Acknowledged launch replies stay readable only by reconciliation. Clearing
+// the request removes the relay from live demand without extending its lease.
+export const activeT3Relay = {
+  state: { in: ['queued', 'offered', 'responding'] }, requestCiphertext: { not: null },
+} satisfies Prisma.ExecutorT3RelayWhereInput
+
 export async function eraseT3Attempt(tx: Prisma.TransactionClient, row: ExecutorT3Relay) {
   if (!row.commandId) return
   await tx.executorT3Delivery.updateMany({ where: { executorId: row.executorId, environmentId: row.environmentId,

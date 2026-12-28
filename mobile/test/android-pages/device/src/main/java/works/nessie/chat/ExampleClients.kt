@@ -12,7 +12,7 @@ internal class ExampleClients(private val server: android.content.SharedPreferen
     private var translationTier = "low"
     private var translationEnabled = true
     private var failedSetting: JSONObject? = null
-    private var mailingUnread = true
+    private val unreadThreads = mutableSetOf("thread", "second")
     private var flagged = false
     private var moved = false
     private val mailbox = "/api/v1/comms/mail/accounts/mailbox/box"
@@ -66,20 +66,23 @@ internal class ExampleClients(private val server: android.content.SharedPreferen
         "/api/v1/comms/mail/accounts" -> if (fault == "mail" && mailReads++ == 0) throw PageFailure("HTTP_503")
             else """[{"id":"box","source":"mailbox","label":"Print desk",
             "address":"desk@example.invalid","scope":"personal","status":"active","canRead":true,"canSend":true,"canCompose":true}]"""
-        "/api/v1/comms/mail/accounts/summary" -> """{"accounts":[{"source":"mailbox","accountId":"box","unreadCount":1}]}"""
+        "/api/v1/comms/mail/accounts/summary" ->
+            """{"accounts":[{"source":"mailbox","accountId":"box","unreadCount":${unreadThreads.size}}]}"""
         "/api/v1/comms/mail/inbox/threads", "$mailbox/threads" ->
             if (moved) """{"items":[]}""" else """{"items":[{"id":"thread","subject":"Colour proof",
             "from":"Alex Morgan","snippet":"Please see the proof.","receivedAt":"2026-12-18T12:00:00Z",
-            "accountRef":{"source":"mailbox","accountId":"box"},"unread":$mailingUnread,"flagged":$flagged},
+            "accountRef":{"source":"mailbox","accountId":"box"},
+            "unread":${"thread" in unreadThreads},"flagged":$flagged},
             {"id":"second","subject":"Production notes","from":"Print desk","receivedAt":"2026-12-18T12:30:00Z",
-            "accountRef":{"source":"mailbox","accountId":"box"},"unread":$mailingUnread,"flagged":$flagged}]}"""
+            "accountRef":{"source":"mailbox","accountId":"box"},
+            "unread":${"second" in unreadThreads},"flagged":$flagged}]}"""
         "$mailbox/folders" -> """{"folders":[{"id":"approved","name":"Approved proofs","selectable":true}]}"""
         "$mailbox/threads/organise" -> {
             val request = requireNotNull(body)
             check(request.cardStrings("threadIds").toSet() == setOf("thread", "second"))
             when (request.getString("action")) {
-                "mark_read" -> mailingUnread = false
-                "mark_unread" -> mailingUnread = true
+                "mark_read" -> unreadThreads.clear()
+                "mark_unread" -> unreadThreads.addAll(request.cardStrings("threadIds"))
                 "flag" -> flagged = true
                 "unflag" -> flagged = false
                 "move" -> { check(request.getString("targetFolder") == "approved"); moved = true }
@@ -93,7 +96,12 @@ internal class ExampleClients(private val server: android.content.SharedPreferen
             "bodyFormat":"html","blockedRemoteContent":true,
             "body":"<html><head><style>p{color:red}</style></head><body><h2>Studio</h2><p>Please see the proof.</p><a href='https://example.invalid/proof'>Open proof</a><img src='https://example.invalid/tracker'></body></html>",
             "attachments":[{"filename":"proof.pdf"}]}]}"""
-        "$mailbox/threads/thread/read" -> "{}"
+        "$mailbox/threads/thread/read" -> {
+            check(requireNotNull(body).cardStrings("messageIds") == listOf("m1"))
+            if (fault == "markRead") throw PageFailure("HTTP_403", JSONObject().put("code", "ORIGIN_FORBIDDEN"))
+            unreadThreads.remove("thread")
+            """{"markedRead":true}"""
+        }
         "$mailbox/threads/thread/messages/m1/attachments/0/save-to-docs" -> {
             if (body?.optBoolean("confirmSharedSpace") != true) throw PageFailure("HTTP_409",
                 JSONObject().put("code", "CONFIRM_SHARED_SPACE_REQUIRED"))

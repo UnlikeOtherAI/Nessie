@@ -73,6 +73,14 @@ source and next action. Use an activity log, never a send operation. Keep
 private text and attachments out. Preserve stronger restrictions and human
 edits.
 
+Check required fields before creating a contact. A shared inbox identifies
+no individual on its own. Never split a business name into a person's name,
+invent placeholders or assign the address to a director from a register.
+If a required fact is missing, record the exact gap and evidence needed.
+Keep that row pending and continue with other verified matches. Log against
+an existing business alone only if the link is certain and the team and
+CRM allow it. Do not create orphan activities or relax CRM requirements.
+
 Check existing activities, including automatic logging. Use account, original
 message ID or stable Outbox ID, recipient and event ID to recognise repeats
 across sources. Read back changes and associations. After an uncertain write,

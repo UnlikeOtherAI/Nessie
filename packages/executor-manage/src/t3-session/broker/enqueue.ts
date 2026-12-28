@@ -13,6 +13,7 @@ import type { T3OperationInitiation } from '../authorization/operation-initiatio
 import { resolveT3OperationRouting } from './routing.js'
 import { canonicalExecutorJson } from '../../executor-canonical-json.js'
 import { prepareT3BrokerExecution } from './inspection-create.js'
+import { activeT3Relay } from './retire.js'
 import { t3InitiatedCommandIdentity } from './command-identity.js'
 
 /** Claim and offer preparation are one transaction; socket success is never an engine receipt. */
@@ -45,11 +46,10 @@ export async function enqueueT3Operation(deps: T3BrokerDeps, credential: T3Broke
         encoded, existing.fingerprintKeyVersion).digest
         && canonicalExecutorJson(existing.authorityReference) === canonicalExecutorJson(authority.reference),
       'T3_CORRELATION_CONFLICT')
-      requireT3(existing.expiresAt > now && !['complete', 'cancelled', 'expired'].includes(existing.state), 'T3_LANE_CLOSED')
+      requireT3(existing.expiresAt > now && existing.requestCiphertext, 'T3_LANE_CLOSED')
       return existing
     }
-    const count = await tx.executorT3Relay.count({ where: { executorId: request.executorId,
-      state: { in: ['queued', 'offered', 'responding'] } } })
+    const count = await tx.executorT3Relay.count({ where: { executorId: request.executorId, ...activeT3Relay } })
     requireT3(count < T3_LANE_LIMITS.active, 'T3_LANE_CAPACITY')
     const expiresAt = new Date(Math.min(now.getTime() + T3_LANE_LIMITS.leaseMs, Date.parse(authority.deadline)))
     if (authority.purpose === 'command') requireT3(request.kind === 'request' && request.commandId,

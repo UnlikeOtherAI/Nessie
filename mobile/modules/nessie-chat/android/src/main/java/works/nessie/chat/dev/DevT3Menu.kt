@@ -1,6 +1,7 @@
 package works.nessie.chat
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
@@ -21,17 +22,16 @@ internal fun DevT3ThreadLabel(
         horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8)) {
         if (glyph.isEmpty()) {
             NessieAvatar(project, icon = NessieIconName.Folder.takeIf { project.isEmpty() },
-                size = NessieAvatarSize.Xs, shape = NessieAvatarShape.Tile)
+                size = NessieAvatarSize.Sm, shape = NessieAvatarShape.Tile)
         } else {
-            Box(Modifier.defaultMinSize(NessieSize.avatarXs, NessieSize.avatarXs)
+            Box(Modifier.size(NessieSize.avatarSm)
                 .background(NessieTheme.palette.surfaceRaised, RoundedCornerShape(NessieRadius.sm))
                 .semantics { contentDescription = project }, contentAlignment = Alignment.Center) {
-                NessieText(glyph, Modifier.padding(horizontal = NessieSpace.s4),
-                    role = NessieTextRole.CaptionStrong, maxLines = 1)
+                NessieText(glyph, role = NessieTextRole.CaptionStrong, maxLines = 1)
             }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NessieSpace.s4)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NessieSpace.s6)) {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(NessieSpace.s6)) {
                 NessieText(title, Modifier.weight(1f),
                     role = if (emphasized) NessieTextRole.BodyStrong else NessieTextRole.Body, maxLines = 2)
                 if (pinned.isNotBlank()) NessieIcon(NessieIconName.Pin, size = NessieIconSize.Sm,
@@ -99,6 +99,7 @@ internal fun DevT3MenuRow(
             else Spacer(Modifier.width(NessieSize.touchTarget))
         }
     }
+    NessieDivider(Modifier.padding(horizontal = NessieSpace.s12))
 }
 
 @Composable
@@ -117,8 +118,22 @@ internal fun DevT3Filters(entry: JSONObject, choose: (String, String) -> Unit) {
                     }
                 }
                 NessieMenu(listOf(choices), command.text("label"), Modifier.weight(1f, fill = false)) {
+                    val open = NessieTheme.look.isOpen
+                    val ink = if (open) NessieColorRole.Ink else NessieColorRole.InkMuted
+                    val shape = RoundedCornerShape(NessieRadius.full)
+                    val fill = if (open) Modifier.border(NessieSize.borderWidth, NessieTheme.palette.border, shape)
+                        else Modifier.background(NessieTheme.palette.surfaceRaised, shape)
                     Box(Modifier.heightIn(min = NessieSize.touchTarget), contentAlignment = Alignment.Center) {
-                        NessieChip(command.text("label"), icon = menuIcon(command.text("icon")))
+                        Row(fill.heightIn(min = NessieSize.controlCompact).padding(horizontal = NessieSpace.s12),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(NessieSpace.s4)) {
+                            menuIcon(command.text("icon"))?.let {
+                                NessieIcon(it, size = NessieIconSize.Sm, color = ink)
+                            }
+                            NessieText(command.text("label"), Modifier.weight(1f, fill = false),
+                                role = NessieTextRole.Label, color = ink, maxLines = 1)
+                            NessieIcon(NessieIconName.ChevronDown, size = NessieIconSize.Sm, color = ink)
+                        }
                     }
                 }
             }
