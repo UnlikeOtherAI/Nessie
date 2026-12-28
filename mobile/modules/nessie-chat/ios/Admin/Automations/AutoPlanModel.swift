@@ -317,16 +317,17 @@ import Foundation
   func control(_ command: String) {
     perform { [self] in
       guard canManage == true, let pinned else { return }
-      _ = try await call(command, [
+      let receipt = try await call(command, [
         "runId": pinned.id, "expectedVersion": pinned["version"].count, "idempotencyKey": Self.once
       ])
+      execution = AutoPlanGraph.patched(pinned, ["status": receipt["status"], "version": receipt["version"]])
       execution = try await call("workflow_run_get", ["runId": pinned.id])
     }
   }
 
   func decide(_ node: String, _ outcome: String) {
     perform { [self] in
-      guard canManage == true, let pinned else { return }
+      guard canManage == true, let pinned, pinned["status"].text == "waiting" else { return }
       _ = try await call("approvals/decision", [
         "runId": pinned.id, "nodeId": node, "outcome": outcome, "expectedVersion": pinned["version"].count
       ])

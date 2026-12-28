@@ -147,7 +147,8 @@
       "<strong>Spring over</strong> springer et afventende eller blokeret trin over."
     ],
     "after": [
-      "Disse kontroller er til organisationens ejere og administratorer. En kørsel, der fejler med <strong>Denne arbejdsgang kører som en tjeneste. En person skal starte arbejdsgangen for at køre dette agenttrin.</strong>, blev startet automatisk: vælg <strong>Start kørsel</strong> for at køre den med dine egne tilladelser."
+      "Disse kontroller er til organisationens ejere og administratorer. En kørsel, der fejler med <strong>Denne arbejdsgang kører som en tjeneste. En person skal starte arbejdsgangen for at køre dette agenttrin.</strong>, blev startet automatisk: vælg <strong>Start kørsel</strong> for at køre den med dine egne tilladelser.",
+      "Når du sætter en kørsel på pause eller annullerer den, forsvinder knapperne til godkendelse. Vælg <strong>Opdater kørsel</strong> for at se status."
     ]
   },
   "transfer": {

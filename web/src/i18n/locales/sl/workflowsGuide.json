@@ -147,7 +147,8 @@
       "<strong>Preskoči</strong> preskoči korak, ki čaka ali je blokiran."
     ],
     "after": [
-      "Ti kontrolniki so za lastnike in skrbnike organizacije. Zagon, ki neuspe z <strong>Ta delovni tok teče kot storitev. Osebo mora zagnati, da izvede ta korak agenta.</strong>, je bil zagnan samodejno: izberite <strong>Zaženi zagon</strong>, da ga zaženete z lastnimi dovoljenji."
+      "Ti kontrolniki so za lastnike in skrbnike organizacije. Zagon, ki neuspe z <strong>Ta delovni tok teče kot storitev. Osebo mora zagnati, da izvede ta korak agenta.</strong>, je bil zagnan samodejno: izberite <strong>Zaženi zagon</strong>, da ga zaženete z lastnimi dovoljenji.",
+      "Ko izvajanje začasno ustavite ali prekličete, gumbi za odobritev izginejo. Stanje preverite tako, da izberete <strong>Osveži izvajanje</strong>."
     ]
   },
   "transfer": {

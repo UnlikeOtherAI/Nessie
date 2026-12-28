@@ -147,7 +147,8 @@
       "<strong>Lewati</strong> melewati langkah yang tertunda atau terblokir."
     ],
     "after": [
-      "Kontrol ini untuk pemilik dan admin organisasi. Eksekusi yang gagal dengan <strong>Alur kerja ini berjalan sebagai layanan. Seseorang harus memulai alur kerja untuk menjalankan langkah agen ini.</strong> dimulai secara otomatis: pilih <strong>Mulai eksekusi</strong> untuk menjalankannya dengan izin Anda sendiri."
+      "Kontrol ini untuk pemilik dan admin organisasi. Eksekusi yang gagal dengan <strong>Alur kerja ini berjalan sebagai layanan. Seseorang harus memulai alur kerja untuk menjalankan langkah agen ini.</strong> dimulai secara otomatis: pilih <strong>Mulai eksekusi</strong> untuk menjalankannya dengan izin Anda sendiri.",
+      "Saat Anda menjeda atau membatalkan eksekusi, tombol persetujuan menghilang. Pilih <strong>Segarkan eksekusi</strong> untuk memeriksa statusnya."
     ]
   },
   "transfer": {

@@ -117,6 +117,8 @@ const pinnedRun = () => {
   ] } }).plan
   let planVersion = 1
   let decided = false
+  let status = 'waiting'
+  let version = 3
   let failRead = new URLSearchParams(location.search).get('failRead')
   return (command: string, args: unknown): unknown => {
     if (command === failRead && (command.endsWith('_get') || command.endsWith('_list'))) {
@@ -135,14 +137,26 @@ const pinnedRun = () => {
       ticket = input.plan
       return { version: ++planVersion, plan: ticket }
     }
-    if (command === 'workflow_run_get') return { id, revisionId, installationId, version: decided ? 4 : 3,
-      graph, status: decided ? 'pending' : 'waiting', questions: { approval: 'Approve this revision?' },
+    // Pause and Cancel leave the waiting step in the cursor. The run itself
+    // no longer accepts a decision, even though the question is still present.
+    if (command === 'workflow_run_get') return { id, revisionId, installationId, version,
+      graph, status, questions: { approval: 'Approve this revision?' },
       results: decided ? {} : { approval: { state: 'waiting', outcome: 'human_approval' } } }
+    if (command === 'workflow_pause' || command === 'workflow_cancel') {
+      const input = workflowCommands[command].schema.parse(args)
+      if (input.runId !== id || input.expectedVersion !== version || status === 'cancelled'
+        || (command === 'workflow_pause' && status === 'paused')) throw new Error('WORKFLOW_REVISION_CONFLICT')
+      status = command === 'workflow_pause' ? 'paused' : 'cancelled'
+      if (new URLSearchParams(location.search).get('failAfter') === command) failRead = 'workflow_run_get'
+      return { id, version: ++version, status }
+    }
     if (command === 'approvals/decision') {
       const input = args as { runId: string; expectedVersion: number; nodeId: string; outcome: string }
-      if (decided || input.expectedVersion !== 3 || input.runId !== id || input.nodeId !== 'approval' ||
+      if (status !== 'waiting' || input.expectedVersion !== version || input.runId !== id || input.nodeId !== 'approval' ||
         !['approved', 'changes'].includes(input.outcome)) throw new Error('WORKFLOW_REVISION_CONFLICT')
       decided = true
+      status = 'pending'
+      version++
       return input
     }
     throw new Error('Unexpected pinned workflow request')

@@ -147,7 +147,8 @@
       "<strong>Aqbeż</strong> jgħaddi minn pass li qed jistenna jew imblukkat."
     ],
     "after": [
-      "Dawn il-kontrolli huma għas-sidien u l-amministraturi tal-organizzazzjoni. Run li jfalli b’<strong>Dan il-workflow jaħdem bħala servizz. Persuna trid tibda l-workflow biex tmexxi dan il-pass tal-aġent.</strong> ġie mibda awtomatikament: agħżel <strong>Ibda run</strong> biex tmexxih bil-permessi tiegħek stess."
+      "Dawn il-kontrolli huma għas-sidien u l-amministraturi tal-organizzazzjoni. Run li jfalli b’<strong>Dan il-workflow jaħdem bħala servizz. Persuna trid tibda l-workflow biex tmexxi dan il-pass tal-aġent.</strong> ġie mibda awtomatikament: agħżel <strong>Ibda run</strong> biex tmexxih bil-permessi tiegħek stess.",
+      "Meta twaqqaf eżekuzzjoni temporanjament jew tikkanċellaha, il-buttuni tal-approvazzjoni jisparixxu. Agħżel <strong>Aġġorna l-eżekuzzjoni</strong> biex tiċċekkja l-istat tagħha."
     ]
   },
   "transfer": {

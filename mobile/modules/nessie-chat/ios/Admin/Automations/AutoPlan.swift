@@ -182,6 +182,7 @@ struct AutoPlan: View {
         model.control(command)
       })
     }
+    guard status == "waiting" else { return items }
     for (id, result) in Auto.fields(run["results"]).sorted(by: { $0.key < $1.key }) {
       let question = run["questions"][id].text
       let outcome = result["outcome"].text

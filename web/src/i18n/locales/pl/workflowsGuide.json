@@ -147,7 +147,8 @@
       "<strong>Pomiń</strong> omija oczekujący albo zablokowany krok."
     ],
     "after": [
-      "Te przyciski są dla właścicieli i administratorów organizacji. Przebieg, który kończy się błędem <strong>Ten przepływ działa jako usługa. Aby uruchomić ten krok agenta, przepływ musi uruchomić osoba.</strong>, został uruchomiony automatycznie: wybierz <strong>Rozpocznij przebieg</strong>, aby uruchomić go z twoimi uprawnieniami."
+      "Te przyciski są dla właścicieli i administratorów organizacji. Przebieg, który kończy się błędem <strong>Ten przepływ działa jako usługa. Aby uruchomić ten krok agenta, przepływ musi uruchomić osoba.</strong>, został uruchomiony automatycznie: wybierz <strong>Rozpocznij przebieg</strong>, aby uruchomić go z twoimi uprawnieniami.",
+      "Po wstrzymaniu lub anulowaniu uruchomienia znikają przyciski zatwierdzania. Wybierz <strong>Odśwież uruchomienie</strong>, aby sprawdzić jego stan."
     ]
   },
   "transfer": {

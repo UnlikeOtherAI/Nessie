@@ -147,7 +147,8 @@
       "<strong>Skip</strong> passes over a pending or blocked step."
     ],
     "after": [
-      "These controls are for organisation owners and admins. A run that fails with <strong>This workflow runs as a service. A person must start the workflow to run this agent step.</strong> was started automatically: choose <strong>Start run</strong> to run it with your own permissions."
+      "These controls are for organisation owners and admins. A run that fails with <strong>This workflow runs as a service. A person must start the workflow to run this agent step.</strong> was started automatically: choose <strong>Start run</strong> to run it with your own permissions.",
+      "When you pause or cancel a run, its approval buttons disappear. Choose <strong>Refresh run</strong> to check its status."
     ]
   },
   "transfer": {

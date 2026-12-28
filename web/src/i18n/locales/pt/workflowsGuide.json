@@ -147,7 +147,8 @@
       "<strong>Saltar</strong> ignora um passo pendente ou bloqueado."
     ],
     "after": [
-      "Estes controlos são para os proprietários e administradores da organização. Uma execução que falha com <strong>Este fluxo de trabalho corre como serviço. Uma pessoa tem de iniciar o fluxo de trabalho para executar este passo de agente.</strong> foi iniciada automaticamente: escolha <strong>Iniciar execução</strong> para a executar com as suas próprias permissões."
+      "Estes controlos são para os proprietários e administradores da organização. Uma execução que falha com <strong>Este fluxo de trabalho corre como serviço. Uma pessoa tem de iniciar o fluxo de trabalho para executar este passo de agente.</strong> foi iniciada automaticamente: escolha <strong>Iniciar execução</strong> para a executar com as suas próprias permissões.",
+      "Quando coloca uma execução em pausa ou a cancela, os botões de aprovação desaparecem. Escolha <strong>Atualizar execução</strong> para verificar o estado."
     ]
   },
   "transfer": {

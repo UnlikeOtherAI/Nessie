@@ -147,7 +147,8 @@
       "<strong>Scipeáil</strong> téann thar chéim atá ar feitheamh nó blocáilte."
     ],
     "after": [
-      "Tá na rialuithe seo do úinéirí agus riarthóirí eagraíochta. Tosaíodh go huathoibríoch rith a theip le <strong>Níl ach sreabhadh oibre a ritheann mar sheirbhís. Caithfidh duine an sreabhadh oibre a thosú chun an chéim ghníomhaire seo a rith.</strong>: roghnaigh <strong>Tosaigh rith</strong> chun é a rith le do chuid cead féin."
+      "Tá na rialuithe seo do úinéirí agus riarthóirí eagraíochta. Tosaíodh go huathoibríoch rith a theip le <strong>Níl ach sreabhadh oibre a ritheann mar sheirbhís. Caithfidh duine an sreabhadh oibre a thosú chun an chéim ghníomhaire seo a rith.</strong>: roghnaigh <strong>Tosaigh rith</strong> chun é a rith le do chuid cead féin.",
+      "Nuair a chuireann tú rith ar sos nó ar ceal, imíonn na cnaipí ceadaithe. Roghnaigh <strong>Athnuaigh an rith</strong> chun a stádas a sheiceáil."
     ]
   },
   "transfer": {

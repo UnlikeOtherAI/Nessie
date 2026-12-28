@@ -147,7 +147,8 @@
       "<strong>Overslaan</strong> slaat een stap over die in behandeling of geblokkeerd is."
     ],
     "after": [
-      "Deze bedieningselementen zijn voor eigenaren en beheerders van de organisatie. Een run die mislukt met <strong>Deze workflow draait als service. Een persoon moet de workflow starten om deze agentstap uit te voeren.</strong> is automatisch gestart: kies <strong>Run starten</strong> om hem met je eigen rechten uit te voeren."
+      "Deze bedieningselementen zijn voor eigenaren en beheerders van de organisatie. Een run die mislukt met <strong>Deze workflow draait als service. Een persoon moet de workflow starten om deze agentstap uit te voeren.</strong> is automatisch gestart: kies <strong>Run starten</strong> om hem met je eigen rechten uit te voeren.",
+      "Als je een uitvoering pauzeert of annuleert, verdwijnen de goedkeuringsknoppen. Kies <strong>Uitvoering vernieuwen</strong> om de status te controleren."
     ]
   },
   "transfer": {

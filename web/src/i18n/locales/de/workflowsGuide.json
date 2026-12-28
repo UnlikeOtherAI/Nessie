@@ -147,7 +147,8 @@
       "<strong>Überspringen</strong> übergeht einen wartenden oder blockierten Schritt."
     ],
     "after": [
-      "Diese Steuerungen sind für Eigentümer und Administratoren der Organisation gedacht. Ein Lauf, der mit <strong>Dieser Workflow läuft als Dienst. Damit dieser Agentenschritt ausgeführt werden kann, muss eine Person den Workflow starten.</strong> fehlschlägt, wurde automatisch gestartet. Wählen Sie <strong>Lauf starten</strong>, um ihn mit Ihren eigenen Berechtigungen auszuführen."
+      "Diese Steuerungen sind für Eigentümer und Administratoren der Organisation gedacht. Ein Lauf, der mit <strong>Dieser Workflow läuft als Dienst. Damit dieser Agentenschritt ausgeführt werden kann, muss eine Person den Workflow starten.</strong> fehlschlägt, wurde automatisch gestartet. Wählen Sie <strong>Lauf starten</strong>, um ihn mit Ihren eigenen Berechtigungen auszuführen.",
+      "Wenn Sie einen Lauf pausieren oder abbrechen, verschwinden die Schaltflächen zur Genehmigung. Wählen Sie <strong>Lauf aktualisieren</strong>, um den Status zu prüfen."
     ]
   },
   "transfer": {

@@ -147,7 +147,8 @@
       "<strong>Hoppa över</strong> passerar ett väntande eller blockerat steg."
     ],
     "after": [
-      "Dessa kontroller är till för organisationens ägare och administratörer. En körning som misslyckas med <strong>Det här arbetsflödet körs som en tjänst. En person måste starta arbetsflödet för att köra det här agentsteget.</strong> startades automatiskt: välj <strong>Starta körning</strong> för att köra den med dina egna behörigheter."
+      "Dessa kontroller är till för organisationens ägare och administratörer. En körning som misslyckas med <strong>Det här arbetsflödet körs som en tjänst. En person måste starta arbetsflödet för att köra det här agentsteget.</strong> startades automatiskt: välj <strong>Starta körning</strong> för att köra den med dina egna behörigheter.",
+      "När du pausar eller avbryter en körning försvinner knapparna för godkännande. Välj <strong>Uppdatera körning</strong> för att kontrollera statusen."
     ]
   },
   "transfer": {

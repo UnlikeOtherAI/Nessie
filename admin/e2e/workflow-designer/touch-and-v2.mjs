@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { checkEditor, checkInspector } from './visual-checks.mjs'
 import { checkWorkflowPublication } from './publication.mjs'
+import { checkRunCancellation } from './run-cancellation.mjs'
 import { checkLinkedWorkflowLoad, checkWorkflowLoad, checkWorkflowSaveRetry } from './load-recovery.mjs'
 
 async function checkGateConditions(page, tap) {
@@ -92,6 +93,7 @@ export async function exerciseTouchAndV2(browser, open, shoot) {
   }
   for (const context of [phone, await browser.newContext({ viewport: { width: 1440, height: 900 } })]) {
     await checkLinkedWorkflowLoad(context)
+    await checkRunCancellation(context)
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', error => errors.push(String(error)))

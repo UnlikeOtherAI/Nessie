@@ -147,7 +147,8 @@
       "<strong>Omite</strong> trece peste un pas în așteptare sau blocat."
     ],
     "after": [
-      "Aceste comenzi sunt pentru proprietarii și administratorii organizației. O rulare care eșuează cu <strong>Acest flux de lucru rulează ca un serviciu. O persoană trebuie să pornească fluxul ca să ruleze acest pas de agent.</strong> a fost pornită automat: alegeți <strong>Porniți rularea</strong> ca s-o rulați cu propriile permisiuni."
+      "Aceste comenzi sunt pentru proprietarii și administratorii organizației. O rulare care eșuează cu <strong>Acest flux de lucru rulează ca un serviciu. O persoană trebuie să pornească fluxul ca să ruleze acest pas de agent.</strong> a fost pornită automat: alegeți <strong>Porniți rularea</strong> ca s-o rulați cu propriile permisiuni.",
+      "Când întrerupeți sau anulați o rulare, butoanele de aprobare dispar. Alegeți <strong>Reîmprospătați rularea</strong> pentru a verifica starea acesteia."
     ]
   },
   "transfer": {

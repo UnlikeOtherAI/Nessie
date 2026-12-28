@@ -244,15 +244,17 @@ export function useWorkflowV2() {
   })
   const control = (command: typeof workflowRunControls[number][0]) => perform(async () => {
     if (!canManage || !execution || !pinned) return
-    await call(command, {
+    const receipt = await call<Pick<Execution, 'status' | 'version'>>(command, {
       runId: execution.id, expectedVersion: execution.version, idempotencyKey: crypto.randomUUID()
     })
+    // Keep the accepted transition even if refreshing the step results fails.
+    setExecution({ ...execution, status: receipt.status, version: receipt.version })
     setExecution(await call<Execution>('workflow_run_get', { runId: execution.id }))
   })
   const decide = (nodeId: string, outcome: 'approved' | 'changes') => perform(async () => {
-    if (!canManage || !execution || !pinned) return
+    if (!canManage || pinned?.status !== 'waiting') return
     await mutateAsync({ command: 'approvals/decision', args: {
-      runId, nodeId, outcome, expectedVersion: execution.version,
+      runId, nodeId, outcome, expectedVersion: pinned.version,
     } })
     setExecution(await call<Execution>('workflow_run_get', { runId }))
   })
@@ -372,7 +374,7 @@ export function WorkflowV2Page() {
       {execution.status === 'failed' && <span>{t('editorV2.retryHint')}</span>}
       {workflowRunControls.map(([command, states]) => states.some(s => s === execution.status) &&
         <button key={command} type="button" onClick={() => void control(command)}>{t('v2.' + command)}</button>)}
-      {Object.entries(execution.results).map(([nodeId, result]) => {
+      {execution.status === 'waiting' && Object.entries(execution.results).map(([nodeId, result]) => {
         const question = execution.questions[nodeId]
         if (!question || result.state !== 'waiting' ||
           !['human_approval', 'approval_requested', 'hold'].includes(result.outcome ?? '')) return null
