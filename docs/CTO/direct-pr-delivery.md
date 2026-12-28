@@ -80,6 +80,13 @@ authority changes while T3 accepts a message, Nessie retains the run receipt
 and requests interruption. The notice carries provider IDs and current technical state. It gives the
 writer no additional authority. Review prose and CI log text stay at the host.
 
+The ticket can read the writer's reply when T3 directly confirms a new run
+for the notice, the preceding turn was visible to the project and the
+assignment, permissions and PR still match. A queued message or a message
+found after a lost response proves delivery only. If Nessie withholds the
+reply, check the PR and test evidence. Do not repeat the notice or ask for
+private messages.
+
 ### After the merge
 
 The Delivery Manager reads the deployed SHA from the

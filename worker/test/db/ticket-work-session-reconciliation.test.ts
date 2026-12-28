@@ -1,12 +1,53 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 import { test } from 'node:test'
+import { ticketTimeline } from '@nessie/mcp-manage'
 import { settleMergedWriter } from '../../src/control/ticket-merge-reconciliation.js'
+import { withheldTurn } from '../../src/run/dev-ticket-follow.js'
 import { readWriter } from '../../src/run/dev-ticket-writer.js'
 import { writerPullRequestUrl } from '../../src/run/repository-feedback-changes.js'
 import { HEAD } from './repository-feedback-host-fixture.js'
 import { feedbackRoutingFixture } from './repository-feedback-routing-fixture.js'
 
 const dbOnly = { skip: !process.env.DATABASE_URL }
+
+for (const origin of ['project', 'private', 'other project', 'queued', 'lost receipt', 'hold during send'] as const) {
+  test(`a PR notice only shares a fresh reply on a visible project turn: ${origin}`, dbOnly, async t => {
+    const { db, writer, work, link, makeClient, transport, host, sweep, notices } =
+      await feedbackRoutingFixture(t, 'github')
+    const scopeId = origin === 'other project' ? randomUUID() : link.projectId
+    const audience = { basis: [{ scopeType: 'project', scopeId }], delegationIds: [],
+      privateSources: origin === 'private' ? [{ sourceChannelId: randomUUID(), sourceAuthorUserId: null }] : [] }
+    await db.devTicketTurn.create({ data: { writerId: writer.id, requestKey: writer.requestKey,
+      runId: 'initial', digest: 'fixture', receipt: { audience, launch: true } } })
+    await sweep()
+    host.state.comment = 'A new review'
+    transport.queued = origin === 'queued'
+    if (origin === 'lost receipt') transport.loss = 'accepted'
+    if (origin === 'hold during send') transport.beforeAccept = async () => {
+      await db.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: new Date() } })
+    }
+    await sweep()
+    if (origin === 'lost receipt') await sweep()
+    assert.equal(notices.length, 1)
+    const current = await readWriter(db, writer.id)
+    assert.ok(current)
+    assert.equal(current.lastRunId, 'feedback-1')
+    const raw = await makeClient().read(link.threadId!, { limit: 10, beforePosition: Number.MAX_SAFE_INTEGER })
+    const notice = raw.items.at(-1)
+    assert.ok(notice)
+    assert.equal(notice.runId, current.lastRunId)
+    raw.items.push({ ...notice, type: 'assistant_message', itemId: randomUUID(), position: notice.position + 1,
+      text: 'Checked the pull request' })
+    const visible = await ticketTimeline(db, link, raw)
+    const shown = origin === 'project'
+    assert.equal(visible.latestTurnVisible, shown)
+    assert.deepEqual(visible.items.map(i => i.type), shown ? ['user_message', 'assistant_message'] : [])
+    const why = await withheldTurn(db, current, link)
+    if (shown) assert.equal(why, null)
+    else assert.match(why ?? '', /reply is unavailable/)
+  })
+}
 
 test('a newly conflicting branch wakes a waiting ticket without sending or answering for a person', dbOnly, async t => {
   const { db, host, writer, work, sweep, notices } = await feedbackRoutingFixture(t, 'github')

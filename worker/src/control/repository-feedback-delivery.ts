@@ -5,6 +5,7 @@ import { DevT3Error, DevT3Refusal, type DevT3Client } from '@nessie/mcp-manage'
 import type { TicketTriggerDeliveryPayload } from '@nessie/schemas'
 import { settleDevThreadSend, type DevThreadSendReceipt } from '../run/dev-thread-send-receipt.js'
 import { followThreadConfig } from '../run/dev-ticket-config.js'
+import { projectTurn } from '../run/dev-ticket-follow.js'
 import { followHandedOffSession } from '../run/dev-ticket-handoff.js'
 import { WriterWithdrawn, type TicketWriter } from '../run/dev-ticket-writer.js'
 import { digest } from '../run/dev-ticket-workspace.js'
@@ -30,7 +31,7 @@ export type FeedbackObservation = {
   changes: ReturnType<typeof feedbackChanges>
   deliveredSnapshot: RepositoryFeedbackSnapshot
 }
-type Receipt = { kind: 'accepted'; value: DevThreadSendReceipt } | { kind: 'absent'; terminal: boolean }
+type Receipt = { kind: 'accepted'; value: DevThreadSendReceipt; direct?: true } | { kind: 'absent'; terminal: boolean }
   | { kind: 'refused' }
   | { kind: 'unconfirmed'; afterPosition?: number }
 
@@ -236,12 +237,25 @@ async function settleFeedback(deps: FeedbackDeps, claim: FeedbackClaim, subject:
     const bound = !!live && request.triggerId === claim.repositoryTriggerId
     const authorized = !!live && bound && (receipt.kind !== 'accepted'
       || await admitted(tx, deps, live, prepared))
+    const candidate = bound ? candidateOf(current, live, state) : 'changed'
     const next = feedbackTransition({ phase: current.phase, authority: authorized ? 'valid' : 'revoked',
-      candidate: bound ? candidateOf(current, live, state) : 'changed',
+      candidate,
       thread: receipt.kind === 'absent' && receipt.terminal ? 'terminal' : 'blocked', receipt: receipt.kind })
     if (receipt.kind === 'accepted') {
+      // Only a fresh run started by our own project notice has a proven audience.
+      // Finding the message after a lost reply proves delivery, not who started the run.
+      const sent = receipt.value
+      const share = receipt.direct && sent.delivery === 'started' && authorized && candidate === 'current'
+        && scope && live && !live.parked && sameFeedbackScope(scope, live) && !writer.workUnitId
+        && sent.threadId === live.writer.sessionId && live.link.credentialDigest === link.credentialDigest
+        && live.writer.lastRunId === writer.lastRunId && sent.runId !== writer.lastRunId
+        && await projectTurn(tx, live.writer)
+        && !await tx.devTicketTurn.count({ where: { writerId: writer.id, runId: sent.runId } })
+      const audience = { basis: [{ scopeType: 'project', scopeId: writer.projectId }],
+        privateSources: [], delegationIds: [] }
       await settleDevThreadSend(tx, { writerId: writer.id, requestKey: request.key,
-        digest: turnDigest(writer.id, request), sent: receipt.value, allowRetiredReceipt: !authorized })
+        digest: turnDigest(writer.id, request), sent, allowRetiredReceipt: !authorized,
+        receipt: { ...sent, repositoryFeedback: true, ...(share ? { audience } : {}) } })
       if (next === 'interrupt') {
         await tx.devTicketWriter.updateMany({ where: { id: writer.id, releasedAt: null, withdrawnAt: null },
           data: { withdrawnAt: new Date(), checkedAt: null } })
@@ -385,7 +399,7 @@ export async function handleFeedbackDelivery(deps: FeedbackDeps, claim: Feedback
   const request = await startDispatch(deps, claim, subject, armed, thread, prepared)
   if (!request || deps.abort.aborted) return
   const receipt: Receipt = await client.send(link.threadId, request.message, writer.id + '/' + request.key, 'queue')
-    .then<Receipt, Receipt>(value => ({ kind: 'accepted', value }), error => {
+    .then<Receipt, Receipt>(value => ({ kind: 'accepted', value, direct: true }), error => {
       if (error instanceof DevT3Refusal) return { kind: 'refused' }
       throw error
     })

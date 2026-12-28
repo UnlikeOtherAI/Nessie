@@ -10,7 +10,7 @@ import { readRepositoryFeedback, type RepositoryFeedbackSnapshot } from './repos
 const repository = z.object({ id: z.number().positive().int().safe(), full_name: z.string().min(1) })
 const unknown = () => new Error('Could not confirm every linked pull request on the ticket branch.')
 type Links = NonNullable<Candidate['page']['thread']['pullRequests']>
-export type FollowUp = { number: number; head: string }
+export type FollowUp = { number: number; head: string; reopenSettledAt?: string }
 
 // T3 can retain a URL without a snapshot after a merge or repository transfer.
 // Only call the admitted publisher by numeric repository ID. An unverified link
@@ -112,17 +112,23 @@ export async function otherWork(deps: Discovery, c: Candidate, host = publisher)
 // A PR linked before a move can merge after a later push. T3 may drop
 // closed links. Check the recorded number against the repository, never
 // replace the original publication or carry a review to the new head.
-export async function verifiedTicketMerge(writer: TicketWriter, links: Links, request: Request, head: string) {
+export async function findTicketMerge(writer: TicketWriter, links: Links, request: Request) {
   const linked = writer.prNumber
   const inspect = linked ? [...links, { url: writerPullRequestUrl(writer), state: null }] : links
   const { closed, followUp, liveName } = await checkTicketPulls({ ...writer, prNumber: null }, inspect, request)
   if (followUp || (!linked && closed.length !== 1)) throw unknown()
   const found = linked ? closed.find(item => item.number === linked) : closed[0]
-  if (!found || found.snapshot.head !== head) {
-    throw new Error('Confirm the idle ticket session, its single merged PR and final head again.')
-  }
+  if (!found) throw unknown()
   await checkBranch(writer, request, liveName)
   return { ...found, liveName }
+}
+
+export async function verifiedTicketMerge(writer: TicketWriter, links: Links, request: Request, head: string) {
+  const found = await findTicketMerge(writer, links, request)
+  if (found.snapshot.head !== head) {
+    throw new Error('Confirm the idle ticket session, its single merged PR and final head again.')
+  }
+  return found
 }
 
 export async function otherWorkOnThread(writer: TicketWriter, route: TicketWorkspace, links: Links,

@@ -12,6 +12,8 @@ import { followHandedOffSession } from '../run/dev-ticket-handoff.js'
 import { currentWriter, readWriter, recordThreadEvidence, threadEvidence } from '../run/dev-ticket-writer.js'
 import { ticketWorkspaces, type WorkspaceReader } from '../run/dev-ticket-workspace.js'
 import { reconcileTicketImports } from './ticket-import-settlement.js'
+import { rememberTicketChildren } from './ticket-session-history.js'
+import { priorTicketChildren } from './ticket-child-history.js'
 import { reconcileTicketWriters } from './dev-ticket-reconcile.js'
 import { z } from 'zod'
 import { createHash } from 'node:crypto'
@@ -181,7 +183,8 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
       link = synced.link
     }
   }
-  const page = await ticketTimeline(db, link, raw)
+  const visibleRuns = new Set<string>()
+  const page = await ticketTimeline(db, link, raw, visibleRuns)
   const { thread } = page
   const fence = { id, threadId: link.threadId, turnKey: link.turnKey, requestCheckAt: link.requestCheckAt,
     updatedAt: link.updatedAt }
@@ -215,8 +218,10 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   const closed = thread.settled || thread.archived
   const awaiting = !unresolved && writer && activeTicketTurn(page, writer.lastRunId) && thread.pendingRequestCount > 0
   let incomplete = false
+  const children = new Set<string>()
   const approvals = writer && !unresolved
-    ? await ticketChildApprovals(client, page, writer.lastRunId, () => { incomplete = true }) : []
+    ? await ticketChildApprovals(client, page, writer.lastRunId, () => { incomplete = true },
+      child => children.add(child)) : []
   const childApproval = approvals.length > 0
   if (queued && !childApproval && !awaiting) return
   if ((awaiting || childApproval) && writer && !coordinated) {
@@ -263,6 +268,23 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     await classifyTicketQuestions(db, client, writer, link, coordinated, pending, routes, coordination?.classifier)
   }
   const approvalKeys = new Set(approvals.map(key => 'child-approval:' + key))
+  if (writer && !unresolved && !queued && thread.projectId === link.remoteProjectId
+    && page.items.some(i => i.type === 'subagent')) {
+    for (const child of await client.ticketChildren(thread, page.items)) children.add(child)
+  }
+  // Historical proofs never change the request cursor or delay a permission
+  // signal. The ordinary write below rechecks the assignment and grant.
+  // A completed turn can leave a monitor running for hours. It keeps the
+  // writer busy for every action, but need not hide an earlier delegation
+  // with its own visible origin. Never read the monitor or the review.
+  const monitoring = thread.status === 'completed' && thread.monitorsOnly
+    && !thread.activeRunId && !thread.pendingRequestCount && !thread.blockedOnThreadWait
+  const canScanHistory = page.latestTurnVisible || (!closed && (!t3TurnBusy(thread) || monitoring))
+  const history = writer && !unresolved && !queued && !link.requestHintAt && !awaiting && !childApproval
+    && !raw.hasMore && canScanHistory && link.pollPosition !== null
+    ? await priorTicketChildren(db, client, writer, link, thread, visibleRuns).catch(() => undefined)
+    : undefined
+  for (const id of history?.children ?? []) children.add(id)
   const progress = writer && !unresolved && !queued
     ? await readProgress(db, client, writer, link, page, coordination?.humanAuthority).catch(() => null)
     : null
@@ -277,7 +299,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   if (finished && writer) requestIds.push('turn:' + writer.lastRunId)
   let observedSignal = false
   await db.$transaction(async tx => {
-    if (approvalKeys.size || requestIds.length || coordinated || progress) {
+    if (approvalKeys.size || requestIds.length || coordinated || progress || children.size) {
       await lockTicketDeliveryTrigger(tx, triggerId)
       await lockTicketForWork(tx, taskId)
     }
@@ -285,10 +307,12 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     if (!fresh || fresh.launchRevision !== current.launchRevision) return
     if (writer) await currentWriter(tx, writer, link, routes, true)
     const updated = await tx.devThreadLink.updateMany({ where: fence, data: {
+      ...(history ? { ticketHistoryScan: history.checkpoint } : {}),
       ...(unresolved ? { state: 'idle' } : snapshot), pollPosition: queued ? link.pollPosition
         : raw.nextPosition ?? link.pollPosition,
     } })
     if (!updated.count) return
+    if (writer && children.size) await rememberTicketChildren(tx, writer, link, children, history?.remote)
     const active = writer && coordinated ? await coordinationSession(tx, writer) : null
     if (coordinated && active?.status !== 'open') return
     if (!unresolved && writer && !raw.hasMore) await recordThreadEvidence(tx, writer, page)

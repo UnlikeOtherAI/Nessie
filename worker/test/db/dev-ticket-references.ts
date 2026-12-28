@@ -12,10 +12,14 @@ import { backfillSessionHistory, rememberSessionMove } from '../../src/control/t
 import { checkTicketSession, rearmProgressingSession } from '../../src/control/ticket-session-check.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { ticketReferences } from '../../src/run/dev-ticket-references.js'
+import { checkProjectTicketStatus } from './dev-project-ticket-status.js'
 import { coordinationFixture, type Parent } from './dev-ticket-coordination-fixture.js'
 import type { TicketWorkSeed } from './ticket-work-fixture.js'
 
 export function referenceTests(fixture: () => { ctx: Parent; seed: TicketWorkSeed }) {
+  it('lets a project conversation distinguish ticket routes and skipped starts without session access',
+    () => checkProjectTicketStatus(fixture().ctx))
+
   it('binds legacy moves, nested delegates and shared reviews without transferring control', async () => {
     const { ctx, seed } = fixture()
     const a = await coordinationFixture(ctx, seed, 'ordinary')

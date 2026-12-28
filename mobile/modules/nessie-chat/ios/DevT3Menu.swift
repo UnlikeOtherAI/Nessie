@@ -7,6 +7,7 @@ struct DevT3ThreadLabel: View {
   let title: String
   let project: String
   var glyph: String?
+  let projectColor: String?
   let computer: String
   let provider: String
   let time: String
@@ -30,10 +31,13 @@ struct DevT3ThreadLabel: View {
   var body: some View {
     HStack(alignment: .top, spacing: NessieSpace.s8) {
       if let glyph, !glyph.isEmpty {
-        Text(glyph).nessieText(.captionStrong, .ink)
+        let ink = projectColor.flatMap { devT3ProjectInk($0, project: project, dark: palette.scheme == .dark) }
+        let background = ink?.opacity(NessieOpacity.tint) ?? palette.surfaceRaised
+        Text(glyph).nessieText(.captionStrong)
+          .foregroundStyle(ink ?? palette.ink)
           .lineLimit(1).minimumScaleFactor(0.7)
           .frame(width: NessieSize.avatarSm, height: NessieSize.avatarSm)
-          .background(palette.surfaceRaised, in: .rect(cornerRadius: NessieRadius.sm))
+          .background(background, in: .rect(cornerRadius: NessieRadius.sm))
           .accessibilityLabel(project)
       } else {
         NessieAvatar(name: project, icon: project.isEmpty ? .folder : nil, size: .sm, shape: .tile)
@@ -98,7 +102,7 @@ struct DevT3MenuRow: View {
       if let command = entry.commands.first, !command.disabled { press(command.id) }
     } label: {
       DevT3ThreadLabel(
-        title: entry.title, project: accessory("folder")?.label ?? "", glyph: entry.glyph,
+        title: entry.title, project: accessory("folder")?.label ?? "", glyph: entry.glyph, projectColor: entry.color,
         computer: entry.hint ?? "", provider: accessory("bot")?.label ?? "", time: accessory("clock")?.label ?? "",
         status: status?.label ?? "", phase: entry.tone ?? "", pulls: accessory("merge")?.text ?? "",
         pinned: accessory("pin")?.label ?? "", emphasized: entry.emphasized == true || entry.selected == true)

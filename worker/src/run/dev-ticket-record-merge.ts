@@ -1,7 +1,7 @@
 import type { DevThreadLink, Prisma } from '@prisma/client'
 import { lockT3PhysicalThread } from '@nessie/executor-manage'
 import { mergedWriterTarget } from '../control/verified-writer-merge.js'
-import { goalAllowsTicketWake } from '../control/ticket-work-run.js'
+import { reconciliationWork } from '../control/ticket-work-eligibility.js'
 import { projectTurn } from './dev-ticket-follow.js'
 import { idlePage, identity, importReference, pullLinks, type Page } from './dev-ticket-import-proof.js'
 import { verifiedTicketMerge } from './dev-ticket-linked-pulls.js'
@@ -9,27 +9,13 @@ import { publisher } from './dev-ticket-pull-request.js'
 import { currentWriter, type TicketWriter } from './dev-ticket-writer.js'
 import { digest, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { writerPullRequestUrl } from './repository-feedback-changes.js'
-import { deliveryReceipt } from './ticket-work-delivery.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 const refused = () => new Error('Confirm the idle ticket session, its single merged PR and final head again.')
 
-// A personal assignment is never taken over. Only the active ticket run can
-// reconcile the session the assigned person started for their own ticket.
 export async function canRecordMerge(tx: Prisma.TransactionClient, writer: TicketWriter) {
-  const { taskId, agentId, organizationId, projectId } = writer
-  const work = await tx.agentTicketWork.findFirst({ where: {
-    id: writer.workId, taskId, agentId, organizationId, projectId, status: 'active', endedAt: null,
-    awaitingAnswerAt: null, task: { status: { in: ['in_progress', 'review'] } },
-    trigger: { is: { status: 'active', enabled: true, retiredAt: null, agentId, type: 'ticket_changed' } },
-  }, select: { id: true, status: true, goalMetadata: true, deliveryReceipt: true, triggerId: true,
-    startedByUserId: true, task: { select: { assigneeAgentId: true, assigneeUserId: true } } } })
-  if (!work || !goalAllowsTicketWake(work.id, work.status, work.goalMetadata)) return
-  const { assigneeAgentId, assigneeUserId } = work.task
-  if (assigneeUserId ? assigneeUserId !== work.startedByUserId || assigneeAgentId : assigneeAgentId !== agentId) return
-  const receipt = deliveryReceipt.parse(work.deliveryReceipt ?? {})
-  if (receipt.hold || receipt.deliveryPolicy || receipt.consent || receipt.approval || receipt.merge) return
-  return work.triggerId
+  const work = await reconciliationWork(tx, writer)
+  return work && !work.awaitingAnswerAt ? work.triggerId : undefined
 }
 
 export const movedTurn = (writer: TicketWriter) => Boolean(writer.lastRunId
@@ -112,25 +98,33 @@ export async function recordTicketMerge(ctx: BuiltinToolRuntimeContext, writer: 
       return { recorded: true, state: 'merged', number, head: input.head, mergeCommit, published: false,
         reviewCarried: false, notice: 'Selection recorded. Verify the settlement receipt and acceptance evidence.' }
     }
-    // The agent handling this merge is already awake. No synthetic review,
-    // test, board transition, approval, or settlement receipt is created.
-    const evidence = { status: 'confirmed', snapshot, mergeWake: mergeCommit }
-    const recorded = await tx.$executeRaw`UPDATE dev_ticket_writers
-      SET pr_number = ${number}, pr_head = ${input.head}, checked_at = NULL,
-        feedback_state = ${JSON.stringify(evidence)}::jsonb,
-        intent = intent || ${JSON.stringify({ recoveredMergeRun: runId, approvedMoveSettlement: selected })}::jsonb
-      WHERE id = ${writer.id}::uuid AND pr_number IS NULL AND publication IS NULL
-        AND pending_turn IS NULL AND released_at IS NULL AND withdrawn_at IS NULL
-        AND session_id = ${threadId} AND last_run_id = ${runId}
-        AND feedback_claim IS NULL AND (feedback_state IS NULL OR feedback_state = '{}'::jsonb)`
-    if (!recorded) throw refused()
-    const work = await tx.agentTicketWork.updateMany({ where: { id: writer.workId, pullRequestUrl: null },
-      data: { pullRequestUrl: url, lastPrState: 'MERGED', prSeenAt: new Date() } })
-    if (!work.count) throw refused()
+    await storeVerifiedMerge(tx, writer, url, { number, snapshot, mergeCommit }, selected)
     return { recorded: true, state: 'merged', pullRequestUrl: url, number, head: input.head, mergeCommit,
       published: false, reviewCarried: false, notice: visible || selected
         ? 'Check the settlement receipt, tests, reviews and ticket Evals.'
         : 'Merge recorded. A private turn prevents automatic settlement. Verify its outcome with the owner once.' }
   }, { timeout: 30_000 })
   return { sessionId: writer.id, ...result }
+}
+
+export async function storeVerifiedMerge(tx: Prisma.TransactionClient, writer: TicketWriter, url: string,
+  { number, snapshot, mergeCommit }: Pick<Awaited<ReturnType<typeof verifiedTicketMerge>>,
+    'number' | 'snapshot' | 'mergeCommit'>, selected?: string) {
+  const { lastRunId: runId, sessionId: threadId } = writer
+  if (!threadId || !runId) throw refused()
+  // The agent handling this merge is already awake. No synthetic review,
+  // test, board transition, approval, or settlement receipt is created.
+  const evidence = { status: 'confirmed', snapshot, mergeWake: mergeCommit }
+  const recorded = await tx.$executeRaw`UPDATE dev_ticket_writers
+    SET pr_number = ${number}, pr_head = ${snapshot.head}, checked_at = NULL,
+      feedback_state = ${JSON.stringify(evidence)}::jsonb,
+      intent = intent || ${JSON.stringify({ recoveredMergeRun: runId, approvedMoveSettlement: selected })}::jsonb
+    WHERE id = ${writer.id}::uuid AND pr_number IS NULL AND publication IS NULL
+      AND pending_turn IS NULL AND released_at IS NULL AND withdrawn_at IS NULL
+      AND session_id = ${threadId} AND last_run_id = ${runId}
+      AND feedback_claim IS NULL AND (feedback_state IS NULL OR feedback_state = '{}'::jsonb)`
+  if (!recorded) throw refused()
+  const work = await tx.agentTicketWork.updateMany({ where: { id: writer.workId, pullRequestUrl: null },
+    data: { pullRequestUrl: url, lastPrState: 'MERGED', prSeenAt: new Date() } })
+  if (!work.count) throw refused()
 }

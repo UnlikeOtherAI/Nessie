@@ -1,6 +1,8 @@
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { followHandedOffSession } from '../run/dev-ticket-handoff.js'
 import { deliveryReceipt } from '../run/ticket-work-delivery.js'
+import { inactivePage, pullLinks, type Page } from '../run/dev-ticket-import-proof.js'
+import { verifyRetiredPulls } from '../run/dev-ticket-linked-pulls.js'
 import { observeActiveImports } from '../run/dev-ticket-import.js'
 import { settleMergedWriter } from './ticket-merge-reconciliation.js'
 import { coordinationSession, retireCoordination } from '../run/dev-ticket-coordination.js'
@@ -148,8 +150,19 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
   let receipt: { threadId: string; archived: boolean; missing?: boolean } = { threadId, archived: true }
   // Where the ticket's next session continues, also when nobody read this one.
   let worktree: string | null = null
+  const moved = writer.intent.settledMoveAt
+  // The recovery decision covered only the settled destination. A later turn
+  // is never ours to interrupt, even if the archive was delayed by an outage.
+  const sameSettlement = (page: Page) => {
+    const t = page.thread
+    return t.threadId === threadId && t.projectId === writer.intent.t3ProjectId && t.branch === writer.branch
+      && t.worktreePath === writer.worktree && t.latestRunId === writer.lastRunId && t.settled && t.settledAt === moved
+      && inactivePage(page)
+  }
   try {
-    const { thread } = await client.read(threadId, { limit: 1 }, 50)
+    const initial = await client.read(threadId, { limit: 1 }, 50)
+    if (moved && !sameSettlement(initial)) return
+    const { thread } = initial
     if (thread.movedTo || thread.projectId !== writer.intent.t3ProjectId
       || !link.threadId && thread.branch !== writer.branch) return
     if (thread.branch === writer.branch) worktree = thread.worktreePath ?? null
@@ -159,6 +172,18 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
           threadId, registrationId: link.environmentId, executorId: writer.machineId,
         }, { lock: true, retiringWriterId: id })
         if (all.holds.length) return false
+        if (moved) {
+          const work = await tx.agentTicketWork.findUniqueOrThrow({ where: { id: writer.workId },
+            select: { deliveryReceipt: true, awaitingAnswerAt: true } })
+          const gate = deliveryReceipt.parse(work.deliveryReceipt ?? {})
+          if (work.awaitingAnswerAt || gate.hold || gate.deliveryPolicy || gate.approval || gate.consent) return false
+          const route = await currentWorkspace(tx, writer, link, routes)
+          await verifyRetiredPulls(writer, thread.pullRequests ?? [], await publicationHost(route))
+          const fresh = await client.read(threadId, { limit: 1 }, 50)
+          if (!sameSettlement(fresh) || pullLinks(thread) !== pullLinks(fresh.thread)) return false
+          if (!fresh.thread.archived) await client.archive(threadId, 5000)
+          return true
+        }
         const stopped = await client.interrupt(threadId, id + '/withdrawn/' + (thread.activeRunId ?? 'idle'), 5000)
         if (stopped.status === 'interrupt_requested') return false
         if (!thread.archived) await client.archive(threadId, 5000)
@@ -167,9 +192,9 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
       if (!cancelled) return
     }
     const archived = await client.read(threadId, { limit: 1 }, 50)
-    if (!archived.thread.archived || archived.thread.activeRunId) return
+    if (!archived.thread.archived || archived.thread.activeRunId || (moved && !sameSettlement(archived))) return
   } catch (readError) {
-    if (!(readError instanceof DevT3Refusal && readError.code === 'thread_not_found')) throw readError
+    if (moved || !(readError instanceof DevT3Refusal && readError.code === 'thread_not_found')) throw readError
     receipt = { threadId, archived: true, missing: true }
   }
   if (!await reconcilePublication(db, writer, routes, publicationHost)) return

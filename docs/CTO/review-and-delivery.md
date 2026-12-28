@@ -1,5 +1,18 @@
 # Review, repair and merge
 
+## Project audit
+
+When a person asks about the project in a conversation, use `dev_t3_readiness` with
+`projectId` and `ticketStatus: true`. Follow each `after` cursor. Check assignments
+without active work and the most recent start refusal. A board source imports
+tickets. A ticket can already have a working repository route without that source.
+Check the recorded status before recommending a new connection.
+
+The report covers the requester's visible assignments and grants. An empty list
+cannot establish that a session is missing or that work is complete. Leave each
+live check, decision and settlement to the ticket run. Never repeat a skipped
+assignment to force a start.
+
 ## Independent review
 
 For CTO-led delivery the coding session launches two other agents to challenge the candidate independently. The CTO chooses the models, effort and distinct questions for each. For example, one reviewer might challenge correctness and recovery while another tests the design against the team's conventions. Give each a fresh context and enforce read-only access at the machine and repository. Nessie must receive each original result with its reviewer identity, brief and revision. A writer's summary cannot substitute for either. If a reviewer is unavailable, report the gap.
@@ -16,13 +29,17 @@ Use [Nessie's direct forge connection and Delivery Manager](direct-pr-delivery.m
 
 **Session ownership.** Drive each assigned ticket unless the developer opted out. Check the full `dev_thread_read` inventory with `references: true` and page through earlier writers. Associate shared work by explicit status references, one owner per session. Review a new input signal immediately. Investigate an hour without a fresh observation or progress. Verify the original turn and current authority before deciding. Never turn a status reference into permission to read, steer, answer or settle another ticket’s session.
 
-**Recover a moved session.** Recheck its ticket and active turn before sending anything. For an open follow-up, use the verified import and PR head to resume the same T3 thread. After an external merge, recover missing publication evidence from the linked PR. Follow [the recovery steps in t3-mcp](../platform-skills/t3-mcp/SKILL.md). Keep the original receipts and require new evidence for a changed head. For a move that overtook a send or a resumed follow-up, use the same recovery steps even if the PR was already linked. Confirm the exact `settlementRef` only after checking the merged work and every outstanding request. Keep private turns withheld. Leave a person's assignment with them. On a run the assignee started, reconcile its existing receipts without taking over their ticket.
+**Recover a moved session.** Recheck its ticket and active turn before sending anything. For an open follow-up, use the verified import and PR head to resume the same T3 thread. If the destination was marked settled, verify that it still needs work before passing the full `followUp` including `reopenSettledAt`. After an external merge, recover missing publication evidence from the linked PR. Follow [the recovery steps in t3-mcp](../platform-skills/t3-mcp/SKILL.md). Keep the original receipts and require new evidence for a changed head.
+
+For a move that overtook a send or a resumed follow-up, use the same recovery steps even if the PR was already linked. Inspect `imports: true` for the verified head when the destination was already settled. Confirm the exact `settlementRef` only after checking the merged work and every outstanding request. Keep private turns withheld. Leave a person's assignment with them. On a run the assignee started, reconcile its existing receipts without taking over their ticket.
 
 **Hourly reconciliation.** Check active work, including Review. Parked assignments wait for the owner and receive no hourly reminder. Follow the [CTO check in t3-mcp](../platform-skills/t3-mcp/SKILL.md#hourly-ticket-and-t3-check-for-the-cto) on the existing hourly reminder and when a discrepancy appears. Use the release admitted for this run. If the root was deferred, read it before the first T3 action. Compare ticket, PR and session receipts first, including imports and external merges. Ask Jev only about ambiguous differences using permitted status fields. The CTO resolves outstanding differences, verifies the result and follows up within an hour. Keep unchanged checks quiet. Before moving a ticket to Done, confirm the settlement receipts for the original T3 session and every verified import. Done ends the hourly check. If any receipt is missing, keep the ticket in Review, name the blocker and owner once and check again within an hour. Never settle active work to close a ticket.
 
 If a delivery policy or a ticket without a PR prevents early settlement, ask the owner once to settle the finished session in T3 Code and verify the receipt. If the original thread is confirmed missing, record that fact and verified merge evidence (or authorized no-PR completion evidence) in place of its receipt. An offline Computer or missing transcript does not prove absence. No receipt is needed for a session that never existed. Verified imports still need receipts. Never use retirement to bypass a refusal.
 
 **Settling finished T3 threads.** The CTO decides whether work is complete. Check the current turn, child work, open PRs, checks, questions, required delivery and acceptance evidence. Use the ticket tools and verify the settlement receipt. An archived session may still need settlement. For a superseded writer that never published a PR, verify its replacement, confirm it is idle, then use `dev_thread_organize` with `action: settle` and `retire: true` on the earlier session. Read `references: true` again. Never interrupt the current writer, ask a parent to settle itself or count a submitted request as success. Leave any hold intact and recheck a missing receipt.
+
+An `archiveOnly` row is an earlier session whose launch rule has changed. Its owning ticket can verify the replacement, check holds, then request settlement as above. Confirm `settled: true` on that same row. Leave the archive closed. A shared status reference never authorizes settlement.
 
 Track findings across commits. Send validated defects, failed checks, actionable human feedback and conflicts to the implementing session. Re-read the head before writing. After a fix, rerun affected checks and the affected acceptance paths. Record which earlier evidence is still applicable and why. Keep one writer for a PR even across machines. Check for a stop or reassignment before each write, reconcile writes already in flight, and never replay an ambiguous push or merge blindly.
 

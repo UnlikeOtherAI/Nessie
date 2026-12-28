@@ -257,11 +257,12 @@ private fun DevT3Row(
     val pulls = thread.optInt("pullRequestCount")
     val icon = thread.obj("projectIcon")
     val glyph = icon.text("emoji").ifEmpty { icon.text("text") }.ifEmpty { thread.text("projectMonogram") }
+    val color = if (icon.text("kind") == "emoji") null else icon.text("color").ifEmpty { thread.text("projectColor") }
     val wake = item.snoozedUntil
     val status = if (shelf.slim || wake != null) "" else devT3Status(session, thread)
     Row(Modifier.fillMaxWidth().padding(horizontal = NessieSpace.s12), verticalAlignment = Alignment.CenterVertically) {
         NessiePressable({ session.open(item.target) }, Modifier.weight(1f)) {
-            DevT3ThreadLabel(title, thread.text("projectTitle"), glyph, devDetails(computer, group),
+            DevT3ThreadLabel(title, thread.text("projectTitle"), glyph, color, devDetails(computer, group),
                 thread.text("provider"), wake?.let { devWake(session, it) } ?: devInstant(item.activity)?.let {
                     android.text.format.DateUtils.getRelativeTimeSpanString(it.toEpochMilli(), System.currentTimeMillis(),
                         android.text.format.DateUtils.MINUTE_IN_MILLIS,

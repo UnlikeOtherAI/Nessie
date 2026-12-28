@@ -215,6 +215,30 @@ test('the Dev menu opens a T3 session from the API on phone and tablet', async t
   }
 })
 
+test('T3 project colours follow the icon override, independently of the thread status', async () => {
+  const session = { ...T3_LIST.snapshot.rows[0], projectTitle: 'Studio', projectMonogram: 'SO', projectColor: 'teal' }
+  const rows = [
+    { ...session, id: 'normal' },
+    { ...session, id: 'custom', projectIcon: { kind: 'monogram', text: 'NS', color: 'rose' } },
+    { ...session, id: 'drawing', projectIcon: { kind: 'lucide', name: 'code', color: 'indigo' } },
+    { ...session, id: 'older', projectColor: undefined },
+    { ...session, id: 'emoji', projectIcon: { kind: 'emoji', emoji: '🌊' } },
+  ]
+  const source = { ...T3_LIST, snapshot: { ...T3_LIST.snapshot, rows } }
+  const data = await devMenu.read(devRead([source]), INPUT, undefined)
+  const { entries } = devMenu.draw(data, INPUT)
+  const badge = (id: string) => {
+    const entry = entries.find(row => row.id === 'dev-t3-m1/' + id)
+    assert.equal(entry?.tone, 'approval')
+    return [entry?.glyph, entry?.color]
+  }
+  assert.deepEqual(badge('normal'), ['SO', 'teal'])
+  assert.deepEqual(badge('custom'), ['NS', 'rose'])
+  assert.deepEqual(badge('drawing'), ['SO', 'indigo'])
+  assert.deepEqual(badge('older'), ['SO', 'auto'])
+  assert.deepEqual(badge('emoji'), ['🌊', undefined])
+})
+
 test('the Dev list folds T3 sessions, counts who waits, and offers the row changes', async () => {
   const input = { ...INPUT, expanded: () => true }
   const data = await devMenu.read(devRead([T3_LIST]), input, undefined)

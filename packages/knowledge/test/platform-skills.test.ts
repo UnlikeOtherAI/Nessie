@@ -309,11 +309,11 @@ dbTest('initial provisioning creates unpublished bundles once and preserves edit
   }
 })
 
-// Use short, distinct catalogue names for the benign documents in both approval tests.
-const reviewFixtureSuffix = () => randomUUID().slice(0, 8)
+// A prefix plus a full UUID can trip the high-entropy check on approved skill metadata.
+const approvalFixtureSuffix = () => randomUUID().slice(0, 8)
 
 dbTest('approval publishes a version its check could not decide, and never one with a hazard', async () => {
-  const prisma = new PrismaClient(), actorId = randomUUID(), suffix = reviewFixtureSuffix()
+  const prisma = new PrismaClient(), actorId = randomUUID(), suffix = approvalFixtureSuffix()
   const ids: { skill?: string; category?: string } = {}
   try {
     await prisma.user.create({ data: { id: actorId, email: `${actorId}@skill.test`, displayName: 'Operator',
@@ -377,7 +377,7 @@ dbTest('approval publishes a version its check could not decide, and never one w
 })
 
 dbTest('publication binds complete review evidence; metadata edits and category changes need another check', async () => {
-  const prisma = new PrismaClient(), actorId = randomUUID(), suffix = reviewFixtureSuffix()
+  const prisma = new PrismaClient(), actorId = randomUUID(), suffix = approvalFixtureSuffix()
   let skillId: string | undefined
   const categoryIds: string[] = []
   try {

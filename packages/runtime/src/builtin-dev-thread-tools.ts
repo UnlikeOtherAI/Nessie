@@ -46,10 +46,12 @@ export const DEV_THREAD_TOOLS = [
     + 'sessionId and importRef to select a verified idle import. For an already merged and released writer, '
     + 'add settleOnly:true to request cleanup of that copy without reading private turns. Verify the receipt. '
     + 'If inspection returns an open followUp for a completed move, pass that object instead of settleOnly to '
-    + 'bind the existing copy to its follow-up PR. This requires current launch authority and a fresh review.',
+    + 'bind the existing copy to its follow-up PR. If it includes reopenSettledAt, this also reopens that exact '
+    + 'settlement. Only request this for authorized unfinished work. Requires launch authority and fresh review.',
     { taskId: { type: 'string', format: 'uuid' }, environmentId: { type: 'string', format: 'uuid' }, requestKey,
       refresh: { type: 'boolean' }, sessionId, importRef, settleOnly: { type: 'boolean' },
-      followUp: { type: 'object', properties: { number: { type: 'integer' }, head: { type: 'string' } },
+      followUp: { type: 'object', properties: { number: { type: 'integer' }, head: { type: 'string' },
+        reopenSettledAt: { type: 'string', format: 'date-time' } },
         additionalProperties: false, required: ['number', 'head'] } }, [], false),
   tool('dev_thread_provision', 'Ask the Computer owner about setup',
     'Ask the Computer owner to approve setup for a ticket.',
@@ -73,7 +75,8 @@ export const DEV_THREAD_TOOLS = [
     + 'follows its state, conflicts and comments, and tells the session. The answer has the state on the host right now: '
     + 'head, base, draft and conflicts. Call it again with the current head to check, or to retry after a lost reply. '
     + 'For a single PR that merged before linking, set merged:true with pullRequestUrl and its final head on the '
-    + 'idle ticket writer. This cannot create or merge a PR. If it returns settlementRef, verify that the move is '
+    + 'idle ticket writer. This also covers a move to a settled destination during an unconfirmed send. '
+    + 'This cannot create or merge a PR. If it returns settlementRef, verify that the move is '
     + 'finished with no remaining work before repeating the exact call with that reference for settlement.',
     { sessionId, head: { type: 'string', pattern: '^[0-9a-f]{40}$' }, pullRequestUrl: { type: 'string' },
       merged: { type: 'boolean', enum: [true] }, settlementRef: { type: 'string', format: 'uuid' } },
@@ -133,8 +136,10 @@ export const DEV_THREAD_TOOLS = [
     + 'Use mergedEvidence: true with only sessionId to verify merged PRs, checks and base ancestry directly on the host, '
     + 'even if the original T3 session is offline. Null ancestry is unknown. With imports:true inspect verified destinations, '
     + 'their shareable work and pending questions. Pass importRef to inspect one copy. Check imports and merged '
-    + 'evidence separately. To list all ticket sessions and shared status references pass only references:true '
-    + 'and optional after from the previous page. Other modes require sessionId. Never steer a statusOnly reference.',
+    + 'evidence separately. In a project conversation use dev_t3_readiness with projectId and ticketStatus:true. '
+    + 'In a ticket run, list its sessions and shared status references with references:true '
+    + 'and optional after from the previous page. Other modes require sessionId. Never steer a statusOnly reference. '
+    + 'An archiveOnly row lets the owner check settlement without opening a transcript.',
     { sessionId, references: { type: 'boolean', enum: [true] }, imports: { type: 'boolean' }, importRef, mergedEvidence: { type: 'boolean' },
       before: { type: 'string' }, after: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 100 } },
     [], true),
@@ -145,7 +150,8 @@ export const DEV_THREAD_TOOLS = [
     'Change an exact session of this ticket or work unit. Keep its main writer open through review. '
     + 'Use reference or unreference with sessionId and ticketId to share status with another active ticket '
     + 'under the same assignment rule. Only the owning ticket can manage the session. '
-    + 'Snooze requires snoozedUntil. Use retire only to settle or archive an explicitly superseded writer.',
+    + 'Snooze requires snoozedUntil. Use retire only to settle or archive an explicitly superseded writer. '
+    + 'For archiveOnly, verify its replacement and any holds, then use settle with retire:true and recheck references.',
     { sessionId, workUnitId: { type: 'string', format: 'uuid', description: 'Required when the session is linked to a work unit.' },
       ticketId: { type: 'string', format: 'uuid' },
       action: { type: 'string', enum: ['reference', 'unreference', 'pin', 'unpin', 'snooze', 'unsnooze', 'settle', 'unsettle', 'archive', 'unarchive'] },

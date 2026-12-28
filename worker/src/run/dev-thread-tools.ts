@@ -10,6 +10,7 @@ import { provisionDecision } from './dev-ticket-provision.js'
 import { liveDevThreadStates, devThreadAdmission, interruptPausedDevThreads, lockT3PhysicalThread,
   physicalT3OrganizePolicy, readDevTicketUsage } from '@nessie/executor-manage'
 import { recordTicketMerge } from './dev-ticket-record-merge.js'
+import { recordSettledMove } from './dev-ticket-settled-move.js'
 import { launchTicketThread } from './dev-ticket-launch.js'
 import { configureTicketThread, followThreadConfig } from './dev-ticket-config.js'
 import { followHandedOffSession } from './dev-ticket-handoff.js'
@@ -17,7 +18,7 @@ import { moveTicketThread } from './dev-ticket-move.js'
 import { followSession, sessionMovedOn, withheldTurn } from './dev-ticket-follow.js'
 import { currentWorkspace, currentWriter, endedWriter, readWriter, recordThreadEvidence, strayBranch, unlinkedPull } from './dev-ticket-writer.js'
 import { mergedTicketEvidence, verifyReleasedMerge } from './dev-ticket-merged-evidence.js'
-import { publication, publisher, publishTicket } from './dev-ticket-pull-request.js'
+import { publication, publisher, publishTicket, releasedPublication } from './dev-ticket-pull-request.js'
 import {
   digest, ticketWorkspaces, type TicketWorkspace, type WorkspaceReader,
 } from './dev-ticket-workspace.js'
@@ -39,7 +40,7 @@ const importSelector = { importRef: importRef.optional(), importToken: z.string(
 const completedPull = publication.extend({ pullRequestUrl: z.string().url().max(1024), merged: z.literal(true),
   settlementRef: importRef.optional() })
 const followUp = z.object({ number: z.number().int().positive().max(2147483647),
-  head: z.string().regex(/^[a-f0-9]{40}$/) }).strict()
+  head: z.string().regex(/^[a-f0-9]{40}$/), reopenSettledAt: z.string().datetime().optional() }).strict()
 const relinkArgs = linkArgs.extend({ ...importSelector, settleOnly: z.literal(true).optional(),
   followUp: followUp.optional() })
   .refine(input => !input.followUp || !!input.importRef && !input.settleOnly)
@@ -105,9 +106,9 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
   if ((ended && name === 'dev_thread_publish') || read?.mergedEvidence) {
     if (!writer || !ctx.consumedSources) throw new Error('No ticket writer for this session.')
     const workspace = await currentWorkspace(prisma, writer, link, readRoutes)
-    const request = await publisher(workspace, { maxReadBytes: 2_000_000 })
+    const request = await host(workspace, { maxReadBytes: 2_000_000 })
     const evidence = name === 'dev_thread_publish'
-      ? await verifyReleasedMerge(writer, request, publication.parse(args))
+      ? await verifyReleasedMerge(writer, request, releasedPublication.parse(args))
       : await mergedTicketEvidence(writer, request)
     await revalidate()
     await currentWorkspace(prisma, writer, link, readRoutes)
@@ -125,6 +126,11 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     if (name === 'dev_thread_recover' && relink.success) {
       return relinkImport(ctx, deps, relink.data.importRef ?? relink.data.importToken!,
         relink.data.settleOnly, relink.data.followUp, host)
+    }
+    if (writer.pendingTurn && !ended && !read?.importRef && !read?.importToken) {
+      const origin = await connect(prisma, deps.resolver, auth.organizationId, auth.env.instanceId, auth.triggerId)
+      if (origin.credentialDigest !== link.credentialDigest) throw new Error('The T3 sign-in changed.')
+      return recordSettledMove(ctx, deps, origin.client, null, host)
     }
     return inspectImports(ctx, deps, read?.importRef ?? read?.importToken, host)
   }
@@ -161,13 +167,13 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     if (!(error instanceof DevT3Error) || !await tryFollowHandoff()) throw error
   }
   if (writer && credentialDigest !== link.credentialDigest) throw new Error('The T3 sign-in changed.')
-  const checkAdmission = async (tx: Prisma.TransactionClient) => {
+  const checkAdmission = async (tx: Prisma.TransactionClient, settledMove?: 'origin') => {
     await tx.$queryRaw`SELECT id FROM dev_environments WHERE id = ${auth.env.id}::uuid FOR UPDATE`
     const env = await tx.devEnvironment.findFirstOrThrow({ where: requestScope(auth) })
     const row = await tx.devThreadLink.findUniqueOrThrow({ where: { id: link.id } })
     const active = liveDevThreadStates.some(state => state === row.state)
     const reason = await devThreadAdmission(tx, ctx.executorCommandEncryptionSecret, env, link.taskId,
-      auth.ownerUserId, { id: link.id, active })
+      auth.ownerUserId, { id: link.id, active, settledMove })
     if (reason) throw new Error(reason)
   }
   const admission = () => prisma.$transaction(checkAdmission)
@@ -215,6 +221,12 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     }
     const stray = delivery && strayBranch(writer, page.thread)
     if (stray) throw new Error(stray)
+    if (writer.lastRunId && sessionMovedOn(writer, page.thread) && page.thread.activeRunId === writer.lastRunId
+      && page.recentRuns?.some(run => run.runId === page.thread.latestRunId
+        && run.status === 'queued' && !run.startedAt)) {
+      throw new Error('The writer is still working with a follow-up queued. Wait for the next ticket wake. '
+        + 'Do not retry, recover, interrupt or replace this session.')
+    }
     if (!page.thread.worktreePath || delivery && page.thread.branch !== writer.branch
       || page.thread.providerInstanceId !== writer.intent.provider || page.thread.model !== writer.intent.choice.model
       || sessionMovedOn(writer, page.thread)) {
@@ -245,6 +257,14 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     case 'dev_thread_publish': {
       const merged = completedPull.safeParse(args)
       const input = merged.success ? merged.data : publication.parse(args)
+      if (writer?.pendingTurn && merged.success && !ended && auth.triggerId && ctx.consumedSources
+        && ctx.executorCommandEncryptionSecret && coordinated?.kind !== 'session' && !writer.withdrawnAt) {
+        await prisma.$transaction(tx => checkAdmission(tx, 'origin'))
+        ctx.consumedSources.addHostOutputScope(launchConversationScope(ctx.channel.id))
+        return recordSettledMove(ctx, { db: prisma, writer, link, readRoutes, connect, resolver: mcpSecrets.resolver,
+          route: await currentWriter(prisma, writer, link, readRoutes), triggerId: auth.triggerId,
+          ownerUserId: auth.ownerUserId, encryption: ctx.executorCommandEncryptionSecret }, client, merged.data, host)
+      }
       if (!writer || writer.pendingTurn) throw new Error('Reconcile the original writer first.')
       await admission()
       const page = await confirmWorkspace()

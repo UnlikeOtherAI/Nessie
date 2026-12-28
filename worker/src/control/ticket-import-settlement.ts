@@ -1,5 +1,5 @@
 import { publisher } from '../run/dev-ticket-pull-request.js'
-import { otherWork } from '../run/dev-ticket-linked-pulls.js'
+import { otherWork, verifiedTicketMerge } from '../run/dev-ticket-linked-pulls.js'
 import { lockT3WriterRows } from '@nessie/executor-manage'
 import { devT3Connection, type SecretResolver } from '@nessie/mcp-manage'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
@@ -29,6 +29,29 @@ export async function settleTicketImport(db: PrismaClient, id: string, resolver:
   const chosen = selectImport(await discoverImports(deps), prior?.token ?? writer.intent.importToken)
   if (!chosen || !chosen.source.archived || !chosen.source.settled) return false
   const { thread } = chosen.page
+  if (!prior && thread.settled) {
+    // A person may have finished an exact T3 move before the first sweep.
+    // Never manufacture an attempt or dispatch a second settlement. Require
+    // the recorded PR on the base and no competing follow-up on the branch.
+    if (!chosen.source.movedTo || !idlePage(chosen.page) || !thread.settledAt || !target.head) return false
+    const request = await host(route)
+    const verify = async () => (await verifiedTicketMerge(writer, thread.pullRequests ?? [], request, target.head))
+      .mergeCommit === sha
+    if (!await verify().catch(() => false)) return false
+    return db.$transaction(async tx => {
+      await confirmImport(tx, deps, chosen, 'settledMove')
+      await lockT3WriterRows(tx, [writer])
+      const current = await mergedWriterTarget(tx, writer, link, true)
+      if (current?.sha !== sha || current.triggerId !== triggerId || current.head !== target.head
+        || await tx.devTicketWriter.count({ where: { taskId: writer.taskId, id: { not: id }, releasedAt: null } })
+        || !await verify()) return false
+      const receipt = { token: chosen.token, sha, settledAt: thread.settledAt }
+      return 1 === await tx.$executeRaw`UPDATE dev_ticket_writers
+        SET intent = (intent - 'unsettledImportAt' - 'importCleanup') || jsonb_build_object(
+          'importToken', ${chosen.token}::text, 'importSettlement', ${JSON.stringify(receipt)}::jsonb)
+        WHERE id = ${writer.id}::uuid AND intent = ${JSON.stringify(writer.intent)}::jsonb`
+    }, { timeout: 30_000 })
+  }
   // The assigned agent can select this exact idle copy for settlement without inheriting its private turns.
   const cleanup = writer.intent.importCleanup
   const selected = cleanup?.token === chosen.token && cleanup.sha === sha && writer.intent.importToken === chosen.token

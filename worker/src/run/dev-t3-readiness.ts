@@ -3,8 +3,7 @@ import { readDevAgentCapacity, standaloneT3Repository, verifiedDevEnvironmentMac
   type DevAllowanceObservation } from '@nessie/executor-manage'
 import { devT3Readiness, DevT3Error, DevT3ProjectUnlisted, readDevT3Connection, validateDevT3Selection,
   escapeDevT3Json, safeDevT3Field, type DevT3Readiness } from '@nessie/mcp-manage'
-import { filterReadableRunDerivedIds } from '@nessie/runtime'
-import { projectTaskVisibilityFor, projectTaskVisibilityWhere } from '@nessie/team-admin'
+import { projectTicketStatus, readableProjectTickets } from './dev-project-tickets.js'
 import { DevT3ReadinessInputSchema, redactDetectedSecrets } from '@nessie/schemas'
 import { authorizeDevReadiness, devReadinessEnvironments, stampDevSetupDisclosure } from './dev-thread-authority.js'
 import { approvedT3Projects, ticketWorkspaces, type TicketWorkspace, type WorkspaceReader } from './dev-ticket-workspace.js'
@@ -56,7 +55,7 @@ async function readCatalog(ctx: BuiltinToolRuntimeContext, env: Environment, pro
 
 async function launchHistory(ctx: BuiltinToolRuntimeContext, access: Access, environmentId: string,
   signal: AbortSignal) {
-  const { organizationId, teamId, projectId, member } = access
+  const { organizationId, teamId, projectId } = access
   const { prisma } = ctx
   if (!projectId) return null
   const where = { organizationId, teamId, projectId, environmentId, threadId: { not: null },
@@ -64,22 +63,8 @@ async function launchHistory(ctx: BuiltinToolRuntimeContext, access: Access, env
   const links = await prisma.devThreadLink.groupBy({ by: ['taskId'], where })
   signal.throwIfAborted()
   if (!links.length) return []
-  // Match Dev Work. Only the generic Tasks read adds includePublicProjects.
-  const visibility = await projectTaskVisibilityFor(prisma, member)
-  signal.throwIfAborted()
-  const tasks = await prisma.task.findMany({
-    where: { organizationId, projectId, id: { in: links.map(link => link.taskId) },
-      AND: [projectTaskVisibilityWhere(visibility)] },
-    select: { id: true, runId: true },
-  })
-  signal.throwIfAborted()
-  const readable = await filterReadableRunDerivedIds(prisma, {
-    organizationId, sourceActor: member.actorContext, userId: member.userId,
-    uoaIdentity: member.actorContext.actionContext.uoaIdentity,
-    runIds: tasks.flatMap(task => task.runId ? [task.runId] : []),
-  })
-  signal.throwIfAborted()
-  const taskIds = tasks.filter(task => !task.runId || readable.has(task.runId)).map(task => task.id)
+  const taskIds = (await readableProjectTickets(ctx, access, { id: { in: links.map(link => link.taskId) } }, signal))
+    .map(task => task.id)
   const rows = await prisma.devThreadLink.groupBy({
     by: ['provider', 'model'], where: { ...where, taskId: { in: taskIds } },
     _count: { _all: true }, _max: { startedAt: true },
@@ -200,8 +185,23 @@ export async function runDevT3Readiness(ctx: BuiltinToolRuntimeContext, args: un
   if (ctx.runContext?.run.ticketWorkId || ctx.actorContext.actionContext.ticketWorkId) return unsupported
   const { signal, within, checkRun, timedOut } = discoveryBudget(ctx)
   const input = DevT3ReadinessInputSchema.parse(args)
+  if (input.ticketStatus || input.after) {
+    if (!input.ticketStatus || !input.projectId || input.environmentId || input.t3ProjectId
+      || input.announced || input.selection) {
+      throw new Error('For ticket status use only projectId, ticketStatus:true and the optional after cursor.')
+    }
+  }
   const access = await within(() => authorizeDevReadiness(ctx, signal, input.projectId))
   if (!access) return unsupported
+  if (input.ticketStatus) {
+    const overview = await within(() => projectTicketStatus(ctx, access, input.after, readRoutes, signal))
+    const outputPreview = reportJson(overview)
+    if (outputPreview.length > 28_000 || redactDetectedSecrets(outputPreview) !== outputPreview) {
+      throw new Error('Cannot safely display this T3 report.')
+    }
+    checkRun()
+    return { toolName: 'dev_t3_readiness', inputSummary: '', outputPreview }
+  }
   const encryption = ctx.executorCommandEncryptionSecret
   if (!encryption) throw new Error('T3 discovery requires an encryption key.')
   const environmentId = input.environmentId ?? input.selection?.environmentId

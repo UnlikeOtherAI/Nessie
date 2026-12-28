@@ -55,12 +55,31 @@ Stores opaque ref to encrypted MCP secret sealed by SPKI public key to reviewed 
 
 ## Recovery of PRs after a move
 
-These recovery modes are agent-only operations on existing ticket tools. They use the same Dev session, ticket and PR surfaces. They never publish code, replay a send or grant access to private turns.
+These agent-only checks reuse the ticket, Dev session and PR. Verify the assignment, grants, project,
+repository ID and both Computers. A move receipt can locate a settled destination missing from the open
+list. History alone grants no access. Keep private turns withheld. Stop on a hold, pending work, competing
+writer, incompatible policy or unverified PR. Never replay a send or reuse approval after a head change.
 
-- When a single unrecorded PR merged before the current writer could report it, use `dev_thread_publish({ sessionId, merged: true, pullRequestUrl, head })`. The active ticket run must match the assignment. A personal assignment permits reconciliation of the session that person started on their own ticket. Verify the idle turn, publisher, repository ID, marker, branch, base, final head and merge ancestry. Record evidence only. A withheld turn after a move that overtook a send or a resumed follow-up requires a separate decision, even if the PR was linked before the move. Use the same call with the linked PR and its verified final head, even when the original publication recorded an earlier head. Keep the earlier publication intact. Recheck the final head and merge against the repository before settlement. Later ticket turns follow their own audience and normal settlement rules. Return `settlementRef` without changing the merge record. Bind confirmation to the credential, assignment, grant, moved turn, links, head and merge. The worker verifies the same facts, current open PRs on the branch and outstanding T3 work before settling. A private turn outside this explicit move stays open. Never propagate the transcript audience through this decision.
-- A released writer can be archived but unsettled. The inventory shows its last observed state to the owning ticket. The hourly check flags it if a later writer exists on that assignment. For a retired writer with no publication, use `dev_thread_organize({ sessionId, action: 'settle', retire: true })` only after verifying the replacement and absence of further work. Recheck the grant, turn, queue, branch and linked PRs. Other writers’ PRs can establish that a link closed, never that this writer delivered the change. Confirm settlement by reading T3 again.
-- For a released writer with a settled original and a confirmed T3 move, `dev_thread_read({ sessionId, imports: true })` can report a single open `followUp`. The assigned agent may use `dev_thread_recover({ sessionId, importRef, followUp })` with the observed number and head. Recheck the move, idle destination, grants, exact PR and assignment. Reserve the existing session for that PR and keep the released record as history. No launch, command, review or transfer of transcript access occurs. A stale response requires a new inventory read.
-- A pending question, hold, competing writer, incompatible policy or unverified PR prevents recovery. Never settle an open follow-up or reuse tests, reviews or delivery decisions from an earlier head. A changed repository name is acceptable only when the numeric GitHub identity is unchanged.
+- **Merged PR.** For one missing publication or a linked PR, call
+  `dev_thread_publish({ sessionId, merged: true, pullRequestUrl, head })` with the final head. A personal
+  assignment permits reconciliation only of the assignee’s own session. Verify the idle turn, publisher,
+  repository ID (also after a rename), marker, branch, base and merge ancestry. Keep the earlier head.
+  For a released writer, omit `settlementRef` to read evidence without changing the receipt.
+- **Withheld turn.** Only a confirmed move during a send or a resumed follow-up permits a settlement
+  decision. Read `imports: true` and confirm the exact `settlementRef` through `dev_thread_publish`.
+  Recheck the assignment, credential, grants, links, moved turn, head, merge, open PRs and queues.
+  If the destination already settled, record settlement and withdrawal together. The original send
+  remains unknown. The destination must match the Computer and platform pin. The origin may differ.
+  No free slot is needed. Verify both ends. Defer archiving during holds or queued work.
+- **Open follow-up.** For a released, settled original, inspect `dev_thread_read({ sessionId, imports: true })`.
+  Verify one open PR, its head, the exact move and the idle destination. The assigned agent can reserve
+  the same thread with `dev_thread_recover({ sessionId, importRef, followUp })`. Include the observed
+  `reopenSettledAt` when reopening with organizing access. Preserve history. On a lost reply, reread
+  `references: true` and inspect again. Never reopen twice, interrupt a reopened session or settle open work.
+- **Superseded writer.** The hourly check flags an archived, unsettled predecessor. For a retired writer
+  without a publication, verify its replacement, turn, queue, branch and linked PRs before
+  `dev_thread_organize({ sessionId, action: 'settle', retire: true })`. Verify in T3. A replacement’s PR
+  can prove closure of a link only.
 
 ## Settlement of verified copies
 
@@ -74,6 +93,8 @@ on the server and checks the assignment, turn and access again before acting.
 The sweep checks that fingerprint, merge, grants and idle state again before dispatch. Selection grants no transcript
 access, sends no input and never counts as a settlement receipt. An ordinary read-only pin remains insufficient
 for a private follow-up. A changed turn needs a fresh decision.
+
+An external receipt records a past observation. Check the copy and branch again for later work.
 
 ## Session access and waiting sessions
 
@@ -141,6 +162,10 @@ Verify the outcome in T3 before withdrawing the request. Do not repeat the priva
 These are machine-only extensions to the CTO’s existing ticket tools, Dev session
 status and private approval delivery. They introduce no separate user controls.
 
+- In live project setup, call `dev_t3_readiness` with `projectId`, `ticketStatus: true`, then `after`.
+  Requires readiness, ticket and thread reads. Each page covers eight assignments and up to eight
+  recent writers each under the requester’s own current grants and repository routes. Only board
+  editors see this agent’s skipped starts. No T3 calls, session handles or control.
 - Every writer has one controlling ticket. The agent can page through `dev_thread_read`
   with `references: true` and the returned `after`. This includes readable ended writers and concurrent work units. Each unit
   still requires its own live workflow authority.
@@ -176,6 +201,28 @@ is idle, and current access and ticket controls allow it. A branch match alone c
 The old request key remains closed with delivery unknown. The new turn inherits no audience.
 The assigned agent checks the ticket, PR and permitted evidence before continuing any missing
 work. Never replay the old instruction.
+
+The poll indexes direct children, including completed reviews, from a visible delegation and a
+matching local T3 row. It stores scoped hashes without reading the review. A missing row proves nothing.
+For active writers whose request cursor has advanced, ordinary checks also walk the project's
+T3 directory one page at a time. Each check looks up at most four missing delegation items on
+the parent. Only a recorded project-visible turn can establish the link. This pass leaves the
+request cursor, approval queue and settlement receipts alone. The verified links and next directory
+position commit together. A worker restart resumes at that position. A different parent starts
+at the first page. A completed pass becomes eligible again after an hour.
+If a later turn lacks a project audience, check earlier reviews once the session
+is idle or the turn has completed with only background monitors left. A pending
+request, thread wait or other background work blocks this exception. Monitors
+still prevent a completion wake or settlement. Each review needs its own
+visible delegation. The later turn and any reviews it started stay private.
+
+An early writer may have recorded the launch rule's revision before a wording change.
+For a released, archived writer without a PR, the owning ticket can verify its original
+delivery against the unchanged tool grant and a later authorized writer on the same
+assignment, Computer, repository, project, policy and credential. The inventory marks
+that entry `archiveOnly` and `statusOnly`. This grants no transcript access or control
+over a replacement. Only explicit retirement by settlement is allowed. Nessie rechecks
+the archive, current grant, replacement, holds and live T3 state before it acts.
 
 Before replacing a verified Computer binding, Nessie records the original and destination
 in the same transaction. Later moves keep the earlier parent. The operator import below fills

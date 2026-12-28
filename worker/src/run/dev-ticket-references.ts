@@ -2,6 +2,7 @@ import { DevSessionOrganizeStateSchema } from '@nessie/schemas'
 import { eligible, referenceEdges, supersededSession } from '../control/ticket-session-bindings.js'
 import { z } from 'zod'
 import { ticketWriterFence } from '@nessie/executor-manage'
+import { archiveAuthority } from './dev-ticket-archive.js'
 import { DevThreadDenied, authorizeDevThread, devCapacityTicket, devRunTeam, hasDevTicketLaunchTool } from './dev-thread-authority.js'
 import { endedWriter, readWriter, WriterWithdrawn } from './dev-ticket-writer.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
@@ -44,6 +45,10 @@ export async function ticketReferences(ctx: BuiltinToolRuntimeContext, raw: unkn
   const { after } = list.parse(raw)
   const { prisma, agentId } = ctx
   const work = await devCapacityTicket(ctx)
+  if (!work && ctx.resolvedBuiltinToolIds?.has('dev_t3_readiness')) {
+    throw new Error('Session references require the owning ticket run. For a project status check use '
+      + 'dev_t3_readiness with projectId and ticketStatus:true. An empty board source list does not rule out a ticket repository.')
+  }
   if (!work || !ctx.consumedSources) throw denied()
   const teamId = devRunTeam(ctx)
   const fence = await ticketWriterFence(prisma, work.id)
@@ -72,14 +77,23 @@ export async function ticketReferences(ctx: BuiltinToolRuntimeContext, raw: unkn
       throw error
     })
     if (auth?.workId !== work.id || auth.env.instanceId !== writer.intent.instanceId) continue
-    try { await endedWriter(prisma, writer, link) } catch (error) {
+    let archive: Awaited<ReturnType<typeof archiveAuthority>> | undefined
+    try {
+      if (owns && writer.releasedAt) archive = await archiveAuthority(prisma, writer, link)
+      else await endedWriter(prisma, writer, link)
+    } catch (error) {
       if (error instanceof WriterWithdrawn) continue
       throw error
     }
+    const archiveOnly = archive?.archiveOnly === true
     const observed = owns ? DevSessionOrganizeStateSchema.safeParse(link.organizeState).data : undefined
-    sessions.push({ sessionId: id, ownerTicketId: writer.taskId, statusOnly: !owns, state: link.state,
+    sessions.push({ sessionId: id, ownerTicketId: writer.taskId, statusOnly: !owns || archiveOnly, state: link.state,
       checkedAt: link.lastCheckedAt, released: !!writer.releasedAt,
-      ...(owns ? { referencedBy: refs.filter(r => r.id === id).map(r => r.peer), pendingSend: !!writer.pendingTurn,
+      ...(archiveOnly ? { archiveOnly: true, notice: archive?.awaitingAnswer
+        ? 'Earlier archived session. Await the open answer before requesting settlement.'
+        : 'Archived session. No transcript access. Verify the replacement and any holds before settlement.' } : {}),
+      ...(owns ? { referencedBy: archiveOnly ? [] : refs.filter(r => r.id === id).map(r => r.peer),
+        pendingSend: !!writer.pendingTurn,
         archived: observed?.archived ?? null, settled: observed?.settled ?? null,
         superseded: !!writer.releasedAt && await supersededSession(prisma, id),
         // This is an instruction to check, independent of whether a private copy even exists.

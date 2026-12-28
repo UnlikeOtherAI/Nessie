@@ -6,7 +6,7 @@ import { mergedWriterTarget } from '../control/verified-writer-merge.js'
 import { rememberSessionMove } from '../control/ticket-session-history.js'
 import { goalAllowsTicketWake } from '../control/ticket-work-run.js'
 import { confirmImport, type Candidate, type Discovery } from './dev-ticket-import.js'
-import { idlePage } from './dev-ticket-import-proof.js'
+import { identity, idlePage, pullLinks } from './dev-ticket-import-proof.js'
 import { checkBranch, checkTicketPulls, type FollowUp } from './dev-ticket-linked-pulls.js'
 import { publisher, reconcilePull } from './dev-ticket-pull-request.js'
 import { choiceScope, digest } from './dev-ticket-workspace.js'
@@ -17,6 +17,17 @@ import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 const refused = () => new Error('Check the ticket, PR and T3 import again before resuming. Do not start a copy.')
 
+// A confirmed external settlement is historical evidence. A lost reply to
+// "unsettle" can leave the same turn open with that receipt still recorded.
+// A fresh observation can resume it without dispatching another T3 action.
+export function canResumeImport(intent: LaunchIntent, token: string,
+  thread: Candidate['page']['thread']) {
+  if (intent.importAttempt || intent.importSuccessor) return false
+  const receipt = intent.importSettlement
+  return !receipt || (!!receipt.settledAt && receipt.token === token && intent.importToken === token
+    && (!thread.settled || thread.settledAt === receipt.settledAt))
+}
+
 // A released row and its merge receipt are immutable history. This operation only
 // claims an already running line of work. It never starts a session, sends text,
 // opens a PR, imports conversation permissions or copies a prior approval.
@@ -25,11 +36,14 @@ export async function resumeFollowUp(ctx: BuiltinToolRuntimeContext, deps: Disco
   const { writer, db, encryption, link, triggerId } = deps
   const { thread } = c.page
   const { env, source, route } = c
+  const reopen = selected.reopenSettledAt
   if (writer.workUnitId || !writer.releasedAt || !writer.withdrawnAt || !writer.prNumber || !writer.prHead
-    || writer.pendingTurn || writer.publication || writer.intent.importAttempt || writer.intent.importSettlement
-    || writer.intent.importSuccessor || link.role !== 'implementer' || !triggerId || !source.settled || !source.archived
+    || writer.pendingTurn || writer.publication || !canResumeImport(writer.intent, c.token, thread)
+    || link.role !== 'implementer' || !triggerId || !source.settled || !source.archived
     || source.snoozed || source.movedTo?.environmentId !== env.remoteEnvironmentId
-    || source.movedTo.threadId !== thread.threadId || !idlePage(c.page) || thread.settled
+    || source.movedTo.threadId !== thread.threadId || !idlePage(c.page)
+    || thread.settled !== !!reopen || (reopen && (thread.settledAt !== reopen
+      || !ctx.resolvedBuiltinToolIds?.has('dev_thread_organize')))
     || !thread.latestRunId || !thread.worktreePath || route.isolation !== 'stock') throw refused()
   const { taskId, workId, projectId, teamId, organizationId, agentId } = writer
   const latest = thread.latestRunId
@@ -43,6 +57,7 @@ export async function resumeFollowUp(ctx: BuiltinToolRuntimeContext, deps: Disco
   const url = writerPullRequestUrl(next)
   const result = await reconcilePull(next, route, { sessionId: writer.id, head: selected.head, pullRequestUrl: url },
     request, async () => false)
+  if (reopen) await c.client.prepareOrganize({ action: 'unsettle' })
   await reauthorize()
   return db.$transaction(async tx => {
     await lockT3PhysicalThread(tx, thread.threadId)
@@ -57,11 +72,13 @@ export async function resumeFollowUp(ctx: BuiltinToolRuntimeContext, deps: Disco
     const receipt = deliveryReceipt.parse(work?.deliveryReceipt ?? {})
     if (!work || !goalAllowsTicketWake(workId, work.status, work.goalMetadata) || receipt.hold
       || receipt.merge || receipt.deliveryPolicy || receipt.consent || receipt.approval
-      || !await tx.run.count({ where: { id: ctx.run.id, status: 'running', agentId, ticketWorkId: workId, triggerId } })
+      || !await tx.run.count({ where: { id: ctx.run.id, status: 'running', cancelRequestedAt: null,
+        agentId, ticketWorkId: workId, triggerId } })
       || (await mergedWriterTarget(tx, writer, link, true))?.triggerId !== triggerId) throw refused()
     const destination = await tx.devEnvironment.findFirstOrThrow({ where: { ...env, organizationId, teamId } })
     if (await devThreadAdmission(tx, encryption, destination, taskId, deps.ownerUserId)) throw refused()
-    await confirmImport(tx, deps, c, true)
+    if (reopen) await checkBranch(writer, request, liveName, selected)
+    await confirmImport(tx, deps, c, reopen ? 'settledMove' : true)
     const id = randomUUID()
     const requestKey = randomUUID()
     const configured = { instanceId: thread.providerInstanceId, model: thread.model, options: [] }
@@ -104,7 +121,23 @@ export async function resumeFollowUp(ctx: BuiltinToolRuntimeContext, deps: Disco
     const successor = await readWriter(tx, id)
     if (!successor) throw refused()
     await currentWriter(tx, successor, fresh, deps.readRoutes, true)
+    if (reopen) {
+      // Only an explicit decision on the exact settlement can change the T3 label.
+      // Hold both reservations until read-back. If a reply or commit is lost, the
+      // next inspection sees an ordinary idle thread, never another launch or send.
+      const read = async () => {
+        const page = await c.client.read(thread.threadId, { limit: 1 }, 50, 4000)
+        if (identity(page.thread) !== identity(thread) || pullLinks(page.thread) !== pullLinks(thread)
+          || !idlePage(page)) throw refused()
+        return page.thread
+      }
+      const before = await read()
+      if (!before.settled || before.settledAt !== reopen) throw refused()
+      await c.client.organizeThread(thread.threadId, { action: 'unsettle' }).catch(() => undefined)
+      if ((await read()).settled) throw refused()
+    }
     return { sessionId: id, environmentId: env.id, resumed: true, launched: false, pullRequestUrl: url,
-      head: result.head, reviewCarried: false, notice: 'Check the new head. Private turns remain withheld.' }
+      head: result.head, reviewCarried: false, ...(reopen ? { reopened: true } : {}),
+      notice: 'Check the new head. Private turns remain withheld.' }
   }, { timeout: 30_000 })
 }

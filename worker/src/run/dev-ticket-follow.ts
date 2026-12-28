@@ -8,7 +8,9 @@ import { readWriter, threadEvidence, type TicketWriter } from './dev-ticket-writ
 
 type Page = Awaited<ReturnType<DevT3Client['read']>>
 type Turn = { receipt: Prisma.JsonValue }
-const receipt = z.object({ audience: z.unknown(), continued: z.boolean().optional() })
+const receipt = z.object({
+  audience: z.unknown().optional(), continued: z.boolean().optional(), repositoryFeedback: z.literal(true).optional(),
+})
 /** How far back the start of the later turns is looked for. */
 const TAIL = 1000
 
@@ -86,7 +88,12 @@ export async function withheldTurn(db: Prisma.TransactionClient, writer: TicketW
   if (!writer.lastRunId) return null
   const turns = await db.devTicketTurn.findMany({ where: { writerId: writer.id, runId: writer.lastRunId },
     select: { receipt: true } })
-  return turns.some(turn => receipt.safeParse(turn.receipt).data?.continued) && !projectAudience(turns, link.projectId)
+  if (projectAudience(turns, link.projectId)) return null
+  if (turns.some(turn => receipt.safeParse(turn.receipt).data?.repositoryFeedback)) {
+    return 'Nessie delivered a PR update. Its reply is unavailable to this ticket. '
+      + 'Check the PR and current tests. Do not retry the notice or request private messages.'
+  }
+  return turns.some(turn => receipt.safeParse(turn.receipt).data?.continued)
     ? 'Somebody wrote to this session in T3 Code. Nessie does not show the turn that followed. '
       + 'Verify the ticket against the published PR and checks. Never ask the writer to repeat private messages.'
     : null

@@ -23,9 +23,10 @@ export const pullLinks = (t: Header) => digest((t.pullRequests ?? []).map(p => [
 export const pendingRun = (page: Page) => !!page.recentRuns?.some(r =>
   ['preparing', 'queued', 'starting', 'running', 'waiting'].includes(r.status)
   || r.runId === page.thread.latestRunId && !r.startedAt)
-export const idlePage = (page: Page) => !pendingRun(page) && idle(page.thread)
+export const idlePage = (page: Page) => !page.thread.archived && inactivePage(page)
+export const inactivePage = (page: Page) => !pendingRun(page) && idle(page.thread)
 const idle = (t: Header) => t.activeRunId === null && !t3TurnBusy(t) && !t.readOnly
-  && !t.archived && !t.movedTo && !t.snoozed
+  && !t.movedTo && !t.snoozed
   && !!t.latestRunId && !!t.worktreePath && !t.parentThreadId && ['idle', 'completed'].includes(t.status)
 
 const receipt = z.object({ audience: z.unknown(), launch: z.boolean().optional(), mode: z.string().optional(),
