@@ -13,6 +13,11 @@ import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 const denied = () => new Error('Recheck the confirmed T3 move, settled destination and merged PR. Do not resend.')
 
+// A missing run list cannot rule out a queued turn. Require the recorded
+// latest run as well as the idle header before reporting either end idle.
+const observedRun = (page: Page) => page.thread.activeRunId === null
+  && page.recentRuns?.some(run => run.runId === page.thread.latestRunId && run.startedAt)
+
 // The send was overtaken by a move. T3 already settled the destination before
 // Nessie could follow it. Only the ticket agent can confirm the original's
 // retirement. Preserve delivery as unknown and never reopen or send to either end.
@@ -35,9 +40,21 @@ export async function recordSettledMove(ctx: BuiltinToolRuntimeContext, deps: Di
   const checkSource = (current: Page) => {
     const t = current.thread
     if (identity(t) !== identity(source) || pullLinks(t) !== pullLinks(source)
-      || t.readOnly || t.parentThreadId || t.snoozed || t.activeRunId || t3TurnBusy(t) || pendingRun(current)
+      || t.readOnly || t.parentThreadId || t.snoozed || !observedRun(current) || t3TurnBusy(t) || pendingRun(current)
       || t.latestRunId !== writer.lastRunId || t.archived !== source.archived
       || !['idle', 'completed'].includes(t.status)) throw denied()
+  }
+  const checkDestination = (latest: Page) => {
+    if (!observedRun(latest) || !idlePage(latest) || !latest.thread.settled
+      || latest.thread.settledAt !== page.thread.settledAt
+      || identity(latest.thread) !== identity(page.thread) || pullLinks(latest.thread) !== pullLinks(page.thread)) {
+      throw denied()
+    }
+  }
+  const checkBeforeSettlement = async () => {
+    const last = await readOrigin()
+    checkSource(last)
+    if (last.thread.settled !== source.settled || last.thread.settledAt !== source.settledAt) throw denied()
   }
   checkSource(origin)
   const authorize = async () => {
@@ -51,13 +68,20 @@ export async function recordSettledMove(ctx: BuiltinToolRuntimeContext, deps: Di
   const links = [...source.pullRequests ?? [], ...page.thread.pullRequests ?? []]
   if (!page.thread.pullRequests?.length) throw denied()
   const request = await host(c.route)
-  if (!input) {
-    const found = await findTicketMerge(writer, links, request)
-    await confirmImport(db, deps, c, false)
+  // Refresh both ends after the forge checks. Report only the facts needed
+  // for the ticket agent's decision. A preview never accepts the pending send.
+  const activity = async () => {
+    checkDestination(await confirmImport(db, deps, c, false))
+    await checkBeforeSettlement()
     await authorize()
     if (await canRecordMerge(db, writer) !== triggerId) throw denied()
-    return { sessionId: writer.id, candidates: [], incomplete: false, pendingSend: true,
-      destinationSettled: true, merged: true, head: found.snapshot.head,
+    return { originalIdle: true, originalSettled: source.settled, destinationIdle: true, destinationSettled: true,
+      openBranchPullRequests: 0, pendingSend: true, delivery: 'unknown' } as const
+  }
+  if (!input) {
+    const found = await findTicketMerge(writer, links, request)
+    return { sessionId: writer.id, candidates: [], incomplete: false, ...await activity(),
+      merged: true, head: found.snapshot.head,
       pullRequestUrl: writerPullRequestUrl({ ...writer, prNumber: found.number }),
       notice: 'The move overtook an unconfirmed send. Verify the merged work. Use dev_thread_publish with '
         + 'sessionId, merged:true, pullRequestUrl and head. Do not resend or replace the writer.' }
@@ -73,11 +97,12 @@ export async function recordSettledMove(ctx: BuiltinToolRuntimeContext, deps: Di
     source.settled, source.settledAt ?? null, pullLinks(source), pullLinks(page.thread),
     number, input.head, mergeCommit])
   const settlementRef = importReference(decision)
-  await authorize()
   if (!input.settlementRef) return { sessionId: writer.id, number, head: input.head, mergeCommit, settlementRef,
-    state: 'merged', recorded: false, published: false, reviewCarried: false,
-    notice: 'T3 already settled the destination. Verify the work, original and PR. If nothing remains in the '
-      + 'original, repeat with this settlementRef to confirm its settlement. The unconfirmed send stays unknown.' }
+    state: 'merged', recorded: false, published: false, reviewCarried: false, ...await activity(),
+    notice: 'T3 reports no active or queued turn, request, wait or background work on either end. '
+      + 'The destination is settled. No PR is open on the branch. Check the merge against the ticket and any holds. '
+      + 'If no session work remains, repeat with this settlementRef. Delivery stays unknown. Never resend.' }
+  await authorize()
   if (input.settlementRef !== settlementRef) throw denied()
   if (!source.settled) await client.prepareOrganize({ action: 'settle' })
   await rebindTicketSession(db, writer, link, readRoutes, encryption, ownerUserId, {
@@ -97,23 +122,15 @@ export async function recordSettledMove(ctx: BuiltinToolRuntimeContext, deps: Di
       // All local checks and writes share the rebind transaction. Neither
       // destination nor origin can become an unreserved second writer.
       await storeVerifiedMerge(tx, current, url, verified)
-      const checkDestination = async () => {
-        const latest = await c.client.read(page.thread.threadId, { limit: 1 }, 50, 4000)
-        if (!idlePage(latest) || !latest.thread.settled || latest.thread.settledAt !== page.thread.settledAt
-          || identity(latest.thread) !== identity(page.thread) || pullLinks(latest.thread) !== pullLinks(page.thread)) {
-          throw denied()
-        }
-      }
-      await checkDestination()
-      const last = await readOrigin()
-      checkSource(last)
-      if (last.thread.settled !== source.settled || last.thread.settledAt !== source.settledAt
-        || await canRecordMerge(tx, current) !== triggerId) throw denied()
+      const readDestination = () => c.client.read(page.thread.threadId, { limit: 1 }, 50, 4000)
+      checkDestination(await readDestination())
+      await checkBeforeSettlement()
+      if (await canRecordMerge(tx, current) !== triggerId) throw denied()
       if (!source.settled) await client.organizeThread(threadId, { action: 'settle' }).catch(() => undefined)
       const observed = await readOrigin()
       checkSource(observed)
       if (!observed.thread.settled) throw denied()
-      await checkDestination()
+      checkDestination(await readDestination())
       const saved = await tx.devTicketTurn.updateMany({ where: { writerId: writer.id, requestKey: pendingTurn,
         runId: 'superseded:' + pendingTurn }, data: { receipt: { supersededByMove: true, delivery: 'unknown',
           originalSettled: true, decision, observedAt: new Date().toISOString() } } })

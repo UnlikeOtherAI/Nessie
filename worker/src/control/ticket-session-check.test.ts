@@ -31,7 +31,10 @@ test('flag active review work and waiting sessions, ignoring stale reports from 
 test('distinguish a lost send, an uncertain move, a human decision and an overdue writer', () => {
   const live = { ...merged, released: false, state: 'idle', merged: false }
   assert.equal(sessionCheckNote(live), '')
-  assert.match(sessionCheckNote({ ...live, pendingSend: true, stale: true }), /no acceptance receipt/)
+  const pending = sessionCheckNote({ ...live, pendingSend: true, stale: true })
+  assert.match(pending, /no acceptance receipt/)
+  assert.match(pending, /originalIdle, destinationIdle and openBranchPullRequests/)
+  assert.match(pending, /Delivery stays unknown. Do not resend/)
   assert.match(sessionCheckNote({ ...live, watched: true }), /destination/)
   assert.match(sessionCheckNote({ ...live, protectedRequest: true }), /privateCardDelivered/)
   assert.match(sessionCheckNote({ ...live, stale: true, overdue: true }), /connectivity/)

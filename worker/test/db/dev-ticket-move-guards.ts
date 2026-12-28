@@ -10,6 +10,36 @@ import type { seedTicketWork, ticketWorkToolContext } from './ticket-work-fixtur
 type Context = ReturnType<typeof ticketWorkToolContext>
 type Seed = Awaited<ReturnType<typeof seedTicketWork>>
 
+// The ticket agent gets activity evidence even when it cannot read a private
+// turn. Exercise both previews and a request arriving during the forge read.
+export async function checkIdleMoveEvidence(source: MockThread, destination: MockThread, head: string,
+  inspect: () => Promise<object>, claim: () => Promise<object>, onBranch: (fn?: () => void) => void) {
+  for (const preview of [inspect, claim]) {
+    source.omitRuns = true
+    await assert.rejects(preview())
+    source.omitRuns = false
+    destination.omitRuns = true
+    await assert.rejects(preview())
+    destination.omitRuns = false
+    onBranch(() => { destination.background = true })
+    await assert.rejects(preview())
+    assert.equal(destination.background, true)
+    destination.background = false
+    onBranch(() => { source.queued = true })
+    await assert.rejects(preview())
+    assert.equal(source.queued, true)
+    source.queued = false
+    onBranch()
+    const value = await preview()
+    const facts = { head, originalIdle: true, originalSettled: false, destinationIdle: true, destinationSettled: true,
+      openBranchPullRequests: 0, delivery: 'unknown', pendingSend: true }
+    for (const [key, expected] of Object.entries(facts)) assert.equal(Reflect.get(value, key), expected, key)
+    assert.doesNotMatch(JSON.stringify(value), /withheld message|private|worktreePath|latestRunId|pendingTurn/)
+    if (preview === inspect) assert.ok(!('settlementRef' in value))
+    else assert.ok('settlementRef' in value && typeof value.settlementRef === 'string')
+  }
+}
+
 export async function checkPausedMove(db: Context['prisma'], workId: string, sessionId: string,
   reconcile: () => Promise<unknown>, expected: string) {
   await withPausedGoal(db, workId, async () => {

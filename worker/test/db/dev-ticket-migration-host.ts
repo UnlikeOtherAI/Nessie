@@ -3,6 +3,7 @@ import { DevT3Client } from '@nessie/mcp-manage'
 type ProviderSpec = { instanceId: string; driver: string; models: { id: string; efforts?: string[] }[] }
 export type MockThread = {
   queued?: boolean
+  omitRuns?: boolean
   pullRequests?: { url: string; state: string | null }[]
   pending?: number
   background?: boolean
@@ -93,7 +94,7 @@ export function createMockHost(spec: {
           branch: t.branch, worktreePath: t.worktreePath, latestRunId: t.latestRunId, activeRunId: t.activeRunId,
           providerInstanceId: t.providerInstanceId, model: t.model, updatedAt: at,
           link: `t3-thread://v2/env/${t.threadId}` },
-        recentRuns: (t.queued ? [...runIds, 'future'] : runIds).map(runId => ({
+        recentRuns: t.omitRuns ? undefined : (t.queued ? [...runIds, 'future'] : runIds).map(runId => ({
           runId, startedAt: runId === 'future' ? null : at,
           status: runId === 'future' ? 'queued' : t.activeRunId === runId ? 'running' : 'completed',
           providerInstanceId: t.providerInstanceId, model: t.model })),
