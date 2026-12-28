@@ -6,6 +6,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkPendingPreferences } from './pending.mjs'
 
 const output = process.env.NESSIE_DEV_MODEL_PREFS_ARTIFACTS_DIR
   ? resolve(process.env.NESSIE_DEV_MODEL_PREFS_ARTIFACTS_DIR)
@@ -63,6 +64,7 @@ try {
     await retry.click()
     await failure.waitFor({ state: 'detached' })
     assert.equal(await page.evaluate(() => window.preferenceReads.count), 4)
+    await checkPendingPreferences(page, ADMIN_URL)
 
     for (const item of STATES) {
       if (item.widths && !item.widths.includes(width)) continue

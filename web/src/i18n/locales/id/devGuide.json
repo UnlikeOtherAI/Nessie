@@ -263,7 +263,7 @@
   },
   "modelPreferences": {
     "title": "Pilih model dan tingkat upaya yang diutamakan agen",
-    "intro": "Buka <strong>Dev → Preferensi model</strong> — atau tekan <strong>Preferensi model</strong> di bagian atas <strong>Pekerjaan</strong> atau <strong>Mesin</strong> — untuk menentukan model dan tingkat upaya yang dipilih agen pengkodean tim Anda. Perubahan disimpan otomatis. Jika preferensi gagal dimuat, pilih Coba lagi untuk memintanya kembali.",
+    "intro": "Buka <strong>Dev → Preferensi model</strong> — atau tekan <strong>Preferensi model</strong> di bagian atas <strong>Pekerjaan</strong> atau <strong>Mesin</strong> — untuk menentukan model dan tingkat upaya yang dipilih agen pengkodean tim Anda. Perubahan disimpan otomatis. Jika preferensi gagal dimuat, pilih Coba lagi untuk memintanya kembali. Di web, Anda dapat mengurungkan penghapusan baris saat perubahan sedang disimpan. Jika penyimpanan gagal, Coba lagi mengirim perubahan terbaru Anda.",
     "steps": [
       "Periksa <strong>Model tersedia</strong> di bagian atas untuk melihat model dan tingkat upaya persis yang dilaporkan komputer terhubung dan host inferensi lokal.",
       "Urutkan tabel <strong>Prioritas</strong> dengan menyeret baris atau memakai tombol naik/turun. Jika dua baris sama cocoknya, baris lebih atas menang.",

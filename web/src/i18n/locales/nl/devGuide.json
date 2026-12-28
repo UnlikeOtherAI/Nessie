@@ -263,7 +263,7 @@
   },
   "modelPreferences": {
     "title": "Voorkeursmodellen en inspanningsniveaus voor agenten instellen",
-    "intro": "Open <strong>Dev → Modelvoorkeuren</strong> — of klik bovenaan op <strong>Werk</strong> of <strong>Machines</strong> op <strong>Modelvoorkeuren</strong> — om te kiezen welk model en inspanningsniveau de ontwikkelagenten van je team gebruiken. Wijzigingen worden automatisch opgeslagen. Als de voorkeuren niet worden geladen, kies je Opnieuw proberen om ze nogmaals op te vragen.",
+    "intro": "Open <strong>Dev → Modelvoorkeuren</strong> — of klik bovenaan op <strong>Werk</strong> of <strong>Machines</strong> op <strong>Modelvoorkeuren</strong> — om te kiezen welk model en inspanningsniveau de ontwikkelagenten van je team gebruiken. Wijzigingen worden automatisch opgeslagen. Als de voorkeuren niet worden geladen, kies je Opnieuw proberen om ze nogmaals op te vragen. Op het web kun je het verwijderen van een rij al tijdens het opslaan ongedaan maken. Als het opslaan mislukt, verstuur je met Opnieuw proberen je laatste wijzigingen.",
     "steps": [
       "Bekijk bovenaan <strong>Beschikbare modellen</strong> voor de modellen en exacte inspanningsniveaus die verbonden computers en lokale hosts melden.",
       "Orden de tabel <strong>Prioriteit</strong> door rijen te slepen of met de knoppen omhoog/omlaag. Bij gelijke geschiktheid wint de bovenste rij.",

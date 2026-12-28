@@ -10,19 +10,47 @@ import {
 } from '@nessie/schemas/dev-model-preferences'
 
 import {
+  acceptLocalAutosave,
   buildPendingConflictOn409,
   createSerializedWriteQueue,
   extractConflictView,
+  mergeAutosavePatches,
   mergeServerRowsWithDrafts,
   prepareQueuedAutosavePatch,
   rebaseDevModelRows,
 } from '../src/components/features/dev/model-preferences/devModelPreferencesConflict'
-import { selectCatalogForCompiler } from '../src/components/features/dev/model-preferences/devModelPreferencesRowOps'
+import {
+  selectCatalogForCompiler,
+  type DevModelPreferencesPatch,
+} from '../src/components/features/dev/model-preferences/devModelPreferencesRowOps'
 import {
   formatResetDefaultsToolResult,
   validateAddRowToolInput,
   validateUpdateRowToolInput,
 } from '../src/components/features/dev/model-preferences/useDevModelPreferencesPageTools'
+
+test('a local acknowledgement preserves an immediate reversal, but a different revision still rebases', () => {
+  const rows = createDefaultDevModelRows().slice(0, 3)
+  const moved = [rows[1]!, rows[0]!, rows[2]!]
+  const undo = { patch: { rows }, baseRevision: 4, baseRows: rows }
+  acceptLocalAutosave(undo, 4, { revision: 5, rows: moved })
+  assert.deepEqual(prepareQueuedAutosavePatch(undo, 5, moved)?.patch.rows, rows)
+
+  // Another writer changed a note before the reversal could be sent.
+  const newer = moved.map((row, index) => index === 0 ? { ...row, notes: 'Team edit' } : row)
+  acceptLocalAutosave(undo, 3, { revision: 6, rows: newer })
+  const rebased = prepareQueuedAutosavePatch(undo, 6, newer)?.patch.rows
+  assert.deepEqual(rebased?.map(row => row.id), rows.map(row => row.id))
+  assert.equal(rebased?.[1]?.notes, 'Team edit')
+})
+
+test('a queued reset and the table that undoes it cannot both reach the API', () => {
+  const reset = { resetToDefaults: { removeCustomRows: true } }
+  const table = { rows: createDefaultDevModelRows().slice(0, 2) }
+  const notice = { dismissUpgradeNotice: true }
+  assert.deepEqual(mergeAutosavePatches<DevModelPreferencesPatch>({ ...reset, ...notice }, table), { ...table, ...notice })
+  assert.deepEqual(mergeAutosavePatches<DevModelPreferencesPatch>({ ...table, ...notice }, reset), { ...reset, ...notice })
+})
 
 test('extractConflictView reads current preferences from standard ApiClientError details envelope (409)', () => {
   const rows = createDefaultDevModelRows()

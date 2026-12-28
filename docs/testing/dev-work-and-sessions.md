@@ -91,6 +91,16 @@ the T3 transport is simulated in the database tests.
   the previous rows and Retry repeats the GET. Compare with the successful
   `?state=nocomputers` response. Verify the first-read retry in iOS and Android
   Dev → Model preferences with a stubbed request.
+- Web Model preferences uses a queue for automatic saves. The native editors
+  have an explicit Save action. Run `checkPendingPreferences(page, origin)`
+  from `admin/e2e/dev-model-preferences/pending.mjs` at 390 and 1280 pixels.
+  The `?state=write` fixture holds the first PUT. Move row 1 down and back,
+  delete row 2 and undo, then reset and undo, each on a fresh page. Release
+  the request and check that the next PUT restores the exact initial rows
+  in priority order at the newly accepted revision. With `&fail=save`, edit
+  two notes while the first save is held. Refuse it and check that Retry
+  sends both edits once against the unchanged revision. Keep the concurrent
+  edit and conflict checks in `admin/test/dev-model-preferences-state.test.ts`.
 - Machines and monitor checks: [Dev machines and monitor](../testing/dev-computers.md).
 - The phone apps: [native Dev](../testing/dev-native.md) (`node mobile/test/dev-native/run.mjs`,
   `admin/test/native-dev-routes.test.ts`, the Android model and route tests, and the installed journey

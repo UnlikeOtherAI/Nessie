@@ -263,7 +263,7 @@
   },
   "modelPreferences": {
     "title": "Elige los modelos y niveles de esfuerzo preferidos",
-    "intro": "Abre <strong>Dev → Preferencias de modelos</strong> — o pulsa <strong>Preferencias de modelos</strong> en la parte superior de <strong>Trabajo</strong> o <strong>Máquinas</strong> — para indicar qué modelo eligen los agentes de desarrollo de tu equipo para cada tarea y con qué esfuerzo. Los cambios se guardan automáticamente. Si las preferencias no se cargan, elige Reintentar para volver a solicitarlas.",
+    "intro": "Abre <strong>Dev → Preferencias de modelos</strong> — o pulsa <strong>Preferencias de modelos</strong> en la parte superior de <strong>Trabajo</strong> o <strong>Máquinas</strong> — para indicar qué modelo eligen los agentes de desarrollo de tu equipo para cada tarea y con qué esfuerzo. Los cambios se guardan automáticamente. Si las preferencias no se cargan, elige Reintentar para volver a solicitarlas. En la web puedes deshacer la eliminación de una fila mientras se guarda el cambio. Si falla el guardado, Reintentar envía tus cambios más recientes.",
     "steps": [
       "Revisa <strong>Modelos disponibles</strong> arriba para ver los modelos que informan tus ordenadores conectados y servidores locales, junto con sus niveles exactos de esfuerzo.",
       "Ordena la tabla <strong>Prioridad</strong> arrastrando filas o usando los botones de subir y bajar. Si dos filas encajan igual de bien, gana la superior.",
