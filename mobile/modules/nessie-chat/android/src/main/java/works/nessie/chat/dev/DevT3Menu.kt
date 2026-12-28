@@ -15,7 +15,7 @@ import works.nessie.ui.*
 /** The Work list and the menu use T3's two lines: status or time beside the title, machine and PRs below. */
 @Composable
 internal fun DevT3ThreadLabel(
-    title: String, project: String, glyph: String, computer: String, provider: String, time: String,
+    title: String, project: String, glyph: String, projectColor: String?, computer: String, provider: String, time: String,
     status: String, phase: String, pulls: String, pinned: String, emphasized: Boolean,
 ) {
     Row(Modifier.fillMaxWidth().padding(vertical = NessieSpace.s8),
@@ -24,10 +24,13 @@ internal fun DevT3ThreadLabel(
             NessieAvatar(project, icon = NessieIconName.Folder.takeIf { project.isEmpty() },
                 size = NessieAvatarSize.Sm, shape = NessieAvatarShape.Tile)
         } else {
+            val palette = NessieTheme.palette
+            val ink = projectColor?.let { devT3ProjectInk(it, project, palette.isDark) }
+            val background = ink?.copy(alpha = NessieOpacity.tint) ?: palette.surfaceRaised
             Box(Modifier.size(NessieSize.avatarSm)
-                .background(NessieTheme.palette.surfaceRaised, RoundedCornerShape(NessieRadius.sm))
+                .background(background, RoundedCornerShape(NessieRadius.sm))
                 .semantics { contentDescription = project }, contentAlignment = Alignment.Center) {
-                NessieText(glyph, role = NessieTextRole.CaptionStrong, maxLines = 1)
+                NessieText(glyph, role = NessieTextRole.CaptionStrong, tint = ink ?: palette.ink, maxLines = 1)
             }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NessieSpace.s4)) {
@@ -91,7 +94,8 @@ internal fun DevT3MenuRow(
         Row(Modifier.fillMaxWidth().padding(horizontal = NessieSpace.s12),
             verticalAlignment = Alignment.CenterVertically) {
             NessiePressable({ choose(primary.id, "") }, Modifier.weight(1f), isSelected = selected, label = spoken) {
-                DevT3ThreadLabel(title, part("folder"), entry.text("glyph"), hint, part("bot"), part("clock"),
+                DevT3ThreadLabel(title, part("folder"), entry.text("glyph"), entry.text("color").ifEmpty { null },
+                    hint, part("bot"), part("clock"),
                     state, entry.text("tone"), info.firstOrNull { it.text("icon") == "merge" }?.text("text").orEmpty(),
                     part("pin"), selected || entry.optBoolean("emphasized"))
             }
