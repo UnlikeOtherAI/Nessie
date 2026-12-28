@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
+import test, { type TestContext } from 'node:test'
+import { setImmediate } from 'node:timers/promises'
 import type { PageDraftEvent } from '@nessie/schemas'
 import { createPageDraftRecorder } from './page-draft.js'
 
@@ -32,7 +33,8 @@ test('what a refused call wrote is kept for the page and the revision it was wri
 })
 
 /** A run whose drafts are admitted everywhere, and what everybody with the page open is told. */
-const watched = () => {
+const watched = (t: TestContext) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   const events: PageDraftEvent[] = []
   const opened: string[] = []
   const drafts = createPageDraftRecorder({
@@ -54,7 +56,10 @@ const watched = () => {
     drafts.beginInvocation(id)
     for (const text of parts) {
       drafts.handleToolCallDelta({ id, index: 0, invocationId: id, text, toolName: 'wireframe_package_edit' })
-      await new Promise((resolve) => { setTimeout(resolve, 80) })
+      // Opening the draft is asynchronous. Let it schedule the frame before advancing the clock.
+      await setImmediate()
+      t.mock.timers.tick(80)
+      await setImmediate()
     }
     return id
   }
@@ -63,8 +68,8 @@ const watched = () => {
 }
 const PAGE = '"files":"=== content/pages/home.yaml\\nid: home\\n'
 
-test('what a refused call drew stays until its correction is drawn, and goes with a run that brings none', async () => {
-  const { drafts, events, kinds, write } = watched()
+test('what a refused call drew stays until its correction is drawn, and goes with a run that brings none', async (t) => {
+  const { drafts, events, kinds, write } = watched(t)
   const first = await write(`{"pageId":"p1",${PAGE}`)
   drafts.settle(first)
   await write()
@@ -78,8 +83,8 @@ test('what a refused call drew stays until its correction is drawn, and goes wit
   assert.equal(events.at(-1)!.draftId, events[2]!.draftId)
 })
 
-test('two refused calls still being opened end with the run', async () => {
-  const { drafts, kinds } = watched()
+test('two refused calls still being opened end with the run', async (t) => {
+  const { drafts, kinds } = watched(t)
   drafts.beginInvocation('both')
   for (const index of [0, 1]) {
     const id = `call-${index}`
@@ -87,20 +92,20 @@ test('two refused calls still being opened end with the run', async () => {
       toolName: 'wireframe_package_edit' })
     drafts.settle(id)
   }
-  await new Promise((resolve) => { setTimeout(resolve, 20) })
+  await setImmediate()
   await drafts.close()
   assert.deepEqual(kinds().filter((kind) => kind !== 'splice').sort(), ['end null', 'end null', 'start', 'start'])
 })
 
-test('a correction saved without being drawn takes the refused drawing with it', async () => {
-  const { drafts, kinds, write } = watched()
+test('a correction saved without being drawn takes the refused drawing with it', async (t) => {
+  const { drafts, kinds, write } = watched(t)
   drafts.settle(await write(`{"pageId":"p1",${PAGE}`))
   await drafts.saved('unseen', 'r2')
   assert.equal(kinds().at(-1), 'end null')
 })
 
-test('a call that names its page last is shown in the page the turn was sent from', async () => {
-  const { drafts, kinds, opened, write } = watched()
+test('a call that names its page last is shown in the page the turn was sent from', async (t) => {
+  const { drafts, kinds, opened, write } = watched(t)
   await write(`{${PAGE}`)
   assert.deepEqual(opened, [], 'no page is guessed')
   drafts.about('p1')
