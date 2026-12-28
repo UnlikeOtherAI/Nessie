@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Find a direct chat by the agent’s new name",
+  "changes": [
+    "After an agent is renamed, Search shows its current name under Channels and opens the same chat. If you named the channel yourself, search for the name you chose."
+  ]
+}

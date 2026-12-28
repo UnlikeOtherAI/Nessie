@@ -376,7 +376,7 @@ export const searchChannelsForViewer = async (
     text,
     lexical: buildLexicalTsQuery(exact.remainder),
     exactIds: [...exact.anyKind, ...(exact.byKind.channel ?? [])],
-  }, Math.min(input.limit ?? 20, 50))
+  }, Math.min(input.limit ?? 20, 50), viewer.actorContext)
   if (rows.length === 0) return []
 
   // Every room is in the selected team: its label is read once, not per row.
@@ -480,7 +480,7 @@ export const searchChannelsForViewer = async (
       channel: await mapChannelRecord(prisma, channel, viewer.userId, {
         isOrganizationAdmin: viewer.isOrganizationAdmin,
         actorContext: viewer.actorContext,
-        label: dmLabelByChannelId.get(channel.id) ?? null,
+        label: dmLabelByChannelId.get(channel.id) ?? (channel.slug ? null : row.agent_home_label),
         teamName: await teamLabel(channel.teamId),
         prefetched: {
           channelMember,

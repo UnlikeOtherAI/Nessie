@@ -170,7 +170,7 @@ export const channelSearchTools = (): McpToolDefinition[] => [
           : createPersonMessageSearchGenerator(context.prisma, actorContext, personDisplays))
       }
       if (kinds.includes('channel')) {
-        generators.push(createChannelSearchGenerator(context.prisma))
+        generators.push(createChannelSearchGenerator(context.prisma, actorContext))
       }
 
       const limit = parsed.limit ?? ENTITY_SEARCH_LIMIT_DEFAULT
