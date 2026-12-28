@@ -53,13 +53,24 @@ type Config = {
   timer?: MenuTimer
 }
 
-type List = { filters: Map<string, string>; data: unknown; read: boolean; failed: boolean; reading: boolean; again: boolean; revision: number
-  json: string; model: MenuColumn | null; refused: MenuRefusal | null; writing: boolean }
+type List = {
+  filters: Map<string, string>
+  data: unknown
+  read: boolean
+  failed: boolean
+  reading: boolean
+  again: boolean
+  revision: number
+  json: string
+  model: MenuColumn | null
+  refused: MenuRefusal | null
+  writing: boolean
+}
 
 const blank = (): List =>
   ({
-    filters: new Map(), data: undefined, read: false, failed: false, reading: false, again: false, revision: 0, json: '', model: null,
-    refused: null, writing: false,
+    filters: new Map(), data: undefined, read: false, failed: false, reading: false, again: false,
+    revision: 0, json: '', model: null, refused: null, writing: false,
   })
 
 /**
