@@ -17,6 +17,7 @@
     "title": "Exportar",
     "what": "Qué",
     "as": "Como",
+    "selectionTooLarge": "Selecciona menos filas o filtra la tabla y exporta las filas que se muestran.",
     "showing": "Las filas que se muestran",
     "showingCount_one": "La fila que se muestra ({{formatted}})",
     "showingCount_many": "Las filas que se muestran ({{formatted}})",

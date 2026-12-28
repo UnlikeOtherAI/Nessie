@@ -136,7 +136,7 @@
       "title": "Izvoz",
       "steps": [
         "Odprite meni <strong>Več</strong> tabele in izberite <strong>Izvozi</strong>, ali po vprašanju pritisnite <strong>Izvozi te vrstice</strong>. Pri izvozu prikazanih vrstic Nessie uporabi iskanje in filtre, ki so veljali ob odprtju okna za izvoz.",
-        "Izberite prikazane vrstice ali celotno tabelo ter Excel ali CSV. Izberite prikazane vrstice, da ohranite vrstni red razvrščanja in izpustite skrite stolpce.",
+        "Izberite prikazane vrstice ali celotno tabelo ter Excel ali CSV. Izberite prikazane vrstice, da ohranite vrstni red razvrščanja in izpustite skrite stolpce. Če je izbor prevelik, izberite manj vrstic ali filtrirajte tabelo in izvozite prikazane vrstice.",
         "Pritisnite <strong>Izvozi</strong>. Datoteka se prenese; velika datoteka najprej prikaže <strong>Pripravljamo datoteko…</strong>."
       ]
     },

@@ -136,7 +136,7 @@
       "title": "Eksportas",
       "steps": [
         "Atidarykite lentelės meniu <strong>Daugiau</strong> ir pasirinkite <strong>Eksportuoti</strong>, arba po klausimo paspauskite <strong>Eksportuoti šias eilutes</strong>. Eksportuodama rodomas eilutes „Nessie“ naudoja paiešką ir filtrus, kurie galiojo atidarant eksportavimo langą.",
-        "Pasirinkite rodomas eilutes arba visą lentelę ir „Excel“ ar CSV. Pasirinkite rodomas eilutes, kad išlaikytumėte rikiavimo tvarką ir praleistumėte paslėptus stulpelius.",
+        "Pasirinkite rodomas eilutes arba visą lentelę ir „Excel“ ar CSV. Pasirinkite rodomas eilutes, kad išlaikytumėte rikiavimo tvarką ir praleistumėte paslėptus stulpelius. Jei pasirinkimas per didelis, pasirinkite mažiau eilučių arba filtruokite lentelę ir eksportuokite rodomas eilutes.",
         "Paspauskite <strong>Eksportuoti</strong>. Failas atsisiunčiamas; didelis failas pirmiausia rodo <strong>Ruošiame jūsų failą…</strong>."
       ]
     },

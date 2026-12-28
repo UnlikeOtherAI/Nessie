@@ -144,6 +144,7 @@ Tests: `packages/team-data/test/tables-columns-db.test.ts`, `packages/team-data/
 - `exportTable`: streamed cursor → CSV/Excel via `FileService` (decimals as numbers, dates as dates). `table_import`/`table_export` reuse same functions w/ actor on job.
 - Offer **The rows showing** for a sort or hidden column even when every row matches. Send the view's order and visible columns. **The whole table** sends no query. A selected set or an answer still takes priority when opening Export from that action.
 - Capture the query when Export opens, including the latest text in the search field. A delayed row read or a change to the saved view must never substitute a different query. Show a count only from a matching result.
+- **Export selected** keeps the visible columns and sort order. Include every ticked ID in groups of up to 100, nesting groups within the query limits. If the selection exceeds the 64-node or 32 KiB limit, disable that choice's download and explain how to narrow the selection. Never send a partial set or substitute a whole-table request.
 - Tests: `packages/team-data/test/transfer-preview.test.ts`, `packages/team-data/test/transfer-import-db.test.ts`, `packages/team-data/test/transfer-export-db.test.ts`, `api/test/tables-transfer-routes-db.test.ts`.
 
 ## Deleting and moving a team database

@@ -136,7 +136,7 @@
       "title": "Exportálás",
       "steps": [
         "Nyissa meg a tábla <strong>Továbbiak</strong> menüjét, és válassza az <strong>Exportálás</strong> lehetőséget, vagy kérdés után nyomja meg az <strong>Ezek a sorok exportálása</strong> gombot. A megjelenített sorok exportálásakor a Nessie az exportálási ablak megnyitásakor érvényes keresést és szűrőket használja.",
-        "Válassza a megjelenő sorokat vagy az egész táblát, valamint az Excelt vagy a CSV-t. Válassza a megjelenített sorokat a rendezési sorrend megtartásához és a rejtett oszlopok kihagyásához.",
+        "Válassza a megjelenő sorokat vagy az egész táblát, valamint az Excelt vagy a CSV-t. Válassza a megjelenített sorokat a rendezési sorrend megtartásához és a rejtett oszlopok kihagyásához. Ha a kijelölés túl nagy, jelölj ki kevesebb sort, vagy szűrd a táblázatot, és exportáld a megjelenő sorokat.",
         "Nyomja meg az <strong>Exportálás</strong> gombot. A fájl letöltődik; nagy fájlnál előbb a <strong>A fájl előkészítése…</strong> üzenet látszik."
       ]
     },

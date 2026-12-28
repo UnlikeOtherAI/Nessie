@@ -136,7 +136,7 @@
       "title": "Exportați",
       "steps": [
         "Deschideți meniul <strong>Mai multe</strong> al tabelei și alegeți <strong>Exportă</strong>, sau apăsați <strong>Exportă aceste rânduri</strong> după o întrebare. Pentru exportul rândurilor afișate, Nessie folosește căutarea și filtrele active la deschiderea ferestrei de export.",
-        "Alegeți rândurile afișate sau întreaga tabelă, și Excel sau CSV. Alege rândurile afișate pentru a păstra ordinea de sortare și a exclude coloanele ascunse.",
+        "Alegeți rândurile afișate sau întreaga tabelă, și Excel sau CSV. Alege rândurile afișate pentru a păstra ordinea de sortare și a exclude coloanele ascunse. Dacă selecția este prea mare, selectează mai puține rânduri sau filtrează tabelul și exportă rândurile afișate.",
         "Apăsați <strong>Exportă</strong>. Fișierul se descarcă; unul mare arată mai întâi <strong>Vă pregătim fișierul…</strong>."
       ]
     },

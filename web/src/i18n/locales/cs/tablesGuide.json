@@ -136,7 +136,7 @@
       "title": "Export",
       "steps": [
         "Otevřete nabídku <strong>Další</strong> tabulky a zvolte <strong>Exportovat</strong>, nebo po otázce stiskněte <strong>Exportovat tyto řádky</strong>. Při exportu zobrazených řádků se použije hledání a filtry z okamžiku, kdy otevřete okno exportu.",
-        "Zvolte řádky, které jsou zobrazeny, nebo celou tabulku, a Excel nebo CSV. Vyberte zobrazené řádky. Zachováte tak řazení a vynecháte skryté sloupce.",
+        "Zvolte řádky, které jsou zobrazeny, nebo celou tabulku, a Excel nebo CSV. Vyberte zobrazené řádky. Zachováte tak řazení a vynecháte skryté sloupce. Pokud je výběr příliš velký, vyberte méně řádků nebo tabulku vyfiltrujte a exportujte zobrazené řádky.",
         "Stiskněte <strong>Exportovat</strong>. Soubor se stáhne; velký soubor nejdřív ukáže <strong>Připravujeme soubor…</strong>."
       ]
     },

@@ -1,55 +1,6 @@
 import NessieUI
 import SwiftUI
 
-/// The rows a selection or an answer names, for Export to send (`TableExportRowsTarget` on the web).
-enum TableExportTarget: Equatable {
-  /// Ticked rows, by id.
-  case ids([String])
-  /// Every row the bar's filter and search match.
-  case matching(filter: TablePredicate?, search: String, count: Int)
-  /// The rows an answer counted.
-  case query(TableQueryDocument, count: Int?)
-
-  /// How many rows it names, when that is known.
-  var count: Int? {
-    switch self {
-    case .ids(let ids): return ids.count
-    case .matching(_, _, let count): return count
-    case .query(_, let count): return count
-    }
-  }
-
-  /// The rows as a query on the table, keeping the columns that show (`targetQuery`).
-  func document(tableKey: String, showing: TableQueryDocument?) -> TableQueryDocument {
-    var select: [String]?
-    if case .records(let query) = showing { select = query.select }
-    func records(_ filter: TablePredicate?, _ search: String?, _ select: [String]?) -> TableQueryDocument {
-      .records(TableRecordsQuery(
-        from: tableKey, select: select, filter: filter, search: search, order: [],
-        take: TableQueryLimit.pageRows, cursor: nil))
-    }
-    switch self {
-    case .ids(let ids): return records(tableRowIdSets(ids), nil, select)
-    case .matching(let filter, let search, _): return records(filter, search.isEmpty ? nil : search, select)
-    case .query(let query, _):
-      // A counted answer exports the rows it counted, not the one-line count.
-      if case .records = query { return query }
-      return records(query.filter, query.search, nil)
-    }
-  }
-}
-
-/// Ticked rows as a filter: sets of 100, joined by "any of", as many as a group holds (`rowIdsWhere`).
-func tableRowIdSets(_ ids: [String]) -> TablePredicate {
-  let size = 100
-  let sets = stride(from: 0, to: ids.count, by: size).prefix(16).map { start -> TablePredicate in
-    let values = ids[start..<min(start + size, ids.count)].map { TableCellValue.string($0) }
-    return .field(TableFieldPredicate(field: "id", comparison: .anyOf, values: values))
-  }
-  if sets.count == 1, let only = sets.first { return only }
-  return .any(sets)
-}
-
 /// "3 rows selected" · Delete 3 rows · Export selected · Clear.
 struct TableSelectionBar: View {
   let count: Int

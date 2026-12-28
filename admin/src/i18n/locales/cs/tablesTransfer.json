@@ -18,6 +18,7 @@
     "title": "Export",
     "what": "Co",
     "as": "Jako",
+    "selectionTooLarge": "Vyberte méně řádků nebo tabulku vyfiltrujte a exportujte zobrazené řádky.",
     "showing": "Zobrazené řádky",
     "showingCount_one": "Zobrazený řádek ({{formatted}})",
     "showingCount_few": "Zobrazené řádky ({{formatted}})",

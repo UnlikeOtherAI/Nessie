@@ -136,7 +136,7 @@
       "title": "Exporta",
       "steps": [
         "Obre el menú <strong>Més</strong> de la taula i tria <strong>Exporta</strong>, o prem <strong>Exporta aquestes files</strong> després d'una pregunta. En exportar les files que es mostren, s’utilitzen la cerca i els filtres actius en obrir la finestra d’exportació.",
-        "Tria les files que es mostren o tota la taula, i Excel o CSV. Trieu les files que es mostren per conservar l’ordre i excloure les columnes amagades.",
+        "Tria les files que es mostren o tota la taula, i Excel o CSV. Trieu les files que es mostren per conservar l’ordre i excloure les columnes amagades. Si la selecció és massa gran, selecciona menys files o filtra la taula i exporta les files que es mostren.",
         "Prem <strong>Exporta</strong>. El fitxer es descarrega; un de gran mostra primer <strong>S'està preparant el fitxer…</strong>."
       ]
     },

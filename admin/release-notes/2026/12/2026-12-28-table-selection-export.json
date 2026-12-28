@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Export all the rows you selected",
+  "changes": [
+    "Export selected keeps your sort order and includes every selected row. If the selection is too large for one file, Nessie asks you to narrow it."
+  ]
+}

@@ -16,6 +16,7 @@
     "title": "Export",
     "what": "What",
     "as": "As",
+    "selectionTooLarge": "Select fewer rows, or filter the table and export the rows showing.",
     "showing": "The rows showing",
     "showingCount_one": "The row showing ({{formatted}})",
     "showingCount_other": "The rows showing ({{formatted}})",

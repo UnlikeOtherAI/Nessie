@@ -23,7 +23,7 @@ extension TablePage {
   var exportConfirm: NessieSheetAction {
     NessieSheetAction(
       export.busy ? tablesText("transfer.export.preparing") : tablesText("transfer.export.export"),
-      disabled: export.busy, isLoading: export.busy
+      disabled: export.busy || export.selectionTooLarge, isLoading: export.busy
     ) { Task { await runExport() } }
   }
 

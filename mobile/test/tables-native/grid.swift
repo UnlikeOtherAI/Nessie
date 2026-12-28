@@ -21,6 +21,25 @@ func checkGrid(_ columns: [TableColumn], english: Locale, czech: Locale) {
   checkShape(columns)
   checkRowDeletion()
   checkExportView()
+  checkExportSelection()
+}
+
+private func checkExportSelection() {
+  let parts = TableQueryParts(order: [TableOrder(field: "name", direction: "desc")], hidden: ["email"])
+  let view = TableExportView(tableKey: "venues", parts: parts, search: "", liveKeys: ["name", "email"])
+  func document(_ ids: [String]) -> TableQueryDocument? {
+    TableExportTarget.ids(ids).document(tableKey: view.tableKey, showing: view.query)
+  }
+  let ids = (0..<1601).map { "r-\($0)" }
+  guard case .records(let rows)? = document(ids), case .any(let groups)? = rows.filter else {
+    check(false, "large selection lost its filter")
+    return
+  }
+  check(rows.order == parts.order && rows.select == ["name"], "selected rows retain visible columns and sort")
+  check(rows.filter?.conditionCount == 17 && groups.last == tableRowIdSets(["r-1600"]), "final ID is present")
+  check(tableRowIdSets([]) == nil && tableRowIdSets((0..<6001).map { String($0) }) == nil, "condition limit")
+  let prefix = String(repeating: "é", count: 16)
+  check(document((0..<1000).map { "\(prefix)-\($0)" }) == nil, "query size counts UTF-8 bytes")
 }
 
 private func checkExportView() {

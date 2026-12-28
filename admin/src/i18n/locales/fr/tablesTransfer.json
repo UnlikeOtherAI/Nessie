@@ -17,6 +17,7 @@
     "title": "Exporter",
     "what": "Quoi",
     "as": "Format",
+    "selectionTooLarge": "Sélectionnez moins de lignes ou filtrez le tableau et exportez les lignes affichées.",
     "showing": "Les lignes affichées",
     "showingCount_one": "La ligne affichée ({{formatted}})",
     "showingCount_many": "Les lignes affichées ({{formatted}})",
