@@ -206,7 +206,8 @@ test('the new-message surface excludes the sender and keeps recipients available
   // Selecting somebody does not close the list: the bar keeps offering whoever
   // is left, which is what makes addressing several people one gesture. Also
   // moved into RecipientBar with the rest of the address bar.
-  assert.match(recipientBar, /const showOptions = focused && options\.length > 0/)
+  assert.match(recipientBar, /const canSearch = focused && !disabled && !\(single && recipients\.length > 0\)/)
+  assert.match(recipientBar, /const showOptions = canSearch && options\.length > 0/)
   assert.doesNotMatch(source, /\(you\)/)
   // The message is written in the one composer, at the foot of the flow.
   const footer = source.split('<div className="mt-auto flex-shrink-0">')[1]?.split('</div>')[0]

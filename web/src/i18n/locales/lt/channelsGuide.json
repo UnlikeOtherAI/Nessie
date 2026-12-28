@@ -103,7 +103,7 @@
     "title": "Siųskite tiesioginę žinutę",
     "steps": [
       "Paspauskite <strong>Kurti</strong> ir pasirinkite <strong>Žinutė</strong>. Atsidaro puslapis <strong>Nauja žinutė</strong>.",
-      "Lauke <strong>Kam</strong> ieškokite žmonių ar agentų ir pasirinkite juos. Žiniatinklio versijoje pasirinkus gavėją dingsta įspėjimas, kad gavėjas nepasirinktas. Juodraštis išlieka.",
+      "Lauke <strong>Kam</strong> ieškokite žmonių ar agentų ir pasirinkite juos. Žiniatinklio versijoje pasirinkus gavėją dingsta įspėjimas, kad gavėjas nepasirinktas. Juodraštis išlieka. Jei atitikmenų nėra, pabandykite įvesti tik dalį vardo.",
       "Parašykite žinutę ir išsiųskite ją. Pokalbis atsiranda skiltyje <strong>Tiesioginės žinutės</strong>."
     ],
     "items": [

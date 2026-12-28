@@ -103,7 +103,7 @@
     "title": "Mengirim pesan langsung",
     "steps": [
       "Tekan <strong>Buat</strong> dan pilih <strong>Pesan</strong>. Halaman <strong>Pesan baru</strong> terbuka.",
-      "Di <strong>Kepada</strong>, cari orang atau agen dan pilih mereka. Di web, peringatan bahwa penerima belum dipilih akan hilang begitu Anda memilih penerima. Draf Anda tetap tersimpan.",
+      "Di <strong>Kepada</strong>, cari orang atau agen dan pilih mereka. Di web, peringatan bahwa penerima belum dipilih akan hilang begitu Anda memilih penerima. Draf Anda tetap tersimpan. Jika tidak ada hasil, coba ketik sebagian nama.",
       "Tulis pesan Anda dan kirim. Percakapan muncul di bawah <strong>Pesan langsung</strong>."
     ],
     "items": [

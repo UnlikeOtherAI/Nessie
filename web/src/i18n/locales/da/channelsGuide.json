@@ -103,7 +103,7 @@
     "title": "Send en direkte besked",
     "steps": [
       "Tryk på <strong>Opret</strong> og vælg <strong>Besked</strong>. Siden <strong>Ny besked</strong> åbner.",
-      "Under <strong>Til</strong> søger du efter personer eller agenter og vælger dem. På nettet forsvinder advarslen om en manglende modtager, så snart du vælger en. Din kladde bevares.",
+      "Under <strong>Til</strong> søger du efter personer eller agenter og vælger dem. På nettet forsvinder advarslen om en manglende modtager, så snart du vælger en. Din kladde bevares. Hvis der ikke er nogen resultater, kan du prøve at skrive en del af navnet.",
       "Skriv din besked, og send den. Samtalen vises under <strong>Direkte beskeder</strong>."
     ],
     "items": [

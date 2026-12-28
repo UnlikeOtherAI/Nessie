@@ -103,7 +103,7 @@
     "title": "Envia un missatge directe",
     "steps": [
       "Prem <strong>Crea</strong> i tria <strong>Missatge</strong>. S’obre la pàgina <strong>Nou missatge</strong>.",
-      "A <strong>Per a</strong>, cerca persones o agents i tria’ls. Al web, l’avís que falta un destinatari desapareix quan en tries un. L’esborrany es conserva.",
+      "A <strong>Per a</strong>, cerca persones o agents i tria’ls. Al web, l’avís que falta un destinatari desapareix quan en tries un. L’esborrany es conserva. Si no hi ha coincidències, prova d’escriure només una part del nom.",
       "Escriu el teu missatge i envia’l. La conversa apareix sota <strong>Missatges directes</strong>."
     ],
     "items": [

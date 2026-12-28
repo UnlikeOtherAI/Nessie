@@ -103,7 +103,7 @@
     "title": "Saada otsesõnum",
     "steps": [
       "Vajuta <strong>Loo</strong> ja vali <strong>Sõnum</strong>. Avaneb leht <strong>Uus sõnum</strong>.",
-      "Väljal <strong>Kellele</strong> otsi inimesi või agente ja vali nad. Veebis kaob puuduva adressaadi hoiatus kohe, kui valid adressaadi. Mustand jääb alles.",
+      "Väljal <strong>Kellele</strong> otsi inimesi või agente ja vali nad. Veebis kaob puuduva adressaadi hoiatus kohe, kui valid adressaadi. Mustand jääb alles. Kui vasteid pole, proovi sisestada ainult osa nimest.",
       "Kirjuta sõnum ja saada see. Vestlus ilmub jaotisse <strong>Otsesõnumid</strong>."
     ],
     "items": [

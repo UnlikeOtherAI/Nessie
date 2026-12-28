@@ -103,7 +103,7 @@
     "title": "Pošljite neposredno sporočilo",
     "steps": [
       "Pritisnite <strong>Ustvari</strong> in izberite <strong>Sporočilo</strong>. Odpre se stran <strong>Novo sporočilo</strong>.",
-      "V polju <strong>Za</strong> poiščite osebe ali agente in jih izberite. V spletni različici opozorilo o manjkajočem prejemniku izgine, ko izberete prejemnika. Osnutek se ohrani.",
+      "V polju <strong>Za</strong> poiščite osebe ali agente in jih izberite. V spletni različici opozorilo o manjkajočem prejemniku izgine, ko izberete prejemnika. Osnutek se ohrani. Če ni zadetkov, poskusite vnesti le del imena.",
       "Napišite sporočilo in ga pošljite. Pogovor se prikaže pod <strong>Neposredna sporočila</strong>."
     ],
     "items": [

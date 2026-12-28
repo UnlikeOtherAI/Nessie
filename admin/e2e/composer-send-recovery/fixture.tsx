@@ -25,6 +25,8 @@ import '../../src/styles.css'
 
 const stateKey = 'nessie.e2e.composer-send-recovery'
 let directory = new URLSearchParams(window.location.search).get('directory')
+let releaseDirectory: () => void
+const directoryReady = new Promise<void>(resolve => { releaseDirectory = resolve })
 let failStart = new URLSearchParams(window.location.search).has('failStart')
 const currentUser = {
   id: 'fixture-viewer',
@@ -79,6 +81,7 @@ declare global {
       readState: () => StoredFixture
       discarded: string[]
       resolvePendingMessage: () => void
+      releaseDirectory: () => void
       holdHistory: () => void
       releaseHistory: () => void
       pendingHistoryCount: () => number
@@ -111,6 +114,7 @@ Object.assign(window, {
     readState,
     discarded: [],
     resolvePendingMessage: () => pendingMessageResolve?.(),
+    releaseDirectory: () => releaseDirectory(),
     holdHistory: () => { historyHeld = true },
     releaseHistory: () => {
       historyHeld = false
@@ -133,8 +137,10 @@ const apiClient = {
       scope: { userId: currentUser.id, organisationId: channel.organizationId,
         teamId: channel.teamId, tokenVersion: 7 },
     }
-    if ((directory === 'people' && path === '/api/v1/identity/users')
-      || (directory === 'agents' && path === '/api/v1/agents?scope=all')) {
+    const source = path === '/api/v1/identity/users' ? 'people'
+      : path === '/api/v1/agents?scope=all' ? 'agents' : null
+    if (source && directory === `hold-${source}`) await directoryReady
+    if (source && directory === source) {
       directory = null
       throw new Error('Directory offline')
     }

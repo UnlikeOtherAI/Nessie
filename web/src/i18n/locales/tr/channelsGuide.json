@@ -103,7 +103,7 @@
     "title": "Doğrudan mesaj gönderin",
     "steps": [
       "<strong>Oluştur</strong>’a basın ve <strong>Mesaj</strong>’ı seçin. <strong>Yeni mesaj</strong> sayfası açılır.",
-      "<strong>Kime</strong> alanında kişileri ya da ajanları arayın ve seçin. Web sürümünde bir alıcı seçtiğiniz anda eksik alıcı uyarısı kaybolur. Taslağınız korunur.",
+      "<strong>Kime</strong> alanında kişileri ya da ajanları arayın ve seçin. Web sürümünde bir alıcı seçtiğiniz anda eksik alıcı uyarısı kaybolur. Taslağınız korunur. Eşleşme yoksa adın yalnızca bir kısmını yazmayı deneyin.",
       "Mesajınızı yazıp gönderin. Sohbet <strong>Doğrudan mesajlar</strong> altında görünür."
     ],
     "items": [
