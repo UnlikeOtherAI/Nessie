@@ -64,9 +64,10 @@ export const DevSessionOrganizeStateSchema = T3ThreadOrganizeStateSchema
 /** What Nessie last learned about the group of a ticket session. T3 Code leaves the group out of a read while
  * Thread groups is off, so a missing group proves nothing without a capability check on that Computer. */
 export const DevT3GroupStateSchema = z.discriminatedUnion('choice', [
-  // `project` marks the group new sessions of the same team and project join by default.
+  // `project` marks the group new sessions of the same team and project join by default. With the thread of before a
+  // move, this is the group to take along; `checkedAt` is when the new Computer last had groups off.
   z.object({ choice: z.literal('grouped'), threadId: z.string(), group: T3ThreadGroupSchema,
-    project: z.literal(true).optional() }),
+    project: z.literal(true).optional(), checkedAt: z.string().datetime().optional() }),
   z.object({ choice: z.literal('none') }),
   z.object({ choice: z.literal('unavailable'), checkedAt: z.string().datetime() }),
 ])

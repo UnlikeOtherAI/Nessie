@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { observedT3Group, type DevT3Client } from '@nessie/mcp-manage'
+import { observedT3Group, saveT3GroupState, type DevT3Client } from '@nessie/mcp-manage'
 import { DevSessionOrganizeStateSchema, DevT3GroupStateSchema, foldT3ThreadGroupName, T3ThreadGroupNameSchema,
   type DevT3GroupState, type T3ThreadGroup } from '@nessie/schemas'
 import type { DevThreadLink, Prisma } from '@prisma/client'
@@ -81,26 +81,41 @@ export async function chooseProjectGroup(tx: Prisma.TransactionClient, link: Dev
   return { outcome: 'grouped', state: at(group, isProject), group, assign: true }
 }
 
-/** `updatedAt` is the time of the T3 thread and orders its polls, so this write must not move it. */
-export const saveT3GroupState = (db: Prisma.TransactionClient, link: DevThreadLink, state: DevT3GroupState) =>
-  db.devThreadLink.updateMany({ where: { id: link.id, threadId: link.threadId },
-    data: { groupState: state, updatedAt: link.updatedAt } })
+/** Groups are off on this Computer, or closed to Nessie. A decision somebody made, or a group to take along, stays. */
+export async function noteGroupsUnavailable(db: Prisma.TransactionClient, link: DevThreadLink) {
+  const checkedAt = new Date().toISOString()
+  const known = t3GroupStateOf(link)
+  if (!known || known.choice === 'unavailable') return saveT3GroupState(db, link, { choice: 'unavailable', checkedAt })
+  if (known.choice === 'grouped' && known.threadId !== link.threadId) {
+    return saveT3GroupState(db, link, { ...known, checkedAt })
+  }
+}
 
 /** What a session takes along when it moves. Its old thread only shows an opt-out while groups are on there. */
 export async function rememberMovedGroup(db: Prisma.TransactionClient, client: DevT3Client, link: DevThreadLink,
   thread: Thread) {
-  const observed = observedT3Group(link, thread)
-  if (observed) return saveT3GroupState(db, link, observed)
   const known = t3GroupStateOf(link)
-  if (known?.choice !== 'grouped' || known.threadId !== thread.threadId) return
-  const support = await client.organizeCapabilities().catch(() => undefined)
-  if (support?.groups) await saveT3GroupState(db, link, { choice: 'none' })
+  let state = observedT3Group(link, thread) ?? known
+  if (!thread.group && known?.choice === 'grouped' && known.threadId === thread.threadId
+    && (await client.organizeCapabilities().catch(() => undefined))?.groups) state = { choice: 'none' }
+  if (state) await saveT3GroupState(db, link, state)
+  return state
 }
 
-/** A session nobody has grouped, ungrouped or, in the last day, failed to group because the Computer has groups off. */
-export function projectGroupPending(link: Pick<DevThreadLink, 'groupState' | 'organizeState'>, now = Date.now()) {
+/**
+ * T3 Code snoozes a session that joins a group whose sessions are all snoozed. Joining by default must not put a
+ * session away or hold back what would wake it.
+ */
+export async function keepAwake(client: DevT3Client, threadId: string) {
+  const { thread } = await client.read(threadId, { limit: 1 }, 50, 4_000)
+  if (thread.snoozed) await client.organizeThread(threadId, { action: 'unsnooze' })
+}
+
+/** A session nobody has grouped or ungrouped on its Computer yet. Where groups were off, it counts again after a day. */
+export function projectGroupPending(link: Pick<DevThreadLink, 'groupState' | 'organizeState' | 'threadId'>,
+  now = Date.now()) {
   const state = t3GroupStateOf(link)
-  if (state ? state.choice !== 'unavailable' || now - Date.parse(state.checkedAt) < 86_400_000
-    : DevSessionOrganizeStateSchema.safeParse(link.organizeState).data?.group) return false
-  return true
+  if (!state) return !DevSessionOrganizeStateSchema.safeParse(link.organizeState).data?.group
+  if (state.choice === 'none' || state.choice === 'grouped' && state.threadId === link.threadId) return false
+  return !state.checkedAt || now - Date.parse(state.checkedAt) >= 86_400_000
 }

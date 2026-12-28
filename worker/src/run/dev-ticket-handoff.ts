@@ -3,6 +3,7 @@ import { allowsExternalTicketLaunch, devThreadAdmission, liveDevThreadStates, lo
 import { devT3ChoiceId, publicThreadUrl, t3State, type DevT3Client } from '@nessie/mcp-manage'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { goalAllowsTicketWake } from '../control/ticket-work-run.js'
+import { rememberMovedGroup } from './dev-project-group.js'
 import { rememberSessionMove } from '../control/ticket-session-history.js'
 import { deliveryReceipt } from './ticket-work-delivery.js'
 import { coordinationScope, endChildNotices } from './dev-ticket-coordination.js'
@@ -235,6 +236,7 @@ export async function followHandedOffSession(deps: Discovery & {
   if (deps.move) turns.push({ writerId: writer.id, requestKey: deps.move.requestKey, digest: deps.move.digest,
     runId: 'move:' + deps.move.requestKey, receipt: { sessionId: writer.id, environmentId: chosen.env.id,
       t3ProjectId: thread.projectId, mode: 'adopted', state: t3State(thread.status), choice } })
+  await rememberMovedGroup(db, chosen.sourceClient, link, chosen.source)
   const rebound = await rebindTicketSession(db, writer, link, readRoutes, encryption, ownerUserId, {
     supersede: pending ?? undefined,
     verify: tx => confirmImport(tx, deps, chosen, true),

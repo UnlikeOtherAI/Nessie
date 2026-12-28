@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
-import type { DevThreadLink, PrismaClient } from '@prisma/client'
+import { isDeepStrictEqual } from 'node:util'
+import type { DevThreadLink, Prisma, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { DevSessionOrganizeStateSchema, DevT3GroupStateSchema, DevWorkSessionSchema, type DevT3GroupState,
   type DevSessionState, type DevSessionLog, type DevSessionLogQuery } from '@nessie/schemas'
@@ -60,6 +61,20 @@ export function observedT3Group(link: Partial<Pick<DevThreadLink, 'groupState'>>
   return { choice: 'grouped', threadId, group, ...(project ? { project } : {}) }
 }
 
+/**
+ * The only write of a group decision that rests on a read. T3 Code does not move a thread's time for a group change, so
+ * a slow read must not undo a decision made since: it only replaces the one it started from. The row's own time is the
+ * thread's and orders its polls, so it stays.
+ */
+export async function saveT3GroupState(db: Prisma.TransactionClient,
+  link: Pick<DevThreadLink, 'id' | 'threadId' | 'groupState'>, state: DevT3GroupState) {
+  if (isDeepStrictEqual(link.groupState, state)) return
+  const prior = link.groupState == null ? null : JSON.stringify(link.groupState)
+  await db.$executeRaw`UPDATE dev_thread_links SET group_state = ${JSON.stringify(state)}::jsonb
+    WHERE id = ${link.id}::uuid AND thread_id = ${link.threadId}
+      AND group_state IS NOT DISTINCT FROM ${prior}::jsonb`
+}
+
 /** The client has already excluded activity inherited from other threads. */
 export function observeDevThread(link: Pick<DevThreadLink, 'remoteProjectId'>
   & Partial<Pick<DevThreadLink, 'organizeState' | 'groupState'>>,
@@ -80,13 +95,12 @@ export function observeDevThread(link: Pick<DevThreadLink, 'remoteProjectId'>
     ...(pinned === undefined ? {} : { pinned }), group: group ?? null,
     archivedAt: archived ? previous?.archivedAt ?? page.thread.updatedAt : null,
   }
-  const groupState = observedT3Group(link, page.thread)
-  const snapshot = { title: page.thread.title.slice(0, 300), organizeState, ...(groupState ? { groupState } : {}),
+  const snapshot = { title: page.thread.title.slice(0, 300), organizeState,
     state: closed ? 'closed' : waiting ? 'waiting' : t3WorkInFlight(page.thread) ? 'working' : t3State(page.thread.status),
     waitingKind: waiting ? kind ?? 'pending' : null,
     // The thread's current settings can change between turns. Never overwrite the launch configuration.
     openUrl: publicThreadUrl(page.thread.link), updatedAt: new Date(page.thread.updatedAt), lastCheckedAt: new Date() }
-  return { snapshot, requestIds: requests.map(item => item.itemId) }
+  return { snapshot, groupState: observedT3Group(link, page.thread), requestIds: requests.map(item => item.itemId) }
 }
 
 /** Never infer permission to see a run from the thread header. Legacy ticket links
@@ -204,9 +218,10 @@ export async function linkedThreadLog(prisma: PrismaClient, client: DevT3Client,
       : { beforePosition: query.before === undefined ? Number.MAX_SAFE_INTEGER : cursorOf(query.before) }),
   }))
   await verify?.(page)
-  const { snapshot } = observeDevThread(link, page)
+  const { snapshot, groupState } = observeDevThread(link, page)
   await prisma.devThreadLink.updateMany({ where: { id: link.id, threadId: link.threadId,
     updatedAt: link.updatedAt }, data: snapshot })
+  if (groupState) await saveT3GroupState(prisma, link, groupState)
   const current = await prisma.devThreadLink.findUniqueOrThrow({ where: { id: link.id } })
   return { session: linkedSession(current, machine), olderCursor: page.earlierPosition?.toString() ?? null,
     newestCursor: page.nextPosition?.toString() ?? query.after ?? null,

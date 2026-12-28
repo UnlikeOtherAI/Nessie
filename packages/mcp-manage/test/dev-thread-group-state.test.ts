@@ -13,11 +13,11 @@ test('a read without a group never clears the last group decision', async () => 
   const group = { id: 'shop', name: 'Shop' }
   const groupState = { choice: 'grouped', threadId: 'earlier', group, project: true }
   const link = { remoteProjectId: 'app', groupState }
-  assert.equal('groupState' in observeDevThread(link, await read()).snapshot, false)
+  assert.equal(observeDevThread(link, await read()).groupState, undefined)
   const renamed = { ...group, name: 'Web shop' }
-  assert.deepEqual(observeDevThread(link, await read(renamed)).snapshot.groupState,
+  assert.deepEqual(observeDevThread(link, await read(renamed)).groupState,
     { choice: 'grouped', threadId: 'ticket', group: renamed, project: true })
   const other = { id: 'release', name: 'Release' }
-  assert.deepEqual(observeDevThread(link, await read(other)).snapshot.groupState,
+  assert.deepEqual(observeDevThread(link, await read(other)).groupState,
     { choice: 'grouped', threadId: 'ticket', group: other })
 })
