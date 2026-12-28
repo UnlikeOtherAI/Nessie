@@ -114,7 +114,7 @@
     "title": "Esita kviitung ja kanna kulu",
     "steps": [
       "Ava <strong>Finance</strong> › <strong>Kviitungid</strong> ja vali <strong>Lisa kviitung</strong>.",
-      "Lisa <strong>Originaalfail</strong> nupuga <strong>Vali fail</strong>: XML, PDF, JPEG või PNG, kuni 10 MiB. Telefonis saad kasutada <strong>Tee kviitungist foto</strong>. Kontrolli, et kuupäev ja summa on loetavad.",
+      "Lisa <strong>Originaalfail</strong> nupuga <strong>Vali fail</strong>: XML, PDF, JPEG või PNG, kuni 10 MiB. Telefonis saad kasutada <strong>Tee kviitungist foto</strong>. Kontrolli, et kuupäev ja summa on loetavad. Kui oled valinud faili või teinud foto, küsib veebirakendus enne muudatustest loobumist kinnitust ka siis, kui sa pole veel midagi kirjutanud.",
       "Kui tahad, vali <strong>Loe kviitungi andmed</strong>, et täita kaupmees, kuupäev, valuuta, summa ja trükitud käibemaks. See kasutab su meeskonna mudelit, võib tekitada kulusid ega tööta XML-failide puhul. Kontrolli iga väärtust.",
       "Sisesta kviitungil näidatud <strong>Kirjeldus</strong>, <strong>Kuupäev</strong>, <strong>Valuuta</strong> ja <strong>Summa</strong>, lisa vajadusel <strong>Salvestatud tarnija</strong> ja muud andmed ning salvesta. Kui fail on juba esitatud, vali <strong>Ava salvestatud kviitung</strong>.",
       "Ava salvestatud kviitung ja vali <strong>Kanna kulu</strong>. Vali kviitungi valuutas <strong>Konto</strong> ja <strong>Maksekuupäev</strong>. Kulu kantakse ja kviitung läheb olekusse <strong>Kantud</strong>."

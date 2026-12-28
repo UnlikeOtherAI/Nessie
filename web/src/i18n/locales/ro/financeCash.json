@@ -114,7 +114,7 @@
     "title": "Depuneți o chitanță și înregistrați cheltuiala",
     "steps": [
       "Deschideți <strong>Finanțe</strong> › <strong>Chitanțe</strong> și alegeți <strong>Adăugați chitanța</strong>.",
-      "Atașați <strong>Fișierul original</strong> cu <strong>Alegeți fișierul</strong>: XML, PDF, JPEG sau PNG, până la 10 MiB. Pe telefon puteți folosi <strong>Faceți o fotografie a chitanței</strong>. Verificați să fie lizibile data și totalul.",
+      "Atașați <strong>Fișierul original</strong> cu <strong>Alegeți fișierul</strong>: XML, PDF, JPEG sau PNG, până la 10 MiB. Pe telefon puteți folosi <strong>Faceți o fotografie a chitanței</strong>. Verificați să fie lizibile data și totalul. După ce alegeți un fișier sau faceți o fotografie, aplicația web cere confirmarea înainte de a renunța la modificări, chiar dacă nu ați scris încă nimic.",
       "Dacă doriți, alegeți <strong>Citiți detaliile chitanței</strong> ca să completați comerciantul, data, moneda, totalul și TVA-ul tipărit. Folosește modelul echipei dvs., poate genera costuri și nu funcționează pentru XML. Verificați fiecare valoare.",
       "Introduceți <strong>Descrierea</strong>, <strong>Data</strong>, <strong>Moneda</strong> și <strong>Suma</strong> de pe chitanță, plus eventualul <strong>Furnizor salvat</strong> și alte detalii, apoi salvați. Dacă fișierul este deja depus, alegeți <strong>Deschideți chitanța păstrată</strong>.",
       "Deschideți chitanța salvată și alegeți <strong>Înregistrează cheltuiala</strong>. Selectați un <strong>Cont</strong> în moneda chitanței și <strong>Data plății</strong>. Cheltuiala este înregistrată, iar chitanța trece la <strong>Înregistrată</strong>."

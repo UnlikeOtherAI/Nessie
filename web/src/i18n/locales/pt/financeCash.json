@@ -114,7 +114,7 @@
     "title": "Arquive um recibo e registe a despesa",
     "steps": [
       "Abra <strong>Finanças</strong> › <strong>Recibos</strong> e escolha <strong>Adicionar recibo</strong>.",
-      "Anexe o <strong>Ficheiro original</strong> com <strong>Escolher ficheiro</strong>: XML, PDF, JPEG ou PNG, até 10 MiB. Num telemóvel pode usar <strong>Tirar foto do recibo</strong>. Verifique se a data e o total estão legíveis.",
+      "Anexe o <strong>Ficheiro original</strong> com <strong>Escolher ficheiro</strong>: XML, PDF, JPEG ou PNG, até 10 MiB. Num telemóvel pode usar <strong>Tirar foto do recibo</strong>. Verifique se a data e o total estão legíveis. Depois de escolher um ficheiro ou tirar uma fotografia, a aplicação web pede confirmação antes de descartar as alterações, mesmo que ainda não tenha escrito nada.",
       "Se quiser, escolha <strong>Ler dados do recibo</strong> para preencher o estabelecimento, a data, a moeda, o total e o IVA impresso. Usa o modelo da sua equipa, pode ter custos e não funciona com XML. Verifique cada valor.",
       "Escreva a <strong>Descrição</strong>, a <strong>Data</strong>, a <strong>Moeda</strong> e o <strong>Montante</strong> que aparecem no recibo, mais qualquer <strong>Fornecedor guardado</strong> e outros dados, e guarde. Se o ficheiro já estiver arquivado, escolha <strong>Abrir recibo guardado</strong>.",
       "Abra o recibo guardado e escolha <strong>Registar despesa</strong>. Selecione uma <strong>Conta</strong> na moeda do recibo e a <strong>Data de pagamento</strong>. A despesa fica registada e o recibo passa para <strong>Registado</strong>."

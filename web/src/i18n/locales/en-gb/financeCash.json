@@ -114,7 +114,7 @@
     "title": "File a receipt and record the expense",
     "steps": [
       "Open <strong>Finance</strong> › <strong>Receipts</strong> and choose <strong>Add receipt</strong>.",
-      "Attach the <strong>Original file</strong> with <strong>Choose file</strong>: XML, PDF, JPEG or PNG, up to 10 MiB. On a phone you can use <strong>Take a receipt photo</strong>. Check that the date and total are legible.",
+      "Attach the <strong>Original file</strong> with <strong>Choose file</strong>: XML, PDF, JPEG or PNG, up to 10 MiB. On a phone you can use <strong>Take a receipt photo</strong>. Check that the date and total are legible. Once you choose a file or take a photo, the web app asks before discarding it, even if you haven’t typed anything.",
       "If you like, choose <strong>Read receipt details</strong> to fill in the merchant, date, currency, total and printed VAT. It uses your team’s model, may incur charges and does not work for XML. Check each value.",
       "Enter the <strong>Description</strong>, <strong>Date</strong>, <strong>Currency</strong> and <strong>Amount</strong> shown on the receipt, plus any <strong>Saved supplier</strong> and other details, then save. If the file is already filed, choose <strong>Open kept receipt</strong>.",
       "Open the saved receipt and choose <strong>Record expense</strong>. Select an <strong>Account</strong> in the receipt’s currency and the <strong>Payment date</strong>. The expense is recorded and the receipt moves to <strong>Recorded</strong>."

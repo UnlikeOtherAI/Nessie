@@ -114,7 +114,7 @@
     "title": "Arsipkan kwitansi dan catat pengeluaran",
     "steps": [
       "Buka <strong>Keuangan</strong> › <strong>Kwitansi</strong> lalu pilih <strong>Tambah kwitansi</strong>.",
-      "Lampirkan <strong>File asli</strong> dengan <strong>Pilih file</strong>: XML, PDF, JPEG, atau PNG, hingga 10 MiB. Di ponsel, Anda dapat memakai <strong>Ambil foto kwitansi</strong>. Periksa bahwa tanggal dan totalnya terbaca jelas.",
+      "Lampirkan <strong>File asli</strong> dengan <strong>Pilih file</strong>: XML, PDF, JPEG, atau PNG, hingga 10 MiB. Di ponsel, Anda dapat memakai <strong>Ambil foto kwitansi</strong>. Periksa bahwa tanggal dan totalnya terbaca jelas. Setelah Anda memilih file atau mengambil foto, aplikasi web meminta konfirmasi sebelum membuang perubahan, meskipun Anda belum mengetik apa pun.",
       "Jika perlu, pilih <strong>Baca detail kwitansi</strong> untuk mengisi nama pedagang, tanggal, mata uang, total, dan PPN yang tercetak. Fitur ini memakai model tim Anda, mungkin dikenai biaya, dan tidak berfungsi untuk XML. Periksa setiap nilai.",
       "Isi <strong>Deskripsi</strong>, <strong>Tanggal</strong>, <strong>Mata uang</strong>, dan <strong>Jumlah</strong> yang tertera di kwitansi, ditambah <strong>Pemasok tersimpan</strong> dan detail lain jika ada, lalu simpan. Jika berkas sudah diarsipkan, pilih <strong>Buka kwitansi yang sudah disimpan</strong>.",
       "Buka kwitansi yang sudah disimpan lalu pilih <strong>Catat pengeluaran</strong>. Pilih <strong>Akun</strong> dengan mata uang kwitansi dan <strong>Tanggal pembayaran</strong>. Pengeluaran dicatat dan kwitansi berpindah ke <strong>Tercatat</strong>."

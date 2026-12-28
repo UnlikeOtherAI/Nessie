@@ -114,7 +114,7 @@
     "title": "Bir makbuzu saklayın ve gideri kaydedin",
     "steps": [
       "<strong>Finans</strong> › <strong>Makbuzlar</strong>’ı açın ve <strong>Makbuz ekle</strong>’yi seçin.",
-      "<strong>Dosya seç</strong> ile <strong>Özgün dosya</strong>yı ekleyin: XML, PDF, JPEG ya da PNG, en fazla 10 MiB. Telefonda <strong>Makbuz fotoğrafı çek</strong>’i kullanabilirsiniz. Tarihin ve toplamın okunaklı olduğunu kontrol edin.",
+      "<strong>Dosya seç</strong> ile <strong>Özgün dosya</strong>yı ekleyin: XML, PDF, JPEG ya da PNG, en fazla 10 MiB. Telefonda <strong>Makbuz fotoğrafı çek</strong>’i kullanabilirsiniz. Tarihin ve toplamın okunaklı olduğunu kontrol edin. Bir dosya seçtikten veya fotoğraf çektikten sonra henüz hiçbir şey yazmamış olsanız bile web uygulaması değişiklikleri silmeden önce onay ister.",
       "İsterseniz <strong>Makbuz bilgilerini oku</strong>’yu seçin; satıcıyı, tarihi, para birimini, toplamı ve basılı KDV’yi doldurur. Ekibinizin modelini kullanır, ücret doğurabilir ve XML için çalışmaz. Her değeri kontrol edin.",
       "Makbuzda gösterilen <strong>Açıklama</strong>, <strong>Tarih</strong>, <strong>Para birimi</strong> ve <strong>Tutar</strong>’ı, varsa <strong>Kayıtlı tedarikçi</strong> ve diğer bilgilerle birlikte girin, sonra kaydedin. Dosya zaten saklanmışsa <strong>Saklanan makbuzu aç</strong>’ı seçin.",
       "Kaydedilen makbuzu açın ve <strong>Gideri kaydet</strong>’i seçin. Makbuzun para biriminde bir <strong>Hesap</strong> ve bir <strong>Ödeme tarihi</strong> seçin. Gider kaydedilir ve makbuz <strong>Kaydedildi</strong> durumuna geçer."

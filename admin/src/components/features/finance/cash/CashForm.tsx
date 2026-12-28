@@ -101,6 +101,7 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
     setDuplicate(undefined)
   }
   const selectOriginal = (selected?: File) => {
+    if (selected) onDirty?.()
     const restore = priorScanValues.current
     priorScanValues.current = {}
     setValues(current => ({ ...current, ...restore, suggestCategory: 'no' }))

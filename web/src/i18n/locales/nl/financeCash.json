@@ -114,7 +114,7 @@
     "title": "Een bon archiveren en de uitgave vastleggen",
     "steps": [
       "Open <strong>Financiën</strong> › <strong>Bonnen</strong> en kies <strong>Bon toevoegen</strong>.",
-      "Voeg het <strong>Origineel bestand</strong> toe met <strong>Bestand kiezen</strong>: XML, PDF, JPEG of PNG, tot 10 MiB. Op een telefoon kun je <strong>Een fotobon maken</strong> gebruiken. Controleer of de datum en het totaal leesbaar zijn.",
+      "Voeg het <strong>Origineel bestand</strong> toe met <strong>Bestand kiezen</strong>: XML, PDF, JPEG of PNG, tot 10 MiB. Op een telefoon kun je <strong>Een fotobon maken</strong> gebruiken. Controleer of de datum en het totaal leesbaar zijn. Zodra je een bestand kiest of een foto maakt, vraagt de webapp om bevestiging voordat je de wijzigingen weggooit, ook als je nog niets hebt getypt.",
       "Als je wilt, kies je <strong>Bongegevens lezen</strong> om de handelaar, datum, valuta, totaal en het afgedrukte btw-bedrag in te vullen. Dit gebruikt het model van je team, kan kosten met zich meebrengen en werkt niet voor XML. Controleer elke waarde.",
       "Vul de <strong>Beschrijving</strong>, <strong>Datum</strong>, <strong>Valuta</strong> en het <strong>Bedrag</strong> van de bon in, plus eventuele <strong>Opgeslagen leverancier</strong> en andere gegevens, en sla op. Is het bestand al gearchiveerd, kies dan <strong>Bewaarde bon openen</strong>.",
       "Open de opgeslagen bon en kies <strong>Uitgave boeken</strong>. Kies een <strong>Account</strong> in de valuta van de bon en de <strong>Betaaldatum</strong>. De uitgave wordt vastgelegd en de bon gaat naar <strong>Vastgelegd</strong>."

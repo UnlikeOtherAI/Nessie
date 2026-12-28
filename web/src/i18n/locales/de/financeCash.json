@@ -114,7 +114,7 @@
     "title": "Einen Beleg ablegen und die Ausgabe erfassen",
     "steps": [
       "Öffnen Sie <strong>Finanzen</strong> › <strong>Belege</strong> und wählen Sie <strong>Beleg hinzufügen</strong>.",
-      "Hängen Sie die <strong>Originaldatei</strong> mit <strong>Datei wählen</strong> an: XML, PDF, JPEG oder PNG, bis zu 10 MiB. Auf dem Telefon können Sie <strong>Beleg fotografieren</strong> nutzen. Prüfen Sie, dass Datum und Summe lesbar sind.",
+      "Hängen Sie die <strong>Originaldatei</strong> mit <strong>Datei wählen</strong> an: XML, PDF, JPEG oder PNG, bis zu 10 MiB. Auf dem Telefon können Sie <strong>Beleg fotografieren</strong> nutzen. Prüfen Sie, dass Datum und Summe lesbar sind. Sobald Sie eine Datei auswählen oder ein Foto aufnehmen, fragt die Web-App vor dem Verwerfen der Änderungen nach, auch wenn Sie noch nichts eingegeben haben.",
       "Wenn Sie möchten, wählen Sie <strong>Belegdaten auslesen</strong>, um Händler, Datum, Währung, Summe und die aufgedruckte Umsatzsteuer einzutragen. Dafür wird das Modell Ihres Teams verwendet, es kann Kosten verursachen und funktioniert nicht bei XML. Prüfen Sie jeden Wert.",
       "Geben Sie die <strong>Beschreibung</strong>, das <strong>Datum</strong>, die <strong>Währung</strong> und den <strong>Betrag</strong> aus dem Beleg ein, dazu einen <strong>Gespeicherten Lieferanten</strong> und weitere Angaben, und speichern Sie. Ist die Datei schon abgelegt, wählen Sie <strong>Beibehaltenen Beleg öffnen</strong>.",
       "Öffnen Sie den gespeicherten Beleg und wählen Sie <strong>Ausgabe erfassen</strong>. Wählen Sie ein <strong>Konto</strong> in der Währung des Belegs und das <strong>Zahlungsdatum</strong>. Die Ausgabe wird erfasst und der Beleg wechselt zu <strong>Erfasst</strong>."

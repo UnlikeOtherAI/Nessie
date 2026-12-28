@@ -114,7 +114,7 @@
     "title": "Įdėkite kvitą ir įrašykite išlaidas",
     "steps": [
       "Atidarykite <strong>Finansai</strong> › <strong>Kvitai</strong> ir pasirinkite <strong>Pridėti kvitą</strong>.",
-      "Prikabinkite <strong>Originalus failas</strong> su <strong>Pasirinkti failą</strong>: XML, PDF, JPEG arba PNG, iki 10 MiB. Telefone galite naudoti <strong>Nufotografuoti kvitą</strong>. Patikrinkite, ar data ir suma įskaitomos.",
+      "Prikabinkite <strong>Originalus failas</strong> su <strong>Pasirinkti failą</strong>: XML, PDF, JPEG arba PNG, iki 10 MiB. Telefone galite naudoti <strong>Nufotografuoti kvitą</strong>. Patikrinkite, ar data ir suma įskaitomos. Pasirinkus failą arba nufotografavus kvitą, žiniatinklio programa prašo patvirtinti, kad norite atsisakyti pakeitimų, net jei dar nieko neįvedėte.",
       "Jei norite, pasirinkite <strong>Nuskaityti kvito duomenis</strong>, kad užpildytumėte prekybininką, datą, valiutą, sumą ir atspausdintą PVM. Naudojamas jūsų komandos modelis, gali būti taikomi mokesčiai, o XML failams tai neveikia. Patikrinkite kiekvieną reikšmę.",
       "Įveskite kvite nurodytą <strong>Aprašymas</strong>, <strong>Data</strong>, <strong>Valiuta</strong> ir <strong>Suma</strong>, taip pat bet kokį <strong>Išsaugotas tiekėjas</strong> ir kitus duomenis, ir išsaugokite. Jei failas jau įdėtas, pasirinkite <strong>Atidaryti išsaugotą kvitą</strong>.",
       "Atidarykite išsaugotą kvitą ir pasirinkite <strong>Įregistruoti išlaidas</strong>. Pasirinkite <strong>Sąskaita</strong> kvito valiuta ir <strong>Mokėjimo data</strong>. Išlaidos įrašomos, o kvitas pereina į <strong>Įrašyta</strong>."

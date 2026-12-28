@@ -114,7 +114,7 @@
     "title": "Arkistoi kuitti ja kirjaa meno",
     "steps": [
       "Avaa <strong>Talous</strong> › <strong>Kuitit</strong> ja valitse <strong>Lisää kuitti</strong>.",
-      "Liitä <strong>Alkuperäinen tiedosto</strong> painikkeella <strong>Valitse tiedosto</strong>: XML, PDF, JPEG tai PNG, enintään 10 MiB. Puhelimella voit käyttää <strong>Ota kuitista kuva</strong> -toimintoa. Tarkista, että päivämäärä ja loppusumma ovat luettavissa.",
+      "Liitä <strong>Alkuperäinen tiedosto</strong> painikkeella <strong>Valitse tiedosto</strong>: XML, PDF, JPEG tai PNG, enintään 10 MiB. Puhelimella voit käyttää <strong>Ota kuitista kuva</strong> -toimintoa. Tarkista, että päivämäärä ja loppusumma ovat luettavissa. Kun valitset tiedoston tai otat kuvan, verkkosovellus pyytää vahvistusta ennen muutosten hylkäämistä, vaikka et olisi vielä kirjoittanut mitään.",
       "Jos haluat, valitse <strong>Lue kuitin tiedot</strong>, jolloin kauppias, päivämäärä, valuutta, loppusumma ja painettu ALV täyttyvät. Se käyttää tiimisi mallia, voi aiheuttaa maksuja, eikä se toimi XML-tiedostoille. Tarkista jokainen arvo.",
       "Kirjoita kuitista näkyvät <strong>Kuvaus</strong>, <strong>Päivämäärä</strong>, <strong>Valuutta</strong> ja <strong>Summa</strong> sekä mahdollinen <strong>Tallennettu toimittaja</strong> ja muut tiedot, ja tallenna. Jos tiedosto on jo arkistoitu, valitse <strong>Avaa tallennettu kuitti</strong>.",
       "Avaa tallennettu kuitti ja valitse <strong>Kirjaa meno</strong>. Valitse kuitin valuutassa oleva <strong>Tili</strong> ja <strong>Maksupäivä</strong>. Meno kirjataan, ja kuitti siirtyy tilaan <strong>Kirjattu</strong>."
