@@ -3,7 +3,8 @@ import type { DevThreadLink, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { DevSessionOrganizeStateSchema, DevT3GroupStateSchema, DevWorkSessionSchema, type DevT3GroupState,
   type DevSessionState, type DevSessionLog, type DevSessionLogQuery } from '@nessie/schemas'
-import { DevT3Client, DevT3Error, t3WorkInFlight } from './dev-t3-client.js'
+import { DevT3Client, DevT3Error, t3TurnBusy, t3WorkInFlight } from './dev-t3-client.js'
+import { precedingWriter } from './dev-t3-subagents.js'
 
 export const t3State = (status: string): DevSessionState => {
   switch (status) {
@@ -97,7 +98,8 @@ export async function ticketTimeline(db: PrismaClient, link: DevThreadLink,
       turns: { select: { runId: true, requestKey: true, receipt: true } },
       coordination: { where: { OR: [{ kind: 'session' }, { status: 'delivered', runId: { not: null } }] },
         select: { id: true, kind: true, runId: true, lineage: true } } } })
-  if (!writer) return { ...page, items: [], activeTurnVisible: false, latestTurnVisible: false, reviewerVisible: false }
+  if (!writer) return { ...page, items: [], activeTurnVisible: false, latestTurnVisible: false,
+    reviewerVisible: false, endedBeforeCancellation: null }
   if (writer.sessionId !== page.thread.threadId || writer.taskId !== link.taskId
     || writer.teamId !== link.teamId || writer.organizationId !== link.organizationId) {
     throw new DevT3Error('invalid_response')
@@ -122,7 +124,15 @@ export async function ticketTimeline(db: PrismaClient, link: DevThreadLink,
     }
     return allowed.has(item.runId) && !isQuestionToolActivity(item) ? [item] : []
   })
+  // The reviewer can finish without T3 starting another turn. Check the
+  // whole history window for held work that the header does not show.
+  const t = page.thread
+  const ended = t.activeRunId === null && !t.archived && !t.settled && !t.movedTo && !t.readOnly && !t3TurnBusy(t)
+    && page.recentRuns?.every(r =>
+      ['completed', 'cancelled', 'failed', 'interrupted', 'rolled_back'].includes(r.status))
+    ? precedingWriter(t.latestRunId, page.recentRuns) : undefined
   return { ...page, thread: { ...page.thread, title: link.title }, items,
+    endedBeforeCancellation: ended && allowed.has(ended.runId) ? ended.runId : null,
     reviewerVisible: !!page.thread.reviewerRunId && allowed.has(page.thread.reviewerRunId),
     latestTurnVisible: !!page.thread.latestRunId && allowed.has(page.thread.latestRunId),
     activeTurnVisible: !!page.thread.activeRunId && allowed.has(page.thread.activeRunId) }

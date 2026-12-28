@@ -16,7 +16,8 @@ import { configureTicketThread, followThreadConfig } from './dev-ticket-config.j
 import { followHandedOffSession } from './dev-ticket-handoff.js'
 import { moveTicketThread } from './dev-ticket-move.js'
 import { followSession, sessionMovedOn, withheldTurn } from './dev-ticket-follow.js'
-import { currentWorkspace, currentWriter, endedWriter, readWriter, recordThreadEvidence, strayBranch, unlinkedPull } from './dev-ticket-writer.js'
+import { currentWorkspace, currentWriter, endedWriter, finishedBehindQueue, readWriter, recordThreadEvidence,
+  strayBranch, unlinkedPull } from './dev-ticket-writer.js'
 import { mergedTicketEvidence, verifyReleasedMerge } from './dev-ticket-merged-evidence.js'
 import { publication, publisher, publishTicket, releasedPublication } from './dev-ticket-pull-request.js'
 import {
@@ -306,7 +307,8 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
           return
         }
         if (writer.pendingTurn) throw new Error('Reconcile the original T3 turn before reading results.')
-        if (sessionMovedOn(writer, response.thread) && !queuedBehindWriter(response, writer.lastRunId)) {
+        if (sessionMovedOn(writer, response.thread) && !queuedBehindWriter(response, writer.lastRunId)
+          && !finishedBehindQueue(writer, response)) {
           throw new Error('The session just started another turn. Read it again.')
         }
         await revalidate()
