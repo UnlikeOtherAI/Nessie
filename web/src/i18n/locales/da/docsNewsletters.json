@@ -182,7 +182,7 @@
       "Under <strong>Føj til din side</strong> trykker du på <strong>Kopiér kode</strong> og indsætter den på din hjemmeside, eller deler <strong>Link til formularen</strong>, som Nessie hoster."
     ],
     "after": [
-      "Hver tilmelding bekræftes via mail, før den tæller, så ingen kan blive tilføjet af en anden, der skriver deres adresse. Fanen <strong>Tilmeldinger</strong> viser hver enkelt, markerer engangs- eller mistænkelige, og kan sende bekræftelsen igen.",
+      "Hver tilmelding bekræftes via mail, før den tæller, så ingen kan blive tilføjet af en anden, der skriver deres adresse. Fanen <strong>Tilmeldinger</strong> viser hver enkelt, markerer engangs- eller mistænkelige, og kan sende bekræftelsen igen. Hvis bekræftelseslinket udløber, kan besøgende vælge formularens titel for at åbne den igen, så længe den tager imod svar.",
       "Fold en blokeret tilmelding ud for at se årsagen."
     ]
   },

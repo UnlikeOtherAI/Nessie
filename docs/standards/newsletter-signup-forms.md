@@ -37,6 +37,10 @@ Signup chapter of [newsletter.md](newsletter.md).
 
 ### Confirming
 
+On the hosted confirmation page the form title is not a sender name. An invalid link
+offers the original form by title if signups are open, without carrying the address
+or token. If the form has closed, the page explains that signups have stopped.
+
 - `GET …/subscribe/confirm/:token` (`signup` token, `newsletter-tokens.ts`): `pending`→`confirmed`, lifts own stops on list & `all` (keeps bounces), queues consent, redirects to `redirectUrl` else `confirmedPage`. Replay idempotent; expired → `invalidPage`; bad token → `404 NEWSLETTER_SIGNUP_LINK_INVALID`; `HEAD` confirms nothing.
 
 ### Consent

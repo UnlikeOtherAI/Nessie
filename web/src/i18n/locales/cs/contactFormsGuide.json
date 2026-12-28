@@ -54,7 +54,7 @@
     "title": "Žádost o souhlas s marketingem",
     "text": [
       "Políčko pro marketing není nikdy povinné. Napsání vám není souhlas s marketingem, takže formulář plní jen seznamy, které vyžadují souhlas.",
-      "Kdo zaškrtne políčko, dostane potvrzovací e-mail. Kampaně pro seznam se k němu dostanou, až stiskne jeho odkaz. Pokud jej nestiskne do 30 dnů, zpráva ukáže <strong>Nikdy nepotvrzeno</strong>."
+      "Kdo zaškrtne políčko, dostane potvrzovací e-mail. Kampaně pro seznam se k němu dostanou, až stiskne jeho odkaz. Pokud jej nestiskne do 30 dnů, zpráva ukáže <strong>Nikdy nepotvrzeno</strong>. Pokud platnost potvrzovacího odkazu vyprší, návštěvníci mohou formulář znovu otevřít kliknutím na jeho název, dokud přijímá odpovědi."
     ]
   },
   "install": {

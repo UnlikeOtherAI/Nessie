@@ -182,7 +182,7 @@
       "Em <strong>Acrescentar ao seu site</strong>, carregue em <strong>Copiar código</strong> e cole-o no seu site, ou partilhe a <strong>Ligação para o formulário</strong> que o Nessie aloja."
     ],
     "after": [
-      "Cada inscrição é confirmada por email antes de contar, por isso ninguém é acrescentado por outra pessoa a escrever o seu endereço. O separador <strong>Inscrições</strong> mostra cada uma, assinala as descartáveis ou suspeitas, e pode voltar a enviar a confirmação.",
+      "Cada inscrição é confirmada por email antes de contar, por isso ninguém é acrescentado por outra pessoa a escrever o seu endereço. O separador <strong>Inscrições</strong> mostra cada uma, assinala as descartáveis ou suspeitas, e pode voltar a enviar a confirmação. Se a ligação de confirmação expirar, os visitantes podem selecionar o título do formulário para o reabrir enquanto este aceitar respostas.",
       "Expanda uma inscrição bloqueada para ver o motivo."
     ]
   },

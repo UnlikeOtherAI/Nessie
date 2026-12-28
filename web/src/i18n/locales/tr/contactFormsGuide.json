@@ -54,7 +54,7 @@
     "title": "Pazarlama izni isteyin",
     "text": [
       "Pazarlama onay kutusu hiçbir zaman zorunlu değildir. Size yazmak pazarlamaya onay vermek anlamına gelmez; bu yüzden form yalnızca izin gerektiren listeleri doldurur.",
-      "Onay kutusunu işaretleyen kişi bir onay e-postası alır. Listeye yönelik kampanyalar, ancak bağlantısına bastıktan sonra ona ulaşır. 30 gün içinde basmazlarsa mesaj <strong>Hiç onaylanmadı</strong> gösterir."
+      "Onay kutusunu işaretleyen kişi bir onay e-postası alır. Listeye yönelik kampanyalar, ancak bağlantısına bastıktan sonra ona ulaşır. 30 gün içinde basmazlarsa mesaj <strong>Hiç onaylanmadı</strong> gösterir. Onay bağlantısının süresi dolarsa ziyaretçiler, form hâlâ yanıt kabul ediyorsa başlığını seçerek formu yeniden açabilir."
     ]
   },
   "install": {

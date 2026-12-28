@@ -182,7 +182,7 @@
       "Pod <strong>Dodajte na svoje spletno mesto</strong> pritisnite <strong>Kopiraj kodo</strong> in jo prilepite na svoje spletno mesto ali delite <strong>Povezavo do obrazca</strong>, ki jo gosti Nessie."
     ],
     "after": [
-      "Vsaka prijava se pred štetjem potrdi po e-pošti, zato nihče ne more biti dodan, ker je nekdo drug vnesel njegov naslov. Zavihek <strong>Prijave</strong> prikazuje vsako prijavo, označi začasne ali sumljive in lahko ponovno pošlje potrditev.",
+      "Vsaka prijava se pred štetjem potrdi po e-pošti, zato nihče ne more biti dodan, ker je nekdo drug vnesel njegov naslov. Zavihek <strong>Prijave</strong> prikazuje vsako prijavo, označi začasne ali sumljive in lahko ponovno pošlje potrditev. Če povezava za potrditev poteče, lahko obiskovalci s klikom na naslov znova odprejo obrazec, dokler ta še sprejema odgovore.",
       "Razširite blokirano prijavo, da vidite razlog za blokado."
     ]
   },

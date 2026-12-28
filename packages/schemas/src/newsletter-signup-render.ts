@@ -349,14 +349,16 @@ export const renderNewsletterSignupAssistantBrief = (
 export const newsletterSignupEmailField = <Field extends { tag: string }>(fields: readonly Field[]): Field | null =>
   fields.find((field) => field.tag === NEWSLETTER_SIGNUP_EMAIL_TAG) ?? null
 
-/** The fixed words a form falls back on, with the team and title filled in where they appear. */
-export const newsletterSignupPageWords = (form: Pick<NewsletterSignupFormPublic, 'language' | 'brandName' | 'title'>) => {
+/** The public form title can be a call to action. It never names the sender on a receipt. */
+export const newsletterSignupPageWords = (form: Pick<NewsletterSignupFormPublic, 'language'>) => {
   const words = NEWSLETTER_SIGNUP_WORDS[form.language]
-  const fill = (text: string, email = '') => fillNewsletterSignupWords(text, { email, team: form.brandName, title: form.title })
+  const fill = (text: string, email: string) => email ? fillNewsletterSignupWords(text, { email }) : ''
   return {
     confirmed: (email: string) => ({ lead: fill(words.confirmedPage.lead, email), title: words.confirmedPage.title }),
     invalid: { lead: words.invalidPage.lead, title: words.invalidPage.title },
     notAccepting: words.notAcceptingPage.lead,
-    sent: (email: string) => ({ lead: fill(words.sentPage.lead, email), title: words.sentPage.title }),
+    sent: (email: string) => ({
+      lead: email ? fill(words.sentPage.lead, email) : words.sentPage.withoutAddress, title: words.sentPage.title,
+    }),
   }
 }

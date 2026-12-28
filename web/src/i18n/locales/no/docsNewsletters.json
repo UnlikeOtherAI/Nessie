@@ -182,7 +182,7 @@
       "Under <strong>Legg til på nettstedet ditt</strong> trykker du på <strong>Kopier kode</strong> og limer den inn på nettstedet ditt, eller deler <strong>Lenke til skjemaet</strong> som Nessie er vert for."
     ],
     "after": [
-      "Hver påmelding bekreftes med e-post før den teller, så ingen legges til fordi noen andre skrev inn adressen. Fanen <strong>Påmeldinger</strong> viser hver enkelt, flagger engangs- eller mistenkelige påmeldinger, og kan sende bekreftelsen på nytt.",
+      "Hver påmelding bekreftes med e-post før den teller, så ingen legges til fordi noen andre skrev inn adressen. Fanen <strong>Påmeldinger</strong> viser hver enkelt, flagger engangs- eller mistenkelige påmeldinger, og kan sende bekreftelsen på nytt. Hvis bekreftelseslenken utløper, kan besøkende velge tittelen på skjemaet for å åpne det på nytt så lenge det tar imot svar.",
       "Utvid en blokkert påmelding for å se årsaken."
     ]
   },

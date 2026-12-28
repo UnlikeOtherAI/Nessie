@@ -54,7 +54,7 @@
     "title": "Biddu um samþykki fyrir markaðsefni",
     "text": [
       "Markaðsgátreiturinn er aldrei skyldubundinn. Að skrifa til þín er ekki samþykki fyrir markaðsefni, þannig að eyðublað fyllir aðeins lista sem krefjast samþykkis.",
-      "Sá sem hakar við reitinn fær staðfestingarpóst. Herferðir á listann ná til hans aðeins eftir að hann ýtir á tengilinn. Ef hann ýtir ekki á hann innan 30 daga sýnir skilaboðið <strong>Aldrei staðfest</strong>."
+      "Sá sem hakar við reitinn fær staðfestingarpóst. Herferðir á listann ná til hans aðeins eftir að hann ýtir á tengilinn. Ef hann ýtir ekki á hann innan 30 daga sýnir skilaboðið <strong>Aldrei staðfest</strong>. Ef staðfestingartengillinn rennur út geta gestir valið heiti eyðublaðsins til að opna það aftur á meðan það tekur enn við svörum."
     ]
   },
   "install": {

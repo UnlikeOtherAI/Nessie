@@ -54,7 +54,7 @@
     "title": "Kërko pëlqimin për marketing",
     "text": [
       "Kutia e shenjës për marketing nuk është kurrë e detyrueshme. Të shkruarit te ti nuk është pëlqim për marketing, kështu që një formular plotëson vetëm listat që kërkojnë pëlqim.",
-      "Dikush që shënon kutinë merr një email konfirmimi. Fushatat drejtuar listës arrijnë tek ai vetëm pasi shtyp lidhjen e saj. Nëse nuk e shtyp brenda 30 ditëve, mesazhi shfaq <strong>Kurrë nuk u konfirmua</strong>."
+      "Dikush që shënon kutinë merr një email konfirmimi. Fushatat drejtuar listës arrijnë tek ai vetëm pasi shtyp lidhjen e saj. Nëse nuk e shtyp brenda 30 ditëve, mesazhi shfaq <strong>Kurrë nuk u konfirmua</strong>. Nëse lidhja e konfirmimit skadon, vizitorët mund të zgjedhin titullin e formularit për ta hapur sërish për sa kohë që ai pranon përgjigje."
     ]
   },
   "install": {

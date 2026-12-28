@@ -54,7 +54,7 @@
     "title": "Be om samtycke till marknadsföring",
     "text": [
       "Kryssrutan för marknadsföring är aldrig obligatorisk. Att skriva till dig är inte ett godkännande av marknadsföring, så ett formulär fyller bara listor som kräver samtycke.",
-      "Den som kryssar i rutan får ett bekräftelsemejl. Kampanjer till listan når dem först efter att de trycker på dess länk. Om de inte trycker på den inom 30 dagar visar meddelandet <strong>Aldrig bekräftad</strong>."
+      "Den som kryssar i rutan får ett bekräftelsemejl. Kampanjer till listan når dem först efter att de trycker på dess länk. Om de inte trycker på den inom 30 dagar visar meddelandet <strong>Aldrig bekräftad</strong>. Om bekräftelselänken går ut kan besökare välja formulärets rubrik för att öppna det igen så länge det tar emot svar."
     ]
   },
   "install": {

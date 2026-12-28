@@ -54,7 +54,7 @@
     "title": "Proś o zgodę na marketing",
     "text": [
       "Pole zgody marketingowej nigdy nie jest wymagane. Napisanie do Ciebie nie oznacza zgody na marketing, więc formularz zapisuje na listach wymagających zgody tylko tych, którzy ją wyrazili.",
-      "Osoba, która zaznaczy pole, dostaje e-mail z potwierdzeniem. Kampanie do listy docierają do niej dopiero po naciśnięciu linku. Jeśli nie naciśnie go w ciągu 30 dni, wiadomość pokazuje <strong>Nigdy nie potwierdzono</strong>."
+      "Osoba, która zaznaczy pole, dostaje e-mail z potwierdzeniem. Kampanie do listy docierają do niej dopiero po naciśnięciu linku. Jeśli nie naciśnie go w ciągu 30 dni, wiadomość pokazuje <strong>Nigdy nie potwierdzono</strong>. Jeśli link potwierdzający wygaśnie, odwiedzający mogą ponownie otworzyć formularz, wybierając jego tytuł, o ile nadal przyjmuje odpowiedzi."
     ]
   },
   "install": {

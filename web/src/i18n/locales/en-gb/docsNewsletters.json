@@ -182,7 +182,7 @@
       "On <strong>Add to your site</strong>, press <strong>Copy code</strong> and paste it into your website, or share the <strong>Link to the form</strong> that Nessie hosts."
     ],
     "after": [
-      "Every signup is confirmed by email before it counts, so nobody is added by someone else typing their address. The <strong>Signups</strong> tab shows each one, flags throwaway or suspicious ones, and can send the confirmation again.",
+      "Every signup is confirmed by email before it counts, so nobody is added by someone else typing their address. The <strong>Signups</strong> tab shows each one, flags throwaway or suspicious ones, and can send the confirmation again. If the confirmation link expires, visitors can select the form title to reopen the form while it’s still accepting submissions.",
       "Expand a blocked signup to see why it was blocked."
     ]
   },

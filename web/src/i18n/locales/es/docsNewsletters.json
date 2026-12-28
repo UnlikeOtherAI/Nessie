@@ -182,7 +182,7 @@
       "En <strong>Añadir a tu web</strong>, pulsa <strong>Copiar código</strong> y pégalo en tu sitio web, o comparte el <strong>Enlace al formulario</strong> que aloja Nessie."
     ],
     "after": [
-      "Cada suscripción se confirma por correo antes de contar, así que nadie puede añadir a otra persona escribiendo su dirección. La pestaña <strong>Suscripciones</strong> muestra cada una, marca las desechables o sospechosas y puede volver a enviar la confirmación.",
+      "Cada suscripción se confirma por correo antes de contar, así que nadie puede añadir a otra persona escribiendo su dirección. La pestaña <strong>Suscripciones</strong> muestra cada una, marca las desechables o sospechosas y puede volver a enviar la confirmación. Si el enlace de confirmación caduca, los visitantes pueden seleccionar el título del formulario para volver a abrirlo mientras siga aceptando respuestas.",
       "Despliega una suscripción bloqueada para ver el motivo."
     ]
   },

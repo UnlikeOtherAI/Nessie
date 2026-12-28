@@ -54,7 +54,7 @@
     "title": "Meminta persetujuan pemasaran",
     "text": [
       "Kotak centang pemasaran tidak pernah wajib diisi. Menulis kepada Anda bukan berarti setuju menerima pemasaran, jadi formulir hanya mengisi daftar yang memerlukan persetujuan.",
-      "Orang yang mencentang kotak itu mendapat email konfirmasi. Kampanye ke daftar hanya sampai kepada mereka setelah mereka menekan tautannya. Jika mereka tidak menekannya dalam 30 hari, pesan menampilkan <strong>Tidak pernah dikonfirmasi</strong>."
+      "Orang yang mencentang kotak itu mendapat email konfirmasi. Kampanye ke daftar hanya sampai kepada mereka setelah mereka menekan tautannya. Jika mereka tidak menekannya dalam 30 hari, pesan menampilkan <strong>Tidak pernah dikonfirmasi</strong>. Jika tautan konfirmasi kedaluwarsa, pengunjung dapat memilih judul formulir untuk membukanya kembali selama formulir masih menerima tanggapan."
     ]
   },
   "install": {

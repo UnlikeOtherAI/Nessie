@@ -182,7 +182,7 @@
       "A <strong>Hozzáadás a weboldalához</strong> részben nyomja meg a <strong>Kód másolása</strong> gombot, és illessze be a weboldalába, vagy ossza meg a Nessie által üzemeltetett <strong>Hivatkozás az űrlapra</strong> címet."
     ],
     "after": [
-      "Minden feliratkozást e-mailben meg kell erősíteni, mielőtt számítana, így senkit sem vesz fel valaki más, aki beírja a címét. A <strong>Feliratkozások</strong> lap mindegyiket mutatja, megjelöli az eldobható vagy gyanús bejegyzéseket, és újra el tudja küldeni a megerősítést.",
+      "Minden feliratkozást e-mailben meg kell erősíteni, mielőtt számítana, így senkit sem vesz fel valaki más, aki beírja a címét. A <strong>Feliratkozások</strong> lap mindegyiket mutatja, megjelöli az eldobható vagy gyanús bejegyzéseket, és újra el tudja küldeni a megerősítést. Ha a megerősítő hivatkozás lejár, a látogatók a címére kattintva újra megnyithatják az űrlapot, amíg az fogad válaszokat.",
       "Bontsa ki a letiltott feliratkozást, hogy lássa a letiltás okát."
     ]
   },

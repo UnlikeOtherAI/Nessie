@@ -54,7 +54,7 @@
     "title": "Tražite saglasnost za marketing",
     "text": [
       "Polje za potvrdu marketinga nikada nije obavezno. Pisanje vama nije saglasnost za marketing, pa obrazac puni samo liste koje zahtevaju saglasnost.",
-      "Osoba koja označi polje dobija imejl za potvrdu. Kampanje za listu stižu do nje tek kada pritisne njen link. Ako ga ne pritisne u roku od 30 dana, poruka prikazuje <strong>Nikada nije potvrđeno</strong>."
+      "Osoba koja označi polje dobija imejl za potvrdu. Kampanje za listu stižu do nje tek kada pritisne njen link. Ako ga ne pritisne u roku od 30 dana, poruka prikazuje <strong>Nikada nije potvrđeno</strong>. Ako link za potvrdu istekne, posetioci mogu da izaberu naslov obrasca i ponovo ga otvore dok još prima odgovore."
     ]
   },
   "install": {

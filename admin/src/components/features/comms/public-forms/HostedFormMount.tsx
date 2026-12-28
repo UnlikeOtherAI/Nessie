@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import type { NewsletterSignupFormStyle, NewsletterSignupOrigins } from '@nessie/schemas'
 
 import { getBaseUrl } from '../../../../lib/api-client'
@@ -53,17 +54,23 @@ export const HostedFormMount = ({ config, markup, scripts }: {
   return <div dangerouslySetInnerHTML={{ __html: markup }} />
 }
 
-/** A hosted page's landing: one heading and one line. */
-export const PublicFormLanding = ({ lead, title }: { lead: string; title: string }) => (
+type Landing = { lead: string; title: string; formLink?: { title: string; to: string } }
+
+export const PublicFormLanding = ({ formLink, lead, title }: Landing) => (
   <div className="grid gap-3">
     <h1 className="text-lg font-semibold">{title}</h1>
-    <p className="text-sm text-[color:var(--tx2)]">{lead}</p>
+    {lead ? <p className="break-words text-sm text-[color:var(--tx2)]">{lead}</p> : null}
+    {formLink ? (
+      <Link className="admin-button admin-button-secondary admin-button-wrap min-h-11 justify-self-start" to={formLink.to}>
+        {formLink.title}
+      </Link>
+    ) : null}
   </div>
 )
 
 export type PublicFormOutcome = 'confirmed' | 'invalid' | 'sent'
 
-type HostedFormBase = { accepting: boolean; style: NewsletterSignupFormStyle; title: string }
+type HostedFormBase = { accepting: boolean; id: string; style: NewsletterSignupFormStyle; title: string }
 type ViewState<T> = { form: T; kind: 'form' } | { kind: 'loading' | 'missing' | 'unreachable' }
 
 const HostedFormFrame = <T extends HostedFormBase>({
@@ -95,15 +102,17 @@ export const PublicHostedPage = <T extends HostedFormBase>({
   landingFor,
   load,
   outcome,
+  pagePath,
   renderConfig,
   renderMarkup,
   renderScripts,
   words,
 }: {
   formId: string
-  landingFor: (form: T, outcome: PublicFormOutcome | 'closed') => { lead: string; title: string }
+  landingFor: (form: T, outcome: PublicFormOutcome | 'closed') => Pick<Landing, 'lead' | 'title'>
   load: (formId: string) => Promise<T>
   outcome: PublicFormOutcome | null
+  pagePath: (formId: string) => string
   renderConfig: (form: T) => unknown
   renderMarkup: (form: T, origins: NewsletterSignupOrigins) => string
   renderScripts: (form: T, origins: NewsletterSignupOrigins) => readonly string[]
@@ -127,9 +136,11 @@ export const PublicHostedPage = <T extends HostedFormBase>({
     if (form) document.title = form.title
   }, [form])
 
-  const landing = form && (outcome || !form.accepting)
-    ? landingFor(form, outcome ?? 'closed')
-    : null
+  const landing = form && (outcome || !form.accepting) ? landingFor(form, outcome ?? 'closed') : null
+  // An expired link can lead back to a fresh form, never carrying the address or confirmation token.
+  const recovery = form && outcome === 'invalid' && form.accepting
+    ? { formLink: { title: form.title, to: pagePath(form.id) } }
+    : {}
 
   return (
     <main className="min-h-dvh bg-[color:var(--bg)] px-4 py-10 text-[color:var(--tx)]">
@@ -146,7 +157,7 @@ export const PublicHostedPage = <T extends HostedFormBase>({
             </Button>
           </div>
         ) : !form ? null : landing ? (
-          <PublicFormLanding lead={landing.lead} title={landing.title} />
+          <PublicFormLanding {...landing} {...recovery} />
         ) : (
           <HostedFormFrame
             form={form}

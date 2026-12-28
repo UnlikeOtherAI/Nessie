@@ -182,7 +182,7 @@
       "Druk bij <strong>Aan je site toevoegen</strong> op <strong>Code kopiëren</strong> en plak die in je website, of deel de <strong>Link naar het formulier</strong> die Nessie host."
     ],
     "after": [
-      "Elke aanmelding wordt per e-mail bevestigd voordat ze telt, dus niemand wordt toegevoegd doordat iemand anders zijn adres intypt. Het tabblad <strong>Aanmeldingen</strong> toont elke aanmelding, markeert wegwerpadressen of verdachte aanmeldingen, en kan de bevestiging opnieuw sturen.",
+      "Elke aanmelding wordt per e-mail bevestigd voordat ze telt, dus niemand wordt toegevoegd doordat iemand anders zijn adres intypt. Het tabblad <strong>Aanmeldingen</strong> toont elke aanmelding, markeert wegwerpadressen of verdachte aanmeldingen, en kan de bevestiging opnieuw sturen. Als de bevestigingslink verloopt, kunnen bezoekers het formulier via de titel opnieuw openen zolang het nog reacties accepteert.",
       "Klap een geblokkeerde aanmelding uit om de reden te zien."
     ]
   },

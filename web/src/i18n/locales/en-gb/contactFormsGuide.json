@@ -54,7 +54,7 @@
     "title": "Ask for marketing consent",
     "text": [
       "The marketing tick box is never required. Writing to you is not agreement to marketing, so a form fills only lists that require consent.",
-      "Someone who ticks the box gets a confirmation email. Campaigns to the list reach them only after they press its link. If they do not press it within 30 days, the message shows <strong>Never confirmed</strong>."
+      "Someone who ticks the box gets a confirmation email. Campaigns to the list reach them only after they press its link. If they do not press it within 30 days, the message shows <strong>Never confirmed</strong>. If the confirmation link expires, visitors can select the form title to reopen the form while it’s still accepting submissions."
     ]
   },
   "install": {

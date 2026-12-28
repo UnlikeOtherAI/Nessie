@@ -182,7 +182,7 @@
       "V časti <strong>Pridať na vašu stránku</strong> stlačte <strong>Kopírovať kód</strong> a vložte ho na svoju webovú stránku, alebo zdieľajte <strong>Odkaz na formulár</strong>, ktorý hostí Nessie."
     ],
     "after": [
-      "Každé prihlásenie sa pred započítaním potvrdí e-mailom, takže nikoho nepridá niekto, kto zadá jeho adresu. Karta <strong>Prihlásenia</strong> ukazuje každé z nich, označuje jednorazové alebo podozrivé a môže potvrdzovací e-mail poslať znova.",
+      "Každé prihlásenie sa pred započítaním potvrdí e-mailom, takže nikoho nepridá niekto, kto zadá jeho adresu. Karta <strong>Prihlásenia</strong> ukazuje každé z nich, označuje jednorazové alebo podozrivé a môže potvrdzovací e-mail poslať znova. Ak platnosť potvrdzovacieho odkazu vyprší, návštevníci môžu formulár znovu otvoriť kliknutím na jeho názov, kým ešte prijíma odpovede.",
       "Rozbaľte zablokované prihlásenie na odber a zistite dôvod zablokovania."
     ]
   },

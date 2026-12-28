@@ -54,7 +54,7 @@
     "title": "Küsi turundusnõusolekut",
     "text": [
       "Turundusnõusoleku märkeruut ei ole kunagi kohustuslik. Sulle kirjutamine ei ole nõusolek turundusele, seega vorm täidab ainult nimekirju, mis nõuavad nõusolekut.",
-      "Kes märkeruudu märgib, saab kinnituskirja. Nimekirja kampaaniad jõuavad temani alles pärast seda, kui ta on oma lingil klõpsanud. Kui ta seda 30 päeva jooksul ei tee, näitab sõnum <strong>Ei kinnitatud kunagi</strong>."
+      "Kes märkeruudu märgib, saab kinnituskirja. Nimekirja kampaaniad jõuavad temani alles pärast seda, kui ta on oma lingil klõpsanud. Kui ta seda 30 päeva jooksul ei tee, näitab sõnum <strong>Ei kinnitatud kunagi</strong>. Kui kinnituslink aegub, saavad külastajad vormi pealkirja kaudu uuesti avada, kuni vorm veel vastuseid vastu võtab."
     ]
   },
   "install": {

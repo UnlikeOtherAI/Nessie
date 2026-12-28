@@ -54,7 +54,7 @@
     "title": "Pyydä markkinointisuostumus",
     "text": [
       "Markkinointivalintaruutu ei ole koskaan pakollinen. Viestin kirjoittaminen ei ole suostumus markkinointiin, joten lomake täyttää vain listoja, jotka vaativat suostumuksen.",
-      "Ruudun valinnut saa vahvistussähköpostin. Listalle suunnatut kampanjat tavoittavat hänet vasta, kun hän painaa sen linkkiä. Jos hän ei paina sitä 30 päivän kuluessa, viestin kohdalla näkyy <strong>Ei koskaan vahvistettu</strong>."
+      "Ruudun valinnut saa vahvistussähköpostin. Listalle suunnatut kampanjat tavoittavat hänet vasta, kun hän painaa sen linkkiä. Jos hän ei paina sitä 30 päivän kuluessa, viestin kohdalla näkyy <strong>Ei koskaan vahvistettu</strong>. Jos vahvistuslinkki vanhenee, kävijät voivat avata lomakkeen uudelleen valitsemalla sen otsikon niin kauan kuin lomake ottaa vastaan vastauksia."
     ]
   },
   "install": {

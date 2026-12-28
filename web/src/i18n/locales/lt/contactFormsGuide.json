@@ -54,7 +54,7 @@
     "title": "Prašykite sutikimo gauti rinkodarą",
     "text": [
       "Rinkodaros varnelės langelis niekada nėra privalomas. Parašymas jums nereiškia sutikimo gauti rinkodarą, todėl forma užpildo tik sąrašus, kuriems reikia sutikimo.",
-      "Kas pažymi langelį, gauna patvirtinimo laišką. Kampanijos į sąrašą pasiekia juos tik tada, kai jie paspaudžia jo nuorodą. Jei per 30 dienų nepaspaudžia, žinutėje rodoma <strong>Niekada nepatvirtinta</strong>."
+      "Kas pažymi langelį, gauna patvirtinimo laišką. Kampanijos į sąrašą pasiekia juos tik tada, kai jie paspaudžia jo nuorodą. Jei per 30 dienų nepaspaudžia, žinutėje rodoma <strong>Niekada nepatvirtinta</strong>. Jei patvirtinimo nuoroda nebegalioja, lankytojai gali pasirinkti formos pavadinimą ir vėl ją atverti, kol ji dar priima atsakymus."
     ]
   },
   "install": {

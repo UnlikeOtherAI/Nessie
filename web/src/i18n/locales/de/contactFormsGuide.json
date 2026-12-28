@@ -54,7 +54,7 @@
     "title": "Um Marketing-Zustimmung bitten",
     "text": [
       "Das Marketing-Kontrollkästchen ist nie verpflichtend. Eine Nachricht an Sie ist keine Zustimmung zu Marketing, daher füllt ein Formular nur Listen, die eine Zustimmung verlangen.",
-      "Wer das Kästchen ankreuzt, bekommt eine Bestätigungs-E-Mail. Kampagnen an die Liste erreichen diese Person erst, nachdem sie deren Link gedrückt hat. Drückt sie ihn nicht innerhalb von 30 Tagen, zeigt die Nachricht <strong>Nie bestätigt</strong>."
+      "Wer das Kästchen ankreuzt, bekommt eine Bestätigungs-E-Mail. Kampagnen an die Liste erreichen diese Person erst, nachdem sie deren Link gedrückt hat. Drückt sie ihn nicht innerhalb von 30 Tagen, zeigt die Nachricht <strong>Nie bestätigt</strong>. Wenn der Bestätigungslink abläuft, können Besucher das Formular über seinen Titel erneut öffnen, solange es noch Antworten annimmt."
     ]
   },
   "install": {

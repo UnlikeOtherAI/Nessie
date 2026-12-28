@@ -54,7 +54,7 @@
     "title": "Pedir consentimento para marketing",
     "text": [
       "A caixa de seleção de marketing nunca é obrigatória. Escrever-lhe não é concordar com marketing, por isso um formulário só preenche listas que exigem consentimento.",
-      "Quem marcar a caixa recebe um email de confirmação. As campanhas para a lista só lhe chegam depois de carregar na ligação. Se não o fizer no prazo de 30 dias, a mensagem mostra <strong>Nunca confirmado</strong>."
+      "Quem marcar a caixa recebe um email de confirmação. As campanhas para a lista só lhe chegam depois de carregar na ligação. Se não o fizer no prazo de 30 dias, a mensagem mostra <strong>Nunca confirmado</strong>. Se a ligação de confirmação expirar, os visitantes podem selecionar o título do formulário para o reabrir enquanto este aceitar respostas."
     ]
   },
   "install": {

@@ -54,7 +54,7 @@
     "title": "Be om samtykke til markedsføring",
     "text": [
       "Avkrysningsboksen for markedsføring er aldri påkrevd. At noen skriver til deg, er ikke samtykke til markedsføring, så et skjema fyller bare lister som krever samtykke.",
-      "Den som krysser av i boksen, får en bekreftelses-e-post. Kampanjer til listen når dem først etter at de trykker på lenken. Hvis de ikke trykker på den innen 30 dager, viser meldingen <strong>Aldri bekreftet</strong>."
+      "Den som krysser av i boksen, får en bekreftelses-e-post. Kampanjer til listen når dem først etter at de trykker på lenken. Hvis de ikke trykker på den innen 30 dager, viser meldingen <strong>Aldri bekreftet</strong>. Hvis bekreftelseslenken utløper, kan besøkende velge tittelen på skjemaet for å åpne det på nytt så lenge det tar imot svar."
     ]
   },
   "install": {
