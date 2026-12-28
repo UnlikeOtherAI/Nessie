@@ -405,7 +405,7 @@
       "Izberite <strong>Osveži</strong>, da preverjanja znova preberete."
     ],
     "after": [
-      "Izbira repozitorijev, omejitev in vrstni red razvrščanja se shranijo v napravi, ki jo uporabljate. Če nekaterih rezultatov ni bilo mogoče prebrati, stran pove, da je seznam morda nepopoln, in jih ne prikaže kot uspešne."
+      "Izbira repozitorijev, omejitev in vrstni red razvrščanja se shranijo v napravi, ki jo uporabljate. Če nekaterih rezultatov ni bilo mogoče prebrati, stran pove, da je seznam morda nepopoln, in jih ne prikaže kot uspešne. Če iskanje repozitorijev ne uspe ali vrne nepopolne rezultate, poskusite znova. Izbira se bo ohranila."
     ]
   },
   "t3Permissions": {

@@ -405,7 +405,7 @@
       "Kontrolleri yeniden okumak için <strong>Yenile</strong> seçeneğini seçin."
     ],
     "after": [
-      "Depo seçimi, sınır ve sıralama, kullandığınız cihazda kaydedilir. Bazı sonuçlar okunamadıysa, sayfa listenin eksik olabileceğini söyler ve bunları geçen olarak göstermez."
+      "Depo seçimi, sınır ve sıralama, kullandığınız cihazda kaydedilir. Bazı sonuçlar okunamadıysa, sayfa listenin eksik olabileceğini söyler ve bunları geçen olarak göstermez. Depo araması başarısız olursa veya sonuçlar eksikse seçimlerinizi değiştirmeden yeniden deneyebilirsiniz."
     ]
   },
   "t3Permissions": {

@@ -13363,49 +13363,49 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odpovídá více repozitářů. Upřesněte hledání."
+            "value": "GitHub vrátil neúplné výsledky. Zkuste hledání upřesnit."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Es gibt weitere Treffer. Grenze die Suche ein."
+            "value": "Die Suchergebnisse von GitHub sind unvollständig. Grenze die Suche ein."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "More repositories match. Narrow your search to find yours."
+            "value": "GitHub returned incomplete results. Try a more specific search."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "More repositories match. Narrow your search to find yours."
+            "value": "GitHub returned incomplete results. Try a more specific search."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "More repositories match. Narrow your search to find yours."
+            "value": "GitHub returned incomplete results. Try a more specific search."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hay más repositorios que coinciden. Acota la búsqueda."
+            "value": "GitHub devolvió resultados incompletos. Prueba con una búsqueda más específica."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "D’autres dépôts correspondent. Précisez votre recherche."
+            "value": "Les résultats de GitHub sont incomplets. Précisez votre recherche."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ci sono altri repository corrispondenti. Restringi la ricerca."
+            "value": "GitHub ha restituito risultati incompleti. Prova una ricerca più specifica."
           }
         }
       }

@@ -405,7 +405,7 @@
       "Kies <strong>Vernieuwen</strong> om de controles opnieuw te lezen."
     ],
     "after": [
-      "De keuze van repositories, de limiet en de sorteervolgorde worden bewaard op het apparaat dat je gebruikt. Kunnen sommige resultaten niet worden gelezen, dan zegt de pagina dat de lijst mogelijk onvolledig is, en meldt hij ze niet als geslaagd."
+      "De keuze van repositories, de limiet en de sorteervolgorde worden bewaard op het apparaat dat je gebruikt. Kunnen sommige resultaten niet worden gelezen, dan zegt de pagina dat de lijst mogelijk onvolledig is, en meldt hij ze niet als geslaagd. Als het zoeken naar repository’s mislukt of onvolledige resultaten oplevert, kun je het opnieuw proberen. Je selectie blijft behouden."
     ]
   },
   "t3Permissions": {

@@ -405,7 +405,7 @@
       "Izaberite <strong>Osvježi</strong> da ponovo pročitate provjere."
     ],
     "after": [
-      "Izbor repozitorijuma, limit i redoslijed sortiranja čuvaju se na uređaju koji koristite. Ako neki rezultati nisu mogli biti pročitani, stranica kaže da lista možda nije potpuna i ne prikazuje ih kao uspješne."
+      "Izbor repozitorijuma, limit i redoslijed sortiranja čuvaju se na uređaju koji koristite. Ako neki rezultati nisu mogli biti pročitani, stranica kaže da lista možda nije potpuna i ne prikazuje ih kao uspješne. Ako pretraga repozitorija ne uspije ili vrati nepotpune rezultate, pokušajte ponovo bez promjene odabira."
     ]
   },
   "t3Permissions": {

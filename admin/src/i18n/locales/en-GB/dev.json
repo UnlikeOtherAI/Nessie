@@ -430,7 +430,7 @@
     "searchError": "Could not search GitHub repositories.",
     "searching": "Searching repositories…",
     "noRepositories": "No repositories found. Try an owner/repository name.",
-    "searchIncomplete": "More repositories match. Narrow your search to find yours.",
+    "searchIncomplete": "GitHub returned incomplete results. Try a more specific search.",
     "done": "Done",
     "perRepository": "Pull requests per repository",
     "sort": "Sort by",

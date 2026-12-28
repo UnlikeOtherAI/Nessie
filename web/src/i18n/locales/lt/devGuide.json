@@ -405,7 +405,7 @@
       "Pasirinkite <strong>Atnaujinti</strong>, kad patikrinimai būtų perskaityti iš naujo."
     ],
     "after": [
-      "Saugyklų pasirinkimas, riba ir rikiavimas išsaugomi įrenginyje, kurį naudojate. Jei kai kurių rezultatų nepavyko perskaityti, puslapis sako, kad sąrašas gali būti neišsamus, ir jų nerodo kaip sėkmingų."
+      "Saugyklų pasirinkimas, riba ir rikiavimas išsaugomi įrenginyje, kurį naudojate. Jei kai kurių rezultatų nepavyko perskaityti, puslapis sako, kad sąrašas gali būti neišsamus, ir jų nerodo kaip sėkmingų. Jei saugyklų paieška nepavyksta arba rezultatai neišsamūs, bandykite dar kartą. Pasirinkimai išliks."
     ]
   },
   "t3Permissions": {

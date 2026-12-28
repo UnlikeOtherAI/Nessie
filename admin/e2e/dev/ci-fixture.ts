@@ -1,16 +1,16 @@
 import type { GitHubCiConnection, GitHubCiQuery, GitHubCiReport } from '@nessie/schemas'
 
-const params = new URLSearchParams(window.location.search)
 const repositories = ['UnlikeOtherAI/Nessie', 'UnlikeOtherAI/nessie-computer', 'UnlikeOtherAI/nessie-skills']
-export const githubCiFixture = { reads: [] as { path: string; body: unknown }[], error: 0,
-  disconnected: false }
-Object.assign(window, { githubCiFixture })
+export const createCiFixture = (params: URLSearchParams) => ({
+  params, reads: [] as { path: string; body: unknown }[], error: 0, disconnected: false, attempts: 0,
+})
 const error = (status: number) => new Response(JSON.stringify({ error: {
   code: 'GITHUB_CI_UNAVAILABLE', message: 'GitHub checks are unavailable',
 } }), { status, headers: { 'content-type': 'application/json' } })
 
-export const answerGithubCi = (url: string, init?: RequestInit): unknown => {
+export const answerGithubCi = (githubCiFixture: ReturnType<typeof createCiFixture>, url: string, init?: RequestInit) => {
   if (!url.startsWith('/api/v1/executors/dev/github-ci/')) return undefined
+  const { params } = githubCiFixture
   const body: unknown = init?.body ? JSON.parse(String(init.body)) : null
   githubCiFixture.reads.push({ path: url, body })
   if (githubCiFixture.error) return error(githubCiFixture.error)
@@ -25,7 +25,18 @@ export const answerGithubCi = (url: string, init?: RequestInit): unknown => {
     }
     return { data: connection }
   }
-  if (url.endsWith('/repositories')) return { data: { repositories, incomplete: false } }
+  if (url.endsWith('/repositories')) {
+    if (params.get('ciSearch') === 'recovery') {
+      if ((body as { query: string }).query !== 'UnlikeOtherAI') {
+        return { data: { repositories: [], incomplete: false } }
+      }
+      const attempt = ++githubCiFixture.attempts
+      if (attempt === 1) return { data: { repositories: [], incomplete: true } }
+      if (attempt === 2) return error(503)
+      if (attempt === 3) return { data: { repositories: repositories.slice(0, 1), incomplete: true } }
+    }
+    return { data: { repositories, incomplete: false } }
+  }
   const query = body as GitHubCiQuery
   const report: GitHubCiReport = { checkedAt: new Date().toISOString(), incomplete: state === 'partial',
     pullRequests: state === 'clear' ? [] : query.repositories.flatMap((repository, index) =>

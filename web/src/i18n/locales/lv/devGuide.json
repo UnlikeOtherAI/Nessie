@@ -405,7 +405,7 @@
       "Izvēlieties <strong>Atsvaidzināt</strong>, lai pārbaudes nolasītu vēlreiz."
     ],
     "after": [
-      "Izvēlētie repozitoriji, ierobežojums un kārtošanas secība tiek saglabāti ierīcē, ko izmantojat. Ja daļu rezultātu nevarēja nolasīt, lapa norāda, ka saraksts var būt nepilnīgs, un nenorāda tos kā izturētus."
+      "Izvēlētie repozitoriji, ierobežojums un kārtošanas secība tiek saglabāti ierīcē, ko izmantojat. Ja daļu rezultātu nevarēja nolasīt, lapa norāda, ka saraksts var būt nepilnīgs, un nenorāda tos kā izturētus. Ja repozitoriju meklēšana neizdodas vai rezultāti ir nepilnīgi, mēģiniet vēlreiz. Jūsu izvēle saglabāsies."
     ]
   },
   "t3Permissions": {

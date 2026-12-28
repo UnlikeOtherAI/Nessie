@@ -405,7 +405,7 @@
       "Scegli <strong>Aggiorna</strong> per rileggere i controlli."
     ],
     "after": [
-      "La scelta dei repository, il limite e l’ordine vengono salvati sul dispositivo che usi. Se alcuni risultati non si sono potuti leggere, la pagina indica che l’elenco può essere incompleto e non li segnala come superati."
+      "La scelta dei repository, il limite e l’ordine vengono salvati sul dispositivo che usi. Se alcuni risultati non si sono potuti leggere, la pagina indica che l’elenco può essere incompleto e non li segnala come superati. Se la ricerca dei repository non riesce o restituisce risultati incompleti, riprova senza cambiare la selezione."
     ]
   },
   "t3Permissions": {

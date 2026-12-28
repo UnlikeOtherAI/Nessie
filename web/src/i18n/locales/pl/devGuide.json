@@ -405,7 +405,7 @@
       "Wybierz <strong>Odśwież</strong>, aby odczytać sprawdzenia jeszcze raz."
     ],
     "after": [
-      "Wybór repozytoriów, limit i kolejność sortowania są zapisywane na urządzeniu, którego używasz. Jeśli nie udało się odczytać niektórych wyników, strona mówi, że lista może być niepełna, i nie oznacza ich jako zaliczonych."
+      "Wybór repozytoriów, limit i kolejność sortowania są zapisywane na urządzeniu, którego używasz. Jeśli nie udało się odczytać niektórych wyników, strona mówi, że lista może być niepełna, i nie oznacza ich jako zaliczonych. Jeśli wyszukiwanie repozytoriów nie powiedzie się lub wyniki będą niepełne, spróbuj ponownie. Zaznaczenie zostanie zachowane."
     ]
   },
   "t3Permissions": {

@@ -405,7 +405,7 @@
       "Elige <strong>Actualizar</strong> para volver a leer las comprobaciones."
     ],
     "after": [
-      "La elección de repositorios, el límite y el orden se guardan en el dispositivo que usas. Si algunos resultados no se pudieron leer, la página indica que la lista puede estar incompleta y no los da por correctos."
+      "La elección de repositorios, el límite y el orden se guardan en el dispositivo que usas. Si algunos resultados no se pudieron leer, la página indica que la lista puede estar incompleta y no los da por correctos. Si la búsqueda de repositorios falla o devuelve resultados incompletos, puedes repetirla sin cambiar tu selección."
     ]
   },
   "t3Permissions": {

@@ -405,7 +405,7 @@
       "Válassza a <strong>Frissítés</strong> lehetőséget, hogy újra beolvassa az ellenőrzéseket."
     ],
     "after": [
-      "A tárolók kiválasztása, a korlát és a rendezési sorrend abban az eszközben mentődik, amelyet használ. Ha egyes eredményeket nem sikerült beolvasni, az oldal jelzi, hogy a lista hiányos lehet, és nem tünteti fel őket sikeresnek."
+      "A tárolók kiválasztása, a korlát és a rendezési sorrend abban az eszközben mentődik, amelyet használ. Ha egyes eredményeket nem sikerült beolvasni, az oldal jelzi, hogy a lista hiányos lehet, és nem tünteti fel őket sikeresnek. Ha a tárolók keresése sikertelen, vagy a találatok hiányosak, próbálja újra. A kijelölések megmaradnak."
     ]
   },
   "t3Permissions": {

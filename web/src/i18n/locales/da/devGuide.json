@@ -405,7 +405,7 @@
       "Vælg <strong>Opdater</strong> for at læse tjekkene igen."
     ],
     "after": [
-      "Valget af repositories, grænsen og sorteringen gemmes på den enhed, du bruger. Hvis nogle resultater ikke kunne læses, siger siden, at listen måske er ufuldstændig, og rapporterer dem ikke som bestået."
+      "Valget af repositories, grænsen og sorteringen gemmes på den enhed, du bruger. Hvis nogle resultater ikke kunne læses, siger siden, at listen måske er ufuldstændig, og rapporterer dem ikke som bestået. Hvis søgningen efter repositories mislykkes eller giver ufuldstændige resultater, kan du prøve igen uden at ændre dine valg."
     ]
   },
   "t3Permissions": {

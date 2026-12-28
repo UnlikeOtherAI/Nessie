@@ -405,7 +405,7 @@
       "Zvolte <strong>Obnovit</strong>, aby se kontroly načetly znovu."
     ],
     "after": [
-      "Výběr repozitářů, limit a pořadí řazení se uloží na zařízení, které používáte. Pokud některé výsledky nebylo možné načíst, stránka uvede, že seznam může být neúplný, a neoznačí je jako úspěšné."
+      "Výběr repozitářů, limit a pořadí řazení se uloží na zařízení, které používáte. Pokud některé výsledky nebylo možné načíst, stránka uvede, že seznam může být neúplný, a neoznačí je jako úspěšné. Když se hledání repozitářů nezdaří nebo vrátí neúplné výsledky, zkuste to znovu. Výběr zůstane zachovaný."
     ]
   },
   "t3Permissions": {

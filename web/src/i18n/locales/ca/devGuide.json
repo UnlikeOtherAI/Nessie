@@ -405,7 +405,7 @@
       "Tria <strong>Actualitza</strong> per tornar a llegir les comprovacions."
     ],
     "after": [
-      "L’elecció de repositoris, el límit i l’ordre es desen al dispositiu que fas servir. Si no s’han pogut llegir alguns resultats, la pàgina diu que la llista pot estar incompleta i no els marca com a correctes."
+      "L’elecció de repositoris, el límit i l’ordre es desen al dispositiu que fas servir. Si no s’han pogut llegir alguns resultats, la pàgina diu que la llista pot estar incompleta i no els marca com a correctes. Si la cerca de repositoris falla o retorna resultats incomplets, torneu-ho a provar sense canviar la selecció."
     ]
   },
   "t3Permissions": {
