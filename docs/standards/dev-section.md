@@ -6,7 +6,7 @@
 ## Session sources
 
 - **T3 Code** (`pingdotgg/t3code`, MIT): Dev lists local T3 sessions by default for online private Computer owners (same OS account; renewable feed on first read; **Show T3 sessions** clears/restarts; pause/hours/local-app/command limits apply).
-- Local T3 session routes: `/api/v1/executors/:id/t3-sessions/:threadId/{history,items?itemId=…,send,interrupt,respond,inspect}` (signed Computer connection; no T3 Connect tunnel/grant). Windows elevated T3 (≥1.1.30) reported only if `userdata` is in owner profile, owner/admin/SYSTEM ACL, and server predates `server-runtime.json`.
+- Local T3 session routes: `/api/v1/executors/:id/t3-sessions/:threadId/{history,items?itemId=…,send,interrupt,respond,inspect}` (signed Computer connection; no T3 Connect tunnel/grant). The routes and the MCP tools share `dev-t3-session-actions.ts` ([paired agents](paired-agents.md#coding-conversation-permissions)). Windows elevated T3 (≥1.1.30) reported only if `userdata` is in owner profile, owner/admin/SYSTEM ACL, and server predates `server-runtime.json`.
 - **Native sessions** (`native`): answered on `ExecutorSessionWatch` (gated behind `other_coding_sessions`).
 
 ## Pages and addresses

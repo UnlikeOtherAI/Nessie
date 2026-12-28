@@ -110,7 +110,7 @@
   "codingSessions": {
     "title": "Lejo një program të nisë sesione kodimi",
     "text": [
-      "Kjo ofrohet për programin tuaj aktiv që ka lejen <strong>Kontrollo punën e kodimit</strong>."
+      "Një program me lejen <strong>Kontrollo punën e kodimit</strong> mund të nisë sesione T3 Code në kompjuterët tuaj. Ndiqni këto hapa vetëm nëse programi juaj duhet të nisë sesione edhe me lejet e një agjenti Nessie."
     ],
     "steps": [
       "Hapni programin nga <strong>Programet e hyra me emrin tënd</strong>.",

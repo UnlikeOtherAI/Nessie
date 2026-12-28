@@ -404,6 +404,7 @@ export { devThreadAdmission, reserveDevThread } from './dev-thread-admission.js'
 export * from './dev-admission.js'
 export { readT3SessionLists, refreshT3OrganizeList, setT3SessionList, organizeT3SessionOnComputer }
   from './t3-local-sessions.js'
+export { awaitT3LocalBridge, awaitT3SessionLists } from './t3-session-list-wait.js'
 export { t3TicketOrganizePolicy, checkT3Organize, retiresT3Thread, t3OrganizeFailureText,
   physicalT3OrganizePolicy, matchPhysicalT3Links, readPhysicalT3Links, lockT3PhysicalThread, lockT3WriterRows,
   reserveT3GroupCreation, readT3AfterChange,

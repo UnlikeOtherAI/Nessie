@@ -68,8 +68,13 @@ writer, incompatible policy or unverified PR. Never replay a send or reuse appro
 - **Withheld turn.** Only a confirmed move during a send or a resumed follow-up permits a settlement
   decision. Read `imports: true` and confirm the exact `settlementRef` through `dev_thread_publish`.
   Recheck the assignment, credential, grants, links, moved turn, head, merge, open PRs and queues.
-  If the destination already settled, record settlement and withdrawal together. The original send
-  remains unknown. The destination must match the Computer and platform pin. The origin may differ.
+  When the destination already settled during an unconfirmed send, both the import check and the
+  merge preview report `originalIdle`, `originalSettled`, `destinationIdle`, `destinationSettled` and
+  `openBranchPullRequests`. Nessie checks both recent run lists, active turns, requests, thread waits
+  and background work after verifying the PR. These facts cover session activity only. The ticket agent
+  checks the scope of the merge and any holds before confirming. Settlement and withdrawal are recorded
+  together. Delivery stays unknown. Never replay the send. The destination must match the Computer
+  and platform pin. The origin may differ.
   No free slot is needed. Verify both ends. Defer archiving during holds or queued work.
 - **Open follow-up.** For a released, settled original, inspect `dev_thread_read({ sessionId, imports: true })`.
   Verify one open PR, its head, the exact move and the idle destination. The assigned agent can reserve

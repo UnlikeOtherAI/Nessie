@@ -1,5 +1,5 @@
 {
-  "codingLaunch": "Untuk memulai sesi pemrograman dari aplikasi terhubung, buka Pengaturan Anda → Keamanan → Nessie MCP. Pilih aplikasi, lingkungan T3, dan agen Nessie, lalu konfirmasi izin. Anda dapat mencabut izin di halaman yang sama.",
+  "codingLaunch": "Aplikasi terhubung dapat menampilkan daftar sesi T3 Code Anda di semua komputer dan membacanya. Jika Anda juga mengizinkannya mengendalikan pekerjaan pengodean, aplikasi dapat mengirim pesan ke sesi, menjawab pertanyaannya, menghentikannya, atau memulai sesi baru. Komputer harus menyala, dengan Nessie Computer dan T3 Code berjalan. Sebelum aplikasi dapat memulai sesi di komputer, hubungkan T3 Code di komputer itu lewat Dev → Mesin. Anda sendiri yang menyetujui perintah dan memasukkan data rahasia.",
   "approvals": {
     "heading": "Izin persetujuan",
     "body": "Saat menghubungkan aplikasi, pilih <code>approvals_read</code> agar aplikasi dapat melihat permintaan di tim ini yang menunggu keputusan Anda. Pilih <code>approvals_write</code> jika aplikasi boleh menyetujui atau menolak atas nama Anda."

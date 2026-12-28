@@ -1,5 +1,5 @@
 {
-  "codingLaunch": "Ühendatud rakendusest koodiseansside alustamiseks ava Sinu seaded → Turvalisus → Nessie MCP. Vali rakendus, T3 keskkond ja Nessie agent ning kinnita luba. Loa saad samal lehel tühistada.",
+  "codingLaunch": "Ühendatud rakendus saab kuvada sinu T3 Code'i kodeerimisseansside loendi kõigis sinu arvutites ja neid lugeda. Kui lubad sellel ka kodeerimistööd juhtida, saab ta seansile saata sõnumi, vastata selle küsimusele, seansi peatada või alustada uut seanssi. Arvuti peab olema sisse lülitatud ning seal peavad töötama Nessie Computer ja T3 Code. Enne kui rakendus saab arvutis seansse alustada, ühenda seal T3 Code jaotises Dev → Machines. Käsud kinnitad ise ja salajased andmed sisestad ise.",
   "approvals": {
     "heading": "Kinnitamise õigused",
     "body": "Rakenduse ühendamisel vali <code>approvals_read</code>, et see näeks selles tiimis sinu otsust ootavaid taotlusi. Vali <code>approvals_write</code>, kui rakendus võib taotlusi sinu nimel kinnitada või tagasi lükata."

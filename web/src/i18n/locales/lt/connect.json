@@ -1,5 +1,5 @@
 {
-  "codingLaunch": "Norėdami pradėti programavimo seansus iš prijungtos programėlės, atidarykite Jūsų nustatymai → Sauga → Nessie MCP. Pasirinkite programėlę, T3 aplinką ir Nessie agentą ir patvirtinkite leidimą. Tame pačiame puslapyje galite jį atšaukti.",
+  "codingLaunch": "Prijungta programėlė gali peržiūrėti visų jūsų kompiuterių T3 Code sesijas ir jas skaityti. Jei leidžiate jai valdyti kodavimo darbą, ji gali siųsti sesijai žinutę, atsakyti į jos klausimą, ją sustabdyti arba pradėti naują sesiją. Kompiuteris turi būti įjungtas, o Nessie Computer ir T3 Code turi veikti. Kad programėlė galėtų pradėti sesijas kompiuteryje, pirmiausia tame kompiuteryje prijunkite T3 Code skiltyje Dev → Mašinos. Komandas patvirtinate ir slaptus duomenis įvedate patys.",
   "approvals": {
     "heading": "Patvirtinimo leidimai",
     "body": "Prijungdami programėlę pasirinkite <code>approvals_read</code>, kad ji galėtų matyti šios komandos užklausas, laukiančias jūsų sprendimo. Pasirinkite <code>approvals_write</code>, jei programėlė gali jūsų vardu jas patvirtinti arba atmesti."

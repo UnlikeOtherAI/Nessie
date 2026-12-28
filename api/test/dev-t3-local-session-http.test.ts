@@ -1,19 +1,13 @@
 import assert from 'node:assert/strict'
-import { generateKeyPairSync, randomUUID, sign } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { setTimeout as delay } from 'node:timers/promises'
-import { gzipSync } from 'node:zlib'
 import Fastify from 'fastify'
-import { executorCommandDigest } from '../../packages/executor-manage/src/executor-command-codec.js'
 import { leaseTestPrisma, seedLeaseWorld } from '../../packages/executor-manage/test/lease-fixture.js'
-import { canonicalExecutorPayload, reportExecutorHeartbeat } from '@nessie/executor-manage'
-import type { T3LocalBridgeReply, T3LocalBridgeRequest } from '@nessie/schemas'
 import { registerDevMachineRoutes } from '../src/routes/dev-machines.js'
 import type { RouteDeps } from '../src/routes/types.js'
+import { t3BridgeComputer } from './t3-bridge-computer.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
-
-const gz = (value: unknown) => gzipSync(Buffer.from(JSON.stringify(value), 'utf8')).toString('base64url')
 
 dbTest('local T3 session bridge streams bounded history, paginates, loads items and controls sessions without DevEnvironment links', async () => {
   const prisma = leaseTestPrisma()
@@ -37,13 +31,6 @@ dbTest('local T3 session bridge streams bounded history, paginates, loads items 
 
   try {
     await prisma.teamMember.create({ data: { teamId, userId: world.adminId, role: 'owner' } })
-    const keys = generateKeyPairSync('ed25519')
-    const machine = await prisma.executor.update({
-      where: { id: world.executorId },
-      data: {
-        machinePublicKey: keys.publicKey.export({ format: 'der', type: 'spki' }).toString('base64url'),
-      },
-    })
     registerDevMachineRoutes(app, deps)
 
     // Without an answer from UOA only T3 Code's sessions are offered.
@@ -51,55 +38,17 @@ dbTest('local T3 session bridge streams bounded history, paginates, loads items 
     assert.equal(features.statusCode, 200, features.body)
     assert.deepEqual(features.json().data, { otherSessions: false })
 
-    const envId = randomUUID()
+    const computer = await t3BridgeComputer(prisma, world, 'dev-t3-bridge-fixture')
+    const { environmentId: envId, heartbeat, answering: driveBridge } = computer
     const threadId = 'thread-local-1'
+    computer.rows.push({ id: threadId, title: 'Local Factory Plan', running: true, updatedAt: new Date().toISOString() })
     const listing = await app.inject({ url: '/api/v1/executors/dev/machines/t3-sessions' })
     assert.equal(listing.statusCode, 200, listing.body)
     assert.equal(listing.json().data[0].enabled, true)
-    const feed = await prisma.executorT3SessionFeed.findUniqueOrThrow({ where: { executorId: world.executorId } })
-    const snapshot = { environmentId: envId, more: false,
-      rows: [{ id: threadId, title: 'Local Factory Plan', running: true, updatedAt: new Date().toISOString() }] }
-    let lastBeat = Date.now()
-    const heartbeat = (reply?: T3LocalBridgeReply) => {
-      lastBeat = Math.max(Date.now(), lastBeat + 1)
-      const payload = {
-        executorId: world.executorId,
-        connectionEpoch: machine.activeConnectionEpoch.toString(),
-        observedAt: new Date(lastBeat).toISOString(),
-        t3Sessions: { key: feed.key, digest: executorCommandDigest(snapshot), snapshot },
-        t3LocalBridge: { ready: true, environmentId: envId, ...(reply ? { reply } : {}) },
-      }
-      const signature = sign(
-        null,
-        Buffer.from(canonicalExecutorPayload('nessie.executor.daemon.heartbeat.v1', payload)),
-        keys.privateKey,
-      ).toString('base64url')
-      return reportExecutorHeartbeat(prisma, { ...payload, signature }, new Date(), deps.encryptionKeyRing)
-    }
 
     // Announce bridge ready on heartbeat (no DevEnvironment or T3 Connect host configured).
     const firstBeat = await heartbeat()
     assert.equal(firstBeat.t3LocalBridgeSupported, true)
-
-    const driveBridge = async <T>(
-      httpPromise: Promise<T>,
-      answer: (req: T3LocalBridgeRequest) => unknown,
-      refusal?: { status: number; code: string; error: string },
-    ): Promise<T> => {
-      const response = Promise.resolve(httpPromise)
-      for (let attempt = 0; attempt < 80; attempt++) {
-        const beat = await heartbeat()
-        const req = beat.t3LocalBridgeRequests?.[0]
-        if (req) {
-          const payload = answer(req)
-          await heartbeat(refusal ? { id: req.id, ok: false, ...refusal }
-            : { id: req.id, ok: true, status: 200, payloadGzip: gz(payload) })
-          break
-        }
-        await delay(25)
-      }
-      return response
-    }
 
     const base = `/api/v1/executors/${world.executorId}/t3-sessions/${threadId}`
 

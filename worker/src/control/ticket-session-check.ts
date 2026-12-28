@@ -22,8 +22,9 @@ export function sessionCheckNote(facts: Facts): string {
   }
   if (!facts.released && facts.pendingSend) return 'A T3 send has no acceptance receipt. Reconcile the original request. '
     + 'If T3 moved it, read imports:true on the original. For a settled destination with a verified merge, '
-    + 'use dev_thread_publish with merged:true and confirm settlementRef only after checking both sessions. '
-    + 'Do not resend new instructions, retire the session or start another writer.'
+    + 'use dev_thread_publish with merged:true. Check originalIdle, destinationIdle and openBranchPullRequests. '
+    + 'Confirm settlementRef only if both ends are idle, the branch has no open PR and no other session work remains. '
+    + 'Delivery stays unknown. Do not resend, use retire:true or start another writer.'
   if (facts.personal) return ''
   if (!facts.released && facts.watched) return 'A possible T3 move is unresolved. Verify the destination and access.'
   if (facts.merged && !facts.settled) return 'The merged PR has no matching T3 settlement receipt.'

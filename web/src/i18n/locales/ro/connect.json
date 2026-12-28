@@ -1,5 +1,5 @@
 {
-  "codingLaunch": "Pentru a porni sesiuni de programare dintr-o aplicație conectată, deschide Setările tale → Securitate → Nessie MCP. Selectează aplicația, un mediu T3 și un agent Nessie, apoi confirmă permisiunea. O poți revoca pe aceeași pagină.",
+  "codingLaunch": "O aplicație conectată poate vedea lista sesiunilor dvs. T3 Code de pe toate calculatoarele dvs. și le poate citi. Dacă îi permiteți și să controleze lucrul la cod, poate trimite unei sesiuni un mesaj, poate răspunde la întrebarea ei, o poate opri sau poate porni o sesiune nouă. Calculatorul trebuie să fie pornit, cu Nessie Computer și T3 Code în funcțiune. Înainte ca o aplicație să poată porni sesiuni pe un calculator, conectați T3 Code pe acel calculator, în Dev → Machines. Comenzile le aprobați și datele secrete le introduceți dvs. personal.",
   "approvals": {
     "heading": "Permisiuni de aprobare",
     "body": "Când conectezi o aplicație, alege <code>approvals_read</code> ca aceasta să vadă cererile care așteaptă decizia ta în această echipă. Alege <code>approvals_write</code> dacă aplicația le poate aproba sau respinge în numele tău."

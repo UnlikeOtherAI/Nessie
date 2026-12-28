@@ -1,10 +1,16 @@
 import { randomUUID } from 'node:crypto'
 import { createMcpSecretResolver, devT3Connection } from '@nessie/mcp-manage'
 import { verifiedDevEnvironmentMachines } from '@nessie/executor-manage'
+import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import { recordAgentSteeringNotice } from './dev-session-steering-notice.js'
 import { getTask } from './tasks.js'
 import type { RouteDeps } from '../routes/types.js'
 
+/** What reading or steering a person's T3 session needs, on a page or through a connected app. */
+export type T3SessionDeps = Pick<RouteDeps, 'prisma' | 'taskVisibilityFor' | 'personDisplays'> & {
+  encryptionKeyRing: EncryptionKeyRingInput
+}
 export type FlatMessage = { id: string; kind: string; text: string; at: string | null }
 export type ProviderOption = { provider: string; label?: string; models: string[] }
 
@@ -127,8 +133,8 @@ export function summarizeT3Thread(projection: Record<string, unknown> | null) {
 }
 
 export async function resolveAuthorizedT3Link(
-  deps: RouteDeps,
-  actor: NonNullable<ReturnType<RouteDeps['requireActorContext']>>,
+  deps: T3SessionDeps,
+  actor: AuthorizedActionContext,
   machineId: string,
   threadId: string,
 ) {
@@ -168,8 +174,8 @@ export async function resolveAuthorizedT3Link(
 }
 
 export async function sendViaAuthorizedT3Link(
-  deps: RouteDeps,
-  actor: NonNullable<ReturnType<RouteDeps['requireActorContext']>>,
+  deps: T3SessionDeps,
+  actor: AuthorizedActionContext,
   authorized: NonNullable<Awaited<ReturnType<typeof resolveAuthorizedT3Link>>>,
   executorId: string,
   threadId: string,

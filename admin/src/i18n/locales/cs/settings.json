@@ -884,7 +884,7 @@
     "reviewCode": "Zkontrolovat oprávnění",
     "t3Launch": {
       "title": "Spouštění relací pro programování",
-      "description": "Vyberte prostředí T3, které může tento program používat, a agenta Nessie, jehož oprávnění může využít ke spouštění relací v tomto týmu.",
+      "description": "Tento program už může spouštět relace na vašich vlastních počítačích. Chcete-li, aby je spouštěl také s oprávněními agenta Nessie, vyberte prostředí T3 a agenta.",
       "empty": "Není k dispozici žádné vhodné prostředí T3 nebo agent Nessie.",
       "failed": "Oprávnění ke spuštění T3 se nepodařilo načíst nebo změnit.",
       "unavailable": "Nedostupné",

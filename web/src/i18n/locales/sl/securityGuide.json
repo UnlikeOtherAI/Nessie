@@ -110,7 +110,7 @@
   "codingSessions": {
     "title": "Dovolite programu, da začne delovne seje kodiranja",
     "text": [
-      "To je na voljo za vaš aktivni program, ki ima dovoljenje <strong>Nadzor dela s kodo</strong>."
+      "Program z dovoljenjem <strong>Nadzor dela s kodo</strong> lahko zažene seje T3 Code na vaših računalnikih. Te korake sledite samo, če mora vaš program zaganjati seje tudi z dovoljenji agenta Nessie."
     ],
     "steps": [
       "Odprite program v razdelku <strong>Programi, prijavljeni kot vi</strong>.",
