@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Remove a chat star from any device",
+  "changes": [
+    "A direct chat recognises a star added on the web, iPhone, iPad or Android. Removing it leaves group chats with the same person or agent alone.",
+    "Mobile apps now star the conversation when you choose a built-in agent such as the Agent Designer."
+  ]
+}

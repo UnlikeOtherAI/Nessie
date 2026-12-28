@@ -210,7 +210,7 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
     selfConversation: isSelfConversation(activeChannel, me?.user.id ?? null),
     toolId,
   })
-  const titleFavorite = useChannelTitleFavorite({ activeChannel, personalAssistantAgent })
+  const titleFavorite = useChannelTitleFavorite({ activeChannel, conversationAgent, personalAssistantAgent })
   const openRoute = (path: string) => { void navigate(path) }
   const callEligible =
     !isPersonalAssistantConversation && channelUsers.length >= 2

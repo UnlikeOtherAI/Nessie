@@ -36,3 +36,8 @@ export const isUserDmChannel = (
   && !isGlobalAgentChannel(channel)
   && !isNessieSupportChannel(channel)
   && Boolean(channel.dmUserId)
+
+/** A single agent can also be present in a group, dashboard or shared room. */
+export const isDirectAgentDm = (channel: ChannelRecord | null): boolean =>
+  channel?.type === 'dm' && !channel.isGroupDm && !channel.dmUserId && !channel.systemChannelType
+  && !channel.dashboardId && channel.viewerIsMember !== false

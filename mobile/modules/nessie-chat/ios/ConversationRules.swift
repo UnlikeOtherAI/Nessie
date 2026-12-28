@@ -6,30 +6,45 @@ struct ConversationStar {
   let id: String
   let roomID: String
 
+  init(type: String, id: String, roomID: String?) {
+    self.type = type
+    self.id = id
+    self.roomID = roomID ?? ""
+  }
+
   init(channel: ChatValue, agent: ChatValue?) {
-    roomID = channel.id
     let person = channel["dmUserId"].text
+    let kind = channel["systemChannelType"].text
     let direct = channel["type"].text == "dm" && !channel["isGroupDm"].yes
-    if direct, !person.isEmpty, channel["systemChannelType"].text.isEmpty {
-      type = "user"
-      id = person
-    } else if direct, let agent, !agent.id.isEmpty {
-      type = "agent"
-      id = agent.id
+    if direct, !person.isEmpty, kind.isEmpty {
+      self.init(type: "user", id: person, roomID: channel.id)
+    } else if direct, channel["dashboardId"].text.isEmpty, channel["viewerIsMember"] != .flag(false),
+      let agent, !agent.id.isEmpty,
+      kind == "personal_assistant" || (kind.isEmpty && !agent["systemManaged"].yes
+        && (agent["homeChannelId"].text.isEmpty || agent["homeChannelId"].text == channel.id)) {
+      self.init(type: "agent", id: agent.id, roomID: channel.id)
     } else {
-      type = "channel"
-      id = channel.id
+      self.init(type: "channel", id: channel.id, roomID: channel.id)
     }
   }
 
   var path: String { "/api/v1/messaging/favorites/" + type + "/" + id }
 
-  func preference(_ value: ChatValue) -> Bool {
-    (value["type"].text == type && value.id == id) || (value["type"].text == "channel" && value.id == roomID)
+  private func matches(_ kind: String, _ key: String) -> Bool {
+    (kind == type && key == id) || (!roomID.isEmpty && kind == "channel" && key == roomID)
   }
 
-  func favorite(_ value: ChatValue) -> Bool {
-    value["targetType"].text == type && value["targetId"].text == id
+  private func preference(_ value: ChatValue) -> Bool { matches(value["type"].text, value.id) }
+
+  private func favorite(_ value: ChatValue) -> Bool { matches(value["targetType"].text, value["targetId"].text) }
+
+  /// A web favorite can name the room itself. Delete the keys actually present.
+  func paths(adding: Bool, favorites: [ChatValue]) -> [String] {
+    guard !adding else { return [path] }
+    let saved = favorites.filter(favorite).map {
+      ConversationStar(type: $0["targetType"].text, id: $0["targetId"].text, roomID: nil).path
+    }
+    return saved.isEmpty ? [path] : saved
   }
 
   func isStarred(me: ChatValue, favorites: [ChatValue]) -> Bool {

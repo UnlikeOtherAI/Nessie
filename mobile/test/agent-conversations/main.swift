@@ -102,6 +102,23 @@ func conversationStars() {
   precondition(person.isStarred(me: .null, favorites: added))
   precondition(person.applying(true, to: added) == added)
   precondition(person.applying(false, to: added) == [other])
+  let web: ChatValue = .object(["targetType": .string("channel"), "targetId": .string(channel)])
+  let roomPath = "/api/v1/messaging/favorites/channel/" + channel
+  precondition(person.isStarred(me: .null, favorites: [web]))
+  precondition(person.paths(adding: false, favorites: [web]) == [roomPath])
+  precondition(person.paths(adding: false, favorites: [web] + added) == [roomPath, person.path])
+  precondition(person.applying(false, to: [web] + added) == [other])
+  let agentChat = ConversationStar(channel: room, agent: agent)
+  precondition(agentChat.isStarred(me: .null, favorites: [web]))
+  precondition(agentChat.paths(adding: false, favorites: [web, other]) == [roomPath, agentChat.path])
+  let managed = agent.setting("systemManaged", .flag(true))
+  precondition(ConversationStar(channel: room, agent: managed).path == roomPath)
+  let builtin = room.setting("systemChannelType", .string("system_agent"))
+  precondition(ConversationStar(channel: builtin, agent: agent).path == roomPath)
+  let pa = room.setting("systemChannelType", .string("personal_assistant"))
+  precondition(ConversationStar(channel: pa, agent: managed).type == "agent")
+  let different = agent.setting("homeChannelId", .string("different"))
+  precondition(!ConversationStar(channel: room, agent: different).isStarred(me: .null, favorites: [other]))
 
   var write = ConversationStarWrite()
   let previous = write.revision

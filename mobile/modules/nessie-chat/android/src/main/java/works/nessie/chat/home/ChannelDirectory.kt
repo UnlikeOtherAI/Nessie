@@ -7,7 +7,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 import works.nessie.ui.NessieIconName
 
-internal data class Star(val type: String, val id: String)
 internal data class DirectoryRow(
     val title: String,
     val path: String,
@@ -240,12 +239,8 @@ private suspend fun PageSession.buildChannelDirectory(
         val label = members[person]?.directoryName ?: agent?.directoryName ?: item.directoryName
         // A conversation with nobody named on it is an agent's: a product's assistant or Nessie Support too.
         val agentsRoom = dm && person.isEmpty() && !item.optBoolean("isGroupDm")
-        val star = when {
-            Star("channel", id) in stars -> Star("channel", id)
-            person.isNotEmpty() -> Star("user", person)
-            agent != null -> Star("agent", agent.id)
-            else -> Star("channel", id)
-        }
+        val target = conversationStar(item, agent)
+        val star = target.savedIn(stars, id).firstOrNull() ?: target
         val title = listOfNotNull(label, statuses[person]?.takeIf(String::isNotEmpty)).joinToString(" ")
         return DirectoryRow(title, "/channels/" + segment(id), when {
             inaccessible -> NessieIconName.Lock
