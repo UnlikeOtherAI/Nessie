@@ -39,6 +39,7 @@ struct DevCatalog: View {
   let machine: String?
   let revision: Int
   let navigate: (String) -> Void
+  var ownsDiscover = true
   @State private var filter = "all"
   @State private var changes = 0
 
@@ -57,9 +58,9 @@ struct DevCatalog: View {
               ($0["snapshot"] == .null || $0["refreshing"].yes) } ? .seconds(3) : .seconds(10)
           },
         content: { data in
-          DevThreads(api: api, lists: data.items, titled: !otherSessions, machine: machine, navigate: navigate) {
-            changes += 1
-          }
+          DevThreads(
+            api: api, lists: data.items, titled: !otherSessions, machine: machine,
+            navigate: navigate, refresh: { changes += 1 }, ownsDiscover: ownsDiscover)
         })
       }
       if otherSessions, filter != "t3" {
@@ -96,7 +97,6 @@ private struct DevReportedSessions: View {
   let source: String
   let revision: Int
   let navigate: (String) -> Void
-  @State private var cursors: [String: [String]] = [:]
 
   private func path(_ provider: String? = nil, cursor: String? = nil) -> String {
     ClientsLink.api("/api/v1/executors/executor-sessions/catalog", [
@@ -107,48 +107,49 @@ private struct DevReportedSessions: View {
   var body: some View {
     DevRead(api: api, path: path(), loadingKey: "work.loading", errorKey: "work.loadError",
             revision: revision) { data in
-      ForEach(data["sections"].items.filter { $0["availability"].text == "reported" }, id: \.self) { section in
+      let sections = data["sections"].items.filter { $0["availability"].text != "directory" }
+      let populated = sections.filter { !$0["rows"].items.isEmpty }
+      if populated.isEmpty && source != "all" {
+        Section { NessieNotice(devText("executors.catalog.emptyReported")) }
+      }
+      ForEach(populated, id: \.devCatalogSource) { section in
         let provider = section["source"].text
-        if !section["rows"].items.isEmpty {
-          Section {
-            page(section, provider: provider, position: 0)
-            ForEach(Array((cursors[provider] ?? []).enumerated()), id: \.element) { index, cursor in
-              DevRead(api: api, path: path(provider, cursor: cursor), loadingKey: "work.loading",
-                      errorKey: "work.loadError", revision: revision, every: { _ in nil }, content: { more in
-                if let next = more["sections"].items.first(where: { $0["source"].text == provider }) {
-                  page(next, provider: provider, position: index + 1)
-                }
-              })
-            }
-          } header: { Text(devWord("executors.catalog.sources", provider)) }
-        }
+        Section {
+          DevCursorRows(
+            api: api, data: section, rowsKey: "rows", revision: revision,
+            path: { path(provider, cursor: $0) },
+            unpack: { $0["sections"].items.first(where: { $0["source"].text == provider }) ?? .null },
+            sort: DevReportedRow.ordered,
+            identity: { $0["executorId"].text + "/" + $0["sessionId"].text }
+          ) { row in
+            reportedRow(row, provider: provider)
+          }
+        } header: { Text(devWord("executors.catalog.sources", provider)) }
       }
     }
   }
 
-  @ViewBuilder private func page(_ section: ChatValue, provider: String, position: Int) -> some View {
-    ForEach(DevReportedRow.ordered(section["rows"].items), id: \.self) { row in
-      let machine = ClientsLink.segment(row["executorId"].text)
-      let session = ClientsLink.segment(row["sessionId"].text)
-      let waiting = DevReportedRow.standing(row, provider: provider)
-      NessieListRow(
-        row["title"].text,
-        subtitle: devDetails(
-          self.machine == nil ? row["executorLabel"].text : "",
-          devWord("executors.catalog.sources", provider),
-          devText(row["shared"].yes ? "executors.sessions.shared" : "executors.sessions.yours")),
-        meta: DevTime.relative(row["updatedAt"].text), accessory: .pill(waiting.text, tone: waiting.tone),
-        isEmphasized: row["pending"]["answerable"].yes && !row["shared"].yes
-      ) {
-        let target = api.isAdminPage ? "/admin/computers/\(machine)/sessions/\(session)" : "/dev/\(machine)/\(session)"
-        navigate(target + "?source=" + ClientsLink.segment(provider))
-      }
-    }
-    let cursor = section["nextCursor"].text
-    if !cursor.isEmpty, position == (cursors[provider]?.count ?? 0), cursors[provider]?.contains(cursor) != true {
-      NessieLoadMore(.more, title: devText("executors.catalog.more")) { cursors[provider, default: []].append(cursor) }
+  @ViewBuilder private func reportedRow(_ row: ChatValue, provider: String) -> some View {
+    let machine = ClientsLink.segment(row["executorId"].text)
+    let session = ClientsLink.segment(row["sessionId"].text)
+    let waiting = DevReportedRow.standing(row, provider: provider)
+    NessieListRow(
+      row["title"].text,
+      subtitle: devDetails(
+        self.machine == nil ? row["executorLabel"].text : "",
+        devWord("executors.catalog.sources", provider),
+        devText(row["shared"].yes ? "executors.sessions.shared" : "executors.sessions.yours")),
+      meta: DevTime.relative(row["updatedAt"].text), accessory: .pill(waiting.text, tone: waiting.tone),
+      isEmphasized: row["pending"]["answerable"].yes && !row["shared"].yes
+    ) {
+      let target = api.isAdminPage ? "/admin/computers/\(machine)/sessions/\(session)" : "/dev/\(machine)/\(session)"
+      navigate(target + "?source=" + ClientsLink.segment(provider))
     }
   }
+}
+
+private extension ChatValue {
+  var devCatalogSource: String { self["source"].text }
 }
 
 /// A session Codex or Claude reported: what it waits on, and the order the web lists them in.

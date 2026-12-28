@@ -120,11 +120,16 @@ struct DevWorkPage: View {
           Section { Text(devText("work.empty.done")) }
         } else {
           Section {
-            ForEach(items, id: \.self) { item in
+            DevCursorRows(
+              api: api, data: data, rowsKey: "items", revision: revision,
+              path: { ClientsLink.api("/api/v1/executors/dev/work", ["view": view, "cursor": $0]) },
+              identity: { $0["taskId"].text }
+            ) { item in
               DevLinkRow { navigate(DevRoute.ticket(item["taskId"].text)) } label: { DevWorkRow(item: item) }
                 .accessibilityIdentifier("nessie.native.dev.ticket")
               DevPullLink(pull: item["pullRequest"])
             }
+            .id(view)
           }
         }
       })
