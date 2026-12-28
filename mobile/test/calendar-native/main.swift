@@ -47,6 +47,24 @@ do {
 }
 
 do {
+  let mailOnly = ChatValue.object([
+    "provider": .string("google"), "available": .flag(true), "approvedCapabilities": .array([.string("gmail.read")])
+  ])
+  let calendar = ChatValue.object([
+    "provider": .string("google"), "available": .flag(true), "approvedCapabilities": .array([.string("calendar.read")])
+  ])
+  let outlook = ChatValue.object(["provider": .string("microsoft"), "available": .flag(true)])
+  let disabled = ChatValue.object(["provider": .string("microsoft"), "available": .flag(false)])
+  let slack = ChatValue.object(["provider": .string("slack"), "available": .flag(true)])
+  func choices(_ list: [ChatValue]) -> [String] {
+    ClientsConnections.offeredCalendars(.object(["providers": .array(list)]))
+  }
+  expectEqual(choices([mailOnly, outlook]), ["microsoft"])
+  expectEqual(choices([mailOnly, disabled, slack]), [])
+  expectEqual(choices([calendar, outlook]), ["google", "microsoft"])
+}
+
+do {
   let empty = ChatValue.object(["accounts": .array([])])
   let account = ChatValue.object(["id": .string("provider"), "state": .string("needs_permission")])
   let linked = ChatValue.object(["accounts": .array([account])])

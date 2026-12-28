@@ -1,6 +1,6 @@
 import type { TeamCalendarOwnConnection, TeamCalendarPerson } from '@nessie/schemas'
 
-import { useCommsProviders } from '../../../facades/connections/hooks'
+import { capabilityApproved, useCommsProviders } from '../../../facades/connections/hooks'
 import { useConnectCalendar } from '../../../facades/team-calendar/hooks'
 
 export type OwnCalendarProvider = TeamCalendarOwnConnection['provider']
@@ -15,7 +15,8 @@ export const useOwnCalendar = (self: TeamCalendarPerson | undefined) => {
   const providers = useCommsProviders()
   const calendar = useConnectCalendar()
   const available = (provider: OwnCalendarProvider) =>
-    providers.isSuccess && providers.data.providers.some((entry) => entry.provider === provider && entry.available)
+    providers.isSuccess && providers.data.providers.some((entry) =>
+      entry.provider === provider && entry.available && capabilityApproved(entry, 'calendar.read'))
   const connections = self?.connections ?? []
   const canConnect = { google: available('google'), microsoft: available('microsoft') }
   return {

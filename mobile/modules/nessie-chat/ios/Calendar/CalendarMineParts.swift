@@ -32,10 +32,8 @@ struct OwnCalendarStep: View {
       }
     }
     .planTask(api) {
-      let providers = try? await api.get("/api/v1/comms/providers")["providers"].items
-      offered = (providers ?? []).contains {
-        $0["available"].yes && ["google", "microsoft"].contains($0["provider"].text)
-      }
+      let providers = try? await api.get("/api/v1/comms/providers")
+      offered = !ClientsConnections.offeredCalendars(providers ?? .null).isEmpty
     }
   }
 }

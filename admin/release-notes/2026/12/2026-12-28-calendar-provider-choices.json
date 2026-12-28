@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Show only accounts that can connect to Calendar",
+  "changes": [
+    "When you add an account, Calendar offers Google or Outlook only if calendar access is available. If Google is set up for email alone, you no longer see a prompt to connect Google Calendar."
+  ]
+}

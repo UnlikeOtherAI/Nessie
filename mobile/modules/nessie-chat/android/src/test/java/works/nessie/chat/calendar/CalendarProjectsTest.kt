@@ -10,6 +10,21 @@ import org.junit.Test
 
 class CalendarProjectsTest {
     @Test
+    fun offerOnlyProvidersThatCanRequestCalendarRead() {
+        val google = JSONObject().put("provider", "google").put("available", true)
+            .put("approvedCapabilities", JSONArray().put("gmail.read"))
+        val outlook = JSONObject().put("provider", "microsoft").put("available", true)
+        val slack = JSONObject().put("provider", "slack").put("available", true)
+        val providers = JSONObject().put("providers", JSONArray().put(google).put(outlook).put(slack))
+        assertEquals(listOf("microsoft"), offeredCalendarProviders(providers))
+        outlook.put("available", false)
+        assertTrue(offeredCalendarProviders(providers).isEmpty())
+        outlook.put("available", true)
+        google.put("approvedCapabilities", JSONArray().put("calendar.read"))
+        assertEquals(listOf("google", "microsoft"), offeredCalendarProviders(providers))
+    }
+
+    @Test
     fun onlyAnEmptyConfirmedDirectoryOffersAPersonalCalendar() {
         val empty = JSONObject().put("accounts", JSONArray())
         val linked = JSONObject().put("accounts", JSONArray().put(JSONObject().put("state", "needs_permission")))

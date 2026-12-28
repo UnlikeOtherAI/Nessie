@@ -1,4 +1,4 @@
-import type { CommsCapabilityId, CommsConnectionStartRequest } from '@nessie/schemas'
+import type { CommsCapabilityId, CommsConnectionStartRequest, CommsProviderAvailability } from '@nessie/schemas'
 import type {
   CommsConnectionDetail,
   CommsConnectionListResponse,
@@ -24,12 +24,15 @@ export const useCommsProviders = () =>
     staleTime: Infinity,
   })
 
+export const capabilityApproved = (entry: CommsProviderAvailability | undefined, id: string): boolean =>
+  entry?.approvedCapabilities?.includes(id) ?? true
+
 export const useCapabilityApproved = (provider: string) => {
   const providers = useCommsProviders()
-  const approved = providers.data?.providers.find((entry) => entry.provider === provider)?.approvedCapabilities
+  const entry = providers.data?.providers.find((item) => item.provider === provider)
   return {
     ready: providers.isSuccess,
-    isApproved: (id: string): boolean => providers.isSuccess && (!approved || approved.includes(id)),
+    isApproved: (id: string): boolean => providers.isSuccess && capabilityApproved(entry, id),
   }
 }
 

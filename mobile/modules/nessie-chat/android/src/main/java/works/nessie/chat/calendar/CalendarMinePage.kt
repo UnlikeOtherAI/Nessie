@@ -148,9 +148,7 @@ private fun OwnCalendarStep(session: PageSession, self: JSONObject?, actions: Pa
     val asks = self.rows("connections").firstOrNull { it.text("state") !in setOf("connected", "unavailable") }
     val unconnected = self.text("calendar") == "not_connected"
     val providers = readPage("calendar-providers", actions.version) { session.get("/api/v1/comms/providers") }
-    val offered = providers.value?.rows("providers").orEmpty().any {
-        it.optBoolean("available") && it.text("provider") in setOf("google", "microsoft")
-    }
+    val offered = offeredCalendarProviders(providers.value).isNotEmpty()
     val step = when {
         asks != null -> "attention"
         unconnected && offered -> "connect"
