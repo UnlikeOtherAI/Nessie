@@ -1,10 +1,11 @@
+import { publisher } from '../run/dev-ticket-pull-request.js'
 import { otherWork } from '../run/dev-ticket-linked-pulls.js'
 import { lockT3WriterRows } from '@nessie/executor-manage'
 import { devT3Connection, type SecretResolver } from '@nessie/mcp-manage'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import { confirmImport, discoverImports, importBinding, selectImport } from '../run/dev-ticket-import.js'
-import { idle, pullLinks } from '../run/dev-ticket-import-proof.js'
+import { idlePage, pullLinks } from '../run/dev-ticket-import-proof.js'
 import { currentWorkspace, readWriter } from '../run/dev-ticket-writer.js'
 import { ticketWorkspaces, type WorkspaceReader } from '../run/dev-ticket-workspace.js'
 import { mergedWriterTarget } from './ticket-merge-reconciliation.js'
@@ -12,7 +13,8 @@ import { mergedWriterTarget } from './ticket-merge-reconciliation.js'
 /** Source archival and PR delivery do not depend on finding a copy. Only the exact attempt
  * can be read back after a lost reply. Never re-settle a copy someone may have reopened. */
 export async function settleTicketImport(db: PrismaClient, id: string, resolver: SecretResolver,
-  encryption: EncryptionKeyRingInput, connect = devT3Connection, readRoutes: WorkspaceReader = ticketWorkspaces(db)) {
+  encryption: EncryptionKeyRingInput, connect = devT3Connection, readRoutes: WorkspaceReader = ticketWorkspaces(db),
+  host = publisher) {
   const writer = await readWriter(db, id)
   if (!writer?.releasedAt || !writer.withdrawnAt || writer.intent.importSettlement
     || writer.intent.importSuccessor) return false
@@ -33,13 +35,14 @@ export async function settleTicketImport(db: PrismaClient, id: string, resolver:
   // A lost reply needs only a read-back. Changed PR links block new actions, never evidence of a prior one.
   const blocked = !prior && ((cleanup && (!selected || cleanup.pulls !== pullLinks(thread)))
     || (!selected && !chosen.proof.visible.has(thread.latestRunId!))
-    || await otherWork(deps, chosen).catch(() => true))
-  if (!idle(thread) || blocked) {
+    || await otherWork(deps, chosen, host).catch(() => true))
+  if (!idlePage(chosen.page) || blocked) {
     // Index a verified legacy copy even while requests, other PRs or private turns block settlement.
     // Never promote the index to an action pin. The separate timestamp still expires after one hour.
     if (thread.settled) return false
     const binding = importBinding(writer, chosen)
-    if (binding !== writer.intent.importBinding && (await confirmImport(db, deps, chosen, false)).settled) return false
+    if (binding !== writer.intent.importBinding
+      && (await confirmImport(db, deps, chosen, false)).thread.settled) return false
     await db.$executeRaw`UPDATE dev_ticket_writers
       SET intent = intent || jsonb_build_object('unsettledImportAt', ${new Date().toISOString()}::text,
         'importBinding', ${binding}::text)
@@ -54,8 +57,8 @@ export async function settleTicketImport(db: PrismaClient, id: string, resolver:
   }
   const attempt = { token: chosen.token, threadId: thread.threadId, environmentId: chosen.env.id }
   const check = async (dispatch: boolean) => db.$transaction(async tx => {
-    const t = await confirmImport(tx, deps, chosen, dispatch)
-    if (!idle(t)) return false
+    const observed = await confirmImport(tx, deps, chosen, dispatch)
+    if (!idlePage(observed)) return false
     await lockT3WriterRows(tx, [writer])
     const current = await mergedWriterTarget(tx, writer, link, true)
     if (current?.sha !== sha || current.triggerId !== triggerId || await tx.devTicketWriter.count({
@@ -70,7 +73,7 @@ export async function settleTicketImport(db: PrismaClient, id: string, resolver:
           AND intent->>'importToken' IS NOT DISTINCT FROM ${writer.intent.importToken ?? null}::text`
       return saved === 1
     }
-    if (!t.settled) return false
+    if (!observed.thread.settled) return false
     const changed = await tx.$executeRaw`UPDATE dev_ticket_writers
       SET intent = intent || jsonb_build_object('importSettlement',
         jsonb_build_object('token', ${attempt.token}::text, 'sha', ${sha}::text))

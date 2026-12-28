@@ -16,11 +16,10 @@ import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { digest, type TicketWorkspace } from '../../src/run/dev-ticket-workspace.js'
 import { pullRequestMarker, readWriter } from '../../src/run/dev-ticket-writer.js'
 import { createMockHost, type MockThread } from './dev-ticket-migration-host.js'
-import { checkRecoveredPulls } from './dev-ticket-recovered-pulls.js'
+import { checkPausedMove, checkRecoveredPulls } from './dev-ticket-recovered-pulls.js'
 import { checkArchivedImports } from './dev-ticket-imports.js'
 import { bindFixtureDevHost } from './dev-verified-host.js'
 import { newTask, ticketWorkToolContext, type seedTicketWork } from './ticket-work-fixture.js'
-
 type Seed = Awaited<ReturnType<typeof seedTicketWork>>
 type Ctx = ReturnType<typeof ticketWorkToolContext>
 async function createGrantedEnv(
@@ -463,6 +462,7 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   await reconcile()
   assert.equal((await readWriter(prisma, sessionId))?.pendingTurn, lostKey, 'retired triggers cannot resume a move')
   await prisma.agentTrigger.update({ where: { id: seed.triggerId }, data: { retiredAt: null } })
+  await checkPausedMove(prisma, work.id, sessionId, reconcile, lostKey)
   await reconcile()
   const rebound = (await readWriter(prisma, sessionId))!
   assert.equal(rebound.pendingTurn, null)

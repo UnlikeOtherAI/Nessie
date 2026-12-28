@@ -36,9 +36,10 @@ const linkArgs = z.object({ sessionId: id }).strict()
 const importRef = z.string().regex(/^[a-f0-9]{8}-[a-f0-9]{4}-8[a-f0-9]{3}-a[a-f0-9]{3}-[a-f0-9]{12}$/)
 // Older in-flight tool calls can still identify a copy by its original fingerprint.
 const importSelector = { importRef: importRef.optional(), importToken: z.string().regex(/^[a-f0-9]{64}$/).optional() }
-const completedPull = publication.extend({ pullRequestUrl: z.string().url().max(1024), merged: z.literal(true) })
+const completedPull = publication.extend({ pullRequestUrl: z.string().url().max(1024), merged: z.literal(true),
+  settlementRef: importRef.optional() })
 const followUp = z.object({ number: z.number().int().positive().max(2147483647),
-  head: z.string().regex(/^[a-f0-9]{40,64}$/) }).strict()
+  head: z.string().regex(/^[a-f0-9]{40}$/) }).strict()
 const relinkArgs = linkArgs.extend({ ...importSelector, settleOnly: z.literal(true).optional(),
   followUp: followUp.optional() })
   .refine(input => !input.followUp || !!input.importRef && !input.settleOnly)

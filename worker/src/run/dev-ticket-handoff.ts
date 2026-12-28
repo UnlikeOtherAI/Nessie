@@ -9,7 +9,7 @@ import { deliveryReceipt } from './ticket-work-delivery.js'
 import { coordinationScope, endChildNotices } from './dev-ticket-coordination.js'
 import { confirmImport, discoverImports, observeActiveImports, sameRepository, selectImport,
   type Discovery } from './dev-ticket-import.js'
-import { idle, type Page } from './dev-ticket-import-proof.js'
+import { idlePage, type Page } from './dev-ticket-import-proof.js'
 import { choiceScope, digest, type Choice, type TicketWorkspace, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { currentWriter, launchGrant, readWriter, type LaunchIntent, type TicketWriter } from './dev-ticket-writer.js'
 
@@ -212,7 +212,7 @@ export async function followHandedOffSession(deps: Discovery & {
   const scan = pending ? { ...await discoverImports(deps, deps.pendingMove), held: true }
     : await observeActiveImports(deps)
   const chosen = selectImport(scan, deps.token)
-  if (!chosen || !idle(chosen.page.thread) || chosen.page.thread.settled) {
+  if (!chosen || !idlePage(chosen.page) || chosen.page.thread.settled) {
     // A Computer we cannot inspect is not evidence that an ordinary archive was a move.
     const destination = scan.movedTo ?? deps.destination
     if (destination || scan.held || scan.candidates.length) deps.unresolved?.(digest([

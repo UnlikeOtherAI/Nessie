@@ -73,6 +73,13 @@ export async function followSession(db: PrismaClient, client: DevT3Client, write
   return await readWriter(db, writer.id) ?? writer
 }
 
+export async function projectTurn(tx: Prisma.TransactionClient, writer: TicketWriter) {
+  if (!writer.lastRunId) return false
+  const turns = await tx.devTicketTurn.findMany({ where: { writerId: writer.id, runId: writer.lastRunId },
+    select: { receipt: true } })
+  return Boolean(projectAudience(turns, writer.projectId))
+}
+
 /** Said when the current turn is one Nessie does not show. */
 export async function withheldTurn(db: PrismaClient, writer: TicketWriter, link: Pick<DevThreadLink, 'projectId'>) {
   if (!writer.lastRunId) return null

@@ -7,7 +7,7 @@ import { mergedWriterTarget } from '../control/ticket-merge-reconciliation.js'
 import { rememberSessionMove } from '../control/ticket-session-history.js'
 import { goalAllowsTicketWake } from '../control/ticket-work-run.js'
 import { confirmImport, type Candidate, type Discovery } from './dev-ticket-import.js'
-import { idle } from './dev-ticket-import-proof.js'
+import { idlePage } from './dev-ticket-import-proof.js'
 import { importPulls, type FollowUp } from './dev-ticket-linked-pulls.js'
 import { publisher, reconcilePull } from './dev-ticket-pull-request.js'
 import { choiceScope, digest } from './dev-ticket-workspace.js'
@@ -30,7 +30,7 @@ export async function resumeFollowUp(ctx: BuiltinToolRuntimeContext, deps: Disco
     || writer.pendingTurn || writer.publication || writer.intent.importAttempt || writer.intent.importSettlement
     || writer.intent.importSuccessor || link.role !== 'implementer' || !triggerId || !source.settled || !source.archived
     || source.snoozed || source.movedTo?.environmentId !== env.remoteEnvironmentId
-    || source.movedTo.threadId !== thread.threadId || !idle(thread) || thread.settled
+    || source.movedTo.threadId !== thread.threadId || !idlePage(c.page) || thread.settled
     || !thread.latestRunId || !thread.worktreePath || route.isolation !== 'stock') throw refused()
   const { taskId, workId, projectId, teamId, organizationId, agentId } = writer
   const latest = thread.latestRunId
@@ -72,7 +72,7 @@ export async function resumeFollowUp(ctx: BuiltinToolRuntimeContext, deps: Disco
       provider: configured.instanceId, effort: null, exhausted: [], reason: 'Resumed a verified ticket follow-up.',
       choice: { model: thread.model, choiceId: devT3ChoiceId(choiceScope(route, encryption), configured.instanceId),
         options: [] },
-      transfer: { ...previous, marker: writer.intent.transfer?.marker ?? writer.id },
+      resumedRun: latest, transfer: { ...previous, marker: writer.intent.transfer?.marker ?? writer.id },
     }
     if (!await reserveTicketWriter(tx, { taskId, workId, projectId, teamId, organizationId, agentId,
       assignmentRevision: writer.assignmentRevision, generation: writer.generation, branch: writer.branch,
@@ -97,7 +97,7 @@ export async function resumeFollowUp(ctx: BuiltinToolRuntimeContext, deps: Disco
     await tx.devTicketTurn.create({ data: { writerId: id, requestKey, digest: digest([id, latest]),
       runId: latest, receipt: { continued: true } } })
     await rememberSessionMove(tx, writer, link, { remoteEnvironmentId: env.remoteEnvironmentId,
-      projectId: thread.projectId, threadId: thread.threadId })
+      projectId: thread.projectId, threadId: thread.threadId }, id)
     await tx.agentTicketWork.update({ where: { id: workId }, data: {
       pullRequestUrl: url, lastPrState: 'OPEN', prSeenAt: new Date(), lastChecks: Prisma.DbNull,
       deliveryReceipt: { reviewKey: randomUUID() },

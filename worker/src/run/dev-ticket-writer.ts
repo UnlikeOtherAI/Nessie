@@ -12,6 +12,8 @@ export type LaunchIntent = {
   importBinding?: string
   importSuccessor?: string
   recoveredMergeRun?: string
+  approvedMoveSettlement?: string
+  resumedRun?: string
   importWatch?: Record<string, string>
   unconfirmedMoveRun?: string
   importToken?: string

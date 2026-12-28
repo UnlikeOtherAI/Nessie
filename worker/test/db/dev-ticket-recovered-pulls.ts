@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { Prisma } from '@prisma/client'
+import { backfillSessionHistory } from '../../src/control/ticket-session-history.js'
 import { redactDetectedSecrets } from '@nessie/schemas'
 import type { devT3Connection } from '@nessie/mcp-manage'
 import { reconcileWithdrawnWriter } from '../../src/control/dev-ticket-reconcile.js'
@@ -17,6 +19,21 @@ import { newTask, ticketWorkToolContext, type seedTicketWork } from './ticket-wo
 type Host = ReturnType<typeof createMockHost>
 type Seed = Awaited<ReturnType<typeof seedTicketWork>>
 type Context = ReturnType<typeof ticketWorkToolContext>
+
+export async function checkPausedMove(db: Context['prisma'], workId: string, sessionId: string,
+  reconcile: () => Promise<unknown>, expected: string) {
+  const rootId = randomUUID()
+  const goalMetadata = { revisions: [{ revision: 1, spec: { schemaVersion: 1, objective: 'Answer',
+    criteria: [{ id: 'answer', requirement: 'Answer', required: true }] }, bytes: 'Answer', sha256: 'a'.repeat(64),
+    authorizedByUserId: randomUUID(), admittedAt: new Date().toISOString(), sourceLineage: {
+      sourceMessageId: randomUUID(), sourceRunId: rootId, basis: [], privateSources: [],
+    } }], cursor: 0, noProgressTurns: 0, suspension: null, pausedAt: new Date().toISOString(), settledRunIds: [],
+  evidence: [], budgetRootRunId: rootId }
+  await db.agentTicketWork.update({ where: { id: workId }, data: { goalMetadata } })
+  await reconcile()
+  assert.equal((await readWriter(db, sessionId))!.pendingTurn, expected, 'a paused goal cannot resume a move')
+  await db.agentTicketWork.update({ where: { id: workId }, data: { goalMetadata: Prisma.DbNull } })
+}
 
 export async function checkRecoveredPulls(base: Context, seed: Seed, a: Host, b: Host, connect: typeof devT3Connection,
   routes: WorkspaceReader, environmentId: string, choiceId: string) {
@@ -74,8 +91,8 @@ export async function checkRecoveredPulls(base: Context, seed: Seed, a: Host, b:
       updated_at: new Date().toISOString() }
   }
   const tool = (name: string, args: object) => runDevThread(name, args, ctx, connect, routes, async () => host)
-  const claim = () => tool('dev_thread_publish',
-    replay('dev_thread_publish', { sessionId, head, pullRequestUrl: url(20), merged: true }))
+  const claim = (settlementRef?: string) => tool('dev_thread_publish', replay('dev_thread_publish',
+    { sessionId, head, pullRequestUrl: url(20), merged: true, ...(settlementRef ? { settlementRef } : {}) }))
   // An existing user-started assignment may record its own receipt. Another
   // person's assignment or an unanswered question is never permission.
   await db.task.update({ where: { id: task.id }, data: { assigneeAgentId: null, assigneeUserId: seed.editorId } })
@@ -83,21 +100,43 @@ export async function checkRecoveredPulls(base: Context, seed: Seed, a: Host, b:
   await db.agentTicketWork.update({ where: { id: work.id }, data: { startedByUserId: null } })
   assert.equal(await canRecordMerge(db, writer), undefined)
   await db.agentTicketWork.update({ where: { id: work.id }, data: { startedByUserId: seed.editorId } })
-  await db.task.update({ where: { id: task.id }, data: { assigneeAgentId: agentId, assigneeUserId: null } })
-  source.pullRequests = [link(20)]
+  const old = { url: 'https://github.com/acme/app/pull/20', state: 'open' }
+  source.pullRequests = [link(20), old]
   await assert.rejects(claim(), /ownership/)
   verified = true
   onBase = false
   await assert.rejects(claim(), /linked pull/)
   onBase = true
   assert.equal((await readWriter(db, sessionId))!.prNumber, null)
-  assert.equal((await claim() as { published: boolean }).published, false)
+  source.queued = true
+  await assert.rejects(claim(), /idle ticket/)
+  source.queued = false
+  // Simulate a move that overtook an unconfirmed send. The last turn has
+  // identity but no project audience. Repeating a read must not opt it in.
+  const updated = await db.devTicketTurn.updateMany({ where: { writerId: sessionId, runId: writer.lastRunId! },
+    data: { receipt: { continued: true } } })
+  assert.equal(updated.count, 1)
+  await db.devTicketWriter.update({ where: { id: sessionId }, data: {
+    intent: { ...writer.intent, unconfirmedMoveRun: writer.lastRunId! } as Prisma.InputJsonValue } })
+  const prompt = await claim()
+  assert.ok('settlementRef' in prompt && typeof prompt.settlementRef === 'string')
+  assert.equal((await readWriter(db, sessionId))!.prNumber, null)
+  assert.ok(redactDetectedSecrets(truncateToolResult(JSON.stringify(prompt))).includes(prompt.settlementRef))
+  source.pullRequests = [link(20)]
+  await assert.rejects(claim(prompt.settlementRef), /idle ticket/)
+  source.pullRequests = [link(20), old]
+  const recorded = await claim(prompt.settlementRef)
+  assert.ok('recorded' in recorded && recorded.recorded)
   const reconcile = () => reconcileWithdrawnWriter(db, sessionId, ctx.mcpSecrets!.resolver,
-    connect, routes, undefined, key)
-  source.pullRequests = [link(20), { ...link(24), state: 'open' }]
+    connect, routes, async () => host, key)
+  source.queued = true
+  await reconcile()
+  assert.ok(!source.settled, 'a queued run prevents settlement even if the parent looks finished')
+  source.queued = false
+  source.pullRequests = [link(20), { ...link(24), state: 'closed' }]
   await reconcile()
   assert.ok(!source.settled, 'another active PR prevents settlement')
-  source.pullRequests = [{ url: 'https://github.com/acme/app/pull/20', state: null }]
+  source.pullRequests = [old, link(20)]
   await reconcile()
   assert.ok(source.settled)
   await reconcile()
@@ -110,6 +149,15 @@ export async function checkRecoveredPulls(base: Context, seed: Seed, a: Host, b:
     pullRequests: [link(20), link(23), link(24)] }
   source.movedTo = { threadId: destination.threadId, environmentId: 't3-env-linux-b' }
   b.threads.set(destination.threadId, destination)
+  const origin = { environmentId: 't3-env-mac-a', threadId: source.threadId }
+  const remote = { environmentId: 't3-env-linux-b', threadId: destination.threadId }
+  const scope = { organizationId, projectId, teamId: seed.teamId, boardId: seed.boardId }
+  const root = { ...origin, taskId: task.id, projectId: 'proj-a', source: 'writer', writerId: sessionId,
+    parent: null, pr: 20, settled: true }
+  const moved = { ...root, ...remote, projectId: 'proj-b', source: 'import', parent: origin, settled: false }
+  const child = { ...moved, source: 'child', parent: remote, threadId: randomUUID() }
+  const staged = { ...scope, observations: [root, moved, child] }
+  assert.equal((await backfillSessionHistory(db, staged, true)).remaining, 0)
   const before = b.calls.length
   const prior = (await readWriter(db, sessionId))!
   await assert.rejects(checkTicketPulls(prior, [{ url: 'https://github.com/other/project/pull/24', state: null }],
@@ -125,13 +173,28 @@ export async function checkRecoveredPulls(base: Context, seed: Seed, a: Host, b:
   const resume = (sha = later) => tool('dev_thread_recover', replay('dev_thread_recover', {
     sessionId, importRef: selected.importRef, followUp: { number: 24, head: sha },
   }))
+  await assert.rejects(resume(), /Check the ticket/)
+  await db.task.update({ where: { id: task.id }, data: { assigneeAgentId: agentId, assigneeUserId: null } })
   await assert.rejects(resume(head), /Check the ticket/)
   await db.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: new Date() } })
   await assert.rejects(resume(), /Check the ticket/)
   await db.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: null } })
-  const result = await resume()
+  destination.queued = true
+  await assert.rejects(resume())
+  destination.queued = false
+  const concurrent = await Promise.allSettled([resume(), resume()])
+  const resumed = concurrent.filter(r => r.status === 'fulfilled')
+  assert.equal(resumed.length, 1)
+  const result = resumed[0]!.value
   assert.ok('resumed' in result && 'sessionId' in result && typeof result.sessionId === 'string')
   assert.notEqual(result.sessionId, sessionId)
+  assert.equal((await backfillSessionHistory(db, staged, false)).remaining, 0)
+  const next = { ...moved, writerId: result.sessionId, source: 'writer', parent: null, pr: 24 }
+  const recaptured = { ...scope, observations: [root, next, { ...child, writerId: result.sessionId }] }
+  assert.equal((await backfillSessionHistory(db, recaptured, false)).remaining, 0)
+  const linked = await db.devTicketSessionHistory.findMany({ where: { writerId: result.sessionId } })
+  assert.deepEqual(linked.map(l => l.role).sort(), ['child', 'import'])
+  assert.ok(linked.every(l => l.parentKey))
   await assert.rejects(resume(), /references:true/)
   const current = (await readWriter(db, result.sessionId))!
   assert.equal(current.sessionId, destination.threadId)

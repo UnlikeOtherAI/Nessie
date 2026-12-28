@@ -9,18 +9,10 @@ import { confirmImport, discoverImports, importBinding, selectImport, type Candi
 import { importPulls, otherWork, type FollowUp } from './dev-ticket-linked-pulls.js'
 import { publisher } from './dev-ticket-pull-request.js'
 import { resumeFollowUp } from './dev-ticket-follow-up.js'
-import { digest } from './dev-ticket-workspace.js'
-import { identity, idle, pullLinks } from './dev-ticket-import-proof.js'
+import { identity, idlePage, importReference, pullLinks } from './dev-ticket-import-proof.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 const retry = 'Verify Computer pairing, access and import history, then inspect again. Do not launch another writer.'
-
-// Tool output redacts high-entropy digests. Give the agent a stable UUIDv8
-// identifier for this exact observation, never the internal fingerprint.
-// Resolve it against fresh authorized candidates. Only the full fingerprint
-// participates in locks, comparisons, handoffs and settlement receipts.
-const importReference = (token: string) => digest(['ticket-import-reference-v1', token]).slice(0, 32)
-  .replace(/^(........)(....).(...).(...)(............)$/u, '$1-$2-8$3-a$4-$5')
 
 // Accept a prior worker's exact identifier while a rollout drains.
 const matchesReference = (token: string, ref: string) => ref === token || importReference(token) === ref
@@ -83,7 +75,8 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
   for (const c of scan.candidates) {
     await authorize(ctx, deps, c)
     const detail = c === chosen ? await contents(c) : undefined
-    const t = await confirmImport(deps.db, deps, c, false)
+    const latest = await confirmImport(deps.db, deps, c, false)
+    const t = latest.thread
     if (t.pendingRequestCount !== c.page.thread.pendingRequestCount || t.activeRunId !== c.page.thread.activeRunId) {
       throw new Error(retry)
     }
@@ -94,7 +87,7 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
       try {
         const pulls = await importPulls(deps, c, host)
         otherPullRequest = !!pulls.followUp
-        if (c.source.movedTo && c.source.archived && c.source.settled && idle(t) && !t.settled
+        if (c.source.movedTo && c.source.archived && c.source.settled && idlePage(latest) && !t.settled
           && !deps.writer.intent.importAttempt && !deps.writer.intent.importSettlement) followUp = pulls.followUp
       } catch { otherPullRequest = true }
     }
@@ -107,11 +100,11 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
       }, select: { sessionKey: true } })
     candidates.push({ previouslyLinked, otherPullRequest, followUp, environmentId: c.env.id, threadId: t.threadId,
       link: publicThreadUrl(t.link),
-      importRef: importReference(c.token), busy: !idle(t), settled: t.settled,
+      importRef: importReference(c.token), busy: !idlePage(latest), settled: t.settled,
       pending: t.pendingRequestCount, ...detail })
   }
   return { sessionId: deps.writer.id, candidates, incomplete: scan.incomplete,
-    status: !chosen ? candidates.length ? 'ambiguous' : 'unavailable' : !idle(chosen.page.thread) ? 'busy' : 'verified',
+    status: !chosen ? candidates.length ? 'ambiguous' : 'unavailable' : !idlePage(chosen.page) ? 'busy' : 'verified',
     notice: candidates.some(c => c.followUp) ? 'An open follow-up needs verification. To resume a permitted one, '
       + 'pass its followUp object, importRef and original sessionId to dev_thread_recover. No launch or approval.'
       : chosen ? 'Read only. For a verified idle copy after merge and release, use dev_thread_recover '
@@ -126,7 +119,7 @@ export async function relinkImport(ctx: BuiltinToolRuntimeContext, deps: Discove
   const { writer, db } = deps
   if (writer.intent.importSuccessor) throw new Error('Read references:true to find the current ticket writer.')
   const c = referencedCopy(await discoverImports(deps), ref)
-  if (!c || !idle(c.page.thread) || c.page.thread.settled) throw new Error(retry)
+  if (!c || !idlePage(c.page) || c.page.thread.settled) throw new Error(retry)
   const { token } = c
   await authorize(ctx, deps, c)
   if (followUp) {
@@ -139,7 +132,9 @@ export async function relinkImport(ctx: BuiltinToolRuntimeContext, deps: Discove
   const prior = writer.intent.importAttempt
   if (prior && (!settleOnly || prior.token === token || prior.threadId !== c.page.thread.threadId
     || prior.environmentId !== c.env.id)) throw new Error(retry)
-  if (settleOnly && await otherWork(deps, c).catch(() => true)) throw new Error('Check linked pull requests first.')
+  if (settleOnly && await otherWork(deps, c, host).catch(() => true)) {
+    throw new Error('Check linked pull requests first.')
+  }
   if (!writer.withdrawnAt) {
     const moved = await followHandedOffSession({ ...deps, token })
     if (!moved) throw new Error(retry)

@@ -73,9 +73,10 @@ export const DEV_THREAD_TOOLS = [
     + 'follows its state, conflicts and comments, and tells the session. The answer has the state on the host right now: '
     + 'head, base, draft and conflicts. Call it again with the current head to check, or to retry after a lost reply. '
     + 'For a single PR that merged before linking, set merged:true with pullRequestUrl and its final head on the '
-    + 'idle ticket writer. This records verified evidence for settlement. It cannot create or merge a PR.',
+    + 'idle ticket writer. This cannot create or merge a PR. If it returns settlementRef, verify that the move is '
+    + 'finished with no remaining work before repeating the exact call with that reference for settlement.',
     { sessionId, head: { type: 'string', pattern: '^[0-9a-f]{40}$' }, pullRequestUrl: { type: 'string' },
-      merged: { type: 'boolean', enum: [true] } },
+      merged: { type: 'boolean', enum: [true] }, settlementRef: { type: 'string', format: 'uuid' } },
     ['sessionId', 'head'], false),
   tool('dev_thread_coordinate', 'Coordinate ticket specialists',
     'Answer ticket writers’ engineering questions and coordinate specialists.',

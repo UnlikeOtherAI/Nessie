@@ -22,7 +22,7 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
     if (writer.withdrawnAt) await reconcilePublication(db, writer, routes, publicationHost)
     if (writer.withdrawnAt && writer.prNumber && !writer.workUnitId) {
       const archived = await db.devThreadLink.findUnique({ where: { id } })
-      if (archived) await settleMergedWriter(db, writer, archived, resolver, connect, routes)
+      if (archived) await settleMergedWriter(db, writer, archived, resolver, connect, routes, publicationHost)
     }
     return
   }
@@ -65,7 +65,7 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
       }
       if (!parked && writer.intent.importWatch && !writer.pendingTurn) return
       if (!parked && writer.prNumber && !writer.pendingTurn && !writer.workUnitId && link.threadId
-        && await settleMergedWriter(db, writer, link, resolver, connect, routes)) return
+        && await settleMergedWriter(db, writer, link, resolver, connect, routes, publicationHost)) return
       const coordination = await coordinationSession(db, writer)
       if (coordination?.status === 'stopped' && coordination.requestId && link.threadId && link.state !== 'closed') {
         const remote = await connect(db, resolver, writer.organizationId, writer.intent.instanceId, null)

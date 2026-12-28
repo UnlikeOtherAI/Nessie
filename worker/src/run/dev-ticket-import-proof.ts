@@ -6,12 +6,25 @@ import type { TicketWriter } from './dev-ticket-writer.js'
 import { digest } from './dev-ticket-workspace.js'
 
 export type Page = Awaited<ReturnType<DevT3Client['read']>>
+// Tool output redacts high-entropy digests. Give the agent a stable UUIDv8
+// identifier for this exact observation, never the internal fingerprint.
+// Resolve it against fresh authorized candidates. Only the full fingerprint
+// participates in locks, comparisons, handoffs and settlement receipts.
+export const importReference = (token: string) => digest(['ticket-import-reference-v1', token]).slice(0, 32)
+  .replace(/^(........)(....).(...).(...)(............)$/u, '$1-$2-8$3-a$4-$5')
+
 type Header = Page['thread']
 type Item = Page['items'][number]
 export const identity = (t: Header) => digest([t.threadId, t.projectId, t.branch ?? null, t.worktreePath ?? null,
   t.latestRunId ?? null, t.providerInstanceId, t.model, t.movedTo?.environmentId ?? null, t.movedTo?.threadId ?? null])
 export const pullLinks = (t: Header) => digest((t.pullRequests ?? []).map(p => [p.url, p.state ?? null]).sort())
-export const idle = (t: Header) => t.activeRunId === null && !t3TurnBusy(t) && !t.readOnly
+// A queued follow-up may not yet be reflected in the header. An earlier,
+// cancelled request with no start time is terminal and must not hold later runs.
+export const pendingRun = (page: Page) => !!page.recentRuns?.some(r =>
+  ['preparing', 'queued', 'starting', 'running', 'waiting'].includes(r.status)
+  || r.runId === page.thread.latestRunId && !r.startedAt)
+export const idlePage = (page: Page) => !pendingRun(page) && idle(page.thread)
+const idle = (t: Header) => t.activeRunId === null && !t3TurnBusy(t) && !t.readOnly
   && !t.archived && !t.movedTo && !t.snoozed
   && !!t.latestRunId && !!t.worktreePath && !t.parentThreadId && ['idle', 'completed'].includes(t.status)
 

@@ -1,5 +1,7 @@
-import { canRecordMerge } from '../run/dev-ticket-record-merge.js'
-import { idle } from '../run/dev-ticket-import-proof.js'
+import { projectTurn } from '../run/dev-ticket-follow.js'
+import { canRecordMerge, moveSettlement } from '../run/dev-ticket-record-merge.js'
+import { idlePage, pendingRun } from '../run/dev-ticket-import-proof.js'
+import { publisher } from '../run/dev-ticket-pull-request.js'
 import { otherWorkOnThread } from '../run/dev-ticket-linked-pulls.js'
 import { settlementBeforeDone } from './ticket-session-check.js'
 import { physicalT3OrganizePolicy } from '@nessie/executor-manage'
@@ -80,7 +82,7 @@ export async function reconcileMergedTicket(tx: Prisma.TransactionClient, writer
 /** Settle only the idle, still-bound writer. A lost response is read back on the next sweep.
  * The usual archive/withdrawal path owns the final release, including outstanding delivery leases. */
 export async function settleMergedWriter(db: PrismaClient, writer: TicketWriter, link: DevThreadLink,
-  resolver: SecretResolver, connect: typeof devT3Connection, routes: WorkspaceReader) {
+  resolver: SecretResolver, connect: typeof devT3Connection, routes: WorkspaceReader, host = publisher) {
   const threadId = link.threadId
   if (!threadId) return false
   const retired = Boolean(writer.releasedAt && writer.withdrawnAt)
@@ -100,21 +102,27 @@ export async function settleMergedWriter(db: PrismaClient, writer: TicketWriter,
       await endedWriter(tx, writer, link)
       await currentWorkspace(tx, writer, link, routes)
     } else await currentWriter(tx, writer, link, routes, true)
-    const read = async () => (await client.read(threadId, { limit: 1 }, 50, 4000)).thread
-    const thread = await read()
-    if (thread.movedTo || thread.projectId !== writer.intent.t3ProjectId || t3TurnBusy(thread)
+    const read = () => client.read(threadId, { limit: 1 }, 50, 4000)
+    const page = await read()
+    const { thread } = page
+    if (pendingRun(page) || thread.movedTo || thread.projectId !== writer.intent.t3ProjectId || t3TurnBusy(thread)
       || thread.latestRunId !== writer.lastRunId || thread.branch !== writer.branch
       || !thread.worktreePath || thread.worktreePath !== writer.worktree) return false
     if (retired && !thread.archived) return false
-    if (writer.intent.recoveredMergeRun && !thread.settled) {
-      if (writer.intent.recoveredMergeRun !== thread.latestRunId || !idle(thread)
+    if ((writer.intent.recoveredMergeRun || writer.intent.resumedRun) && !thread.settled) {
+      if (!writer.prNumber || !writer.prHead || !idlePage(page)
         || await canRecordMerge(tx, writer) !== triggerId) return false
+      if (writer.intent.recoveredMergeRun && writer.intent.recoveredMergeRun !== thread.latestRunId) return false
+      if (!await projectTurn(tx, writer) && (writer.intent.unconfirmedMoveRun !== thread.latestRunId
+        || writer.intent.approvedMoveSettlement !== moveSettlement(writer, link, page,
+          writer.prNumber, writer.prHead, sha))) return false
       const route = await currentWorkspace(tx, writer, link, routes)
-      if (await otherWorkOnThread(writer, route, thread.pullRequests ?? []).catch(() => true)) return false
+      if (await otherWorkOnThread(writer, route, thread.pullRequests ?? [], host).catch(() => true)) return false
     }
     if (!thread.settled) await client.organizeThread(threadId, { action: 'settle' })
-    const after = await read()
-    if (!after.settled || after.movedTo || t3TurnBusy(after)
+    const observed = await read()
+    const after = observed.thread
+    if (pendingRun(observed) || !after.settled || after.movedTo || t3TurnBusy(after)
       || after.latestRunId !== writer.lastRunId || after.projectId !== writer.intent.t3ProjectId) return false
     const recorded = await tx.$executeRaw`UPDATE dev_ticket_writers
       SET feedback_state = feedback_state || jsonb_build_object('settledMerge', ${sha}::text)
