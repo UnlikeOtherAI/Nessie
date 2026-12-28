@@ -107,6 +107,7 @@
       "Escreva a mensagem e envie-a. A conversa aparece em <strong>Mensagens diretas</strong>."
     ],
     "items": [
+      "Na Web, prima Tab para ir para uma sugestão e Enter para a selecionar. Volte ao campo dos destinatários para continuar a pesquisa.",
       "Ao escolher um agente no menu @, não identifica também uma pessoa com o mesmo nome.",
       "Se a conversa não abrir antes do envio, ainda pode editar a mensagem e alterar os destinatários. Se a lista de destinatários não carregar, pode tentar novamente sem perder o rascunho.",
       "Se o envio não for confirmado, volte a abrir «<strong>Nova mensagem</strong>» no mesmo dispositivo e tente novamente. Os destinatários mantêm-se.",

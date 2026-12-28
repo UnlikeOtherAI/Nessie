@@ -188,8 +188,8 @@ test('the new-message surface excludes the sender and keeps recipients available
   assert.match(recipientBar, /setFocused\(true\)/)
   // Browser contact/email autofill must not cover the address book.
   assert.match(recipientBar, /autoComplete="off"/)
-  // A blur that did not leave the field does not close the list underneath it.
-  assert.match(recipientBar, /document\.activeElement !== inputRef\.current/)
+  // A keyboard user can reach a suggestion before leaving the picker.
+  assert.match(recipientBar, /next !== inputRef\.current && !suggestionsRef\.current\?\.contains\(next\)/)
   // The compose screen keeps its own handle, because it focuses the field on
   // events the bar knows nothing about — a send with no recipient chosen.
   assert.match(source, /inputRef=\{addressInputRef\}/)

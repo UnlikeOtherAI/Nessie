@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Choose a recipient with the keyboard on the web",
+  "changes": [
+    "Tab to a suggested recipient and press Enter when you’re ready. The suggestion stays available while it has focus.",
+    "In New message, moving to the message hides “No matches” straight away. Return to the recipient field to continue your search."
+  ]
+}

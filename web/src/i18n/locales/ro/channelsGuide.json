@@ -107,6 +107,7 @@
       "Scrieți mesajul și trimiteți-l. Conversația apare sub <strong>Mesaje directe</strong>."
     ],
     "items": [
+      "În versiunea web, apăsați Tab pentru a trece la o sugestie și Enter pentru a o selecta. Reveniți la câmpul destinatarilor pentru a continua căutarea.",
       "Dacă alegi un agent din meniul @, nu vei eticheta și o persoană cu același nume.",
       "Dacă discuția nu se deschide înainte de trimitere, poți în continuare să editezi mesajul și să schimbi destinatarii. Dacă lista destinatarilor nu se încarcă, poți încerca din nou fără să pierzi ciorna.",
       "Dacă trimiterea nu este confirmată, redeschideți „<strong>Mesaj nou</strong>” pe același dispozitiv și încercați din nou. Destinatarii rămân aceiași.",
