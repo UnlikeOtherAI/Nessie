@@ -73,6 +73,12 @@ warning clears as soon as you choose Taylor. Removing Taylor and trying again
 brings the warning back. Selecting Taylor again keeps the draft and makes no
 conversation or message request until you send.
 
+Search for an unknown recipient after retrying either directory read. On the web,
+move to the message and check that **No matches** disappears immediately. Return
+to **To** to see the same search. Edit the message and search for an emoji.
+The recipient notice stays closed. Tab from **To** onto a matching suggestion,
+pause and press Enter. The new chip appears and focus returns to **To**.
+
 Open the same fixture with `?failStart=1`. Select Taylor and send a draft.
 The first room lookup fails before any message is posted. The address and
 text must remain editable after the error and after reopening New message.

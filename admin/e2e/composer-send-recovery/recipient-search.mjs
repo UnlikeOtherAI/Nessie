@@ -7,6 +7,7 @@ export const checkRecipientSearch = async (browser, fixtureUrl, screenshots) => 
     const errors = []
     page.on('pageerror', error => errors.push(String(error)))
     const field = page.getByRole('textbox', { name: 'To', exact: true })
+    const editor = page.locator('form.admin-compose [contenteditable="true"]').last()
     const status = page.getByRole('status').filter({ hasText: 'No matches' })
     const miss = 'not-a-real-person-qa1227'
     const checkNoWrites = async () => {
@@ -15,6 +16,7 @@ export const checkRecipientSearch = async (browser, fixtureUrl, screenshots) => 
       assert.deepEqual(state.messageRequests, [])
     }
     try {
+      await page.clock.install()
       await page.goto(`${fixtureUrl}?directory=hold-${source}`)
       await field.fill(miss)
       assert.equal(await status.count(), 0, 'one directory read is outstanding')
@@ -33,8 +35,8 @@ export const checkRecipientSearch = async (browser, fixtureUrl, screenshots) => 
       await self.waitFor()
       await field.fill(miss)
       await status.waitFor()
-      await page.locator('form.admin-compose [contenteditable="true"]').last().focus()
-      await status.waitFor({ state: 'detached' })
+      await editor.focus()
+      assert.equal(await status.count(), 0, 'leaving To dismisses the status immediately')
       await field.focus()
       await status.waitFor()
       await field.fill('Taylor')
@@ -42,8 +44,13 @@ export const checkRecipientSearch = async (browser, fixtureUrl, screenshots) => 
       await field.press('Enter')
       const removeTaylor = page.getByRole('button', { name: 'Remove Taylor Example', exact: true })
       await removeTaylor.waitFor()
-      await self.click()
+      await field.press('Tab')
+      // A reader can take time to choose a focused suggestion.
+      await page.clock.fastForward(500)
+      assert.equal(await self.evaluate(node => node === document.activeElement), true)
+      await page.keyboard.press('Enter')
       await removeSelf.waitFor()
+      assert.equal(await field.evaluate(node => node === document.activeElement), true)
       assert.equal(await field.inputValue(), '')
       assert.equal(await status.count(), 0, 'every option was selected')
       await field.press('Backspace')
@@ -61,6 +68,17 @@ export const checkRecipientSearch = async (browser, fixtureUrl, screenshots) => 
       await failure.waitFor({ state: 'hidden' })
       await field.focus()
       await status.waitFor()
+      await editor.click()
+      await editor.fill('Příjemce doplním později')
+      assert.equal(await status.count(), 0)
+      await field.click()
+      assert.equal(await field.inputValue(), miss)
+      await status.waitFor()
+      await editor.click()
+      await page.getByRole('button', { name: 'Insert emoji', exact: true }).click()
+      const picker = page.getByRole('dialog', { name: 'Insert emoji', exact: true })
+      await picker.getByPlaceholder('Search emojis').fill('leaf')
+      assert.equal(await status.count(), 0, 'the recipient search stays closed while editing')
       await checkNoWrites()
       assert.deepEqual(errors, [])
     } finally {

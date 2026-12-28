@@ -107,6 +107,7 @@
       "Scrivi il messaggio e invialo. La conversazione compare sotto <strong>Messaggi diretti</strong>."
     ],
     "items": [
+      "Sul web, premi Tab per passare a un suggerimento e Invio per selezionarlo. Torna al campo dei destinatari per proseguire la ricerca.",
       "Se scegli un agente dal menu @, non tagghi anche una persona con lo stesso nome.",
       "Se la chat non si apre prima dell’invio, puoi ancora modificare il messaggio e i destinatari. Se l’elenco dei destinatari non si carica, puoi riprovare senza perdere la bozza.",
       "Se l’invio non è confermato, riapri <strong>Nuovo messaggio</strong> sullo stesso dispositivo e riprova. I destinatari rimangono gli stessi.",
