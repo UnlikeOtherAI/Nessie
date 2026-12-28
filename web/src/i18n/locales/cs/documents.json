@@ -185,7 +185,7 @@
       "items": [
         "<strong>Řádek zdroje</strong> je číslo řádku v původním souboru Excel, přičemž záhlaví je řádek 1.",
         "<strong>Stav průzkumu</strong> přijímá: Nezahájeno, Zkoumá se, Dokončeno, Duplicitní, Znovu, Blokováno nebo Přeskočeno.",
-        "<strong>Stáhnout kopii s postupem</strong> uloží hodnoty listu spolu s přidaným postupem. Formátování, vzorce a další listy zůstanou v původním stažení.",
+        "<strong>Stáhnout kopii s postupem</strong> uloží hodnoty listu spolu s přidaným postupem. Formátování, vzorce a další listy zůstanou v původním stažení. Pokud se stažení nezdaří, vraťte se na propojený list a zkuste to znovu.",
         "Soubor CSV, TSV, SQLite, JSON nebo JSONL má pod <strong>Další akce souboru</strong> položku <strong>Zpracovat dávkovou úlohou</strong>."
       ]
     },

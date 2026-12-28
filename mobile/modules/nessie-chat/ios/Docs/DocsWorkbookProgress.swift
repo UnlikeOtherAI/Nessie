@@ -16,6 +16,14 @@ enum DocsWorkbookProgressFailure: String {
 
 let docsWorkbookRows = 25
 
+/// Paging does not change an annotated copy. A new source or progress version does.
+struct DocsWorkbookCopy: Equatable {
+  let sourceVersionID: String
+  let draftRevision: Int
+  let sheet: String
+  let progressVersionID: String
+}
+
 /// The sheet and row page belong to one read, including a retry after a temporary failure.
 struct DocsWorkbookRange: Equatable {
   var sheet = ""

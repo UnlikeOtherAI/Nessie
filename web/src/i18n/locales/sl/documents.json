@@ -185,7 +185,7 @@
       "items": [
         "<strong>Izvorna vrstica</strong> je številka vrstice v izvirni datoteki Excel, pri čemer je glava vrstica 1.",
         "<strong>Stanje raziskave</strong> sprejme Ni začeto, Raziskovanje, Dokončano, Podvojeno, Poskusi znova, Blokirano ali Preskočeno.",
-        "<strong>Prenesi pripisano kopijo</strong> shrani vrednosti delovnega lista z dodanim napredkom. Oblikovanje, formule in drugi delovni listi ostanejo v izvirnem prenosu.",
+        "<strong>Prenesi pripisano kopijo</strong> shrani vrednosti delovnega lista z dodanim napredkom. Oblikovanje, formule in drugi delovni listi ostanejo v izvirnem prenosu. Če prenos ne uspe, se vrnite na povezani delovni list in poskusite znova.",
         "Datoteka CSV, TSV, SQLite, JSON ali JSONL ima pod <strong>Več dejanj z datoteko</strong> možnost <strong>Obdelaj s paketnim opravilom</strong>."
       ]
     },

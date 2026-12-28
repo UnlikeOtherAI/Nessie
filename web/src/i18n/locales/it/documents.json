@@ -185,7 +185,7 @@
       "items": [
         "<strong>Riga di origine</strong> è il numero di riga nel file Excel originale, contando l’intestazione come riga 1.",
         "<strong>Stato della ricerca</strong> accetta Non avviato, In ricerca, Completato, Duplicato, Riprova, Bloccato o Ignorato.",
-        "<strong>Scarica copia annotata</strong> salva i valori del foglio di lavoro con l’avanzamento aggiunto. Formattazione, formule e altri fogli di lavoro restano nel download originale.",
+        "<strong>Scarica copia annotata</strong> salva i valori del foglio di lavoro con l’avanzamento aggiunto. Formattazione, formule e altri fogli di lavoro restano nel download originale. Se il download non riesce, torna al foglio collegato e riprova.",
         "Un file CSV, TSV, SQLite, JSON o JSONL ha <strong>Elabora con processo batch</strong> sotto <strong>Altre azioni file</strong>."
       ]
     },

@@ -185,7 +185,7 @@
       "items": [
         "<strong>Ringiela sors</strong> hija n-numru tar-ringiela fil-fajl Excel oriġinali, bl-intestatura bħala ringiela 1.",
         "<strong>Status tar-riċerka</strong> jaċċetta Ma bdietx, Qed tiġi riċerkata, Lesta, Duplikat, Erġa’ pprova, Imblukkat jew Skippjat.",
-        "<strong>Niżżel kopja annotata</strong> jsalva l-valuri tal-folja bil-progress miżjud. Il-format, il-formuli u l-fogli l-oħra jibqgħu fl-iscaricar oriġinali tal-fajl.",
+        "<strong>Niżżel kopja annotata</strong> jsalva l-valuri tal-folja bil-progress miżjud. Il-format, il-formuli u l-fogli l-oħra jibqgħu fl-iscaricar oriġinali tal-fajl. Jekk it-tniżżil ifalli, erġa’ lura għall-folja tax-xogħol marbuta u erġa’ pprova.",
         "Fajl CSV, TSV, SQLite, JSON jew JSONL għandu <strong>Ipproċessa b’Batch Job</strong> taħt <strong>Aktar azzjonijiet tal-fajl</strong>."
       ]
     },

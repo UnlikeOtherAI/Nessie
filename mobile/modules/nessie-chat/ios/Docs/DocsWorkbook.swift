@@ -15,8 +15,8 @@ struct DocsWorkbookSection: View {
   @State private var jump = ""
   @State private var data: ChatValue?
   @State private var retryRange: DocsWorkbookRange?
-  @State private var downloading = false
-  @State private var downloadFailed = false
+  @State private var downloading: DocsWorkbookCopy?
+  @State private var failedCopy: DocsWorkbookCopy?
   @State private var shared: DocsSharedFile?
   @State private var folders: [URL] = []
   @State private var linking = false
@@ -76,23 +76,29 @@ struct DocsWorkbookSection: View {
     let linked = data["progress"]
     let state = linked["state"].text
     if state == "ready" {
+      let copy = DocsWorkbookCopy(
+        sourceVersionID: version.id, draftRevision: version.draftRevision,
+        sheet: data["sheet"].text, progressVersionID: linked["versionId"].text)
       NessieSection {
         NessieListRow(
           docsText("workbook.openProgress", ["title": linked["title"].text]),
           leading: .icon(.fileSpreadsheet, tone: .info), accessory: .chevron
         ) { navigate(address(linked)) }
       }
-      NessieButton(docsText("workbook.downloadProgress"), icon: .download, fullWidth: true, isLoading: downloading) {
-        Task { await download(data["sheet"].text) }
+      NessieButton(
+        docsText("workbook.downloadProgress"), icon: .download, fullWidth: true, isLoading: downloading == copy
+      ) {
+        Task { await download(copy) }
       }
+      .disabled(downloading != nil)
       .nessiePageMargin()
+      if failedCopy == copy {
+        NessieNotice(docsText("workbook.progressDownloadError"), tone: .warning).nessiePageMargin()
+      }
       NessieNotice(docsText("workbook.progressCopyHelp"), tone: .info).nessiePageMargin()
     }
     if state == "unavailable" {
       NessieNotice(docsText("workbook.progressUnavailable"), tone: .warning).nessiePageMargin()
-    }
-    if downloadFailed {
-      NessieNotice(docsText("workbook.progressDownloadError"), tone: .warning).nessiePageMargin()
     }
     if writable {
       NessieButton(docsText("workbook.linkProgress"), icon: .link, fullWidth: true) { linking = true }
@@ -208,14 +214,14 @@ struct DocsWorkbookSection: View {
     }
   }
 
-  @MainActor private func download(_ sheetName: String) async {
-    guard !downloading else { return }
-    downloading = true
-    downloadFailed = false
-    defer { downloading = false }
+  @MainActor private func download(_ copy: DocsWorkbookCopy) async {
+    guard downloading == nil else { return }
+    downloading = copy
+    failedCopy = nil
+    defer { downloading = nil }
     let path = docsQuery(
       base + "/workbook-progress/download",
-      ["draftRevision": String(version.draftRevision), "sheet": sheetName])
+      ["draftRevision": String(copy.draftRevision), "sheet": copy.sheet])
     do {
       let folder = try DocsFiles.temporaryFolder()
       folders.append(folder)
@@ -226,7 +232,7 @@ struct DocsWorkbookSection: View {
       shared = DocsSharedFile(url: target)
     } catch {
       guard !Task.isCancelled, api.isActive else { return }
-      downloadFailed = true
+      failedCopy = copy
     }
   }
 }

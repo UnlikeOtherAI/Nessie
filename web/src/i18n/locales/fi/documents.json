@@ -185,7 +185,7 @@
       "items": [
         "<strong>Lähderivi</strong> on rivinumero alkuperäisessä Excel-tiedostossa, ja otsikkorivi on rivi 1.",
         "<strong>Tutkimuksen tila</strong> hyväksyy arvot Ei aloitettu, Tutkitaan, Valmis, Kaksoiskappale, Yritä uudelleen, Estetty tai Ohitettu.",
-        "<strong>Lataa merkitty kopio</strong> tallentaa laskentataulukon arvot edistymistiedoilla. Muotoilu, kaavat ja muut laskentataulukot säilyvät alkuperäisessä latauksessa.",
+        "<strong>Lataa merkitty kopio</strong> tallentaa laskentataulukon arvot edistymistiedoilla. Muotoilu, kaavat ja muut laskentataulukot säilyvät alkuperäisessä latauksessa. Jos lataus epäonnistuu, palaa linkitettyyn laskentataulukkoon ja yritä uudelleen.",
         "CSV-, TSV-, SQLite-, JSON- tai JSONL-tiedostolla on kohdassa <strong>Muut tiedostotoiminnot</strong> valinta <strong>Käsittele eräajolla</strong>."
       ]
     },

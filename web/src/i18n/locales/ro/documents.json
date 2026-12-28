@@ -185,7 +185,7 @@
       "items": [
         "<strong>Rândul sursă</strong> este numărul rândului din fișierul Excel original, numărând antetul ca rândul 1.",
         "<strong>Starea cercetării</strong> acceptă Neînceput, În cercetare, Finalizat, Duplicat, Reîncearcă, Blocat sau Omis.",
-        "<strong>Descarcă o copie adnotată</strong> salvează valorile foii de calcul cu progresul adăugat. Formatarea, formulele și celelalte foi de calcul rămân în descărcarea originală.",
+        "<strong>Descarcă o copie adnotată</strong> salvează valorile foii de calcul cu progresul adăugat. Formatarea, formulele și celelalte foi de calcul rămân în descărcarea originală. Dacă descărcarea eșuează, revino la foaia de lucru asociată și încearcă din nou.",
         "Un fișier CSV, TSV, SQLite, JSON sau JSONL are <strong>Procesează cu sarcina în lot</strong> sub <strong>Mai multe acțiuni pentru fișier</strong>."
       ]
     },

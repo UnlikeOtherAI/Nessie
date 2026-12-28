@@ -265,9 +265,12 @@ changes again. The document-preview journey adds `hold=1` to inspect the
 locked controls before the refusal, then checks both exact requests and the
 new Open progress link at 390 and 1280 px.
 
-In `scene=named-first` the second worksheet is named `first`. Switching
-from the default worksheet to it must load Branch 2 and hide the Sales
-progress link. Switching back restores the original rows and link.
+In `scene=named-first` the second worksheet is named `first`. Refuse an
+annotated download on the default worksheet. Switching to `first` must
+load Branch 2 and hide both the Sales progress link and the download error.
+Switching back restores the original rows, link and retry. In `link-switch`,
+replacing Sales with Operations must also clear the Sales download error,
+even though the annotated download URL stays the same.
 
 At `scene=error&workbookSheet=Documentation&workbookRow=3&workbookRows=1`
 retry the temporary refusal and check two identical reads. With

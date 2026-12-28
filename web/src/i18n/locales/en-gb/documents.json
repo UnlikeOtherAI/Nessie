@@ -185,7 +185,7 @@
       "items": [
         "<strong>Source row</strong> is the row number in the original Excel file, counting the header as row 1.",
         "<strong>Research status</strong> accepts Not started, Researching, Completed, Duplicate, Retry, Blocked or Skipped.",
-        "<strong>Download annotated copy</strong> saves the worksheet’s values with the progress added. Formatting, formulas and other worksheets stay in the original download.",
+        "<strong>Download annotated copy</strong> saves the worksheet’s values with the progress added. Formatting, formulas and other worksheets stay in the original download. If the download fails, return to the linked worksheet and try again.",
         "A CSV, TSV, SQLite, JSON or JSONL file has <strong>Process with Batch Job</strong> under <strong>More file actions</strong>."
       ]
     },

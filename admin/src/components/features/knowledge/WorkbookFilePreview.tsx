@@ -6,7 +6,7 @@ import type { WorkbookPreview } from '@nessie/schemas'
 import { useWorkbookPreview } from '../../../facades/knowledge/workbook-preview'
 import type { KnowledgePageRecord, KnowledgeVersionRecord } from '../../../facades/knowledge/hooks'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
-import { downloadAuthedPath } from '../../../lib/uploads'
+import { useViewerDownload } from '../../../hooks/useViewerDownload'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { Link } from 'react-router-dom'
 import { WorkbookProgressDialog } from './WorkbookProgressDialog'
@@ -36,8 +36,6 @@ export const useWorkbookFilePreview = (pageId?: string,
   const { token } = useAuthSession()
   const navigate = useOpenRoute()
   const [progressOpen, setProgressOpen] = useState(false)
-  const [downloadPending, setDownloadPending] = useState(false)
-  const [downloadError, setDownloadError] = useState(false)
   const [params, setParams] = useSearchParams()
   const location = useLocation()
   const sheet = params.get('workbookSheet') || undefined
@@ -49,6 +47,14 @@ export const useWorkbookFilePreview = (pageId?: string,
   const draftRevision = version?.draftRevision ?? 0
   const query = useWorkbookPreview(pageId, versionId, { sheet, firstRow, limit: pageSize, draftRevision })
   const data = query.data
+  const progressVersion = data?.progress?.state === 'ready' ? data.progress.versionId : undefined
+  const downloadPath = pageId && versionId && data && progressVersion
+    ? `/api/v1/knowledge/pages/${pageId}/versions/${versionId}/workbook-progress/download`
+      + `?draftRevision=${draftRevision}&sheet=${encodeURIComponent(data.sheet)}`
+    : null
+  const { downloading, downloadError, handleDownload } = useViewerDownload(
+    downloadPath, `${options?.page.title.replace(/\.xlsx$/i, '') ?? 'Workbook'}-research-progress.xlsx`, token, progressVersion,
+  )
   const linked = data?.progress?.state === 'ready' || data?.progress?.state === 'unavailable'
   const selected = data?.sheets.find(candidate => candidate.name === data.sheet)
   const total = selected?.rows
@@ -125,14 +131,8 @@ export const useWorkbookFilePreview = (pageId?: string,
           <Link className="admin-link text-sm" to={`/knowledge-base/spaces/${data.progress.spaceId}/items/${data.progress.pageId}`}>
             {t('workbook.openProgress', { title: data.progress.title })}
           </Link>
-          <button className="admin-button admin-button-secondary" disabled={downloadPending} onClick={() => {
-            if (!data || !pageId || !versionId) return
-            setDownloadError(false)
-            setDownloadPending(true)
-            void downloadAuthedPath(`/api/v1/knowledge/pages/${pageId}/versions/${versionId}/workbook-progress/download?draftRevision=${draftRevision}&sheet=${encodeURIComponent(data.sheet)}`,
-              `${options?.page.title.replace(/\.xlsx$/i, '') ?? 'Workbook'}-research-progress.xlsx`, token)
-              .catch(() => setDownloadError(true)).finally(() => setDownloadPending(false))
-          }} type="button">{t(downloadPending ? 'workbook.preparingCopy' : 'workbook.downloadProgress')}</button>
+          <button className="admin-button admin-button-secondary" disabled={downloading} onClick={handleDownload}
+            type="button">{t(downloading ? 'workbook.preparingCopy' : 'workbook.downloadProgress')}</button>
         </> : null}
         {options?.canWrite && data ? <button className="admin-button admin-button-secondary"
           onClick={() => setProgressOpen(true)} type="button">{t('workbook.linkProgress')}</button> : null}

@@ -185,7 +185,7 @@
       "items": [
         "<strong>Izvorni redak</strong> je broj retka u izvornoj Excel datoteci, pri čemu je zaglavlje redak 1.",
         "<strong>Status istraživanja</strong> prihvaća Nije započeto, Istražuje se, Završeno, Duplikat, Pokušaj ponovno, Blokirano ili Preskočeno.",
-        "<strong>Preuzmi kopiju s bilješkama</strong> sprema vrijednosti lista s dodanim napretkom. Oblikovanje, formule i ostali listovi ostaju u izvornom preuzimanju.",
+        "<strong>Preuzmi kopiju s bilješkama</strong> sprema vrijednosti lista s dodanim napretkom. Oblikovanje, formule i ostali listovi ostaju u izvornom preuzimanju. Ako preuzimanje ne uspije, vratite se na povezani radni list i pokušajte ponovno.",
         "Datoteka CSV, TSV, SQLite, JSON ili JSONL ima <strong>Obradi serijskim poslom</strong> pod <strong>Više radnji s datotekom</strong>."
       ]
     },

@@ -185,7 +185,7 @@
       "items": [
         "<strong>Rreshti burimor</strong> është numri i rreshtit në skedarin origjinal Excel, duke numëruar titullin si rreshtin 1.",
         "<strong>Statusi i kërkimit</strong> pranon Nuk ka filluar, Duke kërkuar, I përfunduar, Dublikatë, Provo përsëri, I bllokuar ose I anashkaluar.",
-        "<strong>Shkarko kopjen me shënime</strong> ruan vlerat e fletës së punës me progresin e shtuar. Formatimi, formulat dhe fletët e tjera mbeten në shkarkimin origjinal.",
+        "<strong>Shkarko kopjen me shënime</strong> ruan vlerat e fletës së punës me progresin e shtuar. Formatimi, formulat dhe fletët e tjera mbeten në shkarkimin origjinal. Nëse shkarkimi dështon, kthehuni te fleta e lidhur e punës dhe provoni përsëri.",
         "Një skedar CSV, TSV, SQLite, JSON ose JSONL ka <strong>Përpuno me Punën në grup</strong> nën <strong>Më shumë veprime për skedarin</strong>."
       ]
     },

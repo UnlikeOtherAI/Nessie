@@ -185,7 +185,7 @@
       "items": [
         "<strong>Ligne source</strong> est le numéro de ligne dans le fichier Excel d’origine, l’en-tête comptant comme la ligne 1.",
         "<strong>Statut de recherche</strong> accepte Non commencé, Recherche en cours, Terminé, Doublon, Réessayer, Bloqué ou Ignoré.",
-        "<strong>Télécharger la copie annotée</strong> enregistre les valeurs de la feuille avec le suivi ajouté. La mise en forme, les formules et les autres feuilles restent dans le téléchargement d’origine.",
+        "<strong>Télécharger la copie annotée</strong> enregistre les valeurs de la feuille avec le suivi ajouté. La mise en forme, les formules et les autres feuilles restent dans le téléchargement d’origine. Si le téléchargement échoue, revenez à la feuille liée et réessayez.",
         "Un fichier CSV, TSV, SQLite, JSON ou JSONL a <strong>Traiter avec Batch Job</strong> sous <strong>Plus d’actions sur le fichier</strong>."
       ]
     },

@@ -185,7 +185,7 @@
       "items": [
         "<strong>Fila d’origen</strong> és el número de fila del fitxer d’Excel original, comptant la capçalera com a fila 1.",
         "<strong>Estat de la recerca</strong> accepta No iniciat, Investigant, Completat, Duplicat, Torna-ho a provar, Bloquejat o Omès.",
-        "<strong>Descarrega una còpia anotada</strong> desa els valors del full amb el progrés afegit. El format, les fórmules i els altres fulls es mantenen a la descàrrega original.",
+        "<strong>Descarrega una còpia anotada</strong> desa els valors del full amb el progrés afegit. El format, les fórmules i els altres fulls es mantenen a la descàrrega original. Si la baixada falla, torneu al full enllaçat i torneu-ho a provar.",
         "Un fitxer CSV, TSV, SQLite, JSON o JSONL té <strong>Processa amb una tasca per lots</strong> sota <strong>Més accions del fitxer</strong>."
       ]
     },

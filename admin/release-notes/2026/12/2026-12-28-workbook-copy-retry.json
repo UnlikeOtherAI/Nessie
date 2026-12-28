@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry an annotated download on its worksheet",
+  "changes": [
+    "On the web and iOS, an annotated copy error stays with the worksheet and progress spreadsheet you tried to download."
+  ]
+}

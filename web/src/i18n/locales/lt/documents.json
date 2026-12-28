@@ -185,7 +185,7 @@
       "items": [
         "<strong>Šaltinio eilutė</strong> – tai eilutės numeris originaliame Excel faile, skaičiuojant antraštę kaip 1 eilutę.",
         "<strong>Tyrimo būsena</strong> priima: Nepradėta, Tiriama, Baigta, Dublikatas, Bandyti dar kartą, Užblokuota arba Praleista.",
-        "<strong>Atsisiųsti anotuotą kopiją</strong> išsaugo darbalapio reikšmes su pridėta eiga. Formatavimas, formulės ir kiti darbalapiai lieka originalioje atsisiuntimo versijoje.",
+        "<strong>Atsisiųsti anotuotą kopiją</strong> išsaugo darbalapio reikšmes su pridėta eiga. Formatavimas, formulės ir kiti darbalapiai lieka originalioje atsisiuntimo versijoje. Jei atsisiųsti nepavyksta, grįžkite į susietą darbalapį ir bandykite dar kartą.",
         "CSV, TSV, SQLite, JSON ar JSONL failas turi <strong>Apdoroti paketine užduotimi</strong> skiltyje <strong>Daugiau failo veiksmų</strong>."
       ]
     },

@@ -185,7 +185,7 @@
       "items": [
         "<strong>来源行</strong>是原始 Excel 文件中的行号，标题行计为第 1 行。",
         "<strong>研究状态</strong>接受以下值：Not started、Researching、Completed、Duplicate、Retry、Blocked 或 Skipped。",
-        "<strong>下载带注释的副本</strong>会保存工作表的值并添加进度。格式、公式和其他工作表保留在原始下载文件中。",
+        "<strong>下载带注释的副本</strong>会保存工作表的值并添加进度。格式、公式和其他工作表保留在原始下载文件中。如果下载失败，请返回已关联的工作表重试。",
         "CSV、TSV、SQLite、JSON 或 JSONL 文件在<strong>更多文件操作</strong>下有<strong>用批处理任务处理</strong>。"
       ]
     },
