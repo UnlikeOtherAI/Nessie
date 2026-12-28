@@ -7,6 +7,34 @@ import { coordinationFixture, type Parent } from './dev-ticket-coordination-fixt
 import type { TicketWorkSeed } from './ticket-work-fixture.js'
 
 export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed: TicketWorkSeed }) {
+  it('recovers an earlier visible delegation behind the request cursor without reopening the reviewer', async () => {
+    const { ctx, seed } = fixture()
+    for (const permitted of [false, true]) {
+      const f = await coordinationFixture(ctx, seed, 'ordinary')
+      f.remote.childOrigin = permitted ? f.remote.latest! : randomUUID()
+      f.finish()
+      await f.send('Check the next revision')
+      assert.notEqual(f.remote.latest, f.remote.childOrigin)
+      f.remote.priorChild = true
+      f.remote.position = 2769
+      const where = { id: f.sessionId }
+      await f.prisma.devThreadLink.update({ where, data: { pollPosition: 2769 } })
+      const before = await f.wakes()
+      await f.check()
+      await f.check()
+      const rows = await f.prisma.devTicketSessionHistory.findMany({ where: { writerId: f.sessionId } })
+      assert.equal(rows.filter(r => r.role === 'child').length, Number(permitted))
+      assert.equal((await f.prisma.devThreadLink.findUniqueOrThrow({ where })).pollPosition, 2769)
+      assert.equal(await f.wakes(), before)
+      const proof = f.calls.filter(c => c.name === 't3_thread_read'
+        && c.args.itemId === 'turn-item:delegated-task:command%3Afixture')
+      assert.equal(proof.length, 1, 'one item check, even across repeated polls')
+      assert.equal(f.calls.some(c => c.name === 't3_thread_read'
+        && c.args.threadId === 'thread:delegated-task:command%3Afixture'), false)
+      assert.equal(f.classificationInputs.length, 0)
+    }
+  })
+
   it('records a short completed delegation only when its originating turn is visible', async () => {
     const { ctx, seed } = fixture()
     const f = await coordinationFixture(ctx, seed, 'ordinary')

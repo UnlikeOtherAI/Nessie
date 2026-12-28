@@ -13,6 +13,7 @@ import { currentWriter, readWriter, recordThreadEvidence, threadEvidence } from 
 import { ticketWorkspaces, type WorkspaceReader } from '../run/dev-ticket-workspace.js'
 import { reconcileTicketImports } from './ticket-import-settlement.js'
 import { rememberTicketChildren } from './ticket-session-history.js'
+import { priorTicketChildren } from './ticket-child-history.js'
 import { reconcileTicketWriters } from './dev-ticket-reconcile.js'
 import { z } from 'zod'
 import { createHash } from 'node:crypto'
@@ -182,7 +183,8 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
       link = synced.link
     }
   }
-  const page = await ticketTimeline(db, link, raw)
+  const visibleRuns = new Set<string>()
+  const page = await ticketTimeline(db, link, raw, visibleRuns)
   const { thread } = page
   const fence = { id, threadId: link.threadId, turnKey: link.turnKey, requestCheckAt: link.requestCheckAt,
     updatedAt: link.updatedAt }
@@ -266,9 +268,17 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     await classifyTicketQuestions(db, client, writer, link, coordinated, pending, routes, coordination?.classifier)
   }
   const approvalKeys = new Set(approvals.map(key => 'child-approval:' + key))
-  if (writer && !unresolved && !queued && page.items.some(i => i.type === 'subagent')) {
+  if (writer && !unresolved && !queued && thread.projectId === link.remoteProjectId
+    && page.items.some(i => i.type === 'subagent')) {
     for (const child of await client.ticketChildren(thread, page.items)) children.add(child)
   }
+  // Historical proofs never change the request cursor or delay a permission
+  // signal. The ordinary write below rechecks the assignment and grant.
+  const history = writer && !unresolved && !queued && !link.requestHintAt && !awaiting && !childApproval
+    && !raw.hasMore && page.latestTurnVisible && link.pollPosition !== null
+    ? await priorTicketChildren(db, client, writer, link, thread, visibleRuns).catch(() => undefined)
+    : undefined
+  for (const id of history?.children ?? []) children.add(id)
   const progress = writer && !unresolved && !queued
     ? await readProgress(db, client, writer, link, page, coordination?.humanAuthority).catch(() => null)
     : null
@@ -295,7 +305,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
         : raw.nextPosition ?? link.pollPosition,
     } })
     if (!updated.count) return
-    if (writer && children.size) await rememberTicketChildren(tx, writer, link, children)
+    if (writer && children.size) await rememberTicketChildren(tx, writer, link, children, history?.remote)
     const active = writer && coordinated ? await coordinationSession(tx, writer) : null
     if (coordinated && active?.status !== 'open') return
     if (!unresolved && writer && !raw.hasMore) await recordThreadEvidence(tx, writer, page)
@@ -359,6 +369,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
       data: { status: 'delivered', deliveredAt } })
     await tx.agentTrigger.update({ where: { id: triggerId }, data: { lastFiredAt: deliveredAt } })
   })
+  if (observedSignal) history?.commit()
   if (!unresolved && (childApproval || !raw.hasMore)) await drain(childApproval)
   // Compare the lease and the signal. A crash, a partial or failed read, or a
   // new request during this check leaves a durable retry for the normal sweep.

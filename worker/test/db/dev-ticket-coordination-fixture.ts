@@ -68,7 +68,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     position: null as number | null,
     childLists: 0, child: false, hideChild: false, runless: false, lost: false, link: undefined as string | undefined,
     activity: false, failRead: false, failChild: false, noCard: false, openPr: false,
-    childOrigin: undefined as string | undefined, completedChild: false,
+    childOrigin: undefined as string | undefined, completedChild: false, priorChild: false,
     protectedType: 'secret_request' as 'secret_request' | 'approval_request',
     beforeChildRead: undefined as undefined | (() => Promise<void>),
     beforeClassification: undefined as undefined | (() => Promise<void>),
@@ -118,7 +118,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
       assert.equal(args.projectId, 'demo')
       assert.equal(args.includeSubagents, true)
       remote.childLists++
-      if (remote.completedChild && !args.statuses) {
+      if ((remote.completedChild || remote.priorChild) && !args.statuses) {
         return response({ projectId: 'demo', nextCursor: null,
           threads: [child, { ...child, threadId: 'unrelated' }] })
       }
@@ -159,7 +159,8 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
         startedAt: null, providerInstanceId: 'codex', model: 'fixture' }] : []),
         { runId: remote.latest, status: remote.active ? 'running' : remote.terminal,
         startedAt: at, providerInstanceId: 'codex', model: 'fixture' }] : [],
-      items: [...(remote.completedChild && !args.itemId ? [{
+      items: [...((remote.completedChild && !args.itemId)
+        || (remote.priorChild && args.itemId === 'turn-item:delegated-task:command%3Afixture') ? [{
         sourceThreadId: threadId, visibility: 'local', itemId: 'turn-item:delegated-task:command%3Afixture',
         subagentId: 'node:delegated-task:command%3Afixture', runId: remote.childOrigin ?? remote.latest,
         type: 'subagent', status: 'completed', title: null, text: null, textTruncated: false, position: 0, updatedAt: at,

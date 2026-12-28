@@ -204,6 +204,11 @@ work. Never replay the old instruction.
 
 The poll indexes direct children, including completed reviews, from a visible delegation and a
 matching local T3 row. It stores scoped hashes without reading the review. A missing row proves nothing.
+For active writers whose request cursor has advanced, ordinary checks also walk the project's
+T3 directory one page at a time. Each check looks up at most four missing delegation items on
+the parent. Only a recorded project-visible turn can establish the link. This pass leaves the
+request cursor, approval queue and settlement receipts alone. A worker restart starts the scan
+again. A completed pass becomes eligible again after an hour.
 
 Before replacing a verified Computer binding, Nessie records the original and destination
 in the same transaction. Later moves keep the earlier parent. The operator import below fills

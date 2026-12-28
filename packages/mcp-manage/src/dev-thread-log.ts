@@ -78,7 +78,7 @@ export function observeDevThread(link: Pick<DevThreadLink, 'remoteProjectId'> & 
 /** Never infer permission to see a run from the thread header. Legacy ticket links
  * have no receipt for individual items and remain status-only. */
 export async function ticketTimeline(db: PrismaClient, link: DevThreadLink,
-  page: Awaited<ReturnType<DevT3Client['read']>>) {
+  page: Awaited<ReturnType<DevT3Client['read']>>, visibleRuns?: Set<string>) {
   const writer = await db.devTicketWriter.findUnique({ where: { id: link.id },
     select: { sessionId: true, taskId: true, teamId: true, organizationId: true,
       turns: { select: { runId: true, requestKey: true, receipt: true } },
@@ -97,6 +97,9 @@ export async function ticketTimeline(db: PrismaClient, link: DevThreadLink,
     const outgoing = disclosures.get(turn.requestKey)
     return outgoing?.runId === turn.runId && isTicketAudienceLineage(outgoing.lineage, link.projectId)
   }).map(turn => turn.runId))
+  // Keep the visibility proof inside the poll. The timeline returned to the
+  // ticket agent never includes a list of run IDs.
+  if (visibleRuns) for (const id of allowed) visibleRuns.add(id)
   const owned = new Set(writer.turns.map(turn => turn.runId))
   const items = page.items.flatMap(item => {
     if (!item.runId || !owned.has(item.runId)) return []

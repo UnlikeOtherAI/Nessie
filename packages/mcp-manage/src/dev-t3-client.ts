@@ -3,8 +3,7 @@ import type { GitHubRepository } from './github-repository.js'
 import { isT3GroupAction, t3OrganizeCall, T3ThreadGroupSchema, T3ThreadOrganizeSchema, t3RemoteMatches,
   type T3ThreadGroup, type T3ThreadOrganize } from '@nessie/schemas'
 import { randomUUID } from 'node:crypto'
-import { backgroundActivity, listReviewers, localTicketChildren, reviewerActivity, reviewerList,
-  verifiedApprovalKeys } from './dev-t3-subagents.js'
+import { backgroundActivity, reviewerActivity, reviewerList, ticketReviewers } from './dev-t3-subagents.js'
 import type { McpToolResult } from '@nessie/mcp-client'
 import { isRejectedMcpCredential } from './mcp-credential-health.js'
 import { safeDevT3Field } from './dev-t3-fields.js'
@@ -287,22 +286,15 @@ export class DevT3Client {
     return { ...result, observed: t3RunObservation(result) }
   }
 
-  ticketChildren(parent: z.infer<typeof thread>, visible: z.infer<typeof timeline>[]) {
-    return localTicketChildren(parent, visible, (cursor, limit) => this.request('t3_thread_list',
-      { projectId: parent.projectId, includeSubagents: true, cursor, limit }, reviewerList, 5000))
-  }
-
-  // The optional observer records ancestry only. Approval keys remain opaque.
-  async childApprovalKeys(parent: z.infer<typeof thread>, incomplete?: () => void, remember?: (id: string) => void) {
-    if (!parent.childOrigins?.size && !parent.activeRunId) return []
-    const listed = await listReviewers(parent.projectId, (cursor, limit) => this.request('t3_thread_list', {
-      projectId: parent.projectId, settled: false, includeSubagents: true, statuses: ['running', 'waiting'], cursor, limit,
-    }, reviewerList, 5000), incomplete)
-    return verifiedApprovalKeys(parent, listed, (threadId, itemId, afterPosition) => this.request('t3_thread_read', {
+  private readonly reviewers = ticketReviewers(
+    args => this.request('t3_thread_list', { ...args, includeSubagents: true }, reviewerList, 5000),
+    (threadId, itemId, afterPosition) => this.request('t3_thread_read', {
       threadId, view: 'activity', maxCharsPerItem: 50, runLimit: 1,
       ...(afterPosition === undefined ? {} : { afterPosition }), ...(itemId ? { itemId, limit: 1 } : { limit: 100 }),
-    }, reviewerActivity, 5000), incomplete, remember)
-  }
+    }, reviewerActivity, 5000))
+  readonly ticketChildren = this.reviewers.current
+  readonly priorTicketChildren = this.reviewers.prior
+  readonly childApprovalKeys = this.reviewers.approvals
 
   async read(threadId: string,
     args: { limit: number; beforePosition?: number; afterPosition?: number; messages?: boolean },

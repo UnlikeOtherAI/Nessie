@@ -32,12 +32,12 @@ export function sessionHistoryKey(scope: Scope, environment: string, project: st
 export async function rememberTicketChildren(db: Prisma.TransactionClient,
   writer: Scope & { id: string; taskId: string; sessionId: string | null; machineId: string },
   link: { environmentId: string; remoteProjectId: string; threadId: string | null },
-  children: Set<string>) {
+  children: Set<string>, expectedRemote?: string) {
   if (!children.size || !link.threadId || writer.sessionId !== link.threadId) return
   const env = await db.devEnvironment.findFirst({ where: { id: link.environmentId, machineId: writer.machineId,
     organizationId: writer.organizationId, teamId: writer.teamId }, select: { remoteEnvironmentId: true } })
   const remote = env?.remoteEnvironmentId
-  if (!remote) return
+  if (!remote || (expectedRemote && remote !== expectedRemote)) return
   const keyFor = (id: string) => sessionHistoryKey(writer, remote, link.remoteProjectId, id)
   const parentKey = keyFor(link.threadId)
   const scope = { taskId: writer.taskId, writerId: writer.id }

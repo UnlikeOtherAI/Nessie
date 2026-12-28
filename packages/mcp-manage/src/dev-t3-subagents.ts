@@ -36,7 +36,7 @@ export const reviewerActivity = z.object({
     sourceThreadId: wireId, visibility: z.string(), runId: wireId.nullish(), status: z.string() })).max(100),
 })
 type ReadActivity = (threadId: string, itemId?: string, after?: number) => Promise<z.infer<typeof reviewerActivity>>
-type Parent = { projectId: string; threadId: string; latestRunId?: string | null; childOrigins?: Set<string>
+export type Parent = { projectId: string; threadId: string; latestRunId?: string | null; childOrigins?: Set<string>
   activeRunId?: string | null; pendingBackgroundTasks?: boolean | null }
 type Child = z.infer<typeof childRef>
 
@@ -75,8 +75,15 @@ function directChild(parent: Parent, child: Child) {
 // child's origin from a title, prompt, timestamp or parent thread alone.
 const nodePrefix = 'node:delegated-task:'
 const threadPrefix = 'thread:delegated-task:'
-type TicketActivity = {
+export type TicketActivity = {
   itemId: string; subagentId?: string | null; type: string; sourceThreadId: string; visibility: string
+}
+
+function delegation(parent: Parent, item: TicketActivity) {
+  if (item.type !== 'subagent' || item.visibility !== 'local' || item.sourceThreadId !== parent.threadId
+    || !item.subagentId?.startsWith(nodePrefix)) return
+  const command = item.subagentId.slice(nodePrefix.length)
+  if (command && item.itemId === 'turn-item:delegated-task:' + command) return threadPrefix + command
 }
 
 // A short review may finish before the first approval poll. Collect only
@@ -86,14 +93,56 @@ export async function localTicketChildren(parent: Parent, visible: TicketActivit
   read: Parameters<typeof listReviewers>[1]) {
   const ids = new Set<string>()
   for (const item of visible) {
-    if (item.type !== 'subagent' || item.visibility !== 'local' || item.sourceThreadId !== parent.threadId
-      || !item.subagentId?.startsWith(nodePrefix)) continue
-    const command = item.subagentId.slice(nodePrefix.length)
-    if (command && item.itemId === 'turn-item:delegated-task:' + command) ids.add(threadPrefix + command)
+    const child = delegation(parent, item)
+    if (child) ids.add(child)
   }
   if (!ids.size) return []
   const listed = await listReviewers(parent.projectId, read)
   return listed.flatMap(c => c && directChild(parent, c) && ids.has(c.threadId) ? [c.threadId] : [])
+}
+
+type List = (args: { projectId: string; cursor: number; limit: number; settled?: boolean; statuses?: string[] }) =>
+  Promise<z.infer<typeof reviewerList>>
+
+// Older workers may already have advanced past the delegation. Walk one directory
+// page per ordinary check and verify only the exact item on the parent. A settled
+// child is still part of the history. Never open it or replay its requests.
+export function ticketReviewers(list: List, read: ReadActivity) {
+  return {
+    current: (parent: Parent, visible: TicketActivity[]) => localTicketChildren(parent, visible,
+      (cursor, limit) => list({ projectId: parent.projectId, cursor, limit })),
+    async prior(parent: Parent, cursor: number, allowed: ReadonlySet<string>,
+      known: (ids: string[]) => Promise<Set<string>>) {
+      const { projectId, threadId } = parent
+      const page = await list({ projectId, cursor, limit: 50 })
+      if (page.projectId !== projectId || (page.nextCursor !== null && page.nextCursor <= cursor)) {
+        throw new Error('T3 reviewer list changed')
+      }
+      const candidates = page.threads.flatMap((child, index) => child && directChild(parent, child)
+        && child.threadId !== threadId && child.threadId.startsWith(threadPrefix)
+        && child.threadId.length > threadPrefix.length ? [{ id: child.threadId, index }] : [])
+      const seen = candidates.length ? await known(candidates.map(c => c.id)) : new Set<string>()
+      const missing = candidates.filter(c => !seen.has(c.id))
+      const children: string[] = []
+      await Promise.all(missing.slice(0, 4).map(async ({ id }) => {
+        const itemId = 'turn-item:delegated-task:' + id.slice(threadPrefix.length)
+        const result = await read(threadId, itemId).catch(() => null)
+        if (!result || result.items.length !== 1 || result.thread.projectId !== projectId
+          || result.thread.threadId !== threadId || result.thread.movedTo != null
+          || result.thread.latestRunId !== parent.latestRunId) return
+        const item = result.items[0]!
+        if (item.runId && allowed.has(item.runId) && delegation(parent, item) === id) children.push(id)
+      }))
+      return { children, next: missing[4] ? cursor + missing[4].index : page.nextCursor }
+    },
+    async approvals(parent: Parent, incomplete?: () => void, remember?: (id: string) => void) {
+      if (!parent.childOrigins?.size && !parent.activeRunId) return []
+      const listed = await listReviewers(parent.projectId, (cursor, limit) => list({
+        projectId: parent.projectId, settled: false, statuses: ['running', 'waiting'], cursor, limit,
+      }), incomplete)
+      return verifiedApprovalKeys(parent, listed, read, incomplete, remember)
+    },
+  }
 }
 
 async function activeOrigin(read: ReadActivity, parent: Parent, child: Child) {
