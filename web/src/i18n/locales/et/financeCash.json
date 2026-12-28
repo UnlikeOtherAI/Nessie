@@ -115,7 +115,7 @@
     "steps": [
       "Ava <strong>Finance</strong> › <strong>Kviitungid</strong> ja vali <strong>Lisa kviitung</strong>.",
       "Lisa <strong>Originaalfail</strong> nupuga <strong>Vali fail</strong>: XML, PDF, JPEG või PNG, kuni 10 MiB. Telefonis saad kasutada <strong>Tee kviitungist foto</strong>. Kontrolli, et kuupäev ja summa on loetavad. Kui oled valinud faili või teinud foto, küsib veebirakendus enne muudatustest loobumist kinnitust ka siis, kui sa pole veel midagi kirjutanud.",
-      "Kui tahad, vali <strong>Loe kviitungi andmed</strong>, et täita kaupmees, kuupäev, valuuta, summa ja trükitud käibemaks. See kasutab su meeskonna mudelit, võib tekitada kulusid ega tööta XML-failide puhul. Kontrolli iga väärtust.",
+      "Kui tahad, vali <strong>Loe kviitungi andmed</strong>, et täita kaupmees, kuupäev, valuuta, summa ja trükitud käibemaks. See kasutab su meeskonna mudelit, võib tekitada kulusid ega tööta XML-failide puhul. Kontrolli iga väärtust. Kui skannimisel tuvastatakse sinu valitust erinev valuuta, sisesta kogusumma ja käibemaks ise.",
       "Sisesta kviitungil näidatud <strong>Kirjeldus</strong>, <strong>Kuupäev</strong>, <strong>Valuuta</strong> ja <strong>Summa</strong>, lisa vajadusel <strong>Salvestatud tarnija</strong> ja muud andmed ning salvesta. Kui fail on juba esitatud, vali <strong>Ava salvestatud kviitung</strong>.",
       "Ava salvestatud kviitung ja vali <strong>Kanna kulu</strong>. Vali kviitungi valuutas <strong>Konto</strong> ja <strong>Maksekuupäev</strong>. Kulu kantakse ja kviitung läheb olekusse <strong>Kantud</strong>."
     ],
@@ -162,7 +162,7 @@
     ],
     "steps": [
       "Ava <strong>Finance</strong> › <strong>Minu palk ja kulud</strong> ja vali jaotises <strong>Kviitungid</strong> <strong>Lisa kviitung</strong>.",
-      "Lisa fail ja täida andmed. Jaotises <strong>Kes maksis?</strong> vali <strong>Maksin ise</strong> või <strong>Ettevõte (kaart või konto)</strong>.",
+      "Lisa fail ja täida andmed. Jaotises <strong>Kes maksis?</strong> vali <strong>Maksin ise</strong> või <strong>Ettevõte (kaart või konto)</strong>. Kui skannimisel tuvastatakse sinu valitust erinev valuuta, sisesta kogusumma ja käibemaks ise.",
       "Vali <strong>Saada raamatupidajale</strong>. Kviitung näitab <strong>Saadetud raamatupidajale</strong>, seejärel <strong>Vastu võetud</strong> või <strong>Tagastatud sulle</strong>.",
       "Kui see tagastatakse, paranda see ja vali uuesti <strong>Saada raamatupidajale</strong>. <strong>Varasemad esitamised</strong> näitab eelmisi andmeid ja põhjust. Algne fail jääb külge."
     ],

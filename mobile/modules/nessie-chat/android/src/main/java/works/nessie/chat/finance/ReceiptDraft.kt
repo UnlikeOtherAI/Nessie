@@ -28,7 +28,12 @@ internal data class ReceiptDraft(
         val fields = mapOf("merchant" to facts.text("supplier"), "date" to facts.text("date"),
             "description" to facts.text("supplier"), "amount" to facts.obj("money").text("amount"),
             "currency" to facts.obj("money").text("currency"), "vatAmount" to facts.text("vatAmount"))
-        return copy(values = values + fields.filter { (key, value) -> key !in edited && value.isNotEmpty() })
+        val money = setOf("currency", "amount", "vatAmount")
+        val preserveMoney = get("currency").isNotEmpty() && get("currency") != fields["currency"] &&
+            edited.any { it in money }
+        return copy(values = values + fields.filter { (key, value) ->
+            key !in edited && value.isNotEmpty() && !(preserveMoney && key in money)
+        })
     }
 
     fun facts(): JSONObject? = if (get("paidBy") in setOf("company", "employee")) {

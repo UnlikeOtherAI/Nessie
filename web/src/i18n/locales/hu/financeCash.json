@@ -115,7 +115,7 @@
     "steps": [
       "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Bizonylatok</strong> részt, és válassza a <strong>Bizonylat hozzáadása</strong> lehetőséget.",
       "Csatolja az <strong>Eredeti fájl</strong>t a <strong>Fájl kiválasztása</strong> gombbal: XML, PDF, JPEG vagy PNG, legfeljebb 10 MiB. Telefonon használhatja a <strong>Bizonylat fotózása</strong> lehetőséget. Ellenőrizze, hogy a dátum és a végösszeg olvasható-e. Fájl kiválasztása vagy fénykép készítése után a webalkalmazás a módosítások elvetése előtt akkor is megerősítést kér, ha még semmit sem írt be.",
-      "Ha szeretné, válassza a <strong>Bizonylat adatainak felolvasása</strong> lehetőséget, hogy kitöltse a kereskedőt, a dátumot, a pénznemet, a végösszeget és a nyomtatott ÁFA-t. Ehhez a csapata modelljét használja, díj merülhet fel, és XML-nél nem működik. Minden értéket ellenőrizzen.",
+      "Ha szeretné, válassza a <strong>Bizonylat adatainak felolvasása</strong> lehetőséget, hogy kitöltse a kereskedőt, a dátumot, a pénznemet, a végösszeget és a nyomtatott ÁFA-t. Ehhez a csapata modelljét használja, díj merülhet fel, és XML-nél nem működik. Minden értéket ellenőrizzen. Ha a beolvasás a kiválasztottól eltérő pénznemet ismer fel, adja meg kézzel a végösszeget és az áfát.",
       "Adja meg a bizonylaton szereplő <strong>Leírást</strong>, <strong>Dátumot</strong>, <strong>Pénznemet</strong> és <strong>Összeget</strong>, valamint a <strong>Mentett szállító</strong>t és az egyéb adatokat, majd mentse. Ha a fájl már iktatva van, válassza a <strong>Megőrzött bizonylat megnyitása</strong> lehetőséget.",
       "Nyissa meg a mentett bizonylatot, és válassza a <strong>Kiadás rögzítése</strong> lehetőséget. Válasszon a bizonylat pénznemében <strong>Számlát</strong>, és adja meg a <strong>Fizetés dátumát</strong>. A kiadás rögzítésre kerül, a bizonylat pedig a <strong>Rögzítve</strong> állapotba kerül."
     ],
@@ -162,7 +162,7 @@
     ],
     "steps": [
       "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Saját bér és költségek</strong> részt, és a <strong>Bizonylatok</strong> alatt válassza a <strong>Bizonylat hozzáadása</strong> lehetőséget.",
-      "Csatolja a fájlt, és töltse ki az adatokat. A <strong>Ki fizetett?</strong> alatt válassza az <strong>Saját magam fizettem</strong> vagy a <strong>A cég (kártya vagy számla)</strong> lehetőséget.",
+      "Csatolja a fájlt, és töltse ki az adatokat. A <strong>Ki fizetett?</strong> alatt válassza az <strong>Saját magam fizettem</strong> vagy a <strong>A cég (kártya vagy számla)</strong> lehetőséget. Ha a beolvasás a kiválasztottól eltérő pénznemet ismer fel, adja meg kézzel a végösszeget és az áfát.",
       "Válassza a <strong>Küldés a könyvelőnek</strong> lehetőséget. A bizonylat <strong>Elküldve a könyvelőnek</strong> állapotot mutat, majd <strong>Elfogadva</strong> vagy <strong>Visszaküldve Önnek</strong> állapotot.",
       "Ha visszaküldték, javítsa, és válassza újra a <strong>Küldés a könyvelőnek</strong> lehetőséget. A <strong>Korábbi beküldések</strong> mutatja a korábbi adatokat és az indoklást. Az eredeti fájl csatolva marad."
     ],

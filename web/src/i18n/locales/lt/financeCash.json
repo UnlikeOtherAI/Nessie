@@ -115,7 +115,7 @@
     "steps": [
       "Atidarykite <strong>Finansai</strong> › <strong>Kvitai</strong> ir pasirinkite <strong>Pridėti kvitą</strong>.",
       "Prikabinkite <strong>Originalus failas</strong> su <strong>Pasirinkti failą</strong>: XML, PDF, JPEG arba PNG, iki 10 MiB. Telefone galite naudoti <strong>Nufotografuoti kvitą</strong>. Patikrinkite, ar data ir suma įskaitomos. Pasirinkus failą arba nufotografavus kvitą, žiniatinklio programa prašo patvirtinti, kad norite atsisakyti pakeitimų, net jei dar nieko neįvedėte.",
-      "Jei norite, pasirinkite <strong>Nuskaityti kvito duomenis</strong>, kad užpildytumėte prekybininką, datą, valiutą, sumą ir atspausdintą PVM. Naudojamas jūsų komandos modelis, gali būti taikomi mokesčiai, o XML failams tai neveikia. Patikrinkite kiekvieną reikšmę.",
+      "Jei norite, pasirinkite <strong>Nuskaityti kvito duomenis</strong>, kad užpildytumėte prekybininką, datą, valiutą, sumą ir atspausdintą PVM. Naudojamas jūsų komandos modelis, gali būti taikomi mokesčiai, o XML failams tai neveikia. Patikrinkite kiekvieną reikšmę. Jei nuskaitant atpažįstama kita valiuta, nei pasirinkote, bendrą sumą ir PVM įveskite patys.",
       "Įveskite kvite nurodytą <strong>Aprašymas</strong>, <strong>Data</strong>, <strong>Valiuta</strong> ir <strong>Suma</strong>, taip pat bet kokį <strong>Išsaugotas tiekėjas</strong> ir kitus duomenis, ir išsaugokite. Jei failas jau įdėtas, pasirinkite <strong>Atidaryti išsaugotą kvitą</strong>.",
       "Atidarykite išsaugotą kvitą ir pasirinkite <strong>Įregistruoti išlaidas</strong>. Pasirinkite <strong>Sąskaita</strong> kvito valiuta ir <strong>Mokėjimo data</strong>. Išlaidos įrašomos, o kvitas pereina į <strong>Įrašyta</strong>."
     ],
@@ -162,7 +162,7 @@
     ],
     "steps": [
       "Atidarykite <strong>Finansai</strong> › <strong>Mano darbo užmokestis ir išlaidos</strong> ir skirtuke <strong>Kvitai</strong> pasirinkite <strong>Pridėti kvitą</strong>.",
-      "Prikabinkite failą ir užpildykite duomenis. Skyriuje <strong>Kas mokėjo?</strong> pasirinkite <strong>Sumokėjau pats</strong> arba <strong>Įmonė (kortele ar sąskaita)</strong>.",
+      "Prikabinkite failą ir užpildykite duomenis. Skyriuje <strong>Kas mokėjo?</strong> pasirinkite <strong>Sumokėjau pats</strong> arba <strong>Įmonė (kortele ar sąskaita)</strong>. Jei nuskaitant atpažįstama kita valiuta, nei pasirinkote, bendrą sumą ir PVM įveskite patys.",
       "Pasirinkite <strong>Siųsti buhalteriui</strong>. Kvitas rodo <strong>Išsiųsta buhalteriui</strong>, tada <strong>Priimta</strong> arba <strong>Grąžinta jums</strong>.",
       "Jei jis grąžintas, ištaisykite jį ir vėl pasirinkite <strong>Siųsti buhalteriui</strong>. <strong>Ankstesni pateikimai</strong> rodo ankstesnius duomenis ir priežastį. Originalus failas lieka prikabintas."
     ],

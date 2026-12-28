@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { isFinanceReceiptXml, type FinanceCashReceiptDetail, type FinanceCashRow } from '@nessie/schemas/finance-cash'
 import { useFinancePageAdmission } from '../../../../facades/finance-page-read'
 import { cashReceiptPath, duplicateCashReceipt } from '../../../../facades/finance-cash/receipts'
+import { receiptScanUpdates } from '../../../../facades/finance-cash/receipt-scan'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
 import { cashFormDefaults, cashFormModel, type CashAction, type CashValues } from '../../../../facades/finance-cash/form'
@@ -87,15 +88,8 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
     setDuplicate(undefined)
   }
   const fillFromScan = (facts: CashValues) => {
-    const updates: CashValues = {}
-    const preserveMoney = Boolean(values.currency && values.currency !== facts.currency
-      && ['currency', 'amount', 'vatAmount'].some(key => edited.current.has(key)))
-    for (const [key, value] of Object.entries(facts)) {
-      if (edited.current.has(key)) continue
-      if (preserveMoney && ['amount', 'currency', 'vatAmount'].includes(key)) continue
-      priorScanValues.current[key] = values[key] ?? ''
-      updates[key] = value
-    }
+    const updates = receiptScanUpdates(values, edited.current, facts)
+    for (const key of Object.keys(updates)) priorScanValues.current[key] = values[key] ?? ''
     setValues(current => ({ ...current, ...updates }))
     setError('')
     setDuplicate(undefined)

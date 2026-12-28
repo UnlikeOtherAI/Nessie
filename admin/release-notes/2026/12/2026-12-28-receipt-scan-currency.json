@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep receipt totals in the right currency",
+  "changes": [
+    "If you choose a currency and the receipt scan reads a different one, Finance keeps your selection and leaves the total and VAT for you to check and enter."
+  ]
+}

@@ -115,7 +115,7 @@
     "steps": [
       "Iftaħ <strong>Finanzi</strong> › <strong>Riċevuti</strong> u agħżel <strong>Żid riċevuta</strong>.",
       "Eħmeż il-<strong>Fajl oriġinali</strong> b’<strong>Agħżel fajl</strong>: XML, PDF, JPEG jew PNG, sa 10 MiB. Fuq it-telefon tista’ tuża <strong>Ħu ritratt tar-riċevuta</strong>. Iċċekkja li d-data u t-total jinqraw sew. Wara li tagħżel fajl jew tieħu ritratt, l-app tal-web titlob konferma qabel twarrab il-bidliet, anke jekk għadek ma ktibt xejn.",
-      "Jekk trid, agħżel <strong>Aqra d-dettalji tar-riċevuta</strong> biex timla l-kummerċjant, id-data, il-munita, it-total u l-VAT stampat. Juża l-mudell tat-tim tiegħek, jista’ jġib spejjeż u ma jaħdimx għal XML. Iċċekkja kull valur.",
+      "Jekk trid, agħżel <strong>Aqra d-dettalji tar-riċevuta</strong> biex timla l-kummerċjant, id-data, il-munita, it-total u l-VAT stampat. Juża l-mudell tat-tim tiegħek, jista’ jġib spejjeż u ma jaħdimx għal XML. Iċċekkja kull valur. Jekk l-iskan jagħraf munita differenti minn dik li għażilt, daħħal it-total u l-VAT int stess.",
       "Daħħal l-<strong>Deskrizzjoni</strong>, <strong>Data</strong>, <strong>Munita</strong> u <strong>Ammont</strong> li juri r-riċevuta, flimkien ma’ kwalunkwe <strong>Fornitur issejvjat</strong> u dettalji oħra, imbagħad issejvja. Jekk il-fajl diġà jkun imressaq, agħżel <strong>Iftaħ ir-riċevuta miżmuma</strong>.",
       "Iftaħ ir-riċevuta ssejvjata u agħżel <strong>Irrekord spiża</strong>. Agħżel <strong>Kont</strong> fil-munita tar-riċevuta u d-<strong>Data tal-ħlas</strong>. L-ispiża tiġi rreġistrata u r-riċevuta titmexxa għal <strong>Irreġistrat</strong>."
     ],
@@ -162,7 +162,7 @@
     ],
     "steps": [
       "Iftaħ <strong>Finanzi</strong> › <strong>Il-pagi u l-ispejjeż tiegħi</strong> u, fuq <strong>Riċevuti</strong>, agħżel <strong>Żid riċevuta</strong>.",
-      "Eħmeż il-fajl u imla d-dettalji. Taħt <strong>Min ħallas?</strong> agħżel <strong>Jien ħallast</strong> jew <strong>Il-kumpanija (karta jew kont)</strong>.",
+      "Eħmeż il-fajl u imla d-dettalji. Taħt <strong>Min ħallas?</strong> agħżel <strong>Jien ħallast</strong> jew <strong>Il-kumpanija (karta jew kont)</strong>. Jekk l-iskan jagħraf munita differenti minn dik li għażilt, daħħal it-total u l-VAT int stess.",
       "Agħżel <strong>Ibgħat lill-kontabbli</strong>. Ir-riċevuta turi <strong>Intbagħtet lill-kontabbli</strong>, imbagħad <strong>Aċċettata</strong> jew <strong>Ġiet mibgħuta lura lilek</strong>.",
       "Jekk tintbagħat lura, ikkoreġiha u agħżel <strong>Ibgħat lill-kontabbli</strong> mill-ġdid. <strong>Sottomissjonijiet preċedenti</strong> juri d-dettalji ta’ qabel u r-raġuni. Il-fajl oriġinali jibqa’ mehmuż."
     ],

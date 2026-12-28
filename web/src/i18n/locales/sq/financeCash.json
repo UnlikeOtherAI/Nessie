@@ -115,7 +115,7 @@
     "steps": [
       "Hapni <strong>Financat</strong> › <strong>Dëftesat</strong> dhe zgjidhni <strong>Shto dëftesë</strong>.",
       "Bashkëngjitni <strong>Skedarin origjinal</strong> me <strong>Zgjidh skedarin</strong>: XML, PDF, JPEG ose PNG, deri në 10 MiB. Në telefon mund të përdorni <strong>Bëj foto të dëftesës</strong>. Kontrolloni që data dhe totali të lexohen qartë. Pasi të zgjidhni një skedar ose të bëni një foto, aplikacioni në ueb kërkon konfirmim para se të heqë ndryshimet, edhe nëse ende nuk keni shkruar asgjë.",
-      "Nëse dëshironi, zgjidhni <strong>Lexo detajet e dëftesës</strong> për të plotësuar tregtarin, datën, monedhën, totalin dhe TVSH-në e shtypur. Ai përdor modelin e ekipit tuaj, mund të ngarkojë tarifa dhe nuk funksionon për XML. Kontrolloni çdo vlerë.",
+      "Nëse dëshironi, zgjidhni <strong>Lexo detajet e dëftesës</strong> për të plotësuar tregtarin, datën, monedhën, totalin dhe TVSH-në e shtypur. Ai përdor modelin e ekipit tuaj, mund të ngarkojë tarifa dhe nuk funksionon për XML. Kontrolloni çdo vlerë. Nëse skanimi zbulon një monedhë të ndryshme nga ajo që zgjodhët, plotësoni vetë shumën totale dhe TVSH-në.",
       "Shkruani <strong>Përshkrimin</strong>, <strong>Datën</strong>, <strong>Monedhën</strong> dhe <strong>Shumën</strong> që shfaqet në dëftesë, plus çdo <strong>Furnitor të ruajtur</strong> dhe detaje të tjera, pastaj ruajeni. Nëse skedari është arkivuar tashmë, zgjidhni <strong>Hap dëftesën e ruajtur</strong>.",
       "Hapni dëftesën e ruajtur dhe zgjidhni <strong>Regjistro shpenzimin</strong>. Zgjidhni një <strong>Llogari</strong> në monedhën e dëftesës dhe <strong>Datën e pagesës</strong>. Shpenzimi regjistrohet dhe dëftesa kalon te <strong>Regjistruar</strong>."
     ],
@@ -162,7 +162,7 @@
     ],
     "steps": [
       "Hapni <strong>Financat</strong> › <strong>Pagat dhe shpenzimet e mia</strong> dhe, te <strong>Dëftesat</strong>, zgjidhni <strong>Shto dëftesë</strong>.",
-      "Bashkëngjitni skedarin dhe plotësoni detajet. Te <strong>Kush paguajti?</strong> zgjidhni <strong>Paguajta vetë</strong> ose <strong>Kompania (kartë ose llogari)</strong>.",
+      "Bashkëngjitni skedarin dhe plotësoni detajet. Te <strong>Kush paguajti?</strong> zgjidhni <strong>Paguajta vetë</strong> ose <strong>Kompania (kartë ose llogari)</strong>. Nëse skanimi zbulon një monedhë të ndryshme nga ajo që zgjodhët, plotësoni vetë shumën totale dhe TVSH-në.",
       "Zgjidhni <strong>Dërgo te kontabilisti</strong>. Dëftesa shfaq <strong>Dërguar te kontabilisti</strong>, pastaj <strong>Pranuar</strong> ose <strong>Kthyer te ju</strong>.",
       "Nëse kthehet, korrigjojeni dhe zgjidhni sërish <strong>Dërgo te kontabilisti</strong>. <strong>Dorëzimet e mëparshme</strong> shfaq detajet e mëparshme dhe arsyen. Skedari origjinal mbetet i bashkangjitur."
     ],
