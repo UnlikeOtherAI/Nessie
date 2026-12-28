@@ -57,7 +57,7 @@
     "notifications": {
       "title": "Kiezen welke meldingen je bereiken",
       "text": [
-        "Open <strong>Je instellingen</strong> → <strong>Meldingen</strong>. Dezelfde bediening staat bij <strong>Profiel</strong>. Wijzigingen worden meteen opgeslagen."
+        "Open <strong>Je instellingen</strong> → <strong>Meldingen</strong>. Dezelfde bediening staat bij <strong>Profiel</strong>. Wijzigingen worden meteen opgeslagen. Als je op het web tussen deze pagina’s wisselt terwijl een wijziging wordt opgeslagen, zie je die op de nieuwe pagina zodra het opslaan klaar is."
       ],
       "items": [
         "Gebruik onder <strong>Push</strong> de optie <strong>Push ingeschakeld</strong> om de levering te bepalen, en kies soorten onder <strong>Stuur me meldingen over</strong>. Zie <kinds>wat elk soort verstuurt</kinds>.",

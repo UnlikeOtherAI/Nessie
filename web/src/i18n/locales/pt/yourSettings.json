@@ -57,7 +57,7 @@
     "notifications": {
       "title": "Escolha quais notificações chegam até você",
       "text": [
-        "Abra <strong>Suas configurações</strong> → <strong>Notificações</strong>. Os mesmos controles estão em <strong>Perfil</strong>. As alterações são salvas conforme você as faz."
+        "Abra <strong>Suas configurações</strong> → <strong>Notificações</strong>. Os mesmos controles estão em <strong>Perfil</strong>. As alterações são salvas conforme você as faz. Na Web, se passar de uma página para a outra enquanto uma alteração está a ser guardada, verá a alteração na nova página assim que for guardada."
       ],
       "items": [
         "Em <strong>Push</strong>, use <strong>Push ativado</strong> para controlar a entrega, e escolha os tipos em <strong>Notificar-me sobre</strong>. Veja <kinds>o que cada tipo envia</kinds>.",

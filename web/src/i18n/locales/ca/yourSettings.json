@@ -57,7 +57,7 @@
     "notifications": {
       "title": "Tria quines notificacions t’arriben",
       "text": [
-        "Obre <strong>La teva configuració</strong> → <strong>Notificacions</strong>. Els mateixos controls són a <strong>Perfil</strong>. Els canvis es desen quan els fas."
+        "Obre <strong>La teva configuració</strong> → <strong>Notificacions</strong>. Els mateixos controls són a <strong>Perfil</strong>. Els canvis es desen quan els fas. Al web, si passeu d’una pàgina a l’altra mentre es desa un canvi, el veureu a la pàgina nova tan bon punt s’hagi desat."
       ],
       "items": [
         "A <strong>Push</strong>, fes servir <strong>Push activat</strong> per controlar el lliurament, i tria els tipus a <strong>Notifica’m sobre</strong>. Mira <kinds>què envia cada tipus</kinds>.",

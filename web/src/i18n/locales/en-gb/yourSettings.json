@@ -57,7 +57,7 @@
     "notifications": {
       "title": "Choose which notifications reach you",
       "text": [
-        "Open <strong>Your settings</strong> → <strong>Notifications</strong>. The same controls are on <strong>Profile</strong>. Changes save as you make them."
+        "Open <strong>Your settings</strong> → <strong>Notifications</strong>. The same controls are on <strong>Profile</strong>. Changes save as you make them. On the web, if you switch between these pages while a change is saving, it appears on the new page as soon as it’s saved."
       ],
       "items": [
         "Under <strong>Push</strong>, use <strong>Push enabled</strong> to control delivery, and choose kinds under <strong>Notify me about</strong>. See <kinds>what each kind sends</kinds>.",

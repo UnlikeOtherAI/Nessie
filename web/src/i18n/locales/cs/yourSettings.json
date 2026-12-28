@@ -57,7 +57,7 @@
     "notifications": {
       "title": "Vyberte, která oznámení se k vám dostanou",
       "text": [
-        "Otevřete <strong>Vaše nastavení</strong> → <strong>Oznámení</strong>. Stejné ovládací prvky najdete v části <strong>Profil</strong>. Změny se ukládají průběžně."
+        "Otevřete <strong>Vaše nastavení</strong> → <strong>Oznámení</strong>. Stejné ovládací prvky najdete v části <strong>Profil</strong>. Změny se ukládají průběžně. Když na webu během ukládání přejdete z jedné stránky na druhou, změna se po uložení zobrazí i na nové stránce."
       ],
       "items": [
         "V části <strong>Push</strong> použijte <strong>Push oznámení zapnuta</strong> k řízení doručování a v části <strong>Upozorňovat na</strong> zvolte druhy. Viz <kinds>co každý druh posílá</kinds>.",

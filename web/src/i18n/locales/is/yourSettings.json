@@ -57,7 +57,7 @@
     "notifications": {
       "title": "Veldu hvaða tilkynningar berast þér",
       "text": [
-        "Opnaðu <strong>Your settings</strong> → <strong>Notifications</strong>. Sömu stjórntæki eru á <strong>Profile</strong>. Breytingar vistast um leið og þú gerir þær."
+        "Opnaðu <strong>Your settings</strong> → <strong>Notifications</strong>. Sömu stjórntæki eru á <strong>Profile</strong>. Breytingar vistast um leið og þú gerir þær. Ef þú skiptir á milli þessara síðna á vefnum á meðan verið er að vista breytingu birtist hún á nýju síðunni um leið og vistun lýkur."
       ],
       "items": [
         "Undir <strong>Ýtitilkynningar</strong>, notaðu <strong>Ýtitilkynningar virkar</strong> til að stjórna afhendingu, og veldu gerðir undir <strong>Láta mig vita um</strong>. Sjá <kinds>hvað hver gerð sendir</kinds>.",

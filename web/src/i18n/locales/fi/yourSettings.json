@@ -57,7 +57,7 @@
     "notifications": {
       "title": "Valitse, mitkä ilmoitukset tavoittavat sinut",
       "text": [
-        "Avaa <strong>Asetuksesi</strong> → <strong>Ilmoitukset</strong>. Samat säätimet ovat kohdassa <strong>Profiili</strong>. Muutokset tallentuvat sitä mukaa, kun teet niitä."
+        "Avaa <strong>Asetuksesi</strong> → <strong>Ilmoitukset</strong>. Samat säätimet ovat kohdassa <strong>Profiili</strong>. Muutokset tallentuvat sitä mukaa, kun teet niitä. Jos siirryt verkkoversiossa sivulta toiselle muutoksen tallennuksen aikana, muutos näkyy uudella sivulla heti tallennuksen jälkeen."
       ],
       "items": [
         "Kohdassa <strong>Push</strong> käytä <strong>Push käytössä</strong> -asetusta toimituksen hallintaan ja valitse lajit kohdassa <strong>Ilmoita minulle</strong>. Katso <kinds>mitä kukin laji lähettää</kinds>.",

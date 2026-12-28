@@ -57,7 +57,7 @@
     "notifications": {
       "title": "Agħżel liema notifiki jilħquk",
       "text": [
-        "Iftaħ <strong>Settings tiegħek</strong> → <strong>Notifiki</strong>. L-istess kontrolli jinsabu fuq <strong>Profil</strong>. Il-bidliet jissejvjaw hekk kif tagħmilhom."
+        "Iftaħ <strong>Settings tiegħek</strong> → <strong>Notifiki</strong>. L-istess kontrolli jinsabu fuq <strong>Profil</strong>. Il-bidliet jissejvjaw hekk kif tagħmilhom. Fuq il-web, jekk taqleb bejn dawn iż-żewġ paġni waqt li tkun qed tiġi ssejvjata bidla, taraha fil-paġna l-ġdida malli tiġi ssejvjata."
       ],
       "items": [
         "Taħt <strong>Push</strong>, uża <strong>Push attiv</strong> biex tikkontrolla l-kunsinna, u agħżel it-tipi taħt <strong>Ibagħtli notifika dwar</strong>. Ara <kinds>x’jibgħat kull tip</kinds>.",

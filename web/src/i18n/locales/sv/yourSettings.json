@@ -57,7 +57,7 @@
     "notifications": {
       "title": "Välj vilka aviseringar som når dig",
       "text": [
-        "Öppna <strong>Dina inställningar</strong> → <strong>Aviseringar</strong>. Samma kontroller finns under <strong>Profil</strong>. Ändringar sparas medan du gör dem."
+        "Öppna <strong>Dina inställningar</strong> → <strong>Aviseringar</strong>. Samma kontroller finns under <strong>Profil</strong>. Ändringar sparas medan du gör dem. Om du växlar mellan de här sidorna på webben medan en ändring sparas visas den på den nya sidan så snart den har sparats."
       ],
       "items": [
         "Under <strong>Push</strong>, använd <strong>Push aktiverad</strong> för att styra leveransen, och välj typer under <strong>Meddela mig om</strong>. Se <kinds>vad varje typ skickar</kinds>.",

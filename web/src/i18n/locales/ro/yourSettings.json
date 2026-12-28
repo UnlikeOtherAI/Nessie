@@ -57,7 +57,7 @@
     "notifications": {
       "title": "Alegeți ce notificări vă ajung",
       "text": [
-        "Deschideți <strong>Setările dvs.</strong> → <strong>Notificări</strong>. Aceleași controale sunt pe <strong>Profile</strong>. Modificările se salvează pe măsură ce le faci."
+        "Deschideți <strong>Setările dvs.</strong> → <strong>Notificări</strong>. Aceleași controale sunt pe <strong>Profile</strong>. Modificările se salvează pe măsură ce le faci. Pe web, dacă treci de la o pagină la alta în timp ce se salvează o modificare, o vei vedea pe noua pagină imediat după salvare."
       ],
       "items": [
         "Sub <strong>Push</strong>, folosiți <strong>Push activat</strong> ca să controlați livrarea, iar sub <strong>Notifică-mă despre</strong> alegeți tipurile. Vedeți <kinds>ce trimite fiecare tip</kinds>.",

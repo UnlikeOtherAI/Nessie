@@ -57,7 +57,7 @@
     "notifications": {
       "title": "Velg hvilke varsler som når deg",
       "text": [
-        "Åpne <strong>Dine innstillinger</strong> → <strong>Varsler</strong>. De samme kontrollene finnes under <strong>Profil</strong>. Endringene lagres mens du gjør dem."
+        "Åpne <strong>Dine innstillinger</strong> → <strong>Varsler</strong>. De samme kontrollene finnes under <strong>Profil</strong>. Endringene lagres mens du gjør dem. Hvis du bytter mellom disse sidene på nettet mens en endring lagres, vises den på den nye siden så snart den er lagret."
       ],
       "items": [
         "Under <strong>Push</strong> bruker du <strong>Push aktivert</strong> til å styre levering, og velger typer under <strong>Varsle meg om</strong>. Se <kinds>hva hver type sender</kinds>.",

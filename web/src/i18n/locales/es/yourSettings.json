@@ -57,7 +57,7 @@
     "notifications": {
       "title": "Elige qué avisos recibes",
       "text": [
-        "Abre <strong>Tus ajustes</strong> → <strong>Avisos</strong>. Los mismos controles están en <strong>Perfil</strong>. Los cambios se guardan al realizarlos."
+        "Abre <strong>Tus ajustes</strong> → <strong>Avisos</strong>. Los mismos controles están en <strong>Perfil</strong>. Los cambios se guardan al realizarlos. En la web, si pasas de una página a la otra mientras se guarda un cambio, lo verás en la nueva página en cuanto se guarde."
       ],
       "items": [
         "En <strong>Push</strong>, usa <strong>Notificaciones push activadas</strong> para controlar la entrega, y elige tipos en <strong>Avisarme sobre</strong>. Consulta <kinds>lo que envía cada tipo</kinds>.",

@@ -57,7 +57,7 @@
     "notifications": {
       "title": "Vali, millised teavitused sinuni jõuavad",
       "text": [
-        "Ava <strong>Your settings</strong> → <strong>Notifications</strong>. Samad juhtnupud on ka jaotises <strong>Profile</strong>. Muudatused salvestuvad tegemise ajal."
+        "Ava <strong>Your settings</strong> → <strong>Notifications</strong>. Samad juhtnupud on ka jaotises <strong>Profile</strong>. Muudatused salvestuvad tegemise ajal. Kui liigud veebis muudatuse salvestamise ajal ühelt lehelt teisele, näed muudatust uuel lehel kohe pärast salvestamist."
       ],
       "items": [
         "Jaotises <strong>Tõuketeated</strong> kasuta <strong>Tõuketeated lubatud</strong>, et juhtida kättetoimetamist, ja vali liigid jaotises <strong>Teavita mind</strong>. Vaata <kinds>mida iga liik saadab</kinds>.",

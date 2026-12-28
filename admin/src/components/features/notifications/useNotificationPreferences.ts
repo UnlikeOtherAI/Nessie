@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { UserPreferences } from '@nessie/schemas'
 import { useIsOrganizationAdmin, type useUpdatePreferences } from '../../../facades/auth/hooks'
@@ -58,7 +58,9 @@ type PreferenceValues = {
 
 const QUIET_FIELDS = ['quietEnd', 'quietHoursEnabled', 'quietStart', 'quietTimezone'] as const
 
-const valuesOf = (preferences: UserPreferences, browserTimeZone: string): PreferenceValues => ({
+const valuesOf = (
+  preferences: UserPreferences, browserTimeZone: string, disabledHours: UserPreferences['pushQuietHours'],
+): PreferenceValues => ({
   pushAssignedWork: preferences.pushAssignedWork ?? true,
   pushBudgetAlerts: preferences.pushBudgetAlerts ?? true,
   pushClientsAttention: preferences.pushClientsAttention ?? true,
@@ -70,10 +72,10 @@ const valuesOf = (preferences: UserPreferences, browserTimeZone: string): Prefer
   pushPublishedKnowledge: preferences.pushPublishedKnowledge ?? true,
   pushShowMessagePreviews: preferences.pushShowMessagePreviews ?? true,
   pushTriggerHealth: preferences.pushTriggerHealth ?? true,
-  quietEnd: preferences.pushQuietHours?.end ?? DEFAULT_QUIET_END,
+  quietEnd: preferences.pushQuietHours?.end ?? disabledHours?.end ?? DEFAULT_QUIET_END,
   quietHoursEnabled: Boolean(preferences.pushQuietHours),
-  quietStart: preferences.pushQuietHours?.start ?? DEFAULT_QUIET_START,
-  quietTimezone: preferences.pushQuietHours?.timezone ?? browserTimeZone,
+  quietStart: preferences.pushQuietHours?.start ?? disabledHours?.start ?? DEFAULT_QUIET_START,
+  quietTimezone: preferences.pushQuietHours?.timezone ?? disabledHours?.timezone ?? browserTimeZone,
 })
 
 // The preferences PATCH merges per key, so a change sends only the keys it
@@ -98,36 +100,9 @@ export const preferencesPatch = (
   return patch
 }
 
-/** The values a saved patch leaves behind: what the server holds after it. */
-const withSavedPatch = (values: PreferenceValues, patch: UserPreferences): PreferenceValues => {
-  const next = { ...values }
-  for (const [key, value] of Object.entries(patch)) {
-    if (key !== 'pushQuietHours' && typeof value === 'boolean') {
-      Object.assign(next, { [key]: value })
-    }
-  }
-  if (patch.pushQuietHours !== undefined) {
-    next.quietHoursEnabled = patch.pushQuietHours !== null
-    if (patch.pushQuietHours) {
-      next.quietEnd = patch.pushQuietHours.end
-      next.quietStart = patch.pushQuietHours.start
-      next.quietTimezone = patch.pushQuietHours.timezone
-    }
-  }
-  return next
-}
-
 export type NotificationPreferencesFormProps = {
   browserTimeZone: string
-  /**
-   * Required, never `| undefined`: the parent mounts this only once `me` has
-   * loaded, keyed on `me.user.id`, and passes `me.user.preferences ?? {}` —
-   * every field of `UserPreferences` is itself optional, so the empty object
-   * is a valid "nothing saved yet" value. The fields read their initial state
-   * straight from this prop, so a user switch (a new `key`) remounts the form
-   * with the new user's values instead of needing a hydration effect to copy
-   * them in after the fact.
-   */
+  /** The current user's session preferences. The parent keys the form by user id. */
   preferences: UserPreferences
   updatePreferences: ReturnType<typeof useUpdatePreferences>
 }
@@ -137,20 +112,16 @@ export const useNotificationPreferences = ({
 }: NotificationPreferencesFormProps) => {
   const { t } = useTranslation('settings')
   const isOrganizationAdmin = useIsOrganizationAdmin()
-  const [values, setValues] = useState(() => valuesOf(preferences, browserTimeZone))
-  // What the server holds as far as this form knows: read once, then every
-  // change that saved.
-  const saved = useRef(values)
+  const [draft, setDraft] = useState<UserPreferences>({})
+  const [disabledHours, setDisabledHours] = useState<UserPreferences['pushQuietHours']>(null)
   const [preferenceFeedback, setPreferenceFeedback] = useState<SettingsFeedback | null>(null)
   const { mutateAsync: updatePreferencesAsync } = updatePreferences
   const queue = usePatchQueue<UserPreferences>(
     async (patch) => {
       await updatePreferencesAsync(patch)
-      saved.current = withSavedPatch(saved.current, patch)
       setPreferenceFeedback(null)
     },
     (_failed, error) => {
-      setValues(saved.current)
       setPreferenceFeedback({
         kind: 'error',
         message: formErrorMessage(error, t('notifications.preferencesSaveFailed')),
@@ -158,11 +129,18 @@ export const useNotificationPreferences = ({
     },
   )
 
+  // A save started on Notifications may finish after Profile opens. Both
+  // forms follow the live session, overlaying only their own pending edits.
+  const values = valuesOf(queue.saving ? { ...preferences, ...draft } : preferences, browserTimeZone, disabledHours)
   const change = (next: Partial<PreferenceValues>) => {
     const merged = { ...values, ...next }
-    setValues(merged)
     const patch = preferencesPatch(merged, Object.keys(next) as (keyof PreferenceValues)[])
-    if (patch) queue.save(patch)
+    if (!patch) return
+    if (patch.pushQuietHours === null) {
+      setDisabledHours({ start: values.quietStart, end: values.quietEnd, timezone: values.quietTimezone })
+    }
+    setDraft(queue.saving ? { ...draft, ...patch } : patch)
+    queue.save(patch)
   }
   const switchTo = (key: keyof PreferenceValues) => (next: boolean) => change({ [key]: next })
 

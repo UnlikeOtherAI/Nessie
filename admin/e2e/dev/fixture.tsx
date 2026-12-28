@@ -32,8 +32,7 @@ import { useExecutorRealtime } from '../../src/facades/executors/realtime'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { dropActivitySockets, emitSessionChange, installFakeActivitySocket } from './live'
 import { REQUESTS, settle } from './requests'
-import { AttentionSession, answerAttention, attention, BellBar } from './attention'
-import { NotificationsPage } from '../../src/pages/settings/NotificationsPage'
+import { AttentionSession, answerAttention, attention, BellBar, NotificationVisit } from './attention'
 import { computerCacheResponse, installComputerCache } from './computer-cache'
 import { OverlayLayerProvider } from '../../src/navigation/overlay-layer'
 import { answerSessionStart, installSessionChoices, STARTED_SESSION } from './session-starts'
@@ -370,7 +369,8 @@ const holdRead = async (response: Promise<Response>, pathname: string): Promise<
   const matches = loading === 'inventory' ? pathname === '/api/v1/executors'
     : loading === 'github-ci-connection' ? pathname === '/api/v1/executors/dev/github-ci/connection'
       : loading === 'github-ci-report' ? pathname === '/api/v1/executors/dev/github-ci/pull-requests'
-        : pathname.endsWith('/monitor')
+        : loading === 'preference' ? pathname === '/api/auth/me/preferences' || pathname === '/api/auth/me'
+          : pathname.endsWith('/monitor')
   if (holdingReads && matches) {
     await new Promise<void>(resolve => { heldReads.push(() => { holdingReads = false; resolve() }) })
   }
@@ -478,7 +478,7 @@ void initializeLocalization().then(() => {
             {params.get('live') === '1' ? <LiveUpdates /> : null}
             {params.get('bell') === '1' ? <BellBar /> : null}
             <Routes>
-              <Route element={<NotificationsPage />} path="/settings/notifications" />
+              <Route element={<NotificationVisit />} path="/settings/notifications" />
               <Route element={<Fixture />} path="*" />
             </Routes>
           </AttentionSession></ToastProvider>

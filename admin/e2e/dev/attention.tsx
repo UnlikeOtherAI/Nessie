@@ -1,7 +1,8 @@
-import type { PropsWithChildren } from 'react'
+import { useCallback, useEffect, useMemo, useState, type PropsWithChildren } from 'react'
 import type { MeResponse, UserAlertRecord, UserPreferences } from '@nessie/schemas'
 
 import { AlertsBell } from '../../src/layouts/admin-shell/AlertsBell'
+import { NotificationsPage, NotificationsSection } from '../../src/pages/settings/NotificationsPage'
 import { AuthSessionContext } from '../../src/providers/auth-session-context'
 import { FocusModeProvider } from '../../src/providers/FocusModeProvider'
 
@@ -19,9 +20,14 @@ const USER = '33333333-0000-4000-8000-000000000001'
 const NOW = Date.now()
 
 /** What the page saved and marked read, for a test to read back. */
-export const attention = { preferences: [] as UserPreferences[], read: [] as unknown[] }
+export const attention = {
+  preferences: [] as UserPreferences[], read: [] as unknown[], refuseNext: false,
+  showProfile: undefined as (() => void) | undefined,
+}
 
-const preferences: UserPreferences = {}
+const preferences: UserPreferences = new URLSearchParams(window.location.search).get('loading') === 'preference'
+  ? { pushQuietHours: { start: '19:00', end: '06:00', timezone: 'Europe/Berlin' } }
+  : {}
 const me = (): MeResponse => ({
   context: { organizationId: ORG, projectId: null, teamId: null },
   memberships: [],
@@ -70,6 +76,10 @@ export const answerAttention = (url: string, init?: RequestInit): unknown => {
   if (url.startsWith('/api/v1/messaging/alerts')) return { data: ALERTS }
   if (url.startsWith('/api/auth/me/preferences')) {
     attention.preferences.push(body as UserPreferences)
+    if (attention.refuseNext) {
+      attention.refuseNext = false
+      return Response.json({ error: { code: 'BAD_REQUEST', message: 'Preference refused' } }, { status: 400 })
+    }
     Object.assign(preferences, body)
     return { data: me() }
   }
@@ -78,21 +88,30 @@ export const answerAttention = (url: string, init?: RequestInit): unknown => {
   return undefined
 }
 
-/**
- * A signed-in reader, enough for the bell and the settings page: the
- * session's own calls are never made by either, so they do nothing.
- */
-const session = {
-  admission: {}, applyMeResponse: async () => undefined, me: me(), readCurrentToken: () => null,
-  refreshAccessToken: async () => null, sessionMode: 'cookie', sessionState: 'authenticated',
-  switchUoaTeam: async () => undefined, token: null,
-} as never
+/** The session outlives either form and receives the result even after a page change. */
+export const AttentionSession = ({ children }: PropsWithChildren) => {
+  const [current, setCurrent] = useState(me)
+  const applyMeResponse = useCallback(async (next: MeResponse) => setCurrent(next), [])
+  const session = useMemo(() => ({
+    admission: {}, applyMeResponse, me: current,
+    readCurrentToken: () => null, refreshAccessToken: async () => null, sessionMode: 'cookie',
+    sessionState: 'authenticated', switchUoaTeam: async () => undefined, token: null,
+  }), [applyMeResponse, current])
+  return (
+    <AuthSessionContext.Provider value={session as never}>
+      <FocusModeProvider>{children}</FocusModeProvider>
+    </AuthSessionContext.Provider>
+  )
+}
 
-export const AttentionSession = ({ children }: PropsWithChildren) => (
-  <AuthSessionContext.Provider value={session}>
-    <FocusModeProvider>{children}</FocusModeProvider>
-  </AuthSessionContext.Provider>
-)
+export const NotificationVisit = () => {
+  const [profile, setProfile] = useState(false)
+  useEffect(() => {
+    attention.showProfile = () => setProfile(true)
+    return () => { attention.showProfile = undefined }
+  }, [])
+  return profile ? <NotificationsSection /> : <NotificationsPage />
+}
 
 /** The bell where the desktop top bar stands it, over the Dev screens. */
 export const BellBar = () => (

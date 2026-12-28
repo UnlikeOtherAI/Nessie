@@ -57,7 +57,7 @@
     "notifications": {
       "title": "Wybierz, które powiadomienia do Ciebie docierają",
       "text": [
-        "Otwórz <strong>Ustawienia</strong> → <strong>Powiadomienia</strong>. Te same kontrolki są na <strong>Profil</strong>. Zmiany zapiszą się, gdy je wprowadzysz."
+        "Otwórz <strong>Ustawienia</strong> → <strong>Powiadomienia</strong>. Te same kontrolki są na <strong>Profil</strong>. Zmiany zapiszą się, gdy je wprowadzysz. Jeśli w wersji internetowej przejdziesz z jednej strony na drugą w trakcie zapisywania zmiany, zobaczysz ją na nowej stronie zaraz po zapisaniu."
       ],
       "items": [
         "W sekcji <strong>Push</strong> użyj <strong>Push włączony</strong>, aby sterować dostarczaniem, a rodzaje wybierz w sekcji <strong>Powiadamiaj mnie o</strong>. Zobacz <kinds>co wysyła każdy rodzaj</kinds>.",

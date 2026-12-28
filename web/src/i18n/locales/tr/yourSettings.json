@@ -57,7 +57,7 @@
     "notifications": {
       "title": "Seçiçinde which notifications reach siz",
       "text": [
-        "Açın <strong>Sizin ayarlar</strong> → <strong>Notifications</strong>. The same controls olur üzerinde <strong>Profile</strong>. Changes save as siz make them."
+        "Açın <strong>Sizin ayarlar</strong> → <strong>Notifications</strong>. The same controls olur üzerinde <strong>Profile</strong>. Changes save as siz make them. Web’de bir değişiklik kaydedilirken bu iki sayfa arasında geçiş yaparsanız değişiklik kaydedildiği anda yeni sayfada görünür."
       ],
       "items": [
         "<strong>Push</strong> altında iletimi kontrol etmek için <strong>Push etkin</strong> seçeneğini kullanın ve <strong>Bana şunları bildir</strong> altında türleri seçin. Bkz. <kinds>her türün ne gönderdiği</kinds>.",

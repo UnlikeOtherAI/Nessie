@@ -57,7 +57,7 @@
     "notifications": {
       "title": "Izvēlieties, kuri paziņojumi jūs sasniedz",
       "text": [
-        "Atveriet <strong>Your settings</strong> → <strong>Notifications</strong>. Tās pašas vadīklas ir arī sadaļā <strong>Profile</strong>. Izmaiņas tiek saglabātas uzreiz."
+        "Atveriet <strong>Your settings</strong> → <strong>Notifications</strong>. Tās pašas vadīklas ir arī sadaļā <strong>Profile</strong>. Izmaiņas tiek saglabātas uzreiz. Ja tīmekļa versijā izmaiņu saglabāšanas laikā pāriesiet no vienas lapas uz otru, izmaiņas būs redzamas jaunajā lapā uzreiz pēc saglabāšanas."
       ],
       "items": [
         "Sadaļā <strong>Push</strong> izmantojiet <strong>Push ieslēgts</strong>, lai kontrolētu piegādi, un izvēlieties veidus sadaļā <strong>Paziņot man par</strong>. Skatiet <kinds>ko katrs veids nosūta</kinds>.",

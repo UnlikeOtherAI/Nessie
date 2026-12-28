@@ -57,7 +57,7 @@
     "notifications": {
       "title": "اختر أي الإشعارات تصل إليك",
       "text": [
-        "افتح <strong>Your settings</strong> → <strong>Notifications</strong>. نفس المكونات في <strong>Profile</strong>. التغييرات تُحفظ أثناء تنفيذها."
+        "افتح <strong>Your settings</strong> → <strong>Notifications</strong>. نفس المكونات في <strong>Profile</strong>. التغييرات تُحفظ أثناء تنفيذها. على الويب، إذا انتقلت بين الصفحتين أثناء حفظ تغيير، فستعرض الصفحة الجديدة التغيير عند اكتمال الحفظ."
       ],
       "items": [
         "ضمن <strong>Push</strong>، استخدم <strong>تفعيل الإشعارات الفورية</strong> للتحكم في التسليم، واختر الأنواع ضمن <strong>أبلغني عن</strong>. انظر <kinds>ما يرسله كل نوع</kinds>.",
