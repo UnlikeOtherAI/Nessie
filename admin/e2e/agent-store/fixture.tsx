@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, Outlet, RouterProvider, useLocation } from 'react-router-dom'
 
 import { AgentStoreSection } from '../../src/components/features/agent-store/AgentStoreSection'
+import { AGENT_STORE_REVIEW_PATH } from '../../src/components/features/agent-store/agent-store-view'
 import { AppsPage } from '../../src/pages/AppsPage'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
@@ -45,7 +46,10 @@ import '../../src/providers/notifications.css'
 
 const params = new URLSearchParams(location.search)
 const scenario = params.get('scenario') ?? 'store'
+const entry = params.get('at') ?? (scenario === 'apps' ? '/apps-fixture?tier=all' : '/admin/agent-store')
 const navigationJourney = params.get('navigation') === '1'
+// The authenticated shell restores a review queue entry, including its status, on Back.
+const shellNavigation = navigationJourney || entry.startsWith(AGENT_STORE_REVIEW_PATH)
 const basename = params.get('basename') ?? '/'
 const superAdmin = params.get('superAdmin') === '1'
 const role = params.get('role') ?? 'member'
@@ -83,7 +87,7 @@ const LeftTo = () => {
 
 const framed = (body: ReactNode) => {
   const content = <div className="h-screen bg-[color:var(--main)] text-[color:var(--tx)]" data-ready="true">{body}</div>
-  return navigationJourney ? content : <LocalBackProvider>{content}</LocalBackProvider>
+  return shellNavigation ? content : <LocalBackProvider>{content}</LocalBackProvider>
 }
 
 /**
@@ -94,8 +98,6 @@ const framed = (body: ReactNode) => {
  */
 const WhenSignedIn = ({ children }: { children: ReactNode }) =>
   (useTeamContentContext().key === null ? null : <>{children}</>)
-
-const entry = params.get('at') ?? (scenario === 'apps' ? '/apps-fixture?tier=all' : '/admin/agent-store')
 
 const routeDefinitions = [
   ...(navigationJourney ? [{ element: framed(<NavigationAgentDestination />), path: '/admin/agents/:agentId' }] : []),
@@ -134,7 +136,7 @@ const StoreOutlet = () => {
   return <Outlet />
 }
 const router = createMemoryRouter([
-  { element: navigationJourney ? <NavigationFixtureFrame /> : <StoreOutlet />, children: routeDefinitions },
+  { element: shellNavigation ? <NavigationFixtureFrame /> : <StoreOutlet />, children: routeDefinitions },
 ],
 { basename, initialEntries: [`${basename === '/' ? '' : basename}${entry}`] })
 Object.assign(window, { __agentStoreRouter: router })
