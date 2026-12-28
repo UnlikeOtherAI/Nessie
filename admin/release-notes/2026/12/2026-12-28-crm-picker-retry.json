@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry a CRM search while linking records",
+  "changes": [
+    "If the CRM can’t complete a record search, you can retry with the same search text and record type. Retrying leaves the link unchanged."
+  ]
+}

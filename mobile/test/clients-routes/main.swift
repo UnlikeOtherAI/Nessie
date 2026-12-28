@@ -39,6 +39,11 @@ precondition(ClientsLink.segment(identifier) == identifier)
 precondition(ClientsLink.segment("a/b+c&d=e") == "a%2Fb%2Bc%26d%3De")
 precondition(ClientsLink.path(["comms", "conversations", identifier]) == "/comms/conversations/" + identifier)
 
+precondition(!RecordsAddress.pickerReady([]))
+precondition(!RecordsAddress.pickerReady(["CRM_MAPPING_INVALID"]))
+precondition(!RecordsAddress.pickerReady(["ready", "CRM_UNAVAILABLE"]))
+precondition(RecordsAddress.pickerReady(["ready"]))
+
 // A submitted search is narrower than the Deleted list, and a failed read proves neither is empty.
 let deleted = RecordsAddress("/comms/locations?state=deleted&q=Harbour")
 for code in ["CRM_MODEL_UNCONFIGURED", "CRM_MAPPING_INVALID", "CRM_MODEL_CONFLICT"] {

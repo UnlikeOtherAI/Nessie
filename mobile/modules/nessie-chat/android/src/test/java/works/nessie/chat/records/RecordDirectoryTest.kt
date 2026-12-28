@@ -5,6 +5,14 @@ import org.junit.Test
 
 class RecordDirectoryTest {
     @Test
+    fun aFailedOrMissingScopeCannotConfirmAnEmptyRecordPicker() {
+        assertEquals(false, recordPickerReady(emptyList()))
+        assertEquals(false, recordPickerReady(listOf("CRM_MAPPING_INVALID")))
+        assertEquals(false, recordPickerReady(listOf("ready", "CRM_UNAVAILABLE")))
+        assertEquals(true, recordPickerReady(listOf("ready")))
+    }
+
+    @Test
     fun aFailedDirectoryExplainsWhoCanFinishSetupWithoutClaimingTheListIsEmpty() {
         for (code in listOf("CRM_MODEL_UNCONFIGURED", "CRM_MAPPING_INVALID", "CRM_MODEL_CONFLICT")) {
             for (admin in listOf(true, false)) {

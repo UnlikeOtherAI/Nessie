@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 struct RecordsField: View {
@@ -191,8 +192,8 @@ struct RecordsPicker: View {
   @Environment(\.recordsNavigation) private var navigation
   // Also used by creation forms hosted outside the Clients record routes.
   @State private var localRoute = "/"
-  @State private var page: ChatValue = .null
-  @State private var error = ""
+  @State private var attempt = 0
+  @State private var result: (path: String, page: ChatValue?)?
   private var address: RecordsAddress { navigation?.address ?? RecordsAddress(localRoute) }
   private var objects: [ChatValue] { catalog["objects"].items.filter { allowed.contains($0.id) } }
   private func pickerScope(_ object: String, _ search: String) -> String {
@@ -231,31 +232,41 @@ struct RecordsPicker: View {
           ForEach(objects, id: \.id) { Text($0.label).tag($0.id) }
         }
         TextField(recordsText("profiles.searchRecords"), text: Binding(get: { search }, set: { change(object: objectID, search: $0) }))
-        if !error.isEmpty { RecordsProblem(message: error, retry: { await load() }) }
-        else if page == .null && !objectID.isEmpty { ProgressView() }
-        else if page["records"].items.isEmpty { Text(recordsText("profiles.noMatch")) }
-        ForEach(page["records"].items.filter {
-          $0["provider"].text == scope.provider && $0["teamId"].text == scope.team && $0["objectId"].text == objectID &&
-          $0["authorityId"] == catalog["authorityId"] && $0["authorityVersion"] == catalog["authorityVersion"]
-        }, id: \.id) { item in
-          let nameField = objects.first { $0.id == objectID }?["nameField"] ?? .null
-          let name = item["redactedKeys"].items.contains(nameField) ? item.id : item.label
-          Button(name) { choose(.object(["objectId":item["objectId"], "recordId":item["id"], "displayName":.string(name)])) }
+        if !objectID.isEmpty {
+          if let result, result.path == path {
+            if let page = result.page { rows(page) }
+            else { RecordsProblem(message: recordsText("assignment.searchFailed"), retry: { attempt += 1 }) }
+          } else { NessieSpinner(recordsText("profiles.searchRecords")) }
         }
-        RecordsPager(paging: paging, next: page["nextCursor"].text, navigate: navigate)
       }.navigationTitle(recordsText("profiles.chooseRecord"))
       .toolbar { Button(recordsText("fields.cancel")) { dismiss() } }
-      .task(id: path) { await load() }
+      .task(id: [path, String(attempt)]) { await load() }
     }
   }
+  @ViewBuilder private func rows(_ page: ChatValue) -> some View {
+    let records = page["records"].items.filter {
+      $0["provider"].text == scope.provider && $0["teamId"].text == scope.team && $0["objectId"].text == objectID &&
+      $0["authorityId"] == catalog["authorityId"] && $0["authorityVersion"] == catalog["authorityVersion"]
+    }
+    if records.isEmpty { Text(recordsText("profiles.noMatch")) }
+    ForEach(records, id: \.id) { item in
+      let nameField = objects.first { $0.id == objectID }?["nameField"] ?? .null
+      let name = item["redactedKeys"].items.contains(nameField) ? item.id : item.label
+      Button(name) { choose(.object(["objectId":item["objectId"], "recordId":item["id"], "displayName":.string(name)])) }
+    }
+    RecordsPager(paging: paging, next: page["nextCursor"].text, navigate: navigate)
+  }
+
   @MainActor private func load() async {
-    page = .null; error = ""
+    result = nil
     guard !objectID.isEmpty else { return }
+    let requested = path
     do {
       try await Task.sleep(for: .milliseconds(180))
-      let result = try await api.get(path)
+      let page = try await api.get(requested, forceNetwork: attempt > 0)
       try Task.checkCancellation()
-      page = result
-    } catch { if !Task.isCancelled { self.error = recordsError(error) } }
+      let statuses = page["scopes"].items.map { $0["status"].text }
+      result = (requested, RecordsAddress.pickerReady(statuses) ? page : nil)
+    } catch { if !Task.isCancelled { result = (requested, nil) } }
   }
 }
