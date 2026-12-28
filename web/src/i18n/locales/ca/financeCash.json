@@ -115,7 +115,7 @@
     "steps": [
       "Obre <strong>Finances</strong> › <strong>Justificants</strong> i tria <strong>Afegeix un justificant</strong>.",
       "Adjunta el <strong>Fitxer original</strong> amb <strong>Tria un fitxer</strong>: XML, PDF, JPEG o PNG, fins a 10 MiB. Al telèfon pots fer servir <strong>Fes una foto del justificant</strong>. Comprova que la data i el total es llegeixin bé. Quan tries un fitxer o fas una foto, l’aplicació web et demana confirmació abans de descartar els canvis, encara que no hagis escrit res.",
-      "Si vols, tria <strong>Llegeix els detalls del justificant</strong> per omplir el comerciant, la data, la divisa, el total i l’IVA imprès. Fa servir el model del teu equip, pot tenir càrrecs i no funciona amb XML. Comprova cada valor.",
+      "Si vols, tria <strong>Llegeix els detalls del justificant</strong> per omplir el comerciant, la data, la divisa, el total i l’IVA imprès. Fa servir el model del teu equip, pot tenir càrrecs i no funciona amb XML. Comprova cada valor. Si l’escaneig detecta una moneda diferent de la que has triat, introdueix manualment el total i l’IVA.",
       "Escriu la <strong>Descripció</strong>, la <strong>Data</strong>, la <strong>Divisa</strong> i l’<strong>Import</strong> que mostra el justificant, més qualsevol <strong>Proveïdor desat</strong> i altres detalls, i desa. Si el fitxer ja està arxivat, tria <strong>Obre el justificant desat</strong>.",
       "Obre el justificant desat i tria <strong>Registra la despesa</strong>. Selecciona un <strong>Compte</strong> en la divisa del justificant i la <strong>Data de pagament</strong>. La despesa es registra i el justificant passa a <strong>Registrat</strong>."
     ],
@@ -162,7 +162,7 @@
     ],
     "steps": [
       "Obre <strong>Finances</strong> › <strong>La meva nòmina i despeses</strong> i, a <strong>Justificants</strong>, tria <strong>Afegeix un justificant</strong>.",
-      "Adjunta el fitxer i omple els detalls. Sota <strong>Qui ha pagat?</strong> tria <strong>Ho he pagat jo</strong> o <strong>L’empresa (targeta o compte)</strong>.",
+      "Adjunta el fitxer i omple els detalls. Sota <strong>Qui ha pagat?</strong> tria <strong>Ho he pagat jo</strong> o <strong>L’empresa (targeta o compte)</strong>. Si l’escaneig detecta una moneda diferent de la que has triat, introdueix manualment el total i l’IVA.",
       "Tria <strong>Envia a comptabilitat</strong>. El justificant mostra <strong>Enviat a comptabilitat</strong>, i després <strong>Acceptat</strong> o <strong>Retornat per corregir</strong>.",
       "Si es retorna, corregeix-lo i torna a triar <strong>Envia a comptabilitat</strong>. <strong>Enviaments anteriors</strong> mostra els detalls anteriors i el motiu. El fitxer original es queda adjunt."
     ],

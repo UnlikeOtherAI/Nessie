@@ -7,6 +7,7 @@ import { useFinancePageAdmission } from '../../../../facades/finance-page-read'
 import { cashErrorKey } from '../../../../facades/finance-cash/api'
 import { receiptFileError, receiptMime, receiptOriginal } from '../../../../facades/finance-cash/commands'
 import type { CashValues } from '../../../../facades/finance-cash/form'
+import { receiptScanUpdates } from '../../../../facades/finance-cash/receipt-scan'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
 import { readTeamContentContext, runInAdmittedTeamContent } from '../../../../lib/team-content-context'
 import { FormField } from '../../../shared/FormField'
@@ -119,9 +120,9 @@ export function EmployeeReceiptForm({ row, canUse, onSaved, draftId }: {
     </FormField>}
     {file && !invalid && !isFinanceReceiptXml(receiptMime(file).data) && <CashReceiptScan key={generation}
       file={file} scope={scope} path={ownApi + '/scan'}
-      canUse={canUse} onBusy={setScanning} onRead={read => setValues(v => ({ ...v,
-        ...Object.fromEntries(Object.entries(read).filter(([field, value]) =>
-          value && !edited.current.has(field))) }))} />}
+      canUse={canUse} onBusy={setScanning} onRead={facts => setValues(current => ({
+        ...current, ...receiptScanUpdates(current, edited.current, facts),
+      }))} />}
     {(file || row) && <>
       {(['merchant', 'date', 'amount', 'vatAmount', 'description'] as const).map(field =>
         <FormField key={field} label={t('cash.' + field)}><FinanceInput name={field}

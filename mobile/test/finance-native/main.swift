@@ -476,4 +476,18 @@ let seriesDraft = ChatValue.reference(["kind": "credit", "prefix": "CR-", "first
 precondition(IssuerForm.seriesErrors(seriesDraft).isEmpty)
 precondition(IssuerForm.seriesErrors(seriesDraft.settingField("firstNumber", .string("0"))) == ["firstNumber"])
 financeBookChecks(id)
+do {
+  let scan = ChatValue.object([
+    "supplier": .string("Station"), "vatAmount": .string("4.00"),
+    "money": .object(["currency": .string("EUR"), "amount": .string("24.00")])
+  ])
+  let preferred = ["currency": "GBP"]
+  precondition(receiptScanFields(scan, current: preferred, edited: [])["currency"] == "EUR")
+  for field in ["currency", "amount", "vatAmount"] {
+    let updates = receiptScanFields(scan, current: preferred, edited: [field])
+    precondition(updates == ["merchant": "Station", "description": "Station"])
+  }
+  let same = receiptScanFields(scan, current: ["currency": "EUR"], edited: ["currency", "merchant"])
+  precondition(same == ["amount": "24.00", "vatAmount": "4.00", "description": "Station"])
+}
 print("Finance routes, amounts, time and cash entry checks passed")

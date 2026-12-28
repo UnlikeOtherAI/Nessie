@@ -12,8 +12,12 @@ Check the photo preview or choose another original before submitting. Enter the 
 **Read receipt details** sends the source to the team's configured reader only
 when requested. The form fills the printed merchant, date, currency, total and
 VAT when legible. The merchant also supplies an editable description. People
-review the fields and press **Add receipt** to save. An unreadable original, a
-missing model or a declined OCR charge leaves manual entry available. Switching
+review the fields and press **Add receipt** to save. On both the cash book
+and employee forms, select GBP and return a simulated EUR scan. The merchant
+and date can fill in, but the currency stays GBP and neither total nor VAT
+comes from the EUR scan. With EUR selected, unedited amounts can fill in.
+An unreadable original, a missing model or a declined OCR charge leaves
+manual entry available. Switching
 originals discards suggested values and keeps fields the person edited. The
 read endpoint stores no receipt. The saved original still uses FileService's
 image metadata policy. A source larger than 10 MiB must be retaken at lower

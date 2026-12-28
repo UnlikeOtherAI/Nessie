@@ -115,7 +115,7 @@
     "steps": [
       "Otwórz <strong>Finanse</strong> › <strong>Rachunki</strong> i wybierz <strong>Dodaj rachunek</strong>.",
       "Dołącz <strong>Oryginalny plik</strong> przyciskiem <strong>Wybierz plik</strong>: XML, PDF, JPEG lub PNG, do 10 MiB. Na telefonie możesz użyć <strong>Zrób zdjęcie rachunku</strong>. Sprawdź, czy data i suma są czytelne. Po wybraniu pliku lub zrobieniu zdjęcia aplikacja internetowa prosi o potwierdzenie przed odrzuceniem zmian, nawet jeśli pola są jeszcze puste.",
-      "Jeśli chcesz, wybierz <strong>Odczytaj dane rachunku</strong>, aby uzupełnić sprzedawcę, datę, walutę, sumę i wydrukowany VAT. Używa modelu twojego zespołu, może wiązać się z opłatami i nie działa dla XML. Sprawdź każdą wartość.",
+      "Jeśli chcesz, wybierz <strong>Odczytaj dane rachunku</strong>, aby uzupełnić sprzedawcę, datę, walutę, sumę i wydrukowany VAT. Używa modelu twojego zespołu, może wiązać się z opłatami i nie działa dla XML. Sprawdź każdą wartość. Jeśli podczas skanowania zostanie wykryta waluta inna niż wybrana, wpisz ręcznie łączną kwotę i VAT.",
       "Wpisz <strong>Opis</strong>, <strong>Datę</strong>, <strong>Walutę</strong> i <strong>Kwotę</strong> z rachunku, a także <strong>Zapisanego dostawcę</strong> i inne szczegóły, a potem zapisz. Jeśli plik jest już zapisany, wybierz <strong>Otwórz zachowany rachunek</strong>.",
       "Otwórz zapisany rachunek i wybierz <strong>Zaksięguj wydatek</strong>. Wybierz <strong>Konto</strong> w walucie rachunku oraz <strong>Datę płatności</strong>. Wydatek zostanie zarejestrowany, a rachunek przejdzie do <strong>Zarejestrowane</strong>."
     ],
@@ -162,7 +162,7 @@
     ],
     "steps": [
       "Otwórz <strong>Finanse</strong> › <strong>Moje wynagrodzenie i wydatki</strong> i na <strong>Rachunki</strong> wybierz <strong>Dodaj rachunek</strong>.",
-      "Dołącz plik i wypełnij szczegóły. W polu <strong>Kto zapłacił?</strong> wybierz <strong>Zapłaciłem sam</strong> albo <strong>Firma (karta lub konto)</strong>.",
+      "Dołącz plik i wypełnij szczegóły. W polu <strong>Kto zapłacił?</strong> wybierz <strong>Zapłaciłem sam</strong> albo <strong>Firma (karta lub konto)</strong>. Jeśli podczas skanowania zostanie wykryta waluta inna niż wybrana, wpisz ręcznie łączną kwotę i VAT.",
       "Wybierz <strong>Wyślij do księgowości</strong>. Rachunek pokaże <strong>Wysłano do księgowości</strong>, a potem <strong>Zaakceptowano</strong> albo <strong>Zwrócono do ciebie</strong>.",
       "Jeśli zostanie zwrócony, popraw go i ponownie wybierz <strong>Wyślij do księgowości</strong>. <strong>Poprzednie zgłoszenia</strong> pokazują wcześniejsze dane i powód. Oryginalny plik pozostaje dołączony."
     ],

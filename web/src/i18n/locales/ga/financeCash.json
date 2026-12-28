@@ -115,7 +115,7 @@
     "steps": [
       "Oscail <strong>Airgeadas</strong> › <strong>Admhálacha</strong> agus roghnaigh <strong>Cuir admháil leis</strong>.",
       "Ceangail an <strong>Comhad bunaidh</strong> le <strong>Roghnaigh comhad</strong>: XML, PDF, JPEG nó PNG, suas le 10 MiB. Ar ghuthán is féidir leat <strong>Tóg grianghraf admhála</strong> a úsáid. Seiceáil go bhfuil an dáta agus an t-iomlán inléite. Nuair a roghnaíonn tú comhad nó a thógann tú grianghraf, iarrann an aip ghréasáin deimhniú sula gcuirtear na hathruithe i leataobh, fiú mura bhfuil aon rud clóscríofa agat.",
-      "Más maith leat, roghnaigh <strong>Léigh sonraí na hadmhála</strong> chun an díoltóir, an dáta, an t-airgeadra, an t-iomlán agus an CBL clóite a líonadh isteach. Úsáideann sé samhail d’fhoirne, féadfaidh costas a bheith ann agus ní oibríonn sé do XML. Seiceáil gach luach.",
+      "Más maith leat, roghnaigh <strong>Léigh sonraí na hadmhála</strong> chun an díoltóir, an dáta, an t-airgeadra, an t-iomlán agus an CBL clóite a líonadh isteach. Úsáideann sé samhail d’fhoirne, féadfaidh costas a bheith ann agus ní oibríonn sé do XML. Seiceáil gach luach. Má léann an scanadh airgeadra eile seachas an ceann a roghnaigh tú, cuir isteach an t-iomlán agus an CBL tú féin.",
       "Cuir isteach an <strong>Cur síos</strong>, an <strong>Dáta</strong>, an <strong>Airgeadra</strong> agus an <strong>Méid</strong> atá ar an admháil, chomh maith le haon <strong>Soláthraí sábháilte</strong> agus sonraí eile, agus sábháil. Má tá an comhad comhdaithe cheana, roghnaigh <strong>Oscail admháil choinnithe</strong>.",
       "Oscail an admháil shábháilte agus roghnaigh <strong>Taifead caiteachas</strong>. Roghnaigh <strong>Cuntas</strong> san airgeadra na hadmhála agus an <strong>Dáta íocaíochta</strong>. Taifeadtar an caiteachas agus bogann an admháil go <strong>Taifeadta</strong>."
     ],
@@ -162,7 +162,7 @@
     ],
     "steps": [
       "Oscail <strong>Airgeadas</strong> › <strong>Mo phá agus mo chaiteachais</strong> agus, ar <strong>Admhálacha</strong>, roghnaigh <strong>Cuir admháil leis</strong>.",
-      "Ceangail an comhad agus líon isteach na sonraí. Faoi <strong>Cé a d’íoc?</strong>, roghnaigh <strong>D’íoc mé féin</strong> nó <strong>An chuideachta (cárta nó cuntas)</strong>.",
+      "Ceangail an comhad agus líon isteach na sonraí. Faoi <strong>Cé a d’íoc?</strong>, roghnaigh <strong>D’íoc mé féin</strong> nó <strong>An chuideachta (cárta nó cuntas)</strong>. Má léann an scanadh airgeadra eile seachas an ceann a roghnaigh tú, cuir isteach an t-iomlán agus an CBL tú féin.",
       "Roghnaigh <strong>Seol chuig an gcuntasaíocht</strong>. Taispeánann an admháil <strong>Seolta chuig an gcuntasaíocht</strong>, ansin <strong>Glactha</strong> nó <strong>Ar ais chugat</strong>.",
       "Má thagann sí ar ais, ceartaigh í agus roghnaigh <strong>Seol chuig an gcuntasaíocht</strong> arís. Taispeánann <strong>Aighneachtaí roimhe seo</strong> na sonraí roimhe agus an chúis. Fanann an comhad bunaidh ceangailte."
     ],

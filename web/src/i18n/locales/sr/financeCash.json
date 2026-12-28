@@ -115,7 +115,7 @@
     "steps": [
       "Otvorite <strong>Finansije</strong> › <strong>Priznanice</strong> i izaberite <strong>Dodaj priznanicu</strong>.",
       "Priložite <strong>Originalni fajl</strong> pomoću <strong>Izaberi fajl</strong>: XML, PDF, JPEG ili PNG, do 10 MiB. Na telefonu možete koristiti <strong>Fotografiši priznanicu</strong>. Proverite da su datum i ukupan iznos čitljivi. Kad izaberete datoteku ili snimite fotografiju, veb-aplikacija traži potvrdu pre odbacivanja izmena, čak i ako još ništa niste uneli.",
-      "Ako želite, izaberite <strong>Pročitaj podatke priznanice</strong> da popunite prodavca, datum, valutu, ukupan iznos i odštampani PDV. Koristi model vašeg tima, može da izazove troškove i ne radi za XML. Proverite svaku vrednost.",
+      "Ako želite, izaberite <strong>Pročitaj podatke priznanice</strong> da popunite prodavca, datum, valutu, ukupan iznos i odštampani PDV. Koristi model vašeg tima, može da izazove troškove i ne radi za XML. Proverite svaku vrednost. Ako se skeniranjem prepozna valuta različita od one koju ste izabrali, ručno unesite ukupan iznos i PDV.",
       "Unesite <strong>Opis</strong>, <strong>Datum</strong>, <strong>Valutu</strong> i <strong>Iznos</strong> sa priznanice, plus <strong>Sačuvani dobavljač</strong> i druge podatke, pa sačuvajte. Ako je fajl već sačuvan, izaberite <strong>Otvori sačuvanu priznanicu</strong>.",
       "Otvorite sačuvanu priznanicu i izaberite <strong>Evidentiraj trošak</strong>. Izaberite <strong>Račun</strong> u valuti priznanice i <strong>Datum plaćanja</strong>. Trošak se evidentira, a priznanica prelazi u <strong>Evidentirano</strong>."
     ],
@@ -162,7 +162,7 @@
     ],
     "steps": [
       "Otvorite <strong>Finansije</strong> › <strong>Moja zarada i troškovi</strong> i na <strong>Priznanice</strong> izaberite <strong>Dodaj priznanicu</strong>.",
-      "Priložite fajl i popunite podatke. Pod <strong>Ko je platio?</strong> izaberite <strong>Platio sam ja</strong> ili <strong>Kompanija (kartica ili račun)</strong>.",
+      "Priložite fajl i popunite podatke. Pod <strong>Ko je platio?</strong> izaberite <strong>Platio sam ja</strong> ili <strong>Kompanija (kartica ili račun)</strong>. Ako se skeniranjem prepozna valuta različita od one koju ste izabrali, ručno unesite ukupan iznos i PDV.",
       "Izaberite <strong>Pošalji knjigovodstvu</strong>. Priznanica prikazuje <strong>Poslato knjigovodstvu</strong>, zatim <strong>Prihvaćeno</strong> ili <strong>Vraćeno vama</strong>.",
       "Ako je vraćena, ispravite je i ponovo izaberite <strong>Pošalji knjigovodstvu</strong>. <strong>Prethodna slanja</strong> prikazuju ranije podatke i razlog. Originalni fajl ostaje priložen."
     ],

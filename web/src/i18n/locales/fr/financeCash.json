@@ -115,7 +115,7 @@
     "steps": [
       "Ouvrez <strong>Finances</strong> › <strong>Reçus</strong> et choisissez <strong>Ajouter un justificatif</strong>.",
       "Joignez le <strong>Fichier original</strong> avec <strong>Choisir un fichier</strong> : XML, PDF, JPEG ou PNG, jusqu’à 10 Mio. Sur un téléphone, vous pouvez utiliser <strong>Photographier le reçu</strong>. Vérifiez que la date et le total sont lisibles. Dès que vous choisissez un fichier ou prenez une photo, l’application web demande confirmation avant d’abandonner les modifications, même si vous n’avez encore rien saisi.",
-      "Si vous le souhaitez, choisissez <strong>Lire les données du reçu</strong> pour remplir le commerçant, la date, la devise, le total et la TVA imprimée. Cela utilise le modèle de votre équipe, peut entraîner des frais et ne fonctionne pas pour le XML. Vérifiez chaque valeur.",
+      "Si vous le souhaitez, choisissez <strong>Lire les données du reçu</strong> pour remplir le commerçant, la date, la devise, le total et la TVA imprimée. Cela utilise le modèle de votre équipe, peut entraîner des frais et ne fonctionne pas pour le XML. Vérifiez chaque valeur. Si la lecture du reçu détecte une autre devise que celle que vous avez choisie, saisissez vous-même le total et la TVA.",
       "Saisissez la <strong>Description</strong>, la <strong>Date</strong>, la <strong>Devise</strong> et le <strong>Montant</strong> indiqués sur le reçu, ainsi que le <strong>Fournisseur enregistré</strong> et les autres détails, puis enregistrez. Si le fichier est déjà classé, choisissez <strong>Ouvrir le justificatif conservé</strong>.",
       "Ouvrez le reçu enregistré et choisissez <strong>Enregistrer la dépense</strong>. Sélectionnez un <strong>Compte</strong> dans la devise du reçu et la <strong>Date de paiement</strong>. La dépense est enregistrée et le reçu passe à <strong>Comptabilisé</strong>."
     ],
@@ -162,7 +162,7 @@
     ],
     "steps": [
       "Ouvrez <strong>Finances</strong> › <strong>Ma paie et mes frais</strong> et, sur <strong>Reçus</strong>, choisissez <strong>Ajouter un justificatif</strong>.",
-      "Joignez le fichier et remplissez les détails. Sous <strong>Qui a payé ?</strong>, choisissez <strong>Moi, sur mes propres fonds</strong> ou <strong>L’entreprise (carte ou compte)</strong>.",
+      "Joignez le fichier et remplissez les détails. Sous <strong>Qui a payé ?</strong>, choisissez <strong>Moi, sur mes propres fonds</strong> ou <strong>L’entreprise (carte ou compte)</strong>. Si la lecture du reçu détecte une autre devise que celle que vous avez choisie, saisissez vous-même le total et la TVA.",
       "Choisissez <strong>Envoyer à la comptabilité</strong>. Le reçu affiche <strong>Envoyé à la comptabilité</strong>, puis <strong>Accepté</strong> ou <strong>Renvoyé pour correction</strong>.",
       "S’il est renvoyé, corrigez-le et choisissez de nouveau <strong>Envoyer à la comptabilité</strong>. <strong>Envois précédents</strong> affiche les anciens détails et le motif. Le fichier original reste joint."
     ],

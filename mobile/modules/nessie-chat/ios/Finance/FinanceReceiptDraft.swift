@@ -85,11 +85,8 @@ struct FinanceReceiptDraft: Codable, Equatable {
   }
 
   mutating func fill(from facts: ChatValue) {
-    for (key, value) in ["merchant": facts["supplier"], "description": facts["supplier"], "date": facts["date"],
-                         "currency": facts["money"]["currency"], "amount": facts["money"]["amount"],
-                         "vatAmount": facts["vatAmount"]] where !edited.contains(key) && !value.text.isEmpty {
-      values[key] = value.text
-    }
+    let updates = receiptScanFields(facts, current: values, edited: edited)
+    values.merge(updates) { _, scanned in scanned }
   }
 
   var facts: [String: Any]? {

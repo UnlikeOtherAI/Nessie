@@ -115,7 +115,7 @@
     "steps": [
       "Öppna <strong>Ekonomi</strong> › <strong>Kvitton</strong> och välj <strong>Lägg till kvitto</strong>.",
       "Bifoga <strong>Originalfil</strong> med <strong>Välj fil</strong>: XML, PDF, JPEG eller PNG, upp till 10 MiB. På en telefon kan du använda <strong>Ta ett kvittofoto</strong>. Kontrollera att datum och summa går att läsa. När du har valt en fil eller tagit ett foto ber webbappen om bekräftelse innan du slänger ändringarna, även om du inte har skrivit något.",
-      "Om du vill, välj <strong>Läs kvittouppgifter</strong> för att fylla i handlaren, datum, valuta, summa och tryckt moms. Det använder ditt teams modell, kan medföra kostnader och fungerar inte för XML. Kontrollera varje värde.",
+      "Om du vill, välj <strong>Läs kvittouppgifter</strong> för att fylla i handlaren, datum, valuta, summa och tryckt moms. Det använder ditt teams modell, kan medföra kostnader och fungerar inte för XML. Kontrollera varje värde. Om skanningen visar en annan valuta än den du valde fyller du i totalbeloppet och momsen själv.",
       "Skriv in <strong>Beskrivning</strong>, <strong>Datum</strong>, <strong>Valuta</strong> och <strong>Belopp</strong> som står på kvittot, samt eventuell <strong>Sparad leverantör</strong> och andra uppgifter, och spara. Om filen redan är arkiverad väljer du <strong>Öppna sparat kvitto</strong>.",
       "Öppna det sparade kvittot och välj <strong>Registrera utgift</strong>. Välj ett <strong>Konto</strong> i kvittots valuta och <strong>Betaldatum</strong>. Utgiften registreras och kvittot flyttas till <strong>Registrerad</strong>."
     ],
@@ -162,7 +162,7 @@
     ],
     "steps": [
       "Öppna <strong>Ekonomi</strong> › <strong>Min lön och utlägg</strong> och välj <strong>Lägg till kvitto</strong> under <strong>Kvitton</strong>.",
-      "Bifoga filen och fyll i uppgifterna. Under <strong>Vem betalade?</strong> väljer du <strong>Jag betalade själv</strong> eller <strong>Företaget (kort eller konto)</strong>.",
+      "Bifoga filen och fyll i uppgifterna. Under <strong>Vem betalade?</strong> väljer du <strong>Jag betalade själv</strong> eller <strong>Företaget (kort eller konto)</strong>. Om skanningen visar en annan valuta än den du valde fyller du i totalbeloppet och momsen själv.",
       "Välj <strong>Skicka till bokföraren</strong>. Kvittot visar <strong>Skickat till bokföraren</strong> och sedan <strong>Accepterad</strong> eller <strong>Returnerad till dig</strong>.",
       "Om det returneras rättar du det och väljer <strong>Skicka till bokföraren</strong> igen. <strong>Tidigare inskickade uppgifter</strong> visar de tidigare uppgifterna och orsaken. Originalfilen finns kvar bifogad."
     ],
