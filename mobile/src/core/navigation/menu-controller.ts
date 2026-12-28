@@ -177,12 +177,14 @@ export class MenuController {
       // A disclosure can have a saved key of its own, separate from the destination's row id.
       const entry = list?.model?.entries.find(row => row.commands.some(item =>
         item.role === 'disclosure' && item.id === command && !item.disabled))
-      if (!entry || !this.scene) return true
+      if (!entry || !list || !this.scene) return true
       const source = this.config.sources[root]
       const opening = entry.expanded !== true
       this.config.folds.set(source.id, request.id, opening)
       if (this.draw(root)) this.publish()
-      if (opening && source.readOnExpand?.(request.id, this.input(this.scene, source))) void this.read(root, true)
+      if (opening && source.readOnExpand?.(request.id, this.input(this.scene, source, list))) {
+        void this.read(root, true)
+      }
     }
     return true
   }
