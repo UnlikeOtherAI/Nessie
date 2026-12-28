@@ -259,7 +259,7 @@
     "versions": {
       "title": "Önceki bir sürüme dönün",
       "steps": [
-        "Belgenin menüsünü açın ve <strong>Sürüm geçmişi</strong>’ni seçin ya da açık bir belgenin altındaki saat düğmesine basın. Geçmiş yüklenmezse aynı panelde tekrar deneyin.",
+        "Belgenin menüsünü açın ve <strong>Sürüm geçmişi</strong>’ni seçin ya da açık bir belgenin altındaki saat düğmesine basın. Geçmiş yüklenmezse aynı panelde tekrar deneyin. Ağaç görünümünde, okuduğunuz belgeyi kapatmadan başka bir belgenin geçmişini inceleyebilirsiniz.",
         "Bir sürüm seçin. İki sütun, o sürümün ne dediğini ve belgenin şimdi ne dediğini, farklar işaretlenmiş olarak gösterir.",
         "Geri getirmek için <strong>Yeni sürüm olarak geri yükle</strong>’ye basın. Mevcut metin de geçmişte kalır; böylece hiçbir şey kaybolmaz."
       ],

@@ -12,6 +12,7 @@ import { checkFolderSettings } from './folder-settings.mjs'
 import { checkSpaceProject } from './space-project.mjs'
 import { checkSpaceDeletion } from './space-deletion.mjs'
 import { checkRootMenus } from './root-menus.mjs'
+import { checkSiblingHistory } from './sibling-history.mjs'
 import { checkLatestMenu, checkReceivedMenu } from './virtual-menus.mjs'
 import { installDocumentFixtures, spaceId, folderId, nestedId, plainId, htmlId, projectId }
   from '../document-reader/fixtures.mjs'
@@ -310,6 +311,7 @@ try {
   }
 
   if (!onlyWidth || Number(onlyWidth) === 1280) {
+    await checkSiblingHistory(browser, ADMIN_URL)
     await checkSpaceSettings(browser, ADMIN_URL)
     await checkFolderSettings(browser, ADMIN_URL)
     await checkSpaceProject(browser, ADMIN_URL)

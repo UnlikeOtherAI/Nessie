@@ -259,7 +259,7 @@
     "versions": {
       "title": "Gå tilbake til en tidligere versjon",
       "steps": [
-        "Åpne dokumentets meny og velg <strong>Versjonshistorikk</strong>, eller trykk på klokkeknappen nederst i et åpent dokument. Hvis historikken ikke lastes inn, kan du prøve igjen i samme panel.",
+        "Åpne dokumentets meny og velg <strong>Versjonshistorikk</strong>, eller trykk på klokkeknappen nederst i et åpent dokument. Hvis historikken ikke lastes inn, kan du prøve igjen i samme panel. I treet kan du se historikken til et annet dokument uten å lukke det du leser.",
         "Velg en versjon. De to kolonnene viser hva den sa og hva dokumentet sier nå, med forskjellene merket.",
         "Trykk på <strong>Gjenopprett som ny versjon</strong> for å hente den tilbake. Den nåværende teksten blir også i historikken, så ingenting går tapt."
       ],

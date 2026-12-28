@@ -130,14 +130,9 @@ export const KnowledgeWorkspace = ({
   // stage is inactive. The dialog must render at the workspace level there.
   const historyInDocumentStage = stacked && documentOpen
 
-  // The space-pages list omits page bodies (they're large and the browser never
-  // shows them). Fetch the full body on demand for whichever page actually
-  // needs it — the editor is gated on this so it never opens, and therefore can
-  // never save, with an empty body.
-  const fullBodyPageId =
-    editor?.mode === 'edit'
-      ? editor.page.id
-      : historyPageId ?? (current && current.kind !== 'file' ? current.id : undefined)
+  // Tree can open history or edit a sibling while this reader stays mounted.
+  // Each overlay loads its own target. Only the selected document belongs here.
+  const fullBodyPageId = current && current.kind !== 'file' ? current.id : undefined
   const fullPageQuery = useKnowledgePage(fullBodyPageId)
   const fullPage =
     fullPageQuery.data && fullPageQuery.data.id === fullBodyPageId ? fullPageQuery.data : undefined

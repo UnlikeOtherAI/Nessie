@@ -259,7 +259,7 @@
     "versions": {
       "title": "Tornare a una versione precedente",
       "steps": [
-        "Apri il menu del documento e scegli <strong>Cronologia versioni</strong>, oppure premi il pulsante con l’orologio in fondo a un documento aperto. Se la cronologia non si carica, riprova nello stesso pannello.",
+        "Apri il menu del documento e scegli <strong>Cronologia versioni</strong>, oppure premi il pulsante con l’orologio in fondo a un documento aperto. Se la cronologia non si carica, riprova nello stesso pannello. Nell’albero puoi consultare la cronologia di un altro documento senza chiudere quello che stai leggendo.",
         "Scegli una versione. Le due colonne mostrano cosa diceva e cosa dice il documento ora, con le differenze evidenziate.",
         "Premi <strong>Ripristina come nuova versione</strong> per riportarla. Il testo attuale resta anche nella cronologia, quindi non si perde nulla."
       ],

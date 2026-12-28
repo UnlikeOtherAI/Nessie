@@ -259,7 +259,7 @@
     "versions": {
       "title": "Vratite se na raniju verziju",
       "steps": [
-        "Otvorite meni dokumenta i izaberite <strong>Istorija verzija</strong>, ili pritisnite dugme sa satom na dnu otvorenog dokumenta. Ako se istorija ne učita, pokušajte ponovo na istom panelu.",
+        "Otvorite meni dokumenta i izaberite <strong>Istorija verzija</strong>, ili pritisnite dugme sa satom na dnu otvorenog dokumenta. Ako se istorija ne učita, pokušajte ponovo na istom panelu. U stablu možete da pogledate istoriju drugog dokumenta bez zatvaranja onog koji čitate.",
         "Izaberite verziju. Dve kolone prikazuju šta je ona govorila i šta dokument sada kaže, sa označenim razlikama.",
         "Pritisnite <strong>Vrati kao novu verziju</strong> da je vratite. Tekst koji je trenutno u upotrebi ostaje i u istoriji, pa se ništa ne gubi."
       ],

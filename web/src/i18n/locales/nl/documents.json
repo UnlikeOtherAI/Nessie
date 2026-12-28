@@ -259,7 +259,7 @@
     "versions": {
       "title": "Ga terug naar een eerdere versie",
       "steps": [
-        "Open het menu van het document en kies <strong>Versiegeschiedenis</strong>, of druk op de klokknop onderaan een geopend document. Als de geschiedenis niet wordt geladen, probeer het dan opnieuw in hetzelfde paneel.",
+        "Open het menu van het document en kies <strong>Versiegeschiedenis</strong>, of druk op de klokknop onderaan een geopend document. Als de geschiedenis niet wordt geladen, probeer het dan opnieuw in hetzelfde paneel. In de boomstructuur kunt u de geschiedenis van een ander document bekijken zonder het huidige document te sluiten.",
         "Kies een versie. De twee kolommen tonen wat er toen stond en wat het document nu zegt, met de verschillen gemarkeerd.",
         "Druk op <strong>Herstellen als nieuwe versie</strong> om die terug te zetten. De huidige tekst blijft ook in de geschiedenis staan, dus er gaat niets verloren."
       ],

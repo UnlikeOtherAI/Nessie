@@ -259,7 +259,7 @@
     "versions": {
       "title": "Atgriezieties pie agrākas versijas",
       "steps": [
-        "Atveriet dokumenta izvēlni un izvēlieties <strong>Versiju vēsture</strong>, vai nospiediet pulksteņa pogu atvērta dokumenta apakšā. Ja vēsture netiek ielādēta, mēģiniet vēlreiz tajā pašā panelī.",
+        "Atveriet dokumenta izvēlni un izvēlieties <strong>Versiju vēsture</strong>, vai nospiediet pulksteņa pogu atvērta dokumenta apakšā. Ja vēsture netiek ielādēta, mēģiniet vēlreiz tajā pašā panelī. Kokā varat apskatīt cita dokumenta vēsturi, neaizverot dokumentu, kuru lasāt.",
         "Izvēlieties versiju. Divās kolonnās redzams, ko tā teica un ko dokuments saka tagad, ar atzīmētām atšķirībām.",
         "Nospiediet <strong>Atjaunot kā jaunu versiju</strong>, lai to atgrieztu. Pašreizējais teksts paliek arī vēsturē, tāpēc nekas nav pazaudēts."
       ],
