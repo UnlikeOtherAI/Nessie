@@ -68,3 +68,16 @@ test('oversized UTF-8 encoded snapshots refuse without deleting rows or inventin
   assert.equal(raw.reply.result.threads[0]!.title.length, 60_000)
   assert.equal(raw.nextCursor, 'next-exact-cursor')
 })
+
+test('archive and family tool pages keep their continuation alongside original rows', () => {
+  for (const operation of T3_CATALOG_TOOL_OPERATIONS.slice(2)) {
+    const raw = page()
+    const archive = operation.method === 'orchestration.getArchivedShellSnapshot'
+    const input = { executorId, environmentId: query.environmentId, cursor: 'next-page',
+      ...(archive ? { view: 'archive' as const } : { view: 'family' as const, threadId: raw.identities[0]!.threadId }) }
+    const result = { ...raw, reply: { ...raw.reply, method: operation.method,
+      result: { snapshotSequence: 42, threads: raw.reply.result.threads,
+        ...(archive ? { schemaVersion: 2, projects: [] } : {}) } } }
+    assert.deepEqual(projectT3CatalogToolResult(operation.name, input, result), result)
+  }
+})

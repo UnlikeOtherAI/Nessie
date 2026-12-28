@@ -12,9 +12,6 @@ export const T3CatalogQuerySchema = z.object({
   if ((value.view === 'family') !== !!value.threadId) {
     ctx.addIssue({ code: 'custom', path: ['threadId'], message: 'Only a family read names its thread.' })
   }
-  if (value.view !== 'active' && value.cursor) {
-    ctx.addIssue({ code: 'custom', path: ['cursor'], message: 'Only active lists have older-settled continuations.' })
-  }
 })
 export type T3CatalogQuery = z.infer<typeof T3CatalogQuerySchema>
 export type T3CatalogReply = Extract<ExecutorT3LaneReply, { kind: 'http-result'; endpoint: 'shellSnapshot' }
@@ -77,25 +74,26 @@ export const T3_CATALOG_TOOL_OPERATIONS = ([
   {
     name: 't3_catalog_rpc_orchestration_getArchivedShellSnapshot', method: 'orchestration.getArchivedShellSnapshot',
     grantKey: 't3_session_rpc_orchestration_getArchivedShellSnapshot',
-    inputSchema: catalogTarget.extend({ view: z.literal('archive').default('archive') }).strict(),
-    description: 'Read the original archived T3 shell catalog with its publication and runtime fences.',
+    inputSchema: catalogTarget.extend({ view: z.literal('archive').default('archive'), cursor: catalogFields.cursor }).strict(),
+    description: 'Read a page of the original archived T3 shell catalog. Pass nextCursor to read more.',
   },
   {
     name: 't3_catalog_rpc_orchestration_getThreadFamily', method: 'orchestration.getThreadFamily',
     grantKey: 't3_session_rpc_orchestration_getThreadFamily',
     inputSchema: catalogTarget.extend({ view: z.literal('family').default('family'),
-      threadId: catalogFields.threadId.unwrap() }).strict(),
-    description: 'Read the original nested T3 thread family and exact Watch identity mappings.',
+      threadId: catalogFields.threadId.unwrap(), cursor: catalogFields.cursor }).strict(),
+    description: 'Read a page of the original nested T3 thread family and its Watch identity mappings. Pass nextCursor to read more.',
   },
 ] as const).map(operation => ({ ...operation, scope: 'coding_sessions_read' as const,
   kind: 'finite' as const, receipt: 'none' as const, retry: 'read_again' as const,
   annotations: { readOnlyHint: true as const },
   description: operation.description + ' Requires current whole-source read authority. '
-    + 'Retain original order, source IDs and all returned fences. A stale cursor requires a fresh active read. '
+    + 'Retain original order, source IDs and all returned fences. A stale cursor requires a fresh read of the same view. '
     + 'Oversized results are refused without truncation; no approval or execution authority is granted.',
 }))
 export type T3CatalogToolOperation = typeof T3_CATALOG_TOOL_OPERATIONS[number]
 export type T3CatalogToolName = T3CatalogToolOperation['name']
+export const T3_CATALOG_PAGE_BRIDGE_MAX_BYTES = 24_000
 export const T3_CATALOG_TOOL_MAX_BYTES = 131_072
 export type T3CatalogToolResult = T3CatalogResult | {
   state: 'unavailable'; reason: 'tool_result_too_large' | 'invalid_result'; limitBytes?: number
@@ -120,7 +118,6 @@ export function projectT3CatalogToolResult(name: T3CatalogToolName, input: T3Cat
   if (page.identities.length !== ids.size || new Set(page.identities.map(row => row.threadId)).size !== ids.size
     || new Set(page.identities.map(row => row.sessionId)).size !== ids.size
     || page.identities.some(row => !ids.has(row.threadId))) return invalid
-  if (query.data.view !== 'active' && page.nextCursor !== null) return invalid
   const result = { ...page, reply: encodeExecutorT3LaneReply(reply) }
   // Count the actual MCP text envelope too: escaped original text must fit unchanged.
   const bytes = new TextEncoder().encode(JSON.stringify({
