@@ -9,6 +9,7 @@ struct AutoBatchForm: View {
   let saved: (ChatValue) -> Void
   let close: () -> Void
   @State private var draft: AutoBatchDraft
+  @State private var visible = false
   @State private var invalid: Set<String> = []
   @State private var written: ChatValue
   @StateObject private var processors = AutoQuery()
@@ -43,6 +44,9 @@ struct AutoBatchForm: View {
     Group {
       if job == nil {
         AutoScreen(session: session, title: adminText("taskSets.create.title"), items: items)
+          .disabled(work.busy)
+          .onAppear { visible = true }
+          .onDisappear { visible = false }
       } else {
         AutoItems(items: items)
       }
@@ -77,8 +81,12 @@ struct AutoBatchForm: View {
   // MARK: Changes
 
   private func change(typed: Bool = false, _ edit: (inout AutoBatchDraft) -> Void) {
+    guard !work.busy else { return }
     edit(&draft)
-    guard let job else { return }
+    guard let job else {
+      invalid.formIntersection(draft.invalid)
+      return
+    }
     invalid = draft.invalid
     guard invalid.isEmpty else { return saver.forget() }
     let input = draft.input
@@ -99,7 +107,7 @@ struct AutoBatchForm: View {
     work.run("create", session) {
       let answer = try await session.post("/api/v1/tasks/task-sets", Auto.body(input))
       draft = AutoBatchDraft()
-      saved(answer)
+      if visible { saved(answer) }
     }
   }
 

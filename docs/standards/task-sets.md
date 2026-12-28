@@ -16,6 +16,12 @@ While Add item is pending, web, iOS and Android lock the instructions, input,
 prerequisites and dialog dismissal. A refusal reopens those controls with the
 same draft and client key. Only success clears the draft and closes the editor.
 
+Creating a job also locks its fields until the request settles. A successful
+create opens the job only from the form that sent it. If the person left,
+the job is available in the list. Web removes a matching local draft and
+keeps any newer edits. Native forms clear corrected validation errors as
+the person edits, in line with the web form.
+
 Clearing a required field or breaking the JSON retires earlier edits still
 waiting for the typing delay or a previous request. A request already sent
 can finish. The editor keeps changed fields together until the latest valid

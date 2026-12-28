@@ -32,7 +32,8 @@
       "Kies <strong>Batchtaak maken</strong>. Ze wordt opgeslagen als <strong>Concept</strong>; er wordt niets uitgevoerd tot je haar start."
     ],
     "after": [
-      "Zolang een batchtaak niet af is, open je op de pagina <strong>Batchtaak bewerken</strong> om haar te wijzigen. Wijzigingen worden direct opgeslagen. Je kunt niet bewerken terwijl een item loopt, en het invoerbestand ligt vast zodra de taak items heeft. Als een verplicht veld leeg is of de JSON ongeldig is, worden wijzigingen pas opgeslagen zodra je de fout herstelt."
+      "Zolang een batchtaak niet af is, open je op de pagina <strong>Batchtaak bewerken</strong> om haar te wijzigen. Wijzigingen worden direct opgeslagen. Je kunt niet bewerken terwijl een item loopt, en het invoerbestand ligt vast zodra de taak items heeft. Als een verplicht veld leeg is of de JSON ongeldig is, worden wijzigingen pas opgeslagen zodra je de fout herstelt.",
+      "Tijdens het opslaan kun je de velden niet bewerken. Als je de pagina verlaat, vind je het concept in de lijst zodra het is opgeslagen."
     ]
   },
   "processor": {

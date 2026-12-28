@@ -32,7 +32,8 @@
       "Zvolte <strong>Vytvořit dávkovou úlohu</strong>. Uloží se jako <strong>Návrh</strong>; nic neběží, dokud ji nespustíte."
     ],
     "after": [
-      "Dokud je dávková úloha nedokončená, otevřete na její stránce <strong>Upravit dávkovou úlohu</strong> a změňte ji. Změny se ukládají hned, jak je děláte. Upravovat nelze, dokud běží nějaká položka, a vstupní soubor je pevný, jakmile úloha obsahuje položky. Pokud chybí povinný údaj nebo je JSON neplatný, rozpracované změny se uloží až po opravě."
+      "Dokud je dávková úloha nedokončená, otevřete na její stránce <strong>Upravit dávkovou úlohu</strong> a změňte ji. Změny se ukládají hned, jak je děláte. Upravovat nelze, dokud běží nějaká položka, a vstupní soubor je pevný, jakmile úloha obsahuje položky. Pokud chybí povinný údaj nebo je JSON neplatný, rozpracované změny se uloží až po opravě.",
+      "Během ukládání nelze upravovat jednotlivá pole. Pokud stránku opustíte, po úspěšném uložení najdete koncept v seznamu úloh."
     ]
   },
   "processor": {

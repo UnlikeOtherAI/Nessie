@@ -32,7 +32,8 @@
       "Velg <strong>Opprett batchjobb</strong>. Den lagres som et <strong>Utkast</strong>; ingenting kjører før du starter den."
     ],
     "after": [
-      "Så lenge en batchjobb ikke er ferdig, åpner du <strong>Rediger batchjobb</strong> på siden for å endre den. Endringer lagres etter hvert som du gjør dem. Du kan ikke redigere mens et element kjører, og inndatafilen er låst når jobben har elementer. Hvis et obligatorisk felt er tomt eller JSON er ugyldig, lagres ventende endringer først når du retter feilen."
+      "Så lenge en batchjobb ikke er ferdig, åpner du <strong>Rediger batchjobb</strong> på siden for å endre den. Endringer lagres etter hvert som du gjør dem. Du kan ikke redigere mens et element kjører, og inndatafilen er låst når jobben har elementer. Hvis et obligatorisk felt er tomt eller JSON er ugyldig, lagres ventende endringer først når du retter feilen.",
+      "Du kan ikke redigere feltene mens jobben lagres. Hvis du forlater siden, finner du utkastet i listen når det er lagret."
     ]
   },
   "processor": {

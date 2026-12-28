@@ -32,7 +32,8 @@
       "Pilih <strong>Buat tugas batch</strong>. Ia disimpan sebagai <strong>Draf</strong>; tidak ada yang berjalan sampai Anda memulainya."
     ],
     "after": [
-      "Selama tugas batch belum selesai, buka <strong>Edit tugas batch</strong> di halamannya untuk mengubahnya. Perubahan disimpan saat Anda membuatnya. Anda tidak dapat mengedit saat sebuah item sedang berjalan, dan berkas masukan tetap setelah tugas memiliki item. Jika kolom wajib kosong atau JSON tidak valid, perubahan yang tertunda akan disimpan setelah Anda memperbaiki kesalahan."
+      "Selama tugas batch belum selesai, buka <strong>Edit tugas batch</strong> di halamannya untuk mengubahnya. Perubahan disimpan saat Anda membuatnya. Anda tidak dapat mengedit saat sebuah item sedang berjalan, dan berkas masukan tetap setelah tugas memiliki item. Jika kolom wajib kosong atau JSON tidak valid, perubahan yang tertunda akan disimpan setelah Anda memperbaiki kesalahan.",
+      "Anda tidak dapat mengedit kolom selama proses penyimpanan. Jika Anda meninggalkan halaman, draf akan muncul dalam daftar setelah berhasil disimpan."
     ]
   },
   "processor": {

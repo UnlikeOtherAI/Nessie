@@ -1,6 +1,7 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -10,8 +11,14 @@ import works.nessie.ui.NessieTone
 /** The form of a batch job that does not exist yet. */
 @Composable
 internal fun AutoNewBatch(session: AdminSession) {
+    var visible by remember(session) { mutableStateOf(false) }
+    val visibility = visibleReadKey()
+    DisposableEffect(session, visibility) {
+        visible = visibility != null
+        onDispose { visible = false }
+    }
     val form = remember(session) {
-        AutoBatchForm(session, null, AutoSaver(session), { session.open(Auto.batch(it.id)) }, {})
+        AutoBatchForm(session, null, AutoSaver(session), { if (visible) session.open(Auto.batch(it.id)) }, {})
     }
     form.Load()
     AutoScreen(session, session.adminText("taskSets.create.title")) { form.items(this) }
@@ -64,8 +71,12 @@ internal class AutoBatchForm(
     // MARK: Changes
 
     private fun change(typed: Boolean = false, edit: (AutoBatchDraft) -> AutoBatchDraft) {
+        if (work.busy) return
         draft = edit(draft)
-        if (job == null) return
+        if (job == null) {
+            invalid = invalid.intersect(draft.invalid)
+            return
+        }
         invalid = draft.invalid
         if (invalid.isNotEmpty()) return saver.forget()
         val input = draft.input
@@ -103,7 +114,8 @@ internal class AutoBatchForm(
         required: Boolean = false, disabled: Boolean = false, limit: Int = 32_000,
         apply: AutoBatchDraft.(String) -> AutoBatchDraft,
     ) = field(
-        id, label, value, area, detail = detail, error = problem(id), required = required, disabled = disabled,
+        id, label, value, area, detail = detail, error = problem(id), required = required,
+        disabled = disabled || work.busy,
         limit = limit) { next -> change(typed = true) { it.apply(next) } }
 
     // MARK: Lines
@@ -147,7 +159,7 @@ internal class AutoBatchForm(
             listOf(none) + options.map { option ->
                 option.id to Auto.joined(option["label"].text, option["resourceLabel"].text,
                     if (option["available"].yes) null else adminText("taskSets.form.unavailable"))
-            }) { id ->
+            }, disabled = work.busy) { id ->
             val option = options.firstOrNull { it.id == id }
             var next = AutoBatchDraft.EMPTY
             for (name in keys) option?.get(name)?.takeIf { it.text.isNotEmpty() }?.let { next = next.setting(name, it) }
@@ -165,19 +177,23 @@ internal class AutoBatchForm(
         select("search", adminText("taskSets.form.researchTools"), draft.search, listOf(
             "none" to adminText("taskSets.form.noResearch"),
             "processor" to adminText("taskSets.form.configuredSearch"),
-        )) { next -> change { it.copy(search = next) } }
+        ), disabled = work.busy) { next -> change { it.copy(search = next) } }
         select("parallel", adminText("taskSets.form.parallel"), draft.parallel.toString(),
-            (1..32).map { "$it" to "$it" }) { next -> change { it.copy(parallel = next.toIntOrNull() ?: 1) } }
+            (1..32).map { "$it" to "$it" }, disabled = work.busy) { next ->
+            change { it.copy(parallel = next.toIntOrNull() ?: 1) }
+        }
         notice("parallel-help", adminText("taskSets.form.parallelHelp"))
         select("attempts", adminText("taskSets.form.maxAttempts"), draft.attempts.toString(),
-            (1..10).map { "$it" to "$it" }) { next -> change { it.copy(attempts = next.toIntOrNull() ?: 3) } }
+            (1..10).map { "$it" to "$it" }, disabled = work.busy) { next ->
+            change { it.copy(attempts = next.toIntOrNull() ?: 3) }
+        }
         notice("attempts-help", adminText("taskSets.form.maxAttemptsHelp"))
     }
 
     private fun AutoLines.source() {
         heading("source", adminText("taskSets.form.input"), adminText("taskSets.source.intro"))
         if (locked) notice("locked", adminText("taskSets.form.sourceLocked"))
-        files.items(this, adminText("taskSets.source.inputFile"), sourcePage, sourceSpace, locked) { _, page ->
+        files.items(this, adminText("taskSets.source.inputFile"), sourcePage, sourceSpace, locked || work.busy) { _, page ->
             page?.let { AutoBatchDraft.source(it) }?.let { next -> change { it.copy(source = next) } }
         }
         if (!draft.source.isNull) {
@@ -194,7 +210,7 @@ internal class AutoBatchForm(
         row("open-source", source?.get("title")?.text ?: adminText("taskSets.source.openInput")) {
             session.open(Auto.document(opened))
         }
-        if (locked) {
+        if (locked || work.busy) {
             row("format", adminText("taskSets.source.format"), format.uppercase())
         } else {
             button("manual", adminText("taskSets.source.manual")) { change { it.copy(source = AutoValue.NULL) } }
@@ -229,7 +245,7 @@ internal class AutoBatchForm(
             "journal" to adminText("taskSets.output.journal"),
             "documents" to adminText("taskSets.output.documents"),
             "spreadsheet" to adminText("taskSets.output.spreadsheet"),
-        )) { next ->
+        ), disabled = work.busy) { next ->
             var fresh = autoObject("kind" to next)
             if (next != "journal") fresh = fresh.setting("spaceId", "")
             if (next == "documents") fresh = fresh.setting("format", "text")
@@ -239,6 +255,7 @@ internal class AutoBatchForm(
         if (draft.kind != "journal") {
             folders.items(
                 this, adminText("taskSets.output.folder"), output["parentId"].text, output["spaceId"].text,
+                disabled = work.busy,
             ) { space, page ->
                 change { it.copy(output = it.output.setting("spaceId", space).setting("parentId", page?.id)) }
             }
@@ -246,7 +263,7 @@ internal class AutoBatchForm(
         if (draft.kind == "documents") {
             select("output-format", adminText("taskSets.output.format"), output["format"].text, listOf(
                 "text" to adminText("taskSets.output.text"), "jsonl" to adminText("taskSets.output.jsonl"),
-            )) { next -> change { it.copy(output = it.output.setting("format", next)) } }
+            ), disabled = work.busy) { next -> change { it.copy(output = it.output.setting("format", next)) } }
         }
         if (draft.kind == "spreadsheet") {
             val appends = output["appendToSource"].yes
@@ -254,7 +271,7 @@ internal class AutoBatchForm(
                 draft.selection("headerRow").isNotEmpty()
             val append = { change { it.copy(output = it.output.setting("appendToSource", !appends)) } }
             toggle("append", adminText("taskSets.output.originalColumns"), appends,
-                adminText("taskSets.output.originalHelp"), if (appends || excel) append else null)
+                adminText("taskSets.output.originalHelp"), if (!work.busy && (appends || excel)) append else null)
             text("columns", adminText("taskSets.output.resultColumns"), draft.resultColumns, area = true,
                 detail = adminText("taskSets.output.columnsHelp")) { copy(resultColumns = it) }
         }
@@ -269,7 +286,7 @@ internal class AutoBatchForm(
             select("agent", adminText("taskSets.form.receiverAgent"), receiver["agentId"].text,
                 listOf(none) + agents.data?.items.orEmpty().map {
                     it.id to it["name"].text + " · " + it.id.take(8)
-                }) { next ->
+                }, disabled = work.busy) { next ->
                 // A conversation the newly chosen agent is not in is dropped with the old agent.
                 val kept = conversations(next).firstOrNull { it.id == receiver["channelId"].text }?.id.orEmpty()
                 val chosen = if (next.isEmpty()) AutoValue.NULL else autoObject(
@@ -283,7 +300,7 @@ internal class AutoBatchForm(
             val offered = conversations(receiver["agentId"].text)
             val chosen = offered.firstOrNull { it.id == receiver["channelId"].text }?.id.orEmpty()
             select("channel", adminText("taskSets.form.receiverConversation"), chosen,
-                listOf(none) + offered.map { it.id to it["label"].text }) { next ->
+                listOf(none) + offered.map { it.id to it["label"].text }, disabled = work.busy) { next ->
                 change { it.receive("channelId", next) }
             }
             if (offered.isEmpty()) notice("channel-none", adminText("taskSets.form.noEligibleConversation"))

@@ -6,6 +6,7 @@ import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { checkBatchAutosave } from './autosave.mjs'
 import { checkAddItemRecovery } from './add-item-recovery.mjs'
+import { checkCreateExit } from './create-exit.mjs'
 import { watchFixtureIsolation } from '../support/fixture-isolation.mjs'
 
 await assertFreshServersAvailable()
@@ -262,6 +263,7 @@ try {
   for (const width of [1280, 390]) {
     await checkBatchAutosave(open, width)
     await checkAddItemRecovery(open, headerAction, width)
+    await checkCreateExit(open, headerAction, width)
   }
   assert.deepEqual(errors, [], errors.join('\n'))
   console.log(`Task Set UI contract proofs passed: ${screenshots}`)

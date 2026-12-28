@@ -32,7 +32,8 @@
       "Wybierz <strong>Utwórz zadanie wsadowe</strong>. Zostaje zapisane jako <strong>Szkic</strong>; nic nie rusza, dopóki go nie uruchomisz."
     ],
     "after": [
-      "Dopóki zadanie wsadowe nie jest skończone, otwórz na jego stronie <strong>Edytuj zadanie wsadowe</strong>, aby je zmienić. Zmiany zapisują się w miarę ich wprowadzania. Nie można edytować, gdy pozycja jest w toku, a plik wejściowy jest ustalony, gdy zadanie ma już pozycje. Jeśli wymagane pole jest puste lub kod JSON jest nieprawidłowy, oczekujące zmiany zapiszą się po poprawieniu błędu."
+      "Dopóki zadanie wsadowe nie jest skończone, otwórz na jego stronie <strong>Edytuj zadanie wsadowe</strong>, aby je zmienić. Zmiany zapisują się w miarę ich wprowadzania. Nie można edytować, gdy pozycja jest w toku, a plik wejściowy jest ustalony, gdy zadanie ma już pozycje. Jeśli wymagane pole jest puste lub kod JSON jest nieprawidłowy, oczekujące zmiany zapiszą się po poprawieniu błędu.",
+      "Podczas zapisywania nie można edytować pól. Jeśli opuścisz stronę, po udanym zapisie znajdziesz wersję roboczą na liście."
     ]
   },
   "processor": {

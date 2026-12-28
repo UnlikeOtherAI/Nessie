@@ -32,7 +32,8 @@
       "Válassza a <strong>Kötegelt feladat létrehozása</strong> lehetőséget. A <strong>Piszkozat</strong> állapotban mentődik; addig nem fut semmi, amíg el nem indítja."
     ],
     "after": [
-      "Amíg egy kötegelt feladat befejezetlen, az oldalán nyissa meg a <strong>Kötegelt feladat szerkesztése</strong> részt a módosításhoz. A változások a szerkesztéssel együtt mentődnek. Elem futása közben nem szerkeszthet, a bemeneti fájl pedig rögzített, amint a feladatnak vannak elemei. Ha egy kötelező mező üres vagy a JSON érvénytelen, a függőben lévő módosítások csak a hiba javítása után mentődnek."
+      "Amíg egy kötegelt feladat befejezetlen, az oldalán nyissa meg a <strong>Kötegelt feladat szerkesztése</strong> részt a módosításhoz. A változások a szerkesztéssel együtt mentődnek. Elem futása közben nem szerkeszthet, a bemeneti fájl pedig rögzített, amint a feladatnak vannak elemei. Ha egy kötelező mező üres vagy a JSON érvénytelen, a függőben lévő módosítások csak a hiba javítása után mentődnek.",
+      "Mentés közben a mezők nem szerkeszthetők. Ha elhagyja az oldalt, a sikeres mentés után a listában találja a piszkozatot."
     ]
   },
   "processor": {

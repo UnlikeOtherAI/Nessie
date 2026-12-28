@@ -32,7 +32,8 @@
       "Zgjidhni <strong>Krijo punën në grup</strong>. Ruhet si <strong>Draft</strong>; asgjë nuk nis derisa ta filloni."
     ],
     "after": [
-      "Ndërsa një punë në grup nuk ka mbaruar, hapni <strong>Ndrysho punën në grup</strong> te faqja e saj për ta ndryshuar. Ndryshimet ruhen ndërsa i bëni. Nuk mund të ndryshoni ndërsa një artikull po punon, dhe skedari hyrës është i fiksuar pasi punës i janë shtuar artikuj. Nëse një fushë e detyrueshme është bosh ose JSON është i pavlefshëm, ndryshimet në pritje ruhen pasi të korrigjoni gabimin."
+      "Ndërsa një punë në grup nuk ka mbaruar, hapni <strong>Ndrysho punën në grup</strong> te faqja e saj për ta ndryshuar. Ndryshimet ruhen ndërsa i bëni. Nuk mund të ndryshoni ndërsa një artikull po punon, dhe skedari hyrës është i fiksuar pasi punës i janë shtuar artikuj. Nëse një fushë e detyrueshme është bosh ose JSON është i pavlefshëm, ndryshimet në pritje ruhen pasi të korrigjoni gabimin.",
+      "Nuk mund t’i ndryshoni fushat gjatë ruajtjes. Nëse largoheni nga faqja, do ta gjeni draftin në listë pasi të ruhet."
     ]
   },
   "processor": {

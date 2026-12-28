@@ -32,7 +32,8 @@
       "Vælg <strong>Opret batchjob</strong>. Det gemmes som en <strong>Kladde</strong>; intet kører, før du starter det."
     ],
     "after": [
-      "Mens et batchjob er ufærdigt, åbner du <strong>Rediger batchjob</strong> på dets side for at ændre det. Ændringer gemmes, mens du laver dem. Du kan ikke redigere, mens et element kører, og inputfilen er låst, når jobbet har elementer. Hvis et obligatorisk felt er tomt, eller JSON er ugyldig, gemmes ventende ændringer først, når du retter fejlen."
+      "Mens et batchjob er ufærdigt, åbner du <strong>Rediger batchjob</strong> på dets side for at ændre det. Ændringer gemmes, mens du laver dem. Du kan ikke redigere, mens et element kører, og inputfilen er låst, når jobbet har elementer. Hvis et obligatorisk felt er tomt, eller JSON er ugyldig, gemmes ventende ændringer først, når du retter fejlen.",
+      "Du kan ikke redigere felterne, mens jobbet gemmes. Hvis du forlader siden, kan du finde kladden på joblisten, når den er gemt."
     ]
   },
   "processor": {

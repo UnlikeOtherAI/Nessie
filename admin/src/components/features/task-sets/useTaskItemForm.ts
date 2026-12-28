@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { useMemo, useRef, useState } from 'react'
 import type { TaskSetItemRecord, TaskSetItemUpdate } from '@nessie/schemas'
-import { useDraft, draftKey } from '../../../hooks/useDraft'
+import { draftKey } from '../../../hooks/useDraft'
+import { useBatchDraft } from './useBatchDraft'
 import { useAddTaskSetItem, useUpdateTaskSetItem } from '../../../facades/task-sets/hooks'
 import { taskSetKeys } from '../../../facades/task-sets/keys'
 import { usePagedList } from '../../../facades/pagination/usePagedList'
@@ -39,7 +40,7 @@ export function useTaskItemForm({ setId, item, onSaved, onSubmitting }: TaskItem
     inputText: typeof item?.input === 'string' ? item.input : item?.input != null ? JSON.stringify(item.input, null, 2) : '',
   }), [item?.prompt, item?.dependencies, item?.input])
   // Only an item that does not exist yet keeps a draft: an existing one is saved within a moment.
-  const { draft, setDraft, clear } = useDraft(draftKey('task-set-item', item ? null : `${setId}:new`), { initial })
+  const { draft, setDraft, accept } = useBatchDraft(draftKey('task-set-item', item ? null : `${setId}:new`), initial)
   const [attempted, setAttempted] = useState(false)
   const preceding = usePagedList<TaskSetItemRecord>({ preferenceKey: 'task-set-prerequisites',
     path: `/api/v1/tasks/task-sets/${setId}/items`, queryKey: taskSetKeys.items(setId), paramPrefix: 'prerequisites-',
@@ -77,9 +78,7 @@ export function useTaskItemForm({ setId, item, onSaved, onSubmitting }: TaskItem
     onSubmitting?.(true)
     void submit.submit(next).then((saved) => {
       onSubmitting?.(false)
-      if (!saved) return
-      clear({ ...initial, clientKey: crypto.randomUUID() })
-      onSaved()
+      if (saved && accept(next, { ...initial, clientKey: crypto.randomUUID() })) onSaved()
     })
   }
   const promptError = submit.fieldErrors.prompt ?? (!draft.prompt.trim()
