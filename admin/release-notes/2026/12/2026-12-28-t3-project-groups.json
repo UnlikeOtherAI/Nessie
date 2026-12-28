@@ -6,5 +6,6 @@
     "When an agent starts, recovers or moves a T3 Code session for a ticket, the session joins a group named after the project. It is the same group on every computer with Thread Groups turned on in T3 Code.",
     "Open sessions from before this change join the next time the agent checks them. Sessions in other groups stay there, and a session you set to No group stays out.",
     "Dev remembers which groups you folded on each device, on the web and in the iPhone, iPad and Android apps. A folded group still shows the sessions that need you."
-  ]
+  ],
+  "pullRequest": 2126
 }
