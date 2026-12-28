@@ -177,7 +177,8 @@ export const useMailComposeSync = ({
   // Provider draft content is editable, but it is not a local unsent draft:
   // never copy it into localStorage when a doorway opens an existing Gmail/M365 draft.
   const gmailDraftMismatch = providerDraft.isSuccess && (
-    !providerDraft.data || providerDraft.data.id !== activeGmailDraftId || providerDraft.data.connectionId !== address.accountId
+    !providerDraft.data || providerDraft.data.id !== activeGmailDraftId
+    || providerDraft.data.connectionId !== address.accountId
     || providerDraft.data.state !== 'draft'
   )
   useEffect(() => {

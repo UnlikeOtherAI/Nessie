@@ -11,7 +11,8 @@ import type { z } from 'zod'
 import type { AgentModelFundingSchema, PendingCoreFile } from '@nessie/schemas'
 import type { AgentModelOption, AgentRecord } from '../../../../lib/api-client'
 import {
-  findModelOption, modelOptionKey, modelOptionSource, modelOptionUsesExecutor, requiresLocalContext, type ChosenModelOption,
+  findModelOption, modelOptionKey, modelOptionSource, modelOptionUsesExecutor, requiresLocalContext,
+  type ChosenModelOption,
 } from '../designer/model-options'
 import { fundingModelIdentity, modelFundingOptions } from '../designer/model-funding-options'
 import { choosableModelOptions } from '../designer/model-picker-rows'

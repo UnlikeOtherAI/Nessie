@@ -140,7 +140,8 @@ export const ConnectedMailCompose = ({
     draft,
     gmailDraftId: activeGmailDraftId,
     principalScope,
-    providerFiles: providerDraft.data?.connectionId === address.accountId && providerDraft.data.id === activeGmailDraftId
+    providerFiles: providerDraft.data?.connectionId === address.accountId
+      && providerDraft.data.id === activeGmailDraftId
       ? providerDraft.data.attachments : undefined,
   })
   const send = useConnectedMailSend(address)

@@ -267,8 +267,7 @@ export const accessReadOnlyAndAssistant = async (browser, viewport) => {
     const { close, page } = await openScenario(browser, viewport, 'scenario=access&viewer=member&agent=outreach')
     await sectionHeader(page).waitFor()
     await checkCommunications(page)
-    await page.getByText('The tools and connected apps this agent may use. Only someone who manages it can '
-      + 'change them.', { exact: true }).waitFor()
+    await page.getByText('Only someone who manages this agent can change these.', { exact: true }).waitFor()
     assert.equal(await page.getByRole('button', { name: 'Save changes' }).count(), 0, 'nothing to save')
     await openSection(page)
     await openGroup(page, 'Records')
