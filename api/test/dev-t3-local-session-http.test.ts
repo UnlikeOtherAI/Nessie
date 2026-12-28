@@ -159,6 +159,10 @@ dbTest('local T3 session bridge streams bounded history, paginates, loads items 
     assert.equal(refusedRes.statusCode, 200, refusedRes.body)
     assert.equal(refusedRes.json().data.bridgeReady, false)
     assert.equal(refusedRes.json().data.bridgeErrorCode, 't3_offline')
+    assert.equal(refusedRes.json().data.canSend, false)
+    const denied = await driveBridge(app.inject({ url: base }), () => null,
+      { status: 403, code: 'forbidden', error: 'This session is no longer available.' })
+    assert.equal(denied.statusCode, 404, denied.body)
 
     // 2. Paginated history read -> returns older page and nextCursor.
     const historyRes = await driveBridge(

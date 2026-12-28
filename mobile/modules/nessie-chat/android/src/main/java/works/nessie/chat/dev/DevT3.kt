@@ -46,8 +46,9 @@ private fun DevSession(
     val title = detail?.obj("thread")?.text("title")?.ifBlank { null }
         ?: current?.text("title")?.ifBlank { null } ?: session.dev("t3Session.defaultTitle")
     val ownerLocal = live?.optBoolean("bridgeReady") == true
-    val canSend = live != null && live.optBoolean("canSend") && !read.failed && !read.accessLost &&
+    val currentRead = live != null && !read.failed && !read.accessLost &&
         !live.optBoolean("restored") && live.text("bridgeError").isBlank()
+    val canSend = currentRead && live?.optBoolean("canSend") == true
     val activeRun = run.takeIf { ownerLocal && canSend }
     val defaultMode = when {
         activeRun != null -> "steer"
@@ -55,8 +56,8 @@ private fun DevSession(
         else -> ""
     }
     val launching = detail?.obj("launchingAgent")?.text("name").orEmpty()
-    var drawer by remember { mutableStateOf("") }
-    var sent by remember { mutableStateOf(emptyList<DevSteer>()) }
+    var drawer by remember(path, read.accessLost, live?.text("environmentId")) { mutableStateOf("") }
+    var sent by remember(path, read.accessLost, live?.text("environmentId")) { mutableStateOf(emptyList<DevSteer>()) }
     val providers = detail?.rows("providers").orEmpty().flatMap { row ->
         val provider = row.text("provider")
         row.cardStrings("models").filter(String::isNotBlank).ifEmpty { listOf("") }.map { provider to it }
@@ -159,7 +160,7 @@ private fun DevSession(
             val item = data.obj("session")
             val label = data.text("machineLabel")
             val environment = data.text("environmentId")
-            val cursor = if (data.optBoolean("hasMoreHistory")) data.text("historyCursor") else ""
+            val cursor = if (currentRead && data.optBoolean("hasMoreHistory")) data.text("historyCursor") else ""
             val earlier = {
                 actions.submit("history", session.dev("log.loadError")) {
                     try {
@@ -247,7 +248,7 @@ private fun DevSession(
                                         CardLink(session, session.copy("dev.t3.openFiles"), external)
                                     }
                                 }
-                                if (ownerLocal && live != null && !live.optBoolean("restored") && live.text("bridgeError").isBlank() &&
+                                if (ownerLocal && currentRead &&
                                     (drawer == "branches" || drawer == "workspace" && data.obj("thread").text("worktreePath").isNotBlank())) {
                                     DevInspect(session, path, drawer == "branches", actions)
                                 }

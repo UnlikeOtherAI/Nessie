@@ -138,7 +138,7 @@ export function registerDevT3LocalSessionRoutes(app: FastifyInstance, deps: Rout
         thread = summarizeT3Thread(projection)
         messages = projectFlatMessages(items)
       } else if (!bridgeRes.ok) {
-        if (bridgeRes.status === 404 && !authorized) {
+        if ([401, 403, 404, 410].includes(bridgeRes.status) && !authorized) {
           return sendApiError(reply, 404, 'NOT_FOUND', 'Session was not found on this computer.')
         }
         bridgeError = bridgeRes.error
@@ -146,6 +146,7 @@ export function registerDevT3LocalSessionRoutes(app: FastifyInstance, deps: Rout
       }
     }
 
+    let loadedViaLink = false
     if (!loadedViaBridge && authorized?.link.threadId && authorized.env?.instanceId) {
       try {
         const { client } = await devT3Connection(
@@ -157,9 +158,17 @@ export function registerDevT3LocalSessionRoutes(app: FastifyInstance, deps: Rout
         )
         const log = await linkedThreadLog(deps.prisma, client, authorized.link, { limit: 60 }, null)
         messages = log.entries.map(entry => ({ id: entry.id, kind: entry.kind, text: entry.text, at: entry.at }))
+        loadedViaLink = true
       } catch { /* Fall back to snapshot metadata when live T3 relay is unreachable. */ }
     }
 
+    if (loadedViaLink) {
+      bridgeError = null
+      bridgeErrorCode = null
+    } else if (!loadedViaBridge && !bridgeError) {
+      bridgeError = 'Nessie Computer is not connected to this T3 session.'
+      bridgeErrorCode = 'bridge_unavailable'
+    }
     const providers = mergeT3Providers(liveProviders, list.snapshot?.rows ?? [])
     const [agent, writerCount] = await Promise.all([agentPromise, writerCountPromise])
     const canSendLinked = Boolean(authorized?.link.threadId && authorized.env?.instanceId
@@ -183,7 +192,7 @@ export function registerDevT3LocalSessionRoutes(app: FastifyInstance, deps: Rout
       bridgeError,
       bridgeErrorCode,
       launchingAgent: agent,
-      canSend: Boolean(list.available && (loadedViaBridge ? canControl : canSendLinked)),
+      canSend: Boolean(list.available && (loadedViaBridge ? canControl : loadedViaLink && canSendLinked)),
     })
   })
 
@@ -321,7 +330,7 @@ export function registerDevT3LocalSessionRoutes(app: FastifyInstance, deps: Rout
 
     // The linked transport has no queue or run-targeted dispatch. Never turn a
     // local follow-up into an immediate message when the bridge goes away.
-    if (body.mode === 'queue' || body.mode === 'steer' || body.targetRunId
+    if (body.mode === 'queue' || body.mode === 'steer' || body.steer || body.targetRunId
       || !authorized?.link.threadId || !authorized.env?.instanceId) {
       return sendApiError(
         reply, 503, 'BRIDGE_UNAVAILABLE',

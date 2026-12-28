@@ -442,7 +442,7 @@ internal fun devRefresh(path: String, previous: JSONObject?, next: JSONObject): 
             .put("bridgeErrorCode", next.text("bridgeErrorCode"))
     }
     if (!next.isNull("snapshotSequence") && next.optLong("snapshotSequence") < previous.optLong("snapshotSequence") &&
-        next.optBoolean("bridgeReady") && previous.optBoolean("bridgeReady")) return previous
+        next.optBoolean("bridgeReady")) return display(previous) as JSONObject
     next.put("expandedItems", previous.opt("expandedItems"))
     return devMergeT3History(previous, next)
 }

@@ -65,7 +65,8 @@ struct DevT3SessionDetailPage: View {
       value: choice, name: t3ProviderName(choice.provider, label: label),
       detail: choice.model.isEmpty ? nil : choice.model, leading: t3ProviderLeading(choice.provider))
   }
-  private var canSend: Bool { !failed && detail["canSend"].yes }
+  private var currentRead: Bool { !failed && !detail["restored"].yes && detail["bridgeError"].text.isEmpty }
+  private var canSend: Bool { currentRead && detail["canSend"].yes }
   private var current: Choice? {
     let selected = detail["thread"]["modelSelection"]
     let provider = selected["instanceId"].text.isEmpty ? session["provider"].text : selected["instanceId"].text
@@ -80,7 +81,7 @@ struct DevT3SessionDetailPage: View {
         menu
         if !drawer.isEmpty {
           DevT3Drawer(api: api, detail: detail, path: path, machine: executorID, thread: threadID,
-                      kind: drawer, navigate: navigate).id(drawer).disabled(detail["restored"].yes)
+                      kind: drawer, navigate: navigate).id(drawer).disabled(!currentRead)
         }
         timeline
         if failed || !detail["bridgeError"].text.isEmpty { NessieNotice(emptyMessage) }
@@ -178,7 +179,7 @@ struct DevT3SessionDetailPage: View {
             else { Text(devWord("t3Session.drawers", name)) }
           }
         }
-      }.disabled(busy)
+      }.disabled(busy || !currentRead)
       if session["canOrganize"].yes && !failed {
         DevOrganizeMenu(
           api: api,
@@ -210,7 +211,7 @@ struct DevT3SessionDetailPage: View {
           let cursor = DevExpanded.workCursor(row, extra)
           VStack(alignment: .leading, spacing: 12) {
             if !cursor.isEmpty {
-              NessieButton(devText("detail.loadWork")) { expand(row, cursor: cursor) }.disabled(busy)
+              NessieButton(devText("detail.loadWork")) { expand(row, cursor: cursor) }.disabled(busy || !currentRead)
             }
             DevT3Item(load: { expand(row, cursor: "") }, bodyItem: extra["body"],
                       row: row, pending: pending, enabled: canSend && !busy, respond: { body in
@@ -219,7 +220,7 @@ struct DevT3SessionDetailPage: View {
                 guard result["responded"].yes else { throw URLError(.badServerResponse) }
               }
             })
-          }.devHistoryRow(row.devItemKey)
+          }.disabled(!currentRead).devHistoryRow(row.devItemKey)
         }
       }
       ForEach(sent.filter { !known.contains($0.id) }, id: \.id) { message in bubble(message) }
@@ -242,14 +243,17 @@ struct DevT3SessionDetailPage: View {
     let agent = detail["launchingAgent"]["name"].text
     if !agent.isEmpty { DevNote(text: devText("t3Session.steering.managedBy", ["agent": agent])) }
     HStack {
-      if let selected = current {
+      if draft.devDispatch != nil {
+        NessieButton(devText("newSession.retry"), size: .compact) { send() }
+          .disabled(!canSend || busy)
+      } else if let selected = current {
         LeadingPicker(
           title: devText("t3Session.chooseProvider"), value: selected,
           options: choices.map { providerOption($0) }, onPick: { selection = $0 }
         ).disabled(!canSend || busy)
       }
       if let run, canSend {
-        if detail["bridgeReady"].yes {
+        if detail["bridgeReady"].yes && draft.devDispatch == nil {
           NessieButton(devText("t3Session.queue"), size: .compact) { send(queue: true) }
             .disabled(busy || draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                       || draft.text.count > 32_000)
@@ -264,9 +268,10 @@ struct DevT3SessionDetailPage: View {
     }
     NessieComposer(text: Binding(get: { draft.text }, set: { if !busy { draft.text = $0 } }),
                    placeholder: placeholder,
-                   isBusy: busy, canSend: canSend && !busy && !draft.text.isEmpty && draft.text.count <= 32_000) {
+                   isBusy: busy, canSend: canSend && !busy && draft.devDispatch == nil
+                     && !draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && draft.text.count <= 32_000) {
       send()
-    }
+    }.disabled(!canSend)
   }
 
   private func perform(
@@ -319,16 +324,18 @@ struct DevT3SessionDetailPage: View {
     guard canSend && !text.isEmpty && text.count <= 32_000 else { return }
     guard !queue || (detail["bridgeReady"].yes && run != nil) else { return }
     let epoch = accessEpoch
+    let target = queue ? nil : run
+    let chosen = selection == current ? selection : nil
+    let dispatch = draft.devDispatch ?? DevMessageDispatch(
+      mode: queue ? .queue : target == nil ? .start : .steer, targetRunId: target,
+      provider: chosen?.provider, model: chosen?.model)
     perform("t3Session.errors.sendFailed") {
-      let steering = !queue && run != nil
-      let id = try draft.beginSubmission().uuidString.lowercased()
-      var body: [String: Any] = ["message": text, "clientActionId": id, "steer": steering]
-      if queue { body["mode"] = "queue" }
-      if steering, let run { body["targetRunId"] = run }
-      if let selection, selection == current {
-        body["provider"] = selection.provider
-        if !selection.model.isEmpty { body["model"] = selection.model }
-      }
+      let steering = dispatch.mode == .steer
+      let id = try draft.beginSubmission(dispatch: dispatch).uuidString.lowercased()
+      var body: [String: Any] = ["message": text, "clientActionId": id, "mode": dispatch.mode.rawValue]
+      if let target = dispatch.targetRunId { body["targetRunId"] = target }
+      if let provider = dispatch.provider { body["provider"] = provider }
+      if let model = dispatch.model, !model.isEmpty { body["model"] = model }
       let result = try await api.get(path + "/send", "POST", body)
       guard result["delivered"].yes else { throw URLError(.badServerResponse) }
       guard accessEpoch == epoch else { return }
