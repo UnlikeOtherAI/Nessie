@@ -145,6 +145,11 @@ Only a GET without query parameters matches that fixture route. Unknown
 documents, broader relationship queries and attempts to overwrite the
 chosen time zone must still fail the unexpected-request check.
 
+Return from the report to Laundry using its breadcrumb at 1280 px and
+Back to folder at 390 px. The report row must be visible again. Neither
+folder on the path may trigger a page body, presence or linked-ticket
+request, even briefly while the address changes.
+
 In the document-reader journey, tap citation 12 in the first paragraph at
 390 px and click it at 1280 px. The phone’s Sources dialog and the desktop
 sidebar must each show only the laundry guide, with the exact URL as both

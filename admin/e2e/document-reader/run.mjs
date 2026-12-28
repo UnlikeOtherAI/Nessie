@@ -24,6 +24,17 @@ try {
     const page = await context.newPage()
     const errors = []
     const consoleErrors = []
+    const folderReaderRequests = []
+    page.on('request', request => {
+      const { pathname, searchParams, search } = new URL(request.url())
+      if ([folderId, nestedId].some(id =>
+        pathname === `/api/v1/knowledge/pages/${id}`
+        || pathname === `/api/v1/knowledge/pages/${id}/presence`
+        || pathname === `/api/v1/knowledge/pages/${id}/live`
+        || (pathname === '/api/v1/messaging/related' && searchParams.get('id') === id))) {
+        folderReaderRequests.push(`${request.method()} ${pathname}${search}`)
+      }
+    })
     page.on('pageerror', (error) => errors.push(String(error)))
     page.on('console', (message) => { if (message.type() === 'error') consoleErrors.push(message.text()) })
     page.setDefaultTimeout(30_000)
@@ -89,6 +100,8 @@ try {
       if (width < 1024) await current.getByRole('button', { name: 'Back to folder', exact: true }).click()
       else await current.getByRole('navigation', { name: 'Page breadcrumbs' }).getByRole('button', { name: 'Laundry', exact: true }).click()
       await page.waitForURL(`**${path}?*`)
+      await current.locator(`[data-finder-row="${reportId}"]`).first().waitFor()
+      assert.deepEqual(folderReaderRequests, [], 'Returning to Laundry must never open a reader for a folder')
       await page.goBack()
       assert.equal(await current.getByTestId('research-report-reader').count(), 0)
       assert.ok(!page.url().includes(reportId), 'Back after closing must not reopen the document')

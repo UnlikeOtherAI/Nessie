@@ -27,7 +27,7 @@
         "<strong>Liste</strong> – jeweils ein Ordner, mit Datum der Änderung, Größe und Art jedes Eintrags."
       ],
       "after": [
-        "Klicken oder tippen Sie einmal auf ein Dokument, um es aus dem Dokumentenbaum oder dem Menü <strong>Docs</strong> eines Projekts zu öffnen.",
+        "Klicken oder tippen Sie einmal auf ein Dokument, um es aus dem Dokumentenbaum oder dem Menü <strong>Docs</strong> eines Projekts zu öffnen. Wählen Sie einen Ordner über dem Dokumenttitel aus, um seinen Inhalt zu sehen.",
         "Klicken Sie mit der rechten Maustaste auf einen Ordner in der ersten Spalte oder halten Sie ihn gedrückt, um sein Menü zu öffnen. Zum Aktualisieren der Spalte klicken Sie mit der rechten Maustaste auf eine freie Stelle darin.",
         "<strong>Sortieren</strong> ordnet einen Ordner nach Name, Änderungsdatum, Erstelldatum, Größe oder Art. Die Leiste unten zählt, was im Ordner liegt, und zeigt, wie viel vom Speicher Ihrer Organisation belegt ist."
       ]
