@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Correct the test for refused security projects",
+  "changes": [
+    "The test for an agent whose identity check is refused now makes the person a member of the security project first, so it reaches the refusal it checks."
+  ]
+}
