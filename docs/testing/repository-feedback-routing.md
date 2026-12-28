@@ -12,6 +12,7 @@ the send must keep it hidden. Verify the delivery count stays at one.
 ```sh
 pnpm --dir worker exec node --test --test-concurrency=1 --import tsx \
   test/repository-feedback.test.ts test/repository-feedback-outbox.test.ts test/db/repository-feedback-routing.test.ts \
+  test/db/repository-feedback-watch.test.ts \
   test/db/ticket-work-session-reconciliation.test.ts \
   test/db/trigger-repository.test.ts test/db/trigger-webhook-dispatch.test.ts \
   test/db/board-issue-triage.test.ts
@@ -25,6 +26,15 @@ an external merge with an unavailable or archived writer, marked follow-up PRs,
 base ancestry, a conflict while waiting for a person, a busy writer, an edit and trigger revision change during an uncertain send in
 a long conversation, definitive send refusals, in-flight revocation, concurrent
 ticket wakes, unchanged checks and a terminal observation for a retired writer.
+
+For the PR watch case, keep T3's watch active on the writer's only open PR.
+Check that the current recorded turn finished and the matching watch is the
+only task it awaits. Change the PR head. The existing delivery record should
+show one ticket wake and one writer notice, even after a lost response.
+Check that the watch stays active and that the session remains unsettled.
+Repeat with another task, a thread wait, a pending request or an uncertain
+turn or PR identity. Each must block this automatic delivery. Only the
+repository monitor uses this exception. It adds no user action.
 
 Run the feedback access and migration contract checks with the same database.
 
