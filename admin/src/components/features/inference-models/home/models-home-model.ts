@@ -42,19 +42,21 @@ export type OwnComputersPolicy =
   }
   | { standing: 'checking' | 'forbidden' | 'unavailable' }
 
+export type ModelsReadIssue =
+  | { state: 'loading' }
+  | { message: string; retry: () => void; state: 'failed' }
+
 /**
  * The residency read, for an owner or admin of the organisation or of the
  * working team. Loading and failure are said, never guessed.
  */
 export type ResidencyPolicy =
-  | { state: 'loading' }
-  | { message: string; state: 'failed' }
+  | ModelsReadIssue
   | { settings: ModelResidencySettings; state: 'ready' }
 
 /** The levels the working team's people choose from, as anybody in the team may read them. */
 export type LevelsPolicy =
-  | { state: 'loading' }
-  | { message: string; state: 'failed' }
+  | ModelsReadIssue
   | {
     offers: readonly ModelTierCallerOffer[]
     referenceCredits: number | null

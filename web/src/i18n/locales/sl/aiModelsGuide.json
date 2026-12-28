@@ -9,7 +9,7 @@
     "title": "Kje ga najdete",
     "items": [
       "<strong>Admin</strong> → <strong>Modeli UI</strong>. Vsak jo lahko odpre. Lastniki in skrbniki organizacije tam spreminjajo nastavitve, lastniki in skrbniki ekipe spreminjajo del za ekipo, vsi drugi pa preberejo, kaj velja, in koga vprašati.",
-      "Stran ima dva zavihka: <strong>Modeli</strong> za ravni in mesta ter <strong>Glas in zvok</strong> za diktiranje na napravi, ki jo uporabljate.",
+      "Stran ima dva zavihka: <strong>Modeli</strong> za ravni in mesta ter <strong>Glas in zvok</strong> za diktiranje na napravi, ki jo uporabljate. Če se mesta obdelave zahtev ali ravni modelov ne naložijo, izberite <strong>Poskusi znova</strong>.",
       "Če želite izbrati raven za enega agenta, odprite agenta in pojdite na <strong>Model</strong>. Glejte <agentModel>izberite njegov model</agentModel>."
     ]
   },

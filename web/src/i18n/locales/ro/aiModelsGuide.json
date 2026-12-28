@@ -9,7 +9,7 @@
     "title": "Unde îl găsiți",
     "items": [
       "<strong>Admin</strong> → <strong>Modele AI</strong>. Oricine o poate deschide. Proprietarii și administratorii organizației schimbă setările de acolo, proprietarii și administratorii unei echipe schimbă partea echipei, iar ceilalți citesc ce se aplică și cui să se adreseze.",
-      "Pagina are două file: <strong>Modele</strong> pentru niveluri și locuri, și <strong>Voce și audio</strong> pentru dictare pe dispozitivul pe care îl folosiți.",
+      "Pagina are două file: <strong>Modele</strong> pentru niveluri și locuri, și <strong>Voce și audio</strong> pentru dictare pe dispozitivul pe care îl folosiți. Dacă locurile de procesare sau nivelurile modelelor nu se încarcă, alege <strong>Încearcă din nou</strong>.",
       "Ca să alegeți un nivel pentru un agent, deschideți agentul și mergeți la <strong>Model</strong>. Vedeți <agentModel>Alegeți modelul lui</agentModel>."
     ]
   },

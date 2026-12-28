@@ -9,7 +9,7 @@
     "title": "Dove trovarlo",
     "items": [
       "<strong>Admin</strong> → <strong>Modelli IA</strong>. Tutti possono aprirla. I proprietari e gli amministratori dell’organizzazione cambiano lì le impostazioni, i proprietari e gli amministratori di un team cambiano la parte del team, e tutti gli altri leggono cosa si applica e a chi chiedere.",
-      "La pagina ha due schede: <strong>Modelli</strong> per livelli e luoghi, e <strong>Voce e audio</strong> per la dettatura sul dispositivo che stai usando.",
+      "La pagina ha due schede: <strong>Modelli</strong> per livelli e luoghi, e <strong>Voce e audio</strong> per la dettatura sul dispositivo che stai usando. Se le sedi di elaborazione o i livelli dei modelli non si caricano, scegli <strong>Riprova</strong>.",
       "Per scegliere un livello per un solo agente, apri l’agente e vai a <strong>Modello</strong>. Vedi <agentModel>Scegliere il suo modello</agentModel>."
     ]
   },

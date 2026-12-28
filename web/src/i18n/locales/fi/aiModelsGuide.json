@@ -9,7 +9,7 @@
     "title": "Mistä sen löytää",
     "items": [
       "<strong>Ylläpito</strong> → <strong>Tekoälymallit</strong>. Kaikki voivat avata sen. Organisaation omistajat ja ylläpitäjät muuttavat siellä asetuksia, tiimin omat omistajat ja ylläpitäjät muuttavat tiimin osuutta, ja muut lukevat, mikä pätee ja keneltä kysyä.",
-      "Sivulla on kaksi välilehteä: <strong>Mallit</strong> tasoille ja paikoille sekä <strong>Ääni ja ääni</strong> sanelulle laitteella, jota käytät.",
+      "Sivulla on kaksi välilehteä: <strong>Mallit</strong> tasoille ja paikoille sekä <strong>Ääni ja ääni</strong> sanelulle laitteella, jota käytät. Jos käsittelypaikat tai mallitasot eivät lataudu, valitse <strong>Yritä uudelleen</strong>.",
       "Jos haluat valita tason yhdelle agentille, avaa agentti ja siirry kohtaan <strong>Malli</strong>. Katso <agentModel>Valitse sen malli</agentModel>."
     ]
   },

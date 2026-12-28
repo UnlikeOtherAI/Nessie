@@ -9,7 +9,7 @@
     "title": "在哪里找到它",
     "items": [
       "<strong>管理后台</strong> → <strong>AI 模型</strong>。所有人都可以打开它。组织所有者和管理员在此更改设置，团队自己的所有者和管理员更改团队的部分，其他所有人则可阅读适用的内容，并了解应该询问谁。",
-      "该页面有两个标签页：<strong>模型</strong>用于级别和地点，<strong>语音与音频</strong>用于你所用设备上的听写。",
+      "该页面有两个标签页：<strong>模型</strong>用于级别和地点，<strong>语音与音频</strong>用于你所用设备上的听写。如果处理地点或模型级别加载失败，请选择<strong>重试</strong>。",
       "要为某个智能体选择级别，请打开该智能体并进入<strong>模型</strong>。参见<agentModel>选择其模型</agentModel>。"
     ]
   },

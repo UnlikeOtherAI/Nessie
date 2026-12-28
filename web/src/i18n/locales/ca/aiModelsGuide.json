@@ -9,7 +9,7 @@
     "title": "On trobar-ho",
     "items": [
       "<strong>Admin</strong> → <strong>Models d’IA</strong>. Tothom la pot obrir. Els propietaris i administradors de l’organització canvien la configuració allà, els propietaris i administradors d’un equip canvien la part de l’equip, i tothom més llegeix el que s’aplica i a qui ha de demanar-ho.",
-      "La pàgina té dues pestanyes: <strong>Models</strong> per als nivells i els llocs, i <strong>Veu i àudio</strong> per al dictat al dispositiu que fas servir.",
+      "La pàgina té dues pestanyes: <strong>Models</strong> per als nivells i els llocs, i <strong>Veu i àudio</strong> per al dictat al dispositiu que fas servir. Si no es carreguen els llocs on es processen les sol·licituds o els nivells dels models, tria <strong>Torna-ho a provar</strong>.",
       "Per triar un nivell per a un agent, obre’l i ves a <strong>Model</strong>. Consulta <agentModel>Tria’n el model</agentModel>."
     ]
   },

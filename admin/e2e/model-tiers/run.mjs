@@ -238,6 +238,52 @@ try {
     await shoot(member, `${viewport.name}-residency-reader`)
     await member.close()
 
+    // Only the failed query is retried. A member still has read-only access after the 403.
+    for (const [viewer, readError] of [['teamAdmin', 'residency'], ['reader', 'levels']]) {
+      const page = await open(`scenario=residency&org=eu&viewer=${viewer}&readError=${readError}&holdRetry=1`)
+      const retry = page.getByRole('alert').getByRole('button', { name: 'Retry' })
+      await retry.waitFor({ timeout: 60_000 })
+      assert.equal(await page.getByRole('radio').count(), 0)
+      await retry.click()
+      await page.waitForFunction(() => window.__modelTiersFixture.releaseRetry !== null)
+      await retry.waitFor({ state: 'detached' })
+      assert.equal(await page.getByTestId('models-level-ultra').count(), 0)
+      await page.evaluate(() => window.__modelTiersFixture.releaseRetry())
+      await page.getByTestId('models-level-ultra').waitFor()
+      assert.equal(await retry.count(), 0)
+      const reads = await page.evaluate(() => window.__modelTiersFixture.modelReads)
+      if (viewer === 'reader') {
+        assert.deepEqual(reads, { residency: 1, levels: 2 })
+        await page.getByTestId('models-residency-in-force').getByText(/Studio runs in European Union only/).waitFor()
+        assert.equal(await page.getByRole('radio').count(), 0)
+        assert.equal(await page.getByLabel(/Who can choose/).count(), 0)
+      } else {
+        assert.deepEqual(reads, { residency: 2, levels: 0 })
+        await page.getByTestId('models-team-residency').waitFor()
+        assert.equal(await page.getByTestId('models-residency').count(), 0)
+      }
+      assert.deepEqual(await writesOf(page), [])
+      await page.close()
+    }
+
+    // A successful save followed by a failed refresh cannot leave the old region selected.
+    const refresh = await open('scenario=residency&readError=refresh')
+    const region = refresh.getByTestId('models-residency')
+    await region.waitFor({ timeout: 60_000 })
+    const unitedStates = region.getByRole('radio', { name: /^United States only\b/ })
+    await unitedStates.click()
+    await refresh.getByRole('dialog').getByRole('button', { name: 'Use United States only', exact: true }).click()
+    const recover = refresh.getByRole('alert').getByRole('button', { name: 'Retry' })
+    await recover.waitFor()
+    assert.equal(await region.count(), 0)
+    await recover.click()
+    await unitedStates.waitFor()
+    assert.equal(await unitedStates.isChecked(), true)
+    assert.deepEqual(await writesOf(refresh), [
+      { body: { scope: 'organization', value: 'us' }, path: '/api/v1/inference/residency' },
+    ])
+    await refresh.close()
+
     await checkProfileRecovery(open, viewport.name, writesOf)
 
     // The agent's model field: an admin-only level is listed, disabled, with the reason.

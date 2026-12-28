@@ -9,7 +9,7 @@
     "title": "Fejn issibu",
     "items": [
       "<strong>Amministrazzjoni</strong> → <strong>Mudelli tal-IA</strong>. Kulħadd jista’ jiftaħha. Sidien u amministraturi tal-organizzazzjoni jibdlu l-issettjar hemm, sidien u amministraturi tat-tim jibdlu l-parti tat-tim, u kulħadd ieħor jaqra x’japplika u lil min jistaqsi.",
-      "Il-paġna għandha żewġ tabs: <strong>Mudelli</strong> għal livelli u postijiet, u <strong>Vuċi u awdjo</strong> għad-dettar bil-vuċi fuq it-tagħmir li qed tuża.",
+      "Il-paġna għandha żewġ tabs: <strong>Mudelli</strong> għal livelli u postijiet, u <strong>Vuċi u awdjo</strong> għad-dettar bil-vuċi fuq it-tagħmir li qed tuża. Jekk il-postijiet tal-ipproċessar jew il-livelli tal-mudelli ma jitgħabbewx, agħżel <strong>Erġa’ pprova</strong>.",
       "Biex tagħżel livell għal aġent wieħed, iftaħ l-aġent u mur għal <strong>Mudell</strong>. Ara <agentModel>Agħżel il-mudell tiegħu</agentModel>."
     ]
   },

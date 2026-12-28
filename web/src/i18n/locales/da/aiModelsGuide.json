@@ -9,7 +9,7 @@
     "title": "Sådan finder du den",
     "items": [
       "<strong>Admin</strong> → <strong>AI-modeller</strong>. Alle kan åbne den. Organisationsejere og administratorer ændrer indstillingerne der, et teams egne ejere og administratorer ændrer teamets del, og alle andre læser, hvad der gælder, og hvem de skal spørge.",
-      "Siden har to faner: <strong>Modeller</strong> for niveauer og steder, og <strong>Stemme og lyd</strong> for diktering på den enhed, du bruger.",
+      "Siden har to faner: <strong>Modeller</strong> for niveauer og steder, og <strong>Stemme og lyd</strong> for diktering på den enhed, du bruger. Hvis behandlingssteder eller modelniveauer ikke indlæses, skal du vælge <strong>Prøv igen</strong>.",
       "For at vælge et niveau for én agent åbner du agenten og går til <strong>Model</strong>. Se <agentModel>Vælg dens model</agentModel>."
     ]
   },

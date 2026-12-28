@@ -52,7 +52,8 @@ import '../../src/styles.css'
  *   access=ultra:admins,...   the organisation's level access; teamaccess= the team's stricter values
  *   elsewhere=, stricter=, ownplace=, agents=ultra:4   the counts the confirms read
  *   superuser=1               a super user, pointed at Super users › AI models from an empty place
- *   residency=loading|failed  the read is in flight, or could not be made
+ *   residency=loading|failed  the read is in flight, or succeeds on Retry
+ *   viewer=reader&levels=failed  a member's model levels succeed on Retry
  *   standing=allowed|forbidden|checking|unavailable   who may set AI on people's own computers
  *   ownlock=1                 the organisation locked that policy for every team
  * plan (Super users › Models and levels):
@@ -202,6 +203,8 @@ const Fixture = () => {
   const initialHelpOpen = help === '0' ? false : help === '1' ? true : undefined
   const [policy, setPolicy] = useState<OwnComputers>(() => policyOf(location.search))
   const [seed, setSeed] = useState<ResidencySeed>(() => seedFromSearch(location.search))
+  const [retried, setRetried] = useState(false)
+  const retry = () => setRetried(true)
   // The address is the only input that changes these.
   const search = location.search
   useEffect(() => {
@@ -222,18 +225,21 @@ const Fixture = () => {
 
   const residency: ResidencyPolicy | null = seed.viewer === 'member' ? null
     : params.get('residency') === 'loading' ? { state: 'loading' }
-      : params.get('residency') === 'failed'
-        ? { message: 'Where models run could not be loaded.', state: 'failed' }
+      : params.get('residency') === 'failed' && !retried
+        ? { message: 'Where models run could not be loaded.', retry, state: 'failed' }
         : { settings: residencySettings(seed), state: 'ready' }
   const offers = offersFor(seed, false)
-  const levels: LevelsPolicy | null = seed.viewer !== 'member' || !team ? null : {
-    offers: offers.tiers,
-    referenceCredits: offers.referenceCredits,
-    residency: offers.residency,
-    residencySource: offers.residencySource,
-    state: 'ready',
-    surchargePercent: offers.surchargePercent,
-  }
+  const levels: LevelsPolicy | null = seed.viewer !== 'member' || !team ? null
+    : params.get('levels') === 'failed' && !retried
+      ? { message: 'Could not load model levels.', retry, state: 'failed' }
+      : {
+        offers: offers.tiers,
+        referenceCredits: offers.referenceCredits,
+        residency: offers.residency,
+        residencySource: offers.residencySource,
+        state: 'ready',
+        surchargePercent: offers.surchargePercent,
+      }
   const data: ModelsHomeData = {
     canManage,
     contacts: seed.viewer !== 'member' || params.get('contacts') === '0' ? [] : CONTACTS,

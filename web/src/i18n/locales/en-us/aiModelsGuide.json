@@ -9,7 +9,7 @@
     "title": "Where to find it",
     "items": [
       "<strong>Admin</strong> → <strong>AI models</strong>. Everyone can open it. Organization owners and admins change the settings there, a team’s own owners and admins change the team’s part, and everyone else reads what applies and whom to ask.",
-      "The page has two tabs: <strong>Models</strong> for levels and places, and <strong>Voice and audio</strong> for dictation on the device you are using.",
+      "The page has two tabs: <strong>Models</strong> for levels and places, and <strong>Voice and audio</strong> for dictation on the device you are using. If the locations or model levels don’t load, choose <strong>Retry</strong>.",
       "To choose a level for one agent, open the agent and go to <strong>Model</strong>. See <agentModel>Choose its model</agentModel>."
     ]
   },

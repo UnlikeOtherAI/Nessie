@@ -9,7 +9,7 @@
     "title": "Hol találja",
     "items": [
       "<strong>Admin</strong> → <strong>MI-modellek</strong>. Mindenki megnyithatja. A szervezet tulajdonosai és rendszergazdái ott módosítják a beállításokat, a csapat saját tulajdonosai és rendszergazdái a csapat részét, mindenki más pedig elolvassa, mi érvényes, és kitől kérdezhet.",
-      "Az oldalnak két fülje van: a <strong>Modellek</strong> a szintekhez és helyekhez, a <strong>Hang és hanganyag</strong> pedig a használt eszközön lévő diktáláshoz.",
+      "Az oldalnak két fülje van: a <strong>Modellek</strong> a szintekhez és helyekhez, a <strong>Hang és hanganyag</strong> pedig a használt eszközön lévő diktáláshoz. Ha a feldolgozási helyek vagy a modellszintek nem töltődnek be, válaszd az <strong>Újra</strong> lehetőséget.",
       "Egy ügynöknek egy szintet úgy választ, hogy megnyitja az ügynököt, és a <strong>Modell</strong> részhez lép. Lásd: <agentModel>Modell kiválasztása</agentModel>."
     ]
   },

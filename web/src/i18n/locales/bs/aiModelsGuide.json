@@ -9,7 +9,7 @@
     "title": "Gdje ga pronaći",
     "items": [
       "<strong>Admin</strong> → <strong>AI modeli</strong>. Svako je može otvoriti. Vlasnici i administratori organizacije mijenjaju postavke tamo, vlasnici i administratori jednog tima mijenjaju dio tog tima, a svi ostali čitaju šta važi i koga da pitaju.",
-      "Stranica ima dvije kartice: <strong>Modeli</strong> za nivoe i mjesta, i <strong>Glas i zvuk</strong> za diktiranje na uređaju koji koristite.",
+      "Stranica ima dvije kartice: <strong>Modeli</strong> za nivoe i mjesta, i <strong>Glas i zvuk</strong> za diktiranje na uređaju koji koristite. Ako se mjesta obrade zahtjeva ili nivoi modela ne učitaju, odaberite <strong>Pokušaj ponovo</strong>.",
       "Da izaberete nivo za jednog agenta, otvorite agenta i idite na <strong>Model</strong>. Pogledajte <agentModel>Izaberite njegov model</agentModel>."
     ]
   },

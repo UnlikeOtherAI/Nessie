@@ -44,7 +44,9 @@ import '../../src/styles.css'
  * `&state=withdrawn` with a saved model the list no longer has, `&tab=`),
  * `residency` (Admin › AI models working in the Studio team, with the seed
  * switches `models-home/fixture-data.ts` reads: `org`, `own`, `required`,
- * `access`, `teamaccess`, the counts, and `viewer=manager|teamAdmin|reader`),
+ * `access`, `teamaccess`, the counts, and `viewer=manager|teamAdmin|reader`;
+ * `readError=residency|levels` fails the first settings or offers request,
+ * `readError=refresh` fails the settings read after a change),
  * `profiles` (organisation owner unless `superuser=1`; `state=nocatalogue|offline`
  * fails the first model read, `refuse=once` refuses the first edit),
  * `picker` (an agent's model field with the levels, a linked plan, who may
@@ -71,6 +73,8 @@ const fixture = {
   plan: planSettings(params.get('state')),
   planReads: 0,
   profileReads: 0,
+  modelReads: { residency: 0, levels: 0 },
+  releaseRetry: null as (() => void) | null,
   seed: seedFromSearch(location.search),
   writes: [] as Write[],
 }
@@ -80,6 +84,17 @@ const viewerAdmin = fixture.seed.viewer !== 'member'
 /** The one read, as the server answers it for the seed's viewer: a member is refused. */
 const residencyNow = () => residencySettings(fixture.seed)
 Object.assign(window, { __modelTiersFixture: fixture })
+
+const modelRead = async (kind: 'residency' | 'levels') => {
+  const attempt = ++fixture.modelReads[kind]
+  const fault = params.get('readError')
+  const failAt = fault === kind ? 1 : fault === 'refresh' && kind === 'residency' ? 2 : null
+  if (!failAt) return
+  if (attempt === failAt) throw new ApiClientError('Unavailable', 'UNAVAILABLE', 503)
+  if (attempt === failAt + 1 && params.get('holdRetry') === '1') {
+    await new Promise<void>((resolve) => { fixture.releaseRetry = resolve })
+  }
+}
 
 const get = async (path: string): Promise<unknown> => {
   const url = new URL(path, location.origin)
@@ -98,10 +113,14 @@ const get = async (path: string): Promise<unknown> => {
     return fixture.plan
   }
   if (url.pathname === '/api/v1/inference/residency') {
+    await modelRead('residency')
     if (!viewerAdmin) throw new ApiClientError('Forbidden', 'FORBIDDEN', 403)
     return residencyNow()
   }
-  if (url.pathname === '/api/v1/inference/tiers') return offersFor(fixture.seed, viewerAdmin)
+  if (url.pathname === '/api/v1/inference/tiers') {
+    await modelRead('levels')
+    return offersFor(fixture.seed, viewerAdmin)
+  }
   if (url.pathname === '/api/v1/identity/organizations/current') {
     return { administration: { status: organisationMember ? 'forbidden' : 'allowed' }, id: TEAM_ID, name: 'Kilo Mayo' }
   }

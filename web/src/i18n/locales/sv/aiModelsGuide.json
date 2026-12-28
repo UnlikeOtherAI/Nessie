@@ -9,7 +9,7 @@
     "title": "Så hittar du det",
     "items": [
       "<strong>Admin</strong> → <strong>AI-modeller</strong>. Alla kan öppna den. Ägare och administratörer för organisationen ändrar inställningarna där, ett teams egna ägare och administratörer ändrar teamets del, och alla andra läser vad som gäller och vem de ska fråga.",
-      "Sidan har två flikar: <strong>Modeller</strong> för nivåer och platser, och <strong>Röst och ljud</strong> för diktering på enheten du använder.",
+      "Sidan har två flikar: <strong>Modeller</strong> för nivåer och platser, och <strong>Röst och ljud</strong> för diktering på enheten du använder. Om platserna för bearbetning eller modellnivåerna inte läses in väljer du <strong>Försök igen</strong>.",
       "Om du vill välja en nivå för en agent öppnar du agenten och går till <strong>Modell</strong>. Se <agentModel>Välj dess modell</agentModel>."
     ]
   },

@@ -562,10 +562,12 @@ They run locally on request, never in GitHub Actions; the rules are in
   `pnpm --filter @nessie/admin test:e2e:models-home`. A design-approval suite
   over mock data: every state of Admin › AI models (organisation and team),
   Super users › Models and levels (each place, All models, a test's answer)
-  and Model profiles at 1280 and 390 px, asserting only that each screen
+  and Model profiles at 1280 and 390 px, asserting that each screen
   rendered with its headline, that the help rail's button appears exactly
   when the rail is closed, and that the All models table folds its columns
-  below its own width rather than the window's.
+  below its own width rather than the window's. Check Retry on the Models
+  tab with `?residency=failed` and `?viewer=reader&levels=failed`. The
+  model tiers journey checks the requests and permissions after recovery.
 - **AI models phone scrolling:** run
   `pnpm --filter @nessie/admin test:e2e:models-scroll`. The same fixture
   mounts the installed site agent's shared help rail in a bounded 390 × 844

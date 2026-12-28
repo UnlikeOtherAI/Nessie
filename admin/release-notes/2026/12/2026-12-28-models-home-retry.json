@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry loading AI model settings",
+  "changes": [
+    "If AI models can’t show where requests run or which levels your team can use, choose Retry on the Models tab. Retrying after a save reads your settings again without repeating the change."
+  ]
+}

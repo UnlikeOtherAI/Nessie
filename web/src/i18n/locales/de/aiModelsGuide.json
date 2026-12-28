@@ -9,7 +9,7 @@
     "title": "So finden Sie ihn",
     "items": [
       "<strong>Admin</strong> → <strong>KI-Modelle</strong>. Jeder kann sie öffnen. Organisationsinhaber und Administratoren ändern dort die Einstellungen, die Inhaber und Administratoren eines Teams ändern den Teil des Teams, und alle anderen sehen, was gilt, und wen sie fragen müssen.",
-      "Die Seite hat zwei Reiter: <strong>Modelle</strong> für Stufen und Orte und <strong>Sprache und Audio</strong> für das Diktieren auf dem Gerät, das Sie gerade nutzen.",
+      "Die Seite hat zwei Reiter: <strong>Modelle</strong> für Stufen und Orte und <strong>Sprache und Audio</strong> für das Diktieren auf dem Gerät, das Sie gerade nutzen. Wenn die Verarbeitungsorte oder Modellstufen nicht geladen werden, wähle <strong>Erneut versuchen</strong>.",
       "Um eine Stufe für einen Agenten zu wählen, öffnen Sie den Agenten und gehen Sie zu <strong>Modell</strong>. Siehe <agentModel>Sein Modell wählen</agentModel>."
     ]
   },

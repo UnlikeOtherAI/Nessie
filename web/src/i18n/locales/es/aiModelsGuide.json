@@ -9,7 +9,7 @@
     "title": "Dónde encontrarlo",
     "items": [
       "<strong>Admin</strong> → <strong>Modelos de IA</strong>. Todos pueden abrirla. Los propietarios y administradores de la organización cambian ahí los ajustes; los propietarios y administradores de un equipo cambian la parte del equipo, y los demás ven qué se aplica y a quién preguntar.",
-      "La página tiene dos pestañas: <strong>Modelos</strong> para los niveles y los lugares, y <strong>Voz y audio</strong> para el dictado en el dispositivo que usas.",
+      "La página tiene dos pestañas: <strong>Modelos</strong> para los niveles y los lugares, y <strong>Voz y audio</strong> para el dictado en el dispositivo que usas. Si no se cargan las ubicaciones o los niveles de los modelos, elige <strong>Reintentar</strong>.",
       "Para elegir un nivel para un agente, abre el agente y ve a <strong>Modelo</strong>. Consulta <agentModel>Elegir su modelo</agentModel>."
     ]
   },
