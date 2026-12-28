@@ -29,7 +29,7 @@
         "<strong>Varsler</strong>-bjellen viser hva som trenger oppmerksomheten din, for eksempel omtaler, invitasjoner og forespørsler om godkjenning. På en datamaskin velger du den i topplinjen for å se nylige varsler, og velger deretter <strong>Vis alle</strong> for hele listen. På en telefon går du til <strong>Kanaler</strong> og trykker på bjellen i toppteksten for å åpne listen."
       ],
       "items": [
-        "Åpne et varsel for å merke det som lest og gå til elementet det gjelder.",
+        "Åpne et varsel for å merke det som lest og gå til elementet det gjelder. Hvis et varsel ikke kan merkes som lest i iOS-appen, kan du prøve igjen med knappen under varselet.",
         "Velg <strong>Kun uleste</strong> på siden <strong>Varsler</strong> for å se hva som gjenstår. Velg <strong>Merk alle som lest</strong> for å fjerne alle uleste varsler samtidig. Når du bytter filter, vises de nyeste varslene først. Når du merker alle varsler som lest, går listen over uleste varsler tilbake til første side. Hvis du ser uleste varsler, kan du merke alle som lest selv om antallet ikke vises. Hvis det mislykkes, kan du prøve igjen fra samme liste."
       ],
       "after": [

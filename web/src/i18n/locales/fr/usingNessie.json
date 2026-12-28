@@ -29,7 +29,7 @@
         "La cloche <strong>Alertes</strong> montre ce qui nécessite votre attention, comme les mentions, les invitations et les demandes d’approbation. Sur un ordinateur, sélectionnez-la dans la barre supérieure pour voir les alertes récentes, puis choisissez <strong>Afficher tout</strong> pour la liste complète. Sur un téléphone, allez dans <strong>Canaux</strong> et touchez la cloche dans l’en-tête pour ouvrir la liste."
       ],
       "items": [
-        "Ouvrez une alerte pour la marquer comme lue et aller à l’élément qu’elle renvoie.",
+        "Ouvrez une alerte pour la marquer comme lue et aller à l’élément qu’elle renvoie. Dans l’app iOS, si l’alerte n’a pas pu être marquée comme lue, réessayez avec le bouton situé juste en dessous.",
         "Choisissez <strong>Non lus uniquement</strong> sur la page <strong>Alertes</strong> pour voir ce qui reste. Choisissez <strong>Tout marquer comme lu</strong> pour effacer les alertes non lues ensemble. Quand vous changez de filtre, les alertes les plus récentes s’affichent en premier. Lorsque vous marquez toutes les alertes comme lues, la liste des alertes non lues revient à la première page. Si vous voyez des alertes non lues, vous pouvez toutes les marquer comme lues même si leur nombre ne s’affiche pas. En cas d’échec, réessayez depuis la même liste."
       ],
       "after": [

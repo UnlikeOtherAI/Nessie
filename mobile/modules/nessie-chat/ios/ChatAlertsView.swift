@@ -78,17 +78,16 @@ import SwiftUI
     }
   }
 
-  private func openAlert(_ alert: ChatValue) {
-    if alert["readAt"] == .null {
-      Task {
-        guard let result = try? await api.get("/api/v1/messaging/alerts/read", "POST", ["ids": [alert.id]])
-        else { return }
-        list.unreadCount = result["unreadCount"].count
+  private func markRead(_ alert: ChatValue) {
+    guard let request = list.startMark(alert) else { return }
+    Task {
+      do {
+        let result = try await api.get("/api/v1/messaging/alerts/read", "POST", ["ids": [request.alertID]])
+        list.finishMark(request, remaining: result["unreadCount"].count)
         NotificationCenter.default.post(name: Notification.Name("NessieChannelsShouldReload"), object: nil)
+      } catch {
+        list.finishMark(request, remaining: nil)
       }
-    }
-    if let destination = ChatAlertRoute.destination(alert) {
-      action("navigate", destination)
     }
   }
 
@@ -153,10 +152,14 @@ import SwiftUI
         }
 
         ForEach(shown, id: \.id) { alert in
-          let unread = alert["readAt"] == .null
+          let unread = list.isUnread(alert)
+          let destination = ChatAlertRoute.destination(alert)
           let invite = alert["kind"].text == "team_invitation" ? alert["metadata"] : .null
           VStack(alignment: .leading, spacing: 6) {
-            Button { openAlert(alert) } label: {
+            Button {
+              if unread { markRead(alert) }
+              if let destination { action("navigate", destination) }
+            } label: {
               HStack(alignment: .top, spacing: 10) {
                 Circle()
                   .fill(unread ? palette.contentAccent : Color.clear)
@@ -177,6 +180,13 @@ import SwiftUI
               .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .disabled(!unread && destination == nil)
+
+            if list.failedMarks.contains(alert.id) {
+              NessieErrorState(L("Could not mark alerts as read. Try again."), layout: .inline) {
+                markRead(alert)
+              }
+            }
 
             if invite != .null && !invite["inviteId"].text.isEmpty {
               let inviteID = invite["inviteId"].text

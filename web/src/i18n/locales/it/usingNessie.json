@@ -29,7 +29,7 @@
         "La campana <strong>Avvisi</strong> mostra ciò che richiede la tua attenzione, come menzioni, inviti e richieste di approvazione. Su un computer, selezionala nella barra superiore per vedere gli avvisi recenti, quindi scegli <strong>Mostra tutto</strong> per l'elenco completo. Su un telefono, vai a <strong>Canali</strong> e tocca la campana nell'intestazione per aprire l'elenco."
       ],
       "items": [
-        "Apri un avviso per contrarlo come letto e andare all'elemento a cui si riferisce.",
+        "Apri un avviso per contrarlo come letto e andare all'elemento a cui si riferisce. Nell’app per iOS, se non è possibile contrassegnare l’avviso come letto, riprova con il pulsante sotto l’avviso.",
         "Scegli <strong>Solo non letti</strong> nella pagina <strong>Avvisi</strong> per vedere cosa resta. Scegli <strong>Segna tutto come letto</strong> per eliminare gli avvisi non letti insieme. Quando cambi filtro, vedi per primi gli avvisi più recenti. Quando segni tutti gli avvisi come letti, l’elenco degli avvisi non letti torna alla prima pagina. Se vedi avvisi non letti, puoi contrassegnarli tutti come letti anche quando il conteggio non è disponibile. Se l’operazione non riesce, riprova dallo stesso elenco."
       ],
       "after": [

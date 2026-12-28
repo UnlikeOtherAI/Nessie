@@ -51,3 +51,41 @@ let refresh = list.start(.reload)!
 list.fail(refresh)
 precondition(!list.finish(refresh))
 precondition(list.failedRead == .reload && !list.canMarkAll && list.nextCursor == nil)
+
+// Retrying an individual mark never repeats the alert's navigation or marks the entire inbox.
+list = ChatAlertList(unreadOnly: false)
+let all = list.start(.reload)!
+list.receive(all, page: page(["one", "two"]), summary: nil)
+precondition(!list.finish(all))
+let row = list.rows[0]
+let single = list.startMark(row)!
+precondition(single.alertID == "one" && list.startMark(row) == nil)
+list.finishMark(single, remaining: nil)
+precondition(list.failedMarks == ["one"] && list.isUnread(row))
+let again = list.startMark(row)!
+precondition(again.alertID == single.alertID && list.failedMarks.isEmpty)
+list.finishMark(single, remaining: nil)
+precondition(list.failedMarks.isEmpty)
+let stale = list.start(.live)!
+list.finishMark(again, remaining: 1)
+list.receive(stale, page: page(["one", "two"]), summary: .object(["unreadCount": .number(2)]))
+precondition(!list.finish(stale))
+precondition(list.unreadCount == 1)
+precondition(!list.isUnread(list.rows[0]) && list.isUnread(list.rows[1]))
+precondition(list.startMark(row) == nil)
+let later = list.startMark(list.rows[1])!
+list.markedAll(unreadCount: 0)
+list.finishMark(later, remaining: nil)
+precondition(!list.canMarkAll && list.failedMarks.isEmpty && list.rows.count == 2)
+
+list = ChatAlertList(unreadOnly: true)
+let filtered = list.start(.reload)!
+list.receive(filtered, page: page(["one", "two"], next: "third"), summary: nil)
+precondition(!list.finish(filtered))
+let firstMark = list.startMark(list.rows[0])!
+list.finishMark(firstMark, remaining: 2)
+precondition(list.rows.map(\.id) == ["two"] && list.nextCursor == "third")
+let retiredMark = list.startMark(list.rows[0])!
+list = ChatAlertList(unreadOnly: false)
+list.finishMark(retiredMark, remaining: 8)
+precondition(!list.canMarkAll && list.failedMarks.isEmpty)
