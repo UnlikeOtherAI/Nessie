@@ -41,7 +41,8 @@
     ],
     "after": [
       "Nëse dikush tjetër e ruan të njëjtën rrjedhë pune ndërsa po redaktoni, titulli thotë <strong>Dikush tjetër e ruajti këtë rrjedhë pune — fleta juaj ruhet</strong>. Zgjidhni <strong>Mbaj timin</strong> për të ruajtur tuajën, ose <strong>Merr të tyren</strong> për të ngarkuar atë të tyren. Paralajmërimi tregon të dyja mundësitë. Nëse i mban ndryshimet e tua, ato do të zëvendësojnë versionin më të ri. Nëse një rrjedhë pune e ruajtur nuk ngarkohet, provo sërish për të parë hapat e saj. Kur ngarkoni versionin e personit tjetër, emri dhe hapat e rrjedhës së punës që ai ka ruajtur zëvendësojnë ndryshimet tuaja.",
-      "Mund t’i kërkoni gjithashtu Asistentit tuaj personal të hartojë një rrjedhë pune dhe pastaj ta hapni këtu."
+      "Mund t’i kërkoni gjithashtu Asistentit tuaj personal të hartojë një rrjedhë pune dhe pastaj ta hapni këtu.",
+      "Në ueb, nëse zhbëni një ndryshim që nuk u ruajt dhe pastaj e riktheni, opsioni Provo përsëri shfaqet sërish."
     ]
   },
   "kinds": {

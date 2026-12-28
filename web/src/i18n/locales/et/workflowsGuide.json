@@ -41,7 +41,8 @@
     ],
     "after": [
       "Kui keegi teine salvestab sama töövoo sel ajal, kui sina muudad, ütleb päis <strong>Keegi teine salvestas selle töövoo — sinu lõuend on alles</strong>. Vali <strong>Hoia minu oma</strong>, et salvestada oma, või <strong>Võta nende oma</strong>, et laadida nende oma. Hoiatuses on mõlemad valikud. Oma muudatusi säilitades kirjutad uuema versiooni üle. Kui salvestatud töövoogu ei laadita, proovi selle sammude vaatamiseks uuesti. Kui laadid teise kasutaja versiooni, asendatakse sinu muudatused tema salvestatud töövoo nime ja sammudega.",
-      "Võid ka paluda oma isiklikul assistendil koostada töövoo mustandi ja seejärel avada see siin."
+      "Võid ka paluda oma isiklikul assistendil koostada töövoo mustandi ja seejärel avada see siin.",
+      "Kui võtad veebis salvestamata jäänud muudatuse tagasi ja taastad selle, ilmub valik Proovi uuesti."
     ]
   },
   "kinds": {

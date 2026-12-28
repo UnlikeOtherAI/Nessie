@@ -41,7 +41,8 @@
     ],
     "after": [
       "Speichert jemand anderes denselben Workflow, während Sie ihn bearbeiten, sagt die Kopfzeile <strong>Jemand anderes hat diesen Workflow gespeichert. Deine Arbeitsfläche bleibt erhalten.</strong> Wählen Sie <strong>Meine behalten</strong>, um Ihre Version zu speichern, oder <strong>Deren Version übernehmen</strong>, um die andere zu laden. Beide Optionen stehen in der Warnung. Wenn Sie Ihre Änderungen behalten, überschreiben Sie die neuere Version. Wenn ein gespeicherter Workflow nicht geladen wird, versuche es erneut, um seine Schritte zu sehen. Wenn Sie die andere Version laden, ersetzen der Name und die Schritte des Workflows aus dieser Version Ihre Änderungen.",
-      "Sie können auch Ihren persönlichen Assistenten bitten, einen Workflow zu entwerfen, und ihn dann hier öffnen."
+      "Sie können auch Ihren persönlichen Assistenten bitten, einen Workflow zu entwerfen, und ihn dann hier öffnen.",
+      "Wenn Sie im Web eine fehlgeschlagene Änderung rückgängig machen und wiederherstellen, erscheint Erneut versuchen wieder."
     ]
   },
   "kinds": {

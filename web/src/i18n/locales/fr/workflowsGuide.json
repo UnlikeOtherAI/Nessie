@@ -41,7 +41,8 @@
     ],
     "after": [
       "Si quelqu’un d’autre enregistre le même workflow pendant que vous le modifiez, l’en-tête affiche <strong>Une autre personne a enregistré ce workflow. Votre canevas est conservé.</strong> Choisissez <strong>Garder la mienne</strong> pour enregistrer le vôtre, ou <strong>Prendre leur version</strong> pour charger le leur. Les deux choix figurent dans l’avertissement. Conserver vos modifications remplace la version plus récente. Si un flux de travail enregistré ne se charge pas, réessayez pour afficher ses étapes. Si vous chargez la version de l’autre personne, le nom et les étapes du flux de travail qu’elle a enregistrés remplacent vos modifications.",
-      "Vous pouvez aussi demander à votre assistant personnel de rédiger un workflow, puis de l’ouvrir ici."
+      "Vous pouvez aussi demander à votre assistant personnel de rédiger un workflow, puis de l’ouvrir ici.",
+      "Sur le Web, si vous annulez une modification qui n’a pas pu être enregistrée puis la rétablissez, Réessayer réapparaît."
     ]
   },
   "kinds": {

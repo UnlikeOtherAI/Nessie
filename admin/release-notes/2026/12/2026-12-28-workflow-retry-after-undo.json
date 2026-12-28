@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry a workflow edit after undoing and restoring it",
+  "changes": [
+    "If a workflow fails to save on the web, returning to the same edit brings back the error and Retry."
+  ]
+}
