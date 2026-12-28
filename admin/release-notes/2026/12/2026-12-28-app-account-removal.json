@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Review the accounts still connected to an app",
+  "changes": [
+    "If the accounts change while you review Remove all accounts, Nessie closes the confirmation so you can check the updated list.",
+    "If only some accounts disconnect, the list refreshes. You can try again for the remaining accounts."
+  ]
+}

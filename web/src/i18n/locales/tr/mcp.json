@@ -27,7 +27,8 @@
       "Eğer provider window olur blocked, select <strong>Açın sign-içinde ↗</strong> içinde connection dialog. Sign içinde ile hesap siz meant içiçinde connect.",
       "Eğer connection says <strong>Needs reconnecting</strong>, open it üzerinde app sayfa ve select <strong>Reconnect</strong>. Finish provider’s sign-içinde veya supply bir yeni key if prompted.",
       "Sohbetteki bağlantı kartı yenilenmezse durumu kontrol etmek için <strong>Tekrar dene</strong> seçeneğini belirleyin. Anahtarınız yeniden gönderilmez ve rutinleriniz ikinci kez devam ettirilmez.",
-      "To durdur future use of hesap through app, open connection ve choose <strong>Disconnect</strong>."
+      "To durdur future use of hesap through app, open connection ve choose <strong>Disconnect</strong>.",
+      "<strong>Tüm hesapları kaldır</strong> seçeneğini onaylamadan önce listeyi kontrol edin. Liste değişirse onay penceresi kapanır. Yeniden denemeden önce hangi hesapların hâlâ bağlı olduğunu kontrol edin."
     ]
   },
   "outbound": {

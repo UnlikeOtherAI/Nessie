@@ -1,5 +1,5 @@
-import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
-import { MeResponseSchema } from '@nessie/schemas'
+import { ApiClientError, ApiClientProvider, type ApiClient, type ApiResponseDataSchema } from '@nessie/client-core'
+import { MeResponseSchema, type AppConnectionSummaryRecord, type AppDetailRecord } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useEffect, useRef, type PropsWithChildren } from 'react'
 import { BrowserRouter, MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -39,29 +39,55 @@ export const FixtureSession = ({ children, client, entry }: SessionProps) => (
   </QueryClientProvider>
 )
 
-/** The real listing and Connect intent on a memory route, with read failures only. */
-export const AppDetailFixture = ({ client, slug }: { client: ApiClient; slug: string }) => {
+/** The real listing on a memory route. All account changes stay in this component. */
+export const AppDetailFixture = ({ client, slug, rows }: {
+  client: ApiClient; slug: string; rows: AppConnectionSummaryRecord[]
+}) => {
   const params = new URLSearchParams(window.location.search)
   const failure = params.get('failAppRead')
-  const entry = `/admin/apps/${slug}${params.has('connect') ? '?connect=true' : ''}`
+  const variant = params.get('accounts')
+  const entry = `/admin/apps/${slug}${variant ? '?tab=accounts' : params.has('connect') ? '?connect=true' : ''}`
   const reads = useRef<string[]>([])
+  const deletions = useRef<string[]>([])
+  const remaining = useRef(rows)
   useEffect(() => {
     Object.assign(window, {
       appDetailReads: reads.current,
+      appDetailDeletes: deletions.current,
       refreshAppDetail: () => queryClient.refetchQueries({ queryKey: appKeys.detail(slug) }),
     })
   }, [slug])
   const detailClient: ApiClient = {
     ...client,
-    get: async (path, schema, headers) => {
+    delete: async <TData,>(path: string) => {
+      deletions.current.push(path)
+      const row = remaining.current.find(account => path === '/api/v1/integrations/app-connections/' + account.id)
+      if (!variant || !row) throw new ApiClientError('Account missing', 'NOT_FOUND', 404)
+      if (deletions.current.length === 2) throw new ApiClientError('Removal refused', 'CONFLICT', 409)
+      remaining.current = remaining.current.filter(account => account !== row)
+      return undefined as TData
+    },
+    get: async <TData,>(path: string, schema?: ApiResponseDataSchema<TData>, headers?: Record<string, string>) => {
       if (path === `/api/v1/integrations/apps/${slug}`) {
         reads.current.push(path)
         if (failure === '1' && reads.current.length === 1) throw new ApiClientError('Read refused', 'UNAVAILABLE', 503)
         if (failure === '404' || (failure === 'gone' && reads.current.length > 1)) {
           throw new ApiClientError('Missing app', 'NOT_FOUND', 404)
         }
+        if (variant) {
+          let connections = remaining.current
+          if (reads.current.length === 2) {
+            if (variant === 'stale') throw new ApiClientError('Read refused', 'UNAVAILABLE', 503)
+            if (variant === 'restricted') connections = connections.map(row => ({ ...row, canDisconnect: false }))
+            if (variant === 'replaced') connections = connections.map((row, index) => index === 0
+              ? { ...row, id: '12345678-0000-4000-8000-000000000001', displayName: 'New account' } : row)
+          }
+          const listing = await client.get<AppDetailRecord>(path)
+          return { ...listing, availableForNewConnections: false, connections, connectionCount: connections.length,
+            state: connections.length ? 'connected' : 'available' } as TData
+        }
       }
-      return client.get(path, schema, headers)
+      return client.get<TData>(path, schema, headers)
     },
   }
   return <FixtureSession client={detailClient} entry={entry}>

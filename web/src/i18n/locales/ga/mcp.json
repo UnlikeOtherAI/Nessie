@@ -27,7 +27,8 @@
       "Má cuireadh bac ar fhuinneog an tsoláthraí, roghnaigh <strong>Open sign-in ↗</strong> sa dialóg ceangail. Sínigh isteach leis an gcuntas a bhí beartaithe agat a cheangal.",
       "Má deir an ceangal <strong>Needs reconnecting</strong>, oscail é ar leathanach na haipe agus roghnaigh <strong>Reconnect</strong>. Críochnaigh síniú isteach an tsoláthraí nó tabhair eochair nua má iarrtar ort.",
       "Mura nuashonraítear an cárta ceangail sa chomhrá, roghnaigh <strong>Bain triail eile as</strong> chun an stádas a sheiceáil. Ní sheolfar d’eochair arís ná ní chuirfear tús le do ghnáthaimh an dara huair.",
-      "Chun úsáid an chuntais amach anseo tríd an aip a stopadh, oscail an ceangal agus roghnaigh <strong>Disconnect</strong>."
+      "Chun úsáid an chuntais amach anseo tríd an aip a stopadh, oscail an ceangal agus roghnaigh <strong>Disconnect</strong>.",
+      "Seiceáil an liosta sula ndeimhníonn tú <strong>Bain gach cuntas</strong>. Má athraíonn an liosta, dúnfar an fhuinneog deimhnithe. Má tá cuntais fós ceangailte, seiceáil iad sula mbainfidh tú triail eile as."
     ]
   },
   "outbound": {

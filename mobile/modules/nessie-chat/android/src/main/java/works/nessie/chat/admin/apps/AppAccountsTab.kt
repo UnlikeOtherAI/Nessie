@@ -23,13 +23,15 @@ internal fun AppAccountsTab(
 ) {
     var editing by remember { mutableStateOf<JSONObject?>(null) }
     var disconnecting by remember { mutableStateOf<JSONObject?>(null) }
-    var confirmingRemove by remember { mutableStateOf(false) }
+    var removed by remember(app.id) { mutableStateOf(emptySet<String>()) }
     val refreshed = remember { mutableStateMapOf<String, String>() }
     val refreshFailed = remember { mutableStateMapOf<String, String>() }
     val write = rememberAppsWrite(session)
-    val connections = app.rows("connections")
+    val connections = app.rows("connections").filterNot { it.id in removed }
     val available = app.appsBool("availableForNewConnections") != false
     val removable = connections.isNotEmpty() && connections.all { it.optBoolean("canDisconnect") }
+    val ids = connections.map { it.id }
+    var removeTargets by remember(app.id, removable, ids.toSet()) { mutableStateOf<List<String>?>(null) }
 
     fun toolset(row: JSONObject, full: Boolean) {
         write.run(session.adminText("apps.nativeTools.failed")) {
@@ -90,7 +92,7 @@ internal fun AppAccountsTab(
         if (removable) {
             AppsAction(
                 session.adminText("apps.detail.removeAllAccounts"), destructive = true, disabled = write.busy,
-            ) { confirmingRemove = true }
+            ) { removeTargets = ids }
         }
     }
     NessieSheet(
@@ -127,19 +129,26 @@ internal fun AppAccountsTab(
         onDismiss = { disconnecting = null },
         message = session.adminText("apps.detail.disconnectBody"),
     )
+    val targets = removeTargets
     NessieConfirm(
-        confirmingRemove,
+        targets != null,
         session.adminText("apps.detail.removeTitle", "name" to app.text("displayName")),
         confirmTitle = session.adminText("apps.detail.removeAllAccounts"),
         cancelTitle = session.adminText("apps.connect.cancel"),
         onConfirm = {
-            val ids = connections.map { it.id }
-            write.run(session.adminText("apps.detail.removeError")) {
-                ids.forEach { session.delete("/api/v1/integrations/app-connections/${segment(it)}") }
-                onChanged()
+            if (targets != null) write.run(session.adminText("apps.detail.removeError")) {
+                try {
+                    for (id in targets) {
+                        session.delete("/api/v1/integrations/app-connections/${segment(id)}")
+                        removed = removed + id
+                    }
+                } finally {
+                    // The first removals still stand if a later account refuses.
+                    onChanged()
+                }
             }
         },
-        onDismiss = { confirmingRemove = false },
+        onDismiss = { removeTargets = null },
         message = session.adminText("apps.detail.removeBody"),
     )
 }

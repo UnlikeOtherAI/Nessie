@@ -27,7 +27,8 @@
       "Jeśli okno dostawcy zostało zablokowane, wybierz <strong>Otwórz logowanie ↗</strong> w dialogu połączenia. Zaloguj się kontem, które chciałeś połączyć.",
       "Jeśli połączenie wskazuje <strong>Wymaga ponownego połączenia</strong>, otwórz je na stronie aplikacji i wybierz <strong>Połącz ponownie</strong>. Ukończ logowanie dostawcy lub podaj nowy klucz, jeśli zostanie to wymagane.",
       "Jeśli karta połączenia na czacie się nie odświeży, wybierz <strong>Spróbuj ponownie</strong>, aby sprawdzić stan. Klucz nie zostanie wysłany ponownie, a procedury nie zostaną wznowione po raz drugi.",
-      "Aby zaprzestać przyszłego używania konta przez aplikację, otwórz połączenie i wybierz <strong>Odłącz</strong>."
+      "Aby zaprzestać przyszłego używania konta przez aplikację, otwórz połączenie i wybierz <strong>Odłącz</strong>.",
+      "Sprawdź listę, zanim potwierdzisz opcję <strong>Usuń wszystkie konta</strong>. Jeśli lista się zmieni, okno potwierdzenia się zamknie. Przed kolejną próbą sprawdź, które konta są nadal połączone."
     ]
   },
   "outbound": {

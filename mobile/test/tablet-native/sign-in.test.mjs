@@ -204,6 +204,25 @@ test('native Computer retries return the saved choices after one failed read per
   assert.equal((await read(sharing)).everyone, true)
 })
 
+test('native app removal leaves only the refused account for a new confirmation', async t => {
+  const origin = await startFixture(t, {
+    CLIENTS_NATIVE_FIXTURE: '0', ADMIN_NATIVE_FIXTURE: '1', ADMIN_NATIVE_ACCOUNT_RECOVERY: '1',
+  })
+  const { token } = (await (await signInWithCode(origin)).json()).data
+  const request = (path, method = 'GET') => fetch(origin + '/api/v1/integrations/' + path, {
+    method, headers: { authorization: 'Bearer ' + token },
+  })
+  const read = async () => (await (await request('apps/studio-accounts')).json()).data.connections
+  const remove = account => request('app-connections/' + account.id, 'DELETE')
+  const [design, studio] = await read()
+  assert.equal((await remove(design)).status, 204)
+  assert.equal((await remove(studio)).status, 409)
+  assert.equal((await remove(design)).status, 404)
+  assert.deepEqual(await read(), [studio])
+  assert.equal((await remove(studio)).status, 204)
+  assert.deepEqual(await read(), [])
+})
+
 test('native status plan keeps the remaining days after a failed removal and refresh', async t => {
   const origin = await startFixture(t, {
     CLIENTS_NATIVE_FIXTURE: '0', ADMIN_NATIVE_FIXTURE: '1', ADMIN_NATIVE_STATUS_RECOVERY: '1',

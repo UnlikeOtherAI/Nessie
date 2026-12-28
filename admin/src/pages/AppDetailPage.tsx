@@ -12,6 +12,7 @@ import { AppIcon } from '../components/features/apps/AppIcon'
 import type { AppConnectScopeChoice } from '../components/features/apps/app-connect-scope'
 import { QueryState } from '../components/shared/QueryState'
 import { ConfirmDialog } from '../components/shared/ConfirmDialog'
+import { FormError } from '../components/shared/FormActions'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { appText } from '../i18n/apps'
 import {
@@ -49,9 +50,8 @@ const useAppDetail = (app: AppDetailRecord | undefined) => {
   const administers = useIsOrganizationAdmin()
   const [connectScope, setConnectScope] = useState<AppConnectScopeChoice | null>(null)
   const [reconnecting, setReconnecting] = useState<AppConnectionSummaryRecord | null>(null)
-  const [removeOpen, setRemoveOpen] = useState(false)
   const [editOpen, setEditOpen] = useState(false)
-  const [removeError, setRemoveError] = useState<string | null>(null)
+  const [removeTargets, setRemoveTargets] = useState<readonly string[] | null>(null)
   const removeApp = useRemoveAppConnections()
   const viewer = useMemo(() => ({ administers }), [administers])
   // Called before the loading/absent early returns, as every hook must be.
@@ -82,22 +82,27 @@ const useAppDetail = (app: AppDetailRecord | undefined) => {
     else setConnectScope('user')
   }, [app?.availableForNewConnections, app?.integrationPath, connect, connectPending, connectSerial, redirect])
 
-  const closeRemove = () => {
-    if (removeApp.isPending) return
-    setRemoveError(null)
-    setRemoveOpen(false)
-  }
-
-  const remove = () => {
+  // A refresh can add an account or withdraw the right to remove one. Do
+  // not let an open confirmation silently change which accounts it covers.
+  const reviewMatches = Boolean(removeTargets && activeTab === 'accounts' && app && appCanBeRemoved(app)
+    && app.connections.length === removeTargets.length
+    && app.connections.every(({ id }) => removeTargets.includes(id)))
+  const removeOpen = reviewMatches || removeApp.isPending
+  useEffect(() => {
+    if (!removeOpen) setRemoveTargets(null)
+  }, [removeOpen])
+  const reviewRemoval = () => {
     if (!app || !appCanBeRemoved(app) || removeApp.isPending) return
-    removeApp.mutate(app.connections.map((connection) => connection.id), {
-      onError: (cause) => setRemoveError(formErrorMessage(cause, appText('detail.removeError'))),
-      onSuccess: () => setRemoveOpen(false),
-    })
+    removeApp.reset()
+    setRemoveTargets(app.connections.map(({ id }) => id))
+  }
+  const closeRemove = () => { if (!removeApp.isPending) setRemoveTargets(null) }
+  const remove = () => {
+    if (!reviewMatches || !removeTargets || removeApp.isPending) return
+    removeApp.mutate(removeTargets, { onSettled: () => setRemoveTargets(null) })
   }
   return { viewer, activeTab, selectTab, connectScope, setConnectScope, reconnecting,
-    setReconnecting, editOpen, setEditOpen, removeOpen, setRemoveOpen, removeApp, removeError, setRemoveError,
-    closeRemove, remove }
+    setReconnecting, editOpen, setEditOpen, removeOpen, reviewRemoval, removeApp, closeRemove, remove }
 }
 
 export const AppDetailPage = () => {
@@ -115,8 +120,7 @@ const AppDetail = ({ missing, query }: { missing: boolean; query: ReturnType<typ
   const app = missing ? undefined : query.data
   const phoneNavigation = usePhoneNavigation()
   const { viewer, activeTab, selectTab, connectScope, setConnectScope, reconnecting,
-    setReconnecting, editOpen, setEditOpen, removeOpen, setRemoveOpen, removeApp, removeError, setRemoveError,
-    closeRemove, remove } = useAppDetail(app)
+    setReconnecting, editOpen, setEditOpen, removeOpen, reviewRemoval, removeApp, closeRemove, remove } = useAppDetail(app)
   // Apps owns this detail's immediate parent, and every layout resolves Back
   // through the shell's one ledger-aware action (docs/navigation/overview.md
   // §4) — the labelled Apps doorway, an edge swipe and Android hardware Back
@@ -149,7 +153,7 @@ const AppDetail = ({ missing, query }: { missing: boolean; query: ReturnType<typ
     />
   )
 
-  if (!app) {
+  if (!app || (query.isError && !removeApp.isIdle)) {
     return (
       <div className="flex h-full min-w-0 flex-col overflow-x-hidden">
         {header}
@@ -183,15 +187,15 @@ const AppDetail = ({ missing, query }: { missing: boolean; query: ReturnType<typ
       <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
         <div className="grid min-w-0 w-full gap-6 px-[var(--page-gutter)] pb-10">
           <AppDetailHero app={app} onConnect={() => setConnectScope('user')} />
+          {removeApp.isError && activeTab === 'accounts' ? (
+            <FormError>{formErrorMessage(removeApp.error, appText('detail.removeError'))}</FormError>
+          ) : null}
           <AppDetailTabs
             activeTab={activeTab}
             app={app}
             onConnect={setConnectScope}
             onReconnect={(connection) => setReconnecting(connection)}
-            onRemoveAll={() => {
-              setRemoveError(null)
-              setRemoveOpen(true)
-            }}
+            onRemoveAll={reviewRemoval}
             onSelectTab={selectTab}
             removing={removeApp.isPending}
             viewer={viewer}
@@ -210,16 +214,8 @@ const AppDetail = ({ missing, query }: { missing: boolean; query: ReturnType<typ
       />
       {app.canCurate ? <AppEditDialog app={app} open={editOpen} onClose={() => setEditOpen(false)} /> : null}
       <ConfirmDialog
-        body={(
-          <>
-            <p>
-              {appText('detail.removeBody')}
-            </p>
-            {removeError ? (
-              <p className="mt-3 text-sm text-[color:var(--danger-text)]" role="alert">{removeError}</p>
-            ) : null}
-          </>
-        )}
+        body={appText('detail.removeBody')}
+        cancelLabel={t('connect.cancel')}
         confirmLabel={removeApp.isPending ? appText('detail.removing') : appText('detail.removeAllAccounts')}
         destructive
         onCancel={closeRemove}

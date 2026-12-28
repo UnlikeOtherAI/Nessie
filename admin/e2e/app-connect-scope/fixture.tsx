@@ -426,7 +426,6 @@ const apiClient = {
     return {}
   },
 } as unknown as ApiClient
-
 Object.assign(window, {
   __appConnectScopeFixture: {
     calls, failConnectCode: null, failPolicyPatchAt: null, policyCalls, refreshFailure: null,
@@ -438,7 +437,8 @@ const Fixture = () => {
   const [dialogOpen, setDialogOpen] = useState(!connectorView || connectorView === 'connect')
   const [connectorScope, setConnectorScope] = useState<AppConnectScopeChoice>('user')
   const [reconnecting, setReconnecting] = useState<AppConnectionSummaryRecord | null>(null)
-  if (connectorView === 'detail') return <AppDetailFixture client={apiClient} slug={connector} />
+  if (connectorView === 'detail') return <AppDetailFixture client={apiClient} slug={connector}
+    rows={mixedAccessApp.connections} />
   return (
     <FixtureSession client={apiClient}>
       <main className="min-h-screen bg-[color:var(--bg)] p-4 text-[color:var(--tx)] sm:p-8">
