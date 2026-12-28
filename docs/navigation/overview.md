@@ -35,7 +35,7 @@ Section numbers (`§1`–`§16`) are stable anchors for code comments and lints.
 
 ## Computers (`/dev`) & monitoring
 
-- Rail label **Computers** (root `/dev`). Collapsible shelves: `NEEDS YOU`, `TICKETS IN PROGRESS`, `T3 SESSIONS` (starts folded; [dev-section.md](../standards/dev-section.md#the-menu)).
+- Rail label **Computers** (root `/dev`). Collapsible shelves include `NEEDS YOU`, `TICKETS IN PROGRESS` and `T3 SESSIONS`. T3 starts folded on the web. On [iOS and Android](../standards/dev-section.md#in-the-phone-apps) it starts open when there are sessions.
 - Peer split destinations (no page Back beside pinned menu; phone retains Back): `/dev`, `/dev/computers/:executorId`, `/dev/failing-ci` ([github-ci.md](../testing/github-ci.md)), `/dev/deeptest` (`/agreement`, `/example`; [deep-test-screens.md](../testing/deep-test-screens.md)). Security projects live in Projects (`/projects/security/:projectId`).
 - Presence dot: green = online/draining, red = other; names/presence hydrate from team device cache ([content-and-drafts.md](content-and-drafts.md#saved-reads-and-freshness)). SysMon telemetry (CPU/GPU/mem/disk/uptime/top processes) uploads only while an entitled viewer actively views the computer (5s updates, 15s request expiry when hidden/covered; idle heartbeats omit readings).
 

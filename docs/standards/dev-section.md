@@ -149,6 +149,10 @@ Owner drives local bridge from CTO chat via `executor_mcp_call` (`server: t3-cod
 
 Matcher `packages/screen-bar/src/dev.ts`; SwiftUI `DevRoute`, Compose `DevPage` (`nativeDev` legacy). Phone `/dev` menu; tablet Work beside menu; tab switch replaces entry.
 
+When there are T3 sessions, **Work and tools** holds the page links. **T3 Sessions** opens by default. Its search covers the authorised snapshot, including folded groups, settled and archived threads. Filter by computer or project. Filters belong to the current sign-in and team. With no sessions the page links stay in place. The Work list and menu use the same thread label.
+
+Open a thread at `/dev/t3/:executorId/:threadId`. Use the header for files, changes and the computer's terminal options. The transcript keeps the reading position when earlier messages arrive. The down arrow returns to the end. Choose the model in the composer and stop the current run without losing a draft.
+
 | Screen | SwiftUI | Compose |
 |---|---|---|
 | Work / catalog | `DevWorkPage`, `DevCatalog` | `DevWork`, `DevCatalog` |

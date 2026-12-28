@@ -9,7 +9,7 @@
       "Sadaļā Dev atveriet darbu un izvēlieties darbplūsmas. Sāciet ar veidni vai tukšu audeklu. Pieskarieties solim, lai to rediģētu. Saglabājiet melnrakstu un publicējiet versiju. Pieteikuma plānu rediģējiet tā atkarību sadaļā.",
       "Galvenajā sānjoslā zem <strong>Projects</strong> (Projekti) atveriet <strong>Dev</strong>. Tas atveras lapā <strong>Work</strong> (Darbs).",
       "Dev izvēlnē ir sešas lapas: <strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> un <strong>Model preferences</strong>, tad <strong>Nepieciešama jūsu rīcība</strong> un <strong>Tickets in progress</strong> ar vienu rindu katram ticket. Jūsu T3 Code sesijas atrodas zem tām, sadaļā <strong>T3 Sessions</strong>. Nospiediet to, lai atvērtu vai aizvērtu sarakstu.",
-      "Tālrunī Dev atveras ar izvēlni. Tur izvēlieties <strong>Work</strong> vai uzdevumu.",
+      "iOS un Android ierīcēs atveriet Dev. Ja jums ir T3 sesijas, sadaļu Work atradīsiet izvēlnē <strong>Work and tools</strong>. Meklējiet sesijas vai filtrējiet tās pēc datora vai projekta. Sesijā pieskarieties lejupvērstajai bultiņai, lai atgrieztos pie jaunākā ziņojuma.",
       "Mašīnas lapa atveras no tās rindas lapā <strong>Machines</strong>. Tajā ir cilnes <strong>Monitor</strong> (Uzraudzība), <strong>Computer sessions</strong> (Datoru sesijas) un <strong>Availability</strong> (Pieejamība), bet augšā — <strong>Pause all work</strong> (Pauzēt visu darbu). <strong>Monitor</strong> grafikā rāda procesora un grafikas kartes noslodzi pēdējās 60 sekundēs; tālruņa un planšetdatora lietotnēs pieskarieties grafikam, lai nolasītu konkrētu brīdi."
     ]
   },

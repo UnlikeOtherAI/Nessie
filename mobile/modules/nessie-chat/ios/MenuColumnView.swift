@@ -4,8 +4,7 @@ import SwiftUI
 struct MenuColumnSnapshot {
   let revision: Int
   let model: MenuColumn
-  /// Who publishes these rows, where one view shows several lists in turn. Each publisher
-  /// counts its own revisions from one.
+  /// Each publisher counts its own revisions from one.
   var owner: String?
 }
 
@@ -443,7 +442,15 @@ struct MenuColumnView: View {
               command(snapshot.revision, entry.id, target)
             })
           Group {
-            if let group = entry.reorderGroup {
+            if snapshot.model.id == "dev", entry.kind == "filters" {
+              DevT3Filters(entry: entry) { command(snapshot.revision, $0, $1) }
+                .nessieScope(.navigation).nessieTheme(palette.conversationTheme)
+            } else if entry.kind == "more", let next = entry.commands.first, next.role == "more" {
+              NessieLoadMore(.more, title: entry.title) { command(snapshot.revision, next.id, entry.count ?? "") }
+            } else if entry.kind == "row", entry.id.hasPrefix("dev-t3-") {
+              DevT3MenuRow(entry: entry) { command(snapshot.revision, $0, "") }
+                .nessieScope(.navigation).nessieTheme(palette.conversationTheme)
+            } else if let group = entry.reorderGroup {
               row.draggable(entry.id)
                 .dropDestination(for: String.self) { values, _ in
                   guard let source = values.first, source != entry.id,
@@ -470,8 +477,7 @@ struct MenuColumnView: View {
             .listRowSeparator(.hidden).accessibilityHidden(true)
         }
       }
-      // Expanding or collapsing a group adds or removes rows. Keyed on the row
-      // ids so selection and badge updates stay instant.
+      // Animate changed rows while keeping selection and badge updates instant.
       .animation(reduceMotion ? nil : disclosureAnimation, value: snapshot.model.entries.map(\.id))
       .listStyle(.plain).scrollContentBackground(.hidden)
         .environment(\.defaultMinListRowHeight, 38)

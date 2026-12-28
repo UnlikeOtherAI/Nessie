@@ -2,6 +2,7 @@ package works.nessie.chat
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -213,7 +214,7 @@ private fun devWorking(started: Instant?): String {
     }
 }
 
-private fun devStatusTone(status: String) = when (status) {
+internal fun devStatusTone(status: String) = when (status) {
     "approval", "request", "limited" -> NessieTone.Warning
     "input", "action" -> NessieTone.Accent
     "preparing", "working", "woke" -> NessieTone.Info
@@ -243,23 +244,24 @@ private fun DevT3Row(
         session.dev("t3Organize.pinned")
     } else ""
     val pulls = thread.optInt("pullRequestCount")
-    val subtitle = if (shelf.slim) devDetails(computer, group, pinned) else devDetails(
-        computer, thread.text("projectTitle"), group, thread.text("branch"), if (pulls > 0) "PR +$pulls" else "",
-        thread.text("model"), pinned)
+    val icon = thread.obj("projectIcon")
+    val glyph = icon.text("emoji").ifEmpty { icon.text("text") }.ifEmpty { thread.text("projectMonogram") }
     val wake = item.snoozedUntil
     val tone = devStatusTone(item.status).takeIf { !shelf.slim && wake == null }
     val status = if (tone == null) "" else listOf(
         session.dev("t3Session.status.${item.status}"),
         if (item.status == "working") devWorking(devInstant(thread.text("workingStartedAt"))) else "",
     ).filter(String::isNotEmpty).joinToString(" ")
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        NessieListRow(
-            title, Modifier.weight(1f), subtitle = subtitle, subtitleLines = Int.MAX_VALUE,
-            leading = t3ProviderMark(thread.text("provider"))?.let { NessieRowLeading.Mark(it) },
-            meta = if (tone != null) null
-            else wake?.let { devWake(session, it) } ?: session.copy.date(item.activity),
-            accessory = tone?.let { NessieRowAccessory.Pill(status, it) } ?: NessieRowAccessory.Chevron,
-            isEmphasized = item.needsYou, onClick = { session.open(item.target) })
+    Row(Modifier.fillMaxWidth().padding(horizontal = NessieSpace.s12), verticalAlignment = Alignment.CenterVertically) {
+        NessiePressable({ session.open(item.target) }, Modifier.weight(1f)) {
+            DevT3ThreadLabel(title, thread.text("projectTitle"), glyph, devDetails(computer, group),
+                thread.text("provider"), wake?.let { devWake(session, it) } ?: devInstant(item.activity)?.let {
+                    android.text.format.DateUtils.getRelativeTimeSpanString(it.toEpochMilli(), System.currentTimeMillis(),
+                        android.text.format.DateUtils.MINUTE_IN_MILLIS,
+                        android.text.format.DateUtils.FORMAT_ABBREV_RELATIVE).toString()
+                }.orEmpty(),
+                status, item.status, if (pulls > 0) pulls.toString() else "", pinned, item.needsYou)
+        }
         if (thread.optBoolean("canOrganize")) DevOrganizeMenu(
             session, DevOrganizeSubject.thread(item.machine.text("executorId"), thread, computer, title),
             actions, groups, moved = actions::refresh)

@@ -9,7 +9,7 @@
       "Te Dev, hapni Punën dhe zgjidhni Rrjedhat e punës. Nisni me një shabllon ose kanavacë bosh. Prekni një hap për ta ndryshuar. Ruani draftin dhe publikoni një version. Ndryshoni planin e kërkesës te varësitë e saj.",
       "Hapni <strong>Dev</strong> në shiritin kryesor anësor, poshtë <strong>Projektet</strong>. Hapet te <strong>Puna</strong>.",
       "Menyja e Dev ka gjashtë faqe: <strong>Puna</strong>, <strong>Makinat</strong>, <strong>Builderella</strong>, <strong>CI që dështon</strong>, <strong>DeepTest</strong> dhe <strong>Preferencat e modeleve</strong>. Më pas vijnë <strong>Ka nevojë për ju</strong> dhe <strong>Tiketa në punë</strong>, me një rresht për çdo tiketë. Seancat tuaja të T3 Code janë nën <strong>T3 Sessions</strong>; shtypeni për të hapur ose mbyllur listën.",
-      "Në telefon, Dev hapet te menuja e vet. Zgjidhni aty <strong>Puna</strong> ose një biletë.",
+      "Në iOS dhe Android, hap Dev. Nëse ke sesione T3, do ta gjesh Punën te <strong>Puna dhe mjetet</strong>. Kërko një sesion ose filtro sipas kompjuterit apo projektit. Brenda një sesioni, prek shigjetën poshtë për t’u kthyer te mesazhi më i fundit.",
       "Faqja e një makine hapet nga rreshti i saj te <strong>Makinat</strong>. Ka skedat <strong>Monitorimi</strong>, <strong>Seancat e kompjuterit</strong> dhe <strong>Disponueshmëria</strong>, si dhe <strong>Pauzo gjithë punën</strong> në krye. <strong>Monitorimi</strong> tregon në grafik përdorimin e procesorit dhe të kartës grafike gjatë 60 sekondave të fundit; në aplikacionet për telefon e tablet, prekni grafikun për të lexuar një çast të caktuar."
     ]
   },

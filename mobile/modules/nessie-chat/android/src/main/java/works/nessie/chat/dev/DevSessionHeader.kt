@@ -58,7 +58,7 @@ internal fun DevTranscriptEntry(
     when (kind) {
         "turn_started", "turn_ended" -> NessieText(
             session.dev("chat.transcript.$kind", "turn" to turn), role = NessieTextRole.Caption)
-        "message", "text", "" -> DevT3Message(session, text, at, role == "user", "")
+        "message", "text", "" -> DevT3Message(session, text, at, role == "user", "", channel = true)
         else -> {
             var expanded by remember { mutableStateOf(false) }
             NessieDisclosure(devDetails(session.devWord("chat.part", kind), name), expanded, { expanded = it }) {
