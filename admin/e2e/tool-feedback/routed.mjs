@@ -72,12 +72,16 @@ try {
     await page.getByRole('button', { name: 'Open report: Connection procedure issue 26', exact: true }).waitFor()
     assert.equal(await page.getByRole('button', { name: /^Open report:/ }).count(), 1)
     await shoot('filtered')
-    await open(`${path}?limit=10`)
+    const failure = page.getByRole('alert').filter({ hasText: 'Could not load reports.' })
+    const retry = failure.getByRole('button', { name: 'Retry', exact: true })
+    await open(`${path}?limit=10`, { state: 'paged', error: 'list-once' })
+    const started = await page.evaluate(() => performance.timeOrigin)
+    await retry.click()
     await page.getByRole('button', { name: /^Open report:/ }).first().waitFor()
     await shoot('paged')
     await page.getByRole('button', { name: /Next page/ }).click()
     await page.waitForFunction(() => window.__feedbackCalls.some((call) => call.includes('page=2')))
-    const pageTwoReport = 'Connection procedure issue 16'
+    const pageTwoReport = 'Connection procedure issue 56'
     await page.getByRole('button', { name: `Open report: ${pageTwoReport}`, exact: true }).click()
     await page.getByTestId('tool-feedback-detail').getByRole('heading', { name: pageTwoReport }).waitFor()
     // The isolated router has no shell Back publisher; actual-app checks click the real control.
@@ -85,6 +89,18 @@ try {
     await page.getByRole('button', { name: `Open report: ${pageTwoReport}`, exact: true }).waitFor()
     assert.equal(new URLSearchParams((await address(page)).search).get('page'), '2')
     await shoot('back')
+    await search.pressSequentially('issue 66', { delay: 20 })
+    // A document reload resets the fixture's one-shot failure and loses the phrase.
+    await page.waitForFunction((start) => performance.timeOrigin !== start || window.__feedbackCalls.some((call) =>
+      new URL(call, location.origin).searchParams.get('query') === 'issue 66'), started)
+    assert.equal(await page.evaluate(() => performance.timeOrigin), started, 'search stays in the recovered document')
+    await page.getByRole('button', { name: 'Open report: Connection procedure issue 66', exact: true }).waitFor()
+    assert.equal(await page.getByRole('button', { name: /^Open report:/ }).count(), 1)
+    assert.equal(await failure.count(), 0)
+    assert.equal(await search.inputValue(), 'issue 66')
+    const filtered = new URLSearchParams((await address(page)).search)
+    assert.equal(filtered.get('page'), '1')
+    assert.equal(filtered.get('limit'), '10')
     for (const role of ['owner', 'admin', 'member']) {
       for (const at of [path, `${path}/70000000-0000-4000-8000-000000000001`]) {
         await open(at, { superAdmin: '0', role })
@@ -97,8 +113,6 @@ try {
     await open(path, { empty: '1' })
     await page.getByText('No procedure issues reported yet.', { exact: true }).waitFor()
     await shoot('empty')
-    const failure = page.getByRole('alert').filter({ hasText: 'Could not load reports.' })
-    const retry = failure.getByRole('button', { name: 'Retry', exact: true })
     await open(path, { error: '1' })
     await retry.waitFor()
     await shoot('error')

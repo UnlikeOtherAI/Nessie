@@ -89,6 +89,9 @@ Both the screenshot states and the routed journey mount the live page with
 the same synthetic session and report API. The routed journey starts at the
 Super users links. The checks cover
 filter/search/group/sort/pagination and refusal for member/admin/owner sessions.
+With `state=paged&error=list-once`, retry the list, open issue 56 on the second
+page and go back. Searching for `issue 66` should keep the same document,
+return to page one with the ten-row limit and show only that report.
 It then opens the actual app router and shell with intercepted API responses,
 verifying the Super users doorway, lazy routes, detail/reload/Back and superuser
 visibility. These are mocked-transport browser checks; the focused PostgreSQL
