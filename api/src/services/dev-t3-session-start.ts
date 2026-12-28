@@ -48,7 +48,8 @@ async function ownConnections(deps: T3SessionDeps, actor: AuthorizedActionContex
   })
   const verified = await verifiedDevEnvironmentMachines(deps.prisma, { organizationId, teamId },
     instances.map(instance => ({ instanceId: instance.id })))
-  return new Map([...verified].flatMap(([instanceId, machineId]) => machineId ? [[machineId, instanceId] as const] : []))
+  return new Map([...verified].flatMap(([instanceId, machineId]) =>
+    machineId ? [[machineId, instanceId] as const] : []))
 }
 
 const startBlock = (machine: DevMachine, connected: boolean): string | null => {
@@ -136,7 +137,8 @@ export async function listT3Computers(deps: T3SessionDeps, actor: AuthorizedActi
       providers: providers.flatMap(provider => {
         if (!provider) return []
         const models = modelIds(provider)
-        return [{ provider: provider.providerInstanceId, kind: provider.driverKind, models: models.slice(0, SHOWN_MODELS),
+        return [{ provider: provider.providerInstanceId, kind: provider.driverKind,
+          models: models.slice(0, SHOWN_MODELS),
           ...(models.length > SHOWN_MODELS ? { moreModels: models.length - SHOWN_MODELS } : {}) }]
       }) } }
   } catch (error) { return t3Failure(error) }

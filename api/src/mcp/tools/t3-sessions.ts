@@ -48,8 +48,10 @@ const linkTo = async (context: McpToolContext, { executorId, threadId }: T3Sessi
   return url ? { url } : {}
 }
 
+type Run = (call: Call, input: Record<string, unknown>, context: McpToolContext) => Promise<unknown>
+
 const read = (tool: Omit<McpToolDefinition, 'effect' | 'requiredScope' | 'run'>,
-  run: (call: Call, input: Record<string, unknown>, context: McpToolContext) => Promise<unknown>): McpToolDefinition => ({
+  run: Run): McpToolDefinition => ({
   ...tool, effect: 'read', requiredScope: 'coding_sessions_read',
   run: async (context, input) => {
     requireScope(context.scopes, 'coding_sessions_read')
@@ -58,7 +60,7 @@ const read = (tool: Omit<McpToolDefinition, 'effect' | 'requiredScope' | 'run'>,
   },
 })
 const change = (tool: Omit<McpToolDefinition, 'effect' | 'requiredScope' | 'run'>,
-  run: (call: Call, input: Record<string, unknown>, context: McpToolContext) => Promise<unknown>): McpToolDefinition => ({
+  run: Run): McpToolDefinition => ({
   ...tool, effect: 'write', requiredScope: 'coding_sessions_execute',
   run: async (context, input) => {
     requireScope(context.scopes, 'coding_sessions_execute')

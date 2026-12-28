@@ -54,7 +54,8 @@ const present = (list: T3SessionList, row: T3SessionRow, ticket: Ticket | null) 
   ...(row.group ? { group: row.group.name } : {}),
   ...(row.pinned ? { pinned: true } : {}),
   ...(row.snoozedUntil && t3SessionState(row) === 'snoozed' ? { snoozedUntil: row.snoozedUntil } : {}),
-  ...(row.pullRequestCount ? { pullRequests: { count: row.pullRequestCount, state: row.pullRequestState ?? null } } : {}),
+  ...(row.pullRequestCount
+    ? { pullRequests: { count: row.pullRequestCount, state: row.pullRequestState ?? null } } : {}),
   ticket,
 })
 
