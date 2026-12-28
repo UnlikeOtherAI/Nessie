@@ -19,6 +19,18 @@ private const val inbox = "/api/v1/messaging/channels/inbox"
 internal fun AlertsPage(session: PageSession) {
     val t = session.copy
     val actions = rememberActions()
+    val scope = rememberCoroutineScope()
+    val marks = remember(session.route.generation, session.route.owner) { AlertReadMarks() }
+    fun markRead(id: String) {
+        marks.submit(scope, id, write = {
+            val kept = session.keep()
+            try {
+                (kept?.session ?: session).post("$alerts/read", JSONObject().put("ids", JSONArray().put(id)))
+            } finally {
+                kept?.release()
+            }
+        }, refresh = actions::refresh)
+    }
     var unread by remember { mutableStateOf(session.uri.getQueryParameter("unread") in setOf("1", "true")) }
     suspend fun load(cursor: String?): Feed = coroutineScope {
         val summary = async {
@@ -39,17 +51,19 @@ internal fun AlertsPage(session: PageSession) {
     val reminder = billingReminder(session)
     // The reminder says these already, and with what to do about them.
     val shown = rows.filterNot {
-        it.text("kind") == "billing_attention" && reminder?.covers.orEmpty().contains(it.text("billingAttention"))
+        (unread && !marks.unread(it)) ||
+            (it.text("kind") == "billing_attention" && reminder?.covers.orEmpty().contains(it.text("billingAttention")))
     }
     val markFailed = t("Could not mark alerts as read. Try again.")
     PageList(session, t("Alerts"), actions, read, t("Alerts could not be loaded."), controls = {
         NessieChipStrip {
             NessieChip(if (unread) t("Show all") else if (unreadCount > 0) t("Unread only (%lld)", unreadCount)
                 else t("Unread only"), isSelected = unread, onClick = { unread = !unread })
-            val unreadShown = unreadCount > 0 || rows.any { it.isNull("readAt") }
+            val unreadShown = unreadCount > 0 || rows.any(marks::unread)
             if (unreadShown) NessieChip(t("Mark all read"), isSelected = false, onClick = {
                 actions.submit("all", markFailed) {
-                    session.post("$alerts/read", JSONObject().put("all", true))
+                    val result = session.post("$alerts/read", JSONObject().put("all", true))
+                    if (result.optInt("unreadCount", -1) == 0) marks.confirmAll(rows)
                     actions.refresh()
                 }
             })
@@ -58,16 +72,16 @@ internal fun AlertsPage(session: PageSession) {
         if (reminder != null) item(key = "billing-reminder") { BillingReminder(session, reminder) }
         if (read.value != null && shown.isEmpty() && reminder == null) item { NessieEmptyState(t("All caught up")) }
         items(shown, key = { it.id }) { alert ->
-            val new = alert.isNull("readAt")
+            val new = marks.unread(alert)
             val target = alertDestination(alert)
             NessieListRow(title = alertTitle(alert, t), titleLines = Int.MAX_VALUE, meta = t.date(alert.text("createdAt")),
                 isEmphasized = new, onClick = if (!new && target == null) null else ({
-                    if (new) actions.submit(alert.id, markFailed) {
-                        session.post("$alerts/read", JSONObject().put("ids", JSONArray().put(alert.id)))
-                        actions.refresh()
-                    }
+                    if (new) markRead(alert.id)
                     target?.let(session::open)
                 }))
+            if (new && marks.failed(alert.id)) {
+                NessieErrorState(markFailed, layout = NessieStateLayout.Inline, onRetry = { markRead(alert.id) })
+            }
             val invitation = alert.obj("metadata")
             val invite = segment(invitation.text("inviteId"))
             if (alert.text("kind") == "team_invitation" && invite.isNotEmpty() &&

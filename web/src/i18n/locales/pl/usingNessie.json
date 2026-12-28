@@ -29,7 +29,7 @@
         "Dzwonek <strong>Alerty</strong> pokazuje, co wymaga Twojej uwagi, takie jak wzmianki, zaproszenia i prośby o zatwierdzenie. Na komputerze wybierz go na górnym pasku, aby zobaczyć ostatnie alerty, a następnie wybierz <strong>Pokaż wszystkie</strong>, aby zobaczyć pełną listę. Na telefonie przejdź do <strong>Kanały</strong> i dotknij dzwonka w nagłówku, aby otworzyć listę."
       ],
       "items": [
-        "Otwórz alert, aby oznaczyć go jako przeczytany i przejść do elementu, do którego się odnosi. Jeśli w aplikacji na iOS nie uda się oznaczyć powiadomienia jako przeczytanego, spróbuj ponownie za pomocą przycisku pod nim.",
+        "Otwórz alert, aby oznaczyć go jako przeczytany i przejść do elementu, do którego się odnosi. Jeśli w aplikacji na iOS nie uda się oznaczyć powiadomienia jako przeczytanego, spróbuj ponownie za pomocą przycisku pod nim. Jeśli po błędzie na Androidzie alert nadal jest nieprzeczytany, spróbuj ponownie obok alertu. Link nie otworzy się ponownie.",
         "Wybierz <strong>Tylko nieprzeczytane</strong> na stronie <strong>Alerty</strong>, aby zobaczyć, co pozostało. Wybierz <strong>Oznacz wszystkie jako przeczytane</strong>, aby razem wyczyścić nieprzeczytane alerty. Po zmianie filtra na początku listy zobaczysz najnowsze alerty. Gdy oznaczysz wszystkie powiadomienia jako przeczytane, lista nieprzeczytanych powiadomień wróci na pierwszą stronę. Jeśli widzisz nieprzeczytane powiadomienia, możesz oznaczyć wszystkie jako przeczytane, nawet gdy nie widać ich liczby. Jeśli się nie uda, spróbuj ponownie na tej samej liście."
       ],
       "after": [

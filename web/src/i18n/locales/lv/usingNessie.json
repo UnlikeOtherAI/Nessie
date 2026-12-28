@@ -29,7 +29,7 @@
         "Zvans <strong>Alerts</strong> rāda, kam nepieciešama jūsu uzmanība, piemēram, pieminējumiem, uzaicinājumiem un apstiprināšanas pieprasījumiem. Datorā atlasiet to augšējā joslā, lai redzētu jaunākos brīdinājumus, un pēc tam izvēlieties <strong>Show all</strong>, lai redzētu pilnu sarakstu. Tālrunī dodieties uz <strong>Channels</strong> un pieskarieties zvanam galvenē, lai atvērtu sarakstu."
       ],
       "items": [
-        "Atveriet brīdinājumu, lai atzīmētu to kā izlasītu un pārietu uz vienumu, uz kuru tas attiecas. Ja iOS lietotnē brīdinājumu neizdodas atzīmēt kā izlasītu, mēģiniet vēlreiz, pieskaroties pogai zem tā.",
+        "Atveriet brīdinājumu, lai atzīmētu to kā izlasītu un pārietu uz vienumu, uz kuru tas attiecas. Ja iOS lietotnē brīdinājumu neizdodas atzīmēt kā izlasītu, mēģiniet vēlreiz, pieskaroties pogai zem tā. Ja pēc kļūdas Android ierīcē brīdinājums joprojām ir nelasīts, mēģiniet vēlreiz blakus brīdinājumam, neatverot saiti vēlreiz.",
         "Lapā <strong>Alerts</strong> izvēlieties <strong>Unread only</strong>, lai redzētu, kas palicis. Izvēlieties <strong>Mark all read</strong>, lai kopā notīrītu neizlasītos brīdinājumus. Mainot filtru, vispirms tiek parādīti jaunākie paziņojumi. Atzīmējot visus paziņojumus kā lasītus, nelasīto paziņojumu saraksts atgriežas pirmajā lapā. Ja redzat nelasītus paziņojumus, varat tos visus atzīmēt kā lasītus arī tad, ja to skaits nav redzams. Ja tas neizdodas, mēģiniet vēlreiz tajā pašā sarakstā."
       ],
       "after": [

@@ -29,7 +29,7 @@
         "Zilja e <strong>Sinjalizimeve</strong> tregon çfarë kërkon vëmendjen tuaj, si përmendje, ftesa dhe kërkesa për miratim. Në kompjuter, zgjidheni në shiritin e sipërm për të parë sinjalizimet e fundit, pastaj zgjidhni <strong>Shfaq të gjitha</strong> për listën e plotë. Në telefon, shkoni te <strong>Kanalet</strong> dhe prekni zilen në krye për të hapur listën."
       ],
       "items": [
-        "Hapni një sinjalizim për ta shënuar si të lexuar dhe për të shkuar te artikulli të cilit i referohet. Nëse në aplikacionin për iOS njoftimi nuk mund të shënohet si i lexuar, provoni përsëri me butonin poshtë tij.",
+        "Hapni një sinjalizim për ta shënuar si të lexuar dhe për të shkuar te artikulli të cilit i referohet. Nëse në aplikacionin për iOS njoftimi nuk mund të shënohet si i lexuar, provoni përsëri me butonin poshtë tij. Në Android, nëse një njoftim mbetet i palexuar pas një gabimi, provoni përsëri pranë njoftimit pa e rihapur lidhjen.",
         "Zgjidhni <strong>Vetëm të palexuara</strong> në faqen <strong>Sinjalizimet</strong> për të parë çfarë ka mbetur. Zgjidhni <strong>Shëno të gjitha si të lexuara</strong> për t’i pastruar së bashku sinjalizimet e palexuara. Kur ndryshoni filtrin, sinjalizimet më të fundit shfaqen të parat. Kur i shënoni të gjitha njoftimet si të lexuara, lista e njoftimeve të palexuara kthehet në faqen e parë. Nëse shihni njoftime të palexuara, mund t’i shënoni të gjitha si të lexuara edhe kur nuk shfaqet numri i tyre. Nëse nuk ia dilni, provoni përsëri nga e njëjta listë."
       ],
       "after": [

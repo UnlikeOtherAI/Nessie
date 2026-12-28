@@ -29,7 +29,7 @@
         "Klockan <strong>Aviseringar</strong> visar vad som behöver din uppmärksamhet, till exempel omnämnanden, inbjudningar och begäranden om godkännande. På en dator väljer du den i det övre fältet för att se aktuella aviseringar och väljer sedan <strong>Visa alla</strong> för hela listan. På en telefon går du till <strong>Kanaler</strong> och trycker på klockan i rubriken för att öppna listan."
       ],
       "items": [
-        "Öppna en avisering för att markera den som läst och gå till objektet den hänvisar till. Om det inte går att markera en avisering som läst i iOS-appen kan du försöka igen med knappen under aviseringen.",
+        "Öppna en avisering för att markera den som läst och gå till objektet den hänvisar till. Om det inte går att markera en avisering som läst i iOS-appen kan du försöka igen med knappen under aviseringen. Om en avisering fortfarande är oläst efter ett fel på Android kan du försöka igen bredvid aviseringen utan att öppna länken igen.",
         "Välj <strong>Endast olästa</strong> på sidan <strong>Aviseringar</strong> för att se vad som återstår. Välj <strong>Markera alla som lästa</strong> för att rensa alla olästa aviseringar tillsammans. När du byter filter visas de senaste aviseringarna först. När du markerar alla aviseringar som lästa återgår listan över olästa aviseringar till första sidan. Om du ser olästa aviseringar kan du markera alla som lästa även när antalet inte visas. Om det misslyckas kan du försöka igen från samma lista."
       ],
       "after": [

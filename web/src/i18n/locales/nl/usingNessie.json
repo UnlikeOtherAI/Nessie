@@ -29,7 +29,7 @@
         "Het belletje voor <strong>Meldingen</strong> toont wat aandacht nodig heeft, zoals vermeldingen, uitnodigingen en goedkeuringsverzoeken. Selecteer het op een computer in de bovenbalk om recente meldingen te zien en kies daarna <strong>Alles tonen</strong> voor de volledige lijst. Ga op een telefoon naar <strong>Kanalen</strong> en tik op het belletje in de kop om de lijst te openen."
       ],
       "items": [
-        "Open een melding om die als gelezen te markeren en naar het item waarnaar die verwijst te gaan. Als je in de iOS-app een melding niet als gelezen kunt markeren, probeer het dan opnieuw met de knop eronder.",
+        "Open een melding om die als gelezen te markeren en naar het item waarnaar die verwijst te gaan. Als je in de iOS-app een melding niet als gelezen kunt markeren, probeer het dan opnieuw met de knop eronder. Blijft een melding op Android na een fout ongelezen, probeer het dan naast de melding opnieuw. De link gaat niet opnieuw open.",
         "Kies op de pagina <strong>Meldingen</strong> <strong>Alleen ongelezen</strong> om te zien wat er nog staat. Kies <strong>Alles als gelezen markeren</strong> om de ongelezen meldingen tegelijk te wissen. Als je het filter wijzigt, zie je de nieuwste meldingen eerst. Als je alle meldingen als gelezen markeert, gaat de lijst met ongelezen meldingen terug naar de eerste pagina. Als je ongelezen meldingen ziet, kun je ze allemaal als gelezen markeren, ook als het aantal ontbreekt. Lukt dat niet, probeer het dan opnieuw in dezelfde lijst."
       ],
       "after": [

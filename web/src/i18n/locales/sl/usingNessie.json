@@ -29,7 +29,7 @@
         "Zvonec <strong>Opozorila</strong> prikazuje, kaj potrebuje vašo pozornost, na primer omembe, povabila in zahteve za odobritev. V računalniku ga izberite v zgornji vrstici, da vidite nedavna opozorila, nato izberite <strong>Prikaži vse</strong> za celoten seznam. V telefonu pojdite v <strong>Kanali</strong> in tapnite zvonec v glavi, da odprete seznam."
       ],
       "items": [
-        "Odprite opozorilo, da ga označite kot prebrano in odprete element, na katerega se nanaša. Če v aplikaciji za iOS opozorila ne morete označiti kot prebranega, poskusite znova z gumbom pod njim.",
+        "Odprite opozorilo, da ga označite kot prebrano in odprete element, na katerega se nanaša. Če v aplikaciji za iOS opozorila ne morete označiti kot prebranega, poskusite znova z gumbom pod njim. Če opozorilo v Androidu po napaki ostane neprebrano, poskusite znova ob opozorilu, ne da bi znova odprli povezavo.",
         "Na strani <strong>Opozorila</strong> izberite <strong>Samo neprebrano</strong>, da vidite, kaj je ostalo. Izberite <strong>Označi vse kot prebrano</strong>, da skupaj počistite neprebrana opozorila. Ko spremenite filter, se najprej prikažejo najnovejša opozorila. Ko vsa obvestila označite kot prebrana, se seznam neprebranih obvestil vrne na prvo stran. Če vidite neprebrana obvestila, jih lahko vsa označite kot prebrana, tudi če njihovo število ni prikazano. Če vam ne uspe, poskusite znova na istem seznamu."
       ],
       "after": [

@@ -29,7 +29,7 @@
         "A <strong>Riasztások</strong> harangja megmutatja, mi igényel figyelmet, például említéseket, meghívókat és jóváhagyási kéréseket. Számítógépen válaszd ki a felső sávban a legutóbbi riasztások megtekintéséhez, majd a teljes listához válaszd az <strong>Összes megjelenítése</strong> lehetőséget. Telefonon lépj a <strong>Csatornák</strong> részbe, és koppints a fejlécben lévő harangra a lista megnyitásához."
       ],
       "items": [
-        "Nyiss meg egy riasztást az olvasottként jelöléséhez és a hivatkozott elem megnyitásához. Ha az iOS-alkalmazásban nem sikerül olvasottként megjelölni az értesítést, próbáld újra az alatta lévő gombbal.",
+        "Nyiss meg egy riasztást az olvasottként jelöléséhez és a hivatkozott elem megnyitásához. Ha az iOS-alkalmazásban nem sikerül olvasottként megjelölni az értesítést, próbáld újra az alatta lévő gombbal. Ha Androidon egy hiba után olvasatlan marad az értesítés, próbálkozzon újra mellette a hivatkozás újbóli megnyitása nélkül.",
         "A <strong>Riasztások</strong> oldalon válaszd a <strong>Csak olvasatlan</strong> lehetőséget a hátralévők megtekintéséhez. Az olvasatlan riasztások együttes törléséhez válaszd az <strong>Összes megjelölése olvasottként</strong> lehetőséget. A szűrő módosításakor a lista a legújabb riasztásokkal kezdődik. Ha az összes értesítést olvasottnak jelölöd, az olvasatlan értesítések listája visszatér az első oldalra. Ha olvasatlan értesítéseket látsz, az összeset olvasottnak jelölheted akkor is, ha a számuk nem látható. Ha nem sikerül, próbáld újra ugyanabban a listában."
       ],
       "after": [

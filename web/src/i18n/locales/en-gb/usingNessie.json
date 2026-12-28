@@ -29,7 +29,7 @@
         "The <strong>Alerts</strong> bell shows what needs your attention, such as mentions, invitations and requests for approval. On a computer, select it in the top bar to see recent alerts, then choose <strong>Show all</strong> for the full list. On a phone, go to <strong>Channels</strong> and tap the bell in the header to open the list."
       ],
       "items": [
-        "Open an alert to mark it as read and go to the item it refers to. In the iOS app, if the alert can’t be marked as read, tap Retry below it.",
+        "Open an alert to mark it as read and go to the item it refers to. In the iOS app, if the alert can’t be marked as read, tap Retry below it. On Android, if an alert stays unread after an error, retry beside the alert without opening its link again.",
         "Choose <strong>Unread only</strong> on the <strong>Alerts</strong> page to see what’s left. Choose <strong>Mark all read</strong> to clear the unread alerts together. When you change the filter, the list starts with the newest alerts. Marking all alerts as read returns the unread list to the first page. If you see unread alerts, you can mark them all as read even when the count is missing. If that fails, try again from the same list."
       ],
       "after": [
