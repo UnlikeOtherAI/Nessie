@@ -22,6 +22,21 @@ check the selected level or personal model. No agent or funding write should
 occur. On a new agent, choose an available personal model before retrying
 and check that the default level does not replace it.
 
+### Retry personal models on a private draft
+
+Run `test:e2e:agent-setup -- --personal-only` or open
+`/e2e/agent-setup/index.html?scenario=new&mode=configure&personal=1&private-error=once`.
+Name the draft, choose **High** and turn off **Shared with the team**.
+The personal models request fails once. **Retry** should leave the name and
+level in place. Find GPT-6.1 Sol under **More options**. Turn sharing on and
+check that the personal choice disappears. Leave the draft unsaved.
+
+Repeat with `&levels=none&catalogue=unavailable`. The direct picker should
+recover even when no other models load. On iOS and Android, refuse the first
+`GET /api/v1/agents/models?scope=private_create` in a synthetic session and
+repeat both cases. Switching to a team draft during Retry must leave no
+personal choices or private error. Neither recovery should create an agent.
+
 ### Account doorways
 
 Run `pnpm --filter @nessie/admin test:e2e:model-account-navigation` locally on the development host. `MODEL_NAV_EVIDENCE_DIR` must be an absolute directory outside the checkout. `MODEL_NAV_PHASE=before` runs the baseline characterization; the default `after` asserts the repaired contract. `MODEL_NAV_CASES` optionally narrows the creation/install runner during diagnosis. `MODEL_NAV_MENU_ONLY=1` refreshes only the doorway-visible menu frames and does not overwrite passing journey results. The creation/install and Settings runners use 1280×900 and 390×900 touch, Nebula, en-GB and reduced motion.

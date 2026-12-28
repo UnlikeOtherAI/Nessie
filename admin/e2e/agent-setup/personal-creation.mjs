@@ -1,8 +1,41 @@
 import assert from 'node:assert/strict'
-import { pressHeaderAction, waitForWrites } from './harness.mjs'
+import { checkedLevel, pressHeaderAction, waitForWrites, writesTo } from './harness.mjs'
+
+/** An independent team catalogue must neither hide nor be required to repair a failed private read. */
+const recoverPersonalModels = async (harness) => {
+  for (const levels of [true, false]) {
+    const catalogue = levels ? 'levels=three' : 'levels=none&catalogue=unavailable'
+    const page = await harness.open(`scenario=new&mode=configure&personal=1&private-error=once&${catalogue}`)
+    const name = page.locator('#agent-name')
+    const shared = page.getByRole('switch', { name: 'Shared with the team', exact: true })
+    const failure = page.getByText('Could not load your personal models.')
+    await name.fill('Private helper')
+    if (levels) await page.getByTestId('agent-capability-level-high').click()
+    await shared.click()
+    await failure.waitFor()
+    assert.equal(await checkedLevel(page), levels ? 'high' : null)
+    await failure.getByRole('button', { name: 'Retry' }).click()
+    await failure.waitFor({ state: 'detached' })
+    if (levels) await page.getByTestId('agent-model-more').locator('summary').click()
+    const picker = page.locator(levels ? '#agent-custom-model' : '#agent-model')
+    await picker.fill('GPT-6.1')
+    const personal = page.getByRole('option', { name: /GPT-6.1 Sol/ })
+    await personal.waitFor()
+    await picker.press('Escape')
+    assert.equal(await name.inputValue(), 'Private helper')
+    assert.equal(await checkedLevel(page), levels ? 'high' : null)
+    await shared.click()
+    assert.equal(await failure.count(), 0)
+    await picker.click()
+    assert.equal(await personal.count(), 0)
+    assert.deepEqual(await writesTo(page, '/api/v1/agents'), [])
+    await harness.close(page)
+  }
+}
 
 /** The actual form creates the private agent without a preliminary paid model. */
 export const personalCreationCases = async (harness) => {
+  await recoverPersonalModels(harness)
   const page = await harness.open('scenario=new&mode=configure&levels=none&personal=1&catalogue=unavailable')
   await page.locator('#agent-name').fill('Office helper')
   const picker = page.locator('#agent-model')

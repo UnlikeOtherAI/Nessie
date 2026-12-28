@@ -3,6 +3,7 @@ import SwiftUI
 /// The settings of one agent, new or existing: what they are, what may be chosen, and where the assistant writes.
 @MainActor final class AdminAgentForm: ObservableObject {
   enum Saving { case idle, saving, saved, failed }
+  private enum PrivateRead { case loading, ready, failed }
   struct Level {
     let option: AdminAgentOption
     let offer: ChatValue
@@ -42,6 +43,8 @@ import SwiftUI
   @Published private(set) var organizationModels = false
   @Published private var catalogue: [AdminAgentOption] = []
   @Published private var owned: [AdminAgentOption] = []
+  @Published private var privateRead = PrivateRead.loading
+  @Published var privateModelRetry = 0
 
   // What saving needs to remember between two writes.
   var stored: AdminAgentDraft
@@ -139,7 +142,12 @@ extension AdminAgentForm {
     return AdminAgentTier(rawValue: agent.value["modelTier"].text)
   }
   var personalPlan: Bool { draft.model.provider == "executor/chatgpt" }
-  var loadingModels: Bool { !tiersSettled || !catalogueSettled && options.isEmpty }
+  var privateModelsFailed: Bool { privateCreate && privateRead == .failed }
+  var privateModelsUnread: Bool { privateCreate && privateRead != .ready }
+  var loadingModels: Bool {
+    let waiting = privateCreate ? privateRead == .loading : !catalogueSettled
+    return !tiersSettled || waiting && options.isEmpty
+  }
   var noTierOffered: Bool { tiersSettled && tiers?.offers.isEmpty == true }
   var selected: AdminAgentOption? { option(for: draft.model) }
 
@@ -278,8 +286,15 @@ extension AdminAgentForm {
   /// The models only their owner may use, for an agent only its owner will see.
   func loadOwned() async {
     guard privateCreate, owned.isEmpty else { return }
+    privateRead = .loading
     let answer = try? await session.get("/api/v1/agents/models?scope=private_create")
-    owned = answer?.items.map(AdminAgentOption.init).filter { $0.source != "ledger" } ?? []
+    guard !Task.isCancelled else { return }
+    guard let answer else {
+      privateRead = .failed
+      return
+    }
+    owned = answer.items.map(AdminAgentOption.init).filter { $0.source != "ledger" }
+    privateRead = .ready
   }
 
   /// The tools a new agent can be given from the start.
@@ -323,7 +338,7 @@ extension AdminAgentForm {
   /// What stopped the models from being offered, when that leaves nothing to choose.
   var modelRefusal: String? {
     if modelOnly, funding == .null { return adminText("settingsConnections.funding.failed") }
-    return options.isEmpty ? modelProblem : nil
+    return !privateCreate && options.isEmpty ? modelProblem : nil
   }
 }
 

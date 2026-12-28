@@ -178,6 +178,7 @@
     "modelsUnconfigured": "AI models are not set up on this Nessie yet. An administrator connects them.",
     "modelsUnreachable": "The AI models could not be reached. Try again in a moment.",
     "modelsUnreadable": "The AI models could not be read. Try again in a moment.",
+    "privateModelsLoadFailed": "Could not load your personal models.",
     "saveFailed": "The changes could not be saved."
   },
   "header": {

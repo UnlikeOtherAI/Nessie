@@ -39,7 +39,7 @@ struct AdminAgentNew: View {
       async let catalog: Void = form.loadTools()
       _ = await (models, catalog)
     }
-    .task(id: form.draft.shared) { await form.loadOwned() }
+    .task(id: form.draft.shared ? nil : form.privateModelRetry) { await form.loadOwned() }
     .nessieSheet(adminText("agentSetup.advancedForm.tools"), isPresented: $tools, size: .large) { toolSheet }
   }
 

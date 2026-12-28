@@ -26,6 +26,7 @@ import {
 const params = new URLSearchParams(location.search)
 const levels = params.get('levels') ?? 'three'
 let refuseLevels = params.get('level-error') === 'once'
+let refusePrivateModels = params.get('private-error') === 'once'
 const superAdmin = params.get('super') !== '0'
 const staleGrant = { model: 'kimi-for-coding', provider: 'subscription/kimi', displayName: 'Kimi for Coding',
   providerDisplayName: 'Kimi for Coding', source: 'subscription' as const,
@@ -112,7 +113,13 @@ const get = async (path: string): Promise<unknown> => {
           localInferenceBindingId: savedComputer }
         return params.has('offline') ? [laptop] : [laptop, desktop]
       }
-      if (url.searchParams.get('scope') === 'private_create') return params.get('personal') ? [personalModel] : []
+      if (url.searchParams.get('scope') === 'private_create') {
+        if (refusePrivateModels) {
+          refusePrivateModels = false
+          throw new Error('Fixture private catalogue unavailable')
+        }
+        return params.get('personal') ? [personalModel] : []
+      }
       if (url.searchParams.has('agentId') && params.get('personal')) return [personalModel]
       if (params.get('catalogue') === 'unavailable') throw new Error('The ordinary model catalogue is unavailable.')
       return [...modelOptions(), ...(state.funding.current ? [state.funding.current] : [])]

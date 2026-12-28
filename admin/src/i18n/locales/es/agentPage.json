@@ -178,6 +178,7 @@
     "modelsUnconfigured": "Los modelos de IA aún no están configurados en esta instancia de Nessie. Un administrador debe conectarlos.",
     "modelsUnreachable": "No se pudo alcanzar los modelos de IA. Inténtalo de nuevo en un momento.",
     "modelsUnreadable": "Los modelos de IA no se pudieron leer. Inténtalo de nuevo en un momento.",
+    "privateModelsLoadFailed": "No se pudieron cargar tus modelos personales.",
     "saveFailed": "No se pudieron guardar los cambios."
   },
   "header": {

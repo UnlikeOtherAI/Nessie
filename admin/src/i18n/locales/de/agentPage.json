@@ -178,6 +178,7 @@
     "modelsUnconfigured": "Auf diesem Nessie sind noch keine KI-Modelle eingerichtet. Ein Administrator verbindet sie.",
     "modelsUnreachable": "Die KI-Modelle konnten nicht erreicht werden. Versuchen Sie es gleich noch einmal.",
     "modelsUnreadable": "Die KI-Modelle konnten nicht gelesen werden. Versuchen Sie es gleich noch einmal.",
+    "privateModelsLoadFailed": "Ihre persönlichen Modelle konnten nicht geladen werden.",
     "saveFailed": "Die Änderungen konnten nicht gespeichert werden."
   },
   "header": {

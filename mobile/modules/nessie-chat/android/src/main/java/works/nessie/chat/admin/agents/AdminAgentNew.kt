@@ -43,7 +43,7 @@ internal fun AdminAgentNew(session: AdminSession) {
             launch { form.loadTools() }
         }
     }
-    LaunchedEffect(form, form.draft.shared) { form.loadOwned() }
+    LaunchedEffect(form, form.draft.shared, form.privateModelRetry) { form.loadOwned() }
 
     fun choose(next: NewAgentMode) {
         if (next == mode) return

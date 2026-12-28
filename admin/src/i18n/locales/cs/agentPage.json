@@ -178,6 +178,7 @@
     "modelsUnconfigured": "Na tomto Nessie ještě nejsou nastaveny modely umělé inteligence. Připojí je správce.",
     "modelsUnreachable": "Modely AI se nepodařilo získat. Zkuste to znovu za chvíli.",
     "modelsUnreadable": "Modely AI nebylo možné přečíst. Zkuste to znovu za chvíli.",
+    "privateModelsLoadFailed": "Vaše osobní modely se nepodařilo načíst.",
     "saveFailed": "Změny se nepodařilo uložit."
   },
   "header": {
