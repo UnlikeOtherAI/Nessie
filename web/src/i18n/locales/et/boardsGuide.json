@@ -94,7 +94,8 @@
       "Vali <strong>Loo ülesanne</strong>. Pilet ilmub tahvli esimesse veergu. Ava pilet, et täita kohandatud väljad või viia pilet teise veergu."
     ],
     "after": [
-      "Kui sulged dialoogi enne pileti loomist, jääb sinu mustand järgmiseks korraks alles. Kui Nessie ei saa kinnitada, et pilet loodi, kontrolli enne uuesti proovimist tahvlit, et vältida duplikaati. Kui tahvel muutub, vali sildid, tüüp ja epic uuesti."
+      "Kui sulged dialoogi enne pileti loomist, jääb sinu mustand järgmiseks korraks alles. Kui Nessie ei saa kinnitada, et pilet loodi, kontrolli enne uuesti proovimist tahvlit, et vältida duplikaati. Kui tahvel muutub, vali sildid, tüüp ja epic uuesti.",
+      "Veebis salvestatakse pileti muudatused automaatselt. Kui mõni muudatus jääb salvestamata, vali enne pileti sulgemist <strong>Proovi uuesti</strong>, isegi kui teise välja salvestamine õnnestus."
     ]
   },
   "ticketNumbers": {

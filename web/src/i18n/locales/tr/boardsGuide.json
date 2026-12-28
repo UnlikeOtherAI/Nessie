@@ -94,7 +94,8 @@
       "<strong>Görev oluştur</strong>’u seçin. Görev panonun ilk sütununda görünür. Özel alanları doldurmak veya görevi başka bir sütuna taşımak için görevi açın."
     ],
     "after": [
-      "Görevi oluşturmadan iletişim kutusunu kapatırsanız, taslağınız bir sonraki sefer için saklanır. Nessie görevin oluşturulduğunu doğrulayamazsa aynı görevi iki kez oluşturmamak için yeniden denemeden önce panoyu kontrol edin. Pano değişirse etiketleri, türü ve epiği yeniden seçin."
+      "Görevi oluşturmadan iletişim kutusunu kapatırsanız, taslağınız bir sonraki sefer için saklanır. Nessie görevin oluşturulduğunu doğrulayamazsa aynı görevi iki kez oluşturmamak için yeniden denemeden önce panoyu kontrol edin. Pano değişirse etiketleri, türü ve epiği yeniden seçin.",
+      "Web’de görevde yaptığınız değişiklikler otomatik olarak kaydedilir. Bir değişiklik kaydedilmezse başka bir alan kaydedilmiş olsa bile görevi kapatmadan önce <strong>Yeniden dene</strong> seçeneğini seçin."
     ]
   },
   "ticketNumbers": {

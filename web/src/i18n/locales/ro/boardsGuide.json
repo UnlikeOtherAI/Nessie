@@ -94,7 +94,8 @@
       "Alegeți <strong>Creați sarcina</strong>. Tichetul apare în prima coloană a panoului. Deschideți tichetul pentru a completa câmpurile personalizate sau pentru a-l muta în altă coloană."
     ],
     "after": [
-      "Dacă închideți fereastra înainte să creați tichetul, ciorna dvs. este păstrată pentru data următoare. Dacă Nessie nu poate confirma crearea tichetului, verificați panoul înainte de a încerca din nou pentru a evita un duplicat. Dacă se schimbă panoul, alegeți din nou etichetele, tipul și epicul."
+      "Dacă închideți fereastra înainte să creați tichetul, ciorna dvs. este păstrată pentru data următoare. Dacă Nessie nu poate confirma crearea tichetului, verificați panoul înainte de a încerca din nou pentru a evita un duplicat. Dacă se schimbă panoul, alegeți din nou etichetele, tipul și epicul.",
+      "Pe web, modificările tichetului se salvează automat. Dacă o modificare nu se salvează, alegeți <strong>Încearcă din nou</strong> înainte de a închide tichetul, chiar dacă alt câmp a fost salvat."
     ]
   },
   "ticketNumbers": {

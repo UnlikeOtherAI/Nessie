@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { checkEditRecovery } from './edit-recovery.mjs'
 
 const admitDraftScope = (page) => page.evaluate(async () => {
   const { activateTeamContent } = await import('/src/lib/team-content-context.ts')
@@ -15,6 +16,7 @@ export const runDetailsProofs = async ({ browser, calls, open, routeBytes, settl
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 1100 }, hasTouch: width < 768 })
     await routeBytes(context)
+    await checkEditRecovery({ calls, context, open })
     {
       const page = await open(context, 'scenario=details&postFail=1')
       const dialog = page.getByRole('dialog', { name: 'Task details' })

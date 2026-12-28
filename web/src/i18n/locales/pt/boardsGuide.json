@@ -94,7 +94,8 @@
       "Escolha <strong>Criar tarefa</strong>. O ticket aparece na primeira coluna do quadro. Abra o ticket para preencher os campos personalizados ou movê-lo para outra coluna."
     ],
     "after": [
-      "Se fechar a janela antes de criar o ticket, o seu rascunho fica guardado para a próxima vez. Se o Nessie não conseguir confirmar a criação do ticket, verifique o quadro antes de tentar novamente para evitar duplicados. Se o quadro mudar, escolha novamente as etiquetas, o tipo e o épico."
+      "Se fechar a janela antes de criar o ticket, o seu rascunho fica guardado para a próxima vez. Se o Nessie não conseguir confirmar a criação do ticket, verifique o quadro antes de tentar novamente para evitar duplicados. Se o quadro mudar, escolha novamente as etiquetas, o tipo e o épico.",
+      "Na Web, as alterações ao ticket são guardadas automaticamente. Se uma alteração não for guardada, escolha <strong>Tentar novamente</strong> antes de fechar o ticket, mesmo que outro campo tenha sido guardado."
     ]
   },
   "ticketNumbers": {

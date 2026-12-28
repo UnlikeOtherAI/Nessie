@@ -94,7 +94,8 @@
       "Izvēlieties <strong>Izveidot uzdevumu</strong>. Uzdevums parādās dēļa pirmajā kolonnā. Atveriet uzdevumu, lai aizpildītu pielāgotos laukus vai pārvietotu uzdevumu uz citu kolonnu."
     ],
     "after": [
-      "Ja aizverat dialoglodziņu, pirms uzdevuma izveides, jūsu melnraksts tiek saglabāts nākamreiz. Ja Nessie nevar apstiprināt, vai uzdevums ir izveidots, pirms atkārtota mēģinājuma pārbaudiet dēli, lai neizveidotu dublikātu. Ja dēlis mainās, vēlreiz izvēlieties etiķetes, veidu un epiku."
+      "Ja aizverat dialoglodziņu, pirms uzdevuma izveides, jūsu melnraksts tiek saglabāts nākamreiz. Ja Nessie nevar apstiprināt, vai uzdevums ir izveidots, pirms atkārtota mēģinājuma pārbaudiet dēli, lai neizveidotu dublikātu. Ja dēlis mainās, vēlreiz izvēlieties etiķetes, veidu un epiku.",
+      "Tīmeklī uzdevuma izmaiņas tiek saglabātas automātiski. Ja izmaiņas neizdodas saglabāt, pirms uzdevuma aizvēršanas izvēlieties <strong>Mēģināt vēlreiz</strong>, pat ja cits lauks ir saglabāts."
     ]
   },
   "ticketNumbers": {

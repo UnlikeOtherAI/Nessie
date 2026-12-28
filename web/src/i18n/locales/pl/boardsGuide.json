@@ -94,7 +94,8 @@
       "Wybierz <strong>Utwórz zadanie</strong>. Zgłoszenie pojawi się w pierwszej kolumnie tablicy. Otwórz zgłoszenie, aby wypełnić pola niestandardowe lub przenieść je do innej kolumny."
     ],
     "after": [
-      "Jeśli zamkniesz okno przed utworzeniem zgłoszenia, szkic zostanie zachowany na następny raz. Jeśli Nessie nie może potwierdzić utworzenia zgłoszenia, sprawdź tablicę przed ponowną próbą, aby uniknąć duplikatu. Jeśli tablica się zmieni, ponownie wybierz etykiety, typ i epik."
+      "Jeśli zamkniesz okno przed utworzeniem zgłoszenia, szkic zostanie zachowany na następny raz. Jeśli Nessie nie może potwierdzić utworzenia zgłoszenia, sprawdź tablicę przed ponowną próbą, aby uniknąć duplikatu. Jeśli tablica się zmieni, ponownie wybierz etykiety, typ i epik.",
+      "W wersji internetowej zmiany w zgłoszeniu zapisują się automatycznie. Jeśli jakaś zmiana się nie zapisze, przed zamknięciem zgłoszenia wybierz <strong>Spróbuj ponownie</strong>, nawet jeśli inne pole zostało zapisane."
     ]
   },
   "ticketNumbers": {

@@ -9,7 +9,7 @@ import {
   useMoveTask,
   useUpdateTask,
 } from '../../../../facades/tasks/hooks'
-import { useAutosave } from '../../../../hooks/useAutosave'
+import { type AutosaveState, useAutosave } from '../../../../hooks/useAutosave'
 import type { SavedFields } from '../../../../hooks/usePatchQueue'
 import { taskAssignmentError } from './task-assignment-errors'
 import { taskAssignmentWasEdited, type PatchTaskDraft, type TaskDraft } from './task-dialog-draft'
@@ -90,7 +90,7 @@ export const useTaskDialogAutosave = ({ draft, patchDraft, task, taskColumnId }:
   const held = useRef<TaskDraft>(draft)
   const heldDelegated = useRef<boolean>(Boolean(task?.assigneeDelegated))
   const placedIn = useRef<string | null>(taskColumnId ?? null)
-  const failed = useRef<TaskFieldPatch | null>(null)
+  const [failed, setFailed] = useState<TaskFieldPatch | null>(null)
   const savingTicket = useRef<string | null>(null)
   const [fieldRefusal, setFieldRefusal] = useState<TaskHierarchyRefusal | null>(null)
   const [message, setMessage] = useState<string | null>(null)
@@ -98,16 +98,29 @@ export const useTaskDialogAutosave = ({ draft, patchDraft, task, taskColumnId }:
 
   const send = async (patch: TaskFieldPatch, saved: SavedFields<TaskFieldPatch>) => {
     const current = latest.current.task
-    if (!current) return
+    if (!current) return false
     savingTicket.current = current.id
+    // The queue tracks this request. Retry also owns fields refused in earlier
+    // requests, until a later edit to that same field lands or reverts it.
+    const acknowledge = (...fields: TaskFieldKey[]) => {
+      saved(...fields)
+      setFailed(previous => {
+        if (!previous || !fields.some(field => field in previous)) return previous
+        const remaining = { ...previous }
+        for (const field of fields) delete remaining[field]
+        return Object.keys(remaining).length ? remaining : null
+      })
+    }
     const { columnId, assignee, assigneeTouched, ...edits } = patch
     const update = updateOf(current.id, held.current, edits)
+    let sent = false
     if (update) {
       await updateTask(update)
+      sent = true
       held.current = landed(held.current, update)
       if (patch.due !== undefined) held.current = { ...held.current, due: patch.due }
     }
-    saved(...Object.keys(edits) as TaskFieldKey[])
+    acknowledge(...Object.keys(edits) as TaskFieldKey[])
     if (assignee !== undefined) {
       const next = {
         assigneeAgentId: assignee?.kind === 'agent' ? assignee.id : null,
@@ -120,30 +133,45 @@ export const useTaskDialogAutosave = ({ draft, patchDraft, task, taskColumnId }:
       }
       if (taskAssignmentWasEdited(acknowledged, assigneeTouched, next)) {
         await assignTask({ id: current.id, ...next })
+        sent = true
         held.current = { ...held.current, assignee }
         heldDelegated.current = false
       }
+      acknowledge('assignee', 'assigneeTouched')
     }
-    saved('assignee', 'assigneeTouched')
     if (columnId && columnId !== placedIn.current) {
       await moveTask({ columnId, id: current.id })
+      sent = true
       placedIn.current = columnId
       held.current = { ...held.current, columnId }
     }
+    if (columnId !== undefined) acknowledge('columnId')
+    return sent
   }
 
   const autosave = useAutosave<TaskFieldPatch>(send, (patch, error) => {
     if (savingTicket.current !== latest.current.task?.id) return
     const fields = Object.keys(patch) as TaskFieldKey[]
-    failed.current = patch
     const refusal = taskHierarchyRefusal(error, t)
-    if (refusal?.field === 'typeId' || refusal?.field === 'parentTaskId') setFieldRefusal(refusal)
-    setMessage(refusal?.field === 'typeId' || refusal?.field === 'parentTaskId' ? null
-      : refusal?.message
+    if (refusal?.field === 'typeId' || refusal?.field === 'parentTaskId') {
+      setFieldRefusal(refusal)
+      // The hierarchy choice needs correcting on its field. Keep other
+      // unsaved edits from this batch available separately on the save line.
+      setFailed(previous => {
+        const remaining = { ...previous, ...patch }
+        delete remaining.typeId
+        delete remaining.parentTaskId
+        return Object.keys(remaining).length ? remaining : null
+      })
+      setMessage(null)
+    } else {
+      setFailed(previous => ({ ...previous, ...patch }))
+      setMessage(refusal?.message
         ?? (error instanceof ApiClientError && error.code === 'SOURCE_MANAGED_COLUMN_REQUIRED'
           ? t('linearBoards.moveHelp') : null)
         ?? taskAssignmentError(error, t)
         ?? formErrorMessage(error, t('taskDialog.unknownError')))
+    }
     const back: Partial<TaskDraft> = {}
     for (const field of fields) {
       if (field === 'assigneeTouched' || TYPED.includes(field)) continue
@@ -155,7 +183,7 @@ export const useTaskDialogAutosave = ({ draft, patchDraft, task, taskColumnId }:
 
   const commit = (patch: TaskFieldPatch) => {
     if (!latest.current.task) return
-    setFieldRefusal(null)
+    if ('typeId' in patch || 'parentTaskId' in patch) setFieldRefusal(null)
     const next = { ...patch }
     if (next.title !== undefined) {
       const empty = !next.title.trim()
@@ -165,7 +193,16 @@ export const useTaskDialogAutosave = ({ draft, patchDraft, task, taskColumnId }:
     if (Object.keys(next).length > 0) save(next)
   }
 
-  const commitTitle = () => commit({ title: latest.current.draft.title })
+  const commitTitle = () => {
+    const title = latest.current.draft.title
+    // A blur of the unchanged title should never replace Retry with Saving…
+    // or intercept a click on it. A queued edit can still need undoing.
+    if (autosave.state !== 'saving' && title.trim() === held.current.title && failed?.title === undefined) {
+      setTitleHeld(false)
+      return
+    }
+    commit({ title })
+  }
 
   /** A choice: drawn at once and saved now. Custom fields may be typed, so they wait for a rest. */
   const change: PatchTaskDraft = (patch) => {
@@ -195,15 +232,15 @@ export const useTaskDialogAutosave = ({ draft, patchDraft, task, taskColumnId }:
     heldDelegated.current = Boolean(latest.current.task?.assigneeDelegated)
     placedIn.current = column
     savingTicket.current = null
-    failed.current = null
+    setFailed(null)
     setFieldRefusal(null)
     setMessage(null)
     setTitleHeld(false)
   }, [])
 
   const retry = () => {
-    if (!failed.current) return
-    const patch = { ...failed.current }
+    if (!failed) return
+    const patch = { ...failed }
     // Choices were rolled back on refusal. Retry the choice the person made,
     // and keep any edits they have since made in text fields.
     for (const field of TYPED) {
@@ -213,6 +250,9 @@ export const useTaskDialogAutosave = ({ draft, patchDraft, task, taskColumnId }:
     commit(patch)
   }
 
+  // Field-specific refusals are already explained next to Type or Epic.
+  const state: AutosaveState = autosave.state === 'saving' ? 'saving' : failed ? 'failed'
+    : fieldRefusal || autosave.state === 'failed' ? 'idle' : autosave.state
   return {
     change,
     commitTitle,
@@ -220,9 +260,7 @@ export const useTaskDialogAutosave = ({ draft, patchDraft, task, taskColumnId }:
     finish,
     flush,
     reset,
-    // A refusal said on its field (Type, Epic) is not said again on the line.
-    status: { error: message, onRetry: retry,
-      state: fieldRefusal || (autosave.state === 'failed' && !failed.current) ? 'idle' as const : autosave.state },
+    status: { error: message, onRetry: retry, state },
     titleHeld,
     type,
   }

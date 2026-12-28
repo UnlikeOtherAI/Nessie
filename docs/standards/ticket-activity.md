@@ -5,6 +5,14 @@
 
 Every write is **one function in `@nessie/team-admin`** (`task-access.ts`, `task-labels.ts`, `task-comments.ts`, `task-attachments.ts`, `task-activity-realtime.ts`). REST (`api/src/routes/task-activity-gate.ts` → `sendTaskActivityError`), MCP, and worker builtins build a `TaskActor` and call it; none decides refusals alone.
 
+## Editing a ticket on the web
+
+The save line covers every outstanding edit. Blurring an unchanged title sends
+nothing. Saving another field leaves Retry available for the failed edit. A
+successful update, assignment or move clears only the fields it accepted.
+Retry uses the current text and skips changes that already succeeded.
+The task dialog's `edit-recovery.mjs` checks this at desktop and phone widths.
+
 ## Saved custom fields
 
 Retiring a choice leaves its label readable on tickets that already carry it. The single-choice field keeps the current value until it is cleared or replaced. A retired choice cannot be picked again. The web dialog covers both changes in `epics.html?scenario=retired-choice`.

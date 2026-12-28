@@ -94,7 +94,8 @@
       "Válassza a <strong>Feladat létrehozása</strong> lehetőséget. A jegy a tábla első oszlopában jelenik meg. Nyissa meg a jegyet, ha ki szeretné tölteni az egyéni mezőket, vagy át szeretné helyezni a jegyet egy másik oszlopba."
     ],
     "after": [
-      "Ha a jegy létrehozása előtt bezárja a párbeszédablakot, a piszkozata megmarad a következő alkalomra. Ha a Nessie nem tudja megerősíteni a jegy létrehozását, újabb próbálkozás előtt ellenőrizd a táblát, nehogy kétszer hozd létre a jegyet. Ha megváltozik a tábla, válassza ki újra a címkéket, a típust és az epicet."
+      "Ha a jegy létrehozása előtt bezárja a párbeszédablakot, a piszkozata megmarad a következő alkalomra. Ha a Nessie nem tudja megerősíteni a jegy létrehozását, újabb próbálkozás előtt ellenőrizd a táblát, nehogy kétszer hozd létre a jegyet. Ha megváltozik a tábla, válassza ki újra a címkéket, a típust és az epicet.",
+      "A weben a jegy módosításai automatikusan mentődnek. Ha egy módosítás mentése nem sikerül, a jegy bezárása előtt válassza az <strong>Újra</strong> lehetőséget, akkor is, ha egy másik mezőt sikerült menteni."
     ]
   },
   "ticketNumbers": {
