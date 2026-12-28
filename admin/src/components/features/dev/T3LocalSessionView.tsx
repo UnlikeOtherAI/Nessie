@@ -181,7 +181,7 @@ const T3LocalSessionViewInner = ({
   })
 
   const data = query.data
-  const live = query.isSuccess && query.isFetchedAfterMount && !query.isPaused
+  const live = query.isSuccess && query.isFetchedAfterMount && !query.isPaused && !data?.bridgeError
   const activeRunId = useMemo(() => {
     const runs = data?.runs ?? []
     for (let i = runs.length - 1; i >= 0; i--) {
@@ -386,14 +386,14 @@ const T3LocalSessionViewInner = ({
       loadingEarlier={loadingEarlier}
       historyError={historyError}
       onLoadEarlier={hasMoreHistory ? () => { void loadHistoryPage() } : undefined}
-      onLoadItem={data?.bridgeReady ? loadItem : undefined}
-      onLoadWork={data?.bridgeReady ? loadHistoryPage : undefined}
+      onLoadItem={live && data?.bridgeReady ? loadItem : undefined}
+      onLoadWork={live && data?.bridgeReady ? loadHistoryPage : undefined}
       onRespond={canControl ? async payload => { await respond.mutateAsync(payload) } : undefined}
       responding={respond.isPending}
-      activeRunId={activeRunId}
+      activeRunId={live ? activeRunId : null}
       interrupting={interrupt.isPending}
       onInterrupt={canControl ? () => interrupt.mutate() : undefined}
-      bridgeReady={Boolean(data?.bridgeReady)}
+      bridgeReady={live && Boolean(data?.bridgeReady)}
       bridgeError={query.isError ? dev('detail.historyFailed') : data?.bridgeError ?? null}
       onInspect={live && data?.bridgeReady ? inspect : undefined}
       providers={data?.providers ?? []}

@@ -4,8 +4,9 @@ import {
   type AuthorizedActionContext, type PaginationParams, type NativeSessionSource,
 } from '@nessie/schemas'
 import { sessionAccessWhere, sessionSummary, sessionSummarySelect } from './executor-session-access.js'
+import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 
-type SessionPageQuery = PaginationParams & { includeTotal?: boolean; sessionIds?: string[] }
+type SessionPageQuery = PaginationParams & { includeTotal?: boolean; sessionIds?: string[]; preceding?: number }
 
 const sessionPage = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, access: Prisma.ExecutorHostSessionWhereInput,
@@ -35,10 +36,18 @@ const sessionPage = async (
     select: { ...sessionSummarySelect, executorId: true,
       executor: { select: { label: true, pairingOwnerUserId: true } } },
   })
-  const [total, rows] = query.includeTotal !== false
-    ? await prisma.$transaction([prisma.executorHostSession.count({ where }), read],
+  // reportedAt moves on sync. Verify the keyset boundary in the same snapshot
+  // as the continuation so a newly promoted row cannot silently disappear.
+  const checkBoundary = hasCursor && query.preceding !== undefined
+  const countWhere = checkBoundary ? { AND: [where, { NOT: boundary }] } : where
+  const [count, rows] = query.includeTotal !== false || checkBoundary
+    ? await prisma.$transaction([prisma.executorHostSession.count({ where: countWhere }), read],
       { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
     : [undefined, await read] as const
+  if (checkBoundary && count !== query.preceding) {
+    throw new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_INVALID, 'The session list changed. Refresh to continue.')
+  }
+  const total = query.includeTotal !== false ? count : undefined
   const page = buildPage({ rows: rows.map((row) => ({ ...row,
     createdAt: row.reportedAt, id: `${row.executorId}:${row.sessionId}`,
   })), total, limit, direction: query.direction, hasCursor })
@@ -58,10 +67,12 @@ export const listExecutorHostSessions = async (
 /** One catalogue request, one live grant. A continuation always starts a new request. */
 export const catalogSessionPages = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, executorId: string | undefined,
-  sources: readonly { source: NativeSessionSource; cursor?: string }[], limit: number,
+  sources: readonly { source: NativeSessionSource; cursor?: string; preceding?: number }[], limit: number,
 ) => {
+  if (!sources.length) return []
   const access = await sessionAccessWhere(prisma, actor)
-  return Promise.all(sources.map(async ({ source, cursor }) => ({
-    source, page: await sessionPage(prisma, actor, access, executorId, { limit, cursor, includeTotal: false }, source),
+  return Promise.all(sources.map(async ({ source, cursor, preceding }) => ({
+    source, preceding: cursor ? preceding : 0,
+    page: await sessionPage(prisma, actor, access, executorId, { limit, cursor, preceding, includeTotal: false }, source),
   })))
 }

@@ -75,6 +75,15 @@ try {
     // Send / steer message via enabled composer
     const composer = page.locator('textarea').first()
     assert.equal(await composer.getAttribute('placeholder'), 'Steer this run…')
+    await composer.fill('Check the build after this turn')
+    const queue = page.getByRole('button', { name: 'Queue', exact: true })
+    await queue.waitFor()
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+    await page.screenshot({ path: resolve(output, `queue-${width}.png`) })
+    await queue.click()
+    await page.locator('[data-queued="Check the build after this turn"]').waitFor({ state: 'attached' })
+    assert.equal(await composer.inputValue(), '')
+    assert.equal(await composer.getAttribute('placeholder'), 'Steer this run…')
     await composer.fill('Ship the verified local bridge')
     await page.getByRole('button', { name: 'Send', exact: true }).click()
     await page.getByText('Ship the verified local bridge', { exact: true }).waitFor()
@@ -82,6 +91,9 @@ try {
     // Stop active run
     await page.getByRole('button', { name: 'Stop', exact: true }).click()
     assert.equal(await page.getByRole('button', { name: 'Stop', exact: true }).count(), 0)
+    await composer.fill('Start a new turn')
+    assert.equal(await queue.count(), 0)
+    await composer.clear()
 
     await page.getByRole('button', { name: 'Branches & Pull Requests', exact: true }).click()
     await page.getByRole('button', { name: 'Load diff', exact: true }).click()

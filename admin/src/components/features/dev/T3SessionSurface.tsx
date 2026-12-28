@@ -219,6 +219,10 @@ export const T3SessionSurface = ({
         </div>
       ) : null}
 
+      {bridgeError && (items.length > 0 || messages.length > 0) ? (
+        <div role="status" className="shrink-0 px-4 py-2 text-sm text-[color:var(--tx2)]">{bridgeError}</div>
+      ) : null}
+
       <T3SessionTimeline
         key={threadId}
         items={items}

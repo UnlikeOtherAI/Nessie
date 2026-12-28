@@ -91,7 +91,8 @@ async function readCatalog(deps: T3CodingSessionToolGatewayServices, actor: Auth
       method: query.view === 'archive' ? 'orchestration.getArchivedShellSnapshot'
         : query.view === 'family' ? 'orchestration.getThreadFamily'
         : cursor ? 'orchestration.getOlderSettledThreads' : 'orchestration.shellSnapshot',
-      input: query.view === 'family' ? { threadId: query.threadId } : cursor ? { before: cursor.before, limit: 50 } : {} }
+      input: query.view === 'family' ? { threadId: query.threadId }
+        : cursor?.before ? { before: cursor.before, limit: 50 } : {} }
     const reader = await openT3CatalogReader(deps, actor, operation, signal, entrypoint)
     try {
       const initial = reader.origin.source.admissions[0]!

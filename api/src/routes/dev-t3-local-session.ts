@@ -319,7 +319,10 @@ export function registerDevT3LocalSessionRoutes(app: FastifyInstance, deps: Rout
       return createApiResponse({ delivered: true, notifiedAgents, steeredAt: new Date().toISOString() })
     }
 
-    if (!authorized?.link.threadId || !authorized.env?.instanceId) {
+    // The linked transport has no queue or run-targeted dispatch. Never turn a
+    // local follow-up into an immediate message when the bridge goes away.
+    if (body.mode === 'queue' || body.mode === 'steer' || body.targetRunId
+      || !authorized?.link.threadId || !authorized.env?.instanceId) {
       return sendApiError(
         reply, 503, 'BRIDGE_UNAVAILABLE',
         'Update or start Nessie Computer on this machine to interact with this local T3 session.',

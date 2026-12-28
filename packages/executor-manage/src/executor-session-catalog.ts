@@ -21,12 +21,13 @@ const readCursor = (
   if (!query.cursor || query.pageSource !== source) return undefined
   try {
     const value: unknown = JSON.parse(Buffer.from(query.cursor, 'base64url').toString('utf8'))
-    if (Array.isArray(value) && value.length === 2 && typeof value[1] === 'string'
+    if (Array.isArray(value) && (value.length === 2 || (value.length === 3
+      && Number.isSafeInteger(value[2]) && value[2] > 0)) && typeof value[1] === 'string'
       && JSON.stringify(value[0]) === JSON.stringify(cursorScope(actor, query, source))) {
       const boundary = decodeKeysetCursor(value[1])
       const ids = boundary?.id.split(':') ?? []
       if (ids.length === 2 && ids.every(id => NativeSessionCatalogRowSchema.shape.executorId.safeParse(id).success)) {
-        return value[1]
+        return { cursor: value[1], preceding: value[2] as number | undefined }
       }
     }
   } catch { /* Invalid continuations fail closed, never restart page one silently. */ }
@@ -48,23 +49,23 @@ export const listExecutorSessionCatalog = async (
     : query.source === 'all' ? ['codex', 'claude', 'terminal'] : query.source === 't3' ? [] : [query.source]
   const [pages, directory] = await Promise.all([
     catalogSessionPages(prisma, actor, query.executorId, sources.map(source => ({
-      source, cursor: readCursor(actor, query, source),
+      source, ...readCursor(actor, query, source),
     })), query.limit),
     !query.pageSource && (query.source === 'all' || query.source === 't3')
-      ? listT3Environments(prisma, actor, publicOrigin) : undefined,
+      ? listT3Environments(prisma, actor, publicOrigin, new Date(), query.executorId) : undefined,
   ])
   const sections: ExecutorSessionCatalog['sections'] = []
   if (directory) {
     sections.push({ source: 't3', availability: 'directory', environments: directory.environments
-      .filter(row => !query.executorId || row.executorId === query.executorId)
       .map(({ executorId, environmentId, label, availability }) =>
         ({ executorId, environmentId, label, availability })) })
   }
-  for (const { source, page } of pages) {
+  for (const { source, page, preceding } of pages) {
+    const next: unknown[] = [cursorScope(actor, query, source), page.meta.nextCursor]
+    if (preceding !== undefined) next.push(preceding + page.data.length)
     sections.push({ source, availability: 'reported',
       rows: page.data.map(row => catalogRow.parse({ ...row, source })),
-      nextCursor: page.meta.nextCursor
-      ? Buffer.from(JSON.stringify([cursorScope(actor, query, source), page.meta.nextCursor])).toString('base64url') : null })
+      nextCursor: page.meta.nextCursor ? Buffer.from(JSON.stringify(next)).toString('base64url') : null })
   }
   return { sections }
 }

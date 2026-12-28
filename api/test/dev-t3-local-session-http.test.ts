@@ -243,6 +243,19 @@ dbTest('local T3 session bridge streams bounded history, paginates, loads items 
     )
     assert.equal(start.statusCode, 200, start.body)
 
+    const queued = await driveBridge(
+      app.inject({ url: base + '/send', method: 'POST',
+        payload: { mode: 'queue', message: 'Check the build next', clientActionId: 'queue-test' } }),
+      req => {
+        assert.equal(req.operation.kind, 'dispatch')
+        assert.equal(req.operation.command.type, 'message.dispatch')
+        assert.deepEqual(req.operation.command.dispatchMode, { type: 'queue_after_active' })
+        assert.equal(req.operation.command.commandId, 'nessie-queue-test')
+        return { sequence: 45 }
+      },
+    )
+    assert.equal(queued.statusCode, 200, queued.body)
+
     // 5. Respond to pending approval & interrupt active run.
     const respondRes = await driveBridge(
       app.inject({

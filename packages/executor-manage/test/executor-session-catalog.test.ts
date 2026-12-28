@@ -57,5 +57,14 @@ dbTest('native catalog pages before filtering, excludes T3 using either provider
       readCatalog(prisma, world.holderContext, input, 'https://nessie.example', { otherSessions: false })
     assert.deepEqual((await onlyT3(query)).sections, [first.sections[0]])
     assert.deepEqual((await onlyT3(continuation)).sections, [])
+    await prisma.executorHostSession.update({
+      where: { executorId_sessionId: { executorId: world.executorId, sessionId: ids[0]! } },
+      data: { reportedAt: new Date(1_790_000_100_000) },
+    })
+    await assert.rejects(listExecutorSessionCatalog(prisma, world.holderContext, continuation), /Refresh to continue/)
+    const restart = await listExecutorSessionCatalog(prisma, world.holderContext, query)
+    const updated = restart.sections[1]!
+    assert.ok(updated.availability === 'reported')
+    assert.equal(updated.rows[0]?.sessionId, ids[0])
   } finally { await world.cleanup(); await prisma.$disconnect() }
 })
