@@ -40,6 +40,7 @@
     "title": "Leggere e organizzare la posta",
     "items": [
       "Con due o più caselle, <strong>Tutte le caselle</strong> riunisce la posta, dalla più recente. Aprendo una conversazione, il messaggio più recente compare in cima.",
+      "Quando apri un’email, Nessie la contrassegna come letta. Se l’operazione non riesce, puoi comunque leggere il messaggio.",
       "La freccia di una casella mostra le cartelle: <strong>Posta in arrivo</strong>, <strong>Contrassegnati</strong>, <strong>Bozze</strong>, <strong>Inviati</strong>, <strong>Archivio</strong>, <strong>Spam</strong>, <strong>Cestino</strong> e le tue cartelle o etichette. I messaggi inviati senza risposta restano in Inviati finché qualcuno non risponde.",
       "Mostra <strong>Tutti</strong>, <strong>Non letti</strong>, <strong>Contrassegnati</strong> o <strong>File</strong>. Nella ricerca restringi con <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> o <code>since:2026-01-31</code>.",
       "Seleziona più conversazioni per segnarle come lette, contrassegnarle, archiviarle, spostarle o cestinarle insieme. Scegli una cartella ogni volta che sposti la posta. Se le cartelle non si caricano, riprova nella stessa finestra."

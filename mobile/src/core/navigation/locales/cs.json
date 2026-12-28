@@ -185,6 +185,13 @@
     "t3Sessions": "Relace T3",
     "untitled": "Relace bez názvu",
     "t3": {
+      "tools": "Práce a nástroje",
+      "search": "Hledat relace",
+      "computers": "Všechny počítače",
+      "projects": "Všechny projekty",
+      "noMatches": "Nenalezeny žádné odpovídající relace",
+      "showMore": "Zobrazit další",
+      "archived": "Archivované",
       "working": "Probíhá",
       "settled": "Uzavřeno",
       "snoozed": "Odložené",

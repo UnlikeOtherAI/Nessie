@@ -16,7 +16,6 @@ struct DevT3SessionDetailPage: View {
   @State private var busy = false
   @State private var revision = 0
   @State private var drawer = ""
-  @State private var groups: [ChatValue]?
   @State private var selection: Choice?
   @State private var sent: [ChatValue] = []
   @State private var historyAnchor = DevHistoryAnchor()
@@ -76,24 +75,28 @@ struct DevT3SessionDetailPage: View {
   }
 
   var body: some View {
-    VStack(spacing: 8) {
+    VStack(spacing: NessieSpace.s4) {
       if detail != .null {
         menu
-        if !drawer.isEmpty {
-          DevT3Drawer(api: api, detail: detail, path: path, machine: executorID, thread: threadID,
-                      kind: drawer, navigate: navigate).id(drawer).disabled(!currentRead)
-        }
         timeline
         if failed || !detail["bridgeError"].text.isEmpty { NessieNotice(emptyMessage) }
         if let errorKey { NessieNotice(devText(errorKey), tone: .danger) }
-        composer
       } else if failed {
         NessieNotice(devText("work.loadError"), tone: .danger)
         NessieButton(devText("monitor.retry")) { revision += 1 }
       } else { ProgressView(devText("detail.loading")) }
     }
-    .padding(.horizontal)
+    .padding(.horizontal, NessieSpace.s16)
     .navigationTitle(title)
+    .nessieBottomBar {
+      if detail != .null { composer }
+    }
+    .nessieSheet(drawer.isEmpty ? "" : devWord("t3Session.drawers", drawer), isPresented: Binding(
+      get: { !drawer.isEmpty && detail != .null }, set: { if !$0 { drawer = "" } }
+    )) {
+      DevT3Drawer(api: api, detail: detail, path: path, machine: executorID, thread: threadID,
+                  kind: drawer, navigate: { route in drawer = ""; navigate(route) }).id(drawer).disabled(!currentRead)
+    }
     .task(id: visible && phase == .active ? revision : -1) {
       guard visible, phase == .active else { return }
       if detail == .null, let saved = DevSnapshots.shared.cachedSync(api, path) {
@@ -111,6 +114,7 @@ struct DevT3SessionDetailPage: View {
           idleInterval = !failed && data == detail ? min(30, idleInterval * 2) : 8
           if data["environmentId"] != detail["environmentId"] {
             accessEpoch += 1
+            drawer = ""
             sent = []
             historyAnchor = DevHistoryAnchor()
           } else if data["historyGaps"].items.count > detail["historyGaps"].items.count {
@@ -160,27 +164,21 @@ struct DevT3SessionDetailPage: View {
   }
 
   private var menu: some View {
-    HStack {
-      Text(devDetails(
-        session["projectTitle"].text,
-        devText("t3Session.drawers.onMachine", ["machine": detail["machineLabel"].text]), standing)).font(.caption)
-      Spacer()
-      Menu(devText("t3Session.drawers.workspaceAndFiles")) {
-        ForEach(["terminal", "branches", "workspace"], id: \.self) { name in
-          Button {
-            drawer = drawer == name ? "" : name
-          } label: {
-            if drawer == name { Label(devWord("t3Session.drawers", name), systemImage: "checkmark") }
-            else { Text(devWord("t3Session.drawers", name)) }
-          }
-        }
+    HStack(spacing: NessieSpace.s0) {
+      Text(devDetails(session["projectTitle"].text, detail["machineLabel"].text, standing))
+        .nessieText(.footnote, .inkMuted).lineLimit(2)
+        .frame(maxWidth: .infinity, alignment: .leading)
+      Group {
+        NessieIconButton(.folder, label: devText("t3Session.drawers.workspace")) { drawer = "workspace" }
+        NessieIconButton(.merge, label: devText("t3Session.drawers.branches")) { drawer = "branches" }
+        NessieIconButton(.terminal, label: devText("t3Session.drawers.terminal")) { drawer = "terminal" }
       }.disabled(busy || !currentRead)
-      if session["canOrganize"].yes && !failed {
+      if session["canOrganize"].yes && currentRead {
         DevOrganizeMenu(
           api: api,
           subject: .thread(machine: executorID, row: session, computer: detail["machineLabel"].text, title: title),
-          groups: groups, navigate: navigate, moved: { revision += 1 },
-          label: { NessieIcon(.more).frame(minWidth: 44, minHeight: 44) })
+          navigate: navigate, moved: { revision += 1 },
+          label: { NessieIcon(.more).frame(minWidth: NessieSize.touchTarget, minHeight: NessieSize.touchTarget) })
       }
     }
   }
@@ -204,7 +202,7 @@ struct DevT3SessionDetailPage: View {
         ForEach(items, id: \.devItemKey) { row in
           let extra = detail["expandedItems"][row.devItemKey]
           let cursor = DevExpanded.workCursor(row, extra)
-          VStack(alignment: .leading, spacing: 12) {
+          VStack(alignment: .leading, spacing: NessieSpace.s12) {
             if !cursor.isEmpty {
               NessieButton(devText("detail.loadWork")) { expand(row, cursor: cursor) }.disabled(busy || !currentRead)
             }
@@ -237,36 +235,42 @@ struct DevT3SessionDetailPage: View {
   @ViewBuilder private var composer: some View {
     let agent = detail["launchingAgent"]["name"].text
     if !agent.isEmpty { DevNote(text: devText("t3Session.steering.managedBy", ["agent": agent])) }
-    HStack {
-      if draft.devDispatch != nil {
-        NessieButton(devText("newSession.retry"), size: .compact) { send() }
-          .disabled(!canSend || busy)
-      } else if let selected = current {
-        LeadingPicker(
-          title: devText("t3Session.chooseProvider"), value: selected,
-          options: choices.map { providerOption($0) }, onPick: { selection = $0 }
-        ).disabled(!canSend || busy)
-      }
-      if let run, canSend {
-        if detail["bridgeReady"].yes && draft.devDispatch == nil {
-          NessieButton(devText("t3Session.queue"), size: .compact) { send(queue: true) }
-            .disabled(busy || draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                      || draft.text.count > 32_000)
-        }
-        NessieButton(L("Stop"), size: .compact, destructive: true) {
+    if canSend {
+      let text = draft.text.trimmingCharacters(in: .whitespacesAndNewlines)
+      let sendable = !busy && !text.isEmpty && text.utf16.count <= 32_000
+      let stop = run.map { id in
+        NessieBarAction(.stop, label: L("Stop")) {
           perform("t3Session.errors.interruptFailed") {
-            let result = try await api.get(path + "/interrupt", "POST", ["runId": run])
+            let result = try await api.get(path + "/interrupt", "POST", ["runId": id])
             guard result["interrupted"].yes else { throw URLError(.badServerResponse) }
           }
-        }.disabled(busy)
+        }
       }
+      HStack(spacing: NessieSpace.s8) {
+        if run != nil && text.isEmpty { NessiePill(devText("t3Session.status.working"), tone: .info) }
+        if draft.devDispatch != nil {
+          NessieButton(devText("newSession.retry"), size: .compact) { send() }.disabled(!sendable)
+        } else if let selected = current {
+          LeadingPicker(
+            title: devText("t3Session.chooseProvider"), value: selected,
+            options: choices.map { providerOption($0) }, compact: true, onPick: { selection = $0 }
+          ).disabled(busy)
+        }
+        Spacer(minLength: NessieSpace.s0)
+        if let stop, !text.isEmpty {
+          if detail["bridgeReady"].yes && draft.devDispatch == nil {
+            NessieButton(devText("t3Session.queue"), size: .compact) { send(queue: true) }.disabled(!sendable)
+          }
+          NessieIconButton(stop.icon, label: stop.label, action: stop.action).disabled(busy)
+        }
+      }
+      NessieComposer(text: Binding(get: { draft.text }, set: { if !busy { draft.text = $0 } }),
+                     placeholder: placeholder, isBusy: busy,
+                     canSend: sendable && draft.devDispatch == nil,
+                     trailing: text.isEmpty ? stop : nil, onSend: { send() })
+    } else if !failed && detail["bridgeError"].text.isEmpty {
+      NessieNotice(placeholder)
     }
-    NessieComposer(text: Binding(get: { draft.text }, set: { if !busy { draft.text = $0 } }),
-                   placeholder: placeholder,
-                   isBusy: busy, canSend: canSend && !busy && draft.devDispatch == nil
-                     && !draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && draft.text.count <= 32_000) {
-      send()
-    }.disabled(!canSend)
   }
 
   private func withdraw() {
@@ -275,7 +279,6 @@ struct DevT3SessionDetailPage: View {
     sent = []
     drawer = ""
     selection = nil
-    groups = nil
     errorKey = nil
     historyAnchor = DevHistoryAnchor()
     failed = true
@@ -334,7 +337,7 @@ struct DevT3SessionDetailPage: View {
 
   private func send(queue: Bool = false) {
     let text = draft.text.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard canSend && !text.isEmpty && text.count <= 32_000 else { return }
+    guard canSend && !text.isEmpty && text.utf16.count <= 32_000 else { return }
     guard !queue || (detail["bridgeReady"].yes && run != nil) else { return }
     let epoch = accessEpoch
     let target = queue ? nil : run

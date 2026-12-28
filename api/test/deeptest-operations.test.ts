@@ -110,6 +110,8 @@ inWorld('a refused identity check closes security projects to a program, and not
   assert.equal((await call('get', { projectId })).code, undefined)
 
   await prisma.project.update({ where: { id: projectId }, data: { isSecurityProject: true } })
+  assert.equal((await call('get', { projectId })).code, 'SECURITY_PROJECT_NOT_FOUND', 'only its members hear it exists')
+  await prisma.projectMember.create({ data: { projectId, userId: w.user.id } })
   const refused = await call('get', { projectId })
   assert.deepEqual([refused.code, refused.retryable], ['SECURITY_IDENTITY_UNCONFIRMED', false])
   refuse(new UoaOrgRequestUnavailableError('[uoa] the org API is temporarily unavailable'))

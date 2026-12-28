@@ -185,6 +185,13 @@
     "t3Sessions": "Sesiones T3",
     "untitled": "Sesión sin título",
     "t3": {
+      "tools": "Trabajo y herramientas",
+      "search": "Buscar sesiones",
+      "computers": "Todos los equipos",
+      "projects": "Todos los proyectos",
+      "noMatches": "No hay sesiones que coincidan",
+      "showMore": "Mostrar más",
+      "archived": "Archivadas",
       "working": "En curso",
       "settled": "Terminadas",
       "snoozed": "Pospuestos",

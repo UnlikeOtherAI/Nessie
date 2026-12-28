@@ -53,13 +53,24 @@ type Config = {
   timer?: MenuTimer
 }
 
-type List = { data: unknown; read: boolean; failed: boolean; reading: boolean; again: boolean; revision: number
-  json: string; model: MenuColumn | null; refused: MenuRefusal | null; writing: boolean }
+type List = {
+  filters: Map<string, string>
+  data: unknown
+  read: boolean
+  failed: boolean
+  reading: boolean
+  again: boolean
+  revision: number
+  json: string
+  model: MenuColumn | null
+  refused: MenuRefusal | null
+  writing: boolean
+}
 
 const blank = (): List =>
   ({
-    data: undefined, read: false, failed: false, reading: false, again: false, revision: 0, json: '', model: null,
-    refused: null, writing: false,
+    filters: new Map(), data: undefined, read: false, failed: false, reading: false, again: false,
+    revision: 0, json: '', model: null, refused: null, writing: false,
   })
 
 /**
@@ -131,6 +142,22 @@ export class MenuController {
 
   /** A press in a list. False when the command is not one the core wrote. */
   press(root: MenuSlot, command: string, value = ''): boolean {
+    if (command.startsWith('filter:')) {
+      const list = this.lists.get(root)
+      const entry = list?.model?.entries.find(row => row.commands.some(item =>
+        item.id === command || item.items?.some(option => option.id === command)))
+      const control = entry?.commands.find(item => item.role === 'menu'
+        ? item.items?.some(option => option.id === command && !option.disabled)
+        : item.id === command)
+      if (!list || !control || control.disabled || !entry) return false
+      const key = control.id
+      const choice = control.role === 'search' ? value : control.role === 'more' ? entry.count
+        : command.slice(key.length + 1)
+      if (choice) list.filters.set(key, choice)
+      else list.filters.delete(key)
+      if (this.draw(root)) this.publish()
+      return true
+    }
     if (value === MOVE_UP || value === MOVE_DOWN) {
       this.move(root, command, value === MOVE_UP ? -1 : 1)
       return true
@@ -166,7 +193,7 @@ export class MenuController {
     const source = this.config.sources[root]
     const list = this.lists.get(root)
     if (!scene || !list || list.writing) return
-    const write = source.act?.(command, list.data, this.input(scene, source))
+    const write = source.act?.(command, list.data, this.input(scene, source, list))
     if (!write) return
     list.writing = true
     let refused: MenuRefusal | null
@@ -219,7 +246,7 @@ export class MenuController {
     }
     list.reading = true
     try {
-      list.data = await source.read(this.config.read, this.input(scene, source), list.data, {
+      list.data = await source.read(this.config.read, this.input(scene, source, list), list.data, {
         expanding: expanding && list.data !== undefined,
         publish: data => {
           if (this.lists.get(root) !== list) return
@@ -242,10 +269,11 @@ export class MenuController {
     if (this.visible.includes(root)) await this.read(root)
   }
 
-  private input(scene: MenuScene, source: MenuSource): MenuInput {
+  private input(scene: MenuScene, source: MenuSource, list: List): MenuInput {
     return {
       me: scene.session.me, copy: scene.copy, locale: scene.locale, besideList: scene.besideList,
       current: scene.besideList ? scene.current : null,
+      filters: list.filters,
       mailboxOrder: this.config.orders?.read(
         scene.session.me.user.id, scene.session.me.context.organizationId, scene.session.me.context.teamId),
       expanded: (group, startsOpen) => this.config.folds.expanded(source.id, group, startsOpen),
@@ -270,7 +298,7 @@ export class MenuController {
 
   private model(root: MenuSlot, list: List, scene: MenuScene): MenuColumn {
     const source = this.config.sources[root]
-    const column = source.draw(list.read ? list.data : undefined, this.input(scene, source))
+    const column = source.draw(list.read ? list.data : undefined, this.input(scene, source, list))
     if (list.refused) {
       const { title, body, address } = list.refused
       return { ...column, entries: [{

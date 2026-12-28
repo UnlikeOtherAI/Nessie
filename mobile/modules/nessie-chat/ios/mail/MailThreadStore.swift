@@ -147,7 +147,9 @@ final class MailThreadStore: ObservableObject {
     } catch {
       guard !Task.isCancelled, api.isActive else { return }
       let words = mailText("mail.markReadError")
-      readError = (error as? ChatFailure)?.code == "PROVIDER_FAILED" ? words : chatFormRefusal(error, fallback: words)
+      let failure = error as? ChatFailure
+      readError = failure?.code == "PROVIDER_FAILED" || failure?.status == 403
+        ? words : chatFormRefusal(error, fallback: words)
     }
   }
 

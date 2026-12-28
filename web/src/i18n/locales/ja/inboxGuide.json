@@ -40,6 +40,7 @@
     "title": "メールを読んで整理する",
     "items": [
       "メールボックスが2つ以上あると、<strong>すべての受信トレイ</strong>に新しい順でまとめて表示されます。会話を開くと最新のメールが一番上に表示されます。",
+      "メールを開くと、Nessie が既読にします。既読にできなかった場合でも、メールの内容は読めます。",
       "メールボックスの矢印でフォルダーが開きます:<strong>受信トレイ</strong>、<strong>フラグ付き</strong>、<strong>下書き</strong>、<strong>送信済み</strong>、<strong>アーカイブ</strong>、<strong>迷惑メール</strong>、<strong>ゴミ箱</strong>、独自のフォルダーやラベル。返信がない送信済みメールは、相手から返信が届くまで送信済みに残ります。",
       "<strong>すべて</strong>、<strong>未読</strong>、<strong>フラグ付き</strong>、<strong>ファイル</strong>を切り替えます。検索では <code>from:</code>、<code>to:</code>、<code>has:file</code>、<code>is:unread</code>、<code>since:2026-01-31</code> で絞り込めます。",
       "複数の会話を選ぶと、まとめて既読、フラグ、アーカイブ、移動、削除ができます。 メールを移動するたびに移動先のフォルダーを選びます。フォルダーが読み込まれない場合は、同じウィンドウで再試行してください。"

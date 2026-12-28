@@ -22,7 +22,14 @@ const browser = await chromium.launch({ executablePath: chromiumPath(), headless
 const flows = []
 const invoke = (page, operation, override) => page.evaluate(async ({ operation, override }) => {
   const bridge = window.sessionWebMcpFixture
-  const observation = await bridge.inspect()
+  // Switching sources can invalidate an inspection while React commits the
+  // new directory. Only repeat the observation, never the dispatched read.
+  let observation = await bridge.inspect()
+  const transitions = ['page_transition_pending', 'page_changed', 'stale_page', 'stale_capabilities']
+  for (let i = 0; i < 5 && observation.status === 'failed' && transitions.includes(observation.error); i++) {
+    await new Promise(resolve => requestAnimationFrame(resolve))
+    observation = await bridge.inspect()
+  }
   if (observation.status !== 'observed') return observation
   const tool = observation.value.capabilities.find(item => item.name === operation.name)
   if (!tool) return { state: 'not_registered' }
@@ -89,7 +96,8 @@ try {
     // Main and sidebar source state is route-backed; source change retires the registration.
     await chooseSessionSource(page, 'Codex')
     await page.locator('main [data-t3-environment]').waitFor({ state: 'detached' })
-    assert.equal((await invoke(page, first)).state, 'not_registered')
+    const switched = await invoke(page, first)
+    assert.equal(switched.state, 'not_registered', JSON.stringify(switched))
     await chooseSessionSource(page, 'T3')
     await page.locator('main [data-t3-environment] [data-t3-catalog-state="available"]').waitFor()
     assert.equal((await invoke(page, first)).state, 'available')
