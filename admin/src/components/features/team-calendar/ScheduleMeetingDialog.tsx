@@ -25,7 +25,7 @@ const MeetingSetup = ({ reason }: { reason: NonNullable<MeetingAccess['refusal']
   const openRoute = useOpenRoute()
   return (
     <div className="tcal-schedule-refusal" data-meeting-refusal={reason} role="alert">
-      <p>{reason === 'no_provider' ? t('yours.noProvider') : t(`schedule.refusal.${reason}`)}</p>
+      <p>{reason === 'no_provider' ? t('schedule.noProvider') : t(`schedule.refusal.${reason}`)}</p>
       {reason !== 'no_provider' ? (
         <button className="admin-button" onClick={() => void openRoute('/settings/accounts?tab=mail')} type="button">
           {t('schedule.openAccounts')}

@@ -90,7 +90,8 @@ dbTest('a meeting is one event on the organiser\'s own calendar, with the guests
       actionContext: { requestId: `team-meetings-${name}` },
     })
     let actor = actorFor('jana', team.id)
-    let canConnect = true
+    let google = true
+    let outlook = true
     const app = Fastify({ logger: false })
     registerTeamCalendarMeetingRoutes(app, {
       prisma,
@@ -98,7 +99,8 @@ dbTest('a meeting is one event on the organiser\'s own calendar, with the guests
       realtimeHub: { publishWs: async () => undefined },
       requireActorContext: () => actor,
       requireUserActor: () => true,
-    } as unknown as RouteDeps, { fetch: recordingFetch(calls, failing) as never, canConnectCalendar: () => canConnect })
+    } as unknown as RouteDeps, { fetch: recordingFetch(calls, failing) as never,
+      canConnectCalendar: provider => provider === 'google' ? google : outlook })
     const meeting = {
       title: 'Pipeline review', start: '2026-11-23T10:30:00.000Z', end: '2026-11-23T11:30:00.000Z',
       guests: ['petr@example.test', 'Karel@Acme.test', 'karel@acme.test', 'JANA@example.test'],
@@ -166,12 +168,24 @@ dbTest('a meeting is one event on the organiser\'s own calendar, with the guests
       // Nobody else's calendar stands in for a person who has none.
       actor = actorFor('tom', team.id)
       await access('not_connected')
-      canConnect = false
+      outlook = false
+      await access('not_connected')
+      google = false
       await access('no_provider')
       const none = await create(meeting)
       assert.equal(none.status, 409)
       assert.equal(none.body.error?.details?.reason, 'not_connected')
-      canConnect = true
+      google = true
+      const configured = process.env.NESSIE_GOOGLE_APPROVED_CAPABILITIES
+      process.env.NESSIE_GOOGLE_APPROVED_CAPABILITIES = 'gmail.read,calendar.read'
+      try {
+        await access('no_provider')
+        outlook = true
+        await access('not_connected')
+      } finally {
+        if (configured === undefined) delete process.env.NESSIE_GOOGLE_APPROVED_CAPABILITIES
+        else process.env.NESSIE_GOOGLE_APPROVED_CAPABILITIES = configured
+      }
       assert.equal(calls.length, 0, 'no provider is asked, and no other person\'s account is opened')
 
       // Write-only and read-only are independent.

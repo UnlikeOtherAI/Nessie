@@ -17,7 +17,7 @@ export const checkMeetingAccess = async ({ page, goto, en, dayKey, person }) => 
   const show = page.getByRole('button', { name: en.schedule.open, exact: true })
   const checkSetup = async () => {
     const unavailable = outcome === 'no_provider'
-    await dialog.getByText(unavailable ? en.yours.noProvider : en.schedule.refusal[outcome], { exact: true }).waitFor()
+    await dialog.getByText(unavailable ? en.schedule.noProvider : en.schedule.refusal[outcome], { exact: true }).waitFor()
     const accounts = dialog.getByRole('button', { name: en.schedule.openAccounts })
     if (unavailable) assert.equal(await accounts.count(), 0)
     else await accounts.waitFor()

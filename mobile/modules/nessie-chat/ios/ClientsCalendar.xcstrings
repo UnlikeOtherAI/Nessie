@@ -6211,6 +6211,58 @@
         }
       }
     },
+    "schedule.noProvider": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Žádná kalendářová služba tu není nastavená pro vytváření schůzek."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier ist kein Kalenderdienst zum Erstellen von Besprechungen eingerichtet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No calendar service is set up to create meetings here."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No calendar service is set up to create meetings here."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No calendar service is set up to create meetings here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquí no hay ningún servicio de calendario configurado para crear reuniones."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun service de calendrier n’est configuré ici pour créer des réunions."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui non è configurato alcun servizio di calendario per creare riunioni."
+          }
+        }
+      }
+    },
     "schedule.refusal.not_connected": {
       "localizations": {
         "cs": {
