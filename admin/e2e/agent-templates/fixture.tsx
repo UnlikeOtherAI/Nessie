@@ -389,7 +389,9 @@ const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Agent templates fixture root is missing.')
 const queryClient = holdSaves ? createAdminQueryClient() : new QueryClient()
 queryClient.setDefaultOptions({ queries: { retry: false } })
-if (params.get('cached') === '1') queryClient.setQueryData(agentTemplateKeys.detail('researcher'), detailOf('researcher'))
+if (params.get('cached') === '1') {
+  queryClient.setQueryData(agentTemplateKeys.detail('researcher'), detailOf('researcher'))
+}
 
 await initializeLocalization()
 document.documentElement.lang = i18n.language
