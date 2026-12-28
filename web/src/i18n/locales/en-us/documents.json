@@ -180,7 +180,7 @@
       "steps": [
         "Press <strong>Process rows</strong> to set up a batch job that works through the file. See <taskSets>batch jobs</taskSets>.",
         "Press <strong>Link progress spreadsheet</strong> and choose the spreadsheet where your agents record their research. Its first worksheet needs <strong>Source row</strong> and <strong>Research status</strong> columns, and it needs a saved version. You need permission to edit the file. On the web, if you switch spaces, choose a spreadsheet in the new space before linking it.",
-        "Press <strong>Refresh progress</strong> to read the latest saved version. The preview shows the status beside each row. Progress appears only on the worksheet you linked. On that worksheet, choose <strong>Link progress spreadsheet</strong> then <strong>Unlink progress</strong> to remove the link, even if the spreadsheet is unavailable. If the file has changed, reopen it and check the link before trying again."
+        "Press <strong>Refresh progress</strong> to read the latest saved version. The preview shows the status beside each row. Progress appears only on the worksheet you linked. On that worksheet, choose <strong>Link progress spreadsheet</strong> then <strong>Unlink progress</strong> to remove the link, even if the spreadsheet is unavailable. If the file has changed, reopen it and check the link before trying again. On the web, press Escape after an error to return to the worksheet."
       ],
       "items": [
         "<strong>Source row</strong> is the row number in the original Excel file, counting the header as row 1.",

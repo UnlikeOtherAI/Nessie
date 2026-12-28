@@ -180,7 +180,7 @@
       "steps": [
         "Prem <strong>Processa les files</strong> per configurar una tasca per lots que treballa el fitxer. Vegeu <taskSets>tasques per lots</taskSets>.",
         "Prem <strong>Enllaça el spreadsheet de progrés</strong> i tria el spreadsheet on els teus agents registren la seva recerca. El seu primer full necessita les columnes <strong>Fila d’origen</strong> i <strong>Estat de la recerca</strong>, i necessita una versió desada. Necessites permís per editar el fitxer. Al web, si canvies d’espai, tria un full de càlcul del nou espai abans d’enllaçar-lo.",
-        "Prem <strong>Actualitza el progrés</strong> per llegir l’última versió desada. La vista prèvia mostra l’estat al costat de cada fila. El progrés només es mostra al full que has enllaçat. En aquest full, tria <strong>Enllaça el spreadsheet de progrés</strong> i després <strong>Desvincula el progrés</strong> per eliminar l’enllaç, encara que el full de càlcul no estigui disponible. Si el fitxer ha canviat, torna’l a obrir i comprova l’enllaç abans de tornar-ho a provar."
+        "Prem <strong>Actualitza el progrés</strong> per llegir l’última versió desada. La vista prèvia mostra l’estat al costat de cada fila. El progrés només es mostra al full que has enllaçat. En aquest full, tria <strong>Enllaça el spreadsheet de progrés</strong> i després <strong>Desvincula el progrés</strong> per eliminar l’enllaç, encara que el full de càlcul no estigui disponible. Si el fitxer ha canviat, torna’l a obrir i comprova l’enllaç abans de tornar-ho a provar. Al web, si apareix un error, premeu Esc per tornar al full de càlcul."
       ],
       "items": [
         "<strong>Fila d’origen</strong> és el número de fila del fitxer d’Excel original, comptant la capçalera com a fila 1.",

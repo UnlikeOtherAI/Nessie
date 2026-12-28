@@ -255,8 +255,9 @@ uses this fixture at desktop and phone widths, plus the API's real-database
 version/authority and annotated-file tests; it is never a CI browser job.
 `scene=link-error` refuses one link save before a successful retry.
 `scene=unlink-error` refuses an unlink once and checks the same request on
-retry. `scene=link-conflict` returns 409 and checks that the original link
-remains visible after closing the dialog, with no second write.
+retry. `scene=link-conflict` returns 409. Check that the alert has keyboard
+focus, that Escape closes the dialog and that the original link remains
+visible with no second write. Escape during a pending save keeps it open.
 `scene=link-switch` opens a workbook linked in Sales. Switch to Operations
 and check that the old spreadsheet clears before selecting its replacement.
 The first save is refused. The selected spreadsheet remains until the space

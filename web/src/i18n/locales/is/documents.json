@@ -180,7 +180,7 @@
       "steps": [
         "Ýttu á <strong>Vinna úr línum</strong> til að setja upp hópverk sem vinnur í gegnum skrána. Sjá <taskSets>hópverk</taskSets>.",
         "Ýttu á <strong>Tengja framvindu spreadsheet</strong> og veldu spreadsheet þar sem umboðsmennirnir þínir skrá rannsóknir sínar. Fyrsta vinnublað þess þarf dálkana <strong>Upprunalína</strong> og <strong>Staða rannsóknar</strong>, og það þarf vistaða útgáfu. Þú þarft heimild til að breyta skránni. Ef þú skiptir um svæði á vefnum skaltu velja töflureikni á nýja svæðinu áður en þú tengir hann.",
-        "Ýttu á <strong>Endurnýja framvindu</strong> til að lesa nýjustu vistuðu útgáfuna. Forskoðunin sýnir stöðuna við hverja línu. Framvindan birtist aðeins á vinnublaðinu sem þú tengdir. Á því vinnublaði skaltu velja <strong>Tengja framvindu spreadsheet</strong> og síðan <strong>Aftengja framvindu</strong>. Þú getur fjarlægt tenginguna jafnvel þótt töflureiknisskjalið sé ekki tiltækt. Ef skráin hefur breyst skaltu opna hana aftur og athuga tenginguna áður en þú reynir aftur."
+        "Ýttu á <strong>Endurnýja framvindu</strong> til að lesa nýjustu vistuðu útgáfuna. Forskoðunin sýnir stöðuna við hverja línu. Framvindan birtist aðeins á vinnublaðinu sem þú tengdir. Á því vinnublaði skaltu velja <strong>Tengja framvindu spreadsheet</strong> og síðan <strong>Aftengja framvindu</strong>. Þú getur fjarlægt tenginguna jafnvel þótt töflureiknisskjalið sé ekki tiltækt. Ef skráin hefur breyst skaltu opna hana aftur og athuga tenginguna áður en þú reynir aftur. Ef villa kemur upp á vefnum skaltu ýta á Escape til að fara aftur á vinnublaðið."
       ],
       "items": [
         "<strong>Upprunalína</strong> er númer línunnar í upprunalegu Excel skránni, með hausnum sem línu 1.",

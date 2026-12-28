@@ -180,7 +180,7 @@
       "steps": [
         "Agħfas <strong>Ipproċessa ringieli</strong> biex tissettja batch job li jaħdem fuq il-fajl. Ara <taskSets>batch jobs</taskSets>.",
         "Agħfas <strong>Qabbad spreadsheet tal-progress</strong> u agħżel l-ispreadsheet fejn l-aġenti tiegħek jirrekordjaw ir-riċerka tagħhom. L-ewwel folja tiegħu teħtieġ il-kolonni <strong>Ringiela sors</strong> u <strong>Status tar-riċerka</strong>, u teħtieġ verżjoni miżmuma. Teħtieġ permess biex teditja l-fajl. Jekk tibdel l-ispazju fuq il-web, agħżel spreadsheet fl-ispazju l-ġdid qabel ma torbotha.",
-        "Agħfas <strong>Aġġorna l-progress</strong> biex taqra l-aħħar verżjoni miżmuma. Il-preview juri l-istatus ħdejn kull ringiela. Il-progress jidher biss fuq il-folja tax-xogħol li rbatt. F’dik il-folja tax-xogħol, agħżel <strong>Qabbad spreadsheet tal-progress</strong> u mbagħad <strong>Neħħi l-link tal-progress</strong>. Tista’ tneħħi l-link anki jekk l-ispreadsheet ma tkunx disponibbli. Jekk il-fajl inbidel, erġa’ iftuħu u ċċekkja l-link qabel terġa’ tipprova."
+        "Agħfas <strong>Aġġorna l-progress</strong> biex taqra l-aħħar verżjoni miżmuma. Il-preview juri l-istatus ħdejn kull ringiela. Il-progress jidher biss fuq il-folja tax-xogħol li rbatt. F’dik il-folja tax-xogħol, agħżel <strong>Qabbad spreadsheet tal-progress</strong> u mbagħad <strong>Neħħi l-link tal-progress</strong>. Tista’ tneħħi l-link anki jekk l-ispreadsheet ma tkunx disponibbli. Jekk il-fajl inbidel, erġa’ iftuħu u ċċekkja l-link qabel terġa’ tipprova. Fuq il-web, jekk jitfaċċa żball, agħfas Escape biex terġa’ lura għall-folja tax-xogħol."
       ],
       "items": [
         "<strong>Ringiela sors</strong> hija n-numru tar-ringiela fil-fajl Excel oriġinali, bl-intestatura bħala ringiela 1.",

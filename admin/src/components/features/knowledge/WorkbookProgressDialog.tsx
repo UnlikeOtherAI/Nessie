@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
@@ -36,6 +36,13 @@ export const WorkbookProgressDialog = ({ page, sheet, versionId, draftRevision, 
   const disabled = save.isPending || changed
   const failure = changed ? t('workbook.progressChanged')
     : unlinking ? t('workbook.progressUnlinkError') : t('workbook.progressSaveError')
+  const errorRef = useRef<HTMLParagraphElement>(null)
+  // Disabling the focused submit button can put focus on the page body.
+  // Keep the error and the next Escape inside the dialog, even on a 409
+  // where neither submit button becomes available again.
+  useLayoutEffect(() => {
+    if (save.error) errorRef.current?.focus()
+  }, [save.error])
   return <Dialog dismissDisabled={save.isPending} onClose={onClose} open size="md" title={t('workbook.linkProgress')}
     footer={<div className="flex flex-wrap justify-end gap-2">
       {linked ? <button className="admin-button admin-button-secondary" disabled={disabled}
@@ -55,6 +62,7 @@ export const WorkbookProgressDialog = ({ page, sheet, versionId, draftRevision, 
         setSelected(chosen ? { pageId: chosen.id, spaceId } : undefined)
       }}
       selectedId={selected?.pageId} selectedSpaceId={selected?.spaceId} />
-    {save.isError ? <p className="mt-3 text-sm text-[color:var(--danger-text)]" role="alert">{failure}</p> : null}
+    {save.isError ? <p className="mt-3 text-sm text-[color:var(--danger-text)]" ref={errorRef}
+      role="alert" tabIndex={-1}>{failure}</p> : null}
   </Dialog>
 }

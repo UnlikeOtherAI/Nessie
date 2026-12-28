@@ -37,9 +37,12 @@ export async function checkWorkbookProgress(page, origin) {
   await link.click()
   await page.waitForFunction(() => window.workbookFixture.writes.length === 1)
   assert.ok(await space.isDisabled() && await sheet.isDisabled())
+  await page.keyboard.press('Escape')
+  assert.ok(await dialog.isVisible())
   await page.evaluate(() => window.workbookFixture.release())
   const alert = dialog.getByRole('alert').filter({ hasText: 'Could not link progress.' })
   await alert.waitFor()
+  assert.ok(await alert.evaluate(element => element === document.activeElement))
   assert.equal(await sheet.inputValue(), replacement)
   const request = { sourceVersionId: '10000000-0000-4000-8000-000000000022', sourceDraftRevision: 0,
     expectedRevision: 1, sheet: 'outlets', progressPageId: replacement }
@@ -79,7 +82,9 @@ async function checkProgressFailures(page, origin) {
   await page.goto(`${base}&scene=link-conflict`)
   await openProgress(page)
   await unlink.click()
-  await dialog.getByRole('alert').filter({ hasText: 'This file changed. Reopen it' }).waitFor()
+  const conflict = dialog.getByRole('alert').filter({ hasText: 'This file changed. Reopen it' })
+  await conflict.waitFor()
+  assert.ok(await conflict.evaluate(element => element === document.activeElement))
   assert.ok(await unlink.isDisabled())
   assert.ok(await dialog.getByRole('button', { name: open, exact: true }).isDisabled())
   assert.ok(await dialog.getByRole('combobox', { name: 'Progress spreadsheet space', exact: true }).isDisabled())
