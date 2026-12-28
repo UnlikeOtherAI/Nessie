@@ -254,7 +254,14 @@ const exportViewJourney = async (page, width) => {
   const sorted = { format: 'xlsx', query: { ...query, order: [{ by: 'town', dir: 'desc' }] } }
   assert.deepEqual((await transfer(page)).exports, [sorted])
   await rows.click()
-  await page.getByText('The whole table', { exact: true }).click()
+  // ChoiceGroup's real radio covers the card, including its text.
+  const dialog = page.getByTestId('table-export')
+  const showing = dialog.getByRole('radio', { name: 'The rows showing (4,340)', exact: true })
+  const whole = dialog.getByRole('radio', { name: 'The whole table', exact: true })
+  await showing.waitFor()
+  assert.equal(await showing.isChecked(), true)
+  await whole.check()
+  assert.equal(await showing.isChecked(), false)
   await exportFile()
   assert.deepEqual((await transfer(page)).exports, [sorted, { format: 'xlsx' }])
   if (width === 390) return
