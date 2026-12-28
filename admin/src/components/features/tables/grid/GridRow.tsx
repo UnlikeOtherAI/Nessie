@@ -1,9 +1,9 @@
-import { memo } from 'react'
+import { memo, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TableRow } from '@nessie/schemas'
 import { SkeletonBlock } from '../../../primitives/Skeleton'
 import { formatCount } from '../present'
-import { CellEditor, type CellCommit } from './CellEditor'
+import { CellEditor, type CellCommit, type CellField } from './CellEditor'
 import { columnType, isNumericType, type GridColumn } from './column-types'
 import { GUTTER_WIDTH, stickyStyle } from './grid-geometry'
 import type { GridCell } from './grid-keys'
@@ -13,6 +13,7 @@ import { cellKey } from '../query/live/live-changes'
 
 /** What a row does with a press; one stable object for every row, so a row redraws only when its own cells change. */
 export type GridRowEvents = {
+  field: RefObject<CellField | null>
   pointerDown: (cell: GridCell, extend: boolean) => void
   doubleClick: (cell: GridCell) => void
   toggle: (cell: GridCell) => void
@@ -103,7 +104,7 @@ export const GridRow = memo(({
                 value={row.values[column.key]} yesNo={yesNo} />
             </div>
             {isEditing && editing ? (
-              <CellEditor column={column} error={editing.error} text={editing.text}
+              <CellEditor column={column} error={editing.error} field={events.field} text={editing.text}
                 key={`${row.id}:${column.id}`} label={column.name} onCancel={events.cancel} onCommit={events.commit}
                 onDraftChange={events.changeDraft} />
             ) : null}

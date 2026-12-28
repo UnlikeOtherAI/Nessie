@@ -1,5 +1,5 @@
 import '../table-sheet.css'
-import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { useEffect, useImperativeHandle, useMemo, useRef, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TableRow } from '@nessie/schemas'
 import { useViewport } from '../../../../hooks/useViewport'
@@ -8,6 +8,7 @@ import { Icon } from '../../../primitives/icons'
 import { tableRefusalMessage, useReorderColumns, useUpdateColumn } from '../api'
 import type { TableGridSlotProps } from '../page/slot-props'
 import { isTableFull } from '../page-state'
+import type { CellField } from './CellEditor'
 import { ColumnDialog, type ColumnDialogMode } from './ColumnDialog'
 import { reorderedIds } from './column-order'
 import { columnType, type GridColumn } from './column-types'
@@ -47,7 +48,7 @@ type TableGridProps = TableGridSlotProps & {
  * the spreadsheet widget. docs/plans/2026-11-17-team-databases/interface.md → "The grid"
  */
 export const TableGrid = ({
-  addRowHandled, addRowRequest, data, detail, live, locale, onExportRows, onImportRows, state, yesNo,
+  addRowHandled, addRowRequest, data, detail, finishEditRef, live, locale, onExportRows, onImportRows, state, yesNo,
 }: TableGridProps) => {
   const { t } = useTranslation('tablesGrid')
   const { pushToast } = useToasts()
@@ -101,6 +102,20 @@ export const TableGrid = ({
   }
   const controller = useGridController({ canEdit, columns, locale, reveal, rows, save: cells.save, writes, yesNo })
 
+  // The virtualizer can remove the input while its draft still belongs to
+  // the grid. A query action must finish that edit even without a blur.
+  const field = useRef<CellField>(null)
+  const finishEdit = () => {
+    const { editing } = controller
+    if (!editing) return true
+    const text = field.current?.value ?? editing.text
+    if (!editing.error && controller.commit({ text, drow: 0, dcol: 0 })) return true
+    reveal(editing.cell)
+    field.current?.focus({ preventScroll: true })
+    return false
+  }
+  useImperativeHandle(finishEditRef, () => finishEdit)
+
   // Once the authoritative read places a draft elsewhere, reveal that same
   // record once. Keystrokes and ordinary scrolling must not move the viewport.
   const previousEdit = useRef(controller.editing)
@@ -132,6 +147,7 @@ export const TableGrid = ({
   }, [columns, controller, editRowId, rows, scrollRef, virtualizer])
 
   const addRow = async () => {
+    if (!finishEdit()) return
     const row = await writes.addRow()
     if (!row) return
     data.addLocal(row)
@@ -140,15 +156,20 @@ export const TableGrid = ({
   useAddRowRequest(addRowRequest, () => void addRow(), addRowHandled)
   const flashing = useCellFlash(rows, live)
 
-  const latest = useRef({ controller, selection, rows })
-  latest.current = { controller, selection, rows }
+  const latest = useRef({ controller, finishEdit, selection, rows })
+  latest.current = { controller, finishEdit, selection, rows }
   const events = useMemo<GridRowEvents>(() => ({
+    field,
     pointerDown: (cell, extend) => {
+      if (!latest.current.finishEdit()) return
       scrollRef.current?.focus({ preventScroll: true })
       latest.current.controller.select(cell, extend)
     },
-    doubleClick: (cell) => latest.current.controller.startEdit(cell),
+    doubleClick: (cell) => {
+      if (latest.current.finishEdit()) latest.current.controller.startEdit(cell)
+    },
     toggle: (cell) => {
+      if (!latest.current.finishEdit()) return
       scrollRef.current?.focus({ preventScroll: true })
       latest.current.controller.select(cell, false)
       latest.current.controller.toggle(cell)
@@ -157,10 +178,9 @@ export const TableGrid = ({
       toggleRow(current, row.id, latest.current.rows.map((entry) => entry.id))),
     changeDraft: (text) => latest.current.controller.changeDraft(text),
     commit: (commit) => {
-      void latest.current.controller.commit(commit).then((closed) => {
-        // A key that saved hands the keyboard back to the grid; leaving the field by a click already moved it.
-        if (closed && (commit.drow !== 0 || commit.dcol !== 0)) scrollRef.current?.focus({ preventScroll: true })
-      })
+      const closed = latest.current.controller.commit(commit)
+      // A key that saved hands the keyboard back to the grid. A click already moved it.
+      if (closed && (commit.drow !== 0 || commit.dcol !== 0)) scrollRef.current?.focus({ preventScroll: true })
     },
     cancel: () => {
       latest.current.controller.cancel()

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep cell edits when changing table views",
+  "changes": [
+    "On the web, filtering or switching views now saves a cell even after you scroll it out of sight. If the value needs fixing, the table returns you to the cell."
+  ]
+}
