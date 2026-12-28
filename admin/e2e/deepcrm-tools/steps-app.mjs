@@ -17,7 +17,10 @@ const controls = (page) => page.getByTestId('deep-crm-team-controls')
 
 const openApp = async (browser, viewport, state, viewer, tab = 'about') => {
   const opened = await openScenario(browser, viewport, `scenario=app&state=${state}&viewer=${viewer}&tab=${tab}`)
-  await controls(opened.page).waitFor()
+  // The readiness response and the directory that supplies the team name arrive independently.
+  if (['ready', 'not_selected', 'not_synced'].includes(state)) {
+    await controls(opened.page).filter({ hasText: 'Sales' }).waitFor()
+  } else await controls(opened.page).waitFor()
   assert.equal(await controls(opened.page).getAttribute('data-state'), state.replace(/_(config|down)$/u, ''))
   return opened
 }
@@ -195,7 +198,7 @@ export const crmSettings = async (browser, viewport) => {
     assert.equal(await page.getByRole('textbox', { name: 'Phone attribute (optional)' }).count(), 0)
     if (state === 'ready') await shoot(page, 'crm-settings', viewport)
     await connection.click()
-    await controls(page).waitFor()
+    await controls(page).filter({ hasText: 'Sales' }).waitFor()
     assert.equal(await controls(page).getAttribute('data-state'), state)
     assert.match(await controls(page).locator('p').first().innerText(), EXPECTED[state].owner.line)
     assert.deepEqual(await buttons(page).allInnerTexts(), EXPECTED[state].owner.buttons)

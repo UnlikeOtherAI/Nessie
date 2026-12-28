@@ -301,7 +301,7 @@ export const accessNotSetUp = async (browser, viewport) => {
     const { close, page } = await openScenario(browser, viewport,
       'scenario=access&viewer=owner&teams=0&state=not_selected')
     const doorway = page.getByTestId('agent-access-deep-crm-doorway')
-    await doorway.waitFor()
+    await doorway.filter({ hasText: 'DeepCRM is not on for Sales.' }).waitFor()
     assert.equal(await deepCrmSection(page).count(), 0, 'no DeepCRM section')
     const link = doorway.getByRole('link', { name: 'Check DeepCRM connection', exact: true })
     assert.equal(await link.getAttribute('href'), '/admin/apps/deep-crm')
@@ -313,6 +313,7 @@ export const accessNotSetUp = async (browser, viewport) => {
     await team.waitFor()
     assert.equal(await team.getAttribute('data-state'), 'not_selected')
     await team.getByText('DeepCRM could not be linked to this team.', { exact: true }).waitFor()
+    await team.getByText('DeepCRM connects automatically through Sales’s UnlikeOtherAI identity.', { exact: false }).waitFor()
     const retry = team.getByRole('link', { name: 'Try linking again', exact: true })
     assert.equal(await retry.getAttribute('href'), '/comms/customers')
     assert.equal(await page.getByRole('radio', { name: /^Nessie records/ }).count(), 0)
@@ -326,7 +327,7 @@ export const accessNotSetUp = async (browser, viewport) => {
     const { close, page } = await openScenario(browser, viewport,
       'scenario=access&viewer=member&teams=0&state=not_selected')
     const doorway = page.getByTestId('agent-access-deep-crm-doorway')
-    await doorway.waitFor()
+    await doorway.filter({ hasText: 'DeepCRM is not on for Sales.' }).waitFor()
     assert.equal(await doorway.getByRole('link').count(), 0, 'a member is told who can, not given a link')
     assert.equal(await doorway.innerText(),
       'DeepCRM is not on for Sales. Ask a team owner or admin to check the connection.')

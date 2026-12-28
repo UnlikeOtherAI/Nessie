@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { createCommsPage } from '../comms/page.mjs'
 import { createClientsFinanceFixture } from './fixtures.mjs'
 
 /** The production router, denial doorway and editor with an explicit team-permission transport. */
 export async function accessJourney(browser, adminUrl) {
+  const { access } = JSON.parse(await readFile(new URL('../../src/i18n/locales/en-GB/finance.json', import.meta.url), 'utf8'))
   const userId = '148fe598-c0dd-4caa-85d9-57fa5f816e5a'
   for (const canDelegate of [false, true]) {
     const fixture = createClientsFinanceFixture()
@@ -40,15 +42,19 @@ export async function accessJourney(browser, adminUrl) {
       'The account denial must lead to Finance access')
       await page.waitForURL('**/admin/finance?section=access')
       const panel = page.getByRole('tabpanel')
-      await panel.getByText(/Ask a team administrator/).waitFor()
+      await panel.getByText(access.about, { exact: true }).waitFor()
       if (canDelegate) {
-        const person = panel.getByRole('combobox').first()
+        const person = panel.getByRole('combobox', { name: access.person, exact: true })
+        const cashRole = panel.getByRole('combobox', { name: access.role, exact: true })
         await person.selectOption(userId)
+        await cashRole.waitFor()
+        assert.equal(await panel.getByRole('combobox').count(), 2)
         for (const choice of ['reader', 'bookkeeper', '']) {
-          await panel.getByRole('combobox').nth(1).selectOption(choice)
-          await panel.getByRole('button', { name: 'Save role' }).click()
-          await panel.getByText('Role saved.', { exact: true }).waitFor()
-          await panel.getByRole('combobox').nth(1).waitFor()
+          await cashRole.selectOption(choice)
+          await panel.getByRole('button', { name: access.save, exact: true }).click()
+          await panel.getByText(access.saved, { exact: true }).waitFor()
+          await cashRole.waitFor()
+          assert.equal(await cashRole.inputValue(), choice)
         }
         assert.deepEqual(changes, ['reader', 'bookkeeper', null])
       } else {

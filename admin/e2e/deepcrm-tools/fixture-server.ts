@@ -12,7 +12,7 @@ import {
 
 import {
   AGENT, APPROVAL_CASES, OUTREACH_AGENT, ONDREJ, ORG, PA, PEOPLE, PROJECT, SALES, SALES_INSTANCE, SUPPORT,
-  SUPPORT_INSTANCE, VIEWERS, ago, approvalRecord, everythingHoldings, readinessFor, rowId, salesHoldings,
+  SUPPORT_INSTANCE, TEAM_DIRECTORY, VIEWERS, ago, approvalRecord, everythingHoldings, readinessFor, rowId, salesHoldings,
   supportHoldings, type Holdings, type Viewer,
 } from './fixture-data'
 import { THOUGHT_LOG_PATH, thoughtLog } from './fixture-thought'
@@ -267,11 +267,7 @@ const registryRows = () => teams[0]!.groups.flatMap((group) => group.rows).map((
   version: '1',
 }))
 
-/**
- * The About tab's groups for the session team (Sales): DeepCRM's groups with
- * their counts, no agent. Null until the team's tools have been read — not
- * this team's CRM, or chosen but never synced.
- */
+/** Sales' About tab has no groups until the team's tools have been read. */
 const toolGroups = () => {
   if (['not_selected', 'not_synced'].includes(store.readiness)) return { team: null }
   const sales = teams[0]!
@@ -384,7 +380,7 @@ const read = (rawPath: string): unknown => {
   }
   if (path === '/api/v1/integrations/mcp/tools') return registryRows()
   if (path === '/api/v1/integrations/mcp/tools/policy-targets') return [policyTarget(AGENT), policyTarget(PA)]
-  if (path === '/api/v1/identity/teams') return [{ id: SALES, name: 'Sales' }, { id: SUPPORT, name: 'Support' }]
+  if (path === '/api/v1/identity/teams') return TEAM_DIRECTORY
   if (path === '/api/v1/identity/users') return PEOPLE.map((person) => ({ displayName: person.name, id: person.id }))
   if (path === '/api/v1/agents') return [agentRecordFor(AGENT), agentRecordFor(OUTREACH_AGENT)]
   if (path.startsWith('/api/v1/agents/')) return agentRecordFor(path.split('/')[4] ?? '')
