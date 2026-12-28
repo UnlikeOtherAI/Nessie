@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
+import { UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError, type UoaDeepTestComplianceClient } from '@nessie/runtime'
 import { CODE_REVIEW_INPUTS, CommsContactAgentRequestSchema, type CodeReviewsAgentAnswer } from '@nessie/schemas'
 
 import type { McpToolContext } from '../src/mcp/tool-context.js'
@@ -91,6 +92,31 @@ inWorld('a program reads a review, ignores findings and makes tickets of the res
   assert.equal(after.path, `/projects/${projectId}/architecture`)
   assert.deepEqual([after.findings, after.liveWsPath], [undefined, undefined], 'an overview leaves out the list and the page’s own connection')
   await assert.rejects(call('findings_import', { projectId }, ['boards_read']), /boards_write/)
+})
+
+inWorld('a refused identity check closes security projects to a program, and nothing else', async (w, prisma) => {
+  await w.start()
+  const { id: projectId } = w.project
+  const call = programFor(w)
+  const refuse = (error: Error) => {
+    w.deps.uoaCompliance = { getOrgContract: async () => { throw error } } as unknown as UoaDeepTestComplianceClient
+  }
+  // What the Authenticator answers to a connection it does not take for this read.
+  refuse(new UoaOrgRequestRejectedError('[uoa] the org API refused the request (401)', 401))
+  const listed = await call('project_list', {})
+  assert.deepEqual((listed.ordinary as { id: string }[]).map(({ id }) => id), [projectId])
+  assert.deepEqual(listed.security, [])
+  assert.equal((listed.securityUnavailable as { code: string }).code, 'SECURITY_IDENTITY_UNCONFIRMED')
+  assert.equal((await call('get', { projectId })).code, undefined)
+
+  await prisma.project.update({ where: { id: projectId }, data: { isSecurityProject: true } })
+  const refused = await call('get', { projectId })
+  assert.deepEqual([refused.code, refused.retryable], ['SECURITY_IDENTITY_UNCONFIRMED', false])
+  refuse(new UoaOrgRequestUnavailableError('[uoa] the org API is temporarily unavailable'))
+  const silent = await call('finding_list', { projectId })
+  assert.deepEqual([silent.code, silent.retryable, silent.findings], ['SECURITY_IDENTITY_UNAVAILABLE', true, undefined])
+  refuse(new Error('a fault of ours'))
+  await assert.rejects(call('project_list', {}), /a fault of ours/)
 })
 
 inWorld('a program gets the code behind a finding as text, and the places of what does not fit', async (w) => {
