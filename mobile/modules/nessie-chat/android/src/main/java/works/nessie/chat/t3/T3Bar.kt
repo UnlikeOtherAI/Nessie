@@ -51,13 +51,13 @@ internal fun T3Bar(
     }
 }
 
-/** The same header over the list of sessions: the team where the list is a tab's root, Back everywhere else. */
+/** The same header over the list of sessions. */
 @Composable
-internal fun T3ListBar(title: String, root: Boolean, copy: PageCopy, choose: (String, String) -> Unit) {
+internal fun T3ListBar(title: String, lead: String, copy: PageCopy, choose: (String, String) -> Unit) {
     val ask = { what: String -> choose(what, "") }
-    val items = teamItems(copy, ask)
-    T3Bar(title, if (root) teamLeading(copy, ask) else NessieBarLeading.Back { ask("back") }, copy) {
-        T3MoreButton(listOf(if (root) items else items.take(1)), copy)
+    T3Bar(title, menuLeading(lead, copy, ask), copy) {
+        val more = menuOverflow(lead, copy, ask)
+        if (more.isNotEmpty()) T3MoreButton(listOf(more), copy)
     }
 }
 

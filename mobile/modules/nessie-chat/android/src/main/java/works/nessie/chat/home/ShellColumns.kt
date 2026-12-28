@@ -30,12 +30,12 @@ internal fun ShellColumn(
         Column(Modifier.fillMaxSize().background(NessieTheme.palette.surface)) {
             // Only a list that fills the screen brings a bar of its own.
             val title = palette["menuTitle"].orEmpty()
-            val root = palette["menuLeading"] != "back"
+            val lead = palette["menuLeading"].orEmpty()
             if (model.id == "dev-sessions") return@Column T3Surface {
-                if (title.isNotEmpty()) T3ListBar(title, root, copy, choose)
+                if (title.isNotEmpty()) T3ListBar(title, lead, copy, choose)
                 T3SessionList(entries, copy, Modifier.weight(1f), choose)
             }
-            if (title.isNotEmpty()) MenuBar(title, root, copy, choose)
+            if (title.isNotEmpty()) MenuBar(title, lead, copy, choose)
             LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
                 if (width != null && minimum != null && minimum < 40) item("resize") {
                     val label = copy("Resize sidebar")
@@ -54,14 +54,20 @@ internal fun ShellColumn(
     }
 }
 
-/** The team where the list is a tab's root, Back where another screen opened it. */
 @Composable
-private fun MenuBar(title: String, root: Boolean, copy: PageCopy, choose: (String, String) -> Unit) {
+private fun MenuBar(title: String, lead: String, copy: PageCopy, choose: (String, String) -> Unit) {
     val ask = { what: String -> choose(what, "") }
-    val items = teamItems(copy, ask)
-    PageTopBar(title,
-        leading = if (root) teamLeading(copy, ask) else NessieBarLeading.Back { ask("back") },
-        overflow = listOf(if (root) items else items.take(1)))
+    PageTopBar(title, leading = menuLeading(lead, copy, ask), overflow = listOf(menuOverflow(lead, copy, ask)))
+}
+
+/** The team where the list is a tab's root, Back where another screen opened it or a sidebar stands beside it. */
+internal fun menuLeading(lead: String, copy: PageCopy, ask: (String) -> Unit): NessieBarLeading =
+    if (lead == "team") teamLeading(copy, ask) else NessieBarLeading.Back { ask("back") }
+
+internal fun menuOverflow(lead: String, copy: PageCopy, ask: (String) -> Unit) = when (lead) {
+    "team" -> teamItems(copy, ask)
+    "beside" -> emptyList()
+    else -> teamItems(copy, ask).take(1)
 }
 
 private fun menuChoices(

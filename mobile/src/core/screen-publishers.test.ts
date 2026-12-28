@@ -113,6 +113,18 @@ test('Your settings opens over the tab a person is in, so its bar has Back', () 
   assert.equal(entries[1]?.bar?.leading, 'back')
 })
 
+test('the coding sessions beside the Dev column have no second team, account or bell in their bar', () => {
+  const pad = stack(IPAD)
+  pad.navigation.open('/dev/sessions')
+  assert.equal(pad.history(pad.present()).entries.at(-1)?.bar?.leading, 'beside')
+  const wide = android(ANDROID_WIDE)
+  wide.navigation.open('/dev/sessions')
+  assert.deepEqual(wide.present().screens.at(-1)?.palette, { menuTitle: 'Sessions', menuLeading: 'beside' })
+  const phone = android(ANDROID_PHONE)
+  phone.navigation.open('/dev/sessions')
+  assert.equal(phone.present().screens.at(-1)?.palette.menuLeading, 'back')
+})
+
 test('an address nothing draws, and a screen without a session, say so in their own place', () => {
   const { navigation, present, history } = stack(IPHONE)
   navigation.open('/unknown/place')

@@ -242,7 +242,7 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
                                         }
                                         // A list that is a tab's whole screen; the sidebar beside a page has the row.
                                         val root = id != "menu//settings" && !palette["menuTitle"].isNullOrEmpty() &&
-                                            palette["menuLeading"] != "back"
+                                            palette["menuLeading"] == "team"
                                         val shell = remember(id, words) {
                                             val open = { path: String -> respond("navigate", path) }
                                             ShellRoot(words, { menuSession(words) }, open) { respond(it) }

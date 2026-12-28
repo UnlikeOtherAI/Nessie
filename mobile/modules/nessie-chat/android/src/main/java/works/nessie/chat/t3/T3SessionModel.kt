@@ -446,7 +446,7 @@ internal class T3ScrollKeeper {
  * The catalogue key for why a computer's T3 Code could not be read, from the code the server sends with
  * its English sentence. A code with no words of its own, or no code, says the general one.
  */
-private fun devBridgeReason(code: String) = "native.bridge." + when (code) {
+internal fun devBridgeReason(code: String) = "native.bridge." + when (code) {
     "bridge_unavailable" -> "unavailable"
     "t3_offline" -> "offline"
     "disabled" -> "disabled"
