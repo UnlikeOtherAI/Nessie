@@ -4,6 +4,7 @@
   "title": "Recover ticket work after a move between Computers",
   "changes": [
     "The CTO can check assigned tickets and see skipped starts in a project conversation. Each ticket still controls its own T3 sessions.",
+    "The CTO can read a writer’s reply to an automatic PR update when Nessie verifies the new turn belongs to the project.",
     "When a rule is edited, the ticket agent can still verify and settle a superseded archive if the original permission and its replacement both check out.",
     "The ticket agent can resume the same T3 session when a follow-up PR is still open, even if someone marked the session settled.",
     "When a move interrupts a send, the agent can verify the merged PR and both sessions without sending the message again. The ticket history also records verified reviewer sessions."

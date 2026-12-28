@@ -4,6 +4,11 @@ Run the focused worker checks on a dedicated, migrated Postgres database, with
 `DATABASE_URL` and the fixture encryption settings exported. Run worker database
 checks before API database checks when sharing the test database.
 
+The session reconciliation suite checks the project timeline after a PR
+notice. A direct start on a visible turn shows the reply. A private source,
+a different project, a queued follow-up, a lost response or a hold during
+the send must keep it hidden. Verify the delivery count stays at one.
+
 ```sh
 pnpm --dir worker exec node --test --test-concurrency=1 --import tsx \
   test/repository-feedback.test.ts test/repository-feedback-outbox.test.ts test/db/repository-feedback-routing.test.ts \
