@@ -107,7 +107,7 @@
       "Escribe tu mensaje y envíalo. La conversación aparece en <strong>Mensajes directos</strong>."
     ],
     "items": [
-      "En la web, pulsa Tab para ir a una sugerencia y Entrar para seleccionarla. Vuelve al campo de destinatarios para seguir buscando.",
+      "En la web, pulsa Tab para ir a una sugerencia y Entrar para seleccionarla. Vuelve al campo de destinatarios para seguir buscando. Si el teclado te ofrece varios caracteres, confirma primero el carácter. Vuelve a pulsar Intro para elegir al destinatario.",
       "Si eliges un agente en el menú @, no mencionarás también a una persona con el mismo nombre.",
       "Si el chat no se abre antes del envío, puedes seguir editando el mensaje y cambiar los destinatarios. Si la lista de destinatarios no se carga, puedes volver a intentarlo sin perder el borrador.",
       "Si no se confirma el envío, vuelve a abrir «<strong>Mensaje nuevo</strong>» en el mismo dispositivo e inténtalo de nuevo. Los destinatarios serán los mismos.",

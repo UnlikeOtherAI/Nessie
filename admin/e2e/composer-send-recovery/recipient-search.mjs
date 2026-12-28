@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
 
+async function checkCompositionKey(field, key) {
+  const accepted = await field.evaluate((node, key) => {
+    // Some input methods report only the legacy composing key code on confirmation.
+    return [{ isComposing: true }, { keyCode: 229 }].map(init =>
+      node.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key, ...init })))
+  }, key)
+  assert.deepEqual(accepted, [true, true], `the input method owns ${key}`)
+}
+
 export const checkRecipientSearch = async (browser, fixtureUrl, screenshots) => {
   await checkBackgroundRecipientSearch(browser, fixtureUrl)
   for (const [width, source] of [[1280, 'people'], [390, 'agents']]) {
@@ -42,8 +51,14 @@ export const checkRecipientSearch = async (browser, fixtureUrl, screenshots) => 
       await status.waitFor()
       await field.fill('Taylor')
       await status.waitFor({ state: 'detached' })
-      await field.press('Enter')
       const removeTaylor = page.getByRole('button', { name: 'Remove Taylor Example', exact: true })
+      await page.getByRole('button', { name: /Taylor Example/ }).waitFor()
+      await checkCompositionKey(field, 'ArrowDown')
+      await checkCompositionKey(field, 'ArrowUp')
+      await checkCompositionKey(field, 'Enter')
+      assert.equal(await field.inputValue(), 'Taylor')
+      assert.equal(await removeTaylor.count(), 0)
+      await field.press('Enter')
       await removeTaylor.waitFor()
       await field.press('Tab')
       // A reader can take time to choose a focused suggestion.
@@ -54,6 +69,9 @@ export const checkRecipientSearch = async (browser, fixtureUrl, screenshots) => 
       assert.equal(await field.evaluate(node => node === document.activeElement), true)
       assert.equal(await field.inputValue(), '')
       assert.equal(await status.count(), 0, 'every option was selected')
+      await checkCompositionKey(field, 'Backspace')
+      assert.equal(await removeSelf.count(), 1)
+      assert.equal(await removeTaylor.count(), 1)
       await field.press('Backspace')
       await removeSelf.waitFor({ state: 'detached' })
       await self.waitFor()

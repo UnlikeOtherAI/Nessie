@@ -107,7 +107,7 @@
       "Skriv meldingen og send den. Samtalen vises under <strong>Direktemeldinger</strong>."
     ],
     "items": [
-      "På nett kan du gå til et forslag med Tab og velge det med Enter. Gå tilbake til mottakerfeltet for å fortsette søket.",
+      "På nett kan du gå til et forslag med Tab og velge det med Enter. Gå tilbake til mottakerfeltet for å fortsette søket. Hvis tastaturet foreslår tegn, bekrefter du først tegnet. Trykk på Enter igjen for å velge mottakeren.",
       "Når du velger en agent i @-menyen, merker du ikke samtidig en person med samme navn.",
       "Hvis chatten ikke åpnes før sending, kan du fortsatt redigere meldingen og endre mottakerne. Hvis mottakerlisten ikke lastes inn, kan du prøve igjen uten å miste utkastet.",
       "Hvis sendingen ikke er bekreftet, åpner du <strong>Ny melding</strong> på nytt på samme enhet og prøver igjen. Mottakerne er de samme.",

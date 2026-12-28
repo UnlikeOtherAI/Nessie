@@ -107,7 +107,7 @@
       "Napišite poruku i pošaljite je. Razgovor se pojavljuje pod <strong>Direktne poruke</strong>."
     ],
     "items": [
-      "U web verziji tipkom Tab prijeđite na prijedlog i izaberite ga tipkom Enter. Vratite se u polje za primaoce da nastavite pretragu.",
+      "U web verziji tipkom Tab prijeđite na prijedlog i izaberite ga tipkom Enter. Vratite se u polje za primaoce da nastavite pretragu. Ako tastatura nudi znakove, prvo potvrdite znak, a zatim ponovo pritisnite Enter da odaberete primaoca.",
       "Ako izaberete agenta iz menija @, nećete označiti i osobu istog imena.",
       "Ako se razgovor ne otvori prije slanja, i dalje možete mijenjati poruku i primaoce. Ako se lista primalaca ne učita, možete pokušati ponovo bez gubitka nacrta.",
       "Ako slanje nije potvrđeno, ponovo otvorite „<strong>Nova poruka</strong>“ na istom uređaju i pokušajte ponovo. Primaoci ostaju isti.",

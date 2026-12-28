@@ -107,7 +107,7 @@
       "Rédigez votre message et envoyez-le. La conversation apparaît sous <strong>Messages directs</strong>."
     ],
     "items": [
-      "Sur le Web, appuyez sur Tab pour passer à une suggestion, puis sur Entrée pour la sélectionner. Revenez au champ des destinataires pour poursuivre la recherche.",
+      "Sur le Web, appuyez sur Tab pour passer à une suggestion, puis sur Entrée pour la sélectionner. Revenez au champ des destinataires pour poursuivre la recherche. Si votre clavier propose plusieurs caractères, validez d’abord le caractère. Appuyez de nouveau sur Entrée pour choisir le destinataire.",
       "Si vous choisissez un agent dans le menu @, vous ne mentionnez pas aussi une personne du même nom.",
       "Si la discussion ne s’ouvre pas avant l’envoi, vous pouvez encore modifier le message et les destinataires. Si la liste des destinataires ne se charge pas, vous pouvez réessayer sans perdre votre brouillon.",
       "Si l’envoi n’est pas confirmé, rouvrez « <strong>Nouveau message</strong> » sur le même appareil et réessayez. Les destinataires restent les mêmes.",

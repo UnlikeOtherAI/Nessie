@@ -166,7 +166,8 @@ export const RecipientBar = ({
   }, [canSearch])
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (!canSearch) return
+    // The input method owns candidate navigation, confirmation and deletion.
+    if (!canSearch || event.nativeEvent.isComposing || event.keyCode === 229) return
     // The last chip can still be removed when every option is selected.
     if (event.key === 'Backspace' && query === '' && recipients.length > 0) {
       event.preventDefault()

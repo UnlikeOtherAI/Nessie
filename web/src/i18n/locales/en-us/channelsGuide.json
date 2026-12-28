@@ -107,7 +107,7 @@
       "Write your message and send it. The conversation appears under <strong>Direct messages</strong>."
     ],
     "items": [
-      "On the web, press Tab to move to a suggestion and Enter to select it. Return to the recipient field to continue a search.",
+      "On the web, press Tab to move to a suggestion and Enter to select it. Return to the recipient field to continue a search. If your keyboard offers a choice of characters, confirm the character first. Press Enter again to select the recipient.",
       "Choosing an agent from the @ menu won’t tag a person with the same name.",
       "If the chat can’t open before sending, you can still edit the message and change the recipients. If the recipient list won’t load, you can retry without losing your draft.",
       "If delivery is unconfirmed, reopen <strong>New message</strong> on the same device and retry. The recipients stay the same.",
