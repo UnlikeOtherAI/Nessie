@@ -16986,7 +16986,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zatím žádný úkol"
+            "value": "Zatím bez úkolu"
           }
         },
         "de": {
@@ -16998,7 +16998,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todavía sin ticket"
+            "value": "Aún sin ticket"
           }
         },
         "fr": {
@@ -23805,49 +23805,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You connect a repository. DeepTest's AI models read it, and a second, independent AI reviewer challenges the serious findings. Each finding says what is wrong, shows the code behind it and explains how to fix it, and you can turn it into a ticket. DeepTest never changes your code."
+            "value": "You connect a repository. DeepTest's AI models read it, and a second, independent AI reviewer challenges the serious findings. Each finding says what is wrong and shows the code behind it, and you can turn it into a ticket. DeepTest never changes your code."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "You connect a repository. DeepTest's AI models read it, and a second, independent AI reviewer challenges the serious findings. Each finding says what is wrong, shows the code behind it and explains how to fix it, and you can turn it into a ticket. DeepTest never changes your code."
+            "value": "You connect a repository. DeepTest's AI models read it, and a second, independent AI reviewer challenges the serious findings. Each finding says what is wrong and shows the code behind it, and you can turn it into a ticket. DeepTest never changes your code."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "You connect a repository. DeepTest's AI models read it, and a second, independent AI reviewer challenges the serious findings. Each finding says what is wrong, shows the code behind it and explains how to fix it, and you can turn it into a ticket. DeepTest never changes your code."
+            "value": "You connect a repository. DeepTest's AI models read it, and a second, independent AI reviewer challenges the serious findings. Each finding says what is wrong and shows the code behind it, and you can turn it into a ticket. DeepTest never changes your code."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Připojíte repozitář. Modely umělé inteligence DeepTestu ho přečtou a druhý, nezávislý recenzent AI ověří závažné nálezy. Každý nález říká, co je špatně, ukazuje kód, na kterém to stojí, a vysvětlí, jak to opravit. Z nálezu můžete udělat úkol. DeepTest váš kód nikdy nemění."
+            "value": "Připojíte repozitář. Modely umělé inteligence DeepTestu ho přečtou a druhý, nezávislý recenzent AI ověří závažné nálezy. Každý nález říká, co je špatně, a ukazuje kód, na kterém to stojí. Z nálezu můžete udělat úkol. DeepTest váš kód nikdy nemění."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sie verbinden ein Repository. Die KI-Modelle von DeepTest lesen es, und ein zweiter, unabhängiger KI-Prüfer hinterfragt die schwerwiegenden Befunde. Jeder Befund zeigt, was falsch ist, den dazugehörigen Code und wie er behoben wird. Sie können ihn in ein Ticket umwandeln. DeepTest verändert nie Ihren Code."
+            "value": "Sie verbinden ein Repository. Die KI-Modelle von DeepTest lesen es, und ein zweiter, unabhängiger KI-Prüfer hinterfragt die schwerwiegenden Befunde. Jeder Befund zeigt, was falsch ist, und den dazugehörigen Code. Sie können ihn in ein Ticket umwandeln. DeepTest verändert nie Ihren Code."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conectas un repositorio. Los modelos de IA de DeepTest lo leen, y un segundo revisor de IA, independiente, cuestiona los hallazgos graves. Cada hallazgo indica qué está mal, muestra el código que lo demuestra y explica cómo corregirlo, y puedes convertirlo en un ticket. DeepTest nunca cambia tu código."
+            "value": "Conectas un repositorio. Los modelos de IA de DeepTest lo leen, y un segundo revisor de IA, independiente, cuestiona los hallazgos graves. Cada hallazgo indica qué está mal y muestra el código que lo demuestra, y puedes convertirlo en un ticket. DeepTest nunca cambia tu código."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous connectez un dépôt. Les modèles d’IA de DeepTest le lisent, et un second relecteur d’IA, indépendant, remet en question les constats graves. Chaque constat indique ce qui ne va pas, montre le code concerné et explique comment le corriger ; vous pouvez le transformer en ticket. DeepTest ne modifie jamais votre code."
+            "value": "Vous connectez un dépôt. Les modèles d’IA de DeepTest le lisent, et un second relecteur d’IA, indépendant, remet en question les constats graves. Chaque constat indique ce qui ne va pas et montre le code concerné, et vous pouvez le transformer en ticket. DeepTest ne modifie jamais votre code."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Colleghi un repository. I modelli di IA di DeepTest lo leggono, e un secondo revisore IA indipendente mette alla prova i rilievi più gravi. Ogni rilievo spiega cosa non va, mostra il codice che lo riguarda e come risolverlo, e puoi trasformarlo in un ticket. DeepTest non modifica mai il tuo codice."
+            "value": "Colleghi un repository. I modelli di IA di DeepTest lo leggono, e un secondo revisore IA indipendente mette alla prova i rilievi più gravi. Ogni rilievo spiega cosa non va e mostra il codice che lo riguarda, e puoi trasformarlo in un ticket. DeepTest non modifica mai il tuo codice."
           }
         }
       }
@@ -65781,49 +65781,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Each finding becomes one ticket, with the evidence and how to fix it."
+            "value": "Each finding becomes one ticket that says what is wrong and where in the code."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Each finding becomes one ticket, with the evidence and how to fix it."
+            "value": "Each finding becomes one ticket that says what is wrong and where in the code."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Each finding becomes one ticket, with the evidence and how to fix it."
+            "value": "Each finding becomes one ticket that says what is wrong and where in the code."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Každý nález se stane jedním úkolem s důkazem a postupem opravy."
+            "value": "Každý nález se stane jedním úkolem, který říká, co je špatně a kde v kódu."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jeder Befund wird zu einem Ticket, mit dem Nachweis und der Behebung."
+            "value": "Jeder Befund wird zu einem Ticket, das sagt, was falsch ist und wo im Code."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cada hallazgo se convierte en un ticket, con las pruebas y cómo corregirlo."
+            "value": "Cada hallazgo se convierte en un ticket que indica qué está mal y dónde está en el código."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chaque constat devient un ticket, avec les preuves et la manière de le corriger."
+            "value": "Chaque constat devient un ticket qui indique ce qui ne va pas et où il se trouve dans le code."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ogni rilievo diventa un ticket, con le prove e come correggerlo."
+            "value": "Ogni rilievo diventa un ticket che indica cosa non va e dove si trova nel codice."
           }
         }
       }

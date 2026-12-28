@@ -1,5 +1,7 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -211,34 +213,36 @@ internal fun DecisionBar(
     // With nothing ticked, the one thing offered is a ticket for everything still to decide.
     val acting = picture.acting(view.ticked)
     NessieBottomBar {
-        NessieText(
-            if (selected.isEmpty()) session.projCount("deepTest.triage.undecided", acting.size)
-            else session.copy("%lld selected", selected.size),
-            role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted,
-        )
-        if (view.selecting && selected.isEmpty()) {
+        Column(verticalArrangement = Arrangement.spacedBy(NessieSpace.s8)) {
             NessieText(
-                session.deep("triage.hint"), role = NessieTextRole.Caption, color = NessieColorRole.InkSubtle,
+                if (selected.isEmpty()) session.projCount("deepTest.triage.undecided", acting.size)
+                else session.copy("%lld selected", selected.size),
+                role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted,
             )
-        }
-        NessieButtonRow {
-            if (selected.isNotEmpty()) {
-                NessieButton(
-                    session.deep("triage.clear"), onClick = { view.tick(view.ticked.toList(), false) },
-                    enabled = !busy,
-                )
-                NessieButton(
-                    session.deep(if (picture.list == "new") "triage.ignore" else "triage.restore"),
-                    onClick = { ignore(selected, picture.list == "new") }, enabled = !busy,
+            if (view.selecting && selected.isEmpty()) {
+                NessieText(
+                    session.deep("triage.hint"), role = NessieTextRole.Caption, color = NessieColorRole.InkSubtle,
                 )
             }
-            // Quiet until something is ticked: most people want tickets for some of it, not for all.
-            val all = selected.isEmpty()
-            NessieButton(
-                session.projCount("deepTest.triage.${if (all) "createAll" else "createSelected"}", acting.size),
-                onClick = { createTickets(acting) }, enabled = !busy,
-                variant = if (all) NessieButtonVariant.Secondary else NessieButtonVariant.Primary,
-            )
+            NessieButtonRow {
+                if (selected.isNotEmpty()) {
+                    NessieButton(
+                        session.deep("triage.clear"), onClick = { view.tick(view.ticked.toList(), false) },
+                        variant = NessieButtonVariant.Plain, enabled = !busy,
+                    )
+                    NessieButton(
+                        session.deep(if (picture.list == "new") "triage.ignore" else "triage.restore"),
+                        onClick = { ignore(selected, picture.list == "new") }, enabled = !busy,
+                    )
+                }
+                // Quiet until something is ticked: most people want tickets for some of it, not for all.
+                val all = selected.isEmpty()
+                NessieButton(
+                    session.projCount("deepTest.triage.${if (all) "createAll" else "createSelected"}", acting.size),
+                    onClick = { createTickets(acting) }, enabled = !busy,
+                    variant = if (all) NessieButtonVariant.Secondary else NessieButtonVariant.Primary,
+                )
+            }
         }
     }
 }
