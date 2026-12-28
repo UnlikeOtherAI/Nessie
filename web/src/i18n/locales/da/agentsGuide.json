@@ -53,7 +53,7 @@
       "Under <strong>Adgang</strong> slår du <strong>Delt med teamet</strong> til for en agent, dit team kan bruge i kanaler, eller lader den være fra, så kun du kan bruge den.",
       "Under <strong>Værktøjer og apps</strong> slår du fra, det den ikke må bruge, og trykker derefter på <strong>Opret agent</strong>. Din samtale med den nye agent åbner."
     ],
-    "note": "Indbyggede værktøjer er slået til, medmindre du slår dem fra; forbundne apps og beskyttede værktøjer er slået fra fra start."
+    "note": "Indbyggede værktøjer er slået til, medmindre du slår dem fra; forbundne apps og beskyttede værktøjer er slået fra fra start. Hvis værktøjerne ikke indlæses, når du åbner kladden igen, så prøv igen for at beholde dine valg."
   },
   "hire": {
     "advertising": "<strong>Advertising Agent</strong> administrerer kampagnerne for de kunder, du har i AdGoes.live. Den læser dine data med dit UnlikeOtherAI-login, så du giver den ingen token eller leverandøradgangskode, og den beder om din godkendelse før hver ændring.",

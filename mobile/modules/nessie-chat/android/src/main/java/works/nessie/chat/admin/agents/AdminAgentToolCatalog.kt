@@ -95,6 +95,12 @@ internal object AdminAgentToolPolicy {
     fun canMove(tool: AdminAgentTool, policy: Map<String, Boolean>): Boolean =
         !tool.locked && !isIncluded(tool, policy)
 
+    /** A restored choice cannot be encoded until its tool is known. */
+    fun forCreation(catalog: AdminAgentToolCatalog?, state: Map<String, Boolean>): Map<String, Boolean>? {
+        if (catalog == null) return if (state.isEmpty()) emptyMap() else null
+        return build(catalog.tools, state)
+    }
+
     /** Only what differs from how a tool comes: grants, and refusals. */
     fun build(tools: List<AdminAgentTool>, state: Map<String, Boolean>): Map<String, Boolean> = buildMap {
         for (tool in tools) {

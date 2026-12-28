@@ -53,7 +53,7 @@
       "Di bawah <strong>Akses</strong>, aktifkan <strong>Dibagikan dengan tim</strong> untuk agen yang dapat digunakan tim Anda di saluran, atau biarkan mati agar hanya Anda yang dapat menggunakannya.",
       "Di bawah <strong>Alat dan aplikasi</strong>, matikan apa pun yang tidak boleh digunakannya, lalu tekan <strong>Buat agen</strong>. Percakapan Anda dengan agen baru terbuka."
     ],
-    "note": "Alat bawaan aktif kecuali Anda mematikannya; aplikasi terhubung dan alat yang dilindungi mati secara default."
+    "note": "Alat bawaan aktif kecuali Anda mematikannya; aplikasi terhubung dan alat yang dilindungi mati secara default. Jika alat tidak dimuat saat Anda membuka kembali draf, coba lagi agar pilihan Anda tetap tersimpan."
   },
   "hire": {
     "advertising": "<strong>Advertising Agent</strong> mengelola kampanye klien yang Anda miliki di AdGoes.live. Agen ini membaca data Anda dengan masuk UnlikeOtherAI Anda, jadi Anda tidak memberinya token atau kata sandi vendor, dan ia meminta persetujuan Anda sebelum setiap perubahan.",

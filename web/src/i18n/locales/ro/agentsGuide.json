@@ -53,7 +53,7 @@
       "La <strong>Acces</strong>, activați <strong>Partajat cu echipa</strong> pentru un agent pe care echipa îl poate folosi în canale sau lăsați-l dezactivat, ca doar dumneavoastră să-l folosiți.",
       "La <strong>Instrumente și aplicații</strong>, dezactivați tot ce nu trebuie să folosească, apoi apăsați <strong>Creați agent</strong>. Se deschide conversația dvs. cu noul agent."
     ],
-    "note": "Instrumentele încorporate sunt pornite, dacă nu le dezactivați; aplicațiile conectate și instrumentele protejate sunt dezactivate implicit."
+    "note": "Instrumentele încorporate sunt pornite, dacă nu le dezactivați; aplicațiile conectate și instrumentele protejate sunt dezactivate implicit. Dacă instrumentele nu se încarcă atunci când redeschizi ciorna, încearcă din nou pentru a păstra opțiunile alese."
   },
   "hire": {
     "advertising": "<strong>Agentul de publicitate</strong> gestionează campaniile clienților pe care îi aveți în AdGoes.live. Citește datele dumneavoastră cu autentificarea UnlikeOtherAI, așa că nu trebuie să-i dați niciun token sau nicio parolă a furnizorului, și cere aprobarea dumneavoastră înainte de fiecare modificare.",

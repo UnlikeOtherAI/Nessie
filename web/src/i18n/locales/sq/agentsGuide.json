@@ -53,7 +53,7 @@
       "Te <strong>Qasja</strong>, aktivizoni <strong>Ndarë me ekipin</strong> për një agjent që ekipi juaj mund ta përdorë në kanale, ose lëreni të çaktivizuar që vetëm ju ta përdorni.",
       "Te <strong>Mjetet dhe aplikacionet</strong>, çaktivizoni çdo gjë që nuk duhet ta përdorë, pastaj shtypni <strong>Krijo agjentin</strong>. Hapet biseda juaj me agjentin e ri."
     ],
-    "note": "Mjetet e integruara fillojnë të aktivizuara përveç nëse i çaktivizoni; aplikacionet e lidhura dhe mjetet e mbrojtura fillojnë të çaktivizuara."
+    "note": "Mjetet e integruara fillojnë të aktivizuara përveç nëse i çaktivizoni; aplikacionet e lidhura dhe mjetet e mbrojtura fillojnë të çaktivizuara. Nëse mjetet nuk ngarkohen kur rihap draftin, provo përsëri për të ruajtur zgjedhjet e tua."
   },
   "hire": {
     "advertising": "<strong>Agjenti i reklamave</strong> menaxhon fushatat e klientëve që keni në AdGoes.live. Ai lexon të dhënat tuaja me hyrjen tuaj UnlikeOtherAI, kështu që nuk i jepni asnjë shenjë ose fjalëkalim të shitësit, dhe kërkon miratimin tuaj para çdo ndryshimi.",

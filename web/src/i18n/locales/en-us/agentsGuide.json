@@ -53,7 +53,7 @@
       "Under <strong>Access</strong>, switch <strong>Shared with the team</strong> on for an agent your team can use in channels, or leave it off so only you can use it.",
       "Under <strong>Tools and apps</strong>, switch off anything it should not use, then press <strong>Create agent</strong>. Your conversation with the new agent opens."
     ],
-    "note": "Built-in tools start on unless you switch them off; connected apps and protected tools start off."
+    "note": "Built-in tools start on unless you switch them off; connected apps and protected tools start off. If the tools don’t load when you reopen a draft, retry to keep your choices."
   },
   "hire": {
     "advertising": "The <strong>Advertising Agent</strong> manages the campaigns of the clients you have in AdGoes.live. It reads your data with your UnlikeOtherAI sign-in, so you give it no token or vendor password, and it asks for your approval before each change.",

@@ -320,11 +320,14 @@ internal class AdminAgentForm(
 
     // Making the agent.
 
+    val waitingForTools: Boolean get() = toolCatalog == null && draft.tools.isNotEmpty()
+
     val blocker: String?
         get() {
             val nameless = draft.name.isBlank()
             val modelless = selected == null || awaitsLending
             return when {
+                waitingForTools -> toolProblem ?: session.adminText("agents.designer.tools.loading")
                 personalPlan && draft.effort == AdminAgentEffort.Off.wire ->
                     session.adminText("agentPage.config.personalEffortRequired")
                 selected?.requiresContextEntry == true ->
@@ -348,7 +351,7 @@ internal class AdminAgentForm(
         )
         if (picture.isNotEmpty()) body["avatarAttachmentId"] = picture
         if (draft.instructions.isNotBlank()) body["systemPrompt"] = draft.instructions.trim()
-        val policy = AdminAgentToolPolicy.build(toolCatalog?.tools.orEmpty(), draft.tools)
+        val policy = AdminAgentToolPolicy.forCreation(toolCatalog, draft.tools) ?: return null
         if (policy.isNotEmpty()) body["toolPolicy"] = policy
         val tier = model.tier
         if (model.usesComputer) {

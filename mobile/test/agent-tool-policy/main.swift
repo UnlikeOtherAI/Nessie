@@ -21,6 +21,10 @@ func catalogue(mayGrant: Bool, renewed: Bool = false) -> AdminAgentToolCatalog {
 }
 
 let owner = catalogue(mayGrant: true)
+let noWeb = ["web": false]
+precondition(AdminAgentToolPolicy.forCreation(nil, [:]) == [:])
+precondition(AdminAgentToolPolicy.forCreation(nil, noWeb) == nil)
+precondition(AdminAgentToolPolicy.forCreation(owner, noWeb) == noWeb)
 let raw = ["archive": true, "export": false, "read": true, "web": false]
 let opened = owner.openingPolicy(raw)
 let stale = owner.crmTools[0]

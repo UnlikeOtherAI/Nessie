@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { draftNeedsToolCatalog } from '../src/components/features/agents/designer/save-readiness.js'
 
 import {
   webAccessState,
@@ -8,6 +9,7 @@ import {
 } from '../src/components/features/agents/setup/web-access.js'
 import {
   buildToolPolicy,
+  combineToolCatalogQueries,
   ordinaryToolOptions,
   type DesignerToolGroup,
   type DesignerToolOption,
@@ -39,6 +41,26 @@ const deepResearch = option('deep_water_run_update', { allowMode: true, defaultE
 const connector = option('7c2a0f3e-0000-4000-8000-000000000001', { allowMode: true, defaultEnabled: false, kind: 'mcp' })
 // A row this viewer may see but not switch.
 const lockedRow = option('web_locked', { locked: true })
+
+test('a restored draft waits only for tool choices missing from an incomplete read', () => {
+  const choices = { web_search: false, [connector.key]: true }
+  const partial = { complete: false, options: [search] }
+  assert.equal(draftNeedsToolCatalog(partial, {}), false)
+  assert.equal(draftNeedsToolCatalog(partial, { web_search: false }), false)
+  assert.equal(draftNeedsToolCatalog(partial, choices), true)
+  assert.equal(draftNeedsToolCatalog({ complete: false, options: [] }, { web_search: false }), true)
+  assert.equal(draftNeedsToolCatalog({ ...partial, complete: true }, choices), false, 'a retired connector')
+  assert.deepEqual(buildToolPolicy([search, connector], choices), choices)
+})
+
+test('Retry reads only failed catalogues, including inside the combined Access picker', () => {
+  const reads: string[] = []
+  const source = (name: string, isError: boolean) =>
+    ({ isError, isLoading: false, refetch: () => reads.push(name) })
+  const catalog = combineToolCatalogQueries(source('built-ins', true), source('registry', false))
+  combineToolCatalogQueries(catalog, source('disabled CRM', false)).refetch()
+  assert.deepEqual(reads, ['built-ins'])
+})
 
 const groups: DesignerToolGroup[] = [
   { name: 'Knowledge', tools: [option('kb_search', { group: 'Knowledge' })], translationKey: 'knowledge' },

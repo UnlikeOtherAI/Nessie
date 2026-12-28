@@ -207,6 +207,7 @@ export const useDesignerToolCatalog = (
 ) => {
   const builtinQuery = useTools(enabled)
   const registryQuery = useMcpToolRegistry({}, enabled && includeConnectors)
+  const reads = includeConnectors ? [builtinQuery, registryQuery] : [builtinQuery]
 
   const options = useMemo<DesignerToolOption[]>(() => {
     const explicitBuiltinRegistryIds = new Map(
@@ -241,22 +242,16 @@ export const useDesignerToolCatalog = (
         } : {}),
       }))
 
-    const connectors = designerConnectorOptions(includeConnectors ? registryQuery.data ?? [] : [])
-
-    return [...builtin, ...connectors]
+    return [...builtin, ...designerConnectorOptions(includeConnectors ? registryQuery.data ?? [] : [])]
   }, [builtinQuery.data, includeConnectors, includeProtectedExplicit, registryQuery.data])
 
   const groups = useMemo<DesignerToolGroup[]>(() => groupToolOptions(options), [options])
 
   return {
+    ...combineToolCatalogQueries(...reads),
+    complete: reads.every((read) => read.data !== undefined),
     groups,
-    isError: builtinQuery.isError || (includeConnectors && registryQuery.isError),
-    isLoading: builtinQuery.isLoading || (includeConnectors && registryQuery.isLoading),
     options,
-    refetch: () => {
-      void builtinQuery.refetch()
-      if (includeConnectors) void registryQuery.refetch()
-    },
   }
 }
 
@@ -491,13 +486,13 @@ export const useDeepCrmToolSections = (agentId: string | null, enabled = true) =
   }
 }
 
-/** Two reads the picker waits on as one: its `query` prop. */
+/** Retry only failed sources. A manual refetch would even run a disabled read. */
 export const combineToolCatalogQueries = (
   ...queries: readonly DesignerToolCatalogQuery[]
 ): DesignerToolCatalogQuery => ({
   isError: queries.some((query) => query.isError),
   isLoading: queries.some((query) => query.isLoading),
   refetch: () => {
-    for (const query of queries) query.refetch()
+    for (const query of queries) if (query.isError) void query.refetch()
   },
 })

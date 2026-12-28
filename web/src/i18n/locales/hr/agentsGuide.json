@@ -53,7 +53,7 @@
       "Pod <strong>Pristup</strong> uključite <strong>Dijeljeno s timom</strong> za agenta kojeg tim može koristiti u kanalima ili ga ostavite isključenog da ga samo vi možete koristiti.",
       "Pod <strong>Alati i aplikacije</strong> isključite sve što ne bi smio koristiti, zatim pritisnite <strong>Stvori agenta</strong>. Otvara se vaš razgovor s novim agentom."
     ],
-    "note": "Ugrađeni alati su uključeni dok ih ne isključite; povezane aplikacije i zaštićeni alati su isključeni."
+    "note": "Ugrađeni alati su uključeni dok ih ne isključite; povezane aplikacije i zaštićeni alati su isključeni. Ako se alati ne učitaju kada ponovno otvorite skicu, pokušajte ponovno kako biste zadržali odabir."
   },
   "hire": {
     "advertising": "<strong>Advertising Agent</strong> upravlja kampanjama klijenata koje imate u AdGoes.live. Podatke čita uz vašu prijavu UnlikeOtherAI, pa mu ne dajete nikakav token ni lozinku dobavljača, a prije svake promjene traži vaše odobrenje.",

@@ -53,7 +53,7 @@
       "Sous <strong>Accès</strong>, activez <strong>Partagé avec l’équipe</strong> pour un agent que votre équipe peut utiliser dans les canaux, ou laissez-le désactivé pour que vous seul puissiez l’utiliser.",
       "Sous <strong>Outils et applications</strong>, désactivez ce qu’il ne doit pas utiliser, puis appuyez sur <strong>Créer l’agent</strong>. Votre conversation avec le nouvel agent s’ouvre."
     ],
-    "note": "Les outils intégrés sont activés, sauf si vous les désactivez ; les applications connectées et les outils protégés sont désactivés par défaut."
+    "note": "Les outils intégrés sont activés, sauf si vous les désactivez ; les applications connectées et les outils protégés sont désactivés par défaut. Si les outils ne se chargent pas à la réouverture du brouillon, réessayez pour conserver vos choix."
   },
   "hire": {
     "advertising": "L’<strong>Agent publicitaire</strong> gère les campagnes des clients que vous avez dans AdGoes.live. Il lit vos données avec votre connexion UnlikeOtherAI : vous ne lui donnez ni jeton ni mot de passe de fournisseur, et il demande votre approbation avant chaque modification.",

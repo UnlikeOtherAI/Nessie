@@ -108,6 +108,12 @@ enum AdminAgentToolPolicy {
     !tool.locked && !isIncluded(tool, policy)
   }
 
+  /// A restored choice cannot be encoded until its tool is known.
+  static func forCreation(_ catalog: AdminAgentToolCatalog?, _ state: [String: Bool]) -> [String: Bool]? {
+    guard let catalog else { return state.isEmpty ? [:] : nil }
+    return build(catalog.tools, state)
+  }
+
   /// Only what differs from how a tool comes: grants, and refusals.
   static func build(_ tools: [AdminAgentTool], _ state: [String: Bool]) -> [String: Bool] {
     var policy: [String: Bool] = [:]

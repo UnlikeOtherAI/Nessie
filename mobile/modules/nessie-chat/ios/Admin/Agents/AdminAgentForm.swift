@@ -355,7 +355,10 @@ extension AdminAgentForm {
 
 // Making the agent.
 extension AdminAgentForm {
+  var waitingForTools: Bool { toolCatalog == nil && !draft.tools.isEmpty }
+
   var blocker: String? {
+    if waitingForTools { return toolProblem ?? adminText("agents.designer.tools.loading") }
     if selected?.requiresContextEntry == true {
       return adminText("settingsConnections.localInference.context.required")
     }
@@ -383,7 +386,7 @@ extension AdminAgentForm {
     if !picture.isEmpty { body["avatarAttachmentId"] = picture }
     let instructions = draft.instructions.agentTrimmed
     if !instructions.isEmpty { body["systemPrompt"] = instructions }
-    let policy = AdminAgentToolPolicy.build(toolCatalog?.tools ?? [], draft.tools)
+    guard let policy = AdminAgentToolPolicy.forCreation(toolCatalog, draft.tools) else { return nil }
     if !policy.isEmpty { body["toolPolicy"] = policy }
     if selected.usesComputer {
       let lent = lends(selected) && draft.lent == selected.key

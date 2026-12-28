@@ -53,7 +53,7 @@
       "Schalten Sie unter <strong>Zugriff</strong> <strong>Mit dem Team geteilt</strong> ein, wenn Ihr Team ihn in Kanälen nutzen soll, oder lassen Sie es aus, damit nur Sie ihn nutzen können.",
       "Schalten Sie unter <strong>Werkzeuge und Apps</strong> alles aus, was er nicht verwenden soll, und drücken Sie dann <strong>Agent erstellen</strong>. Ihre Unterhaltung mit dem neuen Agenten öffnet sich."
     ],
-    "note": "Eingebaute Werkzeuge sind eingeschaltet, sofern Sie sie nicht ausschalten; verbundene Apps und geschützte Werkzeuge sind ausgeschaltet."
+    "note": "Eingebaute Werkzeuge sind eingeschaltet, sofern Sie sie nicht ausschalten; verbundene Apps und geschützte Werkzeuge sind ausgeschaltet. Wenn beim erneuten Öffnen des Entwurfs die Werkzeuge nicht geladen werden, versuchen Sie es noch einmal, damit Ihre Auswahl erhalten bleibt."
   },
   "hire": {
     "advertising": "Der <strong>Werbeagent</strong> verwaltet die Kampagnen der Kunden, die Sie in AdGoes.live haben. Er liest Ihre Daten mit Ihrer UnlikeOtherAI-Anmeldung, daher geben Sie ihm kein Token und kein Passwort des Anbieters. Vor jeder Änderung fragt er nach Ihrer Genehmigung.",

@@ -316,10 +316,45 @@ const withoutLevels = async (harness) => {
   await harness.close(admin)
 }
 
+export const restoredToolChoices = async (harness) => {
+  const page = await harness.open('scenario=new&mode=configure')
+  await page.locator('#agent-name').fill('Timetable reader')
+  await page.getByTestId('agent-capability-level-high').click()
+  await webSwitch(page).click()
+  await page.waitForFunction(() => Object.keys(localStorage).some((key) => {
+    if (!key.endsWith(':draft:agent-designer:new')) return false
+    const draft = JSON.parse(localStorage.getItem(key))
+    return draft.name === 'Timetable reader' && draft.tools.web_search === false
+  }))
+
+  const restored = new URL(page.url())
+  restored.searchParams.set('tools-error', 'once')
+  await page.goto(restored.href)
+  await page.getByText('Tools could not be loaded.').waitFor()
+  const createButton = page.getByRole('button', { name: 'Create agent', exact: true })
+  assert.equal(await createButton.first().isDisabled(), true)
+  assert.equal(await page.locator('#agent-name').inputValue(), 'Timetable reader')
+  assert.deepEqual(await writesTo(page, '/api/v1/agents', 'POST'), [])
+  await chooseCreationMode(page, 'create')
+  const retry = page.getByRole('button', { name: 'Retry', exact: true })
+  await retry.click()
+  await retry.waitFor({ state: 'hidden' })
+  await chooseCreationMode(page, 'configure')
+  await webSwitch(page).waitFor()
+  assert.equal(await webSwitch(page).getAttribute('aria-checked'), 'false')
+  assert.deepEqual((await fixtureState(page)).toolReads, { builtins: 2, registry: 1 })
+  await pressHeaderAction(page, 'Create agent')
+  const [created] = await waitForWrites(page, '/api/v1/agents', 1)
+  assert.equal(created.body.modelTier, 'high')
+  assert.deepEqual(created.body.toolPolicy, WEB_TOOLS_OFF)
+  await harness.close(page)
+}
+
 export const newAgentCases = async (harness) => {
   await landing(harness)
   await cards(harness)
   await create(harness)
+  await restoredToolChoices(harness)
   await designer(harness)
   await withoutLevels(harness)
 }

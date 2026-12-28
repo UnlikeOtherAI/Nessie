@@ -22,7 +22,7 @@ import {
 } from '../../model-tiers/tier-options'
 import { capabilityOptions } from '../setup/capability-options'
 import { modelCatalogErrorWords } from './model-catalog-error'
-import { createBlockedReason } from '../designer/save-readiness'
+import { createBlockedReason, draftNeedsToolCatalog } from '../designer/save-readiness'
 import { useAgentDesignerBindings, useAgentDesignerState } from '../designer/useAgentDesigner'
 import { useAgentAutosave } from './useAgentAutosave'
 
@@ -203,14 +203,17 @@ export const useAgentConfigForm = ({
   const awaitsLending = !isEdit && teamAgent && selectedModel?.ownCodex === true
     && lentModel !== modelOptionKey(selectedModel)
   const localNeedsReselect = storedNeedsReselect || awaitsLending
+  const waitingForTools = !isEdit && draftNeedsToolCatalog(toolCatalog, state.tools)
   // What Create still needs, said on its button.
-  const blocker = state.provider === 'executor/chatgpt' && state.effort === 'none'
-    ? i18n.t('config.personalEffortRequired', { ns: 'agentPage' })
-    : requiresLocalContext(selectedModel) ? i18n.t('localInference.context.required', { ns: 'settingsConnections' })
-    : createBlockedReason({
-      hasModel: Boolean(selectedModel) && !awaitsLending,
-      hasName: Boolean(state.name.trim()),
-    }, (key) => i18n.t(key, { ns: 'agents' }))
+  const blocker = waitingForTools
+    ? i18n.t(toolCatalog.isError ? 'designer.tools.loadFailed' : 'designer.tools.loading', { ns: 'agents' })
+    : state.provider === 'executor/chatgpt' && state.effort === 'none'
+      ? i18n.t('config.personalEffortRequired', { ns: 'agentPage' })
+      : requiresLocalContext(selectedModel) ? i18n.t('localInference.context.required', { ns: 'settingsConnections' })
+      : createBlockedReason({
+        hasModel: Boolean(selectedModel) && !awaitsLending,
+        hasName: Boolean(state.name.trim()),
+      }, (key) => i18n.t(key, { ns: 'agents' }))
   const autosave = useAgentAutosave({
     actions, agent, coreDocuments, pendingFiles, funding, localNeedsReselect, modelOnly, selectedModel,
     state, instructionsReadable,
@@ -296,6 +299,7 @@ export const useAgentConfigForm = ({
     avatarAttachmentId,
     discardDraft,
     blocker,
+    waitingForTools,
     /** Simple setup's cards: the tiers this team is offered, cut to what may be chosen here. */
     capabilityChoices,
     create,

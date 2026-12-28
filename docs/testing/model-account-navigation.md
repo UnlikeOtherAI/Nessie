@@ -22,6 +22,23 @@ check the selected level or personal model. No agent or funding write should
 occur. On a new agent, choose an available personal model before retrying
 and check that the default level does not replace it.
 
+### Restore a new agent with web access off
+
+In an isolated fixture partition, open
+`/e2e/agent-setup/index.html?scenario=new&mode=configure`, enter a name,
+choose **High** and switch off **Search and read public web pages**.
+Reopen that URL with `&tools-error=once` appended. This visit preserves
+the draft and refuses the first built-in tool read. **Create agent**
+must stay disabled. Switch to **Create** and press **Retry** there.
+Return to **Advanced** and check the name, level and web switch.
+
+`test:e2e:agent-setup -- --draft-tools-only` uses the synthetic create
+endpoint to check all three web tools are still off in the submitted
+policy. It checks that Retry leaves the successful connector read alone.
+On iOS and Android, leave and reopen New agent in the same session
+with the tool list unavailable, then retry after restoring the read.
+An untouched draft needs no tool choices to be restored.
+
 ### Retry personal models on a private draft
 
 Run `test:e2e:agent-setup -- --personal-only` or open

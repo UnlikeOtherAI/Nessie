@@ -53,7 +53,7 @@
       "Under <strong>Åtkomst</strong> slår du på <strong>Delas med teamet</strong> för en agent som ditt team kan använda i kanaler, eller låter det vara avslaget så att bara du kan använda den.",
       "Under <strong>Verktyg och appar</strong> slår du av det den inte ska använda, och trycker sedan på <strong>Skapa agent</strong>. Ditt samtal med den nya agenten öppnas."
     ],
-    "note": "Inbyggda verktyg är på om du inte stänger av dem; anslutna appar och skyddade verktyg är av från början."
+    "note": "Inbyggda verktyg är på om du inte stänger av dem; anslutna appar och skyddade verktyg är av från början. Om verktygen inte läses in när du öppnar ett utkast igen kan du försöka på nytt för att behålla dina val."
   },
   "hire": {
     "advertising": "<strong>Advertising Agent</strong> sköter kampanjerna för de kunder du har i AdGoes.live. Den läser dina data med din UnlikeOtherAI-inloggning, så du behöver inte ge den någon token eller leverantörslösenord, och den frågar efter ditt godkännande före varje ändring.",

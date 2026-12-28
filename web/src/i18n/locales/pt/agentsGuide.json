@@ -53,7 +53,7 @@
       "Em <strong>Acesso</strong>, ative <strong>Partilhado com a equipa</strong> para um agente que a sua equipa possa usar nos canais, ou deixe-o desativado para que só você o possa usar.",
       "Em <strong>Ferramentas e apps</strong>, desligue o que ele não deve usar e carregue em <strong>Criar agente</strong>. A sua conversa com o novo agente abre-se."
     ],
-    "note": "As ferramentas integradas ficam ativas, a menos que as desative; as apps ligadas e as ferramentas protegidas começam desativadas."
+    "note": "As ferramentas integradas ficam ativas, a menos que as desative; as apps ligadas e as ferramentas protegidas começam desativadas. Se as ferramentas não carregarem ao reabrir um rascunho, tente novamente para manter as suas escolhas."
   },
   "hire": {
     "advertising": "O <strong>Agente de publicidade</strong> gere as campanhas dos clientes que tem no AdGoes.live. Lê os seus dados com o seu início de sessão UnlikeOtherAI, por isso não precisa de dar nenhum token nem palavra-passe do fornecedor, e pede a sua aprovação antes de cada alteração.",

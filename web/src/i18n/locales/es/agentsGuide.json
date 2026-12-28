@@ -53,7 +53,7 @@
       "En <strong>Acceso</strong>, activa <strong>Compartido con el equipo</strong> para un agente que tu equipo pueda usar en los canales, o déjalo desactivado para que solo lo uses tú.",
       "En <strong>Herramientas y aplicaciones</strong>, desactiva lo que no debe usar y pulsa <strong>Crear agente</strong>. Se abre tu conversación con el nuevo agente."
     ],
-    "note": "Las herramientas integradas están activas salvo que las desactives; las aplicaciones conectadas y las herramientas protegidas están desactivadas."
+    "note": "Las herramientas integradas están activas salvo que las desactives; las aplicaciones conectadas y las herramientas protegidas están desactivadas. Si las herramientas no se cargan al volver a abrir el borrador, inténtalo de nuevo para conservar tus ajustes."
   },
   "hire": {
     "advertising": "El <strong>Agente de publicidad</strong> gestiona las campañas de los clientes que tienes en AdGoes.live. Lee tus datos con tu inicio de sesión de UnlikeOtherAI, así que no necesitas dar ningún token ni contraseña del proveedor, y pide tu aprobación antes de cada cambio.",

@@ -53,7 +53,7 @@
       "Pod <strong>Dostop</strong> vklopite <strong>Deljeno z ekipo</strong> za agenta, ki ga ekipa lahko uporablja v kanalih, ali ga pustite izklopljenega, da ga lahko uporabljate samo vi.",
       "Pod <strong>Orodja in aplikacije</strong> izklopite vse, česar ne sme uporabljati, nato pritisnite <strong>Ustvari agenta</strong>. Odpre se vaš pogovor z novim agentom."
     ],
-    "note": "Vgrajena orodja so vklopljena, dokler jih ne izklopite; povezane aplikacije in zaščitena orodja so izklopljeni."
+    "note": "Vgrajena orodja so vklopljena, dokler jih ne izklopite; povezane aplikacije in zaščitena orodja so izklopljeni. Če se orodja ob ponovnem odprtju osnutka ne naložijo, poskusite znova, da ohranite svoje nastavitve."
   },
   "hire": {
     "advertising": "<strong>Advertising Agent</strong> upravlja kampanje strank, ki jih imate v AdGoes.live. Podatke bere z vašo prijavo UnlikeOtherAI, zato mu ne dajete žetona ali gesla ponudnika, pred vsako spremembo pa vpraša za vašo odobritev.",
